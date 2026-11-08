@@ -61,21 +61,19 @@ else
   PIXI_LOCK_DIR:=$(mkfile_dir)/linux
 endif
 
-ifeq '$(PIXI_LOCKED)' 'yes'
 $(ENV_DIR)/pixi.toml: $(PIXI_LOCK_DIR)/pixi.toml
 	sed s"|fake-afids-conda-channel|$(CONDA_PACKAGE_DIR)|"g $< > $@
 
 $(ENV_DIR)/pixi.lock: $(PIXI_LOCK_DIR)/pixi.lock
 	sed s"|fake-afids-conda-channel|$(CONDA_PACKAGE_DIR)|"g $< > $@
 
+ifeq '$(PIXI_LOCKED)' 'yes'
 PIXI_FILE_INSTALL= $(ENV_DIR)/pixi.toml $(ENV_DIR)/pixi.lock
 
 PIXI_FILE_DEPEND=$(PIXI_LOCK_DIR)/pixi.toml $(PIXI_LOCK_DIR)/pixi.lock
 
 PIXI_INSTALL_COMMAND= pixi install --frozen --manifest-path $(ENV_DIR) 
 else
-$(ENV_DIR)/pixi.toml: $(mkfile_dir)pixi.toml
-	sed s"|fake-afids-conda-channel|$(CONDA_PACKAGE_DIR)|"g $< > $@
 
 PIXI_FILE_INSTALL= $(ENV_DIR)/pixi.toml
 
@@ -113,6 +111,13 @@ $(ENV_DIR): $(PIXI_FILE_DEPEND)
 recreate-env:
 	-rm -rf $(ENV_DIR)
 	$(MAKE) create-env
+
+# Update the environment in place
+# ------------------------------------------------------------
+update-env:
+	-rm $(ENV_DIR)/pixi.toml $(ENV_DIR)/pixi.lock
+	$(MAKE) $(ENV_DIR)/pixi.toml $(ENV_DIR)/pixi.lock
+	pixi install --frozen --manifest-path $(ENV_DIR) 	
 
 # Build the conda envirornment, if needed or out of date.
 # ------------------------------------------------------------

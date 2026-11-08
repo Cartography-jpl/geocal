@@ -72,14 +72,16 @@ PIXI_FILE_INSTALL= $(ENV_DIR)/pixi.toml $(ENV_DIR)/pixi.lock
 
 PIXI_FILE_DEPEND=$(PIXI_LOCK_DIR)/pixi.toml $(PIXI_LOCK_DIR)/pixi.lock
 
-PIXI_INSTALL_COMMAND= pixi install --frozen --manifest-path $(ENV_DIR) 
+PIXI_INSTALL_COMMAND= pixi install --frozen --manifest-path $(ENV_DIR)
 else
+# Unlocked: use pixi.toml (which pins only what we need to), but solve
+# for the latest packages rather than using pixi.lock.
 
 PIXI_FILE_INSTALL= $(ENV_DIR)/pixi.toml
 
-PIXI_FILE_DEPEND=$(mkfile_dir)pixi.toml
+PIXI_FILE_DEPEND=$(PIXI_LOCK_DIR)/pixi.toml
 
-PIXI_INSTALL_COMMAND= pixi install --manifest-path $(ENV_DIR) 
+PIXI_INSTALL_COMMAND= pixi install --manifest-path $(ENV_DIR)
 
 endif
 
@@ -96,6 +98,12 @@ ifeq '$(HAVE_ISIS)' 'yes'
 PIXI_INSTALL_COMMAND+= && pixi run --manifest-path $(ENV_DIR) bash -c "\$$CONDA_PREFIX/bin/conda env config vars set ISISROOT=$(ISISROOT) ISISDATA=$(ISISDATA)"
 
 endif
+
+# Add the "configure" pixi task. This depends on the local machine (source
+# path, MSP), so it isn't kept in the committed pixi.toml.
+PIXI_TASK_COMMAND= (pixi task rm configure --manifest-path $(ENV_DIR) || true) && \
+  pixi task add configure "$(abspath $(mkfile_dir)/../configure) --prefix=\$$CONDA_PREFIX --enable-maintainer-mode $(EXTRA_CONFIG)" --manifest-path $(ENV_DIR)
+
 $(ENV_DIR): $(PIXI_FILE_DEPEND)
 	-rm -rf $(ENV_DIR)
 	pixi init -c conda-forge -c $(CONDA_PACKAGE_DIR) $(ENV_DIR)
@@ -103,8 +111,9 @@ $(ENV_DIR): $(PIXI_FILE_DEPEND)
 	$(MAKE) $(PIXI_FILE_INSTALL)
 	pixi config set --local run-post-link-scripts insecure --manifest-path $(ENV_DIR)
 	$(PIXI_INSTALL_COMMAND)
-	- pixi task rm configure --manifest-path $(ENV_DIR)
-	pixi task add configure "$(abspath $(mkfile_dir)/../configure) --prefix=\$$CONDA_PREFIX --enable-maintainer-mode $(EXTRA_CONFIG)" --manifest-path $(ENV_DIR)
+	$(PIXI_TASK_COMMAND)
+
+.PHONY: recreate-env update-env create-env update-lock
 
 # Recreate the environment, deleting if already there
 # ------------------------------------------------------------
@@ -115,9 +124,10 @@ recreate-env:
 # Update the environment in place
 # ------------------------------------------------------------
 update-env:
-	-rm $(ENV_DIR)/pixi.toml $(ENV_DIR)/pixi.lock
-	$(MAKE) $(ENV_DIR)/pixi.toml $(ENV_DIR)/pixi.lock
-	pixi install --frozen --manifest-path $(ENV_DIR) 	
+	-rm -f $(ENV_DIR)/pixi.toml $(ENV_DIR)/pixi.lock
+	$(MAKE) $(PIXI_FILE_INSTALL)
+	$(PIXI_INSTALL_COMMAND)
+	$(PIXI_TASK_COMMAND)
 
 # Build the conda envirornment, if needed or out of date.
 # ------------------------------------------------------------
@@ -126,6 +136,6 @@ create-env: $(ENV_DIR)
 # Update lock files, from existing environment
 # --------------------------------------------
 update-lock:
-	sed "s|$(CONDA_PACKAGE_DIR)|fake-afids-conda-channel|"g $(ENV_DIR)/pixi.toml > $(PIXI_LOCK_DIR)/pixi.toml
+	sed -e "s|$(CONDA_PACKAGE_DIR)|fake-afids-conda-channel|"g -e '/^configure = /d' $(ENV_DIR)/pixi.toml > $(PIXI_LOCK_DIR)/pixi.toml
 	sed "s|$(CONDA_PACKAGE_DIR)|fake-afids-conda-channel|"g $(ENV_DIR)/pixi.lock > $(PIXI_LOCK_DIR)/pixi.lock
 

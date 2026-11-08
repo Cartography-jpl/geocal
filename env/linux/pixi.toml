@@ -6,7 +6,6 @@ platforms = ["linux-64"]
 version = "0.1.0"
 
 [tasks]
-configure = "/ssdata/smyth/geocal-repo/configure --prefix=$CONDA_PREFIX --enable-maintainer-mode --with-msp=/home/smyth/Local/MSP/install"
 
 [dependencies]
 afids = "*"
@@ -24,3 +23,11 @@ swig = "4.4.*"
 scipy-stubs = "1.16.*"
 types-tabulate = ">=0.10.0.20261006,<0.11"
 types-seaborn = ">=0.13.2.20240417,<0.14"
+# clang-format/clang-tidy for "make format" and "make lint". Pinned: clang-format
+# output differs a little between versions, and "make format" should give the
+# same result for everyone.
+clang-tools = "22.*"
+# clang's builtin headers (lib/clang/22/include), which clang-tidy and clangd need;
+# clang-tools doesn't include them. clang-22 rather than the "clang" package,
+# which would also pull in the clang compiler driver and a newer binutils.
+clang-22 = "22.*"

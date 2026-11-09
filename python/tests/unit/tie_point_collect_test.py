@@ -7,6 +7,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
+from conftest import manual
 from fixtures.require_check import require_serialize
 
 from geocal import (
@@ -64,7 +65,7 @@ def test_pickle():
     _ = pickle.dumps(tp_collect)
 
 
-@pytest.mark.skip
+@manual  # interactive display (plt.show)
 def test_show_image():
     tp, _diag = tp_collect.tie_point(ImageCoordinate(500, 500))
     tp.display(igc_coll)

@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import numpy.testing as npt
 import pytest
+from conftest import manual
 from fixtures.require_check import require_serialize
 
 from geocal import (
@@ -88,8 +89,8 @@ def test_pickle(dem_generate):
     npt.assert_almost_equal(r[0][2], 1294.49, 1)
 
 
-# Don't normally run this
-@pytest.mark.skip
+# Interactive/debugging only, not normally run
+@manual
 def test_plot(dem_generate):
     dgen, _ = dem_generate
     pool = Pool()

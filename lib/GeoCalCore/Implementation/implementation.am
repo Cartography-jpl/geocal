@@ -526,6 +526,7 @@ geocal_test_all_SOURCES+= @srcimplementation@/quadratic_geometric_model_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/geometric_model_image_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/igc_ray_caster_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/ray_caster_resampler_test.cc
+geocal_test_all_SOURCES+= @srcimplementation@/map_info_image_ground_connection_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/igc_rolling_shutter_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/igc_array_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/igc_multiple_pass_test.cc

@@ -54,6 +54,127 @@ BOOST_AUTO_TEST_CASE(tre)
     std::cerr << *rcov;
 }
 
+BOOST_AUTO_TEST_CASE(activate_and_names)
+{
+  Rsm r(rp_from_rpc, cconv);
+  RsmDirectCovarianceA c(*igc, *r.rsm_id(), "Tri_1", false, false, false);
+  BOOST_CHECK_EQUAL(c.parameter_name().size(), 0u);
+  BOOST_CHECK_EQUAL(c.triangulation_id(), "Tri_1");
+  c.activate_image_correction();
+  BOOST_CHECK_EQUAL(c.parameter_name().size(), 20u);
+  BOOST_CHECK_EQUAL(c.parameter_name()[0], "Image row constant");
+  BOOST_CHECK_EQUAL(c.parameter_name()[10], "Image col constant");
+  BOOST_CHECK_EQUAL(c.parameter_name()[19], "Image col Z*Z");
+  // Activating twice doesn't add more
+  c.activate_image_correction();
+  BOOST_CHECK_EQUAL(c.parameter_name().size(), 20u);
+  c.activate_ground_rotation();
+  BOOST_CHECK_EQUAL(c.parameter_name().size(), 27u);
+  BOOST_CHECK_EQUAL(c.parameter_name()[20], "Ground X constant");
+  BOOST_CHECK_EQUAL(c.parameter_name()[26], "Ground scale");
+  // Ground correction shares the first 3 with rotation, adds 8 more
+  c.activate_ground_correction();
+  BOOST_CHECK_EQUAL(c.parameter_name().size(), 35u);
+  BOOST_CHECK_EQUAL(c.parameter_name()[27], "Ground X proportional to Y index");
+  // Constructor flags do the same
+  RsmDirectCovarianceA c2(*igc, *r.rsm_id(), "Tri_1", true, true, true);
+  BOOST_CHECK_EQUAL(c2.parameter_name().size(), 35u);
+  RsmDirectCovarianceA c3(*igc, *r.rsm_id(), "Tri_1", false, false, true);
+  BOOST_CHECK_EQUAL(c3.parameter_name().size(), 11u);
+  BOOST_CHECK_EQUAL(c3.parameter_name()[0], "Ground X constant");
+  // Characterization: "Ground X proportional to X index" (full parameter
+  // 27) is skipped by activate_ground_correction. It isn't clear if that is
+  // intentional (the same happens in RsmAdjustableParameterA).
+  BOOST_CHECK_EQUAL(c3.parameter_name()[3], "Ground X proportional to Y index");
+}
+
+BOOST_AUTO_TEST_CASE(tre_round_trip)
+{
+  Rsm r(rp_from_rpc, cconv);
+  r.rsm_id()->image_identifier("cov_img");
+  RsmDirectCovarianceA c(*igc, *r.rsm_id(), "Tri_1", false, true, false);
+  c.activate_ground_rotation();
+  BOOST_CHECK_EQUAL(c.image_identifier(), "cov_img");
+  c.add_image("cov_img", 7);
+  c.add_image("other_img", 3);
+  BOOST_CHECK_EQUAL(c.number_image(), 2);
+  BOOST_CHECK_EQUAL(c.image_identifier_i(1), "other_img");
+  BOOST_CHECK_EQUAL(c.number_parameter_i(0), 7);
+  BOOST_CHECK_THROW(c.image_identifier_i(2), Exception);
+  BOOST_CHECK_THROW(c.number_parameter_i(-1), Exception);
+  blitz::Array<double, 2> cov(10, 10);
+  for(int i = 0; i < 10; ++i)
+    for(int j = 0; j < 10; ++j)
+      cov(i, j) = (i == j ? 1.0 + i : 0.01 * (i + j + 1) * (i == j ? 1 : 1));
+  // Symmetrize
+  for(int i = 0; i < 10; ++i)
+    for(int j = 0; j < i; ++j)
+      cov(i, j) = cov(j, i);
+  c.covariance(cov);
+  BOOST_CHECK_MATRIX_CLOSE(c.covariance(), cov);
+  std::string t = c.tre_string();
+  auto c2 = RsmDirectCovarianceA::read_tre_string(t);
+  BOOST_CHECK_EQUAL(c2->image_identifier(), "cov_img");
+  BOOST_CHECK_EQUAL(c2->triangulation_id(), "Tri_1");
+  BOOST_CHECK_EQUAL(c2->number_image(), 2);
+  BOOST_CHECK_EQUAL(c2->image_identifier_i(0), "cov_img");
+  BOOST_CHECK_EQUAL(c2->number_parameter_i(1), 3);
+  BOOST_CHECK_MATRIX_CLOSE(c2->covariance(), cov);
+  BOOST_CHECK(c2->parameter_name() == c.parameter_name());
+  // The local coordinate system survives (to TRE precision)
+  BOOST_CHECK_EQUAL(c2->naif_code(), CoordinateConverter::EARTH_NAIF_CODE);
+  boost::shared_ptr<GroundCoordinate> g1 =
+      c.coordinate_converter()->convert_from_coordinate(10, 20, 30);
+  boost::shared_ptr<GroundCoordinate> g2 =
+      c2->coordinate_converter()->convert_from_coordinate(10, 20, 30);
+  BOOST_CHECK(distance(*g1, *g2) < 1e-4);
+  BOOST_CHECK_EQUAL(c2->tre_string().size(), t.size());
+  // Printing
+  std::ostringstream os;
+  os << c;
+  BOOST_CHECK(os.str().find("Number Image: 2") != std::string::npos);
+  BOOST_CHECK(os.str().find("Ground rotation X") != std::string::npos);
+  // Truncated
+  BOOST_CHECK_THROW(
+      RsmDirectCovarianceA::read_tre_string(t.substr(0, t.size() - 5)),
+      Exception);
+  BOOST_CHECK_THROW(RsmDirectCovarianceA::read_tre_string(""), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(naif_code_test)
+{
+  Rsm r(rp_from_rpc, cconv);
+  RsmDirectCovarianceA c(*igc, *r.rsm_id(), "Tri_1", true, false, false);
+  BOOST_CHECK_EQUAL(c.naif_code(), CoordinateConverter::EARTH_NAIF_CODE);
+  c.naif_code(499);
+  BOOST_CHECK_EQUAL(c.naif_code(), 499);
+  c.naif_code(CoordinateConverter::EARTH_NAIF_CODE);
+  BOOST_CHECK_EQUAL(c.naif_code(), CoordinateConverter::EARTH_NAIF_CODE);
+}
+
+BOOST_AUTO_TEST_CASE(serialize_values)
+{
+  if(!have_serialize_supported())
+    return;
+  Rsm r(rp_from_rpc, cconv);
+  boost::shared_ptr<RsmDirectCovarianceA> cp =
+      boost::make_shared<RsmDirectCovarianceA>(*igc, *r.rsm_id(), "Tri_9", true,
+                                               false, false);
+  RsmDirectCovarianceA& c = *cp;
+  c.add_image("img", 20);
+  blitz::Array<double, 2> cov(20, 20);
+  cov = 0;
+  for(int i = 0; i < 20; ++i)
+    cov(i, i) = 1.0 + 0.1 * i;
+  c.covariance(cov);
+  std::string d = serialize_write_string(cp);
+  auto c2 = serialize_read_string<RsmDirectCovarianceA>(d);
+  BOOST_CHECK_EQUAL(c2->triangulation_id(), "Tri_9");
+  BOOST_CHECK_EQUAL(c2->number_image(), 1);
+  BOOST_CHECK_MATRIX_CLOSE(c2->covariance(), cov);
+  BOOST_CHECK(c2->parameter_name() == c.parameter_name());
+}
+
 BOOST_AUTO_TEST_CASE(serialize)
 {
   // if(!have_serialize_supported())

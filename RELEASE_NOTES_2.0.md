@@ -356,3 +356,5 @@ fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
     when a file couldn't be opened.
   - `quaternion_to_nitf` (array version) indexed rows instead of columns.
   - `GdalMultiBand` printing crashed for newly created files.
+  - `NitfImageGdal.write_to_file` failed for an image read with GDAL
+    (`data_size` was never set).

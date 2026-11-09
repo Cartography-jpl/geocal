@@ -236,3 +236,11 @@ flush (abort); Planetocentric map info not written by gdal_map_info (by design p
 back as Geodetic (190E -> -170); Fftw2dForward.data_out blitz view uses row stride Ncol but FFTW packs Ncol/2+1 (only
 first row correct; existing spot check reads misaligned memory); OgrCoordinate(ogr, GroundCoordinate) overwrites its
 cf-transform result (harmless).
+
+## py-targeted round 3 (merged 2026-11-09, d74055d7)
+Tests: sqlite_shelf, doc_inherit (new), tempdir (new), priority_handle_set, parallel_process (new), pds_label (faked
+subprocess for .bsp/.bc), ray_caster_resampler_extension (new), ipython (stubbed ipywidgets), landsat_update (faked
+glob), linear_gradient_bad_pixel_detection, geocal_nitf_image, geocal_nitf_rsm (all RSM types round trip),
+glas_gfm_covariance. Agent's estimate: package ~82%. Python suite 1757 passed, 2m04s; mypy clean.
+Fixed: NitfImageGdal.write_to_file used unset data_size.
+Coordinator: the smoke table's RpcImageGroundConnection used the large igc_rpc fixture (18.6 s pickle); now 100x100.

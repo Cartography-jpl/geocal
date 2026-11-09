@@ -639,7 +639,12 @@ reg("OrbitDataImageGroundConnection")(
         mk_orbit_data(), mk_camera(), SimpleDem(), MemoryRasterImage(1, 256), "T"
     )
 )
-reg("RpcImageGroundConnection")(lambda c: c.fx("igc_rpc"))
+# A small image: the igc_rpc fixture's image is large, which makes pickling slow.
+reg("RpcImageGroundConnection")(
+    lambda c: geocal.RpcImageGroundConnection(
+        c.fx("rpc"), SimpleDem(), MemoryRasterImage(100, 100)
+    )
+)
 reg("RsmImageGroundConnection")(
     lambda c: geocal.RsmImageGroundConnection(
         c.fx("rsm"), SimpleDem(), MemoryRasterImage(100, 100)

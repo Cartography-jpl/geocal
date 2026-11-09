@@ -772,3 +772,170 @@ reg_simple("Vector_Time2", pickle=False)
 reg_simple("Vector_QuaternionOrbitData", pickle=False)
 reg_simple("Vector_ArgusOrbitData", pickle=False)
 reg_simple("Vector_RsmBSubgroup", pickle=False)
+
+# ----------------------------------------------------------------------
+# RPC and RSM
+# ----------------------------------------------------------------------
+reg("Rpc")(lambda c: c.fx("rpc"))
+reg_simple("RsmPolynomial", 1, 1, 1)
+reg_simple("RsmLowOrderPolynomial")
+reg_simple("RsmIdTiming", 1, 1, 0.1, 0.1)
+reg("RsmRationalPolynomial")(lambda c: c.fx("rsm_rational_polynomial"))
+reg("RsmGrid")(lambda c: c.fx("rsm_grid"))
+reg("RsmMultiSection")(lambda c: c.fx("rsm_ms_polynomial"))
+reg("RsmRpPlusGrid")(
+    lambda c: geocal.RsmRpPlusGrid(c.fx("rsm_rational_polynomial"), c.fx("rsm_grid"))
+)
+reg("Rsm")(lambda c: c.fx("rsm"))
+reg("RsmId")(
+    lambda c: geocal.RsmId(
+        c.fx("rsm_rational_polynomial"), geocal.GeodeticRadianConverter()
+    )
+)
+# The default constructed versions of these crash (segmentation fault) when
+# printed, so use the constructors that take an image ground connection. Bug
+# reported.
+def _rsm_id(c):
+    return geocal.RsmId(
+        c.fx("rsm_rational_polynomial"), geocal.GeodeticRadianConverter()
+    )
+
+
+def _hrange(c):
+    rpc = c.fx("igc_rpc").rpc
+    return rpc.height_offset - rpc.height_scale, rpc.height_offset + rpc.height_scale
+
+
+reg("RsmAdjustableParameterA")(
+    lambda c: geocal.RsmAdjustableParameterA(c.fx("igc_rpc"), _rsm_id(c))
+)
+reg("RsmAdjustableParameterB")(
+    lambda c: geocal.RsmAdjustableParameterB(c.fx("igc_rpc"), *_hrange(c), _rsm_id(c))
+)
+reg("RsmBParameterDesc")(
+    lambda c: geocal.RsmBParameterDesc(c.fx("igc_rpc"), *_hrange(c))
+)
+reg("RsmDirectCovarianceA")(
+    lambda c: geocal.RsmDirectCovarianceA(c.fx("igc_rpc"), _rsm_id(c))
+)
+reg("RsmIndirectCovarianceB")(
+    lambda c: geocal.RsmIndirectCovarianceB(c.fx("igc_rpc"), *_hrange(c), _rsm_id(c))
+)
+reg("RsmBSubgroup")(
+    lambda c: geocal.RsmBSubgroup(np.eye(2), 0, 1.0, 0.5, 0.5, 10.0)
+)
+reg("RsmBUnmodeledCovariance")(
+    lambda c: geocal.RsmBUnmodeledCovariance(
+        np.eye(2), 1.0, 0.5, 0.5, 10.0, 1.0, 0.5, 0.5, 10.0
+    )
+)
+
+# ----------------------------------------------------------------------
+# Orbits from arrays and files
+# ----------------------------------------------------------------------
+_eph_t = np.array([0.0, 10.0, 20.0, 30.0])
+_eph_pos = np.array([[7.0e6, 0, 0]] * 4)
+_eph_vel = np.array([[0, 7.0e3, 0]] * 4)
+_att_t = np.array([0.0, 10.0, 20.0, 30.0])
+_att_q = np.array([[1.0, 0, 0, 0]] * 4)
+for _n in ("EciTod_TimeAcs", "EciTod_TimeJ2000", "Eci_TimeJ2000", "Eci_TimePgs"):
+    reg_simple(
+        f"OrbitArray_{_n}",
+        _eph_t,
+        _eph_pos,
+        _eph_vel,
+        _att_t,
+        _att_q,
+        pickle=False,
+    )
+for _n in (
+    "EciTodBurl_TimeAcs",
+    "EciTod_TimeAcs",
+    "EciTod_TimeJ2000",
+    "Eci_TimeJ2000",
+    "Eci_TimePgs",
+):
+    # The Burl version can't be pickled ("unregistered class")
+    reg(f"HdfOrbit_{_n}", marks=(require_hdf5,), pickle=_n != "EciTodBurl_TimeAcs")(
+        lambda c, _n=_n: getattr(geocal, f"HdfOrbit_{_n}")(
+            str(c.data / "sample_orbit.h5")
+        )
+    )
+reg("HdfFile", marks=(require_hdf5,), pickle=False)(
+    lambda c: geocal.HdfFile(str(c.data / "sample_orbit.h5"))
+)
+reg("PosExportOrbit", marks=(require_spice,))(
+    lambda c: geocal.PosExportOrbit(
+        str(c.data / "s251_sbet_subset.txt"), mk_time()
+    )
+)
+reg("ArgusOrbit")(lambda c: geocal.ArgusOrbit(str(c.data / "argus.csv")))
+
+# Planetary / SPICE based
+def _klist(c):
+    return geocal.SpiceKernelList([str(c.data / "spice/geocal.ker")])
+
+
+reg("SpiceKernelList", marks=(require_spice,), pickle=False)(_klist)
+reg("SpiceKeplerOrbit", marks=(require_spice,))(
+    lambda c: geocal.SpiceKeplerOrbit(
+        np.array([7.0e6, 0.001, 1.0, 1.0, 1.0, 1.0, 0.0, 398600.44]),
+        mk_time(),
+        mk_time() + 1000.0,
+    )
+)
+reg("SpiceDem", marks=(require_spice,))(
+    lambda c: geocal.SpiceDem(499, mk_time(), geocal.vector_string([str(c.data / "spice/geocal.ker")]))
+)
+reg("SpiceOrbit", marks=(require_spice,))(lambda c: geocal.SpiceOrbit(-82, ""))
+reg("SpicePlanetOrbit", marks=(require_spice,))(
+    lambda c: geocal.SpicePlanetOrbit(
+        "GLL",
+        "GLL_SCAN_PLANE",
+        geocal.vector_string([str(c.data / "galileo_kernel/galileo.ker")]),
+        geocal.PlanetConstant.EUROPA_NAIF_CODE,
+    )
+)
+
+# ----------------------------------------------------------------------
+# File based: VICAR, IBIS, GDAL, DEMs, multifile rasters, MSPI
+# ----------------------------------------------------------------------
+reg("VicarFile", marks=(require_vicar,), pickle=False)(
+    lambda c: geocal.VicarFile(str(c.data / "vicar.img"))
+)
+reg("VicarLiteFile", pickle=False)(
+    lambda c: geocal.VicarLiteFile(str(c.data / "vicar.img"))
+)
+reg("VicarLiteRasterImage")(
+    lambda c: geocal.VicarLiteRasterImage(str(c.data / "vicar.img"))
+)
+reg("VicarRasterImage", marks=(require_vicar,))(
+    lambda c: geocal.VicarRasterImage(str(c.data / "vicar.img"))
+)
+reg("VicarDem", marks=(require_vicar,))(
+    lambda c: geocal.VicarDem(str(c.data / "Stereo/nevada_elv_aoi.img"))
+)
+reg("VicarException", pickle=False)(lambda c: geocal.VicarException(1, "message"))
+SKIPPED["VicarArgument"] = (
+    "only works inside a VICAR/TAE program (the programs use "
+    "VicarArgument(sys.argv)); outside one the constructor crashes (segmentation fault)"
+)
+reg("VicarCartLabMultifileSetup", marks=(require_vicar,), pickle=False)(
+    lambda c: geocal.VicarCartLabMultifileSetup(mk_mapinfo())
+)
+reg("IbisFile", pickle=False)(
+    lambda c: geocal.IbisFile(str(c.tmp_path / "t.ibis"), 5, ["FULL", "DOUB"])
+)
+reg("GeotiffFile", pickle=False)(
+    lambda c: geocal.GeotiffFile(str(c.data / "dem_foot.tif"), "r")
+)
+reg("ImagePointDisplay", pickle=False)(
+    lambda c: geocal.ImagePointDisplay(
+        str(c.tmp_path / "ipd.tif"), "GTiff", 10, 10, geocal.GdalRasterImage.Byte
+    )
+)
+reg("MolaDemFile", pickle=False)(lambda c: geocal.MolaDemFile(str(c.data / "dem_foot.tif")))
+reg("Srtm90mData")(lambda c: geocal.Srtm90mData(str(c.data / "srtm_90m_dem")))
+reg("Srtm90mDem")(lambda c: geocal.Srtm90mDem(str(c.data / "srtm_90m_dem"), True, geocal.SimpleDatum()))
+reg("UsgsDemData")(lambda c: geocal.UsgsDemData(str(c.data / "usgs_dem")))
+reg("UsgsDem")(lambda c: geocal.UsgsDem(str(c.data / "usgs_dem"), True, geocal.SimpleDatum()))

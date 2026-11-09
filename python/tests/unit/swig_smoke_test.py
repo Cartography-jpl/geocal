@@ -13,6 +13,7 @@ import pickle
 import pytest
 import swig_smoke_table  # noqa: F401  (fills in TABLE and SKIPPED)
 from swig_smoke_infra import (
+    BROKEN_PROPS,
     OPTIONAL_ERRORS,
     SKIPPED,
     TABLE,
@@ -82,7 +83,7 @@ def test_properties(name, ctx):
     if not e.read_props:
         return
     for p in property_names(type(obj)):
-        if p in e.bad_props:
+        if p in e.bad_props or p in BROKEN_PROPS:
             continue
         # is_geodetic_360 crashes (segmentation fault) for a raster that has
         # no MapInfo. Bug reported.

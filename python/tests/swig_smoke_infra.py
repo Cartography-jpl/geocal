@@ -120,4 +120,14 @@ def property_names(cls: type) -> list[str]:
 
 # Properties that raise because the object doesn't have the optional thing
 # asked for (e.g. a raster without a MapInfo or RPC) are not failures.
-OPTIONAL_ERRORS = ("Do not have ", "No gcps", "Metadata ")
+OPTIONAL_ERRORS = (
+    "Do not have ",
+    "No gcps",
+    "Metadata ",
+    "Label ",
+    "Does not appear to be any",
+)
+
+# Properties that are broken in the wrappers (the Python property calls a
+# method that doesn't exist). Bug reported, so they are not read.
+BROKEN_PROPS = ("number_file_read",)

@@ -386,7 +386,7 @@ dead code in T2 reduces T4.
 
 ## 8. Accepted exceptions and bugs found
 
-Filled in during T2–T7.
+Filled in during T2–T7. The T2 proposals, waiting for the maintainer, are in `test_expansion_triage.md`.
 
 | File or test | Decision | Reason |
 |---|---|---|

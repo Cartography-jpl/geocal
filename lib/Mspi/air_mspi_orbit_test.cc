@@ -67,6 +67,51 @@ BOOST_AUTO_TEST_CASE(nav_data_test)
   BOOST_CHECK_CLOSE(n2.gimbal_vel, 1.4, 1e-4);
 }
 
+BOOST_AUTO_TEST_CASE(nav_data_interpolate)
+{
+  SimpleDatum datum(0);
+  blitz::Array<double, 1> d1(14), d2(14);
+  d1 = 100.0, 0.1, 0.2, 1.0, 2.0, 3.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 1.0, 2.0;
+  d2 = 200.0, 0.3, 0.4, 3.0, 4.0, 5.0, 0.3, 0.6, 0.5, 0.8, 0.9, 0.2, 3.0, 6.0;
+  AirMspiNavData n1(d1, datum, false), n2(d2, datum, false);
+  // At the ends we get back the inputs
+  AirMspiNavData a0 = AirMspiNavData::interpolate(n1, n2, 0.0);
+  AirMspiNavData a1 = AirMspiNavData::interpolate(n1, n2, 1.0);
+  BOOST_CHECK_CLOSE(a0.position.latitude(), n1.position.latitude(), 1e-8);
+  BOOST_CHECK_CLOSE(a1.position.longitude(), n2.position.longitude(), 1e-8);
+  BOOST_CHECK_CLOSE(a1.gimbal_pos, 3.0, 1e-8);
+  // Midway. Position, velocity and rates are averages. Angles go through
+  // the mean direction, which for 2 angles is the mean angle.
+  AirMspiNavData m = AirMspiNavData::interpolate(n1, n2, 0.5);
+  BOOST_CHECK_CLOSE(m.position.latitude(),
+                    0.5 * (n1.position.latitude() + n2.position.latitude()),
+                    1e-8);
+  BOOST_CHECK_CLOSE(m.position.height_reference_surface(), 150.0, 1e-8);
+  BOOST_CHECK_CLOSE(m.velocity[0], 0.5 * (n1.velocity[0] + n2.velocity[0]),
+                    1e-8);
+  BOOST_CHECK_CLOSE(m.ypr[0], 0.5 * (n1.ypr[0] + n2.ypr[0]), 1e-6);
+  BOOST_CHECK_CLOSE(m.ypr[1], 0.5 * (n1.ypr[1] + n2.ypr[1]), 1e-6);
+  BOOST_CHECK_CLOSE(m.ypr_rate[2], 0.5 * (n1.ypr_rate[2] + n2.ypr_rate[2]),
+                    1e-8);
+  BOOST_CHECK_CLOSE(m.gimbal_pos, 2.0, 1e-8);
+  BOOST_CHECK_CLOSE(m.gimbal_vel, 4.0, 1e-8);
+  // Angle interpolation across the +/- pi wrap goes the short way
+  AirMspiNavData w1 = n1, w2 = n2;
+  w1.ypr[0] = 3.0;
+  w2.ypr[0] = -3.0;
+  AirMspiNavData w = AirMspiNavData::interpolate(w1, w2, 0.5);
+  BOOST_CHECK_CLOSE(fabs(w.ypr[0]), Constant::pi, 1e-6);
+  // Longitude crossing the dateline
+  w1.position = Geodetic(10, 179);
+  w2.position = Geodetic(10, -179);
+  w = AirMspiNavData::interpolate(w1, w2, 0.5);
+  BOOST_CHECK_CLOSE(fabs(w.position.longitude()), 180.0, 1e-4);
+  std::ostringstream os;
+  os << n1;
+  BOOST_CHECK(os.str().find("Gimbal pos: 1 radians") != std::string::npos);
+  BOOST_CHECK(os.str().find("Ypr rate:") != std::string::npos);
+}
+
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   // We might be missing orb if GDAL support wasn't built in. Silently

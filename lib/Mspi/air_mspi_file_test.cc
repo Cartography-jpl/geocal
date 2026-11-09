@@ -38,4 +38,17 @@ BOOST_AUTO_TEST_CASE(basic)
   boost::filesystem::remove_all(t);
 }
 
+BOOST_AUTO_TEST_CASE(lexically_normal_cases)
+{
+  using boost::filesystem::path;
+  BOOST_CHECK_EQUAL(lexically_normal(path("/a/b/../c")).string(), "/a/c");
+  BOOST_CHECK_EQUAL(lexically_normal(path("a/./b")).string(), "a/b");
+  BOOST_CHECK_EQUAL(lexically_normal(path("a/b/..")).string(), "a");
+  BOOST_CHECK_EQUAL(lexically_normal(path("a/..")).string(), ".");
+  BOOST_CHECK_EQUAL(lexically_normal(path("../a")).string(), "../a");
+  BOOST_CHECK_EQUAL(lexically_normal(path("a/b/../../c")).string(), "c");
+  BOOST_CHECK_EQUAL(lexically_normal(path("/a/b/c")).string(), "/a/b/c");
+  BOOST_CHECK_EQUAL(lexically_normal(path("")).string(), "");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

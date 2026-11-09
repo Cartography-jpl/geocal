@@ -49,6 +49,31 @@ BOOST_AUTO_TEST_CASE(usgs_dem)
                     1e-4);
 }
 
+BOOST_AUTO_TEST_CASE(usgs_dem_print_and_outside)
+{
+  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  UsgsDem d(test_data_dir() + "usgs_dem", false, datum);
+  std::ostringstream os;
+  os << d;
+  BOOST_CHECK(os.str().find("USGS DEM:") != std::string::npos);
+  BOOST_CHECK(os.str().find("usgs_dem") != std::string::npos);
+  BOOST_CHECK(os.str().find("Outside Dem is error: 0") != std::string::npos);
+  // Outside the data we have, the height is 0
+  BOOST_CHECK_SMALL(d.height_reference_surface(Geodetic(10.5, 20.5)), 1e-8);
+  // Unless we ask for an error
+  UsgsDem d2(test_data_dir() + "usgs_dem", true, datum);
+  std::ostringstream os2;
+  os2 << d2;
+  BOOST_CHECK(os2.str().find("Outside Dem is error: 1") != std::string::npos);
+  BOOST_CHECK_THROW(d2.height_reference_surface(Geodetic(10.5, 20.5)),
+                    Exception);
+  BOOST_CHECK_CLOSE(d2.height_reference_surface(Geodetic(43.5, -68.5)), 10.0,
+                    1e-4);
+  // No directory with data
+  BOOST_CHECK_THROW(UsgsDem("test_out/no_such_dem_dir", false, datum),
+                    std::exception);
+}
+
 BOOST_AUTO_TEST_CASE(serialization_usgs_dem_data)
 {
   if(!have_serialize_supported())

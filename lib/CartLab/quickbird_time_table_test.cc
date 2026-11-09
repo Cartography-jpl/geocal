@@ -2,6 +2,8 @@
 #include "quickbird_time_table.h"
 #include <cmath>
 #include <iostream>
+#include <fstream>
+#include <boost/filesystem.hpp>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(quickbird_time_table, GlobalFixture)
@@ -26,6 +28,66 @@ BOOST_AUTO_TEST_CASE(basic_test)
                           FrameCoordinate(0, 100));
   BOOST_CHECK_CLOSE(ic.line, 29224 / 2.0, 1e-4);
   BOOST_CHECK_CLOSE(ic.sample, 100.0, 1e-4);
+}
+
+BOOST_AUTO_TEST_CASE(round_trip_and_errors)
+{
+  std::string fname =
+      test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001.IMD";
+  QuickBirdTimeTable tt(fname);
+  // image coordinate -> time -> image coordinate
+  for(double line : {0.0, 1.5, 1000.25, 14612.0, 29223.5}) {
+    ImageCoordinate ic(line, 250.5);
+    Time t;
+    FrameCoordinate fc;
+    tt.time(ic, t, fc);
+    BOOST_CHECK_SMALL(fc.line, 1e-12);
+    BOOST_CHECK_CLOSE(fc.sample, 250.5, 1e-10);
+    ImageCoordinate ic2 = tt.image_coordinate(t, fc);
+    BOOST_CHECK_SMALL(ic2.line - line, 1e-3);
+    BOOST_CHECK_CLOSE(ic2.sample, 250.5, 1e-10);
+    // Version with derivative gives the same
+    TimeWithDerivative td;
+    FrameCoordinateWithDerivative fcd;
+    tt.time_with_derivative(
+        ImageCoordinateWithDerivative(AutoDerivative<double>(ic.line),
+                                      AutoDerivative<double>(ic.sample)),
+        td, fcd);
+    BOOST_CHECK_SMALL(td.value() - t, 1e-9);
+    ImageCoordinateWithDerivative icd =
+        tt.image_coordinate_with_derivative(td, fcd);
+    BOOST_CHECK_SMALL(icd.line.value() - line, 1e-3);
+    BOOST_CHECK_CLOSE(icd.sample.value(), 250.5, 1e-10);
+  }
+  // Line spacing is constant, so time is linear in line to the extent of
+  // the file (compare to the overall duration of 4.235362 s over 29224
+  // lines; the spacing is the same on each of the intervals within 1%).
+  Time t0, t1;
+  FrameCoordinate fc;
+  tt.time(ImageCoordinate(1000, 0), t0, fc);
+  tt.time(ImageCoordinate(2000, 0), t1, fc);
+  BOOST_CHECK_CLOSE((t1 - t0) / 1000.0, 4.235362 / 29224, 1.0);
+  // Outside the range
+  Time t;
+  BOOST_CHECK_THROW(tt.time(ImageCoordinate(-10, 0), t, fc), Exception);
+  BOOST_CHECK_THROW(tt.time(ImageCoordinate(30000, 0), t, fc), Exception);
+  BOOST_CHECK_THROW(
+      tt.image_coordinate(tt.min_time() - 1, FrameCoordinate(0, 0)), Exception);
+  BOOST_CHECK_THROW(
+      tt.image_coordinate(tt.max_time() + 1, FrameCoordinate(0, 0)), Exception);
+  std::ostringstream os;
+  os << tt;
+  BOOST_CHECK(os.str().find("QuickBirdTimeTable:") != std::string::npos);
+  BOOST_CHECK(os.str().find("Maximum line: 29224") != std::string::npos);
+  // File problems
+  BOOST_CHECK_THROW(QuickBirdTimeTable(test_data_dir() + "no_such.IMD"),
+                    std::exception);
+  boost::filesystem::create_directories("test_out");
+  {
+    std::ofstream out("test_out/bad_tt.IMD");
+    out << "BEGIN_GROUP = IMAGE_1\n  TLCTime = ;\nEND_GROUP\n";
+  }
+  BOOST_CHECK_THROW(QuickBirdTimeTable("test_out/bad_tt.IMD"), std::exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

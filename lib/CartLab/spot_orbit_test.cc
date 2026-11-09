@@ -36,6 +36,44 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(orb->position_cf(t)->position[2], 5022173.5787499994, 1e-4);
 }
 
+BOOST_AUTO_TEST_CASE(nodes_and_errors)
+{
+  // At the ephemeris times we get back the ephemeris
+  BOOST_CHECK_CLOSE(orb->position_cf(tr[0])->position[0], -2085112.0269, 1e-8);
+  BOOST_CHECK_CLOSE(orb->position_cf(tr[0])->position[2], 5100226.2779, 1e-8);
+  BOOST_CHECK_CLOSE(orb->position_cf(tr[1] - 1e-6)->position[1], -4747531.396,
+                    1e-5);
+  // With just two points the midpoint is the average.
+  BOOST_CHECK_CLOSE(orb->position_cf(t)->position[0],
+                    0.5 * (-2085112.0269 + -2201773.2664), 1e-4);
+  // Time outside of the range
+  BOOST_CHECK_THROW(orb->position_cf(tr[0] - 10), Exception);
+  BOOST_CHECK_THROW(orb->position_cf(tr[1] + 10), Exception);
+  // The derivative version isn't implemented
+  BOOST_CHECK_THROW(orb->orbit_data(TimeWithDerivative(t)), Exception);
+  std::ostringstream os;
+  os << *orb;
+  BOOST_CHECK_EQUAL(os.str(), "SpotOrbit");
+  // Constructor argument checks
+  blitz::Array<double, 2> eph(2, 6), ypr(2, 3);
+  eph = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12;
+  ypr = 0.1, 0.2, 0.3, 0.1, 0.2, 0.3;
+  std::vector<Time> one(1, tr[0]);
+  BOOST_CHECK_THROW(SpotOrbit(one, eph, tr, ypr), Exception);
+  BOOST_CHECK_THROW(SpotOrbit(tr, eph, one, ypr), Exception);
+  blitz::Array<double, 2> eph5(2, 5), ypr2(2, 2);
+  eph5 = 1;
+  ypr2 = 1;
+  BOOST_CHECK_THROW(SpotOrbit(tr, eph5, tr, ypr), Exception);
+  BOOST_CHECK_THROW(SpotOrbit(tr, eph, tr, ypr2), Exception);
+  std::vector<Time> unsorted;
+  unsorted.push_back(tr[1]);
+  unsorted.push_back(tr[0]);
+  BOOST_CHECK_THROW(SpotOrbit(unsorted, eph, tr, ypr), Exception);
+  // Note: unsorted attitude times are not checked by the constructor, only
+  // the ephemeris times are.
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

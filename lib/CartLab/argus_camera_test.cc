@@ -36,6 +36,50 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(slv.direction()[2], 0.998542, 1e-4);
 }
 
+BOOST_AUTO_TEST_CASE(pinhole_geometry_and_print)
+{
+  ArgusCamera cam(10, 20, 30, 400.0);
+  BOOST_CHECK_EQUAL(cam.number_line(0), 3744);
+  BOOST_CHECK_EQUAL(cam.number_sample(0), 5616);
+  BOOST_CHECK_CLOSE(cam.yaw(), 10, 1e-8);
+  BOOST_CHECK_CLOSE(cam.pitch(), 20, 1e-8);
+  BOOST_CHECK_CLOSE(cam.roll(), 30, 1e-8);
+  // Sensor size is 36 x 24 mm
+  BOOST_CHECK_CLOSE(cam.sample_pitch() * cam.number_sample(0), 36.0, 1e-8);
+  BOOST_CHECK_CLOSE(cam.line_pitch() * cam.number_line(0), 24.0, 1e-8);
+  // Pinhole camera: a pixel n pixels from the center along either axis is
+  // an angle atan(n * pitch / focal_length) from the center look vector.
+  // The angle doesn't depend on the rotation of the camera.
+  ScLookVector c = cam.sc_look_vector(
+      FrameCoordinate(cam.number_line(0) / 2.0, cam.number_sample(0) / 2.0), 0);
+  ScLookVector l =
+      cam.sc_look_vector(FrameCoordinate(cam.number_line(0) / 2.0 + 300,
+                                         cam.number_sample(0) / 2.0),
+                         0);
+  ScLookVector s =
+      cam.sc_look_vector(FrameCoordinate(cam.number_line(0) / 2.0,
+                                         cam.number_sample(0) / 2.0 - 500),
+                         0);
+  auto ang = [](const ScLookVector& a, const ScLookVector& b) {
+    return acos(a.direction()[0] * b.direction()[0] +
+                a.direction()[1] * b.direction()[1] +
+                a.direction()[2] * b.direction()[2]);
+  };
+  BOOST_CHECK_CLOSE(ang(c, l), atan(300 * cam.line_pitch() / 400.0), 1e-6);
+  BOOST_CHECK_CLOSE(ang(c, s), atan(500 * cam.sample_pitch() / 400.0), 1e-6);
+  // Round trip off the center
+  FrameCoordinate f1(100.5, 4000.25);
+  FrameCoordinate f2 = cam.frame_coordinate(cam.sc_look_vector(f1, 0), 0);
+  BOOST_CHECK_CLOSE(f2.line, f1.line, 1e-6);
+  BOOST_CHECK_CLOSE(f2.sample, f1.sample, 1e-6);
+  BOOST_CHECK_THROW(cam.frame_coordinate(c, 1), Exception);
+  std::ostringstream os;
+  os << cam;
+  BOOST_CHECK(os.str().find("ArgusCamera:") != std::string::npos);
+  BOOST_CHECK(os.str().find("Focal length:    400 mm") != std::string::npos);
+  BOOST_CHECK(os.str().find("Yaw:             10 deg") != std::string::npos);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

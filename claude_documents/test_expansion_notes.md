@@ -182,3 +182,26 @@ no-gradient parameters with gradient time; IgcCollectionRollingShutter round tri
 used in ground_coordinate but not image_coordinate).
 Not done: resampler, iterative_morphological_dilation, pan_sharpen, memory_dem, aircraft_orbit_data, ypr_orbit_data,
 tle_orbit, spice_orbit, spice_planet_orbit, refraction_*, velocity_aberration_exact, igc_simulated_ray_caster.
+
+## cpp-generic round 2: CartLab and Mspi (merged 2026-11-09)
+Tests: vicar_lite_file (synthetic files, all types, both byte orders, BSQ/BIL/BIP, labels, map info, RPC, RSM/GLAS
+XML, compressed), vicar_file (labels, update, map info/RPC round trips), vicar_raster_image (all types, mmap,
+multi-band), cart_lab_multifile (new: synthetic tiles in test_out), vicar_dem, datum_geoid96 (synthetic globe),
+Mspi (gimbal, ground orbit/igc, paraxial transform, camera, config file, usgs_dem, srtm_90m_dem, ifstream_cs,
+air_mspi_file, AirMspiNavData), QuickBird, Spot, Argus, PosExportOrbit; serialization table entries for these.
+Fixed the vicar_raster_image/vicar_label order dependency (makes its own vicar_copy.img).
+Fixed: VicarLiteFile::read_int byte-swapped FULL; VicarFile::label_set(double, property) REAL -> DOUB;
+PosExportOrbit::init infinite loop on unopenable file.
+Found, not fixed:
+- VicarFile::set_rsm and set_igc_glas_gfm with XML both write <stem>.xml (second clobbers first; reading GLAS then
+  loads an Rsm and segfaults).
+- QuickBirdTimeTable no serialization registration (known failure in table).
+- VicarLiteFile can't read/write byte-swapped REAL/DOUB (throws; documented by a test).
+- VicarFile read-back has no double label type (doubles come back as REAL); a VicarFile opened for WRITE doesn't update
+  its label list until reopened.
+- SpotOrbit doesn't check attitude times are sorted.
+- GroundMspiIgc::image_coordinate inverts the look vector only to ~2 samples.
+- ArgusOrbit, QuickBirdTimeTable throw std::ios_failure, not GeoCal Exception, on a missing file.
+- Writing compressed VICAR (BASIC) through VicarRasterImage fails with RTL status -82 here.
+Not done: ibis_file (vicar_file lines 449-503), doughnut_average, material_detect, vicar_ogr, vicar_argument (TAE),
+MspiCamera camera_mode 1, AirMspiOrbit beyond nav data, DatumGeoid96 against real EGM96.

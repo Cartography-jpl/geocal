@@ -338,3 +338,8 @@ fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
   - `RasterAveraged` and `RasterSubSample` with a factor of 0 crashed with
     an integer divide by zero; they now raise an exception.
   - `DemToRaster` returned the first tile's heights for every tile.
+  - `VicarLiteFile.read_int` failed on byte swapped FULL data.
+  - `VicarFile.label_set` of a double with a property stored it as REAL,
+    so it read back as garbage.
+  - `PosExportOrbit` looped forever on a file it couldn't open; it now
+    raises an exception.

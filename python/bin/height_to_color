@@ -44,7 +44,7 @@ for i in range(d.shape[0]):
     for j in range(d.shape[1]):
         if(d[i, j] < -9998):
             cdata[i, j, :] = 0
-cdata = np.round(cdata * 255).astype(np.int)
+cdata = np.round(cdata * 255).astype(int)
 img1.write(0,0,cdata[:,:,0])
 img2.write(0,0,cdata[:,:,1])
 img3.write(0,0,cdata[:,:,2])

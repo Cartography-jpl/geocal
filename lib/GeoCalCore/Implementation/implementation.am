@@ -508,6 +508,7 @@ geocal_test_all_SOURCES+= @srcimplementation@/serialize_all_instances_image.cc
 geocal_test_all_SOURCES+= @srcimplementation@/serialize_all_instances_dem.cc
 geocal_test_all_SOURCES+= @srcimplementation@/serialize_all_instances_misc.cc
 geocal_test_all_SOURCES+= @srcimplementation@/serialize_all_instances_basic.cc
+geocal_test_all_SOURCES+= @srcimplementation@/serialize_all_instances_rsm.cc
 geocal_test_all_SOURCES+= @srcimplementation@/pan_sharpen_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/rpc_image_ground_connection_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/ipi_image_ground_connection_test.cc

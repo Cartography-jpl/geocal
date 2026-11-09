@@ -1,6 +1,7 @@
 // Generic serialization round trip and printing tests, for every class in
 // the table in serialize_all_instances.h
 #include "serialize_all_instances.h"
+#include <chrono>
 #include <set>
 
 using namespace GeoCal;
@@ -40,7 +41,7 @@ BOOST_AUTO_TEST_CASE(round_trip)
   for(const auto& e : serialize_instances()) {
     if(e.available && !e.available())
       continue;
-    BOOST_TEST_MESSAGE("round trip " << e.name);
+    auto start = std::chrono::steady_clock::now();
     bool threw = false;
     try {
       std::string xml = e.write();
@@ -51,6 +52,12 @@ BOOST_AUTO_TEST_CASE(round_trip)
       if(e.known_round_trip_failure.empty())
         BOOST_ERROR("Round trip of " << e.name << " threw: " << ex.what());
     }
+    BOOST_TEST_MESSAGE("round trip "
+                       << e.name << " "
+                       << std::chrono::duration<double>(
+                              std::chrono::steady_clock::now() - start)
+                              .count()
+                       << " s");
     if(!e.known_round_trip_failure.empty())
       BOOST_CHECK_MESSAGE(
           threw, "Round trip of " << e.name << " is marked as a known failure ("

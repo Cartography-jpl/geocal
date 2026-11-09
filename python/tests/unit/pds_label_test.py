@@ -88,3 +88,58 @@ def test_pds_label_isis():
     print(lbl["SpacecraftClockStartCount"])
     print(lbl["StartTime"])
     print(lbl["InstrumentId"])
+
+
+def test_spice_kernel_by_time_errors(unit_test_data):
+    bdir = str(unit_test_data / "mars_kernel/mro_kernel/spk") + "/"
+    flist = glob.glob(bdir + "mro_*_ssd_mro110c.lbl")
+    kdata = SpiceKernelByTime(flist)
+    # Before the start of the kernel
+    with pytest.raises(ValueError):
+        kdata.kernel(Time.parse_time("2000-01-01T00:00:00Z"))
+    # After the end of the kernel (stop time 2008-04-01T01:00:00)
+    with pytest.raises(ValueError, match="Kernel file"):
+        kdata.kernel(Time.parse_time("2012-01-01T00:00:00Z"))
+    with pytest.raises(RuntimeError, match="Unrecognized file extension"):
+        SpiceKernelByTime(["foo.txt"])
+    with pytest.raises(RuntimeError, match="Need kernel_file"):
+        SpiceKernelByTime(["foo.bsp"])
+    with pytest.raises(RuntimeError, match="Need kernel_file"):
+        SpiceKernelByTime(["foo.bc"])
+
+
+def test_spice_kernel_by_time_pickle(unit_test_data):
+    import pickle
+
+    bdir = str(unit_test_data / "mars_kernel/mro_kernel/spk") + "/"
+    kdata = SpiceKernelByTime(glob.glob(bdir + "mro_*_ssd_mro110c.lbl"))
+    kdata2 = pickle.loads(pickle.dumps(kdata))
+    tm = Time.parse_time("2008-02-23T03:36:10.894Z")
+    assert kdata2.kernel(tm) == kdata.kernel(tm)
+    assert kdata2.tstart_et == kdata.tstart_et
+    assert kdata2.tend_et == kdata.tend_et
+
+
+def test_spice_kernel_by_time_binary_fake(monkeypatch):
+    """Test parsing of the output of brief and ckbrief, using canned output
+    in place of running the SPICE utilities (which need Mars kernels)."""
+    import subprocess
+    from types import SimpleNamespace
+
+    t1 = "2008-01-01T00:00:00"
+    t2 = "2008-02-01T00:00:00"
+    # brief: the last-but-two line has the two times, 40 character split
+    brief_out = b"header\n\n" + (t1.encode().ljust(40) + t2.encode()) + b"\nfooter\n"
+    # ckbrief: "date time date time" separated by spaces
+    ck_out = b"header\n\n  2008-01-01 00:00:00 2008-02-01 00:00:00\nfooter\n"
+
+    def fake_run(cmd, check, capture_output):
+        return SimpleNamespace(stdout=brief_out if cmd[0] == "brief" else ck_out)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    kdata = SpiceKernelByTime(["a.bsp", "b.bc"], kernel_file="k.ker")
+    tm = Time.parse_time("2008-01-15T00:00:00")
+    assert kdata.kernel(tm) in (os.path.abspath("a.bsp"), os.path.abspath("b.bc"))
+    assert kdata.tstart_et[0] == pytest.approx(Time.parse_time(t1).et)
+    assert kdata.tend_et[0] == pytest.approx(Time.parse_time(t2).et)
+    assert len(kdata.kernel_file) == 2

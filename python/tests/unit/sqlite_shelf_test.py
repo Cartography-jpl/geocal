@@ -75,3 +75,131 @@ def test_read_write_xml(isolated_dir):
     ic2 = read_shelve("sqlite_shelf_test.xml")
     assert ic.line == pytest.approx(ic2.line)
     assert ic.sample == pytest.approx(ic2.sample)
+
+
+@require_serialize
+def test_read_write_bin(isolated_dir):
+    ic = ImageCoordinate(10, 20)
+    write_shelve("sqlite_shelf_test.bin", ic)
+    ic2 = read_shelve("sqlite_shelf_test.bin")
+    assert ic.line == pytest.approx(ic2.line)
+    assert ic.sample == pytest.approx(ic2.sample)
+
+
+@require_serialize
+def test_extra_python_init_file(isolated_dir):
+    # extra_python_init.py in the same directory as the file gets executed
+    # before reading.
+    os.mkdir("sub")
+    with open("sub/extra_python_init.py", "w") as fh:
+        fh.write("import builtins\nbuiltins._shelf_test_marker = 42\n")
+    ic = ImageCoordinate(1, 2)
+    write_shelve("sub/t.xml", ic)
+    write_shelve("sub/t.bin", ic)
+    import builtins
+
+    for fn in ("sub/t.xml", "sub/t.bin"):
+        if hasattr(builtins, "_shelf_test_marker"):
+            del builtins._shelf_test_marker
+        cwd = os.getcwd()
+        assert read_shelve(fn).line == pytest.approx(1)
+        assert builtins._shelf_test_marker == 42
+        assert os.getcwd() == cwd
+    del builtins._shelf_test_marker
+
+
+def test_json_shelve(isolated_dir):
+    pytest.importorskip("jsonpickle")
+    write_shelve("t.json", {"a": [1, 2, 3]})
+    assert read_shelve("t.json") == {"a": [1, 2, 3]}
+    os.mkdir("sub")
+    with open("sub/extra_python_init.py", "w") as fh:
+        fh.write("pass\n")
+    write_shelve("sub/t.json", [4, 5])
+    assert read_shelve("sub/t.json") == [4, 5]
+
+
+def test_json_shelve_no_jsonpickle(isolated_dir, monkeypatch):
+    import geocal.sqlite_shelf as ss
+
+    monkeypatch.setattr(ss, "have_jsonpickle", False)
+    with pytest.raises(RuntimeError, match="jsonpickle"):
+        write_shelve("t.json", 1)
+    with open("t.json", "w") as fh:
+        fh.write("1")
+    with pytest.raises(RuntimeError, match="jsonpickle"):
+        read_shelve("t.json")
+
+
+def test_shelf_extra_python_init_key(isolated_dir):
+    import builtins
+
+    os.mkdir("sub")
+    write_shelve(
+        "sub/s.db:_extra_python_init", "import builtins\nbuiltins._shelf_k = 7\n"
+    )
+    write_shelve("sub/s.db:v", [1, 2])
+    assert read_shelve("sub/s.db:v") == [1, 2]
+    assert builtins._shelf_k == 7
+    del builtins._shelf_k
+
+
+def test_shelf_python_objects_and_keys(isolated_dir):
+    # Non-native types are pickled, native types stored as is.
+    d = SQLiteShelf("s.db")
+    d["a"] = {"x": (1, 2)}
+    d["b"] = 2.5
+    d["c"] = None
+    d["d"] = b"abc"
+    assert sorted(d.keys()) == ["a", "b", "c", "d"]
+    assert d["a"] == {"x": (1, 2)}
+    assert d["b"] == 2.5
+    assert d["c"] is None
+    assert isinstance(d.update_time("a"), str)
+    with pytest.raises(KeyError):
+        d.update_time("zz")
+    with pytest.raises(KeyError):
+        d.update_time_julian("zz")
+    with pytest.raises(RuntimeError):
+        len(d)
+    with pytest.raises(RuntimeError):
+        iter(d)
+    d.close()
+    d = SQLiteShelf("s.db", "r")
+    with pytest.raises(RuntimeError):
+        d.touch("a")
+    with pytest.raises(RuntimeError):
+        del d["a"]
+    d.close()
+    # Everything fails after close
+    with pytest.raises(RuntimeError):
+        d["a"]
+    with pytest.raises(RuntimeError):
+        d["a"] = 1
+    with pytest.raises(RuntimeError):
+        del d["a"]
+    with pytest.raises(RuntimeError):
+        d.keys()
+    with pytest.raises(RuntimeError):
+        d.update_time("a")
+    with pytest.raises(RuntimeError):
+        d.update_time_julian("a")
+    with pytest.raises(RuntimeError):
+        d.touch("a")
+
+
+def test_shelve_time_after_files(isolated_dir):
+    with open("f1", "w") as fh:
+        fh.write("x")
+    os.utime("f1", (1000, 1000))
+    with open("f2", "w") as fh:
+        fh.write("x")
+    write_shelve("s.db:k", 1)
+    # missing file or key => False
+    assert not shelve_time_after("nonexistent", "f2")
+    assert not shelve_time_after("s.db:nokey", "f2")
+    assert shelve_time_after("f2", "f1")
+    assert not shelve_time_after("f1", "f2")
+    # shelf key is newer than 1970 files, file f2 is older than now
+    assert shelve_time_after("s.db:k", "f1")
+    assert not shelve_time_after("f1", "s.db:k")

@@ -18,6 +18,7 @@ from geocal import (
     AttCsattb,
     ConstantSpacingTimeTable,
     Ecr,
+    FrameCoordinate,
     Geodetic,
     GlasGfmCamera,
     IgcMsp,
@@ -30,6 +31,7 @@ from geocal import (
     Quaternion_double,
     QuaternionOrbitData,
     RefractionMsp,
+    ScLookVector,
     SimpleDem,
     VelocityAberrationExact,
     deg_to_rad,
@@ -39,6 +41,7 @@ from geocal import (
     quaternion_to_array,
     write_shelve,
 )
+from geocal.glas_gfm import GlasGfm
 
 
 # This also works with an igc.
@@ -906,3 +909,344 @@ def test_create_glas_gfm_unknown_igc_type():
     igc = SimpleNamespace(platform_id="PLAT", payload_id="PAY", sensor_id="SEN")
     with pytest.raises(TypeError):
         GlasGfm.create(pynitf.NitfImageSegment(), igc)
+
+
+def _write_and_read(fname, igc, **kwargs):
+    """Write a NITF file with GLAS/GFM for the given igc, and read it back.
+    Returns the GlasGfm of the file as read, and the original GlasGfm."""
+    f = pynitf.NitfFile()
+    img = pynitf.NitfImageWriteNumpy(9, 10, np.uint8, idlvl=2)
+    for i in range(9):
+        for j in range(10):
+            img[0, i, j] = i * 10 + j
+    f.image_segment.append(pynitf.NitfImageSegment(img))
+    gg0 = f.image_segment[0].create_glas_gfm(igc)
+    t = gg0.tre_csexrb
+    for k, v in kwargs.items():
+        setattr(t, k, v)
+    f.write(fname)
+    f2 = pynitf.NitfFile(fname)
+    gg = f2.image_segment[0].glas_gfm
+    # The image segment only keeps a weak reference to the file
+    gg.keep_file_alive = f2
+    return gg, gg0
+
+
+def _max_ground_diff(igc1, igc2, step=200):
+    res = 0.0
+    for i in range(0, igc1.number_line, step):
+        for j in range(0, igc1.number_sample, step):
+            ic = ImageCoordinate(i, j)
+            res = max(
+                res, distance(igc1.ground_coordinate(ic), igc2.ground_coordinate(ic))
+            )
+    return res
+
+
+@require_pynitf
+def test_gfm_round_trip(isolated_dir, igc_gfm):
+    """Write GFM to NITF, read back and compare the igc without using MSP"""
+    gg, _ = _write_and_read("gfm_rt.ntf", igc_gfm, atm_refr_flag=0, vel_aber_flag=0)
+    assert gg.tre_csexrb.sensor_type == "F"
+    assert gg.tre_csexrb.platform_id == "FAKEPL"
+    assert gg.tre_csexrb.payload_id == "FAKEPY"
+    assert gg.tre_csexrb.sensor_id == "FAKESN"
+    assert gg.refraction is None
+    assert isinstance(gg.velocity_aberration(), NoVelocityAberration)
+    assert gg.time_table is None
+    assert gg.camera.number_line(0) == 2048
+    assert gg.camera.number_sample(0) == 2048
+    assert gg.pos_csephb.min_time.j2000 == pytest.approx(
+        igc_gfm.orbit.min_time.j2000, abs=1e-3
+    )
+    assert gg.att_csattb is not None
+    assert gg.orbit.min_time.j2000 == pytest.approx(
+        igc_gfm.orbit.min_time.j2000, abs=1e-3
+    )
+    assert gg.glas_gfm_covariance is not None
+    igc2 = gg.igc()
+    assert igc2.platform_id == "FAKEPL"
+    assert igc2.sensor_id == "FAKESN"
+    assert igc2.number_line == 2048
+    assert igc2.number_sample == 2048
+    # No velocity aberration in the file, so should agree with the original
+    # igc if that doesn't have it either.
+    igc_gfm.velocity_aberration = NoVelocityAberration()
+    assert _max_ground_diff(igc_gfm, igc2) < 0.05
+    s = str(gg)
+    assert "GlasGfm:" in s
+    assert "FAKEPL" in s
+    assert "Timestamp" in s
+    assert "Covariance" in s
+
+
+@require_pynitf
+def test_gfm_flags(isolated_dir, igc_gfm):
+    """Refraction and velocity aberration flags, and igc options."""
+    gg, _ = _write_and_read("gfm_flag.ntf", igc_gfm, atm_refr_flag=1, vel_aber_flag=1)
+    assert isinstance(gg.refraction, RefractionMsp)
+    assert gg.velocity_aberration() is None
+    # With the default (first order) velocity aberration the igc is
+    # self consistent
+    ic = ImageCoordinate(700, 800)
+    ic2 = gg.igc().image_coordinate(gg.igc().ground_coordinate(ic))
+    assert ic2.line == pytest.approx(ic.line, abs=0.01)
+    assert ic2.sample == pytest.approx(ic.sample, abs=0.01)
+    assert isinstance(gg.velocity_aberration(True), VelocityAberrationExact)
+    igc_a = gg.igc()
+    igc_b = gg.igc(velocity_aberration_exact=True)
+    pt = igc_a.ground_coordinate(ImageCoordinate(1000, 1000))
+    # Both are meter level models of the same thing
+    assert distance(pt, igc_b.ground_coordinate(ImageCoordinate(1000, 1000))) < 5.0
+    # Refraction moves ground location compared to the no refraction
+    gg2, _ = _write_and_read("gfm_flag2.ntf", igc_gfm, atm_refr_flag=0, vel_aber_flag=1)
+    pt2 = gg2.igc().ground_coordinate(ImageCoordinate(1000, 1000))
+    assert 0.0 < distance(pt, pt2) < 100.0
+    # naif code gets passed on
+    gg.igc(naif_code=Ecr.EARTH_NAIF_CODE)
+    assert gg.naif_code == Ecr.EARTH_NAIF_CODE
+    # Image is included on request
+    igc_i = gg.igc(include_image=True)
+    assert igc_i.image.number_line == 9
+    assert igc_i.image.number_sample == 10
+    assert igc_i.image.read(3, 4, 1, 1)[0, 0] == 34
+
+
+@require_pynitf
+def test_create_flags_override(isolated_dir, igc_gfm):
+    """create takes explicit refraction and velocity aberration flags"""
+    f = pynitf.NitfFile()
+    img = pynitf.NitfImageWriteNumpy(9, 10, np.uint8, idlvl=2)
+    f.image_segment.append(pynitf.NitfImageSegment(img))
+    gg = GlasGfm.create(
+        f.image_segment[0],
+        igc_gfm,
+        refraction_flag=True,
+        velocity_aberration_flag=False,
+    )
+    assert gg.tre_csexrb.atm_refr_flag == 1
+    assert gg.tre_csexrb.vel_aber_flag == 0
+    f = pynitf.NitfFile()
+    f.image_segment.append(pynitf.NitfImageSegment(img))
+    gg = GlasGfm.create(
+        f.image_segment[0],
+        igc_gfm,
+        refraction_flag=False,
+        velocity_aberration_flag=True,
+    )
+    assert gg.tre_csexrb.atm_refr_flag == 0
+    assert gg.tre_csexrb.vel_aber_flag == 1
+    # Default is determined from the igc attributes
+    f = pynitf.NitfFile()
+    f.image_segment.append(pynitf.NitfImageSegment(img))
+    igc_gfm.refraction = RefractionMsp(1.0)
+    igc_gfm.velocity_aberration = NoVelocityAberration()
+    gg = GlasGfm.create(f.image_segment[0], igc_gfm)
+    assert gg.tre_csexrb.atm_refr_flag == 1
+    assert gg.tre_csexrb.vel_aber_flag == 0
+    f = pynitf.NitfFile()
+    f.image_segment.append(pynitf.NitfImageSegment(img))
+    igc_gfm.refraction = None
+    igc_gfm.velocity_aberration = VelocityAberrationExact()
+    gg = GlasGfm.create(f.image_segment[0], igc_gfm)
+    assert gg.tre_csexrb.atm_refr_flag == 0
+    assert gg.tre_csexrb.vel_aber_flag == 1
+
+
+def _glas_igc_from_pushbroom(igc_r):
+    porb = PosCsephb(
+        igc_r.ipi.orbit,
+        igc_r.ipi.time_table.min_time - 10 * 1e-3,
+        igc_r.ipi.time_table.max_time + 10 * 1e-3,
+        1e-3,
+        PosCsephb.LAGRANGE,
+        PosCsephb.LAGRANGE_5,
+        PosCsephb.EPHEMERIS_QUALITY_GOOD,
+        PosCsephb.ACTUAL,
+        PosCsephb.CARTESIAN_FIXED,
+    )
+    aorb = AttCsattb(
+        igc_r.ipi.orbit,
+        igc_r.ipi.time_table.min_time - 10 * 1e-3,
+        igc_r.ipi.time_table.max_time + 10 * 1e-3,
+        1e-3,
+        AttCsattb.LAGRANGE,
+        AttCsattb.LAGRANGE_7,
+        AttCsattb.ATTITUDE_QUALITY_GOOD,
+        AttCsattb.ACTUAL,
+        AttCsattb.CARTESIAN_FIXED,
+    )
+    orb_g = OrbitDes(porb, aorb)
+    cam_g = GlasGfmCamera(1, igc_r.ipi.camera.number_sample(0))
+    cam_g.focal_length = igc_r.ipi.camera.focal_length * 1e-3
+    cam_g.field_alignment_fit(igc_r.ipi.camera, igc_r.ipi.camera.number_sample(0))
+    ipi_g = Ipi(
+        orb_g,
+        cam_g,
+        0,
+        igc_r.ipi.time_table.min_time,
+        igc_r.ipi.time_table.max_time,
+        igc_r.ipi.time_table,
+    )
+    igc_g = IpiImageGroundConnection(ipi_g, igc_r.dem, None)
+    igc_g.platform_id = "FAKEPL"
+    igc_g.payload_id = "FAKEPY"
+    igc_g.sensor_id = "FAKESN"
+    return igc_g
+
+
+@require_pynitf
+def test_glas_round_trip(isolated_dir, igc_half_meter_pushbroom):
+    """Write pushbroom GLAS to NITF, read back, compare without using MSP"""
+    igc_g = _glas_igc_from_pushbroom(igc_half_meter_pushbroom)
+    gg, _ = _write_and_read("glas_rt.ntf", igc_g, atm_refr_flag=0, vel_aber_flag=0)
+    assert gg.tre_csexrb.sensor_type == "S"
+    tt = gg.time_table
+    tt0 = igc_g.ipi.time_table
+    assert tt.min_time.j2000 == pytest.approx(tt0.min_time.j2000, abs=1e-6)
+    assert tt.max_time.j2000 == pytest.approx(tt0.max_time.j2000, abs=1e-6)
+    igc2 = gg.igc()
+    assert igc2.number_line == igc_g.number_line
+    assert igc2.number_sample == igc_g.number_sample
+    igc_g.ipi.velocity_aberration = NoVelocityAberration()
+    assert _max_ground_diff(igc_g, igc2, step=300) < 0.05
+    s = str(gg)
+    assert "Time table:" in s
+    assert "Timestamp" not in s
+
+
+@require_pynitf
+def test_glas_gfm_missing_pieces(isolated_dir, igc_gfm):
+    """Error handling when the DES or TRE pieces are missing."""
+    gg, _ = _write_and_read("gfm_miss.ntf", igc_gfm)
+    # No DES at all
+    gg.des = []
+    assert gg.camera is None
+    assert gg.pos_csephb is None
+    assert gg.att_csattb is None
+    assert gg.orbit is None
+    assert gg.glas_gfm_covariance is None
+    with pytest.raises(RuntimeError, match="CSEPHB and CSATTB"):
+        gg.igc()
+    with pytest.raises(RuntimeError, match="CSSFAB"):
+        _ = gg._camera_required
+    # Duplicate DES
+    gg, _ = _write_and_read("gfm_miss2.ntf", igc_gfm)
+    gg.des = gg.des + gg.des
+    with pytest.raises(RuntimeError, match="more than one"):
+        gg.find_one_des("CSSFAB")
+    # Unrecognized sensor type
+    gg, _ = _write_and_read("gfm_miss3.ntf", igc_gfm)
+    gg.tre_csexrb.sensor_type = "X"
+    with pytest.raises(RuntimeError, match="sensor type"):
+        gg.igc()
+    # Time stamps in MTIMSA aren't handled
+    gg, _ = _write_and_read("gfm_miss4.ntf", igc_gfm)
+    gg.tre_csexrb.time_stamp_loc = 1
+    with pytest.raises(RuntimeError, match="MTIMSA"):
+        gg.igc()
+    assert "MTIMSA" in str(gg)
+
+
+@require_pynitf
+def test_image_segment_without_glas():
+    """glas_gfm is None for an image segment without CSEXRB, or not in a
+    file"""
+    f = pynitf.NitfFile()
+    img = pynitf.NitfImageWriteNumpy(9, 10, np.uint8, idlvl=2)
+    f.image_segment.append(pynitf.NitfImageSegment(img))
+    assert f.image_segment[0].glas_gfm is None
+    # CSEXRB but no file to find the DES in
+    iseg = pynitf.NitfImageSegment(img)
+    iseg.tre_list.append(pynitf.TreCSEXRB())
+    assert iseg.glas_gfm is None
+
+
+def test_glas_camera_from_sc_look_vector():
+    """Field alignment fit from ScLookVector reproduces the look vectors"""
+    nsamp = 11
+    x = np.linspace(-0.01, 0.012, nsamp)
+    y = np.linspace(0.003, -0.002, nsamp)
+    fl = 0.5
+    slv = [ScLookVector(xi, yi, 1.0) for xi, yi in zip(x, y)]
+    cam = GlasGfmCamera.create_glas_from_sc_look_vector(slv, focal_length=fl)
+    assert cam.number_line(0) == 1
+    assert cam.number_sample(0) == nsamp
+    assert cam.focal_length == pytest.approx(fl)
+    for i in range(nsamp):
+        lv = cam.sc_look_vector(FrameCoordinate(0, i), 0).look_vector
+        # Compare directions
+        n = np.array(lv) / np.linalg.norm(lv)
+        e = np.array([x[i], y[i], 1.0])
+        e /= np.linalg.norm(e)
+        assert np.allclose(n, e, atol=1e-6)
+    # Spacing and starting sample
+    cam = GlasGfmCamera.create_glas_from_sc_look_vector(
+        slv[::2], sample_number_first=0, delta_sample_pair=2, band_wavelength=0.8
+    )
+    assert cam.number_sample(0) == 12
+    assert cam.band_wavelength == pytest.approx(0.8)
+    lv = cam.sc_look_vector(FrameCoordinate(0, 4), 0).look_vector
+    n = np.array(lv) / np.linalg.norm(lv)
+    e = np.array([x[4], y[4], 1.0])
+    e /= np.linalg.norm(e)
+    assert np.allclose(n, e, atol=1e-6)
+
+
+def test_glas_camera_from_field_angle():
+    """Same as from_sc_look_vector, with angles in degrees"""
+    fa_x = [-0.5, 0.0, 0.5, 1.0]
+    fa_y = [0.1, 0.0, -0.1, -0.2]
+    cam = GlasGfmCamera.create_glas_from_field_angle(fa_x, fa_y, focal_length=0.3)
+    cam2 = GlasGfmCamera.create_glas_from_sc_look_vector(
+        [ScLookVector.create_from_field_angle(a, b) for a, b in zip(fa_x, fa_y)],
+        focal_length=0.3,
+    )
+    for i in range(4):
+        lv1 = np.array(cam.sc_look_vector(FrameCoordinate(0, i), 0).look_vector)
+        lv2 = np.array(cam2.sc_look_vector(FrameCoordinate(0, i), 0).look_vector)
+        assert np.allclose(lv1, lv2, atol=1e-8)
+
+
+def test_gfm_camera_from_look_vector():
+    """2d field alignment fit from look vector grid"""
+    nl, ns = 5, 6
+    lv = np.empty((nl, ns, 3))
+    for i in range(nl):
+        for j in range(ns):
+            lv[i, j, :] = [0.001 * (j - 2.5), 0.002 * (i - 2), 1.0]
+    cam = GlasGfmCamera.create_gfm_from_look_vector(lv, focal_length=0.4)
+    assert cam.number_line(0) == nl
+    assert cam.number_sample(0) == ns
+    for i in range(nl):
+        for j in range(ns):
+            v = np.array(cam.sc_look_vector(FrameCoordinate(i, j), 0).look_vector)
+            e = lv[i, j, :] / np.linalg.norm(lv[i, j, :])
+            assert np.allclose(v / np.linalg.norm(v), e, atol=1e-6)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="OrbitDataImageGroundConnection with NoVelocityAberration: "
+    "image_coordinate(ground_coordinate(ic)) is off by 1.5 samples",
+)
+def test_orbit_data_igc_no_velocity_aberration_round_trip(igc_gfm):
+    """The ground_coordinate/image_coordinate pair should be inverses
+    whatever the velocity aberration model is. With the default (first order)
+    and VelocityAberrationExact it is, with NoVelocityAberration it is not."""
+    from geocal import OrbitDataImageGroundConnection
+
+    g = OrbitDataImageGroundConnection(
+        igc_gfm.orbit,
+        igc_gfm.orbit_data.time,
+        igc_gfm.camera,
+        SimpleDem(),
+        None,
+        "x",
+        None,
+        NoVelocityAberration(),
+    )
+    ic = ImageCoordinate(700, 800)
+    ic2 = g.image_coordinate(g.ground_coordinate(ic))
+    assert ic2.line == pytest.approx(ic.line, abs=0.01)
+    assert ic2.sample == pytest.approx(ic.sample, abs=0.01)

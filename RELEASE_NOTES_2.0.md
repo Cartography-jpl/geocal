@@ -137,6 +137,11 @@ scripts `bin/findepend.py` and `bin/gen_geneplot_cmd.py` were removed.
 - The `tiepoint_to_error` program was Python 2 code (it could not even be
   compiled). It has been ported to Python 3, and updated for the current
   `TiePoint` API and matplotlib (`mlab.normpdf` and `normed` no longer exist).
+- Program fixes found by the Phase T program tests: `surface_image_project`
+  crashed with `--cover-image` and `--scale` together; `pan_to_ms_igc` with an
+  IGC collection used `<orignal_index>` for the final collection instead of
+  `<final_index>`; `height_to_color` used `np.int`, which numpy removed;
+  `convert_reflectance` raised an undefined `RuntimeException`.
 - Added `--enable-python-editable-mode` to configure (and
   `PYTHON_EDITABLE_MODE=t` for make) to install the pure python code as an
   editable pip install.

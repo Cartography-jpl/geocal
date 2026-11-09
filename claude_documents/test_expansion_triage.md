@@ -1,7 +1,7 @@
 # Phase T step T2: triage of untested code (proposals, awaiting the maintainer)
 
-**Date:** 2026-11-08. **Status:** proposals only. Nothing has been deleted. Until the maintainer decides, the T3–T5
-test work covers the "test" rows and leaves the rest alone.
+**Date:** 2026-11-08. **Status:** maintainer decisions 2026-11-09 (§5); questions 5 and the `igc_msp` C++ delete
+are still open.
 
 Part of `test_expansion_plan.md` (§5 T2, decisions go to its §8). For each C++ file under 30% coverage (C++ tests
 alone, frenchpeas, `script/coverage.sh` 2026-11-08), each unconditional Python skip and each program no test runs,
@@ -79,3 +79,15 @@ Probably development or one-off: `abachd`, `findepend.py`, `gen_geneplot_cmd.py`
 3. Is a small synthetic SRTM tile directory in `unit_test_data` (well under 1 MB) acceptable?
 4. Which programs are production (§3)?
 5. The one-time development tests (§2): move to `examples/` or delete?
+
+## 5. Maintainer decisions (2026-11-09)
+
+1. AirMSPI and Landsat 7 are **still live**: keep. Test where possible (Landsat 7 with synthetic data if it can be
+   made small; AirMSPI needs MSPI-Shared, so measured on rifle).
+2. `PaintClass`: **removed** (f6c06e16). `WorldView2CloudMask`, `ImagePointDisplay`, `SpotReflectance` and
+   `ShapeFile`: **keep** (so test them).
+3. A small synthetic SRTM tile directory in `unit_test_data`: **yes**.
+4. Production programs: all of §3's programs, both lists, except `findepend.py` and `gen_geneplot_cmd.py`, which
+   were **removed** (f6c06e16). Several are rarely used but kept. So `tiepoint_to_error` gets ported to Python 3, and
+   each gets a real run in T6.
+5. Still open: the one-time development tests (§2), and deleting the unbuilt `lib/Msp/igc_msp` C++.

@@ -456,19 +456,21 @@ dead code in T2 reduces T4.
 
 ## 8. Accepted exceptions and bugs found
 
-The T2 proposals, waiting for the maintainer, are in `test_expansion_triage.md`. Until decided, the exceptions
-below are **proposed**, not accepted.
+The T2 proposals are in `test_expansion_triage.md`; the maintainer decided most of them on 2026-11-09 (its §5), which
+the table below follows.
 
 | File or test | Decision | Reason |
 |---|---|---|
-| `lib/Mspi/air_mspi_*` | proposed: accept untested on frenchpeas, measure on rifle | needs MSPI-Shared and AirMSPI L1B1 data; T2 question 1 (still live?) |
-| `lib/CartLab/landsat7_*` | proposed: accept or delete | needs the Landsat 7 mosaic; T2 question 1 |
-| `lib/CartLab/trex_dem.{h,cc}`, `srtm_dem`, `copernicus_dem`, `mola_dem_file`, `spice_dem`, `did_datum` | proposed: accept, measure on rifle | need `/raid` or Mars data; T2 question 3 (a small synthetic SRTM tile set) |
+| `lib/Mspi/air_mspi_*` | live; accepted untested on frenchpeas, measured on rifle | needs MSPI-Shared |
+| `lib/CartLab/landsat7_*` | live; test with synthetic data if small, else measure on rifle | needs the Landsat 7 mosaic |
+| `lib/CartLab/trex_dem.{h,cc}`, `srtm_dem`, `copernicus_dem`, `mola_dem_file`, `spice_dem`, `did_datum` | SRTM: test with a synthetic tile set (approved); the rest accepted, measured on rifle | need `/raid` or Mars data |
 | `sdp_helper.h` | proposed: accept | needs the EOS SDP toolkit |
 | `swig_rules/lib/python_lib_init.h` and the other Python-only headers | proposed: accept (C++ tests alone) | run only from Python (82.8% with it); replaced by nanobind in Phase 6 |
 | `lib/Msp/igc_msp.{h,cc}`, `igc_msp_test.cc` | proposed: delete | not built; replaced by `igc_msp.py` |
-| `paint_class`, `worldview2_cloudmask`, `image_point_display` | maintainer decides | no use in this repository; T2 question 2 |
-| `python/bin/tiepoint_to_error` | maintainer decides: port or delete | Python 2 (SyntaxError); `--help` test is an xfail |
+| `paint_class` | removed (f6c06e16) | no users |
+| `worldview2_cloudmask`, `image_point_display` | keep; test | maintainer decision |
+| `python/bin/tiepoint_to_error` | production: port to Python 3 | Python 2 (SyntaxError) |
+| `findepend.py`, `gen_geneplot_cmd.py` | removed (f6c06e16) | developer scripts |
 | Remaining unconditional Python skips | maintainer decides | dev scripts and "doesn't currently work" groups, triage §2 |
 
 All library bugs Phase T fixed are listed in `RELEASE_NOTES_2.0.md` ("Bug fixes found by the Phase T test

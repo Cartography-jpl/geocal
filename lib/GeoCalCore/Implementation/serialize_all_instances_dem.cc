@@ -1,0 +1,173 @@
+// Table entries for DEMs, datums and other classes that read external data.
+// Entries whose data isn't available (SRTM, TREX, Copernicus, Mars MOLA,
+// DID datum, Landsat 7, SPICE shape kernels at JPL paths) are skipped at
+// runtime, as the existing tests for these classes do.
+#include "serialize_all_instances.h"
+#include "copernicus_dem.h"
+#include "did_datum.h"
+#include "geodetic.h"
+#include "landsat7_global.h"
+#include "landsat7_panchromatic.h"
+#include "mola_dem_file.h"
+#include "planet_coordinate.h"
+#include "spice_dem.h"
+#include "spice_helper.h"
+#include "srtm_dem.h"
+#include "trex_dem.h"
+#include "vicar_file.h"
+#include <boost/filesystem.hpp>
+
+using namespace GeoCal;
+using namespace blitz;
+
+namespace {
+// True if F() runs without throwing. Used to find out if the data a class
+// needs is present.
+template<class F> bool works(F Func)
+{
+  try {
+    Func();
+    return true;
+  } catch(const std::exception&) {
+    return false;
+  }
+}
+
+template<class D> void check_dem_height(const D& a, const D& b)
+{
+  Geodetic g(34.2, -118.03);
+  BOOST_CHECK_CLOSE(a.height_reference_surface(g),
+                    b.height_reference_surface(g), 1e-6);
+}
+
+bool have_srtm()
+{
+  return VicarFile::vicar_available() && works([]() {
+           SrtmDem d;
+           d.height_reference_surface(Geodetic(34.2, -118.03));
+         });
+}
+
+bool have_trex()
+{
+  return VicarFile::vicar_available() && works([]() {
+           TrexDem d;
+           d.height_reference_surface(Geodetic(34.2, -118.03));
+         });
+}
+
+bool have_gdal_trex()
+{
+  return works([]() {
+    GdalTrexDem d;
+    d.height_reference_surface(Geodetic(34.2, -118.03));
+  });
+}
+
+bool have_copernicus()
+{
+  return VicarFile::vicar_available() && works([]() {
+           CopernicusDem d;
+           d.height_reference_surface(Geodetic(34.2, -118.03));
+         });
+}
+
+const char* mola_file = "/raid26/marsdem/meg128/megr44n270hb.lbl";
+const char* did_file =
+    "/data/bank/anc/DID/MeanSeaLevel/current/geoid_2160h_4320w.half";
+const char* l7_pan_dir =
+    "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database";
+const char* l7_global_dir = "/raid22";
+const char* l7_global_check = "/raid22/band62_VICAR";
+const char* spice_files[] = {
+    "/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds",
+    "/data/smyth/DawnGpuWork/SPC170222/dawn_ceres_SPC170222.tpc",
+    "/data/smyth/DawnGpuWork/SPC170222/traj_ceres18c.bsp"};
+
+bool have_spice_dem()
+{
+  return SpiceHelper::spice_available() &&
+         boost::filesystem::exists(spice_files[0]) &&
+         boost::filesystem::exists(spice_files[1]) &&
+         boost::filesystem::exists(spice_files[2]);
+}
+}
+
+void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
+{
+  add_object<PlanetSimpleDem>(
+      t, "PlanetSimpleDem",
+      []() {
+        return boost::make_shared<PlanetSimpleDem>(
+            12.5, PlanetConstant::MARS_NAIF_CODE);
+      },
+      [](const PlanetSimpleDem& a, const PlanetSimpleDem& b) {
+        BOOST_CHECK_EQUAL(a.naif_code(), b.naif_code());
+        Planetocentric gp(10, 20, 0, PlanetConstant::MARS_NAIF_CODE);
+        BOOST_CHECK_CLOSE(a.height_reference_surface(gp),
+                          b.height_reference_surface(gp), 1e-8);
+      });
+  add_object<SrtmDem>(
+      t, "SrtmDem", []() { return boost::make_shared<SrtmDem>(); },
+      check_dem_height<SrtmDem>, have_srtm);
+  add_object<TrexDem>(
+      t, "TrexDem", []() { return boost::make_shared<TrexDem>(); },
+      check_dem_height<TrexDem>, have_trex);
+  add_object<GdalTrexDem>(
+      t, "GdalTrexDem", []() { return boost::make_shared<GdalTrexDem>(); },
+      check_dem_height<GdalTrexDem>, have_gdal_trex);
+  add_object<CopernicusDem>(
+      t, "CopernicusDem", []() { return boost::make_shared<CopernicusDem>(); },
+      check_dem_height<CopernicusDem>, have_copernicus);
+  add_object<MolaDemFile>(
+      t, "MolaDemFile",
+      []() { return boost::make_shared<MolaDemFile>(mola_file); },
+      [](const MolaDemFile& a, const MolaDemFile& b) {
+        Planetocentric gp(22.1074, -19.9284, 0, PlanetConstant::MARS_NAIF_CODE);
+        BOOST_CHECK_CLOSE(a.height_reference_surface(gp),
+                          b.height_reference_surface(gp), 1e-8);
+      },
+      []() { return boost::filesystem::exists(mola_file); });
+  add_object<DidDatum>(
+      t, "DidDatum", []() { return boost::make_shared<DidDatum>(did_file); },
+      [](const DidDatum& a, const DidDatum& b) {
+        BOOST_CHECK_CLOSE(a.undulation(Geodetic(40, -100, 0)),
+                          b.undulation(Geodetic(40, -100, 0)), 1e-8);
+      },
+      []() { return boost::filesystem::exists(did_file); });
+  add_object<Landsat7Panchromatic>(
+      t, "Landsat7Panchromatic",
+      []() { return boost::make_shared<Landsat7Panchromatic>(l7_pan_dir); },
+      [](const Landsat7Panchromatic& a, const Landsat7Panchromatic& b) {
+        BOOST_CHECK_CLOSE(a.interpolate(a.coordinate(Geodetic(42, -77))),
+                          b.interpolate(b.coordinate(Geodetic(42, -77))), 1e-8);
+      },
+      []() { return boost::filesystem::is_directory(l7_pan_dir); });
+  add_object<Landsat7Global>(
+      t, "Landsat7Global",
+      []() {
+        return boost::make_shared<Landsat7Global>(l7_global_dir,
+                                                  Landsat7Global::BAND62);
+      },
+      [](const Landsat7Global& a, const Landsat7Global& b) {
+        BOOST_CHECK_CLOSE(a.interpolate(a.coordinate(Geodetic(42, -77))),
+                          b.interpolate(b.coordinate(Geodetic(42, -77))), 1e-8);
+      },
+      []() {
+        return VicarFile::vicar_available() &&
+               boost::filesystem::is_directory(l7_global_check);
+      });
+  add_object<SpiceDem>(
+      t, "SpiceDem",
+      []() {
+        std::vector<std::string> klist(spice_files, spice_files + 3);
+        return boost::make_shared<SpiceDem>(
+            2000001, Time::parse_time("2016-01-01T00:00:00Z"), klist);
+      },
+      [](const SpiceDem& a, const SpiceDem& b) {
+        BOOST_CHECK_EQUAL(a.naif_code(), b.naif_code());
+        BOOST_CHECK_EQUAL(a.kernel_list().kernel_list()[0],
+                          b.kernel_list().kernel_list()[0]);
+      },
+      have_spice_dem);
+}

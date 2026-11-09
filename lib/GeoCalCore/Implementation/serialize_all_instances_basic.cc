@@ -31,6 +31,7 @@
 #include "quaternion_camera.h"
 #include "quick_mosaic.h"
 #include "raster_averaged.h"
+#include "magnify_replicate.h"
 #include "raster_image_multi_band_variable.h"
 #include "refraction_sdp.h"
 #include "rolling_shutter_constant_time_table.h"
@@ -300,6 +301,15 @@ void GeoCal::add_serialize_instances_basic(SerializeInstanceTable& t)
       t, "RasterAveraged",
       []() { return boost::make_shared<RasterAveraged>(mem_img(), 2, 3); },
       check_image);
+  add_object<MagnifyReplicate>(
+      t, "MagnifyReplicate",
+      []() { return boost::make_shared<MagnifyReplicate>(mem_img(), 3); },
+      [](const MagnifyReplicate& a, const MagnifyReplicate& b) {
+        check_image(a, b);
+        BOOST_CHECK_EQUAL(a.magfactor(), b.magfactor());
+        BOOST_CHECK_EQUAL(b.number_line(), 36);
+        BOOST_CHECK_EQUAL(b.number_sample(), 30);
+      });
   add_object<RasterAveragedMultiBand>(
       t, "RasterAveragedMultiBand",
       []() {

@@ -1,6 +1,18 @@
 #include "magnify_replicate.h"
+#include "geocal_serialize_support.h"
 using namespace GeoCal;
 using namespace blitz;
+
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
+template<class Archive>
+void MagnifyReplicate::serialize(Archive& ar, const unsigned int version)
+{
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP(raw_data) &
+      GEOCAL_NVP_(magfactor);
+}
+
+GEOCAL_IMPLEMENT(MagnifyReplicate);
+#endif
 
 //-----------------------------------------------------------------------
 /// Constructor.

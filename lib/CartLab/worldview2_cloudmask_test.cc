@@ -158,4 +158,26 @@ BOOST_AUTO_TEST_CASE(bad_arguments)
   BOOST_CHECK_THROW(WorldView2CloudMask(mb8, 0, 50.0, 0.1), Exception);
 }
 
+BOOST_AUTO_TEST_CASE(serialization)
+{
+  if(!have_serialize_supported())
+    return;
+  RasterImageMultiBandVariable mb;
+  auto b1 = boost::make_shared<MemoryRasterImage>(8, 8, 10);
+  b1->write(1, 1, 400);
+  for(int b = 0; b < 8; ++b)
+    mb.add_raster_image(
+        b == 0 ? b1 : boost::make_shared<MemoryRasterImage>(8, 8, 100));
+  boost::shared_ptr<RasterImage> m(new WorldView2CloudMask(mb, 2, 30.0, 0.1));
+  std::string d = serialize_write_string(m);
+  boost::shared_ptr<RasterImage> mr = serialize_read_string<RasterImage>(d);
+  BOOST_CHECK_EQUAL(mr->number_line(), 8);
+  BOOST_CHECK_EQUAL(mr->number_sample(), 8);
+  for(int i = 0; i < 8; ++i)
+    for(int j = 0; j < 8; ++j)
+      BOOST_CHECK_EQUAL((*mr)(i, j), (*m)(i, j));
+  BOOST_CHECK_EQUAL((*mr)(1, 1), WorldView2CloudMask::CLOUDY);
+  BOOST_CHECK_EQUAL((*mr)(2, 2), WorldView2CloudMask::CLEAR);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

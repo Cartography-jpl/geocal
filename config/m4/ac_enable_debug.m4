@@ -26,14 +26,8 @@ fi],
 [AC_MSG_RESULT([no])
  enable_debug=no
  AC_DEFINE([BOOST_DISABLE_ASSERTS],[],[Disable assertions in boost])
- if test "$enable_code_coverage" = yes; then
-   CXXFLAGS="-g -Wall"
-   CFLAGS="-g -Wall"
-   FFLAGS="-g"
- else
-   CXXFLAGS="$CXXFLAGS -Wall"
-   CFLAGS="$CFLAGS -Wall"
- fi
+ CXXFLAGS="$CXXFLAGS -Wall"
+ CFLAGS="$CFLAGS -Wall"
 ]
 )
 AC_ARG_VAR([DEBUG_FLAGS],[Compiler debugging flags])

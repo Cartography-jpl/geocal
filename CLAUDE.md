@@ -53,6 +53,13 @@ make -j 20 installcheck       # Run Python tests (requires install)
 - `--without-documentation`: Skip doxygen generation during development builds
 - `--enable-python-editable-mode`: `make install` installs the python code in `python/` as an editable pip install (`pip install -e`) instead of copying it. Can also be selected for a single run with `make install PYTHON_EDITABLE_MODE=t` (use `PYTHON_EDITABLE_MODE=` to force a normal install when configure enabled it). SWIG wrappers (`.so`) are always a full install. The source tree must stay in place. See `claude_documents/python_editable_install_plan.md`.
 
+### Test coverage
+
+`make coverage` (inside the pixi env) runs `script/coverage.sh`, which builds a separate `-O0 --coverage` build in
+`../build-coverage` (about 11 GB), runs the C++ and Python tests, and writes `coverage/summary.md`,
+`coverage/html/index.html` and `coverage/uncovered/` (per file line ranges no test runs) there. The C++ tests take
+about 20 minutes at `-O0`. See `claude_documents/test_expansion_plan.md` (Phase T).
+
 ### Running Single Tests
 
 **C++ tests** (Boost Test framework):
@@ -191,6 +198,10 @@ To create a new project that extends GeoCal (e.g., adding instrument-specific ca
 6. **Autotools regeneration**: Run `./bootstrap` if you modify `configure.ac` or `.am` files
 7. **SWIG not needed for builds**: Only needed to regenerate wrappers during development
 8. **cv2 and `LD_LIBRARY_PATH`**: Importing OpenCV (`cv2`) prepends the conda lib directory to `LD_LIBRARY_PATH`. On systems whose `/bin/sh` links against a newer libreadline than conda's, every `subprocess(..., shell=True)` then fails (`undefined symbol: rl_full_quoting_desired`), which silently makes `cmd_exists()` false and skips the vicarb/rsync tests. `python/geocal/tie_point_collect.py` restores `LD_LIBRARY_PATH` after its `import cv2`; any new `import cv2` should do the same.
+
+9. **Changing the pixi env drops the editable `geocal` install**: `make update-env`, `pixi add` and the like
+   reinstall the env and remove pip installed packages, so `import geocal` (and `rsm_nitf_test`, which runs
+   `boost_nitf_rsm`) fail until you run `make install` again.
 
 ## Machine-Specific Notes
 

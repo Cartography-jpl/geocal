@@ -68,7 +68,6 @@ AC_COPY_DIR
 
 #AC_PREFIX_DEFAULT([`pwd`/install])
 
-AX_CODE_COVERAGE()
 AC_ENABLE_DEBUG
 
 #=================================================================

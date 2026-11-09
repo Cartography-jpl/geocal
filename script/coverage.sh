@@ -1,0 +1,135 @@
+#! /bin/bash
+# Measure test coverage of geocal (Phase T, claude_documents/test_expansion_plan.md).
+#
+# Usage: script/coverage.sh [options] <coverage build directory>
+#
+# Run inside the pixi env (pixi shell, or pixi run). The build directory is
+# configured here if it isn't already: -O0 --coverage, installed to
+# <build dir>/inst, so it never touches the env. It is separate from the
+# normal build, and large (about 11 GB).
+#
+# Options:
+#   --no-build    Don't run configure/make/install (use what's there).
+#   --cpp-only    Only run the C++ tests.
+#   --python-only Only run the Python tests (keeps an earlier C++ result).
+#   -j N          Parallel jobs for make and gcovr (default: number of CPUs).
+#   -n N          pytest workers (default 10).
+#
+# Output, in <build dir>/coverage:
+#   cpp_only.json     gcovr JSON, C++ library run by the C++ tests
+#   py_cpp.json       gcovr JSON, C++ library run by the Python tests
+#   combined.json     the two together
+#   bindings.json     gcovr JSON for the SWIG wrappers, Python tests
+#   py.json           coverage.py JSON for the geocal Python package
+#   html/index.html   HTML report of combined.json
+#   summary.md        the tables used in test_expansion_plan.md §3
+#   uncovered/        per file uncovered line ranges (C++ tests alone), for
+#                     writing tests
+set -e
+
+do_build=yes
+do_cpp=yes
+do_python=yes
+jobs=$(nproc)
+pytest_workers=10
+while [ $# -gt 1 ]; do
+    case "$1" in
+        --no-build) do_build=no ;;
+        --cpp-only) do_python=no ;;
+        --python-only) do_cpp=no ;;
+        -j) shift; jobs=$1 ;;
+        -n) shift; pytest_workers=$1 ;;
+        *) echo "Unknown option $1" >&2; exit 1 ;;
+    esac
+    shift
+done
+if [ $# -ne 1 ]; then
+    sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
+    exit 1
+fi
+if [ -z "$CONDA_PREFIX" ]; then
+    echo "Run this inside the pixi env" >&2
+    exit 1
+fi
+
+srcdir=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "$1"
+builddir=$(cd "$1" && pwd)
+outdir=$builddir/coverage
+mkdir -p "$outdir"
+gcov=$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-gcov
+[ -x "$gcov" ] || gcov=gcov
+pyver=$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
+
+# Options shared by every gcovr call on the C++ library. Tests and vendored
+# code aren't counted.
+gcovr_opts=(-j "$jobs" -r "$srcdir" "$builddir" --gcov-executable "$gcov"
+            --gcov-ignore-parse-errors=all)
+lib_filter=(--filter "$srcdir/(lib|swig_rules/lib)/"
+            --exclude '.*_test\.cc' --exclude '.*/unit_test_support\..*'
+            --exclude '.*/global_fixture.*' --exclude '.*/test_all\.cc'
+            --exclude '.*/lib/GeoCalCore/Support/boost/.*'
+            --exclude '.*/thirdparty/.*' --exclude '.*/boost_fix/.*')
+
+cd "$builddir"
+trap 'echo "coverage.sh failed; see the logs in $builddir and $outdir" >&2' ERR
+if [ $do_build = yes ]; then
+    if [ ! -e Makefile ]; then
+        # conda's link flags put $CONDA_PREFIX/lib in an RPATH, so programs
+        # load the env's installed libgeocal instead of this build's.
+        # --enable-new-dtags makes it a RUNPATH, which LD_LIBRARY_PATH
+        # overrides for the C++ tests below.
+        "$srcdir/configure" --prefix="$builddir/inst" --without-documentation \
+            CPPFLAGS="$(echo "$CPPFLAGS" | sed 's/-O2//g')" \
+            CXXFLAGS="$(echo "$CXXFLAGS" | sed 's/-O2//g') -O0 -g --coverage" \
+            CFLAGS="$(echo "$CFLAGS" | sed 's/-O2//g') -O0 -g --coverage" \
+            LDFLAGS="$LDFLAGS --coverage -Wl,--enable-new-dtags" > configure.out
+    fi
+    make -j "$jobs" all > make.log 2>&1
+    make install PYTHON_EDITABLE_MODE= > install.log 2>&1
+    make -j "$jobs" geocal_test_all > make_test.log 2>&1
+fi
+
+if [ $do_cpp = yes ]; then
+    echo "Running C++ tests (slow at -O0, about 20 minutes)"
+    find . -name '*.gcda' -delete
+    LD_LIBRARY_PATH=$builddir/.libs ./geocal_test_all > "$outdir/cpp_test.log" 2>&1 || \
+        echo "Some C++ tests failed, see $outdir/cpp_test.log"
+    gcovr "${gcovr_opts[@]}" "${lib_filter[@]}" --json "$outdir/cpp_only.json"
+fi
+
+if [ $do_python = yes ]; then
+    echo "Running Python tests"
+    find . -name '*.gcda' -delete
+    cat > "$outdir/coveragerc" <<EOF
+[run]
+data_file = $outdir/.coverage
+source = geocal
+omit = */geocal/docopt.py
+patch = subprocess
+EOF
+    # Don't set LD_LIBRARY_PATH here: it breaks vicarb. The installed
+    # _swig_wrap.so already finds this build's libgeocal first.
+    (export PATH=$builddir/inst/bin:$PATH
+     export PYTHONPATH=$srcdir/python:$builddir/inst/lib/python$pyver/site-packages${PYTHONPATH:+:$PYTHONPATH}
+     cd "$srcdir/python" &&
+     pytest -n "$pytest_workers" -p no:cacheprovider --basetemp="$outdir/pytest_tmp" \
+         --cov --cov-config="$outdir/coveragerc" \
+         --cov-report=json:"$outdir/py.json" tests > "$outdir/python_test.log" 2>&1) || \
+        echo "Some Python tests failed, see $outdir/python_test.log"
+    if grep -q "node down" "$outdir/python_test.log"; then
+        echo "WARNING: a pytest worker crashed, so the Python numbers are low"
+    fi
+    gcovr "${gcovr_opts[@]}" "${lib_filter[@]}" --json "$outdir/py_cpp.json"
+    gcovr "${gcovr_opts[@]}" --filter "$srcdir/bindings/.*_wrap\.cc" --json "$outdir/bindings.json"
+fi
+
+if [ -e "$outdir/cpp_only.json" ] && [ -e "$outdir/py_cpp.json" ]; then
+    gcovr -r "$srcdir" "${lib_filter[@]}" --add-tracefile "$outdir/cpp_only.json" \
+        --add-tracefile "$outdir/py_cpp.json" --json "$outdir/combined.json"
+    rm -rf "$outdir/html" && mkdir -p "$outdir/html"
+    gcovr -r "$srcdir" "${lib_filter[@]}" --add-tracefile "$outdir/combined.json" \
+        --html-details "$outdir/html/index.html"
+fi
+python "$srcdir/script/coverage_summary.py" "$srcdir" "$outdir"
+echo "Summary in $outdir/summary.md"

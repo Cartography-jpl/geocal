@@ -1,8 +1,8 @@
 # Test expansion plan (Phase T)
 
 **Date:** 2026-11-08. Coverage measured on frenchpeas (no MSP, ISIS or JPL `/raid` data).
-**Status:** Planned at the maintainer's request. Coverage measured. T0's two bug fixes done (2026-11-08); its pytest
-temporary directory item is still open. Next: the rest of T0, then T1.
+**Status:** In progress. T0 done (2026-11-08). T1 done on frenchpeas (2026-11-08): `script/coverage.sh` and
+`make coverage`; the rifle baseline is still to do. T3–T5 being written by subagents in worktrees (§10).
 **Where it fits:** Phase T comes before Phase 0 of `cpp_modernization_and_library_plan.md` (§5 there), and before
 anything else in that plan.
 
@@ -221,9 +221,13 @@ pattern as `rsm_nitf_test` (CLAUDE.md gotcha 3). T1's rifle measurement shows wh
    is never set and every `vicarb` call fails with `V2TOP: Undefined variable`. The env's own `vicarb` sources
    `etc/afids/setup_afids_env.csh`, which works. Normal installs (prefix = env) aren't affected. Found because the
    coverage build installs to its own prefix, which put this `vicarb` first on the `PATH` and failed 20 Python tests.
-3. **The coverage rules in `common.am` don't work**: `AX_CODE_COVERAGE` (`--enable-code-coverage`) uses lcov, which
+3. **Bug: `VicarArgument::arg` and the IBIS column read/write index element 0 of an empty vector**
+   (`lib/CartLab/vicar_argument.h`, `ibis_file.{h,cc}`), when an optional VICAR keyword isn't given or an IBIS
+   file has no rows. Aborts at `-O0` like item 1; found from the 5 `picmtch5` Python tests failing in the coverage
+   build (after T0 fixed item 2, which had hidden them). Fixed 2026-11-08 (`data()`), with `ibis/zero_rows`.
+4. **The coverage rules in `common.am` don't work**: `AX_CODE_COVERAGE` (`--enable-code-coverage`) uses lcov, which
    isn't in the env, and the system lcov 1.14 can't read gcc 15 data. Replaced by gcovr in T1.
-4. **Coverage and library search paths**: conda's link flags (`--disable-new-dtags`, `-rpath $CONDA_PREFIX/lib`)
+5. **Coverage and library search paths**: conda's link flags (`--disable-new-dtags`, `-rpath $CONDA_PREFIX/lib`)
    make the build's programs load the *installed* `libgeocal` from the env (main plan §6.1), so a coverage run
    silently records nothing for the library. The recipe links with `-Wl,--enable-new-dtags` and sets
    `LD_LIBRARY_PATH` for the C++ tests only. The Python run must not set `LD_LIBRARY_PATH`: it breaks `vicarb` (the
@@ -268,7 +272,13 @@ of classes, so a reviewer can follow along.
   sessions) empty each other's directory. Pass `--basetemp=$(abs_builddir)/pytest_tmp` from `python.am`, as the
   skeleton does, and give coverage runs their own.
 
-**T1. Coverage tooling, made repeatable** (about one session).
+**T1. Coverage tooling, made repeatable** (about one session). *Done 2026-11-08 except the rifle baseline:* gcovr 8
+is in the env; `script/coverage.sh [--no-build|--cpp-only|--python-only] <build dir>` (or `make coverage`, which uses
+`../build-coverage` next to the build directory; `COVERAGE_BUILD=` and `COVERAGE_FLAGS=` override) builds, runs and
+writes `<build dir>/coverage/summary.md`, `html/index.html` and `uncovered/` (per file, the line ranges not run);
+`script/coverage_summary.py` makes the summary from the JSON. The `AX_CODE_COVERAGE` lcov rules and their m4 macros
+are removed. The frenchpeas baseline it gives matches §3 (57.4% C++ alone, 62.4% with Python; 61.5% of the Python
+package; 523 of 3,573 wrapped methods; 90 of 392 constructible classes).
 * Add `gcovr` to `env/linux/pixi.toml`, re-solve and `make update-lock` (pytest-cov is already in the env). The osx
   files get it the next time someone updates the env on a Mac (`update-lock` writes the lock for the OS it runs on).
 * `script/coverage.sh <build dir>`: Appendix A's recipe, writing an HTML report plus the summaries used in §3 (area
@@ -388,6 +398,7 @@ Bugs found (besides §3.9):
 |---|---|---|
 | `VicarTiledFile::read_tile` index one past the end | `vicar_tiled_file/basic_test`, `multiple_tiles` (abort in `-O0` builds) | T0, 2026-11-08 |
 | `script/vicarb.in` for non-env installs | manual run from the coverage build | T0, 2026-11-08 |
+| `VicarArgument::arg`, `IbisColumn` index element 0 of an empty vector (§3.9 item 3) | `ibis/zero_rows`, `picmtch5_test.py` at `-O0` | T1, 2026-11-08 |
 
 ## 9. Relation to the rest of the plan
 

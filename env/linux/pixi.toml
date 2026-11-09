@@ -31,3 +31,5 @@ clang-tools = "22.*"
 # clang-tools doesn't include them. clang-22 rather than the "clang" package,
 # which would also pull in the clang compiler driver and a newer binutils.
 clang-22 = "22.*"
+# Coverage reports for script/coverage.sh ("make coverage").
+gcovr = "8.*"

@@ -30,9 +30,6 @@
 # Also, don't include -I. and I$(srcdir). This causes a problem with source that
 # includes the C++ file "list", because libtool has a script with the same name
 
-# aminclude_static.am generated automatically by Autoconf
-# from AX_AM_MACROS_STATIC on Mon Oct 26 14:37:06 PDT 2026
-
 # We want to be able to generate both a stand alone Makefile for 
 # GeoCal, and an integrated one for AFIDS. Unfortunately, automake
 # doesn't let us use a variable in a "include" line, so as a work around
@@ -297,10 +294,6 @@ am__aclocal_m4_deps =  \
 	$(top_srcdir)/config/m4/ac_vicar_rtl.m4 \
 	$(top_srcdir)/config/m4/afids_common.m4 \
 	$(top_srcdir)/config/m4/afids_python.m4 \
-	$(top_srcdir)/config/m4/ax_ac_append_to_file.m4 \
-	$(top_srcdir)/config/m4/ax_ac_print_to_file.m4 \
-	$(top_srcdir)/config/m4/ax_add_am_macro_static.m4 \
-	$(top_srcdir)/config/m4/ax_am_macros_static.m4 \
 	$(top_srcdir)/config/m4/ax_boost_base.m4 \
 	$(top_srcdir)/config/m4/ax_boost_date_time.m4 \
 	$(top_srcdir)/config/m4/ax_boost_filesystem.m4 \
@@ -309,10 +302,8 @@ am__aclocal_m4_deps =  \
 	$(top_srcdir)/config/m4/ax_boost_serialization.m4 \
 	$(top_srcdir)/config/m4/ax_boost_system.m4 \
 	$(top_srcdir)/config/m4/ax_check_gnu_make.m4 \
-	$(top_srcdir)/config/m4/ax_code_coverage.m4 \
 	$(top_srcdir)/config/m4/ax_compare_version.m4 \
 	$(top_srcdir)/config/m4/ax_cxx_compile_stdcxx.m4 \
-	$(top_srcdir)/config/m4/ax_file_escapes.m4 \
 	$(top_srcdir)/config/m4/ax_pkg_swig.m4 \
 	$(top_srcdir)/config/m4/ax_prog_perl_modules.m4 \
 	$(top_srcdir)/config/m4/ax_pthread.m4 \
@@ -1602,8 +1593,7 @@ am_geocal_test_all_OBJECTS =  \
 geocal_test_all_OBJECTS = $(am_geocal_test_all_OBJECTS)
 geocal_test_all_DEPENDENCIES = libgeocal.la $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
-	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
-	$(am__DEPENDENCIES_1)
+	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
 geocal_test_all_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX \
 	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CXXLD) \
 	$(AM_CXXFLAGS) $(CXXFLAGS) $(geocal_test_all_LDFLAGS) \
@@ -2757,8 +2747,7 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/bin/bin.am \
 	$(srcdir)/swig_rules/swig_rules.am \
 	$(srcdir)/thirdparty/libsdbx/sdbx.am \
 	$(srcdir)/unit_test_data/unit_test_data.am \
-	$(top_srcdir)/aminclude_static.am $(top_srcdir)/config/compile \
-	$(top_srcdir)/config/config.guess \
+	$(top_srcdir)/config/compile $(top_srcdir)/config/config.guess \
 	$(top_srcdir)/config/config.sub $(top_srcdir)/config/depcomp \
 	$(top_srcdir)/config/install-sh $(top_srcdir)/config/ltmain.sh \
 	$(top_srcdir)/config/missing $(top_srcdir)/config/py-compile \
@@ -2833,11 +2822,6 @@ CARTO_LIBS = @CARTO_LIBS@
 CC = @CC@
 CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
-CODE_COVERAGE_CFLAGS = @CODE_COVERAGE_CFLAGS@
-CODE_COVERAGE_CPPFLAGS = @CODE_COVERAGE_CPPFLAGS@
-CODE_COVERAGE_CXXFLAGS = @CODE_COVERAGE_CXXFLAGS@
-CODE_COVERAGE_ENABLED = @CODE_COVERAGE_ENABLED@
-CODE_COVERAGE_LIBS = @CODE_COVERAGE_LIBS@
 COPY_DIRECTORY = @COPY_DIRECTORY@
 CPP = @CPP@
 CPPFLAGS = @CPPFLAGS@
@@ -2867,11 +2851,9 @@ FFTW_CFLAGS = @FFTW_CFLAGS@
 FFTW_LIBS = @FFTW_LIBS@
 FGREP = @FGREP@
 FILECMD = @FILECMD@
-GCOV = @GCOV@
 GDAL_CFLAGS = @GDAL_CFLAGS@
 GDAL_LIBS = @GDAL_LIBS@
 GDAL_PREFIX = @GDAL_PREFIX@
-GENHTML = @GENHTML@
 GEOTIFF_CFLAGS = @GEOTIFF_CFLAGS@
 GEOTIFF_LIBS = @GEOTIFF_LIBS@
 GEOTIFF_PREFIX = @GEOTIFF_PREFIX@
@@ -2895,7 +2877,6 @@ INSTALL_DATA = @INSTALL_DATA@
 INSTALL_PROGRAM = @INSTALL_PROGRAM@
 INSTALL_SCRIPT = @INSTALL_SCRIPT@
 INSTALL_STRIP_PROGRAM = @INSTALL_STRIP_PROGRAM@
-LCOV = @LCOV@
 LD = @LD@
 LDFLAGS = @LDFLAGS@
 LIBM = @LIBM@
@@ -3141,10 +3122,9 @@ include_HEADERS =
 # Test files
 
 # Test files
-EXTRA_DIST = aminclude_static.am @libgeocal@/test_all.sh \
-	@libgeocal@/dummy.pdf $(am__append_9) @srcsdbx@/README \
-	@srcsdbx@/StorageConcepts.txt @swigrules@/doxy2swig.py \
-	@swigrules@/create_python_init.py \
+EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/dummy.pdf \
+	$(am__append_9) @srcsdbx@/README @srcsdbx@/StorageConcepts.txt \
+	@swigrules@/doxy2swig.py @swigrules@/create_python_init.py \
 	@swigrules@/doxygen_single.cfg @swigrules@/README.md \
 	@swigrules@/swig_wrap.tmpl \
 	@swigrules@/lib/generic_object.cc.sample \
@@ -3335,35 +3315,6 @@ DIST_HOOK =
 TESTS = @libgeocal@/test_all.sh
 check_PROGRAM = 
 check_DATA = 
-
-#=================================================================
-# Code coverage rules. We exclude external code, because we don't
-# want to see this in our report
-CODE_COVERAGE_LCOV_SHOPTS = $(CODE_COVERAGE_LCOV_SHOPTS_DEFAULT) \
-	--directory=$(srcdir) --directory=$(abs_srcdir) --no-external
-
-#=================================================================
-# Unit test
-CODE_COVERAGE_IGNORE_PATTERN = "*/thirdparty/libsdbx/*" \
-	"*/lib/GeoCalCore/Support/boost/*"
-CODE_COVERAGE_OUTPUT_DIRECTORY = $(PACKAGE_NAME)-coverage
-@CODE_COVERAGE_ENABLED_TRUE@GITIGNOREFILES := $(GITIGNOREFILES) $(CODE_COVERAGE_OUTPUT_FILE) $(CODE_COVERAGE_OUTPUT_DIRECTORY)
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_v_lcov_cap = $(code_coverage_v_lcov_cap_$(V))
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_v_lcov_cap_ = $(code_coverage_v_lcov_cap_$(AM_DEFAULT_VERBOSITY))
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_v_lcov_cap_0 = @echo "  LCOV   --capture" $(CODE_COVERAGE_OUTPUT_FILE);
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_v_lcov_ign = $(code_coverage_v_lcov_ign_$(V))
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_v_lcov_ign_ = $(code_coverage_v_lcov_ign_$(AM_DEFAULT_VERBOSITY))
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_v_lcov_ign_0 = @echo "  LCOV   --remove" "$(CODE_COVERAGE_OUTPUT_FILE).tmp" $(CODE_COVERAGE_IGNORE_PATTERN);
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_v_genhtml = $(code_coverage_v_genhtml_$(V))
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_v_genhtml_ = $(code_coverage_v_genhtml_$(AM_DEFAULT_VERBOSITY))
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_v_genhtml_0 = @echo "  GEN   " "$(CODE_COVERAGE_OUTPUT_DIRECTORY)";
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_quiet = $(code_coverage_quiet_$(V))
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_quiet_ = $(code_coverage_quiet_$(AM_DEFAULT_VERBOSITY))
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_quiet_0 = --quiet
-
-# sanitizes the test-name: replaces with underscores: dashes and dots
-@CODE_COVERAGE_ENABLED_TRUE@code_coverage_sanitize = $(subst -,_,$(subst .,_,$(1)))
-@CODE_COVERAGE_ENABLED_TRUE@AM_DISTCHECK_CONFIGURE_FLAGS := $(AM_DISTCHECK_CONFIGURE_FLAGS) --disable-code-coverage
 
 # Build these up as we go
 
@@ -3749,8 +3700,7 @@ libgeocal_la_LDFLAGS = $(am__append_1) $(GEOTIFF_LIBS) -R \
 	$(BOOST_DATETIME_LIB) $(BOOST_IOSTREAMS_LIB) \
 	$(BOOST_FILESYSTEM_LIB) $(BOOST_SERIALIZATION_LIB) \
 	$(OPENMP_CFLAGS) $(BLITZ_LIBS) $(am__append_3) $(am__append_5) \
-	$(am__append_7) $(GSL_LIBS) $(FFTW_LIBS) $(SDP_LDFLAGS) \
-	$(CODE_COVERAGE_LIBS)
+	$(am__append_7) $(GSL_LIBS) $(FFTW_LIBS) $(SDP_LDFLAGS)
 dist_afidspythonvdev_SCRIPTS =  \
 	$(srcdir)/$(srcpythonbin)/sample_vicar_python \
 	$(srcdir)/$(srcpythonbin)/gtproj2 \
@@ -4328,25 +4278,24 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 _msp_wrap_la_SOURCES = @srcmsp@/msp.cc $(am__append_34)
 MSP_SWIG_SRC = @swigmspsrc@/msp_wrap.cc
 _msp_wrap_la_CPPFLAGS = -I$(abs_srcdir)/@srcmsp@ $(am__append_33)
-libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS) $(CODE_COVERAGE_CXXFLAGS)
-libgeocal_la_CFLAGS = $(AM_CFLAGS) $(CODE_COVERAGE_CFLAGS)
+libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS)
+libgeocal_la_CFLAGS = $(AM_CFLAGS)
 libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) \
 	$(BOOST_CPPFLAGS) $(SPICE_CFLAGS) $(FFTW_CFLAGS) \
-	$(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(CODE_COVERAGE_CPPFLAGS) \
-	$(OPENMP_CFLAGS) $(GEOTIFF_CFLAGS) $(am__append_2) \
-	$(am__append_4) $(am__append_6) $(am__append_8) \
-	-DSWIG_MAPPER_NAMESPACE=GeoCal $(am__append_30)
+	$(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(OPENMP_CFLAGS) \
+	$(GEOTIFF_CFLAGS) $(am__append_2) $(am__append_4) \
+	$(am__append_6) $(am__append_8) -DSWIG_MAPPER_NAMESPACE=GeoCal \
+	$(am__append_30)
 libgeocal_la_LIBADD = $(CARTO_LIBS) $(VICAR_RTL_LIBS) $(FLIBS) \
 	$(SPICE_LIBS) $(MSPI_SHARED_LIBS)
 geocal_test_all_LDADD = libgeocal.la $(CARTO_LIBS) $(VICAR_RTL_LIBS) \
-	$(SPICE_LIBS) $(GDAL_LIBS) $(OPENSSL_LIBS) $(GEOTIFF_LIBS) \
-	$(CODE_COVERAGE_LIBS)
+	$(SPICE_LIBS) $(GDAL_LIBS) $(OPENSSL_LIBS) $(GEOTIFF_LIBS)
 geocal_test_all_LDFLAGS = -no-install $(OPENMP_CFLAGS)
-geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS) $(CODE_COVERAGE_CPPFLAGS) \
-	$(OPENMP_CFLAGS) $(GEOTIFF_CFLAGS) $(VICAR_RTL_CFLAGS) \
-	$(BOOST_CPPFLAGS) $(SPICE_CFLAGS) $(FFTW_CFLAGS) \
-	$(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(GDAL_CFLAGS) $(HDF5_CFLAGS) \
-	-DSWIG_MAPPER_NAMESPACE=GeoCal $(am__append_32)
+geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS) $(OPENMP_CFLAGS) \
+	$(GEOTIFF_CFLAGS) $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS) \
+	$(SPICE_CFLAGS) $(FFTW_CFLAGS) $(BLITZ_CFLAGS) $(CARTO_CFLAGS) \
+	$(GDAL_CFLAGS) $(HDF5_CFLAGS) -DSWIG_MAPPER_NAMESPACE=GeoCal \
+	$(am__append_32)
 MOSTLYCLEANFILES = dummy.pdf test_out/vicar_copy.img \
 	swig_pyi/__init__.pyi
 @WITH_DOCUMENTATION_TRUE@geocaldocdir = ${datarootdir}/doc/geocal
@@ -4374,6 +4323,17 @@ CLANG_TIDY_FLAGS = --quiet --warnings-as-errors='*' \
 
 LINT_NJOB = 10
 FORMAT_FILES = 'lib/*.h' 'lib/*.cc' 'lib/*.hpp' 'lib/*.cpp'
+
+#=================================================================
+# Test coverage (Phase T, claude_documents/test_expansion_plan.md).
+# "make coverage" runs script/coverage.sh, which configures and builds a
+# separate -O0 --coverage build in COVERAGE_BUILD (about 11 GB, installed
+# to its own prefix there), runs the C++ and Python tests and writes the
+# report to $(COVERAGE_BUILD)/coverage (summary.md, html/index.html). Run it
+# inside the pixi env. Pass extra options with COVERAGE_FLAGS (e.g.
+# COVERAGE_FLAGS=--cpp-only).
+COVERAGE_BUILD = $(abs_top_builddir)/../build-coverage
+COVERAGE_FLAGS = 
 sdbxdocdir = ${datarootdir}/doc/libsdbx
 dist_sdbxdoc_DATA = $(srcdir)/@srcsdbx@/doc/html/*
 sdbxdir = $(includedir)/sdbx
@@ -4497,7 +4457,7 @@ all: $(BUILT_SOURCES)
 .SUFFIXES: .cc .cpp .lo .log .o .obj .test .test$(EXEEXT) .trs
 am--refresh: Makefile
 	@:
-$(srcdir)/Makefile.in: @MAINTAINER_MODE_TRUE@ $(srcdir)/Makefile.am $(srcdir)/common.am $(top_srcdir)/aminclude_static.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/thirdparty/libsdbx/sdbx.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__configure_deps)
+$(srcdir)/Makefile.in: @MAINTAINER_MODE_TRUE@ $(srcdir)/Makefile.am $(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/thirdparty/libsdbx/sdbx.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__configure_deps)
 	@for dep in $?; do \
 	  case '$(am__configure_deps)' in \
 	    *$$dep*) \
@@ -4519,7 +4479,7 @@ Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	    echo ' cd $(top_builddir) && $(SHELL) ./config.status $@ $(am__maybe_remake_depfiles)'; \
 	    cd $(top_builddir) && $(SHELL) ./config.status $@ $(am__maybe_remake_depfiles);; \
 	esac;
-$(srcdir)/common.am $(top_srcdir)/aminclude_static.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/thirdparty/libsdbx/sdbx.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__empty):
+$(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/thirdparty/libsdbx/sdbx.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__empty):
 
 $(top_builddir)/config.status: $(top_srcdir)/configure $(CONFIG_STATUS_DEPENDENCIES)
 	$(SHELL) ./config.status --recheck
@@ -14504,7 +14464,7 @@ distclean: distclean-am
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-ypr_orbit_data_wrap.Plo
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
-	distclean-hdr distclean-libtool distclean-local distclean-tags
+	distclean-hdr distclean-libtool distclean-tags
 
 dvi: dvi-am
 
@@ -15235,10 +15195,10 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	ctags-am dist dist-all dist-bzip2 dist-gzip dist-hook \
 	dist-lzip dist-shar dist-tarZ dist-xz dist-zip dist-zstd \
 	distcheck distclean distclean-compile distclean-generic \
-	distclean-hdr distclean-libtool distclean-local distclean-tags \
-	distcleancheck distdir distuninstallcheck dvi dvi-am html \
-	html-am info info-am install install-afidspythonvdevPROGRAMS \
-	install-am install-binPROGRAMS install-binSCRIPTS install-data \
+	distclean-hdr distclean-libtool distclean-tags distcleancheck \
+	distdir distuninstallcheck dvi dvi-am html html-am info \
+	info-am install install-afidspythonvdevPROGRAMS install-am \
+	install-binPROGRAMS install-binSCRIPTS install-data \
 	install-data-am install-data-hook \
 	install-dist_afidspythonvdevDATA \
 	install-dist_afidspythonvdevSCRIPTS install-dist_binSCRIPTS \
@@ -15285,108 +15245,6 @@ uninstall-hook: $(UNINSTALL_HOOK)
 clean-local: $(CLEAN_HOOK)
 installcheck-local: $(INSTALLCHECK_HOOK)
 dist-hook: $(DIST_HOOK)
-
-# Code coverage
-#
-# Optional:
-#  - CODE_COVERAGE_DIRECTORY: Top-level directory for code coverage reporting.
-#    Multiple directories may be specified, separated by whitespace.
-#    (Default: $(top_builddir))
-#  - CODE_COVERAGE_OUTPUT_FILE: Filename and path for the .info file generated
-#    by lcov for code coverage. (Default:
-#    $(PACKAGE_NAME)-$(PACKAGE_VERSION)-coverage.info)
-#  - CODE_COVERAGE_OUTPUT_DIRECTORY: Directory for generated code coverage
-#    reports to be created. (Default:
-#    $(PACKAGE_NAME)-$(PACKAGE_VERSION)-coverage)
-#  - CODE_COVERAGE_BRANCH_COVERAGE: Set to 1 to enforce branch coverage,
-#    set to 0 to disable it and leave empty to stay with the default.
-#    (Default: empty)
-#  - CODE_COVERAGE_LCOV_SHOPTS_DEFAULT: Extra options shared between both lcov
-#    instances. (Default: based on )
-#  - CODE_COVERAGE_LCOV_SHOPTS: Extra options to shared between both lcov
-#    instances. (Default: )
-#  - CODE_COVERAGE_LCOV_OPTIONS_GCOVPATH: --gcov-tool pathtogcov
-#  - CODE_COVERAGE_LCOV_OPTIONS_DEFAULT: Extra options to pass to the
-#    collecting lcov instance. (Default: )
-#  - CODE_COVERAGE_LCOV_OPTIONS: Extra options to pass to the collecting lcov
-#    instance. (Default: )
-#  - CODE_COVERAGE_LCOV_RMOPTS_DEFAULT: Extra options to pass to the filtering
-#    lcov instance. (Default: empty)
-#  - CODE_COVERAGE_LCOV_RMOPTS: Extra options to pass to the filtering lcov
-#    instance. (Default: )
-#  - CODE_COVERAGE_GENHTML_OPTIONS_DEFAULT: Extra options to pass to the
-#    genhtml instance. (Default: based on )
-#  - CODE_COVERAGE_GENHTML_OPTIONS: Extra options to pass to the genhtml
-#    instance. (Default: )
-#  - CODE_COVERAGE_IGNORE_PATTERN: Extra glob pattern of files to ignore
-#
-# The generated report will be titled using the $(PACKAGE_NAME) and
-# $(PACKAGE_VERSION). In order to add the current git hash to the title,
-# use the git-version-gen script, available online.
-# Optional variables
-# run only on top dir
-@CODE_COVERAGE_ENABLED_TRUE@ ifeq ($(abs_builddir), $(abs_top_builddir))
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_DIRECTORY ?= $(top_builddir)
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_OUTPUT_FILE ?= $(PACKAGE_NAME)-$(PACKAGE_VERSION)-coverage.info
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_OUTPUT_DIRECTORY ?= $(PACKAGE_NAME)-$(PACKAGE_VERSION)-coverage
-
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_BRANCH_COVERAGE ?=
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_LCOV_SHOPTS_DEFAULT ?= $(if $(CODE_COVERAGE_BRANCH_COVERAGE),--rc lcov_branch_coverage=$(CODE_COVERAGE_BRANCH_COVERAGE))
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_LCOV_SHOPTS ?= $(CODE_COVERAGE_LCOV_SHOPTS_DEFAULT)
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_LCOV_OPTIONS_GCOVPATH ?= --gcov-tool "$(GCOV)"
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_LCOV_OPTIONS_DEFAULT ?= $(CODE_COVERAGE_LCOV_OPTIONS_GCOVPATH)
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_LCOV_OPTIONS ?= $(CODE_COVERAGE_LCOV_OPTIONS_DEFAULT)
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_LCOV_RMOPTS_DEFAULT ?=
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_LCOV_RMOPTS ?= $(CODE_COVERAGE_LCOV_RMOPTS_DEFAULT)
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_GENHTML_OPTIONS_DEFAULT ?=$(if $(CODE_COVERAGE_BRANCH_COVERAGE),--rc genhtml_branch_coverage=$(CODE_COVERAGE_BRANCH_COVERAGE))
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_GENHTML_OPTIONS ?= $(CODE_COVERAGE_GENHTML_OPTIONS_DEFAULT)
-@CODE_COVERAGE_ENABLED_TRUE@CODE_COVERAGE_IGNORE_PATTERN ?=
-
-# Use recursive makes in order to ignore errors during check
-@CODE_COVERAGE_ENABLED_TRUE@check-code-coverage:
-@CODE_COVERAGE_ENABLED_TRUE@	-$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -k check
-@CODE_COVERAGE_ENABLED_TRUE@	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) code-coverage-capture
-
-# Capture code coverage data
-@CODE_COVERAGE_ENABLED_TRUE@code-coverage-capture: code-coverage-capture-hook
-@CODE_COVERAGE_ENABLED_TRUE@	$(code_coverage_v_lcov_cap)$(LCOV) $(code_coverage_quiet) $(addprefix --directory ,$(CODE_COVERAGE_DIRECTORY)) --capture --output-file "$(CODE_COVERAGE_OUTPUT_FILE).tmp" --test-name "$(call code_coverage_sanitize,$(PACKAGE_NAME)-$(PACKAGE_VERSION))" --no-checksum --compat-libtool $(CODE_COVERAGE_LCOV_SHOPTS) $(CODE_COVERAGE_LCOV_OPTIONS)
-@CODE_COVERAGE_ENABLED_TRUE@	$(code_coverage_v_lcov_ign)$(LCOV) $(code_coverage_quiet) $(addprefix --directory ,$(CODE_COVERAGE_DIRECTORY)) --remove "$(CODE_COVERAGE_OUTPUT_FILE).tmp" $(CODE_COVERAGE_IGNORE_PATTERN) --output-file "$(CODE_COVERAGE_OUTPUT_FILE)" $(CODE_COVERAGE_LCOV_SHOPTS) $(CODE_COVERAGE_LCOV_RMOPTS)
-@CODE_COVERAGE_ENABLED_TRUE@	-@rm -f "$(CODE_COVERAGE_OUTPUT_FILE).tmp"
-@CODE_COVERAGE_ENABLED_TRUE@	$(code_coverage_v_genhtml)LANG=C $(GENHTML) $(code_coverage_quiet) $(addprefix --prefix ,$(CODE_COVERAGE_DIRECTORY)) --output-directory "$(CODE_COVERAGE_OUTPUT_DIRECTORY)" --title "$(PACKAGE_NAME)-$(PACKAGE_VERSION) Code Coverage" --legend --show-details "$(CODE_COVERAGE_OUTPUT_FILE)" $(CODE_COVERAGE_GENHTML_OPTIONS)
-@CODE_COVERAGE_ENABLED_TRUE@	@echo "file://$(abs_builddir)/$(CODE_COVERAGE_OUTPUT_DIRECTORY)/index.html"
-
-@CODE_COVERAGE_ENABLED_TRUE@code-coverage-clean:
-@CODE_COVERAGE_ENABLED_TRUE@	-$(LCOV) --directory $(top_builddir) -z
-@CODE_COVERAGE_ENABLED_TRUE@	-rm -rf "$(CODE_COVERAGE_OUTPUT_FILE)" "$(CODE_COVERAGE_OUTPUT_FILE).tmp" "$(CODE_COVERAGE_OUTPUT_DIRECTORY)"
-@CODE_COVERAGE_ENABLED_TRUE@	-find . \( -name "*.gcda" -o -name "*.gcno" -o -name "*.gcov" \) -delete
-
-@CODE_COVERAGE_ENABLED_TRUE@code-coverage-dist-clean:
-@CODE_COVERAGE_ENABLED_TRUE@ else # ifneq ($(abs_builddir), $(abs_top_builddir))
-@CODE_COVERAGE_ENABLED_TRUE@check-code-coverage:
-
-@CODE_COVERAGE_ENABLED_TRUE@code-coverage-capture: code-coverage-capture-hook
-
-@CODE_COVERAGE_ENABLED_TRUE@code-coverage-clean:
-
-@CODE_COVERAGE_ENABLED_TRUE@code-coverage-dist-clean:
-@CODE_COVERAGE_ENABLED_TRUE@ endif # ifeq ($(abs_builddir), $(abs_top_builddir))
-# Use recursive makes in order to ignore errors during check
-@CODE_COVERAGE_ENABLED_FALSE@check-code-coverage:
-@CODE_COVERAGE_ENABLED_FALSE@	@echo "Need to reconfigure with --enable-code-coverage"
-# Capture code coverage data
-@CODE_COVERAGE_ENABLED_FALSE@code-coverage-capture: code-coverage-capture-hook
-@CODE_COVERAGE_ENABLED_FALSE@	@echo "Need to reconfigure with --enable-code-coverage"
-
-@CODE_COVERAGE_ENABLED_FALSE@code-coverage-clean:
-
-@CODE_COVERAGE_ENABLED_FALSE@code-coverage-dist-clean:
-
-# Hook rule executed before code-coverage-capture, overridable by the user
-code-coverage-capture-hook:
-
-.PHONY: check-code-coverage code-coverage-capture code-coverage-dist-clean code-coverage-clean code-coverage-capture-hook
-clean-local: code-coverage-clean
-distclean-local: code-coverage-dist-clean
 
 # ========================================================================
 # An error we run into every once in a while is somebody trying to build
@@ -15504,6 +15362,11 @@ lint:
 	@echo "clang-tidy: no findings in $$(wc -l < lint_files.txt) files"
 
 .PHONY: format format-check lint
+
+coverage:
+	$(srcdir)/script/coverage.sh $(COVERAGE_FLAGS) $(COVERAGE_BUILD)
+
+.PHONY: coverage
 
 # Allow searchs for .i in this directory
 vpath %.i $(srcdir)/@swigrules@/include
@@ -15641,8 +15504,11 @@ python-install:
 #python-check:
 #	$(setup_geocal) && pytest -n 10 $(srcdir)/@srcpython@/test
 
+# Give the build directory its own pytest temporary directory, so this
+# doesn't share (and empty) one with a run from another directory.
 python-check:
-	$(setup_geocal) && pytest -n 10 $(srcdir)/@srcpython@/tests 
+	$(setup_geocal) && pytest -n 10 --basetemp=$(abs_builddir)/pytest_tmp \
+	  $(srcdir)/@srcpython@/tests
 
  # This should go away, but leave for now
 

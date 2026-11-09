@@ -29,8 +29,11 @@ INSTALL_EXEC_HOOK+= python-install
 #python-check:
 #	$(setup_geocal) && pytest -n 10 $(srcdir)/@srcpython@/test
 
+# Give the build directory its own pytest temporary directory, so this
+# doesn't share (and empty) one with a run from another directory.
 python-check:
-	$(setup_geocal) && pytest -n 10 $(srcdir)/@srcpython@/tests 
+	$(setup_geocal) && pytest -n 10 --basetemp=$(abs_builddir)/pytest_tmp \
+	  $(srcdir)/@srcpython@/tests
 
 INSTALLCHECK_HOOK+= python-check
 

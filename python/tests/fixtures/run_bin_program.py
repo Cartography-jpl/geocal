@@ -63,3 +63,24 @@ def make_stereo_shelf(stereo_unit_test_data, shelf="sqlite_shelf.db"):
         ]
     )
     geocal.write_shelve(f"{shelf}:igc", igc)
+
+
+def make_stereo_tpcol(
+    igccol, dem, pixels=((1000, 1000), (500, 500), (1500, 1200), (800, 1300)), gcp=()
+):
+    """Make a TiePointCollection for the Stereo igccol, with tie points at the
+    given (x, y) DEM pixels. The image locations are exactly where the igccol
+    predicts them, and the ground location is on the DEM. The tie points with
+    index in gcp are flagged as GCPs."""
+    mi = dem.map_info
+    tpcol = geocal.TiePointCollection()
+    for k, (x, y) in enumerate(pixels):
+        gp = mi.ground_coordinate(x, y, geocal.SimpleDem(dem.elevation(y, x)))
+        tp = geocal.TiePoint(igccol.number_image)
+        tp.id = k + 1
+        tp.is_gcp = k in gcp
+        tp.ground_location = gp
+        for i in range(igccol.number_image):
+            tp.image_coordinate(i, igccol.image_coordinate(i, gp), 0.1, 0.2)
+        tpcol.append(tp)
+    return tpcol

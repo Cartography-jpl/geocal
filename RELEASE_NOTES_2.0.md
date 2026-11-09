@@ -292,3 +292,21 @@ fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
   test import of `matplotlib.pyplot`, so it never fell back to the `agg`
   backend. The fallback also used `matplotlib.use(warn=...)`, which
   matplotlib no longer accepts.
+- Bug fixes found by the Phase T test expansion (each has a unit test):
+  - `Ipi.image_coordinate_extended` (and the `_with_derivative` versions)
+    was one line off for points outside the time table: it extrapolated
+    from the padded `min_time`/`max_time` instead of the first and last
+    line. Results outside the time table change by about a line.
+  - `RasterImage.write` of a non-contiguous array (e.g. a transposed or
+    strided numpy array) wrote the wrong data.
+  - `ImageGroundConnection.compare_igc` left the distance unset (instead
+    of NaN) where the true IGC fails.
+  - The `QuaternionOrbitData` offset constructor crashed when the start
+    orbit data was built from Cartesian fixed coordinates.
+  - VICAR programs (e.g. `picmtch5`), `VicarArgument` and IBIS files with
+    no rows indexed an empty vector, which aborts in builds with
+    `_GLIBCXX_ASSERTIONS` (gcc 15 unoptimized builds).
+  - `VicarTiledFile` read one element past the end of its line buffer,
+    with the same effect.
+  - `vicarb` installed outside the AFIDS conda env failed with
+    `V2TOP: Undefined variable`.

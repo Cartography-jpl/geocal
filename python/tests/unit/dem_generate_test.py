@@ -233,6 +233,8 @@ def test_write_ply_no_data(stereo_unit_test_data, isolated_dir):
         dgen.write_ply("dem.ply")
 
 
+# plot_res calls plt.show, which warns on the non-interactive Agg backend.
+@pytest.mark.filterwarnings("ignore:FigureCanvasAgg is non-interactive:UserWarning")
 def test_plot_res(dgen_result):
     import matplotlib
 

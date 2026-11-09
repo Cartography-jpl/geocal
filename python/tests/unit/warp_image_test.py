@@ -63,6 +63,9 @@ def _tpcol(inp, ref):
     return tpcol
 
 
+# While gtproj2 is broken (see _gtproj2_xfail) the output is constant, so
+# corrcoef divides by a zero standard deviation.
+@pytest.mark.filterwarnings("ignore:invalid value encountered in divide:RuntimeWarning")
 @_gtproj2_xfail
 @require_vicarb
 @require_vicar_gdalplugin

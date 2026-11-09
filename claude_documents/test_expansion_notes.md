@@ -97,3 +97,25 @@ Bugs found, not fixed (worked around in the table with bad_props/read_props=Fals
 8. Pickle: QuickBirdTimeTable, HdfOrbit_EciTodBurl_TimeAcs, MemoryMultiBand (and users): unregistered class;
    Array_double_N: NameError _new_from_set.
 9. BlitzArray_*_5.._8 constructors accept only up to 4 extents.
+
+## py-targeted (merged 2026-11-09, 6fd7e253)
+Tests for tie_point_collect, glas_gfm (no MSP), tie_point_extension, dem_generate, local_target, shape_file (the old
+tests were all skipped), job_database, job_handle (new), spot_reflectance (replaces skipped tests), air_mspi_igc
+(synthetic HDF5 via h5py), image_ground_connection, world_view2_reflectance, warp_image, instrument_reflectance
+(new), docopt_simple, misc, geocal_nitf_des. Full Python suite after merge: 1698 passed, 357 skipped, 6 xfailed,
+2m25s; mypy clean.
+Fixed: TiePointCollect igc1.coverage -> cover; DemGenerate.height_all(all_image) self -> send; OutLocalTarget.remove
+.error file; SpotReflectance.dn2TOAReflectance (always raised; new override via radiance -- maintainer should check the
+physics); warp_image Path -> str. Coordinator fixed ShapeFile.__del__ after failed __init__.
+Found, not fixed:
+- air_mspi_igc.py view_azimuth: bilinear weights swapped (pt[1] (line, sample+1) weighted by line fraction). xfail.
+- AirMspiIgc pickle fails in __getstate__ on self.title (SWIG _v_title on Python-derived object). xfail.
+- OrbitDataImageGroundConnection with NoVelocityAberration: image_coordinate(ground_coordinate(ic)) off by ~1.5
+  samples (exact with default/exact aberration). C++. xfail in glas_gfm_test.py.
+- shape_file.py: the remove-existing-.shp check compares splitext tuple to ".shp" (dead code; OGR overwrites).
+- AFIDS gtproj2 (called by gtwarpxd) uses IbisColumn.data, which the 2.0 wrapper doesn't expose: the two real
+  warp_image runs fail, xfail(strict=False). Needs AFIDS update or exposing data.
+Not reached: sqlite_shelf, ray_caster_resampler_extension, ipython (0%), geocal_nitf_rsm, geocal_nitf_image,
+linear_gradient_bad_pixel_detection, landsat_update, pds_label, parallel_process, raster_image_extension,
+doc_inherit, priority_handle_set, mmap_file, tempdir, gaussian_stretch, tie_point_collect_picmtch,
+glas_gfm_covariance. dem_generate_test.py ~50 s (shared fixture ~28 s per worker).

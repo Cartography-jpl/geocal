@@ -315,3 +315,17 @@ fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
   - `SpiceToolkitCoordinateInterface.to_inertial`/`to_fixed` with
     velocity used a stale (or zero) 6x6 state matrix. (The
     `to_*_with_vel` functions the coordinate classes use were correct.)
+  - `TiePointCollect` with `ref_image` and no `map_info` called the
+    nonexistent `igc1.coverage` (now `cover`).
+  - `DemGenerate.height_all(all_image=True)` passed the object instead of
+    the end sample.
+  - `OutLocalTarget.remove` left the `.error` file behind.
+  - `SpotReflectance.dn2TOAReflectance` always raised; it now converts
+    through the radiance (gain and bias), using the pan solar geometry for
+    the pan band.
+  - `warp_image` passed `Path` objects where a `str` is required.
+  - `ShapeFile` no longer raises from `__del__` when its constructor fails.
+  - The unix time toolkit (used without SPICE) parsed dates days off
+    (month and year passed in the wrong convention), and printed times
+    one second early for fractions under 0.5 s.
+  - `Exception` copies lost their message when more text was appended.

@@ -43,14 +43,56 @@ template<class D> void check_dem_height(const D& a, const D& b)
 }
 
 // SrtmDem uses the small synthetic tile set in unit_test_data/srtm_synthetic.
-// Reading an archive creates a default SrtmDem() before filling it in, which
-// reads the directory from ELEV_ROOT, so we have to set that. This is called
-// before any use of the entry, as "available".
 bool have_srtm()
 {
-  std::string dir = serialize_test_data_dir() + "srtm_synthetic";
-  setenv("ELEV_ROOT", dir.c_str(), 1);
-  return boost::filesystem::is_directory(dir);
+  return boost::filesystem::is_directory(serialize_test_data_dir() +
+                                         "srtm_synthetic");
+}
+
+// Reading an archive creates a default SrtmDem() before filling it in, which
+// reads the directory from ELEV_ROOT. So we set ELEV_ROOT while we use the
+// entry, and restore it afterwards (other tests use ELEV_ROOT to find the
+// real SRTM data, and should not find the synthetic data).
+class ScopedElevRoot {
+public:
+  ScopedElevRoot()
+  {
+    const char* old = getenv("ELEV_ROOT");
+    had_old = (old != 0);
+    if(old)
+      old_value = old;
+    setenv("ELEV_ROOT", (serialize_test_data_dir() + "srtm_synthetic").c_str(),
+           1);
+  }
+  ~ScopedElevRoot()
+  {
+    if(had_old)
+      setenv("ELEV_ROOT", old_value.c_str(), 1);
+    else
+      unsetenv("ELEV_ROOT");
+  }
+private:
+  bool had_old;
+  std::string old_value;
+};
+
+void use_scoped_elev_root(SerializeInstance& E)
+{
+  auto print = E.print;
+  auto write = E.write;
+  auto check = E.check;
+  E.print = [print]() {
+    ScopedElevRoot er;
+    return print();
+  };
+  E.write = [write]() {
+    ScopedElevRoot er;
+    return write();
+  };
+  E.check = [check](const std::string& Xml) {
+    ScopedElevRoot er;
+    check(Xml);
+  };
 }
 
 void check_srtm_height(const SrtmDem& a, const SrtmDem& b)
@@ -131,6 +173,7 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
             boost::shared_ptr<Datum>(new SimpleDatum(10.0)));
       },
       check_srtm_height, have_srtm);
+  use_scoped_elev_root(t.back());
   add_object<SrtmDemData>(
       t, "SrtmDemData",
       []() {

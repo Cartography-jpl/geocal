@@ -52,4 +52,24 @@ BOOST_AUTO_TEST_CASE(basic_test)
   //       BOOST_CHECK_EQUAL(f4(i, j), val);
 }
 
+BOOST_AUTO_TEST_CASE(multiple_tiles)
+{
+  // Small tiles, so read_tile reads several lines per tile, reads the last
+  // line (which reopens the file), then goes back to earlier lines. Every
+  // tile runs to the end of the line, the case that indexed one past the end
+  // of the line buffer.
+  if(!VicarFile::vicar_available())
+    return;
+  std::string fname = test_data_dir() + "vicar.img";
+  VicarTiledFile<VicarByte> f(
+      boost::shared_ptr<VicarFile>(new VicarFile(fname)), 1, 3, 2);
+  BOOST_CHECK_EQUAL(f.tile_size()[0], 3);
+  BOOST_CHECK_EQUAL(f.tile_size()[1], 10);
+  for(int i = 9; i >= 0; --i)
+    for(int j = 0; j < 10; ++j)
+      BOOST_CHECK_EQUAL(f(i, j), (VicarByte)(i + j));
+  for(int i = 0; i < 10; ++i)
+    BOOST_CHECK_EQUAL(f(i, 9), (VicarByte)(i + 9));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

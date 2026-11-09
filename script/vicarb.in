@@ -14,7 +14,14 @@ unsetenv UP_PIPE1
 
 set scriptdir=`dirname $0`
 setenv AFIDSPYTHONTOP  @prefix@
-source @AFIDS_PREFIX@/setup_afids_env.csh
+# A conda afids install has a top-level setup_afids_env.csh that does nothing
+# when CONDA_PREFIX is set, so use the real one in etc/afids. Older installs
+# (e.g., /opt/afids) only have the top-level file.
+if ( -e @AFIDS_PREFIX@/etc/afids/setup_afids_env.csh ) then
+  source @AFIDS_PREFIX@/etc/afids/setup_afids_env.csh
+else
+  source @AFIDS_PREFIX@/setup_afids_env.csh
+endif
 setenv TAE_PATH @prefix@/afids/vdev:${TAE_PATH}
 setenv PATH @prefix@/bin:@prefix@/afids/vdev:${PATH}
 $V2TOP/tae/bin/taetm -s "$*"

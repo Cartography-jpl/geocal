@@ -1,7 +1,8 @@
 # Test expansion plan (Phase T)
 
 **Date:** 2026-11-08. Coverage measured on frenchpeas (no MSP, ISIS or JPL `/raid` data).
-**Status:** Planned at the maintainer's request. Coverage measured; no tests written yet.
+**Status:** Planned at the maintainer's request. Coverage measured. T0's two bug fixes done (2026-11-08); its pytest
+temporary directory item is still open. Next: the rest of T0, then T1.
 **Where it fits:** Phase T comes before Phase 0 of `cpp_modernization_and_library_plan.md` (§5 there), and before
 anything else in that plan.
 
@@ -254,9 +255,14 @@ Each step ends with `make check` and the Python tests passing in the normal buil
 of classes, so a reviewer can follow along.
 
 **T0. Fix what blocks measuring** (small, under one session).
-* The `VicarTiledFile::read_tile` index (§3.9 item 1), with a test that reads a tile ending at the last sample.
-* `script/vicarb.in` (§3.9 item 2): source `etc/afids/setup_afids_env.csh` like the env's `vicarb` (check on rifle,
-  where non-env installs are more common, that it still works there).
+* *Done 2026-11-08.* The `VicarTiledFile::read_tile` index (§3.9 item 1). Every tile spans whole lines, so every read
+  ends at the last sample and the existing `vicar_tiled_file/basic_test` already hits the case; added
+  `vicar_tiled_file/multiple_tiles` (3-line tiles, read backwards, so it also covers the multi-line loop and the
+  reopen after the last line). Checked in the `-O0` coverage build: the 15 VICAR test cases that aborted there pass.
+* *Done 2026-11-08.* `script/vicarb.in` (§3.9 item 2): sources `etc/afids/setup_afids_env.csh` when it exists (conda
+  afids), and falls back to the top-level `setup_afids_env.csh` otherwise, so older non-conda installs such as
+  `/opt/afids` keep working. Checked in the coverage build (prefix outside the env): the old script fails with
+  `V2TOP: Undefined variable`, the new one runs. Still worth a run on rifle.
 * pytest's temporary directory (moved here from main plan Phase 0 step 4): `python/tests/pytest.ini` uses
   `--basetemp=./pytest_tmp`, so two runs from the same directory (a coverage run and a normal run, or two parallel
   sessions) empty each other's directory. Pass `--basetemp=$(abs_builddir)/pytest_tmp` from `python.am`, as the
@@ -380,8 +386,8 @@ Bugs found (besides §3.9):
 
 | Bug | Test | Fixed in |
 |---|---|---|
-| `VicarTiledFile::read_tile` index one past the end | T0 | T0 |
-| `script/vicarb.in` for non-env installs | T0 | T0 |
+| `VicarTiledFile::read_tile` index one past the end | `vicar_tiled_file/basic_test`, `multiple_tiles` (abort in `-O0` builds) | T0, 2026-11-08 |
+| `script/vicarb.in` for non-env installs | manual run from the coverage build | T0, 2026-11-08 |
 
 ## 9. Relation to the rest of the plan
 
@@ -407,8 +413,8 @@ pixi run --manifest-path ../build-pixi bash
   CXXFLAGS="$CXXFLAGS -O0 -g --coverage" CFLAGS="$CFLAGS -O0 -g --coverage" \
   LDFLAGS="$LDFLAGS --coverage -Wl,--enable-new-dtags"
 make -j 12 all && make install PYTHON_EDITABLE_MODE= && make -j 12 geocal_test_all
-# Until T0 fixes script/vicarb.in, move the installed vicarb aside so the env's is used:
-mv inst/bin/vicarb inst/bin/vicarb.broken
+# Before T0 fixed script/vicarb.in (2026-11-08), the installed vicarb had to be moved aside:
+# mv inst/bin/vicarb inst/bin/vicarb.broken
 
 # C++ tests. LD_LIBRARY_PATH (with the RUNPATH from --enable-new-dtags) makes the
 # test load this build's libgeocal, not the env's installed one.

@@ -287,6 +287,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
   std::vector<std::string> opt1_str;
   std::vector<char*> opt1;
   std::string options1 = Allowed_drivers;
+  opt1_str.reserve(options1.length() + 1);
   for(size_t i = 0; i < options1.length(); ++i)
     if(options1[i] == ' ') {
       opt1_str.push_back(options1.substr(start, i - start));
@@ -305,6 +306,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
   std::vector<std::string> opt2_str;
   std::vector<char*> opt2;
   std::string options2 = Open_options;
+  opt2_str.reserve(options2.length() + 1);
   for(size_t i = 0; i < options2.length(); ++i)
     if(options2[i] == ' ') {
       opt2_str.push_back(options2.substr(start, i - start));
@@ -323,6 +325,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
   std::vector<std::string> opt3_str;
   std::vector<char*> opt3;
   std::string options3 = Sibling_files;
+  opt3_str.reserve(options3.length() + 1);
   for(size_t i = 0; i < options3.length(); ++i)
     if(options3[i] == ' ') {
       opt3_str.push_back(options3.substr(start, i - start));
@@ -337,8 +340,12 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
   }
   opt3.push_back(0);
   boost::shared_ptr<GDALDataset> data_set((GDALDataset*)GDALOpenEx(
-      Fname.c_str(), (Update ? GA_Update : GA_ReadOnly), &(*opt1.begin()),
-      &(*opt2.begin()), &(*opt3.begin())));
+      Fname.c_str(), (Update ? GA_Update : GA_ReadOnly),
+      // An empty (but non-null) list of allowed drivers means no driver is
+      // allowed, so pass null for an empty list.
+      (opt1.size() > 1 ? &(*opt1.begin()) : nullptr),
+      (opt2.size() > 1 ? &(*opt2.begin()) : nullptr),
+      (opt3.size() > 1 ? &(*opt3.begin()) : nullptr)));
   if(!data_set.get())
     throw Exception("Trouble opening file " + Fname);
   return data_set;
@@ -467,6 +474,7 @@ GeoCal::gdal_create_dataset(const std::string& Fname,
   std::vector<char*> opt;
   size_t start = 0;
   std::string options = Options;
+  opt_str.reserve(options.length() + 1); // Keep c_str() pointers valid
   for(size_t i = 0; i < options.length(); ++i)
     if(options[i] == ' ') {
       opt_str.push_back(options.substr(start, i - start));
@@ -526,6 +534,7 @@ GeoCal::gdal_create_copy(const std::string& Fname,
   std::vector<char*> opt;
   size_t start = 0;
   std::string options = Options;
+  opt_str.reserve(options.length() + 1); // Keep c_str() pointers valid
   for(size_t i = 0; i < options.length(); ++i)
     if(options[i] == ' ') {
       opt_str.push_back(options.substr(start, i - start));
@@ -652,7 +661,7 @@ Rpc GeoCal::gdal_rpc(const GDALDataset& D)
       res.error_bias = gdal_metadata<double>(D, "RPC_ERR_BIAS");
     else
       res.error_bias = 0.0;
-    if(const_cast<GDALDataset&>(D).GetMetadataItem("RPC_ERR_BAND", ""))
+    if(const_cast<GDALDataset&>(D).GetMetadataItem("RPC_ERR_RAND", ""))
       res.error_random = gdal_metadata<double>(D, "RPC_ERR_RAND");
     else
       res.error_random = 0.0;
@@ -679,8 +688,8 @@ Rpc GeoCal::gdal_rpc(const GDALDataset& D)
       res.error_bias = gdal_metadata<double>(D, "ERR_BIAS", "RPC");
     else
       res.error_bias = 0.0;
-    if(const_cast<GDALDataset&>(D).GetMetadataItem("ERR_BAND", "RPC"))
-      res.error_random = gdal_metadata<double>(D, "ERR_BIAS", "RPC");
+    if(const_cast<GDALDataset&>(D).GetMetadataItem("ERR_RAND", "RPC"))
+      res.error_random = gdal_metadata<double>(D, "ERR_RAND", "RPC");
     else
       res.error_random = 0.0;
     res.height_offset = gdal_metadata<double>(D, "HEIGHT_OFF", "RPC");

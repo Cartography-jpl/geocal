@@ -156,6 +156,171 @@ BOOST_AUTO_TEST_CASE(ogr_coordinate_converter)
   BOOST_CHECK_CLOSE(z, 0.0, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(known_coordinates)
+{
+  // On the central meridian of UTM zone 11 (-117 degrees) the easting is
+  // the false easting of 500000 and the northing at 45 N is
+  // 0.9996 * (meridian arc length 4984944.378 m) = 4982950.40 m.
+  boost::shared_ptr<OgrWrapper> utm11 = OgrWrapper::from_epsg(32611);
+  OgrCoordinate c(utm11, Geodetic(45, -117, 0));
+  BOOST_CHECK_CLOSE(c.x, 500000.0, 1e-8);
+  BOOST_CHECK_CLOSE(c.y, 4982950.40, 1e-6);
+  BOOST_CHECK_EQUAL(c.utm_zone(), 11);
+  // Equator on the central meridian
+  OgrCoordinate ce(utm11, Geodetic(0, -117, 0));
+  BOOST_CHECK_SMALL(ce.y, 1e-4);
+  // Southern hemisphere uses the false northing of 10,000,000
+  OgrCoordinate cs = OgrCoordinate::to_utm(Geodetic(-33.9, 151.2));
+  BOOST_CHECK_EQUAL(cs.utm_zone(), -56);
+  BOOST_CHECK(cs.y > 6.0e6 && cs.y < 6.4e6);
+  BOOST_CHECK(cs.x > 300000 && cs.x < 400000);
+  // Explicit zone
+  OgrCoordinate cz = OgrCoordinate::to_utm(Geodetic(45, -117, 0), 11);
+  BOOST_CHECK_CLOSE(cz.x, 500000.0, 1e-8);
+  // Web Mercator (EPSG 3857): x = R * lon in radians, with R = 6378137,
+  // y is 0 on the equator
+  boost::shared_ptr<OgrWrapper> wm = OgrWrapper::from_epsg(3857);
+  OgrCoordinate cw(wm, Geodetic(0, 180, 0));
+  BOOST_CHECK_CLOSE(fabs(cw.x), 20037508.342789244, 1e-8);
+  BOOST_CHECK_SMALL(cw.y, 1e-4);
+  OgrCoordinate cw2(wm, Geodetic(0, 90, 0));
+  BOOST_CHECK_CLOSE(cw2.x, 10018754.171394622, 1e-8);
+  // Geographic WGS84 EPSG 4326 is identity in lon/lat (traditional order)
+  boost::shared_ptr<OgrWrapper> g84 = OgrWrapper::from_epsg(4326);
+  OgrCoordinate cg(g84, Geodetic(12.5, 33.25, 10));
+  BOOST_CHECK_CLOSE(cg.x, 33.25, 1e-9);
+  BOOST_CHECK_CLOSE(cg.y, 12.5, 1e-9);
+  // Round trips between systems
+  for(double lat : {-60.0, -10.0, 0.0, 33.0, 70.0})
+    for(double lon : {-170.0, -45.5, 0.0, 99.0}) {
+      OgrCoordinate cwm(wm, Geodetic(lat, lon, 20));
+      BOOST_CHECK_SMALL(cwm.latitude() - lat, 1e-8);
+      BOOST_CHECK_SMALL(cwm.longitude() - lon, 1e-8);
+      BOOST_CHECK_SMALL(cwm.height_reference_surface() - 20, 1e-6);
+      // Through a different system via a general GroundCoordinate
+      OgrCoordinate cu(utm11, cwm);
+      Geodetic back(cu);
+      BOOST_CHECK_SMALL(back.latitude() - lat, 1e-6);
+      BOOST_CHECK_SMALL(back.longitude() - lon, 1e-6);
+    }
+  // lat/lon height
+  double la, lo, h;
+  c.lat_lon_height(la, lo, h);
+  BOOST_CHECK_CLOSE(la, 45.0, 1e-8);
+  BOOST_CHECK_CLOSE(lo, -117.0, 1e-8);
+  // Cartesian fixed position agrees with Ecr from Geodetic
+  BOOST_CHECK(distance(*c.convert_to_cf(), Ecr(Geodetic(45, -117, 0))) < 1e-3);
+}
+
+BOOST_AUTO_TEST_CASE(wrapper_creation)
+{
+  // Same thing from a proj4 string
+  boost::shared_ptr<OgrWrapper> p4 =
+      OgrWrapper::from_proj4("+proj=utm +zone=12 +datum=WGS84 +units=m");
+  boost::shared_ptr<OgrWrapper> ep = OgrWrapper::from_epsg(32612);
+  OgrCoordinate a(p4, 10000, 20000, 100), b(ep, 10000, 20000, 100);
+  BOOST_CHECK_SMALL(a.latitude() - b.latitude(), 1e-8);
+  BOOST_CHECK_SMALL(a.longitude() - b.longitude(), 1e-8);
+  std::string pr = b.to_proj4();
+  BOOST_CHECK(pr.find("+proj=utm") != std::string::npos);
+  BOOST_CHECK(pr.find("+zone=12") != std::string::npos);
+  BOOST_CHECK(p4->use_traditional_gis_order());
+  BOOST_CHECK_EQUAL(p4->naif_code(), Ecr::EARTH_NAIF_CODE);
+  BOOST_CHECK(ep->pretty_wkt().find("UTM zone 12N") != std::string::npos);
+  BOOST_CHECK(ep->wkt().find("UTM zone 12N") != std::string::npos);
+  BOOST_CHECK(!ep->geogcs_name().empty());
+  BOOST_CHECK(ep->print_to_string() != "");
+  BOOST_CHECK(ep->transform() && ep->inverse_transform());
+  // Authority compliant axis order (lat, lon) for 4326
+  boost::shared_ptr<OgrWrapper> ac = OgrWrapper::from_epsg(4326, false);
+#if (GDAL_VERSION_MAJOR >= 3)
+  BOOST_CHECK(!ac->use_traditional_gis_order());
+  OgrCoordinate cac(ac, Geodetic(12.5, 33.25, 0));
+  BOOST_CHECK_CLOSE(cac.x, 12.5, 1e-9);
+  BOOST_CHECK_CLOSE(cac.y, 33.25, 1e-9);
+#endif
+  // Bulk lat/lon convert
+  blitz::Array<double, 1> lat(2), lon(2);
+  lat = 45.0, 0.0;
+  lon = -117.0, -117.0;
+  boost::shared_ptr<OgrWrapper> u11 = OgrWrapper::from_epsg(32611);
+  blitz::Array<double, 2> xy = u11->lat_lon_coordinate_convert(lat, lon);
+  BOOST_CHECK_EQUAL(xy.rows(), 2);
+  BOOST_CHECK_CLOSE(xy(0, 0), 500000.0, 1e-8);
+  BOOST_CHECK_CLOSE(xy(0, 1), 4982950.40, 1e-6);
+  BOOST_CHECK_SMALL(xy(1, 1), 1e-4);
+  blitz::Array<double, 1> lon3(3);
+  lon3 = 1, 2, 3;
+  BOOST_CHECK_THROW(u11->lat_lon_coordinate_convert(lat, lon3), Exception);
+  // Failures
+  BOOST_CHECK_THROW(OgrWrapper::from_epsg(-5), Exception);
+  BOOST_CHECK_THROW(OgrWrapper::from_epsg(999999), Exception);
+  BOOST_CHECK_THROW(OgrWrapper::from_proj4("this is not proj4"), Exception);
+  BOOST_CHECK_THROW(OgrWrapper("this is not wkt"), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(planet_conversions)
+{
+  // Mars coordinate system doesn't convert from Earth Geodetic
+  std::string mars_wkt = "PROJCS[\"SINUSOIDAL MARS\",\
+    GEOGCS[\"GCS_MARS\",\
+        DATUM[\"D_MARS\",\
+            SPHEROID[\"MARS\",3396190,0]],\
+        PRIMEM[\"Reference_Meridian\",0],\
+        UNIT[\"degree\",0.0174532925199433]],\
+    PROJECTION[\"Sinusoidal\"],\
+    PARAMETER[\"longitude_of_center\",339.97692848049],\
+    PARAMETER[\"false_easting\",0],\
+    PARAMETER[\"false_northing\",0],\
+    UNIT[\"metre\",1,\
+        AUTHORITY[\"EPSG\",\"9001\"]]]";
+  boost::shared_ptr<OgrWrapper> mars(new OgrWrapper(mars_wkt));
+  BOOST_CHECK_EQUAL(mars->naif_code(), PlanetConstant::MARS_NAIF_CODE);
+  BOOST_CHECK_THROW(OgrCoordinate(mars, Geodetic(10, 20, 0)), Exception);
+  OgrCoordinate cm(mars, 100000, 200000, 0);
+  BOOST_CHECK_EQUAL(cm.naif_code(), PlanetConstant::MARS_NAIF_CODE);
+  // Earth wrapper doesn't convert from Mars planetocentric
+  Planetocentric pm(10, 20, 0, PlanetConstant::MARS_NAIF_CODE);
+  BOOST_CHECK_THROW(OgrCoordinate(OgrWrapper::from_epsg(32611), pm), Exception);
+  OgrCoordinate cm2(mars, pm);
+  Planetocentric pm2(cm2);
+  BOOST_CHECK_SMALL(pm2.latitude() - 10, 1e-8);
+  BOOST_CHECK_SMALL(pm2.longitude() - 20, 1e-8);
+  // General GroundCoordinate path
+  boost::shared_ptr<CartesianFixed> cf = pm.convert_to_cf();
+  BOOST_CHECK_THROW(OgrCoordinate(OgrWrapper::from_epsg(32611), *cf),
+                    Exception);
+  // Printing
+  BOOST_CHECK(cm.print_to_string() != "");
+  OgrCoordinateConverter conv(mars);
+  BOOST_CHECK(conv.print_to_string() != "");
+  // A bad WKT for a new spatial reference is an error
+  BOOST_CHECK_THROW(OgrWrapper::add_spatial_reference("bad", 9999, "not wkt"),
+                    Exception);
+}
+
+BOOST_AUTO_TEST_CASE(utm_converter_zones)
+{
+  for(int zone : {1, 17, 29, 60}) {
+    boost::shared_ptr<OgrCoordinateConverter> c =
+        OgrCoordinateConverter::utm_converter(zone);
+    double cm = -183 + 6 * zone; // Central meridian of the zone
+    double x, y, h;
+    c->convert_to_coordinate(Geodetic(30, cm, 5), x, y, h);
+    BOOST_CHECK_CLOSE(x, 500000.0, 1e-8);
+    BOOST_CHECK_CLOSE(h, 5.0, 1e-8);
+    boost::shared_ptr<GroundCoordinate> g = c->convert_from_coordinate(x, y, h);
+    BOOST_CHECK_SMALL(g->longitude() - cm, 1e-8);
+    BOOST_CHECK_SMALL(g->latitude() - 30, 1e-8);
+  }
+  // Southern hemisphere zone is negative
+  boost::shared_ptr<OgrCoordinateConverter> cs =
+      OgrCoordinateConverter::utm_converter(-56);
+  double x, y, h;
+  cs->convert_to_coordinate(Geodetic(-33.9, 151.2), x, y, h);
+  BOOST_CHECK(y > 6.0e6 && y < 6.4e6);
+}
+
 BOOST_AUTO_TEST_CASE(serialize_ogr_wrapper)
 {
   if(!have_serialize_supported())

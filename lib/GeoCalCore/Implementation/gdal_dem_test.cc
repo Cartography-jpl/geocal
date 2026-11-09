@@ -1,6 +1,8 @@
 #include "unit_test_support.h"
 #include "gdal_dem.h"
 #include "gdal_datum.h"
+#include "gdal_raster_image.h"
+#include <boost/make_shared.hpp>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(gdal_dem, GlobalFixture)
@@ -31,6 +33,102 @@ BOOST_AUTO_TEST_CASE(gdal_dem_scale)
   Geodetic g1(34, -117.9);
   BOOST_CHECK_CLOSE(d.height_datum(g1), 133.502667, 1e-4);
   BOOST_CHECK_CLOSE(d.height_reference_surface(g1), 133.502667 + 10.0, 1e-4);
+}
+
+// Height is a plane in lat/lon, so bilinear interpolation reproduces it.
+static double plane(double lat, double lon)
+{
+  return 100 + 1000 * (lon - 44.0) + 500 * (lat - 35.0);
+}
+
+static void make_plane_dem(const std::string& fname, int dt, bool with_map)
+{
+  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.0, 35.5, 44.5, 35.0,
+             50, 50);
+  boost::shared_ptr<GdalRasterImage> img;
+  if(with_map)
+    img.reset(new GdalRasterImage(fname, "GTiff", mi, 1, dt));
+  else
+    img.reset(new GdalRasterImage(fname, "GTiff", 50, 50, 1, dt));
+  for(int i = 0; i < 50; ++i)
+    for(int j = 0; j < 50; ++j) {
+      // pixel centers
+      double lat = 35.5 - (i + 0.5) * 0.01;
+      double lon = 44.0 + (j + 0.5) * 0.01;
+      img->write(i, j, plane(lat, lon));
+    }
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_dem_types)
+{
+  int types[] = {GdalRasterImage::Float32, GdalRasterImage::Float64};
+  for(int dt : types) {
+    std::string fname = "test_out/gdal_dem_plane" + std::to_string(dt) + ".tif";
+    make_plane_dem(fname, dt, true);
+    GdalDem d(fname, boost::make_shared<SimpleDatum>(5));
+    for(double lat : {35.1, 35.2345, 35.4})
+      for(double lon : {44.1, 44.3333, 44.4}) {
+        Geodetic g(lat, lon, 0);
+        BOOST_CHECK_SMALL(d.height_datum(g) - plane(lat, lon), 1e-3);
+        BOOST_CHECK_SMALL(d.height_reference_surface(g) - (plane(lat, lon) + 5),
+                          1e-3);
+      }
+    BOOST_CHECK_EQUAL(d.band_id(), 1);
+    BOOST_CHECK_EQUAL(d.file_name(), fname);
+    BOOST_CHECK_EQUAL(d.map_info().number_x_pixel(), 50);
+    BOOST_CHECK(d.print_to_string().find("GDAL Dem:") != std::string::npos);
+    // Outside the DEM, no error: height is 0 above the datum
+    Geodetic gout(10, 10, 0);
+    BOOST_CHECK_SMALL(d.height_reference_surface(gout), 1e-8);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(outside_dem)
+{
+  make_plane_dem("test_out/gdal_dem_plane_o.tif", GdalRasterImage::Float32,
+                 true);
+  GdalDem d("test_out/gdal_dem_plane_o.tif", boost::make_shared<NoDatum>(), 1,
+            true);
+  BOOST_CHECK_SMALL(d.height_datum(Geodetic(35.2, 44.2, 0)) - plane(35.2, 44.2),
+                    1e-3);
+  BOOST_CHECK_THROW(d.height_datum(Geodetic(10, 10, 0)), Exception);
+  BOOST_CHECK_THROW(d.height_datum(Geodetic(35.2, 45.2, 0)), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(integer_dem_and_failures)
+{
+  make_plane_dem("test_out/gdal_dem_int16.tif", GdalRasterImage::Int16, true);
+  GdalDem d("test_out/gdal_dem_int16.tif");
+  // Integer data is rounded to whole meters before interpolation
+  BOOST_CHECK_SMALL(
+      d.height_datum(Geodetic(35.25, 44.25, 0)) - plane(35.25, 44.25), 1.0);
+  // Fails: file without map info, missing file, bad band
+  make_plane_dem("test_out/gdal_dem_nomap.tif", GdalRasterImage::Float32,
+                 false);
+  BOOST_CHECK_THROW(GdalDem("test_out/gdal_dem_nomap.tif"), Exception);
+  BOOST_CHECK_THROW(GdalDem("test_out/gdal_dem_missing.tif"), Exception);
+  BOOST_CHECK_THROW(
+      GdalDem("test_out/gdal_dem_int16.tif", boost::make_shared<NoDatum>(), 2),
+      Exception);
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_serialization)
+{
+  if(!have_serialize_supported())
+    return;
+  make_plane_dem("test_out/gdal_dem_plane_s.tif", GdalRasterImage::Float32,
+                 true);
+  boost::shared_ptr<Dem> dem(new GdalDem("test_out/gdal_dem_plane_s.tif",
+                                         boost::make_shared<SimpleDatum>(3), 1,
+                                         true, 2));
+  boost::shared_ptr<GdalDem> demr =
+      serialize_read_string<GdalDem>(serialize_write_string(dem));
+  Geodetic g(35.3, 44.2, 0);
+  BOOST_CHECK_SMALL(demr->height_reference_surface(g) - (plane(35.3, 44.2) + 3),
+                    1e-3);
+  BOOST_CHECK(demr->outside_dem_is_error());
+  BOOST_CHECK_EQUAL(demr->file_name(), "test_out/gdal_dem_plane_s.tif");
+  BOOST_CHECK_THROW(demr->height_datum(Geodetic(10, 10, 0)), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "argus_orbit.h"
+#include "argus_camera.h"
+#include "simple_dem.h"
 
 using namespace GeoCal;
 
@@ -20,6 +22,82 @@ BOOST_AUTO_TEST_CASE(argus_orbit_focal_length)
     for(int i = 1; i <= 13; ++i)
       std::cerr << i << ": " << orb.focal_length(i) << "\n";
   }
+}
+
+BOOST_AUTO_TEST_CASE(orbit_data_details)
+{
+  std::string fname = test_data_dir() + "argus.csv";
+  ArgusOrbit orb(fname);
+  BOOST_CHECK_EQUAL(orb.file_name(), fname);
+  boost::shared_ptr<ArgusOrbitData> od = orb.nav(100, 1);
+  // Navigation by row and camera has the same position as the orbit at
+  // that time.
+  BOOST_CHECK(distance(*od->position_cf(), *orb.position_cf(od->time())) <
+              1e-3);
+  // First row of data in the file:
+  // 00010001.JPG,CAM01,...,12.5330662117385,-7.95055884400073,9156.09...
+  // Rows are numbered starting from the first one in the file
+  boost::shared_ptr<ArgusOrbitData> od0;
+  for(int r = 0; r <= orb.number_row() && !od0; ++r)
+    od0 = orb.nav(r, 1);
+  BOOST_REQUIRE(od0);
+  BOOST_CHECK_EQUAL(od0->file_name(), "00010001.JPG");
+  BOOST_CHECK_EQUAL(od0->camera_number(), 1);
+  BOOST_CHECK_CLOSE(od0->position_geodetic().latitude(), 12.5330662117385,
+                    1e-8);
+  BOOST_CHECK_CLOSE(od0->position_geodetic().longitude(), -7.95055884400073,
+                    1e-8);
+  BOOST_CHECK_CLOSE(od0->roll(), -3.74476289749146, 1e-8);
+  BOOST_CHECK_CLOSE(od0->pitch(), 1.68333196640015, 1e-8);
+  BOOST_CHECK_CLOSE(od0->heading(), 48.587890625, 1e-8);
+  std::ostringstream os;
+  os << *od0;
+  BOOST_CHECK(os.str().find("ArgusOrbitData:") != std::string::npos);
+  BOOST_CHECK(os.str().find("File:     00010001.JPG") != std::string::npos);
+  std::ostringstream os2;
+  os2 << orb;
+  BOOST_CHECK(!os2.str().empty());
+  // Rows or cameras that don't exist
+  // (nav returns a null pointer rather than throwing)
+  BOOST_CHECK(!orb.nav(-1, 1));
+  BOOST_CHECK(!orb.nav(100, 100));
+  BOOST_CHECK(!orb.nav(100000, 1));
+  BOOST_CHECK_THROW(ArgusOrbit(test_data_dir() + "no_such_argus.csv"),
+                    std::exception);
+  // The ortho functions are disabled
+  ArgusCamera cam(10);
+  SimpleDem dem;
+  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 0,
+             1, 1, 0, 10, 10);
+  BOOST_CHECK_THROW(
+      od0->save_ortho(mi, cam, dem, "test_out/argus_ortho", "tif"), Exception);
+  boost::shared_ptr<RasterImage> img;
+  BOOST_CHECK_THROW(od0->add_ortho_to_image(img, img, img, cam, dem),
+                    Exception);
+}
+
+BOOST_AUTO_TEST_CASE(orbit_data_image)
+{
+  // Image of the orbit data: there is a test JPEG in unit_test_data, use it
+  // by making an ArgusOrbitData that refers to it.
+  boost::array<double, 3> vel = {{0, 0, 0}};
+  ArgusOrbitData od(Time::parse_time("2009-05-31T00:00:00Z"),
+                    test_data_dir() + "argus_camera6.jpg", 6,
+                    Geodetic(12.5, -7.9, 9000), vel, 1.0, 2.0, 3.0);
+  boost::shared_ptr<GdalRasterImage> b1 = od.image(1);
+  boost::shared_ptr<GdalRasterImage> b3 = od.image(3);
+  BOOST_CHECK(b1->number_line() > 0);
+  BOOST_CHECK_EQUAL(b1->number_line(), b3->number_line());
+  BOOST_CHECK_EQUAL(b1->number_sample(), b3->number_sample());
+  BOOST_CHECK_THROW(od.image(4), Exception);
+  BOOST_CHECK_EQUAL(od.camera_number(), 6);
+  BOOST_CHECK_CLOSE(od.roll(), 1.0, 1e-8);
+  BOOST_CHECK_CLOSE(od.pitch(), 2.0, 1e-8);
+  BOOST_CHECK_CLOSE(od.heading(), 3.0, 1e-8);
+  ArgusOrbitData missing(Time::parse_time("2009-05-31T00:00:00Z"),
+                         test_data_dir() + "no_such_image.jpg", 6,
+                         Geodetic(12.5, -7.9, 9000), vel, 1.0, 2.0, 3.0);
+  BOOST_CHECK_THROW(missing.image(1), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

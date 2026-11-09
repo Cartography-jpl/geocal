@@ -261,6 +261,49 @@ BOOST_AUTO_TEST_CASE(derivative_sc_look2)
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_fd, jac_calc, 0.1);
 }
 
+BOOST_AUTO_TEST_CASE(position_at_node_and_print)
+{
+  std::string base =
+      test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001";
+  QuickBirdEphemeris e(base + ".EPH");
+  // At a node of the ephemeris the orbit position and velocity are the
+  // tabulated values (as an independent check on the interpolation).
+  for(int k : {10, 100, 1000}) {
+    Time tk = e.min_time() + k * e.time_spacing();
+    boost::shared_ptr<CartesianFixed> p = orb->position_cf(tk);
+    BOOST_CHECK_SMALL(p->position[0] - e.ephemeris()[k][0], 1e-2);
+    BOOST_CHECK_SMALL(p->position[1] - e.ephemeris()[k][1], 1e-2);
+    BOOST_CHECK_SMALL(p->position[2] - e.ephemeris()[k][2], 1e-2);
+    boost::array<double, 3> v = orb->orbit_data(tk)->velocity_cf();
+    BOOST_CHECK_SMALL(v[0] - e.ephemeris()[k][3], 1e-3);
+    BOOST_CHECK_SMALL(v[1] - e.ephemeris()[k][4], 1e-3);
+    BOOST_CHECK_SMALL(v[2] - e.ephemeris()[k][5], 1e-3);
+  }
+  // Outside the file's time range is an error
+  BOOST_CHECK_THROW(orb->position_cf(e.min_time() - 100), Exception);
+  BOOST_CHECK_THROW(orb->position_cf(e.max_time() + 100), Exception);
+  // Printing
+  std::ostringstream os;
+  os << *orb;
+  BOOST_CHECK(os.str().find("Quickbird orbit, with files:") !=
+              std::string::npos);
+  BOOST_CHECK(os.str().find("Quickbird ephemeris file") != std::string::npos);
+  BOOST_CHECK(os.str().find("Quickbird attitude file") != std::string::npos);
+  BOOST_CHECK(os.str().find("Number points: 2522") != std::string::npos);
+  // Missing files
+  BOOST_CHECK_THROW(QuickBirdOrbit(test_data_dir() + "no_such_file.EPH"),
+                    std::exception);
+  BOOST_CHECK_THROW(QuickBirdEphemeris(test_data_dir() + "no_such_file.EPH"),
+                    std::exception);
+  BOOST_CHECK_THROW(QuickBirdAttitude(test_data_dir() + "no_such_file.ATT"),
+                    std::exception);
+  // Constructing with the ephemeris and attitude names gives the same
+  QuickBirdOrbit orb2(base + ".EPH", base + ".ATT");
+  boost::shared_ptr<CartesianFixed> p1 = orb->position_cf(t);
+  boost::shared_ptr<CartesianFixed> p2 = orb2.position_cf(t);
+  BOOST_CHECK(distance(*p1, *p2) < 1e-6);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

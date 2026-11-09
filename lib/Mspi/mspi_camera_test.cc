@@ -258,6 +258,55 @@ BOOST_AUTO_TEST_CASE(gndmisr_roundtrip_test)
     }
 }
 
+BOOST_AUTO_TEST_CASE(parameters_and_rows)
+{
+  MspiCamera cam(test_data_dir() + "mspi_camera_test.config");
+  // Row numbers in the config file are "32 27 22 34 29 24 64"
+  BOOST_CHECK_EQUAL(cam.number_band(), 7);
+  BOOST_CHECK_EQUAL(cam.row_number(0), 32);
+  BOOST_CHECK_EQUAL(cam.row_number(6), 64);
+  for(int b = 0; b < 7; ++b)
+    BOOST_CHECK_EQUAL(cam.band_number(cam.row_number(b)), b);
+  BOOST_CHECK_THROW(cam.band_number(33), Exception);
+  // Parameters are yaw, pitch, roll
+  std::vector<std::string> names = cam.parameter_name();
+  BOOST_CHECK_EQUAL(names.size(), 3u);
+  BOOST_CHECK(names[0].find("Yaw") != std::string::npos);
+  BOOST_CHECK(names[1].find("Pitch") != std::string::npos);
+  BOOST_CHECK(names[2].find("Roll") != std::string::npos);
+  blitz::Array<double, 1> p = cam.parameter();
+  BOOST_CHECK_EQUAL(p.rows(), 3);
+  BOOST_CHECK_CLOSE(p(0), cam.yaw(), 1e-10);
+  BOOST_CHECK_CLOSE(p(1), cam.pitch(), 1e-10);
+  BOOST_CHECK_CLOSE(p(2), cam.roll(), 1e-10);
+  // Changing the parameters changes the look vector
+  FrameCoordinate fc(0, 700);
+  ScLookVector lv1 = cam.sc_look_vector(fc, 0);
+  blitz::Array<double, 1> p2(3);
+  p2 = p(0) + 0.1, p(1), p(2);
+  cam.parameter(p2);
+  BOOST_CHECK_CLOSE(cam.yaw(), 180.1, 1e-8);
+  ScLookVector lv2 = cam.sc_look_vector(fc, 0);
+  double d = 0;
+  for(int i = 0; i < 3; ++i)
+    d += fabs(lv1.look_vector[i] - lv2.look_vector[i]);
+  BOOST_CHECK(d > 1e-6);
+  // Mask
+  BOOST_CHECK_EQUAL(cam.parameter_mask().rows(), 3);
+  blitz::Array<bool, 1> mask(3);
+  mask = true, false, true;
+  cam.parameter_mask(mask);
+  BOOST_CHECK(!cam.parameter_mask()(1));
+  blitz::Array<bool, 1> badmask(2);
+  badmask = true;
+  BOOST_CHECK_THROW(cam.parameter_mask(badmask), Exception);
+  std::ostringstream os;
+  os << cam;
+  BOOST_CHECK(os.str().find("MspiCamera") != std::string::npos);
+  BOOST_CHECK(os.str().find("Yaw:       180.1 degrees") != std::string::npos);
+  BOOST_CHECK_THROW(MspiCamera("test_out/no_such_camera.config"), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

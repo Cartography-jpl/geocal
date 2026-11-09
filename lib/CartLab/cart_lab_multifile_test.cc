@@ -1,0 +1,263 @@
+#include "unit_test_support.h"
+#include "cart_lab_multifile.h"
+#include "vicar_raster_image.h"
+#include "vicar_lite_file.h"
+#include "geodetic.h"
+#include "gdal_raster_image.h"
+#include <boost/filesystem.hpp>
+#include <boost/make_shared.hpp>
+
+using namespace GeoCal;
+
+// We build a tiny multifile database out of VICAR files, 3 tiles
+// of 6 lines x 8 samples, each 1 degree on a side:
+//
+//     sample 0..7      sample 8..15
+//   +---------------+---------------+
+//   | n20e10        | n20e11        |  lines 0..5
+//   +---------------+---------------+
+//   | n19e10        | (no file)     |  lines 6..11
+//   +---------------+---------------+
+//
+// The pixel value is 100 * (global line) + (global sample).
+
+namespace {
+struct TileDesc {
+  const char* name;
+  int line_off, sample_off;
+  double ulc_lon, ulc_lat;
+};
+const TileDesc tiles[] = {{"n20e10", 0, 0, 10, 20},
+                          {"n20e11", 0, 8, 11, 20},
+                          {"n19e10", 6, 0, 10, 19}};
+
+int tile_value(int l, int s)
+{
+  return 100 * l + s;
+}
+
+MapInfo tile_map_info(double ulc_lon, double ulc_lat)
+{
+  return MapInfo(boost::make_shared<GeodeticConverter>(), ulc_lon, ulc_lat,
+                 ulc_lon + 1, ulc_lat - 1, 8, 6);
+}
+
+// Write the tiles to a directory. Returns the file names
+std::vector<std::string> make_tiles(const std::string& dir)
+{
+  boost::filesystem::remove_all(dir);
+  boost::filesystem::create_directories(dir);
+  std::vector<std::string> res;
+  for(const TileDesc& t : tiles) {
+    std::string fname = dir + "/" + t.name + "_t.img";
+    {
+      VicarRasterImage d(fname, tile_map_info(t.ulc_lon, t.ulc_lat), "HALF");
+      for(int i = 0; i < 6; ++i)
+        for(int j = 0; j < 8; ++j)
+          d.write(i, j, tile_value(t.line_off + i, t.sample_off + j));
+      d.close();
+    }
+    res.push_back(fname);
+  }
+  return res;
+}
+
+// Exposes the protected constructor, and the setup of the file name
+// convention that a derived class like UsgsDem does.
+class TestMultifile : public VicarCartLabMultifile {
+public:
+  TestMultifile(const std::string& Dir, bool Favor_memory_mapped,
+                bool No_coverage_is_error = true, int Fill = -1)
+    : VicarCartLabMultifile(Dir, "", 100, -1, 4, 4, Favor_memory_mapped,
+                            No_coverage_is_error, Fill)
+  {
+    file_name_end = "_t\\.img";
+    lat_ref = 20;
+    lon_ref = 10;
+    mi_ref = tile_map_info(10, 20);
+    file_spacing_number_line = 6;
+    file_spacing_number_sample = 8;
+    init_loc_to_file();
+  }
+};
+}
+
+BOOST_FIXTURE_TEST_SUITE(cart_lab_multifile, GlobalFixture)
+
+BOOST_AUTO_TEST_CASE(directory_scan)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  make_tiles("test_out/clm_dir");
+  // Files we don't recognize are ignored
+  {
+    std::ofstream out("test_out/clm_dir/README");
+    out << "not a data file\n";
+  }
+  for(bool mm : {true, false}) {
+    TestMultifile mf("test_out/clm_dir", mm);
+    BOOST_TEST_CONTEXT("memory mapped " << mm)
+    {
+      BOOST_CHECK_EQUAL(mf.directory_base(), "test_out/clm_dir");
+      BOOST_CHECK_EQUAL(mf.number_line(), 12);
+      BOOST_CHECK_EQUAL(mf.number_sample(), 16);
+      BOOST_CHECK_CLOSE(mf.map_info().ulc_x(), 10, 1e-8);
+      BOOST_CHECK_CLOSE(mf.map_info().ulc_y(), 20, 1e-8);
+      BOOST_CHECK_CLOSE(mf.map_info().lrc_x(), 12, 1e-8);
+      BOOST_CHECK_CLOSE(mf.map_info().lrc_y(), 18, 1e-8);
+      // Read every pixel where we have a file, including pixels on either
+      // side of the tile boundaries.
+      for(int l = 0; l < 12; ++l)
+        for(int s = 0; s < 16; ++s)
+          if(!(l >= 6 && s >= 8))
+            BOOST_CHECK_EQUAL(mf.unchecked_read(l, s), tile_value(l, s));
+      BOOST_CHECK(mf.number_file_read() >= 3);
+      // The same pixel from the ground location
+      Geodetic g(*mf.ground_coordinate(ImageCoordinate(5, 8)));
+      BOOST_CHECK_CLOSE(g.longitude(), 11.0625, 1e-8);
+      BOOST_CHECK_CLOSE(g.latitude(), 20 - 5.5 / 6, 1e-8);
+      ImageCoordinate ic = mf.coordinate(g);
+      BOOST_CHECK_CLOSE(ic.line, 5, 1e-8);
+      BOOST_CHECK_CLOSE(ic.sample, 8, 1e-8);
+      // No coverage in the lower right
+      BOOST_CHECK_THROW(mf.unchecked_read(6, 8), NoCoverage);
+      BOOST_CHECK_THROW(mf.unchecked_read(11, 15), NoCoverage);
+    }
+  }
+}
+
+BOOST_AUTO_TEST_CASE(no_coverage_fill)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  make_tiles("test_out/clm_dir");
+  TestMultifile mf("test_out/clm_dir", true, false, -99);
+  BOOST_CHECK_EQUAL(mf.unchecked_read(5, 8), tile_value(5, 8));
+  BOOST_CHECK_EQUAL(mf.unchecked_read(6, 8), -99);
+  BOOST_CHECK_EQUAL(mf.unchecked_read(11, 15), -99);
+  BOOST_CHECK_EQUAL(mf.unchecked_read(6, 7), tile_value(6, 7));
+}
+
+BOOST_AUTO_TEST_CASE(empty_directory)
+{
+  boost::filesystem::remove_all("test_out/clm_empty");
+  boost::filesystem::create_directories("test_out/clm_empty");
+  {
+    std::ofstream out("test_out/clm_empty/README");
+    out << "nothing here\n";
+  }
+  BOOST_CHECK_THROW(TestMultifile("test_out/clm_empty", true), Exception);
+  BOOST_CHECK_THROW(TestMultifile("test_out/does_not_exist_dir", true),
+                    std::exception);
+}
+
+BOOST_AUTO_TEST_CASE(environment_variable_directory)
+{
+  // Directory from an environment variable
+  struct T : public VicarCartLabMultifile {
+    T(const std::string& d, const std::string& e) : VicarCartLabMultifile(d, e)
+    {
+    }
+  };
+  setenv("GEOCAL_CLM_TEST_DIR", "some/dir", 1);
+  T t("", "GEOCAL_CLM_TEST_DIR");
+  BOOST_CHECK_EQUAL(t.directory_base(), "some/dir");
+  unsetenv("GEOCAL_CLM_TEST_DIR");
+  BOOST_CHECK_THROW(T("", "GEOCAL_CLM_TEST_DIR"), Exception);
+  T t2("given", "GEOCAL_CLM_TEST_DIR");
+  BOOST_CHECK_EQUAL(t2.directory_base(), "given");
+}
+
+BOOST_AUTO_TEST_CASE(geodetic_360)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  make_tiles("test_out/clm_dir");
+  TestMultifile mf("test_out/clm_dir", true);
+  BOOST_CHECK(!mf.is_geodetic_360());
+  mf.change_to_geodetic360();
+  BOOST_CHECK(mf.is_geodetic_360());
+  BOOST_CHECK_EQUAL(mf.number_line(), 12);
+  BOOST_CHECK_EQUAL(mf.number_sample(), 16);
+  for(int l = 0; l < 12; l += 3)
+    for(int s = 0; s < 16; s += 3)
+      if(!(l >= 6 && s >= 8))
+        BOOST_CHECK_EQUAL(mf.unchecked_read(l, s), tile_value(l, s));
+  mf.change_to_geodetic();
+  BOOST_CHECK(!mf.is_geodetic_360());
+  BOOST_CHECK_EQUAL(mf.unchecked_read(6, 7), tile_value(6, 7));
+  BOOST_CHECK_EQUAL(mf.unchecked_read(5, 12), tile_value(5, 12));
+}
+
+BOOST_AUTO_TEST_CASE(setup_class)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::vector<std::string> f = make_tiles("test_out/clm_setup");
+  boost::shared_ptr<MapInfo> mi(new MapInfo(
+      boost::make_shared<GeodeticConverter>(), 10, 20, 12, 18, 16, 12));
+  // Setup takes (line, sample) bounding boxes of each file.
+  VicarCartLabMultifileSetup mf(mi, 100, -1, 4, 4, true, true);
+  mf.file_add(0, 0, 6, 8, f[0]);
+  mf.file_add(0, 8, 6, 16, f[1]);
+  mf.file_add(6, 0, 12, 8, f[2]);
+  BOOST_CHECK_EQUAL(mf.number_line(), 12);
+  BOOST_CHECK_EQUAL(mf.number_sample(), 16);
+  for(int l = 0; l < 12; ++l)
+    for(int s = 0; s < 16; ++s)
+      if(!(l >= 6 && s >= 8))
+        BOOST_CHECK_EQUAL(mf.unchecked_read(l, s), tile_value(l, s));
+  BOOST_CHECK_THROW(mf.unchecked_read(7, 9), NoCoverage);
+  // Same thing without memory mapped
+  VicarCartLabMultifileSetup mf2(mi, 100, -1, 4, 4, false, true);
+  mf2.file_add(0, 0, 6, 8, f[0]);
+  mf2.file_add(0, 8, 6, 16, f[1]);
+  mf2.file_add(6, 0, 12, 8, f[2]);
+  BOOST_CHECK_EQUAL(mf2.unchecked_read(5, 9), tile_value(5, 9));
+  BOOST_CHECK_EQUAL(mf2.unchecked_read(10, 3), tile_value(10, 3));
+}
+
+BOOST_AUTO_TEST_CASE(set_tile_size)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  make_tiles("test_out/clm_dir");
+  TestMultifile mf("test_out/clm_dir", true);
+  mf.set_tile_size(4, 5);
+  BOOST_CHECK_EQUAL(mf.number_tile_line(), 4);
+  BOOST_CHECK_EQUAL(mf.number_tile_sample(), 5);
+}
+
+BOOST_AUTO_TEST_CASE(create_subset)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  // Needs the gdal command line utilities
+  if(system("gdalbuildvrt --version > /dev/null 2>&1") != 0)
+    return;
+  make_tiles("test_out/clm_dir");
+  TestMultifile mf("test_out/clm_dir", true);
+  // Subset crossing the tile boundary between n20e10 and n20e11.
+  // Pixel (l 2..3, s 6..9)
+  MapInfo msub = mf.map_info().subset(6, 2, 4, 2);
+  boost::filesystem::remove("test_out/clm_subset.tif");
+  mf.create_subset_file("test_out/clm_subset.tif", "GTiff",
+                        std::vector<boost::shared_ptr<GroundCoordinate>>(),
+                        boost::make_shared<MapInfo>(msub));
+  GdalRasterImage sub("test_out/clm_subset.tif");
+  BOOST_CHECK_EQUAL(sub.number_line(), 2);
+  BOOST_CHECK_EQUAL(sub.number_sample(), 4);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 4; ++j)
+      BOOST_CHECK_EQUAL(sub(i, j), tile_value(2 + i, 6 + j));
+  // Map info in a different coordinate system is an error
+  MapInfo m360 = mf.map_info();
+  m360.change_to_geodetic360();
+  BOOST_CHECK_THROW(
+      mf.create_subset_file("test_out/clm_bad.tif", "GTiff",
+                            std::vector<boost::shared_ptr<GroundCoordinate>>(),
+                            boost::make_shared<MapInfo>(m360)),
+      Exception);
+}
+
+BOOST_AUTO_TEST_SUITE_END()

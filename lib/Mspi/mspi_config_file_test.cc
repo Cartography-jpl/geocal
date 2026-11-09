@@ -1,6 +1,8 @@
 #include "mspi_config_file.h"
 #include "unit_test_support.h"
 #include <iostream>
+#include <fstream>
+#include <boost/filesystem.hpp>
 
 using namespace GeoCal;
 
@@ -89,6 +91,54 @@ BOOST_AUTO_TEST_CASE(missing_value)
 {
   MspiConfigFile config(test_data_dir() + "mspi_config_file_test4.txt");
   BOOST_CHECK_THROW(config.value<int>("fake_value"), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(duplicate_key_and_messages)
+{
+  boost::filesystem::create_directories("test_out");
+  {
+    std::ofstream out("test_out/config_dup.txt");
+    out << "1 : alpha\n2 : beta\n3 : alpha\n";
+  }
+  // Duplicate keywords in one file are an error
+  try {
+    MspiConfigFile c("test_out/config_dup.txt");
+    BOOST_FAIL("Expected exception");
+  } catch(const Exception& e) {
+    std::string m = e.what();
+    BOOST_CHECK(m.find("Duplicate key 'alpha'") != std::string::npos);
+  }
+  // A missing key tells us the files we read
+  {
+    std::ofstream out("test_out/config_a.txt");
+    out << "1 : alpha\n";
+    std::ofstream out2("test_out/config_b.txt");
+    out2 << "2 : beta\n# comment\n";
+  }
+  MspiConfigFile c("test_out/config_a.txt");
+  try {
+    c.value<int>("not_there");
+    BOOST_FAIL("Expected exception");
+  } catch(const Exception& e) {
+    std::string m = e.what();
+    BOOST_CHECK(m.find("not found") != std::string::npos);
+    BOOST_CHECK(m.find("config_a.txt") != std::string::npos);
+  }
+  c.add_file("test_out/config_b.txt");
+  BOOST_CHECK(c.have_key("alpha"));
+  BOOST_CHECK(c.have_key("beta"));
+  BOOST_CHECK_EQUAL(c.value<int>("beta"), 2);
+  try {
+    c.value<int>("not_there");
+    BOOST_FAIL("Expected exception");
+  } catch(const Exception& e) {
+    std::string m = e.what();
+    BOOST_CHECK(m.find("config_a.txt, test_out/config_b.txt") !=
+                std::string::npos);
+  }
+  std::ostringstream os;
+  os << c;
+  BOOST_CHECK(os.str().find("MspiConfigFile") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

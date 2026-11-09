@@ -51,4 +51,29 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_EQUAL(camr->number_band(), 1);
 }
 
+BOOST_AUTO_TEST_CASE(print_and_with_derivative)
+{
+  QuickBirdCamera c;
+  std::ostringstream os;
+  os << c;
+  BOOST_CHECK(os.str().find("QuickBird Panchromatic camera model") !=
+              std::string::npos);
+  // Version with derivative agrees with the plain one, and is a round trip
+  FrameCoordinate f1(0, 1000.5);
+  ScLookVector sl = c.sc_look_vector(f1, 0);
+  FrameCoordinateWithDerivative fd(AutoDerivative<double>(0, 0, 2),
+                                   AutoDerivative<double>(1000.5, 1, 2));
+  ScLookVectorWithDerivative sld = c.sc_look_vector_with_derivative(fd, 0);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(sld.look_vector[i].value(), sl.look_vector[i], 1e-8);
+  FrameCoordinateWithDerivative fd2 =
+      c.frame_coordinate_with_derivative(sld, 0);
+  BOOST_CHECK_CLOSE(fd2.sample.value(), 1000.5, 1e-6);
+  BOOST_CHECK_SMALL(fd2.line.value(), 1e-6);
+  // The derivative of the sample with respect to itself is 1
+  BOOST_CHECK_CLOSE(fd2.sample.gradient()(1), 1.0, 1e-4);
+  // Band out of range
+  BOOST_CHECK_THROW(c.sc_look_vector(f1, 1), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

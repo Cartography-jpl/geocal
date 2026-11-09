@@ -1,7 +1,9 @@
 #include "unit_test_support.h"
 #include "vicar_raster_image.h"
+#include "vicar_lite_file.h"
 #include "rpc_fixture.h"
 #include "rsm_fixture.h"
+#include <boost/filesystem.hpp>
 
 using namespace GeoCal;
 
@@ -61,20 +63,51 @@ BOOST_FIXTURE_TEST_CASE(vicar_label, RpcFixture)
 {
   if(!VicarFile::vicar_available())
     return;
+  // Make our own copy to update, so this test doesn't depend on any other
+  // test having created a file.
+  boost::filesystem::create_directories("test_out");
   std::string fname = "test_out/vicar_copy.img";
-  VicarRasterImage r(fname, 1, VicarFile::UPDATE);
-  r.set_rpc(rpc);
+  boost::filesystem::copy_file(
+      test_data_dir() + "vicar.img", fname,
+      boost::filesystem::copy_options::overwrite_existing);
   double ulc_x = 50;
   double ulc_y = 60;
   double x_pixel_res = 0.25;
   double y_pixel_res = -0.50;
-  int number_x_pixel = 100;
-  int number_y_pixel = 200;
+  int number_x_pixel = 10;
+  int number_y_pixel = 10;
   MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
              ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
-  r.set_map_info(mi);
+  {
+    VicarRasterImage r(fname, 1, VicarFile::UPDATE);
+    r.set_rpc(rpc);
+    r.set_map_info(mi);
+    BOOST_CHECK(r.has_rpc());
+    BOOST_CHECK_CLOSE(r.map_info().ulc_x(), ulc_x, 1e-8);
+  }
+  // Read back from the file, the new rpc and map info should be there
+  VicarRasterImage r2(fname);
+  BOOST_CHECK(r2.has_rpc());
+  BOOST_CHECK(r2.has_map_info());
+  Geodetic g(35.8399968, 45.0770183, 1017);
+  ImageCoordinate ic1 = rpc.image_coordinate(g);
+  ImageCoordinate ic2 = r2.rpc().image_coordinate(g);
+  BOOST_CHECK_SMALL(ic1.line - ic2.line, 1e-3);
+  BOOST_CHECK_SMALL(ic1.sample - ic2.sample, 1e-3);
+  BOOST_CHECK_EQUAL(r2.map_info().number_x_pixel(), number_x_pixel);
+  BOOST_CHECK_EQUAL(r2.map_info().number_y_pixel(), number_y_pixel);
+  BOOST_CHECK_CLOSE(r2.map_info().ulc_x(), ulc_x, 1e-8);
+  BOOST_CHECK_CLOSE(r2.map_info().ulc_y(), ulc_y, 1e-8);
+  BOOST_CHECK_CLOSE(r2.map_info().lrc_x(), ulc_x + x_pixel_res * number_x_pixel,
+                    1e-8);
+  BOOST_CHECK_CLOSE(r2.map_info().lrc_y(), ulc_y + y_pixel_res * number_y_pixel,
+                    1e-8);
+  // Pixel data is not touched by writing labels
+  for(int i = 0; i < 10; ++i)
+    for(int j = 0; j < 10; ++j)
+      BOOST_CHECK_EQUAL(r2(i, j), i + j);
 }
 
 BOOST_FIXTURE_TEST_CASE(vicar_rsm, RsmFixture)
@@ -182,6 +215,162 @@ BOOST_AUTO_TEST_CASE(write_pixel_is_point)
       distance(*d.ground_coordinate(0, 0), *d2.ground_coordinate(0, 0)) < 0.1);
   BOOST_CHECK(distance(*d.ground_coordinate(50, 70),
                        *d2.ground_coordinate(50, 70)) < 0.1);
+}
+
+BOOST_AUTO_TEST_CASE(all_types_round_trip)
+{
+  // Write a file of each type with VicarRasterImage, then read it back
+  // through VicarRasterImage and through vicar_open (which uses the
+  // memory mapped VicarLiteRasterImage when it can).
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  const char* types[] = {"BYTE", "HALF", "FULL", "REAL", "DOUB"};
+  for(int it = 0; it < 5; ++it)
+    for(const char* org : {"BSQ", "BIL"}) {
+      std::string t = types[it];
+      bool is_float = (it >= 3);
+      std::string fname = "test_out/vicar_type_" + t + ".img";
+      BOOST_TEST_CONTEXT(t + " " + org)
+      {
+        {
+          VicarRasterImage out(fname, t, 7, 9, 1, org, 3);
+          BOOST_CHECK_EQUAL(out.number_line(), 7);
+          BOOST_CHECK_EQUAL(out.number_sample(), 9);
+          BOOST_CHECK_EQUAL(out.number_band(), 1);
+          BOOST_CHECK_EQUAL(out.copy_needs_double(), is_float);
+          for(int i = 0; i < 7; ++i)
+            for(int j = 0; j < 9; ++j) {
+              if(is_float)
+                out.write(i, j, i * 10 + j + 0.5);
+              else
+                out.write(i, j, i * 10 + j);
+            }
+          out.close();
+        }
+        VicarRasterImage in(fname, 1, VicarFile::READ, 3, 2);
+        BOOST_CHECK_EQUAL(in.number_tile_line(), 3);
+        BOOST_CHECK_EQUAL(in.band_id(), 1);
+        for(int favor = 0; favor < 2; ++favor) {
+          boost::shared_ptr<RasterImage> in2 =
+              vicar_open(fname, 1, VicarFile::READ, favor, 3, 2);
+          // Memory mapped version is the lite class
+          BOOST_CHECK_EQUAL(
+              boost::dynamic_pointer_cast<VicarLiteRasterImage>(in2) != nullptr,
+              favor == 1);
+          BOOST_CHECK_EQUAL(in2->number_line(), 7);
+          for(int i = 0; i < 7; ++i)
+            for(int j = 0; j < 9; ++j) {
+              if(is_float) {
+                BOOST_CHECK_CLOSE(in2->read_double(i, j, 1, 1)(0, 0),
+                                  i * 10 + j + 0.5, 1e-8);
+                BOOST_CHECK_CLOSE(in.read_double(i, j, 1, 1)(0, 0),
+                                  i * 10 + j + 0.5, 1e-8);
+              } else {
+                BOOST_CHECK_EQUAL((*in2)(i, j), i * 10 + j);
+                BOOST_CHECK_EQUAL(in(i, j), i * 10 + j);
+              }
+            }
+        }
+      }
+    }
+  BOOST_CHECK_THROW(vicar_open("test_out/no_such_file.img"), std::exception);
+}
+
+BOOST_AUTO_TEST_CASE(multi_band)
+{
+  // Multiple bands, read through the band_id of VicarRasterImage and
+  // through the lite class.
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  std::string fname = "test_out/vicar_3band.img";
+  boost::shared_ptr<VicarFile> f(new VicarFile(fname, 5, 6, 3, "HALF", "BSQ"));
+  for(int b = 1; b <= 3; ++b) {
+    VicarRasterImage out(f, b, 100, 1);
+    for(int i = 0; i < 5; ++i)
+      for(int j = 0; j < 6; ++j)
+        out.write(i, j, b * 100 + i * 10 + j);
+    out.flush();
+  }
+  f.reset();
+  for(int b = 1; b <= 3; ++b) {
+    VicarRasterImage in(fname, b);
+    VicarLiteRasterImage lite(fname, b);
+    BOOST_CHECK_EQUAL(in.band_id(), b);
+    BOOST_CHECK_EQUAL(in.number_band(), 3);
+    for(int i = 0; i < 5; ++i)
+      for(int j = 0; j < 6; ++j) {
+        BOOST_CHECK_EQUAL(in(i, j), b * 100 + i * 10 + j);
+        BOOST_CHECK_EQUAL(lite(i, j), b * 100 + i * 10 + j);
+      }
+  }
+  BOOST_CHECK_THROW(VicarRasterImage(fname, 4), Exception);
+  BOOST_CHECK_THROW(VicarRasterImage(fname, 0), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(failures)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  BOOST_CHECK_THROW(VicarRasterImage("test_out/does_not_exist.img"),
+                    VicarException);
+  BOOST_CHECK_THROW(VicarFile("test_out/does_not_exist.img"), VicarException);
+  BOOST_CHECK_THROW(
+      VicarRasterImage("test_out/vicar_bad.img", "NOTATYPE", 4, 4),
+      std::exception);
+  BOOST_CHECK_THROW(
+      VicarRasterImage("test_out/vicar_bip.img", "BYTE", 4, 4, 2, "BIP"),
+      Exception);
+}
+
+BOOST_AUTO_TEST_CASE(glas_gfm_xml)
+{
+  // GLAS/GFM is stored in a detached file. We use the xml form because
+  // the NITF version needs the python scripts installed.
+  if(!VicarFile::vicar_available() || !have_serialize_supported())
+    return;
+  boost::filesystem::create_directories("test_out");
+  RsmFixture fix;
+  // The fixture's igc has an image the size of the whole scene, too big to
+  // write out. Use one with a small image.
+  boost::shared_ptr<ImageGroundConnection> small_igc =
+      boost::make_shared<RpcImageGroundConnection>(
+          fix.rpc, boost::make_shared<SimpleDem>(),
+          boost::make_shared<MemoryRasterImage>(10, 10, 0));
+  {
+    VicarRasterImage out("test_out/vicar_glas.img", "BYTE", 4, 4);
+    BOOST_CHECK(!out.has_igc_glas_gfm());
+    out.set_igc_glas_gfm(small_igc, VicarFile::GLAS_GFM_XML_FILE);
+    out.close();
+  }
+  // Note that the label list of a file open for writing isn't updated,
+  // so we only see the new label after reopening.
+  VicarRasterImage in("test_out/vicar_glas.img");
+  BOOST_CHECK(in.has_igc_glas_gfm());
+  BOOST_CHECK(!in.has_rsm());
+  Geodetic g(35.8399968, 45.0770183, 1017);
+  ImageCoordinate ic1 = small_igc->image_coordinate(g);
+  ImageCoordinate ic2 = in.igc_glas_gfm()->image_coordinate(g);
+  BOOST_CHECK_SMALL(ic1.line - ic2.line, 1e-6);
+  BOOST_CHECK_SMALL(ic1.sample - ic2.sample, 1e-6);
+  // A separate file for the RSM
+  {
+    VicarRasterImage out("test_out/vicar_rsm2.img", "BYTE", 4, 4);
+    out.set_rsm(fix.rsm, VicarFile::RSM_XML_FILE);
+    out.close();
+  }
+  VicarRasterImage in2("test_out/vicar_rsm2.img");
+  BOOST_CHECK(in2.has_rsm());
+  BOOST_CHECK(!in2.has_igc_glas_gfm());
+  BOOST_CHECK_THROW(in2.igc_glas_gfm(), Exception);
+  ImageCoordinate ic3, ic4;
+  bool s1, s2;
+  fix.rsm->image_coordinate(g, ic3, s1);
+  in2.rsm()->image_coordinate(g, ic4, s2);
+  BOOST_CHECK(s1 && s2);
+  BOOST_CHECK_SMALL(ic3.line - ic4.line, 1e-6);
+  BOOST_CHECK_SMALL(ic3.sample - ic4.sample, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

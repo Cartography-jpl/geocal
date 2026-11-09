@@ -4,6 +4,9 @@
 #include "vicar_raster_image.h"
 #include "vicar_argument.h"
 #include "ibis_file.h"
+#include "vicar_lite_file.h"
+#include "rpc_fixture.h"
+#include <boost/filesystem.hpp>
 #include <boost/foreach.hpp>
 #include <iostream>
 
@@ -175,6 +178,224 @@ BOOST_AUTO_TEST_CASE(vicar_file)
   // BOOST_CHECK_EQUAL(f8.number_sample(), 5);
   // BOOST_CHECK_EQUAL(f8.number_band(), 3);
   // BOOST_CHECK_EQUAL(f8.label<std::string>("FORMAT"), "HALF");
+}
+
+BOOST_AUTO_TEST_CASE(label_set_get)
+{
+  // Write every kind of label, with and without a property, and read back
+  // after closing and reopening the file.
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  std::string f = "test_out/vicar_labels.img";
+  {
+    VicarFile out(f, 4, 5, "HALF");
+    out.label_set("MYINT", 42);
+    out.label_set("MYREAL", 1.5f);
+    out.label_set("MYDOUB", 2.25);
+    out.label_set("MYSTR", "hello world");
+    out.label_set("PINT", 43, "MYPROP");
+    out.label_set("PREAL", 2.5f, "MYPROP");
+    out.label_set("PSTR", "prop string", "MYPROP");
+    out.label_set("PDOUB", 3.125, "MYPROP");
+    // Setting again replaces the value
+    out.label_set("MYINT", 44);
+    out.label_set("PINT", 45, "MYPROP");
+    out.label_set("TOBEDELETED", 1);
+    out.label_set("PTOBEDELETED", 1, "MYPROP");
+    out.label_delete("TOBEDELETED");
+    out.label_delete("PTOBEDELETED", "MYPROP");
+    // Deleting something that isn't there is not an error
+    out.label_delete("NOT_THERE");
+    out.label_delete("NOT_THERE", "MYPROP");
+    out.label_delete("NOT_THERE", "NOT_A_PROPERTY");
+    // Note the label list of a file open for write isn't updated until
+    // the file is reopened.
+  }
+  VicarFile in(f);
+  BOOST_CHECK_EQUAL(in.label<int>("MYINT"), 44);
+  BOOST_CHECK_CLOSE(in.label<float>("MYREAL"), 1.5f, 1e-6);
+  // Labels written as double are read back as REAL (single precision),
+  // the label list has no double type.
+  BOOST_CHECK_CLOSE(in.label<float>("MYDOUB"), 2.25f, 1e-6);
+  BOOST_CHECK_EQUAL(in.label<std::string>("MYSTR"), "hello world");
+  BOOST_CHECK_EQUAL(in.label_string("MYSTR"), "hello world");
+  BOOST_CHECK_EQUAL(in.label<int>("PINT", "MYPROP"), 45);
+  BOOST_CHECK_CLOSE(in.label<float>("PREAL", "MYPROP"), 2.5f, 1e-6);
+  BOOST_CHECK_EQUAL(in.label<std::string>("PSTR", "MYPROP"), "prop string");
+  BOOST_CHECK(in.has_label("MYINT"));
+  BOOST_CHECK(in.has_label("PINT", "MYPROP"));
+  BOOST_CHECK(in.has_label("MYPROP PINT"));
+  BOOST_CHECK(!in.has_label("PINT"));
+  BOOST_CHECK(!in.has_label("TOBEDELETED"));
+  BOOST_CHECK(!in.has_label("PTOBEDELETED", "MYPROP"));
+  BOOST_CHECK_EQUAL(in.property().count("MYPROP"), 1u);
+  BOOST_CHECK(in.label_type().at("MYINT") == VicarFile::VICAR_INT);
+  BOOST_CHECK(in.label_type().at("MYREAL") == VicarFile::VICAR_REAL);
+  BOOST_CHECK(in.label_type().at("MYSTR") == VicarFile::VICAR_STRING);
+  BOOST_CHECK_EQUAL(in.label_nelement().at("MYINT"), 1);
+  BOOST_CHECK_EQUAL(in.label<std::vector<int>>("MYINT").size(), 1u);
+  BOOST_CHECK_EQUAL(in.label<std::vector<std::string>>("MYSTR").size(), 1u);
+  // Wrong type or missing label
+  BOOST_CHECK_THROW(in.label<int>("MYSTR"), Exception);
+  BOOST_CHECK_THROW(in.label<std::string>("MYINT"), Exception);
+  BOOST_CHECK_THROW(in.label<float>("MYINT"), Exception);
+  BOOST_CHECK_THROW(in.label<int>("NOT_THERE"), Exception);
+  BOOST_CHECK_THROW(in.label<std::string>("NOT_THERE"), Exception);
+  BOOST_CHECK_THROW(in.label<std::vector<int>>("NOT_THERE"), Exception);
+  BOOST_CHECK_THROW(in.label<int>("PINT"), Exception);
+  // No map or rpc information
+  BOOST_CHECK(!in.has_map_info());
+  BOOST_CHECK(!in.has_rpc());
+  BOOST_CHECK(!in.has_rsm());
+  BOOST_CHECK(!in.has_igc_glas_gfm());
+  BOOST_CHECK_THROW(in.map_info(), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(label_set_double_property)
+{
+  // A double label stored in a property (compare MYDOUB in label_set_get).
+  // This used to store the double with the format "REAL", giving a garbage
+  // value.
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  std::string f = "test_out/vicar_labels_pdoub.img";
+  {
+    VicarFile out(f, 4, 5, "HALF");
+    out.label_set("PDOUB", 3.125, "MYPROP");
+  }
+  VicarFile in(f);
+  BOOST_CHECK_CLOSE(in.label<float>("PDOUB", "MYPROP"), 3.125f, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(update_labels)
+{
+  // Open an existing file for update, change a label and reopen
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  std::string f = "test_out/vicar_update_labels.img";
+  {
+    VicarFile out(f, 4, 5, "BYTE");
+  }
+  {
+    VicarFile u(f, VicarFile::UPDATE);
+    BOOST_CHECK(u.access() == VicarFile::UPDATE);
+    u.label_set("NEWLABEL", 7);
+    u.close();
+    // Closing twice is fine
+    u.close();
+  }
+  VicarFile in(f);
+  BOOST_CHECK(in.access() == VicarFile::READ);
+  BOOST_CHECK_EQUAL(in.label<int>("NEWLABEL"), 7);
+  BOOST_CHECK_EQUAL(in.number_line(), 4);
+  BOOST_CHECK(in.type() == VicarFile::VICAR_BYTE);
+  std::ostringstream os;
+  os << in;
+  BOOST_CHECK(os.str().find("Number sample: 5") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(types)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  const char* t[] = {"BYTE", "HALF", "FULL", "REAL", "DOUB"};
+  VicarFile::data_type e[] = {VicarFile::VICAR_BYTE, VicarFile::VICAR_HALF,
+                              VicarFile::VICAR_FULL, VicarFile::VICAR_FLOAT,
+                              VicarFile::VICAR_DOUBLE};
+  for(int i = 0; i < 5; ++i) {
+    std::string fn = std::string("test_out/vicar_type_") + t[i] + "_f.img";
+    {
+      VicarFile out(fn, 3, 4, t[i]);
+    }
+    VicarFile in(fn);
+    BOOST_CHECK(in.type() == e[i]);
+    BOOST_CHECK_EQUAL(in.label<std::string>("FORMAT"), t[i]);
+  }
+  BOOST_CHECK_THROW(VicarFile("test_out/vicar_badtype.img", 3, 4, "NOTATYPE"),
+                    std::exception);
+  BOOST_CHECK_THROW(VicarFile("test_out/vicar_nofile_xx.img"), VicarException);
+  BOOST_CHECK_THROW(VicarFile("test_out/vicar_bip.img", 3, 4, 2, "BYTE", "BIP"),
+                    Exception);
+}
+
+BOOST_AUTO_TEST_CASE(map_info_round_trip)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
+             60, 52.5, 55, 10, 20);
+  std::string f = "test_out/vicar_mi_rt.img";
+  {
+    VicarFile out(f, 20, 10, "BYTE");
+    BOOST_CHECK(!out.has_map_info());
+    out.map_info(mi);
+    BOOST_CHECK(out.has_map_info());
+  }
+  VicarFile in(f);
+  BOOST_CHECK(in.has_map_info());
+  MapInfo mi2 = in.map_info();
+  BOOST_CHECK_EQUAL(mi2.number_x_pixel(), 10);
+  BOOST_CHECK_EQUAL(mi2.number_y_pixel(), 20);
+  BOOST_CHECK_CLOSE(mi2.ulc_x(), 50, 1e-8);
+  BOOST_CHECK_CLOSE(mi2.ulc_y(), 60, 1e-8);
+  BOOST_CHECK_CLOSE(mi2.lrc_x(), 52.5, 1e-8);
+  BOOST_CHECK_CLOSE(mi2.lrc_y(), 55, 1e-8);
+  // The lite reader sees the same thing
+  VicarLiteFile lite(f);
+  MapInfo mi3 = lite.map_info();
+  BOOST_CHECK_CLOSE(mi3.ulc_x(), 50, 1e-8);
+  BOOST_CHECK_CLOSE(mi3.lrc_y(), 55, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(rpc_round_trip)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  RpcFixture fix;
+  std::string f = "test_out/vicar_rpc_rt.img";
+  {
+    VicarFile out(f, 20, 10, "BYTE");
+    BOOST_CHECK(!out.has_rpc());
+    out.rpc(fix.rpc);
+  }
+  VicarFile in(f);
+  BOOST_CHECK(in.has_rpc());
+  Rpc r = in.rpc();
+  BOOST_CHECK(r.rpc_type == Rpc::RPC_B);
+  Geodetic g(35.8399968, 45.0770183, 1017);
+  ImageCoordinate ic1 = fix.rpc.image_coordinate(g);
+  ImageCoordinate ic2 = r.image_coordinate(g);
+  BOOST_CHECK_SMALL(ic1.line - ic2.line, 1e-3);
+  BOOST_CHECK_SMALL(ic1.sample - ic2.sample, 1e-3);
+  // The lite reader reads the same labels
+  VicarLiteFile lite(f);
+  Rpc r2 = lite.rpc();
+  ImageCoordinate ic3 = r2.image_coordinate(g);
+  BOOST_CHECK_SMALL(ic3.line - ic2.line, 1e-6);
+  BOOST_CHECK_SMALL(ic3.sample - ic2.sample, 1e-6);
+  // RPC_A and Mars naif code
+  Rpc ra = fix.rpc;
+  ra.rpc_type = Rpc::RPC_A;
+  ra.naif_code(499);
+  {
+    VicarFile out(f, 20, 10, "BYTE");
+    out.rpc(ra);
+  }
+  VicarFile in2(f);
+  BOOST_CHECK(in2.rpc().rpc_type == Rpc::RPC_A);
+  BOOST_CHECK_EQUAL(in2.rpc().naif_code(), 499);
+  // Reading the rpc of a file that doesn't have one
+  {
+    VicarFile out(f, 20, 10, "BYTE");
+  }
+  VicarFile in3(f);
+  BOOST_CHECK_THROW(in3.rpc(), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(ibis_file_create)

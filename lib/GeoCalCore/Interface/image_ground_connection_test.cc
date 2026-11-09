@@ -8,6 +8,7 @@
 #include "ecr.h"
 #include "simple_dem.h"
 #include "constant.h"
+#include "derivative_test_support.h"
 
 using namespace GeoCal;
 using namespace blitz;
@@ -632,6 +633,70 @@ BOOST_AUTO_TEST_CASE(igc_copy)
   std::ostringstream os3;
   os3 << cp3;
   BOOST_CHECK(os3.str().find("Image multi-band") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(image_coordinate_derivative_orbit_parameters)
+{
+  // OrbitDataImageGroundConnection::image_coordinate_with_derivative has
+  // derivatives with respect to the parameters of the orbit correction,
+  // check against finite difference.
+  Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
+  boost::shared_ptr<OrbitOffsetCorrection> orb =
+      boost::make_shared<OrbitOffsetCorrection>(
+          boost::make_shared<KeplerOrbit>());
+  orb->insert_attitude_time_point(tmin);
+  orb->insert_position_time_point(tmin);
+  boost::shared_ptr<Camera> cam(new SimpleCamera);
+  boost::shared_ptr<Dem> dem(new SimpleDem(100));
+  boost::shared_ptr<RasterImage> img(
+      new ConstantRasterImage(cam->number_line(0), cam->number_sample(0), 10));
+  OrbitDataImageGroundConnection igc(orb, tmin, cam, dem, img);
+  ImageCoordinate ic(0, 700);
+  boost::shared_ptr<GroundCoordinate> gc = igc.ground_coordinate(ic);
+  int np = orb->parameter_subset().rows();
+  BOOST_CHECK_EQUAL(np, 6);
+  std::vector<double> p;
+  Array<double, 1> p0 = orb->parameter_subset().copy();
+  for(int i = 0; i < np; ++i)
+    p.push_back(p0(i));
+  auto setp = [&orb, np](const std::vector<AutoDerivative<double>>& v) {
+    Array<AutoDerivative<double>, 1> a(np);
+    for(int i = 0; i < np; ++i)
+      a(i) = v[i];
+    orb->parameter_with_derivative_subset(ArrayAd<double, 1>(a));
+  };
+  auto fl = [&](const std::vector<AutoDerivative<double>>& v) {
+    setp(v);
+    return igc.image_coordinate_with_derivative(*gc).line;
+  };
+  auto fs = [&](const std::vector<AutoDerivative<double>>& v) {
+    setp(v);
+    return igc.image_coordinate_with_derivative(*gc).sample;
+  };
+  // The attitude parameters are in radians-ish units and the position
+  // ones in meters, so the derivatives have different scales. Use a small
+  // step, and compare with the largest derivative.
+  double sl = check_derivative(fl, p, 1e-4, 1e-5, "line wrt orbit parameters");
+  double ss =
+      check_derivative(fs, p, 1e-4, 1e-5, "sample wrt orbit parameters");
+  BOOST_CHECK(sl > 1e-3);
+  BOOST_CHECK(ss > 1e-3);
+  // And the value agrees with image_coordinate. And the Jacobian from
+  // image_coordinate_jac_parm is the same one.
+  std::vector<AutoDerivative<double>> pv;
+  for(int i = 0; i < np; ++i)
+    pv.push_back(AutoDerivative<double>(p[i], i, np));
+  setp(pv);
+  ImageCoordinateWithDerivative icd = igc.image_coordinate_with_derivative(*gc);
+  ImageCoordinate ic2 = igc.image_coordinate(*gc);
+  BOOST_CHECK_SMALL(icd.line.value() - ic2.line, 1e-8);
+  BOOST_CHECK_SMALL(icd.sample.value() - ic2.sample, 1e-8);
+  Array<double, 2> jp = igc.image_coordinate_jac_parm(*gc);
+  BOOST_CHECK_EQUAL(jp.cols(), np);
+  for(int i = 0; i < np; ++i) {
+    BOOST_CHECK_SMALL(jp(0, i) - icd.line.gradient()(i), 1e-8);
+    BOOST_CHECK_SMALL(jp(1, i) - icd.sample.gradient()(i), 1e-8);
+  }
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "camera.h"
+#include "quaternion_camera.h"
+#include "derivative_test_support.h"
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(simple_camera, GlobalFixture)
@@ -45,6 +47,135 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_MATRIX_CLOSE(f2d.line.gradient(), f1d.line.gradient());
   BOOST_CHECK_CLOSE(f2d.sample.value(), f1d.sample.value(), 1e-4);
   BOOST_CHECK_MATRIX_CLOSE(f2d.sample.gradient(), f1d.sample.gradient());
+}
+
+namespace {
+typedef AutoDerivative<double> AD;
+typedef std::vector<AD> ADV;
+
+boost::shared_ptr<QuaternionCamera> make_qcam()
+{
+  SimpleCamera cam1;
+  return boost::make_shared<QuaternionCamera>(
+      quat_rot_z(cam1.epsilon()) * quat_rot_y(cam1.beta()) *
+          quat_rot_x(cam1.delta()),
+      cam1.number_line(0), cam1.number_sample(0), cam1.line_pitch() / 1e-3,
+      cam1.sample_pitch() / 1e-3, cam1.focal_length() / 1e-3,
+      FrameCoordinate(cam1.number_line(0) / 2.0, cam1.number_sample(0) / 2.0));
+}
+}
+
+BOOST_AUTO_TEST_CASE(camera_derivative_wrt_look_vector)
+{
+  // Derivatives of frame coordinate with respect to the look vector
+  // against finite difference, and the reverse. These are the 2x3 and 3x2
+  // Jacobians that the IPI and other classes depend on.
+  SimpleCamera simple;
+  boost::shared_ptr<QuaternionCamera> qcam = make_qcam();
+  std::vector<Camera*> cams;
+  cams.push_back(&simple);
+  cams.push_back(qcam.get());
+  for(Camera* c : cams) {
+    ScLookVector s0 = c->sc_look_vector(FrameCoordinate(0, 300), 0);
+    std::vector<double> p;
+    p.push_back(s0.look_vector[0]);
+    p.push_back(s0.look_vector[1]);
+    p.push_back(s0.look_vector[2]);
+    // Scale of derivative: line, sample change by about 1/(pixel angular
+    // size) per radian, and these look vectors are unit length so the
+    // derivatives are large.
+    BOOST_CHECK(check_derivative(
+                    [c](const ADV& v) {
+                      return c
+                          ->frame_coordinate_with_derivative(
+                              ScLookVectorWithDerivative(v[0], v[1], v[2]), 0)
+                          .line;
+                    },
+                    p, 1e-5, 1e-7, "line wrt look vector") > 1);
+    BOOST_CHECK(check_derivative(
+                    [c](const ADV& v) {
+                      return c
+                          ->frame_coordinate_with_derivative(
+                              ScLookVectorWithDerivative(v[0], v[1], v[2]), 0)
+                          .sample;
+                    },
+                    p, 1e-5, 1e-7, "sample wrt look vector") > 1);
+    // Reverse direction
+    std::vector<double> fc;
+    fc.push_back(0.3);
+    fc.push_back(300.2);
+    for(int k = 0; k < 3; ++k)
+      check_derivative(
+          [c, k](const ADV& v) {
+            return c
+                ->sc_look_vector_with_derivative(
+                    FrameCoordinateWithDerivative(v[0], v[1]), 0)
+                .look_vector[k];
+          },
+          fc, 1e-5, 1e-4, "look vector wrt frame coordinate");
+    // Round trip
+    FrameCoordinate f(0.3, 300.2);
+    FrameCoordinate f2 = c->frame_coordinate(c->sc_look_vector(f, 0), 0);
+    BOOST_CHECK_SMALL(f2.line - f.line, 1e-6);
+    BOOST_CHECK_SMALL(f2.sample - f.sample, 1e-6);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(camera_derivative_wrt_parameter)
+{
+  // Derivatives with respect to the camera parameters. Parameters are
+  // epsilon, beta and delta, which are angles in radians (and we apply
+  // the finite difference on the same).
+  boost::shared_ptr<QuaternionCamera> qcam = make_qcam();
+  qcam->fit_epsilon(true);
+  qcam->fit_beta(true);
+  qcam->fit_delta(true);
+  qcam->fit_line_pitch(false);
+  qcam->fit_sample_pitch(false);
+  qcam->fit_focal_length(false);
+  qcam->fit_principal_point_line(false);
+  qcam->fit_principal_point_sample(false);
+  blitz::Array<double, 1> p0 = qcam->parameter_subset().copy();
+  BOOST_CHECK_EQUAL(p0.rows(), 3);
+  ScLookVector s0 = qcam->sc_look_vector(FrameCoordinate(0, 300), 0);
+  std::vector<double> p(p0.data(), p0.data() + 3);
+  // Function of the parameters: set them, then calculate from a fixed look
+  // vector.
+  auto setp = [&qcam](const ADV& v) {
+    blitz::Array<AD, 1> a(3);
+    for(int i = 0; i < 3; ++i)
+      a(i) = v[i];
+    qcam->parameter_with_derivative_subset(ArrayAd<double, 1>(a));
+  };
+  auto fline = [&](const ADV& v) {
+    setp(v);
+    return qcam
+        ->frame_coordinate_with_derivative(ScLookVectorWithDerivative(s0), 0)
+        .line;
+  };
+  auto fsamp = [&](const ADV& v) {
+    setp(v);
+    return qcam
+        ->frame_coordinate_with_derivative(ScLookVectorWithDerivative(s0), 0)
+        .sample;
+  };
+  // Parameters are small angles here, so use a step that is small compared
+  // to them. Derivative is large (1 / pixel angle).
+  BOOST_CHECK(check_derivative(fline, p, 1e-4, 1e-6, "line wrt parameter") >
+              100);
+  BOOST_CHECK(check_derivative(fsamp, p, 1e-4, 1e-6, "sample wrt parameter") >
+              100);
+  // Same for the look vector from frame coordinate
+  for(int k = 0; k < 3; ++k) {
+    auto flv = [&, k](const ADV& v) {
+      setp(v);
+      return qcam
+          ->sc_look_vector_with_derivative(
+              FrameCoordinateWithDerivative(FrameCoordinate(0.3, 300.2)), 0)
+          .look_vector[k];
+    };
+    check_derivative(flv, p, 1e-4, 1e-6, "look vector wrt parameter");
+  }
 }
 
 BOOST_AUTO_TEST_CASE(sub_camera_test)

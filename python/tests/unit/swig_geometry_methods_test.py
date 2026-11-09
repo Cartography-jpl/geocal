@@ -231,3 +231,77 @@ def test_image_matcher_failure_flag():
     *_, success, diag = CcorrMatcher().match(ref, new, far, far)
     assert not success
     assert diag != 0
+
+
+# ---------------------------------------------------------------------
+# Base class entry points. A derived class that overrides a method has its own
+# wrapper, so call the base class version explicitly on a derived object.
+# ---------------------------------------------------------------------
+def test_refraction_base_methods():
+    sat, gc = sat_and_gc()
+    r = RefractionSdp(1000.0, 35.0)
+    lv = geocal.Refraction.refraction_apply(r, sat, gc)
+    assert lv.look_vector == pytest.approx(
+        r.refraction_apply(sat, gc).look_vector, abs=1e-9
+    )
+    lvr = geocal.Refraction.refraction_reverse(r, sat, gc)
+    assert lvr.look_vector == pytest.approx(
+        r.refraction_reverse(sat, gc).look_vector, abs=1e-9
+    )
+
+
+@pytest.mark.parametrize(
+    "cls", [NoVelocityAberration, VelocityAberrationFirstOrder, VelocityAberrationExact]
+)
+def test_velocity_aberration_base_methods(cls):
+    sat, gc = sat_and_gc()
+    vel = np.array([0, 7000.0, 0])
+    va = cls()
+    lv = geocal.VelocityAberration.velocity_aberration_apply(va, sat, gc, vel)
+    assert lv.look_vector == pytest.approx(
+        va.velocity_aberration_apply(sat, gc, vel).look_vector, abs=1e-9
+    )
+    if cls is VelocityAberrationExact:
+        with pytest.raises(RuntimeError, match="Not implemented"):
+            geocal.VelocityAberration.velocity_aberration_reverse(va, sat, gc, vel)
+    else:
+        lvr = geocal.VelocityAberration.velocity_aberration_reverse(va, sat, gc, vel)
+        assert lvr.look_vector == pytest.approx(
+            va.velocity_aberration_reverse(sat, gc, vel).look_vector, abs=1e-9
+        )
+
+
+def test_image_matcher_base_methods():
+    ref, new = _shifted_images()
+    m = CcorrMatcher()
+    loc, _, _, success, _ = geocal.ImageMatcher.match(
+        m, ref, new, ImageCoordinate(100, 100), ImageCoordinate(99, 99)
+    )
+    assert success
+    assert (loc.line, loc.sample) == pytest.approx((102, 103), abs=0.1)
+    ones = MemoryRasterImage(200, 200)
+    ones.write(0, 0, np.ones((200, 200), dtype=np.int32))
+    nomask = geocal.ImageMaskImage(ones)
+    loc, _, _, success, _ = geocal.ImageMatcher.match_mask(
+        m, ref, nomask, new, nomask, ImageCoordinate(100, 100), ImageCoordinate(99, 99)
+    )
+    assert success
+    assert (loc.line, loc.sample) == pytest.approx((102, 103), abs=0.1)
+
+
+def test_calc_raster_protected_members():
+    # The calculation entry points of the CalcRaster classes are protected
+    # members, so calling them from outside gives an error
+    s = geocal.ScaleImage(MemoryRasterImage(5, 5), 2.0)
+    with pytest.raises(RuntimeError, match="protected"):
+        s.desc()
+    with pytest.raises(RuntimeError, match="protected"):
+        s.calc(0, 0)
+    pc = geocal.PaintClass(
+        MemoryRasterImage(5, 5),
+        MemoryRasterImage(5, 5),
+        np.zeros((3, 3), dtype=np.int32),
+        1,
+    )
+    with pytest.raises(RuntimeError, match="protected"):
+        pc.desc()

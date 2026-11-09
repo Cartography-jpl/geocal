@@ -1,14 +1,16 @@
 # Helpers for the bintest tests that run a program in python/bin for real.
 #
 # We run the program from the source tree (not the installed copy), with the
-# source tree geocal package, and with python/bin at the front of PATH so
-# programs that run other programs (e.g., rsm_tiepoint runs rsm_project) also
-# use the source tree version. Matplotlib uses the non-interactive Agg
-# backend, so programs that call plt.show() don't block.
+# source tree geocal package, and with wrappers for python/bin at the front
+# of PATH so programs that run other programs (e.g., rsm_tiepoint runs
+# rsm_project) also use the source tree version. Matplotlib uses the
+# non-interactive Agg backend, so programs that call plt.show() don't block.
+import atexit
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import geocal
@@ -17,12 +19,39 @@ python_dir = Path(__file__).parent.parent.parent.absolute()
 bin_dir = python_dir / "bin"
 
 
+_shim_dir = None
+
+
+def shim_dir():
+    """The programs in python/bin aren't executable in the source tree (the
+    install makes them so), so a program that runs another program (e.g.,
+    rsm_improve runs sba) would find the installed copy. This makes a
+    directory with an executable wrapper for each program in python/bin, that
+    runs the source tree version."""
+    global _shim_dir
+    if _shim_dir is None:
+        _shim_dir = tempfile.mkdtemp(prefix="geocal_bin_shim")
+        atexit.register(shutil.rmtree, _shim_dir, True)
+        for f in bin_dir.iterdir():
+            if f.is_file() and f.suffix != ".pdf" and f.name != "bin.am":
+                w = Path(_shim_dir) / f.name
+                w.write_text(
+                    f"#!{sys.executable}\n"
+                    "import os\n"
+                    "import sys\n"
+                    f"os.execv({sys.executable!r}, [{sys.executable!r}, {str(f)!r}, "
+                    "*sys.argv[1:]])\n"
+                )
+                w.chmod(0o755)
+    return _shim_dir
+
+
 def bin_env():
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(
         [str(python_dir)] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else [])
     )
-    env["PATH"] = os.pathsep.join([str(bin_dir), env.get("PATH", "")])
+    env["PATH"] = os.pathsep.join([shim_dir(), env.get("PATH", "")])
     env["MPLBACKEND"] = "Agg"
     return env
 
@@ -88,7 +117,13 @@ def make_stereo_tpcol(
 
 
 def make_rsm_image(
-    stereo_unit_test_data, fname, index=1, hmin=1000.0, hmax=1800.0, margin=50
+    stereo_unit_test_data,
+    fname,
+    index=1,
+    hmin=1000.0,
+    hmax=1800.0,
+    margin=50,
+    local_rc=False,
 ):
     """Make a copy of the Stereo image <index> (which has a RPC) as the VICAR
     file fname, with a RSM fit to the RPC added (like the output of
@@ -97,10 +132,17 @@ def make_rsm_image(
     igc = geocal.VicarImageGroundConnection(
         str(stereo_unit_test_data / f"10MAY21-{index}.img"), dem
     )
+    # The ground adjustments of rsm_improve only work with a local rectangular
+    # coordinate system.
+    conv = (
+        geocal.LocalRcConverter(geocal.LocalRcParameter(igc))
+        if local_rc
+        else geocal.GeodeticRadianConverter()
+    )
     rp = geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3)
     rp.fit(
         igc,
-        geocal.GeodeticRadianConverter(),
+        conv,
         hmin,
         hmax,
         -margin,
@@ -108,7 +150,7 @@ def make_rsm_image(
         -margin,
         igc.number_sample + margin,
     )
-    rsm = geocal.Rsm(rp, geocal.GeodeticRadianConverter())
+    rsm = geocal.Rsm(rp, conv)
     rsm.fill_in_ground_domain_vertex(igc, hmin, hmax)
     shutil.copy(stereo_unit_test_data / f"10MAY21-{index}.img", fname)
     f = geocal.VicarRasterImage(str(fname), 1, geocal.VicarFile.UPDATE)

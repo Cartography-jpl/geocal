@@ -1270,6 +1270,8 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcinterface@/image_ground_connection_test.cc \
 	@srcinterface@/with_parameter_test.cc \
 	@srcinterface@/sub_raster_image_test.cc \
+	@srcinterface@/memory_raster_image_float_test.cc \
+	@srcinterface@/raster_multifile_test.cc \
 	@srcinterface@/ground_coordinate_test.cc \
 	@srcinterface@/ground_mask_test.cc \
 	@srcinterface@/image_mask_test.cc \
@@ -1480,6 +1482,8 @@ am_geocal_test_all_OBJECTS =  \
 	@srcinterface@/geocal_test_all-image_ground_connection_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-with_parameter_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-sub_raster_image_test.$(OBJEXT) \
+	@srcinterface@/geocal_test_all-memory_raster_image_float_test.$(OBJEXT) \
+	@srcinterface@/geocal_test_all-raster_multifile_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-ground_coordinate_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-ground_mask_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-image_mask_test.$(OBJEXT) \
@@ -1965,10 +1969,12 @@ am__depfiles_remade =  \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-look_vector_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-lsm_matcher_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-map_info_test.Po \
+	@srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-orbit_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_multi_band_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_test.Po \
+	@srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-rpc_image_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-simple_dem_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-sub_raster_image_test.Po \
@@ -4239,6 +4245,8 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcinterface@/image_ground_connection_test.cc \
 	@srcinterface@/with_parameter_test.cc \
 	@srcinterface@/sub_raster_image_test.cc \
+	@srcinterface@/memory_raster_image_float_test.cc \
+	@srcinterface@/raster_multifile_test.cc \
 	@srcinterface@/ground_coordinate_test.cc \
 	@srcinterface@/ground_mask_test.cc \
 	@srcinterface@/image_mask_test.cc \
@@ -6109,6 +6117,12 @@ libgeocal.la: $(libgeocal_la_OBJECTS) $(libgeocal_la_DEPENDENCIES) $(EXTRA_libge
 @srcinterface@/geocal_test_all-sub_raster_image_test.$(OBJEXT):  \
 	@srcinterface@/$(am__dirstamp) \
 	@srcinterface@/$(DEPDIR)/$(am__dirstamp)
+@srcinterface@/geocal_test_all-memory_raster_image_float_test.$(OBJEXT):  \
+	@srcinterface@/$(am__dirstamp) \
+	@srcinterface@/$(DEPDIR)/$(am__dirstamp)
+@srcinterface@/geocal_test_all-raster_multifile_test.$(OBJEXT):  \
+	@srcinterface@/$(am__dirstamp) \
+	@srcinterface@/$(DEPDIR)/$(am__dirstamp)
 @srcinterface@/geocal_test_all-ground_coordinate_test.$(OBJEXT):  \
 	@srcinterface@/$(am__dirstamp) \
 	@srcinterface@/$(DEPDIR)/$(am__dirstamp)
@@ -7031,10 +7045,12 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-look_vector_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-lsm_matcher_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-map_info_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-orbit_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_multi_band_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-rpc_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-simple_dem_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-sub_raster_image_test.Po@am__quote@ # am--include-marker
@@ -11054,6 +11070,34 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcinterface@/geocal_test_all-sub_raster_image_test.obj `if test -f '@srcinterface@/sub_raster_image_test.cc'; then $(CYGPATH_W) '@srcinterface@/sub_raster_image_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcinterface@/sub_raster_image_test.cc'; fi`
 
+@srcinterface@/geocal_test_all-memory_raster_image_float_test.o: @srcinterface@/memory_raster_image_float_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcinterface@/geocal_test_all-memory_raster_image_float_test.o -MD -MP -MF @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Tpo -c -o @srcinterface@/geocal_test_all-memory_raster_image_float_test.o `test -f '@srcinterface@/memory_raster_image_float_test.cc' || echo '$(srcdir)/'`@srcinterface@/memory_raster_image_float_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Tpo @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcinterface@/memory_raster_image_float_test.cc' object='@srcinterface@/geocal_test_all-memory_raster_image_float_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcinterface@/geocal_test_all-memory_raster_image_float_test.o `test -f '@srcinterface@/memory_raster_image_float_test.cc' || echo '$(srcdir)/'`@srcinterface@/memory_raster_image_float_test.cc
+
+@srcinterface@/geocal_test_all-memory_raster_image_float_test.obj: @srcinterface@/memory_raster_image_float_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcinterface@/geocal_test_all-memory_raster_image_float_test.obj -MD -MP -MF @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Tpo -c -o @srcinterface@/geocal_test_all-memory_raster_image_float_test.obj `if test -f '@srcinterface@/memory_raster_image_float_test.cc'; then $(CYGPATH_W) '@srcinterface@/memory_raster_image_float_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcinterface@/memory_raster_image_float_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Tpo @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcinterface@/memory_raster_image_float_test.cc' object='@srcinterface@/geocal_test_all-memory_raster_image_float_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcinterface@/geocal_test_all-memory_raster_image_float_test.obj `if test -f '@srcinterface@/memory_raster_image_float_test.cc'; then $(CYGPATH_W) '@srcinterface@/memory_raster_image_float_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcinterface@/memory_raster_image_float_test.cc'; fi`
+
+@srcinterface@/geocal_test_all-raster_multifile_test.o: @srcinterface@/raster_multifile_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcinterface@/geocal_test_all-raster_multifile_test.o -MD -MP -MF @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Tpo -c -o @srcinterface@/geocal_test_all-raster_multifile_test.o `test -f '@srcinterface@/raster_multifile_test.cc' || echo '$(srcdir)/'`@srcinterface@/raster_multifile_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Tpo @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcinterface@/raster_multifile_test.cc' object='@srcinterface@/geocal_test_all-raster_multifile_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcinterface@/geocal_test_all-raster_multifile_test.o `test -f '@srcinterface@/raster_multifile_test.cc' || echo '$(srcdir)/'`@srcinterface@/raster_multifile_test.cc
+
+@srcinterface@/geocal_test_all-raster_multifile_test.obj: @srcinterface@/raster_multifile_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcinterface@/geocal_test_all-raster_multifile_test.obj -MD -MP -MF @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Tpo -c -o @srcinterface@/geocal_test_all-raster_multifile_test.obj `if test -f '@srcinterface@/raster_multifile_test.cc'; then $(CYGPATH_W) '@srcinterface@/raster_multifile_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcinterface@/raster_multifile_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Tpo @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcinterface@/raster_multifile_test.cc' object='@srcinterface@/geocal_test_all-raster_multifile_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcinterface@/geocal_test_all-raster_multifile_test.obj `if test -f '@srcinterface@/raster_multifile_test.cc'; then $(CYGPATH_W) '@srcinterface@/raster_multifile_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcinterface@/raster_multifile_test.cc'; fi`
+
 @srcinterface@/geocal_test_all-ground_coordinate_test.o: @srcinterface@/ground_coordinate_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcinterface@/geocal_test_all-ground_coordinate_test.o -MD -MP -MF @srcinterface@/$(DEPDIR)/geocal_test_all-ground_coordinate_test.Tpo -c -o @srcinterface@/geocal_test_all-ground_coordinate_test.o `test -f '@srcinterface@/ground_coordinate_test.cc' || echo '$(srcdir)/'`@srcinterface@/ground_coordinate_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcinterface@/$(DEPDIR)/geocal_test_all-ground_coordinate_test.Tpo @srcinterface@/$(DEPDIR)/geocal_test_all-ground_coordinate_test.Po
@@ -14646,10 +14690,12 @@ distclean: distclean-am
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-look_vector_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-lsm_matcher_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-map_info_test.Po
+	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-orbit_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_multi_band_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_test.Po
+	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-rpc_image_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-simple_dem_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-sub_raster_image_test.Po
@@ -15358,10 +15404,12 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-look_vector_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-lsm_matcher_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-map_info_test.Po
+	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-orbit_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_multi_band_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_test.Po
+	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-rpc_image_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-simple_dem_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-sub_raster_image_test.Po

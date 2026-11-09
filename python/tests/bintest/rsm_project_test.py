@@ -1,7 +1,12 @@
 import numpy as np
 import pytest
-from fixtures.require_check import require_serialize, require_vicar
-from fixtures.run_bin_program import make_rsm_image, run_bin, small_map_file
+from fixtures.require_check import require_pynitf, require_serialize, require_vicar
+from fixtures.run_bin_program import (
+    make_glas_image,
+    make_rsm_image,
+    run_bin,
+    small_map_file,
+)
 
 import geocal
 
@@ -243,3 +248,45 @@ def test_rsm_project_bad_vicar_type(rsm_data):
     )
     assert r.returncode != 0
     assert "Unknown vicar type" in r.stderr
+
+
+@require_serialize
+@require_vicar
+@require_pynitf
+def test_rsm_project_glas_gfm(isolated_dir):
+    """A file with a GLAS/GFM is projected by ray casting"""
+    make_glas_image("glas.img")
+    geocal.write_shelve("sqlite_shelf.db:dem", geocal.SimpleDem())
+    run_bin(
+        "rsm_project",
+        "--resolution=-1",
+        "--number-process=2",
+        "--process-number-line=100",
+        "glas.img",
+        "sqlite_shelf.db:dem",
+        "out.img",
+    )
+    out = geocal.VicarLiteRasterImage("out.img")
+    img = geocal.VicarLiteRasterImage("glas.img")
+    igc = img.igc_glas_gfm
+    igc.image = img
+    igc.dem = geocal.SimpleDem()
+    # Resolution is the one at the center of the image
+    assert out.map_info.resolution_meter == pytest.approx(
+        igc.resolution_meter(), rel=0.02
+    )
+    d = out.read_double(0, 0, out.number_line, out.number_sample)
+    assert (d != 0).sum() > 0.5 * d.size
+    # The image is a ramp, with value the sample number. Check the projected
+    # value is the sample of the original at that location (to within the
+    # averaging done by the ray casting), away from the edges.
+    ncheck = 0
+    for i in range(0, out.number_line, 7):
+        for j in range(0, out.number_sample, 7):
+            if d[i, j] == 0:
+                continue
+            ic = igc.image_coordinate(out.ground_coordinate(i, j))
+            if 5 < ic.line < 250 and 5 < ic.sample < 250:
+                assert d[i, j] == pytest.approx(ic.sample, abs=3)
+                ncheck += 1
+    assert ncheck > 100

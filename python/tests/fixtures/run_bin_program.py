@@ -13,6 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import numpy as np
+
 import geocal
 
 python_dir = Path(__file__).parent.parent.parent.absolute()
@@ -168,3 +170,78 @@ def small_map_file(stereo_unit_test_data, fname, x=300, y=300, nx=60, ny=50):
     f = geocal.VicarRasterImage(str(fname), mi, "BYTE")
     f.close()
     return mi
+
+
+GLAS_NLINE = 256
+GLAS_NSAMP = 256
+
+
+def make_glas_image(fname):
+    """Make a small VICAR file with a GLAS/GFM IGC (a Kepler orbit pushbroom,
+    about 2 m pixels), like the Mars VICAR files that rsm_project and
+    rsm_improve work on. The image data is a ramp in the sample direction
+    (value = sample). Returns the igc, and requires pynitf."""
+    nl, ns = GLAS_NLINE, GLAS_NSAMP
+    orb = geocal.KeplerOrbit()
+    tm = geocal.Time.parse_time("2015-02-03T10:00:00Z")
+    qcam = geocal.QuaternionCamera(
+        geocal.Quaternion_double(1, 0, 0, 0),
+        1,
+        ns,
+        2e-3,
+        2e-3,
+        2.85e3 / 4,
+        geocal.FrameCoordinate(0, ns / 2),
+    )
+    tdelta = 7.5e-5 * 4
+    tt = geocal.ConstantSpacingTimeTable(tm, tm + tdelta * (nl - 1), tdelta)
+    cam = geocal.GlasGfmCamera(1, ns)
+    cam.delta_sample_pair = ns
+    cam.focal_length = qcam.focal_length * 1e-3
+    slc1 = qcam.sc_look_vector(geocal.FrameCoordinate(0, 0), 0)
+    slc2 = qcam.sc_look_vector(geocal.FrameCoordinate(0, ns), 0)
+    t1 = slc1.look_vector[2] / cam.focal_length
+    t2 = slc2.look_vector[2] / cam.focal_length
+    cam.field_alignment = np.array(
+        [
+            [
+                slc1.look_vector[0] / t1,
+                slc1.look_vector[1] / t1,
+                slc2.look_vector[0] / t2,
+                slc2.look_vector[1] / t2,
+            ]
+        ]
+    )
+    tmin, tmax = tt.min_time - 10, tt.max_time + 10
+    porb = geocal.PosCsephb(
+        orb,
+        tmin,
+        tmax,
+        0.5,
+        geocal.PosCsephb.LAGRANGE,
+        geocal.PosCsephb.LAGRANGE_5,
+        geocal.PosCsephb.EPHEMERIS_QUALITY_GOOD,
+        geocal.PosCsephb.ACTUAL,
+        geocal.PosCsephb.CARTESIAN_FIXED,
+    )
+    aorb = geocal.AttCsattb(
+        orb,
+        tmin,
+        tmax,
+        0.5,
+        geocal.AttCsattb.LAGRANGE,
+        geocal.AttCsattb.LAGRANGE_7,
+        geocal.AttCsattb.ATTITUDE_QUALITY_GOOD,
+        geocal.AttCsattb.ACTUAL,
+        geocal.AttCsattb.CARTESIAN_FIXED,
+    )
+    ipi = geocal.Ipi(geocal.OrbitDes(porb, aorb), cam, 0, tt.min_time, tt.max_time, tt)
+    igc = geocal.IpiImageGroundConnection(ipi, geocal.SimpleDem(), None)
+    igc.platform_id = "FAKEPL"
+    igc.payload_id = "FAKEPY"
+    igc.sensor_id = "FAKESN"
+    f = geocal.VicarRasterImage(str(fname), "HALF", nl, ns)
+    f.write(0, 0, np.tile(np.arange(ns, dtype=np.int32), (nl, 1)))
+    f.set_igc_glas_gfm(igc)
+    f.close()
+    return igc

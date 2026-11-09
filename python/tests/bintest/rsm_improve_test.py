@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
-from fixtures.require_check import require_serialize, require_vicar
-from fixtures.run_bin_program import make_rsm_image, run_bin
+from fixtures.require_check import require_pynitf, require_serialize, require_vicar
+from fixtures.run_bin_program import make_glas_image, make_rsm_image, run_bin
 
 import geocal
 
@@ -113,3 +113,55 @@ def test_rsm_improve_overwrite_output(improve_data):
     for _ in range(2):
         run_bin("rsm_improve", "img1.img", "sqlite_shelf.db:dem", "tp.xml", "out.img")
     check_improved(igc, dem, tpcol, "out.img", 0.01)
+
+
+@require_serialize
+@require_vicar
+@require_pynitf
+@pytest.mark.parametrize(
+    "extra", [[], ["--number-position-breakpoint=2", "--number-attitude-breakpoint=1"]]
+)
+def test_rsm_improve_glas_gfm(isolated_dir, extra):
+    """For a GLAS/GFM, the orbit is adjusted. The tie points are offset from
+    the igc, and the improved igc should match the tie points."""
+    make_glas_image("glas.img")
+    dem = geocal.SimpleDem()
+    geocal.write_shelve("sqlite_shelf.db:dem", dem)
+    img = geocal.VicarLiteRasterImage("glas.img")
+    igc = img.igc_glas_gfm
+    igc.image = img
+    igc.dem = dem
+    tpcol = geocal.TiePointCollection()
+    k = 0
+    for ln in range(40, 230, 60):
+        for smp in range(40, 230, 60):
+            gp = igc.ground_coordinate(geocal.ImageCoordinate(ln, smp))
+            ic = igc.image_coordinate(gp)
+            k += 1
+            tp = geocal.TiePoint(1)
+            tp.id = k
+            tp.is_gcp = True
+            tp.ground_location = geocal.Ecr(gp)
+            tp.image_coordinate(
+                0, geocal.ImageCoordinate(ic.line + DL, ic.sample + DS), 0.1, 0.1
+            )
+            tpcol.append(tp)
+    geocal.write_shelve("tp.xml", tpcol)
+    r = run_bin(
+        "rsm_improve", *extra, "glas.img", "sqlite_shelf.db:dem", "tp.xml", "out.img"
+    )
+    assert "Improved data:" in r.stdout
+    out = geocal.VicarLiteRasterImage("out.img")
+    assert out.has_igc_glas_gfm
+    igc2 = out.igc_glas_gfm
+    igc2.image = out
+    igc2.dem = dem
+    for tp in tpcol:
+        ic = tp.image_coordinate(0)
+        ic2 = igc2.image_coordinate(tp.ground_location)
+        assert ic2.line == pytest.approx(ic.line, abs=0.02)
+        assert ic2.sample == pytest.approx(ic.sample, abs=0.02)
+    # Image data is unchanged
+    assert np.array_equal(
+        out.read_double(0, 0, 10, 256), img.read_double(0, 0, 10, 256)
+    )

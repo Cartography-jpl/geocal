@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "rsm_polynomial.h"
+#include "geocal_exception.h"
 #include <boost/make_shared.hpp>
 #include <sstream>
 using namespace GeoCal;
@@ -141,6 +142,157 @@ BOOST_AUTO_TEST_CASE(tre)
   BOOST_CHECK_EQUAL(r1r.is_denominator(), false);
   BOOST_CHECK_EQUAL(r1r.max_order(), -1);
   BOOST_CHECK_MATRIX_CLOSE(r1r.coefficient(), cexpect1);
+}
+
+BOOST_AUTO_TEST_CASE(array_evaluation)
+{
+  // The array versions agree with the scalar one, and with a hand
+  // evaluation of the polynomial.
+  r1.fitted_coefficent(fexpect1);
+  blitz::Array<double, 1> x1(3), y1(3), z1(3);
+  x1 = 0.5, -0.25, 1.0;
+  y1 = -0.3, 0.8, 0.1;
+  z1 = 0.9, 0.2, -0.7;
+  blitz::Array<double, 1> v1 = r1(x1, y1, z1);
+  blitz::Array<double, 2> x2(2, 3), y2(2, 3), z2(2, 3);
+  blitz::Array<double, 3> x3(2, 3, 2), y3(2, 3, 2), z3(2, 3, 2);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j) {
+      x2(i, j) = x1(j) + 0.1 * i;
+      y2(i, j) = y1(j);
+      z2(i, j) = z1(j) - 0.2 * i;
+      for(int k = 0; k < 2; ++k) {
+        x3(i, j, k) = x1(j);
+        y3(i, j, k) = y1(j) + 0.1 * k;
+        z3(i, j, k) = z1(j) + 0.3 * i;
+      }
+    }
+  blitz::Array<double, 2> v2 = r1(x2, y2, z2);
+  blitz::Array<double, 3> v3 = r1(x3, y3, z3);
+  for(int j = 0; j < 3; ++j) {
+    // Hand evaluation from the coefficients
+    double h = 0;
+    for(int i = 0; i < 3; ++i)
+      for(int jj = 0; jj < 4; ++jj)
+        for(int k = 0; k < 5; ++k)
+          h += cexpect1(i, jj, k) * pow(x1(j), i) * pow(y1(j), jj) *
+               pow(z1(j), k);
+    BOOST_CHECK_CLOSE(v1(j), h, 1e-8);
+    BOOST_CHECK_CLOSE(v1(j), r1(x1(j), y1(j), z1(j)), 1e-8);
+    for(int i = 0; i < 2; ++i) {
+      BOOST_CHECK_CLOSE(v2(i, j), r1(x2(i, j), y2(i, j), z2(i, j)), 1e-8);
+      for(int k = 0; k < 2; ++k)
+        BOOST_CHECK_CLOSE(v3(i, j, k),
+                          r1(x3(i, j, k), y3(i, j, k), z3(i, j, k)), 1e-8);
+    }
+  }
+  blitz::Array<double, 1> bad1(2);
+  bad1 = 0;
+  BOOST_CHECK_THROW(r1(x1, y1, bad1), Exception);
+  blitz::Array<double, 2> bad2(2, 2);
+  bad2 = 0;
+  BOOST_CHECK_THROW(r1(x2, y2, bad2), Exception);
+  BOOST_CHECK_THROW(r1.jacobian_fitted_coefficent(x1, y1, bad1), Exception);
+  blitz::Array<double, 3> bad3(2, 3, 3);
+  bad3 = 0;
+  BOOST_CHECK_THROW(r1(x3, y3, bad3), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(jacobians)
+{
+  r2.fitted_coefficent(fexpect2);
+  double x0 = 0.4, y0 = -0.6, z0 = 0.3;
+  blitz::Array<double, 1> j = r2.jacobian(x0, y0, z0);
+  double e = 1e-6;
+  BOOST_CHECK_CLOSE(j(0), (r2(x0 + e, y0, z0) - r2(x0 - e, y0, z0)) / (2 * e),
+                    1e-4);
+  BOOST_CHECK_CLOSE(j(1), (r2(x0, y0 + e, z0) - r2(x0, y0 - e, z0)) / (2 * e),
+                    1e-4);
+  BOOST_CHECK_CLOSE(j(2), (r2(x0, y0, z0 + e) - r2(x0, y0, z0 - e)) / (2 * e),
+                    1e-4);
+  // The jacobian wrt fitted coefficients, times the coefficients, gives the
+  // value for polynomial (less the fixed leading 1 for a denominator)
+  blitz::Array<double, 1> xv(1), yv(1), zv(1);
+  xv = x0;
+  yv = y0;
+  zv = z0;
+  blitz::Array<double, 2> jf = r2.jacobian_fitted_coefficent(xv, yv, zv);
+  double sum = 1.0;
+  for(int i = 0; i < jf.cols(); ++i)
+    sum += jf(0, i) * fexpect2(i);
+  BOOST_CHECK_CLOSE(sum, r2(x0, y0, z0), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(zero_crossing)
+{
+  // 1 + 2x crosses zero at x=-0.5, 3 + x doesn't over [-1,1]
+  RsmPolynomial crossing(1, 0, 0, true);
+  blitz::Array<double, 1> f(1);
+  f = 2.0;
+  crossing.fitted_coefficent(f);
+  BOOST_CHECK_CLOSE(crossing(-0.5, 0, 0), 0.0, 1e-8);
+  BOOST_CHECK(crossing.check_zero_crossing());
+  RsmPolynomial ok(1, 0, 0, true);
+  f = 0.5;
+  ok.fitted_coefficent(f);
+  BOOST_CHECK(!ok.check_zero_crossing());
+  // Sum of coefficients is > 1 so the quick sufficient test can't decide,
+  // but the polynomial 1 + 0.45 y + 0.5 x + 0.2 xy is positive over the cube
+  RsmPolynomial ok2(1, 1, 0, true);
+  blitz::Array<double, 1> f3(3);
+  f3 = 0.45, 0.5, 0.2;
+  ok2.fitted_coefficent(f3);
+  BOOST_CHECK(ok2(-1, -1, 0) > 0);
+  BOOST_CHECK(!ok2.check_zero_crossing());
+  // Same but with a bigger y term, so it does cross
+  f3 = 0.8, 0.5, 0.2;
+  ok2.fitted_coefficent(f3);
+  BOOST_CHECK(ok2.check_zero_crossing());
+  // Wrong size of fitted coefficents
+  blitz::Array<double, 1> bad(3);
+  bad = 0;
+  BOOST_CHECK_THROW(ok.fitted_coefficent(bad), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(rpc_coefficients_and_print)
+{
+  boost::array<double, 20> v;
+  for(int i = 0; i < 20; ++i)
+    v[i] = 0.1 * (i + 1);
+  RsmPolynomial p(3, 3, 3);
+  p.set_rpc_coeff(v);
+  // RPC B ordering: 1 x y z xy xz yz xx yy zz ...
+  double x = 0.3, y = -0.2, z = 0.5;
+  double expect = v[0] + v[1] * x + v[2] * y + v[3] * z + v[4] * x * y +
+                  v[5] * x * z + v[6] * y * z + v[7] * x * x + v[8] * y * y +
+                  v[9] * z * z + v[10] * x * y * z + v[11] * x * x * x +
+                  v[12] * x * y * y + v[13] * x * z * z + v[14] * x * x * y +
+                  v[15] * y * y * y + v[16] * y * z * z + v[17] * x * x * z +
+                  v[18] * y * y * z + v[19] * z * z * z;
+  BOOST_CHECK_CLOSE(p(x, y, z), expect, 1e-10);
+  RsmPolynomial small(2, 3, 3);
+  BOOST_CHECK_THROW(small.set_rpc_coeff(v), Exception);
+  std::ostringstream os;
+  p.print(os);
+  BOOST_CHECK(os.str().find("Np x:           3") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(tre_failures)
+{
+  r1.fitted_coefficent(fexpect1);
+  // The TRE only supports order up to 5
+  RsmPolynomial big(6, 1, 1);
+  BOOST_CHECK_THROW(big.tre_string(), Exception);
+  std::string t = r1.tre_string();
+  std::stringstream in(t.substr(0, t.size() - 10));
+  RsmPolynomial r1r(1, 1, 1);
+  BOOST_CHECK_THROW(r1r.read_tre_string(in), Exception);
+  // Values round trip to the TRE precision for the denominator too
+  r2.fitted_coefficent(fexpect2);
+  std::stringstream in2(r2.tre_string());
+  RsmPolynomial r2r(1, 1, 1);
+  r2r.read_tre_string(in2);
+  BOOST_CHECK_MATRIX_CLOSE(r2r.coefficient(), cexpect2);
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

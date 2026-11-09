@@ -1378,6 +1378,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcimplementation@/spice_planet_orbit_test.cc \
 	@srcimplementation@/spice_dem_test.cc \
 	@srcimplementation@/rsm_polynomial_test.cc \
+	@srcimplementation@/rsm_rational_polynomial_test.cc \
 	@srcimplementation@/rsm_grid_test.cc \
 	@srcimplementation@/rsm_rp_plus_grid_test.cc \
 	@srcimplementation@/rsm_low_order_polynomial_test.cc \
@@ -1581,6 +1582,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcimplementation@/geocal_test_all-spice_planet_orbit_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-spice_dem_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-rsm_polynomial_test.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-rsm_grid_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-rsm_rp_plus_grid_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-rsm_low_order_polynomial_test.$(OBJEXT) \
@@ -1818,6 +1820,7 @@ am__depfiles_remade =  \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_multi_section_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_nitf_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_polynomial_test.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rp_plus_grid_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-scale_image_test.Po \
@@ -4343,6 +4346,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcimplementation@/spice_planet_orbit_test.cc \
 	@srcimplementation@/spice_dem_test.cc \
 	@srcimplementation@/rsm_polynomial_test.cc \
+	@srcimplementation@/rsm_rational_polynomial_test.cc \
 	@srcimplementation@/rsm_grid_test.cc \
 	@srcimplementation@/rsm_rp_plus_grid_test.cc \
 	@srcimplementation@/rsm_low_order_polynomial_test.cc \
@@ -6444,6 +6448,9 @@ libgeocal.la: $(libgeocal_la_OBJECTS) $(libgeocal_la_DEPENDENCIES) $(EXTRA_libge
 @srcimplementation@/geocal_test_all-rsm_polynomial_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
 @srcimplementation@/geocal_test_all-rsm_grid_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
@@ -6894,6 +6901,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_multi_section_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_nitf_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_polynomial_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rp_plus_grid_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-scale_image_test.Po@am__quote@ # am--include-marker
@@ -12596,6 +12604,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-rsm_polynomial_test.obj `if test -f '@srcimplementation@/rsm_polynomial_test.cc'; then $(CYGPATH_W) '@srcimplementation@/rsm_polynomial_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/rsm_polynomial_test.cc'; fi`
 
+@srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.o: @srcimplementation@/rsm_rational_polynomial_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Tpo -c -o @srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.o `test -f '@srcimplementation@/rsm_rational_polynomial_test.cc' || echo '$(srcdir)/'`@srcimplementation@/rsm_rational_polynomial_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/rsm_rational_polynomial_test.cc' object='@srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.o `test -f '@srcimplementation@/rsm_rational_polynomial_test.cc' || echo '$(srcdir)/'`@srcimplementation@/rsm_rational_polynomial_test.cc
+
+@srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.obj: @srcimplementation@/rsm_rational_polynomial_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Tpo -c -o @srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.obj `if test -f '@srcimplementation@/rsm_rational_polynomial_test.cc'; then $(CYGPATH_W) '@srcimplementation@/rsm_rational_polynomial_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/rsm_rational_polynomial_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/rsm_rational_polynomial_test.cc' object='@srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-rsm_rational_polynomial_test.obj `if test -f '@srcimplementation@/rsm_rational_polynomial_test.cc'; then $(CYGPATH_W) '@srcimplementation@/rsm_rational_polynomial_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/rsm_rational_polynomial_test.cc'; fi`
+
 @srcimplementation@/geocal_test_all-rsm_grid_test.o: @srcimplementation@/rsm_grid_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-rsm_grid_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_grid_test.Tpo -c -o @srcimplementation@/geocal_test_all-rsm_grid_test.o `test -f '@srcimplementation@/rsm_grid_test.cc' || echo '$(srcdir)/'`@srcimplementation@/rsm_grid_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_grid_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_grid_test.Po
@@ -14539,6 +14561,7 @@ distclean: distclean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_multi_section_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_nitf_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_polynomial_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rp_plus_grid_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-scale_image_test.Po
@@ -15253,6 +15276,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_multi_section_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_nitf_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_polynomial_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rational_polynomial_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_rp_plus_grid_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-rsm_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-scale_image_test.Po

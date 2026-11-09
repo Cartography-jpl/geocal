@@ -44,6 +44,154 @@ BOOST_AUTO_TEST_CASE(basic)
       BOOST_CHECK_CLOSE(jac(i, j), jac_exp(i, j), 1e-1);
 }
 
+namespace {
+boost::shared_ptr<RsmRpPlusGrid> make_fit(const RsmFixture& f)
+{
+  // Low order rational polynomial, so the grid correction is doing real work
+  boost::shared_ptr<RsmRpPlusGrid> r = boost::make_shared<RsmRpPlusGrid>(
+      boost::make_shared<RsmRationalPolynomial>(1, 1, 1, 0, 0, 0, 1, 0),
+      boost::make_shared<RsmGrid>(30, 30, 6));
+  double hmin = f.rpc.height_offset - f.rpc.height_scale;
+  double hmax = f.rpc.height_offset + f.rpc.height_scale;
+  GeodeticConverter cconv;
+  r->fit(*f.igc, cconv, hmin, hmax, 0, f.rpc.line_offset * 2, 0,
+         f.rpc.sample_offset * 2);
+  return r;
+}
+}
+
+BOOST_AUTO_TEST_CASE(grid_improves_on_rp)
+{
+  boost::shared_ptr<RsmRpPlusGrid> r = make_fit(*this);
+  RsmRationalPolynomial& rp =
+      dynamic_cast<RsmRationalPolynomial&>(*r->rational_polynomial());
+  double worst_rp = 0, worst_both = 0;
+  for(double fl : {0.2, 0.5, 0.8})
+    for(double fs : {0.2, 0.5, 0.8})
+      for(double h : {500.0, 1017.0, 1500.0}) {
+        boost::shared_ptr<GroundCoordinate> g =
+            igc->ground_coordinate_approx_height(
+                ImageCoordinate(fl * igc->number_line(),
+                                fs * igc->number_sample()),
+                h);
+        ImageCoordinate ic_true = igc->image_coordinate(*g);
+        ImageCoordinate ic_rp =
+            rp.image_coordinate(g->longitude(), g->latitude(), h);
+        ImageCoordinate ic =
+            r->image_coordinate(g->longitude(), g->latitude(), h);
+        worst_rp = std::max(worst_rp, fabs(ic_rp.line - ic_true.line));
+        worst_both = std::max(worst_both, fabs(ic.line - ic_true.line));
+        BOOST_CHECK_SMALL(ic.line - ic_true.line, 0.3);
+        BOOST_CHECK_SMALL(ic.sample - ic_true.sample, 0.3);
+      }
+  // The low order polynomial alone is not that good, so the grid matters
+  BOOST_CHECK(worst_both < worst_rp);
+  // Settings pass through to the pieces
+  BOOST_CHECK_EQUAL(r->min_line(), rp.min_line());
+  BOOST_CHECK_EQUAL(r->max_sample(), rp.max_sample());
+  BOOST_CHECK_CLOSE(r->min_x(), rp.min_x(), 1e-10);
+  BOOST_CHECK_CLOSE(r->max_x(), rp.max_x(), 1e-10);
+  BOOST_CHECK_CLOSE(r->min_y(), rp.min_y(), 1e-10);
+  BOOST_CHECK_CLOSE(r->max_y(), rp.max_y(), 1e-10);
+  BOOST_CHECK_CLOSE(r->min_z(), rp.min_z(), 1e-10);
+  BOOST_CHECK_CLOSE(r->max_z(), rp.max_z(), 1e-10);
+  BOOST_CHECK_EQUAL(r->min_sample(), rp.min_sample());
+  BOOST_CHECK_EQUAL(r->max_line(), rp.max_line());
+  double xg, yg, xg2, yg2;
+  r->initial_guess(10, 10, 1000, xg, yg);
+  rp.initial_guess(10, 10, 1000, xg2, yg2);
+  BOOST_CHECK_EQUAL(xg, xg2);
+  BOOST_CHECK_EQUAL(yg, yg2);
+  BOOST_CHECK_EQUAL(r->initial_guess_z(1, 1), rp.initial_guess_z(1, 1));
+  BOOST_CHECK_EQUAL(r->check_zero_crossing(),
+                    rp.check_zero_crossing() ||
+                        r->correction_grid()->check_zero_crossing());
+}
+
+BOOST_AUTO_TEST_CASE(array_image_coordinate)
+{
+  boost::shared_ptr<RsmRpPlusGrid> r = make_fit(*this);
+  Array<double, 1> x1(3), y1(3), z1(3);
+  for(int i = 0; i < 3; ++i) {
+    x1(i) = gp.longitude() + 0.03 * i;
+    y1(i) = gp.latitude() - 0.01 * i;
+    z1(i) = 900 + 100 * i;
+  }
+  Array<double, 2> a1 = r->image_coordinate(x1, y1, z1);
+  Array<double, 2> x2(2, 3), y2(2, 3), z2(2, 3);
+  Array<double, 3> x3(2, 3, 2), y3(2, 3, 2), z3(2, 3, 2);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j) {
+      x2(i, j) = x1(j) + 0.005 * i;
+      y2(i, j) = y1(j);
+      z2(i, j) = z1(j);
+      for(int k = 0; k < 2; ++k) {
+        x3(i, j, k) = x1(j);
+        y3(i, j, k) = y1(j) - 0.005 * k;
+        z3(i, j, k) = z1(j) + 10 * i;
+      }
+    }
+  Array<double, 3> a2 = r->image_coordinate(x2, y2, z2);
+  Array<double, 4> a3 = r->image_coordinate(x3, y3, z3);
+  for(int j = 0; j < 3; ++j) {
+    ImageCoordinate ic = r->image_coordinate(x1(j), y1(j), z1(j));
+    BOOST_CHECK_CLOSE(a1(0, j), ic.line, 1e-8);
+    BOOST_CHECK_CLOSE(a1(1, j), ic.sample, 1e-8);
+    for(int i = 0; i < 2; ++i) {
+      ImageCoordinate ic2 = r->image_coordinate(x2(i, j), y2(i, j), z2(i, j));
+      BOOST_CHECK_CLOSE(a2(0, i, j), ic2.line, 1e-8);
+      BOOST_CHECK_CLOSE(a2(1, i, j), ic2.sample, 1e-8);
+      for(int k = 0; k < 2; ++k) {
+        ImageCoordinate ic3 =
+            r->image_coordinate(x3(i, j, k), y3(i, j, k), z3(i, j, k));
+        BOOST_CHECK_CLOSE(a3(0, i, j, k), ic3.line, 1e-8);
+        BOOST_CHECK_CLOSE(a3(1, i, j, k), ic3.sample, 1e-8);
+      }
+    }
+  }
+  Array<double, 1> badz(2);
+  badz = 0;
+  BOOST_CHECK_THROW(r->image_coordinate(x1, y1, badz), Exception);
+  Array<double, 2> bad2(2, 2);
+  bad2 = 0;
+  BOOST_CHECK_THROW(r->image_coordinate(x2, y2, bad2), Exception);
+  Array<double, 3> bad3(2, 3, 3);
+  bad3 = 0;
+  BOOST_CHECK_THROW(r->image_coordinate(x3, y3, bad3), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(identifiers_clone_print_failures)
+{
+  boost::shared_ptr<RsmRpPlusGrid> r = make_fit(*this);
+  r->image_identifier("rpg_id");
+  r->rsm_support_data_edition("rpg_ed");
+  BOOST_CHECK_EQUAL(r->image_identifier(), "rpg_id");
+  BOOST_CHECK_EQUAL(r->rsm_support_data_edition(), "rpg_ed");
+  BOOST_CHECK_EQUAL(r->rational_polynomial()->image_identifier(), "rpg_id");
+  BOOST_CHECK_EQUAL(r->correction_grid()->image_identifier(), "rpg_id");
+  BOOST_CHECK_EQUAL(r->rational_polynomial()->rsm_support_data_edition(),
+                    "rpg_ed");
+  BOOST_CHECK_EQUAL(r->correction_grid()->rsm_support_data_edition(), "rpg_ed");
+  boost::shared_ptr<RsmBase> c = r->clone();
+  BOOST_CHECK(boost::dynamic_pointer_cast<RsmRpPlusGrid>(c));
+  BOOST_CHECK(c.get() != r.get());
+  std::ostringstream os;
+  os << *r;
+  BOOST_CHECK(os.str().find("Rational Polynomial") != std::string::npos);
+  BOOST_CHECK(os.str().find("Grid:") != std::string::npos);
+  BOOST_CHECK_THROW(r->fit_data(Array<double, 2>(1, 5), 0, 1, 0, 1), Exception);
+  // Jacobian is the sum of the pieces, check against finite differences
+  double x = gp.longitude(), y = gp.latitude(), z = 1017;
+  Array<double, 2> jac = r->image_coordinate_jacobian(x, y, z);
+  double e = 1e-5;
+  ImageCoordinate xp = r->image_coordinate(x + e, y, z);
+  ImageCoordinate xm = r->image_coordinate(x - e, y, z);
+  ImageCoordinate yp = r->image_coordinate(x, y + e, z);
+  ImageCoordinate ym = r->image_coordinate(x, y - e, z);
+  BOOST_CHECK_CLOSE(jac(0, 0), (xp.line - xm.line) / (2 * e), 1.0);
+  BOOST_CHECK_CLOSE(jac(1, 1), (yp.sample - ym.sample) / (2 * e), 1.0);
+}
+
 BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())

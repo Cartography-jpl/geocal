@@ -536,6 +536,7 @@ geocal_test_all_SOURCES+= @srcimplementation@/spice_orbit_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/spice_planet_orbit_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/spice_dem_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/rsm_polynomial_test.cc
+geocal_test_all_SOURCES+= @srcimplementation@/rsm_rational_polynomial_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/rsm_grid_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/rsm_rp_plus_grid_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/rsm_low_order_polynomial_test.cc

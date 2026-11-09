@@ -2,6 +2,7 @@ import os
 
 import numpy as np
 import pytest
+from conftest import long_test
 from fixtures.require_check import (
     require_serialize,
     require_vicar,
@@ -69,6 +70,7 @@ def test_rsm_tiepoint(tiepoint_data):
     check_tpcol(geocal.read_shelve("sqlite_shelf.db:tpcol"), dem, ref_fname)
 
 
+@long_test
 @require_serialize
 @require_vicar
 @require_vicarb

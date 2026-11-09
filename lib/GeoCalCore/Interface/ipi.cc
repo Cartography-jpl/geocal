@@ -94,7 +94,7 @@ void Ipi::image_coordinate_extended(const GroundCoordinate& Gp,
       tt->time(ImageCoordinate(tt->min_line() + 1, fres.sample), t2, fc);
       double tspace = t2 - t1;
       Ic.sample = fres.sample;
-      Ic.line = (tres - tt->min_time()) / tspace + tt->min_line();
+      Ic.line = (tres - t1) / tspace + tt->min_line();
     } else {
       Time t1, t2;
       FrameCoordinate fc;
@@ -102,7 +102,7 @@ void Ipi::image_coordinate_extended(const GroundCoordinate& Gp,
       tt->time(ImageCoordinate(tt->max_line() - 1, fres.sample), t2, fc);
       double tspace = t2 - t1;
       Ic.sample = fres.sample;
-      Ic.line = (tres - tt->max_time()) / tspace + tt->max_line();
+      Ic.line = (tres - t2) / tspace + (tt->max_line() - 1);
     }
   }
 }
@@ -127,7 +127,7 @@ void Ipi::image_coordinate_with_derivative_extended(
           fc);
       AutoDerivative<double> tspace = t2 - t1;
       Ic.sample = fres.sample;
-      Ic.line = (tres - tt->min_time()) / tspace + tt->min_line();
+      Ic.line = (tres - t1) / tspace + tt->min_line();
     } else {
       TimeWithDerivative t1, t2;
       FrameCoordinateWithDerivative fc;
@@ -139,7 +139,7 @@ void Ipi::image_coordinate_with_derivative_extended(
           fc);
       AutoDerivative<double> tspace = t2 - t1;
       Ic.sample = fres.sample;
-      Ic.line = (tres - tt->max_time()) / tspace + tt->max_line();
+      Ic.line = (tres - t2) / tspace + (tt->max_line() - 1);
     }
   }
 }
@@ -165,7 +165,7 @@ void Ipi::image_coordinate_with_derivative_extended(
           fc);
       AutoDerivative<double> tspace = t2 - t1;
       Ic.sample = fres.sample;
-      Ic.line = (tres - tt->min_time()) / tspace + tt->min_line();
+      Ic.line = (tres - t1) / tspace + tt->min_line();
     } else {
       TimeWithDerivative t1, t2;
       FrameCoordinateWithDerivative fc;
@@ -177,7 +177,7 @@ void Ipi::image_coordinate_with_derivative_extended(
           fc);
       AutoDerivative<double> tspace = t2 - t1;
       Ic.sample = fres.sample;
-      Ic.line = (tres - tt->max_time()) / tspace + tt->max_line();
+      Ic.line = (tres - t2) / tspace + (tt->max_line() - 1);
     }
   }
 }

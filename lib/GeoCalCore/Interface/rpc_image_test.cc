@@ -5,9 +5,8 @@
 #include "simple_dem.h"
 using namespace GeoCal;
 
-BOOST_FIXTURE_TEST_SUITE(rpc_image, GlobalFixture)
-
-BOOST_AUTO_TEST_CASE(basic_test)
+namespace {
+Rpc test_rpc()
 {
   Rpc rpc;
   rpc.error_bias = 0;
@@ -93,6 +92,28 @@ BOOST_AUTO_TEST_CASE(basic_test)
                                   1.86413e-08,
                                   -1.35637e-08}};
   rpc.sample_denominator = t4;
+  return rpc;
+}
+
+// Map info where the image has data (see basic_test)
+MapInfo test_map_info()
+{
+  double ulc_x = 44.829624277520701;
+  double ulc_y = 35.881509259259623;
+  double x_pixel_res = 0.000057803468200;
+  double y_pixel_res = -0.000046296296296;
+  ulc_x -= 150 * x_pixel_res;
+  return MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+                 ulc_x, ulc_y, ulc_x + x_pixel_res * 100,
+                 ulc_y + y_pixel_res * 200, 100, 200);
+}
+}
+
+BOOST_FIXTURE_TEST_SUITE(rpc_image, GlobalFixture)
+
+BOOST_AUTO_TEST_CASE(basic_test)
+{
+  Rpc rpc = test_rpc();
   boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
   int v = 0;
   for(int i = 0; i < img->number_line(); ++i)
@@ -127,6 +148,164 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(mi2.number_y_pixel(), 30);
   ImageCoordinate iexpect(-14.5, 25.5);
   BOOST_CHECK_EQUAL(ri.coordinate(Geodetic(mi2.ulc_y(), mi2.ulc_x())), iexpect);
+}
+
+BOOST_AUTO_TEST_CASE(rpc_consistency)
+{
+  Rpc rpc = test_rpc();
+  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
+  for(int i = 0; i < img->number_line(); ++i)
+    for(int j = 0; j < img->number_sample(); ++j)
+      img->write(i, j, 100 * i + j);
+  boost::shared_ptr<Dem> dem(new SimpleDem(30.0));
+  MapInfo mi = test_map_info();
+  // No averaging. The raw data is linear (100 * line + sample), so the
+  // bilinear interpolation of it is exact, and the map projected value
+  // is the raw value at the Rpc image coordinate of the pixel's ground
+  // location.
+  RpcImage ri(img, rpc, dem, mi, 1);
+  // Make the map info cover the raw image so most pixels have data
+  ri.map_info_bounding_update();
+  const int nl = ri.number_line();
+  const int ns = ri.number_sample();
+  BOOST_CHECK(nl > 5 && ns > 5);
+  BOOST_CHECK(ri.has_rpc());
+  BOOST_CHECK(ri.has_map_info());
+  BOOST_CHECK(!ri.copy_needs_double());
+  BOOST_CHECK(ri.dem_ptr() == dem);
+  BOOST_CHECK(ri.raw_image_ptr() == img);
+  BOOST_CHECK_EQUAL(&ri.img_avg(), &*img);
+  BOOST_CHECK_EQUAL(ri.number_tile_line(), img->number_tile_line());
+  int nin = 0, nout = 0;
+  for(int i = 0; i < nl; i += 3)
+    for(int j = 0; j < ns; j += 3) {
+      boost::shared_ptr<GroundCoordinate> gc =
+          ri.ground_coordinate(ImageCoordinate(i, j), *dem);
+      ImageCoordinate ic = rpc.image_coordinate(*gc);
+      double expect = 0;
+      bool inside =
+          ic.line >= 0 && ic.line <= 199 && ic.sample >= 0 && ic.sample <= 99;
+      if(inside) {
+        expect = 100 * ic.line + ic.sample;
+        ++nin;
+      } else
+        ++nout;
+      BOOST_CHECK_SMALL(ri.value(i, j) - expect, 1e-4);
+      BOOST_CHECK_SMALL(ri.unchecked_read_double(i, j) - expect, 1e-4);
+      BOOST_CHECK_EQUAL(ri.unchecked_read(i, j), (int)expect);
+    }
+  // We want to be testing both the inside and outside branches
+  BOOST_CHECK(nin > 10);
+  BOOST_CHECK(nout > 10);
+  // Value at a given height
+  for(double h : {0.0, 30.0}) {
+    SimpleDem dh(h);
+    boost::shared_ptr<GroundCoordinate> gc =
+        ri.ground_coordinate(ImageCoordinate(nl / 2, ns / 2), dh);
+    ImageCoordinate ic = rpc.image_coordinate(*gc);
+    BOOST_CHECK(ic.line > 0 && ic.line < 199 && ic.sample > 0 &&
+                ic.sample < 99);
+    BOOST_CHECK_SMALL(ri.value(nl / 2, ns / 2, h) - (100 * ic.line + ic.sample),
+                      1e-4);
+  }
+  // Heights that change the answer
+  BOOST_CHECK(std::abs(ri.value(nl / 2, ns / 2, 0.0) -
+                       ri.value(nl / 2, ns / 2, 30.0)) > 1.0);
+  // read_ptr agrees with value (up to truncation)
+  blitz::Array<int, 2> d = ri.read(nl / 2 - 5, ns / 2 - 6, 10, 12);
+  int nonzero = 0;
+  for(int i = 0; i < 10; ++i)
+    for(int j = 0; j < 12; ++j) {
+      double v = ri.value(nl / 2 - 5 + i, ns / 2 - 6 + j);
+      BOOST_CHECK_SMALL(d(i, j) - v, 1.0 + 1e-6);
+      if(d(i, j) != 0)
+        ++nonzero;
+    }
+  BOOST_CHECK(nonzero > 50);
+  // Range checks
+  BOOST_CHECK_THROW(ri.value(-1, 0), Exception);
+  BOOST_CHECK_THROW(ri.value(0, ns), Exception);
+  BOOST_CHECK_THROW(ri.value(nl, 0, 10.0), Exception);
+  BOOST_CHECK_THROW(ri.read(nl - 5, 0, 10, 3), Exception);
+  // Not writeable
+  BOOST_CHECK_THROW(ri.write(0, 0, 5), Exception);
+  BOOST_CHECK_THROW(ri.write(0, 0, 5.0), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(rpc_averaged)
+{
+  Rpc rpc = test_rpc();
+  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
+  for(int i = 0; i < img->number_line(); ++i)
+    for(int j = 0; j < img->number_sample(); ++j)
+      img->write(i, j, 100 * i + j);
+  boost::shared_ptr<Dem> dem(new SimpleDem(30.0));
+  RpcImage ri(img, rpc, dem, test_map_info(), 2);
+  BOOST_CHECK_EQUAL(ri.number_tile_line(), ri.number_line());
+  BOOST_CHECK_EQUAL(ri.number_tile_sample(), ri.number_sample());
+  ri.map_info_bounding_update();
+  // Averaged image is half the size, with a full image tile
+  BOOST_CHECK_EQUAL(ri.img_avg().number_line(), 100);
+  BOOST_CHECK_EQUAL(ri.img_avg().number_sample(), 50);
+  // Average pixel (i, j) is the mean of raw pixels covering lines
+  // 2i, 2i+1 and samples 2j, 2j+1, so the mean is at raw location
+  // (2i + 0.5, 2j + 0.5). We interpolate it at (l / 2, s / 2), so we get
+  // the raw value at (l + 0.5, s + 0.5), up to the truncation to int of
+  // the average.
+  int nin = 0;
+  for(int i = 0; i < ri.number_line(); i += 3)
+    for(int j = 0; j < ri.number_sample(); j += 3) {
+      boost::shared_ptr<GroundCoordinate> gc =
+          ri.ground_coordinate(ImageCoordinate(i, j), *dem);
+      ImageCoordinate ic = rpc.image_coordinate(*gc);
+      double l = ic.line / 2;
+      double s = ic.sample / 2;
+      if(l >= 0 && l <= 99 && s >= 0 && s <= 49) {
+        ++nin;
+        BOOST_CHECK_SMALL(
+            ri.value(i, j) - (100 * (ic.line + 0.5) + (ic.sample + 0.5)), 1.0);
+      } else
+        BOOST_CHECK_EQUAL(ri.value(i, j), 0.0);
+    }
+  BOOST_CHECK(nin > 10);
+  // Default averaging comes from ratio of resolutions
+  RpcImage ri2(img, rpc, dem, test_map_info());
+  int fact = (int)round(test_map_info().resolution_meter() /
+                        rpc.resolution_meter(*dem));
+  BOOST_CHECK_EQUAL(ri2.img_avg().number_line(),
+                    fact == 1 ? 200 : (200 / fact));
+}
+
+BOOST_AUTO_TEST_CASE(rpc_bounding)
+{
+  Rpc rpc = test_rpc();
+  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
+  boost::shared_ptr<Dem> dem(new SimpleDem(30.0));
+  RpcImage ri(img, rpc, dem, test_map_info(), 1);
+  MapInfo b = ri.map_info_bounding();
+  // Every edge of the raw image should project inside the bounding map
+  // info (give or take a pixel, because of the pixel center convention).
+  for(double l : {0.0, 199.0})
+    for(double s : {0.0, 99.0}) {
+      boost::shared_ptr<GroundCoordinate> gc =
+          rpc.ground_coordinate(ImageCoordinate(l, s), *dem);
+      ImageCoordinate ic;
+      double x, y;
+      b.coordinate(*gc, x, y);
+      BOOST_CHECK(x > -1.0 && x < b.number_x_pixel() + 1.0);
+      BOOST_CHECK(y > -1.0 && y < b.number_y_pixel() + 1.0);
+    }
+  ri.map_info_bounding_update();
+  BOOST_CHECK_EQUAL(ri.number_line(), b.number_y_pixel());
+  BOOST_CHECK_EQUAL(ri.number_sample(), b.number_x_pixel());
+  BOOST_CHECK_EQUAL(ri.map_info().number_x_pixel(), b.number_x_pixel());
+  // Now that the map info bounds the image, most pixels have data
+  int nzero = 0;
+  for(int i = 0; i < ri.number_line(); ++i)
+    for(int j = 0; j < ri.number_sample(); ++j)
+      if(ri.value(i, j) == 0)
+        ++nzero;
+  BOOST_CHECK(nzero < ri.number_line() * ri.number_sample() / 2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

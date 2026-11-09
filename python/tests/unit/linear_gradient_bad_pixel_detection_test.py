@@ -157,3 +157,43 @@ def test_timing_bad_pixel_fill():
     # Don't worry about results, filling most of the image is pretty hokey and likely
     # won't work all that well
     # assert np.median(np.abs(original_data[10:16,20:31] - m.filled_image[10:16,20:31])) < 0.2
+
+
+def _gradient_image(sz):
+    original_data = np.empty((sz, sz))
+    fill_data = np.linspace(0.0, 10.0, sz)
+    for i in range(sz):
+        original_data[i, :] = fill_data + fill_data[i]
+    return original_data
+
+
+def test_python_reference_matches_cpp():
+    """The python reference implementation and the C++ code should agree."""
+    data = _gradient_image(200)
+    data[50, 60] = 40.0
+    data[120, 30] = -40.0
+    data[0, 10] = -80
+    data[-1, -1] = 80
+    det = LinearGradientBadPixelDetection(window_size=5, thresh_fact=2.5)
+    cpp = det.bad_pixel_detection(data)
+    py = det._bad_pixel_detection_python(data)
+    assert py.shape == data.shape
+    assert np.array_equal(cpp, py)
+    # And they found the pixels we planted
+    assert [50, 60] in np.argwhere(py).tolist()
+    assert [199, 199] in np.argwhere(py).tolist()
+
+
+def test_bad_pixel_detection_options():
+    data = _gradient_image(100)
+    data[40, 40] = 60.0
+    det = LinearGradientBadPixelDetection(thresh_fact=2.5, number_task=2)
+    assert det.number_task == 2
+    is_bad = det.bad_pixel_detection(data)
+    assert np.argwhere(is_bad).tolist() == [[40, 40]]
+    # A clean gradient has nothing bad
+    assert (
+        not LinearGradientBadPixelDetection()
+        .bad_pixel_detection(_gradient_image(100))
+        .any()
+    )

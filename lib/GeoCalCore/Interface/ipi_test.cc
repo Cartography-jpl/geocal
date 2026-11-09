@@ -7,6 +7,9 @@
 #include "wgs84_constant.h"
 #include "refraction_msp.h"
 #include "velocity_aberration_exact.h"
+#include "orbit_offset_correction.h"
+#include "simple_dem.h"
+#include "geocal_gsl_root.h"
 #include <cmath>
 
 using namespace GeoCal;
@@ -206,6 +209,306 @@ BOOST_AUTO_TEST_CASE(jac_test)
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_calc(2, Range::all()),
                                jac_fd(2, Range::all()), 80);
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_calc2, jac_fd2, 100);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+namespace {
+// Camera, orbit and time table used by several tests
+class IpiFixture : public GlobalFixture {
+public:
+  IpiFixture()
+  {
+    t0 = Time::parse_time("2003-01-01T11:00:00Z");
+    dt = 40.8e-3;
+    orb.reset(new KeplerOrbit);
+    SimpleCamera cam1;
+    qcam.reset(new QuaternionCamera(
+        quat_rot_z(cam1.epsilon()) * quat_rot_y(cam1.beta()) *
+            quat_rot_x(cam1.delta()),
+        cam1.number_line(0), cam1.number_sample(0), cam1.line_pitch() / 1e-3,
+        cam1.sample_pitch() / 1e-3, cam1.focal_length() / 1e-3,
+        FrameCoordinate(cam1.number_line(0) / 2.0,
+                        cam1.number_sample(0) / 2.0)));
+    // Time table covers only the middle half of the time range Ipi
+    // searches.
+    tt.reset(new ConstantSpacingTimeTable(t0 + 500 * dt, t0 + 1500 * dt, dt));
+  }
+  // Ground point seen by the camera at a given time and frame coordinate
+  boost::shared_ptr<CartesianFixed> ground_point(const Time& T,
+                                                 const FrameCoordinate& Fc)
+  {
+    CartesianInertialLookVector lv =
+        orb->ci_look_vector(T, qcam->sc_look_vector(Fc, 0));
+    return orb->position_ci(T)
+        ->reference_surface_intersect_approximate(lv)
+        ->convert_to_cf(T);
+  }
+  Time t0;
+  double dt;
+  boost::shared_ptr<Orbit> orb;
+  boost::shared_ptr<QuaternionCamera> qcam;
+  boost::shared_ptr<TimeTable> tt;
+};
+}
+
+BOOST_FIXTURE_TEST_SUITE(ipi_more, IpiFixture)
+
+BOOST_AUTO_TEST_CASE(accessors_and_print)
+{
+  Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt);
+  BOOST_CHECK(ipi.orbit() == orb);
+  BOOST_CHECK(ipi.orbit_ptr() == orb);
+  BOOST_CHECK(ipi.camera() == qcam);
+  BOOST_CHECK(ipi.camera_ptr() == qcam);
+  BOOST_CHECK(ipi.time_table() == tt);
+  BOOST_CHECK(ipi.time_table_ptr() == tt);
+  BOOST_CHECK(!ipi.refraction());
+  BOOST_CHECK(!ipi.velocity_aberration());
+  BOOST_CHECK_EQUAL(ipi.band(), 0);
+  BOOST_CHECK(fabs(ipi.min_time() - t0) < 1e-9);
+  BOOST_CHECK(fabs(ipi.max_time() - (t0 + 2000 * dt)) < 1e-9);
+  // Default values
+  BOOST_CHECK_CLOSE(ipi.local_time_window_size(), 5.0, 1e-8);
+  BOOST_CHECK_CLOSE(ipi.root_min_separation(), 30.0, 1e-8);
+  BOOST_CHECK_CLOSE(ipi.time_tolerance(), 1e-6, 1e-8);
+  BOOST_CHECK_CLOSE(ipi.max_frame_extend(), 1000.0, 1e-8);
+  // The default time table isn't a framelet, so no adjustment
+  BOOST_CHECK(!ipi.time_acquisition_adjustment());
+  ipi.time_acquisition_adjustment(true);
+  BOOST_CHECK(ipi.time_acquisition_adjustment());
+  ipi.time_acquisition_adjustment(false);
+  // Setters
+  boost::shared_ptr<Orbit> orb2(new KeplerOrbit);
+  ipi.orbit(orb2);
+  BOOST_CHECK(ipi.orbit() == orb2);
+  boost::shared_ptr<Camera> cam2(new SimpleCamera);
+  ipi.camera(cam2);
+  BOOST_CHECK(ipi.camera() == cam2);
+  boost::shared_ptr<TimeTable> tt2(new ConstantSpacingTimeTable(t0, t0 + 10));
+  ipi.time_table(tt2);
+  BOOST_CHECK(ipi.time_table() == tt2);
+  boost::shared_ptr<Refraction> ref = boost::make_shared<RefractionMsp>();
+  ipi.refraction(ref);
+  BOOST_CHECK(ipi.refraction() == ref);
+  boost::shared_ptr<VelocityAberration> vabb =
+      boost::make_shared<VelocityAberrationExact>();
+  ipi.velocity_aberration(vabb);
+  BOOST_CHECK(ipi.velocity_aberration() == vabb);
+  ipi.band(0);
+  // print, with and without time table and refraction
+  std::ostringstream os;
+  os << ipi;
+  BOOST_CHECK(os.str().find("Refraction:\n") != std::string::npos);
+  BOOST_CHECK(os.str().find("Time Table:\n") != std::string::npos);
+  Ipi ipi2(orb, qcam, 0, t0, t0 + 2000 * dt);
+  std::ostringstream os2;
+  os2 << ipi2;
+  BOOST_CHECK(os2.str().find("Time Table: None") != std::string::npos);
+  BOOST_CHECK(os2.str().find("Refraction: None") != std::string::npos);
+  BOOST_CHECK(os2.str().find("Band: 0") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(resolution_and_footprint)
+{
+  Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt);
+  // Resolution is that of the orbit data at the middle of the time range
+  double r = ipi.resolution_meter();
+  Time tmid = t0 + 1000 * dt;
+  BOOST_CHECK_CLOSE(r, orb->orbit_data(tmid)->resolution_meter(*qcam, 0), 1e-6);
+  // The camera has pixels of about 21e-6 / 0.1238 = 1.7e-4 radians
+  // seen from 700 km, which has a ground resolution of about 120 m at
+  // nadir, larger for an off nadir camera
+  BOOST_CHECK(r > 100 && r < 2000);
+  SimpleDem dem(0.0);
+  std::vector<boost::shared_ptr<GroundCoordinate>> fp = ipi.footprint(dem);
+  // First and last line of footprint, each with the same number of points
+  BOOST_CHECK(fp.size() >= 4);
+  BOOST_CHECK_EQUAL(fp.size() % 2, 0u);
+  // All of the points are on the reference surface
+  for(auto& g : fp)
+    BOOST_CHECK_SMALL(g->height_reference_surface(), 1e-3);
+  // The footprint extends along track by about 2000 lines * resolution
+  double maxd = 0;
+  for(auto& g1 : fp)
+    for(auto& g2 : fp)
+      maxd = std::max(maxd, distance(*g1, *g2));
+  BOOST_CHECK(maxd > 1000 * r);
+}
+
+BOOST_AUTO_TEST_CASE(extended_outside_time_table)
+{
+  Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt);
+  FrameCoordinate fc(0, 30);
+  // Seen 200 lines before the first line of the time table
+  Time tbefore = t0 + 300 * dt;
+  boost::shared_ptr<CartesianFixed> pt = ground_point(tbefore, fc);
+  ImageCoordinate ic;
+  bool success;
+  ipi.image_coordinate(*pt, ic, success);
+  BOOST_CHECK(!success);
+  ipi.image_coordinate_extended(*pt, ic, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(ic.line - (-200.0), 0.1);
+  BOOST_CHECK_SMALL(ic.sample - 30.0, 0.1);
+  // Seen 200 lines after the end of the time table, which has 1000 lines
+  Time tafter = t0 + 1700 * dt;
+  pt = ground_point(tafter, fc);
+  ipi.image_coordinate(*pt, ic, success);
+  BOOST_CHECK(!success);
+  ipi.image_coordinate_extended(*pt, ic, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(ic.line - 1200.0, 0.1);
+  BOOST_CHECK_SMALL(ic.sample - 30.0, 0.1);
+  // Inside the time table, extended is the same as the normal call
+  Time tin = t0 + 1000 * dt;
+  pt = ground_point(tin, fc);
+  ImageCoordinate ic2;
+  ipi.image_coordinate(*pt, ic, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(ic.line - 500.0, 0.1);
+  ipi.image_coordinate_extended(*pt, ic2, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK(ic == ic2);
+  // A point way off the side of the camera is not found, so failure
+  fc.sample = 5000;
+  pt = ground_point(tin, fc);
+  ipi.image_coordinate_extended(*pt, ic, success);
+  BOOST_CHECK(!success);
+}
+
+BOOST_AUTO_TEST_CASE(derivative_variants)
+{
+  Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt);
+  qcam->fit_epsilon(true);
+  qcam->fit_beta(true);
+  qcam->fit_delta(true);
+  qcam->fit_line_pitch(false);
+  qcam->fit_sample_pitch(false);
+  qcam->fit_focal_length(false);
+  qcam->fit_principal_point_line(false);
+  qcam->fit_principal_point_sample(false);
+  qcam->add_identity_gradient();
+  FrameCoordinate fc(0, 30);
+  bool success;
+  // All four combinations of in and out of the time table, and
+  // extended and not
+  struct Case {
+    double nline; // Line seen at, in time table lines (line 0 at line 500)
+    bool inside;
+  };
+  for(Case c : {Case{300, false}, Case{1000, true}, Case{1700, false}}) {
+    Time t = t0 + c.nline * dt;
+    boost::shared_ptr<CartesianFixed> pt = ground_point(t, fc);
+    ImageCoordinate ic;
+    ImageCoordinateWithDerivative icd;
+    // Value agrees with the non-derivative version
+    ipi.image_coordinate_extended(*pt, ic, success);
+    BOOST_CHECK(success);
+    ipi.image_coordinate_with_derivative_extended(*pt, icd, success);
+    BOOST_CHECK(success);
+    BOOST_CHECK_SMALL(icd.line.value() - ic.line, 1e-3);
+    BOOST_CHECK_SMALL(icd.sample.value() - ic.sample, 1e-3);
+    BOOST_CHECK_EQUAL(icd.line.gradient().rows(), 3);
+    // Overload with ground point derivative
+    boost::array<AutoDerivative<double>, 3> pd;
+    for(int i = 0; i < 3; ++i)
+      pd[i] = pt->position[i];
+    ImageCoordinateWithDerivative icd2;
+    ipi.image_coordinate_with_derivative_extended(*pt, pd, icd2, success);
+    BOOST_CHECK(success);
+    BOOST_CHECK_SMALL(icd2.line.value() - ic.line, 1e-3);
+    BOOST_CHECK_SMALL(icd2.sample.value() - ic.sample, 1e-3);
+    // Non-extended versions only succeed inside the time table
+    ImageCoordinateWithDerivative icd3, icd4;
+    ipi.image_coordinate_with_derivative(*pt, icd3, success);
+    BOOST_CHECK_EQUAL(success, c.inside);
+    ipi.image_coordinate_with_derivative(*pt, pd, icd4, success);
+    BOOST_CHECK_EQUAL(success, c.inside);
+    if(c.inside) {
+      BOOST_CHECK_SMALL(icd3.line.value() - ic.line, 1e-3);
+      BOOST_CHECK_SMALL(icd4.sample.value() - ic.sample, 1e-3);
+    }
+    // time_with_derivative overload agrees with time
+    Time tres;
+    FrameCoordinate fres;
+    ipi.time(*pt, tres, fres, success);
+    BOOST_CHECK(success);
+    TimeWithDerivative tresd;
+    FrameCoordinateWithDerivative fresd;
+    ipi.time_with_derivative(*pt, pd, tresd, fresd, success);
+    BOOST_CHECK(success);
+    BOOST_CHECK_SMALL(tresd.value() - tres, 1e-5);
+    BOOST_CHECK_SMALL(fresd.line.value() - fres.line, 1e-3);
+  }
+  // Failure when the point is off the side of the camera
+  fc.sample = -30;
+  boost::shared_ptr<CartesianFixed> pt = ground_point(t0 + 1000 * dt, fc);
+  ImageCoordinateWithDerivative icd;
+  boost::array<AutoDerivative<double>, 3> pd;
+  for(int i = 0; i < 3; ++i)
+    pd[i] = pt->position[i];
+  ipi.image_coordinate_with_derivative(*pt, icd, success);
+  BOOST_CHECK(!success);
+  ipi.image_coordinate_with_derivative(*pt, pd, icd, success);
+  BOOST_CHECK(!success);
+  ipi.image_coordinate_with_derivative_extended(*pt, icd, success);
+  BOOST_CHECK(success);
+}
+
+BOOST_AUTO_TEST_CASE(derivative_vs_central_difference)
+{
+  // Use a tight time tolerance so the finite difference is clean
+  Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt, boost::shared_ptr<Refraction>(),
+          boost::shared_ptr<VelocityAberration>(), 5.0, 30.0, 1e-10);
+  qcam->fit_epsilon(true);
+  qcam->fit_beta(true);
+  qcam->fit_delta(true);
+  qcam->fit_line_pitch(false);
+  qcam->fit_sample_pitch(false);
+  qcam->fit_focal_length(false);
+  qcam->fit_principal_point_line(false);
+  qcam->fit_principal_point_sample(false);
+  qcam->add_identity_gradient();
+  FrameCoordinate fc(0, 30);
+  boost::shared_ptr<CartesianFixed> pt = ground_point(t0 + 1000 * dt, fc);
+  bool success;
+  ImageCoordinateWithDerivative icd;
+  ipi.image_coordinate_with_derivative(*pt, icd, success);
+  BOOST_CHECK(success);
+  Array<double, 1> p0 = qcam->parameter_subset().copy();
+  BOOST_CHECK_EQUAL(p0.rows(), 3);
+  BOOST_CHECK_EQUAL(icd.line.gradient().rows(), 3);
+  const double step = 1e-4;
+  Array<double, 1> dl(3), ds(3);
+  for(int i = 0; i < 3; ++i) {
+    Array<double, 1> pp(p0.copy());
+    Array<double, 1> pm(p0.copy());
+    pp(i) += step;
+    pm(i) -= step;
+    ImageCoordinate icp, icm;
+    qcam->parameter_subset(pp);
+    ipi.image_coordinate(*pt, icp, success);
+    BOOST_CHECK(success);
+    qcam->parameter_subset(pm);
+    ipi.image_coordinate(*pt, icm, success);
+    BOOST_CHECK(success);
+    dl(i) = (icp.line - icm.line) / (2 * step);
+    ds(i) = (icp.sample - icm.sample) / (2 * step);
+  }
+  qcam->parameter_subset(p0);
+  // The derivative of the root is calculated using a finite difference
+  // for dline/dtime (see Ipi::time_with_derivative), so it agrees with the
+  // finite difference to about 0.2% for line and 3% of the largest
+  // sample derivative. So this is a check for gross errors, not precision.
+  double lscale = max(abs(dl));
+  double sscale = max(abs(ds));
+  BOOST_CHECK(lscale > 100);
+  BOOST_CHECK(sscale > 100);
+  for(int i = 0; i < 3; ++i) {
+    BOOST_CHECK_SMALL(icd.line.gradient()(i) - dl(i), 0.01 * lscale);
+    BOOST_CHECK_SMALL(icd.sample.gradient()(i) - ds(i), 0.03 * sscale);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

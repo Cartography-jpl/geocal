@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import seaborn as sns
+from conftest import long_test
 from fixtures.require_check import (
     require_msp,
     require_pynitf,
@@ -99,7 +100,10 @@ def test_rsm_rp(isolated_dir, rsm):
 # This doesn't actually work. I don't think we can easily modify the RSM,
 # this pretty much needs to go through C++. But for now leave this in place
 # in case we need to come back to this.
-@pytest.mark.skip
+@pytest.mark.xfail(
+    strict=True,
+    reason="Known limitation: RSM TREs are regenerated from the Rsm object when writing, so edits to the TRE are lost",
+)
 @require_pynitf
 def test_modify_rsm_tre(isolated_dir, rsm):
     """We can modify the format/content of TREs in pynitf in a number
@@ -582,8 +586,9 @@ def test_rsm_grid(isolated_dir, rsm_g):
     print(f2)
 
 
-# Not working yet, we'll come back to this
-@pytest.mark.skip
+# Not working yet, we'll come back to this. Needs MSP, so can't be verified on
+# machines without it.
+@pytest.mark.xfail(reason="Known not to work with MSP (not yet investigated)")
 @require_msp
 @require_pynitf
 def test_rsm_grid_with_msp(isolated_dir, rsm_g):
@@ -629,7 +634,9 @@ def test_rsm_ms_rp(isolated_dir, rsm_ms_rp):
 # for this with fewer poles.
 
 
-@pytest.mark.skip
+@pytest.mark.xfail(
+    reason="Known to fail with MSP, needs fewer poles (see comment). Not verified, needs MSP"
+)
 @require_msp
 @require_pynitf
 def test_rsm_ms_rp_with_msp(isolated_dir, rsm_ms_rp_np):
@@ -655,7 +662,9 @@ def test_rsm_ms_rp_with_msp(isolated_dir, rsm_ms_rp_np):
 
 # Note, this is too large. I think we aren't doing the grid interpolation
 # correctly. We'll need to look into this
-@pytest.mark.skip
+@pytest.mark.xfail(
+    reason="Known to fail with MSP, difference is too large (see comment). Not verified, needs MSP"
+)
 @require_msp
 @require_pynitf
 def test_rsm_rp_cgrid_with_msp(isolated_dir, rsm_rp_cgrid):
@@ -1338,7 +1347,9 @@ def test_rsm_sample_file_c(isolated_dir, rsm_sample_data):
 
 
 # Doesn't work yet
-@pytest.mark.skip
+@pytest.mark.xfail(
+    reason="Known not to work yet, generated TREs differ from the sample file (not yet investigated)"
+)
 @require_pynitf
 def test_rsm_sample_file_e(isolated_dir, rsm_sample_data):
     """Test that we can generate the same TREs as we read."""
@@ -1560,7 +1571,7 @@ def test_bowtie_poly(isolated_dir, igc_staring2):
 
 # Currently a bit slow, so skip. We'll likely speed this up or otherwise
 # modify this
-@pytest.mark.skip
+@long_test
 @require_msp
 @require_pynitf
 def test_bowtie_multi_poly(isolated_dir, igc_staring2):

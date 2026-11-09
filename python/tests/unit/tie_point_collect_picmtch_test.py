@@ -60,7 +60,10 @@ def test_tp_picmtch(isolated_dir, stereo_unit_test_data):
 # probably go away. We depend on a specific run, including the ibis file
 # output. So this is something where the data will likely disappear. But
 # leave this code in place so we have a record of the testing we did.
-@pytest.mark.skip
+@pytest.mark.skipif(
+    not os.path.exists("/home/smyth/Local/MiplMarsTest/run/ctx1_full_6m.img"),
+    reason="need the development run /home/smyth/Local/MiplMarsTest/run to run",
+)
 @require_vicarb
 @require_vicar_gdalplugin
 @require_vicar

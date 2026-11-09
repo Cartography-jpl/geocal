@@ -77,7 +77,9 @@ def test_show_image():
 # the afids data area at some point.
 # This takes about 2 minutes to run. This isn't that long, but is a bit too
 # long for a unit test. So normally skip this.
-@pytest.mark.skip
+@pytest.mark.skip(
+    reason="Takes about 2 minutes and needs geocal_test_data (/data/geocal_test_data), so can't be verified on machines without it; the parallel part is noted as not working"
+)
 @require_serialize
 def test_fm(geocal_test_igc, geocal_test_data):
     """Test tiepoint generation using feature matching."""

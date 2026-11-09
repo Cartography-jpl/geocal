@@ -1,6 +1,6 @@
 import os
 
-import pytest
+from conftest import manual
 from fixtures.require_check import require_isis, require_mars_spice, require_spice
 
 from geocal import (
@@ -51,9 +51,8 @@ def test_ctx1_camera():
     print(ctx_camera())
 
 
-@pytest.mark.skip(
-    reason="One time creation of the ISIS NAC comparison files, requires LRO data in /raid28"
-)
+# One time creation of the ISIS NAC comparison files, requires LRO data in /raid28
+@manual
 @require_spice
 @require_isis
 def test_create_nac(unit_test_data):

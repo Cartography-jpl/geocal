@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from conftest import long_test
 
@@ -6,8 +8,9 @@ from geocal import ImageCoordinate, Planetocentric, isis_to_igc, pds_to_isis
 
 # Needs ISIS and Mars data. The original had a hard coded path to a ctx.cub
 # file used while developing, so this needs to be cleaned up before it can run.
-@pytest.mark.skip(
-    reason="Hard coded development ctx.cub path and requires ISIS, needs cleanup"
+@pytest.mark.skipif(
+    not os.path.exists("/home/smyth/Local/geocal-repo/python/ctx.cub"),
+    reason="needs the hard coded development ISIS cube /home/smyth/Local/geocal-repo/python/ctx.cub",
 )
 @long_test
 def test_ctx_isis_igc(mars_test_data, isolated_dir):

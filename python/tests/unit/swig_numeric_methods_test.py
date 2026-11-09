@@ -3,7 +3,7 @@
 # doesn't reach.
 import numpy as np
 import pytest
-from swig_smoke_table import mk_camera, mk_igc, mk_time
+from swig_smoke_table import mk_camera, mk_igc, mk_time, mk_time_table
 
 import geocal
 from geocal import (
@@ -12,8 +12,10 @@ from geocal import (
 from geocal import (
     FrameCoordinate,
     Geodetic,
+    ImageCoordinate,
     KeplerOrbit,
     ScLookVector,
+    SimpleDem,
 )
 
 
@@ -220,3 +222,90 @@ def test_ogr_coordinate():
     assert w2 is not None
     with pytest.raises(RuntimeError):
         geocal.OgrWrapper.from_proj4("this is not proj4")
+
+
+# ---------------------------------------------------------------------
+# IgcCollection, Ipi
+# ---------------------------------------------------------------------
+def test_igc_collection_methods():
+    igc1, igc2 = mk_igc(), mk_igc()
+    col = geocal.IgcArray([igc1, igc2])
+    ic = ImageCoordinate(50, 60)
+    assert col.number_image == 2
+    assert col.subset([1]).number_image == 1
+    assert col.subset(geocal.vector_int([0, 1])).number_image == 2
+    g = col.image_ground_connection(1)
+    assert g.number_line == igc2.number_line
+    gp = col.ground_coordinate_dem(0, ic, SimpleDem())
+    assert geocal.distance(gp, igc1.ground_coordinate_dem(ic, SimpleDem())) < 1e-6
+    cf = geocal.Ecr(gp)
+    assert col.image_coordinate_jac_parm(0, cf).shape == (2, 0)
+    assert col.image_coordinate_jac_parm_fd(0, cf, np.zeros(0)).shape == (2, 0)
+    jac = col.image_coordinate_jac_cf_fd(1, cf, 1.0)
+    assert jac == pytest.approx(igc2.image_coordinate_jac_cf_fd(cf, 1.0))
+    assert isinstance(col.desc(), str)
+    with pytest.raises(RuntimeError):
+        col.image_ground_connection(5)
+
+
+def test_ipi_methods():
+    igc = mk_igc()
+    ipi = igc.ipi
+    gp = igc.ground_coordinate(ImageCoordinate(50, 60))
+    fp = ipi.footprint(SimpleDem())
+    # Corners of both ends of the image, at the DEM height
+    assert len(fp) == 8
+    for g in fp:
+        assert abs(geocal.Geodetic(g).height_reference_surface) < 1e-3
+    t, fc, ok = ipi.time(gp)
+    assert ok
+    # The time is that of line 50, and the frame coordinate has the sample
+    # The time is the time table's time for the image line
+    ic0 = igc.image_coordinate(gp)
+    tt_time = mk_time_table().time(ic0)[0]
+    assert t - tt_time == pytest.approx(0.0, abs=1e-6)
+    ic = igc.image_coordinate(gp)
+    assert fc.sample == pytest.approx(ic.sample, abs=1e-3)
+    td, fcd, okd = ipi.time_with_derivative(gp)
+    assert okd
+    assert td.value - t == pytest.approx(0.0, abs=1e-7)
+    assert fcd.sample.value == pytest.approx(fc.sample, abs=1e-6)
+
+
+# ---------------------------------------------------------------------
+# Geometric tie points and models
+# ---------------------------------------------------------------------
+def test_geometric_tie_points_and_model():
+    gtp = geocal.GeometricTiePoints()
+    assert gtp.number_point == 0
+    # Resampled (line, sample) -> original, which is shifted by (2, 3)
+    for line in range(0, 40, 10):
+        for samp in range(0, 40, 10):
+            gtp.add_point(
+                ImageCoordinate(line, samp), ImageCoordinate(line + 2, samp + 3)
+            )
+    assert gtp.number_point == 16
+    gtp.remove_point(0)
+    assert gtp.number_point == 15
+    gtp.start_replacing()
+    gtp.add_point(ImageCoordinate(5, 5), ImageCoordinate(7, 8))
+    assert gtp.number_point >= 1
+    # A model fit to pure shifts reproduces the shift
+    gtp2 = geocal.GeometricTiePoints()
+    for line in range(0, 40, 10):
+        for samp in range(0, 40, 10):
+            gtp2.add_point(
+                ImageCoordinate(line, samp), ImageCoordinate(line + 2, samp + 3)
+            )
+    qm = geocal.QuadraticGeometricModel(gtp2, 4)
+    qm.fit_transformation(gtp2)
+    for line, samp in ((5.5, 6.5), (33.0, 12.0)):
+        o = qm.original_image_coordinate(ImageCoordinate(line, samp))
+        assert (o.line, o.sample) == pytest.approx((line + 2, samp + 3), abs=1e-6)
+        r = qm.resampled_image_coordinate(ImageCoordinate(line + 2, samp + 3))
+        assert (r.line, r.sample) == pytest.approx((line, samp), abs=1e-6)
+    # Base class entry points
+    o = geocal.GeometricModel.original_image_coordinate(qm, ImageCoordinate(5.5, 6.5))
+    assert (o.line, o.sample) == pytest.approx((7.5, 9.5), abs=1e-6)
+    r = geocal.GeometricModel.resampled_image_coordinate(qm, ImageCoordinate(7.5, 9.5))
+    assert (r.line, r.sample) == pytest.approx((5.5, 6.5), abs=1e-6)

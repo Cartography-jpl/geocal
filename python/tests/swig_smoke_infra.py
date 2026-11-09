@@ -5,8 +5,9 @@
 # package (construct, str, pickle, read properties, call methods), so the
 # same table can be used unchanged when the wrapper generator changes.
 import inspect
-from dataclasses import dataclass, field
-from typing import Any, Callable
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
 
 import geocal
 

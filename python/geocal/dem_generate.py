@@ -294,7 +294,7 @@ class DemGenerate:
             sstart = 0
             lend = self.igc1.number_line
             send = self.igc1.number_sample
-            arg = [lstart, sstart, lend, self, include_image]
+            arg = [lstart, sstart, lend, send, include_image]
         else:
             if isinstance(self.itoim, SurfaceImageToImageMatch):
                 mi = self.aoi.subset(

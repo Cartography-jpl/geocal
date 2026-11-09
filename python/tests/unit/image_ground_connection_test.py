@@ -1,3 +1,4 @@
+import os
 import pickle
 
 import numpy.testing as npt
@@ -11,6 +12,7 @@ from geocal import (
     SimpleDem,
     VicarImageGroundConnection,
     VicarLiteRasterImage,
+    distance,
     have_shape_file,
 )
 
@@ -118,3 +120,68 @@ def test_gsd(stereo_unit_test_data):
     assert gsd_row == pytest.approx(0.65, abs=0.01)
     assert gsd_col == pytest.approx(0.55, abs=0.01)
     assert gsd_mean == pytest.approx(0.60, abs=0.01)
+
+
+def test_vicar_igc_multi_band(stereo_unit_test_data, isolated_dir):
+    """A file name of the form base1:3.img reads multiple files as bands"""
+    src = stereo_unit_test_data / "10MAY21-1.img"
+    for i in (1, 2, 3):
+        os.symlink(src, f"band{i}.img")
+    # The pattern is base + first:last + end. Here that is "band", 1, 3, ".img"
+    igc = VicarImageGroundConnection("band1:3.img", SimpleDem())
+    assert igc.number_band == 3
+    assert igc.title == "band1:3.img"
+    single = VicarImageGroundConnection(str(src), SimpleDem())
+    # Same file in every band, so same geometry and same data
+    assert igc.number_line == single.number_line
+    assert igc.number_sample == single.number_sample
+    ic = ImageCoordinate(300, 400)
+    assert distance(igc.ground_coordinate(ic), single.ground_coordinate(ic)) < 1e-6
+    for b in range(3):
+        d = igc.image_multi_band.raster_image(b).read(300, 400, 2, 2)
+        assert (d == single.image.read(300, 400, 2, 2)).all()
+    assert VicarImageGroundConnection.is_vicar_file("band1:3.img")
+    assert VicarImageGroundConnection.is_vicar_file(str(src))
+    assert not VicarImageGroundConnection.is_vicar_file("band1:3.nothing")
+    assert not VicarImageGroundConnection.is_vicar_file("nonexistent.img")
+
+
+@require_serialize
+def test_vicar_igc_title_and_pickle(stereo_unit_test_data):
+    fname = str(stereo_unit_test_data / "10MAY21-1.img")
+    igc = VicarImageGroundConnection(fname, SimpleDem(), title="My Title")
+    assert igc.title == "My Title"
+    igc2 = VicarImageGroundConnection(fname, SimpleDem())
+    assert igc2.title == "10MAY21-1.img"
+    igc3 = pickle.loads(pickle.dumps(igc))
+    assert igc3.title == "My Title"
+    ic = ImageCoordinate(100, 200)
+    assert distance(igc.ground_coordinate(ic), igc3.ground_coordinate(ic)) < 1e-6
+
+
+def test_vicar_igc_pickle_version_check(stereo_unit_test_data):
+    from geocal.image_ground_connection import _new_from_init
+
+    with pytest.raises(RuntimeError, match="expecting a pickled object"):
+        _new_from_init(
+            VicarImageGroundConnection,
+            VicarImageGroundConnection.pickle_format_version() + 1,
+        )
+
+
+def test_vicar_igc_old_pickle_version(stereo_unit_test_data):
+    """Version 1 pickles didn't have fit_height_offset"""
+    from geocal.image_ground_connection import _new_from_init
+
+    fname = str(stereo_unit_test_data / "10MAY21-1.img")
+    igc = VicarImageGroundConnection(fname, SimpleDem())
+    igc2 = _new_from_init(
+        VicarImageGroundConnection,
+        1,
+        fname,
+        igc.dem,
+        igc.rpc,
+        igc.title,
+    )
+    ic = ImageCoordinate(100, 200)
+    assert distance(igc.ground_coordinate(ic), igc2.ground_coordinate(ic)) < 1e-6

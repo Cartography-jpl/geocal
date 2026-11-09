@@ -306,7 +306,7 @@ class TiePointCollect:
             else:
                 mi = map_info
                 if mi is None:
-                    mi = igc1.coverage(ref_image.map_info)
+                    mi = igc1.cover(ref_image.map_info)
                 self.itoim[j] = SurfaceImageToImageMatch(
                     igc1, self.ref_igc, mi, self.gcp_image_matcher, grid_spacing
                 )

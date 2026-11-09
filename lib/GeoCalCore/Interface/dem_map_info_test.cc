@@ -2,6 +2,7 @@
 #include "dem_map_info.h"
 #include "gdal_dem.h"
 #include "srtm_dem.h"
+#include "ecr.h"
 #include <boost/filesystem.hpp>
 #include <cmath>
 
@@ -20,6 +21,26 @@ public:
   }
   virtual ~DemMapInfoTest() {}
   virtual void print(std::ostream& Os) const { Os << "DemMapInfoTest\n"; }
+  virtual double elevation(int Y_index, int X_index) const
+  {
+    return 2 * Y_index + X_index;
+  }
+};
+
+// Same as DemMapInfoTest, but with the option of outside the Dem being an
+// error.
+class DemMapInfoPlane : public DemMapInfo {
+public:
+  DemMapInfoPlane(bool Outside_is_error)
+    : DemMapInfo(
+          boost::shared_ptr<Datum>(new SimpleDatum(10)),
+          MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+                  50, 60, 50 + 100, 60 + 25, 100, 25),
+          Outside_is_error)
+  {
+  }
+  virtual ~DemMapInfoPlane() {}
+  virtual void print(std::ostream& Os) const { Os << "DemMapInfoPlane\n"; }
   virtual double elevation(int Y_index, int X_index) const
   {
     return 2 * Y_index + X_index;
@@ -98,6 +119,126 @@ BOOST_AUTO_TEST_CASE(slope_aspect)
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
   }
+}
+
+BOOST_AUTO_TEST_CASE(gradient_plane)
+{
+  DemMapInfoPlane d(false);
+  double rx = d.map_info().resolution_x();
+  double ry = d.map_info().resolution_y();
+  // Elevation is 2 * y + x, so the gradient is constant in the interior
+  double dzx, dzy;
+  d.gradient(10, 20, dzx, dzy);
+  BOOST_CHECK_CLOSE(dzx, 1.0 / rx, 1e-6);
+  BOOST_CHECK_CLOSE(dzy, 2.0 / ry, 1e-6);
+  BOOST_CHECK_CLOSE(d.slope_riserun(10, 20), hypot(1.0 / rx, 2.0 / ry), 1e-6);
+  // At the left edge, the missing neighbors are filled in with the center
+  // value. Calculated by hand from the 3x3 window (see DemMapInfo::gradient)
+  // for pixel (y=5, x=0).
+  d.gradient(5, 0, dzx, dzy);
+  BOOST_CHECK_CLOSE(dzx, 0.5 / rx, 1e-6);
+  BOOST_CHECK_CLOSE(dzy, 1.5 / ry, 1e-6);
+  // Outside the Dem, gradient is 0 unless that is an error
+  d.gradient(-3, 200, dzx, dzy);
+  BOOST_CHECK_EQUAL(dzx, 0.0);
+  BOOST_CHECK_EQUAL(dzy, 0.0);
+  // The last row and column also don't have a full window
+  d.gradient(24, 10, dzx, dzy);
+  BOOST_CHECK_EQUAL(dzx, 0.0);
+  DemMapInfoPlane derr(true);
+  BOOST_CHECK(derr.outside_dem_is_error());
+  BOOST_CHECK_THROW(derr.gradient(-1, 10, dzx, dzy), Exception);
+  BOOST_CHECK_THROW(derr.gradient(10, 100, dzx, dzy), Exception);
+  // Nearest neighbor and bilinear slope and aspect agree with the
+  // gradient for a plane.
+  Geodetic g(60 + 10.0 + 0.5, 50 + 20 + 0.5, 0);
+  double slope1, aspect1, slope2, aspect2;
+  d.slope_and_aspect_nearest_neighbor(g, slope1, aspect1);
+  d.slope_and_aspect(g, slope2, aspect2);
+  BOOST_CHECK_CLOSE(slope1, d.slope_degree(10, 20), 1e-6);
+  BOOST_CHECK_CLOSE(aspect1, d.aspect(10, 20), 1e-6);
+  BOOST_CHECK_CLOSE(slope2, slope1, 1e-4);
+  BOOST_CHECK_CLOSE(aspect2, aspect1, 1e-4);
+  BOOST_CHECK(aspect1 >= 0 && aspect1 < 360);
+  // Uphill is towards +x and +y (dzx, dzy > 0), so downhill is to the
+  // "west, north" side: aspect between 270 and 360 for x east, y south.
+  // The y axis here is increasing latitude, but gradient treats it as
+  // given, so just check the quadrant from the gradient signs.
+  BOOST_CHECK(aspect1 > 270 && aspect1 < 360);
+}
+
+BOOST_AUTO_TEST_CASE(outside_dem)
+{
+  DemMapInfoPlane d(false);
+  DemMapInfoPlane derr(true);
+  Geodetic out(10, 10, 100);
+  // Outside the Dem is height 0 relative to the reference surface, i.e.
+  // -undulation relative to the datum
+  BOOST_CHECK_CLOSE(d.height_datum(static_cast<const GroundCoordinate&>(out)),
+                    -10.0, 1e-8);
+  BOOST_CHECK_CLOSE(d.height_datum(out), -10.0, 1e-8);
+  BOOST_CHECK_SMALL(d.height_reference_surface(out), 1e-8);
+  BOOST_CHECK_SMALL(
+      d.height_reference_surface(static_cast<const GroundCoordinate&>(out)),
+      1e-8);
+  BOOST_CHECK_THROW(derr.height_datum(out), Exception);
+  BOOST_CHECK_THROW(
+      derr.height_datum(static_cast<const GroundCoordinate&>(out)), Exception);
+  BOOST_CHECK_THROW(derr.height_reference_surface(out), Exception);
+  // Inside, the Geodetic and GroundCoordinate versions agree
+  Geodetic in(70.3, 100.7, 100);
+  BOOST_CHECK_CLOSE(d.height_datum(in),
+                    d.height_datum(static_cast<const GroundCoordinate&>(in)),
+                    1e-8);
+  // Bilinear interpolation of a plane is exact. y index = lat - 60 - 0.5,
+  // x index = lon - 50 - 0.5
+  BOOST_CHECK_CLOSE(d.height_datum(in),
+                    2 * (70.3 - 60 - 0.5) + (100.7 - 50 - 0.5), 1e-6);
+  // height_range, with points outside of the dem
+  double minh, maxh;
+  d.height_range(Geodetic(30, 20, 0), Geodetic(40, 30, 0), minh, maxh, 2.0);
+  BOOST_CHECK_CLOSE(minh, -2.0, 1e-8);
+  BOOST_CHECK_CLOSE(maxh, 2.0, 1e-8);
+  // With outside an error, we ignore the points outside, and if there is
+  // nothing left we get 0
+  derr.height_range(Geodetic(30, 20, 0), Geodetic(40, 30, 0), minh, maxh, 2.0);
+  BOOST_CHECK_CLOSE(minh, -2.0, 1e-8);
+  BOOST_CHECK_CLOSE(maxh, 2.0, 1e-8);
+  // Partly overlapping region: only Dem points count
+  derr.height_range(Geodetic(55, 45, 0), Geodetic(62, 53, 0), minh, maxh, 0.0);
+  BOOST_CHECK(minh >= 10.0);
+  BOOST_CHECK(maxh < 10 + 2 * 3 + 4);
+}
+
+BOOST_AUTO_TEST_CASE(dem_intersect)
+{
+  DemMapInfoPlane d(true);
+  Geodetic start(70.3, 100.7, 5000);
+  Ecr pos(start);
+  // Look straight down: towards the center of the Earth is close enough to
+  // nadir that we land on the Dem.
+  CartesianFixedLookVector lv(-pos.position[0], -pos.position[1],
+                              -pos.position[2]);
+  boost::shared_ptr<CartesianFixed> res = d.intersect(pos, lv, 1.0, 5000);
+  BOOST_CHECK(fabs(d.distance_to_surface(*res)) < 1e-2);
+  BOOST_CHECK(Geodetic(*res).height_reference_surface() > 10.0);
+  // Starting outside the Dem and looking away gives a point outside the
+  // Dem, which is an error since this one has outside_dem_is_error
+  Geodetic start2(10, 10, 5000);
+  Ecr pos2(start2);
+  CartesianFixedLookVector lv2(-pos2.position[0], -pos2.position[1],
+                               -pos2.position[2]);
+  BOOST_CHECK_THROW(d.intersect(pos2, lv2, 1.0, 5000), Exception);
+  // The error state is restored even after an exception.
+  BOOST_CHECK(d.outside_dem_is_error());
+  // But with outside_dem_is_error false, this works, hitting height 0
+  DemMapInfoPlane d2(false);
+  boost::shared_ptr<CartesianFixed> res2 = d2.intersect(pos2, lv2, 1.0, 5000);
+  BOOST_CHECK(fabs(Geodetic(*res2).height_reference_surface()) < 1e-2);
+  // surface_point is on the surface
+  boost::shared_ptr<GroundCoordinate> sp = d.surface_point(start);
+  BOOST_CHECK_CLOSE(sp->height_reference_surface(),
+                    d.height_reference_surface(start), 1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

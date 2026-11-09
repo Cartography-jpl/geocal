@@ -162,4 +162,138 @@ BOOST_AUTO_TEST_CASE(root_list)
   BOOST_CHECK_CLOSE(res[3], 5.0, 1e-4);
 }
 
+// f(x; p) = (x - p0) * (x + p1) has roots p0 and -p1. The derivative of the
+// root with respect to the parameters is known exactly (implicit
+// function theorem gives dx/dp0 = 1 for the root at p0, and dx/dp1 = -1
+// for the root at -p1).
+class QuadTest : public DFunctorWithDerivative {
+public:
+  QuadTest(double p0, double p1) : p0_(p0, 0, 2), p1_(p1, 1, 2) {}
+  virtual ~QuadTest() {}
+  virtual double operator()(const double& x) const
+  {
+    return f_with_derivative(x).value();
+  }
+  virtual AutoDerivative<double> f_with_derivative(double x) const
+  {
+    return (x - p0_) * (x + p1_);
+  }
+  virtual double df(double x) const
+  {
+    return 2 * x - p0_.value() + p1_.value();
+  }
+private:
+  AutoDerivative<double> p0_, p1_;
+};
+
+BOOST_AUTO_TEST_CASE(root_with_derivative_exact)
+{
+  QuadTest q(2.0, 3.0);
+  AutoDerivative<double> r1 = root_with_derivative(q, 0, 10);
+  BOOST_CHECK_CLOSE(r1.value(), 2.0, 1e-6);
+  BOOST_CHECK_CLOSE(r1.gradient()(0), 1.0, 1e-5);
+  BOOST_CHECK_SMALL(r1.gradient()(1), 1e-6);
+  AutoDerivative<double> r2 = root_with_derivative(q, -10, 0);
+  BOOST_CHECK_CLOSE(r2.value(), -3.0, 1e-6);
+  BOOST_CHECK_SMALL(r2.gradient()(0), 1e-6);
+  BOOST_CHECK_CLOSE(r2.gradient()(1), -1.0, 1e-5);
+}
+
+BOOST_AUTO_TEST_CASE(root_list_with_derivative)
+{
+  // Two roots in [-10, 10]: 2 and -3.
+  QuadTest q(2.0, 3.0);
+  std::vector<AutoDerivative<double>> res = GeoCal::root_list(q, -10, 10, 0.7);
+  BOOST_REQUIRE_EQUAL(res.size(), (std::vector<double>::size_type)2);
+  BOOST_CHECK_CLOSE(res[0].value(), -3.0, 1e-5);
+  BOOST_CHECK_CLOSE(res[1].value(), 2.0, 1e-5);
+  BOOST_CHECK_CLOSE(res[0].gradient()(1), -1.0, 1e-4);
+  BOOST_CHECK_CLOSE(res[1].gradient()(0), 1.0, 1e-4);
+  // Root exactly at the upper end of the range, found by the final check
+  res = GeoCal::root_list(q, -10, 2.0, 0.7);
+  BOOST_REQUIRE_EQUAL(res.size(), (std::vector<double>::size_type)2);
+  BOOST_CHECK_CLOSE(res[1].value(), 2.0, 1e-5);
+  // No roots in range
+  res = GeoCal::root_list(q, 5, 10, 0.7);
+  BOOST_CHECK_EQUAL(res.size(), (std::vector<double>::size_type)0);
+  // Bad arguments
+  BOOST_CHECK_THROW(GeoCal::root_list(q, 10, -10, 0.7), Exception);
+  BOOST_CHECK_THROW(GeoCal::root_list(q, -10, 10, 0.0), Exception);
+  BOOST_CHECK_THROW(GeoCal::root_list(q, -10, 10, -1.0), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(root_list_bad_arguments)
+{
+  Ftest f;
+  BOOST_CHECK_THROW(GeoCal::root_list(f, 7, 0, 0.25), Exception);
+  BOOST_CHECK_THROW(GeoCal::root_list(f, 0, 7, 0.0), Exception);
+  // No roots in range
+  BOOST_CHECK_EQUAL(GeoCal::root_list(f, 7, 9, 0.25).size(),
+                    (std::vector<double>::size_type)0);
+}
+
+BOOST_AUTO_TEST_CASE(root_failures)
+{
+  // Interval that doesn't bracket a root (f > 0 at both ends)
+  Test t;
+  BOOST_CHECK_THROW(root(t, -3, -2), std::exception);
+  // Tolerance that can never be met runs out of iterations
+  BOOST_CHECK_THROW(root(t, 0, 2, 0.0, 0.0), ConvergenceFailure);
+}
+
+// x^2 + 1 has no real root, in either one or two variables.
+class NoRoot : public VFunctor {
+public:
+  virtual ~NoRoot() {}
+  blitz::Array<double, 1> operator()(const blitz::Array<double, 1>& X) const
+  {
+    blitz::Array<double, 1> res(1);
+    res(0) = X(0) * X(0) + 1;
+    return res;
+  }
+};
+
+class NoRootWDer : public VFunctorWithDerivative {
+public:
+  virtual ~NoRootWDer() {}
+  blitz::Array<double, 1> operator()(const blitz::Array<double, 1>& X) const
+  {
+    blitz::Array<double, 1> res(1);
+    res(0) = X(0) * X(0) + 1;
+    return res;
+  }
+  blitz::Array<double, 2> df(const blitz::Array<double, 1>& X) const
+  {
+    blitz::Array<double, 2> res(1, 1);
+    res = 2 * X(0);
+    return res;
+  }
+};
+
+BOOST_AUTO_TEST_CASE(gsl_root_failures)
+{
+  blitz::Array<double, 1> xin(1);
+  xin = 3.0;
+  NoRoot nr;
+  BOOST_CHECK_THROW(gsl_root(nr, xin, 1e-7), ConvergenceFailure);
+  NoRootWDer nrd;
+  BOOST_CHECK_THROW(gsl_root(nrd, xin, 1e-7), ConvergenceFailure);
+}
+
+BOOST_AUTO_TEST_CASE(gsl_root_initial_unchanged)
+{
+  // The initial guess shouldn't be modified, and the two algorithms
+  // should agree.
+  RosenbrockTest r(2.0, 5.0);
+  RosenbrockTestWDer rd(2.0, 5.0);
+  blitz::Array<double, 1> xin(2);
+  xin = -3.0, 4.0;
+  blitz::Array<double, 1> res = gsl_root(r, xin, 1e-10);
+  blitz::Array<double, 1> resd = gsl_root(rd, xin, 1e-10);
+  BOOST_CHECK_CLOSE(xin(0), -3.0, 1e-10);
+  BOOST_CHECK_CLOSE(xin(1), 4.0, 1e-10);
+  BOOST_CHECK(blitz::all(fabs(res - resd) < 1e-8));
+  BOOST_CHECK(fabs(res(0) - 1) < 1e-8 && fabs(res(1) - 1) < 1e-8);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

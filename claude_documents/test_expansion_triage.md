@@ -46,6 +46,8 @@ cameras (`camera_radial_distortion_and_transform`, `glas_gfm_camera.h`), the ras
 | `lib/CartLab/worldview2_cloudmask.cc` | none | 34 lines |
 | `lib/GeoCalCore/Implementation/image_point_display.{h,cc}` | none | writes a VICAR display file; one C++ test |
 | `lib/GeoCalCore/Interface/forstner_feature_detector.cc` | 2 modules, 3 tests | 116 lines at 0% from C++; probably keep and test |
+| `lib/Msp/igc_msp.{h,cc}`, `igc_msp_test.cc` | not built at all (not in `msp.am`) | the test says "Old code, we will remove"; the Python `igc_msp.py` replaced it. **Proposed: delete** |
+| `python/bin/tiepoint_to_error` | installed by `bin.am` | Python 2 code (`print "..."`), a SyntaxError; its `--help` test is an xfail. Port or delete |
 | `lib/GeoCalCore/Implementation/eci_tod_burl.cc` | used in 2 Python tests | an alternative ECI TOD implementation; keep if it's the reference for `EciTod` |
 
 ## 2. Unconditional Python skips (target 8: none left)

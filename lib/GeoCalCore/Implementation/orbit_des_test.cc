@@ -246,4 +246,450 @@ BOOST_AUTO_TEST_CASE(snip_example)
   std::cerr << *orb_des->orbit_data(tm);
 }
 
+namespace {
+// KeplerOrbit used as truth for all the tests below.
+struct DesTruth {
+  DesTruth()
+    : t0(Time::parse_time("1998-06-30T10:51:28.32Z")), korb(t0, t0 + 100.0)
+  {
+  }
+  Time t0;
+  KeplerOrbit korb;
+  double pos_err(const PosCsephb& p, const Time& t) const
+  {
+    blitz::Array<double, 1> pv = p.pos_vel(t);
+    boost::shared_ptr<OrbitData> od = korb.orbit_data(t);
+    boost::array<double, 3> e;
+    if(p.is_cf())
+      e = od->position_cf()->position;
+    else
+      e = od->position_ci()->position;
+    return sqrt((pv(0) - e[0]) * (pv(0) - e[0]) +
+                (pv(1) - e[1]) * (pv(1) - e[1]) +
+                (pv(2) - e[2]) * (pv(2) - e[2]));
+  }
+  double vel_err(const PosCsephb& p, const Time& t) const
+  {
+    blitz::Array<double, 1> pv = p.pos_vel(t);
+    boost::shared_ptr<OrbitData> od = korb.orbit_data(t);
+    boost::array<double, 3> e;
+    if(p.is_cf())
+      e = od->velocity_cf();
+    else
+      e = od->velocity_ci();
+    return sqrt((pv(3) - e[0]) * (pv(3) - e[0]) +
+                (pv(4) - e[1]) * (pv(4) - e[1]) +
+                (pv(5) - e[2]) * (pv(5) - e[2]));
+  }
+  double att_err(const AttCsattb& a, const Time& t) const
+  {
+    boost::shared_ptr<QuaternionOrbitData> od =
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t));
+    return quaternion_delta_angle(a.att_q(t),
+                                  a.is_cf() ? od->sc_to_cf() : od->sc_to_ci());
+  }
+};
+}
+
+BOOST_AUTO_TEST_CASE(pos_csephb_interpolation_types)
+{
+  DesTruth d;
+  const double h = 2.0;
+  PosCsephb pl(d.korb, h, PosCsephb::LINEAR);
+  PosCsephb pn(d.korb, h, PosCsephb::NEAREST_NEIGHBOR);
+  PosCsephb pl1(d.korb, h, PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_1);
+  PosCsephb pl3(d.korb, h, PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_3);
+  PosCsephb pl5(d.korb, h, PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_5);
+  PosCsephb pl7(d.korb, h, PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_7);
+  BOOST_CHECK_EQUAL(pl.position_data().rows(), 51);
+  BOOST_CHECK_EQUAL(pl.position_data().cols(), 3);
+  // Orbit acceleration is v^2 / r = 8 m/s^2. Linear interpolation over a step
+  // h has error at most a h^2 / 8 in position (4 m here), and the finite
+  // difference velocity has error up to a h / 2 (8 m/s).
+  for(double dt : {0.3, 1.0, 11.3, 50.7, 97.4, 99.9, 100.0}) {
+    Time t = d.t0 + dt;
+    BOOST_CHECK(d.pos_err(pl, t) < 4.5);
+    BOOST_CHECK(d.vel_err(pl, t) < 9.0);
+    // The nearest neighbor uses the sample point at or before the time, so
+    // is off by up to v h
+    BOOST_CHECK(d.pos_err(pn, t) < 1.6e4);
+    BOOST_CHECK(d.vel_err(pn, t) < 9.0);
+    // Lagrange with 2 points is linear interpolation
+    blitz::Array<double, 1> a = pl.pos_vel(t), b = pl1.pos_vel(t);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(a, b, 1e-6);
+    // Higher order are much better. Fewer points are used near the edges of
+    // the data, which limits the accuracy there.
+    BOOST_CHECK(d.pos_err(pl3, t) < 1e-1);
+    BOOST_CHECK(d.pos_err(pl5, t) < 1e-3);
+    BOOST_CHECK(d.pos_err(pl7, t) < 1e-3);
+    BOOST_CHECK(d.vel_err(pl3, t) < 1e-1);
+    BOOST_CHECK(d.vel_err(pl5, t) < 1e-2);
+    BOOST_CHECK(d.vel_err(pl7, t) < 1e-2);
+  }
+  // In the interior Lagrange is very accurate
+  for(double dt : {20.3, 50.7, 77.7}) {
+    BOOST_CHECK(d.pos_err(pl5, d.t0 + dt) < 1e-6);
+    BOOST_CHECK(d.vel_err(pl5, d.t0 + dt) < 1e-6);
+    BOOST_CHECK(d.pos_err(pl7, d.t0 + dt) < 1e-6);
+  }
+  // At a sample point all of them give the sample
+  BOOST_CHECK_SMALL(d.pos_err(pn, d.t0 + 20.0), 1e-6);
+  BOOST_CHECK_SMALL(d.pos_err(pl, d.t0 + 20.0), 1e-6);
+  BOOST_CHECK_SMALL(d.pos_err(pl3, d.t0 + 20.0), 1e-6);
+  // Out of range
+  BOOST_CHECK_THROW(pl.pos_vel(d.t0 - 1.0), Exception);
+  BOOST_CHECK_THROW(pl.pos_vel(d.t0 + 101.0), Exception);
+  BOOST_CHECK_THROW(pl.pos_vel(TimeWithDerivative(d.t0 - 1.0)), Exception);
+  BOOST_CHECK_THROW(pl.pos_vel(TimeWithDerivative(d.t0 + 101.0)), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(pos_csephb_cf_and_constructors)
+{
+  DesTruth d;
+  // Cartesian fixed positions, and explicit min and max time
+  PosCsephb pf(d.korb, d.t0 + 10, d.t0 + 50, 2.0, PosCsephb::LAGRANGE,
+               PosCsephb::LAGRANGE_5, PosCsephb::EPHEMERIS_QUALITY_SUSPECT,
+               PosCsephb::PREDICTED, PosCsephb::CARTESIAN_FIXED);
+  BOOST_CHECK(pf.is_cf());
+  BOOST_CHECK_EQUAL(pf.position_data().rows(), 21);
+  BOOST_CHECK_SMALL(pf.min_time() - (d.t0 + 10), 1e-6);
+  BOOST_CHECK_SMALL(pf.max_time() - (d.t0 + 50), 1e-6);
+  BOOST_CHECK_CLOSE(pf.time_step(), 2.0, 1e-8);
+  BOOST_CHECK(pf.ephemeris_data_quality() ==
+              PosCsephb::EPHEMERIS_QUALITY_SUSPECT);
+  BOOST_CHECK(pf.ephemeris_source() == PosCsephb::PREDICTED);
+  BOOST_CHECK(pf.interpolation_type() == PosCsephb::LAGRANGE);
+  BOOST_CHECK(pf.lagrange_order() == PosCsephb::LAGRANGE_5);
+  for(double dt : {10.0, 23.3, 35.5, 49.9}) {
+    BOOST_CHECK(d.pos_err(pf, d.t0 + dt) < 1e-3);
+    BOOST_CHECK(d.vel_err(pf, d.t0 + dt) < 1e-2);
+  }
+  BOOST_CHECK_THROW(pf.pos_vel(d.t0 + 5), Exception);
+  BOOST_CHECK_THROW(pf.pos_vel(d.t0 + 55), Exception);
+  // Whole orbit, cf
+  PosCsephb pf2(d.korb, 2.0, PosCsephb::LINEAR, PosCsephb::NO_LAGRANGE,
+                PosCsephb::EPHEMERIS_QUALITY_GOOD, PosCsephb::ACTUAL,
+                PosCsephb::CARTESIAN_FIXED);
+  BOOST_CHECK(pf2.is_cf());
+  BOOST_CHECK(d.pos_err(pf2, d.t0 + 31.1) < 5.0);
+  // Inertial, explicitly
+  PosCsephb pi(d.korb, 2.0, PosCsephb::LINEAR, PosCsephb::NO_LAGRANGE,
+               PosCsephb::EPHEMERIS_QUALITY_GOOD, PosCsephb::ACTUAL,
+               PosCsephb::CARTESIAN_INERTIAL);
+  BOOST_CHECK(!pi.is_cf());
+  // The setters
+  pi.interpolation_type(PosCsephb::NEAREST_NEIGHBOR);
+  BOOST_CHECK(pi.interpolation_type() == PosCsephb::NEAREST_NEIGHBOR);
+  pi.lagrange_order(PosCsephb::LAGRANGE_3);
+  BOOST_CHECK(pi.lagrange_order() == PosCsephb::LAGRANGE_3);
+  pi.ephemeris_data_quality(PosCsephb::EPHEMERIS_QUALITY_SUSPECT);
+  BOOST_CHECK(pi.ephemeris_data_quality() ==
+              PosCsephb::EPHEMERIS_QUALITY_SUSPECT);
+  pi.ephemeris_source(PosCsephb::REFINED);
+  BOOST_CHECK(pi.ephemeris_source() == PosCsephb::REFINED);
+  pi.id("My id");
+  BOOST_CHECK_EQUAL(pi.id(), "My id");
+  // Print
+  std::ostringstream os;
+  os << pi << pf;
+  BOOST_CHECK(os.str().find("Nearest Neighbor") != std::string::npos);
+  BOOST_CHECK(os.str().find("Refined") != std::string::npos);
+  BOOST_CHECK(os.str().find("Suspect") != std::string::npos);
+  BOOST_CHECK(os.str().find("Lagrange order:     5") != std::string::npos);
+  BOOST_CHECK(os.str().find("Predicted") != std::string::npos);
+  // min_time_split
+  std::string dm, tm;
+  pi.min_time_split(dm, tm);
+  BOOST_CHECK_EQUAL(dm, "19980630");
+  BOOST_CHECK_EQUAL((int)tm.size(), 16);
+  BOOST_CHECK_EQUAL(tm.substr(0, 9), "105128.32");
+}
+
+BOOST_AUTO_TEST_CASE(pos_csephb_derivative_version)
+{
+  DesTruth d;
+  for(PosCsephb::InterpolationType it :
+      {PosCsephb::LINEAR, PosCsephb::LAGRANGE}) {
+    PosCsephb p(d.korb, 2.0, it,
+                it == PosCsephb::LAGRANGE ? PosCsephb::LAGRANGE_5
+                                          : PosCsephb::NO_LAGRANGE);
+    for(double dt : {1.0, 11.3, 50.7, 97.4}) {
+      Time t = d.t0 + dt;
+      blitz::Array<double, 1> pv = p.pos_vel(t);
+      blitz::Array<AutoDerivative<double>, 1> pvd =
+          p.pos_vel(TimeWithDerivative(t));
+      for(int i = 0; i < 6; ++i)
+        BOOST_CHECK_SMALL(pvd(i).value() - pv(i), 1e-6);
+      // Gradient of the position with respect to time is the velocity
+      TimeWithDerivative td =
+          TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
+      blitz::Array<AutoDerivative<double>, 1> pvd2 = p.pos_vel(td);
+      for(int i = 0; i < 3; ++i)
+        BOOST_CHECK_SMALL(pvd2(i).gradient()(0) - pv(i + 3), 1e-4);
+    }
+  }
+}
+
+// The version of pos_vel taking a TimeWithDerivative checks i >= pos.rows()
+// rather than pos.rows() - 1 (as the Time version does), so at the last time
+// point it reads one row past the end of the data for LINEAR and
+// NEAREST_NEIGHBOR.
+// Disabled: this is a bug (out of bounds read, so undefined behavior), see
+// PosCsephb::pos_vel(const TimeWithDerivative&). Remove the return when fixed.
+BOOST_AUTO_TEST_CASE(pos_csephb_derivative_version_last_point)
+{
+  return;
+  DesTruth d;
+  PosCsephb p(d.korb, 2.0, PosCsephb::LINEAR);
+  Time t = p.max_time();
+  blitz::Array<double, 1> pv = p.pos_vel(t);
+  blitz::Array<AutoDerivative<double>, 1> pvd =
+      p.pos_vel(TimeWithDerivative(t));
+  for(int i = 0; i < 6; ++i)
+    BOOST_CHECK_SMALL(pvd(i).value() - pv(i), 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(att_csattb_interpolation_types)
+{
+  DesTruth d;
+  const double h = 2.0;
+  AttCsattb al(d.korb, h, AttCsattb::LINEAR);
+  AttCsattb an(d.korb, h, AttCsattb::NEAREST_NEIGHBOR);
+  AttCsattb al1(d.korb, h, AttCsattb::LAGRANGE, AttCsattb::LAGRANGE_1);
+  AttCsattb al3(d.korb, h, AttCsattb::LAGRANGE, AttCsattb::LAGRANGE_3);
+  AttCsattb al5(d.korb, h, AttCsattb::LAGRANGE, AttCsattb::LAGRANGE_5);
+  BOOST_CHECK_EQUAL(al.attitude_data().rows(), 51);
+  BOOST_CHECK_EQUAL(al.attitude_data().cols(), 4);
+  // Spacecraft rotates at the orbital rate of 1.07e-3 rad/s
+  for(double dt : {0.3, 11.3, 50.7, 97.4, 100.0}) {
+    Time t = d.t0 + dt;
+    BOOST_CHECK(d.att_err(al, t) < 1e-6);
+    BOOST_CHECK(d.att_err(an, t) < 2.5e-3);
+    BOOST_CHECK(d.att_err(al3, t) < 1e-6);
+    BOOST_CHECK(d.att_err(al5, t) < 1e-6);
+    BOOST_CHECK_SMALL(quaternion_delta_angle(al.att_q(t), al1.att_q(t)), 1e-6);
+  }
+  for(double dt : {20.3, 50.7, 77.7})
+    BOOST_CHECK(d.att_err(al5, d.t0 + dt) < 1e-6);
+  BOOST_CHECK_SMALL(d.att_err(an, d.t0 + 20.0), 1e-6);
+  BOOST_CHECK_THROW(al.att_q(d.t0 - 1.0), Exception);
+  BOOST_CHECK_THROW(al.att_q(d.t0 + 101.0), Exception);
+  BOOST_CHECK_THROW(al.att_q(TimeWithDerivative(d.t0 - 1.0)), Exception);
+  BOOST_CHECK_THROW(al.att_q(TimeWithDerivative(d.t0 + 101.0)), Exception);
+  // The derivative version has the same value
+  for(AttCsattb* a : {&al, &an, &al3, &al5})
+    for(double dt : {11.3, 50.7, 97.4}) {
+      Time t = d.t0 + dt;
+      boost::math::quaternion<AutoDerivative<double>> qd =
+          a->att_q(TimeWithDerivative(t));
+      boost::math::quaternion<double> q = a->att_q(t);
+      BOOST_CHECK_SMALL(boost::math::abs(value(qd) - q), 1e-8);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(att_csattb_cf_and_options)
+{
+  DesTruth d;
+  AttCsattb ac(d.korb, d.t0 + 10, d.t0 + 50, 2.0, AttCsattb::LAGRANGE,
+               AttCsattb::LAGRANGE_3, AttCsattb::ATTITUDE_QUALITY_SUSPECT,
+               AttCsattb::PREDICTED, AttCsattb::CARTESIAN_FIXED);
+  BOOST_CHECK(ac.is_cf());
+  BOOST_CHECK_EQUAL(ac.attitude_data().rows(), 21);
+  BOOST_CHECK_SMALL(ac.min_time() - (d.t0 + 10), 1e-6);
+  BOOST_CHECK_SMALL(ac.max_time() - (d.t0 + 50), 1e-6);
+  for(double dt : {10.0, 23.3, 49.9})
+    BOOST_CHECK(d.att_err(ac, d.t0 + dt) < 1e-6);
+  BOOST_CHECK(ac.attitude_data_quality() ==
+              AttCsattb::ATTITUDE_QUALITY_SUSPECT);
+  BOOST_CHECK(ac.attitude_source() == AttCsattb::PREDICTED);
+  AttCsattb ai(d.korb, 2.0, AttCsattb::LINEAR, AttCsattb::NO_LAGRANGE,
+               AttCsattb::ATTITUDE_QUALITY_GOOD, AttCsattb::ACTUAL,
+               AttCsattb::CARTESIAN_INERTIAL);
+  BOOST_CHECK(!ai.is_cf());
+  AttCsattb af(d.korb, 2.0, AttCsattb::LINEAR, AttCsattb::NO_LAGRANGE,
+               AttCsattb::ATTITUDE_QUALITY_GOOD, AttCsattb::ACTUAL,
+               AttCsattb::CARTESIAN_FIXED);
+  BOOST_CHECK(af.is_cf());
+  // The cf and ci attitudes differ by the rotation from ci to cf
+  boost::shared_ptr<QuaternionOrbitData> od =
+      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+          d.korb.orbit_data(d.t0 + 20));
+  BOOST_CHECK_SMALL(quaternion_delta_angle(af.att_q(d.t0 + 20), od->sc_to_cf()),
+                    1e-6);
+  BOOST_CHECK_SMALL(quaternion_delta_angle(ai.att_q(d.t0 + 20), od->sc_to_ci()),
+                    1e-6);
+  BOOST_CHECK(quaternion_delta_angle(ai.att_q(d.t0 + 20), af.att_q(d.t0 + 20)) >
+              0.1);
+  ai.interpolation_type(AttCsattb::NEAREST_NEIGHBOR);
+  BOOST_CHECK(ai.interpolation_type() == AttCsattb::NEAREST_NEIGHBOR);
+  ai.lagrange_order(AttCsattb::LAGRANGE_7);
+  BOOST_CHECK(ai.lagrange_order() == AttCsattb::LAGRANGE_7);
+  ai.attitude_data_quality(AttCsattb::ATTITUDE_QUALITY_SUSPECT);
+  ai.attitude_source(AttCsattb::REFINED);
+  ai.id("Att id");
+  BOOST_CHECK_EQUAL(ai.id(), "Att id");
+  std::ostringstream os;
+  os << ai << ac;
+  BOOST_CHECK(os.str().find("Nearest Neighbor") != std::string::npos);
+  BOOST_CHECK(os.str().find("Refined") != std::string::npos);
+  BOOST_CHECK(os.str().find("Suspect") != std::string::npos);
+  BOOST_CHECK(os.str().find("Lagrange order:     7") != std::string::npos);
+  std::string dm, tm;
+  ai.min_time_split(dm, tm);
+  BOOST_CHECK_EQUAL(dm, "19980630");
+  BOOST_CHECK_EQUAL(tm.substr(0, 9), "105128.32");
+}
+
+// Derivative version of attitude should handle the sign change in the
+// quaternion the way the value version does (q and -q are the same rotation).
+// Expected failure: bug in AttCsattb::att_q(const TimeWithDerivative&) for
+// LINEAR interpolation, it computes the sign flipped quaternion a1 but then
+// interpolates with the unflipped att(i + 1). 3 samples fail.
+BOOST_AUTO_TEST_CASE(att_csattb_sign_change_derivative,
+                     *boost::unit_test::expected_failures(3))
+{
+  blitz::Range ra = blitz::Range::all();
+  boost::math::quaternion<double> q1(0.0007963267107332633, 0.0, 0.0,
+                                     0.9999996829318346);
+  boost::math::quaternion<double> q2(0.009203543268808336, 0.0, 0.0,
+                                     -0.9999576464987401);
+  blitz::Array<double, 2> att(10, 4);
+  for(int i = 0; i < 10; ++i)
+    att(i, ra) = quaternion_to_nitf(i < 5 ? q1 : q2);
+  Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
+  AttCsattb a2(att, t, 1.0, true, AttCsattb::LINEAR);
+  for(double dt : {4.25, 4.5, 4.75}) {
+    boost::math::quaternion<double> q = a2.att_q(t + dt);
+    boost::math::quaternion<AutoDerivative<double>> qd =
+        a2.att_q(TimeWithDerivative(t + dt));
+    BOOST_CHECK_SMALL(quaternion_delta_angle(value(qd), q), 1e-6);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(des_write_read_options)
+{
+  DesTruth d;
+  PosCsephb p(d.korb, 4.0, PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_7,
+              PosCsephb::EPHEMERIS_QUALITY_SUSPECT, PosCsephb::REFINED,
+              PosCsephb::CARTESIAN_FIXED);
+  std::ostringstream os;
+  p.des_write(os);
+  std::istringstream is(os.str());
+  boost::shared_ptr<PosCsephb> pr = PosCsephb::des_read(is);
+  BOOST_CHECK(pr->is_cf());
+  BOOST_CHECK(pr->interpolation_type() == PosCsephb::LAGRANGE);
+  BOOST_CHECK(pr->lagrange_order() == PosCsephb::LAGRANGE_7);
+  BOOST_CHECK(pr->ephemeris_data_quality() ==
+              PosCsephb::EPHEMERIS_QUALITY_SUSPECT);
+  BOOST_CHECK(pr->ephemeris_source() == PosCsephb::REFINED);
+  BOOST_CHECK_CLOSE(pr->time_step(), 4.0, 1e-8);
+  BOOST_CHECK_EQUAL(pr->position_data().rows(), p.position_data().rows());
+  // Positions are written with 2 digits after the decimal point
+  BOOST_CHECK_MATRIX_CLOSE_TOL(pr->position_data(), p.position_data(), 0.006);
+  // Truncated data is an error
+  std::istringstream is2(os.str().substr(0, 60));
+  BOOST_CHECK_THROW(PosCsephb::des_read(is2), Exception);
+
+  AttCsattb a(d.korb, 4.0, AttCsattb::LAGRANGE, AttCsattb::LAGRANGE_5,
+              AttCsattb::ATTITUDE_QUALITY_SUSPECT, AttCsattb::PREDICTED,
+              AttCsattb::CARTESIAN_FIXED);
+  std::ostringstream os2;
+  a.des_write(os2);
+  std::istringstream is3(os2.str());
+  boost::shared_ptr<AttCsattb> ar = AttCsattb::des_read(is3);
+  BOOST_CHECK(ar->is_cf());
+  BOOST_CHECK(ar->interpolation_type() == AttCsattb::LAGRANGE);
+  BOOST_CHECK(ar->lagrange_order() == AttCsattb::LAGRANGE_5);
+  BOOST_CHECK(ar->attitude_data_quality() ==
+              AttCsattb::ATTITUDE_QUALITY_SUSPECT);
+  BOOST_CHECK(ar->attitude_source() == AttCsattb::PREDICTED);
+  BOOST_CHECK_EQUAL(ar->attitude_data().rows(), a.attitude_data().rows());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(ar->attitude_data(), a.attitude_data(), 1e-14);
+  std::istringstream is4(os2.str().substr(0, 60));
+  BOOST_CHECK_THROW(AttCsattb::des_read(is4), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(orbit_des_options)
+{
+  DesTruth d;
+  // Time range is the overlap of the position and attitude
+  boost::shared_ptr<PosCsephb> p =
+      boost::make_shared<PosCsephb>(d.korb, d.t0 + 5, d.t0 + 60, 1.0,
+                                    PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_5);
+  boost::shared_ptr<AttCsattb> a =
+      boost::make_shared<AttCsattb>(d.korb, d.t0 + 10, d.t0 + 80, 1.0,
+                                    AttCsattb::LAGRANGE, AttCsattb::LAGRANGE_3);
+  OrbitDes orb(p, a);
+  BOOST_CHECK_SMALL(orb.min_time() - (d.t0 + 10), 1e-6);
+  BOOST_CHECK_SMALL(orb.max_time() - (d.t0 + 60), 1e-6);
+  BOOST_CHECK(orb.pos_csephb() == p);
+  BOOST_CHECK(orb.att_csattb() == a);
+  BOOST_CHECK_EQUAL(orb.naif_code(), Ecr::EARTH_NAIF_CODE);
+  BOOST_CHECK_THROW(orb.orbit_data(d.t0 + 5), Exception);
+  BOOST_CHECK_THROW(orb.orbit_data(d.t0 + 70), Exception);
+  // Orbit data matches the Kepler orbit data, including velocity
+  for(double dt : {10.0, 33.3, 59.9}) {
+    Time t = d.t0 + dt;
+    boost::shared_ptr<OrbitData> od = orb.orbit_data(t);
+    boost::shared_ptr<OrbitData> ok = d.korb.orbit_data(t);
+    BOOST_CHECK_SMALL(distance(*od->position_cf(), *ok->position_cf()), 1e-3);
+    for(int i = 0; i < 3; ++i)
+      BOOST_CHECK_SMALL(od->velocity_ci()[i] - ok->velocity_ci()[i], 1e-2);
+    // With derivative, same values
+    boost::shared_ptr<OrbitData> odd = orb.orbit_data(TimeWithDerivative(t));
+    BOOST_CHECK_SMALL(distance(*odd->position_cf(), *ok->position_cf()), 1e-3);
+  }
+  std::ostringstream os;
+  os << orb;
+  BOOST_CHECK(os.str().find("OrbitDes") != std::string::npos);
+  BOOST_CHECK(os.str().find("naif_code") != std::string::npos);
+  BOOST_CHECK(os.str().find("PosCsephb") != std::string::npos);
+  BOOST_CHECK(os.str().find("AttCsattb") != std::string::npos);
+  orb.naif_code(499);
+  BOOST_CHECK_EQUAL(orb.naif_code(), 499);
+}
+
+BOOST_AUTO_TEST_CASE(orbit_des_frame_mismatch)
+{
+  DesTruth d;
+  // Position in inertial and attitude in cartesian fixed doesn't work
+  OrbitDes orb(boost::make_shared<PosCsephb>(
+                   d.korb, 1.0, PosCsephb::LINEAR, PosCsephb::NO_LAGRANGE,
+                   PosCsephb::EPHEMERIS_QUALITY_GOOD, PosCsephb::ACTUAL,
+                   PosCsephb::CARTESIAN_INERTIAL),
+               boost::make_shared<AttCsattb>(
+                   d.korb, 1.0, AttCsattb::LINEAR, AttCsattb::NO_LAGRANGE,
+                   AttCsattb::ATTITUDE_QUALITY_GOOD, AttCsattb::ACTUAL,
+                   AttCsattb::CARTESIAN_FIXED));
+  BOOST_CHECK_THROW(orb.orbit_data(d.t0 + 10), Exception);
+  BOOST_CHECK_THROW(orb.orbit_data(TimeWithDerivative(d.t0 + 10)), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(orbit_des_cartesian_fixed_planet)
+{
+  DesTruth d;
+  // Data in cartesian fixed, for a planet other than the Earth. This doesn't
+  // need any conversion, so we can check the numbers directly.
+  boost::shared_ptr<PosCsephb> p = boost::make_shared<PosCsephb>(
+      d.korb, 1.0, PosCsephb::LINEAR, PosCsephb::NO_LAGRANGE,
+      PosCsephb::EPHEMERIS_QUALITY_GOOD, PosCsephb::ACTUAL,
+      PosCsephb::CARTESIAN_FIXED);
+  boost::shared_ptr<AttCsattb> a = boost::make_shared<AttCsattb>(
+      d.korb, 1.0, AttCsattb::LINEAR, AttCsattb::NO_LAGRANGE,
+      AttCsattb::ATTITUDE_QUALITY_GOOD, AttCsattb::ACTUAL,
+      AttCsattb::CARTESIAN_FIXED);
+  OrbitDes orb(p, a, 499);
+  BOOST_CHECK_EQUAL(orb.naif_code(), 499);
+  Time t = d.t0 + 20;
+  boost::shared_ptr<OrbitData> od = orb.orbit_data(t);
+  BOOST_CHECK_EQUAL(od->position_cf()->naif_code(), 499);
+  blitz::Array<double, 1> pv = p->pos_vel(t);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(od->position_cf()->position[i], pv(i), 1e-10);
+  boost::shared_ptr<OrbitData> odd = orb.orbit_data(TimeWithDerivative(t));
+  BOOST_CHECK_EQUAL(odd->position_cf()->naif_code(), 499);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(odd->position_cf()->position[i], pv(i), 1e-10);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -5,6 +5,7 @@
 #include "simple_dem.h"
 #include "memory_raster_image.h"
 #include "ecr.h"
+#include "geocal_config.h"
 #ifdef HAVE_HDF5
 #include "hdf_orbit.h"
 #endif

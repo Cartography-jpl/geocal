@@ -1,10 +1,16 @@
 #include "unit_test_support.h"
+#include "geocal_config.h"
 #ifdef HAVE_HDF5
 #include "hdf_orbit.h"
 #endif
 #include "eci_tod.h"
 #include "orbit_offset_correction.h"
 #include "geocal_quaternion.h"
+#include "aircraft_orbit_data.h"
+#include "orbit_quaternion_list.h"
+#include "geodetic.h"
+#include "constant.h"
+#include "wgs84_constant.h"
 using namespace GeoCal;
 using namespace blitz;
 
@@ -243,6 +249,449 @@ BOOST_AUTO_TEST_CASE(parameter_wrong_size)
   parm2 = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12;
   BOOST_CHECK_THROW(orb->parameter(parm2), Exception);
   BOOST_CHECK_EQUAL(orb->parameter().rows(), 9);
+}
+
+// The tests below don't need HDF5. They use a KeplerOrbit (position
+// correction in CartesianInertial) and a short orbit made of
+// AircraftOrbitData (position correction in CartesianFixed).
+
+namespace {
+Time kepler_time()
+{
+  return Time::time_pgs(173357492.32 + 3600);
+}
+boost::shared_ptr<Orbit> kepler_orbit()
+{
+  return boost::make_shared<KeplerOrbit>(kepler_time() - 1000,
+                                         kepler_time() + 1000);
+}
+
+boost::shared_ptr<OrbitQuaternionList> aircraft_orbit()
+{
+  Time t1 = Time::time_pgs(100.0);
+  Time t2 = Time::time_pgs(102.0);
+  Geodetic p1(10, 20, 200);
+  Geodetic p2(12, 22, 400);
+  std::vector<boost::shared_ptr<QuaternionOrbitData>> v;
+  v.push_back(
+      boost::make_shared<AircraftOrbitData>(t1, p1, t2, p2, 10, 20, 30));
+  v.push_back(
+      boost::make_shared<AircraftOrbitData>(t2, p2, t1, p1, 20, 30, 20));
+  return boost::make_shared<OrbitQuaternionList>(v);
+}
+
+double quat_diff(const boost::math::quaternion<double>& a,
+                 const boost::math::quaternion<double>& b)
+{
+  return boost::math::abs(a - b);
+}
+}
+
+BOOST_AUTO_TEST_CASE(zero_correction_equals_uncorrected)
+{
+  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  Time tk = kepler_time();
+  OrbitOffsetCorrection oc(ok);
+  // No time points at all: no correction.
+  BOOST_CHECK_EQUAL(oc.parameter().rows(), 0);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(oc.position_ci(tk)->position[i],
+                      ok->position_ci(tk)->position[i], 1e-10);
+  // Time points all with zero correction.
+  oc.insert_position_time_point(tk);
+  oc.insert_position_time_point(tk + 20);
+  oc.insert_attitude_time_point(tk);
+  oc.insert_attitude_time_point(tk + 20);
+  BOOST_CHECK_EQUAL(oc.parameter().rows(), 12);
+  BOOST_CHECK(blitz::all(oc.parameter() == 0.0));
+  for(double dt : {-5.0, 0.0, 7.3, 20.0, 30.0}) {
+    boost::shared_ptr<QuaternionOrbitData> o1 =
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+            oc.orbit_data(tk + dt));
+    boost::shared_ptr<QuaternionOrbitData> o2 =
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+            ok->orbit_data(tk + dt));
+    BOOST_REQUIRE(o1 && o2);
+    for(int i = 0; i < 3; ++i) {
+      BOOST_CHECK_SMALL(o1->position_cf()->position[i] -
+                            o2->position_cf()->position[i],
+                        1e-6);
+      BOOST_CHECK_SMALL(o1->position_ci()->position[i] -
+                            o2->position_ci()->position[i],
+                        1e-6);
+    }
+    BOOST_CHECK_SMALL(quat_diff(o1->sc_to_cf(), o2->sc_to_cf()), 1e-9);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(position_offset_eci)
+{
+  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  Time tk = kepler_time();
+  OrbitOffsetCorrection oc(ok);
+  oc.insert_position_time_point(tk);
+  oc.insert_position_time_point(tk + 20);
+  blitz::Array<double, 1> parm(6);
+  parm = 1, 2, 3, 5, -4, 9;
+  oc.parameter(parm);
+  oc.add_identity_gradient();
+  // At the time points, exactly the offset. Between, linear interpolation.
+  // Outside, the nearest value is held (outside_is_error is false).
+  struct Case {
+    double dt;
+    double expect[3];
+  };
+  Case cases[] = {{-10, {1, 2, 3}}, {0, {1, 2, 3}},   {5, {2, 0.5, 4.5}},
+                  {10, {3, -1, 6}}, {20, {5, -4, 9}}, {40, {5, -4, 9}}};
+  for(const Case& c : cases) {
+    boost::shared_ptr<CartesianInertial> p0 = ok->position_ci(tk + c.dt);
+    boost::shared_ptr<CartesianInertial> p1 = oc.position_ci(tk + c.dt);
+    for(int i = 0; i < 3; ++i)
+      BOOST_CHECK_SMALL(p1->position[i] - p0->position[i] - c.expect[i], 1e-5);
+    // With derivative version agrees.
+    TimeWithDerivative td(tk + c.dt);
+    boost::array<AutoDerivative<double>, 3> pd =
+        oc.position_ci_with_derivative(td);
+    for(int i = 0; i < 3; ++i)
+      BOOST_CHECK_SMALL(pd[i].value() - p1->position[i], 1e-5);
+  }
+  // Gradient at the midpoint: weights 0.5 on each time point
+  TimeWithDerivative td(tk + 10);
+  boost::array<AutoDerivative<double>, 3> pd =
+      oc.position_ci_with_derivative(td);
+  for(int i = 0; i < 3; ++i) {
+    blitz::Array<double, 1> gexp(6);
+    gexp = 0;
+    gexp(i) = 0.5;
+    gexp(3 + i) = 0.5;
+    BOOST_CHECK_MATRIX_CLOSE_TOL(pd[i].gradient(), gexp, 1e-8);
+  }
+  // Position offsets don't change the attitude of the spacecraft in the
+  // inertial frame
+  boost::shared_ptr<QuaternionOrbitData> o1 =
+      boost::dynamic_pointer_cast<QuaternionOrbitData>(oc.orbit_data(tk + 5));
+  boost::shared_ptr<QuaternionOrbitData> o2 =
+      boost::dynamic_pointer_cast<QuaternionOrbitData>(ok->orbit_data(tk + 5));
+  BOOST_CHECK_SMALL(quat_diff(o1->sc_to_ci(), o2->sc_to_ci()), 1e-12);
+}
+
+BOOST_AUTO_TEST_CASE(outside_is_error)
+{
+  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  Time tk = kepler_time();
+  // No time points and outside_is_error
+  OrbitOffsetCorrection oc0(ok, true);
+  BOOST_CHECK(oc0.outside_is_error());
+  BOOST_CHECK_THROW(oc0.orbit_data(tk), Exception);
+  BOOST_CHECK_THROW(oc0.orbit_data(TimeWithDerivative(tk)), Exception);
+
+  OrbitOffsetCorrection oc(ok, true);
+  oc.insert_position_time_point(tk);
+  oc.insert_position_time_point(tk + 20);
+  oc.insert_attitude_time_point(tk);
+  oc.insert_attitude_time_point(tk + 20);
+  // Inside range is fine, and so are the endpoints
+  BOOST_CHECK_NO_THROW(oc.orbit_data(tk + 10));
+  BOOST_CHECK_NO_THROW(oc.orbit_data(TimeWithDerivative(tk + 10)));
+  // Outside range, either side, is an error. Both the value and
+  // derivative versions.
+  BOOST_CHECK_THROW(oc.orbit_data(tk - 1), Exception);
+  BOOST_CHECK_THROW(oc.orbit_data(tk + 21), Exception);
+  BOOST_CHECK_THROW(oc.orbit_data(TimeWithDerivative(tk - 1)), Exception);
+  BOOST_CHECK_THROW(oc.orbit_data(TimeWithDerivative(tk + 21)), Exception);
+  BOOST_CHECK_THROW(oc.position_ci(tk + 21), Exception);
+  BOOST_CHECK_THROW(oc.acorr(tk - 1), Exception);
+  BOOST_CHECK_THROW(oc.acorr(tk + 21), Exception);
+  // Switching the flag off allows it again
+  oc.outside_is_error(false);
+  BOOST_CHECK_NO_THROW(oc.orbit_data(tk - 1));
+  BOOST_CHECK_NO_THROW(oc.orbit_data(tk + 21));
+}
+
+BOOST_AUTO_TEST_CASE(local_north_coordinate)
+{
+  boost::shared_ptr<OrbitQuaternionList> oa = aircraft_orbit();
+  Time t0 = Time::time_pgs(100.5);
+  Time t1 = Time::time_pgs(101.5);
+  Time tm = Time::time_pgs(101.0);
+  OrbitOffsetCorrection oc(oa, false, true);
+  BOOST_CHECK(oc.use_local_north_coordinate());
+  oc.insert_position_time_point(t0);
+  oc.insert_position_time_point(t1);
+  blitz::Array<double, 1> parm(6);
+  // Offsets are east, north, up (meters)
+  parm = 0, 0, 50, 0, 0, 50;
+  oc.parameter(parm);
+  Geodetic g0(*oa->position_cf(tm));
+  Geodetic g1(*oc.position_cf(tm));
+  // 50 m up: height changes by 50 m, latitude and longitude don't
+  // (to within the curvature over 50 m, millimeters).
+  BOOST_CHECK_SMALL(
+      g1.height_reference_surface() - g0.height_reference_surface() - 50, 1e-2);
+  BOOST_CHECK_SMALL(
+      (g1.latitude() - g0.latitude()) * Constant::deg_to_rad * 6.4e6, 1e-2);
+  BOOST_CHECK_SMALL(
+      (g1.longitude() - g0.longitude()) * Constant::deg_to_rad * 6.4e6, 1e-2);
+  // 100 m east: longitude changes by 100 / (N cos(lat)), where N is the
+  // prime vertical radius of curvature. Latitude and height don't change.
+  parm = 100, 0, 0, 100, 0, 0;
+  oc.parameter(parm);
+  g1 = Geodetic(*oc.position_cf(tm));
+  double a = Constant::wgs84_a, e2 = Constant::wgs84_esq;
+  double slat = sin(g0.latitude() * Constant::deg_to_rad);
+  double nrad = a / sqrt(1 - e2 * slat * slat);
+  double dlon_expect = 100 /
+                       (nrad * cos(g0.latitude() * Constant::deg_to_rad)) *
+                       Constant::rad_to_deg;
+  BOOST_CHECK_CLOSE(g1.longitude() - g0.longitude(), dlon_expect, 0.5);
+  BOOST_CHECK_SMALL(
+      (g1.latitude() - g0.latitude()) * Constant::deg_to_rad * 6.4e6, 0.5);
+  // 100 m north.
+  parm = 0, 100, 0, 0, 100, 0;
+  oc.parameter(parm);
+  g1 = Geodetic(*oc.position_cf(tm));
+  BOOST_CHECK_SMALL(
+      (g1.longitude() - g0.longitude()) * Constant::deg_to_rad * 6.4e6, 0.5);
+  BOOST_CHECK(g1.latitude() > g0.latitude());
+  // Total displacement is the size of the offset in all cases
+  BOOST_CHECK_CLOSE(distance(*oc.position_cf(tm), *oa->position_cf(tm)), 100.0,
+                    1e-3);
+  // Derivative version agrees with value version
+  oc.add_identity_gradient();
+  boost::array<AutoDerivative<double>, 3> pd =
+      oc.position_cf_with_derivative(TimeWithDerivative(tm));
+  boost::shared_ptr<CartesianFixed> pv = oc.position_cf(tm);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(pd[i].value() - pv->position[i], 1e-4);
+
+  // Local north coordinates make no sense if the offset is applied in
+  // an inertial frame
+  OrbitOffsetCorrection oce(kepler_orbit(), false, true);
+  oce.insert_position_time_point(kepler_time());
+  BOOST_CHECK_THROW(oce.orbit_data(kepler_time()), Exception);
+  BOOST_CHECK_THROW(oce.orbit_data(TimeWithDerivative(kepler_time())),
+                    Exception);
+}
+
+BOOST_AUTO_TEST_CASE(position_offset_cf)
+{
+  // Same as position_offset_eci, but for orbit with position in CartesianFixed
+  boost::shared_ptr<OrbitQuaternionList> oa = aircraft_orbit();
+  Time t0 = Time::time_pgs(100.5);
+  Time t1 = Time::time_pgs(101.5);
+  OrbitOffsetCorrection oc(oa);
+  oc.insert_position_time_point(t0);
+  oc.insert_position_time_point(t1);
+  blitz::Array<double, 1> parm(6);
+  parm = 10, 20, 30, 20, 40, 60;
+  oc.parameter(parm);
+  Time tm = Time::time_pgs(101.0);
+  for(int i = 0; i < 3; ++i) {
+    BOOST_CHECK_SMALL(oc.position_cf(tm)->position[i] -
+                          oa->position_cf(tm)->position[i] - 15 * (i + 1),
+                      1e-5);
+    BOOST_CHECK_SMALL(oc.position_cf(t0 - 0.2)->position[i] -
+                          oa->position_cf(t0 - 0.2)->position[i] - 10 * (i + 1),
+                      1e-5);
+    // Position in inertial should also move (by about the same offset)
+  }
+  {
+    boost::shared_ptr<CartesianInertial> c1 = oc.position_ci(tm);
+    boost::shared_ptr<CartesianInertial> c2 = oa->position_ci(tm);
+    double d2 = 0;
+    for(int i = 0; i < 3; ++i)
+      d2 += (c1->position[i] - c2->position[i]) *
+            (c1->position[i] - c2->position[i]);
+    BOOST_CHECK_CLOSE(sqrt(d2), sqrt(15.0 * 15 + 30 * 30 + 45 * 45), 1e-4);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(attitude_offset)
+{
+  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  Time tk = kepler_time();
+  OrbitOffsetCorrection oc(ok);
+  oc.insert_attitude_time_point(tk);
+  oc.insert_attitude_time_point(tk + 20);
+  blitz::Array<double, 1> parm(6);
+  // Yaw, pitch, roll in arcseconds
+  parm = 10, 20, 30, 10, 20, 30;
+  oc.parameter(parm);
+  // A constant attitude offset rotates the spacecraft by an angle
+  // sqrt(y^2 + p^2 + r^2) (small angles), regardless of frame.
+  double ang_expect = sqrt(10.0 * 10 + 20 * 20 + 30 * 30);
+  for(double dt : {-5.0, 0.0, 12.0, 25.0}) {
+    boost::shared_ptr<QuaternionOrbitData> o1 =
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+            oc.orbit_data(tk + dt));
+    boost::shared_ptr<QuaternionOrbitData> o2 =
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+            ok->orbit_data(tk + dt));
+    BOOST_CHECK_CLOSE(quaternion_delta_angle(o1->sc_to_cf(), o2->sc_to_cf()) *
+                          Constant::rad_to_arcsecond,
+                      ang_expect, 1e-2);
+    // Position unchanged
+    for(int i = 0; i < 3; ++i)
+      BOOST_CHECK_SMALL(o1->position_cf()->position[i] -
+                            o2->position_cf()->position[i],
+                        1e-6);
+  }
+  // Rows from orbit_correction_parameter
+  std::vector<boost::shared_ptr<Time>> atp, ptp;
+  blitz::Array<double, 2> acorr, pcorr;
+  oc.orbit_correction_parameter(atp, acorr, ptp, pcorr);
+  BOOST_CHECK_EQUAL((int)atp.size(), 2);
+  BOOST_CHECK_EQUAL((int)ptp.size(), 0);
+  BOOST_CHECK_EQUAL(acorr.rows(), 2);
+  BOOST_CHECK_EQUAL(acorr.cols(), 3);
+  BOOST_CHECK_EQUAL(pcorr.rows(), 0);
+  BOOST_CHECK(fabs(*atp[1] - (tk + 20)) < 1e-6);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j)
+      BOOST_CHECK_CLOSE(acorr(i, j), parm(3 * i + j), 1e-6);
+  // Rows from orbit_correction_yprt: total angle in last column
+  std::vector<boost::shared_ptr<Time>> atp2;
+  blitz::Array<double, 2> yprt;
+  oc.orbit_correction_yprt(atp2, yprt);
+  BOOST_CHECK_EQUAL(yprt.rows(), 2);
+  BOOST_CHECK_EQUAL(yprt.cols(), 4);
+  for(int i = 0; i < 2; ++i)
+    BOOST_CHECK_CLOSE(yprt(i, 3), ang_expect, 1e-2);
+  // att_parm_to_match at a time point reproduces the parameters there
+  blitz::Array<double, 1> am = oc.att_parm_to_match(tk);
+  BOOST_CHECK_CLOSE(am(0), 10.0, 1e-4);
+  BOOST_CHECK_CLOSE(am(1), 20.0, 1e-4);
+  BOOST_CHECK_CLOSE(am(2), 30.0, 1e-4);
+  // update_quaterion replaces the correction for a time point
+  boost::math::quaternion<double> q =
+      quat_rot("xyz", 5 * Constant::arcsecond_to_rad,
+               6 * Constant::arcsecond_to_rad, 7 * Constant::arcsecond_to_rad);
+  oc.update_quaterion(1, q);
+  BOOST_CHECK_SMALL(quat_diff(oc.acorr(tk + 20), q), 1e-12);
+  BOOST_CHECK_THROW(oc.update_quaterion(2, q), Exception);
+  BOOST_CHECK_THROW(oc.update_quaterion(-1, q), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(attitude_derivative_finite_difference)
+{
+  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  Time tk = kepler_time();
+  OrbitOffsetCorrection oc(ok);
+  oc.insert_position_time_point(tk);
+  oc.insert_attitude_time_point(tk);
+  oc.insert_attitude_time_point(tk + 20);
+  blitz::Array<double, 1> parm(9);
+  parm = 1, 2, 3, 10, 20, 30, -15, 25, 5;
+  oc.parameter(parm);
+  oc.add_identity_gradient();
+  Time t = tk + 8;
+  boost::shared_ptr<QuaternionOrbitData> od =
+      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+          oc.orbit_data(TimeWithDerivative(t)));
+  boost::math::quaternion<AutoDerivative<double>> q =
+      od->sc_to_cf_with_derivative();
+  AutoDerivative<double> qc[4] = {q.R_component_1(), q.R_component_2(),
+                                  q.R_component_3(), q.R_component_4()};
+  double h = 0.5; // arcsecond
+  for(int j = 3; j < 9; ++j) {
+    blitz::Array<double, 1> pp(parm.copy()), pm(parm.copy());
+    pp(j) += h;
+    pm(j) -= h;
+    oc.parameter(pp);
+    boost::math::quaternion<double> qp =
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(oc.orbit_data(t))
+            ->sc_to_cf();
+    oc.parameter(pm);
+    boost::math::quaternion<double> qm =
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(oc.orbit_data(t))
+            ->sc_to_cf();
+    double fd[4] = {(qp.R_component_1() - qm.R_component_1()) / (2 * h),
+                    (qp.R_component_2() - qm.R_component_2()) / (2 * h),
+                    (qp.R_component_3() - qm.R_component_3()) / (2 * h),
+                    (qp.R_component_4() - qm.R_component_4()) / (2 * h)};
+    for(int k = 0; k < 4; ++k)
+      BOOST_CHECK_SMALL(qc[k].gradient()(j) - fd[k], 1e-10);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(names_and_print)
+{
+  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  Time tk = kepler_time();
+  OrbitOffsetCorrection oc(ok, false, false, true, false, true, false, true,
+                           false);
+  BOOST_CHECK(oc.fit_position_x());
+  BOOST_CHECK(!oc.fit_position_y());
+  BOOST_CHECK(oc.fit_position_z());
+  BOOST_CHECK(!oc.fit_yaw());
+  BOOST_CHECK(oc.fit_pitch());
+  BOOST_CHECK(!oc.fit_roll());
+  // The e, n, u names are aliases for x, y, z
+  BOOST_CHECK(oc.fit_position_e());
+  BOOST_CHECK(!oc.fit_position_n());
+  BOOST_CHECK(oc.fit_position_u());
+  oc.fit_position_n(true);
+  BOOST_CHECK(oc.fit_position_y());
+  oc.insert_position_time_point(tk);
+  oc.insert_attitude_time_point(tk);
+  oc.insert_attitude_time_point(tk + 10);
+  BOOST_CHECK_EQUAL((int)oc.position_time_point().size(), 1);
+  BOOST_CHECK_EQUAL((int)oc.attitude_time_point().size(), 2);
+  std::vector<std::string> nm = oc.parameter_name();
+  BOOST_REQUIRE_EQUAL((int)nm.size(), 9);
+  BOOST_CHECK(nm[0].find("Position X") != std::string::npos);
+  BOOST_CHECK(nm[1].find("Position Y") != std::string::npos);
+  BOOST_CHECK(nm[2].find("Position Z") != std::string::npos);
+  BOOST_CHECK(nm[3].find("Yaw") != std::string::npos);
+  BOOST_CHECK(nm[4].find("Pitch") != std::string::npos);
+  BOOST_CHECK(nm[8].find("Roll") != std::string::npos);
+  std::ostringstream os;
+  os << oc;
+  BOOST_CHECK(os.str().find("OrbitOffsetCorrection") != std::string::npos);
+  BOOST_CHECK(os.str().find("Fit pitch:      True") != std::string::npos);
+  BOOST_CHECK(os.str().find("Fit roll:       False") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(serialization_settings)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<Orbit> oa = aircraft_orbit();
+  Time t0 = Time::time_pgs(100.5);
+  Time t1 = Time::time_pgs(101.5);
+  boost::shared_ptr<OrbitOffsetCorrection> oc(new OrbitOffsetCorrection(
+      oa, true, true, true, false, true, false, true, false));
+  oc->insert_position_time_point(t0);
+  oc->insert_position_time_point(t1);
+  oc->insert_attitude_time_point(t0);
+  oc->insert_attitude_time_point(t1);
+  blitz::Array<double, 1> parm(12);
+  parm = 10, 20, 30, 20, 40, 60, 5, 6, 7, 8, 9, 10;
+  oc->parameter(parm);
+  std::string d = serialize_write_string(oc);
+  boost::shared_ptr<OrbitOffsetCorrection> ocr =
+      serialize_read_string<OrbitOffsetCorrection>(d);
+  BOOST_CHECK(ocr->outside_is_error());
+  BOOST_CHECK(ocr->use_local_north_coordinate());
+  BOOST_CHECK(ocr->fit_position_x());
+  BOOST_CHECK(!ocr->fit_position_y());
+  BOOST_CHECK(ocr->fit_position_z());
+  BOOST_CHECK(!ocr->fit_yaw());
+  BOOST_CHECK(ocr->fit_pitch());
+  BOOST_CHECK(!ocr->fit_roll());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(ocr->parameter(), parm, 1e-8);
+  Time tm = Time::time_pgs(101.0);
+  BOOST_CHECK_SMALL(distance(*ocr->position_cf(tm), *oc->position_cf(tm)),
+                    1e-6);
+  BOOST_CHECK_SMALL(
+      quat_diff(
+          boost::dynamic_pointer_cast<QuaternionOrbitData>(ocr->orbit_data(tm))
+              ->sc_to_cf(),
+          boost::dynamic_pointer_cast<QuaternionOrbitData>(oc->orbit_data(tm))
+              ->sc_to_cf()),
+      1e-10);
+  // outside_is_error survived
+  BOOST_CHECK_THROW(ocr->orbit_data(Time::time_pgs(100.0)), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

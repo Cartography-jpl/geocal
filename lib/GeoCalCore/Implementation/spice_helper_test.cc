@@ -75,4 +75,301 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(SpiceHelper::kernel_loaded("fk/planets/eci_tod.tf"));
 }
 
+namespace {
+// Skip tests if we don't have spice
+bool have_spice_or_warn()
+{
+  if(!SpiceHelper::spice_available()) {
+    BOOST_WARN_MESSAGE(
+        false, "Not configured to use SPICE library, so skipping Spice tests.");
+    return false;
+  }
+  return true;
+}
+double vnorm(const boost::array<double, 3>& v)
+{
+  return sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+}
+const double earth_rotation_rate = 7.292115e-5; // rad/s
+}
+
+BOOST_AUTO_TEST_CASE(body_names)
+{
+  if(!have_spice_or_warn())
+    return;
+  BOOST_CHECK_EQUAL(SpiceHelper::name_to_body("EARTH"), 399);
+  BOOST_CHECK_EQUAL(SpiceHelper::name_to_body("MOON"), 301);
+  BOOST_CHECK_EQUAL(SpiceHelper::name_to_body("SUN"), 10);
+  BOOST_CHECK_EQUAL(SpiceHelper::name_to_body("JUPITER"), 599);
+  // A number given as a string is passed through
+  BOOST_CHECK_EQUAL(SpiceHelper::name_to_body("2000001"), 2000001);
+  BOOST_CHECK_THROW(SpiceHelper::name_to_body("NO_SUCH_BODY_XYZ"), Exception);
+  BOOST_CHECK_EQUAL(SpiceHelper::body_name(399), "EARTH");
+  BOOST_CHECK_EQUAL(SpiceHelper::body_name(499), "MARS");
+  BOOST_CHECK_EQUAL(SpiceHelper::body_name(301), "MOON");
+  BOOST_CHECK_EQUAL(SpiceHelper::body_name(10), "SUN");
+  BOOST_CHECK_EQUAL(SpiceHelper::body_name(599), "JUPITER");
+  BOOST_CHECK_THROW(SpiceHelper::body_name(-99999999), Exception);
+  // name <-> id round trip
+  for(int id : {10, 199, 301, 399, 499, 502, 599})
+    BOOST_CHECK_EQUAL(SpiceHelper::name_to_body(SpiceHelper::body_name(id)),
+                      id);
+  BOOST_CHECK_EQUAL(SpiceHelper::fixed_frame_name(399), "ITRF93");
+  BOOST_CHECK_EQUAL(SpiceHelper::fixed_frame_name(499), "IAU_MARS");
+  BOOST_CHECK_EQUAL(SpiceHelper::fixed_frame_name(502), "IAU_EUROPA");
+  BOOST_CHECK_EQUAL(SpiceHelper::fixed_frame_name(301), "IAU_MOON");
+  BOOST_CHECK_EQUAL(SpiceHelper::fixed_frame_name(2000001), "CERES_FIXED");
+  BOOST_CHECK_EQUAL(SpiceHelper::fixed_frame_name(599), "IAU_JUPITER");
+}
+
+BOOST_AUTO_TEST_CASE(kernel_data)
+{
+  if(!have_spice_or_warn())
+    return;
+  // Earth radii from pck00010.tpc (km): 6378.1366 6378.1366 6356.7519
+  blitz::Array<double, 1> r =
+      SpiceHelper::kernel_data_array_double("BODY399_RADII");
+  BOOST_REQUIRE_EQUAL(r.rows(), 3);
+  BOOST_CHECK_CLOSE(r(0), 6378.1366, 1e-5);
+  BOOST_CHECK_CLOSE(r(1), 6378.1366, 1e-5);
+  BOOST_CHECK_CLOSE(r(2), 6356.7519, 1e-5);
+  BOOST_CHECK_CLOSE(SpiceHelper::kernel_data_double("BODY399_RADII"), 6378.1366,
+                    1e-5);
+  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("BODY399_RADII"), 6378);
+  BOOST_CHECK_THROW(SpiceHelper::kernel_data_double("NO_SUCH_KERNEL_VARIABLE"),
+                    Exception);
+  BOOST_CHECK_THROW(SpiceHelper::kernel_data_int("NO_SUCH_KERNEL_VARIABLE"),
+                    Exception);
+  BOOST_CHECK_THROW(
+      SpiceHelper::kernel_data_array_double("NO_SUCH_KERNEL_VARIABLE"),
+      Exception);
+}
+
+BOOST_AUTO_TEST_CASE(planet_constant)
+{
+  if(!have_spice_or_warn())
+    return;
+  SpicePlanetConstant earth(399);
+  BOOST_CHECK_EQUAL(earth.planet_name(), "EARTH");
+  BOOST_CHECK_CLOSE(earth.planet_a(), 6378136.6, 1e-6);
+  BOOST_CHECK_CLOSE(earth.planet_b(), 6356751.9, 1e-6);
+  // esq = 1 - b^2 / a^2
+  BOOST_CHECK_CLOSE(earth.planet_esq(),
+                    1 - earth.planet_b() * earth.planet_b() /
+                            (earth.planet_a() * earth.planet_a()),
+                    1e-8);
+  // Eccentricity squared of the Earth, from reference (wgs84 0.00669437999)
+  BOOST_CHECK_CLOSE(earth.planet_esq(), 0.0066943800, 0.01);
+  // Mars: a = 3396.19 km, b = 3376.20 km in pck00010
+  SpicePlanetConstant mars(499);
+  BOOST_CHECK_EQUAL(mars.planet_name(), "MARS");
+  BOOST_CHECK_CLOSE(mars.planet_a(), 3396190.0, 1e-5);
+  BOOST_CHECK_CLOSE(mars.planet_b(), 3376200.0, 1e-5);
+  SpicePlanetConstant moon(301);
+  BOOST_CHECK_CLOSE(moon.planet_a(), 1737400.0, 1e-5);
+}
+
+BOOST_AUTO_TEST_CASE(time_conversion)
+{
+  if(!have_spice_or_warn())
+    return;
+  // ET 0 is J2000 TDB, which is 2000-01-01T11:58:55.816 UTC (ET - UTC = 64.184
+  // seconds at that time).
+  Time tj = SpiceHelper::parse_time("2000-01-01T11:58:55.816Z");
+  BOOST_CHECK_SMALL(SpiceHelper::geocal_to_et(tj), 1e-3);
+  Time tj2 = SpiceHelper::et_to_geocal(0.0);
+  BOOST_CHECK_SMALL(tj2 - tj, 1e-3);
+  // Round trip
+  for(double et : {-1e8, 0.0, 1.234567e8, 4.5e8}) {
+    BOOST_CHECK_SMALL(
+        SpiceHelper::geocal_to_et(SpiceHelper::et_to_geocal(et)) - et, 1e-5);
+  }
+  // 1 second of UTC is 1 second of ET away from leap seconds
+  // (Not exact, TDB - TT has a small periodic term, microseconds here)
+  BOOST_CHECK_SMALL(SpiceHelper::geocal_to_et(tj + 1000.0) -
+                        SpiceHelper::geocal_to_et(tj) - 1000.0,
+                    1e-3);
+  // Leap second at the end of 2016: 2 UTC days apart straddling
+  // 2016-12-31T23:59:60 has 86400 + 1 seconds.
+  Time a = SpiceHelper::parse_time("2016-12-31T00:00:00Z");
+  Time b = SpiceHelper::parse_time("2017-01-01T00:00:00Z");
+  BOOST_CHECK_SMALL(SpiceHelper::geocal_to_et(b) -
+                        SpiceHelper::geocal_to_et(a) - 86401.0,
+                    1e-3);
+  // String round trip
+  BOOST_CHECK_EQUAL(SpiceHelper::to_string(
+                        SpiceHelper::parse_time("2010-03-04T05:06:07.250000Z")),
+                    "2010-03-04T05:06:07.250000Z");
+  // Time interface is used by the time interface class.
+  SpiceToolkitTimeInterface tk;
+  BOOST_CHECK_EQUAL(tk.to_string(tk.parse_time("2010-03-04T05:06:07.250000Z")),
+                    "2010-03-04T05:06:07.250000Z");
+}
+
+BOOST_AUTO_TEST_CASE(conversion_between_frames)
+{
+  if(!have_spice_or_warn())
+    return;
+  Time t = SpiceHelper::parse_time("2003-01-01T10:30:00Z");
+  boost::array<double, 3> pin = {{1000000.0, 2000000.0, 6000000.0}}, pout,
+                          pback;
+  SpiceHelper::conversion("J2000", "ITRF93", t, pin, pout);
+  // Rotation, so length preserved
+  BOOST_CHECK_CLOSE(vnorm(pout), vnorm(pin), 1e-9);
+  // Frames are close to each other, Earth rotates about z by the Greenwich
+  // sidereal angle so z is nearly unchanged (precession and nutation make
+  // up the difference, less than 0.01 degree)
+  BOOST_CHECK_SMALL(pout[2] - pin[2], vnorm(pin) * 3e-4);
+  // Reverse conversion undoes this
+  SpiceHelper::conversion("ITRF93", "J2000", t, pout, pback);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(pback[i] - pin[i], 1e-6);
+  // The quaternion version gives the same rotation
+  boost::math::quaternion<double> q =
+      SpiceHelper::conversion_quaternion("J2000", "ITRF93", t);
+  boost::math::quaternion<double> v(0, pin[0], pin[1], pin[2]);
+  boost::math::quaternion<double> vr = conj(q) * v * q;
+  boost::math::quaternion<double> vr2 = q * v * conj(q);
+  // Whichever convention is used, one of them should match the matrix
+  double d1 = fabs(vr.R_component_2() - pout[0]) +
+              fabs(vr.R_component_3() - pout[1]) +
+              fabs(vr.R_component_4() - pout[2]);
+  double d2 = fabs(vr2.R_component_2() - pout[0]) +
+              fabs(vr2.R_component_3() - pout[1]) +
+              fabs(vr2.R_component_4() - pout[2]);
+  BOOST_CHECK_SMALL(std::min(d1, d2), 1e-5);
+  BOOST_CHECK_CLOSE(boost::math::abs(q), 1.0, 1e-9);
+  // State version. A point at rest in J2000 moves in the rotating
+  // ITRF93 frame at omega * r_xy
+  boost::array<double, 6> sin_, sout;
+  sin_[0] = pin[0];
+  sin_[1] = pin[1];
+  sin_[2] = pin[2];
+  sin_[3] = sin_[4] = sin_[5] = 0;
+  SpiceHelper::conversion("J2000", "ITRF93", t, sin_, sout);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(sout[i] - pout[i], 1e-6);
+  double vxy = sqrt(sout[3] * sout[3] + sout[4] * sout[4]);
+  double rxy = sqrt(pout[0] * pout[0] + pout[1] * pout[1]);
+  BOOST_CHECK_CLOSE(vxy, earth_rotation_rate * rxy, 0.1);
+  BOOST_CHECK_SMALL(sout[5], 1e-2);
+}
+
+BOOST_AUTO_TEST_CASE(toolkit_coordinate_interface_velocity)
+{
+  if(!have_spice_or_warn())
+    return;
+  SpiceToolkitCoordinateInterface tk;
+  Time t = SpiceHelper::parse_time("2003-01-01T10:30:00Z");
+  Ecr pos(6378137.0 + 700000, 0, 0);
+  // Point at rest in the Earth fixed frame moves at omega * r_xy in inertial
+  boost::array<double, 3> vcf = {{0, 0, 0}}, vci, vcf2;
+  Eci ci;
+  tk.to_inertial(399, t, pos, vcf, ci, vci);
+  BOOST_CHECK_CLOSE(vnorm(vci), earth_rotation_rate * (6378137.0 + 700000),
+                    0.1);
+  BOOST_CHECK_CLOSE(sqrt(ci.position[0] * ci.position[0] +
+                         ci.position[1] * ci.position[1] +
+                         ci.position[2] * ci.position[2]),
+                    6378137.0 + 700000, 1e-8);
+  // Same position as without velocity version
+  Eci ci2;
+  tk.to_inertial(399, t, pos, ci2);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(ci.position[i] - ci2.position[i], 1e-6);
+  // And back again
+  Ecr pos2;
+  tk.to_fixed(399, t, ci, vci, pos2, vcf2);
+  for(int i = 0; i < 3; ++i) {
+    BOOST_CHECK_SMALL(pos2.position[i] - pos.position[i], 1e-5);
+    BOOST_CHECK_SMALL(vcf2[i], 1e-8);
+  }
+  // 6x6 matrices are inverses of each other
+  double ci_to_cf[6][6], cf_to_ci[6][6];
+  tk.to_fixed_with_vel(399, t, ci_to_cf);
+  tk.to_inertial_with_vel(399, t, cf_to_ci);
+  for(int i = 0; i < 6; ++i)
+    for(int j = 0; j < 6; ++j) {
+      double sum = 0;
+      for(int k = 0; k < 6; ++k)
+        sum += ci_to_cf[i][k] * cf_to_ci[k][j];
+      BOOST_CHECK_SMALL(sum - (i == j ? 1.0 : 0.0), 1e-9);
+    }
+  // 3x3 matrix agrees with the upper left block
+  double m3[3][3];
+  tk.to_fixed(399, t, m3);
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 3; ++j)
+      BOOST_CHECK_SMALL(m3[i][j] - ci_to_cf[i][j], 1e-12);
+}
+
+BOOST_AUTO_TEST_CASE(ephemeris)
+{
+  if(!have_spice_or_warn())
+    return;
+  // Sun distance. Earth is at perihelion (0.9833 AU) in early January and at
+  // aphelion (1.0167 AU) in early July.
+  const double au = 1.495978707e11;
+  SpiceToolkitCoordinateInterface tk;
+  BOOST_CHECK_CLOSE(
+      tk.solar_distance(399, SpiceHelper::parse_time("2003-01-04T05:00:00Z")),
+      0.98330 * au, 0.1);
+  BOOST_CHECK_CLOSE(
+      tk.solar_distance(399, SpiceHelper::parse_time("2003-07-04T05:00:00Z")),
+      1.01672 * au, 0.1);
+  Time t = SpiceHelper::parse_time("2003-03-21T12:00:00Z");
+  // Sub solar point is on the surface of the Earth, at latitude close to 0 near
+  // equinox
+  Ecr sp;
+  tk.sub_solar_point(399, t, sp);
+  Geodetic g(sp);
+  BOOST_CHECK_SMALL(g.latitude(), 1.0);
+  // The SPICE ellipsoid (pck00010) differs from WGS84 by less than a meter
+  BOOST_CHECK_SMALL(g.height_reference_surface(), 1.0);
+  // Sun is overhead at noon UTC near longitude 0 (with equation of time of
+  // about 7 minutes = 1.7 degree)
+  BOOST_CHECK_SMALL(g.longitude(), 3.0);
+  // Moon: distance between perigee and apogee
+  double d = tk.body_distance(399, 301, t);
+  BOOST_CHECK(d > 3.56e8 && d < 4.07e8);
+  Ecr sb;
+  tk.sub_body_point(399, 301, t, sb);
+  Geodetic gm(sb);
+  // Moon is always within about 28.6 degrees latitude of the equator
+  BOOST_CHECK(fabs(gm.latitude()) < 29.0);
+  // state_vector of the Moon relative to Earth
+  boost::array<double, 3> pos, vel;
+  SpiceHelper::state_vector(399, "MOON", t, pos, vel);
+  BOOST_CHECK(vnorm(pos) > 3.56e8 && vnorm(pos) < 4.07e8);
+  // body_distance is the distance from center of Earth to moon, to within
+  // the light time correction (about 1.3 s * 1 km/s, so 1.3 km or so, but the
+  // state vector call here has no aberration correction either).
+  BOOST_CHECK_CLOSE(vnorm(pos), d, 1e-3);
+  // Velocity in the Earth fixed frame is dominated by the frame rotation,
+  // omega * r_xy ~ 7.29e-5 * 3.8e8 ~ 28 km/s (the Moon orbital speed is 1
+  // km/s)
+  double rxy = sqrt(pos[0] * pos[0] + pos[1] * pos[1]);
+  BOOST_CHECK(vnorm(vel) > 0.9 * earth_rotation_rate * rxy);
+  BOOST_CHECK(vnorm(vel) < 1.1 * earth_rotation_rate * rxy + 1500.0);
+  // Unknown target
+  BOOST_CHECK_THROW(
+      SpiceHelper::state_vector(399, "NO_SUCH_TARGET", t, pos, vel), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(kernel_pool_reset)
+{
+  if(!have_spice_or_warn())
+    return;
+  // Forcing a reset reloads the default kernel
+  SpiceHelper::spice_setup("geocal.ker", true);
+  std::string bname =
+      boost::filesystem::absolute(std::string(getenv("SPICEDATA"))).string() +
+      "/";
+  BOOST_CHECK(SpiceHelper::kernel_loaded(bname + "geocal.ker"));
+  BOOST_CHECK_EQUAL(SpiceHelper::name_to_body("SUN"), 10);
+  // Adding a kernel that doesn't exist is an error
+  BOOST_CHECK_THROW(SpiceHelper::add_kernel("/no/such/spice_kernel.ker"),
+                    Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

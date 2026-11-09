@@ -3,6 +3,12 @@
 #include "vicar_lite_file.h"
 #include "gdal_raster_image.h"
 #include "rpc_image_ground_connection.h"
+#include "orbit_data_image_ground_connection.h"
+#include "memory_raster_image.h"
+#include "simple_dem.h"
+#include "geodetic.h"
+#include "coordinate_converter.h"
+#include <sstream>
 #ifdef HAVE_VICAR_RTL
 #include "vicar_raster_image.h"
 #endif
@@ -117,6 +123,255 @@ BOOST_AUTO_TEST_CASE(grid_res)
     copy(mp, out);
 #endif
   }
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+// The tests below use synthetic data, a frame camera looking down from a
+// KeplerOrbit at a flat surface.
+namespace {
+const int nimg = 100;
+// Image is a linear function of line and sample, so bilinear interpolation
+// reproduces it exactly
+inline double img_value(double line, double sample)
+{
+  return 100 + 2 * line + 3 * sample;
+}
+}
+
+class IgcMapProjectedSyntheticFixture : public GlobalFixture {
+public:
+  IgcMapProjectedSyntheticFixture()
+  {
+    Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
+    KeplerOrbit orb;
+    boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+    cam.reset(new SimpleCamera(0, 0, 0, 123.8e-3, 18e-6, 18e-6, nimg, nimg));
+    dem.reset(new SimpleDem(0));
+    img.reset(new MemoryRasterImage(nimg, nimg));
+    for(int i = 0; i < nimg; ++i)
+      for(int j = 0; j < nimg; ++j)
+        img->write(i, j, img_value(i, j));
+    igc.reset(new OrbitDataImageGroundConnection(od, cam, dem, img));
+    // Map about 20 percent bigger than the image footprint, at the image
+    // resolution (so no averaging)
+    Geodetic c(
+        *igc->ground_coordinate(ImageCoordinate(nimg / 2.0, nimg / 2.0)));
+    double res = igc->resolution_meter(ImageCoordinate(nimg / 2.0, nimg / 2.0));
+    // Roughly 111 km per degree
+    double deg = res / 111e3;
+    nmap = 120;
+    boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
+    mi.reset(new MapInfo(conv, c.longitude() - nmap / 2 * deg,
+                         c.latitude() + nmap / 2 * deg,
+                         c.longitude() + nmap / 2 * deg,
+                         c.latitude() - nmap / 2 * deg, nmap, nmap));
+  }
+  // IGC like igc, but with a multiband image rather than a single band one
+  boost::shared_ptr<ImageGroundConnection>
+  multi_band_igc(const boost::shared_ptr<RasterImageMultiBand>& mb) const
+  {
+    boost::shared_ptr<ImageGroundConnection> res(
+        new ImageGroundConnectionCopy(igc));
+    res->image(boost::shared_ptr<RasterImage>());
+    res->image_multi_band(mb);
+    return res;
+  }
+  // Expected value for map pixel, or fill value if outside the data
+  double expected(int ml, int ms, double fill, bool& interior) const
+  {
+    boost::shared_ptr<GroundCoordinate> gc =
+        mi->ground_coordinate(ms, ml, *dem);
+    ImageCoordinate ic = igc->image_coordinate(*gc);
+    interior = (ic.line > 3 && ic.line < nimg - 4 && ic.sample > 3 &&
+                ic.sample < nimg - 4);
+    if(ic.line < 0 || ic.line > nimg - 1 || ic.sample < 0 ||
+       ic.sample > nimg - 1)
+      return fill;
+    return img_value(ic.line, ic.sample);
+  }
+  boost::shared_ptr<SimpleCamera> cam;
+  boost::shared_ptr<Dem> dem;
+  boost::shared_ptr<MemoryRasterImage> img;
+  boost::shared_ptr<OrbitDataImageGroundConnection> igc;
+  boost::shared_ptr<MapInfo> mi;
+  int nmap;
+};
+
+BOOST_FIXTURE_TEST_SUITE(igc_map_projected_synthetic,
+                         IgcMapProjectedSyntheticFixture)
+
+BOOST_AUTO_TEST_CASE(matches_igc_image_coordinate)
+{
+  IgcMapProjected mp(*mi, igc, 1, 1, true, -1, -1, -999.0);
+  BOOST_CHECK_EQUAL(mp.avg_factor(), 1);
+  BOOST_CHECK_EQUAL(mp.grid_spacing(), 1);
+  BOOST_CHECK(mp.read_into_memory());
+  BOOST_CHECK_CLOSE(mp.fill_value(), -999.0, 1e-10);
+  BOOST_CHECK(mp.igc_original() == igc);
+  BOOST_CHECK_EQUAL(mp.number_line(), nmap);
+  BOOST_CHECK_EQUAL(mp.number_sample(), nmap);
+  int ninterior = 0, noutside = 0;
+  blitz::Array<double, 2> d = mp.read_double(0, 0, nmap, nmap);
+  for(int i = 0; i < nmap; i += 3)
+    for(int j = 0; j < nmap; j += 3) {
+      bool interior;
+      double e = expected(i, j, -999.0, interior);
+      if(interior) {
+        BOOST_CHECK_SMALL(d(i, j) - e, 0.05);
+        ++ninterior;
+      } else if(e == -999.0) {
+        // Clearly outside the image, we get the fill value
+        BOOST_CHECK_CLOSE(d(i, j), -999.0, 1e-8);
+        ++noutside;
+      }
+    }
+  // We really did test both inside and outside
+  BOOST_CHECK(ninterior > 100);
+  BOOST_CHECK(noutside > 100);
+  std::ostringstream os;
+  mp.print(os);
+  BOOST_CHECK(os.str().find("IgcMapProjected") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(grid_spacing_and_not_in_memory)
+{
+  IgcMapProjected mp(*mi, igc, 1, 1, true);
+  IgcMapProjected mp_grid(*mi, igc, 7, 1, true);
+  IgcMapProjected mp_nomem(*mi, igc, 1, 1, false);
+  BOOST_CHECK_EQUAL(mp_grid.grid_spacing(), 7);
+  BOOST_CHECK(!mp_nomem.read_into_memory());
+  blitz::Array<double, 2> d = mp.read_double(0, 0, nmap, nmap);
+  blitz::Array<double, 2> dg = mp_grid.read_double(0, 0, nmap, nmap);
+  blitz::Array<double, 2> dn = mp_nomem.read_double(0, 0, nmap, nmap);
+  // The grid interpolates the ground to image calculation. For a frame
+  // camera over a small area this is accurate to a small fraction of a
+  // pixel, which is a fraction of a DN gradient (2 or 3 per pixel)
+  for(int i = 0; i < nmap; ++i)
+    for(int j = 0; j < nmap; ++j) {
+      BOOST_CHECK_SMALL(dn(i, j) - d(i, j), 1e-8);
+      bool interior;
+      expected(i, j, 0.0, interior);
+      if(interior)
+        BOOST_CHECK_SMALL(dg(i, j) - d(i, j), 0.5);
+    }
+  // Reading a subset gives the same values as the whole thing
+  blitz::Array<double, 2> sub = mp.read_double(30, 40, 20, 25);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(
+      sub, d(blitz::Range(30, 49), blitz::Range(40, 64)), 1e-10);
+  // Using tiles gives the same values
+  IgcMapProjected mp_tile(*mi, igc, 1, 1, true, 32, 32);
+  blitz::Array<double, 2> dt = mp_tile.read_double(0, 0, nmap, nmap);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(dt, d, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(averaging)
+{
+  // Map pixels 2.5 times the nominal igc resolution, so we average 2 x 2
+  MapInfo mi2 = mi->scale(2.5, 2.5);
+  IgcMapProjected mp(mi2, igc);
+  BOOST_CHECK_EQUAL(mp.avg_factor(), 2);
+  // Average of a linear function is the function at the average location. The
+  // averaged pixel (i, j) covers original pixels 2i, 2i+1, so is centered at
+  // 2i+0.5. We just check that we are within a pixel's worth of gradient of
+  // the unaveraged data
+  IgcMapProjected mp1(mi2, igc, 1, 1);
+  blitz::Array<double, 2> d =
+      mp.read_double(0, 0, mp.number_line(), mp.number_sample());
+  blitz::Array<double, 2> d1 =
+      mp1.read_double(0, 0, mp1.number_line(), mp1.number_sample());
+  int n = 0;
+  for(int i = 0; i < mp.number_line(); ++i)
+    for(int j = 0; j < mp.number_sample(); ++j) {
+      bool interior;
+      boost::shared_ptr<GroundCoordinate> gc =
+          mi2.ground_coordinate(j, i, *dem);
+      ImageCoordinate ic = igc->image_coordinate(*gc);
+      interior = (ic.line > 5 && ic.line < nimg - 6 && ic.sample > 5 &&
+                  ic.sample < nimg - 6);
+      if(interior) {
+        BOOST_CHECK_SMALL(d(i, j) - d1(i, j), 6.0);
+        ++n;
+      }
+    }
+  BOOST_CHECK(n > 100);
+}
+
+BOOST_AUTO_TEST_CASE(multi_band)
+{
+  boost::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(nimg, nimg));
+  for(int i = 0; i < nimg; ++i)
+    for(int j = 0; j < nimg; ++j)
+      img2->write(i, j, 1000 - i);
+  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+      new RasterImageMultiBandVariable());
+  mb->add_raster_image(img);
+  mb->add_raster_image(img2);
+  boost::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
+  IgcMapProjectedMultiBand mpm(*mi, igc_mb, 1, 1, true, -1, -1, -5.0);
+  IgcMapProjected mp(*mi, igc, 1, 1, true, -1, -1, -5.0);
+  BOOST_CHECK_EQUAL(mpm.number_band(), 2);
+  BOOST_CHECK_CLOSE(mpm.fill_value(), -5.0, 1e-10);
+  blitz::Array<double, 3> d = mpm.read_double(0, 0, nmap, nmap);
+  blitz::Array<double, 2> d0 = mp.read_double(0, 0, nmap, nmap);
+  BOOST_CHECK_EQUAL(d.extent(0), 2);
+  int n = 0;
+  for(int i = 0; i < nmap; ++i)
+    for(int j = 0; j < nmap; ++j) {
+      BOOST_CHECK_SMALL(d(0, i, j) - d0(i, j), 1e-8);
+      bool interior;
+      expected(i, j, 0.0, interior);
+      if(interior) {
+        boost::shared_ptr<GroundCoordinate> gc =
+            mi->ground_coordinate(j, i, *dem);
+        ImageCoordinate ic = igc->image_coordinate(*gc);
+        BOOST_CHECK_SMALL(d(1, i, j) - (1000 - ic.line), 0.05);
+        ++n;
+      }
+    }
+  BOOST_CHECK(n > 100);
+  std::ostringstream os;
+  mpm.print(os);
+  BOOST_CHECK(os.str().find("IgcMapProjectedMultiBand") != std::string::npos);
+  // Grid version
+  IgcMapProjectedMultiBand mpm_grid(*mi, igc_mb, 7, 1, true, -1, -1, -5.0);
+  blitz::Array<double, 3> dg = mpm_grid.read_double(0, 0, nmap, nmap);
+  for(int i = 0; i < nmap; ++i)
+    for(int j = 0; j < nmap; ++j) {
+      bool interior;
+      expected(i, j, 0.0, interior);
+      if(interior)
+        BOOST_CHECK_SMALL(dg(1, i, j) - d(1, i, j), 0.5);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(failure_paths)
+{
+  // Image based version requires an image
+  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+      new RasterImageMultiBandVariable());
+  mb->add_raster_image(img);
+  boost::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
+  BOOST_CHECK_THROW(IgcMapProjected(*mi, igc_mb), Exception);
+  // Grid spacing has to be at least 1
+  BOOST_CHECK_THROW(IgcMapProjected(*mi, igc, 0), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(serialization)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<IgcMapProjected> mp =
+      boost::make_shared<IgcMapProjected>(*mi, igc, 3, 1, true, -1, -1, -7.0);
+  std::string d = serialize_write_string(mp);
+  boost::shared_ptr<IgcMapProjected> mpr =
+      serialize_read_string<IgcMapProjected>(d);
+  BOOST_CHECK_EQUAL(mpr->grid_spacing(), 3);
+  BOOST_CHECK_EQUAL(mpr->avg_factor(), 1);
+  BOOST_CHECK_CLOSE(mpr->fill_value(), -7.0, 1e-10);
+  blitz::Array<double, 2> d1 = mp->read_double(10, 10, 50, 50);
+  blitz::Array<double, 2> d2 = mpr->read_double(10, 10, 50, 50);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(d1, d2, 1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

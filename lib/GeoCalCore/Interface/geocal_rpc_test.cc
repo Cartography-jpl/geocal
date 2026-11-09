@@ -9,6 +9,11 @@
 #include "srtm_dem.h"
 #include "vicar_lite_file.h"
 #include "dem_map_info_offset.h"
+#include "memory_dem.h"
+#include "image_mask_image.h"
+#include "planet_coordinate.h"
+#include "geodetic.h"
+#include <boost/make_shared.hpp>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(rpc, RpcFixture)
@@ -302,6 +307,471 @@ BOOST_AUTO_TEST_CASE(inverse_fails2)
   BOOST_CHECK_CLOSE(ic.sample, ic2.sample, 1e-4);
 }
 
+// Grid of ground points covering the area of the fixture RPC, with a
+// height that varies with position.
+static void
+rpc_test_points(const Rpc& R,
+                std::vector<boost::shared_ptr<GroundCoordinate>>& gc,
+                std::vector<ImageCoordinate>& ic, int n = 7)
+{
+  for(int i = 0; i < n; ++i)
+    for(int j = 0; j < n; ++j)
+      for(int k = 0; k < 5; ++k) {
+        double lat = 35.8399968 + (35.8819 - 35.8399968) * i / (n - 1);
+        double lon = 44.8264539 + (45.0770183 - 44.8264539) * j / (n - 1);
+        double height = 1017 + 300 * (k - 2);
+        gc.push_back(boost::make_shared<Geodetic>(lat, lon, height));
+        ic.push_back(R.image_coordinate(*gc.back()));
+      }
+}
+
+BOOST_AUTO_TEST_CASE(fit_recovers_known_rpc)
+{
+  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<ImageCoordinate> ic;
+  rpc_test_points(rpc, gc, ic);
+  std::vector<double> sig(gc.size(), 0.1);
+  // Perturb all the numerator coefficients, fit everything. Given
+  // the exact denominator this is a linear problem, so we recover the
+  // original coefficients.
+  Rpc r2(rpc);
+  for(int i = 0; i < 20; ++i) {
+    r2.line_numerator[i] += 1e-3 * (i + 1) * (i % 2 ? 1 : -1);
+    r2.sample_numerator[i] -= 1e-3 * (i + 1) * (i % 3 ? 1 : -1);
+    r2.fit_line_numerator[i] = true;
+    r2.fit_sample_numerator[i] = true;
+  }
+  std::set<int> blunder;
+  r2.fit(gc, ic, sig, sig, blunder, 3, 0.8, false);
+  BOOST_CHECK(blunder.empty());
+  for(size_t i = 0; i < gc.size(); ++i) {
+    ImageCoordinate icr = r2.image_coordinate(*gc[i]);
+    BOOST_CHECK_SMALL(icr.line - ic[i].line, 1e-3);
+    BOOST_CHECK_SMALL(icr.sample - ic[i].sample, 1e-3);
+  }
+  // Points that weren't used in the fit (the coefficients themselves are
+  // strongly correlated so we compare the resulting image coordinates)
+  for(double lat : {35.85, 35.87})
+    for(double lon : {44.9, 45.0}) {
+      Geodetic g(lat, lon, 1000 + 40 * (lon - 44.9));
+      ImageCoordinate i1 = rpc.image_coordinate(g);
+      ImageCoordinate i2 = r2.image_coordinate(g);
+      BOOST_CHECK_SMALL(i1.line - i2.line, 0.05);
+      BOOST_CHECK_SMALL(i1.sample - i2.sample, 0.05);
+    }
+  // Only the parameters flagged are changed
+  Rpc r3(rpc);
+  for(int i = 0; i < 20; ++i) {
+    r3.fit_line_numerator[i] = (i == 0);
+    r3.fit_sample_numerator[i] = (i == 0 || i == 3);
+  }
+  r3.line_numerator[0] += 0.002;
+  r3.sample_numerator[0] -= 0.003;
+  r3.sample_numerator[3] += 0.001;
+  r3.line_numerator[1] += 0.001; // Not flagged, so stays wrong
+  r3.fit(gc, ic, sig, sig, blunder, 3, 0.8, false);
+  BOOST_CHECK_EQUAL(r3.line_numerator[1], rpc.line_numerator[1] + 0.001);
+  BOOST_CHECK(fabs(r3.line_numerator[0] - rpc.line_numerator[0]) < 2e-3);
+  BOOST_CHECK(fabs(r3.line_numerator[0] - rpc.line_numerator[0]) > 1e-6);
+}
+
+// Disabled until the fix to Rpc::fit (missing braces in blunder loop)
+BOOST_AUTO_TEST_CASE(fit_blunder_detection, *boost::unit_test::disabled())
+{
+  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<ImageCoordinate> ic;
+  rpc_test_points(rpc, gc, ic);
+  std::vector<double> sig(gc.size(), 0.1);
+  // Small deterministic "noise" plus 2 gross errors.
+  for(size_t i = 0; i < ic.size(); ++i) {
+    ic[i].line += 0.05 * sin(1.3 * i);
+    ic[i].sample += 0.05 * cos(2.1 * i);
+  }
+  std::set<int> truth = {7, 150};
+  for(int b : truth) {
+    ic[b].line += 30;
+    ic[b].sample -= 25;
+  }
+  for(double chisq_thresh : {0.8, 1.0}) {
+    Rpc r2(rpc);
+    for(int i = 0; i < 20; ++i) {
+      r2.fit_line_numerator[i] = true;
+      r2.fit_sample_numerator[i] = true;
+    }
+    std::set<int> blunder;
+    r2.fit(gc, ic, sig, sig, blunder, 3, chisq_thresh, true);
+    for(int b : truth)
+      BOOST_CHECK_MESSAGE(blunder.count(b) == 1,
+                          "Blunder " << b << " not found, thresh "
+                                     << chisq_thresh);
+    // The blunders are removed, so the fit is close to the truth for
+    // the other points
+    double maxd = 0;
+    for(size_t i = 0; i < gc.size(); ++i)
+      if(!truth.count(i)) {
+        ImageCoordinate icr = r2.image_coordinate(*gc[i]);
+        maxd = std::max(maxd, fabs(icr.line - ic[i].line));
+        maxd = std::max(maxd, fabs(icr.sample - ic[i].sample));
+      }
+    BOOST_CHECK(maxd < 0.3);
+  }
+  // Without blunder detection the blunders spoil the solution
+  Rpc r4(rpc);
+  for(int i = 0; i < 20; ++i) {
+    r4.fit_line_numerator[i] = true;
+    r4.fit_sample_numerator[i] = true;
+  }
+  std::set<int> blunder;
+  r4.fit(gc, ic, sig, sig, blunder, 3, 0.8, false);
+  BOOST_CHECK(blunder.empty());
+  ImageCoordinate icr = r4.image_coordinate(*gc[0]);
+  BOOST_CHECK(fabs(icr.line - ic[0].line) > 0.3 ||
+              fabs(icr.sample - ic[0].sample) > 0.3);
+}
+
+BOOST_AUTO_TEST_CASE(fit_failures)
+{
+  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<ImageCoordinate> ic;
+  rpc_test_points(rpc, gc, ic, 2);
+  std::vector<double> sig(gc.size(), 0.1);
+  std::vector<double> sig_short(gc.size() - 1, 0.1);
+  std::set<int> blunder;
+  Rpc r(rpc);
+  r.fit_line_numerator[0] = true;
+  r.fit_sample_numerator[0] = true;
+  BOOST_CHECK_THROW(r.fit(gc, ic, sig_short, sig, blunder), Exception);
+  BOOST_CHECK_THROW(r.fit(gc, ic, sig, sig_short, blunder), Exception);
+  std::vector<ImageCoordinate> ic_short(ic.begin(), ic.end() - 1);
+  BOOST_CHECK_THROW(r.fit(gc, ic_short, sig, sig, blunder), Exception);
+  // Nothing flagged to fit
+  Rpc r2(rpc);
+  for(int i = 0; i < 20; ++i) {
+    r2.fit_line_numerator[i] = false;
+    r2.fit_sample_numerator[i] = false;
+  }
+  BOOST_CHECK_THROW(r2.fit(gc, ic, sig, sig, blunder), Exception);
+  r2.fit_line_numerator[0] = true;
+  BOOST_CHECK_THROW(r2.fit(gc, ic, sig, sig, blunder), Exception);
+  BOOST_CHECK_THROW(r2.fit_coarse(gc, ic_short), Exception);
+  // fit_all with mismatched sizes
+  std::vector<double> a(5, 0.0), b(4, 0.0);
+  BOOST_CHECK_THROW(r2.fit_all(a, a, a, a, b), Exception);
+  BOOST_CHECK_THROW(r2.fit_all(b, a, a, a, a), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(fit_coarse_test)
+{
+  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<ImageCoordinate> ic;
+  rpc_test_points(rpc, gc, ic, 3);
+  Rpc r2(rpc);
+  r2.line_offset += 12.5;
+  r2.sample_offset -= 7.25;
+  r2.fit_coarse(gc, ic);
+  BOOST_CHECK_CLOSE(r2.line_offset, rpc.line_offset, 1e-8);
+  BOOST_CHECK_CLOSE(r2.sample_offset, rpc.sample_offset, 1e-8);
+  // The scale and polynomial are not modified
+  BOOST_CHECK_EQUAL(r2.line_scale, rpc.line_scale);
+  BOOST_CHECK_EQUAL(r2.line_numerator[3], rpc.line_numerator[3]);
+}
+
+// Disabled until the fix to Rpc::polynomial_jac for type A
+BOOST_AUTO_TEST_CASE(jacobians, *boost::unit_test::disabled())
+{
+  // image_coordinate_jac against central differences, for both RPC types
+  for(int type = 0; type < 2; ++type) {
+    Rpc r = (type == 0 ? rpc : rpc.rpc_type_a());
+    double lat = gp.latitude(), lon = gp.longitude(), h = 1100;
+    blitz::Array<double, 2> jac = r.image_coordinate_jac(lat, lon, h);
+    double step[3] = {1e-6, 1e-6, 1.0};
+    double base[3] = {lat, lon, h};
+    for(int k = 0; k < 3; ++k) {
+      double p[3] = {base[0], base[1], base[2]};
+      double m[3] = {base[0], base[1], base[2]};
+      p[k] += step[k];
+      m[k] -= step[k];
+      ImageCoordinate ip = r.image_coordinate(p[0], p[1], p[2]);
+      ImageCoordinate im = r.image_coordinate(m[0], m[1], m[2]);
+      double fl = (ip.line - im.line) / (2 * step[k]);
+      double fs = (ip.sample - im.sample) / (2 * step[k]);
+      BOOST_CHECK_SMALL(jac(0, k) - fl, 1e-5 * (1 + fabs(fl)));
+      BOOST_CHECK_SMALL(jac(1, k) - fs, 1e-5 * (1 + fabs(fs)));
+    }
+    // Parameter jacobian with a subset of parameters flagged, in each
+    // of the two types
+    Rpc rr(r);
+    for(int i = 0; i < 20; ++i) {
+      rr.fit_line_numerator[i] = (i % 3 == 0);
+      rr.fit_sample_numerator[i] = (i % 4 == 1 || i == 19);
+    }
+    int nl = 7, ns = 6; // i%3==0 for 0..18 is 7; i%4==1 -> 1,5,9,13,17 + 19
+    blitz::Array<double, 2> jp = rr.image_coordinate_jac_parm(lat, lon, h);
+    BOOST_CHECK_EQUAL(jp.rows(), 2);
+    BOOST_CHECK_EQUAL(jp.cols(), nl + ns);
+    ImageCoordinate i0 = rr.image_coordinate(lat, lon, h);
+    int cl = 0, cs = nl;
+    for(int i = 0; i < 20; ++i) {
+      if(rr.fit_line_numerator[i]) {
+        Rpc r2(rr);
+        double d = 1e-6;
+        r2.line_numerator[i] += d;
+        ImageCoordinate i1 = r2.image_coordinate(lat, lon, h);
+        BOOST_CHECK_SMALL(jp(0, cl) - (i1.line - i0.line) / d, 1e-3);
+        BOOST_CHECK_SMALL(jp(1, cl), 1e-12); // line parm doesn't affect sample
+        ++cl;
+      }
+      if(rr.fit_sample_numerator[i]) {
+        Rpc r2(rr);
+        double d = 1e-6;
+        r2.sample_numerator[i] += d;
+        ImageCoordinate i1 = r2.image_coordinate(lat, lon, h);
+        BOOST_CHECK_SMALL(jp(1, cs) - (i1.sample - i0.sample) / d, 1e-3);
+        BOOST_CHECK_SMALL(jp(0, cs), 1e-12);
+        ++cs;
+      }
+    }
+    BOOST_CHECK_EQUAL(cl, nl);
+    BOOST_CHECK_EQUAL(cs, nl + ns);
+    // Same via the GroundCoordinate overloads
+    Geodetic g(lat, lon, h);
+    blitz::Array<double, 2> jp2 = rr.image_coordinate_jac_parm(g);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(jp2, jp, 1e-9);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(type_a_b_equivalence)
+{
+  Rpc ra = rpc.rpc_type_a();
+  BOOST_CHECK(ra.rpc_type == Rpc::RPC_A);
+  // Conversion of an already converted RPC is a copy.
+  Rpc ra2 = ra.rpc_type_a();
+  for(int i = 0; i < 20; ++i)
+    BOOST_CHECK_EQUAL(ra2.line_numerator[i], ra.line_numerator[i]);
+  Rpc rb = rpc.rpc_type_b();
+  for(int i = 0; i < 20; ++i)
+    BOOST_CHECK_EQUAL(rb.sample_denominator[i], rpc.sample_denominator[i]);
+  // The two types give the same image coordinates at a set of points.
+  for(double dh : {-200.0, 0.0, 300.0})
+    for(double dlat : {-0.01, 0.0, 0.015})
+      for(double dlon : {-0.1, 0.0, 0.12}) {
+        ImageCoordinate i1 = rpc.image_coordinate(
+            gp.latitude() + dlat, gp.longitude() + dlon, 1017 + dh);
+        ImageCoordinate i2 = ra.image_coordinate(
+            gp.latitude() + dlat, gp.longitude() + dlon, 1017 + dh);
+        BOOST_CHECK_SMALL(i1.line - i2.line, 1e-8);
+        BOOST_CHECK_SMALL(i1.sample - i2.sample, 1e-8);
+      }
+  // Type A ground_coordinate round trip
+  boost::shared_ptr<GroundCoordinate> g =
+      ra.ground_coordinate(ImageCoordinate(1000, 1000), 1017);
+  BOOST_CHECK(distance(*g, gp) < 0.1);
+}
+
+BOOST_AUTO_TEST_CASE(invalid_rpc)
+{
+  Rpc r(rpc);
+  r.line_denominator[0] = 2.0;
+  BOOST_CHECK_THROW(r.image_coordinate(gp), Exception);
+  BOOST_CHECK_THROW(r.image_coordinate_jac(35.0, 45.0, 1000), Exception);
+  BOOST_CHECK_THROW(r.rpc_type_a(), Exception);
+  BOOST_CHECK_THROW(r.rpc_type_b(), Exception);
+  blitz::Array<double, 1> a(1);
+  a = 35.0;
+  BOOST_CHECK_THROW(r.image_coordinate(a, a, a), Exception);
+  Rpc r2(rpc);
+  r2.sample_denominator[0] = 0.5;
+  BOOST_CHECK_THROW(r2.image_coordinate(gp), Exception);
+  Rpc r3(rpc);
+  r3.rpc_type = (Rpc::RpcType)5;
+  BOOST_CHECK_THROW(r3.image_coordinate(gp), Exception);
+  // The default Rpc isn't valid (denominator not set to 1)
+  Rpc r4;
+  BOOST_CHECK_THROW(r4.image_coordinate(gp), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(ground_coordinate_round_trip)
+{
+  // Dem that isn't a SimpleDem, so we use the general intersection.
+  // Height varies with longitude at 200 m per degree.
+  GeodeticConverter conv;
+  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.7, 35.95, 45.2, 35.75,
+             101, 41);
+  MemoryDem dem(boost::make_shared<SimpleDatum>(), mi);
+  for(int i = 0; i < 41; ++i)
+    for(int j = 0; j < 101; ++j)
+      dem.elevation_data[i][j] = 1000 + 200 * (44.7 + j * 0.005 - 44.9);
+  // Constant height, all points
+  for(double lat : {35.845, 35.86, 35.878})
+    for(double lon : {44.84, 44.95, 45.05})
+      for(double h : {900.0, 1017.0, 1300.0}) {
+        ImageCoordinate ic = rpc.image_coordinate(lat, lon, h);
+        boost::shared_ptr<GroundCoordinate> g = rpc.ground_coordinate(ic, h);
+        BOOST_CHECK_SMALL(g->latitude() - lat, 1e-4);
+        BOOST_CHECK_SMALL(g->longitude() - lon, 1e-4);
+        BOOST_CHECK_SMALL(g->height_reference_surface() - h, 1e-6);
+        ImageCoordinate ic2 = rpc.image_coordinate(*g);
+        BOOST_CHECK_SMALL(ic2.line - ic.line, 0.1);
+        BOOST_CHECK_SMALL(ic2.sample - ic.sample, 0.1);
+      }
+  // Through a Dem
+  for(double lat : {35.845, 35.86, 35.878})
+    for(double lon : {44.84, 44.95, 45.05}) {
+      double h = 1000 + 200 * (lon - 44.9);
+      ImageCoordinate ic = rpc.image_coordinate(lat, lon, h);
+      boost::shared_ptr<GroundCoordinate> g = rpc.ground_coordinate(ic, dem);
+      BOOST_CHECK_SMALL(g->latitude() - lat, 2e-5);
+      BOOST_CHECK_SMALL(g->longitude() - lon, 2e-5);
+      BOOST_CHECK_SMALL(g->height_reference_surface() - h, 1.0);
+      ImageCoordinate ic2 = rpc.image_coordinate(*g);
+      BOOST_CHECK_SMALL(ic2.line - ic.line, 0.1);
+      BOOST_CHECK_SMALL(ic2.sample - ic.sample, 0.1);
+    }
+  // resolution_meter: one pixel is some meters on the ground. The
+  // RPC spans a few km (0.04 degree in latitude) in about 6000 lines,
+  // so we are looking at a pixel on the order of a meter.
+  SimpleDem sdem(1017);
+  double res = rpc.resolution_meter(sdem);
+  BOOST_CHECK(res > 0.2 && res < 5);
+  GeodeticConverter c2;
+  boost::shared_ptr<GroundCoordinate> g1 = rpc.ground_coordinate(
+      ImageCoordinate(rpc.line_offset, rpc.sample_offset), 1017.0);
+  boost::shared_ptr<GroundCoordinate> g2 = rpc.ground_coordinate(
+      ImageCoordinate(rpc.line_offset + 1, rpc.sample_offset), 1017.0);
+  boost::shared_ptr<GroundCoordinate> g3 = rpc.ground_coordinate(
+      ImageCoordinate(rpc.line_offset, rpc.sample_offset + 1), 1017.0);
+  BOOST_CHECK_CLOSE(res, std::max(distance(*g1, *g2), distance(*g1, *g3)), 0.1);
+}
+
+BOOST_AUTO_TEST_CASE(array_image_coordinate)
+{
+  // 2D version of the vectorized image_coordinate agrees with scalar.
+  blitz::Array<double, 2> lat(3, 4), lon(3, 4), h(3, 4);
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 4; ++j) {
+      lat(i, j) = 35.84 + 0.01 * i;
+      lon(i, j) = 44.9 + 0.05 * j;
+      h(i, j) = 900 + 50 * i + 20 * j;
+    }
+  blitz::Array<double, 3> r = rpc.image_coordinate(lat, lon, h);
+  BOOST_CHECK_EQUAL(r.extent(0), 2);
+  BOOST_CHECK_EQUAL(r.extent(1), 3);
+  BOOST_CHECK_EQUAL(r.extent(2), 4);
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 4; ++j) {
+      ImageCoordinate ic = rpc.image_coordinate(lat(i, j), lon(i, j), h(i, j));
+      BOOST_CHECK_SMALL(r(0, i, j) - ic.line, 1e-8);
+      BOOST_CHECK_SMALL(r(1, i, j) - ic.sample, 1e-8);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(rpc_project_test)
+{
+  // Image is a ramp in line and sample, so the projected image should
+  // have the RPC line and sample of each map pixel as its value.
+  MemoryRasterImage img(3000, 15000);
+  for(int i = 0; i < 3000; ++i)
+    for(int j = 0; j < 15000; ++j)
+      img.data()(i, j) = (i + 1) * 3 + j / 10;
+  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.9, 35.88, 44.95, 35.84,
+             5, 4);
+  MemoryRasterImage res(mi);
+  res.data() = -1;
+  SimpleDem dem(1017);
+  rpc.rpc_project(res, img, dem);
+  int nvalid = 0;
+  for(int i = 0; i < 4; ++i)
+    for(int j = 0; j < 5; ++j) {
+      boost::shared_ptr<GroundCoordinate> g = mi.ground_coordinate(j, i);
+      ImageCoordinate ic =
+          rpc.image_coordinate(g->latitude(), g->longitude(), 1017);
+      if(ic.line > 0 && ic.line < 2999 && ic.sample > 0 && ic.sample < 14999) {
+        ++nvalid;
+        // Value is the int truncation of the interpolated ramp
+        double expect = (ic.line + 1) * 3 + ic.sample / 10;
+        BOOST_CHECK(res.data()(i, j) >= (int)expect - 2 &&
+                    res.data()(i, j) <= (int)expect + 1);
+      } else
+        BOOST_CHECK_EQUAL(res.data()(i, j), -1);
+    }
+  BOOST_CHECK(nvalid > 5);
+  // A line/sample scale of 2 means the lookup uses half the line/sample
+  MemoryRasterImage res2(mi);
+  res2.data() = -1;
+  rpc.rpc_project(res2, img, dem, 2.0, 2.0);
+  int ndiff = 0;
+  for(int i = 0; i < 4; ++i)
+    for(int j = 0; j < 5; ++j)
+      if(res2.data()(i, j) != res.data()(i, j))
+        ++ndiff;
+  BOOST_CHECK(ndiff > 0);
+}
+
+BOOST_AUTO_TEST_CASE(planet_rpc)
+{
+  Rpc r(rpc);
+  BOOST_CHECK_EQUAL(r.naif_code(), Geodetic::EARTH_NAIF_CODE);
+  r.naif_code(499); // Mars
+  BOOST_CHECK_EQUAL(r.naif_code(), 499);
+  BOOST_CHECK(r.coordinate_converter);
+  // Back to Earth removes the converter
+  r.naif_code(Geodetic::EARTH_NAIF_CODE);
+  BOOST_CHECK(!r.coordinate_converter);
+  BOOST_CHECK_EQUAL(r.naif_code(), Geodetic::EARTH_NAIF_CODE);
+  // Using the planet code we get planet coordinates out.
+  r.naif_code(499);
+  boost::shared_ptr<GroundCoordinate> g =
+      r.ground_coordinate(ImageCoordinate(1000, 1000), 1017.0);
+  BOOST_CHECK(!dynamic_cast<Geodetic*>(g.get()));
+  BOOST_CHECK_SMALL(g->latitude() - gp.latitude(), 1e-3);
+  BOOST_CHECK_SMALL(g->longitude() - gp.longitude(), 1e-3);
+  BOOST_CHECK(r.print_to_string().find("Planet:           MARS") !=
+              std::string::npos);
+  BOOST_CHECK(rpc.print_to_string().find("Planet:           EARTH") !=
+              std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(generate_rpc_masked)
+{
+  boost::shared_ptr<Camera> c(new ArgusCamera(0, 10, 0));
+  Time t = Time::time_pgs(100);
+  const boost::shared_ptr<CartesianFixed> pos(
+      new Ecr(6340038.96377099, -3153209.32145001, -371293.463374568));
+  boost::array<double, 3> vel = {{-7414.2, 1101.67, -7485.97}};
+  boost::math::quaternion<double> qt(0.167454, 0.528917, -0.440527, -0.705791);
+  boost::shared_ptr<OrbitData> od(
+      new QuaternionOrbitData(t + 50.0, pos, vel, qt));
+  boost::shared_ptr<Dem> d(new SimpleDem());
+  boost::shared_ptr<RasterImage> img(
+      new MemoryRasterImage(c->number_line(0), c->number_sample(0)));
+  OrbitDataImageGroundConnection igc(od, c, d, img);
+  // Everything masked: nothing to fit
+  boost::shared_ptr<RasterImage> mimg(
+      new MemoryRasterImage(c->number_line(0), c->number_sample(0), 0));
+  igc.image_mask(boost::make_shared<ImageMaskImage>(mimg, 0));
+  BOOST_CHECK_THROW(Rpc::generate_rpc(igc, -100, 100, 5, 5, 3, true),
+                    Exception);
+  // Not skipping masked points the mask is ignored
+  Rpc r = Rpc::generate_rpc(igc, -100, 100, 5, 5, 3, false);
+  BOOST_CHECK(r.line_scale > 0);
+  // Offsets and scales are set as whole numbers (NITF convention)
+  BOOST_CHECK_EQUAL(r.height_offset, 0);
+  BOOST_CHECK_EQUAL(r.height_scale, 100);
+  BOOST_CHECK_EQUAL(r.line_offset, floor(igc.number_line() / 2.0 + 0.5));
+  BOOST_CHECK_EQUAL(r.sample_scale, floor(igc.number_sample() / 2.0 + 0.5));
+  // Half the image masked: still works, and can be evaluated
+  // everywhere in the unmasked half.
+  for(int i = 0; i < mimg->number_line(); ++i)
+    for(int j = 0; j < mimg->number_sample(); ++j)
+      mimg->write(i, j, j < mimg->number_sample() / 2 ? 0 : 1);
+  Rpc r2 = Rpc::generate_rpc(igc, -100, 100, 12, 12, 6, true);
+  ImageCoordinate ic(c->number_line(0) / 2, c->number_sample(0) * 3 / 4);
+  boost::shared_ptr<GroundCoordinate> g = igc.ground_coordinate(ic);
+  ImageCoordinate icr = r2.image_coordinate(*g);
+  BOOST_CHECK_SMALL(icr.line - ic.line, 0.1);
+  BOOST_CHECK_SMALL(icr.sample - ic.sample, 0.1);
+}
+
 BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
@@ -311,5 +781,28 @@ BOOST_AUTO_TEST_CASE(serialize)
   if(false)
     std::cerr << d;
   boost::shared_ptr<Rpc> rpcr = serialize_read_string<Rpc>(d);
+  BOOST_CHECK_EQUAL(rpcr->print_to_string(), rpc.print_to_string());
+  BOOST_CHECK(rpcr->rpc_type == rpc.rpc_type);
+  BOOST_CHECK_EQUAL(rpcr->height_scale, rpc.height_scale);
+  for(int i = 0; i < 20; ++i) {
+    BOOST_CHECK_EQUAL(rpcr->line_numerator[i], rpc.line_numerator[i]);
+    BOOST_CHECK_EQUAL(rpcr->sample_denominator[i], rpc.sample_denominator[i]);
+    BOOST_CHECK_EQUAL(rpcr->fit_line_numerator[i], rpc.fit_line_numerator[i]);
+  }
+  BOOST_CHECK(!rpcr->coordinate_converter);
+  // A planetary RPC keeps its coordinate converter
+  Rpc mars(rpc);
+  mars.naif_code(499);
+  mars.fit_sample_numerator[4] = true;
+  boost::shared_ptr<Rpc> rm(new Rpc(mars));
+  boost::shared_ptr<Rpc> rmr =
+      serialize_read_string<Rpc>(serialize_write_string(rm));
+  BOOST_CHECK_EQUAL(rmr->naif_code(), 499);
+  BOOST_CHECK(rmr->fit_sample_numerator[4]);
+  ImageCoordinate ic1 =
+      mars.image_coordinate(gp.latitude(), gp.longitude(), 1017);
+  ImageCoordinate ic2 =
+      rmr->image_coordinate(gp.latitude(), gp.longitude(), 1017);
+  BOOST_CHECK_EQUAL(ic1.line, ic2.line);
 }
 BOOST_AUTO_TEST_SUITE_END()

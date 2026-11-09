@@ -530,8 +530,7 @@ BOOST_AUTO_TEST_CASE(synthetic_update)
     }
 }
 
-BOOST_AUTO_TEST_CASE(synthetic_swapped_full_read_int,
-                     *boost::unit_test::expected_failures(1))
+BOOST_AUTO_TEST_CASE(synthetic_swapped_full_read_int)
 {
   // Scalar read_int of big endian FULL data on a little endian host (or
   // the reverse). The block version of read_int and read_double handle
@@ -1064,7 +1063,13 @@ BOOST_FIXTURE_TEST_CASE(synthetic_rsm_and_glas, RsmFixture)
     return;
   make_test_out();
   serialize_write("test_out/synth_rsm.xml", rsm);
-  serialize_write("test_out/synth_igc.xml", igc);
+  // Fixture's igc has an image the size of the full scene, too big to
+  // write out; use one with a small image.
+  boost::shared_ptr<ImageGroundConnection> small_igc =
+      boost::make_shared<RpcImageGroundConnection>(
+          rpc, boost::make_shared<SimpleDem>(),
+          boost::make_shared<MemoryRasterImage>(10, 10, 0));
+  serialize_write("test_out/synth_igc.xml", small_igc);
   Geodetic g(35.8399968, 45.0770183, 1017);
   SynthVicar sv;
   sv.extra = geotiff_extra("RSM_XML_FILE='synth_rsm.xml'  "

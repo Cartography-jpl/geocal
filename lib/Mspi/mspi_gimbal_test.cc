@@ -3,6 +3,8 @@
 
 #include "constant.h"
 #include <iostream>
+#include <fstream>
+#include <boost/filesystem.hpp>
 
 using namespace GeoCal;
 
@@ -13,6 +15,167 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(gim.epsilon(), 1.250, 1e-8);
   BOOST_CHECK_CLOSE(gim.psi(), 0.000, 1e-8);
   BOOST_CHECK_CLOSE(gim.theta(), 0.059, 1e-8);
+}
+
+namespace {
+class GimbalObserver : public Observer<MspiGimbal> {
+public:
+  GimbalObserver() : count(0) {}
+  virtual void notify_update(const MspiGimbal&) { ++count; }
+  int count;
+};
+}
+
+BOOST_AUTO_TEST_CASE(station_to_sc_hand_calc)
+{
+  // With no gimbal misalignment, the station to spacecraft rotation is
+  // just a rotation about y by the gimbal position.
+  MspiGimbal gim(0, 0, 0);
+  double g = 0.3;
+  boost::math::quaternion<double> q = gim.station_to_sc(g);
+  BOOST_CHECK_CLOSE(q.R_component_1(), cos(g / 2), 1e-8);
+  BOOST_CHECK_SMALL(q.R_component_2(), 1e-12);
+  BOOST_CHECK_CLOSE(q.R_component_3(), sin(g / 2), 1e-8);
+  BOOST_CHECK_SMALL(q.R_component_4(), 1e-12);
+  // With only epsilon, the constant part is a rotation of magnitude
+  // epsilon about one axis, so the scalar part for gimbal position 0
+  // is cos(epsilon / 2) and the norm of the vector part sin(epsilon / 2).
+  MspiGimbal gim2(1.25, 0, 0);
+  boost::math::quaternion<double> q2 = gim2.station_to_sc(0);
+  double eps = 1.25 * Constant::deg_to_rad;
+  BOOST_CHECK_CLOSE(q2.R_component_1(), cos(eps / 2), 1e-8);
+  BOOST_CHECK_CLOSE(sqrt(q2.R_component_2() * q2.R_component_2() +
+                         q2.R_component_3() * q2.R_component_3() +
+                         q2.R_component_4() * q2.R_component_4()),
+                    sin(eps / 2), 1e-8);
+  // Always a unit quaternion
+  MspiGimbal gim3(1.25, -0.4, 0.059);
+  boost::math::quaternion<double> q3 = gim3.station_to_sc(-1.1);
+  BOOST_CHECK_CLOSE(norm(q3), 1.0, 1e-8);
+  // Derivative version has the same value
+  boost::math::quaternion<AutoDerivative<double>> q3d =
+      gim3.station_to_sc_with_derivative(AutoDerivative<double>(-1.1));
+  BOOST_CHECK_CLOSE(q3d.R_component_1().value(), q3.R_component_1(), 1e-8);
+  BOOST_CHECK_CLOSE(q3d.R_component_2().value(), q3.R_component_2(), 1e-8);
+  BOOST_CHECK_CLOSE(q3d.R_component_3().value(), q3.R_component_3(), 1e-8);
+  BOOST_CHECK_CLOSE(q3d.R_component_4().value(), q3.R_component_4(), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(parameters)
+{
+  MspiGimbal gim(1.25, 0.1, 0.059);
+  BOOST_CHECK_EQUAL(gim.parameter().rows(), 3);
+  BOOST_CHECK_CLOSE(gim.parameter()(0), 1.25, 1e-8);
+  BOOST_CHECK_CLOSE(gim.parameter()(1), 0.1, 1e-8);
+  BOOST_CHECK_CLOSE(gim.parameter()(2), 0.059, 1e-8);
+  BOOST_CHECK_EQUAL(gim.parameter_name().size(), 3u);
+  BOOST_CHECK(gim.parameter_mask()(0));
+  BOOST_CHECK(gim.parameter_mask()(2));
+  blitz::Array<bool, 1> mask(3);
+  mask = true, false, true;
+  gim.parameter_mask(mask);
+  BOOST_CHECK(!gim.parameter_mask()(1));
+  blitz::Array<bool, 1> badmask(2);
+  badmask = true;
+  BOOST_CHECK_THROW(gim.parameter_mask(badmask), Exception);
+
+  // Setting parameters updates values and notifies observers, and the
+  // cached rotation is recomputed.
+  GimbalObserver obs;
+  gim.add_observer(obs);
+  boost::math::quaternion<double> qold = gim.station_to_sc(0.2);
+  blitz::Array<double, 1> p(3);
+  p = 0.5, -0.25, 0.75;
+  gim.parameter(p);
+  BOOST_CHECK_EQUAL(obs.count, 1);
+  BOOST_CHECK_CLOSE(gim.epsilon(), 0.5, 1e-8);
+  BOOST_CHECK_CLOSE(gim.psi(), -0.25, 1e-8);
+  BOOST_CHECK_CLOSE(gim.theta(), 0.75, 1e-8);
+  boost::math::quaternion<double> qnew = gim.station_to_sc(0.2);
+  BOOST_CHECK(fabs(qold.R_component_2() - qnew.R_component_2()) > 1e-6);
+  MspiGimbal expect(0.5, -0.25, 0.75);
+  boost::math::quaternion<double> qexp = expect.station_to_sc(0.2);
+  BOOST_CHECK_CLOSE(qnew.R_component_1(), qexp.R_component_1(), 1e-8);
+  BOOST_CHECK_CLOSE(qnew.R_component_3(), qexp.R_component_3(), 1e-8);
+  blitz::Array<double, 1> bad(2);
+  bad = 1, 2;
+  BOOST_CHECK_THROW(gim.parameter(bad), Exception);
+  gim.remove_observer(obs);
+  gim.parameter(p);
+  BOOST_CHECK_EQUAL(obs.count, 1);
+}
+
+BOOST_AUTO_TEST_CASE(derivative_finite_difference)
+{
+  // Derivative of the quaternion with respect to the parameters, checked
+  // against finite differences.
+  double e = 1.25, ps = -0.4, th = 0.059, gp = 0.7;
+  MspiGimbal gim(e, ps, th);
+  ArrayAd<double, 1> pad = gim.parameter_with_derivative();
+  blitz::Array<AutoDerivative<double>, 1> t(3);
+  t = AutoDerivative<double>(e, 0, 3), AutoDerivative<double>(ps, 1, 3),
+  AutoDerivative<double>(th, 2, 3);
+  gim.parameter_with_derivative(ArrayAd<double, 1>(t));
+  boost::math::quaternion<AutoDerivative<double>> q =
+      gim.station_to_sc_with_derivative(AutoDerivative<double>(gp));
+  double delta = 1e-5;
+  for(int k = 0; k < 3; ++k) {
+    double pv[3] = {e, ps, th};
+    pv[k] += delta;
+    MspiGimbal gp1(pv[0], pv[1], pv[2]);
+    boost::math::quaternion<double> q1 = gp1.station_to_sc(gp);
+    pv[k] -= 2 * delta;
+    MspiGimbal gm1(pv[0], pv[1], pv[2]);
+    boost::math::quaternion<double> q2 = gm1.station_to_sc(gp);
+    BOOST_CHECK_SMALL(q.R_component_1().gradient()(k) -
+                          (q1.R_component_1() - q2.R_component_1()) /
+                              (2 * delta),
+                      1e-6);
+    BOOST_CHECK_SMALL(q.R_component_2().gradient()(k) -
+                          (q1.R_component_2() - q2.R_component_2()) /
+                              (2 * delta),
+                      1e-6);
+    BOOST_CHECK_SMALL(q.R_component_3().gradient()(k) -
+                          (q1.R_component_3() - q2.R_component_3()) /
+                              (2 * delta),
+                      1e-6);
+    BOOST_CHECK_SMALL(q.R_component_4().gradient()(k) -
+                          (q1.R_component_4() - q2.R_component_4()) /
+                              (2 * delta),
+                      1e-6);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(config_file_and_print)
+{
+  boost::filesystem::create_directories("test_out");
+  // Config file without gimbal keywords gives zero angles
+  {
+    std::ofstream out("test_out/gimbal_nokeys.config");
+    out << "1.0 : something_else\n";
+  }
+  MspiGimbal none("test_out/gimbal_nokeys.config");
+  BOOST_CHECK_SMALL(none.epsilon(), 1e-12);
+  BOOST_CHECK_SMALL(none.psi(), 1e-12);
+  BOOST_CHECK_SMALL(none.theta(), 1e-12);
+  // The extra config file overrides the first
+  {
+    std::ofstream out("test_out/gimbal_extra.config");
+    out << "2.5 : gimbal_epsilon\n-1.5 : gimbal_psi\n0.25 : gimbal_theta\n";
+  }
+  MspiGimbal g2(test_data_dir() + "AIRMSPI_CONFIG_CAMERA_MODEL_0003.config",
+                "test_out/gimbal_extra.config");
+  BOOST_CHECK_CLOSE(g2.epsilon(), 2.5, 1e-8);
+  BOOST_CHECK_CLOSE(g2.psi(), -1.5, 1e-8);
+  BOOST_CHECK_CLOSE(g2.theta(), 0.25, 1e-8);
+  BOOST_CHECK_CLOSE(g2.epsilon_with_derivative().value(), 2.5, 1e-8);
+  BOOST_CHECK_CLOSE(g2.psi_with_derivative().value(), -1.5, 1e-8);
+  BOOST_CHECK_CLOSE(g2.theta_with_derivative().value(), 0.25, 1e-8);
+  std::ostringstream os;
+  os << g2;
+  BOOST_CHECK(os.str().find("MspiGimbal") != std::string::npos);
+  BOOST_CHECK(os.str().find("Gimbal Epsilon: 2.5") != std::string::npos);
+  BOOST_CHECK_THROW(MspiGimbal("test_out/no_such_gimbal.config"), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

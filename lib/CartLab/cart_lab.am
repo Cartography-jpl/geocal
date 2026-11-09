@@ -116,6 +116,7 @@ geocal_test_all_SOURCES+= @srccartlab@/spot_orbit_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/quickbird_orbit_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/quickbird_time_table_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/vicar_lite_file_test.cc
+geocal_test_all_SOURCES+= @srccartlab@/cart_lab_multifile_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/pos_export_orbit_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/doughnut_average_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/landsat7_panchromatic_test.cc

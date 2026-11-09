@@ -9,6 +9,7 @@ from fixtures.require_check import require_pynitf, require_vicar
 from swig_smoke_table import (
     mk_igc,
     mk_mapinfo,
+    mk_raster,
     mk_time,
     mk_time_table,
     mk_times,
@@ -291,3 +292,89 @@ def test_glas_gfm_nitf_round_trip(igc_gfm, tmp_path):
     )
     with pytest.raises(RuntimeError):
         geocal.glas_gfm_read_nitf(str(tmp_path / "does_not_exist.ntf"), 399)
+
+
+# ---------------------------------------------------------------------
+# GdalRasterImage writing helpers, GdalMultiBand, MspiGimbal
+# ---------------------------------------------------------------------
+def _small_gdal(tmp_path, name="a.tif"):
+    mi = mk_mapinfo()
+    img = GdalRasterImage(str(tmp_path / name), "GTiff", mi, 1, GdalRasterImage.Byte)
+    data = (np.arange(mi.number_y_pixel * mi.number_x_pixel) % 200).reshape(
+        mi.number_y_pixel, mi.number_x_pixel
+    )
+    img.write(0, 0, data.astype(np.int32))
+    return img, data
+
+
+def test_gdal_raster_image_scale_offset_rpc(tmp_path, igc_rpc):
+    img, data = _small_gdal(tmp_path)
+    img.set_fill_value(0.0)
+    img.set_scale(2.0)
+    img.set_offset(1.0)
+    img.set_rpc(igc_rpc.rpc)
+    img.flush()
+    r = GdalRasterImage(str(tmp_path / "a.tif"))
+    assert r.scale == 2.0 and r.offset == 1.0
+    assert r.rpc.line_offset == pytest.approx(igc_rpc.rpc.line_offset)
+    assert r.read(0, 0, data.shape[0], data.shape[1]) == pytest.approx(data)
+
+
+def test_gdal_raster_image_write_save(tmp_path):
+    img, data = _small_gdal(tmp_path)
+    img.flush()
+    img.write_gdal(str(tmp_path / "copy.tif"), "GTiff")
+    c = GdalRasterImage(str(tmp_path / "copy.tif"))
+    assert c.read(0, 0, data.shape[0], data.shape[1]) == pytest.approx(data)
+    assert c.map_info.number_x_pixel == img.map_info.number_x_pixel
+    ri = mk_raster()
+    GdalRasterImage.save(str(tmp_path / "s.tif"), "GTiff", ri)
+    s = GdalRasterImage(str(tmp_path / "s.tif"))
+    assert s.read(0, 0, 20, 30) == pytest.approx(ri.read(0, 0, 20, 30))
+    GdalRasterImage.save_to_file(str(tmp_path / "f.tif"), ri, "GTiff")
+    f = GdalRasterImage(str(tmp_path / "f.tif"))
+    assert f.number_line == 20 and f.number_sample == 30
+    GdalRasterImage.save_to_erdas(str(tmp_path / "e.img"), ri)
+    e = GdalRasterImage(str(tmp_path / "e.img"))
+    assert e.read(0, 0, 20, 30) == pytest.approx(ri.read(0, 0, 20, 30))
+
+
+def test_gdal_raster_image_metadata_and_bands(unit_test_data):
+    img = GdalRasterImage(str(unit_test_data / "dem_foot.tif"))
+    assert "AREA_OR_POINT" in img.metadata_list()
+    assert "INTERLEAVE" in img.metadata_list("IMAGE_STRUCTURE")
+    bands = GdalRasterImage.read_all_bands(str(unit_test_data / "mul.tif"))
+    assert len(bands) == 8
+    mb = geocal.GdalMultiBand(str(unit_test_data / "mul.tif"))
+    assert mb.number_band == 8
+    assert bands[0].number_line == mb.raster_image(0).number_line
+    assert mb.data_set is not None
+    mb.flush()
+    mb.close()
+
+
+def test_mspi_gimbal(unit_test_data):
+    g = geocal.MspiGimbal(0.1, 0.2, 0.3)
+    q = g.station_to_sc(0.5)
+    n = (
+        q.R_component_1**2
+        + q.R_component_2**2
+        + q.R_component_3**2
+        + q.R_component_4**2
+    )
+    assert n == pytest.approx(1.0)
+    qd = g.station_to_sc_with_derivative(AD(0.5, 0, 1))
+    assert qd.R_component_1.value == pytest.approx(q.R_component_1)
+    eps = 1e-6
+    qp, qm = g.station_to_sc(0.5 + eps), g.station_to_sc(0.5 - eps)
+    fd = (qp.R_component_1 - qm.R_component_1) / (2 * eps)
+    assert qd.R_component_1.gradient[0] == pytest.approx(fd, abs=1e-6)
+    g.read_config_file(str(unit_test_data / "mspi_camera_test.config"))
+    q2 = g.station_to_sc(0.5)
+    n2 = (
+        q2.R_component_1**2
+        + q2.R_component_2**2
+        + q2.R_component_3**2
+        + q2.R_component_4**2
+    )
+    assert n2 == pytest.approx(1.0)

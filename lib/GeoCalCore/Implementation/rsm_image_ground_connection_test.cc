@@ -5,6 +5,9 @@
 #include "memory_raster_image.h"
 #include "ecr.h"
 #include "rsm_fixture.h"
+#include "rsm_adjustable_parameter_a.h"
+#include "raster_image_multi_band_variable.h"
+#include "ecr.h"
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(rsm_image_ground_connection, RsmFixture)
@@ -37,6 +40,144 @@ BOOST_AUTO_TEST_CASE(basic)
     BOOST_CHECK_CLOSE((ic2.line - ic0.line) / eps, jac(0, i), 1e-1);
     BOOST_CHECK_CLOSE((ic2.sample - ic0.sample) / eps, jac(1, i), 1e-1);
   }
+}
+
+BOOST_AUTO_TEST_CASE(consistency_with_rpc)
+{
+  boost::shared_ptr<RasterImage> img =
+      boost::make_shared<MemoryRasterImage>(100, 300, 0);
+  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
+                              img);
+  for(double dlat : {-0.02, -0.01, 0.0})
+    for(double dlon : {0.0, 0.04, 0.08}) {
+      Geodetic g(gp.latitude() + dlat, gp.longitude() + dlon, 1017);
+      ImageCoordinate ic = ig.image_coordinate(g);
+      ImageCoordinate ic_rpc = rpc.image_coordinate(g);
+      BOOST_CHECK_SMALL(ic.line - ic_rpc.line, 0.01);
+      BOOST_CHECK_SMALL(ic.sample - ic_rpc.sample, 0.01);
+      bool success;
+      ImageCoordinate ic2, ic3;
+      ig.image_coordinate_with_status(g, ic2, success);
+      BOOST_CHECK(success);
+      BOOST_CHECK_EQUAL(ic2, ic);
+      ig.image_coordinate_extended(g, ic3, success);
+      BOOST_CHECK(success);
+      BOOST_CHECK_EQUAL(ic3, ic);
+      // Round trip through the Dem version
+      boost::shared_ptr<GroundCoordinate> g2 = ig.ground_coordinate(ic);
+      BOOST_CHECK(distance(g, *g2) < 0.1);
+      boost::shared_ptr<GroundCoordinate> g3 =
+          ig.ground_coordinate_dem(ic, SimpleDem(1017));
+      BOOST_CHECK(distance(g, *g3) < 0.1);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(outside_valid_range)
+{
+  boost::shared_ptr<RasterImage> img =
+      boost::make_shared<MemoryRasterImage>(100, 300, 0);
+  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
+                              img);
+  // Well outside of the image / RSM valid range
+  Geodetic far(gp.latitude() + 1.0, gp.longitude(), 1017);
+  BOOST_CHECK_THROW(ig.image_coordinate(far), ImageGroundConnectionFailed);
+  bool success = true;
+  ImageCoordinate ic;
+  ig.image_coordinate_with_status(far, ic, success);
+  BOOST_CHECK(!success);
+  // The "extended" version still gives an answer, which is the point of it
+  ig.image_coordinate_extended(far, ic, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK(!std::isnan(ic.line));
+}
+
+BOOST_AUTO_TEST_CASE(look_vector)
+{
+  boost::shared_ptr<RasterImage> img =
+      boost::make_shared<MemoryRasterImage>(100, 300, 0);
+  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
+                              img);
+  Geodetic g(gp.latitude() - 0.01, gp.longitude() + 0.04, 1017);
+  ImageCoordinate ic = ig.image_coordinate(g);
+  CartesianFixedLookVector lv;
+  boost::shared_ptr<CartesianFixed> p;
+  ig.cf_look_vector(ic, lv, p);
+  BOOST_CHECK(lv.length() > 0);
+  // Points along the look vector from the start point are all in the same
+  // place in the image, to a small fraction of a pixel
+  for(double t : {-5.0, 1.0, 3.0}) {
+    Ecr q(p->position[0] + t * lv.look_vector[0],
+          p->position[1] + t * lv.look_vector[1],
+          p->position[2] + t * lv.look_vector[2]);
+    ImageCoordinate icq = ig.image_coordinate(q);
+    BOOST_CHECK_SMALL(icq.line - ic.line, 0.2);
+    BOOST_CHECK_SMALL(icq.sample - ic.sample, 0.2);
+  }
+  // The look vector goes the way of increasing z (up)
+  Ecr q(p->position[0] + lv.look_vector[0], p->position[1] + lv.look_vector[1],
+        p->position[2] + lv.look_vector[2]);
+  BOOST_CHECK(q.height_reference_surface() > p->height_reference_surface());
+}
+
+BOOST_AUTO_TEST_CASE(print_and_accessors)
+{
+  boost::shared_ptr<RasterImage> img =
+      boost::make_shared<MemoryRasterImage>(100, 300, 0);
+  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
+                              img);
+  BOOST_CHECK(ig.rsm() == this->rsm);
+  std::ostringstream os;
+  os << ig;
+  BOOST_CHECK(os.str().find("RsmImageGroundConnection") != std::string::npos);
+  // No adjustable parameters
+  BOOST_CHECK_EQUAL(ig.parameter().rows(), 0);
+  BOOST_CHECK_EQUAL(ig.image_coordinate_jac_parm(gp).cols(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(multi_band_constructor)
+{
+  // The constructor taking a multi band image
+  boost::shared_ptr<RasterImageMultiBand> mb =
+      boost::make_shared<RasterImageMultiBandVariable>(
+          std::vector<boost::shared_ptr<RasterImage>>(
+              1, boost::make_shared<MemoryRasterImage>(100, 300, 0)));
+  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
+                              mb, "multi band title");
+  BOOST_CHECK_EQUAL(ig.title(), "multi band title");
+  BOOST_CHECK(ig.image_multi_band());
+  ImageCoordinate ic = ig.image_coordinate(gp);
+  BOOST_CHECK_SMALL(ic.line - rpc.image_coordinate(gp).line, 0.01);
+}
+
+BOOST_AUTO_TEST_CASE(adjustable_parameters_nested)
+{
+  boost::shared_ptr<RasterImage> img =
+      boost::make_shared<MemoryRasterImage>(100, 300, 0);
+  boost::shared_ptr<Rsm> r = boost::make_shared<Rsm>(rp_from_rpc, cconv);
+  RsmImageGroundConnection ig(r, boost::make_shared<SimpleDem>(1017), img);
+  auto adj = boost::make_shared<RsmAdjustableParameterA>(
+      *igc, *r->rsm_id(), "Tri", true, false, false);
+  r->rsm_adjustable_parameter(adj);
+  BOOST_CHECK_EQUAL(ig.parameter().rows(), 20);
+  ImageCoordinate ic0 = ig.image_coordinate(gp);
+  blitz::Array<double, 1> p(20);
+  p = 0;
+  p(0) = 2.0;
+  p(10) = -1.0;
+  ig.parameter(p);
+  ImageCoordinate ic1 = ig.image_coordinate(gp);
+  BOOST_CHECK_SMALL(ic1.line - ic0.line - 2.0, 1e-6);
+  BOOST_CHECK_SMALL(ic1.sample - ic0.sample + 1.0, 1e-6);
+  blitz::Array<double, 2> jac = ig.image_coordinate_jac_parm(gp);
+  BOOST_CHECK_EQUAL(jac.rows(), 2);
+  BOOST_CHECK_EQUAL(jac.cols(), 20);
+  // A constant row correction has derivative 1 for line, 0 for sample
+  BOOST_CHECK_SMALL(jac(0, 0) - 1.0, 1e-8);
+  BOOST_CHECK_SMALL(jac(1, 0), 1e-8);
+  BOOST_CHECK_SMALL(jac(1, 10) - 1.0, 1e-8);
+  auto pad = ig.parameter_with_derivative();
+  BOOST_CHECK_EQUAL(pad.rows(), 20);
+  ig.parameter_with_derivative(pad);
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

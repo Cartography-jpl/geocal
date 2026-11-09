@@ -244,3 +244,22 @@ glob), linear_gradient_bad_pixel_detection, geocal_nitf_image, geocal_nitf_rsm (
 glas_gfm_covariance. Agent's estimate: package ~82%. Python suite 1757 passed, 2m04s; mypy clean.
 Fixed: NitfImageGdal.write_to_file used unset data_size.
 Coordinator: the smoke table's RpcImageGroundConnection used the large igc_rpc fixture (18.6 s pickle); now 100x100.
+
+## cpp-interface round 3 (merged 2026-11-09)
+Tests: hdf_file (HDF5 C++ API written file, all read paths, failures), RpcImage::fit (in test_out via DirChange,
+recovers offset RPC 3.68 m -> 0.0003 m), ground_coordinate, coordinate_converter, map_info, dem_map_info,
+feature_detector, lsm_matcher, geocal_quaternion, memory_map_array, boost_pcall, dir_change (new), tre_support (new),
+igc_simulated_ray_caster, ypr/aircraft orbit data, iterative_morphological_dilation, pan_sharpen, resampler,
+memory_dem, velocity_aberration_exact, tle_orbit, spice_orbit, ibis_file, vicar_file compression, doughnut_average,
+material_detect, vicar_ogr.
+Fixed: RpcImage fit_coarse/fit_fine fitted a temporary copy (rpc() returns by value); RpcImage::match didn't clear
+im_success_diagnostic; MaterialDetect closest_material_dif/material_dif looped over member data; the distance wrapper
+classes picked the CalcRaster copy constructor.
+Found, not fixed (expected failures):
+- YprOrbitData(QuaternionOrbitData, Euler_order) always decomposes ZYX and only relabels (round_trip_other_orders).
+- DoughnutAverage::calc with Allow_gore=false checks the whole tile incl. zero padding (no_gore_is_window_based).
+Other: LsmMatcher(-21, 21) bad_alloc before range checks; hdf_file read_attribute needs rank-1 attributes (scalar
+numeric throws; vector<string> on non-string reads garbage and segfaults); boost_pcall garbage -> bad_alloc;
+has_attribute("noslash") throws; YprOrbitData ignores invalid euler characters.
+Skipped: spice_planet_orbit (Mars kernels), refraction_* (MSP/SDP), blitz_array_serialize_support/array_ad/tiled_file
+(serialization lines only), VicarFile(int Instance,...) compressed ctors (would overwrite OUT used by other tests).

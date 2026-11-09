@@ -358,3 +358,8 @@ fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
   - `GdalMultiBand` printing crashed for newly created files.
   - `NitfImageGdal.write_to_file` failed for an image read with GDAL
     (`data_size` was never set).
+  - `RpcImage.fit` (`fit_coarse`, `fit_fine`) fitted a temporary copy of
+    the RPC, so the image's RPC never changed; its match diagnostics
+    were also out of step after the first iteration.
+  - `MaterialDetect` distance images returned the classification instead
+    of distances, and could return unfilled data.

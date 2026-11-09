@@ -71,6 +71,128 @@ BOOST_AUTO_TEST_CASE(zero_rows)
   BOOST_CHECK_EQUAL(f2.column<VicarFull>(1).data.size(), 0u);
 }
 
+BOOST_AUTO_TEST_CASE(update_mode)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::vector<std::string> fmt(3);
+  fmt[0] = "FULL";
+  fmt[1] = "DOUB";
+  fmt[2] = "A6";
+  {
+    IbisFile f("test_out/ibis_update.img", 4, fmt);
+    for(int i = 0; i < 4; ++i) {
+      f.column<VicarFull>(0).data[i] = 10 + i;
+      f.column<VicarDouble>(1).data[i] = 0.5 * i;
+      f.column<std::string>(2).data[i] = "r" + std::to_string(i);
+    }
+  }
+  {
+    IbisFile f("test_out/ibis_update.img", IbisFile::UPDATE);
+    BOOST_CHECK_EQUAL(f.data<VicarFull>(2, 0), 12);
+    // Change column 0, and mark only that column as changed. Also change
+    // column 1 but don't mark it, so that is not written.
+    f.data<VicarFull>(2, 0) = 99;
+    f.data<VicarDouble>(1, 1) = 123.0;
+    f.data<std::string>(3, 2) = "new";
+    f.mark_updated(0);
+    f.mark_updated(2);
+    f.flush();
+  }
+  IbisFile f2("test_out/ibis_update.img");
+  BOOST_CHECK_EQUAL(f2.data<VicarFull>(0, 0), 10);
+  BOOST_CHECK_EQUAL(f2.data<VicarFull>(2, 0), 99);
+  BOOST_CHECK_CLOSE(f2.data<VicarDouble>(1, 1), 0.5, 1e-8);
+  BOOST_CHECK_EQUAL(f2.data<std::string>(3, 2), "new");
+  BOOST_CHECK_EQUAL(f2.data<std::string>(1, 2), "r1");
+  const IbisFile& f2c = f2;
+  BOOST_CHECK_EQUAL(f2c.data<VicarFull>(3, 0), 13);
+  BOOST_CHECK(f2.access() == IbisFile::READ);
+  // Now mark everything as updated
+  {
+    IbisFile f("test_out/ibis_update.img", IbisFile::UPDATE);
+    f.data<VicarDouble>(1, 1) = 321.0;
+    f.mark_updated();
+    f.close();
+  }
+  IbisFile f3("test_out/ibis_update.img");
+  BOOST_CHECK_CLOSE(f3.data<VicarDouble>(1, 1), 321.0, 1e-8);
+  BOOST_CHECK_EQUAL(f3.data<VicarFull>(2, 0), 99);
+  BOOST_CHECK_THROW(f3.mark_updated(3), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(set_column_type)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::vector<std::string> fmt(2);
+  fmt[0] = "FULL";
+  fmt[1] = "A4";
+  {
+    IbisFile f("test_out/ibis_settype.img", 3, fmt);
+    for(int i = 0; i < 3; ++i) {
+      f.data<VicarFull>(i, 0) = 5 * i + 1;
+      f.data<std::string>(i, 1) = "s";
+    }
+  }
+  IbisFile f("test_out/ibis_settype.img", IbisFile::UPDATE);
+  BOOST_CHECK_EQUAL(f.column_data_type(0), IbisFile::VICAR_FULL);
+  // Read the integer column as doubles
+  f.set_column_type(0, IbisFile::VICAR_DOUBLE);
+  BOOST_CHECK_CLOSE(f.data<VicarDouble>(2, 0), 11.0, 1e-8);
+  BOOST_CHECK_CLOSE(f.data<VicarDouble>(1, 0), 6.0, 1e-8);
+  BOOST_CHECK_THROW(f.data<VicarFull>(2, 0), Exception);
+  f.set_column_type(0, IbisFile::VICAR_FLOAT);
+  BOOST_CHECK_CLOSE(f.data<VicarFloat>(2, 0), 11.0, 1e-6);
+  f.set_column_type(0, IbisFile::VICAR_HALF);
+  BOOST_CHECK_EQUAL(f.data<VicarHalf>(2, 0), 11);
+  f.set_column_type(0, IbisFile::VICAR_BYTE);
+  BOOST_CHECK_EQUAL(f.data<VicarByte>(2, 0), 11);
+  f.set_column_type(0, IbisFile::VICAR_FULL);
+  BOOST_CHECK_EQUAL(f.data<VicarFull>(2, 0), 11);
+  BOOST_CHECK_THROW(f.set_column_type(0, IbisFile::VICAR_ASCII), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(errors_and_print)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::vector<std::string> fmt(2);
+  fmt[0] = "REAL";
+  fmt[1] = "A4";
+  IbisFile f("test_out/ibis_errors.img", 3, fmt);
+  // Wrong type for the column, and index out of range
+  BOOST_CHECK_THROW(f.column<VicarDouble>(0), Exception);
+  BOOST_CHECK_THROW(f.column<std::string>(0), Exception);
+  BOOST_CHECK_THROW(f.column<VicarFloat>(1), Exception);
+  BOOST_CHECK_THROW(f.column<VicarFloat>(2), Exception);
+  BOOST_CHECK_THROW(f.column<VicarFloat>(-1), Exception);
+  BOOST_CHECK_THROW(f.column_data_type(5), Exception);
+  // Too long a format
+  std::vector<std::string> badfmt(1);
+  badfmt[0] = std::string(200, 'A');
+  BOOST_CHECK_THROW(IbisFile("test_out/ibis_bad.img", 3, badfmt), Exception);
+  // Missing file
+  BOOST_CHECK_THROW(IbisFile("test_out/no_such_ibis_file.img"), Exception);
+  // Printing
+  std::string s = f.print_to_string();
+  BOOST_CHECK(s.find("IBIS File") != std::string::npos);
+  BOOST_CHECK(s.find("Number row: 3") != std::string::npos);
+  BOOST_CHECK(s.find("Number col: 2") != std::string::npos);
+  BOOST_CHECK(f.column<VicarFloat>(0).print_to_string().find("IBIS Column") !=
+              std::string::npos);
+  std::string cs = f.column<std::string>(1).print_to_string();
+  BOOST_CHECK(cs.find("A5") != std::string::npos);
+  BOOST_CHECK_EQUAL(f.column<VicarFloat>(0).column_index(), 0);
+  BOOST_CHECK_EQUAL(f.column<VicarFloat>(0).size_byte(), 4);
+  BOOST_CHECK(&f.column<VicarFloat>(0).ibis_file() == &f);
+  // Shrinking the data so it no longer matches the file is an error when
+  // we write
+  f.column<VicarFloat>(0).data.resize(2);
+  BOOST_CHECK_THROW(f.flush(), Exception);
+  f.column<VicarFloat>(0).data.resize(3);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!VicarFile::vicar_available())

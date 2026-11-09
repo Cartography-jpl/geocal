@@ -84,4 +84,129 @@ BOOST_AUTO_TEST_CASE(sign_change_test)
   BOOST_CHECK(quaternion_delta_angle(q1, q3) < 0.02);
 }
 
+BOOST_AUTO_TEST_CASE(quat_rot_axes)
+{
+  // Active rotation by 90 degrees about each axis. Rotating the x axis
+  // vector (as a pure quaternion) about z gives y, about y gives -z, and
+  // so on.
+  double a = Constant::pi / 2;
+  auto rotate = [](const boost::math::quaternion<double>& q, double x, double y,
+                   double z) {
+    boost::math::quaternion<double> v(0, x, y, z);
+    boost::math::quaternion<double> r = q * v * conj(q);
+    return std::vector<double>{r.R_component_2(), r.R_component_3(),
+                               r.R_component_4()};
+  };
+  // Use the single character and
+  // the digit and upper case aliases and check they agree
+  for(std::string axes : {"1xX", "2yY", "3zZ"}) {
+    boost::math::quaternion<double> q0 = quat_rot(std::string(1, axes[0]), a);
+    for(char c : axes) {
+      boost::math::quaternion<double> q = quat_rot(std::string(1, c), a);
+      BOOST_CHECK(l1(q - q0) < 1e-12);
+    }
+  }
+  boost::math::quaternion<double> qx = quat_rot_x(a);
+  boost::math::quaternion<double> qy = quat_rot_y(a);
+  boost::math::quaternion<double> qz = quat_rot_z(a);
+  // Each rotation leaves its own axis alone
+  std::vector<double> r = rotate(qx, 1, 0, 0);
+  BOOST_CHECK_SMALL(r[0] - 1, 1e-12);
+  BOOST_CHECK_SMALL(r[1], 1e-12);
+  r = rotate(qy, 0, 1, 0);
+  BOOST_CHECK_SMALL(r[1] - 1, 1e-12);
+  r = rotate(qz, 0, 0, 1);
+  BOOST_CHECK_SMALL(r[2] - 1, 1e-12);
+  // And moves the others by 90 degrees: unit vector length stays 1 and the
+  // result is perpendicular to the starting vector
+  r = rotate(qz, 1, 0, 0);
+  BOOST_CHECK_SMALL(r[0], 1e-12);
+  BOOST_CHECK_SMALL(fabs(r[1]) - 1, 1e-12);
+  r = rotate(qx, 0, 1, 0);
+  BOOST_CHECK_SMALL(fabs(r[2]) - 1, 1e-12);
+  r = rotate(qy, 0, 0, 1);
+  BOOST_CHECK_SMALL(fabs(r[0]) - 1, 1e-12);
+  // Bad axis character
+  BOOST_CHECK_THROW(quat_rot("q", a), Exception);
+  BOOST_CHECK_THROW(quat_rot("4", a), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(quat_rot_strings)
+{
+  // The multi axis versions are products of the single ones, for 1 to 7
+  // axis, and they check the string length.
+  double a1 = 0.1, a2 = 0.2, a3 = 0.3, a4 = 0.4, a5 = 0.5, a6 = 0.6, a7 = 0.7;
+  boost::math::quaternion<double> x = quat_rot_x(a1), y = quat_rot_y(a2),
+                                  z = quat_rot_z(a3);
+  BOOST_CHECK(l1(quat_rot("x", a1) - quat_rot_x(a1)) < 1e-14);
+  BOOST_CHECK(l1(quat_rot("xy", a1, a2) - x * y) < 1e-14);
+  BOOST_CHECK(l1(quat_rot("xyz", a1, a2, a3) - x * y * z) < 1e-14);
+  boost::math::quaternion<double> q4 = quat_rot_z(a4);
+  BOOST_CHECK(l1(quat_rot("xyzz", a1, a2, a3, a4) - x * y * z * q4) < 1e-14);
+  boost::math::quaternion<double> q5 = quat_rot_y(a5);
+  BOOST_CHECK(l1(quat_rot("xyzzy", a1, a2, a3, a4, a5) - x * y * z * q4 * q5) <
+              1e-14);
+  boost::math::quaternion<double> q6 = quat_rot_x(a6);
+  BOOST_CHECK(l1(quat_rot("xyzzyx", a1, a2, a3, a4, a5, a6) -
+                 x * y * z * q4 * q5 * q6) < 1e-14);
+  boost::math::quaternion<double> q7 = quat_rot_z(a7);
+  BOOST_CHECK(l1(quat_rot("xyzzyxz", a1, a2, a3, a4, a5, a6, a7) -
+                 x * y * z * q4 * q5 * q6 * q7) < 1e-14);
+  BOOST_CHECK_THROW(quat_rot("xx", a1), Exception);
+  BOOST_CHECK_THROW(quat_rot("x", a1, a2), Exception);
+  BOOST_CHECK_THROW(quat_rot("xyz", a1, a2), Exception);
+  BOOST_CHECK_THROW(quat_rot("xy", a1, a2, a3), Exception);
+  BOOST_CHECK_THROW(quat_rot("xyzz", a1, a2, a3), Exception);
+  BOOST_CHECK_THROW(quat_rot("xyz", a1, a2, a3, a4), Exception);
+  BOOST_CHECK_THROW(quat_rot("xyzzy", a1, a2, a3, a4), Exception);
+  BOOST_CHECK_THROW(quat_rot("xyzz", a1, a2, a3, a4, a5), Exception);
+  BOOST_CHECK_THROW(quat_rot("xyzzyx", a1, a2, a3, a4, a5), Exception);
+  BOOST_CHECK_THROW(quat_rot("xyzzy", a1, a2, a3, a4, a5, a6), Exception);
+  BOOST_CHECK_THROW(quat_rot("xyzzyxz", a1, a2, a3, a4, a5, a6), Exception);
+  BOOST_CHECK_THROW(quat_rot("xyzzyx", a1, a2, a3, a4, a5, a6, a7), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(matrix_conversion_variants)
+{
+  // Rotations of 180 degrees have trace -1, so go through each of the
+  // non-trace branches of matrix_to_quaternion; test both the blitz
+  // array and plain C array versions. The rotation of the quaternion is
+  // the same for q and -q, so compare the matrices.
+  std::vector<boost::math::quaternion<double>> qs;
+  qs.push_back(quat_rot_x(Constant::pi));
+  qs.push_back(quat_rot_y(Constant::pi));
+  qs.push_back(quat_rot_z(Constant::pi));
+  qs.push_back(quat_rot("xyz", 0.3, 0.2, 0.1));
+  qs.push_back(quat_rot("zyx", 1.0, -2.0, 0.5));
+  for(auto q : qs) {
+    Array<double, 2> m = quaternion_to_matrix(q);
+    boost::math::quaternion<double> q1 = matrix_to_quaternion(m);
+    Array<double, 2> m1 = quaternion_to_matrix(q1);
+    BOOST_CHECK(max(abs(m - m1)) < 1e-10);
+    double mc[3][3];
+    for(int i = 0; i < 3; ++i)
+      for(int j = 0; j < 3; ++j)
+        mc[i][j] = m(i, j);
+    boost::math::quaternion<double> q2 = matrix_to_quaternion(mc);
+    Array<double, 2> m2 = quaternion_to_matrix(q2);
+    BOOST_CHECK(max(abs(m - m2)) < 1e-10);
+  }
+  Array<double, 2> bad(2, 3);
+  bad = 0;
+  BOOST_CHECK_THROW(matrix_to_quaternion(bad), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(array_conversion)
+{
+  boost::math::quaternion<double> q(0.1, 0.2, 0.3, 0.4);
+  Array<double, 1> a = quaternion_to_array(q);
+  BOOST_CHECK_EQUAL(a.rows(), 4);
+  BOOST_CHECK_EQUAL(a(0), 0.1);
+  BOOST_CHECK_EQUAL(a(3), 0.4);
+  BOOST_CHECK(l1(array_to_quaternion(a) - q) < 1e-15);
+  Array<double, 1> bad(3);
+  bad = 1, 2, 3;
+  BOOST_CHECK_THROW(array_to_quaternion(bad), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

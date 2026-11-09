@@ -68,6 +68,70 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // the object and then successfully use it to generate results.
 }
 
+BOOST_AUTO_TEST_CASE(radiance_matches_ground)
+{
+  // The map projected image has value (line * ncol + sample), so it is
+  // linear in map pixel. The simulated radiance for an igc pixel should be
+  // the value of the map image at the ground location of that pixel,
+  // good to a fraction of a map pixel.
+  IgcSimulatedRayCaster rcast(igc, gimg, 1, -1, 10e3, 20, 5, -999.0);
+  BOOST_CHECK_EQUAL(rcast.number_line(), igc->number_line());
+  BOOST_CHECK_EQUAL(rcast.number_sample(), igc->number_sample());
+  BOOST_CHECK_EQUAL(rcast.number_tile_line(), 20);
+  BOOST_CHECK_EQUAL(rcast.number_tile_sample(), 5);
+  BOOST_CHECK_EQUAL(rcast.number_integration_step(), 1);
+  BOOST_CHECK_EQUAL(rcast.fill_value(), -999.0);
+  BOOST_CHECK_EQUAL(rcast.max_height(), 10e3);
+  BOOST_CHECK(rcast.igc() == igc);
+  BOOST_CHECK(rcast.map_projected_image() == gimg);
+  // Default raycast resolution is the resolution of the map image
+  BOOST_CHECK_CLOSE(rcast.raycast_resolution(),
+                    gimg->map_info().resolution_meter(), 1e-8);
+  int ncol = gimg->number_sample();
+  blitz::Array<double, 2> r = rcast.read_double(30, 0, 12, 10);
+  int ncheck = 0;
+  for(int i = 0; i < 12; ++i)
+    for(int j = 0; j < 10; ++j) {
+      boost::shared_ptr<GroundCoordinate> gc =
+          igc->ground_coordinate(ImageCoordinate(30 + i + 0.5, j + 0.5));
+      ImageCoordinate ic = gimg->coordinate(*gc);
+      if(ic.line < 2 || ic.line > gimg->number_line() - 3 || ic.sample < 2 ||
+         ic.sample > ncol - 3)
+        continue;
+      ++ncheck;
+      double expect = ic.line * ncol + ic.sample;
+      // Within a pixel in sample, and a pixel in line
+      BOOST_CHECK_SMALL(r(i, j) - expect, 1.0 * ncol + 1.0);
+    }
+  BOOST_CHECK(ncheck > 50);
+  // The tile size doesn't change the answer
+  IgcSimulatedRayCaster rcast2(igc, gimg, 1, -1, 10e3, -1, -1, -999.0);
+  BOOST_CHECK_EQUAL(rcast2.number_tile_line(), rcast2.number_line());
+  BOOST_CHECK_EQUAL(rcast2.number_tile_sample(), rcast2.number_sample());
+  blitz::Array<double, 2> r2 = rcast2.read_double(30, 0, 12, 10);
+  BOOST_CHECK(blitz::max(blitz::abs(r - r2)) < 1e-6);
+  // Explicit raycast resolution is kept
+  IgcSimulatedRayCaster rcast3(igc, gimg, 2, 123.0);
+  BOOST_CHECK_CLOSE(rcast3.raycast_resolution(), 123.0, 1e-8);
+  BOOST_CHECK_EQUAL(rcast3.number_integration_step(), 2);
+  // Print contains the parameters
+  std::string s = rcast.print_to_string();
+  BOOST_CHECK(s.find("IgcSimulatedRayCaster") != std::string::npos);
+  BOOST_CHECK(s.find("Fill value:") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(fill_value_outside_image)
+{
+  // A map projected image that doesn't cover the igc area gives the fill
+  // value everywhere.
+  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+             -100, 10, -90, 0, 20, 20);
+  boost::shared_ptr<RasterImage> far_img(new MemoryRasterImage(mi));
+  IgcSimulatedRayCaster rcast(igc, far_img, 1, -1, 10e3, -1, -1, -42.0);
+  blitz::Array<double, 2> r = rcast.read_double(10, 0, 5, 10);
+  BOOST_CHECK(blitz::all(r == -42.0));
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

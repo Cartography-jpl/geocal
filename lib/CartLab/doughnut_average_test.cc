@@ -56,6 +56,113 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_MATRIX_CLOSE(d4, dall(ra, Range(0, 19), Range(175, 199)));
 }
 // Compare with test data from a previous Shiva run.
+BOOST_AUTO_TEST_CASE(constructor_and_errors)
+{
+  boost::shared_ptr<MemoryRasterImage> mi(new MemoryRasterImage(20, 20, 10));
+  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+      new RasterImageMultiBandVariable());
+  mb->add_raster_image(mi);
+  BOOST_CHECK_THROW(DoughnutAverage(mb, 10, 5), Exception);
+  BOOST_CHECK_THROW(DoughnutAverage(mb, 11, 4), Exception);
+  BOOST_CHECK_THROW(DoughnutAverage(mb, 11, 11), Exception);
+  BOOST_CHECK_THROW(DoughnutAverage(mb, 5, 7), Exception);
+  BOOST_CHECK_THROW(DoughnutAverage(mb, -3, 1), Exception);
+  DoughnutAverage d(mb, 11, 5, false);
+  BOOST_CHECK(!d.allow_gore());
+  BOOST_CHECK(d.underlying_image() == mb);
+  BOOST_CHECK_EQUAL(d.print_to_string(), "DoughnutAverage");
+  DoughnutAverage d2(mb);
+  BOOST_CHECK(d2.allow_gore());
+  BOOST_CHECK_EQUAL(d2.window_size(), 11);
+  BOOST_CHECK_EQUAL(d2.doughnut_size(), 5);
+  // cvdnorm needs exactly 2 bands, and band is range checked
+  BOOST_CHECK_THROW(d.cvdnorm(1, 0, 0, 5, 5), Exception);
+  BOOST_CHECK_THROW(d.cvdnorm(0, 0, 0, 5, 5), Exception);
+  BOOST_CHECK_THROW(d.cvdnorm(3, 0, 0, 5, 5), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(gore_handling)
+{
+  // Image of all 10, with a block of gore (0) in one place, and a pixel
+  // with 0 in only one band. The average of constant data with some points
+  // left out is still 10, so we can easily tell what is zero and what is not.
+  const int n = 40;
+  boost::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
+  boost::shared_ptr<MemoryRasterImage> b2(new MemoryRasterImage(n, n, 10));
+  for(int i = 20; i < 24; ++i)
+    for(int j = 20; j < 24; ++j) {
+      b1->write(i, j, 0);
+      b2->write(i, j, 0);
+    }
+  b2->write(5, 5, 0); // Gore in just one band
+  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+      new RasterImageMultiBandVariable());
+  mb->add_raster_image(b1);
+  mb->add_raster_image(b2);
+  DoughnutAverage allow(mb, 11, 5, true);
+  DoughnutAverage noallow(mb, 11, 5, false);
+  Array<double, 3> a = allow.read_double(0, 0, n, n);
+  Array<double, 3> na = noallow.read_double(0, 0, n, n);
+  // Center is gore: 0 in both cases, and in all bands
+  for(int i = 20; i < 24; ++i)
+    for(int j = 20; j < 24; ++j)
+      for(int b = 0; b < 2; ++b) {
+        BOOST_CHECK_EQUAL(a(b, i, j), 0.0);
+        BOOST_CHECK_EQUAL(na(b, i, j), 0.0);
+      }
+  // Gore in one band makes the pixel 0 in all bands
+  BOOST_CHECK_EQUAL(a(0, 5, 5), 0.0);
+  BOOST_CHECK_EQUAL(a(1, 5, 5), 0.0);
+  // Far from the gore, the average is the constant
+  BOOST_CHECK_CLOSE(a(0, 35, 35), 10.0, 1e-8);
+  // A pixel with gore in the outer part of its window (but not in the
+  // doughnut or center): allowed it just leaves out the gore so we still
+  // get 10, otherwise it is 0. Pixel (28, 28) has window 23 to 33, and
+  // the gore is at 20-23, with 23 in the window's corner, outside the
+  // doughnut (26 to 30).
+  BOOST_CHECK_CLOSE(a(0, 28, 28), 10.0, 1e-8);
+  BOOST_CHECK_EQUAL(na(0, 28, 28), 0.0);
+  // Gore completely inside the doughnut doesn't zero the center, and is
+  // just not part of the average. Pixel (22, 27) has its doughnut cover
+  // the gore columns, center is not gore.
+  BOOST_CHECK_CLOSE(a(0, 22, 27), 10.0, 1e-8);
+  // A window that has no valid points outside the doughnut gives 0: for
+  // the center pixel of a tiny image the window minus doughnut is entirely
+  // outside the image. Other pixels see some of the data.
+  boost::shared_ptr<MemoryRasterImage> small(new MemoryRasterImage(3, 3, 10));
+  boost::shared_ptr<RasterImageMultiBandVariable> mbs(
+      new RasterImageMultiBandVariable());
+  mbs->add_raster_image(small);
+  DoughnutAverage ds(mbs, 5, 3);
+  Array<double, 3> as = ds.read_double(0, 0, 3, 3);
+  BOOST_CHECK_EQUAL(as(0, 1, 1), 0.0);
+  BOOST_CHECK_CLOSE(as(0, 0, 0), 10.0, 1e-8);
+  BOOST_CHECK_CLOSE(as(0, 2, 1), 10.0, 1e-8);
+}
+
+// BUG: with Allow_gore false the documentation says a value is set to 0 if
+// any value in the *window* is 0. The code (DoughnutAverage::calc,
+// "!allow_gore_ && any(input_data == 0)") tests the whole tile of input
+// data, including the zero padding added outside the image, so it
+// zeros every pixel in any tile that touches an image edge or any gore.
+BOOST_AUTO_TEST_CASE(no_gore_is_window_based,
+                     *boost::unit_test::expected_failures(2))
+{
+  const int n = 40;
+  boost::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
+  for(int i = 20; i < 24; ++i)
+    for(int j = 20; j < 24; ++j)
+      b1->write(i, j, 0);
+  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+      new RasterImageMultiBandVariable());
+  mb->add_raster_image(b1);
+  DoughnutAverage noallow(mb, 11, 5, false);
+  Array<double, 3> na = noallow.read_double(0, 0, n, n);
+  // Window around (35, 35) and (5, 5) has no gore (window is 11 wide)
+  BOOST_CHECK_CLOSE(na(0, 35, 35), 10.0, 1e-8);
+  BOOST_CHECK_CLOSE(na(0, 5, 5), 10.0, 1e-8);
+}
+
 BOOST_AUTO_TEST_CASE(shiva)
 {
   boost::shared_ptr<RasterImageMultiBandVariable> mb(

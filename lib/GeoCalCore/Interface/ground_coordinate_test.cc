@@ -137,6 +137,56 @@ BOOST_AUTO_TEST_CASE(geocentric)
   BOOST_CHECK_EQUAL(g.print_to_string(), "Geocentric: (30 deg, 40 deg, 50 m)");
 }
 
+BOOST_AUTO_TEST_CASE(geodetic360)
+{
+  Geodetic360 g(30, 250, 50);
+  BOOST_CHECK_CLOSE(g.latitude(), 30.0, 1e-8);
+  BOOST_CHECK_CLOSE(g.longitude360(), 250.0, 1e-8);
+  BOOST_CHECK_CLOSE(g.longitude(), -110.0, 1e-8);
+  BOOST_CHECK_CLOSE(g.height_reference_surface(), 50.0, 1e-8);
+  BOOST_CHECK_EQUAL(g.naif_code(), 399);
+  // Same point as the Geodetic with the -180 to 180 longitude
+  Geodetic gd(30, -110, 50);
+  BOOST_CHECK(distance(g, gd) < 1e-6);
+  BOOST_CHECK(g.convert_to_cf()->position == gd.convert_to_cf()->position);
+  // Conversion from Ecr gives 0 to 360 longitude
+  Ecr e(gd);
+  Geodetic360 g2(e);
+  BOOST_CHECK_CLOSE(g2.longitude360(), 250.0, 1e-6);
+  BOOST_CHECK_CLOSE(g2.latitude(), 30.0, 1e-6);
+  BOOST_CHECK_CLOSE(g2.height_reference_surface(), 50.0, 1e-4);
+  // And positive longitudes are left alone
+  Geodetic360 g3(Geodetic(10, 40, 0));
+  BOOST_CHECK_CLOSE(g3.longitude360(), 40.0, 1e-8);
+  BOOST_CHECK_EQUAL(g.print_to_string(),
+                    "Geodetic360: (30 deg, 250 deg, 50 m)");
+  double lat, lon, h;
+  g.lat_lon_height(lat, lon, h);
+  BOOST_CHECK_CLOSE(lon, -110.0, 1e-8);
+  // Out of range arguments
+  BOOST_CHECK_THROW(Geodetic360(30, 361, 0), Exception);
+  BOOST_CHECK_THROW(Geodetic360(30, -1, 0), Exception);
+  BOOST_CHECK_THROW(Geodetic360(91, 10, 0), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(geocentric_copy)
+{
+  // Geocentric from a Geocentric just copies
+  Geocentric g(30, 40, 50);
+  const GroundCoordinate& gref = g;
+  Geocentric g2(gref);
+  BOOST_CHECK_EQUAL(g2.latitude(), g.latitude());
+  BOOST_CHECK_EQUAL(g2.longitude(), g.longitude());
+  BOOST_CHECK_EQUAL(g2.height_reference_surface(),
+                    g.height_reference_surface());
+  // Geocentric latitude is smaller than geodetic latitude
+  Geodetic gd(g);
+  BOOST_CHECK(gd.latitude() > 30.0);
+  // Earth radius at the equator is the semimajor axis
+  Geocentric eq(0, 0, 0);
+  BOOST_CHECK_CLOSE(eq.convert_to_cf()->position[0], Constant::wgs84_a, 1e-8);
+}
+
 BOOST_AUTO_TEST_CASE(pos_and_vel)
 {
   Geodetic g(10, 20, 30);

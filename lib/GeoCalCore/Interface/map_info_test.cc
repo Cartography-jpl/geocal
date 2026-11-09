@@ -201,6 +201,131 @@ BOOST_AUTO_TEST_CASE(rotated_change_coordinate_patch)
   BOOST_CHECK_CLOSE(yindex2, yindex, 1e-4);
 }
 
+BOOST_AUTO_TEST_CASE(empty_and_param)
+{
+  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  // Empty map
+  MapInfo e(conv, 10, 20, 11, 21, 0, 5);
+  BOOST_CHECK_EQUAL(e.number_x_pixel(), 0);
+  BOOST_CHECK_EQUAL(e.number_y_pixel(), 0);
+  BOOST_CHECK_EQUAL(e.ulc_x(), 10);
+  BOOST_CHECK_EQUAL(e.ulc_y(), 20);
+  // Negative sizes are errors
+  BOOST_CHECK_THROW(MapInfo(conv, 10, 20, 11, 21, -1, 5), Exception);
+  // Parameter constructor
+  Array<double, 1> p(6);
+  p = 10, 0.5, 0, 20, 0, -0.25;
+  MapInfo m(conv, p, 40, 80);
+  BOOST_CHECK_EQUAL(m.number_x_pixel(), 40);
+  BOOST_CHECK_EQUAL(m.number_y_pixel(), 80);
+  BOOST_CHECK_CLOSE(m.ulc_x(), 10, 1e-8);
+  BOOST_CHECK_CLOSE(m.lrc_x(), 30, 1e-8);
+  BOOST_CHECK_CLOSE(m.lrc_y(), 0, 1e-8);
+  // Zero in one dimension makes the whole thing empty
+  MapInfo m0(conv, p, 0, 80);
+  BOOST_CHECK_EQUAL(m0.number_x_pixel(), 0);
+  BOOST_CHECK_EQUAL(m0.number_y_pixel(), 0);
+  Array<double, 1> pbad(5);
+  pbad = 1, 2, 3, 4, 5;
+  BOOST_CHECK_THROW(MapInfo(conv, pbad, 10, 10), Exception);
+  BOOST_CHECK_THROW(MapInfo(conv, p, -1, 10), Exception);
+  // Longitude out of -180 to 180 is brought back by the constructor
+  Array<double, 1> p2(6);
+  p2 = 190, 0.5, 0, 20, 0, -0.25;
+  MapInfo m2(conv, p2, 10, 10);
+  BOOST_CHECK_CLOSE(m2.ulc_x(), -170, 1e-8);
+  MapInfo m3(conv, 200, 20, 210, 10, 10, 10);
+  BOOST_CHECK_CLOSE(m3.ulc_x(), -160, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(change_geodetic360)
+{
+  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  MapInfo m(conv, -170, 20, -160, 10, 10, 10);
+  BOOST_CHECK(!m.is_geodetic_360());
+  m.change_to_geodetic();
+  BOOST_CHECK(!m.is_geodetic_360());
+  BOOST_CHECK_CLOSE(m.ulc_x(), -170, 1e-8);
+  m.change_to_geodetic360();
+  BOOST_CHECK(m.is_geodetic_360());
+  BOOST_CHECK_CLOSE(m.ulc_x(), 190, 1e-8);
+  BOOST_CHECK_CLOSE(m.lrc_x(), 200, 1e-8);
+  // Same ground location in either representation
+  boost::shared_ptr<GroundCoordinate> g = m.ground_coordinate(2, 3);
+  BOOST_CHECK(distance(*g, Geodetic(20 - 3.5, -170 + 2.5, 0)) < 1e-4);
+  // No-op if already there
+  m.change_to_geodetic360();
+  BOOST_CHECK_CLOSE(m.ulc_x(), 190, 1e-8);
+  m.change_to_geodetic();
+  BOOST_CHECK(!m.is_geodetic_360());
+  BOOST_CHECK_CLOSE(m.ulc_x(), -170, 1e-8);
+  // Positive longitude is unchanged by going to Geodetic360
+  MapInfo m2(conv, 10, 20, 20, 10, 10, 10);
+  m2.change_to_geodetic360();
+  BOOST_CHECK_CLOSE(m2.ulc_x(), 10, 1e-8);
+  m2.change_to_geodetic();
+  BOOST_CHECK_CLOSE(m2.ulc_x(), 10, 1e-8);
+  // Other coordinate systems can't be changed
+  boost::shared_ptr<CoordinateConverter> rconv(new GeodeticRadianConverter);
+  MapInfo mr(rconv, 0.1, 0.2, 0.2, 0.1, 10, 10);
+  BOOST_CHECK_THROW(mr.change_to_geodetic360(), Exception);
+  BOOST_CHECK_THROW(mr.change_to_geodetic(), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(subset_and_scale)
+{
+  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  MapInfo m(conv, 50, 60, 60, 40, 100, 200);
+  // Pixel is 0.1 degree in x, -0.1 in y
+  MapInfo s1 = m.subset(10, 20, 30, 40);
+  BOOST_CHECK_EQUAL(s1.number_x_pixel(), 30);
+  BOOST_CHECK_EQUAL(s1.number_y_pixel(), 40);
+  BOOST_CHECK_CLOSE(s1.ulc_x(), 51, 1e-8);
+  BOOST_CHECK_CLOSE(s1.ulc_y(), 58, 1e-8);
+  BOOST_CHECK_CLOSE(s1.lrc_x(), 54, 1e-8);
+  BOOST_CHECK_CLOSE(s1.lrc_y(), 54, 1e-8);
+  // Double version, a fractional offset
+  MapInfo s2 = m.subset(10.5, 20.5, 30, 40);
+  BOOST_CHECK_CLOSE(s2.ulc_x(), 51.05, 1e-8);
+  BOOST_CHECK_CLOSE(s2.ulc_y(), 57.95, 1e-8);
+  // Outside the map is fine
+  MapInfo s3 = m.subset(-10.0, -10.0, 5, 5);
+  BOOST_CHECK_CLOSE(s3.ulc_x(), 49, 1e-8);
+  BOOST_CHECK_CLOSE(s3.ulc_y(), 61, 1e-8);
+  // Scale
+  MapInfo sc = m.scale(2.0, 4.0);
+  BOOST_CHECK_EQUAL(sc.number_x_pixel(), 50);
+  BOOST_CHECK_EQUAL(sc.number_y_pixel(), 50);
+  BOOST_CHECK_CLOSE(sc.ulc_x(), 50, 1e-8);
+  BOOST_CHECK_CLOSE(sc.ulc_y(), 60, 1e-8);
+  BOOST_CHECK_CLOSE(sc.lrc_x(), 60, 1e-8);
+  BOOST_CHECK_CLOSE(sc.lrc_y(), 40, 1e-8);
+  // Trims when not an even multiple
+  MapInfo sc2 = m.scale(3.0, 3.0);
+  BOOST_CHECK_EQUAL(sc2.number_x_pixel(), 33);
+  BOOST_CHECK_EQUAL(sc2.number_y_pixel(), 66);
+  BOOST_CHECK_CLOSE(sc2.lrc_x(), 50 + 33 * 0.3, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(cover_errors)
+{
+  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  MapInfo m(conv, 50, 60, 60, 40, 100, 200);
+  std::vector<boost::shared_ptr<GroundCoordinate>> pt;
+  pt.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(50, 52)));
+  BOOST_CHECK_THROW(m.cover(pt, 0), Exception);
+  pt.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(45, 55)));
+  MapInfo c = m.cover(pt, 0);
+  // Covers both points on pixel boundaries of m
+  double x, y;
+  c.coordinate(*pt[0], x, y);
+  BOOST_CHECK(x >= -0.5 && x <= c.number_x_pixel() - 0.5);
+  BOOST_CHECK(y >= -0.5 && y <= c.number_y_pixel() - 0.5);
+  c.coordinate(*pt[1], x, y);
+  BOOST_CHECK(x >= -0.5 && x <= c.number_x_pixel() - 0.5);
+  BOOST_CHECK(y >= -0.5 && y <= c.number_y_pixel() - 0.5);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

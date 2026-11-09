@@ -29,6 +29,33 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_EQUAL(orb.revolution_number_at_epoch(), 96853);
 }
 
+BOOST_AUTO_TEST_CASE(derivative_and_print)
+{
+  if(!SpiceHelper::spice_available()) {
+    BOOST_WARN_MESSAGE(
+        false, "Not configured to use SPICE library, so skipping Spice tests.");
+    return;
+  }
+  TleOrbit orb(test_tle);
+  BOOST_CHECK_EQUAL(orb.tle(), test_tle);
+  Time t = Time::parse_time("2015-10-27T00:05:10Z");
+  // The derivative version just ignores the derivative
+  boost::shared_ptr<OrbitData> od1 = orb.orbit_data(t);
+  boost::shared_ptr<OrbitData> od2 = orb.orbit_data(TimeWithDerivative(t));
+  BOOST_CHECK(distance(*od1->position_cf(), *od2->position_cf()) < 1e-6);
+  // Position is a low earth orbit
+  Geodetic g(*od1->position_cf());
+  BOOST_CHECK(g.height_reference_surface() > 300e3 &&
+              g.height_reference_surface() < 500e3);
+  // Orbital speed is about 7.7 km/s in inertial frame
+  boost::array<double, 3> v = od1->velocity_ci();
+  double sp = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+  BOOST_CHECK(sp > 7.5e3 && sp < 7.9e3);
+  std::ostringstream os;
+  os << orb;
+  BOOST_CHECK(os.str().find("25544") != std::string::npos);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!SpiceHelper::spice_available()) {

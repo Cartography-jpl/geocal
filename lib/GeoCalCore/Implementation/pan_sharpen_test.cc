@@ -4,6 +4,9 @@
 #include "gdal_multi_band.h"
 #include "sub_raster_image.h"
 #include "simple_dem.h"
+#include "memory_raster_image.h"
+#include "raster_image_multi_band_variable.h"
+#include <sstream>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -89,6 +92,45 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(pan_sharp(5, 10, 10), 252.51, 1e-1);
   BOOST_CHECK_CLOSE(pan_sharp(6, 10, 10), 206.43, 1e-1);
   BOOST_CHECK_CLOSE(pan_sharp(7, 10, 10), 198.23, 1e-1);
+}
+
+BOOST_AUTO_TEST_CASE(missing_geometry)
+{
+  // Neither RPC nor map info, so we can't relate the images
+  boost::shared_ptr<RasterImage> pan(new MemoryRasterImage(20, 20));
+  boost::shared_ptr<RasterImage> mul0(new MemoryRasterImage(10, 10));
+  std::vector<boost::shared_ptr<RasterImage>> bands;
+  bands.push_back(mul0);
+  boost::shared_ptr<RasterImageMultiBand> mul(
+      new RasterImageMultiBandVariable(bands));
+  BOOST_CHECK_THROW(PanSharpen(pan, mul, false, false), Exception);
+  BOOST_CHECK_THROW(PanSharpen(pan, mul, true, false), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(log_progress)
+{
+  // Same as the basic test, but with progress logging on. The log goes to
+  // stdout; capture it, and check we got the statistics messages and the
+  // same answer.
+  boost::shared_ptr<RasterImage> pan(
+      new GdalRasterImage(test_data_dir() + "pan.tif"));
+  boost::shared_ptr<RasterImageMultiBand> mul(
+      new GdalMultiBand(test_data_dir() + "mul.tif"));
+  std::ostringstream captured;
+  std::streambuf* old = std::cout.rdbuf(captured.rdbuf());
+  try {
+    PanSharpen ps(pan, mul, false, true);
+    std::cout.rdbuf(old);
+    Array<double, 3> pan_sharp = ps.read_double(0, 0, 20, 20);
+    BOOST_CHECK_CLOSE(pan_sharp(0, 10, 10), 372.86, 1e-1);
+  } catch(...) {
+    std::cout.rdbuf(old);
+    throw;
+  }
+  BOOST_CHECK(captured.str().find("Calculating statistics on multispectral") !=
+              std::string::npos);
+  BOOST_CHECK(captured.str().find("Calculating statistics on pan") !=
+              std::string::npos);
 }
 
 BOOST_AUTO_TEST_CASE(timing)

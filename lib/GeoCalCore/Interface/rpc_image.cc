@@ -203,6 +203,7 @@ double RpcImage::match(const RasterImage& New_img, const ImageMatcher& Im)
   dist.clear();
   failed_gp.clear();
   im_diagnostic.clear();
+  im_success_diagnostic.clear();
 
   //-----------------------------------------------------------------------
   /// Do matching.
@@ -439,7 +440,7 @@ double RpcImage::fit_coarse(const RasterImage& Ref_img,
   set_ref_img(ref_img_avg, new_img);
   interest_point(Fd, M, fgs);
   double dist_ave = match(new_img, Im);
-  rpc().fit_coarse(gref, ic);
+  rpc_->fit_coarse(gref, ic);
   std::sort(dist.begin(), dist.end());
   std::cerr << "Have " << dist.size() << " good points\n";
   std::cerr << "Average diff: " << dist_ave << " m\n";
@@ -470,7 +471,7 @@ double RpcImage::fit_fine(const ImageMatcher& Im, double Blunder_threshold,
                           double Chisq_threshold, bool Blunder_detect)
 {
   match(*this, Im);
-  rpc().fit(gref, ic, lsigma, ssigma, blunder_, Blunder_threshold,
+  rpc_->fit(gref, ic, lsigma, ssigma, blunder_, Blunder_threshold,
             Chisq_threshold, Blunder_detect);
   std::cerr << "Removed " << blunder().size() << " blunders\n";
   std::vector<double> dist_no_blunder;

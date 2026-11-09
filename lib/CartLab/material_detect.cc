@@ -8,7 +8,15 @@ using namespace blitz;
 
 class RasterImageWrapClosest : public CalcRaster {
 public:
-  RasterImageWrapClosest(const MaterialDetect& M) : CalcRaster(M), m(M) {}
+  // Note we need to cast M to RasterImage so we get the CalcRaster
+  // constructor that starts with an empty tile. Without the cast this
+  // picks the CalcRaster copy constructor, which copies the cached tile
+  // of M and so can return the material class data rather than the
+  // distances.
+  RasterImageWrapClosest(const MaterialDetect& M)
+    : CalcRaster(static_cast<const RasterImage&>(M)), m(M)
+  {
+  }
   virtual ~RasterImageWrapClosest() {};
 protected:
   virtual void calc(int Lstart, int Sstart) const
@@ -22,7 +30,7 @@ private:
 class RasterImageWrapMaterial : public CalcRaster {
 public:
   RasterImageWrapMaterial(const MaterialDetect& M, int Class_id)
-    : CalcRaster(M), m(M), class_id(Class_id)
+    : CalcRaster(static_cast<const RasterImage&>(M)), m(M), class_id(Class_id)
   {
   }
   virtual ~RasterImageWrapMaterial() {};
@@ -206,8 +214,8 @@ MaterialDetect::closest_material_dif(int Lstart, int Sstart, int Number_line,
   Array<double, 3> msd =
       mulspect->read_double(Lstart, Sstart, Number_line, Number_sample);
   Array<double, 2> res(Number_line, Number_sample);
-  for(int ln = 0; ln < data.rows(); ++ln)
-    for(int smp = 0; smp < data.cols(); ++smp) {
+  for(int ln = 0; ln < Number_line; ++ln)
+    for(int smp = 0; smp < Number_sample; ++smp) {
       int best_match __attribute__((unused)) = 0;
       int best_priority __attribute__((unused)) = -999;
       double best_sdist = 1e20;
@@ -246,8 +254,8 @@ blitz::Array<double, 2> MaterialDetect::material_dif(int Lstart, int Sstart,
   Array<double, 3> msd =
       mulspect->read_double(Lstart, Sstart, Number_line, Number_sample);
   Array<double, 2> res(Number_line, Number_sample);
-  for(int ln = 0; ln < data.rows(); ++ln)
-    for(int smp = 0; smp < data.cols(); ++smp) {
+  for(int ln = 0; ln < Number_line; ++ln)
+    for(int smp = 0; smp < Number_sample; ++smp) {
       double sdist = 0;
       BOOST_FOREACH(const MaterialClass& mc, material) {
         if(mc.class_id == Class_id) {

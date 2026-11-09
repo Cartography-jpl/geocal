@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "boost_pcall.h"
+#include "geocal_time.h"
 
 using namespace GeoCal;
 
@@ -50,6 +51,24 @@ BOOST_AUTO_TEST_CASE(failure)
   BOOST_CHECK_THROW(boost_pcall_run("", 0, &out), Exception);
   BOOST_CHECK_THROW(boost_pcall_run("not_a_real_program_xyz", 0, &out),
                     Exception);
+}
+
+BOOST_AUTO_TEST_CASE(serialized_objects)
+{
+  if(!have_serialize_supported())
+    return;
+  // cat passes the serialized object straight back
+  boost::shared_ptr<Time> t(new Time(Time::parse_time("2010-10-07T19:11:24Z")));
+  boost::shared_ptr<Time> t2 = GeoCal::boost_pcall<Time, Time>("cat", t);
+  BOOST_CHECK(t2);
+  BOOST_CHECK_CLOSE(t2->j2000(), t->j2000(), 1e-12);
+  // And no return value
+  BOOST_CHECK_NO_THROW(boost_pcall_noret("dd of=/dev/null status=none", t));
+  // A failure in the process is reported
+  BOOST_CHECK_THROW((GeoCal::boost_pcall<Time, Time>("false", t)), Exception);
+  // Garbage back from the process is an error
+  BOOST_CHECK_THROW((GeoCal::boost_pcall<Time>("echo not a serialized object")),
+                    std::exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

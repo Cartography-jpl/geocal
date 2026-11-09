@@ -6,6 +6,7 @@
 #include "ogr_coordinate.h"
 #include "gdal_raster_image.h"
 #include "landsat7_global.h"
+#include "simple_dem.h"
 #include <boost/make_shared.hpp>
 #include <chrono>
 #include <sstream>
@@ -369,6 +370,57 @@ BOOST_AUTO_TEST_CASE(scale_and_negative_to_zero)
     BOOST_CHECK_MATRIX_CLOSE_TOL(
         res, reference_resample(r, data, 3.0, true, 0.0), 1e-10);
   }
+}
+
+BOOST_AUTO_TEST_CASE(argument_errors)
+{
+  // Mismatched coordinate sizes
+  blitz::Array<double, 2> ysmall(y(Range(0, y.rows() - 2), Range::all()));
+  BOOST_CHECK_THROW(Resampler(x, ysmall, mi, nsub), Exception);
+  int l, le, s, se;
+  BOOST_CHECK_THROW(
+      Resampler::determine_range(x, ysmall, mi, nsub, l, le, s, se), Exception);
+  boost::shared_ptr<RasterImage> ximg(
+      new MemoryRasterImage(x.rows(), x.cols()));
+  boost::shared_ptr<RasterImage> yimg(
+      new MemoryRasterImage(x.rows() - 1, x.cols()));
+  BOOST_CHECK_THROW(Resampler(ximg, yimg, mi, nsub), Exception);
+  // Bad number of subpixels
+  BOOST_CHECK_THROW(Resampler(x, y, mi, 0), Exception);
+  // Swath that doesn't touch the MapInfo at all
+  Array<double, 2> lat(10, 10), lon(10, 10);
+  for(int i = 0; i < 10; ++i)
+    for(int j = 0; j < 10; ++j) {
+      lat(i, j) = -40 + i * 0.01;
+      lon(i, j) = 100 + j * 0.01;
+    }
+  BOOST_CHECK_THROW(Resampler::create_from_lat_lon(lat, lon, mi, 2), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(map_values_test)
+{
+  Resampler r(x, y, mi, nsub);
+  SimpleDem dem(25.0);
+  blitz::Array<double, 2> lat, lon, height;
+  r.map_values(dem, lat, lon, height);
+  // The Resampler's MapInfo is the part of mi that the swath covers (we
+  // didn't ask for exactly matching mi), with the same pixel size.
+  const MapInfo& rmi = r.map_info();
+  BOOST_CHECK_CLOSE(rmi.lrc_x() - rmi.ulc_x(),
+                    rmi.number_x_pixel() * (mi.lrc_x() - mi.ulc_x()) / 200.0,
+                    1e-6);
+  BOOST_CHECK_EQUAL(lat.rows(), rmi.number_y_pixel());
+  BOOST_CHECK_EQUAL(lat.cols(), rmi.number_x_pixel());
+  BOOST_CHECK_EQUAL(lon.rows(), rmi.number_y_pixel());
+  BOOST_CHECK_EQUAL(height.cols(), rmi.number_x_pixel());
+  // Pixel (i, j) is centered at
+  // lon ulc_x + (j + 0.5) * 0.005, lat ulc_y - (i + 0.5) * 0.005.
+  for(int i : {0, 17, rmi.number_y_pixel() - 1})
+    for(int j : {0, 5, rmi.number_x_pixel() - 1}) {
+      BOOST_CHECK_CLOSE(lon(i, j), rmi.ulc_x() + (j + 0.5) * 0.005, 1e-6);
+      BOOST_CHECK_CLOSE(lat(i, j), rmi.ulc_y() - (i + 0.5) * 0.005, 1e-6);
+      BOOST_CHECK_CLOSE(height(i, j), 25.0, 1e-6);
+    }
 }
 
 BOOST_AUTO_TEST_CASE(size_check)

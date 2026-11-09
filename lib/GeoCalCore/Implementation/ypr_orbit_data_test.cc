@@ -229,6 +229,68 @@ BOOST_AUTO_TEST_CASE(look_vector_conversion)
   BOOST_CHECK_SMALL(sl_back.direction()[2] - sl.direction()[2], 1e-9);
 }
 
+BOOST_AUTO_TEST_CASE(invalid_euler_order)
+{
+  BOOST_CHECK_THROW(YprOrbitData(t, pos_cf, vel_cf, yaw, pitch, roll, "ABC"),
+                    Exception);
+  BOOST_CHECK_THROW(YprOrbitData(t, pos_cf, vel_cf, yaw, pitch, roll, "ZYQ"),
+                    Exception);
+  BOOST_CHECK_THROW(YprOrbitData(t, pos_ci, vel_ci, yaw, pitch, roll, "QYX"),
+                    Exception);
+  BOOST_CHECK_THROW(YprOrbitData(t, pos_ci, vel_ci, yaw, pitch, roll, "ZYW"),
+                    Exception);
+  // Lower case and numeric letters are fine
+  BOOST_CHECK_NO_THROW(
+      YprOrbitData(t, pos_cf, vel_cf, yaw, pitch, roll, "zyx"));
+  BOOST_CHECK_NO_THROW(
+      YprOrbitData(t, pos_ci, vel_ci, yaw, pitch, roll, "321"));
+  // Conversion from QuaternionOrbitData with an invalid order gives
+  // an object where the generic angle accessors fail.
+  YprOrbitData ypr_temp(t, pos_ci, vel_ci, yaw, pitch, roll);
+  QuaternionOrbitData qod(t, pos_ci, vel_ci, ypr_temp.sc_to_ci());
+  try {
+    YprOrbitData bad(qod, "ABC");
+    BOOST_CHECK_THROW(bad.euler_angle1(), Exception);
+    BOOST_CHECK_THROW(bad.euler_angle2(), Exception);
+    BOOST_CHECK_THROW(bad.euler_angle3(), Exception);
+  } catch(const Exception&) {
+    // Also acceptable: constructor itself refuses.
+  }
+}
+
+// Convert to a plain QuaternionOrbitData and recover the angles with the same
+// order.
+static void check_order_round_trip(YprOrbitDataFixture& f,
+                                   const std::string& order)
+{
+  YprOrbitData ypr(f.t, f.pos_ci, f.vel_ci, f.yaw, f.pitch, f.roll, order);
+  QuaternionOrbitData qod(f.t, f.pos_ci, f.vel_ci, ypr.sc_to_ci());
+  YprOrbitData ypr2(qod, order);
+  BOOST_CHECK_MESSAGE(
+      fabs(ypr2.yaw() - f.yaw) < 1e-6 && fabs(ypr2.pitch() - f.pitch) < 1e-6 &&
+          fabs(ypr2.roll() - f.roll) < 1e-6,
+      "Order " << order << " gave yaw " << ypr2.yaw() << " pitch "
+               << ypr2.pitch() << " roll " << ypr2.roll());
+}
+
+BOOST_AUTO_TEST_CASE(round_trip_zyx_orders)
+{
+  check_order_round_trip(*this, "ZYX");
+  check_order_round_trip(*this, "321");
+}
+
+// BUG: YprOrbitData(QuaternionOrbitData, Euler_order) always decomposes the
+// attitude as ZYX (quat_to_euler) and then only relabels the angles by
+// Euler_order, so the angles are wrong for any other order
+// (ypr_orbit_data.cc, constructor from QuaternionOrbitData). 4 of these 6
+// orders fail ("123" is the same as "XYZ", ...).
+BOOST_AUTO_TEST_CASE(round_trip_other_orders,
+                     *boost::unit_test::expected_failures(4))
+{
+  for(std::string order : {"XYZ", "ZXY", "YXZ", "123"})
+    check_order_round_trip(*this, order);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

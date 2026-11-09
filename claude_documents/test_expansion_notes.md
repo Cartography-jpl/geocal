@@ -46,3 +46,25 @@ Not done: igc_rolling_shutter beyond enabling old tests, glas_gfm_camera, galile
 camera_rational_polynomial, sensrb_camera, ipi_image_ground_connection, raster_averaged, magnify_bilinear,
 smooth_image, dem_match, geometric_model_image, local_rectangular_coordinate, planet_coordinate, piecewise_linear,
 resampler.
+
+## cpp-generic (merged 2026-11-09, 7921dd50)
+Table: `lib/GeoCalCore/Implementation/serialize_all_instances.{h,cc}` + `serialize_all_instances_{geometry,orbit,
+image,dem,misc,basic,rsm}.cc`; test `serialize_all_test.cc` (suite serialize_all: table_sanity, print, round_trip;
+~3.8 s). `add_object<Class>(table, name, factory[, compare[, available]])`; entries have write()/check(xml), so Phase 0
+step 5 golden archives can reuse it. `known_round_trip_failure` entries must throw (test complains when fixed).
+123 entries run on frenchpeas (~132 total). Covers most of the 110 "not run" classes; skipped at runtime for data:
+SrtmDem, TrexDem, GdalTrexDem, CopernicusDem, MolaDemFile, DidDatum, Landsat7*, SpiceDem; AirMspi* entries under
+#ifdef HAVE_MSPI_SHARED (not compiled on frenchpeas, untested!).
+Not in table: TiledFile family (no concrete serializable subclass besides AirMspiL1b1File), VicarCartLabMultifile,
+RasterMultifile (protected/abstract), abstract bases, most already-tested classes that need external files
+(GDAL/VICAR images, SpiceOrbit, Quickbird/Spot/Argus, MSPI configs).
+Found, not fixed:
+- WorldView2CloudMask can't serialize: WorldView2CloudMaskHelper (defined only in the .cc) not registered.
+- VicarCartLabMultifileSetup can't be read back: CartLabMultifile::load reads directory "fake_dir".
+- MemoryDem and ImageMaskImage have no serialization registration.
+- RsmDirectCovarianceA from string-only constructor segfaults on print (*cconv null); IgcRollingShutter with null
+  image segfaults on print.
+- operator<< for ArrayAd<double,4> prints "Error: operator<< for 5D Array is not supported!" to stderr.
+- RpcImageGroundConnection in RsmFixture holds a 5762x27526 MemoryRasterImage (serializing takes minutes).
+- Test order dependency: vicar_raster_image/vicar_label needs test_out/vicar_copy.img made by an earlier test;
+  fails in a fresh build dir. Also several tests need test_out/ to exist and dummy.pdf in the run directory.

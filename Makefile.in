@@ -1322,6 +1322,16 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcimplementation@/orbit_quaternion_list_test.cc \
 	@srcimplementation@/orbit_des_test.cc \
 	@srcimplementation@/combine_orbit_test.cc \
+	@srcimplementation@/serialize_all_test.cc \
+	@srcimplementation@/serialize_all_instances.h \
+	@srcimplementation@/serialize_all_instances.cc \
+	@srcimplementation@/serialize_all_instances_geometry.cc \
+	@srcimplementation@/serialize_all_instances_orbit.cc \
+	@srcimplementation@/serialize_all_instances_image.cc \
+	@srcimplementation@/serialize_all_instances_dem.cc \
+	@srcimplementation@/serialize_all_instances_misc.cc \
+	@srcimplementation@/serialize_all_instances_basic.cc \
+	@srcimplementation@/serialize_all_instances_rsm.cc \
 	@srcimplementation@/pan_sharpen_test.cc \
 	@srcimplementation@/rpc_image_ground_connection_test.cc \
 	@srcimplementation@/ipi_image_ground_connection_test.cc \
@@ -1513,6 +1523,15 @@ am_geocal_test_all_OBJECTS =  \
 	@srcimplementation@/geocal_test_all-orbit_quaternion_list_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-orbit_des_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-combine_orbit_test.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-serialize_all_test.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-serialize_all_instances.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-serialize_all_instances_geometry.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-serialize_all_instances_orbit.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-serialize_all_instances_image.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-serialize_all_instances_dem.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-serialize_all_instances_misc.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-serialize_all_instances_basic.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-serialize_all_instances_rsm.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-pan_sharpen_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-rpc_image_ground_connection_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-ipi_image_ground_connection_test.$(OBJEXT) \
@@ -1798,6 +1817,15 @@ am__depfiles_remade =  \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-scale_image_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-sdp_helper_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-sensrb_camera_test.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-smooth_image_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-spice_dem_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-spice_helper_test.Po \
@@ -2319,6 +2347,24 @@ AM_V_CXXLD = $(am__v_CXXLD_@AM_V@)
 am__v_CXXLD_ = $(am__v_CXXLD_@AM_DEFAULT_V@)
 am__v_CXXLD_0 = @echo "  CXXLD   " $@;
 am__v_CXXLD_1 = 
+COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
+	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
+LTCOMPILE = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
+	$(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) \
+	$(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) \
+	$(AM_CFLAGS) $(CFLAGS)
+AM_V_CC = $(am__v_CC_@AM_V@)
+am__v_CC_ = $(am__v_CC_@AM_DEFAULT_V@)
+am__v_CC_0 = @echo "  CC      " $@;
+am__v_CC_1 = 
+CCLD = $(CC)
+LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
+	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
+	$(AM_LDFLAGS) $(LDFLAGS) -o $@
+AM_V_CCLD = $(am__v_CCLD_@AM_V@)
+am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
+am__v_CCLD_0 = @echo "  CCLD    " $@;
+am__v_CCLD_1 = 
 SOURCES = $(_msp_wrap_la_SOURCES) $(_swig_wrap_la_SOURCES) \
 	$(libgeocal_la_SOURCES) $(geocal_test_all_SOURCES) \
 	$(picmtch5_SOURCES)
@@ -4232,6 +4278,16 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcimplementation@/orbit_quaternion_list_test.cc \
 	@srcimplementation@/orbit_des_test.cc \
 	@srcimplementation@/combine_orbit_test.cc \
+	@srcimplementation@/serialize_all_test.cc \
+	@srcimplementation@/serialize_all_instances.h \
+	@srcimplementation@/serialize_all_instances.cc \
+	@srcimplementation@/serialize_all_instances_geometry.cc \
+	@srcimplementation@/serialize_all_instances_orbit.cc \
+	@srcimplementation@/serialize_all_instances_image.cc \
+	@srcimplementation@/serialize_all_instances_dem.cc \
+	@srcimplementation@/serialize_all_instances_misc.cc \
+	@srcimplementation@/serialize_all_instances_basic.cc \
+	@srcimplementation@/serialize_all_instances_rsm.cc \
 	@srcimplementation@/pan_sharpen_test.cc \
 	@srcimplementation@/rpc_image_ground_connection_test.cc \
 	@srcimplementation@/ipi_image_ground_connection_test.cc \
@@ -6211,6 +6267,33 @@ libgeocal.la: $(libgeocal_la_OBJECTS) $(libgeocal_la_DEPENDENCIES) $(EXTRA_libge
 @srcimplementation@/geocal_test_all-combine_orbit_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-serialize_all_test.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-serialize_all_instances.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-serialize_all_instances_geometry.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-serialize_all_instances_orbit.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-serialize_all_instances_image.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-serialize_all_instances_dem.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-serialize_all_instances_misc.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-serialize_all_instances_basic.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-serialize_all_instances_rsm.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
 @srcimplementation@/geocal_test_all-pan_sharpen_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
@@ -6795,6 +6878,15 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-scale_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-sdp_helper_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-sensrb_camera_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-smooth_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-spice_dem_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-spice_helper_test.Po@am__quote@ # am--include-marker
@@ -11710,6 +11802,132 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-combine_orbit_test.obj `if test -f '@srcimplementation@/combine_orbit_test.cc'; then $(CYGPATH_W) '@srcimplementation@/combine_orbit_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/combine_orbit_test.cc'; fi`
 
+@srcimplementation@/geocal_test_all-serialize_all_test.o: @srcimplementation@/serialize_all_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_test.o `test -f '@srcimplementation@/serialize_all_test.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_test.cc' object='@srcimplementation@/geocal_test_all-serialize_all_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_test.o `test -f '@srcimplementation@/serialize_all_test.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_test.cc
+
+@srcimplementation@/geocal_test_all-serialize_all_test.obj: @srcimplementation@/serialize_all_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_test.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_test.obj `if test -f '@srcimplementation@/serialize_all_test.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_test.cc' object='@srcimplementation@/geocal_test_all-serialize_all_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_test.obj `if test -f '@srcimplementation@/serialize_all_test.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_test.cc'; fi`
+
+@srcimplementation@/geocal_test_all-serialize_all_instances.o: @srcimplementation@/serialize_all_instances.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances.o `test -f '@srcimplementation@/serialize_all_instances.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances.o `test -f '@srcimplementation@/serialize_all_instances.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances.cc
+
+@srcimplementation@/geocal_test_all-serialize_all_instances.obj: @srcimplementation@/serialize_all_instances.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances.obj `if test -f '@srcimplementation@/serialize_all_instances.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances.obj `if test -f '@srcimplementation@/serialize_all_instances.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances.cc'; fi`
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_geometry.o: @srcimplementation@/serialize_all_instances_geometry.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_geometry.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_geometry.o `test -f '@srcimplementation@/serialize_all_instances_geometry.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_geometry.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_geometry.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_geometry.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_geometry.o `test -f '@srcimplementation@/serialize_all_instances_geometry.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_geometry.cc
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_geometry.obj: @srcimplementation@/serialize_all_instances_geometry.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_geometry.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_geometry.obj `if test -f '@srcimplementation@/serialize_all_instances_geometry.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_geometry.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_geometry.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_geometry.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_geometry.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_geometry.obj `if test -f '@srcimplementation@/serialize_all_instances_geometry.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_geometry.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_geometry.cc'; fi`
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_orbit.o: @srcimplementation@/serialize_all_instances_orbit.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_orbit.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_orbit.o `test -f '@srcimplementation@/serialize_all_instances_orbit.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_orbit.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_orbit.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_orbit.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_orbit.o `test -f '@srcimplementation@/serialize_all_instances_orbit.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_orbit.cc
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_orbit.obj: @srcimplementation@/serialize_all_instances_orbit.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_orbit.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_orbit.obj `if test -f '@srcimplementation@/serialize_all_instances_orbit.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_orbit.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_orbit.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_orbit.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_orbit.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_orbit.obj `if test -f '@srcimplementation@/serialize_all_instances_orbit.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_orbit.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_orbit.cc'; fi`
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_image.o: @srcimplementation@/serialize_all_instances_image.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_image.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_image.o `test -f '@srcimplementation@/serialize_all_instances_image.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_image.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_image.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_image.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_image.o `test -f '@srcimplementation@/serialize_all_instances_image.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_image.cc
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_image.obj: @srcimplementation@/serialize_all_instances_image.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_image.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_image.obj `if test -f '@srcimplementation@/serialize_all_instances_image.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_image.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_image.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_image.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_image.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_image.obj `if test -f '@srcimplementation@/serialize_all_instances_image.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_image.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_image.cc'; fi`
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_dem.o: @srcimplementation@/serialize_all_instances_dem.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_dem.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_dem.o `test -f '@srcimplementation@/serialize_all_instances_dem.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_dem.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_dem.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_dem.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_dem.o `test -f '@srcimplementation@/serialize_all_instances_dem.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_dem.cc
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_dem.obj: @srcimplementation@/serialize_all_instances_dem.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_dem.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_dem.obj `if test -f '@srcimplementation@/serialize_all_instances_dem.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_dem.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_dem.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_dem.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_dem.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_dem.obj `if test -f '@srcimplementation@/serialize_all_instances_dem.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_dem.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_dem.cc'; fi`
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_misc.o: @srcimplementation@/serialize_all_instances_misc.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_misc.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_misc.o `test -f '@srcimplementation@/serialize_all_instances_misc.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_misc.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_misc.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_misc.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_misc.o `test -f '@srcimplementation@/serialize_all_instances_misc.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_misc.cc
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_misc.obj: @srcimplementation@/serialize_all_instances_misc.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_misc.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_misc.obj `if test -f '@srcimplementation@/serialize_all_instances_misc.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_misc.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_misc.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_misc.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_misc.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_misc.obj `if test -f '@srcimplementation@/serialize_all_instances_misc.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_misc.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_misc.cc'; fi`
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_basic.o: @srcimplementation@/serialize_all_instances_basic.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_basic.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_basic.o `test -f '@srcimplementation@/serialize_all_instances_basic.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_basic.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_basic.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_basic.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_basic.o `test -f '@srcimplementation@/serialize_all_instances_basic.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_basic.cc
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_basic.obj: @srcimplementation@/serialize_all_instances_basic.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_basic.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_basic.obj `if test -f '@srcimplementation@/serialize_all_instances_basic.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_basic.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_basic.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_basic.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_basic.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_basic.obj `if test -f '@srcimplementation@/serialize_all_instances_basic.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_basic.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_basic.cc'; fi`
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_rsm.o: @srcimplementation@/serialize_all_instances_rsm.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_rsm.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_rsm.o `test -f '@srcimplementation@/serialize_all_instances_rsm.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_rsm.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_rsm.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_rsm.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_rsm.o `test -f '@srcimplementation@/serialize_all_instances_rsm.cc' || echo '$(srcdir)/'`@srcimplementation@/serialize_all_instances_rsm.cc
+
+@srcimplementation@/geocal_test_all-serialize_all_instances_rsm.obj: @srcimplementation@/serialize_all_instances_rsm.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-serialize_all_instances_rsm.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Tpo -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_rsm.obj `if test -f '@srcimplementation@/serialize_all_instances_rsm.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_rsm.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_rsm.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/serialize_all_instances_rsm.cc' object='@srcimplementation@/geocal_test_all-serialize_all_instances_rsm.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_rsm.obj `if test -f '@srcimplementation@/serialize_all_instances_rsm.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_rsm.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_rsm.cc'; fi`
+
 @srcimplementation@/geocal_test_all-pan_sharpen_test.o: @srcimplementation@/pan_sharpen_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-pan_sharpen_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-pan_sharpen_test.Tpo -c -o @srcimplementation@/geocal_test_all-pan_sharpen_test.o `test -f '@srcimplementation@/pan_sharpen_test.cc' || echo '$(srcdir)/'`@srcimplementation@/pan_sharpen_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-pan_sharpen_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-pan_sharpen_test.Po
@@ -14260,6 +14478,15 @@ distclean: distclean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-scale_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-sdp_helper_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-sensrb_camera_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-smooth_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-spice_dem_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-spice_helper_test.Po
@@ -14962,6 +15189,15 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-scale_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-sdp_helper_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-sensrb_camera_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_basic.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_dem.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_geometry.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_image.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_misc.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_orbit.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_instances_rsm.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-serialize_all_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-smooth_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-spice_dem_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-spice_helper_test.Po

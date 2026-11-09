@@ -64,9 +64,11 @@ def test_usgs_create_ocean_tile(isolated_dir):
     d = f.read_all()
     assert not d.any()
     _check_int16(fname)
+    # Unlike SRTM the pixel edges (not centers) are on the integer degrees, so
+    # the tile edge is at pixel coordinate 5.5.
     mi = f.map_info
-    ulc = mi.ground_coordinate(6, 6)
-    lrc = mi.ground_coordinate(6 + 10800, 6 + 10800)
+    ulc = mi.ground_coordinate(5.5, 5.5)
+    lrc = mi.ground_coordinate(5.5 + 10800, 5.5 + 10800)
     npt.assert_allclose(ulc.longitude, -135, atol=1e-9)
     npt.assert_allclose(ulc.latitude, 33, atol=1e-9)
     npt.assert_allclose(lrc.longitude, -134, atol=1e-9)

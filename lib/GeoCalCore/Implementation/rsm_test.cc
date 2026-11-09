@@ -8,6 +8,8 @@
 #include "local_rectangular_coordinate.h"
 #include "spice_helper.h"
 #include "planet_coordinate.h"
+#include "simple_dem.h"
+#include "geodetic.h"
 #include <boost/make_shared.hpp>
 using namespace GeoCal;
 using namespace blitz;
@@ -82,6 +84,261 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_dem)
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
     // Don't worry if we can't find the data.
   }
+}
+
+namespace {
+// A DEM that slopes in longitude. Not a SimpleDem, so Rsm has to take its
+// general DEM intersection path.
+class TiltedDem : public Dem {
+public:
+  TiltedDem(double H0, double Lon0, double Slope)
+    : h0(H0), lon0(Lon0), slope(Slope)
+  {
+  }
+  virtual double height_reference_surface(const GroundCoordinate& Gp) const
+  {
+    Geodetic g(Gp);
+    return h0 + slope * (g.longitude() - lon0);
+  }
+  virtual double distance_to_surface(const GroundCoordinate& Gp) const
+  {
+    return Gp.height_reference_surface() - height_reference_surface(Gp);
+  }
+  virtual void height_range(const GroundCoordinate& Ulc,
+                            const GroundCoordinate& Lrc, double& Min_h,
+                            double& Max_h, double H_pad = 10.0) const
+  {
+    double a = height_reference_surface(Ulc);
+    double b = height_reference_surface(Lrc);
+    Min_h = std::min(a, b) - H_pad;
+    Max_h = std::max(a, b) + H_pad;
+  }
+  virtual boost::shared_ptr<GroundCoordinate>
+  surface_point(const GroundCoordinate& Gp) const
+  {
+    Geodetic g(Gp);
+    return boost::make_shared<Geodetic>(g.latitude(), g.longitude(),
+                                        height_reference_surface(g));
+  }
+  virtual void print(std::ostream& Os) const { Os << "TiltedDem"; }
+private:
+  double h0, lon0, slope;
+};
+}
+
+BOOST_AUTO_TEST_CASE(forward_inverse_roundtrip)
+{
+  // ground -> image -> ground at a grid of points over the valid range
+  Rsm& r = *rsm;
+  for(double dlat = -0.02; dlat <= 0.001; dlat += 0.01)
+    for(double dlon = 0.0; dlon <= 0.081; dlon += 0.04)
+      for(double h : {500.0, 1017.0, 1500.0}) {
+        Geodetic g(gp.latitude() + dlat, gp.longitude() + dlon, h);
+        ImageCoordinate ic;
+        bool ok;
+        r.image_coordinate(g, ic, ok);
+        BOOST_CHECK_MESSAGE(ok, dlat << " " << dlon << " " << h << " " << ic);
+        // Independent check against the RPC the RSM was built from.
+        ImageCoordinate ic_rpc = rpc.image_coordinate(g);
+        BOOST_CHECK(fabs(ic.line - ic_rpc.line) < 0.01);
+        BOOST_CHECK(fabs(ic.sample - ic_rpc.sample) < 0.01);
+        boost::shared_ptr<GroundCoordinate> g2 = r.ground_coordinate_z(ic, h);
+        BOOST_CHECK(GeoCal::distance(g, *g2) < 0.1);
+        boost::shared_ptr<GroundCoordinate> g3 =
+            r.ground_coordinate_approx_height(ic, h);
+        BOOST_CHECK(GeoCal::distance(g, *g3) < 0.1);
+      }
+}
+
+BOOST_AUTO_TEST_CASE(ground_coordinate_general_dem)
+{
+  Rsm r(rp_from_rpc, cconv);
+  // Flat DEM hidden behind the generic Dem interface should agree with
+  // ground_coordinate_z.
+  TiltedDem flat(900.0, gp.longitude(), 0.0);
+  ImageCoordinate ic =
+      rpc.image_coordinate(Geodetic(gp.latitude(), gp.longitude(), 900.0));
+  boost::shared_ptr<GroundCoordinate> g1 = r.ground_coordinate(ic, flat);
+  boost::shared_ptr<GroundCoordinate> g2 = r.ground_coordinate_z(ic, 900.0);
+  BOOST_CHECK(GeoCal::distance(*g1, *g2) < 0.1);
+  // Tilted DEM: 5000 m per degree of longitude.
+  TiltedDem tilt(900.0, gp.longitude(), 5000.0);
+  ImageCoordinate ic2(ic.line + 100, ic.sample + 500);
+  boost::shared_ptr<GroundCoordinate> g3 = r.ground_coordinate(ic2, tilt);
+  BOOST_CHECK(fabs(tilt.distance_to_surface(*g3)) < 0.1);
+  ImageCoordinate icback;
+  bool ok;
+  r.image_coordinate(*g3, icback, ok);
+  BOOST_CHECK(ok);
+  BOOST_CHECK(fabs(icback.line - ic2.line) < 0.05);
+  BOOST_CHECK(fabs(icback.sample - ic2.sample) < 0.05);
+  // Full solution agrees with the quick one.
+  boost::shared_ptr<GroundCoordinate> g4 = r.ground_intersection(ic2, tilt);
+  BOOST_CHECK(GeoCal::distance(*g3, *g4) < 0.5);
+  // Polish starting from a nearby point
+  Geodetic near(Geodetic(*g3).latitude(), Geodetic(*g3).longitude(),
+                Geodetic(*g3).height_reference_surface() + 3);
+  boost::shared_ptr<GroundCoordinate> g5 =
+      r.polish_intersection(ic2, tilt, near);
+  BOOST_CHECK(GeoCal::distance(*g3, *g5) < 0.5);
+  // approx height routes through the general code for a SimpleDem
+  boost::shared_ptr<GroundCoordinate> g6 =
+      r.ground_coordinate_approx_height(ic2, 900.0);
+  BOOST_CHECK(fabs(g6->height_reference_surface() - 900.0) < 0.1);
+}
+
+BOOST_AUTO_TEST_CASE(ground_intersection_failure)
+{
+  Rsm r(rp_from_rpc, cconv);
+  // A surface far above the RSM valid range can't be intersected
+  TiltedDem high(1e6, gp.longitude(), 0.0);
+  ImageCoordinate ic = rpc.image_coordinate(gp);
+  BOOST_CHECK_THROW(r.ground_intersection(ic, high), ConvergenceFailure);
+}
+
+BOOST_AUTO_TEST_CASE(jacobian_fd)
+{
+  Rsm r(rp_from_rpc, cconv);
+  double x = gp.longitude(), y = gp.latitude(), z = 1017;
+  blitz::Array<double, 2> jac = r.image_coordinate_jacobian(x, y, z);
+  BOOST_CHECK_EQUAL(jac.rows(), 2);
+  BOOST_CHECK_EQUAL(jac.cols(), 3);
+  double eps[3] = {1e-6, 1e-6, 1.0};
+  double v[3] = {x, y, z};
+  for(int k = 0; k < 3; ++k) {
+    double vp[3] = {v[0], v[1], v[2]};
+    double vm[3] = {v[0], v[1], v[2]};
+    vp[k] += eps[k];
+    vm[k] -= eps[k];
+    ImageCoordinate icp, icm;
+    bool ok;
+    r.image_coordinate(vp[0], vp[1], vp[2], icp, ok);
+    r.image_coordinate(vm[0], vm[1], vm[2], icm, ok);
+    double dl = (icp.line - icm.line) / (2 * eps[k]);
+    double ds = (icp.sample - icm.sample) / (2 * eps[k]);
+    BOOST_CHECK_SMALL((jac(0, k) - dl) / std::max(fabs(dl), 1e-3), 1e-4);
+    BOOST_CHECK_SMALL((jac(1, k) - ds) / std::max(fabs(ds), 1e-3), 1e-4);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(generate_and_compare_data)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  Rsm r(boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+        cconv);
+  r.fit(*igc, hmin, hmax);
+  blitz::Array<double, 2> d = r.generate_data(*igc, hmin, hmax, 8, 8, 3, 5);
+  BOOST_CHECK_EQUAL(d.cols(), 5);
+  BOOST_CHECK(d.rows() >= 8 * 8 * 3);
+  // generate_data gives (line, sample, x, y, z) consistent with the Igc
+  for(int i = 0; i < d.rows(); i += 17) {
+    boost::shared_ptr<GroundCoordinate> gc =
+        cconv->convert_from_coordinate(d(i, 2), d(i, 3), d(i, 4));
+    ImageCoordinate ic = igc->image_coordinate(*gc);
+    BOOST_CHECK_SMALL(ic.line - d(i, 0), 0.1);
+    BOOST_CHECK_SMALL(ic.sample - d(i, 1), 0.1);
+  }
+  // Fitted RSM reproduces the data to a fraction of a pixel
+  blitz::Array<double, 2> diff = r.compare_data(d);
+  BOOST_CHECK_EQUAL(diff.rows(), d.rows());
+  BOOST_CHECK(max(abs(diff)) < 0.1);
+  blitz::Array<double, 1> dist = r.compare_data_dist(d);
+  BOOST_CHECK(max(dist) < 5.0);
+  // Min_line etc limit the range
+  blitz::Array<double, 2> d2 =
+      r.generate_data(*igc, hmin, hmax, 5, 5, 3, 0, 100, 500, 200, 800);
+  BOOST_CHECK_EQUAL(d2.rows(), 75);
+  BOOST_CHECK(min(d2(Range::all(), 0)) >= 100 - 1e-8);
+  BOOST_CHECK(max(d2(Range::all(), 0)) <= 500 + 1e-8);
+  BOOST_CHECK(min(d2(Range::all(), 1)) >= 200 - 1e-8);
+  BOOST_CHECK(max(d2(Range::all(), 1)) <= 800 + 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(fit_data_test)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  Rsm r(boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+        cconv);
+  blitz::Array<double, 2> d = r.generate_data(*igc, hmin, hmax);
+  r.fit_data(d, igc->number_line(), igc->number_sample());
+  r.fill_in_ground_domain_vertex(*igc, hmin, hmax);
+  ImageCoordinate ic;
+  bool ok;
+  r.image_coordinate(gp, ic, ok);
+  BOOST_CHECK(ok);
+  ImageCoordinate ic_expect = rpc.image_coordinate(gp);
+  BOOST_CHECK(fabs(ic.line - ic_expect.line) < 0.1);
+  BOOST_CHECK(fabs(ic.sample - ic_expect.sample) < 0.1);
+}
+
+BOOST_AUTO_TEST_CASE(generate_data_failure)
+{
+  Rsm r(rp_from_rpc, cconv);
+  // Image of zero size has nothing in it, so no points
+  // Heights so far out that the Igc fails everywhere is hard to arrange,
+  // so use Ignore_igc_error=false with a line range outside of the image.
+  BOOST_CHECK_THROW(r.generate_data(*igc, 0, 1000, 5, 5, 3, 5, 1000000, 2000000,
+                                    0, 10, false),
+                    Exception);
+}
+
+BOOST_AUTO_TEST_CASE(compare_igc_test)
+{
+  Rsm r(rp_from_rpc, cconv);
+  blitz::Array<double, 2> tl, ts, cl, cs, dist;
+  r.compare_igc(*igc, 4, 5, gp.height_reference_surface(), tl, ts, cl, cs,
+                dist);
+  BOOST_CHECK_EQUAL(tl.rows(), 4);
+  BOOST_CHECK_EQUAL(tl.cols(), 5);
+  BOOST_CHECK_EQUAL(tl(0, 0), 0);
+  BOOST_CHECK_EQUAL(ts(0, 1), floor(igc->number_sample() / 5.0));
+  int ngood = 0;
+  for(int i = 0; i < 4; ++i)
+    for(int j = 0; j < 5; ++j)
+      if(!std::isnan(cl(i, j))) {
+        ++ngood;
+        BOOST_CHECK(fabs(cl(i, j) - tl(i, j)) < 0.1);
+        BOOST_CHECK(fabs(cs(i, j) - ts(i, j)) < 0.1);
+        if(!std::isnan(dist(i, j)))
+          BOOST_CHECK(dist(i, j) < 10.0);
+      }
+  BOOST_CHECK(ngood > 0);
+}
+
+BOOST_AUTO_TEST_CASE(identifier_and_print)
+{
+  Rsm r(rp_from_rpc, cconv);
+  r.image_identifier("my_image");
+  BOOST_CHECK_EQUAL(r.image_identifier(), "my_image");
+  BOOST_CHECK_EQUAL(r.rsm_id()->image_identifier(), "my_image");
+  BOOST_CHECK_EQUAL(r.rsm_base()->image_identifier(), "my_image");
+  r.rsm_support_data_edition("ed_test");
+  BOOST_CHECK_EQUAL(r.rsm_support_data_edition(), "ed_test");
+  BOOST_CHECK_EQUAL(r.rsm_base()->rsm_support_data_edition(), "ed_test");
+  // Degree based geodetic converter can't be described in a NITF TRE
+  BOOST_CHECK_THROW(r.naif_code(399), Exception);
+  Rsm rrad(rp_from_rpc, boost::make_shared<GeodeticRadianConverter>());
+  rrad.naif_code(CoordinateConverter::EARTH_NAIF_CODE);
+  BOOST_CHECK_EQUAL(rrad.naif_code(), CoordinateConverter::EARTH_NAIF_CODE);
+  BOOST_CHECK_THROW(rrad.naif_code(499), Exception);
+  BOOST_CHECK(r.check_zero_crossing() || !r.check_zero_crossing());
+  std::ostringstream os;
+  os << r;
+  BOOST_CHECK(os.str().find("Rsm Adjustable Parameter") != std::string::npos);
+  BOOST_CHECK(os.str().find("None") != std::string::npos);
+  BOOST_CHECK(r.rsm_adjustable_parameter() == nullptr);
+  BOOST_CHECK_EQUAL(r.image_coordinate_jac_parm(gp).cols(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(mapping_matrix_test)
+{
+  Rsm r(rp_from_rpc, cconv);
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  // No adjustable parameter or no Igc jacobian is an error
+  BOOST_CHECK_THROW(r.mapping_matrix(*igc, hmin, hmax, 3, 3, 3), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

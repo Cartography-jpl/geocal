@@ -1418,6 +1418,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srccartlab@/doughnut_average_test.cc \
 	@srccartlab@/landsat7_panchromatic_test.cc \
 	@srccartlab@/landsat7_global_test.cc \
+	@srccartlab@/worldview2_cloudmask_test.cc \
 	@srccartlab@/material_detect_test.cc \
 	@srccartlab@/ibis_file_test.cc @srccartlab@/vicar_dem_test.cc \
 	@srccartlab@/vicar_file_test.cc \
@@ -1629,6 +1630,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srccartlab@/geocal_test_all-doughnut_average_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-landsat7_panchromatic_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-landsat7_global_test.$(OBJEXT) \
+	@srccartlab@/geocal_test_all-worldview2_cloudmask_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-material_detect_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-ibis_file_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-vicar_dem_test.$(OBJEXT) \
@@ -1724,6 +1726,7 @@ am__depfiles_remade =  \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-vicar_ogr_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-vicar_raster_image_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-vicar_tiled_file_test.Po \
+	@srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Po \
 	@srccartlab@/$(DEPDIR)/libgeocal_la-argus_camera.Plo \
 	@srccartlab@/$(DEPDIR)/libgeocal_la-argus_orbit.Plo \
 	@srccartlab@/$(DEPDIR)/libgeocal_la-cart_lab_multifile.Plo \
@@ -4400,6 +4403,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srccartlab@/doughnut_average_test.cc \
 	@srccartlab@/landsat7_panchromatic_test.cc \
 	@srccartlab@/landsat7_global_test.cc \
+	@srccartlab@/worldview2_cloudmask_test.cc \
 	@srccartlab@/material_detect_test.cc \
 	@srccartlab@/ibis_file_test.cc @srccartlab@/vicar_dem_test.cc \
 	@srccartlab@/vicar_file_test.cc \
@@ -6589,6 +6593,9 @@ libgeocal.la: $(libgeocal_la_OBJECTS) $(libgeocal_la_DEPENDENCIES) $(EXTRA_libge
 @srccartlab@/geocal_test_all-landsat7_global_test.$(OBJEXT):  \
 	@srccartlab@/$(am__dirstamp) \
 	@srccartlab@/$(DEPDIR)/$(am__dirstamp)
+@srccartlab@/geocal_test_all-worldview2_cloudmask_test.$(OBJEXT):  \
+	@srccartlab@/$(am__dirstamp) \
+	@srccartlab@/$(DEPDIR)/$(am__dirstamp)
 @srccartlab@/geocal_test_all-material_detect_test.$(OBJEXT):  \
 	@srccartlab@/$(am__dirstamp) \
 	@srccartlab@/$(DEPDIR)/$(am__dirstamp)
@@ -6829,6 +6836,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-vicar_ogr_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-vicar_raster_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-vicar_tiled_file_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/libgeocal_la-argus_camera.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/libgeocal_la-argus_orbit.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/libgeocal_la-cart_lab_multifile.Plo@am__quote@ # am--include-marker
@@ -13219,6 +13227,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srccartlab@/geocal_test_all-landsat7_global_test.obj `if test -f '@srccartlab@/landsat7_global_test.cc'; then $(CYGPATH_W) '@srccartlab@/landsat7_global_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srccartlab@/landsat7_global_test.cc'; fi`
 
+@srccartlab@/geocal_test_all-worldview2_cloudmask_test.o: @srccartlab@/worldview2_cloudmask_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srccartlab@/geocal_test_all-worldview2_cloudmask_test.o -MD -MP -MF @srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Tpo -c -o @srccartlab@/geocal_test_all-worldview2_cloudmask_test.o `test -f '@srccartlab@/worldview2_cloudmask_test.cc' || echo '$(srcdir)/'`@srccartlab@/worldview2_cloudmask_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Tpo @srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srccartlab@/worldview2_cloudmask_test.cc' object='@srccartlab@/geocal_test_all-worldview2_cloudmask_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srccartlab@/geocal_test_all-worldview2_cloudmask_test.o `test -f '@srccartlab@/worldview2_cloudmask_test.cc' || echo '$(srcdir)/'`@srccartlab@/worldview2_cloudmask_test.cc
+
+@srccartlab@/geocal_test_all-worldview2_cloudmask_test.obj: @srccartlab@/worldview2_cloudmask_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srccartlab@/geocal_test_all-worldview2_cloudmask_test.obj -MD -MP -MF @srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Tpo -c -o @srccartlab@/geocal_test_all-worldview2_cloudmask_test.obj `if test -f '@srccartlab@/worldview2_cloudmask_test.cc'; then $(CYGPATH_W) '@srccartlab@/worldview2_cloudmask_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srccartlab@/worldview2_cloudmask_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Tpo @srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srccartlab@/worldview2_cloudmask_test.cc' object='@srccartlab@/geocal_test_all-worldview2_cloudmask_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srccartlab@/geocal_test_all-worldview2_cloudmask_test.obj `if test -f '@srccartlab@/worldview2_cloudmask_test.cc'; then $(CYGPATH_W) '@srccartlab@/worldview2_cloudmask_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srccartlab@/worldview2_cloudmask_test.cc'; fi`
+
 @srccartlab@/geocal_test_all-material_detect_test.o: @srccartlab@/material_detect_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srccartlab@/geocal_test_all-material_detect_test.o -MD -MP -MF @srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Tpo -c -o @srccartlab@/geocal_test_all-material_detect_test.o `test -f '@srccartlab@/material_detect_test.cc' || echo '$(srcdir)/'`@srccartlab@/material_detect_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Tpo @srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Po
@@ -14578,6 +14600,7 @@ distclean: distclean-am
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-vicar_ogr_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-vicar_raster_image_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-vicar_tiled_file_test.Po
+	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/libgeocal_la-argus_camera.Plo
 	-rm -f @srccartlab@/$(DEPDIR)/libgeocal_la-argus_orbit.Plo
 	-rm -f @srccartlab@/$(DEPDIR)/libgeocal_la-cart_lab_multifile.Plo
@@ -15298,6 +15321,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-vicar_ogr_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-vicar_raster_image_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-vicar_tiled_file_test.Po
+	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-worldview2_cloudmask_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/libgeocal_la-argus_camera.Plo
 	-rm -f @srccartlab@/$(DEPDIR)/libgeocal_la-argus_orbit.Plo
 	-rm -f @srccartlab@/$(DEPDIR)/libgeocal_la-cart_lab_multifile.Plo

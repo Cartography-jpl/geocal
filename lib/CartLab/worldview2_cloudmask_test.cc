@@ -1,0 +1,161 @@
+#include "unit_test_support.h"
+#include "worldview2_cloudmask.h"
+#include "memory_raster_image.h"
+#include "raster_image_multi_band_variable.h"
+#include <boost/make_shared.hpp>
+using namespace GeoCal;
+
+namespace {
+// Fill a 2x2 block (block row Br, block column Bc) of an image with the
+// four values V (row major).
+void fill_block(MemoryRasterImage& Img, int Br, int Bc,
+                const std::vector<double>& V)
+{
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 2; ++j)
+      Img.write(Br * 2 + i, Bc * 2 + j, (int)V[i * 2 + j]);
+}
+
+std::vector<double> all(double V)
+{
+  return std::vector<double>(4, V);
+}
+
+// 8 band image of 8 x 8 pixels, where the 2x2 blocks give a 4 x 4 grid of
+// cases. The cloud mask only uses bands 1 and 8, the other bands are
+// filled with large values that would give clouds if they were used.
+// Values are integers (MemoryRasterImage is integer).
+struct Case {
+  std::vector<double> b1, b8;
+  int expect;
+};
+
+std::vector<Case> cases()
+{
+  const int CL = WorldView2CloudMask::CLEAR;
+  const int SH = WorldView2CloudMask::SHADOW;
+  const int CD = WorldView2CloudMask::CLOUDY;
+  // Row major, 4 x 4 blocks
+  return {// Bright coastal blue is cloudy, whatever band 8 is
+          {all(100), all(5), CD},
+          // Band 8 is only a little brighter than band 1, shadow:
+          // (b8 - b1) / b1 = (21 - 20) / 20 = 0.05 < 0.1
+          {all(20), all(21), SH},
+          // Not cloud, and band 8 is a lot brighter, clear
+          {all(10), all(30), CL},
+          // No data at all (zero) is clear, not a shadow
+          {all(0), all(0), CL},
+          // Zero pixels ignored in averaging: average is 80 not 20
+          {{0, 80, 0, 0}, all(0), CD},
+          {{60, 0, 0, 0}, all(0), CD},
+          // Average of 40, 40, 40, 50 is 42.5, below the cloud threshold,
+          // and band 8 equal to band 1 gives a ratio of 0
+          {{40, 40, 40, 50}, {40, 40, 40, 50}, SH},
+          // Exactly the cloud threshold is not cloud (need to be greater)
+          {all(50), all(100), CL},
+          // Exactly the shadow threshold (11 - 10) / 10 = 0.1 is not shadow
+          {all(10), all(11), CL},
+          // Band 8 is averaged also, average here is 10, so ratio 0, shadow
+          {all(10), {8, 12, 10, 10}, SH},
+          // Band 8 darker than band 1, ratio is negative, shadow
+          {all(20), all(5), SH},
+          // Just above the cloud threshold
+          {all(51), all(100), CD},
+          // Rest are clear
+          {all(20), all(40), CL},
+          {all(20), all(40), CL},
+          {all(20), all(40), CL},
+          {all(20), all(40), CL}};
+}
+}
+
+BOOST_FIXTURE_TEST_SUITE(worldview2_cloudmask, GlobalFixture)
+
+BOOST_AUTO_TEST_CASE(basic_test)
+{
+  std::vector<Case> cs = cases();
+  // Cloud threshold 50, shadow threshold 0.1
+  RasterImageMultiBandVariable mb;
+  std::vector<boost::shared_ptr<MemoryRasterImage>> band;
+  for(int b = 0; b < 8; ++b) {
+    band.push_back(boost::make_shared<MemoryRasterImage>(8, 8, 1000));
+    mb.add_raster_image(band.back());
+  }
+  for(int k = 0; k < 16; ++k) {
+    fill_block(*band[0], k / 4, k % 4, cs[k].b1);
+    fill_block(*band[7], k / 4, k % 4, cs[k].b8);
+  }
+  WorldView2CloudMask m(mb, 2, 50.0, 0.1);
+  BOOST_CHECK_EQUAL(m.number_line(), 8);
+  BOOST_CHECK_EQUAL(m.number_sample(), 8);
+  for(int k = 0; k < 16; ++k)
+    for(int i = 0; i < 2; ++i)
+      for(int j = 0; j < 2; ++j)
+        BOOST_CHECK_MESSAGE(m(2 * (k / 4) + i, 2 * (k % 4) + j) == cs[k].expect,
+                            "Block " << k / 4 << ", " << k % 4 << " pixel " << i
+                                     << ", " << j << " got "
+                                     << m(2 * (k / 4) + i, 2 * (k % 4) + j)
+                                     << " expected " << cs[k].expect);
+  // Reading in a different way (a sub region) gives the same results
+  blitz::Array<int, 2> sub = m.read(3, 1, 4, 5);
+  for(int i = 0; i < 4; ++i)
+    for(int j = 0; j < 5; ++j) {
+      int l = 3 + i, s = 1 + j;
+      BOOST_CHECK_EQUAL(sub(i, j), cs[(l / 2) * 4 + s / 2].expect);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(odd_size)
+{
+  // 7 x 9 image, averaged data only covers the first 6 x 8 pixels, the rest
+  // is clear even though the data is bright.
+  RasterImageMultiBandVariable mb;
+  for(int b = 0; b < 8; ++b)
+    mb.add_raster_image(boost::make_shared<MemoryRasterImage>(7, 9, 100));
+  WorldView2CloudMask m(mb, 2, 50.0, 0.1);
+  BOOST_CHECK_EQUAL(m.number_line(), 7);
+  BOOST_CHECK_EQUAL(m.number_sample(), 9);
+  for(int i = 0; i < 7; ++i)
+    for(int j = 0; j < 9; ++j)
+      BOOST_CHECK_EQUAL(m(i, j), (i < 6 && j < 8 ? WorldView2CloudMask::CLOUDY
+                                                 : WorldView2CloudMask::CLEAR));
+}
+
+BOOST_AUTO_TEST_CASE(min_cloud_size)
+{
+  // With a larger minimum size, a single bright pixel of 4 by 4 is averaged
+  // down and isn't cloud, but all bright pixels are.
+  RasterImageMultiBandVariable mb;
+  auto b1 = boost::make_shared<MemoryRasterImage>(8, 8, 10);
+  b1->write(1, 1, 400);
+  for(int b = 0; b < 8; ++b)
+    mb.add_raster_image(
+        b == 0 ? b1 : boost::make_shared<MemoryRasterImage>(8, 8, 100));
+  // Average of the first 4x4 block is (15 * 10 + 400) / 16 = 34.4
+  WorldView2CloudMask m4(mb, 4, 30.0, 0.1);
+  BOOST_CHECK_EQUAL(m4(0, 0), WorldView2CloudMask::CLOUDY);
+  BOOST_CHECK_EQUAL(m4(3, 3), WorldView2CloudMask::CLOUDY);
+  // The average of 2x2 block is (3 * 10 + 400) / 4 = 107, with 2x2 only
+  // that block is cloudy.
+  WorldView2CloudMask m2(mb, 2, 30.0, 0.1);
+  BOOST_CHECK_EQUAL(m2(1, 1), WorldView2CloudMask::CLOUDY);
+  BOOST_CHECK_EQUAL(m2(2, 2), WorldView2CloudMask::CLEAR);
+  // and the 34.4 average of the 4x4 block is below a threshold of 40
+  WorldView2CloudMask m4b(mb, 4, 40.0, 0.1);
+  BOOST_CHECK_EQUAL(m4b(0, 0), WorldView2CloudMask::CLEAR);
+}
+
+BOOST_AUTO_TEST_CASE(bad_arguments)
+{
+  // Needs 8 bands
+  RasterImageMultiBandVariable mb;
+  for(int b = 0; b < 7; ++b)
+    mb.add_raster_image(boost::make_shared<MemoryRasterImage>(8, 8, 1));
+  BOOST_CHECK_THROW(WorldView2CloudMask(mb, 2, 50.0, 0.1), Exception);
+  RasterImageMultiBandVariable mb8;
+  for(int b = 0; b < 8; ++b)
+    mb8.add_raster_image(boost::make_shared<MemoryRasterImage>(8, 8, 1));
+  BOOST_CHECK_THROW(WorldView2CloudMask(mb8, 0, 50.0, 0.1), Exception);
+}
+
+BOOST_AUTO_TEST_SUITE_END()

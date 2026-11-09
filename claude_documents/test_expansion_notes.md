@@ -119,3 +119,66 @@ Not reached: sqlite_shelf, ray_caster_resampler_extension, ipython (0%), geocal_
 linear_gradient_bad_pixel_detection, landsat_update, pds_label, parallel_process, raster_image_extension,
 doc_inherit, priority_handle_set, mmap_file, tempdir, gaussian_stretch, tie_point_collect_picmtch,
 glas_gfm_covariance. dem_generate_test.py ~50 s (shared fixture ~28 s per worker).
+
+## cpp-interface round 2 (merged 2026-11-09, f99c18c2)
+HAVE_ include audit (dcc508a0): added geocal_config.h to library files lib/Mspi/srtm_90m_dem.cc, usgs_dem.cc (their
+HAVE_VICAR_RTL geoid datum code was compiled out!) and tests gdal_raster_image_test (nitf_corner), igc_map_projected_test,
+igc_simulated_test, feature_detector_test (HAVE_GDAL tests), air_mspi_*_test (HAVE_MSPI_SHARED, still off here).
+T4.1: tiled_file, geocal_gsl_root, generic_object_map (new), statistic, covariance, geocal_time, observer,
+geocal_gsl_matrix, geocal_exception; Interface: sub_raster_image, memory_raster_image_float (new),
+raster_multifile (new). 861 C++ cases after merge.
+Fixed: UnixToolkitTimeInterface parse_time tm_mon/tm_year convention (dates days off) and to_string rounding;
+Exception copy constructor put pointer.
+Found, not fixed: unix toolkit leapsecond table built from 365-day years (drifts; e.g. 2016-12-31 leapsecond lands
+~2016-12-26), expected_failures in geocal_time/unix_leapsecond_table.
+Not done: hdf_file, blitz_array_serialize_support, tre_support, memory_map_array, geocal_quaternion.h, dir_change,
+boost_pcall; serialization of TiledFileBase/TiledFile_int_2/functor classes; Interface geocal_rpc, lsm_matcher,
+dem_map_info, map_info, forstner_feature_detector, feature_detector.cc, camera, geodetic, coordinate_converter.
+Environment: worktree builds need dummy.pdf in the run dir (else the VICAR fixture aborts the whole run with
+TAE-BADFILE) and test_out/vicar_copy.img (vicar_raster_image/vicar_label). CartLab agent is fixing vicar_label.
+
+## cpp-rsm (merged 2026-11-09, 55a43bea)
+Tests: rsm, rsm_rational_polynomial (was not in implementation.am, never built!), rsm_grid, rsm_low_order_polynomial,
+rsm_multi_section, rsm_rp_plus_grid, rsm_id, rsm_direct_covariance_a, rsm_indirect_covariance_b,
+rsm_adjustable_parameter_a/b, rsm_polynomial, rsm_image_ground_connection, rsm_nitf (now really runs),
+glas_gfm_camera, quadratic_geometric_model, geometric_model_image. No library changes.
+Found, not fixed:
+- RsmGrid::max_x/y/z (rsm_grid.h ~186-190) return start + delta*number, last node is number-1 (expected failure
+  max_is_last_node); RsmGrid::fit (~385) same off-by-one, after set_z_range the grid doesn't span the range
+  (set_z_range_fit).
+- RsmMultiSection::fit_start(Data) (~162) doesn't set the low-order polynomial's line/sample range; fit_section gets an
+  empty range and GSL aborts the process with too few points (fit_by_section_from_data disabled).
+- QuadraticGeometricModel after serialization no longer refits on tie point notify (serialize_observer, expected).
+- QuadraticGeometricModel with empty tie points aborts in the GSL fit.
+- Default RsmIndirectCovarianceB print dereferences null converter.
+- RsmGrid::tre_string/read_tre_string (~763, 861) scale sample values with the row fractional digit count.
+- activate_ground_correction skips parameter 27 in RsmDirectCovarianceA and RsmAdjustableParameterA while the
+  equations use p(27) (characterization test).
+- RsmBParameterDesc TRE read/write "TODO fill this in" for G type.
+- lib/Msp/igc_msp.{h,cc,_test.cc} not built at all (added to triage).
+Not done: geocal_rpc fitting, phase_correlation_matcher/FFTW, location_to_file/libsdbx, all GDAL files,
+glas_gfm_read_nitf/write_nitf.
+
+## cpp-impl round 2 (merged 2026-11-09)
+Tests: igc_rolling_shutter (17-parameter jacobian), igc_collection_rolling_shutter/orbit_data, galileo_camera,
+camera_rational_polynomial, sensrb_camera, ipi_image_ground_connection, orbit_data_image_ground_connection,
+igc_ray_caster, igc_simulated, igc_image_to_image_match, surface_image_to_image_match, dem_match, raster_averaged,
+raster_subsample, quick_mosaic, map_reprojected_image, context_sqrt_decode_image, magnify_*, smooth_image,
+apply_mask (new), dem_to_raster (new), piecewise_linear, eci_tod, eci_tod_burl, local_rectangular_coordinate,
+planet_coordinate, misc_array_function.
+Fixed: GalileoCamera dcs_to_focal_plane derivative (dr/dR); IgcRayCaster path distance; AveragedImageGroundConnection
+jacobians (res(0) /= n on 2D array); RasterAveraged/RasterSubSample factor 0 SIGFPE; DemToRaster ignored Lstart/Sstart.
+Found, not fixed (expected failures):
+- RasterAveraged/RasterSubSample RPC: only line/sample scale divided, not offsets; averaged RPC off ~1700 lines,
+  3200 samples (rpc_averaged_coordinate).
+- MagnifyBilinear (i/n) vs MagnifyBilinearImageGroundConnection ((i+0.5)/n-0.5) disagree by 0.25 px at n=2.
+- IpiImageGroundConnection::image_coordinate_jac_parm: sample derivative for camera rotations about line-direction axes
+  ~10% off (time shift effect missing?) (jacobian_sample_time_coupling).
+- array_local_median ARRAY_LOCAL_MEDIAN_REPEAT: left corner pixels unrepeated (local_median_repeat_corners).
+- ray_cast_ground_coordinate (misc_array_function.cc) passes resolution 1e6 which is also the DEM intersection
+  accuracy: ground points off by km (ray_cast_ground_coordinate_accuracy).
+Not marked: IgcRollingShutter::print null image segfault; PiecewiseLinear::value_with_derivative null access mixing
+no-gradient parameters with gradient time; IgcCollectionRollingShutter round trip 0.08 sample (orbit interpolation
+used in ground_coordinate but not image_coordinate).
+Not done: resampler, iterative_morphological_dilation, pan_sharpen, memory_dem, aircraft_orbit_data, ypr_orbit_data,
+tle_orbit, spice_orbit, spice_planet_orbit, refraction_*, velocity_aberration_exact, igc_simulated_ray_caster.

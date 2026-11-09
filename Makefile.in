@@ -1317,6 +1317,8 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcimplementation@/magnify_bilinear_test.cc \
 	@srcimplementation@/magnify_replicate_test.cc \
 	@srcimplementation@/smooth_image_test.cc \
+	@srcimplementation@/apply_mask_test.cc \
+	@srcimplementation@/dem_to_raster_test.cc \
 	@srcimplementation@/memory_dem_test.cc \
 	@srcimplementation@/map_reprojected_image_test.cc \
 	@srcimplementation@/location_to_file_test.cc \
@@ -1522,6 +1524,8 @@ am_geocal_test_all_OBJECTS =  \
 	@srcimplementation@/geocal_test_all-magnify_bilinear_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-magnify_replicate_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-smooth_image_test.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-apply_mask_test.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-dem_to_raster_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-memory_dem_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-map_reprojected_image_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-location_to_file_test.$(OBJEXT) \
@@ -1739,6 +1743,7 @@ am__depfiles_remade =  \
 	@srccartlab@/$(DEPDIR)/libgeocal_la-worldview2_cloudmask.Plo \
 	@srcgeocalbin@/$(DEPDIR)/picmtch5-picmtch5.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-aircraft_orbit_data_test.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-camera_radial_distortion_and_transform_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-camera_radial_distortion_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-camera_rational_polynomial_test.Po \
@@ -1746,6 +1751,7 @@ am__depfiles_remade =  \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-context_sqrt_decode_image_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-dem_map_info_offset_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-dem_match_test.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-did_datum_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-eci_tod_burl_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-eci_tod_test.Po \
@@ -4285,6 +4291,8 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcimplementation@/magnify_bilinear_test.cc \
 	@srcimplementation@/magnify_replicate_test.cc \
 	@srcimplementation@/smooth_image_test.cc \
+	@srcimplementation@/apply_mask_test.cc \
+	@srcimplementation@/dem_to_raster_test.cc \
 	@srcimplementation@/memory_dem_test.cc \
 	@srcimplementation@/map_reprojected_image_test.cc \
 	@srcimplementation@/location_to_file_test.cc \
@@ -6268,6 +6276,12 @@ libgeocal.la: $(libgeocal_la_OBJECTS) $(libgeocal_la_DEPENDENCIES) $(EXTRA_libge
 @srcimplementation@/geocal_test_all-smooth_image_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-apply_mask_test.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-dem_to_raster_test.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
 @srcimplementation@/geocal_test_all-memory_dem_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
@@ -6820,6 +6834,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/libgeocal_la-worldview2_cloudmask.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcgeocalbin@/$(DEPDIR)/picmtch5-picmtch5.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-aircraft_orbit_data_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-camera_radial_distortion_and_transform_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-camera_radial_distortion_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-camera_rational_polynomial_test.Po@am__quote@ # am--include-marker
@@ -6827,6 +6842,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-context_sqrt_decode_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-dem_map_info_offset_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-dem_match_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-did_datum_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-eci_tod_burl_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-eci_tod_test.Po@am__quote@ # am--include-marker
@@ -11764,6 +11780,34 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-smooth_image_test.obj `if test -f '@srcimplementation@/smooth_image_test.cc'; then $(CYGPATH_W) '@srcimplementation@/smooth_image_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/smooth_image_test.cc'; fi`
 
+@srcimplementation@/geocal_test_all-apply_mask_test.o: @srcimplementation@/apply_mask_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-apply_mask_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Tpo -c -o @srcimplementation@/geocal_test_all-apply_mask_test.o `test -f '@srcimplementation@/apply_mask_test.cc' || echo '$(srcdir)/'`@srcimplementation@/apply_mask_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/apply_mask_test.cc' object='@srcimplementation@/geocal_test_all-apply_mask_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-apply_mask_test.o `test -f '@srcimplementation@/apply_mask_test.cc' || echo '$(srcdir)/'`@srcimplementation@/apply_mask_test.cc
+
+@srcimplementation@/geocal_test_all-apply_mask_test.obj: @srcimplementation@/apply_mask_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-apply_mask_test.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Tpo -c -o @srcimplementation@/geocal_test_all-apply_mask_test.obj `if test -f '@srcimplementation@/apply_mask_test.cc'; then $(CYGPATH_W) '@srcimplementation@/apply_mask_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/apply_mask_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/apply_mask_test.cc' object='@srcimplementation@/geocal_test_all-apply_mask_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-apply_mask_test.obj `if test -f '@srcimplementation@/apply_mask_test.cc'; then $(CYGPATH_W) '@srcimplementation@/apply_mask_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/apply_mask_test.cc'; fi`
+
+@srcimplementation@/geocal_test_all-dem_to_raster_test.o: @srcimplementation@/dem_to_raster_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-dem_to_raster_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Tpo -c -o @srcimplementation@/geocal_test_all-dem_to_raster_test.o `test -f '@srcimplementation@/dem_to_raster_test.cc' || echo '$(srcdir)/'`@srcimplementation@/dem_to_raster_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/dem_to_raster_test.cc' object='@srcimplementation@/geocal_test_all-dem_to_raster_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-dem_to_raster_test.o `test -f '@srcimplementation@/dem_to_raster_test.cc' || echo '$(srcdir)/'`@srcimplementation@/dem_to_raster_test.cc
+
+@srcimplementation@/geocal_test_all-dem_to_raster_test.obj: @srcimplementation@/dem_to_raster_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-dem_to_raster_test.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Tpo -c -o @srcimplementation@/geocal_test_all-dem_to_raster_test.obj `if test -f '@srcimplementation@/dem_to_raster_test.cc'; then $(CYGPATH_W) '@srcimplementation@/dem_to_raster_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/dem_to_raster_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/dem_to_raster_test.cc' object='@srcimplementation@/geocal_test_all-dem_to_raster_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-dem_to_raster_test.obj `if test -f '@srcimplementation@/dem_to_raster_test.cc'; then $(CYGPATH_W) '@srcimplementation@/dem_to_raster_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/dem_to_raster_test.cc'; fi`
+
 @srcimplementation@/geocal_test_all-memory_dem_test.o: @srcimplementation@/memory_dem_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-memory_dem_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-memory_dem_test.Tpo -c -o @srcimplementation@/geocal_test_all-memory_dem_test.o `test -f '@srcimplementation@/memory_dem_test.cc' || echo '$(srcdir)/'`@srcimplementation@/memory_dem_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-memory_dem_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-memory_dem_test.Po
@@ -14480,6 +14524,7 @@ distclean: distclean-am
 	-rm -f @srccartlab@/$(DEPDIR)/libgeocal_la-worldview2_cloudmask.Plo
 	-rm -f @srcgeocalbin@/$(DEPDIR)/picmtch5-picmtch5.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-aircraft_orbit_data_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-camera_radial_distortion_and_transform_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-camera_radial_distortion_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-camera_rational_polynomial_test.Po
@@ -14487,6 +14532,7 @@ distclean: distclean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-context_sqrt_decode_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_map_info_offset_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_match_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-did_datum_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-eci_tod_burl_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-eci_tod_test.Po
@@ -15195,6 +15241,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srccartlab@/$(DEPDIR)/libgeocal_la-worldview2_cloudmask.Plo
 	-rm -f @srcgeocalbin@/$(DEPDIR)/picmtch5-picmtch5.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-aircraft_orbit_data_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-apply_mask_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-camera_radial_distortion_and_transform_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-camera_radial_distortion_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-camera_rational_polynomial_test.Po
@@ -15202,6 +15249,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-context_sqrt_decode_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_map_info_offset_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_match_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-dem_to_raster_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-did_datum_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-eci_tod_burl_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-eci_tod_test.Po

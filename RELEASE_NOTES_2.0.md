@@ -329,3 +329,12 @@ fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
     (month and year passed in the wrong convention), and printed times
     one second early for fractions under 0.5 s.
   - `Exception` copies lost their message when more text was appended.
+  - `GalileoCamera` derivatives with respect to the focal plane radius
+    were about half what they should be.
+  - `IgcRayCaster` with `include_path_distance` returned the wrong path
+    distance for every position after the first.
+  - `AveragedImageGroundConnection.image_coordinate_jac_cf` and
+    `image_coordinate_jac_parm` only scaled the first column.
+  - `RasterAveraged` and `RasterSubSample` with a factor of 0 crashed with
+    an integer divide by zero; they now raise an exception.
+  - `DemToRaster` returned the first tile's heights for every tile.

@@ -4,6 +4,9 @@
 #include "quadratic_geometric_model.h"
 #include "geocal_config.h"
 #include "vicar_lite_file.h"
+#include "memory_raster_image.h"
+#include "image_mask_image.h"
+#include <cmath>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(phase_correlation_matcher, GlobalFixture)
@@ -64,6 +67,243 @@ BOOST_AUTO_TEST_CASE(picmtch4_test)
            success);
   BOOST_CHECK(new_res == ImageCoordinate(149.96, 150.01));
   BOOST_CHECK_CLOSE(m2.correlation_last_match(), 0.104, 1e-2);
+}
+
+// Texture for the shift tests. White noise style synthetic textures
+// don't work well with this matcher (the window edges dominate the
+// phase correlation), so use the real image from the picmtch4 test and
+// make a copy shifted by a known amount with bilinear interpolation.
+static boost::shared_ptr<MemoryRasterImage>
+shifted_image(const std::string& dir, double dl, double ds)
+{
+  // Feature at (l, s) in the reference is at (l + dl, s + ds) in the new image.
+  static boost::shared_ptr<RasterImage> src;
+  if(!src)
+    src.reset(new VicarLiteRasterImage(dir + "phase_correlation/xxim1"));
+  const int n = 100, l0 = 100, s0 = 100;
+  boost::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(n, n));
+  blitz::Array<double, 2> d = src->read_double(l0 - 3, s0 - 3, n + 6, n + 6);
+  for(int i = 0; i < n; i++)
+    for(int j = 0; j < n; j++) {
+      double l = i + 3 - dl, s = j + 3 - ds;
+      int il = (int)floor(l), is = (int)floor(s);
+      double fl = l - il, fs = s - is;
+      img->data()(i, j) = (int)lround(
+          (1 - fl) * (1 - fs) * d(il, is) + (1 - fl) * fs * d(il, is + 1) +
+          fl * (1 - fs) * d(il + 1, is) + fl * fs * d(il + 1, is + 1));
+    }
+  return img;
+}
+
+BOOST_AUTO_TEST_CASE(known_shift)
+{
+#ifndef HAVE_FFTW
+  return;
+#endif
+  boost::shared_ptr<MemoryRasterImage> ref =
+      shifted_image(test_data_dir(), 0, 0);
+  PhaseCorrelationMatcher m(32, 48);
+  ImageCoordinate ref_loc(50, 50);
+  // Integer shifts are recovered to a small fraction of a pixel, even
+  // when our initial guess is wrong
+  double shifts[][2] = {{0, 0}, {3, -2}, {-4, 5}, {6, 6}};
+  for(auto& sh : shifts) {
+    boost::shared_ptr<MemoryRasterImage> nimg =
+        shifted_image(test_data_dir(), sh[0], sh[1]);
+    ImageCoordinate res;
+    double ls, ss;
+    bool success;
+    int diag = -1;
+    m.match(*ref, *nimg, ref_loc, ImageCoordinate(50, 50), res, ls, ss, success,
+            &diag);
+    BOOST_CHECK(success);
+    BOOST_CHECK_EQUAL(diag, (int)PhaseCorrelationMatcher::NO_FAIL);
+    BOOST_CHECK(fabs(res.line - (50 + sh[0])) < 0.2);
+    BOOST_CHECK(fabs(res.sample - (50 + sh[1])) < 0.2);
+    BOOST_CHECK(ls > 0 && ss > 0);
+    BOOST_CHECK(m.correlation_last_match() > 0);
+  }
+  // Sub pixel shifts
+  double sub[][2] = {{0.5, 0.0}, {-1.3, 2.7}, {2.25, -0.75}};
+  for(auto& sh : sub) {
+    boost::shared_ptr<MemoryRasterImage> nimg =
+        shifted_image(test_data_dir(), sh[0], sh[1]);
+    ImageCoordinate res;
+    double ls, ss;
+    bool success;
+    m.match(*ref, *nimg, ref_loc, ImageCoordinate(50, 50), res, ls, ss,
+            success);
+    BOOST_CHECK(success);
+    BOOST_CHECK(fabs(res.line - (50 + sh[0])) < 0.35);
+    BOOST_CHECK(fabs(res.sample - (50 + sh[1])) < 0.35);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(parameters)
+{
+#ifndef HAVE_FFTW
+  return;
+#endif
+  PhaseCorrelationMatcher m(16, 32);
+  BOOST_CHECK_EQUAL(m.template_size(), 16);
+  BOOST_CHECK_EQUAL(m.search_size(), 32);
+  std::ostringstream os;
+  os << m;
+  BOOST_CHECK(os.str().find("Template size: 16") != std::string::npos);
+  BOOST_CHECK(os.str().find("Search size:   32") != std::string::npos);
+  // Without subpixel refinement we get whole pixels and a bigger sigma.
+  boost::shared_ptr<MemoryRasterImage> ref =
+      shifted_image(test_data_dir(), 0, 0);
+  boost::shared_ptr<MemoryRasterImage> nimg =
+      shifted_image(test_data_dir(), 2, -3);
+  ImageCoordinate res;
+  double ls, ss;
+  bool success;
+  m.subpix = false;
+  m.match(*ref, *nimg, ImageCoordinate(50, 50), ImageCoordinate(50, 50), res,
+          ls, ss, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_CLOSE(res.line, 52, 1e-8);
+  BOOST_CHECK_CLOSE(res.sample, 47, 1e-8);
+  BOOST_CHECK_CLOSE(ls, 0.5, 1e-8);
+  BOOST_CHECK_CLOSE(ss, 0.5, 1e-8);
+  m.subpix = true;
+  m.match(*ref, *nimg, ImageCoordinate(50, 50), ImageCoordinate(50, 50), res,
+          ls, ss, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_CLOSE(ls, 0.1, 1e-8);
+  BOOST_CHECK_CLOSE(ss, 0.1, 1e-8);
+  // No high pass filter still finds the shift
+  m.nohpf = true;
+  m.match(*ref, *nimg, ImageCoordinate(50, 50), ImageCoordinate(50, 50), res,
+          ls, ss, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK(fabs(res.line - 52) < 0.5);
+  BOOST_CHECK(fabs(res.sample - 47) < 0.5);
+}
+
+BOOST_AUTO_TEST_CASE(failure_cases)
+{
+#ifndef HAVE_FFTW
+  return;
+#endif
+  PhaseCorrelationMatcher m(32, 32);
+  boost::shared_ptr<MemoryRasterImage> ref =
+      shifted_image(test_data_dir(), 0, 0);
+  ImageCoordinate res;
+  double ls, ss;
+  bool success = true;
+  int diag = -1;
+  // Too close to the edge in either image
+  m.match(*ref, *ref, ImageCoordinate(5, 50), ImageCoordinate(50, 50), res, ls,
+          ss, success, &diag);
+  BOOST_CHECK(!success);
+  BOOST_CHECK_EQUAL(diag,
+                    (int)PhaseCorrelationMatcher::TOO_CLOSE_TO_IMAGE_EDGE);
+  success = true;
+  m.match(*ref, *ref, ImageCoordinate(50, 50), ImageCoordinate(50, 95), res, ls,
+          ss, success, &diag);
+  BOOST_CHECK(!success);
+  BOOST_CHECK_EQUAL(diag,
+                    (int)PhaseCorrelationMatcher::TOO_CLOSE_TO_IMAGE_EDGE);
+  // Masked data. Mask value 0 is masked, so zero one pixel in the
+  // template area.
+  boost::shared_ptr<MemoryRasterImage> mimg(new MemoryRasterImage(100, 100, 1));
+  ImageMaskImage mask(mimg);
+  m.match_mask(*ref, mask, *ref, mask, ImageCoordinate(50, 50),
+               ImageCoordinate(50, 50), res, ls, ss, success, &diag);
+  BOOST_CHECK(success);
+  mimg->data()(50, 50) = 0;
+  m.match_mask(*ref, mask, *ref, mask, ImageCoordinate(50, 50),
+               ImageCoordinate(50, 50), res, ls, ss, success, &diag);
+  BOOST_CHECK(!success);
+  BOOST_CHECK_EQUAL(diag, (int)PhaseCorrelationMatcher::IMAGE_MASKED);
+  // Bad constructor arguments
+  BOOST_CHECK_THROW(PhaseCorrelationMatcher(31, 32), Exception);
+  BOOST_CHECK_THROW(PhaseCorrelationMatcher(32, 31), Exception);
+  BOOST_CHECK_THROW(PhaseCorrelationMatcher(32, 16), Exception);
+  BOOST_CHECK_THROW(PhaseCorrelationMatcher(-2, 16), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(refine_failure)
+{
+#ifndef HAVE_FFTW
+  return;
+#endif
+  PhaseCorrelationMatcher m(32, 32);
+  // Flat correlation surface: the quadratic fit is singular
+  double flat[3][3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+  double vl = 0, vs = 0;
+  int err = 0;
+  m.refine(flat, &vl, &vs, &err);
+  BOOST_CHECK_EQUAL(err, 1);
+  // A good paraboloid peaked at (di, dj) = (0.3, -0.2) is recovered.
+  double c[3][3];
+  for(int i = 0; i < 3; i++)
+    for(int j = 0; j < 3; j++)
+      c[i][j] = 10 - ((i - 1 - 0.3) * (i - 1 - 0.3)) -
+                2 * ((j - 1 + 0.2) * (j - 1 + 0.2));
+  vl = 5;
+  vs = 7;
+  m.refine(c, &vl, &vs, &err);
+  BOOST_CHECK_EQUAL(err, 0);
+  BOOST_CHECK_CLOSE(vl, 5.3, 1e-4);
+  BOOST_CHECK_CLOSE(vs, 6.8, 1e-4);
+  // Peak far outside of the 3x3 is rejected
+  for(int i = 0; i < 3; i++)
+    for(int j = 0; j < 3; j++)
+      c[i][j] = 10 - ((i - 1 - 3.0) * (i - 1 - 3.0)) - ((j - 1) * (j - 1));
+  m.refine(c, &vl, &vs, &err);
+  BOOST_CHECK_EQUAL(err, 1);
+}
+
+BOOST_AUTO_TEST_CASE(getzvl_test)
+{
+#ifndef HAVE_FFTW
+  return;
+#endif
+  PhaseCorrelationMatcher m(32, 32);
+  // Constant array of value 4. The weighted window sum, normalized by
+  // (nw-1)^2, is 4 for a window at pixel centers (edges get half weight).
+  blitz::Array<double, 2> a(10, 10);
+  a = 4.0;
+  BOOST_CHECK_CLOSE(m.getzvl(a, ImageCoordinate(5.5, 5.5), 3, 0), 4.0, 1e-8);
+  // Window runs off the array
+  BOOST_CHECK_EQUAL(m.getzvl(a, ImageCoordinate(0.5, 5.5), 3, 0), 0.0);
+  BOOST_CHECK_EQUAL(m.getzvl(a, ImageCoordinate(5.5, 9.5), 3, 0), 0.0);
+  // Too many "zero" (<0.5) values
+  a(5, 5) = 0;
+  BOOST_CHECK_EQUAL(m.getzvl(a, ImageCoordinate(5.5, 5.5), 3, 0), -9999.0);
+  BOOST_CHECK(m.getzvl(a, ImageCoordinate(5.5, 5.5), 3, 1) != -9999.0);
+  // Same for the vector version
+  std::vector<double> v(100, 4.0);
+  BOOST_CHECK_CLOSE(m.getzvl(v, 10, ImageCoordinate(5.5, 5.5), 3, 0), 4.0,
+                    1e-8);
+  BOOST_CHECK_EQUAL(m.getzvl(v, 10, ImageCoordinate(0.5, 5.5), 3, 0), 0.0);
+  BOOST_CHECK_EQUAL(m.getzvl(v, 10, ImageCoordinate(5.5, 0.5), 3, 0), 0.0);
+  v[5 * 10 + 5] = 0;
+  BOOST_CHECK_EQUAL(m.getzvl(v, 10, ImageCoordinate(5.5, 5.5), 3, 0), -9999.0);
+  BOOST_CHECK(m.getzvl(v, 10, ImageCoordinate(5.5, 5.5), 3, 1) != -9999.0);
+}
+
+BOOST_AUTO_TEST_CASE(lsqfit_test)
+{
+#ifndef HAVE_FFTW
+  return;
+#endif
+  PhaseCorrelationMatcher m(32, 32);
+  // Overdetermined linear fit y = 2 + 3 x, column major a (m x n)
+  double a[5 * 2], r[5], x[2];
+  for(int i = 0; i < 5; i++) {
+    a[i] = 1;
+    a[i + 5] = i;
+    r[i] = 2 + 3 * i;
+  }
+  int err = 99;
+  m.lsqfit(a, r, 5, 2, x, 1e-7, &err);
+  BOOST_CHECK_EQUAL(err, 0);
+  BOOST_CHECK_CLOSE(x[0], 2.0, 1e-6);
+  BOOST_CHECK_CLOSE(x[1], 3.0, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

@@ -6,6 +6,7 @@
 # use the source tree version. Matplotlib uses the non-interactive Agg
 # backend, so programs that call plt.show() don't block.
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -84,3 +85,44 @@ def make_stereo_tpcol(
             tp.image_coordinate(i, igccol.image_coordinate(i, gp), 0.1, 0.2)
         tpcol.append(tp)
     return tpcol
+
+
+def make_rsm_image(
+    stereo_unit_test_data, fname, index=1, hmin=1000.0, hmax=1800.0, margin=50
+):
+    """Make a copy of the Stereo image <index> (which has a RPC) as the VICAR
+    file fname, with a RSM fit to the RPC added (like the output of
+    mars_generate_rsm). Returns the original RPC igc, to compare against."""
+    dem = geocal.VicarLiteDem(str(stereo_unit_test_data / "nevada_elv_aoi.img"), True)
+    igc = geocal.VicarImageGroundConnection(
+        str(stereo_unit_test_data / f"10MAY21-{index}.img"), dem
+    )
+    rp = geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3)
+    rp.fit(
+        igc,
+        geocal.GeodeticRadianConverter(),
+        hmin,
+        hmax,
+        -margin,
+        igc.number_line + margin,
+        -margin,
+        igc.number_sample + margin,
+    )
+    rsm = geocal.Rsm(rp, geocal.GeodeticRadianConverter())
+    rsm.fill_in_ground_domain_vertex(igc, hmin, hmax)
+    shutil.copy(stereo_unit_test_data / f"10MAY21-{index}.img", fname)
+    f = geocal.VicarRasterImage(str(fname), 1, geocal.VicarFile.UPDATE)
+    f.set_rsm(rsm, geocal.VicarFile.RSM_XML_FILE)
+    f.close()
+    return igc
+
+
+def small_map_file(stereo_unit_test_data, fname, x=300, y=300, nx=60, ny=50):
+    """Write a small VICAR file with a map info (a subset of the DOQ, at
+    about 1 m resolution), used for the --map-info options. Returns the
+    MapInfo."""
+    ref = geocal.VicarLiteRasterImage(str(stereo_unit_test_data / "nevada_doq_aoi.img"))
+    mi = ref.map_info.subset(x, y, nx, ny)
+    f = geocal.VicarRasterImage(str(fname), mi, "BYTE")
+    f.close()
+    return mi

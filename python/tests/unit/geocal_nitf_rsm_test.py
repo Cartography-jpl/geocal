@@ -1679,3 +1679,174 @@ def test_rsm_add_rec_unknown_type():
 
     with pytest.raises(TypeError):
         RsmImageSegmentHook()._rsm_add_rec(None, object())
+
+
+def _rsm_round_trip(rsm, igc_rpc, fname="nitf_rsm_rt.ntf"):
+    f = pynitf.NitfFile()
+    create_image_seg(f)
+    f.image_segment[0].rsm = rsm
+    f.write(fname)
+    f2 = pynitf.NitfFile(fname)
+    return f2, f2.image_segment[0].rsm
+
+
+def _check_same_rsm(rsm1, rsm2, igc):
+    """The RSM read back from a file should give the same image coordinates as
+    the original, to well under a pixel (TREs store limited digits)."""
+    for h in (600.0, 1000.0, 1400.0):
+        for ln in np.linspace(0, igc.number_line - 1, 4):
+            for smp in np.linspace(0, igc.number_sample - 1, 4):
+                gp = igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h)
+                ic1 = rsm1.image_coordinate(gp)[0]
+                ic2 = rsm2.image_coordinate(gp)[0]
+                assert ic1.line == pytest.approx(ic2.line, abs=1e-2)
+                assert ic1.sample == pytest.approx(ic2.sample, abs=1e-2)
+
+
+@require_pynitf
+@pytest.mark.parametrize(
+    "fixture_name, tre_tags",
+    [
+        ("rsm", {"RSMIDA", "RSMPCA"}),
+        ("rsm_g", {"RSMIDA", "RSMGGA"}),
+        ("rsm_ms_rp", {"RSMIDA", "RSMPIA", "RSMPCA"}),
+        ("rsm_ms_g", {"RSMIDA", "RSMGIA", "RSMGGA"}),
+        ("rsm_rp_cgrid", {"RSMIDA", "RSMPCA", "RSMGGA"}),
+    ],
+)
+def test_rsm_nitf_round_trip(isolated_dir, igc_rpc, request, fixture_name, tre_tags):
+    """Write each type of RSM base to a NITF file, read it back and check
+    that we get the same RSM."""
+    rsm = request.getfixturevalue(fixture_name)
+    f2, rsm2 = _rsm_round_trip(rsm, igc_rpc)
+    seg = f2.image_segment[0]
+    assert {t.tre_tag for t in seg.tre_list if t.tre_tag.startswith("RSM")} == tre_tags
+    assert rsm2 is not None
+    assert type(rsm2.rsm_base) is type(rsm.rsm_base)
+    assert rsm2.rsm_id.full_number_line == rsm.rsm_id.full_number_line
+    _check_same_rsm(rsm, rsm2, igc_rpc)
+    # Printing hooks: RSM is printed, and the TREs just point to the RSM
+    txt = str(f2)
+    assert "See RSM above" in txt
+    assert "Rsm" in txt
+
+
+@require_pynitf
+def test_rsm_nitf_no_rsm(isolated_dir):
+    """A segment without RSM has rsm = None, and no RSM TREs"""
+    f = pynitf.NitfFile()
+    create_image_seg(f)
+    assert f.image_segment[0].rsm is None
+    f.write("nitf_no_rsm.ntf")
+    f2 = pynitf.NitfFile("nitf_no_rsm.ntf")
+    assert f2.image_segment[0].rsm is None
+    assert "Rsm: None" in str(f2)
+
+
+@require_pynitf
+def test_rsm_nitf_replace(isolated_dir, rsm, rsm_g, igc_rpc):
+    """Writing again after changing the RSM replaces the old RSM TREs"""
+    f = pynitf.NitfFile()
+    create_image_seg(f)
+    f.image_segment[0].rsm = rsm
+    f.write("nitf_a.ntf")
+    f2 = pynitf.NitfFile("nitf_a.ntf")
+    f2.image_segment[0].rsm = rsm_g
+    f2.write("nitf_b.ntf")
+    f3 = pynitf.NitfFile("nitf_b.ntf")
+    tags = [t.tre_tag for t in f3.image_segment[0].tre_list if t.tre_tag[:3] == "RSM"]
+    assert "RSMPCA" not in tags
+    assert tags.count("RSMGGA") == 1
+    assert tags.count("RSMIDA") == 1
+    assert isinstance(f3.image_segment[0].rsm.rsm_base, RsmGrid)
+
+
+@require_pynitf
+def test_rsm_nitf_adjustable(isolated_dir, rsm_lc, igc_rpc):
+    """RSM adjustable parameters are saved and restored"""
+    adj = RsmAdjustableParameterB(igc_rpc, 500, 1500, rsm_lc.rsm_id)
+    adj.row_power = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=int)
+    adj.parameter = np.array([1.0, 2, 3])
+    rsm_lc.rsm_adjustable_parameter = adj
+    f2, rsm2 = _rsm_round_trip(rsm_lc, igc_rpc)
+    assert {t.tre_tag for t in f2.image_segment[0].tre_list} >= {"RSMAPB"}
+    assert isinstance(rsm2.rsm_adjustable_parameter, RsmAdjustableParameterB)
+    assert np.array_equal(rsm2.rsm_adjustable_parameter.row_power, adj.row_power)
+    assert rsm2.rsm_adjustable_parameter.parameter == pytest.approx(adj.parameter)
+    _check_same_rsm(rsm_lc, rsm2, igc_rpc)
+
+
+@require_pynitf
+def test_rsm_nitf_missing_section(isolated_dir, rsm_ms_rp):
+    """If a section TRE is missing from a multi-section RSM we raise an error"""
+    f = pynitf.NitfFile()
+    create_image_seg(f)
+    f.image_segment[0].rsm = rsm_ms_rp
+    f.write("nitf_ms.ntf")
+    f2 = pynitf.NitfFile("nitf_ms.ntf")
+    seg = f2.image_segment[0]
+    seg.tre_list = [
+        t
+        for t in seg.tre_list
+        if not (t.tre_tag == "RSMPCA" and t.row_section_number == 1)
+    ]
+    from geocal.geocal_nitf_rsm import RsmImageSegmentHook
+
+    with pytest.raises(RuntimeError, match="RSMPCA"):
+        RsmImageSegmentHook().after_read_hook(seg, f2)
+
+
+@require_pynitf
+def test_rsm_nitf_no_base(isolated_dir, rsm):
+    """RSMIDA without any polynomial or grid is an error"""
+    f = pynitf.NitfFile()
+    create_image_seg(f)
+    f.image_segment[0].rsm = rsm
+    f.write("nitf_nobase.ntf")
+    f2 = pynitf.NitfFile("nitf_nobase.ntf")
+    seg = f2.image_segment[0]
+    seg.tre_list = [t for t in seg.tre_list if t.tre_tag == "RSMIDA"]
+    from geocal.geocal_nitf_rsm import RsmImageSegmentHook
+
+    with pytest.raises(RuntimeError, match="RSMPCA or RSMGGA"):
+        RsmImageSegmentHook().after_read_hook(seg, f2)
+
+
+@require_pynitf
+def test_rsm_nitf_multiple_tre(isolated_dir, rsm):
+    """Two copies of the same TRE are an error (we only handle one RSM)"""
+    f = pynitf.NitfFile()
+    create_image_seg(f)
+    f.image_segment[0].rsm = rsm
+    f.write("nitf_dup.ntf")
+    f2 = pynitf.NitfFile("nitf_dup.ntf")
+    seg = f2.image_segment[0]
+    seg.tre_list.append(
+        next(t for t in seg.tre_list if t.tre_tag == "RSMIDA"),
+    )
+    from geocal.geocal_nitf_rsm import RsmImageSegmentHook
+
+    with pytest.raises(RuntimeError, match="multiple TRE"):
+        RsmImageSegmentHook().after_read_hook(seg, f2)
+
+
+@require_pynitf
+def test_tre_str_to_rsm(isolated_dir, rsm, igc_rpc):
+    """MSP outputs RSM as a string of TREs; check we can parse that. We
+    make the string from the TREs we write."""
+    from geocal.geocal_nitf_rsm import tre_str_to_rsm
+
+    f = pynitf.NitfFile()
+    create_image_seg(f)
+    f.image_segment[0].rsm = rsm
+    f.write("nitf_str.ntf")
+    f2 = pynitf.NitfFile("nitf_str.ntf")
+    txt = ""
+    for t in f2.image_segment[0].tre_list:
+        if t.tre_tag.startswith("RSM"):
+            b = io.BytesIO()
+            t.write_to_file(b)
+            txt += b.getvalue().decode("utf8")
+    rsm2 = tre_str_to_rsm(txt)
+    assert rsm2 is not None
+    _check_same_rsm(rsm, rsm2, igc_rpc)

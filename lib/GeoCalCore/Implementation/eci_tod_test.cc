@@ -4,7 +4,10 @@
 #include "geodetic.h"
 #include "ecr.h"
 #include "wgs84_constant.h"
+#include "eci.h"
+#include "geocal_matrix.h"
 #include <cmath>
+#include <sstream>
 
 using namespace GeoCal;
 
@@ -63,6 +66,113 @@ BOOST_AUTO_TEST_CASE(basic)
   EciTod eci_tod2(eci, t);
   boost::shared_ptr<GroundCoordinate> gc2(eci_tod2.convert_to_cf(t));
   BOOST_CHECK(distance(*gc, *gc2) < 0.01);
+}
+
+BOOST_AUTO_TEST_CASE(rotation_matrix)
+{
+  Time t = Time::parse_time("2003-01-01T10:30:00Z");
+  EciTod e(3435100.496, 945571.538, -6053387.573);
+  double m[3][3];
+  e.ci_to_cf(t, m);
+  // A rotation matrix: rows are orthonormal and the determinant is 1.
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 3; ++j) {
+      double d = 0;
+      for(int k = 0; k < 3; ++k)
+        d += m[i][k] * m[j][k];
+      BOOST_CHECK_SMALL(d - (i == j ? 1.0 : 0.0), 1e-12);
+    }
+  double det = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+               m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+               m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  BOOST_CHECK_CLOSE(det, 1.0, 1e-10);
+  // convert_to_cf is that matrix times the position
+  boost::shared_ptr<CartesianFixed> cf = e.convert_to_cf(t);
+  for(int i = 0; i < 3; ++i) {
+    double v = 0;
+    for(int j = 0; j < 3; ++j)
+      v += m[i][j] * e.position[j];
+    BOOST_CHECK_CLOSE(cf->position[i], v, 1e-8);
+  }
+  // Length is preserved
+  BOOST_CHECK_CLOSE(norm(cf->position), norm(e.position), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(with_velocity_matrix)
+{
+  // The 6x6 matrix has the 3x3 rotation on the diagonal blocks, nothing in
+  // the upper right, and the time derivative of the rotation (from the Earth
+  // rotating) in the lower left. Check the latter against finite differences.
+  Time t = Time::parse_time("2003-01-01T10:30:00Z");
+  EciTod e(1, 2, 3);
+  double m[3][3];
+  e.ci_to_cf(t, m);
+  double m6[6][6];
+  e.ci_to_cf_with_vel(t, m6);
+  double dt = 0.5;
+  double mp[3][3], mm[3][3];
+  e.ci_to_cf(t + dt, mp);
+  e.ci_to_cf(t - dt, mm);
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 3; ++j) {
+      BOOST_CHECK_SMALL(m6[i][j] - m[i][j], 1e-12);
+      BOOST_CHECK_SMALL(m6[i + 3][j + 3] - m[i][j], 1e-12);
+      BOOST_CHECK_SMALL(m6[i][j + 3], 1e-12);
+      // Earth rotates at 7.29e-5 rad/s, so the derivative is at most that
+      BOOST_CHECK_SMALL(m6[i + 3][j] - (mp[i][j] - mm[i][j]) / (2 * dt), 1e-9);
+      BOOST_CHECK(fabs(m6[i + 3][j]) < 8e-5);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(conversions_round_trip)
+{
+  Time t = Time::parse_time("2003-01-01T10:30:00Z");
+  Geodetic g(10, 20, 10000);
+  Ecr ecr(g);
+  // Construct from each of Ecr, GroundCoordinate, Eci, and go back.
+  EciTod e1(ecr, t);
+  EciTod e2(g, t);
+  BOOST_CHECK(distance(*e1.convert_to_cf(t), ecr) < 1e-3);
+  BOOST_CHECK(distance(*e2.convert_to_cf(t), ecr) < 1e-3);
+  BOOST_CHECK_CLOSE(norm(e1.position), norm(ecr.position), 1e-8);
+  Eci eci(ecr, t);
+  EciTod e3(eci, t);
+  BOOST_CHECK(distance(*e3.convert_to_cf(t), ecr) < 1e-3);
+  // And back to J2000. The TOD and J2000 frames differ by precession and
+  // nutation, about 0.04 degrees in 2003 (a few km at the Earth's surface).
+  Eci eci2 = e3.to_eci(t);
+  BOOST_CHECK_CLOSE(eci2.position[0], eci.position[0], 1e-8);
+  BOOST_CHECK_CLOSE(eci2.position[1], eci.position[1], 1e-8);
+  BOOST_CHECK_CLOSE(eci2.position[2], eci.position[2], 1e-8);
+  double sep = sqrt(pow(e3.position[0] - eci.position[0], 2) +
+                    pow(e3.position[1] - eci.position[1], 2) +
+                    pow(e3.position[2] - eci.position[2], 2));
+  BOOST_CHECK(sep > 100 && sep < 50000);
+}
+
+BOOST_AUTO_TEST_CASE(surface_intersect_hand_calculation)
+{
+  // Looking straight down the z axis from above the pole hits the pole
+  // height above the ellipsoid.
+  EciTod above(0, 0, Constant::wgs84_b + 1e6);
+  boost::array<double, 3> d = {{0, 0, -1}};
+  boost::shared_ptr<CartesianInertial> p =
+      above.reference_surface_intersect_approximate(
+          CartesianInertialLookVector(d), 0);
+  BOOST_CHECK_SMALL(p->position[0], 1e-6);
+  BOOST_CHECK_SMALL(p->position[1], 1e-6);
+  BOOST_CHECK_CLOSE(p->position[2], Constant::wgs84_b, 1e-9);
+  // At a height, looking down x axis from the equator
+  EciTod eq(Constant::wgs84_a + 5e5, 0, 0);
+  d[0] = -1;
+  d[2] = 0;
+  p = eq.reference_surface_intersect_approximate(CartesianInertialLookVector(d),
+                                                 100);
+  BOOST_CHECK_CLOSE(p->position[0], Constant::wgs84_a + 100, 1e-9);
+  BOOST_CHECK_SMALL(p->position[1], 1e-6);
+  std::ostringstream os;
+  os << eq;
+  BOOST_CHECK(os.str().find("EciTod") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

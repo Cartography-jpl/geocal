@@ -6,6 +6,8 @@
 #include "quaternion_camera.h"
 #include "orbit_data_image_ground_connection.h"
 #include "galileo_camera.h"
+#include "geodetic.h"
+#include <sstream>
 
 using namespace GeoCal;
 
@@ -102,6 +104,176 @@ BOOST_AUTO_TEST_CASE(mars_planetocentric)
   PlanetFixed mf2(mp2);
   BOOST_CHECK(distance(mp, mp2) < 1e-8);
   BOOST_CHECK(distance(mf, mf2) < 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(other_bodies_constants)
+{
+  if(!SpiceHelper::spice_available()) {
+    BOOST_WARN_MESSAGE(
+        false, "Not configured to use SPICE library, so skipping Spice tests.");
+    return;
+  }
+  // Radii are within tolerance of published values, and the derived
+  // quantities are consistent with a and b.
+  struct {
+    int code;
+    double a_expect;
+    double tol_pct;
+  } bodies[] = {{PlanetConstant::MARS_NAIF_CODE, 3396190.0, 0.1},
+                {PlanetConstant::MOON_NAIF_CODE, 1737400.0, 0.1},
+                {PlanetConstant::EUROPA_NAIF_CODE, 1562600.0, 1.0},
+                {PlanetConstant::CERES_NAIF_CODE, 482000.0, 3.0}};
+  for(auto& b : bodies) {
+    double a = PlanetConstant::a(b.code);
+    double bb = PlanetConstant::b(b.code);
+    BOOST_CHECK_CLOSE(a, b.a_expect, b.tol_pct);
+    BOOST_CHECK(bb > 0 && bb <= a);
+    BOOST_CHECK_CLOSE(PlanetConstant::esq(b.code), 1.0 - bb * bb / (a * a),
+                      1e-6);
+    BOOST_CHECK_CLOSE(PlanetConstant::flattening(b.code), (a - bb) / a, 1e-8);
+    if(bb < a)
+      BOOST_CHECK_CLOSE(PlanetConstant::inverse_flattening(b.code),
+                        a / (a - bb), 1e-8);
+    BOOST_CHECK(!PlanetConstant::name(b.code).empty());
+  }
+  BOOST_CHECK_EQUAL(PlanetConstant::name(PlanetConstant::MOON_NAIF_CODE),
+                    "MOON");
+}
+
+BOOST_AUTO_TEST_CASE(surface_intersect_hand_calculation)
+{
+  if(!SpiceHelper::spice_available())
+    return;
+  int nc = PlanetConstant::MARS_NAIF_CODE;
+  double a = PlanetConstant::a(nc);
+  double b = PlanetConstant::b(nc);
+  // Look straight down at the pole from above, and along the equator
+  PlanetFixed above(0, 0, b + 2e5, nc);
+  boost::array<double, 3> d = {{0, 0, -1}};
+  boost::shared_ptr<CartesianFixed> p =
+      above.reference_surface_intersect_approximate(CartesianFixedLookVector(d),
+                                                    1000.0);
+  BOOST_CHECK_SMALL(p->position[0], 1e-6);
+  BOOST_CHECK_CLOSE(p->position[2], b + 1000.0, 1e-9);
+  BOOST_CHECK_EQUAL(p->naif_code(), nc);
+  PlanetFixed eq(a + 3e5, 0, 0, nc);
+  d[0] = -1;
+  d[2] = 0;
+  p = eq.reference_surface_intersect_approximate(CartesianFixedLookVector(d));
+  BOOST_CHECK_CLOSE(p->position[0], a, 1e-9);
+  // Same for inertial coordinates
+  PlanetInertial ai(0, 0, b + 2e5, nc);
+  d[0] = 0;
+  d[2] = -1;
+  boost::shared_ptr<CartesianInertial> pi =
+      ai.reference_surface_intersect_approximate(CartesianInertialLookVector(d),
+                                                 1000.0);
+  BOOST_CHECK_CLOSE(pi->position[2], b + 1000.0, 1e-9);
+  BOOST_CHECK_EQUAL(pi->naif_code(), nc);
+  std::ostringstream os;
+  os << above << " " << ai;
+  BOOST_CHECK(os.str().find("MARS Fixed") != std::string::npos);
+  BOOST_CHECK(os.str().find("MARS Inertial") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(planetocentric_checks)
+{
+  if(!SpiceHelper::spice_available())
+    return;
+  int nc = PlanetConstant::MARS_NAIF_CODE;
+  BOOST_CHECK_THROW(Planetocentric(91, 0, 0, nc), Exception);
+  BOOST_CHECK_THROW(Planetocentric(-91, 0, 0, nc), Exception);
+  BOOST_CHECK_THROW(Planetocentric(0, 181, 0, nc), Exception);
+  BOOST_CHECK_THROW(Planetocentric(0, -181, 0, nc), Exception);
+  // By hand, a point on the equator and the pole is at the radius a and b
+  Planetocentric e(0, 0, 100, nc);
+  boost::shared_ptr<CartesianFixed> cf = e.convert_to_cf();
+  BOOST_CHECK_CLOSE(cf->position[0], PlanetConstant::a(nc) + 100, 1e-9);
+  Planetocentric pole(90, 0, 100, nc);
+  BOOST_CHECK_CLOSE(pole.convert_to_cf()->position[2],
+                    PlanetConstant::b(nc) + 100, 1e-9);
+  BOOST_CHECK_CLOSE(pole.planet_radius(), PlanetConstant::b(nc), 1e-9);
+  std::ostringstream os;
+  os << e;
+  BOOST_CHECK(os.str().find("MARS Planetocentric") != std::string::npos);
+  // Copy construction from another Planetocentric keeps values
+  Planetocentric e2(e);
+  BOOST_CHECK_CLOSE(e2.height_reference_surface(), 100, 1e-9);
+  // Converter to Planetocentric from a PlanetFixed at a known place
+  PlanetFixed pf(PlanetConstant::a(nc) + 100, 0, 0, nc);
+  Planetocentric from_pf = pf.convert_to_planetocentric();
+  BOOST_CHECK_SMALL(from_pf.latitude(), 1e-9);
+  BOOST_CHECK_SMALL(from_pf.longitude(), 1e-9);
+  BOOST_CHECK_CLOSE(from_pf.height_reference_surface(), 100, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(planetocentric_converter)
+{
+  if(!SpiceHelper::spice_available())
+    return;
+  int nc = PlanetConstant::MARS_NAIF_CODE;
+  PlanetocentricConverter conv(nc);
+  BOOST_CHECK_EQUAL(conv.naif_code(), nc);
+  boost::shared_ptr<GroundCoordinate> gc =
+      conv.convert_from_coordinate(20, 10, 30);
+  double x, y, h;
+  conv.convert_to_coordinate(*gc, x, y, h);
+  BOOST_CHECK_CLOSE(x, 20.0, 1e-9);
+  BOOST_CHECK_CLOSE(y, 10.0, 1e-9);
+  BOOST_CHECK_CLOSE(h, 30.0, 1e-9);
+  BOOST_CHECK(conv.is_same(PlanetocentricConverter(nc)));
+  BOOST_CHECK(
+      !conv.is_same(PlanetocentricConverter(PlanetConstant::MOON_NAIF_CODE)));
+  BOOST_CHECK(!conv.is_same(GeodeticConverter()));
+  // Coordinates from another body are an error
+  Geodetic earth(10, 20, 30);
+  BOOST_CHECK_THROW(conv.convert_to_coordinate(earth, x, y, h), Exception);
+  PlanetFixed moon(1e6, 0, 0, PlanetConstant::MOON_NAIF_CODE);
+  BOOST_CHECK_THROW(conv.convert_to_coordinate(moon, x, y, h), Exception);
+  std::ostringstream os;
+  os << conv;
+  BOOST_CHECK(os.str().find("MARSPlanetocentric Converter") !=
+              std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(planet_simple_dem)
+{
+  if(!SpiceHelper::spice_available())
+    return;
+  int nc = PlanetConstant::MARS_NAIF_CODE;
+  PlanetSimpleDem dem(150.0, nc);
+  BOOST_CHECK_CLOSE(dem.h(), 150.0, 1e-9);
+  BOOST_CHECK_EQUAL(dem.naif_code(), nc);
+  Planetocentric p(10, 20, 400, nc);
+  BOOST_CHECK_CLOSE(dem.height_reference_surface(p), 150.0, 1e-9);
+  BOOST_CHECK_CLOSE(dem.distance_to_surface(p), 250.0, 1e-9);
+  boost::shared_ptr<GroundCoordinate> sp = dem.surface_point(p);
+  BOOST_CHECK_CLOSE(sp->height_reference_surface(), 150.0, 1e-9);
+  BOOST_CHECK_CLOSE(sp->latitude(), 10.0, 1e-9);
+  BOOST_CHECK_CLOSE(sp->longitude(), 20.0, 1e-9);
+  double hmin, hmax;
+  dem.height_range(p, p, hmin, hmax);
+  BOOST_CHECK_CLOSE(hmin, 140.0, 1e-9);
+  BOOST_CHECK_CLOSE(hmax, 160.0, 1e-9);
+  dem.height_range(p, p, hmin, hmax, 5.0);
+  BOOST_CHECK_CLOSE(hmin, 145.0, 1e-9);
+  dem.h(-20.0);
+  BOOST_CHECK_CLOSE(dem.height_reference_surface(p), -20.0, 1e-9);
+  PlanetSimpleDem dflt;
+  BOOST_CHECK_SMALL(dflt.h(), 1e-12);
+  dflt.naif_code(nc);
+  BOOST_CHECK_EQUAL(dflt.naif_code(), nc);
+  // Wrong body for each function
+  Geodetic earth(10, 20, 30);
+  BOOST_CHECK_THROW(dem.height_reference_surface(earth), Exception);
+  BOOST_CHECK_THROW(dem.distance_to_surface(earth), Exception);
+  BOOST_CHECK_THROW(dem.surface_point(earth), Exception);
+  BOOST_CHECK_THROW(dem.height_range(earth, p, hmin, hmax), Exception);
+  BOOST_CHECK_THROW(dem.height_range(p, earth, hmin, hmax), Exception);
+  std::ostringstream os;
+  os << dem;
+  BOOST_CHECK(os.str().find("Planet Simple Dem") != std::string::npos);
+  BOOST_CHECK(os.str().find("MARS") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_CASE(serialization_mars_fixed)

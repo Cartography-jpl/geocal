@@ -8,6 +8,7 @@
 #include "simple_dem.h"
 #include "memory_raster_image.h"
 #include "constant_raster_image.h"
+#include <sstream>
 
 using namespace GeoCal;
 
@@ -73,6 +74,114 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK(rcastr->current_position() == 10000 - 1);
   r.reference(rcastr->next_position());
   BOOST_CHECK(rcastr->current_position() == 10000 - 2);
+}
+
+namespace {
+boost::shared_ptr<ImageGroundConnection> small_igc(double Pointing)
+{
+  Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
+  Time tmax = tmin + (1000 - 1) * 40.8e-3;
+  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+  boost::shared_ptr<Camera> cam(new SimpleCamera(
+      Pointing * Constant::deg_to_rad, -2.7 * Constant::deg_to_rad, 0, 123.8e-3,
+      18e-6, 21e-6, 1, 10));
+  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
+  boost::shared_ptr<Dem> dem(new SimpleDem());
+  boost::shared_ptr<RasterImage> img(new ConstantRasterImage(100, 10, 10));
+  return boost::shared_ptr<ImageGroundConnection>(
+      new IpiImageGroundConnection(ipi, dem, img));
+}
+}
+
+BOOST_AUTO_TEST_CASE(compare_with_igc)
+{
+  // With 1 subpixel the ray cast result is the ground location of the pixel
+  // center, which the Igc gives directly.
+  for(double pointing : {58.0, -58.0}) {
+    boost::shared_ptr<ImageGroundConnection> igc = small_igc(pointing);
+    IgcRayCaster rcast(igc, 1, 100, 20, 1, 30, 10e3, 2, 6, true);
+    BOOST_CHECK_EQUAL(rcast.start_position(), 100);
+    BOOST_CHECK_EQUAL(rcast.number_position(), 20);
+    BOOST_CHECK_EQUAL(rcast.start_sample(), 2);
+    BOOST_CHECK_EQUAL(rcast.number_sample(), 6);
+    BOOST_CHECK_EQUAL(rcast.number_line_framelet(), 1);
+    BOOST_CHECK_EQUAL(rcast.number_integration_step(), 1);
+    BOOST_CHECK(rcast.include_path_distance());
+    rcast.number_sub_line(1);
+    rcast.number_sub_sample(1);
+    BOOST_CHECK_EQUAL(rcast.number_sub_line(), 1);
+    BOOST_CHECK_EQUAL(rcast.number_sub_sample(), 1);
+    BOOST_CHECK_EQUAL(rcast.shape(0), 1);
+    BOOST_CHECK_EQUAL(rcast.shape(1), 6);
+    BOOST_CHECK_EQUAL(rcast.shape(2), 1);
+    BOOST_CHECK_EQUAL(rcast.shape(3), 1);
+    BOOST_CHECK_EQUAL(rcast.shape(4), 1);
+    BOOST_CHECK_EQUAL(rcast.shape(5), 4);
+    BOOST_CHECK_THROW(rcast.shape(6), Exception);
+    int count = 0;
+    while(!rcast.last_position()) {
+      blitz::Array<double, 6> r = rcast.next_position();
+      int ln = rcast.current_position();
+      ++count;
+      BOOST_CHECK(ln >= 100 && ln < 120);
+      for(int j = 0; j < 6; ++j) {
+        ImageCoordinate ic(ln, j + 2);
+        Ecr expect(*igc->ground_coordinate(ic));
+        Ecr got(r(0, j, 0, 0, 0, 0), r(0, j, 0, 0, 0, 1), r(0, j, 0, 0, 0, 2));
+        BOOST_CHECK_SMALL(GeoCal::distance(expect, got), 1.0);
+        // Path distance is from the camera position to the ground point
+        boost::shared_ptr<CartesianFixed> pos = igc->cf_look_vector_pos(ic);
+        BOOST_CHECK_CLOSE(r(0, j, 0, 0, 0, 3), GeoCal::distance(*pos, got),
+                          1e-4);
+      }
+    }
+    // Every position is visited exactly once
+    BOOST_CHECK_EQUAL(count, 20);
+    BOOST_CHECK_THROW(rcast.next_position(), Exception);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(subpixels_and_integration_steps)
+{
+  boost::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);
+  IgcRayCaster rcast(igc, 1, 100, 5, 2, 30, 10e3);
+  BOOST_CHECK(!rcast.include_path_distance());
+  rcast.number_sub_line(3);
+  rcast.number_sub_sample(2);
+  rcast.number_integration_step(2);
+  rcast.include_path_distance(false);
+  BOOST_CHECK_EQUAL(rcast.number_integration_step(), 2);
+  BOOST_CHECK_EQUAL(rcast.shape(2), 3);
+  BOOST_CHECK_EQUAL(rcast.shape(3), 2);
+  BOOST_CHECK_EQUAL(rcast.shape(4), 2);
+  BOOST_CHECK_EQUAL(rcast.shape(5), 3);
+  blitz::Array<double, 6> r = rcast.next_position();
+  BOOST_CHECK_EQUAL(r.extent(2), 3);
+  // All the subpixel points of one pixel are close to each other (the
+  // footprint is hundreds of meters) and lie on the surface.
+  Ecr p0(r(0, 4, 0, 0, 0, 0), r(0, 4, 0, 0, 0, 1), r(0, 4, 0, 0, 0, 2));
+  for(int i2 = 0; i2 < 3; ++i2)
+    for(int i3 = 0; i3 < 2; ++i3) {
+      Ecr p(r(0, 4, i2, i3, 0, 0), r(0, 4, i2, i3, 0, 1),
+            r(0, 4, i2, i3, 0, 2));
+      BOOST_CHECK_SMALL(Geodetic(p).height_reference_surface(), 1e-2);
+      BOOST_CHECK(GeoCal::distance(p, p0) < 2000.0);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(failure_and_print)
+{
+  boost::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);
+  // Start line and number of lines need to be multiples of the framelet size
+  BOOST_CHECK_THROW(IgcRayCaster(igc, 10, 5, 20), Exception);
+  BOOST_CHECK_THROW(IgcRayCaster(igc, 10, 0, 25), Exception);
+  IgcRayCaster rcast(igc, 10, 100, 20);
+  BOOST_CHECK_EQUAL(rcast.number_line_framelet(), 10);
+  BOOST_CHECK_EQUAL(rcast.shape(0), 10);
+  std::ostringstream os;
+  os << rcast;
+  BOOST_CHECK(os.str().find("IgcRayCaster") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_CASE(forward_camera)

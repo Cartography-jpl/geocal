@@ -110,8 +110,13 @@ void GalileoCamera::dcs_to_focal_plane(
     F f(R.value());
     // We will always have 0 <= r <= R
     double r = root(f, 0, R.value());
-    Xfp = xfp_prime * r / R;
-    Yfp = yfp_prime * r / R;
+    // r is defined implicitly by r + a r^3 = R, so dr/dR = 1 / (1 + 3 a r^2).
+    // Include this in the derivative (to first order, r_ad has value r
+    // and the gradient of R scaled by dr/dR).
+    AutoDerivative<double> r_ad =
+        r + (R - R.value()) / (1 + 3 * gll_nonlinear_a * r * r);
+    Xfp = xfp_prime * r_ad / R;
+    Yfp = yfp_prime * r_ad / R;
   }
 }
 

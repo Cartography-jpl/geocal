@@ -208,8 +208,14 @@ blitz::Array<double, 6> IgcRayCaster::next_position()
             result_cache(i0, i1, i2, i3, i4, 0) = pt->position[0];
             result_cache(i0, i1, i2, i3, i4, 1) = pt->position[1];
             result_cache(i0, i1, i2, i3, i4, 2) = pt->position[2];
+            // Note dist is not the path distance for ind != 0 (it is used as
+            // the starting guess, so is the distance from the new position
+            // to the previous intersection), so calculate it directly.
             if(include_path_distance_)
-              result_cache(i0, i1, i2, i3, i4, 3) = dist(i0, i1, i2, i3, i4);
+              result_cache(i0, i1, i2, i3, i4, 3) =
+                  sqrt(sqr(pt->position[0] - cf_p->position[0]) +
+                       sqr(pt->position[1] - cf_p->position[1]) +
+                       sqr(pt->position[2] - cf_p->position[2]));
           }
     i2_last = i2;
   }

@@ -5,6 +5,7 @@
 #include "gdal_raster_image.h"
 #include "rpc_image_ground_connection.h"
 #include "ccorr_lsm_matcher.h"
+#include <sstream>
 
 using namespace GeoCal;
 
@@ -75,5 +76,50 @@ BOOST_AUTO_TEST_CASE(with_surface_image)
   BOOST_CHECK(success);
   BOOST_CHECK_CLOSE(ic2.line, 1032.539, 1e-2);
   BOOST_CHECK_CLOSE(ic2.sample, 1022.133, 1e-2);
+}
+BOOST_AUTO_TEST_CASE(same_image_and_accessors)
+{
+  // Matching an image against itself should return the original point,
+  // independent of the matcher details.
+  boost::shared_ptr<Dem> dem(new SimpleDem(1291));
+  boost::shared_ptr<RasterImage> img1(
+      new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
+  boost::shared_ptr<ImageGroundConnection> igc1(
+      new RpcImageGroundConnection(img1->rpc(), dem, img1));
+  boost::shared_ptr<ImageMatcher> im(new CcorrLsmMatcher());
+  boost::shared_ptr<RasterImage> aoi(
+      new VicarLiteRasterImage(stereo_test_data_dir() + "aoi.img"));
+  SurfaceImageToImageMatch m(igc1, igc1, aoi->map_info(), im);
+  BOOST_CHECK(m.map_project_on_demand());
+  BOOST_CHECK(m.image_ground_connection1() == igc1);
+  BOOST_CHECK(m.image_ground_connection2() == igc1);
+  BOOST_CHECK(m.matcher() == im);
+  BOOST_CHECK(m.surface_image1());
+  BOOST_CHECK(m.surface_image2());
+  ImageCoordinate ic2;
+  double ls, ss;
+  bool success;
+  m.match(ImageCoordinate(1000, 1000), ic2, ls, ss, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(ic2.line - 1000, 0.05);
+  BOOST_CHECK_SMALL(ic2.sample - 1000, 0.05);
+  // Sigmas are reported the same in line and sample, scaled to image pixels
+  BOOST_CHECK_CLOSE(ls, ss, 1e-8);
+  BOOST_CHECK(ls < 0.5);
+  std::ostringstream os;
+  os << m;
+  BOOST_CHECK(os.str().find("SurfaceImageToImageMatch") != std::string::npos);
+  // Using already projected surface images
+  boost::shared_ptr<RasterImage> simg1(
+      new GdalRasterImage(stereo_test_data_dir() + "10MAY21-1_projected.tif"));
+  SurfaceImageToImageMatch m2(igc1, simg1, igc1, simg1, im);
+  BOOST_CHECK(!m2.map_project_on_demand());
+  BOOST_CHECK(m2.surface_image1() == simg1);
+  BOOST_CHECK(m2.surface_image2() == simg1);
+  m2.match(ImageCoordinate(1000, 1000), ic2, ls, ss, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(ic2.line - 1000, 0.05);
+  BOOST_CHECK_SMALL(ic2.sample - 1000, 0.05);
+  BOOST_CHECK_CLOSE(ls, ss, 1e-8);
 }
 BOOST_AUTO_TEST_SUITE_END()

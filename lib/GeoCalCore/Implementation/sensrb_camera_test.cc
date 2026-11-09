@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "sensrb_camera.h"
 #include <iostream>
+#include <sstream>
 #include <boost/make_shared.hpp>
 using namespace GeoCal;
 
@@ -89,6 +90,147 @@ BOOST_AUTO_TEST_CASE(simple_camera_test)
       BOOST_CHECK_CLOSE(fc3.sample, fc1.sample, 1e-4);
     }
 }
+BOOST_AUTO_TEST_CASE(accessors)
+{
+  SensrbCamera cam(boost::math::quaternion<double>(1, 0, 0, 0), 1.0, 2.0, 3.0,
+                   4.0, 5.0, 6.0, 7.0, 3000.0, 2048, 1024, 18e-6, 21e-6,
+                   123.8e-3, FrameCoordinate(1024, 512), "IR", "20240102");
+  BOOST_CHECK_EQUAL(cam.p_distort().rows(), 7);
+  BOOST_CHECK_CLOSE(cam.k1(), 1.0, 1e-8);
+  BOOST_CHECK_CLOSE(cam.k2(), 2.0, 1e-8);
+  BOOST_CHECK_CLOSE(cam.k3(), 3.0, 1e-8);
+  BOOST_CHECK_CLOSE(cam.p1(), 4.0, 1e-8);
+  BOOST_CHECK_CLOSE(cam.p2(), 5.0, 1e-8);
+  BOOST_CHECK_CLOSE(cam.b1(), 6.0, 1e-8);
+  BOOST_CHECK_CLOSE(cam.b2(), 7.0, 1e-8);
+  BOOST_CHECK_CLOSE(cam.radial_distort_limit(), 3000.0, 1e-8);
+  BOOST_CHECK_EQUAL(cam.detection_type(), "IR");
+  BOOST_CHECK_EQUAL(cam.calibration_date(), "20240102");
+  cam.k1(0.1);
+  cam.k2(0.2);
+  cam.k3(0.3);
+  cam.p1(0.4);
+  cam.p2(0.5);
+  cam.b1(0.6);
+  cam.b2(0.7);
+  cam.radial_distort_limit(10.0);
+  cam.detection_type("VIS");
+  cam.calibration_date("19990101");
+  blitz::Array<double, 1> pexp(7);
+  pexp = 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7;
+  BOOST_CHECK_MATRIX_CLOSE(cam.p_distort(), pexp);
+  BOOST_CHECK_CLOSE(cam.radial_distort_limit(), 10.0, 1e-8);
+  BOOST_CHECK_EQUAL(cam.detection_type(), "VIS");
+  BOOST_CHECK_EQUAL(cam.calibration_date(), "19990101");
+}
+
+BOOST_AUTO_TEST_CASE(default_conventions)
+{
+  // SENSRB default: line is +y, sample is -x. With identity frame_to_sc, the
+  // look vector for a point at +1 line and +1 sample from the principal
+  // point has +y and -x components.
+  SensrbCamera cam(boost::math::quaternion<double>(1, 0, 0, 0), 0, 0, 0, 0, 0,
+                   0, 0, 3000, 100, 200, 0.01, 0.02, 100.0,
+                   FrameCoordinate(50, 100));
+  BOOST_CHECK(cam.frame_convention() == QuaternionCamera::LINE_IS_Y);
+  ScLookVector sl = cam.sc_look_vector(FrameCoordinate(51, 101), 0);
+  // 1 pixel * pitch / focal length
+  BOOST_CHECK_CLOSE(sl.look_vector[1] / sl.look_vector[2], 0.01 / 100.0, 1e-6);
+  BOOST_CHECK_CLOSE(sl.look_vector[0] / sl.look_vector[2], -0.02 / 100.0, 1e-6);
+  FrameCoordinate fc = cam.frame_coordinate(sl, 0);
+  BOOST_CHECK_CLOSE(fc.line, 51, 1e-6);
+  BOOST_CHECK_CLOSE(fc.sample, 101, 1e-6);
+  std::ostringstream os;
+  os << cam;
+  BOOST_CHECK(os.str().find("SensrbCamera") != std::string::npos);
+  BOOST_CHECK(os.str().find("LINE_IS_Y") != std::string::npos);
+  BOOST_CHECK(os.str().find("Detection type:   VIS") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(nonzero_distortion_not_supported)
+{
+  // Radial/decentering distortion isn't implemented yet, so any nonzero
+  // coefficient is a failure rather than silently ignored.
+  for(int i = 0; i < 7; ++i) {
+    SensrbCamera cam(boost::math::quaternion<double>(1, 0, 0, 0), 0, 0, 0, 0, 0,
+                     0, 0, 3000, 100, 200, 0.01, 0.02, 100.0,
+                     FrameCoordinate(50, 100));
+    // Sanity: works with zero distortion
+    BOOST_CHECK_NO_THROW(cam.sc_look_vector(FrameCoordinate(1, 2), 0));
+    switch(i) {
+    case 0:
+      cam.k1(1e-3);
+      break;
+    case 1:
+      cam.k2(1e-3);
+      break;
+    case 2:
+      cam.k3(1e-3);
+      break;
+    case 3:
+      cam.p1(1e-3);
+      break;
+    case 4:
+      cam.p2(1e-3);
+      break;
+    case 5:
+      cam.b1(1e-3);
+      break;
+    default:
+      cam.b2(1e-3);
+      break;
+    }
+    BOOST_CHECK_THROW(cam.sc_look_vector(FrameCoordinate(1, 2), 0), Exception);
+    BOOST_CHECK_THROW(cam.frame_coordinate(ScLookVector(0.001, 0.001, 1), 0),
+                      Exception);
+    BOOST_CHECK_THROW(
+        cam.sc_look_vector_with_derivative(
+            FrameCoordinateWithDerivative(FrameCoordinate(1, 2)), 0),
+        Exception);
+    BOOST_CHECK_THROW(
+        cam.frame_coordinate_with_derivative(
+            ScLookVectorWithDerivative(ScLookVector(0.001, 0.001, 1)), 0),
+        Exception);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(sensor_angle)
+{
+  // All angles zero gives a fixed rotation, from m_sen_to_cam = (0.5, 0.5, 0.5,
+  // -0.5), conjugated.
+  boost::math::quaternion<double> q0 =
+      SensrbCamera::sensor_angle_to_quaternion(0, 0, 0);
+  BOOST_CHECK_CLOSE(q0.R_component_1(), 0.5, 1e-8);
+  BOOST_CHECK_CLOSE(q0.R_component_2(), -0.5, 1e-8);
+  BOOST_CHECK_CLOSE(q0.R_component_3(), -0.5, 1e-8);
+  BOOST_CHECK_CLOSE(q0.R_component_4(), 0.5, 1e-8);
+  double a1, a2, a3;
+  SensrbCamera::quaternion_to_sensor_angle(q0, a1, a2, a3);
+  BOOST_CHECK_SMALL(a1, 1e-8);
+  BOOST_CHECK_SMALL(a2, 1e-8);
+  BOOST_CHECK_SMALL(a3, 1e-8);
+  // Round trip angles -> quaternion -> angles (degrees)
+  double t1[] = {10.0, -20.0, 35.0, 0.5};
+  double t2[] = {5.0, 15.0, -30.0, 0.0};
+  double t3[] = {-7.0, 25.0, 60.0, 89.0};
+  for(int i = 0; i < 4; ++i) {
+    boost::math::quaternion<double> q =
+        SensrbCamera::sensor_angle_to_quaternion(t1[i], t2[i], t3[i]);
+    BOOST_CHECK_CLOSE(norm(q), 1.0, 1e-8);
+    SensrbCamera::quaternion_to_sensor_angle(q, a1, a2, a3);
+    BOOST_CHECK_SMALL(a1 - t1[i], 1e-8);
+    BOOST_CHECK_SMALL(a2 - t2[i], 1e-8);
+    BOOST_CHECK_SMALL(a3 - t3[i], 1e-8);
+  }
+  // Rotation by sensor angle 1 only is a rotation by that angle about a
+  // single axis, so the quaternion differs from q0 by an angle of a1.
+  boost::math::quaternion<double> q =
+      SensrbCamera::sensor_angle_to_quaternion(30.0, 0, 0);
+  boost::math::quaternion<double> rel = conj(q0) * q;
+  // relative rotation angle = 2 acos(|w|)
+  double ang = 2 * acos(fabs(rel.R_component_1())) * 180.0 / Constant::pi;
+  BOOST_CHECK_CLOSE(ang, 30.0, 1e-6);
+}
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
@@ -100,7 +242,16 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
+  boost::shared_ptr<SensrbCamera> camr = serialize_read_string<SensrbCamera>(d);
+  boost::shared_ptr<SensrbCamera> camo =
+      boost::dynamic_pointer_cast<SensrbCamera>(cam);
+  BOOST_CHECK_MATRIX_CLOSE(camo->p_distort(), camr->p_distort());
+  BOOST_CHECK_EQUAL(camo->detection_type(), camr->detection_type());
+  BOOST_CHECK_EQUAL(camo->calibration_date(), camr->calibration_date());
+  BOOST_CHECK_CLOSE(camo->radial_distort_limit(), camr->radial_distort_limit(),
+                    1e-8);
+  BOOST_CHECK_CLOSE(camr->focal_length(), 123.8e-3, 1e-8);
+  BOOST_CHECK_EQUAL(camr->number_line(0), 2048);
   // BOOST_CHECK_EQUAL(cam->number_band(), camr->number_band());
   // for(int b = 0; b < cam->number_band(); ++b) {
   //   BOOST_CHECK_EQUAL(cam->number_sample(b), camr->number_sample(b));

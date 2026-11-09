@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <sstream>
 #include "raster_subsample.h"
 #include "memory_raster_image.h"
 
@@ -58,6 +59,37 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
   BOOST_CHECK_EQUAL(ra(1, 2), (*data)(1 * 2, 2 * 3));
   boost::multi_array<int, 2> rarr = ra.read_array(1, 1, 1, 2);
   BOOST_CHECK_EQUAL(rarr[0][1], (*data)(1 * 2, 2 * 3));
+}
+
+BOOST_AUTO_TEST_CASE(read_write_and_failures)
+{
+  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  for(int i = 0; i < data->number_line(); ++i)
+    for(int j = 0; j < data->number_sample(); ++j)
+      data->write(i, j, i * 100 + j);
+  RasterSubSample ra(data, 2, 3);
+  // Every pixel is the high resolution pixel at (2 i, 3 j), no averaging
+  blitz::Array<int, 2> r = ra.read(0, 0, 5, 3);
+  blitz::Array<double, 2> rd = ra.read_double(0, 0, 5, 3);
+  for(int i = 0; i < 5; ++i)
+    for(int j = 0; j < 3; ++j) {
+      BOOST_CHECK_EQUAL(r(i, j), 2 * i * 100 + 3 * j);
+      BOOST_CHECK_CLOSE(rd(i, j), 2 * i * 100 + 3 * j, 1e-8);
+    }
+  // Read past the end fails
+  BOOST_CHECK_THROW(ra.read(0, 0, 6, 3), Exception);
+  BOOST_CHECK_THROW(ra.read(0, 0, 5, 4), Exception);
+  BOOST_CHECK_THROW(ra.read(-1, 0, 1, 1), Exception);
+  // Writing isn't supported
+  BOOST_CHECK_THROW(ra.write(0, 0, 5), Exception);
+  BOOST_CHECK_THROW(ra.write(0, 0, 5.5), Exception);
+  // Bad factors give an exception (rather than a divide by zero)
+  BOOST_CHECK_THROW(RasterSubSample(data, 0, 3), Exception);
+  BOOST_CHECK_THROW(RasterSubSample(data, 2, 0), Exception);
+  std::ostringstream os;
+  os << ra;
+  BOOST_CHECK(os.str().find("Number sample per pixel: 3") != std::string::npos);
+  BOOST_CHECK_EQUAL(ra.copy_needs_double(), data->copy_needs_double());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

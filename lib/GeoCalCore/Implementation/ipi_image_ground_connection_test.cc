@@ -8,7 +8,9 @@
 #include "memory_raster_image.h"
 #include "rsm_base.h"
 #include "planet_coordinate.h"
+#include "quaternion_camera.h"
 #include <cmath>
+#include <sstream>
 
 using namespace GeoCal;
 
@@ -74,6 +76,268 @@ BOOST_AUTO_TEST_CASE(pushframe_test)
   BOOST_CHECK(fabs(ic3.line - ic.line) < 1.0 / 16);
   BOOST_CHECK(fabs(ic3.sample - ic.sample) < 1.0 / 16);
   BOOST_CHECK_CLOSE(gc2->height_reference_surface(), 100.0, 1e-2);
+}
+
+// Fixture-like helper for the tests below: Kepler orbit, 1 line QuaternionCamera
+// so that we have camera parameters, constant spacing time table.
+namespace {
+struct IpiIgcSetup {
+  IpiIgcSetup()
+  {
+    tmin = Time::parse_time("2003-01-01T11:00:00Z");
+    tmax = tmin + 1000 * 40.8e-3;
+    orb.reset(new KeplerOrbit);
+    cam.reset(new QuaternionCamera(boost::math::quaternion<double>(1, 0, 0, 0),
+                                   1, 1000, 0.01, 0.01, 100.0,
+                                   FrameCoordinate(0, 499.5)));
+    tt.reset(new ConstantSpacingTimeTable(tmin, tmax));
+    ipi.reset(new Ipi(orb, cam, 0, tmin, tmax, tt));
+    dem.reset(new SimpleDem());
+    img.reset(new MemoryRasterImage(1000, 1000));
+    igc.reset(new IpiImageGroundConnection(ipi, dem, img, "Test", 30, 9000));
+  }
+  Time tmin, tmax;
+  boost::shared_ptr<Orbit> orb;
+  boost::shared_ptr<QuaternionCamera> cam;
+  boost::shared_ptr<TimeTable> tt;
+  boost::shared_ptr<Ipi> ipi;
+  boost::shared_ptr<Dem> dem;
+  boost::shared_ptr<RasterImage> img;
+  boost::shared_ptr<IpiImageGroundConnection> igc;
+};
+}
+
+BOOST_AUTO_TEST_CASE(accessors_and_print)
+{
+  IpiIgcSetup t;
+  BOOST_CHECK(t.igc->has_time());
+  BOOST_CHECK_EQUAL(t.igc->number_line(), t.tt->max_line() + 1);
+  BOOST_CHECK_EQUAL(t.igc->number_sample(), 1000);
+  BOOST_CHECK_CLOSE(t.igc->resolution(), 30.0, 1e-8);
+  BOOST_CHECK_CLOSE(t.igc->maximum_height(), 9000.0, 1e-8);
+  BOOST_CHECK(t.igc->ipi() == t.ipi);
+  BOOST_CHECK(t.igc->ipi_ptr() == t.ipi);
+  BOOST_CHECK(!t.igc->refraction());
+  BOOST_CHECK(!t.igc->velocity_aberration());
+  // Pixel time: 40.8 ms per line
+  BOOST_CHECK(fabs(t.igc->pixel_time(ImageCoordinate(10, 5)) -
+                   (t.tmin + 10 * 40.8e-3)) < 1e-6);
+  std::ostringstream os;
+  os << *t.igc;
+  BOOST_CHECK(os.str().find("IpiImageGroundConnection") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(cf_look_vector)
+{
+  IpiIgcSetup t;
+  ImageCoordinate ic(100, 700);
+  CartesianFixedLookVector lv;
+  boost::shared_ptr<CartesianFixed> p;
+  t.igc->cf_look_vector(ic, lv, p);
+  Time tm = t.tmin + 100 * 40.8e-3;
+  boost::shared_ptr<OrbitData> od = t.orb->orbit_data(tm);
+  BOOST_CHECK(GeoCal::distance(*p, *od->position_cf()) < 1e-3);
+  CartesianFixedLookVector lv2 =
+      od->cf_look_vector(t.cam->sc_look_vector(FrameCoordinate(0, 700), 0));
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(lv.look_vector[i], lv2.look_vector[i], 1e-5);
+  // The ground point is where the ray hits the surface.
+  boost::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
+  BOOST_CHECK_SMALL(gc->height_reference_surface(), 1e-2);
+}
+
+BOOST_AUTO_TEST_CASE(cf_look_vector_arr)
+{
+  IpiIgcSetup t;
+  int lstart = 10, sstart = 20, nline = 3, nsamp = 4, nsl = 2, nss = 3;
+  blitz::Array<double, 7> a =
+      t.igc->cf_look_vector_arr(lstart, sstart, nline, nsamp, nsl, nss, 1);
+  BOOST_CHECK_EQUAL(a.extent(0), nline);
+  BOOST_CHECK_EQUAL(a.extent(1), nsamp);
+  // Second call with the same subpixel counts uses the cache, give the same
+  // answer; a call with different counts rebuilds it.
+  blitz::Array<double, 7> a2 =
+      t.igc->cf_look_vector_arr(lstart, sstart, nline, nsamp, nsl, nss, 1);
+  BOOST_CHECK_MATRIX_CLOSE(a, a2);
+  blitz::Array<double, 7> a3 =
+      t.igc->cf_look_vector_arr(lstart, sstart, 1, 1, 1, 1, 1);
+  // Check one point against a direct calculation. With 1 subpixel the
+  // point is the center of the pixel, which is the plain pixel coordinate.
+  CartesianFixedLookVector lv;
+  boost::shared_ptr<CartesianFixed> p;
+  t.igc->cf_look_vector(ImageCoordinate(lstart, sstart), lv, p);
+  for(int k = 0; k < 3; ++k) {
+    BOOST_CHECK_CLOSE(a3(0, 0, 0, 0, 0, 0, k), p->position[k], 1e-8);
+    BOOST_CHECK_CLOSE(a3(0, 0, 0, 0, 0, 1, k), lv.look_vector[k], 1e-6);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(outside_time_range)
+{
+  IpiIgcSetup t;
+  // Image coordinate beyond the end of the time table is after the orbit end
+  // for the ground calculation.
+  boost::shared_ptr<TimeTable> tt2(new ConstantSpacingTimeTable(
+      t.tmin - 10.0, t.tmax + 10000.0 * 40.8e-3, 40.8e-3));
+  boost::shared_ptr<Orbit> korb(new KeplerOrbit(t.tmin, t.tmax));
+  boost::shared_ptr<Ipi> ipi2(new Ipi(korb, t.cam, 0, t.tmin, t.tmax, tt2));
+  IpiImageGroundConnection igc2(ipi2, t.dem, t.img);
+  BOOST_CHECK_THROW(igc2.ground_coordinate(ImageCoordinate(5000, 100)),
+                    ImageGroundConnectionFailed);
+  BOOST_CHECK_THROW(
+      igc2.ground_coordinate_approx_height(ImageCoordinate(5000, 100), 10),
+      ImageGroundConnectionFailed);
+  BOOST_CHECK_THROW(igc2.ground_coordinate(ImageCoordinate(-1, 100)),
+                    ImageGroundConnectionFailed);
+  // Ground point not seen by the camera/time range fails
+  Geodetic far(-80, 100, 0);
+  BOOST_CHECK_THROW(t.igc->image_coordinate(far), ImageGroundConnectionFailed);
+  ImageCoordinate res;
+  bool success = true;
+  t.igc->image_coordinate_with_status(far, res, success);
+  BOOST_CHECK(!success);
+  success = true;
+  t.igc->image_coordinate_extended(far, res, success);
+  BOOST_CHECK(!success);
+  BOOST_CHECK_THROW(t.igc->image_coordinate_jac_parm(far),
+                    ImageGroundConnectionFailed);
+}
+
+BOOST_AUTO_TEST_CASE(collinearity_residual)
+{
+  IpiIgcSetup t;
+  ImageCoordinate ic(100, 700);
+  boost::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
+  blitz::Array<double, 1> r = t.igc->collinearity_residual(*gc, ic);
+  BOOST_CHECK_SMALL(r(0), 1e-3);
+  BOOST_CHECK_SMALL(r(1), 1e-3);
+  r = t.igc->collinearity_residual(*gc, ImageCoordinate(100, 705));
+  BOOST_CHECK_SMALL(r(0), 1e-3);
+  BOOST_CHECK_CLOSE(r(1), -5.0, 1e-2);
+}
+
+BOOST_AUTO_TEST_CASE(jacobians)
+{
+  IpiIgcSetup t;
+  t.cam->fit_line_pitch(false);
+  t.cam->fit_sample_pitch(false);
+  t.cam->fit_principal_point_line(false);
+  t.cam->fit_principal_point_sample(false);
+  t.cam->fit_epsilon(true);
+  t.cam->fit_beta(true);
+  t.cam->fit_delta(true);
+  t.cam->fit_focal_length(true);
+  t.cam->add_identity_gradient();
+  ImageCoordinate ic(100, 700);
+  boost::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
+  blitz::Array<double, 1> p0(t.cam->parameter_subset());
+  int np = p0.rows();
+  BOOST_REQUIRE_EQUAL(np, 4);
+  // Step sizes for each camera parameter (angles in radians, focal length mm)
+  // The image coordinate comes from an iterative solve for the time, so the
+  // steps can't be tiny or we only measure the solver noise.
+  double eps[] = {1e-4, 1e-4, 1e-4, 0.1};
+
+  // Jacobian of the image coordinate with respect to parameters
+  blitz::Array<double, 2> jac = t.igc->image_coordinate_jac_parm(*gc);
+  BOOST_REQUIRE_EQUAL(jac.rows(), 2);
+  BOOST_REQUIRE_EQUAL(jac.cols(), np);
+  ImageCoordinate ic0 = t.igc->image_coordinate(*gc);
+  for(int i = 0; i < np; ++i) {
+    blitz::Array<double, 1> p(p0.copy());
+    p(i) += eps[i];
+    t.cam->parameter_subset(p);
+    ImageCoordinate icp = t.igc->image_coordinate(*gc);
+    p(i) -= 2 * eps[i];
+    t.cam->parameter_subset(p);
+    ImageCoordinate icm = t.igc->image_coordinate(*gc);
+    t.cam->parameter_subset(p0);
+    double fdl = (icp.line - icm.line) / (2 * eps[i]);
+    double fds = (icp.sample - icm.sample) / (2 * eps[i]);
+    double scale = std::max(fabs(jac(0, i)), fabs(jac(1, i)));
+    BOOST_CHECK_SMALL(jac(0, i) - fdl, 1e-2 * scale + 0.05);
+    // For the first two (rotations about axes along and across the line
+    // direction) the sample derivative is small and disagrees with the finite
+    // difference by about 10%, see the expected failure test below. Allow
+    // for it here so the rest of the Jacobian is still checked.
+    double stol = (i < 2 ? 0.15 : 1e-2) * scale + 0.05;
+    BOOST_CHECK_SMALL(jac(1, i) - fds, stol);
+  }
+
+  // Setting parameters drops the gradient, so restore it.
+  t.cam->add_identity_gradient();
+  // Jacobian of the collinearity residual. Parameter columns, then x,y,z
+  blitz::Array<double, 2> cjac = t.igc->collinearity_residual_jacobian(*gc, ic);
+  BOOST_REQUIRE_EQUAL(cjac.cols(), np + 3);
+  blitz::Array<double, 1> r0 = t.igc->collinearity_residual(*gc, ic);
+  for(int i = 0; i < np; ++i) {
+    blitz::Array<double, 1> p(p0.copy());
+    p(i) += eps[i];
+    t.cam->parameter_subset(p);
+    blitz::Array<double, 1> rp = t.igc->collinearity_residual(*gc, ic);
+    p(i) -= 2 * eps[i];
+    t.cam->parameter_subset(p);
+    blitz::Array<double, 1> rm = t.igc->collinearity_residual(*gc, ic);
+    t.cam->parameter_subset(p0);
+    double scale = std::max(fabs(cjac(0, i)), fabs(cjac(1, i)));
+    for(int j = 0; j < 2; ++j)
+      BOOST_CHECK_SMALL(cjac(j, i) - (rp(j) - rm(j)) / (2 * eps[i]),
+                        1e-3 * scale + 1e-4);
+  }
+  boost::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
+  for(int i = 0; i < 3; ++i) {
+    boost::array<double, 3> pp = cf->position, pm = cf->position;
+    double h = 1.0;
+    pp[i] += h;
+    pm[i] -= h;
+    blitz::Array<double, 1> rp =
+        t.igc->collinearity_residual(Ecr(pp[0], pp[1], pp[2]), ic);
+    blitz::Array<double, 1> rm =
+        t.igc->collinearity_residual(Ecr(pm[0], pm[1], pm[2]), ic);
+    double scale = std::max(fabs(cjac(0, np + i)), fabs(cjac(1, np + i)));
+    for(int j = 0; j < 2; ++j)
+      BOOST_CHECK_SMALL(cjac(j, np + i) - (rp(j) - rm(j)) / (2 * h),
+                        1e-3 * scale + 1e-8);
+  }
+}
+
+// The derivative of the sample with respect to the pointing angles about the
+// line direction axes is about 10% different than the finite difference
+// (509 vs 457 per radian for beta). The difference is about 2% of the line
+// derivative, so it looks like the effect of the time shift on the sample
+// (e.g. through Earth rotation) is missing from the derivative. Needs
+// investigation, left as an expected failure.
+BOOST_AUTO_TEST_CASE(jacobian_sample_time_coupling,
+                     *boost::unit_test::expected_failures(2))
+{
+  IpiIgcSetup t;
+  t.cam->fit_line_pitch(false);
+  t.cam->fit_sample_pitch(false);
+  t.cam->fit_principal_point_line(false);
+  t.cam->fit_principal_point_sample(false);
+  t.cam->fit_epsilon(true);
+  t.cam->fit_beta(true);
+  t.cam->fit_delta(false);
+  t.cam->fit_focal_length(false);
+  t.cam->add_identity_gradient();
+  boost::shared_ptr<GroundCoordinate> gc =
+      t.igc->ground_coordinate(ImageCoordinate(100, 700));
+  blitz::Array<double, 2> jac = t.igc->image_coordinate_jac_parm(*gc);
+  blitz::Array<double, 1> p0(t.cam->parameter_subset());
+  BOOST_REQUIRE_EQUAL(p0.rows(), 2);
+  for(int i = 0; i < 2; ++i) {
+    blitz::Array<double, 1> p(p0.copy());
+    double eps = 1e-4;
+    p(i) += eps;
+    t.cam->parameter_subset(p);
+    ImageCoordinate icp = t.igc->image_coordinate(*gc);
+    p(i) -= 2 * eps;
+    t.cam->parameter_subset(p);
+    ImageCoordinate icm = t.igc->image_coordinate(*gc);
+    t.cam->parameter_subset(p0);
+    double fds = (icp.sample - icm.sample) / (2 * eps);
+    BOOST_CHECK_SMALL(jac(1, i) - fds, 1e-2 * fabs(fds));
+  }
 }
 
 BOOST_AUTO_TEST_CASE(timing_test)

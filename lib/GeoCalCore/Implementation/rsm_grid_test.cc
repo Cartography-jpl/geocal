@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "rsm_grid.h"
 #include "rsm_fixture.h"
+#include "local_rectangular_coordinate.h"
 using namespace GeoCal;
 using namespace blitz;
 
@@ -59,6 +60,348 @@ BOOST_AUTO_TEST_CASE(serialize)
                                             gp.height_reference_surface());
   BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-4);
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-2);
+}
+
+BOOST_AUTO_TEST_CASE(grid_nodes_and_interior)
+{
+  RsmGrid& r = *rg_from_rpc;
+  // At grid nodes the interpolation returns the value from the Igc
+  for(int i : {3, 10, 25})
+    for(int j : {4, 20})
+      for(int k : {0, 2, 3}) {
+        double x = r.x_start() + r.x_delta() * i;
+        double y = r.y_start() + r.y_delta() * j;
+        double z = r.z_start() + r.z_delta() * k;
+        ImageCoordinate ic = r.image_coordinate(x, y, z);
+        ImageCoordinate icr = rpc.image_coordinate(Geodetic(y, x, z));
+        BOOST_CHECK_SMALL(ic.line - icr.line, 1e-2);
+        BOOST_CHECK_SMALL(ic.sample - icr.sample, 1e-2);
+        BOOST_CHECK_SMALL(ic.line - r.line_grid()(i, j, k), 1e-6);
+        BOOST_CHECK_SMALL(ic.sample - r.sample_grid()(i, j, k), 1e-6);
+      }
+  // Between nodes agree with the RPC to well under a pixel
+  for(double fi : {3.3, 12.7, 30.1})
+    for(double fj : {5.5, 21.2}) {
+      double x = r.x_start() + r.x_delta() * fi;
+      double y = r.y_start() + r.y_delta() * fj;
+      double z = r.z_start() + r.z_delta() * 1.4;
+      ImageCoordinate ic = r.image_coordinate(x, y, z);
+      ImageCoordinate icr = rpc.image_coordinate(Geodetic(y, x, z));
+      BOOST_CHECK_SMALL(ic.line - icr.line, 0.2);
+      BOOST_CHECK_SMALL(ic.sample - icr.sample, 0.2);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(out_of_range)
+{
+  RsmGrid& r = *rg_from_rpc;
+  double x0 = r.x_start() + r.x_delta() * 5;
+  double y0 = r.y_start() + r.y_delta() * 5;
+  double z0 = r.z_start() + r.z_delta() * 1;
+  // Outside the grid is NaN unless we ask for extrapolation
+  ImageCoordinate ic =
+      r.image_coordinate(r.x_start() - 5 * r.x_delta(), y0, z0);
+  BOOST_CHECK(std::isnan(ic.line));
+  BOOST_CHECK(std::isnan(ic.sample));
+  ic = r.image_coordinate(x0, r.y_start() + 100 * r.y_delta(), z0);
+  BOOST_CHECK(std::isnan(ic.line));
+  ic = r.image_coordinate(x0, y0, r.z_start() - 5 * r.z_delta());
+  BOOST_CHECK(std::isnan(ic.line));
+  ic = r.image_coordinate(x0, y0, r.z_start() + 50 * r.z_delta());
+  BOOST_CHECK(std::isnan(ic.line));
+  // Extrapolating clamps to the edge of the grid
+  ImageCoordinate ic1 =
+      r.image_coordinate(r.x_start() - 5 * r.x_delta(), y0, z0, true);
+  ImageCoordinate ic2 = r.image_coordinate(r.x_start(), y0, z0, true);
+  BOOST_CHECK(!std::isnan(ic1.line));
+  BOOST_CHECK_SMALL(ic1.line - ic2.line, 1e-8);
+  ImageCoordinate ic3 =
+      r.image_coordinate(x0, y0, r.z_start() + 50 * r.z_delta(), true);
+  BOOST_CHECK(!std::isnan(ic3.line));
+  ic3 = r.image_coordinate(x0, r.y_start() + 100 * r.y_delta(),
+                           r.z_start() - 50 * r.z_delta(), true);
+  BOOST_CHECK(!std::isnan(ic3.line));
+}
+
+BOOST_AUTO_TEST_CASE(array_image_coordinate)
+{
+  RsmGrid& r = *rg_from_rpc;
+  Array<double, 1> x1(3), y1(3), z1(3);
+  for(int i = 0; i < 3; ++i) {
+    x1(i) = r.x_start() + r.x_delta() * (5.5 + 3 * i);
+    y1(i) = r.y_start() + r.y_delta() * (6.5 + 2 * i);
+    z1(i) = r.z_start() + r.z_delta() * (0.5 + i * 0.7);
+  }
+  Array<double, 2> r1 = r.image_coordinate(x1, y1, z1);
+  Array<double, 2> x2(2, 3), y2(2, 3), z2(2, 3);
+  Array<double, 3> x3(2, 3, 2), y3(2, 3, 2), z3(2, 3, 2);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j) {
+      x2(i, j) = x1(j) + i * r.x_delta() * 0.3;
+      y2(i, j) = y1(j);
+      z2(i, j) = z1(j);
+      for(int k = 0; k < 2; ++k) {
+        x3(i, j, k) = x1(j);
+        y3(i, j, k) = y1(j) + k * r.y_delta() * 0.3;
+        z3(i, j, k) = z1(j) + i * r.z_delta() * 0.2;
+      }
+    }
+  Array<double, 3> r2 = r.image_coordinate(x2, y2, z2);
+  Array<double, 4> r3 = r.image_coordinate(x3, y3, z3, true);
+  for(int j = 0; j < 3; ++j) {
+    ImageCoordinate ic = r.image_coordinate(x1(j), y1(j), z1(j));
+    BOOST_CHECK_CLOSE(r1(0, j), ic.line, 1e-8);
+    BOOST_CHECK_CLOSE(r1(1, j), ic.sample, 1e-8);
+    for(int i = 0; i < 2; ++i) {
+      ImageCoordinate ic2 = r.image_coordinate(x2(i, j), y2(i, j), z2(i, j));
+      BOOST_CHECK_CLOSE(r2(0, i, j), ic2.line, 1e-8);
+      BOOST_CHECK_CLOSE(r2(1, i, j), ic2.sample, 1e-8);
+      for(int k = 0; k < 2; ++k) {
+        ImageCoordinate ic3 =
+            r.image_coordinate(x3(i, j, k), y3(i, j, k), z3(i, j, k), true);
+        BOOST_CHECK_CLOSE(r3(0, i, j, k), ic3.line, 1e-8);
+        BOOST_CHECK_CLOSE(r3(1, i, j, k), ic3.sample, 1e-8);
+      }
+    }
+  }
+  Array<double, 1> bad(2);
+  bad = 0;
+  BOOST_CHECK_THROW(r.image_coordinate(x1, y1, bad), Exception);
+  Array<double, 2> bad2(2, 2), bad2b(2, 3);
+  bad2 = 0;
+  bad2b = 0;
+  BOOST_CHECK_THROW(r.image_coordinate(x2, y2, bad2), Exception);
+  BOOST_CHECK_THROW(r.image_coordinate(bad2b, bad2b, bad2), Exception);
+  Array<double, 3> bad3(2, 3, 3);
+  bad3 = 0;
+  BOOST_CHECK_THROW(r.image_coordinate(x3, y3, bad3), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(jacobian_extrapolate)
+{
+  RsmGrid& r = *rg_from_rpc;
+  double x = r.x_start() + r.x_delta() * 10.3;
+  double y = r.y_start() + r.y_delta() * 11.4;
+  double z = r.z_start() + r.z_delta() * 1.5;
+  Array<double, 2> jac = r.image_coordinate_jacobian(x, y, z, true);
+  Array<double, 2> jac2 = r.image_coordinate_jacobian(x, y, z);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(jac, jac2, 1e-8);
+  // Finite difference, step is a fraction of a grid cell
+  double ex = r.x_delta() * 1e-3, ey = r.y_delta() * 1e-3,
+         ez = r.z_delta() * 1e-3;
+  ImageCoordinate xp = r.image_coordinate(x + ex, y, z);
+  ImageCoordinate xm = r.image_coordinate(x - ex, y, z);
+  ImageCoordinate yp = r.image_coordinate(x, y + ey, z);
+  ImageCoordinate ym = r.image_coordinate(x, y - ey, z);
+  ImageCoordinate zp = r.image_coordinate(x, y, z + ez);
+  ImageCoordinate zm = r.image_coordinate(x, y, z - ez);
+  BOOST_CHECK_CLOSE(jac(0, 0), (xp.line - xm.line) / (2 * ex), 1e-3);
+  BOOST_CHECK_CLOSE(jac(1, 0), (xp.sample - xm.sample) / (2 * ex), 1e-3);
+  BOOST_CHECK_CLOSE(jac(0, 1), (yp.line - ym.line) / (2 * ey), 1e-3);
+  BOOST_CHECK_CLOSE(jac(1, 1), (yp.sample - ym.sample) / (2 * ey), 1e-3);
+  BOOST_CHECK_CLOSE(jac(0, 2), (zp.line - zm.line) / (2 * ez), 1e-3);
+  BOOST_CHECK_CLOSE(jac(1, 2), (zp.sample - zm.sample) / (2 * ez), 1e-3);
+  // Extrapolating outside of the grid
+  Array<double, 2> jac3 =
+      r.image_coordinate_jacobian(r.x_start() - 3 * r.x_delta(), y, z, true);
+  BOOST_CHECK_EQUAL(jac3.rows(), 2);
+  BOOST_CHECK_EQUAL(jac3.cols(), 3);
+}
+
+BOOST_AUTO_TEST_CASE(extrapolate_directions)
+{
+  // Knock out the outer plane of the grid (NaN, as happens when the Igc
+  // fails there) and check that extrapolation fills it in by approximately
+  // the right value.
+  RsmGrid& r = *rg_from_rpc;
+  Array<double, 3> ln = r.line_grid();
+  Array<double, 3> smp = r.sample_grid();
+  Array<double, 3> ln0(ln.copy()), smp0(smp.copy());
+  int nx = ln.rows(), ny = ln.cols(), nz = ln.depth();
+  for(int j = 0; j < ny; ++j)
+    for(int k = 0; k < nz; ++k) {
+      ln(nx - 1, j, k) = std::numeric_limits<double>::quiet_NaN();
+      smp(nx - 1, j, k) = std::numeric_limits<double>::quiet_NaN();
+    }
+  r.extrapolate_x_direction();
+  for(int j = 0; j < ny; ++j)
+    for(int k = 0; k < nz; ++k) {
+      BOOST_CHECK(!std::isnan(ln(nx - 1, j, k)));
+      // Extrapolated values are only approximate, they are clamped
+      // near the edge of the valid line/sample range
+      BOOST_CHECK_SMALL(ln(nx - 1, j, k) - ln0(nx - 1, j, k), 100.0);
+      BOOST_CHECK_SMALL(smp(nx - 1, j, k) - smp0(nx - 1, j, k), 2000.0);
+    }
+  for(int i = 0; i < nx; ++i)
+    for(int k = 0; k < nz; ++k) {
+      ln(i, 0, k) = std::numeric_limits<double>::quiet_NaN();
+      smp(i, 0, k) = std::numeric_limits<double>::quiet_NaN();
+    }
+  r.extrapolate_y_direction();
+  for(int i = 0; i < nx; ++i)
+    for(int k = 0; k < nz; ++k) {
+      BOOST_CHECK(!std::isnan(ln(i, 0, k)));
+      BOOST_CHECK(!std::isnan(smp(i, 0, k)));
+    }
+  for(int i = 0; i < nx; ++i)
+    for(int j = 0; j < ny; ++j) {
+      ln(i, j, nz - 1) = std::numeric_limits<double>::quiet_NaN();
+      smp(i, j, nz - 1) = std::numeric_limits<double>::quiet_NaN();
+    }
+  r.extrapolate_z_direction();
+  for(int i = 0; i < nx; ++i)
+    for(int j = 0; j < ny; ++j) {
+      BOOST_CHECK(!std::isnan(ln(i, j, nz - 1)));
+      BOOST_CHECK(!std::isnan(smp(i, j, nz - 1)));
+    }
+}
+
+BOOST_AUTO_TEST_CASE(nan_in_grid_interpolation)
+{
+  // A NaN node makes the interpolation fall back to the other nodes
+  // rather than returning NaN everywhere near it.
+  RsmGrid& r = *rg_from_rpc;
+  Array<double, 3> ln = r.line_grid();
+  int i = 10, j = 12, k = 1;
+  double x = r.x_start() + r.x_delta() * (i + 0.5);
+  double y = r.y_start() + r.y_delta() * (j + 0.5);
+  double z = r.z_start() + r.z_delta() * (k + 0.5);
+  ImageCoordinate ic0 = r.image_coordinate(x, y, z);
+  ln(i + 2, j, k) = std::numeric_limits<double>::quiet_NaN();
+  ImageCoordinate ic1 = r.image_coordinate(x, y, z);
+  BOOST_CHECK(!std::isnan(ic1.line));
+  BOOST_CHECK_SMALL(ic1.line - ic0.line, 1.0);
+}
+
+BOOST_AUTO_TEST_CASE(fit_corr_test)
+{
+  // A grid of corrections to a polynomial that is a bit off. Adding the
+  // correction back gives the Igc.
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  RsmRationalPolynomial rp(1, 1, 1, 0, 0, 0, 1, 0);
+  rp.fit(*igc, *cconv, hmin, hmax, 0, rpc.line_offset * 2, 0,
+         rpc.sample_offset * 2);
+  RsmGrid g(20, 20, 4, false);
+  g.fit_corr(*igc, *cconv, rp);
+  BOOST_CHECK_EQUAL(g.min_line(), rp.min_line());
+  BOOST_CHECK_EQUAL(g.max_sample(), rp.max_sample());
+  BOOST_CHECK_CLOSE(g.min_x(), rp.min_x(), 1e-8);
+  double x = 0.5 * (rp.min_x() + rp.max_x());
+  double y = 0.5 * (rp.min_y() + rp.max_y());
+  double z = 0.5 * (rp.min_z() + rp.max_z());
+  ImageCoordinate ic_rp = rp.image_coordinate(x, y, z);
+  ImageCoordinate ic_corr = g.image_coordinate(x, y, z);
+  ImageCoordinate ic_igc = igc->image_coordinate(Geodetic(y, x, z));
+  BOOST_CHECK_SMALL(ic_rp.line + ic_corr.line - ic_igc.line, 0.1);
+  BOOST_CHECK_SMALL(ic_rp.sample + ic_corr.sample - ic_igc.sample, 0.1);
+}
+
+BOOST_AUTO_TEST_CASE(misc_accessors)
+{
+  RsmGrid& r = *rg_from_rpc;
+  BOOST_CHECK_EQUAL(r.number_x(0), 40);
+  BOOST_CHECK_EQUAL(r.number_y(0), 40);
+  BOOST_CHECK_EQUAL(r.number_z(), 4);
+  BOOST_CHECK_EQUAL(r.x_offset(0), 0);
+  BOOST_CHECK_THROW(r.fit_data(Array<double, 2>(1, 5), 0, 1, 0, 1), Exception);
+  double xg, yg;
+  r.initial_guess(100, 100, r.z_start() + r.z_delta(), xg, yg);
+  BOOST_CHECK(xg > r.min_x() && xg < r.max_x());
+  BOOST_CHECK(yg > r.min_y() && yg < r.max_y());
+  BOOST_CHECK(r.initial_guess_z(1, 1) > r.min_z());
+  BOOST_CHECK(r.initial_guess_z(1, 1) < r.max_z());
+  r.total_number_row_digit(8);
+  r.total_number_col_digit(9);
+  r.number_fractional_row_digit(2);
+  r.number_fractional_col_digit(3);
+  BOOST_CHECK_EQUAL(r.total_number_row_digit(), 8);
+  BOOST_CHECK_EQUAL(r.total_number_col_digit(), 9);
+  BOOST_CHECK_EQUAL(r.number_fractional_row_digit(), 2);
+  BOOST_CHECK_EQUAL(r.number_fractional_col_digit(), 3);
+  r.row_section_number(2);
+  r.col_section_number(3);
+  BOOST_CHECK_EQUAL(r.row_section_number(), 2);
+  BOOST_CHECK_EQUAL(r.col_section_number(), 3);
+  r.ignore_igc_error_in_fit(true);
+  BOOST_CHECK(r.ignore_igc_error_in_fit());
+  boost::shared_ptr<RsmBase> c = r.clone();
+  // clone gives an unfitted RsmGrid with the same shape and settings
+  boost::shared_ptr<RsmGrid> cg = boost::dynamic_pointer_cast<RsmGrid>(c);
+  BOOST_REQUIRE(cg);
+  BOOST_CHECK_EQUAL(cg->number_x(0), 40);
+  BOOST_CHECK_EQUAL(cg->number_z(), 4);
+  BOOST_CHECK_EQUAL(cg->total_number_row_digit(), 8);
+  BOOST_CHECK_EQUAL(cg->number_fractional_col_digit(), 3);
+  std::ostringstream os;
+  os << r;
+  BOOST_CHECK(os.str().find("Number x: 40") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(tre_details)
+{
+  RsmGrid& r = *rg_from_rpc;
+  r.image_identifier("grid_image");
+  r.row_section_number(1);
+  std::string t = r.tre_string();
+  boost::shared_ptr<RsmGrid> r2 = RsmGrid::read_tre_string(t);
+  BOOST_CHECK_EQUAL(r2->image_identifier(), "grid_image");
+  BOOST_CHECK_EQUAL(r2->number_x(0), r.number_x(0));
+  BOOST_CHECK_EQUAL(r2->number_y(0), r.number_y(0));
+  BOOST_CHECK_EQUAL(r2->number_z(), r.number_z());
+  BOOST_CHECK_CLOSE(r2->x_delta(), r.x_delta(), 1e-8);
+  BOOST_CHECK_CLOSE(r2->z_start(), r.z_start(), 1e-8);
+  // Values are held to the TRE's fixed number of fractional digits
+  BOOST_CHECK_SMALL(r2->line_grid()(7, 8, 2) - r.line_grid()(7, 8, 2), 0.01);
+  BOOST_CHECK_SMALL(r2->sample_grid()(7, 8, 2) - r.sample_grid()(7, 8, 2),
+                    0.01);
+  // NaN grid points survive the round trip
+  Array<double, 3> lg = r.line_grid();
+  Array<double, 3> sg = r.sample_grid();
+  lg(0, 0, 0) = std::numeric_limits<double>::quiet_NaN();
+  sg(0, 0, 0) = std::numeric_limits<double>::quiet_NaN();
+  boost::shared_ptr<RsmGrid> r3 = RsmGrid::read_tre_string(r.tre_string());
+  BOOST_CHECK(std::isnan(r3->line_grid()(0, 0, 0)));
+  BOOST_CHECK(std::isnan(r3->sample_grid()(0, 0, 0)));
+  BOOST_CHECK(!std::isnan(r3->line_grid()(1, 1, 1)));
+  // Bad TRE
+  BOOST_CHECK_THROW(RsmGrid::read_tre_string(t.substr(0, t.size() - 7)),
+                    Exception);
+  BOOST_CHECK_THROW(RsmGrid::read_tre_string(t + "xx"), Exception);
+  // Too large for a TRE
+  RsmGrid big(100, 100, 20);
+  BOOST_CHECK_THROW(big.tre_string(), Exception);
+  RsmGrid wide(1000, 2, 2);
+  BOOST_CHECK_THROW(wide.tre_string(), Exception);
+}
+
+// Suspected bug: RsmGrid::max_x/y/z are start + delta * number, but the last
+// grid node is at start + delta * (number - 1), and fit with a z range
+// uses the same off-by-one so z_delta isn't what set_z_range asked for.
+BOOST_AUTO_TEST_CASE(max_is_last_node, *boost::unit_test::expected_failures(1))
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  RsmRationalPolynomial rp(1, 1, 1, 0, 0, 0, 1, 0);
+  rp.fit(*igc, *cconv, hmin, hmax, 0, rpc.line_offset * 2, 0,
+         rpc.sample_offset * 2);
+  RsmGrid g(20, 20, 4, false);
+  g.fit_corr(*igc, *cconv, rp);
+  BOOST_CHECK_CLOSE(g.max_z(), rp.max_z(), 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(set_z_range_fit, *boost::unit_test::expected_failures(1))
+{
+  // With a z range given, the fit uses it rather than determining it
+  // (this is for LocalRcConverter, where z is not height)
+  boost::shared_ptr<LocalRcConverter> lconv =
+      boost::make_shared<LocalRcConverter>(
+          boost::make_shared<LocalRcParameter>(*igc));
+  RsmGrid g(20, 20, 4);
+  g.set_z_range(-500, 500);
+  g.fit(*igc, *lconv, 0, 0, 0, rpc.line_offset * 2, 0, rpc.sample_offset * 2);
+  BOOST_CHECK_CLOSE(g.z_start(), -500, 1e-8);
+  BOOST_CHECK_CLOSE(g.z_delta(), 1000.0 / 3, 1e-8);
 }
 
 BOOST_AUTO_TEST_CASE(problem_case)

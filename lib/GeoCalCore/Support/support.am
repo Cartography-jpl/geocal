@@ -119,6 +119,7 @@ SWIG_SRC_HDF5 += @swigsrc@/hdf_file_wrap.cc
 geocalswiginc_HEADERS += @srcsupport@/hdf_file.i
 # Test files
 EXTRA_DIST += @srcsupport@/unit_test_support.h
+EXTRA_DIST += @srcsupport@/derivative_test_support.h
 EXTRA_DIST += @srcsupport@/global_fixture.h
 geocal_test_all_SOURCES += @srcsupport@/global_fixture.cc
 geocal_test_all_SOURCES += @srcsupport@/global_fixture_default.cc

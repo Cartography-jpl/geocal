@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "auto_derivative.h"
+#include "derivative_test_support.h"
+#include <boost/lexical_cast.hpp>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -156,6 +158,451 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_CLOSE(xr->value(), x->value(), 1e-8);
   BOOST_CHECK_EQUAL(xr->number_variable(), x->number_variable());
   BOOST_CHECK_MATRIX_CLOSE(xr->gradient(), x->gradient());
+}
+
+typedef AutoDerivative<double> AD;
+typedef std::vector<AD> ADV;
+
+BOOST_AUTO_TEST_CASE(operators_vs_finite_difference)
+{
+  // Each operator, with variable and constant (double) arguments, at
+  // several points, against a finite difference. check_derivative returns
+  // the largest derivative, to make sure we aren't testing something flat.
+  for(double x : {0.7, 2.3, -1.9})
+    for(double y : {1.1, -3.4, 0.45}) {
+      std::vector<double> p;
+      p.push_back(x);
+      p.push_back(y);
+      BOOST_CHECK(check_derivative([](const ADV& v) { return v[0] + v[1]; }, p,
+                                   1e-6, 1e-6, "x+y") > 0.5);
+      BOOST_CHECK(check_derivative([](const ADV& v) { return v[0] - v[1]; }, p,
+                                   1e-6, 1e-6, "x-y") > 0.5);
+      BOOST_CHECK(check_derivative([](const ADV& v) { return v[0] * v[1]; }, p,
+                                   1e-6, 1e-6, "x*y") > 0.4);
+      BOOST_CHECK(check_derivative([](const ADV& v) { return v[0] / v[1]; }, p,
+                                   1e-6, 1e-6, "x/y") > 0.1);
+      check_derivative([](const ADV& v) { return -v[0] * v[1]; }, p, 1e-6, 1e-6,
+                       "-x*y");
+      check_derivative([](const ADV& v) { return +v[0] * v[1]; }, p, 1e-6, 1e-6,
+                       "+x*y");
+      // Scalar (double) on either side
+      check_derivative([](const ADV& v) { return v[0] + 2.5; }, p, 1e-6, 1e-6,
+                       "x+c");
+      check_derivative([](const ADV& v) { return 2.5 + v[0]; }, p, 1e-6, 1e-6,
+                       "c+x");
+      check_derivative([](const ADV& v) { return v[0] - 2.5; }, p, 1e-6, 1e-6,
+                       "x-c");
+      check_derivative([](const ADV& v) { return 2.5 - v[0]; }, p, 1e-6, 1e-6,
+                       "c-x");
+      check_derivative([](const ADV& v) { return v[0] * 2.5; }, p, 1e-6, 1e-6,
+                       "x*c");
+      check_derivative([](const ADV& v) { return 2.5 * v[0]; }, p, 1e-6, 1e-6,
+                       "c*x");
+      check_derivative([](const ADV& v) { return v[0] / 2.5; }, p, 1e-6, 1e-6,
+                       "x/c");
+      check_derivative([](const ADV& v) { return 2.5 / v[0]; }, p, 1e-6, 1e-6,
+                       "c/x");
+      // Compound assignment
+      check_derivative(
+          [](const ADV& v) {
+            AD r = v[0];
+            r += v[1];
+            r *= v[0];
+            r -= v[1] * v[1];
+            r /= (v[1] * v[1] + 1.0);
+            return r;
+          },
+          p, 1e-6, 1e-6, "compound AD");
+      check_derivative(
+          [](const ADV& v) {
+            AD r = v[0] * v[1];
+            r += 3.0;
+            r -= 0.5;
+            r *= 4.0;
+            r /= 8.0;
+            return r;
+          },
+          p, 1e-6, 1e-6, "compound double");
+      // Longer expression, using the pieces together
+      check_derivative(
+          [](const ADV& v) {
+            return (v[0] * v[0] + v[1]) / (1.0 + v[0] * v[0] * v[1] * v[1]) -
+                   2.0 / (3.0 + v[1] * v[1]);
+          },
+          p, 1e-6, 1e-6, "expression");
+    }
+}
+
+BOOST_AUTO_TEST_CASE(math_vs_finite_difference)
+{
+  typedef std::function<AD(const AD&)> F1;
+  struct Case {
+    const char* name;
+    F1 f;
+    std::vector<double> x;
+  };
+  std::vector<Case> cases = {
+      {"sqrt", [](const AD& x) { return std::sqrt(x); }, {0.2, 1.0, 7.5}},
+      {"exp", [](const AD& x) { return std::exp(x); }, {-2.0, 0.3, 1.7}},
+      {"log", [](const AD& x) { return std::log(x); }, {0.2, 1.0, 7.5}},
+      {"log10", [](const AD& x) { return std::log10(x); }, {0.2, 1.0, 7.5}},
+      {"sin", [](const AD& x) { return std::sin(x); }, {-2.0, 0.3, 1.7, 40.0}},
+      {"cos", [](const AD& x) { return std::cos(x); }, {-2.0, 0.3, 1.7, 40.0}},
+      {"tan", [](const AD& x) { return std::tan(x); }, {-1.2, 0.3, 1.0}},
+      {"asin", [](const AD& x) { return std::asin(x); }, {-0.9, 0.0, 0.4}},
+      {"acos", [](const AD& x) { return std::acos(x); }, {-0.9, 0.0, 0.4}},
+      {"atan", [](const AD& x) { return std::atan(x); }, {-5.0, 0.0, 0.4, 20}},
+      {"pow(x, 2.5)",
+       [](const AD& x) { return std::pow(x, 2.5); },
+       {0.3, 1.0, 4.2}},
+      {"pow(x, -1)",
+       [](const AD& x) { return std::pow(x, -1.0); },
+       {0.3, 1.0, 4.2}},
+      {"pow(2.5, x)",
+       [](const AD& x) { return std::pow(2.5, x); },
+       {-1.3, 0.0, 2.2}},
+      {"pow2", [](const AD& x) { return blitz::pow2(x); }, {-1.3, 0.0, 2.2}},
+      {"composite",
+       [](const AD& x) {
+         return std::sin(std::exp(x) / (1.0 + x * x)) * std::sqrt(1.0 + x * x);
+       },
+       {-0.8, 0.1, 0.9}}};
+  for(auto& c : cases)
+    for(double x : c.x) {
+      double scale = check_derivative(c.f, x, 1e-6, 1e-6,
+                                      std::string(c.name) + " at " +
+                                          boost::lexical_cast<std::string>(x));
+      // Make sure we aren't testing a function that is flat here (pow2
+      // has zero derivative at 0)
+      if(x != 0.0)
+        BOOST_CHECK_MESSAGE(scale > 1e-3, c.name << " derivative too small");
+    }
+  // Functions of 2 arguments, derivative with respect to each
+  for(double y : {-2.0, 0.5, 3.0})
+    for(double x : {-1.5, 0.7, 2.0}) {
+      std::vector<double> p;
+      p.push_back(y);
+      p.push_back(x);
+      BOOST_CHECK(
+          check_derivative([](const ADV& v) { return std::atan2(v[0], v[1]); },
+                           p, 1e-6, 1e-6, "atan2") > 0.01);
+      check_derivative(
+          [](const ADV& v) {
+            return std::atan2(v[0] * v[1], 1.0 + v[0] * v[0]);
+          },
+          p, 1e-6, 1e-6, "atan2 composite");
+    }
+}
+
+BOOST_AUTO_TEST_CASE(math_values)
+{
+  // Quadrant handling of atan2, which finite difference doesn't check
+  BOOST_CHECK_CLOSE(std::atan2(AD(1.0, 0, 2), AD(-1.0, 1, 2)).value(),
+                    3 * M_PI / 4, 1e-8);
+  BOOST_CHECK_CLOSE(std::atan2(AD(-1.0, 0, 2), AD(-1.0, 1, 2)).value(),
+                    -3 * M_PI / 4, 1e-8);
+  // Exact values from known identities
+  BOOST_CHECK_CLOSE(std::sqrt(AD(2.25, 0, 1)).value(), 1.5, 1e-10);
+  BOOST_CHECK_CLOSE(std::exp(AD(1.0, 0, 1)).value(), M_E, 1e-10);
+  BOOST_CHECK_CLOSE(std::log(AD(M_E, 0, 1)).value(), 1.0, 1e-10);
+  BOOST_CHECK_CLOSE(std::log10(AD(1000.0, 0, 1)).value(), 3.0, 1e-10);
+  BOOST_CHECK_CLOSE(std::asin(AD(1.0, 0, 1)).value(), M_PI / 2, 1e-10);
+  BOOST_CHECK_CLOSE(std::acos(AD(-1.0, 0, 1)).value(), M_PI, 1e-10);
+  BOOST_CHECK_CLOSE(std::atan(AD(1.0, 0, 1)).value(), M_PI / 4, 1e-10);
+  BOOST_CHECK_CLOSE(std::pow(AD(3.0, 0, 1), 3.0).value(), 27.0, 1e-10);
+  BOOST_CHECK_CLOSE(std::pow(2.0, AD(10.0, 0, 1)).value(), 1024.0, 1e-10);
+  BOOST_CHECK_CLOSE(blitz::pow2(AD(-3.0, 0, 1)).value(), 9.0, 1e-10);
+  // Domain errors
+  BOOST_CHECK_THROW(std::asin(AD(1.5, 0, 1)), Exception);
+  BOOST_CHECK_THROW(std::asin(AD(-1.5, 0, 1)), Exception);
+  BOOST_CHECK_THROW(std::acos(AD(1.5, 0, 1)), Exception);
+  BOOST_CHECK_THROW(std::acos(AD(-1.5, 0, 1)), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(constants)
+{
+  // Functions of constants (no gradient) give constants, with right value
+  AD c(0.4);
+  BOOST_CHECK(std::sqrt(c).is_constant());
+  BOOST_CHECK(std::exp(c).is_constant());
+  BOOST_CHECK(std::log(c).is_constant());
+  BOOST_CHECK(std::log10(c).is_constant());
+  BOOST_CHECK(std::sin(c).is_constant());
+  BOOST_CHECK(std::cos(c).is_constant());
+  BOOST_CHECK(std::tan(c).is_constant());
+  BOOST_CHECK(std::asin(c).is_constant());
+  BOOST_CHECK(std::acos(c).is_constant());
+  BOOST_CHECK(std::atan(c).is_constant());
+  BOOST_CHECK(std::atan2(c, AD(0.7)).is_constant());
+  BOOST_CHECK(std::pow(c, 3.0).is_constant());
+  BOOST_CHECK(std::pow(3.0, c).is_constant());
+  BOOST_CHECK(blitz::pow2(c).is_constant());
+  BOOST_CHECK_CLOSE(std::sqrt(c).value(), std::sqrt(0.4), 1e-10);
+  BOOST_CHECK_CLOSE(std::asin(c).value(), std::asin(0.4), 1e-10);
+  BOOST_CHECK_CLOSE(std::atan2(c, AD(0.7)).value(), std::atan2(0.4, 0.7),
+                    1e-10);
+  BOOST_CHECK_CLOSE(std::pow(c, 3.0).value(), 0.064, 1e-10);
+  // Arithmetic on constants stays constant
+  BOOST_CHECK((c * c + 2.0 - c / 3.0).is_constant());
+  // Mixing a constant and a variable gives a gradient only from the
+  // variable
+  AD x(2.0, 0, 2);
+  AD r = x * c + c;
+  BOOST_CHECK_EQUAL(r.number_variable(), 2);
+  BOOST_CHECK_CLOSE(r.gradient()(0), 0.4, 1e-10);
+  BOOST_CHECK_CLOSE(r.gradient()(1) + 1.0, 1.0, 1e-10);
+  r = c * x;
+  BOOST_CHECK_CLOSE(r.gradient()(0), 0.4, 1e-10);
+  r = c / x;
+  BOOST_CHECK_CLOSE(r.gradient()(0), -0.4 / 4.0, 1e-10);
+  r = c - x;
+  BOOST_CHECK_CLOSE(r.gradient()(0), -1.0, 1e-10);
+  r = c + x;
+  BOOST_CHECK_CLOSE(r.gradient()(0), 1.0, 1e-10);
+  AD q = c;
+  q += x;
+  BOOST_CHECK_CLOSE(q.gradient()(0), 1.0, 1e-10);
+  q = c;
+  q -= x;
+  BOOST_CHECK_CLOSE(q.gradient()(0), -1.0, 1e-10);
+  q = c;
+  q *= x;
+  BOOST_CHECK_CLOSE(q.gradient()(0), 0.4, 1e-10);
+  q = c;
+  q /= x;
+  BOOST_CHECK_CLOSE(q.gradient()(0), -0.4 / 4.0, 1e-10);
+}
+
+BOOST_AUTO_TEST_CASE(construct_and_compare)
+{
+  AD x(3.0, 1, 3);
+  BOOST_CHECK_EQUAL(x.number_variable(), 3);
+  BOOST_CHECK(!x.is_constant());
+  BOOST_CHECK_EQUAL(x.gradient()(0), 0.0);
+  BOOST_CHECK_EQUAL(x.gradient()(1), 1.0);
+  AD y(x.copy());
+  y.gradient()(0) = 5.0;
+  // copy is deep
+  BOOST_CHECK_EQUAL(x.gradient()(0), 0.0);
+  AD z(x);
+  z.gradient()(2) = 7.0;
+  BOOST_CHECK_EQUAL(x.gradient()(2), 0.0);
+  // Construct from value and gradient
+  blitz::Array<double, 1> g(2);
+  g = 1.5, 2.5;
+  AD w(4.0, g);
+  BOOST_CHECK_EQUAL(w.number_variable(), 2);
+  BOOST_CHECK_EQUAL(w.gradient()(1), 2.5);
+  // Comparison is of the value only
+  BOOST_CHECK(x < AD(4.0));
+  BOOST_CHECK(x < 4.0);
+  BOOST_CHECK(!(x < 3.0));
+  BOOST_CHECK(x == 3.0);
+  BOOST_CHECK(x == AD(3.0, 0, 1));
+  BOOST_CHECK(!(x == 4.0));
+  // Assignment with the same and different number of variables
+  AD a(1.0, 0, 3);
+  a = x;
+  BOOST_CHECK_EQUAL(a.gradient()(1), 1.0);
+  AD b(1.0, 0, 2);
+  b = x;
+  BOOST_CHECK_EQUAL(b.number_variable(), 3);
+  b = AD(2.0);
+  BOOST_CHECK(b.is_constant());
+  // Value is writeable
+  b.value() = 9.0;
+  BOOST_CHECK_EQUAL(b.value(), 9.0);
+  // print
+  std::ostringstream os;
+  os << x;
+  BOOST_CHECK(os.str().find("AutoDerivative") != std::string::npos);
+  BOOST_CHECK(os.str().find("Value: 3") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(auto_derivative_ref)
+{
+  double v = 3.0;
+  blitz::Array<double, 1> grad(2);
+  grad = 1.0, 2.0;
+  AutoDerivativeRef<double> ref(v, grad);
+  BOOST_CHECK_EQUAL(ref.value(), 3.0);
+  BOOST_CHECK_EQUAL(ref.gradient()(1), 2.0);
+  // Converting to AutoDerivative is a copy
+  AD ad(ref);
+  ad.gradient()(0) = 10.0;
+  BOOST_CHECK_EQUAL(grad(0), 1.0);
+  // Arithmetic gives the usual AutoDerivative result
+  AutoDerivativeRef<double> ref2(v, grad);
+  AD s = ref + ref2;
+  BOOST_CHECK_EQUAL(s.value(), 6.0);
+  BOOST_CHECK_EQUAL(s.gradient()(1), 4.0);
+  AD d = ref - ref2;
+  BOOST_CHECK_EQUAL(d.value(), 0.0);
+  BOOST_CHECK_EQUAL(d.gradient()(0), 0.0);
+  AD m = ref * ref2;
+  BOOST_CHECK_EQUAL(m.value(), 9.0);
+  BOOST_CHECK_EQUAL(m.gradient()(1), 12.0);
+  AD q = ref / ref2;
+  BOOST_CHECK_EQUAL(q.value(), 1.0);
+  BOOST_CHECK_SMALL(q.gradient()(1), 1e-14);
+  AD n = -ref;
+  BOOST_CHECK_EQUAL(n.value(), -3.0);
+  BOOST_CHECK_EQUAL(n.gradient()(0), -1.0);
+  AD pl = +ref;
+  BOOST_CHECK_EQUAL(pl.value(), 3.0);
+  AD r1 = ref + 1.0, r2 = ref - 1.0, r3 = ref * 2.0, r4 = ref / 2.0;
+  BOOST_CHECK_EQUAL(r1.value(), 4.0);
+  BOOST_CHECK_EQUAL(r2.value(), 2.0);
+  BOOST_CHECK_EQUAL(r3.gradient()(1), 4.0);
+  BOOST_CHECK_EQUAL(r4.gradient()(1), 1.0);
+  AD l1 = 1.0 + ref, l2 = 1.0 - ref, l3 = 2.0 * ref, l4 = 6.0 / ref;
+  BOOST_CHECK_EQUAL(l1.value(), 4.0);
+  BOOST_CHECK_EQUAL(l2.value(), -2.0);
+  BOOST_CHECK_EQUAL(l2.gradient()(1), -2.0);
+  BOOST_CHECK_EQUAL(l3.gradient()(1), 4.0);
+  BOOST_CHECK_EQUAL(l4.value(), 2.0);
+  BOOST_CHECK_CLOSE(l4.gradient()(1), -6.0 * 2.0 / 9.0, 1e-10);
+  // Assignment writes through to the referenced value and gradient
+  AD src(5.0, 1, 2);
+  ref = src;
+  BOOST_CHECK_EQUAL(v, 5.0);
+  BOOST_CHECK_EQUAL(grad(0), 0.0);
+  BOOST_CHECK_EQUAL(grad(1), 1.0);
+  // Assigning a constant zeros the gradient
+  ref = AD(7.0);
+  BOOST_CHECK_EQUAL(v, 7.0);
+  BOOST_CHECK_EQUAL(grad(1), 0.0);
+  // Assign from another ref
+  double v3 = 11.0;
+  blitz::Array<double, 1> g3(2);
+  g3 = 3.0, 4.0;
+  AutoDerivativeRef<double> ref3(v3, g3);
+  ref = ref3;
+  BOOST_CHECK_EQUAL(v, 11.0);
+  BOOST_CHECK_EQUAL(grad(1), 4.0);
+  // Wrong number of variables is an error
+  BOOST_CHECK_THROW(ref = AD(1.0, 0, 3), Exception);
+  double v4 = 1.0;
+  blitz::Array<double, 1> g4(3);
+  g4 = 0.0;
+  AutoDerivativeRef<double> ref4(v4, g4);
+  BOOST_CHECK_THROW(ref = ref4, Exception);
+  // A ref with no gradient assigned to ref gives zero gradient
+  double v5 = 2.0;
+  AutoDerivativeRef<double> ref5(v5);
+  ref = ref5;
+  BOOST_CHECK_EQUAL(v, 2.0);
+  BOOST_CHECK_EQUAL(grad(1), 0.0);
+  std::ostringstream os;
+  os << ref;
+  BOOST_CHECK(!os.str().empty());
+}
+
+BOOST_AUTO_TEST_CASE(jacobian_functions)
+{
+  // jacobian() and auto_derivative() are inverses of each other, for each
+  // dimension of array.
+  blitz::Array<double, 1> v1(3);
+  v1 = 1, 2, 3;
+  blitz::Array<double, 2> j1(3, 2);
+  j1 = 1, 2, 3, 4, 5, 6;
+  blitz::Array<AD, 1> a1 = GeoCal::auto_derivative(v1, j1);
+  BOOST_CHECK_EQUAL(a1(2).value(), 3.0);
+  BOOST_CHECK_EQUAL(a1(2).gradient()(1), 6.0);
+  BOOST_CHECK_MATRIX_CLOSE(jacobian(a1), j1);
+  // no variables
+  blitz::Array<double, 2> jempty(3, 0);
+  blitz::Array<AD, 1> a1c = GeoCal::auto_derivative(v1, jempty);
+  BOOST_CHECK(a1c(0).is_constant());
+  BOOST_CHECK_EQUAL(jacobian(a1c).cols(), 0);
+  // Mixed constant and variable rows
+  a1(1) = AD(2.0);
+  blitz::Array<double, 2> jm = jacobian(a1);
+  BOOST_CHECK_EQUAL(jm(1, 0), 0.0);
+  BOOST_CHECK_EQUAL(jm(1, 1), 0.0);
+  BOOST_CHECK_EQUAL(jm(2, 1), 6.0);
+  // i_th variable version
+  blitz::Array<AD, 1> a1i = GeoCal::auto_derivative(v1, 2, 4);
+  blitz::Array<double, 2> j1i = jacobian(a1i);
+  BOOST_CHECK_EQUAL(j1i.cols(), 4);
+  BOOST_CHECK_EQUAL(j1i(0, 2), 1.0);
+  BOOST_CHECK_EQUAL(j1i(0, 1), 0.0);
+  // 2D
+  blitz::Array<double, 2> v2(2, 3);
+  v2 = 1, 2, 3, 4, 5, 6;
+  blitz::Array<double, 3> j2(2, 3, 2);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j)
+      for(int k = 0; k < 2; ++k)
+        j2(i, j, k) = 100 * i + 10 * j + k;
+  blitz::Array<AD, 2> a2 = GeoCal::auto_derivative(v2, j2);
+  BOOST_CHECK_EQUAL(a2(1, 2).value(), 6.0);
+  BOOST_CHECK_EQUAL(a2(1, 2).gradient()(1), 121.0);
+  BOOST_CHECK_MATRIX_CLOSE(jacobian(a2), j2);
+  a2(0, 0) = AD(0.0);
+  BOOST_CHECK_EQUAL(jacobian(a2)(0, 0, 1), 0.0);
+  blitz::Array<double, 3> j2e(2, 3, 0);
+  BOOST_CHECK(GeoCal::auto_derivative(v2, j2e)(0, 0).is_constant());
+  // 3D
+  blitz::Array<double, 3> v3(2, 2, 2);
+  v3 = 1, 2, 3, 4, 5, 6, 7, 8;
+  blitz::Array<double, 4> j3(2, 2, 2, 2);
+  j3 = 0;
+  j3(1, 1, 1, 0) = 9.0;
+  j3(0, 1, 0, 1) = 8.0;
+  blitz::Array<AD, 3> a3 = GeoCal::auto_derivative(v3, j3);
+  BOOST_CHECK_EQUAL(a3(1, 1, 1).value(), 8.0);
+  BOOST_CHECK_EQUAL(a3(1, 1, 1).gradient()(0), 9.0);
+  BOOST_CHECK_MATRIX_CLOSE(jacobian(a3), j3);
+  blitz::Array<double, 4> j3e(2, 2, 2, 0);
+  BOOST_CHECK(GeoCal::auto_derivative(v3, j3e)(0, 0, 0).is_constant());
+  a3(0, 0, 0) = AD(0.0);
+  BOOST_CHECK_EQUAL(jacobian(a3)(0, 0, 0, 0), 0.0);
+  // 4D, only the jacobian direction exists
+  blitz::Array<AD, 4> a4(2, 2, 2, 2);
+  a4 = AD(1.0, 0, 2);
+  a4(1, 1, 1, 1) = AD(2.0, 1, 2);
+  a4(0, 0, 0, 0) = AD(3.0);
+  blitz::Array<double, 5> j4 = jacobian(a4);
+  BOOST_CHECK_EQUAL(j4.extent(4), 2);
+  BOOST_CHECK_EQUAL(j4(1, 1, 1, 1, 1), 1.0);
+  BOOST_CHECK_EQUAL(j4(1, 1, 1, 1, 0), 0.0);
+  BOOST_CHECK_EQUAL(j4(0, 0, 0, 0, 0), 0.0);
+  BOOST_CHECK_EQUAL(j4(0, 1, 0, 0, 0), 1.0);
+  // 3D with no variables, all constant
+  blitz::Array<AD, 3> a3c(2, 2, 2);
+  a3c = AD(1.0);
+  BOOST_CHECK_EQUAL(jacobian(a3c).extent(3), 0);
+  blitz::Array<AD, 2> a2c(2, 2);
+  a2c = AD(1.0);
+  BOOST_CHECK_EQUAL(jacobian(a2c).extent(2), 0);
+  // value and auto_derivative functions applied to arrays
+  blitz::Array<double, 1> vv(a1.shape());
+  vv = blitz::value(a1);
+  BOOST_CHECK_EQUAL(vv(2), 3.0);
+  blitz::Array<AD, 1> ac(v1.shape());
+  ac = blitz::auto_derivative(v1);
+  BOOST_CHECK(ac(1).is_constant());
+  BOOST_CHECK_EQUAL(ac(1).value(), 2.0);
+}
+
+// Check that the finite difference helper really does catch a wrong
+// derivative. This function has the right value x * y, but the derivative
+// with respect to x is wrong. We expect exactly 1 failure, for that
+// derivative, and not for y.
+BOOST_AUTO_TEST_CASE(derivative_helper_detects_error,
+                     *boost::unit_test::expected_failures(1))
+{
+  std::vector<double> p;
+  p.push_back(2.0);
+  p.push_back(3.0);
+  check_derivative(
+      [](const ADV& v) {
+        blitz::Array<double, 1> g(2);
+        g = v[1].value() * 1.01, v[0].value();
+        return AD(v[0].value() * v[1].value(), g);
+      },
+      p, 1e-6, 1e-6, "deliberately wrong");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

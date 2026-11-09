@@ -29,9 +29,7 @@ not_runnable = {
 no_help_option: dict[str, str] = {}
 
 # Known broken programs
-broken = {
-    "tiepoint_to_error": "Python 2 code (print statement), a SyntaxError in Python 3",
-}
+broken: dict[str, str] = {}
 
 
 def all_programs():
@@ -79,11 +77,3 @@ def test_help(name):
     assert "Traceback" not in r.stderr, r.stderr
     assert r.returncode == 0, r.stderr
     assert "usage" in r.stdout.lower()
-
-
-# tiepoint_to_error is Python 2 only, so it can't even be compiled
-@pytest.mark.xfail(strict=True, reason=broken["tiepoint_to_error"])
-def test_help_tiepoint_to_error():
-    r = run_program("tiepoint_to_error", "--help")
-    assert "Traceback" not in r.stderr and "SyntaxError" not in r.stderr
-    assert r.returncode == 0

@@ -134,6 +134,9 @@ scripts `bin/findepend.py` and `bin/gen_geneplot_cmd.py` were removed.
 
 ## Other changes
 
+- The `tiepoint_to_error` program was Python 2 code (it could not even be
+  compiled). It has been ported to Python 3, and updated for the current
+  `TiePoint` API and matplotlib (`mlab.normpdf` and `normed` no longer exist).
 - Added `--enable-python-editable-mode` to configure (and
   `PYTHON_EDITABLE_MODE=t` for make) to install the pure python code as an
   editable pip install.

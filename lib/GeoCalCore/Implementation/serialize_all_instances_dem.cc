@@ -5,6 +5,7 @@
 #include "serialize_all_instances.h"
 #include "copernicus_dem.h"
 #include "did_datum.h"
+#include "geocal_datum.h"
 #include "geodetic.h"
 #include "landsat7_global.h"
 #include "landsat7_panchromatic.h"
@@ -16,6 +17,7 @@
 #include "trex_dem.h"
 #include "vicar_file.h"
 #include <boost/filesystem.hpp>
+#include <cstdlib>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -40,12 +42,25 @@ template<class D> void check_dem_height(const D& a, const D& b)
                     b.height_reference_surface(g), 1e-6);
 }
 
+// SrtmDem uses the small synthetic tile set in unit_test_data/srtm_synthetic.
+// Reading an archive creates a default SrtmDem() before filling it in, which
+// reads the directory from ELEV_ROOT, so we have to set that. This is called
+// before any use of the entry, as "available".
 bool have_srtm()
 {
-  return VicarFile::vicar_available() && works([]() {
-           SrtmDem d;
-           d.height_reference_surface(Geodetic(34.2, -118.03));
-         });
+  std::string dir = serialize_test_data_dir() + "srtm_synthetic";
+  setenv("ELEV_ROOT", dir.c_str(), 1);
+  return boost::filesystem::is_directory(dir);
+}
+
+void check_srtm_height(const SrtmDem& a, const SrtmDem& b)
+{
+  Geodetic g(34.5, -118.99985);
+  BOOST_CHECK_CLOSE(a.height_reference_surface(g),
+                    b.height_reference_surface(g), 1e-6);
+  // Known value, from the synthetic data (see make_tiles.py)
+  BOOST_CHECK_CLOSE(b.height_datum(g), 2001.58, 1e-6);
+  BOOST_CHECK_CLOSE(b.height_reference_surface(g), 2011.58, 1e-6);
 }
 
 bool have_trex()
@@ -108,8 +123,39 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
                           b.height_reference_surface(gp), 1e-8);
       });
   add_object<SrtmDem>(
-      t, "SrtmDem", []() { return boost::make_shared<SrtmDem>(); },
-      check_dem_height<SrtmDem>, have_srtm);
+      t, "SrtmDem",
+      []() {
+        return boost::make_shared<SrtmDem>(
+            serialize_test_data_dir() + "srtm_synthetic", true,
+            boost::shared_ptr<Datum>(new SimpleDatum(10.0)));
+      },
+      check_srtm_height, have_srtm);
+  add_object<SrtmDemData>(
+      t, "SrtmDemData",
+      []() {
+        return boost::make_shared<SrtmDemData>(serialize_test_data_dir() +
+                                               "srtm_synthetic");
+      },
+      [](const SrtmDemData& a, const SrtmDemData& b) {
+        BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
+        BOOST_CHECK_EQUAL(a.number_sample(), b.number_sample());
+        BOOST_CHECK_EQUAL(a(2, 3), b(2, 3));
+        // Known value, from the synthetic data (see make_tiles.py)
+        BOOST_CHECK_EQUAL(b(2, 3), 11005);
+      },
+      have_srtm);
+  add_object<SrtmLwmData>(
+      t, "SrtmLwmData",
+      []() {
+        return boost::make_shared<SrtmLwmData>(serialize_test_data_dir() +
+                                               "srtm_synthetic");
+      },
+      [](const SrtmLwmData& a, const SrtmLwmData& b) {
+        BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
+        BOOST_CHECK_EQUAL(a(100, 3), b(100, 3));
+        BOOST_CHECK_EQUAL(b(100, 3), 3);
+      },
+      have_srtm);
   add_object<TrexDem>(
       t, "TrexDem", []() { return boost::make_shared<TrexDem>(); },
       check_dem_height<TrexDem>, have_trex);

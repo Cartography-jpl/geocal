@@ -205,3 +205,14 @@ Found, not fixed:
 - Writing compressed VICAR (BASIC) through VicarRasterImage fails with RTL status -82 here.
 Not done: ibis_file (vicar_file lines 449-503), doughnut_average, material_detect, vicar_ogr, vicar_argument (TAE),
 MspiCamera camera_mode 1, AirMspiOrbit beyond nav data, DatumGeoid96 against real EGM96.
+
+## Checkpoint coverage (frenchpeas, 2026-11-09, develop_2_0 after the CartLab merge)
+C++ tests alone 84.1% (29,606 of 35,215 lines; target 1 met), with Python 86.3% (target 2 met). By area (C++ alone /
+both): Support 89.5/90.4, Interface 88.0/89.2, Implementation 86.2/88.4, CartLab 77.2/78.7, Mspi 63.5/65.7 (AirMSPI
+needs MSPI-Shared), swig_rules/lib 36.1/77.6 (Python-only headers). Serialization run by C++ tests: 242 of 284 (the
+rest are abstract bases or data-dependent: AirMspi, Landsat7, SRTM/TREX/Copernicus/Mola/Spice DEMs, DidDatum,
+TiledFile family). Python package 77.4% (target 80%). Bindings: 1,298 of 3,573 wrapped methods (36.3%), 358 of 392
+constructible classes constructed, 38 of 209 modules with none of their own methods called. C++ suite 1115 cases,
+1m28s; Python 1698 passed, 2m00s.
+Files over 50 lines below 50%: gdal_raster_image.{h,cc}, gdal_multi_band.cc, rpc_image.cc, hdf_file.{h,cc} (round 3
+in progress), air_mspi_*, landsat7_global, trex_dem (T2/data), python_lib_init.h (Python only).

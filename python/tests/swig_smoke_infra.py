@@ -37,7 +37,9 @@ class Entry:
         str(), unless that is a default object representation with an
         address, in which case only the type is compared.
     marks: pytest marks (e.g. the require_* skip markers)
-    bad_props: names of properties that legitimately raise on this object
+    bad_props: names of properties not read (they raise or crash for this
+        object, see the comments where the entry is defined)
+    read_props: False to read no properties at all
     use: function (obj, ctx) that calls a few methods, checking results
     """
 
@@ -46,6 +48,7 @@ class Entry:
     same: Callable[[Any, Any], bool] | None = None
     marks: tuple = ()
     bad_props: tuple = ()
+    read_props: bool = True
     use: Callable[[Any, Ctx], None] | None = None
     reason: str = ""
 

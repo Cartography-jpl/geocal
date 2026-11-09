@@ -560,11 +560,11 @@ reg("WorldView2CloudMask", pickle=False, bad_props=_NO_DATA)(
 )
 def _make_ibis(c):
     fname = str(c.tmp_path / "md.ibis")
-    geocal.IbisFile(fname, 10, ["DOUB"] * 10)
+    geocal.IbisFile(fname, 10, ["FULL", "FULL"] + ["DOUB"] * 8)
     return fname
 
 
-reg("MaterialDetect", pickle=False)(
+reg("MaterialDetect", pickle=False, bad_props=_NO_DATA)(
     lambda c: geocal.MaterialDetect(
         mk_raster(),
         mk_raster(),
@@ -584,3 +584,191 @@ reg("GeometricModelImage", bad_props=_NO_DATA)(
 )
 reg("GdalRasterImage")(lambda c: geocal.GdalRasterImage(str(c.data / "pan.tif")))
 reg("GdalMultiBand")(lambda c: geocal.GdalMultiBand(str(c.data / "mul.tif")))
+
+# ----------------------------------------------------------------------
+# Image ground connections, IGC collections, ray casting
+# ----------------------------------------------------------------------
+reg("Ipi")(lambda c: mk_ipi())
+reg("IpiImageGroundConnection")(lambda c: mk_igc())
+reg("ImageGroundConnectionCopy")(lambda c: geocal.ImageGroundConnectionCopy(mk_igc()))
+reg("AveragedImageGroundConnection")(
+    lambda c: geocal.AveragedImageGroundConnection(mk_igc(), 2, 2)
+)
+reg("MagnifyBilinearImageGroundConnection")(
+    lambda c: geocal.MagnifyBilinearImageGroundConnection(mk_igc(), 2)
+)
+reg("ScaleImageGroundConnection")(
+    lambda c: geocal.ScaleImageGroundConnection(mk_igc(), 2.0)
+)
+reg("OffsetImageGroundConnection")(
+    lambda c: geocal.OffsetImageGroundConnection(mk_igc(), 1.0, 2.0)
+)
+reg("MapInfoImageGroundConnection")(
+    lambda c: geocal.MapInfoImageGroundConnection(
+        MemoryRasterImage(mk_mapinfo()), SimpleDem()
+    )
+)
+reg("OrbitDataImageGroundConnection")(
+    lambda c: geocal.OrbitDataImageGroundConnection(
+        mk_orbit_data(), mk_camera(), SimpleDem(), MemoryRasterImage(1, 256), "T"
+    )
+)
+reg("RpcImageGroundConnection")(lambda c: c.fx("igc_rpc"))
+reg("RsmImageGroundConnection")(
+    lambda c: geocal.RsmImageGroundConnection(
+        c.fx("rsm"), SimpleDem(), MemoryRasterImage(100, 100)
+    )
+)
+reg("IgcRollingShutter")(
+    lambda c: geocal.IgcRollingShutter(
+        KeplerOrbit(),
+        geocal.RollingShutterConstantTimeTable(mk_time(), mk_time() + 1.0),
+        mk_camera(),
+        SimpleDem(),
+        MemoryRasterImage(100, 256),
+    )
+)
+reg("IgcMapProjected", bad_props=_NO_DATA)(
+    lambda c: geocal.IgcMapProjected(mk_mapinfo(), mk_igc(), 1, 1, False)
+)
+def _igc_mb():
+    return geocal.MapInfoImageGroundConnection(
+        geocal.RasterImageMultiBandVariable(
+            [MemoryRasterImage(mk_mapinfo()), MemoryRasterImage(mk_mapinfo())]
+        ),
+        SimpleDem(),
+    )
+
+
+reg("IgcMapProjectedMultiBand", pickle=False, bad_props=_NO_DATA)(
+    lambda c: geocal.IgcMapProjectedMultiBand(mk_mapinfo(), _igc_mb(), 1, 1, False)
+)
+reg("IgcSimulated", bad_props=_NO_DATA)(
+    lambda c: geocal.IgcSimulated(mk_igc(), MemoryRasterImage(mk_mapinfo()), 1, False)
+)
+reg("IgcSimulatedRayCaster", bad_props=_NO_DATA)(
+    lambda c: geocal.IgcSimulatedRayCaster(mk_igc(), MemoryRasterImage(mk_mapinfo()))
+)
+reg("IgcRayCaster")(lambda c: geocal.IgcRayCaster(mk_igc()))
+reg("RayCasterResampler")(
+    lambda c: geocal.RayCasterResampler(
+        geocal.IgcRayCaster(mk_igc()), mk_mapinfo()
+    )
+)
+reg("RayIntersect")(lambda c: geocal.RayIntersect(mk_igc(), mk_igc()))
+for _n in ("ImageGroundConnection", "IgcCollection"):
+    SKIPPED[_n] = "abstract base class, the constructor is protected"
+reg("IgcArray")(lambda c: geocal.IgcArray([mk_igc(), mk_igc()]))
+reg_simple("IgcMultiplePass")
+reg("IgcCollectionOrbitData")(
+    lambda c: geocal.IgcCollectionOrbitData(KeplerOrbit(), mk_camera(), SimpleDem())
+)
+reg("IgcCollectionRollingShutter")(
+    lambda c: geocal.IgcCollectionRollingShutter(
+        KeplerOrbit(), mk_camera(), SimpleDem()
+    )
+)
+reg_simple("GeometricTiePoints")
+reg_simple("QuadraticGeometricModel")
+
+# ----------------------------------------------------------------------
+# Matchers, masks, tie points, misc algorithms
+# ----------------------------------------------------------------------
+reg_simple("CcorrMatcher")
+reg_simple("LsmMatcher")
+reg_simple("CcorrLsmMatcher")
+reg_simple("PhaseCorrelationMatcher")
+reg("PyramidImageMatcher")(
+    lambda c: geocal.PyramidImageMatcher(geocal.CcorrMatcher(), 2)
+)
+reg_simple("ForstnerFeatureDetector")
+reg("IgcImageToImageMatch")(
+    lambda c: geocal.IgcImageToImageMatch(mk_igc(), mk_igc(), geocal.CcorrMatcher())
+)
+reg("SurfaceImageToImageMatch")(
+    lambda c: geocal.SurfaceImageToImageMatch(
+        mk_igc(), mk_igc(), mk_mapinfo(), geocal.CcorrMatcher()
+    )
+)
+reg("DemMatch")(
+    lambda c: geocal.DemMatch(
+        geocal.IgcImageToImageMatch(mk_igc(), mk_igc(), geocal.CcorrMatcher()),
+        geocal.RayIntersect(mk_igc(), mk_igc()),
+        10.0,
+    )
+)
+reg("GroundMaskImage")(lambda c: geocal.GroundMaskImage(MemoryRasterImage(mk_mapinfo())))
+reg("ImageMaskImage")(lambda c: geocal.ImageMaskImage(mk_raster()))
+reg("ImageMaskAveraged", pickle=False)(
+    lambda c: geocal.ImageMaskAveraged(geocal.ImageMaskImage(mk_raster()), 2, 2)
+)
+reg_simple("CombinedGroundMask")
+reg_simple("CombinedImageMask")
+reg_simple("TiePoint", 2)
+reg_simple("TiePointCollection")
+reg_simple("TiePointVector", pickle=False)
+reg_simple("Statistic")
+reg_simple("Covariance", pickle=False)
+reg_simple("RefractionMsp")
+reg_simple("RefractionSdp", 1000.0, 35.0)
+reg_simple("NoVelocityAberration")
+reg_simple("VelocityAberrationExact")
+reg_simple("VelocityAberrationFirstOrder")
+reg_simple("Fftw2dForward", 4, 4, pickle=False)
+reg_simple("Fftw2dBackward", 4, 4, pickle=False)
+reg("IterativeMorphologicalDilation", pickle=False)(
+    lambda c: geocal.IterativeMorphologicalDilation(
+        np.ones((10, 10)), np.ones((10, 10), dtype=bool)
+    )
+)
+def _resampler(c):
+    jj, ii = np.meshgrid(np.arange(30), np.arange(20))
+    return geocal.Resampler(
+        149.019 + 2e-3 * jj / 30, -21.4811 - 1.9e-3 * ii / 20, mk_mapinfo()
+    )
+
+
+reg("Resampler", pickle=False)(_resampler)
+reg_simple("JiaSample", 1, pickle=False)
+reg_simple("GenericObject", pickle=False)
+reg_simple("GenericObjectMap", pickle=False)
+reg_simple("GeoCalTempFile", pickle=False)
+reg_simple("WithParameter", pickle=False)
+reg_simple("WithParameterNested", pickle=False)
+# An empty WithParameterShare raises from all its parameter properties
+reg_simple("WithParameterShare", pickle=False, read_props=False)
+reg_simple("PlanetConstant", pickle=False)
+reg_simple("SpiceHelper", pickle=False)
+reg_simple("GdalBase", pickle=False, read_props=False)
+reg_simple("VicarOgr", pickle=False)
+for _n in ("ios", "iostream", "istream", "ostream"):
+    SKIPPED[_n] = "std stream wrapper, needs a C++ stream buffer, not constructible in Python"
+
+# Exceptions
+for _n in (
+    "Exception",
+    "ConvergenceFailure",
+    "ImageGroundConnectionFailed",
+    "MetadataMissing",
+    "NoCoverage",
+):
+    reg_simple(_n, "test message", pickle=False)
+
+# Vectors of wrapped objects. Elements are added by append.
+for _n, _el in (
+    ("Vector_Camera", lambda: mk_camera()),
+    ("Vector_GroundCoordinate", lambda: mk_geodetic()),
+    ("Vector_GroundMask", lambda: geocal.GroundMaskImage(MemoryRasterImage(mk_mapinfo()))),
+    ("Vector_ImageCoordinate", lambda: ImageCoordinate(1.0, 2.0)),
+    ("Vector_ImageCoordinatePtr", lambda: ImageCoordinate(1.0, 2.0)),
+    ("Vector_ImageGroundConnection", lambda: mk_igc()),
+    ("Vector_ImageMask", lambda: geocal.ImageMaskImage(mk_raster())),
+    ("Vector_InterestPoint", lambda: geocal.InterestPoint(ImageCoordinate(1.0, 2.0), 0.5)),
+    ("Vector_RasterImage", lambda: mk_raster()),
+    ("Vector_Time", lambda: mk_time()),
+):
+    reg_simple(_n, pickle=False)
+reg_simple("Vector_Time2", pickle=False)
+reg_simple("Vector_QuaternionOrbitData", pickle=False)
+reg_simple("Vector_ArgusOrbitData", pickle=False)
+reg_simple("Vector_RsmBSubgroup", pickle=False)

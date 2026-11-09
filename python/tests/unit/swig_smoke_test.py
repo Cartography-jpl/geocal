@@ -79,6 +79,8 @@ def test_pickle(name, ctx):
 def test_properties(name, ctx):
     e = TABLE[name]
     obj = e.make(ctx)
+    if not e.read_props:
+        return
     for p in property_names(type(obj)):
         if p in e.bad_props:
             continue

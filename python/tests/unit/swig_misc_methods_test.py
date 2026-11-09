@@ -103,8 +103,8 @@ def test_gdal_base_properties(unit_test_data):
     assert mi.number_x_pixel == f.map_info.number_x_pixel
     with pytest.raises(RuntimeError, match="Does not appear"):
         geocal.GdalBase.rpc.fget(f)
-    geocal.GdalBase.flush(f)
-    geocal.GdalBase.close(f)
+    f.flush()
+    f.close()
     assert geocal.GdalBase.is_closed.fget(f)
 
 

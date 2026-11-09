@@ -290,3 +290,9 @@ Bugs found, not fixed (xfail(strict) where an exception, avoided where a crash):
 13. Vector_X of shared_ptr types (Vector_GroundMask, Vector_ImageMask, ...) can't be built from Python, so
     Combined*Mask.mask_list_set unreachable.
 14. Geodetic360.longitude returns -160 for 200 degrees (only the printed form shows 200).
+
+## Final coverage (T7, frenchpeas, 2026-11-09, 746c4d66)
+C++ tests alone 88.2% (31,265 of 35,442), with Python 90.1%. Support 93.8/94.9, Interface 93.1/94.7, Implementation
+90.3/91.7, CartLab 81.4/82.3, Mspi 63.5/66.6, swig_rules/lib 38.5/82.8. Serialization 242 of 284. Python package
+82.1%. Bindings 2,470 of 3,573 methods (69.1%), 361 of 392 classes constructed. C++ 1,239 cases (31 expected
+failures), about 1m31s; Python 2,014 passed, 357 skipped, 19 xfailed, 3m52s. Recorded in the plan's §3.10 and §4.1.

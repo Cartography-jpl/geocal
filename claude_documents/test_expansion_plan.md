@@ -1,8 +1,10 @@
 # Test expansion plan (Phase T)
 
 **Date:** 2026-11-08. Coverage measured on frenchpeas (no MSP, ISIS or JPL `/raid` data).
-**Status:** In progress. T0 done (2026-11-08). T1 done on frenchpeas (2026-11-08): `script/coverage.sh` and
-`make coverage`; the rifle baseline is still to do. T3–T5 being written by subagents in worktrees (§10).
+**Status:** Done on frenchpeas except the maintainer steps (2026-11-09). T0, T1, T3, T4, T5 and T7 done; the
+frenchpeas measurement after them is §3.10 and the check against the targets is §4.1. Still to do: T2 decisions
+(`test_expansion_triage.md`), T6 (needs T2's production program list), and the rifle measurement (T1, T7). Work was
+split among subagents in worktrees (§10); their per-round notes are `test_expansion_notes.md`.
 **Where it fits:** Phase T comes before Phase 0 of `cpp_modernization_and_library_plan.md` (§5 there), and before
 anything else in that plan.
 
@@ -14,14 +16,16 @@ aim.
 
 Coverage today (line coverage, distinct executable lines; §3.1 says how it was measured):
 
-| What | Covered now | Target (§4) |
-|---|---|---|
-| C++ library (`lib/`, `swig_rules/lib/`), by the C++ tests alone | **57%** (19,158 of 33,481 lines) | ≥ 80% |
-| C++ library, C++ and Python tests together | **62%** (20,835 lines) | ≥ 85% |
-| Classes whose `serialize` is run by a C++ test | **61%** (174 of 284) | all, apart from abstract bases |
-| Python package `geocal` (vendored `docopt.py` excluded) | **59%** (4,571 of 7,720 statements); 66% without the ISIS/MSP/Mars modules that need software frenchpeas lacks | ≥ 80% |
-| Python bindings: wrapped C++ methods called from Python | **14%** (496 of 3,573); 79 of 396 classes ever constructed from Python | every class at least constructed, printed and pickled; ≥ 50% of methods |
-| Command-line programs in `python/bin` run by some test | **11 of 49** | all at least start (`--help`); production programs have a real run |
+| What | Before (2026-11-08) | After T3–T5 (2026-11-09, §3.10) | Target (§4) |
+|---|---|---|---|
+| C++ library (`lib/`, `swig_rules/lib/`), by the C++ tests alone | **57%** (19,158 of 33,481 lines) | **88.2%** (31,265 of 35,442) | ≥ 80% |
+| C++ library, C++ and Python tests together | **62%** (20,835 lines) | **90.1%** (31,932) | ≥ 85% |
+| Classes whose `serialize` is run by a C++ test | **61%** (174 of 284) | **242 of 284** (the rest abstract or need data) | all, apart from abstract bases |
+| Python package `geocal` (vendored `docopt.py` excluded) | **59%** (4,571 of 7,720 statements); 66% without the ISIS/MSP/Mars modules that need software frenchpeas lacks | **82.1%** (6,350 of 7,734) | ≥ 80% |
+| Python bindings: wrapped C++ methods called from Python | **14%** (496 of 3,573); 79 of 396 classes ever constructed from Python | **69.1%** (2,470 of 3,573); 361 of 392 constructed | every class at least constructed, printed and pickled; ≥ 50% of methods |
+| Command-line programs in `python/bin` run by some test | **11 of 49** | all 49 at least compile, 43 run `--help` | all at least start (`--help`); production programs have a real run |
+
+The rest of this section is the plan as written before the work; §3.10 and §4.1 have the result.
 
 What it takes, roughly: tests that run about 7,600 more C++ lines and 1,600 more Python statements, plus generic
 smoke tests for about 300 Python classes and 38 programs. That's about 200–300 new C++ test cases and 100–150 Python
@@ -233,6 +237,54 @@ pattern as `rsm_nitf_test` (CLAUDE.md gotcha 3). T1's rifle measurement shows wh
    `LD_LIBRARY_PATH` for the C++ tests only. The Python run must not set `LD_LIBRARY_PATH`: it breaks `vicarb` (the
    same `V2TOP` failure); the installed `_swig_wrap.so` already finds the coverage library first.
 
+### 3.10 After T3–T5 (T7, 2026-11-09, frenchpeas)
+
+`make coverage` on `develop_2_0` at 746c4d66 (all Phase T branches merged). Same method as §3.1. Coverage build
+times: C++ tests 20 min at `-O0`, Python tests 31 min at `-O0` (`-n 10`).
+
+| Area | Files | Files at 0% | Lines | C++ tests alone | C++ + Python | Before (C++ alone) |
+|---|---|---|---|---|---|---|
+| `lib/GeoCalCore/Support` | 54 | 4 | 3,065 | 93.8% | 94.9% | 71.5% |
+| `lib/GeoCalCore/Interface` | 96 | 1 | 7,158 | 93.1% | 94.7% | 60.8% |
+| `lib/GeoCalCore/Implementation` | 227 | 4 | 18,692 | 90.3% | 91.7% | 55.8% |
+| `lib/CartLab` | 52 | 2 | 4,394 | 81.4% | 82.3% | 52.7% |
+| `lib/Mspi` | 30 | 4 | 1,741 | 63.5% | 66.6% | 50.8% |
+| `lib/Oco3` | 2 | 0 | 13 | 69.2% | 76.9% | 69.2% |
+| `swig_rules/lib` | 9 | 4 | 379 | 38.5% | 82.8% | 36.1% |
+| **Total** | **470** | **19** | **35,442** | **88.2%** | **90.1%** | 57.2% |
+
+(The line total grew by about 2,000 because tests now compile code that wasn't built before, such as
+`rsm_rational_polynomial`, and files whose `HAVE_` guards were missing `geocal_config.h`.) Lines by file coverage, C++
+tests alone: 725 in files at 0%, 1,001 under 50%, 3,858 at 50–80%, 29,858 at 80% or more.
+
+The 19 files at 0% (C++ tests alone): AirMSPI (`air_mspi_igc{,_collection}.cc`, `air_mspi_l1b1.cc`,
+`air_mspi_time_table.cc`; need MSPI-Shared), Landsat 7 (`landsat7_global.cc`, `landsat7_panchromatic.cc`; need the
+mosaic), `mola_dem_file.cc`, `spice_dem.cc` (Mars data), `sdp_helper.h` (SDP toolkit), the four Python-only
+`swig_rules/lib` headers, and six files whose only code is serialization of abstract bases (`tiled_file.cc`,
+`functor.cc`, `{d,v}functor_with_derivative.cc`, `image_matcher.cc`, `raster_image_tiled_file.cc`).
+
+Serialization: 242 of 284 classes run by a C++ test. The 42 not run are abstract bases (`Camera`, `Dem`, `Datum`,
+`OrbitData`, `TimeTable`, `GenericObject`, the functors, `TiledFile*`, ...) and classes that need data frenchpeas
+lacks (AirMSPI, Landsat 7, SRTM, TREX, Copernicus, MOLA, SPICE DEMs, `DidDatum`). Their table entries exist
+(`serialize_all_instances_*.cc`) and run where the data is.
+
+Python package `geocal`: 82.1%. Bindings: 2,470 of 3,573 wrapped methods called (69.1%), 361 of 392 classes with a
+Python constructor constructed (the rest have protected constructors or need data; listed in
+`swig_smoke_table.py`), 16 of 209 modules with none of their own methods called (functors and GSL wrappers that can't
+be called from Python, and the data-dependent DEM and AirMSPI modules). Programs: `programs_help_test.py` runs
+`--help` for 43 programs and compiles the other 6 (VICAR/TAE tasks and `gen_geneplot_cmd.py`, which reads a file on
+import); `tiepoint_to_error` is Python 2 code, an xfail until T2 decides.
+
+**Test suites** (normal build, frenchpeas; the Phase 0 baseline):
+
+| Suite | Before | After |
+|---|---|---|
+| C++ (`geocal_test_all`) | 40 s | 1,239 cases (31 expected failures, 1 skipped), about 1 min 31 s |
+| Python (`pytest -n 10 tests`) | 217 passed, 118 skipped | 2,014 passed, 357 skipped, 19 xfailed, 3 min 52 s |
+
+The slowest C++ cases are the RSM fixture ones (1–4 s each); the slowest Python file is `dem_generate_test.py`
+(about 50 s, a shared fixture).
+
 ## 4. Targets (Phase T exit criteria)
 
 Measured on rifle with the coverage build (it has MSP, ISIS and the JPL data). Frenchpeas numbers are recorded too;
@@ -252,6 +304,23 @@ tests should run on both where possible (§6).
 8. **No unconditional skips left**: each is fixed, deleted, or turned into a conditional skip with a reason.
 9. **Runtime budgets**: normal build, C++ tests ≤ 2 minutes (40 s now); Python tests ≤ 10 minutes with `-n 10`.
    Slower tests get `long_test`.
+
+### 4.1 Status against the targets (frenchpeas, 2026-11-09)
+
+| # | Target | Result |
+|---|---|---|
+| 1 | C++ tests alone ≥ 80%, every area ≥ 75% | **Met overall** (88.2%). Areas below 75%: `lib/Mspi` 63.5% (AirMSPI needs MSPI-Shared; T2), `swig_rules/lib` 38.5% (Python-only headers, 82.8% with Python; T2 proposes accepting), `lib/Oco3` (13 lines) |
+| 2 | C++ and Python ≥ 85% | **Met** (90.1%) |
+| 3 | No file over 50 lines below 50% unless accepted | 8 files left, all proposed in T2 for acceptance: `air_mspi_igc{,_collection}.{h,cc}`, `air_mspi_l1b1.cc`, `landsat7_global.cc`, `trex_dem.{h,cc}`, `python_lib_init.h` |
+| 4 | Every serializable class round-trips | **Met on frenchpeas** apart from abstract bases and data-dependent classes (§3.10); 5 classes can't serialize (bugs in §8) |
+| 5 | Python package ≥ 80% | **Met** (82.1%) |
+| 6 | Every wrapped class constructed, printed, pickled; ≥ 50% of methods; no module untouched | Methods **met** (69.1%). 361 of 392 classes constructed; 31 not (protected constructors, data). Pickling is tested for every class that supports it; some don't, by bug (§8). 16 modules have no method called (functors, GSL wrappers, data) |
+| 7 | Every program starts; production programs have a real run | `--help` **met** except `tiepoint_to_error` (Python 2; T2). Real runs wait for T2's list (T6) |
+| 8 | No unconditional skips | Not met: see §8 and `test_expansion_triage.md` §2 |
+| 9 | C++ ≤ 2 min, Python ≤ 10 min | **Met** (1 min 31 s, 3 min 52 s) |
+
+The rifle measurement (with MSP, ISIS, `/raid` and the Mars kernels) is still to do; it should raise Mspi, the DEM
+files and the ISIS/MSP Python modules.
 
 ## 5. Steps
 
@@ -331,7 +400,8 @@ rifle.
 
 **T6. Program tests** (about 1–2 sessions): one real run on small data for each production program from T2.
 
-**T7. Re-measure and record** (under one session): rerun `script/coverage.sh` on rifle and frenchpeas, check §4, put
+**T7. Re-measure and record** (under one session). *Done on frenchpeas 2026-11-09* (§3.10, §4.1, §8); rifle still
+to do. Rerun `script/coverage.sh` on rifle and frenchpeas, check §4, put
 the numbers in §3, list the accepted exceptions in §8, and record the test counts and runtimes as the baseline for
 main plan Phase 0. Suggested tag: `phaseT-tests`.
 
@@ -386,11 +456,23 @@ dead code in T2 reduces T4.
 
 ## 8. Accepted exceptions and bugs found
 
-Filled in during T2–T7. The T2 proposals, waiting for the maintainer, are in `test_expansion_triage.md`.
+The T2 proposals, waiting for the maintainer, are in `test_expansion_triage.md`. Until decided, the exceptions
+below are **proposed**, not accepted.
 
 | File or test | Decision | Reason |
 |---|---|---|
-| | | |
+| `lib/Mspi/air_mspi_*` | proposed: accept untested on frenchpeas, measure on rifle | needs MSPI-Shared and AirMSPI L1B1 data; T2 question 1 (still live?) |
+| `lib/CartLab/landsat7_*` | proposed: accept or delete | needs the Landsat 7 mosaic; T2 question 1 |
+| `lib/CartLab/trex_dem.{h,cc}`, `srtm_dem`, `copernicus_dem`, `mola_dem_file`, `spice_dem`, `did_datum` | proposed: accept, measure on rifle | need `/raid` or Mars data; T2 question 3 (a small synthetic SRTM tile set) |
+| `sdp_helper.h` | proposed: accept | needs the EOS SDP toolkit |
+| `swig_rules/lib/python_lib_init.h` and the other Python-only headers | proposed: accept (C++ tests alone) | run only from Python (82.8% with it); replaced by nanobind in Phase 6 |
+| `lib/Msp/igc_msp.{h,cc}`, `igc_msp_test.cc` | proposed: delete | not built; replaced by `igc_msp.py` |
+| `paint_class`, `worldview2_cloudmask`, `image_point_display` | maintainer decides | no use in this repository; T2 question 2 |
+| `python/bin/tiepoint_to_error` | maintainer decides: port or delete | Python 2 (SyntaxError); `--help` test is an xfail |
+| Remaining unconditional Python skips | maintainer decides | dev scripts and "doesn't currently work" groups, triage §2 |
+
+All library bugs Phase T fixed are listed in `RELEASE_NOTES_2.0.md` ("Bug fixes found by the Phase T test
+expansion"); each has a test that failed before the fix. Details by round are in `test_expansion_notes.md`.
 
 Bugs found (besides §3.9):
 
@@ -399,6 +481,51 @@ Bugs found (besides §3.9):
 | `VicarTiledFile::read_tile` index one past the end | `vicar_tiled_file/basic_test`, `multiple_tiles` (abort in `-O0` builds) | T0, 2026-11-08 |
 | `script/vicarb.in` for non-env installs | manual run from the coverage build | T0, 2026-11-08 |
 | `VicarArgument::arg`, `IbisColumn` index element 0 of an empty vector (§3.9 item 3) | `ibis/zero_rows`, `picmtch5_test.py` at `-O0` | T1, 2026-11-08 |
+| About 35 more (some entries cover several), found by the T3–T5 tests | see `RELEASE_NOTES_2.0.md` | T3–T5, 2026-11-08/09 |
+
+**Bugs found and not fixed (for main plan Phase 0 step 9).** Each is an expected failure in a C++ test
+(`expected_failures(N)`), an `xfail(strict=True)` in a Python test, or (for crashes, which a test can't survive)
+avoided in the test and written down here. A strict xfail or expected failure fails once the bug is fixed, as a
+reminder to turn it into a normal test. Details and line numbers: `test_expansion_notes.md`.
+
+* Orbits and time: `PosCsephb::pos_vel(TimeWithDerivative)` reads one past the end at the last point;
+  `AttCsattb::att_q(TimeWithDerivative)` interpolates the unflipped quaternion (`orbit_des/att_csattb_sign_change_derivative`);
+  `OrbitQuaternionList::position_cf` uses `q1` velocity at both ends (273 m); `YprOrbitData(QuaternionOrbitData,
+  order)` always decomposes ZYX (`round_trip_other_orders`); the unix toolkit leap second table uses 365-day years
+  (`geocal_time/unix_leapsecond_table`); `IgcCollectionRollingShutter` round trip off by 0.08 sample.
+* Image ground connections and cameras: `Ipi::time_with_derivative` ignores position derivatives and skips the
+  `max_frame_extend` filter; `IpiImageGroundConnection::image_coordinate_jac_parm` sample derivative ~10% off
+  (`jacobian_sample_time_coupling`); `OrbitDataImageGroundConnection` with `NoVelocityAberration` round trip off 1.5
+  samples; `sc_look_vector(Gc, Ref)` derivative and plain versions differ in length; `GroundMspiIgc::image_coordinate`
+  inverts only to ~2 samples; `ray_cast_ground_coordinate` uses 1e6 as DEM accuracy (km errors).
+* RSM: `RsmGrid::max_x/y/z` and `fit` off by one node (`rsm_grid/max_is_last_node`, `set_z_range_fit`);
+  `RsmMultiSection::fit_start(Data)` leaves the range unset and GSL aborts; `RsmGrid` TRE sample scaling uses the row
+  digit count; `activate_ground_correction` skips parameter 27; `RsmBParameterDesc` G-type TRE is a TODO;
+  `Rsm.polish_intersection` bracket error at the exact solution.
+* Raster and matching: `ImageMaskImage::area_any_masked` edge case; `PyramidImageMatcher` with
+  `only_accept_finest_resolution` (`only_finest_with_coarse_start`) and never matching at full resolution;
+  `RasterAveraged`/`RasterSubSample` RPC offsets not scaled (`rpc_averaged_coordinate`); `MagnifyBilinear` and its IGC
+  disagree by 0.25 pixel; `array_local_median` repeat corners; `DoughnutAverage` gore check
+  (`no_gore_is_window_based`); `QuadraticGeometricModel` stops refitting after serialization (`serialize_observer`)
+  and aborts with no tie points; `TiledFile::read_ptr` misses unflushed tiles (`block_read_after_unflushed_write`);
+  `gdal_rpc` writes offsets with `%.4f` (`rpc_small_scale_precision`); `Fftw2dForward.data_out` row stride;
+  `ImageMatcher.match` returns an uninitialized location on failure.
+* VICAR: `VicarFile::set_rsm` and `set_igc_glas_gfm` both write `<stem>.xml`; no double label type on read back;
+  byte-swapped REAL/DOUB in `VicarLiteFile`; compressed VICAR write fails (RTL -82); AFIDS `gtproj2` needs
+  `IbisColumn.data`, which the 2.0 wrapper lacks (`warp_image` real runs).
+* Serialization: `WorldView2CloudMask`, `MemoryDem`, `ImageMaskImage`, `QuickBirdTimeTable`, `MemoryMultiBand` not
+  registered; `VicarCartLabMultifileSetup` can't be read back; `AirMspiIgc` pickle fails on `title`.
+* Crashes from Python (SWIG and null pointers): `RasterImage.is_geodetic_360` with no `MapInfo`; `data` on non-memory
+  rasters; `MemoryDem.elevation_data` heap corruption; empty `parameter_mask_` in `ArgusCamera`, `QuickBirdCamera`,
+  `MspiCamera`; printing default-constructed RSM parameter and covariance classes, or `IgcRollingShutter` with no
+  image; `BoostArrayAutoDerivativeDouble_3[i]` out of range; `Quaternion_double.from_matrix` aborts; `LsmMatcher`
+  bad arguments `bad_alloc`; `hdf_file` reading a non-string attribute as strings.
+* SWIG API gaps: Python 2 `__div__` only (`AutoDerivativeDouble`, quaternions), no unary minus, no rich comparison on
+  `TimeWithDerivative`; `Exception("hi").what()` dangling pointer; `QuickBirdOrbit`, `SpotOrbit` unconstructible;
+  `Vector_X` of shared pointers can't be built or appended from Python; `GdalBase` properties missing `_v_` methods;
+  `RsmPolynomial.set_rpc_coeff`; `Geodetic360.longitude`; `number_file_read`/`number_tile` missing on some rasters;
+  `BlitzArray_*_5..8` constructors; about a dozen opaque return types (list in the notes).
+* Python: `air_mspi_igc.py` `view_azimuth` bilinear weights swapped; `shape_file.py` dead `.shp` check.
 
 ## 9. Relation to the rest of the plan
 
@@ -412,6 +539,21 @@ Bugs found (besides §3.9):
   runs"), and don't let a phase lower the C++-tests-alone number.
 * **The skeleton's third fix plan** (T0–T2 there) is independent of Phase T. It only has to come before Phase 0
   step 9, which ports its fixes.
+
+## 10. How the work was organized
+
+T3–T5 were written by Sonnet subagents in parallel, each in its own git worktree (`/data2/smythdata/geocal-wt/<name>`,
+branch `phaseT-<name>` from `develop_2_0`) with its own C++ build directory (`geocal-build/wt-<name>`, configured with
+`-Wl,--enable-new-dtags`, tests run with `LD_LIBRARY_PATH=<build>/.libs`). Python-only agents used the env's
+installed `geocal_swig` with `PYTHONPATH` on the worktree's `python/`. Agents committed to their branch, one commit
+per class or batch, with library fixes in separate commits each with a test that failed first, and unfixed bugs as
+expected failures. The coordinator reviewed each branch's library changes, merged it into `develop_2_0`, ran both
+suites, and recorded the agent's report in `test_expansion_notes.md`; between rounds `make coverage` gave fresh
+`uncovered/` lists to target. Rounds: C++ interface (3 rounds), implementation (2), serialization table and
+CartLab/Mspi (2), RSM and the GSL/GDAL/FFTW/libsdbx users (2), Python bindings (2), Python modules (2). Gotchas:
+worktree runs need `dummy.pdf` and `test_out/` in the run directory; `rsm_nitf` doesn't run in worktree builds (no
+installed `boost_nitf_rsm`); `Makefile.in` changes from maintainer mode were reset before merging and regenerated on
+`develop_2_0`.
 
 ## Appendix A: coverage recipe (as run on 2026-11-08)
 

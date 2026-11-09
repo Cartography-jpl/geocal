@@ -509,6 +509,7 @@ geocal_test_all_SOURCES+= @srcimplementation@/eci_tod_burl_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/quaternion_camera_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/camera_rational_polynomial_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/camera_radial_distortion_test.cc
+geocal_test_all_SOURCES+= @srcimplementation@/camera_radial_distortion_and_transform_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/galileo_camera_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/refraction_sdp_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/refraction_msp_test.cc

@@ -76,4 +76,122 @@ BOOST_AUTO_TEST_CASE(serialization)
   }
 }
 
+namespace {
+// Focal length 100 mm, pitch 0.1 mm, 200 x 200 detector with the principal
+// point in the middle. The focal plane edge is then at r = 10 mm.
+CameraRadialDistortion make_cam(const blitz::Array<double, 1>& k)
+{
+  return CameraRadialDistortion(boost::math::quaternion<double>(1, 0, 0, 0), k,
+                                200, 200, 0.1, 0.1, 100.0,
+                                FrameCoordinate(100, 100));
+}
+}
+
+BOOST_AUTO_TEST_CASE(hand_calculation)
+{
+  // dr/r = k0 + r^2 (k1 + r^2 k2). The look vector in the detector coordinate
+  // system is (x - x dr/r, y - y dr/r, f) for a focal plane position (x, y)
+  // (see class description)
+  blitz::Array<double, 1> k(3);
+  k = 1e-3, 1e-6, 1e-9;
+  CameraRadialDistortion cam = make_cam(k);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cam.k_distort(), k, 1e-15);
+  // Pixel 60 lines and 80 samples from the center. LINE_IS_X, so x is 6 mm and
+  // y is 8 mm, and r is 10 mm.
+  FrameCoordinate fc(160, 180);
+  double x = 6, y = 8;
+  double r2 = x * x + y * y;
+  double drr = 1e-3 + r2 * (1e-6 + r2 * 1e-9);
+  ScLookVector slv = cam.sc_look_vector(fc, 0);
+  BOOST_CHECK_CLOSE(slv.look_vector[0], x * (1 - drr), 1e-8);
+  BOOST_CHECK_CLOSE(slv.look_vector[1], y * (1 - drr), 1e-8);
+  BOOST_CHECK_CLOSE(slv.look_vector[2], 100.0, 1e-8);
+  // Principal point isn't distorted
+  ScLookVector slv0 = cam.sc_look_vector(FrameCoordinate(100, 100), 0);
+  BOOST_CHECK_SMALL(slv0.look_vector[0], 1e-10);
+  BOOST_CHECK_SMALL(slv0.look_vector[1], 1e-10);
+  // Inverse, which goes through the iterative solution
+  FrameCoordinate fcr = cam.frame_coordinate(slv, 0);
+  BOOST_CHECK_SMALL(fcr.line - fc.line, 1e-3);
+  BOOST_CHECK_SMALL(fcr.sample - fc.sample, 1e-3);
+}
+
+BOOST_AUTO_TEST_CASE(round_trips_and_orders)
+{
+  // 3 and 4 term versions. With the extra term 0, they should agree.
+  blitz::Array<double, 1> k3(3), k4(4);
+  k3 = -2e-4, 3e-7, -1e-10;
+  k4 = -2e-4, 3e-7, -1e-10, 0.0;
+  CameraRadialDistortion cam3 = make_cam(k3), cam4 = make_cam(k4);
+  for(double line : {0.0, 20.0, 100.0, 150.0, 199.0})
+    for(double samp : {0.0, 30.0, 100.0, 170.0, 200.0}) {
+      FrameCoordinate fc(line, samp);
+      ScLookVector s3 = cam3.sc_look_vector(fc, 0);
+      ScLookVector s4 = cam4.sc_look_vector(fc, 0);
+      for(int i = 0; i < 3; ++i)
+        BOOST_CHECK_SMALL(s3.look_vector[i] - s4.look_vector[i], 1e-10);
+      FrameCoordinate r = cam3.frame_coordinate(s3, 0);
+      BOOST_CHECK_SMALL(r.line - line, 1e-3);
+      BOOST_CHECK_SMALL(r.sample - samp, 1e-3);
+      // Derivative versions agree with value versions
+      ScLookVectorWithDerivative sd = cam3.sc_look_vector_with_derivative(
+          FrameCoordinateWithDerivative(line, samp), 0);
+      for(int i = 0; i < 3; ++i)
+        BOOST_CHECK_SMALL(sd.look_vector[i].value() - s3.look_vector[i], 1e-10);
+      FrameCoordinateWithDerivative rd =
+          cam3.frame_coordinate_with_derivative(sd, 0);
+      BOOST_CHECK_SMALL(rd.line.value() - line, 1e-3);
+      BOOST_CHECK_SMALL(rd.sample.value() - samp, 1e-3);
+    }
+  // Fourth term matters at the edge
+  k4(3) = 1e-12;
+  CameraRadialDistortion cam4b = make_cam(k4);
+  ScLookVector sa = cam3.sc_look_vector(FrameCoordinate(199, 200), 0);
+  ScLookVector sb = cam4b.sc_look_vector(FrameCoordinate(199, 200), 0);
+  // r2 ~ 2e2, r2^3 ~ 8e6, so 1e-12 * 8e6 * 10 mm is about 1e-4 mm
+  BOOST_CHECK(fabs(sa.look_vector[0] - sb.look_vector[0]) > 1e-5);
+  // No distortion is the same as the QuaternionCamera
+  blitz::Array<double, 1> kz(3);
+  kz = 0, 0, 0;
+  CameraRadialDistortion camz = make_cam(kz);
+  QuaternionCamera camq(boost::math::quaternion<double>(1, 0, 0, 0), 200, 200,
+                        0.1, 0.1, 100.0, FrameCoordinate(100, 100));
+  ScLookVector sz = camz.sc_look_vector(FrameCoordinate(10, 20), 0);
+  ScLookVector sq = camq.sc_look_vector(FrameCoordinate(10, 20), 0);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(sz.look_vector[i] - sq.look_vector[i], 1e-10);
+}
+
+BOOST_AUTO_TEST_CASE(failure_paths)
+{
+  blitz::Array<double, 1> k5(5);
+  k5 = 0;
+  BOOST_CHECK_THROW(make_cam(k5), Exception);
+  // Only 3 or 4 terms supported when we actually use it
+  blitz::Array<double, 1> k2(2);
+  k2 = 0.001, 0.0;
+  CameraRadialDistortion cam2 = make_cam(k2);
+  BOOST_CHECK_THROW(cam2.sc_look_vector(FrameCoordinate(10, 10), 0), Exception);
+  blitz::Array<double, 1> k3(3);
+  k3 = 0.001, 0.0, 0.0;
+  CameraRadialDistortion cam = make_cam(k3);
+  BOOST_CHECK_THROW(cam.sc_look_vector(FrameCoordinate(10, 10), 1), Exception);
+  // Constructor with mask
+  blitz::Array<bool, 1> mask(8);
+  mask = true;
+  mask(0) = false;
+  CameraRadialDistortion cam_mask(
+      boost::math::quaternion<double>(1, 0, 0, 0), k3, 200, 200, 0.1, 0.1,
+      100.0, FrameCoordinate(100, 100), QuaternionCamera::LINE_IS_Y,
+      QuaternionCamera::INCREASE_IS_NEGATIVE,
+      QuaternionCamera::INCREASE_IS_POSITIVE, mask);
+  BOOST_CHECK(!cam_mask.fit_epsilon());
+  BOOST_CHECK(cam_mask.frame_convention() == QuaternionCamera::LINE_IS_Y);
+  BOOST_CHECK(cam_mask.line_direction() ==
+              QuaternionCamera::INCREASE_IS_NEGATIVE);
+  std::ostringstream os;
+  os << cam_mask;
+  BOOST_CHECK(os.str().find("CameraRadialDistortion") != std::string::npos);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

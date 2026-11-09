@@ -255,6 +255,54 @@ BOOST_AUTO_TEST_CASE(conversion_between_frames)
   BOOST_CHECK_SMALL(sout[5], 1e-2);
 }
 
+BOOST_AUTO_TEST_CASE(toolkit_coordinate_interface_velocity)
+{
+  if(!have_spice_or_warn())
+    return;
+  SpiceToolkitCoordinateInterface tk;
+  Time t = SpiceHelper::parse_time("2003-01-01T10:30:00Z");
+  Ecr pos(6378137.0 + 700000, 0, 0);
+  // Point at rest in the Earth fixed frame moves at omega * r_xy in inertial
+  boost::array<double, 3> vcf = {{0, 0, 0}}, vci, vcf2;
+  Eci ci;
+  tk.to_inertial(399, t, pos, vcf, ci, vci);
+  BOOST_CHECK_CLOSE(vnorm(vci), earth_rotation_rate * (6378137.0 + 700000),
+                    0.1);
+  BOOST_CHECK_CLOSE(sqrt(ci.position[0] * ci.position[0] +
+                         ci.position[1] * ci.position[1] +
+                         ci.position[2] * ci.position[2]),
+                    6378137.0 + 700000, 1e-8);
+  // Same position as without velocity version
+  Eci ci2;
+  tk.to_inertial(399, t, pos, ci2);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(ci.position[i] - ci2.position[i], 1e-6);
+  // And back again
+  Ecr pos2;
+  tk.to_fixed(399, t, ci, vci, pos2, vcf2);
+  for(int i = 0; i < 3; ++i) {
+    BOOST_CHECK_SMALL(pos2.position[i] - pos.position[i], 1e-5);
+    BOOST_CHECK_SMALL(vcf2[i], 1e-8);
+  }
+  // 6x6 matrices are inverses of each other
+  double ci_to_cf[6][6], cf_to_ci[6][6];
+  tk.to_fixed_with_vel(399, t, ci_to_cf);
+  tk.to_inertial_with_vel(399, t, cf_to_ci);
+  for(int i = 0; i < 6; ++i)
+    for(int j = 0; j < 6; ++j) {
+      double sum = 0;
+      for(int k = 0; k < 6; ++k)
+        sum += ci_to_cf[i][k] * cf_to_ci[k][j];
+      BOOST_CHECK_SMALL(sum - (i == j ? 1.0 : 0.0), 1e-9);
+    }
+  // 3x3 matrix agrees with the upper left block
+  double m3[3][3];
+  tk.to_fixed(399, t, m3);
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 3; ++j)
+      BOOST_CHECK_SMALL(m3[i][j] - ci_to_cf[i][j], 1e-12);
+}
+
 BOOST_AUTO_TEST_CASE(ephemeris)
 {
   if(!have_spice_or_warn())

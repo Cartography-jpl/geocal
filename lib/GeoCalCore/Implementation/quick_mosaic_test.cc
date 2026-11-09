@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <sstream>
 #include "quick_mosaic.h"
 #include "memory_raster_image.h"
 
@@ -97,6 +98,38 @@ BOOST_AUTO_TEST_CASE(serialization)
   for(int i = 0; i < imr->number_line(); ++i)
     for(int j = 0; j < imr->number_sample(); ++j)
       BOOST_CHECK_EQUAL((*imr)(i, j), (*img)(i, j));
+}
+
+BOOST_AUTO_TEST_CASE(fill_value_and_tiles)
+{
+  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
+             60, 75, -40, 100, 200);
+  MapInfo mi1 = mi.subset(10, 20, 50, 60);
+  boost::shared_ptr<MemoryRasterImage> img1 =
+      boost::make_shared<MemoryRasterImage>(mi1);
+  for(int i = 0; i < img1->number_line(); ++i)
+    for(int j = 0; j < img1->number_sample(); ++j)
+      img1->write(i, j, 5 + i + j);
+  std::vector<boost::shared_ptr<RasterImage>> img_list;
+  img_list.push_back(img1);
+  // Smaller tiles than the image, and a nonzero fill value
+  QuickMosaic mos(mi, img_list, 32, 16, -7.0);
+  BOOST_CHECK_EQUAL(mos.number_tile_line(), 32);
+  BOOST_CHECK_EQUAL(mos.number_tile_sample(), 16);
+  BOOST_CHECK_EQUAL(mos.number_line(), 200);
+  for(int i = 0; i < mos.number_line(); i += 7)
+    for(int j = 0; j < mos.number_sample(); j += 5) {
+      double expect;
+      if(i >= 20 && i < 80 && j >= 10 && j < 60)
+        expect = 5 + (i - 20) + (j - 10);
+      else
+        expect = -7.0;
+      BOOST_CHECK_CLOSE(mos.read_double(i, j, 1, 1)(0, 0), expect, 1e-8);
+    }
+  std::ostringstream os;
+  os << mos;
+  BOOST_CHECK(os.str().find("QuickMosaic") != std::string::npos);
+  BOOST_CHECK(os.str().find("Image list") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

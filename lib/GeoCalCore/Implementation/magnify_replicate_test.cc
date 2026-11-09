@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <sstream>
 #include "magnify_replicate.h"
 #include "memory_raster_image.h"
 #include "sub_raster_image.h"
@@ -50,6 +51,19 @@ BOOST_AUTO_TEST_CASE(basic)
       Array<double, 2> t = rasub.read_double(i, j, 1, 1);
       BOOST_CHECK_CLOSE(t(0, 0), (*data)((i + 5) / 2, (j + 6) / 2), 1e-8);
     }
+}
+
+BOOST_AUTO_TEST_CASE(accessors_and_print)
+{
+  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(4, 5, 3));
+  MagnifyReplicate m(data, 3);
+  BOOST_CHECK_EQUAL(m.magfactor(), 3);
+  BOOST_CHECK(m.raw_data_ptr() == data);
+  BOOST_CHECK_EQUAL(m.number_line(), 12);
+  BOOST_CHECK_EQUAL(m.number_sample(), 15);
+  std::ostringstream os;
+  os << m;
+  BOOST_CHECK(os.str().find("magfactor: 3") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

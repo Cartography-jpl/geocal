@@ -398,6 +398,55 @@ BOOST_AUTO_TEST_CASE(rpc_round_trip)
   BOOST_CHECK_THROW(in3.rpc(), Exception);
 }
 
+BOOST_AUTO_TEST_CASE(compression_and_errors)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  // Each of the creation constructors with each compression type. The
+  // file doesn't have to be filled in to be reopened.
+  const std::pair<VicarFile::compression, std::string> ctypes[] = {
+      {VicarFile::NONE, "NONE"},
+      {VicarFile::BASIC, "BASIC"},
+      {VicarFile::BASIC2, "BASIC2"}};
+  for(auto c : ctypes) {
+    std::string fa = "test_out/vicar_comp_a_" + c.second + ".img";
+    std::string fb = "test_out/vicar_comp_b_" + c.second + ".img";
+    std::string fc = "test_out/vicar_comp_c_" + c.second + ".img";
+    {
+      VicarFile a(fa, 6, 7, "HALF", c.first);
+      VicarFile b(fb, 6, 7, 2, "HALF", "BSQ", c.first);
+    }
+    VicarFile ra(fa);
+    BOOST_CHECK_EQUAL(ra.number_line(), 6);
+    BOOST_CHECK_EQUAL(ra.number_sample(), 7);
+    BOOST_CHECK_EQUAL(ra.label<std::string>("FORMAT"), "HALF");
+    VicarFile rb(fb);
+    BOOST_CHECK_EQUAL(rb.number_band(), 2);
+    if(c.first == VicarFile::NONE) {
+      BOOST_CHECK(!ra.has_label("COMPRESS") ||
+                  ra.label<std::string>("COMPRESS") == "NONE");
+    } else {
+      BOOST_CHECK_EQUAL(ra.label<std::string>("COMPRESS"), c.second);
+      BOOST_CHECK_EQUAL(rb.label<std::string>("COMPRESS"), c.second);
+    }
+  }
+  // Bad compression type
+  BOOST_CHECK_THROW(VicarFile("test_out/vicar_comp_bad.img", 6, 7, "HALF",
+                              (VicarFile::compression)7),
+                    Exception);
+  BOOST_CHECK_THROW(VicarFile("test_out/vicar_comp_bad.img", 6, 7, 2, "HALF",
+                              "BSQ", (VicarFile::compression)7),
+                    Exception);
+  // BIP is not supported
+  BOOST_CHECK_THROW(VicarFile("test_out/vicar_bip.img", 4, 5, 3, "HALF", "BIP"),
+                    Exception);
+  // Missing file
+  BOOST_CHECK_THROW(VicarFile("test_out/no_such_vicar_file.img"), Exception);
+  // Not a VICAR file
+  BOOST_CHECK(!VicarFile::is_vicar_file("test_out/no_such_vicar_file.img"));
+}
+
 BOOST_AUTO_TEST_CASE(ibis_file_create)
 {
   if(!VicarFile::vicar_available())

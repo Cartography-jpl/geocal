@@ -201,7 +201,9 @@ To create a new project that extends GeoCal (e.g., adding instrument-specific ca
 
 9. **Changing the pixi env drops the editable `geocal` install**: `make update-env`, `pixi add` and the like
    reinstall the env and remove pip installed packages, so `import geocal` (and `rsm_nitf_test`, which runs
-   `boost_nitf_rsm`) fail until you run `make install` again.
+   `boost_nitf_rsm`) fail until you run `make install` again. (Until 2026-11-09, `make install` in a build with
+   another prefix, such as the coverage build, did the same: `pip --force-reinstall` uninstalled the env's
+   `geocal` first. `python.am` now uses `--ignore-installed` for other prefixes.)
 
 ## Machine-Specific Notes
 

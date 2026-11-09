@@ -16211,11 +16211,19 @@ install-python: all
 @HAVE_MSP_TRUE@install-msp-python: install-pkgpythonmspswigLTLIBRARIES install-pkgpythonmspswigPYTHON
 @HAVE_MSP_TRUE@	$(noop)
 
+# When installing to a prefix other than the running python's (e.g. the
+# coverage build), use --ignore-installed: --force-reinstall would first
+# uninstall the geocal already installed in the env.
 python-install:
-	if test -n "$(PYTHON_EDITABLE_MODE)"; then \
-	  pip install --prefix=@prefix@ --force-reinstall --no-deps -e $(abs_top_srcdir)/@srcpython@; \
+	if test "$$(cd @prefix@ && pwd -P)" = "$$(python -c 'import os, sys; print(os.path.realpath(sys.prefix))')"; then \
+	  reinstall=--force-reinstall; \
 	else \
-	  pip install --prefix=@prefix@ --force-reinstall --no-deps $(srcdir)/@srcpython@; \
+	  reinstall=--ignore-installed; \
+	fi; \
+	if test -n "$(PYTHON_EDITABLE_MODE)"; then \
+	  pip install --prefix=@prefix@ $$reinstall --no-deps -e $(abs_top_srcdir)/@srcpython@; \
+	else \
+	  pip install --prefix=@prefix@ $$reinstall --no-deps $(srcdir)/@srcpython@; \
 	fi
 
 #python-check:

@@ -17,11 +17,19 @@ setup_geocal = $(setup_afids_data) && $(setup_spice) && source $(DESTDIR)$(prefi
 # --force-reinstall is so switching modes really replaces the existing install.
 PYTHON_EDITABLE_MODE = @python_editable_mode_default@
 
+# When installing to a prefix other than the running python's (e.g. the
+# coverage build), use --ignore-installed: --force-reinstall would first
+# uninstall the geocal already installed in the env.
 python-install:
-	if test -n "$(PYTHON_EDITABLE_MODE)"; then \
-	  pip install --prefix=@prefix@ --force-reinstall --no-deps -e $(abs_top_srcdir)/@srcpython@; \
+	if test "$$(cd @prefix@ && pwd -P)" = "$$(python -c 'import os, sys; print(os.path.realpath(sys.prefix))')"; then \
+	  reinstall=--force-reinstall; \
 	else \
-	  pip install --prefix=@prefix@ --force-reinstall --no-deps $(srcdir)/@srcpython@; \
+	  reinstall=--ignore-installed; \
+	fi; \
+	if test -n "$(PYTHON_EDITABLE_MODE)"; then \
+	  pip install --prefix=@prefix@ $$reinstall --no-deps -e $(abs_top_srcdir)/@srcpython@; \
+	else \
+	  pip install --prefix=@prefix@ $$reinstall --no-deps $(srcdir)/@srcpython@; \
 	fi
 
 INSTALL_EXEC_HOOK+= python-install

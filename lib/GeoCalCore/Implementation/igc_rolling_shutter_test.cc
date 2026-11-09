@@ -12,6 +12,7 @@
 #include "eci_tod.h"
 #include "orbit_offset_correction.h"
 #include "igc_collection.h"
+#include <sstream>
 #include <boost/filesystem.hpp>
 #include <fstream>
 #include "geocal_serialize_support.h"
@@ -230,6 +231,194 @@ BOOST_AUTO_TEST_CASE(handling_outside_points)
   gc = od->surface_intersect(*igc->camera(), FrameCoordinate(4000, 100),
                              igc->dem());
   BOOST_CHECK_THROW(igc->image_coordinate(*gc), ImageGroundConnectionFailed);
+}
+
+BOOST_AUTO_TEST_CASE(roll_sample_direction_not_supported)
+{
+  if(!orb)
+    return;
+  boost::shared_ptr<RasterImage> img;
+  BOOST_CHECK_THROW(IgcRollingShutter(orb, tt, cam, dem, img,
+                                      IgcRollingShutter::ROLL_SAMPLE_DIRECTION),
+                    Exception);
+  BOOST_CHECK(igc->roll_direction() == IgcRollingShutter::ROLL_LINE_DIRECTION);
+}
+
+BOOST_AUTO_TEST_CASE(basic_properties)
+{
+  if(!orb)
+    return;
+  BOOST_CHECK(igc->has_time());
+  BOOST_CHECK_EQUAL(igc->number_line(), cam->number_line(0));
+  BOOST_CHECK_EQUAL(igc->number_sample(), cam->number_sample(0));
+  BOOST_CHECK_EQUAL(igc->number_band(), 1);
+  BOOST_CHECK_EQUAL(igc->band(), 0);
+  BOOST_CHECK_CLOSE(igc->resolution(), 30.0, 1e-8);
+  BOOST_CHECK_CLOSE(igc->max_height(), 9000.0, 1e-8);
+  BOOST_CHECK(!igc->refraction());
+  // Pixel time follows the time table: line i is at tmin + i * tspace
+  BOOST_CHECK(fabs(igc->pixel_time(ImageCoordinate(100, 200)) -
+                   (tmin + 100 * tspace)) < 1e-6);
+  // Setters
+  igc->band(0);
+  igc->resolution(10.0);
+  BOOST_CHECK_CLOSE(igc->resolution(), 10.0, 1e-8);
+  igc->max_height(8000.0);
+  BOOST_CHECK_CLOSE(igc->max_height(), 8000.0, 1e-8);
+  igc->resolution(30.0);
+  igc->max_height(9000.0);
+}
+
+BOOST_AUTO_TEST_CASE(print)
+{
+  if(!orb)
+    return;
+  // print dereferences the image, so we need one (a null image crashes;
+  // reported as a bug).
+  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(2, 2));
+  IgcRollingShutter igc2(orb, tt, cam, dem, img);
+  std::ostringstream os;
+  os << igc2;
+  BOOST_CHECK(os.str().find("IgcRollingShutter") != std::string::npos);
+  BOOST_CHECK(os.str().find("No refraction model included") !=
+              std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(approx_height)
+{
+  if(!orb)
+    return;
+  ImageCoordinate ic(100, 200);
+  boost::shared_ptr<OrbitData> od = orb->orbit_data(tmin + 100 * tspace);
+  boost::shared_ptr<GroundCoordinate> gc =
+      igc->ground_coordinate_approx_height(ic, 50.0);
+  boost::shared_ptr<GroundCoordinate> gcexpect =
+      od->reference_surface_intersect_approximate(
+          *cam, FrameCoordinate(100, 200), 0, 50.0);
+  BOOST_CHECK(GeoCal::distance(*gc, *gcexpect) < 1e-2);
+  BOOST_CHECK_SMALL(gc->height_reference_surface() - 50.0, 1e-3);
+}
+
+BOOST_AUTO_TEST_CASE(round_trip_many_points)
+{
+  if(!orb)
+    return;
+  // Image -> ground -> image over the whole image, including points
+  // near the edges of the time table.
+  const int lines[] = {1, 500, 1500, 2500, 3300};
+  const int samps[] = {0, 800, 1800, 3000, 3640};
+  for(int l : lines)
+    for(int s : samps) {
+      ImageCoordinate ic(l, s);
+      ImageCoordinate ic2 = igc->image_coordinate(*igc->ground_coordinate(ic));
+      BOOST_CHECK_SMALL(ic2.line - ic.line, 1e-2);
+      BOOST_CHECK_SMALL(ic2.sample - ic.sample, 1e-2);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(image_coordinate_with_status)
+{
+  if(!orb)
+    return;
+  ImageCoordinate ic(100, 200);
+  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  ImageCoordinate res;
+  bool success = false;
+  igc->image_coordinate_with_status(*gc, res, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK(res == ic);
+  // Point before the time table
+  boost::shared_ptr<OrbitData> od = igc->orbit()->orbit_data(tmin - 10.0);
+  boost::shared_ptr<GroundCoordinate> gcout = od->surface_intersect(
+      *igc->camera(), FrameCoordinate(0, 100), igc->dem());
+  igc->image_coordinate_with_status(*gcout, res, success);
+  BOOST_CHECK(!success);
+  BOOST_CHECK_THROW(igc->image_coordinate_jac_parm(*gcout),
+                    ImageGroundConnectionFailed);
+}
+
+BOOST_AUTO_TEST_CASE(collinearity_residual)
+{
+  if(!orb)
+    return;
+  ImageCoordinate ic(100, 200);
+  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  // At the true image coordinate the residual is zero
+  Array<double, 1> r = igc->collinearity_residual(*gc, ic);
+  BOOST_CHECK_SMALL(r(0), 1e-4);
+  BOOST_CHECK_SMALL(r(1), 1e-4);
+  // Moving the actual coordinate by a sample offset changes the
+  // residual by the opposite amount, in the sample direction only.
+  r = igc->collinearity_residual(*gc, ImageCoordinate(100, 203));
+  BOOST_CHECK_SMALL(r(0), 1e-4);
+  BOOST_CHECK_CLOSE(r(1), -3.0, 1e-2);
+}
+
+BOOST_AUTO_TEST_CASE(collinearity_residual_jacobian)
+{
+  if(!orb)
+    return;
+  igc->add_identity_gradient();
+  ImageCoordinate ic(100, 200);
+  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  Array<double, 2> jac = igc->collinearity_residual_jacobian(*gc, ic);
+  int np = jac.cols() - 3;
+  BOOST_CHECK_EQUAL(np, igc->parameter_subset().rows());
+  Array<double, 1> r0 = igc->collinearity_residual(*gc, ic);
+  // Finite difference for the cf position part (last 3 columns).
+  boost::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
+  for(int i = 0; i < 3; ++i) {
+    boost::array<double, 3> p = cf->position;
+    double eps = 0.1;
+    p[i] += eps;
+    Ecr gc2(p[0], p[1], p[2]);
+    Array<double, 1> r = igc->collinearity_residual(gc2, ic);
+    BOOST_CHECK_SMALL((r(0) - r0(0)) / eps - jac(0, np + i), 1e-3);
+    BOOST_CHECK_SMALL((r(1) - r0(1)) / eps - jac(1, np + i), 1e-3);
+  }
+  // Parameter columns. Compare the non-negligible ones with finite
+  // differences, using the same step sizes as the jacobian test.
+  blitz::Array<double, 1> eps(np);
+  eps = 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.00001, 0.00001, 0.00001, 1e-9, 1e-9, 0.001,
+  0.1, 0.1;
+  BOOST_REQUIRE_EQUAL(np, 17);
+  Array<double, 1> p0(igc->parameter_subset());
+  for(int i = 0; i < np; ++i) {
+    Array<double, 1> p = p0.copy();
+    p(i) += eps(i);
+    igc->parameter_subset(p);
+    Array<double, 1> r = igc->collinearity_residual(*gc, ic);
+    // Finite differences are noisy when the other row's derivative is huge
+    // (tiny steps), so scale the tolerance by the whole column.
+    double scale = std::max(fabs(jac(0, i)), fabs(jac(1, i)));
+    for(int j = 0; j < 2; ++j) {
+      double fd = (r(j) - r0(j)) / eps(i);
+      BOOST_CHECK_SMALL(jac(j, i) - fd, 0.05 * scale + 0.2);
+    }
+  }
+  igc->parameter_subset(p0);
+}
+
+BOOST_AUTO_TEST_CASE(replace_components)
+{
+  if(!orb)
+    return;
+  ImageCoordinate ic(100, 200);
+  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  // Replacing the camera with an identical copy gives the same result
+  igc->camera(cam);
+  BOOST_CHECK(igc->image_coordinate(*gc) == ic);
+  // Changing the camera focal length moves the ground point
+  boost::shared_ptr<QuaternionCamera> cam2(new QuaternionCamera(*cam));
+  cam2->focal_length(cam->focal_length() * 1.01);
+  igc->camera(cam2);
+  BOOST_CHECK(GeoCal::distance(*igc->ground_coordinate(ic), *gc) > 0.5);
+  igc->camera(cam);
+  BOOST_CHECK(GeoCal::distance(*igc->ground_coordinate(ic), *gc) < 1e-3);
+  // Re-setting orbit and time table
+  igc->orbit(orb);
+  igc->time_table(tt);
+  BOOST_CHECK(igc->image_coordinate(*gc) == ic);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

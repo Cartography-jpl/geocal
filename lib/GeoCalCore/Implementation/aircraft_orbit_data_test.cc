@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "aircraft_orbit_data.h"
+#include "ecr.h"
+#include "constant.h"
 
 using namespace GeoCal;
 
@@ -92,6 +94,55 @@ BOOST_AUTO_TEST_CASE(aircraft_orbit_data_conversion2)
   BOOST_CHECK_CLOSE(od2.roll(), hpr[2], 1e-8);
   BOOST_CHECK_CLOSE(od2.pitch(), hpr[1], 1e-8);
   BOOST_CHECK_CLOSE(od2.heading(), hpr[0], 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(vertical_definition)
+{
+  // Body z is down. With no roll, pitch or heading it is opposite to the
+  // vertical direction, which is the geodetic normal or the geocentric
+  // radial direction depending on VerticalDefinition. At 45 degrees
+  // latitude these differ by about 0.19 degrees.
+  boost::array<double, 3> vel_fixed = {{0.0, 0.0, 0.0}};
+  Geodetic pos(45, 20, 100);
+  AircraftOrbitData geodetic(Time::time_pgs(100.0), pos, vel_fixed, 0.0, 0.0,
+                             0.0, AircraftOrbitData::GEODETIC_VERTICAL);
+  AircraftOrbitData geocentric(Time::time_pgs(100.0), pos, vel_fixed, 0.0, 0.0,
+                               0.0, AircraftOrbitData::GEOCENTRIC_VERTICAL);
+  BOOST_CHECK_EQUAL(geodetic.vertical_definition(),
+                    AircraftOrbitData::GEODETIC_VERTICAL);
+  BOOST_CHECK_EQUAL(geocentric.vertical_definition(),
+                    AircraftOrbitData::GEOCENTRIC_VERTICAL);
+  ScLookVector body_z(0, 0, 1);
+  CartesianFixedLookVector bz_geod = geodetic.cf_look_vector(body_z);
+  CartesianFixedLookVector bz_geoc = geocentric.cf_look_vector(body_z);
+  // Expected geodetic down direction from geodetic lat, lon
+  double lat = 45 * Constant::deg_to_rad;
+  double lon = 20 * Constant::deg_to_rad;
+  BOOST_CHECK_SMALL(bz_geod.look_vector[0] + cos(lat) * cos(lon), 1e-8);
+  BOOST_CHECK_SMALL(bz_geod.look_vector[1] + cos(lat) * sin(lon), 1e-8);
+  BOOST_CHECK_SMALL(bz_geod.look_vector[2] + sin(lat), 1e-8);
+  // Geocentric down is minus the position vector direction
+  Ecr e(pos);
+  double r =
+      sqrt(e.position[0] * e.position[0] + e.position[1] * e.position[1] +
+           e.position[2] * e.position[2]);
+  BOOST_CHECK_SMALL(bz_geoc.look_vector[0] + e.position[0] / r, 1e-8);
+  BOOST_CHECK_SMALL(bz_geoc.look_vector[1] + e.position[1] / r, 1e-8);
+  BOOST_CHECK_SMALL(bz_geoc.look_vector[2] + e.position[2] / r, 1e-8);
+  double dot = bz_geod.look_vector[0] * bz_geoc.look_vector[0] +
+               bz_geod.look_vector[1] * bz_geoc.look_vector[1] +
+               bz_geod.look_vector[2] * bz_geoc.look_vector[2];
+  double ang = acos(dot) * Constant::rad_to_deg;
+  BOOST_CHECK(ang > 0.1 && ang < 0.3);
+  // Round trip through QuaternionOrbitData with the matching definition
+  AircraftOrbitData back(geocentric, AircraftOrbitData::GEOCENTRIC_VERTICAL);
+  BOOST_CHECK_SMALL(back.roll(), 1e-6);
+  BOOST_CHECK_SMALL(back.pitch(), 1e-6);
+  BOOST_CHECK_SMALL(back.heading(), 1e-6);
+  // And a mismatched definition shows up as a pitch difference of the
+  // geodetic/geocentric latitude difference
+  AircraftOrbitData mism(geocentric, AircraftOrbitData::GEODETIC_VERTICAL);
+  BOOST_CHECK(fabs(mism.pitch()) > 0.1 && fabs(mism.pitch()) < 0.3);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

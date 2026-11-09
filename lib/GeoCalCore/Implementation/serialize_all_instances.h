@@ -41,6 +41,11 @@ struct SerializeInstance {
   // Returns false if the data needed for this entry isn't available.
   // Empty means always available.
   std::function<bool()> available;
+  // If not empty, the round trip is known to fail (it throws) because of a
+  // bug in the library. This is the reason. The round trip test expects the
+  // exception, and complains if the class starts working so the marker gets
+  // removed.
+  std::string known_round_trip_failure;
 };
 
 typedef std::vector<SerializeInstance> SerializeInstanceTable;

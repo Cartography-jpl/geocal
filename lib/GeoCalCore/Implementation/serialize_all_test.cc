@@ -41,13 +41,21 @@ BOOST_AUTO_TEST_CASE(round_trip)
     if(e.available && !e.available())
       continue;
     BOOST_TEST_MESSAGE("round trip " << e.name);
+    bool threw = false;
     try {
       std::string xml = e.write();
       BOOST_CHECK_MESSAGE(!xml.empty(), "Empty archive for " << e.name);
       e.check(xml);
     } catch(const std::exception& ex) {
-      BOOST_ERROR("Round trip of " << e.name << " threw: " << ex.what());
+      threw = true;
+      if(e.known_round_trip_failure.empty())
+        BOOST_ERROR("Round trip of " << e.name << " threw: " << ex.what());
     }
+    if(!e.known_round_trip_failure.empty())
+      BOOST_CHECK_MESSAGE(
+          threw, "Round trip of " << e.name << " is marked as a known failure ("
+                                  << e.known_round_trip_failure
+                                  << "), but it worked. Remove the marker.");
   }
 }
 

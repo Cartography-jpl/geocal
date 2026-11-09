@@ -12,6 +12,7 @@ const SerializeInstanceTable& GeoCal::serialize_instances()
     add_serialize_instances_image(table);
     add_serialize_instances_dem(table);
     add_serialize_instances_misc(table);
+    add_serialize_instances_basic(table);
     filled = true;
   }
   return table;

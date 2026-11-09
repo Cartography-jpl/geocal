@@ -57,6 +57,7 @@ void add_serialize_instances_orbit(SerializeInstanceTable& T);
 void add_serialize_instances_image(SerializeInstanceTable& T);
 void add_serialize_instances_dem(SerializeInstanceTable& T);
 void add_serialize_instances_misc(SerializeInstanceTable& T);
+void add_serialize_instances_basic(SerializeInstanceTable& T);
 
 // Test data directory (unit_test_data/), with trailing slash
 std::string serialize_test_data_dir();

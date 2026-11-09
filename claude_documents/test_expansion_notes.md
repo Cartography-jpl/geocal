@@ -216,3 +216,23 @@ constructible classes constructed, 38 of 209 modules with none of their own meth
 1m28s; Python 1698 passed, 2m00s.
 Files over 50 lines below 50%: gdal_raster_image.{h,cc}, gdal_multi_band.cc, rpc_image.cc, hdf_file.{h,cc} (round 3
 in progress), air_mspi_*, landsat7_global, trex_dem (T2/data), python_lib_init.h (Python only).
+
+## cpp-rsm round 2: GDAL, FFTW, libsdbx, RPC (merged 2026-11-09)
+Tests: phase_correlation_matcher (shift recovery on bilinear-shifted xxim1; pure synthetic noise peaks at the window
+corner, so the matcher is texture-sensitive: pocketfft replacement needs realistic data), geocal_fftw, location_to_file
+(30x30 grid vs brute force), geocal_rpc (fit recovers known RPC, blunders, fit_coarse, jacobians both types, A/B
+equivalence, Mars), gdal_raster_image (7 types, multi-band, map info, RPC in GTiff/NITF, overviews, save*),
+geocal_gdal, gdal_multi_band (new), gdal_dem, gdal_datum, ogr_coordinate (known UTM/web mercator values), geotiff_file,
+nitf_support (new).
+Fixed: Rpc::fit blunder braces; Rpc::polynomial_jac RPC_A terms 7-10 order; GdalRasterImage initialize tile line size;
+geocal_gdal c_str() into growing vector<string> (TILED=YES lost; reserve); gdal_openex empty option list; gdal_rpc read
+ERR_BAND/ERR_BIAS; GeotiffFile::init throw; -> throw e; quaternion_to_nitf 2D overload rows/cols; GdalMultiBand::print.
+Found, not fixed (expected failures):
+- gdal_rpc writes RPC offsets/scales with %.4f (0.0123456 -> 0.0123) (geocal_gdal/rpc_small_scale_precision).
+- TiledFile::read_ptr block reads ignore written-but-unflushed tiles; single-pixel reads see them
+  (gdal_raster_image/block_read_after_unflushed_write).
+Not tested: GdalMultiBand::close doesn't release gd; writing to read-only GdalRasterImage throws from the destructor's
+flush (abort); Planetocentric map info not written by gdal_map_info (by design per comment); Geodetic360 map info reads
+back as Geodetic (190E -> -170); Fftw2dForward.data_out blitz view uses row stride Ncol but FFTW packs Ncol/2+1 (only
+first row correct; existing spot check reads misaligned memory); OgrCoordinate(ogr, GroundCoordinate) overwrites its
+cf-transform result (harmless).

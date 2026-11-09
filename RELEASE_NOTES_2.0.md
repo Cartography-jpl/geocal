@@ -343,3 +343,16 @@ fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
     so it read back as garbage.
   - `PosExportOrbit` looped forever on a file it couldn't open; it now
     raises an exception.
+  - `Rpc.fit` with blunder detection put the sample observation of a
+    rejected blunder back into the fit (missing braces). Fits with
+    blunders change.
+  - The `Rpc` parameter jacobian for type A RPCs had terms 7-10 in the
+    wrong order, so fitting a type A RPC (and its jacobians) was wrong.
+  - `GdalRasterImage` ignored the requested tile line size.
+  - GDAL creation and open options (e.g. `TILED=YES`) could be silently
+    lost; `gdal_openex` with no options failed to open.
+  - The RPC `error_random` term was never read back from GDAL metadata.
+  - `GeotiffFile` terminated the program instead of raising an exception
+    when a file couldn't be opened.
+  - `quaternion_to_nitf` (array version) indexed rows instead of columns.
+  - `GdalMultiBand` printing crashed for newly created files.

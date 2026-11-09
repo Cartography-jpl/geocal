@@ -192,7 +192,7 @@ void RasterImage::write(int Lstart, int Sstart, const blitz::Array<int, 2>& A)
     data.reference(Array<int, 2>(A.shape()));
     data = A;
   }
-  write_ptr(Lstart, Sstart, A.rows(), A.cols(), A.dataFirst());
+  write_ptr(Lstart, Sstart, A.rows(), A.cols(), data.dataFirst());
 }
 
 void RasterImage::write(int Lstart, int Sstart,
@@ -206,7 +206,7 @@ void RasterImage::write(int Lstart, int Sstart,
     data.reference(Array<double, 2>(A.shape()));
     data = A;
   }
-  write_ptr(Lstart, Sstart, A.rows(), A.cols(), A.dataFirst());
+  write_ptr(Lstart, Sstart, A.rows(), A.cols(), data.dataFirst());
 }
 
 //-----------------------------------------------------------------------

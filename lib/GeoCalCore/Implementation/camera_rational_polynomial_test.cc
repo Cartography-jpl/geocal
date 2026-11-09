@@ -74,7 +74,8 @@ BOOST_AUTO_TEST_CASE(apply_rational_test)
 static void homography(blitz::Array<double, 2>& kappa,
                        blitz::Array<double, 2>& kappa_inv)
 {
-  double H[3][3] = {{1.02, 0.01, 0.0005}, {-0.015, 0.98, -0.0003}, {2.0, -1.5, 1}};
+  double H[3][3] = {
+      {1.02, 0.01, 0.0005}, {-0.015, 0.98, -0.0003}, {2.0, -1.5, 1}};
   // Inverse by cofactors
   double det = H[0][0] * (H[1][1] * H[2][2] - H[1][2] * H[2][1]) -
                H[0][1] * (H[1][0] * H[2][2] - H[1][2] * H[2][0]) +
@@ -102,10 +103,9 @@ BOOST_AUTO_TEST_CASE(homography_round_trip)
 {
   blitz::Array<double, 2> kappa, kappa_inv;
   homography(kappa, kappa_inv);
-  CameraRationalPolyomial cam(2048, 1024, 2e-06, (2048 - 1) / 2.0,
-                              (1024 - 1) / 2.0,
-                              boost::math::quaternion<double>(1, 0, 0, 0),
-                              kappa, kappa_inv);
+  CameraRationalPolyomial cam(
+      2048, 1024, 2e-06, (2048 - 1) / 2.0, (1024 - 1) / 2.0,
+      boost::math::quaternion<double>(1, 0, 0, 0), kappa, kappa_inv);
   // Hand calculation of the rational function at one point
   blitz::Array<double, 1> x(2);
   x = 0.3, -0.2;
@@ -145,7 +145,7 @@ BOOST_AUTO_TEST_CASE(second_order)
   // rows the denominators for x and y are different.
   blitz::Array<double, 2> kappa(4, 6);
   kappa = 0;
-  kappa(0, 0) = 1;  // x' num = x^2 + 2 x y + 3
+  kappa(0, 0) = 1; // x' num = x^2 + 2 x y + 3
   kappa(0, 1) = 2;
   kappa(0, 5) = 3;
   kappa(1, 2) = 1; // y' num = y^2 - x

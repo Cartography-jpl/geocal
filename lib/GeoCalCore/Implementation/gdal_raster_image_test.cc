@@ -1,3 +1,4 @@
+#include "geocal_config.h"
 #include "unit_test_support.h"
 #include "gdal_raster_image.h"
 #include "rpc_fixture.h"

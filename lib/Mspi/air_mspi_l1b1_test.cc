@@ -1,3 +1,4 @@
+#include "geocal_config.h"
 #include "air_mspi_l1b1.h"
 #include "unit_test_support.h"
 #include <iostream>

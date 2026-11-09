@@ -55,6 +55,27 @@ class SpotReflectance(InstrumentReflectance, PanInstrumentReflectance):
     def dn2TOARadiance(self, tile: np.ndarray, band: int) -> np.ndarray:
         return tile / self.gain[band] + self.bias[band]
 
+    def dn2TOAReflectance(self, tile: np.ndarray, band: int) -> np.ndarray:
+        """Convert DN to TOA reflectance. Spot has a gain and bias rather
+        than a single scale factor, so we go through the radiance rather than
+        using dn2TOAReflectance_factor. The pan band uses the pan solar
+        geometry."""
+        self.checkInstrumentPreconditions(band)
+        if band == self.pan_band():
+            solar_dist = self.pan_solarDist
+            sza = self.pan_solarZenithAngleInRadians
+        else:
+            solar_dist = self.solarDist
+            sza = self.solarZenithAngleInRadians
+        if solar_dist == -999.0 or sza == -999.0:
+            raise ValueError("Solar Distance and/or solar angle not set.")
+        return (
+            self.dn2TOARadiance(tile, band)
+            * math.pow(solar_dist, 2.0)
+            * math.pi
+            / (self.esun[band] * math.cos(sza))
+        )
+
     def readMetaData(self, filename: str | os.PathLike[str]) -> None:
         self.genericMetaDataParser(filename, "multi")
 

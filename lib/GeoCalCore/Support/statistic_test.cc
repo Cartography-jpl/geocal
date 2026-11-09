@@ -1,6 +1,8 @@
 #include "unit_test_support.h"
 #include "statistic.h"
 #include <iostream>
+#include <cmath>
+#include <sstream>
 
 using namespace GeoCal;
 
@@ -36,6 +38,32 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(stat.min_index(), 10);
   BOOST_CHECK_EQUAL(stat.max_index(), 0);
   BOOST_CHECK_EQUAL(stat.count(), 11);
+}
+
+BOOST_AUTO_TEST_CASE(print_and_ordering)
+{
+  Statistic stat;
+  // Values: 3, -1, 5, 5, 2. Min at index 1, max first reached at index 2
+  // (a later equal value doesn't move the index).
+  for(double v : {3.0, -1.0, 5.0, 5.0, 2.0})
+    stat += v;
+  BOOST_CHECK_EQUAL(stat.min_index(), 1);
+  BOOST_CHECK_EQUAL(stat.max_index(), 2);
+  BOOST_CHECK_CLOSE(stat.mean(), 14.0 / 5, 1e-8);
+  BOOST_CHECK_CLOSE(stat.mean_abs(), 16.0 / 5, 1e-8);
+  // Sample (n - 1) standard deviation from hand calculation.
+  double m = 14.0 / 5;
+  double ss = 0;
+  for(double v : {3.0, -1.0, 5.0, 5.0, 2.0})
+    ss += (v - m) * (v - m);
+  BOOST_CHECK_CLOSE(stat.sigma(), std::sqrt(ss / 4), 1e-6);
+  std::ostringstream os;
+  os << stat;
+  std::string s = os.str();
+  BOOST_CHECK(s.find("Statistic:") != std::string::npos);
+  BOOST_CHECK(s.find("count:     5") != std::string::npos);
+  BOOST_CHECK(s.find("min_index: 1") != std::string::npos);
+  BOOST_CHECK(s.find("max_index: 2") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

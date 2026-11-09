@@ -1,3 +1,4 @@
+#include "geocal_config.h"
 #include "unit_test_support.h"
 #include "feature_detector.h"
 #include "forstner_feature_detector.h"

@@ -1,3 +1,4 @@
+#include "geocal_config.h"
 #include "usgs_dem.h"
 #include "geocal_serialize_support.h"
 #ifdef HAVE_VICAR_RTL

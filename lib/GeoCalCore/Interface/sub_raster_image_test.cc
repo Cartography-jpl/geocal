@@ -1,6 +1,11 @@
 #include "unit_test_support.h"
 #include "sub_raster_image.h"
 #include "memory_raster_image.h"
+#include "rpc_fixture.h"
+#include "geodetic.h"
+#include "coordinate_converter.h"
+#include "geocal_exception.h"
+#include <sstream>
 
 using namespace GeoCal;
 
@@ -60,6 +65,204 @@ BOOST_AUTO_TEST_CASE(basic_map)
   for(int i = 0; i < im.number_line(); ++i)
     for(int j = 0; j < im.number_sample(); ++j, ++val)
       BOOST_CHECK_EQUAL(im(i, j), val);
+}
+
+namespace {
+// MemoryRasterImage with a MapInfo, and optionally an Rpc
+class RpcMemoryImage : public MemoryRasterImage {
+public:
+  RpcMemoryImage(const MapInfo& Mi, const Rpc& R) : MemoryRasterImage(Mi), r(R)
+  {
+  }
+  virtual ~RpcMemoryImage() {}
+  virtual bool has_rpc() const { return true; }
+  virtual Rpc rpc() const { return r; }
+private:
+  Rpc r;
+};
+
+MapInfo test_map_info()
+{
+  // 10 samples x 8 lines, 0.25 degree in x and -0.5 in y
+  return MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+                 50, 60, 52.5, 56, 10, 8);
+}
+
+void fill(RasterImage& ri)
+{
+  for(int i = 0; i < ri.number_line(); ++i)
+    for(int j = 0; j < ri.number_sample(); ++j)
+      ri.write(i, j, 100 * i + j);
+}
+}
+
+BOOST_AUTO_TEST_CASE(range_errors)
+{
+  boost::shared_ptr<RasterImage> ri(new MemoryRasterImage(5, 10, 0));
+  // Subset has to be inside the underlying image
+  BOOST_CHECK_THROW(SubRasterImage(ri, -1, 0, 2, 2), Exception);
+  BOOST_CHECK_THROW(SubRasterImage(ri, 0, -1, 2, 2), Exception);
+  BOOST_CHECK_THROW(SubRasterImage(ri, 4, 0, 2, 2), Exception);
+  BOOST_CHECK_THROW(SubRasterImage(ri, 0, 9, 2, 2), Exception);
+  // Exactly fitting is fine
+  BOOST_CHECK_NO_THROW(SubRasterImage(ri, 3, 8, 2, 2));
+  SubRasterImage im(ri, 1, 2, 3, 4);
+  int buf[4];
+  BOOST_CHECK_THROW(im.read_ptr(-1, 0, 1, 1, buf), Exception);
+  BOOST_CHECK_THROW(im.read_ptr(0, 0, 4, 1, buf), Exception);
+  BOOST_CHECK_THROW(im.read_ptr(0, 3, 1, 2, buf), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(read_write_variants)
+{
+  boost::shared_ptr<RasterImage> ri(new MemoryRasterImage(5, 10, 0));
+  fill(*ri);
+  SubRasterImage im(ri, 1, 2, 3, 4);
+  BOOST_CHECK_EQUAL(im.start_line(), 1);
+  BOOST_CHECK_EQUAL(im.start_sample(), 2);
+  BOOST_CHECK(im.full_raster_image_ptr() == ri);
+  // read_ptr
+  int buf[4];
+  im.read_ptr(1, 1, 2, 2, buf);
+  BOOST_CHECK_EQUAL(buf[0], 100 * 2 + 3);
+  BOOST_CHECK_EQUAL(buf[1], 100 * 2 + 4);
+  BOOST_CHECK_EQUAL(buf[2], 100 * 3 + 3);
+  BOOST_CHECK_EQUAL(buf[3], 100 * 3 + 4);
+  // read_double
+  blitz::Array<double, 2> d = im.read_double(0, 1, 2, 3);
+  BOOST_CHECK_EQUAL(d.extent(0), 2);
+  BOOST_CHECK_EQUAL(d.extent(1), 3);
+  BOOST_CHECK_CLOSE(d(0, 0), 103.0, 1e-8);
+  BOOST_CHECK_CLOSE(d(1, 2), 205.0, 1e-8);
+  BOOST_CHECK_CLOSE(im.unchecked_read_double(2, 3), 305.0, 1e-8);
+  // Writes go to underlying image, double and int.
+  im.write(0, 0, 7.0);
+  BOOST_CHECK_EQUAL((*ri)(1, 2), 7);
+  im.write(2, 3, 9);
+  BOOST_CHECK_EQUAL((*ri)(3, 5), 9);
+  // Writing through the underlying image shows up in the subset
+  ri->write(2, 4, 55);
+  BOOST_CHECK_EQUAL(im(1, 2), 55);
+  BOOST_CHECK_EQUAL(im.copy_needs_double(), ri->copy_needs_double());
+  // Non const full_raster_image
+  im.full_raster_image().write(0, 0, 1234);
+  BOOST_CHECK_EQUAL((*ri)(0, 0), 1234);
+  std::ostringstream os;
+  os << im;
+  BOOST_CHECK(os.str().find("SubRasterImage from (1, 2) to (3, 5)") !=
+              std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(map_info_and_rpc_subset)
+{
+  MapInfo mi = test_map_info();
+  Rpc rpc = RpcFixture().rpc;
+  boost::shared_ptr<RasterImage> ri(new RpcMemoryImage(mi, rpc));
+  SubRasterImage im(ri, 2, 3, 4, 5);
+  // Map info: same ground location for the same pixel
+  BOOST_REQUIRE(im.has_map_info());
+  BOOST_CHECK_EQUAL(im.map_info().number_x_pixel(), 5);
+  BOOST_CHECK_EQUAL(im.map_info().number_y_pixel(), 4);
+  for(int l = 0; l < 4; ++l)
+    for(int s = 0; s < 5; ++s) {
+      boost::shared_ptr<GroundCoordinate> g1 = im.ground_coordinate(l, s);
+      boost::shared_ptr<GroundCoordinate> g2 =
+          ri->ground_coordinate(l + 2, s + 3);
+      BOOST_CHECK(distance(*g1, *g2) < 1e-3);
+    }
+  // Rpc: offsets shifted, so same ground point is at shifted pixel
+  BOOST_REQUIRE(im.has_rpc());
+  BOOST_CHECK_CLOSE(im.rpc().line_offset, rpc.line_offset - 2, 1e-10);
+  BOOST_CHECK_CLOSE(im.rpc().sample_offset, rpc.sample_offset - 3, 1e-10);
+  Geodetic g(rpc.latitude_offset, rpc.longitude_offset, rpc.height_offset);
+  ImageCoordinate ic_full = rpc.image_coordinate(g);
+  ImageCoordinate ic_sub = im.rpc().image_coordinate(g);
+  BOOST_CHECK_CLOSE(ic_sub.line, ic_full.line - 2, 1e-8);
+  BOOST_CHECK_CLOSE(ic_sub.sample, ic_full.sample - 3, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(subset_by_ground_points)
+{
+  MapInfo mi = test_map_info();
+  Rpc rpc = RpcFixture().rpc;
+  boost::shared_ptr<RasterImage> ri(new RpcMemoryImage(mi, rpc));
+  fill(*ri);
+  // Points at the centers of pixels (line 2, sample 3) and (line 4, sample 6)
+  std::vector<boost::shared_ptr<GroundCoordinate>> pt;
+  pt.push_back(ri->ground_coordinate(2, 3));
+  pt.push_back(ri->ground_coordinate(4, 6));
+  SubRasterImage im(ri, pt);
+  BOOST_CHECK_EQUAL(im.start_line(), 2);
+  BOOST_CHECK_EQUAL(im.start_sample(), 3);
+  BOOST_CHECK_EQUAL(im.number_line(), 3);
+  BOOST_CHECK_EQUAL(im.number_sample(), 4);
+  BOOST_CHECK_EQUAL(im(0, 0), 203);
+  BOOST_CHECK(im.has_rpc());
+  BOOST_CHECK_CLOSE(im.rpc().line_offset, rpc.line_offset - 2, 1e-10);
+  // With a boundary, the subset grows by it on each side
+  SubRasterImage imb(ri, pt, 1);
+  BOOST_CHECK_EQUAL(imb.start_line(), 1);
+  BOOST_CHECK_EQUAL(imb.start_sample(), 2);
+  BOOST_CHECK_EQUAL(imb.number_line(), 5);
+  BOOST_CHECK_EQUAL(imb.number_sample(), 6);
+  // A boundary past the edge is clipped to the image.
+  SubRasterImage imc(ri, pt, 3);
+  BOOST_CHECK_EQUAL(imc.start_line(), 0);
+  BOOST_CHECK_EQUAL(imc.start_sample(), 0);
+  BOOST_CHECK_EQUAL(imc.number_line(), 8);
+  BOOST_CHECK_EQUAL(imc.number_sample(), 10);
+  // Points entirely outside the image gives NoCoverage
+  std::vector<boost::shared_ptr<GroundCoordinate>> bad;
+  bad.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(10, 10)));
+  bad.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(11, 11)));
+  BOOST_CHECK_THROW(SubRasterImage(ri, bad), NoCoverage);
+}
+
+BOOST_AUTO_TEST_CASE(subset_by_map_info)
+{
+  MapInfo mi = test_map_info();
+  boost::shared_ptr<RasterImage> ri(new MemoryRasterImage(mi));
+  fill(*ri);
+  // Region covering lines 1-3 and samples 2-6 of the image
+  MapInfo sub = mi.subset(2, 1, 5, 3);
+  SubRasterImage im(ri, sub);
+  BOOST_CHECK_EQUAL(im.start_line(), 1);
+  BOOST_CHECK_EQUAL(im.start_sample(), 2);
+  BOOST_CHECK_EQUAL(im.number_line(), 3);
+  BOOST_CHECK_EQUAL(im.number_sample(), 5);
+  BOOST_CHECK_EQUAL(im(0, 0), 102);
+  BOOST_CHECK_EQUAL(im(2, 4), 306);
+  // Region that extends past the image gets clipped
+  MapInfo big = mi.subset(-3, -3, 20, 20);
+  SubRasterImage imbig(ri, big);
+  BOOST_CHECK_EQUAL(imbig.start_line(), 0);
+  BOOST_CHECK_EQUAL(imbig.number_line(), 8);
+  BOOST_CHECK_EQUAL(imbig.number_sample(), 10);
+  // Region on the other side of the world has no coverage
+  MapInfo far(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+              -100, -20, -98, -22, 4, 4);
+  BOOST_CHECK_THROW(SubRasterImage(ri, far), NoCoverage);
+}
+
+BOOST_AUTO_TEST_CASE(serialization)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<RasterImage> ri(new MemoryRasterImage(5, 10, 0));
+  fill(*ri);
+  boost::shared_ptr<RasterImage> im(new SubRasterImage(ri, 1, 2, 3, 4));
+  std::string d = serialize_write_string(im);
+  boost::shared_ptr<RasterImage> imr = serialize_read_string<RasterImage>(d);
+  boost::shared_ptr<SubRasterImage> sr =
+      boost::dynamic_pointer_cast<SubRasterImage>(imr);
+  BOOST_REQUIRE(sr);
+  BOOST_CHECK_EQUAL(sr->start_line(), 1);
+  BOOST_CHECK_EQUAL(sr->start_sample(), 2);
+  BOOST_CHECK_EQUAL(sr->number_line(), 3);
+  BOOST_CHECK_EQUAL(sr->number_sample(), 4);
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 4; ++j)
+      BOOST_CHECK_EQUAL((*sr)(i, j), 100 * (i + 1) + j + 2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -59,4 +59,68 @@ BOOST_AUTO_TEST_CASE(proper_cleanup)
   t.v(10);
 }
 
+// Observer that records the add and remove hooks.
+class ObserverHooks : public ObserverTest {
+public:
+  ObserverHooks() : nadd(0), nremove(0), nadd_obj(0), nremove_obj(0) {}
+  virtual ~ObserverHooks() {}
+  virtual void notify_add(ObservableTest&) { ++nadd_obj; }
+  virtual void notify_add() { ++nadd; }
+  virtual void notify_remove(ObservableTest&) { ++nremove_obj; }
+  virtual void notify_remove() { ++nremove; }
+  int nadd, nremove, nadd_obj, nremove_obj;
+};
+
+BOOST_AUTO_TEST_CASE(remove_observer)
+{
+  ObservableTest t;
+  ObserverHooks o;
+  t.add_observer(o);
+  BOOST_CHECK_EQUAL(o.nadd, 1);
+  BOOST_CHECK_EQUAL(o.nadd_obj, 1);
+  t.v(5);
+  BOOST_CHECK_EQUAL(o.myv(), 5);
+  t.remove_observer(o);
+  BOOST_CHECK_EQUAL(o.nremove, 1);
+  BOOST_CHECK_EQUAL(o.nremove_obj, 1);
+  // No longer notified
+  t.v(6);
+  BOOST_CHECK_EQUAL(o.myv(), 5);
+}
+
+BOOST_AUTO_TEST_CASE(multiple_observers)
+{
+  ObservableTest t;
+  ObserverTest a, b, c;
+  t.add_observer(a);
+  t.add_observer(b);
+  t.add_observer(c);
+  t.v(3);
+  BOOST_CHECK_EQUAL(a.myv(), 3);
+  BOOST_CHECK_EQUAL(b.myv(), 3);
+  BOOST_CHECK_EQUAL(c.myv(), 3);
+  // Removing one leaves the others alone
+  t.remove_observer(b);
+  t.v(4);
+  BOOST_CHECK_EQUAL(a.myv(), 4);
+  BOOST_CHECK_EQUAL(b.myv(), 3);
+  BOOST_CHECK_EQUAL(c.myv(), 4);
+}
+
+BOOST_AUTO_TEST_CASE(keep_reference)
+{
+  // With add_observer_and_keep_reference, the observable holds a
+  // reference so the observer stays alive after our pointer goes away.
+  ObservableTest t;
+  boost::shared_ptr<ObserverTest> o(new ObserverTest);
+  boost::shared_ptr<Observer<ObservableTest>> oref = o;
+  t.add_observer_and_keep_reference(oref);
+  oref.reset();
+  boost::weak_ptr<ObserverTest> w = o;
+  o.reset();
+  BOOST_CHECK(!w.expired());
+  t.v(8);
+  BOOST_CHECK_EQUAL(w.lock()->myv(), 8);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

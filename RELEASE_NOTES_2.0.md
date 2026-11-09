@@ -310,3 +310,8 @@ fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
     with the same effect.
   - `vicarb` installed outside the AFIDS conda env failed with
     `V2TOP: Undefined variable`.
+  - `IgcMultiplePass.subset` picked the wrong images for any index past
+    the first collection.
+  - `SpiceToolkitCoordinateInterface.to_inertial`/`to_fixed` with
+    velocity used a stale (or zero) 6x6 state matrix. (The
+    `to_*_with_vel` functions the coordinate classes use were correct.)

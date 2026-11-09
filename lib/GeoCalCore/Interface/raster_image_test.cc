@@ -367,6 +367,7 @@ BOOST_AUTO_TEST_CASE(copy_functions)
     }
   // double path, with diagnostics (goes to cerr)
   DoubleImage dsrc(5, 7);
+  fill_image(dsrc, 0);
   dsrc.write(2, 2, 70);
   MemoryRasterImage dest2(5, 7, 9);
   copy_no_fill(dsrc, dest2, 0, true);
@@ -382,6 +383,7 @@ BOOST_AUTO_TEST_CASE(copy_functions)
   BOOST_CHECK_EQUAL(mosaic(0, 1), 3);
   BOOST_CHECK_EQUAL(mosaic(4, 6), 3);
   DoubleImage dlayer(5, 7);
+  fill_image(dlayer, 0);
   dlayer.write(1, 1, 8);
   MemoryRasterImage mosaic2(5, 7, 0);
   mosaic2.write(1, 2, 12);

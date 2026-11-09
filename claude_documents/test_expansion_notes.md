@@ -296,3 +296,17 @@ C++ tests alone 88.2% (31,265 of 35,442), with Python 90.1%. Support 93.8/94.9, 
 90.3/91.7, CartLab 81.4/82.3, Mspi 63.5/66.6, swig_rules/lib 38.5/82.8. Serialization 242 of 284. Python package
 82.1%. Bindings 2,470 of 3,573 methods (69.1%), 361 of 392 classes constructed. C++ 1,239 cases (31 expected
 failures), about 1m31s; Python 2,014 passed, 357 skipped, 19 xfailed, 3m52s. Recorded in the plan's §3.10 and §4.1.
+
+## py-skips (target 8, merged 2026-11-09, dca55d06)
+`manual` marker and `--run-manual` (conftest.py, pytest.ini) for plt.show tests and hand-run regenerators; data-path
+skips now skipif(path exists) (pds_label isis, sba mspi/jac, job_database abcd, picmtch mars, spice_igc ctx); stale
+skips removed (multiprocess, simultaneous_bundle_adjustment, igc_collection_extension test_time, shape_file x3);
+tie_point_feature_matching skipif cv2.xfeatures2d/pptx/data; strict xfails for test_igc_array_with_igc_collection
+(IgcArray no longer takes an IgcCollection) and test_modify_rsm_tre (TREs regenerated on write); non-strict xfails,
+unverified (need MSP or data): geocal_nitf_rsm *_with_msp (3), test_rsm_sample_file_e, geocal_nitf_snip
+test_snip_create; test_bowtie_multi_poly now @long_test (MSP, unverified). 12 unconditional skips left (maintainer):
+glas_gfm create_steep_igc/create_dataset_refraction (pass, but overwrite unit_test_data files the C++ tests use),
+mars_glas (3, Mars kernels), problem_rsm (2, MSP), ray_caster_resampler (/bigdata path), misc test_cib01_data
+(CIB1_ROOT), world_view2_reflectance test_nitf, tie_point_collect test_fm (/data/geocal_test_data, 2 min).
+Coordinator: fixed flaky swig_misc_methods2_test::test_ground_mask_image (uninitialized MemoryRasterImage).
+Python suite 2,020 passed, 349 skipped, 21 xfailed, 2m48s.

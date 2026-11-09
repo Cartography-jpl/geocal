@@ -131,8 +131,11 @@ def test_ground_mask_image():
     mi = mk_mapinfo()
     g1, g2 = mi.ground_coordinate(1, 1), mi.ground_coordinate(3, 3)
     gc = mi.ground_coordinate(2, 3)
-    # Masked where the raster is 0
-    zero = geocal.GroundMaskImage(MemoryRasterImage(mi))
+    # Masked where the raster is 0. MemoryRasterImage doesn't initialize its
+    # data, so write the zeros.
+    zeros = MemoryRasterImage(mi)
+    zeros.write(0, 0, np.zeros((mi.number_y_pixel, mi.number_x_pixel), dtype=np.int32))
+    zero = geocal.GroundMaskImage(zeros)
     assert zero.mask(gc)
     assert zero.region_masked(g1, g2)
     ones = MemoryRasterImage(mi)

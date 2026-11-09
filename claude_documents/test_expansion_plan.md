@@ -280,7 +280,7 @@ import); `tiepoint_to_error` is Python 2 code, an xfail until T2 decides.
 | Suite | Before | After |
 |---|---|---|
 | C++ (`geocal_test_all`) | 40 s | 1,239 cases (31 expected failures, 1 skipped), about 1 min 31 s |
-| Python (`pytest -n 10 tests`) | 217 passed, 118 skipped | 2,014 passed, 357 skipped, 19 xfailed, 3 min 52 s |
+| Python (`pytest -n 10 tests`) | 217 passed, 118 skipped | 2,020 passed, 349 skipped, 21 xfailed, 2 min 48 s (after the target 8 work) |
 
 The slowest C++ cases are the RSM fixture ones (1–4 s each); the slowest Python file is `dem_generate_test.py`
 (about 50 s, a shared fixture).
@@ -316,8 +316,8 @@ tests should run on both where possible (§6).
 | 5 | Python package ≥ 80% | **Met** (82.1%) |
 | 6 | Every wrapped class constructed, printed, pickled; ≥ 50% of methods; no module untouched | Methods **met** (69.1%). 361 of 392 classes constructed; 31 not (protected constructors, data). Pickling is tested for every class that supports it; some don't, by bug (§8). 16 modules have no method called (functors, GSL wrappers, data) |
 | 7 | Every program starts; production programs have a real run | `--help` **met** except `tiepoint_to_error` (Python 2; T2). Real runs wait for T2's list (T6) |
-| 8 | No unconditional skips | Not met: see §8 and `test_expansion_triage.md` §2 |
-| 9 | C++ ≤ 2 min, Python ≤ 10 min | **Met** (1 min 31 s, 3 min 52 s) |
+| 8 | No unconditional skips | 12 left, all maintainer decisions (triage §2: development scripts and "doesn't currently work"), each with a precise reason. The rest are now conditional: interactive tests use the `manual` marker (`--run-manual`), data tests `skipif(not os.path.exists(...))`, and stale skips were removed (`shape_file_test`, `multiprocess_test`, `simultaneous_bundle_adjustment_test`, ...). MSP-only ones not verifiable here are non-strict xfails; check them on rifle |
+| 9 | C++ ≤ 2 min, Python ≤ 10 min | **Met** (1 min 31 s, under 4 min) |
 
 The rifle measurement (with MSP, ISIS, `/raid` and the Mars kernels) is still to do; it should raise Mspi, the DEM
 files and the ISIS/MSP Python modules.

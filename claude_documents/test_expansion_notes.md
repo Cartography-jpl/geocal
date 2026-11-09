@@ -68,3 +68,32 @@ Found, not fixed:
 - RpcImageGroundConnection in RsmFixture holds a 5762x27526 MemoryRasterImage (serializing takes minutes).
 - Test order dependency: vicar_raster_image/vicar_label needs test_out/vicar_copy.img made by an earlier test;
   fails in a fresh build dir. Also several tests need test_out/ to exist and dummy.pdf in the run directory.
+
+## py-bindings (merged 2026-11-09, b256bb4f)
+T3(e) `python/tests/unit/programs_help_test.py`: every program in python/bin with --help (43 docopt programs pass,
+findepend.py no-arg usage; gtproj2, pan_sharpen, rpcorrsmfwd, sample_vicar_python are VICAR/TAE tasks, compile only;
+gen_geneplot_cmd.py reads all_bckgd_plots.txt on import, compile only). `tiepoint_to_error` is Python 2 code
+(print statement, SyntaxError), xfail(strict): T2 decision (port or delete).
+T3(d) `python/tests/{swig_smoke_infra.py,swig_smoke_table.py,unit/swig_smoke_test.py}`: 372 of 386 constructible
+classes; 14 skipped with reasons (protected ctors: Camera, Orbit, OrbitCorrection, CalcRaster*, ImageGroundConnection,
+IgcCollection; RasterImageTiledFile; AutoDerivativeRefDouble; VicarArgument (segfaults outside TAE); ios/iostream/...).
+construct, str, pickle (193 classes), every property, 35 classes with method use. test_every_class_accounted_for fails
+on a new class. Method coverage target (half of methods) far from met.
+Full Python suite after merge: 1554 passed, 356 skipped, 1 xfailed, 2m09s at -n 10 (fixed __pycache__ listed as a
+program).
+Bugs found, not fixed (worked around in the table with bad_props/read_props=False):
+1. Segfault: RasterImage.is_geodetic_360 with no MapInfo (MemoryRasterImage, calc rasters).
+2. Segfault: `data` property on non-Memory rasters (ApplyMask, ScaleImage, SmoothImage, Magnify*, DemToRaster,
+   DoughnutAverage, PanSharpen, QuickMosaic, IgcMapProjected, IgcSimulated, MaterialDetect, ...);
+   RasterImageTileIterator.end segfaults.
+3. Heap corruption: MemoryDem.elevation_data ("multi_array no destructor", "corrupted size vs. prev_size").
+4. ArgusCamera, QuickBirdCamera, MspiCamera have empty parameter_mask_: fit_* properties segfault, *_subset raise.
+5. number_file_read broken on Srtm90mData, UsgsDemData, VicarCartLabMultifileSetup (AttributeError
+   _v_number_file_read); number_tile missing on MagnifyReplicate, SmoothImage.
+6. Segfault printing default-constructed RsmAdjustableParameterA/B, RsmDirectCovarianceA, RsmIndirectCovarianceB,
+   RsmBParameterDesc.
+7. Vector_X of shared_ptr objects (Camera, GroundCoordinate, RasterImage, QuaternionOrbitData) made from Python can't
+   append (xfail test_vector_shared_ptr_append).
+8. Pickle: QuickBirdTimeTable, HdfOrbit_EciTodBurl_TimeAcs, MemoryMultiBand (and users): unregistered class;
+   Array_double_N: NameError _new_from_set.
+9. BlitzArray_*_5.._8 constructors accept only up to 4 extents.

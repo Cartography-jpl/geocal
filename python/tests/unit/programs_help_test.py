@@ -37,7 +37,9 @@ broken = {
 
 def all_programs():
     return sorted(
-        p.name for p in bin_dir.iterdir() if p.suffix != ".pdf" and p.name != "bin.am"
+        p.name
+        for p in bin_dir.iterdir()
+        if p.is_file() and p.suffix != ".pdf" and p.name != "bin.am"
     )
 
 

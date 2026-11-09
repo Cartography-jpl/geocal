@@ -589,9 +589,10 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
             chisq = chisq_new;
             c.blitz_array() = c_new.blitz_array();
             blunder_found = true;
-          } else
+          } else {
             blund[2 * trial_blunder] = false;
-          blund[2 * trial_blunder + 1] = false;
+            blund[2 * trial_blunder + 1] = false;
+          }
         }
       }
     }
@@ -758,10 +759,10 @@ void Rpc::polynomial_jac(double x, double y, double z,
     jac[4] = x * y;
     jac[5] = y * z;
     jac[6] = z * x;
-    jac[7] = x * y * z;
-    jac[8] = y * y;
-    jac[9] = x * x;
-    jac[10] = z * z;
+    jac[7] = x * x;
+    jac[8] = z * z;
+    jac[9] = x * y * z;
+    jac[10] = y * y;
     jac[11] = y * y * y;
     jac[12] = y * y * x;
     jac[13] = y * y * z;

@@ -375,8 +375,7 @@ BOOST_AUTO_TEST_CASE(fit_recovers_known_rpc)
   BOOST_CHECK(fabs(r3.line_numerator[0] - rpc.line_numerator[0]) > 1e-6);
 }
 
-// Disabled until the fix to Rpc::fit (missing braces in blunder loop)
-BOOST_AUTO_TEST_CASE(fit_blunder_detection, *boost::unit_test::disabled())
+BOOST_AUTO_TEST_CASE(fit_blunder_detection)
 {
   std::vector<boost::shared_ptr<GroundCoordinate>> gc;
   std::vector<ImageCoordinate> ic;
@@ -424,9 +423,14 @@ BOOST_AUTO_TEST_CASE(fit_blunder_detection, *boost::unit_test::disabled())
   std::set<int> blunder;
   r4.fit(gc, ic, sig, sig, blunder, 3, 0.8, false);
   BOOST_CHECK(blunder.empty());
-  ImageCoordinate icr = r4.image_coordinate(*gc[0]);
-  BOOST_CHECK(fabs(icr.line - ic[0].line) > 0.3 ||
-              fabs(icr.sample - ic[0].sample) > 0.3);
+  double maxd4 = 0;
+  for(size_t i = 0; i < gc.size(); ++i)
+    if(!truth.count(i)) {
+      ImageCoordinate icr = r4.image_coordinate(*gc[i]);
+      maxd4 = std::max(maxd4, fabs(icr.line - ic[i].line));
+      maxd4 = std::max(maxd4, fabs(icr.sample - ic[i].sample));
+    }
+  BOOST_CHECK(maxd4 > 0.3);
 }
 
 BOOST_AUTO_TEST_CASE(fit_failures)
@@ -476,8 +480,7 @@ BOOST_AUTO_TEST_CASE(fit_coarse_test)
   BOOST_CHECK_EQUAL(r2.line_numerator[3], rpc.line_numerator[3]);
 }
 
-// Disabled until the fix to Rpc::polynomial_jac for type A
-BOOST_AUTO_TEST_CASE(jacobians, *boost::unit_test::disabled())
+BOOST_AUTO_TEST_CASE(jacobians)
 {
   // image_coordinate_jac against central differences, for both RPC types
   for(int type = 0; type < 2; ++type) {

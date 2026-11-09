@@ -56,10 +56,25 @@ void add_serialize_instances_misc(SerializeInstanceTable& T);
 // Test data directory (unit_test_data/), with trailing slash
 std::string serialize_test_data_dir();
 
+// Print with operator<<. A few classes have more than one Printable base,
+// which makes operator<< ambiguous, for those call print() directly.
+template<class T>
+auto serialize_instance_print_os(std::ostream& Os, const T& V, int)
+    -> decltype(Os << V, void())
+{
+  Os << V;
+}
+
+template<class T>
+void serialize_instance_print_os(std::ostream& Os, const T& V, long)
+{
+  V.print(Os);
+}
+
 template<class T> std::string serialize_instance_print(const T& V)
 {
   std::ostringstream os;
-  os << V;
+  serialize_instance_print_os(os, V, 0);
   return os.str();
 }
 

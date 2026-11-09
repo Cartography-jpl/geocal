@@ -23,6 +23,7 @@ BOOST_AUTO_TEST_CASE(print)
   for(const auto& e : serialize_instances()) {
     if(e.available && !e.available())
       continue;
+    BOOST_TEST_MESSAGE("print " << e.name);
     try {
       std::string s = e.print();
       BOOST_CHECK_MESSAGE(!s.empty(), "Empty print for " << e.name);
@@ -39,6 +40,7 @@ BOOST_AUTO_TEST_CASE(round_trip)
   for(const auto& e : serialize_instances()) {
     if(e.available && !e.available())
       continue;
+    BOOST_TEST_MESSAGE("round trip " << e.name);
     try {
       std::string xml = e.write();
       BOOST_CHECK_MESSAGE(!xml.empty(), "Empty archive for " << e.name);

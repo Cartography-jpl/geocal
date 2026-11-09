@@ -2,6 +2,7 @@
 #include "orbit_quaternion_list.h"
 #include "aircraft_orbit_data.h"
 #include "time_table.h"
+#include "geodetic.h"
 
 using namespace GeoCal;
 using namespace blitz;
@@ -243,6 +244,118 @@ BOOST_AUTO_TEST_CASE(serialization)
                        od1->position_geodetic()) < 10);
 }
 
+BOOST_AUTO_TEST_CASE(list_accessors)
+{
+  BOOST_CHECK_EQUAL(orb->quaternion_orbit_data_size(), 2);
+  std::vector<boost::shared_ptr<QuaternionOrbitData>> v =
+      orb->quaternion_orbit_data();
+  BOOST_REQUIRE_EQUAL((int)v.size(), 2);
+  // Sorted by time, even though we passed them in reverse order
+  BOOST_CHECK(v[0] == od1);
+  BOOST_CHECK(v[1] == od2);
+  BOOST_CHECK(orb->quaternion_orbit_data_i(0) == od1);
+  BOOST_CHECK(orb->quaternion_orbit_data_i(1) == od2);
+  BOOST_CHECK_THROW(orb->quaternion_orbit_data_i(2), Exception);
+  BOOST_CHECK_THROW(orb->quaternion_orbit_data_i(-1), Exception);
+  std::vector<boost::shared_ptr<Time>> tv = orb->quaternion_orbit_data_time();
+  BOOST_REQUIRE_EQUAL((int)tv.size(), 2);
+  BOOST_CHECK_SMALL(*tv[0] - Time::time_pgs(100.0), 1e-8);
+  BOOST_CHECK_SMALL(*tv[1] - Time::time_pgs(102.0), 1e-8);
+  std::ostringstream os;
+  os << *orb;
+  BOOST_CHECK(os.str().find("OrbitQuaternionList") != std::string::npos);
+  BOOST_CHECK(os.str().find("Number points: 2") != std::string::npos);
+  // Lazy orbit, accessing a point calculates it
+  boost::shared_ptr<QuaternionOrbitData> lz =
+      orb_lazy->quaternion_orbit_data_i(1);
+  BOOST_REQUIRE(lz);
+  BOOST_CHECK_SMALL(lz->time() - Time::time_pgs(102.0), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(interpolation_at_points_and_range)
+{
+  // At the points we get the data back
+  for(int i = 0; i < 3; ++i) {
+    boost::shared_ptr<QuaternionOrbitData> o1 =
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+            orb->orbit_data(Time::time_pgs(100.0)));
+    BOOST_CHECK_SMALL(distance(*o1->position_cf(), *od1->position_cf()), 1e-4);
+    BOOST_CHECK_SMALL(boost::math::abs(o1->sc_to_cf() - od1->sc_to_cf()), 1e-9);
+  }
+  boost::shared_ptr<QuaternionOrbitData> o2 =
+      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+          orb->orbit_data(Time::time_pgs(102.0)));
+  BOOST_CHECK_SMALL(distance(*o2->position_cf(), *od2->position_cf()), 1e-4);
+  // Outside of the range we have no data
+  BOOST_CHECK_THROW(orb->orbit_data(Time::time_pgs(99.0)), Exception);
+  BOOST_CHECK_THROW(orb->orbit_data(Time::time_pgs(103.0)), Exception);
+  BOOST_CHECK_THROW(orb->orbit_data(TimeWithDerivative(Time::time_pgs(103.0))),
+                    Exception);
+  // The range can be extended, and then we extrapolate from the last two
+  // points
+  orb->set_max_time(Time::time_pgs(102.5));
+  orb->set_min_time(Time::time_pgs(99.5));
+  BOOST_CHECK_SMALL(orb->max_time() - Time::time_pgs(102.5), 1e-8);
+  BOOST_CHECK_SMALL(orb->min_time() - Time::time_pgs(99.5), 1e-8);
+  boost::shared_ptr<OrbitData> oe = orb->orbit_data(Time::time_pgs(102.4));
+  BOOST_CHECK_SMALL(oe->time() - Time::time_pgs(102.4), 1e-8);
+  boost::shared_ptr<OrbitData> oe2 = orb->orbit_data(Time::time_pgs(99.6));
+  BOOST_CHECK_SMALL(oe2->time() - Time::time_pgs(99.6), 1e-8);
+  // The extrapolation continues the trend of the closest two points: the
+  // time is just beyond the end, so the position should be near the last
+  // point (speeds are about 150 km/s in this contrived data, so use 0.4 s
+  // to scale)
+  double d = distance(*oe->position_cf(), *od2->position_cf());
+  BOOST_CHECK(d > 0 && d < 0.4 * 3.0e5);
+  BOOST_CHECK_THROW(orb->orbit_data(Time::time_pgs(103.0)), Exception);
+}
+
+// The position_cf override only uses the velocity at the first point of the
+// interval, for both end points of the interpolation. This is inconsistent with
+// orbit_data(T)->position_cf().
+BOOST_AUTO_TEST_CASE(position_cf_consistent_with_orbit_data,
+                     *boost::unit_test::expected_failures(1))
+{
+  // Need the two points to have different velocities, otherwise this isn't
+  // sensitive to the problem.
+  Time t1 = Time::time_pgs(100.0);
+  Time t2 = Time::time_pgs(102.0);
+  std::vector<boost::shared_ptr<QuaternionOrbitData>> v;
+  v.push_back(boost::make_shared<AircraftOrbitData>(
+      t1, Geodetic(10, 20, 200), t1 + 1.0, Geodetic(10.001, 20, 200), 10, 20,
+      30));
+  v.push_back(boost::make_shared<AircraftOrbitData>(
+      t2, Geodetic(12, 22, 400), t2 + 1.0, Geodetic(12, 22.01, 400), 10, 20,
+      30));
+  OrbitQuaternionList o(v);
+  Time tm = Time::time_pgs(101.0);
+  BOOST_CHECK_SMALL(
+      distance(*o.position_cf(tm), *o.orbit_data(tm)->position_cf()), 1e-3);
+}
+
+BOOST_AUTO_TEST_CASE(sc_look_vector_consistent)
+{
+  // The sc_look_vector override should agree with using the orbit data
+  Time tm = Time::time_pgs(100.7);
+  boost::shared_ptr<OrbitData> od = orb->orbit_data(tm);
+  Geodetic target(od->position_cf()->latitude() - 0.5,
+                  od->position_cf()->longitude() + 0.2, 0.0);
+  // Pointer to member, to pick the override (the base class version has
+  // extra default arguments, which makes the plain call ambiguous)
+  ScLookVector (OrbitQuaternionList::*slv_func)(Time, const CartesianFixed&)
+      const = &OrbitQuaternionList::sc_look_vector;
+  boost::shared_ptr<CartesianFixed> tcf = target.convert_to_cf();
+  ScLookVector slv1 = (orb.get()->*slv_func)(tm, *tcf);
+  CartesianFixedLookVector lv(*od->position_cf(), *tcf);
+  ScLookVector slv2 = od->sc_look_vector(lv);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(slv1.look_vector[i] - slv2.look_vector[i], 1e-6);
+  // And it round trips through cf_look_vector
+  CartesianFixedLookVector lv2 = od->cf_look_vector(slv1);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(lv2.look_vector[i] - lv.look_vector[i], 0.05);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(orbit_list_cache, GlobalFixture)
@@ -287,6 +400,54 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(orbr->position_ci(t)->position[0], -1788501.0, 1e-4);
   BOOST_CHECK_CLOSE(orbr->position_ci(t)->position[1], -6854177.0, 1e-4);
   BOOST_CHECK_CLOSE(orbr->position_ci(t)->position[2], -16811.0, 1e-3);
+}
+
+BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
+{
+  Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
+  boost::shared_ptr<TimeTable> tt =
+      boost::make_shared<ConstantSpacingTimeTable>(t, t + 100.0, 1.0);
+  boost::shared_ptr<Orbit> korb =
+      boost::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
+  OrbitListCache orb(korb, tt);
+  BOOST_CHECK(orb.orbit_underlying() == korb);
+  BOOST_CHECK(orb.time_table() == tt);
+  BOOST_CHECK_CLOSE(orb.sample(), 0.0, 1e-8);
+  // The cache interpolates between samples that are 1 second apart. The
+  // Hermite interpolation using position and velocity is accurate to well
+  // under a millimeter for such a smooth orbit.
+  for(double dt : {10.0, 10.3, 33.77, 80.5}) {
+    boost::array<double, 3> p1 = orb.position_ci(t + dt)->position;
+    boost::array<double, 3> p2 = korb->position_ci(t + dt)->position;
+    for(int i = 0; i < 3; ++i)
+      BOOST_CHECK_SMALL(p1[i] - p2[i], 1e-3);
+  }
+  // The samples are calculated on demand, and thrown away if told the
+  // underlying orbit changed. We should get the same answer after
+  // a notify_update, calculated again.
+  boost::array<double, 3> pbefore = orb.position_ci(t + 10.3)->position;
+  orb.notify_update();
+  boost::array<double, 3> pafter = orb.position_ci(t + 10.3)->position;
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(pbefore[i] - pafter[i], 1e-9);
+  // Change the underlying orbit, and tell the cache. Now the cache should
+  // match the changed orbit.
+  boost::shared_ptr<KeplerOrbit> k2 =
+      boost::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
+  OrbitListCache orb2(k2, tt);
+  boost::array<double, 3> p0 = orb2.position_ci(t + 10.3)->position;
+  k2->semimajor_axis(k2->semimajor_axis() + 1000.0);
+  orb2.notify_update();
+  boost::array<double, 3> p1 = orb2.position_ci(t + 10.3)->position;
+  boost::array<double, 3> p2 = k2->position_ci(t + 10.3)->position;
+  BOOST_CHECK(fabs(p1[0] - p0[0]) + fabs(p1[1] - p0[1]) > 100.0);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(p1[i] - p2[i], 1e-3);
+  std::ostringstream os;
+  os << orb;
+  BOOST_CHECK(os.str().find("OrbitListCache") != std::string::npos);
+  BOOST_CHECK(os.str().find("Sample: 0") != std::string::npos);
+  BOOST_CHECK(os.str().find("Underlying orbit") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -33,6 +33,7 @@ if have_pynitf:
             super().__init__(seg)
             self.data_start: int | None = None
             self.fh_in_name: str | None = None
+            self.data_size: int | None = None
 
         def __str__(self) -> str:
             return "Gdal image"
@@ -59,7 +60,8 @@ if have_pynitf:
                 return False
             self.data_start = fh.tell()
             self.fh_in_name = fh.name
-            fh.seek(self._seg().data_size, 1)
+            self.data_size = self._seg().data_size
+            fh.seek(self.data_size, 1)
             return True
 
         def write_to_file(self, fh: IO[bytes]) -> None:
@@ -72,6 +74,7 @@ if have_pynitf:
                 raise NotImplementedError("Can't write a NitfImageGdal")
             # Set at the same time as fh_in_name
             assert self.data_start is not None
+            assert self.data_size is not None
             bytes_left = self.data_size
             buffer_size = 1024 * 1024
             with open(self.fh_in_name, "rb") as fh_in:

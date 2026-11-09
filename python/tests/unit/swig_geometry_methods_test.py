@@ -297,11 +297,3 @@ def test_calc_raster_protected_members():
         s.desc()
     with pytest.raises(RuntimeError, match="protected"):
         s.calc(0, 0)
-    pc = geocal.PaintClass(
-        MemoryRasterImage(5, 5),
-        MemoryRasterImage(5, 5),
-        np.zeros((3, 3), dtype=np.int32),
-        1,
-    )
-    with pytest.raises(RuntimeError, match="protected"):
-        pc.desc()

@@ -10,7 +10,6 @@
 #include "memory_raster_image.h"
 #include "orbit.h"
 #include "orbit_offset_correction.h"
-#include "paint_class.h"
 #include "quaternion_camera.h"
 #include "rolling_shutter_constant_time_table.h"
 #include "simple_dem.h"
@@ -159,18 +158,6 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
         ImageCoordinate icb = b.image_coordinate(*gp);
         BOOST_CHECK_SMALL(ica.line - icb.line, 1e-6);
         BOOST_CHECK_SMALL(ica.sample - icb.sample, 1e-6);
-      });
-  add_object<PaintClass>(
-      t, "PaintClass",
-      []() {
-        Array<int, 2> color(3, 3);
-        color = 255, 0, 0, 0, 255, 0, 0, 0, 255;
-        return boost::make_shared<PaintClass>(mem_img(12, 10, 8881), mem_img(),
-                                              color);
-      },
-      [](const PaintClass& a, const PaintClass& b) {
-        BOOST_CHECK_EQUAL(a.number_band(), b.number_band());
-        check_raster(a.raster_image(0), b.raster_image(0));
       });
   add_object<WorldView2CloudMask>(
       t, "WorldView2CloudMask",

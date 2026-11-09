@@ -572,11 +572,6 @@ reg("PanSharpen", pickle=False, bad_props=_NO_DATA)(
         False,
     )
 )
-reg("PaintClass", bad_props=_NO_DATA)(
-    lambda c: geocal.PaintClass(
-        mk_raster(), mk_raster(), np.zeros((3, 3), dtype=np.int32), 1
-    )
-)
 reg("WorldView2CloudMask", pickle=False, bad_props=_NO_DATA)(
     lambda c: geocal.WorldView2CloudMask(mk_multiband(8), 10, 0.5, 0.5)
 )

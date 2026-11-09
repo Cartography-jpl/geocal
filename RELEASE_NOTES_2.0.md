@@ -127,6 +127,11 @@ is unchanged, and the constructor documentation describes it.
 The old `python/test_support/test_support.py` module was removed. Test
 fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
 
+### Removed classes and programs
+
+`PaintClass` (C++ and Python) was removed; it had no users. The developer
+scripts `bin/findepend.py` and `bin/gen_geneplot_cmd.py` were removed.
+
 ## Other changes
 
 - Added `--enable-python-editable-mode` to configure (and

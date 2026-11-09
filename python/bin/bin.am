@@ -1,4 +1,3 @@
-dist_bin_SCRIPTS += $(srcdir)/$(srcpythonbin)/gen_geneplot_cmd.py
 dist_bin_SCRIPTS += $(srcdir)/$(srcpythonbin)/shelve_dir
 dist_bin_SCRIPTS += $(srcdir)/$(srcpythonbin)/shelve_show
 dist_bin_SCRIPTS += $(srcdir)/$(srcpythonbin)/shelve_igccol

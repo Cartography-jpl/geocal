@@ -187,7 +187,6 @@ extern "C" {
   INIT_TYPE INIT_FUNC(_pos_export_orbit)(void);
   INIT_TYPE INIT_FUNC(_worldview2_cloudmask)(void);
   INIT_TYPE INIT_FUNC(_doughnut_average)(void);
-  INIT_TYPE INIT_FUNC(_paint_class)(void);
   INIT_TYPE INIT_FUNC(_vicar_lite_file)(void);
   INIT_TYPE INIT_FUNC(_cart_lab_multifile)(void);
   INIT_TYPE INIT_FUNC(_landsat7_panchromatic)(void);
@@ -420,7 +419,6 @@ static void module_init(PyObject* module)
   INIT_MODULE(module, "_pos_export_orbit", INIT_FUNC(_pos_export_orbit));
   INIT_MODULE(module, "_worldview2_cloudmask", INIT_FUNC(_worldview2_cloudmask));
   INIT_MODULE(module, "_doughnut_average", INIT_FUNC(_doughnut_average));
-  INIT_MODULE(module, "_paint_class", INIT_FUNC(_paint_class));
   INIT_MODULE(module, "_vicar_lite_file", INIT_FUNC(_vicar_lite_file));
   INIT_MODULE(module, "_cart_lab_multifile", INIT_FUNC(_cart_lab_multifile));
   INIT_MODULE(module, "_landsat7_panchromatic", INIT_FUNC(_landsat7_panchromatic));

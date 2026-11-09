@@ -22,12 +22,11 @@ not_runnable = {
     "pan_sharpen": "VICAR task, parameters come from the .pdf file",
     "rpcorrsmfwd": "VICAR task, parameters come from the .pdf file",
     "sample_vicar_python": "VICAR task, parameters come from the .pdf file",
-    "gen_geneplot_cmd.py": "developer script, reads all_bckgd_plots.txt at import",
 }
 
 # Programs where the usage text is printed with no arguments, rather than
 # --help
-no_help_option = {"findepend.py": "usage"}
+no_help_option: dict[str, str] = {}
 
 # Known broken programs
 broken = {

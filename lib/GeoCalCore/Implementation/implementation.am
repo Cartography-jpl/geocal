@@ -534,6 +534,7 @@ geocal_test_all_SOURCES+= @srcimplementation@/orbit_time_shift_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/tle_orbit_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/spice_orbit_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/spice_kepler_orbit_test.cc
+geocal_test_all_SOURCES+= @srcimplementation@/orbit_array_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/spice_planet_orbit_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/spice_dem_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/rsm_polynomial_test.cc

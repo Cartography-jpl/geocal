@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "tiled_file.h"
+#include "coordinate_converter.h"
 #include "unit_test_support.h"
 
 using namespace GeoCal;
@@ -95,6 +96,247 @@ BOOST_AUTO_TEST_CASE(basic_test)
     for(int i2 = 3; i2 < 10; ++i2)
       for(int i3 = 4; i3 < 23; ++i3)
         BOOST_CHECK_EQUAL(r[i1 - 2][i2 - 3][i3 - 4], tc(i1, i2, i3));
+}
+
+// 2D version, with access to the protected clear_tile and counters on
+// the number of reads and writes of tiles.
+class TestClass2 : public TiledFile<int, 2> {
+public:
+  typedef TiledFile<int, 2>::index index;
+  typedef boost::array<index, 2> arr2;
+  TestClass2(const arr2& File_size, const arr2& Tile_size,
+             unsigned int Number_tile = 2)
+    : TiledFile<int, 2>(File_size, Tile_size, Number_tile),
+      data(boost::extents[File_size[0]][File_size[1]]), nread(0), nwrite(0)
+  {
+    for(index i = 0; i < File_size[0]; ++i)
+      for(index j = 0; j < File_size[1]; ++j)
+        data[i][j] = 100 * i + j;
+  }
+  virtual ~TestClass2() {}
+  void clear() const { clear_tile(); }
+  virtual void read_tile(const arr2& Min_index, const arr2& Max_index,
+                         int* Res) const
+  {
+    ++nread;
+    for(index i = Min_index[0]; i < Max_index[0]; ++i)
+      for(index j = Min_index[1]; j < Max_index[1]; ++j, ++Res)
+        *Res = data[i][j];
+  }
+  virtual void write_tile(const arr2& Min_index, const arr2& Max_index,
+                          const int* V) const
+  {
+    ++nwrite;
+    for(index i = Min_index[0]; i < Max_index[0]; ++i)
+      for(index j = Min_index[1]; j < Max_index[1]; ++j, ++V)
+        data[i][j] = *V;
+  }
+  mutable boost::multi_array<int, 2> data;
+  mutable int nread;
+  mutable int nwrite;
+};
+
+typedef boost::array<boost::multi_array_types::index, 2> atype2;
+
+BOOST_AUTO_TEST_CASE(reference_operators)
+{
+  // Each compound operator on the proxy returned by operator() should
+  // act as it does on a plain int, and mark the tile as changed so it
+  // gets written back by flush.
+  atype2 fsize = {{6, 8}};
+  atype2 tsize = {{3, 4}};
+  TestClass2 tc(fsize, tsize);
+  atype2 pt = {{4, 5}};
+  tc(pt) = 17;
+  tc(pt) %= 5;
+  BOOST_CHECK_EQUAL((int)tc(pt), 2);
+  tc(pt) = 12;
+  tc(pt) &= 6;
+  BOOST_CHECK_EQUAL((int)tc(pt), 4);
+  tc(pt) |= 3;
+  BOOST_CHECK_EQUAL((int)tc(pt), 7);
+  tc(pt) ^= 5;
+  BOOST_CHECK_EQUAL((int)tc(pt), 2);
+  tc(pt) *= 7;
+  BOOST_CHECK_EQUAL((int)tc(pt), 14);
+  int old = tc(pt)++;
+  BOOST_CHECK_EQUAL(old, 14);
+  BOOST_CHECK_EQUAL((int)tc(pt), 15);
+  old = tc(pt)--;
+  BOOST_CHECK_EQUAL(old, 15);
+  BOOST_CHECK_EQUAL((int)tc(pt), 14);
+  // Not yet written to the underlying data
+  BOOST_CHECK_EQUAL(tc.data[4][5], 405);
+  tc.flush();
+  BOOST_CHECK_EQUAL(tc.data[4][5], 14);
+  BOOST_CHECK_EQUAL(tc.nwrite, 1);
+  // Flushing again does nothing, since nothing is changed.
+  tc.flush();
+  BOOST_CHECK_EQUAL(tc.nwrite, 1);
+}
+
+BOOST_AUTO_TEST_CASE(tile_swap)
+{
+  // 2 tiles of size 3x4 in a 6x8 file: 4 tile locations. Walk around
+  // them to force eviction, and check that changes aren't lost.
+  atype2 fsize = {{6, 8}};
+  atype2 tsize = {{3, 4}};
+  TestClass2 tc(fsize, tsize, 2);
+  BOOST_CHECK_EQUAL(tc.number_tile(), 2);
+  BOOST_CHECK_EQUAL(((const TiledFile<int, 2>&)tc).number_tile(), 2);
+  atype2 p00 = {{0, 0}}, p01 = {{0, 5}}, p10 = {{4, 1}}, p11 = {{5, 7}};
+  BOOST_CHECK_EQUAL((int)tc(p00), 0);
+  BOOST_CHECK_EQUAL((int)tc(p01), 5);
+  BOOST_CHECK_EQUAL(tc.number_swap(), 2u);
+  // In cache, no new swap
+  BOOST_CHECK_EQUAL((int)tc(p00), 0);
+  BOOST_CHECK_EQUAL(tc.number_swap(), 2u);
+  tc(p00) = -1;
+  // Evicts the first tile (which is changed), so it gets written
+  BOOST_CHECK_EQUAL((int)tc(p10), 401);
+  BOOST_CHECK_EQUAL(tc.nwrite, 1);
+  BOOST_CHECK_EQUAL(tc.data[0][0], -1);
+  BOOST_CHECK_EQUAL((int)tc(p11), 507);
+  // Read it back from the file
+  BOOST_CHECK_EQUAL((int)tc(p00), -1);
+  // Out of range index
+  atype2 bad = {{6, 0}};
+  BOOST_CHECK_THROW(tc(bad), Exception);
+  // clear_tile forgets the cache, so the next access rereads
+  int nr = tc.nread;
+  BOOST_CHECK_EQUAL((int)tc(p00), -1);
+  BOOST_CHECK_EQUAL(tc.nread, nr);
+  tc.clear();
+  BOOST_CHECK_EQUAL((int)tc(p00), -1);
+  BOOST_CHECK_EQUAL(tc.nread, nr + 1);
+}
+
+BOOST_AUTO_TEST_CASE(bad_construction)
+{
+  atype2 fsize = {{6, 8}};
+  atype2 tsize = {{3, 4}};
+  atype2 zero = {{0, 4}};
+  BOOST_CHECK_THROW(TestClass2(zero, tsize), Exception);
+  BOOST_CHECK_THROW(TestClass2(fsize, zero), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(read_write_arrays)
+{
+  atype2 fsize = {{6, 8}};
+  atype2 tsize = {{3, 4}};
+  TestClass2 tc(fsize, tsize);
+  atype2 mn = {{1, 2}}, mx = {{5, 7}};
+  // read goes straight to the file, ignoring the cache.
+  boost::multi_array<int, 2> r = tc.read(mn, mx);
+  BOOST_CHECK_EQUAL(r.shape()[0], 4u);
+  BOOST_CHECK_EQUAL(r.shape()[1], 5u);
+  for(int i = 0; i < 4; ++i)
+    for(int j = 0; j < 5; ++j)
+      BOOST_CHECK_EQUAL(r[i][j], 100 * (i + 1) + j + 2);
+  // write a subset, and read it back
+  boost::multi_array<int, 2> w(boost::extents[2][3]);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j)
+      w[i][j] = -10 * i - j;
+  atype2 wmn = {{2, 4}};
+  tc.write(wmn, w);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j)
+      BOOST_CHECK_EQUAL(tc.data[2 + i][4 + j], -10 * i - j);
+  BOOST_CHECK_EQUAL(tc.data[1][4], 104);
+  BOOST_CHECK_EQUAL(tc.data[4][4], 404);
+  // Raw pointer versions
+  int buf[6];
+  atype2 wmx = {{4, 7}};
+  tc.read_ptr(wmn, wmx, buf);
+  BOOST_CHECK_EQUAL(buf[0], 0);
+  BOOST_CHECK_EQUAL(buf[5], -12);
+  for(int i = 0; i < 6; ++i)
+    buf[i] = 1000 + i;
+  tc.write_ptr(wmn, wmx, buf);
+  BOOST_CHECK_EQUAL(tc.data[3][6], 1005);
+}
+
+BOOST_AUTO_TEST_CASE(range_errors)
+{
+  atype2 fsize = {{6, 8}};
+  atype2 tsize = {{3, 4}};
+  TestClass2 tc(fsize, tsize);
+  atype2 ok_mn = {{1, 1}}, ok_mx = {{3, 3}};
+  atype2 neg = {{-1, 0}};
+  atype2 empty_mx = {{1, 3}}; // Max_index == Min_index in first dimension
+  atype2 too_big = {{7, 3}};
+  boost::multi_array<int, 2> w(boost::extents[2][2]);
+  int buf[4] = {0, 0, 0, 0};
+  BOOST_CHECK_NO_THROW(tc.read(ok_mn, ok_mx));
+  BOOST_CHECK_THROW(tc.read(neg, ok_mx), Exception);
+  BOOST_CHECK_THROW(tc.read(ok_mn, empty_mx), Exception);
+  BOOST_CHECK_THROW(tc.read(ok_mn, too_big), Exception);
+  BOOST_CHECK_THROW(tc.read_ptr(neg, ok_mx, buf), Exception);
+  BOOST_CHECK_THROW(tc.write_ptr(ok_mn, too_big, buf), Exception);
+  BOOST_CHECK_THROW(tc.write(neg, w), Exception);
+  atype2 last = {{5, 7}};
+  BOOST_CHECK_THROW(tc.write(last, w), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(base_class_interface)
+{
+  // Use the type independent interface through TiledFileBase.
+  atype2 fsize = {{6, 8}};
+  atype2 tsize = {{3, 4}};
+  TestClass2 tc(fsize, tsize);
+  TiledFileBase<2>& b = tc;
+  BOOST_CHECK(b.size() == fsize);
+  BOOST_CHECK(b.tile_size() == tsize);
+  BOOST_CHECK_EQUAL(b.number_tile(), 2u);
+  atype2 pt = {{3, 6}};
+  BOOST_CHECK_EQUAL(b.get_int(pt), 306);
+  BOOST_CHECK_CLOSE(b.get_double(pt), 306.0, 1e-8);
+  b.write_int(pt, 77);
+  BOOST_CHECK_EQUAL(b.get_int(pt), 77);
+  b.write_double(pt, 12.6); // Converted to int type, truncating
+  BOOST_CHECK_EQUAL(b.get_int(pt), 12);
+  BOOST_CHECK_CLOSE(b.get_double(pt), 12.0, 1e-8);
+  b.flush();
+  atype2 mn = {{2, 1}}, mx = {{4, 4}};
+  int ri[6];
+  double rd[6];
+  b.read_int(mn, mx, ri);
+  b.read_double(mn, mx, rd);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j) {
+      BOOST_CHECK_EQUAL(ri[3 * i + j], 100 * (i + 2) + j + 1);
+      BOOST_CHECK_CLOSE(rd[3 * i + j], 100.0 * (i + 2) + j + 1, 1e-8);
+    }
+  int wi[6] = {1, 2, 3, 4, 5, 6};
+  b.write_int_arr(mn, mx, wi);
+  BOOST_CHECK_EQUAL(tc.data[2][1], 1);
+  BOOST_CHECK_EQUAL(tc.data[3][3], 6);
+  double wd[6] = {-1.9, 2.2, 3.5, 4.9, 5.0, 6.1};
+  b.write_double_arr(mn, mx, wd);
+  BOOST_CHECK_EQUAL(tc.data[2][1], -1); // truncation toward zero
+  BOOST_CHECK_EQUAL(tc.data[2][2], 2);
+  BOOST_CHECK_EQUAL(tc.data[3][2], 5);
+  BOOST_CHECK_EQUAL(tc.data[3][3], 6);
+  // Bad ranges
+  atype2 neg = {{-1, 0}};
+  BOOST_CHECK_THROW(b.read_int(neg, mx, ri), Exception);
+  BOOST_CHECK_THROW(b.read_double(neg, mx, rd), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(map_info_default)
+{
+  // The default is no map information, and it can't be set.
+  atype2 fsize = {{6, 8}};
+  atype2 tsize = {{3, 4}};
+  TestClass2 tc(fsize, tsize);
+  TiledFileBase<2>& b = tc;
+  BOOST_CHECK(!b.has_map_info());
+  BOOST_CHECK(!b.can_set_map_info());
+  BOOST_CHECK_THROW(b.map_info(), Exception);
+  BOOST_CHECK_THROW(b.map_info(MapInfo(boost::make_shared<GeodeticConverter>(),
+                                       0, 0, 1, 1, 10, 10)),
+                    Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

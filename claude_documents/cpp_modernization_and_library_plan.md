@@ -14,9 +14,15 @@ has worked out the problems.
 (the third fix plan is written and decided but set aside). §0 says what that found and what it changes here; §0.4
 maps every item of the skeleton's "Notes for geocal" table to a step of this plan. **Next (decided 2026-11-07):** the
 skeleton's third fix plan, at least T0–T2, then geocal's Phase 0.
+**Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
+§5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
+of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
+methods are called from Python. Plan, measurements and targets: `test_expansion_plan.md`. The skeleton's third fix
+plan is independent of Phase T; it only has to come before Phase 0 step 9.
 **Scope:** The C++ library (`lib/`), its build system, and the third-party C++
 libraries it depends on. Python-only code is covered only where the C++ work
-affects it (the SWIG bindings, pickling).
+affects it (the SWIG bindings, pickling), except for Phase T's tests, which
+cover the Python package too.
 
 This document builds on `CODE_QUALITY_ANALYSIS.md` and `progress.md` (both
 from 2026-05-12) and on the other notes in `claude_documents/`. Those earlier
@@ -99,7 +105,7 @@ and record where it goes. The second and third fix plans have their own short li
 | `swig_array.i` typemaps crash on bad input (ST.3) | Unfixed copy | Step 4a (regenerate the wrappers) |
 | `skip_weak_ptr_handling(true)` used stale marks (ST.5) | Nobody calls it | Step 4a |
 | doxygen `DOT_MULTI_TARGETS` obsolete in doxygen 1.18 | Still set (doxygen 1.13), in `swig_rules/doxygen_single.cfg` and `config/doxygen.cfg` | The step 4a copy drops it from `doxygen_single.cfg`; remove it from `config/doxygen.cfg` (which stays for the C++ API docs) when doxygen is updated |
-| Measure test coverage (gcovr) | Not measured | Phase 0 step 4 |
+| Measure test coverage (gcovr) | Measured 2026-11-08: C++ 57% (C++ tests), 62% (with Python); Python package 59% (`test_expansion_plan.md` §3) | Phase T |
 | Diff `swig_rules/` and `config/m4/` file by file before copying (decision 15) | geocal-only settings exist (`swig_rules/__init__.py`) | Step 4a |
 | `make check` tests the installed library: per-target rpath (ST.11, decision 18) | `geocal_test_all_LDFLAGS = -no-install $(OPENMP_CFLAGS)` (`geocal.am`); `LD_PRELOAD` workaround | Phase 0 step 9; closes §6.1 |
 | `--enable-debug` with no flags; Blitz's `.pc` flags leak `-DNDEBUG -O2` into every build (`ac_blitz.m4`, `ac_enable_debug.m4`) | geocal's copies are the unfixed ones. Debug builds in activated envs also keep `-DNDEBUG` from conda's `CPPFLAGS` and get no `-DBZ_DEBUG`, in geocal and in the skeleton (plan review; skeleton third fix plan T6.11) | Step 4a, after the skeleton's T6.11 |
@@ -763,14 +769,16 @@ once.
 
 ## 5. Phased plan
 
-All phases are on **`develop_2_0`**. Each phase leaves the tree buildable
+All phases are on **`develop_2_0`**. Phase T (test expansion) comes before
+Phase 0. Each phase leaves the tree buildable
 with all C++ and Python tests passing. Phases 0–4 keep the public API mostly
 unchanged; the exceptions are the C++23 requirement, the step 9 bug fixes
 (for example no more `QuaternionCamera(other)` copies), and Phase 3 removing
 `gsl_*` from the C++ and python API. Phases 5–6 are the main API break.
 
 **How each phase runs** (what worked in the skeleton, §0.3):
-* Before starting: record a baseline (test counts, warnings, lint findings,
+* Before starting: record a baseline (test counts, coverage from
+  `script/coverage.sh` (Phase T), warnings, lint findings,
   `script/api_snapshot.py` output, `make golden-check`), and add any bug
   reproductions as strict `xfail` tests, so the phase shows them going from
   failing to passing.
@@ -786,6 +794,38 @@ unchanged; the exceptions are the C++23 requirement, the step 9 bug fixes
   runs C++ only (`make geocal-check`, Phase 5).
 * The steps are rehearsed in the skeleton first; copies from it are diffed file
   by file (skeleton decision 15).
+* A phase doesn't lower the coverage of the C++ library by the C++ tests alone
+  (Phase T target 1).
+
+### Phase T: Test expansion (added 2026-11-08)
+
+Before anything else in this plan, test the bulk of geocal's code, so the
+later phases (and dependency or environment updates) can't break major
+functionality without a test failing. 100% coverage isn't the aim. The full
+plan, the measurements and the targets are in **`test_expansion_plan.md`**;
+in short:
+
+* **Now** (frenchpeas, 2026-11-08): the C++ tests run 57% of the C++ library's
+  lines (62% with the Python tests); 174 of 284 serializable classes
+  round-trip in a C++ test; the Python tests run 59% of the `geocal` package;
+  14% of the wrapped C++ methods are called from Python; 11 of 49 programs in
+  `python/bin` are run by a test. The gaps are spread across most classes, not
+  concentrated in a few.
+* **Targets**: C++ tests alone ≥ 80% (they are the only tests during Phases
+  5–6), ≥ 85% with Python; every serializable class round-trips; Python
+  package ≥ 80%; every wrapped class constructed, printed and pickled from
+  Python; every program starts; no unconditional skips. Measured on rifle.
+* **Steps**: T0 fix what blocks measuring (a `VicarTiledFile` out-of-bounds
+  index that aborts unoptimized builds, `script/vicarb.in` for non-env
+  installs, pytest's shared temporary directory); T1 `script/coverage.sh` and
+  gcovr in the env, rifle baseline; T2 maintainer triage of untested code
+  (test, delete, or accept); T3 generic table-driven tests (serialization
+  round trip and printing for every class, derivatives against finite
+  differences, a Python smoke test for every wrapped class, `--help` for every
+  program); T4 targeted C++ tests, ordered by what the later phases change;
+  T5 targeted Python tests; T6 program tests; T7 re-measure and record.
+* **Effort**: about 16–26 working sessions, split by area so sessions can run
+  in parallel; it can stop at any checkpoint with the gain kept.
 
 ### Phase 0: Baseline and safety net
 1. **Create the maintenance branch:** `master` → `maintain_1.28`. It stays
@@ -804,6 +844,10 @@ unchanged; the exceptions are the C++23 requirement, the step 9 bug fixes
    env is older than `env/linux/pixi.lock`: it has conda-forge's
    `libblitz-1.0.2-h9c3ff4c_3`, while the env files ask for the afids build
    (`1.0.2.*`, build `*_1000`, locked as `libblitz-1.0.2-hb0f4dca_1000`).
+   * **Done on frenchpeas, 2026-11-08:** the build env was updated from the
+     committed lock with `make -C env update-env` (added that day). It has
+     the afids `libblitz-1.0.2-hb0f4dca_1000`, so the blocker below is
+     resolved. The C++ baseline still needs a clean build and test run.
    * Recreate it with `make -C env recreate-env`, from a fresh shell. That
      copies `env/linux/pixi.{toml,lock}` into the build directory (filling in
      the local afids channel, `../afids-conda-package/afids-conda-channel`)
@@ -891,6 +935,9 @@ unchanged; the exceptions are the C++23 requirement, the step 9 bug fixes
      purpose once and see it fail.
    * **`script/api_snapshot.py`**: every python class and function with its
      signature, docstring and properties. Run before and after each phase.
+   * **Moved to Phase T (2026-11-08):** coverage (T1) and the pytest
+     temporary directory (T0). The two items below are kept for their
+     detail.
    * **Coverage** (gcovr; the system `lcov` 1.14 can't read gcc 15 data;
      recipe in skeleton plan §4a), C++ and python, especially of what
      Phases 4–6 convert (`swig_rules` typemaps, serialization, directors). The
@@ -958,7 +1005,8 @@ unchanged; the exceptions are the C++23 requirement, the step 9 bug fixes
      hand, and Phase 6 copies the rest.
    * Don't use `git subtree pull` from the upstream repositories (now
      `cxx-python-rules` and `autoconf-repo`); they are left alone.
-5. **Golden serialization tests**: existing `unit_test_data` archives and
+5. **Golden serialization tests** (use Phase T's table of one instance per
+   serializable class, T3(a)): existing `unit_test_data` archives and
    pickles of the main classes. Real downstream archives come mainly from
    **ECOSTRESS, where they are embedded in HDF5 files**. Extracting those
    is deferred until the serialization-related phases (4 and 5), and must

@@ -1,0 +1,447 @@
+# Test expansion plan (Phase T)
+
+**Date:** 2026-11-08. Coverage measured on frenchpeas (no MSP, ISIS or JPL `/raid` data).
+**Status:** Planned at the maintainer's request. Coverage measured; no tests written yet.
+**Where it fits:** Phase T comes before Phase 0 of `cpp_modernization_and_library_plan.md` (§5 there), and before
+anything else in that plan.
+
+**Goal:** test the bulk of geocal's code, all the major functionality, before the modernization starts, so that when
+a later phase, a dependency update or an environment update breaks something, a test fails. 100% coverage isn't the
+aim.
+
+## 1. Summary
+
+Coverage today (line coverage, distinct executable lines; §3.1 says how it was measured):
+
+| What | Covered now | Target (§4) |
+|---|---|---|
+| C++ library (`lib/`, `swig_rules/lib/`), by the C++ tests alone | **57%** (19,158 of 33,481 lines) | ≥ 80% |
+| C++ library, C++ and Python tests together | **62%** (20,835 lines) | ≥ 85% |
+| Classes whose `serialize` is run by a C++ test | **61%** (174 of 284) | all, apart from abstract bases |
+| Python package `geocal` (vendored `docopt.py` excluded) | **59%** (4,571 of 7,720 statements); 66% without the ISIS/MSP/Mars modules that need software frenchpeas lacks | ≥ 80% |
+| Python bindings: wrapped C++ methods called from Python | **14%** (496 of 3,573); 79 of 396 classes ever constructed from Python | every class at least constructed, printed and pickled; ≥ 50% of methods |
+| Command-line programs in `python/bin` run by some test | **11 of 49** | all at least start (`--help`); production programs have a real run |
+
+What it takes, roughly: tests that run about 7,600 more C++ lines and 1,600 more Python statements, plus generic
+smoke tests for about 300 Python classes and 38 programs. That's about 200–300 new C++ test cases and 100–150 Python
+tests, **about 16–26 working sessions** (§7). It is the biggest step in the plan by volume, but it is mechanical,
+splits cleanly by area (so sessions can run in parallel), and can stop at any checkpoint with the gain kept.
+
+The gaps are spread out, not concentrated in a few untested classes. Only 40 C++ files are completely untested
+(1,500 lines). Most of the uncovered code is the untested half of classes that do have tests: files under 50%
+coverage hold 10,500 lines, and files at 50–80% another 14,500.
+
+The measurement itself found two bugs (§3.9): an out-of-bounds index in `VicarTiledFile::read_tile` that aborts
+every VICAR test in an unoptimized build, and a broken `vicarb` for installs outside the pixi env.
+
+## 2. Why before everything else
+
+* **The later phases change code across the whole library, and the tests are the only check.** Phase 1 (cleanup),
+  Phase 3 (GSL → Eigen), Phase 4 (types in serialization), Phase 5 (`std::shared_ptr` everywhere) and Phase 6 (SWIG →
+  nanobind) each touch hundreds of files. A change in code no test runs passes silently.
+* **During Phases 5–6 the Python tests can't run** (the bindings are broken until nanobind is in), so the C++ tests
+  alone must cover the C++ library. That's why the main C++ target counts the C++ tests alone.
+* **Phase 6 replaces the whole Python binding layer**, and today only 14% of the wrapped methods are called from a
+  Python test. The Python tests written now, through SWIG, are what nanobind has to pass.
+* **The skeleton's lesson** (main plan §0.3): the serious bugs were in code the tests only ran on the happy path, and
+  converting code doesn't find its bugs. The skeleton raised its coverage from 52% to 82% in its phase ST before
+  converting anything; geocal starts at about the same place (57%).
+* **It also answers "will we know if an update breaks something"**: dependency or environment updates (for example
+  `make update-env`) are only as safe as the tests run after them.
+
+## 3. Measured coverage (2026-11-08, frenchpeas)
+
+### 3.1 How it was measured
+
+A separate coverage build (`/data2/smythdata/geocal-build/build-coverage`, 11 GB, deletable; recipe in Appendix A),
+using the `build-pixi` env, compiled `-O0 -g --coverage` and installed to its own prefix. Steps: C++ tests
+(`geocal_test_all`), then the Python suite (`pytest -n 10`, with `pytest-cov`), each measured with gcovr 8.8, then
+merged. Build: 11 min (`make -j 12`); C++ tests: 20 min at `-O0` (40 s in the normal build); Python tests: 6 min.
+
+Line coverage is counted over **distinct executable lines**. gcovr's own total counts a line once per template
+instantiation (82,513 "lines"), which gives similar percentages (58.9% and 64.4%) but a misleading size. Function
+coverage: 71% (C++ tests), 77% (both). Branch coverage (28%/30%) is dominated by compiler-generated exception edges
+and isn't a useful target.
+
+The numbers are a lower bound for rifle: frenchpeas has no MSP build, no ISIS, no Mars SPICE kernels and no `/raid`
+data, so tests needing those skip (118 Python tests; the C++ tests return early without data). Step T1 measures on
+rifle too.
+
+### 3.2 C++ library by area
+
+| Area | Files (.cc and .h with code) | Files at 0% | Lines | C++ tests alone | C++ + Python |
+|---|---|---|---|---|---|
+| `lib/GeoCalCore/Support` | 53 | 7 | 2,635 | 71.5% | 73.8% |
+| `lib/GeoCalCore/Interface` | 96 | 4 | 7,139 | 60.8% | 65.5% |
+| `lib/GeoCalCore/Implementation` | 218 | 17 | 17,206 | 55.8% | 62.1% |
+| `lib/CartLab` | 52 | 4 | 4,368 | 52.7% | 54.7% |
+| `lib/Mspi` | 30 | 4 | 1,741 | 50.8% | 50.8% |
+| `lib/Oco3` | 2 | 0 | 13 | 69.2% | 69.2% |
+| `swig_rules/lib` | 9 | 4 | 379 | 36.1% | 64.6% |
+| **Total** | **460** | **40** | **33,481** | **57.2%** | **62.2%** |
+
+`lib/Msp` isn't built on frenchpeas. Lines by how well their file is covered (C++ tests alone): 1,506 in files at
+0%, 10,457 in files under 50%, 14,538 at 50–80%, 6,980 at 80% or more.
+
+### 3.3 Largest C++ gaps
+
+Files with the most uncovered lines (C++ tests alone; full list from `script/coverage.sh` once T1 adds it):
+
+| Uncovered / lines | Covered | File |
+|---|---|---|
+| 368 / 567 | 35% | `lib/CartLab/vicar_lite_file.h` |
+| 286 / 541 | 47% | `lib/GeoCalCore/Implementation/rsm.cc` |
+| 269 / 429 | 37% | `lib/GeoCalCore/Implementation/gdal_raster_image.cc` |
+| 253 / 529 | 52% | `lib/CartLab/vicar_file.cc` (low partly because of the §3.9 abort) |
+| 243 / 316 | 23% | `lib/GeoCalCore/Implementation/orbit_offset_correction.cc` |
+| 233 / 550 | 58% | `lib/GeoCalCore/Implementation/orbit_des.cc` |
+| 219 / 318 | 31% | `lib/CartLab/cart_lab_multifile.cc` |
+| 210 / 544 | 61% | `lib/GeoCalCore/Implementation/rsm_grid.cc` |
+| 207 / 207 | 0% | `lib/Mspi/air_mspi_igc_collection.cc` |
+| 204 / 290 | 30% | `lib/GeoCalCore/Implementation/igc_rolling_shutter.cc` |
+| 195 / 271 | 28% | `lib/GeoCalCore/Interface/image_ground_connection.cc` |
+| 187 / 437 | 57% | `lib/GeoCalCore/Implementation/geocal_gdal.cc` |
+| 186 / 403 | 54% | `lib/GeoCalCore/Implementation/spice_helper.cc` |
+| 182 / 289 | 37% | `lib/GeoCalCore/Interface/rpc_image.cc` |
+| 160 / 348 | 54% | `lib/GeoCalCore/Implementation/rsm_rational_polynomial.cc` |
+| 155 / 189 | 18% | `lib/GeoCalCore/Implementation/rsm_direct_covariance_a.cc` |
+| 145 / 335 | 57% | `lib/GeoCalCore/Interface/ipi.cc` |
+| 144 / 287 | 50% | `lib/GeoCalCore/Implementation/rsm_indirect_covariance_b.cc` |
+| 141 / 260 | 46% | `lib/GeoCalCore/Implementation/rsm_multi_section.cc` |
+| 138 / 247 | 44% | `lib/GeoCalCore/Interface/raster_image.cc` |
+| 137 / 227 | 40% | `lib/GeoCalCore/Interface/image_ground_connection.h` |
+| 125 / 149 | 16% | `lib/GeoCalCore/Interface/tie_point.cc` |
+| 122 / 345 | 65% | `lib/GeoCalCore/Support/auto_derivative.h` |
+| 118 / 156 | 24% | `lib/GeoCalCore/Implementation/glas_gfm_camera.h` |
+| 116 / 116 | 0% | `lib/GeoCalCore/Interface/forstner_feature_detector.cc` |
+| 112 / 213 | 47% | `lib/GeoCalCore/Support/array_ad.h` |
+| 105 / 105 | 0% | `swig_rules/lib/python_lib_init.h` (run only from Python) |
+| 104 / 205 | 49% | `lib/GeoCalCore/Implementation/quaternion_camera.h` |
+| 82 / 88 | 7% | `lib/GeoCalCore/Interface/raster_image_multi_band.cc` |
+
+Files at 0% with the C++ tests alone (40; with Python, 33). Some only lack data on frenchpeas (AirMSPI, Landsat 7):
+`air_mspi_igc_collection.cc`, `forstner_feature_detector.cc`, `python_lib_init.h`, `landsat7_global.cc`,
+`orbit_piecewise_correction.cc`, `ray_caster_resampler.cc`, `air_mspi_igc.cc`,
+`camera_radial_distortion_and_transform.cc`, `spice_kepler_orbit.cc`, `air_mspi_l1b1.cc`, `image_mask_image.{cc,h}`,
+`map_info_image_ground_connection.h`, `pyramid_image_matcher.cc`, `ground_mask_image.cc`, `worldview2_cloudmask.cc`,
+`swig_to_python.h`, `scale_image.cc`, `air_mspi_time_table.cc`, `orbit_time_shift.cc`, `swig_type_mapper.h`,
+`apply_mask.h`, `paint_class.cc`, `igc_collection.cc`, `tiled_file.cc`, `landsat7_panchromatic.cc`, `spice_dem.cc`,
+`raster_image_tiled_file.cc`, `python_ref_ptr_cleanup.h`, `geocal_fftw.h`, `functor.cc`, `sdp_helper.h`,
+`mola_dem_file.cc`, `image_to_image_match.cc`, `image_matcher.cc`, `vfunctor_with_derivative.cc`,
+`generic_object_map.cc`, `generic_object.cc`, `dfunctor_with_derivative.cc`, `dem_to_raster.cc`.
+
+### 3.4 Serialization
+
+284 classes have `serialize`/`save`/`load` code in `libgeocal`; the C++ tests run it for 174. Phases 4 and 5 change
+this code for every class, and the golden archives (main plan Phase 0 step 5) only check the classes they contain.
+Not run by any C++ test (110; some are abstract bases whose code runs only through a derived class):
+`AirMspiIgc`, `AirMspiIgcCollection`, `AirMspiL1b1`, `AirMspiL1b1File`, `AirMspiTimeTable`, `ArrayAd<double,2..4>`,
+`ArrayRasterImage`, `AveragedImageGroundConnection`, `Camera`, `CameraRadialDistortionAndTransform`,
+`Cartesian{Fixed,Inertial}LookVectorWithDerivative`, `ConstantSpacingFrameletTimeTable`, `CopernicusDem` (and its
+data classes), `DFunctorWithDerivative`, `Datum`, `DcsLookVector[WithDerivative]`, `Dem`, `DemTiledFile`,
+`DemToRaster`, `DidDatum`, `EciTod`, `EciTodBurl`, `FeatureDetector`, `ForstnerFeatureDetector`, `FrameCoordinate`,
+`Functor<...>`, `GdalTrexDem`, `GenericObject`, `GenericObjectMap`, `Geodetic360`, `Geodetic360Converter`,
+`GeodeticRadian2piConverter`, `GeometricModelImage`, `GroundMask`, `GroundMaskImage`, `HdfOrbit<...>` (3),
+`IgcCollection`, `IgcMapProjected`, `IgcMapProjectedBase`, `IgcMapProjectedMultiBand`, `IgcRollingShutter`,
+`ImageCoordinateWithDerivative`, `ImageGroundConnectionCopy`, `ImageMask`, `ImageMaskAveraged`, `ImageMatcher`,
+`ImageToImageMatch`, `Landsat7Global`, `Landsat7Panchromatic`, `LnLookVector[WithDerivative]`,
+`MemoryRasterImageFloat`, `MolaDemFile`, `NoVelocityAberration`, `OffsetImageGroundConnection`, `OffsetImageMask`,
+`OrbitArray<...>` (3), `OrbitCorrection`, `OrbitData`, `OrbitOffsetCorrection`, `OrbitPiecewiseCorrection`,
+`OrbitTimeShift`, `PaintClass`, `PlanetSimpleDem`, `PyramidImageMatcher`, `RasterImageMultiBand`,
+`RasterImageTiledFile`, `RasterMultifile`, `RayCasterResampler`, `RsmDirectCovariance`, `RsmDirectCovarianceA`,
+`ScLookVectorWithDerivative`, `ScaleImage`, `ScaleImageGroundConnection`, `ScaleImageMultiBand`, `SpiceDem`,
+`SpiceKeplerOrbit`, `SrtmDem` (and data classes), `SubRasterImage`, `SubRasterImageMultiBand`,
+`SurfaceImageToImageMatch`, `TiledFile<float,2>`, `TiledFile<int,2>`, `TiledFileBase<2>`, `TimeTable`, `TrexDem`
+(and data classes), `VFunctorWithDerivative`, `VelocityAberrationFirstOrder`, `VicarCartLabMultifile[Setup]`,
+`VicarImageCoordinate`, `WithParameter`, `WithParameterShare`, `WorldView2CloudMask`.
+
+### 3.5 Python package
+
+`geocal` (73 modules, `docopt.py` excluded as vendored): 59.2%. Statements by module coverage: 2,181 in modules at
+80% or more, 2,448 at 50–80%, 3,091 under 50%. The ISIS, MSP and Mars modules (`isis_to_igc`, `mars_igc`, `igc_msp`,
+`isis_support`, `spice_camera`, `isis_igc`, `mars_rsm`: 1,164 statements, 19% covered) need software or data
+frenchpeas doesn't have; without them the package is at 66%.
+
+Largest gaps outside those: `tie_point_collect.py` (245 of 430 missed), `glas_gfm.py` (155 of 284),
+`tie_point_extension.py` (148 of 228), `dem_generate.py` (100 of 254), `local_target.py` (95 of 214),
+`shape_file.py` (91 of 146), `job_database.py` (87 of 113), `spot_reflectance.py` (80 of 98), `air_mspi_igc.py`
+(74 of 99), `image_ground_connection.py` (67 of 117), `geocal_nitf_des.py` (57 of 241), `world_view2_reflectance.py`
+(53 of 203), `warp_image.py` (50 of 63), `job_handle.py` (45 of 69).
+
+### 3.6 Python bindings
+
+Measured from the coverage of the SWIG wrappers during the Python run, leaving out SWIG's own plumbing (the
+`SwigPyIterator` functions every module repeats, destructors, `__str__`/pickling glue):
+
+* 3,573 wrapped methods and functions; 496 (14%) are called by a Python test;
+* 396 classes have a Python constructor; 79 (20%) are constructed in a test (objects also arrive through
+  unpickling and factory functions, so more classes are used than that);
+* of 226 modules, 137 have none of their own methods called (a module's classes may still be used through
+  inherited methods: `Geodetic`'s accessors live in `ground_coordinate`).
+
+The Python tests mostly exercise the bindings through the higher-level Python code. That's realistic use, but it
+leaves most of the API that Phase 6 has to reproduce unchecked.
+
+### 3.7 Command-line programs
+
+Of the 49 programs in `python/bin` (VICAR `.pdf` procedure files not counted), 11 are named in a test
+(`dem_generate`, `gdal_to_nitf`, `nitf_to_vicar`, `pan_sharpen`, `sba`, `shelve_dem`, `shelve_dir`, `shelve_igccol`,
+`shelve_image`, `tp_collect`, `write_image`). `boost_nitf_rsm` is run by the C++ test `rsm_nitf_test` (CLAUDE.md
+gotcha 3). Never run: `abachd`, `airmspi_dem`, `boost_nitf_glas_gfm`, `boost_spice_kernel_list`,
+`convert_reflectance`, `create_kernel_json`, `doughnut_diff`, `findepend.py`, `gdal_to_erdas`, `gen_geneplot_cmd.py`,
+`gtproj2`, `height_to_color`, `igc_project`, `igc_raycast_project`, `igc_to_rpc`, `job_database_check_and_run`,
+`mars_generate_rsm`, `mars_import_vicar`, `mars_nest`, `msp_check`, `nitfinfo`, `pan_to_ms_igc`,
+`pomm_generate_model`, `rpcorrsmfwd`, `rsm_improve`, `rsm_project`, `rsm_tiepoint`, `sample_vicar_python`,
+`shelve_airmspi_igc`, `shelve_job_run`, `shelve_show`, `srtm_90m_create_ocean_tile`, `surface_image_project`,
+`tiepoint_to_error`, `tp_show`, `tpcol_to_table`, `usgs_create_ocean_tile`.
+
+### 3.8 Tests that don't run
+
+Python, frenchpeas: 217 passed, 118 skipped. Skip reasons: no MSP build (30), ISIS not installed (19), Mars SPICE
+kernels (12), SampleRsm test data (6), `--run-matlab` (4), other missing data (about 12), and **21 unconditional
+skips plus about 8 marked "doesn't currently work" or "needs updating"**. The last group is broken or abandoned
+tests, which T2 decides on (fix or delete). 27 `pytest.mark.skip` marks in total.
+
+The C++ tests that lack data return early and count as passed, so they don't show up as skips. That's the same
+pattern as `rsm_nitf_test` (CLAUDE.md gotcha 3). T1's rifle measurement shows what they cover.
+
+### 3.9 Found while measuring
+
+1. **Bug: `VicarTiledFile::read_tile` indexes one past the end** (`lib/CartLab/vicar_tiled_file.h:94` and `:100`):
+   `std::copy(&buf[Min_index[1]], &buf[Max_index[1]], Res)` with `Max_index[1] == buf.size()` when a tile reaches
+   the end of a line. Undefined behavior; harmless in optimized builds (the pointer is only used as the end of the
+   copy), but gcc 15's libstdc++ turns on `_GLIBCXX_ASSERTIONS` in unoptimized (`-O0`) builds, so it aborts. That
+   failed 10 C++ tests (`vicar_dem`, `vicar_raster_image`, `vicar_tiled_file`, `datum_geoid96`) and crashed a pytest
+   worker (`vicar_interface_test.py::test_vicar_to_numpy`). The main plan's Phase 0 step 4 adds
+   `-D_GLIBCXX_ASSERTIONS` to debug builds, which would hit it too. Fix: `buf.data() + Min_index[1]` and
+   `buf.data() + Max_index[1]`. No other instance of the pattern in `lib/`.
+2. **Bug: `vicarb` is broken for installs outside the env** (`script/vicarb.in`). It sources the env's top-level
+   `setup_afids_env.csh`, which does nothing when `CONDA_PREFIX` is set (as it always is in the pixi env), so `V2TOP`
+   is never set and every `vicarb` call fails with `V2TOP: Undefined variable`. The env's own `vicarb` sources
+   `etc/afids/setup_afids_env.csh`, which works. Normal installs (prefix = env) aren't affected. Found because the
+   coverage build installs to its own prefix, which put this `vicarb` first on the `PATH` and failed 20 Python tests.
+3. **The coverage rules in `common.am` don't work**: `AX_CODE_COVERAGE` (`--enable-code-coverage`) uses lcov, which
+   isn't in the env, and the system lcov 1.14 can't read gcc 15 data. Replaced by gcovr in T1.
+4. **Coverage and library search paths**: conda's link flags (`--disable-new-dtags`, `-rpath $CONDA_PREFIX/lib`)
+   make the build's programs load the *installed* `libgeocal` from the env (main plan §6.1), so a coverage run
+   silently records nothing for the library. The recipe links with `-Wl,--enable-new-dtags` and sets
+   `LD_LIBRARY_PATH` for the C++ tests only. The Python run must not set `LD_LIBRARY_PATH`: it breaks `vicarb` (the
+   same `V2TOP` failure); the installed `_swig_wrap.so` already finds the coverage library first.
+
+## 4. Targets (Phase T exit criteria)
+
+Measured on rifle with the coverage build (it has MSP, ISIS and the JPL data). Frenchpeas numbers are recorded too;
+tests should run on both where possible (§6).
+
+1. **C++ library, C++ tests alone: ≥ 80% of lines**; every area in §3.2 at ≥ 75%, except areas the maintainer
+   accepts as legacy in T2.
+2. **C++ library, C++ and Python tests: ≥ 85%.**
+3. **No file with more than 50 executable lines below 50%**, unless listed in §8 as an accepted exception, with the
+   reason (needs MSP, needs data we can't ship, kept only for reference, ...).
+4. **Every serializable class round-trips in a C++ test** (write, read back, compare), apart from abstract bases.
+5. **Python package ≥ 80%** of statements.
+6. **Python bindings: every wrapped class is constructed (or obtained from a factory), printed and pickled from
+   Python**, and at least half of the wrapped methods are called. No module with none of its own functions called.
+7. **Every program in `python/bin` at least starts** (`--help`, or its usage message), and each program used in
+   production (list from the maintainer, T2) has one real run on small data.
+8. **No unconditional skips left**: each is fixed, deleted, or turned into a conditional skip with a reason.
+9. **Runtime budgets**: normal build, C++ tests ≤ 2 minutes (40 s now); Python tests ≤ 10 minutes with `-n 10`.
+   Slower tests get `long_test`.
+
+## 5. Steps
+
+Each step ends with `make check` and the Python tests passing in the normal build. One commit per step or per batch
+of classes, so a reviewer can follow along.
+
+**T0. Fix what blocks measuring** (small, under one session).
+* The `VicarTiledFile::read_tile` index (§3.9 item 1), with a test that reads a tile ending at the last sample.
+* `script/vicarb.in` (§3.9 item 2): source `etc/afids/setup_afids_env.csh` like the env's `vicarb` (check on rifle,
+  where non-env installs are more common, that it still works there).
+* pytest's temporary directory (moved here from main plan Phase 0 step 4): `python/tests/pytest.ini` uses
+  `--basetemp=./pytest_tmp`, so two runs from the same directory (a coverage run and a normal run, or two parallel
+  sessions) empty each other's directory. Pass `--basetemp=$(abs_builddir)/pytest_tmp` from `python.am`, as the
+  skeleton does, and give coverage runs their own.
+
+**T1. Coverage tooling, made repeatable** (about one session).
+* Add `gcovr` to `env/linux/pixi.toml`, re-solve and `make update-lock` (pytest-cov is already in the env). The osx
+  files get it the next time someone updates the env on a Mac (`update-lock` writes the lock for the OS it runs on).
+* `script/coverage.sh <build dir>`: Appendix A's recipe, writing an HTML report plus the summaries used in §3 (area
+  table, distinct-line totals, largest gaps, `serialize` classes run, wrapped methods called from Python). Replace
+  the lcov rules in `common.am` (§3.9 item 3) with a `make coverage` target that calls it, or remove them.
+* Record the baseline on rifle (with MSP, ISIS and `/raid`), and add it to §3.
+
+**T2. Triage untested code** (maintainer decisions, one sitting, before writing tests for these files).
+For each file at 0% or under 30%, each unconditionally skipped test, and each never-run program: **test it, delete
+it, or accept it as untested** (with the reason, listed in §8). `develop_2_0` allows removing API, and deleting dead
+code is cheaper than testing it. Candidates are the 0% lists in §3.3 and §3.7 and the CartLab and Mspi code
+(CLAUDE.md calls CartLab "mostly for backwards testing"). Downstream projects (ECOSTRESS, OCO-3, MSPI and others)
+decide what is live, which the geocal tree can't show. Also: the list of programs used in production (target 7).
+
+**T3. Generic tests** (about 3–5 sessions): table-driven tests that cover a lot per line of test code.
+* **(a) C++ serialization round trip for every class**: one test instance per serializable class (the list in
+  §3.4 plus the 174 already run), written and read back through `serialize_write_string`/`serialize_read_string`,
+  then compared (`operator<<` text, and a few accessors). Design the instance table so main plan Phase 0 step 5 uses
+  it to write the golden archives.
+* **(b) Printing**: `operator<<` for every class in the same table (it's what Python `str()` shows).
+* **(c) Derivatives**: every `...WithDerivative` / `AutoDerivative` / `ArrayAd` function checked against finite
+  differences with one shared helper. This covers much of `auto_derivative.h`, `array_ad.h` and the `*_with_derivative`
+  code, which Phases 4 and 7 change.
+* **(d) Python bindings**: for every wrapped class, construct it (or get it from a factory), call `str()`, pickle
+  round trip, read every property. The table is the Phase 6 acceptance test, so it tests behavior only (§6).
+* **(e) Programs**: each program in `python/bin` runs with `--help` and exits cleanly. That catches import errors,
+  the likeliest breakage from the renames in Phases 5–6.
+
+**T4. Targeted C++ tests** (about 8–12 sessions), in order of what the later phases change:
+1. `swig_rules/lib` and `Support`: the serialization functions, `auto_derivative.h`, `array_ad.h`, `tiled_file`,
+   `generic_object_map` (Phases 4, 5, 7).
+2. Interface base classes, which every downstream project uses and Phase 5 changes the signatures of:
+   `raster_image.cc`, `image_ground_connection.{h,cc}`, `tie_point.cc`, `rpc_image.cc`,
+   `raster_image_multi_band.cc`, `with_parameter.cc`, `ipi.cc`, `igc_collection.cc`.
+3. Code whose library is replaced: GSL users for Phase 3 (`glas_gfm_camera`, `rsm*`, `geocal_rpc`, the
+   `geocal_gsl_*` wrappers), FFTW (`phase_correlation_matcher`, `geocal_fftw.h`), libsdbx for Phase 2
+   (`location_to_file`), and the Boost pieces Phases 1–2 remove.
+4. Production code: orbits and corrections (`orbit_offset_correction`, `orbit_des`, `orbit_piecewise_correction`,
+   `orbit_time_shift`, `spice_helper`, `spice_kepler_orbit`), `igc_rolling_shutter`, `igc_map_projected`,
+   `quaternion_camera.h`, the RSM family (`rsm`, `rsm_grid`, `rsm_multi_section`, the covariance and adjustable
+   parameter classes), `gdal_raster_image`, `geocal_gdal`, `ogr_coordinate`, the image matchers and resamplers.
+5. CartLab and Mspi, as decided in T2.
+
+At least one failure-path test per class where there is a natural one (main plan §0.3 item 3).
+
+**T5. Targeted Python tests** (about 2–4 sessions): the modules in §3.5, largest gaps first (`tie_point_collect`,
+`tie_point_extension`, `glas_gfm`, `image_ground_connection`, `dem_generate`, `local_target`, `shape_file`,
+`job_database`/`job_handle`, `warp_image`, the reflectance classes). The ISIS, MSP and Mars modules are measured on
+rifle.
+
+**T6. Program tests** (about 1–2 sessions): one real run on small data for each production program from T2.
+
+**T7. Re-measure and record** (under one session): rerun `script/coverage.sh` on rifle and frenchpeas, check §4, put
+the numbers in §3, list the accepted exceptions in §8, and record the test counts and runtimes as the baseline for
+main plan Phase 0. Suggested tag: `phaseT-tests`.
+
+## 6. How to write the tests
+
+* **Test behavior through the public interface**, not implementation details, so the tests survive the later
+  phases unchanged.
+* **Prefer expected values that don't come from the code under test**: hand calculations, published or reference
+  values, round trips (image → ground → image, write → read, forward → inverse), consistency checks (derivatives
+  against finite differences, two classes that should agree, such as `IgcRayCaster` against the IGC it wraps).
+  Recorded output ("characterization" values) only where nothing independent exists, marked as such in a comment.
+* **Tolerances that survive library changes**: Phase 3 swaps GSL's solvers for Eigen's, and the compiler and
+  optimization level change between builds, so results move in the last few digits. Compare at a tolerance the
+  physics needs (for example 1e-8 relative, or a fraction of a pixel), not 1e-14.
+* **Data**: generate synthetic data in fixtures (`KeplerOrbit`, `IgcSimulated`, `MemoryRasterImage`, the Python
+  fixtures in `tests/fixtures/`). New files in `unit_test_data` should be small (under about 1 MB each; ask before
+  adding more). Tests that need JPL-only data stay conditional and are counted in the rifle numbers.
+* **C++ tests are C++17 with `boost::shared_ptr`** (`develop_2_0` is C++17 until main plan Phase 0 step 3a); Phase
+  5's conversion script converts them with the rest of the code.
+* **Python tests must not depend on SWIG details** (`.this`, proxy type names, `SwigPyObject`), so they run unchanged
+  under nanobind. Tests that are about SWIG specifically get a marker or comment saying so.
+* **A test that finds a bug**: Python, `pytest.mark.xfail(strict=True)` with the reason; C++, a separate test case
+  marked with `boost::unit_test::expected_failures` (or disabled with a comment). Fix it in Phase T if it is small
+  and local, as in T0; otherwise list it in §8 for main plan Phase 0 step 9 (the bug-fix step, whose fixes are also
+  considered for `maintain_1.28`). Phase T doesn't change library behavior otherwise.
+* **Check that a new test can fail** (main plan §0.3 item 4): break the code once, or at least confirm in the
+  coverage report that the test runs the lines it's meant to.
+
+## 7. Effort
+
+To reach the targets from the frenchpeas numbers: about 7,600 more C++ lines run by the C++ tests (80% of 33,481 is
+26,800; 19,158 now), about 1,600 more Python statements (fewer on rifle, where the ISIS and MSP modules run), plus
+the generic Python and program smoke tests. At 30–50 newly covered lines per test case, that's 200–300 C++ test
+cases and 100–150 Python tests.
+
+| Step | Sessions (rough) |
+|---|---|
+| T0 fixes | < 1 |
+| T1 tooling and rifle baseline | 1 |
+| T2 triage | one maintainer sitting |
+| T3 generic tests | 3–5 |
+| T4 targeted C++ | 8–12 |
+| T5 targeted Python | 2–4 |
+| T6 programs | 1–2 |
+| T7 re-measure | < 1 |
+| **Total** | **about 16–26** |
+
+A "session" is a working session writing and checking tests (incremental build of the test program, run, check
+against an independent value). The C++ test build takes about 2 minutes after a change. T3 and T4 split by area, so
+sessions can run in parallel in separate worktrees and build directories (after T0's pytest directory fix). Deleting
+dead code in T2 reduces T4.
+
+## 8. Accepted exceptions and bugs found
+
+Filled in during T2–T7.
+
+| File or test | Decision | Reason |
+|---|---|---|
+| | | |
+
+Bugs found (besides §3.9):
+
+| Bug | Test | Fixed in |
+|---|---|---|
+| `VicarTiledFile::read_tile` index one past the end | T0 | T0 |
+| `script/vicarb.in` for non-env installs | T0 | T0 |
+
+## 9. Relation to the rest of the plan
+
+* **Main plan Phase 0 step 2** (baseline env): done on frenchpeas on 2026-11-08. The build env matches the committed
+  lock (`make update-env`), including the afids `libblitz-1.0.2-hb0f4dca_1000`, and the clang tools are back in it.
+* **Phase 0 step 4**: its coverage item and its pytest temporary directory item move here (T1, T0). The sanitizer
+  and `_GLIBCXX_ASSERTIONS` builds stay in Phase 0; T0's fix means they won't trip over `VicarTiledFile`.
+* **Phase 0 step 5** (golden archives): uses T3(a)'s table of one instance per class.
+* **Phase 0 step 9** (bug fixes): gets the bugs Phase T finds and doesn't fix.
+* **Every later phase**: add the coverage numbers to the baseline each phase records (main plan §5, "How each phase
+  runs"), and don't let a phase lower the C++-tests-alone number.
+* **The skeleton's third fix plan** (T0–T2 there) is independent of Phase T. It only has to come before Phase 0
+  step 9, which ports its fixes.
+
+## Appendix A: coverage recipe (as run on 2026-11-08)
+
+```bash
+# In a separate build directory, using the build-pixi env.
+mkdir -p ../geocal-build/build-coverage && cd ../geocal-build/build-coverage
+pixi run --manifest-path ../build-pixi bash
+../../geocal-repo/configure --prefix=$PWD/inst --without-documentation \
+  CPPFLAGS="$(echo $CPPFLAGS | sed s/-O2//g)" \
+  CXXFLAGS="$CXXFLAGS -O0 -g --coverage" CFLAGS="$CFLAGS -O0 -g --coverage" \
+  LDFLAGS="$LDFLAGS --coverage -Wl,--enable-new-dtags"
+make -j 12 all && make install PYTHON_EDITABLE_MODE= && make -j 12 geocal_test_all
+# Until T0 fixes script/vicarb.in, move the installed vicarb aside so the env's is used:
+mv inst/bin/vicarb inst/bin/vicarb.broken
+
+# C++ tests. LD_LIBRARY_PATH (with the RUNPATH from --enable-new-dtags) makes the
+# test load this build's libgeocal, not the env's installed one.
+find . -name '*.gcda' -delete
+LD_LIBRARY_PATH=$PWD/.libs ./geocal_test_all
+gcovr -j 12 -r ../../geocal-repo . --gcov-executable $CONDA_PREFIX/bin/x86_64-conda-linux-gnu-gcov \
+  --gcov-ignore-parse-errors=all --filter '.*/geocal-repo/(lib|swig_rules/lib)/' \
+  --exclude '.*_test\.cc' --exclude '.*/unit_test_support\..*' --exclude '.*/global_fixture.*' \
+  --exclude '.*/test_all\.cc' --exclude '.*/lib/GeoCalCore/Support/boost/.*' --json cpp_only.json
+
+# Python tests. Don't set LD_LIBRARY_PATH (it breaks vicarb); the installed
+# _swig_wrap.so already has inst/lib first in its RUNPATH.
+find . -name '*.gcda' -delete
+export PATH=$PWD/inst/bin:$PATH
+export PYTHONPATH=/path/to/geocal-repo/python:$PWD/inst/lib/python3.13/site-packages:$PYTHONPATH
+cat > coveragerc <<EOF
+[run]
+source = geocal
+omit = */geocal/docopt.py
+patch = subprocess
+EOF
+(cd /path/to/geocal-repo/python && pytest -n 10 --cov --cov-config=$OLDPWD/coveragerc \
+   --cov-report=json:$OLDPWD/py.json tests)
+gcovr ... (same options) --json py_cpp.json
+gcovr --add-tracefile cpp_only.json --add-tracefile py_cpp.json --json combined.json --print-summary
+```
+
+Notes:
+* gcovr isn't in the env yet (T1 adds it); `pixi exec gcovr` runs it from a temporary env. Pass the conda `gcov`, not
+  the system one, so it matches gcc 15.
+* Count distinct lines from the JSON (a line is covered if any of its instantiations ran) for the §3 numbers.
+* For the binding numbers (§3.6), run gcovr with `--filter '.*/bindings/.*_wrap\.cc'` after the Python run and
+  count the `_wrap_*` functions, leaving out `SwigPyIterator`, `new_`/`delete_`/`disown_`, `swigregister`/`swiginit`
+  and the `__str__`/pickling functions.
+* A pytest worker that crashes loses its coverage data, so check the run for "node down" before trusting the Python
+  numbers.

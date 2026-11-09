@@ -86,8 +86,8 @@ public:
     t.tm_min = 0;
     t.tm_hour = 0;
     t.tm_mday = 1;
-    t.tm_mon = 1;
-    t.tm_year = 1970;
+    t.tm_mon = 0;
+    t.tm_year = 70;
     t.tm_wday = 0;
     t.tm_yday = 0;
     t.tm_isdst = 0;
@@ -118,8 +118,9 @@ public:
     t.tm_min = boost::lexical_cast<double>(m[5]);
     t.tm_hour = boost::lexical_cast<double>(m[4]);
     t.tm_mday = boost::lexical_cast<double>(m[3]);
-    t.tm_mon = boost::lexical_cast<double>(m[2]);
-    t.tm_year = boost::lexical_cast<double>(m[1]);
+    // tm_mon is 0 based, and tm_year is years since 1900
+    t.tm_mon = boost::lexical_cast<int>(m[2]) - 1;
+    t.tm_year = boost::lexical_cast<int>(m[1]) - 1900;
     t.tm_wday = 0;
     t.tm_yday = 0;
     t.tm_isdst = 0;
@@ -142,7 +143,8 @@ public:
     // Doesn't handle fractional seconds, so we add that in.
     double frac_sec =
         tadjust.unix_time_double() - floor(tadjust.unix_time_double());
-    ptime t = from_time_t(tadjust.unix_time() - frac_sec);
+    ptime t = from_time_t(static_cast<std::time_t>(
+        floor(tadjust.unix_time_double())));
     std::string res = to_iso_extended_string(t);
     std::ostringstream ss;
     ss << std::fixed << std::setprecision(6) << frac_sec;

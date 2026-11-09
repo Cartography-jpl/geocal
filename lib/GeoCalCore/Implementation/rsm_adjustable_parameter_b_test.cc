@@ -112,6 +112,125 @@ BOOST_AUTO_TEST_CASE(ground_correction_jac_test)
   BOOST_CHECK_MATRIX_CLOSE_TOL(jacfd, jac, 1e-3);
 }
 
+namespace {
+boost::shared_ptr<RsmAdjustableParameterB> make_adj(const RsmFixture& f, Rsm& r)
+{
+  auto adj = boost::make_shared<RsmAdjustableParameterB>(*f.igc, -100, 100,
+                                                         *r.rsm_id(), "Tri_B");
+  blitz::Array<int, 2> rp(2, 3), cp(2, 3);
+  rp = 1, 0, 0, 0, 1, 1;
+  cp = 0, 0, 0, 2, 0, 0;
+  adj->row_power(rp);
+  adj->col_power(cp);
+  return adj;
+}
+}
+
+BOOST_AUTO_TEST_CASE(polynomial_values)
+{
+  Rsm r(rp_from_rpc, cconv);
+  ImageCoordinate ic0;
+  bool ok;
+  r.image_coordinate(gp, ic0, ok);
+  auto adj = make_adj(*this, r);
+  r.rsm_adjustable_parameter(adj);
+  BOOST_CHECK_EQUAL(adj->number_parameter(), 4);
+  BOOST_CHECK(!adj->has_ground_coordinate_parameter());
+  blitz::Array<double, 1> p(4);
+  p = 2.0, -3.0, 0.5, 4.0;
+  adj->parameter(p);
+  // Hand calculation: polynomial in the normalized local coordinates
+  double x, y, z;
+  adj->coordinate_converter()->convert_to_coordinate(gp, x, y, z);
+  double xn =
+      (x - adj->normalization_offset()(0)) / adj->normalization_scale()(0);
+  double yn =
+      (y - adj->normalization_offset()(1)) / adj->normalization_scale()(1);
+  double zn =
+      (z - adj->normalization_offset()(2)) / adj->normalization_scale()(2);
+  ImageCoordinate ic1;
+  r.image_coordinate(gp, ic1, ok);
+  BOOST_CHECK_SMALL(ic1.line - ic0.line - (2.0 * xn - 3.0 * yn * zn), 1e-8);
+  BOOST_CHECK_SMALL(ic1.sample - ic0.sample - (0.5 + 4.0 * xn * xn), 1e-8);
+  // Normalized coordinates should be within [-1,1] (roughly) in the image
+  BOOST_CHECK(fabs(xn) < 1.5 && fabs(yn) < 1.5 && fabs(zn) < 1.5);
+  // The version with derivative agrees
+  ArrayAd<double, 1> pad(4, 4);
+  pad.value() = p;
+  pad.jacobian() = 0;
+  for(int i = 0; i < 4; ++i)
+    pad.jacobian()(i, i) = 1;
+  adj->parameter_with_derivative(pad);
+  ArrayAd<double, 1> cfadj;
+  AutoDerivative<double> ld, sd;
+  adj->adjustment_with_derivative(gp, cfadj, ld, sd);
+  BOOST_CHECK_SMALL(ld.value() - (ic1.line - ic0.line), 1e-8);
+  BOOST_CHECK_SMALL(sd.value() - (ic1.sample - ic0.sample), 1e-8);
+  // d(line)/d p = [xn, yn*zn, 0, 0] and d(sample)/d p = [0, 0, 1, xn^2]
+  BOOST_CHECK_SMALL(ld.gradient()(0) - xn, 1e-8);
+  BOOST_CHECK_SMALL(ld.gradient()(1) - yn * zn, 1e-8);
+  BOOST_CHECK_SMALL(ld.gradient()(2), 1e-8);
+  BOOST_CHECK_SMALL(sd.gradient()(2) - 1.0, 1e-8);
+  BOOST_CHECK_SMALL(sd.gradient()(3) - xn * xn, 1e-8);
+  // No ground adjustment for the B version image only type
+  boost::shared_ptr<GroundCoordinate> gadj;
+  double dl, ds;
+  adj->adjustment(gp, gadj, dl, ds);
+  BOOST_CHECK(distance(*gadj, gp) < 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(tre_round_trip_values)
+{
+  Rsm r(rp_from_rpc, cconv);
+  r.rsm_id()->image_identifier("adjb_img");
+  auto adj = make_adj(*this, r);
+  blitz::Array<double, 1> p(4);
+  p = 2.0, -3.0, 0.5, 4.0;
+  adj->parameter(p);
+  std::string t = adj->tre_string();
+  auto adj2 = RsmAdjustableParameterB::read_tre_string(t);
+  BOOST_CHECK_EQUAL(adj2->image_identifier(), "adjb_img");
+  BOOST_CHECK_EQUAL(adj2->triangulation_id(), "Tri_B");
+  BOOST_CHECK_EQUAL(adj2->number_parameter(), 4);
+  BOOST_CHECK_MATRIX_CLOSE(adj2->parameter(), p);
+  BOOST_CHECK_EQUAL(adj2->row_power().rows(), adj->row_power().rows());
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j) {
+      BOOST_CHECK_EQUAL(adj2->row_power()(i, j), adj->row_power()(i, j));
+      BOOST_CHECK_EQUAL(adj2->col_power()(i, j), adj->col_power()(i, j));
+    }
+  for(int i = 0; i < 3; ++i) {
+    BOOST_CHECK_CLOSE(adj2->normalization_scale()(i),
+                      adj->normalization_scale()(i), 1e-8);
+    BOOST_CHECK_CLOSE(adj2->normalization_offset()(i),
+                      adj->normalization_offset()(i), 1e-8);
+  }
+  BOOST_CHECK_EQUAL(adj2->tre_string().size(), t.size());
+  BOOST_CHECK_THROW(
+      RsmAdjustableParameterB::read_tre_string(t.substr(0, t.size() - 4)),
+      Exception);
+  // Unsupported LOCTYP N
+  std::string bad = t;
+  size_t pos = 80 + 40 + 40 + 2 + 1;
+  BOOST_CHECK_EQUAL(bad[pos], 'R');
+  bad[pos] = 'N';
+  BOOST_CHECK_THROW(RsmAdjustableParameterB::read_tre_string(bad), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(misc)
+{
+  Rsm r(rp_from_rpc, cconv);
+  auto adj = make_adj(*this, r);
+  BOOST_CHECK_EQUAL(adj->naif_code(), CoordinateConverter::EARTH_NAIF_CODE);
+  adj->naif_code(499);
+  BOOST_CHECK_EQUAL(adj->naif_code(), 499);
+  adj->naif_code(CoordinateConverter::EARTH_NAIF_CODE);
+  std::ostringstream os;
+  adj->print(os);
+  BOOST_CHECK(os.str().find("Normalization scale") != std::string::npos);
+  BOOST_CHECK(os.str().find("Tri_B") != std::string::npos);
+}
+
 BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())

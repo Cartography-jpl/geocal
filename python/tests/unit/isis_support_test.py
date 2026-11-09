@@ -91,8 +91,10 @@ def test_import_lro_nac_edr(isolated_dir):
 
 
 # Doesn't currently work. I'm not sure if ISIS actually support this or
-# not.
-@pytest.mark.skip
+# not. Needs ISIS and the LRO data in /raid28, so can't be checked on every machine.
+@pytest.mark.skip(
+    reason="Believed not to work (unsure ISIS supports importing a CDR), see comment. Also needs /raid28 data"
+)
 @pytest.mark.long_test
 @require_isis
 def test_import_lro_nac_cdr(isolated_dir):

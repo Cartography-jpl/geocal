@@ -5,6 +5,7 @@ import timeit
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
+from conftest import manual
 
 from geocal import IterativeMorphologicalDilation, LinearGradientBadPixelDetection
 
@@ -92,7 +93,7 @@ def test_bad_pixel_fill():
         plt.show()
 
 
-@pytest.mark.skip  # Don't normally run
+@manual  # timing test, only for manual runs
 # Larger set for timing
 def test_timing_linear_gradient_bad_pixel_detection():
     """Test detection of bad/outlier pixels"""

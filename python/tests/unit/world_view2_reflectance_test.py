@@ -36,7 +36,9 @@ def test_refl(unit_test_data):
 # This test doesn't actually work. Turns out the absCalFactors aren't
 # constant. Talked to Steve, and in the short term we'll just need
 # to pretend these are constant.
-@pytest.mark.skip
+@pytest.mark.skip(
+    reason="Listed as not working; needs the WorldView NITF data in /raid10/sba_gold/mali_cosi, so can't be verified on machines without it"
+)
 def test_nitf():
     nitf_test_data = "/raid10/sba_gold/mali_cosi/"
     # We can  only do this if data is available. If it isn't, just skip

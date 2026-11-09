@@ -1,3 +1,5 @@
+import os
+
 import matplotlib as mpl
 import matplotlib.pylab as plt
 import numpy as np
@@ -22,6 +24,10 @@ from geocal import (
 # Needs the AirMSPI SBA data, which is only available on some systems. Tests
 # are skipped if not found.
 test_data = "/data/smyth/MSPI-Ground/scripts_test/2013-01-31/sba/AirMSPI_ER2_CA-Mojave_SBA_20130131_211051-1_V010-test1-direct/"
+require_mspi_sba_data = pytest.mark.skipif(
+    not os.path.exists(test_data),
+    reason=f"need AirMSPI SBA data in {test_data} to run",
+)
 
 
 def sol_iteration(sba, parm, lam):
@@ -42,9 +48,7 @@ def sol_iteration(sba, parm, lam):
     return pnew
 
 
-@pytest.mark.skip(
-    reason="Needs AirMSPI SBA data in /data/smyth/MSPI-Ground, which isn't generally available. Kept as an example"
-)
+@require_mspi_sba_data
 def test_jac():
     """Check the calculation of the jacobian against a finite difference
     calculation."""
@@ -117,9 +121,7 @@ def test_jac():
     print(np.unravel_index(np.argmax(np.abs(t2)), t2.shape))
 
 
-@pytest.mark.skip(
-    reason="Needs AirMSPI SBA data in /data/smyth/MSPI-Ground, which isn't generally available. Kept as an example"
-)
+@require_mspi_sba_data
 def test_mspi_old_sba():
     """This matches an old SBA run done using the old version of GeoCal.
     See if we can match this."""
@@ -279,9 +281,7 @@ def plot_cam(pdf, cmap, igc, tpcol, i):
     pdf.savefig()
 
 
-@pytest.mark.skip(
-    reason="Needs AirMSPI SBA data in /data/smyth/MSPI-Ground, which isn't generally available. Kept as an example"
-)
+@require_mspi_sba_data
 def test_mspi_sba():
     """Directly run MSPI SBA case, and generate diagnostic output."""
     igccol = read_shelve(test_data + "/igccol_initial.xml")
@@ -364,9 +364,7 @@ def test_mspi_sba():
         write_shelve("play_data.db:tpsim", tpsim)
 
 
-@pytest.mark.skip(
-    reason="Needs AirMSPI SBA data in /data/smyth/MSPI-Ground, which isn't generally available. Kept as an example"
-)
+@require_mspi_sba_data
 def test_mspi_sba_subset():
     """Run SBA on a subset of views, to see if results are improved"""
     # Try fitting the camera parameter only using nadir, followed by more

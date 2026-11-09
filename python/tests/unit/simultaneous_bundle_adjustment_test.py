@@ -172,11 +172,7 @@ def test_solve_lm_constant_gcp(sba_constant_gcp):
     _solve_lm(sba_constant_gcp)
 
 
-# Don't normally run this. It is much slower then the lm_solve we
-# have above
-@pytest.mark.skip(
-    reason="Much slower than lm_optimize used in other tests, and rewrites a data file. Run manually if needed"
-)
+# Much slower than the lm_solve we have above
 def test_solve(sba, sba_data, isolated_dir):
     v = sba.sba_eq(sba.parameter)
     chisq = np.inner(v, v) / (len(v) - len(sba.parameter))

@@ -77,13 +77,15 @@ def test_spice_kernel_by_time_binary():
     assert kdata.kernel(tstart) == flist[0]
 
 
-# Depends on data we don't want to assume is available
-@pytest.mark.skip(
-    reason="Depends on a HiRISE ISIS cube in /data/smyth that we don't want to assume is available"
+_isis_cube = "/data/smyth/MarsHirise/Gale/esp_025012_1745_red2.norm.cub"
+
+
+@pytest.mark.skipif(
+    not os.path.exists(_isis_cube), reason=f"need HiRISE ISIS cube {_isis_cube}"
 )
 def test_pds_label_isis():
     """ISIS is almost the same as PDS, test this on a file"""
-    fname = "/data/smyth/MarsHirise/Gale/esp_025012_1745_red2.norm.cub"
+    fname = _isis_cube
     lbl = pds_label(fname)
     print(lbl["SpacecraftClockStartCount"])
     print(lbl["StartTime"])

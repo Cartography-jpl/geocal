@@ -11,7 +11,7 @@ from geocal import (
 
 
 @pytest.mark.skip(
-    reason="Large one-time development test that needs external Mars data, see docstring"
+    reason="Large one-time development test; hard codes /bigdata/smyth/GlasTest/run_glas/ctx1_full_igc.xml (FileNotFoundError), see docstring"
 )
 def test_ray_caster_resampler(isolated_dir):
     """Because of the nature of these tests, we can't really do this well

@@ -100,8 +100,11 @@ def test_snip_example(isolated_dir, nitf_sample_rip):
     print(distance(pt1, pt3))
 
 
-# Fails, we'll want to look at this but turn off for now.
-@pytest.mark.skip
+# Fails, we'll want to look at this. Needs MSP and the SNIP example NITF file in
+# /home/smyth/Local, so this can't be verified on machines without those.
+@pytest.mark.xfail(
+    reason="Known to fail when MSP and the SNIP example file are available (not yet investigated)"
+)
 @require_msp
 @require_pynitf
 def test_snip_create(isolated_dir):

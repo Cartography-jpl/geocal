@@ -353,7 +353,9 @@ def test_create_gfm(isolated_dir, igc_gfm):
     assert max_diff1 < 1.5
 
 
-@pytest.mark.skip
+@pytest.mark.skip(
+    reason="One time script: passes, but overwrites unit_test_data/steep_igc_gfm.xml (used by the C++ tests)"
+)
 def test_create_steep_igc(isolated_dir, igc_gfm, unit_test_data):
     """Test to generate a Steep angle OrbitDataImageGroundConnection suitable
     for a GFM. We use this in C++ unit tests."""
@@ -880,7 +882,9 @@ def test_create_reverse_staring_glas(isolated_dir, igc_staring):
     print("max h: ", max(h2))
 
 
-@pytest.mark.skip
+@pytest.mark.skip(
+    reason="One time script: passes, but overwrites unit_test_data/igc_refraction_{gfm,glas}.xml (used by the C++ tests)"
+)
 def test_create_dataset_refraction(igc_gfm, igc_staring, isolated_dir, unit_test_data):
     # A couple of data sets we can use for looking at the timing
     # of refraction. We want this spit out do we can do the timing test

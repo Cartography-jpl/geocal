@@ -93,7 +93,13 @@ def test_handle_failed_job(isolated_dir):
     assert jdb[jid]["status"] == "failure"
 
 
-@pytest.mark.skip
+_abcd_data = "/raid10/sba_gold/mali_cosi/"
+require_abcd_data = pytest.mark.skipif(
+    not os.path.exists(_abcd_data), reason=f"need WorldView data in {_abcd_data}"
+)
+
+
+@require_abcd_data
 def test_abcd_job(isolated_dir):
     jdb = JobDatabase("test.db")
     jdb.abcd_job(
@@ -108,7 +114,7 @@ def test_abcd_job(isolated_dir):
     )
 
 
-@pytest.mark.skip
+@require_abcd_data
 def test_abcd_no_imd_job(isolated_dir):
     """copied data local, but don't have IMD file. Make sure we still work."""
     jdb = JobDatabase("test.db")

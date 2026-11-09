@@ -1,3 +1,4 @@
+import os
 import subprocess
 
 import pytest
@@ -59,7 +60,10 @@ def test_tp_picmtch(isolated_dir, stereo_unit_test_data):
 # probably go away. We depend on a specific run, including the ibis file
 # output. So this is something where the data will likely disappear. But
 # leave this code in place so we have a record of the testing we did.
-@pytest.mark.skip
+@pytest.mark.skipif(
+    not os.path.exists("/home/smyth/Local/MiplMarsTest/run/ctx1_full_6m.img"),
+    reason="need the development run /home/smyth/Local/MiplMarsTest/run to run",
+)
 @require_vicarb
 @require_vicar_gdalplugin
 @require_vicar
@@ -107,7 +111,13 @@ def test_mars_tp_picmtch(isolated_dir):
 # This was a particular test case we added search for. Turns out this
 # doesn't actually work for this case because the image is too small for
 # a large search. But go ahead and save the test case here for a record.
-@pytest.mark.skip
+@pytest.mark.skipif(
+    not os.path.exists("/home/smyth/Local/MarsRsmProblem/dem_gale.xml")
+    or not os.path.exists(
+        "/raid26/tllogan/mars_map/hirise_gale/5degfix/ESP_025012_1745_RED.hlf"
+    ),
+    reason="need /home/smyth/Local/MarsRsmProblem and /raid26 mars data to run",
+)
 def test_mars_search(isolated_dir):
     dem = read_shelve("/home/smyth/Local/MarsRsmProblem/dem_gale.xml")
     img = VicarLiteRasterImage("/home/smyth/Local/MarsRsmProblem/hirise_gale_red0.img")

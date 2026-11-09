@@ -65,7 +65,6 @@ def test_connection_igc(stereo_unit_test_data):
     npt.assert_almost_equal(rpc.image_coordinate(gp).sample, ic.sample, 2)
 
 
-@pytest.mark.skip
 def test_time(stereo_unit_test_data):
     demin = VicarLiteDem(str(stereo_unit_test_data / "nevada_elv_aoi.img"), True)
     igc1 = VicarImageGroundConnection(
@@ -134,7 +133,11 @@ def test_igc_array(stereo_unit_test_data):
 
 # We don't support this anymore. I don't think we actually need this, but
 # leave the test in place in case we need to come back to this.
-@pytest.mark.skip
+@pytest.mark.xfail(
+    strict=True,
+    raises=TypeError,
+    reason="IgcArray deliberately no longer accepts an IgcCollection as an entry",
+)
 def test_igc_array_with_igc_collection(stereo_unit_test_data):
     """Test a IgcArray when one of the entries is a IgcCollection."""
     demin = VicarLiteDem(str(stereo_unit_test_data / "nevada_elv_aoi.img"), True)

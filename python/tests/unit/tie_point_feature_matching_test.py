@@ -9,9 +9,20 @@ try:
     from pptx.util import Inches
 except ImportError:
     pass
+import os
 from io import BytesIO
 
 import pytest
+
+try:
+    _have_example_modules = cv2.xfeatures2d is not None and Presentation is not None
+except NameError:
+    _have_example_modules = False
+
+require_example_data = pytest.mark.skipif(
+    not _have_example_modules or not os.path.exists("052.VIC"),
+    reason="needs opencv with xfeatures2d, python-pptx and the Mars Helicopter test images 052.VIC/056.VIC in the current directory",
+)
 
 
 # We can't actually run this, it depends on test data (from the Mars Helicopter
@@ -78,7 +89,7 @@ def plot_data(igccol, tplist, title):
     plt.tight_layout()
 
 
-@pytest.mark.skip
+@require_example_data
 def test_sift_default(pdf_file, ppt_file, igccol):
     number_feature = 500
     number_octave_levels = 4
@@ -91,7 +102,7 @@ def test_sift_default(pdf_file, ppt_file, igccol):
     pdf_file.savefig()
 
 
-@pytest.mark.skip
+@require_example_data
 def test_surf_default(pdf_file, ppt_file, igccol):
     hessian_threshold = 400
     fdetect = cv2.xfeatures2d.SURF_create(hessian_threshold)
@@ -103,7 +114,7 @@ def test_surf_default(pdf_file, ppt_file, igccol):
     pdf_file.savefig()
 
 
-@pytest.mark.skip
+@require_example_data
 def test_kaze_default(pdf_file, ppt_file, igccol):
     fdetect = cv2.KAZE.create()
     tp_gen = geocal.TiePointCollectFM(igccol, fdetect=fdetect, skip_ray_intersect=True)
@@ -114,7 +125,7 @@ def test_kaze_default(pdf_file, ppt_file, igccol):
     pdf_file.savefig()
 
 
-@pytest.mark.skip
+@require_example_data
 def test_akaze_default(pdf_file, ppt_file, igccol):
     fdetect = cv2.AKAZE.create()
     tp_gen = geocal.TiePointCollectFM(
@@ -127,7 +138,7 @@ def test_akaze_default(pdf_file, ppt_file, igccol):
     pdf_file.savefig()
 
 
-@pytest.mark.skip
+@require_example_data
 def test_brisk_default(pdf_file, ppt_file, igccol):
     thresh = 30
     fdetect = cv2.BRISK.create(thresh)
@@ -141,7 +152,7 @@ def test_brisk_default(pdf_file, ppt_file, igccol):
     pdf_file.savefig()
 
 
-@pytest.mark.skip
+@require_example_data
 def test_orb_default(pdf_file, ppt_file, igccol):
     number_feature = 500
     fdetect = cv2.ORB.create(number_feature)

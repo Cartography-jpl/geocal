@@ -212,8 +212,8 @@ BOOST_AUTO_TEST_CASE(synthetic_pixel_values)
   // Wide tiles n36w119 and n36w118 are lines 0 to 5, narrow tiles are
   // 3600 to 7200 (n35) and 7200 to 10800 (n34), samples 0 to 3 and 3600 to
   // 3603.
-  const int pix[][2] = {{0, 0},      {5, 3000},     {3, 3600},    {2, 7200},
-                        {3600, 0},   {5000, 3},     {7210, 2},    {10000, 1},
+  const int pix[][2] = {{0, 0},       {5, 3000},    {3, 3600}, {2, 7200},
+                        {3600, 0},    {5000, 3},    {7210, 2}, {10000, 1},
                         {4000, 3601}, {10800, 3602}};
   for(int i = 0; i < 10; ++i) {
     int ln = pix[i][0], smp = pix[i][1];
@@ -305,10 +305,9 @@ BOOST_AUTO_TEST_CASE(synthetic_empty_directory)
   boost::filesystem::create_directories("test_out/srtm_empty");
   BOOST_CHECK_THROW(SrtmDemData("test_out/srtm_empty"), Exception);
   BOOST_CHECK_THROW(SrtmLwmData("test_out/srtm_empty"), Exception);
-  BOOST_CHECK_THROW(
-      SrtmDem("test_out/srtm_empty", true,
-              boost::shared_ptr<Datum>(new SimpleDatum(0.0))),
-      Exception);
+  BOOST_CHECK_THROW(SrtmDem("test_out/srtm_empty", true,
+                            boost::shared_ptr<Datum>(new SimpleDatum(0.0))),
+                    Exception);
   // Directory that doesn't exist
   BOOST_CHECK_THROW(SrtmDemData("test_out/srtm_does_not_exist"),
                     std::exception);
@@ -336,8 +335,7 @@ BOOST_AUTO_TEST_CASE(synthetic_serialization)
       new SrtmDem(test_data_dir() + "srtm_synthetic", false, datum));
   std::string d = serialize_write_string(dem);
   boost::shared_ptr<SrtmDem> demr = serialize_read_string<SrtmDem>(d);
-  BOOST_CHECK_EQUAL(demr->directory_base(),
-                    test_data_dir() + "srtm_synthetic");
+  BOOST_CHECK_EQUAL(demr->directory_base(), test_data_dir() + "srtm_synthetic");
   BOOST_CHECK(!demr->outside_dem_is_error());
   BOOST_CHECK_CLOSE(demr->height_reference_surface(Geodetic(34.5, -118.99985)),
                     synthetic_height(34.5, -118.99985) + 10.0, 1e-8);

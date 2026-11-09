@@ -1,10 +1,22 @@
 #include "unit_test_support.h"
 #include "landsat7_global.h"
 #include "vicar_file.h"
+#include "geodetic.h"
 #include <boost/filesystem.hpp>
 #include <iostream>
 
 using namespace GeoCal;
+
+namespace {
+// Value of the synthetic data (unit_test_data/landsat7_synthetic, see
+// make_tiles.py there), which is exactly linear in lat/lon so bilinear
+// interpolation reproduces it. Band 62 has 1895 pixels per degree.
+double l7_value(double Lat, double Lon)
+{
+  const double n = 1895;
+  return 20000 + n * (Lon + 80) + n * (Lat - 50);
+}
+}
 
 BOOST_FIXTURE_TEST_SUITE(landsat7_global, GlobalFixture)
 
@@ -70,6 +82,117 @@ BOOST_AUTO_TEST_CASE(serialization)
   boost::shared_ptr<RasterImage> imgr = serialize_read_string<RasterImage>(d);
   BOOST_CHECK_CLOSE(imgr->interpolate(imgr->coordinate(Geodetic(42, -77))), 136,
                     1e-4);
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_data)
+{
+  const double n = 1895;
+  Landsat7Global f(test_data_dir() + "landsat7_synthetic",
+                   Landsat7Global::BAND62);
+  BOOST_CHECK_EQUAL(f.band(), Landsat7Global::BAND62);
+  BOOST_CHECK_EQUAL(f.directory_base(),
+                    test_data_dir() + "landsat7_synthetic/band62_VICAR");
+  // Pixel centers are (i + 1) / n from the corner of the tile n40w80, which
+  // is at (45 N, 80 W). Check a raw pixel, which is exact.
+  Geodetic g(45 - 2.0 / n, -80 + 3.0 / n);
+  ImageCoordinate ic = f.coordinate(g);
+  BOOST_CHECK_SMALL(ic.line - round(ic.line), 1e-6);
+  BOOST_CHECK_SMALL(ic.sample - round(ic.sample), 1e-6);
+  BOOST_CHECK_CLOSE((double)f((int)round(ic.line), (int)round(ic.sample)),
+                    l7_value(45 - 2.0 / n, -80 + 3.0 / n), 1e-8);
+  // Interpolated values inside the first tile
+  const double pts[][2] = {
+      {45 - 1.5 / n, -79.9}, {45 - 2.5 / n, -77.123}, {45 - 2.5 / n, -75.2}};
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(
+        f.interpolate(f.coordinate(Geodetic(pts[i][0], pts[i][1]))),
+        l7_value(pts[i][0], pts[i][1]), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_cross_longitude_boundary)
+{
+  const double n = 1895;
+  Landsat7Global f(test_data_dir() + "landsat7_synthetic",
+                   Landsat7Global::BAND62);
+  // n40w80 and n40w75 meet at lon -75.
+  for(int i = -3; i <= 4; ++i) {
+    double lat = 45 - 1.5 / n;
+    double lon = -75 + (i + 0.5) / n;
+    BOOST_CHECK_CLOSE(f.interpolate(f.coordinate(Geodetic(lat, lon))),
+                      l7_value(lat, lon), 1e-8);
+  }
+  // And the far side of the east tile
+  Geodetic g(45 - 1.5 / n, -70 - 2.5 / n);
+  BOOST_CHECK_CLOSE(f.interpolate(f.coordinate(g)),
+                    l7_value(45 - 1.5 / n, -70 - 2.5 / n), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_cross_latitude_boundary)
+{
+  const double n = 1895;
+  Landsat7Global f(test_data_dir() + "landsat7_synthetic",
+                   Landsat7Global::BAND62);
+  // n45w80 and n40w80 meet at lat 45. The north tile only has the first
+  // few samples
+  for(int i = -4; i <= 3; ++i) {
+    double lat = 45 + (i + 0.5) / n;
+    double lon = -80 + 2.5 / n;
+    BOOST_CHECK_CLOSE(f.interpolate(f.coordinate(Geodetic(lat, lon))),
+                      l7_value(lat, lon), 1e-8);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_no_coverage)
+{
+  const double n = 1895;
+  Landsat7Global f(test_data_dir() + "landsat7_synthetic",
+                   Landsat7Global::BAND62);
+  // In a tile, but not in the part of it we have data for.
+  BOOST_CHECK_THROW(f.interpolate(f.coordinate(Geodetic(42, -77))), Exception);
+  // Where there isn't a tile at all.
+  BOOST_CHECK_THROW(f.interpolate(f.coordinate(Geodetic(46, -60))), Exception);
+  // Band without a directory
+  const Landsat7Global::Band others[] = {
+      Landsat7Global::BAND1, Landsat7Global::BAND2, Landsat7Global::BAND3,
+      Landsat7Global::BAND4, Landsat7Global::BAND5, Landsat7Global::BAND61,
+      Landsat7Global::BAND7, Landsat7Global::BAND8};
+  for(auto b : others)
+    BOOST_CHECK_THROW(Landsat7Global(test_data_dir() + "landsat7_synthetic", b),
+                      std::exception);
+  BOOST_CHECK_THROW(
+      Landsat7Global("test_out/no_landsat_dir", Landsat7Global::BAND62),
+      std::exception);
+  (void)n;
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_print)
+{
+  Landsat7Global f(test_data_dir() + "landsat7_synthetic",
+                   Landsat7Global::BAND62);
+  std::ostringstream os;
+  os << f;
+  BOOST_CHECK(os.str().find("Landsat7Global:") != std::string::npos);
+  BOOST_CHECK(os.str().find("BAND62") != std::string::npos);
+  BOOST_CHECK(os.str().find("landsat7_synthetic/band62_VICAR") !=
+              std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_serialization)
+{
+  if(!have_serialize_supported())
+    return;
+  const double n = 1895;
+  boost::shared_ptr<RasterImage> img(new Landsat7Global(
+      test_data_dir() + "landsat7_synthetic", Landsat7Global::BAND62));
+  std::string d = serialize_write_string(img);
+  boost::shared_ptr<Landsat7Global> imgr =
+      serialize_read_string<Landsat7Global>(d);
+  BOOST_CHECK_EQUAL(imgr->band(), Landsat7Global::BAND62);
+  BOOST_CHECK_EQUAL(imgr->directory_base(),
+                    test_data_dir() + "landsat7_synthetic/band62_VICAR");
+  double lat = 45 - 1.5 / n, lon = -75 + 0.5 / n;
+  BOOST_CHECK_CLOSE(imgr->interpolate(imgr->coordinate(Geodetic(lat, lon))),
+                    l7_value(lat, lon), 1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

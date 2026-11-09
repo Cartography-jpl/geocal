@@ -1,6 +1,6 @@
 // Table entries for DEMs, datums and other classes that read external data.
-// Entries whose data isn't available (SRTM, TREX, Copernicus, Mars MOLA,
-// DID datum, Landsat 7, SPICE shape kernels at JPL paths) are skipped at
+// Entries whose data isn't available (TREX, Copernicus, Mars MOLA,
+// DID datum, SPICE shape kernels at JPL paths) are skipped at
 // runtime, as the existing tests for these classes do.
 #include "serialize_all_instances.h"
 #include "copernicus_dem.h"
@@ -90,10 +90,11 @@ bool have_copernicus()
 const char* mola_file = "/raid26/marsdem/meg128/megr44n270hb.lbl";
 const char* did_file =
     "/data/bank/anc/DID/MeanSeaLevel/current/geoid_2160h_4320w.half";
-const char* l7_pan_dir =
-    "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database";
-const char* l7_global_dir = "/raid22";
-const char* l7_global_check = "/raid22/band62_VICAR";
+// Landsat 7 uses the synthetic tiles in unit_test_data/landsat7_synthetic
+std::string l7_dir()
+{
+  return serialize_test_data_dir() + "landsat7_synthetic";
+}
 const char* spice_files[] = {
     "/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds",
     "/data/smyth/DawnGpuWork/SPC170222/dawn_ceres_SPC170222.tpc",
@@ -183,26 +184,30 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
       []() { return boost::filesystem::exists(did_file); });
   add_object<Landsat7Panchromatic>(
       t, "Landsat7Panchromatic",
-      []() { return boost::make_shared<Landsat7Panchromatic>(l7_pan_dir); },
+      []() { return boost::make_shared<Landsat7Panchromatic>(l7_dir()); },
       [](const Landsat7Panchromatic& a, const Landsat7Panchromatic& b) {
-        BOOST_CHECK_CLOSE(a.interpolate(a.coordinate(Geodetic(42, -77))),
-                          b.interpolate(b.coordinate(Geodetic(42, -77))), 1e-8);
+        // Value from the synthetic data (see make_tiles.py there)
+        Geodetic g(45 - 1.5 / 7580, -75 + 0.5 / 7580);
+        double expect =
+            20000 + 7580 * (g.longitude() + 80) + 7580 * (g.latitude() - 50);
+        BOOST_CHECK_CLOSE(a.interpolate(a.coordinate(g)), expect, 1e-8);
+        BOOST_CHECK_CLOSE(b.interpolate(b.coordinate(g)), expect, 1e-8);
       },
-      []() { return boost::filesystem::is_directory(l7_pan_dir); });
+      []() { return boost::filesystem::is_directory(l7_dir()); });
   add_object<Landsat7Global>(
       t, "Landsat7Global",
       []() {
-        return boost::make_shared<Landsat7Global>(l7_global_dir,
+        return boost::make_shared<Landsat7Global>(l7_dir(),
                                                   Landsat7Global::BAND62);
       },
       [](const Landsat7Global& a, const Landsat7Global& b) {
-        BOOST_CHECK_CLOSE(a.interpolate(a.coordinate(Geodetic(42, -77))),
-                          b.interpolate(b.coordinate(Geodetic(42, -77))), 1e-8);
+        Geodetic g(45 - 1.5 / 1895, -75 + 0.5 / 1895);
+        double expect =
+            20000 + 1895 * (g.longitude() + 80) + 1895 * (g.latitude() - 50);
+        BOOST_CHECK_CLOSE(a.interpolate(a.coordinate(g)), expect, 1e-8);
+        BOOST_CHECK_CLOSE(b.interpolate(b.coordinate(g)), expect, 1e-8);
       },
-      []() {
-        return VicarFile::vicar_available() &&
-               boost::filesystem::is_directory(l7_global_check);
-      });
+      []() { return boost::filesystem::is_directory(l7_dir()); });
   add_object<SpiceDem>(
       t, "SpiceDem",
       []() {

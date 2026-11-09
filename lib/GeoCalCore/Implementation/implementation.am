@@ -231,6 +231,7 @@ if HAVE_GDAL
   geocal_test_all_SOURCES+= @srcimplementation@/gdal_datum_test.cc
   geocal_test_all_SOURCES+= @srcimplementation@/geocal_gdal_test.cc
   geocal_test_all_SOURCES+= @srcimplementation@/gdal_dem_test.cc
+  geocal_test_all_SOURCES+= @srcimplementation@/gdal_multi_band_test.cc
   geocal_test_all_SOURCES+= @srcimplementation@/gdal_raster_image_test.cc
   geocal_test_all_SOURCES+= @srcimplementation@/image_point_display_test.cc
   geocal_test_all_SOURCES+= @srcimplementation@/ogr_coordinate_test.cc
@@ -485,6 +486,7 @@ geocal_test_all_SOURCES+= @srcimplementation@/did_datum_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/misc_array_function_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/dem_map_info_offset_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/geotiff_file_test.cc
+geocal_test_all_SOURCES+= @srcimplementation@/nitf_support_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/ground_mask_image_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/image_mask_image_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/scale_image_test.cc

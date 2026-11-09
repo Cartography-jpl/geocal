@@ -165,6 +165,8 @@ void GdalMultiBand::close() const
 
 void GdalMultiBand::print(std::ostream& Os) const
 {
+  // A file we created (rather than opened) has no file names recorded
+  std::vector<std::string> fn = gdal_raster_image(0)->file_names();
   Os << "GdalMultiBand\n"
-     << "  Filename: " << gdal_raster_image(0)->file_names()[0] << "\n";
+     << "  Filename: " << (fn.empty() ? std::string("") : fn[0]) << "\n";
 }

@@ -2,6 +2,9 @@
 #include "geocal_gdal.h"
 #include "rpc_fixture.h"
 #include "ogr_coordinate.h"
+#include "planet_coordinate.h"
+#include "gdal_raster_image.h"
+#include <boost/make_shared.hpp>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(geocal_gdal, RpcFixture)
@@ -94,6 +97,217 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
                         1e-4);
     BOOST_CHECK_CLOSE(rpc.sample_numerator[i], rpc2.sample_numerator[i], 1e-4);
   }
+}
+
+BOOST_AUTO_TEST_CASE(rpc_error_terms_round_trip)
+{
+  // error_bias and error_random are written with the RPC and should
+  // come back.
+  Rpc r(rpc);
+  r.error_bias = 1.5;
+  r.error_random = 0.25;
+  {
+    GdalRasterImage out("test_out/geocal_gdal_err.tif", "GTiff", 10, 11, 1,
+                        GdalRasterImage::Byte);
+    out.set_rpc(r);
+  }
+  Rpc r2 = gdal_rpc("test_out/geocal_gdal_err.tif");
+  BOOST_CHECK_CLOSE(r2.error_bias, 1.5, 1e-6);
+  BOOST_CHECK_CLOSE(r2.error_random, 0.25, 1e-6);
+}
+
+// Known limitation: the RPC offsets and scales are written with only 4
+// digits after the decimal point, so a scale like 0.0123456 degrees loses
+// precision (0.4%), which is many pixels for a large image.
+BOOST_AUTO_TEST_CASE(rpc_small_scale_precision,
+                     *boost::unit_test::expected_failures(1))
+{
+  Rpc r(rpc);
+  r.latitude_scale = 0.0123456;
+  {
+    GdalRasterImage out("test_out/geocal_gdal_prec.tif", "GTiff", 10, 11, 1,
+                        GdalRasterImage::Byte);
+    out.set_rpc(r);
+  }
+  Rpc r2 = gdal_rpc("test_out/geocal_gdal_prec.tif");
+  BOOST_CHECK_CLOSE(r2.latitude_scale, 0.0123456, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(gdal_rpc_failures)
+{
+  // No RPC in file
+  GdalRasterImage out("test_out/geocal_gdal_norpc.tif", "GTiff", 10, 11, 1,
+                      GdalRasterImage::Byte);
+  BOOST_CHECK(!gdal_has_rpc(*out.data_set()));
+  BOOST_CHECK_THROW(gdal_rpc(*out.data_set()), MetadataMissing);
+  // Unrecognized NITF_CETAG
+  out.set_rpc(rpc);
+  out.set_metadata("NITF_CETAG", "RPC00Z");
+  BOOST_CHECK_THROW(gdal_rpc(*out.data_set()), Exception);
+  out.set_metadata("NITF_CETAG", "RPC00A");
+  BOOST_CHECK(gdal_rpc(*out.data_set()).rpc_type == Rpc::RPC_A);
+  // Gdal style RPC_* metadata in the default domain is also understood
+  GdalRasterImage g2("test_out/geocal_gdal_gd.tif", "GTiff", 10, 11, 1,
+                     GdalRasterImage::Byte);
+  g2.set_metadata("RPC_HEIGHT_OFF", "1017");
+  g2.set_metadata("RPC_HEIGHT_SCALE", "634");
+  g2.set_metadata("RPC_LAT_OFF", "35.8606");
+  g2.set_metadata("RPC_LAT_SCALE", "0.0209");
+  g2.set_metadata("RPC_LONG_OFF", "44.9534");
+  g2.set_metadata("RPC_LONG_SCALE", "0.1239");
+  g2.set_metadata("RPC_LINE_OFF", "2881");
+  g2.set_metadata("RPC_LINE_SCALE", "2921");
+  g2.set_metadata("RPC_SAMP_OFF", "13763");
+  g2.set_metadata("RPC_SAMP_SCALE", "14238");
+  auto arr = [](const boost::array<double, 20>& a) {
+    std::ostringstream os;
+    os.precision(16);
+    for(double v : a)
+      os << v << " ";
+    return os.str();
+  };
+  g2.set_metadata("RPC_LINE_NUM_COEFF", arr(rpc.line_numerator));
+  g2.set_metadata("RPC_LINE_DEN_COEFF", arr(rpc.line_denominator));
+  g2.set_metadata("RPC_SAMP_NUM_COEFF", arr(rpc.sample_numerator));
+  g2.set_metadata("RPC_SAMP_DEN_COEFF", arr(rpc.sample_denominator));
+  BOOST_CHECK(gdal_has_rpc(*g2.data_set()));
+  Rpc r = gdal_rpc(*g2.data_set());
+  BOOST_CHECK(r.rpc_type == Rpc::RPC_B);
+  ImageCoordinate ic = r.image_coordinate(gp);
+  BOOST_CHECK_SMALL(ic.line - rpc.image_coordinate(gp).line, 1e-6);
+  BOOST_CHECK_SMALL(ic.sample - rpc.image_coordinate(gp).sample, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
+{
+  // Geodetic with 0 to 360 longitude is written as WGS84
+  {
+    MapInfo mi(boost::make_shared<Geodetic360Converter>(), 190.0, 10.0, 200.0,
+               0.0, 20, 10);
+    GdalRasterImage out("test_out/geocal_gdal_g360.tif", "GTiff", mi, 1,
+                        GdalRasterImage::Byte);
+    BOOST_CHECK(out.has_map_info());
+  }
+  GdalRasterImage g360("test_out/geocal_gdal_g360.tif");
+  BOOST_CHECK(g360.has_map_info());
+  // Read back as an ordinary Geodetic map, 190 E is -170
+  BOOST_CHECK_CLOSE(g360.map_info().ulc_x(), -170.0, 1e-8);
+  // Planetocentric Mars map info: the coordinate system written has
+  // the Mars radius.
+  {
+    MapInfo mi(boost::make_shared<PlanetocentricConverter>(499), 10.0, 20.0,
+               20.0, 10.0, 10, 10);
+    GdalRasterImage mem("", "MEM", 10, 10, 1, GdalRasterImage::Byte);
+    gdal_map_info(*mem.data_set(), mi);
+    std::string wkt = mem.data_set()->GetProjectionRef();
+    // Known limitation: writing planetocentric projections is not
+    // supported (see gdal_map_info), so no projection is recorded.
+    BOOST_CHECK(wkt.empty());
+    double gt[6];
+    mem.data_set()->GetGeoTransform(gt);
+    BOOST_CHECK_EQUAL(gt[0], 10.0);
+    BOOST_CHECK_EQUAL(gt[3], 20.0);
+  }
+  // Coordinate converter that is not supported
+  MapInfo mi_ok(boost::make_shared<GeodeticConverter>(), 0, 1, 1, 0, 4, 4);
+  {
+    GdalRasterImage out2("test_out/geocal_gdal_cc.tif", "GTiff", 4, 4, 1,
+                         GdalRasterImage::Byte);
+    gdal_map_info(*out2.data_set(), mi_ok);
+    BOOST_CHECK(out2.gdal_data_base().has_map_info());
+    // Point MapInfo sets the metadata
+    MapInfo mi_pt(boost::make_shared<GeodeticConverter>(), 0, 1, 1, 0, 4, 4,
+                  true);
+    gdal_map_info(*out2.data_set(), mi_pt);
+    BOOST_CHECK_EQUAL(out2.metadata<std::string>("AREA_OR_POINT"), "Point");
+    BOOST_CHECK(out2.gdal_data_base().map_info().is_point());
+  }
+  // File names and print
+  GdalRasterImage in("test_out/geocal_gdal_cc.tif");
+  Gdal<GByte> g("test_out/geocal_gdal_cc.tif");
+  BOOST_CHECK_EQUAL(g.file_names()[0], "test_out/geocal_gdal_cc.tif");
+  BOOST_CHECK(g.print_to_string().find("geocal_gdal_cc.tif") !=
+              std::string::npos);
+  BOOST_CHECK_EQUAL(g.linear_unit_name().empty(), false);
+  // Wrong template type for the file
+  BOOST_CHECK_THROW(Gdal<GInt16>("test_out/geocal_gdal_cc.tif"), Exception);
+  BOOST_CHECK_THROW(Gdal<GByte>("test_out/geocal_gdal_cc.tif", 2), Exception);
+  BOOST_CHECK_THROW(Gdal<GByte>("test_out/geocal_gdal_nonexistent.tif"),
+                    Exception);
+  // Tiled Gdal read and write in different tile layouts
+  {
+    Gdal<GInt16> w("test_out/geocal_gdal_tiles.tif", "GTiff", 40, 50, 1,
+                   "TILED=YES BLOCKXSIZE=16 BLOCKYSIZE=16");
+    BOOST_CHECK_EQUAL(w.tile_size()[0], 16);
+    BOOST_CHECK_EQUAL(w.tile_size()[1], 16);
+    for(int i = 0; i < 40; ++i)
+      for(int j = 0; j < 50; ++j)
+        w(i, j) = i * 50 + j;
+    w.flush();
+  }
+  Gdal<GInt16> r("test_out/geocal_gdal_tiles.tif", 1, 2, false, 8, 32);
+  BOOST_CHECK_EQUAL(r.tile_size()[0], 8);
+  BOOST_CHECK_EQUAL(r.tile_size()[1], 32);
+  for(int i = 0; i < 40; i += 3)
+    for(int j = 0; j < 50; j += 7)
+      BOOST_CHECK_EQUAL(r(i, j), i * 50 + j);
+}
+
+BOOST_AUTO_TEST_CASE(openex_options)
+{
+  std::string fname = test_data_dir() + "cib_sample.img";
+  boost::shared_ptr<GDALDataset> d = gdal_openex(fname);
+  BOOST_CHECK_EQUAL(d->GetRasterXSize(), 100);
+  d = gdal_openex(fname, false, "HFA GTiff");
+  BOOST_CHECK_EQUAL(d->GetRasterYSize(), 200);
+  BOOST_CHECK_THROW(gdal_openex(fname, false, "GTiff PNG"), Exception);
+  BOOST_CHECK_THROW(gdal_openex("test_out/does_not_exist.img"), Exception);
+  // Open options that the driver doesn't know about are ignored by GDAL
+  d = gdal_openex(fname, false, "", "FOO=BAR");
+  BOOST_CHECK(d);
+}
+
+BOOST_AUTO_TEST_CASE(create_options_and_erdas)
+{
+  // Create with several options. Short options exercised the old pointer
+  // lifetime bug in parsing.
+  boost::shared_ptr<GDALDataset> d = gdal_create_dataset(
+      "test_out/geocal_gdal_opts.tif", "GTiff", 64, 80, 1, GDT_Byte,
+      "TILED=YES BLOCKXSIZE=32 BLOCKYSIZE=16 COMPRESS=DEFLATE");
+  int bx, by;
+  d->GetRasterBand(1)->GetBlockSize(&bx, &by);
+  BOOST_CHECK_EQUAL(bx, 32);
+  BOOST_CHECK_EQUAL(by, 16);
+  d.reset();
+  BOOST_CHECK_EQUAL(
+      std::string(gdal_openex("test_out/geocal_gdal_opts.tif")
+                      ->GetMetadataItem("COMPRESSION", "IMAGE_STRUCTURE")),
+      "DEFLATE");
+  BOOST_CHECK_THROW(
+      gdal_create_dataset("test_out/x.tif", "NoDriver", 4, 4, 1, GDT_Byte, ""),
+      Exception);
+  // Copy with options and to erdas
+  GdalRasterImage src(test_data_dir() + "cib_sample.img");
+  boost::shared_ptr<GDALDataset> c =
+      gdal_create_copy("test_out/geocal_gdal_copy.tif", "GTiff",
+                       *src.data_set(), "COMPRESS=LZW", true);
+  BOOST_CHECK_EQUAL(c->GetRasterXSize(), 100);
+  c.reset();
+  BOOST_CHECK_EQUAL(
+      std::string(gdal_openex("test_out/geocal_gdal_copy.tif")
+                      ->GetMetadataItem("COMPRESSION", "IMAGE_STRUCTURE")),
+      "LZW");
+  BOOST_CHECK_THROW(
+      gdal_create_copy("test_out/x.tif", "NoDriver", *src.data_set(), ""),
+      Exception);
+  boost::shared_ptr<GDALDataset> e =
+      gdal_create_erdas("test_out/geocal_gdal_erdas.img", *src.data_set());
+  BOOST_CHECK_EQUAL(std::string(GDALGetDriverShortName(e->GetDriver())), "HFA");
+  e.reset();
+  GdalRasterImage er("test_out/geocal_gdal_erdas.img");
+  BOOST_CHECK_EQUAL(er(10, 20), src(10, 20));
+  BOOST_CHECK(er.has_map_info());
+  BOOST_CHECK_CLOSE(er.map_info().ulc_x(), src.map_info().ulc_x(), 1e-8);
 }
 
 BOOST_AUTO_TEST_CASE(lunar_test)

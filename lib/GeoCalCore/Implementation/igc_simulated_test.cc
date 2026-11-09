@@ -3,6 +3,11 @@
 #include "vicar_lite_file.h"
 #include "gdal_raster_image.h"
 #include "rpc_image_ground_connection.h"
+#include "ipi_image_ground_connection.h"
+#include "memory_raster_image.h"
+#include "simple_dem.h"
+#include "geodetic.h"
+#include <sstream>
 #ifdef HAVE_VICAR_RTL
 #include "vicar_raster_image.h"
 #endif
@@ -35,6 +40,112 @@ BOOST_AUTO_TEST_CASE(full_res)
     copy(igc_sim, out);
 #endif
   }
+}
+
+namespace {
+// Value that varies linearly with longitude and latitude, so that bilinear
+// interpolation of it should be exact. MemoryRasterImage stores integers, so
+// scale it up to make the rounding negligible.
+double linear_value(const GroundCoordinate& Gc)
+{
+  Geodetic g(Gc);
+  return 1e4 * (1000.0 + 10.0 * g.longitude() - 7.0 * g.latitude());
+}
+
+struct SyntheticIgcSim {
+  SyntheticIgcSim()
+  {
+    // Offset of 100 * 60 seconds gets us off the dateline
+    Time tmin = Time::parse_time("2003-01-01T11:00:00Z") + 100 * 60;
+    Time tmax = tmin + (1000 - 1) * 40.8e-3;
+    boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+    boost::shared_ptr<Camera> cam(new SimpleCamera(
+        -58 * Constant::deg_to_rad, -2.7 * Constant::deg_to_rad, 0, 123.8e-3,
+        18e-6, 21e-6, 1, 10));
+    boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+    boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
+    boost::shared_ptr<Dem> dem(new SimpleDem());
+    boost::shared_ptr<RasterImage> img(new MemoryRasterImage(1000, 10, 0));
+    igc.reset(new IpiImageGroundConnection(ipi, dem, img));
+    // Map projected image covering the igc footprint, at about the igc
+    // resolution.
+    MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+               50, 60, 75, -40, 100, 200);
+    double scl = igc->resolution_meter() / mi.resolution_meter();
+    MapInfo mi2 = igc->cover(mi.scale(scl, scl));
+    gimg.reset(new MemoryRasterImage(mi2));
+    for(int i = 0; i < gimg->number_line(); ++i)
+      for(int j = 0; j < gimg->number_sample(); ++j)
+        gimg->write(i, j,
+                    (int)round(linear_value(*gimg->ground_coordinate(i, j))));
+  }
+  boost::shared_ptr<ImageGroundConnection> igc;
+  boost::shared_ptr<MemoryRasterImage> gimg;
+};
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_values)
+{
+  SyntheticIgcSim t;
+  IgcSimulated sim(t.igc, t.gimg, 1);
+  BOOST_CHECK_EQUAL(sim.number_line(), 1000);
+  BOOST_CHECK_EQUAL(sim.number_sample(), 10);
+  BOOST_CHECK_EQUAL(sim.avg_factor(), 1);
+  BOOST_CHECK(sim.read_into_memory());
+  BOOST_CHECK_CLOSE(sim.fill_value(), 0.0, 1e-8);
+  BOOST_CHECK(sim.igc() == t.igc);
+  BOOST_CHECK(sim.map_projected_image() == t.gimg);
+  // Without averaging, the simulated value is the map projected value at the
+  // ground location of the pixel. The data is linear, so interpolation is
+  // exact (up to the accuracy of the ground location, which is cm).
+  for(int l : {5, 300, 777})
+    for(int smp : {0, 4, 9}) {
+      double expect =
+          linear_value(*t.igc->ground_coordinate(ImageCoordinate(l, smp)));
+      BOOST_CHECK_SMALL(sim.unchecked_read_double(l, smp) - expect, 1.0);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(options)
+{
+  SyntheticIgcSim t;
+  // Not reading into memory and with tiles gives same answer
+  IgcSimulated sim(t.igc, t.gimg, 1, false, 100, 5);
+  IgcSimulated sim2(t.igc, t.gimg, 1, true);
+  BOOST_CHECK(!sim.read_into_memory());
+  BOOST_CHECK_EQUAL(sim.number_tile_line(), 100);
+  BOOST_CHECK_EQUAL(sim.number_tile_sample(), 5);
+  for(int l : {2, 450, 999})
+    for(int smp : {1, 8})
+      BOOST_CHECK_CLOSE(sim.unchecked_read_double(l, smp),
+                        sim2.unchecked_read_double(l, smp), 1e-8);
+  // Averaging by a factor of 2: still near the unaveraged value, because the
+  // data is linear (the shift is less than a map pixel of gradient).
+  IgcSimulated sim3(t.igc, t.gimg, 2);
+  BOOST_CHECK_EQUAL(sim3.avg_factor(), 2);
+  BOOST_CHECK_SMALL(sim3.unchecked_read_double(500, 5) -
+                        sim2.unchecked_read_double(500, 5),
+                    5000.0);
+  // Default averaging factor is computed from resolutions, >= 0
+  IgcSimulated sim4(t.igc, t.gimg);
+  BOOST_CHECK(sim4.avg_factor() >= 0);
+  std::ostringstream os;
+  os << sim;
+  BOOST_CHECK(os.str().find("IgcSimulated") != std::string::npos);
+  BOOST_CHECK(os.str().find("Read into memory: false") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(fill_value_outside)
+{
+  SyntheticIgcSim t;
+  // A map projected image that doesn't cover the igc footprint
+  MapInfo far(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+              -10, 10, -9, 9, 10, 10);
+  boost::shared_ptr<RasterImage> gfar(new MemoryRasterImage(far));
+  IgcSimulated sim(t.igc, gfar, 1, true, -1, -1, -99.0);
+  BOOST_CHECK_CLOSE(sim.fill_value(), -99.0, 1e-8);
+  BOOST_CHECK_CLOSE(sim.unchecked_read_double(10, 3), -99.0, 1e-8);
+  BOOST_CHECK_CLOSE(sim.unchecked_read_double(900, 0), -99.0, 1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

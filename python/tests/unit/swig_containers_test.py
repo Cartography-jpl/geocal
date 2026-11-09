@@ -7,6 +7,7 @@ from geocal_swig import (
     look_vector,
     piecewise_linear,
     swig_array,
+    swig_std,
     time_table,
 )
 
@@ -259,3 +260,74 @@ def test_blitz_range():
     assert r.isUnitStride() and r.isAscendingContiguous()
     assert swig_array.Range.all().isUnitStride()
     assert swig_array.Range(3).first() == 3
+
+
+# ---------------------------------------------------------------------
+# iostream wrappers. cout/cerr are the real C++ streams, so the output goes
+# to the process stdout/stderr and is captured at the file descriptor level.
+# ---------------------------------------------------------------------
+def test_ostream_output(capfd):
+    c = swig_std.cout
+    c.put("A")
+    c.write("hello", 5)
+    c.flush()
+    out, _ = capfd.readouterr()
+    # (SWIG may print leak warnings to the same stream)
+    assert out.endswith("Ahello")
+    # manipulators
+    c.write("x", 1)
+    c.__lshift__(swig_std.endl)
+    out, _ = capfd.readouterr()
+    assert out.endswith("x\n")
+    c.write("y", 1)
+    c.__lshift__(swig_std.flush)
+    out, _ = capfd.readouterr()
+    assert out.endswith("y")
+
+
+def test_ostream_cerr_output(capfd):
+    swig_std.cerr.write("err", 3)
+    swig_std.cerr.flush()
+    _, err = capfd.readouterr()
+    assert err.endswith("err")
+
+
+def test_ios_state_and_format():
+    c = swig_std.cout
+    assert c.good() and not c.eof() and not c.fail() and not c.bad()
+    assert c.rdstate() == 0
+    c.setstate(swig_std.ios_base.failbit)
+    assert c.fail() and not c.good()
+    assert c.rdstate() == swig_std.ios_base.failbit
+    c.clear()
+    assert c.good()
+    assert c.exceptions() == 0
+    # formatting state: precision and width return the old value
+    old = c.precision(5)
+    assert c.precision() == 5
+    c.precision(old)
+    oldw = c.width(7)
+    assert c.width() == 7
+    c.width(oldw)
+    fl = c.flags()
+    c.setf(swig_std.ios_base.showpos)
+    assert c.flags() & swig_std.ios_base.showpos
+    c.unsetf(swig_std.ios_base.showpos)
+    assert c.flags() == fl
+    oldf = c.fill()
+    c.fill("*")
+    assert c.fill() == "*"
+    c.fill(oldf)
+    assert c.narrow("a", "x") == "a"
+    assert c.widen("a") == "a"
+    c.tie()
+    assert c.rdbuf() is not None
+    assert c.tellp() is not None
+    assert c.getloc() is not None
+
+
+def test_istream_state():
+    i = swig_std.cin
+    assert i.gcount() == 0
+    assert i.tellg() is not None
+    assert i.good()

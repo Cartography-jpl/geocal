@@ -50,6 +50,27 @@ BOOST_AUTO_TEST_CASE(ibis_file_create)
   BOOST_CHECK_EQUAL(f2.column<std::string>(5).data[1], "abcdefghij");
 }
 
+BOOST_AUTO_TEST_CASE(zero_rows)
+{
+  // A file with no rows has empty column buffers. Reading and writing
+  // these used to index element 0 of an empty vector, which aborts in
+  // builds with _GLIBCXX_ASSERTIONS (the default for gcc 15 at -O0).
+  if(!VicarFile::vicar_available())
+    return;
+  std::vector<std::string> fmt(2);
+  fmt[0] = "DOUB";
+  fmt[1] = "FULL";
+  {
+    IbisFile f("test_out/ibis_zero.img", 0, fmt);
+    BOOST_CHECK_EQUAL(f.column<VicarDouble>(0).data.size(), 0u);
+  }
+  IbisFile f2("test_out/ibis_zero.img");
+  BOOST_CHECK_EQUAL(f2.number_row(), 0);
+  BOOST_CHECK_EQUAL(f2.number_col(), 2);
+  BOOST_CHECK_EQUAL(f2.column<VicarDouble>(0).data.size(), 0u);
+  BOOST_CHECK_EQUAL(f2.column<VicarFull>(1).data.size(), 0u);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!VicarFile::vicar_available())

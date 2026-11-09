@@ -390,7 +390,7 @@ IbisColumn<std::string>::IbisColumn(IbisFile& F, int Index, int Size_byte)
   if(F.access() != IbisFile::WRITE) {
     std::vector<char> d(f.number_row() * size_byte(), '\0');
     int status =
-        IBISColumnRead(f.ibis_fh(), &d[0], index + 1, 0, f.number_row());
+        IBISColumnRead(f.ibis_fh(), d.data(), index + 1, 0, f.number_row());
     for(int i = 0; i < f.number_row(); ++i) {
       std::string s(d.begin() + i * size_byte(),
                     d.begin() + (i + 1) * size_byte());
@@ -419,7 +419,7 @@ template<> void IbisColumn<std::string>::flush()
       std::copy(trunc.begin(), trunc.end(), d.begin() + size_byte() * i);
     }
     int status =
-        IBISColumnWrite(f.ibis_fh(), &d[0], index + 1, 0, f.number_row());
+        IBISColumnWrite(f.ibis_fh(), d.data(), index + 1, 0, f.number_row());
     if(status != 1)
       throw VicarException(status, "IBISColumnWrite call failed");
     update = false;

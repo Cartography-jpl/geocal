@@ -295,7 +295,7 @@ IbisColumn<T>::IbisColumn(IbisFile& F, int Index, int Size_byte)
 {
   if(F.access() != IbisFile::WRITE) {
     int status = IbisFile::IBISColumnReadw(f.ibis_fh(),
-                                           reinterpret_cast<char*>(&data[0]),
+                                           reinterpret_cast<char*>(data.data()),
                                            index + 1, 0, f.number_row());
     if(status != 1)
       throw VicarException(status, "IBISColumnRead call failed");
@@ -312,9 +312,9 @@ template<class T> void IbisColumn<T>::flush()
      (f.access() == IbisFile::UPDATE && update)) {
     if((int)data.size() != f.number_row())
       throw Exception("data.size() is no longer f.number_row()");
-    int status = IbisFile::IBISColumnWritew(f.ibis_fh(),
-                                            reinterpret_cast<char*>(&data[0]),
-                                            index + 1, 0, f.number_row());
+    int status = IbisFile::IBISColumnWritew(
+        f.ibis_fh(), reinterpret_cast<char*>(data.data()), index + 1, 0,
+        f.number_row());
     if(status != 1)
       throw VicarException(status, "IBISColumnWrite call failed");
     update = false;

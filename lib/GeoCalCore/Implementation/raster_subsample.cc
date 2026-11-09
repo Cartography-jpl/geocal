@@ -9,11 +9,16 @@ using namespace GeoCal;
 RasterSubSample::RasterSubSample(const boost::shared_ptr<RasterImage>& Data,
                                  int Number_line_per_pixel,
                                  int Number_sample_per_pixel)
+  // The std::max is so that we get the range_min_check exception below,
+  // rather than an integer divide by zero here, for a bad factor.
   : RasterImageVariable(
-        Data->number_line() / Number_line_per_pixel,
-        Data->number_sample() / Number_sample_per_pixel,
-        std::max(Data->number_tile_line() / Number_line_per_pixel, 1),
-        std::max(Data->number_tile_sample() / Number_sample_per_pixel, 1)),
+        Data->number_line() / std::max(Number_line_per_pixel, 1),
+        Data->number_sample() / std::max(Number_sample_per_pixel, 1),
+        std::max(Data->number_tile_line() / std::max(Number_line_per_pixel, 1),
+                 1),
+        std::max(Data->number_tile_sample() /
+                     std::max(Number_sample_per_pixel, 1),
+                 1)),
     data_(Data), number_line_per_pixel_(Number_line_per_pixel),
     number_sample_per_pixel_(Number_sample_per_pixel)
 {

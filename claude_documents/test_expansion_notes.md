@@ -263,3 +263,30 @@ numeric throws; vector<string> on non-string reads garbage and segfaults); boost
 has_attribute("noslash") throws; YprOrbitData ignores invalid euler characters.
 Skipped: spice_planet_orbit (Mars kernels), refraction_* (MSP/SDP), blitz_array_serialize_support/array_ad/tiled_file
 (serialization lines only), VicarFile(int Instance,...) compressed ctors (would overwrite OUT used by other tests).
+
+## py-bindings round 2 (merged 2026-11-09, 26effb43)
+~1,100 more wrapped methods called (agent's count by a call-tracking pytest plugin: ~2,406 of 3,449, ~70%; ~650 are
+generic BlitzArray/Vector_* wrappers). Modules with none of their own methods called: 38 -> 16 (functors and GSL
+wrappers not callable from Python; spot_orbit unconstructible; srtm/trex/copernicus/landsat7/did_datum need data;
+air_mspi_* need MSPI-Shared). New files python/tests/unit/swig_*_test.py. Python suite 2014 passed, 3m52s.
+Bugs found, not fixed (xfail(strict) where an exception, avoided where a crash):
+1. QuickBirdOrbit, SpotOrbit "abstract" in the wrapper, can't be constructed.
+2. AutoDerivativeDouble, Quaternion_double, Quaternion_AutoDerivative_double define only Python 2 __div__ (a / b is a
+   TypeError); AutoDerivativeDouble has no unary minus.
+3. TimeWithDerivative has no rich comparison (only __cmp__) and no + float.
+4. BoostArrayAutoDerivativeDouble_3[i] segfaults out of range; Array_double_N[i] reads out of bounds unchecked;
+   protected ImageGroundConnection.initialize segfaults with bad arguments.
+5. Exception("hi").what() returns "hiah" (dangling pointer for short strings).
+6. ImageMatcher.match returns uninitialized location when the match fails.
+7. QuaternionCamera.principal_point_with_derivative(band) returns uninitialized FrameCoordinate.
+8. GdalBase linear_unit_scale, linear_unit_name, raster_band raise AttributeError (missing _v_ methods).
+9. RsmPolynomial.set_rpc_coeff SystemError; coefficient array read-only from Python.
+10. Rsm.polish_intersection boost bracket error when the start is already the exact solution.
+11. Opaque SWIG return values Python can't use: Quaternion_*.to_matrix (dangling zero-size array), print_to_string,
+    QuickBirdEphemeris.ephemeris, QuickBirdAttitude.attitude, Fftw output arrays, MspiConfigFile.value_vector_bool,
+    TiledFileBase_2 size/tile_size/get/read/write (boost::array), ci_to_cf(T, matrix), cf_to_ci_with_vel,
+    convert_position_and_velocity.
+12. Quaternion_double.from_matrix(to_matrix()) aborts the process (uncaught C++ exception).
+13. Vector_X of shared_ptr types (Vector_GroundMask, Vector_ImageMask, ...) can't be built from Python, so
+    Combined*Mask.mask_list_set unreachable.
+14. Geodetic360.longitude returns -160 for 200 degrees (only the printed form shows 200).

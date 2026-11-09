@@ -2,7 +2,6 @@
 # Derivatives are checked against hand derived values.
 import math
 
-import numpy as np
 import pytest
 
 import geocal

@@ -1,6 +1,8 @@
 #include "unit_test_support.h"
 #include "covariance.h"
 #include <iostream>
+#include <cmath>
+#include <sstream>
 
 using namespace GeoCal;
 
@@ -26,6 +28,23 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(c.mean1(), 1.1, 1e-8);
   BOOST_CHECK_CLOSE(c.mean2(), 2.01, 1e-8);
   BOOST_CHECK_CLOSE(c.covariance(), -0.01875, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(perfectly_correlated)
+{
+  // y = 2 x + 1, so cov(x, y) = 2 var(x). x = 1..4 has sample (n - 1)
+  // variance 5/3.
+  Covariance c;
+  for(int x = 1; x <= 4; ++x)
+    c.add(x, 2.0 * x + 1);
+  BOOST_CHECK_CLOSE(c.covariance(), 10.0 / 3, 1e-8);
+  std::ostringstream os;
+  os << c;
+  std::string s = os.str();
+  BOOST_CHECK(s.find("Covariance:") != std::string::npos);
+  BOOST_CHECK(s.find("Count:      4") != std::string::npos);
+  BOOST_CHECK(s.find("Mean 1:     2.5") != std::string::npos);
+  BOOST_CHECK(s.find("Mean 2:     6") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

@@ -143,6 +143,7 @@ geocal_test_all_SOURCES+= @srcsupport@/geocal_gsl_fit_test.cc
 geocal_test_all_SOURCES+= @srcsupport@/geocal_gsl_root_test.cc
 geocal_test_all_SOURCES+= @srcsupport@/covariance_test.cc 
 geocal_test_all_SOURCES+= @srcsupport@/statistic_test.cc 
+geocal_test_all_SOURCES+= @srcsupport@/generic_object_map_test.cc
 geocal_test_all_SOURCES+= @srcsupport@/blitz_array_serialize_support_test.cc
 geocal_test_all_SOURCES+= @srcsupport@/geocal_fftw_test.cc 
 geocal_test_all_SOURCES+= @srcsupport@/geocal_static_sort_test.cc 

@@ -1707,8 +1707,9 @@ algorithm) and the approach agreed so far:
   assumed safe), with three levels (not thread safe / copyable / thread
   safe), combined over composite objects (evaluation §3.6).
 * The internal tile caches (`TiledFile`, `RasterMultifile`, `CalcRaster`)
-  get one cache per thread, with a lock only around the file read on a miss.
-  This makes DEMs, datums and read only images shareable (§3.7–3.8).
+  get a shared tile store plus a small per thread front of pointers into
+  it: no lock on the per pixel path, and each tile is loaded once even when
+  the threads work in the same area. This makes DEMs, datums and read only images shareable (§3.7–3.8).
 * Process wide state (statics, SPICE behind one lock) and the lazy caches on
   the orbit/camera/map path are fixed first (§3.1–3.3).
 

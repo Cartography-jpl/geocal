@@ -28,8 +28,9 @@ approach is:
    and combine it over composite objects (§3.6). Algorithms run serially
    when anything in the graph isn't marked.
 4. Give the internal tile caches (`TiledFile`, `RasterMultifile`,
-   `CalcRaster`) one cache per thread, with a lock only around the actual
-   file read on a miss (§3.7). This makes DEMs, datums and read only
+   `CalcRaster`) a shared tile store plus a small per thread front of
+   pointers into it, so the per pixel path takes no lock and each tile is
+   still loaded only once (§3.7). This makes DEMs, datums and read only
    images safe to share (§3.8).
 5. For the remaining objects with real scratch state (matchers,
    `DemMatch`, ray caster) use one object per thread, made by cloning. The
@@ -39,7 +40,7 @@ approach is:
    Resampler was done (`resampler_threading_plan.md`), each with a serial
    vs. parallel unit test.
 
-Steps 1-5 together are roughly 4-5 weeks, plus about 1-3 days per
+Steps 1-5 together are roughly 5 weeks, plus about 1-3 days per
 algorithm converted in step 6.
 
 ## 1. What we have now
@@ -119,7 +120,7 @@ TSan run (§5).
 
 SPICE is reached from code that doesn't look SPICE related:
 
-* `Time::et()` and `Time::acs()` (`geocal_time.cc:253,283`) call
+* `Time::et()` and `Time::acs()` (`geocal_time.cc:230,259`) call
   `unitim_c`/`deltet_c`.
 * `Eci::ci_to_cf` (`eci.h:72`) and the planet coordinates call
   `toolkit_coordinate_interface->to_fixed`, i.e. `pxform_c`/`sxform_c`.
@@ -134,8 +135,8 @@ Options:
 
 1. One global (recursive) mutex in `SpiceHelper`, taken by every function
    that calls `*_c`. There are about 33 SPICE calls in `spice_helper.cc`
-   plus a few in `geocal_time.cc`, `spice_orbit.cc`, `spice_dem.cc`,
-   `spice_kernel_list.cc`, `planet_coordinate.cc`, `tle_orbit.cc`
+   plus a few in `geocal_time.cc`, `planet_coordinate.cc`,
+   `spice_planet_orbit.h`, `spice_kepler_orbit.cc`, `tle_orbit.cc`
    (`ev2lin_`, which also has static Fortran state). Correct, simple,
    about 1-2 days. SPICE calls then serialize, which is fine when they are
    a small part of the work (one `pxform_c` per orbit time vs. thousands of
@@ -212,11 +213,12 @@ serialize the work or cost a lot:
 
 Possible approaches, from most to least work:
 
-* **Per thread caches** inside `TiledFile`, `RasterMultifile` and
-  `CalcRaster` (recommended for these, see §3.7). The caches are internal
-  and any tile contents give the same answer, so each thread can just keep
-  its own. This makes DEMs and read only images shareable (§3.8), which
-  matters because one DEM is shared by almost every IGC.
+* **Thread safe caches** inside `TiledFile`, `RasterMultifile` and
+  `CalcRaster` (recommended for these, see §3.7): a shared tile store with
+  a per thread front. The caches are internal and any tile contents give
+  the same answer, so nothing outside the class changes. This makes DEMs
+  and read only images shareable (§3.8), which matters because one DEM is
+  shared by almost every IGC.
 * **Clone per thread** (for objects with real scratch state, like the
   matchers, and for `COPYABLE` downstream classes). Each worker gets its own
   copy of the object graph (IGC → orbit, camera, DEM, image). We already
@@ -372,18 +374,25 @@ each one, which is the work in §3.3, §3.7.
 
 ### 3.7 Thread safe caches: TiledFile and friends
 
+Revised 2026-11-09 after review: the first version gave each thread its
+own tiles. Threads normally work in the same geographic area, so that
+loads and holds most tiles once per thread. The design is now a shared
+tile store with a small per thread front.
+
 The `TiledFile` tile cache (`tiled_file.h`) is purely internal: reads
 through it give the same answer whichever tiles happen to be loaded. That
 means it doesn't need the full "shared mutable state" treatment, only a way
-for several threads to each have a working cache.
+for several threads to use the cache without getting in each other's way.
 
 How it works now: `tile_` is a vector of `Number_tile` (default 4 for
-`GdalRasterImage`) tiles, `next_swap_` is round robin. Every read calls
-`swap(Index)`: a linear search over the tiles (a few compares), and on a
-miss, write back the tile if changed, then `read_tile` into the next
-victim. `const_reference operator()` returns a reference into the tile.
+`GdalRasterImage`) tiles, `next_swap_` is round robin. Every single pixel
+read calls `swap(Index)`: a linear search over the tiles (a few compares),
+and on a miss, write back the tile if changed, then `read_tile` into the
+next victim. `const_reference operator()` returns a reference into the
+tile. Area reads are different: `read_ptr` (`tiled_file.h:461`) calls
+`read_tile` directly and doesn't use the tiles at all.
 
-Three ways to make it safe:
+Ways to make it safe:
 
 1. **One shared cache under a lock.** A `std::shared_mutex`, shared lock on
    the hit path, exclusive on a miss; tiles held by `shared_ptr` so a tile
@@ -393,80 +402,136 @@ Three ways to make it safe:
    touches, on *every pixel*. With 10-40 threads doing `elevation()` this
    cache line ping-pongs between cores and can be slower than one thread.
    Not recommended for per pixel access.
-2. **A cache per thread (recommended).** Each thread has its own set of
-   tiles for each object. The hit path touches only memory that thread
-   owns, so it is as fast as today and scales. Only a miss needs
-   coordination, and misses are rare (each reads a whole tile).
-3. **Copy the object per thread** (§3.4). Same effect as 2 but done from
-   outside, by the algorithm. 2 is better for tile caches because it is
-   automatic and works when the object is buried in a graph shared by
-   other objects (one DEM shared by several IGCs).
+2. **A cache per thread, each with its own tiles.** The hit path touches
+   only memory that thread owns, so it scales. But T threads in the same
+   area each load the same tile:
 
-**Per thread cache design.** A small reusable template, since the same
-pattern appears in `TiledFile`, `RasterMultifile`, `CalcRaster`,
-`CalcRasterMultiBand`, and likely `AirMspiOrbit` and the `IgcCollection`
-caches:
+   | Backend | Cost of T threads each loading the same tile |
+   |---|---|
+   | Memory mapped (`VicarLiteRasterImage`, which `VicarMultiFile`/`SrtmDem` use by default; `MemoryMapArray`) | Nothing. These don't use `TiledFile`, and the pages are shared. |
+   | GDAL, one shared dataset | GDAL has its own block cache, so the second read is mostly a copy done under the dataset lock. T copies in memory. |
+   | GDAL, one dataset per thread | T opens of each file, and T real reads and decompressions; GDAL's block cache is per dataset. |
+   | VICAR RTL | T real reads, all under the global VICAR lock. |
+   | `CalcRaster` (`IgcMapProjected` etc.) | T full *calculations* of the tile. By far the worst case. |
 
-    // Holds one Cache per thread for an object. Cache is created on
-    // first use in a thread, from a factory given in the constructor.
-    template<class Cache> class PerThreadCache {
+   Also `ThreadPool` makes new threads for every parallel call, so the
+   caches would start empty on every call unless workers get a stable
+   index. Not recommended.
+3. **Copy the object per thread** (§3.4). Same duplication as 2, done from
+   outside by the algorithm, and it doesn't work well when the object is
+   buried in a graph shared by other objects (one DEM shared by several
+   IGCs).
+4. **Shared tile store plus a per thread front (recommended).** The hit
+   path of 2 with the sharing of 1.
+
+**Design.**
+
+* *Shared tile store*, one per object: tile index →
+  `shared_ptr<const Tile>`, under a mutex, with the round robin eviction
+  we have now. A tile never changes after it is put in the store.
+* *Per thread front*: the last few `shared_ptr<const Tile>` this thread
+  used for this object. The per pixel hit path looks only at this, so it
+  touches no shared cache line.
+* *Front miss*: lock the store. If the tile is there, copy the pointer
+  (one atomic increment). If not, load it and put it in. To start with,
+  hold the store mutex during the load: a second thread wanting the same
+  tile waits and then finds it, and the mutex is also the per dataset GDAL
+  lock. Later, a per tile "being loaded" entry plus
+  `GDALGetThreadSafeDataset` lets different tiles load in parallel.
+
+Each tile is loaded once and held once. A tile dropped from the store
+stays alive while some thread's front still points at it, so the reference
+`operator()` returns stays valid as long as it does today (until that
+thread's next read of the object).
+
+A small reusable template holds the fronts, since the same pattern appears
+in `TiledFile`, `RasterMultifile`, `CalcRaster`, `CalcRasterMultiBand`,
+and likely `AirMspiOrbit` and the `IgcCollection` caches:
+
+    // Holds one Front per thread for an object. Front is created on
+    // first use in a thread.
+    template<class Front> class PerThread {
     public:
-      Cache& get() const;   // this thread's cache
+      Front& get() const;   // this thread's front
       void clear() const;   // e.g. clear_tile(); not during a parallel region
     private:
       const uint64_t id_;   // unique per object, from an atomic counter
       mutable std::mutex m_;
-      mutable std::unordered_map<std::thread::id, std::unique_ptr<Cache>> c_;
+      mutable std::unordered_map<std::thread::id, std::unique_ptr<Front>> c_;
     };
 
-* `get()` first checks a `thread_local` "last object id → Cache*" entry
+* `get()` first checks a `thread_local` "last object id → Front*" entry
   (a couple of compares, no lock). Only the first access by a thread, or
   after switching between objects, takes `m_` to find or create the
-  entry. A small `thread_local` array of the last few (id, Cache*) pairs
+  entry. A small `thread_local` array of the last few (id, Front*) pairs
   handles code that alternates between two or three objects (DEM, datum,
   image) without falling into the locked path. The id is used instead of
   `this` so a new object at a reused address can't pick up a stale
   pointer.
+* Every thread gets its own front the same way, pool worker or not. There
+  is no special slot for the main thread and no lock on the hit path, so
+  serial code pays only the `thread_local` check.
 * Thread ids: `ThreadPool` joins its threads after every
-  `wait_tasks_finish`, so each parallel call gets new threads. Entries for
-  threads that have exited are just memory (the data in them is still
-  correct, it's only a cache), but they shouldn't pile up. So either
-  `ThreadPool` gives each worker a stable index 1..N
-  (`ThreadPool::thread_index()`, 0 for any other thread) and the cache is a
-  vector indexed by it, or the map is trimmed to the current threads at
-  the start of each parallel region. The stable index is simpler and
-  avoids the map. Threads that aren't pool workers (the main thread, or
-  a thread a C++ caller creates itself) all use slot 0, which is protected
-  by a mutex. That keeps them correct, and the serial case (only the main
-  thread) is an uncontended lock, which is cheap enough there.
-* Memory: `number_thread()` x `Number_tile` x tile size. For a DEM with 4
-  int16 1024x1024 tiles that is 8 MB per thread, fine. Large images with
-  big tiles may want fewer tiles per worker; make the per thread tile
-  count an option.
+  `wait_tasks_finish`, so each parallel call gets new threads. That is
+  fine here: the tiles are in the store, so a new thread only has to
+  refill a few pointers. Fronts of threads that have exited hold tiles
+  alive, so trim the map to live threads at the start of a parallel
+  region (or when it grows past a limit). A stable worker index
+  (`ThreadPool::thread_index()`) would avoid the map, but is an
+  optimization, not a requirement.
+* Hit path cost needs measuring. `thread_local` access from a shared
+  library is a function call (`__tls_get_addr`) per pixel. Acceptance
+  test: a single thread benchmark of `Dem::height_reference_surface` and
+  `unchecked_read_double` before and after. If it shows, an algorithm can
+  fetch its front once per task and read through that.
+* Memory: store size x tile size, plus what the fronts keep alive. The
+  worst case (every thread somewhere different) is the same as per thread
+  caches, the normal case is close to today's. The store should hold more
+  than 4 tiles when threads are used (say `Number_tile` +
+  `number_thread()`), since threads at the edges of the area need
+  different tiles. Tile size defaults to the GDAL block size
+  (`geocal_gdal.h:469`), so it varies a lot: a striped GeoTIFF gives one
+  strip per tile, a file with one huge block gives the whole image. Make
+  the store size an option.
 
-**What's still shared under the per thread caches:**
+**What's still shared under this:**
 
-* *The read on a miss.* `read_tile` goes to GDAL, VICAR, HDF5 or a memory
-  map. A memory map read (`MemoryMapArray`, `VicarLiteFile` mapped data) is
-  safe as is. GDAL datasets aren't: put the GDAL call under a per dataset
-  mutex (misses are rare and large, so the lock costs nothing), or, better
-  later, use `GDALGetThreadSafeDataset` (GDAL ≥ 3.10) so reads from
-  different threads run in parallel. VICAR RTL and HDF5 need one global
-  lock each, since the libraries are process wide. `VicarLiteFile` with
-  `std::fstream` (non mapped) needs a per file lock.
+* *The load on a store miss, and every area read.* `read_tile` goes to
+  GDAL, VICAR, HDF5 or a memory map. A memory map read (`MemoryMapArray`,
+  `VicarLiteFile` mapped data) is safe as is. GDAL datasets aren't: the
+  call goes under a per dataset mutex (the store mutex, to start with).
+  VICAR RTL and HDF5 need one global lock each, since the libraries are
+  process wide. `VicarLiteFile` with `std::fstream` (non mapped) needs a
+  per file lock. `read_ptr` needs the same lock, and since it never uses
+  the tiles, an algorithm that reads blocks (most image resampling) takes
+  the backend lock on every read. That is where `GDALGetThreadSafeDataset`
+  (GDAL ≥ 3.10) matters, more than on tile misses.
 * *Writes.* An object opened for update stays `NOT_THREAD_SAFE` and uses a
-  single cache exactly as now (a write in one thread's tile wouldn't be
-  seen by another's). The `TiledFileReference` write path is unchanged.
-* *The reference return.* `const_reference operator()` returns a reference
-  into the current thread's tile, which only that thread can swap out, so
-  it stays valid as long as it is today.
-* *Counters.* `number_swap_` becomes a per thread count summed on request,
-  or a relaxed atomic; it's diagnostic only.
+  single cache exactly as now (tiles in the store must not change). The
+  `TiledFileReference` write path is unchanged.
+* *Counters.* `number_swap_` counts store misses under the store mutex;
+  it's diagnostic only.
 
-Effort: about 3-4 days for `PerThreadCache` and `TiledFile` with tests
-(single thread unchanged, N threads reading random pixels give the same
-values, TSan clean), plus 1-2 days each for `RasterMultifile` and
-`CalcRaster`/`CalcRasterMultiBand`.
+**The other caches.**
+
+* `RasterMultifile`: the shared level is the table of open files, so each
+  file is opened once and its `TiledFile` store is shared by all threads.
+  The per thread front is the last few (tile bounds, file) entries;
+  `mt_scratch` becomes a local. `Number_file` (4 for `SrtmDem`) is the
+  store size and wants to be larger with threads.
+* `CalcRaster`/`CalcRasterMultiBand`: needs the per tile "being
+  calculated" entry from the start, so two threads wanting the same tile
+  calculate it once, and two wanting different tiles don't wait for each
+  other. `calc()` writes to the protected `data` member, which 17 C++
+  subclasses and the python ones use; either `data` becomes per thread or
+  `calc` takes the output array as an argument (allowed on
+  `develop_2_0`). The `lstart`/`sstart` "last area read" memo goes in the
+  per thread front.
+
+Effort: about 5 days for `PerThread`, the store and `TiledFile` with tests
+(single thread unchanged and no slower, N threads reading random pixels
+give the same values and each tile is loaded once, TSan clean), 1-2 days
+for `RasterMultifile`, and 3-4 days for `CalcRaster`/`CalcRasterMultiBand`.
 
 ### 3.8 Does this make DEMs thread safe?
 
@@ -476,11 +541,11 @@ be `THREAD_SAFE`:
 | Dem | What it needs |
 |---|---|
 | `DemMapInfo` (base of almost all) | **Must fix:** `DemMapInfo::intersect` (`dem_map_info.cc:313`) temporarily sets the mutable `outside_dem_is_error_` to false and restores it. Two threads intersecting at once race, and one can see the wrong setting. Pass the flag down as an argument to an internal height function instead. Also the `MapInfo` resolution cache (§3.3). |
-| `GdalDem`, `MolaDemFile` | `TiledFile` per thread caches + GDAL lock (or thread safe dataset). |
-| `VicarDem` | `TiledFile` per thread caches + global VICAR lock on reads. Probably fine, since misses are rare. |
+| `GdalDem`, `MolaDemFile` | `TiledFile` shared store (§3.7) + GDAL lock (or thread safe dataset). |
+| `VicarDem` | `TiledFile` shared store + global VICAR lock on reads. Probably fine, since each tile is loaded once. |
 | `VicarLiteDem` | Mapped: safe once the `MapInfo` fix is done. Non mapped: per file read lock. |
 | `MemoryDem`, `SimpleDem`, `LocalZDem`, `PlanetSimpleDem` | Already safe (read only data), just mark. |
-| `SrtmDem`, `CopernicusDem`, `Srtm90mDem`, `UsgsDem`, `TrexDem`/`GdalTrexDem` (multifile) | `RasterMultifile` keeps its own cache of open files (`tile`, `next_swap`, `mt_scratch`, `number_file_read_`, `raster_multifile.cc:61-76`): same per thread cache treatment. Nice side effect: each thread opens its own `GdalRasterImage`/`VicarRasterImage` for a file, so there's no shared GDAL dataset and reads run in parallel without a lock (VICAR still takes the global lock). `LocationToFile`'s libsdbx R-tree query (`FindOverlapping` is non const, through a `mutable` tree) needs checking or a lock; the planned move to the Boost.Geometry R-tree makes const queries safe. |
+| `SrtmDem`, `CopernicusDem`, `Srtm90mDem`, `UsgsDem`, `TrexDem`/`GdalTrexDem` (multifile) | `RasterMultifile` keeps its own cache of open files (`tile`, `next_swap`, `mt_scratch`, `number_file_read_`, `raster_multifile.cc:61-76`): the table of open files becomes the shared store (§3.7), so each file is opened once and all threads share its tiles. The default is memory mapped VICAR (`Favor_memory_mapped`), which needs no read lock at all. `LocationToFile`'s libsdbx R-tree query (`FindOverlapping` is non const, through a `mutable` tree) needs checking or a lock; the planned move to the Boost.Geometry R-tree makes const queries safe. |
 | `DemMapInfoOffset` | Safe if the wrapped DEM is (composite). |
 | `SpiceDem` | SPICE lock (§3.2). |
 | Datums | `SimpleDatum`, `DidDatum` (memory mapped) safe. `GdalDatum` (a `GdalRasterImage`) and `DatumGeoid96` (a `VicarRasterImage`) get it from the `TiledFile` fix. The DEM is a composite over its datum. |
@@ -491,7 +556,7 @@ too, computed images like `IgcMapProjected` and `RasterAveraged` become
 safe whenever their inputs are (they're composites; `calc()` itself has to
 be safe, which it is if the IGC and input images are).
 
-This changes the earlier recommendation: with per thread caches, the
+This changes the earlier recommendation: with thread safe caches, the
 clone approach (§3.4) is only needed for things that keep real scratch
 state (matchers, `DemMatch`, `IgcRayCaster`) and for downstream classes
 marked `COPYABLE`. DEMs, images and most IGCs can simply be shared.
@@ -502,7 +567,8 @@ marked `COPYABLE`. DEMs, images and most IGCs can simply be shared.
    throws. Once more algorithms are threaded, they'll call each other
    (e.g. a threaded `IgcMapProjected` tile calc inside a threaded
    resample). Change `parallel_row_blocks` to run serially when called from
-   inside a task (`ThreadPool::in_task` already exists), and keep the throw
+   inside a task (`ThreadPool::in_task` already exists, but is private, so
+   add an accessor), and keep the throw
    only for direct `add_task` misuse. Small.
 2. **Concurrent use from several C++ threads.** The single global pool can
    be owned by one thread at a time. That is fine while the GIL serializes
@@ -528,13 +594,13 @@ Candidates, roughly in order of value vs. effort. Each needs profiling first.
 
 | Algorithm | Today | Needs |
 |---|---|---|
-| `IgcMapProjected` / `IgcMapProjectedMultiBand` (`calc`, `calc_grid`) and other `CalcRaster` subclasses | Serial per tile; python uses `multiprocessing` (`igc_project`, `parallel_process.py`). | Thread over rows inside a tile; shared IGC (§3.3) with per thread DEM/image (§3.4). Probably the biggest user visible win. |
-| `RsmGrid::fit`, `RsmRationalPolynomial` fitting | Serial loops calling `igc.image_coordinate` / `ground_coordinate` over a 3D grid. | §3.3 + per thread DEM. Moderate. |
-| `Resampler::map_values` | Skipped in the Resampler work. | Per thread `OgrCoordinate` (Clone the transformation) and DEM. |
+| `IgcMapProjected` / `IgcMapProjectedMultiBand` (`calc`, `calc_grid`) and other `CalcRaster` subclasses | Serial per tile; python uses `multiprocessing` (`igc_project`, `parallel_process.py`). | Thread over rows inside a tile; shared IGC (§3.3) with shared DEM/image (§3.7-3.8). Probably the biggest user visible win. |
+| `RsmGrid::fit`, `RsmRationalPolynomial` fitting | Serial loops calling `igc.image_coordinate` / `ground_coordinate` over a 3D grid. | §3.3 + shared DEM (§3.8). Moderate. |
+| `Resampler::map_values` | Skipped in the Resampler work. | Per thread `OgrCoordinate` (Clone the transformation), shared DEM (§3.8). |
 | Ray casting (`IgcRayCaster`, `RayCasterResampler`) | python `multiprocessing` in `ray_caster_resampler_extension.py`. | Per thread ray caster (it has `result_cache`). |
-| Tie point collection, image matching | python `multiprocessing` (`tie_point_collect.py`). | Per thread matchers, FFTW fix (§2), per thread images. The collection loop is in python, so moving it into C++ is a separate step. |
+| Tie point collection, image matching | python `multiprocessing` (`tie_point_collect.py`). | Per thread matchers, FFTW fix (§2), shared images (§3.7). The collection loop is in python, so moving it into C++ is a separate step. |
 | SBA Jacobian (`collinearity_residual_jacobian`, `image_coordinate_jac_*`) | Driven from python (`simultaneous_bundle_adjustment.py`). | Needs a C++ batch entry point (array of points per IGC) to be worth threading; then §3.3. |
-| `IgcSimulated`, `RasterAveraged`, other image calcs | Serial. | Mostly per thread copies of the inputs. |
+| `IgcSimulated`, `RasterAveraged`, other image calcs | Serial. | Shared inputs (§3.7); `CalcRaster` subclasses get the shared tile store. |
 
 The `multiprocessing` users are worth keeping in mind: they already get
 parallelism, and C++ threads mainly help by saving memory and process
@@ -554,11 +620,11 @@ Resampler plan.
 | D. Lazy caches on the orbit/camera/map path (§3.3) | ~12 classes | ~1 week |
 | E. Opt-in marking: enum, macro, composites, `parallel_row_blocks_with`, SWIG, tests (§3.6) | New infrastructure | 3-4 days |
 | F. Per thread copy helper + docs (§3.4, §4) | Small helper | 1-2 days |
-| G. `PerThreadCache`, `ThreadPool::thread_index`, `TiledFile` (§3.7) | New template, careful tests | 3-4 days |
+| G. `PerThread` fronts, shared tile store, `TiledFile`, single thread benchmark (§3.7) | New template, careful tests | ~5 days |
 | H. `RasterMultifile`, `CalcRaster`/`CalcRasterMultiBand`, GDAL/VICAR read locks, `DemMapInfo::intersect` fix, mark DEMs and datums (§3.7-3.8) | Several classes | ~1 week |
 | I. Each algorithm in §5 | Like the Resampler: profile, thread, test | 1-3 days each; tie point collection and SBA more, because the loop is in python now |
 
-A-H are about 4-5 weeks and make geocal "safe to thread with the
+A-H are about 5 weeks and make geocal "safe to thread with the
 documented rules", with DEMs and read only images shareable. After that the
 value comes from I, one algorithm at a time. A useful earlier stopping
 point is A-F plus the `DemMapInfo` fix (about 3 weeks), using clones for
@@ -567,8 +633,8 @@ DEMs and images until G-H are done.
 So: most of the code *can* be made safe for threading without much
 trouble, but not by making each class internally thread safe. The cheap
 part is the globals, SPICE and the small lazy caches. The tile caches,
-which are the biggest obstacle, can be made per thread because they are
-purely internal. That leaves only a few classes with real scratch state,
+which are the biggest obstacle, can be shared behind a per thread front
+because they are purely internal. That leaves only a few classes with real scratch state,
 which get one copy per thread, made with the existing serialization.
 
 ## 7. Risks and open questions
@@ -583,9 +649,12 @@ which get one copy per thread, made with the existing serialization.
   Downstream code gets no speedup until its classes are reviewed and
   marked, and a downstream subclass of a marked geocal class must opt in
   again. The risk left is a downstream class that opts in wrongly.
-* **Per thread cache memory and thread churn** (§3.7). Depends on
-  `ThreadPool` giving workers a stable index; check this works with the
-  pool being recreated after every `wait_tasks_finish`.
+* **Tile cache hit path cost** (§3.7). The per thread front is found
+  through a `thread_local`, on every pixel read. Benchmark single thread
+  speed before and after; serial code must not get slower.
+* **Area reads** (§3.7) don't use the tile cache, so block reading
+  algorithms serialize on the backend lock until GDAL thread safe
+  datasets are used.
 * **Determinism.** `Ipi::last_time` and similar search hints make results
   depend on call order. Threaded results may differ slightly from serial;
   tests need tolerances, or the hints need to become per call.
@@ -594,5 +663,24 @@ which get one copy per thread, made with the existing serialization.
   relying on it; a lock free (atomic) refcount Blitz build is an option.
 * **Library builds.** Blitz and HDF5 thread safety was checked only in the
   rifle pixi env (conda-forge). The afids builds (`*_1000`) are unchecked.
-* **Memory.** Per thread copies of `MemoryDem`/`MemoryRasterImage` and
-  tile caches multiply memory by `number_thread()`.
+* **Memory.** Per thread copies (the clone approach) of
+  `MemoryDem`/`MemoryRasterImage` multiply memory by `number_thread()`.
+  Tile caches don't, now that tiles are shared (§3.7).
+
+## 8. Review notes (2026-11-09)
+
+The evaluation was checked against the code on frenchpeas. The hazards
+listed in §3.1-3.3 and §3.8 are there as described. Changes made from the
+review:
+
+* §3.7 was rewritten: per thread tile caches duplicate loading when
+  threads work in the same area, so it is now a shared tile store with a
+  per thread front. The table in §3.7 option 2 gives the cost that was
+  avoided. The summary, §3.4, §3.8, §6 and §7 were updated to match.
+* The slot 0 mutex for non pool threads was dropped. It put a lock on
+  every pixel read in serial code and protected nothing, since the
+  reference `operator()` returns is used after the lock is released.
+* Area reads (`TiledFile::read_ptr`) don't use the tile cache, so they
+  always take the backend lock (§3.7).
+* §3.2: corrected the list of files with direct CSPICE calls.
+* §4.1: `ThreadPool::in_task` is private and needs an accessor.

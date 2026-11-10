@@ -1,6 +1,6 @@
 #! /usr/bin/env python
 #
-# This short program prints out the value found in a SQLiteShelf.
+# This short program prints out the value found in a shelve file.
 import geocal
 
 version = "February 4, 2013"

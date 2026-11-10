@@ -15,8 +15,6 @@ from geocal import (
     VicarLiteRasterImage,
     distance,
     lm_optimize,
-    read_shelve,
-    write_shelve,
 )
 
 # This is really verbose, so we don't in general want to see this
@@ -120,13 +118,13 @@ def test_sba_eq(sba, isolated_dir):
     assert len(sba.sba_eq(sba.parameter)) == 95 + 6 + 548 + 6
     # Can save results if we are diagnosing an issue
     if False:
-        write_shelve(
-            "simultaneous_bundle_adjustment_test.db:eq_expect",
+        np.save(
+            "simultaneous_bundle_adjustment_test_eq_expect.npy",
             sba.sba_eq(sba.parameter),
         )
     # Can compare results if we are diagnosing issue
     if False:
-        rexpect = read_shelve("simultaneous_bundle_adjustment_test.db:eq_expect")
+        rexpect = np.load("simultaneous_bundle_adjustment_test_eq_expect.npy")
         np.testing.assert_almost_equal(sba.sba_eq(sba.parameter), rexpect)
 
 

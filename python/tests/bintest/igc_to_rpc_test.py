@@ -68,5 +68,5 @@ def test_igc_to_rpc_options(isolated_dir, igc_two_meter_pushbroom):
 
 @require_serialize
 def test_igc_to_rpc_bad_input(isolated_dir):
-    r = run_bin("igc_to_rpc", "nothere.xml", "out.db:rpc", check=False)
+    r = run_bin("igc_to_rpc", "nothere.xml", "out.xml", check=False)
     assert r.returncode != 0

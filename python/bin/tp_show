@@ -14,11 +14,14 @@ usage="""Usage:
   tp_show -v | --version
   
 Display the given tie point. The image ground connection collection and 
-tiepoint collection are in the standard "file:key" format, e.g., 
-"my_data.db:tpcol".
+tiepoint collection are shelve files, e.g., "tpcol.xml" or "igc.bin" (.xml
+or .bin files holding one object; the older sqlite "file.db:key" form is
+deprecated).
 
 If you give a surface_image, we use the projected data instead of the original
-data.
+data. This is the file written by surface_image_project (a GenericObjectMap
+with the images keyed "0", "1", ...). A file holding a plain list of images
+(written by older versions) is also accepted.
 
 Options:
   -h --help         
@@ -26,7 +29,7 @@ Options:
 
   --ref-image=img
        Reference image to include in TP display (useful for GCPs). This is
-       in file:key format.
+       a shelve file (e.g., "ref.bin").
 
   --number-row=n
        The number of rows to use, if not specified we try to make something
@@ -58,6 +61,9 @@ if(args.project_ref_image):
     mi = ref_image.map_info
 if(args.surface_image):
     simg = geocal.read_shelve(args.surface_image)
+    if(isinstance(simg, geocal.GenericObjectMap)):
+        # Keys are the image index, so sort numerically
+        simg = [simg[k] for k in sorted(simg.keys(), key=int)]
 tp.display(igc, sz = args.size, ref_image = ref_image, 
            number_row = args.number_row, map_info = mi,
            surface_image=simg)

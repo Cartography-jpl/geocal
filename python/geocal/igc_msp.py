@@ -158,12 +158,16 @@ class IgcMsp(ImageGroundConnection):
 
     @classproperty
     def plugin_list(cls) -> list[str]:
-        """Return the plugin list, as a list of str"""
+        """Return the plugin list, as a list of str. Empty if MSP isn't
+        available."""
+        if not have_msp:
+            return []
         return Msp.msp_plugin_list()
 
     @classproperty
     def model_dict(cls) -> dict[str, list[str]]:
-        """Return dict going from a plugin name to the models that plugin supports."""
+        """Return dict going from a plugin name to the models that plugin
+        supports. Empty if MSP isn't available."""
         res = {}
         for p in cls.plugin_list:
             res[p] = Msp.msp_model_list(p)

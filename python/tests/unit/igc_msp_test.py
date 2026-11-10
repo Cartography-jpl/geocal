@@ -2,6 +2,15 @@ import pytest
 from fixtures.require_check import require_msp
 
 from geocal import GdalRasterImage, IgcMsp, ImageCoordinate, Time, distance
+from geocal.igc_msp import have_msp
+
+
+@pytest.mark.skipif(have_msp, reason="checks the case without MSP")
+def test_plugin_list_without_msp():
+    # Sphinx (numpydoc) reads these class properties when documenting
+    # IgcMsp, so they must work without MSP.
+    assert IgcMsp.plugin_list == []
+    assert IgcMsp.model_dict == {}
 
 
 @require_msp

@@ -1124,7 +1124,87 @@ in short:
    copy. It covers only the C++ library and its tests, not the python
    extension (skeleton decision 19), so it is checked with
    `make geocal-check`: plain `make` compiles the committed wrappers too.
-7. Optional: automake parallel tests (`parallel_test_execution_plan.md`).
+7. **Parallel C++ tests, each test isolated in its own directory**
+   (reevaluated 2026-11-10 at the maintainer's request; was optional,
+   `parallel_test_execution_plan.md` has the October analysis).
+   * **Why reopen it.** In October `make check` took ~41 s and process
+     parallelism gave 2x (22 s), not worth a script. Phase T took the tests
+     from 559 to 1,278 cases and `geocal_test_all` to ~93 s (frenchpeas),
+     and most of the new tests are single threaded. The slow builds gain
+     most: the sanitizer build's `make check` took 8 min, rifle's `-O0`
+     coverage run ~20 min, and `ci_local.sh`/`check_all.sh` run `make check`
+     in every configuration.
+   * **Measured (frenchpeas, 6 cores / 12 threads, 2026-11-10):**
+     * Half of the 93 s was kernel time in the RSM suites: `RsmFixture`
+       allocated and zero-filled a 630 MB `MemoryRasterImage` for every test
+       case, only to give an igc its size. A `ConstantRasterImage` instead
+       (commit "RsmFixture: use a ConstantRasterImage") took the serial run
+       to 47 s.
+     * OpenBLAS's threads don't help any test: `rsm_multi_section` takes
+       10.8 s with `OPENBLAS_NUM_THREADS=1` (7.5 s CPU) and 12.7 s with all
+       threads (73 s CPU, spinning). In parallel runs they oversubscribe the
+       machine, so the parallel runner sets `OPENBLAS_NUM_THREADS=1` (and
+       `OMP_NUM_THREADS=1`) unless the caller set them. The fitted RSM
+       values also depend on the BLAS thread count (last bits), which is why
+       two golden entries skip the fresh write comparison (step 5).
+     * One process per top-level Boost suite (210 suites), each in its own
+       directory, longest first: 17 s with 4 jobs, 12 s with 6, 11 s with
+       12. All suites pass alone (one needed `dummy.pdf` linked into its
+       directory). Process startup is ~0.25 s, 210 × 0.25 s ≈ 50 s CPU, about
+       4 s of wall time at 12 jobs. The long pole is `rsm_multi_section`
+       (8–11 s in parallel); splitting it would get the run below 10 s.
+   * **Use automake's harness, not a standalone script.** geocal already
+     uses it (the parallel harness is automake's default since 1.13; this
+     is 1.17), but `TESTS` has one entry, `lib/test_all.sh`, so nothing runs
+     in parallel. Giving it one entry per suite gets, for free: `make -jN
+     check` runs them in parallel; one `.log`/`.trs` per suite plus
+     `test-suite.log`; `make check TESTS=...` and `make recheck` (rerun
+     only the failures); `AM_TESTS_ENVIRONMENT` (the sanitizer options)
+     applies to each. The plan:
+     * `TESTS += $(GEOCAL_TEST_SUITES:%=cxx_test/%.cxxtest)` with
+       `TEST_EXTENSIONS = .cxxtest` and `CXXTEST_LOG_COMPILER = $(SHELL)
+       $(srcdir)/lib/run_test_suite.sh`. The `.cxxtest` files are empty
+       stamps made by a pattern rule in the build directory (the harness
+       needs a file per test); the runner takes the suite name from the
+       file name.
+     * `GEOCAL_TEST_SUITES` is a committed, generated list
+       (`lib/test_suites.am`, from `geocal_test_all --list_content`; a
+       script writes it), not computed at make time: `TESTS` has to be known
+       before `geocal_test_all` is built. A test (or the runner, with a
+       `make check` step) compares the list with `--list_content`, so a new
+       suite that isn't listed fails instead of silently not running.
+     * Small suites can share one process (several names in one entry, or
+       group by source file) if the startup cost matters; measure first.
+     * `lib/test_all.sh` and `make geocal-check` stay for running the whole
+       executable at once (debugger, valgrind, `run_test=`).
+     * The October prototype's `xargs -P` script is the fallback if the
+       harness turns out to be awkward (for example, the stamp files or the
+       generated list). It isn't expected to be.
+   * **Isolation: a C++ version of the python `isolated_dir` fixture.**
+     35 test files use about 440 `test_out/...` paths relative to the
+     current directory, so tests that run at the same time from the same
+     directory overwrite each other's files. Test data paths are absolute
+     (`abs_top_srcdir`), so changing directory is safe. Two levels:
+     * Per suite (needed for parallel runs): the runner runs each suite in
+       `test_runs/<suite>/`, with its own `test_out/` and links to the
+       build directory files tests expect in the current directory
+       (`dummy.pdf`, `test_out/vicar_copy.img`). No test code changes; this
+       is what the measurements above used.
+     * Per test case (the `isolated_dir` equivalent): `GlobalFixture`, which
+       every test suite already uses, creates
+       `test_runs/<suite>/<case>/test_out/`, changes into it for the test
+       case (`DirChange`) and changes back afterwards; the directory is
+       kept, so a failed test's files can be looked at. Test cases then
+       can't depend on files left by an earlier test case, and the order
+       doesn't matter (Boost's `--random`). Doing it in `GlobalFixture`
+       rather than in a separate fixture means no test files change; any
+       test that relies on another test's files (or on files in the build
+       directory) shows up as a failure to fix. A separate
+       `IsolatedDirFixture` that tests opt into is the fallback if that
+       turns out to be too many.
+   * Python tests are already parallel (`pytest -n 10`) and isolated
+     (`isolated_dir`).
+   * `check_all.sh` and `ci_local.sh` then run `make -jN check`.
 8. ~~Add `.git-blame-ignore-revs` for the mass-edit commits.~~ Not done
    (maintainer, 2026-11-05: the 2.0 branch changes a lot anyway).
 9. **Fix the bugs the skeleton found that geocal has today** (§0.2, §0.4).

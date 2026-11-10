@@ -19,9 +19,9 @@ a image ground connnection collection to more closely fit a given set of
 tiepoints.
 
 The input igc collection and tie point array, and the final output are
-given as sqlite shelve objects. The sqlite shelve objects are in
-"file:key" format, e.g., "my_data.db:tp", or alternatively saved as
-"file.xml" or "file.json" to save as a boost serialization or Json file.
+given as shelve files, e.g., "tpcol.xml" or "igc.bin" (boost serialization
+files holding one object each, in text or binary form). The older sqlite
+"file.db:key" form is deprecated.
 
 We output an updated igc collection, and a tie point array with the
 ground location of the tie points updated to the final location used

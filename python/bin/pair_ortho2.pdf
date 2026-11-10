@@ -11,7 +11,7 @@ parm resolution real default=0.5
 parm dem_resolution real default=5.0
 parm tp_numx int default=100
 parm tp_numy int default=100
-parm dbfile string default="scratch.db"
+parm dbdir string default="scratch"
 parm surface1 string default="surf1.img"
 parm surface2 string default="surf2.img"
 parm dem string default="dem_generated.img"
@@ -19,57 +19,59 @@ parm dem_filled string default="dem_generated_filled.img"
 body
 let $echo="yes"
 ! Remove old data. Ignore any errors here, ok for data to be missing
-ush rm &dbfile &output1 &output2 || exit 0
+ush rm -rf &dbdir || exit 0
+ush rm &output1 &output2 || exit 0
+ush mkdir -p &dbdir
 
-! Create DEM in database
-ush shelve_dem &dem_initial &dbfile:dem_initial
+! Create DEM shelve file
+ush shelve_dem &dem_initial &dbdir/dem_initial.bin
 
 ! Create initial image ground connection collection, fitting for 
 ! a constant shift in x y direction
-ush shelve_igccol --rpc-line-fit=0 --rpc-sample-fit=0 &dbfile:igc_initial +
-    &dbfile:dem_initial &image1 'Image 1' &image2 'Image 2'
+ush shelve_igccol --rpc-line-fit=0 --rpc-sample-fit=0 &dbdir/igc_initial.xml +
+    &dbdir/dem_initial.bin &image1 'Image 1' &image2 'Image 2'
 
 ! Collect tiepoints for the 2 image.
 ush tp_collect --number-process=&nprocess --number-x=&tp_numx +
-     --number-y=&tp_numy &dbfile:igc_initial &dbfile:tpcol
+     --number-y=&tp_numy &dbdir/igc_initial.xml &dbdir/tpcol.xml
 
 ! Run SBA, includiing doing a height block adjustment to the DEM
-ush sba --dem-height-block-adjust &dbfile:igc_initial &dbfile:tpcol +
-    &dbfile:igc_sba &dbfile:tpcol_sba
+ush sba --dem-height-block-adjust &dbdir/igc_initial.xml &dbdir/tpcol.xml +
+    &dbdir/igc_sba.xml &dbdir/tpcol_sba.xml
 
 ! First image, reprojected to desired resolution
 ush igc_project --grid-spacing=&grid_spacing +
-    --resolution=&resolution &dbfile:igc_sba 0 &dbfile:surface_1_init
-ush write_image --number-process=&nprocess &dbfile:surface_1_init &surface1
-ush shelve_image &surface1 &dbfile:surface_1
+    --resolution=&resolution &dbdir/igc_sba.xml 0 &dbdir/surface_1_init.bin
+ush write_image --number-process=&nprocess &dbdir/surface_1_init.bin &surface1
+ush shelve_image &surface1 &dbdir/surface_1.bin
 
 ! Second image, reprojected on a grid matching the first image
 ush igc_project --grid-spacing=&grid_spacing +
-     --map-info=&dbfile:surface_1 &dbfile:igc_sba 1 &dbfile:surface_2_init
-ush write_image --number-process=&nprocess &dbfile:surface_2_init &surface2
-ush shelve_image &surface2 &dbfile:surface_2
+     --map-info=&dbdir/surface_1.bin &dbdir/igc_sba.xml 1 &dbdir/surface_2_init.bin
+ush write_image --number-process=&nprocess &dbdir/surface_2_init.bin &surface2
+ush shelve_image &surface2 &dbdir/surface_2.bin
 
 ! Create DEM
-ush dem_generate --resolution=&dem_resolution &dbfile:igc_sba +
-    &dbfile:surface_1 &dbfile:surface_2 0 1 &dbfile:dem_generate
+ush dem_generate --resolution=&dem_resolution &dbdir/igc_sba.xml +
+    &dbdir/surface_1.bin &dbdir/surface_2.bin 0 1 &dbdir/dem_generate.bin
 ush write_image --vicar-type=DOUB --no-data-value=-9999 +
-    --number-process=&nprocess &dbfile:dem_generate +
+    --number-process=&nprocess &dbdir/dem_generate.bin +
     &dem &dem_filled
-ush shelve_dem &dem_filled &dbfile:dem_generate_filled
+ush shelve_dem &dem_filled &dbdir/dem_generate_filled.bin
 
 ! Generate final output files
 ush igc_project +
-    --map-info=&dbfile:surface_1 +
-    --dem=&dbfile:dem_generate_filled +
-    --resolution=&resolution &dbfile:igc_sba 0 &dbfile:surface2_1_init
-ush write_image --number-process=&nprocess &dbfile:surface2_1_init &output1
-ush shelve_image &output1 &dbfile:surface2_1
+    --map-info=&dbdir/surface_1.bin +
+    --dem=&dbdir/dem_generate_filled.bin +
+    --resolution=&resolution &dbdir/igc_sba.xml 0 &dbdir/surface2_1_init.bin
+ush write_image --number-process=&nprocess &dbdir/surface2_1_init.bin &output1
+ush shelve_image &output1 &dbdir/surface2_1.bin
 ush igc_project +
-    --map-info=&dbfile:surface_1 +
-    --dem=&dbfile:dem_generate_filled +
-    --resolution=&resolution &dbfile:igc_sba 1 &dbfile:surface2_2_init
-ush write_image --number-process=&nprocess &dbfile:surface2_2_init &output2
-ush shelve_image &output2 &dbfile:surface2_2
+    --map-info=&dbdir/surface_1.bin +
+    --dem=&dbdir/dem_generate_filled.bin +
+    --resolution=&resolution &dbdir/igc_sba.xml 1 &dbdir/surface2_2_init.bin
+ush write_image --number-process=&nprocess &dbdir/surface2_2_init.bin &output2
+ush shelve_image &output2 &dbdir/surface2_2.bin
 
 end-proc
 .TITLE
@@ -115,8 +117,9 @@ Resolution in meters of the generated DEM.
 Number of tiepoints to collect in the x direction
 .VARI tp_numy
 Number of tiepoints to collect in the y direction
-.VARI dbfile
-Database file used internally by the python code.
+.VARI dbdir
+Directory for the intermediate shelve (.xml and .bin) files used
+internally by the python code.
 .VARI surface1
 Name for initial surface projected data. This uses the initial DEM, so
 it isn't as accurate as the final output.

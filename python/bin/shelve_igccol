@@ -13,8 +13,9 @@ usage='''Usage:
   shelve_igccol -h | --help
   shelve_igccol -v | --version
 
-This creates a sqlite shelve object that holds a IgcCollection. The
-output should be in "file:key" format, e.g., "my_data.db:igc". Each
+This creates a shelve file that holds a IgcCollection. The
+output should be a .xml or .bin file, e.g., "igc.xml" (the older sqlite
+"file.db:key" form is deprecated). Each
 of the images should also have a title which can be used when plotting
 etc.
 
@@ -22,7 +23,7 @@ This can also be used to generate just a singe Image Ground Connection.
 This is so similar to creating a collection that we don't have a separate
 program for this, just a special option.
 
-The DEM should be given as a "file:key" sqlite shelve object.
+The DEM should be given as a shelve file (e.g., "dem.bin").
 
 Options:
   -h --help         
@@ -40,7 +41,7 @@ Options:
 
   --image-from-shelve
        Instead of getting images from a file, get them from a shelve object.
-       This should be in a "file:key" format. 
+       This should be a shelve file (.xml or .bin).
 
   --image-ground-connection
        Make a ImageGroundConnection instead of a IgcCollection. We just

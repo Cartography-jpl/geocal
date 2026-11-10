@@ -12,8 +12,9 @@ usage='''Usage:
   shelve_image -h | --help
   shelve_image -v | --version
 
-This program is used to setup a image as a sqlite shelve object. The
-output should be in the "file:key" format, e.g., "my_data.db:image".
+This program is used to setup a image as a shelve file. The
+output should be a .xml or .bin file, e.g., "image.bin" (use .bin for
+images; the older sqlite "file.db:key" form is deprecated).
 
 Options:
   -h --help         
@@ -28,7 +29,7 @@ Options:
 
   --from-shelve
        Instead of getting image from a file, get it from a shelve object.
-       This should be in a "file:key" format. This might be useful if
+       This should be a shelve file (.xml or .bin). This might be useful if
        you use further options such as --subset.
 
   --force-map-info=f

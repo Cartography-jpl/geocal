@@ -8,9 +8,9 @@ usage='''Usage:
   shelve_airmspi_igc -h | --help
   shelve_airmspi_igc -v | --version
 
-This creates a sqlite shelve object that holds a AirMspiIgc. The
+This creates a shelve file that holds a AirMspiIgc. The
 input should be a AirMspi Level 1B2 HDF file. The output should be 
-in "file:key" format, e.g., "my_data.db:igc". The image should also
+a .xml or .bin file, e.g., "igc.xml". The image should also
  have a title which can be used when plotting etc.
 
 Options:

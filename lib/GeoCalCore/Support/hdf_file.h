@@ -214,7 +214,7 @@ HdfFile::read_attribute<std::vector<std::string>>(
     ds.getSimpleExtentDims(dims, NULL);
     int nelem = (int)dims[0];
     std::vector<char*> ptr(nelem);
-    a.read(a.getStrType(), &(*ptr.begin()));
+    a.read(a.getStrType(), ptr.data());
     std::vector<std::string> res(nelem);
     for(int i = 0; i < nelem; ++i) {
       res[i] = std::string(ptr[i]);

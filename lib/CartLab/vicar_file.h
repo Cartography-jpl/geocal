@@ -395,12 +395,11 @@ VicarFile::label<std::vector<int>>(const std::string& K,
   std::vector<int> res((*label_nelement().find(t)).second);
   int status;
   if(P != "") {
-    status =
-        VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
-                          reinterpret_cast<char*>(&(*res.begin())), P.c_str());
+    status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
+                               reinterpret_cast<char*>(res.data()), P.c_str());
   } else {
     status = VicarFile::zlgetsh(unit(), K.c_str(),
-                                reinterpret_cast<char*>(&(*res.begin())));
+                                reinterpret_cast<char*>(res.data()));
   }
   if(status != 1)
     throw VicarException(status,
@@ -459,12 +458,11 @@ VicarFile::label<std::vector<float>>(const std::string& K,
   std::vector<float> res((*label_nelement().find(t)).second);
   int status;
   if(P != "") {
-    status =
-        VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
-                          reinterpret_cast<char*>(&(*res.begin())), P.c_str());
+    status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
+                               reinterpret_cast<char*>(res.data()), P.c_str());
   } else {
     status = VicarFile::zlgetsh(unit(), K.c_str(),
-                                reinterpret_cast<char*>(&(*res.begin())));
+                                reinterpret_cast<char*>(res.data()));
   }
   if(status != 1)
     throw VicarException(status,
@@ -523,12 +521,11 @@ VicarFile::label<std::vector<double>>(const std::string& K,
   std::vector<double> res((*label_nelement().find(t)).second);
   int status;
   if(P != "") {
-    status =
-        VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
-                          reinterpret_cast<char*>(&(*res.begin())), P.c_str());
+    status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
+                               reinterpret_cast<char*>(res.data()), P.c_str());
   } else {
     status = VicarFile::zlgetsh(unit(), K.c_str(),
-                                reinterpret_cast<char*>(&(*res.begin())));
+                                reinterpret_cast<char*>(res.data()));
   }
   if(status != 1)
     throw VicarException(status,
@@ -556,17 +553,16 @@ inline std::string VicarFile::label<std::string>(const std::string& K,
   std::vector<char> buf((*label_maxlength_.find(t)).second + 1);
   int status;
   if(P != "") {
-    status =
-        VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
-                          reinterpret_cast<char*>(&(*buf.begin())), P.c_str());
+    status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
+                               reinterpret_cast<char*>(buf.data()), P.c_str());
   } else {
     status = VicarFile::zlgetsh(unit(), K.c_str(),
-                                reinterpret_cast<char*>(&(*buf.begin())));
+                                reinterpret_cast<char*>(buf.data()));
   }
   if(status != 1)
     throw VicarException(status,
                          "zlget failed for label " + K + " of file " + fname_);
-  return std::string(&(*buf.begin()));
+  return std::string(buf.data());
 }
 
 template<>
@@ -586,12 +582,12 @@ VicarFile::label<std::vector<std::string>>(const std::string& K,
   std::vector<char> buf(nelem * ulen);
   int status;
   if(P != "") {
-    status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
-                               reinterpret_cast<char*>(&(*buf.begin())), ulen,
-                               P.c_str());
+    status =
+        VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
+                          reinterpret_cast<char*>(buf.data()), ulen, P.c_str());
   } else {
     status = VicarFile::zlgetsh(unit(), K.c_str(),
-                                reinterpret_cast<char*>(&(*buf.begin())), ulen);
+                                reinterpret_cast<char*>(buf.data()), ulen);
   }
   if(status != 1)
     throw VicarException(status,

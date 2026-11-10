@@ -343,9 +343,9 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
       Fname.c_str(), (Update ? GA_Update : GA_ReadOnly),
       // An empty (but non-null) list of allowed drivers means no driver is
       // allowed, so pass null for an empty list.
-      (opt1.size() > 1 ? &(*opt1.begin()) : nullptr),
-      (opt2.size() > 1 ? &(*opt2.begin()) : nullptr),
-      (opt3.size() > 1 ? &(*opt3.begin()) : nullptr)));
+      (opt1.size() > 1 ? opt1.data() : nullptr),
+      (opt2.size() > 1 ? opt2.data() : nullptr),
+      (opt3.size() > 1 ? opt3.data() : nullptr)));
   if(!data_set.get())
     throw Exception("Trouble opening file " + Fname);
   return data_set;
@@ -488,9 +488,8 @@ GeoCal::gdal_create_dataset(const std::string& Fname,
     opt.push_back(const_cast<char*>(opt_str.back().c_str()));
   }
   opt.push_back(0);
-  boost::shared_ptr<GDALDataset> data_set(
-      driver->Create(Fname.c_str(), Number_sample, Number_line, Number_band, Dt,
-                     &(*opt.begin())));
+  boost::shared_ptr<GDALDataset> data_set(driver->Create(
+      Fname.c_str(), Number_sample, Number_line, Number_band, Dt, opt.data()));
   if(!data_set.get()) {
     Exception e;
     e << "Creating GDAL file " << Fname << " failed";
@@ -552,8 +551,8 @@ GeoCal::gdal_create_copy(const std::string& Fname,
   if(Log_progress)
     progress = GDALTermProgress;
   boost::shared_ptr<GDALDataset> data_set(driver->CreateCopy(
-      Fname.c_str(), const_cast<GDALDataset*>(&Source_dataset), 0,
-      &(*opt.begin()), progress, 0));
+      Fname.c_str(), const_cast<GDALDataset*>(&Source_dataset), 0, opt.data(),
+      progress, 0));
   if(!data_set.get()) {
     Exception e;
     e << "CreatCopy for GDAL file " << Fname << " failed";
@@ -598,8 +597,7 @@ GeoCal::gdal_create_erdas(const std::string& Fname,
   GDALProgressFunc progress = GDALDummyProgress;
   if(Log_progress)
     progress = GDALTermProgress;
-  d->BuildOverviews("NEAREST", olist.size(), &(*olist.begin()), 0, 0, progress,
-                    0);
+  d->BuildOverviews("NEAREST", olist.size(), olist.data(), 0, 0, progress, 0);
   return d;
 }
 

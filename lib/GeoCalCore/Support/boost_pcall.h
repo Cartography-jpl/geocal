@@ -12,11 +12,51 @@
 #include <sstream>
 #include <vector>
 #include <cstdio>
+#include <csignal>
+#include <ctime>
+#include <pthread.h>
 #define SWIG_MAPPER_NAMESPACE GeoCal
 #include "geocal_exception.h"
 #include "serialize_function.h"
 
 namespace GeoCal {
+//-----------------------------------------------------------------------
+/// Block SIGPIPE in this thread while it exists. Writing to a pipe whose
+/// reader has exited (e.g. a process that fails without reading its
+/// input) raises SIGPIPE, which kills a program that doesn't ignore it
+/// (python ignores it, a C++ program by default doesn't). With it blocked
+/// the write fails with EPIPE instead. A SIGPIPE raised meanwhile is
+/// discarded when this is destroyed, unless one was already pending.
+//-----------------------------------------------------------------------
+
+class BoostPcallBlockSigpipe {
+public:
+  BoostPcallBlockSigpipe()
+  {
+    sigemptyset(&set);
+    sigaddset(&set, SIGPIPE);
+    sigset_t pend;
+    sigpending(&pend);
+    was_pending = sigismember(&pend, SIGPIPE) == 1;
+    pthread_sigmask(SIG_BLOCK, &set, &old);
+  }
+  ~BoostPcallBlockSigpipe()
+  {
+    if(!was_pending) {
+      sigset_t pend;
+      sigpending(&pend);
+      if(sigismember(&pend, SIGPIPE) == 1) {
+        timespec zero = {0, 0};
+        sigtimedwait(&set, 0, &zero);
+      }
+    }
+    pthread_sigmask(SIG_SETMASK, &old, 0);
+  }
+private:
+  sigset_t set, old;
+  bool was_pending;
+};
+
 //-----------------------------------------------------------------------
 /// Run Command, optionally passing In to stdin and capturing stdout in
 /// Out. If In is null, stdin is inherited, if Out is null stdout is
@@ -48,6 +88,7 @@ inline void boost_pcall_run(const std::string& Command, const std::string* In,
     throw e;
   }
   args.erase(args.begin());
+  BoostPcallBlockSigpipe block_sigpipe;
   asio::io_context ctx;
   asio::writable_pipe pin(ctx);
   asio::readable_pipe pout(ctx);
@@ -79,7 +120,9 @@ inline void boost_pcall_run(const std::string& Command, const std::string* In,
                        read_ec = ec;
                      });
   ctx.run();
-  if(write_ec)
+  // A process that exits without reading all its input gives a broken
+  // pipe; whether that is an error is decided by its exit status below.
+  if(write_ec && write_ec != asio::error::broken_pipe)
     throw Exception("Trouble writing input in boost_pcall: " +
                     write_ec.message());
   if(read_ec && read_ec != asio::error::eof)

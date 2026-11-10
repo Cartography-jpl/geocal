@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <csignal>
 #include "boost_pcall.h"
 #include "geocal_time.h"
 
@@ -53,6 +54,18 @@ BOOST_AUTO_TEST_CASE(failure)
                     Exception);
 }
 
+BOOST_AUTO_TEST_CASE(process_not_reading_input)
+{
+  // A process that exits without reading its input. With SIGPIPE at its
+  // default action this used to kill the whole program; now the exit
+  // status is reported as usual.
+  void (*old)(int) = std::signal(SIGPIPE, SIG_DFL);
+  std::string in(1000000, 'x'), out;
+  BOOST_CHECK_THROW(boost_pcall_run("false", &in, &out), Exception);
+  BOOST_CHECK_NO_THROW(boost_pcall_run("true", &in, &out));
+  std::signal(SIGPIPE, old);
+}
+
 BOOST_AUTO_TEST_CASE(serialized_objects)
 {
   if(!have_serialize_supported())
@@ -66,9 +79,15 @@ BOOST_AUTO_TEST_CASE(serialized_objects)
   BOOST_CHECK_NO_THROW(boost_pcall_noret("dd of=/dev/null status=none", t));
   // A failure in the process is reported
   BOOST_CHECK_THROW((GeoCal::boost_pcall<Time, Time>("false", t)), Exception);
-  // Garbage back from the process is an error
+  // Garbage back from the process is an error. Boost reads part of the
+  // text as a string length, and the allocation of that fails with
+  // std::bad_alloc. AddressSanitizer stops the program on such an
+  // allocation instead (whatever allocator_may_return_null says), so skip
+  // this check there.
+#ifndef __SANITIZE_ADDRESS__
   BOOST_CHECK_THROW((GeoCal::boost_pcall<Time>("echo not a serialized object")),
                     std::exception);
+#endif
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -25,7 +25,7 @@ namespace GeoCal {
   class Rpc : public GenericObject {
   public:
     std::string print_to_string() const;
-    enum RpcType {RPC_A, RPC_B};
+    enum RpcType : int {RPC_A, RPC_B};
     RpcType rpc_type;
     double error_bias;
     double error_random;

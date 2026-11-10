@@ -80,12 +80,16 @@ shifted_image(const std::string& dir, double dl, double ds)
   static boost::shared_ptr<RasterImage> src;
   if(!src)
     src.reset(new VicarLiteRasterImage(dir + "phase_correlation/xxim1"));
-  const int n = 100, l0 = 100, s0 = 100;
+  // The border has to be wider than the largest shift (plus one for the
+  // interpolation); the tests shift by up to 6 pixels.
+  const int n = 100, l0 = 100, s0 = 100, pad = 8;
+  BOOST_REQUIRE(std::abs(dl) + 1 < pad && std::abs(ds) + 1 < pad);
   boost::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(n, n));
-  blitz::Array<double, 2> d = src->read_double(l0 - 3, s0 - 3, n + 6, n + 6);
+  blitz::Array<double, 2> d =
+      src->read_double(l0 - pad, s0 - pad, n + 2 * pad, n + 2 * pad);
   for(int i = 0; i < n; i++)
     for(int j = 0; j < n; j++) {
-      double l = i + 3 - dl, s = j + 3 - ds;
+      double l = i + pad - dl, s = j + pad - ds;
       int il = (int)floor(l), is = (int)floor(s);
       double fl = l - il, fs = s - is;
       img->data()(i, j) = (int)lround(

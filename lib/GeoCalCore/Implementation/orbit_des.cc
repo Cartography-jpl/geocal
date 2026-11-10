@@ -9,7 +9,7 @@
 #include <boost/make_shared.hpp>
 #include <boost/algorithm/string.hpp>
 #include <boost/foreach.hpp>
-#include <boost/regex.hpp>
+#include <regex>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -403,9 +403,9 @@ void PosCsephb::min_time_split(std::string& d_mtime, std::string& t_mtime) const
   // Chop off trailing "Z" in time part"
   t_mtime = t_mtime.substr(0, t_mtime.size() - 1);
   // Remove the "-" in the date.
-  d_mtime = boost::regex_replace(d_mtime, boost::regex("-"), "");
+  d_mtime = std::regex_replace(d_mtime, std::regex("-"), "");
   // Remove the ":" in the time.
-  t_mtime = boost::regex_replace(t_mtime, boost::regex(":"), "");
+  t_mtime = std::regex_replace(t_mtime, std::regex(":"), "");
   // Pad with trailing "0" to full size"
   while(t_mtime.size() < 16)
     t_mtime += "0";
@@ -599,9 +599,9 @@ void AttCsattb::min_time_split(std::string& d_mtime, std::string& t_mtime) const
   // Chop off trailing "Z" in time part"
   t_mtime = t_mtime.substr(0, t_mtime.size() - 1);
   // Remove the "-" in the date.
-  d_mtime = boost::regex_replace(d_mtime, boost::regex("-"), "");
+  d_mtime = std::regex_replace(d_mtime, std::regex("-"), "");
   // Remove the ":" in the time.
-  t_mtime = boost::regex_replace(t_mtime, boost::regex(":"), "");
+  t_mtime = std::regex_replace(t_mtime, std::regex(":"), "");
   // Pad with trailing "0" to full size"
   while(t_mtime.size() < 16)
     t_mtime += "0";

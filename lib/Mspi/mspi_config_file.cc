@@ -1,5 +1,6 @@
 #include "mspi_config_file.h"
 #include "ifstream_cs.h"
+#include <cctype>
 #include <sstream>
 #include <set>
 #include <boost/foreach.hpp>
@@ -7,6 +8,113 @@
 #include "geocal_serialize_support.h"
 
 using namespace GeoCal;
+
+// Break the text of a MSPI config file into (key, value) pairs. Each
+// entry is "value : key", the key alone at the end of a line; the value
+// starts at the beginning of a line and may span lines, but contains no
+// ':', except inside a quoted part at its start ("a:b" ... : key). This
+// matches what the regular expression
+//   ^((?:".*")?(?:[^:]|\n)*):\s*([[:word:]\-\.]+)\s*$
+// found with Boost's defaults ('.' matches a newline, ^ and $ match at
+// line breaks), written out by hand: std::regex has no such defaults, and
+// libstdc++'s matcher recurses once per character, so a long value
+// overflows the stack.
+static bool is_space(char c)
+{
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
+         c == '\v';
+}
+static bool is_key_char(char c)
+{
+  return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '-' ||
+         c == '.';
+}
+// Line boundaries as Boost.Regex has them: '\n', '\r' and '\f' separate
+// lines, except that there is no boundary between the '\r' and '\n' of
+// "\r\n". ^ matches at a line start, $ at a line end.
+static bool is_sep(char c)
+{
+  return c == '\n' || c == '\r' || c == '\f';
+}
+static bool is_line_start(const std::string& S, std::size_t P)
+{
+  if(P == 0)
+    return true;
+  if(!is_sep(S[P - 1]))
+    return false;
+  return !(S[P - 1] == '\r' && P < S.size() && S[P] == '\n');
+}
+static bool is_line_end(const std::string& S, std::size_t P)
+{
+  if(P == S.size())
+    return true;
+  if(!is_sep(S[P]))
+    return false;
+  return !(S[P] == '\n' && P > 0 && S[P - 1] == '\r');
+}
+// Match ":\s*key\s*$" with the ':' at Colon. On success set Key and End
+// (where the match ends: the last line end in the trailing white space,
+// as the greedy \s* followed by $ does).
+static bool match_tail(const std::string& S, std::size_t Colon,
+                       std::string& Key, std::size_t& End)
+{
+  std::size_t n = S.size();
+  std::size_t p = Colon + 1;
+  while(p < n && is_space(S[p]))
+    ++p;
+  std::size_t kb = p;
+  while(p < n && is_key_char(S[p]))
+    ++p;
+  if(p == kb)
+    return false;
+  std::size_t ke = p;
+  while(p < n && is_space(S[p]))
+    ++p;
+  for(std::size_t e = p + 1; e-- > ke;)
+    if(is_line_end(S, e)) {
+      End = e;
+      Key = S.substr(kb, ke - kb);
+      return true;
+    }
+  return false;
+}
+std::vector<std::pair<std::string, std::string>> scan(const std::string& S)
+{
+  std::vector<std::pair<std::string, std::string>> res;
+  std::size_t n = S.size();
+  for(std::size_t p = 0; p < n; ++p) {
+    if(!is_line_start(S, p))
+      continue;
+    std::string key;
+    std::size_t end = 0;
+    std::size_t vend = std::string::npos;
+    // With the quoted part: the last '"' first (greedy), then earlier ones.
+    if(S[p] == '"') {
+      for(std::size_t q = S.rfind('"'); q != std::string::npos && q > p;
+          q = S.rfind('"', q - 1)) {
+        std::size_t c = S.find(':', q + 1);
+        if(c != std::string::npos && match_tail(S, c, key, end)) {
+          vend = c;
+          break;
+        }
+      }
+    }
+    // Without it.
+    if(vend == std::string::npos) {
+      std::size_t c = S.find(':', p);
+      if(c != std::string::npos && match_tail(S, c, key, end))
+        vend = c;
+    }
+    if(vend == std::string::npos)
+      continue;
+    res.emplace_back(key, S.substr(p, vend - p));
+    // The match is never empty (the key has at least one character), so
+    // the search moves on. The loop's ++p is undone, so a line start at
+    // end itself is tried.
+    p = end - 1;
+  }
+  return res;
+}
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
@@ -88,13 +196,9 @@ MspiConfigFile::add_file_skip_base_version(const std::string& Fname)
 
   // Now break up into keyword/value pairs
   std::string s = buf.str();
-  boost::sregex_iterator i(
-      s.begin(), s.end(),
-      boost::regex("^((?:\".*\")?(?:[^:]|\\n)*):\\s*([[:word:]\\-\\.]+)\\s*$"));
-  boost::sregex_iterator iend;
-  for(; i != iend; ++i) {
-    std::string key = (*i)[2];
-    std::string val = (*i)[1];
+  for(auto& kv : scan(s)) {
+    std::string key = kv.first;
+    std::string val = kv.second;
     boost::trim(val);
     // Strip of leading and trailing '"' if this is in the string.
     if(val[0] == '"' && val[val.length() - 1] == '"')

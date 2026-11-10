@@ -8,7 +8,7 @@
 #include <cmath>
 #include <boost/filesystem.hpp>
 #include <boost/foreach.hpp>
-#include <boost/regex.hpp>
+#include <regex>
 #include <boost/lexical_cast.hpp>
 #include <boost/make_shared.hpp>
 #include "vicar_raster_image.h"
@@ -172,8 +172,8 @@ void CartLabMultifile::init_loc_to_file()
   // that
   if(lon_ref >= 180)
     lon_ref -= 360;
-  boost::regex fname_regex("([ns])(\\d+)([ew])(\\d+)" + file_name_end);
-  boost::smatch m;
+  std::regex fname_regex("([ns])(\\d+)([ew])(\\d+)" + file_name_end);
+  std::smatch m;
   std::vector<std::string> flist;
   std::vector<int> loffset;
   std::vector<int> soffset;
@@ -192,14 +192,14 @@ void CartLabMultifile::init_loc_to_file()
     mi_ref.coordinate(Geodetic(lat_ref + 1, lon_ref + 1), x1, y1);
     int num_per_deg_lat = (int)round(y1 - y0);
     int num_per_deg_lon = (int)round(x1 - x0);
-    if(boost::regex_match(fname, m, fname_regex)) {
+    if(std::regex_match(fname, m, fname_regex)) {
       flist.push_back(d.path().string());
       // Note that this is *not* the ULC of the file. There is a
       // border around the file (of 6 pixels). However this border is
       // the same for all the files, so we can determine the relative
       // position of the files by comparing the lat/lon between files.
-      int lat = boost::lexical_cast<int>(m[2]) * (m[1] == "n" ? 1 : -1);
-      int lon = boost::lexical_cast<int>(m[4]) * (m[3] == "e" ? 1 : -1);
+      int lat = boost::lexical_cast<int>(m[2].str()) * (m[1] == "n" ? 1 : -1);
+      int lon = boost::lexical_cast<int>(m[4].str()) * (m[3] == "e" ? 1 : -1);
       // Calculate the line/sample relative to our initial mapinfo.
       int loff = (lat - lat_ref) * num_per_deg_lat;
       int soff = (lon - lon_ref) * num_per_deg_lon;
@@ -242,8 +242,8 @@ void CartLabMultifile::init_loc_to_file_360()
 {
   if(lon_ref < 0)
     lon_ref += 360;
-  boost::regex fname_regex("([ns])(\\d+)([ew])(\\d+)" + file_name_end);
-  boost::smatch m;
+  std::regex fname_regex("([ns])(\\d+)([ew])(\\d+)" + file_name_end);
+  std::smatch m;
   std::vector<std::string> flist;
   std::vector<int> loffset;
   std::vector<int> soffset;
@@ -262,14 +262,14 @@ void CartLabMultifile::init_loc_to_file_360()
     mi_ref.coordinate(Geodetic360(lat_ref + 1, lon_ref + 1), x1, y1);
     int num_per_deg_lat = (int)round(y1 - y0);
     int num_per_deg_lon = (int)round(x1 - x0);
-    if(boost::regex_match(fname, m, fname_regex)) {
+    if(std::regex_match(fname, m, fname_regex)) {
       flist.push_back(d.path().string());
       // Note that this is *not* the ULC of the file. There is a
       // border around the file (of 6 pixels). However this border is
       // the same for all the files, so we can determine the relative
       // position of the files by comparing the lat/lon between files.
-      int lat = boost::lexical_cast<int>(m[2]) * (m[1] == "n" ? 1 : -1);
-      int lon = boost::lexical_cast<int>(m[4]) * (m[3] == "e" ? 1 : -1);
+      int lat = boost::lexical_cast<int>(m[2].str()) * (m[1] == "n" ? 1 : -1);
+      int lon = boost::lexical_cast<int>(m[4].str()) * (m[3] == "e" ? 1 : -1);
       if(lon < 0)
         lon += 360;
       // Calculate the line/sample relative to our initial mapinfo.

@@ -7,7 +7,7 @@
 #include "ground_coordinate.h"
 #include "dir_change.h"
 #include "planet_coordinate.h"
-#include <boost/regex.hpp>
+#include <regex>
 #include <boost/lexical_cast.hpp>
 #include <boost/make_shared.hpp>
 #include <iostream>
@@ -209,7 +209,7 @@ void SpiceHelper::spice_error_check()
 //-----------------------------------------------------------------------
 
 std::string SpiceHelper::max_version_find(const std::string& D,
-                                          const boost::regex& F_reg)
+                                          const std::regex& F_reg)
 {
 #ifdef HAVE_SPICE
   if(!getenv("SPICEDATA"))
@@ -223,8 +223,8 @@ std::string SpiceHelper::max_version_find(const std::string& D,
   int maxi = -1;
   std::string res = "";
   while(struct dirent* dp = readdir(dir)) {
-    boost::cmatch m;
-    if(boost::regex_match(dp->d_name, m, F_reg)) {
+    std::cmatch m;
+    if(std::regex_match(dp->d_name, m, F_reg)) {
       std::string t = m[1];
       int i = atoi(t.c_str());
       if(i > maxi) {
@@ -270,15 +270,15 @@ Time SpiceHelper::parse_time(const std::string& Time_string)
   // data as et, but store internally as pgs.
   //-----------------------------------------------------------------------
 
-  std::string t = boost::regex_replace(
+  std::string t = std::regex_replace(
       Time_string,
-      boost::regex("(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}:\\d{2})(\\.\\d+)?Z"),
-      "\\1 \\2 UTC");
-  t = boost::regex_replace(t, boost::regex("\\.\\d+"), "");
+      std::regex("(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}:\\d{2})(\\.\\d+)?Z"),
+      "$1 $2 UTC");
+  t = std::regex_replace(t, std::regex("\\.\\d+"), "");
   double frac = 0.0;
-  boost::smatch m;
-  if(boost::regex_search(Time_string, m, boost::regex("(\\.\\d+)")))
-    frac = boost::lexical_cast<double>(m[1]);
+  std::smatch m;
+  if(std::regex_search(Time_string, m, std::regex("(\\.\\d+)")))
+    frac = boost::lexical_cast<double>(m[1].str());
   str2et_c(t.c_str(), &et);
   spice_error_check();
   return Time::time_et(et) + frac;

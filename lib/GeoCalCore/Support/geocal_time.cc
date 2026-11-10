@@ -12,7 +12,7 @@ extern "C" {
 #endif
 #include "boost/date_time/posix_time/posix_time.hpp"
 #include <boost/lexical_cast.hpp>
-#include <boost/regex.hpp>
+#include <regex>
 #include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
@@ -98,10 +98,10 @@ public:
   {
     using namespace boost::posix_time;
     // Only handle CCSDS time format.
-    boost::smatch m;
-    if(!boost::regex_match(Time_string, m,
-                           boost::regex("(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):("
-                                        "\\d{2}):(\\d{2}(\\.\\d+)?)Z"))) {
+    std::smatch m;
+    if(!std::regex_match(Time_string, m,
+                         std::regex("(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):("
+                                    "\\d{2}):(\\d{2}(\\.\\d+)?)Z"))) {
       Exception e;
       e << "The UnixToolkitTimeInterface is limited to only parsing CCSDS "
            "format time strings. The string \""
@@ -110,17 +110,17 @@ public:
            "of the other time toolkits (e.g, SPICE or SDP toolkit";
       throw e;
     }
-    double sec_d = boost::lexical_cast<double>(m[6]);
+    double sec_d = boost::lexical_cast<double>(m[6].str());
     int sec_i = (int)floor(sec_d);
     double frac_sec = sec_d - sec_i;
     tm t;
     t.tm_sec = sec_i;
-    t.tm_min = boost::lexical_cast<double>(m[5]);
-    t.tm_hour = boost::lexical_cast<double>(m[4]);
-    t.tm_mday = boost::lexical_cast<double>(m[3]);
+    t.tm_min = boost::lexical_cast<double>(m[5].str());
+    t.tm_hour = boost::lexical_cast<double>(m[4].str());
+    t.tm_mday = boost::lexical_cast<double>(m[3].str());
     // tm_mon is 0 based, and tm_year is years since 1900
-    t.tm_mon = boost::lexical_cast<int>(m[2]) - 1;
-    t.tm_year = boost::lexical_cast<int>(m[1]) - 1900;
+    t.tm_mon = boost::lexical_cast<int>(m[2].str()) - 1;
+    t.tm_year = boost::lexical_cast<int>(m[1].str()) - 1900;
     t.tm_wday = 0;
     t.tm_yday = 0;
     t.tm_isdst = 0;
@@ -143,15 +143,15 @@ public:
     // Doesn't handle fractional seconds, so we add that in.
     double frac_sec =
         tadjust.unix_time_double() - floor(tadjust.unix_time_double());
-    ptime t = from_time_t(static_cast<std::time_t>(
-        floor(tadjust.unix_time_double())));
+    ptime t = from_time_t(
+        static_cast<std::time_t>(floor(tadjust.unix_time_double())));
     std::string res = to_iso_extended_string(t);
     std::ostringstream ss;
     ss << std::fixed << std::setprecision(6) << frac_sec;
-    boost::smatch m;
+    std::smatch m;
     std::string ssstr = ss.str();
-    if(boost::regex_search(ssstr, m, boost::regex("(\\.\\d+)")))
-      res += m[1];
+    if(std::regex_search(ssstr, m, std::regex("(\\.\\d+)")))
+      res += m[1].str();
     else
       res += ".000000";
     return res + "Z";
@@ -265,10 +265,10 @@ double Time::acs() const
 
   // Take advantage of the fact that difference in ptime does not
   // include leapseconds.
-  std::string tstring = boost::regex_replace(
+  std::string tstring = std::regex_replace(
       to_string(),
-      boost::regex("(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?)Z"),
-      "\\1 \\2");
+      std::regex("(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?)Z"),
+      "$1 $2");
   ptime t = time_from_string(tstring);
   ptime epoch(date(2000, Jan, 1), hours(12));
   time_duration td = t - epoch;

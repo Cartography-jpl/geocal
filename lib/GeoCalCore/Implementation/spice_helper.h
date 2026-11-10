@@ -4,7 +4,7 @@
 #include "toolkit_coordinate_interface.h"
 #include "ground_coordinate.h"
 #include <string>
-#include <boost/regex.hpp>
+#include <regex>
 #include <boost/array.hpp>
 #include <boost/math/quaternion.hpp>
 #include <sys/types.h>
@@ -129,7 +129,7 @@ public:
                                 const std::string& Method = "Ellipsoid");
 private:
   static std::string max_version_find(const std::string& D,
-                                      const boost::regex& F_reg);
+                                      const std::regex& F_reg);
   static pid_t pid;
   static std::vector<boost::filesystem::path> kernel_list;
 };

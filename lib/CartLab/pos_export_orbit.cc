@@ -4,7 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <cstdlib>
-#include <boost/regex.hpp>
+#include <regex>
 #include <boost/exception/diagnostic_information.hpp>
 using namespace GeoCal;
 
@@ -55,10 +55,10 @@ void PosExportOrbit::init(const std::string& Fname, const Time& Epoch)
     // Look for first line that has all numbers. This skips the text
     // header.
     getline(in, ln);
-    if(boost::regex_search(ln, boost::regex("\\d")) &&
-       !(boost::regex_search(ln, boost::regex("[[:alpha:]]"))))
-      first_line = boost::regex_search(ln, boost::regex("\\d")) &&
-                   !(boost::regex_search(ln, boost::regex("[[:alpha:]]")));
+    if(std::regex_search(ln, std::regex("\\d")) &&
+       !(std::regex_search(ln, std::regex("[[:alpha:]]"))))
+      first_line = std::regex_search(ln, std::regex("\\d")) &&
+                   !(std::regex_search(ln, std::regex("[[:alpha:]]")));
   }
   Geodetic last_point;
   Time last_tm;

@@ -11,6 +11,28 @@ to be added.
 
 ## API breaking changes
 
+### C++23 and gcc 14 required
+
+GeoCal is compiled as strict C++23 (`-std=c++23`, no GNU extensions),
+so it needs gcc 14 or newer. Code that includes GeoCal headers must be
+compiled as C++23 too (C++20 may work but isn't tested). The standard is
+chosen in `configure.ac` (`AFIDS_COMMON([23], [noext])`); the shared
+`config/m4/afids_common.m4` still defaults to C++17 for other projects.
+Systems that need C++17 use the `maintain_1.28` branch.
+
+Mixing C++17 and C++20 (or later) code in one process can break shared
+header-only statics: a function-local `static std::string` is
+initialized at load time in C++20 (`constexpr` constructor) but at first
+use in C++17, and the dynamic linker merges the copies. This crashed
+`Time.parse_time` (and so `import geocal`) after `import osgeo.gdal`,
+because the C++17 VICAR GDAL plugin and GeoCal shared Boost.Regex's
+statics. GeoCal now uses `std::regex` (and a hand-written parser for MSPI
+config files) instead of Boost.Regex, so it no longer shares them. Other
+C++17 libraries loaded with GeoCal could have the same kind of problem.
+
+`IfstreamCs`'s comment start is now plain text, not a regular
+expression.
+
 ### Type check failures raise `TypeError` instead of `RuntimeError`
 
 Python code that rejects an argument because it has the wrong type now

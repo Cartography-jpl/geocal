@@ -3,7 +3,7 @@
 #include <fstream>
 #include <sstream>
 #include <vector>
-#include <boost/regex.hpp>
+#include <regex>
 
 using namespace GeoCal;
 
@@ -21,8 +21,8 @@ QuickBirdTimeTable::QuickBirdTimeTable(const std::string& Fname) : fname(Fname)
     getline(in, buf);
   while(buf.find("TLCTime") == std::string::npos)
     getline(in, buf);
-  boost::smatch m;
-  if(!regex_match(buf, m, boost::regex("\\s*TLCTime\\s*=\\s*([^ ]+)\\s*;")))
+  std::smatch m;
+  if(!std::regex_match(buf, m, std::regex("\\s*TLCTime\\s*=\\s*([^ ]+)\\s*;")))
     throw Exception("File " + file_name() +
                     " seems to be corrupt. Trouble reading TLCTime");
   Time tlctime = Time::parse_time(m[1]);

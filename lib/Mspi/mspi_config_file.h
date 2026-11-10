@@ -11,7 +11,7 @@
 #include <string>
 #include <map>
 #include <cstdlib>
-#include <boost/regex.hpp>
+#include <regex>
 #include <blitz/array.h>
 #include <boost/algorithm/string.hpp>
 
@@ -212,9 +212,9 @@ public:
   std::vector<T> parse_string(const std::string& S) const
   {
     std::vector<T> res;
-    boost::sregex_token_iterator i(S.begin(), S.end(), boost::regex("\\s+"),
-                                   -1);
-    boost::sregex_token_iterator iend;
+    static const std::regex sep("\\s+");
+    std::sregex_token_iterator i(S.begin(), S.end(), sep, -1);
+    std::sregex_token_iterator iend;
     if(i == iend || *i == "") // Handle special case of an empty list
       return res;
     for(; i != iend; ++i)
@@ -231,9 +231,9 @@ template<class T> class MspiConfigFilePartialHelper<blitz::Array<T, 1>> {
 public:
   blitz::Array<T, 1> parse_string(const std::string& S) const
   {
-    boost::sregex_token_iterator i(S.begin(), S.end(), boost::regex("\\s+"),
-                                   -1);
-    boost::sregex_token_iterator iend;
+    static const std::regex sep("\\s+");
+    std::sregex_token_iterator i(S.begin(), S.end(), sep, -1);
+    std::sregex_token_iterator iend;
     blitz::Array<T, 1> res(std::distance(i, iend));
     if(i == iend || *i == "") // Handle special case of an empty list
       return res;
@@ -254,9 +254,9 @@ public:
   std::vector<std::vector<T>> parse_string(const std::string& S) const
   {
     std::vector<std::vector<T>> res;
-    boost::sregex_token_iterator i(S.begin(), S.end(), boost::regex("\\n+\\s*"),
-                                   -1);
-    boost::sregex_token_iterator iend;
+    static const std::regex sep("\\n+\\s*");
+    std::sregex_token_iterator i(S.begin(), S.end(), sep, -1);
+    std::sregex_token_iterator iend;
     if(i == iend || *i == "") // Handle special case of an empty list
       return res;
     for(; i != iend; ++i) {

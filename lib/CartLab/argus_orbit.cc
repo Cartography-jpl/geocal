@@ -7,7 +7,7 @@
 #include <fstream>
 #include <sstream>
 #include <vector>
-#include <boost/regex.hpp>
+#include <regex>
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/foreach.hpp>
@@ -260,14 +260,14 @@ void ArgusOrbit::init(const std::string& Fname)
     }
     std::string fname = ln_s[0];
     // cam_index is a name line "CAM01"
-    boost::smatch m;
-    if(!boost::regex_match(ln_s[1], m, boost::regex("\\D*(\\d+).*"))) {
+    std::smatch m;
+    if(!std::regex_match(ln_s[1], m, std::regex("\\D*(\\d+).*"))) {
       Exception e;
       e << "Trouble reading the ArgusOrbit file " << Fname << " at line number "
         << ln_n << ", trouble parsing camera name";
       throw e;
     }
-    int cam_index = boost::lexical_cast<int>(m[1]);
+    int cam_index = boost::lexical_cast<int>(m[1].str());
     double toffset = boost::lexical_cast<double>(ln_s[2]);
     Geodetic pos(boost::lexical_cast<double>(ln_s[3]),
                  boost::lexical_cast<double>(ln_s[4]),

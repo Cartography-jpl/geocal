@@ -151,7 +151,7 @@ def test_ground_mask_image():
 
 
 def test_image_mask_image_methods():
-    zero = geocal.ImageMaskImage(MemoryRasterImage(10, 10))
+    zero = geocal.ImageMaskImage(MemoryRasterImage(10, 10, 0))
     assert zero.mask(2, 2)
     assert zero.area_any_masked(0, 0, 5, 5)
     # Base class entry points

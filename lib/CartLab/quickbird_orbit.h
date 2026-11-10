@@ -6,7 +6,7 @@
 #include <vector>
 #include <boost/array.hpp>
 #include <fstream>
-#include <boost/regex.hpp>
+#include <regex>
 #include <boost/foreach.hpp>
 #include <boost/math/quaternion.hpp>
 
@@ -35,19 +35,19 @@ public:
     std::string buf = "";
     bool p1 = false, p2 = false, p3 = false;
     while(buf.find("List") == std::string::npos) {
-      boost::smatch m;
-      if(boost::regex_match(buf, m,
-                            boost::regex("startTime\\s*=\\s*([^ ]+)\\s*;"))) {
+      std::smatch m;
+      if(std::regex_match(buf, m,
+                          std::regex("startTime\\s*=\\s*([^ ]+)\\s*;"))) {
         p1 = true;
         stime = Time::parse_time(m[1]);
       }
-      if(boost::regex_match(buf, m,
-                            boost::regex("numPoints\\s*=\\s*(\\d+)\\s*;"))) {
+      if(std::regex_match(buf, m,
+                          std::regex("numPoints\\s*=\\s*(\\d+)\\s*;"))) {
         p2 = true;
         d.resize(atoi(m[1].str().c_str()));
       }
-      if(boost::regex_match(
-             buf, m, boost::regex("timeInterval\\s*=\\s*([\\d\\.]+)\\s*;"))) {
+      if(std::regex_match(
+             buf, m, std::regex("timeInterval\\s*=\\s*([\\d\\.]+)\\s*;"))) {
         p3 = true;
         tspace = atof(m[1].str().c_str());
       }

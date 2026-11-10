@@ -7,6 +7,8 @@ import time
 from contextlib import contextmanager
 import glob
 import sys
+import re
+from math import floor, ceil
 
 version = "October 29, 2013"
 usage='''Usage:

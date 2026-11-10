@@ -17,3 +17,19 @@ environments, see [afids conda package](https://github.com/Cartography-jpl/afids
 
 You should already have [pixi installed](https://pixi.sh/latest/#installation), the makefile
 assumes this is available.
+
+## Other environments
+
+`linux/` (and `osx/`) is the default development environment. The others are for
+regular check builds (see Phase 0 of `claude_documents/cpp_modernization_and_library_plan.md`).
+Each is the default manifest with the changes marked `CHANGED` in its `pixi.toml`; if you
+change `linux/pixi.toml`, carry the change over.
+
+| Directory | Purpose | Locked |
+|---|---|---|
+| `gcc14/` | The minimums: gcc 14, Boost 1.84, python 3.13 | yes |
+| `newest/` | The canary: gcc 16 and the newest packages the afids packages allow. A failure here is a finding to record, not a broken tree. (As of 2026-11-10 the afids packages hold Boost at 1.84 and python at 3.13, so only the compiler is newer.) | no, on purpose |
+
+Create one with `make create-env ENV_NAME=gcc14` (the environment and build directory is
+`../../geocal-build/build-gcc14`), and refresh the canary with `make update-env ENV_NAME=newest`
+before each use. Then configure in that directory as for the default environment.

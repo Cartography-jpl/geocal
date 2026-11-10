@@ -13,9 +13,19 @@
 PIXI_LOCKED=yes
 
 mkfile_dir := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+# Which environment: empty for the default development environment
+# (linux/ or osx/), or the name of another directory here (gcc14 for the
+# minimums build, newest for the canary; see README.md).
+# ---------------------------------------------------------------------------
+ENV_NAME=
+
 # Location of environment we create
 # ---------------------------------------------------------------------------
+ifeq '$(ENV_NAME)' ''
 ENV_DIR=$(abspath $(mkfile_dir)../../geocal-build/build-pixi)
+else
+ENV_DIR=$(abspath $(mkfile_dir)../../geocal-build/build-$(ENV_NAME))
+endif
 
 # Location of afids conda packages (you can check this out from
 # git@github.jpl.nasa.gov:Cartography/afids-conda-package.git
@@ -55,10 +65,18 @@ ISISDATA=/opt/afids/data/isisdata
 
 OS := $(shell uname -s)
 
-ifeq ($(OS),Darwin)
+ifneq '$(ENV_NAME)' ''
+  PIXI_LOCK_DIR:=$(mkfile_dir)/$(ENV_NAME)
+else ifeq ($(OS),Darwin)
   PIXI_LOCK_DIR:=$(mkfile_dir)/osx
 else
   PIXI_LOCK_DIR:=$(mkfile_dir)/linux
+endif
+
+# The canary has no lock file, on purpose: it always gets the newest
+# packages ("make update-env ENV_NAME=newest" before each use).
+ifeq '$(ENV_NAME)' 'newest'
+  PIXI_LOCKED=no
 endif
 
 $(ENV_DIR)/pixi.toml: $(PIXI_LOCK_DIR)/pixi.toml

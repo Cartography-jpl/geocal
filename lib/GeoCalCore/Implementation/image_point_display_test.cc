@@ -162,8 +162,11 @@ BOOST_AUTO_TEST_CASE(color_table, *boost::unit_test::expected_failures(1))
 {
   ImagePointDisplay id(mem_name(), "MEM", 30, 40, GDT_Byte);
   const GDALColorTable* ct = id.raster_band().GetColorTable();
-  BOOST_REQUIRE(ct != 0);
-  BOOST_CHECK_EQUAL(ct->GetColorEntry(1)->c3, 255);
+  // BOOST_CHECK, not BOOST_REQUIRE: Boost counts a test case that aborts
+  // as failed, even with expected_failures.
+  BOOST_CHECK(ct != 0);
+  if(ct)
+    BOOST_CHECK_EQUAL(ct->GetColorEntry(1)->c3, 255);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -1688,6 +1688,32 @@ bindings exist:
 * Reassess `std::mdspan` (gcc 16 minimum). (`std::stacktrace` moved to Phase 1
   item 6, 2026-11-09.)
 
+### Phase 8: C++ multithreading (added 2026-11-09)
+A separate step after all the other phases, including the review passes.
+It touches much of the same code as the earlier phases (`shared_ptr`,
+bindings, serialization, `DirChange`, FFTW, libsdbx), so the detailed plan is
+deliberately deferred until then, rather than chasing those changes while
+they happen. The evaluation, `claude_documents/cpp_threading_evaluation.md`,
+has the scope (about 4–5 weeks of infrastructure, then 1–3 days per
+algorithm) and the approach agreed so far:
+* Thread safety is **opt-in, by exact class** (a subclass doesn't inherit
+  a parent's marking, so downstream and python director subclasses are never
+  assumed safe), with three levels (not thread safe / copyable / thread
+  safe), combined over composite objects (evaluation §3.6).
+* The internal tile caches (`TiledFile`, `RasterMultifile`, `CalcRaster`)
+  get one cache per thread, with a lock only around the file read on a miss.
+  This makes DEMs, datums and read only images shareable (§3.7–3.8).
+* Process wide state (statics, SPICE behind one lock) and the lazy caches on
+  the orbit/camera/map path are fixed first (§3.1–3.3).
+
+When starting it: redo the evaluation's search for `mutable` members,
+statics and library calls against the code as it is then, and check which of
+its prerequisites earlier phases already handled (the "Thread safety:"
+comments from Phase 1 item 10, per thread archive base directory instead of
+`DirChange`, pocketfft, the Boost.Geometry R-tree, a sanitizer build that
+can do TSan). Until then, avoid adding new non-const statics or unlocked
+`mutable` caches, so the list doesn't grow.
+
 ### Review passes (added 2026-11-07)
 A fresh code review, by someone (or a session) that didn't write the code,
 then a fix plan, before moving on. The skeleton needed three after its phases

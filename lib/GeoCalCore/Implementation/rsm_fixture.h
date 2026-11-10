@@ -5,6 +5,7 @@
 #include "rpc_image_ground_connection.h"
 #include "coordinate_converter.h"
 #include "memory_raster_image.h"
+#include "constant_raster_image.h"
 #include "simple_dem.h"
 #include "rsm.h"
 #include "rsm_rational_polynomial.h"
@@ -23,9 +24,13 @@ public:
     rp_from_rpc =
         boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3);
     rp_from_rpc->set_rpc_coeff(rpc);
-    boost::shared_ptr<MemoryRasterImage> image =
-        boost::make_shared<MemoryRasterImage>(rpc.line_offset * 2,
-                                              rpc.sample_offset * 2, 0);
+    // The image only gives the igc its size. A ConstantRasterImage
+    // doesn't hold any data; a MemoryRasterImage of this size is about
+    // 630 MB, which every test case using this fixture used to allocate
+    // and fill (half of the C++ test time, mostly page faults).
+    boost::shared_ptr<RasterImage> image =
+        boost::make_shared<ConstantRasterImage>(rpc.line_offset * 2,
+                                                rpc.sample_offset * 2, 0);
     igc = boost::make_shared<RpcImageGroundConnection>(
         rpc, boost::make_shared<SimpleDem>(), image);
     cconv = boost::make_shared<GeodeticConverter>();

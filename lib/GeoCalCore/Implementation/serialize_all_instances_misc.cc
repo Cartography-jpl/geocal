@@ -168,9 +168,6 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
         return boost::make_shared<WorldView2CloudMask>(mb, 2, 50.0, 0.1);
       },
       check_raster);
-  // The helper class that WorldView2CloudMask holds isn't registered
-  t.back().known_round_trip_failure =
-      "WorldView2CloudMaskHelper isn't registered for serialization";
   add_object<VicarCartLabMultifileSetup>(
       t, "VicarCartLabMultifileSetup",
       []() {

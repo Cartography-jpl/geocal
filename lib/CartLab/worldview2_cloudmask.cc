@@ -18,7 +18,10 @@ GEOCAL_IMPLEMENT(WorldView2CloudMask);
 
 // This is the helper class that handles the cloud calculation once we
 // have averaged the data.
+// It needs to be registered for serialization, since WorldView2CloudMask
+// holds it (through MagnifyReplicate) as a RasterImage.
 
+namespace GeoCal {
 class WorldView2CloudMaskHelper : public CalcRaster {
 public:
   WorldView2CloudMaskHelper(const boost::shared_ptr<RasterImage>& Band_1,
@@ -40,10 +43,30 @@ public:
                        (double)WorldView2CloudMask::SHADOW,
                        (double)WorldView2CloudMask::CLEAR));
   }
+protected:
+  WorldView2CloudMaskHelper() {}
 private:
   boost::shared_ptr<RasterImage> band_1, band_8;
   double cloud_threshold, shadow_threshold;
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive& ar, const unsigned int version);
 };
+}
+GEOCAL_EXPORT_KEY(WorldView2CloudMaskHelper);
+
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
+template<class Archive>
+void WorldView2CloudMaskHelper::serialize(Archive& ar,
+                                          const unsigned int version)
+{
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster);
+  ar& GEOCAL_NVP(band_1) & GEOCAL_NVP(band_8) & GEOCAL_NVP(cloud_threshold) &
+      GEOCAL_NVP(shadow_threshold);
+}
+
+GEOCAL_IMPLEMENT(WorldView2CloudMaskHelper);
+#endif
 
 //-----------------------------------------------------------------------
 /// Constructor.

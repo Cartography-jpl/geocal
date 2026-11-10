@@ -21,11 +21,13 @@ from geocal import (
     warp_image,
 )
 
-# AFIDS's gtproj2 (used inside gtwarpxd) reads IbisColumn.data, which the
-# GeoCal 2.0 wrapper doesn't have, so the VICAR run fails in this environment.
-_gtproj2_xfail = pytest.mark.xfail(
-    reason="AFIDS gtproj2 uses IbisColumn.data, not available in GeoCal 2.0",
-    strict=False,
+# The grid warp (nah/nav) produces an image that doesn't match the input at
+# the tie point locations (correlation about 0, no simple shift), while the
+# polynomial warp with the same tie points is right. Found 2026-11-09, after
+# gtproj2 was fixed (it used to fail on IbisColumn.data before getting here).
+_grid_warp_xfail = pytest.mark.xfail(
+    reason="grid warp (nah/nav) output doesn't match the input; polyfit is right",
+    strict=True,
 )
 
 
@@ -63,10 +65,7 @@ def _tpcol(inp, ref):
     return tpcol
 
 
-# While gtproj2 is broken (see _gtproj2_xfail) the output is constant, so
-# corrcoef divides by a zero standard deviation.
-@pytest.mark.filterwarnings("ignore:invalid value encountered in divide:RuntimeWarning")
-@_gtproj2_xfail
+@_grid_warp_xfail
 @require_vicarb
 @require_vicar_gdalplugin
 @require_vicar
@@ -110,7 +109,6 @@ def test_warp_image(isolated_dir, stereo_unit_test_data):
     assert len(grid) > 0
 
 
-@_gtproj2_xfail
 @require_vicarb
 @require_vicar_gdalplugin
 @require_vicar

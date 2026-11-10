@@ -315,7 +315,7 @@ tests should run on both where possible (§6).
 | 4 | Every serializable class round-trips | **Met on frenchpeas** apart from abstract bases and data-dependent classes (§3.10); 5 classes can't serialize (bugs in §8) |
 | 5 | Python package ≥ 80% | **Met** (82.1%) |
 | 6 | Every wrapped class constructed, printed, pickled; ≥ 50% of methods; no module untouched | Methods **met** (69.1%). 361 of 392 classes constructed; 31 not (protected constructors, data). Pickling is tested for every class that supports it; some don't, by bug (§8). 16 modules have no method called (functors, GSL wrappers, data) |
-| 7 | Every program starts; production programs have a real run | `--help` **met** except `tiepoint_to_error` (Python 2; T2). Real runs wait for T2's list (T6) |
+| 7 | Every program starts; production programs have a real run | **Met** on frenchpeas (T6, 2026-11-09) except `abachd`; `mars_generate_rsm`, `pomm_generate_model`, `airmspi_dem` and the MSP cases of `msp_check` are conditional, to check on rifle |
 | 8 | No unconditional skips | 12 left, all maintainer decisions (triage §2: development scripts and "doesn't currently work"), each with a precise reason. The rest are now conditional: interactive tests use the `manual` marker (`--run-manual`), data tests `skipif(not os.path.exists(...))`, and stale skips were removed (`shape_file_test`, `multiprocess_test`, `simultaneous_bundle_adjustment_test`, ...). MSP-only ones not verifiable here are non-strict xfails; check them on rifle |
 | 9 | C++ ≤ 2 min, Python ≤ 10 min | **Met** (1 min 31 s, under 4 min) |
 
@@ -398,7 +398,7 @@ At least one failure-path test per class where there is a natural one (main plan
 `job_database`/`job_handle`, `warp_image`, the reflectance classes). The ISIS, MSP and Mars modules are measured on
 rifle.
 
-**T6. Program tests** (about 1–2 sessions): one real run on small data for each production program from T2.
+**T6. Program tests** (about 1–2 sessions). *Done on frenchpeas 2026-11-09* (§4.1 target 7): one real run on small data for each production program from T2.
 
 **T7. Re-measure and record** (under one session). *Done on frenchpeas 2026-11-09* (§3.10, §4.1, §8); rifle still
 to do. Rerun `script/coverage.sh` on rifle and frenchpeas, check §4, put
@@ -462,14 +462,15 @@ the table below follows.
 | File or test | Decision | Reason |
 |---|---|---|
 | `lib/Mspi/air_mspi_*` | live; accepted untested on frenchpeas, measured on rifle | needs MSPI-Shared |
-| `lib/CartLab/landsat7_*` | live; test with synthetic data if small, else measure on rifle | needs the Landsat 7 mosaic |
-| `lib/CartLab/trex_dem.{h,cc}`, `srtm_dem`, `copernicus_dem`, `mola_dem_file`, `spice_dem`, `did_datum` | SRTM: test with a synthetic tile set (approved); the rest accepted, measured on rifle | need `/raid` or Mars data |
+| `lib/CartLab/landsat7_*` | live; tested with a synthetic tile set (272 KB) | |
+| `lib/CartLab/trex_dem.{h,cc}`, `srtm_dem`, `copernicus_dem`, `mola_dem_file`, `spice_dem`, `did_datum` | SRTM: tested with a synthetic tile set (284 KB); the rest accepted, measured on rifle | need `/raid` or Mars data |
 | `sdp_helper.h` | proposed: accept | needs the EOS SDP toolkit |
 | `swig_rules/lib/python_lib_init.h` and the other Python-only headers | proposed: accept (C++ tests alone) | run only from Python (82.8% with it); replaced by nanobind in Phase 6 |
 | `lib/Msp/igc_msp.{h,cc}`, `igc_msp_test.cc` | proposed: delete | not built; replaced by `igc_msp.py` |
 | `paint_class` | removed (f6c06e16) | no users |
-| `worldview2_cloudmask`, `image_point_display` | keep; test | maintainer decision |
-| `python/bin/tiepoint_to_error` | production: port to Python 3 | Python 2 (SyntaxError) |
+| `worldview2_cloudmask`, `image_point_display` | kept; tested | maintainer decision |
+| `python/bin/tiepoint_to_error` | production: ported to Python 3, tested | |
+| `python/bin/abachd` | no real-run test | needs WorldView NITF with IMD, SRTM and AFIDS `accck` |
 | `findepend.py`, `gen_geneplot_cmd.py` | removed (f6c06e16) | developer scripts |
 | Remaining unconditional Python skips | maintainer decides | dev scripts and "doesn't currently work" groups, triage §2 |
 
@@ -528,6 +529,9 @@ reminder to turn it into a normal test. Details and line numbers: `test_expansio
   `RsmPolynomial.set_rpc_coeff`; `Geodetic360.longitude`; `number_file_read`/`number_tile` missing on some rasters;
   `BlitzArray_*_5..8` constructors; about a dozen opaque return types (list in the notes).
 * Python: `air_mspi_igc.py` `view_azimuth` bilinear weights swapped; `shape_file.py` dead `.shp` check.
+* Found in the T2 follow-up: `warp_image` grid warp (`nah`/`nav`) output doesn't match the input
+  (`warp_image_test::test_warp_image`); `ImagePointDisplay::initialize` never called (`image_point_display/color_table`);
+  `SrtmDem` deserialization reads `ELEV_ROOT`.
 
 ## 9. Relation to the rest of the plan
 

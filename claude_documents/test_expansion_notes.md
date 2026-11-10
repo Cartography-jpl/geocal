@@ -310,3 +310,30 @@ mars_glas (3, Mars kernels), problem_rsm (2, MSP), ray_caster_resampler (/bigdat
 (CIB1_ROOT), world_view2_reflectance test_nitf, tie_point_collect test_fm (/data/geocal_test_data, 2 min).
 Coordinator: fixed flaky swig_misc_methods2_test::test_ground_mask_image (uninitialized MemoryRasterImage).
 Python suite 2,020 passed, 349 skipped, 21 xfailed, 2m48s.
+
+## T2 decisions follow-up (2026-11-09): progs-a, progs-b, cpp-data (merged)
+Removed PaintClass, findepend.py, gen_geneplot_cmd.py (f6c06e16). `make install` doesn't remove a deleted SWIG
+module's installed `geocal_swig/<module>.py`, which then breaks `import geocal`; deleted by hand in the env.
+progs-a (T6): real-run tests in tests/bintest for igc_project, igc_raycast_project, igc_to_rpc, rsm_project,
+rsm_tiepoint, rsm_improve, tp_show, tpcol_to_table, tiepoint_to_error (ported to Python 3), shelve_show,
+shelve_job_run, job_database_check_and_run, surface_image_project, pan_to_ms_igc, height_to_color, gdal_to_erdas,
+nitfinfo, convert_reflectance; helper tests/fixtures/run_bin_program.py (runs programs from the source tree, puts
+wrappers for every program first on PATH). Fixed surface_image_project (--cover-image with --scale), pan_to_ms_igc
+(final index), height_to_color (np.int), convert_reflectance (RuntimeException).
+progs-b (T6): tests for ocean tile programs, doughnut_diff, create_kernel_json, boost_spice_kernel_list, gtproj2,
+rpcorrsmfwd, mars_import_vicar, mars_nest (long), dem_generate, msp_check; output checks added to shelve_dem,
+shelve_image, write_image; undefined_names_test.py (ruff F821 on programs). Fixed gtproj2 (IbisColumn.data, z index
+0), rpcorrsmfwd (RSM), abachd and airmspi_dem imports. Conditional, unverified here (rifle): mars_generate_rsm,
+pomm_generate_model, airmspi_dem, msp_check MSP cases. shelve_airmspi_igc xfail (AirMspiIgc pickle). abachd has no
+run test (needs WorldView NITF with IMD, SRTM, AFIDS accck). Not fixed: tests/unit/isis_to_igc_test.py:159 Path +
+str (unreachable behind `if True:`).
+After the gtproj2 fix, warp_image_test::test_warp_image_polyfit passes; test_warp_image (grid warp, nah/nav) runs
+but its output doesn't match the input (correlation ~0, no shift) -- new bug, strict xfail.
+cpp-data: synthetic SRTM (unit_test_data/srtm_synthetic, 284 KB) and Landsat 7 (landsat7_synthetic, 272 KB) tile
+sets with generators (partial tiles: the multifile classes only use the name and the ULC); tests for SrtmDem,
+SrtmDemData, SrtmLwmData, Landsat7Global, Landsat7Panchromatic, Srtm90mDem vs GdalDem, WorldView2CloudMask,
+ImagePointDisplay; their serialization table entries now run. Fixed WorldView2CloudMask serialization (helper and
+MagnifyReplicate registered), ImagePointDisplay sample 0. Not fixed: ImagePointDisplay::initialize never called
+(color table never set; expected failure color_table); SrtmDem load needs ELEV_ROOT (default constructor reads it);
+WorldView2CloudMask::calc Lstart >= number_line()-1 possibly off by one (untested).
+Suites: C++ 32 expected failures, all pass; Python 2130 passed, 358 skipped, 21 xfailed, 5m09s at -n 10 (loaded).

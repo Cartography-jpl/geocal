@@ -142,6 +142,11 @@ scripts `bin/findepend.py` and `bin/gen_geneplot_cmd.py` were removed.
   IGC collection used `<orignal_index>` for the final collection instead of
   `<final_index>`; `height_to_color` used `np.int`, which numpy removed;
   `convert_reflectance` raised an undefined `RuntimeException`.
+- More program fixes from the Phase T program tests: `gtproj2` (used by AFIDS
+  `gtwarpxd`) read `IbisColumn.data`, which the 2.0 wrapper doesn't have, so it
+  failed on every run, and treated a z column at index 0 as absent;
+  `rpcorrsmfwd` failed for an RSM (`Rsm.image_coordinate` returns the image
+  coordinate and a flag); `abachd` and `airmspi_dem` were missing imports.
 - Added `--enable-python-editable-mode` to configure (and
   `PYTHON_EDITABLE_MODE=t` for make) to install the pure python code as an
   editable pip install.
@@ -306,6 +311,9 @@ scripts `bin/findepend.py` and `bin/gen_geneplot_cmd.py` were removed.
   backend. The fallback also used `matplotlib.use(warn=...)`, which
   matplotlib no longer accepts.
 - Bug fixes found by the Phase T test expansion (each has a unit test):
+  - `WorldView2CloudMask` can be serialized (its helper class and
+    `MagnifyReplicate` weren't registered).
+  - `ImagePointDisplay::image_point` never drew in sample 0.
   - `Ipi.image_coordinate_extended` (and the `_with_derivative` versions)
     was one line off for points outside the time table: it extrapolated
     from the padded `min_time`/`max_time` instead of the first and last

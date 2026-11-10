@@ -313,7 +313,7 @@ def test_mspi_sba():
         tpcol = TiePointCollection([tp for tp in tpcol_original if not tp.is_gcp])
         tpcol.extend([tp for tp in tpcol_old if tp.is_gcp])
     if False:
-        tpcol = read_shelve("play_data.db:tpsim")
+        tpcol = read_shelve("play_data_tpsim.xml")
     tpcol = TiePointCollection([tp for tp in tpcol_original if tp.id not in (12, 13)])
     # tpcol_original.write_old_mspi_format("old_mspi_tp")
     # tpcol = TiePointCollection([tp for tp in tpcol_original if tp.is_gcp])
@@ -361,7 +361,7 @@ def test_mspi_sba():
                     4, tp.image_location[4][0]
                 )
                 tpsim.append(tp)
-        write_shelve("play_data.db:tpsim", tpsim)
+        write_shelve("play_data_tpsim.xml", tpsim)
 
 
 @require_mspi_sba_data

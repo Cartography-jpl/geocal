@@ -1,0 +1,165 @@
+#!/bin/bash
+# Run the whole check list over one or more configured build directories:
+#
+#   script/check_all.sh [-j N] [--clean] [--cxx-only] [--update-baseline] DIR[@MANIFEST] ...
+#
+# For each DIR: build ("make all"), "make check" ("make geocal-check" with
+# --cxx-only, which builds and runs only the C++ library and its tests, for
+# the --without-boost-serialization build), and "make golden-check" once
+# the build has that target. Then, once, in the first DIR: "make
+# format-check" and "make lint" (make lint reads the compile commands of a
+# gcc build, so put a gcc build first). Prints a summary table and exits
+# non-zero if anything failed. Logs are in each DIR, check_all_<step>.log.
+#
+# Warnings and lint findings aren't zero tolerance yet: geocal has about
+# 2,000 clang-tidy findings and some third party header warnings, which
+# Phase 1 of claude_documents/cpp_modernization_and_library_plan.md
+# removes. So each is compared with a baseline in script/check_all_baseline/
+# (<DIR basename>_warnings.txt, lint.txt; see script/compare_findings.py),
+# and only new ones fail. --update-baseline writes the baselines from this
+# run instead. The warning check only sees what is compiled in this run:
+# use --clean ("make clean" first) for a full check, and always when
+# updating the baseline.
+#
+# DIR@MANIFEST runs make in DIR through "pixi run --manifest-path MANIFEST"
+# (for build directories that each have their own pixi environment, e.g.
+# ../geocal-build/build-gcc14@../geocal-build/build-gcc14); a plain DIR
+# runs make in the current environment.
+#
+# build-gcc14 is the minimums build (gcc 14, Boost 1.84, python 3.13) and
+# build-newest the canary (env/newest, unlocked): a failure in the canary is
+# a finding to look at and record, not a broken tree. Update its environment
+# (make -C env update-env ENV_NAME=newest) before each run.
+set -u
+jobs=12
+clean=no
+cxx_only=no
+update=no
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -j) jobs=$2; shift 2 ;;
+    --clean) clean=yes; shift ;;
+    --cxx-only) cxx_only=yes; shift ;;
+    --update-baseline) update=yes; shift ;;
+    -*) echo "unknown option $1" >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+if [ $# -eq 0 ]; then
+  sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+fi
+
+srcdir=$(cd "$(dirname "$0")/.." && pwd)
+basedir=$srcdir/script/check_all_baseline
+compare="python3 $srcdir/script/compare_findings.py"
+mkdir -p "$basedir"
+status=0
+summary=()
+
+# run_make DIR MANIFEST LOG make-args...
+run_make() {
+  local dir=$1 manifest=$2 log=$3
+  shift 3
+  if [ -n "$manifest" ]; then
+    (cd "$dir" && pixi run --manifest-path "$manifest" make "$@") > "$log" 2>&1
+  else
+    (cd "$dir" && make "$@") > "$log" 2>&1
+  fi
+}
+
+add_summary() {
+  summary+=("$(printf '%-28s %-14s %s' "$1" "$2" "$3")")
+}
+
+# check_findings NAME STEP BASELINE LOG...: compare with (or write) a baseline.
+check_findings() {
+  local name=$1 step=$2 base=$3
+  shift 3
+  local out
+  if [ "$update" = yes ]; then
+    $compare extract "$@" > "$base"
+    add_summary "$name" "$step" "baseline written ($(awk -F'\t' '{s+=$1} END {print s+0}' "$base") findings)"
+  elif [ ! -f "$base" ]; then
+    add_summary "$name" "$step" "FAILED: no baseline $base (use --update-baseline)"
+    status=1
+  elif out=$($compare compare "$base" "$@"); then
+    add_summary "$name" "$step" "ok ($(echo "$out" | tail -1))"
+  else
+    echo "$out" > "${1%/*}/check_all_${step}_new.txt"
+    add_summary "$name" "$step" "FAILED: $(echo "$out" | tail -1) (see ${1%/*}/check_all_${step}_new.txt)"
+    status=1
+  fi
+}
+
+first=
+for arg in "$@"; do
+  dir=${arg%%@*}
+  manifest=
+  [ "$dir" != "$arg" ] && manifest=$(realpath "${arg#*@}")
+  dir=$(realpath "$dir")
+  name=$(basename "$dir")
+  [ -z "$first" ] && first="$dir@$manifest"
+  if [ "$clean" = yes ]; then
+    run_make "$dir" "$manifest" "$dir/check_all_clean.log" clean
+  fi
+  if [ "$cxx_only" = yes ]; then
+    build_target="libgeocal.la"
+    check_target="geocal-check"
+  else
+    build_target="all"
+    check_target="check"
+  fi
+  logs=()
+  for step in build check; do
+    log=$dir/check_all_$step.log
+    if [ $step = build ]; then
+      run_make "$dir" "$manifest" "$log" -j "$jobs" $build_target
+    else
+      run_make "$dir" "$manifest" "$log" -j "$jobs" $check_target
+    fi
+    if [ $? -ne 0 ]; then
+      add_summary "$name" "$step" "FAILED (see $log)"
+      status=1
+    else
+      add_summary "$name" "$step" "ok"
+    fi
+    logs+=("$log")
+  done
+  check_findings "$name" warnings "$basedir/${name}_warnings.txt" "${logs[@]}"
+  if (cd "$dir" && make -n golden-check > /dev/null 2>&1); then
+    log=$dir/check_all_golden.log
+    if run_make "$dir" "$manifest" "$log" golden-check; then
+      add_summary "$name" golden "ok"
+    else
+      add_summary "$name" golden "FAILED (see $log)"
+      status=1
+    fi
+  fi
+done
+
+dir=${first%%@*}
+manifest=${first#*@}
+name=$(basename "$dir")
+log=$dir/check_all_format.log
+if run_make "$dir" "$manifest" "$log" format-check; then
+  add_summary "$name" format "ok"
+else
+  add_summary "$name" format "FAILED (see $log)"
+  status=1
+fi
+# make lint fails on any finding; what counts here is the comparison with
+# the baseline. A lint run that finds nothing to check is a failure.
+log=$dir/check_all_lint.log
+run_make "$dir" "$manifest" "$log" -k lint
+if grep -q "no source files found" "$log"; then
+  add_summary "$name" lint "FAILED (see $log)"
+  status=1
+else
+  check_findings "$name" lint "$basedir/lint.txt" "$log"
+fi
+
+echo
+printf '%-28s %-14s %s\n' "build directory" "step" "result"
+printf '%s\n' "${summary[@]}"
+exit $status

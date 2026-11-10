@@ -9,7 +9,8 @@ table).
 
 ```bash
 cd /ssdata/smyth/geocal-repo
-git checkout develop_2_0 && git pull          # needs the Phase T commits (through 15027a1b or later)
+git checkout develop_2_0
+git pull <frenchpeas> develop_2_0      # rifle pulls from frenchpeas (JPL machines can ssh out, not in)
 ```
 
 The env gained `gcovr` (`env/linux/pixi.toml`). Update the env the usual way for rifle (`make update-env` with the
@@ -46,6 +47,12 @@ On rifle, look for:
   `test_rsm_sample_file_e`, and `geocal_nitf_snip_test.py::test_snip_create`. An XPASS means the xfail should go.
 * **skips** (`-rs`): what still skips on rifle, and why.
 * The known frenchpeas-only `picmtch5` installcheck issue doesn't apply (this runs `pytest` from `python/`).
+
+Also worth a look on rifle, changed on frenchpeas without data to run them (2026-11-09, the `.db` shelve removal):
+`tests/bintest/airmspi_dem_test.py` (now expects `airmspi_dem_out/dem.bin`), and if convenient one run of the VICAR
+procs `pair_ortho.pdf`/`pair_ortho2.pdf` (their `dbfile` parameter became `dbdir`, a directory of `.xml`/`.bin`
+files). `FutureWarning`s about the sqlite shelve in the output should only come from `sqlite_shelf_test.py`,
+`shelve_dir_test.py` and `shelve_igccol_test.py`.
 
 ## 3. Coverage
 

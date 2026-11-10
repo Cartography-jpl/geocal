@@ -1176,15 +1176,21 @@ in short:
    * *Done 2026-11-09:* the tests use `.xml`/`.bin` (`.bin` for images), except
      the tests of the sqlite shelve itself (`sqlite_shelf_test.py`,
      `shelve_igccol_test.py` with `shelve_dir`), and those of the code below.
-   * **Still using `.db` in geocal's own code:** `geocal/parallel_process.py`
-     (writes `<shelve>:job_N`) and `bin/shelve_job_run`, which reads it;
-     `bin/surface_image_project` writes a *list* of images that `bin/tp_show`
-     reads (`.xml`/`.bin` can only hold one `GenericObject`, so a list needs a
-     container, e.g. a `GenericObjectMap`); `bin/airmspi_dem`,
-     `bin/write_image` (torque/parallel path), `bin/abachd`; and the usage
-     text of `igc_to_rpc`, `sba`, `shelve_airmspi_igc`, `shelve_igccol`,
-     `shelve_image`, `shelve_show`, `tiepoint_to_error`, `tp_collect`,
-     `tp_show`, `write_image`.
+   * *Done 2026-11-09 (maintainer accepted the risk to downstream users):*
+     geocal's own code no longer uses `.db`. `parallel_process_image` and
+     `shelve_job_run` (and `write_image`'s torque/gnu-parallel path) use a job
+     directory with one pickle per job, `<dir>/job_N.pkl` (jobs are python
+     `functools.partial` objects, which `.xml`/`.bin` can't hold; env
+     `SHELVE_JOB_DIR`, the old `SHELVE_DATABASE_FILE` still accepted);
+     `surface_image_project` writes a `GenericObjectMap` (keys "0".."n-1") that
+     `tp_show` reads (a plain list from old files still works); `airmspi_dem`,
+     `abachd` and the VICAR procs `pair_ortho.pdf`, `pair_ortho2.pdf` write
+     `.xml`/`.bin` files; usage text and `generate_dem.rst` say `.xml`/`.bin`.
+     The full suite passes with `-W error::FutureWarning`. Left on `.db`: the
+     sqlite shelve itself and its tests, `shelve_dir`, `JobDatabase` (a real
+     sqlite database), and an external data file read by `sba_test.py`. Not
+     testable on frenchpeas: `airmspi_dem` (data), `abachd`, the
+     `pair_ortho*.pdf` procs.
    * Change every use to one `.xml` or `.bin` file per object (a
      `GenericObjectMap` in one file where several objects must share
      identity): `git grep -n -E "SQLiteShelf|\.db[:\"']|:[a-z_]+[\"']\)"`.

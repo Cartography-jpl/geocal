@@ -337,3 +337,11 @@ MagnifyReplicate registered), ImagePointDisplay sample 0. Not fixed: ImagePointD
 (color table never set; expected failure color_table); SrtmDem load needs ELEV_ROOT (default constructor reads it);
 WorldView2CloudMask::calc Lstart >= number_line()-1 possibly off by one (untested).
 Suites: C++ 32 expected failures, all pass; Python 2130 passed, 358 skipped, 21 xfailed, 5m09s at -n 10 (loaded).
+
+## .db shelve removal (2026-11-09, merged)
+Tests converted to .xml/.bin (no-db). Then geocal's own code (no-db2): parallel_process_image/shelve_job_run/
+write_image use a job directory of job_N.pkl pickles (SHELVE_JOB_DIR; old SHELVE_DATABASE_FILE accepted; write_image
+torque array off by one fixed, `-t 0-(N-1)`); surface_image_project writes a GenericObjectMap read by tp_show (lists
+still accepted); airmspi_dem, abachd, pair_ortho*.pdf use .xml/.bin (coordinator removed the procs' `rm -rf &dbdir`).
+Python suite with -W error::FutureWarning: 2136 passed, 358 skipped, 21 xfailed. Not fixed: abachd import_image_ms
+uses `i` after its loop.

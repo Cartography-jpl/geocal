@@ -11,8 +11,8 @@ parm resolution real default=0.5
 parm dbdir string default="scratch"
 body
 let $echo="yes"
-! Remove old data. Ignore any errors here, ok for data to be missing
-ush rm -rf &dbdir || exit 0
+! Remove old output. Ignore any errors here, ok for data to be missing.
+! The shelve files in dbdir are overwritten as they are written.
 ush rm &output1 &output2 || exit 0
 ush mkdir -p &dbdir
 

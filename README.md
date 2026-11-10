@@ -6,6 +6,16 @@ The software is made up of a core C++ library, python wrappers that allows
 the library to be used through python, and a number of support executables. 
 Most programs are written in python.
 
+## Branches
+
+* `develop_2_0`: GeoCal 2.0, under development. Needs C++23 (gcc 14 or
+  newer) and current dependencies, and changes the API (see
+  [RELEASE_NOTES_2.0.md](RELEASE_NOTES_2.0.md)).
+* `maintain_1.28`: GeoCal 1.28, for existing systems that build with C++17
+  (for example gcc 11) and the current dependencies. Bug fixes only; a fix is
+  made on `develop_2_0` first and then ported back.
+* `master`: the latest release.
+
 ## Documentation
 
 There is higher level documentation at [Github GeoCal Documentation](https://github.jpl.nasa.gov/Cartography/GeoCalDocumentation). In particular, there

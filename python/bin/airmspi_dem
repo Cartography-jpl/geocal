@@ -95,7 +95,15 @@ img2_name = os.path.abspath(args.image_2)
 imgnadir_name = os.path.abspath(args.image_nadir)
 
 # Few things that appear often enough that it is worth stashing.
-dbfile = "airmspi_dem.db:"
+def shelf(name):
+    """File name to use for the object with the given name. Objects are in
+    their own file. Image ground connections, tiepoints and the like are
+    small, and are .xml. Everything else (images, DEMs, masks and so on) can
+    be large, and is .bin."""
+    if("igc" in name or "tpcol" in name or "map_info" in name):
+        return name + ".xml"
+    return name + ".bin"
+
 nproc = "--number-process=%d" % args.number_process
 
 @contextmanager
@@ -123,55 +131,55 @@ os.chdir(args.output_dir)
 # 2. Create initial ImageGroundConnections. These are slow, because they
 # are implemented in python
 with timing("Initial ImageGroundConnections"):
-    if track_dependency(dbfile + "igc1_slow", img1_name):
+    if track_dependency(shelf("igc1_slow"), img1_name):
         subprocess.check_call(["shelve_airmspi_igc", 
                                "--data-field=%s" % args.data_field,
                                "--data-scale=%f" % float(args.data_scale),
                                "--group-name=%s" % args.group_name,
-                               img1_name, "Image 1", dbfile + "igc1_slow"])
-    if track_dependency(dbfile + "igc2_slow", img2_name):
+                               img1_name, "Image 1", shelf("igc1_slow")])
+    if track_dependency(shelf("igc2_slow"), img2_name):
         subprocess.check_call(["shelve_airmspi_igc", 
                                "--data-field=%s" % args.data_field,
                                "--data-scale=%f" % float(args.data_scale),
                                "--group-name=%s" % args.group_name,
-                               img2_name, "Image 2", dbfile + "igc2_slow"])
-    if track_dependency(dbfile + "igc_nadir_slow", imgnadir_name):
+                               img2_name, "Image 2", shelf("igc2_slow")])
+    if track_dependency(shelf("igc_nadir_slow"), imgnadir_name):
         subprocess.check_call(["shelve_airmspi_igc", 
                                "--data-field=%s" % args.data_field,
                                "--data-scale=%f" % float(args.data_scale),
                                "--group-name=%s" % args.group_name,
                                imgnadir_name, 
-                               "Nadir Image", dbfile + "igc_nadir_slow"])
+                               "Nadir Image", shelf("igc_nadir_slow")])
 
 # 3. Create RPC approximations
 with timing("RPC approximations"):
-    if track_dependency(dbfile + "igc1", dbfile + "igc1_slow"):
+    if track_dependency(shelf("igc1"), shelf("igc1_slow")):
         subprocess.check_call(["igc_to_rpc", "--rpc-line-fit=0", 
                                "--rpc-sample-fit=0",
-                               dbfile + "igc1_slow", dbfile + "igc1"])
-    if track_dependency(dbfile + "igc2", dbfile + "igc2_slow"):
+                               shelf("igc1_slow"), shelf("igc1")])
+    if track_dependency(shelf("igc2"), shelf("igc2_slow")):
         subprocess.check_call(["igc_to_rpc", "--rpc-line-fit=0", 
                                "--rpc-sample-fit=0",
-                           dbfile + "igc2_slow", dbfile + "igc2"])
-    if track_dependency(dbfile + "igc_nadir", dbfile + "igc_nadir_slow"):
+                           shelf("igc2_slow"), shelf("igc2")])
+    if track_dependency(shelf("igc_nadir"), shelf("igc_nadir_slow")):
         subprocess.check_call(["igc_to_rpc", 
-                               dbfile + "igc_nadir_slow", dbfile + "igc_nadir"])
+                               shelf("igc_nadir_slow"), shelf("igc_nadir")])
 
 # 4. Put into IgcCollection
 with timing("IgcCollection"):
-    if track_dependency(dbfile + "igc_initial", dbfile + "igc1",
-                        dbfile + "igc2", dbfile + "igc_nadir"):
+    if track_dependency(shelf("igc_initial"), shelf("igc1"),
+                        shelf("igc2"), shelf("igc_nadir")):
         subprocess.check_call(["shelve_igccol", "--from-shelve",
-                               dbfile + "igc_initial", 
-                               dbfile + "igc1", dbfile + "igc_nadir",
-                               dbfile + "igc2"])
+                               shelf("igc_initial"), 
+                               shelf("igc1"), shelf("igc_nadir"),
+                               shelf("igc2")])
 
 # 5. Collect tiepoints
 if(args.sba):
     with timing("Collect tiepoints"):
-        if track_dependency(dbfile + "tpcol", dbfile + "igc_initial"):
+        if track_dependency(shelf("tpcol"), shelf("igc_initial")):
             cmd = ["tp_collect", "--max-ground-sigma=300",
-                   dbfile + "igc_initial", dbfile + "tpcol"]
+                   shelf("igc_initial"), shelf("tpcol")]
             if(args.avg_level > 0):
                 cmd.append("--avg-level=%d" % args.avg_level)
             subprocess.check_call(cmd)
@@ -182,57 +190,57 @@ if(args.sba):
 # it to almost 0
 if(args.sba):
     with timing("SBA"):
-        cmd = ["sba","--dem-sigma=10000", dbfile + "igc_initial", dbfile + "tpcol",
-               dbfile + "igc_sba", dbfile + "tpcol_sba"]
+        cmd = ["sba","--dem-sigma=10000", shelf("igc_initial"), shelf("tpcol"),
+               shelf("igc_sba"), shelf("tpcol_sba")]
         if(args.verbose):
             cmd.append("--verbose")
-        if track_dependency(dbfile + "igc_sba", dbfile + "tpcol",
-                            dbfile + "igc_initial"):
+        if track_dependency(shelf("igc_sba"), shelf("tpcol"),
+                            shelf("igc_initial")):
             subprocess.check_call(cmd)
-        igc_to_use = dbfile + "igc_sba"
+        igc_to_use = shelf("igc_sba")
 else:
-    igc_to_use = dbfile + "igc_initial"
+    igc_to_use = shelf("igc_initial")
 
 # 7. Project to surface. Note parallel writing doesn't work here, there
 # is a bug we haven't tracked down yet in using HDF/GDAL files as input
 # for parallel runs.
 with timing("Project to surface"):
-    if track_dependency(dbfile + "surface_1", igc_to_use):
+    if track_dependency(shelf("surface_1"), igc_to_use):
         subprocess.check_call(["igc_project", "--grid-spacing=10",
                                "--resolution=10", igc_to_use,
-                               str(img1_index), dbfile + "surface_1_init"])
-        subprocess.check_call(["write_image", dbfile + "surface_1_init",
+                               str(img1_index), shelf("surface_1_init")])
+        subprocess.check_call(["write_image", shelf("surface_1_init"),
                               "img1_surf.img"])
         subprocess.check_call(["shelve_image", "img1_surf.img", 
-                               dbfile + "surface_1"])
-    if track_dependency(dbfile + "surface_2", dbfile + "surface_1",
+                               shelf("surface_1")])
+    if track_dependency(shelf("surface_2"), shelf("surface_1"),
                         igc_to_use):
         subprocess.check_call(["igc_project", "--grid-spacing=10",
-                               "--map-info=" + dbfile + "surface_1", 
+                               "--map-info=" + shelf("surface_1"), 
                                igc_to_use,
-                               str(img2_index), dbfile + "surface_2_init"])
-        subprocess.check_call(["write_image", dbfile + "surface_2_init",
+                               str(img2_index), shelf("surface_2_init")])
+        subprocess.check_call(["write_image", shelf("surface_2_init"),
                               "img2_surf.img"])
         subprocess.check_call(["shelve_image", "img2_surf.img", 
-                               dbfile + "surface_2"])
+                               shelf("surface_2")])
 
 # 8. Generate DEM
 with timing("Generate DEM"):
-    if track_dependency(dbfile + "dem", igc_to_use, 
-                        dbfile + "surface_1",
-                        dbfile + "surface_2"):
+    if track_dependency(shelf("dem"), igc_to_use, 
+                        shelf("surface_1"),
+                        shelf("surface_2")):
         cmd = ["dem_generate", "--resolution=%f" % dem_resolution,
                "--max-distance-good-point=%f" % args.max_distance_good_point,
                "--interpolation-method=%s" % args.interpolation_method,
                "--airmspi-image-match",
-               igc_to_use, dbfile + "surface_1",
-               dbfile + "surface_2", str(img1_index), str(img2_index),
-               dbfile + "dem_init"]
+               igc_to_use, shelf("surface_1"),
+               shelf("surface_2"), str(img1_index), str(img2_index),
+               shelf("dem_init")]
         if(average_factor > 1):
             cmd.append("--average=%d" % average_factor)
         subprocess.check_call(cmd)
         cmd = ["write_image", "--vicar-type=DOUB", "--no-data-value=-9999",
-               nproc, dbfile + "dem_init",
+               nproc, shelf("dem_init"),
                "dem_generated_%dm_nofill.img" % dem_resolution,
                "dem_generated_%dm.img" % dem_resolution]
         if(args.verbose):
@@ -241,7 +249,7 @@ with timing("Generate DEM"):
         subprocess.check_call(["shelve_dem", 
                                "--outside-dem-not-error",
                                "dem_generated_%dm.img" % dem_resolution,
-                               dbfile + "dem"])
+                               shelf("dem")])
 # 9. Convert to tiff
 subprocess.check_call(["gdal_translate", "-q",
                        "dem_generated_%dm.img" % dem_resolution,
@@ -257,7 +265,7 @@ subprocess.check_call(["gdal_translate", "-q",
 f = geocal.VicarLiteRasterImage("dem_generated_%dm.img" % dem_resolution)
 fv = int(float(f.file.label_string("NODATA")))
 gmask = geocal.GroundMaskImage(f, fv, True)
-geocal.write_shelve(dbfile + "dem_mask", gmask)
+geocal.write_shelve(shelf("dem_mask"), gmask)
 gmask = None
 f = None
 # Determine map info that covers everything
@@ -266,7 +274,7 @@ h = np.median(d[d > -9999])
 dm = geocal.SimpleDem(float(h))
 mi = cib01_mapinfo(desired_resolution = 10.0)
 igc = geocal.read_shelve(igc_to_use)
-igc_initial = geocal.read_shelve(dbfile + "igc_initial")
+igc_initial = geocal.read_shelve(shelf("igc_initial"))
 igc0 = igc.image_ground_connection(0)
 igc0.dem = dm
 mi = igc0.cover(mi)
@@ -275,54 +283,54 @@ for i in range(3):
     igct = igc.image_ground_connection(i)
     igct.dem = dm
     mi = mi.map_union(igct.cover(mi))
-geocal.write_shelve(dbfile + "final_map_info", mi)
+geocal.write_shelve(shelf("final_map_info"), mi)
 with timing("Final projection 1"):
     subprocess.check_call(["igc_project", 
-                           "--map-info=" + dbfile + "final_map_info", 
-                           "--dem=" + dbfile + "dem",
-                           "--ground-mask=" + dbfile + "dem_mask",
+                           "--map-info=" + shelf("final_map_info"), 
+                           "--dem=" + shelf("dem"),
+                           "--ground-mask=" + shelf("dem_mask"),
                            igc_to_use,
-                           "0", dbfile + "surface_1_dem_init"])
-    subprocess.check_call(["write_image", dbfile + "surface_1_dem_init",
+                           "0", shelf("surface_1_dem_init")])
+    subprocess.check_call(["write_image", shelf("surface_1_dem_init"),
                            "img1_dem.img"])
     subprocess.check_call(["shelve_image", "img1_dem.img", 
-                           dbfile + "surface_1_dem"])
+                           shelf("surface_1_dem")])
 with timing("Final projection 2"):
     subprocess.check_call(["igc_project", 
-                           "--map-info=" + dbfile + "final_map_info", 
-                           "--dem=" + dbfile + "dem",
-                           "--ground-mask=" + dbfile + "dem_mask",
+                           "--map-info=" + shelf("final_map_info"), 
+                           "--dem=" + shelf("dem"),
+                           "--ground-mask=" + shelf("dem_mask"),
                            igc_to_use,
-                           "1", dbfile + "surface_n_dem"])
-    subprocess.check_call(["write_image", dbfile + "surface_n_dem",
+                           "1", shelf("surface_n_dem")])
+    subprocess.check_call(["write_image", shelf("surface_n_dem"),
                            "imgnadir_dem.img"])
 with timing("Final projection 3"):
     subprocess.check_call(["igc_project", 
-                           "--map-info=" + dbfile + "final_map_info", 
-                           "--dem=" + dbfile + "dem",
-                           "--ground-mask=" + dbfile + "dem_mask",
+                           "--map-info=" + shelf("final_map_info"), 
+                           "--dem=" + shelf("dem"),
+                           "--ground-mask=" + shelf("dem_mask"),
                            igc_to_use,
-                           "2", dbfile + "surface_2_dem"])
-    subprocess.check_call(["write_image", dbfile + "surface_2_dem",
+                           "2", shelf("surface_2_dem")])
+    subprocess.check_call(["write_image", shelf("surface_2_dem"),
                            "img2_dem.img"])
 with timing("Initial projection 1"):
     subprocess.check_call(["igc_project", 
-                           "--map-info=" + dbfile + "final_map_info", 
-                           dbfile + "igc_initial",
-                           "0", dbfile + "surface_1_initial"])
-    subprocess.check_call(["write_image", dbfile + "surface_1_initial",
+                           "--map-info=" + shelf("final_map_info"), 
+                           shelf("igc_initial"),
+                           "0", shelf("surface_1_initial")])
+    subprocess.check_call(["write_image", shelf("surface_1_initial"),
                            "img1_initial.img"])
 with timing("Initial projection 2"):
     subprocess.check_call(["igc_project", 
-                           "--map-info=" + dbfile + "final_map_info", 
-                           dbfile + "igc_initial",
-                           "1", dbfile + "surface_n_initial"])
-    subprocess.check_call(["write_image", dbfile + "surface_n_initial",
+                           "--map-info=" + shelf("final_map_info"), 
+                           shelf("igc_initial"),
+                           "1", shelf("surface_n_initial")])
+    subprocess.check_call(["write_image", shelf("surface_n_initial"),
                            "imgnadir_initial.img"])
 with timing("Initial projection 3"):
     subprocess.check_call(["igc_project", 
-                           "--map-info=" + dbfile + "final_map_info", 
-                           dbfile + "igc_initial",
-                           "2", dbfile + "surface_2_initial"])
-    subprocess.check_call(["write_image", dbfile + "surface_2_initial",
+                           "--map-info=" + shelf("final_map_info"), 
+                           shelf("igc_initial"),
+                           "2", shelf("surface_2_initial")])
+    subprocess.check_call(["write_image", shelf("surface_2_initial"),
                            "img2_initial.img"])

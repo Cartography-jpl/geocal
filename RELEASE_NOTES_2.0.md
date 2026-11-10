@@ -29,8 +29,7 @@ Affected:
   isn't a `SimpleDem`.
 
 Errors coming from the C++ library through SWIG are still
-`RuntimeError`. In particular, the C++ `IgcMspImp::ground_coordinate_dem`
-has the same `SimpleDem` check, and still raises `RuntimeError`.
+`RuntimeError`.
 
 Code catching `RuntimeError` to handle these cases should catch
 `TypeError` instead. Note that the generic "this point failed" handlers
@@ -131,6 +130,9 @@ fixtures and `require_*` skip markers now live in `python/tests/fixtures/`.
 
 `PaintClass` (C++ and Python) was removed; it had no users. The developer
 scripts `bin/findepend.py` and `bin/gen_geneplot_cmd.py` were removed.
+The old C++ `IgcMsp` (`lib/Msp/igc_msp.{h,cc}`), which wasn't built, was
+removed; the Python `geocal.IgcMsp` (on top of the `msp_swig` wrapper)
+replaced it long ago.
 
 ## Other changes
 

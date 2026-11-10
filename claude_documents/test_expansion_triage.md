@@ -1,7 +1,6 @@
 # Phase T step T2: triage of untested code (proposals, awaiting the maintainer)
 
-**Date:** 2026-11-08. **Status:** maintainer decisions 2026-11-09 (§5); questions 5 and the `igc_msp` C++ delete
-are still open.
+**Date:** 2026-11-08. **Status:** maintainer decisions 2026-11-09 (§5); all questions answered.
 
 Part of `test_expansion_plan.md` (§5 T2, decisions go to its §8). For each C++ file under 30% coverage (C++ tests
 alone, frenchpeas, `script/coverage.sh` 2026-11-08), each unconditional Python skip and each program no test runs,
@@ -90,4 +89,4 @@ Probably development or one-off: `abachd`, `findepend.py`, `gen_geneplot_cmd.py`
 4. Production programs: all of §3's programs, both lists, except `findepend.py` and `gen_geneplot_cmd.py`, which
    were **removed** (f6c06e16). Several are rarely used but kept. So `tiepoint_to_error` gets ported to Python 3, and
    each gets a real run in T6.
-5. Still open: the one-time development tests (§2), and deleting the unbuilt `lib/Msp/igc_msp` C++.
+5. The one-time development tests (§2): **leave in place** (as skips). The unbuilt `lib/Msp/igc_msp` C++: **removed**.

@@ -316,7 +316,7 @@ tests should run on both where possible (§6).
 | 5 | Python package ≥ 80% | **Met** (82.1%) |
 | 6 | Every wrapped class constructed, printed, pickled; ≥ 50% of methods; no module untouched | Methods **met** (69.1%). 361 of 392 classes constructed; 31 not (protected constructors, data). Pickling is tested for every class that supports it; some don't, by bug (§8). 16 modules have no method called (functors, GSL wrappers, data) |
 | 7 | Every program starts; production programs have a real run | **Met** on frenchpeas (T6, 2026-11-09) except `abachd`; `mars_generate_rsm`, `pomm_generate_model`, `airmspi_dem` and the MSP cases of `msp_check` are conditional, to check on rifle |
-| 8 | No unconditional skips | 12 left, all maintainer decisions (triage §2: development scripts and "doesn't currently work"), each with a precise reason. The rest are now conditional: interactive tests use the `manual` marker (`--run-manual`), data tests `skipif(not os.path.exists(...))`, and stale skips were removed (`shape_file_test`, `multiprocess_test`, `simultaneous_bundle_adjustment_test`, ...). MSP-only ones not verifiable here are non-strict xfails; check them on rifle |
+| 8 | No unconditional skips | **Met with accepted exceptions**: 12 left, kept by the maintainer (2026-11-09) (triage §2: development scripts and "doesn't currently work"), each with a precise reason. The rest are now conditional: interactive tests use the `manual` marker (`--run-manual`), data tests `skipif(not os.path.exists(...))`, and stale skips were removed (`shape_file_test`, `multiprocess_test`, `simultaneous_bundle_adjustment_test`, ...). MSP-only ones not verifiable here are non-strict xfails; check them on rifle |
 | 9 | C++ ≤ 2 min, Python ≤ 10 min | **Met** (1 min 31 s, under 4 min) |
 
 The rifle measurement (with MSP, ISIS, `/raid` and the Mars kernels) is still to do; it should raise Mspi, the DEM
@@ -466,13 +466,13 @@ the table below follows.
 | `lib/CartLab/trex_dem.{h,cc}`, `srtm_dem`, `copernicus_dem`, `mola_dem_file`, `spice_dem`, `did_datum` | SRTM: tested with a synthetic tile set (284 KB); the rest accepted, measured on rifle | need `/raid` or Mars data |
 | `sdp_helper.h` | proposed: accept | needs the EOS SDP toolkit |
 | `swig_rules/lib/python_lib_init.h` and the other Python-only headers | proposed: accept (C++ tests alone) | run only from Python (82.8% with it); replaced by nanobind in Phase 6 |
-| `lib/Msp/igc_msp.{h,cc}`, `igc_msp_test.cc` | proposed: delete | not built; replaced by `igc_msp.py` |
+| `lib/Msp/igc_msp.{h,cc}`, `igc_msp_test.cc` | removed | not built; replaced by `igc_msp.py` |
 | `paint_class` | removed (f6c06e16) | no users |
 | `worldview2_cloudmask`, `image_point_display` | kept; tested | maintainer decision |
 | `python/bin/tiepoint_to_error` | production: ported to Python 3, tested | |
 | `python/bin/abachd` | no real-run test | needs WorldView NITF with IMD, SRTM and AFIDS `accck` |
 | `findepend.py`, `gen_geneplot_cmd.py` | removed (f6c06e16) | developer scripts |
-| Remaining unconditional Python skips | maintainer decides | dev scripts and "doesn't currently work" groups, triage §2 |
+| The 12 remaining unconditional Python skips | accepted (maintainer, 2026-11-09) | one-time development scripts and tests needing data at fixed paths; kept for reference |
 
 All library bugs Phase T fixed are listed in `RELEASE_NOTES_2.0.md` ("Bug fixes found by the Phase T test
 expansion"); each has a test that failed before the fix. Details by round are in `test_expansion_notes.md`.

@@ -12,16 +12,16 @@ import geocal
 @pytest.fixture
 def stereo_tpcol(isolated_dir, stereo_unit_test_data):
     make_stereo_shelf(stereo_unit_test_data)
-    dem = geocal.read_shelve("sqlite_shelf.db:dem_initial")
-    igccol = geocal.read_shelve("sqlite_shelf.db:igc")
+    dem = geocal.read_shelve("dem_initial.xml")
+    igccol = geocal.read_shelve("igc.xml")
     tpcol = make_stereo_tpcol(igccol, dem, gcp=(1, 3))
-    geocal.write_shelve("sqlite_shelf.db:tpcol", tpcol)
+    geocal.write_shelve("tpcol.xml", tpcol)
     return tpcol
 
 
 @require_serialize
 def test_tpcol_to_table(stereo_tpcol):
-    run_bin("tpcol_to_table", "sqlite_shelf.db:tpcol", "table.csv")
+    run_bin("tpcol_to_table", "tpcol.xml", "table.csv")
     df = pd.read_csv("table.csv")
     assert len(df) == len(stereo_tpcol)
     assert "Reference Line" not in df.columns
@@ -43,7 +43,7 @@ def test_tpcol_to_table(stereo_tpcol):
 @require_serialize
 def test_tpcol_to_table_ref_image(stereo_tpcol, stereo_unit_test_data):
     ref_fname = stereo_unit_test_data / "nevada_doq_aoi.img"
-    run_bin("tpcol_to_table", "sqlite_shelf.db:tpcol", ref_fname, "table.csv")
+    run_bin("tpcol_to_table", "tpcol.xml", ref_fname, "table.csv")
     df = pd.read_csv("table.csv")
     ref = geocal.VicarLiteRasterImage(str(ref_fname))
     for k, tp in enumerate(stereo_tpcol):
@@ -56,7 +56,7 @@ def test_tpcol_to_table_ref_image(stereo_tpcol, stereo_unit_test_data):
 @pytest.mark.parametrize("ext", ["gz", "bz2", "xz", "zip"])
 def test_tpcol_to_table_compressed(stereo_tpcol, ext):
     """Compression is picked from the file extension"""
-    run_bin("tpcol_to_table", "sqlite_shelf.db:tpcol", f"table.csv.{ext}")
+    run_bin("tpcol_to_table", "tpcol.xml", f"table.csv.{ext}")
     df = pd.read_csv(f"table.csv.{ext}")
     assert len(df) == len(stereo_tpcol)
     assert list(df["ID"]) == [tp.id for tp in stereo_tpcol]
@@ -79,14 +79,14 @@ def test_tpcol_to_table_use_original_image(stereo_tpcol, stereo_unit_test_data):
     orig.write(0, 0, np.zeros((nline, nsamp), dtype=np.int32))
     orig.flush()
     orig = None
-    with open("sqlite_shelf.db:tpcol.aux", "wb") as fh:
+    with open("tpcol.xml.aux", "wb") as fh:
         pickle.dump({"img_res2": str(res2), "img_fixed": "orig.tif"}, fh)
     # The program reads the pickle from args.tpcol + ".aux", i.e., a file
-    # literally named "sqlite_shelf.db:tpcol.aux".
+    # literally named "tpcol.xml.aux".
     run_bin(
         "tpcol_to_table",
         "--use-original-image",
-        "sqlite_shelf.db:tpcol",
+        "tpcol.xml",
         "table.csv",
     )
     df = pd.read_csv("table.csv")

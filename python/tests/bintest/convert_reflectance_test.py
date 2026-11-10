@@ -11,7 +11,7 @@ def dn_image(isolated_dir):
     dn = np.array([[100, 200, 300], [400, 500, 600]], dtype=np.int32)
     img = geocal.MemoryRasterImage(2, 3, 0)
     img.write(0, 0, dn)
-    geocal.write_shelve("sqlite_shelf.db:dn", img)
+    geocal.write_shelve("dn.bin", img)
     return dn
 
 
@@ -21,10 +21,10 @@ def test_convert_reflectance_wv2_pan(dn_image, unit_test_data):
     run_bin(
         "convert_reflectance",
         f"--wv2-pan={imd}",
-        "sqlite_shelf.db:dn",
-        "sqlite_shelf.db:refl",
+        "dn.bin",
+        "refl.bin",
     )
-    refl = geocal.read_shelve("sqlite_shelf.db:refl")
+    refl = geocal.read_shelve("refl.bin")
     res = refl.read_double(0, 0, 2, 3)
     assert res.shape == (2, 3)
     # Reflectance is linear in DN, and should be physically reasonable
@@ -39,8 +39,6 @@ def test_convert_reflectance_wv2_pan(dn_image, unit_test_data):
 
 @require_serialize
 def test_convert_reflectance_no_type(dn_image):
-    r = run_bin(
-        "convert_reflectance", "sqlite_shelf.db:dn", "sqlite_shelf.db:refl", check=False
-    )
+    r = run_bin("convert_reflectance", "dn.bin", "refl.bin", check=False)
     assert r.returncode != 0
     assert "Need to select a image type" in r.stderr

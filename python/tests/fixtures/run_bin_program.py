@@ -79,13 +79,13 @@ def run_bin(name, *args, check=True, timeout=300):
     return r
 
 
-def make_stereo_shelf(stereo_unit_test_data, shelf="sqlite_shelf.db"):
-    """Create a shelf with the Stereo test data DEM as 'dem_initial' and an
-    IgcArray of the 3 images as 'igc'. This is what the shelve_dem and
+def make_stereo_shelf(stereo_unit_test_data):
+    """Create dem_initial.xml with the Stereo test data DEM and igc.xml with an
+    IgcArray of the 3 images. This is what the shelve_dem and
     shelve_igccol programs do (see tp_collect_test), but done in process
     since starting each program takes a few seconds."""
     dem = geocal.VicarLiteDem(str(stereo_unit_test_data / "nevada_elv_aoi.img"), True)
-    geocal.write_shelve(f"{shelf}:dem_initial", dem)
+    geocal.write_shelve("dem_initial.xml", dem)
     igc = geocal.IgcArray(
         [
             geocal.VicarImageGroundConnection(
@@ -94,7 +94,7 @@ def make_stereo_shelf(stereo_unit_test_data, shelf="sqlite_shelf.db"):
             for i in (1, 2, 3)
         ]
     )
-    geocal.write_shelve(f"{shelf}:igc", igc)
+    geocal.write_shelve("igc.xml", igc)
 
 
 def make_stereo_tpcol(

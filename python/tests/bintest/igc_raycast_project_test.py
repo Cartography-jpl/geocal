@@ -59,8 +59,8 @@ def make_map_info(igc):
 def raycast_data(isolated_dir):
     igc = make_igc()
     mi = make_map_info(igc)
-    geocal.write_shelve("sqlite_shelf.db:igc", igc)
-    geocal.write_shelve("sqlite_shelf.db:mi", mi)
+    geocal.write_shelve("igc.xml", igc)
+    geocal.write_shelve("mi.xml", mi)
     return igc, mi
 
 
@@ -92,8 +92,8 @@ def test_igc_raycast_project(raycast_data):
     igc, mi = raycast_data
     run_bin(
         "igc_raycast_project",
-        "--map-info=sqlite_shelf.db:mi",
-        "sqlite_shelf.db:igc",
+        "--map-info=mi.xml",
+        "igc.xml",
         "out.img",
     )
     check_projection("out.img", igc, mi)
@@ -106,14 +106,14 @@ def test_igc_raycast_project_options(raycast_data):
     igc, mi = raycast_data
     run_bin(
         "igc_raycast_project",
-        "--map-info=sqlite_shelf.db:mi",
+        "--map-info=mi.xml",
         "--vicar-type=REAL",
         "--number-sub-line=2",
         "--number-sub-sample=2",
         "--number-process=2",
         "--process-number-line=50",
         "--verbose",
-        "sqlite_shelf.db:igc",
+        "igc.xml",
         "out.img",
     )
     res = check_projection("out.img", igc, mi)
@@ -130,7 +130,7 @@ def test_igc_raycast_project_default_map(raycast_data):
     run_bin(
         "igc_raycast_project",
         "--resolution=200",
-        "sqlite_shelf.db:igc",
+        "igc.xml",
         "out.img",
     )
     out = geocal.VicarLiteRasterImage("out.img")
@@ -152,9 +152,9 @@ def test_igc_raycast_project_default_map(raycast_data):
 def test_igc_raycast_project_bad_type(raycast_data):
     r = run_bin(
         "igc_raycast_project",
-        "--map-info=sqlite_shelf.db:mi",
+        "--map-info=mi.xml",
         "--vicar-type=BOGUS",
-        "sqlite_shelf.db:igc",
+        "igc.xml",
         "out.img",
         check=False,
     )

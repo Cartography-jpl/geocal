@@ -19,7 +19,7 @@ def test_dem_generate(isolated_dir, stereo_unit_test_data):
     # correct the RPC to coregister (same as dem_generate_test.py)
     igc2.rpc.line_offset -= -0.949821385786
     igc2.rpc.sample_offset -= -0.97417620076
-    geocal.write_shelve("s.db:igc", geocal.IgcArray([igc1, igc2]))
+    geocal.write_shelve("igc.xml", geocal.IgcArray([igc1, igc2]))
     subprocess.check_call(
         [
             "shelve_image",
@@ -29,14 +29,14 @@ def test_dem_generate(isolated_dir, stereo_unit_test_data):
             "60",
             "60",
             str(d / "aoi.img"),
-            "s.db:aoi",
+            "aoi.xml",
         ]
     )
     subprocess.check_call(
-        ["dem_generate", "--map-info=s.db:aoi", "s.db:igc", "0", "1", "s.db:dem_out"]
+        ["dem_generate", "--map-info=aoi.xml", "igc.xml", "0", "1", "dem_out.bin"]
     )
-    dem_gen = geocal.read_shelve("s.db:dem_out")
-    mi = geocal.read_shelve("s.db:aoi").map_info
+    dem_gen = geocal.read_shelve("dem_out.bin")
+    mi = geocal.read_shelve("aoi.xml").map_info
     assert dem_gen.number_band == 2
     data = dem_gen.read_double(0, 0, 60, 60)
     assert data.shape == (2, 60, 60)

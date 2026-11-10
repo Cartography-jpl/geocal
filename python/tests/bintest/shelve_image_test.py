@@ -10,8 +10,8 @@ import geocal
 def test_shelve_image(isolated_dir, stereo_unit_test_data):
     """Create simple GDAL based image."""
     fname = str(stereo_unit_test_data / "nevada_doq_aoi.img")
-    subprocess.check_call(["shelve_image", fname, "sqlite_shelf.db:ref_image"])
-    img = geocal.read_shelve("sqlite_shelf.db:ref_image")
+    subprocess.check_call(["shelve_image", fname, "ref_image.bin"])
+    img = geocal.read_shelve("ref_image.bin")
     expect = geocal.GdalRasterImage(fname)
     assert img.number_line == expect.number_line
     assert img.number_sample == expect.number_sample
@@ -33,10 +33,10 @@ def test_shelve_image_subset_scale(isolated_dir, stereo_unit_test_data):
             "40",
             "--scale=2.0",
             fname,
-            "sqlite_shelf.db:sub",
+            "sub.bin",
         ]
     )
-    img = geocal.read_shelve("sqlite_shelf.db:sub")
+    img = geocal.read_shelve("sub.bin")
     assert img.number_line == 30
     assert img.number_sample == 40
     full = geocal.GdalRasterImage(fname).read_all()
@@ -47,8 +47,8 @@ def test_shelve_image_subset_scale(isolated_dir, stereo_unit_test_data):
 def test_shelve_image_average(isolated_dir, stereo_unit_test_data):
     """Average 2x2 pixels."""
     fname = str(stereo_unit_test_data / "nevada_doq_aoi.img")
-    subprocess.check_call(["shelve_image", "--average=2", fname, "sqlite_shelf.db:avg"])
-    img = geocal.read_shelve("sqlite_shelf.db:avg")
+    subprocess.check_call(["shelve_image", "--average=2", fname, "avg.bin"])
+    img = geocal.read_shelve("avg.bin")
     full = geocal.GdalRasterImage(fname).read_all().astype(float)
     nl, ns = img.number_line, img.number_sample
     assert nl == full.shape[0] // 2

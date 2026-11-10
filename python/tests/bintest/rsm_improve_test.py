@@ -16,7 +16,7 @@ def make_improve_data(stereo_unit_test_data, local_rc):
     the RSM puts them."""
     igc0 = make_rsm_image(stereo_unit_test_data, "img1.img", 1, local_rc=local_rc)
     dem = igc0.dem
-    geocal.write_shelve("sqlite_shelf.db:dem", dem)
+    geocal.write_shelve("dem.xml", dem)
     img = geocal.VicarLiteRasterImage("img1.img")
     igc = geocal.RsmImageGroundConnection(img.rsm, dem, img, "RSM Image")
     tpcol = geocal.TiePointCollection()
@@ -64,7 +64,7 @@ def check_improved(igc, dem, tpcol, fname, tol):
 @require_vicar
 def test_rsm_improve(improve_data):
     igc, dem, tpcol = improve_data
-    r = run_bin("rsm_improve", "img1.img", "sqlite_shelf.db:dem", "tp.xml", "out.img")
+    r = run_bin("rsm_improve", "img1.img", "dem.xml", "tp.xml", "out.img")
     assert "Initial data:" in r.stdout
     assert "Improved data:" in r.stdout
     img = check_improved(igc, dem, tpcol, "out.img", 0.01)
@@ -99,9 +99,7 @@ def test_rsm_improve_ground_options(improve_data_lc, option):
     """Other kinds of RSM adjustment. These can't represent the shift as
     exactly as the image correction does, but should still do a good job."""
     igc, dem, tpcol = improve_data_lc
-    run_bin(
-        "rsm_improve", option, "img1.img", "sqlite_shelf.db:dem", "tp.xml", "out.img"
-    )
+    run_bin("rsm_improve", option, "img1.img", "dem.xml", "tp.xml", "out.img")
     check_improved(igc, dem, tpcol, "out.img", 0.5)
 
 
@@ -111,7 +109,7 @@ def test_rsm_improve_overwrite_output(improve_data):
     """An existing output file is replaced"""
     igc, dem, tpcol = improve_data
     for _ in range(2):
-        run_bin("rsm_improve", "img1.img", "sqlite_shelf.db:dem", "tp.xml", "out.img")
+        run_bin("rsm_improve", "img1.img", "dem.xml", "tp.xml", "out.img")
     check_improved(igc, dem, tpcol, "out.img", 0.01)
 
 
@@ -126,7 +124,7 @@ def test_rsm_improve_glas_gfm(isolated_dir, extra):
     the igc, and the improved igc should match the tie points."""
     make_glas_image("glas.img")
     dem = geocal.SimpleDem()
-    geocal.write_shelve("sqlite_shelf.db:dem", dem)
+    geocal.write_shelve("dem.xml", dem)
     img = geocal.VicarLiteRasterImage("glas.img")
     igc = img.igc_glas_gfm
     igc.image = img
@@ -147,9 +145,7 @@ def test_rsm_improve_glas_gfm(isolated_dir, extra):
             )
             tpcol.append(tp)
     geocal.write_shelve("tp.xml", tpcol)
-    r = run_bin(
-        "rsm_improve", *extra, "glas.img", "sqlite_shelf.db:dem", "tp.xml", "out.img"
-    )
+    r = run_bin("rsm_improve", *extra, "glas.img", "dem.xml", "tp.xml", "out.img")
     assert "Improved data:" in r.stdout
     out = geocal.VicarLiteRasterImage("out.img")
     assert out.has_igc_glas_gfm

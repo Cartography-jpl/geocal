@@ -13,8 +13,8 @@ def test_tiepoint_to_error(isolated_dir, stereo_unit_test_data):
     prediction. The program should report that each image had one match
     per GCP with a DEM height, with a CE90 of 2 pixels in meters."""
     make_stereo_shelf(stereo_unit_test_data)
-    dem = geocal.read_shelve("sqlite_shelf.db:dem_initial")
-    igccol = geocal.read_shelve("sqlite_shelf.db:igc")
+    dem = geocal.read_shelve("dem_initial.xml")
+    igccol = geocal.read_shelve("igc.xml")
     mi = dem.map_info
     tpcol = geocal.TiePointCollection()
     # Pixels well inside the DEM, and all also seen by all 3 images
@@ -36,12 +36,12 @@ def test_tiepoint_to_error(isolated_dir, stereo_unit_test_data):
     tp.is_gcp = True
     tp.ground_location = mi.ground_coordinate(-100, -100, geocal.SimpleDem(0))
     tpcol.append(tp)
-    geocal.write_shelve("sqlite_shelf.db:tpcol", tpcol)
+    geocal.write_shelve("tpcol.xml", tpcol)
     r = run_bin(
         "tiepoint_to_error",
-        "sqlite_shelf.db:tpcol",
-        "sqlite_shelf.db:dem_initial",
-        "sqlite_shelf.db:igc",
+        "tpcol.xml",
+        "dem_initial.xml",
+        "igc.xml",
     )
     assert f"{len(pixels)} gcps out of {len(pixels) + 1} had elevation data" in r.stdout
     ce90 = re.findall(r"90% CE:\s+(\S+)", r.stdout)

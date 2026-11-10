@@ -46,12 +46,12 @@ def test_mars_generate_rsm_ctx(mars_test_data, isolated_dir):
         [
             "mars_generate_rsm",
             f"--subset={_SUBSET}",
-            "--full-igc=full_igc.db:igc",
+            "--full-igc=full_igc.xml",
             str(mars_test_data / "P16_007388_2049_XI_24N020W.IMG"),
             "ctx",
         ]
     )
-    _check_output("ctx", _SUBSET[2], _SUBSET[3], "full_igc.db:igc", -5000.0, -1500.0)
+    _check_output("ctx", _SUBSET[2], _SUBSET[3], "full_igc.xml", -5000.0, -1500.0)
 
 
 @long_test
@@ -63,12 +63,12 @@ def test_mars_generate_rsm_hrsc(mars_test_data, isolated_dir):
         [
             "mars_generate_rsm",
             "--subset=(1000, 100, 400, 300)",
-            "--full-igc=full_igc.db:igc",
+            "--full-igc=full_igc.xml",
             str(mars_test_data / "h1326_0000_nd2.img"),
             "hrsc",
         ]
     )
-    _check_output("hrsc", 400, 300, "full_igc.db:igc", -5000.0, -1500.0)
+    _check_output("hrsc", 400, 300, "full_igc.xml", -5000.0, -1500.0)
 
 
 @long_test

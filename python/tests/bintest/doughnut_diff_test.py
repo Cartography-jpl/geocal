@@ -74,9 +74,9 @@ def _expected_pandif(window, doughnut):
 def test_doughnut_diff(isolated_dir):
     _setup_images(False)
     for i in (1, 2):
-        subprocess.check_call(["shelve_image", f"img{i}.tif", f"s.db:img{i}"])
-    subprocess.check_call(["doughnut_diff", "s.db:img1", "s.db:img2", "s.db:pandiff"])
-    res = geocal.read_shelve("s.db:pandiff").read_double(0, 0, _N, _N)
+        subprocess.check_call(["shelve_image", f"img{i}.tif", f"img{i}.bin"])
+    subprocess.check_call(["doughnut_diff", "img1.bin", "img2.bin", "pandiff.bin"])
+    res = geocal.read_shelve("pandiff.bin").read_double(0, 0, _N, _N)
     npt.assert_allclose(res, _expected_pandif(11, 5), atol=1e-4)
 
 
@@ -85,22 +85,22 @@ def test_doughnut_diff_sizes_and_cvdnorm(isolated_dir):
     """Different window and doughnut size, and also the second output."""
     _a, b = _setup_images(False)
     for i in (1, 2):
-        subprocess.check_call(["shelve_image", f"img{i}.tif", f"s.db:img{i}"])
+        subprocess.check_call(["shelve_image", f"img{i}.tif", f"img{i}.bin"])
     subprocess.check_call(
         [
             "doughnut_diff",
             "--window-size=7",
             "--doughnut-size=3",
-            "s.db:img1",
-            "s.db:img2",
-            "s.db:pandiff",
-            "s.db:both",
+            "img1.bin",
+            "img2.bin",
+            "pandiff.bin",
+            "both.bin",
         ]
     )
     exp = _expected_pandif(7, 3)
-    pd = geocal.read_shelve("s.db:pandiff").read_double(0, 0, _N, _N)
+    pd = geocal.read_shelve("pandiff.bin").read_double(0, 0, _N, _N)
     npt.assert_allclose(pd, exp, atol=1e-4)
-    both = geocal.read_shelve("s.db:both")
+    both = geocal.read_shelve("both.bin")
     assert both.number_band == 2
     d = both.read_double(0, 0, _N, _N)
     npt.assert_allclose(d[0], exp, atol=1e-4)
@@ -111,12 +111,12 @@ def test_doughnut_diff_sizes_and_cvdnorm(isolated_dir):
 def _run_gore(allow):
     _setup_images(True)
     for i in (1, 2):
-        subprocess.check_call(["shelve_image", f"img{i}.tif", f"s.db:img{i}"])
-    cmd = ["doughnut_diff", "s.db:img1", "s.db:img2", "s.db:out"]
+        subprocess.check_call(["shelve_image", f"img{i}.tif", f"img{i}.bin"])
+    cmd = ["doughnut_diff", "img1.bin", "img2.bin", "out.bin"]
     if not allow:
         cmd.insert(1, "--disallow-gore")
     subprocess.check_call(cmd)
-    return geocal.read_shelve("s.db:out").read_double(0, 0, _N, _N)
+    return geocal.read_shelve("out.bin").read_double(0, 0, _N, _N)
 
 
 @require_serialize

@@ -19,16 +19,14 @@ def test_shelve_dem(isolated_dir, stereo_unit_test_data):
         [
             "shelve_dem",
             str(stereo_unit_test_data / "nevada_elv_aoi.img"),
-            "sqlite_shelf.db:dem_initial",
+            "dem_initial.xml",
         ]
     )
     if have_srtm_data and geocal.VicarFile.vicar_available():
-        subprocess.check_call(["shelve_dem", "--srtm", "sqlite_shelf.db:dem_srtm"])
-    subprocess.check_call(
-        ["shelve_dem", "--constant-dem=10", "sqlite_shelf.db:dem_constant"]
-    )
+        subprocess.check_call(["shelve_dem", "--srtm", "dem_srtm.xml"])
+    subprocess.check_call(["shelve_dem", "--constant-dem=10", "dem_constant.xml"])
     # Check what was stored. The initial DEM gives the heights of the file
-    dem = geocal.read_shelve("sqlite_shelf.db:dem_initial")
+    dem = geocal.read_shelve("dem_initial.xml")
     img = geocal.GdalRasterImage(str(stereo_unit_test_data / "nevada_elv_aoi.img"))
     for line, samp in [(10, 20), (50, 60), (100, 30)]:
         gp = img.ground_coordinate(geocal.ImageCoordinate(line, samp))
@@ -36,7 +34,7 @@ def test_shelve_dem(isolated_dir, stereo_unit_test_data):
             dem.height_reference_surface(gp), img.read(line, samp, 1, 1)[0, 0]
         )
     # A constant DEM is the same everywhere
-    dem = geocal.read_shelve("sqlite_shelf.db:dem_constant")
+    dem = geocal.read_shelve("dem_constant.xml")
     npt.assert_allclose(
         dem.height_reference_surface(geocal.Geodetic(36.0, -115.0, 0)), 10.0
     )

@@ -12,14 +12,14 @@ def test_tp_collection(isolated_dir, stereo_unit_test_data):
         [
             "shelve_dem",
             str(stereo_unit_test_data / "nevada_elv_aoi.img"),
-            "sqlite_shelf.db:dem_initial",
+            "dem_initial.xml",
         ]
     )
     subprocess.check_call(
         [
             "shelve_igccol",
-            "sqlite_shelf.db:igc",
-            "sqlite_shelf.db:dem_initial",
+            "igc.xml",
+            "dem_initial.xml",
             str(stereo_unit_test_data / "10MAY21-1.img"),
             "Image 1",
             str(stereo_unit_test_data / "10MAY21-2.img"),
@@ -35,9 +35,9 @@ def test_tp_collection(isolated_dir, stereo_unit_test_data):
             "10",
             "--number-y",
             "10",
-            "sqlite_shelf.db:igc",
-            "sqlite_shelf.db:tpcol",
+            "igc.xml",
+            "tpcol.xml",
         ]
     )
-    tpcol = geocal.read_shelve("sqlite_shelf.db:tpcol")
+    tpcol = geocal.read_shelve("tpcol.xml")
     assert len(tpcol) > 90

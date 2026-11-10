@@ -17,7 +17,7 @@ def rsm_data(isolated_dir, stereo_unit_test_data):
     file with the output map info."""
     igc = make_rsm_image(stereo_unit_test_data, "img1.img", 1)
     dem = geocal.VicarLiteDem(str(stereo_unit_test_data / "nevada_elv_aoi.img"), True)
-    geocal.write_shelve("sqlite_shelf.db:dem", dem)
+    geocal.write_shelve("dem.xml", dem)
     mi = small_map_file(stereo_unit_test_data, "mi.img")
     return igc, dem, mi
 
@@ -53,7 +53,7 @@ def test_rsm_project_map_info(rsm_data):
         "--map-info=mi.img",
         "--grid-spacing=1",
         "img1.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         "out.img",
     )
     out, d, expect = compare_to_igc("out.img", igc, dem)
@@ -82,7 +82,7 @@ def test_rsm_project_options(rsm_data):
         "--avg-factor=1",
         "--verbose",
         "img1.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         "out.img",
     )
     _out, d, expect = compare_to_igc("out.img", igc, dem)
@@ -103,7 +103,7 @@ def test_rsm_project_bounding_box(rsm_data, stereo_unit_test_data):
         "--resolution=20",
         "--grid-spacing=10",
         "img1.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         "out.img",
     )
     out = geocal.VicarLiteRasterImage("out.img")
@@ -129,7 +129,7 @@ def test_rsm_project_cover_image(rsm_data, stereo_unit_test_data):
         "--resolution=20",
         "--grid-spacing=10",
         "img1.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         "out.img",
     )
     out = geocal.VicarLiteRasterImage("out.img")
@@ -151,7 +151,7 @@ def test_rsm_project_default_map(rsm_data):
         "--resolution=-1",
         "--grid-spacing=10",
         "img1.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         "out.img",
     )
     out = geocal.VicarLiteRasterImage("out.img")
@@ -177,7 +177,7 @@ def test_rsm_project_mosaic(rsm_data, stereo_unit_test_data):
             "--map-info=mi.img",
             "--grid-spacing=1",
             "--avg-factor=1",
-            "sqlite_shelf.db:dem",
+            "dem.xml",
             name,
             *[f"img{i}.img" for i in order],
         )
@@ -209,7 +209,7 @@ def test_rsm_project_no_rsm(rsm_data, stereo_unit_test_data):
         "rsm_project",
         "--map-info=mi.img",
         str(stereo_unit_test_data / "10MAY21-1.img"),
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         "out.img",
         check=False,
     )
@@ -226,7 +226,7 @@ def test_rsm_project_conflicting_options(rsm_data, stereo_unit_test_data):
         "--map-info=mi.img",
         f"--bounding-box={ref_fname}",
         "img1.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         "out.img",
         check=False,
     )
@@ -242,7 +242,7 @@ def test_rsm_project_bad_vicar_type(rsm_data):
         "--map-info=mi.img",
         "--vicar-type=BOGUS",
         "img1.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         "out.img",
         check=False,
     )
@@ -256,14 +256,14 @@ def test_rsm_project_bad_vicar_type(rsm_data):
 def test_rsm_project_glas_gfm(isolated_dir):
     """A file with a GLAS/GFM is projected by ray casting"""
     make_glas_image("glas.img")
-    geocal.write_shelve("sqlite_shelf.db:dem", geocal.SimpleDem())
+    geocal.write_shelve("dem.xml", geocal.SimpleDem())
     run_bin(
         "rsm_project",
         "--resolution=-1",
         "--number-process=2",
         "--process-number-line=100",
         "glas.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         "out.img",
     )
     out = geocal.VicarLiteRasterImage("out.img")

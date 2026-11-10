@@ -44,10 +44,10 @@ def test_shelve_airmspi_igc(airmspi_hdf):
             "--ellipsoid-height=12.0",
             airmspi_hdf,
             "Test Title",
-            "s.db:igc",
+            "igc.xml",
         ]
     )
-    igc = geocal.read_shelve("s.db:igc")
+    igc = geocal.read_shelve("igc.xml")
     assert igc.title == "Test Title"
     assert igc.dem.h == 12.0
     assert igc.number_line == _NL - 5

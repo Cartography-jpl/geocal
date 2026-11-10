@@ -1,3 +1,6 @@
+import os
+import pickle
+
 import numpy as np
 import pytest
 
@@ -5,7 +8,6 @@ from geocal import (
     MemoryRasterImage,
     RasterImageMultiBandVariable,
     parallel_process_image,
-    read_shelve,
 )
 
 
@@ -47,11 +49,13 @@ def test_parallel_process_multiband():
 def test_parallel_process_shelve(isolated_dir):
     img = _image()
     out = np.zeros((7, 5), dtype=np.int32)
-    njob = parallel_process_image(img, out, 4, 5, 1, shelve_name="jobs.db")
+    njob = parallel_process_image(img, out, 4, 5, 1, job_dir="jobs")
     assert njob == 2
     # Jobs are stored, not run
     assert np.all(out == 0)
-    job = read_shelve("jobs.db:job_1")
+    assert sorted(os.listdir("jobs")) == ["job_0.pkl", "job_1.pkl"]
+    with open("jobs/job_1.pkl", "rb") as fh:
+        job = pickle.load(fh)
     job()
     # The stored job has its own (unpickled) copy of the output array
     out2 = job.args[-1]

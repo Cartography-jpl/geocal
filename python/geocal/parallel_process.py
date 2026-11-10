@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import os
+import pickle
 from collections.abc import Callable
 from functools import partial
 from multiprocessing import Pool
@@ -11,7 +13,7 @@ from typing import Any
 import geocal_swig
 import numpy as np
 
-from .sqlite_shelf import write_shelve
+from .misc import makedirs_p
 
 
 def parallel_process_tile(
@@ -69,18 +71,21 @@ def parallel_process_image(
     process_nline: int,
     process_nsamp: int,
     number_process: int,
-    shelve_name: str | None = None,
+    job_dir: str | None = None,
 ) -> int | None:
     """This processes an input image, writing to a mmap_file output file. We
     process the data by tiles of the given number of lines and samples, using
     the given number of processes to run.
 
-    Instead of actually processing, you can supply a database name. We then
-    store data suitable for use by shelve_job_run. In this case, we return
-    the number of jobs stored, so you can use this to then actually process
-    the jobs."""
+    Instead of actually processing, you can supply a job directory name. We
+    then pickle each job to "<job_dir>/job_<N>.pkl" (the directory is
+    created if needed), suitable for use by shelve_job_run. In this case, we
+    return the number of jobs stored, so you can use this to then actually
+    process the jobs."""
     process_list = []
     job_index = 0
+    if job_dir is not None:
+        makedirs_p(job_dir)
     if isinstance(img_in, geocal_swig.RasterImageMultiBand):
         nline = img_in.raster_image(0).number_line
         nsamp = img_in.raster_image(0).number_sample
@@ -98,11 +103,12 @@ def parallel_process_image(
             if sstart + tile_nsamp > nsamp:
                 tile_nsamp = nsamp - sstart
             job = partial(func, img_in, lstart, sstart, tile_nline, tile_nsamp, out)
-            if shelve_name is not None:
-                write_shelve(shelve_name + f":job_{job_index:d}", job)
+            if job_dir is not None:
+                with open(os.path.join(job_dir, f"job_{job_index:d}.pkl"), "wb") as fh:
+                    pickle.dump(job, fh)
             job_index += 1
             process_list.append(job)
-    if shelve_name is None:
+    if job_dir is None:
         if number_process == 1:
             _ = list(map(do_parallel_process, process_list))
         else:

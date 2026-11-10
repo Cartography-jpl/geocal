@@ -1,26 +1,29 @@
 #! /usr/bin/env python
 #
-# This runs a job from a shelf file.
+# This runs a job from a job directory.
 
 import geocal
 import os
+import pickle
 
 version = "February 6, 2013"
 usage='''Usage: 
-  shelve_job_run [options] [<shelve_file> <job_index>]
+  shelve_job_run [options] [<job_dir> <job_index>]
   shelve_job_run -h | --help
   shelve_job_run -v | --version
 
-This runs a job that is a pickled function stored in a shelve
-database file. The function should take no arguments, we just 
-execute the save function. This is useful when doing things like
+This runs a job that is a pickled function stored in a job directory,
+as the file "<job_dir>/job_<job_index>.pkl" (as written by
+geocal.parallel_process_image). The function should take no arguments,
+we just execute the saved function. This is useful when doing things like
 submitting jobs to torque.
 
 You don't normally run this directly, rather this gets run as
 part of a torque job.
 
-We normally get the database file from the environment variable
-"SHELVE_DATABASE_FILE", and the index of the job from "PBS_ARRAYID".
+We normally get the job directory from the environment variable
+"SHELVE_JOB_DIR" (the old name "SHELVE_DATABASE_FILE" is also accepted),
+and the index of the job from "PBS_ARRAYID".
 You can also pass this on the command line, which can be useful when
 testing to directly run a job.
 
@@ -34,15 +37,17 @@ Options:
 
 args = geocal.docopt_simple(usage, version=version)
 
-if(args.shelve_file):
-    fname = args.shelve_file
-    job_index = args.job_index
+if(args.job_dir):
+    fname = args.job_dir
+    job_index = int(args.job_index)
 else:
-    fname = os.environ["SHELVE_DATABASE_FILE"]
+    fname = os.environ.get("SHELVE_JOB_DIR")
+    if fname is None:
+        fname = os.environ["SHELVE_DATABASE_FILE"]
     job_index = int(os.environ["PBS_ARRAYID"])
 
 print("Starting job %d from %s" % (job_index, fname))
-f = geocal.read_shelve(fname + ":job_%d" % job_index)
+with open(os.path.join(fname, "job_%d.pkl" % job_index), "rb") as fh:
+    f = pickle.load(fh)
 f()
 print("Done with job %d from %s" % (job_index, fname))
-

@@ -4,10 +4,9 @@
 rehearsal, §0, then from an independent review of this plan, §0.5; updated 2026-11-09 from the skeleton's fresh review
 and its serialization/Blitz plan, §0.6)
 **Status:** Planning. Done in geocal so far: clang-format and `make format`/`format-check`/`lint` (Phase 1 item 7),
-the `dir_change.h` fix (§8.2), and Phase T (`test_expansion_plan.md`) on frenchpeas except its maintainer steps
-(2026-11-09: C++ coverage 57% → 88% from the C++ tests alone, 90% with Python; Python package 82%; about 40 library
-bugs fixed, about 60 more recorded for Phase 0 step 9; T2 decided and T6 done the same day). Still open in Phase T:
-the rifle measurement (`phaseT_rifle_run.md`). No step of §5 has started.
+the `dir_change.h` fix (§8.2), and Phase T (`test_expansion_plan.md`), complete 2026-11-10 (tag
+`phaseT-tests-rc3`). C++ coverage from the C++ tests alone went from 57% (frenchpeas baseline) to 88.9% on rifle, 91.8% with Python; Python package
+86.5%; about 40 library bugs fixed, about 60 more recorded for Phase 0 step 9. No step of §5 has started.
 **Where the work starts (2026-10-23):** every step is first rehearsed in the small `swig-rules-skeleton` repository, renamed
 `cxx-python-skeleton` on 2026-11-06 (`/home/smyth/Local/cxx-python-skeleton` on rifle,
 `/data2/smythdata/cxx-python-skeleton` on frenchpeas; branch

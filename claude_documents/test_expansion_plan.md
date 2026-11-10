@@ -1,11 +1,12 @@
 # Test expansion plan (Phase T)
 
 **Date:** 2026-11-08. Coverage measured on frenchpeas (no MSP, ISIS or JPL `/raid` data).
-**Status:** Done on frenchpeas except the maintainer steps (2026-11-09). T0, T1, T3, T4, T5 and T7 done; the
-frenchpeas measurement after them is §3.10 and the check against the targets is §4.1. The rifle measurement (T1, T7)
-was done 2026-11-10 (§3.11, §4.2). Still to do: T2 decisions (`test_expansion_triage.md`) and T6 (needs T2's
-production program list). Work was split among subagents in worktrees (§10); their per-round notes are
-`test_expansion_notes.md`.
+**Status:** **Complete** (2026-11-10). All steps T0–T7 are done: the T2 decisions (2026-11-09) are in
+`test_expansion_triage.md` §5, the frenchpeas measurement is §3.10 and §4.1, and the rifle measurement is §3.11 and
+§4.2. Every §4 target is met on rifle, or met with an exception the maintainer accepted (§8). Tags: `phaseT-tests`
+(frenchpeas, before T2), `phaseT-tests-rc2` (after T2 and T6, before the rifle run) and `phaseT-tests-rc3` (final,
+after the rifle run). Tags are never moved; a later revision gets the next `-rcN`. Work was split among subagents
+in worktrees (§10); their per-round notes are `test_expansion_notes.md`.
 **Where it fits:** Phase T comes before Phase 0 of `cpp_modernization_and_library_plan.md` (§5 there), and before
 anything else in that plan.
 
@@ -440,9 +441,9 @@ CartLab; the ISIS modules are still the lowest in the Python package.
 | 1 | C++ tests alone ≥ 80%, every area ≥ 75% | **Met overall** (88.9%). Areas below 75%: `swig_rules/lib` 38.5% (Python-only headers, 82.8% with Python; accepted in T2), `lib/Msp` 0% (the MSP wrapper is used only from Python; 52% with it), `lib/Oco3` (13 lines). `lib/Mspi` is now 80.9% |
 | 2 | C++ and Python ≥ 85% | **Met** (91.8%) |
 | 3 | No file over 50 lines below 50% unless accepted | 5 files left, all accepted or Python-only: `lib/Msp/msp.cc` and `python_lib_init.h` are run from Python; `air_mspi_igc_collection.h` and `trex_dem.{h,cc}` are data-dependent and accepted in §8 |
-| 4 | Every serializable class round-trips | 259 of 285 run by a C++ test; the rest are abstract bases or data classes whose data the C++ table doesn't find (§3.11) |
+| 4 | Every serializable class round-trips | **Met with accepted exceptions** (§8): 259 of 285 run by a C++ test; the rest are abstract bases (excluded by the target) or 8 data classes whose data the C++ table doesn't find (§3.11) |
 | 5 | Python package ≥ 80% | **Met** (86.5%) |
-| 6 | Every wrapped class constructed, printed, pickled; ≥ 50% of methods; no module untouched | 378 of 393 classes constructed; methods 58.8% (2,524 of 4,293); 10 modules have no method called |
+| 6 | Every wrapped class constructed, printed, pickled; ≥ 50% of methods; no module untouched | **Met with accepted exceptions** (§8): methods 58.8% (2,524 of 4,293). 378 of 393 classes constructed; 10 of 210 modules have no method called |
 | 7 | Every program starts; production programs have a real run | **Met on rifle** for `mars_generate_rsm`, `pomm_generate_model` and the MSP cases of `msp_check`; `airmspi_dem` still needs 3 AirMSPI files not on rifle; `abachd` as before |
 | 8 | No unconditional skips | The MSP non-strict xfails are resolved: `test_rsm_grid_with_msp` and `test_rsm_rp_cgrid_with_msp` pass with MSP, so their xfails were removed (`test_rsm_grid_with_msp` had no assertion; one was added, MSP agrees to about 0.2 pixel, checked at 0.5). `test_rsm_ms_rp_with_msp` ("Model needs to be a RasterGM model"), `test_rsm_sample_file_e` (`AttributeError` in pynitf `nitf_field`) and `geocal_nitf_snip_test::test_snip_create` (pynitf no longer has `register_des_class`) really fail, and are now strict xfails with the actual error |
 | 9 | C++ ≤ 2 min, Python ≤ 10 min | **Met** (C++ 1 min 46 s; Python 4 min 40 s at `-n 10`) |
@@ -530,7 +531,7 @@ rifle.
 **T7. Re-measure and record** (under one session). *Done on frenchpeas 2026-11-09* (§3.10, §4.1, §8) *and on
 rifle 2026-11-10* (§3.11, §4.2). Rerun `script/coverage.sh` on rifle and frenchpeas, check §4, put
 the numbers in §3, list the accepted exceptions in §8, and record the test counts and runtimes as the baseline for
-main plan Phase 0. Suggested tag: `phaseT-tests`.
+main plan Phase 0. Tags: `phaseT-tests`, `phaseT-tests-rc2`, `phaseT-tests-rc3` (final; see Status).
 
 ## 6. How to write the tests
 
@@ -602,6 +603,9 @@ the table below follows.
 | `python/bin/abachd` | no real-run test | needs WorldView NITF with IMD, SRTM and AFIDS `accck` |
 | `findepend.py`, `gen_geneplot_cmd.py` | removed (f6c06e16) | developer scripts |
 | The 12 remaining unconditional Python skips | accepted (maintainer, 2026-11-09) | one-time development scripts and tests needing data at fixed paths; kept for reference |
+| Target 4: 8 serializable data classes not round-tripped in C++ (`TrexDem`, `TrexDemData`, `TrexLwmData`, `GdalTrexDem`, `GdalTrexDemData`, `CopernicusLwmData`, `DidDatum`, `SpiceDem`) | accepted (maintainer, 2026-11-10) | the C++ instance table doesn't find their data; TREX and Copernicus run in the Python smoke table on rifle; `DidDatum` and `SpiceDem` need data not on rifle |
+| Target 6: 15 of 393 wrapped classes not constructed from Python | accepted (maintainer, 2026-11-10) | protected constructors, data not available, or bugs listed below (`QuickBirdOrbit`, `SpotOrbit`); listed in `python/tests/swig_smoke_table.py` |
+| Target 6: 10 of 210 SWIG modules with none of their own methods called | accepted (maintainer, 2026-11-10) | functors and GSL wrappers that can't be called from Python, and modules needing data not on rifle (down from 16 on frenchpeas, where the AirMSPI and DEM modules had no data) |
 
 All library bugs Phase T fixed are listed in `RELEASE_NOTES_2.0.md` ("Bug fixes found by the Phase T test
 expansion"); each has a test that failed before the fix. Details by round are in `test_expansion_notes.md`.

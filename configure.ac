@@ -16,7 +16,12 @@ AC_CONFIG_HEADERS([lib/GeoCalCore/Support/geocal_config.h lib/GeoCalCore/Support
 # build, this is just "." relative to srcdir.
 geocal_topdir=.
 
-AFIDS_COMMON
+# Require C++23 (gcc 14 or newer), strict ISO (-std=c++23): nothing in
+# GeoCal needs the GNU extensions. Only use library features gcc 14 has
+# (no std::mdspan, no range formatting). Headers that SWIG parses can't
+# use <=>, requires clauses, consteval/constinit, "using enum" or
+# deducing this (SWIG 4.4 can't parse them).
+AFIDS_COMMON([23], [noext])
 AX_WITH_CURSES
 
 AC_ARG_VAR([THIRDPARTY], [

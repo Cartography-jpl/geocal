@@ -3,6 +3,9 @@
 
 AC_DEFUN([AFIDS_COMMON],[
 AC_REQUIRE([AC_CONFIG_AUX_DIR_DEFAULT])
+# Hoisted: AM_INIT_AUTOMAKE below expands it, and LT_INIT requires it
+# (else autoconf warns "AC_PROG_AWK was expanded before it was required").
+AC_REQUIRE([AC_PROG_AWK])
 AC_REQUIRE([AC_PROG_CC])
 # For some bizarre reason, this doesn't fail if there isn't a C++ compiler.
 # This seems to be a bug, which had some discussion on the forums a while back
@@ -71,15 +74,13 @@ AC_COPY_DIR
 AC_ENABLE_DEBUG
 
 #=================================================================
-# We are far enough along in time that we should be able to just
-# require a C++17 compiler. We can perhaps relax that is needed to
-# support older versions, but as of now (2024) this standard is already
-# 7 years old. It is probably too soon to require C++20 right now,
-# we can revisit that as needed (and perhaps just have this code
-# conditional for now).
+# The C++ standard to require. AFIDS_COMMON([STD], [ext|noext]) chooses
+# it; with no arguments it is C++17 with the GNU extensions (gnu++17),
+# so projects that share this file are unchanged. GeoCal 2.0 calls
+# AFIDS_COMMON([23], [noext]) (strict -std=c++23, gcc 14 or newer).
 #=================================================================
 
-AX_CXX_COMPILE_STDCXX([17], [ext], [mandatory])
+AX_CXX_COMPILE_STDCXX(m4_default([$1], [17]), m4_default([$2], [ext]), [mandatory])
 
 #=================================================================
 # C++ Threading requires pthread sometimes

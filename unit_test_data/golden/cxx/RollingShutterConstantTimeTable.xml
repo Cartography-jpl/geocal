@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::RollingShutterConstantTimeTable" tracking_level="1" version="0" object_id="_0">
+		<min_t class_id="3" tracking_level="1" version="0" object_id="_1">
+			<time_pgs>2.15077459472000003e+08</time_pgs>
+		</min_t>
+		<max_l>10000</max_l>
+		<tspace>1.00000000000000002e-03</tspace>
+	</px>
+</geocal_object>
+</boost_serialization>
+

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::VicarRasterImage" tracking_level="1" version="0" object_id="_0">
+		<RasterImage class_id="3" tracking_level="0" version="0"></RasterImage>
+		<vicar_file class_id="4" tracking_level="0" version="1">
+			<px class_id="5" tracking_level="1" version="0" object_id="_1">
+				<fname>@GEOCAL_TEST_DATA@/vicar.img</fname>
+				<force_area_pixel>0</force_area_pixel>
+				<access>0</access>
+			</px>
+		</vicar_file>
+		<band_id>1</band_id>
+		<number_tile>4</number_tile>
+		<tile_number_line>10</tile_number_line>
+	</px>
+</geocal_object>
+</boost_serialization>
+

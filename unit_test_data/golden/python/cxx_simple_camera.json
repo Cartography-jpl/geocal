@@ -1,0 +1,14 @@
+{
+    "py/reduce": [
+        {
+            "py/function": "geocal_swig.camera._new_from_serialization"
+        },
+        {
+            "py/tuple": [
+                {
+                    "py/b64": "FgAAAAAAAABzZXJpYWxpemF0aW9uOjphcmNoaXZlFAAECAQIAQAAAAABAAAAAgAUAAAAAAAAAEdlb0NhbDo6U2ltcGxlQ2FtZXJhAQAAAAAAAAAAfN4aA1gy8D+nuiJbnyCovwAAAAAAAAAANqs+V1uxvz8/q8yU1t/yPsnH7gIlBfY+AQAAAOAFAAA="
+                }
+            ]
+        }
+    ]
+}

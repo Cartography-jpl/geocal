@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::RsmAdjustableParameterB" tracking_level="1" version="0" object_id="_0">
+		<RsmAdjustableParameter class_id="3" tracking_level="0" version="0">
+			<image_identifier></image_identifier>
+			<rsm_support_data_edition>fake-1</rsm_support_data_edition>
+			<triangulation_id>Triangulation_1</triangulation_id>
+		</RsmAdjustableParameter>
+		<RsmBParameterDesc class_id="4" tracking_level="1" version="0" object_id="_1">
+			<cconv class_id="5" tracking_level="0" version="1">
+				<px class_id="6" tracking_level="1" version="0" object_id="_2">
+					<CoordinateConverter class_id="7" tracking_level="0" version="0"></CoordinateConverter>
+					<p class_id="8" tracking_level="0" version="1">
+						<px class_id="9" tracking_level="1" version="0" object_id="_3">
+							<cf_to_rc>
+								<count>3</count>
+								<item>
+									<count>3</count>
+									<item>-9.00032422143590471e-01</item>
+									<item>3.17267800974164904e-01</item>
+									<item>-2.98802244896786640e-01</item>
+								</item>
+								<item>
+									<count>3</count>
+									<item>-4.07357662834824830e-01</item>
+									<item>-3.68691899911942567e-01</item>
+									<item>8.35539357223267665e-01</item>
+								</item>
+								<item>
+									<count>3</count>
+									<item>1.54923767124643619e-01</item>
+									<item>8.73731895608910403e-01</item>
+									<item>4.61076133600048177e-01</item>
+								</item>
+							</cf_to_rc>
+							<cf_offset class_id="10" tracking_level="0" version="0">
+								<elems>
+									<count>3</count>
+									<item>3.66279415813358966e+06</item>
+									<item>3.65701080441631237e+06</item>
+									<item>3.71628229355764296e+06</item>
+								</elems>
+							</cf_offset>
+							<cf_prototype class_id="11" tracking_level="0" version="1">
+								<px class_id="12" class_name="GeoCal::Ecr" tracking_level="1" version="0" object_id="_4">
+									<CartesianFixed class_id="13" tracking_level="0" version="0">
+										<position>
+											<elems>
+												<count>3</count>
+												<item>3.66279415813358966e+06</item>
+												<item>3.65701080441631237e+06</item>
+												<item>3.71628229355764296e+06</item>
+											</elems>
+										</position>
+									</CartesianFixed>
+								</px>
+							</cf_prototype>
+						</px>
+					</p>
+				</px>
+			</cconv>
+			<normalization_scale class_id="14" tracking_level="0" version="0">
+				<size>3</size>
+				<data>
+					<item>9.63013136684734491e+03</item>
+					<item>2.02759102227691324e+03</item>
+					<item>6.53840031143956548e+03</item>
+				</data>
+			</normalization_scale>
+			<normalization_offset>
+				<size>3</size>
+				<data>
+					<item>-1.03901816972732377e+02</item>
+					<item>2.50448443458026304e-01</item>
+					<item>-8.88280953164121456e+01</item>
+				</data>
+			</normalization_offset>
+			<row_power class_id="15" tracking_level="0" version="0">
+				<rows>0</rows>
+				<cols>0</cols>
+			</row_power>
+			<col_power>
+				<rows>0</rows>
+				<cols>0</cols>
+			</col_power>
+			<parameter class_id="16" tracking_level="1" version="0" object_id="_5">
+				<val>
+					<size>0</size>
+				</val>
+				<jac class_id="17" tracking_level="0" version="0">
+					<rows>0</rows>
+					<cols>1</cols>
+				</jac>
+				<is_const>0</is_const>
+			</parameter>
+		</RsmBParameterDesc>
+	</px>
+</geocal_object>
+</boost_serialization>
+

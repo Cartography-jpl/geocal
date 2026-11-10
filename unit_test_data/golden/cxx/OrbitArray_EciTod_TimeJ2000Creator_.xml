@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::OrbitArray_EciTod_TimeJ2000" tracking_level="1" version="0" object_id="_0">
+		<Orbit class_id="3" tracking_level="0" version="0">
+			<min_tm class_id="4" tracking_level="1" version="0" object_id="_1">
+				<time_pgs>3.20881540816072702e+08</time_pgs>
+			</min_tm>
+			<max_tm object_id="_2">
+				<time_pgs>3.20881560816072702e+08</time_pgs>
+			</max_tm>
+		</Orbit>
+		<att_from_sc_to_ref_frame>1</att_from_sc_to_ref_frame>
+		<serialize_data>1</serialize_data>
+		<att_map class_id="5" tracking_level="0" version="0">
+			<count>3</count>
+			<item_version>0</item_version>
+			<item class_id="6" tracking_level="0" version="0">
+				<first object_id="_3">
+					<time_pgs>3.20881540816072702e+08</time_pgs>
+				</first>
+				<second class_id="7" tracking_level="0" version="0">
+					<q1>1.00000000000000000e+00</q1>
+					<q2>0.00000000000000000e+00</q2>
+					<q3>0.00000000000000000e+00</q3>
+					<q4>0.00000000000000000e+00</q4>
+				</second>
+			</item>
+			<item>
+				<first object_id="_4">
+					<time_pgs>3.20881550816072702e+08</time_pgs>
+				</first>
+				<second>
+					<q1>1.00000000000000000e+00</q1>
+					<q2>0.00000000000000000e+00</q2>
+					<q3>0.00000000000000000e+00</q3>
+					<q4>0.00000000000000000e+00</q4>
+				</second>
+			</item>
+			<item>
+				<first object_id="_5">
+					<time_pgs>3.20881560816072702e+08</time_pgs>
+				</first>
+				<second>
+					<q1>1.00000000000000000e+00</q1>
+					<q2>0.00000000000000000e+00</q2>
+					<q3>0.00000000000000000e+00</q3>
+					<q4>0.00000000000000000e+00</q4>
+				</second>
+			</item>
+		</att_map>
+		<pos_map class_id="8" tracking_level="0" version="0">
+			<count>3</count>
+			<item_version>0</item_version>
+			<item class_id="9" tracking_level="0" version="0">
+				<first object_id="_6">
+					<time_pgs>3.20881540816072702e+08</time_pgs>
+				</first>
+				<second class_id="10" tracking_level="0" version="0">
+					<first class_id="11" tracking_level="1" version="0" object_id="_7">
+						<CartesianInertial class_id="12" tracking_level="0" version="0">
+							<position class_id="13" tracking_level="0" version="0">
+								<elems>
+									<count>3</count>
+									<item>7.00000000000000000e+06</item>
+									<item>0.00000000000000000e+00</item>
+									<item>0.00000000000000000e+00</item>
+								</elems>
+							</position>
+						</CartesianInertial>
+					</first>
+					<second>
+						<elems>
+							<count>3</count>
+							<item>0.00000000000000000e+00</item>
+							<item>7.00000000000000000e+03</item>
+							<item>0.00000000000000000e+00</item>
+						</elems>
+					</second>
+				</second>
+			</item>
+			<item>
+				<first object_id="_8">
+					<time_pgs>3.20881550816072702e+08</time_pgs>
+				</first>
+				<second>
+					<first object_id="_9">
+						<CartesianInertial>
+							<position>
+								<elems>
+									<count>3</count>
+									<item>7.00000000000000000e+06</item>
+									<item>7.00000000000000000e+04</item>
+									<item>0.00000000000000000e+00</item>
+								</elems>
+							</position>
+						</CartesianInertial>
+					</first>
+					<second>
+						<elems>
+							<count>3</count>
+							<item>0.00000000000000000e+00</item>
+							<item>7.00000000000000000e+03</item>
+							<item>0.00000000000000000e+00</item>
+						</elems>
+					</second>
+				</second>
+			</item>
+			<item>
+				<first object_id="_10">
+					<time_pgs>3.20881560816072702e+08</time_pgs>
+				</first>
+				<second>
+					<first object_id="_11">
+						<CartesianInertial>
+							<position>
+								<elems>
+									<count>3</count>
+									<item>7.00000000000000000e+06</item>
+									<item>1.40000000000000000e+05</item>
+									<item>0.00000000000000000e+00</item>
+								</elems>
+							</position>
+						</CartesianInertial>
+					</first>
+					<second>
+						<elems>
+							<count>3</count>
+							<item>0.00000000000000000e+00</item>
+							<item>7.00000000000000000e+03</item>
+							<item>0.00000000000000000e+00</item>
+						</elems>
+					</second>
+				</second>
+			</item>
+		</pos_map>
+	</px>
+</geocal_object>
+</boost_serialization>
+

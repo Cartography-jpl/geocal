@@ -39,9 +39,14 @@ INSTALL_EXEC_HOOK+= python-install
 
 # Give the build directory its own pytest temporary directory, so this
 # doesn't share (and empty) one with a run from another directory.
+# PYTEST_EXTRAFLAGS: extra pytest arguments (e.g. make installcheck
+# PYTEST_EXTRAFLAGS="-k rsm").
+PYTEST_EXTRAFLAGS =
 python-check:
-	$(setup_geocal) && pytest -n 10 --basetemp=$(abs_builddir)/pytest_tmp \
-	  $(srcdir)/@srcpython@/tests
+	$(setup_geocal) && $(SANITIZER_PYTHON_ENV) \
+	  LD_PRELOAD="$(SANITIZER_PRELOAD) $$LD_PRELOAD" \
+	  pytest -n 10 --basetemp=$(abs_builddir)/pytest_tmp \
+	  $(PYTEST_EXTRAFLAGS) $(srcdir)/@srcpython@/tests
 
 INSTALLCHECK_HOOK+= python-check
 

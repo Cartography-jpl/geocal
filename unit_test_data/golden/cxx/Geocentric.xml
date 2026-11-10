@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::Geocentric" tracking_level="1" version="0" object_id="_0">
+		<latitude>1.05000000000000000e+01</latitude>
+		<longitude>-2.02500000000000000e+01</longitude>
+		<height_ellipsoid>3.00000000000000000e+01</height_ellipsoid>
+	</px>
+</geocal_object>
+</boost_serialization>
+

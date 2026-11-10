@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::OffsetImageMask" tracking_level="1" version="0" object_id="_0">
+		<im class_id="3" tracking_level="0" version="1">
+			<px class_id="4" class_name="GeoCal::CombinedImageMask" tracking_level="1" version="0" object_id="_1">
+				<mask_list class_id="5" tracking_level="0" version="0">
+					<count>0</count>
+					<item_version>1</item_version>
+				</mask_list>
+			</px>
+		</im>
+		<line_offset>1.00000000000000000e+00</line_offset>
+		<sample_offset>2.00000000000000000e+00</sample_offset>
+	</px>
+</geocal_object>
+</boost_serialization>
+

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::CameraRadialDistortion" tracking_level="1" version="0" object_id="_0">
+		<QuaternionCamera class_id="3" tracking_level="1" version="0" object_id="_1">
+			<focal_length class_id="4" tracking_level="0" version="0">
+				<val>3.52927166399999976e+02</val>
+				<grad class_id="5" tracking_level="0" version="0">
+					<size>0</size>
+				</grad>
+			</focal_length>
+			<number_band>1</number_band>
+			<number_line>1</number_line>
+			<number_sample>5000</number_sample>
+			<line_pitch>
+				<val>7.00000000000000015e-03</val>
+				<grad>
+					<size>0</size>
+				</grad>
+			</line_pitch>
+			<sample_pitch>
+				<val>7.00000000000000015e-03</val>
+				<grad>
+					<size>0</size>
+				</grad>
+			</sample_pitch>
+			<principal_point class_id="6" tracking_level="0" version="0">
+				<count>1</count>
+				<item_version>0</item_version>
+				<item class_id="7" tracking_level="1" version="0" object_id="_2">
+					<line>
+						<val>-7.00000000000000067e-02</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</line>
+					<sample>
+						<val>2.58000000000000000e+03</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</sample>
+				</item>
+			</principal_point>
+			<frame_to_sc class_id="8" tracking_level="0" version="0">
+				<q1>
+					<val>1.00000000000000000e+00</val>
+					<grad>
+						<size>0</size>
+					</grad>
+				</q1>
+				<q2>
+					<val>0.00000000000000000e+00</val>
+					<grad>
+						<size>0</size>
+					</grad>
+				</q2>
+				<q3>
+					<val>0.00000000000000000e+00</val>
+					<grad>
+						<size>0</size>
+					</grad>
+				</q3>
+				<q4>
+					<val>0.00000000000000000e+00</val>
+					<grad>
+						<size>0</size>
+					</grad>
+				</q4>
+			</frame_to_sc>
+			<frame_convention>0</frame_convention>
+			<line_direction>0</line_direction>
+			<sample_direction>0</sample_direction>
+			<parameter_mask class_id="9" tracking_level="0" version="0">
+				<size>8</size>
+				<data>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+				</data>
+			</parameter_mask>
+		</QuaternionCamera>
+		<k_distort>
+			<size>3</size>
+			<data>
+				<item>7.34339259200544967e-03</item>
+				<item>-2.83758786362417005e-05</item>
+				<item>-1.28419891240271003e-08</item>
+			</data>
+		</k_distort>
+	</px>
+</geocal_object>
+</boost_serialization>
+

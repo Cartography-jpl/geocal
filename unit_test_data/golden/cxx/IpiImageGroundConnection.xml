@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::IpiImageGroundConnection" tracking_level="1" version="0" object_id="_0">
+		<ImageGroundConnection class_id="3" tracking_level="0" version="0">
+			<dem class_id="4" tracking_level="0" version="1">
+				<px class_id="5" class_name="GeoCal::SimpleDem" tracking_level="1" version="0" object_id="_1">
+					<h>0.00000000000000000e+00</h>
+				</px>
+			</dem>
+			<image class_id="6" tracking_level="0" version="1">
+				<px class_id="7" class_name="GeoCal::ConstantRasterImage" tracking_level="1" version="0" object_id="_2">
+					<RasterImageVariable class_id="8" tracking_level="0" version="1">
+						<number_line>100</number_line>
+						<number_sample>10</number_sample>
+						<number_tile_line>100</number_tile_line>
+						<number_tile_sample>10</number_tile_sample>
+						<map_info class_id="9" tracking_level="0" version="1">
+							<px class_id="-1"></px>
+						</map_info>
+						<rpc class_id="11" tracking_level="0" version="1">
+							<px class_id="-1"></px>
+						</rpc>
+						<rsm class_id="13" tracking_level="0" version="1">
+							<px class_id="-1"></px>
+						</rsm>
+					</RasterImageVariable>
+					<data>10</data>
+				</px>
+			</image>
+			<image_mb class_id="15" tracking_level="0" version="1">
+				<px class_id="-1"></px>
+			</image_mb>
+			<title>Image</title>
+			<image_mask class_id="16" tracking_level="0" version="1">
+				<px class_id="17" class_name="GeoCal::CombinedImageMask" tracking_level="1" version="0" object_id="_3">
+					<mask_list class_id="18" tracking_level="0" version="0">
+						<count>0</count>
+						<item_version>1</item_version>
+					</mask_list>
+				</px>
+			</image_mask>
+			<ground_mask class_id="19" tracking_level="0" version="1">
+				<px class_id="20" class_name="GeoCal::CombinedGroundMask" tracking_level="1" version="0" object_id="_4">
+					<mask_list class_id="21" tracking_level="0" version="0">
+						<count>0</count>
+						<item_version>1</item_version>
+					</mask_list>
+				</px>
+			</ground_mask>
+		</ImageGroundConnection>
+		<ipi class_id="22" tracking_level="0" version="1">
+			<px class_id="23" tracking_level="1" version="4" object_id="_5">
+				<orb class_id="24" tracking_level="0" version="1">
+					<px class_id="25" class_name="GeoCal::KeplerOrbit" tracking_level="1" version="0" object_id="_6">
+						<Orbit class_id="26" tracking_level="0" version="0">
+							<min_tm class_id="27" tracking_level="1" version="0" object_id="_7">
+								<time_pgs>2.15077459472000003e+08</time_pgs>
+							</min_tm>
+							<max_tm object_id="_8">
+								<time_pgs>2.15078459472000003e+08</time_pgs>
+							</max_tm>
+						</Orbit>
+						<epoch object_id="_9">
+							<time_pgs>1.73357492319999993e+08</time_pgs>
+						</epoch>
+						<a>7.08693000000000000e+06</a>
+						<ap>1.20579496006726661e+00</ap>
+						<e>1.28162000000000002e-03</e>
+						<freq_rev>1.05823756954524046e-03</freq_rev>
+						<ma>5.07738838274424698e+00</ma>
+						<inc>1.71391315092550633e+00</inc>
+						<ra>4.45680246084608545e+00</ra>
+						<r class_id="28" tracking_level="0" version="0">
+							<rows>3</rows>
+							<cols>3</cols>
+							<data>
+								<item>-2.52812918644688522e-01</item>
+								<item>-1.37995491672166570e-01</item>
+								<item>-9.57623554662536014e-01</item>
+								<item>-9.67515182395787599e-01</item>
+								<item>3.60583933402068013e-02</item>
+								<item>2.50228224034317936e-01</item>
+								<item>0.00000000000000000e+00</item>
+								<item>9.89776255801218863e-01</item>
+								<item>-1.42628760956968498e-01</item>
+							</data>
+						</r>
+					</px>
+				</orb>
+				<cam class_id="29" tracking_level="0" version="1">
+					<px class_id="30" class_name="GeoCal::SimpleCamera" tracking_level="1" version="0" object_id="_10">
+						<beta>-1.01229096615671121e+00</beta>
+						<delta>-4.71238898038469009e-02</delta>
+						<epsilon>0.00000000000000000e+00</epsilon>
+						<focal>1.23799999999999993e-01</focal>
+						<line_pitch>1.80000000000000005e-05</line_pitch>
+						<sample_pitch>2.09999999999999988e-05</sample_pitch>
+						<number_line>1</number_line>
+						<number_sample>10</number_sample>
+					</px>
+				</cam>
+				<band>0</band>
+				<tt class_id="31" tracking_level="0" version="1">
+					<px class_id="32" class_name="GeoCal::ConstantSpacingTimeTable" tracking_level="1" version="0" object_id="_11">
+						<min_t object_id="_12">
+							<time_pgs>2.15077459472000003e+08</time_pgs>
+						</min_t>
+						<max_l>245</max_l>
+						<tspace>4.08000000000000029e-02</tspace>
+					</px>
+				</tt>
+				<min_time object_id="_13">
+					<time_pgs>2.15077459472000003e+08</time_pgs>
+				</min_time>
+				<max_time object_id="_14">
+					<time_pgs>2.15077469472000003e+08</time_pgs>
+				</max_time>
+				<local_time_window_size>5.00000000000000000e+00</local_time_window_size>
+				<root_min_separation>3.00000000000000000e+01</root_min_separation>
+				<time_tolerance>9.99999999999999955e-07</time_tolerance>
+				<max_frame_extend>1.00000000000000000e+03</max_frame_extend>
+				<ref class_id="33" tracking_level="0" version="1">
+					<px class_id="-1"></px>
+				</ref>
+				<velocity_aberration class_id="34" tracking_level="0" version="1">
+					<px class_id="-1"></px>
+				</velocity_aberration>
+				<time_acquisition_adjustment>0</time_acquisition_adjustment>
+			</px>
+		</ipi>
+		<res>3.00000000000000000e+01</res>
+		<max_h>9.00000000000000000e+03</max_h>
+	</px>
+</geocal_object>
+</boost_serialization>
+

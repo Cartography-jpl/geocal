@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::ArgusOrbit" tracking_level="1" version="0" object_id="_0">
+		<Orbit class_id="3" tracking_level="0" version="0">
+			<min_tm class_id="4" tracking_level="1" version="0" object_id="_1">
+				<time_pgs>5.18193300200919449e+08</time_pgs>
+			</min_tm>
+			<max_tm object_id="_2">
+				<time_pgs>5.18203754725584745e+08</time_pgs>
+			</max_tm>
+		</Orbit>
+		<fname>@GEOCAL_TEST_DATA@/argus.csv</fname>
+	</px>
+</geocal_object>
+</boost_serialization>
+

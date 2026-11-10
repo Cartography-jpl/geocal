@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::Landsat7Global" tracking_level="1" version="0" object_id="_0">
+		<VicarCartLabMultifile class_id="3" tracking_level="1" version="1" object_id="_1">
+			<CartLabMultifile class_id="4" tracking_level="0" version="0">
+				<dirbase>@GEOCAL_TEST_DATA@/landsat7_synthetic/band62_VICAR</dirbase>
+				<number_line_per_tile>100</number_line_per_tile>
+				<number_sample_per_tile>-1</number_sample_per_tile>
+				<number_tile_each_file>4</number_tile_each_file>
+				<file_name_end>_band62</file_name_end>
+				<lat_ref>40</lat_ref>
+				<lon_ref>-80</lon_ref>
+				<mi_ref class_id="5" tracking_level="1" version="1" object_id="_2">
+					<conv class_id="6" tracking_level="0" version="1">
+						<px class_id="7" class_name="GeoCal::GeodeticConverter" tracking_level="1" version="0" object_id="_3"></px>
+					</conv>
+					<number_x_pixel>9476</number_x_pixel>
+					<number_y_pixel>9476</number_y_pixel>
+					<param class_id="8" tracking_level="0" version="0">
+						<size>6</size>
+						<data>
+							<item>-7.99997361477572611e+01</item>
+							<item>5.27704485488126630e-04</item>
+							<item>0.00000000000000000e+00</item>
+							<item>4.49997361477572539e+01</item>
+							<item>0.00000000000000000e+00</item>
+							<item>-5.27704485488126630e-04</item>
+						</data>
+					</param>
+					<is_point>0</is_point>
+				</mi_ref>
+				<no_coverage_is_error>1</no_coverage_is_error>
+				<no_coverage_fill_value>0</no_coverage_fill_value>
+				<number_file>4</number_file>
+			</CartLabMultifile>
+			<favor_memory_mapped>1</favor_memory_mapped>
+			<force_area_pixel>0</force_area_pixel>
+		</VicarCartLabMultifile>
+		<band>6</band>
+	</px>
+</geocal_object>
+</boost_serialization>
+

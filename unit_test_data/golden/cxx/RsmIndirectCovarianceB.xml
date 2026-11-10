@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::RsmIndirectCovarianceB" tracking_level="1" version="0" object_id="_0">
+		<RsmIndirectCovariance class_id="3" tracking_level="0" version="0">
+			<image_identifier></image_identifier>
+			<rsm_support_data_edition>fake-1</rsm_support_data_edition>
+			<triangulation_id>Triangulation_1</triangulation_id>
+		</RsmIndirectCovariance>
+		<RsmBParameterDesc class_id="4" tracking_level="1" version="0" object_id="_1">
+			<cconv class_id="5" tracking_level="0" version="1">
+				<px class_id="6" tracking_level="1" version="0" object_id="_2">
+					<CoordinateConverter class_id="7" tracking_level="0" version="0"></CoordinateConverter>
+					<p class_id="8" tracking_level="0" version="1">
+						<px class_id="9" tracking_level="1" version="0" object_id="_3">
+							<cf_to_rc>
+								<count>3</count>
+								<item>
+									<count>3</count>
+									<item>-9.00028438881040005e-01</item>
+									<item>3.17300809445002385e-01</item>
+									<item>-2.98779191930938270e-01</item>
+								</item>
+								<item>
+									<count>3</count>
+									<item>-4.07351346222464383e-01</item>
+									<item>-3.68685773891141322e-01</item>
+									<item>8.35545139930235159e-01</item>
+								</item>
+								<item>
+									<count>3</count>
+									<item>1.54963511628073564e-01</item>
+									<item>8.73722493962377333e-01</item>
+									<item>4.61080593397791338e-01</item>
+								</item>
+							</cf_to_rc>
+							<cf_offset class_id="10" tracking_level="0" version="0">
+								<elems>
+									<count>3</count>
+									<item>3.66261075180884264e+06</item>
+									<item>3.65597669694834715e+06</item>
+									<item>3.71573657097691530e+06</item>
+								</elems>
+							</cf_offset>
+							<cf_prototype class_id="11" tracking_level="0" version="1">
+								<px class_id="12" class_name="GeoCal::Ecr" tracking_level="1" version="0" object_id="_4">
+									<CartesianFixed class_id="13" tracking_level="0" version="0">
+										<position>
+											<elems>
+												<count>3</count>
+												<item>3.66261075180884264e+06</item>
+												<item>3.65597669694834715e+06</item>
+												<item>3.71573657097691530e+06</item>
+											</elems>
+										</position>
+									</CartesianFixed>
+								</px>
+							</cf_prototype>
+						</px>
+					</p>
+				</px>
+			</cconv>
+			<normalization_scale class_id="14" tracking_level="0" version="0">
+				<size>3</size>
+				<data>
+					<item>9.64079924850962016e+03</item>
+					<item>2.02358358696781579e+03</item>
+					<item>5.93123865507475239e+03</item>
+				</data>
+			</normalization_scale>
+			<normalization_offset>
+				<size>3</size>
+				<data>
+					<item>-1.04583094162861016e+02</item>
+					<item>2.68219355892142630e-01</item>
+					<item>-8.13138930427185187e+01</item>
+				</data>
+			</normalization_offset>
+			<row_power class_id="15" tracking_level="0" version="0">
+				<rows>3</rows>
+				<cols>3</cols>
+				<data>
+					<item>1</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>1</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>1</item>
+				</data>
+			</row_power>
+			<col_power>
+				<rows>0</rows>
+				<cols>0</cols>
+			</col_power>
+			<parameter class_id="16" tracking_level="1" version="0" object_id="_5">
+				<val>
+					<size>0</size>
+				</val>
+				<jac class_id="17" tracking_level="0" version="0">
+					<rows>0</rows>
+					<cols>1</cols>
+				</jac>
+				<is_const>0</is_const>
+			</parameter>
+		</RsmBParameterDesc>
+		<cvdate>20200707</cvdate>
+		<subgroup class_id="18" tracking_level="0" version="0">
+			<count>2</count>
+			<item_version>1</item_version>
+			<item class_id="19" tracking_level="0" version="1">
+				<px class_id="20" tracking_level="1" version="0" object_id="_6">
+					<cov>
+						<rows>2</rows>
+						<cols>2</cols>
+						<data>
+							<item>1.00000000000000000e+00</item>
+							<item>0.00000000000000000e+00</item>
+							<item>0.00000000000000000e+00</item>
+							<item>3.00000000000000000e+00</item>
+						</data>
+					</cov>
+					<time_correlation>
+						<rows>1</rows>
+						<cols>4</cols>
+						<data>
+							<item>1.00000000000000000e+00</item>
+							<item>0.00000000000000000e+00</item>
+							<item>0.00000000000000000e+00</item>
+							<item>1.00000000000000000e+01</item>
+						</data>
+					</time_correlation>
+					<time_correlation_domain_flag>1</time_correlation_domain_flag>
+				</px>
+			</item>
+			<item>
+				<px class_id_reference="20" object_id="_7">
+					<cov>
+						<rows>1</rows>
+						<cols>1</cols>
+						<data>
+							<item>4.00000000000000000e+00</item>
+						</data>
+					</cov>
+					<time_correlation>
+						<rows>1</rows>
+						<cols>4</cols>
+						<data>
+							<item>1.00000000000000000e+00</item>
+							<item>0.00000000000000000e+00</item>
+							<item>0.00000000000000000e+00</item>
+							<item>1.00000000000000000e+01</item>
+						</data>
+					</time_correlation>
+					<time_correlation_domain_flag>1</time_correlation_domain_flag>
+				</px>
+			</item>
+		</subgroup>
+		<m>
+			<rows>3</rows>
+			<cols>3</cols>
+			<data>
+				<item>1.00000000000000000e+00</item>
+				<item>0.00000000000000000e+00</item>
+				<item>0.00000000000000000e+00</item>
+				<item>0.00000000000000000e+00</item>
+				<item>2.00000000000000000e+00</item>
+				<item>0.00000000000000000e+00</item>
+				<item>0.00000000000000000e+00</item>
+				<item>0.00000000000000000e+00</item>
+				<item>3.00000000000000000e+00</item>
+			</data>
+		</m>
+		<ucov class_id="21" tracking_level="0" version="1">
+			<px class_id="22" tracking_level="1" version="0" object_id="_8">
+				<cov>
+					<rows>2</rows>
+					<cols>2</cols>
+					<data>
+						<item>2.50000000000000000e-01</item>
+						<item>0.00000000000000000e+00</item>
+						<item>0.00000000000000000e+00</item>
+						<item>2.50000000000000000e-01</item>
+					</data>
+				</cov>
+				<row_time_correlation>
+					<rows>1</rows>
+					<cols>4</cols>
+					<data>
+						<item>1.00000000000000000e+00</item>
+						<item>0.00000000000000000e+00</item>
+						<item>0.00000000000000000e+00</item>
+						<item>1.00000000000000000e+01</item>
+					</data>
+				</row_time_correlation>
+				<col_time_correlation>
+					<rows>1</rows>
+					<cols>4</cols>
+					<data>
+						<item>1.00000000000000000e+00</item>
+						<item>0.00000000000000000e+00</item>
+						<item>0.00000000000000000e+00</item>
+						<item>1.00000000000000000e+01</item>
+					</data>
+				</col_time_correlation>
+			</px>
+		</ucov>
+	</px>
+</geocal_object>
+</boost_serialization>
+

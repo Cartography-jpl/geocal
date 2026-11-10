@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::ForstnerFeatureDetector" tracking_level="1" version="0" object_id="_0">
+		<basic_ip_large_number>500</basic_ip_large_number>
+		<basic_robert_threshold>1.19999999999999996e+00</basic_robert_threshold>
+		<forstner_max_window_large_size>9</forstner_max_window_large_size>
+		<forstner_max_window_small_size>7</forstner_max_window_small_size>
+		<forstner_window_size>3</forstner_window_size>
+		<maximum_weight_threshold>10000</maximum_weight_threshold>
+		<roundness_threshold>2.00000000000000011e-01</roundness_threshold>
+		<weight_threshold>1.00000000000000000e+00</weight_threshold>
+	</px>
+</geocal_object>
+</boost_serialization>
+

@@ -22,6 +22,9 @@ geocal_topdir=.
 # use <=>, requires clauses, consteval/constinit, "using enum" or
 # deducing this (SWIG 4.4 can't parse them).
 AFIDS_COMMON([23], [noext])
+# -D_GLIBCXX_ASSERTIONS in debug builds, --enable-sanitizers
+# (config/m4_local/geocal_checks.m4).
+GEOCAL_CHECK_OPTIONS
 AX_WITH_CURSES
 
 AC_ARG_VAR([THIRDPARTY], [

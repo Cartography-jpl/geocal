@@ -1,0 +1,14 @@
+{
+    "py/reduce": [
+        {
+            "py/function": "geocal_swig.orbit._new_from_serialization"
+        },
+        {
+            "py/tuple": [
+                {
+                    "py/b64": "FgAAAAAAAABzZXJpYWxpemF0aW9uOjphcmNoaXZlFAAECAQIAQAAAAABAAAAAgATAAAAAAAAAEdlb0NhbDo6S2VwbGVyT3JiaXQBAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAl+GM7BAgAAAAAAQ7NXak1CAwAAAArXo2hzqqRBAAAAgNQIW0GEuvKn70rzP036GP+A/1Q/noUq8JFWUT9R6HPmPk8UQL+MNjIwbPs/2UM4BsTTEUAAAAAAAAMAAAADAAAAq3RlPBYu0L9OG90V1qnBv570JCfapO6/jb9YZuL17r/E9EjoPnaiPx3esD29A9A/AAAAAAAAAAAMwSBBP6zvPze848OoQcK/"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::SpiceKeplerOrbit" tracking_level="1" version="0" object_id="_0">
+		<Orbit class_id="3" tracking_level="0" version="0">
+			<min_tm class_id="4" tracking_level="1" version="0" object_id="_1">
+				<time_pgs>2.15077459472000003e+08</time_pgs>
+			</min_tm>
+			<max_tm object_id="_2">
+				<time_pgs>2.15078459472000003e+08</time_pgs>
+			</max_tm>
+		</Orbit>
+		<elements class_id="5" tracking_level="0" version="0">
+			<size>8</size>
+			<data>
+				<item>6.77800000000000000e+03</item>
+				<item>1.00000000000000002e-03</item>
+				<item>1.69999999999999996e+00</item>
+				<item>5.00000000000000000e-01</item>
+				<item>2.99999999999999989e-01</item>
+				<item>2.00000000000000011e-01</item>
+				<item>0.00000000000000000e+00</item>
+				<item>3.98600435500000021e+05</item>
+			</data>
+		</elements>
+	</px>
+</geocal_object>
+</boost_serialization>
+

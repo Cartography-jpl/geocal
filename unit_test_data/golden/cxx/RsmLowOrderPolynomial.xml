@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::RsmLowOrderPolynomial" tracking_level="1" version="0" object_id="_0">
+		<pline>
+			<count>10</count>
+			<item>1.78505137296246178e+07</item>
+			<item>-2.62563909789505822e+05</item>
+			<item>-5.03157587639403995e+05</item>
+			<item>-4.86882159164479589e+00</item>
+			<item>-4.37196412858323129e+02</item>
+			<item>8.32072514311089253e+03</item>
+			<item>6.11272116985206709e-03</item>
+			<item>-4.12788903131099914e+02</item>
+			<item>1.26318880553722590e-01</item>
+			<item>5.78217752423982286e-08</item>
+		</pline>
+		<psamp>
+			<count>10</count>
+			<item>3.46020341548190825e+06</item>
+			<item>-5.40020684903034824e+05</item>
+			<item>3.45619438491681591e+05</item>
+			<item>-5.07043411267881172e+00</item>
+			<item>1.02478031010105351e+04</item>
+			<item>-7.53245613461460653e+03</item>
+			<item>1.34035288499798011e-01</item>
+			<item>-1.01327830526669459e+02</item>
+			<item>-4.69178980637035559e-02</item>
+			<item>-1.22289585553462102e-06</item>
+		</psamp>
+		<min_line>0</min_line>
+		<max_line>5762</max_line>
+		<min_sample>0</min_sample>
+		<max_sample>27526</max_sample>
+		<nline_fit>10</nline_fit>
+		<nsample_fit>10</nsample_fit>
+		<nheight_fit>10</nheight_fit>
+		<ignore_igc_error_in_fit>0</ignore_igc_error_in_fit>
+	</px>
+</geocal_object>
+</boost_serialization>
+

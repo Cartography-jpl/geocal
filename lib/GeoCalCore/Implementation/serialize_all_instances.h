@@ -38,6 +38,9 @@ struct SerializeInstance {
   // Read the archive, and BOOST_CHECK the result against a freshly created
   // instance. Used for the round trip test and for golden archives.
   std::function<void(const std::string&)> check;
+  // Read the archive and write the object again (golden archive rewrite
+  // test).
+  std::function<std::string(const std::string&)> rewrite;
   // Returns false if the data needed for this entry isn't available.
   // Empty means always available.
   std::function<bool()> available;
@@ -46,6 +49,12 @@ struct SerializeInstance {
   // exception, and complains if the class starts working so the marker gets
   // removed.
   std::string known_round_trip_failure;
+  // True if a fresh instance doesn't give the same bytes on every machine:
+  // it comes from a least squares fit, whose last bits depend on the BLAS
+  // library's thread count and CPU kernels. The golden archive test then
+  // only reads and rewrites the golden file, it doesn't compare a fresh
+  // write with it.
+  bool fresh_write_machine_dependent = false;
 };
 
 typedef std::vector<SerializeInstance> SerializeInstanceTable;
@@ -121,6 +130,10 @@ void add_object(SerializeInstanceTable& Tab, const std::string& Name, Factory F,
                             serialize_instance_print(*rt),
                         "Printed text differs after round trip for " << Name);
     Cmp(*orig, *rt);
+  };
+  s.rewrite = [](const std::string& Xml) {
+    return serialize_write_string(boost::dynamic_pointer_cast<GenericObject>(
+        serialize_read_string<T>(Xml)));
   };
   s.available = Avail;
   Tab.push_back(s);

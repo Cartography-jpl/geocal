@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::OrbitOffsetCorrection" tracking_level="1" version="0" object_id="_0">
+		<OrbitCorrection class_id="3" tracking_level="0" version="0">
+			<Orbit class_id="4" tracking_level="0" version="0">
+				<min_tm class_id="5" tracking_level="1" version="0" object_id="_1">
+					<time_pgs>2.15077459472000003e+08</time_pgs>
+				</min_tm>
+				<max_tm object_id="_2">
+					<time_pgs>2.15078459472000003e+08</time_pgs>
+				</max_tm>
+			</Orbit>
+			<orb_uncorr class_id="6" tracking_level="0" version="1">
+				<px class_id="7" class_name="GeoCal::KeplerOrbit" tracking_level="1" version="0" object_id="_3">
+					<Orbit>
+						<min_tm object_id="_4">
+							<time_pgs>2.15077459472000003e+08</time_pgs>
+						</min_tm>
+						<max_tm object_id="_5">
+							<time_pgs>2.15078459472000003e+08</time_pgs>
+						</max_tm>
+					</Orbit>
+					<epoch object_id="_6">
+						<time_pgs>1.73357492319999993e+08</time_pgs>
+					</epoch>
+					<a>7.08693000000000000e+06</a>
+					<ap>1.20579496006726661e+00</ap>
+					<e>1.28162000000000002e-03</e>
+					<freq_rev>1.05823756954524046e-03</freq_rev>
+					<ma>5.07738838274424698e+00</ma>
+					<inc>1.71391315092550633e+00</inc>
+					<ra>4.45680246084608545e+00</ra>
+					<r class_id="8" tracking_level="0" version="0">
+						<rows>3</rows>
+						<cols>3</cols>
+						<data>
+							<item>-2.52812918644688522e-01</item>
+							<item>-1.37995491672166570e-01</item>
+							<item>-9.57623554662536014e-01</item>
+							<item>-9.67515182395787599e-01</item>
+							<item>3.60583933402068013e-02</item>
+							<item>2.50228224034317936e-01</item>
+							<item>0.00000000000000000e+00</item>
+							<item>9.89776255801218863e-01</item>
+							<item>-1.42628760956968498e-01</item>
+						</data>
+					</r>
+				</px>
+			</orb_uncorr>
+		</OrbitCorrection>
+		<att_corr class_id="9" tracking_level="0" version="0">
+			<count>2</count>
+			<item_version>0</item_version>
+			<item class_id="10" tracking_level="0" version="0">
+				<first object_id="_7">
+					<time_pgs>2.15077469472000003e+08</time_pgs>
+				</first>
+				<second class_id="11" tracking_level="0" version="0">
+					<q1 class_id="12" tracking_level="0" version="0">
+						<val>9.99999999773768189e-01</val>
+						<grad class_id="13" tracking_level="0" version="0">
+							<size>0</size>
+						</grad>
+					</q1>
+					<q2>
+						<val>1.21204830521731337e-05</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</q2>
+					<q3>
+						<val>1.45442929088685924e-05</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</q3>
+					<q4>
+						<val>9.69644990353002780e-06</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</q4>
+				</second>
+			</item>
+			<item>
+				<first object_id="_8">
+					<time_pgs>2.15077479472000003e+08</time_pgs>
+				</first>
+				<second>
+					<q1>
+						<val>9.99999999430010278e-01</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</q1>
+					<q2>
+						<val>1.93929174305398897e-05</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</q2>
+					<q3>
+						<val>2.18162865789279085e-05</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</q3>
+					<q4>
+						<val>1.69689019105401798e-05</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</q4>
+				</second>
+			</item>
+		</att_corr>
+		<pos_corr class_id="14" tracking_level="0" version="0">
+			<count>1</count>
+			<item_version>0</item_version>
+			<item class_id="15" tracking_level="0" version="0">
+				<first object_id="_9">
+					<time_pgs>2.15077469472000003e+08</time_pgs>
+				</first>
+				<second class_id="16" tracking_level="0" version="0">
+					<elems>
+						<count>3</count>
+						<item>
+							<val>1.00000000000000000e+00</val>
+							<grad>
+								<size>0</size>
+							</grad>
+						</item>
+						<item>
+							<val>2.00000000000000000e+00</val>
+							<grad>
+								<size>0</size>
+							</grad>
+						</item>
+						<item>
+							<val>3.00000000000000000e+00</val>
+							<grad>
+								<size>0</size>
+							</grad>
+						</item>
+					</elems>
+				</second>
+			</item>
+		</pos_corr>
+		<outside_is_error>0</outside_is_error>
+		<fit_position_x>1</fit_position_x>
+		<fit_position_y>1</fit_position_y>
+		<fit_position_z>1</fit_position_z>
+		<fit_yaw>1</fit_yaw>
+		<fit_pitch>1</fit_pitch>
+		<fit_roll>1</fit_roll>
+		<use_local_north_coordinate>0</use_local_north_coordinate>
+	</px>
+</geocal_object>
+</boost_serialization>
+

@@ -267,7 +267,7 @@ check_PROGRAMS = geocal_test_all$(EXEEXT)
 @WITH_DOCUMENTATION_TRUE@am__append_42 = install_python_doc
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
-am__aclocal_m4_deps =  \
+am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/geocal_checks.m4 \
 	$(top_srcdir)/config/m4_local/geocal_source_directory.m4 \
 	$(top_srcdir)/config/m4/ac_afids.m4 \
 	$(top_srcdir)/config/m4/ac_afids_data.m4 \
@@ -1341,6 +1341,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcimplementation@/serialize_all_instances_misc.cc \
 	@srcimplementation@/serialize_all_instances_basic.cc \
 	@srcimplementation@/serialize_all_instances_rsm.cc \
+	@srcimplementation@/golden_archive_test.cc \
 	@srcimplementation@/pan_sharpen_test.cc \
 	@srcimplementation@/rpc_image_ground_connection_test.cc \
 	@srcimplementation@/ipi_image_ground_connection_test.cc \
@@ -1553,6 +1554,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcimplementation@/geocal_test_all-serialize_all_instances_misc.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-serialize_all_instances_basic.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-serialize_all_instances_rsm.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-golden_archive_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-pan_sharpen_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-rpc_image_ground_connection_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-ipi_image_ground_connection_test.$(OBJEXT) \
@@ -1777,6 +1779,7 @@ am__depfiles_remade =  \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-geometric_model_image_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-geotiff_file_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-glas_gfm_camera_test.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-ground_mask_image_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-hdf_orbit_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-igc_array_test.Po \
@@ -2973,6 +2976,8 @@ FILECMD = @FILECMD@
 GDAL_CFLAGS = @GDAL_CFLAGS@
 GDAL_LIBS = @GDAL_LIBS@
 GDAL_PREFIX = @GDAL_PREFIX@
+GEOCAL_DEBUG_CPPFLAGS = @GEOCAL_DEBUG_CPPFLAGS@
+GEOCAL_SANITIZER_PRELOAD = @GEOCAL_SANITIZER_PRELOAD@
 GEOTIFF_CFLAGS = @GEOTIFF_CFLAGS@
 GEOTIFF_LIBS = @GEOTIFF_LIBS@
 GEOTIFF_PREFIX = @GEOTIFF_PREFIX@
@@ -3403,12 +3408,30 @@ pkgconfig_DATA = @libgeocal@/../geocal.pc
 
 # Allow files to be include in other directories
 # To pick up generated geocal_config.h file
-AM_CPPFLAGS = -I$(srcdir)/@srcsdbx@ -I$(srcdir)/@swigrules@/include \
-	-I$(srcdir)/@swigrules@/lib -I$(srcdir)/@libgeocal@ \
-	-I$(srcdir)/@srcsupport@ -I$(srcdir)/@srcsupport@/boost \
-	-I@srcsupport@ -I$(srcdir)/@srcinterface@ \
-	-I$(srcdir)/@srcimplementation@ -I$(srcdir)/@srccartlab@ \
-	-I$(srcdir)/@srcmspi@ -I$(srcdir)/@srcoco3@
+AM_CPPFLAGS = $(GEOCAL_DEBUG_CPPFLAGS) -I$(srcdir)/@srcsdbx@ \
+	-I$(srcdir)/@swigrules@/include -I$(srcdir)/@swigrules@/lib \
+	-I$(srcdir)/@libgeocal@ -I$(srcdir)/@srcsupport@ \
+	-I$(srcdir)/@srcsupport@/boost -I@srcsupport@ \
+	-I$(srcdir)/@srcinterface@ -I$(srcdir)/@srcimplementation@ \
+	-I$(srcdir)/@srccartlab@ -I$(srcdir)/@srcmspi@ \
+	-I$(srcdir)/@srcoco3@
+
+#=================================================================
+# Sanitizer options for the tests (configure --enable-sanitizers). The
+# C++ tests check for leaks, with accepted leaks suppressed
+# (script/lsan.supp); the python tests don't (python doesn't free
+# everything at exit) and preload the sanitizer runtimes (see
+# config/m4_local/geocal_checks.m4).
+@GEOCAL_SANITIZERS_TRUE@SANITIZER_ENV = UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:suppressions=$(abs_top_srcdir)/script/ubsan.supp \
+@GEOCAL_SANITIZERS_TRUE@  LSAN_OPTIONS=suppressions=$(abs_top_srcdir)/script/lsan.supp
+
+@GEOCAL_SANITIZERS_FALSE@SANITIZER_CXX_ENV = 
+@GEOCAL_SANITIZERS_TRUE@SANITIZER_CXX_ENV = $(SANITIZER_ENV) ASAN_OPTIONS=fast_unwind_on_malloc=0
+@GEOCAL_SANITIZERS_FALSE@SANITIZER_PYTHON_ENV = 
+@GEOCAL_SANITIZERS_TRUE@SANITIZER_PYTHON_ENV = $(SANITIZER_ENV) ASAN_OPTIONS=detect_leaks=0
+@GEOCAL_SANITIZERS_FALSE@SANITIZER_PRELOAD = 
+@GEOCAL_SANITIZERS_TRUE@SANITIZER_PRELOAD = $(GEOCAL_SANITIZER_PRELOAD)
+AM_TESTS_ENVIRONMENT = $(SANITIZER_CXX_ENV)
 
 #=================================================================
 # Some flags needed for GCC compilers.
@@ -4328,6 +4351,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcimplementation@/serialize_all_instances_misc.cc \
 	@srcimplementation@/serialize_all_instances_basic.cc \
 	@srcimplementation@/serialize_all_instances_rsm.cc \
+	@srcimplementation@/golden_archive_test.cc \
 	@srcimplementation@/pan_sharpen_test.cc \
 	@srcimplementation@/rpc_image_ground_connection_test.cc \
 	@srcimplementation@/ipi_image_ground_connection_test.cc \
@@ -4442,7 +4466,12 @@ libgeocal_la_LIBADD = $(CARTO_LIBS) $(VICAR_RTL_LIBS) $(FLIBS) \
 	$(SPICE_LIBS) $(MSPI_SHARED_LIBS)
 geocal_test_all_LDADD = libgeocal.la $(CARTO_LIBS) $(VICAR_RTL_LIBS) \
 	$(SPICE_LIBS) $(GDAL_LIBS) $(OPENSSL_LIBS) $(GEOTIFF_LIBS)
-geocal_test_all_LDFLAGS = -no-install $(OPENMP_CFLAGS)
+# -no-install and an rpath to the build's .libs, ahead of conda's
+# -Wl,-rpath,$CONDA_PREFIX/lib in $(LDFLAGS) (automake puts per target
+# LDFLAGS first), so the tests use the library just built, not an older
+# installed one (claude_documents/cpp_modernization_and_library_plan.md
+# §6.1). Only for programs that are never installed.
+geocal_test_all_LDFLAGS = -no-install -Wl,-rpath,$(abs_top_builddir)/.libs $(OPENMP_CFLAGS)
 geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS) $(OPENMP_CFLAGS) \
 	$(GEOTIFF_CFLAGS) $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS) \
 	$(SPICE_CFLAGS) $(FFTW_CFLAGS) $(BLITZ_CFLAGS) $(CARTO_CFLAGS) \
@@ -4610,6 +4639,15 @@ setup_geocal = $(setup_afids_data) && $(setup_spice) && source $(DESTDIR)$(prefi
 # (or "PYTHON_EDITABLE_MODE=" to force a normal install).
 # --force-reinstall is so switching modes really replaces the existing install.
 PYTHON_EDITABLE_MODE = @python_editable_mode_default@
+
+#python-check:
+#	$(setup_geocal) && pytest -n 10 $(srcdir)/@srcpython@/test
+
+# Give the build directory its own pytest temporary directory, so this
+# doesn't share (and empty) one with a run from another directory.
+# PYTEST_EXTRAFLAGS: extra pytest arguments (e.g. make installcheck
+# PYTEST_EXTRAFLAGS="-k rsm").
+PYTEST_EXTRAFLAGS = 
 @HAVE_AFIDS_FALSE@PYTHON_CHECK_PATH = $(afidspythonvdevdir):${PATH}:${GDAL_PREFIX}/bin
 @HAVE_AFIDS_TRUE@PYTHON_CHECK_PATH = $(afidspythonvdevdir):$(AFIDS_PREFIX)/bin:${PATH}:${GDAL_PREFIX}/bin
 all: $(BUILT_SOURCES)
@@ -6369,6 +6407,9 @@ libgeocal.la: $(libgeocal_la_OBJECTS) $(libgeocal_la_DEPENDENCIES) $(EXTRA_libge
 @srcimplementation@/geocal_test_all-serialize_all_instances_rsm.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-golden_archive_test.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
 @srcimplementation@/geocal_test_all-pan_sharpen_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
@@ -6898,6 +6939,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-geometric_model_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-geotiff_file_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-glas_gfm_camera_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-ground_mask_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-hdf_orbit_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-igc_array_test.Po@am__quote@ # am--include-marker
@@ -12134,6 +12176,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-serialize_all_instances_rsm.obj `if test -f '@srcimplementation@/serialize_all_instances_rsm.cc'; then $(CYGPATH_W) '@srcimplementation@/serialize_all_instances_rsm.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/serialize_all_instances_rsm.cc'; fi`
 
+@srcimplementation@/geocal_test_all-golden_archive_test.o: @srcimplementation@/golden_archive_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-golden_archive_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Tpo -c -o @srcimplementation@/geocal_test_all-golden_archive_test.o `test -f '@srcimplementation@/golden_archive_test.cc' || echo '$(srcdir)/'`@srcimplementation@/golden_archive_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/golden_archive_test.cc' object='@srcimplementation@/geocal_test_all-golden_archive_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-golden_archive_test.o `test -f '@srcimplementation@/golden_archive_test.cc' || echo '$(srcdir)/'`@srcimplementation@/golden_archive_test.cc
+
+@srcimplementation@/geocal_test_all-golden_archive_test.obj: @srcimplementation@/golden_archive_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-golden_archive_test.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Tpo -c -o @srcimplementation@/geocal_test_all-golden_archive_test.obj `if test -f '@srcimplementation@/golden_archive_test.cc'; then $(CYGPATH_W) '@srcimplementation@/golden_archive_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/golden_archive_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/golden_archive_test.cc' object='@srcimplementation@/geocal_test_all-golden_archive_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-golden_archive_test.obj `if test -f '@srcimplementation@/golden_archive_test.cc'; then $(CYGPATH_W) '@srcimplementation@/golden_archive_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/golden_archive_test.cc'; fi`
+
 @srcimplementation@/geocal_test_all-pan_sharpen_test.o: @srcimplementation@/pan_sharpen_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-pan_sharpen_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-pan_sharpen_test.Tpo -c -o @srcimplementation@/geocal_test_all-pan_sharpen_test.o `test -f '@srcimplementation@/pan_sharpen_test.cc' || echo '$(srcdir)/'`@srcimplementation@/pan_sharpen_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-pan_sharpen_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-pan_sharpen_test.Po
@@ -14662,6 +14718,7 @@ distclean: distclean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geometric_model_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geotiff_file_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-glas_gfm_camera_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-ground_mask_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-hdf_orbit_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-igc_array_test.Po
@@ -15383,6 +15440,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geometric_model_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geotiff_file_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-glas_gfm_camera_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-golden_archive_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-ground_mask_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-hdf_orbit_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-igc_array_test.Po
@@ -16093,7 +16151,9 @@ geocal_install: install-geocalincHEADERS install-geocalpkgpyexecLTLIBRARIES inst
 	$(LIBTOOL) $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=install $(INSTALL) $(INSTALL_STRIP_FLAG) libgeocal.la "$(DESTDIR)$(libdir)"
 # Variables used in testing
 export abs_top_srcdir 
-export run_test = *
+# run_test=<exp> runs a subset of the C++ tests. Empty runs them all,
+# except the ones marked disabled() (--run_test=* would run those too).
+export run_test =
 @HAVE_AFIDS_DATA_TRUE@export AFIDS_VDEV_DATA = $(AFIDS_DATA)/vdev
 @HAVE_AFIDS_DATA_TRUE@export ELEV_ROOT = $(AFIDS_DATA)/srtmL2_filled
 export AFIDS_COPERNICUS_DEM = @copernicusdem@
@@ -16113,6 +16173,19 @@ export GDAL_DRIVER_PATH=$(VICAR_GDALPLUGIN_HOME)
 # names
 geocal_check: geocal-check
 
+# Golden serialization archives (lib/GeoCalCore/Implementation/golden_archive_test.cc,
+# unit_test_data/golden/). golden-check runs just those tests (make check
+# runs them too); golden-update rewrites the golden files, for an intended
+# change of the archive format.
+golden-check: geocal_test_all
+	$(SANITIZER_CXX_ENV) ./geocal_test_all --run_test=golden_archive
+
+golden-update: geocal_test_all
+	GEOCAL_GOLDEN_UPDATE=1 ./geocal_test_all --run_test=golden_archive/write_identical --log_level=message
+	@echo "Wrote unit_test_data/golden/cxx. Check git diff, and note an intended format change in RELEASE_NOTES_2.0.md."
+
+.PHONY: golden-check golden-update
+
 geocal-check: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) geocal-check-am
 
@@ -16122,7 +16195,7 @@ geocal-check-am: geocal_test_all
 	@echo "during development). It does not build the executables"
 	@echo "and run the GeoCal unit tests, 'make check' for that."
 	@echo "====================================================="
-	$(srcdir)/$(libgeocal)/test_all.sh
+	$(SANITIZER_CXX_ENV) $(srcdir)/$(libgeocal)/test_all.sh
 
 dummy.pdf : @libgeocal@/dummy.pdf
 	cp $^ dummy.pdf
@@ -16337,15 +16410,11 @@ python-install:
 	else \
 	  pip install --prefix=@prefix@ $$reinstall --no-deps $(srcdir)/@srcpython@; \
 	fi
-
-#python-check:
-#	$(setup_geocal) && pytest -n 10 $(srcdir)/@srcpython@/test
-
-# Give the build directory its own pytest temporary directory, so this
-# doesn't share (and empty) one with a run from another directory.
 python-check:
-	$(setup_geocal) && pytest -n 10 --basetemp=$(abs_builddir)/pytest_tmp \
-	  $(srcdir)/@srcpython@/tests
+	$(setup_geocal) && $(SANITIZER_PYTHON_ENV) \
+	  LD_PRELOAD="$(SANITIZER_PRELOAD) $$LD_PRELOAD" \
+	  pytest -n 10 --basetemp=$(abs_builddir)/pytest_tmp \
+	  $(PYTEST_EXTRAFLAGS) $(srcdir)/@srcpython@/tests
 
  # This should go away, but leave for now
 

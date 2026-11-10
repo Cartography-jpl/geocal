@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::DcsLookVectorWithDerivative" tracking_level="1" version="0" object_id="_0">
+		<look_vector class_id="3" tracking_level="0" version="0">
+			<elems>
+				<count>3</count>
+				<item class_id="4" tracking_level="0" version="0">
+					<val>1.50000000000000000e+00</val>
+					<grad class_id="5" tracking_level="0" version="0">
+						<size>2</size>
+						<data>
+							<item>1.00000000000000000e+00</item>
+							<item>2.00000000000000000e+00</item>
+						</data>
+					</grad>
+				</item>
+				<item>
+					<val>-2.25000000000000000e+00</val>
+					<grad>
+						<size>2</size>
+						<data>
+							<item>3.00000000000000000e+00</item>
+							<item>4.00000000000000000e+00</item>
+						</data>
+					</grad>
+				</item>
+				<item>
+					<val>3.12500000000000000e+00</val>
+					<grad>
+						<size>2</size>
+						<data>
+							<item>5.00000000000000000e+00</item>
+							<item>6.00000000000000000e+00</item>
+						</data>
+					</grad>
+				</item>
+			</elems>
+		</look_vector>
+	</px>
+</geocal_object>
+</boost_serialization>
+

@@ -821,6 +821,10 @@ HAVE_CURSES_FALSE
 HAVE_CURSES_TRUE
 CURSES_CFLAGS
 CURSES_LIBS
+GEOCAL_SANITIZERS_FALSE
+GEOCAL_SANITIZERS_TRUE
+GEOCAL_SANITIZER_PRELOAD
+GEOCAL_DEBUG_CPPFLAGS
 geocalsupportdir
 pkgconfigdir
 PKG_CONFIG_LIBDIR
@@ -991,6 +995,7 @@ with_gnu_ld
 with_sysroot
 enable_libtool_lock
 enable_debug
+enable_sanitizers
 with_ncurses
 with_ncursesw
 with_vicar_rtl
@@ -1720,6 +1725,9 @@ Optional Features:
                           provide on AIX, [default=aix].
   --disable-libtool-lock  avoid locking (might break parallel builds)
   --enable-debug          Enable compiler debugging flags
+  --enable-sanitizers[=LIST]
+                          build with the sanitizers in LIST, comma separated
+                          (default: address,undefined)
   --enable-python-editable-mode
                           install the python code in editable mode (pip
                           install -e) in make install
@@ -21662,6 +21670,105 @@ geocalsupportdir=$geocal_support_path
 
 
 
+# -D_GLIBCXX_ASSERTIONS in debug builds, --enable-sanitizers
+# (config/m4_local/geocal_checks.m4).
+
+GEOCAL_DEBUG_CPPFLAGS=
+if test "x$enable_debug" = "xyes"; then
+   GEOCAL_DEBUG_CPPFLAGS=-D_GLIBCXX_ASSERTIONS
+fi
+
+
+# Check whether --enable-sanitizers was given.
+if test ${enable_sanitizers+y}
+then :
+  enableval=$enable_sanitizers;
+else case e in #(
+  e) enable_sanitizers=no ;;
+esac
+fi
+
+case "$enable_sanitizers" in
+  no) geocal_sanitizers= ;;
+  yes) geocal_sanitizers=address,undefined ;;
+  *) geocal_sanitizers=$enable_sanitizers ;;
+esac
+GEOCAL_SANITIZER_PRELOAD=
+if test -n "$geocal_sanitizers"; then
+  # UBSan's vptr check together with Blitz's bounds checks (-DBZ_DEBUG,
+  # from --enable-debug) makes gcc 15 take over half an hour on the Blitz
+  # serialization code (the skeleton's measurement). Keep the vptr check,
+  # which covers the casts in the GenericObject hierarchy, and leave out
+  # the Blitz checks: a debug build without sanitizers has them, and ASan
+  # finds most out of bounds accesses.
+  case ",$geocal_sanitizers," in
+    *,undefined,*|*,vptr,*)
+      case " $CXXFLAGS $CPPFLAGS " in
+        *" -DBZ_DEBUG "*)
+          CXXFLAGS=`echo " $CXXFLAGS " | sed -e 's/ -DBZ_DEBUG / /g' -e 's/^ //' -e 's/ $//'`
+          CPPFLAGS=`echo " $CPPFLAGS " | sed -e 's/ -DBZ_DEBUG / /g' -e 's/^ //' -e 's/ $//'`
+          { printf "%s\n" "$as_me:${as_lineno-$LINENO}: no Blitz bounds checks (-DBZ_DEBUG) with the undefined sanitizer: gcc is too slow with both" >&5
+printf "%s\n" "$as_me: no Blitz bounds checks (-DBZ_DEBUG) with the undefined sanitizer: gcc is too slow with both" >&6;} ;;
+      esac ;;
+  esac
+  geocal_san_flags="-fsanitize=$geocal_sanitizers -fno-omit-frame-pointer"
+  CXXFLAGS="$CXXFLAGS $geocal_san_flags"
+  CFLAGS="$CFLAGS $geocal_san_flags"
+  LDFLAGS="$LDFLAGS $geocal_san_flags"
+  ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether $CXX builds with $geocal_san_flags" >&5
+printf %s "checking whether $CXX builds with $geocal_san_flags... " >&6; }
+  cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+int
+main (void)
+{
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_link "$LINENO"
+then :
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+else case e in #(
+  e) { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+     as_fn_error $? "$CXX can't build with $geocal_san_flags" "$LINENO" 5 ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+  ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+  for geocal_san in address:asan undefined:ubsan; do
+    case ",$geocal_sanitizers," in
+      *,${geocal_san%%:*},*)
+        GEOCAL_SANITIZER_PRELOAD="$GEOCAL_SANITIZER_PRELOAD `$CXX -print-file-name=lib${geocal_san##*:}.so`" ;;
+    esac
+  done
+fi
+
+ if test -n "$geocal_sanitizers"; then
+  GEOCAL_SANITIZERS_TRUE=
+  GEOCAL_SANITIZERS_FALSE='#'
+else
+  GEOCAL_SANITIZERS_TRUE='#'
+  GEOCAL_SANITIZERS_FALSE=
+fi
+
+
 
 
 
@@ -30564,6 +30671,10 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${HAVE_GCC_TRUE}" && test -z "${HAVE_GCC_FALSE}"; then
   as_fn_error $? "conditional \"HAVE_GCC\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${GEOCAL_SANITIZERS_TRUE}" && test -z "${GEOCAL_SANITIZERS_FALSE}"; then
+  as_fn_error $? "conditional \"GEOCAL_SANITIZERS\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${HAVE_CURSES_TRUE}" && test -z "${HAVE_CURSES_FALSE}"; then

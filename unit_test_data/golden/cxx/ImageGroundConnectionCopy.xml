@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::ImageGroundConnectionCopy" tracking_level="1" version="0" object_id="_0">
+		<ImageGroundConnection class_id="3" tracking_level="0" version="0">
+			<dem class_id="4" tracking_level="0" version="1">
+				<px class_id="5" class_name="GeoCal::SimpleDem" tracking_level="1" version="0" object_id="_1">
+					<h>1.00000000000000000e+02</h>
+				</px>
+			</dem>
+			<image class_id="6" tracking_level="0" version="1">
+				<px class_id="7" class_name="GeoCal::ConstantRasterImage" tracking_level="1" version="0" object_id="_2">
+					<RasterImageVariable class_id="8" tracking_level="0" version="1">
+						<number_line>1</number_line>
+						<number_sample>1504</number_sample>
+						<number_tile_line>1</number_tile_line>
+						<number_tile_sample>1504</number_tile_sample>
+						<map_info class_id="9" tracking_level="0" version="1">
+							<px class_id="-1"></px>
+						</map_info>
+						<rpc class_id="11" tracking_level="0" version="1">
+							<px class_id="-1"></px>
+						</rpc>
+						<rsm class_id="13" tracking_level="0" version="1">
+							<px class_id="-1"></px>
+						</rsm>
+					</RasterImageVariable>
+					<data>10</data>
+				</px>
+			</image>
+			<image_mb class_id="15" tracking_level="0" version="1">
+				<px class_id="-1"></px>
+			</image_mb>
+			<title></title>
+			<image_mask class_id="16" tracking_level="0" version="1">
+				<px class_id="17" class_name="GeoCal::CombinedImageMask" tracking_level="1" version="0" object_id="_3">
+					<mask_list class_id="18" tracking_level="0" version="0">
+						<count>0</count>
+						<item_version>1</item_version>
+					</mask_list>
+				</px>
+			</image_mask>
+			<ground_mask class_id="19" tracking_level="0" version="1">
+				<px class_id="20" class_name="GeoCal::CombinedGroundMask" tracking_level="1" version="0" object_id="_4">
+					<mask_list class_id="21" tracking_level="0" version="0">
+						<count>0</count>
+						<item_version>1</item_version>
+					</mask_list>
+				</px>
+			</ground_mask>
+		</ImageGroundConnection>
+		<original_image_ground_connection class_id="22" tracking_level="0" version="1">
+			<px class_id="23" class_name="GeoCal::OrbitDataImageGroundConnection" tracking_level="1" version="1" object_id="_5">
+				<ImageGroundConnection>
+					<dem>
+						<px class_id_reference="5" object_id_reference="_1"></px>
+					</dem>
+					<image>
+						<px class_id_reference="7" object_id_reference="_2"></px>
+					</image>
+					<image_mb>
+						<px class_id="-1"></px>
+					</image_mb>
+					<title></title>
+					<image_mask>
+						<px class_id_reference="17" object_id_reference="_3"></px>
+					</image_mask>
+					<ground_mask>
+						<px class_id_reference="20" object_id_reference="_4"></px>
+					</ground_mask>
+				</ImageGroundConnection>
+				<orb class_id="24" tracking_level="0" version="1">
+					<px class_id="-1"></px>
+				</orb>
+				<od class_id="25" tracking_level="0" version="1">
+					<px class_id="26" class_name="GeoCal::QuaternionOrbitData" tracking_level="1" version="0" object_id="_6">
+						<tm class_id="27" tracking_level="1" version="0" object_id="_7">
+							<time_pgs class_id="28" tracking_level="0" version="0">
+								<val>3.15573065000000000e+08</val>
+								<grad class_id="29" tracking_level="0" version="0">
+									<size>0</size>
+								</grad>
+							</time_pgs>
+						</tm>
+						<pos class_id="30" tracking_level="0" version="1">
+							<px class_id="31" class_name="GeoCal::Ecr" tracking_level="1" version="0" object_id="_8">
+								<CartesianFixed class_id="32" tracking_level="0" version="0">
+									<position class_id="33" tracking_level="0" version="0">
+										<elems>
+											<count>3</count>
+											<item>-6.87613890726152528e+06</item>
+											<item>1.45750053600242175e+06</item>
+											<item>9.21198771999255754e+05</item>
+										</elems>
+									</position>
+								</CartesianFixed>
+							</px>
+						</pos>
+						<pos_with_der class_id="34" tracking_level="0" version="0">
+							<q1>
+								<val>0.00000000000000000e+00</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q1>
+							<q2>
+								<val>-6.87613890726152528e+06</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q2>
+							<q3>
+								<val>1.45750053600242175e+06</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q3>
+							<q4>
+								<val>9.21198771999255754e+05</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q4>
+						</pos_with_der>
+						<vel_cf class_id="35" tracking_level="0" version="0">
+							<q1>0.00000000000000000e+00</q1>
+							<q2>-6.21912656230040511e+02</q2>
+							<q3>1.76014366096763479e+03</q3>
+							<q4>-7.35506638902453506e+03</q4>
+						</vel_cf>
+						<vel_cf_with_der>
+							<q1>
+								<val>0.00000000000000000e+00</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q1>
+							<q2>
+								<val>-6.21912656230040511e+02</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q2>
+							<q3>
+								<val>1.76014366096763479e+03</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q3>
+							<q4>
+								<val>-7.35506638902453506e+03</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q4>
+						</vel_cf_with_der>
+						<sc_to_cf>
+							<q1>6.59224748933609384e-01</q1>
+							<q2>1.32154005264937757e-01</q2>
+							<q3>7.39938480100643226e-01</q3>
+							<q4>-2.11918605177688901e-02</q4>
+						</sc_to_cf>
+						<sc_to_cf_with_der>
+							<q1>
+								<val>6.59224748933609384e-01</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q1>
+							<q2>
+								<val>1.32154005264937757e-01</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q2>
+							<q3>
+								<val>7.39938480100643226e-01</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q3>
+							<q4>
+								<val>-2.11918605177688901e-02</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q4>
+						</sc_to_cf_with_der>
+						<from_cf>0</from_cf>
+						<have_ci_to_cf>1</have_ci_to_cf>
+						<ci_to_cf>
+							<q1>-6.97208504371864435e-01</q1>
+							<q2>-9.91590805806925944e-05</q2>
+							<q3>8.66160063177425518e-05</q3>
+							<q4>-7.16868386872159480e-01</q4>
+						</ci_to_cf>
+						<ci_to_cf_der>
+							<q1>
+								<val>-6.97208504371864435e-01</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q1>
+							<q2>
+								<val>-9.91590805806925944e-05</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q2>
+							<q3>
+								<val>8.66160063177425518e-05</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q3>
+							<q4>
+								<val>-7.16868386872159480e-01</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q4>
+						</ci_to_cf_der>
+						<pos_ci class_id="36" tracking_level="0" version="1">
+							<px class_id="37" class_name="GeoCal::Eci" tracking_level="1" version="0" object_id="_9">
+								<CartesianInertial class_id="38" tracking_level="0" version="0">
+									<position>
+										<elems>
+											<count>3</count>
+											<item>1.64834004383068462e+06</item>
+											<item>6.83297480596256163e+06</item>
+											<item>9.20669138681836543e+05</item>
+										</elems>
+									</position>
+								</CartesianInertial>
+							</px>
+						</pos_ci>
+						<pos_ci_with_der>
+							<q1>
+								<val>0.00000000000000000e+00</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q1>
+							<q2>
+								<val>1.64834004383068462e+06</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q2>
+							<q3>
+								<val>6.83297480596256163e+06</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q3>
+							<q4>
+								<val>9.20669138681836543e+05</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q4>
+						</pos_ci_with_der>
+						<vel_ci>
+							<q1>0.00000000000000000e+00</q1>
+							<q2>1.27655144070345750e+03</q2>
+							<q3>6.92816914374097450e+02</q3>
+							<q4>-7.35541257774632413e+03</q4>
+						</vel_ci>
+						<vel_ci_with_der>
+							<q1>
+								<val>0.00000000000000000e+00</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q1>
+							<q2>
+								<val>1.27655144070345750e+03</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q2>
+							<q3>
+								<val>6.92816914374097450e+02</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q3>
+							<q4>
+								<val>-7.35541257774632413e+03</val>
+								<grad>
+									<size>0</size>
+								</grad>
+							</q4>
+						</vel_ci_with_der>
+					</px>
+				</od>
+				<cam class_id="39" tracking_level="0" version="1">
+					<px class_id="40" class_name="GeoCal::SimpleCamera" tracking_level="1" version="0" object_id="_10">
+						<beta>1.01229096615671121e+00</beta>
+						<delta>-4.71238898038469009e-02</delta>
+						<epsilon>0.00000000000000000e+00</epsilon>
+						<focal>1.23799999999999993e-01</focal>
+						<line_pitch>1.80000000000000005e-05</line_pitch>
+						<sample_pitch>2.09999999999999988e-05</sample_pitch>
+						<number_line>1</number_line>
+						<number_sample>1504</number_sample>
+					</px>
+				</cam>
+				<refraction class_id="41" tracking_level="0" version="1">
+					<px class_id="-1"></px>
+				</refraction>
+				<res>3.00000000000000000e+01</res>
+				<b>0</b>
+				<max_h>9.00000000000000000e+03</max_h>
+				<velocity_aberration class_id="42" tracking_level="0" version="1">
+					<px class_id="-1"></px>
+				</velocity_aberration>
+			</px>
+		</original_image_ground_connection>
+	</px>
+</geocal_object>
+</boost_serialization>
+

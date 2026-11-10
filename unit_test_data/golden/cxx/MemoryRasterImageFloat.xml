@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::MemoryRasterImageFloat" tracking_level="1" version="0" object_id="_0">
+		<RasterImageVariable class_id="3" tracking_level="0" version="1">
+			<number_line>5</number_line>
+			<number_sample>6</number_sample>
+			<number_tile_line>5</number_tile_line>
+			<number_tile_sample>6</number_tile_sample>
+			<map_info class_id="4" tracking_level="0" version="1">
+				<px class_id="-1"></px>
+			</map_info>
+			<rpc class_id="6" tracking_level="0" version="1">
+				<px class_id="-1"></px>
+			</rpc>
+			<rsm class_id="8" tracking_level="0" version="1">
+				<px class_id="-1"></px>
+			</rsm>
+		</RasterImageVariable>
+		<data class_id="10" tracking_level="0" version="0">
+			<rows>5</rows>
+			<cols>6</cols>
+			<data>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>7.25000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+				<item>1.50000000000000000e+00</item>
+			</data>
+		</data>
+	</px>
+</geocal_object>
+</boost_serialization>
+

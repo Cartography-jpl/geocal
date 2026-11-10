@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::SpotCamera" tracking_level="1" version="0" object_id="_0">
+		<psi_x>
+			<count>3</count>
+			<item_version>0</item_version>
+			<item>-9.55449103010000064e-03</item>
+			<item>-9.55450170040000012e-03</item>
+			<item>-9.55451337149999975e-03</item>
+		</psi_x>
+		<psi_y>
+			<count>3</count>
+			<item_version>0</item_version>
+			<item>6.79559618519999936e-02</item>
+			<item>6.79679648810000009e-02</item>
+			<item>6.79799669090000031e-02</item>
+		</psi_y>
+	</px>
+</geocal_object>
+</boost_serialization>
+

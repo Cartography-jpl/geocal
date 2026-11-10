@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::GroundMspiOrbit" tracking_level="1" version="0" object_id="_0">
+		<Orbit class_id="3" tracking_level="0" version="0">
+			<min_tm class_id="4" tracking_level="1" version="0" object_id="_1">
+				<time_pgs>-1.00984321800000000e+09</time_pgs>
+			</min_tm>
+			<max_tm object_id="_2">
+				<time_pgs>2.52676368006000000e+11</time_pgs>
+			</max_tm>
+		</Orbit>
+		<tstart object_id="_3">
+			<time_pgs>1.10520850987654001e+08</time_pgs>
+		</tstart>
+		<pos class_id="5" tracking_level="0" version="1">
+			<px class_id="6" class_name="GeoCal::Geodetic" tracking_level="1" version="0" object_id="_4">
+				<latitude>1.00000000000000000e+01</latitude>
+				<longitude>2.00000000000000000e+01</longitude>
+				<height_ellipsoid>3.00000000000000000e+01</height_ellipsoid>
+			</px>
+		</pos>
+		<azimuth>4.00000000000000000e+01</azimuth>
+		<start_elevation_angle>5.00000000000000000e+01</start_elevation_angle>
+		<rotation_rate>1.69999999999999996e+00</rotation_rate>
+	</px>
+</geocal_object>
+</boost_serialization>
+

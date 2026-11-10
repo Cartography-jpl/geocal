@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::QuickBirdOrbit" tracking_level="1" version="0" object_id="_0">
+		<Orbit class_id="3" tracking_level="0" version="0">
+			<min_tm class_id="4" tracking_level="1" version="0" object_id="_1">
+				<time_pgs>4.10672312790529013e+08</time_pgs>
+			</min_tm>
+			<max_tm object_id="_2">
+				<time_pgs>4.10672363210529029e+08</time_pgs>
+			</max_tm>
+		</Orbit>
+		<eph class_id="5" tracking_level="0" version="1">
+			<px class_id="6" tracking_level="1" version="0" object_id="_3">
+				<fname>@GEOCAL_TEST_DATA@/06JAN06033849-P1BS-005545519120_01_P001.EPH</fname>
+			</px>
+		</eph>
+		<att class_id="7" tracking_level="0" version="1">
+			<px class_id="8" tracking_level="1" version="0" object_id="_4">
+				<fname>@GEOCAL_TEST_DATA@/06JAN06033849-P1BS-005545519120_01_P001.ATT</fname>
+			</px>
+		</att>
+	</px>
+</geocal_object>
+</boost_serialization>
+

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::Statistic" tracking_level="1" version="0" object_id="_0">
+		<sum>1.10000000000000000e+01</sum>
+		<sum_squares>5.75000000000000000e+01</sum_squares>
+		<min>1.50000000000000000e+00</min>
+		<max>7.00000000000000000e+00</max>
+		<sum_abs>1.10000000000000000e+01</sum_abs>
+		<count>3</count>
+		<min_index>0</min_index>
+		<max_index>2</max_index>
+	</px>
+</geocal_object>
+</boost_serialization>
+

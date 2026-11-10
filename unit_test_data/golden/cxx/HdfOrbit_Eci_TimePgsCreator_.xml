@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::HdfOrbit_Eci_TimePgs" tracking_level="1" version="3" object_id="_0">
+		<OrbitArray class_id="3" tracking_level="1" version="0" object_id="_1">
+			<Orbit class_id="4" tracking_level="0" version="0">
+				<min_tm class_id="5" tracking_level="1" version="0" object_id="_2">
+					<time_pgs>2.15076950000000000e+08</time_pgs>
+				</min_tm>
+				<max_tm object_id="_3">
+					<time_pgs>2.15077949000000000e+08</time_pgs>
+				</max_tm>
+			</Orbit>
+			<att_from_sc_to_ref_frame>1</att_from_sc_to_ref_frame>
+			<serialize_data>0</serialize_data>
+		</OrbitArray>
+		<fname>@GEOCAL_TEST_DATA@/sample_orbit.h5</fname>
+		<bgroup>Orbit</bgroup>
+		<eph_time>/Ephemeris/Time</eph_time>
+		<eph_pos>/Ephemeris/Position</eph_pos>
+		<eph_vel>/Ephemeris/Velocity</eph_vel>
+		<att_time>/Attitude/Time</att_time>
+		<att_quat>/Attitude/Quaternion</att_quat>
+	</px>
+</geocal_object>
+</boost_serialization>
+

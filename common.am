@@ -39,7 +39,26 @@ include_HEADERS =
 EXTRA_DIST = 
 pkgconfig_DATA =
 
-AM_CPPFLAGS=
+AM_CPPFLAGS= $(GEOCAL_DEBUG_CPPFLAGS)
+
+#=================================================================
+# Sanitizer options for the tests (configure --enable-sanitizers). The
+# C++ tests check for leaks, with accepted leaks suppressed
+# (script/lsan.supp); the python tests don't (python doesn't free
+# everything at exit) and preload the sanitizer runtimes (see
+# config/m4_local/geocal_checks.m4).
+if GEOCAL_SANITIZERS
+SANITIZER_ENV = UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:suppressions=$(abs_top_srcdir)/script/ubsan.supp \
+  LSAN_OPTIONS=suppressions=$(abs_top_srcdir)/script/lsan.supp
+SANITIZER_CXX_ENV = $(SANITIZER_ENV) ASAN_OPTIONS=fast_unwind_on_malloc=0
+SANITIZER_PYTHON_ENV = $(SANITIZER_ENV) ASAN_OPTIONS=detect_leaks=0
+SANITIZER_PRELOAD = $(GEOCAL_SANITIZER_PRELOAD)
+else
+SANITIZER_CXX_ENV =
+SANITIZER_PYTHON_ENV =
+SANITIZER_PRELOAD =
+endif
+AM_TESTS_ENVIRONMENT = $(SANITIZER_CXX_ENV)
 
 #=================================================================
 # Some flags needed for GCC compilers.

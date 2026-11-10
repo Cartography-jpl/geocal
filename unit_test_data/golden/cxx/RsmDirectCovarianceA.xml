@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::RsmDirectCovarianceA" tracking_level="1" version="0" object_id="_0">
+		<RsmDirectCovariance class_id="3" tracking_level="0" version="0">
+			<image_identifier>2_8</image_identifier>
+			<rsm_support_data_edition>1101222272-2</rsm_support_data_edition>
+			<triangulation_id>1101222272-1</triangulation_id>
+		</RsmDirectCovariance>
+		<cconv class_id="4" tracking_level="0" version="1">
+			<px class_id="5" tracking_level="1" version="0" object_id="_1">
+				<CoordinateConverter class_id="6" tracking_level="0" version="0"></CoordinateConverter>
+				<p class_id="7" tracking_level="0" version="1">
+					<px class_id="8" tracking_level="1" version="0" object_id="_2">
+						<cf_to_rc>
+							<count>3</count>
+							<item>
+								<count>3</count>
+								<item>8.90698769551156011e-01</item>
+								<item>-4.54593996792804989e-01</item>
+								<item>0.00000000000000000e+00</item>
+							</item>
+							<item>
+								<count>3</count>
+								<item>2.48664813021570008e-01</item>
+								<item>4.87215943350719993e-01</item>
+								<item>8.37129879594447956e-01</item>
+							</item>
+							<item>
+								<count>3</count>
+								<item>-3.80554217799519978e-01</item>
+								<item>-7.45630553709281996e-01</item>
+								<item>5.47004172461402982e-01</item>
+							</item>
+						</cf_to_rc>
+						<cf_offset class_id="9" tracking_level="0" version="0">
+							<elems>
+								<count>3</count>
+								<item>-2.42965895449296990e+06</item>
+								<item>-4.76049894293299969e+06</item>
+								<item>3.46898407315533003e+06</item>
+							</elems>
+						</cf_offset>
+						<cf_prototype class_id="10" tracking_level="0" version="1">
+							<px class_id="11" class_name="GeoCal::Ecr" tracking_level="1" version="0" object_id="_3">
+								<CartesianFixed class_id="12" tracking_level="0" version="0">
+									<position>
+										<elems>
+											<count>3</count>
+											<item>0.00000000000000000e+00</item>
+											<item>0.00000000000000000e+00</item>
+											<item>0.00000000000000000e+00</item>
+										</elems>
+									</position>
+								</CartesianFixed>
+							</px>
+						</cf_prototype>
+					</px>
+				</p>
+			</px>
+		</cconv>
+		<parm_index class_id="13" tracking_level="0" version="0">
+			<size>36</size>
+			<data>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>1</item>
+				<item>2</item>
+				<item>3</item>
+				<item>4</item>
+				<item>5</item>
+				<item>6</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+			</data>
+		</parm_index>
+		<iidi class_id="14" tracking_level="0" version="0">
+			<count>1</count>
+			<item_version>0</item_version>
+			<item>2_8</item>
+		</iidi>
+		<npari>
+			<count>1</count>
+			<item_version>0</item_version>
+			<item>6</item>
+		</npari>
+		<cov class_id="16" tracking_level="0" version="0">
+			<rows>6</rows>
+			<cols>6</cols>
+			<data>
+				<item>5.77388827727786993e+04</item>
+				<item>2.60049315375746983e+03</item>
+				<item>3.19928338117847989e+03</item>
+				<item>-1.31174811541912995e+00</item>
+				<item>2.20596677933116005e+01</item>
+				<item>-2.84031890108659990e+00</item>
+				<item>2.60049315375746983e+03</item>
+				<item>5.11824419774738999e+04</item>
+				<item>1.11777635517993008e+03</item>
+				<item>-1.93235228164727992e+01</item>
+				<item>1.74818259318562008e+00</item>
+				<item>7.06800879909857027e+00</item>
+				<item>3.19928338117847989e+03</item>
+				<item>1.11777635517993008e+03</item>
+				<item>1.75094830424667016e+04</item>
+				<item>-1.51827591855325994e+00</item>
+				<item>2.88288601417383017e+00</item>
+				<item>-3.57854210117485028e-01</item>
+				<item>-1.31174811541912995e+00</item>
+				<item>-1.93235228164727992e+01</item>
+				<item>-1.51827591855325994e+00</item>
+				<item>9.21252244533737018e-03</item>
+				<item>-1.05784554995789993e-03</item>
+				<item>-3.62502042683891020e-03</item>
+				<item>2.20596677933116005e+01</item>
+				<item>1.74818259318562008e+00</item>
+				<item>2.88288601417383017e+00</item>
+				<item>-1.05784554995789993e-03</item>
+				<item>1.04702372207583997e-02</item>
+				<item>-1.05046419207449008e-03</item>
+				<item>-2.84031890108659990e+00</item>
+				<item>7.06800879909857027e+00</item>
+				<item>-3.57854210117485028e-01</item>
+				<item>-3.62502042683891020e-03</item>
+				<item>-1.05046419207449008e-03</item>
+				<item>1.14369570920251993e-02</item>
+			</data>
+		</cov>
+	</px>
+</geocal_object>
+</boost_serialization>
+

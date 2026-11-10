@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::CcorrMatcher" tracking_level="1" version="0" object_id="_0">
+		<min_correlation>2.99999999999999989e-01</min_correlation>
+		<min_variance>0.00000000000000000e+00</min_variance>
+		<target_number_line>37</target_number_line>
+		<target_number_sample>37</target_number_sample>
+		<template_number_line>9</template_number_line>
+		<template_number_sample>9</template_number_sample>
+	</px>
+</geocal_object>
+</boost_serialization>
+

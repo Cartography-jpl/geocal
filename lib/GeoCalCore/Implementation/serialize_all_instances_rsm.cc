@@ -148,6 +148,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         return cached;
       },
       check_rsm_base);
+  t.back().fresh_write_machine_dependent = true;
   add_object<RsmMultiSection>(
       t, "RsmMultiSection",
       []() {
@@ -169,6 +170,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         BOOST_CHECK_EQUAL(a.number_col_section(), b.number_col_section());
         check_rsm_base(a, b);
       });
+  t.back().fresh_write_machine_dependent = true;
   add_object<RsmAdjustableParameterA>(
       t, "RsmAdjustableParameterA",
       []() {

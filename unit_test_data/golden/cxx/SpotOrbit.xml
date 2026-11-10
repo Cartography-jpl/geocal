@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::SpotOrbit" tracking_level="1" version="0" object_id="_0">
+		<Orbit class_id="3" tracking_level="0" version="0">
+			<min_tm class_id="4" tracking_level="1" version="0" object_id="_1">
+				<time_pgs>5.43091166000000000e+08</time_pgs>
+			</min_tm>
+			<max_tm object_id="_2">
+				<time_pgs>5.43091196000000000e+08</time_pgs>
+			</max_tm>
+		</Orbit>
+		<teph class_id="5" tracking_level="0" version="0">
+			<count>2</count>
+			<item_version>0</item_version>
+			<item object_id="_3">
+				<time_pgs>5.43091166000000000e+08</time_pgs>
+			</item>
+			<item object_id="_4">
+				<time_pgs>5.43091196000000000e+08</time_pgs>
+			</item>
+		</teph>
+		<posvel class_id="6" tracking_level="0" version="0">
+			<count>2</count>
+			<item_version>0</item_version>
+			<item class_id="7" tracking_level="0" version="0">
+				<size>6</size>
+				<data>
+					<item>-2.08511202689999994e+06</item>
+					<item>-4.63328648340000026e+06</item>
+					<item>5.10022627790000010e+06</item>
+					<item>-3.91412145800000008e+03</item>
+					<item>-3.89103869100000020e+03</item>
+					<item>-5.12255897499999992e+03</item>
+				</data>
+			</item>
+			<item>
+				<size>6</size>
+				<data>
+					<item>-2.20177326640000008e+06</item>
+					<item>-4.74753139599999972e+06</item>
+					<item>4.94412087959999964e+06</item>
+					<item>-3.86255414199999996e+03</item>
+					<item>-3.72471795800000018e+03</item>
+					<item>-5.28363531299999977e+03</item>
+				</data>
+			</item>
+		</posvel>
+		<sc_to_orb class_id="8" tracking_level="0" version="0">
+			<count>2</count>
+			<item_version>0</item_version>
+			<item class_id="9" tracking_level="0" version="0">
+				<first object_id="_5">
+					<time_pgs>5.43091166000000000e+08</time_pgs>
+				</first>
+				<second class_id="10" tracking_level="0" version="0">
+					<q1>9.99999881142759062e-01</q1>
+					<q2>2.15281666378377176e-04</q2>
+					<q3>-1.37852473924994241e-04</q3>
+					<q4>4.15168601083426136e-04</q4>
+				</second>
+			</item>
+			<item>
+				<first object_id="_6">
+					<time_pgs>5.43091196000000000e+08</time_pgs>
+				</first>
+				<second>
+					<q1>9.99999881267832791e-01</q1>
+					<q2>2.15048059697179835e-04</q2>
+					<q3>-1.37225609130088832e-04</q3>
+					<q4>4.15196079786711580e-04</q4>
+				</second>
+			</item>
+		</sc_to_orb>
+	</px>
+</geocal_object>
+</boost_serialization>
+

@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::WorldView2CloudMask" tracking_level="1" version="0" object_id="_0">
+		<CalcRaster class_id="3" tracking_level="0" version="0">
+			<RasterImageVariable class_id="4" tracking_level="0" version="1">
+				<number_line>12</number_line>
+				<number_sample>10</number_sample>
+				<number_tile_line>12</number_tile_line>
+				<number_tile_sample>10</number_tile_sample>
+				<map_info class_id="5" tracking_level="0" version="1">
+					<px class_id="-1"></px>
+				</map_info>
+				<rpc class_id="7" tracking_level="0" version="1">
+					<px class_id="-1"></px>
+				</rpc>
+				<rsm class_id="9" tracking_level="0" version="1">
+					<px class_id="-1"></px>
+				</rsm>
+			</RasterImageVariable>
+			<number_tile>4</number_tile>
+		</CalcRaster>
+		<cloud_data class_id="11" tracking_level="0" version="1">
+			<px class_id="12" class_name="GeoCal::MagnifyReplicate" tracking_level="1" version="0" object_id="_1">
+				<CalcRaster>
+					<RasterImageVariable>
+						<number_line>12</number_line>
+						<number_sample>10</number_sample>
+						<number_tile_line>12</number_tile_line>
+						<number_tile_sample>10</number_tile_sample>
+						<map_info>
+							<px class_id="-1"></px>
+						</map_info>
+						<rpc>
+							<px class_id="-1"></px>
+						</rpc>
+						<rsm>
+							<px class_id="-1"></px>
+						</rsm>
+					</RasterImageVariable>
+					<number_tile>4</number_tile>
+				</CalcRaster>
+				<raw_data>
+					<px class_id="13" class_name="GeoCal::WorldView2CloudMaskHelper" tracking_level="1" version="0" object_id="_2">
+						<CalcRaster>
+							<RasterImageVariable>
+								<number_line>6</number_line>
+								<number_sample>5</number_sample>
+								<number_tile_line>6</number_tile_line>
+								<number_tile_sample>5</number_tile_sample>
+								<map_info>
+									<px class_id="-1"></px>
+								</map_info>
+								<rpc>
+									<px class_id="-1"></px>
+								</rpc>
+								<rsm>
+									<px class_id="-1"></px>
+								</rsm>
+							</RasterImageVariable>
+							<number_tile>4</number_tile>
+						</CalcRaster>
+						<band_1>
+							<px class_id="14" class_name="GeoCal::RasterAveraged" tracking_level="1" version="0" object_id="_3">
+								<CalcRaster>
+									<RasterImageVariable>
+										<number_line>6</number_line>
+										<number_sample>5</number_sample>
+										<number_tile_line>6</number_tile_line>
+										<number_tile_sample>5</number_tile_sample>
+										<map_info>
+											<px class_id="-1"></px>
+										</map_info>
+										<rpc>
+											<px class_id="-1"></px>
+										</rpc>
+										<rsm>
+											<px class_id="-1"></px>
+										</rsm>
+									</RasterImageVariable>
+									<number_tile>4</number_tile>
+								</CalcRaster>
+								<raw_data>
+									<px class_id="15" class_name="GeoCal::MemoryRasterImage" tracking_level="1" version="0" object_id="_4">
+										<RasterImageVariable>
+											<number_line>12</number_line>
+											<number_sample>10</number_sample>
+											<number_tile_line>12</number_tile_line>
+											<number_tile_sample>10</number_tile_sample>
+											<map_info>
+												<px class_id="-1"></px>
+											</map_info>
+											<rpc>
+												<px class_id="-1"></px>
+											</rpc>
+											<rsm>
+												<px class_id="-1"></px>
+											</rsm>
+										</RasterImageVariable>
+										<data class_id="16" tracking_level="0" version="0">
+											<rows>12</rows>
+											<cols>10</cols>
+											<data>
+												<item>0</item>
+												<item>1</item>
+												<item>2</item>
+												<item>3</item>
+												<item>4</item>
+												<item>5</item>
+												<item>6</item>
+												<item>7</item>
+												<item>8</item>
+												<item>9</item>
+												<item>10</item>
+												<item>11</item>
+												<item>12</item>
+												<item>13</item>
+												<item>14</item>
+												<item>15</item>
+												<item>16</item>
+												<item>17</item>
+												<item>18</item>
+												<item>19</item>
+												<item>20</item>
+												<item>21</item>
+												<item>22</item>
+												<item>23</item>
+												<item>24</item>
+												<item>25</item>
+												<item>26</item>
+												<item>27</item>
+												<item>28</item>
+												<item>29</item>
+												<item>30</item>
+												<item>31</item>
+												<item>32</item>
+												<item>33</item>
+												<item>34</item>
+												<item>35</item>
+												<item>36</item>
+												<item>37</item>
+												<item>38</item>
+												<item>39</item>
+												<item>40</item>
+												<item>41</item>
+												<item>42</item>
+												<item>43</item>
+												<item>44</item>
+												<item>45</item>
+												<item>46</item>
+												<item>47</item>
+												<item>48</item>
+												<item>49</item>
+												<item>50</item>
+												<item>51</item>
+												<item>52</item>
+												<item>53</item>
+												<item>54</item>
+												<item>55</item>
+												<item>56</item>
+												<item>57</item>
+												<item>58</item>
+												<item>59</item>
+												<item>60</item>
+												<item>61</item>
+												<item>62</item>
+												<item>63</item>
+												<item>64</item>
+												<item>65</item>
+												<item>66</item>
+												<item>67</item>
+												<item>68</item>
+												<item>69</item>
+												<item>70</item>
+												<item>71</item>
+												<item>72</item>
+												<item>73</item>
+												<item>74</item>
+												<item>75</item>
+												<item>76</item>
+												<item>77</item>
+												<item>78</item>
+												<item>79</item>
+												<item>80</item>
+												<item>81</item>
+												<item>82</item>
+												<item>83</item>
+												<item>84</item>
+												<item>85</item>
+												<item>86</item>
+												<item>87</item>
+												<item>88</item>
+												<item>89</item>
+												<item>90</item>
+												<item>91</item>
+												<item>92</item>
+												<item>93</item>
+												<item>94</item>
+												<item>95</item>
+												<item>96</item>
+												<item>97</item>
+												<item>98</item>
+												<item>99</item>
+												<item>100</item>
+												<item>101</item>
+												<item>102</item>
+												<item>103</item>
+												<item>104</item>
+												<item>105</item>
+												<item>106</item>
+												<item>107</item>
+												<item>108</item>
+												<item>109</item>
+												<item>110</item>
+												<item>111</item>
+												<item>112</item>
+												<item>113</item>
+												<item>114</item>
+												<item>115</item>
+												<item>116</item>
+												<item>117</item>
+												<item>118</item>
+												<item>119</item>
+											</data>
+										</data>
+									</px>
+								</raw_data>
+								<ignore_zero>1</ignore_zero>
+								<number_line_per_pixel>2</number_line_per_pixel>
+								<number_sample_per_pixel>2</number_sample_per_pixel>
+							</px>
+						</band_1>
+						<band_8>
+							<px class_id_reference="14" object_id="_5">
+								<CalcRaster>
+									<RasterImageVariable>
+										<number_line>6</number_line>
+										<number_sample>5</number_sample>
+										<number_tile_line>6</number_tile_line>
+										<number_tile_sample>5</number_tile_sample>
+										<map_info>
+											<px class_id="-1"></px>
+										</map_info>
+										<rpc>
+											<px class_id="-1"></px>
+										</rpc>
+										<rsm>
+											<px class_id="-1"></px>
+										</rsm>
+									</RasterImageVariable>
+									<number_tile>4</number_tile>
+								</CalcRaster>
+								<raw_data>
+									<px class_id_reference="15" object_id="_6">
+										<RasterImageVariable>
+											<number_line>12</number_line>
+											<number_sample>10</number_sample>
+											<number_tile_line>12</number_tile_line>
+											<number_tile_sample>10</number_tile_sample>
+											<map_info>
+												<px class_id="-1"></px>
+											</map_info>
+											<rpc>
+												<px class_id="-1"></px>
+											</rpc>
+											<rsm>
+												<px class_id="-1"></px>
+											</rsm>
+										</RasterImageVariable>
+										<data>
+											<rows>12</rows>
+											<cols>10</cols>
+											<data>
+												<item>35</item>
+												<item>36</item>
+												<item>37</item>
+												<item>38</item>
+												<item>39</item>
+												<item>40</item>
+												<item>41</item>
+												<item>42</item>
+												<item>43</item>
+												<item>44</item>
+												<item>45</item>
+												<item>46</item>
+												<item>47</item>
+												<item>48</item>
+												<item>49</item>
+												<item>50</item>
+												<item>51</item>
+												<item>52</item>
+												<item>53</item>
+												<item>54</item>
+												<item>55</item>
+												<item>56</item>
+												<item>57</item>
+												<item>58</item>
+												<item>59</item>
+												<item>60</item>
+												<item>61</item>
+												<item>62</item>
+												<item>63</item>
+												<item>64</item>
+												<item>65</item>
+												<item>66</item>
+												<item>67</item>
+												<item>68</item>
+												<item>69</item>
+												<item>70</item>
+												<item>71</item>
+												<item>72</item>
+												<item>73</item>
+												<item>74</item>
+												<item>75</item>
+												<item>76</item>
+												<item>77</item>
+												<item>78</item>
+												<item>79</item>
+												<item>80</item>
+												<item>81</item>
+												<item>82</item>
+												<item>83</item>
+												<item>84</item>
+												<item>85</item>
+												<item>86</item>
+												<item>87</item>
+												<item>88</item>
+												<item>89</item>
+												<item>90</item>
+												<item>91</item>
+												<item>92</item>
+												<item>93</item>
+												<item>94</item>
+												<item>95</item>
+												<item>96</item>
+												<item>97</item>
+												<item>98</item>
+												<item>99</item>
+												<item>100</item>
+												<item>101</item>
+												<item>102</item>
+												<item>103</item>
+												<item>104</item>
+												<item>105</item>
+												<item>106</item>
+												<item>107</item>
+												<item>108</item>
+												<item>109</item>
+												<item>110</item>
+												<item>111</item>
+												<item>112</item>
+												<item>113</item>
+												<item>114</item>
+												<item>115</item>
+												<item>116</item>
+												<item>117</item>
+												<item>118</item>
+												<item>119</item>
+												<item>120</item>
+												<item>121</item>
+												<item>122</item>
+												<item>123</item>
+												<item>124</item>
+												<item>125</item>
+												<item>126</item>
+												<item>127</item>
+												<item>128</item>
+												<item>129</item>
+												<item>130</item>
+												<item>131</item>
+												<item>132</item>
+												<item>133</item>
+												<item>134</item>
+												<item>135</item>
+												<item>136</item>
+												<item>137</item>
+												<item>138</item>
+												<item>139</item>
+												<item>140</item>
+												<item>141</item>
+												<item>142</item>
+												<item>143</item>
+												<item>144</item>
+												<item>145</item>
+												<item>146</item>
+												<item>147</item>
+												<item>148</item>
+												<item>149</item>
+												<item>150</item>
+												<item>151</item>
+												<item>152</item>
+												<item>153</item>
+												<item>154</item>
+											</data>
+										</data>
+									</px>
+								</raw_data>
+								<ignore_zero>1</ignore_zero>
+								<number_line_per_pixel>2</number_line_per_pixel>
+								<number_sample_per_pixel>2</number_sample_per_pixel>
+							</px>
+						</band_8>
+						<cloud_threshold>5.00000000000000000e+01</cloud_threshold>
+						<shadow_threshold>1.00000000000000006e-01</shadow_threshold>
+					</px>
+				</raw_data>
+				<magfactor>2</magfactor>
+			</px>
+		</cloud_data>
+	</px>
+</geocal_object>
+</boost_serialization>
+

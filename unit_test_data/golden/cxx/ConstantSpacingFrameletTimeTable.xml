@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::ConstantSpacingFrameletTimeTable" tracking_level="1" version="0" object_id="_0">
+		<t_min_line class_id="3" tracking_level="1" version="0" object_id="_1">
+			<time_pgs>2.15077459472000003e+08</time_pgs>
+		</t_min_line>
+		<max_l>999</max_l>
+		<framelet_size>10</framelet_size>
+		<tspace>1.00000000000000006e-01</tspace>
+	</px>
+</geocal_object>
+</boost_serialization>
+

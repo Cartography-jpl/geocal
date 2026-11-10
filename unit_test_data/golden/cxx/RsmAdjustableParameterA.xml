@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::RsmAdjustableParameterA" tracking_level="1" version="0" object_id="_0">
+		<RsmAdjustableParameter class_id="3" tracking_level="0" version="0">
+			<image_identifier></image_identifier>
+			<rsm_support_data_edition>fake-1</rsm_support_data_edition>
+			<triangulation_id>Triangulation_1</triangulation_id>
+		</RsmAdjustableParameter>
+		<cconv class_id="4" tracking_level="0" version="1">
+			<px class_id="5" tracking_level="1" version="0" object_id="_1">
+				<CoordinateConverter class_id="6" tracking_level="0" version="0"></CoordinateConverter>
+				<p class_id="7" tracking_level="0" version="1">
+					<px class_id="8" tracking_level="1" version="0" object_id="_2">
+						<cf_to_rc>
+							<count>3</count>
+							<item>
+								<count>3</count>
+								<item>-9.00028438881040005e-01</item>
+								<item>3.17300809445002385e-01</item>
+								<item>-2.98779191930938270e-01</item>
+							</item>
+							<item>
+								<count>3</count>
+								<item>-4.07351346222464383e-01</item>
+								<item>-3.68685773891141322e-01</item>
+								<item>8.35545139930235159e-01</item>
+							</item>
+							<item>
+								<count>3</count>
+								<item>1.54963511628073564e-01</item>
+								<item>8.73722493962377333e-01</item>
+								<item>4.61080593397791338e-01</item>
+							</item>
+						</cf_to_rc>
+						<cf_offset class_id="9" tracking_level="0" version="0">
+							<elems>
+								<count>3</count>
+								<item>3.66261075180884264e+06</item>
+								<item>3.65597669694834715e+06</item>
+								<item>3.71573657097691530e+06</item>
+							</elems>
+						</cf_offset>
+						<cf_prototype class_id="10" tracking_level="0" version="1">
+							<px class_id="11" class_name="GeoCal::Ecr" tracking_level="1" version="0" object_id="_3">
+								<CartesianFixed class_id="12" tracking_level="0" version="0">
+									<position>
+										<elems>
+											<count>3</count>
+											<item>3.66261075180884264e+06</item>
+											<item>3.65597669694834715e+06</item>
+											<item>3.71573657097691530e+06</item>
+										</elems>
+									</position>
+								</CartesianFixed>
+							</px>
+						</cf_prototype>
+					</px>
+				</p>
+			</px>
+		</cconv>
+		<parm_index class_id="13" tracking_level="0" version="0">
+			<size>36</size>
+			<data>
+				<item>1</item>
+				<item>2</item>
+				<item>3</item>
+				<item>4</item>
+				<item>5</item>
+				<item>6</item>
+				<item>7</item>
+				<item>8</item>
+				<item>9</item>
+				<item>10</item>
+				<item>11</item>
+				<item>12</item>
+				<item>13</item>
+				<item>14</item>
+				<item>15</item>
+				<item>16</item>
+				<item>17</item>
+				<item>18</item>
+				<item>19</item>
+				<item>20</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+				<item>-1</item>
+			</data>
+		</parm_index>
+		<full_parameter class_id="14" tracking_level="1" version="0" object_id="_4">
+			<val class_id="15" tracking_level="0" version="0">
+				<size>36</size>
+				<data>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+				</data>
+			</val>
+			<jac class_id="16" tracking_level="0" version="0">
+				<rows>36</rows>
+				<cols>1</cols>
+				<data>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+					<item>0.00000000000000000e+00</item>
+				</data>
+			</jac>
+			<is_const>1</is_const>
+		</full_parameter>
+	</px>
+</geocal_object>
+</boost_serialization>
+

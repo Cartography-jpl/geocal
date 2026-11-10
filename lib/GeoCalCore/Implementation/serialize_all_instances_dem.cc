@@ -93,6 +93,11 @@ void use_scoped_elev_root(SerializeInstance& E)
     ScopedElevRoot er;
     check(Xml);
   };
+  auto rewrite = E.rewrite;
+  E.rewrite = [rewrite](const std::string& Xml) {
+    ScopedElevRoot er;
+    return rewrite(Xml);
+  };
 }
 
 void check_srtm_height(const SrtmDem& a, const SrtmDem& b)

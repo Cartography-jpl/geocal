@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::PlanetInertial" tracking_level="1" version="0" object_id="_0">
+		<CartesianInertial class_id="3" tracking_level="0" version="0">
+			<position class_id="4" tracking_level="0" version="0">
+				<elems>
+					<count>3</count>
+					<item>3.40000000000000000e+06</item>
+					<item>1.00000000000000000e+05</item>
+					<item>-2.00000000000000000e+05</item>
+				</elems>
+			</position>
+		</CartesianInertial>
+		<naif_code>499</naif_code>
+	</px>
+</geocal_object>
+</boost_serialization>
+

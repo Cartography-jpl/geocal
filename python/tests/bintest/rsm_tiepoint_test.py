@@ -17,7 +17,7 @@ import geocal
 @pytest.fixture
 def tiepoint_data(isolated_dir, stereo_unit_test_data):
     igc0 = make_rsm_image(stereo_unit_test_data, "img1.img", 1)
-    geocal.write_shelve("sqlite_shelf.db:dem", igc0.dem)
+    geocal.write_shelve("dem.xml", igc0.dem)
     return igc0.dem, str(stereo_unit_test_data / "nevada_doq_aoi.img")
 
 
@@ -59,15 +59,15 @@ def test_rsm_tiepoint(tiepoint_data):
         "--fftgrid=(6, 6)",
         "--number-process=2",
         "img1.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         ref_fname,
-        "sqlite_shelf.db:tpcol",
+        "tpcol.xml",
     )
     # Default name of the projected file
     proj = geocal.VicarLiteRasterImage("img1_proj.img")
     ref = geocal.VicarLiteRasterImage(ref_fname)
     assert proj.map_info.ulc_x == pytest.approx(ref.map_info.ulc_x, abs=1e-3)
-    check_tpcol(geocal.read_shelve("sqlite_shelf.db:tpcol"), dem, ref_fname)
+    check_tpcol(geocal.read_shelve("tpcol.xml"), dem, ref_fname)
 
 
 @long_test
@@ -83,18 +83,18 @@ def test_rsm_tiepoint_proj_name_skip_projection(tiepoint_data):
         "--fftgrid=(5, 5)",
         "--proj-file-name=mine.img",
         "img1.img",
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         ref_fname,
-        "sqlite_shelf.db:tpcol",
+        "tpcol.xml",
     ]
     run_bin("rsm_tiepoint", *args)
     assert os.path.exists("mine.img")
     assert not os.path.exists("img1_proj.img")
     t0 = os.path.getmtime("mine.img")
-    check_tpcol(geocal.read_shelve("sqlite_shelf.db:tpcol"), dem, ref_fname)
+    check_tpcol(geocal.read_shelve("tpcol.xml"), dem, ref_fname)
     run_bin("rsm_tiepoint", "--skip-projection", "--verbose", *args)
     assert os.path.getmtime("mine.img") == t0
-    check_tpcol(geocal.read_shelve("sqlite_shelf.db:tpcol"), dem, ref_fname)
+    check_tpcol(geocal.read_shelve("tpcol.xml"), dem, ref_fname)
 
 
 @require_serialize
@@ -109,9 +109,9 @@ def test_rsm_tiepoint_no_rsm(tiepoint_data, stereo_unit_test_data):
         "--skip-projection",
         "--proj-file-name=" + str(stereo_unit_test_data / "10MAY21-1.img"),
         str(stereo_unit_test_data / "10MAY21-1.img"),
-        "sqlite_shelf.db:dem",
+        "dem.xml",
         ref_fname,
-        "sqlite_shelf.db:tpcol",
+        "tpcol.xml",
         check=False,
     )
     assert r.returncode != 0

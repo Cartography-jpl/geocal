@@ -15,10 +15,10 @@ def tp_show_data(isolated_dir, stereo_unit_test_data):
     and a GCP seen in all 3 images, the reference image, and the images
     projected to the reference image"""
     make_stereo_shelf(stereo_unit_test_data)
-    dem = geocal.read_shelve("sqlite_shelf.db:dem_initial")
-    igccol = geocal.read_shelve("sqlite_shelf.db:igc")
+    dem = geocal.read_shelve("dem_initial.xml")
+    igccol = geocal.read_shelve("igc.xml")
     ref = geocal.VicarLiteRasterImage(str(stereo_unit_test_data / "nevada_doq_aoi.img"))
-    geocal.write_shelve("sqlite_shelf.db:ref", ref)
+    geocal.write_shelve("ref.bin", ref)
     tpcol = geocal.TiePointCollection()
     for k, (x, y) in enumerate([(600, 500), (500, 700)]):
         gp = dem.surface_point(ref.ground_coordinate(x, y))
@@ -29,7 +29,7 @@ def tp_show_data(isolated_dir, stereo_unit_test_data):
         for i in range(igccol.number_image):
             tp.image_coordinate(i, igccol.image_coordinate(i, gp))
         tpcol.append(tp)
-    geocal.write_shelve("sqlite_shelf.db:tpcol", tpcol)
+    geocal.write_shelve("tpcol.xml", tpcol)
     projected = [
         geocal.IgcMapProjected(ref.map_info, igccol.image_ground_connection(i))
         for i in range(igccol.number_image)
@@ -52,7 +52,7 @@ def run_tp_show(monkeypatch, *args):
 
 @require_serialize
 def test_tp_show(tp_show_data, monkeypatch):
-    fig = run_tp_show(monkeypatch, "sqlite_shelf.db:igc", "sqlite_shelf.db:tpcol", "0")
+    fig = run_tp_show(monkeypatch, "igc.xml", "tpcol.xml", "0")
     # One panel per image, titled with the image title
     assert [ax.get_title() for ax in fig.axes] == ["Image 1", "Image 2", "Image 3"]
     fig.savefig("tp.png")
@@ -65,11 +65,11 @@ def test_tp_show_ref_image(tp_show_data, monkeypatch):
     reference image. Number row is also used for the layout"""
     fig = run_tp_show(
         monkeypatch,
-        "--ref-image=sqlite_shelf.db:ref",
+        "--ref-image=ref.bin",
         "--number-row=1",
         "--size=100",
-        "sqlite_shelf.db:igc",
-        "sqlite_shelf.db:tpcol",
+        "igc.xml",
+        "tpcol.xml",
         "1",
     )
     assert [ax.get_title() for ax in fig.axes] == [
@@ -88,11 +88,11 @@ def test_tp_show_ref_image(tp_show_data, monkeypatch):
 def test_tp_show_project_ref_image(tp_show_data, monkeypatch):
     fig = run_tp_show(
         monkeypatch,
-        "--ref-image=sqlite_shelf.db:ref",
+        "--ref-image=ref.bin",
         "--project-ref-image",
         "--size=100",
-        "sqlite_shelf.db:igc",
-        "sqlite_shelf.db:tpcol",
+        "igc.xml",
+        "tpcol.xml",
         "1",
     )
     assert len(fig.axes) == 4
@@ -103,8 +103,8 @@ def test_tp_show_surface_image(tp_show_data, monkeypatch):
     fig = run_tp_show(
         monkeypatch,
         "--size=100",
-        "sqlite_shelf.db:igc",
-        "sqlite_shelf.db:tpcol",
+        "igc.xml",
+        "tpcol.xml",
         "sqlite_shelf.db:projected",
         "0",
     )
@@ -114,4 +114,4 @@ def test_tp_show_surface_image(tp_show_data, monkeypatch):
 @require_serialize
 def test_tp_show_bad_index(tp_show_data, monkeypatch):
     with pytest.raises(IndexError):
-        run_tp_show(monkeypatch, "sqlite_shelf.db:igc", "sqlite_shelf.db:tpcol", "10")
+        run_tp_show(monkeypatch, "igc.xml", "tpcol.xml", "10")

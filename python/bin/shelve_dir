@@ -1,6 +1,11 @@
 #! /usr/bin/env python
 #
 # This short program prints out the keys found in a SQLiteShelf.
+#
+# Deprecated (2026-11-09), along with SQLiteShelf: kept in case something
+# downstream still uses it, and to be removed with SQLiteShelf.
+import warnings
+
 import geocal
 
 version = "February 4, 2013"
@@ -10,6 +15,9 @@ usage="""Usage:
   shelve_dir -v | --version
 
 This prints out the keys found in a SQLiteShelf.
+
+Deprecated: the sqlite shelve is deprecated, and this program will be
+removed with it. Use .xml or .bin files with shelve_show.
 
 Options:
   -h --help         
@@ -21,7 +29,16 @@ Options:
 
 args = geocal.docopt_simple(usage, version=version)
 
-t = geocal.SQLiteShelf(args.shelve_file, "r").keys()
+warnings.warn(
+    "shelve_dir is deprecated and will be removed along with the sqlite "
+    "shelve (SQLiteShelf). Use .xml or .bin files with shelve_show.",
+    FutureWarning,
+    stacklevel=1,
+)
+# One warning is enough; don't repeat it for SQLiteShelf.
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore", FutureWarning)
+    t = geocal.SQLiteShelf(args.shelve_file, "r").keys()
 t.sort()
 for v in t:
     print(v)

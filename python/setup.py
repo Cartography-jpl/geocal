@@ -5,11 +5,14 @@ from setuptools import setup
 # this.
 setup(
     name="geocal",
-    version="1.26.1",
+    # Keep in step with AC_INIT in configure.ac.
+    version="2.0",
     description="GeoCal",
     author="Mike Smyth",
     author_email="mike.m.smyth@jpl.nasa.gov",
-    license="Apache 2.0",
+    # LICENSE (BSD 3-clause, Caltech) is the license. setup.py used to say
+    # "Apache 2.0", which was wrong.
+    license="BSD-3-Clause",
     packages=["geocal"],
     package_data={
         "geocal": ["cib01_mapinfo.xml", "data/isis_camera/*", "py.typed", "*.pyi"]

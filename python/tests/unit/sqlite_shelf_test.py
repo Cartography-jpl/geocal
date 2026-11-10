@@ -1,5 +1,7 @@
+import inspect
 import os
 import time
+import warnings
 
 import pytest
 from fixtures.require_check import require_serialize
@@ -11,6 +13,47 @@ from geocal import (
     shelve_time_after,
     write_shelve,
 )
+
+# The sqlite shelve is deprecated (2026-11-09) and warns; these tests check
+# that it still works. test_sqlite_deprecated checks the warning itself.
+pytestmark = pytest.mark.filterwarnings(
+    "ignore:The sqlite shelve .* is deprecated:FutureWarning"
+)
+
+
+def _line():
+    """Line number of the caller."""
+    return inspect.currentframe().f_back.f_lineno
+
+
+@require_serialize
+def test_sqlite_deprecated(isolated_dir):
+    """Every way into the sqlite shelve gives a FutureWarning, which names
+    the caller's line; the .xml and .bin forms give none."""
+    # Each returns the line the call is on.
+    calls = [
+        lambda: (write_shelve("t.db:key", 1), _line())[1],
+        lambda: (read_shelve("t.db:key"), _line())[1],
+        lambda: (shelve_time_after("t.db:key", "t.db:key"), _line())[1],
+        lambda: (SQLiteShelf("t.db").close(), _line())[1],
+    ]
+    for call in calls:
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            line = call()
+        dep = [x for x in w if issubclass(x.category, FutureWarning)]
+        # shelve_time_after opens the shelve once for each of its arguments.
+        assert len(dep) in (1, 2)
+        assert "sqlite shelve" in str(dep[0].message)
+        assert all(x.filename == __file__ and x.lineno == line for x in dep)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        ic = ImageCoordinate(1, 2)
+        write_shelve("t.xml", ic)
+        write_shelve("t.bin", ic)
+        assert read_shelve("t.xml").line == 1
+        assert read_shelve("t.bin").sample == 2
+        assert shelve_time_after("t.bin", "t.xml")
 
 
 def test_sqlite_shelf(isolated_dir):

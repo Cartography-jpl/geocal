@@ -22,14 +22,14 @@ def check_rpc_igc(igc_in, igc_out, hmin, hmax, tol=0.1):
 
 @require_serialize
 def test_igc_to_rpc(isolated_dir, igc_two_meter_pushbroom):
-    geocal.write_shelve("sqlite_shelf.db:igc", igc_two_meter_pushbroom)
+    geocal.write_shelve("igc.xml", igc_two_meter_pushbroom)
     run_bin(
         "igc_to_rpc",
         "--grid-number=10",
-        "sqlite_shelf.db:igc",
-        "sqlite_shelf.db:rpc_igc",
+        "igc.xml",
+        "rpc_igc.xml",
     )
-    igc_out = geocal.read_shelve("sqlite_shelf.db:rpc_igc")
+    igc_out = geocal.read_shelve("rpc_igc.xml")
     assert isinstance(igc_out, geocal.RpcImageGroundConnection)
     # Default height range is 0 to 2000 m
     rpc = igc_out.rpc
@@ -44,7 +44,7 @@ def test_igc_to_rpc(isolated_dir, igc_two_meter_pushbroom):
 
 @require_serialize
 def test_igc_to_rpc_options(isolated_dir, igc_two_meter_pushbroom):
-    geocal.write_shelve("sqlite_shelf.db:igc", igc_two_meter_pushbroom)
+    geocal.write_shelve("igc.xml", igc_two_meter_pushbroom)
     run_bin(
         "igc_to_rpc",
         "--grid-number=10",
@@ -53,10 +53,10 @@ def test_igc_to_rpc_options(isolated_dir, igc_two_meter_pushbroom):
         "--rpc-line-fit=0,3",
         "--rpc-sample-fit=1",
         "--fit-height-offset",
-        "sqlite_shelf.db:igc",
-        "sqlite_shelf.db:rpc_igc",
+        "igc.xml",
+        "rpc_igc.xml",
     )
-    igc_out = geocal.read_shelve("sqlite_shelf.db:rpc_igc")
+    igc_out = geocal.read_shelve("rpc_igc.xml")
     rpc = igc_out.rpc
     assert rpc.height_offset == pytest.approx(300.0)
     assert rpc.height_scale == pytest.approx(200.0)
@@ -68,5 +68,5 @@ def test_igc_to_rpc_options(isolated_dir, igc_two_meter_pushbroom):
 
 @require_serialize
 def test_igc_to_rpc_bad_input(isolated_dir):
-    r = run_bin("igc_to_rpc", "sqlite_shelf.db:nothere", "out.db:rpc", check=False)
+    r = run_bin("igc_to_rpc", "nothere.xml", "out.db:rpc", check=False)
     assert r.returncode != 0

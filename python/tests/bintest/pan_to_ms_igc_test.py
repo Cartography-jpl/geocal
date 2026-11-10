@@ -53,16 +53,14 @@ def pan_ms(isolated_dir):
     ms = make_ms(pan)
     # The "corrected" pan is shifted from the initial one
     pan_final = geocal.OffsetImageGroundConnection(pan, 1.5, 0.5)
-    geocal.write_shelve("sqlite_shelf.db:pan_init", pan)
-    geocal.write_shelve("sqlite_shelf.db:pan_final", pan_final)
-    geocal.write_shelve("sqlite_shelf.db:ms", ms)
+    geocal.write_shelve("pan_init.xml", pan)
+    geocal.write_shelve("pan_final.xml", pan_final)
+    geocal.write_shelve("ms.xml", ms)
     # The original and final index are different. The first of the final
     # collection is something else that must not be used.
     decoy = geocal.OffsetImageGroundConnection(pan, 9.0, 9.0)
-    geocal.write_shelve("sqlite_shelf.db:pan_init_col", geocal.IgcArray([pan, decoy]))
-    geocal.write_shelve(
-        "sqlite_shelf.db:pan_final_col", geocal.IgcArray([decoy, pan_final])
-    )
+    geocal.write_shelve("pan_init_col.xml", geocal.IgcArray([pan, decoy]))
+    geocal.write_shelve("pan_final_col.xml", geocal.IgcArray([decoy, pan_final]))
     return pan, pan_final, ms
 
 
@@ -90,12 +88,12 @@ def test_pan_to_ms_igc(pan_ms):
     _pan, pan_final, ms = pan_ms
     run_bin(
         "pan_to_ms_igc",
-        "sqlite_shelf.db:pan_init",
-        "sqlite_shelf.db:pan_final",
-        "sqlite_shelf.db:ms",
-        "sqlite_shelf.db:msigc",
+        "pan_init.xml",
+        "pan_final.xml",
+        "ms.xml",
+        "msigc.xml",
     )
-    check_ms_igc(geocal.read_shelve("sqlite_shelf.db:msigc"), pan_final, ms)
+    check_ms_igc(geocal.read_shelve("msigc.xml"), pan_final, ms)
 
 
 @require_serialize
@@ -105,11 +103,11 @@ def test_pan_to_ms_igc_collection(pan_ms):
     _pan, pan_final, ms = pan_ms
     run_bin(
         "pan_to_ms_igc",
-        "sqlite_shelf.db:pan_init_col",
+        "pan_init_col.xml",
         "0",
-        "sqlite_shelf.db:pan_final_col",
+        "pan_final_col.xml",
         "1",
-        "sqlite_shelf.db:ms",
-        "sqlite_shelf.db:msigc",
+        "ms.xml",
+        "msigc.xml",
     )
-    check_ms_igc(geocal.read_shelve("sqlite_shelf.db:msigc"), pan_final, ms)
+    check_ms_igc(geocal.read_shelve("msigc.xml"), pan_final, ms)

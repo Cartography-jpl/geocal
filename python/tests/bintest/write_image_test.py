@@ -13,7 +13,7 @@ def test_shelve_image(isolated_dir, stereo_unit_test_data):
         [
             "shelve_image",
             str(stereo_unit_test_data / "nevada_doq_aoi.img"),
-            "sqlite_shelf.db:ref_image",
+            "ref_image.bin",
         ]
     )
     subprocess.check_call(
@@ -21,7 +21,7 @@ def test_shelve_image(isolated_dir, stereo_unit_test_data):
             "write_image",
             "--no-data-value=0",
             "--vicar-type=DOUB",
-            "sqlite_shelf.db:ref_image",
+            "ref_image.bin",
             "test.img",
         ]
     )
@@ -48,7 +48,7 @@ def test_write_image_subset_scale_tiles(isolated_dir, stereo_unit_test_data):
         [
             "shelve_image",
             str(stereo_unit_test_data / "nevada_doq_aoi.img"),
-            "sqlite_shelf.db:ref_image",
+            "ref_image.bin",
         ]
     )
     subprocess.check_call(
@@ -64,7 +64,7 @@ def test_write_image_subset_scale_tiles(isolated_dir, stereo_unit_test_data):
             "--number-process=2",
             "--process-number-line=11",
             "--process-number-sample=13",
-            "sqlite_shelf.db:ref_image",
+            "ref_image.bin",
             "test2.img",
         ]
     )

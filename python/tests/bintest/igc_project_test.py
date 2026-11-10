@@ -12,9 +12,9 @@ def stereo_shelf(isolated_dir, stereo_unit_test_data):
     about 1 m) in the middle of the DOQ"""
     make_stereo_shelf(stereo_unit_test_data)
     ref = geocal.VicarLiteRasterImage(str(stereo_unit_test_data / "nevada_doq_aoi.img"))
-    geocal.write_shelve("sqlite_shelf.db:ref", ref)
+    geocal.write_shelve("ref.bin", ref)
     mi = ref.map_info.subset(500, 500, 40, 30)
-    geocal.write_shelve("sqlite_shelf.db:mi", mi)
+    geocal.write_shelve("mi.xml", mi)
     return mi
 
 
@@ -46,35 +46,35 @@ def test_igc_project_write_image(stereo_shelf):
     go straight to a file"""
     run_bin(
         "igc_project",
-        "--map-info=sqlite_shelf.db:mi",
+        "--map-info=mi.xml",
         "--avg-factor=1",
         "--grid-spacing=1",
         "--write-image",
-        "sqlite_shelf.db:igc",
+        "igc.xml",
         "1",
         "out.img",
     )
     out = geocal.VicarLiteRasterImage("out.img")
     assert out.map_info.ulc_x == pytest.approx(stereo_shelf.ulc_x)
     assert out.map_info.ulc_y == pytest.approx(stereo_shelf.ulc_y)
-    igc = geocal.read_shelve("sqlite_shelf.db:igc").image_ground_connection(1)
+    igc = geocal.read_shelve("igc.xml").image_ground_connection(1)
     check_projected(out, igc)
 
 
 @require_serialize
 def test_igc_project_shelve(stereo_shelf):
     """Single igc, the output is a IgcMapProjected written to the shelf"""
-    igccol = geocal.read_shelve("sqlite_shelf.db:igc")
-    geocal.write_shelve("sqlite_shelf.db:igc2", igccol.image_ground_connection(2))
+    igccol = geocal.read_shelve("igc.xml")
+    geocal.write_shelve("igc2.xml", igccol.image_ground_connection(2))
     run_bin(
         "igc_project",
-        "--map-info=sqlite_shelf.db:mi",
+        "--map-info=mi.xml",
         "--avg-factor=1",
         "--grid-spacing=1",
-        "sqlite_shelf.db:igc2",
-        "sqlite_shelf.db:proj",
+        "igc2.xml",
+        "proj.bin",
     )
-    proj = geocal.read_shelve("sqlite_shelf.db:proj")
+    proj = geocal.read_shelve("proj.bin")
     assert isinstance(proj, geocal.IgcMapProjected)
     assert proj.map_info.ulc_x == pytest.approx(stereo_shelf.ulc_x)
     check_projected(proj, igccol.image_ground_connection(2))
@@ -85,16 +85,16 @@ def test_igc_project_bounding_box(stereo_shelf):
     """Use the DOQ for the bounding box, but with a coarser resolution"""
     run_bin(
         "igc_project",
-        "--bounding-box=sqlite_shelf.db:ref",
+        "--bounding-box=ref.bin",
         "--resolution=20",
         "--avg-factor=1",
         "--grid-spacing=5",
-        "sqlite_shelf.db:igc",
+        "igc.xml",
         "0",
-        "sqlite_shelf.db:proj",
+        "proj.bin",
     )
-    proj = geocal.read_shelve("sqlite_shelf.db:proj")
-    ref_mi = geocal.read_shelve("sqlite_shelf.db:ref").map_info
+    proj = geocal.read_shelve("proj.bin")
+    ref_mi = geocal.read_shelve("ref.bin").map_info
     mi = proj.map_info
     assert mi.resolution_meter == pytest.approx(20.0, rel=1e-3)
     # Covers the area of the reference (to within a pixel of the original
@@ -116,12 +116,12 @@ def test_igc_project_default_cover(stereo_shelf):
         "igc_project",
         "--resolution=30",
         "--grid-spacing=20",
-        "sqlite_shelf.db:igc",
+        "igc.xml",
         "0",
-        "sqlite_shelf.db:proj",
+        "proj.bin",
     )
-    proj = geocal.read_shelve("sqlite_shelf.db:proj")
-    igc = geocal.read_shelve("sqlite_shelf.db:igc").image_ground_connection(0)
+    proj = geocal.read_shelve("proj.bin")
+    igc = geocal.read_shelve("igc.xml").image_ground_connection(0)
     assert proj.map_info.resolution_meter == pytest.approx(30.0, rel=0.01)
     # Image is roughly 1 km x 1 km
     assert 25 < proj.number_line < 80
@@ -137,20 +137,20 @@ def test_igc_project_default_cover(stereo_shelf):
 def test_igc_project_dem(stereo_shelf):
     """Replacing the DEM with a flat one changes the projection. The center of
     the projected image sees a different part of the original image."""
-    geocal.write_shelve("sqlite_shelf.db:flat", geocal.SimpleDem(2500.0))
-    for dem_args, name in (([], "proj1"), (["--dem=sqlite_shelf.db:flat"], "proj2")):
+    geocal.write_shelve("flat.xml", geocal.SimpleDem(2500.0))
+    for dem_args, name in (([], "proj1"), (["--dem=flat.xml"], "proj2")):
         run_bin(
             "igc_project",
-            "--map-info=sqlite_shelf.db:mi",
+            "--map-info=mi.xml",
             "--avg-factor=1",
             "--grid-spacing=1",
             *dem_args,
-            "sqlite_shelf.db:igc",
+            "igc.xml",
             "0",
-            f"sqlite_shelf.db:{name}",
+            f"{name}.bin",
         )
-    p1 = geocal.read_shelve("sqlite_shelf.db:proj1")
-    p2 = geocal.read_shelve("sqlite_shelf.db:proj2")
+    p1 = geocal.read_shelve("proj1.bin")
+    p2 = geocal.read_shelve("proj2.bin")
     gp = p2.igc_original.ground_coordinate(geocal.ImageCoordinate(100, 100))
     assert gp.height_reference_surface == pytest.approx(2500.0)
     d1 = p1.read_double(0, 0, 30, 40)

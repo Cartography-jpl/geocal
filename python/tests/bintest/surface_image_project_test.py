@@ -12,7 +12,7 @@ import geocal
 def stereo_shelf(isolated_dir, stereo_unit_test_data):
     make_stereo_shelf(stereo_unit_test_data)
     ref = geocal.VicarLiteRasterImage(str(stereo_unit_test_data / "nevada_doq_aoi.img"))
-    geocal.write_shelve("sqlite_shelf.db:ref", ref)
+    geocal.write_shelve("ref.bin", ref)
     return ref
 
 
@@ -20,9 +20,9 @@ def run_project(*args):
     return run_bin(
         "surface_image_project",
         "--grid-spacing=20",
-        "--ref-image=sqlite_shelf.db:ref",
+        "--ref-image=ref.bin",
         *args,
-        "sqlite_shelf.db:igc",
+        "igc.xml",
         "surf",
         "sqlite_shelf.db:surf",
     )
@@ -41,7 +41,7 @@ def test_surface_image_project(stereo_shelf):
     r = run_project()
     assert "Done with 2" in r.stdout
     surf = geocal.read_shelve("sqlite_shelf.db:surf")
-    igccol = geocal.read_shelve("sqlite_shelf.db:igc")
+    igccol = geocal.read_shelve("igc.xml")
     assert len(surf) == 3
     mi0 = surf[0].map_info
     assert mi0.resolution_meter == pytest.approx(

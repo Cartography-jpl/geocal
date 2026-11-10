@@ -41,7 +41,7 @@ def test_msp_check_no_image_selected(isolated_dir, rsm):
 
 
 # The following need the MSP library, so can't be run on all machines.
-# Note that these haven't been verified on a machine with MSP.
+# Run on rifle 2026-11-09.
 @require_msp
 @require_pynitf
 def test_msp_check_rsm(isolated_dir, rsm):

@@ -8,8 +8,7 @@ import geocal
 
 # The deprecated mars_generate_rsm needs the Mars SPICE kernels (MARS_KERNEL)
 # and the CTX/HRSC sample PDS images in /bigdata/smyth/MiplMarsTest, which
-# aren't available on all machines. Note that these tests haven't been
-# verified on a machine that has this data.
+# aren't available on all machines. Run on rifle 2026-11-09 (with --run-long).
 
 _SUBSET = (3000, 100, 400, 300)
 
@@ -51,7 +50,10 @@ def test_mars_generate_rsm_ctx(mars_test_data, isolated_dir):
             "ctx",
         ]
     )
-    _check_output("ctx", _SUBSET[2], _SUBSET[3], "full_igc.xml", -5000.0, -1500.0)
+    # igc_mro_context only applies the line part of the subset: the camera
+    # model covers the whole CCD, so we get all 5000 samples (the image's 5056
+    # less the left and right masks)
+    _check_output("ctx", _SUBSET[2], 5000, "full_igc.xml", -5000.0, -1500.0)
 
 
 @long_test

@@ -175,6 +175,16 @@ replaced it long ago.
 - Added `--enable-python-editable-mode` to configure (and
   `PYTHON_EDITABLE_MODE=t` for make) to install the pure python code as an
   editable pip install.
+- `make install` removes `.py` files in the installed `geocal_swig`
+  directory that the build no longer installs (with their `.pyc` files).
+  `geocal_swig/__init__.py` imports every `.py` file it finds, so a module
+  left from an earlier install (e.g., `paint_class.py` after `PaintClass` was
+  removed) made `import geocal` fail.
+- `make coverage` works when the source directory is reached through a
+  symlink, with a `CXX` that includes `-std=...`, and with an
+  `LD_LIBRARY_PATH` holding other versions of the env's libraries. The
+  coverage build uses the same MSP and MSPI-Shared libraries as the normal
+  build (`COVERAGE_CONFIGURE_FLAGS` adds other configure options).
 - Importing `geocal` no longer leaves OpenCV's library directory on
   `LD_LIBRARY_PATH`. This prepending broke system programs run through a
   shell, e.g., `subprocess.run(..., shell=True)`, on systems where the
@@ -336,6 +346,12 @@ replaced it long ago.
   backend. The fallback also used `matplotlib.use(warn=...)`, which
   matplotlib no longer accepts.
 - Bug fixes found by the Phase T test expansion (each has a unit test):
+  - `MeasuredTimeTable.time` (and `time_with_derivative`) read one past the
+    end of the time list at line `max_line + 1`, the end of its allowed range.
+    `OrbitListCache` asks for exactly that line, so `igc_mex_hrsc` (and other
+    code using an `OrbitListCache` on a `MeasuredTimeTable`) aborted in builds
+    with `_GLIBCXX_ASSERTIONS`, and read past the vector otherwise. Found on
+    rifle with the Mars HRSC data.
   - `WorldView2CloudMask` can be serialized (its helper class and
     `MagnifyReplicate` weren't registered).
   - `ImagePointDisplay::image_point` never drew in sample 0.

@@ -15,6 +15,9 @@
 #   -j N          Parallel jobs for make and gcovr (default: number of CPUs).
 #   -n N          pytest workers (default 10).
 #
+# COVERAGE_CONFIGURE_FLAGS in the environment adds configure options (e.g.,
+# --with-msp=/path/to/msp; "make coverage" sets it from the normal build).
+#
 # Output, in <build dir>/coverage:
 #   cpp_only.json     gcovr JSON, C++ library run by the C++ tests
 #   py_cpp.json       gcovr JSON, C++ library run by the Python tests
@@ -52,7 +55,10 @@ if [ -z "$CONDA_PREFIX" ]; then
     exit 1
 fi
 
-srcdir=$(cd "$(dirname "$0")/.." && pwd)
+# pwd -P: gcov records the physical source path, so a source directory
+# reached through a symlink (e.g., /ldata/smyth/geocal-repo on rifle) must be
+# resolved, or the gcovr filters below match nothing.
+srcdir=$(cd "$(dirname "$0")/.." && pwd -P)
 mkdir -p "$1"
 builddir=$(cd "$1" && pwd)
 outdir=$builddir/coverage
@@ -79,7 +85,13 @@ if [ $do_build = yes ]; then
         # load the env's installed libgeocal instead of this build's.
         # --enable-new-dtags makes it a RUNPATH, which LD_LIBRARY_PATH
         # overrides for the C++ tests below.
+        # Run from "make coverage", make exports the normal build's CXX,
+        # which configure has extended with -std=gnu++17. AFIDS_COMMON then
+        # looks for a program with that whole name and fails, so strip it.
+        [ -n "$CXX" ] && export CXX="${CXX%% -std=*}"
+        # shellcheck disable=SC2086
         "$srcdir/configure" --prefix="$builddir/inst" --without-documentation \
+            ${COVERAGE_CONFIGURE_FLAGS:-} \
             CPPFLAGS="$(echo "$CPPFLAGS" | sed 's/-O2//g')" \
             CXXFLAGS="$(echo "$CXXFLAGS" | sed 's/-O2//g') -O0 -g --coverage" \
             CFLAGS="$(echo "$CFLAGS" | sed 's/-O2//g') -O0 -g --coverage" \
@@ -109,8 +121,13 @@ omit = */geocal/docopt.py
 patch = subprocess
 EOF
     # Don't set LD_LIBRARY_PATH here: it breaks vicarb. The installed
-    # _swig_wrap.so already finds this build's libgeocal first.
-    (export PATH=$builddir/inst/bin:$PATH
+    # _swig_wrap.so already finds this build's libgeocal first. Unset any
+    # LD_LIBRARY_PATH from the user's environment too: the RUNPATH we link
+    # with puts it ahead of the env, so (on rifle) /opt/afids_support's
+    # libgeotiff and libproj.so.19 got loaded next to the env's
+    # libproj.so.25, and every program crashed at exit.
+    (unset LD_LIBRARY_PATH
+     export PATH=$builddir/inst/bin:$PATH
      export PYTHONPATH=$srcdir/python:$builddir/inst/lib/python$pyver/site-packages${PYTHONPATH:+:$PYTHONPATH}
      cd "$srcdir/python" &&
      pytest -n "$pytest_workers" -p no:cacheprovider --basetemp="$outdir/pytest_tmp" \

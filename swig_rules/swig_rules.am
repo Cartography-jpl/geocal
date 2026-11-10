@@ -106,6 +106,24 @@ swig_pyi/__init__.pyi: Makefile
 nodist_pkgpythonswig_DATA = swig_pyi/__init__.pyi
 MOSTLYCLEANFILES += swig_pyi/__init__.pyi
 
+# __init__.py also imports every .py file it finds in the installed
+# directory, so a module left over from an earlier install (e.g., a class
+# that has since been removed) breaks "import". Remove any .py file (and its
+# byte compiled versions) that we no longer install.
+SWIG_INSTALLED_PY = $(notdir $(pkgpythonswig_PYTHON))
+INSTALL_DATA_HOOK += remove_stale_swig_python
+remove_stale_swig_python:
+	@for f in "$(DESTDIR)$(pkgpythonswigdir)"/*.py; do \
+	  test -e "$$f" || continue; \
+	  b=`basename "$$f"`; \
+	  case " $(SWIG_INSTALLED_PY) " in \
+	    *" $$b "*) ;; \
+	    *) echo "Removing old $$f"; \
+	       rm -f "$$f" "$(DESTDIR)$(pkgpythonswigdir)/__pycache__/$${b%.py}".*.pyc ;; \
+	  esac; \
+	done
+.PHONY: remove_stale_swig_python
+
 _swig_wrap_la_CPPFLAGS = $(PYTHON_CPPFLAGS) $(PYTHON_NUMPY_CPPFLAGS) 
 _swig_wrap_la_CPPFLAGS+= $(SWIG_CPPFLAGS)
 _swig_wrap_la_CPPFLAGS+= -DSWIG_TYPE_TABLE=$(SWIG_TYPE_TABLE_NAME)

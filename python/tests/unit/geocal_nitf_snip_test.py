@@ -103,7 +103,8 @@ def test_snip_example(isolated_dir, nitf_sample_rip):
 # Fails, we'll want to look at this. Needs MSP and the SNIP example NITF file in
 # /home/smyth/Local, so this can't be verified on machines without those.
 @pytest.mark.xfail(
-    reason="Known to fail when MSP and the SNIP example file are available (not yet investigated)"
+    strict=True,
+    reason="pynitf no longer has register_des_class (rifle, 2026-11-09)",
 )
 @require_msp
 @require_pynitf

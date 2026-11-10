@@ -197,33 +197,34 @@ check_PROGRAMS = geocal_test_all$(EXEEXT)
 @WITH_DOCUMENTATION_TRUE@am__append_9 = config/doxygen.cfg \
 @WITH_DOCUMENTATION_TRUE@	config/doc_footer.html \
 @WITH_DOCUMENTATION_TRUE@	README.developer INSTALL
-@WITH_DOCUMENTATION_TRUE@am__append_10 = install_doxygen_doc \
-@WITH_DOCUMENTATION_TRUE@	install_python_doc
+@WITH_DOCUMENTATION_TRUE@am__append_10 = install_doxygen_doc
 @WITH_DOCUMENTATION_TRUE@am__append_11 = clean_doxygen_doc
 @WITH_DOCUMENTATION_TRUE@am__append_12 = clean_doxygen_generate
-@HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@am__append_13 = $(addprefix \
+@HAVE_MSP_TRUE@am__append_13 = --with-msp=$(MSP_PREFIX)
+@HAVE_MSPI_SHARED_TRUE@am__append_14 = --with-mspi-shared=$(patsubst -L%/lib,%,$(firstword $(filter -L%,$(MSPI_SHARED_LIBS))))
+@HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@am__append_15 = $(addprefix \
 @HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@	$(srcdir)/, \
 @HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@	$(COMPILE_SWIG_SRC)) \
 @HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@	$(addprefix $(srcdir)/, \
 @HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@	$(ADDITONAL_SWIG_SRC)) \
 @HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@	$(srcdir)/$(swigsrc)/swig_wrap.cc
-@HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@am__append_14 = picmtch5
-@HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@am__append_15 = $(srcdir)/$(srcgeocalbin)/picmtch5.pdf
-@HAVE_HDF5_TRUE@am__append_16 = @srcsupport@/hdf_file.h
-@HAVE_HDF5_TRUE@am__append_17 = @srcsupport@/hdf_file.cc
-@HAVE_HDF5_TRUE@am__append_18 = @srcsupport@/hdf_file_test.cc 
-@HAVE_HDF5_TRUE@am__append_19 = @srcimplementation@/hdf_orbit.h
-@HAVE_HDF5_TRUE@am__append_20 = @srcimplementation@/hdf_orbit.cc
+@HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@am__append_16 = picmtch5
+@HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@am__append_17 = $(srcdir)/$(srcgeocalbin)/picmtch5.pdf
+@HAVE_HDF5_TRUE@am__append_18 = @srcsupport@/hdf_file.h
+@HAVE_HDF5_TRUE@am__append_19 = @srcsupport@/hdf_file.cc
+@HAVE_HDF5_TRUE@am__append_20 = @srcsupport@/hdf_file_test.cc 
+@HAVE_HDF5_TRUE@am__append_21 = @srcimplementation@/hdf_orbit.h
+@HAVE_HDF5_TRUE@am__append_22 = @srcimplementation@/hdf_orbit.cc
 
 # File only included if we have GDAL library
-@HAVE_GDAL_TRUE@am__append_21 = @srcimplementation@/gdal_datum.h \
+@HAVE_GDAL_TRUE@am__append_23 = @srcimplementation@/gdal_datum.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_gdal.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_dem.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_raster_image.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_multi_band.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/image_point_display.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/ogr_coordinate.h
-@HAVE_GDAL_TRUE@am__append_22 = @srcimplementation@/gdal_datum.cc \
+@HAVE_GDAL_TRUE@am__append_24 = @srcimplementation@/gdal_datum.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_gdal.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_dem.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_raster_image.cc \
@@ -232,7 +233,7 @@ check_PROGRAMS = geocal_test_all$(EXEEXT)
 @HAVE_GDAL_TRUE@	@srcimplementation@/ogr_coordinate.cc
 #  geocalinc_HEADERS+= @srcimplementation@/gdal_multi_file.h
 #  libgeocal_la_SOURCES+= @srcimplementation@/gdal_multi_file.cc
-@HAVE_GDAL_TRUE@am__append_23 =  \
+@HAVE_GDAL_TRUE@am__append_25 =  \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_datum_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_gdal_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_dem_test.cc \
@@ -244,25 +245,26 @@ check_PROGRAMS = geocal_test_all$(EXEEXT)
 @HAVE_GDAL_TRUE@	@srcimplementation@/igc_simulated_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/igc_simulated_ray_caster_test.cc
 #  geocal_test_all_SOURCES+= @srcimplementation@/gdal_multi_file_test.cc
-@HAVE_HDF5_TRUE@am__append_24 = @srcimplementation@/hdf_orbit_test.cc \
+@HAVE_HDF5_TRUE@am__append_26 = @srcimplementation@/hdf_orbit_test.cc \
 @HAVE_HDF5_TRUE@	@srcimplementation@/orbit_quaternion_list_offset_test.cc
-@HAVE_GDAL_TRUE@am__append_25 = @srccartlab@/vicar_ogr.h
-@HAVE_GDAL_TRUE@am__append_26 = @srccartlab@/vicar_ogr.cc
-@HAVE_GDAL_TRUE@am__append_27 = @srccartlab@/vicar_ogr_test.cc
-@HAVE_HDF5_TRUE@am__append_28 = $(SWIG_SRC_HDF5)
-@HAVE_GDAL_TRUE@am__append_29 = $(SWIG_SRC_GDAL)
-@HAVE_BOOST_SERIALIZATION_TRUE@am__append_30 = -DSWIG_HAVE_BOOST_SERIALIZATION
-@HAVE_BOOST_SERIALIZATION_TRUE@am__append_31 = -DSWIG_HAVE_BOOST_SERIALIZATION
+@HAVE_GDAL_TRUE@am__append_27 = @srccartlab@/vicar_ogr.h
+@HAVE_GDAL_TRUE@am__append_28 = @srccartlab@/vicar_ogr.cc
+@HAVE_GDAL_TRUE@am__append_29 = @srccartlab@/vicar_ogr_test.cc
+@HAVE_HDF5_TRUE@am__append_30 = $(SWIG_SRC_HDF5)
+@HAVE_GDAL_TRUE@am__append_31 = $(SWIG_SRC_GDAL)
 @HAVE_BOOST_SERIALIZATION_TRUE@am__append_32 = -DSWIG_HAVE_BOOST_SERIALIZATION
-@HAVE_MSP_TRUE@am__append_33 = $(PYTHON_CPPFLAGS) \
+@HAVE_BOOST_SERIALIZATION_TRUE@am__append_33 = -DSWIG_HAVE_BOOST_SERIALIZATION
+@HAVE_BOOST_SERIALIZATION_TRUE@am__append_34 = -DSWIG_HAVE_BOOST_SERIALIZATION
+@HAVE_MSP_TRUE@am__append_35 = $(PYTHON_CPPFLAGS) \
 @HAVE_MSP_TRUE@	$(PYTHON_NUMPY_CPPFLAGS) $(MSP_CFLAGS) \
 @HAVE_MSP_TRUE@	-I$(abs_srcdir)/@swigmspsrc@
-@HAVE_MSP_TRUE@am__append_34 = $(MSP_SWIG_SRC)
-@HAVE_MSP_TRUE@@HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@am__append_35 = $(srcdir)/$(swigmspsrc)/msp_wrap.cc
-@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_36 = @srcpythonscript@/setup_afids_env.csh @srcpythonscript@/setup_afids_env.sh
-@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_37 = @srcpythonscript@/vicarb
-@WITH_CONDA_INSTALL_SUPPORT_TRUE@am__append_38 = @srcpythonscript@/conda_wrapper.sh
-@HAVE_VICAR_RTL_TRUE@am__append_39 = $(srcdir)/$(srcpythonbin)/pan_sharpen
+@HAVE_MSP_TRUE@am__append_36 = $(MSP_SWIG_SRC)
+@HAVE_MSP_TRUE@@HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@am__append_37 = $(srcdir)/$(swigmspsrc)/msp_wrap.cc
+@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_38 = @srcpythonscript@/setup_afids_env.csh @srcpythonscript@/setup_afids_env.sh
+@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_39 = @srcpythonscript@/vicarb
+@WITH_CONDA_INSTALL_SUPPORT_TRUE@am__append_40 = @srcpythonscript@/conda_wrapper.sh
+@HAVE_VICAR_RTL_TRUE@am__append_41 = $(srcdir)/$(srcpythonbin)/pan_sharpen
+@WITH_DOCUMENTATION_TRUE@am__append_42 = install_python_doc
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps =  \
@@ -3183,7 +3185,7 @@ noop =
 # libgeocal: The main library
 lib_LTLIBRARIES = libgeocal.la
 noinst_LTLIBRARIES = 
-bin_SCRIPTS = $(am__append_37) $(am__append_38)
+bin_SCRIPTS = $(am__append_39) $(am__append_40)
 dist_bin_SCRIPTS = $(srcdir)/$(srcpythonbin)/shelve_dir \
 	$(srcdir)/$(srcpythonbin)/shelve_show \
 	$(srcdir)/$(srcpythonbin)/shelve_igccol \
@@ -3232,8 +3234,8 @@ AM_LDFLAGS =
 #=================================================================
 # This is needed by unit tests that work with VICAR files. VICAR
 # wants to find a PDF file.
-BUILT_SOURCES = dummy.pdf test_out/vicar_copy.img $(am__append_13) \
-	$(am__append_35)
+BUILT_SOURCES = dummy.pdf test_out/vicar_copy.img $(am__append_15) \
+	$(am__append_37)
 include_HEADERS = 
 # Test files
 
@@ -3424,7 +3426,8 @@ AM_CPPFLAGS = -I$(srcdir)/@srcsdbx@ -I$(srcdir)/@swigrules@/include \
 # hooks for installing. We collect this in one place so automake doesn't
 # complain
 INSTALL_EXEC_HOOK = python-install
-INSTALL_DATA_HOOK = $(am__append_10)
+INSTALL_DATA_HOOK = $(am__append_10) remove_stale_swig_python \
+	$(am__append_42)
 UNINSTALL_HOOK = $(am__append_11) clean_install_python_doc
 CLEAN_HOOK = clean_unit_test $(am__append_12)
 INSTALLCHECK_HOOK = python-check
@@ -3449,7 +3452,7 @@ libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
 	@srcsupport@/geocal_gsl_root.cc @srcsupport@/geocal_time.cc \
 	@srcsupport@/covariance.cc @srcsupport@/statistic.cc \
 	@srcsupport@/blitz_array_serialize_support.cc \
-	@srcsupport@/geocal_fftw.cc $(am__append_17) \
+	@srcsupport@/geocal_fftw.cc $(am__append_19) \
 	@srcinterface@/raster_image.cc \
 	@srcinterface@/with_parameter.cc \
 	@srcinterface@/raster_image_variable.cc \
@@ -3542,7 +3545,7 @@ libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
 	@srcimplementation@/piecewise_linear.cc \
 	@srcimplementation@/phase_correlation_matcher.cc \
 	@srcimplementation@/quadratic_geometric_model.cc \
-	@srcimplementation@/geometric_model_image.cc $(am__append_20) \
+	@srcimplementation@/geometric_model_image.cc $(am__append_22) \
 	@srcimplementation@/orbit_array.cc \
 	@srcimplementation@/orbit_quaternion_list_offset.cc \
 	@srcimplementation@/orbit_correction.cc \
@@ -3579,7 +3582,7 @@ libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
 	@srcimplementation@/rsm_image_ground_connection.cc \
 	@srcimplementation@/mola_dem_file.cc \
 	@srcimplementation@/context_sqrt_decode_image.cc \
-	@srcimplementation@/quick_mosaic.cc $(am__append_22) \
+	@srcimplementation@/quick_mosaic.cc $(am__append_24) \
 	@srcimplementation@/spice_helper.cc \
 	@srcimplementation@/sdp_helper.cc @srccartlab@/argus_camera.cc \
 	@srccartlab@/argus_orbit.cc @srccartlab@/quickbird_camera.cc \
@@ -3598,7 +3601,7 @@ libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
 	@srccartlab@/vicar_file.cc @srccartlab@/vicar_raster_image.cc \
 	@srccartlab@/datum_geoid96.cc @srccartlab@/srtm_dem.cc \
 	@srccartlab@/copernicus_dem.cc @srccartlab@/trex_dem.cc \
-	$(am__append_26) @srcmspi@/ifstream_cs.cc \
+	$(am__append_28) @srcmspi@/ifstream_cs.cc \
 	@srcmspi@/air_mspi_file.cc @srcmspi@/mspi_config_file.cc \
 	@srcmspi@/mspi_paraxial_transform.cc @srcmspi@/mspi_camera.cc \
 	@srcmspi@/mspi_gimbal.cc @srcmspi@/air_mspi_orbit.cc \
@@ -3829,8 +3832,8 @@ dist_afidspythonvdev_SCRIPTS =  \
 	$(srcdir)/$(srcpythonbin)/rpcorrsmfwd \
 	$(srcdir)/$(srcpythonbin)/rsm_improve \
 	$(srcdir)/$(srcpythonbin)/rsm_tiepoint \
-	$(srcdir)/$(srcpythonbin)/rsm_project $(am__append_39)
-dist_afidspythonvdev_DATA = $(am__append_15) \
+	$(srcdir)/$(srcpythonbin)/rsm_project $(am__append_41)
+dist_afidspythonvdev_DATA = $(am__append_17) \
 	$(srcdir)/$(srcpythonbin)/sample_vicar_python.pdf \
 	$(srcdir)/$(srcpythonbin)/gtproj2.pdf \
 	$(srcdir)/$(srcpythonbin)/mars_nest.pdf \
@@ -3878,7 +3881,7 @@ geocalinc_HEADERS = @srcsupport@/geocal_config.h \
 	@srcsupport@/covariance.h @srcsupport@/statistic.h \
 	@srcsupport@/blitz_array_serialize_support.h \
 	@srcsupport@/geocal_fftw.h @srcsupport@/static_sort.h \
-	@srcsupport@/geocal_static_sort.h $(am__append_16) \
+	@srcsupport@/geocal_static_sort.h $(am__append_18) \
 	@srcsupport@/tre_support.h @srcinterface@/raster_image.h \
 	@srcinterface@/with_parameter.h \
 	@srcinterface@/raster_image_variable.h \
@@ -3977,7 +3980,7 @@ geocalinc_HEADERS = @srcsupport@/geocal_config.h \
 	@srcimplementation@/piecewise_linear.h \
 	@srcimplementation@/phase_correlation_matcher.h \
 	@srcimplementation@/quadratic_geometric_model.h \
-	@srcimplementation@/geometric_model_image.h $(am__append_19) \
+	@srcimplementation@/geometric_model_image.h $(am__append_21) \
 	@srcimplementation@/orbit_array.h \
 	@srcimplementation@/orbit_quaternion_list_offset.h \
 	@srcimplementation@/orbit_correction.h \
@@ -4013,7 +4016,7 @@ geocalinc_HEADERS = @srcsupport@/geocal_config.h \
 	@srcimplementation@/rsm_image_ground_connection.h \
 	@srcimplementation@/mola_dem_file.h \
 	@srcimplementation@/context_sqrt_decode_image.h \
-	@srcimplementation@/quick_mosaic.h $(am__append_21) \
+	@srcimplementation@/quick_mosaic.h $(am__append_23) \
 	@srcimplementation@/spice_helper.h \
 	@srcimplementation@/sdp_helper.h @srccartlab@/argus_camera.h \
 	@srccartlab@/argus_orbit.h @srccartlab@/quickbird_camera.h \
@@ -4031,7 +4034,7 @@ geocalinc_HEADERS = @srcsupport@/geocal_config.h \
 	@srccartlab@/vicar_tiled_file.h \
 	@srccartlab@/vicar_raster_image.h @srccartlab@/datum_geoid96.h \
 	@srccartlab@/srtm_dem.h @srccartlab@/copernicus_dem.h \
-	@srccartlab@/trex_dem.h $(am__append_25) \
+	@srccartlab@/trex_dem.h $(am__append_27) \
 	@srcmspi@/filtering_fstream.h @srcmspi@/ifstream_cs.h \
 	@srcmspi@/air_mspi_file.h @srcmspi@/mspi_config_file.h \
 	@srcmspi@/mspi_paraxial_transform.h @srcmspi@/mspi_camera.h \
@@ -4258,7 +4261,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcsupport@/generic_object_map_test.cc \
 	@srcsupport@/blitz_array_serialize_support_test.cc \
 	@srcsupport@/geocal_fftw_test.cc \
-	@srcsupport@/geocal_static_sort_test.cc $(am__append_18) \
+	@srcsupport@/geocal_static_sort_test.cc $(am__append_20) \
 	@srcinterface@/constant_raster_image_test.cc \
 	@srcinterface@/memory_raster_image_test.cc \
 	@srcinterface@/raster_image_test.cc \
@@ -4289,7 +4292,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcinterface@/ccorr_lsm_matcher_test.cc \
 	@srcinterface@/orbit_test.cc @srcinterface@/geocal_rpc_test.cc \
 	@srcinterface@/rpc_image_test.cc @srcinterface@/ipi_test.cc \
-	$(am__append_23) $(am__append_24) \
+	$(am__append_25) $(am__append_26) \
 	@srcimplementation@/spice_helper_test.cc \
 	@srcimplementation@/sdp_helper_test.cc \
 	@srcimplementation@/did_datum_test.cc \
@@ -4389,7 +4392,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcimplementation@/quick_mosaic_test.cc \
 	@srcimplementation@/sensrb_camera_test.cc \
 	@srcimplementation@/glas_gfm_camera_test.cc \
-	@srcimplementation@/resampler_test.cc $(am__append_27) \
+	@srcimplementation@/resampler_test.cc $(am__append_29) \
 	@srccartlab@/argus_camera_test.cc \
 	@srccartlab@/argus_orbit_test.cc \
 	@srccartlab@/quickbird_camera_test.cc \
@@ -4424,9 +4427,9 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcmspi@/air_mspi_l1b1_test.cc @srcmspi@/air_mspi_igc_test.cc \
 	@srcmspi@/air_mspi_igc_collection_test.cc \
 	@srcoco3@/jia_sample_test.cc
-_msp_wrap_la_SOURCES = @srcmsp@/msp.cc $(am__append_34)
+_msp_wrap_la_SOURCES = @srcmsp@/msp.cc $(am__append_36)
 MSP_SWIG_SRC = @swigmspsrc@/msp_wrap.cc
-_msp_wrap_la_CPPFLAGS = -I$(abs_srcdir)/@srcmsp@ $(am__append_33)
+_msp_wrap_la_CPPFLAGS = -I$(abs_srcdir)/@srcmsp@ $(am__append_35)
 libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS)
 libgeocal_la_CFLAGS = $(AM_CFLAGS)
 libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) \
@@ -4434,7 +4437,7 @@ libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) \
 	$(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(OPENMP_CFLAGS) \
 	$(GEOTIFF_CFLAGS) $(am__append_2) $(am__append_4) \
 	$(am__append_6) $(am__append_8) -DSWIG_MAPPER_NAMESPACE=GeoCal \
-	$(am__append_30)
+	$(am__append_32)
 libgeocal_la_LIBADD = $(CARTO_LIBS) $(VICAR_RTL_LIBS) $(FLIBS) \
 	$(SPICE_LIBS) $(MSPI_SHARED_LIBS)
 geocal_test_all_LDADD = libgeocal.la $(CARTO_LIBS) $(VICAR_RTL_LIBS) \
@@ -4444,7 +4447,7 @@ geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS) $(OPENMP_CFLAGS) \
 	$(GEOTIFF_CFLAGS) $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS) \
 	$(SPICE_CFLAGS) $(FFTW_CFLAGS) $(BLITZ_CFLAGS) $(CARTO_CFLAGS) \
 	$(GDAL_CFLAGS) $(HDF5_CFLAGS) -DSWIG_MAPPER_NAMESPACE=GeoCal \
-	$(am__append_32)
+	$(am__append_34)
 MOSTLYCLEANFILES = dummy.pdf test_out/vicar_copy.img \
 	swig_pyi/__init__.pyi
 @WITH_DOCUMENTATION_TRUE@geocaldocdir = ${datarootdir}/doc/geocal
@@ -4483,6 +4486,10 @@ FORMAT_FILES = 'lib/*.h' 'lib/*.cc' 'lib/*.hpp' 'lib/*.cpp'
 # COVERAGE_FLAGS=--cpp-only).
 COVERAGE_BUILD = $(abs_top_builddir)/../build-coverage
 COVERAGE_FLAGS = 
+# Extra configure options for the coverage build. By default this uses the
+# same MSP and MSPI-Shared libraries as this build (MSPI-Shared is found from
+# its -L flag).
+COVERAGE_CONFIGURE_FLAGS = $(am__append_13) $(am__append_14)
 sdbxdocdir = ${datarootdir}/doc/libsdbx
 dist_sdbxdoc_DATA = $(srcdir)/@srcsdbx@/doc/html/*
 sdbxdir = $(includedir)/sdbx
@@ -4543,6 +4550,12 @@ pkgpythonswig_DATA = $(SWIG_PYI) @swigrules@/py.typed
 # stays in sync.
 SWIG_INIT_PYI_MODULES = $(notdir $(patsubst %_wrap.cc,%,$(COMPILE_SWIG_SRC) $(ADDITONAL_SWIG_SRC)))
 nodist_pkgpythonswig_DATA = swig_pyi/__init__.pyi
+
+# __init__.py also imports every .py file it finds in the installed
+# directory, so a module left over from an earlier install (e.g., a class
+# that has since been removed) breaks "import". Remove any .py file (and its
+# byte compiled versions) that we no longer install.
+SWIG_INSTALLED_PY = $(notdir $(pkgpythonswig_PYTHON))
 _swig_wrap_la_CPPFLAGS = $(PYTHON_CPPFLAGS) $(PYTHON_NUMPY_CPPFLAGS) \
 	$(SWIG_CPPFLAGS) -DSWIG_TYPE_TABLE=$(SWIG_TYPE_TABLE_NAME)
 _swig_wrap_la_CXXFLAGS = $(AM_CXXFLAGS)
@@ -4563,14 +4576,14 @@ _swig_wrap_la_SOURCES = $(COMPILE_SWIG_SRC) $(ADDITONAL_SWIG_SRC) \
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@	$(GDAL_CFLAGS) \
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@	$(HDF5_CFLAGS)
 pkgpythonswigdir = $(prefix)/@pythondir@/geocal_swig
-COMPILE_SWIG_SRC = $(SWIG_SRC) $(am__append_28) $(am__append_29)
+COMPILE_SWIG_SRC = $(SWIG_SRC) $(am__append_30) $(am__append_31)
 FULL_SWIG_SRC = $(SWIG_SRC) $(SWIG_SRC_HDF5) $(SWIG_SRC_GDAL)
 CONDITIONAL_SWIG_SRC = $(SWIG_SRC) HAVE_HDF5 $(SWIG_SRC_HDF5) \
 	HAVE_GDAL $(SWIG_SRC_GDAL)
 SWIG_CPPFLAGS = $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS) $(SPICE_CFLAGS) \
 	$(FFTW_CPPFLAGS) $(BLITZ_CFLAGS) $(CARTO_CFLAGS) \
 	$(GDAL_CFLAGS) $(HDF5_CFLAGS) $(AM_CPPFLAGS) \
-	-DSWIG_MAPPER_NAMESPACE=GeoCal $(am__append_31)
+	-DSWIG_MAPPER_NAMESPACE=GeoCal $(am__append_33)
 SWIG_TYPE_TABLE_NAME = geocal
 SWIG_MODULE_NAME = geocal
 SWIG_LIBADD = libgeocal.la
@@ -4583,7 +4596,7 @@ SWIG_LIBADD = libgeocal.la
 @HAVE_MSP_TRUE@_msp_wrap_la_LDFLAGS = -module -avoid-version \
 @HAVE_MSP_TRUE@	$(MSP_LIBS) -ldl
 installafidspython_DATA = @srcpythonscript@/setup_geocal.csh \
-	@srcpythonscript@/setup_geocal.sh $(am__append_36)
+	@srcpythonscript@/setup_geocal.sh $(am__append_38)
 etcafidspython_DATA = @srcpythonscript@/setup_afids_python.csh @srcpythonscript@/setup_afids_python.sh
 @HAVE_AFIDS_DATA_FALSE@setup_afids_data = :
 @HAVE_AFIDS_DATA_TRUE@setup_afids_data = source $(AFIDS_DATA)/setup_afids_data.sh
@@ -16168,7 +16181,8 @@ lint:
 .PHONY: format format-check lint
 
 coverage:
-	$(srcdir)/script/coverage.sh $(COVERAGE_FLAGS) $(COVERAGE_BUILD)
+	COVERAGE_CONFIGURE_FLAGS="$(COVERAGE_CONFIGURE_FLAGS)" \
+	  $(srcdir)/script/coverage.sh $(COVERAGE_FLAGS) $(COVERAGE_BUILD)
 
 .PHONY: coverage
 
@@ -16180,6 +16194,17 @@ swig_pyi/__init__.pyi: Makefile
 	{ echo "# Generated by make from the list of swig modules, do not edit."; \
 	  for m in $(SWIG_INIT_PYI_MODULES); do echo "from .$$m import *"; done; } > $@.tmp
 	mv $@.tmp $@
+remove_stale_swig_python:
+	@for f in "$(DESTDIR)$(pkgpythonswigdir)"/*.py; do \
+	  test -e "$$f" || continue; \
+	  b=`basename "$$f"`; \
+	  case " $(SWIG_INSTALLED_PY) " in \
+	    *" $$b "*) ;; \
+	    *) echo "Removing old $$f"; \
+	       rm -f "$$f" "$(DESTDIR)$(pkgpythonswigdir)/__pycache__/$${b%.py}".*.pyc ;; \
+	  esac; \
+	done
+.PHONY: remove_stale_swig_python
 
 # Only generate these files in maintainer mode, otherwise consider them
 # as input.

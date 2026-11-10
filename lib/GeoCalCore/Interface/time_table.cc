@@ -352,6 +352,10 @@ void MeasuredTimeTable::time(const ImageCoordinate& Ic, Time& T,
   range_check_inclusive(Ic.line, (double)min_line() - 1.0,
                         (double)max_line() + 1.0);
   int i = (int)floor(Ic.line);
+  // At the last line (max_line() + 1) use the last interval, so we don't
+  // index past the end of tlist.
+  if(i - (min_line_ - 1) + 1 >= (int)tlist.size())
+    --i;
   int j = i - (min_line_ - 1);
   T = tlist[j] + (tlist[j + 1] - tlist[j]) * (Ic.line - i);
   F = FrameCoordinate(0, Ic.sample);
@@ -369,6 +373,8 @@ void MeasuredTimeTable::time_with_derivative(
   range_check_inclusive(Ic.line.value(), (double)min_line() - 1.0,
                         (double)max_line() + 1.0);
   int i = (int)floor(Ic.line.value());
+  if(i - (min_line_ - 1) + 1 >= (int)tlist.size())
+    --i;
   int j = i - (min_line_ - 1);
   T = TimeWithDerivative(tlist[j]) + (tlist[j + 1] - tlist[j]) * (Ic.line - i);
   F = FrameCoordinateWithDerivative(0, Ic.sample);

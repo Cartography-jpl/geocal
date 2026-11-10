@@ -9,8 +9,8 @@ import geocal
 
 # pomm_generate_model needs ISIS (to import and spiceinit the PDS image, which
 # can download kernels), plus the CTX sample image in
-# /bigdata/smyth/MiplMarsTest. Not available on all machines, and these tests
-# haven't been verified on a machine that has them.
+# /bigdata/smyth/MiplMarsTest. Not available on all machines; run on rifle
+# 2026-11-09 (with --run-long).
 
 _SUBSET = (3000, 100, 400, 300)
 _FNAME = "P16_007388_2049_XI_24N020W.IMG"

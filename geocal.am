@@ -260,8 +260,19 @@ lint:
 # COVERAGE_FLAGS=--cpp-only).
 COVERAGE_BUILD = $(abs_top_builddir)/../build-coverage
 COVERAGE_FLAGS =
+# Extra configure options for the coverage build. By default this uses the
+# same MSP and MSPI-Shared libraries as this build (MSPI-Shared is found from
+# its -L flag).
+COVERAGE_CONFIGURE_FLAGS =
+if HAVE_MSP
+COVERAGE_CONFIGURE_FLAGS += --with-msp=$(MSP_PREFIX)
+endif
+if HAVE_MSPI_SHARED
+COVERAGE_CONFIGURE_FLAGS += --with-mspi-shared=$(patsubst -L%/lib,%,$(firstword $(filter -L%,$(MSPI_SHARED_LIBS))))
+endif
 
 coverage:
-	$(srcdir)/script/coverage.sh $(COVERAGE_FLAGS) $(COVERAGE_BUILD)
+	COVERAGE_CONFIGURE_FLAGS="$(COVERAGE_CONFIGURE_FLAGS)" \
+	  $(srcdir)/script/coverage.sh $(COVERAGE_FLAGS) $(COVERAGE_BUILD)
 
 .PHONY: coverage

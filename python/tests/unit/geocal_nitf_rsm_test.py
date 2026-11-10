@@ -586,9 +586,6 @@ def test_rsm_grid(isolated_dir, rsm_g):
     print(f2)
 
 
-# Not working yet, we'll come back to this. Needs MSP, so can't be verified on
-# machines without it.
-@pytest.mark.xfail(reason="Known not to work with MSP (not yet investigated)")
 @require_msp
 @require_pynitf
 def test_rsm_grid_with_msp(isolated_dir, rsm_g):
@@ -609,10 +606,9 @@ def test_rsm_grid_with_msp(isolated_dir, rsm_g):
                 ic = ImageCoordinate(ln + 10, smp + 10)
                 p2 = rsm_g.ground_coordinate_approx_height(ic, h)
                 ic1 = igc_msp.image_coordinate(p2)
-                print(p2)
-                print("IC: ", ic)
-                print("IC1: ", ic1)
-                # assert(geocal_swig.distance(p1, p2) < 0.01)
+                # MSP agrees to about 0.2 pixel (checked on rifle, 2026-11-09)
+                assert abs(ic1.line - ic.line) < 0.5
+                assert abs(ic1.sample - ic.sample) < 0.5
 
 
 @require_pynitf
@@ -635,7 +631,8 @@ def test_rsm_ms_rp(isolated_dir, rsm_ms_rp):
 
 
 @pytest.mark.xfail(
-    reason="Known to fail with MSP, needs fewer poles (see comment). Not verified, needs MSP"
+    strict=True,
+    reason="MSP fails to read the RSM: 'Model needs to be a RasterGM model' (rifle, 2026-11-09)",
 )
 @require_msp
 @require_pynitf
@@ -660,11 +657,8 @@ def test_rsm_ms_rp_with_msp(isolated_dir, rsm_ms_rp_np):
                 assert distance(p1, p2) < 0.1
 
 
-# Note, this is too large. I think we aren't doing the grid interpolation
-# correctly. We'll need to look into this
-@pytest.mark.xfail(
-    reason="Known to fail with MSP, difference is too large (see comment). Not verified, needs MSP"
-)
+# MSP and our RSM agree to within the 10 m checked here (rifle, 2026-11-09). That
+# is larger than for the other RSMs, which may be our grid interpolation.
 @require_msp
 @require_pynitf
 def test_rsm_rp_cgrid_with_msp(isolated_dir, rsm_rp_cgrid):
@@ -1348,7 +1342,8 @@ def test_rsm_sample_file_c(isolated_dir, rsm_sample_data):
 
 # Doesn't work yet
 @pytest.mark.xfail(
-    reason="Known not to work yet, generated TREs differ from the sample file (not yet investigated)"
+    strict=True,
+    reason="Reading the sample file fails with an AttributeError in pynitf's nitf_field (rifle, 2026-11-09)",
 )
 @require_pynitf
 def test_rsm_sample_file_e(isolated_dir, rsm_sample_data):

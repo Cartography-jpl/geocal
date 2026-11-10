@@ -64,7 +64,9 @@ void add_serialize_instances_rsm(SerializeInstanceTable& T);
 std::string serialize_test_data_dir();
 
 // Print with operator<<. A few classes have more than one Printable base,
-// which makes operator<< ambiguous, for those call print() directly.
+// which makes operator<< ambiguous, for those call print() directly. A few
+// (e.g., AirMspiL1b1File, a TiledFile) can't be printed at all, for those
+// we print a placeholder and rely on the Compare function.
 template<class T>
 auto serialize_instance_print_os(std::ostream& Os, const T& V, int)
     -> decltype(Os << V, void())
@@ -73,9 +75,16 @@ auto serialize_instance_print_os(std::ostream& Os, const T& V, int)
 }
 
 template<class T>
-void serialize_instance_print_os(std::ostream& Os, const T& V, long)
+auto serialize_instance_print_os(std::ostream& Os, const T& V, long)
+    -> decltype(V.print(Os), void())
 {
   V.print(Os);
+}
+
+template<class T>
+void serialize_instance_print_os(std::ostream& Os, const T& V, ...)
+{
+  Os << "(class has no print)";
 }
 
 template<class T> std::string serialize_instance_print(const T& V)

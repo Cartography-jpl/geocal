@@ -2,9 +2,10 @@
 
 **Date:** 2026-11-08. Coverage measured on frenchpeas (no MSP, ISIS or JPL `/raid` data).
 **Status:** Done on frenchpeas except the maintainer steps (2026-11-09). T0, T1, T3, T4, T5 and T7 done; the
-frenchpeas measurement after them is §3.10 and the check against the targets is §4.1. Still to do: T2 decisions
-(`test_expansion_triage.md`), T6 (needs T2's production program list), and the rifle measurement (T1, T7). Work was
-split among subagents in worktrees (§10); their per-round notes are `test_expansion_notes.md`.
+frenchpeas measurement after them is §3.10 and the check against the targets is §4.1. The rifle measurement (T1, T7)
+was done 2026-11-10 (§3.11, §4.2). Still to do: T2 decisions (`test_expansion_triage.md`) and T6 (needs T2's
+production program list). Work was split among subagents in worktrees (§10); their per-round notes are
+`test_expansion_notes.md`.
 **Where it fits:** Phase T comes before Phase 0 of `cpp_modernization_and_library_plan.md` (§5 there), and before
 anything else in that plan.
 
@@ -25,7 +26,13 @@ Coverage today (line coverage, distinct executable lines; §3.1 says how it was 
 | Python bindings: wrapped C++ methods called from Python | **14%** (496 of 3,573); 79 of 396 classes ever constructed from Python | **69.1%** (2,470 of 3,573); 361 of 392 constructed | every class at least constructed, printed and pickled; ≥ 50% of methods |
 | Command-line programs in `python/bin` run by some test | **11 of 49** | all 49 at least compile, 43 run `--help` | all at least start (`--help`); production programs have a real run |
 
-The rest of this section is the plan as written before the work; §3.10 and §4.1 have the result.
+On rifle (2026-11-10, §3.11; with MSP, MSPI-Shared and the JPL data): C++ tests alone **88.9%** (31,957 of 35,936
+lines), C++ and Python together **91.8%** (32,976), Python package **86.5%** (6,696 of 7,742 statements), 2,524 of
+4,293 wrapped methods called (58.8%; the count includes the MSP and MSPI wrappers, so it isn't comparable with
+frenchpeas), 378 of 393 classes constructed, 259 of 285 serializable classes run by a C++ test, 47 of 47 programs
+named in a test.
+
+The rest of this section is the plan as written before the work; §3.10, §3.11 and §4.1 have the result.
 
 What it takes, roughly: tests that run about 7,600 more C++ lines and 1,600 more Python statements, plus generic
 smoke tests for about 300 Python classes and 38 programs. That's about 200–300 new C++ test cases and 100–150 Python
@@ -69,8 +76,8 @@ coverage: 71% (C++ tests), 77% (both). Branch coverage (28%/30%) is dominated by
 and isn't a useful target.
 
 The numbers are a lower bound for rifle: frenchpeas has no MSP build, no ISIS, no Mars SPICE kernels and no `/raid`
-data, so tests needing those skip (118 Python tests; the C++ tests return early without data). Step T1 measures on
-rifle too.
+data, so tests needing those skip (118 Python tests; the C++ tests return early without data). The rifle
+measurement is §3.11.
 
 ### 3.2 C++ library by area
 
@@ -208,7 +215,7 @@ skips plus about 8 marked "doesn't currently work" or "needs updating"**. The la
 tests, which T2 decides on (fix or delete). 27 `pytest.mark.skip` marks in total.
 
 The C++ tests that lack data return early and count as passed, so they don't show up as skips. That's the same
-pattern as `rsm_nitf_test` (CLAUDE.md gotcha 3). T1's rifle measurement shows what they cover.
+pattern as `rsm_nitf_test` (CLAUDE.md gotcha 3). The rifle measurement (§3.11) shows what they cover.
 
 ### 3.9 Found while measuring
 
@@ -285,6 +292,110 @@ import); `tiepoint_to_error` is Python 2 code, an xfail until T2 decides.
 The slowest C++ cases are the RSM fixture ones (1–4 s each); the slowest Python file is `dem_generate_test.py`
 (about 50 s, a shared fixture).
 
+### 3.11 Rifle (T1, T7, 2026-11-10)
+
+`make coverage` on `develop_2_0` plus the uncommitted changes of that day (the fixes below). Coverage build at
+`/ldata/smyth/geocal-build/build-coverage`, configured with MSP and MSPI-Shared (`/home/smyth/Local/MSPI-Shared/install`,
+rebuilt against the env on 2026-11-09); the env is on the committed lock (gcc 15.2). Same method as §3.1. Times at
+`-O0`: C++ tests about 45 min (with MSP, MSPI-Shared and the RSM cases), Python tests about 53 min at `-n 20`.
+
+| Area | Files | Files at 0% | Lines | C++ tests alone | C++ + Python | frenchpeas (C++ alone, §3.10) |
+|---|---|---|---|---|---|---|
+| `lib/GeoCalCore/Support` | 54 | 3 | 3,065 | 94.5% | 95.6% | 93.8% |
+| `lib/GeoCalCore/Interface` | 96 | 1 | 7,162 | 93.1% | 94.7% | 93.1% |
+| `lib/GeoCalCore/Implementation` | 227 | 2 | 18,787 | 90.7% | 92.5% | 90.3% |
+| `lib/CartLab` | 50 | 0 | 4,375 | 86.0% | 88.9% | 81.4% |
+| `lib/Mspi` | 30 | 0 | 1,774 | 80.9% | 82.6% | 63.5% |
+| `lib/Msp` | 2 | 2 | 381 | 0.0% | 52.0% | not built |
+| `lib/Oco3` | 2 | 0 | 13 | 69.2% | 76.9% | 69.2% |
+| `swig_rules/lib` | 9 | 4 | 379 | 38.5% | 82.8% | 38.5% |
+| **Total** | **470** | **12** | **35,936** | **88.9%** (31,957) | **91.8%** (32,976) | 88.2% |
+
+(frenchpeas: 90.1% with Python.) Lines by file coverage, C++ tests alone: 591 in files at 0%, 764 under 50%, 3,896 at
+50–80%, 30,685 at 80% or more.
+
+The 12 files at 0% (C++ tests alone): `lib/Msp/msp.{cc,h}` (only Python uses the MSP wrapper; 51% and 62% with Python),
+the four Python-only `swig_rules/lib` headers, `spice_dem.cc` (needs Dawn data not on rifle), `sdp_helper.h`, and the
+serialization-only files of abstract bases (`functor.cc`, `vfunctor_with_derivative.cc`,
+`dfunctor_with_derivative.cc`, `image_matcher.cc`). The AirMSPI `.cc` files are no longer at 0%
+(`air_mspi_igc_collection.cc` 57%, `air_mspi_l1b1.cc` 69%).
+
+Files over 50 lines below 50% (C++ tests alone): `lib/Msp/msp.cc` (51% with Python), `swig_rules/lib/python_lib_init.h`
+(60% with Python), `lib/Mspi/air_mspi_igc_collection.h` (35%; 38% with Python), `lib/CartLab/trex_dem.h` (14%; 61%
+with Python), `lib/CartLab/trex_dem.cc` (34%; 78% with Python).
+
+Serialization: 285 classes compiled, 259 run by a C++ test. Not run: abstract bases (`Camera`, `Datum`, `Dem`,
+`DFunctorWithDerivative`, `VFunctorWithDerivative`, the `Functor` instantiations, `FeatureDetector`, `GenericObject`,
+`GroundMask`, `IgcCollection`, `ImageMatcher`, `OrbitData`, `RasterImageMultiBand`, `RasterMultifile`, `TimeTable`,
+`TiledFile<int,2>`, `DemTiledFile`) and data classes whose table entries need data not found where the C++ table
+looks (`TrexDem`, `TrexDemData`, `TrexLwmData`, `GdalTrexDem`, `GdalTrexDemData`, `CopernicusLwmData`, `DidDatum`,
+`SpiceDem`).
+
+Python package `geocal`: 86.5% (6,696 of 7,742 statements), against 82.1% on frenchpeas. The largest gaps now are the
+ISIS modules: `isis_to_igc.py` 11%, `isis_support.py` 42%, `isis_igc.py` 33%, `mars_rsm.py` 19%, `spice_igc.py` 27%;
+`igc_msp.py` is at 70%. Bindings: 2,524 of 4,293 wrapped methods called (58.8%; the count includes the MSP and MSPI
+wrappers, which frenchpeas doesn't build, so it isn't comparable with frenchpeas' 2,470 of 3,573), 378 of 393 classes
+with a Python constructor constructed, 10 of 210 modules with none of their own methods called. Programs: 47 of 47 in
+`python/bin` named in a test.
+
+**Test suites** (normal build, `/ldata/smyth/geocal-build/build-pixi`, and the coverage build's Python run):
+
+| Suite | Result |
+|---|---|
+| C++ (`geocal_test_all`) | 32 expected failures only, 1 min 46 s |
+| Python (`pytest -n 10 tests`) | 2,217 passed, 274 skipped, 24 xfailed, 0 failed, 4 min 40 s |
+| Python in the coverage build (`-n 20`) | 2,230 passed, 1 failed, 260 skipped, 24 xfailed |
+
+The one failure in the coverage build is `rsm_tiepoint_test::test_rsm_tiepoint`, a subprocess timeout at 300 s at
+`-O0` with 20 workers; it passes in the normal build.
+
+Programs on rifle (target 7): `mars_generate_rsm` and `pomm_generate_model` pass with `--run-long`; the MSP cases of
+`msp_check` pass; `airmspi_dem` still skips (needs 3 AirMSPI files in `/raid3/test_data`, not on rifle).
+`mars_generate_rsm_test`'s CTX case expected 300 samples for its subset, but `igc_mro_context` applies only the line
+part of a subset (the camera covers the whole CCD), so the output is 5,000 samples; the test is fixed. Target 8: the
+MSP xfails were checked on rifle (§4.2).
+
+**Found and fixed on rifle:**
+
+1. **Bug: `MeasuredTimeTable::time` and `time_with_derivative` read one past the end of the time list** at line
+   `max_line() + 1` (the end of the allowed range). `OrbitListCache::init` asks for exactly that line, so
+   `igc_mex_hrsc` (`mars_igc_test::test_igc_mex_hrsc`) aborted in the `-O0` coverage build (`_GLIBCXX_ASSERTIONS`) and
+   crashed a pytest worker. Fixed in `lib/GeoCalCore/Interface/time_table.cc` (use the last interval at the last
+   line); test `time_table/measured_time_table_range_ends`; listed in `RELEASE_NOTES_2.0.md`. The new case passes in
+   an optimized build even without the fix; the `-O0` build is what catches it.
+2. **`python/tests/swig_smoke_table.py`**: the data-dependent DEM entries passed `$ELEV_ROOT` to every class, but each
+   has its own directory and environment variable (`TREX_DATA`, `TREX_LWM_DATA`, `AFIDS_COPERNICUS_DEM`,
+   `AFIDS_COPERNICUS_LWM`, `LANDSAT7_PANCHROMATIC_15M`; `SrtmLwm` has none). 30 failures on rifle. Each class now uses
+   its own variable, falling back to where the data is on rifle (`/bigdata/tllogan30/trex_D4_update`,
+   `/bigdata/tllogan30/copernicusDEM`, `/raid25/SRTM_2014_update/srtm_v3_lwm`), and skips with a precise reason
+   otherwise. 44 pass on rifle; `Landsat7Panchromatic` skips (15 m panchromatic data not on rifle).
+3. **`serialize_all_instances` didn't compile with MSPI-Shared** (never built with it before): `AirMspiL1b1File` has
+   neither `operator<<` nor `print()`. Classes without `print` now print a placeholder, and the round trip compares
+   size and swath.
+4. **`make install` left removed modules in the installed `geocal_swig`** (`paint_class.py` after `PaintClass` was
+   removed, f6c06e16); `geocal_swig/__init__.py` imports every `.py` it finds, so `import geocal` failed on rifle (and
+   `rsm_nitf/basic_test`, which runs `boost_nitf_rsm`). `swig_rules/swig_rules.am` now has a
+   `remove_stale_swig_python` install-data hook. It should also go into cxx-python-skeleton (`swig_rules` is a
+   subtree).
+5. **`script/coverage.sh` / `geocal.am` (`make coverage`) broke on rifle four ways**: (a) make exports the normal
+   build's `CXX`, which configure extended with `-std=gnu++17`, and `AFIDS_COMMON` then fails "Could not find a c++
+   compiler" (now stripped); (b) the source was reached through the `/ldata/smyth/geocal-repo` symlink, while gcov
+   records physical `/ssdata` paths, so gcovr filtered everything out (now `pwd -P`); (c) the user's
+   `LD_LIBRARY_PATH` has `/opt/afids_support/lib`, and the coverage build's RUNPATH (`--enable-new-dtags`) puts it
+   ahead of the env, so the old libgeotiff and `libproj.so.19` loaded next to the env's `libproj.so.25` and every
+   Python process segfaulted at exit (proj `UnitOfMeasure` destructor); the Python run now unsets `LD_LIBRARY_PATH`;
+   (d) the coverage build silently left out MSP and MSPI-Shared; `make coverage` now passes the normal build's
+   `--with-msp`/`--with-mspi-shared` through `COVERAGE_CONFIGURE_FLAGS`.
+6. **Environment**: gcovr and clang-tools were missing from the rifle env (it predated them) and were added. Rifle's
+   `env/Makefile.local` had `PIXI_LOCKED=no`, so adding packages briefly re-solved to gcc 16.2 / geos 3.14.1; the env
+   was put back on the lock, and MSPI-Shared was rebuilt to match the env's geos.
+
+Open item: the rifle-only file
+`/home/smyth/Local/afids-test-data/AirMSPI_ER2_GRP_ELLIPSOID_20130118_174900Z_CA-Hanford_286F_F01_V005.hdf` (359 MB,
+HDF5) is V005 of the Hanford granule that `air_mspi_igc_test` expects at `/raid3/test_data` as V001 (HDF4). It can't be
+used as is: `AirMspiIgc` opens it and the view angles are close (zenith 30.008 vs 30.022, azimuth 326.76 vs 326.30),
+but GDAL can't parse its HDF-EOS `StructMetadata`, so there is no `MapInfo` and `ground_coordinate` fails.
+
 ## 4. Targets (Phase T exit criteria)
 
 Measured on rifle with the coverage build (it has MSP, ISIS and the JPL data). Frenchpeas numbers are recorded too;
@@ -315,12 +426,26 @@ tests should run on both where possible (§6).
 | 4 | Every serializable class round-trips | **Met on frenchpeas** apart from abstract bases and data-dependent classes (§3.10); 5 classes can't serialize (bugs in §8) |
 | 5 | Python package ≥ 80% | **Met** (82.1%) |
 | 6 | Every wrapped class constructed, printed, pickled; ≥ 50% of methods; no module untouched | Methods **met** (69.1%). 361 of 392 classes constructed; 31 not (protected constructors, data). Pickling is tested for every class that supports it; some don't, by bug (§8). 16 modules have no method called (functors, GSL wrappers, data) |
-| 7 | Every program starts; production programs have a real run | **Met** on frenchpeas (T6, 2026-11-09) except `abachd`; `mars_generate_rsm`, `pomm_generate_model`, `airmspi_dem` and the MSP cases of `msp_check` are conditional, to check on rifle |
-| 8 | No unconditional skips | **Met with accepted exceptions**: 12 left, kept by the maintainer (2026-11-09) (triage §2: development scripts and "doesn't currently work"), each with a precise reason. The rest are now conditional: interactive tests use the `manual` marker (`--run-manual`), data tests `skipif(not os.path.exists(...))`, and stale skips were removed (`shape_file_test`, `multiprocess_test`, `simultaneous_bundle_adjustment_test`, ...). MSP-only ones not verifiable here are non-strict xfails; check them on rifle |
+| 7 | Every program starts; production programs have a real run | **Met** on frenchpeas (T6, 2026-11-09) except `abachd`; `mars_generate_rsm`, `pomm_generate_model`, `airmspi_dem` and the MSP cases of `msp_check` are conditional, to check on rifle (checked, §4.2) |
+| 8 | No unconditional skips | **Met with accepted exceptions**: 12 left, kept by the maintainer (2026-11-09) (triage §2: development scripts and "doesn't currently work"), each with a precise reason. The rest are now conditional: interactive tests use the `manual` marker (`--run-manual`), data tests `skipif(not os.path.exists(...))`, and stale skips were removed (`shape_file_test`, `multiprocess_test`, `simultaneous_bundle_adjustment_test`, ...). MSP-only ones not verifiable here are non-strict xfails; check them on rifle (checked, §4.2) |
 | 9 | C++ ≤ 2 min, Python ≤ 10 min | **Met** (1 min 31 s, under 4 min) |
 
-The rifle measurement (with MSP, ISIS, `/raid` and the Mars kernels) is still to do; it should raise Mspi, the DEM
-files and the ISIS/MSP Python modules.
+The rifle measurement (with MSP, ISIS, `/raid` and the Mars kernels) is done (§3.11, §4.2). It raised Mspi and
+CartLab; the ISIS modules are still the lowest in the Python package.
+
+### 4.2 Status against the targets (rifle, 2026-11-10)
+
+| # | Target | Result |
+|---|---|---|
+| 1 | C++ tests alone ≥ 80%, every area ≥ 75% | **Met overall** (88.9%). Areas below 75%: `swig_rules/lib` 38.5% (Python-only headers, 82.8% with Python; accepted in T2), `lib/Msp` 0% (the MSP wrapper is used only from Python; 52% with it), `lib/Oco3` (13 lines). `lib/Mspi` is now 80.9% |
+| 2 | C++ and Python ≥ 85% | **Met** (91.8%) |
+| 3 | No file over 50 lines below 50% unless accepted | 5 files left, all accepted or Python-only: `lib/Msp/msp.cc` and `python_lib_init.h` are run from Python; `air_mspi_igc_collection.h` and `trex_dem.{h,cc}` are data-dependent and accepted in §8 |
+| 4 | Every serializable class round-trips | 259 of 285 run by a C++ test; the rest are abstract bases or data classes whose data the C++ table doesn't find (§3.11) |
+| 5 | Python package ≥ 80% | **Met** (86.5%) |
+| 6 | Every wrapped class constructed, printed, pickled; ≥ 50% of methods; no module untouched | 378 of 393 classes constructed; methods 58.8% (2,524 of 4,293); 10 modules have no method called |
+| 7 | Every program starts; production programs have a real run | **Met on rifle** for `mars_generate_rsm`, `pomm_generate_model` and the MSP cases of `msp_check`; `airmspi_dem` still needs 3 AirMSPI files not on rifle; `abachd` as before |
+| 8 | No unconditional skips | The MSP non-strict xfails are resolved: `test_rsm_grid_with_msp` and `test_rsm_rp_cgrid_with_msp` pass with MSP, so their xfails were removed (`test_rsm_grid_with_msp` had no assertion; one was added, MSP agrees to about 0.2 pixel, checked at 0.5). `test_rsm_ms_rp_with_msp` ("Model needs to be a RasterGM model"), `test_rsm_sample_file_e` (`AttributeError` in pynitf `nitf_field`) and `geocal_nitf_snip_test::test_snip_create` (pynitf no longer has `register_des_class`) really fail, and are now strict xfails with the actual error |
+| 9 | C++ ≤ 2 min, Python ≤ 10 min | **Met** (C++ 1 min 46 s; Python 4 min 40 s at `-n 10`) |
 
 ## 5. Steps
 
@@ -335,13 +460,15 @@ of classes, so a reviewer can follow along.
 * *Done 2026-11-08.* `script/vicarb.in` (§3.9 item 2): sources `etc/afids/setup_afids_env.csh` when it exists (conda
   afids), and falls back to the top-level `setup_afids_env.csh` otherwise, so older non-conda installs such as
   `/opt/afids` keep working. Checked in the coverage build (prefix outside the env): the old script fails with
-  `V2TOP: Undefined variable`, the new one runs. Still worth a run on rifle.
+  `V2TOP: Undefined variable`, the new one runs. The `vicarb` tests ran on rifle in the normal build (they are among
+  the passing Python tests, §3.11).
 * pytest's temporary directory (moved here from main plan Phase 0 step 4): `python/tests/pytest.ini` uses
   `--basetemp=./pytest_tmp`, so two runs from the same directory (a coverage run and a normal run, or two parallel
   sessions) empty each other's directory. Pass `--basetemp=$(abs_builddir)/pytest_tmp` from `python.am`, as the
   skeleton does, and give coverage runs their own.
 
-**T1. Coverage tooling, made repeatable** (about one session). *Done 2026-11-08 except the rifle baseline:* gcovr 8
+**T1. Coverage tooling, made repeatable** (about one session). *Done 2026-11-08; rifle baseline in §3.11
+(2026-11-10):* gcovr 8
 is in the env; `script/coverage.sh [--no-build|--cpp-only|--python-only] <build dir>` (or `make coverage`, which uses
 `../build-coverage` next to the build directory; `COVERAGE_BUILD=` and `COVERAGE_FLAGS=` override) builds, runs and
 writes `<build dir>/coverage/summary.md`, `html/index.html` and `uncovered/` (per file, the line ranges not run);
@@ -353,7 +480,7 @@ package; 523 of 3,573 wrapped methods; 90 of 392 constructible classes).
 * `script/coverage.sh <build dir>`: Appendix A's recipe, writing an HTML report plus the summaries used in §3 (area
   table, distinct-line totals, largest gaps, `serialize` classes run, wrapped methods called from Python). Replace
   the lcov rules in `common.am` (§3.9 item 3) with a `make coverage` target that calls it, or remove them.
-* Record the baseline on rifle (with MSP, ISIS and `/raid`), and add it to §3.
+* *Done 2026-11-10.* Record the baseline on rifle (with MSP, ISIS and `/raid`), and add it to §3 (§3.11).
 
 **T2. Triage untested code** (maintainer decisions, one sitting, before writing tests for these files).
 For each file at 0% or under 30%, each unconditionally skipped test, and each never-run program: **test it, delete
@@ -400,8 +527,8 @@ rifle.
 
 **T6. Program tests** (about 1–2 sessions). *Done on frenchpeas 2026-11-09* (§4.1 target 7): one real run on small data for each production program from T2.
 
-**T7. Re-measure and record** (under one session). *Done on frenchpeas 2026-11-09* (§3.10, §4.1, §8); rifle still
-to do. Rerun `script/coverage.sh` on rifle and frenchpeas, check §4, put
+**T7. Re-measure and record** (under one session). *Done on frenchpeas 2026-11-09* (§3.10, §4.1, §8) *and on
+rifle 2026-11-10* (§3.11, §4.2). Rerun `script/coverage.sh` on rifle and frenchpeas, check §4, put
 the numbers in §3, list the accepted exceptions in §8, and record the test counts and runtimes as the baseline for
 main plan Phase 0. Suggested tag: `phaseT-tests`.
 
@@ -461,9 +588,11 @@ the table below follows.
 
 | File or test | Decision | Reason |
 |---|---|---|
-| `lib/Mspi/air_mspi_*` | live; accepted untested on frenchpeas, measured on rifle | needs MSPI-Shared |
+| `lib/Mspi/air_mspi_*` | live; accepted untested on frenchpeas; measured on rifle: 80.9% C++ alone, `air_mspi_igc_collection.h` 35% accepted | needs MSPI-Shared |
+| `lib/Msp/msp.{h,cc}` | accepted for the C++ tests alone | used only from Python (51–62% with it) |
+| AirMSPI V005 HDF5 file on rifle | open item | GDAL can't parse its HDF-EOS `StructMetadata`, so no `MapInfo` (§3.11) |
 | `lib/CartLab/landsat7_*` | live; tested with a synthetic tile set (272 KB) | |
-| `lib/CartLab/trex_dem.{h,cc}`, `srtm_dem`, `copernicus_dem`, `mola_dem_file`, `spice_dem`, `did_datum` | SRTM: tested with a synthetic tile set (284 KB); the rest accepted, measured on rifle | need `/raid` or Mars data |
+| `lib/CartLab/trex_dem.{h,cc}`, `srtm_dem`, `copernicus_dem`, `mola_dem_file`, `spice_dem`, `did_datum` | SRTM: tested with a synthetic tile set (284 KB); the rest accepted. On rifle TREX and Copernicus run through the Python smoke table with the rifle data; `trex_dem.{h,cc}` are 14%/34% C++ alone, 61%/78% with Python; `mola_dem_file`, `spice_dem` (Dawn data) and `did_datum` (`/data/bank` file) still need data not on rifle | need `/raid` or Mars data |
 | `sdp_helper.h` | proposed: accept | needs the EOS SDP toolkit |
 | `swig_rules/lib/python_lib_init.h` and the other Python-only headers | proposed: accept (C++ tests alone) | run only from Python (82.8% with it); replaced by nanobind in Phase 6 |
 | `lib/Msp/igc_msp.{h,cc}`, `igc_msp_test.cc` | removed | not built; replaced by `igc_msp.py` |
@@ -485,6 +614,11 @@ Bugs found (besides §3.9):
 | `script/vicarb.in` for non-env installs | manual run from the coverage build | T0, 2026-11-08 |
 | `VicarArgument::arg`, `IbisColumn` index element 0 of an empty vector (§3.9 item 3) | `ibis/zero_rows`, `picmtch5_test.py` at `-O0` | T1, 2026-11-08 |
 | About 35 more (some entries cover several), found by the T3–T5 tests | see `RELEASE_NOTES_2.0.md` | T3–T5, 2026-11-08/09 |
+| `MeasuredTimeTable::time{,_with_derivative}` read one past the end of the time list at `max_line() + 1` (§3.11 item 1) | `time_table/measured_time_table_range_ends`, `mars_igc_test::test_igc_mex_hrsc` at `-O0` | found on rifle, 2026-11-10 |
+
+Also found on rifle (2026-11-10), all fixed: the smoke-table DEM entries used one directory and variable for every
+class, 30 failures (§3.11 item 2); `serialize_all_instances` didn't compile with MSPI-Shared (item 3); stale modules
+left in the installed `geocal_swig` (item 4); `make coverage` broke four ways (item 5).
 
 **Bugs found and not fixed (for main plan Phase 0 step 9).** Each is an expected failure in a C++ test
 (`expected_failures(N)`), an `xfail(strict=True)` in a Python test, or (for crashes, which a test can't survive)
@@ -561,6 +695,9 @@ worktree runs need `dummy.pdf` and `test_out/` in the run directory; `rsm_nitf` 
 installed `boost_nitf_rsm`); `Makefile.in` changes from maintainer mode were reset before merging and regenerated on
 `develop_2_0`.
 
+The rifle work (T1 baseline, T7, the fixes in §3.11) was done in the main checkout on rifle, not in worktrees, with
+the coverage build at `/ldata/smyth/geocal-build/build-coverage`.
+
 ## Appendix A: coverage recipe (as run on 2026-11-08)
 
 ```bash
@@ -602,6 +739,9 @@ gcovr --add-tracefile cpp_only.json --add-tracefile py_cpp.json --json combined.
 ```
 
 Notes:
+* On rifle, `make coverage` is run from `build-pixi` inside `pixi run`. The four fixes in §3.11 item 5 (stripped
+  `CXX`, `pwd -P` source path, no `LD_LIBRARY_PATH` for the Python run, MSP and MSPI-Shared configure flags) mean it
+  works there without manual steps.
 * gcovr isn't in the env yet (T1 adds it); `pixi exec gcovr` runs it from a temporary env. Pass the conda `gcov`, not
   the system one, so it matches gcc 15.
 * Count distinct lines from the JSON (a line is covered if any of its instantiations ran) for the §3 numbers.

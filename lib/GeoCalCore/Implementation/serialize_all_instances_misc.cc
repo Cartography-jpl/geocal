@@ -386,9 +386,14 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
       [](const AirMspiTimeTable& a, const AirMspiTimeTable& b) {
         BOOST_CHECK_EQUAL(a.max_line(), b.max_line());
       });
-  add_object<AirMspiL1b1File>(t, "AirMspiL1b1File", []() {
-    return boost::make_shared<AirMspiL1b1File>(mspi("3.l1b1.hdf5"));
-  });
+  add_object<AirMspiL1b1File>(
+      t, "AirMspiL1b1File",
+      []() { return boost::make_shared<AirMspiL1b1File>(mspi("3.l1b1.hdf5")); },
+      [](const AirMspiL1b1File& a, const AirMspiL1b1File& b) {
+        BOOST_CHECK_EQUAL(a.size()[0], b.size()[0]);
+        BOOST_CHECK_EQUAL(a.size()[1], b.size()[1]);
+        BOOST_CHECK_EQUAL(a.swath_to_use(), b.swath_to_use());
+      });
   add_object<AirMspiL1b1>(t, "AirMspiL1b1", []() {
     return boost::make_shared<AirMspiL1b1>(mspi("3.l1b1.hdf5"));
   });

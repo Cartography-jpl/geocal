@@ -4,6 +4,7 @@
 # Classes that need data not available everywhere are marked with the
 # require_* markers from fixtures/require_check.py, so they are skipped when
 # the data (MSP, ISIS, Mars kernels, AirMSPI data, /raid, ...) is missing.
+import glob
 import os
 
 import numpy as np
@@ -12,7 +13,6 @@ from fixtures.require_check import (
     require_hdf5,
     require_panchromatic_orthobase,
     require_spice,
-    require_srtm_data,
     require_vicar,
 )
 from swig_smoke_infra import SKIPPED, TABLE, reg, reg_simple
@@ -1073,32 +1073,78 @@ reg("AirMspiIgcCollection", marks=(require_hdf5, require_mspi_shared))(
 # ----------------------------------------------------------------------
 # DEMs and rasters organized as many files. These need elevation data trees
 # (SRTM, TREX, Copernicus, Landsat 7) that aren't available everywhere, so
-# they are skipped when the data is missing. Note these constructors have not
-# been run on a machine with the data.
+# they are skipped when the data is missing. Each class has its own data
+# directory: we use the environment variable the class reads when it is set,
+# otherwise where the data is on the JPL machines.
 # ----------------------------------------------------------------------
-def _elev_root():
-    return os.environ.get("ELEV_ROOT", "")
+def _data_dir(env: str | None, pattern: str, *fallback: str) -> str | None:
+    """First directory (from env, then fallback) with a file matching
+    pattern, or None"""
+    dirs = ([os.environ[env]] if env and env in os.environ else []) + list(fallback)
+    for d in dirs:
+        if glob.glob(os.path.join(d, pattern)):
+            return d
+    return None
 
 
-for _n in (
-    "SrtmDemData",
-    "SrtmLwmData",
-    "TrexDemData",
-    "TrexLwmData",
-    "GdalTrexDemData",
-    "CopernicusDemData",
-    "CopernicusLwmData",
-):
-    reg(_n, pickle=False, marks=(require_srtm_data,))(
-        lambda c, _n=_n: getattr(geocal, _n)(_elev_root())
+_trex = "/bigdata/tllogan30/trex_D4_update"
+_cop = "/bigdata/tllogan30/copernicusDEM"
+_multifile_data = {
+    # name: (class for the Dem, env variable, file pattern, fallback dirs)
+    "SrtmDemData": (
+        "SrtmDem",
+        "ELEV_ROOT",
+        "*_L2.hlf",
+        "/opt/afids/data/srtmL2_filled",
+    ),
+    "SrtmLwmData": (None, None, "*_lwm_L2.img", "/raid25/SRTM_2014_update/srtm_v3_lwm"),
+    "TrexDemData": ("TrexDem", "TREX_DATA", "*_L3.hlf", f"{_trex}/trex_L3_dem_D4b"),
+    "TrexLwmData": (
+        None,
+        "TREX_LWM_DATA",
+        "*_lwm_L3.img",
+        f"{_trex}/trex_L3_lwm_D4",
+    ),
+    "GdalTrexDemData": (
+        "GdalTrexDem",
+        "TREX_DATA",
+        "*_L3.tif",
+        f"{_trex}/trex_L3_dem_D4b_tif",
+    ),
+    "CopernicusDemData": (
+        "CopernicusDem",
+        "AFIDS_COPERNICUS_DEM",
+        "*_cop_v1_L2.tif",
+        f"{_cop}/copdem_v1_L2_tif",
+    ),
+    "CopernicusLwmData": (
+        None,
+        "AFIDS_COPERNICUS_LWM",
+        "*_lwm_v1_L2.tif",
+        f"{_cop}/coplwm_v1_L2_tif",
+    ),
+    "Landsat7Panchromatic": (
+        None,
+        "LANDSAT7_PANCHROMATIC_15M",
+        "*_band8.tif",
+        "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database",
+    ),
+}
+for _n, (_dem, _env, _pat, *_fallback) in _multifile_data.items():
+    _dir = _data_dir(_env, _pat, *_fallback)
+    _mark = pytest.mark.skipif(
+        _dir is None,
+        reason=f"need {_pat} files in ${_env or ''} or {', '.join(_fallback)}",
     )
-for _n in ("SrtmDem", "TrexDem", "GdalTrexDem", "CopernicusDem"):
-    reg(_n, pickle=False, marks=(require_srtm_data,))(
-        lambda c, _n=_n: getattr(geocal, _n)(_elev_root(), True, geocal.SimpleDatum())
+    reg(_n, pickle=False, marks=(_mark,))(
+        lambda c, _n=_n, _dir=_dir: getattr(geocal, _n)(_dir)
     )
-reg("Landsat7Panchromatic", pickle=False, marks=(require_panchromatic_orthobase,))(
-    lambda c: geocal.Landsat7Panchromatic("/raid22")
-)
+    if _dem:
+        reg(_dem, pickle=False, marks=(_mark,))(
+            lambda c, _dem=_dem, _dir=_dir: getattr(geocal, _dem)(
+                _dir, True, geocal.SimpleDatum()
+            )
+        )
 reg("Landsat7Global", pickle=False, marks=(require_panchromatic_orthobase,))(
     lambda c: geocal.Landsat7Global("/raid22", geocal.Landsat7Global.BAND8)
 )

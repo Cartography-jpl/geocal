@@ -15,11 +15,11 @@ usage='''Usage:
   dem_generate -v | --version
 
 This generates a DSM from a pair of images. The output should be in the
-normal "file:key" format. We generate a RasterImageMultiBand, the first band
+normal shelve file format (a .xml or .bin file, e.g., "dem.bin"). We generate a RasterImageMultiBand, the first band
 is the DSM without any interpolation, the second band in the DSM with holes
 filled in by interpolation.
 
-The IGC collection should be specified as a "file:key" pair, and you need
+The IGC collection should be specified as a shelve file (e.g., "igc.xml"), and you need
 to select a pair of 0-based image index to work on (e.g., 0 and 1 for the
 first and second image in the collection).  You can optionally supply
 a surface projected version of the images, which should have been performed

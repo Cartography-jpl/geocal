@@ -3,6 +3,7 @@ import geocal
 import os
 import logging
 import math
+import shutil
 import subprocess
 
 version = "September 16, 2013"
@@ -14,9 +15,9 @@ usage='''Usage:
   write_image -v | --version
 
 This program is used write to a VICAR image. The input is an image as
-a sqlite shelve object in the "file:key" format", e.g.,
-"my_data.db:image".  The input image might require a calculation to
-generate the results, e.g., it is a scaled image.
+a shelve file, e.g., "my_data.bin" (a ".xml" or ".bin" file holding one
+object; the older sqlite "file.db:key" form is deprecated).  The input
+image might require a calculation to generate the results, e.g., it is a scaled image.
 
 The image can also be a MultiBandRasterImage, in which case you need to
 specify as many output images as there are bands in the multi band image.
@@ -144,22 +145,21 @@ else:
     process_nsamp = img_list[0].number_sample
 if(args.torque or args.gnu_parallel):
     base_name = os.path.splitext(args.output_image[0])[0]
-    shelve_name =  base_name + ".db"
-    try:
-        os.remove(shelve_name)
-    except OSError as exc:
-        pass                    # Ok if doesn't exist
+    job_dir = base_name + "_jobs"
+    # Remove any old jobs, so we don't mix with a previous run
+    if os.path.isdir(job_dir):
+        shutil.rmtree(job_dir)
 else:
-    shelve_name = None
+    job_dir = None
     
 number_job = geocal.parallel_process_image(img_in, out_list, process_nline, 
                                     process_nsamp, 
                                     args.number_process, 
-                                    shelve_name = shelve_name)
+                                    job_dir = job_dir)
 if(args.torque):
 # Create a script that can submit these jobs
     log_dir = base_name + "_log"
-    shelve_job_run = subprocess.check_output(["which", "shelve_job_run"]).replace("\n", "")
+    shelve_job_run = subprocess.check_output(["which", "shelve_job_run"]).decode().strip()
     pythonpath = os.environ["PYTHONPATH"]
     geocal.makedirs_p(log_dir)
     job_script = '''#!/bin/bash
@@ -169,7 +169,7 @@ if [[ $# -lt 1 ]]; then
    echo 'At a minimum, you need to supply the queue to use, e.g., "-q long"'
    exit 1
 fi
-export SHELVE_DATABASE_FILE="{shelve_name}"
+export SHELVE_JOB_DIR="{job_dir}"
 export PYTHONPATH={pythonpath}
 
 jid=`qsub -d {work_dir} -V -j oe -o {log_dir}/qsub.log -N write_image -t 0-{max_array_num} {shelve_job_run} $*`
@@ -178,12 +178,12 @@ jid=`qsub -d {work_dir} -V -j oe -o {log_dir}/qsub.log -N write_image -t 0-{max_
 '''
     with open(base_name + ".job_script", "w") as f:
         f.write(job_script.format\
-                    (shelve_name=shelve_name,
+                    (job_dir=os.path.abspath(job_dir),
                      pythonpath=pythonpath,
                      log_dir=log_dir,
                      shelve_job_run=shelve_job_run,
-                     max_array_num=number_job,
-                     work_dir = os.path.abspath(os.path.dirname(shelve_name)),
+                     max_array_num=number_job - 1,
+                     work_dir = os.path.abspath(os.path.dirname(job_dir)),
                      ))
     os.chmod(base_name + ".job_script", 0o755)
     print("Run %s to submit jobs to torque" % (base_name + ".job_script"))
@@ -191,11 +191,11 @@ jid=`qsub -d {work_dir} -V -j oe -o {log_dir}/qsub.log -N write_image -t 0-{max_
 if(args.gnu_parallel):
 # Create a script that can submit these jobs
     job_script = '''#!/bin/sh
-seq 0 {max_num} | parallel --gnu -u shelve_job_run {shelve_name} {{}}
+seq 0 {max_num} | parallel --gnu -u shelve_job_run {job_dir} {{}}
 '''
     with open(base_name + ".sh", "w") as f:
         f.write(job_script.format\
-                    (shelve_name=shelve_name,
+                    (job_dir=os.path.abspath(job_dir),
                      max_num=number_job - 1,
                      ))
     os.chmod(base_name + ".sh", 0o755)

@@ -136,6 +136,29 @@ replaced it long ago.
 
 ## Other changes
 
+- The sqlite shelve (`SQLiteShelf`, `file.db:key` names in `read_shelve`,
+  `write_shelve` and `shelve_time_after`, and the `shelve_dir` program) is
+  deprecated and gives a `FutureWarning`. Use `.xml` or `.bin` files (one C++
+  object per file; `.bin` for images and other large objects). GeoCal itself
+  no longer uses it, and the usage text and `generate_dem.rst` now describe
+  `.xml`/`.bin` file names. User visible changes that go with this:
+  - `parallel_process_image` takes `job_dir` instead of `shelve_name`. Each
+    job is pickled to `<job_dir>/job_<N>.pkl` (the directory is created).
+    `shelve_job_run <job_dir> <job_index>` runs a job; under torque the
+    directory comes from the environment variable `SHELVE_JOB_DIR` (the old
+    name `SHELVE_DATABASE_FILE` is still accepted) and the index from
+    `PBS_ARRAYID`. `write_image --torque/--gnu-parallel` writes its jobs to
+    `<output base name>_jobs/` instead of `<output base name>.db`, and its
+    torque script now submits the array `0-(N-1)` instead of `0-N`.
+  - `surface_image_project` writes its output as a `GenericObjectMap` (keys
+    "0", "1", ..., the image index) in a single `.xml` or `.bin` file,
+    instead of a python list in a sqlite shelve. `tp_show` reads this, and
+    still accepts a plain list of images.
+  - `airmspi_dem` and `abachd` keep each intermediate object in its own file
+    in the output directory (`igc_initial.xml`, `tpcol.xml`, `dem.bin`, ...)
+    instead of `airmspi_dem.db` and `end_to_end.db`. The `pair_ortho` and
+    `pair_ortho2` procs likewise use a directory (parameter `dbdir`, default
+    "scratch") instead of `dbfile`.
 - The `tiepoint_to_error` program was Python 2 code (it could not even be
   compiled). It has been ported to Python 3, and updated for the current
   `TiePoint` API and matplotlib (`mlab.normpdf` and `normed` no longer exist).

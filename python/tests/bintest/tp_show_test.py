@@ -34,8 +34,12 @@ def tp_show_data(isolated_dir, stereo_unit_test_data):
         geocal.IgcMapProjected(ref.map_info, igccol.image_ground_connection(i))
         for i in range(igccol.number_image)
     ]
-    geocal.write_shelve("sqlite_shelf.db:projected", projected)
-    return igccol
+    # Output of surface_image_project, a GenericObjectMap keyed by image index
+    m = geocal.GenericObjectMap()
+    for i, p in enumerate(projected):
+        m[str(i)] = p
+    geocal.write_shelve("projected.bin", m)
+    return projected
 
 
 def run_tp_show(monkeypatch, *args):
@@ -105,8 +109,27 @@ def test_tp_show_surface_image(tp_show_data, monkeypatch):
         "--size=100",
         "igc.xml",
         "tpcol.xml",
-        "sqlite_shelf.db:projected",
+        "projected.bin",
         "0",
+    )
+    assert [ax.get_title() for ax in fig.axes] == ["Image 1", "Image 2", "Image 3"]
+
+
+@require_serialize
+def test_tp_show_surface_image_list(tp_show_data, monkeypatch):
+    """Older versions of surface_image_project wrote a plain python list
+    (which can't be held in a .xml/.bin file), which we still accept."""
+    projected = tp_show_data
+    real_read_shelve = geocal.read_shelve
+
+    def read_shelve(fname):
+        if fname == "projected_list":
+            return projected
+        return real_read_shelve(fname)
+
+    monkeypatch.setattr(geocal, "read_shelve", read_shelve)
+    fig = run_tp_show(
+        monkeypatch, "--size=100", "igc.xml", "tpcol.xml", "projected_list", "0"
     )
     assert [ax.get_title() for ax in fig.axes] == ["Image 1", "Image 2", "Image 3"]
 

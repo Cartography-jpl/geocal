@@ -19,6 +19,11 @@ on the surface. This can be used as a first step to generating tiepoints.
 The basefname is used for the base file name to use. If this is "foo" then
 the first index of the igc is sames as foo0.img, the second as foo1.img, etc.
 
+The output is a GenericObjectMap holding the projected images, written
+to a single shelve file such as "surface.xml" or "surface.bin" (use .bin
+for large data). The key "i" is the image with index i, e.g., "0", "1".
+The igccol is also a shelve file (.xml or .bin).
+
 We project the base image at full resolution, and then all the other image 
 index to the same project (and same subset)
 
@@ -111,4 +116,9 @@ else:
 surface_image = [geocal.VicarLiteRasterImage("%s%d.img" % (args.basefname, i)) 
                  for i in range(igccol.number_image)]
 
-geocal.write_shelve(args.output, surface_image)
+# Put the images in a GenericObjectMap, with the keys "0", "1", ... being the
+# index of the image in the igccol.
+surface_map = geocal.GenericObjectMap()
+for i, img in enumerate(surface_image):
+    surface_map[str(i)] = img
+geocal.write_shelve(args.output, surface_map)

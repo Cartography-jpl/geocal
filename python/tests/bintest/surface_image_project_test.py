@@ -24,8 +24,16 @@ def run_project(*args):
         *args,
         "igc.xml",
         "surf",
-        "sqlite_shelf.db:surf",
+        "surf.bin",
     )
+
+
+def read_surf():
+    """The output is a GenericObjectMap with keys "0", "1", ...; return the
+    images as a list."""
+    m = geocal.read_shelve("surf.bin")
+    assert isinstance(m, geocal.GenericObjectMap)
+    return [m[str(i)] for i in range(len(m.keys()))]
 
 
 def center_window(img, size=100):
@@ -40,7 +48,7 @@ def test_surface_image_project(stereo_shelf):
     uses the reference image resolution."""
     r = run_project()
     assert "Done with 2" in r.stdout
-    surf = geocal.read_shelve("sqlite_shelf.db:surf")
+    surf = read_surf()
     igccol = geocal.read_shelve("igc.xml")
     assert len(surf) == 3
     mi0 = surf[0].map_info
@@ -93,9 +101,9 @@ def test_surface_image_project_cover_scale(stereo_shelf):
     # The output files have the same names, so read the data before the
     # second run overwrites it
     run_project("--cover-image", "--base-image-index=1", "--scale=0.5")
-    scaled = read_all(geocal.read_shelve("sqlite_shelf.db:surf"))
+    scaled = read_all(read_surf())
     run_project("--cover-image", "--base-image-index=1")
-    unscaled = read_all(geocal.read_shelve("sqlite_shelf.db:surf"))
+    unscaled = read_all(read_surf())
     # The images are not at the same place, so the sizes differ
     assert len({(nl, ns) for nl, ns, _ in unscaled}) == 3
     for (nls, nss, ds), (nlu, nsu, du) in zip(scaled, unscaled, strict=True):
@@ -110,7 +118,7 @@ def test_surface_image_project_cover_scale(stereo_shelf):
 @require_vicar
 def test_surface_image_project_parallel(stereo_shelf):
     run_project("--number-process=2")
-    surf = geocal.read_shelve("sqlite_shelf.db:surf")
+    surf = read_surf()
     assert len(surf) == 3
     for img in surf:
         assert center_window(img, 20).std() > 5

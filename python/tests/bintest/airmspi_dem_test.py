@@ -40,5 +40,5 @@ def test_airmspi_dem(isolated_dir):
     assert os.path.exists("airmspi_dem_out/dem_generated_80m.img")
     assert os.path.exists("airmspi_dem_out/dem_generated_80m.tif")
     assert os.path.exists("airmspi_dem_out/dem_generated_80m_nofill.tif")
-    dem = geocal.read_shelve("airmspi_dem_out/airmspi_dem.db:dem")
+    dem = geocal.read_shelve("airmspi_dem_out/dem.bin")
     assert dem is not None

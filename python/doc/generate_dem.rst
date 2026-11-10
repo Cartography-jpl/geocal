@@ -38,31 +38,24 @@ a height image file, along with a second datum file (e.g., National Map DEMs
 that tend to be against NAVD 88). The code will create these objects once,
 and then allow them to be used in multiple programs.
 
-As a convenience, we store the objects as “pickled” python
-objects. This is a built in method in python of creating persistent
-objects. To allow multiple objects to be stored, we store these
-pickled objects in a sqlite database, which we then can access in
-other pieces of software by giving it a database file along with an
-object name. The data is stored as a key/value pair, where the key is
-an arbitrary name we choose to assign to it.
+As a convenience, we store each object in its own file, as a boost
+serialization of the underlying C++ object. A file with the extension
+".xml" is a text (XML) file, and a file with the extension ".bin" is a
+binary file. We use ".xml" for small objects such as image ground
+connections and tie points, and ".bin" for images and DEMs. The programs
+take these file names directly as arguments. For example, if we store a
+reference image in the file "ref_image.bin", we would refer to this as
+"ref_image.bin". (An older sqlite "file.db:key" notation is deprecated.)
 
 This is somewhat analogous to the IBIS files used in AFIDS which can contain 
 various parameters (e.g., a RPC that Al's code has fitted for), 
 although the shelve objects are much more general.
 
-We refer to objects in the various programs by a "file\:key" notation.
-For example, if we store a reference image in the file "nevada.db" as
-"ref_image", we would refer to this as "nevada.db:ref_image"
-
-There are a few useful general commands that work with shelve objects.
-To find out what keys are in a file, you can use "shelve_dir"::
-
-  shelve_dir nevada.db
-
+There is a useful general command that works with shelve objects.
 To find out more details about a particular object, you can use the command
 shelve_show::
 
-  shelve_show nevada.db:ref_image
+  shelve_show ref_image.bin
 
 which returns::
 
@@ -170,8 +163,8 @@ objects::
 
   cp /raid22/nevada/nevada_doq.img .
   cp /raid22/nevada/nevada_elv.hlf .
-  shelve_image nevada_doq.img nevada.db:ref_image
-  shelve_dem  nevada_elv.hlf nevada.db:dem_initial
+  shelve_image nevada_doq.img ref_image.bin
+  shelve_dem  nevada_elv.hlf dem_initial.bin
 
 Note that shelve_dem can also be directed to use the SRTM Level 2 data we
 have in AFIDS by passing "--srtm" option, and it can also be passed a datum
@@ -181,19 +174,12 @@ ellipsoid.
 In general, you can pass the option "-h" or "--help" to a program to get
 a list of all the options and arguments.
 
-Once we have created the shelve database, we can find out what the contents
-are::
-
-  shelve_dir nevada.db
-
-This prints out::
-
-  dem_initial
-  ref_image
+Once we have created the shelve files, they are just files in the
+current directory (dem_initial.bin and ref_image.bin).
 
 Looking at the DEM we created::
 
-   shelve_show nevada.db:dem_initial
+   shelve_show dem_initial.bin
 
 which returns::
 
@@ -211,7 +197,7 @@ which returns::
 
 And the reference image::
 
-  shelve_show nevada.db:ref_image
+  shelve_show ref_image.bin
 
 which returns::
 
@@ -257,7 +243,7 @@ central object used by the simultaneous bundle adjustment and DSM
 generation software.
 
 We need to create the initial image ground collection using the program
-"shelve_igccol". This takes a "file\:key" pair for the output, the set
+"shelve_igccol". This takes a shelve file for the output, the set
 of RPC parameters to fit for, the DEM to use, and each of the VICAR images.
 We include a description of the images, which can be used in various plots.
 
@@ -270,12 +256,12 @@ this.
 The command for the full DEM would be::
 
   shelve_igccol --rpc-line-fit=0 --rpc-sample-fit=0 \
-       nevada.db:igc_initial nevada.db:dem_initial \
+       igc_initial.xml dem_initial.bin \
        10MAY-1.img "Image 1" 10MAY-2.img "Image 2"
 
 If we then look at what was created::
  
-  shelve_show nevada.db:igc_initial
+  shelve_show igc_initial.xml
 
 we get::
 
@@ -311,16 +297,16 @@ but now specifying a "--subset". To get a 5000x5000 subset a little ways into
 the image, you can run::
 
   shelve_image --subset 1000 1000 5000 5000 10MAY-1.img \
-      nevada.db:img1_sub
+      img1_sub.bin
   shelve_image --subset 1000 1000 5000 5000 10MAY-2.img \
-      nevada.db:img2_sub
+      img2_sub.bin
 
 (Note here that this is start_line, start_sample, number_line, number_sample.
 Also this is 0 based, rather than the 1 based used in VICAR).
 
 Now if we look at what was created::
 
-  shelve_show nevada.db:img1_sub
+  shelve_show img1_sub.bin
 
 Returns::
 
@@ -342,8 +328,8 @@ existing files::
 
   shelve_igccol --rpc-line-fit=0 --rpc-sample-fit=0 \
     --from-shelve \
-    nevada.db:igc_initial nevada.db:dem_initial \
-   nevada.db:img1_sub "Image 1 Sub" nevada.db:img2_sub "Image 2 Sub"
+    igc_initial.xml dem_initial.bin \
+   img1_sub.bin "Image 1 Sub" img2_sub.bin "Image 2 Sub"
 
 After creating this subsetted IGC collection, the rest of the directions
 are the same.
@@ -365,7 +351,7 @@ need to do the following steps:
 Both the tiepoints and the ground control points are collected using the
 tp_collect program, all that differs is the arguments passed to it.
 
-The tp_collect program takes a "file\:key" pair to use for the input, and
+The tp_collect program takes a shelve file to use for the input, and
 a second to use as the output. Note that the file can either be the same
 file or it can be different. For our example, we'll keep everything in one
 file.
@@ -377,7 +363,7 @@ a convenience, not a requirement.
 
 You can generate a tie point collection by::
 
-  tp_collect --number-process=24 nevada.db:igc_initial nevada.db:tpcol
+  tp_collect --number-process=24 igc_initial.xml tpcol.xml
 
 The GCPs is generated in a similar way, although we need to supply a
 new arguments. The default is to overwrite the output. Since we
@@ -387,11 +373,11 @@ option "--add-tp".
 So we have::
 
   tp_collect --gcp --add-tp --number-process=24 \
-  nevada.db:igc_initial nevada.db:ref_image nevada.db:tpcol
+  igc_initial.xml ref_image.bin tpcol.xml
 
 Looking at what we have generated::
 
-  shelve_show nevada.db:tpcol
+  shelve_show tpcol.xml
 
 gives::
 
@@ -403,8 +389,8 @@ You can now run the simultaneous bundle adjustment to adjust the RPCs of the
 initial IGC collection. This also adjusts the ground location of the 
 tiepoints, so we generate 2 outputs. The command::
 
-   sba nevada.db:igc_initial nevada.db:tpcol nevada.db:igc_sba \
-       nevada.db:tpcol_sba
+   sba igc_initial.xml tpcol.xml igc_sba.xml \
+       tpcol_sba.xml
 
 Note that you can pass the accuracy of the underlying DEM and GCP by
 the arguments "--dem-sigma" and "--gcp-sigma". The defaults for both of
@@ -450,16 +436,16 @@ parallel.
 We can do this calculation by::
 
   igc_project --grid-spacing=10 --resolution=0.5 --number-process=24 \
-      nevada.db:igc_sba 0 10MAY-1_proj.img
+      igc_sba.xml 0 10MAY-1_proj.img
   igc_project --grid-spacing=10 --resolution=0.5 --number-process=24 \
-      nevada.db:igc_sba 1 10MAY-2_proj.img
+      igc_sba.xml 1 10MAY-2_proj.img
 
 (The "0" and "1" here is the 0 based image number)
 
 We then shelve these objects to use in the next step::
 
-  shelve_image 10MAY-1_proj.img nevada.db:surface_1
-  shelve_image 10MAY-2_proj.img nevada.db:surface_2
+  shelve_image 10MAY-1_proj.img surface_1.bin
+  shelve_image 10MAY-2_proj.img surface_2.bin
 
 Set up for doing DEM generation
 -------------------------------
@@ -472,7 +458,7 @@ that can be used to submit all the torque jobs to fill in the DEM. We
 need to supply the IGC Collection, the surface images, the 0-based indexes
 to use the stereo retrieval, and the base name to use for the output::
 
-  setup_dem_job nevada.db:igc_sba nevada.db:surface_1 nevada.db:surface_2 \
+  setup_dem_job igc_sba.xml surface_1.bin surface_2.bin \
      0 1 nevada_generated_dem
 
 Actually run the DEM generation
@@ -507,15 +493,15 @@ projection, so they can be overlaided on top of each other (e.g., open
 in xvd). You can do this by::
 
   shelve_dem --outside-dem-not-error \
-     nevada_generated_dem_filled.img nevada.db:dem_generated_filled
+     nevada_generated_dem_filled.img dem_generated_filled.bin
   igc_project --number-process=24 --resolution=0.5 \
-     --dem=nevada.db:dem_generated_filled \
-     nevada.db:igc_sba 0 10MAY-1_proj_final.img
-  shelve_image 10MAY-1_proj_final.img nevada.db:final_proj_1
+     --dem=dem_generated_filled.bin \
+     igc_sba.xml 0 10MAY-1_proj_final.img
+  shelve_image 10MAY-1_proj_final.img final_proj_1.bin
   igc_project --number-process=24 \
-    --map-info=nevada.db:final_proj_1 \
-     --dem=nevada.db:dem_generated_filled \
-     nevada.db:igc_sba 1 10MAY-2_proj_final.img
+    --map-info=final_proj_1.bin \
+     --dem=dem_generated_filled.bin \
+     igc_sba.xml 1 10MAY-2_proj_final.img
 
 Note that the grid spacing defaults to 1 here. Since we have a high resolution
 DEM, we need to run the RPC on every point. The second image is fit to

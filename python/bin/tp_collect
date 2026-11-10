@@ -16,20 +16,20 @@ usage="""Usage:
 This program is used to generate a collection of tie points or ground control
 points (tie points with the addition of ground truth).
 
-This creates a sqlite shelve object that holds an array of TiePoints. The
-output should be in "file:key" format, e.g., "my_data.db:tp". The input is
-the IgcCollection to use, also in the same format (which can be in the same
-or a different input file).
+This creates a shelve file that holds an array of TiePoints. The
+output should be a .xml or .bin file, e.g., "tpcol.xml" (the older sqlite
+"file.db:key" form is deprecated). The input is the IgcCollection to use,
+also a shelve file.
 
-If you supply a reference image, this should be a "file:key" object.
+If you supply a reference image, this should be a shelve file (e.g., "ref.bin").
 
 Options:
   -h --help         
        Print this message
 
   --add-tp
-       The default behavior is to overwrite whatever "file:key" value is
-       specified as the output. You can optionally add the TP/GCPs we 
+       The default behavior is to overwrite whatever is in the
+       output file. You can optionally add the TP/GCPs we 
        generate.
 
   --avg-level=n
@@ -154,7 +154,7 @@ Options:
        [default: 3]
 
   --reference-dem=shelve
-       DEM to use with the reference image specified as file:key. 
+       DEM to use with the reference image specified as a shelve file. 
        If not specified, we use the DEM from the first IGC.
 
   --project-surface

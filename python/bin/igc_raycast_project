@@ -30,7 +30,7 @@ Options:
        is lower resolution than what we want to project here.
 
   --dem=shelve
-       DEM to use, specified as file:key. If not specified, we use the 
+       DEM to use, specified as a shelve file. If not specified, we use the 
        DEM from the IGC.
 
   --map-info=f

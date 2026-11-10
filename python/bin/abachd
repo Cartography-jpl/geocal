@@ -114,7 +114,15 @@ else:
     dem_file = None
 
 # Few things that appear often enough that it is worth stashing.
-dbfile = "end_to_end.db"
+def shelf(name):
+    """File name to use for the object with the given name. Objects are in
+    their own file. Image ground connections, tiepoints and the like are
+    small, and are .xml. Everything else (images, DEMs, masks and so on) can
+    be large, and is .bin."""
+    if("igc" in name or "tpcol" in name or "map_info" in name):
+        return name + ".xml"
+    return name + ".bin"
+
 nproc = "--number-process=%d" % args.number_process
 
 # A few helper functions
@@ -127,22 +135,22 @@ def shelve_image(fname, name, subset = None, multi_band = False):
     if(multi_band):
         cmd.append("--multi-band")
     cmd.append(fname)
-    cmd.append(dbfile + ":" + name)
+    cmd.append(shelf(name))
     subprocess.check_call(cmd)
 
 def generate_image(fname, name_in, name, subset = None):
     # Producing data as 1000x1000 seems to go much faster
     subprocess.check_call(["write_image", 
-                           nproc, dbfile + ":" + name_in,
+                           nproc, shelf(name_in),
                            "--process-number-line=1000", 
                            "--process-number-sample=1000",
                            fname])
     shelve_image(fname, name)
 
 def generate_image_ms(fname, name_in, name, subset = None):
-    nband = geocal.read_shelve(dbfile + ":" + name_in).number_band
+    nband = geocal.read_shelve(shelf(name_in)).number_band
     # Producing data as 1000x1000 seems to go much faster
-    cmd = ["write_image", nproc, dbfile + ":" + name_in,
+    cmd = ["write_image", nproc, shelf(name_in),
            "--process-number-line=1000", "--process-number-sample=1000"]
     # Don't think we actually need this anymore
     #if(args.verbose):
@@ -167,7 +175,7 @@ def timing(txt):
 def determine_subset(fname):
     subset = None
     if(args.start_line):
-        dem = geocal.read_shelve(dbfile + ":dem_initial")
+        dem = geocal.read_shelve(shelf("dem_initial"))
         igc1 = geocal.VicarImageGroundConnection("pre_pan_raw.hlf", dem)
         igc2 = geocal.GdalImageGroundConnection(fname, dem)
         ulc = igc2.image_coordinate(igc1.ground_coordinate(geocal.ImageCoordinate(0, 0)))
@@ -188,7 +196,7 @@ def determine_subset(fname):
         igc2 = None
         subset = [sl, ss, el - sl + 1, es - ss + 1]
     elif(args.aoi):
-        dem = geocal.read_shelve(dbfile + ":dem_initial")
+        dem = geocal.read_shelve(shelf("dem_initial"))
         aoi = geocal.read_shelve(args.aoi)
         igc = geocal.GdalImageGroundConnection(fname, dem)
         ulc_g = dem.surface_point(aoi.ground_coordinate(0,0))
@@ -218,18 +226,18 @@ def import_image(fname, name, subset = None):
         subprocess.check_call(["write_image", 
                                "--process-number-line=2048",
                                "--process-number-sample=2048",
-                               nproc, dbfile + ":%s_raw" % name, name + ".hlf"])
+                               nproc, shelf("%s_raw" % name), name + ".hlf"])
     shelve_image(name + ".hlf", name)
 
 def import_image_ms(fname, name, subset = None):
     shelve_image(fname, "%s_raw" % name, subset = subset, 
                  multi_band = True)
-    nband = geocal.read_shelve(dbfile + ":%s_raw" % name).number_band
+    nband = geocal.read_shelve(shelf("%s_raw" % name)).number_band
     with timing("Importing %s image" % name):
         cmd = ["write_image", 
                "--process-number-line=2048",
                "--process-number-sample=2048",
-               nproc, dbfile + ":%s_raw" % name]
+               nproc, shelf("%s_raw" % name)]
         for i in range(1, nband + 1):
             cmd.append("%s_b%d.hlf" % (name, i))
         subprocess.check_call(cmd)
@@ -238,12 +246,12 @@ def import_image_ms(fname, name, subset = None):
 def dem_generate():
     with timing("DEM generation"):
         subprocess.check_call(["dem_generate", "--resolution=5.0", 
-                               dbfile + ":igc_sba", dbfile + ":initial_surf1", 
-                               dbfile + ":initial_surf2",
-                               "0", "1", dbfile + ":dem_generate"])
+                               shelf("igc_sba"), shelf("initial_surf1"), 
+                               shelf("initial_surf2"),
+                               "0", "1", shelf("dem_generate")])
         cmd = ["write_image", "--vicar-type=DOUB", "--no-data-value=-9999",
                "--log-file=logfile.log",
-               nproc, dbfile + ":dem_generate", "dem_generate.img",
+               nproc, shelf("dem_generate"), "dem_generate.img",
                "dem_generate_filled.img"]
         if(args.verbose):
             cmd.append("--verbose")
@@ -251,12 +259,12 @@ def dem_generate():
         subprocess.check_call(["shelve_dem", 
                                "--outside-dem-not-error",
                                "dem_generate_filled.img",
-                               dbfile + ":dem_generate_filled"])
+                               shelf("dem_generate_filled")])
         # Create mask
         f = geocal.VicarLiteRasterImage("dem_generate_filled.img")
         fv = int(float(f.file.label_string("NODATA")))
         gmask = geocal.GroundMaskImage(f, fv, True)
-        geocal.write_shelve("end_to_end.db:dem_mask", gmask)
+        geocal.write_shelve(shelf("dem_mask"), gmask)
         gmask = None
         f = None
 
@@ -285,9 +293,9 @@ if(args.verbose):
 # 2. Initial DEM
 if(dem_file):
     subprocess.check_call(["shelve_dem", dem_file, 
-                           dbfile + ":dem_initial"])
+                           shelf("dem_initial")])
 else:
-    subprocess.check_call(["shelve_dem", "--srtm", dbfile + ":dem_initial"])
+    subprocess.check_call(["shelve_dem", "--srtm", shelf("dem_initial")])
 
 # 3. Import the images to vicar
 subset = None
@@ -307,34 +315,34 @@ if(post_ms_raw):
 
 # 4. Create initial igccol
 subprocess.check_call(["shelve_igccol", "--rpc-line-fit=0",
-                       "--rpc-sample-fit=0", dbfile + ":igc_initial",
-                       dbfile + ":dem_initial",
+                       "--rpc-sample-fit=0", shelf("igc_initial"),
+                       shelf("dem_initial"),
                        "pre_pan_raw.hlf", "Pre Pan", "post_pan_raw.hlf", 
                        "Post pan"])
 if(pre_ms_raw):
     subprocess.check_call(["shelve_igccol", "--image-from-shelve",
                            "--image-ground-connection",
-                           dbfile + ":igc_pre_ms_initial",
-                           dbfile + ":dem_initial",                           
-                           dbfile + ":pre_raw_ms",
+                           shelf("igc_pre_ms_initial"),
+                           shelf("dem_initial"),                           
+                           shelf("pre_raw_ms"),
                            "Pre Multi-spectral"])
 if(post_ms_raw):
     subprocess.check_call(["shelve_igccol", "--image-from-shelve",
                            "--image-ground-connection",
-                           dbfile + ":igc_post_ms_initial",
-                           dbfile + ":dem_initial",                           
-                           dbfile + ":post_raw_ms",
+                           shelf("igc_post_ms_initial"),
+                           shelf("dem_initial"),                           
+                           shelf("post_raw_ms"),
                            "Post Multi-spectral"])
 
 # 5. Collect tie points
 with timing("Collecting tiepoints"):
-    subprocess.check_call(["tp_collect", dbfile + ":igc_initial", 
-                           dbfile + ":tpcol", nproc])
+    subprocess.check_call(["tp_collect", shelf("igc_initial"), 
+                           shelf("tpcol"), nproc])
 
 # 6. SBA
 cmd = ["sba", "--dem-height-block-adjust", "--log-file=logfile.log",
-       dbfile + ":igc_initial",
-       dbfile + ":tpcol", dbfile + ":igc_sba", dbfile + ":tpcol_sba"]
+       shelf("igc_initial"),
+       shelf("tpcol"), shelf("igc_sba"), shelf("tpcol_sba")]
 if(args.verbose):
     cmd.append("--verbose")
 with timing("Doing SBA"):
@@ -342,29 +350,29 @@ with timing("Doing SBA"):
 
 # 7. Initial projection to surface, for DEM generation.
 # Determine image resolution, by going the nearest multiple of 0.1 (e.g., 0.8)
-igc_sba = geocal.read_shelve(dbfile + ":igc_sba")
+igc_sba = geocal.read_shelve(shelf("igc_sba"))
 res = round(igc_sba.image_ground_connection(0).resolution_meter() * 10) / 10.0
 with timing("Initial orthorectification initial_surf1"):
     subprocess.check_call(["igc_project", "--grid-spacing=10",
-                           "--resolution=%f" % res, dbfile + ":igc_sba",
-                           "0", dbfile + ":initial_surf1_init"])
+                           "--resolution=%f" % res, shelf("igc_sba"),
+                           "0", shelf("initial_surf1_init")])
     generate_image("initial_surf1.hlf", "initial_surf1_init", "initial_surf1")
 with timing("Initial orthorectification initial_surf2"):
     subprocess.check_call(["igc_project", "--grid-spacing=10",
-                           "--map-info=" + dbfile + ":initial_surf1_init",
-                           dbfile + ":igc_sba",
-                           "1", dbfile + ":initial_surf2_init"])
+                           "--map-info=" + shelf("initial_surf1_init"),
+                           shelf("igc_sba"),
+                           "1", shelf("initial_surf2_init")])
     generate_image("initial_surf2.hlf", "initial_surf2_init", "initial_surf2")
 if(pre_ms_raw):
-    subprocess.check_call(["pan_to_ms_igc", dbfile + ":igc_initial", "0",
-                           dbfile + ":igc_sba", "0",
-                           dbfile + ":igc_pre_ms_initial",
-                           dbfile + ":igc_pre_ms_sba"])
+    subprocess.check_call(["pan_to_ms_igc", shelf("igc_initial"), "0",
+                           shelf("igc_sba"), "0",
+                           shelf("igc_pre_ms_initial"),
+                           shelf("igc_pre_ms_sba")])
 if(post_ms_raw):
-    subprocess.check_call(["pan_to_ms_igc", dbfile + ":igc_initial", "1",
-                           dbfile + ":igc_sba", "1",
-                           dbfile + ":igc_post_ms_initial",
-                           dbfile + ":igc_post_ms_sba"])
+    subprocess.check_call(["pan_to_ms_igc", shelf("igc_initial"), "1",
+                           shelf("igc_sba"), "1",
+                           shelf("igc_post_ms_initial"),
+                           shelf("igc_post_ms_sba")])
 
 # 8. DEM generation
 dem_generate()
@@ -376,37 +384,37 @@ with timing("Final orthorectification image 1"):
     # with the initial images.
     subprocess.check_call(["igc_project", 
                            "--resolution=%f" % args.resolution, 
-                           "--bounding-box=" + dbfile + ":dem_generate_filled",
-                           "--ground-mask=" + dbfile + ":dem_mask",
-                           dbfile + ":igc_sba",
-                           "--dem=" + dbfile + ":dem_generate_filled",
-                           "0", dbfile + ":pre_reg_init"])
+                           "--bounding-box=" + shelf("dem_generate_filled"),
+                           "--ground-mask=" + shelf("dem_mask"),
+                           shelf("igc_sba"),
+                           "--dem=" + shelf("dem_generate_filled"),
+                           "0", shelf("pre_reg_init")])
     generate_image("pre_reg.hlf", "pre_reg_init", "pre_reg")
 with timing("Final orthorectification image 2"):
     subprocess.check_call(["igc_project", 
-                           "--map-info=" + dbfile + ":pre_reg_init",
-                           "--ground-mask=" + dbfile + ":dem_mask",
-                           dbfile + ":igc_sba",
-                           "--dem=" + dbfile + ":dem_generate_filled",
-                           "1", dbfile + ":post_reg_init"])
+                           "--map-info=" + shelf("pre_reg_init"),
+                           "--ground-mask=" + shelf("dem_mask"),
+                           shelf("igc_sba"),
+                           "--dem=" + shelf("dem_generate_filled"),
+                           "1", shelf("post_reg_init")])
     generate_image("post_reg.hlf", "post_reg_init", "post_reg")
 if(pre_ms_raw):
     with timing("Final Pre Multi-spectral orthorectification"):
         subprocess.check_call(["igc_project",
-                           "--map-info=" + dbfile + ":pre_reg_init",
-                           "--ground-mask=" + dbfile + ":dem_mask",
-                           "--dem=" + dbfile + ":dem_generate_filled",
-                           dbfile + ":igc_pre_ms_sba",
-                           dbfile + ":pre_reg_ms_init"])
+                           "--map-info=" + shelf("pre_reg_init"),
+                           "--ground-mask=" + shelf("dem_mask"),
+                           "--dem=" + shelf("dem_generate_filled"),
+                           shelf("igc_pre_ms_sba"),
+                           shelf("pre_reg_ms_init")])
         generate_image_ms("pre_reg_ms", "pre_reg_ms_init", "pre_reg_ms")
 if(post_ms_raw):
     with timing("Final Post Multi-spectral orthorectification"):
         subprocess.check_call(["igc_project",
-                           "--map-info=" + dbfile + ":pre_reg_init",
-                           "--ground-mask=" + dbfile + ":dem_mask",
-                           "--dem=" + dbfile + ":dem_generate_filled",
-                           dbfile + ":igc_post_ms_sba",
-                           dbfile + ":post_reg_ms_init"])
+                           "--map-info=" + shelf("pre_reg_init"),
+                           "--ground-mask=" + shelf("dem_mask"),
+                           "--dem=" + shelf("dem_generate_filled"),
+                           shelf("igc_post_ms_sba"),
+                           shelf("post_reg_ms_init")])
         generate_image_ms("post_reg_ms", "post_reg_ms_init", "post_reg_ms")
 
 
@@ -422,13 +430,13 @@ if(not os.path.exists(post_pan_imd_or_ntf)):
 
 subprocess.check_call(["convert_reflectance", 
                        "--wv2-pan=" + pre_pan_imd_or_ntf,
-                       dbfile + ":pre_reg", dbfile + ":refl1"])
+                       shelf("pre_reg"), shelf("refl1")])
 subprocess.check_call(["convert_reflectance", 
                        "--wv2-pan=" + post_pan_imd_or_ntf,
-                       dbfile + ":post_reg", dbfile + ":refl2"])
-subprocess.check_call(["doughnut_diff", dbfile + ":refl1", 
-                       dbfile + ":refl2", dbfile + ":normdiff",
-                       dbfile + ":normdiff_and_cvdnorm"])
+                       shelf("post_reg"), shelf("refl2")])
+subprocess.check_call(["doughnut_diff", shelf("refl1"), 
+                       shelf("refl2"), shelf("normdiff"),
+                       shelf("normdiff_and_cvdnorm")])
 
 
 # 11. Generate diagnostic files.
@@ -439,7 +447,7 @@ if(args.diagnostic):
                                "--process-number-line=1000",
                                "--process-number-sample=1000",
                                nproc, 
-                               dbfile + ":refl1",
+                               shelf("refl1"),
                                "pre_reg_refl.hlf"])
     with timing("Diagnostic post_reg  file"):
         subprocess.check_call(["write_image", "--vicar-type=HALF",
@@ -447,7 +455,7 @@ if(args.diagnostic):
                                "--process-number-line=1000",
                                "--process-number-sample=1000",
                                nproc, 
-                               dbfile + ":refl2",
+                               shelf("refl2"),
                                "post_reg_refl.hlf"])
     with timing("Diagnostic normdiff and cvdnorm file"):
         subprocess.check_call(["write_image", "--vicar-type=HALF",
@@ -455,7 +463,7 @@ if(args.diagnostic):
                                "--process-number-line=1000",
                                "--process-number-sample=1000",
                                nproc, 
-                               dbfile + ":normdiff_and_cvdnorm",
+                               shelf("normdiff_and_cvdnorm"),
                                "diff_norm.hlf", "pre_norm.hlf"])
     with timing("Accuracy check"):
         res = subprocess.check_output(["vicarb", "accck", "pre_reg.hlf",

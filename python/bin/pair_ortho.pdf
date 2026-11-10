@@ -8,36 +8,38 @@ parm output2 string
 parm nprocess int default=24
 parm grid_spacing int default=10
 parm resolution real default=0.5
-parm dbfile string default="scratch.db"
+parm dbdir string default="scratch"
 body
 let $echo="yes"
 ! Remove old data. Ignore any errors here, ok for data to be missing
-ush rm &dbfile &output1 &output2 || exit 0
+ush rm -rf &dbdir || exit 0
+ush rm &output1 &output2 || exit 0
+ush mkdir -p &dbdir
 
-! Create DEM in database
-ush shelve_dem &dem &dbfile:dem
+! Create DEM shelve file
+ush shelve_dem &dem &dbdir/dem.bin
 
 ! Create initial image ground connection collection, fitting for 
 ! a constant shift in x y direction
-ush shelve_igccol --rpc-line-fit=0 --rpc-sample-fit=0 &dbfile:igc_initial +
-    &dbfile:dem &image1 'Image 1' &image2 'Image 2'
+ush shelve_igccol --rpc-line-fit=0 --rpc-sample-fit=0 &dbdir/igc_initial.xml +
+    &dbdir/dem.bin &image1 'Image 1' &image2 'Image 2'
 
 ! Collect tiepoints for the 2 image.
-ush tp_collect --number-process=&nprocess &dbfile:igc_initial &dbfile:tpcol
+ush tp_collect --number-process=&nprocess &dbdir/igc_initial.xml &dbdir/tpcol.xml
 
 ! Run SBA, includiing doing a height block adjustment to the DEM
-ush sba --dem-height-block-adjust &dbfile:igc_initial &dbfile:tpcol +
-    &dbfile:igc_sba &dbfile:tpcol_sba
+ush sba --dem-height-block-adjust &dbdir/igc_initial.xml &dbdir/tpcol.xml +
+    &dbdir/igc_sba.xml &dbdir/tpcol_sba.xml
 
 ! First image, reprojected to desired resolution
 ush igc_project --grid-spacing=&grid_spacing +
-    --resolution=&resolution &dbfile:igc_sba 0 &dbfile:surface_1
-ush write_image --number-process=&nprocess &dbfile:surface_1 &output1
+    --resolution=&resolution &dbdir/igc_sba.xml 0 &dbdir/surface_1.bin
+ush write_image --number-process=&nprocess &dbdir/surface_1.bin &output1
 
 ! Second image, reprojected on a grid matching the first image
 ush igc_project --grid-spacing=&grid_spacing +
-     --map-info=&dbfile:surface_1 &dbfile:igc_sba 1 &dbfile:surface_2
-ush write_image --number-process=&nprocess &dbfile:surface_2 &output2
+     --map-info=&dbdir/surface_1.bin &dbdir/igc_sba.xml 1 &dbdir/surface_2.bin
+ush write_image --number-process=&nprocess &dbdir/surface_2.bin &output2
 
 end-proc
 .TITLE
@@ -76,6 +78,7 @@ While we can easily do every point, there isn't much point is having
 the spacing much finer than the undelying DEM.
 .VARI resolution
 Resolution in meters of the output
-.VARI dbfile
-Database file used internally by the python code.
+.VARI dbdir
+Directory for the intermediate shelve (.xml and .bin) files used
+internally by the python code.
 .END

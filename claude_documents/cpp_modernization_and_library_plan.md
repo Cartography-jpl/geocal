@@ -1165,11 +1165,26 @@ in short:
    python only, can start any time, independent of the C++ steps). The sqlite
    shelve is deprecated: only `.xml` and `.bin` (and `.gz` of them) are
    supported from now on.
-   * Take the warning from the skeleton (`cxx_shelve.py.sample`): `SQLiteShelf`
-     and `file.db:key` names in `read_shelve`, `write_shelve` and
+   * *Done 2026-11-09:* the warning, as in the skeleton: `SQLiteShelf` and
+     `file.db:key` names in `read_shelve`, `write_shelve` and
      `shelve_time_after` give a `FutureWarning` naming the caller's line (a
-     `DeprecationWarning` is shown only under `__main__` and pytest). A test
-     checks the warning, and that `.xml`/`.bin` give none.
+     `DeprecationWarning` is shown only under `__main__` and pytest);
+     `shelve_dir` warns too. `sqlite_shelf_test.py::test_sqlite_deprecated`
+     checks it, and that `.xml`/`.bin` give none. The code stays (maintainer:
+     something downstream may depend on it); geocal doesn't use it itself
+     beyond its own tests.
+   * *Done 2026-11-09:* the tests use `.xml`/`.bin` (`.bin` for images), except
+     the tests of the sqlite shelve itself (`sqlite_shelf_test.py`,
+     `shelve_igccol_test.py` with `shelve_dir`), and those of the code below.
+   * **Still using `.db` in geocal's own code:** `geocal/parallel_process.py`
+     (writes `<shelve>:job_N`) and `bin/shelve_job_run`, which reads it;
+     `bin/surface_image_project` writes a *list* of images that `bin/tp_show`
+     reads (`.xml`/`.bin` can only hold one `GenericObject`, so a list needs a
+     container, e.g. a `GenericObjectMap`); `bin/airmspi_dem`,
+     `bin/write_image` (torque/parallel path), `bin/abachd`; and the usage
+     text of `igc_to_rpc`, `sba`, `shelve_airmspi_igc`, `shelve_igccol`,
+     `shelve_image`, `shelve_show`, `tiepoint_to_error`, `tp_collect`,
+     `tp_show`, `write_image`.
    * Change every use to one `.xml` or `.bin` file per object (a
      `GenericObjectMap` in one file where several objects must share
      identity): `git grep -n -E "SQLiteShelf|\.db[:\"']|:[a-z_]+[\"']\)"`.
@@ -2280,12 +2295,9 @@ any should differ for geocal):
    nonzero-base throw, Boost 1.84).
 9. ~~**Old `.db`/`.json` shelves of C++ objects after Phase 6.**~~ Decided
    2026-11-07: a compatibility shim (above).
-10. **`shelve_dir` and `shelve_show` with `.db` deprecated.** Phase T's T2
-   (2026-11-09) kept every program as production; the skeleton's note says
-   these two exist only to look inside a `.db` and go with it. `shelve_show`
-   reads any shelve name through `read_shelve`, so it works with `.xml`/`.bin`
-   too; `shelve_dir` only lists a `SQLiteShelf`'s keys. Keep `shelve_show`
-   and remove `shelve_dir` when `SQLiteShelf` goes?
-11. **License of the python package**: `setup.py` says Apache 2.0, `LICENSE`
-   BSD 3-clause (Phase 1 item 12). Confirm `LICENSE` is right, as it was for
-   the skeleton.
+10. ~~**`shelve_dir` with `.db` deprecated.**~~ Decided 2026-11-09:
+   `shelve_dir` goes when `SQLiteShelf` goes; until then it warns
+   (`FutureWarning`). `shelve_show` stays (it reads `.xml`/`.bin`).
+11. ~~**License of the python package.**~~ Decided 2026-11-09: `LICENSE`, BSD
+   3-clause, is right; `setup.py` fixed the same day (license `BSD-3-Clause`,
+   version `2.0` from `configure.ac`; `1.26.1` was the maintenance branch's).

@@ -172,6 +172,10 @@ replaced it long ago.
   failed on every run, and treated a z column at index 0 as absent;
   `rpcorrsmfwd` failed for an RSM (`Rsm.image_coordinate` returns the image
   coordinate and a flag); `abachd` and `airmspi_dem` were missing imports.
+- configure accepts a python with no libpython, such as conda-forge's
+  python 3.15, as long as `Python.h` compiles. Before, the check that links
+  against libpython stopped configure. The python extension modules don't
+  link libpython, so nothing else changes.
 - Added `--enable-python-editable-mode` to configure (and
   `PYTHON_EDITABLE_MODE=t` for make) to install the pure python code as an
   editable pip install.

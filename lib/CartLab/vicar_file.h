@@ -108,7 +108,8 @@ public:
   //-----------------------------------------------------------------------
 
   enum access_type { READ, WRITE, UPDATE };
-  enum compression { NONE, BASIC, BASIC2 };
+  // int: any int value is a valid compression (the reader checks it)
+  enum compression : int { NONE, BASIC, BASIC2 };
 
   //-----------------------------------------------------------------------
   /// Type of RSM file we generate if we are writing it.

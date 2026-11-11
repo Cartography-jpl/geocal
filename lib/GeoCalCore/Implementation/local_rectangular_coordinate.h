@@ -15,7 +15,8 @@ class ImageGroundConnection;
 
 class LocalRcParameter : public Printable<LocalRcParameter> {
 public:
-  enum CoordinateCreation {
+  // int: any int value is a valid CoordinateCreation (code checks it)
+  enum CoordinateCreation : int {
     FOLLOW_SAMPLE_LOCAL,
     FOLLOW_LINE_LOCAL,
     FOLLOW_SAMPLE_FULL,

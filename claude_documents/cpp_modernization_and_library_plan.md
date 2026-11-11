@@ -1548,7 +1548,26 @@ in short:
      with a `TimeWithDerivative` took the inertial position's z from the
      fixed position (test `orbit/quaternion_orbit_data_interpolate`).
      Clean with `--enable-werror`.
-   * Next, smallest first: `-Wconversion` (180), then `-Wdeprecated-copy-dtor` (with item 9's
+   * *`-Wconversion` reviewed 2026-11-10, not adopted yet* (182: 101
+     `-Wconversion`, 81 `-Wfloat-conversion`). Found a bug:
+     `OffsetImageMask::mask` passed the sample offset as the sample
+     (`Sample = sample_offset_`), and its `mask_ic` truncated the shifted
+     coordinate; `OffsetImageGroundConnection` (subsetting an igc) uses it.
+     Fixed (both now ask the original's `mask_ic` about the shifted
+     coordinate; `area_any_masked` delegates for whole offsets), test
+     `image_mask/offset_image_mask`. Three were tests casting
+     out-of-range ints to enums (unspecified behavior): `VicarFile::compression`
+     and `LocalRcParameter::CoordinateCreation` now have `: int`. The rest
+     are benign size, index and pixel conversions (container sizes to
+     `int`, `floor(...)` to `int`, GDAL's `int` arguments): adding casts
+     to ~170 places is churn better done with Phase 2–4's library changes
+     (Blitz `sizeType`, `std::vector` sizes). One question for the
+     maintainer: `IgcMapProjected` checks the image mask at the truncated
+     pixel of a fractional image coordinate (`mask(ln, smp)` with doubles,
+     `igc_map_projected.cc` 350, 407) although it then interpolates with
+     the neighbors; `mask_ic` would check those too, but changes output at
+     mask edges.
+   * Next: `-Wdeprecated-copy-dtor` (with item 9's
      rule of zero), `-Wsuggest-override` (with item 5's
      `modernize-use-override`), `-Wold-style-cast`, `-Wsign-conversion`.
 4. Fix the real issues the compile check turned up (§8.2).

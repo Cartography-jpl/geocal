@@ -1332,6 +1332,15 @@ in short:
      `.json` shelves still load. jsonpickle 4.1.1 gave no
      `DeprecationWarning` for geocal's uses without it, so the change is for
      the keys.
+   * *Archive write errors* (2026-11-10): the skeleton's T2 on geocal's
+     `OstreamCompress` (`swig_rules/lib/serialize_function.cc`): a
+     `CheckedSink` at the end of the chain that throws on a short write and
+     records it, `close()` after the archive is destroyed, the recorded
+     error rethrown in place of Boost's "output stream error", and the open
+     check (`Trouble opening file … for writing: <reason>`). Tests:
+     `generic_object_map/write_full_disk` and `write_unopenable_file`
+     (C++), `serialize_write_error_test.py` (each case in a subprocess with
+     a timeout; all 10 failed before, the `.gz` ones by hanging).
 
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives

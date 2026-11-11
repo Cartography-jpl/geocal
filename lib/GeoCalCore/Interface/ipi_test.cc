@@ -299,14 +299,14 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   // print, with and without time table and refraction
   std::ostringstream os;
   os << ipi;
-  BOOST_CHECK(os.str().find("Refraction:\n") != std::string::npos);
-  BOOST_CHECK(os.str().find("Time Table:\n") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Refraction:\n"));
+  BOOST_CHECK(os.str().contains("Time Table:\n"));
   Ipi ipi2(orb, qcam, 0, t0, t0 + 2000 * dt);
   std::ostringstream os2;
   os2 << ipi2;
-  BOOST_CHECK(os2.str().find("Time Table: None") != std::string::npos);
-  BOOST_CHECK(os2.str().find("Refraction: None") != std::string::npos);
-  BOOST_CHECK(os2.str().find("Band: 0") != std::string::npos);
+  BOOST_CHECK(os2.str().contains("Time Table: None"));
+  BOOST_CHECK(os2.str().contains("Refraction: None"));
+  BOOST_CHECK(os2.str().contains("Band: 0"));
 }
 
 BOOST_AUTO_TEST_CASE(resolution_and_footprint)

@@ -114,7 +114,7 @@ MaterialDetect::MaterialDetect(
     double sigma = mfile.data<double>(i, sigma_col);
     // If first time we've see this class id, fill in basic
     // information for material
-    if(mclass.count(class_id) == 0) {
+    if(!mclass.contains(class_id)) {
       mclass[class_id].class_id = class_id;
       if(class_id < min_class_id || class_id > max_class_id) {
         Exception e;

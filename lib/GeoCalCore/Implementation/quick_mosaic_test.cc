@@ -128,8 +128,8 @@ BOOST_AUTO_TEST_CASE(fill_value_and_tiles)
     }
   std::ostringstream os;
   os << mos;
-  BOOST_CHECK(os.str().find("QuickMosaic") != std::string::npos);
-  BOOST_CHECK(os.str().find("Image list") != std::string::npos);
+  BOOST_CHECK(os.str().contains("QuickMosaic"));
+  BOOST_CHECK(os.str().contains("Image list"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

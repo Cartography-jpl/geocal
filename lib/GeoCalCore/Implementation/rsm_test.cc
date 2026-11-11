@@ -326,8 +326,8 @@ BOOST_AUTO_TEST_CASE(identifier_and_print)
   BOOST_CHECK(r.check_zero_crossing() || !r.check_zero_crossing());
   std::ostringstream os;
   os << r;
-  BOOST_CHECK(os.str().find("Rsm Adjustable Parameter") != std::string::npos);
-  BOOST_CHECK(os.str().find("None") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Rsm Adjustable Parameter"));
+  BOOST_CHECK(os.str().contains("None"));
   BOOST_CHECK(r.rsm_adjustable_parameter() == nullptr);
   BOOST_CHECK_EQUAL(r.image_coordinate_jac_parm(gp).cols(), 0);
 }
@@ -396,7 +396,7 @@ BOOST_AUTO_TEST_CASE(mars_example2)
           boost::make_shared<RsmGrid>(3, 1000, 50)),
       boost::make_shared<LocalRcConverter>(
           boost::make_shared<LocalRcParameter>(*local_igc)));
-  boost::shared_ptr<Rsm> r = r1;
+  const boost::shared_ptr<Rsm>& r = r1;
   r->fit(*local_igc, -5000, -1500);
   Array<double, 2> ln, smp, lncalc, smpcalc, distance_true_vs_calc;
   r->compare_igc(*local_igc, local_igc->number_line(), 5, -3000, ln, smp,

@@ -176,23 +176,23 @@ BOOST_AUTO_TEST_CASE(print)
   tp.image_coordinate(1, boost::make_shared<ImageCoordinate>(1, 2), 0.2, 0.3);
   // No ground location
   tp.print(os0);
-  BOOST_CHECK(os0.str().find("Ground location: None") != std::string::npos);
-  BOOST_CHECK(os0.str().find("Is GCP:          False") != std::string::npos);
-  BOOST_CHECK(os0.str().find("None") != std::string::npos);
+  BOOST_CHECK(os0.str().contains("Ground location: None"));
+  BOOST_CHECK(os0.str().contains("Is GCP:          False"));
+  BOOST_CHECK(os0.str().contains("None"));
   tp.ground_location(boost::make_shared<Geodetic>(10, 20, 30));
   tp.is_gcp(true);
   std::ostringstream os;
   os << tp;
-  BOOST_CHECK(os.str().find("Is GCP:          True") != std::string::npos);
-  BOOST_CHECK(os.str().find("Id:              3") != std::string::npos);
-  BOOST_CHECK(os.str().find("0.2") != std::string::npos);
-  BOOST_CHECK(os.str().find("Ground location: None") == std::string::npos);
+  BOOST_CHECK(os.str().contains("Is GCP:          True"));
+  BOOST_CHECK(os.str().contains("Id:              3"));
+  BOOST_CHECK(os.str().contains("0.2"));
+  BOOST_CHECK(!os.str().contains("Ground location: None"));
   TiePointCollection col;
   col.push_back(boost::make_shared<TiePoint>(tp));
   std::ostringstream os2;
   os2 << col;
-  BOOST_CHECK(os2.str().find("Total number tp: 1") != std::string::npos);
-  BOOST_CHECK(os2.str().find("Number GCPs:     1") != std::string::npos);
+  BOOST_CHECK(os2.str().contains("Total number tp: 1"));
+  BOOST_CHECK(os2.str().contains("Number GCPs:     1"));
 }
 
 BOOST_AUTO_TEST_CASE(ic_arrays)

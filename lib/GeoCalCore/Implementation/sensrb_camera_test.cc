@@ -142,9 +142,9 @@ BOOST_AUTO_TEST_CASE(default_conventions)
   BOOST_CHECK_CLOSE(fc.sample, 101, 1e-6);
   std::ostringstream os;
   os << cam;
-  BOOST_CHECK(os.str().find("SensrbCamera") != std::string::npos);
-  BOOST_CHECK(os.str().find("LINE_IS_Y") != std::string::npos);
-  BOOST_CHECK(os.str().find("Detection type:   VIS") != std::string::npos);
+  BOOST_CHECK(os.str().contains("SensrbCamera"));
+  BOOST_CHECK(os.str().contains("LINE_IS_Y"));
+  BOOST_CHECK(os.str().contains("Detection type:   VIS"));
 }
 
 BOOST_AUTO_TEST_CASE(nonzero_distortion_not_supported)

@@ -152,9 +152,9 @@ BOOST_AUTO_TEST_CASE(failure_paths_and_print)
   BOOST_CHECK(m.underlying_matcher() == base);
   std::ostringstream os;
   os << m;
-  BOOST_CHECK(os.str().find("PyramidImageMatcher") != std::string::npos);
-  BOOST_CHECK(os.str().find("Start level: 3") != std::string::npos);
-  BOOST_CHECK(os.str().find("Underlying matcher") != std::string::npos);
+  BOOST_CHECK(os.str().contains("PyramidImageMatcher"));
+  BOOST_CHECK(os.str().contains("Start level: 3"));
+  BOOST_CHECK(os.str().contains("Underlying matcher"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

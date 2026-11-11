@@ -17,20 +17,20 @@ QuickBirdTimeTable::QuickBirdTimeTable(const std::string& Fname) : fname(Fname)
   in.exceptions(std::ifstream::eofbit | std::ifstream::failbit |
                 std::ifstream::badbit);
   std::string buf = "";
-  while(buf.find("BEGIN_GROUP = IMAGE_1") == std::string::npos)
+  while(!buf.contains("BEGIN_GROUP = IMAGE_1"))
     getline(in, buf);
-  while(buf.find("TLCTime") == std::string::npos)
+  while(!buf.contains("TLCTime"))
     getline(in, buf);
   std::smatch m;
   if(!std::regex_match(buf, m, std::regex("\\s*TLCTime\\s*=\\s*([^ ]+)\\s*;")))
     throw Exception("File " + file_name() +
                     " seems to be corrupt. Trouble reading TLCTime");
   Time tlctime = Time::parse_time(m[1]);
-  while(buf.find("TLCList") == std::string::npos)
+  while(!buf.contains("TLCList"))
     getline(in, buf);
   std::vector<int> larr;
   std::vector<Time> tarr;
-  while(buf.find(");") == std::string::npos) {
+  while(!buf.contains(");")) {
     getline(in, buf);
     std::stringstream ins(buf);
     char t1, t2;

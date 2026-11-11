@@ -108,7 +108,7 @@ BOOST_AUTO_TEST_CASE(same_image_and_accessors)
   BOOST_CHECK(ls < 0.5);
   std::ostringstream os;
   os << m;
-  BOOST_CHECK(os.str().find("SurfaceImageToImageMatch") != std::string::npos);
+  BOOST_CHECK(os.str().contains("SurfaceImageToImageMatch"));
   // Using already projected surface images
   boost::shared_ptr<RasterImage> simg1(
       new GdalRasterImage(stereo_test_data_dir() + "10MAY21-1_projected.tif"));

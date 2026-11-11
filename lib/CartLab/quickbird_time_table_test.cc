@@ -77,8 +77,8 @@ BOOST_AUTO_TEST_CASE(round_trip_and_errors)
       tt.image_coordinate(tt.max_time() + 1, FrameCoordinate(0, 0)), Exception);
   std::ostringstream os;
   os << tt;
-  BOOST_CHECK(os.str().find("QuickBirdTimeTable:") != std::string::npos);
-  BOOST_CHECK(os.str().find("Maximum line: 29224") != std::string::npos);
+  BOOST_CHECK(os.str().contains("QuickBirdTimeTable:"));
+  BOOST_CHECK(os.str().contains("Maximum line: 29224"));
   // File problems
   BOOST_CHECK_THROW(QuickBirdTimeTable(test_data_dir() + "no_such.IMD"),
                     std::exception);

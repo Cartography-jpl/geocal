@@ -634,8 +634,8 @@ BOOST_AUTO_TEST_CASE(synthetic_labels)
   // Print includes the size
   std::ostringstream os;
   os << f;
-  BOOST_CHECK(os.str().find("Number line:   4") != std::string::npos);
-  BOOST_CHECK(os.str().find("Number sample: 7") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Number line:   4"));
+  BOOST_CHECK(os.str().contains("Number sample: 7"));
 }
 
 BOOST_AUTO_TEST_CASE(synthetic_end_of_file_labels)
@@ -872,7 +872,7 @@ BOOST_AUTO_TEST_CASE(synthetic_map_info)
     BOOST_CHECK_CLOSE(dem.height_reference_surface(g), 7.0, 1e-6);
     std::ostringstream os;
     os << dem;
-    BOOST_CHECK(os.str().find("Vicar Lite Dem") != std::string::npos);
+    BOOST_CHECK(os.str().contains("Vicar Lite Dem"));
     // Band outside of the file is an error
     BOOST_CHECK_THROW(VicarLiteDem("test_out/synth_mi.img", false,
                                    boost::make_shared<NoDatum>(), 2),
@@ -937,10 +937,10 @@ BOOST_AUTO_TEST_CASE(synthetic_raster_image)
   // Print
   std::ostringstream os;
   os << r2b;
-  BOOST_CHECK(os.str().find("VicarLiteRasterImage") != std::string::npos);
-  BOOST_CHECK(os.str().find("Band:          2") != std::string::npos);
-  BOOST_CHECK(os.str().find("Map Info:      None") != std::string::npos);
-  BOOST_CHECK(os.str().find("RPC:           None") != std::string::npos);
+  BOOST_CHECK(os.str().contains("VicarLiteRasterImage"));
+  BOOST_CHECK(os.str().contains("Band:          2"));
+  BOOST_CHECK(os.str().contains("Map Info:      None"));
+  BOOST_CHECK(os.str().contains("RPC:           None"));
   // Floating point needs double
   sv.fmt = "REAL";
   sv.write("test_out/synth_ri_real.img");
@@ -1040,7 +1040,7 @@ BOOST_FIXTURE_TEST_CASE(synthetic_rpc, RpcFixture)
   BOOST_CHECK(img.has_rpc());
   std::ostringstream os;
   os << img;
-  BOOST_CHECK(os.str().find("RPC:           \n") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RPC:           \n"));
   // RPC00A is also accepted
   std::string tt = t.str();
   tt.replace(tt.find("RPC00B"), 6, "RPC00A");
@@ -1092,8 +1092,8 @@ BOOST_FIXTURE_TEST_CASE(synthetic_rsm_and_glas, RsmFixture)
                       igc->image_coordinate(g)) < 1e-6);
   std::ostringstream os;
   os << img;
-  BOOST_CHECK(os.str().find("RSM:           \n") != std::string::npos);
-  BOOST_CHECK(os.str().find("GLAS/GFM:      \n") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RSM:           \n"));
+  BOOST_CHECK(os.str().contains("GLAS/GFM:      \n"));
   // Missing detached file
   sv.extra = geotiff_extra("RSM_XML_FILE='no_such_file.xml'");
   sv.write("test_out/synth_rsm.img");

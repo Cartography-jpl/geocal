@@ -417,7 +417,7 @@ void PosCsephb::min_time_split(std::string& d_mtime, std::string& t_mtime) const
   std::string mtime = min_time_.to_string();
   // Split into date and time parts
   // The time string is something like "1998-06-30T10:51:28.32Z"
-  std::size_t t = mtime.find("T");
+  std::size_t t = mtime.find('T');
   d_mtime = mtime.substr(0, t);
   t_mtime = mtime.substr(t + 1, -1);
   // Chop off trailing "Z" in time part"
@@ -613,7 +613,7 @@ void AttCsattb::min_time_split(std::string& d_mtime, std::string& t_mtime) const
   std::string mtime = min_time_.to_string();
   // Split into date and time parts
   // The time string is something like "1998-06-30T10:51:28.32Z"
-  std::size_t t = mtime.find("T");
+  std::size_t t = mtime.find('T');
   d_mtime = mtime.substr(0, t);
   t_mtime = mtime.substr(t + 1, -1);
   // Chop off trailing "Z" in time part"

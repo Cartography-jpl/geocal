@@ -136,6 +136,7 @@ BOOST_AUTO_TEST_CASE(round_trip_conversion)
   YprOrbitData ypr1(t, pos_cf, vel_cf, yaw, pitch, roll);
 
   // Convert to QuaternionOrbitData (implicit via base class)
+  // NOLINTNEXTLINE(performance-unnecessary-copy-initialization): tests the copy
   QuaternionOrbitData qod(ypr1);
 
   // Convert back to YprOrbitData
@@ -327,12 +328,12 @@ BOOST_AUTO_TEST_CASE(print)
   std::string output = os.str();
 
   // Check that output contains expected strings
-  BOOST_CHECK(output.find("YprOrbitData") != std::string::npos);
-  BOOST_CHECK(output.find("Euler Order") != std::string::npos);
-  BOOST_CHECK(output.find("Yaw") != std::string::npos);
-  BOOST_CHECK(output.find("Pitch") != std::string::npos);
-  BOOST_CHECK(output.find("Roll") != std::string::npos);
-  BOOST_CHECK(output.find("deg") != std::string::npos);
+  BOOST_CHECK(output.contains("YprOrbitData"));
+  BOOST_CHECK(output.contains("Euler Order"));
+  BOOST_CHECK(output.contains("Yaw"));
+  BOOST_CHECK(output.contains("Pitch"));
+  BOOST_CHECK(output.contains("Roll"));
+  BOOST_CHECK(output.contains("deg"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

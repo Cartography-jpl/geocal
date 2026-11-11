@@ -147,9 +147,8 @@ BOOST_AUTO_TEST_CASE(offset_in_spacecraft_coordinates)
       distance(*o.position_cf(tm), *under->position_cf(tm)) - 100.0, 5.0);
   std::ostringstream os;
   os << o;
-  BOOST_CHECK(os.str().find("OrbitQuaternionListOffset") != std::string::npos);
-  BOOST_CHECK(os.str().find("Position offset: (0, 0, 100)") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("OrbitQuaternionListOffset"));
+  BOOST_CHECK(os.str().contains("Position offset: (0, 0, 100)"));
   // Offset has to have 3 elements
   blitz::Array<double, 1> bad(2);
   bad = 1, 2;
@@ -239,9 +238,8 @@ BOOST_AUTO_TEST_CASE(kepler_orbit)
     BOOST_CHECK_SMALL(d3->position_ci()->position[i] - p1[i], 1e-6);
   std::ostringstream os;
   os << o;
-  BOOST_CHECK(os.str().find("OrbitScCoorOffset") != std::string::npos);
-  BOOST_CHECK(os.str().find("Position offset: (30, 0, 40)") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("OrbitScCoorOffset"));
+  BOOST_CHECK(os.str().contains("Position offset: (30, 0, 40)"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

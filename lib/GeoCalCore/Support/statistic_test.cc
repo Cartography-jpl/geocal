@@ -60,10 +60,10 @@ BOOST_AUTO_TEST_CASE(print_and_ordering)
   std::ostringstream os;
   os << stat;
   std::string s = os.str();
-  BOOST_CHECK(s.find("Statistic:") != std::string::npos);
-  BOOST_CHECK(s.find("count:     5") != std::string::npos);
-  BOOST_CHECK(s.find("min_index: 1") != std::string::npos);
-  BOOST_CHECK(s.find("max_index: 2") != std::string::npos);
+  BOOST_CHECK(s.contains("Statistic:"));
+  BOOST_CHECK(s.contains("count:     5"));
+  BOOST_CHECK(s.contains("min_index: 1"));
+  BOOST_CHECK(s.contains("max_index: 2"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

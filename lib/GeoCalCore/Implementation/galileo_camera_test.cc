@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE(print)
   GalileoCamera cam;
   std::ostringstream os;
   os << cam;
-  BOOST_CHECK(os.str().find("Galileo camera") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Galileo camera"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

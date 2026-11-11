@@ -178,8 +178,8 @@ BOOST_AUTO_TEST_CASE(vector_constructor_and_print)
   BOOST_CHECK_CLOSE(copy.value(Time::time_pgs(25)), 2.0, 1e-8);
   std::ostringstream os;
   os << s;
-  BOOST_CHECK(os.str().find("PiecewiseLinear") != std::string::npos);
-  BOOST_CHECK(os.str().find("LZ") != std::string::npos);
+  BOOST_CHECK(os.str().contains("PiecewiseLinear"));
+  BOOST_CHECK(os.str().contains("LZ"));
 }
 
 BOOST_AUTO_TEST_CASE(failures)

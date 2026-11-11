@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE(matches_source_orbit)
   BOOST_CHECK_THROW(orb.orbit_data(t0 + 101), Exception);
   std::ostringstream os;
   os << orb;
-  BOOST_CHECK(os.str().find("OrbitArray") != std::string::npos);
+  BOOST_CHECK(os.str().contains("OrbitArray"));
 }
 
 BOOST_AUTO_TEST_CASE(attitude_reference_direction)

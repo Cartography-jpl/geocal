@@ -124,7 +124,7 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
                    (t.tmin + 10 * 40.8e-3)) < 1e-6);
   std::ostringstream os;
   os << *t.igc;
-  BOOST_CHECK(os.str().find("IpiImageGroundConnection") != std::string::npos);
+  BOOST_CHECK(os.str().contains("IpiImageGroundConnection"));
 }
 
 BOOST_AUTO_TEST_CASE(cf_look_vector)

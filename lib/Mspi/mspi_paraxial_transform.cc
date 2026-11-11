@@ -143,8 +143,8 @@ void MspiParaxialTransform::paraxial_to_real(
   Array<double, 1> cf = c_(index, ra);
   Array<double, 1> df = d_(index, ra);
 
-  AutoDerivative<double> xf = Paraxial_x;
-  AutoDerivative<double> yf = Paraxial_y;
+  const AutoDerivative<double>& xf = Paraxial_x;
+  const AutoDerivative<double>& yf = Paraxial_y;
   AutoDerivative<double> xf2 = xf * xf;
   AutoDerivative<double> xf3 = xf2 * xf;
   AutoDerivative<double> xf4 = xf3 * xf;
@@ -216,7 +216,7 @@ void MspiParaxialTransform::real_to_paraxial(
   Array<double, 1> af = a_(index, ra);
   Array<double, 1> bf = b_(index, ra);
 
-  AutoDerivative<double> xfp = Real_x;
+  const AutoDerivative<double>& xfp = Real_x;
   AutoDerivative<double> yfp;
   if(paraxial_y_mode_ == 1) {
     yfp = 0;

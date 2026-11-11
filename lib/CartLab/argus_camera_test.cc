@@ -75,9 +75,9 @@ BOOST_AUTO_TEST_CASE(pinhole_geometry_and_print)
   BOOST_CHECK_THROW(cam.frame_coordinate(c, 1), Exception);
   std::ostringstream os;
   os << cam;
-  BOOST_CHECK(os.str().find("ArgusCamera:") != std::string::npos);
-  BOOST_CHECK(os.str().find("Focal length:    400 mm") != std::string::npos);
-  BOOST_CHECK(os.str().find("Yaw:             10 deg") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ArgusCamera:"));
+  BOOST_CHECK(os.str().contains("Focal length:    400 mm"));
+  BOOST_CHECK(os.str().contains("Yaw:             10 deg"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

@@ -87,10 +87,9 @@ BOOST_AUTO_TEST_CASE(derivative_version)
   BOOST_CHECK(distance(*pos, *p) < 1e-6);
   std::ostringstream os;
   os << orb;
-  BOOST_CHECK(os.str().find("GroundMspiOrbit") != std::string::npos);
-  BOOST_CHECK(os.str().find("Azimuth:    40 deg") != std::string::npos);
-  BOOST_CHECK(os.str().find("Rotation rate:         1.7 deg/s") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("GroundMspiOrbit"));
+  BOOST_CHECK(os.str().contains("Azimuth:    40 deg"));
+  BOOST_CHECK(os.str().contains("Rotation rate:         1.7 deg/s"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

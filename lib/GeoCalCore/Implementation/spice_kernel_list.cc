@@ -28,7 +28,7 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
   // Check to see if all the kernels are already on the system
   bool need_kernel = false;
   std::vector<std::string> missing_kernel;
-  for(auto f : kernel_list_)
+  for(const auto& f : kernel_list_)
     if(!boost::filesystem::exists(f)) {
       need_kernel = true;
       missing_kernel.push_back(f);
@@ -38,7 +38,7 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
       Exception e("We have kernels not found on the system, but aren't "
                   "downloading from isis web.");
       e << "Need the kernel(s):\n";
-      for(auto f : missing_kernel)
+      for(const auto& f : missing_kernel)
         e << "   " << f << "\n";
       throw e;
     }
@@ -50,7 +50,7 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
     loaded_ = true;
     return;
   }
-  for(auto f : kernel_list_)
+  for(const auto& f : kernel_list_)
     if(!SpiceHelper::kernel_loaded(f))
       SpiceHelper::add_kernel(f);
   loaded_ = true;
@@ -59,6 +59,6 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
 void SpiceKernelList::print(std::ostream& Os) const
 {
   Os << "SpiceKernelList:\n";
-  for(auto f : kernel_list_)
+  for(const auto& f : kernel_list_)
     Os << "   " << f << "\n";
 }

@@ -282,7 +282,7 @@ BOOST_AUTO_TEST_CASE(rpc_coefficients_and_print)
   BOOST_CHECK_THROW(small.set_rpc_coeff(v), Exception);
   std::ostringstream os;
   p.print(os);
-  BOOST_CHECK(os.str().find("Np x:           3") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Np x:           3"));
 }
 
 BOOST_AUTO_TEST_CASE(tre_failures)

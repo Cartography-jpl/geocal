@@ -129,7 +129,7 @@ BOOST_AUTO_TEST_CASE(print_and_accessors)
   BOOST_CHECK(ig.rsm() == this->rsm);
   std::ostringstream os;
   os << ig;
-  BOOST_CHECK(os.str().find("RsmImageGroundConnection") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RsmImageGroundConnection"));
   // No adjustable parameters
   BOOST_CHECK_EQUAL(ig.parameter().rows(), 0);
   BOOST_CHECK_EQUAL(ig.image_coordinate_jac_parm(gp).cols(), 0);

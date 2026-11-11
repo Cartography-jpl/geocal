@@ -170,7 +170,7 @@ HdfFile::read_attribute<std::string>(const std::string& Aname) const
     std::string res;
     a.read(a.getStrType(), res);
     // Fixed length strings may have trailing spaces. Truncate them.
-    size_t t = res.find_last_not_of(" ");
+    size_t t = res.find_last_not_of(' ');
     if(t != std::string::npos)
       res.erase(t + 1);
     // For some reason, HDF sometimes reads past the end. Probably a
@@ -215,7 +215,7 @@ HdfFile::read_attribute<std::vector<std::string>>(
     for(int i = 0; i < nelem; ++i) {
       res[i] = std::string(ptr[i]);
       // Fixed length strings may have trailing spaces. Truncate them.
-      size_t t = res[i].find_last_not_of(" ");
+      size_t t = res[i].find_last_not_of(' ');
       if(t != std::string::npos)
         res[i].erase(t + 1);
     }

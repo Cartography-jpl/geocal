@@ -408,6 +408,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
     BOOST_CHECK_CLOSE(std::acos(dotp / (l1.length() * l2.length())), 0.01,
                       1e-4);
     // Copy constructor
+    // NOLINTNEXTLINE(performance-unnecessary-copy-initialization): tests the copy
     QuaternionOrbitData odc(odq);
     CartesianFixedLookVector l3 = odc.cf_look_vector(sl, false);
     for(int i = 0; i < 3; ++i)
@@ -552,7 +553,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_look_vectors)
   BOOST_CHECK(std::abs(vec_length(vcf) - vec_length(vci)) < 520);
   std::ostringstream os;
   os << *od;
-  BOOST_CHECK(os.str().find("Quaternion Orbit Data") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Quaternion Orbit Data"));
 }
 
 BOOST_AUTO_TEST_CASE(kepler_orbit_physics)
@@ -579,8 +580,8 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_physics)
   // Print
   std::ostringstream os;
   os << orb;
-  BOOST_CHECK(os.str().find("Kepler orbit") != std::string::npos);
-  BOOST_CHECK(os.str().find("Semimajor axis") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Kepler orbit"));
+  BOOST_CHECK(os.str().contains("Semimajor axis"));
   // Orbit data at the end point is allowed, but past it is not
   BOOST_CHECK(orb.orbit_data(t + 10000.0));
   BOOST_CHECK_THROW(orb.orbit_data(t + 10001.0), Exception);

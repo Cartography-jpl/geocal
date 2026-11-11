@@ -71,7 +71,7 @@ BOOST_AUTO_TEST_CASE(tile_iterator)
   BOOST_CHECK(ti.end());
   std::ostringstream os;
   os << ti;
-  BOOST_CHECK(os.str().find("RasterImageTileIterator") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RasterImageTileIterator"));
   // Explicit tile size, bigger than image
   RasterImageTileIterator ti2(im, 100, 100);
   BOOST_CHECK_EQUAL(ti2.number_line(), 7);

@@ -85,7 +85,7 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   BOOST_CHECK_CLOSE(s.read_double(5, 8, 1, 1)(0, 0), 4.0, 1e-8);
   std::ostringstream os;
   os << s;
-  BOOST_CHECK(os.str().find("Number half size: 2") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Number half size: 2"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

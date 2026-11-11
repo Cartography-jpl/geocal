@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(table_properties_and_range)
   BOOST_CHECK(img.raw_data() == rawimg);
   std::ostringstream os;
   os << img;
-  BOOST_CHECK(os.str().find("ContextSqrtDecodeImage") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ContextSqrtDecodeImage"));
   // Data outside of 0-255 is an error
   boost::shared_ptr<RasterImage> bad =
       boost::make_shared<MemoryRasterImage>(2, 3, 10);

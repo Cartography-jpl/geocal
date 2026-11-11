@@ -235,9 +235,9 @@ BOOST_AUTO_TEST_CASE(print_and_serialization_cf)
       new OrbitPiecewiseCorrection(oa, pw(10, 30), pw(-5, 15), pw(2, 4)));
   std::ostringstream os;
   os << *opw;
-  BOOST_CHECK(os.str().find("OrbitPiecewiseCorrection") != std::string::npos);
-  BOOST_CHECK(os.str().find("E correction") != std::string::npos);
-  BOOST_CHECK(os.str().find("U correction") != std::string::npos);
+  BOOST_CHECK(os.str().contains("OrbitPiecewiseCorrection"));
+  BOOST_CHECK(os.str().contains("E correction"));
+  BOOST_CHECK(os.str().contains("U correction"));
   if(!have_serialize_supported())
     return;
   std::string d = serialize_write_string(opw);

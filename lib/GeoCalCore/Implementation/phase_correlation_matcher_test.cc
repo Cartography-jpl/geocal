@@ -153,8 +153,8 @@ BOOST_AUTO_TEST_CASE(parameters)
   BOOST_CHECK_EQUAL(m.search_size(), 32);
   std::ostringstream os;
   os << m;
-  BOOST_CHECK(os.str().find("Template size: 16") != std::string::npos);
-  BOOST_CHECK(os.str().find("Search size:   32") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Template size: 16"));
+  BOOST_CHECK(os.str().contains("Search size:   32"));
   // Without subpixel refinement we get whole pixels and a bigger sigma.
   boost::shared_ptr<MemoryRasterImage> ref =
       shifted_image(test_data_dir(), 0, 0);

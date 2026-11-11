@@ -99,17 +99,13 @@ BOOST_AUTO_TEST_CASE(print_all)
        DcsLookVectorWithDerivative(x, z, z).print_to_string()}};
   for(auto& c : cases) {
     BOOST_CHECK_MESSAGE(c.actual.find(c.text) == 0, c.actual);
-    if(c.actual.find("AutoDerivative") != std::string::npos) {
+    if(c.actual.contains("AutoDerivative")) {
       // The with derivative versions print the value and gradient
-      BOOST_CHECK_MESSAGE(c.actual.find("Value: 2") != std::string::npos,
-                          c.actual);
-      BOOST_CHECK_MESSAGE(c.actual.find("Gradient") != std::string::npos,
-                          c.actual);
+      BOOST_CHECK_MESSAGE(c.actual.contains("Value: 2"), c.actual);
+      BOOST_CHECK_MESSAGE(c.actual.contains("Gradient"), c.actual);
     } else {
-      BOOST_CHECK_MESSAGE(c.actual.find("length: 2 m") != std::string::npos,
-                          c.actual);
-      BOOST_CHECK_MESSAGE(
-          c.actual.find("dir:    (1, 0, 0)") != std::string::npos, c.actual);
+      BOOST_CHECK_MESSAGE(c.actual.contains("length: 2 m"), c.actual);
+      BOOST_CHECK_MESSAGE(c.actual.contains("dir:    (1, 0, 0)"), c.actual);
     }
   }
 }

@@ -159,7 +159,7 @@ void CombineOrbit::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
   Os << "CombineOrbit\n";
-  for(auto i : orb_list_)
+  for(const auto& i : orb_list_)
     opad << *i << "\n";
 }
 

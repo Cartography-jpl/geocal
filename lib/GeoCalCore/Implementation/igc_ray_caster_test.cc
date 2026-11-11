@@ -184,7 +184,7 @@ BOOST_AUTO_TEST_CASE(failure_and_print)
   BOOST_CHECK_EQUAL(rcast.shape(0), 10);
   std::ostringstream os;
   os << rcast;
-  BOOST_CHECK(os.str().find("IgcRayCaster") != std::string::npos);
+  BOOST_CHECK(os.str().contains("IgcRayCaster"));
 }
 
 BOOST_AUTO_TEST_CASE(forward_camera)

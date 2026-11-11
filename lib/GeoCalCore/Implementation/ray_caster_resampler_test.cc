@@ -116,7 +116,7 @@ BOOST_AUTO_TEST_CASE(ray_cast_matches_igc)
               mi->number_x_pixel());
   std::ostringstream os;
   os << rcr;
-  BOOST_CHECK(os.str().find("RayCasterResampler") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RayCasterResampler"));
 }
 
 BOOST_AUTO_TEST_CASE(final_radiance)

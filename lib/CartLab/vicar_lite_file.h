@@ -145,10 +145,7 @@ public:
   /// true. Otherwise return false.
   //-----------------------------------------------------------------------
 
-  bool has_label(const std::string& Lbl) const
-  {
-    return label_.count(Lbl) != 0;
-  }
+  bool has_label(const std::string& Lbl) const { return label_.contains(Lbl); }
 
   //-----------------------------------------------------------------------
   /// Number of bands in file.

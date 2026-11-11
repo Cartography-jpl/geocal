@@ -153,6 +153,7 @@ BOOST_AUTO_TEST_CASE(concurrent_writes_keep_weak_ptr)
   std::vector<int> bad(2, 0);
   {
     std::vector<std::thread> threads;
+    threads.reserve(2);
     for(std::size_t i = 0; i < 2; ++i)
       threads.emplace_back([&, i] {
         for(int rep = 0; rep < 50; ++rep) {

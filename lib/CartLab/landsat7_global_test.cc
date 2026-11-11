@@ -170,10 +170,9 @@ BOOST_AUTO_TEST_CASE(synthetic_print)
                    Landsat7Global::BAND62);
   std::ostringstream os;
   os << f;
-  BOOST_CHECK(os.str().find("Landsat7Global:") != std::string::npos);
-  BOOST_CHECK(os.str().find("BAND62") != std::string::npos);
-  BOOST_CHECK(os.str().find("landsat7_synthetic/band62_VICAR") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("Landsat7Global:"));
+  BOOST_CHECK(os.str().contains("BAND62"));
+  BOOST_CHECK(os.str().contains("landsat7_synthetic/band62_VICAR"));
 }
 
 BOOST_AUTO_TEST_CASE(synthetic_serialization)

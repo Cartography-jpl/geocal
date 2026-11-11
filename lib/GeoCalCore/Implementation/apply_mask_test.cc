@@ -39,8 +39,8 @@ BOOST_AUTO_TEST_CASE(basic)
                         1e-8);
   std::ostringstream os;
   os << am;
-  BOOST_CHECK(os.str().find("ApplyMask") != std::string::npos);
-  BOOST_CHECK(os.str().find("good value: 0") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ApplyMask"));
+  BOOST_CHECK(os.str().contains("good value: 0"));
 }
 
 BOOST_AUTO_TEST_CASE(other_good_value)

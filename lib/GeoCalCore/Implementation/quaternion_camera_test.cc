@@ -349,9 +349,9 @@ BOOST_AUTO_TEST_CASE(accessors_and_setters)
   BOOST_CHECK(cam.sample_direction() == QuaternionCamera::INCREASE_IS_NEGATIVE);
   std::ostringstream os;
   os << cam;
-  BOOST_CHECK(os.str().find("QuaternionCamera") != std::string::npos);
-  BOOST_CHECK(os.str().find("LINE_IS_Y") != std::string::npos);
-  BOOST_CHECK(os.str().find("INCREASE_IS_NEGATIVE") != std::string::npos);
+  BOOST_CHECK(os.str().contains("QuaternionCamera"));
+  BOOST_CHECK(os.str().contains("LINE_IS_Y"));
+  BOOST_CHECK(os.str().contains("INCREASE_IS_NEGATIVE"));
 }
 
 BOOST_AUTO_TEST_CASE(angles_round_trip)

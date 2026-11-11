@@ -115,7 +115,7 @@ public:
   {
     GenericObject& t(*V.get());
     type_index tid(typeid(t));
-    if(swig_type_map.count(tid) != 0)
+    if(swig_type_map.contains(tid))
       return swig_type_map[tid]->is_python_director_check(V);
     return false;
   }
@@ -138,7 +138,7 @@ public:
   {
     GenericObject& t(*V.get());
     type_index tid(typeid(t));
-    if(swig_type_map.count(tid) != 0)
+    if(swig_type_map.contains(tid))
       return swig_type_map[tid]->do_swig_python_director_setup(V);
     return V;
   }
@@ -152,7 +152,7 @@ public:
   {
     GenericObject& t(*V.get());
     type_index tid(typeid(t));
-    if(swig_type_map.count(tid) != 0)
+    if(swig_type_map.contains(tid))
       return swig_type_map[tid]->to_python(V);
     return nullptr;
   }
@@ -166,14 +166,14 @@ public:
                              std::type_info const& id)
   {
     type_index tid(id);
-    if(swig_type_map.count(tid) != 0)
+    if(swig_type_map.contains(tid))
       return swig_type_map[tid]->to_python(V);
     throw std::runtime_error("Unknown type");
   }
   static void* map_to_python(const boost::shared_ptr<GenericObject>& V,
                              const type_index& tid)
   {
-    if(swig_type_map.count(tid) != 0)
+    if(swig_type_map.contains(tid))
       return swig_type_map[tid]->to_python(V);
     throw std::runtime_error("Unknown type");
   }

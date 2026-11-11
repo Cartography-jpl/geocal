@@ -31,6 +31,7 @@ public:
   subset(const std::vector<int>& Index_set) const override
   {
     std::vector<boost::shared_ptr<ImageGroundConnection>> r;
+    r.reserve(Index_set.size());
     for(int i : Index_set)
       r.push_back(v[i]);
     return boost::make_shared<MinimalCollection>(r);

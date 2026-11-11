@@ -119,8 +119,8 @@ BOOST_AUTO_TEST_CASE(print_and_serialization)
   boost::shared_ptr<GroundMaskImage> gm(new GroundMaskImage(img, 0, true));
   std::ostringstream os;
   os << *gm;
-  BOOST_CHECK(os.str().find("Ground Mask image") != std::string::npos);
-  BOOST_CHECK(os.str().find("Outside is masked: true") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Ground Mask image"));
+  BOOST_CHECK(os.str().contains("Outside is masked: true"));
   if(!have_serialize_supported())
     return;
   std::string d = serialize_write_string(gm);

@@ -1690,6 +1690,17 @@ in short:
      (28; `RsmPolynomial`'s fit grid can lose its last row to rounding),
      `std-namespace-modification` (26, the `AutoDerivative` math overloads
      Blitz needs in `std`), `empty-catch` (26).
+   * *Done 2026-11-11:* `readability-container-contains`,
+     `readability-redundant-typename`, `readability-redundant-inline-specifier`
+     and `performance-*` (167 files). clang-tidy's fixes don't reach inside
+     `BOOST_CHECK(...)`, so the ~320 `s.find("...") != std::string::npos`
+     in tests were converted to `contains` by a script working from the
+     finding positions. `performance-unnecessary-copy-initialization`'s fix
+     turned 5 deliberate copies in tests (copy constructor, slicing to the
+     base class) into references, which failed
+     `rsm_indirect_covariance_b`; they are copies again with a NOLINT.
+     *`performance-enum-size` stays off:* a `uint8_t` base type makes
+     `operator<<` print an enum value as a character.
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,

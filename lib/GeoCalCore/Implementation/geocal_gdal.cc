@@ -41,7 +41,7 @@ GdalBase::metadata_list(const std::string& Domain) const
       // Skip value that end in "=", this is metadata with no actual
       // value.
       if(*t.rbegin() != '=')
-        res.push_back(t.substr(0, t.find("=")));
+        res.push_back(t.substr(0, t.find('=')));
     }
   }
   return res;
@@ -286,7 +286,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
   size_t start = 0;
   std::vector<std::string> opt1_str;
   std::vector<char*> opt1;
-  std::string options1 = Allowed_drivers;
+  const std::string& options1 = Allowed_drivers;
   opt1_str.reserve(options1.length() + 1);
   for(size_t i = 0; i < options1.length(); ++i)
     if(options1[i] == ' ') {
@@ -305,7 +305,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
   start = 0;
   std::vector<std::string> opt2_str;
   std::vector<char*> opt2;
-  std::string options2 = Open_options;
+  const std::string& options2 = Open_options;
   opt2_str.reserve(options2.length() + 1);
   for(size_t i = 0; i < options2.length(); ++i)
     if(options2[i] == ' ') {
@@ -324,7 +324,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
   start = 0;
   std::vector<std::string> opt3_str;
   std::vector<char*> opt3;
-  std::string options3 = Sibling_files;
+  const std::string& options3 = Sibling_files;
   opt3_str.reserve(options3.length() + 1);
   for(size_t i = 0; i < options3.length(); ++i)
     if(options3[i] == ' ') {
@@ -474,7 +474,7 @@ GeoCal::gdal_create_dataset(const std::string& Fname,
   std::vector<std::string> opt_str;
   std::vector<char*> opt;
   size_t start = 0;
-  std::string options = Options;
+  const std::string& options = Options;
   opt_str.reserve(options.length() + 1); // Keep c_str() pointers valid
   for(size_t i = 0; i < options.length(); ++i)
     if(options[i] == ' ') {
@@ -533,7 +533,7 @@ GeoCal::gdal_create_copy(const std::string& Fname,
   std::vector<std::string> opt_str;
   std::vector<char*> opt;
   size_t start = 0;
-  std::string options = Options;
+  const std::string& options = Options;
   opt_str.reserve(options.length() + 1); // Keep c_str() pointers valid
   for(size_t i = 0; i < options.length(); ++i)
     if(options[i] == ' ') {

@@ -55,7 +55,7 @@ template<> inline int gdal_data_type<double>()
 
 template<class T> struct Conv {};
 template<> struct Conv<int> {
-  static inline int conv(const char* M)
+  static int conv(const char* M)
   {
     if(M[0] == '(') // Skip leading "("
       return parse_int(M + 1);
@@ -63,7 +63,7 @@ template<> struct Conv<int> {
   }
 };
 template<> struct Conv<double> {
-  static inline double conv(const char* M)
+  static double conv(const char* M)
   {
     if(M[0] == '(') // Skip leading "("
       return parse_double(M + 1);
@@ -71,10 +71,10 @@ template<> struct Conv<double> {
   }
 };
 template<> struct Conv<std::string> {
-  static inline std::string conv(const char* M) { return M; }
+  static std::string conv(const char* M) { return M; }
 };
 template<class T, std::size_t D> struct Conv<boost::array<T, D>> {
-  static inline boost::array<T, D> conv(const char* M)
+  static boost::array<T, D> conv(const char* M)
   {
     std::istringstream is(M);
     boost::array<T, D> res;
@@ -138,7 +138,7 @@ public:
   // one copy of a GDALDataset at a time.
   //-----------------------------------------------------------------------
 
-  inline void close()
+  void close()
   {
     if(!is_closed()) {
       data_set_.reset((GDALDataset*)nullptr);
@@ -149,16 +149,13 @@ public:
   // True if we are already closed.
   //-----------------------------------------------------------------------
 
-  inline bool is_closed() const { return data_set_.get() == nullptr; }
+  bool is_closed() const { return data_set_.get() == nullptr; }
 
   //-----------------------------------------------------------------------
   /// The underlying dataset object.
   //-----------------------------------------------------------------------
 
-  inline const boost::shared_ptr<GDALDataset>& data_set() const
-  {
-    return data_set_;
-  }
+  const boost::shared_ptr<GDALDataset>& data_set() const { return data_set_; }
 
   //-----------------------------------------------------------------------
   /// Flush data to disk
@@ -183,14 +180,14 @@ public:
   /// The underlying GDALRasterBand object.
   //-----------------------------------------------------------------------
 
-  inline GDALRasterBand& raster_band() { return *raster_band_; }
-  inline GDALRasterBand* raster_band_ptr() { return raster_band_; }
+  GDALRasterBand& raster_band() { return *raster_band_; }
+  GDALRasterBand* raster_band_ptr() { return raster_band_; }
 
   //-----------------------------------------------------------------------
   /// The underlying GDALRasterBand object.
   //-----------------------------------------------------------------------
 
-  inline const GDALRasterBand& raster_band() const { return *raster_band_; }
+  const GDALRasterBand& raster_band() const { return *raster_band_; }
 
   //-----------------------------------------------------------------------
   /// Get a list of metadata keys for a given domain.
@@ -245,7 +242,7 @@ public:
   /// Read metadata to determine Rpc.
   //-----------------------------------------------------------------------
 
-  inline Rpc rpc() const
+  Rpc rpc() const
   {
     if(is_closed())
       throw Exception("File has already been closed");
@@ -445,7 +442,7 @@ protected:
   /// data_set_ and call initialize before exiting.
   //-----------------------------------------------------------------------
 
-  inline Gdal() = default;
+  Gdal() = default;
 
   //-----------------------------------------------------------------------
   /// Initialize object. This should only be called after data_set_ has been

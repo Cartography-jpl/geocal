@@ -59,10 +59,7 @@ public:
   //-----------------------------------------------------------------------
   /// True if we have a value for the given keyword.
   //-----------------------------------------------------------------------
-  bool have_key(const std::string& K) const
-  {
-    return key_to_value.count(K) != 0;
-  }
+  bool have_key(const std::string& K) const { return key_to_value.contains(K); }
   virtual void print(std::ostream& Os) const;
 
   void add_file(const std::string& Fname);
@@ -89,7 +86,7 @@ public:
   int number_row() const { return data.rows(); }
   bool has_column(const std::string& Column) const
   {
-    return column_to_index_.count(Column) != 0;
+    return column_to_index_.contains(Column);
   }
   template<class T> T value(int Index, const std::string& Column) const;
   template<class T> std::vector<T> value_column(const std::string& Column) const

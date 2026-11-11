@@ -226,8 +226,7 @@ BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
   GdalRasterImage in("test_out/geocal_gdal_cc.tif");
   Gdal<GByte> g("test_out/geocal_gdal_cc.tif");
   BOOST_CHECK_EQUAL(g.file_names()[0], "test_out/geocal_gdal_cc.tif");
-  BOOST_CHECK(g.print_to_string().find("geocal_gdal_cc.tif") !=
-              std::string::npos);
+  BOOST_CHECK(g.print_to_string().contains("geocal_gdal_cc.tif"));
   BOOST_CHECK_EQUAL(g.linear_unit_name().empty(), false);
   // Wrong template type for the file
   BOOST_CHECK_THROW(Gdal<GInt16>("test_out/geocal_gdal_cc.tif"), Exception);

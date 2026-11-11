@@ -200,7 +200,7 @@ void AirMspiIgcCollection::replace_view_config(
       std::string fname = vtab.value<std::string>(i, "extra_config_file");
       if(fname != "-") {
         if(fname[0] != '/')
-          fname = base_directory + "/" + fname;
+          fname.insert(0, base_directory + "/");
         vc.add_file(fname);
       }
     }

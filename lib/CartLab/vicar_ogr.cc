@@ -72,8 +72,8 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
     size_t iend = 0;
     blitz::Array<double, 1> v(3);
     for(int i = 0; i < 3; ++i) {
-      istart = vs.find_first_not_of(" ", iend);
-      iend = vs.find_first_of(" ", istart);
+      istart = vs.find_first_not_of(' ', iend);
+      iend = vs.find_first_of(' ', istart);
       v(i) = parse_double(vs.substr(istart, iend - istart).c_str());
     }
     g.set_tiftag(GeotiffFile::TIFFTAG_GEOPIXELSCALE, v);
@@ -87,8 +87,8 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
     size_t iend = 0;
     blitz::Array<double, 1> v(6);
     for(int i = 0; i < 6; ++i) {
-      istart = vs.find_first_not_of(" ", iend);
-      iend = vs.find_first_of(" ", istart);
+      istart = vs.find_first_not_of(' ', iend);
+      iend = vs.find_first_of(' ', istart);
       v(i) = parse_double(vs.substr(istart, iend - istart).c_str());
     }
     g.set_tiftag(GeotiffFile::TIFFTAG_GEOTIEPOINTS, v);
@@ -102,8 +102,8 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
     size_t iend = 0;
     blitz::Array<double, 1> v(16);
     for(int i = 0; i < 16; ++i) {
-      istart = vs.find_first_not_of(" ", iend);
-      iend = vs.find_first_of(" ", istart);
+      istart = vs.find_first_not_of(' ', iend);
+      iend = vs.find_first_of(' ', istart);
       v(i) = parse_double(vs.substr(istart, iend - istart).c_str());
     }
     g.set_tiftag(GeotiffFile::TIFFTAG_GEOTRANSMATRIX, v);
@@ -144,7 +144,7 @@ template<class T> MapInfo VicarOgr::from_vicar_template(const T& F)
   vicar_to_gtiff_template(F, f.temp_fname().c_str());
 
   GdalRasterImage gd(f.temp_fname());
-  MapInfo m = gd.map_info();
+  const MapInfo& m = gd.map_info();
 
   //----------------------------------------------------------------
   // The MapInfo returned by gd is correct except that the size is
@@ -224,7 +224,7 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
       GeotiffFile::geocode_t v = g.get_key<GeotiffFile::geocode_t>(t);
       snprintf(buf, bufsize, "%d", v);
       std::string s(buf);
-      s = s + "(" + GeotiffFile::value_name(t, v) + ")";
+      s.append("(").append(GeotiffFile::value_name(t, v)).append(")");
       F.label_set(tag_to_vicar_name[t], s, "GEOTIFF");
     }
   }

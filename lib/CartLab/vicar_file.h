@@ -178,7 +178,7 @@ public:
   bool has_label(const std::string& Lbl, const std::string& Property = "") const
   {
     std::string t = (Property == "" ? Lbl : Property + " " + Lbl);
-    return label_type_.count(t) != 0;
+    return label_type_.contains(t);
   }
 
   //-----------------------------------------------------------------------

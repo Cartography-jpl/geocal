@@ -24,7 +24,7 @@ BOOST_AUTO_TEST_CASE(constant_dem)
       BOOST_CHECK_CLOSE(v(i, j), 123.0, 1e-8);
   std::ostringstream os;
   os << r;
-  BOOST_CHECK(os.str().find("DemToRaster") != std::string::npos);
+  BOOST_CHECK(os.str().contains("DemToRaster"));
 }
 
 namespace {

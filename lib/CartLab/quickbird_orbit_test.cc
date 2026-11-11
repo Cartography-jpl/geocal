@@ -285,11 +285,10 @@ BOOST_AUTO_TEST_CASE(position_at_node_and_print)
   // Printing
   std::ostringstream os;
   os << *orb;
-  BOOST_CHECK(os.str().find("Quickbird orbit, with files:") !=
-              std::string::npos);
-  BOOST_CHECK(os.str().find("Quickbird ephemeris file") != std::string::npos);
-  BOOST_CHECK(os.str().find("Quickbird attitude file") != std::string::npos);
-  BOOST_CHECK(os.str().find("Number points: 2522") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Quickbird orbit, with files:"));
+  BOOST_CHECK(os.str().contains("Quickbird ephemeris file"));
+  BOOST_CHECK(os.str().contains("Quickbird attitude file"));
+  BOOST_CHECK(os.str().contains("Number points: 2522"));
   // Missing files
   BOOST_CHECK_THROW(QuickBirdOrbit(test_data_dir() + "no_such_file.EPH"),
                     std::exception);

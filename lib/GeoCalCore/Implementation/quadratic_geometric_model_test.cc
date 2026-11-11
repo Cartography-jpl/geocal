@@ -59,8 +59,9 @@ BOOST_AUTO_TEST_CASE(linear_fit_recovers_affine)
   BOOST_CHECK_SMALL(m.transformation()(2) - 5.0, 1e-7);
   BOOST_CHECK_SMALL(m.transformation()(7) - 1.1, 1e-8);
   BOOST_CHECK_SMALL(m.transformation()(3), 1e-12);
-  for(ImageCoordinate x : {ImageCoordinate(0, 0), ImageCoordinate(123.4, 56.7),
-                           ImageCoordinate(300, 400)}) {
+  for(const ImageCoordinate& x :
+      {ImageCoordinate(0, 0), ImageCoordinate(123.4, 56.7),
+       ImageCoordinate(300, 400)}) {
     ImageCoordinate y = affine_map(x);
     ImageCoordinate y2 = m.original_image_coordinate(x);
     BOOST_CHECK_SMALL(y.line - y2.line, 1e-6);
@@ -72,7 +73,7 @@ BOOST_AUTO_TEST_CASE(linear_fit_recovers_affine)
   }
   std::ostringstream os;
   os << m;
-  BOOST_CHECK(os.str().find("fit_type: LINEAR") != std::string::npos);
+  BOOST_CHECK(os.str().contains("fit_type: LINEAR"));
 }
 
 BOOST_AUTO_TEST_CASE(quadratic_fit_recovers_quadratic)
@@ -83,8 +84,9 @@ BOOST_AUTO_TEST_CASE(quadratic_fit_recovers_quadratic)
   BOOST_CHECK_SMALL(m.transformation()(4) + 2e-5, 1e-9);
   BOOST_CHECK_SMALL(m.transformation()(5) - 3e-5, 1e-9);
   BOOST_CHECK_SMALL(m.transformation()(9) + 2e-5, 1e-9);
-  for(ImageCoordinate x : {ImageCoordinate(0, 0), ImageCoordinate(123.4, 56.7),
-                           ImageCoordinate(300, 400)}) {
+  for(const ImageCoordinate& x :
+      {ImageCoordinate(0, 0), ImageCoordinate(123.4, 56.7),
+       ImageCoordinate(300, 400)}) {
     ImageCoordinate y = quad_map(x);
     ImageCoordinate y2 = m.original_image_coordinate(x);
     BOOST_CHECK_SMALL(y.line - y2.line, 1e-5);
@@ -107,7 +109,7 @@ BOOST_AUTO_TEST_CASE(magnify_and_observer)
   // (A model constructed with an empty set of tie points aborts in the GSL
   // fit, so start with 3 points.)
   auto tp = boost::make_shared<GeometricTiePoints>();
-  for(ImageCoordinate x :
+  for(const ImageCoordinate& x :
       {ImageCoordinate(0, 0), ImageCoordinate(100, 0), ImageCoordinate(0, 100)})
     tp->add_point(x, affine_map(x));
   QuadraticGeometricModel m(tp, 4, QuadraticGeometricModel::LINEAR, 2.0, 0.5);

@@ -264,8 +264,8 @@ BOOST_AUTO_TEST_CASE(list_accessors)
   BOOST_CHECK_SMALL(*tv[1] - Time::time_pgs(102.0), 1e-8);
   std::ostringstream os;
   os << *orb;
-  BOOST_CHECK(os.str().find("OrbitQuaternionList") != std::string::npos);
-  BOOST_CHECK(os.str().find("Number points: 2") != std::string::npos);
+  BOOST_CHECK(os.str().contains("OrbitQuaternionList"));
+  BOOST_CHECK(os.str().contains("Number points: 2"));
   // Lazy orbit, accessing a point calculates it
   boost::shared_ptr<QuaternionOrbitData> lz =
       orb_lazy->quaternion_orbit_data_i(1);
@@ -446,9 +446,9 @@ BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
     BOOST_CHECK_SMALL(p1[i] - p2[i], 1e-3);
   std::ostringstream os;
   os << orb;
-  BOOST_CHECK(os.str().find("OrbitListCache") != std::string::npos);
-  BOOST_CHECK(os.str().find("Sample: 0") != std::string::npos);
-  BOOST_CHECK(os.str().find("Underlying orbit") != std::string::npos);
+  BOOST_CHECK(os.str().contains("OrbitListCache"));
+  BOOST_CHECK(os.str().contains("Sample: 0"));
+  BOOST_CHECK(os.str().contains("Underlying orbit"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

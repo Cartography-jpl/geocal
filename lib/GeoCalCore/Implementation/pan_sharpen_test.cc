@@ -127,10 +127,9 @@ BOOST_AUTO_TEST_CASE(log_progress)
     std::cout.rdbuf(old);
     throw;
   }
-  BOOST_CHECK(captured.str().find("Calculating statistics on multispectral") !=
-              std::string::npos);
-  BOOST_CHECK(captured.str().find("Calculating statistics on pan") !=
-              std::string::npos);
+  BOOST_CHECK(
+      captured.str().contains("Calculating statistics on multispectral"));
+  BOOST_CHECK(captured.str().contains("Calculating statistics on pan"));
 }
 
 BOOST_AUTO_TEST_CASE(timing)

@@ -312,6 +312,7 @@ std::vector<std::string> RsmAdjustableParameterA::parameter_name() const
   const std::vector<std::string>& fp = full_parameter_name();
   std::vector<std::string> res;
   int nparm = num_parameter();
+  res.reserve(nparm);
   for(int i = 0; i < nparm; ++i)
     res.push_back("");
   for(int i = 0; i < parm_index.rows(); ++i)

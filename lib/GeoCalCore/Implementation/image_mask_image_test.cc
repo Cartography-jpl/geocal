@@ -139,8 +139,8 @@ BOOST_AUTO_TEST_CASE(print)
   ImageMaskImage m(img);
   std::ostringstream os;
   os << m;
-  BOOST_CHECK(os.str().find("Image Mask image") != std::string::npos);
-  BOOST_CHECK(os.str().find("Mask value: 0") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Image Mask image"));
+  BOOST_CHECK(os.str().contains("Mask value: 0"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

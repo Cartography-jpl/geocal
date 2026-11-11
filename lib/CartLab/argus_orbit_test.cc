@@ -52,8 +52,8 @@ BOOST_AUTO_TEST_CASE(orbit_data_details)
   BOOST_CHECK_CLOSE(od0->heading(), 48.587890625, 1e-8);
   std::ostringstream os;
   os << *od0;
-  BOOST_CHECK(os.str().find("ArgusOrbitData:") != std::string::npos);
-  BOOST_CHECK(os.str().find("File:     00010001.JPG") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ArgusOrbitData:"));
+  BOOST_CHECK(os.str().contains("File:     00010001.JPG"));
   std::ostringstream os2;
   os2 << orb;
   BOOST_CHECK(!os2.str().empty());

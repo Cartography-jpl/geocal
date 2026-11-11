@@ -65,7 +65,7 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   BOOST_CHECK(m.underlying_data() == data);
   std::ostringstream os;
   os << m;
-  BOOST_CHECK(os.str().find("magfactor: 3") != std::string::npos);
+  BOOST_CHECK(os.str().contains("magfactor: 3"));
 }
 
 namespace {
@@ -118,8 +118,7 @@ BOOST_AUTO_TEST_CASE(igc_basic)
     BOOST_CHECK_CLOSE(lv.look_vector[i], lv2.look_vector[i], 1e-8);
   std::ostringstream os;
   os << *t.mag;
-  BOOST_CHECK(os.str().find("MagnifyBilinearImageGroundConnection") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("MagnifyBilinearImageGroundConnection"));
   BOOST_CHECK_EQUAL(t.mag->parameter().rows(), 0);
 }
 

@@ -103,11 +103,10 @@ BOOST_AUTO_TEST_CASE(properties_and_print)
   BOOST_CHECK(igc.refraction() == ref);
   std::ostringstream os;
   os << igc;
-  BOOST_CHECK(os.str().find("OrbitDataImageGroundConnection") !=
-              std::string::npos);
-  BOOST_CHECK(os.str().find("My title") != std::string::npos);
-  BOOST_CHECK(os.str().find("No image") != std::string::npos);
-  BOOST_CHECK(os.str().find("No velocity_aberration") != std::string::npos);
+  BOOST_CHECK(os.str().contains("OrbitDataImageGroundConnection"));
+  BOOST_CHECK(os.str().contains("My title"));
+  BOOST_CHECK(os.str().contains("No image"));
+  BOOST_CHECK(os.str().contains("No velocity_aberration"));
   // Not implemented
   BOOST_CHECK_THROW(igc.cf_look_vector_arr(0, 0, 1, 1), Exception);
   // Replace the orbit data with a later one, the ground point changes

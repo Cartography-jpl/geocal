@@ -16,6 +16,11 @@
 # bugprone-easily-swappable-parameters stays off: it flags every function
 # with two adjacent int (line, sample) or string parameters, which is most
 # of the geocal API.
+# performance-*, with these off:
+# performance-unnecessary-value-param changes signatures SWIG sees; it
+# waits for Phase 6 (with modernize-pass-by-value).
+# performance-enum-size stays off: a uint8_t base type makes operator<<
+# print an enum value as a character, for a few bytes saved.
 Checks: >
   -*,
   modernize-use-override,
@@ -30,7 +35,13 @@ Checks: >
   -bugprone-narrowing-conversions,
   -bugprone-throwing-static-initialization,
   -bugprone-integer-division,
-  -bugprone-empty-catch
+  -bugprone-empty-catch,
+  readability-container-contains,
+  readability-redundant-typename,
+  readability-redundant-inline-specifier,
+  performance-*,
+  -performance-unnecessary-value-param,
+  -performance-enum-size
 CheckOptions:
   # GeoCal's swap(Line, Sample) members swap a tile into a cache; they
   # aren't std::swap style functions, which shouldn't throw.

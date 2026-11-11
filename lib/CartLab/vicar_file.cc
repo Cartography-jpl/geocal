@@ -332,6 +332,7 @@ void VicarFile::open_unit()
   if(status != 1)
     throw VicarException(status, "Call to zlpinfo failed");
   std::vector<std::string> prop_list;
+  prop_list.reserve(nprop);
   for(int i = 0; i < nprop; ++i)
     prop_list.push_back(std::string(&buf[static_cast<size_t>(i) * ulen]));
   prop_set_.insert(prop_list.begin(), prop_list.end());
@@ -350,7 +351,7 @@ void VicarFile::open_unit()
       else if(k == "TASK") // End of property section
         prop = "";
       else {
-        k = prop + k;
+        k.insert(0, prop);
         if(f == "INT")
           label_type_[k] = VicarFile::VICAR_INT;
         else if(f == "REAL")

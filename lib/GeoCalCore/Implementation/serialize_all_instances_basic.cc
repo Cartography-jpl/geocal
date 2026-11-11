@@ -364,6 +364,7 @@ void GeoCal::add_serialize_instances_basic(SerializeInstanceTable& t)
       t, "MeasuredTimeTable",
       []() {
         std::vector<Time> tlist;
+        tlist.reserve(5);
         for(int i = 0; i < 5; ++i)
           tlist.push_back(t0() + i * 0.5);
         return boost::make_shared<MeasuredTimeTable>(tlist, 2);

@@ -528,9 +528,8 @@ BOOST_AUTO_TEST_CASE(offset)
   // Printing
   std::ostringstream os;
   os << oi;
-  BOOST_CHECK(os.str().find("OffsetImageGroundConnection") !=
-              std::string::npos);
-  BOOST_CHECK(os.str().find("Line offset:   5") != std::string::npos);
+  BOOST_CHECK(os.str().contains("OffsetImageGroundConnection"));
+  BOOST_CHECK(os.str().contains("Line offset:   5"));
 }
 
 BOOST_AUTO_TEST_CASE(offset_subset)
@@ -622,8 +621,8 @@ BOOST_AUTO_TEST_CASE(igc_copy)
       1e-6);
   std::ostringstream os;
   os << cp2;
-  BOOST_CHECK(os.str().find("ImageGroundConnectionCopy") != std::string::npos);
-  BOOST_CHECK(os.str().find("Title: Other") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ImageGroundConnectionCopy"));
+  BOOST_CHECK(os.str().contains("Title: Other"));
   // With a multiband image the printing includes it
   boost::shared_ptr<RasterImageMultiBand> mb = mb_of(7, 8);
   ImageGroundConnectionCopy cp3(toy, boost::make_shared<SimpleDem>(500.0), img,
@@ -631,7 +630,7 @@ BOOST_AUTO_TEST_CASE(igc_copy)
                                 boost::shared_ptr<GroundMask>());
   std::ostringstream os3;
   os3 << cp3;
-  BOOST_CHECK(os3.str().find("Image multi-band") != std::string::npos);
+  BOOST_CHECK(os3.str().contains("Image multi-band"));
 }
 
 BOOST_AUTO_TEST_CASE(image_coordinate_derivative_orbit_parameters)
@@ -656,6 +655,7 @@ BOOST_AUTO_TEST_CASE(image_coordinate_derivative_orbit_parameters)
   BOOST_CHECK_EQUAL(np, 6);
   std::vector<double> p;
   Array<double, 1> p0 = orb->parameter_subset().copy();
+  p.reserve(np);
   for(int i = 0; i < np; ++i)
     p.push_back(p0(i));
   auto setp = [&orb, np](const std::vector<AutoDerivative<double>>& v) {
@@ -683,6 +683,7 @@ BOOST_AUTO_TEST_CASE(image_coordinate_derivative_orbit_parameters)
   // And the value agrees with image_coordinate. And the Jacobian from
   // image_coordinate_jac_parm is the same one.
   std::vector<AutoDerivative<double>> pv;
+  pv.reserve(np);
   for(int i = 0; i < np; ++i)
     pv.push_back(AutoDerivative<double>(p[i], i, np));
   setp(pv);
@@ -716,7 +717,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   boost::shared_ptr<ImageGroundConnection> cp(
       new ImageGroundConnectionCopy(igc));
   ImageCoordinate ic(0, 700);
-  for(auto i : {oi, cp}) {
+  for(const auto& i : {oi, cp}) {
     std::string d = serialize_write_string(i);
     boost::shared_ptr<ImageGroundConnection> ir =
         serialize_read_string<ImageGroundConnection>(d);

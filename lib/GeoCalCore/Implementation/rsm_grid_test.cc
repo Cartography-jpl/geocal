@@ -335,7 +335,7 @@ BOOST_AUTO_TEST_CASE(misc_accessors)
   BOOST_CHECK_EQUAL(cg->number_fractional_col_digit(), 3);
   std::ostringstream os;
   os << r;
-  BOOST_CHECK(os.str().find("Number x: 40") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Number x: 40"));
 }
 
 BOOST_AUTO_TEST_CASE(tre_details)

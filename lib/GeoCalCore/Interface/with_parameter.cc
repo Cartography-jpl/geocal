@@ -268,7 +268,7 @@ void WithParameterShare::parameter(const blitz::Array<double, 1>& Parm)
 {
   if(obj_list.size() == 0)
     throw Exception("Need to have at least one object in WithParameterShare");
-  for(auto obj : obj_list)
+  for(const auto& obj : obj_list)
     obj->parameter(Parm);
 }
 
@@ -284,7 +284,7 @@ void WithParameterShare::parameter_with_derivative(
 {
   if(obj_list.size() == 0)
     throw Exception("Need to have at least one object in WithParameterShare");
-  for(auto obj : obj_list)
+  for(const auto& obj : obj_list)
     obj->parameter_with_derivative(Parm);
 }
 

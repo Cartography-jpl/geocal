@@ -106,7 +106,7 @@ BOOST_AUTO_TEST_CASE(duplicate_key_and_messages)
     BOOST_FAIL("Expected exception");
   } catch(const Exception& e) {
     std::string m = e.what();
-    BOOST_CHECK(m.find("Duplicate key 'alpha'") != std::string::npos);
+    BOOST_CHECK(m.contains("Duplicate key 'alpha'"));
   }
   // A missing key tells us the files we read
   {
@@ -121,8 +121,8 @@ BOOST_AUTO_TEST_CASE(duplicate_key_and_messages)
     BOOST_FAIL("Expected exception");
   } catch(const Exception& e) {
     std::string m = e.what();
-    BOOST_CHECK(m.find("not found") != std::string::npos);
-    BOOST_CHECK(m.find("config_a.txt") != std::string::npos);
+    BOOST_CHECK(m.contains("not found"));
+    BOOST_CHECK(m.contains("config_a.txt"));
   }
   c.add_file("test_out/config_b.txt");
   BOOST_CHECK(c.have_key("alpha"));
@@ -133,12 +133,11 @@ BOOST_AUTO_TEST_CASE(duplicate_key_and_messages)
     BOOST_FAIL("Expected exception");
   } catch(const Exception& e) {
     std::string m = e.what();
-    BOOST_CHECK(m.find("config_a.txt, test_out/config_b.txt") !=
-                std::string::npos);
+    BOOST_CHECK(m.contains("config_a.txt, test_out/config_b.txt"));
   }
   std::ostringstream os;
   os << c;
-  BOOST_CHECK(os.str().find("MspiConfigFile") != std::string::npos);
+  BOOST_CHECK(os.str().contains("MspiConfigFile"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

@@ -119,16 +119,15 @@ BOOST_AUTO_TEST_CASE(multi_band_constructors)
   BOOST_CHECK_SMALL(ic.sample - 60, 1e-6);
   std::ostringstream os;
   os << igc_mb;
-  BOOST_CHECK(os.str().find("MapInfoImageGroundConnection") !=
-              std::string::npos);
-  BOOST_CHECK(os.str().find("RasterImageMultiBand") != std::string::npos);
+  BOOST_CHECK(os.str().contains("MapInfoImageGroundConnection"));
+  BOOST_CHECK(os.str().contains("RasterImageMultiBand"));
   // Both image and multiband
   MapInfoImageGroundConnection igc_both(img, mb, dem);
   BOOST_CHECK(igc_both.image() == img);
   BOOST_CHECK(igc_both.image_multi_band() == mb);
   std::ostringstream os2;
   os2 << igc_both;
-  BOOST_CHECK(os2.str().find("RasterImage:") != std::string::npos);
+  BOOST_CHECK(os2.str().contains("RasterImage:"));
   BOOST_CHECK_EQUAL(igc_both.title(), "Image");
 }
 

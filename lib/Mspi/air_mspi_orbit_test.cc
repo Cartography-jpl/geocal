@@ -108,8 +108,8 @@ BOOST_AUTO_TEST_CASE(nav_data_interpolate)
   BOOST_CHECK_CLOSE(fabs(w.position.longitude()), 180.0, 1e-4);
   std::ostringstream os;
   os << n1;
-  BOOST_CHECK(os.str().find("Gimbal pos: 1 radians") != std::string::npos);
-  BOOST_CHECK(os.str().find("Ypr rate:") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Gimbal pos: 1 radians"));
+  BOOST_CHECK(os.str().contains("Ypr rate:"));
 }
 
 BOOST_AUTO_TEST_CASE(basic_test)

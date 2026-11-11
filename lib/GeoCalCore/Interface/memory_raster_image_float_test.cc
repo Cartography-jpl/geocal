@@ -28,7 +28,7 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(cim.unchecked_read_double(3, 5), -2.25, 1e-10);
   std::ostringstream os;
   os << im;
-  BOOST_CHECK(os.str().find("4 x 6") != std::string::npos);
+  BOOST_CHECK(os.str().contains("4 x 6"));
 }
 
 BOOST_AUTO_TEST_CASE(map_info_constructor)

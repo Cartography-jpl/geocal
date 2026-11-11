@@ -31,15 +31,14 @@ namespace GeoCal {
 template<unsigned NumElements> class StaticSort {
   // Default less than comparator
   struct LT {
-    template<class A, class B>
-    inline bool operator()(const A& a, const B& b) const
+    template<class A, class B> bool operator()(const A& a, const B& b) const
     {
       return a < b;
     }
   };
 
   template<class A, class C, int I0, int I1> struct Swap {
-    template<class T> inline void s(T& v0, T& v1, C c)
+    template<class T> void s(T& v0, T& v1, C c)
     {
       // Explicitly code out the Min and Max to nudge the compiler
       // to generate branchless code where applicable.
@@ -48,11 +47,11 @@ template<unsigned NumElements> class StaticSort {
       v0 = t;
     }
 
-    inline Swap(A& a, C c) { s(a[I0], a[I1], c); }
+    Swap(A& a, C c) { s(a[I0], a[I1], c); }
   };
 
   template<class A, class C, int I, int J, int X, int Y> struct PB {
-    inline PB(A& a, C c)
+    PB(A& a, C c)
     {
       enum {
         L = X >> 1,
@@ -67,11 +66,11 @@ template<unsigned NumElements> class StaticSort {
   };
 
   template<class A, class C, int I, int J> struct PB<A, C, I, J, 1, 1> {
-    inline PB(A& a, C c) { Swap<A, C, I - 1, J - 1> s(a, c); }
+    PB(A& a, C c) { Swap<A, C, I - 1, J - 1> s(a, c); }
   };
 
   template<class A, class C, int I, int J> struct PB<A, C, I, J, 1, 2> {
-    inline PB(A& a, C c)
+    PB(A& a, C c)
     {
       Swap<A, C, I - 1, J> s0(a, c);
       Swap<A, C, I - 1, J - 1> s1(a, c);
@@ -79,7 +78,7 @@ template<unsigned NumElements> class StaticSort {
   };
 
   template<class A, class C, int I, int J> struct PB<A, C, I, J, 2, 1> {
-    inline PB(A& a, C c)
+    PB(A& a, C c)
     {
       Swap<A, C, I - 1, J - 1> s0(a, c);
       Swap<A, C, I, J - 1> s1(a, c);
@@ -87,7 +86,7 @@ template<unsigned NumElements> class StaticSort {
   };
 
   template<class A, class C, int I, int M, int Stop> struct PS {
-    inline PS(A& a, C c)
+    PS(A& a, C c)
     {
       enum { L = M >> 1, IAddL = I + L, MSubL = M - L };
       PS<A, C, I, L, (L <= 1)> ps0(a, c);
@@ -97,7 +96,7 @@ template<unsigned NumElements> class StaticSort {
   };
 
   template<class A, class C, int I, int M> struct PS<A, C, I, M, 1> {
-    inline PS([[maybe_unused]] A& a, [[maybe_unused]] C c) {}
+    PS([[maybe_unused]] A& a, [[maybe_unused]] C c) {}
   };
 
 public:
@@ -105,7 +104,7 @@ public:
 	 * Sorts the array/container arr.
 	 * \param  arr  The array/container to be sorted.
 	 */
-  template<class Container> inline void operator()(Container& arr) const
+  template<class Container> void operator()(Container& arr) const
   {
     PS<Container, LT, 1, NumElements, (NumElements <= 1)> ps(arr, LT());
   };
@@ -114,7 +113,7 @@ public:
 	 * Sorts the array arr.
 	 * \param  arr  The array to be sorted.
 	 */
-  template<class T> inline void operator()(T* arr) const
+  template<class T> void operator()(T* arr) const
   {
     PS<T*, LT, 1, NumElements, (NumElements <= 1)> ps(arr, LT());
   };
@@ -126,7 +125,7 @@ public:
 	 * \param  lt      The less than comparator.
 	 */
   template<class Container, class Compare>
-  inline void operator()(Container& arr, Compare& lt) const
+  void operator()(Container& arr, Compare& lt) const
   {
     typedef Compare& C;
     PS<Container, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
@@ -138,8 +137,7 @@ public:
 	 * \tparam Compare The less than comparator.
 	 * \param  lt      The less than comparator.
 	 */
-  template<class T, class Compare>
-  inline void operator()(T* arr, Compare& lt) const
+  template<class T, class Compare> void operator()(T* arr, Compare& lt) const
   {
     typedef Compare& C;
     PS<T*, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
@@ -152,7 +150,7 @@ public:
 	 * \param  lt      The less than comparator.
 	 */
   template<class Container, class Compare>
-  inline void operator()(Container& arr, const Compare& lt) const
+  void operator()(Container& arr, const Compare& lt) const
   {
     typedef const Compare& C;
     PS<Container, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
@@ -165,7 +163,7 @@ public:
 	 * \param  lt      The less than comparator.
 	 */
   template<class T, class Compare>
-  inline void operator()(T* arr, const Compare& lt) const
+  void operator()(T* arr, const Compare& lt) const
   {
     typedef const Compare& C;
     PS<T*, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
@@ -182,15 +180,14 @@ public:
 template<unsigned NumElements> class StaticTimSort {
   // Default less than comparator
   struct LT {
-    template<class A, class B>
-    inline bool operator()(const A& a, const B& b) const
+    template<class A, class B> bool operator()(const A& a, const B& b) const
     {
       return a < b;
     }
   };
 
   template<class A, class C> struct Intro {
-    template<class T> static inline void reverse(T _, A& a)
+    template<class T> static void reverse(T _, A& a)
     {
       if(NumElements > 1) {
         unsigned left = 0, right = NumElements - 1;
@@ -202,7 +199,7 @@ template<unsigned NumElements> class StaticTimSort {
       }
     }
 
-    template<class T> static inline bool sorted(T prev, A& a, C c)
+    template<class T> static bool sorted(T prev, A& a, C c)
     {
       if(NumElements < 8)
         return false;
@@ -241,7 +238,7 @@ public:
 	 * Sorts the array/container arr.
 	 * \param  arr  The array/container to be sorted.
 	 */
-  template<class Container> inline void operator()(Container& arr) const
+  template<class Container> void operator()(Container& arr) const
   {
     if(!Intro<Container, LT>::sorted(arr[0], arr, LT()))
       StaticSort<NumElements>()(arr);
@@ -251,7 +248,7 @@ public:
 	 * Sorts the array arr.
 	 * \param  arr  The array to be sorted.
 	 */
-  template<class T> inline void operator()(T* arr) const
+  template<class T> void operator()(T* arr) const
   {
     if(!Intro<T*, LT>::sorted(arr[0], arr, LT()))
       StaticSort<NumElements>()(arr);
@@ -264,7 +261,7 @@ public:
 	 * \param  lt      The less than comparator.
 	 */
   template<class Container, class Compare>
-  inline void operator()(Container& arr, Compare& lt) const
+  void operator()(Container& arr, Compare& lt) const
   {
     typedef Compare& C;
     if(!Intro<Container, C>::sorted(arr[0], arr, lt))
@@ -277,8 +274,7 @@ public:
 	 * \tparam Compare The less than comparator.
 	 * \param  lt      The less than comparator.
 	 */
-  template<class T, class Compare>
-  inline void operator()(T* arr, Compare& lt) const
+  template<class T, class Compare> void operator()(T* arr, Compare& lt) const
   {
     typedef Compare& C;
     if(!Intro<T*, C>::sorted(arr[0], arr, lt))
@@ -292,7 +288,7 @@ public:
 	 * \param  lt      The less than comparator.
 	 */
   template<class Container, class Compare>
-  inline void operator()(Container& arr, const Compare& lt) const
+  void operator()(Container& arr, const Compare& lt) const
   {
     typedef const Compare& C;
     if(!Intro<Container, C>::sorted(arr[0], arr, lt))
@@ -306,7 +302,7 @@ public:
 	 * \param  lt      The less than comparator.
 	 */
   template<class T, class Compare>
-  inline void operator()(T* arr, const Compare& lt) const
+  void operator()(T* arr, const Compare& lt) const
   {
     typedef const Compare& C;
     if(!Intro<T*, C>::sorted(arr[0], arr, lt))

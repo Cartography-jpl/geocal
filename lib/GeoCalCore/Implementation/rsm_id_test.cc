@@ -113,17 +113,14 @@ BOOST_AUTO_TEST_CASE(tre_all_fields)
   // Printing, with and without optional fields
   std::ostringstream os;
   os << *rid;
-  BOOST_CHECK(os.str().find("Image acquisition time:     Not used") !=
-              std::string::npos);
-  BOOST_CHECK(os.str().find("Timing:                    Not used") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("Image acquisition time:     Not used"));
+  BOOST_CHECK(os.str().contains("Timing:                    Not used"));
   rid->timing(boost::make_shared<RsmIdTiming>(2, 3, 0.1, 0.2));
   rid->image_acquistion_time(boost::make_shared<Time>(Time::time_pgs(100.0)));
   std::ostringstream os2;
   os2 << *rid;
-  BOOST_CHECK(os2.str().find("Number row acquired simultaneously: 2") !=
-              std::string::npos);
-  BOOST_CHECK(os2.str().find("Not used") == std::string::npos);
+  BOOST_CHECK(os2.str().contains("Number row acquired simultaneously: 2"));
+  BOOST_CHECK(!os2.str().contains("Not used"));
 }
 
 BOOST_AUTO_TEST_CASE(tre_other_converters)
@@ -241,6 +238,7 @@ BOOST_AUTO_TEST_CASE(tre_string_concurrent)
   const std::string expect_base = rbase->base_tre_string();
   std::atomic<int> nbad(0);
   std::vector<std::thread> threads;
+  threads.reserve(8);
   for(int t = 0; t < 8; ++t)
     threads.emplace_back([&]() {
       try {

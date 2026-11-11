@@ -257,7 +257,7 @@ BOOST_AUTO_TEST_CASE(identifiers_clone_print_tre)
                     1e-6);
   std::ostringstream os;
   os << *r;
-  BOOST_CHECK(os.str().find("Number rows: 2") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Number rows: 2"));
   std::string t = r->tre_string();
   boost::shared_ptr<RsmMultiSection> r2 = RsmMultiSection::read_tre_string(t);
   BOOST_CHECK_EQUAL(r2->image_identifier(), "multi_id");

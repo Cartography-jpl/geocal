@@ -159,19 +159,17 @@ BOOST_AUTO_TEST_CASE(time_table_range_and_print)
                     Exception);
   std::ostringstream os;
   os << tt;
-  BOOST_CHECK(os.str().find("Constant spacing Time Table") !=
-              std::string::npos);
-  BOOST_CHECK(os.str().find("Max line:     100") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Constant spacing Time Table"));
+  BOOST_CHECK(os.str().contains("Max line:     100"));
   ConstantSpacingFrameletTimeTable ft(t, t + 10 * dt, 5, dt);
   std::ostringstream os2;
   os2 << ft;
-  BOOST_CHECK(os2.str().find("Constant spacing framelet Time Table") !=
-              std::string::npos);
-  BOOST_CHECK(os2.str().find("Framelet size: 5") != std::string::npos);
+  BOOST_CHECK(os2.str().contains("Constant spacing framelet Time Table"));
+  BOOST_CHECK(os2.str().contains("Framelet size: 5"));
   MeasuredTimeTable mt(std::vector<Time>({t, t + dt, t + 3 * dt}), 0);
   std::ostringstream os3;
   os3 << mt;
-  BOOST_CHECK(os3.str().find("Measured Time Table") != std::string::npos);
+  BOOST_CHECK(os3.str().contains("Measured Time Table"));
   BOOST_CHECK_THROW(ft.image_coordinate(t + 100 * dt, FrameCoordinate(0, 0)),
                     Exception);
   BOOST_CHECK_THROW(mt.image_coordinate(t + 100 * dt, FrameCoordinate(0, 0)),
@@ -313,6 +311,7 @@ BOOST_AUTO_TEST_CASE(measured_derivative)
   // Irregular spacing, with lines starting at 5
   std::vector<double> off = {0.0, 1.0, 2.5, 3.0, 5.0, 5.5, 8.0};
   std::vector<Time> tlist;
+  tlist.reserve(off.size());
   for(double o : off)
     tlist.push_back(t + o);
   MeasuredTimeTable tt(tlist, 5);
@@ -420,6 +419,7 @@ BOOST_AUTO_TEST_CASE(measured_time_table_range_ends)
 {
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   std::vector<Time> tlist;
+  tlist.reserve(5);
   for(int i = 0; i < 5; ++i)
     tlist.push_back(t + 2.0 * i);
   MeasuredTimeTable tt(tlist, 3);

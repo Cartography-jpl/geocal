@@ -240,6 +240,7 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
     Time tstart = Time::parse_time("1996-07-03T04:13:47.987654Z") + 10;
     boost::shared_ptr<GroundCoordinate> p(new Geodetic(50, 60, 1));
     std::vector<Time> time_tag;
+    time_tag.reserve(3);
     for(int i = 0; i < 3; ++i)
       time_tag.push_back(tstart + i * 5.1);
     return boost::make_shared<GroundMspiIgc>(

@@ -141,10 +141,9 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   BOOST_CHECK_MATRIX_CLOSE_TOL(cam->tinv_m(), v2, 1e-12);
   std::ostringstream os;
   os << *camera(2);
-  BOOST_CHECK(os.str().find("CameraRadialDistortionAndTransform") !=
-              std::string::npos);
-  BOOST_CHECK(os.str().find("Bin mode:         2") != std::string::npos);
-  BOOST_CHECK(os.str().find("Tinv_m") != std::string::npos);
+  BOOST_CHECK(os.str().contains("CameraRadialDistortionAndTransform"));
+  BOOST_CHECK(os.str().contains("Bin mode:         2"));
+  BOOST_CHECK(os.str().contains("Tinv_m"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

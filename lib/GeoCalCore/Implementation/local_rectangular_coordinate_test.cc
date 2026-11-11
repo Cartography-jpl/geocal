@@ -121,8 +121,7 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
   std::streambuf* old = std::cout.rdbuf(os.rdbuf());
   LP::check_rc_assumption(*igc, 0);
   std::cout.rdbuf(old);
-  BOOST_CHECK(os.str().find("dot(Look direction, Sample direction)") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("dot(Look direction, Sample direction)"));
 }
 
 BOOST_AUTO_TEST_CASE(coordinate_conversions)
@@ -151,7 +150,7 @@ BOOST_AUTO_TEST_CASE(coordinate_conversions)
   BOOST_CHECK_THROW(LocalRectangularCoordinate(lp, mars), Exception);
   std::ostringstream os;
   os << lc;
-  BOOST_CHECK(os.str().find("LocalRectangularCoordinate") != std::string::npos);
+  BOOST_CHECK(os.str().contains("LocalRectangularCoordinate"));
   BOOST_CHECK_EQUAL(lc.naif_code(), 399);
 }
 
@@ -244,7 +243,7 @@ BOOST_AUTO_TEST_CASE(local_z_dem)
   BOOST_CHECK_THROW(dem.height_range(p, p, hmin, hmax), Exception);
   std::ostringstream os;
   os << dem;
-  BOOST_CHECK(os.str().find("Local RC Z Dem, Z 50") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Local RC Z Dem, Z 50"));
 }
 
 BOOST_AUTO_TEST_CASE(serialize_coordinate)

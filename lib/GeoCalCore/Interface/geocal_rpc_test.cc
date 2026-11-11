@@ -424,7 +424,7 @@ BOOST_AUTO_TEST_CASE(fit_blunder_detection)
     // the other points
     double maxd = 0;
     for(size_t i = 0; i < gc.size(); ++i)
-      if(!truth.count(i)) {
+      if(!truth.contains(i)) {
         ImageCoordinate icr = r2.image_coordinate(*gc[i]);
         maxd = std::max(maxd, fabs(icr.line - ic[i].line));
         maxd = std::max(maxd, fabs(icr.sample - ic[i].sample));
@@ -442,7 +442,7 @@ BOOST_AUTO_TEST_CASE(fit_blunder_detection)
   BOOST_CHECK(blunder.empty());
   double maxd4 = 0;
   for(size_t i = 0; i < gc.size(); ++i)
-    if(!truth.count(i)) {
+    if(!truth.contains(i)) {
       ImageCoordinate icr = r4.image_coordinate(*gc[i]);
       maxd4 = std::max(maxd4, fabs(icr.line - ic[i].line));
       maxd4 = std::max(maxd4, fabs(icr.sample - ic[i].sample));
@@ -745,10 +745,8 @@ BOOST_AUTO_TEST_CASE(planet_rpc)
   BOOST_CHECK(!dynamic_cast<Geodetic*>(g.get()));
   BOOST_CHECK_SMALL(g->latitude() - gp.latitude(), 1e-3);
   BOOST_CHECK_SMALL(g->longitude() - gp.longitude(), 1e-3);
-  BOOST_CHECK(r.print_to_string().find("Planet:           MARS") !=
-              std::string::npos);
-  BOOST_CHECK(rpc.print_to_string().find("Planet:           EARTH") !=
-              std::string::npos);
+  BOOST_CHECK(r.print_to_string().contains("Planet:           MARS"));
+  BOOST_CHECK(rpc.print_to_string().contains("Planet:           EARTH"));
 }
 
 BOOST_AUTO_TEST_CASE(generate_rpc_masked)

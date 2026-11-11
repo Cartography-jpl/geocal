@@ -66,8 +66,8 @@ BOOST_AUTO_TEST_CASE(synthetic_file)
                     0.01 * (2 * 30.5 + 4 * 0.5), 1e-4);
   std::ostringstream os;
   os << d;
-  BOOST_CHECK(os.str().find("Geoid 96 Datum") != std::string::npos);
-  BOOST_CHECK(os.str().find(fname) != std::string::npos);
+  BOOST_CHECK(os.str().contains("Geoid 96 Datum"));
+  BOOST_CHECK(os.str().contains(fname));
   BOOST_CHECK_THROW(DatumGeoid96("test_out/no_such_geoid.hlf"), VicarException);
   // No file name and no environment variable
   char* old = getenv("AFIDS_VDEV_DATA");

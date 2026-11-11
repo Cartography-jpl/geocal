@@ -196,7 +196,7 @@ RsmIndirectCovarianceB::RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V)
   row_power_.reference(V.row_power_.copy());
   col_power_.reference(V.col_power_.copy());
   parameter_.reference(V.parameter_.copy());
-  for(auto i : V.subgroup())
+  for(const auto& i : V.subgroup())
     add_subgroup(boost::make_shared<RsmBSubgroup>(*i));
   if(V.has_unmodeled_error_covariance())
     ucov_ =
@@ -206,7 +206,7 @@ RsmIndirectCovarianceB::RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V)
 int RsmIndirectCovarianceB::number_original_parameter() const
 {
   int res = 0;
-  for(auto i : subgroup_)
+  for(const auto& i : subgroup_)
     res += i->number_parameter();
   return res;
 }
@@ -226,7 +226,7 @@ void RsmIndirectCovarianceB::print(std::ostream& Os) const
   opad.strict_sync();
   if(has_indirect_error_covariance()) {
     Os << "  Subgroups:\n";
-    for(auto i : subgroup_)
+    for(const auto& i : subgroup_)
       opad << *i;
     opad.strict_sync();
     Os << "  mapping_matrix:\n";

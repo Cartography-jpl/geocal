@@ -51,7 +51,7 @@ public:
   //-----------------------------------------------------------------------
   bool has_row(int Row_number) const
   {
-    return row_to_index.count(Row_number) > 0;
+    return row_to_index.contains(Row_number);
   }
   virtual void print(std::ostream& Os) const;
 

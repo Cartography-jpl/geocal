@@ -227,8 +227,8 @@ BOOST_AUTO_TEST_CASE(misc)
   adj->naif_code(CoordinateConverter::EARTH_NAIF_CODE);
   std::ostringstream os;
   adj->print(os);
-  BOOST_CHECK(os.str().find("Normalization scale") != std::string::npos);
-  BOOST_CHECK(os.str().find("Tri_B") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Normalization scale"));
+  BOOST_CHECK(os.str().contains("Tri_B"));
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

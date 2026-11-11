@@ -132,8 +132,8 @@ BOOST_AUTO_TEST_CASE(options)
   BOOST_CHECK(sim4.avg_factor() >= 0);
   std::ostringstream os;
   os << sim;
-  BOOST_CHECK(os.str().find("IgcSimulated") != std::string::npos);
-  BOOST_CHECK(os.str().find("Read into memory: false") != std::string::npos);
+  BOOST_CHECK(os.str().contains("IgcSimulated"));
+  BOOST_CHECK(os.str().contains("Read into memory: false"));
 }
 
 BOOST_AUTO_TEST_CASE(fill_value_outside)

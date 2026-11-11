@@ -52,8 +52,8 @@ BOOST_AUTO_TEST_CASE(print_test)
              60, 60, 50, 10, 10);
   MemoryDem d(boost::shared_ptr<Datum>(new SimpleDatum()), mi);
   std::string s = d.print_to_string();
-  BOOST_CHECK(s.find("Memory DEM") != std::string::npos);
-  BOOST_CHECK(s.find("Outside Dem is error") != std::string::npos);
+  BOOST_CHECK(s.contains("Memory DEM"));
+  BOOST_CHECK(s.contains("Outside Dem is error"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

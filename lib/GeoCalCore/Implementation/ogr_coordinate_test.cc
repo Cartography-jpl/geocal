@@ -222,12 +222,12 @@ BOOST_AUTO_TEST_CASE(wrapper_creation)
   BOOST_CHECK_SMALL(a.latitude() - b.latitude(), 1e-8);
   BOOST_CHECK_SMALL(a.longitude() - b.longitude(), 1e-8);
   std::string pr = b.to_proj4();
-  BOOST_CHECK(pr.find("+proj=utm") != std::string::npos);
-  BOOST_CHECK(pr.find("+zone=12") != std::string::npos);
+  BOOST_CHECK(pr.contains("+proj=utm"));
+  BOOST_CHECK(pr.contains("+zone=12"));
   BOOST_CHECK(p4->use_traditional_gis_order());
   BOOST_CHECK_EQUAL(p4->naif_code(), Ecr::EARTH_NAIF_CODE);
-  BOOST_CHECK(ep->pretty_wkt().find("UTM zone 12N") != std::string::npos);
-  BOOST_CHECK(ep->wkt().find("UTM zone 12N") != std::string::npos);
+  BOOST_CHECK(ep->pretty_wkt().contains("UTM zone 12N"));
+  BOOST_CHECK(ep->wkt().contains("UTM zone 12N"));
   BOOST_CHECK(!ep->geogcs_name().empty());
   BOOST_CHECK(ep->print_to_string() != "");
   BOOST_CHECK(ep->transform() && ep->inverse_transform());

@@ -157,7 +157,7 @@ BOOST_AUTO_TEST_CASE(ignore_zero)
   BOOST_CHECK_THROW(RasterAveraged(data, 2, 0), Exception);
   std::ostringstream os;
   os << plain;
-  BOOST_CHECK(os.str().find("Number line per pixel: 2") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Number line per pixel: 2"));
 }
 
 BOOST_AUTO_TEST_CASE(multiband_ignore_zero_and_failure)
@@ -179,7 +179,7 @@ BOOST_AUTO_TEST_CASE(multiband_ignore_zero_and_failure)
   BOOST_CHECK_THROW(RasterAveragedMultiBand(mb, 0, 1), Exception);
   std::ostringstream os;
   os << ra;
-  BOOST_CHECK(os.str().find("RasterAverageMultiBand") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RasterAverageMultiBand"));
 }
 
 // The averaged image keeps an RPC. The constructor only divides the line and
@@ -234,7 +234,7 @@ BOOST_AUTO_TEST_CASE(image_mask_averaged)
   BOOST_CHECK(!ma.area_any_masked(3, 0, 3, 5));
   std::ostringstream os;
   os << ma;
-  BOOST_CHECK(os.str().find("ImageMaskAverage") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ImageMaskAverage"));
 }
 
 BOOST_AUTO_TEST_CASE(averaged_igc)
@@ -306,10 +306,8 @@ BOOST_AUTO_TEST_CASE(averaged_igc)
     BOOST_CHECK_EQUAL(aigc.parameter_name().size(), 0u);
     std::ostringstream os;
     os << aigc;
-    BOOST_CHECK(os.str().find("AveragedImageGroundConnection") !=
-                std::string::npos);
-    BOOST_CHECK(os.str().find("Ignore zero:             1") !=
-                std::string::npos);
+    BOOST_CHECK(os.str().contains("AveragedImageGroundConnection"));
+    BOOST_CHECK(os.str().contains("Ignore zero:             1"));
   }
 }
 

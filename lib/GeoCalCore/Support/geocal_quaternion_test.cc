@@ -178,7 +178,7 @@ BOOST_AUTO_TEST_CASE(matrix_conversion_variants)
   qs.push_back(quat_rot_z(Constant::pi));
   qs.push_back(quat_rot("xyz", 0.3, 0.2, 0.1));
   qs.push_back(quat_rot("zyx", 1.0, -2.0, 0.5));
-  for(auto q : qs) {
+  for(const auto& q : qs) {
     Array<double, 2> m = quaternion_to_matrix(q);
     boost::math::quaternion<double> q1 = matrix_to_quaternion(m);
     Array<double, 2> m1 = quaternion_to_matrix(q1);

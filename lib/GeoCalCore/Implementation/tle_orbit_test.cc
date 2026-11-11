@@ -53,7 +53,7 @@ BOOST_AUTO_TEST_CASE(derivative_and_print)
   BOOST_CHECK(sp > 7.5e3 && sp < 7.9e3);
   std::ostringstream os;
   os << orb;
-  BOOST_CHECK(os.str().find("25544") != std::string::npos);
+  BOOST_CHECK(os.str().contains("25544"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

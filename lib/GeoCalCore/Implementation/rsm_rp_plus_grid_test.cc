@@ -177,8 +177,8 @@ BOOST_AUTO_TEST_CASE(identifiers_clone_print_failures)
   BOOST_CHECK(c.get() != r.get());
   std::ostringstream os;
   os << *r;
-  BOOST_CHECK(os.str().find("Rational Polynomial") != std::string::npos);
-  BOOST_CHECK(os.str().find("Grid:") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Rational Polynomial"));
+  BOOST_CHECK(os.str().contains("Grid:"));
   BOOST_CHECK_THROW(r->fit_data(Array<double, 2>(1, 5), 0, 1, 0, 1), Exception);
   // Jacobian is the sum of the pieces, check against finite differences
   double x = gp.longitude(), y = gp.latitude(), z = 1017;

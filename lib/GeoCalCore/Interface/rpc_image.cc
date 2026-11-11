@@ -343,7 +343,7 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
         "----------- ----------\n";
   for(std::vector<boost::shared_ptr<GroundCoordinate>>::size_type i = 0;
       i < reference_image_ground_point().size(); ++i)
-    if(blunder().count(i) == 0) {
+    if(!blunder().contains(i)) {
       ImageCoordinate icref(
           Ref_img.coordinate(*reference_image_ground_point()[i]));
       ImageCoordinate icnew(Ref_img.coordinate(*new_image_ground_point()[i]));
@@ -477,7 +477,7 @@ double RpcImage::fit_fine(const ImageMatcher& Im, double Blunder_threshold,
   std::vector<double> dist_no_blunder;
   double dist_ave = 0;
   for(int i = 0; i < (int)dist.size(); ++i)
-    if(blunder().count(i) == 0) {
+    if(!blunder().contains(i)) {
       dist_no_blunder.push_back(dist[i]);
       dist_ave += dist[i];
     }

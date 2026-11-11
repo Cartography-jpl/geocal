@@ -294,7 +294,7 @@ public:
   /// Data type for index (e.g., int).
   //-----------------------------------------------------------------------
 
-  typedef typename TiledFileBase<D>::index index;
+  typedef TiledFileBase<D>::index index;
 
   //-----------------------------------------------------------------------
   /// Reference type.
@@ -667,7 +667,7 @@ protected:
   /// before they are done with their constructor.
   //-----------------------------------------------------------------------
 
-  inline TiledFile() = default;
+  TiledFile() = default;
 
   //-----------------------------------------------------------------------
   /// Finish initializing the object.
@@ -799,7 +799,7 @@ protected:
                           const boost::array<index, D>& Max_index,
                           const T* V) const = 0;
 private:
-  mutable typename std::vector<Tile<T, D>>::iterator next_swap_;
+  mutable std::vector<Tile<T, D>>::iterator next_swap_;
   ///< Next tile to be swapped.
   mutable std::vector<Tile<T, D>> tile_;
   ///< Tiles

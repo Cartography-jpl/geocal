@@ -198,7 +198,7 @@ void RsmDirectCovarianceA::print(std::ostream& Os) const
     Os << "    Image Identifier " << i << ": " << image_identifier_i(i) << "\n"
        << "    Number parameter " << i << ": " << number_parameter_i(i) << "\n";
   Os << "  Parameter this image:\n";
-  for(auto p : parameter_name())
+  for(const auto& p : parameter_name())
     Os << "    " << p << "\n";
   Os << "  Covariance:\n";
   opad << cov << "\n";
@@ -322,6 +322,7 @@ std::vector<std::string> RsmDirectCovarianceA::parameter_name() const
   const std::vector<std::string>& fp = full_parameter_name();
   std::vector<std::string> res;
   int nparm = num_parameter();
+  res.reserve(nparm);
   for(int i = 0; i < nparm; ++i)
     res.push_back("");
   for(int i = 0; i < parm_index.rows(); ++i)

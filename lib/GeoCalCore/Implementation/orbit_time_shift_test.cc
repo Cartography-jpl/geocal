@@ -142,8 +142,8 @@ BOOST_AUTO_TEST_CASE(print_and_serialization_kepler)
   boost::shared_ptr<OrbitTimeShift> os(new OrbitTimeShift(ok, 77.0));
   std::ostringstream oss;
   oss << *os;
-  BOOST_CHECK(oss.str().find("OrbitTimeShift") != std::string::npos);
-  BOOST_CHECK(oss.str().find("Time shift: 77") != std::string::npos);
+  BOOST_CHECK(oss.str().contains("OrbitTimeShift"));
+  BOOST_CHECK(oss.str().contains("Time shift: 77"));
   if(!have_serialize_supported())
     return;
   std::string d = serialize_write_string(os);

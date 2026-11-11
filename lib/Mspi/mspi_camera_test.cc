@@ -273,9 +273,9 @@ BOOST_AUTO_TEST_CASE(parameters_and_rows)
   // Parameters are yaw, pitch, roll
   std::vector<std::string> names = cam.parameter_name();
   BOOST_CHECK_EQUAL(names.size(), 3u);
-  BOOST_CHECK(names[0].find("Yaw") != std::string::npos);
-  BOOST_CHECK(names[1].find("Pitch") != std::string::npos);
-  BOOST_CHECK(names[2].find("Roll") != std::string::npos);
+  BOOST_CHECK(names[0].contains("Yaw"));
+  BOOST_CHECK(names[1].contains("Pitch"));
+  BOOST_CHECK(names[2].contains("Roll"));
   blitz::Array<double, 1> p = cam.parameter();
   BOOST_CHECK_EQUAL(p.rows(), 3);
   BOOST_CHECK_CLOSE(p(0), cam.yaw(), 1e-10);
@@ -304,8 +304,8 @@ BOOST_AUTO_TEST_CASE(parameters_and_rows)
   BOOST_CHECK_THROW(cam.parameter_mask(badmask), Exception);
   std::ostringstream os;
   os << cam;
-  BOOST_CHECK(os.str().find("MspiCamera") != std::string::npos);
-  BOOST_CHECK(os.str().find("Yaw:       180.1 degrees") != std::string::npos);
+  BOOST_CHECK(os.str().contains("MspiCamera"));
+  BOOST_CHECK(os.str().contains("Yaw:       180.1 degrees"));
   BOOST_CHECK_THROW(MspiCamera("test_out/no_such_camera.config"), Exception);
 }
 

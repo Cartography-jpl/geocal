@@ -85,8 +85,7 @@ public:
   /// value in the map or it doesn't match type
   //-----------------------------------------------------------------------
 
-  template<class T>
-  inline boost::shared_ptr<T> get(const std::string& Key) const
+  template<class T> boost::shared_ptr<T> get(const std::string& Key) const
   {
     return boost::dynamic_pointer_cast<T>(get_generic(Key));
   }

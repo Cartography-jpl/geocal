@@ -589,8 +589,7 @@ BOOST_AUTO_TEST_CASE(no_valid_points)
     Resampler r(xf, yf, mi, nsub, false, -1000.0);
     BOOST_FAIL("Should have thrown an exception");
   } catch(const Exception& e) {
-    BOOST_CHECK(std::string(e.what()).find("no valid coordinates") !=
-                std::string::npos);
+    BOOST_CHECK(std::string(e.what()).contains("no valid coordinates"));
   }
   // Valid points that don't fall in the MapInfo are fine with
   // Exactly_match_mi, empty_resample handles that.
@@ -754,8 +753,7 @@ BOOST_AUTO_TEST_CASE(raster_ctor_fill)
     Resampler r(ximg, yimg, mi, ns_sub, true);
     BOOST_FAIL("Should have thrown an exception");
   } catch(const Exception& e) {
-    BOOST_CHECK(std::string(e.what()).find("Fill_value_threshold") !=
-                std::string::npos);
+    BOOST_CHECK(std::string(e.what()).contains("Fill_value_threshold"));
   }
 }
 
@@ -890,7 +888,7 @@ template<class F> static void check_throw_msg(F f, const std::string& Msg)
     f();
     BOOST_ERROR("Expected an exception with \"" + Msg + "\"");
   } catch(const Exception& e) {
-    if(std::string(e.what()).find(Msg) == std::string::npos)
+    if(!std::string(e.what()).contains(Msg))
       BOOST_ERROR("Exception didn't have \"" + Msg + "\":\n" + e.what());
   }
 }
@@ -1089,7 +1087,7 @@ BOOST_AUTO_TEST_CASE(pole_projected_throws)
       boost::make_shared<OgrWrapper>(albers_wkt));
   auto merc =
       boost::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3857));
-  for(auto conv :
+  for(const auto& conv :
       std::vector<boost::shared_ptr<CoordinateConverter>>{albers, merc}) {
     MapInfo m(conv, -1e7, 1e7, 1e7, -1e7, 1000, 1000);
     to_map(m, lat, lon, local_x, local_y);

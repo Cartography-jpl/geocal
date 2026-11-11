@@ -105,8 +105,8 @@ BOOST_AUTO_TEST_CASE(hand_calculation)
   BOOST_CHECK_THROW(p.paraxial_to_real(6, ax, ay, a1, a2), Exception);
   std::ostringstream os;
   os << p;
-  BOOST_CHECK(os.str().find("MspiParaxialTransform") != std::string::npos);
-  BOOST_CHECK(os.str().find("paraxial1.config") != std::string::npos);
+  BOOST_CHECK(os.str().contains("MspiParaxialTransform"));
+  BOOST_CHECK(os.str().contains("paraxial1.config"));
   p.file_name("other");
   BOOST_CHECK_EQUAL(p.file_name(), "other");
 }

@@ -96,7 +96,7 @@ BOOST_AUTO_TEST_CASE(igc_match_points)
   BOOST_CHECK_CLOSE(dm.max_distance(), 5.0, 1e-8);
   std::ostringstream os;
   os << dm;
-  BOOST_CHECK(os.str().find("DemMatch") != std::string::npos);
+  BOOST_CHECK(os.str().contains("DemMatch"));
   // 3 x 3 grid of points around the middle of the image
   blitz::Array<double, 2> res =
       dm.surface_point(900, 900, 1200, 1200, 100, 100);

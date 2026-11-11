@@ -392,11 +392,11 @@ BOOST_AUTO_TEST_CASE(pos_csephb_cf_and_constructors)
   // Print
   std::ostringstream os;
   os << pi << pf;
-  BOOST_CHECK(os.str().find("Nearest Neighbor") != std::string::npos);
-  BOOST_CHECK(os.str().find("Refined") != std::string::npos);
-  BOOST_CHECK(os.str().find("Suspect") != std::string::npos);
-  BOOST_CHECK(os.str().find("Lagrange order:     5") != std::string::npos);
-  BOOST_CHECK(os.str().find("Predicted") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Nearest Neighbor"));
+  BOOST_CHECK(os.str().contains("Refined"));
+  BOOST_CHECK(os.str().contains("Suspect"));
+  BOOST_CHECK(os.str().contains("Lagrange order:     5"));
+  BOOST_CHECK(os.str().contains("Predicted"));
   // min_time_split
   std::string dm, tm;
   pi.min_time_split(dm, tm);
@@ -530,10 +530,10 @@ BOOST_AUTO_TEST_CASE(att_csattb_cf_and_options)
   BOOST_CHECK_EQUAL(ai.id(), "Att id");
   std::ostringstream os;
   os << ai << ac;
-  BOOST_CHECK(os.str().find("Nearest Neighbor") != std::string::npos);
-  BOOST_CHECK(os.str().find("Refined") != std::string::npos);
-  BOOST_CHECK(os.str().find("Suspect") != std::string::npos);
-  BOOST_CHECK(os.str().find("Lagrange order:     7") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Nearest Neighbor"));
+  BOOST_CHECK(os.str().contains("Refined"));
+  BOOST_CHECK(os.str().contains("Suspect"));
+  BOOST_CHECK(os.str().contains("Lagrange order:     7"));
   std::string dm, tm;
   ai.min_time_split(dm, tm);
   BOOST_CHECK_EQUAL(dm, "19980630");
@@ -641,10 +641,10 @@ BOOST_AUTO_TEST_CASE(orbit_des_options)
   }
   std::ostringstream os;
   os << orb;
-  BOOST_CHECK(os.str().find("OrbitDes") != std::string::npos);
-  BOOST_CHECK(os.str().find("naif_code") != std::string::npos);
-  BOOST_CHECK(os.str().find("PosCsephb") != std::string::npos);
-  BOOST_CHECK(os.str().find("AttCsattb") != std::string::npos);
+  BOOST_CHECK(os.str().contains("OrbitDes"));
+  BOOST_CHECK(os.str().contains("naif_code"));
+  BOOST_CHECK(os.str().contains("PosCsephb"));
+  BOOST_CHECK(os.str().contains("AttCsattb"));
   orb.naif_code(499);
   BOOST_CHECK_EQUAL(orb.naif_code(), 499);
 }

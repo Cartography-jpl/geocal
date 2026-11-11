@@ -76,7 +76,7 @@ BOOST_AUTO_TEST_CASE(synthetic_dem_types)
     BOOST_CHECK_EQUAL(d.band_id(), 1);
     BOOST_CHECK_EQUAL(d.file_name(), fname);
     BOOST_CHECK_EQUAL(d.map_info().number_x_pixel(), 50);
-    BOOST_CHECK(d.print_to_string().find("GDAL Dem:") != std::string::npos);
+    BOOST_CHECK(d.print_to_string().contains("GDAL Dem:"));
     // Outside the DEM, no error: height is 0 above the datum
     Geodetic gout(10, 10, 0);
     BOOST_CHECK_SMALL(d.height_reference_surface(gout), 1e-8);

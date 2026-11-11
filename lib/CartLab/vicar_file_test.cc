@@ -295,7 +295,7 @@ BOOST_AUTO_TEST_CASE(update_labels)
   BOOST_CHECK(in.type() == VicarFile::VICAR_BYTE);
   std::ostringstream os;
   os << in;
-  BOOST_CHECK(os.str().find("Number sample: 5") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Number sample: 5"));
 }
 
 BOOST_AUTO_TEST_CASE(types)
@@ -410,7 +410,7 @@ BOOST_AUTO_TEST_CASE(compression_and_errors)
       {VicarFile::NONE, "NONE"},
       {VicarFile::BASIC, "BASIC"},
       {VicarFile::BASIC2, "BASIC2"}};
-  for(auto c : ctypes) {
+  for(const auto& c : ctypes) {
     std::string fa = "test_out/vicar_comp_a_" + c.second + ".img";
     std::string fb = "test_out/vicar_comp_b_" + c.second + ".img";
     {

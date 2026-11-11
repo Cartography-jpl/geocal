@@ -73,7 +73,7 @@ protected:
 private:
   typedef std::map<Time, boost::math::quaternion<double>> time_attmap;
   time_attmap att_map;
-  typedef typename std::pair<PositionType, boost::array<double, 3>> posvel;
+  typedef std::pair<PositionType, boost::array<double, 3>> posvel;
   typedef std::map<Time, posvel> time_posmap;
   time_posmap pos_map;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();

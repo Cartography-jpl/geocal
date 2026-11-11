@@ -82,7 +82,7 @@ BOOST_AUTO_TEST_CASE(keys_round_trip)
   typedef blitz::Array<double, 1> arr1;
   BOOST_CHECK_THROW(r.get_tiftag<arr1>(GeotiffFile::TIFFTAG_GEOTRANSMATRIX),
                     Exception);
-  BOOST_CHECK(r.print_to_string().find(fname) != std::string::npos);
+  BOOST_CHECK(r.print_to_string().contains(fname));
   // The result is a valid GeoTIFF for GDAL
   GdalRasterImage g(fname);
   BOOST_CHECK(g.has_map_info());

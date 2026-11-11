@@ -116,8 +116,8 @@ BOOST_AUTO_TEST_CASE(radiance_matches_ground)
   BOOST_CHECK_EQUAL(rcast3.number_integration_step(), 2);
   // Print contains the parameters
   std::string s = rcast.print_to_string();
-  BOOST_CHECK(s.find("IgcSimulatedRayCaster") != std::string::npos);
-  BOOST_CHECK(s.find("Fill value:") != std::string::npos);
+  BOOST_CHECK(s.contains("IgcSimulatedRayCaster"));
+  BOOST_CHECK(s.contains("Fill value:"));
 }
 
 BOOST_AUTO_TEST_CASE(fill_value_outside_image)

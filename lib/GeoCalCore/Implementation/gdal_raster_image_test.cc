@@ -835,14 +835,14 @@ BOOST_FIXTURE_TEST_CASE(print_and_serialize_files, RpcFixture)
   write_three_band_file("test_out/gdal_3band.tif");
   GdalRasterImage in("test_out/gdal_mapinfo.tif");
   std::string s = in.print_to_string();
-  BOOST_CHECK(s.find("GDAL Raster Image:") != std::string::npos);
-  BOOST_CHECK(s.find("Number line:   20") != std::string::npos);
-  BOOST_CHECK(s.find("Map Info:") != std::string::npos);
-  BOOST_CHECK(s.find("RPC:           None") != std::string::npos);
+  BOOST_CHECK(s.contains("GDAL Raster Image:"));
+  BOOST_CHECK(s.contains("Number line:   20"));
+  BOOST_CHECK(s.contains("Map Info:"));
+  BOOST_CHECK(s.contains("RPC:           None"));
   GdalRasterImage in2("test_out/gdal_rpc_rt.tif");
   s = in2.print_to_string();
-  BOOST_CHECK(s.find("Map Info:      None") != std::string::npos);
-  BOOST_CHECK(s.find("RPC:           \n") != std::string::npos);
+  BOOST_CHECK(s.contains("Map Info:      None"));
+  BOOST_CHECK(s.contains("RPC:           \n"));
   if(!have_serialize_supported())
     return;
   // Serialization of a file in the output directory with data and

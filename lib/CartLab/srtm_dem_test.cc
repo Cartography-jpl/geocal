@@ -318,8 +318,8 @@ BOOST_AUTO_TEST_CASE(synthetic_print)
             boost::shared_ptr<Datum>(new SimpleDatum(10.0)));
   std::ostringstream os;
   os << d;
-  BOOST_CHECK(os.str().find("SRTM DEM:") != std::string::npos);
-  BOOST_CHECK(os.str().find("Outside Dem is error: 1") != std::string::npos);
+  BOOST_CHECK(os.str().contains("SRTM DEM:"));
+  BOOST_CHECK(os.str().contains("Outside Dem is error: 1"));
 }
 
 BOOST_AUTO_TEST_CASE(synthetic_serialization)

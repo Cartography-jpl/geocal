@@ -196,8 +196,8 @@ BOOST_AUTO_TEST_CASE(resize_and_copy)
   // Print
   std::ostringstream os;
   os << g;
-  BOOST_CHECK(os.str().find("ArrayAd") != std::string::npos);
-  BOOST_CHECK(os.str().find("Jacobian") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ArrayAd"));
+  BOOST_CHECK(os.str().contains("Jacobian"));
 }
 
 BOOST_AUTO_TEST_CASE(element_access)

@@ -415,8 +415,8 @@ BOOST_AUTO_TEST_CASE(construct_and_compare)
   // print
   std::ostringstream os;
   os << x;
-  BOOST_CHECK(os.str().find("AutoDerivative") != std::string::npos);
-  BOOST_CHECK(os.str().find("Value: 3") != std::string::npos);
+  BOOST_CHECK(os.str().contains("AutoDerivative"));
+  BOOST_CHECK(os.str().contains("Value: 3"));
 }
 
 BOOST_AUTO_TEST_CASE(auto_derivative_ref)

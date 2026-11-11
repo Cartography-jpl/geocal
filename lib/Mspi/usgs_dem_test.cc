@@ -55,16 +55,16 @@ BOOST_AUTO_TEST_CASE(usgs_dem_print_and_outside)
   UsgsDem d(test_data_dir() + "usgs_dem", false, datum);
   std::ostringstream os;
   os << d;
-  BOOST_CHECK(os.str().find("USGS DEM:") != std::string::npos);
-  BOOST_CHECK(os.str().find("usgs_dem") != std::string::npos);
-  BOOST_CHECK(os.str().find("Outside Dem is error: 0") != std::string::npos);
+  BOOST_CHECK(os.str().contains("USGS DEM:"));
+  BOOST_CHECK(os.str().contains("usgs_dem"));
+  BOOST_CHECK(os.str().contains("Outside Dem is error: 0"));
   // Outside the data we have, the height is 0
   BOOST_CHECK_SMALL(d.height_reference_surface(Geodetic(10.5, 20.5)), 1e-8);
   // Unless we ask for an error
   UsgsDem d2(test_data_dir() + "usgs_dem", true, datum);
   std::ostringstream os2;
   os2 << d2;
-  BOOST_CHECK(os2.str().find("Outside Dem is error: 1") != std::string::npos);
+  BOOST_CHECK(os2.str().contains("Outside Dem is error: 1"));
   BOOST_CHECK_THROW(d2.height_reference_surface(Geodetic(10.5, 20.5)),
                     Exception);
   BOOST_CHECK_CLOSE(d2.height_reference_surface(Geodetic(43.5, -68.5)), 10.0,

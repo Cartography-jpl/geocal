@@ -233,7 +233,7 @@ BOOST_AUTO_TEST_CASE(matches_igc_image_coordinate)
   BOOST_CHECK(noutside > 100);
   std::ostringstream os;
   mp.print(os);
-  BOOST_CHECK(os.str().find("IgcMapProjected") != std::string::npos);
+  BOOST_CHECK(os.str().contains("IgcMapProjected"));
 }
 
 BOOST_AUTO_TEST_CASE(grid_spacing_and_not_in_memory)
@@ -334,7 +334,7 @@ BOOST_AUTO_TEST_CASE(multi_band)
   BOOST_CHECK(n > 100);
   std::ostringstream os;
   mpm.print(os);
-  BOOST_CHECK(os.str().find("IgcMapProjectedMultiBand") != std::string::npos);
+  BOOST_CHECK(os.str().contains("IgcMapProjectedMultiBand"));
   // Grid version
   IgcMapProjectedMultiBand mpm_grid(*mi, igc_mb, 7, 1, true, -1, -1, -5.0);
   blitz::Array<double, 3> dg = mpm_grid.read_double(0, 0, nmap, nmap);

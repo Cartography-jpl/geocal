@@ -301,8 +301,9 @@ BOOST_AUTO_TEST_CASE(sensor_s_from_quaternion_camera_both_orientations)
     BOOST_CHECK(max_line_diff < 1e-2);
     BOOST_CHECK(max_sample_diff < 1e-2);
     // Extended (outside the real detector) in sample; GLAS only defines line 0
-    for(FrameCoordinate fc : {FrameCoordinate(0, 100), FrameCoordinate(0, -20),
-                              FrameCoordinate(0, 300)}) {
+    for(const FrameCoordinate& fc :
+        {FrameCoordinate(0, 100), FrameCoordinate(0, -20),
+         FrameCoordinate(0, 300)}) {
       FrameCoordinate fc2 = cam.frame_coordinate(qcam.sc_look_vector(fc, 0), 0);
       BOOST_CHECK_SMALL(fc2.line - fc.line, 1e-2);
       BOOST_CHECK_SMALL(fc2.sample - fc.sample, 1e-2);
@@ -453,8 +454,8 @@ BOOST_AUTO_TEST_CASE(misc_accessors_and_failures)
   BOOST_CHECK_THROW(cam.frame_coordinate(ScLookVector(0, 0, 1), 1), Exception);
   std::ostringstream os;
   os << cam;
-  BOOST_CHECK(os.str().find("GlasGfmCamera") != std::string::npos);
-  BOOST_CHECK(os.str().find("Focal length:      2") != std::string::npos);
+  BOOST_CHECK(os.str().contains("GlasGfmCamera"));
+  BOOST_CHECK(os.str().contains("Focal length:      2"));
   // Frame to spacecraft rotation, round trip
   boost::math::quaternion<double> q(0.9, 0.1, 0.2, 0.3);
   q /= abs(q);

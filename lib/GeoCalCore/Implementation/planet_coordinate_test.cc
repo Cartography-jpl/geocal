@@ -172,8 +172,8 @@ BOOST_AUTO_TEST_CASE(surface_intersect_hand_calculation)
   BOOST_CHECK_EQUAL(pi->naif_code(), nc);
   std::ostringstream os;
   os << above << " " << ai;
-  BOOST_CHECK(os.str().find("MARS Fixed") != std::string::npos);
-  BOOST_CHECK(os.str().find("MARS Inertial") != std::string::npos);
+  BOOST_CHECK(os.str().contains("MARS Fixed"));
+  BOOST_CHECK(os.str().contains("MARS Inertial"));
 }
 
 BOOST_AUTO_TEST_CASE(planetocentric_checks)
@@ -195,8 +195,9 @@ BOOST_AUTO_TEST_CASE(planetocentric_checks)
   BOOST_CHECK_CLOSE(pole.planet_radius(), PlanetConstant::b(nc), 1e-9);
   std::ostringstream os;
   os << e;
-  BOOST_CHECK(os.str().find("MARS Planetocentric") != std::string::npos);
+  BOOST_CHECK(os.str().contains("MARS Planetocentric"));
   // Copy construction from another Planetocentric keeps values
+  // NOLINTNEXTLINE(performance-unnecessary-copy-initialization): tests the copy
   Planetocentric e2(e);
   BOOST_CHECK_CLOSE(e2.height_reference_surface(), 100, 1e-9);
   // Converter to Planetocentric from a PlanetFixed at a known place
@@ -232,8 +233,7 @@ BOOST_AUTO_TEST_CASE(planetocentric_converter)
   BOOST_CHECK_THROW(conv.convert_to_coordinate(moon, x, y, h), Exception);
   std::ostringstream os;
   os << conv;
-  BOOST_CHECK(os.str().find("MARSPlanetocentric Converter") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("MARSPlanetocentric Converter"));
 }
 
 BOOST_AUTO_TEST_CASE(planet_simple_dem)
@@ -272,8 +272,8 @@ BOOST_AUTO_TEST_CASE(planet_simple_dem)
   BOOST_CHECK_THROW(dem.height_range(p, earth, hmin, hmax), Exception);
   std::ostringstream os;
   os << dem;
-  BOOST_CHECK(os.str().find("Planet Simple Dem") != std::string::npos);
-  BOOST_CHECK(os.str().find("MARS") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Planet Simple Dem"));
+  BOOST_CHECK(os.str().contains("MARS"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization_mars_fixed)

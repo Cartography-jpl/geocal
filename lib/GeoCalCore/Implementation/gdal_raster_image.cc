@@ -624,6 +624,7 @@ do_read_all(const GdalRasterImage& d)
   if(status == CE_Failure)
     throw Exception("RasterIO failed");
   std::vector<boost::shared_ptr<RasterImage>> res;
+  res.reserve(n);
   for(int i = 0; i < n; ++i)
     res.push_back(boost::shared_ptr<RasterImage>(new MemoryRasterImageRef<T>(
         buf, i * d.number_line() * d.number_sample(), d.number_line(),

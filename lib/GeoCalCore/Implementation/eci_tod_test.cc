@@ -172,7 +172,7 @@ BOOST_AUTO_TEST_CASE(surface_intersect_hand_calculation)
   BOOST_CHECK_SMALL(p->position[1], 1e-6);
   std::ostringstream os;
   os << eq;
-  BOOST_CHECK(os.str().find("EciTod") != std::string::npos);
+  BOOST_CHECK(os.str().contains("EciTod"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

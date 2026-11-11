@@ -122,6 +122,7 @@ BOOST_AUTO_TEST_CASE(tre_round_trip_values)
     // Same size when written again
     BOOST_CHECK_EQUAL(cov2->tre_string().size(), cov->tre_string().size());
     // Copy constructor makes an independent copy
+    // NOLINTNEXTLINE(performance-unnecessary-copy-initialization): tests the copy
     RsmIndirectCovarianceB cov3(*cov);
     BOOST_CHECK_MATRIX_CLOSE(cov3.mapping_matrix(), cov->mapping_matrix());
     BOOST_CHECK_EQUAL(cov3.subgroup().size(), 2u);
@@ -142,13 +143,13 @@ BOOST_AUTO_TEST_CASE(tre_round_trip_values)
     // Printing
     std::ostringstream os;
     cov->print(os);
-    BOOST_CHECK(os.str().find("Subgroups:") != std::string::npos);
-    BOOST_CHECK(os.str().find("mapping_matrix") != std::string::npos);
-    BOOST_CHECK(os.str().find("Unmodeled covariance:") != std::string::npos);
+    BOOST_CHECK(os.str().contains("Subgroups:"));
+    BOOST_CHECK(os.str().contains("mapping_matrix"));
+    BOOST_CHECK(os.str().contains("Unmodeled covariance:"));
     std::ostringstream os2;
     os2 << cov->subgroup_i(0) << *cov->unmodeled_covariance();
-    BOOST_CHECK(os2.str().find("RsmBSubgroup") != std::string::npos);
-    BOOST_CHECK(os2.str().find("RsmBUnmodeledCovariance") != std::string::npos);
+    BOOST_CHECK(os2.str().contains("RsmBSubgroup"));
+    BOOST_CHECK(os2.str().contains("RsmBUnmodeledCovariance"));
   }
 }
 
@@ -163,12 +164,11 @@ BOOST_AUTO_TEST_CASE(optional_pieces)
   BOOST_CHECK(only_u.has_unmodeled_error_covariance());
   std::ostringstream os;
   only_u.print(os);
-  BOOST_CHECK(os.str().find("Subgroups: None") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Subgroups: None"));
   RsmIndirectCovarianceB none(*igc, -100, 100, *r0.rsm_id(), "t");
   std::ostringstream os2;
   none.print(os2);
-  BOOST_CHECK(os2.str().find("Unmodeled covariance: None") !=
-              std::string::npos);
+  BOOST_CHECK(os2.str().contains("Unmodeled covariance: None"));
   auto cov2 = RsmIndirectCovarianceB::read_tre_string(cov->tre_string());
   cov2->unmodeled_covariance(boost::shared_ptr<RsmBUnmodeledCovariance>());
   BOOST_CHECK(!cov2->has_unmodeled_error_covariance());

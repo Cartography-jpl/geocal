@@ -70,7 +70,7 @@ BOOST_AUTO_TEST_CASE(surface_intersect_and_print)
   BOOST_CHECK_CLOSE(p->position[0], Constant::wgs84_a + 100, 1e-9);
   std::ostringstream os;
   os << eq;
-  BOOST_CHECK(os.str().find("EciTodBurl") != std::string::npos);
+  BOOST_CHECK(os.str().contains("EciTodBurl"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

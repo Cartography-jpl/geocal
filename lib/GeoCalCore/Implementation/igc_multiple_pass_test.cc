@@ -155,7 +155,7 @@ BOOST_AUTO_TEST_CASE(stacking_of_images)
   BOOST_CHECK_THROW(empty.image_ground_connection(0), Exception);
   std::ostringstream os;
   os << mp;
-  BOOST_CHECK(os.str().find("IgcMultiplePass") != std::string::npos);
+  BOOST_CHECK(os.str().contains("IgcMultiplePass"));
   // Print gets called for each of the 3 collections
   size_t n = 0, pos = 0;
   while((pos = os.str().find("IgcCollection:", pos)) != std::string::npos) {
@@ -208,7 +208,7 @@ BOOST_AUTO_TEST_CASE(igc_array)
   BOOST_CHECK_THROW(col2->subset({3}), Exception);
   std::ostringstream os;
   os << *col2;
-  BOOST_CHECK(os.str().find("IgcArray") != std::string::npos);
+  BOOST_CHECK(os.str().contains("IgcArray"));
   // Serialization keeps the order and the flag
   if(!have_serialize_supported())
     return;

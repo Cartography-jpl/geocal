@@ -151,8 +151,7 @@ BOOST_AUTO_TEST_CASE(read_write_variants)
   BOOST_CHECK_EQUAL((*ri)(0, 0), 1234);
   std::ostringstream os;
   os << im;
-  BOOST_CHECK(os.str().find("SubRasterImage from (1, 2) to (3, 5)") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("SubRasterImage from (1, 2) to (3, 5)"));
 }
 
 BOOST_AUTO_TEST_CASE(map_info_and_rpc_subset)

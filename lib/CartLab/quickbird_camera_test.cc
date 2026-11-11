@@ -56,8 +56,7 @@ BOOST_AUTO_TEST_CASE(print_and_with_derivative)
   QuickBirdCamera c;
   std::ostringstream os;
   os << c;
-  BOOST_CHECK(os.str().find("QuickBird Panchromatic camera model") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("QuickBird Panchromatic camera model"));
   // Version with derivative agrees with the plain one, and is a round trip
   FrameCoordinate f1(0, 1000.5);
   ScLookVector sl = c.sc_look_vector(f1, 0);

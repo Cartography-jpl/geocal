@@ -126,10 +126,9 @@ public:
   /// this class.
   //-----------------------------------------------------------------------
 
-  MemoryRasterImageRef(
-      const typename boost::shared_ptr<std::vector<T>>& Raw_data,
-      typename std::vector<T>::size_type Offset, int Number_line,
-      int Number_sample)
+  MemoryRasterImageRef(const boost::shared_ptr<std::vector<T>>& Raw_data,
+                       std::vector<T>::size_type Offset, int Number_line,
+                       int Number_sample)
     : RasterImageVariable(Number_line, Number_sample),
       data_(&(*Raw_data)[Offset], boost::extents[Number_line][Number_sample]),
       raw_data_(Raw_data)

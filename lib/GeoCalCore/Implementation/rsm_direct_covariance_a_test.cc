@@ -132,8 +132,8 @@ BOOST_AUTO_TEST_CASE(tre_round_trip)
   // Printing
   std::ostringstream os;
   os << c;
-  BOOST_CHECK(os.str().find("Number Image: 2") != std::string::npos);
-  BOOST_CHECK(os.str().find("Ground rotation X") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Number Image: 2"));
+  BOOST_CHECK(os.str().contains("Ground rotation X"));
   // Truncated
   BOOST_CHECK_THROW(
       RsmDirectCovarianceA::read_tre_string(t.substr(0, t.size() - 5)),

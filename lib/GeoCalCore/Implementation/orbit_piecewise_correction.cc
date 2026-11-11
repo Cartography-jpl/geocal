@@ -100,6 +100,7 @@ std::vector<std::string> OrbitPiecewiseCorrection::parameter_name() const
   int s2 = n_corr_->parameter().rows();
   int s3 = u_corr_->parameter().rows();
   std::vector<std::string> res;
+  res.reserve(s1);
   for(int i = 0; i < s1; ++i)
     res.push_back("E correction");
   for(int i = 0; i < s2; ++i)

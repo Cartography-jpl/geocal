@@ -148,7 +148,7 @@ BOOST_AUTO_TEST_CASE(read_written_file)
   BOOST_CHECK_THROW(f.has_attribute("noslash"), Exception);
   std::ostringstream os;
   os << f;
-  BOOST_CHECK(os.str().find(fname) != std::string::npos);
+  BOOST_CHECK(os.str().contains(fname));
 
   // Double 2d, whole and subset
   Array<double, 2> d = f.read_field<double, 2>("/dbl2");

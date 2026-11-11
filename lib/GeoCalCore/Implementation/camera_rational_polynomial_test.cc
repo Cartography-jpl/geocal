@@ -200,9 +200,9 @@ BOOST_AUTO_TEST_CASE(print)
                               kappa, kappa);
   std::ostringstream os;
   os << cam;
-  BOOST_CHECK(os.str().find("CameraRationalPolyomial") != std::string::npos);
-  BOOST_CHECK(os.str().find("Nu: 2048") != std::string::npos);
-  BOOST_CHECK(os.str().find("Kappa_inverse") != std::string::npos);
+  BOOST_CHECK(os.str().contains("CameraRationalPolyomial"));
+  BOOST_CHECK(os.str().contains("Nu: 2048"));
+  BOOST_CHECK(os.str().contains("Kappa_inverse"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

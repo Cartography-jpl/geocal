@@ -95,7 +95,7 @@ public:
 private:
   mutable tree rtree;
   std::vector<std::string> filename;
-  inline box bounds(int x1, int y1, int x2, int y2) const
+  box bounds(int x1, int y1, int x2, int y2) const
   {
     box bb;
     bb.edges[0].first = x1;

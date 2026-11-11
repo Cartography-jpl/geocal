@@ -88,7 +88,7 @@ BOOST_AUTO_TEST_CASE(read_write_and_failures)
   BOOST_CHECK_THROW(RasterSubSample(data, 2, 0), Exception);
   std::ostringstream os;
   os << ra;
-  BOOST_CHECK(os.str().find("Number sample per pixel: 3") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Number sample per pixel: 3"));
   BOOST_CHECK_EQUAL(ra.copy_needs_double(), data->copy_needs_double());
 }
 

@@ -34,6 +34,7 @@ Array<double, 1> RpcImageGroundConnection::parameter() const
 std::vector<std::string> RpcImageGroundConnection::parameter_name() const
 {
   std::vector<std::string> res;
+  res.reserve((int)rpc_->fit_line_numerator.size());
   for(int i = 0; i < (int)rpc_->fit_line_numerator.size(); ++i)
     res.push_back("RPC Line Numerator Parameter " +
                   boost::lexical_cast<std::string>(i));

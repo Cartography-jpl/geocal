@@ -256,7 +256,7 @@ void OgrWrapper::init(const boost::shared_ptr<OGRSpatialReference>& Ogr)
   naif_code_ = Ecr::EARTH_NAIF_CODE; // Default, if we don't find a
                                      // planet reference
   for(const auto& i : name_to_naif)
-    if(gname.find(i.first) != std::string::npos) {
+    if(gname.contains(i.first)) {
       naif_code_ = i.second;
       break;
     }

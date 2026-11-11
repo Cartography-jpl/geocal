@@ -44,7 +44,7 @@ struct BilinearIntepolate {
   template<typename T1, typename T2, typename T3, typename T4, typename T5,
            typename T6, typename T7, typename T8, typename T9, typename T10,
            typename T11>
-  static inline void apply(T1& A, T2& B, T3, T4, T5, T6, T7, T8, T9, T10, T11)
+  static void apply(T1& A, T2& B, T3, T4, T5, T6, T7, T8, T9, T10, T11)
   {
     A = B(0, 0) * (1 - ln) * (1 - smp) + B(0, 1) * (1 - ln) * smp +
         B(1, 0) * ln * (1 - smp) + B(1, 1) * ln * smp;

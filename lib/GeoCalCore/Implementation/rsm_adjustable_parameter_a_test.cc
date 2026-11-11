@@ -160,7 +160,7 @@ BOOST_AUTO_TEST_CASE(image_correction_values)
   // Printing
   std::ostringstream os;
   os << *adj;
-  BOOST_CHECK(os.str().find("RsmAdjustableParameterA") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RsmAdjustableParameterA"));
 }
 
 BOOST_AUTO_TEST_CASE(ground_adjustment_values)

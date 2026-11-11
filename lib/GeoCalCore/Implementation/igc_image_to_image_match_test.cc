@@ -98,7 +98,7 @@ BOOST_AUTO_TEST_CASE(same_image)
   BOOST_CHECK(m.matcher() == t.im);
   std::ostringstream os;
   os << m;
-  BOOST_CHECK(os.str().find("IgcImageToImageMatcher") != std::string::npos);
+  BOOST_CHECK(os.str().contains("IgcImageToImageMatcher"));
 }
 
 BOOST_AUTO_TEST_CASE(failure_diagnostics)

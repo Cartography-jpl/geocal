@@ -63,7 +63,7 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   BOOST_CHECK_EQUAL(m.number_sample(), 15);
   std::ostringstream os;
   os << m;
-  BOOST_CHECK(os.str().find("magfactor: 3") != std::string::npos);
+  BOOST_CHECK(os.str().contains("magfactor: 3"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

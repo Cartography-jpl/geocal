@@ -639,17 +639,17 @@ BOOST_AUTO_TEST_CASE(names_and_print)
   BOOST_CHECK_EQUAL((int)oc.attitude_time_point().size(), 2);
   std::vector<std::string> nm = oc.parameter_name();
   BOOST_REQUIRE_EQUAL((int)nm.size(), 9);
-  BOOST_CHECK(nm[0].find("Position X") != std::string::npos);
-  BOOST_CHECK(nm[1].find("Position Y") != std::string::npos);
-  BOOST_CHECK(nm[2].find("Position Z") != std::string::npos);
-  BOOST_CHECK(nm[3].find("Yaw") != std::string::npos);
-  BOOST_CHECK(nm[4].find("Pitch") != std::string::npos);
-  BOOST_CHECK(nm[8].find("Roll") != std::string::npos);
+  BOOST_CHECK(nm[0].contains("Position X"));
+  BOOST_CHECK(nm[1].contains("Position Y"));
+  BOOST_CHECK(nm[2].contains("Position Z"));
+  BOOST_CHECK(nm[3].contains("Yaw"));
+  BOOST_CHECK(nm[4].contains("Pitch"));
+  BOOST_CHECK(nm[8].contains("Roll"));
   std::ostringstream os;
   os << oc;
-  BOOST_CHECK(os.str().find("OrbitOffsetCorrection") != std::string::npos);
-  BOOST_CHECK(os.str().find("Fit pitch:      True") != std::string::npos);
-  BOOST_CHECK(os.str().find("Fit roll:       False") != std::string::npos);
+  BOOST_CHECK(os.str().contains("OrbitOffsetCorrection"));
+  BOOST_CHECK(os.str().contains("Fit pitch:      True"));
+  BOOST_CHECK(os.str().contains("Fit roll:       False"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization_settings)

@@ -176,13 +176,13 @@ BOOST_AUTO_TEST_CASE(errors_and_print)
   BOOST_CHECK_THROW(IbisFile("test_out/no_such_ibis_file.img"), Exception);
   // Printing
   std::string s = f.print_to_string();
-  BOOST_CHECK(s.find("IBIS File") != std::string::npos);
-  BOOST_CHECK(s.find("Number row: 3") != std::string::npos);
-  BOOST_CHECK(s.find("Number col: 2") != std::string::npos);
-  BOOST_CHECK(f.column<VicarFloat>(0).print_to_string().find("IBIS Column") !=
-              std::string::npos);
+  BOOST_CHECK(s.contains("IBIS File"));
+  BOOST_CHECK(s.contains("Number row: 3"));
+  BOOST_CHECK(s.contains("Number col: 2"));
+  BOOST_CHECK(
+      f.column<VicarFloat>(0).print_to_string().contains("IBIS Column"));
   std::string cs = f.column<std::string>(1).print_to_string();
-  BOOST_CHECK(cs.find("A5") != std::string::npos);
+  BOOST_CHECK(cs.contains("A5"));
   BOOST_CHECK_EQUAL(f.column<VicarFloat>(0).column_index(), 0);
   BOOST_CHECK_EQUAL(f.column<VicarFloat>(0).size_byte(), 4);
   BOOST_CHECK(&f.column<VicarFloat>(0).ibis_file() == &f);

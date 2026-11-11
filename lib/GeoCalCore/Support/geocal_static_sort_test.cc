@@ -20,6 +20,7 @@ BOOST_AUTO_TEST_CASE(basic)
   for(int i = 2; i < 31; ++i) {
     //std::cerr << "Checking " << i << "\n";
     std::vector<double> v;
+    v.reserve(i);
     for(int j = 0; j < i; ++j)
       v.push_back(j);
     std::shuffle(v.begin(), v.end(), rnd);

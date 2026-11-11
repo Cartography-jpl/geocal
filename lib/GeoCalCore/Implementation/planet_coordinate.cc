@@ -64,7 +64,7 @@ std::map<int, SpicePlanetConstant> PlanetConstant::h_map;
 
 const SpicePlanetConstant& PlanetConstant::h(int Naif_code)
 {
-  if(h_map.count(Naif_code) == 0)
+  if(!h_map.contains(Naif_code))
     h_map[Naif_code] = SpicePlanetConstant(Naif_code);
   return h_map[Naif_code];
 }

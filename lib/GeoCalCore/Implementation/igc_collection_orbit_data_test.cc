@@ -68,9 +68,9 @@ BOOST_AUTO_TEST_CASE(print)
 {
   std::ostringstream os;
   os << *igccol;
-  BOOST_CHECK(os.str().find("IgcCollectionOrbitData") != std::string::npos);
-  BOOST_CHECK(os.str().find("Number of images: 10") != std::string::npos);
-  BOOST_CHECK(os.str().find("Image7") != std::string::npos);
+  BOOST_CHECK(os.str().contains("IgcCollectionOrbitData"));
+  BOOST_CHECK(os.str().contains("Number of images: 10"));
+  BOOST_CHECK(os.str().contains("Image7"));
 }
 
 BOOST_AUTO_TEST_CASE(subset)

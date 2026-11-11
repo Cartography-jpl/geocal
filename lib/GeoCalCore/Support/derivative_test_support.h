@@ -51,6 +51,7 @@ inline double check_derivative(const ScalarAdFunction& F,
 {
   int n = (int)X.size();
   std::vector<AutoDerivative<double>> xad;
+  xad.reserve(n);
   for(int i = 0; i < n; ++i)
     xad.push_back(AutoDerivative<double>(X[i], i, n));
   AutoDerivative<double> f = F(xad);
@@ -58,6 +59,7 @@ inline double check_derivative(const ScalarAdFunction& F,
                         Msg << ": gradient has wrong number of variables "
                             << f.number_variable() << " expected " << n);
   std::vector<AutoDerivative<double>> xconst;
+  xconst.reserve(n);
   for(int i = 0; i < n; ++i)
     xconst.push_back(AutoDerivative<double>(X[i]));
   double fv = F(xconst).value();

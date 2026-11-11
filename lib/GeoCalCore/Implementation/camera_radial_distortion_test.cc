@@ -191,7 +191,7 @@ BOOST_AUTO_TEST_CASE(failure_paths)
               QuaternionCamera::INCREASE_IS_NEGATIVE);
   std::ostringstream os;
   os << cam_mask;
-  BOOST_CHECK(os.str().find("CameraRadialDistortion") != std::string::npos);
+  BOOST_CHECK(os.str().contains("CameraRadialDistortion"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

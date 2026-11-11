@@ -35,7 +35,7 @@ BOOST_AUTO_TEST_CASE(synthetic_geoid)
   BOOST_CHECK_SMALL(d.undulation(Geodetic(-30.5, 10.25, 0)) -
                         (0.1 * -30.5 + 0.01 * 10.25),
                     1e-3);
-  BOOST_CHECK(d.print_to_string().find("GDAL Datum") != std::string::npos);
+  BOOST_CHECK(d.print_to_string().contains("GDAL Datum"));
   BOOST_CHECK_THROW(GdalDatum("test_out/gdal_datum_missing.tif"), Exception);
 }
 

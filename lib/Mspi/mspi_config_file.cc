@@ -156,7 +156,7 @@ void MspiConfigFile::add_file(const std::string& Fname)
 {
   std::map<std::string, std::string> key_to_value_new =
       add_file_skip_base_version(Fname);
-  if(key_to_value_new.count("base_version") != 0) {
+  if(key_to_value_new.contains("base_version")) {
     boost::filesystem::path p(Fname);
     p = p.parent_path();
     p /= key_to_value_new["base_version"];
@@ -165,7 +165,7 @@ void MspiConfigFile::add_file(const std::string& Fname)
   typedef std::map<std::string, std::string>::value_type itype;
   BOOST_FOREACH(itype i, key_to_value_new)
     key_to_value[i.first] = i.second;
-  if(key_to_value.count("__file_list") == 0)
+  if(!key_to_value.contains("__file_list"))
     key_to_value["__file_list"] = Fname;
   else
     key_to_value["__file_list"] = key_to_value["__file_list"] + ", " + Fname;
@@ -207,7 +207,7 @@ MspiConfigFile::add_file_skip_base_version(const std::string& Fname)
       val = val.substr(1, val.length() - 2);
     // Check to see if this is a duplicate. By convention, this is
     // treated as an error.
-    if(new_key.count(key) != 0) {
+    if(new_key.contains(key)) {
       Exception e;
       e << "Duplicate key '" << key << "' found in file '" << Fname << "'";
       throw e;
@@ -242,7 +242,7 @@ MspiConfigFile::value_string(const std::string& Keyword) const
 {
   if(!have_key(Keyword)) {
     Exception e("The keyword is not found in the MspiConfigFile\n");
-    if(key_to_value.count("__file_list") == 0)
+    if(!key_to_value.contains("__file_list"))
       e << "No File\n";
     else
       e << "From File(s): " << key_to_value.find("__file_list")->second;

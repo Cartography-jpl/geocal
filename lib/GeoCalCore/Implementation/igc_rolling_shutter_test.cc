@@ -279,9 +279,8 @@ BOOST_AUTO_TEST_CASE(print)
   IgcRollingShutter igc2(orb, tt, cam, dem, img);
   std::ostringstream os;
   os << igc2;
-  BOOST_CHECK(os.str().find("IgcRollingShutter") != std::string::npos);
-  BOOST_CHECK(os.str().find("No refraction model included") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("IgcRollingShutter"));
+  BOOST_CHECK(os.str().contains("No refraction model included"));
 }
 
 BOOST_AUTO_TEST_CASE(approx_height)

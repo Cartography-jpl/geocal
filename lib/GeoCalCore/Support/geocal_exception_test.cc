@@ -65,9 +65,9 @@ BOOST_AUTO_TEST_CASE(copy_and_print)
   BOOST_CHECK_EQUAL(std::string(e2.what()), "message more 3.5!");
   std::ostringstream os;
   os << e;
-  BOOST_CHECK(os.str().find("GeoCal Exception:") != std::string::npos);
-  BOOST_CHECK(os.str().find("message more 3.5") != std::string::npos);
-  BOOST_CHECK(os.str().find("Backtrace:") != std::string::npos);
+  BOOST_CHECK(os.str().contains("GeoCal Exception:"));
+  BOOST_CHECK(os.str().contains("message more 3.5"));
+  BOOST_CHECK(os.str().contains("Backtrace:"));
 }
 
 BOOST_AUTO_TEST_CASE(short_message)
@@ -93,17 +93,14 @@ BOOST_AUTO_TEST_CASE(derived_exceptions)
   BOOST_CHECK_EQUAL(std::string(NoCoverage("none").what()), "none");
   BOOST_CHECK_EQUAL(std::string(MetadataMissing("missing").what()), "missing");
   VicarException v(42, "vicar failed");
-  BOOST_CHECK(std::string(v.what()).find("vicar failed") != std::string::npos);
-  BOOST_CHECK(std::string(v.what()).find("Vicar Status Code: 42") !=
-              std::string::npos);
-  BOOST_CHECK(std::string(VicarNotAvailableException().what()).find("VICAR") !=
-              std::string::npos);
-  BOOST_CHECK(std::string(SpiceNotAvailableException().what()).find("SPICE") !=
-              std::string::npos);
-  BOOST_CHECK(std::string(SdpNotAvailableException().what()).find("SDP") !=
-              std::string::npos);
-  BOOST_CHECK(std::string(GdalNotAvailableException().what()).find("GDAL") !=
-              std::string::npos);
+  BOOST_CHECK(std::string(v.what()).contains("vicar failed"));
+  BOOST_CHECK(std::string(v.what()).contains("Vicar Status Code: 42"));
+  BOOST_CHECK(
+      std::string(VicarNotAvailableException().what()).contains("VICAR"));
+  BOOST_CHECK(
+      std::string(SpiceNotAvailableException().what()).contains("SPICE"));
+  BOOST_CHECK(std::string(SdpNotAvailableException().what()).contains("SDP"));
+  BOOST_CHECK(std::string(GdalNotAvailableException().what()).contains("GDAL"));
 }
 
 BOOST_AUTO_TEST_CASE(range_inclusive_and_nan)
@@ -134,9 +131,9 @@ BOOST_AUTO_TEST_CASE(range_inclusive_and_nan)
     BOOST_ERROR("Should have thrown exception");
   } catch(const Exception& e) {
     std::string w = e.what();
-    BOOST_CHECK(w.find("5.5") != std::string::npos);
-    BOOST_CHECK(w.find("Minimum allowed: 1") != std::string::npos);
-    BOOST_CHECK(w.find("Maximum allowed: 3") != std::string::npos);
+    BOOST_CHECK(w.contains("5.5"));
+    BOOST_CHECK(w.contains("Minimum allowed: 1"));
+    BOOST_CHECK(w.contains("Maximum allowed: 3"));
   }
 }
 
@@ -147,7 +144,7 @@ BOOST_AUTO_TEST_CASE(gsl_check_status)
   try {
     gsl_check(GSL_EDOM);
   } catch(const Exception& e) {
-    BOOST_CHECK(std::string(e.what()).find("GSL error") != std::string::npos);
+    BOOST_CHECK(std::string(e.what()).contains("GSL error"));
   }
   // Turning off the abort handler is safe to call repeatedly
   no_gsl_abort();

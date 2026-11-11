@@ -54,8 +54,8 @@ BOOST_AUTO_TEST_CASE(scale_image)
   BOOST_CHECK_SMALL(s0.read_double(3, 4, 1, 1)(0, 0), 1e-10);
   std::ostringstream os;
   os << s;
-  BOOST_CHECK(os.str().find("ScaleImage") != std::string::npos);
-  BOOST_CHECK(os.str().find("scale factor: 0.25") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ScaleImage"));
+  BOOST_CHECK(os.str().contains("scale factor: 0.25"));
   BOOST_CHECK_THROW(s.read_double(0, 0, 11, 1), Exception);
 }
 
@@ -96,7 +96,7 @@ BOOST_AUTO_TEST_CASE(scale_image_multi_band)
     }
   std::ostringstream os;
   os << s;
-  BOOST_CHECK(os.str().find("ScaleImageMultiBand") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ScaleImageMultiBand"));
   if(!have_serialize_supported())
     return;
   boost::shared_ptr<ScaleImageMultiBand> ss =
@@ -135,7 +135,7 @@ BOOST_AUTO_TEST_CASE(scale_image_ground_connection)
   BOOST_CHECK_CLOSE(igc->image()->read_double(0, 4, 1, 1)(0, 0), 8.0, 1e-10);
   std::ostringstream os;
   os << sigc;
-  BOOST_CHECK(os.str().find("ScaleImageGroundConnection") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ScaleImageGroundConnection"));
   // Without a multiband image, we have none
   BOOST_CHECK(!sigc.image_multi_band());
   // Serialization

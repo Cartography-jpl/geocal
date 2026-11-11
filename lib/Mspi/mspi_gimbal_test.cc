@@ -173,8 +173,8 @@ BOOST_AUTO_TEST_CASE(config_file_and_print)
   BOOST_CHECK_CLOSE(g2.theta_with_derivative().value(), 0.25, 1e-8);
   std::ostringstream os;
   os << g2;
-  BOOST_CHECK(os.str().find("MspiGimbal") != std::string::npos);
-  BOOST_CHECK(os.str().find("Gimbal Epsilon: 2.5") != std::string::npos);
+  BOOST_CHECK(os.str().contains("MspiGimbal"));
+  BOOST_CHECK(os.str().contains("Gimbal Epsilon: 2.5"));
   BOOST_CHECK_THROW(MspiGimbal("test_out/no_such_gimbal.config"), Exception);
 }
 

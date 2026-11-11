@@ -168,6 +168,7 @@ inline std::vector<std::string> VicarArgument::arg(const std::string& Keyword)
   if(status != 1)
     throw Exception("Call to zvparm failed");
   std::vector<std::string> res;
+  res.reserve(count);
   for(int i = 0; i < count; ++i)
     res.push_back(std::string(&buf[static_cast<size_t>(i) * (maxlen + 1)]));
   return res;

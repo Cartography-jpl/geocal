@@ -38,7 +38,7 @@ BOOST_AUTO_TEST_CASE(create_and_read)
     BOOST_CHECK(m.gdal_raster_image(1));
     BOOST_CHECK_EQUAL(m.gdal_raster_image(1)->band_id(), 2);
     BOOST_CHECK(m.data_set());
-    BOOST_CHECK(m.print_to_string().find("GdalMultiBand") != std::string::npos);
+    BOOST_CHECK(m.print_to_string().contains("GdalMultiBand"));
   }
   GdalMultiBand r("test_out/gdal_mb_create.tif");
   BOOST_CHECK_EQUAL(r.number_band(), 3);

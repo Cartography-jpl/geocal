@@ -50,8 +50,8 @@ BOOST_AUTO_TEST_CASE(orbit_properties)
     BOOST_CHECK_SMALL(zcf.look_vector[i] + p->position[i] / r, 1e-4);
   // Print contains the satellite id and the kernel
   std::string s = orb.print_to_string();
-  BOOST_CHECK(s.find("SpiceOrbit") != std::string::npos);
-  BOOST_CHECK(s.find("iss.ker") != std::string::npos);
+  BOOST_CHECK(s.contains("SpiceOrbit"));
+  BOOST_CHECK(s.contains("iss.ker"));
   // Orbit for something other than earth isn't supported
   SpiceOrbit orb_mars(SpiceOrbit::ISS_ID, "", 499);
   BOOST_CHECK_THROW(orb_mars.orbit_data(t), Exception);

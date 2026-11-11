@@ -300,7 +300,7 @@ BOOST_AUTO_TEST_CASE(misc_accessors)
   BOOST_CHECK_CLOSE(ic1.line, ic2.line, 1e-10);
   std::ostringstream os;
   os << r;
-  BOOST_CHECK(os.str().find("Nline fit:     11") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Nline fit:     11"));
   // RPC denominators are positive over this range
   BOOST_CHECK(!r.check_zero_crossing());
 }

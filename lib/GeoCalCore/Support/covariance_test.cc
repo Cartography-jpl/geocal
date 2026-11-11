@@ -41,10 +41,10 @@ BOOST_AUTO_TEST_CASE(perfectly_correlated)
   std::ostringstream os;
   os << c;
   std::string s = os.str();
-  BOOST_CHECK(s.find("Covariance:") != std::string::npos);
-  BOOST_CHECK(s.find("Count:      4") != std::string::npos);
-  BOOST_CHECK(s.find("Mean 1:     2.5") != std::string::npos);
-  BOOST_CHECK(s.find("Mean 2:     6") != std::string::npos);
+  BOOST_CHECK(s.contains("Covariance:"));
+  BOOST_CHECK(s.contains("Count:      4"));
+  BOOST_CHECK(s.contains("Mean 1:     2.5"));
+  BOOST_CHECK(s.contains("Mean 2:     6"));
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

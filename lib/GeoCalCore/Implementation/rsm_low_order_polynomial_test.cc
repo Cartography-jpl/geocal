@@ -139,7 +139,7 @@ BOOST_AUTO_TEST_CASE(accessors_and_tre_values)
   BOOST_CHECK_EQUAL(r.max_sample(), 4);
   std::ostringstream os;
   os << r;
-  BOOST_CHECK(os.str().find("RsmLowOrderPolynomial") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RsmLowOrderPolynomial"));
   // TRE round trip keeps the coefficients (to the TRE's 15 digits)
   std::string t = rlop->tre_string();
   BOOST_CHECK_EQUAL((int)t.size(), 20 * 21);

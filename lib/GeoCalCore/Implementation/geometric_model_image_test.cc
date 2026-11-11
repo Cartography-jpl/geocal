@@ -97,8 +97,8 @@ BOOST_AUTO_TEST_CASE(shift_nearest_neighbor)
   // Print mentions the pieces
   std::ostringstream os;
   os << gimg;
-  BOOST_CHECK(os.str().find("GeometricModelImage") != std::string::npos);
-  BOOST_CHECK(os.str().find("QuadraticGeometricModel") != std::string::npos);
+  BOOST_CHECK(os.str().contains("GeometricModelImage"));
+  BOOST_CHECK(os.str().contains("QuadraticGeometricModel"));
   BOOST_CHECK(gimg.raw_data());
   BOOST_CHECK(gimg.geometric_model());
 }

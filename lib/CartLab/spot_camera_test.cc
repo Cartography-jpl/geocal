@@ -102,8 +102,8 @@ BOOST_AUTO_TEST_CASE(extrapolation_derivative_and_errors)
   BOOST_CHECK_THROW(c.sc_look_vector(FrameCoordinate(0, 1), 1), Exception);
   std::ostringstream os;
   os << c;
-  BOOST_CHECK(os.str().find("Spot Camera") != std::string::npos);
-  BOOST_CHECK(os.str().find("Number sample: 3") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Spot Camera"));
+  BOOST_CHECK(os.str().contains("Number sample: 3"));
   // Bad constructor arguments
   std::vector<double> one(1, 0.1);
   BOOST_CHECK_THROW(SpotCamera(one, one), Exception);

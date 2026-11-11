@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE(read)
   BOOST_CHECK_EQUAL(mf.number_file_read(), 0);
   std::ostringstream os;
   os << mf;
-  BOOST_CHECK(os.str().find("RasterMultifile 8 x 8") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RasterMultifile 8 x 8"));
 }
 
 BOOST_AUTO_TEST_CASE(read_ptr)

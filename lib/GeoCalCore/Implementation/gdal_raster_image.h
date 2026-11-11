@@ -183,7 +183,7 @@ public:
   // True if file is already closed.
   //-----------------------------------------------------------------------
 
-  inline bool is_closed() const { return gdal_data_base_->is_closed(); }
+  bool is_closed() const { return gdal_data_base_->is_closed(); }
 
   //-----------------------------------------------------------------------
   /// Underlying data.
@@ -199,7 +199,7 @@ public:
   /// The underlying dataset object.
   //-----------------------------------------------------------------------
 
-  inline const boost::shared_ptr<GDALDataset>& data_set() const
+  const boost::shared_ptr<GDALDataset>& data_set() const
   {
     return gdal_data_base_->data_set();
   }
@@ -215,16 +215,13 @@ public:
   /// The underlying GDALRasterBand object.
   //-----------------------------------------------------------------------
 
-  inline GDALRasterBand& raster_band()
-  {
-    return gdal_data_base_->raster_band();
-  }
+  GDALRasterBand& raster_band() { return gdal_data_base_->raster_band(); }
 
   //-----------------------------------------------------------------------
   /// The underlying GDALRasterBand object.
   //-----------------------------------------------------------------------
 
-  inline const GDALRasterBand& raster_band() const
+  const GDALRasterBand& raster_band() const
   {
     return gdal_data_base_->raster_band();
   }

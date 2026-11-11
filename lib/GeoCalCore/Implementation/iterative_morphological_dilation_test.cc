@@ -99,8 +99,8 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   IMD m3(data, mask, 5, -1, IMD::FLAT_WEIGHTED_AVERAGE, IMD::C_ORDER);
   BOOST_CHECK(blitz::all(m3.kernel() == 1.0));
   std::string out = m.print_to_string();
-  BOOST_CHECK(out.find("IterativeMorphologicalDilation") != std::string::npos);
-  BOOST_CHECK(out.find("C_ORDER") != std::string::npos);
+  BOOST_CHECK(out.contains("IterativeMorphologicalDilation"));
+  BOOST_CHECK(out.contains("C_ORDER"));
   BOOST_CHECK(m.iteration_count() == 0);
   // Input is not modified
   BOOST_CHECK_EQUAL(data(10, 20), -9999);

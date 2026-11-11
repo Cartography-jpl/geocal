@@ -35,7 +35,7 @@ public:
                   std::ifstream::badbit);
     std::string buf = "";
     bool p1 = false, p2 = false, p3 = false;
-    while(buf.find("List") == std::string::npos) {
+    while(!buf.contains("List")) {
       std::smatch m;
       if(std::regex_match(buf, m,
                           std::regex("startTime\\s*=\\s*([^ ]+)\\s*;"))) {

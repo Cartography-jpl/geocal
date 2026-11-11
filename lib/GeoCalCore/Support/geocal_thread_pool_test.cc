@@ -65,7 +65,7 @@ BOOST_AUTO_TEST_CASE(task_exception)
     tpool.wait_tasks_finish();
     BOOST_FAIL("wait_tasks_finish should have thrown an exception");
   } catch(const Exception& e) {
-    BOOST_CHECK(std::string(e.what()).find("Task failed") != std::string::npos);
+    BOOST_CHECK(std::string(e.what()).contains("Task failed"));
   }
   std::vector<int> res(10, -1);
   auto set_func = [&res](int i) { res[i] = i; };
@@ -92,8 +92,7 @@ BOOST_AUTO_TEST_CASE(nested_use)
     tpool.wait_tasks_finish();
     BOOST_FAIL("wait_tasks_finish should have thrown an exception");
   } catch(const Exception& e) {
-    BOOST_CHECK(std::string(e.what()).find("inside a ThreadPool task") !=
-                std::string::npos);
+    BOOST_CHECK(std::string(e.what()).contains("inside a ThreadPool task"));
   }
   // Same thing through parallel_row_blocks
   auto outer_block = [](int, int, int) {
@@ -120,8 +119,7 @@ BOOST_AUTO_TEST_CASE(concurrent_use)
       tpool.add_task(f, 1);
       tpool.wait_tasks_finish();
     } catch(const Exception& e) {
-      other_thread_threw =
-          (std::string(e.what()).find("another thread") != std::string::npos);
+      other_thread_threw = (std::string(e.what()).contains("another thread"));
     }
   });
   t2.join();

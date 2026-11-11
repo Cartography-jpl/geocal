@@ -56,9 +56,8 @@ BOOST_AUTO_TEST_CASE(all_types)
                         Exception);
       std::ostringstream os;
       os << d;
-      BOOST_CHECK(os.str().find("Vicar Dem") != std::string::npos);
-      BOOST_CHECK(os.str().find("Outside Dem is error: 1") !=
-                  std::string::npos);
+      BOOST_CHECK(os.str().contains("Vicar Dem"));
+      BOOST_CHECK(os.str().contains("Outside Dem is error: 1"));
     }
     // And returns 0 if not
     VicarDem d2(fname);

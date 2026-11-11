@@ -178,7 +178,7 @@ BOOST_AUTO_TEST_CASE(print_and_serialization)
   boost::shared_ptr<SpiceKeplerOrbit> orb = orbit();
   std::ostringstream os;
   os << *orb;
-  BOOST_CHECK(os.str().find("SpiceKeplerOrbit") != std::string::npos);
+  BOOST_CHECK(os.str().contains("SpiceKeplerOrbit"));
   if(!have_serialize_supported())
     return;
   std::string d = serialize_write_string(orb);

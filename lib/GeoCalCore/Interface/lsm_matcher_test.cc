@@ -11,6 +11,7 @@ BOOST_FIXTURE_TEST_SUITE(lsm_matcher, MatcherFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   LsmMatcher m(21, 19, 3, 0.06, 0.2, 0.5, 2.0, 0.125, 0.1);
+  // NOLINTNEXTLINE(performance-unnecessary-copy-initialization): tests the copy
   LsmMatcher m2(m);
   BOOST_CHECK_EQUAL(m.number_line(), 21);
   BOOST_CHECK_EQUAL(m.number_sample(), 19);

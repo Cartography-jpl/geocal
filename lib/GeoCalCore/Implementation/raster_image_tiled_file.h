@@ -10,7 +10,7 @@ namespace GeoCal {
 
 class RasterImageTiledFile : public RasterImageVariable {
 public:
-  typedef TiledFileBase<2>::index index;
+  using index = TiledFileBase<2>::index;
 
   //-----------------------------------------------------------------------
   /// Constructor.

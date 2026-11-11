@@ -115,10 +115,10 @@ inline void HdfOrbit<PositionType, TimeCreatorType>::init()
       false);
 }
 
-typedef HdfOrbit<EciTod, TimeAcsCreator> HdfOrbit_EciTod_TimeAcs;
-typedef HdfOrbit<Eci, TimePgsCreator> HdfOrbit_Eci_TimePgs;
-typedef HdfOrbit<Eci, TimeJ2000Creator> HdfOrbit_Eci_TimeJ2000;
-typedef HdfOrbit<EciTod, TimeJ2000Creator> HdfOrbit_EciTod_TimeJ2000;
+using HdfOrbit_EciTod_TimeAcs = HdfOrbit<EciTod, TimeAcsCreator>;
+using HdfOrbit_Eci_TimePgs = HdfOrbit<Eci, TimePgsCreator>;
+using HdfOrbit_Eci_TimeJ2000 = HdfOrbit<Eci, TimeJ2000Creator>;
+using HdfOrbit_EciTod_TimeJ2000 = HdfOrbit<EciTod, TimeJ2000Creator>;
 }
 
 GEOCAL_EXPORT_KEY(HdfOrbit_EciTod_TimeAcs);

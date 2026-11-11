@@ -37,8 +37,7 @@
 
 using namespace GeoCal;
 
-namespace GeoCal {
-namespace GoldenArchive {
+namespace GeoCal::GoldenArchive {
 const std::string data_token = "@GEOCAL_TEST_DATA@/";
 
 std::string golden_dir()
@@ -99,8 +98,7 @@ std::vector<const SerializeInstance*> entries()
   }
   return res;
 }
-} // namespace GoldenArchive
-} // namespace GeoCal
+} // namespace GeoCal::GoldenArchive
 
 using namespace GeoCal::GoldenArchive;
 

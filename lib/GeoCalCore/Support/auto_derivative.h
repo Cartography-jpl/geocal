@@ -200,7 +200,7 @@ class AutoDerivative : public Printable<AutoDerivative<T>>,
                        boost::totally_ordered<class AutoDerivative<T>>,
                        boost::totally_ordered<class AutoDerivative<T>, T> {
 public:
-  typedef T value_type;
+  using value_type = T;
 
   //-----------------------------------------------------------------------
   /// Default constructor, data is initialized to zero. Note that this

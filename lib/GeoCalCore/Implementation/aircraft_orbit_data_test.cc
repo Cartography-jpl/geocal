@@ -16,7 +16,7 @@ BOOST_AUTO_TEST_CASE(aircraft_orbit_data)
   boost::array<double, 3> vel_fixed = {{0.0, 0.0, 0.0}};
   AircraftOrbitData r(Time::time_pgs(100.0), Geodetic(0, 0, 100), vel_fixed,
                       0.0, 0.0, 0.0);
-  typedef boost::math::quaternion<double> quat;
+  using quat = boost::math::quaternion<double>;
   ScLookVector body_x(1, 0, 0);
   ScLookVector body_y(0, 1, 0);
   ScLookVector body_z(0, 0, 1);

@@ -448,15 +448,14 @@ private:
 // This is a little more complicated, because we can't really
 // construct a object using a default constructor. So we need to
 // directly handle the object construction.
-namespace boost {
-namespace serialization {
+
+namespace boost::serialization {
 template<class Archive>
 void save_construct_data(Archive& ar, const GeoCal::GdalRasterImage* d,
                          const unsigned int version);
 template<class Archive>
 void load_construct_data(Archive& ar, GeoCal::GdalRasterImage* d,
                          const unsigned int version);
-}
 }
 
 GEOCAL_EXPORT_KEY(GdalRasterImage);

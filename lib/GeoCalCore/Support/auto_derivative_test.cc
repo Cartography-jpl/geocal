@@ -160,8 +160,8 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_MATRIX_CLOSE(xr->gradient(), x->gradient());
 }
 
-typedef AutoDerivative<double> AD;
-typedef std::vector<AD> ADV;
+using AD = AutoDerivative<double>;
+using ADV = std::vector<AD>;
 
 BOOST_AUTO_TEST_CASE(operators_vs_finite_difference)
 {
@@ -235,7 +235,7 @@ BOOST_AUTO_TEST_CASE(operators_vs_finite_difference)
 
 BOOST_AUTO_TEST_CASE(math_vs_finite_difference)
 {
-  typedef std::function<AD(const AD&)> F1;
+  using F1 = std::function<AD(const AD&)>;
   struct Case {
     const char* name;
     F1 f;

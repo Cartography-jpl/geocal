@@ -92,8 +92,8 @@ public:
 }
 
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-namespace boost {
-namespace serialization {
+
+namespace boost::serialization {
 
 template<class Archive, class T>
 inline void save(Archive& ar, const boost::weak_ptr<T>& t,
@@ -125,7 +125,6 @@ inline void serialize(Archive& ar, boost::weak_ptr<T>& t,
                       const unsigned int file_version)
 {
   boost::serialization::split_free(ar, t, file_version);
-}
 }
 }
 

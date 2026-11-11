@@ -14,8 +14,8 @@ using namespace blitz;
 // blitz_array_serialize_support.cc, for numbers and strings, so define
 // them for this element type here, in the same format (rows, cols, then
 // the values in row-major order).
-namespace boost {
-namespace serialization {
+
+namespace boost::serialization {
 template<>
 void save(polymorphic_oarchive& ar,
           const blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2>& A,
@@ -44,8 +44,7 @@ void load(polymorphic_iarchive& ar,
     ar >> GEOCAL_NVP2("data", make_array(a.data(), a.size()));
   A.reference(a);
 }
-} // namespace serialization
-} // namespace boost
+} // namespace boost::serialization
 
 template<class Archive>
 void RsmMultiSection::serialize(Archive& ar,

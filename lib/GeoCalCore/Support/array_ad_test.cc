@@ -39,7 +39,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_MATRIX_CLOSE(adr->jacobian(), ad->jacobian());
 }
 
-typedef AutoDerivative<double> AD;
+using AD = AutoDerivative<double>;
 
 BOOST_AUTO_TEST_CASE(constructors)
 {

@@ -150,7 +150,7 @@ MaterialDetect::MaterialDetect(
   // Sort materials so high priority comes first. This lets us short
   // circuit testing against lower priority materials if we already
   // have a match with a higher priority material.
-  typedef std::map<int, MaterialClass>::value_type mvaltype;
+  using mvaltype = std::map<int, MaterialClass>::value_type;
   BOOST_FOREACH(const mvaltype& m, mclass)
     material.push_back(m.second);
   std::sort(material.begin(), material.end(), material_class_sort);

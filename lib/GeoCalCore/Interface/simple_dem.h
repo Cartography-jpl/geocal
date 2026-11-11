@@ -93,7 +93,7 @@ private:
 /// only had SimpleDem based on WGS84, and there is a lot of code that uses
 /// this name. So we settle on leaving this in place.
 //-----------------------------------------------------------------------
-typedef SimpleDemT<Geodetic> SimpleDem;
+using SimpleDem = SimpleDemT<Geodetic>;
 }
 
 GEOCAL_EXPORT_KEY(SimpleDem);

@@ -16,11 +16,11 @@ namespace GeoCal {
 // Note that when you port to a different machine, these types may
 // need to be changed.
 //********************************************************************
-typedef unsigned char VicarByte;
-typedef short int VicarHalf;
-typedef int VicarFull;
-typedef float VicarFloat;
-typedef double VicarDouble;
+using VicarByte = unsigned char;
+using VicarHalf = short int;
+using VicarFull = int;
+using VicarFloat = float;
+using VicarDouble = double;
 namespace VicarType {
 template<class T> std::string vicar_type();
 template<> inline std::string vicar_type<VicarByte>()

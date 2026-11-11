@@ -58,7 +58,7 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
 {
   // For every choice the rows of cf_to_rc are orthonormal (x, y, z), right
   // handed, and z is the look direction at the origin.
-  typedef LocalRcParameter LP;
+  using LP = LocalRcParameter;
   LP::CoordinateCreation choices[] = {
       LP::FOLLOW_SAMPLE_LOCAL, LP::FOLLOW_LINE_LOCAL, LP::FOLLOW_SAMPLE_FULL,
       LP::FOLLOW_LINE_FULL};

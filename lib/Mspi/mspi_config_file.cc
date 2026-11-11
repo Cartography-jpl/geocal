@@ -162,7 +162,7 @@ void MspiConfigFile::add_file(const std::string& Fname)
     p /= key_to_value_new["base_version"];
     add_file(p.string());
   }
-  typedef std::map<std::string, std::string>::value_type itype;
+  using itype = std::map<std::string, std::string>::value_type;
   BOOST_FOREACH(itype i, key_to_value_new)
     key_to_value[i.first] = i.second;
   if(!key_to_value.contains("__file_list"))

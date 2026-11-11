@@ -57,7 +57,7 @@ struct SerializeInstance {
   bool fresh_write_machine_dependent = false;
 };
 
-typedef std::vector<SerializeInstance> SerializeInstanceTable;
+using SerializeInstanceTable = std::vector<SerializeInstance>;
 
 // All instances. Each of these adds entries to the table
 const SerializeInstanceTable& serialize_instances();

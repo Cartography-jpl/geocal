@@ -397,10 +397,10 @@ private:
   GEOCAL_SERIALIZABLE();
 };
 // Can extend this to other types as needed.
-typedef ArrayAd<double, 1> ArrayAd_1d;
-typedef ArrayAd<double, 2> ArrayAd_2d;
-typedef ArrayAd<double, 3> ArrayAd_3d;
-typedef ArrayAd<double, 4> ArrayAd_4d;
+using ArrayAd_1d = ArrayAd<double, 1>;
+using ArrayAd_2d = ArrayAd<double, 2>;
+using ArrayAd_3d = ArrayAd<double, 3>;
+using ArrayAd_4d = ArrayAd<double, 4>;
 
 }
 

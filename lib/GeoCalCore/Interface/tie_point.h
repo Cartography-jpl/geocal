@@ -154,7 +154,7 @@ private:
   GEOCAL_SERIALIZABLE();
 };
 
-typedef std::vector<boost::shared_ptr<TiePoint>> TiePointVector;
+using TiePointVector = std::vector<boost::shared_ptr<TiePoint>>;
 
 /****************************************************************/ /**
   This is a list of TiePoints with a few useful functions added.

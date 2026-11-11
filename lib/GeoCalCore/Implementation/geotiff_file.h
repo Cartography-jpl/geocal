@@ -42,13 +42,13 @@ namespace GeoCal {
 
 class GeotiffFile : public boost::noncopyable, public Printable<GeotiffFile> {
 public:
-  typedef unsigned short geocode_t;
+  using geocode_t = unsigned short;
   // Note that all of these hard coded values are actually registered in
   // the GeoTIFF standard. This should mean that they are fairly stable
   // and unlikely to change.
   // Fixed underlying type, so any key number (e.g. one this list doesn't
   // have) is a valid value.
-  typedef enum : int {
+  using geokey_t = enum : int {
     GTModelTypeGeoKey = 1024,
     GTRasterTypeGeoKey = 1025,
     GTCitationGeoKey = 1026,
@@ -99,8 +99,8 @@ public:
     VerticalCitationGeoKey = 4097,
     VerticalDatumGeoKey = 4098,
     VerticalUnitsGeoKey = 4099
-  } geokey_t;
-  typedef enum {
+  };
+  using tagtype_t = enum {
     TYPE_BYTE = 1,
     TYPE_SHORT = 2,
     TYPE_LONG = 3,
@@ -112,8 +112,8 @@ public:
     TYPE_SSHORT = 9,
     TYPE_SLONG = 10,
     TYPE_UNKNOWN = 11
-  } tagtype_t;
-  typedef enum {
+  };
+  using tiftag_t = enum {
     TIFFTAG_GEOPIXELSCALE = 33550,
     TIFFTAG_GEOTIEPOINTS = 33922,
     TIFFTAG_GEOTRANSMATRIX = 34264,
@@ -124,13 +124,13 @@ public:
     TIFFTAG_PHOTOMETRIC = 262,
     TIFFTAG_BITSPERSAMPLE = 258,
     TIFFTAG_SAMPLESPERPIXEL = 277
-  } tiftag_t;
-  typedef enum {
+  };
+  using tiftagval_t = enum {
     PHOTOMETRIC_MINISBLACK = 1,
     COMPRESSION_NONE = 1,
     PLANARCONFIG_CONTIG = 1
-  } tiftagval_t;
-  typedef uint32_t ttag_t;
+  };
+  using ttag_t = uint32_t;
 
   //-----------------------------------------------------------------------
   /// Open given file name with the given mode. Mode should be "r",

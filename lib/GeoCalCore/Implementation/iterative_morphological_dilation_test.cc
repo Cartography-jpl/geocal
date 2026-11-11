@@ -68,7 +68,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(constructor_errors)
 {
-  typedef IterativeMorphologicalDilation IMD;
+  using IMD = IterativeMorphologicalDilation;
   Array<bool, 2> bad_mask(10, 10);
   bad_mask = false;
   BOOST_CHECK_THROW(
@@ -83,7 +83,7 @@ BOOST_AUTO_TEST_CASE(constructor_errors)
 
 BOOST_AUTO_TEST_CASE(accessors_and_print)
 {
-  typedef IterativeMorphologicalDilation IMD;
+  using IMD = IterativeMorphologicalDilation;
   IMD m(data, mask, 5, -1, IMD::GAUSSIAN_WEIGHTED_AVERAGE, IMD::C_ORDER);
   BOOST_CHECK_EQUAL(m.window_size(), 5);
   BOOST_CHECK_CLOSE(m.sigma(), 5 / 6.4, 1e-8);
@@ -108,7 +108,7 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
 
 BOOST_AUTO_TEST_CASE(prediction_types)
 {
-  typedef IterativeMorphologicalDilation IMD;
+  using IMD = IterativeMorphologicalDilation;
   // Data is a plane, s * (i + j). For corner pixel (10, 20) of the hole
   // the valid neighbors in the 3x3 window are (9,19), (9,20), (9,21),
   // (10,19), (11,19), whose i + j values are 28, 29, 30, 29, 30.
@@ -135,7 +135,7 @@ BOOST_AUTO_TEST_CASE(prediction_types)
 
 BOOST_AUTO_TEST_CASE(fill_orders_and_types)
 {
-  typedef IterativeMorphologicalDilation IMD;
+  using IMD = IterativeMorphologicalDilation;
   // Filling a plane with an average gives something close to the plane,
   // whatever the order, and all the mask is removed.
   double s = 10.0 / (data.rows() - 1);

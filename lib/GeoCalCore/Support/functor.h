@@ -31,12 +31,12 @@ private:
 /****************************************************************/ /**
   Mapping from a double to a double
 *******************************************************************/
-typedef Functor<double, double> DFunctor;
+using DFunctor = Functor<double, double>;
 
 /****************************************************************/ /**
   Mapping from a vector to a vector
 *******************************************************************/
-typedef Functor<blitz::Array<double, 1>, blitz::Array<double, 1>> VFunctor;
+using VFunctor = Functor<blitz::Array<double, 1>, blitz::Array<double, 1>>;
 }
 
 GEOCAL_EXPORT_KEY(DFunctor);

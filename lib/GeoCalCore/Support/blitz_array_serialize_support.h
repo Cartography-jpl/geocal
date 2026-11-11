@@ -8,8 +8,8 @@
 #include "geocal_external_config.h"
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 #include <boost/serialization/split_free.hpp>
-namespace boost {
-namespace serialization {
+
+namespace boost::serialization {
 
 //-----------------------------------------------------------------------
 /// Save and load a blitz::Array. The archive has the shape and the
@@ -36,7 +36,7 @@ void serialize(Archive& ar, blitz::Array<T, N>& A, const unsigned version)
 {
   split_free(ar, A, version);
 }
-} // namespace serialization
-} // namespace boost
+} // namespace boost::serialization
+
 #endif
 #endif

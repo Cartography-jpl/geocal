@@ -173,13 +173,13 @@ public:
 protected:
   void notify_update() override { notify_update_do(*this); }
 private:
-  typedef std::map<Time, boost::math::quaternion<AutoDerivative<double>>>
-      att_map_type;
-  typedef std::pair<Time, boost::math::quaternion<AutoDerivative<double>>>
-      att_map_pair_type;
-  typedef std::map<Time, boost::array<AutoDerivative<double>, 3>> pos_map_type;
-  typedef std::pair<Time, boost::array<AutoDerivative<double>, 3>>
-      pos_map_pair_type;
+  using att_map_type =
+      std::map<Time, boost::math::quaternion<AutoDerivative<double>>>;
+  using att_map_pair_type =
+      std::pair<Time, boost::math::quaternion<AutoDerivative<double>>>;
+  using pos_map_type = std::map<Time, boost::array<AutoDerivative<double>, 3>>;
+  using pos_map_pair_type =
+      std::pair<Time, boost::array<AutoDerivative<double>, 3>>;
   att_map_type att_corr;
   pos_map_type pos_corr;
   bool outside_is_error_;

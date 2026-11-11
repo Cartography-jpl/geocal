@@ -332,7 +332,7 @@ void VicarLiteFile::process_label(const std::string& label)
   //-----------------------------------------------------------------------
 
   std::string prop = "";
-  typedef boost::tokenizer<TokenizerFunction> tok_type;
+  using tok_type = boost::tokenizer<TokenizerFunction>;
   TokenizerFunction tf;
   tok_type tok(label, tf);
   for(tok_type::iterator i = tok.begin(); i != tok.end();) {

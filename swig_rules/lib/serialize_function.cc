@@ -104,8 +104,8 @@ protected:
 
 class CheckedSink {
 public:
-  typedef char char_type;
-  typedef boost::iostreams::sink_tag category;
+  using char_type = char;
+  using category = boost::iostreams::sink_tag;
   CheckedSink(std::ofstream& F, const std::shared_ptr<std::string>& Err)
     : f(&F), err(Err)
   {

@@ -119,7 +119,7 @@ public:
   /// Data type for index (e.g., int).
   //-----------------------------------------------------------------------
 
-  typedef boost::multi_array_types::index index;
+  using index = boost::multi_array_types::index;
 
   //-----------------------------------------------------------------------
   /// Destructor.
@@ -294,19 +294,19 @@ public:
   /// Data type for index (e.g., int).
   //-----------------------------------------------------------------------
 
-  typedef TiledFileBase<D>::index index;
+  using index = TiledFileBase<D>::index;
 
   //-----------------------------------------------------------------------
   /// Reference type.
   //-----------------------------------------------------------------------
 
-  typedef TiledFileReference<T> reference;
+  using reference = TiledFileReference<T>;
 
   //-----------------------------------------------------------------------
   /// Const reference type.
   //-----------------------------------------------------------------------
 
-  typedef const T& const_reference;
+  using const_reference = T&;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -331,7 +331,7 @@ public:
 
   void flush() const override
   {
-    typedef Tile<T, D> Tl;
+    using Tl = Tile<T, D>;
     BOOST_FOREACH(Tl& t, tile_) {
       if(t.changed) {
         write_tile(t.min_index(), t.max_index(), &t.data(t.min_index()));
@@ -708,7 +708,7 @@ protected:
     // Check to see if data in in cache, before doing any other checking.
     //-----------------------------------------------------------------------
 
-    typedef Tile<T, D> Tl;
+    using Tl = Tile<T, D>;
     BOOST_FOREACH(Tl& t, tile_) {
       if(t.in_tile(Index))
         return t;
@@ -786,7 +786,7 @@ protected:
     boost::array<index, D> min_index;
     for(std::size_t i = 0; i < D; ++i)
       min_index[i] = 0;
-    typedef Tile<T, D> Tl;
+    using Tl = Tile<T, D>;
     BOOST_FOREACH(Tl& t, tile_)
       t.swap(min_index, min_index);
   }
@@ -808,8 +808,8 @@ private:
 
 // Can't pass template with a "," in it to the BOOST macros. There are
 // ways around this, but easiest to just use a typedef.
-typedef TiledFile<int, 2> TiledFile_int_2;
-typedef TiledFile<float, 2> TiledFile_float_2;
+using TiledFile_int_2 = TiledFile<int, 2>;
+using TiledFile_float_2 = TiledFile<float, 2>;
 
 }
 

@@ -33,8 +33,8 @@ GEOCAL_IMPLEMENT(GeotiffFile);
 
 // See note in class comment about the direct use of prototypes here.
 extern "C" {
-typedef int tagtype_t;
-typedef uint32_t ttag_t;
+using tagtype_t = int;
+using ttag_t = uint32_t;
 TIFF* XTIFFOpen(const char* name, const char* mode);
 void XTIFFClose(TIFF* tif);
 GTIF* GTIFNew(void* tif);

@@ -22,7 +22,7 @@ namespace GeoCal {
 
 template<class T, int D> class MemoryMapArray {
 public:
-  typedef off_t offset_type; ///< Offset type.
+  using offset_type = off_t; ///< Offset type.
   enum Mode {
     READ,   ///< Read only file
     UPDATE, ///< Update existing file

@@ -57,7 +57,7 @@ public:
     if(!(p1 && p2 && p3))
       throw Exception("File \"" + file_name() +
                       "\" doesn't have all the expected values in it");
-    typedef boost::array<double, D> d_ref;
+    using d_ref = boost::array<double, D>;
     int lnum_expect = 1;
     BOOST_FOREACH(d_ref& e, d) {
       getline(in, buf);

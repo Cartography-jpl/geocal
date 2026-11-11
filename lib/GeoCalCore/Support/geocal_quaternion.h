@@ -10,15 +10,15 @@
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 #include <boost/serialization/split_free.hpp>
 // Add serialization for boost::math::quaternion
-namespace boost {
-namespace serialization {
+
+namespace boost::serialization {
 template<class Archive, class T>
 void save(Archive& ar, const boost::math::quaternion<T>& q,
           const unsigned version);
 template<typename Archive, class T>
 void load(Archive& ar, boost::math::quaternion<T>& q, const unsigned version);
 }
-}
+
 BOOST_SERIALIZATION_SPLIT_FREE(boost::math::quaternion<double>);
 #endif
 

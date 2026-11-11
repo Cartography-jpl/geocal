@@ -3,10 +3,8 @@
 #include "geocal_external_config.h"
 #include <string>
 
-namespace boost {
-namespace serialization {
+namespace boost::serialization {
 class access;
-}
 }
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION

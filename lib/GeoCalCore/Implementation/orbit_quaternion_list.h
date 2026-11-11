@@ -167,7 +167,7 @@ protected:
     max_tm = orbit_data_map.rbegin()->first;
   }
 
-  typedef std::map<Time, boost::shared_ptr<QuaternionOrbitData>> time_map;
+  using time_map = std::map<Time, boost::shared_ptr<QuaternionOrbitData>>;
   mutable time_map orbit_data_map;
 
   //-----------------------------------------------------------------------

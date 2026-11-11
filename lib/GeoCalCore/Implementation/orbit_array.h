@@ -71,10 +71,10 @@ protected:
 
   bool att_from_sc_to_ref_frame, serialize_data;
 private:
-  typedef std::map<Time, boost::math::quaternion<double>> time_attmap;
+  using time_attmap = std::map<Time, boost::math::quaternion<double>>;
   time_attmap att_map;
-  typedef std::pair<PositionType, boost::array<double, 3>> posvel;
-  typedef std::map<Time, posvel> time_posmap;
+  using posvel = std::pair<PositionType, boost::array<double, 3>>;
+  using time_posmap = std::map<Time, posvel>;
   time_posmap pos_map;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
@@ -181,10 +181,10 @@ OrbitArray<PositionType, TimeCreatorType>::orbit_data_create(Time T) const
       new QuaternionOrbitData(T, pv, vel, att));
 }
 
-typedef OrbitArray<EciTod, TimeAcsCreator> OrbitArray_EciTod_TimeAcs;
-typedef OrbitArray<Eci, TimePgsCreator> OrbitArray_Eci_TimePgs;
-typedef OrbitArray<Eci, TimeJ2000Creator> OrbitArray_Eci_TimeJ2000;
-typedef OrbitArray<EciTod, TimeJ2000Creator> OrbitArray_EciTod_TimeJ2000;
+using OrbitArray_EciTod_TimeAcs = OrbitArray<EciTod, TimeAcsCreator>;
+using OrbitArray_Eci_TimePgs = OrbitArray<Eci, TimePgsCreator>;
+using OrbitArray_Eci_TimeJ2000 = OrbitArray<Eci, TimeJ2000Creator>;
+using OrbitArray_EciTod_TimeJ2000 = OrbitArray<EciTod, TimeJ2000Creator>;
 }
 GEOCAL_EXPORT_KEY(OrbitArray_EciTod_TimeAcs);
 GEOCAL_EXPORT_KEY(OrbitArray_Eci_TimePgs);

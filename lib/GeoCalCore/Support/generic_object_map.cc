@@ -9,8 +9,8 @@ void GenericObjectMap::serialize(Archive& ar,
                                  const unsigned int UNUSED(version))
 {
   GEOCAL_GENERIC_BASE(GenericObjectMap);
-  typedef std::map<std::string, boost::shared_ptr<GenericObject>>
-      MapGenericObject;
+  using MapGenericObject =
+      std::map<std::string, boost::shared_ptr<GenericObject>>;
   ar& GEOCAL_BASE_OBJECT_NVP(MapGenericObject);
 }
 

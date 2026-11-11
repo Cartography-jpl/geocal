@@ -119,8 +119,8 @@ private:
   /// for different cameras that are within row_time_tolerance are
   /// considered to be in the same row.
 
-  typedef std::map<std::pair<int, int>, boost::shared_ptr<ArgusOrbitData>>
-      row_map;
+  using row_map =
+      std::map<std::pair<int, int>, boost::shared_ptr<ArgusOrbitData>>;
   row_map row_data;
   /// Number of rows we have.
   int number_row_;

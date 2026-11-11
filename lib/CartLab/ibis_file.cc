@@ -351,7 +351,7 @@ void IbisFile::flush()
 #ifdef HAVE_VICAR_RTL
   if(access() == READ)
     return; // Nothing to do
-  typedef boost::shared_ptr<IbisColumnBase> c_ref;
+  using c_ref = boost::shared_ptr<IbisColumnBase>;
   BOOST_FOREACH(c_ref& i, col) {
     i->flush();
   }

@@ -13,8 +13,8 @@ namespace GeoCal {
 
 class VicarRasterImage : public RasterImageTiledFile {
 public:
-  typedef VicarFile::access_type access_type;
-  typedef VicarFile::compression compression;
+  using access_type = VicarFile::access_type;
+  using compression = VicarFile::compression;
 
   //-----------------------------------------------------------------------
   /// Open an existing VICAR file for reading or update.

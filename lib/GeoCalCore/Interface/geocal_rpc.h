@@ -353,7 +353,7 @@ public:
                    const blitz::Array<double, N>& Height_ellipsoid) const
   {
     check_valid();
-    typedef blitz::Array<double, N> T;
+    using T = blitz::Array<double, N>;
     T x((Latitude - latitude_offset) / latitude_scale);
     T y((Longitude - longitude_offset) / longitude_scale);
     T z((Height_ellipsoid - height_offset) / height_scale);

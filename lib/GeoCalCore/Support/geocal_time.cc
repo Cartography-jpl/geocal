@@ -75,7 +75,7 @@ public:
     leapsecond_table[24.0 * one_yr] = 9.0;
     // Far in the future, as an easy endpoint
     leapsecond_table[1e6 * one_yr] = 10.0;
-    typedef std::pair<double, int> ptype;
+    using ptype = std::pair<double, int>;
     BOOST_FOREACH(ptype i, leapsecond_table) {
       unleapsecond_table[i.first + i.second] = -i.second;
     }

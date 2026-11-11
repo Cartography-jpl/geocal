@@ -95,7 +95,7 @@ private:
   GEOCAL_SERIALIZABLE();
 };
 
-typedef SimpleDatum NoDatum; ///< More descriptive name in some cases
+using NoDatum = SimpleDatum; ///< More descriptive name in some cases
 }
 
 GEOCAL_EXPORT_KEY(Datum);

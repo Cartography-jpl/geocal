@@ -14,8 +14,8 @@ public:
   /// Data type for index (e.g., int).
   //-----------------------------------------------------------------------
 
-  typedef TiledFile<T, 2>::index index;
-  typedef VicarFile::access_type access_type;
+  using index = TiledFile<T, 2>::index;
+  using access_type = VicarFile::access_type;
 
   //-----------------------------------------------------------------------
   /// Constructor.

@@ -25,10 +25,10 @@ namespace GeoCal {
 
 class LocationToFile : public Printable<LocationToFile> {
 private:
-  typedef std::vector<std::string>::size_type value_type;
-  typedef RTree<int, value_type, 2, 2, 4, MemoryTreeBackend> tree;
-  typedef tree::BoundingBox box;
-  typedef tree::OverlappingIterator iterator;
+  using value_type = std::vector<std::string>::size_type;
+  using tree = RTree<int, value_type, 2, 2, 4, MemoryTreeBackend>;
+  using box = tree::BoundingBox;
+  using iterator = tree::OverlappingIterator;
 public:
   //-----------------------------------------------------------------------
   /// Constructor.

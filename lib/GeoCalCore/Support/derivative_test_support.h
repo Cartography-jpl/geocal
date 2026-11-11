@@ -24,13 +24,12 @@
 namespace GeoCal {
 
 /// Function of several scalar variables, returning a scalar.
-typedef std::function<AutoDerivative<double>(
-    const std::vector<AutoDerivative<double>>&)>
-    ScalarAdFunction;
+using ScalarAdFunction = std::function<AutoDerivative<double>(
+    const std::vector<AutoDerivative<double>>&)>;
 
 /// Function of an array of variables, returning an array.
-typedef std::function<ArrayAd<double, 1>(const ArrayAd<double, 1>&)>
-    ArrayAdFunction;
+using ArrayAdFunction =
+    std::function<ArrayAd<double, 1>(const ArrayAd<double, 1>&)>;
 
 //-----------------------------------------------------------------------
 /// Check the derivative that F calculates, at the point X, against a

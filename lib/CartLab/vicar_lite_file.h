@@ -870,7 +870,7 @@ inline void VicarLiteFile::write_double(int B, int L, int S, double V) const
 
 class VicarLiteRasterImage : public RasterImageVariable {
 public:
-  typedef VicarLiteFile::access_type access_type;
+  using access_type = VicarLiteFile::access_type;
 
   //-----------------------------------------------------------------------
   /// Constructor.

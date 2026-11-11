@@ -3,10 +3,8 @@
 #include "tiled_file.h"
 #include "raster_image_tiled_file.h"
 
-namespace MSPI {
-namespace Shared {
+namespace MSPI::Shared {
 class L1B1Reader; // Forward declaration.
-}
 }
 
 namespace GeoCal {
@@ -86,7 +84,7 @@ public:
 
   const std::string& file_name() const { return fname; }
 protected:
-  typedef TiledFile<float, 2>::index index;
+  using index = TiledFile<float, 2>::index;
   void read_tile(const boost::array<index, 2>& Min_index,
                  const boost::array<index, 2>& Max_index,
                  float* Res) const override;

@@ -8,7 +8,7 @@ template<class Archive>
 void HdfOrbit<PositionType, TimeCreatorType>::save(
     Archive& ar, [[maybe_unused]] const unsigned int version) const
 {
-  typedef OrbitArray<PositionType, TimeCreatorType> OrbitArrayBase;
+  using OrbitArrayBase = OrbitArray<PositionType, TimeCreatorType>;
   ar& GEOCAL_NVP2("OrbitArray", GEOCAL_BASE_OBJECT(OrbitArrayBase));
   ar& GEOCAL_NVP(fname) & GEOCAL_NVP(bgroup) & GEOCAL_NVP(eph_time) &
       GEOCAL_NVP(eph_pos) & GEOCAL_NVP(eph_vel) & GEOCAL_NVP(att_time) &
@@ -26,7 +26,7 @@ void HdfOrbit<PositionType, TimeCreatorType>::load(Archive& ar,
     throw Exception("We can't read the older HdfOrbit version (< 3). "
                     "Regenerate your serialized data.");
 
-  typedef OrbitArray<PositionType, TimeCreatorType> OrbitArrayBase;
+  using OrbitArrayBase = OrbitArray<PositionType, TimeCreatorType>;
   ar& GEOCAL_NVP2("OrbitArray", GEOCAL_BASE_OBJECT(OrbitArrayBase));
   ar& GEOCAL_NVP(fname) & GEOCAL_NVP(bgroup) & GEOCAL_NVP(eph_time) &
       GEOCAL_NVP(eph_pos) & GEOCAL_NVP(eph_vel) & GEOCAL_NVP(att_time) &

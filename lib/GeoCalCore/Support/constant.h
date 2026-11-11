@@ -1,12 +1,11 @@
 #ifndef CONSTANT_H
 #define CONSTANT_H
 
-namespace GeoCal {
 /****************************************************************/ /**
   Contains useful constants.
 *******************************************************************/
 
-namespace Constant {
+namespace GeoCal::Constant {
 //-----------------------------------------------------------------------
 /// Pi
 //-----------------------------------------------------------------------
@@ -46,5 +45,5 @@ const double rad_to_arcsecond = (180.0 * 60 * 60) / pi;
 const double speed_of_light = 299792458;
 
 }
-}
+
 #endif

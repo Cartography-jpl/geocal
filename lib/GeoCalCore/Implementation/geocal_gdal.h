@@ -118,7 +118,7 @@ gdal_create_erdas(const std::string& Fname, const GDALDataset& Source_dataset,
 
 class GdalBase : public Printable<GdalBase> {
 public:
-  typedef TiledFileBase<2>::index index; ///<< Index type
+  using index = TiledFileBase<2>::index; ///<< Index type
 
   //-----------------------------------------------------------------------
   /// Destructor.
@@ -305,7 +305,7 @@ protected:
 
 template<class T> class Gdal : public TiledFile<T, 2>, public GdalBase {
 public:
-  typedef GdalBase::index index;
+  using index = GdalBase::index;
 
   //-----------------------------------------------------------------------
   /// Constructor to read and/or write a new file (or an existing file where

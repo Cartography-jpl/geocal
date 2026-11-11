@@ -58,7 +58,7 @@ const blitz::Array<double, 2>& CalcRaster::swap(int Line, int Sample) const
 {
   range_check(Line, 0, number_line());
   range_check(Sample, 0, number_sample());
-  typedef Array<double, 2> arr;
+  using arr = Array<double, 2>;
   BOOST_FOREACH(arr& a, tile)
     if(a.lbound(0) <= Line && Line <= a.ubound(0) && a.lbound(1) <= Sample &&
        Sample <= a.ubound(1))

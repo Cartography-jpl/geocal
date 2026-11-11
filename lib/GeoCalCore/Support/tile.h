@@ -24,7 +24,7 @@ public:
   /// Data type for index (e.g., int).
   //-----------------------------------------------------------------------
 
-  typedef boost::multi_array_types::index index;
+  using index = boost::multi_array_types::index;
 
   //-----------------------------------------------------------------------
   /// Indicates if the data has been changed and needs to be written out

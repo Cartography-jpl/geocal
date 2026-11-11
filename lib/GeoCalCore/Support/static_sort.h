@@ -127,7 +127,7 @@ public:
   template<class Container, class Compare>
   void operator()(Container& arr, Compare& lt) const
   {
-    typedef Compare& C;
+    using C = Compare&;
     PS<Container, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
   };
 
@@ -139,7 +139,7 @@ public:
 	 */
   template<class T, class Compare> void operator()(T* arr, Compare& lt) const
   {
-    typedef Compare& C;
+    using C = Compare&;
     PS<T*, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
   };
 
@@ -152,7 +152,7 @@ public:
   template<class Container, class Compare>
   void operator()(Container& arr, const Compare& lt) const
   {
-    typedef const Compare& C;
+    using C = Compare&;
     PS<Container, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
   };
 
@@ -165,7 +165,7 @@ public:
   template<class T, class Compare>
   void operator()(T* arr, const Compare& lt) const
   {
-    typedef const Compare& C;
+    using C = Compare&;
     PS<T*, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
   };
 };
@@ -263,7 +263,7 @@ public:
   template<class Container, class Compare>
   void operator()(Container& arr, Compare& lt) const
   {
-    typedef Compare& C;
+    using C = Compare&;
     if(!Intro<Container, C>::sorted(arr[0], arr, lt))
       StaticSort<NumElements>()(arr, lt);
   };
@@ -276,7 +276,7 @@ public:
 	 */
   template<class T, class Compare> void operator()(T* arr, Compare& lt) const
   {
-    typedef Compare& C;
+    using C = Compare&;
     if(!Intro<T*, C>::sorted(arr[0], arr, lt))
       StaticSort<NumElements>()(arr, lt);
   };
@@ -290,7 +290,7 @@ public:
   template<class Container, class Compare>
   void operator()(Container& arr, const Compare& lt) const
   {
-    typedef const Compare& C;
+    using C = Compare&;
     if(!Intro<Container, C>::sorted(arr[0], arr, lt))
       StaticSort<NumElements>()(arr, lt);
   };
@@ -304,7 +304,7 @@ public:
   template<class T, class Compare>
   void operator()(T* arr, const Compare& lt) const
   {
-    typedef const Compare& C;
+    using C = Compare&;
     if(!Intro<T*, C>::sorted(arr[0], arr, lt))
       StaticSort<NumElements>()(arr, lt);
   };

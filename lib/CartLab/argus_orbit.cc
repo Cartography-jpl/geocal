@@ -243,7 +243,7 @@ void ArgusOrbit::init(const std::string& Fname)
   Time epoch = Time::parse_time(ln + " " + ln2);
   ln_n += 1;
   boost::array<double, 3> vel = {{0.0, 0.0, 0.0}};
-  typedef std::multimap<Time, boost::shared_ptr<ArgusOrbitData>> time_data_map;
+  using time_data_map = std::multimap<Time, boost::shared_ptr<ArgusOrbitData>>;
 
   /// Orbit data, indexed by the Time. This is a multimap because it
   /// is entirely possible to have multiple entries in the navigation

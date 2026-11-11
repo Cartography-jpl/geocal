@@ -50,8 +50,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
 }
 
 namespace {
-typedef AutoDerivative<double> AD;
-typedef std::vector<AD> ADV;
+using AD = AutoDerivative<double>;
+using ADV = std::vector<AD>;
 
 boost::shared_ptr<QuaternionCamera> make_qcam()
 {

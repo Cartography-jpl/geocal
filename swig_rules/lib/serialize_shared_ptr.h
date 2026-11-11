@@ -32,17 +32,16 @@
 /// directors.
 //-----------------------------------------------------------------------
 
-namespace boost {
-namespace serialization {
+namespace boost::serialization {
 template<class T> struct version<::boost::shared_ptr<T>> {
-  typedef mpl::integral_c_tag tag;
-  typedef mpl::int_<1> type;
+  using tag = mpl::integral_c_tag;
+  using type = mpl::int_<1>;
   static const int value = type::value;
 };
 // don't track shared pointers
 template<class T> struct tracking_level<::boost::shared_ptr<T>> {
-  typedef mpl::integral_c_tag tag;
-  typedef mpl::int_<::boost::serialization::track_never> type;
+  using tag = mpl::integral_c_tag;
+  using type = mpl::int_<::boost::serialization::track_never>;
   static const int value = type::value;
 };
 
@@ -64,7 +63,7 @@ struct null_deleter {
 
 template<class T> class our_shared_ptr : public boost::shared_ptr<T> {
 public:
-  typedef boost::shared_ptr<T>::element_type element_type;
+  using element_type = boost::shared_ptr<T>::element_type;
   template<class Y>
   our_shared_ptr(our_shared_ptr<Y> const& r, element_type* p)
     : boost::shared_ptr<T>(r, p)
@@ -140,5 +139,5 @@ inline void serialize(Archive& ar, boost::shared_ptr<T>& t,
 }
 
 }
-}
+
 #endif

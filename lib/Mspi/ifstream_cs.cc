@@ -4,8 +4,7 @@
 
 using namespace GeoCal;
 
-namespace GeoCal {
-namespace IfstreamCsDetail {
+namespace GeoCal::IfstreamCsDetail {
 //-----------------------------------------------------------------------
 /// Filter that removes everything from Comment_start to the end of the
 /// line (the line break itself is kept). A line ends at '\n', '\r' or
@@ -42,8 +41,7 @@ private:
   }
   std::string comment_start;
 };
-} // namespace IfstreamCsDetail
-} // namespace GeoCal
+} // namespace GeoCal::IfstreamCsDetail
 
 //-----------------------------------------------------------------------
 /// Open file to read, decompressing if necessary and filtering

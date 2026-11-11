@@ -63,8 +63,8 @@ BOOST_AUTO_TEST_CASE(cartesian_fixed_look_vector)
 }
 
 namespace {
-typedef AutoDerivative<double> AD;
-typedef std::vector<AD> ADV;
+using AD = AutoDerivative<double>;
+using ADV = std::vector<AD>;
 }
 
 BOOST_AUTO_TEST_CASE(print_all)

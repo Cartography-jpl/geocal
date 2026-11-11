@@ -164,8 +164,7 @@ IgcRollingShutter::ground_coordinate_approx_height(const ImageCoordinate& Ic,
   return orbit_data(t)->reference_surface_intersect_approximate(*cam, f, b, H);
 }
 
-namespace GeoCal {
-namespace IgcRollingShutterHelper {
+namespace GeoCal::IgcRollingShutterHelper {
 class IcEq : public GeoCal::DFunctorWithDerivative {
 public:
   IcEq(const IgcRollingShutter& Igc, const boost::shared_ptr<TimeTable>& Tt,
@@ -262,7 +261,7 @@ private:
   Time tmin;
 };
 }
-}
+
 // See base class for description
 
 ImageCoordinate

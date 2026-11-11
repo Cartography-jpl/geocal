@@ -92,7 +92,7 @@ boost::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
   // Handbook (equation 2a and 2b), we got much better results.
   //-----------------------------------------------------------------------
 
-  typedef std::vector<Time>::difference_type itype;
+  using itype = std::vector<Time>::difference_type;
   itype iv =
       (int)(std::upper_bound(teph.begin(), teph.end(), T) - teph.begin());
   itype istart = iv - 4;
@@ -136,7 +136,7 @@ boost::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
   // Interpolate attitude quaternion.
   //-----------------------------------------------------------------------
 
-  typedef std::map<Time, boost::math::quaternion<double>>::const_iterator ci2;
+  using ci2 = std::map<Time, boost::math::quaternion<double>>::const_iterator;
   ci2 s1 = sc_to_orb.upper_bound(T);
   ci2 s2 = s1;
   --s1;

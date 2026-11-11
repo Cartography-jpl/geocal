@@ -41,7 +41,9 @@ Checks: >
   readability-redundant-inline-specifier,
   performance-*,
   -performance-unnecessary-value-param,
-  -performance-enum-size
+  -performance-enum-size,
+  modernize-use-using,
+  modernize-concat-nested-namespaces
 CheckOptions:
   # GeoCal's swap(Line, Sample) members swap a tile into a cache; they
   # aren't std::swap style functions, which shouldn't throw.

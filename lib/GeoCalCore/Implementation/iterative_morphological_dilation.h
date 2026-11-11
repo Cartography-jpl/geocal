@@ -21,7 +21,7 @@ class IterativeMorphologicalDilation
   : public Printable<IterativeMorphologicalDilation> {
 public:
 #if __cplusplus >= 201103L
-  typedef std::mt19937 RandType;
+  using RandType = std::mt19937;
 #else
   typedef boost::random::mt19937 RandType;
 #endif

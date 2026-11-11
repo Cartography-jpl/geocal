@@ -28,7 +28,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
 BOOST_AUTO_TEST_CASE(update_and_errors)
 {
   std::string fname = "test_out/memory_map_array2.bin";
-  typedef MemoryMapArray<double, 2> mm;
+  using mm = MemoryMapArray<double, 2>;
   {
     mm m(fname, boost::extents[3][2], mm::CREATE);
     BOOST_CHECK_EQUAL(m.file_name(), fname);
@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE(offset)
 {
   // Data starting part way into a file
   std::string fname = "test_out/memory_map_array3.bin";
-  typedef MemoryMapArray<int, 1> mm;
+  using mm = MemoryMapArray<int, 1>;
   {
     mm m(fname, boost::extents[10], mm::CREATE, 16);
     for(int i = 0; i < 10; ++i)

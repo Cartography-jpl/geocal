@@ -5,7 +5,7 @@ using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(tile, GlobalFixture)
 
-typedef boost::array<boost::multi_array_types::index, 3> atype;
+using atype = boost::array<boost::multi_array_types::index, 3>;
 BOOST_AUTO_TEST_CASE(tile_constructor)
 {
   Tile<int, 3> t;

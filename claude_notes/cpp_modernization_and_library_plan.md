@@ -1701,6 +1701,9 @@ in short:
      `rsm_indirect_covariance_b`; they are copies again with a NOLINT.
      *`performance-enum-size` stays off:* a `uint8_t` base type makes
      `operator<<` print an enum value as a character.
+   * *Done 2026-11-11:* `modernize-use-using` (125) and
+     `modernize-concat-nested-namespaces` (13), all by clang-tidy's fixes;
+     no macros involved. The regenerated SWIG wrappers are unchanged.
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,

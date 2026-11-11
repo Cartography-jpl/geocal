@@ -89,8 +89,8 @@ BOOST_AUTO_TEST_CASE(measured_time_table)
 }
 
 namespace {
-typedef AutoDerivative<double> AD;
-typedef std::vector<AD> ADV;
+using AD = AutoDerivative<double>;
+using ADV = std::vector<AD>;
 const double dt = 40.8e-3;
 // Note that Time has a resolution of about 1e-7 seconds (a double
 // holding seconds since 1993), so finite difference steps in time need to

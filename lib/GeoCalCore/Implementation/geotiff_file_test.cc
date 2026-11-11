@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE(keys_round_trip)
   BOOST_CHECK_EQUAL(tpr.rows(), 6);
   BOOST_CHECK_EQUAL(tpr(3), 100.0);
   BOOST_CHECK(!r.has_tiftag(GeotiffFile::TIFFTAG_GEOTRANSMATRIX));
-  typedef blitz::Array<double, 1> arr1;
+  using arr1 = blitz::Array<double, 1>;
   BOOST_CHECK_THROW(r.get_tiftag<arr1>(GeotiffFile::TIFFTAG_GEOTRANSMATRIX),
                     Exception);
   BOOST_CHECK(r.print_to_string().contains(fname));

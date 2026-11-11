@@ -9,9 +9,9 @@ BOOST_FIXTURE_TEST_SUITE(tiled_file, GlobalFixture)
 
 class TestClass : public TiledFile<int, 3> {
 public:
-  typedef TiledFile<int, 3>::index index;
-  typedef boost::multi_array<int, 3> atype;
-  typedef atype::index_range range;
+  using index = TiledFile<int, 3>::index;
+  using atype = boost::multi_array<int, 3>;
+  using range = atype::index_range;
 
   TestClass(const boost::array<index, 3>& File_size,
             const boost::array<index, 3>& Tile_size,
@@ -41,7 +41,7 @@ public:
   mutable atype data;
 };
 
-typedef boost::array<boost::multi_array_types::index, 3> atype;
+using atype = boost::array<boost::multi_array_types::index, 3>;
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   atype fsize = {{10, 20, 30}};
@@ -102,8 +102,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
 // the number of reads and writes of tiles.
 class TestClass2 : public TiledFile<int, 2> {
 public:
-  typedef TiledFile<int, 2>::index index;
-  typedef boost::array<index, 2> arr2;
+  using index = TiledFile<int, 2>::index;
+  using arr2 = boost::array<index, 2>;
   TestClass2(const arr2& File_size, const arr2& Tile_size,
              unsigned int Number_tile = 2)
     : TiledFile<int, 2>(File_size, Tile_size, Number_tile),
@@ -136,7 +136,7 @@ public:
   mutable int nwrite;
 };
 
-typedef boost::array<boost::multi_array_types::index, 2> atype2;
+using atype2 = boost::array<boost::multi_array_types::index, 2>;
 
 BOOST_AUTO_TEST_CASE(reference_operators)
 {

@@ -3,6 +3,7 @@
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
 #include <boost/foreach.hpp>
+#include <boost/make_shared.hpp>
 using namespace GeoCal;
 using namespace blitz;
 

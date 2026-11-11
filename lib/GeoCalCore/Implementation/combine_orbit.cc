@@ -4,6 +4,7 @@
 #include <algorithm> // For std::sort, std::upper_bound
 using namespace GeoCal;
 
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void CombineOrbit::serialize(Archive& ar, const unsigned int version)
 {
@@ -18,6 +19,7 @@ void CombineOrbit::serialize(Archive& ar, const unsigned int version)
 }
 
 GEOCAL_IMPLEMENT(CombineOrbit);
+#endif
 
 /// Add an orbit to the list - see header for full documentation
 void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)

@@ -1141,6 +1141,19 @@ in short:
    copy. It covers only the C++ library and its tests, not the python
    extension (skeleton decision 19), so it is checked with
    `make geocal-check`: plain `make` compiles the committed wrappers too.
+   * **Done 2026-11-10 (frenchpeas).** After step 4a, only 2 of the 12 files
+     still failed: `combine_orbit.{h,cc}` (`BOOST_CLASS_EXPORT_KEY` instead
+     of `GEOCAL_EXPORT_KEY`, and `serialize()` outside the guard) and
+     `map_info.cc` (used `boost::make_shared` without including it; the
+     serialization headers had pulled it in). The others had been fixed
+     since §3.2 was written. One test needed a skip: `rsm_nitf/basic_test`
+     passes the `Rsm` to `boost_nitf_rsm` as an archive. The rules
+     library's "not built with boost::serialization" message printed the
+     macro name `SWIG_MAPPER_NAMESPACE`; it now names the project
+     (`BOOST_PP_STRINGIZE`). The skeleton no longer has that code. Build
+     `build-noser` (`--without-boost-serialization
+     --without-documentation`): `make geocal-check` 211/211. Added to
+     `script/ci_local.sh` as the `no-serialization` configuration.
 7. **Parallel C++ tests, each test isolated in its own directory**
    (reevaluated 2026-11-10 at the maintainer's request; was optional,
    `parallel_test_execution_plan.md` has the October analysis).

@@ -63,5 +63,5 @@ private:
 };
 }
 
-BOOST_CLASS_EXPORT_KEY(GeoCal::CombineOrbit);
+GEOCAL_EXPORT_KEY(CombineOrbit);
 #endif

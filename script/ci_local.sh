@@ -71,9 +71,9 @@ fi
 export CI_CONFIGURE_FLAGS CI_PYTEST_EXTRAFLAGS
 
 # Configurations in the order they are listed and started.
-# To add when they exist: no-serialization (--without-boost-serialization,
-# Phase 0 step 6), asan (--enable-sanitizers) and clang (Phase 0 step 4).
-ALL_CONFIGS="default style generated minimums newest"
+# To add when they exist: asan (--enable-sanitizers) and clang (Phase 0
+# step 4).
+ALL_CONFIGS="default style generated minimums newest no-serialization"
 OPTIONAL_CONFIGS="distcheck"
 CANARY_CONFIGS="newest"
 
@@ -94,6 +94,7 @@ config_doc() {
     generated) echo "./bootstrap changes nothing (configure and Makefile.in are current)" ;;
     minimums) echo "gcc 14, Boost 1.84, python 3.13: build, check, golden-check" ;;
     newest) echo "canary: gcc 16, the newest packages the afids ones allow: build, check, golden-check" ;;
+    no-serialization) echo "--without-boost-serialization: build and run the C++ tests (geocal-check)" ;;
     distcheck) echo "make distcheck (slow)" ;;
   esac
 }
@@ -144,6 +145,14 @@ END
 make -j\$JOBS
 make -j\$JOBS check
 $golden
+END
+      ;;
+    no-serialization)
+      # The C++ library and its tests only: plain make would compile the
+      # committed SWIG wrappers too, which need serialization (Phase 0 step 6).
+      cat <<'END'
+$SRC/configure --prefix=$PWD/inst --without-boost-serialization --without-documentation $CI_CONFIGURE_FLAGS
+make -j$JOBS geocal-check
 END
       ;;
     distcheck)

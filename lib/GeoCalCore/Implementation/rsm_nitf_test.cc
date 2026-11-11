@@ -21,6 +21,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // to see if boost_nitf_rsm is in the path, if not then don't run this.
   if(boost::process::v2::environment::find_executable("boost_nitf_rsm").empty())
     return;
+  // rsm_write_nitf passes the Rsm to the script as a serialized object.
+  if(!have_serialize_supported())
+    return;
   rsm_write_nitf("test_out/rsm_out.ntf", rsm);
   boost::shared_ptr<Rsm> rsmr =
       rsm_read_nitf("test_out/rsm_out.ntf", Ecr::EARTH_NAIF_CODE);

@@ -4,6 +4,7 @@
 #include "weak_ptr_serialize_support.h"
 #include <boost/iostreams/filtering_stream.hpp>
 #include <boost/iostreams/filter/gzip.hpp>
+#include <boost/preprocessor/stringize.hpp>
 #include <stdexcept>
 #include <fstream>
 #include <sstream>
@@ -244,7 +245,7 @@ mark_pointer([[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
   // Don't actually want output, just side effect of marking pointers
 #else
   throw std::runtime_error(
-      "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
+      BOOST_PP_STRINGIZE(SWIG_MAPPER_NAMESPACE) " was not built with boost::serialization support");
 #endif
 }
 
@@ -271,7 +272,7 @@ void SWIG_MAPPER_NAMESPACE::serialize_write(
   oa << boost::serialization::make_nvp("geocal_object", Obj);
 #else
   throw std::runtime_error(
-      "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
+      BOOST_PP_STRINGIZE(SWIG_MAPPER_NAMESPACE) " was not built with boost::serialization support");
 #endif
 }
 
@@ -287,7 +288,7 @@ void SWIG_MAPPER_NAMESPACE::serialize_write_binary(
   oa << boost::serialization::make_nvp("geocal_object", Obj);
 #else
   throw std::runtime_error(
-      "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
+      BOOST_PP_STRINGIZE(SWIG_MAPPER_NAMESPACE) " was not built with boost::serialization support");
 #endif
 }
 
@@ -309,7 +310,7 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_string(
   return os.str();
 #else
   throw std::runtime_error(
-      "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
+      BOOST_PP_STRINGIZE(SWIG_MAPPER_NAMESPACE) " was not built with boost::serialization support");
 #endif
 }
 
@@ -332,7 +333,7 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_binary(
   return os.str();
 #else
   throw std::runtime_error(
-      "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
+      BOOST_PP_STRINGIZE(SWIG_MAPPER_NAMESPACE) " was not built with boost::serialization support");
 #endif
 }
 
@@ -352,7 +353,7 @@ boost::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_binary(
   return obj;
 #else
   throw std::runtime_error(
-      "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
+      BOOST_PP_STRINGIZE(SWIG_MAPPER_NAMESPACE) " was not built with boost::serialization support");
 #endif
 }
 
@@ -392,7 +393,7 @@ boost::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_generic(
   return obj;
 #else
   throw std::runtime_error(
-      "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
+      BOOST_PP_STRINGIZE(SWIG_MAPPER_NAMESPACE) " was not built with boost::serialization support");
 #endif
 }
 
@@ -415,7 +416,7 @@ SWIG_MAPPER_NAMESPACE::serialize_read_binary_generic(
   return obj;
 #else
   throw std::runtime_error(
-      "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
+      BOOST_PP_STRINGIZE(SWIG_MAPPER_NAMESPACE) " was not built with boost::serialization support");
 #endif
 }
 
@@ -436,6 +437,6 @@ SWIG_MAPPER_NAMESPACE::serialize_read_generic_string(
   return obj;
 #else
   throw std::runtime_error(
-      "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
+      BOOST_PP_STRINGIZE(SWIG_MAPPER_NAMESPACE) " was not built with boost::serialization support");
 #endif
 }

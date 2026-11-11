@@ -158,6 +158,13 @@ replaced it long ago.
 
 ## Other changes
 
+- `MemoryRasterImage(number_line, number_sample)` and
+  `MemoryRasterImage(map_info)` fill the image with 0. Before, the pixels
+  were uninitialized memory. The golden archives of `GroundMaskImage` and
+  `QuickMosaic`, which hold such an image, changed accordingly.
+- Memory leaks fixed: `PhaseCorrelationMatcher` (on every match),
+  `GdalRasterImage.map_info_from_nitf_corner`, and `HdfFile` reads of
+  variable length strings (`read_field`, `read_attribute` of a string list).
 - The sqlite shelve (`SQLiteShelf`, `file.db:key` names in `read_shelve`,
   `write_shelve` and `shelve_time_after`, and the `shelve_dir` program) is
   deprecated and gives a `FutureWarning`. Use `.xml` or `.bin` files (one C++

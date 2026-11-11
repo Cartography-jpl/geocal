@@ -1,4 +1,5 @@
 #include "phase_correlation_matcher.h"
+#include <vector>
 #include "geocal_serialize_support.h"
 #include "geocal_config.h"
 #include <blitz/array.h>
@@ -393,14 +394,15 @@ void PhaseCorrelationMatcher::refine(double corr[3][3], double* vloff,
 void PhaseCorrelationMatcher::lsqfit(double* a, double* r, int m, int n,
                                      double* x, double eps, int* ierror) const
 {
-  double *buf, *alznorm;
-  int* ipiv;
   int i, j, k, il, iu, kpiv = 0, id, jl, ii, kl;
   double piv, h, sig, tol, beta, alzmax;
 
-  buf = (double*)malloc(16 * n);
-  ipiv = (int*)malloc(4 * n);
-  alznorm = (double*)malloc(8 * n);
+  // Vectors, so every return path frees them (alznorm used to leak)
+  std::vector<double> buf_v(2 * n), alznorm_v(n);
+  std::vector<int> ipiv_v(n);
+  double* buf = buf_v.data();
+  double* alznorm = alznorm_v.data();
+  int* ipiv = ipiv_v.data();
 
   /* normalize the columns, then fix solution at end */
 
@@ -548,8 +550,6 @@ void PhaseCorrelationMatcher::lsqfit(double* a, double* r, int m, int n,
   }
 
 done:
-  free(buf);
-  free(ipiv);
   for(i = 0; i < n; i++)
     if(x[i] != 0.0) {
       for(j = 0; j < n; j++)

@@ -1,3 +1,15 @@
 # LeakSanitizer suppressions for the C++ tests (configure --enable-sanitizers).
 # One line per accepted leak, with the reason. Leaks in geocal's own code
 # are fixed, not suppressed.
+
+# The AFIDS GDAL VICAR plugin (gdal_vicar.so, not geocal) leaks the
+# metadata strings it CPLStrdup's in VicarFile::set_metadata on every open.
+leak:VicarGdal::VicarFile::set_metadata
+
+# Loading an archive that throws partway (the object's file or directory
+# no longer exists): Boost.Serialization (iserializer.hpp) has given up
+# ownership of the object it allocated, so nothing frees it. A load error
+# path in Boost, accepted as in the skeleton (its lsan.supp). Matched on the
+# test or class, so other load leaks are still reported.
+leak:hdf_file::serialization_missing_file
+leak:heap_allocation<GeoCal::VicarCartLabMultifileSetup>

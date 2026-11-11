@@ -1,6 +1,7 @@
 #include "array_ad.h"
 #include "unit_test_support.h"
 #include "derivative_test_support.h"
+#include <memory>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -489,8 +490,8 @@ BOOST_AUTO_TEST_CASE(move_test)
   //auto admove = new GeoCal::ArrayAd< double,1 >((GeoCal::ArrayAd<
   //double,1 > &)result);
   // Correct
-  auto admove =
-      new GeoCal::ArrayAd<double, 1>((GeoCal::ArrayAd<double, 1>&&)result);
+  auto admove = std::make_unique<GeoCal::ArrayAd<double, 1>>(
+      (GeoCal::ArrayAd<double, 1>&&)result);
   BOOST_CHECK_CLOSE(admove->value()(0), 3.0, 1e-8);
   BOOST_CHECK_CLOSE(admove->value()(1), 5.0, 1e-8);
   grad_expect = 0, 1, 0, 0;

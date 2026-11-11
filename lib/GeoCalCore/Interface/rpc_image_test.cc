@@ -285,7 +285,8 @@ BOOST_AUTO_TEST_CASE(rpc_averaged)
 BOOST_AUTO_TEST_CASE(rpc_bounding)
 {
   Rpc rpc = test_rpc();
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
+  // Nonzero everywhere, so zeros in ri are pixels outside the image
+  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100, 1));
   boost::shared_ptr<Dem> dem(new SimpleDem(30.0));
   RpcImage ri(img, rpc, dem, test_map_info(), 1);
   MapInfo b = ri.map_info_bounding();

@@ -7161,7 +7161,7 @@ static PyMethodDef SwigMethods[] = {
 		"new_MemoryRasterImage(MapInfo Mi) -> MemoryRasterImage\n"
 		"\n"
 		"GeoCal::MemoryRasterImage::MemoryRasterImage\n"
-		"Construct a MemoryRasterImage of the given size.  \n"
+		"Construct a MemoryRasterImage of the given size, filled with 0.  \n"
 		"\n"
 		""},
 	 { "delete_MemoryRasterImage", _wrap_delete_MemoryRasterImage, METH_O, "\n"
@@ -7205,7 +7205,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"new_MemoryRasterImage(MapInfo Mi) -> MemoryRasterImage\n"
 		"\n"
 		"GeoCal::MemoryRasterImage::MemoryRasterImage\n"
-		"Construct a MemoryRasterImage of the given size.  \n"
+		"Construct a MemoryRasterImage of the given size, filled with 0.  \n"
 		"\n"
 		""},
 	 { "delete_MemoryRasterImage", _wrap_delete_MemoryRasterImage, METH_O, "\n"

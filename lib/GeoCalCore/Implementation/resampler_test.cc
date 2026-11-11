@@ -141,12 +141,16 @@ public:
           maxy = std::max(data_index(i, j, 0), maxy);
         }
     Mi_out = Mi.subset(minx, miny, maxx - minx + 1, maxy - miny + 1);
-    data_index(ra, ra, 0) -= miny;
-    data_index(ra, ra, 1) -= minx;
+    // Missing points can hold INT_MIN (NaN cast to int), so only shift
+    // the others; subtracting from INT_MIN overflows.
     for(int i = 0; i < X_coor.rows(); ++i)
       for(int j = 0; j < X_coor.cols(); ++j)
         if(missing(i, j))
           data_index(i, j, ra) = -9999;
+        else {
+          data_index(i, j, 0) -= miny;
+          data_index(i, j, 1) -= minx;
+        }
     return data_index;
   }
   // Reference implementation of the old determine_range

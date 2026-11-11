@@ -214,7 +214,8 @@ HdfFile::read_attribute<std::vector<std::string>>(
     ds.getSimpleExtentDims(dims, NULL);
     int nelem = (int)dims[0];
     std::vector<char*> ptr(nelem);
-    a.read(a.getStrType(), ptr.data());
+    StrType st = a.getStrType();
+    a.read(st, ptr.data());
     std::vector<std::string> res(nelem);
     for(int i = 0; i < nelem; ++i) {
       res[i] = std::string(ptr[i]);
@@ -223,6 +224,10 @@ HdfFile::read_attribute<std::vector<std::string>>(
       if(t != std::string::npos)
         res[i].erase(t + 1);
     }
+    // HDF5 allocated variable length strings; we free them.
+    if(st.isVariableStr())
+      for(char* p : ptr)
+        H5free_memory(p);
     return res;
   } catch(const H5::Exception& e) {
     Exception en;
@@ -336,6 +341,9 @@ public:
             result_data.begin();
         for(i1 = read_data.begin(); i1 != read_data.end(); ++i1, ++i2)
           *i2 = std::string(*i1);
+        // HDF5 allocated the strings; we free them.
+        for(i1 = read_data.begin(); i1 != read_data.end(); ++i1)
+          H5free_memory(const_cast<char*>(*i1));
       } else {
         int flat_size = 1;
         for(int i = 0; i < D; i++)
@@ -394,6 +402,9 @@ public:
             result_data.begin();
         for(i1 = read_data.begin(); i1 != read_data.end(); ++i1, ++i2)
           *i2 = std::string(*i1);
+        // HDF5 allocated the strings; we free them.
+        for(i1 = read_data.begin(); i1 != read_data.end(); ++i1)
+          H5free_memory(const_cast<char*>(*i1));
       } else {
         int flat_size = 1;
         for(int i = 0; i < D; i++)
@@ -485,8 +496,12 @@ inline std::string HdfFile::read_field(const std::string& Dataname) const
     using namespace H5;
     DataSet d = h->openDataSet(Dataname);
     const char* tp;
-    d.read(&tp, d.getStrType());
+    StrType st = d.getStrType();
+    d.read(&tp, st);
     std::string res(tp);
+    // HDF5 allocated a variable length string; we free it.
+    if(st.isVariableStr())
+      H5free_memory(const_cast<char*>(tp));
     return res;
   } catch(const H5::Exception& e) {
     Exception en;

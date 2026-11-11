@@ -1174,18 +1174,24 @@ in short:
        (the old `make check`) fails the same way, and UBSan stops it at
        `resampler` after 50 min, so these predate step 7 (they come from
        tests added since the morning's sanitizer run, which took 8 min).
-       Open, to fix as step 4 follow ups:
-       * UBSan: signed overflow in Blitz `operator-=` from
-         `ResamplerFixture::reference_init` (`resampler_test.cc:144`,
-         `ctor_matches_reference`).
-       * `golden_archive/read`: `serialize_all_instances_basic.cc:81`
-         compares an uninitialized value (`-1094795586` is ASan's fill
-         pattern `0xbebebebe`); `write_identical` differs for
-         `GroundMaskImage` and `QuickMosaic`.
-       * `rpc_image/rpc_bounding` (`rpc_image_test.cc:314`) fails.
-       * LeakSanitizer reports small leaks (154–832 bytes) in
-         `gdal_raster_image`, `phase_correlation_matcher`, `hdf_file`,
-         `serialize_all` and `array_ad` when each suite runs alone.
+       **Fixed 2026-11-10** (now 211/211 in both builds):
+       * UBSan: signed overflow in the test's reference `init`
+         (`resampler_test.cc`), which subtracted the offset from missing
+         points (`INT_MIN`); the library only shifts valid points.
+       * `MemoryRasterImage(nl, ns)` and `MemoryRasterImage(MapInfo)` left
+         the pixels uninitialized, so the `GroundMaskImage` and
+         `QuickMosaic` golden archives held leftover memory (and differed
+         under ASan, whose fill is `0xbe`). They fill with 0 now; the two
+         archives were regenerated. `rpc_image/rpc_bounding` only passed
+         because that memory happened to be nonzero; it fills its input.
+       * Leaks fixed in geocal: `PhaseCorrelationMatcher::lsqfit` (every
+         match), `GdalRasterImage::map_info_from_nitf_corner` (no
+         `GDALDeinitGCPs`, and the error path), `HdfFile` variable length
+         string reads (`H5free_memory`), `array_ad_test` `move_test`.
+       * Suppressed (`script/lsan.supp`): the AFIDS VICAR GDAL plugin's
+         `VicarFile::set_metadata`, and the Boost load-error leak (skeleton
+         decision 20) for the two tests that load an archive whose file is
+         gone.
    * **Why reopen it.** In October `make check` took ~41 s and process
      parallelism gave 2x (22 s), not worth a script. Phase T took the tests
      from 559 to 1,278 cases and `geocal_test_all` to ~93 s (frenchpeas),

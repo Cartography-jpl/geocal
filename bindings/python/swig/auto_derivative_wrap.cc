@@ -4777,7 +4777,7 @@ SWIGINTERNINLINE PyObject*
 
 
 #include "serialize_function.h"
-#include "python_exception.h"  
+#include "python_exception.h"
 #include <stdexcept>
 
 
@@ -4802,7 +4802,7 @@ inline std::string cpickle_dumps(PyObject* obj)
   if(PyErr_Occurred()) {
     throw PythonException();
   }
-  char *buf;
+  char* buf;
   Py_ssize_t len;
   PyBytes_AsStringAndSize(res, &buf, &len);
   std::string result(buf, len);
@@ -4840,7 +4840,7 @@ template<typename P_type> class PythonMemoryBlockReference;
   sizeType blockLength()
 #include <blitz/memblock.h>
 #undef blockLength
-  
+
 #include <blitz/array.h>
 #include <blitz/range.h>
 #define PY_ARRAY_UNIQUE_SYMBOL geocal_ARRAY_API
@@ -4873,7 +4873,7 @@ public:
 /// the data, rather it owns a reference to a PythonObject that
 /// keeps a reference to the numpy PythonObject so it doesn't
 /// go away on the python side while we are using it on the
-/// C++ side. 
+/// C++ side.
 //--------------------------------------------------------------
 
 template<typename P_type>
@@ -4885,12 +4885,12 @@ public:
                  (T_type *) PyArray_DATA((PyArrayObject*) numpy_obj)),
       python_obj(numpy_obj)
   {
-    Py_XINCREF(python_obj); 
+    Py_XINCREF(python_obj);
 #ifdef BZ_DEBUG_LOG_ALLOCATIONS
     std::cout << "PythonMemoryBlock: have reference to numpy object data at " << blitz::MemoryBlock<P_type>::data() << "\n"
               << "   numpy python object " << python_obj << "\n"
               << "   numpy python object ref count (after incrementing) " << Py_REFCNT(python_obj) <<"\n";
-#endif    
+#endif
   }
   virtual ~PythonMemoryBlock()
   {
@@ -4902,7 +4902,7 @@ public:
     std::cout << "PythonMemoryBlock: removing reference to numpy object data at " << blitz::MemoryBlock<P_type>::data() << "\n"
               << "   numpy python object " << python_obj << "\n"
               << "   numpy python object ref count (before decrementing) " << Py_REFCNT(python_obj) <<"\n";
-#endif    
+#endif
     Py_XDECREF(python_obj);
   }
 private:
@@ -4931,7 +4931,7 @@ public:
     a.changeBlock(*this);
   }
 };
- 
+
 PyObject* numpy_module();
 PyObject* numpy_dot_float64();
 PyObject* numpy_dot_float32();
@@ -4961,7 +4961,7 @@ template<> inline int type_to_npy<bool>() {return NPY_BOOL;}
 
 inline const char* npy_type_str(int type_enum)
 {
-    switch (type_enum) {
+    switch(type_enum) {
         case NPY_DOUBLE:
             return "double";
         case NPY_FLOAT:
@@ -4994,8 +4994,8 @@ inline const char* npy_type_str(int type_enum)
 struct ArrayConversionException : public std::exception
 {
   ArrayConversionException(const std::string& msg) : message(msg) {}
-  virtual ~ArrayConversionException() throw() {}
-  const char * what () const throw ()
+  ~ArrayConversionException() noexcept override {}
+  const char * what () const noexcept override
   {
     return message.c_str();
   }
@@ -5004,9 +5004,9 @@ struct ArrayConversionException : public std::exception
 };
 
 //--------------------------------------------------------------
-// Use the numpy command "asarray" to convert various python 
-// objects to a numpy object. This may return null, if the 
-// "asarray" fails. 
+// Use the numpy command "asarray" to convert various python
+// objects to a numpy object. This may return null, if the
+// "asarray" fails.
 //--------------------------------------------------------------
 
 inline PyObject* asarray_name()
@@ -5019,8 +5019,8 @@ template<class T> PyObject* to_numpy(PyObject* obj);
 
 template<> inline PyObject* to_numpy<double>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                             asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                             asarray_name(),
                                              obj, numpy_dot_float64(), NULL);
   // Don't worry about errors , since we just return a null
   PyErr_Clear();
@@ -5029,8 +5029,8 @@ template<> inline PyObject* to_numpy<double>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<float>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                             asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                             asarray_name(),
                                              obj, numpy_dot_float32(), NULL);
   // Don't worry about errors , since we just return a null
   PyErr_Clear();
@@ -5039,8 +5039,8 @@ template<> inline PyObject* to_numpy<float>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<bool>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_bool(), NULL);
   PyErr_Clear();
   return res;
@@ -5048,8 +5048,8 @@ template<> inline PyObject* to_numpy<bool>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<int>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_int32(), NULL);
   PyErr_Clear();
   return res;
@@ -5057,8 +5057,8 @@ template<> inline PyObject* to_numpy<int>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<unsigned int>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_uint32(), NULL);
   PyErr_Clear();
   return res;
@@ -5066,8 +5066,8 @@ template<> inline PyObject* to_numpy<unsigned int>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<short int>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_int16(), NULL);
   PyErr_Clear();
   return res;
@@ -5075,8 +5075,8 @@ template<> inline PyObject* to_numpy<short int>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<unsigned short int>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_uint16(), NULL);
   PyErr_Clear();
   return res;
@@ -5084,8 +5084,8 @@ template<> inline PyObject* to_numpy<unsigned short int>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<char>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_int8(), NULL);
   PyErr_Clear();
   return res;
@@ -5093,17 +5093,17 @@ template<> inline PyObject* to_numpy<char>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<unsigned char>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_uint8(), NULL);
   PyErr_Clear();
   return res;
 }
- 
+
 //--------------------------------------------------------------
-// Convert a numpy array to a blitz::Array. The numpy should 
+// Convert a numpy array to a blitz::Array. The numpy should
 // already be the right data type before calling these (you can
-// call to_numpy, if that is convenient). The underlying data is 
+// call to_numpy, if that is convenient). The underlying data is
 // still owned by the numpy object, so you need to make sure that
 // the numpy object doesn't get deleted until you are done with
 // the blitz::Array.
@@ -5111,14 +5111,14 @@ template<> inline PyObject* to_numpy<unsigned char>(PyObject* obj)
 // If this fails, we throw an exception.
 //--------------------------------------------------------------
 
-template<class T, int D> 
+template<class T, int D>
 inline blitz::Array<T, D> to_blitz_array(PyObject* numpy_obj)
 {
   PyArrayObject* numpy = (PyArrayObject*) numpy_obj;
   if(PyArray_NDIM(numpy) != D) {
     std::stringstream err;
     err << "Error converting PyObject to Blitz array. "
-        << "Dimension of array passed: " << PyArray_NDIM(numpy) 
+        << "Dimension of array passed: " << PyArray_NDIM(numpy)
         << " is not the expected size: " << D
         << " for blitz::Array<" << npy_type_str(type_to_npy<T>()) << ", " << D << ">";
     throw std::runtime_error(err.str().c_str());
@@ -5141,7 +5141,7 @@ inline blitz::Array<T, D> to_blitz_array(PyObject* numpy_obj)
       throw std::runtime_error("Error converting PyObject to Blitz array. blitz::Array can't handle strides that aren't an even multiple of sizeof(T)");
     }
   }
-  blitz::Array<T, D> a((T*)PyArray_DATA(numpy), shape, stride, 
+  blitz::Array<T, D> a((T*)PyArray_DATA(numpy), shape, stride,
                        blitz::neverDeleteData);
   // Stash a reference to numpy_obj in array, so it doesn't disappear
   // while the blitz::Array still exists
@@ -5149,23 +5149,23 @@ inline blitz::Array<T, D> to_blitz_array(PyObject* numpy_obj)
   return a;
 }
 
-template<class TYPE, int DIM> 
-inline void iter_to_vector_of_arrays(PyObject *sequence, std::vector<blitz::Array<TYPE, DIM> >& arr_vec)
+template<class TYPE, int DIM>
+inline void iter_to_vector_of_arrays(PyObject* sequence, std::vector<blitz::Array<TYPE, DIM> >& arr_vec)
 {
 
-  if (PyUnicode_Check(sequence)) {
+  if(PyUnicode_Check(sequence)) {
     throw ArrayConversionException("iter_to_vector_of_arrays: unicode objects are not supported");
   }
 
-  PyObject *iterator = PyObject_GetIter(sequence);
-  PyObject *item;
+  PyObject* iterator = PyObject_GetIter(sequence);
+  PyObject* item;
 
-  if (iterator == NULL) {
+  if(iterator == NULL) {
     throw ArrayConversionException("iter_to_vector_of_arrays: passed object is not iterable");
   }
 
   int iter_index = 0;
-  while ((item = PyIter_Next(iterator))) {
+  while((item = PyIter_Next(iterator))) {
     PythonObject numpy;
     numpy.obj = to_numpy<TYPE>(item);
     if(!numpy.obj) {
@@ -5192,7 +5192,7 @@ inline void iter_to_vector_of_arrays(PyObject *sequence, std::vector<blitz::Arra
 
   Py_DECREF(iterator);
 
-  if (PyErr_Occurred()) {
+  if(PyErr_Occurred()) {
      throw ArrayConversionException("iter_to_vector_of_arrays: an error occured iterating over input object");
   }
 }
@@ -5200,23 +5200,52 @@ inline void iter_to_vector_of_arrays(PyObject *sequence, std::vector<blitz::Arra
 
 
 #include <boost/array.hpp>
-#include <boost/foreach.hpp>
+#include <algorithm>
+#include <array>
+#include <cstddef>
 
-template<class T, int D> inline boost::array<T, D> 
+template<class T, int D> inline boost::array<T, D>
   to_boost_array(PyObject* numpy)
 {
   blitz::Array<T, 1> b = to_blitz_array<T, 1>(numpy);
   if(b.rows() != D)
     throw std::runtime_error("Array not expeced size");
   boost::array<T, D> res;
-  for(int i = 0; i < D; ++i)
-    res[i]= b(i);
+  std::copy(b.begin(), b.end(), res.begin());
+  return res;
+}
+
+template<class T, std::size_t D> inline std::array<T, D>
+  to_std_array(PyObject* numpy)
+{
+  blitz::Array<T, 1> b = to_blitz_array<T, 1>(numpy);
+  if(b.rows() != (int) D)
+    throw std::runtime_error("Array not expeced size");
+  std::array<T, D> res;
+  std::copy(b.begin(), b.end(), res.begin());
+  return res;
+}
+
+//-----------------------------------------------------------------------
+/// A new 1-d numpy array with a copy of the values (nullptr with a python
+/// error set if numpy can't make one).
+//-----------------------------------------------------------------------
+
+template<class T, std::size_t D> inline PyObject*
+  std_array_to_numpy(const std::array<T, D>& A)
+{
+  npy_intp dims[1] = {(npy_intp) D};
+  PyObject* res = PyArray_SimpleNew(1, dims, type_to_npy<T>());
+  if(!res)
+    return nullptr;
+  std::copy(A.begin(), A.end(),
+            static_cast<T*>(PyArray_DATA((PyArrayObject*) res)));
   return res;
 }
 
 
 #include <ios>
-#include <stdexcept>  
+#include <stdexcept>
 #include <boost/iostreams/filtering_stream.hpp>
 #include <boost/iostreams/categories.hpp>
 
@@ -5224,7 +5253,7 @@ template<class T, int D> inline boost::array<T, D>
 struct closable_seekable_device_tag :
   virtual boost::iostreams::device_tag, boost::iostreams::seekable,
   boost::iostreams::closable_tag { };
- 
+
 // Make a python FileHandle look like a device
 class python_fh_device {
 public:
@@ -5239,7 +5268,7 @@ public:
     if(res == NULL) {
       throw std::runtime_error("Call to FileHandle read failed");
     }
-    char *rescp;
+    char* rescp;
     Py_ssize_t reslen;
     PyBytes_AsStringAndSize(res, &rescp, &reslen);
     // Python's read(n) can return fewer than n bytes (e.g., near EOF), so
@@ -5248,7 +5277,7 @@ public:
     Py_DECREF(res);
     return reslen;
   }
-  std::streamoff seek(std::streamoff off, std::ios_base::seekdir way)
+  std::streamoff seek(std::streamoff /* off */, std::ios_base::seekdir /* way */)
   {
     throw std::runtime_error("Not implemented");
   }
@@ -5291,7 +5320,7 @@ public:
 {
   return python_fh_device(Fh, Fis);
 }
- 
+
 
 
 namespace swig {
@@ -5579,66 +5608,66 @@ namespace swig {
 //--------------------------------------------------------------
 
 // Code changed a little between SWIG 3 and SWIG 4, so have different
-// versions depending on swig version.  
-#if SWIG_VERSION < 0x040000  
+// versions depending on swig version.
+#if SWIG_VERSION < 0x040000
 namespace swig {
   template <class T>
   struct traits_asptr<std::vector<boost::shared_ptr<T> > >  {
-    static int asptr(PyObject *obj, 
-		     std::vector<boost::shared_ptr<T> > **vec) {
+    static int asptr(PyObject *obj,
+                     std::vector<boost::shared_ptr<T> > **vec) {
       // Long name, so shorten
       typedef std::vector<boost::shared_ptr<T> > vtype;
       if (obj == Py_None || SWIG_Python_GetSwigThis(obj)) {
-	vtype *p;
-	if (::SWIG_ConvertPtr(obj,(void**)&p,
-			      swig::type_info<vtype>(),0) == SWIG_OK) {
-	  if (vec) *vec = p;
-	  return SWIG_OLDOBJ;
-	}
+        vtype *p;
+        if (::SWIG_ConvertPtr(obj,(void**)&p,
+                              swig::type_info<vtype>(),0) == SWIG_OK) {
+          if (vec) *vec = p;
+          return SWIG_OLDOBJ;
+        }
       } else if (PySequence_Check(obj)) {
-	try {
-	  if (vec) {
-	    vtype *pseq = new vtype();
-	    PyObject *iterator = PyObject_GetIter(obj);
-	    PyObject *item;
-	    typename std::vector< boost::shared_ptr<T > >::value_type temp2shared2;
-	    while((item = PyIter_Next(iterator))) {
-	      boost::shared_ptr<T> *itemp;
-	      int newmem = 0;
-	      int res = SWIG_ConvertPtrAndOwn(item, (void**) &itemp, 
-			swig::type_info<boost::shared_ptr<T> >(),  0, &newmem);
-	      if(!SWIG_IsOK(res)) {
-		Py_DECREF(item);
-		Py_DECREF(iterator);
-		return SWIG_ERROR;
-	      }
-	      // Added mms
-	      // Special handling if this is a director class. In that case, we
-	      // don't own the underlying python object. See
-	      // DirectorNotes.md for details.
-	      Swig::Director* dp = dynamic_cast<Swig::Director*>(itemp->get());
-	      if(dp) {
-		temp2shared2.reset(itemp->get(), PythonRefPtrCleanup(dp->swig_get_self()));
-		itemp = &temp2shared2;
-	      }
-	      pseq->push_back(*itemp);
-	      Py_DECREF(item);
-	    }
-	    Py_DECREF(iterator);
-	    *vec = pseq;
-	    return SWIG_NEWOBJ;
-	  } else {
-	    SwigPySequence_Cont<boost::shared_ptr<T> > swigpyseq(obj);
-	    return swigpyseq.check() ? SWIG_OK : SWIG_ERROR;
-	  }
-	} catch (std::exception& e) {
-	  if (vec) {
-	    if (!PyErr_Occurred()) {
-	      PyErr_SetString(PyExc_TypeError, e.what());
-	    }
-	  }
-	  return SWIG_ERROR;
-	}
+        try {
+          if (vec) {
+            vtype *pseq = new vtype();
+            PyObject *iterator = PyObject_GetIter(obj);
+            PyObject *item;
+            typename std::vector< boost::shared_ptr<T > >::value_type temp2shared2;
+            while((item = PyIter_Next(iterator))) {
+              boost::shared_ptr<T> *itemp;
+              int newmem = 0;
+              int res = SWIG_ConvertPtrAndOwn(item, (void**) &itemp,
+                        swig::type_info<boost::shared_ptr<T> >(),  0, &newmem);
+              if(!SWIG_IsOK(res)) {
+                Py_DECREF(item);
+                Py_DECREF(iterator);
+                return SWIG_ERROR;
+              }
+              // Added mms
+              // Special handling if this is a director class. In that case, we
+              // don't own the underlying python object. See
+              // DirectorNotes.md for details.
+              Swig::Director* dp = dynamic_cast<Swig::Director*>(itemp->get());
+              if(dp) {
+                temp2shared2.reset(itemp->get(), PythonRefPtrCleanup(dp->swig_get_self()));
+                itemp = &temp2shared2;
+              }
+              pseq->push_back(*itemp);
+              Py_DECREF(item);
+            }
+            Py_DECREF(iterator);
+            *vec = pseq;
+            return SWIG_NEWOBJ;
+          } else {
+            SwigPySequence_Cont<boost::shared_ptr<T> > swigpyseq(obj);
+            return swigpyseq.check() ? SWIG_OK : SWIG_ERROR;
+          }
+        } catch (std::exception& e) {
+          if (vec) {
+            if (!PyErr_Occurred()) {
+              PyErr_SetString(PyExc_TypeError, e.what());
+            }
+          }
+          return SWIG_ERROR;
+        }
       }
       return SWIG_ERROR;
     }
@@ -5660,16 +5689,16 @@ namespace swig {
       // DirectorNotes.md for details.
       Swig::Director* dp = dynamic_cast<Swig::Director*>(itemp.get());
       if(dp) {
-	// Diagnostic to make sure we end up here when we should
-	//std::cerr << "Setting up PythonRefPtrCleanup\n";
-      	itemp.reset(itemp.get(), PythonRefPtrCleanup(dp->swig_get_self()));
+        // Diagnostic to make sure we end up here when we should
+        //std::cerr << "Setting up PythonRefPtrCleanup\n";
+        itemp.reset(itemp.get(), PythonRefPtrCleanup(dp->swig_get_self()));
       }
       seq->insert(seq->end(),itemp);
     }
   }
 
   template <class T>
-  struct traits_asptr<boost::shared_ptr<T> > {   
+  struct traits_asptr<boost::shared_ptr<T> > {
     static int asptr(PyObject *obj, boost::shared_ptr<T> **val) {
       int res = SWIG_ERROR;
       swig_type_info *descriptor = swig::type_info<boost::shared_ptr<T> >();
@@ -5681,24 +5710,24 @@ namespace swig {
           if (newmem & SWIG_CAST_NEW_MEMORY) {
             res |= SWIG_NEWOBJMASK;
           }
-	  // Added mms
-	  // Special handling if this is a director class. In that case, we
-	  // don't own the underlying python object. See
-	  // DirectorNotes.md for details.
-	  Swig::Director* dp = dynamic_cast<Swig::Director*>(p->get());
-	  if(dp) {
-	    boost::shared_ptr<T> *p2 = new boost::shared_ptr<T>(p->get(), PythonRefPtrCleanup(dp->swig_get_self()));
-	    // If p was itself a heap allocation from the cast above (newmem
-	    // & SWIG_CAST_NEW_MEMORY), we're about to replace it with p2 --
-	    // free it first rather than leaking it. If newmem wasn't set, p
-	    // points at a shared_ptr swig still owns elsewhere, so leave it
-	    // alone.
-	    if (newmem & SWIG_CAST_NEW_MEMORY) {
-	      delete p;
-	    }
-	    p = p2;
+          // Added mms
+          // Special handling if this is a director class. In that case, we
+          // don't own the underlying python object. See
+          // DirectorNotes.md for details.
+          Swig::Director* dp = dynamic_cast<Swig::Director*>(p->get());
+          if(dp) {
+            boost::shared_ptr<T> *p2 = new boost::shared_ptr<T>(p->get(), PythonRefPtrCleanup(dp->swig_get_self()));
+            // If p was itself a heap allocation from the cast above (newmem
+            // & SWIG_CAST_NEW_MEMORY), we're about to replace it with p2 --
+            // free it first rather than leaking it. If newmem wasn't set, p
+            // points at a shared_ptr swig still owns elsewhere, so leave it
+            // alone.
+            if (newmem & SWIG_CAST_NEW_MEMORY) {
+              delete p;
+            }
+            p = p2;
             res |= SWIG_NEWOBJMASK;
-	  }
+          }
           *val = p;
         }
       } else {
@@ -5706,26 +5735,26 @@ namespace swig {
       }
       return res;
     }
-  }; 
+  };
 }
-  
-#endif  
+
+#endif
 
 
-#ifndef CMAKE_KLUDGE_QUOTE  
+#ifndef CMAKE_KLUDGE_QUOTE
 #define CMAKE_KLUDGE_Q(x) #x
 #define CMAKE_KLUDGE_QUOTE(x) CMAKE_KLUDGE_Q(x)
 #endif
 
 // CMAKE unfortunately uses a different name for the wrapper file that
 // the standard SWIG convention. So we set up CMAKE ot pass in a
-// CMAKE_SWIG_FILE_NAMES to get the right inclusion file.  
-#ifndef CMAKE_SWIG_FILE_NAMES  
+// CMAKE_SWIG_FILE_NAMES to get the right inclusion file.
+#ifndef CMAKE_SWIG_FILE_NAMES
   #define CMAKE_KLUDGE_INCLUDE_HEADER(x) CMAKE_KLUDGE_QUOTE(x ## _wrap.h)
-#else  
+#else
   #define CMAKE_KLUDGE_INCLUDE_HEADER(x) CMAKE_KLUDGE_QUOTE(x ## PYTHON_wrap.h)
-#endif  
-  
+#endif
+
 
 
 #include "auto_derivative.h"
@@ -5841,11 +5870,11 @@ SWIGINTERN int blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__shape
 SWIGINTERN int blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__shape3(blitz::Array< GeoCal::AutoDerivative< double >,1 > *self){ return self->shape()[3]; }
 SWIGINTERN GeoCal::AutoDerivative< double > boost_array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_3_Sg____getitem__(boost::array< GeoCal::AutoDerivative< double >,3 > *self,int i){return (*self)[i];}
 SWIGINTERN void boost_array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_3_Sg____setitem__(boost::array< GeoCal::AutoDerivative< double >,3 > *self,int i,GeoCal::AutoDerivative< double > const &V){(*self)[i] = V;}
-SWIGINTERN std::string boost_array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_3_Sg__print_to_string(boost::array< GeoCal::AutoDerivative< double >,3 > const *self){ 
-	std::ostringstream os;
-	BOOST_FOREACH(GeoCal::AutoDerivative< double > i, *self)
-	  os << i << " ";
-	return os.str();
+SWIGINTERN std::string boost_array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_3_Sg__print_to_string(boost::array< GeoCal::AutoDerivative< double >,3 > const *self){
+        std::ostringstream os;
+        for(const GeoCal::AutoDerivative< double >& i : *self)
+          os << i << " ";
+        return os.str();
       }
 
 #if defined(__SUNPRO_CC) && defined(_RWSTD_VER)
@@ -6131,24 +6160,24 @@ namespace swig {
   template <> struct traits_asptr< GeoCal::AutoDerivative< double > > {
     static int asptr(PyObject *obj, GeoCal::AutoDerivative< double > **val) {
       static swig_type_info *descriptor =
-	SWIG_TypeQuery("boost::shared_ptr< ""GeoCal::AutoDerivative< double >" " > *");
+        SWIG_TypeQuery("boost::shared_ptr< ""GeoCal::AutoDerivative< double >" " > *");
       if(!descriptor)
-	return SWIG_ERROR;
+        return SWIG_ERROR;
       boost::shared_ptr< GeoCal::AutoDerivative< double > > *p = 0;
       int newmem = 0;
       int res = SWIG_ConvertPtrAndOwn(obj, (void **)&p, descriptor, 0,
-				      &newmem);
+                                      &newmem);
       if(!SWIG_IsOK(res))
-	return res;
+        return res;
       if(!p || !*p)
-	res = SWIG_ERROR;
+        res = SWIG_ERROR;
       else if(val) {
-	*val = new GeoCal::AutoDerivative< double >(**p);
-	res = SWIG_NEWOBJ;
+        *val = new GeoCal::AutoDerivative< double >(**p);
+        res = SWIG_NEWOBJ;
       } else
-	res = SWIG_OK;
+        res = SWIG_OK;
       if(newmem & SWIG_CAST_NEW_MEMORY)
-	delete p;
+        delete p;
       return res;
     }
   };
@@ -7498,14 +7527,14 @@ SWIGINTERN PyObject *_wrap_new_AutoDerivativeDouble__SWIG_0(PyObject *self, Py_s
   {
     try {
       result = (GeoCal::AutoDerivative< double > *)new GeoCal::AutoDerivative< double >();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -7544,15 +7573,13 @@ SWIGINTERN PyObject *_wrap_new_AutoDerivativeDouble__SWIG_1(PyObject *self, Py_s
   temp1 = static_cast< double >(val1);
   arg1 = &temp1;
   {
-    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t, 
+    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t,
       0 );
     if(!SWIG_IsOK(res)) {
       numpy2.obj = to_numpy<double >(swig_obj[1]);
-      if(!numpy2.obj) {
+      if(!numpy2.obj || PyArray_NDIM((PyArrayObject*)numpy2.obj) !=1) {
         SWIG_Error(SWIG_TypeError, "in method 'new_AutoDerivativeDouble', expecting type  Array<double,1>");
-      }
-      if(PyArray_NDIM((PyArrayObject*)numpy2.obj) !=1) {
-        SWIG_Error(SWIG_TypeError, "in method 'new_AutoDerivativeDouble', expecting type  Array<double,1>");
+        return NULL;
       }
       a2.reference(to_blitz_array<double, 1>(numpy2).copy());
       arg2 = &a2;
@@ -7561,14 +7588,14 @@ SWIGINTERN PyObject *_wrap_new_AutoDerivativeDouble__SWIG_1(PyObject *self, Py_s
   {
     try {
       result = (GeoCal::AutoDerivative< double > *)new GeoCal::AutoDerivative< double >((double const &)*arg1,(blitz::Array< double,1 > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -7622,14 +7649,14 @@ SWIGINTERN PyObject *_wrap_new_AutoDerivativeDouble__SWIG_2(PyObject *self, Py_s
   {
     try {
       result = (GeoCal::AutoDerivative< double > *)new GeoCal::AutoDerivative< double >((double const &)*arg1,arg2,arg3);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -7667,14 +7694,14 @@ SWIGINTERN PyObject *_wrap_new_AutoDerivativeDouble__SWIG_3(PyObject *self, Py_s
   {
     try {
       result = (GeoCal::AutoDerivative< double > *)new GeoCal::AutoDerivative< double >((double const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -7731,14 +7758,14 @@ SWIGINTERN PyObject *_wrap_new_AutoDerivativeDouble__SWIG_4(PyObject *self, Py_s
   {
     try {
       result = (GeoCal::AutoDerivative< double > *)new GeoCal::AutoDerivative< double >((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -7795,14 +7822,14 @@ SWIGINTERN PyObject *_wrap_new_AutoDerivativeDouble__SWIG_5(PyObject *self, Py_s
   {
     try {
       result = (GeoCal::AutoDerivative< double > *)new GeoCal::AutoDerivative< double >((GeoCal::AutoDerivativeRef< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -7916,14 +7943,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble__v_number_variable(PyObject *sel
   {
     try {
       result = (int)((GeoCal::AutoDerivative< double > const *)arg1)->number_variable();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -7970,14 +7997,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble__v_is_constant(PyObject *self, P
   {
     try {
       result = (bool)((GeoCal::AutoDerivative< double > const *)arg1)->is_constant();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8051,14 +8078,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___lt____SWIG_0(PyObject *self, P
   {
     try {
       result = (bool)((GeoCal::AutoDerivative< double > const *)arg1)->operator <((GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8118,14 +8145,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___lt____SWIG_1(PyObject *self, P
   {
     try {
       result = (bool)((GeoCal::AutoDerivative< double > const *)arg1)->operator <((double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8235,14 +8262,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___eq____SWIG_0(PyObject *self, P
   {
     try {
       result = (bool)((GeoCal::AutoDerivative< double > const *)arg1)->operator ==((GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8302,14 +8329,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___eq____SWIG_1(PyObject *self, P
   {
     try {
       result = (bool)((GeoCal::AutoDerivative< double > const *)arg1)->operator ==((double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8419,14 +8446,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___iadd____SWIG_0(PyObject *self,
   {
     try {
       result = (arg1)->operator +=((GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8485,14 +8512,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___iadd____SWIG_1(PyObject *self,
   {
     try {
       result = (arg1)->operator +=((double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8604,14 +8631,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___isub____SWIG_0(PyObject *self,
   {
     try {
       result = (arg1)->operator -=((GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8670,14 +8697,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___isub____SWIG_1(PyObject *self,
   {
     try {
       result = (arg1)->operator -=((double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8789,14 +8816,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___imul____SWIG_0(PyObject *self,
   {
     try {
       result = (arg1)->operator *=((GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8855,14 +8882,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___imul____SWIG_1(PyObject *self,
   {
     try {
       result = (arg1)->operator *=((double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -8974,14 +9001,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___itruediv____SWIG_0(PyObject *s
   {
     try {
       result = (arg1)->operator /=((GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9040,14 +9067,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___itruediv____SWIG_1(PyObject *s
   {
     try {
       result = (arg1)->operator /=((double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9132,14 +9159,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___str__(PyObject *self, PyObject
   {
     try {
       result = ((GeoCal::AutoDerivative< double > const *)arg1)->print_to_string();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9186,14 +9213,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble__value(PyObject *self, PyObject 
   {
     try {
       result = (double)GeoCal_AutoDerivative_Sl_double_Sg___value((GeoCal::AutoDerivative< double > const *)arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9246,14 +9273,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble__value_set(PyObject *self, PyObj
   {
     try {
       GeoCal_AutoDerivative_Sl_double_Sg___value_set(arg1,arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9300,14 +9327,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble__gradient(PyObject *self, PyObje
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg___gradient((GeoCal::AutoDerivative< double > const *)arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9329,13 +9356,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble__gradient(PyObject *self, PyObje
     }
     
     // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(), 
+    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
       stride, (&result)->data(), 0, 0, 0);
     blitz::Array<double, 1>* t = new blitz::Array<double, 1>(*(&result));
     // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj, 
-      SWIG_NewPointerObj(SWIG_as_voidptr(t), 
-        SWIGTYPE_p_blitz__ArrayT_double_1_t, 					   SWIG_POINTER_NEW | SWIG_POINTER_OWN ));
+    PyArray_SetBaseObject((PyArrayObject*) resultobj,
+      SWIG_NewPointerObj(SWIG_as_voidptr(t),
+        SWIGTYPE_p_blitz__ArrayT_double_1_t,
+        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
     /*@SWIG@*/;
   }
   return resultobj;
@@ -9384,14 +9412,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble__gradient_set(PyObject *self, Py
   {
     try {
       GeoCal_AutoDerivative_Sl_double_Sg___gradient_set(arg1,*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9465,14 +9493,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___add____SWIG_0(PyObject *self, 
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____add____SWIG_0(arg1,(GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9536,14 +9564,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___add____SWIG_1(PyObject *self, 
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____add____SWIG_1(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9639,14 +9667,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___radd__(PyObject *self, PyObjec
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____radd__(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9729,14 +9757,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___sub____SWIG_0(PyObject *self, 
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____sub____SWIG_0(arg1,(GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9800,14 +9828,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___sub____SWIG_1(PyObject *self, 
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____sub____SWIG_1(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9903,14 +9931,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___rsub__(PyObject *self, PyObjec
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____rsub__(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9993,14 +10021,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___mul____SWIG_0(PyObject *self, 
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____mul____SWIG_0(arg1,(GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10064,14 +10092,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___mul____SWIG_1(PyObject *self, 
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____mul____SWIG_1(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10167,14 +10195,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___rmul__(PyObject *self, PyObjec
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____rmul__(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10257,14 +10285,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___div____SWIG_0(PyObject *self, 
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____div____SWIG_0(arg1,(GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10328,14 +10356,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___div____SWIG_1(PyObject *self, 
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____div____SWIG_1(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10431,14 +10459,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___rdiv__(PyObject *self, PyObjec
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____rdiv__(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10503,14 +10531,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___pow__(PyObject *self, PyObject
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____pow__(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10570,14 +10598,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeDouble___rpow__(PyObject *self, PyObjec
   {
     try {
       result = GeoCal_AutoDerivative_Sl_double_Sg____rpow__(arg1,(double const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10627,14 +10655,14 @@ SWIGINTERN PyObject *_wrap_delete_AutoDerivativeDouble(PyObject *self, PyObject 
   {
     try {
       (void)arg1; delete smartarg1;
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10693,14 +10721,14 @@ SWIGINTERN PyObject *_wrap_new_AutoDerivativeRefDouble(PyObject *self, PyObject 
   {
     try {
       result = (GeoCal::AutoDerivativeRef< double > *)new GeoCal::AutoDerivativeRef< double >(*arg1,*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10750,14 +10778,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeRefDouble__v_value(PyObject *self, PyOb
   {
     try {
       result = (double)((GeoCal::AutoDerivativeRef< double > const *)arg1)->value();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10804,14 +10832,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeRefDouble__v_gradient(PyObject *self, P
   {
     try {
       result = ((GeoCal::AutoDerivativeRef< double > const *)arg1)->gradient();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10833,13 +10861,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeRefDouble__v_gradient(PyObject *self, P
     }
     
     // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(), 
+    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
       stride, (&result)->data(), 0, 0, 0);
     blitz::Array<double, 1>* t = new blitz::Array<double, 1>(*(&result));
     // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj, 
-      SWIG_NewPointerObj(SWIG_as_voidptr(t), 
-        SWIGTYPE_p_blitz__ArrayT_double_1_t, 					   SWIG_POINTER_NEW | SWIG_POINTER_OWN ));
+    PyArray_SetBaseObject((PyArrayObject*) resultobj,
+      SWIG_NewPointerObj(SWIG_as_voidptr(t),
+        SWIGTYPE_p_blitz__ArrayT_double_1_t,
+        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
     /*@SWIG@*/;
   }
   return resultobj;
@@ -10879,14 +10908,14 @@ SWIGINTERN PyObject *_wrap_AutoDerivativeRefDouble___str__(PyObject *self, PyObj
   {
     try {
       result = ((GeoCal::AutoDerivativeRef< double > const *)arg1)->print_to_string();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10932,14 +10961,14 @@ SWIGINTERN PyObject *_wrap_delete_AutoDerivativeRefDouble(PyObject *self, PyObje
   {
     try {
       (void)arg1; delete smartarg1;
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10983,14 +11012,14 @@ SWIGINTERN PyObject *_wrap_new_ArrayAutoDerivativeDouble_1__SWIG_0(PyObject *sel
   {
     try {
       result = (blitz::Array< GeoCal::AutoDerivative< double >,1 > *)new blitz::Array< GeoCal::AutoDerivative< double >,1 >(arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11047,14 +11076,14 @@ SWIGINTERN PyObject *_wrap_new_ArrayAutoDerivativeDouble_1__SWIG_1(PyObject *sel
   {
     try {
       result = (blitz::Array< GeoCal::AutoDerivative< double >,1 > *)new blitz::Array< GeoCal::AutoDerivative< double >,1 >(arg1,arg2,SWIG_STD_MOVE(arg3));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11095,14 +11124,14 @@ SWIGINTERN PyObject *_wrap_new_ArrayAutoDerivativeDouble_1__SWIG_2(PyObject *sel
   {
     try {
       result = (blitz::Array< GeoCal::AutoDerivative< double >,1 > *)new blitz::Array< GeoCal::AutoDerivative< double >,1 >(arg1,arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11167,14 +11196,14 @@ SWIGINTERN PyObject *_wrap_new_ArrayAutoDerivativeDouble_1__SWIG_3(PyObject *sel
   {
     try {
       result = (blitz::Array< GeoCal::AutoDerivative< double >,1 > *)new blitz::Array< GeoCal::AutoDerivative< double >,1 >(arg1,arg2,arg3,SWIG_STD_MOVE(arg4));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11223,14 +11252,14 @@ SWIGINTERN PyObject *_wrap_new_ArrayAutoDerivativeDouble_1__SWIG_4(PyObject *sel
   {
     try {
       result = (blitz::Array< GeoCal::AutoDerivative< double >,1 > *)new blitz::Array< GeoCal::AutoDerivative< double >,1 >(arg1,arg2,arg3);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11303,14 +11332,14 @@ SWIGINTERN PyObject *_wrap_new_ArrayAutoDerivativeDouble_1__SWIG_5(PyObject *sel
   {
     try {
       result = (blitz::Array< GeoCal::AutoDerivative< double >,1 > *)new blitz::Array< GeoCal::AutoDerivative< double >,1 >(arg1,arg2,arg3,arg4,SWIG_STD_MOVE(arg5));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11367,14 +11396,14 @@ SWIGINTERN PyObject *_wrap_new_ArrayAutoDerivativeDouble_1__SWIG_6(PyObject *sel
   {
     try {
       result = (blitz::Array< GeoCal::AutoDerivative< double >,1 > *)new blitz::Array< GeoCal::AutoDerivative< double >,1 >(arg1,arg2,arg3,arg4);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11479,14 +11508,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_data(PyObject *self, PyOb
   {
     try {
       result = (GeoCal::AutoDerivative< double > *)(arg1)->data();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11524,14 +11553,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_size(PyObject *self, PyOb
   {
     try {
       result = (int)((blitz::Array< GeoCal::AutoDerivative< double >,1 > const *)arg1)->size();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11572,14 +11601,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_read__SWIG_0(PyObject *se
   {
     try {
       result = blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__read__SWIG_0(arg1,arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11632,14 +11661,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_read__SWIG_1(PyObject *se
   {
     try {
       result = blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__read__SWIG_1(arg1,arg2,arg3);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11700,14 +11729,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_read__SWIG_2(PyObject *se
   {
     try {
       result = blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__read__SWIG_2(arg1,arg2,arg3,arg4);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11776,14 +11805,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_read__SWIG_3(PyObject *se
   {
     try {
       result = blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__read__SWIG_3(arg1,arg2,arg3,arg4,arg5);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11883,14 +11912,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_write__SWIG_0(PyObject *s
   {
     try {
       blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__write__SWIG_0(arg1,arg2,SWIG_STD_MOVE(arg3));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11954,14 +11983,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_write__SWIG_1(PyObject *s
   {
     try {
       blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__write__SWIG_1(arg1,arg2,arg3,SWIG_STD_MOVE(arg4));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12033,14 +12062,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_write__SWIG_2(PyObject *s
   {
     try {
       blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__write__SWIG_2(arg1,arg2,arg3,arg4,SWIG_STD_MOVE(arg5));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12120,14 +12149,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_write__SWIG_3(PyObject *s
   {
     try {
       blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__write__SWIG_3(arg1,arg2,arg3,arg4,arg5,SWIG_STD_MOVE(arg6));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12202,14 +12231,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_datav(PyObject *self, PyO
   {
     try {
       result = (void *)blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__datav(arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12244,14 +12273,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_shape0(PyObject *self, Py
   {
     try {
       result = (int)blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__shape0(arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12286,14 +12315,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_shape1(PyObject *self, Py
   {
     try {
       result = (int)blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__shape1(arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12328,14 +12357,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_shape2(PyObject *self, Py
   {
     try {
       result = (int)blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__shape2(arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12370,14 +12399,14 @@ SWIGINTERN PyObject *_wrap_ArrayAutoDerivativeDouble_1_shape3(PyObject *self, Py
   {
     try {
       result = (int)blitz_Array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_1_Sg__shape3(arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12411,14 +12440,14 @@ SWIGINTERN PyObject *_wrap_delete_ArrayAutoDerivativeDouble_1(PyObject *self, Py
   {
     try {
       delete arg1;
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12464,14 +12493,14 @@ SWIGINTERN PyObject *_wrap_BoostArrayAutoDerivativeDouble_3__size(PyObject *self
   {
     try {
       result = (int)(arg1)->size();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12513,14 +12542,14 @@ SWIGINTERN PyObject *_wrap_BoostArrayAutoDerivativeDouble_3___getitem__(PyObject
   {
     try {
       result = boost_array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_3_Sg____getitem__(arg1,arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12594,14 +12623,14 @@ SWIGINTERN PyObject *_wrap_BoostArrayAutoDerivativeDouble_3___setitem__(PyObject
   {
     try {
       boost_array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_3_Sg____setitem__(arg1,arg2,(GeoCal::AutoDerivative< double > const &)*arg3);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12636,14 +12665,14 @@ SWIGINTERN PyObject *_wrap_BoostArrayAutoDerivativeDouble_3___str__(PyObject *se
   {
     try {
       result = boost_array_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sc_3_Sg__print_to_string((boost::array< GeoCal::AutoDerivative< double >,3 > const *)arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12668,14 +12697,14 @@ SWIGINTERN PyObject *_wrap_new_BoostArrayAutoDerivativeDouble_3(PyObject *self, 
   {
     try {
       result = (boost::array< GeoCal::AutoDerivative< double >,3 > *)new boost::array< GeoCal::AutoDerivative< double >,3 >();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12709,14 +12738,14 @@ SWIGINTERN PyObject *_wrap_delete_BoostArrayAutoDerivativeDouble_3(PyObject *sel
   {
     try {
       delete arg1;
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12783,14 +12812,14 @@ SWIGINTERN PyObject *_wrap_sqrt(PyObject *self, PyObject *args) {
   {
     try {
       result = std::sqrt((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12850,14 +12879,14 @@ SWIGINTERN PyObject *_wrap_log(PyObject *self, PyObject *args) {
   {
     try {
       result = std::log((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12917,14 +12946,14 @@ SWIGINTERN PyObject *_wrap_log10(PyObject *self, PyObject *args) {
   {
     try {
       result = std::log10((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -12984,14 +13013,14 @@ SWIGINTERN PyObject *_wrap_exp(PyObject *self, PyObject *args) {
   {
     try {
       result = std::exp((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13051,14 +13080,14 @@ SWIGINTERN PyObject *_wrap_sin(PyObject *self, PyObject *args) {
   {
     try {
       result = std::sin((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13118,14 +13147,14 @@ SWIGINTERN PyObject *_wrap_asin(PyObject *self, PyObject *args) {
   {
     try {
       result = std::asin((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13185,14 +13214,14 @@ SWIGINTERN PyObject *_wrap_cos(PyObject *self, PyObject *args) {
   {
     try {
       result = std::cos((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13252,14 +13281,14 @@ SWIGINTERN PyObject *_wrap_acos(PyObject *self, PyObject *args) {
   {
     try {
       result = std::acos((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13319,14 +13348,14 @@ SWIGINTERN PyObject *_wrap_tan(PyObject *self, PyObject *args) {
   {
     try {
       result = std::tan((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13386,14 +13415,14 @@ SWIGINTERN PyObject *_wrap_atan(PyObject *self, PyObject *args) {
   {
     try {
       result = std::atan((GeoCal::AutoDerivative< double > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13434,14 +13463,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_iterator(PyObject *self, PyObj
   {
     try {
       result = (swig::SwigPyIterator *)std_vector_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg__iterator(arg1,arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13477,14 +13506,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___nonzero__(PyObject *self, Py
   {
     try {
       result = (bool)std_vector_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg____nonzero__((std::vector< GeoCal::AutoDerivative< double > > const *)arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13519,14 +13548,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___bool__(PyObject *self, PyObj
   {
     try {
       result = (bool)std_vector_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg____bool__((std::vector< GeoCal::AutoDerivative< double > > const *)arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13561,14 +13590,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___len__(PyObject *self, PyObje
   {
     try {
       result = std_vector_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg____len__((std::vector< GeoCal::AutoDerivative< double > > const *)arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13624,14 +13653,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___getslice__(PyObject *self, P
       } catch(std::invalid_argument &_e) {
         SWIG_exception_fail(SWIG_ValueError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13685,14 +13714,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___setslice____SWIG_0(PyObject 
       } catch(std::invalid_argument &_e) {
         SWIG_exception_fail(SWIG_ValueError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13759,14 +13788,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___setslice____SWIG_1(PyObject 
       } catch(std::invalid_argument &_e) {
         SWIG_exception_fail(SWIG_ValueError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13851,14 +13880,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___delslice__(PyObject *self, P
       } catch(std::invalid_argument &_e) {
         SWIG_exception_fail(SWIG_ValueError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13904,14 +13933,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___delitem____SWIG_0(PyObject *
       } catch(std::invalid_argument &_e) {
         SWIG_exception_fail(SWIG_ValueError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13957,14 +13986,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___getitem____SWIG_0(PyObject *
       } catch(std::invalid_argument &_e) {
         SWIG_exception_fail(SWIG_ValueError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14022,14 +14051,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___setitem____SWIG_0(PyObject *
       } catch(std::invalid_argument &_e) {
         SWIG_exception_fail(SWIG_ValueError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14076,14 +14105,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___setitem____SWIG_1(PyObject *
       } catch(std::invalid_argument &_e) {
         SWIG_exception_fail(SWIG_ValueError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14128,14 +14157,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___delitem____SWIG_1(PyObject *
       } catch(std::invalid_argument &_e) {
         SWIG_exception_fail(SWIG_ValueError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14215,14 +14244,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___getitem____SWIG_1(PyObject *
       } catch(std::out_of_range &_e) {
         SWIG_exception_fail(SWIG_IndexError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14336,14 +14365,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative___setitem____SWIG_2(PyObject *
       } catch(std::out_of_range &_e) {
         SWIG_exception_fail(SWIG_IndexError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14428,14 +14457,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_pop(PyObject *self, PyObject *
       } catch(std::out_of_range &_e) {
         SWIG_exception_fail(SWIG_IndexError, (&_e)->what());
       }
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14501,14 +14530,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_append(PyObject *self, PyObjec
   {
     try {
       std_vector_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg__append(arg1,(GeoCal::AutoDerivative< double > const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14533,14 +14562,14 @@ SWIGINTERN PyObject *_wrap_new_vector_auto_derivative__SWIG_0(PyObject *self, Py
   {
     try {
       result = (std::vector< GeoCal::AutoDerivative< double > > *)new std::vector< GeoCal::AutoDerivative< double > >();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14578,14 +14607,14 @@ SWIGINTERN PyObject *_wrap_new_vector_auto_derivative__SWIG_1(PyObject *self, Py
   {
     try {
       result = (std::vector< GeoCal::AutoDerivative< double > > *)new std::vector< GeoCal::AutoDerivative< double > >((std::vector< GeoCal::AutoDerivative< double > > const &)*arg1);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14622,14 +14651,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_empty(PyObject *self, PyObject
   {
     try {
       result = (bool)((std::vector< GeoCal::AutoDerivative< double > > const *)arg1)->empty();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14664,14 +14693,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_size(PyObject *self, PyObject 
   {
     try {
       result = ((std::vector< GeoCal::AutoDerivative< double > > const *)arg1)->size();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14715,14 +14744,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_swap(PyObject *self, PyObject 
   {
     try {
       (arg1)->swap(*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14757,14 +14786,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_begin(PyObject *self, PyObject
   {
     try {
       result = (arg1)->begin();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14800,14 +14829,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_end(PyObject *self, PyObject *
   {
     try {
       result = (arg1)->end();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14843,14 +14872,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_rbegin(PyObject *self, PyObjec
   {
     try {
       result = (arg1)->rbegin();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14886,14 +14915,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_rend(PyObject *self, PyObject 
   {
     try {
       result = (arg1)->rend();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14928,14 +14957,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_clear(PyObject *self, PyObject
   {
     try {
       (arg1)->clear();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14970,14 +14999,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_get_allocator(PyObject *self, 
   {
     try {
       result = ((std::vector< GeoCal::AutoDerivative< double > > const *)arg1)->get_allocator();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15010,14 +15039,14 @@ SWIGINTERN PyObject *_wrap_new_vector_auto_derivative__SWIG_2(PyObject *self, Py
   {
     try {
       result = (std::vector< GeoCal::AutoDerivative< double > > *)new std::vector< GeoCal::AutoDerivative< double > >(SWIG_STD_MOVE(arg1));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15051,14 +15080,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_pop_back(PyObject *self, PyObj
   {
     try {
       (arg1)->pop_back();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15098,14 +15127,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_resize__SWIG_0(PyObject *self,
   {
     try {
       (arg1)->resize(SWIG_STD_MOVE(arg2));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15152,14 +15181,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_erase__SWIG_0(PyObject *self, 
   {
     try {
       result = std_vector_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg__erase__SWIG_0(arg1,SWIG_STD_MOVE(arg2));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15221,14 +15250,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_erase__SWIG_1(PyObject *self, 
   {
     try {
       result = std_vector_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg__erase__SWIG_1(arg1,SWIG_STD_MOVE(arg2),SWIG_STD_MOVE(arg3));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15319,14 +15348,14 @@ SWIGINTERN PyObject *_wrap_new_vector_auto_derivative__SWIG_3(PyObject *self, Py
   {
     try {
       result = (std::vector< GeoCal::AutoDerivative< double > > *)new std::vector< GeoCal::AutoDerivative< double > >(SWIG_STD_MOVE(arg1),(std::vector< GeoCal::AutoDerivative< double > >::value_type const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15436,14 +15465,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_push_back(PyObject *self, PyOb
   {
     try {
       (arg1)->push_back((std::vector< GeoCal::AutoDerivative< double > >::value_type const &)*arg2);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15478,14 +15507,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_front(PyObject *self, PyObject
   {
     try {
       result = (std::vector< GeoCal::AutoDerivative< double > >::value_type *) &((std::vector< GeoCal::AutoDerivative< double > > const *)arg1)->front();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15526,14 +15555,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_back(PyObject *self, PyObject 
   {
     try {
       result = (std::vector< GeoCal::AutoDerivative< double > >::value_type *) &((std::vector< GeoCal::AutoDerivative< double > > const *)arg1)->back();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15609,14 +15638,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_assign(PyObject *self, PyObjec
   {
     try {
       (arg1)->assign(SWIG_STD_MOVE(arg2),(std::vector< GeoCal::AutoDerivative< double > >::value_type const &)*arg3);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15685,14 +15714,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_resize__SWIG_1(PyObject *self,
   {
     try {
       (arg1)->resize(SWIG_STD_MOVE(arg2),(std::vector< GeoCal::AutoDerivative< double > >::value_type const &)*arg3);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15796,14 +15825,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_insert__SWIG_0(PyObject *self,
   {
     try {
       result = std_vector_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg__insert__SWIG_0(arg1,SWIG_STD_MOVE(arg2),(GeoCal::AutoDerivative< double > const &)*arg3);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15887,14 +15916,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_insert__SWIG_1(PyObject *self,
   {
     try {
       std_vector_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg__insert__SWIG_1(arg1,SWIG_STD_MOVE(arg2),SWIG_STD_MOVE(arg3),(GeoCal::AutoDerivative< double > const &)*arg4);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -15963,14 +15992,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_reserve(PyObject *self, PyObje
   {
     try {
       (arg1)->reserve(SWIG_STD_MOVE(arg2));
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -16005,14 +16034,14 @@ SWIGINTERN PyObject *_wrap_vector_auto_derivative_capacity(PyObject *self, PyObj
   {
     try {
       result = ((std::vector< GeoCal::AutoDerivative< double > > const *)arg1)->capacity();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -16046,14 +16075,14 @@ SWIGINTERN PyObject *_wrap_delete_vector_auto_derivative(PyObject *self, PyObjec
   {
     try {
       delete arg1;
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the

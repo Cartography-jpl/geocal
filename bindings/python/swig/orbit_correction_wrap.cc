@@ -4867,7 +4867,7 @@ SWIG_AsVal_ptrdiff_t (PyObject * obj, ptrdiff_t *val)
 
 
 #include "serialize_function.h"
-#include "python_exception.h"  
+#include "python_exception.h"
 #include <stdexcept>
 
 
@@ -4892,7 +4892,7 @@ inline std::string cpickle_dumps(PyObject* obj)
   if(PyErr_Occurred()) {
     throw PythonException();
   }
-  char *buf;
+  char* buf;
   Py_ssize_t len;
   PyBytes_AsStringAndSize(res, &buf, &len);
   std::string result(buf, len);
@@ -4930,7 +4930,7 @@ template<typename P_type> class PythonMemoryBlockReference;
   sizeType blockLength()
 #include <blitz/memblock.h>
 #undef blockLength
-  
+
 #include <blitz/array.h>
 #include <blitz/range.h>
 #define PY_ARRAY_UNIQUE_SYMBOL geocal_ARRAY_API
@@ -4963,7 +4963,7 @@ public:
 /// the data, rather it owns a reference to a PythonObject that
 /// keeps a reference to the numpy PythonObject so it doesn't
 /// go away on the python side while we are using it on the
-/// C++ side. 
+/// C++ side.
 //--------------------------------------------------------------
 
 template<typename P_type>
@@ -4975,12 +4975,12 @@ public:
                  (T_type *) PyArray_DATA((PyArrayObject*) numpy_obj)),
       python_obj(numpy_obj)
   {
-    Py_XINCREF(python_obj); 
+    Py_XINCREF(python_obj);
 #ifdef BZ_DEBUG_LOG_ALLOCATIONS
     std::cout << "PythonMemoryBlock: have reference to numpy object data at " << blitz::MemoryBlock<P_type>::data() << "\n"
               << "   numpy python object " << python_obj << "\n"
               << "   numpy python object ref count (after incrementing) " << Py_REFCNT(python_obj) <<"\n";
-#endif    
+#endif
   }
   virtual ~PythonMemoryBlock()
   {
@@ -4992,7 +4992,7 @@ public:
     std::cout << "PythonMemoryBlock: removing reference to numpy object data at " << blitz::MemoryBlock<P_type>::data() << "\n"
               << "   numpy python object " << python_obj << "\n"
               << "   numpy python object ref count (before decrementing) " << Py_REFCNT(python_obj) <<"\n";
-#endif    
+#endif
     Py_XDECREF(python_obj);
   }
 private:
@@ -5021,7 +5021,7 @@ public:
     a.changeBlock(*this);
   }
 };
- 
+
 PyObject* numpy_module();
 PyObject* numpy_dot_float64();
 PyObject* numpy_dot_float32();
@@ -5051,7 +5051,7 @@ template<> inline int type_to_npy<bool>() {return NPY_BOOL;}
 
 inline const char* npy_type_str(int type_enum)
 {
-    switch (type_enum) {
+    switch(type_enum) {
         case NPY_DOUBLE:
             return "double";
         case NPY_FLOAT:
@@ -5084,8 +5084,8 @@ inline const char* npy_type_str(int type_enum)
 struct ArrayConversionException : public std::exception
 {
   ArrayConversionException(const std::string& msg) : message(msg) {}
-  virtual ~ArrayConversionException() throw() {}
-  const char * what () const throw ()
+  ~ArrayConversionException() noexcept override {}
+  const char * what () const noexcept override
   {
     return message.c_str();
   }
@@ -5094,9 +5094,9 @@ struct ArrayConversionException : public std::exception
 };
 
 //--------------------------------------------------------------
-// Use the numpy command "asarray" to convert various python 
-// objects to a numpy object. This may return null, if the 
-// "asarray" fails. 
+// Use the numpy command "asarray" to convert various python
+// objects to a numpy object. This may return null, if the
+// "asarray" fails.
 //--------------------------------------------------------------
 
 inline PyObject* asarray_name()
@@ -5109,8 +5109,8 @@ template<class T> PyObject* to_numpy(PyObject* obj);
 
 template<> inline PyObject* to_numpy<double>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                             asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                             asarray_name(),
                                              obj, numpy_dot_float64(), NULL);
   // Don't worry about errors , since we just return a null
   PyErr_Clear();
@@ -5119,8 +5119,8 @@ template<> inline PyObject* to_numpy<double>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<float>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                             asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                             asarray_name(),
                                              obj, numpy_dot_float32(), NULL);
   // Don't worry about errors , since we just return a null
   PyErr_Clear();
@@ -5129,8 +5129,8 @@ template<> inline PyObject* to_numpy<float>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<bool>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_bool(), NULL);
   PyErr_Clear();
   return res;
@@ -5138,8 +5138,8 @@ template<> inline PyObject* to_numpy<bool>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<int>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_int32(), NULL);
   PyErr_Clear();
   return res;
@@ -5147,8 +5147,8 @@ template<> inline PyObject* to_numpy<int>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<unsigned int>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_uint32(), NULL);
   PyErr_Clear();
   return res;
@@ -5156,8 +5156,8 @@ template<> inline PyObject* to_numpy<unsigned int>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<short int>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_int16(), NULL);
   PyErr_Clear();
   return res;
@@ -5165,8 +5165,8 @@ template<> inline PyObject* to_numpy<short int>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<unsigned short int>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_uint16(), NULL);
   PyErr_Clear();
   return res;
@@ -5174,8 +5174,8 @@ template<> inline PyObject* to_numpy<unsigned short int>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<char>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_int8(), NULL);
   PyErr_Clear();
   return res;
@@ -5183,17 +5183,17 @@ template<> inline PyObject* to_numpy<char>(PyObject* obj)
 
 template<> inline PyObject* to_numpy<unsigned char>(PyObject* obj)
 {
-  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(), 
-                                    asarray_name(), 
+  PyObject* res = PyObject_CallMethodObjArgs(numpy_module(),
+                                    asarray_name(),
                                     obj, numpy_dot_uint8(), NULL);
   PyErr_Clear();
   return res;
 }
- 
+
 //--------------------------------------------------------------
-// Convert a numpy array to a blitz::Array. The numpy should 
+// Convert a numpy array to a blitz::Array. The numpy should
 // already be the right data type before calling these (you can
-// call to_numpy, if that is convenient). The underlying data is 
+// call to_numpy, if that is convenient). The underlying data is
 // still owned by the numpy object, so you need to make sure that
 // the numpy object doesn't get deleted until you are done with
 // the blitz::Array.
@@ -5201,14 +5201,14 @@ template<> inline PyObject* to_numpy<unsigned char>(PyObject* obj)
 // If this fails, we throw an exception.
 //--------------------------------------------------------------
 
-template<class T, int D> 
+template<class T, int D>
 inline blitz::Array<T, D> to_blitz_array(PyObject* numpy_obj)
 {
   PyArrayObject* numpy = (PyArrayObject*) numpy_obj;
   if(PyArray_NDIM(numpy) != D) {
     std::stringstream err;
     err << "Error converting PyObject to Blitz array. "
-        << "Dimension of array passed: " << PyArray_NDIM(numpy) 
+        << "Dimension of array passed: " << PyArray_NDIM(numpy)
         << " is not the expected size: " << D
         << " for blitz::Array<" << npy_type_str(type_to_npy<T>()) << ", " << D << ">";
     throw std::runtime_error(err.str().c_str());
@@ -5231,7 +5231,7 @@ inline blitz::Array<T, D> to_blitz_array(PyObject* numpy_obj)
       throw std::runtime_error("Error converting PyObject to Blitz array. blitz::Array can't handle strides that aren't an even multiple of sizeof(T)");
     }
   }
-  blitz::Array<T, D> a((T*)PyArray_DATA(numpy), shape, stride, 
+  blitz::Array<T, D> a((T*)PyArray_DATA(numpy), shape, stride,
                        blitz::neverDeleteData);
   // Stash a reference to numpy_obj in array, so it doesn't disappear
   // while the blitz::Array still exists
@@ -5239,23 +5239,23 @@ inline blitz::Array<T, D> to_blitz_array(PyObject* numpy_obj)
   return a;
 }
 
-template<class TYPE, int DIM> 
-inline void iter_to_vector_of_arrays(PyObject *sequence, std::vector<blitz::Array<TYPE, DIM> >& arr_vec)
+template<class TYPE, int DIM>
+inline void iter_to_vector_of_arrays(PyObject* sequence, std::vector<blitz::Array<TYPE, DIM> >& arr_vec)
 {
 
-  if (PyUnicode_Check(sequence)) {
+  if(PyUnicode_Check(sequence)) {
     throw ArrayConversionException("iter_to_vector_of_arrays: unicode objects are not supported");
   }
 
-  PyObject *iterator = PyObject_GetIter(sequence);
-  PyObject *item;
+  PyObject* iterator = PyObject_GetIter(sequence);
+  PyObject* item;
 
-  if (iterator == NULL) {
+  if(iterator == NULL) {
     throw ArrayConversionException("iter_to_vector_of_arrays: passed object is not iterable");
   }
 
   int iter_index = 0;
-  while ((item = PyIter_Next(iterator))) {
+  while((item = PyIter_Next(iterator))) {
     PythonObject numpy;
     numpy.obj = to_numpy<TYPE>(item);
     if(!numpy.obj) {
@@ -5282,7 +5282,7 @@ inline void iter_to_vector_of_arrays(PyObject *sequence, std::vector<blitz::Arra
 
   Py_DECREF(iterator);
 
-  if (PyErr_Occurred()) {
+  if(PyErr_Occurred()) {
      throw ArrayConversionException("iter_to_vector_of_arrays: an error occured iterating over input object");
   }
 }
@@ -5290,23 +5290,52 @@ inline void iter_to_vector_of_arrays(PyObject *sequence, std::vector<blitz::Arra
 
 
 #include <boost/array.hpp>
-#include <boost/foreach.hpp>
+#include <algorithm>
+#include <array>
+#include <cstddef>
 
-template<class T, int D> inline boost::array<T, D> 
+template<class T, int D> inline boost::array<T, D>
   to_boost_array(PyObject* numpy)
 {
   blitz::Array<T, 1> b = to_blitz_array<T, 1>(numpy);
   if(b.rows() != D)
     throw std::runtime_error("Array not expeced size");
   boost::array<T, D> res;
-  for(int i = 0; i < D; ++i)
-    res[i]= b(i);
+  std::copy(b.begin(), b.end(), res.begin());
+  return res;
+}
+
+template<class T, std::size_t D> inline std::array<T, D>
+  to_std_array(PyObject* numpy)
+{
+  blitz::Array<T, 1> b = to_blitz_array<T, 1>(numpy);
+  if(b.rows() != (int) D)
+    throw std::runtime_error("Array not expeced size");
+  std::array<T, D> res;
+  std::copy(b.begin(), b.end(), res.begin());
+  return res;
+}
+
+//-----------------------------------------------------------------------
+/// A new 1-d numpy array with a copy of the values (nullptr with a python
+/// error set if numpy can't make one).
+//-----------------------------------------------------------------------
+
+template<class T, std::size_t D> inline PyObject*
+  std_array_to_numpy(const std::array<T, D>& A)
+{
+  npy_intp dims[1] = {(npy_intp) D};
+  PyObject* res = PyArray_SimpleNew(1, dims, type_to_npy<T>());
+  if(!res)
+    return nullptr;
+  std::copy(A.begin(), A.end(),
+            static_cast<T*>(PyArray_DATA((PyArrayObject*) res)));
   return res;
 }
 
 
 #include <ios>
-#include <stdexcept>  
+#include <stdexcept>
 #include <boost/iostreams/filtering_stream.hpp>
 #include <boost/iostreams/categories.hpp>
 
@@ -5314,7 +5343,7 @@ template<class T, int D> inline boost::array<T, D>
 struct closable_seekable_device_tag :
   virtual boost::iostreams::device_tag, boost::iostreams::seekable,
   boost::iostreams::closable_tag { };
- 
+
 // Make a python FileHandle look like a device
 class python_fh_device {
 public:
@@ -5329,7 +5358,7 @@ public:
     if(res == NULL) {
       throw std::runtime_error("Call to FileHandle read failed");
     }
-    char *rescp;
+    char* rescp;
     Py_ssize_t reslen;
     PyBytes_AsStringAndSize(res, &rescp, &reslen);
     // Python's read(n) can return fewer than n bytes (e.g., near EOF), so
@@ -5338,7 +5367,7 @@ public:
     Py_DECREF(res);
     return reslen;
   }
-  std::streamoff seek(std::streamoff off, std::ios_base::seekdir way)
+  std::streamoff seek(std::streamoff /* off */, std::ios_base::seekdir /* way */)
   {
     throw std::runtime_error("Not implemented");
   }
@@ -5381,7 +5410,7 @@ public:
 {
   return python_fh_device(Fh, Fis);
 }
- 
+
 
 
 namespace swig {
@@ -5669,66 +5698,66 @@ namespace swig {
 //--------------------------------------------------------------
 
 // Code changed a little between SWIG 3 and SWIG 4, so have different
-// versions depending on swig version.  
-#if SWIG_VERSION < 0x040000  
+// versions depending on swig version.
+#if SWIG_VERSION < 0x040000
 namespace swig {
   template <class T>
   struct traits_asptr<std::vector<boost::shared_ptr<T> > >  {
-    static int asptr(PyObject *obj, 
-		     std::vector<boost::shared_ptr<T> > **vec) {
+    static int asptr(PyObject *obj,
+                     std::vector<boost::shared_ptr<T> > **vec) {
       // Long name, so shorten
       typedef std::vector<boost::shared_ptr<T> > vtype;
       if (obj == Py_None || SWIG_Python_GetSwigThis(obj)) {
-	vtype *p;
-	if (::SWIG_ConvertPtr(obj,(void**)&p,
-			      swig::type_info<vtype>(),0) == SWIG_OK) {
-	  if (vec) *vec = p;
-	  return SWIG_OLDOBJ;
-	}
+        vtype *p;
+        if (::SWIG_ConvertPtr(obj,(void**)&p,
+                              swig::type_info<vtype>(),0) == SWIG_OK) {
+          if (vec) *vec = p;
+          return SWIG_OLDOBJ;
+        }
       } else if (PySequence_Check(obj)) {
-	try {
-	  if (vec) {
-	    vtype *pseq = new vtype();
-	    PyObject *iterator = PyObject_GetIter(obj);
-	    PyObject *item;
-	    typename std::vector< boost::shared_ptr<T > >::value_type temp2shared2;
-	    while((item = PyIter_Next(iterator))) {
-	      boost::shared_ptr<T> *itemp;
-	      int newmem = 0;
-	      int res = SWIG_ConvertPtrAndOwn(item, (void**) &itemp, 
-			swig::type_info<boost::shared_ptr<T> >(),  0, &newmem);
-	      if(!SWIG_IsOK(res)) {
-		Py_DECREF(item);
-		Py_DECREF(iterator);
-		return SWIG_ERROR;
-	      }
-	      // Added mms
-	      // Special handling if this is a director class. In that case, we
-	      // don't own the underlying python object. See
-	      // DirectorNotes.md for details.
-	      Swig::Director* dp = dynamic_cast<Swig::Director*>(itemp->get());
-	      if(dp) {
-		temp2shared2.reset(itemp->get(), PythonRefPtrCleanup(dp->swig_get_self()));
-		itemp = &temp2shared2;
-	      }
-	      pseq->push_back(*itemp);
-	      Py_DECREF(item);
-	    }
-	    Py_DECREF(iterator);
-	    *vec = pseq;
-	    return SWIG_NEWOBJ;
-	  } else {
-	    SwigPySequence_Cont<boost::shared_ptr<T> > swigpyseq(obj);
-	    return swigpyseq.check() ? SWIG_OK : SWIG_ERROR;
-	  }
-	} catch (std::exception& e) {
-	  if (vec) {
-	    if (!PyErr_Occurred()) {
-	      PyErr_SetString(PyExc_TypeError, e.what());
-	    }
-	  }
-	  return SWIG_ERROR;
-	}
+        try {
+          if (vec) {
+            vtype *pseq = new vtype();
+            PyObject *iterator = PyObject_GetIter(obj);
+            PyObject *item;
+            typename std::vector< boost::shared_ptr<T > >::value_type temp2shared2;
+            while((item = PyIter_Next(iterator))) {
+              boost::shared_ptr<T> *itemp;
+              int newmem = 0;
+              int res = SWIG_ConvertPtrAndOwn(item, (void**) &itemp,
+                        swig::type_info<boost::shared_ptr<T> >(),  0, &newmem);
+              if(!SWIG_IsOK(res)) {
+                Py_DECREF(item);
+                Py_DECREF(iterator);
+                return SWIG_ERROR;
+              }
+              // Added mms
+              // Special handling if this is a director class. In that case, we
+              // don't own the underlying python object. See
+              // DirectorNotes.md for details.
+              Swig::Director* dp = dynamic_cast<Swig::Director*>(itemp->get());
+              if(dp) {
+                temp2shared2.reset(itemp->get(), PythonRefPtrCleanup(dp->swig_get_self()));
+                itemp = &temp2shared2;
+              }
+              pseq->push_back(*itemp);
+              Py_DECREF(item);
+            }
+            Py_DECREF(iterator);
+            *vec = pseq;
+            return SWIG_NEWOBJ;
+          } else {
+            SwigPySequence_Cont<boost::shared_ptr<T> > swigpyseq(obj);
+            return swigpyseq.check() ? SWIG_OK : SWIG_ERROR;
+          }
+        } catch (std::exception& e) {
+          if (vec) {
+            if (!PyErr_Occurred()) {
+              PyErr_SetString(PyExc_TypeError, e.what());
+            }
+          }
+          return SWIG_ERROR;
+        }
       }
       return SWIG_ERROR;
     }
@@ -5750,16 +5779,16 @@ namespace swig {
       // DirectorNotes.md for details.
       Swig::Director* dp = dynamic_cast<Swig::Director*>(itemp.get());
       if(dp) {
-	// Diagnostic to make sure we end up here when we should
-	//std::cerr << "Setting up PythonRefPtrCleanup\n";
-      	itemp.reset(itemp.get(), PythonRefPtrCleanup(dp->swig_get_self()));
+        // Diagnostic to make sure we end up here when we should
+        //std::cerr << "Setting up PythonRefPtrCleanup\n";
+        itemp.reset(itemp.get(), PythonRefPtrCleanup(dp->swig_get_self()));
       }
       seq->insert(seq->end(),itemp);
     }
   }
 
   template <class T>
-  struct traits_asptr<boost::shared_ptr<T> > {   
+  struct traits_asptr<boost::shared_ptr<T> > {
     static int asptr(PyObject *obj, boost::shared_ptr<T> **val) {
       int res = SWIG_ERROR;
       swig_type_info *descriptor = swig::type_info<boost::shared_ptr<T> >();
@@ -5771,24 +5800,24 @@ namespace swig {
           if (newmem & SWIG_CAST_NEW_MEMORY) {
             res |= SWIG_NEWOBJMASK;
           }
-	  // Added mms
-	  // Special handling if this is a director class. In that case, we
-	  // don't own the underlying python object. See
-	  // DirectorNotes.md for details.
-	  Swig::Director* dp = dynamic_cast<Swig::Director*>(p->get());
-	  if(dp) {
-	    boost::shared_ptr<T> *p2 = new boost::shared_ptr<T>(p->get(), PythonRefPtrCleanup(dp->swig_get_self()));
-	    // If p was itself a heap allocation from the cast above (newmem
-	    // & SWIG_CAST_NEW_MEMORY), we're about to replace it with p2 --
-	    // free it first rather than leaking it. If newmem wasn't set, p
-	    // points at a shared_ptr swig still owns elsewhere, so leave it
-	    // alone.
-	    if (newmem & SWIG_CAST_NEW_MEMORY) {
-	      delete p;
-	    }
-	    p = p2;
+          // Added mms
+          // Special handling if this is a director class. In that case, we
+          // don't own the underlying python object. See
+          // DirectorNotes.md for details.
+          Swig::Director* dp = dynamic_cast<Swig::Director*>(p->get());
+          if(dp) {
+            boost::shared_ptr<T> *p2 = new boost::shared_ptr<T>(p->get(), PythonRefPtrCleanup(dp->swig_get_self()));
+            // If p was itself a heap allocation from the cast above (newmem
+            // & SWIG_CAST_NEW_MEMORY), we're about to replace it with p2 --
+            // free it first rather than leaking it. If newmem wasn't set, p
+            // points at a shared_ptr swig still owns elsewhere, so leave it
+            // alone.
+            if (newmem & SWIG_CAST_NEW_MEMORY) {
+              delete p;
+            }
+            p = p2;
             res |= SWIG_NEWOBJMASK;
-	  }
+          }
           *val = p;
         }
       } else {
@@ -5796,26 +5825,26 @@ namespace swig {
       }
       return res;
     }
-  }; 
+  };
 }
-  
-#endif  
+
+#endif
 
 
-#ifndef CMAKE_KLUDGE_QUOTE  
+#ifndef CMAKE_KLUDGE_QUOTE
 #define CMAKE_KLUDGE_Q(x) #x
 #define CMAKE_KLUDGE_QUOTE(x) CMAKE_KLUDGE_Q(x)
 #endif
 
 // CMAKE unfortunately uses a different name for the wrapper file that
 // the standard SWIG convention. So we set up CMAKE ot pass in a
-// CMAKE_SWIG_FILE_NAMES to get the right inclusion file.  
-#ifndef CMAKE_SWIG_FILE_NAMES  
+// CMAKE_SWIG_FILE_NAMES to get the right inclusion file.
+#ifndef CMAKE_SWIG_FILE_NAMES
   #define CMAKE_KLUDGE_INCLUDE_HEADER(x) CMAKE_KLUDGE_QUOTE(x ## _wrap.h)
-#else  
+#else
   #define CMAKE_KLUDGE_INCLUDE_HEADER(x) CMAKE_KLUDGE_QUOTE(x ## PYTHON_wrap.h)
-#endif  
-  
+#endif
+
 
 
 #include "orbit_correction.h"
@@ -6493,19 +6522,21 @@ SWIG_AsVal_int (PyObject * obj, int *val)
 
 
 #include CMAKE_KLUDGE_INCLUDE_HEADER(orbit_correction)
-  
+
 #include "geocal_serialize_support.h"
  namespace boost {
    namespace serialization {
      template<class Archive>
-     void serialize(Archive& ar, SwigDirector_OrbitCorrection& D, const unsigned int version) {
+     void serialize(Archive& ar, SwigDirector_OrbitCorrection& D,
+                    const unsigned int /* version */)
+     {
        ar & boost::serialization::make_nvp(BOOST_PP_STRINGIZE(OrbitCorrection),
- 					  boost::serialization::base_object<GeoCal::OrbitCorrection>(D));
+                                          boost::serialization::base_object<GeoCal::OrbitCorrection>(D));
      }
-     template<class Archive> 
-     void save_construct_data(Archive & ar,
-			      const SwigDirector_OrbitCorrection* d, 
-			      const unsigned int version)
+     template<class Archive>
+     void save_construct_data(Archive& ar,
+                              const SwigDirector_OrbitCorrection* d,
+                              const unsigned int /* version */)
      {
        static PyObject* swig_this_name = PyUnicode_FromString("this");
        PyObject* pobj = d->swig_get_self();
@@ -6519,7 +6550,7 @@ SWIG_AsVal_int (PyObject * obj, int *val)
        try {
          std::string python_object = cpickle_dumps(pobj);
          ar & BOOST_SERIALIZATION_NVP(python_object);
-       } catch (...) {
+       } catch(...) {
          PyObject_SetAttr(pobj, swig_this_name, this_save);
          Py_DECREF(this_save);
          throw;
@@ -6528,20 +6559,20 @@ SWIG_AsVal_int (PyObject * obj, int *val)
        Py_DECREF(this_save);
      }
      template<class Archive>
-     void load_construct_data(Archive & ar, SwigDirector_OrbitCorrection* d,
- 			     const unsigned int version)
+     void load_construct_data(Archive& ar, SwigDirector_OrbitCorrection* d,
+                             const unsigned int /* version */)
      {
        std::string python_object;
        ar & BOOST_SERIALIZATION_NVP(python_object);
        PyObject* pobj = cpickle_loads(python_object);
        try {
          ::new(d)SwigDirector_OrbitCorrection(pobj);
-         boost::shared_ptr<GeoCal::OrbitCorrection> *smartresult = d ? new boost::shared_ptr<GeoCal::OrbitCorrection>(d) : 0;
+         boost::shared_ptr<GeoCal::OrbitCorrection>* smartresult = d ? new boost::shared_ptr<GeoCal::OrbitCorrection>(d) : 0;
          PyObject* thisobj = SWIG_NewPointerObj(SWIG_as_voidptr(smartresult), SWIG_TypeQuery("boost::shared_ptr<GeoCal::OrbitCorrection>*"), SWIG_POINTER_NEW | SWIG_POINTER_OWN);
          // Transfer ownership of SwigDirector_ ## OrbitCorrection to pobj.
          SWIG_Python_SetSwigThis(pobj, thisobj);
          Py_DECREF(thisobj);
-       } catch (...) {
+       } catch(...) {
          // Construction never completed, so pobj's new reference (from
          // cpickle_loads) was never handed off to anything -- release it
          // before propagating the exception.
@@ -6608,7 +6639,7 @@ void SwigDirector_OrbitCorrection::add_observer(GeoCal::Observer< GeoCal::Orbit 
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -6639,7 +6670,7 @@ void SwigDirector_OrbitCorrection::remove_observer(GeoCal::Observer< GeoCal::Orb
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -6667,18 +6698,20 @@ blitz::Array< double,1 > SwigDirector_OrbitCorrection::parameter() const {
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
   }
   {
+    // Note that just setting the error isn't enough, we need to stop
+    // here (the code used to go on with a null pointer and segfault). We
+    // are in C++ called from C++, so throw PythonException, which
+    // swig_exception.i turns back into the python error.
     PythonObject t(to_numpy<double >(result));
-    if(!t.obj) {
+    if(!t.obj || PyArray_NDIM((PyArrayObject*)t.obj) !=1) {
       SWIG_Error(SWIG_TypeError, "in method '_v_parameter', expecting type  Array<double,1>");
-    }
-    if(PyArray_NDIM((PyArrayObject*)t.obj) !=1) {
-      SWIG_Error(SWIG_TypeError, "in method '_v_parameter', expecting type  Array<double,1>");
+      throw PythonException();
     }
     c_result.reference(to_blitz_array<double, 1>(t).copy());
   }
@@ -6696,12 +6729,13 @@ void SwigDirector_OrbitCorrection::parameter(blitz::Array< double,1 > const &V) 
       // of type T.
       stride[i] = (&V)->stride(i) * sizeof(double);
     }
-    PyObject* res = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(), 
+    PyObject* res = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
       stride, const_cast<double*>((&V)->data()), 0, 0, 0);
     blitz::Array<double, 1>* t = new blitz::Array<double, 1>(V);
-    PyArray_SetBaseObject((PyArrayObject*)res, 
-      SWIG_NewPointerObj(SWIG_as_voidptr(t), 
-        SWIGTYPE_p_blitz__ArrayT_double_1_t, 					   SWIG_POINTER_NEW | SWIG_POINTER_OWN ));
+    PyArray_SetBaseObject((PyArrayObject*)res,
+      SWIG_NewPointerObj(SWIG_as_voidptr(t),
+        SWIGTYPE_p_blitz__ArrayT_double_1_t,
+        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
     obj0 = res;
   }
   if (!swig_get_self()) {
@@ -6719,7 +6753,7 @@ void SwigDirector_OrbitCorrection::parameter(blitz::Array< double,1 > const &V) 
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -6748,7 +6782,7 @@ GeoCal::ArrayAd< double,1 > SwigDirector_OrbitCorrection::parameter_with_derivat
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -6791,7 +6825,7 @@ void SwigDirector_OrbitCorrection::parameter_with_derivative(GeoCal::ArrayAd< do
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -6817,7 +6851,7 @@ std::vector< std::string,std::allocator< std::string > > SwigDirector_OrbitCorre
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -6853,18 +6887,20 @@ blitz::Array< double,1 > SwigDirector_OrbitCorrection::parameter_subset() const 
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
   }
   {
+    // Note that just setting the error isn't enough, we need to stop
+    // here (the code used to go on with a null pointer and segfault). We
+    // are in C++ called from C++, so throw PythonException, which
+    // swig_exception.i turns back into the python error.
     PythonObject t(to_numpy<double >(result));
-    if(!t.obj) {
+    if(!t.obj || PyArray_NDIM((PyArrayObject*)t.obj) !=1) {
       SWIG_Error(SWIG_TypeError, "in method '_v_parameter_subset', expecting type  Array<double,1>");
-    }
-    if(PyArray_NDIM((PyArrayObject*)t.obj) !=1) {
-      SWIG_Error(SWIG_TypeError, "in method '_v_parameter_subset', expecting type  Array<double,1>");
+      throw PythonException();
     }
     c_result.reference(to_blitz_array<double, 1>(t).copy());
   }
@@ -6882,12 +6918,13 @@ void SwigDirector_OrbitCorrection::parameter_subset(blitz::Array< double,1 > con
       // of type T.
       stride[i] = (&V)->stride(i) * sizeof(double);
     }
-    PyObject* res = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(), 
+    PyObject* res = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
       stride, const_cast<double*>((&V)->data()), 0, 0, 0);
     blitz::Array<double, 1>* t = new blitz::Array<double, 1>(V);
-    PyArray_SetBaseObject((PyArrayObject*)res, 
-      SWIG_NewPointerObj(SWIG_as_voidptr(t), 
-        SWIGTYPE_p_blitz__ArrayT_double_1_t, 					   SWIG_POINTER_NEW | SWIG_POINTER_OWN ));
+    PyArray_SetBaseObject((PyArrayObject*)res,
+      SWIG_NewPointerObj(SWIG_as_voidptr(t),
+        SWIGTYPE_p_blitz__ArrayT_double_1_t,
+        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
     obj0 = res;
   }
   if (!swig_get_self()) {
@@ -6905,7 +6942,7 @@ void SwigDirector_OrbitCorrection::parameter_subset(blitz::Array< double,1 > con
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -6934,7 +6971,7 @@ GeoCal::ArrayAd< double,1 > SwigDirector_OrbitCorrection::parameter_with_derivat
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -6977,7 +7014,7 @@ void SwigDirector_OrbitCorrection::parameter_with_derivative_subset(GeoCal::Arra
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7003,7 +7040,7 @@ std::vector< std::string,std::allocator< std::string > > SwigDirector_OrbitCorre
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7039,18 +7076,20 @@ blitz::Array< bool,1 > SwigDirector_OrbitCorrection::parameter_mask() const {
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
   }
   {
+    // Note that just setting the error isn't enough, we need to stop
+    // here (the code used to go on with a null pointer and segfault). We
+    // are in C++ called from C++, so throw PythonException, which
+    // swig_exception.i turns back into the python error.
     PythonObject t(to_numpy<bool >(result));
-    if(!t.obj) {
+    if(!t.obj || PyArray_NDIM((PyArrayObject*)t.obj) !=1) {
       SWIG_Error(SWIG_TypeError, "in method '_v_parameter_mask', expecting type  Array<bool,1>");
-    }
-    if(PyArray_NDIM((PyArrayObject*)t.obj) !=1) {
-      SWIG_Error(SWIG_TypeError, "in method '_v_parameter_mask', expecting type  Array<bool,1>");
+      throw PythonException();
     }
     c_result.reference(to_blitz_array<bool, 1>(t).copy());
   }
@@ -7076,7 +7115,7 @@ std::string SwigDirector_OrbitCorrection::desc() const {
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7128,7 +7167,7 @@ GeoCal::CartesianInertialLookVector SwigDirector_OrbitCorrection::ci_look_vector
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7180,7 +7219,7 @@ GeoCal::CartesianInertialLookVectorWithDerivative SwigDirector_OrbitCorrection::
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7236,7 +7275,7 @@ GeoCal::CartesianFixedLookVector SwigDirector_OrbitCorrection::cf_look_vector(Ge
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7288,7 +7327,7 @@ GeoCal::CartesianFixedLookVectorWithDerivative SwigDirector_OrbitCorrection::cf_
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7344,7 +7383,7 @@ GeoCal::ScLookVector SwigDirector_OrbitCorrection::sc_look_vector(GeoCal::Time T
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7396,7 +7435,7 @@ GeoCal::ScLookVectorWithDerivative SwigDirector_OrbitCorrection::sc_look_vector(
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7452,7 +7491,7 @@ GeoCal::ScLookVector SwigDirector_OrbitCorrection::sc_look_vector(GeoCal::Time T
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7504,7 +7543,7 @@ GeoCal::ScLookVectorWithDerivative SwigDirector_OrbitCorrection::sc_look_vector(
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7572,7 +7611,7 @@ GeoCal::ScLookVector SwigDirector_OrbitCorrection::sc_look_vector(GeoCal::Time T
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7622,7 +7661,7 @@ boost::shared_ptr< GeoCal::CartesianInertial > SwigDirector_OrbitCorrection::pos
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7680,7 +7719,7 @@ boost::shared_ptr< GeoCal::CartesianFixed > SwigDirector_OrbitCorrection::positi
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7738,7 +7777,7 @@ boost::shared_ptr< GeoCal::OrbitData > SwigDirector_OrbitCorrection::orbit_data(
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7792,7 +7831,7 @@ boost::shared_ptr< GeoCal::OrbitData > SwigDirector_OrbitCorrection::orbit_data(
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7838,7 +7877,7 @@ std::string SwigDirector_OrbitCorrection::print_to_string() const {
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7886,7 +7925,7 @@ boost::array< GeoCal::AutoDerivative< double >,3 > SwigDirector_OrbitCorrection:
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7933,7 +7972,7 @@ boost::array< double,3 > SwigDirector_OrbitCorrection::pcorr(GeoCal::Time const 
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -7974,7 +8013,7 @@ boost::math::quaternion< GeoCal::AutoDerivative< double > > SwigDirector_OrbitCo
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -8015,7 +8054,7 @@ boost::math::quaternion< double > SwigDirector_OrbitCorrection::acorr(GeoCal::Ti
   if (!result) {
     PyObject *error = PyErr_Occurred();
     {
-      if (error != NULL) {
+      if(error != NULL) {
         throw PythonException();
       }
     }
@@ -8784,14 +8823,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_desc(PyObject *self, PyObject *args) 
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->desc();
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -8877,14 +8916,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_add_observer(PyObject *self, PyObject
         } else {
           (arg1)->add_observer(*arg2);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -8970,14 +9009,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_remove_observer(PyObject *self, PyObj
         } else {
           (arg1)->remove_observer(*arg2);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -9079,14 +9118,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_ci_look_vector__SWIG_0(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->ci_look_vector(SWIG_STD_MOVE(arg2),(GeoCal::ScLookVector const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -9205,14 +9244,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_ci_look_vector__SWIG_1(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->ci_look_vector((GeoCal::TimeWithDerivative const &)*arg2,(GeoCal::ScLookVectorWithDerivative const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -9357,14 +9396,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_cf_look_vector__SWIG_0(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->cf_look_vector(SWIG_STD_MOVE(arg2),(GeoCal::ScLookVector const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -9483,14 +9522,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_cf_look_vector__SWIG_1(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->cf_look_vector((GeoCal::TimeWithDerivative const &)*arg2,(GeoCal::ScLookVectorWithDerivative const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -9717,14 +9756,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_frame_coordinate__SWIG_0(PyObject *se
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->frame_coordinate(SWIG_STD_MOVE(arg2),(GeoCal::GroundCoordinate const &)*arg3,(GeoCal::Camera const &)*arg4,arg5,(boost::shared_ptr< GeoCal::Refraction > const &)*arg6,(boost::shared_ptr< GeoCal::VelocityAberration > const &)*arg7);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -9882,14 +9921,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_frame_coordinate__SWIG_1(PyObject *se
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->frame_coordinate(SWIG_STD_MOVE(arg2),(GeoCal::GroundCoordinate const &)*arg3,(GeoCal::Camera const &)*arg4,arg5,(boost::shared_ptr< GeoCal::Refraction > const &)*arg6);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10020,14 +10059,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_frame_coordinate__SWIG_2(PyObject *se
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->frame_coordinate(SWIG_STD_MOVE(arg2),(GeoCal::GroundCoordinate const &)*arg3,(GeoCal::Camera const &)*arg4,arg5);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10150,14 +10189,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_frame_coordinate__SWIG_3(PyObject *se
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->frame_coordinate(SWIG_STD_MOVE(arg2),(GeoCal::GroundCoordinate const &)*arg3,(GeoCal::Camera const &)*arg4);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10395,14 +10434,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_frame_coordinate_with_derivative__SWI
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->frame_coordinate_with_derivative((GeoCal::TimeWithDerivative const &)*arg2,(GeoCal::GroundCoordinate const &)*arg3,(GeoCal::Camera const &)*arg4,arg5,(boost::shared_ptr< GeoCal::Refraction > const &)*arg6,(boost::shared_ptr< GeoCal::VelocityAberration > const &)*arg7);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10573,14 +10612,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_frame_coordinate_with_derivative__SWI
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->frame_coordinate_with_derivative((GeoCal::TimeWithDerivative const &)*arg2,(GeoCal::GroundCoordinate const &)*arg3,(GeoCal::Camera const &)*arg4,arg5,(boost::shared_ptr< GeoCal::Refraction > const &)*arg6);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10724,14 +10763,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_frame_coordinate_with_derivative__SWI
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->frame_coordinate_with_derivative((GeoCal::TimeWithDerivative const &)*arg2,(GeoCal::GroundCoordinate const &)*arg3,(GeoCal::Camera const &)*arg4,arg5);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -10867,14 +10906,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_frame_coordinate_with_derivative__SWI
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->frame_coordinate_with_derivative((GeoCal::TimeWithDerivative const &)*arg2,(GeoCal::GroundCoordinate const &)*arg3,(GeoCal::Camera const &)*arg4);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11053,14 +11092,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_reference_surface_intersect_approxima
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->reference_surface_intersect_approximate(SWIG_STD_MOVE(arg2),(GeoCal::Camera const &)*arg3,(GeoCal::FrameCoordinate const &)*arg4,arg5,arg6);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11189,14 +11228,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_reference_surface_intersect_approxima
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->reference_surface_intersect_approximate(SWIG_STD_MOVE(arg2),(GeoCal::Camera const &)*arg3,(GeoCal::FrameCoordinate const &)*arg4,arg5);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11317,14 +11356,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_reference_surface_intersect_approxima
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->reference_surface_intersect_approximate(SWIG_STD_MOVE(arg2),(GeoCal::Camera const &)*arg3,(GeoCal::FrameCoordinate const &)*arg4);
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -11459,14 +11498,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_sc_look_vector__SWIG_0(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->sc_look_vector(SWIG_STD_MOVE(arg2),(GeoCal::CartesianInertialLookVector const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -11585,14 +11624,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_sc_look_vector__SWIG_1(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->sc_look_vector((GeoCal::TimeWithDerivative const &)*arg2,(GeoCal::CartesianInertialLookVectorWithDerivative const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -11698,14 +11737,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_sc_look_vector__SWIG_2(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->sc_look_vector(SWIG_STD_MOVE(arg2),(GeoCal::CartesianFixedLookVector const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -11824,14 +11863,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_sc_look_vector__SWIG_3(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->sc_look_vector((GeoCal::TimeWithDerivative const &)*arg2,(GeoCal::CartesianFixedLookVectorWithDerivative const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -11991,14 +12030,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_sc_look_vector__SWIG_4(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->sc_look_vector(SWIG_STD_MOVE(arg2),(GeoCal::CartesianFixed const &)*arg3,(boost::shared_ptr< GeoCal::Refraction > const &)*arg4,(boost::shared_ptr< GeoCal::VelocityAberration > const &)*arg5);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -12131,14 +12170,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_sc_look_vector__SWIG_5(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->sc_look_vector(SWIG_STD_MOVE(arg2),(GeoCal::CartesianFixed const &)*arg3,(boost::shared_ptr< GeoCal::Refraction > const &)*arg4);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -12244,14 +12283,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_sc_look_vector__SWIG_6(PyObject *self
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->sc_look_vector(SWIG_STD_MOVE(arg2),(GeoCal::CartesianFixed const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -12431,14 +12470,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_position_ci(PyObject *self, PyObject 
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->position_ci(SWIG_STD_MOVE(arg2));
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -12514,14 +12553,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_position_cf(PyObject *self, PyObject 
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->position_cf(SWIG_STD_MOVE(arg2));
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -12580,14 +12619,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter__SWIG_0(PyObject *self, 
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->parameter();
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -12612,13 +12651,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter__SWIG_0(PyObject *self, 
     }
     
     // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(), 
+    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
       stride, (&result)->data(), 0, 0, 0);
     blitz::Array<double, 1>* t = new blitz::Array<double, 1>(*(&result));
     // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj, 
-      SWIG_NewPointerObj(SWIG_as_voidptr(t), 
-        SWIGTYPE_p_blitz__ArrayT_double_1_t, 					   SWIG_POINTER_NEW | SWIG_POINTER_OWN ));
+    PyArray_SetBaseObject((PyArrayObject*) resultobj,
+      SWIG_NewPointerObj(SWIG_as_voidptr(t),
+        SWIGTYPE_p_blitz__ArrayT_double_1_t,
+        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
     /*@SWIG@*/;
   }
   return resultobj;
@@ -12658,7 +12698,7 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter__SWIG_1(PyObject *self, 
     }
   }
   {
-    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t, 
+    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t,
       0 );
     if(!SWIG_IsOK(res)) {
       numpy2.obj = to_numpy<double >(swig_obj[1]);
@@ -12684,14 +12724,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter__SWIG_1(PyObject *self, 
         } else {
           (arg1)->parameter((blitz::Array< double,1 > const &)*arg2);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -12776,14 +12816,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_with_derivative__SWIG_0(
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->parameter_with_derivative();
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -12872,14 +12912,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_with_derivative__SWIG_1(
         } else {
           (arg1)->parameter_with_derivative((GeoCal::ArrayAd< double,1 > const &)*arg2);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -12966,14 +13006,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_name(PyObject *self, PyO
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->parameter_name();
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -13030,14 +13070,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_subset__SWIG_0(PyObject 
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->parameter_subset();
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -13062,13 +13102,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_subset__SWIG_0(PyObject 
     }
     
     // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(), 
+    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
       stride, (&result)->data(), 0, 0, 0);
     blitz::Array<double, 1>* t = new blitz::Array<double, 1>(*(&result));
     // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj, 
-      SWIG_NewPointerObj(SWIG_as_voidptr(t), 
-        SWIGTYPE_p_blitz__ArrayT_double_1_t, 					   SWIG_POINTER_NEW | SWIG_POINTER_OWN ));
+    PyArray_SetBaseObject((PyArrayObject*) resultobj,
+      SWIG_NewPointerObj(SWIG_as_voidptr(t),
+        SWIGTYPE_p_blitz__ArrayT_double_1_t,
+        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
     /*@SWIG@*/;
   }
   return resultobj;
@@ -13108,7 +13149,7 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_subset__SWIG_1(PyObject 
     }
   }
   {
-    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t, 
+    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t,
       0 );
     if(!SWIG_IsOK(res)) {
       numpy2.obj = to_numpy<double >(swig_obj[1]);
@@ -13134,14 +13175,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_subset__SWIG_1(PyObject 
         } else {
           (arg1)->parameter_subset((blitz::Array< double,1 > const &)*arg2);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -13226,14 +13267,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_with_derivative_subset__
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->parameter_with_derivative_subset();
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -13322,14 +13363,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_with_derivative_subset__
         } else {
           (arg1)->parameter_with_derivative_subset((GeoCal::ArrayAd< double,1 > const &)*arg2);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -13416,14 +13457,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_name_subset(PyObject *se
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->parameter_name_subset();
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -13482,14 +13523,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_mask(PyObject *self, PyO
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->parameter_mask();
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -13514,13 +13555,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_parameter_mask(PyObject *self, PyO
     }
     
     // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<bool >(), 
+    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<bool >(),
       stride, (&result)->data(), 0, 0, 0);
     blitz::Array<bool, 1>* t = new blitz::Array<bool, 1>(*(&result));
     // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj, 
-      SWIG_NewPointerObj(SWIG_as_voidptr(t), 
-        SWIGTYPE_p_blitz__ArrayT_bool_1_t, 					   SWIG_POINTER_NEW | SWIG_POINTER_OWN ));
+    PyArray_SetBaseObject((PyArrayObject*) resultobj,
+      SWIG_NewPointerObj(SWIG_as_voidptr(t),
+        SWIGTYPE_p_blitz__ArrayT_bool_1_t,
+        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
     /*@SWIG@*/;
   }
   return resultobj;
@@ -13560,14 +13602,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_orbit_uncorrected(PyObject *self, 
   {
     try {
       result = ((GeoCal::OrbitCorrection const *)arg1)->orbit_uncorrected();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13639,14 +13681,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_orbit_data__SWIG_0(PyObject *self, Py
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->orbit_data(SWIG_STD_MOVE(arg2));
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -13734,14 +13776,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_orbit_data__SWIG_1(PyObject *self, Py
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->orbit_data((GeoCal::TimeWithDerivative const &)*arg2);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -13833,14 +13875,14 @@ SWIGINTERN PyObject *_wrap_new_OrbitCorrection__SWIG_0(PyObject *self, Py_ssize_
         SWIG_fail;
       }
       
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -13877,14 +13919,14 @@ SWIGINTERN PyObject *_wrap_new_OrbitCorrection__SWIG_1(PyObject *self, Py_ssize_
         SWIG_fail;
       }
       
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14028,14 +14070,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_pcorr_with_derivative(PyObject *self,
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->pcorr_with_derivative((GeoCal::TimeWithDerivative const &)*arg2,(GeoCal::CartesianFixed const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -14151,14 +14193,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_pcorr(PyObject *self, PyObject *args)
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->pcorr((GeoCal::Time const &)*arg2,(GeoCal::CartesianFixed const &)*arg3);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -14245,14 +14287,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_acorr_with_derivative(PyObject *self,
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->acorr_with_derivative((GeoCal::TimeWithDerivative const &)*arg2);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -14339,14 +14381,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection_acorr(PyObject *self, PyObject *args)
         } else {
           result = ((GeoCal::OrbitCorrection const *)arg1)->acorr((GeoCal::Time const &)*arg2);
         }
-      } catch (Swig::DirectorException &e) {
+      } catch(Swig::DirectorException& e) {
         SWIG_fail;
-      } catch (const PythonException& e) {
+      } catch(const PythonException& e) {
         e.restore_python_exception();
         SWIG_fail;
-      } catch (const std::exception& e) {
+      } catch(const std::exception& e) {
         SWIG_exception(SWIG_RuntimeError, e.what());
-      } catch (...) {
+      } catch(...) {
         // Anything not derived from std::exception (a raw type, a
         // third-party exception hierarchy that doesn't inherit
         // std::exception, etc.) would otherwise propagate across the
@@ -14396,14 +14438,14 @@ SWIGINTERN PyObject *_wrap_OrbitCorrection__v_pos_corr_is_cf(PyObject *self, PyO
   {
     try {
       result = (bool)((GeoCal::OrbitCorrection const *)arg1)->pos_corr_is_cf();
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the
@@ -14449,14 +14491,14 @@ SWIGINTERN PyObject *_wrap_delete_OrbitCorrection(PyObject *self, PyObject *args
   {
     try {
       (void)arg1; delete smartarg1;
-    } catch (Swig::DirectorException &e) {
+    } catch(Swig::DirectorException& e) {
       SWIG_fail;
-    } catch (const PythonException& e) {
+    } catch(const PythonException& e) {
       e.restore_python_exception();
       SWIG_fail;
-    } catch (const std::exception& e) {
+    } catch(const std::exception& e) {
       SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch (...) {
+    } catch(...) {
       // Anything not derived from std::exception (a raw type, a
       // third-party exception hierarchy that doesn't inherit
       // std::exception, etc.) would otherwise propagate across the

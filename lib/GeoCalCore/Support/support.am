@@ -155,6 +155,7 @@ endif
 AM_CPPFLAGS+= -I$(srcdir)/@srcsupport@
 # To pick up generated geocal_config.h file
 AM_CPPFLAGS+= -I@srcsupport@
+DISTCLEANFILES = @srcsupport@/geocal_config.h @srcsupport@/geocal_external_config.h
 
 # Allow searchs for .i, .h. and .cc files in this directory
 vpath %.cc $(srcdir)/@srcsupport@

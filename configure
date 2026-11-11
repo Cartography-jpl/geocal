@@ -3468,9 +3468,13 @@ ac_config_files="$ac_config_files geocal.pc"
 # geocal_external_config.h, which just includes it.
 ac_config_headers="$ac_config_headers lib/GeoCalCore/Support/geocal_build_config.h"
 
-ac_config_files="$ac_config_files lib/GeoCalCore/Support/geocal_config.h"
+# Every file includes them, so like autoheader's header they are only
+# replaced when their contents change (config.status writes the .tmp
+# file every time it runs, which would otherwise rebuild everything).
 
-ac_config_files="$ac_config_files lib/GeoCalCore/Support/geocal_external_config.h"
+ac_config_files="$ac_config_files lib/GeoCalCore/Support/geocal_config.h.tmp:lib/GeoCalCore/Support/geocal_config.h.in"
+
+ac_config_files="$ac_config_files lib/GeoCalCore/Support/geocal_external_config.h.tmp:lib/GeoCalCore/Support/geocal_external_config.h.in"
 
 # We have the top directory for GeoCal as a variable. This allows the
 # full AFIDS system to include this in a subdirectory. For this standalone
@@ -32061,8 +32065,8 @@ do
     "lib/GeoCalCore/Support/global_fixture_default.cc") CONFIG_FILES="$CONFIG_FILES lib/GeoCalCore/Support/global_fixture_default.cc" ;;
     "geocal.pc") CONFIG_FILES="$CONFIG_FILES geocal.pc" ;;
     "lib/GeoCalCore/Support/geocal_build_config.h") CONFIG_HEADERS="$CONFIG_HEADERS lib/GeoCalCore/Support/geocal_build_config.h" ;;
-    "lib/GeoCalCore/Support/geocal_config.h") CONFIG_FILES="$CONFIG_FILES lib/GeoCalCore/Support/geocal_config.h" ;;
-    "lib/GeoCalCore/Support/geocal_external_config.h") CONFIG_FILES="$CONFIG_FILES lib/GeoCalCore/Support/geocal_external_config.h" ;;
+    "lib/GeoCalCore/Support/geocal_config.h.tmp") CONFIG_FILES="$CONFIG_FILES lib/GeoCalCore/Support/geocal_config.h.tmp:lib/GeoCalCore/Support/geocal_config.h.in" ;;
+    "lib/GeoCalCore/Support/geocal_external_config.h.tmp") CONFIG_FILES="$CONFIG_FILES lib/GeoCalCore/Support/geocal_external_config.h.tmp:lib/GeoCalCore/Support/geocal_external_config.h.in" ;;
     "depfiles") CONFIG_COMMANDS="$CONFIG_COMMANDS depfiles" ;;
     "libtool") CONFIG_COMMANDS="$CONFIG_COMMANDS libtool" ;;
     "Makefile") CONFIG_FILES="$CONFIG_FILES Makefile" ;;
@@ -32661,6 +32665,10 @@ printf "%s\n" "$as_me: executing $ac_file commands" >&6;}
 
 
   case $ac_file$ac_mode in
+    "lib/GeoCalCore/Support/geocal_config.h.tmp":F) cmp -s lib/GeoCalCore/Support/geocal_config.h.tmp lib/GeoCalCore/Support/geocal_config.h ||
+     cp lib/GeoCalCore/Support/geocal_config.h.tmp lib/GeoCalCore/Support/geocal_config.h ;;
+    "lib/GeoCalCore/Support/geocal_external_config.h.tmp":F) cmp -s lib/GeoCalCore/Support/geocal_external_config.h.tmp lib/GeoCalCore/Support/geocal_external_config.h ||
+     cp lib/GeoCalCore/Support/geocal_external_config.h.tmp lib/GeoCalCore/Support/geocal_external_config.h ;;
     "depfiles":C) test x"$AMDEP_TRUE" != x"" || {
   # Older Autoconf quotes --file arguments for eval, but not when files
   # are listed without --file.  Let's play safe and only enable the eval

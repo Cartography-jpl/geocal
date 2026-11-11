@@ -343,8 +343,8 @@ CONFIG_CLEAN_FILES = script/setup_afids_python.csh \
 	script/setup_geocal.sh script/conda_wrapper.sh \
 	script/setup_afids_env.csh script/setup_afids_env.sh \
 	script/vicarb lib/GeoCalCore/Support/global_fixture_default.cc \
-	geocal.pc lib/GeoCalCore/Support/geocal_config.h \
-	lib/GeoCalCore/Support/geocal_external_config.h
+	geocal.pc lib/GeoCalCore/Support/geocal_config.h.tmp \
+	lib/GeoCalCore/Support/geocal_external_config.h.tmp
 CONFIG_CLEAN_VPATH_FILES =
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@am__EXEEXT_1 = picmtch5$(EXEEXT)
 am__installdirs = "$(DESTDIR)$(afidspythonvdevdir)" \
@@ -4860,6 +4860,7 @@ GEOCAL_TEST_DISABLED = rsm_multi_section/fit_by_section_from_data
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@	$(CARTO_CFLAGS) \
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@	$(GDAL_CFLAGS) \
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@	$(HDF5_CFLAGS)
+DISTCLEANFILES = @srcsupport@/geocal_config.h @srcsupport@/geocal_external_config.h
 pkgpythonswigdir = $(prefix)/@pythondir@/geocal_swig
 COMPILE_SWIG_SRC = $(SWIG_SRC) $(am__append_30) $(am__append_31)
 FULL_SWIG_SRC = $(SWIG_SRC) $(SWIG_SRC_HDF5) $(SWIG_SRC_GDAL)
@@ -4978,9 +4979,9 @@ lib/GeoCalCore/Support/global_fixture_default.cc: $(top_builddir)/config.status 
 	cd $(top_builddir) && $(SHELL) ./config.status $@
 geocal.pc: $(top_builddir)/config.status $(srcdir)/geocal.pc.in
 	cd $(top_builddir) && $(SHELL) ./config.status $@
-lib/GeoCalCore/Support/geocal_config.h: $(top_builddir)/config.status $(top_srcdir)/lib/GeoCalCore/Support/geocal_config.h.in
+lib/GeoCalCore/Support/geocal_config.h.tmp: $(top_builddir)/config.status $(top_srcdir)/lib/GeoCalCore/Support/geocal_config.h.in
 	cd $(top_builddir) && $(SHELL) ./config.status $@
-lib/GeoCalCore/Support/geocal_external_config.h: $(top_builddir)/config.status $(top_srcdir)/lib/GeoCalCore/Support/geocal_external_config.h.in
+lib/GeoCalCore/Support/geocal_external_config.h.tmp: $(top_builddir)/config.status $(top_srcdir)/lib/GeoCalCore/Support/geocal_external_config.h.in
 	cd $(top_builddir) && $(SHELL) ./config.status $@
 install-afidspythonvdevPROGRAMS: $(afidspythonvdev_PROGRAMS)
 	@$(NORMAL_INSTALL)
@@ -14838,6 +14839,7 @@ clean-generic:
 distclean-generic:
 	-$(am__rm_f) $(CONFIG_CLEAN_FILES)
 	-test . = "$(srcdir)" || $(am__rm_f) $(CONFIG_CLEAN_VPATH_FILES)
+	-$(am__rm_f) $(DISTCLEANFILES)
 	-$(am__rm_f) @libgeocal@/$(DEPDIR)/$(am__dirstamp)
 	-$(am__rm_f) @libgeocal@/$(am__dirstamp)
 	-$(am__rm_f) @srccartlab@/$(DEPDIR)/$(am__dirstamp)

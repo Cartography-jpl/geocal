@@ -14,8 +14,13 @@ AC_CONFIG_FILES([geocal.pc])
 # geocal_config.h (from a hand-written template) is installed, with
 # geocal_external_config.h, which just includes it.
 AC_CONFIG_HEADERS([lib/GeoCalCore/Support/geocal_build_config.h])
-AC_CONFIG_FILES([lib/GeoCalCore/Support/geocal_config.h])
-AC_CONFIG_FILES([lib/GeoCalCore/Support/geocal_external_config.h])
+# Every file includes them, so like autoheader's header they are only
+# replaced when their contents change (config.status writes the .tmp
+# file every time it runs, which would otherwise rebuild everything).
+m4_foreach_w([geocal_hdr], [geocal_config.h geocal_external_config.h], [
+AC_CONFIG_FILES([lib/GeoCalCore/Support/]geocal_hdr[.tmp:lib/GeoCalCore/Support/]geocal_hdr[.in],
+  [cmp -s lib/GeoCalCore/Support/]geocal_hdr[.tmp lib/GeoCalCore/Support/]geocal_hdr[ ||
+     cp lib/GeoCalCore/Support/]geocal_hdr[.tmp lib/GeoCalCore/Support/]geocal_hdr[])])
 # We have the top directory for GeoCal as a variable. This allows the
 # full AFIDS system to include this in a subdirectory. For this standalone
 # build, this is just "." relative to srcdir.

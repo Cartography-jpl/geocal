@@ -1484,6 +1484,13 @@ in short:
    step 4a copy from `277b657` already needs C++20.
 2. Delete `boost_fix/`, the disabled libraw, and `unused_code/`. (The Boost
    minimum moved to Phase 0 step 9.)
+   * **Done 2026-11-10.** `boost_fix/` (Boost 1.56–1.58 headers; the
+     minimum is 1.84) with its `ac_boost.m4` checks, `unused_code/`
+     (old MSPI and picmtch4 code nothing built), and
+     `unit_test_data/cannon_raw.cr2` (17 MB, libraw's test image; the
+     libraw code itself was already gone). References removed from
+     `.clang-format-ignore`, `.clang-tidy`, `script/coverage.sh` and
+     CLAUDE.md.
 3. Show third-party headers with `-isystem` (Boost, GDAL; Blitz is done by the
    Phase 0 `ac_blitz.m4` copy) so GeoCal's own warnings are visible (§8.1).
    Then the skeleton's warning flags, **one at a time**, each only once geocal

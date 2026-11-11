@@ -3311,7 +3311,6 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@geocalunittestdata@/Stereo/rpc_sba.pkl \
 	@geocalunittestdata@/argus.csv @geocalunittestdata@/argus.ibis \
 	@geocalunittestdata@/argus_camera6.jpg \
-	@geocalunittestdata@/cannon_raw.cr2 \
 	@geocalunittestdata@/dem_foot.tif \
 	@geocalunittestdata@/egm96.img \
 	@geocalunittestdata@/expected_results \

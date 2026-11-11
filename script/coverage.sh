@@ -75,7 +75,7 @@ lib_filter=(--filter "$srcdir/(lib|swig_rules/lib)/"
             --exclude '.*_test\.cc' --exclude '.*/unit_test_support\..*'
             --exclude '.*/global_fixture.*' --exclude '.*/test_all\.cc'
             --exclude '.*/lib/GeoCalCore/Support/boost/.*'
-            --exclude '.*/thirdparty/.*' --exclude '.*/boost_fix/.*')
+            --exclude '.*/thirdparty/.*')
 
 cd "$builddir"
 trap 'echo "coverage.sh failed; see the logs in $builddir and $outdir" >&2' ERR

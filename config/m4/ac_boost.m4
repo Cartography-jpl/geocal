@@ -121,8 +121,7 @@ if test "$have_boost" = "yes"; then
     else
         boost_include="-I"
     fi
-# We have a fix needed for specific versions of boost. Go ahead and
-# check for these.
+# Check for the boost::array serialization header (it moved in Boost 1.64).
     if test "$have_boost" = "yes" ; then
 	   CPPFLAGS_SAVED="$CPPFLAGS"
 	   CPPFLAGS="$CPPFLAGS $BOOST_CPPFLAGS"
@@ -134,45 +133,6 @@ if test "$have_boost" = "yes"; then
 
  	   AC_REQUIRE([AC_PROG_CXX])
  	   AC_LANG_PUSH(C++)
-
- 	   AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
- 	   @%:@include <boost/version.hpp>
- 	   ]], [[
- 	   #if BOOST_VERSION / 100 == 1056
- 	   // At 1.56
- 	   #else
- 	   #  error Boost version is not 1.56
- 	   #endif
- 	   ]])],[
-	   BOOST_CPPFLAGS="$boost_include$srcdir/boost_fix/1.56 $BOOST_CPPFLAGS"
- 	   ],[
- 	   ])
-
- 	   AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
- 	   @%:@include <boost/version.hpp>
- 	   ]], [[
- 	   #if BOOST_VERSION / 100 == 1057
- 	   // At 1.57
- 	   #else
- 	   #  error Boost version is not 1.57
- 	   #endif
- 	   ]])],[
-	   BOOST_CPPFLAGS="$boost_include$srcdir/boost_fix/1.57 $BOOST_CPPFLAGS"
- 	   ],[
- 	   ])
-
- 	   AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
- 	   @%:@include <boost/version.hpp>
- 	   ]], [[
- 	   #if BOOST_VERSION / 100 == 1058
- 	   // At 1.58
- 	   #else
- 	   #  error Boost version is not 1.58
- 	   #endif
- 	   ]])],[
-	   BOOST_CPPFLAGS="$boost_include$srcdir/boost_fix/1.58 $BOOST_CPPFLAGS"
- 	   ],[
- 	   ])
 
 	   # Also, check for the header file 
            AC_CHECK_HEADERS([boost/serialization/boost_array.hpp])

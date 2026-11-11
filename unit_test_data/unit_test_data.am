@@ -40,7 +40,6 @@ EXTRA_DIST+= @geocalunittestdata@/Stereo/rpc_sba.pkl
 EXTRA_DIST+= @geocalunittestdata@/argus.csv
 EXTRA_DIST+= @geocalunittestdata@/argus.ibis
 EXTRA_DIST+= @geocalunittestdata@/argus_camera6.jpg
-EXTRA_DIST+= @geocalunittestdata@/cannon_raw.cr2
 EXTRA_DIST+= @geocalunittestdata@/dem_foot.tif
 EXTRA_DIST+= @geocalunittestdata@/egm96.img
 EXTRA_DIST+= @geocalunittestdata@/expected_results

@@ -17,13 +17,13 @@ The user retains full control over commit messages and timing.
 
 ### Planning and Analysis Documents
 
-Store planning documents, analysis notes, and technical discussions in the `claude_documents/` directory. This keeps detailed design work separate from code and provides a reference for future sessions.
+Store planning documents, analysis notes, and technical discussions in the `claude_notes/` directory. This keeps detailed design work separate from code and provides a reference for future sessions.
 
 Examples:
-- `claude_documents/parallel_test_execution_plan.md` - Detailed analysis of approaches to parallelize unit test execution
+- `claude_notes/parallel_test_execution_plan.md` - Detailed analysis of approaches to parallelize unit test execution
 - Future planning documents, architecture analysis, investigation notes
 
-When completing substantial planning or analysis work, save it to a markdown file in `claude_documents/` for future reference.
+When completing substantial planning or analysis work, save it to a markdown file in `claude_notes/` for future reference.
 
 ## Project Overview
 
@@ -51,14 +51,14 @@ make -j 20 installcheck       # Run Python tests (requires install)
 - `--enable-maintainer-mode`: Auto-regenerate configure/Makefile.in when .am files change
 - `--enable-debug`: Build with debugging symbols and extra checks (disables optimization)
 - `--without-documentation`: Skip doxygen generation during development builds
-- `--enable-python-editable-mode`: `make install` installs the python code in `python/` as an editable pip install (`pip install -e`) instead of copying it. Can also be selected for a single run with `make install PYTHON_EDITABLE_MODE=t` (use `PYTHON_EDITABLE_MODE=` to force a normal install when configure enabled it). SWIG wrappers (`.so`) are always a full install. The source tree must stay in place. See `claude_documents/python_editable_install_plan.md`.
+- `--enable-python-editable-mode`: `make install` installs the python code in `python/` as an editable pip install (`pip install -e`) instead of copying it. Can also be selected for a single run with `make install PYTHON_EDITABLE_MODE=t` (use `PYTHON_EDITABLE_MODE=` to force a normal install when configure enabled it). SWIG wrappers (`.so`) are always a full install. The source tree must stay in place. See `claude_notes/python_editable_install_plan.md`.
 
 ### Test coverage
 
 `make coverage` (inside the pixi env) runs `script/coverage.sh`, which builds a separate `-O0 --coverage` build in
 `../build-coverage` (about 11 GB), runs the C++ and Python tests, and writes `coverage/summary.md`,
 `coverage/html/index.html` and `coverage/uncovered/` (per file line ranges no test runs) there. The C++ tests take
-about 20 minutes at `-O0`. See `claude_documents/test_expansion_plan.md` (Phase T).
+about 20 minutes at `-O0`. See `claude_notes/test_expansion_plan.md` (Phase T).
 
 ### Running Single Tests
 
@@ -222,7 +222,7 @@ To create a new project that extends GeoCal (e.g., adding instrument-specific ca
 Check `hostname` to see which machine you are on. Most work happens on JPL machines; the notes above assume those.
 
 Paths differ between `rifle` (JPL) and `frenchpeas` (home). Check `hostname`, or just check which path exists, since
-only one is valid on each machine. Paths in `claude_documents/` were mostly written on rifle; on frenchpeas, use the
+only one is valid on each machine. Paths in `claude_notes/` were mostly written on rifle; on frenchpeas, use the
 matching path from this table. The skeleton repository was renamed on 2026-11-06 (`swig-rules-skeleton` →
 `cxx-python-skeleton`, `swig_rules/` → `cxx_python_rules/`); older notes, here and in its `claude_notes/`, use the old names.
 
@@ -325,7 +325,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 All tests are built into a single executable (`geocal_test_all`). `make check` runs each top-level suite in its own
 process through automake's parallel harness (`lib/run_test_suite.sh`, one BLAS/OpenMP thread each); see "Running
-Single Tests" above and Phase 0 step 7 of `claude_documents/cpp_modernization_and_library_plan.md`.
+Single Tests" above and Phase 0 step 7 of `claude_notes/cpp_modernization_and_library_plan.md`.
 
 ### Debugging Common Test Issues
 

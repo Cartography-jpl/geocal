@@ -5,7 +5,7 @@
 #
 # From cxx-python-skeleton's skeleton_common.m4, taking the skeleton's
 # flags one at a time as GeoCal becomes clean for each
-# (claude_documents/cpp_modernization_and_library_plan.md, Phase 1 item
+# (claude_notes/cpp_modernization_and_library_plan.md, Phase 1 item
 # 3). The ones not here yet, with the count of warnings in GeoCal's code
 # (2026-11-11): -Wsign-conversion (1280), -Wold-style-cast (713),
 # -Wconversion (180; reviewed, the rest benign, see the plan).

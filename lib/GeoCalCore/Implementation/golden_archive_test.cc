@@ -1,5 +1,5 @@
 // Golden serialization archives (Phase 0 step 5 of
-// claude_documents/cpp_modernization_and_library_plan.md).
+// claude_notes/cpp_modernization_and_library_plan.md).
 //
 // unit_test_data/golden/cxx/ has one XML archive per entry of the table in
 // serialize_all_instances.h, written by an earlier build. These tests check

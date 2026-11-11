@@ -1,5 +1,5 @@
 #! /bin/bash
-# Measure test coverage of geocal (Phase T, claude_documents/test_expansion_plan.md).
+# Measure test coverage of geocal (Phase T, claude_notes/test_expansion_plan.md).
 #
 # Usage: script/coverage.sh [options] <coverage build directory>
 #

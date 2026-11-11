@@ -2,7 +2,7 @@
 object (unit_test_data/golden/python/director_python_*, see
 tests/unit/golden_shelve_test.py). Those files were written with the SWIG
 bindings, and later bindings (nanobind, Phase 6 of
-claude_documents/cpp_modernization_and_library_plan.md) must still read
+claude_notes/cpp_modernization_and_library_plan.md) must still read
 them. The class has to stay importable under this name, and its pickled
 state (the attributes set in __init__) must stay readable."""
 

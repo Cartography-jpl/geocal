@@ -175,7 +175,7 @@ AM_CONDITIONAL([WITH_CONDA_INSTALL_SUPPORT], [ test "$with_conda_install_support
 # Install the python code in editable mode (pip install -e) when doing
 # "make install". Can also be selected for a single run with
 # "make install PYTHON_EDITABLE_MODE=t". See
-# claude_documents/python_editable_install_plan.md
+# claude_notes/python_editable_install_plan.md
 
 AC_ARG_ENABLE([python-editable-mode],
 	      [AS_HELP_STRING([--enable-python-editable-mode],

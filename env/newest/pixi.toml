@@ -1,5 +1,5 @@
 # The canary (Phase 0 step 3b of
-# claude_documents/cpp_modernization_and_library_plan.md): the newest gcc,
+# claude_notes/cpp_modernization_and_library_plan.md): the newest gcc,
 # Boost, python and numpy from conda-forge. No lock file, on purpose: update
 # it before each run ("make update-env ENV_NAME=newest"). A failure here is a
 # finding to record, not a broken tree. Same as ../linux/pixi.toml except as

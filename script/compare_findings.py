@@ -17,7 +17,7 @@ exits 1 if there are any, 0 otherwise, and also says how many baseline
 findings are gone (so the baseline can be updated).
 
 Used by script/check_all.sh. Until Phase 1 of
-claude_documents/cpp_modernization_and_library_plan.md has made geocal free
+claude_notes/cpp_modernization_and_library_plan.md has made geocal free
 of warnings and lint findings, check_all.sh fails only on new ones.
 """
 

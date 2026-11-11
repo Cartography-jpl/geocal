@@ -13,7 +13,7 @@
 #
 # Warnings and lint findings aren't zero tolerance yet: geocal has about
 # 2,000 clang-tidy findings and some third party header warnings, which
-# Phase 1 of claude_documents/cpp_modernization_and_library_plan.md
+# Phase 1 of claude_notes/cpp_modernization_and_library_plan.md
 # removes. So each is compared with a baseline in script/check_all_baseline/
 # (<DIR basename>_warnings.txt, lint.txt; see script/compare_findings.py),
 # and only new ones fail. --update-baseline writes the baselines from this

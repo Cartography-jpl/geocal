@@ -1,5 +1,5 @@
 """Golden shelve files written by python (Phase 0 step 5 of
-claude_documents/cpp_modernization_and_library_plan.md).
+claude_notes/cpp_modernization_and_library_plan.md).
 
 unit_test_data/golden/python/ has shelves written with the SWIG bindings:
 

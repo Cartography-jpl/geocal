@@ -21,7 +21,7 @@ assumes this is available.
 ## Other environments
 
 `linux/` (and `osx/`) is the default development environment. The others are for
-regular check builds (see Phase 0 of `claude_documents/cpp_modernization_and_library_plan.md`).
+regular check builds (see Phase 0 of `claude_notes/cpp_modernization_and_library_plan.md`).
 Each is the default manifest with the changes marked `CHANGED` in its `pixi.toml`; if you
 change `linux/pixi.toml`, carry the change over.
 

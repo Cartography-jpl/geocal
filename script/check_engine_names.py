@@ -13,7 +13,7 @@ layer, and exits non-zero if there are any. The .sample files are copies of
 files checked here and are skipped.
 
 ALLOWED below is geocal's list (from cxx-python-skeleton's script, Phase 1
-item 11 of claude_documents/cpp_modernization_and_library_plan.md), one
+item 11 of claude_notes/cpp_modernization_and_library_plan.md), one
 line of reason each.
 """
 

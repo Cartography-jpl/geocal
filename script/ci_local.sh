@@ -1,7 +1,7 @@
 #!/bin/bash
 # Local CI: test a commit (or the staged changes) from a clean checkout, in
 # several configurations, and print a pass/fail table. Run by hand when a run
-# is wanted (claude_documents/cpp_modernization_and_library_plan.md, Phase 0 step 4, and
+# is wanted (claude_notes/cpp_modernization_and_library_plan.md, Phase 0 step 4, and
 # the skeleton's claude_notes/local_ci.md have the reasons).
 #
 #   script/ci_local.sh [options] [config ...]

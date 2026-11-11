@@ -60,7 +60,7 @@ Add next to the other `AC_ARG_WITH`/`AC_ARG_ENABLE` options (e.g. after
 # Install the python code in editable mode (pip install -e) when doing
 # "make install". Can also be selected for a single run with
 # "make install PYTHON_EDITABLE_MODE=t". See
-# claude_documents/python_editable_install_plan.md
+# claude_notes/python_editable_install_plan.md
 # (drop the pointer to this file if the repo doesn't carry it)
 
 AC_ARG_ENABLE([python-editable-mode],

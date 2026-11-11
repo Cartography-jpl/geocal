@@ -13,7 +13,7 @@ every change to the python API: names, docstrings, class hierarchy and
 properties.
 
 Run before and after each phase of
-claude_documents/cpp_modernization_and_library_plan.md and diff the output.
+claude_notes/cpp_modernization_and_library_plan.md and diff the output.
 geocal has to be importable (an installed geocal, or the build's setup).
 Memory addresses in reprs and SWIG pointer constants are replaced by 0, so
 the output is the same from run to run.

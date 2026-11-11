@@ -69,5 +69,5 @@ last 100 lines of each).
 ## 4. Send back
 
 `~/phaseT_rifle_cpp.txt`, `~/phaseT_rifle_py.txt` and `~/phaseT_rifle_coverage_summary.md` (copy them into
-`claude_documents/` on frenchpeas, or paste them). Those give the rifle numbers for §3/§4.1 of
+`claude_notes/` on frenchpeas, or paste them). Those give the rifle numbers for §3/§4.1 of
 `test_expansion_plan.md` and the list of tests to fix.

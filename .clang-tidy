@@ -3,7 +3,7 @@
 # claude_notes/implementation_plan.md (swig-rules-skeleton), so new code keeps
 # to them. Add a check here only after the code has been cleaned up for it.
 # bugprone-*, with these off (Phase 1 item 5 of
-# claude_documents/cpp_modernization_and_library_plan.md):
+# claude_notes/cpp_modernization_and_library_plan.md):
 # bugprone-narrowing-conversions has findings still to fix (the same
 # sites as gcc's -Wconversion, left for Phases 2-4).
 # bugprone-integer-division stays off: its findings are all the intended

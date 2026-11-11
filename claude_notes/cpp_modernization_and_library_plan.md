@@ -30,7 +30,7 @@ affects it (the SWIG bindings, pickling), except for Phase T's tests, which
 cover the Python package too.
 
 This document builds on `CODE_QUALITY_ANALYSIS.md` and `progress.md` (both
-from 2026-05-12) and on the other notes in `claude_documents/`. Those earlier
+from 2026-05-12) and on the other notes in `claude_notes/`. Those earlier
 documents get some facts wrong, so every number below was measured from the
 current tree (`git ls-files`, generated `*_wrap.cc` excluded) and from the
 reference pixi environment at `../geocal-build/build-pixi`.
@@ -2221,7 +2221,7 @@ A separate step after all the other phases, including the review passes.
 It touches much of the same code as the earlier phases (`shared_ptr`,
 bindings, serialization, `DirChange`, FFTW, libsdbx), so the detailed plan is
 deliberately deferred until then, rather than chasing those changes while
-they happen. The evaluation, `claude_documents/cpp_threading_evaluation.md`,
+they happen. The evaluation, `claude_notes/cpp_threading_evaluation.md`,
 has the scope (about 4–5 weeks of infrastructure, then 1–3 days per
 algorithm) and the approach agreed so far:
 * Thread safety is **opt-in, by exact class** (a subclass doesn't inherit

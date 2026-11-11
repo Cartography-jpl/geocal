@@ -1,6 +1,6 @@
 #=================================================================
 # Checking options for GeoCal's own builds (Phase 0 step 4 of
-# claude_documents/cpp_modernization_and_library_plan.md, from
+# claude_notes/cpp_modernization_and_library_plan.md, from
 # cxx-python-skeleton's config/m4_local/skeleton_common.m4). Call after
 # AFIDS_COMMON, which runs AC_ENABLE_DEBUG.
 #

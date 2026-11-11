@@ -209,8 +209,7 @@ BOOST_AUTO_TEST_CASE(fit_from_data_and_by_section)
 // low order polynomial (fit_data does), so fit_section(Data) uses an empty
 // range and fails (and with too few points GSL aborts the process, so
 // this can't be an expected failure). Disabled until fixed.
-BOOST_AUTO_TEST_CASE(fit_by_section_from_data,
-                     *boost::unit_test::disabled())
+BOOST_AUTO_TEST_CASE(fit_by_section_from_data, *boost::unit_test::disabled())
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
@@ -265,7 +264,7 @@ BOOST_AUTO_TEST_CASE(identifiers_clone_print_tre)
   BOOST_CHECK(!r2->section(0, 0));
   // Total section count that isn't nrow * ncol
   std::string bad = t;
-  size_t pos = t.size() - 21 * 2 - 3;
+  size_t pos = t.size() - size_t{21} * 2 - 3;
   bad.replace(pos, 3, "007");
   BOOST_CHECK_THROW(RsmMultiSection::read_tre_string(bad), Exception);
   BOOST_CHECK_THROW(RsmMultiSection::read_tre_string(t.substr(0, t.size() - 4)),

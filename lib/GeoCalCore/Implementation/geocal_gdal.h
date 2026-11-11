@@ -1,6 +1,7 @@
 #ifndef GEOCAL_GDAL_H
 #define GEOCAL_GDAL_H
 #include "tiled_file.h"
+#include "string_to_number.h"
 #include "map_info.h"
 #include "geocal_rpc.h"
 #include <gdal_priv.h>
@@ -57,16 +58,16 @@ template<> struct Conv<int> {
   static inline int conv(const char* M)
   {
     if(M[0] == '(') // Skip leading "("
-      return atoi(M + 1);
-    return atoi(M);
+      return parse_int(M + 1);
+    return parse_int(M);
   }
 };
 template<> struct Conv<double> {
   static inline double conv(const char* M)
   {
     if(M[0] == '(') // Skip leading "("
-      return atof(M + 1);
-    return atof(M);
+      return parse_double(M + 1);
+    return parse_double(M);
   }
 };
 template<> struct Conv<std::string> {

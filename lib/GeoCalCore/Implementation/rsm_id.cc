@@ -52,10 +52,6 @@ static boost::format tac()
 {
   return boost::format("%|1$4s|%|2$2s|%|3$2s|%|4$2s|%|5$2s|%|6$9s|");
 }
-static boost::format rsm_sz()
-{
-  return boost::format("%|1$08d|%|2$08d|%|3$08d|%|4$08d|%|5$08d|%|6$08d|");
-}
 static boost::format num_missing()
 {
   return boost::format("%|1$21s|");

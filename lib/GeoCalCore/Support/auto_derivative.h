@@ -644,6 +644,10 @@ auto_derivative(const blitz::Array<double, 3>& Val,
 //-----------------------------------------------------------------------
 /// Math functions.
 //-----------------------------------------------------------------------
+// Blitz calls these qualified (std::sqrt, ...), so for blitz arrays of
+// AutoDerivative they have to be in std, though adding overloads there
+// isn't allowed by the standard.
+// NOLINTBEGIN(bugprone-std-namespace-modification)
 namespace std { // Math functions are in std:: namespace.
 
 inline GeoCal::AutoDerivative<double>
@@ -819,6 +823,7 @@ pow(const double base, const GeoCal::AutoDerivative<double>& exponent)
 }
 
 }
+// NOLINTEND(bugprone-std-namespace-modification)
 
 //-----------------------------------------------------------------------
 /// Apply value function to a blitz array.

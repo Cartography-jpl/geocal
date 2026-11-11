@@ -1,4 +1,5 @@
 #include "geocal_build_config.h"
+#include "string_to_number.h"
 #include "spice_helper.h"
 #include "geocal_time.h"
 #include "geocal_exception.h"
@@ -225,7 +226,7 @@ std::string SpiceHelper::max_version_find(const std::string& D,
     std::cmatch m;
     if(std::regex_match(dp->d_name, m, F_reg)) {
       std::string t = m[1];
-      int i = atoi(t.c_str());
+      int i = parse_int(t.c_str());
       if(i > maxi) {
         maxi = i;
         res = path + "/" + dp->d_name;

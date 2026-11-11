@@ -1,4 +1,5 @@
 #include "geocal_build_config.h"
+#include "string_to_number.h"
 #include "vicar_lite_file.h"
 #include <boost/tokenizer.hpp>
 #include <boost/foreach.hpp>
@@ -274,7 +275,7 @@ std::string VicarLiteFile::read_label(int& lblsize)
 
   std::string t;
   (*f_) >> t;
-  lblsize = atoi(t.c_str() + 8);
+  lblsize = parse_int(t.c_str() + 8);
 
   //-----------------------------------------------------------------------
   // Read in labels.
@@ -492,6 +493,7 @@ bool VicarLiteFile::has_map_info() const
     map_info();
     return true;
   } catch(...) {
+    // Any failure reading the map info means we don't have one.
   }
   return false;
 }
@@ -546,28 +548,28 @@ Rpc VicarLiteFile::rpc() const
     throw MetadataMissing("Don't recognize value of NITF_CETAG");
   if(has_label(g + " NAIF_CODE"))
     res.naif_code(label<int>("NAIF_CODE", g));
-  res.line_offset = atof(label<string>("RPC_FIELD4", g).c_str());
-  res.sample_offset = atof(label<string>("RPC_FIELD5", g).c_str());
-  res.latitude_offset = atof(label<string>("RPC_FIELD6", g).c_str());
-  res.longitude_offset = atof(label<string>("RPC_FIELD7", g).c_str());
-  res.height_offset = atof(label<string>("RPC_FIELD8", g).c_str());
-  res.line_scale = atof(label<string>("RPC_FIELD9", g).c_str());
-  res.sample_scale = atof(label<string>("RPC_FIELD10", g).c_str());
-  res.latitude_scale = atof(label<string>("RPC_FIELD11", g).c_str());
-  res.longitude_scale = atof(label<string>("RPC_FIELD12", g).c_str());
-  res.height_scale = atof(label<string>("RPC_FIELD13", g).c_str());
+  res.line_offset = parse_double(label<string>("RPC_FIELD4", g).c_str());
+  res.sample_offset = parse_double(label<string>("RPC_FIELD5", g).c_str());
+  res.latitude_offset = parse_double(label<string>("RPC_FIELD6", g).c_str());
+  res.longitude_offset = parse_double(label<string>("RPC_FIELD7", g).c_str());
+  res.height_offset = parse_double(label<string>("RPC_FIELD8", g).c_str());
+  res.line_scale = parse_double(label<string>("RPC_FIELD9", g).c_str());
+  res.sample_scale = parse_double(label<string>("RPC_FIELD10", g).c_str());
+  res.latitude_scale = parse_double(label<string>("RPC_FIELD11", g).c_str());
+  res.longitude_scale = parse_double(label<string>("RPC_FIELD12", g).c_str());
+  res.height_scale = parse_double(label<string>("RPC_FIELD13", g).c_str());
   res.error_bias = 0.0;
   res.error_random = 0.0;
   for(int i = 1; i <= 20; ++i) {
     std::string is = boost::lexical_cast<std::string>(i);
     res.line_numerator[i - 1] =
-        atof(label<string>("RPC_FIELD14" + is, g).c_str());
+        parse_double(label<string>("RPC_FIELD14" + is, g).c_str());
     res.line_denominator[i - 1] =
-        atof(label<string>("RPC_FIELD15" + is, g).c_str());
+        parse_double(label<string>("RPC_FIELD15" + is, g).c_str());
     res.sample_numerator[i - 1] =
-        atof(label<string>("RPC_FIELD16" + is, g).c_str());
+        parse_double(label<string>("RPC_FIELD16" + is, g).c_str());
     res.sample_denominator[i - 1] =
-        atof(label<string>("RPC_FIELD17" + is, g).c_str());
+        parse_double(label<string>("RPC_FIELD17" + is, g).c_str());
   }
   return res;
 }

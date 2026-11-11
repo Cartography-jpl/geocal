@@ -161,7 +161,7 @@ inline std::vector<std::string> VicarArgument::arg(const std::string& Keyword)
   type(Keyword, tp, count, maxlen);
   if(tp != "STRING")
     throw Exception("Type '" + tp + "' is not STRING");
-  std::vector<char> buf((maxlen + 1) * count);
+  std::vector<char> buf(static_cast<size_t>(maxlen + 1) * count);
   int def;
   int status = zvparmw(const_cast<char*>(Keyword.c_str()), buf.data(), &count,
                        &def, 0, maxlen + 1);
@@ -169,7 +169,7 @@ inline std::vector<std::string> VicarArgument::arg(const std::string& Keyword)
     throw Exception("Call to zvparm failed");
   std::vector<std::string> res;
   for(int i = 0; i < count; ++i)
-    res.push_back(std::string(&buf[i * (maxlen + 1)]));
+    res.push_back(std::string(&buf[static_cast<size_t>(i) * (maxlen + 1)]));
   return res;
 }
 

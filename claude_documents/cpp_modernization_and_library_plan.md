@@ -1675,8 +1675,17 @@ in short:
      (the toolkit interfaces, `Rpc::default_coordinate_converter`, the
      `ThreadPool`, `Time`'s valid range, test strings), some of them
      public static members.
-     Still excluded, to do: `narrowing-conversions` (168, the
-     `-Wconversion` sites, deferred with them), `unchecked-string-to-number-conversion` (55),
+     *Done 2026-11-11:* `float-loop-counter` (integer counters; in
+     `RsmPolynomial`'s zero crossing check, `root_list` and tests),
+     `implicit-widening-of-multiplication-result` (size and offset
+     products done in `size_t`/`ptrdiff_t`), `unchecked-string-to-number-conversion`
+     (new `string_to_number.h`, `parse_double`/`parse_int`, which throw
+     where `atof`/`atoi` returned 0), `std-namespace-modification` (one
+     NOLINT block: Blitz calls `std::sqrt` and the like qualified).
+     *`empty-catch` stays off:* all 26 are deliberate (skip a failed
+     point, fall back), each with a comment.
+     Was to do, now only: `narrowing-conversions` (168, the
+     `-Wconversion` sites, deferred with them). The old list was `unchecked-string-to-number-conversion` (55),
      `implicit-widening-of-multiplication-result` (34), `float-loop-counter`
      (28; `RsmPolynomial`'s fit grid can lose its last row to rounding),
      `std-namespace-modification` (26, the `AutoDerivative` math overloads

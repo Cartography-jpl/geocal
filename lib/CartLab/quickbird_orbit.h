@@ -1,6 +1,7 @@
 #ifndef QUICKBIRD_ORBIT_H
 #define QUICKBIRD_ORBIT_H
 #include "printable.h"
+#include "string_to_number.h"
 #include "geocal_time.h"
 #include "orbit.h"
 #include <vector>
@@ -44,12 +45,12 @@ public:
       if(std::regex_match(buf, m,
                           std::regex("numPoints\\s*=\\s*(\\d+)\\s*;"))) {
         p2 = true;
-        d.resize(atoi(m[1].str().c_str()));
+        d.resize(parse_int(m[1].str().c_str()));
       }
       if(std::regex_match(
              buf, m, std::regex("timeInterval\\s*=\\s*([\\d\\.]+)\\s*;"))) {
         p3 = true;
-        tspace = atof(m[1].str().c_str());
+        tspace = parse_double(m[1].str().c_str());
       }
       getline(in, buf);
     }

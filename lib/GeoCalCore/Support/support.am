@@ -30,6 +30,7 @@ geocalinc_HEADERS+= @srcsupport@/ostream_pad.h
 geocalinc_HEADERS+= @srcsupport@/wgs84_constant.h
 geocalinc_HEADERS+= @srcsupport@/printable.h
 geocalinc_HEADERS+= @srcsupport@/geocal_exception.h
+geocalinc_HEADERS+= @srcsupport@/string_to_number.h
 libgeocal_la_SOURCES+= @srcsupport@/geocal_exception.cc
 geocalinc_HEADERS+= @srcsupport@/tile.h
 geocalinc_HEADERS+= @srcsupport@/tiled_file.h
@@ -148,7 +149,8 @@ geocal_test_all_SOURCES+= @srcsupport@/generic_object_map_test.cc
 geocal_test_all_SOURCES+= @srcsupport@/weak_ptr_serialize_support_test.cc
 geocal_test_all_SOURCES+= @srcsupport@/blitz_array_serialize_support_test.cc
 geocal_test_all_SOURCES+= @srcsupport@/geocal_fftw_test.cc 
-geocal_test_all_SOURCES+= @srcsupport@/geocal_static_sort_test.cc 
+geocal_test_all_SOURCES+= @srcsupport@/geocal_static_sort_test.cc
+geocal_test_all_SOURCES+= @srcsupport@/string_to_number_test.cc
 if HAVE_HDF5
 geocal_test_all_SOURCES+= @srcsupport@/hdf_file_test.cc 
 endif

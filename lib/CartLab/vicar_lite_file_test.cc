@@ -346,7 +346,7 @@ struct SynthVicar {
     std::string data = label;
     bool high = (intfmt == "HIGH");
     std::string rec_binary(nbb, '\x07');
-    data.append(std::string(nlb * recsize, '\x05'));
+    data.append(std::string(static_cast<size_t>(nlb) * recsize, '\x05'));
     auto px = [&](int b, int l, int s) {
       append_pixel(data, fmt, high, synth_value_double(fmt, b, l, s));
     };
@@ -468,8 +468,8 @@ BOOST_AUTO_TEST_CASE(synthetic_all_types)
                                   synth_value_double(fmts[ifmt], b, l, s));
               }
           // Block reads, over more than one band
-          std::vector<int> ri(2 * 3 * 4);
-          std::vector<double> rd(2 * 3 * 4);
+          std::vector<int> ri(size_t{2} * 3 * 4);
+          std::vector<double> rd(size_t{2} * 3 * 4);
           if(!(swapped && ifmt == 3)) {
             f.read_int(1, 1, 2, 2, 3, 4, &ri[0]);
             f.read_double(1, 1, 2, 2, 3, 4, &rd[0]);

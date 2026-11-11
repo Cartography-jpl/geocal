@@ -263,7 +263,7 @@ void GeoCal::copy(const RasterImage& Img_in, RasterImage& Img_out,
     tns = Tile_nsamp;
   std::vector<int> buf;
   if(!Img_in.copy_needs_double())
-    buf.resize(tnl * tns);
+    buf.resize(static_cast<size_t>(tnl) * tns);
   for(int istart = 0; istart < Img_out.number_line(); istart += tnl)
     for(int jstart = 0; jstart < Img_out.number_sample(); jstart += tns) {
       int nl = std::min(tnl, Img_out.number_line() - istart);

@@ -71,8 +71,8 @@ private:
   static void setup(int N, int Nsub, std::vector<int>& Cell,
                     std::vector<double>& Frac)
   {
-    Cell.resize(N * Nsub);
-    Frac.resize(N * Nsub);
+    Cell.resize(static_cast<size_t>(N) * Nsub);
+    Frac.resize(static_cast<size_t>(N) * Nsub);
     for(int k = 0; k < N * Nsub; ++k) {
       double p = (k + 0.5) / Nsub - 0.5;
       // With a single line or sample, we can't interpolate, so we just

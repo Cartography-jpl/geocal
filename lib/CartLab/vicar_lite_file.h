@@ -1,6 +1,7 @@
 #ifndef VICAR_LITE_FILE_H
 #define VICAR_LITE_FILE_H
 #include "geocal_exception.h"
+#include "string_to_number.h"
 #include "map_info.h"
 #include "geocal_rpc.h"
 #include "rsm.h"
@@ -289,7 +290,7 @@ inline int VicarLiteFile::label<int>(const std::string& K,
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
     throw Exception("Label " + K + " is not found in file " + fname_);
-  return atoi((*i).second.c_str());
+  return parse_int((*i).second.c_str());
 }
 
 //-----------------------------------------------------------------------
@@ -320,7 +321,7 @@ inline double VicarLiteFile::label<double>(const std::string& K,
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
     throw Exception("Label " + K + " is not found in file " + fname_);
-  return atof((*i).second.c_str());
+  return parse_double((*i).second.c_str());
 }
 
 //-----------------------------------------------------------------------

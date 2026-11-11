@@ -235,7 +235,8 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
   if(!nohpf)
     for(int i = 1; i < srchdim; i++) {
       afftout[i] = std::complex<double>(0, 0);
-      afftout[i * srchdim] = std::complex<double>(0, 0);
+      afftout[static_cast<std::ptrdiff_t>(i) * srchdim] =
+          std::complex<double>(0, 0);
     }
 
   for(int i = 0; i < srchdim; i++)
@@ -399,7 +400,7 @@ void PhaseCorrelationMatcher::lsqfit(double* a, double* r, int m, int n,
   double piv, h, sig, tol, beta, alzmax;
 
   // Vectors, so every return path frees them (alznorm used to leak)
-  std::vector<double> buf_v(2 * n), alznorm_v(n);
+  std::vector<double> buf_v(static_cast<size_t>(2) * n), alznorm_v(n);
   std::vector<int> ipiv_v(n);
   double* buf = buf_v.data();
   double* alznorm = alznorm_v.data();
@@ -408,7 +409,7 @@ void PhaseCorrelationMatcher::lsqfit(double* a, double* r, int m, int n,
   /* normalize the columns, then fix solution at end */
 
   for(i = 0; i < n; i++) {
-    alzmax = fabs(a[i * m]);
+    alzmax = fabs(a[static_cast<std::ptrdiff_t>(i) * m]);
     for(j = 1; j < m; j++)
       if(fabs(a[i * m + j]) > alzmax)
         alzmax = fabs(a[i * m + j]);

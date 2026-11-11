@@ -130,8 +130,8 @@ BOOST_AUTO_TEST_CASE(forward_inverse_roundtrip)
 {
   // ground -> image -> ground at a grid of points over the valid range
   Rsm& r = *rsm;
-  for(double dlat = -0.02; dlat <= 0.001; dlat += 0.01)
-    for(double dlon = 0.0; dlon <= 0.081; dlon += 0.04)
+  for(double dlat : {-0.02, -0.01, 0.0})
+    for(double dlon : {0.0, 0.04, 0.08})
       for(double h : {500.0, 1017.0, 1500.0}) {
         Geodetic g(gp.latitude() + dlat, gp.longitude() + dlon, h);
         ImageCoordinate ic;

@@ -93,7 +93,9 @@ BOOST_AUTO_TEST_CASE(non_square_round_trip)
   fft.run_fft();
   Fftw2dBackward back(nr, nc);
   // Contiguous packed (nr x (nc/2+1)) storage copied as is.
-  std::copy(fft.data_out.data(), fft.data_out.data() + nr * (nc / 2 + 1),
+  std::copy(fft.data_out.data(),
+            fft.data_out.data() +
+                static_cast<std::ptrdiff_t>(nr) * (nc / 2 + 1),
             back.data_in.data());
   back.run_fft();
   Array<double, 2> rt(back.data_out / (nr * nc));

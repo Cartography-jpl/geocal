@@ -44,11 +44,15 @@ BOOST_AUTO_TEST_CASE(generate_rpc_test)
   OrbitDataImageGroundConnection igc(od, c, d, img);
   Rpc local_rpc = Rpc::generate_rpc(igc, -100, 100);
   double maxln_diff = 0.0, maxsmp_diff = 0.0;
-  for(double lat = std::min(t1->latitude(), t2->latitude());
-      lat < std::max(t1->latitude(), t2->latitude()); lat += 0.01)
-    for(double lon = std::min(t1->longitude(), t2->longitude());
-        lon < std::max(t1->longitude(), t2->longitude()); lon += 0.01)
-      for(double height = -100; height < 100; height += 10) {
+  double lat0 = std::min(t1->latitude(), t2->latitude());
+  double lon0 = std::min(t1->longitude(), t2->longitude());
+  for(int i = 0; lat0 + i * 0.01 < std::max(t1->latitude(), t2->latitude());
+      ++i)
+    for(int j = 0; lon0 + j * 0.01 < std::max(t1->longitude(), t2->longitude());
+        ++j)
+      for(int height = -100; height < 100; height += 10) {
+        double lat = lat0 + i * 0.01;
+        double lon = lon0 + j * 0.01;
         ImageCoordinate ic1 =
             local_rpc.image_coordinate(Geodetic(lat, lon, height));
         FrameCoordinate ic2 =
@@ -110,10 +114,10 @@ BOOST_AUTO_TEST_CASE(basic_test)
   std::vector<ImageCoordinate> ic;
   std::vector<double> line_sigma;
   std::vector<double> sample_sigma;
-  for(double lat_f = 35.8399968; lat_f < 35.8819;
-      lat_f += (35.8819 - 35.8399968) / 20)
-    for(double lon_f = 44.8264539; lon_f < 45.0770183;
-        lon_f += (45.0770183 - 44.8264539) / 20) {
+  for(int i = 0; i < 20; ++i)
+    for(int j = 0; j < 20; ++j) {
+      double lat_f = 35.8399968 + i * (35.8819 - 35.8399968) / 20;
+      double lon_f = 44.8264539 + j * (45.0770183 - 44.8264539) / 20;
       double height_f = 1017 + (lon_f - 45.0770183) * 1000;
       gc.push_back(boost::shared_ptr<GroundCoordinate>(
           new Geodetic(lat_f, lon_f, height_f)));
@@ -152,11 +156,11 @@ BOOST_AUTO_TEST_CASE(basic_test)
   //-----------------------------------------------------------------------
 
   std::vector<double> line, sample, latitude, longitude, h2;
-  for(double lat_f = 35.8399968; lat_f < 35.8819;
-      lat_f += (35.8819 - 35.8399968) / 20)
-    for(double lon_f = 44.8264539; lon_f < 45.0770183;
-        lon_f += (45.0770183 - 44.8264539) / 20) {
-      for(double h = 0; h < 2000; h += 100) {
+  for(int i = 0; i < 20; ++i)
+    for(int j = 0; j < 20; ++j) {
+      double lat_f = 35.8399968 + i * (35.8819 - 35.8399968) / 20;
+      double lon_f = 44.8264539 + j * (45.0770183 - 44.8264539) / 20;
+      for(int h = 0; h < 2000; h += 100) {
         latitude.push_back(lat_f);
         longitude.push_back(lon_f);
         h2.push_back(h);

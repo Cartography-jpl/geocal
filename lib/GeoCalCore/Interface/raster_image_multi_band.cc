@@ -42,7 +42,8 @@ Array<int, 3> RasterImageMultiBand::read(int Lstart, int Sstart, int Nline,
 {
   Array<int, 3> res(number_band(), Nline, Nsamp);
   int* res_ptr = res.data();
-  for(int i = 0; i < number_band(); ++i, res_ptr += Nline * Nsamp)
+  for(int i = 0; i < number_band();
+      ++i, res_ptr += static_cast<std::ptrdiff_t>(Nline) * Nsamp)
     raster_image(i).read_ptr(Lstart, Sstart, Nline, Nsamp, res_ptr);
   return res;
 }
@@ -76,7 +77,8 @@ void RasterImageMultiBand::write(int Lstart, int Sstart,
   const int* d_ptr = d.data();
   int nline = d.cols();
   int nsamp = d.depth();
-  for(int i = 0; i < number_band(); ++i, d_ptr += nline * nsamp)
+  for(int i = 0; i < number_band();
+      ++i, d_ptr += static_cast<std::ptrdiff_t>(nline) * nsamp)
     raster_image(i).write_ptr(Lstart, Sstart, nline, nsamp, d_ptr);
 }
 
@@ -89,7 +91,8 @@ void RasterImageMultiBand::write(int Lstart, int Sstart,
   const double* d_ptr = d.data();
   int nline = d.cols();
   int nsamp = d.depth();
-  for(int i = 0; i < number_band(); ++i, d_ptr += nline * nsamp)
+  for(int i = 0; i < number_band();
+      ++i, d_ptr += static_cast<std::ptrdiff_t>(nline) * nsamp)
     raster_image(i).write_ptr(Lstart, Sstart, nline, nsamp, d_ptr);
 }
 

@@ -1,4 +1,5 @@
 #include "vicar_ogr.h"
+#include "string_to_number.h"
 #include "gdal_raster_image.h"
 #include "geocal_temp_file.h"
 #include "geotiff_file.h"
@@ -39,7 +40,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
   BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_short()) {
     if(F.has_label("GEOTIFF " + tag_to_vicar_name[t])) {
       std::string tv = F.label_string(tag_to_vicar_name[t], "GEOTIFF");
-      GeotiffFile::geocode_t v = (GeotiffFile::geocode_t)atoi(tv.c_str());
+      GeotiffFile::geocode_t v = (GeotiffFile::geocode_t)parse_int(tv.c_str());
       // Special handling to override GTRASTERTYPEGEOKEY and force
       // pixel is area. This is a workaround for an error in SRTM
       // data, see VicarFile force_area_pixel description for details.
@@ -52,7 +53,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
   BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_double()) {
     if(F.has_label("GEOTIFF " + tag_to_vicar_name[t])) {
       std::string tv = F.label_string(tag_to_vicar_name[t], "GEOTIFF");
-      double v = atof(tv.c_str());
+      double v = parse_double(tv.c_str());
       g.set_key(t, v);
     }
   }
@@ -73,7 +74,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
     for(int i = 0; i < 3; ++i) {
       istart = vs.find_first_not_of(" ", iend);
       iend = vs.find_first_of(" ", istart);
-      v(i) = atof(vs.substr(istart, iend - istart).c_str());
+      v(i) = parse_double(vs.substr(istart, iend - istart).c_str());
     }
     g.set_tiftag(GeotiffFile::TIFFTAG_GEOPIXELSCALE, v);
   }
@@ -88,7 +89,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
     for(int i = 0; i < 6; ++i) {
       istart = vs.find_first_not_of(" ", iend);
       iend = vs.find_first_of(" ", istart);
-      v(i) = atof(vs.substr(istart, iend - istart).c_str());
+      v(i) = parse_double(vs.substr(istart, iend - istart).c_str());
     }
     g.set_tiftag(GeotiffFile::TIFFTAG_GEOTIEPOINTS, v);
   }
@@ -103,7 +104,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
     for(int i = 0; i < 16; ++i) {
       istart = vs.find_first_not_of(" ", iend);
       iend = vs.find_first_of(" ", istart);
-      v(i) = atof(vs.substr(istart, iend - istart).c_str());
+      v(i) = parse_double(vs.substr(istart, iend - istart).c_str());
     }
     g.set_tiftag(GeotiffFile::TIFFTAG_GEOTRANSMATRIX, v);
   }
@@ -119,7 +120,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
 
   if(!F.has_label("GEOTIFF GEOGRAPHICTYPEGEOKEY") &&
      F.has_label("GEOTIFF GTMODELTYPEGEOKEY") &&
-     atoi(F.label_string("GTMODELTYPEGEOKEY", "GEOTIFF").c_str()) == 2)
+     parse_int(F.label_string("GTMODELTYPEGEOKEY", "GEOTIFF").c_str()) == 2)
     g.set_key(GeotiffFile::GeographicTypeGeoKey, (GeotiffFile::geocode_t)4326);
 
   //----------------------------------------------------------------

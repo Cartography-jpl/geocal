@@ -49,10 +49,6 @@ static boost::format numint()
 {
   return boost::format("%|1$02d|");
 }
-static boost::format numint_missing()
-{
-  return boost::format("%|1$2s|");
-}
 static boost::format num_format()
 {
   return boost::format("%|1$+21.14E|");

@@ -1,6 +1,7 @@
 #ifndef MSPI_CONFIG_FILE_H
 #define MSPI_CONFIG_FILE_H
 #include "geocal_exception.h"
+#include "string_to_number.h"
 #include "auto_derivative.h" // We don't actually use
                              // AutoDerivative here, but this has
                              // the serialization for blitz arrays
@@ -195,7 +196,7 @@ template<> class MspiConfigFilePartialHelper<signed long long> {
 public:
   signed long long parse_string(const std::string& S) const
   {
-    return atoll(S.c_str());
+    return parse_long_long(S.c_str());
   }
 };
 

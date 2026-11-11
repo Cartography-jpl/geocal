@@ -579,7 +579,7 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
         while(!blunder_found && !potential_blunder.empty()) {
           int trial_blunder = potential_blunder.back().second;
           potential_blunder.pop_back();
-          blund[2 * trial_blunder] = true;
+          blund[static_cast<size_t>(2) * trial_blunder] = true;
           blund[2 * trial_blunder + 1] = true;
           double chisq_new;
           GslVector c_new;
@@ -590,7 +590,7 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
             c.blitz_array() = c_new.blitz_array();
             blunder_found = true;
           } else {
-            blund[2 * trial_blunder] = false;
+            blund[static_cast<size_t>(2) * trial_blunder] = false;
             blund[2 * trial_blunder + 1] = false;
           }
         }

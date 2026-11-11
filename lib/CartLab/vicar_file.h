@@ -575,7 +575,7 @@ VicarFile::label<std::vector<std::string>>(const std::string& K,
     throw Exception("Label " + K + " is not string type in file " + fname_);
   int nelem = (*label_nelement().find(t)).second;
   int ulen = (*label_maxlength_.find(t)).second + 1;
-  std::vector<char> buf(nelem * ulen);
+  std::vector<char> buf(static_cast<size_t>(nelem) * ulen);
   int status;
   if(P != "") {
     status =
@@ -590,7 +590,7 @@ VicarFile::label<std::vector<std::string>>(const std::string& K,
                          "zlget failed for label " + K + " of file " + fname_);
   std::vector<std::string> res(nelem);
   for(int i = 0; i < nelem; ++i)
-    res[i] = std::string(&(buf[i * ulen]));
+    res[i] = std::string(&(buf[static_cast<size_t>(i) * ulen]));
   return res;
 }
 

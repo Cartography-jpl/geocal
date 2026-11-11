@@ -59,17 +59,9 @@ static boost::format numint1()
 {
   return boost::format("%|1$01d|");
 }
-static boost::format numint_missing()
-{
-  return boost::format("%|1$2s|");
-}
 static boost::format num_format()
 {
   return boost::format("%|1$+21.14E|");
-}
-static boost::format numpow()
-{
-  return boost::format("%|1$1d|%|2$1d|%|3$1d|");
 }
 static boost::format date_format()
 {

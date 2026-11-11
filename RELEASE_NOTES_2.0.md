@@ -264,6 +264,15 @@ replaced it long ago.
   from more than one thread at a time could garble the output or throw:
   the writers shared static `boost::format` objects, which formatting
   changes. Each write now uses its own.
+- Numbers read from VICAR labels (including the RPC fields), GDAL
+  metadata (NITF corners, map projection values), GeoTIFF keys in VICAR
+  files, QuickBird ephemeris headers and MSPI config files used
+  `atof`/`atoi`, so a value that wasn't a number silently became 0. That
+  is now an error. (C++: `parse_double`, `parse_int` and
+  `parse_long_long` in `string_to_number.h`.)
+- `RsmPolynomial`'s check for a zero crossing of the denominator could
+  skip the last row of its test grid, because the grid points were added
+  up from the spacing and could round past 1.
 - `QuaternionOrbitData.interpolate` with a `TimeWithDerivative` (used for
   derivatives with respect to time) gave an inertial position whose z
   component was the Earth-fixed one.

@@ -88,7 +88,7 @@ GeoCal::array_local_median(const blitz::Array<double, 2>& In, int Window_nrow,
   //boost::counting_iterator<int>(0), boost::counting_iterator<int>(res.size()),
   auto func = [Edge_handle, hnr, hnc, &In, &res](int, int istart, int iend) {
     std::vector<double> scratch;
-    scratch.reserve((2 * hnr + 1) * (2 * hnc + 1));
+    scratch.reserve(static_cast<size_t>(2 * hnr + 1) * (2 * hnc + 1));
     for(int i = istart; i < iend; ++i)
       for(int j = 0; j < res.cols(); ++j) {
         scratch.clear();

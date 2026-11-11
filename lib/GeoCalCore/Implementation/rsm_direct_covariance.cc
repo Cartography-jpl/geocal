@@ -25,18 +25,6 @@ static boost::format f_format()
 {
   return boost::format("%|1$-80s|%|2$-40s|%|3$-40s|");
 }
-static boost::format numint()
-{
-  return boost::format("%|1$02d|");
-}
-static boost::format numint_missing()
-{
-  return boost::format("%|1$2s|");
-}
-static boost::format num_format()
-{
-  return boost::format("%|1$+21.14E|");
-}
 
 //-----------------------------------------------------------------------
 /// Write the part of the TRE string for the image identification,

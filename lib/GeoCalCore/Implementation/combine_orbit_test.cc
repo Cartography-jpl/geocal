@@ -188,7 +188,7 @@ BOOST_AUTO_TEST_CASE(cache_effectiveness)
   }
 
   // Query consecutive times in same orbit
-  for(double t_pgs = 110.0; t_pgs < 190.0; t_pgs += 10.0) {
+  for(int t_pgs = 110; t_pgs < 190; t_pgs += 10) {
     boost::shared_ptr<OrbitData> od = corb->orbit_data(Time::time_pgs(t_pgs));
     BOOST_CHECK(od);
   }

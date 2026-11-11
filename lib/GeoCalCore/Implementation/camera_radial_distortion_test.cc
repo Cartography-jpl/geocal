@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_EQUAL(cam->number_band(), camr->number_band());
   for(int b = 0; b < cam->number_band(); ++b) {
     BOOST_CHECK_EQUAL(cam->number_sample(b), camr->number_sample(b));
-    for(double ln = 0; ln < cam->number_line(b); ln += 10) {
+    for(int ln = 0; ln < cam->number_line(b); ln += 10) {
       for(int smp = 0; smp < cam->number_sample(b); smp += 10) {
         FrameCoordinate fc(ln, smp);
         FrameCoordinate fc2 =

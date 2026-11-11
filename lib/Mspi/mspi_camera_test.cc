@@ -206,7 +206,7 @@ BOOST_AUTO_TEST_CASE(airmspi2_roundtrip_test)
   MspiCamera cam(mspi_test_data_dir() + "mspi_camera_test.airmspi2.config");
   for(int b = 0; b < cam.number_band(); ++b) {
     int row = cam.row_number(b);
-    for(double ln = -1.0; ln < 1.05; ln += 0.5) {
+    for(double ln : {-1.0, -0.5, 0.0, 0.5, 1.0}) {
       for(int smp = 0; smp < cam.number_sample(b); smp += 10) {
         FrameCoordinate fc(ln, smp);
         FrameCoordinate fc2 =
@@ -232,7 +232,7 @@ BOOST_AUTO_TEST_CASE(airmisr_roundtrip_test)
   // camera model and we expect the round trip to work.
   MspiCamera cam(test_data_dir() + "AIRMSPI_CONFIG_CAMERA_MODEL_0003.config");
   for(int b = 0; b < cam.number_band(); ++b)
-    for(double ln = -1.0; ln < 1.05; ln += 0.5) {
+    for(double ln : {-1.0, -0.5, 0.0, 0.5, 1.0}) {
       for(int smp = 0; smp < cam.number_sample(b); smp += 10) {
         FrameCoordinate fc(ln, smp);
         FrameCoordinate fc2 =
@@ -249,7 +249,7 @@ BOOST_AUTO_TEST_CASE(gndmisr_roundtrip_test)
   // camera model and we expect the round trip to work.
   MspiCamera cam(test_data_dir() + "GndMSPI_CONFIG_CAMERA_MODEL_V004.config");
   for(int b = 0; b < cam.number_band(); ++b)
-    for(double ln = -1.0; ln < 1.05; ln += 0.5) {
+    for(double ln : {-1.0, -0.5, 0.0, 0.5, 1.0}) {
       for(int smp = 0; smp < cam.number_sample(b); smp += 10) {
         FrameCoordinate fc(ln, smp);
         FrameCoordinate fc2 =
@@ -322,7 +322,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_EQUAL(cam->number_band(), camr->number_band());
   for(int b = 0; b < cam->number_band(); ++b) {
     BOOST_CHECK_EQUAL(cam->number_sample(b), camr->number_sample(b));
-    for(double ln = -1.0; ln < 1.05; ln += 0.5) {
+    for(double ln : {-1.0, -0.5, 0.0, 0.5, 1.0}) {
       for(int smp = 0; smp < cam->number_sample(b); smp += 10) {
         FrameCoordinate fc(ln, smp);
         FrameCoordinate fc2 =

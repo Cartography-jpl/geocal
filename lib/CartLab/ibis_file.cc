@@ -134,11 +134,12 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
   ncol = (int)Format.size();
 
   // Massage Format to put it into the form expected by IBISFileOpen.
-  std::vector<char> fmt(IFMT_SIZE * ncol, '\0');
+  std::vector<char> fmt(static_cast<size_t>(IFMT_SIZE) * ncol, '\0');
   for(int i = 0; i < ncol; ++i) {
     if(Format[i].size() + 1 > IFMT_SIZE)
       throw Exception("Format string is too long");
-    std::copy(Format[i].begin(), Format[i].end(), fmt.begin() + IFMT_SIZE * i);
+    std::copy(Format[i].begin(), Format[i].end(),
+              fmt.begin() + static_cast<std::ptrdiff_t>(IFMT_SIZE) * i);
   }
 
   unit_ = VicarFile::file_name_to_unit(Fname);
@@ -396,12 +397,14 @@ IbisColumn<std::string>::IbisColumn(IbisFile& F, int Index, int Size_byte)
 {
 #ifdef HAVE_VICAR_RTL
   if(F.access() != IbisFile::WRITE) {
-    std::vector<char> d(f.number_row() * size_byte(), '\0');
+    std::vector<char> d(static_cast<size_t>(f.number_row()) * size_byte(),
+                        '\0');
     int status =
         IBISColumnRead(f.ibis_fh(), d.data(), index + 1, 0, f.number_row());
     for(int i = 0; i < f.number_row(); ++i) {
-      std::string s(d.begin() + i * size_byte(),
-                    d.begin() + (i + 1) * size_byte());
+      std::string s(d.begin() + static_cast<std::ptrdiff_t>(i) * size_byte(),
+                    d.begin() +
+                        static_cast<std::ptrdiff_t>(i + 1) * size_byte());
       data[i] = s.substr(0, s.find_first_of('\0'));
     }
     if(status != 1)
@@ -419,12 +422,14 @@ template<> void IbisColumn<std::string>::flush()
      (f.access() == IbisFile::UPDATE && update)) {
     if((int)data.size() != f.number_row())
       throw Exception("data.size() is no longer f.number_row()");
-    std::vector<char> d(f.number_row() * size_byte(), '\0');
+    std::vector<char> d(static_cast<size_t>(f.number_row()) * size_byte(),
+                        '\0');
     for(int i = 0; i < f.number_row(); ++i) {
       // -1 To allow space for trailing '\0'. I'm not sure if this is
       // required by IBIS or not, but it seems safest to do.
       std::string trunc = data[i].substr(0, size_byte() - 1);
-      std::copy(trunc.begin(), trunc.end(), d.begin() + size_byte() * i);
+      std::copy(trunc.begin(), trunc.end(),
+                d.begin() + static_cast<std::ptrdiff_t>(size_byte()) * i);
     }
     int status =
         IBISColumnWrite(f.ibis_fh(), d.data(), index + 1, 0, f.number_row());

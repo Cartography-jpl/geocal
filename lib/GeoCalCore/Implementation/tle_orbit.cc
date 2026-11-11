@@ -66,7 +66,7 @@ void TleOrbit::fill_in_elems() const
     std::vector<std::string> svec;
     boost::split(svec, tle_, boost::is_any_of("\n"));
     int lineln = (int)std::max(svec[0].length(), svec[1].length()) + 1;
-    std::vector<char> line(lineln * 2, '\0');
+    std::vector<char> line(static_cast<size_t>(lineln) * 2, '\0');
     std::copy(svec[0].begin(), svec[0].end(), line.begin());
     std::copy(svec[1].begin(), svec[1].end(), line.begin() + lineln);
 #ifdef HAVE_SPICE

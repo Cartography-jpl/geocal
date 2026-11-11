@@ -372,9 +372,9 @@ void RsmGrid::fit(const ImageGroundConnection& Igc,
   min_sample_ = Min_sample;
   max_sample_ = Max_sample;
   double min_x = 0, max_x = 0, min_y = 0, max_y = 0, min_z = 0, max_z = 0;
-  for(double i = 0; i < 2; ++i)
-    for(double j = 0; j < 2; ++j)
-      for(double k = 0; k < 2; ++k) {
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 2; ++j)
+      for(int k = 0; k < 2; ++k) {
         double ln = (i == 0 ? Min_line : Max_line);
         double smp = (j == 0 ? Min_sample : Max_sample);
         boost::shared_ptr<Dem> dem;

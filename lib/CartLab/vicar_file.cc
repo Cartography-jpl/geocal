@@ -1,4 +1,5 @@
 #include "geocal_build_config.h"
+#include "string_to_number.h"
 #include "vicar_file.h"
 #ifdef HAVE_GDAL
 #include "vicar_ogr.h"
@@ -319,20 +320,20 @@ void VicarFile::open_unit()
   // First, get a list of all properties.
   int nprop = 1;
   int ulen = MAX_LABEL_KEY_SIZE + 1;
-  std::vector<char> buf(ulen * nprop);
+  std::vector<char> buf(static_cast<size_t>(ulen) * nprop);
   int npropret;
   status =
       zlpinfo(unit(), &buf[0], &nprop, "NRET", &npropret, "ULEN", ulen, NULL);
   if(status != 1)
     throw VicarException(status, "Call to zlpinfo failed");
   nprop = (npropret > 0 ? npropret : 1);
-  buf.resize(ulen * nprop);
+  buf.resize(static_cast<size_t>(ulen) * nprop);
   status = zlpinfo(unit(), &buf[0], &nprop, "ULEN", ulen, NULL);
   if(status != 1)
     throw VicarException(status, "Call to zlpinfo failed");
   std::vector<std::string> prop_list;
   for(int i = 0; i < nprop; ++i)
-    prop_list.push_back(std::string(&buf[i * ulen]));
+    prop_list.push_back(std::string(&buf[static_cast<size_t>(i) * ulen]));
   prop_set_.insert(prop_list.begin(), prop_list.end());
   std::string prop = "";
   std::vector<std::string>::const_iterator next_prop = prop_list.begin();
@@ -438,6 +439,7 @@ bool VicarFile::has_map_info() const
 #endif
     return true;
   } catch(...) {
+    // Any failure reading the map info means we don't have one.
   }
   return false;
 }
@@ -707,28 +709,28 @@ Rpc VicarFile::rpc() const
     throw MetadataMissing("Don't recognize value of NITF_CETAG");
   if(has_label("NAIF_CODE", g))
     res.naif_code(label<int>("NAIF_CODE", g));
-  res.error_bias = atof(label<string>("RPC_FIELD2", g).c_str());
-  res.error_random = atof(label<string>("RPC_FIELD3", g).c_str());
-  res.line_offset = atof(label<string>("RPC_FIELD4", g).c_str());
-  res.sample_offset = atof(label<string>("RPC_FIELD5", g).c_str());
-  res.latitude_offset = atof(label<string>("RPC_FIELD6", g).c_str());
-  res.longitude_offset = atof(label<string>("RPC_FIELD7", g).c_str());
-  res.height_offset = atof(label<string>("RPC_FIELD8", g).c_str());
-  res.line_scale = atof(label<string>("RPC_FIELD9", g).c_str());
-  res.sample_scale = atof(label<string>("RPC_FIELD10", g).c_str());
-  res.latitude_scale = atof(label<string>("RPC_FIELD11", g).c_str());
-  res.longitude_scale = atof(label<string>("RPC_FIELD12", g).c_str());
-  res.height_scale = atof(label<string>("RPC_FIELD13", g).c_str());
+  res.error_bias = parse_double(label<string>("RPC_FIELD2", g).c_str());
+  res.error_random = parse_double(label<string>("RPC_FIELD3", g).c_str());
+  res.line_offset = parse_double(label<string>("RPC_FIELD4", g).c_str());
+  res.sample_offset = parse_double(label<string>("RPC_FIELD5", g).c_str());
+  res.latitude_offset = parse_double(label<string>("RPC_FIELD6", g).c_str());
+  res.longitude_offset = parse_double(label<string>("RPC_FIELD7", g).c_str());
+  res.height_offset = parse_double(label<string>("RPC_FIELD8", g).c_str());
+  res.line_scale = parse_double(label<string>("RPC_FIELD9", g).c_str());
+  res.sample_scale = parse_double(label<string>("RPC_FIELD10", g).c_str());
+  res.latitude_scale = parse_double(label<string>("RPC_FIELD11", g).c_str());
+  res.longitude_scale = parse_double(label<string>("RPC_FIELD12", g).c_str());
+  res.height_scale = parse_double(label<string>("RPC_FIELD13", g).c_str());
   for(int i = 1; i <= 20; ++i) {
     std::string is = boost::lexical_cast<std::string>(i);
     res.line_numerator[i - 1] =
-        atof(label<string>("RPC_FIELD14" + is, g).c_str());
+        parse_double(label<string>("RPC_FIELD14" + is, g).c_str());
     res.line_denominator[i - 1] =
-        atof(label<string>("RPC_FIELD15" + is, g).c_str());
+        parse_double(label<string>("RPC_FIELD15" + is, g).c_str());
     res.sample_numerator[i - 1] =
-        atof(label<string>("RPC_FIELD16" + is, g).c_str());
+        parse_double(label<string>("RPC_FIELD16" + is, g).c_str());
     res.sample_denominator[i - 1] =
-        atof(label<string>("RPC_FIELD17" + is, g).c_str());
+        parse_double(label<string>("RPC_FIELD17" + is, g).c_str());
   }
   return res;
 }

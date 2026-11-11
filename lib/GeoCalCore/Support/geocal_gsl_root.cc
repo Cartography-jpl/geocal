@@ -250,8 +250,8 @@ std::vector<double> GeoCal::root_list(const DFunctor& F, double Xmin,
   double a = Xmin;
   double last_root = a - 10 * Eps;
   // Last root found.
-  for(double b = a + Root_minimum_spacing; b < Xmax;
-      b += Root_minimum_spacing) {
+  for(int i = 1; Xmin + i * Root_minimum_spacing < Xmax; ++i) {
+    double b = Xmin + i * Root_minimum_spacing;
     if(F(a) * F(b) <= 0.0) {
       double rt = root(F, a, b, Eps);
       if(fabs(rt - last_root) > Eps) {
@@ -310,8 +310,8 @@ GeoCal::root_list(const DFunctorWithDerivative& F, double Xmin, double Xmax,
   double a = Xmin;
   double last_root = a - 10 * Eps;
   // Last root found.
-  for(double b = a + Root_minimum_spacing; b < Xmax;
-      b += Root_minimum_spacing) {
+  for(int i = 1; Xmin + i * Root_minimum_spacing < Xmax; ++i) {
+    double b = Xmin + i * Root_minimum_spacing;
     if(F(a) * F(b) <= 0.0) {
       AutoDerivative<double> rt = root_with_derivative(F, a, b, Eps);
       if(fabs(rt.value() - last_root) > Eps) {

@@ -1,4 +1,5 @@
 #include "gdal_raster_image.h"
+#include "string_to_number.h"
 #include "memory_raster_image.h"
 #include "geocal_serialize_support.h"
 #include <iostream>
@@ -475,14 +476,22 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
   gcps[2].dfGCPLine = number_line() - 0.5;
   gcps[3].dfGCPPixel = 0.5;
   gcps[3].dfGCPLine = number_line() - 0.5;
-  gcps[0].dfGCPX = atof(metadata<std::string>("NITF_CORNERLON1").c_str());
-  gcps[0].dfGCPY = atof(metadata<std::string>("NITF_CORNERLAT1").c_str());
-  gcps[1].dfGCPX = atof(metadata<std::string>("NITF_CORNERLON2").c_str());
-  gcps[1].dfGCPY = atof(metadata<std::string>("NITF_CORNERLAT2").c_str());
-  gcps[2].dfGCPX = atof(metadata<std::string>("NITF_CORNERLON3").c_str());
-  gcps[2].dfGCPY = atof(metadata<std::string>("NITF_CORNERLAT3").c_str());
-  gcps[3].dfGCPX = atof(metadata<std::string>("NITF_CORNERLON4").c_str());
-  gcps[3].dfGCPY = atof(metadata<std::string>("NITF_CORNERLAT4").c_str());
+  gcps[0].dfGCPX =
+      parse_double(metadata<std::string>("NITF_CORNERLON1").c_str());
+  gcps[0].dfGCPY =
+      parse_double(metadata<std::string>("NITF_CORNERLAT1").c_str());
+  gcps[1].dfGCPX =
+      parse_double(metadata<std::string>("NITF_CORNERLON2").c_str());
+  gcps[1].dfGCPY =
+      parse_double(metadata<std::string>("NITF_CORNERLAT2").c_str());
+  gcps[2].dfGCPX =
+      parse_double(metadata<std::string>("NITF_CORNERLON3").c_str());
+  gcps[2].dfGCPY =
+      parse_double(metadata<std::string>("NITF_CORNERLAT3").c_str());
+  gcps[3].dfGCPX =
+      parse_double(metadata<std::string>("NITF_CORNERLON4").c_str());
+  gcps[3].dfGCPY =
+      parse_double(metadata<std::string>("NITF_CORNERLAT4").c_str());
   blitz::Array<double, 1> parm(6);
   int status = GDALGCPsToGeoTransform(ngcp, gcps, parm.data(),
                                       (Approx_ok ? TRUE : FALSE));

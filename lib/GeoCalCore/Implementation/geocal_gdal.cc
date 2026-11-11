@@ -445,6 +445,7 @@ bool GdalBase::has_map_info() const
     boost::shared_ptr<OgrWrapper> ogr_wrap(new OgrWrapper(ogr));
     return true;
   } catch(...) {
+    // Any failure reading the projection means we don't have map info.
   }
   return false;
 }

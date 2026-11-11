@@ -20,6 +20,9 @@ chosen in `configure.ac` (`AFIDS_COMMON([23], [noext])`); the shared
 `config/m4/afids_common.m4` still defaults to C++17 for other projects.
 Systems that need C++17 use the `maintain_1.28` branch.
 
+Boost 1.84 or newer is required (`configure` used to accept 1.46).
+`configure` warns if Blitz++ wasn't built thread safe (`BZ_THREADSAFE`).
+
 Mixing C++17 and C++20 (or later) code in one process can break shared
 header-only statics: a function-local `static std::string` is
 initialized at load time in C++20 (`constexpr` constructor) but at first

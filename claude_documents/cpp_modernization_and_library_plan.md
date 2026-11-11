@@ -1367,6 +1367,13 @@ in short:
      `geocal_test_all_LDFLAGS = -no-install -Wl,-rpath,$(abs_top_builddir)/.libs`;
      `readelf -d` shows `.libs` first in the RPATH. The only `LD_PRELOAD`
      left in the build is the sanitizer runtime (`python.am`).
+   * *Boost minimum and Blitz thread safety* (2026-11-10, one commit: both
+     regenerate `configure`): `AC_BOOST(required, 1.84.0)`; new
+     `config/m4/ac_blitz_threadsafe.m4` (`AC_BLITZ_THREADSAFE`, the
+     skeleton's T7.4 check: compile test for `BZ_THREADSAFE`, a warning if
+     missing, "Blitz thread safe" in the summary). frenchpeas: yes. The
+     afids Blitz build (`*_1000`) is still unchecked; the warning will show
+     it. README and CLAUDE.md say Boost 1.84.
 
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives

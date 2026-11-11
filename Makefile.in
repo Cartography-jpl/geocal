@@ -272,6 +272,7 @@ am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/geocal_checks.m4 \
 	$(top_srcdir)/config/m4/ac_afids.m4 \
 	$(top_srcdir)/config/m4/ac_afids_data.m4 \
 	$(top_srcdir)/config/m4/ac_blitz.m4 \
+	$(top_srcdir)/config/m4/ac_blitz_threadsafe.m4 \
 	$(top_srcdir)/config/m4/ac_boost.m4 \
 	$(top_srcdir)/config/m4/ac_carto.m4 \
 	$(top_srcdir)/config/m4/ac_check_found.m4 \

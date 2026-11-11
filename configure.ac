@@ -56,11 +56,11 @@ AC_MSP(optional)
 #=================================================================
 # Various thirdparty libraries.
 
-# There is a a series of bugs in older version of the boost serialization
-# library. So we require at least 1.46. This is the version we currently
-# distribute with afids.
-AC_BOOST(required, 1.46.0)
+# Boost 1.84 is the oldest version geocal is built and tested with (the
+# "minimums" configuration of script/ci_local.sh).
+AC_BOOST(required, 1.84.0)
 AC_BLITZ(required)
+AC_BLITZ_THREADSAFE
 AC_GSL(required)
 # We'll make this optional at some point, but for now this is still required
 AC_SPICE(required)
@@ -262,6 +262,7 @@ LOC_MSG([GeoCal is now configured])
 LOC_MSG()
 LOC_MSG([  Installation directory:        ${prefix}])
 LOC_MSG([  Build debug version:           ${enable_debug}])
+LOC_MSG([  Blitz thread safe:             ${geocal_blitz_threadsafe}])
 LOC_MSG([  Fortran compiler:              ${F77} ${FFLAGS}])
 LOC_MSG([  C compiler:                    ${CC} ${CFLAGS}])
 LOC_MSG([  CXX compiler:                  ${CXX} ${CXXFLAGS}])

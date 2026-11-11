@@ -129,7 +129,7 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
 ### Key Dependencies
 
 **Required:**
-- Boost ≥ 1.46
+- Boost ≥ 1.84
 - Blitz++ ≥ 0.9
 - GSL
 - CSPICE (shared library version)

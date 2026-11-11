@@ -139,7 +139,7 @@ GeoCal is now configured
 
 The required libraries are 
 
-* [Boost](http://www.boost.org) (need version >= 1.46) 
+* [Boost](http://www.boost.org) (need version >= 1.84) 
 * [Blitz](http://sourceforge.net/projects/blitz/) (need >=0.9) 
 * [GSL](http://www.gnu.org/software/gsl)
 * [CSPICE](http://naif.jpl.nasa.gov/naif/toolkit.html)

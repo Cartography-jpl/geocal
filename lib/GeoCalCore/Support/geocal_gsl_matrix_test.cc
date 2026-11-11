@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE(matrix_noncontiguous_and_const)
     for(int j = 0; j < 4; ++j)
       t1(i, j) = 10 * i + j;
   // Non contiguous view (every other column) must be copied
-  blitz::Array<double, 2> v = t1(blitz::Range::all(), blitz::Range(0, 3, 2));
+  blitz::Array<double, 2> v = t1(blitz::Range::all(), blitz::Range(0, 2, 2));
   BOOST_CHECK(!v.isStorageContiguous());
   GslMatrix m(v);
   BOOST_CHECK_EQUAL(m.gsl()->size1, (size_t)3);
@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE(vector_noncontiguous_and_reset)
 {
   blitz::Array<double, 1> t1(6);
   t1 = 0, 1, 2, 3, 4, 5;
-  blitz::Array<double, 1> v = t1(blitz::Range(0, 5, 2));
+  blitz::Array<double, 1> v = t1(blitz::Range(0, 4, 2));
   BOOST_CHECK(!v.isStorageContiguous());
   GslVector gv(v);
   BOOST_CHECK_EQUAL(gv.gsl()->size, (size_t)3);

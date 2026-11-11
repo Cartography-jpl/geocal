@@ -906,8 +906,13 @@ Array<double, 2> Rpc::image_coordinate_jac_parm(double Latitude,
   double x = (Latitude - latitude_offset) / latitude_scale;
   double y = (Longitude - longitude_offset) / longitude_scale;
   double z = (Height_ellipsoid - height_offset) / height_scale;
-  Array<double, 1> ljac(res(0, Range(0, nlparm - 1)));
-  Array<double, 1> sjac(res(1, Range(nlparm, nlparm + nsparm - 1)));
+  // An empty Range (no parameters fitted) is an error in a Blitz debug
+  // build, so leave the Jacobian empty then.
+  Array<double, 1> ljac, sjac;
+  if(nlparm > 0)
+    ljac.reference(res(0, Range(0, nlparm - 1)));
+  if(nsparm > 0)
+    sjac.reference(res(1, Range(nlparm, nlparm + nsparm - 1)));
   jac_line(x, y, z, ljac);
   jac_sample(x, y, z, sjac);
   return res;

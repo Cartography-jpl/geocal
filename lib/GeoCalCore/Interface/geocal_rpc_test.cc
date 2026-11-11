@@ -373,6 +373,17 @@ BOOST_AUTO_TEST_CASE(fit_recovers_known_rpc)
   BOOST_CHECK_EQUAL(r3.line_numerator[1], rpc.line_numerator[1] + 0.001);
   BOOST_CHECK(fabs(r3.line_numerator[0] - rpc.line_numerator[0]) < 2e-3);
   BOOST_CHECK(fabs(r3.line_numerator[0] - rpc.line_numerator[0]) > 1e-6);
+  // Only line parameters flagged: the sample part of the Jacobian is
+  // empty (an empty Range used to abort in a Blitz debug build).
+  Rpc r4(rpc);
+  for(int i = 0; i < 20; ++i) {
+    r4.fit_line_numerator[i] = (i == 0);
+    r4.fit_sample_numerator[i] = false;
+  }
+  blitz::Array<double, 2> jac = r4.image_coordinate_jac_parm(*gc[0]);
+  BOOST_CHECK_EQUAL(jac.rows(), 2);
+  BOOST_CHECK_EQUAL(jac.cols(), 1);
+  BOOST_CHECK(jac(0, 0) != 0);
 }
 
 BOOST_AUTO_TEST_CASE(fit_blunder_detection)

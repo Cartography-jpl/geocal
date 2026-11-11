@@ -1057,6 +1057,18 @@ in short:
      python suite 2150 passed. The new build warnings are only the expected
      ones (libsdbx's 70 `-Wdeprecated-enum-enum-conversion`, one Blitz
      `-Warray-bounds`) plus three old ones in test files.
+     *Debug build checked 2026-11-10* (`build-debug`: `--enable-debug`,
+     `-DBZ_DEBUG -Og`, no `-DNDEBUG`; the sanitizer build leaves out
+     `-DBZ_DEBUG`, so it doesn't check this): 4 suites aborted in Blitz's
+     checks, all empty or uneven `Range`s, which release builds accept.
+     Two in the library: `Rpc::image_coordinate_jac_parm` with no line or
+     no sample parameters flagged (`Range(0, -1)`), and
+     `OrbitDataImageGroundConnection::image_coordinate_jac_parm` with no
+     parameters (slicing an empty dimension); both now skip the empty
+     part (`rpc/fit_recovers_known_rpc` checks the first). Two in
+     `geocal_gsl_matrix_test.cc`: `Range(0, 3, 2)`, whose stride doesn't
+     divide the length (now `Range(0, 2, 2)`, the same elements). Then
+     212/212 in the debug build. The sanitizer build passed 211/211 too.
    **Until Phase 6, copy from the skeleton's last SWIG state, commit
    `277b657`** ("Step S5", suggested tag `swig-final`), not from its current
    tree. The current `cxx_python_rules/` has no `.i` files, needs

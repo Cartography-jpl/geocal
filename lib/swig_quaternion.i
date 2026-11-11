@@ -49,9 +49,7 @@ namespace boost {
 	 }
          std::string print_to_string() const
          { 
-           std::string buf("blah");
-           buf.reserve(1000);
-           std::ostringstream os(buf);
+           std::ostringstream os;
            os << *$self;
            return os.str();
          }

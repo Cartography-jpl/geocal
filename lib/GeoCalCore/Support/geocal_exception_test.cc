@@ -64,6 +64,19 @@ BOOST_AUTO_TEST_CASE(copy_and_print)
   BOOST_CHECK(os.str().find("Backtrace:") != std::string::npos);
 }
 
+BOOST_AUTO_TEST_CASE(short_message)
+{
+  // The message stream used to be seeded with "blah" and written over,
+  // so messages shorter than 4 characters kept the tail ("Alah").
+  BOOST_CHECK_EQUAL(std::string(Exception("A").what()), "A");
+  Exception e("A");
+  e << "b";
+  BOOST_CHECK_EQUAL(std::string(e.what()), "Ab");
+  Exception e2(e);
+  e2 << "c";
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "Abc");
+}
+
 BOOST_AUTO_TEST_CASE(derived_exceptions)
 {
   // All of the derived classes are Exceptions, so they can be caught as

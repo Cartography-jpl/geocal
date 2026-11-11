@@ -5775,9 +5775,7 @@ SWIGINTERN boost::math::quaternion< GeoCal::AutoDerivative< double > > boost_mat
 	   return GeoCal::matrix_to_quaternion(Mat);
 	 }
 SWIGINTERN std::string boost_math_quaternion_Sl_GeoCal_AutoDerivative_Sl_double_Sg__Sg__print_to_string(boost::math::quaternion< GeoCal::AutoDerivative< double > > const *self){ 
-           std::string buf("blah");
-           buf.reserve(1000);
-           std::ostringstream os(buf);
+           std::ostringstream os;
            os << *self;
            return os.str();
          }

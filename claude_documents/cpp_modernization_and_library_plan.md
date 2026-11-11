@@ -1341,6 +1341,12 @@ in short:
      `generic_object_map/write_full_disk` and `write_unopenable_file`
      (C++), `serialize_write_error_test.py` (each case in a subprocess with
      a timeout; all 10 failed before, the `.gz` ones by hanging).
+   * *The `"blah"` seed* (2026-11-10): plain `std::ostringstream` in
+     `printable.h`, `geocal_exception.h`, `lib/Msp/msp.h` and
+     `lib/swig_quaternion.i`. geocal's `Exception` copy constructor already
+     moved to the end (`seekp`); `msp.h`'s didn't, and now streams the
+     message in. Tests: `printable/short_output`,
+     `geocal_exception/short_message`.
 
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives

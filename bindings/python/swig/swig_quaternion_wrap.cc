@@ -4233,9 +4233,7 @@ SWIGINTERN boost::math::quaternion< double > boost_math_quaternion_Sl_double_Sg_
 	   return GeoCal::matrix_to_quaternion(Mat);
 	 }
 SWIGINTERN std::string boost_math_quaternion_Sl_double_Sg__print_to_string(boost::math::quaternion< double > const *self){ 
-           std::string buf("blah");
-           buf.reserve(1000);
-           std::ostringstream os(buf);
+           std::ostringstream os;
            os << *self;
            return os.str();
          }

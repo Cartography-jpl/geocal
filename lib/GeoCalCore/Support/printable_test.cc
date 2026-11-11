@@ -19,4 +19,17 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(t.print_to_string(), "Test");
 }
 
+class Short : public Printable<Short> {
+public:
+  void print(std::ostream& Os) const { Os << "A"; }
+};
+
+BOOST_AUTO_TEST_CASE(short_output)
+{
+  // print_to_string used to seed its stream with "blah" and write over
+  // it, so output shorter than 4 characters kept the tail ("Alah").
+  Short t;
+  BOOST_CHECK_EQUAL(t.print_to_string(), "A");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -200,6 +200,8 @@ replaced it long ago.
   a directory that doesn't exist) or a write fails (e.g. a full disk). These
   used to "succeed" without writing the file, or for `.gz` files hang at
   100% CPU.
+- Printing an object (`str()`, `print_to_string`) and exception messages
+  shorter than 4 characters came out wrong (`"A"` printed as `"Alah"`).
 - `.json` shelves (`write_shelve`/`read_shelve` with jsonpickle) keep
   dictionary keys that aren't strings (`{3: "x"}` used to read back as
   `{"3": "x"}`). Existing `.json` files still read.

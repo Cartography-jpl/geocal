@@ -20,15 +20,15 @@ public:
       parameter_size_(P.parameter_size_)
   {
   }
-  PiecewiseLinear() {}
-  virtual ~PiecewiseLinear() {}
+  PiecewiseLinear() = default;
+  ~PiecewiseLinear() override = default;
   double value(const Time& x) const;
   AutoDerivative<double>
   value_with_derivative(const TimeWithDerivative& X) const;
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
   virtual void print(std::ostream& Os) const;
-  virtual blitz::Array<bool, 1> parameter_mask() const { return pm_; }
+  blitz::Array<bool, 1> parameter_mask() const override { return pm_; }
   virtual void parameter_mask(const blitz::Array<bool, 1>& Pm);
 private:
   blitz::Array<Time, 1> x_;

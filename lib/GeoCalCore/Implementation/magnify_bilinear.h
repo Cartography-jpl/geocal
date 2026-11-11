@@ -11,8 +11,8 @@ class MagnifyBilinear : public CalcRaster {
 public:
   MagnifyBilinear(const boost::shared_ptr<RasterImage>& Data, int Magfactor,
                   int Number_tile = 4);
-  virtual ~MagnifyBilinear() {}
-  virtual void print(std::ostream& Os) const
+  ~MagnifyBilinear() override = default;
+  void print(std::ostream& Os) const override
   {
     Os << "MagnifyBilinear\n"
        << "  magfactor: " << magfactor << "\n"
@@ -25,7 +25,7 @@ public:
   }
   int magnification_factor() const { return magfactor; }
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
+  void calc(int Lstart, int Sstart) const override;
 private:
   boost::shared_ptr<RasterImage> raw_data;
   int magfactor;
@@ -54,11 +54,10 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~MagnifyBilinearImageGroundConnection() {}
+  ~MagnifyBilinearImageGroundConnection() override = default;
 
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) / magfactor_ - 0.5,
                         (Ic.sample + 0.5) / magfactor_ - 0.5);
@@ -69,22 +68,23 @@ public:
   /// Return ground coordinate that goes with a particular image coordinate.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) / magfactor_ - 0.5,
                         (Ic.sample + 0.5) / magfactor_ - 0.5);
     return ig_->ground_coordinate_dem(ic2, D);
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) / magfactor_ - 0.5,
                         (Ic.sample + 0.5) / magfactor_ - 0.5);
     return ig_->ground_coordinate_approx_height(ic2, H);
   }
-  virtual int number_line() const { return ig_->number_line() * magfactor_; }
-  virtual int number_sample() const
+  int number_line() const override { return ig_->number_line() * magfactor_; }
+  int number_sample() const override
   {
     return ig_->number_sample() * magfactor_;
   }
@@ -93,16 +93,16 @@ public:
   /// Return image coordinate that goes with a particular GroundCoordinate.
   //-----------------------------------------------------------------------
 
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     ImageCoordinate ic = ig_->image_coordinate(Gc);
     ic.line = (ic.line + 0.5) * magfactor_ - 0.5;
     ic.sample = (ic.sample + 0.5) * magfactor_ - 0.5;
     return ic;
   }
-  virtual void image_coordinate_with_status(const GroundCoordinate& Gc,
-                                            ImageCoordinate& Res,
-                                            bool& Success) const
+  void image_coordinate_with_status(const GroundCoordinate& Gc,
+                                    ImageCoordinate& Res,
+                                    bool& Success) const override
   {
     ig_->image_coordinate_with_status(Gc, Res, Success);
     if(Success) {
@@ -111,39 +111,42 @@ public:
     }
   }
 
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_cf(const CartesianFixed& Gc) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_cf(const CartesianFixed& Gc) const override
   {
     blitz::Array<double, 2> res = ig_->image_coordinate_jac_cf(Gc);
     res *= magfactor_;
     return res;
   }
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& Gc) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& Gc) const override
   {
     blitz::Array<double, 2> res = ig_->image_coordinate_jac_parm(Gc);
     res *= magfactor_;
     return res;
   }
 
-  virtual blitz::Array<double, 1> parameter() const { return ig_->parameter(); }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  blitz::Array<double, 1> parameter() const override
+  {
+    return ig_->parameter();
+  }
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     ig_->parameter(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return ig_->parameter_with_derivative();
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     return ig_->parameter_with_derivative(Parm);
   }
-  virtual std::vector<std::string> parameter_name() const
+  std::vector<std::string> parameter_name() const override
   {
     return ig_->parameter_name();
   }
-  virtual blitz::Array<bool, 1> parameter_mask() const
+  blitz::Array<bool, 1> parameter_mask() const override
   {
     return ig_->parameter_mask();
   }
@@ -152,7 +155,7 @@ public:
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "MagnifyBilinearImageGroundConnection\n"
        << "  Magnification factor: " << magfactor_ << "\n"

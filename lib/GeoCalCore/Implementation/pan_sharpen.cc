@@ -236,7 +236,7 @@ void PanSharpen::initialize(
   // Calculate statistics on PS^2 and I^2 as described in the paper.
   //-----------------------------------------------------------------------
 
-  RasterImageMultiBand* mul_stat = 0;
+  RasterImageMultiBand* mul_stat = nullptr;
   if(Log_progress)
     std::cout << "Calculating statistics on multispectral image:\n";
   mul_stat = mulsub.get();
@@ -250,7 +250,7 @@ void PanSharpen::initialize(
         isq_stat += isq(j, k);
       }
   }
-  RasterImage* pan_stat = 0;
+  RasterImage* pan_stat = nullptr;
   if(Log_progress)
     std::cout << "Calculating statistics on pan image:\n";
   pan_stat = pansub.get();

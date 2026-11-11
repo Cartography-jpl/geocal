@@ -97,7 +97,7 @@ public:
     rpc.sample_denominator = t4;
     gp = Geodetic(35.8750924856, 44.8388258608, 1017);
   }
-  virtual ~RpcFixture() {}
+  ~RpcFixture() override = default;
   /// Reasonable RPC
   Rpc rpc;
   /// Point in the area covered by the RPC

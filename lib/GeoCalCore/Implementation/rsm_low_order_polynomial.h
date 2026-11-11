@@ -27,7 +27,7 @@ public:
       ignore_igc_error_in_fit_(Ignore_igc_error_in_fit)
   {
   }
-  virtual ~RsmLowOrderPolynomial() {}
+  ~RsmLowOrderPolynomial() override = default;
 
   //-----------------------------------------------------------------------
   /// Return approximate image coordinates for given X, Y, and Z.

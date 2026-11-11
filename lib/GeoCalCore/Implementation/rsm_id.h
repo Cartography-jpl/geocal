@@ -59,7 +59,7 @@ public:
   }
   virtual void print(std::ostream& Os) const;
 protected:
-  RsmIdTiming() {}
+  RsmIdTiming() = default;
 private:
   int number_row_acquired_simultaneously_, number_col_acquired_simultaneously_;
   double time_between_adjacent_row_group_, time_between_adjacent_col_group_;
@@ -81,7 +81,7 @@ public:
       max_sample_(-1)
   {
   }
-  virtual ~RsmId() {}
+  ~RsmId() override = default;
 
   const boost::shared_ptr<CoordinateConverter>& coordinate_converter() const
   {
@@ -245,7 +245,7 @@ public:
   static boost::shared_ptr<RsmId> read_tre_string(const std::string& Tre_in);
   virtual void print(std::ostream& Os) const;
 protected:
-  RsmId() {}
+  RsmId() = default;
 private:
   boost::shared_ptr<CoordinateConverter> cconv;
   std::string image_identifier_, rsm_support_data_edition_,

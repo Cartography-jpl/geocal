@@ -18,7 +18,7 @@ class RasterSubSample : public RasterImageVariable {
 public:
   RasterSubSample(const boost::shared_ptr<RasterImage>& Data,
                   int Number_line_per_pixel, int Number_sample_per_pixel);
-  virtual ~RasterSubSample() {}
+  ~RasterSubSample() override = default;
 
   //-----------------------------------------------------------------------
   /// High resolution image that this object is based on.
@@ -53,22 +53,22 @@ public:
   /// Return pixel value at given line and sample.
   //-----------------------------------------------------------------------
 
-  virtual int unchecked_read(int Line, int Sample) const
+  int unchecked_read(int Line, int Sample) const override
   {
     return data_->unchecked_read(Line * number_line_per_pixel(),
                                  Sample * number_sample_per_pixel());
   }
-  virtual double unchecked_read_double(int Line, int Sample) const
+  double unchecked_read_double(int Line, int Sample) const override
   {
     return data_->unchecked_read_double(Line * number_line_per_pixel(),
                                         Sample * number_sample_per_pixel());
   }
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const;
-  virtual void unchecked_write(int Line, int Sample, int Val);
-  virtual void unchecked_write(int Line, int Sample, double Val);
-  virtual bool copy_needs_double() const { return data_->copy_needs_double(); }
-  virtual void print(std::ostream& Os) const;
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override;
+  void unchecked_write(int Line, int Sample, int Val) override;
+  void unchecked_write(int Line, int Sample, double Val) override;
+  bool copy_needs_double() const override { return data_->copy_needs_double(); }
+  void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<RasterImage> data_;
   int number_line_per_pixel_;

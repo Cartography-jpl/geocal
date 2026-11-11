@@ -15,17 +15,17 @@ namespace GeoCal {
 class QuickBirdTimeTable : public TimeTable {
 public:
   QuickBirdTimeTable(const std::string& Fname);
-  virtual ~QuickBirdTimeTable() {}
-  virtual ImageCoordinate image_coordinate(Time T,
-                                           const FrameCoordinate& F) const;
-  virtual ImageCoordinateWithDerivative image_coordinate_with_derivative(
+  ~QuickBirdTimeTable() override = default;
+  ImageCoordinate image_coordinate(Time T,
+                                   const FrameCoordinate& F) const override;
+  ImageCoordinateWithDerivative image_coordinate_with_derivative(
       const TimeWithDerivative& T,
-      const FrameCoordinateWithDerivative& F) const;
-  virtual void time(const ImageCoordinate& Ic, Time& T,
-                    FrameCoordinate& F) const;
-  virtual void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
-                                    TimeWithDerivative& T,
-                                    FrameCoordinateWithDerivative& F) const;
+      const FrameCoordinateWithDerivative& F) const override;
+  void time(const ImageCoordinate& Ic, Time& T,
+            FrameCoordinate& F) const override;
+  void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
+                            TimeWithDerivative& T,
+                            FrameCoordinateWithDerivative& F) const override;
 
   //-----------------------------------------------------------------------
   /// Underlying file name.
@@ -37,27 +37,27 @@ public:
   /// Minimum line table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual int min_line() const { return minl; }
+  int min_line() const override { return minl; }
 
   //-----------------------------------------------------------------------
   /// Maximum line table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual int max_line() const { return maxl; }
+  int max_line() const override { return maxl; }
 
   //-----------------------------------------------------------------------
   /// Minimum time table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual Time min_time() const { return mint; }
+  Time min_time() const override { return mint; }
 
   //-----------------------------------------------------------------------
   /// Maximum time table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual Time max_time() const { return maxt; }
+  Time max_time() const override { return maxt; }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   std::string fname;
   int minl;
@@ -65,7 +65,7 @@ private:
   Time mint;
   Time maxt;
   struct Interval {
-    Interval() {}
+    Interval() = default;
     Interval(Time Tstart, int Lstart, double Tspace)
       : tstart(Tstart), lstart(Lstart), tspace(Tspace)
     {

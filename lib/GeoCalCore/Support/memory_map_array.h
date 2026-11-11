@@ -49,7 +49,7 @@ public:
     // Extents ourself.
     //-----------------------------------------------------------------------
 
-    data_.reset(new boost::multi_array_ref<T, D>(0, Extents));
+    data_.reset(new boost::multi_array_ref<T, D>(nullptr, Extents));
 
     range_min_check(Offset, (offset_type)0);
 
@@ -97,8 +97,8 @@ public:
     int prot = PROT_READ;
     if(M == UPDATE || M == CREATE)
       prot |= PROT_WRITE;
-    data_void_ = mmap(0, sizeof(T) * data().num_elements() + offset_, prot,
-                      MAP_SHARED, fd_, 0);
+    data_void_ = mmap(nullptr, sizeof(T) * data().num_elements() + offset_,
+                      prot, MAP_SHARED, fd_, 0);
     if(data_void_ == MAP_FAILED) {
       Exception e("Mmap call failed.");
       e << " Error number: " << errno << "\n";

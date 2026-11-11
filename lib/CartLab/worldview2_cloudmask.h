@@ -26,10 +26,10 @@ public:
   WorldView2CloudMask(const RasterImageMultiBand& Mul_spec_data,
                       int Min_cloud_size, double Cloud_threshold,
                       double Shadow_threshold);
-  virtual ~WorldView2CloudMask() {}
+  ~WorldView2CloudMask() override = default;
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  WorldView2CloudMask() {};
+  void calc(int Lstart, int Sstart) const override;
+  WorldView2CloudMask() = default;
 private:
   boost::shared_ptr<RasterImage> cloud_data;
   GEOCAL_SERIALIZABLE();

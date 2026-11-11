@@ -72,8 +72,8 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
     look[i] =
         g1->convert_to_cf()->position[i] - g0->convert_to_cf()->position[i];
   double lnorm = sqrt(dot3(&look[0], &look[0]));
-  for(int c = 0; c < 4; ++c) {
-    LP lp(*igc, 5.0, -1, -1, choices[c]);
+  for(auto& choice : choices) {
+    LP lp(*igc, 5.0, -1, -1, choice);
     for(int i = 0; i < 3; ++i)
       for(int j = 0; j < 3; ++j)
         BOOST_CHECK_SMALL(

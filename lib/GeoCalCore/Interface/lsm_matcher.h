@@ -69,14 +69,13 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~LsmMatcher() {}
-  virtual void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
-                          const RasterImage& New, const ImageMask& New_mask,
-                          const ImageCoordinate& Ref_loc,
-                          const ImageCoordinate& New_guess,
-                          ImageCoordinate& New_res, double& Line_sigma,
-                          double& Sample_sigma, bool& Success,
-                          int* Diagnostic_code = 0) const;
+  ~LsmMatcher() override = default;
+  void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
+                  const RasterImage& New, const ImageMask& New_mask,
+                  const ImageCoordinate& Ref_loc,
+                  const ImageCoordinate& New_guess, ImageCoordinate& New_res,
+                  double& Line_sigma, double& Sample_sigma, bool& Success,
+                  int* Diagnostic_code = nullptr) const override;
 
   //-----------------------------------------------------------------------
   /// Number of lines in target and template.
@@ -134,7 +133,7 @@ public:
 
   double precision_min_rad_goal() const { return precision_min_rad_goal_; }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   int number_line_;
   int number_sample_;

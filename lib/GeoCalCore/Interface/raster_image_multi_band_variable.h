@@ -11,7 +11,7 @@ namespace GeoCal {
 
 class RasterImageMultiBandVariable : public RasterImageMultiBand {
 public:
-  RasterImageMultiBandVariable() {}
+  RasterImageMultiBandVariable() = default;
   RasterImageMultiBandVariable(
       const std::vector<boost::shared_ptr<RasterImage>>& Raster_image)
     : raster_image_(Raster_image)
@@ -21,24 +21,24 @@ public:
   {
     raster_image_.push_back(Ri);
   }
-  virtual ~RasterImageMultiBandVariable() {}
-  virtual int number_band() const { return (int)raster_image_.size(); }
-  virtual const RasterImage& raster_image(int band) const
+  ~RasterImageMultiBandVariable() override = default;
+  int number_band() const override { return (int)raster_image_.size(); }
+  const RasterImage& raster_image(int band) const override
   {
     range_check(band, 0, number_band());
     return *(raster_image_[band]);
   }
-  virtual RasterImage& raster_image(int band)
+  RasterImage& raster_image(int band) override
   {
     range_check(band, 0, number_band());
     return *(raster_image_[band]);
   }
-  virtual boost::shared_ptr<RasterImage> raster_image_ptr(int band) const
+  boost::shared_ptr<RasterImage> raster_image_ptr(int band) const override
   {
     range_check(band, 0, number_band());
     return raster_image_[band];
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "RasterImageMultiBandVariable";
   }

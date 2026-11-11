@@ -3,6 +3,7 @@
 #include <boost/filesystem.hpp>
 #include <boost/test/unit_test.hpp>
 #include <cstdlib>
+#include <ranges>
 #include <vector>
 using namespace GeoCal;
 namespace fs = boost::filesystem;
@@ -69,8 +70,8 @@ void GlobalFixture::isolate_test_case()
     tu = &but::framework::get(tu->p_parent_id, but::TUT_ANY);
   }
   fs::path dir = test_run_base();
-  for(auto i = names.rbegin(); i != names.rend(); ++i)
-    dir /= *i;
+  for(auto& name : std::views::reverse(names))
+    dir /= name;
   fs::remove_all(dir);
   fs::create_directories(dir / "test_out");
   dir_change_ = std::make_unique<DirChange>(dir.string());

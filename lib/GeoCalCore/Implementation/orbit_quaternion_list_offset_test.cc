@@ -90,8 +90,9 @@ public:
     orbit_data_map[t2] = null;
     initialize();
   }
-  virtual ~LazyAircraftList() {}
-  virtual boost::shared_ptr<QuaternionOrbitData> orbit_data_create(Time T) const
+  ~LazyAircraftList() override = default;
+  boost::shared_ptr<QuaternionOrbitData>
+  orbit_data_create(Time T) const override
   {
     return (fabs(T - od1->time()) < 1e-4) ? od1 : od2;
   }

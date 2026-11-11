@@ -27,7 +27,7 @@ public:
     initialize(D, M);
   }
 
-  virtual ~RasterImageTiledFile() {}
+  ~RasterImageTiledFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying data.
@@ -54,7 +54,7 @@ public:
   /// Return pixel value at given line and sample.
   //-----------------------------------------------------------------------
 
-  virtual int unchecked_read(int Line, int Sample) const
+  int unchecked_read(int Line, int Sample) const override
   {
     boost::array<index, 2> i = {{Line, Sample}};
     return data_->get_int(i);
@@ -64,7 +64,7 @@ public:
   /// Return pixel value at given line and sample.
   //-----------------------------------------------------------------------
 
-  virtual double unchecked_read_double(int Line, int Sample) const
+  double unchecked_read_double(int Line, int Sample) const override
   {
     boost::array<index, 2> i = {{Line, Sample}};
     return data_->get_double(i);
@@ -80,8 +80,8 @@ public:
   /// Return a subset of the image.
   //-----------------------------------------------------------------------
 
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override
   {
     boost::array<index, 2> min_index = {{Lstart, Sstart}};
     boost::array<index, 2> max_index = {
@@ -89,8 +89,8 @@ public:
     data_->read_int(min_index, max_index, Res);
   }
 
-  virtual blitz::Array<double, 2>
-  read_double(int Lstart, int Sstart, int Number_line, int Number_sample) const
+  blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
+                                      int Number_sample) const override
   {
     boost::array<index, 2> min_index = {{Lstart, Sstart}};
     boost::array<index, 2> max_index = {
@@ -104,13 +104,13 @@ public:
   /// Write the pixel value to the given location.
   //-----------------------------------------------------------------------
 
-  virtual void unchecked_write(int Line, int Sample, int Val)
+  void unchecked_write(int Line, int Sample, int Val) override
   {
     boost::array<index, 2> i = {{Line, Sample}};
     data_->write_int(i, Val);
   }
 
-  virtual void unchecked_write(int Line, int Sample, double Val)
+  void unchecked_write(int Line, int Sample, double Val) override
   {
     boost::array<index, 2> i = {{Line, Sample}};
     data_->write_double(i, Val);
@@ -120,8 +120,8 @@ public:
   /// Write a subset of the image.
   //-----------------------------------------------------------------------
 
-  virtual void write_ptr(int Lstart, int Sstart, int Number_line,
-                         int Number_sample, const int* V)
+  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                 const int* V) override
   {
     boost::array<index, 2> min_index = {{Lstart, Sstart}};
     boost::array<index, 2> max_index = {
@@ -129,8 +129,8 @@ public:
     data_->write_int_arr(min_index, max_index, V);
   }
 
-  virtual void write_ptr(int Lstart, int Sstart, int Number_line,
-                         int Number_sample, const double* V)
+  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                 const double* V) override
   {
     boost::array<index, 2> min_index = {{Lstart, Sstart}};
     boost::array<index, 2> max_index = {
@@ -162,7 +162,7 @@ protected:
   /// finishing their constructor.
   //-----------------------------------------------------------------------
 
-  RasterImageTiledFile() {}
+  RasterImageTiledFile() = default;
 
   //-----------------------------------------------------------------------
   /// Initialize class.

@@ -23,7 +23,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
     // with ERDAS support in GDAL
     boost::shared_ptr<GDALDataset> gd(
         driver->Create(fname.c_str(), mi.number_x_pixel(), mi.number_y_pixel(),
-                       1, GDT_Byte, 0));
+                       1, GDT_Byte, nullptr));
     ImagePointDisplay id(gd);
     id.set_map_info(mi);
     for(int i = 1; i <= 16; ++i)
@@ -164,7 +164,7 @@ BOOST_AUTO_TEST_CASE(color_table, *boost::unit_test::expected_failures(1))
   const GDALColorTable* ct = id.raster_band().GetColorTable();
   // BOOST_CHECK, not BOOST_REQUIRE: Boost counts a test case that aborts
   // as failed, even with expected_failures.
-  BOOST_CHECK(ct != 0);
+  BOOST_CHECK(ct != nullptr);
   if(ct)
     BOOST_CHECK_EQUAL(ct->GetColorEntry(1)->c3, 255);
 }

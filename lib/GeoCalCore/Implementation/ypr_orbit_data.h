@@ -78,9 +78,9 @@ public:
   //-----------------------------------------------------------------------
   /// Destructor
   //-----------------------------------------------------------------------
-  virtual ~YprOrbitData() {}
+  ~YprOrbitData() override = default;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// First Euler angle in degrees (depends on euler_order)
@@ -126,7 +126,7 @@ public:
   boost::math::quaternion<double> orbital_to_ci() const;
 
 protected:
-  YprOrbitData() {}
+  YprOrbitData() = default;
 
   void initialize_from_ypr(const Time& Tm,
                            const boost::shared_ptr<CartesianFixed>& pos_cf,

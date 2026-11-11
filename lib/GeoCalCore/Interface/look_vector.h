@@ -17,7 +17,7 @@ class Time;
 
 template<class T> class LookVector : public Printable<LookVector<T>> {
 public:
-  virtual ~LookVector() {}
+  ~LookVector() override = default;
 
   //-----------------------------------------------------------------------
   /// Look vector. This should be in meters. This gives both a direction
@@ -78,7 +78,7 @@ protected:
   /// Default constructor, protected so we can only make by derived classes.
   //-----------------------------------------------------------------------
 
-  LookVector() {}
+  LookVector() = default;
 
   LookVector(const boost::array<T, 3>& Lv) { look_vector = Lv; }
 
@@ -119,7 +119,7 @@ public:
   /// Default constructor. Does not initialize look_vector.
   //-----------------------------------------------------------------------
 
-  ScLookVector() {}
+  ScLookVector() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -140,8 +140,8 @@ public:
   {
   }
 
-  virtual ~ScLookVector() {}
-  virtual void print(std::ostream& Os) const;
+  ~ScLookVector() override = default;
+  void print(std::ostream& Os) const override;
 
   void field_angle(double& Fa_x_deg, double& Fa_y_deg) const;
   static ScLookVector create_from_field_angle(double Fa_x_deg, double Fa_y_deg);
@@ -161,7 +161,7 @@ public:
   /// Default constructor. Does not initialize look_vector.
   //-----------------------------------------------------------------------
 
-  ScLookVectorWithDerivative() {}
+  ScLookVectorWithDerivative() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -198,8 +198,8 @@ public:
   {
   }
 
-  virtual ~ScLookVectorWithDerivative() {}
-  virtual void print(std::ostream& Os) const;
+  ~ScLookVectorWithDerivative() override = default;
+  void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -214,7 +214,7 @@ public:
   /// Default constructor. Does not initialize look_vector.
   //-----------------------------------------------------------------------
 
-  CartesianInertialLookVector() {}
+  CartesianInertialLookVector() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -242,8 +242,8 @@ public:
   {
   }
 
-  virtual ~CartesianInertialLookVector() {}
-  virtual void print(std::ostream& Os) const;
+  ~CartesianInertialLookVector() override = default;
+  void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -259,7 +259,7 @@ public:
   /// Default constructor. Does not initialize look_vector.
   //-----------------------------------------------------------------------
 
-  CartesianInertialLookVectorWithDerivative() {}
+  CartesianInertialLookVectorWithDerivative() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -291,8 +291,8 @@ public:
   {
   }
 
-  virtual ~CartesianInertialLookVectorWithDerivative() {}
-  virtual void print(std::ostream& Os) const;
+  ~CartesianInertialLookVectorWithDerivative() override = default;
+  void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -307,7 +307,7 @@ public:
   /// Default constructor. Does not initialize look_vector.
   //-----------------------------------------------------------------------
 
-  CartesianFixedLookVector() {}
+  CartesianFixedLookVector() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -338,8 +338,8 @@ public:
   CartesianFixedLookVector(const GroundCoordinate& From,
                            const GroundCoordinate& To);
 
-  virtual ~CartesianFixedLookVector() {}
-  virtual void print(std::ostream& Os) const;
+  ~CartesianFixedLookVector() override = default;
+  void print(std::ostream& Os) const override;
 
   static CartesianFixedLookVector solar_look_vector(const Time& T);
   static CartesianFixedLookVector body_look_vector(int Body_id, const Time& T);
@@ -358,7 +358,7 @@ public:
   /// Default constructor. Does not initialize look_vector.
   //-----------------------------------------------------------------------
 
-  CartesianFixedLookVectorWithDerivative() {}
+  CartesianFixedLookVectorWithDerivative() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -390,8 +390,8 @@ public:
     : LookVector<AutoDerivative<double>>(V)
   {
   }
-  virtual ~CartesianFixedLookVectorWithDerivative() {}
-  virtual void print(std::ostream& Os) const;
+  ~CartesianFixedLookVectorWithDerivative() override = default;
+  void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -435,7 +435,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  LnLookVector() {}
+  LnLookVector() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -457,8 +457,8 @@ public:
   {
   }
 
-  virtual ~LnLookVector() {}
-  virtual void print(std::ostream& Os) const;
+  ~LnLookVector() override = default;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Return view zenith angle in degrees.
@@ -541,7 +541,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  LnLookVectorWithDerivative() {}
+  LnLookVectorWithDerivative() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -573,8 +573,8 @@ public:
   {
   }
 
-  virtual ~LnLookVectorWithDerivative() {}
-  virtual void print(std::ostream& Os) const;
+  ~LnLookVectorWithDerivative() override = default;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Return view zenith angle in degrees.
@@ -608,7 +608,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  DcsLookVector() {}
+  DcsLookVector() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -631,8 +631,8 @@ public:
   {
   }
 
-  virtual ~DcsLookVector() {}
-  virtual void print(std::ostream& Os) const;
+  ~DcsLookVector() override = default;
+  void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -648,7 +648,7 @@ public:
   /// Default constructor. Does not initialize look_vector.
   //-----------------------------------------------------------------------
 
-  DcsLookVectorWithDerivative() {}
+  DcsLookVectorWithDerivative() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -679,8 +679,8 @@ public:
   {
   }
 
-  virtual ~DcsLookVectorWithDerivative() {}
-  virtual void print(std::ostream& Os) const;
+  ~DcsLookVectorWithDerivative() override = default;
+  void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
 };

@@ -33,40 +33,37 @@ public:
 
 class SdpToolkitTimeInterface : public ToolkitTimeInterface {
 public:
-  virtual ~SdpToolkitTimeInterface() {}
-  virtual Time parse_time(const std::string Time_string) const;
-  virtual std::string to_string(const Time& T) const;
+  ~SdpToolkitTimeInterface() override = default;
+  Time parse_time(const std::string Time_string) const override;
+  std::string to_string(const Time& T) const override;
 };
 
 class SdpToolkitCoordinateInterface : public ToolkitCoordinateInterface {
 public:
-  virtual ~SdpToolkitCoordinateInterface() {}
-  virtual void to_inertial(int Body_id, const Time& T,
-                           const CartesianFixed& From, CartesianInertial& To);
-  virtual void to_inertial(int Body_id, const Time& T,
-                           const CartesianFixed& From,
-                           const boost::array<double, 3>& Vel_cf,
-                           CartesianInertial& To,
-                           boost::array<double, 3>& Vel_ci);
-  virtual void to_fixed(int Body_id, const Time& T, double Ci_to_cf[3][3]);
-  virtual void to_fixed_with_vel(int Body_id, const Time& T,
-                                 double Ci_to_cf[6][6]);
-  virtual void to_inertial_with_vel(int Body_id, const Time& T,
-                                    double Cf_to_ci[6][6]);
-  virtual void to_fixed(int Body_id, const Time& T,
-                        const CartesianInertial& From, CartesianFixed& To);
-  virtual void to_fixed(int Body_id, const Time& T,
-                        const CartesianInertial& From,
-                        const boost::array<double, 3>& Vel_ci,
-                        CartesianFixed& To, boost::array<double, 3>& Vel_cf);
-  virtual void sub_solar_point(int Body_id, const Time& T, CartesianFixed& P);
-  virtual double solar_distance(int Body_id, const Time& T);
-  virtual void sub_body_point(int Body_id, int Body2_id, const Time& T,
-                              CartesianFixed& P)
+  ~SdpToolkitCoordinateInterface() override = default;
+  void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
+                   CartesianInertial& To) override;
+  void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
+                   const boost::array<double, 3>& Vel_cf, CartesianInertial& To,
+                   boost::array<double, 3>& Vel_ci) override;
+  void to_fixed(int Body_id, const Time& T, double Ci_to_cf[3][3]) override;
+  void to_fixed_with_vel(int Body_id, const Time& T,
+                         double Ci_to_cf[6][6]) override;
+  void to_inertial_with_vel(int Body_id, const Time& T,
+                            double Cf_to_ci[6][6]) override;
+  void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,
+                CartesianFixed& To) override;
+  void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,
+                const boost::array<double, 3>& Vel_ci, CartesianFixed& To,
+                boost::array<double, 3>& Vel_cf) override;
+  void sub_solar_point(int Body_id, const Time& T, CartesianFixed& P) override;
+  double solar_distance(int Body_id, const Time& T) override;
+  void sub_body_point(int Body_id, int Body2_id, const Time& T,
+                      CartesianFixed& P) override
   {
     throw Exception("Not implemented");
   }
-  virtual double body_distance(int Body_id, int Body2_id, const Time& T)
+  double body_distance(int Body_id, int Body2_id, const Time& T) override
   {
     throw Exception("Not implemented");
   }

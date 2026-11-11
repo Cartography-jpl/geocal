@@ -58,7 +58,7 @@ public:
   ScopedElevRoot()
   {
     const char* old = getenv("ELEV_ROOT");
-    had_old = (old != 0);
+    had_old = (old != nullptr);
     if(old)
       old_value = old;
     setenv("ELEV_ROOT", (serialize_test_data_dir() + "srtm_synthetic").c_str(),

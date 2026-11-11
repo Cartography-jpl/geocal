@@ -24,7 +24,7 @@ namespace GeoCal {
 class MspiParaxialTransform : public Printable<MspiParaxialTransform> {
 public:
   MspiParaxialTransform(const std::string& File_name);
-  virtual ~MspiParaxialTransform() {}
+  ~MspiParaxialTransform() override = default;
   void paraxial_to_real(int Row_number, double Paraxial_x, double Paraxial_y,
                         double& Real_x, double& Real_y) const;
   void paraxial_to_real(int Row_number,
@@ -71,7 +71,7 @@ private:
   blitz::Array<double, 2> a_, b_, c_, d_;
   std::vector<double> y0_; // Y coordinate of principal point for each row
   int paraxial_y_mode_;
-  MspiParaxialTransform() {}
+  MspiParaxialTransform() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

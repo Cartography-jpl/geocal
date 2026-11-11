@@ -98,9 +98,9 @@ void MspiCamera::read_config_file(const std::string& File_name,
   if(camera_mode == 1) {
     std::vector<double> tmp =
         config.value<std::vector<double>>("line_pitch_per_band");
-    for(size_t i = 0; i < tmp.size(); i++) {
+    for(double& i : tmp) {
       line_pitch_per_band_.emplace_back(
-          tmp[i]); // translate double to AutoDerivative<double>
+          i); // translate double to AutoDerivative<double>
     }
   } else {
     AutoDerivative<double> line_pitch = config.value<double>("line_pitch");

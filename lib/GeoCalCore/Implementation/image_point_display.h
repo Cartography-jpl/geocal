@@ -52,7 +52,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ImagePointDisplay() {}
+  ~ImagePointDisplay() override = default;
 
   void image_point(const ImageCoordinate& Ic, int Cindex);
 

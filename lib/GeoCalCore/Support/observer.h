@@ -29,7 +29,7 @@ template<class T> class Observable;
 template<class T> class Observer : public virtual GenericObject {
 public:
   Observer() { this_obj = to_ptr(*this); }
-  virtual ~Observer() {}
+  ~Observer() override = default;
 
   //-----------------------------------------------------------------------
   /// Not copyable or movable. this_obj points at this object, and the
@@ -103,7 +103,7 @@ private:
 template<class T> class Observable : public virtual GenericObject {
 public:
   Observable() = default;
-  virtual ~Observable() {}
+  ~Observable() override = default;
 
   //-----------------------------------------------------------------------
   /// Not copyable or movable. A copy would notify the observers of the

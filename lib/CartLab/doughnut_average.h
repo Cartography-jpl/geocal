@@ -34,7 +34,7 @@ public:
                   int Window_size = 11, int Doughnut_size = 5,
                   bool Allow_gore = true, int Number_tile_line = -1,
                   int Number_tile_sample = -1, int Number_tile = 4);
-  virtual ~DoughnutAverage() {}
+  ~DoughnutAverage() override = default;
 
   blitz::Array<double, 2> cvdnorm(int band, int Lstart, int Sstart,
                                   int Number_line, int Number_sample) const;
@@ -67,10 +67,10 @@ public:
   {
     return rimg;
   }
-  virtual void print(std::ostream& Os) const { Os << "DoughnutAverage"; }
+  void print(std::ostream& Os) const override { Os << "DoughnutAverage"; }
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  DoughnutAverage() {}
+  void calc(int Lstart, int Sstart) const override;
+  DoughnutAverage() = default;
 private:
   boost::shared_ptr<RasterImageMultiBand> rimg;
   // This is the window and dougnut half size (it turns out this is a
@@ -94,16 +94,19 @@ public:
     : CalcRaster(Davg->raster_image(0)), davg_(Davg), band_(Band)
   {
   }
-  virtual ~RasterImageWrapCvdNorm() {};
+  ~RasterImageWrapCvdNorm() override = default;
   int band() const { return band_; }
   const boost::shared_ptr<DoughnutAverage>& davg() const { return davg_; }
-  virtual void print(std::ostream& Os) const { Os << "RasterImageWrapCvdNorm"; }
+  void print(std::ostream& Os) const override
+  {
+    Os << "RasterImageWrapCvdNorm";
+  }
 protected:
-  virtual void calc(int Lstart, int Sstart) const
+  void calc(int Lstart, int Sstart) const override
   {
     data = davg_->cvdnorm(band_, Lstart, Sstart, data.rows(), data.cols());
   }
-  RasterImageWrapCvdNorm() {}
+  RasterImageWrapCvdNorm() = default;
 private:
   boost::shared_ptr<DoughnutAverage> davg_;
   int band_;
@@ -116,15 +119,15 @@ public:
     : CalcRaster(Davg->raster_image(0)), davg_(Davg)
   {
   }
-  virtual ~RasterImageWrapPandif() {};
+  ~RasterImageWrapPandif() override = default;
   const boost::shared_ptr<DoughnutAverage>& davg() const { return davg_; }
-  virtual void print(std::ostream& Os) const { Os << "RasterImageWrapPandif"; }
+  void print(std::ostream& Os) const override { Os << "RasterImageWrapPandif"; }
 protected:
-  virtual void calc(int Lstart, int Sstart) const
+  void calc(int Lstart, int Sstart) const override
   {
     data = davg_->pandif(Lstart, Sstart, data.rows(), data.cols());
   }
-  RasterImageWrapPandif() {}
+  RasterImageWrapPandif() = default;
 private:
   boost::shared_ptr<DoughnutAverage> davg_;
   GEOCAL_SERIALIZABLE();

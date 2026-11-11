@@ -13,8 +13,8 @@ public:
   AirMspiTimeTable(const std::string& L1b1_file_name,
                    const std::string& Swath_to_use = "660-I",
                    int Min_l1b1_line = 0, int Max_l1b1_line = -1);
-  virtual ~AirMspiTimeTable() {}
-  virtual void print(std::ostream& Os) const;
+  ~AirMspiTimeTable() override = default;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// The file name we are using.
@@ -39,7 +39,7 @@ public:
 private:
   boost::shared_ptr<AirMspiL1b1File> l1b1_file_;
   void read_data();
-  AirMspiTimeTable() {}
+  AirMspiTimeTable() = default;
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

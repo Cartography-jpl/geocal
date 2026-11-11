@@ -5,8 +5,8 @@
 namespace GeoCal {
 class Refraction : public Printable<Refraction> {
 public:
-  Refraction() {}
-  virtual ~Refraction() {}
+  Refraction() = default;
+  ~Refraction() override = default;
 
   //-----------------------------------------------------------------------
   /// Apply a refraction correction, taking a ground coordinate w/o

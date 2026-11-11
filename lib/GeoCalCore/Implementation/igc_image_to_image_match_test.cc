@@ -13,11 +13,11 @@ namespace {
 class RectMask : public ImageMask {
 public:
   RectMask(int L0, int S0, int L1, int S1) : l0(L0), s0(S0), l1(L1), s1(S1) {}
-  virtual bool mask(int Line, int Sample) const
+  bool mask(int Line, int Sample) const override
   {
     return Line >= l0 && Line < l1 && Sample >= s0 && Sample < s1;
   }
-  virtual void print(std::ostream& Os) const { Os << "RectMask"; }
+  void print(std::ostream& Os) const override { Os << "RectMask"; }
 private:
   int l0, s0, l1, s1;
 };
@@ -30,7 +30,7 @@ public:
     : RpcImageGroundConnection(R, D, I)
   {
   }
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     throw ImageGroundConnectionFailed();
   }

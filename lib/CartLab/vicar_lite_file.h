@@ -70,7 +70,7 @@ public:
   }
   VicarLiteFile(const std::string& Fname, int Number_line, int Number_sample,
                 const std::string& Type = "BYTE");
-  virtual ~VicarLiteFile() {}
+  ~VicarLiteFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Access type of file.
@@ -252,7 +252,7 @@ protected:
   template<class C, bool Swap_needed>
   void from_double(const double&, char* c) const;
 protected:
-  VicarLiteFile() {}
+  VicarLiteFile() = default;
 private:
   access_type access_;
   bool is_compressed_;
@@ -928,7 +928,7 @@ public:
       rsm_ = f_->rsm();
     map_info_.reset(new MapInfo(Mi));
   }
-  virtual ~VicarLiteRasterImage() {}
+  ~VicarLiteRasterImage() override = default;
 
   bool has_igc_glas_gfm() const { return f_->has_igc_glas_gfm(); }
   boost::shared_ptr<ImageGroundConnection> igc_glas_gfm() const
@@ -936,7 +936,7 @@ public:
     return f_->igc_glas_gfm();
   }
 
-  virtual bool copy_needs_double() const
+  bool copy_needs_double() const override
   {
     return (file().type() == VicarLiteFile::VICAR_FLOAT ||
             file().type() == VicarLiteFile::VICAR_DOUBLE);
@@ -967,11 +967,11 @@ public:
   /// Return pixel value at given line and sample.
   //-----------------------------------------------------------------------
 
-  virtual int unchecked_read(int Line, int Sample) const
+  int unchecked_read(int Line, int Sample) const override
   {
     return f_->read_int(band_, Line, Sample);
   }
-  virtual double unchecked_read_double(int Line, int Sample) const
+  double unchecked_read_double(int Line, int Sample) const override
   {
     return f_->read_double(band_, Line, Sample);
   }
@@ -980,14 +980,14 @@ public:
   /// Return a subset of the image.
   //-----------------------------------------------------------------------
 
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override
   {
     f_->read_int(band_, Lstart, Sstart, 1, Number_line, Number_sample, Res);
   }
 
-  virtual blitz::Array<double, 2>
-  read_double(int Lstart, int Sstart, int Number_line, int Number_sample) const
+  blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
+                                      int Number_sample) const override
   {
     blitz::Array<double, 2> res(Number_line, Number_sample);
     f_->read_double(band_, Lstart, Sstart, 1, Number_line, Number_sample,
@@ -999,11 +999,11 @@ public:
   /// Write the pixel value to the given location.
   //-----------------------------------------------------------------------
 
-  virtual void unchecked_write(int Line, int Sample, int Val)
+  void unchecked_write(int Line, int Sample, int Val) override
   {
     f_->write_int(band_, Line, Sample, Val);
   }
-  virtual void unchecked_write(int Line, int Sample, double Val)
+  void unchecked_write(int Line, int Sample, double Val) override
   {
     f_->write_double(band_, Line, Sample, Val);
   }
@@ -1020,7 +1020,7 @@ public:
   //-----------------------------------------------------------------------
   int band_id() const { return band_ + 1; }
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     OstreamPad opad(Os, "    ");
     Os << "VicarLiteRasterImage:\n"
@@ -1058,7 +1058,7 @@ public:
       Os << "None\n";
   }
 protected:
-  VicarLiteRasterImage() {}
+  VicarLiteRasterImage() = default;
 private:
   void initialize()
   {
@@ -1109,7 +1109,7 @@ public:
     initialize(D, f_->map_info(), Outside_dem_is_error);
     range_check(band_, 0, f_->number_band());
   }
-  virtual ~VicarLiteDem() {}
+  ~VicarLiteDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying file.
@@ -1129,7 +1129,7 @@ public:
   /// Return height in meters relative to datum().
   //-----------------------------------------------------------------------
 
-  virtual double elevation(int Y_index, int X_index) const
+  double elevation(int Y_index, int X_index) const override
   {
     return f_->read_double(band_, Y_index, X_index);
   }
@@ -1138,7 +1138,7 @@ public:
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     OstreamPad opad(Os, "    ");
     Os << "Vicar Lite Dem:\n"
@@ -1158,7 +1158,7 @@ public:
   //-----------------------------------------------------------------------
   int band() const { return band_ + 1; }
 protected:
-  VicarLiteDem() {}
+  VicarLiteDem() = default;
 private:
   int band_;
   boost::shared_ptr<VicarLiteFile> f_;

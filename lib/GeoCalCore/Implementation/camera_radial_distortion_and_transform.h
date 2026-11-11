@@ -28,7 +28,7 @@ public:
       tinv_m_(Tinv_m.copy())
   {
   }
-  virtual ~CameraRadialDistortionAndTransform() {}
+  ~CameraRadialDistortionAndTransform() override = default;
 
   int bin_mode() const { return bin_mode_; }
   void bin_mode(int V) { bin_mode_ = V; }
@@ -51,19 +51,19 @@ public:
   const blitz::Array<double, 2>& tinv_m() const { return tinv_m_; }
   void tinv_m(const blitz::Array<double, 2>& V) { tinv_m_ = V; }
 
-  virtual void print(std::ostream& Os) const;
-  virtual FrameCoordinate focal_plane_to_fc(int Band, double Xfp,
-                                            double Yfp) const;
-  virtual FrameCoordinateWithDerivative
+  void print(std::ostream& Os) const override;
+  FrameCoordinate focal_plane_to_fc(int Band, double Xfp,
+                                    double Yfp) const override;
+  FrameCoordinateWithDerivative
   focal_plane_to_fc(int Band, const AutoDerivative<double>& Xfp,
-                    const AutoDerivative<double>& Yfp) const;
-  virtual void fc_to_focal_plane(const FrameCoordinate& Fc, int Band,
-                                 double& Xfp, double& Yfp) const;
-  virtual void fc_to_focal_plane(const FrameCoordinateWithDerivative& Fc,
-                                 int Band, AutoDerivative<double>& Xfp,
-                                 AutoDerivative<double>& Yfp) const;
+                    const AutoDerivative<double>& Yfp) const override;
+  void fc_to_focal_plane(const FrameCoordinate& Fc, int Band, double& Xfp,
+                         double& Yfp) const override;
+  void fc_to_focal_plane(const FrameCoordinateWithDerivative& Fc, int Band,
+                         AutoDerivative<double>& Xfp,
+                         AutoDerivative<double>& Yfp) const override;
 protected:
-  CameraRadialDistortionAndTransform() {}
+  CameraRadialDistortionAndTransform() = default;
 private:
   int bin_mode_;
   blitz::Array<double, 1> ccd_off_, ccd_cen_, t_off_, tinv_off_;

@@ -59,7 +59,7 @@ public:
       boost::shared_ptr<OGRSpatialReference>& Cf);
   static void add_spatial_reference(const std::string& Name, int Naif_code,
                                     const std::string& Wkt_planet_centric);
-  virtual ~OgrWrapper();
+  ~OgrWrapper() override;
 
   //-----------------------------------------------------------------------
   /// Return underlying OGRSpatialReference.
@@ -127,7 +127,7 @@ public:
 
   int naif_code() const { return naif_code_; }
 protected:
-  OgrWrapper() {}
+  OgrWrapper() = default;
 private:
   void init(const boost::shared_ptr<OGRSpatialReference>& Ogr);
   void init(const std::string& Wkt, bool use_traditional_gis_order);
@@ -184,21 +184,21 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~OgrCoordinate() {}
+  ~OgrCoordinate() override = default;
 
-  virtual double latitude() const;
-  virtual double longitude() const;
-  virtual double height_reference_surface() const;
-  virtual void lat_lon_height(double& Latitude, double& Longitude,
-                              double& Height_reference_surface) const;
+  double latitude() const override;
+  double longitude() const override;
+  double height_reference_surface() const override;
+  void lat_lon_height(double& Latitude, double& Longitude,
+                      double& Height_reference_surface) const override;
   std::string to_proj4() const;
 
   //-----------------------------------------------------------------------
   /// Convert to CartesianFixed.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const;
-  virtual void print(std::ostream& Os) const;
+  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Underlying OgrWrapper
@@ -232,10 +232,10 @@ public:
 
   int utm_zone() const;
 
-  virtual int naif_code() const { return ogr_->naif_code(); }
+  int naif_code() const override { return ogr_->naif_code(); }
   static OgrCoordinate to_utm(const Geodetic& Gc, int zone = -999);
 protected:
-  OgrCoordinate() {}
+  OgrCoordinate() = default;
 private:
   boost::shared_ptr<OgrWrapper> ogr_;
   GEOCAL_SERIALIZABLE();
@@ -259,9 +259,9 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~OgrCoordinateConverter() {}
+  ~OgrCoordinateConverter() override = default;
 
-  virtual bool is_same(const CoordinateConverter& Conv) const;
+  bool is_same(const CoordinateConverter& Conv) const override;
 
   //-----------------------------------------------------------------------
   /// Underlying OgrWrapper
@@ -280,8 +280,8 @@ public:
   /// and Z are for the underlying OgrWrapper projection.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  convert_from_coordinate(double X, double Y, double Height = 0) const
+  boost::shared_ptr<GroundCoordinate>
+  convert_from_coordinate(double X, double Y, double Height = 0) const override
   {
     return boost::shared_ptr<GroundCoordinate>(
         new OgrCoordinate(ogr_, X, Y, Height));
@@ -292,8 +292,8 @@ public:
   /// Z are for the underlying OgrWrapper.
   //-----------------------------------------------------------------------
 
-  virtual void convert_to_coordinate(const GroundCoordinate& Gc, double& X,
-                                     double& Y, double& Height) const
+  void convert_to_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
+                             double& Height) const override
   {
     // Handle special case of GroundCoordinate already being in the
     // same coordinate system as ogr_. This is pretty common usage, so it is
@@ -310,8 +310,8 @@ public:
     Y = c.y;
     Height = c.z;
   }
-  virtual void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
-                                     double& Height) const
+  void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
+                             double& Height) const override
   {
     OgrCoordinate c(ogr_, Gc);
     X = c.x;
@@ -319,10 +319,10 @@ public:
     Height = c.z;
   }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   static boost::shared_ptr<OgrCoordinateConverter> utm_converter(int Zone);
 protected:
-  OgrCoordinateConverter() {}
+  OgrCoordinateConverter() = default;
 private:
   boost::shared_ptr<OgrWrapper> ogr_;
   GEOCAL_SERIALIZABLE();

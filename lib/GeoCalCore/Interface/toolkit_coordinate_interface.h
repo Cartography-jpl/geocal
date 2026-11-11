@@ -12,7 +12,7 @@ class Time;
 *******************************************************************/
 class ToolkitCoordinateInterface {
 public:
-  virtual ~ToolkitCoordinateInterface() {}
+  virtual ~ToolkitCoordinateInterface() = default;
 
   //-----------------------------------------------------------------------
   /// This converts from CartesianFixed to CartesianInertial for the

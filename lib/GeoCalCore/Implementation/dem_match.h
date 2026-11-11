@@ -38,7 +38,7 @@ public:
       ri(Ray_intersect), max_dist(Max_dist_good_point)
   {
   }
-  virtual ~DemMatch() {}
+  ~DemMatch() override = default;
   blitz::Array<double, 2> surface_point(int Lstart, int Sstart, int Lend,
                                         int Send, int Lstride = 1,
                                         int Sstride = 1,

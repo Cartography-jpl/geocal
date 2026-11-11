@@ -10,7 +10,7 @@ namespace GeoCal {
 class JiaSample : public Printable<JiaSample> {
 public:
   JiaSample(int Blah) : blah_(Blah) {}
-  virtual ~JiaSample() {}
+  ~JiaSample() override = default;
   void jia_func() const;
 
   //-----------------------------------------------------------------------
@@ -33,7 +33,7 @@ private:
   /// of this class to be stored to a file. Useful for pickle
   /// serialization in python, and also just for saving from C++.
   //-----------------------------------------------------------------------
-  JiaSample() {}
+  JiaSample() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

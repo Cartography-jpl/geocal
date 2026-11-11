@@ -37,7 +37,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GroundMaskImage() {}
+  ~GroundMaskImage() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying RasterImage.
@@ -63,12 +63,12 @@ public:
 
   bool outside_is_masked() const { return outside_is_masked_; }
 
-  virtual bool mask(const GroundCoordinate& Gc) const;
-  virtual bool region_masked(const GroundCoordinate& Ulc,
-                             const GroundCoordinate& Lrc) const;
-  virtual void print(std::ostream& Os) const;
+  bool mask(const GroundCoordinate& Gc) const override;
+  bool region_masked(const GroundCoordinate& Ulc,
+                     const GroundCoordinate& Lrc) const override;
+  void print(std::ostream& Os) const override;
 protected:
-  GroundMaskImage() {}
+  GroundMaskImage() = default;
 private:
   boost::shared_ptr<RasterImage> img; ///< Underlying image.
   int maskv;                          ///< Value that indicates

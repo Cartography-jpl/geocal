@@ -288,13 +288,16 @@ public:
     if(wt_ < 0)
       wt_ += 2 * Constant::pi;
   }
-  virtual ~KeplerEquation() {}
-  virtual double operator()(const double& psi) const
+  ~KeplerEquation() override = default;
+  double operator()(const double& psi) const override
   {
     return wt_.value() - (psi - e_.value() * sin(psi));
   }
-  virtual double df(double psi) const { return -(1.0 - e_.value() * cos(psi)); }
-  virtual AutoDerivative<double> f_with_derivative(double psi) const
+  double df(double psi) const override
+  {
+    return -(1.0 - e_.value() * cos(psi));
+  }
+  AutoDerivative<double> f_with_derivative(double psi) const override
   {
     return wt_ - (psi - e_ * sin(psi));
   }

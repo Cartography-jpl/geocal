@@ -123,7 +123,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GdalBase() {}
+  ~GdalBase() override = default;
 
   //-----------------------------------------------------------------------
   // Close a file. Normally you don't need to directly call this since
@@ -140,7 +140,7 @@ public:
   inline void close()
   {
     if(!is_closed()) {
-      data_set_.reset((GDALDataset*)0);
+      data_set_.reset((GDALDataset*)nullptr);
     }
   }
 
@@ -148,7 +148,7 @@ public:
   // True if we are already closed.
   //-----------------------------------------------------------------------
 
-  inline bool is_closed() const { return data_set_.get() == 0; }
+  inline bool is_closed() const { return data_set_.get() == nullptr; }
 
   //-----------------------------------------------------------------------
   /// The underlying dataset object.
@@ -395,13 +395,13 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Gdal() { flush(); }
+  ~Gdal() override { flush(); }
 
   //-----------------------------------------------------------------------
   /// Flush data to disk
   //-----------------------------------------------------------------------
 
-  virtual void flush() const
+  void flush() const override
   {
     if(!is_closed()) {
       TiledFile<T, 2>::flush();
@@ -413,38 +413,38 @@ public:
   /// True if we have map info.
   //-----------------------------------------------------------------------
 
-  virtual bool has_map_info() const { return GdalBase::has_map_info(); }
+  bool has_map_info() const override { return GdalBase::has_map_info(); }
 
   //-----------------------------------------------------------------------
   /// True if we have RPC.
   //-----------------------------------------------------------------------
 
-  virtual bool has_rpc() const { return GdalBase::has_rpc(); }
+  bool has_rpc() const override { return GdalBase::has_rpc(); }
 
   //-----------------------------------------------------------------------
   /// We can set MapInfo for this kind of file.
   //-----------------------------------------------------------------------
 
-  virtual bool can_set_map_info() const { return true; }
+  bool can_set_map_info() const override { return true; }
 
   //-----------------------------------------------------------------------
   /// Return MapInfo.
   //-----------------------------------------------------------------------
 
-  virtual MapInfo map_info() const { return GdalBase::map_info(); }
+  MapInfo map_info() const override { return GdalBase::map_info(); }
 
   //-----------------------------------------------------------------------
   /// Set MapInfo.
   //-----------------------------------------------------------------------
 
-  virtual void map_info(const MapInfo& M) { GdalBase::map_info(M); }
+  void map_info(const MapInfo& M) override { GdalBase::map_info(M); }
 protected:
   //-----------------------------------------------------------------------
   /// Constructor that defers initialization. Derived classes should fill in
   /// data_set_ and call initialize before exiting.
   //-----------------------------------------------------------------------
 
-  inline Gdal() {}
+  inline Gdal() = default;
 
   //-----------------------------------------------------------------------
   /// Initialize object. This should only be called after data_set_ has been
@@ -494,8 +494,8 @@ protected:
   /// Read a tile of data.
   //-----------------------------------------------------------------------
 
-  virtual void read_tile(const boost::array<index, 2>& Min_index,
-                         const boost::array<index, 2>& Max_index, T* Res) const
+  void read_tile(const boost::array<index, 2>& Min_index,
+                 const boost::array<index, 2>& Max_index, T* Res) const override
   {
     if(is_closed())
       throw Exception("File is already closed");
@@ -512,9 +512,9 @@ protected:
   /// Write a tile of data.
   //-----------------------------------------------------------------------
 
-  virtual void write_tile(const boost::array<index, 2>& Min_index,
-                          const boost::array<index, 2>& Max_index,
-                          const T* V) const
+  void write_tile(const boost::array<index, 2>& Min_index,
+                  const boost::array<index, 2>& Max_index,
+                  const T* V) const override
   {
     if(is_closed())
       throw Exception("File is already closed");

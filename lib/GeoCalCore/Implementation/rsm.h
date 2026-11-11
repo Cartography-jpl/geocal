@@ -32,7 +32,7 @@ public:
   Rsm(const boost::shared_ptr<RsmId>& Rsm_id) : rid(Rsm_id) {}
   Rsm(const boost::shared_ptr<RsmBase>& Rp,
       const boost::shared_ptr<CoordinateConverter>& Cconv);
-  virtual ~Rsm() {}
+  ~Rsm() override = default;
 
   boost::shared_ptr<GroundCoordinate>
   ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const;
@@ -201,7 +201,7 @@ public:
   }
 
 protected:
-  Rsm() {}
+  Rsm() = default;
 private:
   boost::shared_ptr<RsmBase> rp;
   boost::shared_ptr<RsmId> rid;

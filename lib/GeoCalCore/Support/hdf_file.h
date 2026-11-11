@@ -22,7 +22,7 @@ class HdfFile : public Printable<HdfFile> {
 public:
   enum Mode { READ, CREATE, READ_WRITE };
   HdfFile(const std::string& Fname, Mode M = READ);
-  virtual ~HdfFile() {}
+  ~HdfFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Check to see if an object (such as a Dataset) is in the file.
@@ -91,7 +91,7 @@ private:
   H5::Attribute open_attribute(const std::string& Aname) const;
   bool is_group(const std::string& Objname) const;
   bool is_present(const std::string& Objname, const H5::H5File& Parent) const;
-  HdfFile() {}
+  HdfFile() = default;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
@@ -130,7 +130,7 @@ HdfFile::read_attribute(const std::string& Aname) const
       throw e;
     }
     hsize_t dims[D];
-    ds.getSimpleExtentDims(dims, NULL);
+    ds.getSimpleExtentDims(dims, nullptr);
     blitz::TinyVector<int, D> dims2;
     for(int i = 0; i < D; ++i)
       dims2(i) = (int)dims[i];
@@ -206,7 +206,7 @@ HdfFile::read_attribute<std::vector<std::string>>(
       throw e;
     }
     hsize_t dims[1];
-    ds.getSimpleExtentDims(dims, NULL);
+    ds.getSimpleExtentDims(dims, nullptr);
     int nelem = (int)dims[0];
     std::vector<char*> ptr(nelem);
     StrType st = a.getStrType();
@@ -256,7 +256,7 @@ public:
         throw e;
       }
       hsize_t dims[D];
-      ds.getSimpleExtentDims(dims, NULL);
+      ds.getSimpleExtentDims(dims, nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
         dims2(i) = (int)dims[i];
@@ -319,7 +319,7 @@ public:
         throw e;
       }
       hsize_t dims[D];
-      ds.getSimpleExtentDims(dims, NULL);
+      ds.getSimpleExtentDims(dims, nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
         dims2(i) = (int)dims[i];

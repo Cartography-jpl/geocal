@@ -418,10 +418,10 @@ public:
     SwigSmartPointer& operator=(SwigSmartPointer& rhs)
     {
       T* oldptr = ptr;
-      ptr = 0;
+      ptr = nullptr;
       delete oldptr;
       ptr = rhs.ptr;
-      rhs.ptr = 0;
+      rhs.ptr = nullptr;
       return *this;
     }
     void reset(T* p)
@@ -434,7 +434,7 @@ public:
   } pointer;
   SwigValueWrapper& operator=(const SwigValueWrapper<T>& rhs);
   SwigValueWrapper(const SwigValueWrapper<T>& rhs);
-  SwigValueWrapper() : pointer(0) {}
+  SwigValueWrapper() : pointer(nullptr) {}
   SwigValueWrapper& operator=(const T& t)
   {
     SwigSmartPointer tmp(new T(t));

@@ -52,33 +52,33 @@ inline double sqr(double x)
 *******************************************************************/
 class DummyToolkitCoordinateInterface : public ToolkitCoordinateInterface {
 public:
-  virtual ~DummyToolkitCoordinateInterface() {}
-  virtual void to_inertial(int UNUSED(Body_id), const Time& UNUSED(T),
-                           const CartesianFixed& UNUSED(From),
-                           CartesianInertial& UNUSED(To))
+  ~DummyToolkitCoordinateInterface() override = default;
+  void to_inertial(int UNUSED(Body_id), const Time& UNUSED(T),
+                   const CartesianFixed& UNUSED(From),
+                   CartesianInertial& UNUSED(To)) override
   {
     throw Exception("Need to have either SPICE or SDP toolkit available to "
                     "convert from CartesianFixed to CartesianInertial.");
   }
-  virtual void to_inertial(int UNUSED(Body_id), const Time& UNUSED(T),
-                           const CartesianFixed& UNUSED(From),
-                           const boost::array<double, 3>& UNUSED(Vel_c),
-                           CartesianInertial& UNUSED(To),
-                           boost::array<double, 3>& UNUSED(Vel_ci))
+  void to_inertial(int UNUSED(Body_id), const Time& UNUSED(T),
+                   const CartesianFixed& UNUSED(From),
+                   const boost::array<double, 3>& UNUSED(Vel_c),
+                   CartesianInertial& UNUSED(To),
+                   boost::array<double, 3>& UNUSED(Vel_ci)) override
   {
     throw Exception("Need to have either SPICE or SDP toolkit available to "
                     "convert from CartesianFixed to CartesianInertial.");
   }
-  virtual void to_fixed(int UNUSED(Body_id), const Time& UNUSED(T),
-                        const CartesianInertial& UNUSED(From),
-                        CartesianFixed& UNUSED(To))
+  void to_fixed(int UNUSED(Body_id), const Time& UNUSED(T),
+                const CartesianInertial& UNUSED(From),
+                CartesianFixed& UNUSED(To)) override
   {
     throw Exception("Need to have either SPICE or SDP toolkit available to "
                     "convert from CartesianInertial to CartesianFixed.");
   }
 
-  virtual void to_fixed(int UNUSED(Body_id), const Time& UNUSED(T),
-                        double UNUSED(Ci_to_cf[3][3]))
+  void to_fixed(int UNUSED(Body_id), const Time& UNUSED(T),
+                double UNUSED(Ci_to_cf[3][3])) override
   {
     throw Exception("Need to have either SPICE or SDP toolkit available to "
                     "convert from CartesianInertial to CartesianFixed.");

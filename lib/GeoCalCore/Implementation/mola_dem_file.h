@@ -22,16 +22,16 @@ public:
               Tile_number_sample)
   {
   }
-  virtual ~MolaDemFile() {}
-  virtual void print(std::ostream& Os) const
+  ~MolaDemFile() override = default;
+  void print(std::ostream& Os) const override
   {
     Os << "MOLA Dem File:\n"
        << "  File:    " << file_name() << "\n"
        << "  Outside Dem is error: " << outside_dem_is_error() << "\n";
   }
-  virtual double height_reference_surface(const GroundCoordinate& Gp) const;
+  double height_reference_surface(const GroundCoordinate& Gp) const override;
 protected:
-  MolaDemFile() {}
+  MolaDemFile() = default;
 private:
   GEOCAL_SERIALIZABLE();
 };

@@ -35,31 +35,31 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~VicarTiledFile() { TiledFile<T, 2>::flush(); }
+  ~VicarTiledFile() override { TiledFile<T, 2>::flush(); }
 
   //-----------------------------------------------------------------------
   /// True if we have map info.
   //-----------------------------------------------------------------------
 
-  virtual bool has_map_info() const { return vicar_file().has_map_info(); }
+  bool has_map_info() const override { return vicar_file().has_map_info(); }
 
   //-----------------------------------------------------------------------
   /// We can set MapInfo for this kind of file.
   //-----------------------------------------------------------------------
 
-  virtual bool can_set_map_info() const { return true; }
+  bool can_set_map_info() const override { return true; }
 
   //-----------------------------------------------------------------------
   /// Return MapInfo.
   //-----------------------------------------------------------------------
 
-  virtual MapInfo map_info() const { return vicar_file().map_info(); }
+  MapInfo map_info() const override { return vicar_file().map_info(); }
 
   //-----------------------------------------------------------------------
   /// Set MapInfo.
   //-----------------------------------------------------------------------
 
-  virtual void map_info(const MapInfo& M) { vicar_file().map_info(M); }
+  void map_info(const MapInfo& M) override { vicar_file().map_info(M); }
 
   //-----------------------------------------------------------------------
   /// VicarFile associated with this class.
@@ -78,8 +78,8 @@ protected:
   /// Read a tile from disk. Derived classes need to supply this function.
   //-----------------------------------------------------------------------
 
-  virtual void read_tile(const boost::array<index, 2>& Min_index,
-                         const boost::array<index, 2>& Max_index, T* Res) const
+  void read_tile(const boost::array<index, 2>& Min_index,
+                 const boost::array<index, 2>& Max_index, T* Res) const override
   {
     // If we have write access, then reopen to get update access instead.
     if(vicar_file().access() == VicarFile::WRITE)
@@ -111,9 +111,9 @@ protected:
   /// Write a tile to disk. Derived classes need to supply this function.
   //-----------------------------------------------------------------------
 
-  virtual void write_tile(const boost::array<index, 2>& Min_index,
-                          const boost::array<index, 2>& Max_index,
-                          const T* V) const
+  void write_tile(const boost::array<index, 2>& Min_index,
+                  const boost::array<index, 2>& Max_index,
+                  const T* V) const override
   {
     if(vicar_file().access() != VicarFile::WRITE)
       throw Exception("As far as I can tell, file access must by WRITE, not "

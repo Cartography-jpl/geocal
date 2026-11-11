@@ -40,9 +40,9 @@ public:
   /// Create empty object, which we can then add files and values to.
   //-----------------------------------------------------------------------
 
-  MspiConfigFile() {}
+  MspiConfigFile() = default;
   explicit MspiConfigFile(const std::string& Fname);
-  virtual ~MspiConfigFile() {}
+  ~MspiConfigFile() override = default;
 
   template<class T> T value(const std::string& Keyword) const;
 
@@ -83,7 +83,7 @@ private:
 class MspiConfigTable : public Printable<MspiConfigTable> {
 public:
   MspiConfigTable(const MspiConfigFile& Config, const std::string& Table_name);
-  virtual ~MspiConfigTable() {}
+  ~MspiConfigTable() override = default;
   virtual void print(std::ostream& Os) const { Os << "MspiConfigTable"; }
   int number_row() const { return data.rows(); }
   bool has_column(const std::string& Column) const
@@ -107,7 +107,7 @@ private:
     return column_to_index_.find(Column)->second;
   }
   blitz::Array<std::string, 2> data;
-  MspiConfigTable() {}
+  MspiConfigTable() = default;
   GEOCAL_SERIALIZABLE();
 };
 

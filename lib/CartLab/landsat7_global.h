@@ -33,11 +33,11 @@ class Landsat7Global : public VicarCartLabMultifile {
 public:
   enum Band { BAND1, BAND2, BAND3, BAND4, BAND5, BAND61, BAND62, BAND7, BAND8 };
   Landsat7Global(const std::string& Dir, Band B);
-  virtual ~Landsat7Global() {}
-  virtual void print(std::ostream& Os) const;
+  ~Landsat7Global() override = default;
+  void print(std::ostream& Os) const override;
   Band band() const { return band_; }
 protected:
-  Landsat7Global() {}
+  Landsat7Global() = default;
 private:
   Band band_;
   GEOCAL_SERIALIZABLE();

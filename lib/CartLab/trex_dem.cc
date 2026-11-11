@@ -1,6 +1,6 @@
 #include "trex_dem.h"
 #include "geocal_serialize_support.h"
-#include <stdlib.h>
+#include <cstdlib>
 
 using namespace GeoCal;
 

@@ -17,10 +17,10 @@ namespace GeoCal {
 class Landsat7Panchromatic : public GdalCartLabMultifile {
 public:
   Landsat7Panchromatic(const std::string& Dir);
-  virtual ~Landsat7Panchromatic() {}
-  virtual void print(std::ostream& Os) const { Os << "Landsat7Panchromatic"; }
+  ~Landsat7Panchromatic() override = default;
+  void print(std::ostream& Os) const override { Os << "Landsat7Panchromatic"; }
 protected:
-  Landsat7Panchromatic() {}
+  Landsat7Panchromatic() = default;
 private:
   GEOCAL_SERIALIZABLE();
 };

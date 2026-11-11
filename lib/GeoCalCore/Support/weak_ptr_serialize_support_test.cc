@@ -27,7 +27,7 @@ private:
 // Holds a weak_ptr to a WpTarget.
 class WpHolder : public GenericObject {
 public:
-  WpHolder() {}
+  WpHolder() = default;
   WpHolder(const boost::shared_ptr<WpTarget>& T) : t(T) {}
   boost::weak_ptr<WpTarget> t;
 private:
@@ -44,7 +44,7 @@ private:
 // does.
 class NestedWriter : public GenericObject {
 public:
-  NestedWriter() {}
+  NestedWriter() = default;
   NestedWriter(const boost::shared_ptr<GenericObject>& I) : inner(I) {}
   boost::shared_ptr<GenericObject> inner;
 private:

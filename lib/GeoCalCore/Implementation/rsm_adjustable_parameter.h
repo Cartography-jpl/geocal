@@ -23,7 +23,7 @@ public:
       triangulation_id_(Triangulation_id)
   {
   }
-  virtual ~RsmAdjustableParameter() {}
+  ~RsmAdjustableParameter() override = default;
   //-----------------------------------------------------------------------
   /// Image identification.
   //-----------------------------------------------------------------------

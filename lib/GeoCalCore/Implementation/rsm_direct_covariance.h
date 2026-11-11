@@ -19,7 +19,7 @@ public:
       triangulation_id_(Triangulation_id)
   {
   }
-  virtual ~RsmDirectCovariance() {}
+  ~RsmDirectCovariance() override = default;
   //-----------------------------------------------------------------------
   /// Image identification.
   //-----------------------------------------------------------------------

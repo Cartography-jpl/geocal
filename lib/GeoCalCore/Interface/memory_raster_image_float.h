@@ -33,7 +33,7 @@ public:
   {
   }
 
-  virtual ~MemoryRasterImageFloat() {}
+  ~MemoryRasterImageFloat() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying data.
@@ -47,16 +47,16 @@ public:
 
   const blitz::Array<double, 2>& data() const { return data_; }
 
-  virtual int unchecked_read(int Line, int Sample) const
+  int unchecked_read(int Line, int Sample) const override
   {
     return (int)data_(Line, Sample);
   }
-  virtual double unchecked_read_double(int Line, int Sample) const
+  double unchecked_read_double(int Line, int Sample) const override
   {
     return data_(Line, Sample);
   }
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override
   {
     range_check(Lstart, 0, number_line() - (Number_line - 1));
     range_check(Sstart, 0, number_sample() - (Number_sample - 1));
@@ -64,19 +64,19 @@ public:
       for(int j = Sstart; j < Sstart + Number_sample; ++j, ++Res)
         *Res = (int)data_(i, j);
   }
-  virtual void unchecked_write(int Line, int Sample, int Val)
+  void unchecked_write(int Line, int Sample, int Val) override
   {
     data_(Line, Sample) = Val;
   }
-  virtual void unchecked_write(int Line, int Sample, double Val)
+  void unchecked_write(int Line, int Sample, double Val) override
   {
     data_(Line, Sample) = Val;
   }
-  virtual void write(int Lstart, int Sstart, const blitz::Array<int, 2>& A);
-  virtual void write(int Lstart, int Sstart, const blitz::Array<double, 2>& A);
-  virtual void print(std::ostream& Os) const;
-  virtual blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Nline,
-                                              int Nsamp) const;
+  void write(int Lstart, int Sstart, const blitz::Array<int, 2>& A) override;
+  void write(int Lstart, int Sstart, const blitz::Array<double, 2>& A) override;
+  void print(std::ostream& Os) const override;
+  blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Nline,
+                                      int Nsamp) const override;
 private:
   blitz::Array<double, 2> data_; ///< Underlying data.
   GEOCAL_SERIALIZABLE();

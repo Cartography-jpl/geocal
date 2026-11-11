@@ -29,8 +29,8 @@ template<class Archive>
 void OrbitArray<PositionType, TimeCreatorType>::load(
     Archive& UNUSED(ar), const unsigned int UNUSED(version))
 {
-  for(auto i = att_map.begin(); i != att_map.end(); ++i)
-    orbit_data_map[i->first] = nullptr;
+  for(auto& i : att_map)
+    orbit_data_map[i.first] = nullptr;
 }
 
 GEOCAL_IMPLEMENT(OrbitArray_EciTod_TimeAcs);

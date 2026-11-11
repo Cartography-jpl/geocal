@@ -17,7 +17,7 @@ public:
   /// Default constructor, doesn't initialize position.
   //-----------------------------------------------------------------------
 
-  EciTod() {}
+  EciTod() = default;
   EciTod(const Eci& Eci_coor, const Time& T);
   EciTod(const Ecr& P, const Time& T);
   EciTod(const GroundCoordinate& Gc, const Time& T);
@@ -43,34 +43,33 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~EciTod() {}
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const;
-  virtual void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const;
-  virtual void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const;
+  ~EciTod() override = default;
+  boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
+  void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override;
+  void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const override;
 
   //-----------------------------------------------------------------------
   /// Create an instance of whatever type of CartesianInertial this is.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianInertial>
-  create(boost::array<double, 3> P) const
+  boost::shared_ptr<CartesianInertial>
+  create(boost::array<double, 3> P) const override
   {
     return boost::shared_ptr<CartesianInertial>(new EciTod(P));
   }
   Eci to_eci(const Time& T);
 
-  virtual boost::shared_ptr<CartesianInertial>
-  reference_surface_intersect_approximate(
+  boost::shared_ptr<CartesianInertial> reference_surface_intersect_approximate(
       const CartesianInertialLookVector& Cl,
-      double Height_reference_surface = 0) const;
+      double Height_reference_surface = 0) const override;
 
-  virtual int naif_code() const { return EARTH_NAIF_CODE; }
+  int naif_code() const override { return EARTH_NAIF_CODE; }
 
   //-----------------------------------------------------------------------
   /// Print to given stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
 };

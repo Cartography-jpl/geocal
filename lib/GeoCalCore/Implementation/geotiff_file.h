@@ -138,11 +138,11 @@ public:
   //-----------------------------------------------------------------------
 
   GeotiffFile(const std::string& Fname, const std::string& Mode)
-    : fname_(Fname), mode_(Mode), tif(0), gtif(0)
+    : fname_(Fname), mode_(Mode), tif(nullptr), gtif(nullptr)
   {
     init();
   }
-  virtual ~GeotiffFile();
+  ~GeotiffFile() override;
 
   //-----------------------------------------------------------------------
   /// Return the file name we have open.
@@ -189,7 +189,7 @@ private:
   std::string fname_, mode_;
   TIFF* tif;
   GTIF* gtif;
-  GeotiffFile() : tif(0), gtif(0) {}
+  GeotiffFile() : tif(nullptr), gtif(nullptr) {}
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 
   // Temporary

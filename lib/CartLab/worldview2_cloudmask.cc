@@ -31,8 +31,8 @@ public:
       cloud_threshold(Cloud_threshold), shadow_threshold(Shadow_threshold)
   {
   }
-  virtual ~WorldView2CloudMaskHelper() {}
-  virtual void calc(int Lstart, int Sstart) const
+  ~WorldView2CloudMaskHelper() override = default;
+  void calc(int Lstart, int Sstart) const override
   {
     Array<double, 2> b1(
         band_1->read_double(Lstart, Sstart, data.rows(), data.cols()));
@@ -44,7 +44,7 @@ public:
                        (double)WorldView2CloudMask::CLEAR));
   }
 protected:
-  WorldView2CloudMaskHelper() {}
+  WorldView2CloudMaskHelper() = default;
 private:
   boost::shared_ptr<RasterImage> band_1, band_8;
   double cloud_threshold, shadow_threshold;

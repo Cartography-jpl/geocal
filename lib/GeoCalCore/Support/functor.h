@@ -15,7 +15,7 @@ public:
   /// Destructor
   //-----------------------------------------------------------------------
 
-  virtual ~Functor() {}
+  ~Functor() override = default;
 
   //-----------------------------------------------------------------------
   /// Mapping operator. This takes a T to an S.

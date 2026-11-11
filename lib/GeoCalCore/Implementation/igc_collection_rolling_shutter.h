@@ -35,14 +35,14 @@ public:
     add_object(Orb);
     add_object(Cam);
   }
-  virtual ~IgcCollectionRollingShutter() {}
-  virtual int number_image() const { return (int)tt_list.size(); }
+  ~IgcCollectionRollingShutter() override = default;
+  int number_image() const override { return (int)tt_list.size(); }
 
-  virtual boost::shared_ptr<ImageGroundConnection>
-  image_ground_connection(int Image_index) const;
-  virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<IgcCollection>
-  subset(const std::vector<int>& Index_set) const;
+  boost::shared_ptr<ImageGroundConnection>
+  image_ground_connection(int Image_index) const override;
+  void print(std::ostream& Os) const override;
+  boost::shared_ptr<IgcCollection>
+  subset(const std::vector<int>& Index_set) const override;
 
   //-----------------------------------------------------------------------
   /// Add a image and time table to create a ImageGroundConnection to
@@ -85,24 +85,24 @@ public:
     add_object(cam);
   }
 
-  virtual blitz::Array<double, 1> parameter() const
+  blitz::Array<double, 1> parameter() const override
   {
     return WithParameterNested::parameter();
   }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     WithParameterNested::parameter(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return WithParameterNested::parameter_with_derivative();
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     WithParameterNested::parameter_with_derivative(Parm);
   }
 protected:
-  IgcCollectionRollingShutter() {}
+  IgcCollectionRollingShutter() = default;
 private:
   boost::shared_ptr<Orbit> orb;
   boost::shared_ptr<Camera> cam;

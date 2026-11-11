@@ -24,10 +24,10 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ForstnerFeatureDetector() {}
-  virtual std::vector<InterestPoint>
-  interest_point_detect(const RasterImage& Img) const;
-  virtual void print(std::ostream& Os) const;
+  ~ForstnerFeatureDetector() override = default;
+  std::vector<InterestPoint>
+  interest_point_detect(const RasterImage& Img) const override;
+  void print(std::ostream& Os) const override;
   int basic_ip_large_number() const { return basic_ip_large_number_; }
   int maximum_weight_threshold() const { return maximum_weight_threshold_; }
   int forstner_max_window_large_size() const

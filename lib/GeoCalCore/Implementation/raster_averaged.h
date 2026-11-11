@@ -33,7 +33,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~RasterAveraged() {}
+  ~RasterAveraged() override = default;
 
   //-----------------------------------------------------------------------
   /// High resolution image that this object is based on.
@@ -69,10 +69,10 @@ public:
   //-----------------------------------------------------------------------
 
   bool ignore_zero() const { return ignore_zero_; }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  RasterAveraged() {}
+  void calc(int Lstart, int Sstart) const override;
+  RasterAveraged() = default;
 private:
   boost::shared_ptr<RasterImage> raw_data_;
   bool ignore_zero_;
@@ -110,7 +110,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~RasterAveragedMultiBand() {}
+  ~RasterAveragedMultiBand() override = default;
 
   //-----------------------------------------------------------------------
   /// High resolution image that this object is based on.
@@ -150,10 +150,10 @@ public:
   //-----------------------------------------------------------------------
 
   bool ignore_zero() const { return ignore_zero_; }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  RasterAveragedMultiBand() {}
+  void calc(int Lstart, int Sstart) const override;
+  RasterAveragedMultiBand() = default;
 private:
   boost::shared_ptr<RasterImageMultiBand> raw_data_;
   bool ignore_zero_;
@@ -181,7 +181,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ImageMaskAveraged() {}
+  ~ImageMaskAveraged() override = default;
 
   //-----------------------------------------------------------------------
   /// High resolution image mask that this object is based on.
@@ -212,12 +212,12 @@ public:
 
   int number_sample_per_pixel() const { return number_sample_per_pixel_; }
 
-  virtual bool mask(int Line, int Sample) const;
-  virtual bool area_any_masked(int Line, int Sample, int Number_line,
-                               int Number_sample) const;
-  virtual void print(std::ostream& Os) const;
+  bool mask(int Line, int Sample) const override;
+  bool area_any_masked(int Line, int Sample, int Number_line,
+                       int Number_sample) const override;
+  void print(std::ostream& Os) const override;
 protected:
-  ImageMaskAveraged() {}
+  ImageMaskAveraged() = default;
 private:
   boost::shared_ptr<ImageMask> data_;
   int number_line_per_pixel_;
@@ -239,7 +239,7 @@ public:
       int Number_line_per_pixel, int Number_sample_per_pixel,
       bool In_memory = false, bool Ignore_zero = false);
 
-  virtual ~AveragedImageGroundConnection() {}
+  ~AveragedImageGroundConnection() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of lines of high resolution data per pixel of this lower
@@ -276,62 +276,65 @@ public:
   {
     return ig_;
   }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
-  virtual blitz::Array<double, 1> parameter() const { return ig_->parameter(); }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  blitz::Array<double, 1> parameter() const override
+  {
+    return ig_->parameter();
+  }
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     ig_->parameter(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return ig_->parameter_with_derivative();
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     return ig_->parameter_with_derivative(Parm);
   }
-  virtual std::vector<std::string> parameter_name() const
+  std::vector<std::string> parameter_name() const override
   {
     return ig_->parameter_name();
   }
-  virtual blitz::Array<bool, 1> parameter_mask() const
+  blitz::Array<bool, 1> parameter_mask() const override
   {
     return ig_->parameter_mask();
   }
 
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) * number_line_per_pixel_ - 0.5,
                         (Ic.sample + 0.5) * number_sample_per_pixel_ - 0.5);
     return ig_->cf_look_vector(ic2, Lv, P);
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) * number_line_per_pixel_ - 0.5,
                         (Ic.sample + 0.5) * number_sample_per_pixel_ - 0.5);
     return ig_->ground_coordinate_dem(ic2, D);
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) * number_line_per_pixel_ - 0.5,
                         (Ic.sample + 0.5) * number_sample_per_pixel_ - 0.5);
     return ig_->ground_coordinate_approx_height(ic2, H);
   }
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     ImageCoordinate ic = ig_->image_coordinate(Gc);
     ic.line = (ic.line + 0.5) / number_line_per_pixel_ - 0.5;
     ic.sample = (ic.sample + 0.5) / number_sample_per_pixel_ - 0.5;
     return ic;
   }
-  virtual void image_coordinate_with_status(const GroundCoordinate& Gc,
-                                            ImageCoordinate& Res,
-                                            bool& Success) const
+  void image_coordinate_with_status(const GroundCoordinate& Gc,
+                                    ImageCoordinate& Res,
+                                    bool& Success) const override
   {
     ig_->image_coordinate_with_status(Gc, Res, Success);
     if(Success) {
@@ -339,16 +342,16 @@ public:
       Res.sample = (Res.sample + 0.5) / number_sample_per_pixel_ - 0.5;
     }
   }
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_cf(const CartesianFixed& Gc) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_cf(const CartesianFixed& Gc) const override
   {
     blitz::Array<double, 2> res = ig_->image_coordinate_jac_cf(Gc);
     res(0, blitz::Range::all()) /= number_line_per_pixel_;
     res(1, blitz::Range::all()) /= number_sample_per_pixel_;
     return res;
   }
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& Gc) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& Gc) const override
   {
     blitz::Array<double, 2> res = ig_->image_coordinate_jac_parm(Gc);
     res(0, blitz::Range::all()) /= number_line_per_pixel_;
@@ -356,7 +359,7 @@ public:
     return res;
   }
 protected:
-  AveragedImageGroundConnection() {}
+  AveragedImageGroundConnection() = default;
 private:
   void init();
   boost::shared_ptr<ImageGroundConnection> ig_;

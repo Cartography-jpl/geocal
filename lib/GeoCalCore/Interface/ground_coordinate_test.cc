@@ -55,7 +55,7 @@ BOOST_AUTO_TEST_CASE(ecr)
   BOOST_CHECK_CLOSE(e3.height_reference_surface(), 50.0, 1e-4);
   BOOST_CHECK_CLOSE(e3.min_radius_reference_surface(), Constant::wgs84_a, 1e-4);
   boost::shared_ptr<CartesianFixed> cf = e3.convert_to_cf();
-  BOOST_CHECK(dynamic_cast<Ecr*>(cf.get()) != 0);
+  BOOST_CHECK(dynamic_cast<Ecr*>(cf.get()) != nullptr);
   BOOST_CHECK(e3.position == cf->position);
   BOOST_CHECK_EQUAL(e1.print_to_string(), "Ecr: (10 m, 20 m, 30 m)");
 

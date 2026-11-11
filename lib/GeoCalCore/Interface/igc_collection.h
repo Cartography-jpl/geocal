@@ -10,7 +10,7 @@ namespace GeoCal {
 class IgcCollection : public Printable<IgcCollection>,
                       public virtual WithParameter {
 public:
-  virtual ~IgcCollection() {}
+  ~IgcCollection() override = default;
   virtual int number_image() const { return 0; }
 
   //-----------------------------------------------------------------------
@@ -177,11 +177,11 @@ public:
   /// in another manner if desired.
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return ArrayAd<double, 1>(parameter());
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& P)
+  void parameter_with_derivative(const ArrayAd<double, 1>& P) override
   {
     parameter(P.value());
   }
@@ -189,11 +189,11 @@ public:
   //-----------------------------------------------------------------------
   /// Default is no parameters.
   //-----------------------------------------------------------------------
-  virtual blitz::Array<double, 1> parameter() const
+  blitz::Array<double, 1> parameter() const override
   {
     return blitz::Array<double, 1>();
   }
-  virtual void parameter(const blitz::Array<double, 1>& P)
+  void parameter(const blitz::Array<double, 1>& P) override
   {
     if(P.rows() != 0)
       throw Exception("No parameters supported");

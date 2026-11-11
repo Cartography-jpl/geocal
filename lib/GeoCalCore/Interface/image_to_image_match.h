@@ -13,7 +13,7 @@ namespace GeoCal {
 *******************************************************************/
 class ImageToImageMatch : public Printable<ImageToImageMatch> {
 public:
-  virtual ~ImageToImageMatch() {}
+  ~ImageToImageMatch() override = default;
   //-----------------------------------------------------------------------
   /// Match point Ic1 in the first image with the second image. We
   /// return the location in the second image along with the uncertainty
@@ -29,7 +29,7 @@ public:
 
   virtual void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
                      double& Line_sigma, double& Sample_sigma, bool& Success,
-                     int* Diagnostic = 0) const = 0;
+                     int* Diagnostic = nullptr) const = 0;
 
   //-----------------------------------------------------------------------
   /// Print to stream.

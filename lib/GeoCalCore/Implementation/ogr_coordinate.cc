@@ -262,10 +262,10 @@ void OgrWrapper::init(const boost::shared_ptr<OGRSpatialReference>& Ogr)
   // Create and stash the converts to and from the
   // geodetic/planetocentric and cartesian fixed coordinates. We use
   // this to convert between other coordinate systems.
-  ogr_transform_ = 0;
-  ogr_inverse_transform_ = 0;
-  ogr_cf_transform_ = 0;
-  ogr_cf_inverse_transform_ = 0;
+  ogr_transform_ = nullptr;
+  ogr_inverse_transform_ = nullptr;
+  ogr_cf_transform_ = nullptr;
+  ogr_cf_inverse_transform_ = nullptr;
 
   if(og) {
     ogr_transform_ = OGRCreateCoordinateTransformation(ogr_.get(), og);

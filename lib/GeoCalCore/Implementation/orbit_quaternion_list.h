@@ -79,7 +79,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~OrbitQuaternionList() {}
+  ~OrbitQuaternionList() override = default;
 
   //-----------------------------------------------------------------------
   /// It can be useful in some cases to modify the min_time and
@@ -101,10 +101,10 @@ public:
 
   void set_max_time(const Time& T) { max_tm = T; }
 
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const;
-  virtual void print(std::ostream& Os) const;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override;
+  void print(std::ostream& Os) const override;
 
   std::vector<boost::shared_ptr<QuaternionOrbitData>>
   quaternion_orbit_data() const;
@@ -131,7 +131,7 @@ public:
   // neck in the Ipi code
   using Orbit::sc_look_vector; // Only override one of these functions
   virtual ScLookVector sc_look_vector(Time T, const CartesianFixed& Pt) const;
-  virtual boost::shared_ptr<CartesianFixed> position_cf(Time T) const;
+  boost::shared_ptr<CartesianFixed> position_cf(Time T) const override;
 protected:
   friend class OrbitQuaternionListOffset;
   virtual void interpolate_or_extrapolate_data(
@@ -153,7 +153,7 @@ protected:
   /// Default Constructor. Derived classes should call initialize.
   //-----------------------------------------------------------------------
 
-  OrbitQuaternionList() {}
+  OrbitQuaternionList() = default;
 
   //-----------------------------------------------------------------------
   /// If derived classes have filled in the orbit_data_map map, then can
@@ -215,10 +215,10 @@ public:
     init();
   }
 
-  virtual ~OrbitListCache() {};
-  virtual void notify_update(const Orbit& Orb) { notify_update(); }
-  virtual void notify_update();
-  virtual void print(std::ostream& Os) const;
+  ~OrbitListCache() override = default;
+  void notify_update(const Orbit& Orb) override { notify_update(); }
+  void notify_update() override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Underlying orbit.
@@ -240,9 +240,9 @@ public:
   //-----------------------------------------------------------------------
   double sample() const { return sample_; }
 protected:
-  virtual boost::shared_ptr<QuaternionOrbitData>
-  orbit_data_create(Time T) const;
-  OrbitListCache() {}
+  boost::shared_ptr<QuaternionOrbitData>
+  orbit_data_create(Time T) const override;
+  OrbitListCache() = default;
 private:
   void init();
   boost::shared_ptr<Orbit> orbit_underlying_;

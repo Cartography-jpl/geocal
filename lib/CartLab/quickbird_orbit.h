@@ -24,7 +24,7 @@ public:
   //-----------------------------------------------------------------------
 
   QuickBirdFile(const std::string& Fname) { init(Fname); }
-  QuickBirdFile() {}
+  QuickBirdFile() = default;
 
   void init(const std::string& Fname)
   {
@@ -149,7 +149,7 @@ public:
 
   void print(std::ostream& Os) const;
 protected:
-  QuickBirdEphemeris() {}
+  QuickBirdEphemeris() = default;
 private:
   GEOCAL_SERIALIZABLE_SPLIT();
 };
@@ -203,7 +203,7 @@ public:
 
   void print(std::ostream& Os) const;
 protected:
-  QuickBirdAttitude() {}
+  QuickBirdAttitude() = default;
 private:
   GEOCAL_SERIALIZABLE_SPLIT();
 };
@@ -235,15 +235,15 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~QuickBirdOrbit() {}
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const;
-  virtual void print(std::ostream& Os) const;
+  ~QuickBirdOrbit() override = default;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override;
+  void print(std::ostream& Os) const override;
   std::string ephemeris_file_name() const { return eph->file_name(); }
   std::string attitude_file_name() const { return att->file_name(); }
 protected:
-  QuickBirdOrbit() {}
+  QuickBirdOrbit() = default;
 private:
   boost::shared_ptr<QuickBirdEphemeris> eph;
   boost::shared_ptr<QuickBirdAttitude> att;

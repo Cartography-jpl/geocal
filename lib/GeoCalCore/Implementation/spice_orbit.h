@@ -19,16 +19,16 @@ public:
   enum { ISS_ID = 25544 };
   SpiceOrbit(int Satellite_id, const std::string& Kernel_name = "",
              int Body_id = Ecr::EARTH_NAIF_CODE);
-  virtual ~SpiceOrbit() {}
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const
+  ~SpiceOrbit() override = default;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if
     // this becomes an issue.
     return orbit_data(T.value());
   }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// The satellite ID. This is used to generate the number that the
@@ -38,7 +38,7 @@ public:
 
   int satellite_id() const { return satellite_id_; }
 protected:
-  SpiceOrbit() {}
+  SpiceOrbit() = default;
 private:
   int body_id_;
   int satellite_id_;

@@ -31,7 +31,7 @@ public:
       load_kernel();
   }
   SpiceKernelList() : loaded_(false) {}
-  virtual ~SpiceKernelList() {}
+  ~SpiceKernelList() override = default;
   const std::vector<std::string>& kernel_list() const { return kernel_list_; }
   void load_kernel(bool Download_from_isis_web_if_needed = true) const;
   void kernel_list(const std::vector<std::string>& Klist)

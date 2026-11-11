@@ -40,7 +40,7 @@ public:
     igcv.push_back(igc3);
     igccol.reset(new IgcArray(igcv));
   }
-  virtual ~IgcArrayFixture() {}
+  ~IgcArrayFixture() override = default;
   boost::shared_ptr<IgcArray> igccol;
 };
 

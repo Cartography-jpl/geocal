@@ -39,7 +39,7 @@ public:
     parameter(Parm);
   }
 
-  virtual ~MspiCamera() {}
+  ~MspiCamera() override = default;
 
   void read_config_file(const std::string& File_name,
                         const std::string& Extra_config_file = "");
@@ -132,7 +132,7 @@ public:
   /// collecting data.
   //-----------------------------------------------------------------------
 
-  virtual double integration_time(int Band) const
+  double integration_time(int Band) const override
   { // Right now, this is a hardcoded value
     return 0.0355;
   }
@@ -152,46 +152,45 @@ public:
   void paraxial_offset(int Band, const FrameCoordinate& F, double& Line_offset,
                        double& Sample_offset) const;
   int band_number(int Row_number) const;
-  virtual blitz::Array<double, 1> parameter() const
+  blitz::Array<double, 1> parameter() const override
   {
     return parameter_with_derivative().value();
   }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     parameter_with_derivative(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
-  virtual blitz::Array<bool, 1> parameter_mask() const
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
+  blitz::Array<bool, 1> parameter_mask() const override
   {
     return parameter_mask_;
   }
   virtual void parameter_mask(const blitz::Array<bool, 1>& Pm);
-  virtual void print(std::ostream& Os) const;
-  virtual void notify_update() { notify_update_do(*this); }
+  void print(std::ostream& Os) const override;
+  void notify_update() override { notify_update_do(*this); }
 
-  virtual FrameCoordinate focal_plane_to_fc(int Band, double Xfp,
-                                            double Yfp) const;
-  virtual FrameCoordinateWithDerivative
+  FrameCoordinate focal_plane_to_fc(int Band, double Xfp,
+                                    double Yfp) const override;
+  FrameCoordinateWithDerivative
   focal_plane_to_fc(int Band, const AutoDerivative<double>& Xfp,
-                    const AutoDerivative<double>& Yfp) const;
-  virtual void fc_to_focal_plane(const FrameCoordinate& Fc, int Band,
-                                 double& Xfp, double& Yfp) const;
-  virtual void fc_to_focal_plane(const FrameCoordinateWithDerivative& Fc,
-                                 int Band, AutoDerivative<double>& Xfp,
-                                 AutoDerivative<double>& Yfp) const;
-  virtual void dcs_to_focal_plane(int Band,
-                                  const boost::math::quaternion<double>& Dcs,
-                                  double& Xfp, double& Yfp) const;
-  virtual void dcs_to_focal_plane(
+                    const AutoDerivative<double>& Yfp) const override;
+  void fc_to_focal_plane(const FrameCoordinate& Fc, int Band, double& Xfp,
+                         double& Yfp) const override;
+  void fc_to_focal_plane(const FrameCoordinateWithDerivative& Fc, int Band,
+                         AutoDerivative<double>& Xfp,
+                         AutoDerivative<double>& Yfp) const override;
+  void dcs_to_focal_plane(int Band, const boost::math::quaternion<double>& Dcs,
+                          double& Xfp, double& Yfp) const override;
+  void dcs_to_focal_plane(
       int Band, const boost::math::quaternion<AutoDerivative<double>>& Dcs,
-      AutoDerivative<double>& Xfp, AutoDerivative<double>& Yfp) const;
-  virtual boost::math::quaternion<double>
-  focal_plane_to_dcs(int Band, double Xfp, double Yfp) const;
-  virtual boost::math::quaternion<AutoDerivative<double>>
+      AutoDerivative<double>& Xfp, AutoDerivative<double>& Yfp) const override;
+  boost::math::quaternion<double> focal_plane_to_dcs(int Band, double Xfp,
+                                                     double Yfp) const override;
+  boost::math::quaternion<AutoDerivative<double>>
   focal_plane_to_dcs(int Band, const AutoDerivative<double>& Xfp,
-                     const AutoDerivative<double>& Yfp) const;
+                     const AutoDerivative<double>& Yfp) const override;
   virtual double line_pitch() const
   {
     throw Exception("line_pitch() not supported in MspiCamera");
@@ -222,7 +221,7 @@ private:
   blitz::Array<bool, 1> parameter_mask_;
   // Mask of parameters we are fitting for.
 
-  MspiCamera() {}
+  MspiCamera() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

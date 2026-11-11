@@ -14,7 +14,7 @@ namespace GeoCal {
 *******************************************************************/
 class AirMspiNavData : public Printable<AirMspiNavData> {
 public:
-  AirMspiNavData() {}
+  AirMspiNavData() = default;
   AirMspiNavData(const blitz::Array<double, 1>& Raw_data, const Datum& datum,
                  bool Old_format);
   Geodetic position;
@@ -59,7 +59,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~AirMspiOrbit() {}
+  ~AirMspiOrbit() override = default;
 
   //-----------------------------------------------------------------------
   /// The data version.
@@ -106,7 +106,7 @@ public:
   boost::shared_ptr<QuaternionOrbitData> orbit_data_index(int Index) const;
   boost::shared_ptr<QuaternionOrbitData>
   orbit_data_index_with_derivative(int Index) const;
-  boost::shared_ptr<CartesianFixed> position_cf(Time T) const;
+  boost::shared_ptr<CartesianFixed> position_cf(Time T) const override;
 
   //-----------------------------------------------------------------------
   /// Spacing in time between measurements. This is in seconds.
@@ -122,14 +122,14 @@ public:
 
   AircraftOrbitData::VerticalDefinition vertical_def() const { return vdef_; }
 
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
-  virtual void notify_update(const MspiGimbal& G) { notify_update(); };
-  virtual void notify_update() { empty_cache(); };
+  void notify_update(const MspiGimbal& G) override { notify_update(); };
+  void notify_update() override { empty_cache(); };
 private:
   blitz::Array<double, 1> raw_data(int Index) const;
   boost::shared_ptr<GdalRasterImage> data;

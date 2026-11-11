@@ -32,7 +32,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GdalDatum() {}
+  ~GdalDatum() override = default;
 
   //-----------------------------------------------------------------------
   /// Undulation, which is the distance form mean sea level to the
@@ -40,11 +40,11 @@ public:
   /// meters.
   //-----------------------------------------------------------------------
 
-  virtual double undulation(const GroundCoordinate& Gc) const
+  double undulation(const GroundCoordinate& Gc) const override
   {
     return map_file_->interpolate(map_file_->coordinate(Gc));
   }
-  virtual double undulation(const Geodetic& Gc) const
+  double undulation(const Geodetic& Gc) const override
   {
     return map_file_->interpolate(map_file_->coordinate(Gc));
   }
@@ -53,7 +53,7 @@ public:
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "GDAL Datum:\n"
        << "  Map file: " << *map_file_ << "\n";
@@ -61,7 +61,7 @@ public:
 
   boost::shared_ptr<GdalRasterImage> map_file() const { return map_file_; }
 protected:
-  GdalDatum() {}
+  GdalDatum() = default;
 private:
   boost::shared_ptr<GdalRasterImage> map_file_;
   GEOCAL_SERIALIZABLE();

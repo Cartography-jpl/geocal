@@ -52,7 +52,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~VicarDem() {}
+  ~VicarDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying file.
@@ -70,7 +70,7 @@ public:
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     OstreamPad opad(Os, "    ");
     Os << "Vicar Dem:\n"
@@ -84,7 +84,7 @@ public:
     Os << "  Outside Dem is error: " << outside_dem_is_error() << "\n";
   }
 protected:
-  VicarDem() {}
+  VicarDem() = default;
 private:
   boost::shared_ptr<VicarFile> vicar_file_;
   ///< Underlying data.

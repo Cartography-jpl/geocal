@@ -11,7 +11,7 @@ namespace GeoCal {
 class MemoryMultiBand : public RasterImageMultiBandVariable {
 public:
   MemoryMultiBand(const RasterImageMultiBand& R);
-  virtual ~MemoryMultiBand() {}
+  ~MemoryMultiBand() override = default;
 
   //-----------------------------------------------------------------------
   /// This the underlying data. This is ordered by band, line, and sample.
@@ -19,7 +19,7 @@ public:
 
   const blitz::Array<int, 3>& data() const { return data_; }
 
-  virtual void print(std::ostream& Os) const { Os << "MemoryRasterImageBand"; }
+  void print(std::ostream& Os) const override { Os << "MemoryRasterImageBand"; }
 private:
   blitz::Array<int, 3> data_;
 };

@@ -10,8 +10,8 @@ class MagnifyReplicate : public CalcRaster {
 public:
   MagnifyReplicate(const boost::shared_ptr<RasterImage>& Data, int Magfactor,
                    int Number_tile = 4);
-  virtual ~MagnifyReplicate() {}
-  virtual void print(std::ostream& Os) const
+  ~MagnifyReplicate() override = default;
+  void print(std::ostream& Os) const override
   {
     Os << "MagnifyReplicate\n"
        << "  magfactor: " << magfactor_ << "\n"
@@ -24,8 +24,8 @@ public:
   }
   int magfactor() const { return magfactor_; }
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  MagnifyReplicate() {}
+  void calc(int Lstart, int Sstart) const override;
+  MagnifyReplicate() = default;
 private:
   boost::shared_ptr<RasterImage> raw_data;
   int magfactor_;

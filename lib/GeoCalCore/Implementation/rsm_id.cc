@@ -106,8 +106,8 @@ std::string RsmId::tre_string() const
       res += str_check_size(num % gconv3->parameter()->cf_offset[i], 21);
     // This is column major order
     for(int j = 0; j < 3; ++j)
-      for(int i = 0; i < 3; ++i)
-        res += str_check_size(num % gconv3->parameter()->cf_to_rc[i][j], 21);
+      for(auto& i : gconv3->parameter()->cf_to_rc)
+        res += str_check_size(num % i[j], 21);
   } else
     throw Exception(
         "Writing a RSMIDA TRE only supports GeodeticRadianConverter, "
@@ -212,8 +212,8 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
       lp->cf_offset[i] = read_size<double>(in, 21, true);
     // Column major order
     for(int j = 0; j < 3; ++j)
-      for(int i = 0; i < 3; ++i)
-        lp->cf_to_rc[i][j] = read_size<double>(in, 21, true);
+      for(auto& i : lp->cf_to_rc)
+        i[j] = read_size<double>(in, 21, true);
     res->cconv = boost::make_shared<LocalRcConverter>(lp);
   } else {
     Exception e;

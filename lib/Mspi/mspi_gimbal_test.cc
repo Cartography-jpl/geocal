@@ -21,7 +21,7 @@ namespace {
 class GimbalObserver : public Observer<MspiGimbal> {
 public:
   GimbalObserver() : count(0) {}
-  virtual void notify_update(const MspiGimbal&) { ++count; }
+  void notify_update(const MspiGimbal&) override { ++count; }
   int count;
 };
 }

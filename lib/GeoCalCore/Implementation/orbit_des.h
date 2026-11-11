@@ -61,7 +61,7 @@ public:
             EphemerisDataQuality E_quality = EPHEMERIS_QUALITY_GOOD,
             EphemerisSource E_source = ACTUAL,
             PositionType P_type = SAME_AS_ORBIT);
-  virtual ~PosCsephb() {}
+  ~PosCsephb() override = default;
   blitz::Array<double, 1> pos_vel(const Time& T) const;
   blitz::Array<AutoDerivative<double>, 1>
   pos_vel(const TimeWithDerivative& T) const;
@@ -157,7 +157,7 @@ private:
   EphemerisDataQuality e_quality_;
   EphemerisSource e_source_;
   blitz::Array<double, 2> pos;
-  PosCsephb() {}
+  PosCsephb() = default;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -216,7 +216,7 @@ public:
             AttitudeDataQuality A_quality = ATTITUDE_QUALITY_GOOD,
             AttitudeSource A_source = ACTUAL,
             AttitudeType A_type = SAME_AS_ORBIT);
-  virtual ~AttCsattb() {}
+  ~AttCsattb() override = default;
   boost::math::quaternion<double> att_q(const Time& T) const;
   boost::math::quaternion<AutoDerivative<double>>
   att_q(const TimeWithDerivative& T) const;
@@ -312,7 +312,7 @@ private:
   AttitudeDataQuality a_quality_;
   AttitudeSource a_source_;
   blitz::Array<double, 2> att;
-  AttCsattb() {}
+  AttCsattb() = default;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -335,11 +335,11 @@ public:
   OrbitDes(const boost::shared_ptr<PosCsephb>& Pos,
            const boost::shared_ptr<AttCsattb>& Att,
            int Naif_code = Ecr::EARTH_NAIF_CODE);
-  virtual ~OrbitDes() {}
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const;
-  virtual void print(std::ostream& Os) const;
+  ~OrbitDes() override = default;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override;
+  void print(std::ostream& Os) const override;
   const boost::shared_ptr<PosCsephb>& pos_csephb() const { return pos_; }
   const boost::shared_ptr<AttCsattb>& att_csattb() const { return att_; }
   int naif_code() const { return naif_code_; }
@@ -377,7 +377,7 @@ private:
   boost::shared_ptr<PosCsephb> pos_;
   boost::shared_ptr<AttCsattb> att_;
   int naif_code_;
-  OrbitDes() {}
+  OrbitDes() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

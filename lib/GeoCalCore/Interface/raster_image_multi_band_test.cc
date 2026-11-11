@@ -15,7 +15,7 @@ public:
   {
     ov.reset(new MemoryRasterImage(Ov_nl, Ov_ns));
   }
-  virtual boost::shared_ptr<RasterImage> overview(int) const
+  boost::shared_ptr<RasterImage> overview(int) const override
   {
     if(has_ov)
       return ov;
@@ -32,7 +32,7 @@ public:
     : RasterImageMultiBandVariable(V)
   {
   }
-  virtual bool copy_needs_double() const { return true; }
+  bool copy_needs_double() const override { return true; }
 };
 
 boost::shared_ptr<RasterImageMultiBandVariable> make_mb(int Nband, int Nl,

@@ -51,17 +51,17 @@ public:
     init(Eph_time, Eph_pos, Eph_vel, Att_time, Att_quat,
          Att_from_sc_to_ref_frame, Serialize_data);
   }
-  virtual ~OrbitArray() {}
+  ~OrbitArray() override = default;
 
   //-----------------------------------------------------------------------
   /// Print to stream
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const { Os << "OrbitArray\n"; }
+  void print(std::ostream& Os) const override { Os << "OrbitArray\n"; }
 protected:
-  virtual boost::shared_ptr<QuaternionOrbitData>
-  orbit_data_create(Time T) const;
-  OrbitArray() {}
+  boost::shared_ptr<QuaternionOrbitData>
+  orbit_data_create(Time T) const override;
+  OrbitArray() = default;
   void init(const blitz::Array<double, 1>& Eph_time,
             const blitz::Array<double, 2>& Eph_pos,
             const blitz::Array<double, 2>& Eph_vel,

@@ -27,7 +27,7 @@ public:
               const std::vector<boost::shared_ptr<RasterImage>>& Img_list,
               int Number_tile_line = -1, int Number_tile_sample = -1,
               double Fill_value = 0.0);
-  virtual ~QuickMosaic() {}
+  ~QuickMosaic() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying image list
@@ -38,10 +38,10 @@ public:
     return img_list_;
   }
   double fill_value() const { return fill_value_; }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  QuickMosaic() {}
+  void calc(int Lstart, int Sstart) const override;
+  QuickMosaic() = default;
 private:
   double fill_value_;
   std::vector<boost::shared_ptr<RasterImage>> img_list_;

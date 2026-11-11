@@ -271,8 +271,8 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
     {
       height = p->height_reference_surface();
     }
-    virtual ~IpiEq() {}
-    virtual double operator()(const double& Toffset) const
+    ~IpiEq() override = default;
+    double operator()(const double& Toffset) const override
     {
       return cam->frame_line_coordinate(
           orb->sc_look_vector(tmin + Toffset, *p, ref, vabb), band);
@@ -431,13 +431,13 @@ void Ipi::time_with_derivative(
     {
       height = p->height_reference_surface();
     }
-    virtual ~IpiEq() {}
-    virtual double operator()(const double& Toffset) const
+    ~IpiEq() override = default;
+    double operator()(const double& Toffset) const override
     {
       return cam->frame_line_coordinate(
           orb->sc_look_vector(tmin + Toffset, *p, ref, vabb), band);
     }
-    virtual double df(double Toffset) const
+    double df(double Toffset) const override
     {
       // Right now just do a finite difference. We can revisit this if
       // needed.
@@ -449,7 +449,7 @@ void Ipi::time_with_derivative(
       else
         return ((*this)(Toffset) - (*this)(Toffset - eps)) / eps;
     }
-    virtual AutoDerivative<double> f_with_derivative(double Toffset) const
+    AutoDerivative<double> f_with_derivative(double Toffset) const override
     {
       return orb
           ->frame_coordinate_with_derivative(TimeWithDerivative(tmin) + Toffset,

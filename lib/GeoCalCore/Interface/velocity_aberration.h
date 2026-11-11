@@ -5,8 +5,8 @@
 namespace GeoCal {
 class VelocityAberration : public Printable<VelocityAberration> {
 public:
-  VelocityAberration() {}
-  virtual ~VelocityAberration() {}
+  VelocityAberration() = default;
+  ~VelocityAberration() override = default;
 
   //-----------------------------------------------------------------------
   /// Apply a velocity aberration correction, taking a ground coordinate w/o
@@ -47,12 +47,12 @@ private:
 
 class NoVelocityAberration : public VelocityAberration {
 public:
-  NoVelocityAberration() {}
-  virtual ~NoVelocityAberration() {}
-  virtual CartesianFixedLookVector
-  velocity_aberration_apply(const GroundCoordinate& Spacecraft_pos,
-                            const GroundCoordinate& Gc_no_aberration,
-                            const boost::array<double, 3>& Velocity_cf) const
+  NoVelocityAberration() = default;
+  ~NoVelocityAberration() override = default;
+  CartesianFixedLookVector velocity_aberration_apply(
+      const GroundCoordinate& Spacecraft_pos,
+      const GroundCoordinate& Gc_no_aberration,
+      const boost::array<double, 3>& Velocity_cf) const override
   {
     return CartesianFixedLookVector(Spacecraft_pos, Gc_no_aberration);
   }
@@ -61,10 +61,10 @@ public:
   /// Reverse of velocity_aberration_apply.
   //-----------------------------------------------------------------------
 
-  virtual CartesianFixedLookVector
-  velocity_aberration_reverse(const GroundCoordinate& Spacecraft_pos,
-                              const GroundCoordinate& Gc_with_aberration,
-                              const boost::array<double, 3>& Velocity_cf) const
+  CartesianFixedLookVector velocity_aberration_reverse(
+      const GroundCoordinate& Spacecraft_pos,
+      const GroundCoordinate& Gc_with_aberration,
+      const boost::array<double, 3>& Velocity_cf) const override
   {
     return CartesianFixedLookVector(Spacecraft_pos, Gc_with_aberration);
   }
@@ -73,7 +73,10 @@ public:
   /// Print to a stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const { Os << "NoVelocityAberration\n"; }
+  void print(std::ostream& Os) const override
+  {
+    Os << "NoVelocityAberration\n";
+  }
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -86,12 +89,12 @@ private:
 
 class VelocityAberrationFirstOrder : public VelocityAberration {
 public:
-  VelocityAberrationFirstOrder() {}
-  virtual ~VelocityAberrationFirstOrder() {}
-  virtual CartesianFixedLookVector
-  velocity_aberration_apply(const GroundCoordinate& Spacecraft_pos,
-                            const GroundCoordinate& Gc_no_aberration,
-                            const boost::array<double, 3>& Velocity_cf) const
+  VelocityAberrationFirstOrder() = default;
+  ~VelocityAberrationFirstOrder() override = default;
+  CartesianFixedLookVector velocity_aberration_apply(
+      const GroundCoordinate& Spacecraft_pos,
+      const GroundCoordinate& Gc_no_aberration,
+      const boost::array<double, 3>& Velocity_cf) const override
   {
     boost::math::quaternion<double> vel_cf(0, Velocity_cf[0], Velocity_cf[1],
                                            Velocity_cf[2]);
@@ -106,10 +109,10 @@ public:
   /// Reverse of velocity_aberration_apply.
   //-----------------------------------------------------------------------
 
-  virtual CartesianFixedLookVector
-  velocity_aberration_reverse(const GroundCoordinate& Spacecraft_pos,
-                              const GroundCoordinate& Gc_with_aberration,
-                              const boost::array<double, 3>& Velocity_cf) const
+  CartesianFixedLookVector velocity_aberration_reverse(
+      const GroundCoordinate& Spacecraft_pos,
+      const GroundCoordinate& Gc_with_aberration,
+      const boost::array<double, 3>& Velocity_cf) const override
   {
     boost::math::quaternion<double> vel_cf(0, Velocity_cf[0], Velocity_cf[1],
                                            Velocity_cf[2]);
@@ -124,7 +127,7 @@ public:
   /// Print to a stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "VelocityAberrationFirstOrder\n";
   }

@@ -22,8 +22,9 @@ public:
     orbit_data_map[t2] = null;
     initialize();
   }
-  virtual ~OrbitQuaternionListLazyTest() {}
-  virtual boost::shared_ptr<QuaternionOrbitData> orbit_data_create(Time T) const
+  ~OrbitQuaternionListLazyTest() override = default;
+  boost::shared_ptr<QuaternionOrbitData>
+  orbit_data_create(Time T) const override
   {
     if(fabs(T - od1->time()) < 1e-4)
       return od1;

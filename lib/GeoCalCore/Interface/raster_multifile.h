@@ -13,7 +13,7 @@ struct RasterMultifileTile {
   //-----------------------------------------------------------------------
 
   RasterMultifileTile()
-    : data((RasterImage*)0), line_offset(-1), sample_offset(-1)
+    : data((RasterImage*)nullptr), line_offset(-1), sample_offset(-1)
   {
   }
 
@@ -119,13 +119,13 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~RasterMultifile() {}
+  ~RasterMultifile() override = default;
 
   //-----------------------------------------------------------------------
   /// Return pixel value at given line and sample.
   //-----------------------------------------------------------------------
 
-  virtual int unchecked_read(int Line, int Sample) const
+  int unchecked_read(int Line, int Sample) const override
   {
     RasterMultifileTile& mi = swap(Line, Sample);
     if(mi.data.get())
@@ -139,7 +139,7 @@ public:
     return no_coverage_fill_value_;
   }
 
-  virtual double unchecked_read_double(int Line, int Sample) const
+  double unchecked_read_double(int Line, int Sample) const override
   {
     RasterMultifileTile& mi = swap(Line, Sample);
     if(mi.data.get())
@@ -157,14 +157,14 @@ public:
   /// Return a subset of the image.
   //-----------------------------------------------------------------------
 
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const;
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override;
 
   //-----------------------------------------------------------------------
   /// Write the pixel value to the given location.
   //-----------------------------------------------------------------------
 
-  virtual void unchecked_write(int Line, int Sample, int Val)
+  void unchecked_write(int Line, int Sample, int Val) override
   {
     RasterMultifileTile& mi = swap(Line, Sample);
     if(mi.data.get())
@@ -176,7 +176,7 @@ public:
       throw e;
     }
   }
-  virtual void unchecked_write(int Line, int Sample, double Val)
+  void unchecked_write(int Line, int Sample, double Val) override
   {
     RasterMultifileTile& mi = swap(Line, Sample);
     if(mi.data.get())
@@ -193,7 +193,7 @@ public:
   /// Write to a stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "RasterMultifile " << number_line() << " x " << number_sample()
        << "\n"

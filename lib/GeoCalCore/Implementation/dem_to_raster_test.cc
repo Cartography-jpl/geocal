@@ -31,33 +31,33 @@ namespace {
 // Dem with height varying linearly with latitude and longitude
 class LinearDem : public Dem {
 public:
-  virtual double height_reference_surface(const GroundCoordinate& Gp) const
+  double height_reference_surface(const GroundCoordinate& Gp) const override
   {
     Geodetic g(Gp);
     return 100.0 + 3.0 * g.latitude() - 2.0 * g.longitude();
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  surface_point(const GroundCoordinate& Gp) const
+  boost::shared_ptr<GroundCoordinate>
+  surface_point(const GroundCoordinate& Gp) const override
   {
     Geodetic g(Gp);
     return boost::shared_ptr<GroundCoordinate>(new Geodetic(
         g.latitude(), g.longitude(), height_reference_surface(Gp)));
   }
-  virtual double distance_to_surface(const GroundCoordinate& Gp) const
+  double distance_to_surface(const GroundCoordinate& Gp) const override
   {
     return Geodetic(Gp).height_reference_surface() -
            height_reference_surface(Gp);
   }
-  virtual void height_range(const GroundCoordinate& Ulc,
-                            const GroundCoordinate& Lrc, double& Min_h,
-                            double& Max_h, double H_pad = 10.0) const
+  void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
+                    double& Min_h, double& Max_h,
+                    double H_pad = 10.0) const override
   {
     double h1 = height_reference_surface(Ulc);
     double h2 = height_reference_surface(Lrc);
     Min_h = std::min(h1, h2);
     Max_h = std::max(h1, h2);
   }
-  virtual void print(std::ostream& Os) const { Os << "LinearDem"; }
+  void print(std::ostream& Os) const override { Os << "LinearDem"; }
 };
 }
 

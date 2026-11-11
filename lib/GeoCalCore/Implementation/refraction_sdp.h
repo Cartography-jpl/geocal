@@ -26,7 +26,7 @@ class RefractionSdp : public Refraction {
 public:
   RefractionSdp(double Altitude, double Latitude,
                 double Index_refraction_surface = -1);
-  virtual ~RefractionSdp() {}
+  ~RefractionSdp() override = default;
 
   //-----------------------------------------------------------------------
   /// Altitude of reference point, in meters.
@@ -65,18 +65,18 @@ public:
   }
 
   double displacement(double Space_zenith) const;
-  virtual CartesianFixedLookVector
+  CartesianFixedLookVector
   refraction_apply(const GroundCoordinate& Spacecraft_pos,
-                   const GroundCoordinate& Gc_no_refraction) const;
-  virtual CartesianFixedLookVector
+                   const GroundCoordinate& Gc_no_refraction) const override;
+  CartesianFixedLookVector
   refraction_reverse(const GroundCoordinate& Spacecraft_pos,
-                     const GroundCoordinate& Gc_with_refraction) const;
+                     const GroundCoordinate& Gc_with_refraction) const override;
 
   //-----------------------------------------------------------------------
   /// Print to a stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "RefractionSdp\n"
        << "  Altitude: " << altitude() << " m\n"
@@ -85,7 +85,7 @@ public:
        << "\n";
   }
 protected:
-  RefractionSdp() {}
+  RefractionSdp() = default;
 private:
   double alt, lat, index_ref;
   double k1, k2, dens_fac;

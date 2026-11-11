@@ -18,7 +18,7 @@ public:
                  int boundary = 0);
   SubRasterImage(const boost::shared_ptr<RasterImage>& Raster_image,
                  const MapInfo& Mi, int boundary = 0);
-  virtual ~SubRasterImage() {}
+  ~SubRasterImage() override = default;
 
   //-----------------------------------------------------------------------
   /// Start line of underlying data.
@@ -52,36 +52,36 @@ public:
   //-----------------------------------------------------------------------
 
   RasterImage& full_raster_image() { return *data_; }
-  virtual bool copy_needs_double() const { return data_->copy_needs_double(); }
+  bool copy_needs_double() const override { return data_->copy_needs_double(); }
 
-  virtual int unchecked_read(int Line, int Sample) const
+  int unchecked_read(int Line, int Sample) const override
   {
     return data_->unchecked_read(Line + start_line_, Sample + start_sample_);
   }
-  virtual double unchecked_read_double(int Line, int Sample) const
+  double unchecked_read_double(int Line, int Sample) const override
   {
     return data_->unchecked_read_double(Line + start_line_,
                                         Sample + start_sample_);
   }
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const;
-  virtual blitz::Array<double, 2>
-  read_double(int Lstart, int Sstart, int Number_line, int Number_sample) const
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override;
+  blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
+                                      int Number_sample) const override
   {
     return data_->read_double(Lstart + start_line_, Sstart + start_sample_,
                               Number_line, Number_sample);
   }
-  virtual void unchecked_write(int Line, int Sample, int Val);
-  virtual void unchecked_write(int Line, int Sample, double Val);
+  void unchecked_write(int Line, int Sample, int Val) override;
+  void unchecked_write(int Line, int Sample, double Val) override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<RasterImage> data_; ///<Underlying data.
   int start_line_;                      ///<Starting line of
                                         ///underlying data
   int start_sample_;                    ///<Starting sample of
                                         ///underlying data
-  SubRasterImage() {}
+  SubRasterImage() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

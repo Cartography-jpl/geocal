@@ -25,7 +25,7 @@ public:
   RsmPolynomial(int Np_x, int Np_y, int Np_z, bool Is_denominator = false,
                 int Max_order = -1);
   RsmPolynomial(const RsmPolynomial& Rp);
-  virtual ~RsmPolynomial() {}
+  ~RsmPolynomial() override = default;
   double operator()(double X, double Y, double Z) const;
   blitz::Array<double, 1> operator()(const blitz::Array<double, 1>& X,
                                      const blitz::Array<double, 1>& Y,
@@ -70,7 +70,7 @@ public:
   std::string tre_string() const;
   void read_tre_string(std::istream& In);
 protected:
-  RsmPolynomial() {}
+  RsmPolynomial() = default;
 private:
   blitz::Array<double, 3> coefficient_;
   bool is_denominator_;

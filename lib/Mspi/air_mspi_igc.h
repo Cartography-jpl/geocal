@@ -79,26 +79,26 @@ public:
   // the name somewhere.
   std::string l1b1_file_name() const { return "fake_name"; }
 
-  virtual void print(std::ostream& Os) const;
-  virtual blitz::Array<double, 1> parameter() const
+  void print(std::ostream& Os) const override;
+  blitz::Array<double, 1> parameter() const override
   {
     return WithParameterNested::parameter();
   }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     WithParameterNested::parameter(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return WithParameterNested::parameter_with_derivative();
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     WithParameterNested::parameter_with_derivative(Parm);
   }
 private:
   boost::shared_ptr<MspiGimbal> gimbal_;
-  AirMspiIgc() {}
+  AirMspiIgc() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

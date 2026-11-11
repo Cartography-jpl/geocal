@@ -16,33 +16,33 @@ public:
                   const RsmBase& Rsm_prototype, int Border = 5,
                   const std::string& Image_identifier = "",
                   const std::string& Rsm_support_data_edition = "fake-1");
-  virtual ~RsmMultiSection() {}
-  virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<RsmBase> clone() const
+  ~RsmMultiSection() override = default;
+  void print(std::ostream& Os) const override;
+  boost::shared_ptr<RsmBase> clone() const override
   {
     return boost::shared_ptr<RsmBase>(new RsmMultiSection(
         int(nline_sec * sec.rows()), int(nsamp_sec * sec.cols()), sec.rows(),
         sec.cols(), *sec(0, 0), border_));
   }
-  virtual ImageCoordinate image_coordinate(double X, double Y, double Z) const
+  ImageCoordinate image_coordinate(double X, double Y, double Z) const override
   {
     return section_xyz(X, Y, Z)->image_coordinate(X, Y, Z);
   }
-  virtual blitz::Array<double, 2>
+  blitz::Array<double, 2>
   image_coordinate(const blitz::Array<double, 1>& X,
                    const blitz::Array<double, 1>& Y,
-                   const blitz::Array<double, 1>& Z) const;
-  virtual blitz::Array<double, 3>
+                   const blitz::Array<double, 1>& Z) const override;
+  blitz::Array<double, 3>
   image_coordinate(const blitz::Array<double, 2>& X,
                    const blitz::Array<double, 2>& Y,
-                   const blitz::Array<double, 2>& Z) const;
-  virtual blitz::Array<double, 4>
+                   const blitz::Array<double, 2>& Z) const override;
+  blitz::Array<double, 4>
   image_coordinate(const blitz::Array<double, 3>& X,
                    const blitz::Array<double, 3>& Y,
-                   const blitz::Array<double, 3>& Z) const;
+                   const blitz::Array<double, 3>& Z) const override;
 
-  virtual blitz::Array<double, 2> image_coordinate_jacobian(double X, double Y,
-                                                            double Z) const
+  blitz::Array<double, 2> image_coordinate_jacobian(double X, double Y,
+                                                    double Z) const override
   {
     return section_xyz(X, Y, Z)->image_coordinate_jacobian(X, Y, Z);
   }
@@ -52,8 +52,8 @@ public:
   /// function.
   //-----------------------------------------------------------------------
 
-  virtual void initial_guess(double Line, double Sample, double Z,
-                             double& X_guess, double& Y_guess) const
+  void initial_guess(double Line, double Sample, double Z, double& X_guess,
+                     double& Y_guess) const override
   {
     section_ls(Line, Sample)->initial_guess(Line, Sample, Z, X_guess, Y_guess);
   }
@@ -62,7 +62,7 @@ public:
   /// Initial guess at Z, if we need to find that also.
   //-----------------------------------------------------------------------
 
-  virtual double initial_guess_z(double Line, double Sample) const
+  double initial_guess_z(double Line, double Sample) const override
   {
     return section_ls(Line, Sample)->initial_guess_z(Line, Sample);
   }
@@ -91,12 +91,11 @@ public:
   /// are just ignored by RsmGrid.
   //-----------------------------------------------------------------------
 
-  virtual void fit(const ImageGroundConnection& Igc,
-                   const CoordinateConverter& Cconv, double Min_height,
-                   double Max_height, int Min_line, int Max_line,
-                   int Min_sample, int Max_sample);
-  virtual void fit_data(const blitz::Array<double, 2>& Data, int Min_line,
-                        int Max_line, int Min_sample, int Max_sample);
+  void fit(const ImageGroundConnection& Igc, const CoordinateConverter& Cconv,
+           double Min_height, double Max_height, int Min_line, int Max_line,
+           int Min_sample, int Max_sample) override;
+  void fit_data(const blitz::Array<double, 2>& Data, int Min_line, int Max_line,
+                int Min_sample, int Max_sample) override;
   void fit_start(const ImageGroundConnection& Igc,
                  const CoordinateConverter& Cconv, double Min_height,
                  double Max_height);
@@ -107,16 +106,16 @@ public:
               double Max_height);
   const boost::shared_ptr<RsmBase>&
   fit_section(int i, int j, const blitz::Array<double, 2>& Data);
-  virtual int min_line() const { return lp.min_line(); }
-  virtual int max_line() const { return lp.max_line(); }
-  virtual int min_sample() const { return lp.min_sample(); }
-  virtual int max_sample() const { return lp.max_sample(); }
-  virtual double min_x() const;
-  virtual double max_x() const;
-  virtual double min_y() const;
-  virtual double max_y() const;
-  virtual double min_z() const;
-  virtual double max_z() const;
+  int min_line() const override { return lp.min_line(); }
+  int max_line() const override { return lp.max_line(); }
+  int min_sample() const override { return lp.min_sample(); }
+  int max_sample() const override { return lp.max_sample(); }
+  double min_x() const override;
+  double max_x() const override;
+  double min_y() const override;
+  double max_y() const override;
+  double min_z() const override;
+  double max_z() const override;
   std::string tre_string() const;
   static boost::shared_ptr<RsmMultiSection>
   read_tre_string(const std::string& Tre_in);
@@ -143,29 +142,29 @@ public:
     sec(i, j) = V;
   }
 
-  virtual const std::string& image_identifier() const
+  const std::string& image_identifier() const override
   {
     return image_identifier_;
   }
-  virtual void image_identifier(const std::string& V)
+  void image_identifier(const std::string& V) override
   {
     image_identifier_ = V;
     for(int i = 0; i < sec.rows(); ++i)
       for(int j = 0; j < sec.cols(); ++j)
         sec(i, j)->image_identifier(V);
   }
-  virtual const std::string& rsm_support_data_edition() const
+  const std::string& rsm_support_data_edition() const override
   {
     return rsm_support_data_edition_;
   }
-  virtual void rsm_support_data_edition(const std::string& V)
+  void rsm_support_data_edition(const std::string& V) override
   {
     rsm_support_data_edition_ = V;
     for(int i = 0; i < sec.rows(); ++i)
       for(int j = 0; j < sec.cols(); ++j)
         sec(i, j)->rsm_support_data_edition(V);
   }
-  virtual bool check_zero_crossing(double Grid_spacing = 0.01) const
+  bool check_zero_crossing(double Grid_spacing = 0.01) const override
   {
     for(int i = 0; i < sec.rows(); ++i)
       for(int j = 0; j < sec.cols(); ++j)
@@ -178,7 +177,7 @@ public:
   const boost::shared_ptr<RsmBase>& section_xyz(double X, double Y,
                                                 double Z) const;
 protected:
-  RsmMultiSection() {}
+  RsmMultiSection() = default;
 private:
   int border_;
   double nline_sec, nsamp_sec;

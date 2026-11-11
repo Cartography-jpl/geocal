@@ -25,40 +25,41 @@ class SpotCamera : public Camera {
 public:
   SpotCamera(const std::vector<double>& Psi_x,
              const std::vector<double>& Psi_y);
-  virtual ~SpotCamera() {}
+  ~SpotCamera() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of bands in camera.
   //-----------------------------------------------------------------------
 
-  virtual int number_band() const { return 1; }
+  int number_band() const override { return 1; }
 
   //-----------------------------------------------------------------------
   /// Number of lines in camera for given band.
   //-----------------------------------------------------------------------
 
-  virtual int number_line(int Band) const { return 1; }
+  int number_line(int Band) const override { return 1; }
 
   //-----------------------------------------------------------------------
   /// Number of samples in camera for given band.
   //-----------------------------------------------------------------------
 
-  virtual int number_sample(int Band) const { return (int)psi_x_.size(); }
+  int number_sample(int Band) const override { return (int)psi_x_.size(); }
 
-  virtual FrameCoordinate frame_coordinate(const ScLookVector& Sl,
-                                           int Band) const;
-  virtual FrameCoordinateWithDerivative
+  FrameCoordinate frame_coordinate(const ScLookVector& Sl,
+                                   int Band) const override;
+  FrameCoordinateWithDerivative
   frame_coordinate_with_derivative(const ScLookVectorWithDerivative& Sl,
-                                   int Band) const;
-  virtual ScLookVector sc_look_vector(const FrameCoordinate& F, int Band) const;
-  virtual ScLookVectorWithDerivative
+                                   int Band) const override;
+  ScLookVector sc_look_vector(const FrameCoordinate& F,
+                              int Band) const override;
+  ScLookVectorWithDerivative
   sc_look_vector_with_derivative(const FrameCoordinateWithDerivative& F,
-                                 int Band) const;
-  virtual void print(std::ostream& Os) const;
+                                 int Band) const override;
+  void print(std::ostream& Os) const override;
   const std::vector<double> psi_x() const { return psi_x_; }
   const std::vector<double> psi_y() const { return psi_y_; }
 protected:
-  SpotCamera() {}
+  SpotCamera() = default;
 private:
   std::vector<double> psi_x_;
   std::vector<double> psi_y_;

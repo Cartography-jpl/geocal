@@ -18,18 +18,18 @@ public:
                           int Min_tp_to_fit, FitType ft = LINEAR,
                           double Magnify_line = 1.0,
                           double Magnify_sample = 1.0);
-  virtual ~QuadraticGeometricModel() {}
+  ~QuadraticGeometricModel() override = default;
   void fit_transformation(const GeometricTiePoints& Tp);
-  virtual void notify_update(const GeometricTiePoints& UNUSED(Tp))
+  void notify_update(const GeometricTiePoints& UNUSED(Tp)) override
   {
     if(enough_tie_point_to_fit())
       fit_transformation(*tp);
   }
-  virtual ImageCoordinate
-  original_image_coordinate(const ImageCoordinate& Resampled_ic) const;
-  virtual ImageCoordinate
-  resampled_image_coordinate(const ImageCoordinate& Original_ic) const;
-  virtual void print(std::ostream& Os) const;
+  ImageCoordinate
+  original_image_coordinate(const ImageCoordinate& Resampled_ic) const override;
+  ImageCoordinate
+  resampled_image_coordinate(const ImageCoordinate& Original_ic) const override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Transformation, which is the coefficients of the polynomial. We

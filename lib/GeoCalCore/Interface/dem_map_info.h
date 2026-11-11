@@ -35,7 +35,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~DemMapInfo() {}
+  ~DemMapInfo() override = default;
 
   //-----------------------------------------------------------------------
   /// Datum height is relative to.
@@ -86,26 +86,26 @@ public:
 
   const MapInfo& map_info() const { return map_info_; }
 
-  virtual void height_range(const GroundCoordinate& Ulc,
-                            const GroundCoordinate& Lrc, double& Min_h,
-                            double& Max_h, double H_pad = 10.0) const;
-  virtual double distance_to_surface(const GroundCoordinate& Gp) const;
+  void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
+                    double& Min_h, double& Max_h,
+                    double H_pad = 10.0) const override;
+  double distance_to_surface(const GroundCoordinate& Gp) const override;
   double height_datum(const GroundCoordinate& Gp) const;
   double height_datum(const Geodetic& Gp) const;
-  virtual double height_reference_surface(const GroundCoordinate& Gp) const;
+  double height_reference_surface(const GroundCoordinate& Gp) const override;
   double height_reference_surface(const Geodetic& Gp) const;
 
-  virtual boost::shared_ptr<CartesianFixed>
+  boost::shared_ptr<CartesianFixed>
   intersect(const CartesianFixed& Cf, const CartesianFixedLookVector& Lv,
-            double Resolution, double Max_height = 9000) const;
+            double Resolution, double Max_height = 9000) const override;
 
   //-----------------------------------------------------------------------
   /// If true, then calling with values outside the range of area of the
   /// DEM triggers an exception, otherwise we just return a height of 0.
   //-----------------------------------------------------------------------
   bool outside_dem_is_error() const { return outside_dem_is_error_; }
-  virtual boost::shared_ptr<GroundCoordinate>
-  surface_point(const GroundCoordinate& Gp) const;
+  boost::shared_ptr<GroundCoordinate>
+  surface_point(const GroundCoordinate& Gp) const override;
   int naif_code() const { return naif_code_; }
 
   double slope_riserun(int Y_index, int X_index) const;

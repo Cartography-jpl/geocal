@@ -43,7 +43,7 @@ public:
   /// Default constructor
   //-----------------------------------------------------------------------
 
-  TiePoint() {}
+  TiePoint() = default;
   TiePoint(const TiePoint& Tp);
   TiePoint& operator=(const TiePoint& Tp);
 
@@ -51,7 +51,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~TiePoint() {}
+  ~TiePoint() override = default;
 
   //-----------------------------------------------------------------------
   /// ID of tiepoint
@@ -167,7 +167,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  TiePointCollection() {}
+  TiePointCollection() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor with an initial list of TiePoints.
@@ -177,7 +177,7 @@ public:
   //-----------------------------------------------------------------------
   /// Destructor
   //-----------------------------------------------------------------------
-  virtual ~TiePointCollection() {}
+  ~TiePointCollection() override = default;
 
   void add_ibis_file(const std::string& Ibis_fname,
                      const boost::shared_ptr<RasterImage>& New_image,

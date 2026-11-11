@@ -27,8 +27,8 @@ public:
        M->number_sample() != number_sample())
       throw Exception("Mask and underlying data need to be the same size");
   }
-  virtual ~ApplyMask() {}
-  virtual void print(std::ostream& Os) const
+  ~ApplyMask() override = default;
+  void print(std::ostream& Os) const override
   {
     Os << "ApplyMask\n"
        << "  good value: " << good_value_ << "\n"
@@ -41,7 +41,7 @@ public:
   boost::shared_ptr<RasterImage> raw_data() const { return raw_data_; }
   boost::shared_ptr<RasterImage> mask() const { return mask_; }
 protected:
-  virtual void calc(int Lstart, int Sstart) const
+  void calc(int Lstart, int Sstart) const override
   {
     data = raw_data_->read_double(Lstart, Sstart, data.rows(), data.cols());
     data = blitz::where(mask_->read(Lstart, Sstart, data.rows(), data.cols()) ==

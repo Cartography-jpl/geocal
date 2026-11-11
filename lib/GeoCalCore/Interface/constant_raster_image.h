@@ -28,19 +28,19 @@ public:
   {
   }
 
-  virtual ~ConstantRasterImage() {}
+  ~ConstantRasterImage() override = default;
 
-  virtual int unchecked_read(int UNUSED(Line), int UNUSED(Sample)) const
+  int unchecked_read(int UNUSED(Line), int UNUSED(Sample)) const override
   {
     return data_;
   }
-  virtual double unchecked_read_double(int UNUSED(Line),
-                                       int UNUSED(Sample)) const
+  double unchecked_read_double(int UNUSED(Line),
+                               int UNUSED(Sample)) const override
   {
     return (double)data_;
   }
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override
   {
     range_check(Lstart, 0, number_line() - (Number_line - 1));
     range_check(Sstart, 0, number_sample() - (Number_sample - 1));
@@ -48,23 +48,23 @@ public:
       for(int j = Sstart; j < Sstart + Number_sample; ++j, ++Res)
         *Res = data_;
   }
-  virtual void unchecked_write(int UNUSED(Line), int UNUSED(Sample),
-                               int UNUSED(Val))
+  void unchecked_write(int UNUSED(Line), int UNUSED(Sample),
+                       int UNUSED(Val)) override
   {
     throw Exception("Not implemented");
   }
-  virtual void unchecked_write(int UNUSED(Line), int UNUSED(Sample),
-                               double UNUSED(Val))
+  void unchecked_write(int UNUSED(Line), int UNUSED(Sample),
+                       double UNUSED(Val)) override
   {
     throw Exception("Not implemented");
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "RasterImage of " << number_line() << " x " << number_sample()
        << " constant value of " << data_ << "\n";
   }
 protected:
-  ConstantRasterImage() {}
+  ConstantRasterImage() = default;
 private:
   int data_; /// <Underlying data.
   GEOCAL_SERIALIZABLE();

@@ -23,7 +23,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  GslMatrix() : gsl_matrix_(0) {}
+  GslMatrix() : gsl_matrix_(nullptr) {}
 
   //-----------------------------------------------------------------------
   /// Use data owned by gsl_matrix. This data can either have ownership
@@ -32,7 +32,7 @@ public:
   /// outside of this class).
   //-----------------------------------------------------------------------
 
-  GslMatrix(gsl_matrix* M, bool Owned = true) : gsl_matrix_(0)
+  GslMatrix(gsl_matrix* M, bool Owned = true) : gsl_matrix_(nullptr)
   {
     reset(M, Owned);
   }
@@ -47,13 +47,13 @@ public:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  GslMatrix(blitz::Array<double, 2>& M) : gsl_matrix_(0) { reset(M); }
+  GslMatrix(blitz::Array<double, 2>& M) : gsl_matrix_(nullptr) { reset(M); }
 
   //-----------------------------------------------------------------------
   /// Variation that doesn't change the underlying data.
   //-----------------------------------------------------------------------
 
-  GslMatrix(const blitz::Array<double, 2>& M) : gsl_matrix_(0)
+  GslMatrix(const blitz::Array<double, 2>& M) : gsl_matrix_(nullptr)
   {
     blitz::Array<double, 2> m2(M.copy());
     reset(m2);
@@ -111,7 +111,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  GslVector() : gsl_vector_(0) {}
+  GslVector() : gsl_vector_(nullptr) {}
 
   //-----------------------------------------------------------------------
   /// Use data owned by gsl_vector. This data can either have ownership
@@ -120,7 +120,7 @@ public:
   /// outside of this class).
   //-----------------------------------------------------------------------
 
-  GslVector(gsl_vector* M, bool Owned = true) : gsl_vector_(0)
+  GslVector(gsl_vector* M, bool Owned = true) : gsl_vector_(nullptr)
   {
     reset(M, Owned);
   }
@@ -135,13 +135,13 @@ public:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  GslVector(blitz::Array<double, 1>& M) : gsl_vector_(0) { reset(M); }
+  GslVector(blitz::Array<double, 1>& M) : gsl_vector_(nullptr) { reset(M); }
 
   //-----------------------------------------------------------------------
   /// Variation that doesn't change the underlying data.
   //-----------------------------------------------------------------------
 
-  GslVector(const blitz::Array<double, 1>& M) : gsl_vector_(0)
+  GslVector(const blitz::Array<double, 1>& M) : gsl_vector_(nullptr)
   {
     blitz::Array<double, 1> m2(M.copy());
     reset(m2);

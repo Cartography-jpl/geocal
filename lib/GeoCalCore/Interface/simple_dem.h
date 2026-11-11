@@ -22,7 +22,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~SimpleDemT() {}
+  ~SimpleDemT() override = default;
 
   //-----------------------------------------------------------------------
   /// Return height of surface above/below the reference surface (e.g.,
@@ -30,8 +30,8 @@ public:
   /// in meters.
   //-----------------------------------------------------------------------
 
-  virtual double
-  height_reference_surface(const GroundCoordinate& UNUSED(Gp)) const
+  double
+  height_reference_surface(const GroundCoordinate& UNUSED(Gp)) const override
   {
     return h_;
   }
@@ -42,20 +42,20 @@ public:
   /// negative means below.
   //-----------------------------------------------------------------------
 
-  virtual double distance_to_surface(const GroundCoordinate& Gp) const
+  double distance_to_surface(const GroundCoordinate& Gp) const override
   {
     return Gp.height_reference_surface() - h_;
   }
 
-  virtual void height_range(const GroundCoordinate& Ulc,
-                            const GroundCoordinate& Lrc, double& Min_h,
-                            double& Max_h, double H_pad = 10.0) const
+  void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
+                    double& Min_h, double& Max_h,
+                    double H_pad = 10.0) const override
   {
     Min_h = h_ - H_pad;
     Max_h = h_ + H_pad;
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  surface_point(const GroundCoordinate& Gp) const
+  boost::shared_ptr<GroundCoordinate>
+  surface_point(const GroundCoordinate& Gp) const override
   {
     G g(Gp);
     return boost::shared_ptr<GroundCoordinate>(
@@ -66,7 +66,7 @@ public:
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Simple Dem, height " << h_ << "m \n";
   }

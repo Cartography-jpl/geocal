@@ -44,7 +44,7 @@ public:
                  const blitz::Array<double, 1>& Spectral_diff_threshold,
                  const blitz::Array<int, 1>& Class_priority,
                  const std::string& Ibis_fname, double Pan_shadow_threshold);
-  virtual ~MaterialDetect() {}
+  ~MaterialDetect() override = default;
   boost::shared_ptr<RasterImage> closest_material_raster_image() const;
   boost::shared_ptr<RasterImageMultiBand> material_raster_image() const;
   boost::shared_ptr<RasterImage> material_raster_image(int Class_id) const;
@@ -64,7 +64,7 @@ public:
     double pdiff_thresh, sdiff_thresh;
   };
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
+  void calc(int Lstart, int Sstart) const override;
 private:
   boost::shared_ptr<RasterImage> pan_data;
   boost::shared_ptr<RasterImage> pan_diff;

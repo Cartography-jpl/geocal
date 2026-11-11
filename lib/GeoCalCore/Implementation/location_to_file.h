@@ -34,7 +34,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  LocationToFile() {}
+  LocationToFile() = default;
 
   //-----------------------------------------------------------------------
   /// Add a file with the given range. The range is in x1 <= x < x2, y1

@@ -1,6 +1,6 @@
 #include "unit_test_support.h"
 #include "srtm_dem.h"
-#include <stdlib.h>
+#include <cstdlib>
 #include "geocal_datum.h"
 #include "geodetic.h"
 #include <boost/filesystem.hpp>
@@ -22,7 +22,7 @@ public:
   ElevRoot(const std::string& Value)
   {
     const char* old = getenv("ELEV_ROOT");
-    had_old = (old != 0);
+    had_old = (old != nullptr);
     if(old)
       old_value = old;
     if(Value == "")
@@ -161,16 +161,15 @@ BOOST_AUTO_TEST_CASE(synthetic_heights)
                            {34.2, -118.9997},
                            {35.5, -118.99985},
                            {36.9998, -118.9998}};
-  for(int i = 0; i < 5; ++i) {
-    Geodetic g(pts[i][0], pts[i][1]);
-    BOOST_CHECK_CLOSE(d.height_datum(g), synthetic_height(pts[i][0], pts[i][1]),
-                      1e-8);
+  for(auto pt : pts) {
+    Geodetic g(pt[0], pt[1]);
+    BOOST_CHECK_CLOSE(d.height_datum(g), synthetic_height(pt[0], pt[1]), 1e-8);
     // Height relative to the reference surface adds the datum undulation
     BOOST_CHECK_CLOSE(d.height_reference_surface(g),
-                      synthetic_height(pts[i][0], pts[i][1]) + 10.0, 1e-8);
+                      synthetic_height(pt[0], pt[1]) + 10.0, 1e-8);
     // Also check the GroundCoordinate (not Geodetic) overload
     BOOST_CHECK_CLOSE(d.height_reference_surface(*g.convert_to_cf()),
-                      synthetic_height(pts[i][0], pts[i][1]) + 10.0, 1e-6);
+                      synthetic_height(pt[0], pt[1]) + 10.0, 1e-6);
   }
 }
 
@@ -215,8 +214,8 @@ BOOST_AUTO_TEST_CASE(synthetic_pixel_values)
   const int pix[][2] = {{0, 0},       {5, 3000},    {3, 3600}, {2, 7200},
                         {3600, 0},    {5000, 3},    {7210, 2}, {10000, 1},
                         {4000, 3601}, {10800, 3602}};
-  for(int i = 0; i < 10; ++i) {
-    int ln = pix[i][0], smp = pix[i][1];
+  for(auto i : pix) {
+    int ln = i[0], smp = i[1];
     double lat = 37.0 - (ln + 0.5) / 3600.0;
     double lon = -119.0 + (smp + 0.5) / 3600.0;
     BOOST_CHECK_CLOSE(d(ln, smp), synthetic_height(lat, lon), 1e-8);

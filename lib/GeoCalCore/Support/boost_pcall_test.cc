@@ -34,7 +34,7 @@ BOOST_AUTO_TEST_CASE(arguments)
 BOOST_AUTO_TEST_CASE(output_only)
 {
   std::string out;
-  boost_pcall_run("echo hello", 0, &out);
+  boost_pcall_run("echo hello", nullptr, &out);
   BOOST_CHECK_EQUAL(out, "hello\n");
 }
 
@@ -42,15 +42,16 @@ BOOST_AUTO_TEST_CASE(input_only)
 {
   // dd discards stdin and writes nothing to stdout, so this is quiet.
   std::string in(1000000, 'x');
-  BOOST_CHECK_NO_THROW(boost_pcall_run("dd of=/dev/null status=none", &in, 0));
+  BOOST_CHECK_NO_THROW(
+      boost_pcall_run("dd of=/dev/null status=none", &in, nullptr));
 }
 
 BOOST_AUTO_TEST_CASE(failure)
 {
   std::string out;
-  BOOST_CHECK_THROW(boost_pcall_run("false", 0, &out), Exception);
-  BOOST_CHECK_THROW(boost_pcall_run("", 0, &out), Exception);
-  BOOST_CHECK_THROW(boost_pcall_run("not_a_real_program_xyz", 0, &out),
+  BOOST_CHECK_THROW(boost_pcall_run("false", nullptr, &out), Exception);
+  BOOST_CHECK_THROW(boost_pcall_run("", nullptr, &out), Exception);
+  BOOST_CHECK_THROW(boost_pcall_run("not_a_real_program_xyz", nullptr, &out),
                     Exception);
 }
 

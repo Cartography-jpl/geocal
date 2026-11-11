@@ -67,8 +67,8 @@ std::string RsmBParameterDesc::rsm_b_parm_tre_string() const
     res += str_check_size(num % gconv->parameter()->cf_offset[i], 21);
   // This is column major order
   for(int j = 0; j < 3; ++j)
-    for(int i = 0; i < 3; ++i)
-      res += str_check_size(num % gconv->parameter()->cf_to_rc[i][j], 21);
+    for(auto& i : gconv->parameter()->cf_to_rc)
+      res += str_check_size(num % i[j], 21);
   std::string apbase = (using_basis() ? "Y" : "N");
   res += apbase;
   if(!has_ground_coordinate_parameter()) {
@@ -108,8 +108,8 @@ void RsmBParameterDesc::rsm_b_parm_read_tre_string(std::istream& In)
     lp->cf_offset[i] = read_size<double>(In, 21);
   // Column major order
   for(int j = 0; j < 3; ++j)
-    for(int i = 0; i < 3; ++i)
-      lp->cf_to_rc[i][j] = read_size<double>(In, 21);
+    for(auto& i : lp->cf_to_rc)
+      i[j] = read_size<double>(In, 21);
   cconv = boost::make_shared<LocalRcConverter>(lp);
   std::string apbase = read_size<std::string>(In, 1);
   if(aptype == "I") {

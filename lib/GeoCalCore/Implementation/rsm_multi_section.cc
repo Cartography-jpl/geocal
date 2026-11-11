@@ -9,45 +9,43 @@ using namespace GeoCal;
 using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
-// Don't have serialization defined yet for
-// blitz::Array<boost::shared_ptr<RsmBase>, 2>, so define that
-typedef blitz::Array<boost::shared_ptr<RsmBase>, 2> blitz_rsm_base_array_2d;
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_rsm_base_array_2d);
-
-template<class Archive, class T>
-void boost::serialization::save(Archive& ar, const blitz::Array<T, 2>& A,
-                                const unsigned version)
+// blitz::Array<boost::shared_ptr<RsmBase>, 2>: the generic blitz save and
+// load (blitz_array_serialize_support.h) are only defined, in
+// blitz_array_serialize_support.cc, for numbers and strings, so define
+// them for this element type here, in the same format (rows, cols, then
+// the values in row-major order).
+namespace boost {
+namespace serialization {
+template<>
+void save(polymorphic_oarchive& ar,
+          const blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2>& A,
+          const unsigned /* version */)
 {
-  using boost::serialization::make_array;
-  if(A.size() > 0 && !A.isStorageContiguous())
-    throw GeoCal::Exception("We can only save contiguous matrix data");
-  int rows = A.rows();
-  int cols = A.cols();
+  // Row-major, base 0 copy (the array here is always made that way, but
+  // do the same as the generic save).
+  blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2> a(A.shape());
+  a = A;
+  int rows = a.rows();
+  int cols = a.cols();
   ar << GEOCAL_NVP(rows) << GEOCAL_NVP(cols);
-  if(A.size() > 0)
-    ar << GEOCAL_NVP2("data", make_array(A.data(), A.size()));
+  if(a.size() > 0)
+    ar << GEOCAL_NVP2("data", make_array(a.data(), a.size()));
 }
 
-template<typename Archive, class T>
-void boost::serialization::load(Archive& ar, blitz::Array<T, 2>& A,
-                                const unsigned version)
+template<>
+void load(polymorphic_iarchive& ar,
+          blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2>& A,
+          const unsigned /* version */)
 {
-  using boost::serialization::make_array;
   int rows, cols;
   ar >> GEOCAL_NVP(rows) >> GEOCAL_NVP(cols);
-  A.resize(rows, cols);
-  if(A.size() > 0)
-    ar >> GEOCAL_NVP2("data", make_array(A.data(), A.size()));
+  blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2> a(rows, cols);
+  if(a.size() > 0)
+    ar >> GEOCAL_NVP2("data", make_array(a.data(), a.size()));
+  A.reference(a);
 }
-
-template void
-boost::serialization::load(polymorphic_iarchive& ar,
-                           blitz::Array<boost::shared_ptr<RsmBase>, 2>& A,
-                           const unsigned version);
-template void
-boost::serialization::save(polymorphic_oarchive& ar,
-                           const blitz::Array<boost::shared_ptr<RsmBase>, 2>& A,
-                           const unsigned version);
+} // namespace serialization
+} // namespace boost
 
 template<class Archive>
 void RsmMultiSection::serialize(Archive& ar, const unsigned int version)

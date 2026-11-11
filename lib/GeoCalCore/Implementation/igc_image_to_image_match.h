@@ -20,11 +20,14 @@ public:
   {
   }
   enum Diagnostic { IMAGE_MASKED = 1, IMAGE_COOR_FAILED = 11 };
-  virtual ~IgcImageToImageMatch() {}
-  virtual void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
-                     double& Line_sigma, double& Sample_sigma, bool& Success,
-                     int* Diagnostic_code = 0) const;
-  virtual void print(std::ostream& Os) const { Os << "IgcImageToImageMatcher"; }
+  ~IgcImageToImageMatch() override = default;
+  void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
+             double& Line_sigma, double& Sample_sigma, bool& Success,
+             int* Diagnostic_code = nullptr) const override;
+  void print(std::ostream& Os) const override
+  {
+    Os << "IgcImageToImageMatcher";
+  }
 
   //-----------------------------------------------------------------------
   /// ImageGroundConnection for image 1.

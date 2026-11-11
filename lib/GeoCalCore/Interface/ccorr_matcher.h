@@ -29,14 +29,13 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~CcorrMatcher() {}
-  virtual void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
-                          const RasterImage& New, const ImageMask& New_mask,
-                          const ImageCoordinate& Ref_loc,
-                          const ImageCoordinate& New_guess,
-                          ImageCoordinate& New_res, double& Line_sigma,
-                          double& Sample_sigma, bool& Success,
-                          int* Diagnostic_code = 0) const;
+  ~CcorrMatcher() override = default;
+  void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
+                  const RasterImage& New, const ImageMask& New_mask,
+                  const ImageCoordinate& Ref_loc,
+                  const ImageCoordinate& New_guess, ImageCoordinate& New_res,
+                  double& Line_sigma, double& Sample_sigma, bool& Success,
+                  int* Diagnostic_code = nullptr) const override;
 
   //-----------------------------------------------------------------------
   /// Minimum correlation threshold.
@@ -73,7 +72,7 @@ public:
   //-----------------------------------------------------------------------
 
   int template_number_sample() const { return template_number_sample_; }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   double min_correlation_;
   double min_variance_;

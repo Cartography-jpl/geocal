@@ -18,44 +18,43 @@ public:
     : rp(Rp), rgrid(Rgrid)
   {
   }
-  virtual ~RsmRpPlusGrid() {}
-  virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<RsmBase> clone() const
+  ~RsmRpPlusGrid() override = default;
+  void print(std::ostream& Os) const override;
+  boost::shared_ptr<RsmBase> clone() const override
   {
     return boost::shared_ptr<RsmBase>(new RsmRpPlusGrid(
         rp->clone(), boost::dynamic_pointer_cast<RsmGrid>(rgrid->clone())));
   }
-  virtual ImageCoordinate image_coordinate(double X, double Y, double Z) const;
-  virtual blitz::Array<double, 2>
+  ImageCoordinate image_coordinate(double X, double Y, double Z) const override;
+  blitz::Array<double, 2>
   image_coordinate(const blitz::Array<double, 1>& X,
                    const blitz::Array<double, 1>& Y,
-                   const blitz::Array<double, 1>& Z) const;
-  virtual blitz::Array<double, 3>
+                   const blitz::Array<double, 1>& Z) const override;
+  blitz::Array<double, 3>
   image_coordinate(const blitz::Array<double, 2>& X,
                    const blitz::Array<double, 2>& Y,
-                   const blitz::Array<double, 2>& Z) const;
-  virtual blitz::Array<double, 4>
+                   const blitz::Array<double, 2>& Z) const override;
+  blitz::Array<double, 4>
   image_coordinate(const blitz::Array<double, 3>& X,
                    const blitz::Array<double, 3>& Y,
-                   const blitz::Array<double, 3>& Z) const;
+                   const blitz::Array<double, 3>& Z) const override;
 
-  virtual blitz::Array<double, 2> image_coordinate_jacobian(double X, double Y,
-                                                            double Z) const;
-  virtual void initial_guess(double Line, double Sample, double Z,
-                             double& X_guess, double& Y_guess) const
+  blitz::Array<double, 2> image_coordinate_jacobian(double X, double Y,
+                                                    double Z) const override;
+  void initial_guess(double Line, double Sample, double Z, double& X_guess,
+                     double& Y_guess) const override
   {
     rp->initial_guess(Line, Sample, Z, X_guess, Y_guess);
   }
-  virtual double initial_guess_z(double Line, double Sample) const
+  double initial_guess_z(double Line, double Sample) const override
   {
     return rp->initial_guess_z(Line, Sample);
   }
-  virtual void fit(const ImageGroundConnection& Igc,
-                   const CoordinateConverter& Cconv, double Min_height,
-                   double Max_height, int Min_line, int Max_line,
-                   int Min_sample, int Max_sample);
-  virtual void fit_data(const blitz::Array<double, 2>& Data, int Min_line,
-                        int Max_line, int Min_sample, int Max_sample)
+  void fit(const ImageGroundConnection& Igc, const CoordinateConverter& Cconv,
+           double Min_height, double Max_height, int Min_line, int Max_line,
+           int Min_sample, int Max_sample) override;
+  void fit_data(const blitz::Array<double, 2>& Data, int Min_line, int Max_line,
+                int Min_sample, int Max_sample) override
   {
     throw Exception("Not implemented");
   }
@@ -72,43 +71,43 @@ public:
 
   const boost::shared_ptr<RsmGrid>& correction_grid() const { return rgrid; }
 
-  virtual const std::string& image_identifier() const
+  const std::string& image_identifier() const override
   {
     return image_identifier_;
   }
-  virtual void image_identifier(const std::string& V)
+  void image_identifier(const std::string& V) override
   {
     image_identifier_ = V;
     rp->image_identifier(V);
     rgrid->image_identifier(V);
   }
-  virtual const std::string& rsm_support_data_edition() const
+  const std::string& rsm_support_data_edition() const override
   {
     return rsm_support_data_edition_;
   }
-  virtual void rsm_support_data_edition(const std::string& V)
+  void rsm_support_data_edition(const std::string& V) override
   {
     rsm_support_data_edition_ = V;
     rp->rsm_support_data_edition(V);
     rgrid->rsm_support_data_edition(V);
   }
-  virtual bool check_zero_crossing(double Grid_spacing = 0.01) const
+  bool check_zero_crossing(double Grid_spacing = 0.01) const override
   {
     return rp->check_zero_crossing(Grid_spacing) ||
            rgrid->check_zero_crossing(Grid_spacing);
   }
-  virtual int min_line() const { return rp->min_line(); }
-  virtual int max_line() const { return rp->max_line(); }
-  virtual int min_sample() const { return rp->min_sample(); }
-  virtual int max_sample() const { return rp->max_sample(); }
-  virtual double min_x() const { return rp->min_x(); }
-  virtual double max_x() const { return rp->max_x(); }
-  virtual double min_y() const { return rp->min_y(); }
-  virtual double max_y() const { return rp->max_y(); }
-  virtual double min_z() const { return rp->min_z(); }
-  virtual double max_z() const { return rp->max_z(); }
+  int min_line() const override { return rp->min_line(); }
+  int max_line() const override { return rp->max_line(); }
+  int min_sample() const override { return rp->min_sample(); }
+  int max_sample() const override { return rp->max_sample(); }
+  double min_x() const override { return rp->min_x(); }
+  double max_x() const override { return rp->max_x(); }
+  double min_y() const override { return rp->min_y(); }
+  double max_y() const override { return rp->max_y(); }
+  double min_z() const override { return rp->min_z(); }
+  double max_z() const override { return rp->max_z(); }
 protected:
-  RsmRpPlusGrid() {}
+  RsmRpPlusGrid() = default;
 private:
   boost::shared_ptr<RsmBase> rp;
   boost::shared_ptr<RsmGrid> rgrid;

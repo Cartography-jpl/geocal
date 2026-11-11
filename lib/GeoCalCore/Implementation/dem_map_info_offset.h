@@ -20,13 +20,13 @@ public:
     initialize(Dem_underlying, Height_offset);
   }
 
-  virtual void change_to_geodetic360()
+  void change_to_geodetic360() override
   {
     dem_->change_to_geodetic360();
     map_info_ = dem_->map_info();
   }
 
-  virtual void change_to_geodetic()
+  void change_to_geodetic() override
   {
     dem_->change_to_geodetic();
     map_info_ = dem_->map_info();
@@ -44,7 +44,7 @@ public:
 
   double height_offset() const { return height_offset_; }
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "DemMapInfoOffset\n"
        << "  Height offset: " << height_offset_ << "\n"
@@ -52,11 +52,11 @@ public:
        << *dem_ << "\n";
   }
 protected:
-  virtual double elevation(int Y_index, int X_index) const
+  double elevation(int Y_index, int X_index) const override
   {
     return dem_->elevation(Y_index, X_index) + height_offset_;
   }
-  DemMapInfoOffset() {}
+  DemMapInfoOffset() = default;
 private:
   void initialize(const boost::shared_ptr<DemMapInfo>& Dem_underlying,
                   double Height_offset)

@@ -53,16 +53,16 @@ public:
                    const std::string& Spacecraft_reference_frame_name,
                    const SpiceKernelList& Kernel_list, int Naif_id,
                    const std::string& Abcorr = "NONE");
-  virtual ~SpicePlanetOrbit() {}
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const
+  ~SpicePlanetOrbit() override = default;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if
     // this becomes an issue.
     return orbit_data(T.value());
   }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Set minimum time we want orbit for (important because kernels

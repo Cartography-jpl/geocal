@@ -35,18 +35,18 @@ public:
                        const std::string& Swath_to_use = "660-I",
                        int Dem_resolution = 10,
                        const std::string& Base_directory = ".");
-  virtual ~AirMspiIgcCollection() {}
+  ~AirMspiIgcCollection() override = default;
   void replace_view_config(const std::string& Master_config_file,
                            const std::string& L1b1_table);
-  virtual void print(std::ostream& Os) const;
-  virtual int number_image() const { return (int)view_config_.size(); }
-  virtual boost::shared_ptr<ImageGroundConnection>
-  image_ground_connection(int Image_index) const
+  void print(std::ostream& Os) const override;
+  int number_image() const override { return (int)view_config_.size(); }
+  boost::shared_ptr<ImageGroundConnection>
+  image_ground_connection(int Image_index) const override
   {
     return air_mspi_igc(Image_index);
   }
-  virtual boost::shared_ptr<IgcCollection>
-  subset(const std::vector<int>& Index_set) const;
+  boost::shared_ptr<IgcCollection>
+  subset(const std::vector<int>& Index_set) const override;
 
   //-----------------------------------------------------------------------
   /// Return specific orbit we are using.
@@ -222,19 +222,19 @@ public:
     return max_l1b1_line_[Index];
   }
   int view_number_to_image_index(int View_number) const;
-  virtual blitz::Array<double, 1> parameter() const
+  blitz::Array<double, 1> parameter() const override
   {
     return WithParameterNested::parameter();
   }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     WithParameterNested::parameter(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return WithParameterNested::parameter_with_derivative();
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     WithParameterNested::parameter_with_derivative(Parm);
   }
@@ -273,7 +273,7 @@ private:
     return res;
   }
 
-  AirMspiIgcCollection() {}
+  AirMspiIgcCollection() = default;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 }

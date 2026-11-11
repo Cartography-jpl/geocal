@@ -28,7 +28,7 @@ public:
                   int Min_l1b1_line = 0, int Max_l1b1_line = -1,
                   int Tile_number_line = -1, int Tile_number_sample = -1,
                   unsigned int Number_tile = 4);
-  virtual ~AirMspiL1b1File() {}
+  ~AirMspiL1b1File() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of row index. Note that a lot of the MSPI shared stuff is
@@ -87,12 +87,12 @@ public:
   const std::string& file_name() const { return fname; }
 protected:
   typedef TiledFile<float, 2>::index index;
-  virtual void read_tile(const boost::array<index, 2>& Min_index,
-                         const boost::array<index, 2>& Max_index,
-                         float* Res) const;
-  virtual void write_tile(const boost::array<index, 2>& Min_index,
-                          const boost::array<index, 2>& Max_index,
-                          const float* V) const
+  void read_tile(const boost::array<index, 2>& Min_index,
+                 const boost::array<index, 2>& Max_index,
+                 float* Res) const override;
+  void write_tile(const boost::array<index, 2>& Min_index,
+                  const boost::array<index, 2>& Max_index,
+                  const float* V) const override
   {
     throw Exception("AirMspiL1b1File is read only, can't write");
   }
@@ -103,7 +103,7 @@ private:
   std::string fname;
   int min_l1b1_line;
   boost::shared_ptr<MSPI::Shared::L1B1Reader> l1b1_reader() const;
-  AirMspiL1b1File() {}
+  AirMspiL1b1File() = default;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -116,7 +116,7 @@ public:
   AirMspiL1b1(const boost::shared_ptr<AirMspiL1b1File>& L1b1_file,
               int Tile_number_line = -1, int Tile_number_sample = -1,
               unsigned int Number_tile = 4);
-  virtual ~AirMspiL1b1() {}
+  ~AirMspiL1b1() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying L1b1File.
@@ -128,7 +128,7 @@ public:
   }
 private:
   boost::shared_ptr<AirMspiL1b1File> l1b1_file_;
-  AirMspiL1b1() {}
+  AirMspiL1b1() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

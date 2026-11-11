@@ -56,7 +56,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~CcorrLsmMatcher() {}
+  ~CcorrLsmMatcher() override = default;
 
   //-----------------------------------------------------------------------
   /// ImageMatcher used.
@@ -76,14 +76,13 @@ public:
   {
     return lsm_matcher_;
   }
-  virtual void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
-                          const RasterImage& New, const ImageMask& New_mask,
-                          const ImageCoordinate& Ref_loc,
-                          const ImageCoordinate& New_guess,
-                          ImageCoordinate& New_res, double& Line_sigma,
-                          double& Sample_sigma, bool& Success,
-                          int* Diagnostic = 0) const;
-  virtual void print(std::ostream& Os) const;
+  void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
+                  const RasterImage& New, const ImageMask& New_mask,
+                  const ImageCoordinate& Ref_loc,
+                  const ImageCoordinate& New_guess, ImageCoordinate& New_res,
+                  double& Line_sigma, double& Sample_sigma, bool& Success,
+                  int* Diagnostic = nullptr) const override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// True if we will accept a point where the least squares matcher

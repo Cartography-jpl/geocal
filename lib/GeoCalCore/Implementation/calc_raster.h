@@ -10,17 +10,17 @@ namespace GeoCal {
 *******************************************************************/
 class CalcRaster : public RasterImageVariable {
 public:
-  virtual ~CalcRaster() {}
-  virtual int unchecked_read(int Line, int Sample) const
+  ~CalcRaster() override = default;
+  int unchecked_read(int Line, int Sample) const override
   {
     return (int)unchecked_read_double(Line, Sample);
   }
-  virtual double unchecked_read_double(int Line, int Sample) const
+  double unchecked_read_double(int Line, int Sample) const override
   {
     return swap(Line, Sample)(Line, Sample);
   }
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const;
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override;
 
   //-----------------------------------------------------------------------
   /// We generally need doubles for copying CalcRaster. Specific classes
@@ -28,16 +28,16 @@ public:
   /// doubles.
   //-----------------------------------------------------------------------
 
-  virtual bool copy_needs_double() const { return true; }
+  bool copy_needs_double() const override { return true; }
 
   //-----------------------------------------------------------------------
   /// Calculate the results as a blitz::Array of doubles.
   //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 2>
-  read_double(int Lstart, int Sstart, int Number_line, int Number_sample) const;
-  virtual void unchecked_write(int Line, int Sample, int Val);
-  virtual void unchecked_write(int Line, int Sample, double Val);
+  blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
+                                      int Number_sample) const override;
+  void unchecked_write(int Line, int Sample, int Val) override;
+  void unchecked_write(int Line, int Sample, double Val) override;
 protected:
   blitz::Array<double, 2>& data_ptr() { return data; }
   mutable blitz::Array<double, 2> data;

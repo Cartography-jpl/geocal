@@ -72,39 +72,39 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~RpcImageGroundConnection() {}
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const;
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  ~RpcImageGroundConnection() override = default;
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override;
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return rpc_->ground_coordinate(Ic, D);
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override
   {
     return rpc_->ground_coordinate(Ic, H);
   }
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     return rpc_->image_coordinate(Gc);
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "RpcImageGroundConnection" << "\n"
        << "  Rpc: \n"
        << *rpc_ << "\n";
   }
 
-  virtual blitz::Array<double, 1> parameter() const;
-  virtual void parameter(const blitz::Array<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
-  virtual blitz::Array<bool, 1> parameter_mask() const;
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_cf(const CartesianFixed& Gc) const;
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& Gc) const;
+  blitz::Array<double, 1> parameter() const override;
+  void parameter(const blitz::Array<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
+  blitz::Array<bool, 1> parameter_mask() const override;
+  blitz::Array<double, 2>
+  image_coordinate_jac_cf(const CartesianFixed& Gc) const override;
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& Gc) const override;
 
   //-----------------------------------------------------------------------
   /// In addition to the RPC parameters marked as being fitted for, add
@@ -142,7 +142,7 @@ public:
 
   boost::shared_ptr<Rpc> rpc_ptr() const { return rpc_; }
 protected:
-  RpcImageGroundConnection() {}
+  RpcImageGroundConnection() = default;
 private:
   boost::shared_ptr<Rpc> rpc_;
   bool fit_height_offset_;

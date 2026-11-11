@@ -46,10 +46,10 @@ public:
       sigpending(&pend);
       if(sigismember(&pend, SIGPIPE) == 1) {
         timespec zero = {0, 0};
-        sigtimedwait(&set, 0, &zero);
+        sigtimedwait(&set, nullptr, &zero);
       }
     }
-    pthread_sigmask(SIG_SETMASK, &old, 0);
+    pthread_sigmask(SIG_SETMASK, &old, nullptr);
   }
 private:
   sigset_t set, old;
@@ -157,7 +157,7 @@ template<class Out>
 boost::shared_ptr<Out> boost_pcall(const std::string& Command)
 {
   std::string res;
-  boost_pcall_run(Command, 0, &res);
+  boost_pcall_run(Command, nullptr, &res);
   return serialize_read_binary_string<Out>(res);
 }
 
@@ -166,7 +166,7 @@ void boost_pcall_noret(const std::string& Command,
                        const boost::shared_ptr<In>& Din)
 {
   std::string data = serialize_write_binary(Din);
-  boost_pcall_run(Command, &data, 0);
+  boost_pcall_run(Command, &data, nullptr);
 }
 
 }

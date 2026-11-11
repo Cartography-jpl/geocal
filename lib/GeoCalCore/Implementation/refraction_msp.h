@@ -13,25 +13,25 @@ class RefractionMsp : public Refraction, public boost::noncopyable {
 public:
   RefractionMsp(double Wavelength_micrometer = 0.6,
                 double Temperature_kelvin = -1, double Pressure_millibar = -1);
-  virtual ~RefractionMsp();
+  ~RefractionMsp() override;
 
   CartesianFixedLookVector
   refraction_calc(const GroundCoordinate& Spacecraft_pos,
                   const GroundCoordinate& Gc_before_correction,
                   bool Forward_calc = true) const;
-  virtual CartesianFixedLookVector
+  CartesianFixedLookVector
   refraction_apply(const GroundCoordinate& Spacecraft_pos,
-                   const GroundCoordinate& Gc_no_refraction) const
+                   const GroundCoordinate& Gc_no_refraction) const override
   {
     return refraction_calc(Spacecraft_pos, Gc_no_refraction, true);
   }
-  virtual CartesianFixedLookVector
+  CartesianFixedLookVector
   refraction_reverse(const GroundCoordinate& Spacecraft_pos,
-                     const GroundCoordinate& Gc_with_refraction) const
+                     const GroundCoordinate& Gc_with_refraction) const override
   {
     return refraction_calc(Spacecraft_pos, Gc_with_refraction, false);
   }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Wavelength, in micrometers.

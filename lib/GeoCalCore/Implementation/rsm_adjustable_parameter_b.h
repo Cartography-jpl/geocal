@@ -23,7 +23,7 @@ public:
   RsmBParameterDesc() : normalization_scale_(3), normalization_offset_(3) {}
   RsmBParameterDesc(const ImageGroundConnection& Igc, double H_min,
                     double H_max);
-  virtual ~RsmBParameterDesc() {}
+  ~RsmBParameterDesc() override = default;
   const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
     return cconv;
@@ -67,11 +67,11 @@ public:
   }
   std::string rsm_b_parm_tre_string() const;
   void rsm_b_parm_read_tre_string(std::istream& In);
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return parameter_;
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     parameter_.reference(Parm.copy());
   }
@@ -124,24 +124,26 @@ public:
   RsmAdjustableParameterB(const ImageGroundConnection& Igc, double H_min,
                           double H_max, const RsmId& Rsm_id,
                           const std::string& Triangulation_id = "");
-  virtual ~RsmAdjustableParameterB() {}
+  ~RsmAdjustableParameterB() override = default;
 
-  virtual void adjustment(const GroundCoordinate& Gc,
-                          boost::shared_ptr<GroundCoordinate>& Gc_adjusted,
-                          double& Lndelta, double& Smpdelta) const;
-  virtual void adjustment_with_derivative(
-      const GroundCoordinate& Gc, ArrayAd<double, 1>& Cf_adjusted,
-      AutoDerivative<double>& Lndelta, AutoDerivative<double>& Smpdelta) const;
+  void adjustment(const GroundCoordinate& Gc,
+                  boost::shared_ptr<GroundCoordinate>& Gc_adjusted,
+                  double& Lndelta, double& Smpdelta) const override;
+  void
+  adjustment_with_derivative(const GroundCoordinate& Gc,
+                             ArrayAd<double, 1>& Cf_adjusted,
+                             AutoDerivative<double>& Lndelta,
+                             AutoDerivative<double>& Smpdelta) const override;
   std::string tre_string() const;
   static boost::shared_ptr<RsmAdjustableParameterB>
   read_tre_string(const std::string& Tre_in);
-  virtual void print(std::ostream& Os) const;
-  virtual bool has_ground_coordinate_parameter() const
+  void print(std::ostream& Os) const override;
+  bool has_ground_coordinate_parameter() const override
   {
     return RsmBParameterDesc::has_ground_coordinate_parameter();
   }
-  virtual int naif_code() const { return RsmBParameterDesc::naif_code(); }
-  virtual void naif_code(int Naif_code)
+  int naif_code() const override { return RsmBParameterDesc::naif_code(); }
+  void naif_code(int Naif_code) override
   {
     RsmBParameterDesc::naif_code(Naif_code);
   }

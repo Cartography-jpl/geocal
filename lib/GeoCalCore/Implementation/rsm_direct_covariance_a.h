@@ -33,7 +33,7 @@ public:
                        bool Activate_image_correction = false,
                        bool Activate_ground_rotation = false,
                        bool Activate_ground_correction = false);
-  virtual ~RsmDirectCovarianceA() {}
+  ~RsmDirectCovarianceA() override = default;
 
   const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
@@ -94,9 +94,9 @@ public:
   std::string tre_string() const;
   static boost::shared_ptr<RsmDirectCovarianceA>
   read_tre_string(const std::string& Tre_in);
-  virtual void print(std::ostream& Os) const;
-  virtual int naif_code() const { return cconv->naif_code(); }
-  virtual void naif_code(int Naif_code);
+  void print(std::ostream& Os) const override;
+  int naif_code() const override { return cconv->naif_code(); }
+  void naif_code(int Naif_code) override;
 private:
   boost::shared_ptr<LocalRcConverter> cconv;
   // The TRE will in general reorder the parameters

@@ -136,7 +136,7 @@ public:
             int Number_band = 1, const std::string& Type = "BYTE",
             const std::string& Name = "OUT", const std::string& Org = "BSQ",
             compression C = NONE);
-  virtual ~VicarFile();
+  ~VicarFile() override;
 
   //-----------------------------------------------------------------------
   /// Access type of file.
@@ -313,7 +313,7 @@ public:
 
   static bool vicar_available();
 protected:
-  VicarFile() {}
+  VicarFile() = default;
 private:
   mutable boost::shared_ptr<MapInfo> map_info_;
   ///< Cache of MapInfo information.

@@ -37,20 +37,20 @@ public:
                 double Delta_sample, const std::string& Band_type = "N",
                 double Band_wavelength = 1.45, double Focal_length_meter = 1.0,
                 const Time& Focal_length_time = Time::time_j2000(0));
-  virtual ~GlasGfmCamera() {}
-  void print(std::ostream& Os) const;
-  virtual blitz::Array<double, 1> parameter() const;
-  virtual void parameter(const blitz::Array<double, 1>& Parm);
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
+  ~GlasGfmCamera() override = default;
+  void print(std::ostream& Os) const override;
+  blitz::Array<double, 1> parameter() const override;
+  void parameter(const blitz::Array<double, 1>& Parm) override;
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
 
   //-----------------------------------------------------------------------
   /// Return the parameter subset mask, where "true" means include the
   /// parameter and "false" means don't.
   //-----------------------------------------------------------------------
 
-  virtual blitz::Array<bool, 1> parameter_mask() const
+  blitz::Array<bool, 1> parameter_mask() const override
   {
     return parameter_mask_;
   }
@@ -87,13 +87,13 @@ public:
   /// Number of bands in camera.
   //-----------------------------------------------------------------------
 
-  virtual int number_band() const { return 1; }
+  int number_band() const override { return 1; }
 
   //-----------------------------------------------------------------------
   /// Number of lines in camera for given band.
   //-----------------------------------------------------------------------
 
-  virtual int number_line(int Band) const
+  int number_line(int Band) const override
   {
     range_check(Band, 0, number_band());
     return nline_;
@@ -109,7 +109,7 @@ public:
   /// Number of samples in camera for given band.
   //-----------------------------------------------------------------------
 
-  virtual int number_sample(int Band) const
+  int number_sample(int Band) const override
   {
     range_check(Band, 0, number_band());
     return nsamp_;
@@ -199,16 +199,17 @@ public:
 
   void frame_coordinate_to_xy(const FrameCoordinate& F, int Band, double& xfp,
                               double& yfp) const;
-  virtual FrameCoordinate frame_coordinate(const ScLookVector& Sl,
-                                           int Band) const;
-  virtual FrameCoordinateWithDerivative
+  FrameCoordinate frame_coordinate(const ScLookVector& Sl,
+                                   int Band) const override;
+  FrameCoordinateWithDerivative
   frame_coordinate_with_derivative(const ScLookVectorWithDerivative& Sl,
-                                   int Band) const;
+                                   int Band) const override;
 
-  virtual ScLookVector sc_look_vector(const FrameCoordinate& F, int Band) const;
-  virtual ScLookVectorWithDerivative
+  ScLookVector sc_look_vector(const FrameCoordinate& F,
+                              int Band) const override;
+  ScLookVectorWithDerivative
   sc_look_vector_with_derivative(const FrameCoordinateWithDerivative& F,
-                                 int Band) const;
+                                 int Band) const override;
 
   //-----------------------------------------------------------------------
   /// Sensor type, "S" or "F"

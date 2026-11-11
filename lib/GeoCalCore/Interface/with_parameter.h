@@ -14,7 +14,7 @@ namespace GeoCal {
 *******************************************************************/
 class WithParameter : public virtual GenericObject {
 public:
-  virtual ~WithParameter() {}
+  ~WithParameter() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the parameters.
@@ -102,19 +102,19 @@ private:
 
 class WithParameterNested : public virtual WithParameter {
 public:
-  WithParameterNested() {}
-  virtual ~WithParameterNested() {}
+  WithParameterNested() = default;
+  ~WithParameterNested() override = default;
   void add_object(const boost::shared_ptr<WithParameter>& Obj)
   {
     obj_list.push_back(Obj);
   }
   void clear_object() { obj_list.resize(0); }
-  virtual blitz::Array<double, 1> parameter() const;
-  virtual void parameter(const blitz::Array<double, 1>& Parm);
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
-  virtual blitz::Array<bool, 1> parameter_mask() const;
+  blitz::Array<double, 1> parameter() const override;
+  void parameter(const blitz::Array<double, 1>& Parm) override;
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
+  blitz::Array<bool, 1> parameter_mask() const override;
 private:
   std::vector<boost::shared_ptr<WithParameter>> obj_list;
   int total_size() const;
@@ -131,16 +131,16 @@ private:
 
 class WithParameterShare : public virtual WithParameter {
 public:
-  WithParameterShare() {}
-  virtual ~WithParameterShare() {}
+  WithParameterShare() = default;
+  ~WithParameterShare() override = default;
   void add_object(const boost::shared_ptr<WithParameter>& Obj);
   void clear_object() { obj_list.resize(0); }
-  virtual blitz::Array<double, 1> parameter() const;
-  virtual void parameter(const blitz::Array<double, 1>& Parm);
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
-  virtual blitz::Array<bool, 1> parameter_mask() const;
+  blitz::Array<double, 1> parameter() const override;
+  void parameter(const blitz::Array<double, 1>& Parm) override;
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
+  blitz::Array<bool, 1> parameter_mask() const override;
   virtual void parameter_mask(const blitz::Array<bool, 1>& M);
 private:
   std::vector<boost::shared_ptr<WithParameter>> obj_list;

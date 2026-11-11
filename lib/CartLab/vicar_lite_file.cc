@@ -408,9 +408,9 @@ MapInfo VicarLiteFile::map_info() const
         c = ' ';
     std::istringstream is1(t1);
     double a[4][4];
-    for(int i = 0; i < 4; ++i)
-      for(int j = 0; j < 4; ++j)
-        is1 >> a[i][j];
+    for(auto& row : a)
+      for(double& v : row)
+        is1 >> v;
     if(fabs(a[0][2]) > 1e-8 || fabs(a[1][2]) > 1e-8 || fabs(a[2][0]) > 1e-8 ||
        fabs(a[2][1]) > 1e-8 || fabs(a[2][2]) > 1e-8 || fabs(a[2][3]) > 1e-8 ||
        fabs(a[3][0]) > 1e-8 || fabs(a[3][1]) > 1e-8 || fabs(a[3][2]) > 1e-8)

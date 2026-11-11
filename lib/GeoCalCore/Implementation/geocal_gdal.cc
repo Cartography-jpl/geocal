@@ -36,7 +36,7 @@ GdalBase::metadata_list(const std::string& Domain) const
   std::vector<std::string> res;
   auto md = data_set()->GetMetadata(Domain.c_str());
   if(md) {
-    for(auto i = md; *i != 0; ++i) {
+    for(auto i = md; *i != nullptr; ++i) {
       std::string t(*i);
       // Skip value that end in "=", this is metadata with no actual
       // value.
@@ -300,7 +300,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
     opt1_str.push_back(options1.substr(start));
     opt1.push_back(const_cast<char*>(opt1_str.back().c_str()));
   }
-  opt1.push_back(0);
+  opt1.push_back(nullptr);
 
   start = 0;
   std::vector<std::string> opt2_str;
@@ -319,7 +319,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
     opt2_str.push_back(options2.substr(start));
     opt2.push_back(const_cast<char*>(opt2_str.back().c_str()));
   }
-  opt2.push_back(0);
+  opt2.push_back(nullptr);
 
   start = 0;
   std::vector<std::string> opt3_str;
@@ -338,7 +338,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
     opt3_str.push_back(options3.substr(start));
     opt3.push_back(const_cast<char*>(opt3_str.back().c_str()));
   }
-  opt3.push_back(0);
+  opt3.push_back(nullptr);
   boost::shared_ptr<GDALDataset> data_set((GDALDataset*)GDALOpenEx(
       Fname.c_str(), (Update ? GA_Update : GA_ReadOnly),
       // An empty (but non-null) list of allowed drivers means no driver is
@@ -487,7 +487,7 @@ GeoCal::gdal_create_dataset(const std::string& Fname,
     opt_str.push_back(options.substr(start));
     opt.push_back(const_cast<char*>(opt_str.back().c_str()));
   }
-  opt.push_back(0);
+  opt.push_back(nullptr);
   boost::shared_ptr<GDALDataset> data_set(driver->Create(
       Fname.c_str(), Number_sample, Number_line, Number_band, Dt, opt.data()));
   if(!data_set.get()) {
@@ -546,13 +546,13 @@ GeoCal::gdal_create_copy(const std::string& Fname,
     opt_str.push_back(options.substr(start));
     opt.push_back(const_cast<char*>(opt_str.back().c_str()));
   }
-  opt.push_back(0);
+  opt.push_back(nullptr);
   GDALProgressFunc progress = GDALDummyProgress;
   if(Log_progress)
     progress = GDALTermProgress;
   boost::shared_ptr<GDALDataset> data_set(driver->CreateCopy(
       Fname.c_str(), const_cast<GDALDataset*>(&Source_dataset), 0, opt.data(),
-      progress, 0));
+      progress, nullptr));
   if(!data_set.get()) {
     Exception e;
     e << "CreatCopy for GDAL file " << Fname << " failed";
@@ -597,7 +597,8 @@ GeoCal::gdal_create_erdas(const std::string& Fname,
   GDALProgressFunc progress = GDALDummyProgress;
   if(Log_progress)
     progress = GDALTermProgress;
-  d->BuildOverviews("NEAREST", olist.size(), olist.data(), 0, 0, progress, 0);
+  d->BuildOverviews("NEAREST", olist.size(), olist.data(), 0, nullptr, progress,
+                    nullptr);
   return d;
 }
 

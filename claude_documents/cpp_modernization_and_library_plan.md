@@ -1600,6 +1600,20 @@ in short:
    `.clang-tidy` again only after Phase 6: the skeleton's file has the two
    signature-changing checks and a `HeaderFilterRegex` naming
    `cxx_python_rules/`.
+   * *The 7 checks in `.clang-tidy` done 2026-11-11.* clang-tidy over the
+     430 files of `libgeocal` and `geocal_test_all` with
+     `--export-fixes`, then `clang-apply-replacements` once (it merges the
+     header fixes that every file reports), then `make format`: 295 files,
+     mostly `override` (which also clears most of `-Wsuggest-override`),
+     `= default`, `noexcept` for `throw()` and `nullptr`. One loop by hand
+     (`vicar_lite_file.cc`). clang found a real problem gcc accepted:
+     `rsm_multi_section.cc` defined `boost::serialization::save`/`load` for
+     a rank-2 Blitz array with qualified names that matched no
+     declaration (after Phase 0 step 9's generic Blitz serialization), so
+     they are now explicit specializations of the generic ones, same
+     archive format. `make lint` is clean; `--enable-werror`, `make check`,
+     golden-check, the no-serialization build and the python suite pass.
+     Next: the skeleton's added checks, one at a time.
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,

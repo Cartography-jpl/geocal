@@ -15,8 +15,8 @@ class SmoothImage : public CalcRaster {
 public:
   SmoothImage(const boost::shared_ptr<RasterImage>& Data, int Nhs = 3,
               int Number_tile = 4);
-  virtual ~SmoothImage() {}
-  virtual void print(std::ostream& Os) const
+  ~SmoothImage() override = default;
+  void print(std::ostream& Os) const override
   {
     Os << "Smooth Image\n"
        << "  Number half size: " << nhs << "\n"
@@ -29,7 +29,7 @@ public:
   }
   int number_half_size() const { return nhs; }
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
+  void calc(int Lstart, int Sstart) const override;
 private:
   boost::shared_ptr<RasterImage> raw_data;
   int nhs;

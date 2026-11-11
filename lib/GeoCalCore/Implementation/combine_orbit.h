@@ -18,7 +18,7 @@ public:
     : last_used_index_(-1), is_sorted_(true) // Empty list is trivially sorted
   {
   }
-  virtual ~CombineOrbit() {}
+  ~CombineOrbit() override = default;
 
   //-------------------------------------------------------------------------
   /// Add an orbit to the list
@@ -41,10 +41,11 @@ public:
     return orb_list_;
   }
 
-  virtual boost::shared_ptr<GeoCal::OrbitData> orbit_data(GeoCal::Time T) const;
-  virtual boost::shared_ptr<GeoCal::OrbitData>
-  orbit_data(const GeoCal::TimeWithDerivative& T) const;
-  virtual void print(std::ostream& Os) const;
+  boost::shared_ptr<GeoCal::OrbitData>
+  orbit_data(GeoCal::Time T) const override;
+  boost::shared_ptr<GeoCal::OrbitData>
+  orbit_data(const GeoCal::TimeWithDerivative& T) const override;
+  void print(std::ostream& Os) const override;
 private:
   std::vector<boost::shared_ptr<Orbit>> orb_list_;
   mutable int last_used_index_; ///< Cache last successful orbit index

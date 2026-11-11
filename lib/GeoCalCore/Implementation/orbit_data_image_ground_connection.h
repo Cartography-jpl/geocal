@@ -68,21 +68,20 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~OrbitDataImageGroundConnection() {}
-  virtual void notify_update(const Orbit& Orb)
+  ~OrbitDataImageGroundConnection() override = default;
+  void notify_update(const Orbit& Orb) override
   {
     od = Orb.orbit_data(od->time_with_derivative());
   }
-  virtual blitz::Array<double, 7>
+  blitz::Array<double, 7>
   cf_look_vector_arr(int ln_start, int smp_start, int nline, int nsamp,
                      int nsubpixel_line = 1, int nsubpixel_sample = 1,
-                     int nintegration_step = 1) const
+                     int nintegration_step = 1) const override
   {
     throw Exception("Need to implement this.\n");
   }
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override
   {
     // We don't include refraction here. Not sure if this is important
     // or not, we may need to revisit this
@@ -90,21 +89,22 @@ public:
         cam->sc_look_vector(FrameCoordinate(Ic.line, Ic.sample), b));
     P = od->position_cf();
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return od->surface_intersect(*cam, FrameCoordinate(Ic.line, Ic.sample), D,
                                  res, b, max_h, refraction_,
                                  velocity_aberration_);
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override
   {
     return od->reference_surface_intersect_approximate(
         *cam, FrameCoordinate(Ic.line, Ic.sample), b, H, refraction_,
         velocity_aberration_);
   }
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     FrameCoordinate fc =
         od->frame_coordinate(Gc, *cam, b, refraction_, velocity_aberration_);
@@ -116,8 +116,8 @@ public:
   /// parameters.
   //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& Gc) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& Gc) const override
   {
     FrameCoordinateWithDerivative fc = od->frame_coordinate_with_derivative(
         Gc, *cam, b, refraction_, velocity_aberration_);
@@ -145,7 +145,7 @@ public:
         Gc, *cam, b, refraction_, velocity_aberration_);
     return ImageCoordinateWithDerivative(fc.line, fc.sample);
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     OstreamPad opad(Os, "    ");
     Os << "OrbitDataImageGroundConnection" << "\n"
@@ -201,8 +201,8 @@ public:
 
   void orbit_data(const boost::shared_ptr<OrbitData>& Od) { od = Od; }
 
-  virtual bool has_time() const { return true; }
-  virtual Time pixel_time(const ImageCoordinate& Ic) const
+  bool has_time() const override { return true; }
+  Time pixel_time(const ImageCoordinate& Ic) const override
   {
     return od->time();
   }
@@ -292,10 +292,10 @@ public:
     velocity_aberration_ = Vabb;
   }
 
-  virtual int number_line() const { return cam->number_line(band()); }
-  virtual int number_sample() const { return cam->number_sample(band()); }
+  int number_line() const override { return cam->number_line(band()); }
+  int number_sample() const override { return cam->number_sample(band()); }
 protected:
-  OrbitDataImageGroundConnection() {}
+  OrbitDataImageGroundConnection() = default;
 private:
   boost::shared_ptr<Orbit> orb;
   boost::shared_ptr<OrbitData> od;

@@ -17,9 +17,9 @@ public:
                     int Number_line_per_tile = -1,
                     int Number_sample_per_tile = -1,
                     int Number_tile_each_file = 4, int Number_file = 4);
-  virtual ~CopernicusDemData() {}
+  ~CopernicusDemData() override = default;
 protected:
-  CopernicusDemData() {}
+  CopernicusDemData() = default;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -70,9 +70,9 @@ public:
                     int Number_line_per_tile = -1,
                     int Number_sample_per_tile = -1,
                     int Number_tile_each_file = 4, int Number_file = 4);
-  virtual ~CopernicusLwmData() {}
+  ~CopernicusLwmData() override = default;
 protected:
-  CopernicusLwmData() {}
+  CopernicusLwmData() = default;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -87,15 +87,15 @@ public:
                 bool Outside_dem_is_error = true,
                 const boost::shared_ptr<Datum>& D =
                     boost::shared_ptr<Datum>(new DatumGeoid96()));
-  virtual ~CopernicusDem() {}
+  ~CopernicusDem() override = default;
 
-  virtual void change_to_geodetic360()
+  void change_to_geodetic360() override
   {
     f->change_to_geodetic360();
     map_info_ = f->map_info();
   }
 
-  virtual void change_to_geodetic()
+  void change_to_geodetic() override
   {
     f->change_to_geodetic();
     map_info_ = f->map_info();
@@ -111,7 +111,7 @@ public:
   /// Return height in meters relative to datum().
   //-----------------------------------------------------------------------
 
-  virtual double elevation(int Y_index, int X_index) const
+  double elevation(int Y_index, int X_index) const override
   {
     return (*f)(Y_index, X_index);
   }
@@ -120,7 +120,7 @@ public:
   /// Write to a stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     OstreamPad opad(Os, "    ");
     Os << "Copernicus DEM:\n"

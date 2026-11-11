@@ -10,14 +10,14 @@ namespace GeoCal {
 class DatumGeoid96 : public Datum {
 public:
   DatumGeoid96(const std::string& Fname = "");
-  virtual ~DatumGeoid96() {}
+  ~DatumGeoid96() override = default;
   const std::string& file_name() const
   {
     return data->vicar_file().file_name();
   }
-  virtual double undulation(const GroundCoordinate& Gc) const;
-  virtual double undulation(const Geodetic& Gc) const;
-  virtual void print(std::ostream& Os) const;
+  double undulation(const GroundCoordinate& Gc) const override;
+  double undulation(const Geodetic& Gc) const override;
+  void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<VicarRasterImage> data;
   GEOCAL_SERIALIZABLE_SPLIT();

@@ -22,13 +22,13 @@ public:
     FOLLOW_SAMPLE_FULL,
     FOLLOW_LINE_FULL
   };
-  LocalRcParameter() {}
+  LocalRcParameter() = default;
   LocalRcParameter(const ImageGroundConnection& Igc, double Height = 0,
                    double Line = -1, double Sample = -1,
                    CoordinateCreation C = FOLLOW_SAMPLE_LOCAL);
   static void check_rc_assumption(const ImageGroundConnection& Igc,
                                   double Height = 0);
-  virtual ~LocalRcParameter() {}
+  ~LocalRcParameter() override = default;
   virtual void print(std::ostream& Os) const { Os << "LocalRcParameter\n"; }
   blitz::Array<double, 2> cf_to_rc_arr() const
   {
@@ -64,7 +64,7 @@ private:
 
 class LocalRectangularCoordinate : public GroundCoordinate {
 public:
-  LocalRectangularCoordinate() {}
+  LocalRectangularCoordinate() = default;
   LocalRectangularCoordinate(const boost::shared_ptr<LocalRcParameter>& P,
                              double X, double Y, double Z)
     : parameter(P)
@@ -75,10 +75,13 @@ public:
   }
   LocalRectangularCoordinate(const boost::shared_ptr<LocalRcParameter>& P,
                              const GroundCoordinate& Gc);
-  virtual ~LocalRectangularCoordinate() {}
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const;
-  virtual int naif_code() const { return parameter->cf_prototype->naif_code(); }
-  virtual void print(std::ostream& Os) const
+  ~LocalRectangularCoordinate() override = default;
+  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  int naif_code() const override
+  {
+    return parameter->cf_prototype->naif_code();
+  }
+  void print(std::ostream& Os) const override
   {
     Os << "LocalRectangularCoordinate (" << position[0] << ", " << position[1]
        << ", " << position[2] << ")\n";
@@ -102,14 +105,14 @@ private:
 class LocalRcConverter : public CoordinateConverter {
 public:
   LocalRcConverter(const boost::shared_ptr<LocalRcParameter>& P) : p(P) {}
-  virtual ~LocalRcConverter() {}
-  virtual boost::shared_ptr<GroundCoordinate>
-  convert_from_coordinate(double X, double Y, double Z = 0) const
+  ~LocalRcConverter() override = default;
+  boost::shared_ptr<GroundCoordinate>
+  convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
     return boost::make_shared<LocalRectangularCoordinate>(p, X, Y, Z);
   }
-  virtual void convert_to_coordinate(const GroundCoordinate& Gc, double& X,
-                                     double& Y, double& Z) const
+  void convert_to_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     LocalRectangularCoordinate c(p, Gc);
     X = c.position[0];
@@ -123,25 +126,25 @@ public:
                        AutoDerivative<double>& Y,
                        AutoDerivative<double>& Z) const;
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  create(const GroundCoordinate& Gc) const
+  boost::shared_ptr<GroundCoordinate>
+  create(const GroundCoordinate& Gc) const override
   {
     return boost::make_shared<LocalRectangularCoordinate>(p, Gc);
   }
-  virtual void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
-                                     double& Z) const
+  void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     LocalRectangularCoordinate c(p, Gc);
     X = c.position[0];
     Y = c.position[1];
     Z = c.position[2];
   }
-  virtual bool is_same(const CoordinateConverter& Conv) const;
-  virtual void print(std::ostream& Os) const { Os << "LocalRcConverter\n"; }
-  virtual int naif_code() const { return p->cf_prototype->naif_code(); }
+  bool is_same(const CoordinateConverter& Conv) const override;
+  void print(std::ostream& Os) const override { Os << "LocalRcConverter\n"; }
+  int naif_code() const override { return p->cf_prototype->naif_code(); }
   const boost::shared_ptr<LocalRcParameter>& parameter() const { return p; }
 private:
-  LocalRcConverter() {}
+  LocalRcConverter() = default;
   boost::shared_ptr<LocalRcParameter> p;
   GEOCAL_SERIALIZABLE();
 };
@@ -161,7 +164,7 @@ public:
   {
   }
 
-  virtual ~LocalZDem() {}
+  ~LocalZDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Return height of surface above/below the reference surface (e.g.,
@@ -169,7 +172,7 @@ public:
   /// in meters.
   //-----------------------------------------------------------------------
 
-  virtual double height_reference_surface(const GroundCoordinate& Gp) const
+  double height_reference_surface(const GroundCoordinate& Gp) const override
   {
     return surface_point(Gp)->height_reference_surface();
   }
@@ -180,23 +183,23 @@ public:
   /// negative means below.
   //-----------------------------------------------------------------------
 
-  virtual double distance_to_surface(const GroundCoordinate& Gp) const
+  double distance_to_surface(const GroundCoordinate& Gp) const override
   {
     double px, py, pz;
     cconv->convert_to_coordinate(Gp, px, py, pz);
     return pz - z_;
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  surface_point(const GroundCoordinate& Gp) const
+  boost::shared_ptr<GroundCoordinate>
+  surface_point(const GroundCoordinate& Gp) const override
   {
     double px, py, pz;
     cconv->convert_to_coordinate(Gp, px, py, pz);
     return cconv->convert_from_coordinate(px, py, z_);
   }
 
-  virtual void height_range(const GroundCoordinate& Ulc,
-                            const GroundCoordinate& Lrc, double& Min_h,
-                            double& Max_h, double H_pad = 10.0) const
+  void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
+                    double& Min_h, double& Max_h,
+                    double H_pad = 10.0) const override
   {
     // Not real easy for us to implement. We could probably come up
     // with something if this becomes an issue, but we don't use this
@@ -209,7 +212,7 @@ public:
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Local RC Z Dem, Z " << z_ << "m \n";
   }
@@ -231,7 +234,7 @@ public:
 private:
   double z_;
   boost::shared_ptr<LocalRcConverter> cconv;
-  LocalZDem() {}
+  LocalZDem() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

@@ -14,8 +14,8 @@ class Geodetic : public GroundCoordinate {
 public:
   enum { EARTH_NAIF_CODE = 399 };
   Geodetic(const GroundCoordinate& Gc);
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const;
-  virtual void print(std::ostream& Os) const;
+  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Make an Geodetic with the given latitude, longitude, and height.
@@ -34,16 +34,16 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  Geodetic() {}
+  Geodetic() = default;
 
   //-----------------------------------------------------------------------
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Geodetic() {}
+  ~Geodetic() override = default;
 
-  virtual void lat_lon_height(double& Latitude, double& Longitude,
-                              double& Height_reference_surface) const
+  void lat_lon_height(double& Latitude, double& Longitude,
+                      double& Height_reference_surface) const override
   {
     Latitude = latitude();
     Longitude = longitude();
@@ -54,21 +54,21 @@ public:
   /// Height above ellipsoid, in meters.
   //-----------------------------------------------------------------------
 
-  virtual double height_reference_surface() const { return height_ellipsoid_; }
+  double height_reference_surface() const override { return height_ellipsoid_; }
 
   //-----------------------------------------------------------------------
   /// Return latitude in degrees. Latitude is -90 to 90.
   //-----------------------------------------------------------------------
 
-  virtual double latitude() const { return lat_; }
+  double latitude() const override { return lat_; }
 
   //-----------------------------------------------------------------------
   /// Return longitude in degrees. Longitude is -180 to 180.
   //-----------------------------------------------------------------------
 
-  virtual double longitude() const { return lon_; }
+  double longitude() const override { return lon_; }
 
-  virtual int naif_code() const { return EARTH_NAIF_CODE; }
+  int naif_code() const override { return EARTH_NAIF_CODE; }
 private:
   double lat_;              ///< Latitude, in degrees.
   double lon_;              ///< Longitude, in degrees.
@@ -90,8 +90,8 @@ class Geodetic360 : public GroundCoordinate {
 public:
   enum { EARTH_NAIF_CODE = 399 };
   Geodetic360(const GroundCoordinate& Gc);
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const;
-  virtual void print(std::ostream& Os) const;
+  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Make an Geodetic260 with the given latitude, longitude, and height.
@@ -110,16 +110,16 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  Geodetic360() {}
+  Geodetic360() = default;
 
   //-----------------------------------------------------------------------
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Geodetic360() {}
+  ~Geodetic360() override = default;
 
-  virtual void lat_lon_height(double& Latitude, double& Longitude,
-                              double& Height_reference_surface) const
+  void lat_lon_height(double& Latitude, double& Longitude,
+                      double& Height_reference_surface) const override
   {
     Latitude = latitude();
     Longitude = longitude();
@@ -130,19 +130,19 @@ public:
   /// Height above ellipsoid, in meters.
   //-----------------------------------------------------------------------
 
-  virtual double height_reference_surface() const { return height_ellipsoid_; }
+  double height_reference_surface() const override { return height_ellipsoid_; }
 
   //-----------------------------------------------------------------------
   /// Return latitude in degrees. Latitude is -90 to 90.
   //-----------------------------------------------------------------------
 
-  virtual double latitude() const { return lat_; }
+  double latitude() const override { return lat_; }
 
   //-----------------------------------------------------------------------
   /// Return longitude in degrees. Longitude is -180 to 180.
   //-----------------------------------------------------------------------
 
-  virtual double longitude() const
+  double longitude() const override
   {
     double res = lon_;
     if(res >= 180.0)
@@ -156,7 +156,7 @@ public:
 
   virtual double longitude360() const { return lon_; }
 
-  virtual int naif_code() const { return EARTH_NAIF_CODE; }
+  int naif_code() const override { return EARTH_NAIF_CODE; }
 private:
   double lat_;              ///< Latitude, in degrees.
   double lon_;              ///< Longitude, in degrees.
@@ -176,8 +176,8 @@ class Geocentric : public GroundCoordinate {
 public:
   enum { EARTH_NAIF_CODE = 399 };
   Geocentric(const GroundCoordinate& Gc);
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const;
-  virtual void print(std::ostream& Os) const;
+  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Make an Geocentric with the given latitude, longitude, and height.
@@ -196,33 +196,33 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  Geocentric() {}
+  Geocentric() = default;
 
   //-----------------------------------------------------------------------
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Geocentric() {}
+  ~Geocentric() override = default;
 
   //-----------------------------------------------------------------------
   /// Height above ellipsoid, in meters.
   //-----------------------------------------------------------------------
 
-  virtual double height_reference_surface() const { return height_ellipsoid_; }
+  double height_reference_surface() const override { return height_ellipsoid_; }
 
   //-----------------------------------------------------------------------
   /// Return latitude in degrees. Latitude is -90 to 90.
   //-----------------------------------------------------------------------
 
-  virtual double latitude() const { return lat_; }
+  double latitude() const override { return lat_; }
 
   //-----------------------------------------------------------------------
   /// Return longitude in degrees. Longitude is -180 to 180.
   //-----------------------------------------------------------------------
 
-  virtual double longitude() const { return lon_; }
+  double longitude() const override { return lon_; }
 
-  virtual int naif_code() const { return EARTH_NAIF_CODE; }
+  int naif_code() const override { return EARTH_NAIF_CODE; }
 private:
   double earth_radius(double Latitude) const;
   double lat_;              ///< Latitude, in degrees.

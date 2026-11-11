@@ -67,7 +67,7 @@ public:
       int Num_sub_pixel, int Boundary = 1,
       double Fill_value_threshold = std::numeric_limits<double>::lowest(),
       int Number_task = -1);
-  virtual ~Resampler() {}
+  ~Resampler() override = default;
   void clear();
   bool empty_resample() const;
   bool empty_resample(const boost::shared_ptr<RasterImage>& Data,
@@ -207,7 +207,7 @@ private:
   int swath_number_line_ = std::numeric_limits<int>::max();
   int swath_sample_start_ = 0;
   int swath_number_sample_ = std::numeric_limits<int>::max();
-  Resampler() {}
+  Resampler() = default;
   GEOCAL_SERIALIZABLE();
 };
 

@@ -26,7 +26,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ImageMask() {}
+  ~ImageMask() override = default;
 
   //-----------------------------------------------------------------------
   /// Indicate if a particular point is masked. If true, the point is
@@ -68,24 +68,24 @@ public:
   //-----------------------------------------------------------------------
   /// Destructor.
   //-----------------------------------------------------------------------
-  virtual ~OffsetImageMask() {}
+  ~OffsetImageMask() override = default;
 
   // The offsets can be fractional, so the original mask is asked about
   // the shifted ImageCoordinate (mask_ic checks the pixels around it).
   // mask used to pass the sample offset as the sample, and mask_ic
   // truncated the shifted coordinate.
-  virtual bool mask(int Line, int Sample) const
+  bool mask(int Line, int Sample) const override
   {
     return im_->mask_ic(
         ImageCoordinate(Line - line_offset_, Sample - sample_offset_));
   }
-  virtual bool mask_ic(const ImageCoordinate& Ic) const
+  bool mask_ic(const ImageCoordinate& Ic) const override
   {
     return im_->mask_ic(
         ImageCoordinate(Ic.line - line_offset_, Ic.sample - sample_offset_));
   }
-  virtual bool area_any_masked(int Line, int Sample, int Number_line,
-                               int Number_sample) const
+  bool area_any_masked(int Line, int Sample, int Number_line,
+                       int Number_sample) const override
   {
     if(line_offset_ == std::floor(line_offset_) &&
        sample_offset_ == std::floor(sample_offset_))
@@ -95,7 +95,7 @@ public:
     return ImageMask::area_any_masked(Line, Sample, Number_line, Number_sample);
   }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Original ImageMask
@@ -118,7 +118,7 @@ public:
 
   double sample_offset() const { return sample_offset_; }
 protected:
-  OffsetImageMask() {}
+  OffsetImageMask() = default;
 private:
   boost::shared_ptr<ImageMask> im_;
   double line_offset_, sample_offset_;
@@ -144,7 +144,7 @@ public:
   /// Create a empty CombinedImageMask.
   //-----------------------------------------------------------------------
 
-  CombinedImageMask() {}
+  CombinedImageMask() = default;
 
   //-----------------------------------------------------------------------
   /// Create a CombinedImageMask using the given set of masks.
@@ -155,7 +155,7 @@ public:
   {
   }
 
-  virtual ~CombinedImageMask() {}
+  ~CombinedImageMask() override = default;
 
   //-----------------------------------------------------------------------
   /// Create a CombinedImageMask using the given set of masks, where we get
@@ -167,15 +167,15 @@ public:
   {
   }
 
-  virtual bool mask(int Line, int Sample) const;
-  virtual bool area_any_masked(int Line, int Sample, int Number_line,
-                               int Number_sample) const;
+  bool mask(int Line, int Sample) const override;
+  bool area_any_masked(int Line, int Sample, int Number_line,
+                       int Number_sample) const override;
 
   //-----------------------------------------------------------------------
   /// Print to given stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Possibly empty set of masks to use.

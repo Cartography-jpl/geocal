@@ -116,7 +116,7 @@ public:
   // never null.
   Exception(const Exception&) noexcept = default;
   Exception& operator=(const Exception&) noexcept = default;
-  virtual ~Exception() noexcept {}
+  ~Exception() noexcept override = default;
 
   //-----------------------------------------------------------------------
   /// Write to exception what() string. Stream manipulators carry over
@@ -161,7 +161,7 @@ public:
   /// Description of what the error is.
   //-----------------------------------------------------------------------
 
-  virtual const char* what() const noexcept { return d_->msg.c_str(); }
+  const char* what() const noexcept override { return d_->msg.c_str(); }
 
   //-----------------------------------------------------------------------
   /// Where the exception was created (file, line, function). For a
@@ -250,7 +250,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ConvergenceFailure() throw() {}
+  ~ConvergenceFailure() noexcept override = default;
 };
 
 /****************************************************************/ /**
@@ -270,7 +270,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~NoCoverage() throw() {}
+  ~NoCoverage() noexcept override = default;
 };
 
 /****************************************************************/ /**
@@ -290,7 +290,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~MetadataMissing() throw() {}
+  ~MetadataMissing() noexcept override = default;
 };
 
 /****************************************************************/ /**
@@ -313,7 +313,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~VicarException() throw() {}
+  ~VicarException() noexcept override = default;
 };
 
 /****************************************************************/ /**
@@ -336,7 +336,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~VicarNotAvailableException() throw() {}
+  ~VicarNotAvailableException() noexcept override = default;
 };
 
 /****************************************************************/ /**
@@ -359,7 +359,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~SpiceNotAvailableException() throw() {}
+  ~SpiceNotAvailableException() noexcept override = default;
 };
 
 /****************************************************************/ /**
@@ -382,7 +382,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~SdpNotAvailableException() throw() {}
+  ~SdpNotAvailableException() noexcept override = default;
 };
 
 /****************************************************************/ /**
@@ -405,7 +405,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GdalNotAvailableException() throw() {}
+  ~GdalNotAvailableException() noexcept override = default;
 };
 
 /** \defgroup Error Error checking routines */

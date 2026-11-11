@@ -37,7 +37,7 @@ public:
   /// Constructor that create an empty object.
   //-----------------------------------------------------------------------
 
-  IgcMultiplePass() {};
+  IgcMultiplePass() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that takes a list of IgcCollection to initialize with.
@@ -48,31 +48,31 @@ public:
   {
   }
 
-  virtual ~IgcMultiplePass() {}
+  ~IgcMultiplePass() override = default;
   void add_igc(const boost::shared_ptr<IgcCollection> Igccol)
   {
     igc_list.push_back(Igccol);
   }
-  virtual int number_image() const;
-  virtual boost::shared_ptr<ImageGroundConnection>
-  image_ground_connection(int Image_index) const;
-  virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<IgcCollection>
-  subset(const std::vector<int>& Index_set) const;
+  int number_image() const override;
+  boost::shared_ptr<ImageGroundConnection>
+  image_ground_connection(int Image_index) const override;
+  void print(std::ostream& Os) const override;
+  boost::shared_ptr<IgcCollection>
+  subset(const std::vector<int>& Index_set) const override;
 
-  virtual blitz::Array<double, 1> parameter() const
+  blitz::Array<double, 1> parameter() const override
   {
     return WithParameterNested::parameter();
   }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     WithParameterNested::parameter(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return WithParameterNested::parameter_with_derivative();
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     WithParameterNested::parameter_with_derivative(Parm);
   }

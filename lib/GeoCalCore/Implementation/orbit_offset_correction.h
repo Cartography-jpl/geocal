@@ -46,7 +46,7 @@ public:
                         bool Fit_position_x = true, bool Fit_position_y = true,
                         bool Fit_position_z = true, bool Fit_yaw = true,
                         bool Fit_pitch = true, bool Fit_roll = true);
-  virtual ~OrbitOffsetCorrection() {}
+  ~OrbitOffsetCorrection() override = default;
 
   //-----------------------------------------------------------------------
   /// If true, then calling for times outside of the time points we have
@@ -157,21 +157,21 @@ public:
     notify_update();
   }
   blitz::Array<double, 1> att_parm_to_match(const Time& Tm) const;
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
-  virtual blitz::Array<bool, 1> parameter_mask() const;
-  virtual void print(std::ostream& Os) const;
-  virtual boost::array<AutoDerivative<double>, 3>
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
+  blitz::Array<bool, 1> parameter_mask() const override;
+  void print(std::ostream& Os) const override;
+  boost::array<AutoDerivative<double>, 3>
   pcorr_with_derivative(const TimeWithDerivative& Tm,
-                        const CartesianFixed& Pos_uncorr) const;
-  virtual boost::array<double, 3> pcorr(const Time& Tm,
-                                        const CartesianFixed& Pos_uncorr) const;
-  virtual boost::math::quaternion<AutoDerivative<double>>
-  acorr_with_derivative(const TimeWithDerivative& T) const;
-  virtual boost::math::quaternion<double> acorr(const Time& T) const;
+                        const CartesianFixed& Pos_uncorr) const override;
+  boost::array<double, 3>
+  pcorr(const Time& Tm, const CartesianFixed& Pos_uncorr) const override;
+  boost::math::quaternion<AutoDerivative<double>>
+  acorr_with_derivative(const TimeWithDerivative& T) const override;
+  boost::math::quaternion<double> acorr(const Time& T) const override;
 protected:
-  virtual void notify_update() { notify_update_do(*this); }
+  void notify_update() override { notify_update_do(*this); }
 private:
   typedef std::map<Time, boost::math::quaternion<AutoDerivative<double>>>
       att_map_type;
@@ -186,7 +186,7 @@ private:
   bool fit_position_x_, fit_position_y_, fit_position_z_, fit_yaw_, fit_pitch_,
       fit_roll_;
   bool use_local_north_coordinate_;
-  OrbitOffsetCorrection() {}
+  OrbitOffsetCorrection() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

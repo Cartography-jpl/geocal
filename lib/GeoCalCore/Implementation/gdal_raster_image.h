@@ -53,7 +53,7 @@ public:
   static std::vector<boost::shared_ptr<RasterImage>>
   read_all_bands(const std::string& Fname);
 
-  virtual bool copy_needs_double() const
+  bool copy_needs_double() const override
   {
     return (raster_data_type() == Float32 || raster_data_type() == Float64);
   }
@@ -153,13 +153,13 @@ public:
            GA_Update;
   }
 
-  virtual boost::shared_ptr<RasterImage> overview(int Min_number_sample) const;
+  boost::shared_ptr<RasterImage> overview(int Min_number_sample) const override;
 
   //-----------------------------------------------------------------------
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GdalRasterImage() {}
+  ~GdalRasterImage() override = default;
 
   //-----------------------------------------------------------------------
   // Close file. Normally you don't need to call this, the destructor
@@ -233,7 +233,7 @@ public:
   /// Flush data to disk
   //-----------------------------------------------------------------------
 
-  virtual void flush() const
+  void flush() const override
   {
     if(!is_closed()) {
       RasterImageTiledFile::flush();
@@ -291,13 +291,13 @@ public:
   /// Return Rpc for image.
   //-----------------------------------------------------------------------
 
-  Rpc rpc() const { return gdal_data_base_->rpc(); }
+  Rpc rpc() const override { return gdal_data_base_->rpc(); }
 
   //-----------------------------------------------------------------------
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     OstreamPad opad(Os, "    ");
     Os << "GDAL Raster Image:\n"

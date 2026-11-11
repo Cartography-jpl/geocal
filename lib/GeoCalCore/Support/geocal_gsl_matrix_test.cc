@@ -72,7 +72,7 @@ BOOST_AUTO_TEST_CASE(matrix_noncontiguous_and_const)
   BOOST_CHECK_CLOSE(mc.blitz_array()(0, 0), 99.0, 1e-8);
   // Resetting an object releases the old data and uses the new
   GslMatrix mr;
-  BOOST_CHECK(mr.gsl() == 0);
+  BOOST_CHECK(mr.gsl() == nullptr);
   mr.reset(t1);
   BOOST_CHECK_EQUAL(mr.gsl()->size2, (size_t)4);
   gsl_matrix* g = gsl_matrix_alloc(2, 2);
@@ -127,7 +127,7 @@ BOOST_AUTO_TEST_CASE(vector_noncontiguous_and_reset)
   gsl_vector_set(gc.gsl(), 0, 9.0);
   BOOST_CHECK_CLOSE(t1(0), 0.0, 1e-8);
   GslVector gr;
-  BOOST_CHECK(gr.gsl() == 0);
+  BOOST_CHECK(gr.gsl() == nullptr);
   gr.reset(t1);
   BOOST_CHECK_EQUAL(gr.gsl()->size, (size_t)6);
   gsl_vector* g = gsl_vector_alloc(2);

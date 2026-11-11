@@ -27,14 +27,14 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~MemoryDem() {}
+  ~MemoryDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Return height in meters relative to datum(). Note that the call is
   /// in line, sample order, which means Y and then X.
   //-----------------------------------------------------------------------
 
-  virtual double elevation(int Y_index, int X_index) const
+  double elevation(int Y_index, int X_index) const override
   {
     return elevation_data[Y_index][X_index];
   }
@@ -106,7 +106,7 @@ public:
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Memory DEM:\n"
        << "  Map info:\n"

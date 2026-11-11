@@ -17,7 +17,7 @@ class GeometricTiePoints; // Forward declaration
 class GeometricModel : public Printable<GeometricModel>,
                        public Observer<GeometricTiePoints> {
 public:
-  virtual ~GeometricModel() {}
+  ~GeometricModel() override = default;
 
   //-----------------------------------------------------------------------
   /// Map image coordinates to an underlying set of image
@@ -57,7 +57,7 @@ class GeometricTiePoints : public Printable<GeometricTiePoints>,
 public:
   GeometricTiePoints() : replace_point_(-1) {}
 
-  virtual ~GeometricTiePoints() {}
+  ~GeometricTiePoints() override = default;
   void add_point(const ImageCoordinate& X_ic, const ImageCoordinate& Y_ic);
 
   //-----------------------------------------------------------------------
@@ -84,11 +84,11 @@ public:
   blitz::Array<double, 2> y() const;
   virtual void print(std::ostream& Os) const;
   virtual void notify_update() { notify_update_do(*this); }
-  virtual void add_observer(Observer<GeometricTiePoints>& Obs)
+  void add_observer(Observer<GeometricTiePoints>& Obs) override
   {
     add_observer_do(Obs, *this);
   }
-  virtual void remove_observer(Observer<GeometricTiePoints>& Obs)
+  void remove_observer(Observer<GeometricTiePoints>& Obs) override
   {
     remove_observer_do(Obs, *this);
   }

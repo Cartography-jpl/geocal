@@ -11,38 +11,38 @@ namespace GeoCal {
 *******************************************************************/
 class RasterImageVariable : public RasterImage {
 public:
-  virtual ~RasterImageVariable() {}
-  virtual int number_line() const { return number_line_; }
-  virtual int number_sample() const { return number_sample_; }
-  virtual int number_tile_line() const { return number_tile_line_; }
-  virtual int number_tile_sample() const { return number_tile_sample_; }
-  virtual bool has_map_info() const { return map_info_.get(); }
-  virtual const MapInfo& map_info() const
+  ~RasterImageVariable() override = default;
+  int number_line() const override { return number_line_; }
+  int number_sample() const override { return number_sample_; }
+  int number_tile_line() const override { return number_tile_line_; }
+  int number_tile_sample() const override { return number_tile_sample_; }
+  bool has_map_info() const override { return map_info_.get(); }
+  const MapInfo& map_info() const override
   {
     if(!has_map_info())
       throw Exception("Do not have MapInfo for this RasterImage");
     return *map_info_;
   }
-  virtual bool has_rpc() const { return rpc_.get(); }
+  bool has_rpc() const override { return rpc_.get(); }
   //-----------------------------------------------------------------------
   /// Remove an RPC.
   //-----------------------------------------------------------------------
   void remove_rpc() { rpc_.reset(); }
 
-  virtual Rpc rpc() const
+  Rpc rpc() const override
   {
     if(!has_rpc())
       throw Exception("Do not have RPC for this RasterImage");
     return *rpc_;
   }
 
-  virtual bool has_rsm() const { return rsm_.get(); }
+  bool has_rsm() const override { return rsm_.get(); }
   //-----------------------------------------------------------------------
   /// Remove an RSM.
   //-----------------------------------------------------------------------
   void remove_rsm() { rsm_.reset(); }
 
-  virtual boost::shared_ptr<Rsm> rsm() const
+  boost::shared_ptr<Rsm> rsm() const override
   {
     if(!has_rsm())
       throw Exception("Do not have RSM for this RasterImage");
@@ -85,7 +85,7 @@ protected:
   /// variables.
   //-----------------------------------------------------------------------
 
-  RasterImageVariable() {}
+  RasterImageVariable() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that we give a size to. The tile size is set to the

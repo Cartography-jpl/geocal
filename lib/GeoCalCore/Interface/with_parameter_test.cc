@@ -12,15 +12,15 @@ public:
     : p_(P.copy()), mask_(Mask.copy())
   {
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const { return p_; }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& P)
+  ArrayAd<double, 1> parameter_with_derivative() const override { return p_; }
+  void parameter_with_derivative(const ArrayAd<double, 1>& P) override
   {
     if(P.rows() != p_.rows())
       throw Exception("Wrong size");
     p_.reference(P.copy());
   }
-  virtual Array<bool, 1> parameter_mask() const { return mask_; }
-  virtual std::vector<std::string> parameter_name() const
+  Array<bool, 1> parameter_mask() const override { return mask_; }
+  std::vector<std::string> parameter_name() const override
   {
     std::vector<std::string> res;
     for(int i = 0; i < p_.rows(); ++i)

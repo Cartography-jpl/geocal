@@ -93,8 +93,8 @@ public:
     t.tm_isdst = 0;
     unix_ep = mktime(&t);
   }
-  virtual ~UnixToolkitTimeInterface() {}
-  virtual Time parse_time(const std::string Time_string) const
+  ~UnixToolkitTimeInterface() override = default;
+  Time parse_time(const std::string Time_string) const override
   {
     using namespace boost::posix_time;
     // Only handle CCSDS time format.
@@ -132,7 +132,7 @@ public:
     res += leapsecond_table.lower_bound(res.pgs())->second;
     return res;
   }
-  virtual std::string to_string(const Time& T) const
+  std::string to_string(const Time& T) const override
   {
     if(T.pgs() < 0)
       throw Exception("We can't handle leapseconds before 1993. If you need "

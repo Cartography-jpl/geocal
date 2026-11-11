@@ -17,12 +17,12 @@ namespace GeoCal {
 class PosExportOrbit : public OrbitQuaternionList {
 public:
   PosExportOrbit(const std::string& Fname, const Time& Epoch);
-  virtual ~PosExportOrbit() {}
+  ~PosExportOrbit() override = default;
   const AircraftOrbitData& aircraft_orbit_data(const Time& T) const;
   const std::string& file_name() const { return fname; }
   const Time& file_epoch() const { return file_epoch_; }
 protected:
-  PosExportOrbit() {}
+  PosExportOrbit() = default;
 private:
   void init(const std::string& Fname, const Time& Epoch);
   void process_line(const Time& Epoch, const std::string& ln,

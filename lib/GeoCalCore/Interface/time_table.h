@@ -24,8 +24,8 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  TimeTable() {}
-  virtual ~TimeTable() {}
+  TimeTable() = default;
+  ~TimeTable() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert from Time and FrameCoordinate to ImageCoordinate.
@@ -113,30 +113,30 @@ class ConstantSpacingTimeTable : public TimeTable {
 public:
   ConstantSpacingTimeTable(Time Time_min_line, Time Time_max_line,
                            double Time_space = 40.8e-3);
-  virtual ~ConstantSpacingTimeTable() {}
-  virtual ImageCoordinate image_coordinate(Time T,
-                                           const FrameCoordinate& F) const;
-  virtual ImageCoordinateWithDerivative image_coordinate_with_derivative(
+  ~ConstantSpacingTimeTable() override = default;
+  ImageCoordinate image_coordinate(Time T,
+                                   const FrameCoordinate& F) const override;
+  ImageCoordinateWithDerivative image_coordinate_with_derivative(
       const TimeWithDerivative& T,
-      const FrameCoordinateWithDerivative& F) const;
-  virtual void print(std::ostream& Os) const;
-  virtual void time(const ImageCoordinate& Ic, Time& T,
-                    FrameCoordinate& F) const;
-  virtual void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
-                                    TimeWithDerivative& T,
-                                    FrameCoordinateWithDerivative& F) const;
+      const FrameCoordinateWithDerivative& F) const override;
+  void print(std::ostream& Os) const override;
+  void time(const ImageCoordinate& Ic, Time& T,
+            FrameCoordinate& F) const override;
+  void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
+                            TimeWithDerivative& T,
+                            FrameCoordinateWithDerivative& F) const override;
 
   //-----------------------------------------------------------------------
   /// Minimum line table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual int min_line() const { return 0; }
+  int min_line() const override { return 0; }
 
   //-----------------------------------------------------------------------
   /// Maximum line table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual int max_line() const { return max_l; }
+  int max_line() const override { return max_l; }
 
   //-----------------------------------------------------------------------
   /// Minimum time table is valid for.
@@ -146,7 +146,7 @@ public:
   /// a border of tspace to the min_time.
   //-----------------------------------------------------------------------
 
-  virtual Time min_time() const
+  Time min_time() const override
   {
     return (tspace > 0 ? t_min_line - tspace
                        : t_min_line + tspace * max_l + tspace);
@@ -160,7 +160,7 @@ public:
   /// a border of tspace to the max_time.
   //-----------------------------------------------------------------------
 
-  virtual Time max_time() const
+  Time max_time() const override
   {
     return (tspace > 0 ? t_min_line + tspace * max_l + tspace
                        : t_min_line - tspace);
@@ -170,7 +170,7 @@ private:
   Time t_min_line;
   int max_l;
   double tspace;
-  ConstantSpacingTimeTable() {}
+  ConstantSpacingTimeTable() = default;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -184,32 +184,32 @@ class ConstantSpacingFrameletTimeTable : public TimeTable {
 public:
   ConstantSpacingFrameletTimeTable(Time Time_min_line, Time Time_max_line,
                                    int Framelet_size, double Time_space);
-  virtual ~ConstantSpacingFrameletTimeTable() {}
-  virtual ImageCoordinate image_coordinate(Time T,
-                                           const FrameCoordinate& F) const;
-  virtual ImageCoordinateWithDerivative image_coordinate_with_derivative(
+  ~ConstantSpacingFrameletTimeTable() override = default;
+  ImageCoordinate image_coordinate(Time T,
+                                   const FrameCoordinate& F) const override;
+  ImageCoordinateWithDerivative image_coordinate_with_derivative(
       const TimeWithDerivative& T,
-      const FrameCoordinateWithDerivative& F) const;
-  virtual void print(std::ostream& Os) const;
-  virtual void time(const ImageCoordinate& Ic, Time& T,
-                    FrameCoordinate& F) const;
-  virtual void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
-                                    TimeWithDerivative& T,
-                                    FrameCoordinateWithDerivative& F) const;
-  virtual void time_acquisition(const Time& T, const FrameCoordinate& Fc,
-                                Time& T1, Time& T2) const;
+      const FrameCoordinateWithDerivative& F) const override;
+  void print(std::ostream& Os) const override;
+  void time(const ImageCoordinate& Ic, Time& T,
+            FrameCoordinate& F) const override;
+  void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
+                            TimeWithDerivative& T,
+                            FrameCoordinateWithDerivative& F) const override;
+  void time_acquisition(const Time& T, const FrameCoordinate& Fc, Time& T1,
+                        Time& T2) const override;
 
   //-----------------------------------------------------------------------
   /// Minimum line table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual int min_line() const { return 0; }
+  int min_line() const override { return 0; }
 
   //-----------------------------------------------------------------------
   /// Maximum line table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual int max_line() const { return max_l; }
+  int max_line() const override { return max_l; }
 
   //-----------------------------------------------------------------------
   /// Minimum time table is valid for.
@@ -219,7 +219,7 @@ public:
   /// a border of tspace to the min_time.
   //-----------------------------------------------------------------------
 
-  virtual Time min_time() const
+  Time min_time() const override
   {
     return (tspace > 0 ? t_min_line - tspace
                        : t_min_line + tspace * number_framelet());
@@ -233,7 +233,7 @@ public:
   /// a border of tspace to the max_time.
   //-----------------------------------------------------------------------
 
-  virtual Time max_time() const
+  Time max_time() const override
   {
     return (tspace > 0 ? t_min_line + tspace * number_framelet()
                        : t_min_line - tspace);
@@ -246,7 +246,7 @@ private:
   int max_l;
   int framelet_size_;
   double tspace;
-  ConstantSpacingFrameletTimeTable() {}
+  ConstantSpacingFrameletTimeTable() = default;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -257,30 +257,30 @@ private:
 class MeasuredTimeTable : public TimeTable {
 public:
   MeasuredTimeTable(const std::vector<Time>& Time_list, int Min_line = 0);
-  virtual ~MeasuredTimeTable() {}
-  virtual ImageCoordinate image_coordinate(Time T,
-                                           const FrameCoordinate& F) const;
-  virtual ImageCoordinateWithDerivative image_coordinate_with_derivative(
+  ~MeasuredTimeTable() override = default;
+  ImageCoordinate image_coordinate(Time T,
+                                   const FrameCoordinate& F) const override;
+  ImageCoordinateWithDerivative image_coordinate_with_derivative(
       const TimeWithDerivative& T,
-      const FrameCoordinateWithDerivative& F) const;
-  virtual void print(std::ostream& Os) const;
-  virtual void time(const ImageCoordinate& Ic, Time& T,
-                    FrameCoordinate& F) const;
-  virtual void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
-                                    TimeWithDerivative& T,
-                                    FrameCoordinateWithDerivative& F) const;
+      const FrameCoordinateWithDerivative& F) const override;
+  void print(std::ostream& Os) const override;
+  void time(const ImageCoordinate& Ic, Time& T,
+            FrameCoordinate& F) const override;
+  void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
+                            TimeWithDerivative& T,
+                            FrameCoordinateWithDerivative& F) const override;
 
   //-----------------------------------------------------------------------
   /// Minimum line table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual int min_line() const { return min_line_; }
+  int min_line() const override { return min_line_; }
 
   //-----------------------------------------------------------------------
   /// Maximum line table is valid for.
   //-----------------------------------------------------------------------
 
-  virtual int max_line() const { return min_line_ + (int)tlist.size() - 3; }
+  int max_line() const override { return min_line_ + (int)tlist.size() - 3; }
 
   //-----------------------------------------------------------------------
   /// Minimum time table is valid for.
@@ -288,7 +288,7 @@ public:
   /// Note padding has been added, this is *not* the time of min_line.
   //-----------------------------------------------------------------------
 
-  virtual Time min_time() const { return tlist.front(); }
+  Time min_time() const override { return tlist.front(); }
 
   //-----------------------------------------------------------------------
   /// Maximum time table is valid for.
@@ -296,7 +296,7 @@ public:
   /// Note padding has been added, this is *not* the time of max_line.
   //-----------------------------------------------------------------------
 
-  virtual Time max_time() const { return tlist.back(); }
+  Time max_time() const override { return tlist.back(); }
 
   //-----------------------------------------------------------------------
   /// List of times. Note that std::vector<Time> doesn't play well with
@@ -313,7 +313,7 @@ public:
 protected:
   int min_line_;
   std::vector<Time> tlist;
-  MeasuredTimeTable() {}
+  MeasuredTimeTable() = default;
   GEOCAL_SERIALIZABLE();
 };
 

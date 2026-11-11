@@ -35,7 +35,7 @@ public:
                           bool Activate_image_correction = false,
                           bool Activate_ground_rotation = false,
                           bool Activate_ground_correction = false);
-  virtual ~RsmAdjustableParameterA() {}
+  ~RsmAdjustableParameterA() override = default;
 
   const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
@@ -46,26 +46,28 @@ public:
     cconv = V;
   }
 
-  virtual void adjustment(const GroundCoordinate& Gc,
-                          boost::shared_ptr<GroundCoordinate>& Gc_adjusted,
-                          double& Lndelta, double& Smpdelta) const;
-  virtual void adjustment_with_derivative(
-      const GroundCoordinate& Gc, ArrayAd<double, 1>& Cf_adjusted,
-      AutoDerivative<double>& Lndelta, AutoDerivative<double>& Smpdelta) const;
+  void adjustment(const GroundCoordinate& Gc,
+                  boost::shared_ptr<GroundCoordinate>& Gc_adjusted,
+                  double& Lndelta, double& Smpdelta) const override;
+  void
+  adjustment_with_derivative(const GroundCoordinate& Gc,
+                             ArrayAd<double, 1>& Cf_adjusted,
+                             AutoDerivative<double>& Lndelta,
+                             AutoDerivative<double>& Smpdelta) const override;
   void activate_image_correction();
   void activate_ground_rotation();
   void activate_ground_correction();
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
 
-  virtual bool has_ground_coordinate_parameter() const;
+  bool has_ground_coordinate_parameter() const override;
   std::string tre_string() const;
   static boost::shared_ptr<RsmAdjustableParameterA>
   read_tre_string(const std::string& Tre_in);
-  virtual void print(std::ostream& Os) const;
-  virtual int naif_code() const { return cconv->naif_code(); }
-  virtual void naif_code(int Naif_code);
+  void print(std::ostream& Os) const override;
+  int naif_code() const override { return cconv->naif_code(); }
+  void naif_code(int Naif_code) override;
 private:
   boost::shared_ptr<LocalRcConverter> cconv;
   // The TRE will in general reorder the parameters

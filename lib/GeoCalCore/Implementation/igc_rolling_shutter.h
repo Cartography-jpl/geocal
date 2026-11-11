@@ -17,7 +17,7 @@ class IcEq; // Internally used class. We need to
 // at different times.
 class PositionInterpolate {
 public:
-  PositionInterpolate() {}
+  PositionInterpolate() = default;
   PositionInterpolate(const boost::array<double, 3>& P1,
                       const boost::array<double, 3>& V1,
                       const boost::array<double, 3>& P2,
@@ -52,7 +52,7 @@ private:
 // Helper class that does a fast interpolation of quaternion rotations
 class QuaternionInterpolate {
 public:
-  QuaternionInterpolate() {}
+  QuaternionInterpolate() = default;
   QuaternionInterpolate(const boost::math::quaternion<double>& Q1,
                         const boost::math::quaternion<double>& Q2,
                         const Time& Tmin, double Tspace)
@@ -138,49 +138,48 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~IgcRollingShutter() {}
+  ~IgcRollingShutter() override = default;
 
-  virtual void notify_update(const Orbit& Orb);
+  void notify_update(const Orbit& Orb) override;
 
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const;
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const;
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const;
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const;
-  virtual void image_coordinate_with_status(const GroundCoordinate& Gc,
-                                            ImageCoordinate& Res,
-                                            bool& Success) const;
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& Gc) const;
-  virtual blitz::Array<double, 1>
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override;
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override;
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override;
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override;
+  void image_coordinate_with_status(const GroundCoordinate& Gc,
+                                    ImageCoordinate& Res,
+                                    bool& Success) const override;
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& Gc) const override;
+  blitz::Array<double, 1>
   collinearity_residual(const GroundCoordinate& Gc,
-                        const ImageCoordinate& Ic_actual) const;
-  virtual blitz::Array<double, 2>
-  collinearity_residual_jacobian(const GroundCoordinate& Gc,
-                                 const ImageCoordinate& Ic_actual) const;
-  virtual blitz::Array<double, 7>
+                        const ImageCoordinate& Ic_actual) const override;
+  blitz::Array<double, 2> collinearity_residual_jacobian(
+      const GroundCoordinate& Gc,
+      const ImageCoordinate& Ic_actual) const override;
+  blitz::Array<double, 7>
   cf_look_vector_arr(int ln_start, int smp_start, int nline, int nsamp,
                      int nsubpixel_line = 1, int nsubpixel_sample = 1,
-                     int nintegration_step = 1) const;
-  virtual void footprint_resolution(int Line, int Sample,
-                                    double& Line_resolution_meter,
-                                    double& Sample_resolution_meter) const;
-  virtual bool has_time() const { return true; }
-  virtual Time pixel_time(const ImageCoordinate& Ic) const
+                     int nintegration_step = 1) const override;
+  void footprint_resolution(int Line, int Sample, double& Line_resolution_meter,
+                            double& Sample_resolution_meter) const override;
+  bool has_time() const override { return true; }
+  Time pixel_time(const ImageCoordinate& Ic) const override
   {
     Time t;
     FrameCoordinate fc;
     time_table_->time(Ic, t, fc);
     return t;
   }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
-  virtual int number_line() const { return cam->number_line(0); }
-  virtual int number_sample() const { return cam->number_sample(0); }
-  virtual int number_band() const { return cam->number_band(); }
+  int number_line() const override { return cam->number_line(0); }
+  int number_sample() const override { return cam->number_sample(0); }
+  int number_band() const override { return cam->number_band(); }
 
   //-----------------------------------------------------------------------
   /// Orbit that we are using
@@ -275,19 +274,19 @@ public:
 
   RollDirection roll_direction() const { return roll_direction_; }
 
-  virtual blitz::Array<double, 1> parameter() const
+  blitz::Array<double, 1> parameter() const override
   {
     return WithParameterNested::parameter();
   }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     WithParameterNested::parameter(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return WithParameterNested::parameter_with_derivative();
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     WithParameterNested::parameter_with_derivative(Parm);
   }
@@ -296,7 +295,7 @@ protected:
   /// Default constructor. Derived classes should make sure to call init.
   //-----------------------------------------------------------------------
 
-  IgcRollingShutter() {}
+  IgcRollingShutter() = default;
 
   void initialize(const boost::shared_ptr<Orbit>& Orb,
                   const boost::shared_ptr<TimeTable>& Time_table,

@@ -605,8 +605,8 @@ BOOST_AUTO_TEST_CASE(create_copy_and_overview)
         out.write(i, j, (i + j) % 250);
     out.flush();
     std::vector<int> levels = {2, 4};
-    out.data_set()->BuildOverviews("NEAREST", 2, levels.data(), 0, 0,
-                                   GDALDummyProgress, 0);
+    out.data_set()->BuildOverviews("NEAREST", 2, levels.data(), 0, nullptr,
+                                   GDALDummyProgress, nullptr);
   }
   GdalRasterImage src("test_out/gdal_ov_src.tif");
   BOOST_CHECK_EQUAL(src.number_tile_line(), 64);

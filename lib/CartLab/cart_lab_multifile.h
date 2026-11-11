@@ -40,7 +40,7 @@ namespace GeoCal {
 *******************************************************************/
 class CartLabMultifile : public RasterMultifile {
 public:
-  virtual ~CartLabMultifile() {}
+  ~CartLabMultifile() override = default;
   //-----------------------------------------------------------------------
   /// Database base directory
   //-----------------------------------------------------------------------
@@ -59,10 +59,10 @@ public:
     number_tile_line_ = Number_tile_line;
     number_tile_sample_ = Number_tile_sample;
   }
-  virtual void change_to_geodetic360();
-  virtual void change_to_geodetic();
+  void change_to_geodetic360() override;
+  void change_to_geodetic() override;
 protected:
-  CartLabMultifile() {}
+  CartLabMultifile() = default;
   CartLabMultifile(int Number_tile, bool No_coverage_is_error = true,
                    int No_coverage_fill_value = -1)
     : RasterMultifile(Number_tile, No_coverage_is_error, No_coverage_fill_value)
@@ -123,7 +123,7 @@ private:
 
 class GdalCartLabMultifile : public CartLabMultifile {
 public:
-  virtual ~GdalCartLabMultifile() {}
+  ~GdalCartLabMultifile() override = default;
 protected:
   GdalCartLabMultifile()
     : file_spacing_number_line(-1), file_spacing_number_sample(-1)
@@ -150,7 +150,7 @@ protected:
       file_spacing_number_line(-1), file_spacing_number_sample(-1)
   {
   }
-  virtual RasterMultifileTile get_file(int Line, int Sample) const;
+  RasterMultifileTile get_file(int Line, int Sample) const override;
   // In general, the files that make up a RasterMultifile aren't
   // assumed to have the same size. The only assumption is that they
   // are rectangular, and we have a way to identify the file uniquely
@@ -187,7 +187,7 @@ private:
 *******************************************************************/
 class VicarCartLabMultifile : public CartLabMultifile {
 public:
-  virtual ~VicarCartLabMultifile() {}
+  ~VicarCartLabMultifile() override = default;
 protected:
   VicarCartLabMultifile()
     : file_spacing_number_line(-1), file_spacing_number_sample(-1)
@@ -215,7 +215,7 @@ protected:
       file_spacing_number_sample(-1)
   {
   }
-  virtual RasterMultifileTile get_file(int Line, int Sample) const;
+  RasterMultifileTile get_file(int Line, int Sample) const override;
   bool favor_memory_mapped; ///< Whether we use memory mapping or
   ///not when reading an uncompressed
   ///file.
@@ -259,9 +259,9 @@ public:
     if(first_file == "")
       first_file = fname;
   }
-  virtual ~VicarCartLabMultifileSetup() {};
+  ~VicarCartLabMultifileSetup() override = default;
 private:
-  VicarCartLabMultifileSetup() {}
+  VicarCartLabMultifileSetup() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

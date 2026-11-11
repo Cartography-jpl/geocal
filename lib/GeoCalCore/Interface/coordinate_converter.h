@@ -37,7 +37,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~CoordinateConverter() {}
+  ~CoordinateConverter() override = default;
 
   //-----------------------------------------------------------------------
   /// This converts from a particular coordinate system, returning a ground
@@ -108,15 +108,15 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GeodeticConverter() {}
+  ~GeodeticConverter() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert to geodetic. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  convert_from_coordinate(double X, double Y, double Z = 0) const
+  boost::shared_ptr<GroundCoordinate>
+  convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
     return boost::shared_ptr<GroundCoordinate>(new Geodetic(Y, X, Z));
   }
@@ -125,7 +125,7 @@ public:
   /// Test if two CoordinateConverters are the same coordinate system.
   //-----------------------------------------------------------------------
 
-  virtual bool is_same(const CoordinateConverter& Conv) const
+  bool is_same(const CoordinateConverter& Conv) const override
   {
     return dynamic_cast<const GeodeticConverter*>(&Conv);
   }
@@ -135,8 +135,8 @@ public:
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual void convert_to_coordinate(const GroundCoordinate& Gc, double& X,
-                                     double& Y, double& Z) const
+  void convert_to_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     Geodetic gd(Gc);
     X = gd.longitude();
@@ -144,8 +144,8 @@ public:
     Z = gd.height_reference_surface();
   }
 
-  virtual void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
-                                     double& Z) const
+  void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     X = Gc.longitude();
     Y = Gc.latitude();
@@ -156,7 +156,7 @@ public:
   /// Print to given stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Geodetic Coordinate Converter\n";
   }
@@ -174,15 +174,15 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Geodetic360Converter() {}
+  ~Geodetic360Converter() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert to geodetic360. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  convert_from_coordinate(double X, double Y, double Z = 0) const
+  boost::shared_ptr<GroundCoordinate>
+  convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
     return boost::shared_ptr<GroundCoordinate>(new Geodetic360(Y, X, Z));
   }
@@ -191,7 +191,7 @@ public:
   /// Test if two CoordinateConverters are the same coordinate system.
   //-----------------------------------------------------------------------
 
-  virtual bool is_same(const CoordinateConverter& Conv) const
+  bool is_same(const CoordinateConverter& Conv) const override
   {
     return dynamic_cast<const Geodetic360Converter*>(&Conv);
   }
@@ -201,8 +201,8 @@ public:
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual void convert_to_coordinate(const GroundCoordinate& Gc, double& X,
-                                     double& Y, double& Z) const
+  void convert_to_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     Geodetic360 gd(Gc);
     X = gd.longitude360();
@@ -210,8 +210,8 @@ public:
     Z = gd.height_reference_surface();
   }
 
-  virtual void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
-                                     double& Z) const
+  void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     X = Gc.longitude();
     if(X < 0)
@@ -224,7 +224,7 @@ public:
   /// Print to given stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Geodetic360 Coordinate Converter\n";
   }
@@ -243,15 +243,15 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GeodeticRadianConverter() {}
+  ~GeodeticRadianConverter() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert to geodetic. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  convert_from_coordinate(double X, double Y, double Z = 0) const
+  boost::shared_ptr<GroundCoordinate>
+  convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
     return boost::shared_ptr<GroundCoordinate>(
         new Geodetic(Y * Constant::rad_to_deg, X * Constant::rad_to_deg, Z));
@@ -261,7 +261,7 @@ public:
   /// Test if two CoordinateConverters are the same coordinate system.
   //-----------------------------------------------------------------------
 
-  virtual bool is_same(const CoordinateConverter& Conv) const
+  bool is_same(const CoordinateConverter& Conv) const override
   {
     return dynamic_cast<const GeodeticRadianConverter*>(&Conv);
   }
@@ -271,8 +271,8 @@ public:
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual void convert_to_coordinate(const GroundCoordinate& Gc, double& X,
-                                     double& Y, double& Z) const
+  void convert_to_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     Geodetic gd(Gc);
     X = gd.longitude() * Constant::deg_to_rad;
@@ -280,8 +280,8 @@ public:
     Z = gd.height_reference_surface();
   }
 
-  virtual void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
-                                     double& Z) const
+  void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     X = Gc.longitude() * Constant::deg_to_rad;
     Y = Gc.latitude() * Constant::deg_to_rad;
@@ -292,7 +292,7 @@ public:
   /// Print to given stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Geodetic Coordinate Converter (Radians)\n";
   }
@@ -312,15 +312,15 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GeodeticRadian2piConverter() {}
+  ~GeodeticRadian2piConverter() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert to geodetic. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  convert_from_coordinate(double X, double Y, double Z = 0) const
+  boost::shared_ptr<GroundCoordinate>
+  convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
     double x = X * Constant::rad_to_deg;
     return boost::shared_ptr<GroundCoordinate>(
@@ -331,7 +331,7 @@ public:
   /// Test if two CoordinateConverters are the same coordinate system.
   //-----------------------------------------------------------------------
 
-  virtual bool is_same(const CoordinateConverter& Conv) const
+  bool is_same(const CoordinateConverter& Conv) const override
   {
     return dynamic_cast<const GeodeticRadian2piConverter*>(&Conv);
   }
@@ -341,8 +341,8 @@ public:
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual void convert_to_coordinate(const GroundCoordinate& Gc, double& X,
-                                     double& Y, double& Z) const
+  void convert_to_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     Geodetic gd(Gc);
     X = gd.longitude();
@@ -352,8 +352,8 @@ public:
     Z = gd.height_reference_surface();
   }
 
-  virtual void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
-                                     double& Z) const
+  void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
+                             double& Z) const override
   {
     X = Gc.longitude();
     X = (X < 0 ? X + 360 : X);
@@ -366,7 +366,7 @@ public:
   /// Print to given stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Geodetic Coordinate Converter (Radians, 0 to 2pi)\n";
   }

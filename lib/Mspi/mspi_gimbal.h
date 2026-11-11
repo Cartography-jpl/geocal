@@ -37,11 +37,11 @@ public:
     read_config_file(File_name, Extra_config_file);
   }
 
-  virtual void add_observer(Observer<MspiGimbal>& Obs)
+  void add_observer(Observer<MspiGimbal>& Obs) override
   {
     add_observer_do(Obs, *this);
   }
-  virtual void remove_observer(Observer<MspiGimbal>& Obs)
+  void remove_observer(Observer<MspiGimbal>& Obs) override
   {
     remove_observer_do(Obs, *this);
   }
@@ -83,10 +83,10 @@ public:
 
   boost::math::quaternion<double> station_to_sc(double Gimbal_pos) const;
 
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
-  virtual blitz::Array<bool, 1> parameter_mask() const
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
+  blitz::Array<bool, 1> parameter_mask() const override
   {
     return parameter_mask_;
   }

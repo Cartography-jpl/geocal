@@ -170,9 +170,9 @@ void AirMspiOrbit::empty_cache()
 
 blitz::Array<double, 1> AirMspiOrbit::raw_data(int Index) const
 {
-  for(int i = 0; i < (int)data_cache_.size(); ++i)
-    if(data_cache_[i].lbound(0) <= Index && Index <= data_cache_[i].ubound(0))
-      return data_cache_[i](Index, blitz::Range::all());
+  for(const auto& i : data_cache_)
+    if(i.lbound(0) <= Index && Index <= i.ubound(0))
+      return i(Index, blitz::Range::all());
   int lstart = (Index / tile_number_line) * tile_number_line;
   int lend = std::min(lstart + tile_number_line, data->number_line());
   (*next_swap_)

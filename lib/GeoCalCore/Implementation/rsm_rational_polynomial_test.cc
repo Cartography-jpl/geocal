@@ -222,17 +222,17 @@ BOOST_AUTO_TEST_CASE(fit_no_valid_points)
                               boost::shared_ptr<RasterImageMultiBand>(), "fail")
     {
     }
-    virtual ~FailIgc() {}
-    virtual boost::shared_ptr<GroundCoordinate>
-    ground_coordinate_dem(const ImageCoordinate&, const Dem&) const
+    ~FailIgc() override = default;
+    boost::shared_ptr<GroundCoordinate>
+    ground_coordinate_dem(const ImageCoordinate&, const Dem&) const override
     {
       throw ImageGroundConnectionFailed();
     }
-    virtual ImageCoordinate image_coordinate(const GroundCoordinate&) const
+    ImageCoordinate image_coordinate(const GroundCoordinate&) const override
     {
       throw ImageGroundConnectionFailed();
     }
-    virtual void print(std::ostream& Os) const { Os << "FailIgc"; }
+    void print(std::ostream& Os) const override { Os << "FailIgc"; }
   };
   FailIgc fi;
   RsmRationalPolynomial r(1, 1, 1, 0, 0, 0, 1, 0, 3, 3, 3, 0);

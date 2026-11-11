@@ -125,7 +125,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~TiledFileBase() {}
+  ~TiledFileBase() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of times we have swapped a tile since reset_number_swap called.
@@ -323,13 +323,13 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~TiledFile() {}
+  ~TiledFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Flush data to disk.
   //-----------------------------------------------------------------------
 
-  virtual void flush() const
+  void flush() const override
   {
     typedef Tile<T, D> Tl;
     BOOST_FOREACH(Tl& t, tile_) {
@@ -567,7 +567,7 @@ public:
   /// Get data an convert to integer.
   //-----------------------------------------------------------------------
 
-  virtual int get_int(const boost::array<index, D>& Index) const
+  int get_int(const boost::array<index, D>& Index) const override
   {
     return static_cast<int>((*this)(Index));
   }
@@ -576,7 +576,7 @@ public:
   /// Get data an convert to double.
   //-----------------------------------------------------------------------
 
-  virtual double get_double(const boost::array<index, D>& Index) const
+  double get_double(const boost::array<index, D>& Index) const override
   {
     return static_cast<double>((*this)(Index));
   }
@@ -585,8 +585,9 @@ public:
   /// Read a subset of the data, and convert to int.
   //-----------------------------------------------------------------------
 
-  virtual void read_int(const boost::array<index, D>& Min_index,
-                        const boost::array<index, D>& Max_index, int* Res) const
+  void read_int(const boost::array<index, D>& Min_index,
+                const boost::array<index, D>& Max_index,
+                int* Res) const override
   {
     boost::multi_array<T, D> dat = read(Min_index, Max_index);
     for(const T* i = dat.data(); i != dat.data() + dat.num_elements();
@@ -598,9 +599,9 @@ public:
   /// Read a subset of the data, and convert to double.
   //-----------------------------------------------------------------------
 
-  virtual void read_double(const boost::array<index, D>& Min_index,
-                           const boost::array<index, D>& Max_index,
-                           double* Res) const
+  void read_double(const boost::array<index, D>& Min_index,
+                   const boost::array<index, D>& Max_index,
+                   double* Res) const override
   {
     boost::multi_array<T, D> dat = read(Min_index, Max_index);
     for(const T* i = dat.data(); i != dat.data() + dat.num_elements();
@@ -612,7 +613,7 @@ public:
   /// Convert an int to type T, and write to file.
   //-----------------------------------------------------------------------
 
-  virtual void write_int(const boost::array<index, D>& Index, int Val)
+  void write_int(const boost::array<index, D>& Index, int Val) override
   {
     (*this)(Index) = static_cast<T>(Val);
   }
@@ -621,9 +622,9 @@ public:
   /// Convert an int to type T, and write to file.
   //-----------------------------------------------------------------------
 
-  virtual void write_int_arr(const boost::array<index, D>& Min_index,
-                             const boost::array<index, D>& Max_index,
-                             const int* V)
+  void write_int_arr(const boost::array<index, D>& Min_index,
+                     const boost::array<index, D>& Max_index,
+                     const int* V) override
   {
     boost::array<index, D> sz;
     for(std::size_t i = 0; i < D; ++i)
@@ -638,7 +639,7 @@ public:
   /// Convert a double to type T, and write to file.
   //-----------------------------------------------------------------------
 
-  virtual void write_double(const boost::array<index, D>& Index, double Val)
+  void write_double(const boost::array<index, D>& Index, double Val) override
   {
     (*this)(Index) = static_cast<T>(Val);
   }
@@ -647,9 +648,9 @@ public:
   /// Convert a double to type T, and write to file.
   //-----------------------------------------------------------------------
 
-  virtual void write_double_arr(const boost::array<index, D>& Min_index,
-                                const boost::array<index, D>& Max_index,
-                                const double* V)
+  void write_double_arr(const boost::array<index, D>& Min_index,
+                        const boost::array<index, D>& Max_index,
+                        const double* V) override
   {
     boost::array<index, D> sz;
     for(std::size_t i = 0; i < D; ++i)
@@ -666,7 +667,7 @@ protected:
   /// before they are done with their constructor.
   //-----------------------------------------------------------------------
 
-  inline TiledFile() {}
+  inline TiledFile() = default;
 
   //-----------------------------------------------------------------------
   /// Finish initializing the object.

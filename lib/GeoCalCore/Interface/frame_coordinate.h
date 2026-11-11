@@ -19,7 +19,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  FrameCoordinate() {}
+  FrameCoordinate() = default;
 
   //-----------------------------------------------------------------------
   /// Create a FrameCoordinate with the given coordinates.
@@ -44,7 +44,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  FrameCoordinateWithDerivative() {}
+  FrameCoordinateWithDerivative() = default;
 
   //-----------------------------------------------------------------------
   /// Create FrameCoordinateWithDerivative from FrameCoordinate, so line

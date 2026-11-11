@@ -20,15 +20,15 @@ public:
     : v(V)
   {
   }
-  virtual int number_image() const { return (int)v.size(); }
-  virtual boost::shared_ptr<ImageGroundConnection>
-  image_ground_connection(int I) const
+  int number_image() const override { return (int)v.size(); }
+  boost::shared_ptr<ImageGroundConnection>
+  image_ground_connection(int I) const override
   {
     range_check(I, 0, number_image());
     return v[I];
   }
-  virtual boost::shared_ptr<IgcCollection>
-  subset(const std::vector<int>& Index_set) const
+  boost::shared_ptr<IgcCollection>
+  subset(const std::vector<int>& Index_set) const override
   {
     std::vector<boost::shared_ptr<ImageGroundConnection>> r;
     for(int i : Index_set)
@@ -48,32 +48,32 @@ public:
       lat0(Lat0)
   {
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return D.surface_point(
         Geodetic(lat0 - 1e-3 * (Ic.line - pl), 20 + 1e-3 * (Ic.sample - ps)));
   }
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     Geodetic g(Gc);
     return ImageCoordinate((lat0 - g.latitude()) / 1e-3 + pl,
                            (g.longitude() - 20) / 1e-3 + ps);
   }
-  virtual Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& UNUSED(Gc)) const
+  Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& UNUSED(Gc)) const override
   {
     Array<double, 2> res(2, 2);
     res = 1, 0, 0, 1;
     return res;
   }
-  virtual Array<double, 1> parameter() const
+  Array<double, 1> parameter() const override
   {
     Array<double, 1> res(2);
     res = pl, ps;
     return res;
   }
-  virtual void parameter(const Array<double, 1>& P)
+  void parameter(const Array<double, 1>& P) override
   {
     pl = P(0);
     ps = P(1);
@@ -183,13 +183,13 @@ BOOST_AUTO_TEST_CASE(defaults)
   BOOST_CHECK(sub->image_ground_connection(0) == igc[1]);
   // The base class has no images
   struct Empty : public IgcCollection {
-    virtual boost::shared_ptr<ImageGroundConnection>
-    image_ground_connection(int) const
+    boost::shared_ptr<ImageGroundConnection>
+    image_ground_connection(int) const override
     {
       throw Exception("none");
     }
-    virtual boost::shared_ptr<IgcCollection>
-    subset(const std::vector<int>&) const
+    boost::shared_ptr<IgcCollection>
+    subset(const std::vector<int>&) const override
     {
       throw Exception("none");
     }

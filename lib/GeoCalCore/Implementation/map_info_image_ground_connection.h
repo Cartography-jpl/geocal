@@ -46,11 +46,10 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~MapInfoImageGroundConnection() {}
+  ~MapInfoImageGroundConnection() override = default;
 
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override
   {
     throw Exception(
         "Look vector isn't defined for a MapInfoImageGroundConnection");
@@ -60,8 +59,8 @@ public:
   /// Return ground coordinate that goes with a particular image coordinate.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     if(image())
       return image()->ground_coordinate(Ic, D);
@@ -72,15 +71,15 @@ public:
   /// Return image coordinate that goes with a particular GroundCoordinate.
   //-----------------------------------------------------------------------
 
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     if(image())
       return image()->coordinate(Gc);
     return image_multi_band()->raster_image(0).coordinate(Gc);
   }
 
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_cf(const CartesianFixed& Gc) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_cf(const CartesianFixed& Gc) const override
   {
     ImageCoordinate ic0 = image_coordinate(Gc);
     boost::shared_ptr<CartesianFixed> gc2 = Gc.convert_to_cf();
@@ -100,7 +99,7 @@ public:
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "MapInfoImageGroundConnection\n";
     if(image())

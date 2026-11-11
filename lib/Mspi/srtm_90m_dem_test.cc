@@ -41,8 +41,8 @@ BOOST_AUTO_TEST_CASE(srtm_90m_dem_vs_gdaldem_unit_test_data)
                            {34.001, -119.999},
                            {34.5, -119.99},
                            {34.99, -119.5}};
-  for(int i = 0; i < 5; ++i) {
-    Geodetic g(pts[i][0], pts[i][1]);
+  for(auto pt : pts) {
+    Geodetic g(pt[0], pt[1]);
     BOOST_CHECK_CLOSE(d.height_reference_surface(g),
                       dGdal.height_reference_surface(g), 1e-6);
   }

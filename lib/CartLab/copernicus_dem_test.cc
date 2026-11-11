@@ -1,6 +1,6 @@
 #include "unit_test_support.h"
 #include "copernicus_dem.h"
-#include <stdlib.h>
+#include <cstdlib>
 #include <boost/filesystem.hpp>
 using namespace GeoCal;
 

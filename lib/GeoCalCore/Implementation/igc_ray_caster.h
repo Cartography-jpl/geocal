@@ -89,26 +89,26 @@ public:
                double Resolution = 100, double Max_height = 10e3,
                int Start_sample = 0, int Number_sample = -1,
                bool Include_path_distance = false);
-  virtual ~IgcRayCaster() {}
-  virtual int start_position() const { return start_position_; }
-  virtual int number_position() const { return npos_; }
-  virtual bool last_position() const
+  ~IgcRayCaster() override = default;
+  int start_position() const override { return start_position_; }
+  int number_position() const override { return npos_; }
+  bool last_position() const override
   {
     return ind == npos_ - number_line_framelet_;
   }
-  virtual int current_position() const
+  int current_position() const override
   {
     if(is_forward)
       return start_position_ + ind;
     else
       return start_position_ + npos_ - number_line_framelet_ - ind;
   }
-  virtual blitz::Array<double, 6> next_position();
-  virtual void print(std::ostream& Os) const { Os << "IgcRayCaster\n"; }
+  blitz::Array<double, 6> next_position() override;
+  void print(std::ostream& Os) const override { Os << "IgcRayCaster\n"; }
   int start_sample() const { return start_sample_; }
   int number_line_framelet() const { return number_line_framelet_; }
   int number_sample() const { return number_sample_; }
-  virtual int shape(int I) const
+  int shape(int I) const override
   {
     range_check(I, 0, 6);
     return result_cache.extent(I);
@@ -175,7 +175,7 @@ public:
   }
 
 protected:
-  IgcRayCaster() {}
+  IgcRayCaster() = default;
 private:
   boost::shared_ptr<ImageGroundConnection> igc;
   int start_position_, npos_, ind, nintegration_step, nsub_line, nsub_sample,

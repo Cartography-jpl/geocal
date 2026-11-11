@@ -20,7 +20,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ArgusCamera() {}
+  ~ArgusCamera() override = default;
 
   //-----------------------------------------------------------------------
   /// Roll angle, in degrees.
@@ -40,10 +40,10 @@ public:
 
   double yaw() const { return yaw_; }
 
-  virtual FrameCoordinate frame_coordinate(const ScLookVector& Sl,
-                                           int Band) const;
+  FrameCoordinate frame_coordinate(const ScLookVector& Sl,
+                                   int Band) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   double roll_;  // Roll angle, in degrees.
   double pitch_; // Pitch angle, in degrees.

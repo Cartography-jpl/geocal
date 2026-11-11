@@ -14,17 +14,17 @@ public:
     : CalcRaster(Mi), dem(D)
   {
   }
-  virtual ~DemToRaster() {}
-  virtual void print(std::ostream& Os) const { Os << "DemToRaster\n"; }
+  ~DemToRaster() override = default;
+  void print(std::ostream& Os) const override { Os << "DemToRaster\n"; }
 protected:
-  virtual void calc(int Lstart, int Sstart) const
+  void calc(int Lstart, int Sstart) const override
   {
     for(int i = 0; i < data.rows(); ++i)
       for(int j = 0; j < data.cols(); ++j)
         data(i, j) = dem->height_reference_surface(
             *ground_coordinate(Lstart + i, Sstart + j));
   }
-  DemToRaster() {}
+  DemToRaster() = default;
 private:
   boost::shared_ptr<Dem> dem;
   GEOCAL_SERIALIZABLE();

@@ -49,7 +49,7 @@ class RasterImageTileIterator;
 
 class RasterImage : public Printable<RasterImage> {
 public:
-  virtual ~RasterImage() {}
+  ~RasterImage() override = default;
 
   //-----------------------------------------------------------------------
   /// This does a bilinear interpolation of the data for fractional
@@ -428,8 +428,8 @@ public:
   /// Create an empty array.
   //-----------------------------------------------------------------------
 
-  ArrayRasterImage() {}
-  virtual ~ArrayRasterImage() {}
+  ArrayRasterImage() = default;
+  ~ArrayRasterImage() override = default;
 
   //-----------------------------------------------------------------------
   /// Add to the array.

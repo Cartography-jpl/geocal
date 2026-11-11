@@ -8,37 +8,37 @@ BOOST_FIXTURE_TEST_SUITE(image_mask, GlobalFixture)
 
 class EmptyMask : public ImageMask {
 public:
-  EmptyMask() {}
-  virtual ~EmptyMask() {}
-  virtual bool mask(int Line, int Sample) const { return false; }
-  virtual bool area_any_masked(int Line, int Sample, int Number_line,
-                               int Number_sample) const
+  EmptyMask() = default;
+  ~EmptyMask() override = default;
+  bool mask(int Line, int Sample) const override { return false; }
+  bool area_any_masked(int Line, int Sample, int Number_line,
+                       int Number_sample) const override
   {
     return false;
   }
-  virtual void print(std::ostream& Os) const { Os << "Empty mask\n"; }
+  void print(std::ostream& Os) const override { Os << "Empty mask\n"; }
 };
 class AlwaysMask : public ImageMask {
 public:
-  AlwaysMask() {}
-  virtual ~AlwaysMask() {}
-  virtual bool mask(int Line, int Sample) const { return true; }
-  virtual bool area_any_masked(int Line, int Sample, int Number_line,
-                               int Number_sample) const
+  AlwaysMask() = default;
+  ~AlwaysMask() override = default;
+  bool mask(int Line, int Sample) const override { return true; }
+  bool area_any_masked(int Line, int Sample, int Number_line,
+                       int Number_sample) const override
   {
     return true;
   }
-  virtual void print(std::ostream& Os) const { Os << "Always mask\n"; }
+  void print(std::ostream& Os) const override { Os << "Always mask\n"; }
 };
 
 // Masks just the one pixel (5, 7)
 class PixelMask : public ImageMask {
 public:
-  virtual bool mask(int Line, int Sample) const
+  bool mask(int Line, int Sample) const override
   {
     return Line == 5 && Sample == 7;
   }
-  virtual void print(std::ostream& Os) const { Os << "Pixel mask\n"; }
+  void print(std::ostream& Os) const override { Os << "Pixel mask\n"; }
 };
 
 BOOST_AUTO_TEST_CASE(offset_image_mask)

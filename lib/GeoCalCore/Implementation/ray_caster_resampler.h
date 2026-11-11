@@ -36,7 +36,7 @@ class RayCasterResampler : public Printable<RayCasterResampler> {
 public:
   RayCasterResampler(const boost::shared_ptr<RayCaster>& Ray_caster,
                      const boost::shared_ptr<MapInfo>& Map_info);
-  virtual ~RayCasterResampler() {}
+  ~RayCasterResampler() override = default;
   void ray_cast_step(blitz::Array<int, 6> Ray_cast_res);
   void final_rad_step(const RasterImage& Input_img,
                       blitz::Array<int, 6> Ray_cast_res,
@@ -52,7 +52,7 @@ public:
 private:
   boost::shared_ptr<RayCaster> ray_caster_;
   boost::shared_ptr<MapInfo> mi_;
-  RayCasterResampler() {}
+  RayCasterResampler() = default;
   GEOCAL_SERIALIZABLE();
 };
 

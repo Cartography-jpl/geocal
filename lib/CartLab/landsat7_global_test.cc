@@ -103,10 +103,9 @@ BOOST_AUTO_TEST_CASE(synthetic_data)
   // Interpolated values inside the first tile
   const double pts[][2] = {
       {45 - 1.5 / n, -79.9}, {45 - 2.5 / n, -77.123}, {45 - 2.5 / n, -75.2}};
-  for(int i = 0; i < 3; ++i)
-    BOOST_CHECK_CLOSE(
-        f.interpolate(f.coordinate(Geodetic(pts[i][0], pts[i][1]))),
-        l7_value(pts[i][0], pts[i][1]), 1e-8);
+  for(auto pt : pts)
+    BOOST_CHECK_CLOSE(f.interpolate(f.coordinate(Geodetic(pt[0], pt[1]))),
+                      l7_value(pt[0], pt[1]), 1e-8);
 }
 
 BOOST_AUTO_TEST_CASE(synthetic_cross_longitude_boundary)

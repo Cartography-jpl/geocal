@@ -39,9 +39,9 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~DemTiledFile() {}
+  ~DemTiledFile() override = default;
 
-  virtual double elevation(int Y_index, int X_index) const;
+  double elevation(int Y_index, int X_index) const override;
   unsigned int number_tile() const { return data_->number_tile(); }
   int number_line_per_tile() const { return (int)data_->tile_size()[0]; }
   int number_sample_per_tile() const { return (int)data_->tile_size()[1]; }
@@ -53,7 +53,7 @@ protected:
   /// finishing their constructor.
   //-----------------------------------------------------------------------
 
-  DemTiledFile() {}
+  DemTiledFile() = default;
 
   //-----------------------------------------------------------------------
   /// Initialize data.

@@ -158,7 +158,7 @@ void IbisFile::close()
 #ifdef HAVE_VICAR_RTL
   flush();
   if(ibis_fh_ != -1) {
-    int status = IBISFileClose(ibis_fh_, NULL);
+    int status = IBISFileClose(ibis_fh_, nullptr);
     if(status != 1) {
       VicarException e(status);
       e << "Call to IBISFileClose failed for unit " << unit() << " file name "
@@ -347,7 +347,7 @@ void IbisFile::flush()
     i->flush();
   }
   if(ibis_fh_ != -1) {
-    int status = IBISFileClose(ibis_fh_, NULL);
+    int status = IBISFileClose(ibis_fh_, nullptr);
     if(status != 1) {
       VicarException e(status);
       e << "Call to IBISFileClose failed for unit " << unit() << " file name "

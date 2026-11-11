@@ -34,7 +34,7 @@ public:
   /// Clear cache if camera changes.
   //-----------------------------------------------------------------------
 
-  virtual void notify_update(const Camera& Observed_object)
+  void notify_update(const Camera& Observed_object) override
   {
     sc_look_vector_cache.resize(boost::extents[0][0][0][0]);
   }
@@ -43,10 +43,9 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~IpiImageGroundConnection() {}
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const
+  ~IpiImageGroundConnection() override = default;
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override
   {
     // We don't include refraction here. Not sure if this is important
     // or not, we may need to revisit this
@@ -57,18 +56,18 @@ public:
         t, ipi_->camera()->sc_look_vector(f, ipi_->band()));
     P = ipi_->orbit()->position_cf(t);
   }
-  virtual blitz::Array<double, 7>
+  blitz::Array<double, 7>
   cf_look_vector_arr(int ln_start, int smp_start, int nline, int nsamp,
                      int nsubpixel_line = 1, int nsubpixel_sample = 1,
-                     int nintegration_step = 1) const;
-  virtual blitz::Array<double, 1>
+                     int nintegration_step = 1) const override;
+  blitz::Array<double, 1>
   collinearity_residual(const GroundCoordinate& Gc,
-                        const ImageCoordinate& Ic_actual) const;
-  virtual blitz::Array<double, 2>
-  collinearity_residual_jacobian(const GroundCoordinate& Gc,
-                                 const ImageCoordinate& Ic_actual) const;
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+                        const ImageCoordinate& Ic_actual) const override;
+  blitz::Array<double, 2> collinearity_residual_jacobian(
+      const GroundCoordinate& Gc,
+      const ImageCoordinate& Ic_actual) const override;
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     Time t;
     FrameCoordinate f;
@@ -79,8 +78,9 @@ public:
         *ipi_->camera(), f, D, res, ipi_->band(), max_h, ipi_->refraction(),
         ipi_->velocity_aberration());
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override
   {
     Time t;
     FrameCoordinate f;
@@ -93,7 +93,7 @@ public:
             *ipi_->camera(), f, ipi_->band(), H, ipi_->refraction(),
             ipi_->velocity_aberration());
   }
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     ImageCoordinate result;
     bool success;
@@ -102,21 +102,21 @@ public:
       throw ImageGroundConnectionFailed();
     return result;
   }
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& Gc) const;
-  virtual void image_coordinate_with_status(const GroundCoordinate& Gc,
-                                            ImageCoordinate& Res,
-                                            bool& Success) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& Gc) const override;
+  void image_coordinate_with_status(const GroundCoordinate& Gc,
+                                    ImageCoordinate& Res,
+                                    bool& Success) const override
   {
     ipi_->image_coordinate_extended(Gc, Res, Success);
   }
-  virtual void image_coordinate_extended(const GroundCoordinate& Gc,
-                                         ImageCoordinate& Res,
-                                         bool& Success) const
+  void image_coordinate_extended(const GroundCoordinate& Gc,
+                                 ImageCoordinate& Res,
+                                 bool& Success) const override
   {
     ipi_->image_coordinate_extended(Gc, Res, Success);
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     OstreamPad opad(Os, "    ");
     Os << "IpiImageGroundConnection" << "\n"
@@ -177,23 +177,25 @@ public:
 
   double resolution() const { return res; }
 
-  virtual void footprint_resolution(int Line, int Sample,
-                                    double& Line_resolution_meter,
-                                    double& Sample_resolution_meter) const;
+  void footprint_resolution(int Line, int Sample, double& Line_resolution_meter,
+                            double& Sample_resolution_meter) const override;
 
   //-----------------------------------------------------------------------
   /// Maximum height we look through Dem at.
   //-----------------------------------------------------------------------
 
   double maximum_height() const { return max_h; }
-  virtual int number_line() const { return ipi_->time_table()->max_line() + 1; }
-  virtual int number_sample() const
+  int number_line() const override
+  {
+    return ipi_->time_table()->max_line() + 1;
+  }
+  int number_sample() const override
   {
     return ipi_->camera()->number_sample(ipi_->band());
   }
 
-  virtual bool has_time() const { return true; }
-  virtual Time pixel_time(const ImageCoordinate& Ic) const
+  bool has_time() const override { return true; }
+  Time pixel_time(const ImageCoordinate& Ic) const override
   {
     Time result;
     FrameCoordinate fc;
@@ -201,7 +203,7 @@ public:
     return result;
   }
 protected:
-  IpiImageGroundConnection() {}
+  IpiImageGroundConnection() = default;
   void initialize(const boost::shared_ptr<Ipi>& I,
                   const boost::shared_ptr<Dem>& D,
                   const boost::shared_ptr<RasterImage>& Img,

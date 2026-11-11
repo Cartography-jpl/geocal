@@ -33,13 +33,13 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GdalDem() {}
+  ~GdalDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     OstreamPad opad(Os, "    ");
     Os << "GDAL Dem:\n"
@@ -57,7 +57,7 @@ public:
 protected:
   // Needs to be protected to derived classes can use serialization
   // with this.
-  GdalDem() {}
+  GdalDem() = default;
 private:
   std::string fname;
   int band_id_;

@@ -31,8 +31,8 @@ public:
       int Number_integration_step = 1, double Raycast_resolution = -1,
       double Max_height = 10e3, int Number_tile_line = -1,
       int Number_tile_sample = -1, double Fill_value = 0.0);
-  virtual ~IgcSimulatedRayCaster() {}
-  virtual void print(std::ostream& Os) const;
+  ~IgcSimulatedRayCaster() override = default;
+  void print(std::ostream& Os) const override;
   const boost::shared_ptr<ImageGroundConnection>& igc() const { return igc_; }
   int number_integration_step() const { return number_integration_step_; }
   double fill_value() const { return fill_value_; }
@@ -43,8 +43,8 @@ public:
     return img_;
   }
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  IgcSimulatedRayCaster() {}
+  void calc(int Lstart, int Sstart) const override;
+  IgcSimulatedRayCaster() = default;
 private:
   boost::shared_ptr<ImageGroundConnection> igc_;
   int number_integration_step_;

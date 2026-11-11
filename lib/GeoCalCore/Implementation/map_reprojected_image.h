@@ -41,19 +41,19 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~MapReprojectedImage() {}
+  ~MapReprojectedImage() override = default;
 
-  virtual int unchecked_read(int Line, int Sample) const
+  int unchecked_read(int Line, int Sample) const override
   {
     return (int)unchecked_read_double(Line, Sample);
   }
-  virtual double unchecked_read_double(int Line, int Sample) const;
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const;
-  virtual void unchecked_write(int Line, int Sample, int Val);
-  virtual void unchecked_write(int Line, int Sample, double Val);
+  double unchecked_read_double(int Line, int Sample) const override;
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override;
+  void unchecked_write(int Line, int Sample, int Val) override;
+  void unchecked_write(int Line, int Sample, double Val) override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   boost::shared_ptr<RasterImage> raw_image_ptr() const { return img; }
 private:
   boost::shared_ptr<RasterImage> img;

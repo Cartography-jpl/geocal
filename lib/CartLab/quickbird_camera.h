@@ -31,9 +31,9 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~QuickBirdCamera() {}
+  ~QuickBirdCamera() override = default;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
 };

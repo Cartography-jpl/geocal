@@ -17,7 +17,7 @@ class Fftw2dForward : public Printable<Fftw2dForward>,
                       public boost::noncopyable {
 public:
   Fftw2dForward(int Nrow, int Ncol);
-  virtual ~Fftw2dForward();
+  ~Fftw2dForward() override;
 
   //-----------------------------------------------------------------------
   /// Input data. This array should not be resized, or the underlying
@@ -63,7 +63,7 @@ class Fftw2dBackward : public Printable<Fftw2dBackward>,
                        public boost::noncopyable {
 public:
   Fftw2dBackward(int Nrow, int Ncol);
-  virtual ~Fftw2dBackward();
+  ~Fftw2dBackward() override;
 
   //-----------------------------------------------------------------------
   /// Input data. This array should not be resized, or the underlying

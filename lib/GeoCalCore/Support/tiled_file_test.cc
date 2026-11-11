@@ -19,19 +19,19 @@ public:
     : TiledFile<int, 3>(File_size, Tile_size, Number_tile), data(File_size)
   {
   }
-  virtual ~TestClass() {}
-  virtual void read_tile(const boost::array<index, 3>& Min_index,
-                         const boost::array<index, 3>& Max_index,
-                         int* Res) const
+  ~TestClass() override = default;
+  void read_tile(const boost::array<index, 3>& Min_index,
+                 const boost::array<index, 3>& Max_index,
+                 int* Res) const override
   {
     for(index i1 = Min_index[0]; i1 < Max_index[0]; ++i1)
       for(index i2 = Min_index[1]; i2 < Max_index[1]; ++i2)
         for(index i3 = Min_index[2]; i3 < Max_index[2]; ++i3, ++Res)
           *Res = data[i1][i2][i3];
   }
-  virtual void write_tile(const boost::array<index, 3>& Min_index,
-                          const boost::array<index, 3>& Max_index,
-                          const int* V) const
+  void write_tile(const boost::array<index, 3>& Min_index,
+                  const boost::array<index, 3>& Max_index,
+                  const int* V) const override
   {
     for(index i1 = Min_index[0]; i1 < Max_index[0]; ++i1)
       for(index i2 = Min_index[1]; i2 < Max_index[1]; ++i2)
@@ -113,18 +113,18 @@ public:
       for(index j = 0; j < File_size[1]; ++j)
         data[i][j] = 100 * i + j;
   }
-  virtual ~TestClass2() {}
+  ~TestClass2() override = default;
   void clear() const { clear_tile(); }
-  virtual void read_tile(const arr2& Min_index, const arr2& Max_index,
-                         int* Res) const
+  void read_tile(const arr2& Min_index, const arr2& Max_index,
+                 int* Res) const override
   {
     ++nread;
     for(index i = Min_index[0]; i < Max_index[0]; ++i)
       for(index j = Min_index[1]; j < Max_index[1]; ++j, ++Res)
         *Res = data[i][j];
   }
-  virtual void write_tile(const arr2& Min_index, const arr2& Max_index,
-                          const int* V) const
+  void write_tile(const arr2& Min_index, const arr2& Max_index,
+                  const int* V) const override
   {
     ++nwrite;
     for(index i = Min_index[0]; i < Max_index[0]; ++i)

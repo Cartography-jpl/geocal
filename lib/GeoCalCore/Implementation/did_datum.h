@@ -12,23 +12,23 @@ namespace GeoCal {
 class DidDatum : public Datum {
 public:
   DidDatum(const std::string& Fname);
-  virtual double undulation(const GroundCoordinate& Gc) const;
-  virtual double undulation(const Geodetic& Gc) const;
+  double undulation(const GroundCoordinate& Gc) const override;
+  double undulation(const Geodetic& Gc) const override;
 
   //-----------------------------------------------------------------------
   /// Destructor
   //-----------------------------------------------------------------------
 
-  virtual ~DidDatum() {}
+  ~DidDatum() override = default;
   //-----------------------------------------------------------------------
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const { Os << "DID Datum\n"; }
+  void print(std::ostream& Os) const override { Os << "DID Datum\n"; }
 
   const std::string& file_name() const { return msl_->file_name(); }
 protected:
-  DidDatum() {}
+  DidDatum() = default;
 private:
   void initialize(const std::string& Fname);
   MapInfo mi_; ///< MapInfo describing how data is

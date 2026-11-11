@@ -34,18 +34,18 @@ public:
       kappa_(Kappa.copy()), kappa_inverse_(Kappa_inverse)
   {
   }
-  virtual ~CameraRationalPolyomial() {}
-  virtual void print(std::ostream& Os) const;
+  ~CameraRationalPolyomial() override = default;
+  void print(std::ostream& Os) const override;
   void dcs_to_focal_plane(int Band, const boost::math::quaternion<double>& Dcs,
-                          double& Xfp, double& Yfp) const;
+                          double& Xfp, double& Yfp) const override;
   void dcs_to_focal_plane(
       int Band, const boost::math::quaternion<AutoDerivative<double>>& Dcs,
-      AutoDerivative<double>& Xfp, AutoDerivative<double>& Yfp) const;
-  virtual boost::math::quaternion<double>
-  focal_plane_to_dcs(int Band, double Xfp, double Yfp) const;
-  virtual boost::math::quaternion<AutoDerivative<double>>
+      AutoDerivative<double>& Xfp, AutoDerivative<double>& Yfp) const override;
+  boost::math::quaternion<double> focal_plane_to_dcs(int Band, double Xfp,
+                                                     double Yfp) const override;
+  boost::math::quaternion<AutoDerivative<double>>
   focal_plane_to_dcs(int Band, const AutoDerivative<double>& Xfp,
-                     const AutoDerivative<double>& Yfp) const;
+                     const AutoDerivative<double>& Yfp) const override;
 
   //-----------------------------------------------------------------------
   /// Kappa, used to describe nonlinearity.
@@ -68,7 +68,7 @@ public:
   blitz::Array<double, 1> construct_chi_matrix(const blitz::Array<double, 1>& X,
                                                int ord) const;
 protected:
-  CameraRationalPolyomial() {}
+  CameraRationalPolyomial() = default;
 private:
   blitz::Array<double, 2> kappa_, kappa_inverse_;
   GEOCAL_SERIALIZABLE();

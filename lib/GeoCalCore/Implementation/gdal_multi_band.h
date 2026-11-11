@@ -30,7 +30,7 @@ public:
                 int Number_line, int Number_sample, int Number_band, int Dt,
                 const std::string& Options = "", int Number_tile = 4,
                 int Tile_number_line = -1, int Tile_number_sample = -1);
-  virtual ~GdalMultiBand() {}
+  ~GdalMultiBand() override = default;
   void set_rpc(const Rpc& R) { gdal_rpc(*gd, R); }
   void set_map_info(const MapInfo& M) { gdal_map_info(*gd, M); }
   static void save(const std::string& Oname, const std::string& Driver,
@@ -52,7 +52,7 @@ public:
   //-----------------------------------------------------------------------
 
   const boost::shared_ptr<GDALDataset>& data_set() const { return gd; }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
 private:
   boost::shared_ptr<GDALDataset> gd;

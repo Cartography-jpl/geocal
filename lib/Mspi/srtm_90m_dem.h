@@ -19,9 +19,9 @@ public:
   Srtm90mData(const std::string& Dir, bool No_coverage_is_error = true,
               int Number_line_per_tile = -1, int Number_sample_per_tile = -1,
               int Number_tile_each_file = 4, int Number_file = 4);
-  virtual ~Srtm90mData() {}
+  ~Srtm90mData() override = default;
 private:
-  Srtm90mData() {}
+  Srtm90mData() = default;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -32,15 +32,15 @@ class Srtm90mDem : public DemMapInfo {
 public:
   Srtm90mDem(const std::string& Dir, bool Outside_dem_is_error = true,
              const boost::shared_ptr<Datum>& D = boost::shared_ptr<Datum>());
-  virtual ~Srtm90mDem() {}
+  ~Srtm90mDem() override = default;
 
-  virtual void change_to_geodetic360()
+  void change_to_geodetic360() override
   {
     f->change_to_geodetic360();
     map_info_ = f->map_info();
   }
 
-  virtual void change_to_geodetic()
+  void change_to_geodetic() override
   {
     f->change_to_geodetic();
     map_info_ = f->map_info();
@@ -52,7 +52,7 @@ public:
 
   const std::string& directory_base() const { return f->directory_base(); }
 
-  virtual double distance_to_surface(const GroundCoordinate& Gp) const
+  double distance_to_surface(const GroundCoordinate& Gp) const override
   {
     // Faster to covert Gp to Geodetic and use in both undulation and
     // file lookup.
@@ -60,7 +60,7 @@ public:
     return g.height_reference_surface() -
            DemMapInfo::height_reference_surface(g);
   }
-  virtual double height_reference_surface(const GroundCoordinate& Gp) const
+  double height_reference_surface(const GroundCoordinate& Gp) const override
   {
     // Faster to covert Gp to Geodetic and use in both undulation and
     // file lookup.
@@ -80,19 +80,19 @@ public:
 
   void reset_number_file_read() { f->reset_number_file_read(); }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 protected:
   //-----------------------------------------------------------------------
   /// Return height in meters relative to datum().
   //-----------------------------------------------------------------------
 
-  virtual double elevation(int Y_index, int X_index) const
+  double elevation(int Y_index, int X_index) const override
   {
     return f->unchecked_read(Y_index, X_index);
   }
 private:
   boost::shared_ptr<Srtm90mData> f;
-  Srtm90mDem() {}
+  Srtm90mDem() = default;
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

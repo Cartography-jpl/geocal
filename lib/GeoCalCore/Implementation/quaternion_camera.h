@@ -107,20 +107,20 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~QuaternionCamera() {}
+  ~QuaternionCamera() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of bands in camera. We don't treat the bands separately (at
   /// least for now), so this is set to 1.
   //-----------------------------------------------------------------------
 
-  virtual int number_band() const { return nband_; }
+  int number_band() const override { return nband_; }
 
   //-----------------------------------------------------------------------
   /// Number of lines in camera for given band.
   //-----------------------------------------------------------------------
 
-  virtual int number_line(int Band) const
+  int number_line(int Band) const override
   {
     range_check(Band, 0, number_band());
     return nline_;
@@ -130,7 +130,7 @@ public:
   /// Number of samples in camera for given band.
   //-----------------------------------------------------------------------
 
-  virtual int number_sample(int Band) const
+  int number_sample(int Band) const override
   {
     range_check(Band, 0, number_band());
     return nsamp_;
@@ -487,11 +487,11 @@ public:
     notify_update();
   }
 
-  virtual FrameCoordinate frame_coordinate(const ScLookVector& Sl,
-                                           int Band) const;
-  virtual FrameCoordinateWithDerivative
+  FrameCoordinate frame_coordinate(const ScLookVector& Sl,
+                                   int Band) const override;
+  FrameCoordinateWithDerivative
   frame_coordinate_with_derivative(const ScLookVectorWithDerivative& Sl,
-                                   int Band) const;
+                                   int Band) const override;
   virtual FrameCoordinate focal_plane_to_fc(int Band, double Xfp,
                                             double Yfp) const;
   virtual FrameCoordinateWithDerivative
@@ -526,28 +526,29 @@ public:
   virtual DcsLookVectorWithDerivative
   dcs_look_vector(const FrameCoordinateWithDerivative& F, int Band) const;
   using Camera::sc_look_vector;
-  virtual ScLookVector sc_look_vector(const FrameCoordinate& F, int Band) const;
-  virtual ScLookVectorWithDerivative
+  ScLookVector sc_look_vector(const FrameCoordinate& F,
+                              int Band) const override;
+  ScLookVectorWithDerivative
   sc_look_vector_with_derivative(const FrameCoordinateWithDerivative& F,
-                                 int Band) const;
+                                 int Band) const override;
   virtual ScLookVector sc_look_vector(const DcsLookVector& Dlv) const
   {
     return ScLookVector(frame_to_sc() * Dlv.look_quaternion() *
                         conj(frame_to_sc()));
   }
-  virtual void print(std::ostream& Os) const;
-  virtual blitz::Array<double, 1> parameter() const;
-  virtual void parameter(const blitz::Array<double, 1>& Parm);
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
+  void print(std::ostream& Os) const override;
+  blitz::Array<double, 1> parameter() const override;
+  void parameter(const blitz::Array<double, 1>& Parm) override;
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
 
   //-----------------------------------------------------------------------
   /// Return the parameter subset mask, where "true" means include the
   /// parameter and "false" means don't.
   //-----------------------------------------------------------------------
 
-  virtual blitz::Array<bool, 1> parameter_mask() const
+  blitz::Array<bool, 1> parameter_mask() const override
   {
     return parameter_mask_;
   }
@@ -641,7 +642,7 @@ protected:
   // about frame_to_sc_, you need to fill in *both* frame_to_sc_ and
   // frame_to_sc_nd_.
   //-----------------------------------------------------------------------
-  QuaternionCamera() {}
+  QuaternionCamera() = default;
   AutoDerivative<double> focal_length_;
   // Focal length, in mm.
   int nband_;                           // Number of bands in camera.

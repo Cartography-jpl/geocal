@@ -41,11 +41,11 @@ public:
                            const boost::shared_ptr<ImageGroundConnection>& Igc2,
                            const boost::shared_ptr<RasterImage>& Surface_image2,
                            const boost::shared_ptr<ImageMatcher>& Matcher);
-  virtual ~SurfaceImageToImageMatch() {}
-  virtual void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
-                     double& Line_sigma, double& Sample_sigma, bool& Success,
-                     int* Diagnostic = 0) const;
-  virtual void print(std::ostream& Os) const
+  ~SurfaceImageToImageMatch() override = default;
+  void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
+             double& Line_sigma, double& Sample_sigma, bool& Success,
+             int* Diagnostic = nullptr) const override;
+  void print(std::ostream& Os) const override
   {
     Os << "SurfaceImageToImageMatch\n";
   }
@@ -53,7 +53,7 @@ public:
   void match_surf(const GroundCoordinate& Gc, ImageCoordinate& Ic1,
                   ImageCoordinate& Ic2, double& Line_sigma,
                   double& Sample_sigma, bool& Success,
-                  int* Diagnostic = 0) const;
+                  int* Diagnostic = nullptr) const;
 
   //-----------------------------------------------------------------------
   /// ImageGroundConnection for image 1.
@@ -108,7 +108,7 @@ private:
   // How many image pixels go into a surface pixel. Used to scale line
   // and sample sigma in image matcher.
   double pix_fact;
-  SurfaceImageToImageMatch() {}
+  SurfaceImageToImageMatch() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

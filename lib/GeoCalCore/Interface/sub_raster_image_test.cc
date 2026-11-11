@@ -74,9 +74,9 @@ public:
   RpcMemoryImage(const MapInfo& Mi, const Rpc& R) : MemoryRasterImage(Mi), r(R)
   {
   }
-  virtual ~RpcMemoryImage() {}
-  virtual bool has_rpc() const { return true; }
-  virtual Rpc rpc() const { return r; }
+  ~RpcMemoryImage() override = default;
+  bool has_rpc() const override { return true; }
+  Rpc rpc() const override { return r; }
 private:
   Rpc r;
 };

@@ -20,9 +20,9 @@ public:
           Number_tile, No_coverage_is_error, Fill)
   {
   }
-  virtual ~TestMultifile() {}
+  ~TestMultifile() override = default;
 protected:
-  virtual RasterMultifileTile get_file(int Line, int Sample) const
+  RasterMultifileTile get_file(int Line, int Sample) const override
   {
     int tl = Line / 4, ts = Sample / 4;
     if(tl == 1 && ts == 1)

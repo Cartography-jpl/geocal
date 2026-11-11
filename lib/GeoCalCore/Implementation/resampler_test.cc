@@ -222,7 +222,7 @@ public:
     return blitz::count(Res != Fill_value);
   }
   // Restore the ThreadPool after the test.
-  ~ResamplerFixture()
+  ~ResamplerFixture() override
   {
     ThreadPool::thread_pool().number_thread(ThreadPool::default_number_thread);
   }

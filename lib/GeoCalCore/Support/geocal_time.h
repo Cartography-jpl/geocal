@@ -279,7 +279,7 @@ class TimeWithDerivative
     private boost::less_than_comparable<TimeWithDerivative> {
 public:
   TimeWithDerivative(const Time& T) { time_pgs_ = T.pgs(); }
-  TimeWithDerivative() {}
+  TimeWithDerivative() = default;
 
   //-----------------------------------------------------------------------
   /// Give GPS week number. Note that older GPS units roll over at 1024

@@ -24,12 +24,12 @@ public:
       u_corr_(U_corr)
   {
   }
-  virtual ~OrbitPiecewiseCorrection() {}
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
-  virtual blitz::Array<bool, 1> parameter_mask() const;
-  virtual void print(std::ostream& Os) const;
+  ~OrbitPiecewiseCorrection() override = default;
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
+  blitz::Array<bool, 1> parameter_mask() const override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Correction in local east direction.
@@ -49,23 +49,23 @@ public:
 
   const boost::shared_ptr<PiecewiseLinear>& u_corr() const { return u_corr_; }
 
-  virtual boost::array<AutoDerivative<double>, 3>
+  boost::array<AutoDerivative<double>, 3>
   pcorr_with_derivative(const TimeWithDerivative& Tm,
-                        const CartesianFixed& Pos_uncorr) const;
-  virtual boost::array<double, 3> pcorr(const Time& Tm,
-                                        const CartesianFixed& Pos_uncorr) const;
-  virtual boost::math::quaternion<AutoDerivative<double>>
-  acorr_with_derivative(const TimeWithDerivative& T) const
+                        const CartesianFixed& Pos_uncorr) const override;
+  boost::array<double, 3>
+  pcorr(const Time& Tm, const CartesianFixed& Pos_uncorr) const override;
+  boost::math::quaternion<AutoDerivative<double>>
+  acorr_with_derivative(const TimeWithDerivative& T) const override
   {
     return boost::math::quaternion<AutoDerivative<double>>(1, 0, 0, 0);
   }
-  virtual boost::math::quaternion<double> acorr(const Time& T) const
+  boost::math::quaternion<double> acorr(const Time& T) const override
   {
     return boost::math::quaternion<double>(1, 0, 0, 0);
   }
-  OrbitPiecewiseCorrection() {}
+  OrbitPiecewiseCorrection() = default;
 protected:
-  virtual void notify_update() { notify_update_do(*this); }
+  void notify_update() override { notify_update_do(*this); }
 private:
   boost::shared_ptr<PiecewiseLinear> e_corr_, n_corr_, u_corr_;
   GEOCAL_SERIALIZABLE();

@@ -11,7 +11,7 @@ class RasterImageMultiBandVariable;
 
 class RasterImageMultiBand : public Printable<RasterImageMultiBand> {
 public:
-  virtual ~RasterImageMultiBand() {}
+  ~RasterImageMultiBand() override = default;
 
   //-----------------------------------------------------------------------
   /// Return number of bands.

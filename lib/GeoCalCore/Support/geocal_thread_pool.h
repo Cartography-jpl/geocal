@@ -34,7 +34,7 @@ namespace GeoCal {
 
 class ThreadPool : public Printable<ThreadPool> {
 public:
-  virtual ~ThreadPool() {}
+  ~ThreadPool() override = default;
   inline static const int default_number_thread = 10;
   static ThreadPool& thread_pool();
 

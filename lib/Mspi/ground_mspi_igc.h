@@ -22,7 +22,7 @@ public:
                 double Start_elevation_angle, double Rotation_rate,
                 const std::vector<Time>& Time_tag,
                 const boost::shared_ptr<QuaternionCamera>& Cam, int Band);
-  virtual ~GroundMspiIgc() {}
+  ~GroundMspiIgc() override = default;
   DcsLookVector solar_look(int Line_number) const;
   DcsLookVector normal_look(int Line_number) const;
   DcsLookVector pixel_look(int Sample_number) const;
@@ -47,7 +47,7 @@ private:
   // that a general camera can't.
   boost::shared_ptr<QuaternionCamera> mspi_cam;
 
-  GroundMspiIgc() {}
+  GroundMspiIgc() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

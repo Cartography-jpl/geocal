@@ -12,7 +12,7 @@ class IbisFile;
 class IbisColumnBase : public boost::noncopyable,
                        public Printable<IbisColumnBase> {
 public:
-  virtual ~IbisColumnBase() {}
+  ~IbisColumnBase() override = default;
 
   //-----------------------------------------------------------------------
   /// Flush data to disk.
@@ -69,10 +69,10 @@ protected:
 
 template<class T> class IbisColumn : public IbisColumnBase {
 public:
-  virtual ~IbisColumn() {}
-  virtual void flush();
+  ~IbisColumn() override = default;
+  void flush() override;
   std::vector<T> data;
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   T data_get(int i) const { return data[i]; }
   void data_set(int i, const T& V) { data[i] = V; }
   int data_size() const { return (int)data.size(); }
@@ -128,7 +128,7 @@ public:
   IbisFile(const std::string& Fname, int Number_row,
            const std::vector<std::string>& Format,
            const std::string& Organization = "COLUMN");
-  virtual ~IbisFile();
+  ~IbisFile() override;
 
   //-----------------------------------------------------------------------
   /// Access type of file.
@@ -266,7 +266,7 @@ public:
                               int nrows);
   static int IBISColumnSetw(int ibis_id, char* name, void* value, int column);
 protected:
-  IbisFile() {}
+  IbisFile() = default;
 private:
   access_type access_;
   std::string fname_;
@@ -277,7 +277,8 @@ private:
   int ncol;
   std::vector<boost::shared_ptr<IbisColumnBase>> col;
   std::vector<data_type> col_type;
-  void unit_open(const char* Format = NULL, const char* Org = "COLUMN") const;
+  void unit_open(const char* Format = nullptr,
+                 const char* Org = "COLUMN") const;
   void read_metadata();
   void create_col();
   data_type read_column_data_type(int I) const;

@@ -20,12 +20,15 @@ public:
       raw_data_(Raw_data)
   {
   }
-  virtual ~ContextSqrtDecodeImage() {}
+  ~ContextSqrtDecodeImage() override = default;
   const boost::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
-  virtual void print(std::ostream& Os) const { Os << "ContextSqrtDecodeImage"; }
+  void print(std::ostream& Os) const override
+  {
+    Os << "ContextSqrtDecodeImage";
+  }
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  ContextSqrtDecodeImage() {}
+  void calc(int Lstart, int Sstart) const override;
+  ContextSqrtDecodeImage() = default;
 private:
   boost::shared_ptr<RasterImage> raw_data_;
   GEOCAL_SERIALIZABLE();

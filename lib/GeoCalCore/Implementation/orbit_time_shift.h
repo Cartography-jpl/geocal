@@ -21,16 +21,16 @@ class OrbitTimeShift : public Orbit {
 public:
   OrbitTimeShift(const boost::shared_ptr<Orbit> Orbit_original,
                  double Time_shift);
-  virtual ~OrbitTimeShift() {}
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const
+  ~OrbitTimeShift() override = default;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if
     // this becomes an issue.
     return orbit_data(T.value());
   }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// The original orbit
@@ -47,7 +47,7 @@ public:
 
   double time_shift() const { return time_shift_; }
 protected:
-  OrbitTimeShift() {}
+  OrbitTimeShift() = default;
 private:
   boost::shared_ptr<Orbit> orbit_original_;
   double time_shift_;

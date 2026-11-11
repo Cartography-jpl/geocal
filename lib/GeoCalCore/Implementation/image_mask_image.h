@@ -29,7 +29,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ImageMaskImage() {}
+  ~ImageMaskImage() override = default;
 
   //-----------------------------------------------------------------------
   /// Handling for data outside of image.
@@ -55,10 +55,10 @@ public:
   //-----------------------------------------------------------------------
 
   int masked_value() const { return maskv; }
-  virtual bool mask(int Line, int Sample) const;
-  virtual bool area_any_masked(int Line, int Sample, int Number_line,
-                               int Number_sample) const;
-  virtual void print(std::ostream& Os) const;
+  bool mask(int Line, int Sample) const override;
+  bool area_any_masked(int Line, int Sample, int Number_line,
+                       int Number_sample) const override;
+  void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<RasterImage> img; ///< Underlying image.
   int maskv;                          ///< Value that indicates

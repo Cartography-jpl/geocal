@@ -1,6 +1,6 @@
 #include "datum_geoid96.h"
 #include "geocal_serialize_support.h"
-#include <stdlib.h>
+#include <cstdlib>
 
 using namespace GeoCal;
 

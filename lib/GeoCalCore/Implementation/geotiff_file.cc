@@ -50,8 +50,8 @@ int32_t TIFFWriteEncodedStrip(TIFF*, uint32_t, void*, int32_t);
 
 void GeotiffFile::init()
 {
-  tif = 0;
-  gtif = 0;
+  tif = nullptr;
+  gtif = nullptr;
   tif = XTIFFOpen(fname_.c_str(), mode_.c_str());
   if(!tif) {
     Exception e;
@@ -311,7 +311,7 @@ void GeotiffFile::write_key()
 
 bool GeotiffFile::has_key(geokey_t K) const
 {
-  int size = GTIFKeyInfo(gtif, K, 0, 0);
+  int size = GTIFKeyInfo(gtif, K, nullptr, nullptr);
   return size > 0;
 }
 
@@ -347,7 +347,7 @@ template<> double GeotiffFile::get_key(geokey_t K) const
 
 template<> std::string GeotiffFile::get_key(geokey_t K) const
 {
-  int size = GTIFKeyInfo(gtif, K, 0, 0);
+  int size = GTIFKeyInfo(gtif, K, nullptr, nullptr);
   if(size == 0)
     throw Exception("Error getting geotiff key");
   std::vector<char> v(size);

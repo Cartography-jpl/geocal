@@ -58,13 +58,13 @@ public:
         Att_from_sc_to_ref_frame;
     init();
   }
-  virtual ~HdfOrbit() {}
+  ~HdfOrbit() override = default;
 
   //-----------------------------------------------------------------------
   /// Print to stream
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "HdfOrbit\n"
        << "  File name: " << file_name() << "\n"
@@ -86,7 +86,7 @@ public:
 
   const std::string& base_group() const { return bgroup; }
 protected:
-  HdfOrbit() {}
+  HdfOrbit() = default;
 private:
   // Separate out initialization to make serialization a little easier
   void init();

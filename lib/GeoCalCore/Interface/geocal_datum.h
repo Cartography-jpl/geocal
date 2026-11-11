@@ -16,7 +16,7 @@ public:
   /// Destructor
   //-----------------------------------------------------------------------
 
-  virtual ~Datum() {}
+  ~Datum() override = default;
 
   //-----------------------------------------------------------------------
   /// Undulation, which is the distance form mean sea level to the
@@ -63,7 +63,7 @@ public:
   /// Destructor
   //-----------------------------------------------------------------------
 
-  virtual ~SimpleDatum() {}
+  ~SimpleDatum() override = default;
 
   //-----------------------------------------------------------------------
   /// Fixed value that is returned by this class.
@@ -76,17 +76,17 @@ public:
   /// meters. This is always 0 for this class.
   //-----------------------------------------------------------------------
 
-  virtual double undulation(const GroundCoordinate& UNUSED(Gc)) const
+  double undulation(const GroundCoordinate& UNUSED(Gc)) const override
   {
     return u_;
   }
-  virtual double undulation(const Geodetic& UNUSED(Gc)) const { return u_; }
+  double undulation(const Geodetic& UNUSED(Gc)) const override { return u_; }
 
   //-----------------------------------------------------------------------
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Simple Datum, undulation " << u_ << "m \n";
   }

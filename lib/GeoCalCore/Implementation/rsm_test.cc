@@ -95,32 +95,32 @@ public:
     : h0(H0), lon0(Lon0), slope(Slope)
   {
   }
-  virtual double height_reference_surface(const GroundCoordinate& Gp) const
+  double height_reference_surface(const GroundCoordinate& Gp) const override
   {
     Geodetic g(Gp);
     return h0 + slope * (g.longitude() - lon0);
   }
-  virtual double distance_to_surface(const GroundCoordinate& Gp) const
+  double distance_to_surface(const GroundCoordinate& Gp) const override
   {
     return Gp.height_reference_surface() - height_reference_surface(Gp);
   }
-  virtual void height_range(const GroundCoordinate& Ulc,
-                            const GroundCoordinate& Lrc, double& Min_h,
-                            double& Max_h, double H_pad = 10.0) const
+  void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
+                    double& Min_h, double& Max_h,
+                    double H_pad = 10.0) const override
   {
     double a = height_reference_surface(Ulc);
     double b = height_reference_surface(Lrc);
     Min_h = std::min(a, b) - H_pad;
     Max_h = std::max(a, b) + H_pad;
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  surface_point(const GroundCoordinate& Gp) const
+  boost::shared_ptr<GroundCoordinate>
+  surface_point(const GroundCoordinate& Gp) const override
   {
     Geodetic g(Gp);
     return boost::make_shared<Geodetic>(g.latitude(), g.longitude(),
                                         height_reference_surface(g));
   }
-  virtual void print(std::ostream& Os) const { Os << "TiltedDem"; }
+  void print(std::ostream& Os) const override { Os << "TiltedDem"; }
 private:
   double h0, lon0, slope;
 };

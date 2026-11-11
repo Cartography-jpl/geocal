@@ -59,12 +59,12 @@ namespace {
 class RectMask : public ImageMask {
 public:
   RectMask(int L, int S, int Nl, int Ns) : l(L), s(S), nl(Nl), ns(Ns) {}
-  virtual ~RectMask() {}
-  virtual bool mask(int Line, int Sample) const
+  ~RectMask() override = default;
+  bool mask(int Line, int Sample) const override
   {
     return Line >= l && Line < l + nl && Sample >= s && Sample < s + ns;
   }
-  virtual void print(std::ostream& Os) const { Os << "RectMask"; }
+  void print(std::ostream& Os) const override { Os << "RectMask"; }
 private:
   int l, s, nl, ns;
 };

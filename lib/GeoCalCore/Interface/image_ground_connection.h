@@ -40,7 +40,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ImageGroundConnectionFailed() throw() {}
+  ~ImageGroundConnectionFailed() noexcept override = default;
 };
 
 /****************************************************************/ /**
@@ -78,7 +78,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ImageGroundConnection() {}
+  ~ImageGroundConnection() override = default;
 
   MapInfo cover(const MapInfo& Mi, int boundary = 0) const;
 
@@ -485,11 +485,11 @@ public:
   /// in another manner if desired.
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return ArrayAd<double, 1>(parameter());
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& P)
+  void parameter_with_derivative(const ArrayAd<double, 1>& P) override
   {
     parameter(P.value());
   }
@@ -497,11 +497,11 @@ public:
   //-----------------------------------------------------------------------
   /// Default is no parameters.
   //-----------------------------------------------------------------------
-  virtual blitz::Array<double, 1> parameter() const
+  blitz::Array<double, 1> parameter() const override
   {
     return blitz::Array<double, 1>();
   }
-  virtual void parameter(const blitz::Array<double, 1>& P)
+  void parameter(const blitz::Array<double, 1>& P) override
   {
     if(P.rows() != 0)
       throw Exception("No parameters supported");
@@ -524,7 +524,7 @@ protected:
   {
     initialize(d, Img, Img_mb, Title, Img_mask, Ground_mask);
   }
-  ImageGroundConnection() {}
+  ImageGroundConnection() = default;
   void initialize(const boost::shared_ptr<Dem>& d,
                   const boost::shared_ptr<RasterImage>& Img,
                   const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
@@ -608,11 +608,10 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~OffsetImageGroundConnection() {}
+  ~OffsetImageGroundConnection() override = default;
 
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override
   {
     ImageCoordinate ic2(Ic.line - line_offset_.value(),
                         Ic.sample - sample_offset_.value());
@@ -623,16 +622,17 @@ public:
   /// Return ground coordinate that goes with a particular image coordinate.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     ImageCoordinate ic2(Ic.line - line_offset_.value(),
                         Ic.sample - sample_offset_.value());
     return ig_->ground_coordinate_dem(ic2, D);
   }
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override
   {
     ImageCoordinate ic2(Ic.line - line_offset_.value(),
                         Ic.sample - sample_offset_.value());
@@ -643,16 +643,16 @@ public:
   /// Return image coordinate that goes with a particular GroundCoordinate.
   //-----------------------------------------------------------------------
 
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     ImageCoordinate ic = ig_->image_coordinate(Gc);
     ic.line += line_offset_.value();
     ic.sample += sample_offset_.value();
     return ic;
   }
-  virtual void image_coordinate_with_status(const GroundCoordinate& Gc,
-                                            ImageCoordinate& Res,
-                                            bool& Success) const
+  void image_coordinate_with_status(const GroundCoordinate& Gc,
+                                    ImageCoordinate& Res,
+                                    bool& Success) const override
   {
     ig_->image_coordinate_with_status(Gc, Res, Success);
     if(Success) {
@@ -660,26 +660,26 @@ public:
       Res.sample += sample_offset_.value();
     }
   }
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_cf(const CartesianFixed& Gc) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_cf(const CartesianFixed& Gc) const override
   {
     return ig_->image_coordinate_jac_cf(Gc);
   }
 
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& Gc) const;
-  virtual blitz::Array<double, 1> parameter() const;
-  virtual ArrayAd<double, 1> parameter_with_derivative() const;
-  virtual void parameter(const blitz::Array<double, 1>& Parm);
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm);
-  virtual std::vector<std::string> parameter_name() const;
-  virtual blitz::Array<bool, 1> parameter_mask() const;
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& Gc) const override;
+  blitz::Array<double, 1> parameter() const override;
+  ArrayAd<double, 1> parameter_with_derivative() const override;
+  void parameter(const blitz::Array<double, 1>& Parm) override;
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
+  std::vector<std::string> parameter_name() const override;
+  blitz::Array<bool, 1> parameter_mask() const override;
 
   //-----------------------------------------------------------------------
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "OffsetImageGroundConnection\n"
        << "  Line offset:   " << line_offset_.value() << "\n"
@@ -710,7 +710,7 @@ public:
 
   double sample_offset() const { return sample_offset_.value(); }
 protected:
-  OffsetImageGroundConnection() {}
+  OffsetImageGroundConnection() = default;
 private:
   boost::shared_ptr<ImageGroundConnection> ig_;
   AutoDerivative<double> line_offset_;
@@ -745,30 +745,30 @@ public:
   {
     initialize(d, Img, Img_mb, Title, Img_mask, Ground_mask);
   }
-  virtual ~ImageGroundConnectionCopy() {}
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const
+  ~ImageGroundConnectionCopy() override = default;
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override
   {
     igc->cf_look_vector(Ic, Lv, P);
   }
-  virtual boost::shared_ptr<CartesianFixedLookVector>
-  cf_look_vector_lv(const ImageCoordinate& Ic) const
+  boost::shared_ptr<CartesianFixedLookVector>
+  cf_look_vector_lv(const ImageCoordinate& Ic) const override
   {
     return igc->cf_look_vector_lv(Ic);
   }
-  virtual boost::shared_ptr<CartesianFixed>
-  cf_look_vector_pos(const ImageCoordinate& Ic) const
+  boost::shared_ptr<CartesianFixed>
+  cf_look_vector_pos(const ImageCoordinate& Ic) const override
   {
     return igc->cf_look_vector_pos(Ic);
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return igc->ground_coordinate_dem(Ic, D);
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override
   {
     return igc->ground_coordinate_approx_height(Ic, H);
   }
@@ -776,55 +776,58 @@ public:
   {
     return igc;
   }
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     return igc->image_coordinate(Gc);
   }
-  virtual void image_coordinate_with_status(const GroundCoordinate& Gc,
-                                            ImageCoordinate& Res,
-                                            bool& Success) const
+  void image_coordinate_with_status(const GroundCoordinate& Gc,
+                                    ImageCoordinate& Res,
+                                    bool& Success) const override
   {
     igc->image_coordinate_with_status(Gc, Res, Success);
   }
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_cf(const CartesianFixed& Gc) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_cf(const CartesianFixed& Gc) const override
   {
     return igc->image_coordinate_jac_cf(Gc);
   }
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& Gc) const
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& Gc) const override
   {
     return igc->image_coordinate_jac_parm(Gc);
   }
-  virtual blitz::Array<double, 1> parameter() const { return igc->parameter(); }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  blitz::Array<double, 1> parameter() const override
+  {
+    return igc->parameter();
+  }
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     igc->parameter(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return igc->parameter_with_derivative();
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     return igc->parameter_with_derivative(Parm);
   }
-  virtual std::vector<std::string> parameter_name() const
+  std::vector<std::string> parameter_name() const override
   {
     return igc->parameter_name();
   }
-  virtual blitz::Array<bool, 1> parameter_mask() const
+  blitz::Array<bool, 1> parameter_mask() const override
   {
     return igc->parameter_mask();
   }
-  virtual bool has_time() const { return igc->has_time(); }
-  virtual Time pixel_time(const ImageCoordinate& Ic) const
+  bool has_time() const override { return igc->has_time(); }
+  Time pixel_time(const ImageCoordinate& Ic) const override
   {
     return igc->pixel_time(Ic);
   }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 protected:
-  ImageGroundConnectionCopy() {}
+  ImageGroundConnectionCopy() = default;
   boost::shared_ptr<ImageGroundConnection> igc;
 private:
   GEOCAL_SERIALIZABLE();

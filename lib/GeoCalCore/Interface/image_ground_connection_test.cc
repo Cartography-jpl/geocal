@@ -36,15 +36,15 @@ public:
                             boost::shared_ptr<RasterImageMultiBand>(), "Toy")
   {
   }
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     if(std::abs(Ic.line - fail_line) < 0.5)
       throw ImageGroundConnectionFailed("toy ground failure");
     return D.surface_point(
         Geodetic(10 - 1e-3 * (Ic.line - pl), 20 + 1e-3 * (Ic.sample - ps)));
   }
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     Geodetic g(Gc);
     ImageCoordinate res((10 - g.latitude()) / 1e-3 + pl,
@@ -53,9 +53,8 @@ public:
       throw ImageGroundConnectionFailed("toy image failure");
     return res;
   }
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override
   {
     boost::shared_ptr<GroundCoordinate> g =
         ground_coordinate_dem(Ic, SimpleDem(0.0));
@@ -63,35 +62,35 @@ public:
     P = Geodetic(gg.latitude(), gg.longitude(), 700e3).convert_to_cf();
     Lv = CartesianFixedLookVector(*P, *g);
   }
-  virtual Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& UNUSED(Gc)) const
+  Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& UNUSED(Gc)) const override
   {
     // line = ... + pl, sample = ... + ps
     Array<double, 2> res(2, 2);
     res = 1, 0, 0, 1;
     return res;
   }
-  virtual Array<double, 1> parameter() const
+  Array<double, 1> parameter() const override
   {
     Array<double, 1> res(2);
     res = pl, ps;
     return res;
   }
-  virtual void parameter(const Array<double, 1>& P)
+  void parameter(const Array<double, 1>& P) override
   {
     if(P.rows() != 2)
       throw Exception("Wrong size");
     pl = P(0);
     ps = P(1);
   }
-  virtual std::vector<std::string> parameter_name() const
+  std::vector<std::string> parameter_name() const override
   {
     std::vector<std::string> res;
     res.push_back("pl");
     res.push_back("ps");
     return res;
   }
-  virtual void print(std::ostream& Os) const { Os << "ToyIgc"; }
+  void print(std::ostream& Os) const override { Os << "ToyIgc"; }
   double pl = 0, ps = 0;
   double max_sample = 3500;
   int fail_line = -1;
@@ -100,14 +99,14 @@ public:
 // ImageGroundConnection that only implements the required methods
 class MinimalIgc : public ImageGroundConnection {
 public:
-  MinimalIgc() {}
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const
+  MinimalIgc() = default;
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return D.surface_point(
         Geodetic(10 - 1e-3 * Ic.line, 20 + 1e-3 * Ic.sample));
   }
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
   {
     Geodetic g(Gc);
     return ImageCoordinate((10 - g.latitude()) / 1e-3,

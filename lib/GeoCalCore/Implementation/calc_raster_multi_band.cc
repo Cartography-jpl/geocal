@@ -53,13 +53,13 @@ public:
     number_tile_sample_ = Number_tile_sample;
   }
 protected:
-  void calc(int Lstart, int Sstart) const
+  void calc(int Lstart, int Sstart) const override
   {
     data = mband->read_double(Lstart, Sstart, data.rows(),
                               data.cols())(band, Range::all(), Range::all());
   }
 private:
-  RasterImageWrap() {}
+  RasterImageWrap() = default;
   const CalcRasterMultiBand* mband;
   int band;
   GEOCAL_SERIALIZABLE();

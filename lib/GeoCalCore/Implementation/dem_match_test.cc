@@ -17,15 +17,15 @@ namespace {
 class ThrowingMatch : public ImageToImageMatch {
 public:
   ThrowingMatch(bool Gc_failed) : gc_failed(Gc_failed) {}
-  virtual void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
-                     double& Line_sigma, double& Sample_sigma, bool& Success,
-                     int* Diagnostic = 0) const
+  void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
+             double& Line_sigma, double& Sample_sigma, bool& Success,
+             int* Diagnostic = nullptr) const override
   {
     if(gc_failed)
       throw ImageGroundConnectionFailed();
     throw Exception("Some other failure");
   }
-  virtual void print(std::ostream& Os) const { Os << "ThrowingMatch"; }
+  void print(std::ostream& Os) const override { Os << "ThrowingMatch"; }
 private:
   bool gc_failed;
 };

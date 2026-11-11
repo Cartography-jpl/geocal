@@ -39,8 +39,8 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ArgusOrbitData() {}
-  virtual void print(std::ostream& Os) const;
+  ~ArgusOrbitData() override = default;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// File with JPEG data.
@@ -70,7 +70,7 @@ public:
   int camera_number() const { return camera_number_; }
 
 protected:
-  ArgusOrbitData() {}
+  ArgusOrbitData() = default;
 private:
   static void save_to_file(const std::string& Fname, const RasterImage& M1,
                            const RasterImage& M2, const RasterImage& M3,
@@ -96,7 +96,7 @@ private:
 class ArgusOrbit : public OrbitQuaternionList {
 public:
   ArgusOrbit(const std::string& Fname);
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   boost::shared_ptr<ArgusOrbitData> nav(int row, int camera_num) const;
 
@@ -109,7 +109,7 @@ public:
   int number_row() const { return number_row_; }
   const std::string& file_name() const { return fname; }
 protected:
-  ArgusOrbit() {}
+  ArgusOrbit() = default;
 private:
   void init(const std::string& Fname);
   std::string fname;

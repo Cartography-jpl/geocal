@@ -59,8 +59,8 @@ std::string RsmDirectCovarianceA::tre_string() const
     res += str_check_size(num % gconv->parameter()->cf_offset[i], 21);
   // This is column major order
   for(int j = 0; j < 3; ++j)
-    for(int i = 0; i < 3; ++i)
-      res += str_check_size(num % gconv->parameter()->cf_to_rc[i][j], 21);
+    for(auto& i : gconv->parameter()->cf_to_rc)
+      res += str_check_size(num % i[j], 21);
   for(int i = 0; i < parm_index.rows(); ++i) {
     if(parm_index(i) > 0)
       res += str_check_size(numint % parm_index(i), 2);
@@ -138,8 +138,8 @@ RsmDirectCovarianceA::read_tre_string(const std::string& Tre_in)
     lp->cf_offset[i] = read_size<double>(in, 21);
   // Column major order
   for(int j = 0; j < 3; ++j)
-    for(int i = 0; i < 3; ++i)
-      lp->cf_to_rc[i][j] = read_size<double>(in, 21);
+    for(auto& i : lp->cf_to_rc)
+      i[j] = read_size<double>(in, 21);
   res->cconv = boost::make_shared<LocalRcConverter>(lp);
   for(int i = 0; i < res->parm_index.rows(); ++i) {
     boost::optional<int> ind = read_size<boost::optional<int>>(in, 2);

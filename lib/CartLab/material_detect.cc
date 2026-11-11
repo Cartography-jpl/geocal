@@ -17,9 +17,9 @@ public:
     : CalcRaster(static_cast<const RasterImage&>(M)), m(M)
   {
   }
-  virtual ~RasterImageWrapClosest() {};
+  ~RasterImageWrapClosest() override = default;
 protected:
-  virtual void calc(int Lstart, int Sstart) const
+  void calc(int Lstart, int Sstart) const override
   {
     data = m.closest_material_dif(Lstart, Sstart, data.rows(), data.cols());
   }
@@ -33,9 +33,9 @@ public:
     : CalcRaster(static_cast<const RasterImage&>(M)), m(M), class_id(Class_id)
   {
   }
-  virtual ~RasterImageWrapMaterial() {};
+  ~RasterImageWrapMaterial() override = default;
 protected:
-  virtual void calc(int Lstart, int Sstart) const
+  void calc(int Lstart, int Sstart) const override
   {
     data = m.material_dif(Lstart, Sstart, data.rows(), data.cols(), class_id);
   }

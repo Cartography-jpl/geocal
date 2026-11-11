@@ -17,7 +17,7 @@ public:
   /// Default constructor, doesn't initialize position.
   //-----------------------------------------------------------------------
 
-  Eci() {}
+  Eci() = default;
 
   //-----------------------------------------------------------------------
   /// Convert from Ecr to Eci
@@ -61,15 +61,15 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Eci() {}
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const;
+  ~Eci() override = default;
+  boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
 
   //-----------------------------------------------------------------------
   /// Matrix to convert Eci to Ecr. The transpose of this will convert
   /// Ecr to Eci.
   //-----------------------------------------------------------------------
 
-  virtual void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const
+  void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override
   {
     CartesianFixed::toolkit_coordinate_interface->to_fixed(EARTH_NAIF_CODE, T,
                                                            Ci_to_cf);
@@ -80,7 +80,7 @@ public:
   /// will convert Ecr to Eci.
   //-----------------------------------------------------------------------
 
-  virtual void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const
+  void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const override
   {
     CartesianFixed::toolkit_coordinate_interface->to_fixed_with_vel(
         EARTH_NAIF_CODE, T, Ci_to_cf);
@@ -90,24 +90,23 @@ public:
   /// Create an instance of whatever type of CartesianInertial this is.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianInertial>
-  create(boost::array<double, 3> P) const
+  boost::shared_ptr<CartesianInertial>
+  create(boost::array<double, 3> P) const override
   {
     return boost::shared_ptr<CartesianInertial>(new Eci(P));
   }
 
-  virtual boost::shared_ptr<CartesianInertial>
-  reference_surface_intersect_approximate(
+  boost::shared_ptr<CartesianInertial> reference_surface_intersect_approximate(
       const CartesianInertialLookVector& Cl,
-      double Height_reference_surface = 0) const;
+      double Height_reference_surface = 0) const override;
 
-  virtual int naif_code() const { return EARTH_NAIF_CODE; }
+  int naif_code() const override { return EARTH_NAIF_CODE; }
 
   //-----------------------------------------------------------------------
   /// Print to given stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
 };

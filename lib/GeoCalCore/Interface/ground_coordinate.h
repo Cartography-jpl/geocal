@@ -41,7 +41,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GroundCoordinate() {}
+  ~GroundCoordinate() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert to latitude, longitude, height_reference_surface in a
@@ -124,7 +124,7 @@ public:
   //-----------------------------------------------------------------------
   /// Destructor.
   //-----------------------------------------------------------------------
-  virtual ~CartesianInertial() {}
+  ~CartesianInertial() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert to a CartesianFixed.
@@ -223,13 +223,13 @@ public:
   //-----------------------------------------------------------------------
   /// Destructor.
   //-----------------------------------------------------------------------
-  virtual ~CartesianFixed() {}
+  ~CartesianFixed() override = default;
 
   //-----------------------------------------------------------------------
   /// Naif code for planet
   //-----------------------------------------------------------------------
 
-  virtual int naif_code() const = 0;
+  int naif_code() const override = 0;
 
   //-----------------------------------------------------------------------
   /// Calculate matrix that can be used to convert CartesianFixed to
@@ -265,7 +265,7 @@ public:
   /// This calls create.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const
+  boost::shared_ptr<CartesianFixed> convert_to_cf() const override
   {
     return create(position);
   }

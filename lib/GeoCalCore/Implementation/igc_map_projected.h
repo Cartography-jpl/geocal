@@ -13,7 +13,7 @@ namespace GeoCal {
 
 class IgcMapProjectedBase : public Printable<IgcMapProjectedBase> {
 public:
-  virtual ~IgcMapProjectedBase() {}
+  ~IgcMapProjectedBase() override = default;
   const boost::shared_ptr<ImageGroundConnection>& igc_original() const
   {
     return igc_original_;
@@ -42,7 +42,7 @@ protected:
   bool read_into_memory_;
   mutable blitz::Array<double, 2> ic_line, ic_sample;
   bool interpolate_ic(int Start_line, int Start_sample) const;
-  IgcMapProjectedBase() {}
+  IgcMapProjectedBase() = default;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
@@ -88,11 +88,11 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~IgcMapProjected() {}
-  virtual void print(std::ostream& Os) const;
+  ~IgcMapProjected() override = default;
+  void print(std::ostream& Os) const override;
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  IgcMapProjected() {}
+  void calc(int Lstart, int Sstart) const override;
+  IgcMapProjected() = default;
 private:
   void calc_no_grid(int Lstart, int Sstart) const;
   void calc_grid(int Lstart, int Sstart) const;
@@ -144,11 +144,11 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~IgcMapProjectedMultiBand() {}
-  virtual void print(std::ostream& Os) const;
+  ~IgcMapProjectedMultiBand() override = default;
+  void print(std::ostream& Os) const override;
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  IgcMapProjectedMultiBand() {}
+  void calc(int Lstart, int Sstart) const override;
+  IgcMapProjectedMultiBand() = default;
 private:
   void calc_no_grid(int Lstart, int Sstart) const;
   void calc_grid(int Lstart, int Sstart) const;

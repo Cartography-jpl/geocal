@@ -14,8 +14,9 @@ BOOST_FIXTURE_TEST_SUITE(geocal_gsl_root, GlobalFixture)
 class RosenbrockTest : public VFunctor {
 public:
   RosenbrockTest(double av, double bv) : a(av), b(bv) {}
-  virtual ~RosenbrockTest() {}
-  blitz::Array<double, 1> operator()(const blitz::Array<double, 1>& X) const
+  ~RosenbrockTest() override = default;
+  blitz::Array<double, 1>
+  operator()(const blitz::Array<double, 1>& X) const override
   {
     blitz::Array<double, 1> res(2);
     res(0) = a * (1 - X(0));
@@ -29,15 +30,16 @@ private:
 class RosenbrockTestWDer : public VFunctorWithDerivative {
 public:
   RosenbrockTestWDer(double av, double bv) : a(av), b(bv) {}
-  virtual ~RosenbrockTestWDer() {}
-  blitz::Array<double, 1> operator()(const blitz::Array<double, 1>& X) const
+  ~RosenbrockTestWDer() override = default;
+  blitz::Array<double, 1>
+  operator()(const blitz::Array<double, 1>& X) const override
   {
     blitz::Array<double, 1> res(2);
     res(0) = a * (1 - X(0));
     res(1) = b * (X(1) - X(0) * X(0));
     return res;
   }
-  blitz::Array<double, 2> df(const blitz::Array<double, 1>& X) const
+  blitz::Array<double, 2> df(const blitz::Array<double, 1>& X) const override
   {
     blitz::Array<double, 2> res(2, 2);
     res = a, 0, -2 * b * X(0), b;
@@ -49,9 +51,9 @@ private:
 
 class Test : public DFunctor {
 public:
-  Test() {}
-  virtual ~Test() {}
-  virtual double operator()(const double& x) const
+  Test() = default;
+  ~Test() override = default;
+  double operator()(const double& x) const override
   {
     return (cos(x) - x) * (cos(x) - x) - 2;
   }
@@ -60,17 +62,17 @@ public:
 class Test2 : public DFunctorWithDerivative {
 public:
   Test2(double a, double b) : a_(a, 0, 2), b_(b, 1, 2) {}
-  virtual ~Test2() {}
-  virtual double operator()(const double& x) const
+  ~Test2() override = default;
+  double operator()(const double& x) const override
   {
     return f_with_derivative(x).value();
   }
-  virtual AutoDerivative<double> f_with_derivative(double x) const
+  AutoDerivative<double> f_with_derivative(double x) const override
   {
     return (std::cos(a_ * x) - a_ * b_ * x) * (std::cos(b_ * x) - x) -
            2 * a_ * a_;
   }
-  virtual double df(double X) const
+  double df(double X) const override
   {
     AutoDerivative<double> x(X, 0, 1);
     AutoDerivative<double> y =
@@ -136,9 +138,9 @@ BOOST_AUTO_TEST_CASE(derivative_calc)
 
 class Ftest : public DFunctor {
 public:
-  Ftest() {}
-  virtual ~Ftest() {}
-  virtual double operator()(const double& X) const
+  Ftest() = default;
+  ~Ftest() override = default;
+  double operator()(const double& X) const override
   {
     return (X - 1) * (X - 1.5) * (X - 3) * (X - 5) * (X - 6);
   }
@@ -169,16 +171,16 @@ BOOST_AUTO_TEST_CASE(root_list)
 class QuadTest : public DFunctorWithDerivative {
 public:
   QuadTest(double p0, double p1) : p0_(p0, 0, 2), p1_(p1, 1, 2) {}
-  virtual ~QuadTest() {}
-  virtual double operator()(const double& x) const
+  ~QuadTest() override = default;
+  double operator()(const double& x) const override
   {
     return f_with_derivative(x).value();
   }
-  virtual AutoDerivative<double> f_with_derivative(double x) const
+  AutoDerivative<double> f_with_derivative(double x) const override
   {
     return (x - p0_) * (x + p1_);
   }
-  virtual double df(double x) const
+  double df(double x) const override
   {
     return 2 * x - p0_.value() + p1_.value();
   }
@@ -244,8 +246,9 @@ BOOST_AUTO_TEST_CASE(root_failures)
 // x^2 + 1 has no real root, in either one or two variables.
 class NoRoot : public VFunctor {
 public:
-  virtual ~NoRoot() {}
-  blitz::Array<double, 1> operator()(const blitz::Array<double, 1>& X) const
+  ~NoRoot() override = default;
+  blitz::Array<double, 1>
+  operator()(const blitz::Array<double, 1>& X) const override
   {
     blitz::Array<double, 1> res(1);
     res(0) = X(0) * X(0) + 1;
@@ -255,14 +258,15 @@ public:
 
 class NoRootWDer : public VFunctorWithDerivative {
 public:
-  virtual ~NoRootWDer() {}
-  blitz::Array<double, 1> operator()(const blitz::Array<double, 1>& X) const
+  ~NoRootWDer() override = default;
+  blitz::Array<double, 1>
+  operator()(const blitz::Array<double, 1>& X) const override
   {
     blitz::Array<double, 1> res(1);
     res(0) = X(0) * X(0) + 1;
     return res;
   }
-  blitz::Array<double, 2> df(const blitz::Array<double, 1>& X) const
+  blitz::Array<double, 2> df(const blitz::Array<double, 1>& X) const override
   {
     blitz::Array<double, 2> res(1, 1);
     res = 2 * X(0);

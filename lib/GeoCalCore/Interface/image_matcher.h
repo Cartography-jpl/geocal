@@ -17,7 +17,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~ImageMatcher() {}
+  ~ImageMatcher() override = default;
 
   //-----------------------------------------------------------------------
   /// Match a point found in the reference image with a point in the new
@@ -37,7 +37,7 @@ public:
                      const ImageCoordinate& Ref_loc,
                      const ImageCoordinate& New_guess, ImageCoordinate& New_res,
                      double& Line_sigma, double& Sample_sigma, bool& Success,
-                     int* Diagnostic = 0) const
+                     int* Diagnostic = nullptr) const
   {
     CombinedImageMask empty;
     match_mask(Ref, empty, New, empty, Ref_loc, New_guess, New_res, Line_sigma,
@@ -64,7 +64,7 @@ public:
                           const ImageCoordinate& New_guess,
                           ImageCoordinate& New_res, double& Line_sigma,
                           double& Sample_sigma, bool& Success,
-                          int* Diagnostic = 0) const = 0;
+                          int* Diagnostic = nullptr) const = 0;
 
   //-----------------------------------------------------------------------
   /// Print to stream.

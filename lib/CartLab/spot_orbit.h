@@ -49,16 +49,16 @@ public:
             const blitz::Array<double, 2>& Ephemeris,
             const std::vector<Time>& Attitude_time,
             const blitz::Array<double, 2>& Ypr);
-  virtual ~SpotOrbit() {}
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const;
-  virtual void print(std::ostream& Os) const;
+  ~SpotOrbit() override = default;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override;
+  void print(std::ostream& Os) const override;
 private:
   std::vector<Time> teph;
   std::vector<blitz::Array<double, 1>> posvel;
   std::map<Time, boost::math::quaternion<double>> sc_to_orb;
-  SpotOrbit() {}
+  SpotOrbit() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

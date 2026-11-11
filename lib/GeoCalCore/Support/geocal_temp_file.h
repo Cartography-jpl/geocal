@@ -17,7 +17,7 @@ public:
     temp_f = boost::filesystem::temp_directory_path();
     temp_f /= boost::filesystem::unique_path();
   }
-  virtual ~GeoCalTempFile() { boost::filesystem::remove(temp_f); }
+  ~GeoCalTempFile() override { boost::filesystem::remove(temp_f); }
   const std::string& temp_fname() const { return temp_f.string(); }
 private:
   boost::filesystem::path temp_f;

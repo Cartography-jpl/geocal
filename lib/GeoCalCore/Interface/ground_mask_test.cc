@@ -8,27 +8,27 @@ BOOST_FIXTURE_TEST_SUITE(ground_mask, GlobalFixture)
 
 class EmptyMask : public GroundMask {
 public:
-  EmptyMask() {}
-  virtual ~EmptyMask() {}
-  virtual bool mask(const GroundCoordinate& Gc) const { return false; }
-  virtual bool region_masked(const GroundCoordinate& Ulc,
-                             const GroundCoordinate& Lrc) const
+  EmptyMask() = default;
+  ~EmptyMask() override = default;
+  bool mask(const GroundCoordinate& Gc) const override { return false; }
+  bool region_masked(const GroundCoordinate& Ulc,
+                     const GroundCoordinate& Lrc) const override
   {
     return false;
   }
-  virtual void print(std::ostream& Os) const { Os << "Empty mask\n"; }
+  void print(std::ostream& Os) const override { Os << "Empty mask\n"; }
 };
 class AlwaysMask : public GroundMask {
 public:
-  AlwaysMask() {}
-  virtual ~AlwaysMask() {}
-  virtual bool mask(const GroundCoordinate& Gc) const { return true; }
-  virtual bool region_masked(const GroundCoordinate& Ulc,
-                             const GroundCoordinate& Lrc) const
+  AlwaysMask() = default;
+  ~AlwaysMask() override = default;
+  bool mask(const GroundCoordinate& Gc) const override { return true; }
+  bool region_masked(const GroundCoordinate& Ulc,
+                     const GroundCoordinate& Lrc) const override
   {
     return true;
   }
-  virtual void print(std::ostream& Os) const { Os << "Always mask\n"; }
+  void print(std::ostream& Os) const override { Os << "Always mask\n"; }
 };
 
 BOOST_AUTO_TEST_CASE(combine_ground_mask)

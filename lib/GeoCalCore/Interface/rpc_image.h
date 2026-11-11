@@ -49,7 +49,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~RpcImage() {}
+  ~RpcImage() override = default;
 
   //-----------------------------------------------------------------------
   /// DEM.
@@ -74,21 +74,21 @@ public:
   /// outside of the image, in that case we return 0.
   //-----------------------------------------------------------------------
 
-  virtual int unchecked_read(int Line, int Sample) const
+  int unchecked_read(int Line, int Sample) const override
   {
     return (int)value(Line, Sample);
   }
-  virtual double unchecked_read_double(int Line, int Sample) const
+  double unchecked_read_double(int Line, int Sample) const override
   {
     return value(Line, Sample);
   }
 
   double value(int Line, int Sample) const;
   double value(int Line, int Sample, double Height) const;
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const;
-  virtual void unchecked_write(int Line, int Sample, int Val);
-  virtual void unchecked_write(int Line, int Sample, double Val);
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const override;
+  void unchecked_write(int Line, int Sample, int Val) override;
+  void unchecked_write(int Line, int Sample, double Val) override;
   void fit(const RasterImage& Ref_img, double Max_diff = 1000,
            const GroundMask& M = CombinedGroundMask(),
            const FeatureDetector& Fd = ForstnerFeatureDetector(),
@@ -175,7 +175,7 @@ public:
   const std::set<int> blunder() const { return blunder_; }
 
   const RasterImage& img_avg() const { return *img_avg_; }
-  virtual bool copy_needs_double() const
+  bool copy_needs_double() const override
   {
     return raw_img_->copy_needs_double();
   }

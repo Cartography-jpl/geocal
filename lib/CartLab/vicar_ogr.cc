@@ -3,7 +3,7 @@
 #include "geocal_temp_file.h"
 #include "geotiff_file.h"
 #include <boost/utility.hpp>
-#include <stdio.h>
+#include <cstdio>
 
 using namespace GeoCal;
 

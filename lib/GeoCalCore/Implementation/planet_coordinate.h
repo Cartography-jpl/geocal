@@ -82,17 +82,17 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~PlanetFixed() {}
+  ~PlanetFixed() override = default;
 
-  virtual boost::shared_ptr<CartesianInertial>
-  convert_to_ci(const Time& T) const;
+  boost::shared_ptr<CartesianInertial>
+  convert_to_ci(const Time& T) const override;
 
   //-----------------------------------------------------------------------
   /// Create an instance of PlanetFixed.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixed>
-  create(boost::array<double, 3> P) const
+  boost::shared_ptr<CartesianFixed>
+  create(boost::array<double, 3> P) const override
   {
     return boost::shared_ptr<CartesianFixed>(new PlanetFixed(P, naif_code_));
   }
@@ -102,7 +102,7 @@ public:
   /// will convert PlanetFixed to PlanetInertial.
   //-----------------------------------------------------------------------
 
-  virtual void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const
+  void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override
   {
     CartesianFixed::toolkit_coordinate_interface->to_fixed(naif_code_, T,
                                                            Ci_to_cf);
@@ -114,7 +114,7 @@ public:
   /// will convert PlanetFixed to PlanetInertial.
   //-----------------------------------------------------------------------
 
-  virtual void cf_to_ci_with_vel(const Time& T, double Cf_to_ci[6][6]) const
+  void cf_to_ci_with_vel(const Time& T, double Cf_to_ci[6][6]) const override
   {
     CartesianFixed::toolkit_coordinate_interface->to_inertial_with_vel(
         naif_code_, T, Cf_to_ci);
@@ -123,8 +123,8 @@ public:
   //-----------------------------------------------------------------------
   /// Height above the reference ellipsoid.
   //-----------------------------------------------------------------------
-  virtual double height_reference_surface() const;
-  virtual double min_radius_reference_surface() const
+  double height_reference_surface() const override;
+  double min_radius_reference_surface() const override
   {
     return std::min(PlanetConstant::a(naif_code_),
                     PlanetConstant::b(naif_code_));
@@ -136,7 +136,7 @@ public:
   /// (*not* normal to ellipsoid like Geodetic).
   //-----------------------------------------------------------------------
 
-  virtual double latitude() const
+  double latitude() const override
   {
     return atan2(position[2],
                  sqrt(position[0] * position[0] + position[1] * position[1])) *
@@ -148,16 +148,15 @@ public:
   /// actually isn't any different than Planetographic for longitude).
   //-----------------------------------------------------------------------
 
-  virtual double longitude() const
+  double longitude() const override
   {
     return atan2(position[1], position[0]) * Constant::rad_to_deg;
   }
 
   Planetocentric convert_to_planetocentric() const;
-  virtual boost::shared_ptr<CartesianFixed>
-  reference_surface_intersect_approximate(
+  boost::shared_ptr<CartesianFixed> reference_surface_intersect_approximate(
       const CartesianFixedLookVector& Cl,
-      double Height_reference_surface = 0) const;
+      double Height_reference_surface = 0) const override;
 
   //-----------------------------------------------------------------------
   /// Radius of planet in meters at the point
@@ -174,9 +173,9 @@ public:
   /// Return NAIF code.
   //-----------------------------------------------------------------------
 
-  virtual int naif_code() const { return naif_code_; }
+  int naif_code() const override { return naif_code_; }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   static PlanetFixed target_position(const std::string& Target_name,
                                      const Time& T, int Naif_code);
   static boost::shared_ptr<QuaternionOrbitData>
@@ -229,8 +228,8 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~PlanetInertial() {}
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const;
+  ~PlanetInertial() override = default;
+  boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
 
   //-----------------------------------------------------------------------
   /// Matrix to convert PlanetInertial to PlanetFixed. The transpose of this
@@ -238,7 +237,7 @@ public:
   /// PlanetFixed to PlanetInertial.
   //-----------------------------------------------------------------------
 
-  virtual void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const
+  void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override
   {
     CartesianFixed::toolkit_coordinate_interface->to_fixed(naif_code_, T,
                                                            Ci_to_cf);
@@ -250,7 +249,7 @@ public:
   /// will convert PlanetFixed to PlanetInertial.
   //-----------------------------------------------------------------------
 
-  virtual void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const
+  void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const override
   {
     CartesianFixed::toolkit_coordinate_interface->to_fixed_with_vel(
         naif_code_, T, Ci_to_cf);
@@ -260,24 +259,23 @@ public:
   /// Create an instance of whatever type of CartesianInertial this is.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianInertial>
-  create(boost::array<double, 3> P) const
+  boost::shared_ptr<CartesianInertial>
+  create(boost::array<double, 3> P) const override
   {
     return boost::shared_ptr<CartesianInertial>(
         new PlanetInertial(P, naif_code_));
   }
 
-  virtual boost::shared_ptr<CartesianInertial>
-  reference_surface_intersect_approximate(
+  boost::shared_ptr<CartesianInertial> reference_surface_intersect_approximate(
       const CartesianInertialLookVector& Cl,
-      double Height_reference_surface = 0) const;
+      double Height_reference_surface = 0) const override;
 
   //-----------------------------------------------------------------------
   /// Return NAIF code.
   //-----------------------------------------------------------------------
 
-  virtual int naif_code() const { return naif_code_; }
-  virtual void print(std::ostream& Os) const;
+  int naif_code() const override { return naif_code_; }
+  void print(std::ostream& Os) const override;
 private:
   int naif_code_;
   GEOCAL_SERIALIZABLE();
@@ -297,14 +295,14 @@ private:
 class Planetocentric : public GroundCoordinate {
 public:
   Planetocentric(const GroundCoordinate& Gc);
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const;
-  virtual void print(std::ostream& Os) const;
+  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Return NAIF code.
   //-----------------------------------------------------------------------
 
-  virtual int naif_code() const { return naif_code_; }
+  int naif_code() const override { return naif_code_; }
   Planetocentric(double Latitude, double Longitude, double Height_ellipsoid,
                  int Naif_code);
 
@@ -318,25 +316,25 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Planetocentric() {}
+  ~Planetocentric() override = default;
 
   //-----------------------------------------------------------------------
   /// Height above ellipsoid, in meters.
   //-----------------------------------------------------------------------
 
-  virtual double height_reference_surface() const { return height_ellipsoid_; }
+  double height_reference_surface() const override { return height_ellipsoid_; }
 
   //-----------------------------------------------------------------------
   /// Return latitude in degrees. Latitude is -90 to 90.
   //-----------------------------------------------------------------------
 
-  virtual double latitude() const { return lat_; }
+  double latitude() const override { return lat_; }
 
   //-----------------------------------------------------------------------
   /// Return longitude in degrees. Longitude is -180 to 180.
   //-----------------------------------------------------------------------
 
-  virtual double longitude() const { return lon_; }
+  double longitude() const override { return lon_; }
 
   //-----------------------------------------------------------------------
   /// Radius of planet in meters at the point
@@ -383,15 +381,15 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~PlanetocentricConverter() {}
+  ~PlanetocentricConverter() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert to Planetocentric. X and Y are longitude and latitude in
   /// degrees, and height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  convert_from_coordinate(double X, double Y, double Height = 0) const
+  boost::shared_ptr<GroundCoordinate>
+  convert_from_coordinate(double X, double Y, double Height = 0) const override
   {
     return boost::shared_ptr<GroundCoordinate>(
         new Planetocentric(Y, X, Height, naif_code_));
@@ -401,7 +399,7 @@ public:
   /// Test if two CoordinateConverters are the same coordinate system.
   //-----------------------------------------------------------------------
 
-  virtual bool is_same(const CoordinateConverter& Conv) const
+  bool is_same(const CoordinateConverter& Conv) const override
   {
     const PlanetocentricConverter* t =
         dynamic_cast<const PlanetocentricConverter*>(&Conv);
@@ -415,8 +413,8 @@ public:
   /// degrees, and height is in meters.
   //-----------------------------------------------------------------------
 
-  virtual void convert_to_coordinate(const GroundCoordinate& Gc, double& X,
-                                     double& Y, double& Height) const
+  void convert_to_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
+                             double& Height) const override
   {
     if(Gc.naif_code() != naif_code_) {
       Exception e;
@@ -429,8 +427,8 @@ public:
     Y = gd.latitude();
     Height = gd.height_reference_surface();
   }
-  virtual void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
-                                     double& Height) const
+  void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
+                             double& Height) const override
   {
     if(Gc.naif_code() != naif_code_) {
       Exception e;
@@ -448,13 +446,13 @@ public:
   /// Return NAIF code.
   //-----------------------------------------------------------------------
 
-  virtual int naif_code() const { return naif_code_; }
+  int naif_code() const override { return naif_code_; }
 
   //-----------------------------------------------------------------------
   /// Print to given stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << PlanetConstant::name(naif_code_) << "Planetocentric Converter\n";
   }
@@ -481,11 +479,11 @@ public:
   /// Destructor
   //-----------------------------------------------------------------------
 
-  virtual ~PlanetSimpleDem() {}
+  ~PlanetSimpleDem() override = default;
 
-  virtual void height_range(const GroundCoordinate& Ulc,
-                            const GroundCoordinate& Lrc, double& Min_h,
-                            double& Max_h, double H_pad = 10.0) const
+  void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
+                    double& Min_h, double& Max_h,
+                    double H_pad = 10.0) const override
   {
     if(Ulc.naif_code() != naif_code_ || Lrc.naif_code() != naif_code_) {
       Exception e;
@@ -504,7 +502,7 @@ public:
   /// in meters.
   //-----------------------------------------------------------------------
 
-  virtual double height_reference_surface(const GroundCoordinate& Gp) const
+  double height_reference_surface(const GroundCoordinate& Gp) const override
   {
     if(Gp.naif_code() != naif_code_) {
       Exception e;
@@ -521,7 +519,7 @@ public:
   /// negative means below.
   //-----------------------------------------------------------------------
 
-  virtual double distance_to_surface(const GroundCoordinate& Gp) const
+  double distance_to_surface(const GroundCoordinate& Gp) const override
   {
     if(Gp.naif_code() != naif_code_) {
       Exception e;
@@ -533,8 +531,8 @@ public:
     return g.height_reference_surface() - h_;
   }
 
-  virtual boost::shared_ptr<GroundCoordinate>
-  surface_point(const GroundCoordinate& Gp) const
+  boost::shared_ptr<GroundCoordinate>
+  surface_point(const GroundCoordinate& Gp) const override
   {
     if(Gp.naif_code() != naif_code_) {
       Exception e;
@@ -551,7 +549,7 @@ public:
   /// Print to stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Planet Simple Dem"
        << "  Height: " << h_ << "m \n"

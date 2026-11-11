@@ -706,7 +706,7 @@ template<class F>
 void ResamplerCoordinateCheck::throw_if_problem(
     const std::vector<Problem>& Tproblem, F Coor) const
 {
-  const Problem* p = 0;
+  const Problem* p = nullptr;
   for(const auto& t : Tproblem)
     if(t.found) {
       p = &t;

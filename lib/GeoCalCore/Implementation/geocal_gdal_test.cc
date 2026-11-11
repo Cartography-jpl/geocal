@@ -34,9 +34,9 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
   BOOST_CHECK(m.number_x_pixel() == g.size()[1]);
   BOOST_CHECK(m.number_y_pixel() == g.size()[0]);
   GDALDriver* driver = (GDALDriver*)GDALGetDriverByName("hfa");
-  BOOST_REQUIRE(driver != 0);
+  BOOST_REQUIRE(driver != nullptr);
   boost::shared_ptr<GDALDataset> gd(
-      driver->Create("test_out/cib_sample.img", 30, 20, 1, GDT_Int16, 0));
+      driver->Create("test_out/cib_sample.img", 30, 20, 1, GDT_Int16, nullptr));
   boost::shared_ptr<Gdal<GInt16>> g2(new Gdal<GInt16>(gd));
   MapInfo m2(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
              60, 40, 20, 30, 20);

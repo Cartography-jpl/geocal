@@ -10,7 +10,7 @@ class Time;
 *******************************************************************/
 class ToolkitTimeInterface {
 public:
-  virtual ~ToolkitTimeInterface() {}
+  virtual ~ToolkitTimeInterface() = default;
 
   //-----------------------------------------------------------------------
   /// Parse string to get a Time. The specific formats that are

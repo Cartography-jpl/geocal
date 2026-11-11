@@ -19,20 +19,23 @@ public:
     : RasterImageVariable(Nline, Nsamp, Ntl, Nts)
   {
   }
-  virtual int unchecked_read(int L, int S) const { return 10 * L + S + offset; }
-  virtual double unchecked_read_double(int L, int S) const
+  int unchecked_read(int L, int S) const override
   {
     return 10 * L + S + offset;
   }
-  virtual void read_ptr(int Ls, int Ss, int Nl, int Ns, int* Res) const
+  double unchecked_read_double(int L, int S) const override
+  {
+    return 10 * L + S + offset;
+  }
+  void read_ptr(int Ls, int Ss, int Nl, int Ns, int* Res) const override
   {
     for(int i = Ls; i < Ls + Nl; ++i)
       for(int j = Ss; j < Ss + Ns; ++j, ++Res)
         *Res = unchecked_read(i, j);
   }
-  virtual void unchecked_write(int, int, int) { ++nwrite; }
-  virtual void unchecked_write(int, int, double) { ++nwrite; }
-  void print(std::ostream& Os) const { Os << "TiledImage"; }
+  void unchecked_write(int, int, int) override { ++nwrite; }
+  void unchecked_write(int, int, double) override { ++nwrite; }
+  void print(std::ostream& Os) const override { Os << "TiledImage"; }
   int offset = 0;
   int nwrite = 0;
 };
@@ -41,7 +44,7 @@ public:
 class DoubleImage : public MemoryRasterImage {
 public:
   DoubleImage(int Nl, int Ns) : MemoryRasterImage(Nl, Ns) {}
-  virtual bool copy_needs_double() const { return true; }
+  bool copy_needs_double() const override { return true; }
 };
 }
 

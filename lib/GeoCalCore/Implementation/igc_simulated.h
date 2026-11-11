@@ -44,8 +44,8 @@ public:
                int Avg_fact = -1, bool Read_into_memory = true,
                int Number_tile_line = -1, int Number_tile_sample = -1,
                double Fill_value = 0.0);
-  virtual ~IgcSimulated() {}
-  virtual void print(std::ostream& Os) const;
+  ~IgcSimulated() override = default;
+  void print(std::ostream& Os) const override;
   const boost::shared_ptr<ImageGroundConnection>& igc() const { return igc_; }
   int avg_factor() const { return avg_factor_; }
   bool read_into_memory() const { return read_into_memory_; }
@@ -55,7 +55,7 @@ public:
     return img_;
   }
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
+  void calc(int Lstart, int Sstart) const override;
 private:
   boost::shared_ptr<ImageGroundConnection> igc_;
   int avg_factor_;

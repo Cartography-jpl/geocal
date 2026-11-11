@@ -52,7 +52,7 @@ GalileoCamera::GalileoCamera()
 class F : public DFunctor {
 public:
   F(double R) : R_(R) {}
-  virtual double operator()(const double& r) const
+  double operator()(const double& r) const override
   {
     return r + gll_nonlinear_a * r * r * r - R_;
   }

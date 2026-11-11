@@ -65,7 +65,7 @@ public:
   {
     Cam.add_observer(*this);
   }
-  virtual ~GlasGfmCameraModelImp() {}
+  ~GlasGfmCameraModelImp() override = default;
   virtual void fc_to_xy(const FrameCoordinate& F, double& X,
                         double& Y) const = 0;
   virtual void fc_to_xy(const FrameCoordinateWithDerivative& F,
@@ -75,7 +75,7 @@ public:
   virtual void xy_to_fc(const AutoDerivative<double>& X,
                         const AutoDerivative<double>& Y,
                         FrameCoordinateWithDerivative& F) const = 0;
-  virtual void notify_update(const Camera& Observed_object)
+  void notify_update(const Camera& Observed_object) override
   {
     cache_stale = true;
   }
@@ -87,8 +87,8 @@ public:
 class GlasFa : public GlasGfmCameraModelImp {
 public:
   GlasFa(GlasGfmCamera& Cam) : GlasGfmCameraModelImp(Cam) {}
-  virtual ~GlasFa() {}
-  virtual void fc_to_xy(const FrameCoordinate& F, double& X, double& Y) const
+  ~GlasFa() override = default;
+  void fc_to_xy(const FrameCoordinate& F, double& X, double& Y) const override
   {
     fill_cache();
     int i = F.sample / dsamp;
@@ -111,9 +111,9 @@ public:
       Y = (F.sample - ibase) * (fa(i, 3) - fa(i, 1)) / dsamp + fa(i, 1);
     }
   }
-  virtual void fc_to_xy(const FrameCoordinateWithDerivative& F,
-                        AutoDerivative<double>& X,
-                        AutoDerivative<double>& Y) const
+  void fc_to_xy(const FrameCoordinateWithDerivative& F,
+                AutoDerivative<double>& X,
+                AutoDerivative<double>& Y) const override
   {
     fill_cache();
     int i = F.sample.value() / dsamp;
@@ -136,7 +136,7 @@ public:
       Y = (F.sample - ibase) * (fa(i, 3) - fa(i, 1)) / dsamp + fa(i, 1);
     }
   }
-  virtual void xy_to_fc(double X, double Y, FrameCoordinate& F) const
+  void xy_to_fc(double X, double Y, FrameCoordinate& F) const override
   {
     fill_cache();
     if(line_is_y) {
@@ -155,9 +155,9 @@ public:
           p_space;
     }
   }
-  virtual void xy_to_fc(const AutoDerivative<double>& X,
-                        const AutoDerivative<double>& Y,
-                        FrameCoordinateWithDerivative& F) const
+  void xy_to_fc(const AutoDerivative<double>& X,
+                const AutoDerivative<double>& Y,
+                FrameCoordinateWithDerivative& F) const override
   {
     fill_cache();
     if(line_is_y) {
@@ -261,9 +261,9 @@ class GfmFa;
 class GfmFaEqu : public VFunctor {
 public:
   GfmFaEqu(const GfmFa& F, double X, double Y) : f(F), x(X), y(Y) {}
-  virtual ~GfmFaEqu() {}
-  virtual blitz::Array<double, 1>
-  operator()(const blitz::Array<double, 1>& X) const;
+  ~GfmFaEqu() override = default;
+  blitz::Array<double, 1>
+  operator()(const blitz::Array<double, 1>& X) const override;
   const GfmFa& f;
   double x, y;
 };
@@ -271,8 +271,8 @@ public:
 class GfmFa : public GlasGfmCameraModelImp {
 public:
   GfmFa(GlasGfmCamera& Cam) : GlasGfmCameraModelImp(Cam) {}
-  virtual ~GfmFa() {}
-  virtual void fc_to_xy(const FrameCoordinate& F, double& X, double& Y) const
+  ~GfmFa() override = default;
+  void fc_to_xy(const FrameCoordinate& F, double& X, double& Y) const override
   {
     fill_cache();
     // Right now, just have one block.
@@ -300,9 +300,9 @@ public:
     X = (s - j) * (x1 - x0) + x0;
     Y = (s - j) * (y1 - y0) + y0;
   }
-  virtual void fc_to_xy(const FrameCoordinateWithDerivative& F,
-                        AutoDerivative<double>& X,
-                        AutoDerivative<double>& Y) const
+  void fc_to_xy(const FrameCoordinateWithDerivative& F,
+                AutoDerivative<double>& X,
+                AutoDerivative<double>& Y) const override
   {
     fill_cache();
     // Right now, just have one block
@@ -331,7 +331,7 @@ public:
     X = (s - j) * (x1 - x0) + x0;
     Y = (s - j) * (y1 - y0) + y0;
   }
-  virtual void xy_to_fc(double X, double Y, FrameCoordinate& F) const
+  void xy_to_fc(double X, double Y, FrameCoordinate& F) const override
   {
     fill_cache();
     // For now, we just brute force this. We can try doing something
@@ -343,9 +343,9 @@ public:
     F.line = res(0);
     F.sample = res(1);
   }
-  virtual void xy_to_fc(const AutoDerivative<double>& X,
-                        const AutoDerivative<double>& Y,
-                        FrameCoordinateWithDerivative& F) const
+  void xy_to_fc(const AutoDerivative<double>& X,
+                const AutoDerivative<double>& Y,
+                FrameCoordinateWithDerivative& F) const override
   {
     fill_cache();
     FrameCoordinate fc, fc_dx, fc_dy;

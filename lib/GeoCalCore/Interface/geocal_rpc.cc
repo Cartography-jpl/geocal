@@ -157,7 +157,7 @@ void Rpc::naif_code(int Naif_code)
   if(Naif_code != CoordinateConverter::EARTH_NAIF_CODE)
     coordinate_converter.reset(new PlanetocentricConverter(Naif_code));
   else
-    coordinate_converter.reset((CoordinateConverter*)0);
+    coordinate_converter.reset((CoordinateConverter*)nullptr);
 }
 
 //-----------------------------------------------------------------------
@@ -671,9 +671,9 @@ Rpc::ground_coordinate(const ImageCoordinate& Ic, double Height) const
       : r_(R), ic_(Ic), h_(Height)
     {
     }
-    virtual ~RpcEq() {}
-    virtual blitz::Array<double, 1>
-    operator()(const blitz::Array<double, 1>& X) const
+    ~RpcEq() override = default;
+    blitz::Array<double, 1>
+    operator()(const blitz::Array<double, 1>& X) const override
     {
       ImageCoordinate icres = r_.image_coordinate(X(0), X(1), h_);
       blitz::Array<double, 1> res(2);
@@ -681,7 +681,7 @@ Rpc::ground_coordinate(const ImageCoordinate& Ic, double Height) const
       res(1) = icres.sample - ic_.sample;
       return res;
     }
-    virtual blitz::Array<double, 2> df(const blitz::Array<double, 1>& X) const
+    blitz::Array<double, 2> df(const blitz::Array<double, 1>& X) const override
     {
       blitz::Array<double, 2> jac = r_.image_coordinate_jac(X(0), X(1), h_);
       blitz::Array<double, 2> res(jac(Range::all(), Range(0, 1)));

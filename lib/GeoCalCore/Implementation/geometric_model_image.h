@@ -36,8 +36,8 @@ public:
       itype_(Interpolation_type), raw_data_(Data), model(Geom_model)
   {
   }
-  virtual ~GeometricModelImage() {}
-  virtual void print(std::ostream& Os) const;
+  ~GeometricModelImage() override = default;
+  void print(std::ostream& Os) const override;
   interpolation_type itype() const { return itype_; }
   double fill_value() const { return fill_value_; }
   const boost::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
@@ -45,13 +45,12 @@ public:
   {
     return model;
   }
-  virtual blitz::Array<double, 2> interpolate(double Line, double Sample,
-                                              int Number_line,
-                                              int Number_sample,
-                                              double Fill_value = 0.0) const;
+  blitz::Array<double, 2> interpolate(double Line, double Sample,
+                                      int Number_line, int Number_sample,
+                                      double Fill_value = 0.0) const override;
 protected:
-  virtual void calc(int Lstart, int Sstart) const;
-  GeometricModelImage() {}
+  void calc(int Lstart, int Sstart) const override;
+  GeometricModelImage() = default;
 private:
   double fill_value_;
   interpolation_type itype_;

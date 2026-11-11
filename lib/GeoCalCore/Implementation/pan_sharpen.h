@@ -25,7 +25,7 @@ public:
   PanSharpen(const boost::shared_ptr<RasterImage>& Pan,
              const boost::shared_ptr<RasterImageMultiBand>& Mul,
              bool Force_rpc = false, bool Log_progress = true);
-  virtual ~PanSharpen() {}
+  ~PanSharpen() override = default;
 
   // To help with debugging, these are the pieces that make up the pan
   // sharpen calculation. These pieces are subset to cover the same
@@ -35,7 +35,7 @@ public:
   Statistic psq_stat;
   Statistic isq_stat;
 protected:
-  virtual void calc(int Start_line, int Start_sample) const;
+  void calc(int Start_line, int Start_sample) const override;
 private:
   void initialize(const boost::shared_ptr<ImageGroundConnection> Pan_ig,
                   const boost::shared_ptr<ImageGroundConnection> Ms_ig,

@@ -24,8 +24,8 @@ public:
       time_correlation_domain_flag_(V.time_correlation_domain_flag())
   {
   }
-  RsmBSubgroup() {}
-  virtual ~RsmBSubgroup() {}
+  RsmBSubgroup() = default;
+  ~RsmBSubgroup() override = default;
   int number_parameter() const { return cov_.rows(); }
   bool is_csm_correlation() const { return time_correlation_.cols() == 4; }
   const blitz::Array<double, 2>& covariance() const { return cov_; }
@@ -74,7 +74,7 @@ public:
   {
   }
   RsmBUnmodeledCovariance() : cov_(2, 2) {}
-  virtual ~RsmBUnmodeledCovariance() {}
+  ~RsmBUnmodeledCovariance() override = default;
   bool is_csm_correlation() const { return row_time_correlation_.cols() == 4; }
   const blitz::Array<double, 2>& covariance() const { return cov_; }
   const blitz::Array<double, 2>& row_time_correlation() const
@@ -121,22 +121,22 @@ public:
                          double H_max, const RsmId& Rsm_id,
                          const std::string& Triangulation_id = "");
   RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V);
-  virtual ~RsmIndirectCovarianceB() {}
+  ~RsmIndirectCovarianceB() override = default;
 
   std::string tre_string() const;
   static boost::shared_ptr<RsmIndirectCovarianceB>
   read_tre_string(const std::string& Tre_in);
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   const std::string& covariance_version_date() const { return cvdate; }
   void covariance_version_date(const std::string& V) { cvdate = V; }
   bool has_indirect_error_covariance() const { return subgroup_.size() != 0; }
   bool has_unmodeled_error_covariance() const { return bool(ucov_); }
-  virtual bool has_ground_coordinate_parameter() const
+  bool has_ground_coordinate_parameter() const override
   {
     return RsmBParameterDesc::has_ground_coordinate_parameter();
   }
-  virtual int naif_code() const { return RsmBParameterDesc::naif_code(); }
-  virtual void naif_code(int Naif_code)
+  int naif_code() const override { return RsmBParameterDesc::naif_code(); }
+  void naif_code(int Naif_code) override
   {
     RsmBParameterDesc::naif_code(Naif_code);
   }

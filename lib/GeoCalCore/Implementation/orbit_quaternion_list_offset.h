@@ -40,7 +40,7 @@ public:
   {
     init();
   }
-  virtual ~OrbitQuaternionListOffset() {}
+  ~OrbitQuaternionListOffset() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the base orbit we are applying the offset to.
@@ -61,11 +61,11 @@ public:
     return pos_off_;
   }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 protected:
-  virtual boost::shared_ptr<QuaternionOrbitData>
-  orbit_data_create(Time T) const;
-  OrbitQuaternionListOffset() {}
+  boost::shared_ptr<QuaternionOrbitData>
+  orbit_data_create(Time T) const override;
+  OrbitQuaternionListOffset() = default;
 private:
   // These needs to be a Orbit for boost serialization, however it is
   // is actually of the type OrbitQuaternionList.
@@ -94,7 +94,7 @@ public:
       pos_off_(Position_offset_sc_coordinate)
   {
   }
-  virtual ~OrbitScCoorOffset() {}
+  ~OrbitScCoorOffset() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the base orbit we are applying the offset to.
@@ -115,18 +115,18 @@ public:
     return pos_off_;
   }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if
     // this becomes an issue.
     return orbit_data(T.value());
   }
 protected:
-  OrbitScCoorOffset() {}
+  OrbitScCoorOffset() = default;
 private:
   // These needs to be a Orbit for boost serialization, however it is
   // is actually of the type OrbitQuaternionList.

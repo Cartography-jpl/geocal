@@ -240,8 +240,8 @@ Rsm::ground_intersection(const ImageCoordinate& Ic, const Dem& D,
       : r(R), ic(Ic), d(D)
     {
     }
-    virtual ~Zeq() {}
-    virtual double operator()(const double& Z) const
+    ~Zeq() override = default;
+    double operator()(const double& Z) const override
     {
       return d.distance_to_surface(*r.ground_coordinate_z(ic, Z));
     }
@@ -275,8 +275,8 @@ Rsm::polish_intersection(const ImageCoordinate& Ic, const Dem& D,
       : r(R), ic(Ic), d(D)
     {
     }
-    virtual ~Zeq() {}
-    virtual double operator()(const double& Z) const
+    ~Zeq() override = default;
+    double operator()(const double& Z) const override
     {
       return d.distance_to_surface(*r.ground_coordinate_z(ic, Z));
     }
@@ -334,9 +334,9 @@ Rsm::ground_coordinate_z(const ImageCoordinate& Ic, double Z) const
       : r_(R), ic_(Ic), z_(Z)
     {
     }
-    virtual ~RsmEq() {}
-    virtual blitz::Array<double, 1>
-    operator()(const blitz::Array<double, 1>& X) const
+    ~RsmEq() override = default;
+    blitz::Array<double, 1>
+    operator()(const blitz::Array<double, 1>& X) const override
     {
       ImageCoordinate icres;
       bool in_valid_range;
@@ -346,7 +346,7 @@ Rsm::ground_coordinate_z(const ImageCoordinate& Ic, double Z) const
       res(1) = icres.sample - ic_.sample;
       return res;
     }
-    virtual blitz::Array<double, 2> df(const blitz::Array<double, 1>& X) const
+    blitz::Array<double, 2> df(const blitz::Array<double, 1>& X) const override
     {
       blitz::Array<double, 2> jac =
           r_.image_coordinate_jacobian(X(0), X(1), z_);

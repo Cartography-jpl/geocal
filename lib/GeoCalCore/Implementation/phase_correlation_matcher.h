@@ -35,15 +35,14 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~PhaseCorrelationMatcher();
+  ~PhaseCorrelationMatcher() override;
 
-  virtual void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
-                          const RasterImage& New, const ImageMask& New_mask,
-                          const ImageCoordinate& Ref_loc,
-                          const ImageCoordinate& New_guess,
-                          ImageCoordinate& New_res, double& Line_sigma,
-                          double& Sample_sigma, bool& Success,
-                          int* Diagnostic_code = 0) const;
+  void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
+                  const RasterImage& New, const ImageMask& New_mask,
+                  const ImageCoordinate& Ref_loc,
+                  const ImageCoordinate& New_guess, ImageCoordinate& New_res,
+                  double& Line_sigma, double& Sample_sigma, bool& Success,
+                  int* Diagnostic_code = nullptr) const override;
 
   /// TODO Go through and change the variable names used here. But for
   /// now, match Al's code
@@ -68,7 +67,7 @@ public:
   //-----------------------------------------------------------------------
   double correlation_last_match() const { return vmax; }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   // Temporarily expose this. This is so we can refactor picmtch5,
   // we'll move this back to private shortly.
   //private:

@@ -30,9 +30,9 @@ namespace {
 // point, with the pixel value as the weight.
 class AllPixelDetector : public FeatureDetector {
 public:
-  virtual ~AllPixelDetector() {}
-  virtual std::vector<InterestPoint>
-  interest_point_detect(const RasterImage& Img) const
+  ~AllPixelDetector() override = default;
+  std::vector<InterestPoint>
+  interest_point_detect(const RasterImage& Img) const override
   {
     std::vector<InterestPoint> res;
     for(int i = 0; i < Img.number_line(); ++i)
@@ -40,7 +40,7 @@ public:
         res.push_back(InterestPoint(ImageCoordinate(i, j), Img(i, j)));
     return res;
   }
-  virtual void print(std::ostream& Os) const { Os << "AllPixelDetector"; }
+  void print(std::ostream& Os) const override { Os << "AllPixelDetector"; }
 };
 
 // Mask the area with longitude >= Lon0, plus optionally one specific
@@ -48,19 +48,19 @@ public:
 class TestMask : public GroundMask {
 public:
   TestMask(double Lon0, const Geodetic& Pt) : lon0(Lon0), pt(Pt) {}
-  virtual ~TestMask() {}
-  virtual bool mask(const GroundCoordinate& Gc) const
+  ~TestMask() override = default;
+  bool mask(const GroundCoordinate& Gc) const override
   {
     return Gc.longitude() >= lon0 ||
            (fabs(Gc.longitude() - pt.longitude()) < 1e-9 &&
             fabs(Gc.latitude() - pt.latitude()) < 1e-9);
   }
-  virtual bool region_masked(const GroundCoordinate& Ulc,
-                             const GroundCoordinate& Lrc) const
+  bool region_masked(const GroundCoordinate& Ulc,
+                     const GroundCoordinate& Lrc) const override
   {
     return Ulc.longitude() >= lon0 && Lrc.longitude() >= lon0;
   }
-  virtual void print(std::ostream& Os) const { Os << "TestMask"; }
+  void print(std::ostream& Os) const override { Os << "TestMask"; }
 private:
   double lon0;
   Geodetic pt;

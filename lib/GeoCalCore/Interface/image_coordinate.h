@@ -38,9 +38,9 @@ public:
   /// Default constructor, line and sample aren't initialized.
   //-----------------------------------------------------------------------
 
-  ImageCoordinate() {}
+  ImageCoordinate() = default;
 
-  virtual ~ImageCoordinate() {}
+  ~ImageCoordinate() override = default;
 
   //-----------------------------------------------------------------------
   ///  Line number of image coordinate.
@@ -102,9 +102,9 @@ public:
   /// Default constructor, line and sample aren't initialized.
   //-----------------------------------------------------------------------
 
-  VicarImageCoordinate() {}
+  VicarImageCoordinate() = default;
 
-  virtual ~VicarImageCoordinate() {}
+  ~VicarImageCoordinate() override = default;
   //-----------------------------------------------------------------------
   ///  Line number of image coordinate.
   //-----------------------------------------------------------------------
@@ -168,9 +168,9 @@ public:
   /// Default constructor, line and sample aren't initialized.
   //-----------------------------------------------------------------------
 
-  ImageCoordinateWithDerivative() {}
+  ImageCoordinateWithDerivative() = default;
 
-  virtual ~ImageCoordinateWithDerivative() {}
+  ~ImageCoordinateWithDerivative() override = default;
 
   //-----------------------------------------------------------------------
   ///  Line number of image coordinate.

@@ -45,22 +45,22 @@ public:
       col_section_number_(Col_section_number)
   {
   }
-  virtual ~RsmGrid() {}
-  virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<RsmBase> clone() const
+  ~RsmGrid() override = default;
+  void print(std::ostream& Os) const override;
+  boost::shared_ptr<RsmBase> clone() const override
   {
     return boost::shared_ptr<RsmBase>(new RsmGrid(
         line_.rows(), line_.cols(), line_.depth(), ignore_igc_error_in_fit_,
         total_number_row_digit_, total_number_col_digit_,
         number_fractional_row_digit_, number_fractional_col_digit_));
   }
-  virtual bool check_zero_crossing(double Grid_spacing = 0.01) const
+  bool check_zero_crossing(double Grid_spacing = 0.01) const override
   {
     return false;
   }
   virtual ImageCoordinate image_coordinate(double X, double Y, double Z,
                                            bool Extrapolate_ok) const;
-  virtual ImageCoordinate image_coordinate(double X, double Y, double Z) const
+  ImageCoordinate image_coordinate(double X, double Y, double Z) const override
   {
     return image_coordinate(X, Y, Z, false);
   }
@@ -69,10 +69,10 @@ public:
   image_coordinate(const blitz::Array<double, 1>& X,
                    const blitz::Array<double, 1>& Y,
                    const blitz::Array<double, 1>& Z, bool Extrapolate_ok) const;
-  virtual blitz::Array<double, 2>
+  blitz::Array<double, 2>
   image_coordinate(const blitz::Array<double, 1>& X,
                    const blitz::Array<double, 1>& Y,
-                   const blitz::Array<double, 1>& Z) const
+                   const blitz::Array<double, 1>& Z) const override
   {
     return image_coordinate(X, Y, Z, false);
   }
@@ -81,10 +81,10 @@ public:
   image_coordinate(const blitz::Array<double, 2>& X,
                    const blitz::Array<double, 2>& Y,
                    const blitz::Array<double, 2>& Z, bool Extrapolate_ok) const;
-  virtual blitz::Array<double, 3>
+  blitz::Array<double, 3>
   image_coordinate(const blitz::Array<double, 2>& X,
                    const blitz::Array<double, 2>& Y,
-                   const blitz::Array<double, 2>& Z) const
+                   const blitz::Array<double, 2>& Z) const override
   {
     return image_coordinate(X, Y, Z, false);
   }
@@ -93,10 +93,10 @@ public:
   image_coordinate(const blitz::Array<double, 3>& X,
                    const blitz::Array<double, 3>& Y,
                    const blitz::Array<double, 3>& Z, bool Extrapolate_ok) const;
-  virtual blitz::Array<double, 4>
+  blitz::Array<double, 4>
   image_coordinate(const blitz::Array<double, 3>& X,
                    const blitz::Array<double, 3>& Y,
-                   const blitz::Array<double, 3>& Z) const
+                   const blitz::Array<double, 3>& Z) const override
   {
     return image_coordinate(X, Y, Z, false);
   }
@@ -104,14 +104,14 @@ public:
   virtual blitz::Array<double, 2>
   image_coordinate_jacobian(double X, double Y, double Z,
                             bool Extrapolate_ok) const;
-  virtual blitz::Array<double, 2> image_coordinate_jacobian(double X, double Y,
-                                                            double Z) const
+  blitz::Array<double, 2> image_coordinate_jacobian(double X, double Y,
+                                                    double Z) const override
   {
     return image_coordinate_jacobian(X, Y, Z, false);
   }
 
-  virtual void initial_guess(double Line, double Sample, double Z,
-                             double& X_guess, double& Y_guess) const
+  void initial_guess(double Line, double Sample, double Z, double& X_guess,
+                     double& Y_guess) const override
   {
     int z_index = (int)floor((Z - z_start()) / z_delta() + 0.5);
     X_guess =
@@ -119,16 +119,15 @@ public:
     Y_guess =
         y_start() + y_delta() * (y_offset(z_index) + number_y(z_index) / 2.0);
   }
-  virtual double initial_guess_z(double Line, double Sample) const
+  double initial_guess_z(double Line, double Sample) const override
   {
     return z_start() + z_delta() * number_z() / 2.0;
   }
-  virtual void fit(const ImageGroundConnection& Igc,
-                   const CoordinateConverter& Cconv, double Min_height,
-                   double Max_height, int Min_line, int Max_line,
-                   int Min_sample, int Max_sample);
-  virtual void fit_data(const blitz::Array<double, 2>& Data, int Min_line,
-                        int Max_line, int Min_sample, int Max_sample)
+  void fit(const ImageGroundConnection& Igc, const CoordinateConverter& Cconv,
+           double Min_height, double Max_height, int Min_line, int Max_line,
+           int Min_sample, int Max_sample) override;
+  void fit_data(const blitz::Array<double, 2>& Data, int Min_line, int Max_line,
+                int Min_sample, int Max_sample) override
   {
     throw Exception("Not implemented");
   }
@@ -222,16 +221,16 @@ public:
 
   const blitz::Array<double, 3>& sample_grid() const { return sample_; };
 
-  virtual int min_line() const { return min_line_; }
-  virtual int max_line() const { return max_line_; }
-  virtual int min_sample() const { return min_sample_; }
-  virtual int max_sample() const { return max_sample_; }
-  virtual double min_x() const { return x_start(); }
-  virtual double max_x() const { return x_start() + x_delta() * number_x(0); }
-  virtual double min_y() const { return y_start(); }
-  virtual double max_y() const { return y_start() + y_delta() * number_y(0); }
-  virtual double min_z() const { return z_start(); }
-  virtual double max_z() const { return z_start() + z_delta() * number_z(); }
+  int min_line() const override { return min_line_; }
+  int max_line() const override { return max_line_; }
+  int min_sample() const override { return min_sample_; }
+  int max_sample() const override { return max_sample_; }
+  double min_x() const override { return x_start(); }
+  double max_x() const override { return x_start() + x_delta() * number_x(0); }
+  double min_y() const override { return y_start(); }
+  double max_y() const override { return y_start() + y_delta() * number_y(0); }
+  double min_z() const override { return z_start(); }
+  double max_z() const override { return z_start() + z_delta() * number_z(); }
 
   //-----------------------------------------------------------------------
   /// If true, ignore igc errors in fit.
@@ -248,14 +247,14 @@ public:
   //-----------------------------------------------------------------------
   /// Row section number.
   //-----------------------------------------------------------------------
-  virtual int row_section_number() const { return row_section_number_; }
-  virtual void row_section_number(int V) { row_section_number_ = V; }
+  int row_section_number() const override { return row_section_number_; }
+  void row_section_number(int V) override { row_section_number_ = V; }
 
   //-----------------------------------------------------------------------
   /// Column section number.
   //-----------------------------------------------------------------------
-  virtual int col_section_number() const { return col_section_number_; }
-  virtual void col_section_number(int V) { col_section_number_ = V; }
+  int col_section_number() const override { return col_section_number_; }
+  void col_section_number(int V) override { col_section_number_ = V; }
 
   int total_number_row_digit() const { return total_number_row_digit_; }
   void total_number_row_digit(int v) { total_number_row_digit_ = v; }
@@ -299,7 +298,7 @@ public:
   /// pass the z values to use, rather than computing this in fit.
   //-----------------------------------------------------------------------
 
-  virtual void set_z_range(double Z_min, double Z_max)
+  void set_z_range(double Z_min, double Z_max) override
   {
     z_start_ = Z_min;
     z_delta_ = (Z_max - Z_min) / (number_z() - 1);

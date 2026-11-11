@@ -77,13 +77,13 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  FeatureDetector() {}
+  FeatureDetector() = default;
 
   //-----------------------------------------------------------------------
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~FeatureDetector() {}
+  ~FeatureDetector() override = default;
 
   //-----------------------------------------------------------------------
   /// Go through a RasterImage, and return a list of InterstPoints for

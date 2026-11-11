@@ -28,7 +28,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GroundMspiOrbit() {}
+  ~GroundMspiOrbit() override = default;
 
   //-----------------------------------------------------------------------
   /// Starting time
@@ -60,15 +60,15 @@ public:
 
   double rotation_rate() const { return rotation_rate_; }
 
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const;
-  virtual void print(std::ostream& Os) const;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override;
+  void print(std::ostream& Os) const override;
 private:
   Time tstart;
   boost::shared_ptr<GroundCoordinate> pos;
   double azimuth_, start_elevation_angle_, rotation_rate_;
-  GroundMspiOrbit() {}
+  GroundMspiOrbit() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

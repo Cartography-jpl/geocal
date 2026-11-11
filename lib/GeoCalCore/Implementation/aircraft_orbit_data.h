@@ -48,8 +48,8 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~AircraftOrbitData() {}
-  virtual void print(std::ostream& Os) const;
+  ~AircraftOrbitData() override = default;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Position of aircraft.
@@ -90,7 +90,7 @@ public:
     return vertical_definition_;
   }
 protected:
-  AircraftOrbitData() {}
+  AircraftOrbitData() = default;
   void initialize(const Time& Tm, const Geodetic& Position,
                   const boost::array<double, 3>& Vel_fixed, double Roll,
                   double Pitch, double Heading, VerticalDefinition V);

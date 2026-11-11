@@ -39,7 +39,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~RayCaster() {}
+  ~RayCaster() override = default;
 
   //-----------------------------------------------------------------------
   /// The CartesianFixed object that we are using for the

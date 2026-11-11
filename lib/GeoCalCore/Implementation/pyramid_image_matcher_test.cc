@@ -8,8 +8,8 @@ using namespace GeoCal;
 
 class NoImageMask : public ImageMask {
 public:
-  virtual bool mask(int Line, int Sample) const { return false; }
-  virtual void print(std::ostream& Os) const { Os << "NoImageMask\n"; }
+  bool mask(int Line, int Sample) const override { return false; }
+  void print(std::ostream& Os) const override { Os << "NoImageMask\n"; }
 };
 
 class PyramidImageMatcherFixture : public GlobalFixture {

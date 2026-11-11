@@ -36,7 +36,7 @@ public:
     range_min_check(start_level, 1);
   }
 
-  virtual ~PyramidImageMatcher() {}
+  ~PyramidImageMatcher() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying image matcher.
@@ -60,16 +60,15 @@ public:
 
   int start_level() const { return start_level_; }
 
-  virtual void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
-                          const RasterImage& New, const ImageMask& New_mask,
-                          const ImageCoordinate& Ref_loc,
-                          const ImageCoordinate& New_guess,
-                          ImageCoordinate& New_res, double& Line_sigma,
-                          double& Sample_sigma, bool& Success,
-                          int* Diagnostic = 0) const;
-  virtual void print(std::ostream& Os) const;
+  void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
+                  const RasterImage& New, const ImageMask& New_mask,
+                  const ImageCoordinate& Ref_loc,
+                  const ImageCoordinate& New_guess, ImageCoordinate& New_res,
+                  double& Line_sigma, double& Sample_sigma, bool& Success,
+                  int* Diagnostic = nullptr) const override;
+  void print(std::ostream& Os) const override;
 protected:
-  PyramidImageMatcher() {}
+  PyramidImageMatcher() = default;
 private:
   boost::shared_ptr<ImageMatcher> match_;
   int start_level_;

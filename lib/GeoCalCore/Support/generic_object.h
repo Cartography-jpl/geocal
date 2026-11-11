@@ -84,7 +84,7 @@ class GenericObject {
 public:
   // Have a virtual member function, which forces RTTI information to
   // be available.
-  virtual ~GenericObject() {}
+  virtual ~GenericObject() = default;
 private:
   GEOCAL_SERIALIZABLE();
 };

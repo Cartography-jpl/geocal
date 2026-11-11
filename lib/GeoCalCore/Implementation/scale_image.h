@@ -16,8 +16,8 @@ public:
     : CalcRaster(*Data), raw_data_(Data), scale_(Scale_factor)
   {
   }
-  virtual ~ScaleImage() {}
-  virtual void print(std::ostream& Os) const
+  ~ScaleImage() override = default;
+  void print(std::ostream& Os) const override
   {
     Os << "ScaleImage\n"
        << "  scale factor: " << scale_ << "\n"
@@ -27,12 +27,12 @@ public:
   const boost::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
   double scale_factor() const { return scale_; }
 protected:
-  virtual void calc(int Lstart, int Sstart) const
+  void calc(int Lstart, int Sstart) const override
   {
     data = scale_ *
            raw_data_->read_double(Lstart, Sstart, data.rows(), data.cols());
   }
-  ScaleImage() {}
+  ScaleImage() = default;
 private:
   boost::shared_ptr<RasterImage> raw_data_;
   double scale_;
@@ -52,8 +52,8 @@ public:
       raw_data_(Data), scale_(Scale_factor)
   {
   }
-  virtual ~ScaleImageMultiBand() {}
-  virtual void print(std::ostream& Os) const
+  ~ScaleImageMultiBand() override = default;
+  void print(std::ostream& Os) const override
   {
     Os << "ScaleImageMultiBand\n"
        << "  scale factor: " << scale_ << "\n"
@@ -66,12 +66,12 @@ public:
   }
   double scale_factor() const { return scale_; }
 protected:
-  virtual void calc(int Lstart, int Sstart) const
+  void calc(int Lstart, int Sstart) const override
   {
     data = scale_ *
            raw_data_->read_double(Lstart, Sstart, data.cols(), data.depth());
   }
-  ScaleImageMultiBand() {}
+  ScaleImageMultiBand() = default;
 private:
   boost::shared_ptr<RasterImageMultiBand> raw_data_;
   double scale_;
@@ -82,10 +82,10 @@ class ScaleImageGroundConnection : public virtual ImageGroundConnectionCopy {
 public:
   ScaleImageGroundConnection(
       const boost::shared_ptr<ImageGroundConnection>& Igc, double Scale_factor);
-  virtual ~ScaleImageGroundConnection() {}
-  virtual void print(std::ostream& Os) const;
+  ~ScaleImageGroundConnection() override = default;
+  void print(std::ostream& Os) const override;
 protected:
-  ScaleImageGroundConnection() {}
+  ScaleImageGroundConnection() = default;
 private:
   GEOCAL_SERIALIZABLE();
 };

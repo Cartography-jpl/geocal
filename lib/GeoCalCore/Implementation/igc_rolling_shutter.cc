@@ -172,15 +172,15 @@ public:
     : igc(Igc), tt(Tt), cam(Cam), p(P), band(Band), tmin(Tmin)
   {
   }
-  virtual ~IcEq() {}
-  virtual double operator()(const double& Toffset) const
+  ~IcEq() override = default;
+  double operator()(const double& Toffset) const override
   {
     Time t = tmin + Toffset;
     FrameCoordinate fc(cam->frame_line_coordinate(sc_look_vector(t), band), 0);
     ImageCoordinate ic = tt->image_coordinate(t, fc);
     return ic.line - fc.line;
   }
-  virtual double df(double Toffset) const
+  double df(double Toffset) const override
   {
     // Right now just do a finite difference. We can revisit this if
     // needed.
@@ -192,7 +192,7 @@ public:
     else
       return ((*this)(Toffset) - (*this)(Toffset - eps)) / eps;
   }
-  virtual AutoDerivative<double> f_with_derivative(double Toffset) const
+  AutoDerivative<double> f_with_derivative(double Toffset) const override
   {
     Time t = tmin + Toffset;
     FrameCoordinateWithDerivative fc = cam->frame_coordinate_with_derivative(

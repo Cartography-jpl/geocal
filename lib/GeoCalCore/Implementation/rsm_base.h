@@ -21,7 +21,7 @@ public:
       rsm_support_data_edition_(Rsm_support_data_edition)
   {
   }
-  virtual ~RsmBase() {}
+  ~RsmBase() override = default;
 
   //-----------------------------------------------------------------------
   /// Check for zero crossing in the denominator, i.e., do we have poles

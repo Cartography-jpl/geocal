@@ -1,6 +1,6 @@
 #include "unit_test_support.h"
 #include "trex_dem.h"
-#include <stdlib.h>
+#include <cstdlib>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(trex_dem, GlobalFixture)

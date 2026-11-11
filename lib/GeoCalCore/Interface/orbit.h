@@ -36,7 +36,7 @@ class QuaternionOrbitData;
 
 class OrbitData : public Printable<OrbitData> {
 public:
-  virtual ~OrbitData() {}
+  ~OrbitData() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert from ScLookVector to CartesianInertialLookVector.
@@ -314,50 +314,50 @@ public:
       const boost::array<AutoDerivative<double>, 3>& vel_inertial,
       const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q);
   QuaternionOrbitData(const QuaternionOrbitData& V);
-  virtual ~QuaternionOrbitData() {}
+  ~QuaternionOrbitData() override = default;
 
-  virtual CartesianInertialLookVector
+  CartesianInertialLookVector
   ci_look_vector(const ScLookVector& Sl,
-                 bool Include_velocity_aberration = true) const;
-  virtual CartesianInertialLookVectorWithDerivative
+                 bool Include_velocity_aberration = true) const override;
+  CartesianInertialLookVectorWithDerivative
   ci_look_vector(const ScLookVectorWithDerivative& Sl,
-                 bool Include_velocity_aberration = true) const;
-  virtual CartesianFixedLookVector
+                 bool Include_velocity_aberration = true) const override;
+  CartesianFixedLookVector
   cf_look_vector(const ScLookVector& Sl,
-                 bool Include_velocity_aberration = true) const;
-  virtual CartesianFixedLookVectorWithDerivative
+                 bool Include_velocity_aberration = true) const override;
+  CartesianFixedLookVectorWithDerivative
   cf_look_vector(const ScLookVectorWithDerivative& Sl,
-                 bool Include_velocity_aberration = true) const;
-  virtual ScLookVector
+                 bool Include_velocity_aberration = true) const override;
+  ScLookVector
   sc_look_vector(const CartesianInertialLookVector& Ci,
-                 bool Include_velocity_aberration = true) const;
-  virtual ScLookVectorWithDerivative
+                 bool Include_velocity_aberration = true) const override;
+  ScLookVectorWithDerivative
   sc_look_vector(const CartesianInertialLookVectorWithDerivative& Ci,
-                 bool Include_velocity_aberration = true) const;
-  virtual ScLookVector
+                 bool Include_velocity_aberration = true) const override;
+  ScLookVector
   sc_look_vector(const CartesianFixedLookVector& Cf,
-                 bool Include_velocity_aberration = true) const;
-  virtual ScLookVectorWithDerivative
+                 bool Include_velocity_aberration = true) const override;
+  ScLookVectorWithDerivative
   sc_look_vector(const CartesianFixedLookVectorWithDerivative& Cf,
-                 bool Include_velocity_aberration = true) const;
-  virtual ScLookVector
+                 bool Include_velocity_aberration = true) const override;
+  ScLookVector
   sc_look_vector(const CartesianFixed& Gc,
                  const boost::shared_ptr<Refraction>& Ref =
                      boost::shared_ptr<Refraction>(),
                  const boost::shared_ptr<VelocityAberration>& Vabb =
-                     boost::shared_ptr<VelocityAberration>()) const;
-  virtual ScLookVectorWithDerivative sc_look_vector_with_derivative(
+                     boost::shared_ptr<VelocityAberration>()) const override;
+  ScLookVectorWithDerivative sc_look_vector_with_derivative(
       const CartesianFixed& Gc,
       const boost::shared_ptr<Refraction>& Ref =
           boost::shared_ptr<Refraction>(),
       const boost::shared_ptr<VelocityAberration>& Vabb =
-          boost::shared_ptr<VelocityAberration>()) const;
+          boost::shared_ptr<VelocityAberration>()) const override;
 
   //-----------------------------------------------------------------------
   /// Return position as a ptr.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianInertial> position_ci() const
+  boost::shared_ptr<CartesianInertial> position_ci() const override
   {
     fill_in_ci_to_cf();
     return pos_ci;
@@ -367,8 +367,8 @@ public:
   /// Return position as a pointer.
   //-----------------------------------------------------------------------
 
-  virtual boost::array<AutoDerivative<double>, 3>
-  position_ci_with_derivative() const
+  boost::array<AutoDerivative<double>, 3>
+  position_ci_with_derivative() const override
   {
     fill_in_ci_to_cf();
     boost::array<AutoDerivative<double>, 3> res = {
@@ -381,14 +381,14 @@ public:
   /// Return position as a ptr.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixed> position_cf() const { return pos; }
+  boost::shared_ptr<CartesianFixed> position_cf() const override { return pos; }
 
   //-----------------------------------------------------------------------
   /// Return position as a ptr.
   //-----------------------------------------------------------------------
 
-  virtual boost::array<AutoDerivative<double>, 3>
-  position_cf_with_derivative() const
+  boost::array<AutoDerivative<double>, 3>
+  position_cf_with_derivative() const override
   {
     boost::array<AutoDerivative<double>, 3> res = {
         {pos_with_der.R_component_2(), pos_with_der.R_component_3(),
@@ -396,20 +396,20 @@ public:
     return res;
   }
 
-  virtual boost::array<double, 3> velocity_ci() const;
-  virtual boost::array<AutoDerivative<double>, 3>
-  velocity_ci_with_derivative() const;
-  virtual boost::array<double, 3> velocity_cf() const;
-  virtual boost::array<AutoDerivative<double>, 3>
-  velocity_cf_with_derivative() const;
+  boost::array<double, 3> velocity_ci() const override;
+  boost::array<AutoDerivative<double>, 3>
+  velocity_ci_with_derivative() const override;
+  boost::array<double, 3> velocity_cf() const override;
+  boost::array<AutoDerivative<double>, 3>
+  velocity_cf_with_derivative() const override;
 
   //-----------------------------------------------------------------------
   /// Return Time of OrbitData.
   //-----------------------------------------------------------------------
 
-  virtual Time time() const { return tm.value(); }
-  virtual TimeWithDerivative time_with_derivative() const { return tm; }
-  virtual void print(std::ostream& Os) const;
+  Time time() const override { return tm.value(); }
+  TimeWithDerivative time_with_derivative() const override { return tm; }
+  void print(std::ostream& Os) const override;
   static boost::shared_ptr<QuaternionOrbitData>
   interpolate(const QuaternionOrbitData& t1, const QuaternionOrbitData& t2,
               const TimeWithDerivative& tm, bool Extrapolation_ok = false);
@@ -480,7 +480,7 @@ public:
   //-----------------------------------------------------------------------
 
   bool from_cf() const { return from_cf_; }
-  virtual bool prefer_cf() const { return from_cf_; }
+  bool prefer_cf() const override { return from_cf_; }
 protected:
   //-----------------------------------------------------------------------
   /// Default constructor. Derived classes should call initialize before
@@ -596,11 +596,11 @@ public:
   {
   }
 
-  virtual void add_observer(Observer<Orbit>& Obs)
+  void add_observer(Observer<Orbit>& Obs) override
   {
     add_observer_do(Obs, *this);
   }
-  virtual void remove_observer(Observer<Orbit>& Obs)
+  void remove_observer(Observer<Orbit>& Obs) override
   {
     remove_observer_do(Obs, *this);
   }
@@ -609,7 +609,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Orbit() {}
+  ~Orbit() override = default;
 
   //-----------------------------------------------------------------------
   /// Give the frame coordinates that a particular point on the ground
@@ -943,11 +943,11 @@ public:
               double Ra_ascending_node = 255.355971130,
               double Ap_at_epoch = 69.086962170,
               double Mean_anomaly_at_epoch = 290.912925280);
-  virtual ~KeplerOrbit() {}
-  virtual boost::shared_ptr<OrbitData> orbit_data(Time T) const;
-  virtual boost::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const;
-  virtual void print(std::ostream& Os) const;
+  ~KeplerOrbit() override = default;
+  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  boost::shared_ptr<OrbitData>
+  orbit_data(const TimeWithDerivative& T) const override;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Epoch that rest of data is for.

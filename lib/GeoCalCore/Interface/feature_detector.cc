@@ -121,8 +121,8 @@ FeatureDetector::interest_point_grid(const RasterImage& Img,
   std::vector<ImageCoordinate> res;
   for(int i = 0; i < Number_grid_line; ++i)
     for(int j = 0; j < Number_grid_sample; ++j) {
-      boost::shared_ptr<ImageCoordinate> r =
-          ip_grid(Img, 0, i, j, Number_grid_line, Number_grid_sample, Border);
+      boost::shared_ptr<ImageCoordinate> r = ip_grid(
+          Img, nullptr, i, j, Number_grid_line, Number_grid_sample, Border);
       if(r)
         res.push_back(*r);
     }
@@ -160,5 +160,6 @@ boost::shared_ptr<ImageCoordinate> FeatureDetector::interest_point_grid_ptr(
 {
   range_check(i, 0, Number_grid_line);
   range_check(j, 0, Number_grid_sample);
-  return ip_grid(Img, 0, i, j, Number_grid_line, Number_grid_sample, Border);
+  return ip_grid(Img, nullptr, i, j, Number_grid_line, Number_grid_sample,
+                 Border);
 }

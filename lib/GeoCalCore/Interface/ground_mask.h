@@ -50,7 +50,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~GroundMask() {}
+  ~GroundMask() override = default;
 
   //-----------------------------------------------------------------------
   /// Indicate if a particular point is masked. If true, the point is
@@ -96,7 +96,7 @@ public:
   /// Create a empty CombinedGroundMask.
   //-----------------------------------------------------------------------
 
-  CombinedGroundMask() {}
+  CombinedGroundMask() = default;
 
   //-----------------------------------------------------------------------
   /// Create a CombinedGroundMask using the given set of masks.
@@ -107,7 +107,7 @@ public:
   {
   }
 
-  virtual ~CombinedGroundMask() {}
+  ~CombinedGroundMask() override = default;
 
   //-----------------------------------------------------------------------
   /// Create a CombinedGroundMask using the given set of masks, where we get
@@ -119,15 +119,15 @@ public:
   {
   }
 
-  virtual bool mask(const GroundCoordinate& Gc) const;
-  virtual bool region_masked(const GroundCoordinate& Ulc,
-                             const GroundCoordinate& Lrc) const;
+  bool mask(const GroundCoordinate& Gc) const override;
+  bool region_masked(const GroundCoordinate& Ulc,
+                     const GroundCoordinate& Lrc) const override;
 
   //-----------------------------------------------------------------------
   /// Print to given stream.
   //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Possibly empty set of masks to use.

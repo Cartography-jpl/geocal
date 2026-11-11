@@ -146,9 +146,9 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~VicarRasterImage() {}
+  ~VicarRasterImage() override = default;
 
-  virtual bool copy_needs_double() const
+  bool copy_needs_double() const override
   {
     return (vicar_file().type() == VicarFile::VICAR_FLOAT ||
             vicar_file().type() == VicarFile::VICAR_DOUBLE);
@@ -169,7 +169,7 @@ public:
   /// Flush data to disk
   //-----------------------------------------------------------------------
 
-  virtual void flush() const
+  void flush() const override
   {
     RasterImageTiledFile::flush();
     vicar_file().flush();
@@ -263,7 +263,7 @@ public:
     map_info_.reset(new MapInfo(vicar_file_->map_info()));
   }
 protected:
-  VicarRasterImage() {}
+  VicarRasterImage() = default;
 private:
   boost::shared_ptr<VicarFile> vicar_file_;
   ///< Underlying data.

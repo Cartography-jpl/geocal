@@ -74,30 +74,30 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~RsmImageGroundConnection() {}
-  virtual void cf_look_vector(const ImageCoordinate& Ic,
-                              CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const;
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const;
-  virtual boost::shared_ptr<GroundCoordinate>
-  ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const;
-  virtual void image_coordinate_extended(const GroundCoordinate& Gc,
-                                         ImageCoordinate& Res,
-                                         bool& Success) const;
-  virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const;
-  virtual void image_coordinate_with_status(const GroundCoordinate& Gc,
-                                            ImageCoordinate& Res,
-                                            bool& Success) const;
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_parm(const GroundCoordinate& Gc) const
+  ~RsmImageGroundConnection() override = default;
+  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
+                      boost::shared_ptr<CartesianFixed>& P) const override;
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override;
+  boost::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override;
+  void image_coordinate_extended(const GroundCoordinate& Gc,
+                                 ImageCoordinate& Res,
+                                 bool& Success) const override;
+  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override;
+  void image_coordinate_with_status(const GroundCoordinate& Gc,
+                                    ImageCoordinate& Res,
+                                    bool& Success) const override;
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(const GroundCoordinate& Gc) const override
   {
     return rsm_->image_coordinate_jac_parm(Gc);
   }
 
-  virtual void print(std::ostream& Os) const;
-  virtual blitz::Array<double, 2>
-  image_coordinate_jac_cf(const CartesianFixed& Gc) const;
+  void print(std::ostream& Os) const override;
+  blitz::Array<double, 2>
+  image_coordinate_jac_cf(const CartesianFixed& Gc) const override;
 
   //-----------------------------------------------------------------------
   /// RSM that we are using
@@ -105,24 +105,24 @@ public:
 
   const boost::shared_ptr<Rsm>& rsm() const { return rsm_; }
 
-  virtual blitz::Array<double, 1> parameter() const
+  blitz::Array<double, 1> parameter() const override
   {
     return WithParameterNested::parameter();
   }
-  virtual void parameter(const blitz::Array<double, 1>& Parm)
+  void parameter(const blitz::Array<double, 1>& Parm) override
   {
     WithParameterNested::parameter(Parm);
   }
-  virtual ArrayAd<double, 1> parameter_with_derivative() const
+  ArrayAd<double, 1> parameter_with_derivative() const override
   {
     return WithParameterNested::parameter_with_derivative();
   }
-  virtual void parameter_with_derivative(const ArrayAd<double, 1>& Parm)
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     WithParameterNested::parameter_with_derivative(Parm);
   }
 protected:
-  RsmImageGroundConnection() {}
+  RsmImageGroundConnection() = default;
 private:
   boost::shared_ptr<Rsm> rsm_;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();

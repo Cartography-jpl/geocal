@@ -29,13 +29,13 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  Camera() {}
+  Camera() = default;
 
-  virtual void add_observer(Observer<Camera>& Obs)
+  void add_observer(Observer<Camera>& Obs) override
   {
     add_observer_do(Obs, *this);
   }
-  virtual void remove_observer(Observer<Camera>& Obs)
+  void remove_observer(Observer<Camera>& Obs) override
   {
     remove_observer_do(Obs, *this);
   }
@@ -44,7 +44,7 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Camera() {}
+  ~Camera() override = default;
 protected:
   //-----------------------------------------------------------------------
   /// A copy starts with no observers: Observable can't be copied (its
@@ -182,25 +182,25 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~SubCamera() {}
-  virtual double integration_time(int Band) const
+  ~SubCamera() override = default;
+  double integration_time(int Band) const override
   {
     return cam_->integration_time(Band);
   }
-  virtual int number_band() const { return cam_->number_band(); }
-  virtual int number_line(int UNUSED(Band)) const { return number_line_; }
-  virtual int number_sample(int UNUSED(Band)) const { return number_sample_; }
-  virtual FrameCoordinate frame_coordinate(const ScLookVector& Sl,
-                                           int Band) const
+  int number_band() const override { return cam_->number_band(); }
+  int number_line(int UNUSED(Band)) const override { return number_line_; }
+  int number_sample(int UNUSED(Band)) const override { return number_sample_; }
+  FrameCoordinate frame_coordinate(const ScLookVector& Sl,
+                                   int Band) const override
   {
     FrameCoordinate fc = cam_->frame_coordinate(Sl, Band);
     fc.line -= start_line_;
     fc.sample -= start_sample_;
     return fc;
   }
-  virtual FrameCoordinateWithDerivative
+  FrameCoordinateWithDerivative
   frame_coordinate_with_derivative(const ScLookVectorWithDerivative& Sl,
-                                   int Band) const
+                                   int Band) const override
   {
     FrameCoordinateWithDerivative fc =
         cam_->frame_coordinate_with_derivative(Sl, Band);
@@ -208,34 +208,34 @@ public:
     fc.sample -= start_sample_;
     return fc;
   }
-  virtual double frame_line_coordinate(const ScLookVector& Sl, int Band) const
+  double frame_line_coordinate(const ScLookVector& Sl, int Band) const override
   {
     return cam_->frame_coordinate(Sl, Band).line - start_line_;
   }
-  virtual ScLookVector sc_look_vector(const FrameCoordinate& F, int Band) const
+  ScLookVector sc_look_vector(const FrameCoordinate& F, int Band) const override
   {
     FrameCoordinate fc = F;
     fc.line += start_line_;
     fc.sample += start_sample_;
     return cam_->sc_look_vector(fc, Band);
   }
-  virtual ScLookVectorWithDerivative
+  ScLookVectorWithDerivative
   sc_look_vector_with_derivative(const FrameCoordinateWithDerivative& F,
-                                 int Band) const
+                                 int Band) const override
   {
     FrameCoordinateWithDerivative fc = F;
     fc.line += start_line_;
     fc.sample += start_sample_;
     return cam_->sc_look_vector_with_derivative(fc, Band);
   }
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   const boost::shared_ptr<Camera>& full_camera() const { return cam_; }
   int start_line() const { return start_line_; }
   int start_sample() const { return start_sample_; }
 private:
   boost::shared_ptr<Camera> cam_;
   int start_line_, start_sample_, number_line_, number_sample_;
-  SubCamera() {}
+  SubCamera() = default;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -252,35 +252,36 @@ public:
                double Focal = 123.8e-3, double line_pitch = 18e-6,
                double sample_pitch = 21e-6, int Number_line = 1,
                int Number_sample = 1504);
-  virtual ~SimpleCamera() {}
+  ~SimpleCamera() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of bands in camera.
   //-----------------------------------------------------------------------
 
-  virtual int number_band() const { return 1; }
+  int number_band() const override { return 1; }
 
   //-----------------------------------------------------------------------
   /// Number of lines in camera for given band.
   //-----------------------------------------------------------------------
 
-  virtual int number_line(int UNUSED(Band)) const { return nline; }
+  int number_line(int UNUSED(Band)) const override { return nline; }
 
   //-----------------------------------------------------------------------
   /// Number of samples in camera for given band.
   //-----------------------------------------------------------------------
 
-  virtual int number_sample(int UNUSED(Band)) const { return nsample; }
-  virtual FrameCoordinate frame_coordinate(const ScLookVector& Sl,
-                                           int Band) const;
-  virtual FrameCoordinateWithDerivative
+  int number_sample(int UNUSED(Band)) const override { return nsample; }
+  FrameCoordinate frame_coordinate(const ScLookVector& Sl,
+                                   int Band) const override;
+  FrameCoordinateWithDerivative
   frame_coordinate_with_derivative(const ScLookVectorWithDerivative& Sl,
-                                   int Band) const;
-  virtual ScLookVector sc_look_vector(const FrameCoordinate& F, int Band) const;
-  virtual ScLookVectorWithDerivative
+                                   int Band) const override;
+  ScLookVector sc_look_vector(const FrameCoordinate& F,
+                              int Band) const override;
+  ScLookVectorWithDerivative
   sc_look_vector_with_derivative(const FrameCoordinateWithDerivative& F,
-                                 int Band) const;
-  virtual void print(std::ostream& Os) const;
+                                 int Band) const override;
+  void print(std::ostream& Os) const override;
   double beta() const { return beta_; }
   double delta() const { return delta_; }
   double epsilon() const { return epsilon_; }

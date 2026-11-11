@@ -14,8 +14,8 @@ namespace GeoCal {
 *******************************************************************/
 class CalcRasterMultiBand : public RasterImageMultiBandVariable {
 public:
-  virtual blitz::Array<double, 3> read_double(int Lstart, int Sstart, int Nline,
-                                              int Nsamp) const;
+  blitz::Array<double, 3> read_double(int Lstart, int Sstart, int Nline,
+                                      int Nsamp) const override;
 
   //-----------------------------------------------------------------------
   /// We generally need doubles for copying CalcRaster. Specific classes
@@ -23,7 +23,7 @@ public:
   /// doubles.
   //-----------------------------------------------------------------------
 
-  virtual bool copy_needs_double() const { return true; }
+  bool copy_needs_double() const override { return true; }
 
 protected:
   blitz::Array<double, 3>& data_ptr() { return data; }
@@ -42,7 +42,7 @@ protected:
   /// variables.
   //-----------------------------------------------------------------------
 
-  CalcRasterMultiBand() {}
+  CalcRasterMultiBand() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that we find the size information from the given

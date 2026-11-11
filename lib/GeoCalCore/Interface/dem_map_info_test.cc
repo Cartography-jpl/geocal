@@ -19,9 +19,9 @@ public:
                   50, 60, 50 + 100, 60 + 25, 100, 25))
   {
   }
-  virtual ~DemMapInfoTest() {}
-  virtual void print(std::ostream& Os) const { Os << "DemMapInfoTest\n"; }
-  virtual double elevation(int Y_index, int X_index) const
+  ~DemMapInfoTest() override = default;
+  void print(std::ostream& Os) const override { Os << "DemMapInfoTest\n"; }
+  double elevation(int Y_index, int X_index) const override
   {
     return 2 * Y_index + X_index;
   }
@@ -39,9 +39,9 @@ public:
           Outside_is_error)
   {
   }
-  virtual ~DemMapInfoPlane() {}
-  virtual void print(std::ostream& Os) const { Os << "DemMapInfoPlane\n"; }
-  virtual double elevation(int Y_index, int X_index) const
+  ~DemMapInfoPlane() override = default;
+  void print(std::ostream& Os) const override { Os << "DemMapInfoPlane\n"; }
+  double elevation(int Y_index, int X_index) const override
   {
     return 2 * Y_index + X_index;
   }

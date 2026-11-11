@@ -15,23 +15,23 @@ public:
   {
     max_l = (int)round((Max_time - Min_time) / tspace);
   }
-  virtual ~RollingShutterConstantTimeTable() {}
-  virtual ImageCoordinate image_coordinate(Time T,
-                                           const FrameCoordinate& F) const
+  ~RollingShutterConstantTimeTable() override = default;
+  ImageCoordinate image_coordinate(Time T,
+                                   const FrameCoordinate& F) const override
   {
     range_check_inclusive(T, min_time(), max_time());
     double line = (T - min_time()) / tspace;
     return ImageCoordinate(line, F.sample);
   }
-  virtual ImageCoordinateWithDerivative
-  image_coordinate_with_derivative(const TimeWithDerivative& T,
-                                   const FrameCoordinateWithDerivative& F) const
+  ImageCoordinateWithDerivative image_coordinate_with_derivative(
+      const TimeWithDerivative& T,
+      const FrameCoordinateWithDerivative& F) const override
   {
     range_check_inclusive(T.value(), min_time(), max_time());
     AutoDerivative<double> line = (T - min_time()) / tspace;
     return ImageCoordinateWithDerivative(line, F.sample);
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Rolling Shutter Constant spacing Time Table:\n"
        << "  Min line:     " << min_line() << "\n"
@@ -40,28 +40,28 @@ public:
        << "  Max time:     " << max_time() << "\n"
        << "  Time spacing: " << tspace << "s\n";
   }
-  virtual void time(const ImageCoordinate& Ic, Time& T,
-                    FrameCoordinate& F) const
+  void time(const ImageCoordinate& Ic, Time& T,
+            FrameCoordinate& F) const override
   {
     range_check(Ic.line, (double)min_line(), (double)max_line() + 1.0);
     T = min_time() + Ic.line * tspace;
     F = FrameCoordinate(Ic.line, Ic.sample);
   }
-  virtual void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
-                                    TimeWithDerivative& T,
-                                    FrameCoordinateWithDerivative& F) const
+  void time_with_derivative(const ImageCoordinateWithDerivative& Ic,
+                            TimeWithDerivative& T,
+                            FrameCoordinateWithDerivative& F) const override
   {
     range_check(Ic.line.value(), (double)min_line(), (double)max_line() + 1.0);
     T = TimeWithDerivative(min_time()) + Ic.line * tspace;
     F = FrameCoordinateWithDerivative(Ic.line, Ic.sample);
   }
-  virtual int min_line() const { return 0; }
-  virtual int max_line() const { return max_l; }
-  virtual Time min_time() const { return min_t; }
-  virtual Time max_time() const { return min_t + tspace * max_l; }
+  int min_line() const override { return 0; }
+  int max_line() const override { return max_l; }
+  Time min_time() const override { return min_t; }
+  Time max_time() const override { return min_t + tspace * max_l; }
   double time_space() const { return tspace; }
 protected:
-  RollingShutterConstantTimeTable() {}
+  RollingShutterConstantTimeTable() = default;
 private:
   Time min_t;
   int max_l;

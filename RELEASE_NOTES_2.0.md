@@ -194,6 +194,9 @@ replaced it long ago.
     instead of `airmspi_dem.db` and `end_to_end.db`. The `pair_ortho` and
     `pair_ortho2` procs likewise use a directory (parameter `dbdir`, default
     "scratch") instead of `dbfile`.
+- `.json` shelves (`write_shelve`/`read_shelve` with jsonpickle) keep
+  dictionary keys that aren't strings (`{3: "x"}` used to read back as
+  `{"3": "x"}`). Existing `.json` files still read.
 - The `tiepoint_to_error` program was Python 2 code (it could not even be
   compiled). It has been ported to Python 3, and updated for the current
   `TiePoint` API and matplotlib (`mlab.normpdf` and `normed` no longer exist).

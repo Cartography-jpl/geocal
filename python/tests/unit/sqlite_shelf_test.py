@@ -1,5 +1,6 @@
 import inspect
 import os
+from pathlib import Path
 import time
 import warnings
 
@@ -160,6 +161,17 @@ def test_json_shelve(isolated_dir):
         fh.write("pass\n")
     write_shelve("sub/t.json", [4, 5])
     assert read_shelve("sub/t.json") == [4, 5]
+
+
+def test_json_shelve_non_string_keys(isolated_dir):
+    """Non-string dict keys round trip (jsonpickle keys=True); without it
+    they come back as strings."""
+    pytest.importorskip("jsonpickle")
+    val = {"a": [1, 2], 3: "int key", (1, 2): "tuple key"}
+    write_shelve("t.json", val)
+    assert read_shelve("t.json") == val
+    # Still human readable json
+    assert '"a": [' in Path("t.json").read_text()
 
 
 def test_json_shelve_no_jsonpickle(isolated_dir, monkeypatch):

@@ -1325,6 +1325,14 @@ in short:
    | `configure` accepts Boost 1.46 | F3.1 | `configure.ac` line 54 → 1.84 (was Phase 1 item 2). | Only up to what 1.28's code needs (about 1.66, for `asio::thread_pool`, §1), not 1.84. |
    | Blitz thread safety only assumed | T7.4: configure warns if `BZ_THREADSAFE` isn't defined | frenchpeas's current build env (conda-forge `libblitz-1.0.2-h9c3ff4c_3`) defines it; the env files now ask for the afids build (`*_1000`), which hasn't been checked. geocal's `ThreadPool` users copy Blitz arrays on worker threads, so the check matters more here than in the skeleton. | Optional. |
 
+   Done (frenchpeas, one commit each):
+   * *jsonpickle `keys=True`* (2026-11-10): `read_shelve`/`write_shelve`
+     pass it, so non-string dict keys round trip
+     (`sqlite_shelf_test.py::test_json_shelve_non_string_keys`); the golden
+     `.json` shelves still load. jsonpickle 4.1.1 gave no
+     `DeprecationWarning` for geocal's uses without it, so the change is for
+     the keys.
+
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives
      sooner);

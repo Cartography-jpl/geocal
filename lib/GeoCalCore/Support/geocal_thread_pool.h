@@ -30,6 +30,11 @@ namespace GeoCal {
   Most code should use parallel_row_blocks rather than calling
   add_task and wait_tasks_finish directly. This makes sure we always
   wait for the tasks, even if an exception is thrown.
+
+  Thread safety: add_task, wait_tasks_finish and parallel_row_blocks are
+  for one thread at a time (detected, an Exception rather than a hang),
+  and not from inside a task. The tasks themselves run concurrently, so
+  what they share must be safe for that.
 *******************************************************************/
 
 class ThreadPool : public Printable<ThreadPool> {

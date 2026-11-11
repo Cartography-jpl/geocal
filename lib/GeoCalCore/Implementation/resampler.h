@@ -46,6 +46,13 @@ namespace GeoCal {
   create_from_lat_lon do this. With the array constructor, this is up
   to the caller. See that constructor for a warning about
   scipy.ndimage.zoom, which doesn't do this.
+
+  Thread safety: the const functions can be called from several threads
+  at once, but resample_field and the others that run in parallel use
+  the global ThreadPool, which only one thread can use at a time (see
+  ThreadPool), so call them from one thread. The parallel passes use
+  only MapInfo's affine coordinate_to_index (pure arithmetic), never the
+  coordinate converter; keep it that way.
 *******************************************************************/
 
 class Resampler : public Printable<Resampler> {

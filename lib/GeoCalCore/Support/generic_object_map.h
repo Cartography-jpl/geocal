@@ -28,6 +28,9 @@ namespace GeoCal {
 
   This serves much the same purpose as "shelve" does for "pickle" in
   python.
+
+  Thread safety: as std::map: const functions from several threads at
+  once are fine, changing it (set_generic, operator[]) is not.
 *******************************************************************/
 class GenericObjectMap
   : public Printable<GenericObjectMap>,

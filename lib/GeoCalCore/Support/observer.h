@@ -25,6 +25,10 @@ template<class T> class Observable;
   The relationship between Observer and Observable is m to n, a 
   Observer can be attached to any number of Observables, and likewise
   an Observable can have any number of Observers attached.
+
+  Thread safety: not thread safe. Registering, removing and notifying
+  change the Observable's list of observers without a lock; do them from
+  one thread.
 *******************************************************************/
 template<class T> class Observer : public virtual GenericObject {
 public:
@@ -99,6 +103,8 @@ private:
   The relationship between Observer and Observable is m to n, a 
   Observer can be attached to any number of Observables, and likewise
   an Observable can have any number of Observers attached.
+
+  Thread safety: not thread safe, see Observer.
 *******************************************************************/
 template<class T> class Observable : public virtual GenericObject {
 public:

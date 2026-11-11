@@ -1616,6 +1616,27 @@ in short:
      archive format. `make lint` is clean; `--enable-werror`, `make check`,
      golden-check, the no-serialization build and the python suite pass.
      Next: the skeleton's added checks, one at a time.
+   * *Measured 2026-11-11* (report only, the skeleton's added checks with
+     its `cppcoreguidelines-special-member-functions` options, distinct
+     findings in `lib/` and `swig_rules/lib/`): `pro-type-member-init`
+     450, `readability-container-contains` 351, `modernize-avoid-c-arrays`
+     282, `google-explicit-constructor` 245, `bugprone-narrowing-conversions`
+     172, `modernize-use-using` 126, `misc-use-anonymous-namespace` 114,
+     `modernize-use-designated-initializers` 85,
+     `bugprone-throwing-static-initialization` 71, `performance-enum-size`
+     68, `prefer-member-initializer` 68, `bugprone-integer-division` 68,
+     `modernize-use-ranges` 57, `bugprone-unchecked-string-to-number-conversion`
+     55, `readability-redundant-inline-specifier` 45,
+     `modernize-use-default-member-init` 45, `special-member-functions` 44,
+     `bugprone-implicit-widening-of-multiplication-result` 34,
+     `bugprone-float-loop-counter` 28, `bugprone-empty-catch` 27,
+     `bugprone-std-namespace-modification` 26, `performance-*` 67 more, 13
+     `modernize-concat-nested-namespaces`, and 1–9 each for about 20 more
+     `bugprone-*` checks (`copy-constructor-init`,
+     `unhandled-self-assignment`, `copy-constructor-mutates-argument`,
+     `pointer-arithmetic-on-polymorphic-object`, `exception-escape`,
+     `branch-clone`, `inc-dec-in-conditions`, ...), which are the ones
+     most likely to be bugs and so the place to start. About 3,000 in all.
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,
@@ -1754,6 +1775,16 @@ in short:
    `const` function that changes `mutable` state without a lock is not safe
    to call concurrently, and the comment says so. Free-threaded python is a
    long-term goal there (D9), not required now.
+   * **Started 2026-11-11.** "Thread safety:" paragraphs in the class
+     comments of `MapInfo` (its `resolution_x`/`_y` cache without a lock),
+     `DemMapInfo` (`intersect`, though `const`, changes
+     `outside_dem_is_error_` while it runs), `Dem`, `CoordinateConverter`
+     (the geodetic converters are stateless), `OgrWrapper` (GDAL's
+     transformations aren't thread safe), `Resampler`, `ThreadPool`,
+     `Observer`/`Observable` and `GenericObjectMap`; `Exception` and
+     `Printable` have theirs from item 6. Still to do: the other Support
+     classes and the image classes with caches (`CalcRaster`,
+     `RasterImageTiledFile`, `GdalRasterImage`, ...).
 11. **Boost's name out of class code** (skeleton E2–E3, 2026-11-09; D21–D23).
    Needs Phase 0 step 5's golden archives first.
    * Take the macros from the skeleton's `generic_object.h.sample` and

@@ -176,6 +176,10 @@ class OgrWrapper(geocal_swig.generic_object.GenericObject):
     supported for OAMS_CUSTOM. We could add that if needed, we just need to think
     through how to save that. For now, I don't see much of a need for that.  
 
+    Thread safety: not thread safe: GDAL's OGRCoordinateTransformation objects
+    aren't, so don't use one OgrWrapper (or OgrCoordinate, OgrCoordinateConverter
+    using it) from several threads at once.  
+
     C++ includes: ogr_coordinate.h
 
     """

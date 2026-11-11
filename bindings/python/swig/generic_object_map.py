@@ -157,6 +157,9 @@ class GenericObjectMap(geocal_swig.generic_object.GenericObject):
 
     This serves much the same purpose as "shelve" does for "pickle" in python.  
 
+    Thread safety: as std::map: const functions from several threads at once are
+    fine, changing it (set_generic, operator[]) is not.  
+
     C++ includes: generic_object_map.h
 
     """

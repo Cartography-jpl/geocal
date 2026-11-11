@@ -143,6 +143,10 @@ class Dem(geocal_swig.generic_object.GenericObject):
 
     This class gives an interface to a digital elevation model (DEM).  
 
+    Thread safety: depends on the derived class. SimpleDem has no state and is safe;
+    DEMs that read from files (DemMapInfo and the classes derived from it) are not,
+    see DemMapInfo.  
+
     C++ includes: dem.h
 
     """

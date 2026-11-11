@@ -36,6 +36,15 @@ namespace GeoCal {
   But the value of this tells how to interpret the pixels in the
   RasterImage that this MapInfo is attached to - either as points or
   averages over area.
+
+  Thread safety: the const functions can be called from several threads
+  at once, except resolution_x() and resolution_y() (and functions that
+  call them), which compute their value on the first call and cache it
+  without a lock. Call each once first if they are needed from several
+  threads. The coordinate converter's own thread safety applies to the
+  functions that use it (coordinate, ground_coordinate); the affine ones
+  (coordinate_to_index, index_to_coordinate) are pure arithmetic. The
+  Resampler's parallel passes use only those.
 *******************************************************************/
 
 class MapInfo : public Printable<MapInfo> {

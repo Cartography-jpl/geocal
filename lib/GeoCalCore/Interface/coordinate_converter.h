@@ -27,6 +27,12 @@ namespace GeoCal {
   acceptable, it is not appropriate to use this class (i.e., the
   various Strategies of coordinate conversions aren't really
   exchangeable then).
+
+  Thread safety: depends on the derived class. GeodeticConverter,
+  Geodetic360Converter, GeodeticRadianConverter and
+  GeodeticRadian2piConverter have no state, so they can be used from
+  several threads at once. OgrCoordinateConverter can't (GDAL's
+  OGRCoordinateTransformation isn't thread safe).
 *******************************************************************/
 
 class CoordinateConverter : public Printable<CoordinateConverter> {

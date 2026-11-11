@@ -165,6 +165,14 @@ class MapInfo(geocal_swig.generic_object.GenericObject):
     interpret the pixels in the RasterImage that this MapInfo is attached to -
     either as points or averages over area.  
 
+    Thread safety: the const functions can be called from several threads at once,
+    except resolution_x() and resolution_y() (and functions that call them), which
+    compute their value on the first call and cache it without a lock. Call each
+    once first if they are needed from several threads. The coordinate converter's
+    own thread safety applies to the functions that use it (coordinate,
+    ground_coordinate); the affine ones (coordinate_to_index, index_to_coordinate)
+    are pure arithmetic. The Resampler's parallel passes use only those.  
+
     C++ includes: map_info.h
 
     """

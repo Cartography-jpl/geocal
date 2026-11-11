@@ -161,6 +161,11 @@ class ThreadPool(geocal_swig.generic_object.GenericObject):
     wait_tasks_finish directly. This makes sure we always wait for the tasks, even
     if an exception is thrown.  
 
+    Thread safety: add_task, wait_tasks_finish and parallel_row_blocks are for one
+    thread at a time (detected, an Exception rather than a hang), and not from
+    inside a task. The tasks themselves run concurrently, so what they share must be
+    safe for that.  
+
     C++ includes: geocal_thread_pool.h
 
     """

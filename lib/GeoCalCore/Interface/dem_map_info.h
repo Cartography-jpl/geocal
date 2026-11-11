@@ -27,6 +27,11 @@ namespace GeoCal {
   Derived classes need to call the constructor or initialize(), and
   fill in the elavation() function.
 
+
+  Thread safety: not safe to use one object from several threads at
+  once: intersect (const) changes outside_dem_is_error while it runs,
+  and the height functions read the underlying RasterImage, which
+  usually caches tiles (see that class).
 *******************************************************************/
 class DemMapInfoOffset;
 class DemMapInfo : public Dem {

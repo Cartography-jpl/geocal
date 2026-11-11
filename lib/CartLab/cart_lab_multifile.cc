@@ -17,7 +17,8 @@ using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
-void CartLabMultifile::save(Archive& ar, const unsigned int version) const
+void CartLabMultifile::save(Archive& ar,
+                            [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(RasterImage);
   GEOCAL_BASE(RasterImageVariable, RasterImage)
@@ -32,7 +33,8 @@ void CartLabMultifile::save(Archive& ar, const unsigned int version) const
 }
 
 template<class Archive>
-void CartLabMultifile::load(Archive& ar, const unsigned int version)
+void CartLabMultifile::load(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RasterImage);
   GEOCAL_BASE(RasterImageVariable, RasterImage)
@@ -60,13 +62,16 @@ void GdalCartLabMultifile::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void GdalCartLabMultifile::save(Archive& Ar, const unsigned int version) const
+void GdalCartLabMultifile::save(
+    [[maybe_unused]] Archive& Ar,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void GdalCartLabMultifile::load(Archive& Ar, const unsigned int version)
+void GdalCartLabMultifile::load([[maybe_unused]] Archive& Ar,
+                                const unsigned int version)
 {
   // Default value, which is what we have most of the time, is 1 pixel
   // overlap.  Fall back to this if we are using an older version
@@ -89,13 +94,16 @@ void VicarCartLabMultifile::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void VicarCartLabMultifile::save(Archive& Ar, const unsigned int version) const
+void VicarCartLabMultifile::save(
+    [[maybe_unused]] Archive& Ar,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void VicarCartLabMultifile::load(Archive& Ar, const unsigned int version)
+void VicarCartLabMultifile::load([[maybe_unused]] Archive& Ar,
+                                 const unsigned int version)
 {
   // Default value, which is what we have most of the time, is 1 pixel
   // overlap.  Fall back to this if we are using an older version
@@ -107,8 +115,8 @@ void VicarCartLabMultifile::load(Archive& Ar, const unsigned int version)
 }
 
 template<class Archive>
-void VicarCartLabMultifileSetup::serialize(Archive& ar,
-                                           const unsigned int version)
+void VicarCartLabMultifileSetup::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(VicarCartLabMultifile);
 }

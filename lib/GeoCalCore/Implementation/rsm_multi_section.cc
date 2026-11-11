@@ -48,7 +48,8 @@ void load(polymorphic_iarchive& ar,
 } // namespace boost
 
 template<class Archive>
-void RsmMultiSection::serialize(Archive& ar, const unsigned int version)
+void RsmMultiSection::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP(nline_sec) &
       GEOCAL_NVP(nsamp_sec) & GEOCAL_NVP_(border) & GEOCAL_NVP(sec) &
@@ -174,8 +175,10 @@ RsmMultiSection::image_coordinate(const blitz::Array<double, 3>& X,
 
 void RsmMultiSection::fit(const ImageGroundConnection& Igc,
                           const CoordinateConverter& Cconv, double Min_height,
-                          double Max_height, int Min_line, int Max_line,
-                          int Min_sample, int Max_sample)
+                          double Max_height, [[maybe_unused]] int Min_line,
+                          [[maybe_unused]] int Max_line,
+                          [[maybe_unused]] int Min_sample,
+                          [[maybe_unused]] int Max_sample)
 {
   fit_start(Igc, Cconv, Min_height, Max_height);
   for(int i = 0; i < sec.rows(); ++i)
@@ -184,8 +187,8 @@ void RsmMultiSection::fit(const ImageGroundConnection& Igc,
 }
 
 void RsmMultiSection::fit_data(const blitz::Array<double, 2>& Data,
-                               int Min_line, int Max_line, int Min_sample,
-                               int Max_sample)
+                               [[maybe_unused]] int Min_line, int Max_line,
+                               [[maybe_unused]] int Min_sample, int Max_sample)
 {
   fit_start(Data);
   lp.min_line(0);

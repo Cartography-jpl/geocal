@@ -5,8 +5,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void OrbitPiecewiseCorrection::serialize(Archive& ar,
-                                         const unsigned int version)
+void OrbitPiecewiseCorrection::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(OrbitCorrection) & GEOCAL_NVP_(e_corr) &
       GEOCAL_NVP_(n_corr) & GEOCAL_NVP_(u_corr);

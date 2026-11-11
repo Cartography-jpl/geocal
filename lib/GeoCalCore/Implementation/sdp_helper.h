@@ -58,12 +58,16 @@ public:
                 boost::array<double, 3>& Vel_cf) override;
   void sub_solar_point(int Body_id, const Time& T, CartesianFixed& P) override;
   double solar_distance(int Body_id, const Time& T) override;
-  void sub_body_point(int Body_id, int Body2_id, const Time& T,
-                      CartesianFixed& P) override
+  void sub_body_point([[maybe_unused]] int Body_id,
+                      [[maybe_unused]] int Body2_id,
+                      [[maybe_unused]] const Time& T,
+                      [[maybe_unused]] CartesianFixed& P) override
   {
     throw Exception("Not implemented");
   }
-  double body_distance(int Body_id, int Body2_id, const Time& T) override
+  double body_distance([[maybe_unused]] int Body_id,
+                       [[maybe_unused]] int Body2_id,
+                       [[maybe_unused]] const Time& T) override
   {
     throw Exception("Not implemented");
   }

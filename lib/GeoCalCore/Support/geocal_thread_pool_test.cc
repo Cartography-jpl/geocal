@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(nested_use)
   // Using the pool from inside a task isn't supported. We should get
   // an exception, rather than hanging or crashing.
   ThreadPool& tpool = ThreadPool::thread_pool();
-  auto inner_func = [](int i) {};
+  auto inner_func = []([[maybe_unused]] int i) {};
   auto outer_func = [&tpool, &inner_func](int i) {
     tpool.add_task(inner_func, i);
     tpool.wait_tasks_finish();
@@ -108,14 +108,14 @@ BOOST_AUTO_TEST_CASE(concurrent_use)
   // tasks that it hasn't waited for isn't supported, and should throw.
   ThreadPool& tpool = ThreadPool::thread_pool();
   std::atomic<bool> go(false);
-  auto wait_func = [&go](int i) {
+  auto wait_func = [&go]([[maybe_unused]] int i) {
     while(!go)
       std::this_thread::yield();
   };
   tpool.add_task(wait_func, 0);
   bool other_thread_threw = false;
   std::thread t2([&tpool, &other_thread_threw]() {
-    auto f = [](int i) {};
+    auto f = []([[maybe_unused]] int i) {};
     try {
       tpool.add_task(f, 1);
       tpool.wait_tasks_finish();

@@ -12,7 +12,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RsmBSubgroup::serialize(Archive& ar, const unsigned int version)
+void RsmBSubgroup::serialize(Archive& ar,
+                             [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RsmBSubgroup);
   ar& GEOCAL_NVP_(cov) & GEOCAL_NVP_(time_correlation) &
@@ -20,7 +21,8 @@ void RsmBSubgroup::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void RsmBUnmodeledCovariance::serialize(Archive& ar, const unsigned int version)
+void RsmBUnmodeledCovariance::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RsmBUnmodeledCovariance);
   ar& GEOCAL_NVP_(cov) & GEOCAL_NVP_(row_time_correlation) &
@@ -28,7 +30,8 @@ void RsmBUnmodeledCovariance::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void RsmIndirectCovarianceB::serialize(Archive& ar, const unsigned int version)
+void RsmIndirectCovarianceB::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(RsmIndirectCovariance) &
       GEOCAL_BASE_OBJECT_NVP(RsmBParameterDesc) & GEOCAL_NVP(cvdate) &

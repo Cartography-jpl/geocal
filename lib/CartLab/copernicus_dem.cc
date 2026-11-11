@@ -6,19 +6,22 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void CopernicusDemData::serialize(Archive& ar, const unsigned int version)
+void CopernicusDemData::serialize(Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(GdalCartLabMultifile);
 }
 
 template<class Archive>
-void CopernicusLwmData::serialize(Archive& ar, const unsigned int version)
+void CopernicusLwmData::serialize(Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(GdalCartLabMultifile);
 }
 
 template<class Archive>
-void CopernicusDem::serialize(Archive& ar, const unsigned int version)
+void CopernicusDem::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(f);
 }

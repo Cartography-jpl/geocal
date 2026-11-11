@@ -5,7 +5,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void GroundMaskImage::serialize(Archive& ar, const unsigned int version)
+void GroundMaskImage::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(GroundMask);
   GEOCAL_BASE(GroundMaskImage, GroundMask);

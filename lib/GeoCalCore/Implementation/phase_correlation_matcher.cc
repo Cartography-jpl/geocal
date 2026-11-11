@@ -11,8 +11,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void PhaseCorrelationMatcher::save(Archive& ar,
-                                   const unsigned int version) const
+void PhaseCorrelationMatcher::save(
+    Archive& ar, [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(ImageMatcher);
   GEOCAL_BASE(PhaseCorrelationMatcher, ImageMatcher);
@@ -21,7 +21,8 @@ void PhaseCorrelationMatcher::save(Archive& ar,
 }
 
 template<class Archive>
-void PhaseCorrelationMatcher::load(Archive& ar, const unsigned int version)
+void PhaseCorrelationMatcher::load(Archive& ar,
+                                   [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(ImageMatcher);
   GEOCAL_BASE(PhaseCorrelationMatcher, ImageMatcher);

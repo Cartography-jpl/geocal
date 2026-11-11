@@ -944,7 +944,7 @@ QuaternionOrbitData::cf_look_vector(const ScLookVectorWithDerivative& Sl,
 
 ScLookVector QuaternionOrbitData::sc_look_vector(
     const CartesianFixed& Gc, const boost::shared_ptr<Refraction>& Ref,
-    const boost::shared_ptr<VelocityAberration>& Vabb) const
+    [[maybe_unused]] const boost::shared_ptr<VelocityAberration>& Vabb) const
 {
   // TODO add VelocityAberration
   CartesianFixedLookVector lv;
@@ -966,7 +966,7 @@ ScLookVector QuaternionOrbitData::sc_look_vector(
 
 ScLookVectorWithDerivative QuaternionOrbitData::sc_look_vector_with_derivative(
     const CartesianFixed& Gc, const boost::shared_ptr<Refraction>& Ref,
-    const boost::shared_ptr<VelocityAberration>& Vabb) const
+    [[maybe_unused]] const boost::shared_ptr<VelocityAberration>& Vabb) const
 {
   // TODO add refraction and VelocityAberration
   boost::array<double, 3> p1 = Gc.position;

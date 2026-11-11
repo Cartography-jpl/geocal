@@ -102,8 +102,9 @@ public:
   /// rational polynomial, or something like that.
   //-----------------------------------------------------------------------
 
-  void initial_guess(double Line, double Sample, double Z, double& X_guess,
-                     double& Y_guess) const override
+  void initial_guess([[maybe_unused]] double Line,
+                     [[maybe_unused]] double Sample, [[maybe_unused]] double Z,
+                     double& X_guess, double& Y_guess) const override
   {
     X_guess = x_offset_;
     Y_guess = y_offset_;
@@ -114,7 +115,8 @@ public:
   /// middle Z value.
   //-----------------------------------------------------------------------
 
-  double initial_guess_z(double Line, double Sample) const override
+  double initial_guess_z([[maybe_unused]] double Line,
+                         [[maybe_unused]] double Sample) const override
   {
     return z_offset_;
   }

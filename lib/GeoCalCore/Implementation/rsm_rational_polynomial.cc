@@ -32,13 +32,16 @@ void RsmRationalPolynomial::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void RsmRationalPolynomial::save(Archive& ar, const unsigned int version) const
+void RsmRationalPolynomial::save(
+    [[maybe_unused]] Archive& ar,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void RsmRationalPolynomial::load(Archive& ar, const unsigned int version)
+void RsmRationalPolynomial::load([[maybe_unused]] Archive& ar,
+                                 const unsigned int version)
 {
   // Older version didn't have row_section_number_ or col_section_number_.
   if(version == 0) {

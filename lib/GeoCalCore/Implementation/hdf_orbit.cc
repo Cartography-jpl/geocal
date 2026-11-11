@@ -6,7 +6,7 @@ using namespace GeoCal;
 template<class PositionType, class TimeCreatorType>
 template<class Archive>
 void HdfOrbit<PositionType, TimeCreatorType>::save(
-    Archive& ar, const unsigned int version) const
+    Archive& ar, [[maybe_unused]] const unsigned int version) const
 {
   typedef OrbitArray<PositionType, TimeCreatorType> OrbitArrayBase;
   ar& GEOCAL_NVP2("OrbitArray", GEOCAL_BASE_OBJECT(OrbitArrayBase));

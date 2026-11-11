@@ -10,7 +10,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RsmLowOrderPolynomial::serialize(Archive& ar, const unsigned int version)
+void RsmLowOrderPolynomial::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RsmLowOrderPolynomial);
   ar& GEOCAL_NVP(pline) & GEOCAL_NVP(psamp) & GEOCAL_NVP_(min_line) &

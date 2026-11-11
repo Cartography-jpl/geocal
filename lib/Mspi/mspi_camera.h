@@ -132,7 +132,7 @@ public:
   /// collecting data.
   //-----------------------------------------------------------------------
 
-  double integration_time(int Band) const override
+  double integration_time([[maybe_unused]] int Band) const override
   { // Right now, this is a hardcoded value
     return 0.0355;
   }

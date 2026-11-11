@@ -249,7 +249,8 @@ double RasterImage::grid_center_sample_resolution() const
 //-----------------------------------------------------------------------
 
 void GeoCal::copy(const RasterImage& Img_in, RasterImage& Img_out,
-                  bool Diagnostic, int Tile_nline, int Tile_nsamp)
+                  [[maybe_unused]] bool Diagnostic, int Tile_nline,
+                  int Tile_nsamp)
 {
   if(Img_out.number_line() != Img_in.number_line() ||
      Img_out.number_sample() != Img_in.number_sample())
@@ -324,8 +325,9 @@ void GeoCal::copy_no_fill(const RasterImage& Img_in, RasterImage& Img_out,
 /// This fills an image with a given value (often 0).
 //-----------------------------------------------------------------------
 
-void GeoCal::fill_image(RasterImage& Img, int Fill_value, bool Diagnostic,
-                        int Tile_nline, int Tile_nsamp)
+void GeoCal::fill_image(RasterImage& Img, int Fill_value,
+                        [[maybe_unused]] bool Diagnostic, int Tile_nline,
+                        int Tile_nsamp)
 {
   int tnl = Img.number_tile_line();
   int tns = Img.number_tile_sample();

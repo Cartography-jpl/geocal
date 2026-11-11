@@ -7,7 +7,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void IgcRollingShutter::save(Archive& ar, const unsigned int version) const
+void IgcRollingShutter::save(Archive& ar,
+                             [[maybe_unused]] const unsigned int version) const
 {
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested);
@@ -17,7 +18,8 @@ void IgcRollingShutter::save(Archive& ar, const unsigned int version) const
 }
 
 template<class Archive>
-void IgcRollingShutter::load(Archive& ar, const unsigned int version)
+void IgcRollingShutter::load(Archive& ar,
+                             [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested);
@@ -449,7 +451,7 @@ void IgcRollingShutter::orbit(const boost::shared_ptr<Orbit>& Orb)
 }
 
 // Called when orbit has changed.
-void IgcRollingShutter::notify_update(const Orbit& Orb)
+void IgcRollingShutter::notify_update([[maybe_unused]] const Orbit& Orb)
 {
   od1 = boost::dynamic_pointer_cast<QuaternionOrbitData>(
       orbit_->orbit_data(TimeWithDerivative(time_table_->min_time())));

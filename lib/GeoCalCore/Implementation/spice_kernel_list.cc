@@ -10,7 +10,8 @@ using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
-void SpiceKernelList::serialize(Archive& ar, const unsigned int version)
+void SpiceKernelList::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(SpiceKernelList);
   ar& GEOCAL_NVP_(kernel_list);

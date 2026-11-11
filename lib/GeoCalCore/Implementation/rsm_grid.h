@@ -54,7 +54,8 @@ public:
         total_number_row_digit_, total_number_col_digit_,
         number_fractional_row_digit_, number_fractional_col_digit_));
   }
-  bool check_zero_crossing(double Grid_spacing = 0.01) const override
+  bool check_zero_crossing(
+      [[maybe_unused]] double Grid_spacing = 0.01) const override
   {
     return false;
   }
@@ -110,7 +111,8 @@ public:
     return image_coordinate_jacobian(X, Y, Z, false);
   }
 
-  void initial_guess(double Line, double Sample, double Z, double& X_guess,
+  void initial_guess([[maybe_unused]] double Line,
+                     [[maybe_unused]] double Sample, double Z, double& X_guess,
                      double& Y_guess) const override
   {
     int z_index = (int)floor((Z - z_start()) / z_delta() + 0.5);
@@ -119,15 +121,18 @@ public:
     Y_guess =
         y_start() + y_delta() * (y_offset(z_index) + number_y(z_index) / 2.0);
   }
-  double initial_guess_z(double Line, double Sample) const override
+  double initial_guess_z([[maybe_unused]] double Line,
+                         [[maybe_unused]] double Sample) const override
   {
     return z_start() + z_delta() * number_z() / 2.0;
   }
   void fit(const ImageGroundConnection& Igc, const CoordinateConverter& Cconv,
            double Min_height, double Max_height, int Min_line, int Max_line,
            int Min_sample, int Max_sample) override;
-  void fit_data(const blitz::Array<double, 2>& Data, int Min_line, int Max_line,
-                int Min_sample, int Max_sample) override
+  void fit_data([[maybe_unused]] const blitz::Array<double, 2>& Data,
+                [[maybe_unused]] int Min_line, [[maybe_unused]] int Max_line,
+                [[maybe_unused]] int Min_sample,
+                [[maybe_unused]] int Max_sample) override
   {
     throw Exception("Not implemented");
   }
@@ -143,14 +148,14 @@ public:
   /// axis value.
   //-----------------------------------------------------------------------
 
-  int number_x(int Zindex) const { return line_.rows(); }
+  int number_x([[maybe_unused]] int Zindex) const { return line_.rows(); }
 
   //-----------------------------------------------------------------------
   /// Number of Y values in grid. This can potentially depend on the z
   /// axis value.
   //-----------------------------------------------------------------------
 
-  int number_y(int Zindex) const { return line_.cols(); }
+  int number_y([[maybe_unused]] int Zindex) const { return line_.cols(); }
 
   //-----------------------------------------------------------------------
   /// Number of Z values in grid
@@ -163,14 +168,14 @@ public:
   /// initial grid
   //-----------------------------------------------------------------------
 
-  int x_offset(int Zindex) const { return 0; }
+  int x_offset([[maybe_unused]] int Zindex) const { return 0; }
 
   //-----------------------------------------------------------------------
   /// Offset in Y pixels of particular z_index grid relative to the
   /// initial grid
   //-----------------------------------------------------------------------
 
-  int y_offset(int Zindex) const { return 0; }
+  int y_offset([[maybe_unused]] int Zindex) const { return 0; }
 
   //-----------------------------------------------------------------------
   /// First X value in grid. This is for the first index, use x_offset

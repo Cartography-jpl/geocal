@@ -4,19 +4,22 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void PlanetFixed::serialize(Archive& ar, const unsigned int version)
+void PlanetFixed::serialize(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CartesianFixed) & GEOCAL_NVP_(naif_code);
 }
 
 template<class Archive>
-void PlanetInertial::serialize(Archive& ar, const unsigned int version)
+void PlanetInertial::serialize(Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CartesianInertial) & GEOCAL_NVP_(naif_code);
 }
 
 template<class Archive>
-void Planetocentric::serialize(Archive& ar, const unsigned int version)
+void Planetocentric::serialize(Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(GroundCoordinate);
   GEOCAL_BASE(Planetocentric, GroundCoordinate);
@@ -25,7 +28,8 @@ void Planetocentric::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void PlanetocentricConverter::serialize(Archive& ar, const unsigned int version)
+void PlanetocentricConverter::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(CoordinateConverter);
   GEOCAL_BASE(PlanetocentricConverter, CoordinateConverter);
@@ -33,7 +37,8 @@ void PlanetocentricConverter::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void PlanetSimpleDem::serialize(Archive& ar, const unsigned int version)
+void PlanetSimpleDem::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(Dem);
   GEOCAL_BASE(PlanetSimpleDem, Dem);

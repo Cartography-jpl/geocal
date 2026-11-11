@@ -6,22 +6,24 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void ScaleImage::serialize(Archive& ar, const unsigned int version)
+void ScaleImage::serialize(Archive& ar,
+                           [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(raw_data) &
       GEOCAL_NVP_(scale);
 }
 
 template<class Archive>
-void ScaleImageMultiBand::serialize(Archive& ar, const unsigned int version)
+void ScaleImageMultiBand::serialize(Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRasterMultiBand) & GEOCAL_NVP_(raw_data) &
       GEOCAL_NVP_(scale);
 }
 
 template<class Archive>
-void ScaleImageGroundConnection::serialize(Archive& ar,
-                                           const unsigned int version)
+void ScaleImageGroundConnection::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnectionCopy);
 }

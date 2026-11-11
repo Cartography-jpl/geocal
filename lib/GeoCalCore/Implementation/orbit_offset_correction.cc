@@ -9,7 +9,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void OrbitOffsetCorrection::serialize(Archive& ar, const unsigned int version)
+void OrbitOffsetCorrection::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(OrbitCorrection) & GEOCAL_NVP(att_corr) &
       GEOCAL_NVP(pos_corr) & GEOCAL_NVP_(outside_is_error) &

@@ -50,7 +50,7 @@ public:
   }
   void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
                     double& Min_h, double& Max_h,
-                    double H_pad = 10.0) const override
+                    [[maybe_unused]] double H_pad = 10.0) const override
   {
     double h1 = height_reference_surface(Ulc);
     double h2 = height_reference_surface(Lrc);

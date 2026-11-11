@@ -6,28 +6,31 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void LocalRcParameter::serialize(Archive& ar, const unsigned int version)
+void LocalRcParameter::serialize(Archive& ar,
+                                 [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(LocalRcParameter);
   ar& GEOCAL_NVP(cf_to_rc) & GEOCAL_NVP(cf_offset) & GEOCAL_NVP(cf_prototype);
 }
 
 template<class Archive>
-void LocalRectangularCoordinate::serialize(Archive& ar,
-                                           const unsigned int version)
+void LocalRectangularCoordinate::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(GroundCoordinate) & GEOCAL_NVP(parameter) &
       GEOCAL_NVP(position);
 }
 
 template<class Archive>
-void LocalRcConverter::serialize(Archive& ar, const unsigned int version)
+void LocalRcConverter::serialize(Archive& ar,
+                                 [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CoordinateConverter) & GEOCAL_NVP(p);
 }
 
 template<class Archive>
-void LocalZDem::serialize(Archive& ar, const unsigned int version)
+void LocalZDem::serialize(Archive& ar,
+                          [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(Dem);
   GEOCAL_BASE(LocalZDem, Dem);

@@ -9,7 +9,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void OgrWrapper::save(Archive& ar, const unsigned int version) const
+void OgrWrapper::save(Archive& ar,
+                      [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(OgrWrapper);
   std::string wkt_s = wkt();
@@ -32,7 +33,8 @@ void OgrWrapper::load(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void OgrCoordinate::serialize(Archive& ar, const unsigned int version)
+void OgrCoordinate::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(GroundCoordinate);
   GEOCAL_BASE(OgrCoordinate, GroundCoordinate);
@@ -40,7 +42,8 @@ void OgrCoordinate::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void OgrCoordinateConverter::serialize(Archive& ar, const unsigned int version)
+void OgrCoordinateConverter::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(CoordinateConverter);
   GEOCAL_BASE(OgrCoordinateConverter, CoordinateConverter);

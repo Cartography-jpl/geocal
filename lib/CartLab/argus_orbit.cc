@@ -20,20 +20,22 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void ArgusOrbitData::serialize(Archive& ar, const unsigned int version)
+void ArgusOrbitData::serialize(Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(AircraftOrbitData);
   ar& GEOCAL_NVP_(camera_number) & GEOCAL_NVP_(file_name);
 }
 
 template<class Archive>
-void ArgusOrbit::save(Archive& ar, const unsigned int version) const
+void ArgusOrbit::save(Archive& ar,
+                      [[maybe_unused]] const unsigned int version) const
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(fname);
 }
 
 template<class Archive>
-void ArgusOrbit::load(Archive& ar, const unsigned int version)
+void ArgusOrbit::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(fname);
   init(fname);
@@ -110,9 +112,11 @@ void ArgusOrbitData::add_ortho_to_image(
 //-----------------------------------------------------------------------
 
 void ArgusOrbitData::save_ortho(const MapInfo& Mi, const Camera& Cam,
-                                const Dem& D, const std::string& Fname,
-                                const std::string& Type, int Border,
-                                int Grid_spacing) const
+                                const Dem& D,
+                                [[maybe_unused]] const std::string& Fname,
+                                [[maybe_unused]] const std::string& Type,
+                                int Border,
+                                [[maybe_unused]] int Grid_spacing) const
 {
   // The OrbitMapProjected here has been replace with
   // IgcMapProject. We could change this function to use this, but we

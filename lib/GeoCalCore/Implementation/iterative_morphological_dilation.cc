@@ -9,8 +9,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void IterativeMorphologicalDilation::serialize(Archive& ar,
-                                               const unsigned int version)
+void IterativeMorphologicalDilation::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(IterativeMorphologicalDilation);
   ar& GEOCAL_NVP_(filled_image) & GEOCAL_NVP_(filled_mask) &

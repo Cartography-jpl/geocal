@@ -128,7 +128,10 @@ public:
 
   void print(std::ostream& Os) const override;
 
-  void notify_update(const MspiGimbal& G) override { notify_update(); };
+  void notify_update([[maybe_unused]] const MspiGimbal& G) override
+  {
+    notify_update();
+  };
   void notify_update() override { empty_cache(); };
 private:
   blitz::Array<double, 1> raw_data(int Index) const;

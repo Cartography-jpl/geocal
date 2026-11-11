@@ -10,13 +10,16 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void IgcMapProjectedBase::save(Archive& ar, const unsigned int version) const
+void IgcMapProjectedBase::save(
+    [[maybe_unused]] Archive& ar,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void IgcMapProjectedBase::load(Archive& ar, const unsigned int version)
+void IgcMapProjectedBase::load([[maybe_unused]] Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
 {
   ic_line.resize(grid_spacing_, grid_spacing_);
   ic_sample.resize(grid_spacing_, grid_spacing_);
@@ -33,15 +36,16 @@ void IgcMapProjectedBase::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void IgcMapProjected::serialize(Archive& ar, const unsigned int version)
+void IgcMapProjected::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) &
       GEOCAL_BASE_OBJECT_NVP(IgcMapProjectedBase);
 }
 
 template<class Archive>
-void IgcMapProjectedMultiBand::serialize(Archive& ar,
-                                         const unsigned int version)
+void IgcMapProjectedMultiBand::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRasterMultiBand) &
       GEOCAL_BASE_OBJECT_NVP(IgcMapProjectedBase);

@@ -63,12 +63,16 @@ void RasterSubSample::read_ptr(int Lstart, int Sstart, int Number_line,
 /// RasterImage.
 //-----------------------------------------------------------------------
 
-void RasterSubSample::unchecked_write(int Line, int Sample, int Val)
+void RasterSubSample::unchecked_write([[maybe_unused]] int Line,
+                                      [[maybe_unused]] int Sample,
+                                      [[maybe_unused]] int Val)
 {
   throw Exception("Write not implemented for RasterSubSample");
 }
 
-void RasterSubSample::unchecked_write(int Line, int Sample, double Val)
+void RasterSubSample::unchecked_write([[maybe_unused]] int Line,
+                                      [[maybe_unused]] int Sample,
+                                      [[maybe_unused]] double Val)
 {
   throw Exception("Write not implemented for RasterSubSample");
 }

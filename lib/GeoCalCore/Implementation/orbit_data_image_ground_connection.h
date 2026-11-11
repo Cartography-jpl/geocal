@@ -74,9 +74,12 @@ public:
     od = Orb.orbit_data(od->time_with_derivative());
   }
   blitz::Array<double, 7>
-  cf_look_vector_arr(int ln_start, int smp_start, int nline, int nsamp,
-                     int nsubpixel_line = 1, int nsubpixel_sample = 1,
-                     int nintegration_step = 1) const override
+  cf_look_vector_arr([[maybe_unused]] int ln_start,
+                     [[maybe_unused]] int smp_start, [[maybe_unused]] int nline,
+                     [[maybe_unused]] int nsamp,
+                     [[maybe_unused]] int nsubpixel_line = 1,
+                     [[maybe_unused]] int nsubpixel_sample = 1,
+                     [[maybe_unused]] int nintegration_step = 1) const override
   {
     throw Exception("Need to implement this.\n");
   }
@@ -202,7 +205,7 @@ public:
   void orbit_data(const boost::shared_ptr<OrbitData>& Od) { od = Od; }
 
   bool has_time() const override { return true; }
-  Time pixel_time(const ImageCoordinate& Ic) const override
+  Time pixel_time([[maybe_unused]] const ImageCoordinate& Ic) const override
   {
     return od->time();
   }

@@ -165,7 +165,10 @@ public:
   /// pass the z values to use, rather than computing this in fit.
   //-----------------------------------------------------------------------
 
-  virtual void set_z_range(double Z_min, double Z_max) {}
+  virtual void set_z_range([[maybe_unused]] double Z_min,
+                           [[maybe_unused]] double Z_max)
+  {
+  }
 protected:
   std::string image_identifier_, rsm_support_data_edition_;
 private:

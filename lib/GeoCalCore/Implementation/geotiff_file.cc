@@ -7,13 +7,15 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void GeotiffFile::save(Archive& ar, const unsigned int version) const
+void GeotiffFile::save([[maybe_unused]] Archive& ar,
+                       [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void GeotiffFile::load(Archive& ar, const unsigned int version)
+void GeotiffFile::load([[maybe_unused]] Archive& ar,
+                       [[maybe_unused]] const unsigned int version)
 {
   init();
 }

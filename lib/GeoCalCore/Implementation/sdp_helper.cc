@@ -16,7 +16,7 @@ using namespace GeoCal;
 /// "1996-07-03T04:13:57.987654Z") to Time.
 //-----------------------------------------------------------------------
 
-Time SdpHelper::parse_time(const std::string& Time_string)
+Time SdpHelper::parse_time([[maybe_unused]] const std::string& Time_string)
 {
 #ifdef HAVE_SDP
   double pgs;
@@ -40,7 +40,7 @@ Time SdpHelper::parse_time(const std::string& Time_string)
 /// "1996-07-03T04:13:57.987654Z").
 //-----------------------------------------------------------------------
 
-std::string SdpHelper::to_string(const Time& T)
+std::string SdpHelper::to_string([[maybe_unused]] const Time& T)
 {
 #ifdef HAVE_SDP
   char temp[28];
@@ -62,8 +62,9 @@ std::string SdpHelper::to_string(const Time& T)
 /// This converts from Ecr to Eci.
 //-----------------------------------------------------------------------
 
-void SdpHelper::convert_to_eci(const Time& T, const CartesianFixed& From,
-                               CartesianInertial& To)
+void SdpHelper::convert_to_eci([[maybe_unused]] const Time& T,
+                               [[maybe_unused]] const CartesianFixed& From,
+                               [[maybe_unused]] CartesianInertial& To)
 {
 #ifdef HAVE_SDP
   PGSt_double ecr[6];
@@ -94,7 +95,8 @@ void SdpHelper::convert_to_eci(const Time& T, const CartesianFixed& From,
 /// This converts from Eci to Ecr.
 //-----------------------------------------------------------------------
 
-void SdpHelper::convert_to_ecr(const Time& T, double Ci_to_cf[3][3])
+void SdpHelper::convert_to_ecr([[maybe_unused]] const Time& T,
+                               [[maybe_unused]] double Ci_to_cf[3][3])
 {
 #ifdef HAVE_SDP
   PGSt_double eci[3][6] = {
@@ -128,8 +130,9 @@ void SdpHelper::convert_to_ecr(const Time& T, double Ci_to_cf[3][3])
 /// This converts from Eci to Ecr.
 //-----------------------------------------------------------------------
 
-void SdpHelper::convert_to_ecr(const Time& T, const CartesianInertial& From,
-                               CartesianFixed& To)
+void SdpHelper::convert_to_ecr([[maybe_unused]] const Time& T,
+                               [[maybe_unused]] const CartesianInertial& From,
+                               [[maybe_unused]] CartesianFixed& To)
 {
 #ifdef HAVE_SDP
   PGSt_double ecr[6];
@@ -192,9 +195,11 @@ void SdpToolkitCoordinateInterface::to_inertial(int Body_id, const Time& T,
 //-----------------------------------------------------------------------
 
 void SdpToolkitCoordinateInterface::to_inertial(
-    int Body_id, const Time& T, const CartesianFixed& From,
-    const boost::array<double, 3>& Vel_cf, CartesianInertial& To,
-    boost::array<double, 3>& Vel_ci)
+    [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T,
+    [[maybe_unused]] const CartesianFixed& From,
+    [[maybe_unused]] const boost::array<double, 3>& Vel_cf,
+    [[maybe_unused]] CartesianInertial& To,
+    [[maybe_unused]] boost::array<double, 3>& Vel_ci)
 {
   throw Exception("Not implemented for SDP toolkit");
 }
@@ -216,16 +221,16 @@ void SdpToolkitCoordinateInterface::to_fixed(int Body_id, const Time& T,
   SdpHelper::convert_to_ecr(T, Ci_to_cf);
 }
 
-void SdpToolkitCoordinateInterface::to_fixed_with_vel(int Body_id,
-                                                      const Time& T,
-                                                      double Ci_to_cf[6][6])
+void SdpToolkitCoordinateInterface::to_fixed_with_vel(
+    [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T,
+    [[maybe_unused]] double Ci_to_cf[6][6])
 {
   throw Exception("Not implemented for SDP toolkit");
 }
 
-void SdpToolkitCoordinateInterface::to_inertial_with_vel(int Body_id,
-                                                         const Time& T,
-                                                         double Cf_to_ci[6][6])
+void SdpToolkitCoordinateInterface::to_inertial_with_vel(
+    [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T,
+    [[maybe_unused]] double Cf_to_ci[6][6])
 {
   throw Exception("Not implemented for SDP toolkit");
 }
@@ -256,20 +261,25 @@ void SdpToolkitCoordinateInterface::to_fixed(int Body_id, const Time& T,
 //-----------------------------------------------------------------------
 
 void SdpToolkitCoordinateInterface::to_fixed(
-    int Body_id, const Time& T, const CartesianInertial& From,
-    const boost::array<double, 3>& Vel_ci, CartesianFixed& To,
-    boost::array<double, 3>& Vel_cf)
+    [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T,
+    [[maybe_unused]] const CartesianInertial& From,
+    [[maybe_unused]] const boost::array<double, 3>& Vel_ci,
+    [[maybe_unused]] CartesianFixed& To,
+    [[maybe_unused]] boost::array<double, 3>& Vel_cf)
 {
   throw Exception("Not implemented for SDP toolkit");
 }
 
-void SdpToolkitCoordinateInterface::sub_solar_point(int Body_id, const Time& T,
-                                                    CartesianFixed& P)
+void SdpToolkitCoordinateInterface::sub_solar_point(
+    [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T,
+    [[maybe_unused]] CartesianFixed& P)
 {
   throw Exception("Not implemented for SDP toolkit");
 }
 
-double SdpToolkitCoordinateInterface::solar_distance(int Body_id, const Time& T)
+double
+SdpToolkitCoordinateInterface::solar_distance([[maybe_unused]] int Body_id,
+                                              [[maybe_unused]] const Time& T)
 {
   throw Exception("Not implemented for SDP toolkit");
 }

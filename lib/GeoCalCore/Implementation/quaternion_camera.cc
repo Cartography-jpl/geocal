@@ -5,13 +5,15 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void QuaternionCamera::save(Archive& Ar, const unsigned int version) const
+void QuaternionCamera::save([[maybe_unused]] Archive& Ar,
+                            [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void QuaternionCamera::load(Archive& Ar, const unsigned int version)
+void QuaternionCamera::load([[maybe_unused]] Archive& Ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   frame_to_sc_nd_ = value(frame_to_sc_);
 }
@@ -50,15 +52,16 @@ GEOCAL_IMPLEMENT(QuaternionCamera);
 //-----------------------------------------------------------------------
 
 void QuaternionCamera::dcs_to_focal_plane(
-    int Band, const boost::math::quaternion<double>& Dcs, double& Xfp,
-    double& Yfp) const
+    [[maybe_unused]] int Band, const boost::math::quaternion<double>& Dcs,
+    double& Xfp, double& Yfp) const
 {
   Xfp = focal_length() * (Dcs.R_component_2() / Dcs.R_component_4());
   Yfp = focal_length() * (Dcs.R_component_3() / Dcs.R_component_4());
 }
 
 void QuaternionCamera::dcs_to_focal_plane(
-    int Band, const boost::math::quaternion<AutoDerivative<double>>& Dcs,
+    [[maybe_unused]] int Band,
+    const boost::math::quaternion<AutoDerivative<double>>& Dcs,
     AutoDerivative<double>& Xfp, AutoDerivative<double>& Yfp) const
 {
   Xfp = focal_length_with_derivative() *
@@ -77,13 +80,14 @@ void QuaternionCamera::dcs_to_focal_plane(
 //-----------------------------------------------------------------------
 
 boost::math::quaternion<double>
-QuaternionCamera::focal_plane_to_dcs(int Band, double Xfp, double Yfp) const
+QuaternionCamera::focal_plane_to_dcs([[maybe_unused]] int Band, double Xfp,
+                                     double Yfp) const
 {
   return boost::math::quaternion<double>(0, Xfp, Yfp, focal_length());
 }
 
 boost::math::quaternion<AutoDerivative<double>>
-QuaternionCamera::focal_plane_to_dcs(int Band,
+QuaternionCamera::focal_plane_to_dcs([[maybe_unused]] int Band,
                                      const AutoDerivative<double>& Xfp,
                                      const AutoDerivative<double>& Yfp) const
 {

@@ -8,7 +8,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void SensrbCamera::serialize(Archive& ar, const unsigned int version)
+void SensrbCamera::serialize(Archive& ar,
+                             [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
   ar& GEOCAL_NVP_(calibration_date) & GEOCAL_NVP_(detection_type) &
@@ -77,8 +78,8 @@ void SensrbCamera::fill_in_max() const
 }
 
 void SensrbCamera::dcs_to_focal_plane(
-    int Band, const boost::math::quaternion<double>& Dcs, double& Xfp,
-    double& Yfp) const
+    [[maybe_unused]] int Band, const boost::math::quaternion<double>& Dcs,
+    double& Xfp, double& Yfp) const
 {
   for(int i = 0; i < p_distort_.rows(); ++i)
     if(fabs(p_distort_(i)) > 1e-20)
@@ -106,7 +107,8 @@ void SensrbCamera::dcs_to_focal_plane(
 }
 
 void SensrbCamera::dcs_to_focal_plane(
-    int Band, const boost::math::quaternion<AutoDerivative<double>>& Dcs,
+    [[maybe_unused]] int Band,
+    const boost::math::quaternion<AutoDerivative<double>>& Dcs,
     AutoDerivative<double>& Xfp, AutoDerivative<double>& Yfp) const
 {
   for(int i = 0; i < p_distort_.rows(); ++i)
@@ -136,7 +138,8 @@ void SensrbCamera::dcs_to_focal_plane(
 }
 
 boost::math::quaternion<double>
-SensrbCamera::focal_plane_to_dcs(int Band, double Xfp, double Yfp) const
+SensrbCamera::focal_plane_to_dcs([[maybe_unused]] int Band, double Xfp,
+                                 double Yfp) const
 {
   for(int i = 0; i < p_distort_.rows(); ++i)
     if(fabs(p_distort_(i)) > 1e-20)
@@ -164,7 +167,8 @@ SensrbCamera::focal_plane_to_dcs(int Band, double Xfp, double Yfp) const
 }
 
 boost::math::quaternion<AutoDerivative<double>>
-SensrbCamera::focal_plane_to_dcs(int Band, const AutoDerivative<double>& Xfp,
+SensrbCamera::focal_plane_to_dcs([[maybe_unused]] int Band,
+                                 const AutoDerivative<double>& Xfp,
                                  const AutoDerivative<double>& Yfp) const
 {
   for(int i = 0; i < p_distort_.rows(); ++i)

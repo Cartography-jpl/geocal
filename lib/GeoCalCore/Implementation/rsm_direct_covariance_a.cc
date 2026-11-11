@@ -14,7 +14,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RsmDirectCovarianceA::serialize(Archive& ar, const unsigned int version)
+void RsmDirectCovarianceA::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(RsmDirectCovariance) & GEOCAL_NVP(cconv) &
       GEOCAL_NVP(parm_index) & GEOCAL_NVP(iidi) & GEOCAL_NVP(npari) &

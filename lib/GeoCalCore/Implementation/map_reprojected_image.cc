@@ -73,12 +73,16 @@ void MapReprojectedImage::read_ptr(int Lstart, int Sstart, int Number_line,
 /// RasterImage.
 //-----------------------------------------------------------------------
 
-void MapReprojectedImage::unchecked_write(int Line, int Sample, int Val)
+void MapReprojectedImage::unchecked_write([[maybe_unused]] int Line,
+                                          [[maybe_unused]] int Sample,
+                                          [[maybe_unused]] int Val)
 {
   throw Exception("Write not implemented for MapReprojectedImage");
 }
 
-void MapReprojectedImage::unchecked_write(int Line, int Sample, double Val)
+void MapReprojectedImage::unchecked_write([[maybe_unused]] int Line,
+                                          [[maybe_unused]] int Sample,
+                                          [[maybe_unused]] double Val)
 {
   throw Exception("Write not implemented for MapReprojectedImage");
 }

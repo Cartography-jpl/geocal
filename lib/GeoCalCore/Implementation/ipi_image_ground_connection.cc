@@ -6,8 +6,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void IpiImageGroundConnection::serialize(Archive& ar,
-                                         const unsigned int version)
+void IpiImageGroundConnection::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP_(ipi) & GEOCAL_NVP(res) & GEOCAL_NVP(max_h);

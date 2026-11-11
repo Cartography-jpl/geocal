@@ -8,7 +8,8 @@ using namespace blitz;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
-void MspiParaxialTransform::serialize(Archive& ar, const unsigned int version)
+void MspiParaxialTransform::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(MspiParaxialTransform);
   ar& GEOCAL_NVP(fname) & GEOCAL_NVP(row_to_index) & GEOCAL_NVP_(a) &

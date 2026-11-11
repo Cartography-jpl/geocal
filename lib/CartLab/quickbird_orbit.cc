@@ -8,20 +8,23 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void QuickBirdOrbit::serialize(Archive& ar, const unsigned int version)
+void QuickBirdOrbit::serialize(Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(eph) & GEOCAL_NVP(att);
 }
 
 template<class Archive>
-void QuickBirdEphemeris::save(Archive& ar, const unsigned int version) const
+void QuickBirdEphemeris::save(Archive& ar,
+                              [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(QuickBirdEphemeris);
   ar& GEOCAL_NVP(fname);
 }
 
 template<class Archive>
-void QuickBirdEphemeris::load(Archive& ar, const unsigned int version)
+void QuickBirdEphemeris::load(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(QuickBirdEphemeris);
   ar& GEOCAL_NVP(fname);
@@ -29,14 +32,16 @@ void QuickBirdEphemeris::load(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void QuickBirdAttitude::save(Archive& ar, const unsigned int version) const
+void QuickBirdAttitude::save(Archive& ar,
+                             [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(QuickBirdAttitude);
   ar& GEOCAL_NVP(fname);
 }
 
 template<class Archive>
-void QuickBirdAttitude::load(Archive& ar, const unsigned int version)
+void QuickBirdAttitude::load(Archive& ar,
+                             [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(QuickBirdAttitude);
   ar& GEOCAL_NVP(fname);

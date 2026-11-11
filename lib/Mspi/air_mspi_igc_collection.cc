@@ -12,13 +12,16 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void AirMspiIgcCollection::save(Archive& ar, const unsigned int version) const
+void AirMspiIgcCollection::save(
+    [[maybe_unused]] Archive& ar,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void AirMspiIgcCollection::load(Archive& ar, const unsigned int version)
+void AirMspiIgcCollection::load([[maybe_unused]] Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   // We set this up when we load the class, because the directory we
   // load from may be different than later when we look up directory

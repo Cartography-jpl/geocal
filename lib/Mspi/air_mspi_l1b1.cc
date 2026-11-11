@@ -10,14 +10,16 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void AirMspiL1b1File::serialize(Archive& ar, const unsigned int version)
+void AirMspiL1b1File::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(TiledFile_float_2) & GEOCAL_NVP(min_l1b1_line) &
       GEOCAL_NVP(fname) & GEOCAL_NVP_(row_index_to_use);
 }
 
 template<class Archive>
-void AirMspiL1b1::serialize(Archive& ar, const unsigned int version)
+void AirMspiL1b1::serialize(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(RasterImageTiledFile) & GEOCAL_NVP_(l1b1_file);
 }
@@ -46,11 +48,12 @@ boost::shared_ptr<MSPI::Shared::L1B1Reader> AirMspiL1b1File::l1b1_reader() const
 /// Constructor.
 //-----------------------------------------------------------------------
 
-AirMspiL1b1File::AirMspiL1b1File(const std::string& Fname,
-                                 const std::string& Swath_to_use,
-                                 int Min_l1b1_line, int Max_l1b1_line,
-                                 int Tile_number_line, int Tile_number_sample,
-                                 unsigned int Number_tile)
+AirMspiL1b1File::AirMspiL1b1File(
+    const std::string& Fname, [[maybe_unused]] const std::string& Swath_to_use,
+    int Min_l1b1_line, [[maybe_unused]] int Max_l1b1_line,
+    [[maybe_unused]] int Tile_number_line,
+    [[maybe_unused]] int Tile_number_sample,
+    [[maybe_unused]] unsigned int Number_tile)
   : fname(Fname), min_l1b1_line(Min_l1b1_line)
 {
 #ifdef HAVE_MSPI_SHARED
@@ -128,7 +131,8 @@ void AirMspiL1b1File::fill_in_row_number() const
 /// Return the field names for the given row_index.
 //-----------------------------------------------------------------------
 
-std::vector<std::string> AirMspiL1b1File::field_names(int Row_index) const
+std::vector<std::string>
+AirMspiL1b1File::field_names([[maybe_unused]] int Row_index) const
 {
 #ifdef HAVE_MSPI_SHARED
   return l1b1_reader()->field_names(row_index_to_row_number(Row_index));
@@ -150,9 +154,10 @@ std::string AirMspiL1b1File::granule_id() const
 #endif
 }
 
-void AirMspiL1b1File::read_tile(const boost::array<index, 2>& Min_index,
-                                const boost::array<index, 2>& Max_index,
-                                float* Res) const
+void AirMspiL1b1File::read_tile(
+    [[maybe_unused]] const boost::array<index, 2>& Min_index,
+    [[maybe_unused]] const boost::array<index, 2>& Max_index,
+    [[maybe_unused]] float* Res) const
 {
 #ifdef HAVE_MSPI_SHARED
   boost::multi_array<float, 2> d = l1b1_reader()->read_data(
@@ -190,7 +195,7 @@ std::vector<Time> AirMspiL1b1File::time() const
 /// Return the wavelength for the given row_index.
 //-----------------------------------------------------------------------
 
-float AirMspiL1b1File::wavelength(int Row_index) const
+float AirMspiL1b1File::wavelength([[maybe_unused]] int Row_index) const
 {
 #ifdef HAVE_MSPI_SHARED
   return l1b1_reader()->wavelength(row_index_to_row_number(Row_index));
@@ -203,7 +208,7 @@ float AirMspiL1b1File::wavelength(int Row_index) const
 /// Return the polarization angle for the given row_index.
 //-----------------------------------------------------------------------
 
-float AirMspiL1b1File::polarization_angle(int Row_index) const
+float AirMspiL1b1File::polarization_angle([[maybe_unused]] int Row_index) const
 {
 #ifdef HAVE_MSPI_SHARED
   return l1b1_reader()->polarization_angle(row_index_to_row_number(Row_index));
@@ -216,7 +221,7 @@ float AirMspiL1b1File::polarization_angle(int Row_index) const
 /// Return the swath name for the given row_index.
 //-----------------------------------------------------------------------
 
-std::string AirMspiL1b1File::swath_name(int Row_index) const
+std::string AirMspiL1b1File::swath_name([[maybe_unused]] int Row_index) const
 {
 #ifdef HAVE_MSPI_SHARED
   return l1b1_reader()->swath_name(row_index_to_row_number(Row_index));
@@ -243,8 +248,9 @@ AirMspiL1b1::AirMspiL1b1(const std::string& Fname,
 //-----------------------------------------------------------------------
 
 AirMspiL1b1::AirMspiL1b1(const boost::shared_ptr<AirMspiL1b1File>& L1b1_file,
-                         int Tile_number_line, int Tile_number_sample,
-                         unsigned int Number_tile)
+                         [[maybe_unused]] int Tile_number_line,
+                         [[maybe_unused]] int Tile_number_sample,
+                         [[maybe_unused]] unsigned int Number_tile)
   : l1b1_file_(L1b1_file)
 {
   initialize(l1b1_file_);

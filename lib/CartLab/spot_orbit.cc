@@ -7,7 +7,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void SpotOrbit::serialize(Archive& ar, const unsigned int version)
+void SpotOrbit::serialize(Archive& ar,
+                          [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit);
   ar& GEOCAL_NVP(teph) & GEOCAL_NVP(posvel) & GEOCAL_NVP(sc_to_orb);
@@ -149,7 +150,7 @@ boost::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
 }
 
 boost::shared_ptr<OrbitData>
-SpotOrbit::orbit_data(const TimeWithDerivative& T) const
+SpotOrbit::orbit_data([[maybe_unused]] const TimeWithDerivative& T) const
 {
   // Not a high priority, since we aren't using the SpotOrbit for
   // anything now. But if we end up needing this, we just need to

@@ -10,7 +10,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RefractionSdp::serialize(Archive& ar, const unsigned int version)
+void RefractionSdp::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Refraction) & GEOCAL_NVP(alt) & GEOCAL_NVP(lat) &
       GEOCAL_NVP(index_ref) & GEOCAL_NVP(k1) & GEOCAL_NVP(k2) &

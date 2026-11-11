@@ -5,7 +5,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RasterImageTiledFile::save(Archive& ar, const unsigned int version) const
+void RasterImageTiledFile::save(
+    Archive& ar, [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(RasterImage);
   GEOCAL_BASE(RasterImageVariable, RasterImage);
@@ -14,7 +15,8 @@ void RasterImageTiledFile::save(Archive& ar, const unsigned int version) const
 }
 
 template<class Archive>
-void RasterImageTiledFile::load(Archive& ar, const unsigned int version)
+void RasterImageTiledFile::load(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RasterImage);
   GEOCAL_BASE(RasterImageVariable, RasterImage);

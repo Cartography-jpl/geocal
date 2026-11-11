@@ -5,7 +5,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void VicarDem::save(Archive& ar, const unsigned int version) const
+void VicarDem::save(Archive& ar,
+                    [[maybe_unused]] const unsigned int version) const
 {
   unsigned int ntile = number_tile();
   int tile_number_line = number_line_per_tile();
@@ -13,7 +14,7 @@ void VicarDem::save(Archive& ar, const unsigned int version) const
 }
 
 template<class Archive>
-void VicarDem::load(Archive& ar, const unsigned int version)
+void VicarDem::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   unsigned int ntile;
   int tile_number_line;

@@ -7,7 +7,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void WorldView2CloudMask::serialize(Archive& ar, const unsigned int version)
+void WorldView2CloudMask::serialize(Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster);
   ar& GEOCAL_NVP(cloud_data);
@@ -55,8 +56,8 @@ GEOCAL_EXPORT_KEY(WorldView2CloudMaskHelper);
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void WorldView2CloudMaskHelper::serialize(Archive& ar,
-                                          const unsigned int version)
+void WorldView2CloudMaskHelper::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster);
   ar& GEOCAL_NVP(band_1) & GEOCAL_NVP(band_8) & GEOCAL_NVP(cloud_threshold) &

@@ -6,7 +6,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void ArgusCamera::serialize(Archive& ar, const unsigned int version)
+void ArgusCamera::serialize(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
   ar& GEOCAL_NVP_(roll) & GEOCAL_NVP_(pitch) & GEOCAL_NVP_(yaw);

@@ -10,7 +10,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void MspiCamera::serialize(Archive& ar, const unsigned int version)
+void MspiCamera::serialize(Archive& ar,
+                           [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
   ar& GEOCAL_NVP(fname) & GEOCAL_NVP_(granule_id) & GEOCAL_NVP_(epsilon) &

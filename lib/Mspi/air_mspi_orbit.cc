@@ -8,7 +8,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void AirMspiOrbit::save(Archive& ar, const unsigned int version) const
+void AirMspiOrbit::save(Archive& ar,
+                        [[maybe_unused]] const unsigned int version) const
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(file_name) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP_(datum) & GEOCAL_NVP(gimbal) &
@@ -16,7 +17,8 @@ void AirMspiOrbit::save(Archive& ar, const unsigned int version) const
 }
 
 template<class Archive>
-void AirMspiOrbit::load(Archive& ar, const unsigned int version)
+void AirMspiOrbit::load(Archive& ar,
+                        [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(file_name) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP_(datum) & GEOCAL_NVP(gimbal) &

@@ -6,14 +6,15 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void CalcRaster::save(Archive& ar, const unsigned int version) const
+void CalcRaster::save(Archive& ar,
+                      [[maybe_unused]] const unsigned int version) const
 {
   int number_tile = (int)tile.size();
   ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) & GEOCAL_NVP(number_tile);
 }
 
 template<class Archive>
-void CalcRaster::load(Archive& ar, const unsigned int version)
+void CalcRaster::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   int number_tile;
   ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) & GEOCAL_NVP(number_tile);
@@ -34,12 +35,16 @@ void CalcRaster::read_ptr(int Lstart, int Sstart, int Number_line,
 }
 
 // See base class for description of this.
-void CalcRaster::unchecked_write(int Line, int Sample, int Val)
+void CalcRaster::unchecked_write([[maybe_unused]] int Line,
+                                 [[maybe_unused]] int Sample,
+                                 [[maybe_unused]] int Val)
 {
   throw Exception("CalcRaster doesn't support writing to.");
 }
 
-void CalcRaster::unchecked_write(int Line, int Sample, double Val)
+void CalcRaster::unchecked_write([[maybe_unused]] int Line,
+                                 [[maybe_unused]] int Sample,
+                                 [[maybe_unused]] double Val)
 {
   throw Exception("CalcRaster doesn't support writing to.");
 }

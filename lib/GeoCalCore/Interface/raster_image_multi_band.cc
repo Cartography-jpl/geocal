@@ -136,7 +136,8 @@ RasterImageMultiBand::overview(int Min_number_sample) const
 //-----------------------------------------------------------------------
 
 void GeoCal::copy(const RasterImageMultiBand& Img_in,
-                  RasterImageMultiBand& Img_out, bool Log_progress)
+                  RasterImageMultiBand& Img_out,
+                  [[maybe_unused]] bool Log_progress)
 {
   if(Img_in.number_band() != Img_out.number_band())
     throw Exception("Need to have the same number of bands");

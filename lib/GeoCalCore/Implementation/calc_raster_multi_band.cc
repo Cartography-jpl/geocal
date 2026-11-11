@@ -7,13 +7,15 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void CalcRasterMultiBand::save(Archive& ar, const unsigned int version) const
+void CalcRasterMultiBand::save(
+    Archive& ar, [[maybe_unused]] const unsigned int version) const
 {
   ar& GEOCAL_BASE_OBJECT_NVP(RasterImageMultiBandVariable);
 }
 
 template<class Archive>
-void CalcRasterMultiBand::load(Archive& ar, const unsigned int version)
+void CalcRasterMultiBand::load(Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(RasterImageMultiBandVariable);
   lstart = -1;
@@ -69,7 +71,8 @@ GEOCAL_EXPORT_KEY(RasterImageWrap);
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RasterImageWrap::serialize(Archive& ar, const unsigned int version)
+void RasterImageWrap::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP(mband) & GEOCAL_NVP(band);
 }

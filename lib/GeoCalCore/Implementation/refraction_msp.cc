@@ -13,7 +13,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RefractionMsp::serialize(Archive& ar, const unsigned int version)
+void RefractionMsp::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Refraction) & GEOCAL_NVP_(wavelength) &
       GEOCAL_NVP_(temperature) & GEOCAL_NVP_(pressure);
@@ -224,7 +225,8 @@ double RefractionMsp::r_calc(double Lat, double H) const
 /// Distance from center of earth to tropopause above the target point.
 //-----------------------------------------------------------------------
 
-double RefractionMsp::r_tropopause(const GroundCoordinate& Gc_target) const
+double RefractionMsp::r_tropopause(
+    [[maybe_unused]] const GroundCoordinate& Gc_target) const
 {
   // We use these in a few places, so as an optimization calculate
   // once and save
@@ -241,7 +243,8 @@ double RefractionMsp::r_tropopause(const GroundCoordinate& Gc_target) const
 /// Distance from center of earth to stratopause above the target point.
 //-----------------------------------------------------------------------
 
-double RefractionMsp::r_stratopause(const GroundCoordinate& Gc_target) const
+double RefractionMsp::r_stratopause(
+    [[maybe_unused]] const GroundCoordinate& Gc_target) const
 {
   // We use these in a few places, so as an optimization calculate
   // once and save
@@ -256,7 +259,8 @@ double RefractionMsp::r_stratopause(const GroundCoordinate& Gc_target) const
 /// Distance from center of earth to ellipsoid.
 //-----------------------------------------------------------------------
 
-double RefractionMsp::r_ellipsoid(const GroundCoordinate& Gc_target) const
+double RefractionMsp::r_ellipsoid(
+    [[maybe_unused]] const GroundCoordinate& Gc_target) const
 {
   // We use these in a few places, so as an optimization calculate
   // once and save

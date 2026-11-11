@@ -16,7 +16,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RsmIdTiming::serialize(Archive& ar, const unsigned int version)
+void RsmIdTiming::serialize(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RsmIdTiming);
   ar& GEOCAL_NVP_(number_row_acquired_simultaneously) &
@@ -26,7 +27,7 @@ void RsmIdTiming::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void RsmId::serialize(Archive& ar, const unsigned int version)
+void RsmId::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RsmId);
   ar& GEOCAL_NVP(cconv) & GEOCAL_NVP_(image_identifier) &

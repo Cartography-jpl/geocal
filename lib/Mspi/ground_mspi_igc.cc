@@ -9,7 +9,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void GroundMspiIgc::serialize(Archive& ar, const unsigned int version)
+void GroundMspiIgc::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(IpiImageGroundConnection) & GEOCAL_NVP(mspi_cam);
 }

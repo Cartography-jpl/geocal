@@ -20,13 +20,14 @@ void RsmBase::serialize(Archive& ar, const unsigned int version)
   GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 template<class Archive>
-void RsmBase::save(Archive& ar, const unsigned int version) const
+void RsmBase::save([[maybe_unused]] Archive& ar,
+                   [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void RsmBase::load(Archive& ar, const unsigned int version)
+void RsmBase::load([[maybe_unused]] Archive& ar, const unsigned int version)
 {
   // Older version didn't have image_identifier_ or
   // rsm_support_data_edition_

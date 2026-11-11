@@ -10,9 +10,13 @@ class EmptyMask : public GroundMask {
 public:
   EmptyMask() = default;
   ~EmptyMask() override = default;
-  bool mask(const GroundCoordinate& Gc) const override { return false; }
-  bool region_masked(const GroundCoordinate& Ulc,
-                     const GroundCoordinate& Lrc) const override
+  bool mask([[maybe_unused]] const GroundCoordinate& Gc) const override
+  {
+    return false;
+  }
+  bool
+  region_masked([[maybe_unused]] const GroundCoordinate& Ulc,
+                [[maybe_unused]] const GroundCoordinate& Lrc) const override
   {
     return false;
   }
@@ -22,9 +26,13 @@ class AlwaysMask : public GroundMask {
 public:
   AlwaysMask() = default;
   ~AlwaysMask() override = default;
-  bool mask(const GroundCoordinate& Gc) const override { return true; }
-  bool region_masked(const GroundCoordinate& Ulc,
-                     const GroundCoordinate& Lrc) const override
+  bool mask([[maybe_unused]] const GroundCoordinate& Gc) const override
+  {
+    return true;
+  }
+  bool
+  region_masked([[maybe_unused]] const GroundCoordinate& Ulc,
+                [[maybe_unused]] const GroundCoordinate& Lrc) const override
   {
     return true;
   }

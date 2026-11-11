@@ -6,7 +6,8 @@ using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
-void GalileoCamera::serialize(Archive& ar, const unsigned int version)
+void GalileoCamera::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
 }
@@ -62,8 +63,8 @@ private:
 
 // See base class for description of this function.
 void GalileoCamera::dcs_to_focal_plane(
-    int Band, const boost::math::quaternion<double>& Dcs, double& Xfp,
-    double& Yfp) const
+    [[maybe_unused]] int Band, const boost::math::quaternion<double>& Dcs,
+    double& Xfp, double& Yfp) const
 {
   double xfp_prime =
       focal_length() * (Dcs.R_component_2() / Dcs.R_component_4());
@@ -88,7 +89,8 @@ void GalileoCamera::dcs_to_focal_plane(
 }
 
 void GalileoCamera::dcs_to_focal_plane(
-    int Band, const boost::math::quaternion<AutoDerivative<double>>& Dcs,
+    [[maybe_unused]] int Band,
+    const boost::math::quaternion<AutoDerivative<double>>& Dcs,
     AutoDerivative<double>& Xfp, AutoDerivative<double>& Yfp) const
 {
   AutoDerivative<double> xfp_prime =
@@ -122,7 +124,8 @@ void GalileoCamera::dcs_to_focal_plane(
 
 // See base class for description of this function.
 boost::math::quaternion<double>
-GalileoCamera::focal_plane_to_dcs(int Band, double Xfp, double Yfp) const
+GalileoCamera::focal_plane_to_dcs([[maybe_unused]] int Band, double Xfp,
+                                  double Yfp) const
 {
   // Ideal image distance from center of the field of view, in pixels;
   double r = sqrt(Xfp * Xfp + Yfp * Yfp) / gll_pixel_size;
@@ -138,7 +141,8 @@ GalileoCamera::focal_plane_to_dcs(int Band, double Xfp, double Yfp) const
 
 // See base class for description of this function.
 boost::math::quaternion<AutoDerivative<double>>
-GalileoCamera::focal_plane_to_dcs(int Band, const AutoDerivative<double>& Xfp,
+GalileoCamera::focal_plane_to_dcs([[maybe_unused]] int Band,
+                                  const AutoDerivative<double>& Xfp,
                                   const AutoDerivative<double>& Yfp) const
 {
   // Ideal image distance from center of the field of view, in pixels;

@@ -118,14 +118,16 @@ std::vector<std::pair<std::string, std::string>> scan(const std::string& S)
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void MspiConfigFile::serialize(Archive& ar, const unsigned int version)
+void MspiConfigFile::serialize(Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(MspiConfigFile);
   ar& GEOCAL_NVP(key_to_value);
 }
 
 template<class Archive>
-void MspiConfigTable::serialize(Archive& ar, const unsigned int version)
+void MspiConfigTable::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(MspiConfigTable);
   ar& GEOCAL_NVP_(column_to_index) & GEOCAL_NVP(data);

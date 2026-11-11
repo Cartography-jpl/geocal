@@ -6,7 +6,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void ContextSqrtDecodeImage::serialize(Archive& ar, const unsigned int version)
+void ContextSqrtDecodeImage::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(raw_data);
 }

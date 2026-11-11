@@ -5,7 +5,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void GroundMspiOrbit::serialize(Archive& ar, const unsigned int version)
+void GroundMspiOrbit::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(tstart) & GEOCAL_NVP(pos) &
       GEOCAL_NVP_(azimuth) & GEOCAL_NVP_(start_elevation_angle) &

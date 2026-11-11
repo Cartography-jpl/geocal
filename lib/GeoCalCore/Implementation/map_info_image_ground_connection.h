@@ -48,8 +48,10 @@ public:
 
   ~MapInfoImageGroundConnection() override = default;
 
-  void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override
+  void cf_look_vector(
+      [[maybe_unused]] const ImageCoordinate& Ic,
+      [[maybe_unused]] CartesianFixedLookVector& Lv,
+      [[maybe_unused]] boost::shared_ptr<CartesianFixed>& P) const override
   {
     throw Exception(
         "Look vector isn't defined for a MapInfoImageGroundConnection");

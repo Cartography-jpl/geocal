@@ -14,7 +14,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void PosCsephb::serialize(Archive& ar, const unsigned int version)
+void PosCsephb::serialize(Archive& ar,
+                          [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(PosCsephb);
   ar& GEOCAL_NVP_(min_time) & GEOCAL_NVP_(tstep) & GEOCAL_NVP_(is_cf) &
@@ -23,7 +24,8 @@ void PosCsephb::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void AttCsattb::serialize(Archive& ar, const unsigned int version)
+void AttCsattb::serialize(Archive& ar,
+                          [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(AttCsattb);
   ar& GEOCAL_NVP_(min_time) & GEOCAL_NVP_(tstep) & GEOCAL_NVP_(is_cf) &
@@ -32,7 +34,8 @@ void AttCsattb::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void OrbitDes::serialize(Archive& ar, const unsigned int version)
+void OrbitDes::serialize(Archive& ar,
+                         [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(pos) & GEOCAL_NVP_(att) &
       GEOCAL_NVP_(naif_code);

@@ -6,7 +6,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void GeometricModelImage::serialize(Archive& ar, const unsigned int version)
+void GeometricModelImage::serialize(Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(fill_value) &
       GEOCAL_NVP_(itype) & GEOCAL_NVP_(raw_data) & GEOCAL_NVP(model);

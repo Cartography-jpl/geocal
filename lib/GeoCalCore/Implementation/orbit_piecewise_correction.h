@@ -54,12 +54,13 @@ public:
                         const CartesianFixed& Pos_uncorr) const override;
   boost::array<double, 3>
   pcorr(const Time& Tm, const CartesianFixed& Pos_uncorr) const override;
-  boost::math::quaternion<AutoDerivative<double>>
-  acorr_with_derivative(const TimeWithDerivative& T) const override
+  boost::math::quaternion<AutoDerivative<double>> acorr_with_derivative(
+      [[maybe_unused]] const TimeWithDerivative& T) const override
   {
     return boost::math::quaternion<AutoDerivative<double>>(1, 0, 0, 0);
   }
-  boost::math::quaternion<double> acorr(const Time& T) const override
+  boost::math::quaternion<double>
+  acorr([[maybe_unused]] const Time& T) const override
   {
     return boost::math::quaternion<double>(1, 0, 0, 0);
   }

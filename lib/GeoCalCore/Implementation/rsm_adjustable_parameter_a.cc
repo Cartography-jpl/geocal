@@ -14,7 +14,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RsmAdjustableParameterA::serialize(Archive& ar, const unsigned int version)
+void RsmAdjustableParameterA::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(RsmAdjustableParameter) & GEOCAL_NVP(cconv) &
       GEOCAL_NVP(parm_index) & GEOCAL_NVP_(full_parameter);

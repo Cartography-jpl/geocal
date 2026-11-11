@@ -9,7 +9,7 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void EciTod::serialize(Archive& ar, const unsigned int version)
+void EciTod::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CartesianInertial);
 }

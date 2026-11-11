@@ -9,13 +9,15 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void UsgsDemData::serialize(Archive& ar, const unsigned int version)
+void UsgsDemData::serialize(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(GdalCartLabMultifile);
 }
 
 template<class Archive>
-void UsgsDem::save(Archive& ar, const unsigned int version) const
+void UsgsDem::save(Archive& ar,
+                   [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(Dem);
   GEOCAL_BASE(DemMapInfo, Dem);
@@ -25,7 +27,7 @@ void UsgsDem::save(Archive& ar, const unsigned int version) const
 }
 
 template<class Archive>
-void UsgsDem::load(Archive& ar, const unsigned int version)
+void UsgsDem::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(Dem);
   GEOCAL_BASE(DemMapInfo, Dem);

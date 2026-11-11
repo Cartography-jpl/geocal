@@ -53,8 +53,10 @@ public:
   void fit(const ImageGroundConnection& Igc, const CoordinateConverter& Cconv,
            double Min_height, double Max_height, int Min_line, int Max_line,
            int Min_sample, int Max_sample) override;
-  void fit_data(const blitz::Array<double, 2>& Data, int Min_line, int Max_line,
-                int Min_sample, int Max_sample) override
+  void fit_data([[maybe_unused]] const blitz::Array<double, 2>& Data,
+                [[maybe_unused]] int Min_line, [[maybe_unused]] int Max_line,
+                [[maybe_unused]] int Min_sample,
+                [[maybe_unused]] int Max_sample) override
   {
     throw Exception("Not implemented");
   }

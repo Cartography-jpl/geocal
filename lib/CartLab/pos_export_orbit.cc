@@ -10,14 +10,16 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void PosExportOrbit::save(Archive& ar, const unsigned int version) const
+void PosExportOrbit::save(Archive& ar,
+                          [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(PosExportOrbit);
   ar& GEOCAL_NVP(fname) & GEOCAL_NVP_(file_epoch);
 }
 
 template<class Archive>
-void PosExportOrbit::load(Archive& ar, const unsigned int version)
+void PosExportOrbit::load(Archive& ar,
+                          [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(PosExportOrbit);
   ar& GEOCAL_NVP(fname) & GEOCAL_NVP_(file_epoch);

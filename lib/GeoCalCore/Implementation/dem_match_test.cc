@@ -17,9 +17,12 @@ namespace {
 class ThrowingMatch : public ImageToImageMatch {
 public:
   ThrowingMatch(bool Gc_failed) : gc_failed(Gc_failed) {}
-  void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
-             double& Line_sigma, double& Sample_sigma, bool& Success,
-             int* Diagnostic = nullptr) const override
+  void match([[maybe_unused]] const ImageCoordinate& Ic1,
+             [[maybe_unused]] ImageCoordinate& Ic2,
+             [[maybe_unused]] double& Line_sigma,
+             [[maybe_unused]] double& Sample_sigma,
+             [[maybe_unused]] bool& Success,
+             [[maybe_unused]] int* Diagnostic = nullptr) const override
   {
     if(gc_failed)
       throw ImageGroundConnectionFailed();

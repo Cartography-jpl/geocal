@@ -143,7 +143,8 @@ protected:
   /// to support lazy evaluation.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<QuaternionOrbitData> orbit_data_create(Time T) const
+  virtual boost::shared_ptr<QuaternionOrbitData>
+  orbit_data_create([[maybe_unused]] Time T) const
   {
     // Derived classes should fill this in
     throw Exception("orbit_data_create not implemented");
@@ -216,7 +217,10 @@ public:
   }
 
   ~OrbitListCache() override = default;
-  void notify_update(const Orbit& Orb) override { notify_update(); }
+  void notify_update([[maybe_unused]] const Orbit& Orb) override
+  {
+    notify_update();
+  }
   void notify_update() override;
   void print(std::ostream& Os) const override;
 

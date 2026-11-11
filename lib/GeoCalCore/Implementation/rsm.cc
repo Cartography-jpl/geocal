@@ -32,12 +32,14 @@ void Rsm::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void Rsm::save(Archive& ar, const unsigned int version) const
+void Rsm::save([[maybe_unused]] Archive& ar,
+               [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
-template<class Archive> void Rsm::load(Archive& ar, const unsigned int version)
+template<class Archive>
+void Rsm::load([[maybe_unused]] Archive& ar, const unsigned int version)
 {
   // Older version didn't have rid
   if(version == 0) {

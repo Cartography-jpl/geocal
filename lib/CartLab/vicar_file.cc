@@ -27,13 +27,15 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void VicarFile::save(Archive& ar, const unsigned int version) const
+void VicarFile::save([[maybe_unused]] Archive& ar,
+                     [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void VicarFile::load(Archive& ar, const unsigned int version)
+void VicarFile::load([[maybe_unused]] Archive& ar,
+                     [[maybe_unused]] const unsigned int version)
 {
   unit_ = -1;
   unit_ = file_name_to_unit(fname_);

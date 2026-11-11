@@ -9,14 +9,15 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void SpiceOrbit::save(Archive& ar, const unsigned int version) const
+void SpiceOrbit::save(Archive& ar,
+                      [[maybe_unused]] const unsigned int version) const
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(body_id) &
       GEOCAL_NVP_(satellite_id) & GEOCAL_NVP_(kernel_name);
 }
 
 template<class Archive>
-void SpiceOrbit::load(Archive& ar, const unsigned int version)
+void SpiceOrbit::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(body_id) &
       GEOCAL_NVP_(satellite_id) & GEOCAL_NVP_(kernel_name);

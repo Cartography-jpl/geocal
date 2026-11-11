@@ -97,7 +97,7 @@ template<unsigned NumElements> class StaticSort {
   };
 
   template<class A, class C, int I, int M> struct PS<A, C, I, M, 1> {
-    inline PS(A& a, C c) {}
+    inline PS([[maybe_unused]] A& a, [[maybe_unused]] C c) {}
   };
 
 public:

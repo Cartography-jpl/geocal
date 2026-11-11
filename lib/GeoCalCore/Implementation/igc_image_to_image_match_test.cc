@@ -30,7 +30,8 @@ public:
     : RpcImageGroundConnection(R, D, I)
   {
   }
-  ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override
+  ImageCoordinate
+  image_coordinate([[maybe_unused]] const GroundCoordinate& Gc) const override
   {
     throw ImageGroundConnectionFailed();
   }

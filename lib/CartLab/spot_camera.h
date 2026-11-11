@@ -37,13 +37,16 @@ public:
   /// Number of lines in camera for given band.
   //-----------------------------------------------------------------------
 
-  int number_line(int Band) const override { return 1; }
+  int number_line([[maybe_unused]] int Band) const override { return 1; }
 
   //-----------------------------------------------------------------------
   /// Number of samples in camera for given band.
   //-----------------------------------------------------------------------
 
-  int number_sample(int Band) const override { return (int)psi_x_.size(); }
+  int number_sample([[maybe_unused]] int Band) const override
+  {
+    return (int)psi_x_.size();
+  }
 
   FrameCoordinate frame_coordinate(const ScLookVector& Sl,
                                    int Band) const override;

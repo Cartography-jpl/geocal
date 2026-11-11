@@ -5,14 +5,16 @@
 using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void OrbitQuaternionListOffset::save(Archive& Ar,
-                                     const unsigned int version) const
+void OrbitQuaternionListOffset::save(
+    [[maybe_unused]] Archive& Ar,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void OrbitQuaternionListOffset::load(Archive& Ar, const unsigned int version)
+void OrbitQuaternionListOffset::load(
+    [[maybe_unused]] Archive& Ar, [[maybe_unused]] const unsigned int version)
 {
   init();
 }
@@ -26,7 +28,8 @@ void OrbitQuaternionListOffset::serialize(Archive& ar,
 }
 
 template<class Archive>
-void OrbitScCoorOffset::serialize(Archive& ar, const unsigned int version)
+void OrbitScCoorOffset::serialize(Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orbit_underlying) &
       GEOCAL_NVP_(pos_off);

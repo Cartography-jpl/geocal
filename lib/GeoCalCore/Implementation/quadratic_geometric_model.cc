@@ -17,14 +17,16 @@ void QuadraticGeometricModel::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void QuadraticGeometricModel::save(Archive& ar,
-                                   const unsigned int version) const
+void QuadraticGeometricModel::save(
+    [[maybe_unused]] Archive& ar,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void QuadraticGeometricModel::load(Archive& ar, const unsigned int version)
+void QuadraticGeometricModel::load([[maybe_unused]] Archive& ar,
+                                   [[maybe_unused]] const unsigned int version)
 {
   // Connect class to tp as observer
   if(tp)

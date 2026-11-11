@@ -7,13 +7,15 @@
 using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void OrbitListCache::save(Archive& Ar, const unsigned int version) const
+void OrbitListCache::save([[maybe_unused]] Archive& Ar,
+                          [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void OrbitListCache::load(Archive& Ar, const unsigned int version)
+void OrbitListCache::load([[maybe_unused]] Archive& Ar,
+                          [[maybe_unused]] const unsigned int version)
 {
   init();
 }
@@ -33,7 +35,8 @@ void OrbitListCache::serialize(Archive& ar, const unsigned int version)
 // source (e.g., CSV file), and then be able to save it.
 
 template<class Archive>
-void OrbitQuaternionList::serialize(Archive& ar, const unsigned int version)
+void OrbitQuaternionList::serialize(Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(orbit_data_map);
 }

@@ -6,7 +6,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void DatumGeoid96::save(Archive& ar, const unsigned int version) const
+void DatumGeoid96::save(Archive& ar,
+                        [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(Datum);
   GEOCAL_BASE(DatumGeoid96, Datum);
@@ -15,7 +16,8 @@ void DatumGeoid96::save(Archive& ar, const unsigned int version) const
 }
 
 template<class Archive>
-void DatumGeoid96::load(Archive& ar, const unsigned int version)
+void DatumGeoid96::load(Archive& ar,
+                        [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(Datum);
   GEOCAL_BASE(DatumGeoid96, Datum);

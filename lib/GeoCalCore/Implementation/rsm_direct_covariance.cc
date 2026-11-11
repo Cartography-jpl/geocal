@@ -10,7 +10,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RsmDirectCovariance::serialize(Archive& ar, const unsigned int version)
+void RsmDirectCovariance::serialize(Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RsmDirectCovariance);
   ar& GEOCAL_NVP_(image_identifier) & GEOCAL_NVP_(rsm_support_data_edition) &

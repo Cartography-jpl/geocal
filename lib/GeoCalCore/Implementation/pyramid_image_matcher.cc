@@ -7,7 +7,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void PyramidImageMatcher::serialize(Archive& ar, const unsigned int version)
+void PyramidImageMatcher::serialize(Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(ImageMatcher);
   GEOCAL_BASE(PyramidImageMatcher, ImageMatcher);

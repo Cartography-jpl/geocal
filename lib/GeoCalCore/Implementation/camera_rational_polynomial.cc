@@ -8,7 +8,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void CameraRationalPolyomial::serialize(Archive& ar, const unsigned int version)
+void CameraRationalPolyomial::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
   ar& GEOCAL_NVP_(kappa) & GEOCAL_NVP_(kappa_inverse);
@@ -47,8 +48,10 @@ void CameraRationalPolyomial::dcs_to_focal_plane(
 }
 
 void CameraRationalPolyomial::dcs_to_focal_plane(
-    int Band, const boost::math::quaternion<AutoDerivative<double>>& Dcs,
-    AutoDerivative<double>& Xfp, AutoDerivative<double>& Yfp) const
+    [[maybe_unused]] int Band,
+    [[maybe_unused]] const boost::math::quaternion<AutoDerivative<double>>& Dcs,
+    [[maybe_unused]] AutoDerivative<double>& Xfp,
+    [[maybe_unused]] AutoDerivative<double>& Yfp) const
 {
   throw Exception("Don't support derivatives yet. We can add this if needed");
 }
@@ -65,8 +68,9 @@ CameraRationalPolyomial::focal_plane_to_dcs(int Band, double Xfp,
 
 boost::math::quaternion<AutoDerivative<double>>
 CameraRationalPolyomial::focal_plane_to_dcs(
-    int Band, const AutoDerivative<double>& Xfp,
-    const AutoDerivative<double>& Yfp) const
+    [[maybe_unused]] int Band,
+    [[maybe_unused]] const AutoDerivative<double>& Xfp,
+    [[maybe_unused]] const AutoDerivative<double>& Yfp) const
 {
   throw Exception("Don't support derivatives yet. We can add this if needed");
 }

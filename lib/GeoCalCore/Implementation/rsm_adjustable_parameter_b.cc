@@ -15,7 +15,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RsmBParameterDesc::serialize(Archive& ar, const unsigned int version)
+void RsmBParameterDesc::serialize(Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(WithParameter);
   GEOCAL_BASE(RsmBParameterDesc, WithParameter);
@@ -25,7 +26,8 @@ void RsmBParameterDesc::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void RsmAdjustableParameterB::serialize(Archive& ar, const unsigned int version)
+void RsmAdjustableParameterB::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(RsmAdjustableParameter) &
       GEOCAL_BASE_OBJECT_NVP(RsmBParameterDesc);
@@ -298,7 +300,9 @@ void RsmBParameterDesc::naif_code(int Naif_code)
     p->cf_prototype = boost::make_shared<PlanetFixed>(Naif_code);
 }
 
-void RsmBParameterDesc::delta_x(double x, double y, double z, double& xdelta,
+void RsmBParameterDesc::delta_x([[maybe_unused]] double x,
+                                [[maybe_unused]] double y,
+                                [[maybe_unused]] double z, double& xdelta,
                                 double& ydelta, double& zdelta) const
 {
   if(!has_ground_coordinate_parameter()) {
@@ -313,7 +317,9 @@ void RsmBParameterDesc::delta_x(double x, double y, double z, double& xdelta,
   zdelta = 0;
 }
 
-void RsmBParameterDesc::delta_x(double x, double y, double z,
+void RsmBParameterDesc::delta_x([[maybe_unused]] double x,
+                                [[maybe_unused]] double y,
+                                [[maybe_unused]] double z,
                                 AutoDerivative<double>& xdelta,
                                 AutoDerivative<double>& ydelta,
                                 AutoDerivative<double>& zdelta) const

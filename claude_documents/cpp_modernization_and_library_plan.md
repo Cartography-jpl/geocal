@@ -1534,10 +1534,15 @@ in short:
      the vendored backtrace, an ambiguous getter/setter call and a
      no-op ternary in tests, and a gcc `-Warray-bounds` false positive
      on a constant out-of-range index in a test (`volatile`).
-   * **Decision for the maintainer:** `-Wno-unused-parameter` for now
-     (454 warnings, mostly parameters of virtual functions that an
-     implementation doesn't need), fixing them only in code that changes
-     anyway. The alternative is commenting out the names everywhere.
+   * *`-Wunused-parameter` done 2026-11-11* (maintainer's decision): the
+     452 unused parameters (199 the `version` argument of `serialize`,
+     most of the rest virtual functions' parameters an implementation
+     doesn't need) are marked `[[maybe_unused]]`, which gcc and clang
+     both honor and SWIG 4.4 ignores (the names stay, so the Python
+     signatures and docstrings are unchanged). Inserted by a script at
+     each warning's location; `-Wno-unused-parameter` is gone. Code
+     compiled only on rifle (MSP) or with other optional libraries may
+     still have some; the rifle `--enable-werror` build will show them.
    * *`-Wshadow` done 2026-11-10* (114 in 40 files): locals renamed
      from their declaration to the end of their scope (helper scripts;
      the semantics are unchanged by construction), constructor and

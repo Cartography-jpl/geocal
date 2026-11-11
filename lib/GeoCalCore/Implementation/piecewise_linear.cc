@@ -5,13 +5,15 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void PiecewiseLinear::save(Archive& ar, const unsigned int version) const
+void PiecewiseLinear::save([[maybe_unused]] Archive& ar,
+                           [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void PiecewiseLinear::load(Archive& ar, const unsigned int version)
+void PiecewiseLinear::load([[maybe_unused]] Archive& ar,
+                           const unsigned int version)
 {
   // Older version did not have parameter mask, this was assumed to be
   // all true

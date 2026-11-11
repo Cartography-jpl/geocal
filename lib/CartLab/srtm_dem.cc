@@ -6,19 +6,22 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void SrtmDemData::serialize(Archive& ar, const unsigned int version)
+void SrtmDemData::serialize(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(VicarCartLabMultifile);
 }
 
 template<class Archive>
-void SrtmLwmData::serialize(Archive& ar, const unsigned int version)
+void SrtmLwmData::serialize(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(VicarCartLabMultifile);
 }
 
 template<class Archive>
-void SrtmDem::serialize(Archive& ar, const unsigned int version)
+void SrtmDem::serialize(Archive& ar,
+                        [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(f);
 }

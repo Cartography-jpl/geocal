@@ -6,7 +6,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void IgcMultiplePass::serialize(Archive& ar, const unsigned int version)
+void IgcMultiplePass::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(IgcCollection);
   GEOCAL_GENERIC_BASE(WithParameter);

@@ -7,7 +7,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void VelocityAberration::serialize(Archive& ar, const unsigned int version)
+void VelocityAberration::serialize(Archive& ar,
+                                   [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(VelocityAberration);
   // Dummy placeholder, just so we can have derived classes call
@@ -20,14 +21,15 @@ void VelocityAberration::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void NoVelocityAberration::serialize(Archive& ar, const unsigned int version)
+void NoVelocityAberration::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(VelocityAberration);
 }
 
 template<class Archive>
-void VelocityAberrationFirstOrder::serialize(Archive& ar,
-                                             const unsigned int version)
+void VelocityAberrationFirstOrder::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(VelocityAberration);
 }

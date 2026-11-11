@@ -15,14 +15,15 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void IbisFile::save(Archive& ar, const unsigned int version) const
+void IbisFile::save(Archive& ar,
+                    [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(IbisFile);
   ar& GEOCAL_NVP_(access) & GEOCAL_NVP_(fname);
 }
 
 template<class Archive>
-void IbisFile::load(Archive& ar, const unsigned int version)
+void IbisFile::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(IbisFile);
   ar& GEOCAL_NVP_(access) & GEOCAL_NVP_(fname);

@@ -197,9 +197,11 @@ public:
     return cconv->convert_from_coordinate(px, py, z_);
   }
 
-  void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
-                    double& Min_h, double& Max_h,
-                    double H_pad = 10.0) const override
+  void height_range([[maybe_unused]] const GroundCoordinate& Ulc,
+                    [[maybe_unused]] const GroundCoordinate& Lrc,
+                    [[maybe_unused]] double& Min_h,
+                    [[maybe_unused]] double& Max_h,
+                    [[maybe_unused]] double H_pad = 10.0) const override
   {
     // Not real easy for us to implement. We could probably come up
     // with something if this becomes an issue, but we don't use this

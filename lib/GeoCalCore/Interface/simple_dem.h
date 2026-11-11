@@ -47,9 +47,9 @@ public:
     return Gp.height_reference_surface() - h_;
   }
 
-  void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
-                    double& Min_h, double& Max_h,
-                    double H_pad = 10.0) const override
+  void height_range([[maybe_unused]] const GroundCoordinate& Ulc,
+                    [[maybe_unused]] const GroundCoordinate& Lrc, double& Min_h,
+                    double& Max_h, double H_pad = 10.0) const override
   {
     Min_h = h_ - H_pad;
     Max_h = h_ + H_pad;

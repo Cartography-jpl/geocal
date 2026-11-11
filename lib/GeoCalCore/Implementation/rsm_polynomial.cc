@@ -6,7 +6,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RsmPolynomial::serialize(Archive& ar, const unsigned int version)
+void RsmPolynomial::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RsmPolynomial);
   ar& GEOCAL_NVP_(coefficient) & GEOCAL_NVP_(is_denominator) &

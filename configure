@@ -26463,7 +26463,7 @@ ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
 GEOCAL_WARN_CXXFLAGS=""
 # -Wduplicated-cond, -Wduplicated-branches and -Wlogical-op are gcc only
 # (the check below drops them for clang).
-for geocal_flag in -Wall -Wextra -Wno-unused-parameter -Wpedantic -Wshadow \
+for geocal_flag in -Wall -Wextra -Wpedantic -Wshadow \
     -Wnon-virtual-dtor -Wduplicated-cond -Wduplicated-branches \
     -Wlogical-op -Wcast-qual -Wformat=2 -Wsuggest-override \
     -Wdeprecated-copy-dtor; do

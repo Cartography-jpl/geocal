@@ -5,7 +5,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void DemTiledFile::serialize(Archive& ar, const unsigned int version)
+void DemTiledFile::serialize(Archive& ar,
+                             [[maybe_unused]] const unsigned int version)
 {
   // Not sure if this serialization will ever be used, the classes
   // that use DemTiledFile have there own split serialization (e.g.,

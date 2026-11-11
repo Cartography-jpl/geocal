@@ -10,13 +10,15 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void GlasGfmCamera::save(Archive& Ar, const unsigned int version) const
+void GlasGfmCamera::save([[maybe_unused]] Archive& Ar,
+                         [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void GlasGfmCamera::load(Archive& Ar, const unsigned int version)
+void GlasGfmCamera::load([[maybe_unused]] Archive& Ar,
+                         const unsigned int version)
 {
   frame_to_sc_nd_ = value(frame_to_sc_);
   init_model();
@@ -75,7 +77,7 @@ public:
   virtual void xy_to_fc(const AutoDerivative<double>& X,
                         const AutoDerivative<double>& Y,
                         FrameCoordinateWithDerivative& F) const = 0;
-  void notify_update(const Camera& Observed_object) override
+  void notify_update([[maybe_unused]] const Camera& Observed_object) override
   {
     cache_stale = true;
   }

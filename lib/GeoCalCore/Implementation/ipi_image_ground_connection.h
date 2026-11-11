@@ -34,7 +34,7 @@ public:
   /// Clear cache if camera changes.
   //-----------------------------------------------------------------------
 
-  void notify_update(const Camera& Observed_object) override
+  void notify_update([[maybe_unused]] const Camera& Observed_object) override
   {
     sc_look_vector_cache.resize(boost::extents[0][0][0][0]);
   }

@@ -8,7 +8,11 @@ using namespace GeoCal;
 
 class NoImageMask : public ImageMask {
 public:
-  bool mask(int Line, int Sample) const override { return false; }
+  bool mask([[maybe_unused]] int Line,
+            [[maybe_unused]] int Sample) const override
+  {
+    return false;
+  }
   void print(std::ostream& Os) const override { Os << "NoImageMask\n"; }
 };
 

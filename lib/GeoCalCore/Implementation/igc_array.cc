@@ -21,13 +21,14 @@ void IgcArray::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void IgcArray::save(Archive& ar, const unsigned int version) const
+void IgcArray::save([[maybe_unused]] Archive& ar,
+                    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void IgcArray::load(Archive& ar, const unsigned int version)
+void IgcArray::load([[maybe_unused]] Archive& ar, const unsigned int version)
 {
   // Older version didn't have assume_igc_independent_, it used the default
   // value of true for this.

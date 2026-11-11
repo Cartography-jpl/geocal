@@ -393,7 +393,7 @@ BOOST_AUTO_TEST_CASE(jacobian_vs_finite_difference)
   double scale = check_derivative_array(f, x, 1e-6, 1e-6, "ArrayAd function");
   BOOST_CHECK(scale > 0.1);
   // A function that returns a constant ArrayAd. All derivatives zero.
-  ArrayAdFunction fc = [](const ArrayAd<double, 1>& xin) {
+  ArrayAdFunction fc = []([[maybe_unused]] const ArrayAd<double, 1>& xin) {
     ArrayAd<double, 1> r(2, 0);
     r.value() = 1.0, 2.0;
     return r;

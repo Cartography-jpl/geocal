@@ -90,9 +90,9 @@ protected:
   void read_tile(const boost::array<index, 2>& Min_index,
                  const boost::array<index, 2>& Max_index,
                  float* Res) const override;
-  void write_tile(const boost::array<index, 2>& Min_index,
-                  const boost::array<index, 2>& Max_index,
-                  const float* V) const override
+  void write_tile([[maybe_unused]] const boost::array<index, 2>& Min_index,
+                  [[maybe_unused]] const boost::array<index, 2>& Max_index,
+                  [[maybe_unused]] const float* V) const override
   {
     throw Exception("AirMspiL1b1File is read only, can't write");
   }

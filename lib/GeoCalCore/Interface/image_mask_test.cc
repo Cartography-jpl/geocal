@@ -10,9 +10,14 @@ class EmptyMask : public ImageMask {
 public:
   EmptyMask() = default;
   ~EmptyMask() override = default;
-  bool mask(int Line, int Sample) const override { return false; }
-  bool area_any_masked(int Line, int Sample, int Number_line,
-                       int Number_sample) const override
+  bool mask([[maybe_unused]] int Line,
+            [[maybe_unused]] int Sample) const override
+  {
+    return false;
+  }
+  bool area_any_masked([[maybe_unused]] int Line, [[maybe_unused]] int Sample,
+                       [[maybe_unused]] int Number_line,
+                       [[maybe_unused]] int Number_sample) const override
   {
     return false;
   }
@@ -22,9 +27,14 @@ class AlwaysMask : public ImageMask {
 public:
   AlwaysMask() = default;
   ~AlwaysMask() override = default;
-  bool mask(int Line, int Sample) const override { return true; }
-  bool area_any_masked(int Line, int Sample, int Number_line,
-                       int Number_sample) const override
+  bool mask([[maybe_unused]] int Line,
+            [[maybe_unused]] int Sample) const override
+  {
+    return true;
+  }
+  bool area_any_masked([[maybe_unused]] int Line, [[maybe_unused]] int Sample,
+                       [[maybe_unused]] int Number_line,
+                       [[maybe_unused]] int Number_sample) const override
   {
     return true;
   }

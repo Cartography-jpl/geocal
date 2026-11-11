@@ -7,7 +7,8 @@ using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
-void GdalRasterImage::serialize(Archive& ar, const unsigned int version)
+void GdalRasterImage::serialize([[maybe_unused]] Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_BASE(GdalRasterImage, RasterImage);
   GEOCAL_GENERIC_BASE(RasterImage);
@@ -17,9 +18,9 @@ void GdalRasterImage::serialize(Archive& ar, const unsigned int version)
 GEOCAL_IMPLEMENT(GdalRasterImage);
 
 template<class Archive>
-void boost::serialization::save_construct_data(Archive& ar,
-                                               const GdalRasterImage* d,
-                                               const unsigned int version)
+void boost::serialization::save_construct_data(
+    Archive& ar, const GdalRasterImage* d,
+    [[maybe_unused]] const unsigned int version)
 {
   // Note although we are using local variables, we don't run into the
   // object serialization tracking problem because all these types are
@@ -36,8 +37,9 @@ void boost::serialization::save_construct_data(Archive& ar,
 }
 
 template<class Archive>
-void boost::serialization::load_construct_data(Archive& ar, GdalRasterImage* d,
-                                               const unsigned int version)
+void boost::serialization::load_construct_data(
+    Archive& ar, GdalRasterImage* d,
+    [[maybe_unused]] const unsigned int version)
 {
   // Note although we are using local variables, we don't run into the
   // object serialization tracking problem because all these types are

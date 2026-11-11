@@ -63,7 +63,7 @@ public:
           boost::shared_ptr<ImageMask>(),
       const boost::shared_ptr<GroundMask>& Ground_mask =
           boost::shared_ptr<GroundMask>(),
-      bool Fit_height_offset = false)
+      [[maybe_unused]] bool Fit_height_offset = false)
     : ImageGroundConnection(D, Img, Img_mb, Title, Img_mask, Ground_mask),
       rsm_(R)
   {

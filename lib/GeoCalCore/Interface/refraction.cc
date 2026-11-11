@@ -7,7 +7,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void Refraction::serialize(Archive& ar, const unsigned int version)
+void Refraction::serialize(Archive& ar,
+                           [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(Refraction);
   // Dummy placeholder, just so we can have derived classes call

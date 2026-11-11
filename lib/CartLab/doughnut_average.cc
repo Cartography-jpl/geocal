@@ -6,21 +6,24 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void DoughnutAverage::serialize(Archive& ar, const unsigned int version)
+void DoughnutAverage::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRasterMultiBand) & GEOCAL_NVP(rimg) &
       GEOCAL_NVP(whsize) & GEOCAL_NVP(dhsize) & GEOCAL_NVP_(allow_gore);
 }
 
 template<class Archive>
-void RasterImageWrapCvdNorm::serialize(Archive& ar, const unsigned int version)
+void RasterImageWrapCvdNorm::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(davg) &
       GEOCAL_NVP_(band);
 }
 
 template<class Archive>
-void RasterImageWrapPandif::serialize(Archive& ar, const unsigned int version)
+void RasterImageWrapPandif::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(davg);
 }

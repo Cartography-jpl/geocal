@@ -7,13 +7,15 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void IgcRayCaster::save(Archive& ar, const unsigned int version) const
+void IgcRayCaster::save([[maybe_unused]] Archive& ar,
+                        [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void IgcRayCaster::load(Archive& ar, const unsigned int version)
+void IgcRayCaster::load([[maybe_unused]] Archive& ar,
+                        [[maybe_unused]] const unsigned int version)
 {
   result_cache.resize(number_line_framelet(), number_sample(), nsub_line,
                       nsub_sample, nintegration_step,

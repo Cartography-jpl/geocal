@@ -6,7 +6,8 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void MolaDemFile::serialize(Archive& ar, const unsigned int version)
+void MolaDemFile::serialize(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(GdalDem);
 }

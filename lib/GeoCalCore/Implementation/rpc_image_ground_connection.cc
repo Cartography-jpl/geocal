@@ -7,8 +7,8 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RpcImageGroundConnection::serialize(Archive& ar,
-                                         const unsigned int version)
+void RpcImageGroundConnection::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP_(rpc) & GEOCAL_NVP_(fit_height_offset);

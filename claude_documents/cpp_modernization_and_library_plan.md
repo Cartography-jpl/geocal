@@ -1735,6 +1735,16 @@ in short:
    skeleton did; check a normal and an editable install, `make install` and
    `make installcheck`, and whether pip then needs the network for
    setuptools (it did in the skeleton). Maintainer to confirm the license.
+   * **Done 2026-11-10.** `setup.py` already had the BSD license and 2.0
+     (fixed earlier); its metadata is now `[project]` in
+     `python/pyproject.toml` (`license = "BSD-3-Clause"`, `version = "2.0"`
+     by hand as in the skeleton, `requires-python = ">=3.13"`, setuptools
+     >= 77 for the SPDX license) and `setup.py` is gone. Checked: normal
+     and editable installs both ways (package data, `*.pyi`, `py.typed`
+     installed), `importlib.metadata` shows the license and python
+     minimum, full python suite (2161 passed). pip still builds in an
+     isolated environment, so it fetches setuptools from PyPI as before.
+     **Still for the maintainer:** confirm the license is BSD-3-Clause.
 
 ### Phase 2: Small library swaps that are not in the API
 1. **libsdbx → Boost.Geometry R-tree** (§3.6).

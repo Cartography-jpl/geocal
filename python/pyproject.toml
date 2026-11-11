@@ -1,14 +1,43 @@
-# Newer versions of pip prefer a pyproject.toml file. All this does is say
-# we are using setup tools. Note that this also triggers "build isolation"
-# We don't actually need or want this, instead we want to use the packages we
-# have already installed with conda. So we use --no-build-isolation when
-# we install this with pip:
+# The geocal python package (pure python; the SWIG modules, geocal_swig,
+# are installed by the autotools build). "make install" installs it with
+# pip, see python.am.
+#
+# pip builds it in an isolated environment by default, getting setuptools
+# from PyPI. To use the packages of the conda environment instead (no
+# network needed):
 #
 # pip install . --no-build-isolation
 
 [build-system]
-requires = ["setuptools >= 61.0"]
+# 77: the first version that takes the license as an SPDX expression.
+requires = ["setuptools >= 77.0"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "geocal"
+# Keep in step with AC_INIT in configure.ac.
+version = "2.0"
+description = "GeoCal"
+authors = [{ name = "Mike Smyth", email = "mike.m.smyth@jpl.nasa.gov" }]
+# The terms in LICENSE at the top of the repository (BSD 3-clause,
+# Caltech). COPYING there is the copyright notice JPL requires. (setup.py
+# used to say "Apache 2.0", which was wrong.)
+license = "BSD-3-Clause"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "h5py",
+    "scikit-umfpack",
+    "pandas",
+]
+
+[tool.setuptools]
+packages = ["geocal"]
+
+[tool.setuptools.package-data]
+geocal = ["cib01_mapinfo.xml", "data/isis_camera/*", "py.typed", "*.pyi"]
 
 [tool.ruff.lint]
 ignore = [

@@ -1651,6 +1651,11 @@ in short:
      (`bugprone-crtp-constructor-accessibility`).
    * A `TypeError : Exception` class for wrong-type arguments (the skeleton
      has one). The python translation comes in Phase 6.
+   * *`Printable` done 2026-11-11:* the `std::formatter` for
+     `PrintableObject`, the private constructor with `friend T` (it found
+     no CRTP mistakes beyond `RayIntersect`, fixed in Phase 0 step 9; no
+     MSP on frenchpeas), `static_cast` (done with item 3). Test
+     `printable/format`.
 7. **clang-format, adopted** (decided 2026-11-05, §8.5): `.clang-format`
    (the same file as swig-rules-skeleton's), `.clang-format-ignore`,
    `make format` / `make format-check`, and `make lint` (clang-tidy with

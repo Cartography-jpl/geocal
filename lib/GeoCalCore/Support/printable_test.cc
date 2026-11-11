@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "printable.h"
+#include <format>
 
 using namespace GeoCal;
 
@@ -30,6 +31,16 @@ BOOST_AUTO_TEST_CASE(short_output)
   // it, so output shorter than 4 characters kept the tail ("Alah").
   Short t;
   BOOST_CHECK_EQUAL(t.print_to_string(), "A");
+}
+
+BOOST_AUTO_TEST_CASE(format)
+{
+  // std::format gives the same text as <<, with the string options
+  Test t;
+  BOOST_CHECK_EQUAL(std::format("{}", t), "Test");
+  BOOST_CHECK_EQUAL(std::format("[{:>6}]", t), "[  Test]");
+  static_assert(PrintableObject<Test>);
+  static_assert(!PrintableObject<int>);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -122,11 +122,11 @@ BOOST_AUTO_TEST_CASE(timing)
   // up. We don't normally run this.
   return;
 
-  boost::shared_ptr<IgcCollectionRollingShutter> igccol =
+  boost::shared_ptr<IgcCollectionRollingShutter> local_igccol =
       serialize_read<IgcCollectionRollingShutter>(
           "/data/geocal_test_data/igccol_rolling_shutter.xml");
   boost::shared_ptr<ImageGroundConnection> igc =
-      igccol->image_ground_connection(0);
+      local_igccol->image_ground_connection(0);
   boost::shared_ptr<GroundCoordinate> gc =
       igc->ground_coordinate(ImageCoordinate(100, 200));
   for(int i = 0; i < 10000; ++i)

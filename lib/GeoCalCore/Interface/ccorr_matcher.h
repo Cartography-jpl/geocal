@@ -36,7 +36,7 @@ public:
                           const ImageCoordinate& New_guess,
                           ImageCoordinate& New_res, double& Line_sigma,
                           double& Sample_sigma, bool& Success,
-                          int* Diagnostic = 0) const;
+                          int* Diagnostic_code = 0) const;
 
   //-----------------------------------------------------------------------
   /// Minimum correlation threshold.

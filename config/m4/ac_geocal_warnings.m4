@@ -9,7 +9,7 @@
 # 3). The ones not here yet, with the count of warnings in GeoCal's code
 # (2026-11-10): -Wsuggest-override (1241), -Wsign-conversion (1200),
 # -Wold-style-cast (716), -Wdeprecated-copy-dtor (202), -Wconversion
-# (180), -Wshadow (114). -Wno-unused-parameter: 454 unused parameters,
+# (180). -Wno-unused-parameter: 454 unused parameters,
 # mostly unnamed-in-spirit parameters of virtual functions; fixed only in
 # code that is changed anyway.
 #
@@ -22,7 +22,7 @@ AC_LANG_PUSH([C++])
 GEOCAL_WARN_CXXFLAGS=""
 # -Wduplicated-cond, -Wduplicated-branches and -Wlogical-op are gcc only
 # (the check below drops them for clang).
-for geocal_flag in -Wall -Wextra -Wno-unused-parameter -Wpedantic \
+for geocal_flag in -Wall -Wextra -Wno-unused-parameter -Wpedantic -Wshadow \
     -Wnon-virtual-dtor -Wduplicated-cond -Wduplicated-branches \
     -Wlogical-op -Wcast-qual -Wformat=2; do
   AX_CHECK_COMPILE_FLAG([$geocal_flag],

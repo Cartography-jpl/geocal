@@ -96,7 +96,7 @@ void PhaseCorrelationMatcher::match_mask(
     const ImageMask& New_mask, const ImageCoordinate& Ref_loc,
     const ImageCoordinate& New_guess, ImageCoordinate& New_res,
     double& Line_sigma, double& Sample_sigma, bool& Success,
-    int* Diagnostic) const
+    int* Diagnostic_code) const
 {
   Success = false; // We'll change this once we succeed.
   int ref_line = int(Ref_loc.line) - template_size() / 2;
@@ -116,8 +116,8 @@ void PhaseCorrelationMatcher::match_mask(
      ref_sample < 0 || ref_sample + template_size() > Ref.number_sample() ||
      new_line < 0 || new_line + search_size() > New.number_line() ||
      new_sample < 0 || new_sample + search_size() > New.number_sample()) {
-    if(Diagnostic)
-      *Diagnostic = TOO_CLOSE_TO_IMAGE_EDGE;
+    if(Diagnostic_code)
+      *Diagnostic_code = TOO_CLOSE_TO_IMAGE_EDGE;
     return;
   }
 
@@ -129,8 +129,8 @@ void PhaseCorrelationMatcher::match_mask(
                               template_size()) ||
      New_mask.area_any_masked(new_line, new_sample, search_size(),
                               search_size())) {
-    if(Diagnostic)
-      *Diagnostic = IMAGE_MASKED;
+    if(Diagnostic_code)
+      *Diagnostic_code = IMAGE_MASKED;
     return;
   }
   Array<double, 2> chip1 =
@@ -147,8 +147,8 @@ void PhaseCorrelationMatcher::match_mask(
     New_res.line = new_line + search_size() / 2 + vloff;
     New_res.sample = new_sample + search_size() / 2 + vsoff;
     Success = true;
-    if(Diagnostic)
-      *Diagnostic = NO_FAIL;
+    if(Diagnostic_code)
+      *Diagnostic_code = NO_FAIL;
     if(subpix) {
       Line_sigma = 0.1;
       Sample_sigma = 0.1;
@@ -157,8 +157,8 @@ void PhaseCorrelationMatcher::match_mask(
       Sample_sigma = 0.5;
     }
   } else {
-    if(Diagnostic)
-      *Diagnostic = REFINE_FAILED;
+    if(Diagnostic_code)
+      *Diagnostic_code = REFINE_FAILED;
   }
 }
 

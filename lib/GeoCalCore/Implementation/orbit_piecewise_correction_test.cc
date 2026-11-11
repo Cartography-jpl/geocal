@@ -116,8 +116,8 @@ BOOST_AUTO_TEST_CASE(agrees_with_offset_correction)
   blitz::Array<double, 1> parm(9);
   parm = 10, -5, 2, 30, 15, 4, 30, 15, 4;
   oc.parameter(parm);
-  for(double t : {100.0, 100.2, 100.5, 100.8, 101.1, 101.4, 101.9}) {
-    Time tm = Time::time_pgs(t);
+  for(double local_t : {100.0, 100.2, 100.5, 100.8, 101.1, 101.4, 101.9}) {
+    Time tm = Time::time_pgs(local_t);
     boost::shared_ptr<CartesianFixed> p1 = opw.position_cf(tm);
     boost::shared_ptr<CartesianFixed> p2 = oc.position_cf(tm);
     for(int i = 0; i < 3; ++i)

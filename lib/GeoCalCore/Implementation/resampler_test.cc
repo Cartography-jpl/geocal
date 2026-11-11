@@ -1074,7 +1074,7 @@ BOOST_AUTO_TEST_CASE(pole_projected_throws)
 {
   // A swath over the north pole in projections that can't handle the
   // pole.
-  blitz::Array<double, 2> lat, lon, x, y;
+  blitz::Array<double, 2> lat, lon, local_x, local_y;
   local_swath(90, 0, 100, 1000, lat, lon);
   // Albers equal area centered on Los Angeles, as used by MAIA
   std::string albers_wkt =
@@ -1092,26 +1092,27 @@ BOOST_AUTO_TEST_CASE(pole_projected_throws)
   for(auto conv :
       std::vector<boost::shared_ptr<CoordinateConverter>>{albers, merc}) {
     MapInfo m(conv, -1e7, 1e7, 1e7, -1e7, 1000, 1000);
-    to_map(m, lat, lon, x, y);
-    check_throw_msg([&]() { Resampler r(x, y, m, 1); }, "polar projection");
+    to_map(m, lat, lon, local_x, local_y);
+    check_throw_msg([&]() { Resampler r(local_x, local_y, m, 1); },
+                    "polar projection");
     // Turning the check off works
     double sv = Resampler::max_step_ratio();
     Resampler::set_max_step_ratio(0);
-    BOOST_CHECK_NO_THROW(Resampler(x, y, m, 1));
+    BOOST_CHECK_NO_THROW(Resampler(local_x, local_y, m, 1));
     Resampler::set_max_step_ratio(sv);
   }
 }
 
 BOOST_AUTO_TEST_CASE(pole_polar_stereographic_works)
 {
-  blitz::Array<double, 2> lat, lon, x, y;
+  blitz::Array<double, 2> lat, lon, local_x, local_y;
   local_swath(90, 0, 100, 1000, lat, lon);
   auto ps =
       boost::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3413));
   // 2 km grid, so each output pixel sees several data points.
   MapInfo m(ps, -120000, 120000, 120000, -120000, 120, 120);
-  to_map(m, lat, lon, x, y);
-  Resampler r(x, y, m, 1, true);
+  to_map(m, lat, lon, local_x, local_y);
+  Resampler r(local_x, local_y, m, 1, true);
   blitz::Array<double, 2> ones(100, 100);
   ones = 1;
   blitz::Array<double, 2> res = r.resample_field(ones, 1.0, false, -1.0);
@@ -1125,7 +1126,7 @@ BOOST_AUTO_TEST_CASE(projection_cut_throws)
 {
   // Swath at 35N straddling the Albers cut (180 degrees from the
   // central meridian of -118.6, so 61.4E). In UTM it is fine.
-  blitz::Array<double, 2> lat, lon, x, y;
+  blitz::Array<double, 2> lat, lon, local_x, local_y;
   local_swath(35, 61.4, 100, 1000, lat, lon);
   std::string albers_wkt =
       "PROJCS[\"unknown\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS "
@@ -1138,34 +1139,38 @@ BOOST_AUTO_TEST_CASE(projection_cut_throws)
   auto albers = boost::make_shared<OgrCoordinateConverter>(
       boost::make_shared<OgrWrapper>(albers_wkt));
   MapInfo m(albers, -2e7, 2e7, 2e7, -2e7, 1000, 1000);
-  to_map(m, lat, lon, x, y);
-  check_throw_msg([&]() { Resampler r(x, y, m, 1); }, "discontinuity");
+  to_map(m, lat, lon, local_x, local_y);
+  check_throw_msg([&]() { Resampler r(local_x, local_y, m, 1); },
+                  "discontinuity");
   int ls, le, ss, se;
   check_throw_msg(
-      [&]() { Resampler::determine_range(x, y, m, 1, ls, le, ss, se); },
+      [&]() {
+        Resampler::determine_range(local_x, local_y, m, 1, ls, le, ss, se);
+      },
       "discontinuity");
   MapInfo mu(OgrCoordinateConverter::utm_converter(41), 0, 4e6, 1e6, 3e6, 1000,
              1000);
-  to_map(mu, lat, lon, x, y);
-  BOOST_CHECK_NO_THROW(Resampler(x, y, mu, 1));
+  to_map(mu, lat, lon, local_x, local_y);
+  BOOST_CHECK_NO_THROW(Resampler(local_x, local_y, mu, 1));
 }
 
 BOOST_AUTO_TEST_CASE(wrong_pole_throws)
 {
   // South pole swath with north polar stereographic doesn't work, but
   // is fine with south polar stereographic.
-  blitz::Array<double, 2> lat, lon, x, y;
+  blitz::Array<double, 2> lat, lon, local_x, local_y;
   local_swath(-90, 0, 100, 1000, lat, lon);
   auto psn =
       boost::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3413));
   MapInfo mn(psn, -2e7, 2e7, 2e7, -2e7, 1000, 1000);
-  to_map(mn, lat, lon, x, y);
-  check_throw_msg([&]() { Resampler r(x, y, mn, 1); }, "polar projection");
+  to_map(mn, lat, lon, local_x, local_y);
+  check_throw_msg([&]() { Resampler r(local_x, local_y, mn, 1); },
+                  "polar projection");
   auto pss =
       boost::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3031));
   MapInfo ms(pss, -60000, 60000, 60000, -60000, 120, 120);
-  to_map(ms, lat, lon, x, y);
-  BOOST_CHECK_NO_THROW(Resampler(x, y, ms, 1));
+  to_map(ms, lat, lon, local_x, local_y);
+  BOOST_CHECK_NO_THROW(Resampler(local_x, local_y, ms, 1));
 }
 
 BOOST_AUTO_TEST_CASE(no_false_positive_wide_scan)
@@ -1173,17 +1178,17 @@ BOOST_AUTO_TEST_CASE(no_false_positive_wide_scan)
   // A swath whose pixel size grows 10x across the scan, like the edge
   // of a wide scan. This shouldn't trigger the step check.
   int n = 200;
-  blitz::Array<double, 2> x(n, n), y(n, n);
+  blitz::Array<double, 2> local_x(n, n), local_y(n, n);
   for(int i = 0; i < n; ++i) {
     double xs = 0;
     for(int j = 0; j < n; ++j) {
-      x(i, j) = 400000 + xs;
+      local_x(i, j) = 400000 + xs;
       xs += 250.0 * (1 + 9.0 * std::abs(j - n / 2.0) / (n / 2.0));
-      y(i, j) = 3500000 - i * 250.0;
+      local_y(i, j) = 3500000 - i * 250.0;
     }
   }
   MapInfo mu(projected_converter(), 0, 4e6, 1e6, 3e6, 1000, 1000);
-  BOOST_CHECK_NO_THROW(Resampler(x, y, mu, 1));
+  BOOST_CHECK_NO_THROW(Resampler(local_x, local_y, mu, 1));
 }
 
 // Reference version of create_from_lat_lon, done the way

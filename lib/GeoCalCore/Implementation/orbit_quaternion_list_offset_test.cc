@@ -120,8 +120,8 @@ BOOST_AUTO_TEST_CASE(offset_in_spacecraft_coordinates)
   // Between the sample points the offsets (which have different attitudes
   // at each end) are interpolated, so we only get the exact offset at the sample
   // points.
-  for(double t : {100.0, 102.0}) {
-    Time tm = Time::time_pgs(t);
+  for(double local_t : {100.0, 102.0}) {
+    Time tm = Time::time_pgs(local_t);
     boost::shared_ptr<QuaternionOrbitData> d1 =
         boost::dynamic_pointer_cast<QuaternionOrbitData>(o.orbit_data(tm));
     boost::shared_ptr<QuaternionOrbitData> d2 =

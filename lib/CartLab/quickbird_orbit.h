@@ -66,10 +66,10 @@ public:
       int lnum;
       ins >> ctrash >> lnum >> ctrash;
       if(lnum != lnum_expect) {
-        Exception e;
-        e << "File\"" << file_name()
-          << "\" seems to be corrupt. Trouble reading line" << lnum_expect;
-        throw e;
+        Exception err;
+        err << "File\"" << file_name()
+            << "\" seems to be corrupt. Trouble reading line" << lnum_expect;
+        throw err;
       }
       lnum_expect += 1;
       BOOST_FOREACH(double& er, e) {

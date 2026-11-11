@@ -675,18 +675,18 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   ptind2[1] = ptind[3];
   ptind2[2] = ptind[1];
   ptind2[3] = ptind[2];
-  for(int i = 0; i < 4; i++) {
-    rid->ground_domain_vertex()[i] =
+  for(int k = 0; k < 4; k++) {
+    rid->ground_domain_vertex()[k] =
         coordinate_converter()->convert_from_coordinate(
-            bottom_pt[ptind2[i]][0], bottom_pt[ptind2[i]][1],
-            bottom_pt[ptind2[i]][2]);
+            bottom_pt[ptind2[k]][0], bottom_pt[ptind2[k]][1],
+            bottom_pt[ptind2[k]][2]);
     if(false)
-      std::cerr << "(" << bottom_pt[ptind2[i]][0] << ", "
-                << bottom_pt[ptind2[i]][1] << ", " << bottom_pt[ptind2[i]][2]
+      std::cerr << "(" << bottom_pt[ptind2[k]][0] << ", "
+                << bottom_pt[ptind2[k]][1] << ", " << bottom_pt[ptind2[k]][2]
                 << ")\n";
-    rid->ground_domain_vertex()[i + 4] =
+    rid->ground_domain_vertex()[k + 4] =
         coordinate_converter()->convert_from_coordinate(
-            top_pt[ptind2[i]][0], top_pt[ptind2[i]][1], top_pt[ptind2[i]][2]);
+            top_pt[ptind2[k]][0], top_pt[ptind2[k]][1], top_pt[ptind2[k]][2]);
   }
   rid->full_number_line(rp->max_line());
   rid->full_number_sample(rp->max_sample());
@@ -712,12 +712,12 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   double h_step = (Max_height - Min_height) / (nstep - 1);
   for(int hi = 0; hi < nstep; ++hi) {
     double h = Min_height + h_step * hi;
-    for(int i = 0; i < 4; ++i) {
-      auto gc = Igc.ground_coordinate_approx_height(iclist[i], h);
+    for(int k = 0; k < 4; ++k) {
+      auto gc = Igc.ground_coordinate_approx_height(iclist[k], h);
       if(!rid->in_ground_domain(*gc)) {
         if(false)
           std::cerr << "Point not in ground_domain."
-                    << "i: " << i << "\n"
+                    << "k: " << k << "\n"
                     << "hi: " << hi << "\n"
                     << "x: " << rp->min_x() << " to " << rp->max_x() << "\n"
                     << "y: " << rp->min_y() << " to " << rp->max_y() << "\n"

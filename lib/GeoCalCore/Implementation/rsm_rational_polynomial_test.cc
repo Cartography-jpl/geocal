@@ -90,8 +90,8 @@ BOOST_AUTO_TEST_CASE(fit)
   double smin = 0;
   double lmax = rpc.line_offset * 2;
   double smax = rpc.sample_offset * 2;
-  GeodeticConverter cconv;
-  r.fit(*igc, cconv, hmin, hmax, lmin, lmax, smin, smax);
+  GeodeticConverter local_cconv;
+  r.fit(*igc, local_cconv, hmin, hmax, lmin, lmax, smin, smax);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = r.image_coordinate(gp.longitude(), gp.latitude(),
                                           gp.height_reference_surface());
@@ -236,8 +236,8 @@ BOOST_AUTO_TEST_CASE(fit_no_valid_points)
   };
   FailIgc fi;
   RsmRationalPolynomial r(1, 1, 1, 0, 0, 0, 1, 0, 3, 3, 3, 0);
-  GeodeticConverter cconv;
-  BOOST_CHECK_THROW(r.fit(fi, cconv, 0, 100, 0, 99, 0, 99), Exception);
+  GeodeticConverter local_cconv;
+  BOOST_CHECK_THROW(r.fit(fi, local_cconv, 0, 100, 0, 99, 0, 99), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(tre_roundtrip_values)

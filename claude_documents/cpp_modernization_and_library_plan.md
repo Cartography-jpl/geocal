@@ -1538,8 +1538,17 @@ in short:
      (454 warnings, mostly parameters of virtual functions that an
      implementation doesn't need), fixing them only in code that changes
      anyway. The alternative is commenting out the names everywhere.
-   * Next, smallest first: `-Wshadow` (114 in 40 files),
-     `-Wconversion` (180), then `-Wdeprecated-copy-dtor` (with item 9's
+   * *`-Wshadow` done 2026-11-10* (114 in 40 files): locals renamed
+     from their declaration to the end of their scope (helper scripts;
+     the semantics are unchanged by construction), constructor and
+     function parameters named after members renamed (`X`, `Pos_ci`,
+     `Diagnostic_code`; SWIG doesn't use keyword arguments, so python is
+     unaffected), test locals that shadow fixture members renamed
+     `local_<name>`. It found a bug: `QuaternionOrbitData::interpolate`
+     with a `TimeWithDerivative` took the inertial position's z from the
+     fixed position (test `orbit/quaternion_orbit_data_interpolate`).
+     Clean with `--enable-werror`.
+   * Next, smallest first: `-Wconversion` (180), then `-Wdeprecated-copy-dtor` (with item 9's
      rule of zero), `-Wsuggest-override` (with item 5's
      `modernize-use-override`), `-Wold-style-cast`, `-Wsign-conversion`.
 4. Fix the real issues the compile check turned up (§8.2).

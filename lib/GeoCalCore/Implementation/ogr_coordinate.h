@@ -173,9 +173,9 @@ public:
   /// Constructor. X, Y, and Z are in whatever coordinates Ogr are in.
   //-----------------------------------------------------------------------
 
-  OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr, double x, double y,
-                double z)
-    : x(x), y(y), z(z), ogr_(Ogr)
+  OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr, double X, double Y,
+                double Z)
+    : x(X), y(Y), z(Z), ogr_(Ogr)
   {
   }
   OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr, const Geodetic& G);

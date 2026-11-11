@@ -61,10 +61,10 @@ void QuickMosaic::calc(int Lstart, int Sstart) const
     MapInfo mintersect = img->map_info().intersection(calc_mi);
     if(mintersect.number_x_pixel() > 0 && mintersect.number_y_pixel() > 0) {
       ImageCoordinate ic = img->coordinate(*ground_coordinate(Lstart, Sstart));
-      int lstart = floor(ic.line + 0.5);
-      int sstart = floor(ic.sample + 0.5);
-      img_data.push_back(img->read_double_with_pad(lstart, sstart, data.rows(),
-                                                   data.cols(), fill_value_));
+      int img_lstart = floor(ic.line + 0.5);
+      int img_sstart = floor(ic.sample + 0.5);
+      img_data.push_back(img->read_double_with_pad(
+          img_lstart, img_sstart, data.rows(), data.cols(), fill_value_));
     }
   }
   for(int i = 0; i < data.rows(); ++i)

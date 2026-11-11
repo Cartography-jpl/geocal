@@ -74,9 +74,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
 
   FrameCoordinate fc(-5.0, 0);
   for(int b = 0; b < cam.number_band(); ++b) {
-    ScLookVector slv = cam.sc_look_vector(fc, b);
+    ScLookVector slv_inner = cam.sc_look_vector(fc, b);
     for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_CLOSE(slv.direction()[i], direction_expect[b][i], 1e-8);
+      BOOST_CHECK_CLOSE(slv_inner.direction()[i], direction_expect[b][i], 1e-8);
   }
 
   double direction_expect2[nband][3] = {
@@ -97,9 +97,10 @@ BOOST_AUTO_TEST_CASE(basic_test)
 
   fc = FrameCoordinate(5.0, 0);
   for(int b = 0; b < cam.number_band(); ++b) {
-    ScLookVector slv = cam.sc_look_vector(fc, b);
+    ScLookVector slv_inner = cam.sc_look_vector(fc, b);
     for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_CLOSE(slv.direction()[i], direction_expect2[b][i], 1e-8);
+      BOOST_CHECK_CLOSE(slv_inner.direction()[i], direction_expect2[b][i],
+                        1e-8);
   }
 
   double direction_expect3[nband][3] = {
@@ -119,9 +120,10 @@ BOOST_AUTO_TEST_CASE(basic_test)
        1.97438071025929848257e-02}};
   fc = FrameCoordinate(5.0, 1535);
   for(int b = 0; b < cam.number_band(); ++b) {
-    ScLookVector slv = cam.sc_look_vector(fc, b);
+    ScLookVector slv_inner = cam.sc_look_vector(fc, b);
     for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_CLOSE(slv.direction()[i], direction_expect3[b][i], 1e-8);
+      BOOST_CHECK_CLOSE(slv_inner.direction()[i], direction_expect3[b][i],
+                        1e-8);
   }
   double angular_separation_expect[nband] = {
       -2.87509743311235464389e-03, 0.0,

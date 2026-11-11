@@ -78,13 +78,13 @@ BOOST_AUTO_TEST_CASE(period)
   if(!SpiceHelper::spice_available())
     return;
   boost::shared_ptr<SpiceKeplerOrbit> orb = orbit();
-  double period = 2 * Constant::pi * sqrt(a * a * a / mu); // seconds
+  double local_period = 2 * Constant::pi * sqrt(a * a * a / mu); // seconds
   Time t = t0 + 321.0;
   boost::array<double, 3> p1 = orb->orbit_data(t)->position_ci()->position;
   boost::array<double, 3> p2 =
-      orb->orbit_data(t + period)->position_ci()->position;
+      orb->orbit_data(t + local_period)->position_ci()->position;
   boost::array<double, 3> v1 = orb->orbit_data(t)->velocity_ci();
-  boost::array<double, 3> v2 = orb->orbit_data(t + period)->velocity_ci();
+  boost::array<double, 3> v2 = orb->orbit_data(t + local_period)->velocity_ci();
   for(int i = 0; i < 3; ++i) {
     BOOST_CHECK_SMALL(p1[i] - p2[i], 0.1);
     BOOST_CHECK_SMALL(v1[i] - v2[i], 1e-4);
@@ -92,7 +92,7 @@ BOOST_AUTO_TEST_CASE(period)
   // Half way through the period we are on the opposite side, and the
   // radial velocity has flipped sign
   boost::array<double, 3> p3 =
-      orb->orbit_data(t + period / 2)->position_ci()->position;
+      orb->orbit_data(t + local_period / 2)->position_ci()->position;
   BOOST_CHECK(p1[0] * p3[0] + p1[1] * p3[1] + p1[2] * p3[2] < 0);
 }
 

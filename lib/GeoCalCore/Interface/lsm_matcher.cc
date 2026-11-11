@@ -218,7 +218,7 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                             const ImageCoordinate& New_guess,
                             ImageCoordinate& New_res, double& Line_sigma,
                             double& Sample_sigma, bool& Success,
-                            int* Diagnostic) const
+                            int* Diagnostic_code) const
 {
   Success = false; // We'll change this once we
                    // succeed. .
@@ -250,8 +250,8 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
      new_sample < 0 ||
      new_sample + number_sample() + 2 * kadjust + 2 * border_size() >=
          New.number_sample()) {
-    if(Diagnostic)
-      *Diagnostic = TOO_CLOSE_TO_IMAGE_EDGE;
+    if(Diagnostic_code)
+      *Diagnostic_code = TOO_CLOSE_TO_IMAGE_EDGE;
     return;
   }
 
@@ -266,8 +266,8 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
          (int)new_line, (int)new_sample,
          number_line() + 2 * kadjust + 2 * border_size() + 1,
          number_sample() + 2 * kadjust + 2 * border_size() + 1)) {
-    if(Diagnostic)
-      *Diagnostic = IMAGE_MASKED;
+    if(Diagnostic_code)
+      *Diagnostic_code = IMAGE_MASKED;
     return;
   }
 
@@ -328,8 +328,8 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
   //-----------------------------------------------------------------------
 
   if(!resample_geometrically()) {
-    if(Diagnostic)
-      *Diagnostic = MOVE_PAST_TARGET;
+    if(Diagnostic_code)
+      *Diagnostic_code = MOVE_PAST_TARGET;
     return; // If we go outside image, give up on
     // matching.
   }
@@ -370,8 +370,8 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
     try {
       solve(design, yside); // Solution now in yside.
     } catch(const Exception& E) {
-      if(Diagnostic)
-        *Diagnostic = SOLVE_FAILED; // This is probably is from image
+      if(Diagnostic_code)
+        *Diagnostic_code = SOLVE_FAILED; // This is probably is from image
       // with no contrast, such as water
       // or a black edge in the image.
       return;
@@ -384,8 +384,8 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
     //-----------------------------------------------------------------------
 
     if(!resample_geometrically()) {
-      if(Diagnostic)
-        *Diagnostic = MOVE_PAST_TARGET;
+      if(Diagnostic_code)
+        *Diagnostic_code = MOVE_PAST_TARGET;
       return; // If we go outside image, give up on
       // matching.
     }
@@ -401,13 +401,13 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
     double h0_var = yside(3, 0) * diff_var;
     if(a0_var > max_sigma() * max_sigma() ||
        b0_var > max_sigma() * max_sigma()) {
-      if(Diagnostic)
-        *Diagnostic = EXCEED_MAX_SIGMA;
+      if(Diagnostic_code)
+        *Diagnostic_code = EXCEED_MAX_SIGMA;
       return;
     }
     if(h0_var > max_rad_var) {
-      if(Diagnostic)
-        *Diagnostic = EXCEED_MAX_RADIANCE_VARIANCE;
+      if(Diagnostic_code)
+        *Diagnostic_code = EXCEED_MAX_RADIANCE_VARIANCE;
       return;
     }
 
@@ -427,18 +427,18 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
       Sample_sigma = std::max(sqrt(b0_var), precision_goal());
       if(Line_sigma <= precision_requirement() &&
          Sample_sigma <= precision_requirement()) {
-        if(Diagnostic)
-          *Diagnostic = NO_FAIL;
+        if(Diagnostic_code)
+          *Diagnostic_code = NO_FAIL;
         Success = true;
       } else {
-        if(Diagnostic)
-          *Diagnostic = EXCEED_PRECISION_REQUIREMENT;
+        if(Diagnostic_code)
+          *Diagnostic_code = EXCEED_PRECISION_REQUIREMENT;
       }
       return;
     }
   }
-  if(Diagnostic)
-    *Diagnostic = EXCEED_MAX_ITERATION;
+  if(Diagnostic_code)
+    *Diagnostic_code = EXCEED_MAX_ITERATION;
 }
 
 //-----------------------------------------------------------------------

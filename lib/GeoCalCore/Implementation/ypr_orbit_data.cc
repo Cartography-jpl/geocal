@@ -76,14 +76,13 @@ YprOrbitData::YprOrbitData(const QuaternionOrbitData& Od,
   : euler_order_(Euler_order)
 {
   // Get position and velocity in CI frame (always use CI for orbital frame calc)
-  boost::array<double, 3> pos_ci = {{Od.position_ci()->position[0],
-                                     Od.position_ci()->position[1],
-                                     Od.position_ci()->position[2]}};
-  boost::array<double, 3> vel_ci = Od.velocity_ci();
+  boost::array<double, 3> pci = {{Od.position_ci()->position[0],
+                                  Od.position_ci()->position[1],
+                                  Od.position_ci()->position[2]}};
+  boost::array<double, 3> vci = Od.velocity_ci();
 
   // Calculate orbital-to-ci transformation
-  boost::math::quaternion<double> orbital_to_ci =
-      calc_orbital_to_ci(pos_ci, vel_ci);
+  boost::math::quaternion<double> orbital_to_ci = calc_orbital_to_ci(pci, vci);
 
   // Get spacecraft-to-ci quaternion
   boost::math::quaternion<double> sc_to_ci = Od.sc_to_ci();
@@ -143,12 +142,12 @@ YprOrbitData::YprOrbitData(const Time& Tm,
 //-----------------------------------------------------------------------
 
 YprOrbitData::YprOrbitData(const Time& Tm,
-                           const boost::shared_ptr<CartesianInertial>& pos_ci,
+                           const boost::shared_ptr<CartesianInertial>& Pos_ci,
                            const boost::array<double, 3>& vel_inertial,
                            double Yaw, double Pitch, double Roll,
                            const std::string& Euler_order)
 {
-  initialize_from_ypr(Tm, pos_ci, vel_inertial, Yaw, Pitch, Roll, Euler_order);
+  initialize_from_ypr(Tm, Pos_ci, vel_inertial, Yaw, Pitch, Roll, Euler_order);
 }
 
 //-----------------------------------------------------------------------
@@ -166,16 +165,16 @@ void YprOrbitData::initialize_from_ypr(
   euler_order_ = Euler_order;
 
   // Convert position and velocity to CI for orbital frame calculation
-  boost::shared_ptr<CartesianInertial> pos_ci;
-  boost::array<double, 3> vel_ci;
-  convert_position_and_velocity(Tm, *pos_cf, vel_fixed, pos_ci, vel_ci);
+  boost::shared_ptr<CartesianInertial> pci;
+  boost::array<double, 3> vci;
+  convert_position_and_velocity(Tm, *pos_cf, vel_fixed, pci, vci);
 
   boost::array<double, 3> pos_ci_arr = {
-      {pos_ci->position[0], pos_ci->position[1], pos_ci->position[2]}};
+      {pci->position[0], pci->position[1], pci->position[2]}};
 
   // Calculate orbital-to-ci transformation
   boost::math::quaternion<double> orbital_to_ci =
-      calc_orbital_to_ci(pos_ci_arr, vel_ci);
+      calc_orbital_to_ci(pos_ci_arr, vci);
 
   // Map yaw/pitch/roll to euler angles based on order
   double e1, e2, e3;
@@ -213,8 +212,8 @@ void YprOrbitData::initialize_from_ypr(
   boost::shared_ptr<CartesianFixed> pos_cf_result;
   boost::array<double, 3> vel_cf_result;
   boost::math::quaternion<double> ci_to_cf_q;
-  convert_position_and_velocity(Tm, *pos_ci, vel_ci, pos_cf_result,
-                                vel_cf_result, ci_to_cf_q);
+  convert_position_and_velocity(Tm, *pci, vci, pos_cf_result, vel_cf_result,
+                                ci_to_cf_q);
 
   // Transform quaternion to CF frame: sc_to_cf = ci_to_cf_q * sc_to_ci
   boost::math::quaternion<double> sc_to_cf = ci_to_cf_q * sc_to_ci;
@@ -228,7 +227,7 @@ void YprOrbitData::initialize_from_ypr(
 //-----------------------------------------------------------------------
 
 void YprOrbitData::initialize_from_ypr(
-    const Time& Tm, const boost::shared_ptr<CartesianInertial>& pos_ci,
+    const Time& Tm, const boost::shared_ptr<CartesianInertial>& Pos_ci,
     const boost::array<double, 3>& vel_inertial, double Yaw, double Pitch,
     double Roll, const std::string& Euler_order)
 {
@@ -239,7 +238,7 @@ void YprOrbitData::initialize_from_ypr(
 
   // Get position and velocity arrays
   boost::array<double, 3> pos_ci_arr = {
-      {pos_ci->position[0], pos_ci->position[1], pos_ci->position[2]}};
+      {Pos_ci->position[0], Pos_ci->position[1], Pos_ci->position[2]}};
 
   // Calculate orbital-to-ci transformation
   boost::math::quaternion<double> orbital_to_ci =
@@ -278,7 +277,7 @@ void YprOrbitData::initialize_from_ypr(
   boost::math::quaternion<double> sc_to_ci = orbital_to_ci * sc_to_orbital;
 
   // Initialize parent QuaternionOrbitData
-  QuaternionOrbitData::initialize(Tm, pos_ci, vel_inertial, sc_to_ci);
+  QuaternionOrbitData::initialize(Tm, Pos_ci, vel_inertial, sc_to_ci);
 }
 
 //-----------------------------------------------------------------------
@@ -287,11 +286,11 @@ void YprOrbitData::initialize_from_ypr(
 
 boost::math::quaternion<double> YprOrbitData::orbital_to_ci() const
 {
-  boost::array<double, 3> pos_ci = {{position_ci()->position[0],
-                                     position_ci()->position[1],
-                                     position_ci()->position[2]}};
-  boost::array<double, 3> vel_ci = velocity_ci();
-  return calc_orbital_to_ci(pos_ci, vel_ci);
+  boost::array<double, 3> pci = {{position_ci()->position[0],
+                                  position_ci()->position[1],
+                                  position_ci()->position[2]}};
+  boost::array<double, 3> vci = velocity_ci();
+  return calc_orbital_to_ci(pci, vci);
 }
 
 //-----------------------------------------------------------------------

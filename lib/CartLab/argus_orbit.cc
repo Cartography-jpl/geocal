@@ -258,7 +258,7 @@ void ArgusOrbit::init(const std::string& Fname)
         << ln_n;
       throw e;
     }
-    std::string fname = ln_s[0];
+    std::string frame_fname = ln_s[0];
     // cam_index is a name line "CAM01"
     std::smatch m;
     if(!std::regex_match(ln_s[1], m, std::regex("\\D*(\\d+).*"))) {
@@ -275,8 +275,9 @@ void ArgusOrbit::init(const std::string& Fname)
     double roll = boost::lexical_cast<double>(ln_s[6]);
     double pitch = boost::lexical_cast<double>(ln_s[7]);
     double heading = boost::lexical_cast<double>(ln_s[8]);
-    boost::shared_ptr<ArgusOrbitData> od(new ArgusOrbitData(
-        epoch + toffset, fname, cam_index, pos, vel, roll, pitch, heading));
+    boost::shared_ptr<ArgusOrbitData> od(
+        new ArgusOrbitData(epoch + toffset, frame_fname, cam_index, pos, vel,
+                           roll, pitch, heading));
     time_data.insert(std::make_pair(od->time(), od));
     orbit_data_map[od->time()] = od;
   }

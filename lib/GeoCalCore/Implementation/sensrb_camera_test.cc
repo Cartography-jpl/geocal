@@ -80,12 +80,12 @@ BOOST_AUTO_TEST_CASE(simple_camera_test)
   for(int l = 0; l < 10; ++l)
     for(int s = 1; s < 1504; ++s) {
       FrameCoordinate fc1(l, s);
-      ScLookVector sl = cam.sc_look_vector(fc1, 0);
-      FrameCoordinate fc2 = cam2.frame_coordinate(sl, 0);
+      ScLookVector sl_inner = cam.sc_look_vector(fc1, 0);
+      FrameCoordinate fc2 = cam2.frame_coordinate(sl_inner, 0);
       BOOST_CHECK_CLOSE(fc2.line, fc1.line, 1e-4);
       BOOST_CHECK_CLOSE(fc2.sample, fc1.sample, 1e-4);
       ScLookVector sl2 = cam2.sc_look_vector(fc1, 0);
-      FrameCoordinate fc3 = cam.frame_coordinate(sl, 0);
+      FrameCoordinate fc3 = cam.frame_coordinate(sl_inner, 0);
       BOOST_CHECK_CLOSE(fc3.line, fc1.line, 1e-4);
       BOOST_CHECK_CLOSE(fc3.sample, fc1.sample, 1e-4);
     }

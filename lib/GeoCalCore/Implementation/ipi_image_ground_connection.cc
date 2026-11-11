@@ -51,8 +51,8 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
 {
   CartesianFixedLookVector lv;
   int nline_framelet = ipi_->camera()->number_line(ipi_->band());
-  blitz::Array<double, 7> res(nline, nsamp, nsubpixel_line, nsubpixel_sample,
-                              nintegration_step, 2, 3);
+  blitz::Array<double, 7> result(nline, nsamp, nsubpixel_line, nsubpixel_sample,
+                                 nintegration_step, 2, 3);
   // Much of the time, cf_look_vector_arr is called repeatedly with
   // the same number of subpixels. We fill this in if we don't match.
   if(nsubpixel_line != (int)sc_look_vector_cache.shape()[1] ||
@@ -97,13 +97,13 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
           for(int k = 0; k < nintegration_step; ++k) {
             lv = od[k]->cf_look_vector(slv);
             for(int k2 = 0; k2 < 3; ++k2) {
-              res(i, j, i2, j2, k, 0, k2) = pos[k]->position[k2];
-              res(i, j, i2, j2, k, 1, k2) = lv.look_vector[k2];
+              result(i, j, i2, j2, k, 0, k2) = pos[k]->position[k2];
+              result(i, j, i2, j2, k, 1, k2) = lv.look_vector[k2];
             }
           }
         }
   }
-  return res;
+  return result;
 }
 
 blitz::Array<double, 2> IpiImageGroundConnection::image_coordinate_jac_parm(
@@ -114,17 +114,17 @@ blitz::Array<double, 2> IpiImageGroundConnection::image_coordinate_jac_parm(
   ipi_->image_coordinate_with_derivative_extended(Gc, ic, success);
   if(!success)
     throw ImageGroundConnectionFailed();
-  Array<double, 2> res(
+  Array<double, 2> result(
       2, std::max(ic.line.number_variable(), ic.sample.number_variable()));
   if(!ic.line.is_constant())
-    res(0, Range::all()) = ic.line.gradient();
+    result(0, Range::all()) = ic.line.gradient();
   else
-    res(0, Range::all()) = 0;
+    result(0, Range::all()) = 0;
   if(!ic.sample.is_constant())
-    res(1, Range::all()) = ic.sample.gradient();
+    result(1, Range::all()) = ic.sample.gradient();
   else
-    res(1, Range::all()) = 0;
-  return res;
+    result(1, Range::all()) = 0;
+  return result;
 }
 
 blitz::Array<double, 1> IpiImageGroundConnection::collinearity_residual(
@@ -139,10 +139,10 @@ blitz::Array<double, 1> IpiImageGroundConnection::collinearity_residual(
   ipi_->time_table()->time(Ic_actual, t, fc_actual);
   FrameCoordinate fc_predict =
       ipi_->orbit()->frame_coordinate(t, Gc, *ipi_->camera(), ipi_->band());
-  Array<double, 1> res(2);
-  res(0) = fc_predict.line - fc_actual.line;
-  res(1) = fc_predict.sample - fc_actual.sample;
-  return res;
+  Array<double, 1> result(2);
+  result(0) = fc_predict.line - fc_actual.line;
+  result(1) = fc_predict.sample - fc_actual.sample;
+  return result;
 }
 
 blitz::Array<double, 2>
@@ -156,10 +156,10 @@ IpiImageGroundConnection::collinearity_residual_jacobian(
   FrameCoordinateWithDerivative fc_predict =
       ipi_->orbit()->frame_coordinate_with_derivative(t, Gc, *ipi_->camera(),
                                                       ipi_->band());
-  Array<double, 2> res(2, fc_predict.line.number_variable() + 3);
-  res(0, Range(0, res.cols() - 4)) =
+  Array<double, 2> result(2, fc_predict.line.number_variable() + 3);
+  result(0, Range(0, result.cols() - 4)) =
       (fc_predict.line - fc_actual.line).gradient();
-  res(1, Range(0, res.cols() - 4)) =
+  result(1, Range(0, result.cols() - 4)) =
       (fc_predict.sample - fc_actual.sample).gradient();
 
   // Part of jacobian for cf coordinates.
@@ -178,7 +178,7 @@ IpiImageGroundConnection::collinearity_residual_jacobian(
   FrameCoordinateWithDerivative fc_gc =
       ipi_->camera()->frame_coordinate_with_derivative(sl, ipi_->band());
   c->parameter_with_derivative(poriginal);
-  res(0, Range(res.cols() - 3, toEnd)) = fc_gc.line.gradient();
-  res(1, Range(res.cols() - 3, toEnd)) = fc_gc.sample.gradient();
-  return res;
+  result(0, Range(result.cols() - 3, toEnd)) = fc_gc.line.gradient();
+  result(1, Range(result.cols() - 3, toEnd)) = fc_gc.sample.gradient();
+  return result;
 }

@@ -409,14 +409,14 @@ BOOST_AUTO_TEST_CASE(problem_case)
   // Specific error case we ran into with testing. Don't normally run
   // this, but leave in place in case we need to come back to this.
   return;
-  boost::shared_ptr<Rsm> rsm =
+  boost::shared_ptr<Rsm> local_rsm =
       serialize_read_binary<Rsm>("/home/smyth/Local/RsmPlay/rsm_test.bin");
   boost::shared_ptr<GroundCoordinate> gc = serialize_read<GroundCoordinate>(
       "/home/smyth/Local/RsmPlay/test_point.xml");
   ImageCoordinate ic;
   bool in_valid_range;
   std::cerr << "gc: " << *gc << "\n";
-  rsm->image_coordinate(*gc, ic, in_valid_range);
+  local_rsm->image_coordinate(*gc, ic, in_valid_range);
   std::cerr << "ic: " << ic << "\n";
 }
 

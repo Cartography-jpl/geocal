@@ -489,8 +489,8 @@ void CartLabMultifile::create_subset_file(
   command << " " << f.temp_fname();
   GeoCalTempFile f2;
   command2 << " " << f2.temp_fname();
-  BOOST_FOREACH(std::string f, flist)
-    command << " " << f;
+  BOOST_FOREACH(std::string fl, flist)
+    command << " " << fl;
   // Make sure we have at least one file in the list, even if this
   // doesn't actually cover the area at all. This will force
   // gdalbuildvrt to make an empty file

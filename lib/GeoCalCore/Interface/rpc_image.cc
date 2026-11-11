@@ -62,13 +62,13 @@ double RpcImage::value(int Line, int Sample) const
   range_check(Sample, 0, number_sample());
   boost::shared_ptr<GroundCoordinate> gc =
       ground_coordinate(ImageCoordinate(Line, Sample), dem());
-  ImageCoordinate ic(rpc().image_coordinate(*gc));
-  ic.line /= line_avg_fact_;
-  ic.sample /= sample_avg_fact_;
-  if(ic.line < 0 || ic.line > img_avg_->number_line() - 1 || ic.sample < 0 ||
-     ic.sample > img_avg_->number_sample() - 1)
+  ImageCoordinate ic_img(rpc().image_coordinate(*gc));
+  ic_img.line /= line_avg_fact_;
+  ic_img.sample /= sample_avg_fact_;
+  if(ic_img.line < 0 || ic_img.line > img_avg_->number_line() - 1 ||
+     ic_img.sample < 0 || ic_img.sample > img_avg_->number_sample() - 1)
     return 0;
-  return img_avg_->interpolate(ic.line, ic.sample);
+  return img_avg_->interpolate(ic_img.line, ic_img.sample);
 }
 
 //-----------------------------------------------------------------------
@@ -83,13 +83,13 @@ double RpcImage::value(int Line, int Sample, double Height) const
   SimpleDem dem_h(Height);
   boost::shared_ptr<GroundCoordinate> gc =
       ground_coordinate(ImageCoordinate(Line, Sample), dem_h);
-  ImageCoordinate ic(rpc().image_coordinate(*gc));
-  ic.line /= line_avg_fact_;
-  ic.sample /= sample_avg_fact_;
-  if(ic.line < 0 || ic.line > img_avg_->number_line() - 1 || ic.sample < 0 ||
-     ic.sample > img_avg_->number_sample() - 1)
+  ImageCoordinate ic_img(rpc().image_coordinate(*gc));
+  ic_img.line /= line_avg_fact_;
+  ic_img.sample /= sample_avg_fact_;
+  if(ic_img.line < 0 || ic_img.line > img_avg_->number_line() - 1 ||
+     ic_img.sample < 0 || ic_img.sample > img_avg_->number_sample() - 1)
     return 0;
-  return img_avg_->interpolate(ic.line, ic.sample);
+  return img_avg_->interpolate(ic_img.line, ic_img.sample);
 }
 
 //-----------------------------------------------------------------------
@@ -112,11 +112,11 @@ void RpcImage::read_ptr(int Lstart, int Sstart, int Number_line,
       lon(i, j) = gc->longitude();
       height(i, j) = gc->height_reference_surface();
     }
-  blitz::Array<double, 3> ic = rpc_->image_coordinate(lat, lon, height);
+  blitz::Array<double, 3> ic_img = rpc_->image_coordinate(lat, lon, height);
   for(int i = 0; i < Number_line; ++i)
     for(int j = 0; j < Number_sample; ++j, ++Res) {
-      double l = ic(0, i, j) / line_avg_fact_;
-      double s = ic(1, i, j) / sample_avg_fact_;
+      double l = ic_img(0, i, j) / line_avg_fact_;
+      double s = ic_img(1, i, j) / sample_avg_fact_;
       if(l > 0 && l < img_avg_->number_line() - 1 && s > 0 &&
          s < img_avg_->number_sample() - 1)
         *Res = (int)img_avg_->interpolate(l, s);
@@ -226,8 +226,8 @@ double RpcImage::match(const RasterImage& New_img, const ImageMatcher& Im)
     if(success) {
       boost::shared_ptr<GroundCoordinate> gn =
           New_img.ground_coordinate(ires, dem());
-      ImageCoordinate inew = rpc().image_coordinate(*gn);
-      ic.push_back(inew);
+      ImageCoordinate inew_rpc = rpc().image_coordinate(*gn);
+      ic.push_back(inew_rpc);
       lsigma.push_back(line_avg_fact_ * line_sigma);
       ssigma.push_back(sample_avg_fact_ * sample_sigma);
       double d = distance(*gn, *gr);
@@ -313,24 +313,24 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
 
   double ref_img_res = std::min(Ref_img.grid_center_line_resolution(),
                                 Ref_img.grid_center_sample_resolution());
-  double dist = Max_diff;
+  double max_dist = Max_diff;
   int max_iter = 10;
-  for(int i = 0; i < max_iter && dist > Match_search * ref_img_res; ++i) {
+  for(int i = 0; i < max_iter && max_dist > Match_search * ref_img_res; ++i) {
     map_info_bounding_update();
-    dist = fit_coarse(Ref_img, Fd, M, Coarse_im, dist, Match_search,
-                      Feature_grid_space);
+    max_dist = fit_coarse(Ref_img, Fd, M, Coarse_im, max_dist, Match_search,
+                          Feature_grid_space);
   }
 
   // Now, do a more full fit.
 
   double dist_last = 1e10;
-  dist = 1e8;
+  max_dist = 1e8;
   set_ref_img(Ref_img, *this);
   interest_point(Fd, M, Feature_grid_space);
-  for(int i = 0; i < max_iter && dist_last / dist > 1.05; ++i) {
-    dist_last = dist;
+  for(int i = 0; i < max_iter && dist_last / max_dist > 1.05; ++i) {
+    dist_last = max_dist;
     map_info_bounding_update();
-    dist =
+    max_dist =
         fit_fine(Fine_im, Blunder_threshold, Chisq_threshold, Blunder_detect);
   }
   ImagePointDisplay distimg("dist.img", "hfa", map_info(), GDT_UInt16);
@@ -518,24 +518,24 @@ MapInfo RpcImage::map_info_bounding() const
   // Top and bottom line
   for(int i = 0; i < img_avg_->number_sample(); ++i) {
     try {
-      ImageCoordinate ic = coordinate(*rpc().ground_coordinate(
+      ImageCoordinate ic_img = coordinate(*rpc().ground_coordinate(
           ImageCoordinate(0 * line_avg_fact_, i * sample_avg_fact_), dem()));
-      line_min = std::min(line_min, ic.line);
-      line_max = std::max(line_max, ic.line);
-      sample_min = std::min(sample_min, ic.sample);
-      sample_max = std::max(sample_max, ic.sample);
+      line_min = std::min(line_min, ic_img.line);
+      line_max = std::max(line_max, ic_img.line);
+      sample_min = std::min(sample_min, ic_img.sample);
+      sample_max = std::max(sample_max, ic_img.sample);
     } catch(const ConvergenceFailure&) {
       // Ignore ConvergenceFailure problems, just skip that point.
     }
     try {
-      ImageCoordinate ic = coordinate(*rpc().ground_coordinate(
+      ImageCoordinate ic_img = coordinate(*rpc().ground_coordinate(
           ImageCoordinate(img_avg_->number_line() * line_avg_fact_,
                           i * sample_avg_fact_),
           dem()));
-      line_min = std::min(line_min, ic.line);
-      line_max = std::max(line_max, ic.line);
-      sample_min = std::min(sample_min, ic.sample);
-      sample_max = std::max(sample_max, ic.sample);
+      line_min = std::min(line_min, ic_img.line);
+      line_max = std::max(line_max, ic_img.line);
+      sample_min = std::min(sample_min, ic_img.sample);
+      sample_max = std::max(sample_max, ic_img.sample);
     } catch(const ConvergenceFailure&) {
       // Ignore ConvergenceFailure problems, just skip that point.
     }
@@ -543,24 +543,24 @@ MapInfo RpcImage::map_info_bounding() const
   // Left and right side.
   for(int i = 0; i < img_avg_->number_line(); ++i) {
     try {
-      ImageCoordinate ic = coordinate(*rpc().ground_coordinate(
+      ImageCoordinate ic_img = coordinate(*rpc().ground_coordinate(
           ImageCoordinate(i * line_avg_fact_, 0 * sample_avg_fact_), dem()));
-      line_min = std::min(line_min, ic.line);
-      line_max = std::max(line_max, ic.line);
-      sample_min = std::min(sample_min, ic.sample);
-      sample_max = std::max(sample_max, ic.sample);
+      line_min = std::min(line_min, ic_img.line);
+      line_max = std::max(line_max, ic_img.line);
+      sample_min = std::min(sample_min, ic_img.sample);
+      sample_max = std::max(sample_max, ic_img.sample);
     } catch(const ConvergenceFailure&) {
       // Ignore ConvergenceFailure problems, just skip that point.
     }
     try {
-      ImageCoordinate ic = coordinate(*rpc().ground_coordinate(
+      ImageCoordinate ic_img = coordinate(*rpc().ground_coordinate(
           ImageCoordinate(i * line_avg_fact_,
                           img_avg_->number_sample() * sample_avg_fact_),
           dem()));
-      line_min = std::min(line_min, ic.line);
-      line_max = std::max(line_max, ic.line);
-      sample_min = std::min(sample_min, ic.sample);
-      sample_max = std::max(sample_max, ic.sample);
+      line_min = std::min(line_min, ic_img.line);
+      line_max = std::max(line_max, ic_img.line);
+      sample_min = std::min(sample_min, ic_img.sample);
+      sample_max = std::max(sample_max, ic_img.sample);
     } catch(const ConvergenceFailure&) {
       // Ignore ConvergenceFailure problems, just skip that point.
     }

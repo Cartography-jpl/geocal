@@ -23,7 +23,7 @@ public:
   virtual ~IgcImageToImageMatch() {}
   virtual void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
                      double& Line_sigma, double& Sample_sigma, bool& Success,
-                     int* Diagnostic = 0) const;
+                     int* Diagnostic_code = 0) const;
   virtual void print(std::ostream& Os) const { Os << "IgcImageToImageMatcher"; }
 
   //-----------------------------------------------------------------------

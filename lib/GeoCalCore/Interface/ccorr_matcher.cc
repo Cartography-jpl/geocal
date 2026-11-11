@@ -66,7 +66,7 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                               const ImageCoordinate& New_guess,
                               ImageCoordinate& New_res, double& Line_sigma,
                               double& Sample_sigma, bool& Success,
-                              int* Diagnostic) const
+                              int* Diagnostic_code) const
 {
   Success = false; // We'll change this once we succeed.
   int ref_line = int(Ref_loc.line) - (template_number_line() - 1) / 2;
@@ -89,8 +89,8 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
      new_line < 0 || new_line + target_number_line() >= New.number_line() ||
      new_sample < 0 ||
      new_sample + target_number_sample() >= New.number_sample()) {
-    if(Diagnostic)
-      *Diagnostic = TOO_CLOSE_TO_IMAGE_EDGE;
+    if(Diagnostic_code)
+      *Diagnostic_code = TOO_CLOSE_TO_IMAGE_EDGE;
     return;
   }
 
@@ -102,8 +102,8 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                               template_number_sample()) ||
      New_mask.area_any_masked(new_line, new_sample, target_number_line(),
                               target_number_sample())) {
-    if(Diagnostic)
-      *Diagnostic = IMAGE_MASKED;
+    if(Diagnostic_code)
+      *Diagnostic_code = IMAGE_MASKED;
     return;
   }
 
@@ -127,8 +127,8 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
       (sum(sqr(templ)) - templ.size() * template_mean * template_mean) /
       (templ.size() - 1);
   if(template_var < min_variance_) {
-    if(Diagnostic)
-      *Diagnostic = VARIANCE_TOO_LOW;
+    if(Diagnostic_code)
+      *Diagnostic_code = VARIANCE_TOO_LOW;
     return;
   }
   int imax = -1, jmax = -1;
@@ -155,16 +155,16 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
       }
     }
   if(correlation_max < min_correlation_) {
-    if(Diagnostic)
-      *Diagnostic = CORRELATION_TO_LOW;
+    if(Diagnostic_code)
+      *Diagnostic_code = CORRELATION_TO_LOW;
     return;
   }
   New_res.line = new_line + imax + (template_number_line() - 1) / 2;
   New_res.sample = new_sample + jmax + (template_number_sample() - 1) / 2;
   Line_sigma = 0.5;
   Sample_sigma = 0.5;
-  if(Diagnostic)
-    *Diagnostic = NO_FAIL;
+  if(Diagnostic_code)
+    *Diagnostic_code = NO_FAIL;
   Success = true;
 }
 

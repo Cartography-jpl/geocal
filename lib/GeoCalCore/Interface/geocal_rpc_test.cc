@@ -42,14 +42,15 @@ BOOST_AUTO_TEST_CASE(generate_rpc_test)
   boost::shared_ptr<RasterImage> img(
       new MemoryRasterImage(c->number_line(0), c->number_sample(0)));
   OrbitDataImageGroundConnection igc(od, c, d, img);
-  Rpc rpc = Rpc::generate_rpc(igc, -100, 100);
+  Rpc local_rpc = Rpc::generate_rpc(igc, -100, 100);
   double maxln_diff = 0.0, maxsmp_diff = 0.0;
   for(double lat = std::min(t1->latitude(), t2->latitude());
       lat < std::max(t1->latitude(), t2->latitude()); lat += 0.01)
     for(double lon = std::min(t1->longitude(), t2->longitude());
         lon < std::max(t1->longitude(), t2->longitude()); lon += 0.01)
       for(double height = -100; height < 100; height += 10) {
-        ImageCoordinate ic1 = rpc.image_coordinate(Geodetic(lat, lon, height));
+        ImageCoordinate ic1 =
+            local_rpc.image_coordinate(Geodetic(lat, lon, height));
         FrameCoordinate ic2 =
             od->frame_coordinate(Geodetic(lat, lon, height), *c);
         double ln_diff = fabs(ic1.line - ic2.line);
@@ -109,13 +110,13 @@ BOOST_AUTO_TEST_CASE(basic_test)
   std::vector<ImageCoordinate> ic;
   std::vector<double> line_sigma;
   std::vector<double> sample_sigma;
-  for(double lat = 35.8399968; lat < 35.8819;
-      lat += (35.8819 - 35.8399968) / 20)
-    for(double lon = 44.8264539; lon < 45.0770183;
-        lon += (45.0770183 - 44.8264539) / 20) {
-      double height = 1017 + (lon - 45.0770183) * 1000;
-      gc.push_back(
-          boost::shared_ptr<GroundCoordinate>(new Geodetic(lat, lon, height)));
+  for(double lat_f = 35.8399968; lat_f < 35.8819;
+      lat_f += (35.8819 - 35.8399968) / 20)
+    for(double lon_f = 44.8264539; lon_f < 45.0770183;
+        lon_f += (45.0770183 - 44.8264539) / 20) {
+      double height_f = 1017 + (lon_f - 45.0770183) * 1000;
+      gc.push_back(boost::shared_ptr<GroundCoordinate>(
+          new Geodetic(lat_f, lon_f, height_f)));
       ic.push_back(rpc.image_coordinate(*gc.back()));
       line_sigma.push_back(0.1);
       sample_sigma.push_back(0.1);
@@ -139,9 +140,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
   for(int i = 0; i < 3; ++i) {
     rpc2.line_numerator[i] += eps;
     rpc2.sample_numerator[i] += eps;
-    ImageCoordinate ic2 = rpc2.image_coordinate(gp);
-    BOOST_CHECK_CLOSE((ic2.line - ic0.line) / eps, jac(0, i), 1e-2);
-    BOOST_CHECK_CLOSE((ic2.sample - ic0.sample) / eps, jac(1, 3 + i), 1e-2);
+    ImageCoordinate ic2_p = rpc2.image_coordinate(gp);
+    BOOST_CHECK_CLOSE((ic2_p.line - ic0.line) / eps, jac(0, i), 1e-2);
+    BOOST_CHECK_CLOSE((ic2_p.sample - ic0.sample) / eps, jac(1, 3 + i), 1e-2);
     rpc2.line_numerator[i] -= eps;
     rpc2.sample_numerator[i] -= eps;
   }
@@ -151,17 +152,17 @@ BOOST_AUTO_TEST_CASE(basic_test)
   //-----------------------------------------------------------------------
 
   std::vector<double> line, sample, latitude, longitude, h2;
-  for(double lat = 35.8399968; lat < 35.8819;
-      lat += (35.8819 - 35.8399968) / 20)
-    for(double lon = 44.8264539; lon < 45.0770183;
-        lon += (45.0770183 - 44.8264539) / 20) {
+  for(double lat_f = 35.8399968; lat_f < 35.8819;
+      lat_f += (35.8819 - 35.8399968) / 20)
+    for(double lon_f = 44.8264539; lon_f < 45.0770183;
+        lon_f += (45.0770183 - 44.8264539) / 20) {
       for(double h = 0; h < 2000; h += 100) {
-        latitude.push_back(lat);
-        longitude.push_back(lon);
+        latitude.push_back(lat_f);
+        longitude.push_back(lon_f);
         h2.push_back(h);
-        ImageCoordinate ic = rpc.image_coordinate(Geodetic(lat, lon, h));
-        line.push_back(ic.line);
-        sample.push_back(ic.sample);
+        ImageCoordinate ic_h = rpc.image_coordinate(Geodetic(lat_f, lon_f, h));
+        line.push_back(ic_h.line);
+        sample.push_back(ic_h.sample);
       }
     }
   Rpc rpc3(rpc);
@@ -209,27 +210,27 @@ BOOST_AUTO_TEST_CASE(inverse_fails)
   // ground_coordinate. Extract this out so we can look at this in
   // more detail and see what it is going on here.
 
-  Rpc rpc;
-  rpc.error_bias = 0;
-  rpc.error_random = 0;
-  rpc.rpc_type = Rpc::RPC_B;
-  rpc.line_offset = 23669;
-  rpc.line_scale = 23670;
-  rpc.sample_offset = 17589;
-  rpc.sample_scale = 17590;
-  rpc.longitude_offset = -117.887;
+  Rpc local_rpc;
+  local_rpc.error_bias = 0;
+  local_rpc.error_random = 0;
+  local_rpc.rpc_type = Rpc::RPC_B;
+  local_rpc.line_offset = 23669;
+  local_rpc.line_scale = 23670;
+  local_rpc.sample_offset = 17589;
+  local_rpc.sample_scale = 17590;
+  local_rpc.longitude_offset = -117.887;
   ;
-  rpc.longitude_scale = 0.1149;
-  rpc.latitude_offset = 34.1027;
-  rpc.latitude_scale = 0.1458;
-  rpc.height_offset = 705;
-  rpc.height_scale = 656;
+  local_rpc.longitude_scale = 0.1149;
+  local_rpc.latitude_offset = 34.1027;
+  local_rpc.latitude_scale = 0.1458;
+  local_rpc.height_offset = 705;
+  local_rpc.height_scale = 656;
   boost::array<double, 20> t1 = {
       {-0.00838895,  0.0922011,    -1.11169,     -0.0195271,  0.000288563,
        4.28151e-05,  -0.000172025, -0.000233032, 0.00767244,  -3.24008e-06,
        -2.31889e-07, -1.52355e-06, -2.10979e-05, -2.0696e-06, 2.20435e-05,
        4.27367e-05,  2.49598e-05,  2.81582e-07,  2.75618e-06, 4.41884e-07}};
-  rpc.line_numerator = t1;
+  local_rpc.line_numerator = t1;
   boost::array<double, 20> t2 = {{1,
                                   0.00111794,
                                   -0.000852869,
@@ -250,13 +251,13 @@ BOOST_AUTO_TEST_CASE(inverse_fails)
                                   3.98379e-08,
                                   4.15723e-06,
                                   1.45924e-08}};
-  rpc.line_denominator = t2;
+  local_rpc.line_denominator = t2;
   boost::array<double, 20> t3 = {
       {0.00983618,   1.02525,      -0.0031443,   0.0187995,    -0.00309236,
        0.000475726,  -0.000251547, -0.00792802,  2.17018e-05,  4.9027e-06,
        1.53072e-06,  2.79616e-05,  -8.35535e-05, -1.97936e-05, 8.50012e-05,
        -2.63949e-05, -2.02596e-07, -7.59024e-06, -1.04969e-06, -3.69081e-07}};
-  rpc.sample_numerator = t3;
+  local_rpc.sample_numerator = t3;
   boost::array<double, 20> t4 = {{1,
                                   -0.00195409,
                                   0.00320623,
@@ -277,12 +278,13 @@ BOOST_AUTO_TEST_CASE(inverse_fails)
                                   -5.28526e-08,
                                   3.22005e-07,
                                   2.41005e-08}};
-  rpc.sample_denominator = t4;
+  local_rpc.sample_denominator = t4;
   SrtmDem dem;
   SimpleDem dem2;
   ImageCoordinate ic(12300.07480763955, 11274.740393180751);
-  boost::shared_ptr<GroundCoordinate> g2 = rpc.ground_coordinate(ic, dem2);
-  boost::shared_ptr<GroundCoordinate> g = rpc.ground_coordinate(ic, dem);
+  boost::shared_ptr<GroundCoordinate> g2 =
+      local_rpc.ground_coordinate(ic, dem2);
+  boost::shared_ptr<GroundCoordinate> g = local_rpc.ground_coordinate(ic, dem);
 }
 
 BOOST_AUTO_TEST_CASE(inverse_fails2)
@@ -296,13 +298,13 @@ BOOST_AUTO_TEST_CASE(inverse_fails2)
   // here.
 
   VicarLiteRasterImage f("/home/smyth/Local/ShivaEndToEnd/syria1/pre_pan.img");
-  Rpc rpc = f.rpc();
+  Rpc local_rpc = f.rpc();
   boost::shared_ptr<DemMapInfo> dem1(
       new VicarLiteDem("/raid10/sba_gold/syria1/syria1_dem.hlf"));
   DemMapInfoOffset dem(dem1, 20.5801);
   ImageCoordinate ic(8862, 14383);
-  boost::shared_ptr<GroundCoordinate> g = rpc.ground_coordinate(ic, dem);
-  ImageCoordinate ic2 = rpc.image_coordinate(*g);
+  boost::shared_ptr<GroundCoordinate> g = local_rpc.ground_coordinate(ic, dem);
+  ImageCoordinate ic2 = local_rpc.image_coordinate(*g);
   BOOST_CHECK_CLOSE(ic.line, ic2.line, 1e-4);
   BOOST_CHECK_CLOSE(ic.sample, ic2.sample, 1e-4);
 }

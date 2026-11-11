@@ -79,16 +79,17 @@ BOOST_AUTO_TEST_CASE(shift_equals_evaluating_at_shifted_time)
   BOOST_CHECK_SMALL(os.min_time() - (ok->min_time() + dt), 1e-6);
   BOOST_CHECK_SMALL(os.max_time() - (ok->max_time() + dt), 1e-6);
   for(double d : {-900.0, 0.0, 123.456, 900.0}) {
-    Time t = tk + dt + d;
+    Time local_t = tk + dt + d;
     boost::shared_ptr<QuaternionOrbitData> o1 =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(os.orbit_data(t));
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+            os.orbit_data(local_t));
     boost::shared_ptr<QuaternionOrbitData> o2 =
         boost::dynamic_pointer_cast<QuaternionOrbitData>(
             ok->orbit_data(tk + d));
     BOOST_REQUIRE(o1 && o2);
     // The orbit data is at the shifted time, but otherwise the same as
     // the underlying orbit data
-    BOOST_CHECK_SMALL(o1->time() - t, 1e-6);
+    BOOST_CHECK_SMALL(o1->time() - local_t, 1e-6);
     for(int i = 0; i < 3; ++i) {
       BOOST_CHECK_SMALL(o1->position_cf()->position[i] -
                             o2->position_cf()->position[i],
@@ -97,14 +98,14 @@ BOOST_AUTO_TEST_CASE(shift_equals_evaluating_at_shifted_time)
     }
     BOOST_CHECK_SMALL(boost::math::abs(o1->sc_to_cf() - o2->sc_to_cf()), 1e-12);
     // Same through the Orbit interface
-    BOOST_CHECK_SMALL(distance(*os.position_cf(t), *ok->position_cf(tk + d)),
-                      1e-6);
+    BOOST_CHECK_SMALL(
+        distance(*os.position_cf(local_t), *ok->position_cf(tk + d)), 1e-6);
     // The version with derivative doesn't carry time derivative, but it
     // gives the same values
     boost::shared_ptr<QuaternionOrbitData> o3 =
         boost::dynamic_pointer_cast<QuaternionOrbitData>(
-            os.orbit_data(TimeWithDerivative(t)));
-    BOOST_CHECK_SMALL(o3->time() - t, 1e-6);
+            os.orbit_data(TimeWithDerivative(local_t)));
+    BOOST_CHECK_SMALL(o3->time() - local_t, 1e-6);
     BOOST_CHECK_SMALL(boost::math::abs(o3->sc_to_cf() - o2->sc_to_cf()), 1e-12);
   }
   // A negative shift

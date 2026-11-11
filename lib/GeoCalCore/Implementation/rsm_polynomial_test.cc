@@ -262,14 +262,22 @@ BOOST_AUTO_TEST_CASE(rpc_coefficients_and_print)
   RsmPolynomial p(3, 3, 3);
   p.set_rpc_coeff(v);
   // RPC B ordering: 1 x y z xy xz yz xx yy zz ...
-  double x = 0.3, y = -0.2, z = 0.5;
-  double expect = v[0] + v[1] * x + v[2] * y + v[3] * z + v[4] * x * y +
-                  v[5] * x * z + v[6] * y * z + v[7] * x * x + v[8] * y * y +
-                  v[9] * z * z + v[10] * x * y * z + v[11] * x * x * x +
-                  v[12] * x * y * y + v[13] * x * z * z + v[14] * x * x * y +
-                  v[15] * y * y * y + v[16] * y * z * z + v[17] * x * x * z +
-                  v[18] * y * y * z + v[19] * z * z * z;
-  BOOST_CHECK_CLOSE(p(x, y, z), expect, 1e-10);
+  double local_x = 0.3, local_y = -0.2, local_z = 0.5;
+  double expect = v[0] + v[1] * local_x + v[2] * local_y + v[3] * local_z +
+                  v[4] * local_x * local_y + v[5] * local_x * local_z +
+                  v[6] * local_y * local_z + v[7] * local_x * local_x +
+                  v[8] * local_y * local_y + v[9] * local_z * local_z +
+                  v[10] * local_x * local_y * local_z +
+                  v[11] * local_x * local_x * local_x +
+                  v[12] * local_x * local_y * local_y +
+                  v[13] * local_x * local_z * local_z +
+                  v[14] * local_x * local_x * local_y +
+                  v[15] * local_y * local_y * local_y +
+                  v[16] * local_y * local_z * local_z +
+                  v[17] * local_x * local_x * local_z +
+                  v[18] * local_y * local_y * local_z +
+                  v[19] * local_z * local_z * local_z;
+  BOOST_CHECK_CLOSE(p(local_x, local_y, local_z), expect, 1e-10);
   RsmPolynomial small(2, 3, 3);
   BOOST_CHECK_THROW(small.set_rpc_coeff(v), Exception);
   std::ostringstream os;

@@ -133,11 +133,11 @@ std::string RsmId::tre_string() const
     res += str_check_size(num % z[i], 21);
   }
   if(ground_reference_point_) {
-    double x, y, z;
-    cconv->convert_to_coordinate(*ground_reference_point_, x, y, z);
-    res += str_check_size(num % x, 21);
-    res += str_check_size(num % y, 21);
-    res += str_check_size(num % z, 21);
+    double gx, gy, gz;
+    cconv->convert_to_coordinate(*ground_reference_point_, gx, gy, gz);
+    res += str_check_size(num % gx, 21);
+    res += str_check_size(num % gy, 21);
+    res += str_check_size(num % gz, 21);
   } else
     for(int i = 0; i < 3; ++i)
       res += str_check_size(num_missing % "", 21);
@@ -245,9 +245,9 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
   // This is the illumination and sensor position. We don't currently
   // have this in place, we'll need to add this in.
   for(int i = 0; i < 21; ++i) {
-    boost::optional<double> x =
+    boost::optional<double> v =
         read_size<boost::optional<double>>(in, 21, true);
-    (void)x; // Suppress unused variable warning
+    (void)v; // Suppress unused variable warning
   }
   check_end_of_stream(in);
   return res;

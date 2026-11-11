@@ -108,10 +108,10 @@ IgcRollingShutter::collinearity_residual(const GroundCoordinate& Gc,
   FrameCoordinate fc_actual;
   time_table_->time(Ic_actual, t, fc_actual);
   FrameCoordinate fc_predict = orbit_data(t)->frame_coordinate(Gc, *cam, b);
-  Array<double, 1> res(2);
-  res(0) = fc_predict.line - fc_actual.line;
-  res(1) = fc_predict.sample - fc_actual.sample;
-  return res;
+  Array<double, 1> result(2);
+  result(0) = fc_predict.line - fc_actual.line;
+  result(1) = fc_predict.sample - fc_actual.sample;
+  return result;
 }
 
 blitz::Array<double, 2> IgcRollingShutter::collinearity_residual_jacobian(
@@ -123,10 +123,10 @@ blitz::Array<double, 2> IgcRollingShutter::collinearity_residual_jacobian(
   time_table_->time_with_derivative(ica, t, fc_actual);
   FrameCoordinateWithDerivative fc_predict =
       orbit_data(t)->frame_coordinate_with_derivative(Gc, *cam, b);
-  Array<double, 2> res(2, fc_predict.line.number_variable() + 3);
-  res(0, Range(0, res.cols() - 4)) =
+  Array<double, 2> result(2, fc_predict.line.number_variable() + 3);
+  result(0, Range(0, result.cols() - 4)) =
       (fc_predict.line - fc_actual.line).gradient();
-  res(1, Range(0, res.cols() - 4)) =
+  result(1, Range(0, result.cols() - 4)) =
       (fc_predict.sample - fc_actual.sample).gradient();
 
   // Part of jacobian for cf coordinates.
@@ -145,9 +145,9 @@ blitz::Array<double, 2> IgcRollingShutter::collinearity_residual_jacobian(
   FrameCoordinateWithDerivative fc_gc =
       cam->frame_coordinate_with_derivative(sl, b);
   c->parameter_with_derivative(poriginal);
-  res(0, Range(res.cols() - 3, toEnd)) = fc_gc.line.gradient();
-  res(1, Range(res.cols() - 3, toEnd)) = fc_gc.sample.gradient();
-  return res;
+  result(0, Range(result.cols() - 3, toEnd)) = fc_gc.line.gradient();
+  result(1, Range(result.cols() - 3, toEnd)) = fc_gc.sample.gradient();
+  return result;
 }
 
 // See base class for description
@@ -267,11 +267,11 @@ ImageCoordinate
 IgcRollingShutter::image_coordinate(const GroundCoordinate& Gc) const
 {
   bool success;
-  ImageCoordinate res;
-  image_coordinate_with_status(Gc, res, success);
+  ImageCoordinate result;
+  image_coordinate_with_status(Gc, result, success);
   if(!success)
     throw ImageGroundConnectionFailed();
-  return res;
+  return result;
 }
 
 // See base class for description
@@ -326,8 +326,8 @@ blitz::Array<double, 7> IgcRollingShutter::cf_look_vector_arr(
     int nsubpixel_sample, int nintegration_step) const
 {
   CartesianFixedLookVector lv;
-  blitz::Array<double, 7> res(nline, nsamp, nsubpixel_line, nsubpixel_sample,
-                              nintegration_step, 2, 3);
+  blitz::Array<double, 7> result(nline, nsamp, nsubpixel_line, nsubpixel_sample,
+                                 nintegration_step, 2, 3);
   for(int i = 0; i < nline; ++i) {
     Time t;
     FrameCoordinate f;
@@ -354,13 +354,13 @@ blitz::Array<double, 7> IgcRollingShutter::cf_look_vector_arr(
           for(int k = 0; k < nintegration_step; ++k) {
             lv = od[k]->cf_look_vector(slv);
             for(int k2 = 0; k2 < 3; ++k2) {
-              res(i, j, i2, j2, k, 0, k2) = pos[k]->position[k2];
-              res(i, j, i2, j2, k, 1, k2) = lv.look_vector[k2];
+              result(i, j, i2, j2, k, 0, k2) = pos[k]->position[k2];
+              result(i, j, i2, j2, k, 1, k2) = lv.look_vector[k2];
             }
           }
         }
   }
-  return res;
+  return result;
 }
 
 // See base class for description

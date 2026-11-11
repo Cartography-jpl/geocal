@@ -16,8 +16,8 @@ BOOST_AUTO_TEST_CASE(basic)
   double smin = 0;
   double lmax = rpc.line_offset * 2;
   double smax = rpc.sample_offset * 2;
-  GeodeticConverter cconv;
-  r.fit(*igc, cconv, hmin, hmax, lmin, lmax, smin, smax);
+  GeodeticConverter local_cconv;
+  r.fit(*igc, local_cconv, hmin, hmax, lmin, lmax, smin, smax);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = r.image_coordinate(gp.longitude(), gp.latitude(),
                                           gp.height_reference_surface());
@@ -205,8 +205,8 @@ BOOST_AUTO_TEST_CASE(serialize)
   double smin = 0;
   double lmax = rpc.line_offset * 2;
   double smax = rpc.sample_offset * 2;
-  GeodeticConverter cconv;
-  r->fit(*igc, cconv, hmin, hmax, lmin, lmax, smin, smax);
+  GeodeticConverter local_cconv;
+  r->fit(*igc, local_cconv, hmin, hmax, lmin, lmax, smin, smax);
   std::string d = serialize_write_string(r);
   if(false)
     std::cerr << d;

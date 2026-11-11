@@ -823,14 +823,14 @@ GdalRasterImage::overview(int Min_number_sample) const
   //   GDALRasterBand* rb =
   //     gdal_data_base_->raster_band().GetRasterSampleOverview(Min_number_sample);
 
-  int index = -1;
+  int overview_index = -1;
   int nsamp = -1;
   for(int i = 0; i < gdal_data_base_->raster_band().GetOverviewCount(); ++i)
     if(gdal_data_base_->raster_band().GetOverview(i)->GetXSize() >
        Min_number_sample) {
       if(nsamp == -1 ||
          nsamp > gdal_data_base_->raster_band().GetOverview(i)->GetXSize()) {
-        index = i;
+        overview_index = i;
         nsamp = gdal_data_base_->raster_band().GetOverview(i)->GetXSize();
       }
     }
@@ -838,9 +838,9 @@ GdalRasterImage::overview(int Min_number_sample) const
   // Don't bother returning a copy to this band, we just return a null
   // and let the calling routine handle this.
 
-  if(index == -1)
+  if(overview_index == -1)
     return boost::shared_ptr<RasterImage>();
-  return boost::shared_ptr<RasterImage>(
-      new GdalRasterImage(gdal_data_base_->data_set(),
-                          gdal_data_base_->raster_band().GetOverview(index)));
+  return boost::shared_ptr<RasterImage>(new GdalRasterImage(
+      gdal_data_base_->data_set(),
+      gdal_data_base_->raster_band().GetOverview(overview_index)));
 }

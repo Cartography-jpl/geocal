@@ -211,7 +211,7 @@ BOOST_AUTO_TEST_CASE(image_coordinate_timing)
   ImageCoordinate ic(100, 200);
   boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
   for(int i = 0; i < 1000; ++i)
-    ImageCoordinate ic = igc->image_coordinate(*gc);
+    ImageCoordinate ic_inner = igc->image_coordinate(*gc);
 }
 
 BOOST_AUTO_TEST_CASE(handling_outside_points)
@@ -221,13 +221,13 @@ BOOST_AUTO_TEST_CASE(handling_outside_points)
     return;
   // Test handling ground points either before or after the coverage
   // of the Igc
-  Time tmin = igc->time_table()->min_time();
-  boost::shared_ptr<OrbitData> od = igc->orbit()->orbit_data(tmin - 10.0);
+  Time local_tmin = igc->time_table()->min_time();
+  boost::shared_ptr<OrbitData> od = igc->orbit()->orbit_data(local_tmin - 10.0);
   boost::shared_ptr<GroundCoordinate> gc = od->surface_intersect(
       *igc->camera(), FrameCoordinate(0, 100), igc->dem());
   BOOST_CHECK_THROW(igc->image_coordinate(*gc), ImageGroundConnectionFailed);
   Time tmax = igc->time_table()->max_time();
-  od = igc->orbit()->orbit_data(tmin + 10.0);
+  od = igc->orbit()->orbit_data(local_tmin + 10.0);
   gc = od->surface_intersect(*igc->camera(), FrameCoordinate(4000, 100),
                              igc->dem());
   BOOST_CHECK_THROW(igc->image_coordinate(*gc), ImageGroundConnectionFailed);
@@ -454,17 +454,17 @@ BOOST_AUTO_TEST_CASE(expected_points)
     return;
   boost::shared_ptr<IgcCollection> igccol = serialize_read<IgcCollection>(
       "/data/geocal_test_data/igccol_rolling_shutter.xml");
-  boost::shared_ptr<ImageGroundConnection> igc =
+  boost::shared_ptr<ImageGroundConnection> local_igc =
       igccol->image_ground_connection(10);
   // Generate expected results
   if(false) {
     std::vector<ImageCoordinate> iclist;
     std::vector<boost::shared_ptr<GroundCoordinate>> gclist;
-    for(int i = 0; i < igc->number_line() - 1; i += 10)
-      for(int j = 0; j < igc->number_sample(); j += 10) {
+    for(int i = 0; i < local_igc->number_line() - 1; i += 10)
+      for(int j = 0; j < local_igc->number_sample(); j += 10) {
         ImageCoordinate ic(i + 0.5, j);
         iclist.push_back(ic);
-        gclist.push_back(igc->ground_coordinate(ic));
+        gclist.push_back(local_igc->ground_coordinate(ic));
       }
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
     std::ofstream os(
@@ -489,9 +489,9 @@ BOOST_AUTO_TEST_CASE(expected_points)
   throw Exception("GeoCal was not built with boost::serialization support");
 #endif
   for(int i = 0; i < (int)iclist.size(); ++i) {
-    BOOST_CHECK(igc->image_coordinate(*gclist[i]) == iclist[i]);
-    BOOST_CHECK(
-        GeoCal::distance(*igc->ground_coordinate(iclist[i]), *gclist[i]) < 0.1);
+    BOOST_CHECK(local_igc->image_coordinate(*gclist[i]) == iclist[i]);
+    BOOST_CHECK(GeoCal::distance(*local_igc->ground_coordinate(iclist[i]),
+                                 *gclist[i]) < 0.1);
   }
 }
 

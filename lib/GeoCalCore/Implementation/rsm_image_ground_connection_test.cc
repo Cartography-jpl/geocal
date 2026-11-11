@@ -16,8 +16,9 @@ BOOST_AUTO_TEST_CASE(basic)
   boost::shared_ptr<Dem> dem = boost::make_shared<SimpleDem>(1017);
   boost::shared_ptr<RasterImage> img =
       boost::make_shared<MemoryRasterImage>(100, 300, 0);
-  boost::shared_ptr<Rsm> rsm = boost::make_shared<Rsm>(rp_from_rpc, cconv);
-  RsmImageGroundConnection ig(rsm, dem, img);
+  boost::shared_ptr<Rsm> local_rsm =
+      boost::make_shared<Rsm>(rp_from_rpc, cconv);
+  RsmImageGroundConnection ig(local_rsm, dem, img);
   ImageCoordinate ic_expect(5729.22, 27561.36);
   Geodetic g(35.8399968, 45.0770183, 1017);
   BOOST_CHECK_EQUAL(ig.image_coordinate(g), ic_expect);
@@ -187,9 +188,10 @@ BOOST_AUTO_TEST_CASE(serialize)
   boost::shared_ptr<Dem> dem = boost::make_shared<SimpleDem>(1017);
   boost::shared_ptr<RasterImage> img =
       boost::make_shared<MemoryRasterImage>(100, 300, 0);
-  boost::shared_ptr<Rsm> rsm = boost::make_shared<Rsm>(rp_from_rpc, cconv);
+  boost::shared_ptr<Rsm> local_rsm =
+      boost::make_shared<Rsm>(rp_from_rpc, cconv);
   boost::shared_ptr<RsmImageGroundConnection> ig =
-      boost::make_shared<RsmImageGroundConnection>(rsm, dem, img);
+      boost::make_shared<RsmImageGroundConnection>(local_rsm, dem, img);
   std::string d = serialize_write_string(ig);
   if(false)
     std::cerr << d;

@@ -584,10 +584,10 @@ BOOST_AUTO_TEST_CASE(attitude_derivative_finite_difference)
   parm = 1, 2, 3, 10, 20, 30, -15, 25, 5;
   oc.parameter(parm);
   oc.add_identity_gradient();
-  Time t = tk + 8;
+  Time local_t = tk + 8;
   boost::shared_ptr<QuaternionOrbitData> od =
       boost::dynamic_pointer_cast<QuaternionOrbitData>(
-          oc.orbit_data(TimeWithDerivative(t)));
+          oc.orbit_data(TimeWithDerivative(local_t)));
   boost::math::quaternion<AutoDerivative<double>> q =
       od->sc_to_cf_with_derivative();
   AutoDerivative<double> qc[4] = {q.R_component_1(), q.R_component_2(),
@@ -599,11 +599,11 @@ BOOST_AUTO_TEST_CASE(attitude_derivative_finite_difference)
     pm(j) -= h;
     oc.parameter(pp);
     boost::math::quaternion<double> qp =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(oc.orbit_data(t))
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(oc.orbit_data(local_t))
             ->sc_to_cf();
     oc.parameter(pm);
     boost::math::quaternion<double> qm =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(oc.orbit_data(t))
+        boost::dynamic_pointer_cast<QuaternionOrbitData>(oc.orbit_data(local_t))
             ->sc_to_cf();
     double fd[4] = {(qp.R_component_1() - qm.R_component_1()) / (2 * h),
                     (qp.R_component_2() - qm.R_component_2()) / (2 * h),

@@ -95,12 +95,12 @@ public:
   }
   virtual ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
   {
-    ImageCoordinate res;
+    ImageCoordinate result;
     bool success;
-    ipi_->image_coordinate_extended(Gc, res, success);
+    ipi_->image_coordinate_extended(Gc, result, success);
     if(!success)
       throw ImageGroundConnectionFailed();
-    return res;
+    return result;
   }
   virtual blitz::Array<double, 2>
   image_coordinate_jac_parm(const GroundCoordinate& Gc) const;
@@ -195,10 +195,10 @@ public:
   virtual bool has_time() const { return true; }
   virtual Time pixel_time(const ImageCoordinate& Ic) const
   {
-    Time res;
+    Time result;
     FrameCoordinate fc;
-    ipi_->time_table()->time(Ic, res, fc);
-    return res;
+    ipi_->time_table()->time(Ic, result, fc);
+    return result;
   }
 protected:
   IpiImageGroundConnection() {}

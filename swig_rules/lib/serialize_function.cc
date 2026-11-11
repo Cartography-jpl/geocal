@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <fstream>
 #include <memory>
+#include <system_error>
 #include <sstream>
 #include <filesystem>
 #include <string>
@@ -115,7 +116,7 @@ public:
       errno = 0;
       if(f->rdbuf()->sputn(S, N) == N)
         return N;
-      *err = (errno != 0 ? std::string(std::strerror(errno))
+      *err = (errno != 0 ? std::generic_category().message(errno)
                          : std::string("write failed"));
     }
     throw std::runtime_error(*err);
@@ -189,7 +190,7 @@ private:
   {
     if(errno == 0)
       return "";
-    return std::string(": ") + std::strerror(errno);
+    return ": " + std::generic_category().message(errno);
   }
   std::string fname;
   std::shared_ptr<std::string> err;

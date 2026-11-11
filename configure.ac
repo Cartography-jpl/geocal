@@ -61,6 +61,7 @@ AC_MSP(optional)
 AC_BOOST(required, 1.84.0)
 AC_BLITZ(required)
 AC_BLITZ_THREADSAFE
+AC_GEOCAL_WARNINGS
 AC_GSL(required)
 # We'll make this optional at some point, but for now this is still required
 AC_SPICE(required)
@@ -263,6 +264,7 @@ LOC_MSG()
 LOC_MSG([  Installation directory:        ${prefix}])
 LOC_MSG([  Build debug version:           ${enable_debug}])
 LOC_MSG([  Blitz thread safe:             ${geocal_blitz_threadsafe}])
+LOC_MSG([  Warnings are errors:           ${enable_werror}])
 LOC_MSG([  Fortran compiler:              ${F77} ${FFLAGS}])
 LOC_MSG([  C compiler:                    ${CC} ${CFLAGS}])
 LOC_MSG([  CXX compiler:                  ${CXX} ${CXXFLAGS}])

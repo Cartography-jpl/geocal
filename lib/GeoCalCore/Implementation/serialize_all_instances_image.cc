@@ -35,11 +35,6 @@ using namespace GeoCal;
 using namespace blitz;
 
 namespace {
-Time t0()
-{
-  return Time::time_pgs(215077459.472);
-}
-
 boost::shared_ptr<RasterImage> mem_img(int nl = 12, int ns = 10, int off = 0)
 {
   auto img = boost::make_shared<MemoryRasterImage>(nl, ns);

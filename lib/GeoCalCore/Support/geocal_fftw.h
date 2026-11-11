@@ -37,7 +37,7 @@ public:
   //-----------------------------------------------------------------------
   /// Print to stream.
   //-----------------------------------------------------------------------
-  virtual void print(std::ostream& Os)
+  virtual void print(std::ostream& Os) const
   {
     Os << "Fftw2dForward " << data_in.rows() << " x " << data_in.cols();
   }
@@ -83,7 +83,7 @@ public:
   //-----------------------------------------------------------------------
   /// Print to stream.
   //-----------------------------------------------------------------------
-  virtual void print(std::ostream& Os)
+  virtual void print(std::ostream& Os) const
   {
     Os << "Fftw2dBackward " << data_in.rows() << " x " << data_in.cols();
   }

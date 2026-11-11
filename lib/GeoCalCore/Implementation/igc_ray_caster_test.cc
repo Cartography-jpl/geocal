@@ -118,7 +118,10 @@ BOOST_AUTO_TEST_CASE(compare_with_igc)
     BOOST_CHECK_EQUAL(rcast.shape(3), 1);
     BOOST_CHECK_EQUAL(rcast.shape(4), 1);
     BOOST_CHECK_EQUAL(rcast.shape(5), 4);
-    BOOST_CHECK_THROW(rcast.shape(6), Exception);
+    // volatile: with a constant 6, gcc inlines shape() and warns that the
+    // extent(6) after the (throwing) range check is out of bounds.
+    volatile int bad_rank = 6;
+    BOOST_CHECK_THROW(rcast.shape(bad_rank), Exception);
     int count = 0;
     while(!rcast.last_position()) {
       blitz::Array<double, 6> r = rcast.next_position();

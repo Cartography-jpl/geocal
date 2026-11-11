@@ -1334,7 +1334,7 @@ BOOST_AUTO_TEST_CASE(create_from_lat_lon_matches_reference)
           // differ by floating point round off, which can very
           // occasionally move a subpixel to a neighboring output pixel.
           int ndiff = count(abs(res - resref) > 1e-8);
-          BOOST_CHECK(ndiff <= res.size() / 2000);
+          BOOST_CHECK(static_cast<std::size_t>(ndiff) <= res.size() / 2000);
           // The swath pixels are 250 m and the MapInfo 100 m, so with
           // enough subpixels every output pixel gets data.
           if(ns >= 3)

@@ -34,3 +34,7 @@ sdbx_HEADERS+= @srcsdbx@/sdbx/SerializedFile.h
 sdbx_HEADERS+= @srcsdbx@/sdbx/StringTable.h
 
 AM_CPPFLAGS += -I$(srcdir)/@srcsdbx@
+# The same directory as a system directory for the C++ compiles (gcc then
+# ignores the -I), so the vendored code's warnings aren't shown. Not in
+# AM_CPPFLAGS: swig gets those and doesn't know -isystem.
+SDBX_ISYSTEM = -isystem $(srcdir)/@srcsdbx@

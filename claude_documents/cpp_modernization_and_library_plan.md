@@ -1506,6 +1506,42 @@ in short:
    `DEBUG_CXXFLAGS` already include `-Wextra`, so debug builds show them
    today. As each flag becomes clean, `check_all.sh` stops using the Phase 0
    warning baseline for it.
+   * **Started 2026-11-10.** Measured with every flag above at once
+     (`-fsyntax-only` over `compile_commands.json`, library and tests,
+     geocal's own files): `-Wsuggest-override` 1241, `-Wsign-conversion`
+     1200, `-Wold-style-cast` 716, `-Wunused-parameter` 454 (release
+     build; 1501 was the debug build with the wrappers),
+     `-Wdeprecated-copy-dtor` 202, `-Wshadow` 114, `-Wconversion` and
+     `-Wfloat-conversion` 180, and 6 others. Already clean:
+     `-Wpedantic`, `-Wnon-virtual-dtor`, `-Wduplicated-cond`,
+     `-Wlogical-op`, `-Wformat=2`.
+   * Done: `config/m4/ac_geocal_warnings.m4` (`AC_GEOCAL_WARNINGS`, the
+     skeleton's pattern with `AX_CHECK_COMPILE_FLAG`) sets
+     `GEOCAL_WARN_CXXFLAGS` for `libgeocal` and `geocal_test_all` (not the
+     SWIG wrappers): `-Wall -Wextra -Wno-unused-parameter -Wpedantic
+     -Wnon-virtual-dtor -Wduplicated-cond -Wduplicated-branches
+     -Wlogical-op -Wcast-qual -Wformat=2`; `--enable-werror`;
+     `-Wno-c2y-extensions` for the tests where the compiler has it. libsdbx
+     is `-isystem` now (its 70 warnings are gone). Clean with
+     `--enable-werror` (`build-werror`, 212/212). Getting there found two
+     bugs: copying an `RsmIndirectCovarianceB` left its
+     `RsmBParameterDesc` part default constructed (`-Wextra`), and
+     `SmoothImage` with half size 0 fell through to the 3x3 smoothing
+     (`-Wimplicit-fallthrough`); both fixed with tests. The rest were
+     small: `Printable`'s C-style casts (now `static_cast<const T*>`, which
+     needed `const` on the FFTW classes' `print`), a `const_cast` for
+     GDAL's `RasterIO`, an unused test function, `Dl_info info = {}` in
+     the vendored backtrace, an ambiguous getter/setter call and a
+     no-op ternary in tests, and a gcc `-Warray-bounds` false positive
+     on a constant out-of-range index in a test (`volatile`).
+   * **Decision for the maintainer:** `-Wno-unused-parameter` for now
+     (454 warnings, mostly parameters of virtual functions that an
+     implementation doesn't need), fixing them only in code that changes
+     anyway. The alternative is commenting out the names everywhere.
+   * Next, smallest first: `-Wshadow` (114 in 40 files),
+     `-Wconversion` (180), then `-Wdeprecated-copy-dtor` (with item 9's
+     rule of zero), `-Wsuggest-override` (with item 5's
+     `modernize-use-override`), `-Wold-style-cast`, `-Wsign-conversion`.
 4. Fix the real issues the compile check turned up (§8.2).
    * **Done 2026-11-10:** `MapInfo` has a copy assignment matching its
      copy constructor (deep copy of the parameters), test

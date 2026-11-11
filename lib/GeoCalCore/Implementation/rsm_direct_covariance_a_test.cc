@@ -105,7 +105,7 @@ BOOST_AUTO_TEST_CASE(tre_round_trip)
   blitz::Array<double, 2> cov(10, 10);
   for(int i = 0; i < 10; ++i)
     for(int j = 0; j < 10; ++j)
-      cov(i, j) = (i == j ? 1.0 + i : 0.01 * (i + j + 1) * (i == j ? 1 : 1));
+      cov(i, j) = (i == j ? 1.0 + i : 0.01 * (i + j + 1));
   // Symmetrize
   for(int i = 0; i < 10; ++i)
     for(int j = 0; j < i; ++j)

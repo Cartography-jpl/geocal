@@ -31,7 +31,7 @@ public:
   std::string print_to_string() const
   {
     std::ostringstream os;
-    ((T*)this)->print_wrapper(os);
+    static_cast<const T*>(this)->print_wrapper(os);
     return os.str();
   }
 
@@ -49,7 +49,7 @@ public:
     if(d != "")
       Os << d;
     else
-      ((T*)this)->print(Os);
+      static_cast<const T*>(this)->print(Os);
   }
 
   //-----------------------------------------------------------------------

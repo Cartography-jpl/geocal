@@ -444,7 +444,10 @@ BOOST_AUTO_TEST_CASE(parameters_and_mask)
   mask2 = false, true, false, true, false, true, false, true;
   BOOST_CHECK(blitz::all(cam.parameter_mask() == mask2));
   BOOST_CHECK_THROW(cam.fit_principal_point_line(true, 1), Exception);
-  BOOST_CHECK_THROW(cam.fit_principal_point_sample(1), Exception);
+  // The getter for band 1 (through a const reference: on a non-const
+  // camera, (1) is ambiguous with the setter taking a bool)
+  const QuaternionCamera& ccam = cam;
+  BOOST_CHECK_THROW(ccam.fit_principal_point_sample(1), Exception);
   // Parameter vector
   blitz::Array<double, 1> p = cam.parameter();
   BOOST_REQUIRE_EQUAL(p.rows(), 8);

@@ -527,8 +527,8 @@ protected:
       throw Exception("File is already closed");
     CPLErr status = raster_band_->RasterIO(
         GF_Write, Min_index[1], Min_index[0], Max_index[1] - Min_index[1],
-        Max_index[0] - Min_index[0], (void*)V, Max_index[1] - Min_index[1],
-        Max_index[0] - Min_index[0],
+        Max_index[0] - Min_index[0], const_cast<T*>(V),
+        Max_index[1] - Min_index[1], Max_index[0] - Min_index[0],
         (GDALDataType)GdalType::gdal_data_type<T>(), 0, 0);
     if(status == CE_Failure)
       throw Exception("Read failed for GDAL");

@@ -2,7 +2,7 @@
 #include "phase_correlation_matcher.h"
 #include "geometric_model_image.h"
 #include "quadratic_geometric_model.h"
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "vicar_lite_file.h"
 #include "memory_raster_image.h"
 #include "image_mask_image.h"

@@ -20,6 +20,15 @@ chosen in `configure.ac` (`AFIDS_COMMON([23], [noext])`); the shared
 `config/m4/afids_common.m4` still defaults to C++17 for other projects.
 Systems that need C++17 use the `maintain_1.28` branch.
 
+The installed `geocal_config.h` now defines only GeoCal's own macros
+(`GEOCAL_HAVE_BOOST_SERIALIZATION`, `GEOCAL_VERSION`) and those of the
+rules library (`SWIG_MAPPER_NAMESPACE`, `SWIG_HAVE_BOOST_SERIALIZATION`),
+so code using GeoCal's headers no longer needs to define the last two
+itself. Autoconf's `PACKAGE_*` and `HAVE_*` macros (`HAVE_SPICE`,
+`HAVE_GDAL`, ...) are no longer installed: code that tested them through
+GeoCal's header needs its own configure checks. `geocal_external_config.h`
+still exists and just includes `geocal_config.h`.
+
 Boost 1.84 or newer is required (`configure` used to accept 1.46).
 `configure` warns if Blitz++ wasn't built thread safe (`BZ_THREADSAFE`).
 

@@ -1,9 +1,8 @@
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "vicar_lite_file.h"
 #include <boost/tokenizer.hpp>
 #include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"
-#define SWIG_MAPPER_NAMESPACE GeoCal
 #include "serialize_function.h"
 #include "rsm_nitf.h"
 #include <boost/filesystem.hpp>

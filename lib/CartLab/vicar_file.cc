@@ -1,11 +1,10 @@
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "vicar_file.h"
 #ifdef HAVE_GDAL
 #include "vicar_ogr.h"
 #endif
 #include "geocal_exception.h"
 #include "geocal_serialize_support.h"
-#define SWIG_MAPPER_NAMESPACE GeoCal
 #include "serialize_function.h"
 #include "simple_dem.h"
 #include "rsm_nitf.h"

@@ -1,7 +1,6 @@
 #include "rsm_nitf.h"
 #include "boost_pcall.h"
 #include <boost/lexical_cast.hpp>
-#define SWIG_MAPPER_NAMESPACE GeoCal
 #include "serialize_function.h"
 #include <cstdio>
 using namespace GeoCal;

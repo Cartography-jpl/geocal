@@ -4768,9 +4768,6 @@ SWIGINTERNINLINE PyObject*
 #endif
 
 
-#define SWIG_MAPPER_NAMESPACE GeoCal
-
-
 // See DirectorNotes.md for discussion of this.
 #include "python_ref_ptr_cleanup.h"
 

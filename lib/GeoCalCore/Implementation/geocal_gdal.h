@@ -3,13 +3,6 @@
 #include "tiled_file.h"
 #include "map_info.h"
 #include "geocal_rpc.h"
-// These are defined in the build, and result in a warning when they
-// conflict with the values in gdal_priv. To keep from getting this
-// warning, we just undef them before including the file.
-#undef PACKAGE_NAME
-#undef PACKAGE_STRING
-#undef PACKAGE_TARNAME
-#undef PACKAGE_VERSION
 #include <gdal_priv.h>
 #include <ogr_spatialref.h>
 #include <boost/shared_ptr.hpp>

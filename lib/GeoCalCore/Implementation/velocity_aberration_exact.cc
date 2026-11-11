@@ -1,4 +1,4 @@
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "velocity_aberration_exact.h"
 #include "geocal_serialize_support.h"
 #include "ecr.h"

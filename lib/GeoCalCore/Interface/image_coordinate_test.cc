@@ -1,7 +1,7 @@
 // These inclusions are not generally needed to test serialization,
 // but we have extra tests for this particular class since we used
 // this for developing the serialization code
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 #include <boost/archive/polymorphic_text_iarchive.hpp>
 #include <boost/archive/polymorphic_text_oarchive.hpp>

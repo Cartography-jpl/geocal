@@ -1,4 +1,4 @@
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "geodetic.h"
 #include "ecr.h"
 #include "constant.h"

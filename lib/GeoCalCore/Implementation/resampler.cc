@@ -3,7 +3,7 @@
 #include "geodetic.h"
 #include "vicar_raster_image.h"
 #include "geocal_thread_pool.h"
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "coordinate_converter.h"
 #ifdef HAVE_GDAL
 #include "ogr_coordinate.h"

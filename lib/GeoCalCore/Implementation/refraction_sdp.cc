@@ -1,4 +1,4 @@
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "refraction_sdp.h"
 #include "constant.h"
 #include "ecr.h"

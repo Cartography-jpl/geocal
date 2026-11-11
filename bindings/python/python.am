@@ -41,12 +41,6 @@ geocalinc_HEADERS+= @swigrules@/lib/weak_ptr_serialize_support.h
 libgeocal_la_SOURCES+= @swigrules@/lib/swig_type_mapper_base.cc
 libgeocal_la_SOURCES+= @swigrules@/lib/serialize_function.cc
 libgeocal_la_SOURCES+= @swigrules@/lib/weak_ptr_serialize_support.cc
-libgeocal_la_CPPFLAGS+= -DSWIG_MAPPER_NAMESPACE=GeoCal
-SWIG_CPPFLAGS+= -DSWIG_MAPPER_NAMESPACE=GeoCal
-geocal_test_all_CPPFLAGS+= -DSWIG_MAPPER_NAMESPACE=GeoCal
-if HAVE_BOOST_SERIALIZATION
-libgeocal_la_CPPFLAGS+= -DSWIG_HAVE_BOOST_SERIALIZATION
-SWIG_CPPFLAGS+= -DSWIG_HAVE_BOOST_SERIALIZATION
-geocal_test_all_CPPFLAGS+= -DSWIG_HAVE_BOOST_SERIALIZATION
-endif
+# SWIG_MAPPER_NAMESPACE and SWIG_HAVE_BOOST_SERIALIZATION are defined in
+# geocal_config.h.
 

@@ -1,6 +1,6 @@
 #include "generic_object.h"
 #include "geocal_serialize_support.h"
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 
 using namespace GeoCal;
 

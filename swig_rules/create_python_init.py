@@ -27,9 +27,10 @@ modname = sys.argv[4]
 prototypes = []
 initcmd = []
 end_count = 0
-# Think we always want to include <module>_config.h. We can put more
-# complicated logic here in the future if needed.
-prototypes.append("#include \"%s_config.h\"" % modname)
+# The HAVE_* macros the conditional modules test are in the private
+# <module>_build_config.h (autoheader's output; <module>_config.h is the
+# installed header with only the project's own macros).
+prototypes.append("#include \"%s_build_config.h\"" % modname)
 for i in sys.argv[5:]:
     # Handle stuff we are including conditionally
     if(re.search(r'\AHAVE', i)):

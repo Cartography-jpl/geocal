@@ -665,6 +665,8 @@ WITH_DOCUMENTATION_FALSE
 WITH_DOCUMENTATION_TRUE
 HAVE_BOOST_SERIALIZATION_FALSE
 HAVE_BOOST_SERIALIZATION_TRUE
+GEOCAL_RELEASE_CPPFLAGS
+geocal_no_serialization
 python_editable_mode_default
 WITH_CONDA_INSTALL_SUPPORT_FALSE
 WITH_CONDA_INSTALL_SUPPORT_TRUE
@@ -3456,7 +3458,14 @@ ac_config_files="$ac_config_files lib/GeoCalCore/Support/global_fixture_default.
 
 ac_config_files="$ac_config_files geocal.pc"
 
-ac_config_headers="$ac_config_headers lib/GeoCalCore/Support/geocal_config.h lib/GeoCalCore/Support/geocal_external_config.h"
+# geocal_build_config.h (autoheader) is private to the build;
+# geocal_config.h (from a hand-written template) is installed, with
+# geocal_external_config.h, which just includes it.
+ac_config_headers="$ac_config_headers lib/GeoCalCore/Support/geocal_build_config.h"
+
+ac_config_files="$ac_config_files lib/GeoCalCore/Support/geocal_config.h"
+
+ac_config_files="$ac_config_files lib/GeoCalCore/Support/geocal_external_config.h"
 
 # We have the top directory for GeoCal as a variable. This allows the
 # full AFIDS system to include this in a subdirectory. For this standalone
@@ -30544,7 +30553,20 @@ if test "$with_boost_serialization" = "yes"; then
 
 printf "%s\n" "#define GEOCAL_HAVE_BOOST_SERIALIZATION /**/" >>confdefs.h
 
+    geocal_no_serialization=
+else
+    geocal_no_serialization="// "
 fi
+# Comments out the serialization macros in geocal_config.h.
+
+
+# AC_ENABLE_DEBUG defines BOOST_DISABLE_ASSERTS for a non-debug build in
+# geocal_build_config.h, which not every file includes. Pass it on the
+# command line too, so all of the library is compiled with it.
+if test "x$enable_debug" != "xyes"; then
+   GEOCAL_RELEASE_CPPFLAGS=-DBOOST_DISABLE_ASSERTS=
+fi
+
  if  test "$with_boost_serialization" = "yes" ; then
   HAVE_BOOST_SERIALIZATION_TRUE=
   HAVE_BOOST_SERIALIZATION_FALSE='#'
@@ -31940,8 +31962,9 @@ do
     "script/vicarb") CONFIG_FILES="$CONFIG_FILES script/vicarb" ;;
     "lib/GeoCalCore/Support/global_fixture_default.cc") CONFIG_FILES="$CONFIG_FILES lib/GeoCalCore/Support/global_fixture_default.cc" ;;
     "geocal.pc") CONFIG_FILES="$CONFIG_FILES geocal.pc" ;;
-    "lib/GeoCalCore/Support/geocal_config.h") CONFIG_HEADERS="$CONFIG_HEADERS lib/GeoCalCore/Support/geocal_config.h" ;;
-    "lib/GeoCalCore/Support/geocal_external_config.h") CONFIG_HEADERS="$CONFIG_HEADERS lib/GeoCalCore/Support/geocal_external_config.h" ;;
+    "lib/GeoCalCore/Support/geocal_build_config.h") CONFIG_HEADERS="$CONFIG_HEADERS lib/GeoCalCore/Support/geocal_build_config.h" ;;
+    "lib/GeoCalCore/Support/geocal_config.h") CONFIG_FILES="$CONFIG_FILES lib/GeoCalCore/Support/geocal_config.h" ;;
+    "lib/GeoCalCore/Support/geocal_external_config.h") CONFIG_FILES="$CONFIG_FILES lib/GeoCalCore/Support/geocal_external_config.h" ;;
     "depfiles") CONFIG_COMMANDS="$CONFIG_COMMANDS depfiles" ;;
     "libtool") CONFIG_COMMANDS="$CONFIG_COMMANDS libtool" ;;
     "Makefile") CONFIG_FILES="$CONFIG_FILES Makefile" ;;

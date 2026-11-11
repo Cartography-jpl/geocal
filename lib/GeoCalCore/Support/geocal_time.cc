@@ -1,4 +1,4 @@
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "geocal_time.h"
 #include "geocal_serialize_support.h"
 #ifdef HAVE_SPICE

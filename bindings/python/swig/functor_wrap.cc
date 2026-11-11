@@ -4752,9 +4752,6 @@ SWIG_AsVal_ptrdiff_t (PyObject * obj, ptrdiff_t *val)
 #include <vector>
 
 
-#define SWIG_MAPPER_NAMESPACE GeoCal
-
-
 // See DirectorNotes.md for discussion of this.
 #include "python_ref_ptr_cleanup.h"
 

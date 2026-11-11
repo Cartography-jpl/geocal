@@ -1,5 +1,5 @@
 #include "iterative_morphological_dilation.h"
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include <algorithm>
 #include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"

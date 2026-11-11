@@ -1676,6 +1676,28 @@ in short:
    `BOOST_DISABLE_ASSERTS` on the command line, defined empty (a different
    definition warned in the skeleton). geocal has a second generated header,
    `geocal_external_config.h`; decide where its macros go.
+   * **Done 2026-11-11**, as the skeleton: autoheader writes the private
+     `geocal_build_config.h` (47 `.cc` files include it instead of
+     `geocal_config.h`); `geocal_config.h` is a hand-written template
+     (`AC_CONFIG_FILES`) with `SWIG_MAPPER_NAMESPACE`,
+     `GEOCAL_HAVE_BOOST_SERIALIZATION` and `SWIG_HAVE_BOOST_SERIALIZATION`
+     (commented out by `--without-boost-serialization`) and
+     `GEOCAL_VERSION`. `geocal_external_config.h` stays, and just includes
+     it (downstream code includes it). The `-D` flags in
+     `bindings/python/python.am` and the seven scattered
+     `#define SWIG_MAPPER_NAMESPACE GeoCal` (five C++ files, two `.i`) are
+     gone, and so is the `#undef PACKAGE_*` in `geocal_gdal.h`. The
+     `boost_array.hpp` check went too (always there since Boost 1.64).
+     Release builds get `-DBOOST_DISABLE_ASSERTS=` on the command line
+     (`GEOCAL_RELEASE_CPPFLAGS`).
+     The rules library's `create_python_init.py` included
+     `<module>_config.h` in the generated `swig_wrap.cc` for its `HAVE_*`
+     tests; it now includes `<module>_build_config.h` (found because the
+     C++ tests passed but `import geocal` failed: the conditional GDAL and
+     HDF5 modules were left out). Wrappers regenerated (only the removed
+     define). `--enable-werror`, `make check`, golden-check, the
+     no-serialization build (its `geocal_config.h` has the serialization
+     macros commented out) and the python suite pass.
 9. **Class design idioms** from the skeleton's reviews (R2, F5), mostly through
    item 5's checks: `explicit` constructors; default member initializers;
    rule of zero (no `~X() override = default;` below the first virtual

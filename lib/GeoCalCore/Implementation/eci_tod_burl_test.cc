@@ -4,7 +4,7 @@
 #include "geodetic.h"
 #include "ecr.h"
 #include "wgs84_constant.h"
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "eci.h"
 #include <cmath>
 #include <sstream>

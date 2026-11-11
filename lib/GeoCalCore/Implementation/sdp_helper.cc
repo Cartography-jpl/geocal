@@ -1,4 +1,4 @@
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "sdp_helper.h"
 #include "ground_coordinate.h"
 #include "geocal_exception.h"

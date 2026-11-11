@@ -1,7 +1,6 @@
 #ifndef UNIT_TEST_SUPPORT_H
 #define UNIT_TEST_SUPPORT_H
 #include "global_fixture.h"
-#define SWIG_MAPPER_NAMESPACE GeoCal
 #include "serialize_function.h"
 #include <boost/test/unit_test.hpp>
 #include <boost/test/tools/floating_point_comparison.hpp>

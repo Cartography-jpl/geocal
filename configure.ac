@@ -10,7 +10,12 @@ AC_CONFIG_FILES([script/conda_wrapper.sh])
 AC_CONFIG_FILES([script/setup_afids_env.csh script/setup_afids_env.sh script/vicarb])
 AC_CONFIG_FILES([lib/GeoCalCore/Support/global_fixture_default.cc])
 AC_CONFIG_FILES([geocal.pc])
-AC_CONFIG_HEADERS([lib/GeoCalCore/Support/geocal_config.h lib/GeoCalCore/Support/geocal_external_config.h])
+# geocal_build_config.h (autoheader) is private to the build;
+# geocal_config.h (from a hand-written template) is installed, with
+# geocal_external_config.h, which just includes it.
+AC_CONFIG_HEADERS([lib/GeoCalCore/Support/geocal_build_config.h])
+AC_CONFIG_FILES([lib/GeoCalCore/Support/geocal_config.h])
+AC_CONFIG_FILES([lib/GeoCalCore/Support/geocal_external_config.h])
 # We have the top directory for GeoCal as a variable. This allows the
 # full AFIDS system to include this in a subdirectory. For this standalone
 # build, this is just "." relative to srcdir.
@@ -190,7 +195,20 @@ AC_ARG_WITH([boost-serialization],
               [with_boost_serialization=yes])
 if test "$with_boost_serialization" = "yes"; then
     AC_DEFINE(GEOCAL_HAVE_BOOST_SERIALIZATION,,[Defined if we have boost serialization])
+    geocal_no_serialization=
+else
+    geocal_no_serialization="// "
 fi
+# Comments out the serialization macros in geocal_config.h.
+AC_SUBST([geocal_no_serialization])
+
+# AC_ENABLE_DEBUG defines BOOST_DISABLE_ASSERTS for a non-debug build in
+# geocal_build_config.h, which not every file includes. Pass it on the
+# command line too, so all of the library is compiled with it.
+if test "x$enable_debug" != "xyes"; then
+   GEOCAL_RELEASE_CPPFLAGS=-DBOOST_DISABLE_ASSERTS=
+fi
+AC_SUBST([GEOCAL_RELEASE_CPPFLAGS])
 AM_CONDITIONAL([HAVE_BOOST_SERIALIZATION], [ test "$with_boost_serialization" = "yes" ])
 
 #=================================================================

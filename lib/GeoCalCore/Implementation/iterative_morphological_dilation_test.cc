@@ -1,6 +1,6 @@
 #include "iterative_morphological_dilation.h"
 #include "unit_test_support.h"
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "geocal_exception.h"
 using namespace GeoCal;
 using namespace blitz;

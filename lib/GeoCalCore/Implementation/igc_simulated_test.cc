@@ -1,4 +1,4 @@
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "unit_test_support.h"
 #include "igc_simulated.h"
 #include "vicar_lite_file.h"

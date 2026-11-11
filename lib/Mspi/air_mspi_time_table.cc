@@ -1,4 +1,4 @@
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "air_mspi_time_table.h"
 #include "mspi_config_file.h"
 #include "geocal_serialize_support.h"

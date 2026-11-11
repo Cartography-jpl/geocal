@@ -1,6 +1,6 @@
 #include "spice_kepler_orbit.h"
 #include "geocal_serialize_support.h"
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "spice_helper.h"
 #include "eci.h"
 #ifdef HAVE_SPICE

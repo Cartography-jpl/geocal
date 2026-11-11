@@ -4109,9 +4109,6 @@ namespace swig {
 }
 
 
-#define SWIG_MAPPER_NAMESPACE GeoCal
-
-
 #include "serialize_function.h"
 #include "python_exception.h"
 #include <stdexcept>

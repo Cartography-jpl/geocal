@@ -15,7 +15,6 @@
 #include <csignal>
 #include <ctime>
 #include <pthread.h>
-#define SWIG_MAPPER_NAMESPACE GeoCal
 #include "geocal_exception.h"
 #include "serialize_function.h"
 

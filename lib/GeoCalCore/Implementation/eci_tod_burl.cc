@@ -3,7 +3,7 @@
 #include "wgs84_constant.h"
 #include "geocal_matrix.h"
 #include "geocal_serialize_support.h"
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #ifdef HAVE_CARTO
 extern "C" {
 #include "carto/eos_coords.h"

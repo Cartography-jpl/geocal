@@ -1,5 +1,5 @@
 #include "unit_test_support.h"
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #ifdef HAVE_HDF5
 #include "hdf_orbit.h"
 #endif

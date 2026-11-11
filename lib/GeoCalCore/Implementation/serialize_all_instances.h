@@ -19,7 +19,7 @@
 // (BOOST_CHECK on the original and the read back copy). Entries that need
 // data that might not be present pass an "available" function, the test
 // skips the entry when it returns false.
-#include "geocal_config.h"
+#include "geocal_build_config.h"
 #include "geocal_serialize_support.h"
 #include "unit_test_support.h"
 #include <boost/shared_ptr.hpp>

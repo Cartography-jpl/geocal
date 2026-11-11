@@ -19,7 +19,7 @@ using namespace GeoCal;
 // zvzinit which initializes the PDF parsing only gets called once.
 
 struct VicarFixture : public GlobalFixture {
-  std::string fname, fname2, fname3, fname4, fname5, fname6, fname7, fname8;
+  std::string fname, fname2, fname3, fname4, fname6, fname7, fname8;
   static boost::shared_ptr<VicarArgument> va;
   VicarFixture()
   {
@@ -29,7 +29,6 @@ struct VicarFixture : public GlobalFixture {
     fname2 = test_data_dir() + "rpc.ntf";
     fname3 = "test_out/vicar_write.img";
     fname4 = "test_out/vicar_write2.img";
-    fname5 = "test_data/vicar_copy.img";
     fname6 = "test_out/vicar_write3.img";
     fname7 = "test_out/vicar_write4.img";
     fname8 = "test_out/vicar_write5.img";
@@ -39,8 +38,11 @@ struct VicarFixture : public GlobalFixture {
     std::string t = "INP=" + fname + "," + fname;
     std::string t2 = "OUT=" + fname3;
     std::string str = "STR=test1";
+    // VICAR reads the program's PDF file, <argv[0]>.pdf. Use the one in
+    // the source tree, since each test case runs in its own directory.
+    std::string prog = test_data_dir() + "../lib/dummy";
     char* argv[9];
-    argv[0] = const_cast<char*>("dummy");
+    argv[0] = const_cast<char*>(prog.c_str());
     argv[1] = const_cast<char*>(t.c_str());
     argv[2] = const_cast<char*>(t2.c_str());
     argv[3] = const_cast<char*>("STR=test1");

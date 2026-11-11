@@ -111,8 +111,35 @@ geocal_test_all_CPPFLAGS+= $(VICAR_RTL_CFLAGS)
 geocal_test_all_CPPFLAGS+= $(BOOST_CPPFLAGS) $(SPICE_CFLAGS) 
 geocal_test_all_CPPFLAGS+= $(FFTW_CFLAGS)
 geocal_test_all_CPPFLAGS+= $(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(GDAL_CFLAGS) $(HDF5_CFLAGS)
-TESTS+= @libgeocal@/test_all.sh
-EXTRA_DIST+= @libgeocal@/test_all.sh
+# make check runs each top-level Boost test suite as its own TESTS entry
+# (the list is lib/test_suites.am), so make -jN check runs them in
+# parallel, with a log per suite (cxx_test/<suite>.log), make recheck, and
+# make check TESTS=cxx_test/<suite>.cxxtest. Each test case runs in its own
+# directory, test_runs/<suite>/<case>/ (GlobalFixture). The
+# cxx_test/<suite>.cxxtest files are empty stamps the harness needs; the
+# runner takes the suite from the name. check_test_suites.sh fails if
+# lib/test_suites.am is out of date (make update-test-suites).
+# lib/test_all.sh (make geocal-check) runs the whole program at once.
+TEST_EXTENSIONS = .cxxtest
+CXXTEST_LOG_COMPILER = $(SHELL) $(srcdir)/@libgeocal@/run_test_suite.sh
+TESTS+= @libgeocal@/check_test_suites.sh
+TESTS+= $(GEOCAL_CXX_TESTS)
+EXTRA_DIST+= @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh
+EXTRA_DIST+= @libgeocal@/check_test_suites.sh @libgeocal@/test_suites.am
+EXTRA_DIST+= script/test_suites.py
+export GEOCAL_TEST_DISABLED PYTHON
+
+cxx_test/%.cxxtest:
+	@$(MKDIR_P) cxx_test
+	@touch $@
+# Otherwise make deletes them as intermediate files after the run
+.PRECIOUS: cxx_test/%.cxxtest
+
+update-test-suites: geocal_test_all
+	$(PYTHON) $(srcdir)/script/test_suites.py write --program ./geocal_test_all \
+	  --am $(srcdir)/@libgeocal@/test_suites.am
+
+.PHONY: update-test-suites
 # Variables used in testing
 export abs_top_srcdir 
 # run_test=<exp> runs a subset of the C++ tests. Empty runs them all,
@@ -155,35 +182,35 @@ golden-update: geocal_test_all
 geocal-check: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) geocal-check-am
 
+# Runs the suites in parallel like make check, or with run_test, valgrind,
+# gdb or log_test set, the whole program at once through test_all.sh.
 geocal-check-am: geocal_test_all
 	@echo "====================================================="
 	@echo "This just builds and runs the geocal unit tests (useful"
 	@echo "during development). It does not build the executables"
 	@echo "and run the GeoCal unit tests, 'make check' for that."
 	@echo "====================================================="
-	$(SANITIZER_CXX_ENV) $(srcdir)/$(libgeocal)/test_all.sh
+	@if test -n "$(run_test)$(valgrind)$(gdb)$(log_test)"; then \
+	  echo "$(SANITIZER_CXX_ENV) $(srcdir)/$(libgeocal)/test_all.sh"; \
+	  $(SANITIZER_CXX_ENV) $(srcdir)/$(libgeocal)/test_all.sh; \
+	else \
+	  $(MAKE) $(AM_MAKEFLAGS) check-TESTS \
+	    TESTS='$(GEOCAL_CXX_TESTS) $(libgeocal)/check_test_suites.sh'; \
+	fi
 
 #=================================================================
-# This is needed by unit tests that work with VICAR files. VICAR
-# wants to find a PDF file.
+# The C++ tests run each test case in test_runs/<suite>/<case>/
+# (GlobalFixture); the VICAR tests read the PDF file lib/dummy.pdf from
+# the source tree.
 
-BUILT_SOURCES += dummy.pdf test_out/vicar_copy.img 
-MOSTLYCLEANFILES = dummy.pdf test_out/vicar_copy.img 
+MOSTLYCLEANFILES =
 
 EXTRA_DIST+= @libgeocal@/dummy.pdf
-
-dummy.pdf : @libgeocal@/dummy.pdf
-	cp $^ dummy.pdf
-
-test_out/vicar_copy.img : @geocalunittestdata@/vicar.img
-	mkdir -p test_out
-	cp $^ $@
-	chmod +w $@ 
 
 CLEAN_HOOK+= clean_unit_test
 
 clean_unit_test:
-	-rm -rf test_out
+	-rm -rf test_out test_runs cxx_test
 	-rm -rf pytest_tmp
 
 if WITH_DOCUMENTATION

@@ -17,7 +17,3 @@ compile_commands.json
 # directory, but a pytest --cov run by hand writes it here)
 .coverage
 .coverage.*
-# coverage.py data (script/coverage.sh writes it to the build's coverage
-# directory, but a pytest --cov run by hand writes it here)
-.coverage
-.coverage.*

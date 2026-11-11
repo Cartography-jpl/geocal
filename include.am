@@ -12,6 +12,7 @@ include geocal.am
 include thirdparty/libsdbx/sdbx.am
 include swig_rules/swig_rules.am
 include lib/lib.am
+include lib/test_suites.am
 include bin/bin.am
 include lib/GeoCalCore/geocal_core.am
 include lib/GeoCalCore/Support/support.am

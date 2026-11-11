@@ -190,6 +190,7 @@ BOOST_AUTO_TEST_CASE(bad_config)
   BOOST_CHECK_THROW(MspiParaxialTransform("test_out/paraxial_bad2.config"),
                     Exception);
   // Coefficient with the wrong length
+  write_paraxial_config("test_out/paraxial1.config");
   {
     std::ifstream in("test_out/paraxial1.config");
     std::stringstream ss;

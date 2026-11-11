@@ -64,10 +64,22 @@ about 20 minutes at `-O0`. See `claude_documents/test_expansion_plan.md` (Phase 
 
 **C++ tests** (Boost Test framework):
 ```bash
-./lib/test_all --run_test=image_coordinate              # Run a suite
-./lib/test_all --run_test=image_coordinate/basic_test   # Run single test
-./libtool --mode=execute gdb lib/test_all               # Debug with gdb
+make -j 20 check                                   # Each suite is its own TESTS entry, run in parallel
+make check TESTS=cxx_test/image_coordinate.cxxtest # Run one suite through the harness
+make recheck                                       # Rerun only the suites that failed
+./geocal_test_all --run_test=image_coordinate              # Run a suite directly
+./geocal_test_all --run_test=image_coordinate/basic_test   # Run single test
+gdb ./geocal_test_all                                      # Debug (it's linked -no-install, not a libtool wrapper)
 ```
+
+- The harness writes a log per suite, `cxx_test/<suite>.log`, plus `test-suite.log`.
+- Each test case runs in its own directory, `test_runs/<suite>/<case>/` in the build directory, which `GlobalFixture`
+  empties first and keeps afterwards (look there for a failed test's files). Tests write to relative `test_out/...`
+  paths there, and must not read files another test case wrote: write them in the test case itself.
+- The suite list is generated and committed, `lib/test_suites.am`. After adding a test suite, run
+  `make update-test-suites` (about a minute; `make check` fails until you do).
+- `make geocal-check` builds and runs only the C++ tests, the same way; with `run_test=...` (or `valgrind`, `gdb`,
+  `log_test`) set it runs the whole program through `lib/test_all.sh` instead.
 
 **Python tests** (pytest):
 ```bash
@@ -229,7 +241,7 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 - Gentoo Linux, AMD Ryzen 5 3600X: 12 threads, so use `-j 12` rather than `-j 20`.
 - Source: `/data2/smythdata/geocal-repo` (`/home/smyth/geocal-repo` is a symlink to it).
 - Build directory and pixi env: `/data2/smythdata/geocal-build/build-pixi`, created with `env/Makefile` (default `ENV_DIR`). The install prefix is the pixi env itself (`$CONDA_PREFIX`), configured with `--enable-maintainer-mode --enable-python-editable-mode` (see `../build_pixi.sh` in the build directory). Work inside `pixi shell` from that directory.
-- C++ tests: `./geocal_test_all` in the build directory (about 40s). Python tests: `cd python; pytest -n 10 tests`.
+- C++ tests: `make -j 12 check` in the build directory (about 20 s; `./geocal_test_all` alone, serially, about 55 s). Python tests: `cd python; pytest -n 10 tests`.
 - All dependencies come from the pixi env, including AFIDS/`vicarb`, the GDAL VICAR plugin and `SPICEDATA`.
 - Not installed (expected skips): MSP, ISIS, Mars SPICE kernels, `/raid` and other JPL test data.
 - The git remote is `github.com:Cartography-jpl/geocal` (public GitHub), not github.jpl.nasa.gov. `gh` is installed at the system level (`/usr/bin/gh`), not in the pixi env.
@@ -311,7 +323,9 @@ BOOST_AUTO_TEST_SUITE_END()
 
 ### Current Test Organization
 
-All tests are currently built into a single executable (`geocal_test_all`) that runs all test cases. For approaches to parallelize test execution, see `claude_documents/parallel_test_execution_plan.md`.
+All tests are built into a single executable (`geocal_test_all`). `make check` runs each top-level suite in its own
+process through automake's parallel harness (`lib/run_test_suite.sh`, one BLAS/OpenMP thread each); see "Running
+Single Tests" above and Phase 0 step 7 of `claude_documents/cpp_modernization_and_library_plan.md`.
 
 ### Debugging Common Test Issues
 

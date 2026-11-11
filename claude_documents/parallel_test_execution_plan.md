@@ -5,7 +5,7 @@
 **Status:** Explored 2026-10-19 and rejected (see Outcome below). **Reopened 2026-11-10:** the tests now take
 ~93 s and run mostly serially, so parallel runs give 4-8x; the plan is in
 `cpp_modernization_and_library_plan.md`, Phase 0 step 7 (automake's harness, one entry per suite, each suite and
-test case in its own directory).
+test case in its own directory). **Done 2026-11-10**, see step 7 there.
 
 > **Outcome (2026-10-19): explored, not adopted.** We prototyped a variant of
 > Approach 1 that listed the top-level Boost suites at run time

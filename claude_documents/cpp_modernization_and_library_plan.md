@@ -1127,6 +1127,48 @@ in short:
 7. **Parallel C++ tests, each test isolated in its own directory**
    (reevaluated 2026-11-10 at the maintainer's request; was optional,
    `parallel_test_execution_plan.md` has the October analysis).
+   * **Done 2026-11-10 (frenchpeas).** As planned below, with these
+     details:
+     * `make check` has 211 `TESTS` entries: `cxx_test/<suite>.cxxtest`
+       for the 210 suites (`lib/test_suites.am`, run by
+       `lib/run_test_suite.sh`) and `lib/check_test_suites.sh`, which fails
+       if the list is out of date. `lib/test_all.sh` is no longer in
+       `TESTS`. `script/test_suites.py write` (`make update-test-suites`)
+       times each suite once (~1 min) and writes the list longest first, so
+       the long suites start first; `--no-time` keeps the order and puts new
+       suites first. `.PRECIOUS` keeps make from deleting the stamp files.
+     * **Disabled test cases:** naming a suite in `--run_test` also runs
+       its test cases marked `disabled()` (checked:
+       `rsm_multi_section/fit_by_section_from_data` ran). So the list also
+       has `GEOCAL_TEST_DISABLED`, and the runner adds
+       `--run_test=!<suite>/<case>` for each.
+     * **Isolation is per test case only.** `GlobalFixture` changes into
+       `test_runs/<suite>/<case>/` (emptied first, kept afterwards, with an
+       empty `test_out/`), so the runner needs no per suite directory; all
+       processes run in the build directory. A `GlobalFixture` made inside a
+       test case that already has its directory (e.g.
+       `serialize_test_data_dir()`) does nothing, and so does one made
+       outside a test case. `GEOCAL_TEST_RUN_DIR` moves the top directory.
+       Only `orbit_quaternion_list_offset` doesn't use `GlobalFixture`, and
+       writes no files.
+     * **What isolation found:** four test cases read files another test
+       case wrote (`gdal_raster_image/map_info_round_trip`, `rpc_round_trip`
+       and `print_and_serialize_files`; `mspi_paraxial_transform/bad_config`).
+       They write their own now. The VICAR fixture's `argv[0]` is
+       `<srcdir>/lib/dummy`, so VICAR reads the source tree's `dummy.pdf`;
+       the build no longer copies `dummy.pdf` or makes
+       `test_out/vicar_copy.img` (unused since Phase T). The whole program
+       passes in `--random` order.
+     * **`make geocal-check`** runs the same harness (only the C++ entries),
+       or `test_all.sh` when `run_test`, `valgrind`, `gdb` or `log_test` is
+       set. `check_all.sh` and `ci_local.sh` already passed `-j` to it and to
+       `make check`.
+     * **Measured (frenchpeas):** the whole program serially 55 s;
+       `make check-TESTS` 15 s at `-j12`; `make -j12 check` 20 s, `-j6`
+       22 s (`make check` also spends ~4 s checking that `all` is up to
+       date). Process startup is about half of the 104 s CPU time, so
+       grouping small suites would cut CPU, not wall time; the long pole is
+       `rsm_multi_section` (7.6 s alone).
    * **Why reopen it.** In October `make check` took ~41 s and process
      parallelism gave 2x (22 s), not worth a script. Phase T took the tests
      from 559 to 1,278 cases and `geocal_test_all` to ~93 s (frenchpeas),

@@ -8,6 +8,45 @@
 #include <fstream>
 using namespace GeoCal;
 
+// Each test case runs in its own directory (GlobalFixture), so a test
+// case that reads a file writes it first, with these.
+
+// A small byte image with no map info or RPC.
+static void write_plain_file(const std::string& fname)
+{
+  GdalRasterImage out(fname, "GTiff", 20, 30, 1, GdalRasterImage::Byte);
+  for(int i = 0; i < 20; ++i)
+    for(int j = 0; j < 30; ++j)
+      out.write(i, j, (i + j) % 256);
+}
+
+// The image map_info_round_trip writes: 20 x 25, value i * 0.5 + j, with
+// map info.
+static void write_map_info_file(const std::string& fname)
+{
+  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75, 36.0,
+             25, 20);
+  GdalRasterImage out(fname, "GTiff", mi, 1, GdalRasterImage::Float32);
+  for(int i = 0; i < 20; ++i)
+    for(int j = 0; j < 25; ++j)
+      out.write(i, j, (double)(i * 0.5 + j));
+}
+
+// The image multi_band_round_trip writes: 12 x 14, 3 bands, band 1 is
+// i * 100 + j, band 2 its negative, band 3 is 7.
+static void write_three_band_file(const std::string& fname)
+{
+  GdalRasterImage b1(fname, "GTiff", 12, 14, 3, GdalRasterImage::Int16);
+  GdalRasterImage b2(b1.data_set(), 2);
+  GdalRasterImage b3(b1.data_set(), 3);
+  for(int i = 0; i < 12; ++i)
+    for(int j = 0; j < 14; ++j) {
+      b1.write(i, j, i * 100 + j);
+      b2.write(i, j, -(i * 100 + j));
+      b3.write(i, j, 7);
+    }
+}
+
 BOOST_FIXTURE_TEST_SUITE(gdal_raster_image, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic_test)
@@ -339,7 +378,8 @@ BOOST_AUTO_TEST_CASE(map_info_round_trip)
                   36.0, 25, 21);
   BOOST_CHECK_THROW(out2.set_map_info(mi_bad2), Exception);
   // No map info: reading it is an error
-  GdalRasterImage nomap("test_out/gdal_dt_1.tif");
+  write_plain_file("test_out/gdal_plain.tif");
+  GdalRasterImage nomap("test_out/gdal_plain.tif");
   BOOST_CHECK(!nomap.has_map_info());
   BOOST_CHECK_THROW(nomap.gdal_data_base().map_info(), Exception);
   BOOST_CHECK_THROW(nomap.gdal_data_base().linear_unit_name(), Exception);
@@ -426,7 +466,8 @@ BOOST_FIXTURE_TEST_CASE(rpc_round_trip, RpcFixture)
   GdalRasterImage inm("test_out/gdal_rpc_mars.tif");
   BOOST_CHECK_EQUAL(inm.rpc().naif_code(), 499);
   // No RPC in a file without one
-  GdalRasterImage nor("test_out/gdal_dt_1.tif");
+  write_plain_file("test_out/gdal_plain.tif");
+  GdalRasterImage nor("test_out/gdal_plain.tif");
   BOOST_CHECK(!nor.has_rpc());
   BOOST_CHECK_THROW(nor.rpc(), MetadataMissing);
   // The file name of the RPC is also written as NITF corners
@@ -783,8 +824,15 @@ BOOST_AUTO_TEST_CASE(block_read_after_unflushed_write,
   BOOST_CHECK_EQUAL(img.read(0, 0, 12, 16)(3, 4), 99);
 }
 
-BOOST_AUTO_TEST_CASE(print_and_serialize_files)
+BOOST_FIXTURE_TEST_CASE(print_and_serialize_files, RpcFixture)
 {
+  write_map_info_file("test_out/gdal_mapinfo.tif");
+  {
+    GdalRasterImage out("test_out/gdal_rpc_rt.tif", "GTiff", 10, 11, 1,
+                        GdalRasterImage::Byte);
+    out.set_rpc(rpc);
+  }
+  write_three_band_file("test_out/gdal_3band.tif");
   GdalRasterImage in("test_out/gdal_mapinfo.tif");
   std::string s = in.print_to_string();
   BOOST_CHECK(s.find("GDAL Raster Image:") != std::string::npos);

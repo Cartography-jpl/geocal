@@ -40,7 +40,10 @@ void RsmBase::load([[maybe_unused]] Archive& ar, const unsigned int version)
 GEOCAL_IMPLEMENT(RsmBase);
 #endif
 
-static boost::format f("%|1$-80s|%|2$-40s|");
+static boost::format f_format()
+{
+  return boost::format("%|1$-80s|%|2$-40s|");
+}
 
 //-----------------------------------------------------------------------
 /// Write the part of the TRE string for the image identification and
@@ -49,7 +52,8 @@ static boost::format f("%|1$-80s|%|2$-40s|");
 
 std::string RsmBase::base_tre_string() const
 {
-  return str_check_size(f % image_identifier_ % rsm_support_data_edition_, 120);
+  return str_check_size(
+      f_format() % image_identifier_ % rsm_support_data_edition_, 120);
 }
 
 void RsmBase::base_read_tre_string(std::istream& In)

@@ -511,10 +511,19 @@ void RsmRationalPolynomial::print(std::ostream& Os) const
      << "  Nsecond pass fit: " << nsecond_pass_fit_ << "\n";
 }
 
-static boost::format secformat("%|1$03d|%|2$03d|");
-static boost::format
-    scaleformat("%|1$+21.14E|%|2$+21.14E|%|3$+21.14E|%|4$+21.14E|%|5$+21.14E|");
-static boost::format numformat("%|1$+21.14E|");
+static boost::format secformat()
+{
+  return boost::format("%|1$03d|%|2$03d|");
+}
+static boost::format scaleformat()
+{
+  return boost::format(
+      "%|1$+21.14E|%|2$+21.14E|%|3$+21.14E|%|4$+21.14E|%|5$+21.14E|");
+}
+static boost::format numformat()
+{
+  return boost::format("%|1$+21.14E|");
+}
 
 //-----------------------------------------------------------------------
 /// Write to TRE string.
@@ -532,14 +541,14 @@ static boost::format numformat("%|1$+21.14E|");
 std::string RsmRationalPolynomial::tre_string() const
 {
   std::string res = base_tre_string();
-  res += str_check_size(secformat % row_section_number_ % col_section_number_,
+  res += str_check_size(secformat() % row_section_number_ % col_section_number_,
                         3 + 3);
-  res += write_optional(numformat, line_fit_error_, 21);
-  res += write_optional(numformat, sample_fit_error_, 21);
-  res += str_check_size(scaleformat % line_offset_ % sample_offset_ %
+  res += write_optional(numformat(), line_fit_error_, 21);
+  res += write_optional(numformat(), sample_fit_error_, 21);
+  res += str_check_size(scaleformat() % line_offset_ % sample_offset_ %
                             x_offset_ % y_offset_ % z_offset_,
                         5 * 21);
-  res += str_check_size(scaleformat % line_scale_ % sample_scale_ % x_scale_ %
+  res += str_check_size(scaleformat() % line_scale_ % sample_scale_ % x_scale_ %
                             y_scale_ % z_scale_,
                         5 * 21);
   res += line_num_.tre_string();

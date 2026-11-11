@@ -1666,9 +1666,17 @@ in short:
      a `.tmp` file and copies it only when it changed.
      **`bugprone-integer-division` stays off:** all 68 are the intended
      center pixel (`number_line() / 2` to an `ImageCoordinate`).
+     *`throwing-static-initialization` reviewed 2026-11-11, stays off:*
+     60 of its 71 were file-level `static boost::format` objects in the
+     RSM TRE and orbit DES writers, which formatting modifies, so writing
+     from two threads raced (a new test, `rsm_id/tre_string_concurrent`,
+     failed every time). They are functions returning a new format now.
+     The rest are deliberate globals that only throw on out of memory
+     (the toolkit interfaces, `Rpc::default_coordinate_converter`, the
+     `ThreadPool`, `Time`'s valid range, test strings), some of them
+     public static members.
      Still excluded, to do: `narrowing-conversions` (168, the
-     `-Wconversion` sites, deferred with them), `throwing-static-initialization`
-     (71), `unchecked-string-to-number-conversion` (55),
+     `-Wconversion` sites, deferred with them), `unchecked-string-to-number-conversion` (55),
      `implicit-widening-of-multiplication-result` (34), `float-loop-counter`
      (28; `RsmPolynomial`'s fit grid can lose its last row to rounding),
      `std-namespace-modification` (26, the `AutoDerivative` math overloads

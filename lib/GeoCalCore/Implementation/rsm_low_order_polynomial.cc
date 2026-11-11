@@ -201,7 +201,10 @@ void RsmLowOrderPolynomial::fit(const ImageGroundConnection& Igc,
   fit_data(line, sample, x, y, z);
 }
 
-static boost::format coeffformat("%|1$+21.14E|");
+static boost::format coeffformat()
+{
+  return boost::format("%|1$+21.14E|");
+}
 
 //-----------------------------------------------------------------------
 /// Write out the polynomial data as a TRE string. Note that you don't
@@ -218,9 +221,9 @@ std::string RsmLowOrderPolynomial::tre_string() const
 {
   std::string res = "";
   for(double i : pline)
-    res += str_check_size(coeffformat % i, 21);
+    res += str_check_size(coeffformat() % i, 21);
   for(double i : psamp)
-    res += str_check_size(coeffformat % i, 21);
+    res += str_check_size(coeffformat() % i, 21);
   return res;
 }
 

@@ -45,15 +45,27 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameterB);
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-static boost::format numint("%|1$02d|");
-static boost::format numint_missing("%|1$2s|");
-static boost::format num("%|1$+21.14E|");
-static boost::format numpow("%|1$1d|%|2$1d|%|3$1d|");
+static boost::format numint()
+{
+  return boost::format("%|1$02d|");
+}
+static boost::format numint_missing()
+{
+  return boost::format("%|1$2s|");
+}
+static boost::format num_format()
+{
+  return boost::format("%|1$+21.14E|");
+}
+static boost::format numpow()
+{
+  return boost::format("%|1$1d|%|2$1d|%|3$1d|");
+}
 
 std::string RsmBParameterDesc::rsm_b_parm_tre_string() const
 {
   std::string res;
-  res += str_check_size(numint % number_parameter(), 2);
+  res += str_check_size(numint() % number_parameter(), 2);
   std::string aptype = (has_ground_coordinate_parameter() ? "G" : "I");
   res += aptype;
   const LocalRcConverter* gconv =
@@ -62,27 +74,28 @@ std::string RsmBParameterDesc::rsm_b_parm_tre_string() const
     throw Exception("We don't currently support LOCTYP of N");
   res += "R";
   for(int i = 0; i < 3; ++i)
-    res += str_check_size(num % normalization_scale_(i), 21);
+    res += str_check_size(num_format() % normalization_scale_(i), 21);
   for(int i = 0; i < 3; ++i)
-    res += str_check_size(num % normalization_offset_(i), 21);
+    res += str_check_size(num_format() % normalization_offset_(i), 21);
   for(int i = 0; i < 3; ++i)
-    res += str_check_size(num % gconv->parameter()->cf_offset[i], 21);
+    res += str_check_size(num_format() % gconv->parameter()->cf_offset[i], 21);
   // This is column major order
   for(int j = 0; j < 3; ++j)
     for(auto& i : gconv->parameter()->cf_to_rc)
-      res += str_check_size(num % i[j], 21);
+      res += str_check_size(num_format() % i[j], 21);
   std::string apbase = (using_basis() ? "Y" : "N");
   res += apbase;
   if(!has_ground_coordinate_parameter()) {
-    res += str_check_size(numint % (row_power_.rows() + col_power_.rows()), 2);
-    res += str_check_size(numint % row_power_.rows(), 2);
+    res +=
+        str_check_size(numint() % (row_power_.rows() + col_power_.rows()), 2);
+    res += str_check_size(numint() % row_power_.rows(), 2);
     for(int i = 0; i < row_power_.rows(); ++i)
       res += str_check_size(
-          numpow % row_power_(i, 0) % row_power_(i, 1) % row_power_(i, 2), 3);
-    res += str_check_size(numint % col_power_.rows(), 2);
+          numpow() % row_power_(i, 0) % row_power_(i, 1) % row_power_(i, 2), 3);
+    res += str_check_size(numint() % col_power_.rows(), 2);
     for(int i = 0; i < col_power_.rows(); ++i)
       res += str_check_size(
-          numpow % col_power_(i, 0) % col_power_(i, 1) % col_power_(i, 2), 3);
+          numpow() % col_power_(i, 0) % col_power_(i, 1) % col_power_(i, 2), 3);
   } else {
     // TODO Fill this in
   }
@@ -145,7 +158,7 @@ std::string RsmAdjustableParameterB::tre_string() const
   std::string res = base_tre_string();
   res += rsm_b_parm_tre_string();
   for(int i = 0; i < parameter_.rows(); ++i)
-    res += str_check_size(num % parameter_.value()(i), 21);
+    res += str_check_size(num_format() % parameter_.value()(i), 21);
   return res;
 }
 

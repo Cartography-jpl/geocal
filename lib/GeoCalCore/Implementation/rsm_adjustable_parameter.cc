@@ -33,10 +33,22 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameter);
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-static boost::format f("%|1$-80s|%|2$-40s|%|3$-40s|");
-static boost::format numint("%|1$02d|");
-static boost::format numint_missing("%|1$2s|");
-static boost::format num("%|1$+21.14E|");
+static boost::format f_format()
+{
+  return boost::format("%|1$-80s|%|2$-40s|%|3$-40s|");
+}
+static boost::format numint()
+{
+  return boost::format("%|1$02d|");
+}
+static boost::format numint_missing()
+{
+  return boost::format("%|1$2s|");
+}
+static boost::format num_format()
+{
+  return boost::format("%|1$+21.14E|");
+}
 
 //-----------------------------------------------------------------------
 /// Write the part of the TRE string for the image identification,
@@ -45,8 +57,8 @@ static boost::format num("%|1$+21.14E|");
 
 std::string RsmAdjustableParameter::base_tre_string() const
 {
-  return str_check_size(f % image_identifier_ % rsm_support_data_edition_ %
-                            triangulation_id_,
+  return str_check_size(f_format() % image_identifier_ %
+                            rsm_support_data_edition_ % triangulation_id_,
                         80 + 40 + 40);
 }
 

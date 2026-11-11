@@ -160,7 +160,7 @@ inline void check_end_of_stream(std::istream& in)
 }
 
 template<class T>
-inline std::string write_optional(boost::format& F, const boost::optional<T>& V,
+inline std::string write_optional(boost::format F, const boost::optional<T>& V,
                                   int Str_length)
 {
   if(V)

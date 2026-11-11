@@ -260,6 +260,10 @@ replaced it long ago.
   printed to stderr instead of ending the program. Call `close()` first to
   get them as exceptions. `GdalRasterImage.save_to_erdas` now raises an
   error if writing the file fails (this used to end the program).
+- Writing RSM TREs (`tre_string` of the `Rsm*` classes) or an orbit DES
+  from more than one thread at a time could garble the output or throw:
+  the writers shared static `boost::format` objects, which formatting
+  changes. Each write now uses its own.
 - `QuaternionOrbitData.interpolate` with a `TimeWithDerivative` (used for
   derivatives with respect to time) gave an inertial position whose z
   component was the Earth-fixed one.

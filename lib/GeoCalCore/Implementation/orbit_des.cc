@@ -383,13 +383,30 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
   return resq;
 }
 
-static boost::format frontpart("%|1$01d|%|2$01d|");
-static boost::format largangeorder("%|1$01d|");
-static boost::format
-    nextpart("%|1$01d|%|2$01d|%|3$013.9f|%|4$8s|%|5$16s|%|6$05d|");
-static boost::format numformat("%|1$+012.2f|");
-static boost::format attnumformat("%|1$+18.15f|");
-static boost::format resformat("%|1$09d|");
+static boost::format frontpart()
+{
+  return boost::format("%|1$01d|%|2$01d|");
+}
+static boost::format largangeorder()
+{
+  return boost::format("%|1$01d|");
+}
+static boost::format nextpart()
+{
+  return boost::format("%|1$01d|%|2$01d|%|3$013.9f|%|4$8s|%|5$16s|%|6$05d|");
+}
+static boost::format numformat()
+{
+  return boost::format("%|1$+012.2f|");
+}
+static boost::format attnumformat()
+{
+  return boost::format("%|1$+18.15f|");
+}
+static boost::format resformat()
+{
+  return boost::format("%|1$09d|");
+}
 
 //-----------------------------------------------------------------------
 /// Return min_time split into the component pieces the DES requires.
@@ -420,21 +437,21 @@ void PosCsephb::min_time_split(std::string& d_mtime, std::string& t_mtime) const
 
 void PosCsephb::des_write(std::ostream& Os) const
 {
-  Os << str_check_size(frontpart % e_quality_ % itype_, 2);
+  Os << str_check_size(frontpart() % e_quality_ % itype_, 2);
   if(itype_ == LAGRANGE)
-    Os << str_check_size(largangeorder % lagrange_order_, 1);
+    Os << str_check_size(largangeorder() % lagrange_order_, 1);
   // Indicate 1 for ECF, 0 for ECI
   int coor_frame = (is_cf_ ? 1 : 0);
   std::string d_mtime, t_mtime;
   min_time_split(d_mtime, t_mtime);
-  Os << str_check_size(nextpart % e_source_ % coor_frame % tstep_ % d_mtime %
+  Os << str_check_size(nextpart() % e_source_ % coor_frame % tstep_ % d_mtime %
                            t_mtime % pos.rows(),
                        1 + 1 + 13 + 8 + 16 + 5);
   for(int i = 0; i < pos.rows(); ++i)
-    Os << str_check_size(numformat % pos(i, 0), 12)
-       << str_check_size(numformat % pos(i, 1), 12)
-       << str_check_size(numformat % pos(i, 2), 12);
-  Os << str_check_size(resformat % 0, 9);
+    Os << str_check_size(numformat() % pos(i, 0), 12)
+       << str_check_size(numformat() % pos(i, 1), 12)
+       << str_check_size(numformat() % pos(i, 2), 12);
+  Os << str_check_size(resformat() % 0, 9);
 }
 
 //-----------------------------------------------------------------------
@@ -616,22 +633,22 @@ void AttCsattb::min_time_split(std::string& d_mtime, std::string& t_mtime) const
 
 void AttCsattb::des_write(std::ostream& Os) const
 {
-  Os << str_check_size(frontpart % a_quality_ % itype_, 2);
+  Os << str_check_size(frontpart() % a_quality_ % itype_, 2);
   if(itype_ == LAGRANGE)
-    Os << str_check_size(largangeorder % lagrange_order_, 1);
+    Os << str_check_size(largangeorder() % lagrange_order_, 1);
   // Indicate 1 for ECF, 0 for ECI
   int coor_frame = (is_cf_ ? 1 : 0);
   std::string d_mtime, t_mtime;
   min_time_split(d_mtime, t_mtime);
-  Os << str_check_size(nextpart % a_source_ % coor_frame % tstep_ % d_mtime %
+  Os << str_check_size(nextpart() % a_source_ % coor_frame % tstep_ % d_mtime %
                            t_mtime % att.rows(),
                        1 + 1 + 13 + 8 + 16 + 5);
   for(int i = 0; i < att.rows(); ++i)
-    Os << str_check_size(attnumformat % att(i, 0), 18)
-       << str_check_size(attnumformat % att(i, 1), 18)
-       << str_check_size(attnumformat % att(i, 2), 18)
-       << str_check_size(attnumformat % att(i, 3), 18);
-  Os << str_check_size(resformat % 0, 9);
+    Os << str_check_size(attnumformat() % att(i, 0), 18)
+       << str_check_size(attnumformat() % att(i, 1), 18)
+       << str_check_size(attnumformat() % att(i, 2), 18)
+       << str_check_size(attnumformat() % att(i, 3), 18);
+  Os << str_check_size(resformat() % 0, 9);
 }
 
 //-----------------------------------------------------------------------

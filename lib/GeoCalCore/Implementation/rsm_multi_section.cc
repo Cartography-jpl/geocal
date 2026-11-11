@@ -476,8 +476,10 @@ RsmMultiSection::section_xyz(double X, double Y, double Z) const
   return section_ls(ic.line, ic.sample);
 }
 
-static boost::format
-    secformat("%|1$03d|%|2$03d|%|3$03d|%|4$+21.14E|%|5$+21.14E|");
+static boost::format secformat()
+{
+  return boost::format("%|1$03d|%|2$03d|%|3$03d|%|4$+21.14E|%|5$+21.14E|");
+}
 
 //-----------------------------------------------------------------------
 /// Write to TRE string.
@@ -499,7 +501,7 @@ std::string RsmMultiSection::tre_string() const
 {
   std::string res = base_tre_string();
   res += lp.tre_string();
-  res += str_check_size(secformat % sec.rows() % sec.cols() % sec.size() %
+  res += str_check_size(secformat() % sec.rows() % sec.cols() % sec.size() %
                             nline_sec % nsamp_sec,
                         3 * 3 + 2 * 21);
   return res;

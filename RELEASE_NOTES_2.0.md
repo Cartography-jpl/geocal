@@ -215,6 +215,10 @@ replaced it long ago.
   style typedefs in `blitz_array_serialize_support.h` are gone; arrays of
   every supported element type can now be serialized (float, unsigned and
   short arrays couldn't before).
+- `SmoothImage` with a half size of 0 (no smoothing) smoothed with the 3x3
+  filter anyway.
+- A copy of an `RsmIndirectCovarianceB` lost its normalization, powers and
+  parameters (the `RsmBParameterDesc` part).
 - Printing an object (`str()`, `print_to_string`) and exception messages
   shorter than 4 characters came out wrong (`"A"` printed as `"Alah"`).
 - `.json` shelves (`write_shelve`/`read_shelve` with jsonpickle) keep

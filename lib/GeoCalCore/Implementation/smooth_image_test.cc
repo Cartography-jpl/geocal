@@ -51,6 +51,23 @@ BOOST_AUTO_TEST_CASE(basic)
     }
 }
 
+BOOST_AUTO_TEST_CASE(no_smoothing)
+{
+  // Number half size 0 is no smoothing. It used to fall through to the 3x3
+  // smoothing.
+  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(5, 6));
+  int val = 0;
+  for(int i = 0; i < data->number_line(); ++i)
+    for(int j = 0; j < data->number_sample(); ++j, ++val)
+      data->write(i, j, val * val);
+  boost::shared_ptr<RasterImage> ra(new SmoothImage(data, 0));
+  BOOST_CHECK_EQUAL(ra->number_line(), 5);
+  BOOST_CHECK_EQUAL(ra->number_sample(), 6);
+  for(int i = 0; i < ra->number_line(); ++i)
+    for(int j = 0; j < ra->number_sample(); ++j)
+      BOOST_CHECK_EQUAL((*ra)(i, j), (*data)(i, j));
+}
+
 BOOST_AUTO_TEST_CASE(accessors_and_print)
 {
   boost::shared_ptr<RasterImage> data(new MemoryRasterImage(20, 21, 4));

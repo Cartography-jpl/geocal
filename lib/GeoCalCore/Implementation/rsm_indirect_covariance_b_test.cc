@@ -128,6 +128,17 @@ BOOST_AUTO_TEST_CASE(tre_round_trip_values)
     BOOST_CHECK(cov3.subgroup()[0] != cov->subgroup()[0]);
     BOOST_CHECK_MATRIX_CLOSE(cov3.subgroup_i(0).covariance(),
                              cov->subgroup_i(0).covariance());
+    // The RsmBParameterDesc part is copied too (it used to be default
+    // constructed), and is independent of the original
+    BOOST_CHECK_MATRIX_CLOSE(cov3.normalization_scale(),
+                             cov->normalization_scale());
+    BOOST_CHECK_MATRIX_CLOSE(cov3.normalization_offset(),
+                             cov->normalization_offset());
+    BOOST_CHECK(blitz::all(cov3.row_power() == cov->row_power()));
+    BOOST_CHECK(blitz::all(cov3.col_power() == cov->col_power()));
+    BOOST_CHECK_EQUAL(cov3.number_parameter(), cov->number_parameter());
+    BOOST_CHECK(cov3.normalization_scale().data() !=
+                cov->normalization_scale().data());
     // Printing
     std::ostringstream os;
     cov->print(os);

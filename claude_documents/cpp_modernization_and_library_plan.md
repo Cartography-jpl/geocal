@@ -1567,9 +1567,11 @@ in short:
      `igc_map_projected.cc` 350, 407) although it then interpolates with
      the neighbors; `mask_ic` would check those too, but changes output at
      mask edges.
-   * Next: `-Wdeprecated-copy-dtor` (with item 9's
-     rule of zero), `-Wsuggest-override` (with item 5's
-     `modernize-use-override`), `-Wold-style-cast`, `-Wsign-conversion`.
+   * *`-Wsuggest-override` and `-Wdeprecated-copy-dtor` added
+     2026-11-11:* both were 0 after item 5's `modernize-use-override` and
+     `modernize-use-equals-default` fixes.
+   * Next: `-Wold-style-cast` (713 in 160 files), `-Wsign-conversion`
+     (1280 in 174 files).
 4. Fix the real issues the compile check turned up (§8.2).
    * **Done 2026-11-10:** `MapInfo` has a copy assignment matching its
      copy constructor (deep copy of the parameters), test

@@ -207,6 +207,14 @@ replaced it long ago.
   registered as the original, or notified the original's observers). A
   copy of a `Camera` (e.g. `QuaternionCamera(other)`, in python too) starts
   with no observers instead of sharing the original's.
+- Serializing a `blitz::Array` (in C++ classes' archives) wrote
+  column-major, reversed and strided arrays in the wrong order, and loading
+  into a column-major array scrambled it. Arrays are now always written in
+  row-major order and loaded as row-major. Saving an array whose base isn't
+  0 now throws (the base was silently lost). The `blitz_double_array_1d`
+  style typedefs in `blitz_array_serialize_support.h` are gone; arrays of
+  every supported element type can now be serialized (float, unsigned and
+  short arrays couldn't before).
 - Printing an object (`str()`, `print_to_string`) and exception messages
   shorter than 4 characters came out wrong (`"A"` printed as `"Alah"`).
 - `.json` shelves (`write_shelve`/`read_shelve` with jsonpickle) keep

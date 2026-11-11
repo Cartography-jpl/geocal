@@ -1384,6 +1384,18 @@ in short:
      no observers, so `QuaternionCamera`'s implicit copy (and python's
      `QuaternionCamera(other)`) works and doesn't copy registrations. No
      other copies on frenchpeas (no MSP: repeat the build on rifle).
+   * *Blitz serialization* (2026-11-10): the skeleton's rank-generic
+     version (R1.1, R3.2), written with `<<` for the nonzero-base error:
+     one `save`/`load` template and a generic `serialize` instead of the
+     typedefs and `BOOST_SERIALIZATION_SPLIT_FREE` lines (so float,
+     unsigned, short and unsigned short arrays can now be serialized as
+     members; they had instantiations but no `serialize`); `Time` rank 1
+     kept. Save writes row-major from any storage (column-major, reversed,
+     strided), load makes a new row-major array, a nonzero base throws.
+     The skeleton's tests ported, plus `std::string` and `Time` round
+     trips. `make golden-check` passes (archives byte-identical); the
+     no-serialization build too. The `swig_rules/lib/*.sample` copies are
+     left as they are (Phase 6 replaces the rules library).
 
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives

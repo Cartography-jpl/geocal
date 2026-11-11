@@ -215,6 +215,9 @@ replaced it long ago.
   style typedefs in `blitz_array_serialize_support.h` are gone; arrays of
   every supported element type can now be serialized (float, unsigned and
   short arrays couldn't before).
+- `QuaternionOrbitData.interpolate` with a `TimeWithDerivative` (used for
+  derivatives with respect to time) gave an inertial position whose z
+  component was the Earth-fixed one.
 - `SmoothImage` with a half size of 0 (no smoothing) smoothed with the 3x3
   filter anyway.
 - A copy of an `RsmIndirectCovarianceB` lost its normalization, powers and

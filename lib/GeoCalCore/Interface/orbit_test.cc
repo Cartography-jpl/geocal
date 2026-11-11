@@ -327,6 +327,36 @@ double vec_length(const boost::array<double, 3>& v)
 }
 }
 
+BOOST_AUTO_TEST_CASE(quaternion_orbit_data_interpolate)
+{
+  // Interpolating with derivatives (TimeWithDerivative) gives the same
+  // positions as without. The inertial position's z used to be taken from
+  // the fixed position.
+  Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
+  KeplerOrbit orb(t, t + 100.0);
+  boost::shared_ptr<QuaternionOrbitData> od1 =
+      boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+  boost::shared_ptr<QuaternionOrbitData> od2 =
+      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+          orb.orbit_data(t + 10.0));
+  BOOST_REQUIRE(od1 && od2);
+  Time tm = t + 4.0;
+  boost::shared_ptr<QuaternionOrbitData> r1 =
+      QuaternionOrbitData::interpolate(*od1, *od2, tm);
+  boost::shared_ptr<QuaternionOrbitData> r2 =
+      QuaternionOrbitData::interpolate(*od1, *od2, TimeWithDerivative(tm));
+  for(int i = 0; i < 3; ++i) {
+    BOOST_CHECK_CLOSE(r2->position_cf()->position[i],
+                      r1->position_cf()->position[i], 1e-8);
+    BOOST_CHECK_CLOSE(r2->position_ci()->position[i],
+                      r1->position_ci()->position[i], 1e-8);
+  }
+  // And both agree with the orbit itself, to the interpolation error
+  boost::shared_ptr<CartesianInertial> pci = orb.position_ci(tm);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK(fabs(r2->position_ci()->position[i] - pci->position[i]) < 1.0);
+}
+
 BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
 {
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");

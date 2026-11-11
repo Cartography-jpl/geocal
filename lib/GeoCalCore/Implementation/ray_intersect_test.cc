@@ -27,5 +27,11 @@ BOOST_AUTO_TEST_CASE(basic)
   Geodetic expect(36.7754303197, -116.118981291, 1290.64);
   BOOST_CHECK(distance(*res, expect) < 0.01);
   BOOST_CHECK_CLOSE(dist, 0.359056, 1e-4);
+  // RayIntersect used to derive from Printable<ImageGroundConnection>
+  // (CRTP typo), so printing it cast it to the wrong class.
+  std::ostringstream os;
+  os << ri;
+  BOOST_CHECK_EQUAL(os.str(), "RayIntersect");
+  BOOST_CHECK_EQUAL(ri.print_to_string(), "RayIntersect");
 }
 BOOST_AUTO_TEST_SUITE_END()

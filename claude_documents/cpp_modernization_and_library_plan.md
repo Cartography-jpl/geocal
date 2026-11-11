@@ -1361,6 +1361,12 @@ in short:
      `weak_ptr_serialize_support.h`) inside the serialization `#ifdef`.
      `generic_object_map_test.cc` includes it twice (the old header gave 8
      errors that way).
+   * *`RayIntersect` CRTP typo* (2026-11-10): `Printable<RayIntersect>`;
+     `ray_intersect/basic_test` prints it.
+   * *`make check` rpath*: already done in Phase 0 steps 4–5 (`ca47356c`):
+     `geocal_test_all_LDFLAGS = -no-install -Wl,-rpath,$(abs_top_builddir)/.libs`;
+     `readelf -d` shows `.libs` first in the RPATH. The only `LD_PRELOAD`
+     left in the build is the sanitizer runtime (`python.am`).
 
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives

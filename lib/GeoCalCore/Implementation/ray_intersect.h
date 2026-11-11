@@ -8,7 +8,7 @@ namespace GeoCal {
   that in generate two look vectors don't intersect, we find the point
   closest to the two look vectors.
 *******************************************************************/
-class RayIntersect : public Printable<ImageGroundConnection> {
+class RayIntersect : public Printable<RayIntersect> {
 public:
   RayIntersect(const boost::shared_ptr<ImageGroundConnection> Igc1,
                const boost::shared_ptr<ImageGroundConnection> Igc2)

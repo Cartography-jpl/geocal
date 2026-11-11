@@ -1507,6 +1507,9 @@ in short:
    today. As each flag becomes clean, `check_all.sh` stops using the Phase 0
    warning baseline for it.
 4. Fix the real issues the compile check turned up (§8.2).
+   * **Done 2026-11-10:** `MapInfo` has a copy assignment matching its
+     copy constructor (deep copy of the parameters), test
+     `map_info/assignment`.
 5. Mechanical idiom fixes with clang-tidy (§8.3), one directory per commit,
    with wrapper regeneration in separate commits. First clean geocal for the
    7 checks already in `.clang-tidy` (2,016 findings in 273 files as of

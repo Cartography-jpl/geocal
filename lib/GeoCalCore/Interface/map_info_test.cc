@@ -238,6 +238,25 @@ BOOST_AUTO_TEST_CASE(empty_and_param)
   BOOST_CHECK_CLOSE(m3.ulc_x(), -160, 1e-8);
 }
 
+BOOST_AUTO_TEST_CASE(assignment)
+{
+  // Assignment is a deep copy, like the copy constructor, and works into
+  // a default constructed MapInfo (an empty param).
+  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  MapInfo m(conv, 10, 20, 11, 21, 4, 5);
+  MapInfo m2;
+  m2 = m;
+  BOOST_CHECK_EQUAL(m2.number_x_pixel(), 4);
+  BOOST_CHECK_EQUAL(m2.number_y_pixel(), 5);
+  BOOST_CHECK_CLOSE(m2.ulc_x(), 10, 1e-8);
+  BOOST_CHECK_CLOSE(m2.lrc_y(), 21, 1e-8);
+  // Changing the copy leaves the original alone
+  MapInfo m3(conv, 30, 40, 31, 41, 4, 5);
+  m2 = m3;
+  BOOST_CHECK_CLOSE(m2.ulc_x(), 30, 1e-8);
+  BOOST_CHECK_CLOSE(m.ulc_x(), 10, 1e-8);
+}
+
 BOOST_AUTO_TEST_CASE(change_geodetic360)
 {
   boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);

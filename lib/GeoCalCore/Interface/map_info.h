@@ -55,6 +55,25 @@ public:
   {
   }
 
+  //-----------------------------------------------------------------------
+  /// Assignment, a deep copy like the copy constructor. (The implicit
+  /// one assigned param element by element, which needs the same size.)
+  //-----------------------------------------------------------------------
+
+  MapInfo& operator=(const MapInfo& Mi)
+  {
+    if(this != &Mi) {
+      conv_ = Mi.conv_;
+      is_point_ = Mi.is_point_;
+      number_x_pixel_ = Mi.number_x_pixel_;
+      number_y_pixel_ = Mi.number_y_pixel_;
+      resolution_x_ = Mi.resolution_x_;
+      resolution_y_ = Mi.resolution_y_;
+      param.reference(Mi.param.copy());
+    }
+    return *this;
+  }
+
   MapInfo(const boost::shared_ptr<CoordinateConverter>& Conv, double Ulc_x,
           double Ulc_y, double Lrc_x, double Lrc_y, int Number_x_pixel,
           int Number_y_pixel, bool Is_point = false);

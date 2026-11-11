@@ -1,4 +1,8 @@
 #include "unit_test_support.h"
+// serialize_shared_ptr.h a second time (geocal_serialize_support.h
+// includes it too): checks its include guard.
+#include "geocal_serialize_support.h"
+#include "serialize_shared_ptr.h"
 #include "generic_object_map.h"
 #include "generic_object.h"
 #include "geodetic.h"

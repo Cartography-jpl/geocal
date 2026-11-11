@@ -1356,6 +1356,11 @@ in short:
      logic only touches that prefix). The stale SWIG module problem
      (`make install` doesn't remove a deleted `geocal_swig/*.py`) is not
      fixed by this; it goes away with Phase 6's pip-built package.
+   * *`serialize_shared_ptr.h` include guard* (2026-11-10): `#pragma once`,
+     no `<iostream>`, and its Boost includes (and those of
+     `weak_ptr_serialize_support.h`) inside the serialization `#ifdef`.
+     `generic_object_map_test.cc` includes it twice (the old header gave 8
+     errors that way).
 
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives

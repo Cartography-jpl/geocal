@@ -351,7 +351,7 @@ void IgcMapProjected::calc_grid(int Lstart, int Sstart) const
               double smp = ic_sample(ii + Lstart, jj + Sstart);
               if(ln < 0 || ln >= igc_->number_line() - 1 || smp < 0 ||
                  smp >= igc_->number_sample() - 1 ||
-                 igc_->image_mask()->mask(ln, smp))
+                 igc_->image_mask()->mask_ic(ImageCoordinate(ln, smp)))
                 data(ii, jj) = fill_value_;
               else
                 data(ii, jj) = igc_->image()->unchecked_interpolate(ln, smp);
@@ -408,7 +408,7 @@ void IgcMapProjectedMultiBand::calc_grid(int Lstart, int Sstart) const
               double smp = ic_sample(ii + Lstart, jj + Sstart);
               if(ln < 0 || ln >= igc_->number_line() - 1 || smp < 0 ||
                  smp >= igc_->number_sample() - 1 ||
-                 igc_->image_mask()->mask(ln, smp))
+                 igc_->image_mask()->mask_ic(ImageCoordinate(ln, smp)))
                 data(Range::all(), ii, jj) = fill_value_;
               else
                 for(int k = 0; k < data.rows(); ++k)

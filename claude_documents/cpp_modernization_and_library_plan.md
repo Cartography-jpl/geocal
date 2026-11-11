@@ -1566,12 +1566,11 @@ in short:
      are benign size, index and pixel conversions (container sizes to
      `int`, `floor(...)` to `int`, GDAL's `int` arguments): adding casts
      to ~170 places is churn better done with Phase 2–4's library changes
-     (Blitz `sizeType`, `std::vector` sizes). One question for the
-     maintainer: `IgcMapProjected` checks the image mask at the truncated
-     pixel of a fractional image coordinate (`mask(ln, smp)` with doubles,
-     `igc_map_projected.cc` 350, 407) although it then interpolates with
-     the neighbors; `mask_ic` would check those too, but changes output at
-     mask edges.
+     (Blitz `sizeType`, `std::vector` sizes). `IgcMapProjected`'s grid
+     branches checked the image mask at the truncated pixel of a fractional
+     image coordinate (`mask(ln, smp)` with doubles) although they then
+     interpolate with the neighbors; changed to `mask_ic` 2026-11-11 (the
+     maintainer's decision), with a test.
    * *`-Wsuggest-override` and `-Wdeprecated-copy-dtor` added
      2026-11-11:* both were 0 after item 5's `modernize-use-override` and
      `modernize-use-equals-default` fixes.

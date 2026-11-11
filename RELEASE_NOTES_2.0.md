@@ -239,6 +239,12 @@ replaced it long ago.
 - `OffsetImageMask` (used by `OffsetImageGroundConnection`, e.g. a subset
   of an image ground connection) checked the wrong sample: it used the
   sample offset as the sample. Fractional offsets were also truncated.
+- `IgcMapProjected` and `IgcMapProjectedMultiBand` with a grid spacing
+  larger than 1 checked the image mask only at the pixel a fractional
+  image coordinate truncates to, although the value interpolates between
+  that pixel and its neighbors. They now check all the pixels used
+  (`mask_ic`), as they already did without a grid, so map pixels next to a
+  masked image pixel can now be fill.
 - `QuaternionOrbitData.interpolate` with a `TimeWithDerivative` (used for
   derivatives with respect to time) gave an inertial position whose z
   component was the Earth-fixed one.

@@ -6,6 +6,7 @@
 #include "rpc_image_ground_connection.h"
 #include "orbit_data_image_ground_connection.h"
 #include "memory_raster_image.h"
+#include "image_mask_image.h"
 #include "simple_dem.h"
 #include "geodetic.h"
 #include "coordinate_converter.h"
@@ -373,6 +374,65 @@ BOOST_AUTO_TEST_CASE(serialization)
   blitz::Array<double, 2> d1 = mp->read_double(10, 10, 50, 50);
   blitz::Array<double, 2> d2 = mpr->read_double(10, 10, 50, 50);
   BOOST_CHECK_MATRIX_CLOSE_TOL(d1, d2, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(image_mask)
+{
+  // A map pixel whose image coordinate is in the square up to one pixel
+  // above and left of a masked pixel interpolates with that pixel, so it
+  // should be fill. The grid interpolation used to check only the pixel
+  // the image coordinate truncates to.
+  const int lmask = 50, smask = 50;
+  boost::shared_ptr<MemoryRasterImage> mimg(
+      new MemoryRasterImage(nimg, nimg, 1));
+  mimg->write(lmask, smask, 0);
+  boost::shared_ptr<ImageGroundConnection> igc_mask(
+      new ImageGroundConnectionCopy(igc));
+  igc_mask->image_mask(boost::make_shared<ImageMaskImage>(mimg));
+  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+      new RasterImageMultiBandVariable());
+  mb->add_raster_image(img);
+  mb->add_raster_image(img);
+  boost::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
+  igc_mb->image_mask(boost::make_shared<ImageMaskImage>(mimg));
+  // Map 4 times finer than the image, so several map pixels fall in
+  // each image pixel.
+  MapInfo mi4 = mi->scale(0.25, 0.25);
+  double x, y;
+  mi4.coordinate(*igc->ground_coordinate(ImageCoordinate(lmask, smask)), x, y);
+  const int n = 24;
+  int lstart = (int)y - n / 2, sstart = (int)x - n / 2;
+  for(int grid_spacing : {1, 5}) {
+    IgcMapProjected mp(mi4, igc_mask, grid_spacing, 1, true, -1, -1, -999.0);
+    IgcMapProjectedMultiBand mp_mb(mi4, igc_mb, grid_spacing, 1, true, -1, -1,
+                                   -999.0);
+    blitz::Array<double, 2> d = mp.read_double(lstart, sstart, n, n);
+    blitz::Array<double, 3> d_mb = mp_mb.read_double(lstart, sstart, n, n);
+    // Both bands are the same image, so the multiband version agrees.
+    BOOST_CHECK_MATRIX_CLOSE(d_mb(0, blitz::Range::all(), blitz::Range::all()),
+                             d);
+    BOOST_CHECK_MATRIX_CLOSE(d_mb(1, blitz::Range::all(), blitz::Range::all()),
+                             d);
+    int nfill = 0, ndata = 0;
+    for(int i = 0; i < n; ++i)
+      for(int j = 0; j < n; ++j) {
+        ImageCoordinate ic = igc->image_coordinate(
+            *mi4.ground_coordinate(sstart + j, lstart + i, *dem));
+        // Stay a little away from the edges, where the grid's
+        // interpolated image coordinate could be on the other side.
+        if(ic.line > lmask - 0.9 && ic.line < lmask + 0.9 &&
+           ic.sample > smask - 0.9 && ic.sample < smask + 0.9) {
+          BOOST_CHECK_CLOSE(d(i, j), -999.0, 1e-8);
+          ++nfill;
+        }
+        if(fabs(ic.line - lmask) > 1.1 || fabs(ic.sample - smask) > 1.1) {
+          BOOST_CHECK(d(i, j) != -999.0);
+          ++ndata;
+        }
+      }
+    BOOST_CHECK(nfill > 10);
+    BOOST_CHECK(ndata > 100);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -1396,6 +1396,21 @@ in short:
      trips. `make golden-check` passes (archives byte-identical); the
      no-serialization build too. The `swig_rules/lib/*.sample` copies are
      left as they are (Phase 6 replaces the rules library).
+   * *Nested `weak_ptr` marks* (2026-11-10): the skeleton's F1.1 by hand:
+     a per-thread stack of mark sets, `PtrSerializeScope` (replaces
+     `PtrSerializeLock` and its process-wide mutex) in each
+     `serialize_write*`; the bottom set is used outside any write.
+     New suite `weak_ptr_serialize_support` with test-only classes (a
+     target that marks itself, a `weak_ptr` holder, and a class whose
+     `save` writes a second archive, as pickling does): round trip,
+     `weak_ptr` after a nested write (string, binary, file), and two
+     threads writing at once. With the old behavior put back for a run,
+     the nested and two-thread tests failed (`bad[0]` 50 of 50).
+     No python test: geocal has no python subclass that pickles a C++
+     object inside an archive. framework has its own rules copy, so its
+     `PtrSerializeLock` is unaffected.
+
+   **Step 9 done** (frenchpeas, 2026-11-10): every row above.
 
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives

@@ -203,6 +203,10 @@ replaced it long ago.
   a directory that doesn't exist) or a write fails (e.g. a full disk). These
   used to "succeed" without writing the file, or for `.gz` files hang at
   100% CPU.
+- C++: `Observer` and `Observable` can no longer be copied (a copy
+  registered as the original, or notified the original's observers). A
+  copy of a `Camera` (e.g. `QuaternionCamera(other)`, in python too) starts
+  with no observers instead of sharing the original's.
 - Printing an object (`str()`, `print_to_string`) and exception messages
   shorter than 4 characters came out wrong (`"A"` printed as `"Alah"`).
 - `.json` shelves (`write_shelve`/`read_shelve` with jsonpickle) keep

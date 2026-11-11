@@ -45,6 +45,22 @@ public:
   //-----------------------------------------------------------------------
 
   virtual ~Camera() {}
+protected:
+  //-----------------------------------------------------------------------
+  /// A copy starts with no observers: Observable can't be copied (its
+  /// observers registered with the original, not the copy). This lets
+  /// derived cameras be copied (QuaternionCamera's %copyctor, for
+  /// python's QuaternionCamera(other)).
+  //-----------------------------------------------------------------------
+
+  Camera(const Camera& C)
+    : GenericObject(C), Printable<Camera>(C), Observable<Camera>(),
+      WithParameter(C)
+  {
+  }
+  Camera& operator=(const Camera&) = delete;
+
+public:
 
   //-----------------------------------------------------------------------
   /// This is the integration time in seconds.

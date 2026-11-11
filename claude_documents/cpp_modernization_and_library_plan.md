@@ -1374,6 +1374,16 @@ in short:
      missing, "Blitz thread safe" in the summary). frenchpeas: yes. The
      afids Blitz build (`*_1000`) is still unchecked; the warning will show
      it. README and CLAUDE.md say Boost 1.84.
+   * *Observer copies* (2026-11-10): the skeleton's R1.2: `Observer` and
+     `Observable` copying deleted (`Observable() = default;` added),
+     `static_assert`s in `observer_test.cc`. Two things broke: the plan's
+     `%copyctor QuaternionCamera`, and a C++ test that copies a
+     `QuaternionCamera` (`igc_rolling_shutter/replace_components`), both
+     through `Camera`. Fixed with the plan's other option rather than an
+     API break: `Camera` has a protected copy constructor that starts with
+     no observers, so `QuaternionCamera`'s implicit copy (and python's
+     `QuaternionCamera(other)`) works and doesn't copy registrations. No
+     other copies on frenchpeas (no MSP: repeat the build on rifle).
 
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives

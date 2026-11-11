@@ -1,5 +1,6 @@
 #include "observer.h"
 #include "unit_test_support.h"
+#include <type_traits>
 
 using namespace GeoCal;
 
@@ -34,6 +35,18 @@ public:
 private:
   int myv_;
 };
+
+// Copying an observer copied its this_obj, so registering the copy
+// registered the original; copying an Observable copied its observer
+// list. Copying (and moving) is now a compile error.
+static_assert(!std::is_copy_constructible<ObserverTest>::value &&
+                  !std::is_move_constructible<ObserverTest>::value &&
+                  !std::is_copy_assignable<ObserverTest>::value,
+              "Observer can't be copied");
+static_assert(!std::is_copy_constructible<ObservableTest>::value &&
+                  !std::is_move_constructible<ObservableTest>::value &&
+                  !std::is_copy_assignable<ObservableTest>::value,
+              "Observable can't be copied");
 
 BOOST_FIXTURE_TEST_SUITE(observer, GlobalFixture)
 

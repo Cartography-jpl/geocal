@@ -196,9 +196,7 @@ private:
            sqrt(1 - PlanetConstant::esq(naif_code_) * clat * clat);
   }
   int naif_code_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -282,9 +280,7 @@ public:
   virtual void print(std::ostream& Os) const;
 private:
   int naif_code_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -368,9 +364,7 @@ private:
     return PlanetConstant::b(naif_code_) /
            sqrt(1 - PlanetConstant::esq(naif_code_) * clat * clat);
   }
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -466,9 +460,7 @@ public:
   }
 private:
   int naif_code_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 class PlanetSimpleDem : public Dem {
@@ -592,9 +584,7 @@ public:
 private:
   double h_;
   int naif_code_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

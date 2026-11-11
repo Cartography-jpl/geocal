@@ -21,9 +21,7 @@ public:
 protected:
   CopernicusDemData() {}
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -76,9 +74,7 @@ public:
 protected:
   CopernicusLwmData() {}
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -139,9 +135,7 @@ public:
 private:
   boost::shared_ptr<CopernicusDemData> f;
   std::string dbname, dirbase;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(CopernicusDemData);

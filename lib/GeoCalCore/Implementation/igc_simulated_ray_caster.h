@@ -50,9 +50,7 @@ private:
   int number_integration_step_;
   double fill_value_, raycast_resolution_, max_height_;
   boost::shared_ptr<RasterImage> img_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

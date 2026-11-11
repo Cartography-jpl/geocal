@@ -43,12 +43,7 @@ protected:
   mutable blitz::Array<double, 2> ic_line, ic_sample;
   bool interpolate_ic(int Start_line, int Start_sample) const;
   IgcMapProjectedBase() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -101,9 +96,7 @@ protected:
 private:
   void calc_no_grid(int Lstart, int Sstart) const;
   void calc_grid(int Lstart, int Sstart) const;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -159,9 +152,7 @@ protected:
 private:
   void calc_no_grid(int Lstart, int Sstart) const;
   void calc_grid(int Lstart, int Sstart) const;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

@@ -1725,6 +1725,27 @@ in short:
    * When writing a new class, keep `serialize` writing the members in
      declaration order with the `*_NVP_` names where there's no reason not
      to, so it qualifies for reflection later (§10).
+   * **Done 2026-11-11.** The macros in `generic_object.h`
+     (`GEOCAL_SERIALIZABLE()`, `_SPLIT()`, `_WITH_SPLIT()`) and
+     `geocal_serialize_support.h` (`GEOCAL_BASE_OBJECT_NVP`,
+     `GEOCAL_SPLIT_SAVE_LOAD`, and two the skeleton doesn't have:
+     `GEOCAL_BASE_OBJECT(BASE)` for a base written without a name of its
+     own, as `TiledFile` does, and `GEOCAL_EXPORT_IMPLEMENT(NAME)` for
+     classes that instantiate their own `serialize`). The skeleton's
+     `serialize_macros.py --prefix GEOCAL lib` changed 292 files (442
+     places); by hand: `RsmPolynomial` (a friend line between the
+     declarations), `HdfOrbit` (a base with a comma in its type, through a
+     local typedef), `TiledFile`, and the export lines of `HdfOrbit`,
+     `SimpleDatum`, `SimpleDemT`. Archives unchanged (`make
+     golden-check`), python API snapshot identical, `--enable-werror` and
+     the no-serialization build pass. `script/check_engine_names.py`
+     (the skeleton's, with geocal's allow-list: the macro headers, the
+     Blitz and quaternion serializers, `RsmMultiSection`'s array of
+     pointers, `GdalRasterImage`'s construct data, `ArrayAd`'s
+     registration, and four tests that write archives directly) runs in
+     `check_all.sh` and the `style` configuration of `ci_local.sh`; a
+     trial file with a `friend class boost::serialization::access;`
+     line made it fail.
 12. **Python package metadata** (skeleton review §4.2–4.3, 2026-11-09):
    `python/setup.py` says `license="Apache 2.0"`, but geocal's `LICENSE` is
    BSD 3-clause (Caltech), the same mistake the skeleton had; `COPYING` (the

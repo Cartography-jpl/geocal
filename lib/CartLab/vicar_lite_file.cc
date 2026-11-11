@@ -60,8 +60,7 @@ void VicarLiteRasterImage::load(Archive& ar, const unsigned int UNUSED(version))
 template<class Archive>
 void VicarLiteDem::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP_(band) &
-      GEOCAL_NVP_(f);
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP_(band) & GEOCAL_NVP_(f);
 }
 
 GEOCAL_SPLIT_IMPLEMENT(VicarLiteFile);

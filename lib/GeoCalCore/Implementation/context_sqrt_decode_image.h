@@ -28,9 +28,7 @@ protected:
   ContextSqrtDecodeImage() {}
 private:
   boost::shared_ptr<RasterImage> raw_data_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
   static int data_value[256];
 };
 }

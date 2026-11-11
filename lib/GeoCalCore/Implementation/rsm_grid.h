@@ -384,11 +384,7 @@ private:
   int total_number_row_digit_, total_number_col_digit_,
       number_fractional_row_digit_, number_fractional_col_digit_;
   int row_section_number_, col_section_number_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 }
 

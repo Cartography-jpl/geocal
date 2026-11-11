@@ -102,9 +102,7 @@ protected:
   blitz::Array<int, 2> row_power_;
   blitz::Array<int, 2> col_power_;
   ArrayAd<double, 1> parameter_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -148,9 +146,7 @@ public:
     RsmBParameterDesc::naif_code(Naif_code);
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

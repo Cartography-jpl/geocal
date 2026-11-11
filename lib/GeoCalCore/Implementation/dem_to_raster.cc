@@ -7,7 +7,7 @@ using namespace GeoCal;
 template<class Archive>
 void DemToRaster::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP(dem);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP(dem);
 }
 
 GEOCAL_IMPLEMENT(DemToRaster);

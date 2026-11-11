@@ -92,12 +92,7 @@ private:
   bool is_group(const std::string& Objname) const;
   bool is_present(const std::string& Objname, const H5::H5File& Parent) const;
   HdfFile() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
 template<> inline H5::PredType HdfFile::pred_arr<int>() const

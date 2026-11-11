@@ -45,9 +45,7 @@ protected:
 private:
   double fill_value_;
   std::vector<boost::shared_ptr<RasterImage>> img_list_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

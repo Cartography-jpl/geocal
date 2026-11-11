@@ -46,7 +46,7 @@ void VicarFile::serialize(Archive& ar, const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(VicarFile);
   ar& GEOCAL_NVP_(fname) & GEOCAL_NVP_(force_area_pixel) & GEOCAL_NVP_(access);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 GEOCAL_IMPLEMENT(VicarFile);

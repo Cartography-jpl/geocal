@@ -12,8 +12,7 @@ void IgcMultiplePass::serialize(Archive& ar, const unsigned int version)
   GEOCAL_GENERIC_BASE(WithParameter);
   GEOCAL_BASE(IgcCollection, WithParameter);
   GEOCAL_BASE(IgcMultiplePass, IgcCollection);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(WithParameterNested) &
-      GEOCAL_NVP(igc_list);
+  ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested) & GEOCAL_NVP(igc_list);
 }
 
 GEOCAL_IMPLEMENT(IgcMultiplePass);

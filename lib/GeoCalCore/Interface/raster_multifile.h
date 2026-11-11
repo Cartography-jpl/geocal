@@ -296,11 +296,7 @@ private:
   mutable std::vector<RasterMultifileTile> tile;
   mutable std::vector<RasterMultifileTile>::iterator next_swap;
   ///< Next tile to be swapped.
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 }

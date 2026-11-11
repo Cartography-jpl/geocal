@@ -7,7 +7,7 @@ using namespace GeoCal;
 template<class Archive>
 void Landsat7Panchromatic::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GdalCartLabMultifile);
+  ar& GEOCAL_BASE_OBJECT_NVP(GdalCartLabMultifile);
 }
 
 GEOCAL_IMPLEMENT(Landsat7Panchromatic);

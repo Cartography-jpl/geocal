@@ -36,12 +36,7 @@ private:
   blitz::Array<int, 1> t_;
   blitz::Array<bool, 1> pm_;
   int parameter_size_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 }
 

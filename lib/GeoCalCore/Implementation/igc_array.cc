@@ -11,13 +11,13 @@ void IgcArray::serialize(Archive& ar, const unsigned int version)
   GEOCAL_GENERIC_BASE(WithParameter);
   GEOCAL_BASE(IgcCollection, WithParameter);
   GEOCAL_BASE(IgcArray, IgcCollection);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(WithParameterNested);
+  ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested);
   ar& GEOCAL_NVP(igc_list);
   // Older version didn't have assume_igc_independent_, it used the default
   // value of true for this.
   if(version > 0)
     ar& GEOCAL_NVP_(assume_igc_independent);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

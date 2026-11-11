@@ -10,7 +10,7 @@ using namespace GeoCal;
 template<class Archive>
 void RasterAveraged::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(raw_data) &
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(raw_data) &
       GEOCAL_NVP_(ignore_zero) & GEOCAL_NVP_(number_line_per_pixel) &
       GEOCAL_NVP_(number_sample_per_pixel);
 }
@@ -18,15 +18,15 @@ void RasterAveraged::serialize(Archive& ar, const unsigned int version)
 template<class Archive>
 void RasterAveragedMultiBand::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRasterMultiBand) &
-      GEOCAL_NVP_(raw_data) & GEOCAL_NVP_(ignore_zero) &
-      GEOCAL_NVP_(number_line_per_pixel) & GEOCAL_NVP_(number_sample_per_pixel);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRasterMultiBand) & GEOCAL_NVP_(raw_data) &
+      GEOCAL_NVP_(ignore_zero) & GEOCAL_NVP_(number_line_per_pixel) &
+      GEOCAL_NVP_(number_sample_per_pixel);
 }
 
 template<class Archive>
 void ImageMaskAveraged::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageMask) & GEOCAL_NVP_(data) &
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageMask) & GEOCAL_NVP_(data) &
       GEOCAL_NVP_(number_line_per_pixel) & GEOCAL_NVP_(number_sample_per_pixel);
 }
 

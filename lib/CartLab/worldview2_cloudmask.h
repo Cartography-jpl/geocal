@@ -32,9 +32,7 @@ protected:
   WorldView2CloudMask() {};
 private:
   boost::shared_ptr<RasterImage> cloud_data;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(WorldView2CloudMask);

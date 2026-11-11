@@ -18,5 +18,5 @@ void SimpleDatum::serialize(Archive& ar, const unsigned int UNUSED(version))
 }
 
 GEOCAL_IMPLEMENT(Datum);
-BOOST_CLASS_EXPORT_IMPLEMENT(SimpleDatum);
+GEOCAL_EXPORT_IMPLEMENT(SimpleDatum);
 #endif

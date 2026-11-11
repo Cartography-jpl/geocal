@@ -144,11 +144,7 @@ private:
   static std::map<std::string, int> name_to_naif;
   static std::map<int, boost::shared_ptr<OGRSpatialReference>> naif_to_g_or_pc;
   static std::map<int, boost::shared_ptr<OGRSpatialReference>> naif_to_cf;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -242,9 +238,7 @@ protected:
   OgrCoordinate() {}
 private:
   boost::shared_ptr<OgrWrapper> ogr_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -331,9 +325,7 @@ protected:
   OgrCoordinateConverter() {}
 private:
   boost::shared_ptr<OgrWrapper> ogr_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

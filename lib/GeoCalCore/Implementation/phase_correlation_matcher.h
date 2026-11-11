@@ -89,11 +89,7 @@ public:
   double getzvl(const blitz::Array<double, 2>& a, const ImageCoordinate& coord,
                 int nw, int nr) const;
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 }

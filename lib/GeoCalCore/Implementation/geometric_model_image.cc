@@ -8,9 +8,8 @@ using namespace blitz;
 template<class Archive>
 void GeometricModelImage::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) &
-      GEOCAL_NVP_(fill_value) & GEOCAL_NVP_(itype) & GEOCAL_NVP_(raw_data) &
-      GEOCAL_NVP(model);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(fill_value) &
+      GEOCAL_NVP_(itype) & GEOCAL_NVP_(raw_data) & GEOCAL_NVP(model);
 }
 
 GEOCAL_IMPLEMENT(GeometricModelImage);

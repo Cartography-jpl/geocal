@@ -10,9 +10,8 @@ template<class Archive>
 void SubRasterImageMultiBand::serialize(Archive& ar,
                                         const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RasterImageMultiBandVariable) &
-      GEOCAL_NVP(rmb) & GEOCAL_NVP(sl) & GEOCAL_NVP(ss) & GEOCAL_NVP(nl) &
-      GEOCAL_NVP(ns);
+  ar& GEOCAL_BASE_OBJECT_NVP(RasterImageMultiBandVariable) & GEOCAL_NVP(rmb) &
+      GEOCAL_NVP(sl) & GEOCAL_NVP(ss) & GEOCAL_NVP(nl) & GEOCAL_NVP(ns);
 }
 
 GEOCAL_IMPLEMENT(SubRasterImageMultiBand);

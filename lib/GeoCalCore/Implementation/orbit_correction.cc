@@ -8,7 +8,7 @@ using namespace GeoCal;
 template<class Archive>
 void OrbitCorrection::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(orb_uncorr);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(orb_uncorr);
 }
 
 GEOCAL_IMPLEMENT(OrbitCorrection);

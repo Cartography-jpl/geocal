@@ -394,9 +394,7 @@ private:
   blitz::Array<T, D> val;
   blitz::Array<T, D + 1> jac;
   bool is_const;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 // Can extend this to other types as needed.
 typedef ArrayAd<double, 1> ArrayAd_1d;

@@ -30,10 +30,9 @@ void RsmBUnmodeledCovariance::serialize(Archive& ar, const unsigned int version)
 template<class Archive>
 void RsmIndirectCovarianceB::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RsmIndirectCovariance) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(RsmBParameterDesc) &
-      GEOCAL_NVP(cvdate) & GEOCAL_NVP_(subgroup) & GEOCAL_NVP_(m) &
-      GEOCAL_NVP_(ucov);
+  ar& GEOCAL_BASE_OBJECT_NVP(RsmIndirectCovariance) &
+      GEOCAL_BASE_OBJECT_NVP(RsmBParameterDesc) & GEOCAL_NVP(cvdate) &
+      GEOCAL_NVP_(subgroup) & GEOCAL_NVP_(m) & GEOCAL_NVP_(ucov);
 }
 
 GEOCAL_IMPLEMENT(RsmBSubgroup);

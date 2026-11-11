@@ -40,11 +40,7 @@ private:
   boost::shared_ptr<AirMspiL1b1File> l1b1_file_;
   void read_data();
   AirMspiTimeTable() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 }
 GEOCAL_EXPORT_KEY(AirMspiTimeTable);

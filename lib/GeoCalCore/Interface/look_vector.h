@@ -147,9 +147,7 @@ public:
   static ScLookVector create_from_field_angle(double Fa_x_deg, double Fa_y_deg);
 
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -203,9 +201,7 @@ public:
   virtual ~ScLookVectorWithDerivative() {}
   virtual void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -249,9 +245,7 @@ public:
   virtual ~CartesianInertialLookVector() {}
   virtual void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -300,9 +294,7 @@ public:
   virtual ~CartesianInertialLookVectorWithDerivative() {}
   virtual void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -352,9 +344,7 @@ public:
   static CartesianFixedLookVector solar_look_vector(const Time& T);
   static CartesianFixedLookVector body_look_vector(int Body_id, const Time& T);
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -403,9 +393,7 @@ public:
   virtual ~CartesianFixedLookVectorWithDerivative() {}
   virtual void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -508,9 +496,7 @@ public:
   static LnLookVector body_look_vector(int Body_id, const Time& T,
                                        const GroundCoordinate& Ref_pt);
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -609,9 +595,7 @@ public:
            180.0;
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -650,9 +634,7 @@ public:
   virtual ~DcsLookVector() {}
   virtual void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -700,9 +682,7 @@ public:
   virtual ~DcsLookVectorWithDerivative() {}
   virtual void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

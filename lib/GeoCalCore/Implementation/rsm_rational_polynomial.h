@@ -233,12 +233,7 @@ private:
   bool ignore_igc_error_in_fit_;
   boost::optional<double> line_fit_error_, sample_fit_error_;
   RsmPolynomial line_num_, line_den_, sample_num_, sample_den_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 }
 

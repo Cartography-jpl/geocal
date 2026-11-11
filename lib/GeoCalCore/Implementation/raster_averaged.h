@@ -78,9 +78,7 @@ private:
   bool ignore_zero_;
   int number_line_per_pixel_;
   int number_sample_per_pixel_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -161,9 +159,7 @@ private:
   bool ignore_zero_;
   int number_line_per_pixel_;
   int number_sample_per_pixel_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -226,9 +222,7 @@ private:
   boost::shared_ptr<ImageMask> data_;
   int number_line_per_pixel_;
   int number_sample_per_pixel_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -370,11 +364,7 @@ private:
   int number_sample_per_pixel_;
   bool in_memory_;
   bool ignore_zero_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 }
 

@@ -31,10 +31,9 @@ void Orbit::serialize(Archive& ar, const unsigned int UNUSED(version))
 template<class Archive>
 void KeplerOrbit::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(epoch) &
-      GEOCAL_NVP_(a) & GEOCAL_NVP_(ap) & GEOCAL_NVP_(e) &
-      GEOCAL_NVP_(freq_rev) & GEOCAL_NVP_(ma) & GEOCAL_NVP_(inc) &
-      GEOCAL_NVP_(ra) & GEOCAL_NVP_(r);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(epoch) & GEOCAL_NVP_(a) &
+      GEOCAL_NVP_(ap) & GEOCAL_NVP_(e) & GEOCAL_NVP_(freq_rev) &
+      GEOCAL_NVP_(ma) & GEOCAL_NVP_(inc) & GEOCAL_NVP_(ra) & GEOCAL_NVP_(r);
 }
 
 template<class Archive>

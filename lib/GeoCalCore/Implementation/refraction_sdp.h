@@ -89,9 +89,7 @@ protected:
 private:
   double alt, lat, index_ref;
   double k1, k2, dens_fac;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

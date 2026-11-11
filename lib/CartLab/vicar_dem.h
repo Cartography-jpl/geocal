@@ -105,12 +105,7 @@ private:
     DemTiledFile::initialize(t, D, vicar_file_->map_info(),
                              Outside_dem_is_error);
   }
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 }
 GEOCAL_EXPORT_KEY(VicarDem);

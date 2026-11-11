@@ -12,7 +12,7 @@ void IgcCollectionRollingShutter::serialize(Archive& ar,
   GEOCAL_GENERIC_BASE(WithParameter);
   GEOCAL_BASE(IgcCollection, WithParameter);
   GEOCAL_BASE(IgcCollectionRollingShutter, IgcCollection);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(WithParameterNested);
+  ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested);
   ar& GEOCAL_NVP(orb) & GEOCAL_NVP(cam) & GEOCAL_NVP_(dem) &
       GEOCAL_NVP(img_list) & GEOCAL_NVP(tt_list) & GEOCAL_NVP(title_list);
 }

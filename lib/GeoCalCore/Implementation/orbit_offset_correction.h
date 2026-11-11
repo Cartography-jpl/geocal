@@ -187,9 +187,7 @@ private:
       fit_roll_;
   bool use_local_north_coordinate_;
   OrbitOffsetCorrection() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

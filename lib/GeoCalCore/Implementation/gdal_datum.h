@@ -64,9 +64,7 @@ protected:
   GdalDatum() {}
 private:
   boost::shared_ptr<GdalRasterImage> map_file_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

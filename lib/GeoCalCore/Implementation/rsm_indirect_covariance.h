@@ -77,9 +77,7 @@ public:
   }
 private:
   std::string image_identifier_, rsm_support_data_edition_, triangulation_id_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

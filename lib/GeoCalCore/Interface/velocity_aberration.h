@@ -34,9 +34,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "VelocityAberration\n"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 //-----------------------------------------------------------------------
@@ -77,9 +75,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "NoVelocityAberration\n"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 //-----------------------------------------------------------------------
@@ -133,9 +129,7 @@ public:
     Os << "VelocityAberrationFirstOrder\n";
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

@@ -11,7 +11,7 @@ void DemTiledFile::serialize(Archive& ar, const unsigned int version)
   // that use DemTiledFile have there own split serialization (e.g.,
   // GdalDem) and calls DemTiledFile initialize directly. But make
   // this available in case it ever gets used.
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP_(data) &
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP_(data) &
       GEOCAL_NVP_(scale);
 }
 

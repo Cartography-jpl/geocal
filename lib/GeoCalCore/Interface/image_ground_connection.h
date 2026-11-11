@@ -550,9 +550,7 @@ protected:
   /// empty CombinedGroundMask if there is no mask).
   boost::shared_ptr<GroundMask> ground_mask_;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -717,9 +715,7 @@ private:
   boost::shared_ptr<ImageGroundConnection> ig_;
   AutoDerivative<double> line_offset_;
   AutoDerivative<double> sample_offset_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -831,9 +827,7 @@ protected:
   ImageGroundConnectionCopy() {}
   boost::shared_ptr<ImageGroundConnection> igc;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

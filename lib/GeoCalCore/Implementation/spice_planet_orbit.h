@@ -125,9 +125,7 @@ private:
   SpiceKernelList kernel_list_;
   int naif_id_;
   std::string abcorr_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

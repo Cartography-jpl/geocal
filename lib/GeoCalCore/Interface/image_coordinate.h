@@ -55,9 +55,7 @@ public:
   double sample;
   void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 bool operator==(const ImageCoordinate& C1, const ImageCoordinate& C2);
@@ -120,9 +118,7 @@ public:
   double sample;
   void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 bool operator==(const VicarImageCoordinate& C1, const VicarImageCoordinate& C2);
@@ -198,9 +194,7 @@ public:
 
   void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

@@ -296,9 +296,7 @@ private:
   mutable double resolution_x_, resolution_y_;
   blitz::Array<double, 1> param; ///< Affine parameters.
   void latitude_range_correct();
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(MapInfo);

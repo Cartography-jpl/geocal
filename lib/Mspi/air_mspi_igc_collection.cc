@@ -35,12 +35,12 @@ void AirMspiIgcCollection::serialize(Archive& ar, const unsigned int version)
   GEOCAL_BASE(AirMspiIgcCollection, IgcCollection);
   GEOCAL_GENERIC_BASE(WithParameterNested);
   GEOCAL_BASE(AirMspiIgcCollection, WithParameterNested);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(WithParameterNested) &
-      GEOCAL_NVP(dem) & GEOCAL_NVP(dem_resolution) & GEOCAL_NVP_(camera) &
-      GEOCAL_NVP_(gimbal) & GEOCAL_NVP_(orbit) & GEOCAL_NVP_(view_config) &
+  ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested) & GEOCAL_NVP(dem) &
+      GEOCAL_NVP(dem_resolution) & GEOCAL_NVP_(camera) & GEOCAL_NVP_(gimbal) &
+      GEOCAL_NVP_(orbit) & GEOCAL_NVP_(view_config) &
       GEOCAL_NVP(base_directory) & GEOCAL_NVP(swath_to_use) &
       GEOCAL_NVP_(min_l1b1_line) & GEOCAL_NVP_(max_l1b1_line);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 GEOCAL_IMPLEMENT(AirMspiIgcCollection);

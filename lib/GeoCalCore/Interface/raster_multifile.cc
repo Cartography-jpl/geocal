@@ -10,7 +10,7 @@ void RasterMultifile::save(Archive& ar,
                            const unsigned int UNUSED(version)) const
 {
   int number_tile = (int)tile.size();
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RasterImageVariable) &
+  ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) &
       GEOCAL_NVP_(no_coverage_is_error) & GEOCAL_NVP_(no_coverage_fill_value) &
       GEOCAL_NVP(number_tile);
 }
@@ -19,7 +19,7 @@ template<class Archive>
 void RasterMultifile::load(Archive& ar, const unsigned int UNUSED(version))
 {
   int number_tile;
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RasterImageVariable) &
+  ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) &
       GEOCAL_NVP_(no_coverage_is_error) & GEOCAL_NVP_(no_coverage_fill_value) &
       GEOCAL_NVP(number_tile);
   tile.resize(number_tile);

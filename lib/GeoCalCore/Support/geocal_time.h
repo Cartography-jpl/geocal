@@ -268,9 +268,7 @@ public:
     return toolkit_time_interface->to_string(*this);
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 class TimeWithDerivative
@@ -377,9 +375,7 @@ public:
        << "  Gradient: " << time_pgs_.gradient() << "\n";
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 //-----------------------------------------------------------------------

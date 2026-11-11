@@ -10,8 +10,8 @@ using namespace GeoCal;
 template<class Archive>
 void SpiceDem::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Dem) & GEOCAL_NVP_(naif_code) &
-      GEOCAL_NVP_(time) & GEOCAL_NVP_(kernel_list);
+  ar& GEOCAL_BASE_OBJECT_NVP(Dem) & GEOCAL_NVP_(naif_code) & GEOCAL_NVP_(time) &
+      GEOCAL_NVP_(kernel_list);
 }
 
 GEOCAL_IMPLEMENT(SpiceDem);

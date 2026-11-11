@@ -112,9 +112,7 @@ protected:
 private:
   boost::shared_ptr<RsmBase> rp;
   boost::shared_ptr<RsmGrid> rgrid;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

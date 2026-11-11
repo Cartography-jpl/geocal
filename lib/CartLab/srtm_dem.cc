@@ -8,19 +8,19 @@ using namespace GeoCal;
 template<class Archive>
 void SrtmDemData::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(VicarCartLabMultifile);
+  ar& GEOCAL_BASE_OBJECT_NVP(VicarCartLabMultifile);
 }
 
 template<class Archive>
 void SrtmLwmData::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(VicarCartLabMultifile);
+  ar& GEOCAL_BASE_OBJECT_NVP(VicarCartLabMultifile);
 }
 
 template<class Archive>
 void SrtmDem::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(f);
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(f);
 }
 
 GEOCAL_IMPLEMENT(SrtmDemData);

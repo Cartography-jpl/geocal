@@ -88,9 +88,7 @@ public:
     return boost::dynamic_pointer_cast<T>(get_generic(Key));
   }
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

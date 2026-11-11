@@ -45,9 +45,7 @@ public:
   virtual void print(std::ostream& Os) const { Os << "RasterImageMultiBand"; }
   RasterImageMultiBandVariable overview(int Min_number_sample) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 void copy(const RasterImageMultiBand& Img_in, RasterImageMultiBand& Img_out,

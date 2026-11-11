@@ -9,8 +9,8 @@ using namespace blitz;
 template<class Archive>
 void IgcRollingShutter::save(Archive& ar, const unsigned int version) const
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageGroundConnection);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(WithParameterNested);
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
+  ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested);
   ar& GEOCAL_NVP_(orbit) & GEOCAL_NVP_(time_table) & GEOCAL_NVP(cam) &
       GEOCAL_NVP_(refraction) & GEOCAL_NVP_(roll_direction) & GEOCAL_NVP(res) &
       GEOCAL_NVP(b) & GEOCAL_NVP(max_h) & GEOCAL_NVP_(time_tolerance);
@@ -19,8 +19,8 @@ void IgcRollingShutter::save(Archive& ar, const unsigned int version) const
 template<class Archive>
 void IgcRollingShutter::load(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageGroundConnection);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(WithParameterNested);
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
+  ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested);
   ar& GEOCAL_NVP_(orbit) & GEOCAL_NVP_(time_table) & GEOCAL_NVP(cam) &
       GEOCAL_NVP_(refraction) & GEOCAL_NVP_(roll_direction) & GEOCAL_NVP(res) &
       GEOCAL_NVP(b) & GEOCAL_NVP(max_h) & GEOCAL_NVP_(time_tolerance);

@@ -95,9 +95,7 @@ public:
 
   virtual int naif_code() const { return EARTH_NAIF_CODE; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -163,9 +161,7 @@ public:
     Os << "Geodetic Coordinate Converter\n";
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -233,9 +229,7 @@ public:
     Os << "Geodetic360 Coordinate Converter\n";
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -303,9 +297,7 @@ public:
     Os << "Geodetic Coordinate Converter (Radians)\n";
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -379,9 +371,7 @@ public:
     Os << "Geodetic Coordinate Converter (Radians, 0 to 2pi)\n";
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

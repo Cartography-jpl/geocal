@@ -82,9 +82,7 @@ private:
   int start_sample_;                    ///<Starting sample of
                                         ///underlying data
   SubRasterImage() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(SubRasterImage);

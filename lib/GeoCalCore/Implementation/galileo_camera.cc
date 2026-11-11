@@ -8,7 +8,7 @@ using namespace GeoCal;
 template<class Archive>
 void GalileoCamera::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(QuaternionCamera);
+  ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
 }
 
 GEOCAL_IMPLEMENT(GalileoCamera);

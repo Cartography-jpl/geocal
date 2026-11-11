@@ -9,8 +9,8 @@ template<class Archive>
 void SurfaceImageToImageMatch::serialize(Archive& ar,
                                          const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageToImageMatch) &
-      GEOCAL_NVP(igc1) & GEOCAL_NVP(igc2) & GEOCAL_NVP_(matcher) &
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageToImageMatch) & GEOCAL_NVP(igc1) &
+      GEOCAL_NVP(igc2) & GEOCAL_NVP_(matcher) &
       GEOCAL_NVP_(map_project_on_demand) & GEOCAL_NVP(simg1) &
       GEOCAL_NVP(simg2) & GEOCAL_NVP(pix_fact);
 }

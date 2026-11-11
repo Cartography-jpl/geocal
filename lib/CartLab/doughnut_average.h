@@ -84,9 +84,7 @@ private:
 
   // The input data, with 0's propagated
   mutable blitz::Array<double, 3> input_data;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 class RasterImageWrapCvdNorm : public CalcRaster {
@@ -109,9 +107,7 @@ protected:
 private:
   boost::shared_ptr<DoughnutAverage> davg_;
   int band_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 class RasterImageWrapPandif : public CalcRaster {
@@ -131,9 +127,7 @@ protected:
   RasterImageWrapPandif() {}
 private:
   boost::shared_ptr<DoughnutAverage> davg_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

@@ -68,9 +68,7 @@ protected:
   virtual void notify_update() { notify_update_do(*this); }
 private:
   boost::shared_ptr<PiecewiseLinear> e_corr_, n_corr_, u_corr_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

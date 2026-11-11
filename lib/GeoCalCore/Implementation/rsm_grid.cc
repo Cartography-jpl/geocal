@@ -21,11 +21,11 @@ void RsmGrid::load(Archive& ar, const unsigned int version)
   // NaN.
   blitz::Array<double, 3> line_no_nan;
   blitz::Array<double, 3> sample_no_nan;
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RsmBase) &
-      GEOCAL_NVP2("line", line_no_nan) & GEOCAL_NVP2("sample", sample_no_nan) &
-      GEOCAL_NVP_(x_start) & GEOCAL_NVP_(y_start) & GEOCAL_NVP_(z_start) &
-      GEOCAL_NVP_(x_delta) & GEOCAL_NVP_(y_delta) & GEOCAL_NVP_(z_delta) &
-      GEOCAL_NVP_(min_line) & GEOCAL_NVP_(max_line) & GEOCAL_NVP_(min_sample) &
+  ar& GEOCAL_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP2("line", line_no_nan) &
+      GEOCAL_NVP2("sample", sample_no_nan) & GEOCAL_NVP_(x_start) &
+      GEOCAL_NVP_(y_start) & GEOCAL_NVP_(z_start) & GEOCAL_NVP_(x_delta) &
+      GEOCAL_NVP_(y_delta) & GEOCAL_NVP_(z_delta) & GEOCAL_NVP_(min_line) &
+      GEOCAL_NVP_(max_line) & GEOCAL_NVP_(min_sample) &
       GEOCAL_NVP_(max_sample) & GEOCAL_NVP_(ignore_igc_error_in_fit);
   line_.resize(line_no_nan.shape());
   sample_.resize(sample_no_nan.shape());
@@ -67,11 +67,11 @@ void RsmGrid::save(Archive& ar, const unsigned int version) const
   blitz::Array<double, 3> sample_no_nan(sample_.shape());
   line_no_nan = where(blitz_isnan(line_), -1e20, line_);
   sample_no_nan = where(blitz_isnan(sample_), -1e20, sample_);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RsmBase) &
-      GEOCAL_NVP2("line", line_no_nan) & GEOCAL_NVP2("sample", sample_no_nan) &
-      GEOCAL_NVP_(x_start) & GEOCAL_NVP_(y_start) & GEOCAL_NVP_(z_start) &
-      GEOCAL_NVP_(x_delta) & GEOCAL_NVP_(y_delta) & GEOCAL_NVP_(z_delta) &
-      GEOCAL_NVP_(min_line) & GEOCAL_NVP_(max_line) & GEOCAL_NVP_(min_sample) &
+  ar& GEOCAL_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP2("line", line_no_nan) &
+      GEOCAL_NVP2("sample", sample_no_nan) & GEOCAL_NVP_(x_start) &
+      GEOCAL_NVP_(y_start) & GEOCAL_NVP_(z_start) & GEOCAL_NVP_(x_delta) &
+      GEOCAL_NVP_(y_delta) & GEOCAL_NVP_(z_delta) & GEOCAL_NVP_(min_line) &
+      GEOCAL_NVP_(max_line) & GEOCAL_NVP_(min_sample) &
       GEOCAL_NVP_(max_sample) & GEOCAL_NVP_(ignore_igc_error_in_fit);
 
   // Older version didn't have number of digits

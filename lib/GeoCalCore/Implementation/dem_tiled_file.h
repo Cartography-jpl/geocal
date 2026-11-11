@@ -85,9 +85,7 @@ protected:
                                              ///data to get meters.
   double no_data_value_;                     ///< No data value.
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(DemTiledFile);

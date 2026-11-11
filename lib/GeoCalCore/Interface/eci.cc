@@ -10,7 +10,7 @@ using namespace GeoCal;
 template<class Archive>
 void Eci::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CartesianInertial);
+  ar& GEOCAL_BASE_OBJECT_NVP(CartesianInertial);
 }
 
 GEOCAL_IMPLEMENT(Eci);

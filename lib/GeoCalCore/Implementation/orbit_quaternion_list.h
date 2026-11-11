@@ -189,9 +189,7 @@ protected:
       orbit_data_map[(*i)->time()] = *i;
     initialize();
   }
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -250,12 +248,7 @@ private:
   boost::shared_ptr<Orbit> orbit_underlying_;
   boost::shared_ptr<TimeTable> tt;
   double sample_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 }
 

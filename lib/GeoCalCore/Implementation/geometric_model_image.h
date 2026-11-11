@@ -57,9 +57,7 @@ private:
   interpolation_type itype_;
   boost::shared_ptr<RasterImage> raw_data_;
   boost::shared_ptr<GeometricModel> model;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

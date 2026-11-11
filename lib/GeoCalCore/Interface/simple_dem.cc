@@ -12,5 +12,5 @@ void SimpleDemT<G>::serialize(Archive& ar, const unsigned int UNUSED(version))
   ar& GEOCAL_NVP_(h);
 }
 
-BOOST_CLASS_EXPORT_IMPLEMENT(SimpleDemT<Geodetic>);
+GEOCAL_EXPORT_IMPLEMENT(SimpleDemT<Geodetic>);
 #endif

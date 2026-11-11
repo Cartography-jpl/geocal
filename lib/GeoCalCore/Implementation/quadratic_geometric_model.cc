@@ -10,10 +10,10 @@ using namespace blitz;
 template<class Archive>
 void QuadraticGeometricModel::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GeometricModel) & GEOCAL_NVP(tp) &
+  ar& GEOCAL_BASE_OBJECT_NVP(GeometricModel) & GEOCAL_NVP(tp) &
       GEOCAL_NVP(trans) & GEOCAL_NVP(inv_trans) & GEOCAL_NVP(mag_ln) &
       GEOCAL_NVP(mag_smp) & GEOCAL_NVP(ft) & GEOCAL_NVP(min_tp_to_fit_);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

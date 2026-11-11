@@ -113,11 +113,7 @@ protected:
   std::string first_file; ///< First file we have in
                           ///loc_to_file. Useful as a sample file
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -173,12 +169,7 @@ protected:
   // ConstantRasterImage we create.
   int file_spacing_number_line, file_spacing_number_sample;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -234,12 +225,7 @@ protected:
   // See comment above in GdalCartLabMultifile.
   int file_spacing_number_line, file_spacing_number_sample;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -276,9 +262,7 @@ public:
   virtual ~VicarCartLabMultifileSetup() {};
 private:
   VicarCartLabMultifileSetup() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

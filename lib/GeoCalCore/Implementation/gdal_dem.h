@@ -84,11 +84,7 @@ private:
     DemTiledFile::initialize(t, D, t->map_info(), Outside_dem_is_error,
                              t->linear_unit_scale(), t->no_data_value());
   }
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 }
 GEOCAL_EXPORT_KEY(GdalDem);

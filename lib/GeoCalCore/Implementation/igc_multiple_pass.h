@@ -78,9 +78,7 @@ public:
   }
 private:
   std::vector<boost::shared_ptr<IgcCollection>> igc_list;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

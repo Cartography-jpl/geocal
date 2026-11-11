@@ -11,8 +11,7 @@ using namespace GeoCal;
 template<class Archive>
 void GroundMspiIgc::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(IpiImageGroundConnection) &
-      GEOCAL_NVP(mspi_cam);
+  ar& GEOCAL_BASE_OBJECT_NVP(IpiImageGroundConnection) & GEOCAL_NVP(mspi_cam);
 }
 
 GEOCAL_IMPLEMENT(GroundMspiIgc);

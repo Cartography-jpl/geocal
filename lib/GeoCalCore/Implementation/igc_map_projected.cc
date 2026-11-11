@@ -29,22 +29,22 @@ void IgcMapProjectedBase::serialize(Archive& ar, const unsigned int version)
   ar& GEOCAL_NVP_(igc_original) & GEOCAL_NVP_(igc) & GEOCAL_NVP_(avg_factor) &
       GEOCAL_NVP_(grid_spacing) & GEOCAL_NVP_(fill_value) & GEOCAL_NVP(mi) &
       GEOCAL_NVP_(read_into_memory);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
 void IgcMapProjected::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(IgcMapProjectedBase);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) &
+      GEOCAL_BASE_OBJECT_NVP(IgcMapProjectedBase);
 }
 
 template<class Archive>
 void IgcMapProjectedMultiBand::serialize(Archive& ar,
                                          const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRasterMultiBand) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(IgcMapProjectedBase);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRasterMultiBand) &
+      GEOCAL_BASE_OBJECT_NVP(IgcMapProjectedBase);
 }
 
 GEOCAL_IMPLEMENT(IgcMapProjectedBase);

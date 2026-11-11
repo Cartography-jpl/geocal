@@ -8,22 +8,21 @@ using namespace blitz;
 template<class Archive>
 void DoughnutAverage::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRasterMultiBand) &
-      GEOCAL_NVP(rimg) & GEOCAL_NVP(whsize) & GEOCAL_NVP(dhsize) &
-      GEOCAL_NVP_(allow_gore);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRasterMultiBand) & GEOCAL_NVP(rimg) &
+      GEOCAL_NVP(whsize) & GEOCAL_NVP(dhsize) & GEOCAL_NVP_(allow_gore);
 }
 
 template<class Archive>
 void RasterImageWrapCvdNorm::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(davg) &
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(davg) &
       GEOCAL_NVP_(band);
 }
 
 template<class Archive>
 void RasterImageWrapPandif::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(davg);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(davg);
 }
 
 GEOCAL_IMPLEMENT(DoughnutAverage);

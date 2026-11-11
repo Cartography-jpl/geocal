@@ -11,11 +11,11 @@ using namespace GeoCal;
 template<class Archive>
 void OrbitOffsetCorrection::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(OrbitCorrection) &
-      GEOCAL_NVP(att_corr) & GEOCAL_NVP(pos_corr) &
-      GEOCAL_NVP_(outside_is_error) & GEOCAL_NVP_(fit_position_x) &
-      GEOCAL_NVP_(fit_position_y) & GEOCAL_NVP_(fit_position_z) &
-      GEOCAL_NVP_(fit_yaw) & GEOCAL_NVP_(fit_pitch) & GEOCAL_NVP_(fit_roll) &
+  ar& GEOCAL_BASE_OBJECT_NVP(OrbitCorrection) & GEOCAL_NVP(att_corr) &
+      GEOCAL_NVP(pos_corr) & GEOCAL_NVP_(outside_is_error) &
+      GEOCAL_NVP_(fit_position_x) & GEOCAL_NVP_(fit_position_y) &
+      GEOCAL_NVP_(fit_position_z) & GEOCAL_NVP_(fit_yaw) &
+      GEOCAL_NVP_(fit_pitch) & GEOCAL_NVP_(fit_roll) &
       GEOCAL_NVP_(use_local_north_coordinate);
 }
 

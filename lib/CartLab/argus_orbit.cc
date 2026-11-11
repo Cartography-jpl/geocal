@@ -22,20 +22,20 @@ using namespace GeoCal;
 template<class Archive>
 void ArgusOrbitData::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(AircraftOrbitData);
+  ar& GEOCAL_BASE_OBJECT_NVP(AircraftOrbitData);
   ar& GEOCAL_NVP_(camera_number) & GEOCAL_NVP_(file_name);
 }
 
 template<class Archive>
 void ArgusOrbit::save(Archive& ar, const unsigned int version) const
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(fname);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(fname);
 }
 
 template<class Archive>
 void ArgusOrbit::load(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(fname);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(fname);
   init(fname);
 }
 

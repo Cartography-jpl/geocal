@@ -61,9 +61,7 @@ private:
   int naif_code_;
   Time time_;
   SpiceKernelList kernel_list_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(SpiceDem);

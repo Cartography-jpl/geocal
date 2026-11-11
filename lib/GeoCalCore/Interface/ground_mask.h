@@ -74,9 +74,7 @@ public:
 
   virtual void print(std::ostream& Os) const = 0;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -137,9 +135,7 @@ public:
 
   std::vector<boost::shared_ptr<GroundMask>> mask_list;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

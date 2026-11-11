@@ -12,7 +12,7 @@ using namespace blitz;
 template<class Archive>
 void MspiCamera::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(QuaternionCamera);
+  ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
   ar& GEOCAL_NVP(fname) & GEOCAL_NVP_(granule_id) & GEOCAL_NVP_(epsilon) &
       GEOCAL_NVP_(psi) & GEOCAL_NVP_(theta) & GEOCAL_NVP_(boresight_angle) &
       GEOCAL_NVP_(yaw) & GEOCAL_NVP_(pitch) & GEOCAL_NVP_(roll) &

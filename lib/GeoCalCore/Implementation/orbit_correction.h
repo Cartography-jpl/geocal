@@ -46,9 +46,7 @@ public:
 private:
   mutable bool pos_corr_is_cf_cache_;
   mutable bool pos_corr_is_cf_cache_valid_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

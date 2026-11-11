@@ -48,9 +48,7 @@ private:
   boost::shared_ptr<QuaternionCamera> mspi_cam;
 
   GroundMspiIgc() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

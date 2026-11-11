@@ -90,7 +90,7 @@ config_env() {
 config_doc() {
   case $1 in
     default) echo "configure, make, check, golden-check, install, installcheck" ;;
-    style) echo "format-check, lint (new findings only), ruff format and check" ;;
+    style) echo "format-check, serialization engine names, lint (new findings only), ruff format and check" ;;
     generated) echo "./bootstrap changes nothing (configure and Makefile.in are current)" ;;
     minimums) echo "gcc 14, Boost 1.84, python 3.13: build, check, golden-check" ;;
     newest) echo "canary: gcc 16, the newest packages the afids ones allow: build, check, golden-check" ;;
@@ -122,6 +122,7 @@ END
 $SRC/configure --prefix=$PWD/inst $CI_CONFIGURE_FLAGS
 make -j$JOBS
 make format-check
+python $SRC/script/check_engine_names.py --root $SRC
 make -k -j$JOBS lint > lint.log 2>&1 || true
 python $SRC/script/compare_findings.py compare $SRC/script/check_all_baseline/lint.txt lint.log
 ruff format --check $SRC/python

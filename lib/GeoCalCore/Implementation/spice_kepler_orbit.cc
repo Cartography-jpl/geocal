@@ -15,7 +15,7 @@ using namespace GeoCal;
 template<class Archive>
 void SpiceKeplerOrbit::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(elements);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(elements);
 }
 
 GEOCAL_IMPLEMENT(SpiceKeplerOrbit);

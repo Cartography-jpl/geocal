@@ -30,7 +30,7 @@ void QuaternionCamera::serialize(Archive& ar, const unsigned int version)
       GEOCAL_NVP_(frame_to_sc) & GEOCAL_NVP_(frame_convention) &
       GEOCAL_NVP_(line_direction) & GEOCAL_NVP_(sample_direction) &
       GEOCAL_NVP_(parameter_mask);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 GEOCAL_IMPLEMENT(QuaternionCamera);

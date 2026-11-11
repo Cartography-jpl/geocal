@@ -107,9 +107,7 @@ private:
   int num_parameter() const;
   int total_num_parameter() const;
   static const std::vector<std::string>& full_parameter_name();
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

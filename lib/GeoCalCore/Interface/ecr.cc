@@ -16,7 +16,7 @@ using namespace GeoCal;
 template<class Archive>
 void Ecr::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CartesianFixed);
+  ar& GEOCAL_BASE_OBJECT_NVP(CartesianFixed);
 }
 
 GEOCAL_IMPLEMENT(Ecr);

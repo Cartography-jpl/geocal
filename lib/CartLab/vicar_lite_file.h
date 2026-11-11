@@ -274,11 +274,7 @@ private:
   void process_label(const std::string& label);
   void initialize(const std::string& Fname, access_type Access = READ,
                   bool Force_area_pixel = false);
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 //-----------------------------------------------------------------------
@@ -1084,11 +1080,7 @@ private:
   int band_;
   boost::shared_ptr<VicarLiteFile> f_;
   bool force_map_info_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -1170,9 +1162,7 @@ protected:
 private:
   int band_;
   boost::shared_ptr<VicarLiteFile> f_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& Ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

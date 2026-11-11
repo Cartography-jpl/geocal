@@ -7,9 +7,9 @@ using namespace GeoCal;
 template<class Archive>
 void GroundMspiOrbit::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(tstart) &
-      GEOCAL_NVP(pos) & GEOCAL_NVP_(azimuth) &
-      GEOCAL_NVP_(start_elevation_angle) & GEOCAL_NVP_(rotation_rate);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(tstart) & GEOCAL_NVP(pos) &
+      GEOCAL_NVP_(azimuth) & GEOCAL_NVP_(start_elevation_angle) &
+      GEOCAL_NVP_(rotation_rate);
 }
 
 GEOCAL_IMPLEMENT(GroundMspiOrbit);

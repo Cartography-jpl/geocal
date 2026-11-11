@@ -17,7 +17,7 @@ void RsmBase::serialize(Archive& ar, const unsigned int version)
   if(version > 0) {
     ar& GEOCAL_NVP_(image_identifier) & GEOCAL_NVP_(rsm_support_data_edition);
   }
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 template<class Archive>
 void RsmBase::save(Archive& ar, const unsigned int version) const

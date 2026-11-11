@@ -30,9 +30,7 @@ public:
 private:
   SpiceKeplerOrbit() {}
   blitz::Array<double, 1> elements_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

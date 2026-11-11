@@ -63,9 +63,7 @@ protected:
 private:
   int number_row_acquired_simultaneously_, number_col_acquired_simultaneously_;
   double time_between_adjacent_row_group_, time_between_adjacent_col_group_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -258,9 +256,7 @@ private:
   boost::shared_ptr<GroundCoordinate> ground_reference_point_;
   boost::optional<int> full_number_line_, full_number_sample_;
   int min_line_, max_line_, min_sample_, max_sample_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

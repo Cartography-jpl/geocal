@@ -98,9 +98,7 @@ private:
   double roll_, pitch_, heading_;
   VerticalDefinition vertical_definition_;
   Geodetic position_geodetic_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

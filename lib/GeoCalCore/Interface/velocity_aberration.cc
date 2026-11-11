@@ -22,14 +22,14 @@ void VelocityAberration::serialize(Archive& ar, const unsigned int version)
 template<class Archive>
 void NoVelocityAberration::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(VelocityAberration);
+  ar& GEOCAL_BASE_OBJECT_NVP(VelocityAberration);
 }
 
 template<class Archive>
 void VelocityAberrationFirstOrder::serialize(Archive& ar,
                                              const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(VelocityAberration);
+  ar& GEOCAL_BASE_OBJECT_NVP(VelocityAberration);
 }
 
 GEOCAL_IMPLEMENT(VelocityAberration);

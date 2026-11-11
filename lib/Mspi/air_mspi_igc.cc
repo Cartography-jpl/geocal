@@ -17,9 +17,8 @@ void AirMspiIgc::serialize(Archive& ar, const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(WithParameterNested);
   GEOCAL_BASE(AirMspiIgc, WithParameterNested);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(IpiImageGroundConnection) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(WithParameterNested) &
-      GEOCAL_NVP_(gimbal);
+  ar& GEOCAL_BASE_OBJECT_NVP(IpiImageGroundConnection) &
+      GEOCAL_BASE_OBJECT_NVP(WithParameterNested) & GEOCAL_NVP_(gimbal);
 }
 
 GEOCAL_IMPLEMENT(AirMspiIgc);

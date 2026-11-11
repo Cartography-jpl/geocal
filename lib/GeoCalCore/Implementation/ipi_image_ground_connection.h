@@ -219,9 +219,7 @@ private:
   boost::shared_ptr<Ipi> ipi_;
   double res, max_h;
   mutable boost::multi_array<ScLookVector, 4> sc_look_vector_cache;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

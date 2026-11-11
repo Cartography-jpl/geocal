@@ -36,11 +36,7 @@ private:
   boost::shared_ptr<MemoryMapArray<char, 3>> msl_;
   ///< Data. We read this as raw bytes
   ///so we don't have any endian problems.
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 }

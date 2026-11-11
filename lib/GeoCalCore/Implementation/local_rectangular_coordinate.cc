@@ -16,14 +16,14 @@ template<class Archive>
 void LocalRectangularCoordinate::serialize(Archive& ar,
                                            const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundCoordinate) &
-      GEOCAL_NVP(parameter) & GEOCAL_NVP(position);
+  ar& GEOCAL_BASE_OBJECT_NVP(GroundCoordinate) & GEOCAL_NVP(parameter) &
+      GEOCAL_NVP(position);
 }
 
 template<class Archive>
 void LocalRcConverter::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CoordinateConverter) & GEOCAL_NVP(p);
+  ar& GEOCAL_BASE_OBJECT_NVP(CoordinateConverter) & GEOCAL_NVP(p);
 }
 
 template<class Archive>

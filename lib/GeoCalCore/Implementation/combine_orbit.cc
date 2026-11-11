@@ -8,7 +8,7 @@ using namespace GeoCal;
 template<class Archive>
 void CombineOrbit::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orb_list);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orb_list);
 
   // On deserialization, reset transient cache and mark as unsorted
   if(Archive::is_loading::value) {

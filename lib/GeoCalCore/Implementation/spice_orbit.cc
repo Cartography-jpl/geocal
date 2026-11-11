@@ -11,14 +11,14 @@ using namespace blitz;
 template<class Archive>
 void SpiceOrbit::save(Archive& ar, const unsigned int version) const
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(body_id) &
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(body_id) &
       GEOCAL_NVP_(satellite_id) & GEOCAL_NVP_(kernel_name);
 }
 
 template<class Archive>
 void SpiceOrbit::load(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(body_id) &
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(body_id) &
       GEOCAL_NVP_(satellite_id) & GEOCAL_NVP_(kernel_name);
   if(kernel_name_ != "")
     SpiceHelper::add_kernel(kernel_name_);

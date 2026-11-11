@@ -52,7 +52,7 @@ boost::serialization::save(polymorphic_oarchive& ar,
 template<class Archive>
 void RsmMultiSection::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP(nline_sec) &
+  ar& GEOCAL_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP(nline_sec) &
       GEOCAL_NVP(nsamp_sec) & GEOCAL_NVP_(border) & GEOCAL_NVP(sec) &
       GEOCAL_NVP(lp);
 }

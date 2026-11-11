@@ -24,8 +24,8 @@ void VicarDem::load(Archive& ar, const unsigned int version)
 template<class Archive>
 void VicarDem::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP_(vicar_file);
-  boost::serialization::split_member(ar, *this, version);
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP_(vicar_file);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 GEOCAL_IMPLEMENT(VicarDem);

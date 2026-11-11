@@ -31,7 +31,7 @@ void PiecewiseLinear::serialize(Archive& ar, const unsigned int version)
   // this was all true
   if(version > 0)
     ar& GEOCAL_NVP_(pm);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 GEOCAL_IMPLEMENT(PiecewiseLinear);

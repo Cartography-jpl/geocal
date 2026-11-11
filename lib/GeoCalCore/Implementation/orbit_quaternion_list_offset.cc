@@ -20,16 +20,16 @@ template<class Archive>
 void OrbitQuaternionListOffset::serialize(Archive& ar,
                                           const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) &
-      GEOCAL_NVP_(orbit_underlying) & GEOCAL_NVP_(pos_off);
-  boost::serialization::split_member(ar, *this, version);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orbit_underlying) &
+      GEOCAL_NVP_(pos_off);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
 void OrbitScCoorOffset::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) &
-      GEOCAL_NVP_(orbit_underlying) & GEOCAL_NVP_(pos_off);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orbit_underlying) &
+      GEOCAL_NVP_(pos_off);
 }
 
 GEOCAL_IMPLEMENT(OrbitQuaternionListOffset);

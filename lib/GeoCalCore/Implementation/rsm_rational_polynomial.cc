@@ -14,7 +14,7 @@ using namespace blitz;
 template<class Archive>
 void RsmRationalPolynomial::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP_(line_offset) &
+  ar& GEOCAL_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP_(line_offset) &
       GEOCAL_NVP_(line_scale) & GEOCAL_NVP_(sample_offset) &
       GEOCAL_NVP_(sample_scale) & GEOCAL_NVP_(x_offset) & GEOCAL_NVP_(x_scale) &
       GEOCAL_NVP_(y_offset) & GEOCAL_NVP_(y_scale) & GEOCAL_NVP_(z_offset) &
@@ -28,7 +28,7 @@ void RsmRationalPolynomial::serialize(Archive& ar, const unsigned int version)
   if(version > 0) {
     ar& GEOCAL_NVP_(row_section_number) & GEOCAL_NVP_(col_section_number);
   }
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

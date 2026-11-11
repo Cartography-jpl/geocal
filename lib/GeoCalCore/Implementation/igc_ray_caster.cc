@@ -23,14 +23,14 @@ void IgcRayCaster::load(Archive& ar, const unsigned int version)
 template<class Archive>
 void IgcRayCaster::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RayCaster) & GEOCAL_NVP(igc) &
+  ar& GEOCAL_BASE_OBJECT_NVP(RayCaster) & GEOCAL_NVP(igc) &
       GEOCAL_NVP_(number_line_framelet) & GEOCAL_NVP_(start_position) &
       GEOCAL_NVP_(npos) & GEOCAL_NVP(ind) & GEOCAL_NVP(nintegration_step) &
       GEOCAL_NVP(nsub_line) & GEOCAL_NVP(nsub_sample) &
       GEOCAL_NVP_(start_sample) & GEOCAL_NVP_(number_sample) &
       GEOCAL_NVP(is_forward) & GEOCAL_NVP_(include_path_distance) &
       GEOCAL_NVP(resolution) & GEOCAL_NVP(max_height);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 GEOCAL_IMPLEMENT(IgcRayCaster);

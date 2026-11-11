@@ -8,7 +8,7 @@ using namespace GeoCal;
 template<class Archive>
 void ArgusCamera::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(QuaternionCamera);
+  ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
   ar& GEOCAL_NVP_(roll) & GEOCAL_NVP_(pitch) & GEOCAL_NVP_(yaw);
 }
 

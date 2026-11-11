@@ -72,12 +72,7 @@ private:
   boost::shared_ptr<Orbit> orbit_underlying_;
   blitz::Array<double, 1> pos_off_;
   void init();
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -137,9 +132,7 @@ private:
   // is actually of the type OrbitQuaternionList.
   boost::shared_ptr<Orbit> orbit_underlying_;
   blitz::Array<double, 1> pos_off_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

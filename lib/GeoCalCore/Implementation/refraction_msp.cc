@@ -15,9 +15,8 @@ using namespace blitz;
 template<class Archive>
 void RefractionMsp::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Refraction) &
-      GEOCAL_NVP_(wavelength) & GEOCAL_NVP_(temperature) &
-      GEOCAL_NVP_(pressure);
+  ar& GEOCAL_BASE_OBJECT_NVP(Refraction) & GEOCAL_NVP_(wavelength) &
+      GEOCAL_NVP_(temperature) & GEOCAL_NVP_(pressure);
 }
 
 GEOCAL_IMPLEMENT(RefractionMsp);

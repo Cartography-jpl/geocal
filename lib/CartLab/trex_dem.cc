@@ -8,31 +8,31 @@ using namespace GeoCal;
 template<class Archive>
 void TrexDemData::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(VicarCartLabMultifile);
+  ar& GEOCAL_BASE_OBJECT_NVP(VicarCartLabMultifile);
 }
 
 template<class Archive>
 void GdalTrexDemData::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GdalCartLabMultifile);
+  ar& GEOCAL_BASE_OBJECT_NVP(GdalCartLabMultifile);
 }
 
 template<class Archive>
 void TrexLwmData::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(VicarCartLabMultifile);
+  ar& GEOCAL_BASE_OBJECT_NVP(VicarCartLabMultifile);
 }
 
 template<class Archive>
 void TrexDem::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(f);
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(f);
 }
 
 template<class Archive>
 void GdalTrexDem::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(f);
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(f);
 }
 
 GEOCAL_IMPLEMENT(TrexDemData);

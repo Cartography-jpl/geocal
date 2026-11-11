@@ -29,9 +29,7 @@ protected:
 private:
   boost::shared_ptr<RasterImage> raw_data;
   int magfactor_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(MagnifyReplicate);

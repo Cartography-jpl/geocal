@@ -48,9 +48,7 @@ private:
   double roll_;  // Roll angle, in degrees.
   double pitch_; // Pitch angle, in degrees.
   double yaw_;   // Yaw angle, in degrees.
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(ArgusCamera);

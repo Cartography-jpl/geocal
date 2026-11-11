@@ -208,9 +208,7 @@ private:
   int swath_sample_start_ = 0;
   int swath_number_sample_ = std::numeric_limits<int>::max();
   Resampler() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

@@ -9,7 +9,7 @@ using namespace GeoCal;
 template<class Archive>
 void SpotOrbit::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit);
   ar& GEOCAL_NVP(teph) & GEOCAL_NVP(posvel) & GEOCAL_NVP(sc_to_orb);
 }
 

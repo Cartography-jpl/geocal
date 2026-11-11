@@ -10,7 +10,7 @@ void GdalDem::save(Archive& ar, const unsigned int version) const
   unsigned int ntile = number_tile();
   int tile_number_line = number_line_per_tile();
   int tile_number_sample = number_sample_per_tile();
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(fname) &
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(fname) &
       GEOCAL_NVP_(band_id) & GEOCAL_NVP2("number_tile", ntile) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP(tile_number_sample);
 }
@@ -21,7 +21,7 @@ void GdalDem::load(Archive& ar, const unsigned int version)
   unsigned int ntile;
   int tile_number_line;
   int tile_number_sample;
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(fname) &
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(fname) &
       GEOCAL_NVP_(band_id) & GEOCAL_NVP2("number_tile", ntile) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP(tile_number_sample);
   initialize(fname, datum_, band_id_, outside_dem_is_error_, ntile,

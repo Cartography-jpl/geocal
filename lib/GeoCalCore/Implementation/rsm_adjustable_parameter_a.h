@@ -86,9 +86,7 @@ private:
   // the TRE are fixed at 0.
   ArrayAd<double, 1> full_parameter_;
   static const std::vector<std::string>& full_parameter_name();
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

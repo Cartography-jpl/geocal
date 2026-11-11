@@ -29,8 +29,8 @@ void TiledFile<T, D>::save(Archive& ar,
 {
   // Note this other form seems to be required. Not sure exactly why,
   // but some template thing or other.
-  //ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(TiledFileBase<D>);
-  ar& boost::serialization::base_object<TiledFileBase<D>>(*this);
+  //ar & GEOCAL_BASE_OBJECT_NVP(TiledFileBase<D>);
+  ar& GEOCAL_BASE_OBJECT(TiledFileBase<D>);
 }
 
 template<class T, std::size_t D>
@@ -39,8 +39,8 @@ void TiledFile<T, D>::load(Archive& ar, const unsigned int UNUSED(version))
 {
   // Note this other form seems to be required. Not sure exactly why,
   // but some template thing or other.
-  //ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(TiledFileBase<D>);
-  ar& boost::serialization::base_object<TiledFileBase<D>>(*this);
+  //ar & GEOCAL_BASE_OBJECT_NVP(TiledFileBase<D>);
+  ar& GEOCAL_BASE_OBJECT(TiledFileBase<D>);
   tile_.resize(TiledFileBase<D>::number_tile_);
   next_swap_ = tile_.begin();
 }

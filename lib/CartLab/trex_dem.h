@@ -21,9 +21,7 @@ public:
 protected:
   TrexDemData() {}
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -42,9 +40,7 @@ public:
 protected:
   GdalTrexDemData() {}
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -78,9 +74,7 @@ public:
               bool Favor_memory_mapped = true);
   virtual ~TrexLwmData() {}
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -140,9 +134,7 @@ public:
 private:
   boost::shared_ptr<TrexDemData> f;
   std::string dbname, dirbase;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -202,9 +194,7 @@ public:
 private:
   boost::shared_ptr<GdalTrexDemData> f;
   std::string dbname, dirbase;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(TrexDemData);

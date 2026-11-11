@@ -7,8 +7,7 @@ using namespace GeoCal;
 template<class Archive>
 void Landsat7Global::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(VicarCartLabMultifile) &
-      GEOCAL_NVP_(band);
+  ar& GEOCAL_BASE_OBJECT_NVP(VicarCartLabMultifile) & GEOCAL_NVP_(band);
 }
 
 GEOCAL_IMPLEMENT(Landsat7Global);

@@ -66,9 +66,7 @@ private:
   Time min_t;
   int max_l;
   double tspace;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

@@ -6,15 +6,13 @@ using namespace GeoCal;
 template<class Archive>
 void PlanetFixed::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CartesianFixed) &
-      GEOCAL_NVP_(naif_code);
+  ar& GEOCAL_BASE_OBJECT_NVP(CartesianFixed) & GEOCAL_NVP_(naif_code);
 }
 
 template<class Archive>
 void PlanetInertial::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CartesianInertial) &
-      GEOCAL_NVP_(naif_code);
+  ar& GEOCAL_BASE_OBJECT_NVP(CartesianInertial) & GEOCAL_NVP_(naif_code);
 }
 
 template<class Archive>

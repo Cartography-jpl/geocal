@@ -27,12 +27,23 @@
 #define GEOCAL_NVP_(x)                                                         \
   boost::serialization::make_nvp(BOOST_PP_STRINGIZE(x), x##_)
 #define GEOCAL_NVP2(x, y) boost::serialization::make_nvp(x, y)
+// Write or read the base class BASE (by name, as the XML element).
+#define GEOCAL_BASE_OBJECT_NVP(BASE) BOOST_SERIALIZATION_BASE_OBJECT_NVP(BASE)
+// The base class BASE without a name of its own (as TiledFile writes it).
+#define GEOCAL_BASE_OBJECT(BASE) boost::serialization::base_object<BASE>(*this)
+// In serialize(): go on to save() and load() (class declared with
+// GEOCAL_SERIALIZABLE_WITH_SPLIT).
+#define GEOCAL_SPLIT_SAVE_LOAD(ar, version)                                    \
+  boost::serialization::split_member(ar, *this, version)
 #define GEOCAL_IMPLEMENT(NAME)                                                 \
   BOOST_CLASS_EXPORT_IMPLEMENT(GeoCal::NAME);                                  \
   template void NAME::serialize(boost::archive::polymorphic_oarchive& ar,      \
                                 const unsigned int version);                   \
   template void NAME::serialize(boost::archive::polymorphic_iarchive& ar,      \
                                 const unsigned int version);
+// The export part of GEOCAL_IMPLEMENT alone, for classes that
+// instantiate their serialize (or save and load) themselves.
+#define GEOCAL_EXPORT_IMPLEMENT(NAME) BOOST_CLASS_EXPORT_IMPLEMENT(GeoCal::NAME)
 #define GEOCAL_SPLIT_IMPLEMENT(NAME)                                           \
   BOOST_CLASS_EXPORT_IMPLEMENT(GeoCal::NAME);                                  \
   template void NAME::save(boost::archive::polymorphic_oarchive& ar,           \

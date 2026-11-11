@@ -10,8 +10,7 @@ using namespace GeoCal;
 template<class Archive>
 void QuickBirdOrbit::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(eph) &
-      GEOCAL_NVP(att);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(eph) & GEOCAL_NVP(att);
 }
 
 template<class Archive>

@@ -184,9 +184,7 @@ private:
   double nline_sec, nsamp_sec;
   blitz::Array<boost::shared_ptr<RsmBase>, 2> sec;
   RsmLowOrderPolynomial lp;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

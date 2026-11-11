@@ -102,9 +102,7 @@ public:
 
   virtual void print(std::ostream& Os) const = 0;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -173,9 +171,7 @@ private:
   int max_l;
   double tspace;
   ConstantSpacingTimeTable() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -251,9 +247,7 @@ private:
   int framelet_size_;
   double tspace;
   ConstantSpacingFrameletTimeTable() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -320,9 +314,7 @@ protected:
   int min_line_;
   std::vector<Time> tlist;
   MeasuredTimeTable() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

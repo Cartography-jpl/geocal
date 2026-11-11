@@ -111,9 +111,7 @@ private:
   mutable std::vector<boost::shared_ptr<ImageGroundConnection>> igc_cache;
   void clear_cache() const { igc_cache.resize(0); }
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

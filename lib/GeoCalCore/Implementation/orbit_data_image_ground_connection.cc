@@ -9,7 +9,7 @@ template<class Archive>
 void OrbitDataImageGroundConnection::serialize(Archive& ar,
                                                const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageGroundConnection);
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP(orb) & GEOCAL_NVP(od) & GEOCAL_NVP(cam) &
       GEOCAL_NVP_(refraction) & GEOCAL_NVP(res) & GEOCAL_NVP(b) &
       GEOCAL_NVP(max_h);

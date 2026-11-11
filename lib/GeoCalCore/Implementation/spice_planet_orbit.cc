@@ -11,7 +11,7 @@ using namespace GeoCal;
 template<class Archive>
 void SpicePlanetOrbit::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(target_name) &
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(target_name) &
       GEOCAL_NVP_(spacecraft_reference_frame_name) & GEOCAL_NVP_(kernel_list) &
       GEOCAL_NVP_(naif_id);
   // Older version didn't have abcorr_, it used the default

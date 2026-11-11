@@ -10,9 +10,9 @@ template<class Archive>
 void RsmImageGroundConnection::serialize(Archive& ar,
                                          const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageGroundConnection);
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP_(rsm);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

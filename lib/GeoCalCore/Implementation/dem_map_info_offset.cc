@@ -7,7 +7,7 @@ using namespace GeoCal;
 template<class Archive>
 void DemMapInfoOffset::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP_(dem) &
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP_(dem) &
       GEOCAL_NVP_(height_offset);
 }
 

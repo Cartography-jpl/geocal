@@ -11,8 +11,7 @@ using namespace blitz;
 template<class Archive>
 void RsmRpPlusGrid::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP(rp) &
-      GEOCAL_NVP(rgrid);
+  ar& GEOCAL_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP(rp) & GEOCAL_NVP(rgrid);
 }
 
 GEOCAL_IMPLEMENT(RsmRpPlusGrid);

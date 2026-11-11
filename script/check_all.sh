@@ -148,6 +148,15 @@ else
   add_summary "$name" format "FAILED (see $log)"
   status=1
 fi
+# Class code reaches Boost.Serialization only through the GEOCAL_ macros
+# (plan Phase 1 item 11); script/check_engine_names.py has the allow-list.
+log=$dir/check_all_engine_names.log
+if python3 "$srcdir/script/check_engine_names.py" --root "$srcdir" > "$log" 2>&1; then
+  add_summary "$name" engine-names "ok"
+else
+  add_summary "$name" engine-names "FAILED (see $log)"
+  status=1
+fi
 # make lint fails on any finding; what counts here is the comparison with
 # the baseline. A lint run that finds nothing to check is a failure.
 log=$dir/check_all_lint.log

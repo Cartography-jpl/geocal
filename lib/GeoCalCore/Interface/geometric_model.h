@@ -44,9 +44,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "Geometric model"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -97,9 +95,7 @@ public:
 private:
   std::vector<ImageCoordinate> y_tie, x_tie;
   int replace_point_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

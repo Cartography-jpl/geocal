@@ -34,8 +34,8 @@ void AttCsattb::serialize(Archive& ar, const unsigned int version)
 template<class Archive>
 void OrbitDes::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(pos) &
-      GEOCAL_NVP_(att) & GEOCAL_NVP_(naif_code);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(pos) & GEOCAL_NVP_(att) &
+      GEOCAL_NVP_(naif_code);
 }
 
 GEOCAL_IMPLEMENT(PosCsephb);

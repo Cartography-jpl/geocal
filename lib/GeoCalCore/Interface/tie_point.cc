@@ -22,7 +22,7 @@ void TiePointCollection::serialize(Archive& ar,
 {
   GEOCAL_GENERIC_BASE(TiePointCollection);
   GEOCAL_BASE(TiePointCollection, TiePointVector);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(TiePointVector);
+  ar& GEOCAL_BASE_OBJECT_NVP(TiePointVector);
 }
 
 GEOCAL_IMPLEMENT(TiePoint);

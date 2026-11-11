@@ -289,12 +289,7 @@ private:
     if(vicar_file_->has_rsm())
       rsm_ = vicar_file_->rsm();
   }
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
 boost::shared_ptr<RasterImage>

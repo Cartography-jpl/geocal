@@ -8,7 +8,7 @@ using namespace blitz;
 template<class Archive>
 void ContextSqrtDecodeImage::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(raw_data);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(raw_data);
 }
 
 GEOCAL_IMPLEMENT(ContextSqrtDecodeImage);

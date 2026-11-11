@@ -28,7 +28,7 @@ void Rsm::serialize(Archive& ar, const unsigned int version)
   } else {
     ar& GEOCAL_NVP2("cconv", cconv_not_used);
   }
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

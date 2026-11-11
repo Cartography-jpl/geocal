@@ -41,9 +41,7 @@ public:
   virtual void print(std::ostream& Os) const = 0;
 
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -94,9 +92,7 @@ public:
   }
 private:
   double u_; ///< Value to return everywhere.
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 typedef SimpleDatum NoDatum; ///< More descriptive name in some cases

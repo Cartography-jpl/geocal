@@ -44,11 +44,7 @@ private:
   int satellite_id_;
   int satellite_spice_id() const { return -100000 - satellite_id_; }
   std::string kernel_name_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 }
 

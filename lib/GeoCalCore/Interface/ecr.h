@@ -96,9 +96,7 @@ public:
   static Ecr sub_body_point(int Body_id, const Time& T);
   static double body_distance(int Body_id, const Time& T);
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

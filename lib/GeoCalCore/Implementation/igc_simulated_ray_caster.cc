@@ -9,7 +9,7 @@ using namespace blitz;
 template<class Archive>
 void IgcSimulatedRayCaster::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster);
   ar& GEOCAL_NVP_(igc) & GEOCAL_NVP_(number_integration_step) &
       GEOCAL_NVP_(fill_value) & GEOCAL_NVP_(raycast_resolution) &
       GEOCAL_NVP_(max_height) & GEOCAL_NVP_(img);

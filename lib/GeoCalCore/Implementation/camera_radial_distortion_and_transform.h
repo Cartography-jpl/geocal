@@ -68,9 +68,7 @@ private:
   int bin_mode_;
   blitz::Array<double, 1> ccd_off_, ccd_cen_, t_off_, tinv_off_;
   blitz::Array<double, 2> t_m_, tinv_m_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

@@ -108,9 +108,7 @@ protected:
   boost::shared_ptr<CartesianFixed> cf;
 private:
   blitz::Array<double, 2> rad;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(RayCaster);

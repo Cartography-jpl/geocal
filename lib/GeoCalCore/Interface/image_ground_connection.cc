@@ -20,7 +20,7 @@ template<class Archive>
 void OffsetImageGroundConnection::serialize(Archive& ar,
                                             const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageGroundConnection);
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP2("original_image_ground_connection", ig_) &
       GEOCAL_NVP_(line_offset) & GEOCAL_NVP_(sample_offset);
 }
@@ -29,7 +29,7 @@ template<class Archive>
 void ImageGroundConnectionCopy::serialize(Archive& ar,
                                           const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageGroundConnection);
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP2("original_image_ground_connection", igc);
 }
 

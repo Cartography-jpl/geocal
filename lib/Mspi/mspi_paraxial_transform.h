@@ -71,9 +71,7 @@ private:
   std::vector<double> y0_; // Y coordinate of principal point for each row
   int paraxial_y_mode_;
   MspiParaxialTransform() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

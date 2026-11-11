@@ -9,16 +9,14 @@ template<class Archive>
 void CalcRaster::save(Archive& ar, const unsigned int version) const
 {
   int number_tile = (int)tile.size();
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RasterImageVariable) &
-      GEOCAL_NVP(number_tile);
+  ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) & GEOCAL_NVP(number_tile);
 }
 
 template<class Archive>
 void CalcRaster::load(Archive& ar, const unsigned int version)
 {
   int number_tile;
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RasterImageVariable) &
-      GEOCAL_NVP(number_tile);
+  ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) & GEOCAL_NVP(number_tile);
   tile.resize(number_tile);
   next_swap = tile.begin();
 }

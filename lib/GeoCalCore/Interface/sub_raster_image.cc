@@ -8,8 +8,8 @@ using namespace blitz;
 template<class Archive>
 void SubRasterImage::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RasterImageVariable) &
-      GEOCAL_NVP_(data) & GEOCAL_NVP_(start_line) & GEOCAL_NVP_(start_sample);
+  ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) & GEOCAL_NVP_(data) &
+      GEOCAL_NVP_(start_line) & GEOCAL_NVP_(start_sample);
 }
 
 GEOCAL_IMPLEMENT(SubRasterImage);

@@ -444,9 +444,7 @@ private:
       rpc_.reset(new Rpc(gdal_data_base_->rpc()));
     // No RSM support yet
   }
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

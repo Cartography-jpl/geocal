@@ -21,9 +21,9 @@ void OrbitListCache::load(Archive& Ar, const unsigned int version)
 template<class Archive>
 void OrbitListCache::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) &
-      GEOCAL_NVP_(orbit_underlying) & GEOCAL_NVP(tt) & GEOCAL_NVP_(sample);
-  boost::serialization::split_member(ar, *this, version);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orbit_underlying) &
+      GEOCAL_NVP(tt) & GEOCAL_NVP_(sample);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 // Note, derived classes likely do *not* want to call this
@@ -35,7 +35,7 @@ void OrbitListCache::serialize(Archive& ar, const unsigned int version)
 template<class Archive>
 void OrbitQuaternionList::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(orbit_data_map);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(orbit_data_map);
 }
 
 GEOCAL_IMPLEMENT(OrbitListCache);

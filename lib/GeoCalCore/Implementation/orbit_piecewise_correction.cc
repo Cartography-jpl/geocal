@@ -8,8 +8,8 @@ template<class Archive>
 void OrbitPiecewiseCorrection::serialize(Archive& ar,
                                          const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(OrbitCorrection) &
-      GEOCAL_NVP_(e_corr) & GEOCAL_NVP_(n_corr) & GEOCAL_NVP_(u_corr);
+  ar& GEOCAL_BASE_OBJECT_NVP(OrbitCorrection) & GEOCAL_NVP_(e_corr) &
+      GEOCAL_NVP_(n_corr) & GEOCAL_NVP_(u_corr);
 }
 
 GEOCAL_IMPLEMENT(OrbitPiecewiseCorrection);

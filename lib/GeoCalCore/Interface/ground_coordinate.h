@@ -110,9 +110,7 @@ public:
 
   virtual void print(std::ostream& Os) const = 0;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -202,9 +200,7 @@ public:
 
   boost::array<double, 3> position;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -321,9 +317,7 @@ public:
   static ToolkitCoordinateInterface* toolkit_coordinate_interface;
 
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 // These are defined here instead of up in the class above because

@@ -70,9 +70,7 @@ private:
   add_file_skip_base_version(const std::string& Fname);
   const std::string& value_string(const std::string& Keyword) const;
   std::map<std::string, std::string> key_to_value;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -110,9 +108,7 @@ private:
   }
   blitz::Array<std::string, 2> data;
   MspiConfigTable() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**

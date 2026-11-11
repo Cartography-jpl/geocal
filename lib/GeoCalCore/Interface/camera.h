@@ -61,7 +61,6 @@ protected:
   Camera& operator=(const Camera&) = delete;
 
 public:
-
   //-----------------------------------------------------------------------
   /// This is the integration time in seconds.
   ///
@@ -162,9 +161,7 @@ public:
   virtual void print(std::ostream& Os) const { Os << "Camera"; }
 
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -239,9 +236,7 @@ private:
   boost::shared_ptr<Camera> cam_;
   int start_line_, start_sample_, number_line_, number_sample_;
   SubCamera() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -297,9 +292,7 @@ private:
   int nline, nsample;
   boost::math::quaternion<double> frame_to_sc;
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

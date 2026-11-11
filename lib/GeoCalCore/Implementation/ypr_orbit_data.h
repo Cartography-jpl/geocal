@@ -150,9 +150,7 @@ private:
   double roll_;             // Rotation about X-axis in degrees
   std::string euler_order_; // e.g., "ZYX", "XYZ", "321"
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

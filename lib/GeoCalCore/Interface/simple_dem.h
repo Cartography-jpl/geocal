@@ -84,9 +84,7 @@ public:
   void h(double Hnew) { h_ = Hnew; }
 private:
   double h_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 //-----------------------------------------------------------------------

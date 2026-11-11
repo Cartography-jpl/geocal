@@ -104,9 +104,7 @@ private:
   int min_l1b1_line;
   boost::shared_ptr<MSPI::Shared::L1B1Reader> l1b1_reader() const;
   AirMspiL1b1File() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 class AirMspiL1b1 : public RasterImageTiledFile {
@@ -131,9 +129,7 @@ public:
 private:
   boost::shared_ptr<AirMspiL1b1File> l1b1_file_;
   AirMspiL1b1() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

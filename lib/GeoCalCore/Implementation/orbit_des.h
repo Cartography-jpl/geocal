@@ -158,9 +158,7 @@ private:
   EphemerisSource e_source_;
   blitz::Array<double, 2> pos;
   PosCsephb() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -315,9 +313,7 @@ private:
   AttitudeSource a_source_;
   blitz::Array<double, 2> att;
   AttCsattb() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -382,9 +378,7 @@ private:
   boost::shared_ptr<AttCsattb> att_;
   int naif_code_;
   OrbitDes() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

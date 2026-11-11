@@ -27,8 +27,8 @@ void RsmBParameterDesc::serialize(Archive& ar, const unsigned int version)
 template<class Archive>
 void RsmAdjustableParameterB::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RsmAdjustableParameter) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(RsmBParameterDesc);
+  ar& GEOCAL_BASE_OBJECT_NVP(RsmAdjustableParameter) &
+      GEOCAL_BASE_OBJECT_NVP(RsmBParameterDesc);
 }
 
 GEOCAL_IMPLEMENT(RsmBParameterDesc);

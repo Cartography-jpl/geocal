@@ -12,9 +12,9 @@ using namespace blitz;
 template<class Archive>
 void RefractionSdp::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Refraction) & GEOCAL_NVP(alt) &
-      GEOCAL_NVP(lat) & GEOCAL_NVP(index_ref) & GEOCAL_NVP(k1) &
-      GEOCAL_NVP(k2) & GEOCAL_NVP(dens_fac);
+  ar& GEOCAL_BASE_OBJECT_NVP(Refraction) & GEOCAL_NVP(alt) & GEOCAL_NVP(lat) &
+      GEOCAL_NVP(index_ref) & GEOCAL_NVP(k1) & GEOCAL_NVP(k2) &
+      GEOCAL_NVP(dens_fac);
 }
 
 GEOCAL_IMPLEMENT(RefractionSdp);

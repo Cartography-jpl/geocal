@@ -7,8 +7,8 @@ using namespace GeoCal;
 template<class Archive>
 void AircraftOrbitData::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(QuaternionOrbitData) &
-      GEOCAL_NVP_(roll) & GEOCAL_NVP_(pitch) & GEOCAL_NVP_(heading) &
+  ar& GEOCAL_BASE_OBJECT_NVP(QuaternionOrbitData) & GEOCAL_NVP_(roll) &
+      GEOCAL_NVP_(pitch) & GEOCAL_NVP_(heading) &
       GEOCAL_NVP_(vertical_definition) & GEOCAL_NVP_(position_geodetic);
 }
 

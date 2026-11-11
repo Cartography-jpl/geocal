@@ -8,11 +8,11 @@ template<class Archive>
 void OrbitArray<PositionType, TimeCreatorType>::serialize(
     Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) &
-      GEOCAL_NVP(att_from_sc_to_ref_frame) & GEOCAL_NVP(serialize_data);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(att_from_sc_to_ref_frame) &
+      GEOCAL_NVP(serialize_data);
   if(serialize_data) {
     ar& GEOCAL_NVP(att_map) & GEOCAL_NVP(pos_map);
-    boost::serialization::split_member(ar, *this, version);
+    GEOCAL_SPLIT_SAVE_LOAD(ar, version);
   }
 }
 

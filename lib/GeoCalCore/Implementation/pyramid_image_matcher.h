@@ -74,9 +74,7 @@ private:
   boost::shared_ptr<ImageMatcher> match_;
   int start_level_;
   bool only_accept_finest_resolution_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

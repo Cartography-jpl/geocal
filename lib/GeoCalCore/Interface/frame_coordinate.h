@@ -30,9 +30,7 @@ public:
   double sample; ///< Sample number
   void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -78,9 +76,7 @@ public:
   {
     return FrameCoordinate(line.value(), sample.value());
   }
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

@@ -137,9 +137,7 @@ private:
   int min_line_, max_line_, min_sample_, max_sample_;
   int nline_fit_, nsample_fit_, nheight_fit_;
   bool ignore_igc_error_in_fit_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

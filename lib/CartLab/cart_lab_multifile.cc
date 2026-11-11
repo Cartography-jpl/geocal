@@ -52,11 +52,11 @@ void CartLabMultifile::load(Archive& ar, const unsigned int version)
 template<class Archive>
 void GdalCartLabMultifile::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CartLabMultifile);
+  ar& GEOCAL_BASE_OBJECT_NVP(CartLabMultifile);
   if(version > 1)
     ar& GEOCAL_NVP(file_spacing_number_line) &
         GEOCAL_NVP(file_spacing_number_sample);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -80,12 +80,12 @@ void GdalCartLabMultifile::load(Archive& Ar, const unsigned int version)
 template<class Archive>
 void VicarCartLabMultifile::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CartLabMultifile) &
+  ar& GEOCAL_BASE_OBJECT_NVP(CartLabMultifile) &
       GEOCAL_NVP(favor_memory_mapped) & GEOCAL_NVP(force_area_pixel);
   if(version > 1)
     ar& GEOCAL_NVP(file_spacing_number_line) &
         GEOCAL_NVP(file_spacing_number_sample);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -110,7 +110,7 @@ template<class Archive>
 void VicarCartLabMultifileSetup::serialize(Archive& ar,
                                            const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(VicarCartLabMultifile);
+  ar& GEOCAL_BASE_OBJECT_NVP(VicarCartLabMultifile);
 }
 
 GEOCAL_SPLIT_IMPLEMENT(CartLabMultifile);

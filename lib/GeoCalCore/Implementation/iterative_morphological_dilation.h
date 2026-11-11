@@ -119,9 +119,7 @@ private:
   int iteration_count_;
   double sigma_;
   IterativeMorphologicalDilation() : need_to_fill(true) {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

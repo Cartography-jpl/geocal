@@ -7,7 +7,7 @@ using namespace blitz;
 template<class Archive>
 void MagnifyReplicate::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP(raw_data) &
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP(raw_data) &
       GEOCAL_NVP_(magfactor);
 }
 

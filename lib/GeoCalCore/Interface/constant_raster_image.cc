@@ -8,7 +8,7 @@ template<class Archive>
 void ConstantRasterImage::serialize(Archive& ar,
                                     const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RasterImageVariable);
+  ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable);
   ar& GEOCAL_NVP_(data);
 }
 

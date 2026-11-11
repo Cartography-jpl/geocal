@@ -8,7 +8,7 @@ using namespace GeoCal;
 template<class Archive>
 void MolaDemFile::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GdalDem);
+  ar& GEOCAL_BASE_OBJECT_NVP(GdalDem);
 }
 
 GEOCAL_IMPLEMENT(MolaDemFile);

@@ -67,9 +67,7 @@ protected:
   ConstantRasterImage() {}
 private:
   int data_; /// <Underlying data.
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

@@ -413,9 +413,7 @@ public:
     throw Exception("Do not have RSM for this RasterImage");
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -467,9 +465,7 @@ public:
   }
 private:
   std::vector<boost::shared_ptr<RasterImage>> img_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 void copy(const RasterImage& Img_in, RasterImage& Img_out,

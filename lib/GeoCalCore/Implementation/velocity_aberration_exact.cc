@@ -11,7 +11,7 @@ template<class Archive>
 void VelocityAberrationExact::serialize(Archive& ar,
                                         const unsigned int UNUSED(version))
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(VelocityAberration);
+  ar& GEOCAL_BASE_OBJECT_NVP(VelocityAberration);
 }
 
 GEOCAL_IMPLEMENT(VelocityAberrationExact);

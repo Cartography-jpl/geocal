@@ -272,9 +272,7 @@ private:
   }
 
   Ipi() : max_frame_extend_(1e19), time_acquisition_adjustment_(false) {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

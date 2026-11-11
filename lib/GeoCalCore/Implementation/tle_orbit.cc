@@ -20,7 +20,7 @@ using namespace blitz;
 template<class Archive>
 void TleOrbit::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(tle);
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(tle);
 }
 GEOCAL_IMPLEMENT(TleOrbit);
 #endif

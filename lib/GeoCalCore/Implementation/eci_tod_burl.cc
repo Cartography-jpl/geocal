@@ -16,7 +16,7 @@ using namespace GeoCal;
 template<class Archive>
 void EciTodBurl::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CartesianInertial);
+  ar& GEOCAL_BASE_OBJECT_NVP(CartesianInertial);
 }
 
 GEOCAL_IMPLEMENT(EciTodBurl);

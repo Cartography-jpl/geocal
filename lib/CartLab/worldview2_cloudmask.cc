@@ -9,7 +9,7 @@ using namespace blitz;
 template<class Archive>
 void WorldView2CloudMask::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster);
   ar& GEOCAL_NVP(cloud_data);
 }
 
@@ -48,9 +48,7 @@ protected:
 private:
   boost::shared_ptr<RasterImage> band_1, band_8;
   double cloud_threshold, shadow_threshold;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(WorldView2CloudMaskHelper);
@@ -60,7 +58,7 @@ template<class Archive>
 void WorldView2CloudMaskHelper::serialize(Archive& ar,
                                           const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster);
   ar& GEOCAL_NVP(band_1) & GEOCAL_NVP(band_8) & GEOCAL_NVP(cloud_threshold) &
       GEOCAL_NVP(shadow_threshold);
 }

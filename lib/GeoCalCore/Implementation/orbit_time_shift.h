@@ -51,9 +51,7 @@ protected:
 private:
   boost::shared_ptr<Orbit> orbit_original_;
   double time_shift_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

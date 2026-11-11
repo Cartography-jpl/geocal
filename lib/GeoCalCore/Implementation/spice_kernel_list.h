@@ -42,9 +42,7 @@ public:
 private:
   std::vector<std::string> kernel_list_;
   mutable bool loaded_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

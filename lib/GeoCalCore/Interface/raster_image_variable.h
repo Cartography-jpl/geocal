@@ -148,9 +148,7 @@ protected:
   boost::shared_ptr<Rpc> rpc_;
   boost::shared_ptr<Rsm> rsm_;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

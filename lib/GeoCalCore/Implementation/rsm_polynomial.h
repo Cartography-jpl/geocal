@@ -77,13 +77,11 @@ private:
   int max_order_;
   int fitted_coefficent_size;
 
-  friend class boost::serialization::access;
   // This is a friend just so it can call RsmPolynomial default
   // constructor from its default constructor. It doesn't do anything
   // else with private member of RsmPolynomial.
   friend class RsmRationalPolynomial;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

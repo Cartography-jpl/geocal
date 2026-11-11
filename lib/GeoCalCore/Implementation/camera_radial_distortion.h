@@ -104,9 +104,7 @@ private:
   mutable double max_r2;
   mutable double max_dr_over_r;
   void fill_in_max() const;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

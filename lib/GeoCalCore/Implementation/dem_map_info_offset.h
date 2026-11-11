@@ -69,9 +69,7 @@ private:
   }
   boost::shared_ptr<DemMapInfo> dem_;
   double height_offset_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& Ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(DemMapInfoOffset)

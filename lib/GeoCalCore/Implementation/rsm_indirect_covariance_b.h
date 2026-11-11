@@ -51,9 +51,7 @@ private:
   blitz::Array<double, 2> cov_;
   blitz::Array<double, 2> time_correlation_;
   int time_correlation_domain_flag_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -101,9 +99,7 @@ private:
   blitz::Array<double, 2> cov_;
   blitz::Array<double, 2> row_time_correlation_;
   blitz::Array<double, 2> col_time_correlation_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -182,9 +178,7 @@ private:
   std::vector<boost::shared_ptr<RsmBSubgroup>> subgroup_;
   blitz::Array<double, 2> m_;
   boost::shared_ptr<RsmBUnmodeledCovariance> ucov_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

@@ -12,16 +12,14 @@ using namespace GeoCal;
 template<class Archive>
 void AirMspiL1b1File::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(TiledFile_float_2) &
-      GEOCAL_NVP(min_l1b1_line) & GEOCAL_NVP(fname) &
-      GEOCAL_NVP_(row_index_to_use);
+  ar& GEOCAL_BASE_OBJECT_NVP(TiledFile_float_2) & GEOCAL_NVP(min_l1b1_line) &
+      GEOCAL_NVP(fname) & GEOCAL_NVP_(row_index_to_use);
 }
 
 template<class Archive>
 void AirMspiL1b1::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RasterImageTiledFile) &
-      GEOCAL_NVP_(l1b1_file);
+  ar& GEOCAL_BASE_OBJECT_NVP(RasterImageTiledFile) & GEOCAL_NVP_(l1b1_file);
 }
 
 GEOCAL_IMPLEMENT(AirMspiL1b1);

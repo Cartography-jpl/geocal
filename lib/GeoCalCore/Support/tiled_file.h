@@ -259,11 +259,7 @@ protected:
   unsigned int number_tile_;
   boost::array<index, D> tile_size_;
   ///< Nominal size of tile.
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -806,11 +802,7 @@ private:
   ///< Next tile to be swapped.
   mutable std::vector<Tile<T, D>> tile_;
   ///< Tiles
-  friend class boost::serialization::access;
-  template<class Archive>
-  void save(Archive& Ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& Ar, const unsigned int version);
-  GEOCAL_SPLIT_MEMBER();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 // Can't pass template with a "," in it to the BOOST macros. There are

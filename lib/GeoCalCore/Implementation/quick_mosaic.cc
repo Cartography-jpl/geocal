@@ -9,8 +9,8 @@ using namespace blitz;
 template<class Archive>
 void QuickMosaic::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalcRaster) &
-      GEOCAL_NVP_(fill_value) & GEOCAL_NVP_(img_list);
+  ar& GEOCAL_BASE_OBJECT_NVP(CalcRaster) & GEOCAL_NVP_(fill_value) &
+      GEOCAL_NVP_(img_list);
 }
 
 GEOCAL_IMPLEMENT(QuickMosaic);

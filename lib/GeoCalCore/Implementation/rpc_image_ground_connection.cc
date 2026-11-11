@@ -10,7 +10,7 @@ template<class Archive>
 void RpcImageGroundConnection::serialize(Archive& ar,
                                          const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageGroundConnection);
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP_(rpc) & GEOCAL_NVP_(fit_height_offset);
 }
 

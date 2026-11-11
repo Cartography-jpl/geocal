@@ -31,7 +31,7 @@ void HdfFile::serialize(Archive& ar, const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(HdfFile);
   ar& GEOCAL_NVP(flag) & GEOCAL_NVP(fname);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 GEOCAL_IMPLEMENT(HdfFile);

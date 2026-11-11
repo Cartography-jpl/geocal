@@ -47,7 +47,7 @@ void GlasGfmCamera::serialize(Archive& ar, const unsigned int version)
     ar& GEOCAL_NVP_(ppoff) & GEOCAL_NVP_(parameter_mask);
   if(version > 2)
     ar& GEOCAL_NVP_(focal_length_time);
-  boost::serialization::split_member(ar, *this, version);
+  GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
 GEOCAL_IMPLEMENT(GlasGfmCamera);

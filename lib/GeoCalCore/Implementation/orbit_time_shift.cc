@@ -9,7 +9,7 @@ using namespace GeoCal;
 template<class Archive>
 void OrbitTimeShift::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orbit_original) &
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orbit_original) &
       GEOCAL_NVP_(time_shift);
 }
 

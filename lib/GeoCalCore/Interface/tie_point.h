@@ -151,9 +151,7 @@ private:
   std::vector<boost::shared_ptr<ImageCoordinate>> ic_;
   blitz::Array<double, 1> line_sigma_;
   blitz::Array<double, 1> sample_sigma_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 typedef std::vector<boost::shared_ptr<TiePoint>> TiePointVector;
@@ -194,9 +192,7 @@ public:
 
   virtual void print(std::ostream& Os) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 

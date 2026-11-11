@@ -233,9 +233,7 @@ public:
 
   virtual void print(std::ostream& Os) const = 0;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -555,9 +553,7 @@ private:
   mutable boost::math::quaternion<double> vel_ci;
   mutable boost::math::quaternion<AutoDerivative<double>> vel_ci_with_der;
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -924,9 +920,7 @@ protected:
   ///OrbitData for.
   virtual void notify_update() { notify_update_do(*this); }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -1081,9 +1075,7 @@ private:
   void calc_freq_rev();
   void calc_r();
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 }

@@ -9,7 +9,7 @@ template<class Archive>
 void IpiImageGroundConnection::serialize(Archive& ar,
                                          const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ImageGroundConnection);
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP_(ipi) & GEOCAL_NVP(res) & GEOCAL_NVP(max_h);
   ipi_->camera()->add_observer(*this);
 }

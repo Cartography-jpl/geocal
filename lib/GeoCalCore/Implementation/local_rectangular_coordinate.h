@@ -49,9 +49,7 @@ public:
   boost::array<double, 3> cf_offset;
   boost::shared_ptr<CartesianFixed> cf_prototype;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -98,9 +96,7 @@ public:
 
   boost::array<double, 3> position;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 class LocalRcConverter : public CoordinateConverter {
@@ -147,9 +143,7 @@ public:
 private:
   LocalRcConverter() {}
   boost::shared_ptr<LocalRcParameter> p;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -238,9 +232,7 @@ private:
   double z_;
   boost::shared_ptr<LocalRcConverter> cconv;
   LocalZDem() {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE();
 };
 }
 GEOCAL_EXPORT_KEY(LocalRcParameter);

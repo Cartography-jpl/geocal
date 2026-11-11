@@ -190,12 +190,7 @@ private:
   TIFF* tif;
   GTIF* gtif;
   GeotiffFile() : tif(0), gtif(0) {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  GEOCAL_SERIALIZABLE_WITH_SPLIT();
 
   // Temporary
   friend class VicarOgr;

@@ -14,22 +14,32 @@ setup_geocal = $(setup_afids_data) && $(setup_spice) && source $(DESTDIR)$(prefi
 # Default comes from configure (--enable-python-editable-mode), and can be
 # overridden for a single run with "make install PYTHON_EDITABLE_MODE=t"
 # (or "PYTHON_EDITABLE_MODE=" to force a normal install).
-# --force-reinstall is so switching modes really replaces the existing install.
 PYTHON_EDITABLE_MODE = @python_editable_mode_default@
 
-# When installing to a prefix other than the running python's (e.g. the
-# coverage build), use --ignore-installed: --force-reinstall would first
-# uninstall the geocal already installed in the env.
+# Uninstall any existing install in the prefix first, then install with
+# --ignore-installed, which leaves everything else alone (the skeleton's
+# ST.7). pip install --force-reinstall doesn't do this reliably: it
+# doesn't remove the files of a normal install when switching to editable
+# mode (the left over copy in site-packages then shadows the editable
+# install), and it uninstalls geocal from whatever python environment pip
+# sees, not just from the prefix (a coverage build with another prefix
+# removed the copy in the pixi env). pip uninstall has no --prefix, so
+# point PYTHONPATH at the prefix's site-packages so it finds the install
+# there first. Only do this if there is an install in the prefix:
+# otherwise pip would go on to find (and remove) one somewhere else on
+# sys.path, e.g. the python environment's own site-packages.
+# A normal install builds in python/build, which setuptools reuses: a file
+# deleted or renamed in the source would stay in build/lib and be
+# installed again, so remove it first.
 python-install:
-	if test "$$(cd @prefix@ && pwd -P)" = "$$(python -c 'import os, sys; print(os.path.realpath(sys.prefix))')"; then \
-	  reinstall=--force-reinstall; \
-	else \
-	  reinstall=--ignore-installed; \
-	fi; \
+	if ls -d @prefix@/@pythondir@/geocal-*.dist-info > /dev/null 2>&1; then \
+	  PYTHONPATH=@prefix@/@pythondir@ $(PYTHON) -m pip uninstall -y -q geocal; \
+	fi
 	if test -n "$(PYTHON_EDITABLE_MODE)"; then \
-	  pip install --prefix=@prefix@ $$reinstall --no-deps -e $(abs_top_srcdir)/@srcpython@; \
+	  $(PYTHON) -m pip install --prefix=@prefix@ --ignore-installed --no-deps -e $(abs_top_srcdir)/@srcpython@; \
 	else \
-	  pip install --prefix=@prefix@ $$reinstall --no-deps $(srcdir)/@srcpython@; \
+	  rm -rf $(srcdir)/@srcpython@/build; \
+	  $(PYTHON) -m pip install --prefix=@prefix@ --ignore-installed --no-deps $(srcdir)/@srcpython@; \
 	fi
 
 INSTALL_EXEC_HOOK+= python-install

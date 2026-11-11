@@ -1347,6 +1347,15 @@ in short:
      moved to the end (`seekp`); `msp.h`'s didn't, and now streams the
      message in. Tests: `printable/short_output`,
      `geocal_exception/short_message`.
+   * *`python-install`* (2026-11-10): the skeleton's rule: uninstall from
+     the prefix if it has a `geocal-*.dist-info`, then `pip install
+     --ignore-installed` (both modes), and `rm -rf python/build` before a
+     normal install. Checked in build-pixi (prefix = the env): editable →
+     normal → editable, `geocal.__file__` right each time and no copy left
+     in site-packages. Not checked here: a build with another prefix (the
+     logic only touches that prefix). The stale SWIG module problem
+     (`make install` doesn't remove a deleted `geocal_swig/*.py`) is not
+     fixed by this; it goes away with Phase 6's pip-built package.
 
    Not in step 9:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives

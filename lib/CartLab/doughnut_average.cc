@@ -145,11 +145,17 @@ void DoughnutAverage::calc(int Lstart, int Sstart) const
         input_data(ra, i, j) = 0;
   for(int i = 0; i < number_line; ++i)
     for(int j = 0; j < number_sample; ++j)
-      if(input_data(0, i, j) == 0) {
-        data(ra, i, j) = 0;
-        // If we aren't allowing gore, then set the value to 0 if any
-        // point is 0.
-      } else if(!allow_gore_ && any(input_data == 0)) {
+      // The center is gore, or we aren't allowing gore and a point of
+      // the image in the window is 0 (the padding outside the image
+      // isn't gore). Since gore in any band was copied to all of them,
+      // band 0 is enough.
+      if(input_data(0, i, j) == 0 ||
+         (!allow_gore_ &&
+          any(input_data(0,
+                         Range(std::max(i - whsize, rl.first()),
+                               std::min(i + whsize, rl.last())),
+                         Range(std::max(j - whsize, rs.first()),
+                               std::min(j + whsize, rs.last()))) == 0))) {
         data(ra, i, j) = 0;
       } else {
         // Get the data around the doughnut. We get this is four pieces,

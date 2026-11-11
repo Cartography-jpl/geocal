@@ -107,8 +107,10 @@ private:
   Thread safety: not thread safe, see Observer.
 *******************************************************************/
 template<class T> class Observable : public virtual GenericObject {
-public:
+  // Only T, which derives from Observable<T>, can construct one.
   Observable() = default;
+  friend T;
+public:
   ~Observable() override = default;
 
   //-----------------------------------------------------------------------

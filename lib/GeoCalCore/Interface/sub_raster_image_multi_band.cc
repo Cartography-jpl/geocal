@@ -50,14 +50,6 @@ blitz::Array<double, 3> SubRasterImageMultiBand::read_double(int Lstart,
   return rmb->read_double(Lstart + sl, Sstart + ss, Nline, Nsamp);
 }
 
-void SubRasterImageMultiBand::write(int Lstart, int Sstart,
-                                    const blitz::Array<int, 3>& Data)
-{
-  range_check(Lstart, 0, nl - Data.cols() + 1);
-  range_check(Sstart, 0, ns - Data.depth() + 1);
-  rmb->write(Lstart + sl, Sstart + ss, Data);
-}
-
 void SubRasterImageMultiBand::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");

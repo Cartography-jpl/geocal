@@ -1641,6 +1641,38 @@ in short:
      `pointer-arithmetic-on-polymorphic-object`, `exception-escape`,
      `branch-clone`, `inc-dec-in-conditions`, ...), which are the ones
      most likely to be bugs and so the place to start. About 3,000 in all.
+   * *`bugprone-*` started 2026-11-11.* `.clang-tidy` now has
+     `bugprone-*` with the checks that still have findings excluded. The
+     ~20 small ones are clean, and found: `DoughnutAverage` with
+     `Allow_gore` false tested the whole tile instead of the window (the
+     Phase T expected failure `no_gore_is_window_based`, now fixed);
+     `WithParameter::add_identity_gradient` not virtual, so `IgcArray`'s
+     version was skipped through a base pointer; a planetocentric
+     `SetGeogCS` result compared with `CE_Failure` instead of
+     `OGRERR_NONE`; destructors of `VicarFile`, `IbisFile` and
+     `ErdasBands` that could throw (now print to stderr; `save_to_erdas`
+     calls `close()` itself so its errors are exceptions);
+     `PiecewiseLinear`'s `std::lower_bound` over `Time*` (an index search
+     now); `SubRasterImageMultiBand::write` hid the base's (removed, the
+     base's does the same through the `SubRasterImage` bands; new test).
+     Kept with NOLINT and a reason: `system()` for the GDAL tools, the
+     default random seeds (reproducible), SWIG's `SwigValueWrapper` copy,
+     `RASTER_FOREACH`'s loop variable names, `MspiCamera::line_pitch`
+     hiding on purpose, `RsmIndirectCovarianceB`'s copy constructor.
+     `CheckedSwapFunctions` leaves out `swap` (geocal's
+     `swap(Line, Sample)` members swap tile caches). Side fix: configure
+     rewrote `geocal_config.h` every time `config.status` ran (e.g. from
+     the maintainer-mode rules), which rebuilt everything; it now writes
+     a `.tmp` file and copies it only when it changed.
+     **`bugprone-integer-division` stays off:** all 68 are the intended
+     center pixel (`number_line() / 2` to an `ImageCoordinate`).
+     Still excluded, to do: `narrowing-conversions` (168, the
+     `-Wconversion` sites, deferred with them), `throwing-static-initialization`
+     (71), `unchecked-string-to-number-conversion` (55),
+     `implicit-widening-of-multiplication-result` (34), `float-loop-counter`
+     (28; `RsmPolynomial`'s fit grid can lose its last row to rounding),
+     `std-namespace-modification` (26, the `AutoDerivative` math overloads
+     Blitz needs in `std`), `empty-catch` (26).
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,

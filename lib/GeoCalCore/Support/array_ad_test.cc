@@ -409,6 +409,8 @@ BOOST_AUTO_TEST_CASE(jacobian_vs_finite_difference)
   BOOST_CHECK(check_derivative_array(fe, x, 1e-6, 1e-6, "element access") > 1);
 }
 
+// A copy of SWIG's SwigValueWrapper, kept as SWIG has it.
+// NOLINTBEGIN(bugprone-unhandled-self-assignment,bugprone-copy-constructor-mutates-argument)
 template<typename T> class SwigValueWrapper {
 public:
   struct SwigSmartPointer {
@@ -455,6 +457,7 @@ public:
   T* operator&() const { return pointer.ptr; }
   static void reset(SwigValueWrapper& t, T* p) { t.pointer.reset(p); }
 };
+// NOLINTEND(bugprone-unhandled-self-assignment,bugprone-copy-constructor-mutates-argument)
 
 BOOST_AUTO_TEST_CASE(move_test)
 {

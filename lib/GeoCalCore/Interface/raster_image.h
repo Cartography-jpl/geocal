@@ -479,6 +479,9 @@ void fill_image(RasterImage& Img, int Fill_value = 0, bool diagnostic = false,
 
 /// Loop through all data, going by tiles.
 
+// IND1 and IND2 are the names of the loop variables, so they can't be in
+// parentheses.
+// NOLINTBEGIN(bugprone-macro-parentheses)
 #define RASTER_FOREACH(IMG, IND1, IND2)                                        \
   for(int i1 = 0; i1 < (IMG).number_line(); i1 += (IMG).number_tile_line())    \
     for(int j1 = 0; j1 < (IMG).number_sample();                                \
@@ -489,6 +492,7 @@ void fill_image(RasterImage& Img, int Fill_value = 0, bool diagnostic = false,
         for(int IND2 = j1; IND2 < j1 + (IMG).number_tile_sample() &&           \
                            IND2 < (IMG).number_sample();                       \
             ++IND2)
+// NOLINTEND(bugprone-macro-parentheses)
 
 /****************************************************************/ /**
   It can be useful to step through a Raster Image in tiles. This is

@@ -22,8 +22,9 @@ void IterativeMorphologicalDilation::serialize(
 GEOCAL_IMPLEMENT(IterativeMorphologicalDilation);
 #endif
 
-IterativeMorphologicalDilation::RandType
-    IterativeMorphologicalDilation::rand_gen;
+// Default seed on purpose, so results are reproducible.
+IterativeMorphologicalDilation::RandType IterativeMorphologicalDilation::
+    rand_gen; // NOLINT(bugprone-random-generator-seed)
 
 //-----------------------------------------------------------------------
 /// Constructor.

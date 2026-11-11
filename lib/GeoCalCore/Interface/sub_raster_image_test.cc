@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "sub_raster_image.h"
+#include "sub_raster_image_multi_band.h"
+#include "raster_image_multi_band_variable.h"
 #include "memory_raster_image.h"
 #include "rpc_fixture.h"
 #include "geodetic.h"
@@ -263,6 +265,49 @@ BOOST_AUTO_TEST_CASE(serialization)
   for(int i = 0; i < 3; ++i)
     for(int j = 0; j < 4; ++j)
       BOOST_CHECK_EQUAL((*sr)(i, j), 100 * (i + 1) + j + 2);
+}
+
+BOOST_AUTO_TEST_CASE(multi_band)
+{
+  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+      new RasterImageMultiBandVariable());
+  mb->add_raster_image(boost::make_shared<MemoryRasterImage>(5, 10));
+  mb->add_raster_image(boost::make_shared<MemoryRasterImage>(5, 10));
+  for(int b = 0; b < 2; ++b)
+    for(int i = 0; i < 5; ++i)
+      for(int j = 0; j < 10; ++j)
+        mb->raster_image(b).write(i, j, 1000 * b + 100 * i + j);
+  SubRasterImageMultiBand sub(mb, 1, 3, 3, 4);
+  BOOST_CHECK_EQUAL(sub.number_band(), 2);
+  BOOST_CHECK_EQUAL(sub.raster_image(0).number_line(), 3);
+  BOOST_CHECK_EQUAL(sub.raster_image(0).number_sample(), 4);
+  blitz::Array<int, 3> d = sub.read(1, 2, 2, 2);
+  blitz::Array<double, 3> dd = sub.read_double(1, 2, 2, 2);
+  for(int b = 0; b < 2; ++b)
+    for(int i = 0; i < 2; ++i)
+      for(int j = 0; j < 2; ++j) {
+        BOOST_CHECK_EQUAL(d(b, i, j), 1000 * b + 100 * (i + 2) + j + 5);
+        BOOST_CHECK_CLOSE(dd(b, i, j), 1000 * b + 100 * (i + 2) + j + 5, 1e-12);
+      }
+  // Writing, int or double data, goes to the same place in the full
+  // image.
+  blitz::Array<int, 3> w(2, 1, 2);
+  w = -1;
+  sub.write(2, 1, w);
+  blitz::Array<double, 3> wd(2, 1, 2);
+  wd = -2;
+  sub.write(0, 0, wd);
+  for(int b = 0; b < 2; ++b) {
+    BOOST_CHECK_EQUAL(mb->raster_image(b)(3, 4), -1);
+    BOOST_CHECK_EQUAL(mb->raster_image(b)(3, 5), -1);
+    BOOST_CHECK_EQUAL(mb->raster_image(b)(3, 6), 1000 * b + 306);
+    BOOST_CHECK_EQUAL(mb->raster_image(b)(1, 3), -2);
+    BOOST_CHECK_EQUAL(mb->raster_image(b)(1, 4), -2);
+    BOOST_CHECK_EQUAL(mb->raster_image(b)(1, 5), 1000 * b + 105);
+  }
+  // Outside the subset
+  BOOST_CHECK_THROW(sub.read(2, 0, 2, 1), Exception);
+  BOOST_CHECK_THROW(sub.write(0, 3, w), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

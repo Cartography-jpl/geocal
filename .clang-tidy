@@ -2,6 +2,11 @@
 # and geocal). These are the checks applied in phase S1.3 of
 # claude_notes/implementation_plan.md (swig-rules-skeleton), so new code keeps
 # to them. Add a check here only after the code has been cleaned up for it.
+# bugprone-*: the checks still excluded below have findings to fix first
+# (Phase 1 item 5 of claude_documents/cpp_modernization_and_library_plan.md).
+# bugprone-easily-swappable-parameters stays off: it flags every function
+# with two adjacent int (line, sample) or string parameters, which is most
+# of the geocal API.
 Checks: >
   -*,
   modernize-use-override,
@@ -10,7 +15,21 @@ Checks: >
   modernize-use-equals-default,
   modernize-make-shared,
   modernize-loop-convert,
-  modernize-deprecated-headers
+  modernize-deprecated-headers,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-throwing-static-initialization,
+  -bugprone-integer-division,
+  -bugprone-unchecked-string-to-number-conversion,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-float-loop-counter,
+  -bugprone-std-namespace-modification,
+  -bugprone-empty-catch
+CheckOptions:
+  # GeoCal's swap(Line, Sample) members swap a tile into a cache; they
+  # aren't std::swap style functions, which shouldn't throw.
+  bugprone-exception-escape.CheckedSwapFunctions: 'iter_swap,iter_move'
 # Report on our headers too, but not on generated wrappers, vendored code or
 # copies of upstream code.
 HeaderFilterRegex: '.*/(lib|swig_rules/lib)/.*'

@@ -113,13 +113,31 @@ ArrayAd<double, 1> PiecewiseLinear::parameter_with_derivative() const
   return res;
 }
 
+//-----------------------------------------------------------------------
+/// Index of the first x_ that is not less than x (std::lower_bound,
+/// with indexes rather than pointers to the polymorphic Time).
+//-----------------------------------------------------------------------
+
+int PiecewiseLinear::first_not_less(const Time& x) const
+{
+  int lo = 0, hi = x_.rows();
+  while(lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if(x_(mid) < x)
+      lo = mid + 1;
+    else
+      hi = mid;
+  }
+  return lo;
+}
+
 double PiecewiseLinear::value(const Time& x) const
 {
   if(x <= x_(0))
     return y_.value()(0);
   if(x >= x_(x_.rows() - 1))
     return y_.value()(x_.rows() - 1);
-  int i = std::lower_bound(x_.data(), x_.data() + x_.rows(), x) - x_.data();
+  int i = first_not_less(x);
   switch(t_(i - 1)) {
   case CONSTANT:
     return y_.value()(i - 1);
@@ -141,8 +159,7 @@ PiecewiseLinear::value_with_derivative(const TimeWithDerivative& x) const
     return y_.value()(0);
   if(x.value() >= x_(x_.rows() - 1))
     return y_.value()(x_.rows() - 1);
-  int i =
-      std::lower_bound(x_.data(), x_.data() + x_.rows(), x.value()) - x_.data();
+  int i = first_not_less(x.value());
   switch(t_(i - 1)) {
   case CONSTANT:
     return y_(i - 1);

@@ -42,7 +42,7 @@ public:
   {
     WithParameterNested::parameter_with_derivative(Parm);
   }
-  void add_identity_gradient();
+  void add_identity_gradient() override;
   blitz::Array<double, 2> collinearity_residual_jacobian(
       int Image_index, const GroundCoordinate& Gc,
       const ImageCoordinate& Ic_actual) const override;

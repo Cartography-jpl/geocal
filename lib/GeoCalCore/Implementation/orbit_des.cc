@@ -470,7 +470,7 @@ boost::shared_ptr<PosCsephb> PosCsephb::des_read(std::istream& In)
   }
   int reserved_len = read_size<int>(In, 9);
   if(reserved_len > 0)
-    std::string skipped = read_size<std::string>(In, reserved_len);
+    read_size<std::string>(In, reserved_len); // Skip the reserved field
   return res;
 }
 
@@ -668,7 +668,7 @@ boost::shared_ptr<AttCsattb> AttCsattb::des_read(std::istream& In)
   }
   int reserved_len = read_size<int>(In, 9);
   if(reserved_len > 0)
-    std::string skipped = read_size<std::string>(In, reserved_len);
+    read_size<std::string>(In, reserved_len); // Skip the reserved field
   return res;
 }
 

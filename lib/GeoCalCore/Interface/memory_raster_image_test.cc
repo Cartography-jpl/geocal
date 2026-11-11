@@ -120,7 +120,6 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  std::string fname = test_data_dir() + "cib_sample.img";
   boost::shared_ptr<RasterImage> img(new MemoryRasterImage(5, 10));
   int val = 0;
   for(int i = 0; i < img->number_line(); ++i)

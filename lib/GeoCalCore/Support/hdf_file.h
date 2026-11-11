@@ -210,7 +210,7 @@ HdfFile::read_attribute<std::vector<std::string>>(
     int nelem = (int)dims[0];
     std::vector<char*> ptr(nelem);
     StrType st = a.getStrType();
-    a.read(st, ptr.data());
+    a.read(st, static_cast<void*>(ptr.data()));
     std::vector<std::string> res(nelem);
     for(int i = 0; i < nelem; ++i) {
       res[i] = std::string(ptr[i]);
@@ -329,7 +329,7 @@ public:
       if(dt.isVariableStr()) {
         blitz::Array<const char*, D> read_data(result_data.shape());
         StrType st(PredType::C_S1, H5T_VARIABLE);
-        d.read(read_data.dataFirst(), st);
+        d.read(static_cast<void*>(read_data.dataFirst()), st);
 
         typename blitz::Array<const char*, D>::const_iterator i1;
         typename blitz::Array<std::string, D>::iterator i2 =
@@ -390,7 +390,7 @@ public:
       if(dt.isVariableStr()) {
         blitz::Array<const char*, D> read_data(result_data.shape());
         StrType st(PredType::C_S1, H5T_VARIABLE);
-        d.read(read_data.dataFirst(), st, ms, ds);
+        d.read(static_cast<void*>(read_data.dataFirst()), st, ms, ds);
 
         typename blitz::Array<const char*, D>::const_iterator i1;
         typename blitz::Array<std::string, D>::iterator i2 =
@@ -492,7 +492,7 @@ inline std::string HdfFile::read_field(const std::string& Dataname) const
     DataSet d = h->openDataSet(Dataname);
     const char* tp;
     StrType st = d.getStrType();
-    d.read(&tp, st);
+    d.read(static_cast<void*>(&tp), st);
     std::string res(tp);
     // HDF5 allocated a variable length string; we free it.
     if(st.isVariableStr())

@@ -22,6 +22,7 @@
 #include <fstream>
 #include <sstream>
 #include <iomanip>
+#include <iostream>
 
 using namespace GeoCal;
 
@@ -380,7 +381,13 @@ void VicarFile::open_unit()
 
 VicarFile::~VicarFile()
 {
-  close();
+  // A destructor can't throw. Call close() first to get its errors.
+  try {
+    close();
+  } catch(const std::exception& e) {
+    std::cerr << "Error closing VicarFile in its destructor: " << e.what()
+              << "\n";
+  }
 }
 
 //-----------------------------------------------------------------------

@@ -18,7 +18,6 @@ public:
                             int Nsamp) const override;
   blitz::Array<double, 3> read_double(int Lstart, int Sstart, int Nline,
                                       int Nsamp) const override;
-  void write(int Lstart, int Sstart, const blitz::Array<int, 3>& Data);
   void print(std::ostream& Os) const override;
   int start_line() const { return sl; }
   int start_sample() const { return ss; }

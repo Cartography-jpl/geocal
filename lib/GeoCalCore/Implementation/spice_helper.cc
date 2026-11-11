@@ -109,7 +109,6 @@ void SpiceHelper::add_kernel(const std::string& Kernel, bool Skip_save)
     SpiceHelper::kernel_list.push_back(boost::filesystem::absolute(p));
   }
   std::string dir = p.parent_path().string();
-  std::string fname = p.filename().string();
   std::string full_path = boost::filesystem::absolute(p).string();
   if(dir == "")
     dir = ".";
@@ -586,6 +585,8 @@ std::string SpiceHelper::body_name(int Body_id)
   case 301: // Moon
     return "MOON";
     break;
+  default:
+    break;
   }
 #ifdef HAVE_SPICE
   spice_setup();
@@ -628,6 +629,8 @@ std::string SpiceHelper::fixed_frame_name(int Body_id)
     break;
   case 2000001: // Ceres
     return "CERES_FIXED";
+    break;
+  default:
     break;
   }
   // Default to IAU_ + the name of the body

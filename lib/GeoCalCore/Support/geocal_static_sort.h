@@ -14,7 +14,6 @@ template<class T> void static_sort(std::vector<T>& d)
 {
   switch(d.size()) {
   case 0:
-    return;
   case 1:
     return;
   case 2:

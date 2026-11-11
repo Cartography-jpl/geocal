@@ -87,7 +87,7 @@ void write_small_file(const std::string& fname)
     StrType st(PredType::C_S1, H5T_VARIABLE);
     DataSet d2 = f.createDataSet("/scalar_str", st, ds);
     const char* sv = "hello world";
-    d2.write(&sv, st);
+    d2.write(static_cast<const void*>(&sv), st);
   }
   // Fixed length 1d string dataset, 2 elements of 4 characters
   {
@@ -105,7 +105,7 @@ void write_small_file(const std::string& fname)
     StrType st(PredType::C_S1, H5T_VARIABLE);
     DataSet d = f.createDataSet("/varstr", st, ds);
     const char* v[3] = {"one", "three", "fourteen"};
-    d.write(v, st);
+    d.write(static_cast<const void*>(v), st);
   }
   // Group with attributes
   {
@@ -121,7 +121,7 @@ void write_small_file(const std::string& fname)
     StrType vst(PredType::C_S1, H5T_VARIABLE);
     Attribute a2 = g.createAttribute("names", vst, ds2);
     const char* nv[2] = {"alpha", "beta  "};
-    a2.write(vst, nv);
+    a2.write(vst, static_cast<const void*>(nv));
     hsize_t one[1] = {1};
     DataSpace ds3(1, one);
     Attribute a3 = g.createAttribute("n", PredType::NATIVE_INT32, ds3);

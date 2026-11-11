@@ -245,6 +245,21 @@ replaced it long ago.
   that pixel and its neighbors. They now check all the pixels used
   (`mask_ic`), as they already did without a grid, so map pixels next to a
   masked image pixel can now be fill.
+- `DoughnutAverage` with `allow_gore` false set a pixel to 0 if any pixel
+  in the whole tile it was calculated with was 0, including the padding
+  outside the image, so every tile next to gore or an image edge came out
+  all 0. As documented, it now checks only the image pixels in the
+  pixel's window.
+- C++: `WithParameter::add_identity_gradient` is virtual, so `IgcArray`'s
+  version (which adds the gradient to each image ground connection when
+  they are independent) is used when called through a base class.
+- Writing the map projection of a `MapInfo` with a planetocentric
+  coordinate converter (e.g. to a GDAL file) ignored most `SetGeogCS`
+  errors: it compared GDAL's `OGRErr` to `CE_Failure`.
+- Errors closing a `VicarFile` or `IbisFile` in its destructor are
+  printed to stderr instead of ending the program. Call `close()` first to
+  get them as exceptions. `GdalRasterImage.save_to_erdas` now raises an
+  error if writing the file fails (this used to end the program).
 - `QuaternionOrbitData.interpolate` with a `TimeWithDerivative` (used for
   derivatives with respect to time) gave an inertial position whose z
   component was the Earth-fixed one.

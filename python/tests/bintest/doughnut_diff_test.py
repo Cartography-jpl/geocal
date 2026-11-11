@@ -2,7 +2,6 @@ import subprocess
 
 import numpy as np
 import numpy.testing as npt
-import pytest
 from fixtures.require_check import require_serialize
 from osgeo import gdal
 
@@ -133,14 +132,6 @@ def test_doughnut_diff_gore(isolated_dir):
     npt.assert_allclose(allow[_SPIKE], _SPIKE_VAL, atol=1e-4)
 
 
-# DoughnutAverage::calc (lib/CartLab/doughnut_average.cc) tests
-# "any(input_data == 0)" over the whole padded array rather than the
-# window, so with Allow_gore false every average is 0.
-@pytest.mark.xfail(
-    strict=True,
-    reason="DoughnutAverage with Allow_gore false zeros every point, "
-    "the any() test covers the whole array not the window",
-)
 @require_serialize
 def test_doughnut_diff_disallow_gore(isolated_dir):
     dis = _run_gore(False)

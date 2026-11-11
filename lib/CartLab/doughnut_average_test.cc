@@ -140,13 +140,11 @@ BOOST_AUTO_TEST_CASE(gore_handling)
   BOOST_CHECK_CLOSE(as(0, 2, 1), 10.0, 1e-8);
 }
 
-// BUG: with Allow_gore false the documentation says a value is set to 0 if
-// any value in the *window* is 0. The code (DoughnutAverage::calc,
-// "!allow_gore_ && any(input_data == 0)") tests the whole tile of input
-// data, including the zero padding added outside the image, so it
-// zeros every pixel in any tile that touches an image edge or any gore.
-BOOST_AUTO_TEST_CASE(no_gore_is_window_based,
-                     *boost::unit_test::expected_failures(2))
+// With Allow_gore false a value is set to 0 if any value of the image in
+// the window is 0. This used to test the whole tile of input data,
+// including the zero padding outside the image, so it zeroed every pixel
+// in any tile that touched an image edge or any gore.
+BOOST_AUTO_TEST_CASE(no_gore_is_window_based)
 {
   const int n = 40;
   boost::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
@@ -161,6 +159,18 @@ BOOST_AUTO_TEST_CASE(no_gore_is_window_based,
   // Window around (35, 35) and (5, 5) has no gore (window is 11 wide)
   BOOST_CHECK_CLOSE(na(0, 35, 35), 10.0, 1e-8);
   BOOST_CHECK_CLOSE(na(0, 5, 5), 10.0, 1e-8);
+  // Next to the image edge, the window goes past it. That isn't gore.
+  BOOST_CHECK_CLOSE(na(0, 0, 0), 10.0, 1e-8);
+  BOOST_CHECK_CLOSE(na(0, 39, 2), 10.0, 1e-8);
+  // The window of (14, 14) is 9 to 19, just missing the gore at 20; that
+  // of (15, 15) has it in the corner.
+  BOOST_CHECK_CLOSE(na(0, 14, 14), 10.0, 1e-8);
+  BOOST_CHECK_EQUAL(na(0, 15, 15), 0.0);
+  // The same reading the image in small tiles, where the windows cross
+  // the tile edges.
+  DoughnutAverage noallow_tile(mb, 11, 5, false, 7, 9);
+  Array<double, 3> nat = noallow_tile.read_double(0, 0, n, n);
+  BOOST_CHECK_MATRIX_CLOSE(nat, na);
 }
 
 BOOST_AUTO_TEST_CASE(shiva)

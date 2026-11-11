@@ -233,6 +233,7 @@ BOOST_AUTO_TEST_CASE(create_subset)
   if(!VicarFile::vicar_available())
     return;
   // Needs the gdal command line utilities
+  // NOLINTNEXTLINE(bugprone-command-processor)
   if(system("gdalbuildvrt --version > /dev/null 2>&1") != 0)
     return;
   make_tiles("test_out/clm_dir");

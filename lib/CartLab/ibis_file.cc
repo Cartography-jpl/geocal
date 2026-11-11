@@ -5,6 +5,7 @@
 #include "ibisfile.h" // Vicar P1 routines for IBIS access.
 #endif
 #include <boost/foreach.hpp>
+#include <iostream>
 
 // Prototype is not declared in zvproto.h
 extern "C" {
@@ -242,7 +243,13 @@ int IbisFile::read_column_size(int I) const
 
 IbisFile::~IbisFile()
 {
-  close();
+  // A destructor can't throw. Call close() first to get its errors.
+  try {
+    close();
+  } catch(const std::exception& e) {
+    std::cerr << "Error closing IbisFile in its destructor: " << e.what()
+              << "\n";
+  }
 }
 
 //-----------------------------------------------------------------------

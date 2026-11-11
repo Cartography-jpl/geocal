@@ -194,14 +194,14 @@ void GeoCal::gdal_map_info(GDALDataset& D, const MapInfo& M)
     std::string name = PlanetConstant::name(conv->naif_code());
     std::string gcs_name = "GCS_" + name;
     std::string datum_name = "D_" + name;
-    std::string pcs_name = "Equirectangular " + name;
     // Not sure how we indicate planetocentric instead of planetodetic
     int status = ogr.SetGeogCS(
         gcs_name.c_str(), datum_name.c_str(), name.c_str(),
         PlanetConstant::a(conv->naif_code()),
         PlanetConstant::flattening(conv->naif_code()), "Reference_Meridian");
-    if(status == CE_Failure)
+    if(status != OGRERR_NONE)
       throw Exception("SetGeogCS failed");
+    // std::string pcs_name = "Equirectangular " + name;
     // status = ogr.setProjCs(pcs_name);
     // if(status ==CE_Failure)
     //   throw Exception("SetProjCs failed");

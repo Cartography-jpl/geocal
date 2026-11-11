@@ -191,21 +191,15 @@ public:
   boost::math::quaternion<AutoDerivative<double>>
   focal_plane_to_dcs(int Band, const AutoDerivative<double>& Xfp,
                      const AutoDerivative<double>& Yfp) const override;
-  virtual double line_pitch() const
+  // Hides QuaternionCamera::line_pitch on purpose: MspiCamera has a line
+  // pitch per band. QuaternionCamera::line_pitch isn't virtual, so this
+  // only applies to calls on an MspiCamera itself.
+  // NOLINTNEXTLINE(bugprone-derived-method-shadowing-base-method)
+  double line_pitch() const
   {
     throw Exception("line_pitch() not supported in MspiCamera");
   }
 
-protected:
-  int line_dir() const
-  {
-    return (line_direction_ == QuaternionCamera::INCREASE_IS_POSITIVE ? 1 : -1);
-  }
-  int samp_dir() const
-  {
-    return (sample_direction_ == QuaternionCamera::INCREASE_IS_POSITIVE ? 1
-                                                                        : -1);
-  }
 private:
   std::string fname, granule_id_;
   // Camera angles, in degrees

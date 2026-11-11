@@ -170,6 +170,8 @@ RsmIndirectCovarianceB::RsmIndirectCovarianceB(
 {
 }
 
+// RsmBParameterDesc is noncopyable, so its part is copied in the body.
+// NOLINTNEXTLINE(bugprone-copy-constructor-init)
 RsmIndirectCovarianceB::RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V)
   : RsmBParameterDesc(),
     RsmIndirectCovariance(V.image_identifier(), V.rsm_support_data_edition(),

@@ -45,8 +45,8 @@ GeoCal::lexically_normal(const boost::filesystem::path& p)
          (lf.size() != 1 || (lf[0] != dot && lf[0] != separator)) &&
          (lf.size() != 2 || (lf[0] != dot && lf[1] != dot))) {
         temp.remove_filename();
-        path::iterator next(itr);
-        if(temp.empty() && ++next != stop && next == last && *last == ".")
+        path::iterator next = std::next(itr);
+        if(temp.empty() && next != stop && next == last && *last == ".")
           temp /= ".";
         continue;
       }

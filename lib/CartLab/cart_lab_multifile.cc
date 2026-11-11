@@ -508,14 +508,15 @@ void CartLabMultifile::create_subset_file(
   if(Verbose)
     std::cout << "GDAL command: " << command.str() << "\n"
               << "GDAL command: " << command2.str() << "\n";
-  int status = system(command.str().c_str());
+  int status =
+      system(command.str().c_str()); // NOLINT(bugprone-command-processor)
   if(status != 0) {
     Exception e;
     e << "CartLabMultifile::create_subset_file failed system command.\n"
       << "  Command: " << command.str() << "\n";
     throw e;
   }
-  status = system(command2.str().c_str());
+  status = system(command2.str().c_str()); // NOLINT(bugprone-command-processor)
   if(status != 0) {
     Exception e;
     e << "CartLabMultifile::create_subset_file failed system command.\n"
@@ -529,7 +530,8 @@ void CartLabMultifile::create_subset_file(
              << " " << t2;
     if(Verbose)
       std::cout << "GDAL command: " << command3.str() << "\n";
-    status = system(command3.str().c_str());
+    status =
+        system(command3.str().c_str()); // NOLINT(bugprone-command-processor)
     if(status != 0) {
       Exception e;
       e << "CartLabMultifile::create_subset_file failed system command.\n"

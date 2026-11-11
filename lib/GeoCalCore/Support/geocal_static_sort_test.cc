@@ -16,7 +16,7 @@ bool is_sorted(const std::vector<double>& d)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  std::mt19937 rnd;
+  std::mt19937 rnd; // NOLINT(bugprone-random-generator-seed): reproducible
   for(int i = 2; i < 31; ++i) {
     //std::cerr << "Checking " << i << "\n";
     std::vector<double> v;

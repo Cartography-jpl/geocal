@@ -204,9 +204,9 @@ BOOST_AUTO_TEST_CASE(failures)
   Array<Time, 1> xbad(3);
   xbad = Time::time_pgs(10), Time::time_pgs(30), Time::time_pgs(20);
   BOOST_CHECK_THROW(PiecewiseLinear(xbad, p, t), Exception);
-  std::vector<Time> xv(&xbad(0), &xbad(0) + 3);
+  std::vector<Time> xv(xbad.begin(), xbad.end());
   BOOST_CHECK_THROW(PiecewiseLinear(xv, t), Exception);
-  std::vector<Time> xv2(&x(0), &x(0) + 3);
+  std::vector<Time> xv2(x.begin(), x.end());
   BOOST_CHECK_THROW(PiecewiseLinear(xv2, tbad), Exception);
   // Parameters and mask of the wrong size
   PiecewiseLinear s(x, p, t);

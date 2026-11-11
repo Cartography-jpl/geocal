@@ -37,7 +37,6 @@ struct VicarFixture : public GlobalFixture {
       return;
     std::string t = "INP=" + fname + "," + fname;
     std::string t2 = "OUT=" + fname3;
-    std::string str = "STR=test1";
     // VICAR reads the program's PDF file, <argv[0]>.pdf. Use the one in
     // the source tree, since each test case runs in its own directory.
     std::string prog = test_data_dir() + "../lib/dummy";
@@ -414,7 +413,6 @@ BOOST_AUTO_TEST_CASE(compression_and_errors)
   for(auto c : ctypes) {
     std::string fa = "test_out/vicar_comp_a_" + c.second + ".img";
     std::string fb = "test_out/vicar_comp_b_" + c.second + ".img";
-    std::string fc = "test_out/vicar_comp_c_" + c.second + ".img";
     {
       VicarFile a(fa, 6, 7, "HALF", c.first);
       VicarFile b(fb, 6, 7, 2, "HALF", "BSQ", c.first);

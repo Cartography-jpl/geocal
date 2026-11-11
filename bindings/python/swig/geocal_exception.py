@@ -144,7 +144,32 @@ class Exception(geocal_swig.generic_object.GenericObject):
     This is the base of the exception hierarchy for GeoCal code.  
 
     This can be written to like a stream to contain information about the exception.
-    This is derived from the standard library std::exception  
+    This is derived from the standard library std::exception.  
+
+    The message can also be given as a std::format string:  
+
+    throw Exception("Line {} out of range [0, {})", ln, nline);  
+
+    The exception records where it was created (source_location()), and a stack
+    trace (stacktrace(), see capture_stacktrace).  
+
+    Copying an Exception can't throw (the message, location and stack trace are
+    shared between copies, copy on write), so it is safe to copy while an exception
+    is being thrown and from any thread. A class derived from it that adds members
+    of its own (e.g. a std::string) loses that, unless it shares them the same way.  
+
+    The stack trace is a std::stacktrace where the standard library has one (gcc: in
+    libstdc++exp, which configure finds), and Boost.Stacktrace's addresses and
+    exported names (no file and line) where it doesn't (libc++). Which one is
+    private to geocal_exception.cc, so this header names neither. The first
+    stacktrace() in a process loads the debug information of the libraries in it and
+    keeps it: tens of megabytes for a build with debug information.
+    capture_stacktrace(false), or not asking for the text, avoids it. (From cxx-
+    python-skeleton's skeleton_exception.h. It replaces the vendored
+    boost::backtrace geocal used before.)  
+
+    Thread safety: copies can be used on any thread (they share the data, copy on
+    write). Don't change one Exception (operator<<) from two threads.  
 
     C++ includes: geocal_exception.h
 
@@ -160,7 +185,8 @@ class Exception(geocal_swig.generic_object.GenericObject):
         GeoCal::Exception::Exception
         Default constructor.  
 
-        Can give an optional string describing the error.  
+        Can give an optional string describing the error. The string is used as is, it
+        isn't a format string.  
 
         """
         _geocal_exception.Exception_swiginit(self, _geocal_exception.new_Exception(W))

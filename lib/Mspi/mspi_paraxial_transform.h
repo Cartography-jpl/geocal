@@ -4,6 +4,7 @@
 #include "auto_derivative.h"
 #include <blitz/array.h>
 #include <map>
+#include <vector>
 
 namespace GeoCal {
 /****************************************************************/ /**

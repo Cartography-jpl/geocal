@@ -2,6 +2,7 @@
 #define RSM_LOW_ORDER_POLYNOMIAL_H
 #include "printable.h"
 #include "image_coordinate.h"
+#include <vector>
 
 namespace GeoCal {
 class ImageGroundConnection;

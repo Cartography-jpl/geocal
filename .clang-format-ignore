@@ -2,4 +2,3 @@
 bindings/**
 # Vendored and patched third party code
 thirdparty/**
-lib/GeoCalCore/Support/boost/**

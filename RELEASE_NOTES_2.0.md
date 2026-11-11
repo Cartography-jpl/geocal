@@ -20,6 +20,18 @@ chosen in `configure.ac` (`AFIDS_COMMON([23], [noext])`); the shared
 `config/m4/afids_common.m4` still defaults to C++17 for other projects.
 Systems that need C++17 use the `maintain_1.28` branch.
 
+`GeoCal::Exception` was rewritten (from cxx-python-skeleton): it can take
+a `std::format` string (`throw Exception("Line {} out of range", ln);`),
+records where it was created (`source_location()`) and a stack trace
+(`stacktrace()`, through `std::stacktrace`, linked from `libstdc++exp`
+with gcc), copying it can't throw, and stream manipulators carry over
+between `<<` calls. The vendored `boost::backtrace` is gone, so
+`Exception` no longer derives from it (code that called `boost::trace(e)`
+uses `e.stacktrace()`). `range_check`, `range_check_inclusive`,
+`range_min_check`, `range_max_check` and `gsl_check` are functions now,
+not macros (same calls, still giving the caller's file and line). New
+`TypeError` exception class.
+
 The installed `geocal_config.h` now defines only GeoCal's own macros
 (`GEOCAL_HAVE_BOOST_SERIALIZATION`, `GEOCAL_VERSION`) and those of the
 rules library (`SWIG_MAPPER_NAMESPACE`, `SWIG_HAVE_BOOST_SERIALIZATION`),

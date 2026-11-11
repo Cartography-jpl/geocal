@@ -176,7 +176,7 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
   cxx-python-skeleton's, formerly swig-rules-skeleton; clang-format 22, pinned in the pixi env). `make format` formats `lib/`,
   `make format-check` checks it, `make lint` runs clang-tidy with the checks in `.clang-tidy`.
   Format what you change. `.clang-format-ignore` excludes the generated wrappers (`bindings/`) and
-  vendored code (`thirdparty/`, `lib/GeoCalCore/Support/boost/`). `.i` files aren't
+  vendored code (`thirdparty/`). `.i` files aren't
   formatted by clang-format.
 - Boost Test framework for unit tests
 - Use `operator<<` for printing (automatically wrapped to Python `__str__`)

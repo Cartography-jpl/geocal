@@ -6,6 +6,9 @@
 /* Defined if we have boost serialization */
 #undef GEOCAL_HAVE_BOOST_SERIALIZATION
 
+/* Define to 1 if Exception::stacktrace() uses std::stacktrace */
+#undef GEOCAL_HAVE_STD_STACKTRACE
+
 /* Defined if we have Blitz */
 #undef HAVE_BLITZ
 

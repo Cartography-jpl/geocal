@@ -46,6 +46,10 @@ libgeocal_la_LDFLAGS+= -R $(BOOST_LIBDIR) -L$(BOOST_LIBDIR)
 libgeocal_la_LDFLAGS+= $(BOOST_REGEX_LIB) $(BOOST_DATETIME_LIB)
 libgeocal_la_LDFLAGS+= $(BOOST_IOSTREAMS_LIB) $(BOOST_FILESYSTEM_LIB)
 libgeocal_la_LDFLAGS+= $(BOOST_SERIALIZATION_LIB) 
+# std::stacktrace for Exception (libstdc++exp for gcc, configure's
+# AC_GEOCAL_STACKTRACE), with -Wl,--exclude-libs so its symbols aren't
+# exported.
+libgeocal_la_LDFLAGS+= $(STACKTRACE_LIBS)
 
 libgeocal_la_LDFLAGS+= $(OPENMP_CFLAGS)
 # Include blitz in builds

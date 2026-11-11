@@ -1656,6 +1656,23 @@ in short:
      no CRTP mistakes beyond `RayIntersect`, fixed in Phase 0 step 9; no
      MSP on frenchpeas), `static_cast` (done with item 3). Test
      `printable/format`.
+   * *`Exception` done 2026-11-11:* the skeleton's header and `.cc`
+     with geocal's names (`geocal_exception.{h,cc}`), keeping geocal's
+     derived classes, its `print` with the stack trace, its NaN check in
+     the range checks (`nancheck` is now one `if constexpr` template) and
+     a non-`explicit` string constructor (as before). `gsl_check` is a
+     function with a `source_location` too. `config/m4/ac_geocal_stacktrace.m4`
+     (`AC_GEOCAL_STACKTRACE`, `--without-std-stacktrace`): on frenchpeas
+     `STACKTRACE_LIBS = -lstdc++exp -Wl,--exclude-libs,libstdc++exp.a`,
+     and `nm -D --defined-only .libs/libgeocal.so | grep -c
+     __glibcxx_backtrace` is 0. The vendored `lib/GeoCalCore/Support/boost/`
+     (backtrace) is deleted, with its exclusions in `.clang-format-ignore`,
+     `.clang-tidy` and `coverage.sh`. The skeleton's tests ported to
+     `geocal_exception_test.cc` (format constructor, manipulators, source
+     location, stack trace and its source file, copy on write), plus NaN
+     and caller-location checks. Not done here: the python-subclass stack
+     trace test (Phase 6), measuring the debug information memory, and the
+     same configure check in the minimums/canary/fallback builds.
 7. **clang-format, adopted** (decided 2026-11-05, §8.5): `.clang-format`
    (the same file as swig-rules-skeleton's), `.clang-format-ignore`,
    `make format` / `make format-check`, and `make lint` (clang-tidy with

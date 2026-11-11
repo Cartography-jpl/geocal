@@ -74,7 +74,6 @@ gcovr_opts=(-j "$jobs" -r "$srcdir" "$builddir" --gcov-executable "$gcov"
 lib_filter=(--filter "$srcdir/(lib|swig_rules/lib)/"
             --exclude '.*_test\.cc' --exclude '.*/unit_test_support\..*'
             --exclude '.*/global_fixture.*' --exclude '.*/test_all\.cc'
-            --exclude '.*/lib/GeoCalCore/Support/boost/.*'
             --exclude '.*/thirdparty/.*')
 
 cd "$builddir"

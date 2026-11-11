@@ -772,6 +772,7 @@ HAVE_GSL_FALSE
 HAVE_GSL_TRUE
 GSL_LIBS
 GSL_CFLAGS
+STACKTRACE_LIBS
 GEOCAL_WARN_CXXFLAGS
 GEOCAL_TEST_CXXFLAGS
 HAVE_BLITZ_FALSE
@@ -1018,6 +1019,7 @@ with_boost_iostreams
 with_boost_serialization
 with_blitz
 enable_werror
+with_std_stacktrace
 with_gsl
 with_spice
 with_doxygen
@@ -1802,6 +1804,9 @@ Optional Packages:
   --with-blitz[=DIR]      use Blitz++ (default is yes if found) - it is
                           possible to specify the root directory for Blitz++
                           (optional).
+  --without-std-stacktrace
+                          use Boost.Stacktrace for Exception::stacktrace()
+                          even if std::stacktrace works
   --with-gsl[=DIR]        use GSL (default is yes if found) - it is possible
                           to specify the root directory for GSL (optional).
   --with-spice[=DIR]      use SPICE (default is yes if found) - it is possible
@@ -26578,6 +26583,98 @@ fi
 
 
 
+
+# Check whether --with-std-stacktrace was given.
+if test ${with_std_stacktrace+y}
+then :
+  withval=$with_std_stacktrace;
+else case e in #(
+  e) with_std_stacktrace=yes ;;
+esac
+fi
+
+geocal_stacktrace=Boost.Stacktrace
+STACKTRACE_LIBS=
+if test "x$with_std_stacktrace" != xno; then
+  ac_ext=cpp
+ac_cpp='$CXXCPP $CPPFLAGS'
+ac_compile='$CXX -c $CXXFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CXX -o conftest$ac_exeext $CXXFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
+
+  geocal_save_LIBS=$LIBS
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for std::stacktrace" >&5
+printf %s "checking for std::stacktrace... " >&6; }
+  geocal_stacktrace_found=no
+  for geocal_lib in "" "-lstdc++exp"; do
+    LIBS="$geocal_save_LIBS $geocal_lib"
+    cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+#include <stacktrace>
+#include <string>
+int
+main (void)
+{
+return std::to_string(std::stacktrace::current()).empty();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_link "$LINENO"
+then :
+  geocal_stacktrace_found=yes; STACKTRACE_LIBS=$geocal_lib; break
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+  done
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $geocal_stacktrace_found${STACKTRACE_LIBS:+ (with $STACKTRACE_LIBS)}" >&5
+printf "%s\n" "$geocal_stacktrace_found${STACKTRACE_LIBS:+ (with $STACKTRACE_LIBS)}" >&6; }
+  if test "x$geocal_stacktrace_found" = xyes; then
+    geocal_stacktrace=std::stacktrace
+
+printf "%s\n" "#define GEOCAL_HAVE_STD_STACKTRACE 1" >>confdefs.h
+
+    if test "x$STACKTRACE_LIBS" = "x-lstdc++exp"; then
+      { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the linker accepts --exclude-libs for libstdc++exp.a" >&5
+printf %s "checking whether the linker accepts --exclude-libs for libstdc++exp.a... " >&6; }
+      LIBS="$geocal_save_LIBS $STACKTRACE_LIBS -Wl,--exclude-libs,libstdc++exp.a"
+      cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+#include <stacktrace>
+#include <string>
+int
+main (void)
+{
+return std::to_string(std::stacktrace::current()).empty();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_cxx_try_link "$LINENO"
+then :
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+         STACKTRACE_LIBS="$STACKTRACE_LIBS -Wl,--exclude-libs,libstdc++exp.a"
+else case e in #(
+  e) { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; } ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+    fi
+  fi
+  LIBS=$geocal_save_LIBS
+  ac_ext=c
+ac_cpp='$CPP $CPPFLAGS'
+ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
+ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
+ac_compiler_gnu=$ac_cv_c_compiler_gnu
+
+fi
+
+
+
 # Guard against running twice
 if test "x$done_gsl" = "x"; then
 
@@ -33439,6 +33536,9 @@ echo "  Blitz thread safe:             ${geocal_blitz_threadsafe}"
 
 
 echo "  Warnings are errors:           ${enable_werror}"
+
+
+echo "  Exception stack trace:         ${geocal_stacktrace}"
 
 
 echo "  Fortran compiler:              ${F77} ${FFLAGS}"

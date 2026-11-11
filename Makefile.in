@@ -278,6 +278,7 @@ am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/geocal_checks.m4 \
 	$(top_srcdir)/config/m4/ac_enable_debug.m4 \
 	$(top_srcdir)/config/m4/ac_fftw.m4 \
 	$(top_srcdir)/config/m4/ac_gdal.m4 \
+	$(top_srcdir)/config/m4/ac_geocal_stacktrace.m4 \
 	$(top_srcdir)/config/m4/ac_geocal_warnings.m4 \
 	$(top_srcdir)/config/m4/ac_geotiff.m4 \
 	$(top_srcdir)/config/m4/ac_gsl.m4 \
@@ -832,8 +833,8 @@ am__libgeocal_la_SOURCES_DIST = @srcsupport@/geocal_thread_pool.cc \
 	@srcsupport@/generic_object.cc \
 	@srcsupport@/generic_object_map.cc \
 	@srcsupport@/auto_derivative.cc @srcsupport@/array_ad.cc \
-	@srcsupport@/tiled_file.cc @srcsupport@/geocal_quaternion.cc \
-	@srcsupport@/boost/backtrace.cpp \
+	@srcsupport@/geocal_exception.cc @srcsupport@/tiled_file.cc \
+	@srcsupport@/geocal_quaternion.cc \
 	@srcsupport@/geocal_gsl_matrix.cc \
 	@srcsupport@/geocal_gsl_fit.cc @srcsupport@/functor.cc \
 	@srcsupport@/vfunctor_with_derivative.cc \
@@ -1029,9 +1030,9 @@ am_libgeocal_la_OBJECTS =  \
 	@srcsupport@/libgeocal_la-generic_object_map.lo \
 	@srcsupport@/libgeocal_la-auto_derivative.lo \
 	@srcsupport@/libgeocal_la-array_ad.lo \
+	@srcsupport@/libgeocal_la-geocal_exception.lo \
 	@srcsupport@/libgeocal_la-tiled_file.lo \
 	@srcsupport@/libgeocal_la-geocal_quaternion.lo \
-	@srcsupport@/boost/libgeocal_la-backtrace.lo \
 	@srcsupport@/libgeocal_la-geocal_gsl_matrix.lo \
 	@srcsupport@/libgeocal_la-geocal_gsl_fit.lo \
 	@srcsupport@/libgeocal_la-functor.lo \
@@ -2127,6 +2128,7 @@ am__depfiles_remade =  \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-functor.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-generic_object.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-generic_object_map.Plo \
+	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_fftw.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Plo \
@@ -2138,7 +2140,6 @@ am__depfiles_remade =  \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-statistic.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-vfunctor_with_derivative.Plo \
-	@srcsupport@/boost/$(DEPDIR)/libgeocal_la-backtrace.Plo \
 	@swigmspsrc@/$(DEPDIR)/_msp_wrap_la-msp_wrap.Plo \
 	@swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo \
 	@swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Plo \
@@ -2465,8 +2466,8 @@ am__geocalinc_HEADERS_DIST = @srcsupport@/geocal_config.h \
 	@srcsupport@/geocal_gsl_matrix.h @srcsupport@/geocal_matrix.h \
 	@srcsupport@/geocal_quaternion.h \
 	@srcsupport@/geocal_autoderivative_quaternion.h \
-	@srcsupport@/boost/backtrace.hpp @srcsupport@/geocal_gsl_fit.h \
-	@srcsupport@/functor.h @srcsupport@/vfunctor_with_derivative.h \
+	@srcsupport@/geocal_gsl_fit.h @srcsupport@/functor.h \
+	@srcsupport@/vfunctor_with_derivative.h \
 	@srcsupport@/dfunctor_with_derivative.h \
 	@srcsupport@/geocal_gsl_root.h @srcsupport@/geocal_time.h \
 	@srcsupport@/toolkit_time_interface.h \
@@ -3067,6 +3068,7 @@ SHELL = @SHELL@
 SPHINXBUILD = @SPHINXBUILD@
 SPICE_CFLAGS = @SPICE_CFLAGS@
 SPICE_LIBS = @SPICE_LIBS@
+STACKTRACE_LIBS = @STACKTRACE_LIBS@
 STRIP = @STRIP@
 SWIG = @SWIG@
 SWIG_LIB = @SWIG_LIB@
@@ -3414,10 +3416,10 @@ pkgconfig_DATA = @libgeocal@/../geocal.pc
 AM_CPPFLAGS = $(GEOCAL_RELEASE_CPPFLAGS) $(GEOCAL_DEBUG_CPPFLAGS) \
 	-I$(srcdir)/@srcsdbx@ -I$(srcdir)/@swigrules@/include \
 	-I$(srcdir)/@swigrules@/lib -I$(srcdir)/@libgeocal@ \
-	-I$(srcdir)/@srcsupport@ -I$(srcdir)/@srcsupport@/boost \
-	-I@srcsupport@ -I$(srcdir)/@srcinterface@ \
-	-I$(srcdir)/@srcimplementation@ -I$(srcdir)/@srccartlab@ \
-	-I$(srcdir)/@srcmspi@ -I$(srcdir)/@srcoco3@
+	-I$(srcdir)/@srcsupport@ -I@srcsupport@ \
+	-I$(srcdir)/@srcinterface@ -I$(srcdir)/@srcimplementation@ \
+	-I$(srcdir)/@srccartlab@ -I$(srcdir)/@srcmspi@ \
+	-I$(srcdir)/@srcoco3@
 
 #=================================================================
 # Sanitizer options for the tests (configure --enable-sanitizers). The
@@ -3469,8 +3471,8 @@ libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
 	@srcsupport@/generic_object.cc \
 	@srcsupport@/generic_object_map.cc \
 	@srcsupport@/auto_derivative.cc @srcsupport@/array_ad.cc \
-	@srcsupport@/tiled_file.cc @srcsupport@/geocal_quaternion.cc \
-	@srcsupport@/boost/backtrace.cpp \
+	@srcsupport@/geocal_exception.cc @srcsupport@/tiled_file.cc \
+	@srcsupport@/geocal_quaternion.cc \
 	@srcsupport@/geocal_gsl_matrix.cc \
 	@srcsupport@/geocal_gsl_fit.cc @srcsupport@/functor.cc \
 	@srcsupport@/vfunctor_with_derivative.cc \
@@ -3833,6 +3835,9 @@ SWIG_PYI = @srcinterface@/image_coordinate.pyi
 # Include geotiff in builds
 
 # Include boost in builds
+# std::stacktrace for Exception (libstdc++exp for gcc, configure's
+# AC_GEOCAL_STACKTRACE), with -Wl,--exclude-libs so its symbols aren't
+# exported.
 # Include blitz in builds
 
 # Include gsl in builds
@@ -3844,8 +3849,9 @@ libgeocal_la_LDFLAGS = $(am__append_1) $(GEOTIFF_LIBS) -R \
 	$(BOOST_LIBDIR) -L$(BOOST_LIBDIR) $(BOOST_REGEX_LIB) \
 	$(BOOST_DATETIME_LIB) $(BOOST_IOSTREAMS_LIB) \
 	$(BOOST_FILESYSTEM_LIB) $(BOOST_SERIALIZATION_LIB) \
-	$(OPENMP_CFLAGS) $(BLITZ_LIBS) $(am__append_3) $(am__append_5) \
-	$(am__append_7) $(GSL_LIBS) $(FFTW_LIBS) $(SDP_LDFLAGS)
+	$(STACKTRACE_LIBS) $(OPENMP_CFLAGS) $(BLITZ_LIBS) \
+	$(am__append_3) $(am__append_5) $(am__append_7) $(GSL_LIBS) \
+	$(FFTW_LIBS) $(SDP_LDFLAGS)
 dist_afidspythonvdev_SCRIPTS =  \
 	$(srcdir)/$(srcpythonbin)/sample_vicar_python \
 	$(srcdir)/$(srcpythonbin)/gtproj2 \
@@ -3899,8 +3905,8 @@ geocalinc_HEADERS = @srcsupport@/geocal_config.h \
 	@srcsupport@/geocal_gsl_matrix.h @srcsupport@/geocal_matrix.h \
 	@srcsupport@/geocal_quaternion.h \
 	@srcsupport@/geocal_autoderivative_quaternion.h \
-	@srcsupport@/boost/backtrace.hpp @srcsupport@/geocal_gsl_fit.h \
-	@srcsupport@/functor.h @srcsupport@/vfunctor_with_derivative.h \
+	@srcsupport@/geocal_gsl_fit.h @srcsupport@/functor.h \
+	@srcsupport@/vfunctor_with_derivative.h \
 	@srcsupport@/dfunctor_with_derivative.h \
 	@srcsupport@/geocal_gsl_root.h @srcsupport@/geocal_time.h \
 	@srcsupport@/toolkit_time_interface.h \
@@ -4902,7 +4908,7 @@ all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
 .SUFFIXES:
-.SUFFIXES: .cc .cpp .cxxtest .cxxtest$(EXEEXT) .lo .log .o .obj .trs
+.SUFFIXES: .cc .cxxtest .cxxtest$(EXEEXT) .lo .log .o .obj .trs
 am--refresh: Makefile
 	@:
 $(srcdir)/Makefile.in: @MAINTAINER_MODE_TRUE@ $(srcdir)/Makefile.am $(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/thirdparty/libsdbx/sdbx.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__configure_deps)
@@ -5674,20 +5680,14 @@ _swig_wrap.la: $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_DEPENDENCIES) $(EXTRA__s
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/libgeocal_la-array_ad.lo: @srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
+@srcsupport@/libgeocal_la-geocal_exception.lo:  \
+	@srcsupport@/$(am__dirstamp) \
+	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/libgeocal_la-tiled_file.lo: @srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/libgeocal_la-geocal_quaternion.lo:  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
-@srcsupport@/boost/$(am__dirstamp):
-	@$(MKDIR_P) @srcsupport@/boost
-	@: >>@srcsupport@/boost/$(am__dirstamp)
-@srcsupport@/boost/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) @srcsupport@/boost/$(DEPDIR)
-	@: >>@srcsupport@/boost/$(DEPDIR)/$(am__dirstamp)
-@srcsupport@/boost/libgeocal_la-backtrace.lo:  \
-	@srcsupport@/boost/$(am__dirstamp) \
-	@srcsupport@/boost/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/libgeocal_la-geocal_gsl_matrix.lo:  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
@@ -7100,8 +7100,6 @@ mostlyclean-compile:
 	-rm -f @srcoco3@/*.lo
 	-rm -f @srcsupport@/*.$(OBJEXT)
 	-rm -f @srcsupport@/*.lo
-	-rm -f @srcsupport@/boost/*.$(OBJEXT)
-	-rm -f @srcsupport@/boost/*.lo
 	-rm -f @swigmspsrc@/*.$(OBJEXT)
 	-rm -f @swigmspsrc@/*.lo
 	-rm -f @swigrules@/lib/*.$(OBJEXT)
@@ -7532,6 +7530,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-functor.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-generic_object.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-generic_object_map.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_fftw.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Plo@am__quote@ # am--include-marker
@@ -7543,7 +7542,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-statistic.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-vfunctor_with_derivative.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/boost/$(DEPDIR)/libgeocal_la-backtrace.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigmspsrc@/$(DEPDIR)/_msp_wrap_la-msp_wrap.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Plo@am__quote@ # am--include-marker
@@ -9428,6 +9426,13 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-array_ad.lo `test -f '@srcsupport@/array_ad.cc' || echo '$(srcdir)/'`@srcsupport@/array_ad.cc
 
+@srcsupport@/libgeocal_la-geocal_exception.lo: @srcsupport@/geocal_exception.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-geocal_exception.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Tpo -c -o @srcsupport@/libgeocal_la-geocal_exception.lo `test -f '@srcsupport@/geocal_exception.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_exception.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Tpo @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcsupport@/geocal_exception.cc' object='@srcsupport@/libgeocal_la-geocal_exception.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-geocal_exception.lo `test -f '@srcsupport@/geocal_exception.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_exception.cc
+
 @srcsupport@/libgeocal_la-tiled_file.lo: @srcsupport@/tiled_file.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-tiled_file.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Tpo -c -o @srcsupport@/libgeocal_la-tiled_file.lo `test -f '@srcsupport@/tiled_file.cc' || echo '$(srcdir)/'`@srcsupport@/tiled_file.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Tpo @srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Plo
@@ -9441,13 +9446,6 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcsupport@/geocal_quaternion.cc' object='@srcsupport@/libgeocal_la-geocal_quaternion.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-geocal_quaternion.lo `test -f '@srcsupport@/geocal_quaternion.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_quaternion.cc
-
-@srcsupport@/boost/libgeocal_la-backtrace.lo: @srcsupport@/boost/backtrace.cpp
-@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/boost/libgeocal_la-backtrace.lo -MD -MP -MF @srcsupport@/boost/$(DEPDIR)/libgeocal_la-backtrace.Tpo -c -o @srcsupport@/boost/libgeocal_la-backtrace.lo `test -f '@srcsupport@/boost/backtrace.cpp' || echo '$(srcdir)/'`@srcsupport@/boost/backtrace.cpp
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/boost/$(DEPDIR)/libgeocal_la-backtrace.Tpo @srcsupport@/boost/$(DEPDIR)/libgeocal_la-backtrace.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcsupport@/boost/backtrace.cpp' object='@srcsupport@/boost/libgeocal_la-backtrace.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/boost/libgeocal_la-backtrace.lo `test -f '@srcsupport@/boost/backtrace.cpp' || echo '$(srcdir)/'`@srcsupport@/boost/backtrace.cpp
 
 @srcsupport@/libgeocal_la-geocal_gsl_matrix.lo: @srcsupport@/geocal_gsl_matrix.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-geocal_gsl_matrix.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Tpo -c -o @srcsupport@/libgeocal_la-geocal_gsl_matrix.lo `test -f '@srcsupport@/geocal_gsl_matrix.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_matrix.cc
@@ -13950,30 +13948,6 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(picmtch5_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcgeocalbin@/picmtch5-picmtch5.obj `if test -f '@srcgeocalbin@/picmtch5.cc'; then $(CYGPATH_W) '@srcgeocalbin@/picmtch5.cc'; else $(CYGPATH_W) '$(srcdir)/@srcgeocalbin@/picmtch5.cc'; fi`
 
-.cpp.o:
-@am__fastdepCXX_TRUE@	$(AM_V_CXX)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.o$$||'`;\
-@am__fastdepCXX_TRUE@	$(CXXCOMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ $< &&\
-@am__fastdepCXX_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXXCOMPILE) -c -o $@ $<
-
-.cpp.obj:
-@am__fastdepCXX_TRUE@	$(AM_V_CXX)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.obj$$||'`;\
-@am__fastdepCXX_TRUE@	$(CXXCOMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ `$(CYGPATH_W) '$<'` &&\
-@am__fastdepCXX_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXXCOMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
-
-.cpp.lo:
-@am__fastdepCXX_TRUE@	$(AM_V_CXX)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.lo$$||'`;\
-@am__fastdepCXX_TRUE@	$(LTCXXCOMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ $< &&\
-@am__fastdepCXX_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='$<' object='$@' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LTCXXCOMPILE) -c -o $@ $<
-
 mostlyclean-libtool:
 	-rm -f *.lo
 
@@ -13986,7 +13960,6 @@ clean-libtool:
 	-rm -rf @srcmspi@/.libs @srcmspi@/_libs
 	-rm -rf @srcoco3@/.libs @srcoco3@/_libs
 	-rm -rf @srcsupport@/.libs @srcsupport@/_libs
-	-rm -rf @srcsupport@/boost/.libs @srcsupport@/boost/_libs
 	-rm -rf @swigmspsrc@/.libs @swigmspsrc@/_libs
 	-rm -rf @swigrules@/lib/.libs @swigrules@/lib/_libs
 	-rm -rf @swigsrc@/.libs @swigsrc@/_libs
@@ -14883,8 +14856,6 @@ distclean-generic:
 	-$(am__rm_f) @srcoco3@/$(am__dirstamp)
 	-$(am__rm_f) @srcsupport@/$(DEPDIR)/$(am__dirstamp)
 	-$(am__rm_f) @srcsupport@/$(am__dirstamp)
-	-$(am__rm_f) @srcsupport@/boost/$(DEPDIR)/$(am__dirstamp)
-	-$(am__rm_f) @srcsupport@/boost/$(am__dirstamp)
 	-$(am__rm_f) @swigmspsrc@/$(DEPDIR)/$(am__dirstamp)
 	-$(am__rm_f) @swigmspsrc@/$(am__dirstamp)
 	-$(am__rm_f) @swigrules@/lib/$(DEPDIR)/$(am__dirstamp)
@@ -15326,6 +15297,7 @@ distclean: distclean-am
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-functor.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-generic_object.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-generic_object_map.Plo
+	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_fftw.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Plo
@@ -15337,7 +15309,6 @@ distclean: distclean-am
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-statistic.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-vfunctor_with_derivative.Plo
-	-rm -f @srcsupport@/boost/$(DEPDIR)/libgeocal_la-backtrace.Plo
 	-rm -f @swigmspsrc@/$(DEPDIR)/_msp_wrap_la-msp_wrap.Plo
 	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
 	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Plo
@@ -16049,6 +16020,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-functor.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-generic_object.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-generic_object_map.Plo
+	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_fftw.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Plo
@@ -16060,7 +16032,6 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-statistic.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-vfunctor_with_derivative.Plo
-	-rm -f @srcsupport@/boost/$(DEPDIR)/libgeocal_la-backtrace.Plo
 	-rm -f @swigmspsrc@/$(DEPDIR)/_msp_wrap_la-msp_wrap.Plo
 	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
 	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Plo

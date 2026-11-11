@@ -30,6 +30,7 @@ geocalinc_HEADERS+= @srcsupport@/ostream_pad.h
 geocalinc_HEADERS+= @srcsupport@/wgs84_constant.h
 geocalinc_HEADERS+= @srcsupport@/printable.h
 geocalinc_HEADERS+= @srcsupport@/geocal_exception.h
+libgeocal_la_SOURCES+= @srcsupport@/geocal_exception.cc
 geocalinc_HEADERS+= @srcsupport@/tile.h
 geocalinc_HEADERS+= @srcsupport@/tiled_file.h
 libgeocal_la_SOURCES+= @srcsupport@/tiled_file.cc
@@ -39,8 +40,6 @@ geocalinc_HEADERS+= @srcsupport@/geocal_matrix.h
 geocalinc_HEADERS+= @srcsupport@/geocal_quaternion.h
 libgeocal_la_SOURCES+= @srcsupport@/geocal_quaternion.cc
 geocalinc_HEADERS+= @srcsupport@/geocal_autoderivative_quaternion.h
-geocalinc_HEADERS+= @srcsupport@/boost/backtrace.hpp
-libgeocal_la_SOURCES+= @srcsupport@/boost/backtrace.cpp
 libgeocal_la_SOURCES+= @srcsupport@/geocal_gsl_matrix.cc
 geocalinc_HEADERS+= @srcsupport@/geocal_gsl_fit.h
 libgeocal_la_SOURCES+= @srcsupport@/geocal_gsl_fit.cc
@@ -153,7 +152,7 @@ geocal_test_all_SOURCES+= @srcsupport@/geocal_static_sort_test.cc
 if HAVE_HDF5
 geocal_test_all_SOURCES+= @srcsupport@/hdf_file_test.cc 
 endif
-AM_CPPFLAGS+= -I$(srcdir)/@srcsupport@ -I$(srcdir)/@srcsupport@/boost
+AM_CPPFLAGS+= -I$(srcdir)/@srcsupport@
 # To pick up generated geocal_config.h file
 AM_CPPFLAGS+= -I@srcsupport@
 

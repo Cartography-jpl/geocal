@@ -1040,6 +1040,23 @@ in short:
      (`/ldata` is nearly full). The skeleton's script was written on
      frenchpeas and still needs its first rifle run.
 4a. **Copy the rules and m4 files from the skeleton** (decided), after step 3a.
+   * **Done 2026-11-10 (frenchpeas).** `swig_rules/` is the skeleton's
+     `277b657` tree, except geocal's `__init__.py` (`if True:`, the mypy
+     comment) and `swig_rules.am`, which keeps geocal's stale-module removal
+     and gets the skeleton's `-Wno-cast-function-type` for the wrappers.
+     From the skeleton's current `config/m4`: `ac_enable_debug.m4` (T6.11:
+     `DEBUG_CPPFLAGS`, no `-DNDEBUG`, `-DBZ_DEBUG`), `ac_blitz.m4` (only the
+     `.pc` include directories, as `-isystem`), `ac_boost.m4`
+     (`--without-boost-serialization`). Kept geocal's `afids_common.m4`
+     (C++23 argument, `AC_PROG_AWK`) and `ax_python_devel.m4` (already the
+     skeleton's current one). Not taken: `AX_CODE_COVERAGE` in
+     `afids_common.m4` (geocal has `script/coverage.sh`). All 445 wrapper
+     files regenerated with SWIG 4.4 in a separate commit (note: `cp -a`
+     keeps the skeleton's older file times, so `touch` the copied files or
+     make regenerates almost nothing). `make -j12 check` 211/211, full
+     python suite 2150 passed. The new build warnings are only the expected
+     ones (libsdbx's 70 `-Wdeprecated-enum-enum-conversion`, one Blitz
+     `-Warray-bounds`) plus three old ones in test files.
    **Until Phase 6, copy from the skeleton's last SWIG state, commit
    `277b657`** ("Step S5", suggested tag `swig-final`), not from its current
    tree. The current `cxx_python_rules/` has no `.i` files, needs

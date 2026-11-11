@@ -158,6 +158,12 @@ replaced it long ago.
 
 ## Other changes
 
+- Python arguments that can't be converted now raise `TypeError` instead of
+  being misread or crashing (the SWIG rules copied from the skeleton):
+  passing a non-number for an optional `int`/`float` argument (it became -1
+  before), something other than `Range` or `None` for an optional range,
+  and a non-array or wrong-rank array for a Blitz array argument (which
+  could segfault). Optional arguments also accept `std::optional` in C++.
 - `MemoryRasterImage(number_line, number_sample)` and
   `MemoryRasterImage(map_info)` fill the image with 0. Before, the pixels
   were uninitialized memory. The golden archives of `GroundMaskImage` and

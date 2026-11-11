@@ -7,11 +7,11 @@
 #include <stdexcept>
 #include <fstream>
 #include <sstream>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <string>
 #include <unistd.h>
-#include <errno.h>
-#include <string.h>
+#include <cerrno>
+#include <cstring>
 #include <fcntl.h>
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
 #include <boost/archive/polymorphic_xml_iarchive.hpp>
@@ -22,7 +22,7 @@
 using namespace SWIG_MAPPER_NAMESPACE;
 
 /****************************************************************/ /**
-   This allows filtering stream to be created on top of an 
+   This allows filtering stream to be created on top of an
    underlying ofstream. See boost::iostream documentation for details
    on how to create these. This class is intended to be used as a base
    class for other classes that assemble the proper filters.
@@ -30,7 +30,7 @@ using namespace SWIG_MAPPER_NAMESPACE;
 
 class FilteringOstream : public std::ostream {
 public:
-  virtual ~FilteringOstream() {}
+  ~FilteringOstream() override = default;
 protected:
   //-----------------------------------------------------------------------
   /// Constructor. This opens the given file and sets up the stream
@@ -57,7 +57,7 @@ protected:
 };
 
 /****************************************************************/ /**
-   This allows filtering stream to created on top of an 
+   This allows filtering stream to created on top of an
    underlying ifstream. See boost::iostream documentation for details
    on how to create these. This class is intended to be used as a base
    class for other classes that assemble the proper filters.
@@ -65,7 +65,7 @@ protected:
 
 class FilteringIstream : public std::istream {
 public:
-  virtual ~FilteringIstream() {}
+  ~FilteringIstream() override = default;
 protected:
   //-----------------------------------------------------------------------
   /// Constructor. This opens the given file and sets up the stream
@@ -110,7 +110,7 @@ public:
       sb.push(boost::iostreams::gzip_compressor());
     sb.push(f);
   }
-  virtual ~OstreamCompress() {}
+  ~OstreamCompress() override = default;
 };
 
 /****************************************************************/ /**
@@ -138,7 +138,7 @@ public:
       sb.push(boost::iostreams::gzip_decompressor());
     sb.push(f);
   }
-  virtual ~IstreamCompress() {}
+  ~IstreamCompress() override = default;
 };
 
 //-----------------------------------------------------------------------
@@ -228,12 +228,16 @@ void SWIG_MAPPER_NAMESPACE::skip_weak_ptr_handling(bool Skip)
 /// encounter.
 //-----------------------------------------------------------------------
 
-static void mark_pointer(const boost::shared_ptr<GenericObject>& Obj)
+[[maybe_unused]] static void
+mark_pointer([[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
+  // Clear even when skipping the first pass, otherwise the marks left
+  // by the previous write are used (stale pointers, possibly to
+  // unrelated objects at a reused address).
+  clear_ptr_serialized_reference();
   if(skip_weak_ptr_handling())
     return;
-  clear_ptr_serialized_reference();
   std::ostringstream os_first_pass;
   boost::archive::polymorphic_binary_oarchive oa(os_first_pass);
   oa << boost::serialization::make_nvp("geocal_object", Obj);
@@ -256,7 +260,8 @@ static void mark_pointer(const boost::shared_ptr<GenericObject>& Obj)
 //-----------------------------------------------------------------------
 
 void SWIG_MAPPER_NAMESPACE::serialize_write(
-    const std::string& Fname, const boost::shared_ptr<GenericObject>& Obj)
+    [[maybe_unused]] const std::string& Fname,
+    [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   PtrSerializeLock lock;
@@ -271,7 +276,8 @@ void SWIG_MAPPER_NAMESPACE::serialize_write(
 }
 
 void SWIG_MAPPER_NAMESPACE::serialize_write_binary(
-    const std::string& Fname, const boost::shared_ptr<GenericObject>& Obj)
+    [[maybe_unused]] const std::string& Fname,
+    [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   PtrSerializeLock lock;
@@ -290,7 +296,7 @@ void SWIG_MAPPER_NAMESPACE::serialize_write_binary(
 //-----------------------------------------------------------------------
 
 std::string SWIG_MAPPER_NAMESPACE::serialize_write_string(
-    const boost::shared_ptr<GenericObject>& Obj)
+    [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   PtrSerializeLock lock;
@@ -313,7 +319,7 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_string(
 //-----------------------------------------------------------------------
 
 std::string SWIG_MAPPER_NAMESPACE::serialize_write_binary(
-    const boost::shared_ptr<GenericObject>& Obj)
+    [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   PtrSerializeLock lock;
@@ -335,8 +341,8 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_binary(
 /// than xml
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GenericObject>
-SWIG_MAPPER_NAMESPACE::serialize_read_binary(const std::string& Data)
+boost::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_binary(
+    [[maybe_unused]] const std::string& Data)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   std::istringstream is(Data);
@@ -368,15 +374,15 @@ SWIG_MAPPER_NAMESPACE::serialize_read_binary(const std::string& Data)
 /// current directory.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GenericObject>
-SWIG_MAPPER_NAMESPACE::serialize_read_generic(const std::string& Fname)
+boost::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_generic(
+    [[maybe_unused]] const std::string& Fname)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   IstreamCompress is(Fname.c_str());
   if(!is)
     throw std::runtime_error("Trouble opening file " + Fname);
   boost::archive::polymorphic_xml_iarchive ia(is);
-  boost::filesystem::path p(Fname);
+  std::filesystem::path p(Fname);
   std::string dir = p.parent_path().string();
   if(dir == "")
     dir = ".";
@@ -391,14 +397,15 @@ SWIG_MAPPER_NAMESPACE::serialize_read_generic(const std::string& Fname)
 }
 
 boost::shared_ptr<GenericObject>
-SWIG_MAPPER_NAMESPACE::serialize_read_binary_generic(const std::string& Fname)
+SWIG_MAPPER_NAMESPACE::serialize_read_binary_generic(
+    [[maybe_unused]] const std::string& Fname)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   IstreamCompress is(Fname.c_str());
   if(!is)
     throw std::runtime_error("Trouble opening file " + Fname);
   boost::archive::polymorphic_binary_iarchive ia(is);
-  boost::filesystem::path p(Fname);
+  std::filesystem::path p(Fname);
   std::string dir = p.parent_path().string();
   if(dir == "")
     dir = ".";
@@ -418,7 +425,8 @@ SWIG_MAPPER_NAMESPACE::serialize_read_binary_generic(const std::string& Fname)
 //-----------------------------------------------------------------------
 
 boost::shared_ptr<GenericObject>
-SWIG_MAPPER_NAMESPACE::serialize_read_generic_string(const std::string& Data)
+SWIG_MAPPER_NAMESPACE::serialize_read_generic_string(
+    [[maybe_unused]] const std::string& Data)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   std::istringstream is(Data);

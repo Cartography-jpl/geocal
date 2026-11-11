@@ -215,6 +215,9 @@ replaced it long ago.
   style typedefs in `blitz_array_serialize_support.h` are gone; arrays of
   every supported element type can now be serialized (float, unsigned and
   short arrays couldn't before).
+- `OffsetImageMask` (used by `OffsetImageGroundConnection`, e.g. a subset
+  of an image ground connection) checked the wrong sample: it used the
+  sample offset as the sample. Fractional offsets were also truncated.
 - `QuaternionOrbitData.interpolate` with a `TimeWithDerivative` (used for
   derivatives with respect to time) gave an inertial position whose z
   component was the Earth-fixed one.

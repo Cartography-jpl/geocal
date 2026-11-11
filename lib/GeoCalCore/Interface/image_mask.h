@@ -2,6 +2,7 @@
 #define IMAGE_MASK_H
 #include "printable.h"
 #include "image_coordinate.h"
+#include <cmath>
 #include <boost/shared_ptr.hpp>
 #include <vector>
 
@@ -71,19 +72,29 @@ public:
   //-----------------------------------------------------------------------
   virtual ~OffsetImageMask() {}
 
+  // The offsets can be fractional, so the original mask is asked about
+  // the shifted ImageCoordinate (mask_ic checks the pixels around it).
+  // mask used to pass the sample offset as the sample, and mask_ic
+  // truncated the shifted coordinate.
   virtual bool mask(int Line, int Sample) const
   {
-    return im_->mask(Line - line_offset_, Sample = sample_offset_);
+    return im_->mask_ic(
+        ImageCoordinate(Line - line_offset_, Sample - sample_offset_));
   }
   virtual bool mask_ic(const ImageCoordinate& Ic) const
   {
-    return im_->mask(Ic.line - line_offset_, Ic.sample - sample_offset_);
+    return im_->mask_ic(
+        ImageCoordinate(Ic.line - line_offset_, Ic.sample - sample_offset_));
   }
   virtual bool area_any_masked(int Line, int Sample, int Number_line,
                                int Number_sample) const
   {
-    return im_->area_any_masked(Line - line_offset_, Sample - sample_offset_,
-                                Number_line, Number_sample);
+    if(line_offset_ == std::floor(line_offset_) &&
+       sample_offset_ == std::floor(sample_offset_))
+      return im_->area_any_masked(Line - static_cast<int>(line_offset_),
+                                  Sample - static_cast<int>(sample_offset_),
+                                  Number_line, Number_sample);
+    return ImageMask::area_any_masked(Line, Sample, Number_line, Number_sample);
   }
 
   virtual void print(std::ostream& Os) const;

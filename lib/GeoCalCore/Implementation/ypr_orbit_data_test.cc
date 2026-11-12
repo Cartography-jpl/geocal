@@ -245,18 +245,12 @@ BOOST_AUTO_TEST_CASE(invalid_euler_order)
       YprOrbitData(t, pos_cf, vel_cf, yaw, pitch, roll, "zyx"));
   BOOST_CHECK_NO_THROW(
       YprOrbitData(t, pos_ci, vel_ci, yaw, pitch, roll, "321"));
-  // Conversion from QuaternionOrbitData with an invalid order gives
-  // an object where the generic angle accessors fail.
+  // Conversion from QuaternionOrbitData checks the order too.
   YprOrbitData ypr_temp(t, pos_ci, vel_ci, yaw, pitch, roll);
   QuaternionOrbitData qod(t, pos_ci, vel_ci, ypr_temp.sc_to_ci());
-  try {
-    YprOrbitData bad(qod, "ABC");
-    BOOST_CHECK_THROW(bad.euler_angle1(), Exception);
-    BOOST_CHECK_THROW(bad.euler_angle2(), Exception);
-    BOOST_CHECK_THROW(bad.euler_angle3(), Exception);
-  } catch(const Exception&) {
-    // Also acceptable: constructor itself refuses.
-  }
+  BOOST_CHECK_THROW(YprOrbitData(qod, "ABC"), Exception);
+  BOOST_CHECK_THROW(YprOrbitData(qod, "ZY"), Exception);
+  BOOST_CHECK_THROW(YprOrbitData(qod, "ZYZ"), Exception);
 }
 
 // Convert to a plain QuaternionOrbitData and recover the angles with the same
@@ -281,15 +275,13 @@ BOOST_AUTO_TEST_CASE(round_trip_zyx_orders)
   check_order_round_trip(*this, "321");
 }
 
-// BUG: YprOrbitData(QuaternionOrbitData, Euler_order) always decomposes the
-// attitude as ZYX (quat_to_euler) and then only relabels the angles by
-// Euler_order, so the angles are wrong for any other order
-// (ypr_orbit_data.cc, constructor from QuaternionOrbitData). 4 of these 6
-// orders fail ("123" is the same as "XYZ", ...).
-BOOST_AUTO_TEST_CASE(round_trip_other_orders,
-                     *boost::unit_test::expected_failures(4))
+// YprOrbitData(QuaternionOrbitData, Euler_order) used to always decompose
+// the attitude as ZYX and only relabel the angles by Euler_order, so the
+// angles were wrong for any other order. Check all six orders (even and odd
+// permutations of the axes), and the digit form.
+BOOST_AUTO_TEST_CASE(round_trip_other_orders)
 {
-  for(std::string order : {"XYZ", "ZXY", "YXZ", "123"})
+  for(std::string order : {"XYZ", "ZXY", "YZX", "XZY", "YXZ", "123", "312"})
     check_order_round_trip(*this, order);
 }
 

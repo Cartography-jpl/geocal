@@ -593,3 +593,7 @@ replaced it long ago.
   - `OrbitQuaternionList.position_cf` used the first point's velocity at
     both ends of the interpolation, so it disagreed with
     `orbit_data(T).position_cf` (by 273 m in the test).
+  - `YprOrbitData(QuaternionOrbitData, euler_order)` always decomposed the
+    attitude as ZYX and only relabeled the angles, so yaw, pitch and roll
+    were wrong for any other order. An invalid character, the wrong length
+    or a repeated axis in `euler_order` now throws (it was ignored).

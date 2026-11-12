@@ -148,7 +148,17 @@ class MagnifyBilinear(geocal_swig.calc_raster.CalcRaster):
 
     This creates a magnified image of a RasterImage.  
 
-    We do a bilinear interpolation to get the values  
+    We do a bilinear interpolation to get the values.  
+
+    Magnified pixel k is centered on the raw pixel it falls in: it is at raw
+    position (k + 0.5) / Magfactor - 0.5, the same as the MapInfo, RPC and
+    MagnifyBilinearImageGroundConnection (and Resampler). Past the outer raw pixel
+    centers we extrapolate linearly. The magnified image is number_line * Magfactor
+    x number_sample * Magfactor.  
+
+    Note that this changed in GeoCal 2.0. Before, magnified pixel k was at raw
+    position k / Magfactor (corner aligned) and the image was (number_line - 1) *
+    Magfactor x (number_sample - 1) * Magfactor.  
 
     C++ includes: magnify_bilinear.h
 

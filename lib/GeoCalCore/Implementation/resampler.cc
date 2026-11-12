@@ -1,4 +1,5 @@
 #include "resampler.h"
+#include "magnify_bilinear.h"
 #include "geocal_serialize_support.h"
 #include "geodetic.h"
 #include "vicar_raster_image.h"
@@ -40,7 +41,8 @@ namespace GeoCal {
 /// raw position (k + 0.5) / Nsub - 0.5. We linearly extrapolate past
 /// the outer raw pixel centers (the cell index is clamped to the
 /// edges). This matches scipy.interpolate.RegularGridInterpolator with
-/// method "linear" and fill_value=None.
+/// method "linear" and fill_value=None, and MagnifyBilinear (which has
+/// the shared helpers).
 ///
 /// A missing (NaN) raw point makes the subpixels that depend on it
 /// NaN. Terms with a zero weight are skipped, so a subpixel that falls
@@ -55,10 +57,10 @@ class ResamplerInterpolate {
 public:
   ResamplerInterpolate(const blitz::Array<double, 2>& X,
                        const blitz::Array<double, 2>& Y, int Nsub)
-    : x(X), y(Y), nl(X.rows()), ns(X.cols())
+    : x(X), y(Y)
   {
-    setup(nl, Nsub, lcell, lfrac);
-    setup(ns, Nsub, scell, sfrac);
+    setup(X.rows(), Nsub, lcell, lfrac);
+    setup(X.cols(), Nsub, scell, sfrac);
   }
   int number_row() const { return static_cast<int>(lcell.size()); }
   int number_col() const { return static_cast<int>(scell.size()); }
@@ -79,39 +81,17 @@ private:
   {
     Cell.resize(static_cast<size_t>(N) * static_cast<std::size_t>(Nsub));
     Frac.resize(static_cast<size_t>(N) * static_cast<std::size_t>(Nsub));
-    for(int k = 0; k < N * Nsub; ++k) {
-      double p = (k + 0.5) / Nsub - 0.5;
-      // With a single line or sample, we can't interpolate, so we just
-      // use the raw values in that direction.
-      int c = (N < 2 ? 0
-                     : std::min(std::max(static_cast<int>(std::floor(p)), 0),
-                                N - 2));
-      Cell[static_cast<std::size_t>(k)] = c;
-      Frac[static_cast<std::size_t>(k)] = (N < 2 ? 0.0 : p - c);
-    }
+    for(int k = 0; k < N * Nsub; ++k)
+      MagnifyBilinear::centered_cell(k, N, Nsub,
+                                     Cell[static_cast<std::size_t>(k)],
+                                     Frac[static_cast<std::size_t>(k)]);
   }
-  double interp(const blitz::Array<double, 2>& A, int iy, int ix, double ty,
-                double tx) const
+  static double interp(const blitz::Array<double, 2>& A, int iy, int ix,
+                       double ty, double tx)
   {
-    int iy1 = (nl < 2 ? iy : iy + 1);
-    int ix1 = (ns < 2 ? ix : ix + 1);
-    double v = 0;
-    double w = (1 - ty) * (1 - tx);
-    if(w != 0)
-      v = v + A(iy, ix) * w;
-    w = (1 - ty) * tx;
-    if(w != 0)
-      v = v + A(iy, ix1) * w;
-    w = ty * (1 - tx);
-    if(w != 0)
-      v = v + A(iy1, ix) * w;
-    w = ty * tx;
-    if(w != 0)
-      v = v + A(iy1, ix1) * w;
-    return v;
+    return MagnifyBilinear::interpolate_cell(A, iy, ix, ty, tx);
   }
   blitz::Array<double, 2> x, y;
-  int nl, ns;
   std::vector<int> lcell, scell;
   std::vector<double> lfrac, sfrac;
 };
@@ -159,7 +139,7 @@ private:
 /// the data, which resample_field replicates to the subpixels. The
 /// subpixel grid is number_line * Num_sub_pixel x number_sample *
 /// Num_sub_pixel, the same size as the replicated data. Note that this
-/// changed in GeoCal 2.0, before we used MagnifyBilinear, which is
+/// changed in GeoCal 2.0, before we used MagnifyBilinear, which was
 /// corner aligned (subpixel k at raw position k / Num_sub_pixel). That
 /// put the coordinates (Num_sub_pixel - 1) / (2 Num_sub_pixel) raw
 /// pixels off from the data, and didn't use the last raw line and

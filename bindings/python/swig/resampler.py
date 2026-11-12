@@ -235,7 +235,7 @@ class Resampler(geocal_swig.generic_object.GenericObject):
         This lines up the coordinates with the data, which resample_field replicates to
         the subpixels. The subpixel grid is number_line * Num_sub_pixel x number_sample
         * Num_sub_pixel, the same size as the replicated data. Note that this changed in
-        GeoCal 2.0, before we used MagnifyBilinear, which is corner aligned (subpixel k
+        GeoCal 2.0, before we used MagnifyBilinear, which was corner aligned (subpixel k
         at raw position k / Num_sub_pixel). That put the coordinates (Num_sub_pixel - 1)
         / (2 Num_sub_pixel) raw pixels off from the data, and didn't use the last raw
         line and sample.  

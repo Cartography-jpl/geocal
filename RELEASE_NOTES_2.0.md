@@ -687,3 +687,15 @@ replaced it long ago.
     `MapInfo` is now shifted to match its data (pixel k is the high
     resolution pixel k n, not the center of the n by n block). Behavior
     change (triage #31).
+  - `MagnifyBilinear` is now centered on the raw pixels: magnified pixel k
+    is at raw position (k + 0.5) / Magfactor - 0.5, the same as its RPC,
+    `MagnifyBilinearImageGroundConnection` and `Resampler` (the `Resampler`
+    centering fix had not reached it). Before, the data and `MapInfo` were
+    corner aligned (raw k / Magfactor), (Magfactor - 1) / 2 magnified pixels
+    off from the RPC and ground connection. The image is now number_line *
+    Magfactor x number_sample * Magfactor (was (number_line - 1) * Magfactor
+    x ...), extrapolating linearly at the edges. It shares the interpolation
+    with `Resampler` (`MagnifyBilinear::centered_cell`, `interpolate_cell`),
+    which also removes the static stencil variables that made it unsafe to
+    use from several threads. Behavior change: `PanSharpen` output moves
+    (the multispectral data now lines up with the pan band) (triage #32).

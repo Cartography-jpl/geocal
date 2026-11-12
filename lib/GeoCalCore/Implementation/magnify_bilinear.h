@@ -1,15 +1,78 @@
 #pragma once
 #include "calc_raster.h"
 #include "image_ground_connection.h"
+#include <algorithm>
+#include <cmath>
 namespace GeoCal {
 /****************************************************************/ /**
   This creates a magnified image of a RasterImage. We do a bilinear
-  interpolation to get the values
+  interpolation to get the values.
+
+  Magnified pixel k is centered on the raw pixel it falls in: it is
+  at raw position (k + 0.5) / Magfactor - 0.5, the same as the
+  MapInfo, RPC and MagnifyBilinearImageGroundConnection (and
+  Resampler). Past the outer raw pixel centers we extrapolate
+  linearly. The magnified image is number_line * Magfactor x
+  number_sample * Magfactor.
+
+  Note that this changed in GeoCal 2.0. Before, magnified pixel k was
+  at raw position k / Magfactor (corner aligned) and the image was
+  (number_line - 1) * Magfactor x (number_sample - 1) * Magfactor.
 *******************************************************************/
 class MagnifyBilinear : public CalcRaster {
 public:
   MagnifyBilinear(const boost::shared_ptr<RasterImage>& Data, int Magfactor,
                   int Number_tile = 4);
+
+  //-----------------------------------------------------------------------
+  /// Bilinear interpolation cell for magnified index K, where N is the
+  /// raw size and Nsub the magnification factor. K is at raw position
+  /// (K + 0.5) / Nsub - 0.5. Cell is clamped to [0, N - 2], so we
+  /// extrapolate linearly past the outer raw pixel centers. For N < 2
+  /// Cell and Frac are 0 (no interpolation in that direction).
+  //-----------------------------------------------------------------------
+
+  static void centered_cell(int K, int N, int Nsub, int& Cell, double& Frac)
+  {
+    if(N < 2) {
+      Cell = 0;
+      Frac = 0;
+      return;
+    }
+    double p = (K + 0.5) / Nsub - 0.5;
+    Cell = std::min(std::max(static_cast<int>(std::floor(p)), 0), N - 2);
+    Frac = p - Cell;
+  }
+
+  //-----------------------------------------------------------------------
+  /// Bilinear interpolation of A in the cell (Iy, Ix) with fractions Ty
+  /// and Tx (see centered_cell). A with 1 row or column isn't
+  /// interpolated in that direction. Terms with zero weight are
+  /// skipped, so a NaN neighbor doesn't affect a point that falls
+  /// exactly on a good value.
+  //-----------------------------------------------------------------------
+
+  static double interpolate_cell(const blitz::Array<double, 2>& A, int Iy,
+                                 int Ix, double Ty, double Tx)
+  {
+    int iy1 = (A.rows() < 2 ? Iy : Iy + 1);
+    int ix1 = (A.cols() < 2 ? Ix : Ix + 1);
+    double v = 0;
+    double w = (1 - Ty) * (1 - Tx);
+    if(w != 0)
+      v = v + A(Iy, Ix) * w;
+    w = (1 - Ty) * Tx;
+    if(w != 0)
+      v = v + A(Iy, ix1) * w;
+    w = Ty * (1 - Tx);
+    if(w != 0)
+      v = v + A(iy1, Ix) * w;
+    w = Ty * Tx;
+    if(w != 0)
+      v = v + A(iy1, ix1) * w;
+    return v;
+  }
+
   void print(std::ostream& Os) const override
   {
     Os << "MagnifyBilinear\n"

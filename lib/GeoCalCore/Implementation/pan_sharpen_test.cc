@@ -84,14 +84,16 @@ BOOST_AUTO_TEST_CASE(basic)
   // visually analyzed the results and they look good. Check a point
   // just to make sure that nothing has broken due to changes.
 
-  BOOST_CHECK_CLOSE(pan_sharp(0, 10, 10), 372.86, 1e-1);
-  BOOST_CHECK_CLOSE(pan_sharp(1, 10, 10), 315.35, 1e-1);
-  BOOST_CHECK_CLOSE(pan_sharp(2, 10, 10), 309.95, 1e-1);
-  BOOST_CHECK_CLOSE(pan_sharp(3, 10, 10), 283.62, 1e-1);
-  BOOST_CHECK_CLOSE(pan_sharp(4, 10, 10), 162.15, 1e-1);
-  BOOST_CHECK_CLOSE(pan_sharp(5, 10, 10), 252.51, 1e-1);
-  BOOST_CHECK_CLOSE(pan_sharp(6, 10, 10), 206.43, 1e-1);
-  BOOST_CHECK_CLOSE(pan_sharp(7, 10, 10), 198.23, 1e-1);
+  // These changed in GeoCal 2.0 when MagnifyBilinear became centered on the
+  // raw pixels (the magnified multispectral data moved by 1.5 pixels).
+  BOOST_CHECK_CLOSE(pan_sharp(0, 10, 10), 380.13, 1e-1);
+  BOOST_CHECK_CLOSE(pan_sharp(1, 10, 10), 322.34, 1e-1);
+  BOOST_CHECK_CLOSE(pan_sharp(2, 10, 10), 322.17, 1e-1);
+  BOOST_CHECK_CLOSE(pan_sharp(3, 10, 10), 271.23, 1e-1);
+  BOOST_CHECK_CLOSE(pan_sharp(4, 10, 10), 166.01, 1e-1);
+  BOOST_CHECK_CLOSE(pan_sharp(5, 10, 10), 246.62, 1e-1);
+  BOOST_CHECK_CLOSE(pan_sharp(6, 10, 10), 193.62, 1e-1);
+  BOOST_CHECK_CLOSE(pan_sharp(7, 10, 10), 203.74, 1e-1);
 }
 
 BOOST_AUTO_TEST_CASE(missing_geometry)
@@ -122,7 +124,7 @@ BOOST_AUTO_TEST_CASE(log_progress)
     PanSharpen ps(pan, mul, false, true);
     std::cout.rdbuf(old);
     Array<double, 3> pan_sharp = ps.read_double(0, 0, 20, 20);
-    BOOST_CHECK_CLOSE(pan_sharp(0, 10, 10), 372.86, 1e-1);
+    BOOST_CHECK_CLOSE(pan_sharp(0, 10, 10), 380.13, 1e-1);
   } catch(...) {
     std::cout.rdbuf(old);
     throw;

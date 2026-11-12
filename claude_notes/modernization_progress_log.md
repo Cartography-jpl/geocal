@@ -1244,6 +1244,8 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * #28 `ImageMaskImage::area_any_masked` edge check (`image_mask_image.cc`)
   * #29, #30 `PyramidImageMatcher::match_mask` level loop (`pyramid_image_matcher.cc`, behavior change)
   * #31 `RasterAveraged`/`RasterSubSample` RPC offsets, `RasterSubSample` MapInfo (behavior change)
+  * #32 `MagnifyBilinear` centered (`magnify_bilinear.{h,cc}`, `resampler.cc`; behavior change, `PanSharpen`
+    reference values)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

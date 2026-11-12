@@ -1229,6 +1229,8 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * Camera parameter masks: `ArgusCamera`, `QuickBirdCamera` sized; checked `fit_*` in `QuaternionCamera` (#18)
   * `QuaternionOrbitData::sc_look_vector(Gc, Ref, Vabb)` honors Vabb; `VelocityAberrationExact` reverse (#13,
     #14)
+  * `ray_cast_ground_coordinate` intersection accuracy (#16; the `IgcRayCaster` argument is new API, so port as
+    a local fix)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

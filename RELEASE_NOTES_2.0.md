@@ -631,3 +631,7 @@ replaced it long ago.
     `VelocityAberrationExact.velocity_aberration_reverse` is implemented (it
     raised). With refraction, `sc_look_vector` and its derivative version
     now return the same vector.
+  - `ray_cast_ground_coordinate` returned ground points off by up to km (the
+    DEM intersection used the huge resolution it passes to get one
+    subpixel). `IgcRayCaster` has an optional `intersection_resolution`
+    argument.

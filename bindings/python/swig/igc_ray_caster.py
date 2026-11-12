@@ -211,9 +211,9 @@ class IgcRayCaster(geocal_swig.ray_caster.RayCaster):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, Igc, Number_line_framelet=1, Start_line=0, Number_line=-1, Number_integration_step=2, Resolution=100, Max_height=10e3, Start_sample=0, Number_sample=-1, Include_path_distance=False):
+    def __init__(self, Igc, Number_line_framelet=1, Start_line=0, Number_line=-1, Number_integration_step=2, Resolution=100, Max_height=10e3, Start_sample=0, Number_sample=-1, Include_path_distance=False, Intersection_resolution=-1):
         r"""
-        __init__(IgcRayCaster self, boost::shared_ptr< GeoCal::ImageGroundConnection > const & Igc, int Number_line_framelet=1, int Start_line=0, int Number_line=-1, int Number_integration_step=2, double Resolution=100, double Max_height=10e3, int Start_sample=0, int Number_sample=-1, bool Include_path_distance=False) -> IgcRayCaster
+        __init__(IgcRayCaster self, boost::shared_ptr< GeoCal::ImageGroundConnection > const & Igc, int Number_line_framelet=1, int Start_line=0, int Number_line=-1, int Number_integration_step=2, double Resolution=100, double Max_height=10e3, int Start_sample=0, int Number_sample=-1, bool Include_path_distance=False, double Intersection_resolution=-1) -> IgcRayCaster
 
         GeoCal::IgcRayCaster::IgcRayCaster
         Constructor.  
@@ -241,8 +241,13 @@ class IgcRayCaster(geocal_swig.ray_caster.RayCaster):
         If you have Include_path_distance set to true, then we return an extra entry in
         the result array that is the path distance.  
 
+        Intersection_resolution, if positive, is the accuracy of the DEM intersection,
+        separately from the Resolution used for the number of subpixels (e.g., a large
+        Resolution to get one subpixel, with an accurate intersection). The default uses
+        Resolution for both.  
+
         """
-        _igc_ray_caster.IgcRayCaster_swiginit(self, _igc_ray_caster.new_IgcRayCaster(Igc, Number_line_framelet, Start_line, Number_line, Number_integration_step, Resolution, Max_height, Start_sample, Number_sample, Include_path_distance))
+        _igc_ray_caster.IgcRayCaster_swiginit(self, _igc_ray_caster.new_IgcRayCaster(Igc, Number_line_framelet, Start_line, Number_line, Number_integration_step, Resolution, Max_height, Start_sample, Number_sample, Include_path_distance, Intersection_resolution))
     _v_number_sub_line = _swig_new_instance_method(_igc_ray_caster.IgcRayCaster__v_number_sub_line)
 
     @property

@@ -18,7 +18,8 @@ public:
 	       double Max_height = 10e3,
 	       int Start_sample = 0,
 	       int Number_sample = -1,
-	       bool Include_path_distance = false
+	       bool Include_path_distance = false,
+	       double Intersection_resolution = -1
 	       );
   virtual blitz::Array<double, 6> next_position();
   %python_attribute_with_set(number_sub_line, int);

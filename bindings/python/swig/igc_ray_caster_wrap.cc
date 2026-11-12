@@ -6653,6 +6653,148 @@ SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_0(PyObject *self, Py_ssize_t n
   int arg8 ;
   int arg9 ;
   bool arg10 ;
+  double arg11 ;
+  void *argp1 ;
+  int res1 = 0 ;
+  boost::shared_ptr< GeoCal::ImageGroundConnection > tempshared1 ;
+  boost::shared_ptr< GeoCal::ImageGroundConnection > temp2shared1 ;
+  int val2 ;
+  int ecode2 = 0 ;
+  int val3 ;
+  int ecode3 = 0 ;
+  int val4 ;
+  int ecode4 = 0 ;
+  int val5 ;
+  int ecode5 = 0 ;
+  double val6 ;
+  int ecode6 = 0 ;
+  double val7 ;
+  int ecode7 = 0 ;
+  int val8 ;
+  int ecode8 = 0 ;
+  int val9 ;
+  int ecode9 = 0 ;
+  bool val10 ;
+  int ecode10 = 0 ;
+  double val11 ;
+  int ecode11 = 0 ;
+  GeoCal::IgcRayCaster *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 11) || (nobjs > 11)) SWIG_fail;
+  {
+    int newmem = 0;
+    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnection_t,  0 , &newmem);
+    if (!SWIG_IsOK(res1)) {
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_IgcRayCaster" "', argument " "1"" of type '" "boost::shared_ptr< GeoCal::ImageGroundConnection > const &""'");
+    }
+    if (newmem & SWIG_CAST_NEW_MEMORY) {
+      if (argp1) tempshared1 = *reinterpret_cast< boost::shared_ptr< GeoCal::ImageGroundConnection > * >(argp1);
+      delete reinterpret_cast< boost::shared_ptr< GeoCal::ImageGroundConnection > * >(argp1);
+      arg1 = &tempshared1;
+    } else {
+      arg1 = (argp1) ? reinterpret_cast< boost::shared_ptr< GeoCal::ImageGroundConnection > * >(argp1) : &tempshared1;
+    }
+    // Added mms
+    // Special handling if this is a director class.
+    // See DirectorNotes.md for discussion of this.
+    Swig::Director* dp = dynamic_cast<Swig::Director*>(arg1->get());
+    if(dp) {
+      temp2shared1.reset(arg1->get(), PythonRefPtrCleanup(dp->swig_get_self()));
+      arg1 = &temp2shared1;
+    }
+  }
+  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_IgcRayCaster" "', argument " "2"" of type '" "int""'");
+  } 
+  arg2 = static_cast< int >(val2);
+  ecode3 = SWIG_AsVal_int(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_IgcRayCaster" "', argument " "3"" of type '" "int""'");
+  } 
+  arg3 = static_cast< int >(val3);
+  ecode4 = SWIG_AsVal_int(swig_obj[3], &val4);
+  if (!SWIG_IsOK(ecode4)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode4), "in method '" "new_IgcRayCaster" "', argument " "4"" of type '" "int""'");
+  } 
+  arg4 = static_cast< int >(val4);
+  ecode5 = SWIG_AsVal_int(swig_obj[4], &val5);
+  if (!SWIG_IsOK(ecode5)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode5), "in method '" "new_IgcRayCaster" "', argument " "5"" of type '" "int""'");
+  } 
+  arg5 = static_cast< int >(val5);
+  ecode6 = SWIG_AsVal_double(swig_obj[5], &val6);
+  if (!SWIG_IsOK(ecode6)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode6), "in method '" "new_IgcRayCaster" "', argument " "6"" of type '" "double""'");
+  } 
+  arg6 = static_cast< double >(val6);
+  ecode7 = SWIG_AsVal_double(swig_obj[6], &val7);
+  if (!SWIG_IsOK(ecode7)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode7), "in method '" "new_IgcRayCaster" "', argument " "7"" of type '" "double""'");
+  } 
+  arg7 = static_cast< double >(val7);
+  ecode8 = SWIG_AsVal_int(swig_obj[7], &val8);
+  if (!SWIG_IsOK(ecode8)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode8), "in method '" "new_IgcRayCaster" "', argument " "8"" of type '" "int""'");
+  } 
+  arg8 = static_cast< int >(val8);
+  ecode9 = SWIG_AsVal_int(swig_obj[8], &val9);
+  if (!SWIG_IsOK(ecode9)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode9), "in method '" "new_IgcRayCaster" "', argument " "9"" of type '" "int""'");
+  } 
+  arg9 = static_cast< int >(val9);
+  ecode10 = SWIG_AsVal_bool(swig_obj[9], &val10);
+  if (!SWIG_IsOK(ecode10)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode10), "in method '" "new_IgcRayCaster" "', argument " "10"" of type '" "bool""'");
+  } 
+  arg10 = static_cast< bool >(val10);
+  ecode11 = SWIG_AsVal_double(swig_obj[10], &val11);
+  if (!SWIG_IsOK(ecode11)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode11), "in method '" "new_IgcRayCaster" "', argument " "11"" of type '" "double""'");
+  } 
+  arg11 = static_cast< double >(val11);
+  {
+    try {
+      result = (GeoCal::IgcRayCaster *)new GeoCal::IgcRayCaster((boost::shared_ptr< GeoCal::ImageGroundConnection > const &)*arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10,arg11);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  {
+    boost::shared_ptr<  GeoCal::IgcRayCaster > *smartresult = result ? new boost::shared_ptr<  GeoCal::IgcRayCaster >(result SWIG_NO_NULL_DELETER_SWIG_POINTER_NEW) : 0;
+    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(smartresult), SWIGTYPE_p_boost__shared_ptrT_GeoCal__IgcRayCaster_t, SWIG_POINTER_NEW | SWIG_POINTER_OWN);
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
+  int arg2 ;
+  int arg3 ;
+  int arg4 ;
+  int arg5 ;
+  double arg6 ;
+  double arg7 ;
+  int arg8 ;
+  int arg9 ;
+  bool arg10 ;
   void *argp1 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::ImageGroundConnection > tempshared1 ;
@@ -6775,7 +6917,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
   int arg2 ;
@@ -6901,7 +7043,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
   int arg2 ;
@@ -7019,7 +7161,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
   int arg2 ;
@@ -7129,7 +7271,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
   int arg2 ;
@@ -7231,7 +7373,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
   int arg2 ;
@@ -7325,7 +7467,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_7(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
   int arg2 ;
@@ -7411,7 +7553,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_7(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_8(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
   int arg2 ;
@@ -7489,7 +7631,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_8(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_9(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
   int arg2 ;
@@ -7559,7 +7701,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_9(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_IgcRayCaster__SWIG_10(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   boost::shared_ptr< GeoCal::ImageGroundConnection > *arg1 = 0 ;
   void *argp1 ;
@@ -7623,58 +7765,63 @@ fail:
 
 SWIGINTERN PyObject *_wrap_new_IgcRayCaster(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
-  PyObject *argv[11] = {
+  PyObject *argv[12] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "new_IgcRayCaster", 0, 10, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "new_IgcRayCaster", 0, 11, argv))) SWIG_fail;
   --argc;
   if (argc == 1) {
-    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_9(self, argc, argv);
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_10(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 2) {
-    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_8(self, argc, argv);
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_9(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 3) {
-    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_7(self, argc, argv);
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_8(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 4) {
-    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_6(self, argc, argv);
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_7(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 5) {
-    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_5(self, argc, argv);
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_6(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 6) {
-    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_4(self, argc, argv);
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_5(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 7) {
-    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_3(self, argc, argv);
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_4(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 8) {
-    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_2(self, argc, argv);
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_3(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 9) {
-    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 10) {
+    PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 11) {
     PyObject *retobj = _wrap_new_IgcRayCaster__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
@@ -7683,6 +7830,7 @@ SWIGINTERN PyObject *_wrap_new_IgcRayCaster(PyObject *self, PyObject *args) {
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'new_IgcRayCaster'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    GeoCal::IgcRayCaster::IgcRayCaster(boost::shared_ptr< GeoCal::ImageGroundConnection > const &,int,int,int,int,double,double,int,int,bool,double)\n"
     "    GeoCal::IgcRayCaster::IgcRayCaster(boost::shared_ptr< GeoCal::ImageGroundConnection > const &,int,int,int,int,double,double,int,int,bool)\n"
     "    GeoCal::IgcRayCaster::IgcRayCaster(boost::shared_ptr< GeoCal::ImageGroundConnection > const &,int,int,int,int,double,double,int,int)\n"
     "    GeoCal::IgcRayCaster::IgcRayCaster(boost::shared_ptr< GeoCal::ImageGroundConnection > const &,int,int,int,int,double,double,int)\n"
@@ -8509,7 +8657,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "SwigPyIterator___sub__", _wrap_SwigPyIterator___sub__, METH_VARARGS, NULL},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
 	 { "new_IgcRayCaster", _wrap_new_IgcRayCaster, METH_VARARGS, "\n"
-		"IgcRayCaster(boost::shared_ptr< GeoCal::ImageGroundConnection > const & Igc, int Number_line_framelet=1, int Start_line=0, int Number_line=-1, int Number_integration_step=2, double Resolution=100, double Max_height=10e3, int Start_sample=0, int Number_sample=-1, bool Include_path_distance=False)\n"
+		"IgcRayCaster(boost::shared_ptr< GeoCal::ImageGroundConnection > const & Igc, int Number_line_framelet=1, int Start_line=0, int Number_line=-1, int Number_integration_step=2, double Resolution=100, double Max_height=10e3, int Start_sample=0, int Number_sample=-1, bool Include_path_distance=False, double Intersection_resolution=-1)\n"
 		"\n"
 		"GeoCal::IgcRayCaster::IgcRayCaster\n"
 		"Constructor.  \n"
@@ -8536,6 +8684,11 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"If you have Include_path_distance set to true, then we return an extra entry in\n"
 		"the result array that is the path distance.  \n"
+		"\n"
+		"Intersection_resolution, if positive, is the accuracy of the DEM intersection,\n"
+		"separately from the Resolution used for the number of subpixels (e.g., a large\n"
+		"Resolution to get one subpixel, with an accurate intersection). The default uses\n"
+		"Resolution for both.  \n"
 		"\n"
 		""},
 	 { "IgcRayCaster__v_number_sub_line", _wrap_IgcRayCaster__v_number_sub_line, METH_VARARGS, "\n"
@@ -8613,7 +8766,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "SwigPyIterator___sub__", _wrap_SwigPyIterator___sub__, METH_VARARGS, NULL},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
 	 { "new_IgcRayCaster", _wrap_new_IgcRayCaster, METH_VARARGS, "\n"
-		"IgcRayCaster(boost::shared_ptr< GeoCal::ImageGroundConnection > const & Igc, int Number_line_framelet=1, int Start_line=0, int Number_line=-1, int Number_integration_step=2, double Resolution=100, double Max_height=10e3, int Start_sample=0, int Number_sample=-1, bool Include_path_distance=False)\n"
+		"IgcRayCaster(boost::shared_ptr< GeoCal::ImageGroundConnection > const & Igc, int Number_line_framelet=1, int Start_line=0, int Number_line=-1, int Number_integration_step=2, double Resolution=100, double Max_height=10e3, int Start_sample=0, int Number_sample=-1, bool Include_path_distance=False, double Intersection_resolution=-1)\n"
 		"\n"
 		"GeoCal::IgcRayCaster::IgcRayCaster\n"
 		"Constructor.  \n"
@@ -8640,6 +8793,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"If you have Include_path_distance set to true, then we return an extra entry in\n"
 		"the result array that is the path distance.  \n"
+		"\n"
+		"Intersection_resolution, if positive, is the accuracy of the DEM intersection,\n"
+		"separately from the Resolution used for the number of subpixels (e.g., a large\n"
+		"Resolution to get one subpixel, with an accurate intersection). The default uses\n"
+		"Resolution for both.  \n"
 		"\n"
 		""},
 	 { "IgcRayCaster__v_number_sub_line", _wrap_IgcRayCaster__v_number_sub_line, METH_VARARGS, "\n"

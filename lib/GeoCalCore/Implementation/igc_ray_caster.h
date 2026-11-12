@@ -87,7 +87,8 @@ public:
                         int Number_line = -1, int Number_integration_step = 2,
                         double Resolution = 100, double Max_height = 10e3,
                         int Start_sample = 0, int Number_sample = -1,
-                        bool Include_path_distance = false);
+                        bool Include_path_distance = false,
+                        double Intersection_resolution = -1);
   int start_position() const override { return start_position_; }
   int number_position() const override { return npos_; }
   bool last_position() const override

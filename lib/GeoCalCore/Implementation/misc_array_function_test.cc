@@ -258,11 +258,10 @@ BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_test)
   }
 }
 
-// The ray caster is called with a huge resolution (to force one subpixel),
-// and that is also the accuracy for the surface intersection, so the ground
-// locations are off by km. Left as an expected failure, reported as a bug.
-BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_accuracy,
-                     *boost::unit_test::expected_failures(3))
+// The ray caster is called with a huge resolution (to force one subpixel).
+// That used to be the accuracy of the surface intersection too, so the
+// ground locations were off by km.
+BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_accuracy)
 {
   boost::shared_ptr<ImageGroundConnection> igc = small_ray_cast_igc();
   GeodeticConverter conv;

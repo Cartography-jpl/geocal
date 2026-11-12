@@ -69,6 +69,11 @@ inline double sqr(double x)
 ///
 /// If you have Include_path_distance set to true, then we return an
 /// extra entry in the result array that is the path distance.
+///
+/// Intersection_resolution, if positive, is the accuracy of the DEM
+/// intersection, separately from the Resolution used for the number of
+/// subpixels (e.g., a large Resolution to get one subpixel, with an
+/// accurate intersection). The default uses Resolution for both.
 //-----------------------------------------------------------------------
 
 IgcRayCaster::IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
@@ -76,7 +81,8 @@ IgcRayCaster::IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
                            int Number_line, int Number_integration_step,
                            double Resolution, double Max_height,
                            int Start_sample, int Number_sample,
-                           bool Include_path_distance)
+                           bool Include_path_distance,
+                           double Intersection_resolution)
   : RayCaster(Igc->cartesian_fixed()), igc(Igc), start_position_(Start_line),
     npos_(Number_line > 0 ? Number_line : Igc->number_line() - Start_line),
     ind(-Number_line_framelet), nintegration_step(Number_integration_step),
@@ -84,7 +90,9 @@ IgcRayCaster::IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
     number_sample_(Number_sample > 0 ? Number_sample
                                      : Igc->number_sample() - Start_sample),
     number_line_framelet_(Number_line_framelet),
-    include_path_distance_(Include_path_distance), resolution(Resolution),
+    include_path_distance_(Include_path_distance),
+    resolution(Intersection_resolution > 0 ? Intersection_resolution
+                                           : Resolution),
     max_height(Max_height)
 {
   // We only work with integral numbers of framelets. Can perhaps

@@ -667,3 +667,5 @@ replaced it long ago.
   - `RsmAdjustableParameterB` raises an exception for a TRE with ground
     space adjustable parameters or the basis option, which it doesn't
     support (it misread the rest of the TRE).
+  - `Rsm.polish_intersection` failed with a bracketing error when the
+    starting point was already the solution.

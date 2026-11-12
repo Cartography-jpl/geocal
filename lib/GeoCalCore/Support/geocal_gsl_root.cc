@@ -198,6 +198,11 @@ private:
 double GeoCal::root(const DFunctor& F, double Xmin, double Xmax, double Eps,
                     double Eps_abs)
 {
+  // A bracket of zero width is fine if it is the root (e.g., a caller
+  // whose starting guess is already the solution). toms748_solve rejects
+  // it, so handle it here.
+  if(Xmin == Xmax && F(Xmin) == 0)
+    return Xmin;
   StoppingCriteria c(Eps, Eps_abs);
   boost::uintmax_t max_iter = 1000;
   std::pair<double, double> res =

@@ -1239,6 +1239,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * `RsmMultiSection::fit_start(Data)` section range (#23)
   * `activate_ground_correction` includes full parameter 27 (#24)
   * `RsmAdjustableParameterB` unsupported TRE options throw (#25; port in part: the throw only)
+  * `root()` zero width bracket at the root (#26)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

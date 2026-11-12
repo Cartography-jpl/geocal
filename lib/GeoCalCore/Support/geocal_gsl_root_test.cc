@@ -113,6 +113,22 @@ BOOST_AUTO_TEST_CASE(geocal_1d_root)
   BOOST_CHECK_CLOSE(xroot, 1.492465, 1e-4);
 }
 
+// A bracket of zero width at the root is the root (Rsm::polish_intersection
+// gives one when its starting point is the solution; it used to be an
+// exception from boost).
+class Linear : public DFunctor {
+public:
+  double operator()(const double& x) const override { return x - 2.5; }
+};
+
+BOOST_AUTO_TEST_CASE(zero_width_bracket)
+{
+  Linear f;
+  BOOST_CHECK_EQUAL(root(f, 2.5, 2.5), 2.5);
+  // Not a root: still an error
+  BOOST_CHECK_THROW(root(f, 3.0, 3.0), std::exception);
+}
+
 BOOST_AUTO_TEST_CASE(derivative_calc)
 {
   Test2 t(1, 1);

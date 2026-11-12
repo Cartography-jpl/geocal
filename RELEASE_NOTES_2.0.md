@@ -606,9 +606,10 @@ replaced it long ago.
   - Interpolating between two nearly equal attitude quaternions (less than
     1e-8 rad apart, as attitude corrections often start out) gave
     derivatives several percent off, which affected jacobians through
-    `OrbitOffsetCorrection` and `OrbitPiecewiseCorrection` attitude
-    corrections between time points; the value version ignored the second
-    quaternion.
+    `OrbitOffsetCorrection` attitude corrections between time points and
+    anything else that interpolates attitude (`QuaternionOrbitData`
+    interpolation, `AttCsattb`, QuickBird attitude); the value version
+    ignored the second quaternion.
   - `IgcRollingShutter.image_coordinate` used the full orbit while
     `ground_coordinate` uses an orbit interpolated over the image, so they
     weren't inverses (0.08 sample off in the test); `image_coordinate` now

@@ -157,6 +157,31 @@ BOOST_AUTO_TEST_CASE(time_derivative)
   BOOST_CHECK_CLOSE(v.gradient()(2), 1.0, 1e-8);
 }
 
+// The parameters have no gradient (no add_identity_gradient), but the time
+// does. The result has the time derivative only, in every kind of segment,
+// and at and outside the ends.
+BOOST_AUTO_TEST_CASE(time_derivative_without_parameter_gradient)
+{
+  PiecewiseLinear s = make_pl();
+  for(double tv : {5.0, 12.5, 17.5, 30.0, 42.5, 50.0}) {
+    AutoDerivative<double> t(tv, 0, 1);
+    AutoDerivative<double> v =
+        s.value_with_derivative(TimeWithDerivative::time_pgs(t));
+    BOOST_CHECK_CLOSE(v.value(), s.value(Time::time_pgs(tv)), 1e-8);
+    double slope = 0;
+    if(tv == 17.5)
+      slope = (2.0 - 1.0) / 5;
+    if(tv == 42.5)
+      slope = (0.0 - 3.0) / 5;
+    if(slope != 0) {
+      BOOST_REQUIRE_EQUAL(v.number_variable(), 1);
+      BOOST_CHECK_CLOSE(v.gradient()(0), slope, 1e-6);
+    } else {
+      BOOST_CHECK(v.is_constant() || v.gradient()(0) == 0);
+    }
+  }
+}
+
 BOOST_AUTO_TEST_CASE(vector_constructor_and_print)
 {
   std::vector<Time> x;

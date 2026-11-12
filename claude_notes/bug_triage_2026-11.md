@@ -172,3 +172,15 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 * **Delete:** #79, 81.
 * **Fixed already:** #48, #68.
 * **Behavior changes** (release note, maybe golden archives): #16, 20, 21, 30, 31, 32, 37.
+
+## Progress (fixes, newest last)
+
+| # | Outcome | Commit |
+|---|---|---|
+| 1, 2 | Fixed | `2691f9b9` |
+| 3 | Fixed | `274bcc14` |
+| 4 | Fixed; invalid, short or repeated-axis orders throw | `99758981` |
+| 5 | Fixed (exact dates from `std::chrono`; also off by one at the leapsecond itself) | `360e9669` |
+| 7 | Not a bug: `SpotOrbit` keeps the attitudes in a `std::map` keyed by time, so the input order doesn't matter | — |
+| 8 | Fixed (`ArgusOrbit`, `QuickBirdTimeTable`, `QuickBirdEphemeris`/`Attitude`) | `f82af011` |
+| 9 | Not reproduced: no gradient on the parameters with a gradient on the time works in every segment type (`piecewise_linear/time_derivative_without_parameter_gradient` added) | next commit |

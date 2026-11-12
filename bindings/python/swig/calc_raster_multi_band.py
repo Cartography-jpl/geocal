@@ -154,6 +154,10 @@ class CalcRasterMultiBand(geocal_swig.raster_image_multi_band_variable.RasterIma
     difference is that for this class it makes sense to calculate all the bands at
     once.  
 
+    Thread safety: not safe to read from several threads at once, even through the
+    const functions: reading fills the cached data (data, lstart, sstart) without a
+    lock. Use one object per thread, or read the data in one thread.  
+
     C++ includes: calc_raster_multi_band.h
 
     """

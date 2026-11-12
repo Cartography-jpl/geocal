@@ -279,6 +279,13 @@ protected:
   Note that the tile size is not required to evenly divide the file
   size, in this case we just have tiles on the edges that aren't the
   full size.
+
+  Thread safety: not safe for use from several threads at once, even
+  for reading through the const functions: reading swaps tiles in and
+  out (tile_, next_swap_, number_swap_) without a lock. This applies to
+  everything built on it: RasterImageTiledFile, GdalRasterImage (Gdal),
+  VicarTiledFile and VicarRasterImage, and the DEMs that read through
+  them.
 *******************************************************************/
 
 template<class T, std::size_t D>

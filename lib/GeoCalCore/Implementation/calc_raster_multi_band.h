@@ -10,6 +10,11 @@ namespace GeoCal {
   This is very similar to RasterImageMultiBand made upf of CalcRaster,
   the difference is that for this class it makes sense to calculate
   all the bands at once.
+
+  Thread safety: not safe to read from several threads at once, even
+  through the const functions: reading fills the cached data (data,
+  lstart, sstart) without a lock. Use one object per thread, or read
+  the data in one thread.
 *******************************************************************/
 class CalcRasterMultiBand : public RasterImageMultiBandVariable {
 public:

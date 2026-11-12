@@ -1941,9 +1941,18 @@ in short:
      (the geodetic converters are stateless), `OgrWrapper` (GDAL's
      transformations aren't thread safe), `Resampler`, `ThreadPool`,
      `Observer`/`Observable` and `GenericObjectMap`; `Exception` and
-     `Printable` have theirs from item 6. Still to do: the other Support
-     classes and the image classes with caches (`CalcRaster`,
-     `RasterImageTiledFile`, `GdalRasterImage`, ...).
+     `Printable` have theirs from item 6.
+   * *Image classes done 2026-11-12:* `RasterImage` (depends on the
+     derived class; read into an array in one thread to share, as
+     `Resampler` does), `CalcRaster`, `CalcRasterMultiBand`,
+     `RasterMultifile` (and so the `*DemData` classes and DEMs on it),
+     and `TiledFile` (and so `RasterImageTiledFile`, `GdalRasterImage`,
+     `VicarTiledFile`/`VicarRasterImage`): reading fills or swaps cached
+     tiles without a lock, so they aren't safe to read from several
+     threads at once. No `ThreadPool` task reads a `RasterImage` today
+     (`Resampler` reads first). Still to do: the remaining classes with
+     `mutable` caches (`DemMatch`, `LsmMatcher`, `CombineOrbit`,
+     `TleOrbit`, `OrbitCorrection`, the camera classes with caches, ...).
 11. **Boost's name out of class code** (skeleton E2–E3, 2026-11-09; D21–D23).
    Needs Phase 0 step 5's golden archives first.
    * Take the macros from the skeleton's `generic_object.h.sample` and

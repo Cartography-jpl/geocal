@@ -150,6 +150,11 @@ class CalcRaster(geocal_swig.raster_image_variable.RasterImageVariable):
 
     This class handles the common behavior for these classes.  
 
+    Thread safety: not safe to read from several threads at once, even through the
+    const functions: reading fills the cached tiles (tile, next_swap, lstart,
+    sstart) without a lock. Use one object per thread, or read the data in one
+    thread.  
+
     C++ includes: calc_raster.h
 
     """

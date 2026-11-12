@@ -166,6 +166,12 @@ class RasterMultifile(geocal_swig.raster_image_variable.RasterImageVariable):
         exception be thrown or we catch it and substitute a fill value for the
         attempted read.  
 
+    Thread safety: not safe to read from several threads at once, even through the
+    const functions: reading opens files into the cached tiles (tile, next_swap,
+    mt_scratch) and counts them (number_file_read_) without a lock. This includes
+    the data classes built on it (SrtmDemData, TrexDemData, CopernicusDemData, ...),
+    so the DEMs that read through them (SrtmDem, TrexDem, CopernicusDem, ...).  
+
     C++ includes: raster_multifile.h
 
     """

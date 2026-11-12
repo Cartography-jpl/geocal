@@ -242,6 +242,14 @@ class RasterImage(geocal_swig.generic_object.GenericObject):
     can query has_rpc(), has_rsm(), and has_mapinfo() to find out if it has this
     metadata, and if it does you can access this by rpc(), rsm() and map_info().  
 
+    Thread safety: depends on the derived class. Reading is usually not safe from
+    several threads at once, even through the const functions: most images that read
+    a file or calculate their data cache a tile in mutable members without a lock
+    (TiledFile and the classes built on it, CalcRaster, RasterMultifile). To use the
+    data from several threads, read it into an array in one thread and share that
+    (as Resampler does). MemoryRasterImage can be read from several threads. Writing
+    needs exclusive access.  
+
     C++ includes: raster_image.h
 
     """

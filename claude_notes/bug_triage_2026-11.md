@@ -192,3 +192,10 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 16 | Fixed: `IgcRayCaster` has an optional intersection accuracy | `e3f72cc7` |
 | 10, 11 | Fixed: ground point derivatives by the chain rule; `max_frame_extend` filter; more than one solution accepted as in `time()` | `7fccf57a` |
 | 12 | Fixed by a new bug: `convert_position_and_velocity` gave the CI/CF rotation no time derivative (both directions), so every inertial orbit's attitude time derivative lacked the Earth's rotation | `2eef5795` |
+| 20, 21 | Fixed: `max_x/y/z` are the last node; `fit` kept the `set_z_range` spacing | `7cf59533` |
+| 22 | Fixed: sample values use the column digit count (write and read) | `80cbae06` |
+| 23 | Fixed: `fit_start(Data)` sets the section range; test enabled (`lib/test_suites.am`, `Makefile.in` updated) | `20d33cc8`, `57b929bd`, `20c7f11c` |
+| 24 | Fixed: ground correction includes full parameter 27 (12 parameters). Not checked against the RSM standard text | `e01d6802` |
+| 25 | Accepted as documented: unsupported APTYP G / APBASE Y throw (they misread the TRE; the correction was silently zero) | `3cfa4d46` |
+| 26 | Fixed in `root()`: a zero width bracket at the root | `44cb6fa8` |
+| 27 | Fixed: `print` with no converter | `b3d55d6b` |

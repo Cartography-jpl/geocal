@@ -50,7 +50,7 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 12 | `IpiImageGroundConnection::image_coordinate_jac_parm` sample derivative ~10% off for rotations about line-direction axes | `ipi_image_ground_connection/jacobian_sample_time_coupling` (2) | Fix now | M | Probably 10 |
 | 13 | `OrbitDataImageGroundConnection` with `NoVelocityAberration`: `image_coordinate(ground_coordinate(ic))` off 1.5 samples | `glas_gfm_test.py` xfail | Fix now | M | Exact with the other aberration settings, so an inconsistency in the no-aberration path |
 | 14 | `sc_look_vector(Gc, Ref)`: plain version returns the vector to the refraction-corrected point, derivative version to the uncorrected one (lengths differ, directions agree) | none | Fix now | S | Make both the same |
-| 15 | `GroundMspiIgc::image_coordinate` inverts the look vector only to ~2 samples | none | Fix now (or accept for ground MSPI) | M | Your call: is ground MSPI still used? |
+| 15 | `GroundMspiIgc::image_coordinate` inverts the look vector only to ~2 samples | `ground_mspi_igc` (loose tolerance) | **Accepted** (maintainer, 2026-11-12) | — | Ground lab instrument; the IGC framing is only to reuse GeoCal. Keep the code maintained (old data gets new analysis). Note in the class comment |
 | 16 | `ray_cast_ground_coordinate` (`misc_array_function.cc`) passes 1e6 as resolution, which is also the DEM intersection accuracy: km errors | `misc_array_function/ray_cast_ground_coordinate_accuracy` (3) | Fix now | S | Behavior change |
 | 17 | `QuaternionCamera.principal_point_with_derivative(band)` returns an uninitialized `FrameCoordinate` | `swig_numeric_methods_test.py` xfail | Fix now | S | |
 | 18 | `ArgusCamera`, `QuickBirdCamera`, `MspiCamera` have an empty `parameter_mask_`: the `fit_*` properties segfault, `*_subset` raise | none | Fix now | S | Still there: Argus and QuickBird segfault |
@@ -77,7 +77,7 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 29 | `PyramidImageMatcher` with `only_accept_finest_resolution` and `start_level > 1` fails right after a coarse success | `pyramid_image_matcher/only_finest_with_coarse_start` (1) | Fix now | S | |
 | 30 | `PyramidImageMatcher` loop stops at level 1 (factor 2): full resolution is never matched | none | Fix now | S | Behavior change: different (better) matches |
 | 31 | `RasterAveraged`/`RasterSubSample` RPC: only the line/sample scales are divided, not the offsets (~1700 lines off) | `raster_averaged/rpc_averaged_coordinate` (2) | Fix now | S | Behavior change |
-| 32 | `MagnifyBilinear` (`i/n`) and `MagnifyBilinearImageGroundConnection` (`(i+0.5)/n-0.5`) disagree by 0.25 pixel at n=2 | `magnify_bilinear` (2) | **Your decision:** which convention is right | S | Then fix the other one |
+| 32 | `MagnifyBilinear` data is corner aligned (pixel k from raw `k/n`) while its own `MapInfo`, RPC and `MagnifyBilinearImageGroundConnection` are centered (`(k+0.5)/n-0.5`): 0.25 pixel off at n=2 | `magnify_bilinear/igc_consistent_with_image` (2) | **Fix now** (maintainer, 2026-11-12): the `Resampler` centering fix (`489407a5`, release notes "`Resampler` RasterImage constructor coordinates are centered on the pixels") that never reached `MagnifyBilinear` | M | Use the same centered interpolation as `Resampler` (share a helper), linear extrapolation at the edges. Behavior change: `PanSharpen` output moves (correctly) |
 | 33 | `array_local_median` with `ARRAY_LOCAL_MEDIAN_REPEAT` leaves the left corner pixels unrepeated | `misc_array_function/local_median_repeat_corners` (2) | Fix now | S | |
 | 34 | `QuadraticGeometricModel` stops refitting on tie point updates after serialization | `quadratic_geometric_model/serialize_observer` (1) | Fix now | S | Re-register the observer on load |
 | 35 | `QuadraticGeometricModel` with no tie points aborts in the GSL fit | none | Fix now | S | Throw first |
@@ -98,7 +98,7 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 45 | `VicarFile` read back has no double label type (doubles come back as REAL); a file opened for WRITE doesn't update its label list until reopened | none | Fix now | M | |
 | 46 | `VicarLiteFile` can't read or write byte-swapped REAL/DOUB (throws) | test documents it | Accept | — | Rare format; already throws clearly |
 | 47 | Writing compressed VICAR (BASIC) through `VicarRasterImage` fails with RTL status -82 | none | Investigate on rifle, then fix or accept | M | May be the frenchpeas VICAR build |
-| 48 | AFIDS `gtproj2` (called by `gtwarpxd`) needs `IbisColumn.data`, which the 2.0 wrapper lacks: the real `warp_image` runs fail | `warp_image` non-strict xfail | Phase 6 (expose it) or update AFIDS | S | Your call: which side changes |
+| 48 | AFIDS `gtwarpxd` calls GeoCal's `gtproj2`, which used `IbisColumn.data` (not in the 2.0 wrapper) | `warp_image_test.py` | **Fixed already** (`55998447`, Phase T6: `gtproj2` indexes the `IbisColumn` objects); this row was stale | — | Rechecked 2026-11-12: the real `gtwarpxd` polyfit run passes; the grid warp is #43 |
 | 49 | `hdf_file` `read_attribute` needs rank-1 attributes (scalars throw); `vector<string>` of a non-string attribute reads garbage and segfaults; `has_attribute("noslash")` throws | none | Fix now | S | |
 | 50 | `GdalMultiBand::close` doesn't release the dataset | none | Fix now | S | |
 | 51 | Writing to a read-only `GdalRasterImage` throws from the destructor's flush (abort) | none | Fix now (check first: Phase 1 removed destructors that could throw) | S | |
@@ -112,7 +112,7 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | # | Bug | Test | Proposal | Effort | Notes |
 |---|---|---|---|---|---|
 | 56 | `MemoryDem`, `ImageMaskImage`, `QuickBirdTimeTable`, `MemoryMultiBand`, `HdfOrbit_EciTodBurl_TimeAcs` not registered for serialization | `known_round_trip_failure` (QuickBirdTimeTable), comments in the table | Fix now | S each | Also gives golden archives for them |
-| 57 | `VicarCartLabMultifileSetup` can't be read back (`load` reads the directory, which may not exist) | `known_round_trip_failure` | Fix now or accept | S | Your call: archives of it are tied to a directory anyway |
+| 57 | `VicarCartLabMultifileSetup` can't be read back (`load` reads the directory, which may not exist) | `known_round_trip_failure` | **Accepted** (maintainer, 2026-11-12): fundamental to the class, the directory must still exist | S | It throws today (Boost `filesystem_error`). With the fixes: check the directory first and throw a GeoCal `Exception` naming it; say so in the class comment |
 | 58 | `SrtmDem` deserialization reads `ELEV_ROOT` (the default constructor does) | none | Fix now | S | |
 | 59 | `AirMspiIgc` pickle fails in `__getstate__` on `title` (SWIG `_v_title` on the python object) | `air_mspi_igc_test.py`, `shelve_airmspi_igc_test.py` xfails | Phase 6 | — | |
 | 60 | `Array_double_N` pickle: `NameError _new_from_set` | none | Phase 6 | — | |
@@ -164,12 +164,11 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 
 ## Summary
 
-* **Fix now:** about 60 rows (#1–18, 20–24, 26–45, 49–54, 56–58, 61–64, 78, 80), nearly all S, a few M. At one
+* **Fix now:** about 58 rows (#1–14, 16–18, 20–24, 26–45 (incl. 32), 49–54, 56, 58, 61–64, 78, 80; #57 also gets a clearer error), nearly all S, a few M. At one
   commit per bug with its test, that is the bulk of the step: roughly 3–5 working sessions.
-* **Your decision needed:** #15 (ground MSPI still used?), #32 (which magnify convention), #48 (expose
-  `IbisColumn.data` or change AFIDS), #57 (`VicarCartLabMultifileSetup` archives).
-* **Phase 6:** #59, 60, 65–67, 69–77, and #48 if the wrapper side changes.
-* **Accept:** #19, 25, 46, 55, and `test_modify_rsm_tre`.
+* **Decided** (maintainer, 2026-11-12): #15 and #57 accepted; #32 fix `MagnifyBilinear` to the centered convention.
+* **Phase 6:** #59, 60, 65–67, 69–77.
+* **Accept:** #15, 19, 25, 46, 55, 57, and `test_modify_rsm_tre`.
 * **Delete:** #79, 81.
-* **Fixed already:** #68.
-* **Behavior changes** (release note, maybe golden archives): #16, 20, 21, 30, 31, 37.
+* **Fixed already:** #48, #68.
+* **Behavior changes** (release note, maybe golden archives): #16, 20, 21, 30, 31, 32, 37.

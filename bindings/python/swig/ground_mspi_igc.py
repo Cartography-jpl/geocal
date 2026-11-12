@@ -148,6 +148,15 @@ class GroundMspiIgc(geocal_swig.ipi_image_ground_connection.IpiImageGroundConnec
 
     This is an ImageGroundConnection for GroundMspi.  
 
+    GroundMspi was a ground based instrument used for lab measurements, not an
+    imaging instrument in orbit. An ImageGroundConnection doesn't really fit it, but
+    putting it in this framework lets the rest of GeoCal work with its data. The
+    code is kept working because old data sometimes gets new analysis.  
+
+    Known limitation (accepted): image_coordinate, which goes through Ipi, only
+    inverts the look vector to about 2 samples (the line is within about 0.01).
+    ground_coordinate and cf_look_vector are not affected.  
+
     C++ includes: ground_mspi_igc.h
 
     """

@@ -90,8 +90,9 @@ BOOST_AUTO_TEST_CASE(look_vectors)
   Ecr pt(p3->position[0] + 100 * dir[0], p3->position[1] + 100 * dir[1],
          p3->position[2] + 100 * dir[2]);
   ImageCoordinate ic2 = igc.image_coordinate(pt);
-  // Observed: image_coordinate only inverts the look vector to about 2
-  // samples (not a tight convergence), so the tolerance here is loose.
+  // Accepted limitation (see the class comment): image_coordinate only
+  // inverts the look vector to about 2 samples, so the sample tolerance
+  // is loose.
   BOOST_CHECK_SMALL(ic.line - ic2.line, 1e-2);
   BOOST_CHECK_SMALL(ic.sample - ic2.sample, 5.0);
   BOOST_CHECK_THROW(GroundMspiIgc(tstart, p, 45.0, -10.0, 1.7, time_tag,

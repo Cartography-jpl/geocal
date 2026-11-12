@@ -719,3 +719,8 @@ replaced it long ago.
     and drop the cached tiles they overlap; before, single pixel reads of a
     cached tile returned the old values, and flushing a changed tile could
     overwrite the block just written (triage #36).
+  - RPC offsets, scales and errors written to GDAL metadata (`gdal_rpc`) and
+    VICAR labels (`VicarFile::rpc`) are now the shortest string that reads
+    back exactly; they were written with `%.4f`, which lost precision for
+    small scales (0.4% for a scale of 0.0123 degrees). Behavior change: more
+    digits in files (triage #37).

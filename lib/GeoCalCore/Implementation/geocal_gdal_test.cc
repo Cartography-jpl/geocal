@@ -116,11 +116,11 @@ BOOST_AUTO_TEST_CASE(rpc_error_terms_round_trip)
   BOOST_CHECK_CLOSE(r2.error_random, 0.25, 1e-6);
 }
 
-// Known limitation: the RPC offsets and scales are written with only 4
-// digits after the decimal point, so a scale like 0.0123456 degrees loses
-// precision (0.4%), which is many pixels for a large image.
-BOOST_AUTO_TEST_CASE(rpc_small_scale_precision,
-                     *boost::unit_test::expected_failures(1))
+// The RPC offsets and scales are written at full precision. They used to be
+// written with only 4 digits after the decimal point, so a scale like
+// 0.0123456 degrees lost precision (0.4%), which is many pixels for a large
+// image.
+BOOST_AUTO_TEST_CASE(rpc_small_scale_precision)
 {
   Rpc r(rpc);
   r.latitude_scale = 0.0123456;
@@ -130,7 +130,9 @@ BOOST_AUTO_TEST_CASE(rpc_small_scale_precision,
     out.set_rpc(r);
   }
   Rpc r2 = gdal_rpc("test_out/geocal_gdal_prec.tif");
-  BOOST_CHECK_CLOSE(r2.latitude_scale, 0.0123456, 1e-6);
+  BOOST_CHECK_EQUAL(r2.latitude_scale, 0.0123456);
+  BOOST_CHECK_EQUAL(r2.line_offset, r.line_offset);
+  BOOST_CHECK_EQUAL(r2.longitude_offset, r.longitude_offset);
 }
 
 BOOST_AUTO_TEST_CASE(gdal_rpc_failures)

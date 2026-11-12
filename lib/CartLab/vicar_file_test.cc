@@ -382,6 +382,18 @@ BOOST_AUTO_TEST_CASE(rpc_round_trip)
   ImageCoordinate ic3 = r2.image_coordinate(g);
   BOOST_CHECK_SMALL(ic3.line - ic2.line, 1e-6);
   BOOST_CHECK_SMALL(ic3.sample - ic2.sample, 1e-6);
+  // Offsets and scales are written at full precision (they used to be
+  // written with 4 digits after the decimal point)
+  BOOST_CHECK_EQUAL(r.latitude_scale, fix.rpc.latitude_scale);
+  BOOST_CHECK_EQUAL(r.longitude_offset, fix.rpc.longitude_offset);
+  BOOST_CHECK_EQUAL(r.line_offset, fix.rpc.line_offset);
+  Rpc rs = fix.rpc;
+  rs.latitude_scale = 0.0123456;
+  {
+    VicarFile out(f, 20, 10, "BYTE");
+    out.rpc(rs);
+  }
+  BOOST_CHECK_EQUAL(VicarFile(f).rpc().latitude_scale, 0.0123456);
   // RPC_A and Mars naif code
   Rpc ra = fix.rpc;
   ra.rpc_type = Rpc::RPC_A;

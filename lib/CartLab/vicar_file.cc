@@ -1,4 +1,6 @@
 #include "geocal_build_config.h"
+#include <array>
+#include <charconv>
 #include "string_to_number.h"
 #include "vicar_file.h"
 #ifdef HAVE_GDAL
@@ -740,12 +742,14 @@ Rpc VicarFile::rpc() const
 
 // Couple of helper routines for formating rpc labels
 
+// Shortest string that reads back as exactly x. (This used to be
+// "%.4f", which lost precision for small scales.)
 inline std::string to_s1(double x)
 {
-  const int bufsize = 1000;
-  char buf[bufsize];
-  snprintf(buf, bufsize, "%.4f", x);
-  return std::string(buf);
+  std::array<char, 64> buf{};
+  std::to_chars_result r =
+      std::to_chars(buf.data(), buf.data() + buf.size(), x);
+  return std::string(buf.data(), r.ptr);
 }
 
 inline std::string to_s2(double x)

@@ -154,19 +154,25 @@ BOOST_AUTO_TEST_CASE(ground_coordinate)
   BOOST_CHECK(std::abs(s - 50) <= 1);
 }
 
-// The class has an initialize() function that creates a color table (blue
-// to red steps for color index 1 to 10 etc.), but nothing calls it, so the
-// output has no color table. This is a bug (reported, not fixed since it
-// isn't clear what the right place to call it is).
-BOOST_AUTO_TEST_CASE(color_table, *boost::unit_test::expected_failures(1))
+// A new file gets the color table (blue to red steps for color index 1 to
+// 10 etc.). The constructors that create a file call initialize(); before,
+// nothing called it.
+BOOST_AUTO_TEST_CASE(color_table)
 {
   ImagePointDisplay id(mem_name(), "MEM", 30, 40, GDT_Byte);
   const GDALColorTable* ct = id.raster_band().GetColorTable();
-  // BOOST_CHECK, not BOOST_REQUIRE: Boost counts a test case that aborts
-  // as failed, even with expected_failures.
-  BOOST_CHECK(ct != nullptr);
-  if(ct)
-    BOOST_CHECK_EQUAL(ct->GetColorEntry(1)->c3, 255);
+  BOOST_REQUIRE(ct != nullptr);
+  BOOST_CHECK_EQUAL(ct->GetColorEntry(0)->c4, 0);
+  BOOST_CHECK_EQUAL(ct->GetColorEntry(1)->c3, 255);
+  BOOST_CHECK_EQUAL(ct->GetColorEntry(10)->c1, 255);
+  BOOST_CHECK_EQUAL(ct->GetColorEntry(10)->c3, 0);
+  BOOST_CHECK_EQUAL(ct->GetColorEntry(17)->c2, 0x99);
+  BOOST_CHECK_EQUAL(count_nonzero(id), 0);
+  MapInfo mi(boost::make_shared<GeodeticConverter>(), 50, 60, 60, 50, 10, 10);
+  ImagePointDisplay id2(mem_name(), "MEM", mi, GDT_Byte);
+  BOOST_REQUIRE(id2.raster_band().GetColorTable() != nullptr);
+  BOOST_CHECK_EQUAL(id2.raster_band().GetColorTable()->GetColorEntry(1)->c3,
+                    255);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

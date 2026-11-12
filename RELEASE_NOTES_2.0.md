@@ -732,3 +732,6 @@ replaced it long ago.
     `PyramidImageMatcher`, `PhaseCorrelationMatcher`) now returns NaN for
     the location and sigmas; they were left unset (uninitialized from
     Python) (triage #39).
+  - `ImagePointDisplay` constructors that create a file now set up its color
+    table (and zero the image); nothing called `initialize`, so the output
+    had no color table (triage #40).

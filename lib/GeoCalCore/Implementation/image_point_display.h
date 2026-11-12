@@ -31,6 +31,7 @@ public:
     : GdalRasterImage(Fname, Driver_name, M, 1, Dt, Options, Number_tile,
                       Tile_number_line, Tile_number_sample)
   {
+    initialize();
   }
 
   //-----------------------------------------------------------------------
@@ -45,6 +46,7 @@ public:
                       Options, Number_tile, Tile_number_line,
                       Tile_number_sample)
   {
+    initialize();
   }
 
   void image_point(const ImageCoordinate& Ic, int Cindex);

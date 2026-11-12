@@ -704,3 +704,12 @@ replaced it long ago.
     truncated window value). An array smaller than the window in a direction
     is left truncated in that direction (it read out of bounds) (triage
     #33).
+  - `GeometricTiePoints::add_point` now notifies observers when it appends a
+    point, not only when it replaces one, so a `QuadraticGeometricModel`
+    refits when points are added, as documented (this was the cause of #34,
+    not serialization). `picmtch5` refits its model itself, so it no longer
+    observes the tie points (its results are unchanged).
+    `QuadraticGeometricModel::fit_transformation` throws for fewer than 3
+    tie points (`min_tp_for_fit`); it aborted in GSL. A model constructed
+    with fewer than 3 points is the identity until there are enough, and
+    `enough_tie_point_to_fit` requires 3 (triage #34, #35).

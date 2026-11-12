@@ -7977,6 +7977,8 @@ static PyMethodDef SwigMethods[] = {
 		"Fit the transformation in the least squares sense to match the given set of\n"
 		"tiepoints.  \n"
 		"\n"
+		"This needs at least min_tp_for_fit points.  \n"
+		"\n"
 		""},
 	 { "QuadraticGeometricModel__v_transformation", _wrap_QuadraticGeometricModel__v_transformation, METH_O, "\n"
 		"QuadraticGeometricModel__v_transformation(QuadraticGeometricModel self) -> BlitzArray_double_1\n"
@@ -8030,7 +8032,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::QuadraticGeometricModel::enough_tie_point_to_fit\n"
 		"True if we 1) have tie_points() and 2) number of tie points >=\n"
-		"min_number_tie_point_to_fit().  \n"
+		"min_number_tie_point_to_fit() and 3) number of tie points >= min_tp_for_fit (the\n"
+		"fewest we can fit).  \n"
 		"\n"
 		""},
 	 { "delete_QuadraticGeometricModel", _wrap_delete_QuadraticGeometricModel, METH_O, "delete_QuadraticGeometricModel(QuadraticGeometricModel self)"},
@@ -8088,6 +8091,8 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Fit the transformation in the least squares sense to match the given set of\n"
 		"tiepoints.  \n"
 		"\n"
+		"This needs at least min_tp_for_fit points.  \n"
+		"\n"
 		""},
 	 { "QuadraticGeometricModel__v_transformation", _wrap_QuadraticGeometricModel__v_transformation, METH_O, "\n"
 		"_v_transformation(QuadraticGeometricModel self) -> BlitzArray_double_1\n"
@@ -8141,7 +8146,8 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::QuadraticGeometricModel::enough_tie_point_to_fit\n"
 		"True if we 1) have tie_points() and 2) number of tie points >=\n"
-		"min_number_tie_point_to_fit().  \n"
+		"min_number_tie_point_to_fit() and 3) number of tie points >= min_tp_for_fit (the\n"
+		"fewest we can fit).  \n"
 		"\n"
 		""},
 	 { "delete_QuadraticGeometricModel", _wrap_delete_QuadraticGeometricModel, METH_O, "delete_QuadraticGeometricModel(QuadraticGeometricModel self)"},

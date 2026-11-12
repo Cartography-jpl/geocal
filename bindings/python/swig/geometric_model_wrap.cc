@@ -8183,7 +8183,9 @@ static PyMethodDef SwigMethods[] = {
 		"GeometricTiePoints_add_point(GeometricTiePoints self, ImageCoordinate Resampled_ic, ImageCoordinate Original_ic)\n"
 		"\n"
 		"GeoCal::GeometricTiePoints::add_point\n"
-		"Add a point.  \n"
+		"Add a point (or replace one, see start_replacing).  \n"
+		"\n"
+		"Observers are notified.  \n"
 		"\n"
 		""},
 	 { "GeometricTiePoints_start_replacing", _wrap_GeometricTiePoints_start_replacing, METH_O, "\n"
@@ -8304,7 +8306,9 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"add_point(GeometricTiePoints self, ImageCoordinate Resampled_ic, ImageCoordinate Original_ic)\n"
 		"\n"
 		"GeoCal::GeometricTiePoints::add_point\n"
-		"Add a point.  \n"
+		"Add a point (or replace one, see start_replacing).  \n"
+		"\n"
+		"Observers are notified.  \n"
 		"\n"
 		""},
 	 { "GeometricTiePoints_start_replacing", _wrap_GeometricTiePoints_start_replacing, METH_O, "\n"

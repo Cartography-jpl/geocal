@@ -106,8 +106,6 @@ BOOST_AUTO_TEST_CASE(quadratic_fit_recovers_quadratic)
 
 BOOST_AUTO_TEST_CASE(magnify_and_observer)
 {
-  // (A model constructed with an empty set of tie points aborts in the GSL
-  // fit, so start with 3 points.)
   auto tp = boost::make_shared<GeometricTiePoints>();
   for(const ImageCoordinate& x :
       {ImageCoordinate(0, 0), ImageCoordinate(100, 0), ImageCoordinate(0, 100)})
@@ -132,8 +130,6 @@ BOOST_AUTO_TEST_CASE(magnify_and_observer)
     ImageCoordinate x(10.0 * i + 1, 7.0 * i * i + 2);
     tp->add_point(x, ImageCoordinate(x.line + 100, x.sample - 50));
   }
-  // Tie points don't notify on their own, the owner does that
-  tp->notify_update();
   BOOST_CHECK(m.enough_tie_point_to_fit());
   m.magnify_line(1.0);
   m.magnify_sample(1.0);
@@ -168,15 +164,13 @@ BOOST_AUTO_TEST_CASE(serialize_values)
   BOOST_CHECK_SMALL(y1.sample - y2.sample, 1e-10);
 }
 
-// Suspected bug: after reading from serialization the model is no longer
-// refit when its tie points notify (the load() re-adds it as an observer).
-BOOST_AUTO_TEST_CASE(serialize_observer,
-                     *boost::unit_test::expected_failures(1))
+// After reading from serialization the model is still refit when tie
+// points are added (load() re-adds it as an observer). This used to fail
+// because adding a point (rather than replacing one) didn't notify.
+BOOST_AUTO_TEST_CASE(serialize_observer)
 {
-  if(!have_serialize_supported()) {
-    BOOST_CHECK(false); // keep the expected failure count right
+  if(!have_serialize_supported())
     return;
-  }
   auto tp = make_tp(quad_map, 4);
   boost::shared_ptr<QuadraticGeometricModel> m =
       boost::make_shared<QuadraticGeometricModel>(
@@ -189,6 +183,38 @@ BOOST_AUTO_TEST_CASE(serialize_observer,
   mr->tie_points()->add_point(ImageCoordinate(500, 500), ImageCoordinate(0, 0));
   ImageCoordinate y3 = mr->original_image_coordinate(x);
   BOOST_CHECK(fabs(y3.line - y2.line) > 1e-6);
+  // Same as the original model with the same point added
+  tp->add_point(ImageCoordinate(500, 500), ImageCoordinate(0, 0));
+  ImageCoordinate y4 = m->original_image_coordinate(x);
+  BOOST_CHECK_SMALL(y3.line - y4.line, 1e-8);
+  BOOST_CHECK_SMALL(y3.sample - y4.sample, 1e-8);
+}
+
+// Fewer than 3 tie points can't be fit: we throw rather than abort in GSL.
+// A model with too few points is the identity until there are enough.
+BOOST_AUTO_TEST_CASE(too_few_tie_points)
+{
+  BOOST_CHECK_EQUAL(QuadraticGeometricModel::min_tp_for_fit, 3);
+  auto tp = boost::make_shared<GeometricTiePoints>();
+  QuadraticGeometricModel m(tp, 0);
+  BOOST_CHECK_THROW(m.fit_transformation(*tp), Exception);
+  BOOST_CHECK(!m.enough_tie_point_to_fit());
+  ImageCoordinate y = m.original_image_coordinate(ImageCoordinate(3, 4));
+  BOOST_CHECK_SMALL(y.line - 3, 1e-12);
+  BOOST_CHECK_SMALL(y.sample - 4, 1e-12);
+  std::vector<ImageCoordinate> x{ImageCoordinate(0, 0), ImageCoordinate(100, 0),
+                                 ImageCoordinate(0, 100)};
+  tp->add_point(x[0], affine_map(x[0]));
+  tp->add_point(x[1], affine_map(x[1]));
+  BOOST_CHECK_THROW(m.fit_transformation(*tp), Exception);
+  BOOST_CHECK(!m.enough_tie_point_to_fit());
+  // The third point refits
+  tp->add_point(x[2], affine_map(x[2]));
+  BOOST_CHECK(m.enough_tie_point_to_fit());
+  ImageCoordinate ic(30, 50);
+  y = m.original_image_coordinate(ic);
+  BOOST_CHECK_SMALL(y.line - affine_map(ic).line, 1e-6);
+  BOOST_CHECK_SMALL(y.sample - affine_map(ic).sample, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

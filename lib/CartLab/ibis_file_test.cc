@@ -83,9 +83,10 @@ BOOST_AUTO_TEST_CASE(update_mode)
   {
     IbisFile f("test_out/ibis_update.img", 4, fmt);
     for(int i = 0; i < 4; ++i) {
-      f.column<VicarFull>(0).data[i] = 10 + i;
-      f.column<VicarDouble>(1).data[i] = 0.5 * i;
-      f.column<std::string>(2).data[i] = "r" + std::to_string(i);
+      f.column<VicarFull>(0).data[static_cast<std::size_t>(i)] = 10 + i;
+      f.column<VicarDouble>(1).data[static_cast<std::size_t>(i)] = 0.5 * i;
+      f.column<std::string>(2).data[static_cast<std::size_t>(i)] =
+          "r" + std::to_string(i);
     }
   }
   {

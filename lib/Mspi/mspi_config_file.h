@@ -281,10 +281,10 @@ public:
     int ncol = static_cast<int>(v[0].size());
     blitz::Array<T, 2> res(nrow, ncol);
     for(int i = 0; i < res.rows(); ++i) {
-      if(static_cast<int>(v[i].size()) != res.cols())
+      if(static_cast<int>(v[static_cast<std::size_t>(i)].size()) != res.cols())
         throw Exception("Uneven size array isn't support by blitz");
       for(int j = 0; j < res.cols(); ++j)
-        res(i, j) = v[i][j];
+        res(i, j) = v[static_cast<std::size_t>(i)][static_cast<std::size_t>(j)];
     }
     return res;
   }

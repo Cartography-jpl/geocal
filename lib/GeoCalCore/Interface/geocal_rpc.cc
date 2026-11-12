@@ -417,20 +417,24 @@ void Rpc::fit_all(const std::vector<double>& Line,
   ln_jac = 0.0;
   smp_jac = 0.0;
   for(int i = 0; i < static_cast<int>(Line.size()); ++i) {
-    double x = (Latitude[i] - latitude_offset) / latitude_scale;
-    double y = (Longitude[i] - longitude_offset) / longitude_scale;
-    double z = (Height[i] - height_offset) / height_scale;
-    ln_lhs(i) = (Line[i] - line_offset) / line_scale;
-    smp_lhs(i) = (Sample[i] - sample_offset) / sample_scale;
+    double x = (Latitude[static_cast<std::size_t>(i)] - latitude_offset) /
+               latitude_scale;
+    double y = (Longitude[static_cast<std::size_t>(i)] - longitude_offset) /
+               longitude_scale;
+    double z =
+        (Height[static_cast<std::size_t>(i)] - height_offset) / height_scale;
+    ln_lhs(i) = (Line[static_cast<std::size_t>(i)] - line_offset) / line_scale;
+    smp_lhs(i) =
+        (Sample[static_cast<std::size_t>(i)] - sample_offset) / sample_scale;
     boost::array<double, 20> pjac{};
     polynomial_jac(x, y, z, pjac);
     for(int j = 0; j < 20; ++j) {
-      ln_jac(i, j) = pjac[j];
-      smp_jac(i, j) = pjac[j];
+      ln_jac(i, j) = pjac[static_cast<std::size_t>(j)];
+      smp_jac(i, j) = pjac[static_cast<std::size_t>(j)];
     }
     for(int j = 0; j < 19; ++j) {
-      ln_jac(i, j + 20) = -ln_lhs(i) * pjac[j + 1];
-      smp_jac(i, j + 20) = -smp_lhs(i) * pjac[j + 1];
+      ln_jac(i, j + 20) = -ln_lhs(i) * pjac[static_cast<std::size_t>(j) + 1];
+      smp_jac(i, j + 20) = -smp_lhs(i) * pjac[static_cast<std::size_t>(j) + 1];
     }
   }
   GslMatrix cov;
@@ -440,14 +444,16 @@ void Rpc::fit_all(const std::vector<double>& Line,
   gsl_fit(ln_jac, ln_lhs, ln_c, cov, chisq);
   gsl_fit(smp_jac, smp_lhs, smp_c, cov, chisq);
   for(int i = 0; i < 20; ++i) {
-    line_numerator[i] = ln_c.blitz_array()(i);
-    sample_numerator[i] = smp_c.blitz_array()(i);
+    line_numerator[static_cast<std::size_t>(i)] = ln_c.blitz_array()(i);
+    sample_numerator[static_cast<std::size_t>(i)] = smp_c.blitz_array()(i);
   }
   line_denominator[0] = 1.0;
   sample_denominator[0] = 1.0;
   for(int i = 0; i < 19; ++i) {
-    line_denominator[i + 1] = ln_c.blitz_array()(i + 20);
-    sample_denominator[i + 1] = smp_c.blitz_array()(i + 20);
+    line_denominator[static_cast<std::size_t>(i) + 1] =
+        ln_c.blitz_array()(i + 20);
+    sample_denominator[static_cast<std::size_t>(i) + 1] =
+        smp_c.blitz_array()(i + 20);
   }
 }
 
@@ -510,15 +516,22 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
   Array<double, 2> jac(2 * Gc.size(), nparm);
   jac = 0.0;
   for(int i = 0; i < y.extent(0); i += 2) {
-    w(i) = 1.0 / Line_sigma[i / 2];
-    w(i + 1) = 1.0 / Sample_sigma[i / 2];
-    ImageCoordinate ic_calc = image_coordinate(*(Gc[i / 2]));
-    y(i) = Ic[i / 2].line - ic_calc.line;
-    y(i + 1) = Ic[i / 2].sample - ic_calc.sample;
-    double xt = (Gc[i / 2]->latitude() - latitude_offset) / latitude_scale;
-    double yt = (Gc[i / 2]->longitude() - longitude_offset) / longitude_scale;
+    w(i) = 1.0 / Line_sigma[static_cast<std::size_t>(i / 2)];
+    w(i + 1) = 1.0 / Sample_sigma[static_cast<std::size_t>(i / 2)];
+    ImageCoordinate ic_calc =
+        image_coordinate(*(Gc[static_cast<std::size_t>(i / 2)]));
+    y(i) = Ic[static_cast<std::size_t>(i / 2)].line - ic_calc.line;
+    y(i + 1) = Ic[static_cast<std::size_t>(i / 2)].sample - ic_calc.sample;
+    double xt =
+        (Gc[static_cast<std::size_t>(i / 2)]->latitude() - latitude_offset) /
+        latitude_scale;
+    double yt =
+        (Gc[static_cast<std::size_t>(i / 2)]->longitude() - longitude_offset) /
+        longitude_scale;
     double zt =
-        (Gc[i / 2]->height_reference_surface() - height_offset) / height_scale;
+        (Gc[static_cast<std::size_t>(i / 2)]->height_reference_surface() -
+         height_offset) /
+        height_scale;
     Array<double, 1> ljac(jac(i, rline));
     Array<double, 1> sjac(jac(i + 1, rsamp));
     jac_line(xt, yt, zt, ljac);
@@ -543,9 +556,9 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
     if(Chisq_threshold >= 1.0) {
       for(int i = 0; i < std_res.extent(0); ++i)
         if(fabs(std_res(i)) > Blunder_threshold) {
-          int bi = 2 * res_index_map[i];
-          blund[bi] = true;
-          blund[bi + 1] = true;
+          int bi = 2 * res_index_map[static_cast<std::size_t>(i)];
+          blund[static_cast<std::size_t>(bi)] = true;
+          blund[static_cast<std::size_t>(bi) + 1] = true;
         }
       fit_no_blunder(y, w, jac, blund, std_res, res_index_map, chisq, c);
     } else {
@@ -564,8 +577,8 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
         std::vector<std::pair<double, int>> potential_blunder;
         for(int i = 0; i < std_res.extent(0); ++i)
           if(fabs(std_res(i)) > Blunder_threshold)
-            potential_blunder.push_back(
-                std::pair<double, int>(fabs(std_res(i)), res_index_map[i]));
+            potential_blunder.push_back(std::pair<double, int>(
+                fabs(std_res(i)), res_index_map[static_cast<std::size_t>(i)]));
         std::ranges::sort(potential_blunder);
 
         //-----------------------------------------------------------------------
@@ -580,8 +593,9 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
         while(!blunder_found && !potential_blunder.empty()) {
           int trial_blunder = potential_blunder.back().second;
           potential_blunder.pop_back();
-          blund[static_cast<size_t>(2) * trial_blunder] = true;
-          blund[2 * trial_blunder + 1] = true;
+          blund[static_cast<size_t>(2) *
+                static_cast<std::size_t>(trial_blunder)] = true;
+          blund[2 * static_cast<std::size_t>(trial_blunder) + 1] = true;
           double chisq_new;
           GslVector c_new;
           fit_no_blunder(y, w, jac, blund, std_res, res_index_map, chisq_new,
@@ -591,8 +605,9 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
             c.blitz_array() = c_new.blitz_array();
             blunder_found = true;
           } else {
-            blund[static_cast<size_t>(2) * trial_blunder] = false;
-            blund[2 * trial_blunder + 1] = false;
+            blund[static_cast<size_t>(2) *
+                  static_cast<std::size_t>(trial_blunder)] = false;
+            blund[2 * static_cast<std::size_t>(trial_blunder) + 1] = false;
           }
         }
       }
@@ -613,7 +628,7 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
     }
   Blunder.clear();
   for(int i = 0; i < static_cast<int>(blund.size()); ++i)
-    if(blund[i])
+    if(blund[static_cast<std::size_t>(i)])
       Blunder.insert(i / 2);
 }
 
@@ -867,15 +882,15 @@ void Rpc::fit_no_blunder(const Array<double, 1>& y, const Array<double, 1>& w,
   Array<double, 1> yp(gpoint);
   Array<double, 1> wp(gpoint);
   Array<double, 2> jacp(gpoint, jac.extent(1));
-  Res_index_map.resize(gpoint);
+  Res_index_map.resize(static_cast<std::size_t>(gpoint));
   Standard_residual.resize(gpoint);
   int j = 0;
   for(int i = 0; i < y.extent(0); ++i)
-    if(Blunder[i] == false) {
+    if(Blunder[static_cast<std::size_t>(i)] == false) {
       yp(j) = y(i);
       wp(j) = w(i);
       jacp(j, Range::all()) = jac(i, Range::all());
-      Res_index_map[j] = i / 2;
+      Res_index_map[static_cast<std::size_t>(j)] = i / 2;
       ++j;
     }
   GslMatrix cov;

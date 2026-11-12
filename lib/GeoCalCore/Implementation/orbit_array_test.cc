@@ -23,8 +23,9 @@ public:
       eph_time(i) = t.pgs();
       boost::shared_ptr<OrbitData> od = korb.orbit_data(t);
       for(int j = 0; j < 3; ++j) {
-        eph_pos(i, j) = od->position_ci()->position[j];
-        eph_vel(i, j) = od->velocity_ci()[j];
+        eph_pos(i, j) =
+            od->position_ci()->position[static_cast<std::size_t>(j)];
+        eph_vel(i, j) = od->velocity_ci()[static_cast<std::size_t>(j)];
       }
     }
     for(int i = 0; i < natt; ++i) {
@@ -65,7 +66,7 @@ BOOST_AUTO_TEST_CASE(matches_source_orbit)
         boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
     boost::shared_ptr<QuaternionOrbitData> ok =
         boost::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t));
-    for(int j = 0; j < 3; ++j) {
+    for(std::size_t j = 0; j < 3; ++j) {
       BOOST_CHECK_SMALL(od->position_ci()->position[j] -
                             ok->position_ci()->position[j],
                         1e-2);
@@ -79,7 +80,9 @@ BOOST_AUTO_TEST_CASE(matches_source_orbit)
       boost::dynamic_pointer_cast<QuaternionOrbitData>(
           orb.orbit_data(t0 + 20.0));
   for(int j = 0; j < 3; ++j)
-    BOOST_CHECK_SMALL(od->position_ci()->position[j] - eph_pos(12, j), 1e-6);
+    BOOST_CHECK_SMALL(od->position_ci()->position[static_cast<std::size_t>(j)] -
+                          eph_pos(12, j),
+                      1e-6);
   BOOST_CHECK_THROW(orb.orbit_data(t0 - 1), Exception);
   BOOST_CHECK_THROW(orb.orbit_data(t0 + 101), Exception);
   std::ostringstream os;
@@ -161,7 +164,7 @@ BOOST_AUTO_TEST_CASE(serialization)
     boost::shared_ptr<QuaternionOrbitData> o2 =
         boost::dynamic_pointer_cast<QuaternionOrbitData>(
             orbr->orbit_data(t0 + dt));
-    for(int j = 0; j < 3; ++j)
+    for(std::size_t j = 0; j < 3; ++j)
       BOOST_CHECK_SMALL(o1->position_ci()->position[j] -
                             o2->position_ci()->position[j],
                         1e-6);

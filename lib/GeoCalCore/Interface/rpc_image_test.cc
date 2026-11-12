@@ -364,7 +364,7 @@ BOOST_AUTO_TEST_CASE(rpc_fit)
   Rpc rpc_bad = rpc_true;
   rpc_bad.line_offset += 4;
   rpc_bad.sample_offset -= 3;
-  for(int i = 0; i < 4; ++i) {
+  for(std::size_t i = 0; i < 4; ++i) {
     rpc_bad.fit_line_numerator[i] = true;
     rpc_bad.fit_sample_numerator[i] = true;
   }

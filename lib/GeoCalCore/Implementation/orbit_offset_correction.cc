@@ -36,7 +36,7 @@ OrbitOffsetCorrection::pcorr_with_derivative(
     if(outside_is_error_)
       throw Exception("Can interpolate because we have no time points");
     else
-      for(int j = 0; j < 3; ++j)
+      for(std::size_t j = 0; j < 3; ++j)
         pcorr[j] = 0;
   } else {
     pos_map_type::const_iterator i = pos_corr.lower_bound(Tm.value());
@@ -63,7 +63,7 @@ OrbitOffsetCorrection::pcorr_with_derivative(
       boost::array<AutoDerivative<double>, 3> p1 = i->second;
       Time t1 = i->first;
       AutoDerivative<double> tspace = (Tm - t1) / (t2 - t1);
-      for(int j = 0; j < 3; ++j)
+      for(std::size_t j = 0; j < 3; ++j)
         pcorr[j] = p1[j] + (p2[j] - p1[j]) * tspace;
     }
   }
@@ -91,7 +91,7 @@ OrbitOffsetCorrection::pcorr(const Time& Tm,
     if(outside_is_error_)
       throw Exception("Can interpolate because we have no time points");
     else
-      for(int j = 0; j < 3; ++j)
+      for(std::size_t j = 0; j < 3; ++j)
         pcorr[j] = 0;
   } else {
     pos_map_type::const_iterator i = pos_corr.lower_bound(Tm);
@@ -101,7 +101,7 @@ OrbitOffsetCorrection::pcorr(const Time& Tm,
         e << "Time " << Tm << " is outside of range of time points";
         throw e;
       } else {
-        for(int j = 0; j < 3; ++j)
+        for(std::size_t j = 0; j < 3; ++j)
           pcorr[j] = pos_corr.rbegin()->second[j].value();
       }
     } else if(i == pos_corr.begin()) {
@@ -110,21 +110,21 @@ OrbitOffsetCorrection::pcorr(const Time& Tm,
         e << "Time " << Tm << " is outside of range of time points";
         throw e;
       } else {
-        for(int j = 0; j < 3; ++j)
+        for(std::size_t j = 0; j < 3; ++j)
           pcorr[j] = i->second[j].value();
       }
     } else {
       boost::array<double, 3> p2{};
-      for(int j = 0; j < 3; ++j)
+      for(std::size_t j = 0; j < 3; ++j)
         p2[j] = i->second[j].value();
       Time t2 = i->first;
       --i;
       boost::array<double, 3> p1{};
-      for(int j = 0; j < 3; ++j)
+      for(std::size_t j = 0; j < 3; ++j)
         p1[j] = i->second[j].value();
       Time t1 = i->first;
       double tspace = (Tm - t1) / (t2 - t1);
-      for(int j = 0; j < 3; ++j)
+      for(std::size_t j = 0; j < 3; ++j)
         pcorr[j] = p1[j] + (p2[j] - p1[j]) * tspace;
     }
   }
@@ -393,7 +393,8 @@ void OrbitOffsetCorrection::print(std::ostream& Os) const
   const static int sv_num_width = 17;
   for(int i = 0; i < parm.rows(); ++i)
     Os << "     " << std::setprecision(sv_num_width - 7)
-       << std::setw(sv_num_width) << parm(i) << "  " << pname[i] << "\n";
+       << std::setw(sv_num_width) << parm(i) << "  "
+       << pname[static_cast<std::size_t>(i)] << "\n";
 }
 
 //-----------------------------------------------------------------------

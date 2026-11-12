@@ -27,17 +27,17 @@ public:
   const RasterImage& raster_image(int band) const override
   {
     range_check(band, 0, number_band());
-    return *(raster_image_[band]);
+    return *(raster_image_[static_cast<std::size_t>(band)]);
   }
   RasterImage& raster_image(int band) override
   {
     range_check(band, 0, number_band());
-    return *(raster_image_[band]);
+    return *(raster_image_[static_cast<std::size_t>(band)]);
   }
   boost::shared_ptr<RasterImage> raster_image_ptr(int band) const override
   {
     range_check(band, 0, number_band());
-    return raster_image_[band];
+    return raster_image_[static_cast<std::size_t>(band)];
   }
   void print(std::ostream& Os) const override
   {

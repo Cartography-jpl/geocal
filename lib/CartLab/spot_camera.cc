@@ -37,7 +37,8 @@ SpotCamera::SpotCamera(const std::vector<double>& Psi_x,
   if(psi_x_.size() != psi_y_.size())
     throw Exception("psi_x and psi_y need to be the same size");
   for(int i = 1; i < number_sample(0); ++i)
-    if(psi_y_[i] <= psi_y_[i - 1])
+    if(psi_y_[static_cast<std::size_t>(i)] <=
+       psi_y_[static_cast<std::size_t>(i - 1)])
       throw Exception("psi_y must be strictly increasing");
 }
 
@@ -67,21 +68,28 @@ FrameCoordinate SpotCamera::frame_coordinate(const ScLookVector& Sl,
   if(yang < psi_y_[0]) {
     fres.sample = (yang - psi_y_[0]) / psi_delta;
     fres.line = (xang - (psi_x_[0] + psi_xdelta * fres.sample)) / psi_delta;
-  } else if(yang >= psi_y_[number_sample(Band) - 1]) {
-    fres.sample = number_sample(Band) - 1 +
-                  (yang - psi_y_[number_sample(Band) - 1]) / psi_delta;
+  } else if(yang >= psi_y_[static_cast<std::size_t>(number_sample(Band) - 1)]) {
+    fres.sample =
+        number_sample(Band) - 1 +
+        (yang - psi_y_[static_cast<std::size_t>(number_sample(Band) - 1)]) /
+            psi_delta;
     fres.line =
-        (xang - (psi_x_[number_sample(Band) - 1] +
+        (xang - (psi_x_[static_cast<std::size_t>(number_sample(Band) - 1)] +
                  psi_xdelta * (fres.sample - (number_sample(Band) - 1)))) /
         psi_delta;
   } else {
     int i = static_cast<int>(std::ranges::upper_bound(psi_y_, yang) -
                              psi_y_.begin()) -
             1;
-    fres.sample = (yang - psi_y_[i]) / (psi_y_[i + 1] - psi_y_[i]) + i;
-    fres.line =
-        (xang - (psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (fres.sample - i))) /
-        psi_delta;
+    fres.sample = (yang - psi_y_[static_cast<std::size_t>(i)]) /
+                      (psi_y_[static_cast<std::size_t>(i) + 1] -
+                       psi_y_[static_cast<std::size_t>(i)]) +
+                  i;
+    fres.line = (xang - (psi_x_[static_cast<std::size_t>(i)] +
+                         (psi_x_[static_cast<std::size_t>(i) + 1] -
+                          psi_x_[static_cast<std::size_t>(i)]) *
+                             (fres.sample - i))) /
+                psi_delta;
   }
   return fres;
 }
@@ -101,21 +109,28 @@ FrameCoordinateWithDerivative SpotCamera::frame_coordinate_with_derivative(
   if(yang < psi_y_[0]) {
     fres.sample = (yang - psi_y_[0]) / psi_delta;
     fres.line = (xang - (psi_x_[0] + psi_xdelta * fres.sample)) / psi_delta;
-  } else if(yang >= psi_y_[number_sample(Band) - 1]) {
-    fres.sample = number_sample(Band) - 1 +
-                  (yang - psi_y_[number_sample(Band) - 1]) / psi_delta;
+  } else if(yang >= psi_y_[static_cast<std::size_t>(number_sample(Band) - 1)]) {
+    fres.sample =
+        number_sample(Band) - 1 +
+        (yang - psi_y_[static_cast<std::size_t>(number_sample(Band) - 1)]) /
+            psi_delta;
     fres.line =
-        (xang - (psi_x_[number_sample(Band) - 1] +
+        (xang - (psi_x_[static_cast<std::size_t>(number_sample(Band) - 1)] +
                  psi_xdelta * (fres.sample - (number_sample(Band) - 1)))) /
         psi_delta;
   } else {
     int i = static_cast<int>(std::ranges::upper_bound(psi_y_, yang) -
                              psi_y_.begin()) -
             1;
-    fres.sample = (yang - psi_y_[i]) / (psi_y_[i + 1] - psi_y_[i]) + i;
-    fres.line =
-        (xang - (psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (fres.sample - i))) /
-        psi_delta;
+    fres.sample = (yang - psi_y_[static_cast<std::size_t>(i)]) /
+                      (psi_y_[static_cast<std::size_t>(i) + 1] -
+                       psi_y_[static_cast<std::size_t>(i)]) +
+                  i;
+    fres.line = (xang - (psi_x_[static_cast<std::size_t>(i)] +
+                         (psi_x_[static_cast<std::size_t>(i) + 1] -
+                          psi_x_[static_cast<std::size_t>(i)]) *
+                             (fres.sample - i))) /
+                psi_delta;
   }
   return fres;
 }
@@ -140,14 +155,20 @@ ScLookVector SpotCamera::sc_look_vector(const FrameCoordinate& F,
     yang = psi_y_[0] + psi_delta * F.sample;
     xang = psi_x_[0] + psi_xdelta * F.sample;
   } else if(F.sample >= number_sample(Band) - 1) {
-    yang = psi_y_[number_sample(Band) - 1] +
+    yang = psi_y_[static_cast<std::size_t>(number_sample(Band) - 1)] +
            psi_delta * (F.sample - (number_sample(Band) - 1));
-    xang = psi_x_[number_sample(Band) - 1] +
+    xang = psi_x_[static_cast<std::size_t>(number_sample(Band) - 1)] +
            psi_xdelta * (F.sample - (number_sample(Band) - 1));
   } else {
     int i = static_cast<int>(floor(F.sample));
-    yang = psi_y_[i] + (psi_y_[i + 1] - psi_y_[i]) * (F.sample - i);
-    xang = psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (F.sample - i);
+    yang = psi_y_[static_cast<std::size_t>(i)] +
+           (psi_y_[static_cast<std::size_t>(i) + 1] -
+            psi_y_[static_cast<std::size_t>(i)]) *
+               (F.sample - i);
+    xang = psi_x_[static_cast<std::size_t>(i)] +
+           (psi_x_[static_cast<std::size_t>(i) + 1] -
+            psi_x_[static_cast<std::size_t>(i)]) *
+               (F.sample - i);
   }
   xang += psi_delta * F.line;
   return ScLookVector(-tan(yang), tan(xang), -1);
@@ -165,14 +186,20 @@ ScLookVectorWithDerivative SpotCamera::sc_look_vector_with_derivative(
     yang = psi_y_[0] + psi_delta * F.sample;
     xang = psi_x_[0] + psi_xdelta * F.sample;
   } else if(F.sample >= number_sample(Band) - 1) {
-    yang = psi_y_[number_sample(Band) - 1] +
+    yang = psi_y_[static_cast<std::size_t>(number_sample(Band) - 1)] +
            psi_delta * (F.sample - (number_sample(Band) - 1));
-    xang = psi_x_[number_sample(Band) - 1] +
+    xang = psi_x_[static_cast<std::size_t>(number_sample(Band) - 1)] +
            psi_xdelta * (F.sample - (number_sample(Band) - 1));
   } else {
     int i = static_cast<int>(floor(F.sample.value()));
-    yang = psi_y_[i] + (psi_y_[i + 1] - psi_y_[i]) * (F.sample - i);
-    xang = psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (F.sample - i);
+    yang = psi_y_[static_cast<std::size_t>(i)] +
+           (psi_y_[static_cast<std::size_t>(i) + 1] -
+            psi_y_[static_cast<std::size_t>(i)]) *
+               (F.sample - i);
+    xang = psi_x_[static_cast<std::size_t>(i)] +
+           (psi_x_[static_cast<std::size_t>(i) + 1] -
+            psi_x_[static_cast<std::size_t>(i)]) *
+               (F.sample - i);
   }
   xang += psi_delta * F.line;
   AutoDerivative<double> t(-1);

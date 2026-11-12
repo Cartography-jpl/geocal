@@ -455,13 +455,13 @@ public:
   const boost::shared_ptr<RasterImage>& operator()(int I) const
   {
     range_check(I, 0, size());
-    return img_[I];
+    return img_[static_cast<std::size_t>(I)];
   }
 
   boost::shared_ptr<RasterImage>& operator()(int I)
   {
     range_check(I, 0, size());
-    return img_[I];
+    return img_[static_cast<std::size_t>(I)];
   }
 
   void print(std::ostream& Os) const

@@ -127,18 +127,18 @@ void RsmLowOrderPolynomial::fit_data(const std::vector<double>& Line,
   Array<double, 1> ln(X.size());
   Array<double, 1> smp(X.size());
   for(int i = 0; i < static_cast<int>(X.size()); ++i) {
-    ln(i) = Line[i];
-    smp(i) = Sample[i];
+    ln(i) = Line[static_cast<std::size_t>(i)];
+    smp(i) = Sample[static_cast<std::size_t>(i)];
     j(i, 0) = 1;
-    j(i, 1) = X[i];
-    j(i, 2) = Y[i];
-    j(i, 3) = Z[i];
-    j(i, 4) = X[i] * X[i];
-    j(i, 5) = X[i] * Y[i];
-    j(i, 6) = X[i] * Z[i];
-    j(i, 7) = Y[i] * Y[i];
-    j(i, 8) = Y[i] * Z[i];
-    j(i, 9) = Z[i] * Z[i];
+    j(i, 1) = X[static_cast<std::size_t>(i)];
+    j(i, 2) = Y[static_cast<std::size_t>(i)];
+    j(i, 3) = Z[static_cast<std::size_t>(i)];
+    j(i, 4) = X[static_cast<std::size_t>(i)] * X[static_cast<std::size_t>(i)];
+    j(i, 5) = X[static_cast<std::size_t>(i)] * Y[static_cast<std::size_t>(i)];
+    j(i, 6) = X[static_cast<std::size_t>(i)] * Z[static_cast<std::size_t>(i)];
+    j(i, 7) = Y[static_cast<std::size_t>(i)] * Y[static_cast<std::size_t>(i)];
+    j(i, 8) = Y[static_cast<std::size_t>(i)] * Z[static_cast<std::size_t>(i)];
+    j(i, 9) = Z[static_cast<std::size_t>(i)] * Z[static_cast<std::size_t>(i)];
   }
   GslMatrix cov;
   GslVector ln_c;

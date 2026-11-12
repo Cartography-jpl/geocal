@@ -19,7 +19,7 @@ namespace GeoCal {
   less, these binary files can be useful.
 *******************************************************************/
 
-template<class T, int D> class MemoryMapArray {
+template<class T, std::size_t D> class MemoryMapArray {
 public:
   using offset_type = off_t; ///< Offset type.
   enum Mode {
@@ -67,7 +67,10 @@ public:
     // If we are creating file, then fill file.
     //-----------------------------------------------------------------------
     if(M == CREATE) {
-      lseek(fd_, data().num_elements() * sizeof(T) + Offset - 1, SEEK_SET);
+      lseek(fd_,
+            static_cast<off_t>(data().num_elements() * sizeof(T) +
+                               static_cast<std::size_t>(Offset) - 1),
+            SEEK_SET);
       char zero = 0;
       if(write(fd_, &zero, 1) != 1)
         throw Exception("Trouble creating file");
@@ -78,7 +81,7 @@ public:
       //-----------------------------------------------------------------------
 
       off_t file_size = lseek(fd_, 0, SEEK_END);
-      if(data().num_elements() * sizeof(T) + Offset >
+      if(data().num_elements() * sizeof(T) + static_cast<std::size_t>(Offset) >
          static_cast<size_t>(file_size)) {
         Exception e("File to too small to fit requested size\n");
         e << "  File:        " << Fname << "\n"
@@ -97,7 +100,9 @@ public:
     int prot = PROT_READ;
     if(M == UPDATE || M == CREATE)
       prot |= PROT_WRITE;
-    data_void_ = mmap(nullptr, sizeof(T) * data().num_elements() + offset_,
+    data_void_ = mmap(nullptr,
+                      sizeof(T) * data().num_elements() +
+                          static_cast<std::size_t>(offset_),
                       prot, MAP_SHARED, fd_, 0);
     if(data_void_ == MAP_FAILED) {
       Exception e("Mmap call failed.");
@@ -117,7 +122,8 @@ public:
 
   virtual ~MemoryMapArray()
   {
-    munmap(data_void_, data().num_elements() * sizeof(T) + offset_);
+    munmap(data_void_, data().num_elements() * sizeof(T) +
+                           static_cast<std::size_t>(offset_));
     close(fd_);
   }
 
@@ -127,8 +133,10 @@ public:
 
   void flush() const
   {
-    int status =
-        msync(data_void_, data_->num_elements() * sizeof(T) + offset_, MS_SYNC);
+    int status = msync(data_void_,
+                       data_->num_elements() * sizeof(T) +
+                           static_cast<std::size_t>(offset_),
+                       MS_SYNC);
     if(status)
       throw Exception("Msync call failed");
   }

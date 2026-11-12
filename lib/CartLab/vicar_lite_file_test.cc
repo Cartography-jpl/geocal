@@ -309,7 +309,7 @@ void append_pixel(std::string& out, const std::string& fmt, bool high, double v)
   // buf is in host order. Reverse if file order differs from host.
   if(high != host_is_big_endian())
     std::reverse(buf, buf + n);
-  out.append(buf, n);
+  out.append(buf, static_cast<std::size_t>(n));
 }
 
 // Description of a synthetic file.
@@ -345,11 +345,12 @@ struct SynthVicar {
     std::ostringstream hdr;
     hdr << "LBLSIZE=" << lblsize << " ";
     std::string label = hdr.str() + body;
-    label.resize(lblsize, ' ');
+    label.resize(static_cast<std::size_t>(lblsize), ' ');
     std::string data = label;
     bool high = (intfmt == "HIGH");
-    std::string rec_binary(nbb, '\x07');
-    data.append(std::string(static_cast<size_t>(nlb) * recsize, '\x05'));
+    std::string rec_binary(static_cast<std::size_t>(nbb), '\x07');
+    data.append(std::string(
+        static_cast<size_t>(nlb) * static_cast<std::size_t>(recsize), '\x05'));
     auto px = [&](int b, int l, int s) {
       append_pixel(data, fmt, high, synth_value_double(fmt, b, l, s));
     };
@@ -382,9 +383,9 @@ struct SynthVicar {
       l2.resize(600, ' ');
       data += l2;
     }
-    data.resize(data.size() - truncate_bytes);
+    data.resize(data.size() - static_cast<std::size_t>(truncate_bytes));
     std::ofstream out(fname.c_str(), std::ios::binary);
-    out.write(data.data(), data.size());
+    out.write(data.data(), static_cast<std::streamsize>(data.size()));
   }
 };
 
@@ -480,9 +481,10 @@ BOOST_AUTO_TEST_CASE(synthetic_all_types)
             for(int b = 1; b < 3; ++b)
               for(int l = 1; l < 4; ++l)
                 for(int s = 2; s < 6; ++s, ++k) {
-                  BOOST_CHECK_EQUAL(ri[k], static_cast<int>(synth_value_double(
-                                               fmts[ifmt], b, l, s)));
-                  BOOST_CHECK_EQUAL(rd[k],
+                  BOOST_CHECK_EQUAL(ri[static_cast<std::size_t>(k)],
+                                    static_cast<int>(synth_value_double(
+                                        fmts[ifmt], b, l, s)));
+                  BOOST_CHECK_EQUAL(rd[static_cast<std::size_t>(k)],
                                     synth_value_double(fmts[ifmt], b, l, s));
                 }
           }
@@ -1004,10 +1006,14 @@ BOOST_FIXTURE_TEST_CASE(synthetic_rpc, RpcFixture)
     << rpc.latitude_scale << "'  RPC_FIELD12='" << rpc.longitude_scale
     << "'  RPC_FIELD13='" << rpc.height_scale << "'  ";
   for(int i = 1; i <= 20; ++i) {
-    t << "RPC_FIELD14" << i << "='" << rpc.line_numerator[i - 1] << "'  ";
-    t << "RPC_FIELD15" << i << "='" << rpc.line_denominator[i - 1] << "'  ";
-    t << "RPC_FIELD16" << i << "='" << rpc.sample_numerator[i - 1] << "'  ";
-    t << "RPC_FIELD17" << i << "='" << rpc.sample_denominator[i - 1] << "'  ";
+    t << "RPC_FIELD14" << i << "='"
+      << rpc.line_numerator[static_cast<std::size_t>(i - 1)] << "'  ";
+    t << "RPC_FIELD15" << i << "='"
+      << rpc.line_denominator[static_cast<std::size_t>(i - 1)] << "'  ";
+    t << "RPC_FIELD16" << i << "='"
+      << rpc.sample_numerator[static_cast<std::size_t>(i - 1)] << "'  ";
+    t << "RPC_FIELD17" << i << "='"
+      << rpc.sample_denominator[static_cast<std::size_t>(i - 1)] << "'  ";
   }
   t << "TASK='DUMMY'  ";
   SynthVicar sv;
@@ -1028,7 +1034,7 @@ BOOST_FIXTURE_TEST_CASE(synthetic_rpc, RpcFixture)
   BOOST_CHECK_CLOSE(r.latitude_scale, rpc.latitude_scale, 1e-10);
   BOOST_CHECK_CLOSE(r.longitude_scale, rpc.longitude_scale, 1e-10);
   BOOST_CHECK_CLOSE(r.height_scale, rpc.height_scale, 1e-10);
-  for(int i = 0; i < 20; ++i) {
+  for(std::size_t i = 0; i < 20; ++i) {
     BOOST_CHECK_CLOSE(r.line_numerator[i], rpc.line_numerator[i], 1e-10);
     BOOST_CHECK_CLOSE(r.line_denominator[i], rpc.line_denominator[i], 1e-10);
     BOOST_CHECK_CLOSE(r.sample_numerator[i], rpc.sample_numerator[i], 1e-10);

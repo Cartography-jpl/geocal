@@ -9,7 +9,7 @@ BOOST_FIXTURE_TEST_SUITE(geocal_static_sort, GlobalFixture)
 bool is_sorted(const std::vector<double>& d)
 {
   for(int i = 0; i < static_cast<int>(d.size()) - 1; ++i)
-    if(d[i] > d[i + 1])
+    if(d[static_cast<std::size_t>(i)] > d[static_cast<std::size_t>(i) + 1])
       return false;
   return true;
 }
@@ -20,7 +20,7 @@ BOOST_AUTO_TEST_CASE(basic)
   for(int i = 2; i < 31; ++i) {
     //std::cerr << "Checking " << i << "\n";
     std::vector<double> v;
-    v.reserve(i);
+    v.reserve(static_cast<std::size_t>(i));
     for(int j = 0; j < i; ++j)
       v.push_back(j);
     std::shuffle(v.begin(), v.end(), rnd);

@@ -110,7 +110,7 @@ BOOST_AUTO_TEST_CASE(camera_derivative_wrt_look_vector)
             return c
                 ->sc_look_vector_with_derivative(
                     FrameCoordinateWithDerivative(v[0], v[1]), 0)
-                .look_vector[k];
+                .look_vector[static_cast<std::size_t>(k)];
           },
           fc, 1e-5, 1e-4, "look vector wrt frame coordinate");
     // Round trip
@@ -144,7 +144,7 @@ BOOST_AUTO_TEST_CASE(camera_derivative_wrt_parameter)
   auto setp = [&qcam](const ADV& v) {
     blitz::Array<AD, 1> a(3);
     for(int i = 0; i < 3; ++i)
-      a(i) = v[i];
+      a(i) = v[static_cast<std::size_t>(i)];
     qcam->parameter_with_derivative_subset(ArrayAd<double, 1>(a));
   };
   auto fline = [&](const ADV& v) {
@@ -172,7 +172,7 @@ BOOST_AUTO_TEST_CASE(camera_derivative_wrt_parameter)
       return qcam
           ->sc_look_vector_with_derivative(
               FrameCoordinateWithDerivative(FrameCoordinate(0.3, 300.2)), 0)
-          .look_vector[k];
+          .look_vector[static_cast<std::size_t>(k)];
     };
     check_derivative(flv, p, 1e-4, 1e-6, "look vector wrt parameter");
   }

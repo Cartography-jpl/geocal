@@ -16,7 +16,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
       orb.ci_look_vector(t, ScLookVector(0.1, 0.2, 0.3));
   // From the old unit test.
   CartesianInertialLookVector lv_exp(0.766628, -0.6288180, 0.12987982709088683);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(lv.direction()[i], lv_exp.direction()[i], 1e-4);
   lv = orb.ci_look_vector(t + 100, ScLookVector(0.1, 0.2, 0.3));
   BOOST_CHECK_CLOSE(lv.direction()[0], -0.851217, 1e-4);
@@ -46,16 +46,16 @@ BOOST_AUTO_TEST_CASE(geometry)
     // Position is the ground location, velocity zero
     BOOST_CHECK(distance(*od->position_cf(), *p) < 1e-6);
     boost::array<double, 3> vel = od->velocity_cf();
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(vel[i], 1e-12);
     CartesianFixedLookVector lv =
         od->cf_look_vector(ScLookVector(0, 0, 1), false);
     double zenith = (elev0 + dt * rate) * dr;
     double dup = 0, de = 0, dn = 0;
     for(int i = 0; i < 3; ++i) {
-      dup += lv.look_vector[i] * up[i];
-      de += lv.look_vector[i] * east[i];
-      dn += lv.look_vector[i] * north[i];
+      dup += lv.look_vector[static_cast<std::size_t>(i)] * up[i];
+      de += lv.look_vector[static_cast<std::size_t>(i)] * east[i];
+      dn += lv.look_vector[static_cast<std::size_t>(i)] * north[i];
     }
     BOOST_CHECK_CLOSE(dup, cos(zenith), 1e-6);
     // Geodetic up is not exactly along the radial direction, so
@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE(derivative_version)
       od->cf_look_vector(ScLookVector(0.1, 0.2, 0.3));
   CartesianFixedLookVector lv2 =
       od2->cf_look_vector(ScLookVector(0.1, 0.2, 0.3));
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(lv1.look_vector[i], lv2.look_vector[i], 1e-8);
   BOOST_CHECK(distance(*od->position_cf(), *od2->position_cf()) < 1e-6);
   // Orbit lookups work through the Orbit interface too
@@ -108,7 +108,7 @@ BOOST_AUTO_TEST_CASE(serialization)
       serialize_read_string<GroundMspiOrbit>(d);
   CartesianInertialLookVector lv2 =
       orb->ci_look_vector(t, ScLookVector(0.1, 0.2, 0.3));
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(lv.direction()[i], lv2.direction()[i], 1e-4);
 }
 

@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(jacobian)
   const double eps = 1.0;
   for(int i = 0; i < 3; ++i) {
     boost::shared_ptr<CartesianFixed> c2 = cf->convert_to_cf();
-    c2->position[i] += eps;
+    c2->position[static_cast<std::size_t>(i)] += eps;
     ImageCoordinate ic1 = igc.image_coordinate(*c2);
     BOOST_CHECK_SMALL(jac(0, i) - (ic1.line - ic0.line) / eps, 1e-4);
     BOOST_CHECK_SMALL(jac(1, i) - (ic1.sample - ic0.sample) / eps, 1e-4);

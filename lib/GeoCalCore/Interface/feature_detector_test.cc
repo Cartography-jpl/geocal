@@ -83,7 +83,7 @@ BOOST_AUTO_TEST_CASE(interest_point_grid_synthetic)
   BOOST_REQUIRE_EQUAL(g.size(), 6u);
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 3; ++j)
-      BOOST_CHECK_EQUAL(g[i * 3 + j],
+      BOOST_CHECK_EQUAL(g[static_cast<std::size_t>(i * 3 + j)],
                         ImageCoordinate(20 * i + 19, 20 * j + 19));
   // Border excludes the area near the edge. 40 - 2 * 4 = 32 lines, so 16
   // lines per cell starting at line 4; 60 - 2 * 4 = 52 samples, so 17 per

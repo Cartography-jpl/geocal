@@ -26470,7 +26470,7 @@ GEOCAL_WARN_CXXFLAGS=""
 for geocal_flag in -Wall -Wextra -Wpedantic -Wshadow \
     -Wnon-virtual-dtor -Wduplicated-cond -Wduplicated-branches \
     -Wlogical-op -Wcast-qual -Wformat=2 -Wsuggest-override \
-    -Wdeprecated-copy-dtor -Wold-style-cast; do
+    -Wdeprecated-copy-dtor -Wold-style-cast -Wsign-conversion; do
   as_CACHEVAR=`printf "%s\n" "ax_cv_check_cxxflags_-Werror_$geocal_flag" | sed "$as_sed_sh"`
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether the C++ compiler accepts $geocal_flag" >&5
 printf %s "checking whether the C++ compiler accepts $geocal_flag... " >&6; }

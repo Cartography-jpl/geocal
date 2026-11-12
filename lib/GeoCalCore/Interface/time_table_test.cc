@@ -205,7 +205,7 @@ BOOST_AUTO_TEST_CASE(constant_spacing_derivative)
   BOOST_CHECK(check_derivative(fsamp, p, 1e-5, 1e-2, "sample") > 0.5);
   ADV pv;
   for(int i = 0; i < 3; ++i)
-    pv.push_back(AD(p[i], i, 3));
+    pv.push_back(AD(p[static_cast<std::size_t>(i)], i, 3));
   ImageCoordinateWithDerivative icd = tt.image_coordinate_with_derivative(
       tw(t, pv[0]), FrameCoordinateWithDerivative(pv[1], pv[2]));
   BOOST_CHECK_SMALL(icd.line.value() - (40.3 + 0.4), tm_tol);
@@ -253,7 +253,7 @@ BOOST_AUTO_TEST_CASE(framelet_derivative)
   BOOST_CHECK(check_derivative(fline, p, 1e-5, 1e-2, "line") > 1);
   ADV pv;
   for(int i = 0; i < 3; ++i)
-    pv.push_back(AD(p[i], i, 3));
+    pv.push_back(AD(p[static_cast<std::size_t>(i)], i, 3));
   ImageCoordinateWithDerivative icd = tt.image_coordinate_with_derivative(
       tw(t, pv[0]), FrameCoordinateWithDerivative(pv[1], pv[2]));
   BOOST_CHECK_SMALL(icd.line.value() - (403.0 + 3.5), tm_tol * 10);

@@ -222,7 +222,7 @@ BOOST_AUTO_TEST_CASE(conversion_between_frames)
   BOOST_CHECK_SMALL(pout[2] - pin[2], vnorm(pin) * 3e-4);
   // Reverse conversion undoes this
   SpiceHelper::conversion("ITRF93", "J2000", t, pout, pback);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(pback[i] - pin[i], 1e-6);
   // The quaternion version gives the same rotation
   boost::math::quaternion<double> q =
@@ -247,7 +247,7 @@ BOOST_AUTO_TEST_CASE(conversion_between_frames)
   sin_[2] = pin[2];
   sin_[3] = sin_[4] = sin_[5] = 0;
   SpiceHelper::conversion("J2000", "ITRF93", t, sin_, sout);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(sout[i] - pout[i], 1e-6);
   double vxy = sqrt(sout[3] * sout[3] + sout[4] * sout[4]);
   double rxy = sqrt(pout[0] * pout[0] + pout[1] * pout[1]);
@@ -275,12 +275,12 @@ BOOST_AUTO_TEST_CASE(toolkit_coordinate_interface_velocity)
   // Same position as without velocity version
   Eci ci2;
   tk.to_inertial(399, t, pos, ci2);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(ci.position[i] - ci2.position[i], 1e-6);
   // And back again
   Ecr pos2;
   tk.to_fixed(399, t, ci, vci, pos2, vcf2);
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_SMALL(pos2.position[i] - pos.position[i], 1e-5);
     BOOST_CHECK_SMALL(vcf2[i], 1e-8);
   }

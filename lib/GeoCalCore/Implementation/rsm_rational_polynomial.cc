@@ -271,11 +271,13 @@ void RsmRationalPolynomial::fit_data(const std::vector<double>& Line,
   Array<double, 1> ys(Line.size());
   Array<double, 1> zs(Line.size());
   for(int i = 0; i < static_cast<int>(Line.size()); ++i) {
-    xs(i) = (X[i] - x_offset_) / x_scale_;
-    ys(i) = (Y[i] - y_offset_) / y_scale_;
-    zs(i) = (Z[i] - z_offset_) / z_scale_;
-    ln_lhs(i) = (Line[i] - line_offset_) / line_scale_;
-    smp_lhs(i) = (Sample[i] - sample_offset_) / sample_scale_;
+    xs(i) = (X[static_cast<std::size_t>(i)] - x_offset_) / x_scale_;
+    ys(i) = (Y[static_cast<std::size_t>(i)] - y_offset_) / y_scale_;
+    zs(i) = (Z[static_cast<std::size_t>(i)] - z_offset_) / z_scale_;
+    ln_lhs(i) =
+        (Line[static_cast<std::size_t>(i)] - line_offset_) / line_scale_;
+    smp_lhs(i) =
+        (Sample[static_cast<std::size_t>(i)] - sample_offset_) / sample_scale_;
   }
   Array<double, 2> ln_den_jac =
       line_den_.jacobian_fitted_coefficent(xs, ys, zs);
@@ -412,7 +414,7 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
   if(false) {
     std::cerr << "# Line Sample X Y Z\n";
     std::cerr << std::setprecision(20) << "\n";
-    for(int i = 0; i < static_cast<int>(line.size()); ++i)
+    for(std::size_t i = 0; i < line.size(); ++i)
       std::cerr << line[i] << " " << sample[i] << " " << x[i] << " " << y[i]
                 << " " << z[i] << "\n";
   }

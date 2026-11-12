@@ -66,7 +66,7 @@ PiecewiseLinear::PiecewiseLinear(const std::vector<Time>& X,
   if(t_.rows() != x_.rows() - 1)
     throw Exception("T must have number rows = X rows - 1");
   for(int i = 0; i < x_.rows(); ++i)
-    x_(i) = X[i];
+    x_(i) = X[static_cast<std::size_t>(i)];
   parameter_size_ =
       std::count(t_.begin(), t_.end(), static_cast<int>(LINEAR)) + 1;
   blitz::Array<double, 1> y(parameter_size_);

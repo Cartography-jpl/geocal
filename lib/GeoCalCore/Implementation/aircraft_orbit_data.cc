@@ -33,7 +33,7 @@ AircraftOrbitData::AircraftOrbitData(const Time& Tm,
   boost::array<double, 3> p1 = Position.convert_to_cf()->position;
   boost::array<double, 3> p2 = Position2.convert_to_cf()->position;
   boost::array<double, 3> vel{};
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     vel[i] = (p2[i] - p1[i]) / (Tm2 - Tm);
   initialize(Tm, Geodetic(Position), vel, Roll, Pitch, Heading, V);
 }

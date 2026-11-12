@@ -30,10 +30,12 @@ private:
       std::size_t c =
           comment_start.empty() ? std::string::npos : s.find(comment_start, p);
       if(c == std::string::npos) {
-        Dest.insert(Dest.end(), s.begin() + p, s.end());
+        Dest.insert(Dest.end(), s.begin() + static_cast<std::ptrdiff_t>(p),
+                    s.end());
         break;
       }
-      Dest.insert(Dest.end(), s.begin() + p, s.begin() + c);
+      Dest.insert(Dest.end(), s.begin() + static_cast<std::ptrdiff_t>(p),
+                  s.begin() + static_cast<std::ptrdiff_t>(c));
       p = s.find_first_of("\n\r\f", c);
       if(p == std::string::npos)
         break;

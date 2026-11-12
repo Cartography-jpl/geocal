@@ -40,7 +40,7 @@ public:
   {
     blitz::Array<double, 1> res(3);
     for(int i = 0; i < 3; ++i)
-      res(i) = cf_offset[i];
+      res(i) = cf_offset[static_cast<std::size_t>(i)];
     return res;
   }
   double cf_to_rc[3][3]{};

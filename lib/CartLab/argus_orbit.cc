@@ -379,8 +379,9 @@ void ArgusOrbitData::mosaic(
   BOOST_FOREACH(const boost::shared_ptr<ArgusOrbitData>& odv, Od) {
     std::cerr << "  Processing " << odv->file_name() << "\n";
     try {
-      odv->add_ortho_to_image(m1, m2, m3, *Cam[odv->camera_number() - 1], D,
-                              Border);
+      odv->add_ortho_to_image(
+          m1, m2, m3, *Cam[static_cast<std::size_t>(odv->camera_number() - 1)],
+          D, Border);
     } catch(const NoCoverage& E) {
       std::cerr << "  Skipping file, it has no coverage with MapInfo\n";
     }

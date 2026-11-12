@@ -72,7 +72,7 @@ void IgcArray::print(std::ostream& Os) const
   blitz::Array<double, 1> p = parameter_subset();
   std::vector<std::string> pname = parameter_name_subset();
   for(int i = 0; i < p.rows(); ++i)
-    Os << "    " << pname[i] << ": " << p(i) << "\n";
+    Os << "    " << pname[static_cast<std::size_t>(i)] << ": " << p(i) << "\n";
 }
 
 // See base class for description.
@@ -103,10 +103,12 @@ IgcArray::collinearity_residual_jacobian(int Image_index,
   int nvar = parameter_subset().rows();
   int cstart = 0;
   for(int i = 0; i < Image_index; ++i)
-    cstart += igc_list[i]->parameter_subset().rows();
-  int cend = cstart + igc_list[Image_index]->parameter_subset().rows();
-  Array<double, 2> jac =
-      igc_list[Image_index]->collinearity_residual_jacobian(Gc, Ic_actual);
+    cstart += igc_list[static_cast<std::size_t>(i)]->parameter_subset().rows();
+  int cend = cstart + igc_list[static_cast<std::size_t>(Image_index)]
+                          ->parameter_subset()
+                          .rows();
+  Array<double, 2> jac = igc_list[static_cast<std::size_t>(Image_index)]
+                             ->collinearity_residual_jacobian(Gc, Ic_actual);
   Array<double, 2> jac_res(2, nvar + 3);
   jac_res = 0;
   jac_res(Range::all(), Range(jac_res.cols() - 3, toEnd)) =

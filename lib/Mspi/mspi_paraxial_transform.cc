@@ -49,14 +49,15 @@ MspiParaxialTransform::MspiParaxialTransform(const std::string& File_name)
   }
 
   for(int i = 0; i < static_cast<int>(row_numbers.size()); ++i)
-    row_to_index[row_numbers[i]] = i;
+    row_to_index[row_numbers[static_cast<std::size_t>(i)]] = i;
   a_.resize(static_cast<int>(row_numbers.size()), number_a_parameter);
   b_.resize(a_.shape());
   c_.resize(a_.rows(), number_c_parameter);
   d_.resize(c_.shape());
   Array<double, 1> scratch;
   for(int i = 0; i < a_.rows(); ++i) {
-    std::string lbl = boost::lexical_cast<std::string>(row_numbers[i]);
+    std::string lbl = boost::lexical_cast<std::string>(
+        row_numbers[static_cast<std::size_t>(i)]);
     scratch.reference(config.value<Array<double, 1>>("a" + lbl));
     if(scratch.rows() != a_.cols())
       throw Exception("Coefficient is the wrong size");
@@ -185,7 +186,7 @@ void MspiParaxialTransform::real_to_paraxial(int Row_number, double Real_x,
   if(paraxial_y_mode_ == 1) {
     yfp = 0;
   } else {
-    yfp = Real_y - y0_[index];
+    yfp = Real_y - y0_[static_cast<std::size_t>(index)];
   }
 
   double xfp2 = xfp * xfp;
@@ -220,7 +221,7 @@ void MspiParaxialTransform::real_to_paraxial(
   if(paraxial_y_mode_ == 1) {
     yfp = 0;
   } else {
-    yfp = Real_y - y0_[index];
+    yfp = Real_y - y0_[static_cast<std::size_t>(index)];
   }
 
   AutoDerivative<double> xfp2 = xfp * xfp;

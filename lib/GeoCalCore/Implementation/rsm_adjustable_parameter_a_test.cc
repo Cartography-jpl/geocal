@@ -210,7 +210,8 @@ BOOST_AUTO_TEST_CASE(ground_adjustment_values)
   BOOST_CHECK_EQUAL(cfadj.rows(), 3);
   boost::shared_ptr<CartesianFixed> cfa = gadj->convert_to_cf();
   for(int i = 0; i < 3; ++i)
-    BOOST_CHECK_SMALL(cfadj.value()(i) - cfa->position[i], 1e-5);
+    BOOST_CHECK_SMALL(
+        cfadj.value()(i) - cfa->position[static_cast<std::size_t>(i)], 1e-5);
   // Derivative of the adjusted position wrt translation is the unit
   // vector in local coordinates, so has length 1
   p = 0;

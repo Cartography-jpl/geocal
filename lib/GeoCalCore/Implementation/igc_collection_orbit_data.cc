@@ -24,12 +24,14 @@ boost::shared_ptr<ImageGroundConnection>
 IgcCollectionOrbitData::image_ground_connection(int Image_index) const
 {
   range_check(Image_index, 0, number_image());
-  igc_cache.resize(number_image());
-  if(!igc_cache[Image_index])
-    igc_cache[Image_index].reset(new OrbitDataImageGroundConnection(
-        orb, tm_list[Image_index], cam, dem_, img_list[Image_index],
-        title_list[Image_index]));
-  return igc_cache[Image_index];
+  igc_cache.resize(static_cast<std::size_t>(number_image()));
+  if(!igc_cache[static_cast<std::size_t>(Image_index)])
+    igc_cache[static_cast<std::size_t>(Image_index)].reset(
+        new OrbitDataImageGroundConnection(
+            orb, tm_list[static_cast<std::size_t>(Image_index)], cam, dem_,
+            img_list[static_cast<std::size_t>(Image_index)],
+            title_list[static_cast<std::size_t>(Image_index)]));
+  return igc_cache[static_cast<std::size_t>(Image_index)];
 }
 
 void IgcCollectionOrbitData::print(std::ostream& Os) const
@@ -43,7 +45,7 @@ void IgcCollectionOrbitData::print(std::ostream& Os) const
   blitz::Array<double, 1> p = parameter_subset();
   std::vector<std::string> pname = parameter_name_subset();
   for(int i = 0; i < p.rows(); ++i)
-    Os << "    " << pname[i] << ": " << p(i) << "\n";
+    Os << "    " << pname[static_cast<std::size_t>(i)] << ": " << p(i) << "\n";
 }
 
 boost::shared_ptr<IgcCollection>
@@ -54,9 +56,9 @@ IgcCollectionOrbitData::subset(const std::vector<int>& Index_set) const
   std::vector<std::string> tllist;
   BOOST_FOREACH(int i, Index_set) {
     range_check(i, 0, number_image());
-    ilist.push_back(img_list[i]);
-    tlist.push_back(tm_list[i]);
-    tllist.push_back(title_list[i]);
+    ilist.push_back(img_list[static_cast<std::size_t>(i)]);
+    tlist.push_back(tm_list[static_cast<std::size_t>(i)]);
+    tllist.push_back(title_list[static_cast<std::size_t>(i)]);
   }
   return boost::shared_ptr<IgcCollection>(
       new IgcCollectionOrbitData(ilist, tlist, tllist, orb, cam, dem_));

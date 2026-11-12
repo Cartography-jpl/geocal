@@ -320,21 +320,23 @@ void VicarFile::open_unit()
   // First, get a list of all properties.
   int nprop = 1;
   int ulen = MAX_LABEL_KEY_SIZE + 1;
-  std::vector<char> buf(static_cast<size_t>(ulen) * nprop);
+  std::vector<char> buf(static_cast<size_t>(ulen) *
+                        static_cast<std::size_t>(nprop));
   int npropret;
   status =
       zlpinfo(unit(), &buf[0], &nprop, "NRET", &npropret, "ULEN", ulen, NULL);
   if(status != 1)
     throw VicarException(status, "Call to zlpinfo failed");
   nprop = (npropret > 0 ? npropret : 1);
-  buf.resize(static_cast<size_t>(ulen) * nprop);
+  buf.resize(static_cast<size_t>(ulen) * static_cast<std::size_t>(nprop));
   status = zlpinfo(unit(), &buf[0], &nprop, "ULEN", ulen, NULL);
   if(status != 1)
     throw VicarException(status, "Call to zlpinfo failed");
   std::vector<std::string> prop_list;
-  prop_list.reserve(nprop);
+  prop_list.reserve(static_cast<std::size_t>(nprop));
   for(int i = 0; i < nprop; ++i)
-    prop_list.push_back(std::string(&buf[static_cast<size_t>(i) * ulen]));
+    prop_list.push_back(std::string(
+        &buf[static_cast<size_t>(i) * static_cast<std::size_t>(ulen)]));
   prop_set_.insert(prop_list.begin(), prop_list.end());
   std::string prop = "";
   std::vector<std::string>::const_iterator next_prop = prop_list.begin();
@@ -724,13 +726,13 @@ Rpc VicarFile::rpc() const
   res.height_scale = parse_double(label<string>("RPC_FIELD13", g).c_str());
   for(int i = 1; i <= 20; ++i) {
     std::string is = boost::lexical_cast<std::string>(i);
-    res.line_numerator[i - 1] =
+    res.line_numerator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD14" + is, g).c_str());
-    res.line_denominator[i - 1] =
+    res.line_denominator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD15" + is, g).c_str());
-    res.sample_numerator[i - 1] =
+    res.sample_numerator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD16" + is, g).c_str());
-    res.sample_denominator[i - 1] =
+    res.sample_denominator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD17" + is, g).c_str());
   }
   return res;
@@ -786,10 +788,17 @@ void VicarFile::rpc(const Rpc& V)
   label_set("RPC_FIELD13", to_s1(V.height_scale), "GEOTIFF");
   for(int i = 1; i <= 20; ++i) {
     std::string is = boost::lexical_cast<std::string>(i);
-    label_set("RPC_FIELD14" + is, to_s2(V.line_numerator[i - 1]), "GEOTIFF");
-    label_set("RPC_FIELD15" + is, to_s2(V.line_denominator[i - 1]), "GEOTIFF");
-    label_set("RPC_FIELD16" + is, to_s2(V.sample_numerator[i - 1]), "GEOTIFF");
-    label_set("RPC_FIELD17" + is, to_s2(V.sample_denominator[i - 1]),
+    label_set("RPC_FIELD14" + is,
+              to_s2(V.line_numerator[static_cast<std::size_t>(i - 1)]),
+              "GEOTIFF");
+    label_set("RPC_FIELD15" + is,
+              to_s2(V.line_denominator[static_cast<std::size_t>(i - 1)]),
+              "GEOTIFF");
+    label_set("RPC_FIELD16" + is,
+              to_s2(V.sample_numerator[static_cast<std::size_t>(i - 1)]),
+              "GEOTIFF");
+    label_set("RPC_FIELD17" + is,
+              to_s2(V.sample_denominator[static_cast<std::size_t>(i - 1)]),
               "GEOTIFF");
   }
 

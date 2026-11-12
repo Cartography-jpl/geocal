@@ -307,7 +307,7 @@ public:
   Time time_list(int i) const
   {
     range_check(i, i, size_time_list());
-    return tlist[i];
+    return tlist[static_cast<std::size_t>(i)];
   }
 protected:
   int min_line_{};

@@ -132,7 +132,8 @@ BOOST_AUTO_TEST_CASE(stacking_of_images)
   BOOST_CHECK_EQUAL(mp.number_image(), 6);
   // Image index is the position when the collections are stacked
   for(int i = 0; i < 6; ++i)
-    BOOST_CHECK(mp.image_ground_connection(i) == igcs[i]);
+    BOOST_CHECK(mp.image_ground_connection(i) ==
+                igcs[static_cast<std::size_t>(i)]);
   BOOST_CHECK_THROW(mp.image_ground_connection(6), Exception);
   BOOST_CHECK_THROW(mp.image_ground_connection(-1), Exception);
   // Ground <-> image round trips for each image
@@ -143,7 +144,10 @@ BOOST_AUTO_TEST_CASE(stacking_of_images)
     BOOST_CHECK_SMALL(ic2.line - ic.line, 1e-3);
     BOOST_CHECK_SMALL(ic2.sample - ic.sample, 1e-3);
     // Same as going to the igc directly
-    BOOST_CHECK_SMALL(distance(*gc, *igcs[i]->ground_coordinate(ic)), 1e-6);
+    BOOST_CHECK_SMALL(
+        distance(*gc,
+                 *igcs[static_cast<std::size_t>(i)]->ground_coordinate(ic)),
+        1e-6);
   }
   // The images are different locations on the ground
   BOOST_CHECK(distance(*mp.ground_coordinate(0, ic),
@@ -175,7 +179,9 @@ BOOST_AUTO_TEST_CASE(subset)
   boost::shared_ptr<IgcCollection> sub = mp.subset(idx);
   BOOST_CHECK_EQUAL(sub->number_image(), 4);
   for(int i = 0; i < 4; ++i)
-    BOOST_CHECK(sub->image_ground_connection(i) == igcs[idx[i]]);
+    BOOST_CHECK(
+        sub->image_ground_connection(i) ==
+        igcs[static_cast<std::size_t>(idx[static_cast<std::size_t>(i)])]);
   // Skipping a whole collection
   boost::shared_ptr<IgcCollection> sub2 = mp.subset({3});
   BOOST_CHECK_EQUAL(sub2->number_image(), 1);

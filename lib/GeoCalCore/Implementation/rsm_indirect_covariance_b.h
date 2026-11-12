@@ -156,7 +156,7 @@ public:
   const RsmBSubgroup& subgroup_i(int I) const
   {
     range_check(I, 0, static_cast<int>(subgroup_.size()));
-    return *subgroup_[I];
+    return *subgroup_[static_cast<std::size_t>(I)];
   }
   void add_subgroup(const boost::shared_ptr<RsmBSubgroup>& V)
   {

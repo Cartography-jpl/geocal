@@ -76,7 +76,7 @@ std::string RsmDirectCovarianceA::tre_string() const
     throw Exception(
         "Writing a RSMDCA TRE only supports LocalRcConverter. This is by "
         "definition of how the RSM adjustable parameters work");
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     res += str_check_size(num_format() % gconv->parameter()->cf_offset[i], 21);
   // This is column major order
   for(int j = 0; j < 3; ++j)
@@ -155,7 +155,7 @@ RsmDirectCovarianceA::read_tre_string(const std::string& Tre_in)
   boost::shared_ptr<LocalRcParameter> lp =
       boost::make_shared<LocalRcParameter>();
   lp->cf_prototype = boost::make_shared<Ecr>(0, 0, 0);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     lp->cf_offset[i] = read_size<double>(in, 21);
   // Column major order
   for(int j = 0; j < 3; ++j)
@@ -324,12 +324,13 @@ std::vector<std::string> RsmDirectCovarianceA::parameter_name() const
   const std::vector<std::string>& fp = full_parameter_name();
   std::vector<std::string> res;
   int nparm = num_parameter();
-  res.reserve(nparm);
+  res.reserve(static_cast<std::size_t>(nparm));
   for(int i = 0; i < nparm; ++i)
     res.push_back("");
   for(int i = 0; i < parm_index.rows(); ++i)
     if(parm_index(i) > 0)
-      res[parm_index(i) - 1] = fp[i];
+      res[static_cast<std::size_t>(parm_index(i) - 1)] =
+          fp[static_cast<std::size_t>(i)];
   return res;
 }
 

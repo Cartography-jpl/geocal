@@ -363,7 +363,7 @@ public:
     blitz::TinyVector<int, N + 1> sz;
     sz[0] = 2;
     for(int i = 0; i < N; ++i)
-      sz[i + 1] = Latitude.extent(i);
+      sz[static_cast<unsigned int>(i + 1)] = Latitude.extent(i);
     blitz::Array<double, N + 1> res(sz);
     subarray(0, res) = f1 / f2 * line_scale + line_offset;
     subarray(1, res) = f3 / f4 * sample_scale + sample_offset;

@@ -309,7 +309,7 @@ BOOST_AUTO_TEST_CASE(ibis_file)
     double v[3][4] = {{1, 1, 11, 12}, {5, 10, 21, 22}, {3, 4, 31.5, 32.5}};
     for(int i = 0; i < 3; ++i)
       for(int j = 0; j < 4; ++j)
-        f.column<VicarDouble>(j).data[i] = v[i][j];
+        f.column<VicarDouble>(j).data[static_cast<std::size_t>(i)] = v[i][j];
     f.close();
   }
   MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 19,

@@ -38,9 +38,9 @@ BOOST_AUTO_TEST_CASE(basic)
   double eps = 10;
   ImageCoordinate ic2;
   for(int i = 0; i < 3; ++i) {
-    ecr.position[i] += eps;
+    ecr.position[static_cast<std::size_t>(i)] += eps;
     ic2 = igc.image_coordinate(ecr);
-    ecr.position[i] -= eps;
+    ecr.position[static_cast<std::size_t>(i)] -= eps;
     BOOST_CHECK_CLOSE((ic2.line - ic0.line) / eps, jac(0, i), 1e-1);
     BOOST_CHECK_CLOSE((ic2.sample - ic0.sample) / eps, jac(1, i), 1e-1);
   }
@@ -136,7 +136,7 @@ BOOST_AUTO_TEST_CASE(cf_look_vector)
   igc.cf_look_vector(ic, lv, p);
   CartesianFixedLookVector lv2 =
       od->cf_look_vector(cam->sc_look_vector(FrameCoordinate(1.0, 200), 0));
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(lv.look_vector[i], lv2.look_vector[i], 1e-8);
   BOOST_CHECK(GeoCal::distance(*p, *od->position_cf()) < 1e-6);
   // The ground coordinate is on the ray from p along lv, at height 100: move
@@ -232,9 +232,9 @@ BOOST_AUTO_TEST_CASE(serialize)
   double eps = 10;
   ImageCoordinate ic2;
   for(int i = 0; i < 3; ++i) {
-    ecr.position[i] += eps;
+    ecr.position[static_cast<std::size_t>(i)] += eps;
     ic2 = igcr->image_coordinate(ecr);
-    ecr.position[i] -= eps;
+    ecr.position[static_cast<std::size_t>(i)] -= eps;
     BOOST_CHECK_CLOSE((ic2.line - ic0.line) / eps, jac(0, i), 1e-1);
     BOOST_CHECK_CLOSE((ic2.sample - ic0.sample) / eps, jac(1, i), 1e-1);
   }
@@ -269,9 +269,9 @@ BOOST_AUTO_TEST_CASE(include_refraction)
   double eps = 0.1;
   ImageCoordinate ic2;
   for(int i = 0; i < 3; ++i) {
-    ecr.position[i] += eps;
+    ecr.position[static_cast<std::size_t>(i)] += eps;
     ic2 = igc.image_coordinate(ecr);
-    ecr.position[i] -= eps;
+    ecr.position[static_cast<std::size_t>(i)] -= eps;
     BOOST_CHECK_CLOSE((ic2.line - ic0.line) / eps, jac(0, i), 1e-1);
     BOOST_CHECK_CLOSE((ic2.sample - ic0.sample) / eps, jac(1, i), 1e-1);
   }

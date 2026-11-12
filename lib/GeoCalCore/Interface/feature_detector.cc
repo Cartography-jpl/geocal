@@ -73,7 +73,8 @@ FeatureDetector::ip_grid(const RasterImage& Img, const GroundMask* M, int i,
   std::sort(ip_list.begin(), ip_list.end());
   // NOLINTEND(modernize-use-ranges)
   for(int k = (static_cast<int>(ip_list.size())) - 1; k >= 0; --k) {
-    ImageCoordinate best_point = ip_list[k].image_coordinate;
+    ImageCoordinate best_point =
+        ip_list[static_cast<std::size_t>(k)].image_coordinate;
     best_point.line += sline;
     best_point.sample += ssamp;
     if(!M || !M->mask(*Img.ground_coordinate(best_point)))

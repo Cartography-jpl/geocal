@@ -414,7 +414,7 @@ BOOST_AUTO_TEST_CASE(derivative_variants)
     BOOST_CHECK_EQUAL(icd.line.gradient().rows(), 3);
     // Overload with ground point derivative
     boost::array<AutoDerivative<double>, 3> pd;
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       pd[i] = pt->position[i];
     ImageCoordinateWithDerivative icd2;
     ipi.image_coordinate_with_derivative_extended(*pt, pd, icd2, success);
@@ -448,7 +448,7 @@ BOOST_AUTO_TEST_CASE(derivative_variants)
   boost::shared_ptr<CartesianFixed> pt = ground_point(t0 + 1000 * dt, fc);
   ImageCoordinateWithDerivative icd;
   boost::array<AutoDerivative<double>, 3> pd;
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     pd[i] = pt->position[i];
   ipi.image_coordinate_with_derivative(*pt, icd, success);
   BOOST_CHECK(!success);

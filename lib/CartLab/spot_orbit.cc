@@ -46,9 +46,10 @@ SpotOrbit::SpotOrbit(const std::vector<Time>& Ephemeris_time,
   if(Ypr.shape()[1] != 3)
     throw Exception("Ypr needs to have 3 columns");
   for(int i = 0; i < Ephemeris.shape()[0]; ++i) {
-    if(i > 0 && Ephemeris_time[i] < Ephemeris_time[i - 1])
+    if(i > 0 && Ephemeris_time[static_cast<std::size_t>(i)] <
+                    Ephemeris_time[static_cast<std::size_t>(i - 1)])
       throw Exception("Time needs to be sorted");
-    teph.push_back(Ephemeris_time[i]);
+    teph.push_back(Ephemeris_time[static_cast<std::size_t>(i)]);
     posvel.push_back(Ephemeris(i, blitz::Range::all()).copy());
   }
 
@@ -63,7 +64,7 @@ SpotOrbit::SpotOrbit(const std::vector<Time>& Ephemeris_time,
     double yaw = Ypr(i, 0);
     double pitch = Ypr(i, 1);
     double roll = Ypr(i, 2);
-    sc_to_orb[Attitude_time[i]] =
+    sc_to_orb[Attitude_time[static_cast<std::size_t>(i)]] =
         quat_rot_x(-pitch) * quat_rot_y(-roll) * quat_rot_z(yaw);
   }
   min_tm = std::max(teph.front(), sc_to_orb.begin()->first);

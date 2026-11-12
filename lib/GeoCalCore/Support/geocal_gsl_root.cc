@@ -100,11 +100,11 @@ blitz::Array<double, 1> GeoCal::gsl_root(const VFunctor& F,
                                          const blitz::Array<double, 1>& Initial,
                                          double Residual)
 {
-  GslMultiFsolver w(Initial.extent(0));
+  GslMultiFsolver w(static_cast<std::size_t>(Initial.extent(0)));
   GslVector x(const_cast<Array<double, 1>&>(Initial));
   gsl_multiroot_function gf;
   gf.f = &vfunctor_adapter;
-  gf.n = Initial.extent(0);
+  gf.n = static_cast<std::size_t>(Initial.extent(0));
   gf.params = static_cast<void*>(const_cast<VFunctor*>(&F));
   int status;
   status = gsl_multiroot_fsolver_set(w.fsolver, &gf, x.gsl());
@@ -139,13 +139,13 @@ blitz::Array<double, 1> GeoCal::gsl_root(const VFunctorWithDerivative& F,
                                          const blitz::Array<double, 1>& Initial,
                                          double Residual)
 {
-  GslMultiFdfsolver w(Initial.extent(0));
+  GslMultiFdfsolver w(static_cast<std::size_t>(Initial.extent(0)));
   GslVector x(const_cast<Array<double, 1>&>(Initial));
   gsl_multiroot_function_fdf gf;
   gf.f = &vfunctor_adapter;
   gf.df = &vdffunctor_adapter;
   gf.fdf = &vdffunctor_adapter2;
-  gf.n = Initial.extent(0);
+  gf.n = static_cast<std::size_t>(Initial.extent(0));
   gf.params = static_cast<void*>(const_cast<VFunctorWithDerivative*>(&F));
   int status;
   status = gsl_multiroot_fdfsolver_set(w.fsolver, &gf, x.gsl());

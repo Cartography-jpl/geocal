@@ -110,7 +110,7 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
         FrameCoordinate fc(0.5, 1000.5);
         ScLookVector la = a.sc_look_vector(fc, 0);
         ScLookVector lb = b.sc_look_vector(fc, 0);
-        for(int i = 0; i < 3; ++i)
+        for(std::size_t i = 0; i < 3; ++i)
           BOOST_CHECK_CLOSE(la.look_vector[i], lb.look_vector[i], 1e-8);
       });
   add_object<GenericObjectMap>(
@@ -228,7 +228,7 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
         FrameCoordinate fc(0, 700);
         ScLookVector la = a.sc_look_vector(fc, 0);
         ScLookVector lb = b.sc_look_vector(fc, 0);
-        for(int i = 0; i < 3; ++i)
+        for(std::size_t i = 0; i < 3; ++i)
           BOOST_CHECK_CLOSE(la.look_vector[i], lb.look_vector[i], 1e-8);
       });
   add_object<GroundMspiOrbit>(t, "GroundMspiOrbit", []() {

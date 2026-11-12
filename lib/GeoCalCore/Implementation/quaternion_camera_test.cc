@@ -38,7 +38,7 @@ BOOST_AUTO_TEST_CASE(jac_test)
   if(0)
     for(int i = 0; i < cam.parameter().rows(); ++i)
       std::cerr << i << ": " << cam.parameter()(i) << " "
-                << cam.parameter_name()[i] << "\n";
+                << cam.parameter_name()[static_cast<std::size_t>(i)] << "\n";
   cam.add_identity_gradient();
   FrameCoordinate fc(3375, 3648);
   ScLookVector slv = cam.sc_look_vector(fc, 0);
@@ -63,7 +63,9 @@ BOOST_AUTO_TEST_CASE(jac_test)
     cam.parameter(p);
     ScLookVector slvp = cam.sc_look_vector(fc, 0);
     for(int j = 0; j < 3; ++j)
-      jac_fd(j, i) = (slvp.look_vector[j] - slv.look_vector[j]) / eps(i);
+      jac_fd(j, i) = (slvp.look_vector[static_cast<std::size_t>(j)] -
+                      slv.look_vector[static_cast<std::size_t>(j)]) /
+                     eps(i);
     FrameCoordinate fcp = cam.frame_coordinate(slv, 0);
     jac2_fd(0, i) = (fcp.line - fc.line) / eps(i);
     jac2_fd(1, i) = (fcp.sample - fc.sample) / eps(i);
@@ -278,7 +280,7 @@ BOOST_AUTO_TEST_CASE(frame_conventions_hand_calculation)
     cam.add_identity_gradient();
     ScLookVectorWithDerivative slvd = cam.sc_look_vector_with_derivative(
         FrameCoordinateWithDerivative(fc2.line, fc2.sample), 0);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(slvd.look_vector[i].value() - slv.look_vector[i],
                         1e-12);
     FrameCoordinateWithDerivative fcd =
@@ -304,10 +306,10 @@ BOOST_AUTO_TEST_CASE(rotation_to_spacecraft)
   // Direction of dcs and sc look vectors are related by the rotation
   DcsLookVector dlv = cam.dcs_look_vector(FrameCoordinate(60.5, 100.5), 0);
   ScLookVector slv2 = cam.sc_look_vector(dlv);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(slv2.look_vector[i] - slv.look_vector[i], 1e-12);
   DcsLookVector dlv2 = cam.dcs_look_vector(slv);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(dlv2.look_vector[i] - dlv.look_vector[i], 1e-12);
   // Frame to spacecraft setter changes things
   cam.frame_to_sc(boost::math::quaternion<double>(1, 0, 0, 0));

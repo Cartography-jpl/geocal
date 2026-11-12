@@ -73,5 +73,5 @@ void QuickMosaic::calc(int Lstart, int Sstart) const
       for(int k = 0;
           k < static_cast<int>(img_data.size()) && data(i, j) == fill_value_;
           ++k)
-        data(i, j) = img_data[k](i, j);
+        data(i, j) = img_data[static_cast<std::size_t>(k)](i, j);
 }

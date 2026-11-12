@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE(igc_basic)
   boost::shared_ptr<CartesianFixed> p, p2;
   t.mag->cf_look_vector(ic, lv, p);
   t.igc->cf_look_vector(ic_orig, lv2, p2);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(lv.look_vector[i], lv2.look_vector[i], 1e-8);
   std::ostringstream os;
   os << *t.mag;
@@ -135,8 +135,8 @@ BOOST_AUTO_TEST_CASE(igc_jacobian)
   BOOST_REQUIRE_EQUAL(jac.cols(), 3);
   for(int i = 0; i < 3; ++i) {
     boost::array<double, 3> pp = cf->position, pm = cf->position;
-    pp[i] += 1.0;
-    pm[i] -= 1.0;
+    pp[static_cast<std::size_t>(i)] += 1.0;
+    pm[static_cast<std::size_t>(i)] -= 1.0;
     ImageCoordinate icp = t.mag->image_coordinate(Ecr(pp[0], pp[1], pp[2]));
     ImageCoordinate icm = t.mag->image_coordinate(Ecr(pm[0], pm[1], pm[2]));
     BOOST_CHECK_SMALL(jac(0, i) - (icp.line - icm.line) / 2, 1e-5);

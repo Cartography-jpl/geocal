@@ -161,7 +161,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   FrameCoordinate fc(123.0, 456.0);
   ScLookVector s1 = cam->sc_look_vector(fc, 0);
   ScLookVector s2 = camr->sc_look_vector(fc, 0);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(s1.look_vector[i] - s2.look_vector[i], 1e-10);
 }
 

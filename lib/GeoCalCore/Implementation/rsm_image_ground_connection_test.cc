@@ -35,9 +35,9 @@ BOOST_AUTO_TEST_CASE(basic)
   double eps = 10;
   ImageCoordinate ic2;
   for(int i = 0; i < 3; ++i) {
-    ecr.position[i] += eps;
+    ecr.position[static_cast<std::size_t>(i)] += eps;
     ic2 = ig.image_coordinate(ecr);
-    ecr.position[i] -= eps;
+    ecr.position[static_cast<std::size_t>(i)] -= eps;
     BOOST_CHECK_CLOSE((ic2.line - ic0.line) / eps, jac(0, i), 1e-1);
     BOOST_CHECK_CLOSE((ic2.sample - ic0.sample) / eps, jac(1, i), 1e-1);
   }

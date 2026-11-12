@@ -418,12 +418,12 @@ inline double VicarLiteFile::to_double<double, false>(const char* c) const
 template<>
 inline void VicarLiteFile::from_int<uint8_t, true>(const int& I, char* c) const
 {
-  *c = static_cast<uint8_t>(I);
+  *c = static_cast<char>(static_cast<uint8_t>(I));
 }
 template<>
 inline void VicarLiteFile::from_int<uint8_t, false>(const int& I, char* c) const
 {
-  *c = static_cast<uint8_t>(I);
+  *c = static_cast<char>(static_cast<uint8_t>(I));
 }
 template<>
 inline void VicarLiteFile::from_int<int16_t, true>(const int& I, char* c) const

@@ -97,7 +97,7 @@ int AirMspiL1b1File::row_index_to_row_number(int Row_index) const
 {
   fill_in_row_number();
   range_check(Row_index, 0, static_cast<int>(row_number_.size()));
-  return row_number_[Row_index];
+  return row_number_[static_cast<std::size_t>(Row_index)];
 }
 
 //-----------------------------------------------------------------------
@@ -239,7 +239,8 @@ AirMspiL1b1::AirMspiL1b1(const std::string& Fname,
                          const std::string& Swath_to_use, int Tile_number_line,
                          int Tile_number_sample, unsigned int Number_tile)
   : l1b1_file_(new AirMspiL1b1File(Fname, Swath_to_use, Tile_number_line,
-                                   Tile_number_sample, Number_tile))
+                                   Tile_number_sample,
+                                   static_cast<int>(Number_tile)))
 {
   initialize(l1b1_file_);
 }

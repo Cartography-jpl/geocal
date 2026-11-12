@@ -435,8 +435,8 @@ void SpiceHelper::state_vector(int Body_id, const std::string& Target_name,
            Abcorr.c_str(), body_name(Body_id).c_str(), state, &lt);
   spice_error_check();
   for(int i = 0; i < 3; ++i) {
-    Pos[i] = state[i] * 1000.0;
-    Vel[i] = state[i + 3] * 1000.0;
+    Pos[static_cast<std::size_t>(i)] = state[i] * 1000.0;
+    Vel[static_cast<std::size_t>(i)] = state[i + 3] * 1000.0;
   }
   if(false)
     std::cerr << "Lt: " << lt << "\n";

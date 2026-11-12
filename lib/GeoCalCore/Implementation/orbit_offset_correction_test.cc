@@ -98,20 +98,27 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK(blitz::all(orb->parameter_mask() == pm));
   orb->fit_roll(true);
   for(int i = 0; i < 3; ++i)
-    BOOST_CHECK_CLOSE(orb->position_ci(t + 5)->position[i] -
-                          orb_uncorr->position_ci(t + 5)->position[i],
-                      parm(i), 1e-4);
+    BOOST_CHECK_CLOSE(
+        orb->position_ci(t + 5)->position[static_cast<std::size_t>(i)] -
+            orb_uncorr->position_ci(t + 5)
+                ->position[static_cast<std::size_t>(i)],
+        parm(i), 1e-4);
   TimeWithDerivative td(t + 5);
   for(int i = 0; i < 3; ++i) {
     BOOST_CHECK_CLOSE(
-        orb->position_ci_with_derivative(td)[i].value() -
-            orb_uncorr->position_ci_with_derivative(td)[i].value(),
+        orb->position_ci_with_derivative(td)[static_cast<std::size_t>(i)]
+                .value() -
+            orb_uncorr
+                ->position_ci_with_derivative(td)[static_cast<std::size_t>(i)]
+                .value(),
         parm(i), 1e-4);
     blitz::Array<double, 1> gexp(9);
     gexp = 0;
     gexp(i) = 1;
     BOOST_CHECK_MATRIX_CLOSE_TOL(
-        orb->position_ci_with_derivative(td)[i].gradient(), gexp, 1e-4);
+        orb->position_ci_with_derivative(td)[static_cast<std::size_t>(i)]
+            .gradient(),
+        gexp, 1e-4);
   }
 }
 
@@ -294,7 +301,7 @@ BOOST_AUTO_TEST_CASE(zero_correction_equals_uncorrected)
   OrbitOffsetCorrection oc(ok);
   // No time points at all: no correction.
   BOOST_CHECK_EQUAL(oc.parameter().rows(), 0);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(oc.position_ci(tk)->position[i],
                       ok->position_ci(tk)->position[i], 1e-10);
   // Time points all with zero correction.
@@ -312,7 +319,7 @@ BOOST_AUTO_TEST_CASE(zero_correction_equals_uncorrected)
         boost::dynamic_pointer_cast<QuaternionOrbitData>(
             ok->orbit_data(tk + dt));
     BOOST_REQUIRE(o1 && o2);
-    for(int i = 0; i < 3; ++i) {
+    for(std::size_t i = 0; i < 3; ++i) {
       BOOST_CHECK_SMALL(o1->position_cf()->position[i] -
                             o2->position_cf()->position[i],
                         1e-6);
@@ -349,12 +356,15 @@ BOOST_AUTO_TEST_CASE(position_offset_eci)
     boost::shared_ptr<CartesianInertial> p0 = ok->position_ci(tk + c.dt);
     boost::shared_ptr<CartesianInertial> p1 = oc.position_ci(tk + c.dt);
     for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_SMALL(p1->position[i] - p0->position[i] - c.expect[i], 1e-5);
+      BOOST_CHECK_SMALL(p1->position[static_cast<std::size_t>(i)] -
+                            p0->position[static_cast<std::size_t>(i)] -
+                            c.expect[i],
+                        1e-5);
     // With derivative version agrees.
     TimeWithDerivative td(tk + c.dt);
     boost::array<AutoDerivative<double>, 3> pd =
         oc.position_ci_with_derivative(td);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(pd[i].value() - p1->position[i], 1e-5);
   }
   // Gradient at the midpoint: weights 0.5 on each time point
@@ -366,7 +376,8 @@ BOOST_AUTO_TEST_CASE(position_offset_eci)
     gexp = 0;
     gexp(i) = 0.5;
     gexp(3 + i) = 0.5;
-    BOOST_CHECK_MATRIX_CLOSE_TOL(pd[i].gradient(), gexp, 1e-8);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(pd[static_cast<std::size_t>(i)].gradient(),
+                                 gexp, 1e-8);
   }
   // Position offsets don't change the attitude of the spacecraft in the
   // inertial frame
@@ -463,7 +474,7 @@ BOOST_AUTO_TEST_CASE(local_north_coordinate)
   boost::array<AutoDerivative<double>, 3> pd =
       oc.position_cf_with_derivative(TimeWithDerivative(tm));
   boost::shared_ptr<CartesianFixed> pv = oc.position_cf(tm);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(pd[i].value() - pv->position[i], 1e-4);
 
   // Local north coordinates make no sense if the offset is applied in
@@ -489,19 +500,23 @@ BOOST_AUTO_TEST_CASE(position_offset_cf)
   oc.parameter(parm);
   Time tm = Time::time_pgs(101.0);
   for(int i = 0; i < 3; ++i) {
-    BOOST_CHECK_SMALL(oc.position_cf(tm)->position[i] -
-                          oa->position_cf(tm)->position[i] - 15 * (i + 1),
-                      1e-5);
-    BOOST_CHECK_SMALL(oc.position_cf(t0 - 0.2)->position[i] -
-                          oa->position_cf(t0 - 0.2)->position[i] - 10 * (i + 1),
-                      1e-5);
+    BOOST_CHECK_SMALL(
+        oc.position_cf(tm)->position[static_cast<std::size_t>(i)] -
+            oa->position_cf(tm)->position[static_cast<std::size_t>(i)] -
+            15 * (i + 1),
+        1e-5);
+    BOOST_CHECK_SMALL(
+        oc.position_cf(t0 - 0.2)->position[static_cast<std::size_t>(i)] -
+            oa->position_cf(t0 - 0.2)->position[static_cast<std::size_t>(i)] -
+            10 * (i + 1),
+        1e-5);
     // Position in inertial should also move (by about the same offset)
   }
   {
     boost::shared_ptr<CartesianInertial> c1 = oc.position_ci(tm);
     boost::shared_ptr<CartesianInertial> c2 = oa->position_ci(tm);
     double d2 = 0;
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       d2 += (c1->position[i] - c2->position[i]) *
             (c1->position[i] - c2->position[i]);
     BOOST_CHECK_CLOSE(sqrt(d2), sqrt(15.0 * 15 + 30 * 30 + 45 * 45), 1e-4);
@@ -533,7 +548,7 @@ BOOST_AUTO_TEST_CASE(attitude_offset)
                           Constant::rad_to_arcsecond,
                       ang_expect, 1e-2);
     // Position unchanged
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(o1->position_cf()->position[i] -
                             o2->position_cf()->position[i],
                         1e-6);

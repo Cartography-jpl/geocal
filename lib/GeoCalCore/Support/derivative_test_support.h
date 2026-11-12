@@ -49,24 +49,24 @@ inline double check_derivative(const ScalarAdFunction& F,
 {
   int n = static_cast<int>(X.size());
   std::vector<AutoDerivative<double>> xad;
-  xad.reserve(n);
+  xad.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
-    xad.push_back(AutoDerivative<double>(X[i], i, n));
+    xad.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)], i, n));
   AutoDerivative<double> f = F(xad);
   BOOST_REQUIRE_MESSAGE(f.number_variable() == n || f.number_variable() == 0,
                         Msg << ": gradient has wrong number of variables "
                             << f.number_variable() << " expected " << n);
   std::vector<AutoDerivative<double>> xconst;
-  xconst.reserve(n);
+  xconst.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
-    xconst.push_back(AutoDerivative<double>(X[i]));
+    xconst.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)]));
   double fv = F(xconst).value();
   BOOST_CHECK_MESSAGE(std::abs(f.value() - fv) <= 1e-12 * (1 + std::abs(fv)),
                       Msg << ": value with derivative " << f.value()
                           << " differs from value without " << fv);
-  std::vector<double> fd(n);
+  std::vector<double> fd(static_cast<std::size_t>(n));
   double scale = 0;
-  for(int j = 0; j < n; ++j) {
+  for(std::size_t j = 0; j < static_cast<std::size_t>(n); ++j) {
     double h = Step * std::max(1.0, std::abs(X[j]));
     std::vector<AutoDerivative<double>> xp = xconst, xm = xconst;
     xp[j] = AutoDerivative<double>(X[j] + h);
@@ -76,9 +76,11 @@ inline double check_derivative(const ScalarAdFunction& F,
   }
   for(int j = 0; j < n; ++j) {
     double ad = (f.number_variable() == 0 ? 0.0 : f.gradient()(j));
-    BOOST_CHECK_MESSAGE(std::abs(ad - fd[j]) <= Rel_tol * scale + 1e-10,
+    BOOST_CHECK_MESSAGE(std::abs(ad - fd[static_cast<std::size_t>(j)]) <=
+                            Rel_tol * scale + 1e-10,
                         Msg << ": derivative wrt variable " << j << " is " << ad
-                            << ", finite difference gives " << fd[j]);
+                            << ", finite difference gives "
+                            << fd[static_cast<std::size_t>(j)]);
   }
   return scale;
 }

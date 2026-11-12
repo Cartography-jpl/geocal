@@ -271,13 +271,19 @@ BOOST_AUTO_TEST_CASE(position_at_node_and_print)
   for(int k : {10, 100, 1000}) {
     Time tk = e.min_time() + k * e.time_spacing();
     boost::shared_ptr<CartesianFixed> p = orb->position_cf(tk);
-    BOOST_CHECK_SMALL(p->position[0] - e.ephemeris()[k][0], 1e-2);
-    BOOST_CHECK_SMALL(p->position[1] - e.ephemeris()[k][1], 1e-2);
-    BOOST_CHECK_SMALL(p->position[2] - e.ephemeris()[k][2], 1e-2);
+    BOOST_CHECK_SMALL(
+        p->position[0] - e.ephemeris()[static_cast<std::size_t>(k)][0], 1e-2);
+    BOOST_CHECK_SMALL(
+        p->position[1] - e.ephemeris()[static_cast<std::size_t>(k)][1], 1e-2);
+    BOOST_CHECK_SMALL(
+        p->position[2] - e.ephemeris()[static_cast<std::size_t>(k)][2], 1e-2);
     boost::array<double, 3> v = orb->orbit_data(tk)->velocity_cf();
-    BOOST_CHECK_SMALL(v[0] - e.ephemeris()[k][3], 1e-3);
-    BOOST_CHECK_SMALL(v[1] - e.ephemeris()[k][4], 1e-3);
-    BOOST_CHECK_SMALL(v[2] - e.ephemeris()[k][5], 1e-3);
+    BOOST_CHECK_SMALL(v[0] - e.ephemeris()[static_cast<std::size_t>(k)][3],
+                      1e-3);
+    BOOST_CHECK_SMALL(v[1] - e.ephemeris()[static_cast<std::size_t>(k)][4],
+                      1e-3);
+    BOOST_CHECK_SMALL(v[2] - e.ephemeris()[static_cast<std::size_t>(k)][5],
+                      1e-3);
   }
   // Outside the file's time range is an error
   BOOST_CHECK_THROW(orb->position_cf(e.min_time() - 100), Exception);

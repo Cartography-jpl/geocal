@@ -772,10 +772,10 @@ void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
   std::string sample_num = "";
   std::string sample_den = "";
   for(int i = 0; i < 20; ++i) {
-    line_num += to_s2(R.line_numerator[i]);
-    line_den += to_s2(R.line_denominator[i]);
-    sample_num += to_s2(R.sample_numerator[i]);
-    sample_den += to_s2(R.sample_denominator[i]);
+    line_num += to_s2(R.line_numerator[static_cast<std::size_t>(i)]);
+    line_den += to_s2(R.line_denominator[static_cast<std::size_t>(i)]);
+    sample_num += to_s2(R.sample_numerator[static_cast<std::size_t>(i)]);
+    sample_den += to_s2(R.sample_denominator[static_cast<std::size_t>(i)]);
     if(i != 19) {
       line_num += " ";
       line_den += " ";

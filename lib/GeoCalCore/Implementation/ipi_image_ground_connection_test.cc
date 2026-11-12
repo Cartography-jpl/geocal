@@ -139,7 +139,7 @@ BOOST_AUTO_TEST_CASE(cf_look_vector)
   BOOST_CHECK(GeoCal::distance(*p, *od->position_cf()) < 1e-3);
   CartesianFixedLookVector lv2 =
       od->cf_look_vector(t.cam->sc_look_vector(FrameCoordinate(0, 700), 0));
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(lv.look_vector[i], lv2.look_vector[i], 1e-5);
   // The ground point is where the ray hits the surface.
   boost::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
@@ -167,8 +167,10 @@ BOOST_AUTO_TEST_CASE(cf_look_vector_arr)
   boost::shared_ptr<CartesianFixed> p;
   t.igc->cf_look_vector(ImageCoordinate(lstart, sstart), lv, p);
   for(int k = 0; k < 3; ++k) {
-    BOOST_CHECK_CLOSE(a3(0, 0, 0, 0, 0, 0, k), p->position[k], 1e-8);
-    BOOST_CHECK_CLOSE(a3(0, 0, 0, 0, 0, 1, k), lv.look_vector[k], 1e-6);
+    BOOST_CHECK_CLOSE(a3(0, 0, 0, 0, 0, 0, k),
+                      p->position[static_cast<std::size_t>(k)], 1e-8);
+    BOOST_CHECK_CLOSE(a3(0, 0, 0, 0, 0, 1, k),
+                      lv.look_vector[static_cast<std::size_t>(k)], 1e-6);
   }
 }
 
@@ -288,8 +290,8 @@ BOOST_AUTO_TEST_CASE(jacobians)
   for(int i = 0; i < 3; ++i) {
     boost::array<double, 3> pp = cf->position, pm = cf->position;
     double h = 1.0;
-    pp[i] += h;
-    pm[i] -= h;
+    pp[static_cast<std::size_t>(i)] += h;
+    pm[static_cast<std::size_t>(i)] -= h;
     blitz::Array<double, 1> rp =
         t.igc->collinearity_residual(Ecr(pp[0], pp[1], pp[2]), ic);
     blitz::Array<double, 1> rm =

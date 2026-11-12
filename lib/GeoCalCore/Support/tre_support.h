@@ -48,8 +48,8 @@ inline T read_size(std::istream& In, int size, bool trim_space = false)
   if(In.gcount() != size)
     throw Exception("Not enough characters to read");
   if(!trim_space)
-    return boost::lexical_cast<T>(buf, size);
-  std::string t(buf, size);
+    return boost::lexical_cast<T>(buf, static_cast<std::size_t>(size));
+  std::string t(buf, static_cast<std::size_t>(size));
   boost::algorithm::trim(t);
   return boost::lexical_cast<T>(t);
 }
@@ -65,9 +65,9 @@ read_size<boost::optional<double>>(std::istream& In, int size, bool trim_space)
   for(int i = 0; i < size; ++i)
     if(buf[i] != ' ') {
       if(!trim_space)
-        return boost::lexical_cast<double>(buf, size);
+        return boost::lexical_cast<double>(buf, static_cast<std::size_t>(size));
       else {
-        std::string t(buf, size);
+        std::string t(buf, static_cast<std::size_t>(size));
         boost::algorithm::trim(t);
         return boost::lexical_cast<double>(t);
       }
@@ -86,9 +86,9 @@ read_size<boost::optional<int>>(std::istream& In, int size, bool trim_space)
   for(int i = 0; i < size; ++i)
     if(buf[i] != ' ') {
       if(!trim_space)
-        return boost::lexical_cast<int>(buf, size);
+        return boost::lexical_cast<int>(buf, static_cast<std::size_t>(size));
       else {
-        std::string t(buf, size);
+        std::string t(buf, static_cast<std::size_t>(size));
         boost::algorithm::trim(t);
         return boost::lexical_cast<int>(t);
       }
@@ -107,9 +107,9 @@ inline double read_size_nan(std::istream& In, int size, bool trim_space = false)
   for(int i = 0; i < size; ++i)
     if(buf[i] != ' ') {
       if(!trim_space)
-        return boost::lexical_cast<double>(buf, size);
+        return boost::lexical_cast<double>(buf, static_cast<std::size_t>(size));
       else {
-        std::string t(buf, size);
+        std::string t(buf, static_cast<std::size_t>(size));
         boost::algorithm::trim(t);
         return boost::lexical_cast<double>(t);
       }
@@ -129,9 +129,9 @@ inline int read_size_fill(std::istream& In, int size, int fill_value = -9999,
   for(int i = 0; i < size; ++i)
     if(buf[i] != ' ') {
       if(!trim_space)
-        return boost::lexical_cast<double>(buf, size);
+        return boost::lexical_cast<double>(buf, static_cast<std::size_t>(size));
       else {
-        std::string t(buf, size);
+        std::string t(buf, static_cast<std::size_t>(size));
         boost::algorithm::trim(t);
         return boost::lexical_cast<double>(t);
       }

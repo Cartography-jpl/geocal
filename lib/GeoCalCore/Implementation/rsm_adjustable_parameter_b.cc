@@ -75,7 +75,7 @@ std::string RsmBParameterDesc::rsm_b_parm_tre_string() const
     res += str_check_size(num_format() % normalization_scale_(i), 21);
   for(int i = 0; i < 3; ++i)
     res += str_check_size(num_format() % normalization_offset_(i), 21);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     res += str_check_size(num_format() % gconv->parameter()->cf_offset[i], 21);
   // This is column major order
   for(int j = 0; j < 3; ++j)
@@ -117,7 +117,7 @@ void RsmBParameterDesc::rsm_b_parm_read_tre_string(std::istream& In)
   boost::shared_ptr<LocalRcParameter> lp =
       boost::make_shared<LocalRcParameter>();
   lp->cf_prototype = boost::make_shared<Ecr>(0, 0, 0);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     lp->cf_offset[i] = read_size<double>(In, 21);
   // Column major order
   for(int j = 0; j < 3; ++j)

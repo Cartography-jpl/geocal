@@ -35,14 +35,18 @@ void PhaseCorrelationMatcher::load(Archive& ar,
   fftw_free(afftout);
   fftw_free(bfftin);
   fftw_free(bfftout);
-  afftin = static_cast<std::complex<double>*>(
-      fftw_malloc(sizeof(std::complex<double>) * search * search));
-  afftout = static_cast<std::complex<double>*>(
-      fftw_malloc(sizeof(std::complex<double>) * search * search));
-  bfftin = static_cast<std::complex<double>*>(
-      fftw_malloc(sizeof(std::complex<double>) * search * search));
-  bfftout = static_cast<std::complex<double>*>(
-      fftw_malloc(sizeof(std::complex<double>) * search * search));
+  afftin = static_cast<std::complex<double>*>(fftw_malloc(
+      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
+      static_cast<std::size_t>(search)));
+  afftout = static_cast<std::complex<double>*>(fftw_malloc(
+      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
+      static_cast<std::size_t>(search)));
+  bfftin = static_cast<std::complex<double>*>(fftw_malloc(
+      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
+      static_cast<std::size_t>(search)));
+  bfftout = static_cast<std::complex<double>*>(fftw_malloc(
+      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
+      static_cast<std::size_t>(search)));
 #endif
 }
 
@@ -67,14 +71,18 @@ PhaseCorrelationMatcher::PhaseCorrelationMatcher(int Template_size,
   if(Template_size % 2 != 0 || Search_size % 2 != 0)
     throw Exception("Template and search size need to be even");
 #ifdef HAVE_FFTW
-  afftin = static_cast<std::complex<double>*>(
-      fftw_malloc(sizeof(std::complex<double>) * search * search));
-  afftout = static_cast<std::complex<double>*>(
-      fftw_malloc(sizeof(std::complex<double>) * search * search));
-  bfftin = static_cast<std::complex<double>*>(
-      fftw_malloc(sizeof(std::complex<double>) * search * search));
-  bfftout = static_cast<std::complex<double>*>(
-      fftw_malloc(sizeof(std::complex<double>) * search * search));
+  afftin = static_cast<std::complex<double>*>(fftw_malloc(
+      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
+      static_cast<std::size_t>(search)));
+  afftout = static_cast<std::complex<double>*>(fftw_malloc(
+      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
+      static_cast<std::size_t>(search)));
+  bfftin = static_cast<std::complex<double>*>(fftw_malloc(
+      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
+      static_cast<std::size_t>(search)));
+  bfftout = static_cast<std::complex<double>*>(fftw_malloc(
+      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
+      static_cast<std::size_t>(search)));
 #else
   throw Exception("Require FFTW library to use PhaseCorrelationMatcher");
 #endif
@@ -400,8 +408,10 @@ void PhaseCorrelationMatcher::lsqfit(double* a, double* r, int m, int n,
   double piv, h, sig, tol, beta, alzmax;
 
   // Vectors, so every return path frees them (alznorm used to leak)
-  std::vector<double> buf_v(static_cast<size_t>(2) * n), alznorm_v(n);
-  std::vector<int> ipiv_v(n);
+  std::vector<double> buf_v(static_cast<size_t>(2) *
+                            static_cast<std::size_t>(n)),
+      alznorm_v(static_cast<std::size_t>(n));
+  std::vector<int> ipiv_v(static_cast<std::size_t>(n));
   double* buf = buf_v.data();
   double* alznorm = alznorm_v.data();
   int* ipiv = ipiv_v.data();
@@ -607,7 +617,8 @@ double PhaseCorrelationMatcher::getzvl(const std::vector<double>& a, int n,
   double sum = 0.;
   for(int i = ill; i < ilu; i++)
     for(int j = jsl; j < jsu; j++) {
-      double val = a[i * n + j];
+      double val = a[static_cast<std::size_t>(i) * static_cast<std::size_t>(n) +
+                     static_cast<std::size_t>(j)];
       if(val < 0.5)
         ire++;
       if(i == ill)

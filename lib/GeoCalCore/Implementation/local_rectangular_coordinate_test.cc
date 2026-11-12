@@ -68,7 +68,7 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
   boost::shared_ptr<GroundCoordinate> g1 =
       igc->ground_coordinate_approx_height(ic, 105.0);
   boost::array<double, 3> look{};
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     look[i] =
         g1->convert_to_cf()->position[i] - g0->convert_to_cf()->position[i];
   double lnorm = sqrt(dot3(&look[0], &look[0]));
@@ -80,7 +80,8 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
             dot3(lp.cf_to_rc[i], lp.cf_to_rc[j]) - (i == j ? 1.0 : 0.0), 1e-10);
     // z is along the look direction
     for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_CLOSE(lp.cf_to_rc[2][i], look[i] / lnorm, 1e-6);
+      BOOST_CHECK_CLOSE(lp.cf_to_rc[2][i],
+                        look[static_cast<std::size_t>(i)] / lnorm, 1e-6);
     // x cross y = z
     const double* x = lp.cf_to_rc[0];
     const double* y = lp.cf_to_rc[1];
@@ -132,7 +133,7 @@ BOOST_AUTO_TEST_CASE(coordinate_conversions)
   // To cf and back
   boost::shared_ptr<CartesianFixed> cf = lc.convert_to_cf();
   LocalRectangularCoordinate lc2(lp, *cf);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(lc2.position[i] - lc.position[i], 1e-6);
   // Local coordinate distance is the straight line distance
   BOOST_CHECK_CLOSE(
@@ -140,7 +141,7 @@ BOOST_AUTO_TEST_CASE(coordinate_conversions)
       sqrt(12.0 * 12 + 7 * 7 + 3 * 3), 1e-6);
   // Copy from another with the same parameter
   LocalRectangularCoordinate lc3(lp, lc);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(lc3.position[i] - lc.position[i], 1e-12);
   // Different parameter with the same Gc is converted through cf
   auto lp2 = boost::make_shared<LocalRcParameter>(*igc, 0, 100, 200);

@@ -38,7 +38,7 @@ BOOST_AUTO_TEST_CASE(loop_args_test)
     std::vector<int> res(100, -1);
     auto set_func = [&res](int istart, int iend) {
       for(int i = istart; i < iend; ++i)
-        res[i] = i;
+        res[static_cast<std::size_t>(i)] = i;
     };
     for(int istart = 0; istart < 100; istart += 10) {
       int iend = istart + 10;
@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE(loop_args_test)
     }
     tpool.wait_tasks_finish();
     for(int i = 0; i < 100; ++i)
-      BOOST_CHECK_EQUAL(res[i], i);
+      BOOST_CHECK_EQUAL(res[static_cast<std::size_t>(i)], i);
   }
 }
 
@@ -68,12 +68,12 @@ BOOST_AUTO_TEST_CASE(task_exception)
     BOOST_CHECK(std::string(e.what()).contains("Task failed"));
   }
   std::vector<int> res(10, -1);
-  auto set_func = [&res](int i) { res[i] = i; };
+  auto set_func = [&res](int i) { res[static_cast<std::size_t>(i)] = i; };
   for(int i = 0; i < 10; ++i)
     tpool.add_task(set_func, i);
   tpool.wait_tasks_finish();
   for(int i = 0; i < 10; ++i)
-    BOOST_CHECK_EQUAL(res[i], i);
+    BOOST_CHECK_EQUAL(res[static_cast<std::size_t>(i)], i);
 }
 
 BOOST_AUTO_TEST_CASE(nested_use)
@@ -136,7 +136,7 @@ BOOST_AUTO_TEST_CASE(concurrent_use)
     std::vector<int> res(10, -1);
     parallel_row_blocks(10, 5, [&res](int, int istart, int iend) {
       for(int i = istart; i < iend; ++i)
-        res[i] = i;
+        res[static_cast<std::size_t>(i)] = i;
     });
     other_thread_ok = (res[9] == 9);
   });
@@ -154,14 +154,15 @@ BOOST_AUTO_TEST_CASE(parallel_row_blocks_test)
     tpool.number_thread(nthread);
     for(int ntask : {1, 3, 7, 100, 1000}) {
       std::vector<int> cnt(100, 0);
-      std::vector<int> task_seen(std::min(ntask, 100), 0);
+      std::vector<int> task_seen(static_cast<std::size_t>(std::min(ntask, 100)),
+                                 0);
       parallel_row_blocks(100, ntask,
                           [&cnt, &task_seen](int k, int istart, int iend) {
-                            task_seen[k] += 1;
+                            task_seen[static_cast<std::size_t>(k)] += 1;
                             for(int i = istart; i < iend; ++i)
-                              cnt[i] += 1;
+                              cnt[static_cast<std::size_t>(i)] += 1;
                           });
-      for(int i = 0; i < 100; ++i)
+      for(std::size_t i = 0; i < 100; ++i)
         BOOST_CHECK_EQUAL(cnt[i], 1);
       // Each task index is used once, unless we did this serially
       // in which case we have one call for everything.
@@ -193,7 +194,7 @@ BOOST_AUTO_TEST_CASE(helper_cleanup)
     std::vector<int> res(100, -1);
     parallel_row_blocks(100, 10, [&res](int, int istart, int iend) {
       for(int i = istart; i < iend; ++i)
-        res[i] = i;
+        res[static_cast<std::size_t>(i)] = i;
     });
     other_thread_ok = (res[99] == 99);
   });

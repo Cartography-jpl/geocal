@@ -25,8 +25,8 @@ void GdalDem::load(Archive& ar, [[maybe_unused]] const unsigned int version)
   ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(fname) &
       GEOCAL_NVP_(band_id) & GEOCAL_NVP2("number_tile", ntile) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP(tile_number_sample);
-  initialize(fname, datum_, band_id_, outside_dem_is_error_, ntile,
-             tile_number_line, tile_number_sample);
+  initialize(fname, datum_, band_id_, outside_dem_is_error_,
+             static_cast<int>(ntile), tile_number_line, tile_number_sample);
 }
 
 GEOCAL_SPLIT_IMPLEMENT(GdalDem);

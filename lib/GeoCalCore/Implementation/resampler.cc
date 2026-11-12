@@ -64,15 +64,21 @@ public:
   int number_col() const { return static_cast<int>(scell.size()); }
   void operator()(int I, int J, double& X, double& Y) const
   {
-    X = interp(x, lcell[I], scell[J], lfrac[I], sfrac[J]);
-    Y = interp(y, lcell[I], scell[J], lfrac[I], sfrac[J]);
+    X = interp(x, lcell[static_cast<std::size_t>(I)],
+               scell[static_cast<std::size_t>(J)],
+               lfrac[static_cast<std::size_t>(I)],
+               sfrac[static_cast<std::size_t>(J)]);
+    Y = interp(y, lcell[static_cast<std::size_t>(I)],
+               scell[static_cast<std::size_t>(J)],
+               lfrac[static_cast<std::size_t>(I)],
+               sfrac[static_cast<std::size_t>(J)]);
   }
 private:
   static void setup(int N, int Nsub, std::vector<int>& Cell,
                     std::vector<double>& Frac)
   {
-    Cell.resize(static_cast<size_t>(N) * Nsub);
-    Frac.resize(static_cast<size_t>(N) * Nsub);
+    Cell.resize(static_cast<size_t>(N) * static_cast<std::size_t>(Nsub));
+    Frac.resize(static_cast<size_t>(N) * static_cast<std::size_t>(Nsub));
     for(int k = 0; k < N * Nsub; ++k) {
       double p = (k + 0.5) / Nsub - 0.5;
       // With a single line or sample, we can't interpolate, so we just
@@ -80,8 +86,8 @@ private:
       int c = (N < 2 ? 0
                      : std::min(std::max(static_cast<int>(std::floor(p)), 0),
                                 N - 2));
-      Cell[k] = c;
-      Frac[k] = (N < 2 ? 0.0 : p - c);
+      Cell[static_cast<std::size_t>(k)] = c;
+      Frac[static_cast<std::size_t>(k)] = (N < 2 ? 0.0 : p - c);
     }
   }
   double interp(const blitz::Array<double, 2>& A, int iy, int ix, double ty,
@@ -341,7 +347,7 @@ Resampler::create_from_lat_lon(const blitz::Array<double, 2>& Latitude,
     int k = 0;
     for(int i = 0; i < nline; ++i)
       for(int j = 0; j < nsamp; ++j, ++k) {
-        bool ok = success[k] && !std::isnan(x(i, j));
+        bool ok = success[static_cast<std::size_t>(k)] && !std::isnan(x(i, j));
         x(i, j) = (ok ? xc(i, j) : nan);
         y(i, j) = (ok ? yc(i, j) : nan);
       }
@@ -402,7 +408,7 @@ Resampler::create_from_lat_lon(const blitz::Array<double, 2>& Latitude,
     int lstart, lend, sstart, send;
   };
   std::vector<Range> trange(
-      std::max(std::min(ntask, nrow), 1),
+      static_cast<std::size_t>(std::max(std::min(ntask, nrow), 1)),
       Range{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1});
   parallel_row_blocks(nrow, ntask, [&](int k, int istart, int iend) {
     Range r{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1};
@@ -420,7 +426,7 @@ Resampler::create_from_lat_lon(const blitz::Array<double, 2>& Latitude,
           r.send = std::max(r.send, j);
         }
       }
-    trange[k] = r;
+    trange[static_cast<std::size_t>(k)] = r;
   });
   Range rt{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1};
   for(const auto& r : trange) {
@@ -688,7 +694,9 @@ ResamplerCoordinateCheck::ResamplerCoordinateCheck(int Number_row,
     enabled = false;
     return;
   }
-  std::nth_element(sstep.begin(), sstep.begin() + sstep.size() / 2,
+  std::nth_element(sstep.begin(),
+                   sstep.begin() +
+                       static_cast<std::ptrdiff_t>(sstep.size() / 2),
                    sstep.end());
   max_step2 = sstep[sstep.size() / 2] * Resampler::max_step_ratio() *
               Resampler::max_step_ratio();
@@ -807,7 +815,8 @@ void Resampler::init(int Number_row, int Number_col, F Coor, const MapInfo& Mi,
     bool found = false;
     int minx = 0, miny = 0, maxx = 0, maxy = 0;
   };
-  std::vector<Range> trange(std::max(std::min(ntask, Number_row), 1));
+  std::vector<Range> trange(
+      static_cast<std::size_t>(std::max(std::min(ntask, Number_row), 1)));
   std::vector<ResamplerCoordinateCheck::Problem> tproblem(trange.size());
   // With a coverage MapInfo, missing points are marked with this in
   // the first pass, and changed to -9999 in the second pass. We can't
@@ -818,7 +827,7 @@ void Resampler::init(int Number_row, int Number_col, F Coor, const MapInfo& Mi,
   const int missing_value = (Exactly_match_mi ? -9999 : fill_flag);
   parallel_row_blocks(Number_row, ntask, [&](int k, int istart, int iend) {
     Range r;
-    check.check_rows(istart, iend, Coor, tproblem[k]);
+    check.check_rows(istart, iend, Coor, tproblem[static_cast<std::size_t>(k)]);
     for(int i = istart; i < iend; ++i) {
       for(int j = 0; j < Number_col; ++j) {
         double x, y, xindex, yindex;
@@ -848,7 +857,7 @@ void Resampler::init(int Number_row, int Number_col, F Coor, const MapInfo& Mi,
         r.maxy = std::max(ln, r.maxy);
       }
     }
-    trange[k] = r;
+    trange[static_cast<std::size_t>(k)] = r;
   });
   check.throw_if_problem(tproblem, Coor);
   // Determine min and max xindex and yindex of the points that aren't
@@ -969,13 +978,14 @@ void Resampler::range_in_mi(const blitz::Array<double, 2>& X_coor_interpolated,
     int lstart, lend, sstart, send;
   };
   std::vector<Range> trange(
-      std::max(std::min(ntask, nrow), 1),
+      static_cast<std::size_t>(std::max(std::min(ntask, nrow), 1)),
       Range{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1});
   std::vector<ResamplerCoordinateCheck::Problem> tproblem(trange.size());
   parallel_row_blocks(nrow, ntask, [&](int k, int istart, int iend) {
     Range r{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1};
     if(Check)
-      check.check_rows(istart, iend, coor, tproblem[k]);
+      check.check_rows(istart, iend, coor,
+                       tproblem[static_cast<std::size_t>(k)]);
     for(int i = istart; i < iend; ++i) {
       for(int j = 0; j < ncol; ++j) {
         double x = X_coor_interpolated(i, j);
@@ -997,7 +1007,7 @@ void Resampler::range_in_mi(const blitz::Array<double, 2>& X_coor_interpolated,
         }
       }
     }
-    trange[k] = r;
+    trange[static_cast<std::size_t>(k)] = r;
   });
   if(Check)
     check.throw_if_problem(tproblem, coor);
@@ -1219,7 +1229,7 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
     parallel_row_blocks(
         static_cast<int>(tile.size()), ntask, [&](int, int kstart, int kend) {
           for(int k = kstart; k < kend; ++k) {
-            ResampleTile& t = tile[k];
+            ResampleTile& t = tile[static_cast<std::size_t>(k)];
             int lmin = nline_out, lmax = -1, smin = nsamp_out, smax = -1;
             for(int i = t.istart; i < t.iend; ++i)
               for(int j = t.jstart; j < t.jend; ++j) {
@@ -1280,8 +1290,10 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
   parallel_row_blocks(
       static_cast<int>(tile.size()), ntask, [&](int, int kstart, int kend) {
         for(int k = kstart; k < kend; ++k) {
-          ResampleTile& t = tile[k];
-          t.sum.assign(static_cast<size_t>(t.nline) * t.nsamp, 0.0);
+          ResampleTile& t = tile[static_cast<std::size_t>(k)];
+          t.sum.assign(static_cast<size_t>(t.nline) *
+                           static_cast<std::size_t>(t.nsamp),
+                       0.0);
           t.cnt.assign(t.sum.size(), 0);
           if(Use_smallest_ic)
             t.first.assign(t.sum.size(), std::numeric_limits<long>::max());
@@ -1294,8 +1306,9 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
               if(ln >= 0 && ln < nline_out && smp >= 0 && smp < nsamp_out) {
                 double d = Data(i / nsub, j / nsub);
                 if(d > Fill_value_threshold) {
-                  size_t q = static_cast<size_t>(ln - t.lstart) * t.nsamp +
-                             (smp - t.sstart);
+                  size_t q = static_cast<size_t>(ln - t.lstart) *
+                                 static_cast<std::size_t>(t.nsamp) +
+                             static_cast<std::size_t>((smp - t.sstart));
                   // We go through the tile in order, so the first value
                   // we see has the smallest position in the tile.
                   if(!Use_smallest_ic) {
@@ -1317,7 +1330,8 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
   // the result doesn't depend on how the work is divided up.
   parallel_row_blocks(nline_out, ntask, [&](int, int lstart, int lend) {
     int nl = lend - lstart;
-    std::vector<double> sum(static_cast<size_t>(nl) * nsamp_out, 0.0);
+    std::vector<double> sum(
+        static_cast<size_t>(nl) * static_cast<std::size_t>(nsamp_out), 0.0);
     std::vector<int> cnt(sum.size(), 0);
     std::vector<long> first;
     if(Use_smallest_ic)
@@ -1326,11 +1340,15 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
       int l1 = std::max(lstart, t.lstart);
       int l2 = std::min(lend, t.lstart + t.nline);
       for(int l = l1; l < l2; ++l)
-        for(int s = 0; s < t.nsamp; ++s) {
-          size_t qt = static_cast<size_t>(l - t.lstart) * t.nsamp + s;
+        for(std::size_t s = 0; s < static_cast<std::size_t>(t.nsamp); ++s) {
+          size_t qt = static_cast<size_t>(l - t.lstart) *
+                          static_cast<std::size_t>(t.nsamp) +
+                      s;
           if(t.cnt[qt] == 0)
             continue;
-          size_t q = static_cast<size_t>(l - lstart) * nsamp_out + t.sstart + s;
+          size_t q = static_cast<size_t>(l - lstart) *
+                         static_cast<std::size_t>(nsamp_out) +
+                     static_cast<std::size_t>(t.sstart) + s;
           if(!Use_smallest_ic) {
             sum[q] += t.sum[qt];
             cnt[q] += t.cnt[qt];
@@ -1343,7 +1361,9 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
     }
     for(int l = lstart; l < lend; ++l)
       for(int s = 0; s < nsamp_out; ++s) {
-        size_t q = static_cast<size_t>(l - lstart) * nsamp_out + s;
+        size_t q = static_cast<size_t>(l - lstart) *
+                       static_cast<std::size_t>(nsamp_out) +
+                   static_cast<std::size_t>(s);
         res(l, s) = final_value(sum[q], cnt[q]);
       }
   });

@@ -49,7 +49,7 @@ BOOST_AUTO_TEST_CASE(basic)
   boost::shared_ptr<QuaternionOrbitData> od =
       boost::dynamic_pointer_cast<QuaternionOrbitData>(orb->orbit_data(t));
   boost::array<double, 3> v = od->velocity_cf();
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK(fabs((p2[i] - p1[i]) / tdelta - v[i]) < 1.0);
 }
 

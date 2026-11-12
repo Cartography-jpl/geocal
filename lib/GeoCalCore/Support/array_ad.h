@@ -86,7 +86,8 @@ public:
       is_const = true;
       blitz::TinyVector<int, D + 1> s2;
       for(int i = 0; i < D; ++i)
-        s2(i) = val.shape()(i);
+        s2(static_cast<unsigned int>(i)) =
+            val.shape()(static_cast<unsigned int>(i));
       s2(D) = 1;
       jac.resize(s2);
       jac = 0;
@@ -99,7 +100,8 @@ public:
     ARRAY_AD_DIAGNOSTIC_MSG;
     blitz::TinyVector<int, D + 1> s2;
     for(int i = 0; i < D; ++i)
-      s2(i) = val.shape()(i);
+      s2(static_cast<unsigned int>(i)) =
+          val.shape()(static_cast<unsigned int>(i));
     s2(D) = 1;
     jac.resize(s2);
     jac = 0;
@@ -142,7 +144,7 @@ public:
   {
     blitz::TinyVector<int, D + 1> s2;
     for(int i = 0; i < D; ++i)
-      s2(i) = Shape(i);
+      s2(static_cast<unsigned int>(i)) = Shape(static_cast<unsigned int>(i));
     s2(D) = std::max(nvar, 1);
     jac.resize(s2);
     if(is_const)
@@ -162,7 +164,8 @@ public:
       return;
     blitz::TinyVector<int, D + 1> s2;
     for(int i = 0; i < D; ++i)
-      s2(i) = val.shape()(i);
+      s2(static_cast<unsigned int>(i)) =
+          val.shape()(static_cast<unsigned int>(i));
     s2(D) = std::max(nvar, 1);
     jac.resize(s2);
     jac = 0;
@@ -174,7 +177,7 @@ public:
     is_const = (nvar == 0);
     blitz::TinyVector<int, D + 1> s2;
     for(int i = 0; i < D; ++i)
-      s2(i) = Shape(i);
+      s2(static_cast<unsigned int>(i)) = Shape(static_cast<unsigned int>(i));
     s2(D) = std::max(nvar, 1);
     jac.resize(s2);
     if(is_const)

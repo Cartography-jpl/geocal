@@ -31,8 +31,8 @@ public:
   //-----------------------------------------------------------------------
 
   explicit TiePoint(int Number_image)
-    : id_(1), ic_(Number_image), line_sigma_(Number_image),
-      sample_sigma_(Number_image)
+    : id_(1), ic_(static_cast<std::size_t>(Number_image)),
+      line_sigma_(Number_image), sample_sigma_(Number_image)
   {
     line_sigma_ = 0.1;
     sample_sigma_ = 0.1;
@@ -101,14 +101,14 @@ public:
   boost::shared_ptr<ImageCoordinate> image_coordinate(int Image_index) const
   {
     range_check(Image_index, 0, number_image());
-    return ic_[Image_index];
+    return ic_[static_cast<std::size_t>(Image_index)];
   }
   void image_coordinate(int Image_index,
                         const boost::shared_ptr<ImageCoordinate>& Ic,
                         double Line_sigma = 0.1, double Sample_sigma = 0.1)
   {
     range_check(Image_index, 0, number_image());
-    ic_[Image_index] = Ic;
+    ic_[static_cast<std::size_t>(Image_index)] = Ic;
     line_sigma_(Image_index) = Line_sigma;
     sample_sigma_(Image_index) = Sample_sigma;
   }

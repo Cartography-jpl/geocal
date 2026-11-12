@@ -633,7 +633,7 @@ BOOST_AUTO_TEST_CASE(orbit_des_options)
     boost::shared_ptr<OrbitData> od = orb.orbit_data(t);
     boost::shared_ptr<OrbitData> ok = d.korb.orbit_data(t);
     BOOST_CHECK_SMALL(distance(*od->position_cf(), *ok->position_cf()), 1e-3);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(od->velocity_ci()[i] - ok->velocity_ci()[i], 1e-2);
     // With derivative, same values
     boost::shared_ptr<OrbitData> odd = orb.orbit_data(TimeWithDerivative(t));
@@ -685,11 +685,13 @@ BOOST_AUTO_TEST_CASE(orbit_des_cartesian_fixed_planet)
   BOOST_CHECK_EQUAL(od->position_cf()->naif_code(), 499);
   blitz::Array<double, 1> pv = p->pos_vel(t);
   for(int i = 0; i < 3; ++i)
-    BOOST_CHECK_CLOSE(od->position_cf()->position[i], pv(i), 1e-10);
+    BOOST_CHECK_CLOSE(od->position_cf()->position[static_cast<std::size_t>(i)],
+                      pv(i), 1e-10);
   boost::shared_ptr<OrbitData> odd = orb.orbit_data(TimeWithDerivative(t));
   BOOST_CHECK_EQUAL(odd->position_cf()->naif_code(), 499);
   for(int i = 0; i < 3; ++i)
-    BOOST_CHECK_CLOSE(odd->position_cf()->position[i], pv(i), 1e-10);
+    BOOST_CHECK_CLOSE(odd->position_cf()->position[static_cast<std::size_t>(i)],
+                      pv(i), 1e-10);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -23,7 +23,7 @@ public:
   std::vector<std::string> parameter_name() const override
   {
     std::vector<std::string> res;
-    res.reserve(p_.rows());
+    res.reserve(static_cast<std::size_t>(p_.rows()));
     for(int i = 0; i < p_.rows(); ++i)
       res.push_back("toy " + boost::lexical_cast<std::string>(i));
     return res;

@@ -72,7 +72,7 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
   BOOST_CHECK_EQUAL(qbird.metadata<std::string>("LINE_OFF", "Rpc"), "2881");
   boost::array<double, 20> t =
       qbird.metadata<boost::array<double, 20>>("LINE_NUM_COEFF", "Rpc");
-  for(int i = 0; i < 20; ++i)
+  for(std::size_t i = 0; i < 20; ++i)
     BOOST_CHECK_CLOSE(rpc.line_numerator[i], t[i], 1e-4);
 
   Rpc rpc2 = qbird.rpc();
@@ -86,7 +86,7 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
   BOOST_CHECK_CLOSE(rpc.line_scale, rpc2.line_scale, 1e-4);
   BOOST_CHECK_CLOSE(rpc.sample_offset, rpc2.sample_offset, 1e-4);
   BOOST_CHECK_CLOSE(rpc.sample_scale, rpc2.sample_scale, 1e-4);
-  for(int i = 0; i < 20; ++i) {
+  for(std::size_t i = 0; i < 20; ++i) {
     BOOST_CHECK_CLOSE(rpc.line_denominator[i], rpc2.line_denominator[i], 1e-4);
     BOOST_CHECK_CLOSE(rpc.line_numerator[i], rpc2.line_numerator[i], 1e-4);
     // Special case for rpc2 being zero, there is a small rounding

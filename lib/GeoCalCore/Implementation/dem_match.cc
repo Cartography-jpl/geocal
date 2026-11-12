@@ -147,14 +147,14 @@ blitz::Array<double, 2> DemMatch::process_res() const
   blitz::Array<double, 2> res2(static_cast<int>(res_lat.size()),
                                (include_ic ? 3 + 4 : 3));
   for(int i = 0; i < res2.rows(); ++i) {
-    res2(i, 0) = res_lat[i];
-    res2(i, 1) = res_lon[i];
-    res2(i, 2) = res_h[i];
+    res2(i, 0) = res_lat[static_cast<std::size_t>(i)];
+    res2(i, 1) = res_lon[static_cast<std::size_t>(i)];
+    res2(i, 2) = res_h[static_cast<std::size_t>(i)];
     if(include_ic) {
-      res2(i, 3) = ic1v[i].line;
-      res2(i, 4) = ic1v[i].sample;
-      res2(i, 5) = ic2v[i].line;
-      res2(i, 6) = ic2v[i].sample;
+      res2(i, 3) = ic1v[static_cast<std::size_t>(i)].line;
+      res2(i, 4) = ic1v[static_cast<std::size_t>(i)].sample;
+      res2(i, 5) = ic2v[static_cast<std::size_t>(i)].line;
+      res2(i, 6) = ic2v[static_cast<std::size_t>(i)].sample;
     }
   }
   return res2;

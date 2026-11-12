@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_CASE(basic)
   // Skip test if we don't have HDF5 support
   if(!orb_orig)
     return;
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(orb->position_cf(t)->position[i],
                       orb_orig->position_cf(t - tshift)->position[i], 1e-4);
 }
@@ -50,7 +50,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(false)
     std::cerr << d;
   boost::shared_ptr<Orbit> orbr = serialize_read_string<OrbitTimeShift>(d);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(orbr->position_cf(t)->position[i],
                       orb_orig->position_cf(t - tshift)->position[i], 1e-4);
 }
@@ -90,7 +90,7 @@ BOOST_AUTO_TEST_CASE(shift_equals_evaluating_at_shifted_time)
     // The orbit data is at the shifted time, but otherwise the same as
     // the underlying orbit data
     BOOST_CHECK_SMALL(o1->time() - local_t, 1e-6);
-    for(int i = 0; i < 3; ++i) {
+    for(std::size_t i = 0; i < 3; ++i) {
       BOOST_CHECK_SMALL(o1->position_cf()->position[i] -
                             o2->position_cf()->position[i],
                         1e-6);

@@ -21,7 +21,7 @@ public:
   image_ground_connection(int Image_index) const override
   {
     range_check(Image_index, 0, number_image());
-    return igc_list[Image_index];
+    return igc_list[static_cast<std::size_t>(Image_index)];
   }
   void print(std::ostream& Os) const override;
   boost::shared_ptr<IgcCollection>

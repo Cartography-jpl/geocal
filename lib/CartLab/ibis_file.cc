@@ -135,11 +135,13 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
   ncol = static_cast<int>(Format.size());
 
   // Massage Format to put it into the form expected by IBISFileOpen.
-  std::vector<char> fmt(static_cast<size_t>(IFMT_SIZE) * ncol, '\0');
+  std::vector<char> fmt(
+      static_cast<size_t>(IFMT_SIZE) * static_cast<std::size_t>(ncol), '\0');
   for(int i = 0; i < ncol; ++i) {
-    if(Format[i].size() + 1 > IFMT_SIZE)
+    if(Format[static_cast<std::size_t>(i)].size() + 1 > IFMT_SIZE)
       throw Exception("Format string is too long");
-    std::copy(Format[i].begin(), Format[i].end(),
+    std::copy(Format[static_cast<std::size_t>(i)].begin(),
+              Format[static_cast<std::size_t>(i)].end(),
               fmt.begin() + static_cast<std::ptrdiff_t>(IFMT_SIZE) * i);
   }
 
@@ -301,29 +303,35 @@ void IbisFile::read_metadata()
 
 void IbisFile::create_col()
 {
-  col.resize(number_col());
-  col_type.resize(number_col());
+  col.resize(static_cast<std::size_t>(number_col()));
+  col_type.resize(static_cast<std::size_t>(number_col()));
   for(int i = 0; i < number_col(); ++i) {
-    col_type[i] = read_column_data_type(i);
+    col_type[static_cast<std::size_t>(i)] = read_column_data_type(i);
     int bs = read_column_size(i);
-    switch(col_type[i]) {
+    switch(col_type[static_cast<std::size_t>(i)]) {
     case VICAR_BYTE:
-      col[i].reset(new IbisColumn<VicarByte>(*this, i, bs));
+      col[static_cast<std::size_t>(i)].reset(
+          new IbisColumn<VicarByte>(*this, i, bs));
       break;
     case VICAR_HALF:
-      col[i].reset(new IbisColumn<VicarHalf>(*this, i, bs));
+      col[static_cast<std::size_t>(i)].reset(
+          new IbisColumn<VicarHalf>(*this, i, bs));
       break;
     case VICAR_FULL:
-      col[i].reset(new IbisColumn<VicarFull>(*this, i, bs));
+      col[static_cast<std::size_t>(i)].reset(
+          new IbisColumn<VicarFull>(*this, i, bs));
       break;
     case VICAR_FLOAT:
-      col[i].reset(new IbisColumn<VicarFloat>(*this, i, bs));
+      col[static_cast<std::size_t>(i)].reset(
+          new IbisColumn<VicarFloat>(*this, i, bs));
       break;
     case VICAR_DOUBLE:
-      col[i].reset(new IbisColumn<VicarDouble>(*this, i, bs));
+      col[static_cast<std::size_t>(i)].reset(
+          new IbisColumn<VicarDouble>(*this, i, bs));
       break;
     case VICAR_ASCII:
-      col[i].reset(new IbisColumn<std::string>(*this, i, bs));
+      col[static_cast<std::size_t>(i)].reset(
+          new IbisColumn<std::string>(*this, i, bs));
       break;
     default:
       throw Exception("This shouldn't be able to happen");
@@ -394,11 +402,13 @@ void IbisFile::print(std::ostream& Os) const
 
 template<>
 IbisColumn<std::string>::IbisColumn(IbisFile& F, int Index, int Size_byte)
-  : IbisColumnBase(F, Index, Size_byte), data(F.number_row())
+  : IbisColumnBase(F, Index, Size_byte),
+    data(static_cast<std::size_t>(F.number_row()))
 {
 #ifdef HAVE_VICAR_RTL
   if(F.access() != IbisFile::WRITE) {
-    std::vector<char> d(static_cast<size_t>(f.number_row()) * size_byte(),
+    std::vector<char> d(static_cast<size_t>(f.number_row()) *
+                            static_cast<std::size_t>(size_byte()),
                         '\0');
     int status =
         IBISColumnRead(f.ibis_fh(), d.data(), index + 1, 0, f.number_row());
@@ -406,7 +416,7 @@ IbisColumn<std::string>::IbisColumn(IbisFile& F, int Index, int Size_byte)
       std::string s(d.begin() + static_cast<std::ptrdiff_t>(i) * size_byte(),
                     d.begin() +
                         static_cast<std::ptrdiff_t>(i + 1) * size_byte());
-      data[i] = s.substr(0, s.find_first_of('\0'));
+      data[static_cast<std::size_t>(i)] = s.substr(0, s.find_first_of('\0'));
     }
     if(status != 1)
       throw VicarException(status, "IBISColumnRead call failed");
@@ -423,12 +433,14 @@ template<> void IbisColumn<std::string>::flush()
      (f.access() == IbisFile::UPDATE && update)) {
     if(static_cast<int>(data.size()) != f.number_row())
       throw Exception("data.size() is no longer f.number_row()");
-    std::vector<char> d(static_cast<size_t>(f.number_row()) * size_byte(),
+    std::vector<char> d(static_cast<size_t>(f.number_row()) *
+                            static_cast<std::size_t>(size_byte()),
                         '\0');
     for(int i = 0; i < f.number_row(); ++i) {
       // -1 To allow space for trailing '\0'. I'm not sure if this is
       // required by IBIS or not, but it seems safest to do.
-      std::string trunc = data[i].substr(0, size_byte() - 1);
+      std::string trunc = data[static_cast<std::size_t>(i)].substr(
+          0, static_cast<std::size_t>(size_byte() - 1));
       std::ranges::copy(
           trunc, d.begin() + static_cast<std::ptrdiff_t>(size_byte()) * i);
     }
@@ -494,19 +506,24 @@ void IbisFile::set_column_type(int i, data_type dt)
     throw VicarException(status, "IBISColumnSet call failed");
   switch(dt) {
   case VICAR_BYTE:
-    col[i].reset(new IbisColumn<VicarByte>(*this, i, 1));
+    col[static_cast<std::size_t>(i)].reset(
+        new IbisColumn<VicarByte>(*this, i, 1));
     break;
   case VICAR_HALF:
-    col[i].reset(new IbisColumn<VicarHalf>(*this, i, 2));
+    col[static_cast<std::size_t>(i)].reset(
+        new IbisColumn<VicarHalf>(*this, i, 2));
     break;
   case VICAR_FULL:
-    col[i].reset(new IbisColumn<VicarFull>(*this, i, 4));
+    col[static_cast<std::size_t>(i)].reset(
+        new IbisColumn<VicarFull>(*this, i, 4));
     break;
   case VICAR_FLOAT:
-    col[i].reset(new IbisColumn<VicarFloat>(*this, i, 4));
+    col[static_cast<std::size_t>(i)].reset(
+        new IbisColumn<VicarFloat>(*this, i, 4));
     break;
   case VICAR_DOUBLE:
-    col[i].reset(new IbisColumn<VicarDouble>(*this, i, 8));
+    col[static_cast<std::size_t>(i)].reset(
+        new IbisColumn<VicarDouble>(*this, i, 8));
     break;
   case VICAR_ASCII:
     throw Exception("We don't support changing the type to ASCII");

@@ -24,12 +24,15 @@ boost::shared_ptr<ImageGroundConnection>
 IgcCollectionRollingShutter::image_ground_connection(int Image_index) const
 {
   range_check(Image_index, 0, number_image());
-  igc_cache.resize(number_image());
-  if(!igc_cache[Image_index])
-    igc_cache[Image_index].reset(new IgcRollingShutter(
-        orb, tt_list[Image_index], cam, dem_, img_list[Image_index],
-        IgcRollingShutter::ROLL_LINE_DIRECTION, title_list[Image_index]));
-  return igc_cache[Image_index];
+  igc_cache.resize(static_cast<std::size_t>(number_image()));
+  if(!igc_cache[static_cast<std::size_t>(Image_index)])
+    igc_cache[static_cast<std::size_t>(Image_index)].reset(
+        new IgcRollingShutter(
+            orb, tt_list[static_cast<std::size_t>(Image_index)], cam, dem_,
+            img_list[static_cast<std::size_t>(Image_index)],
+            IgcRollingShutter::ROLL_LINE_DIRECTION,
+            title_list[static_cast<std::size_t>(Image_index)]));
+  return igc_cache[static_cast<std::size_t>(Image_index)];
 }
 
 void IgcCollectionRollingShutter::print(std::ostream& Os) const
@@ -43,7 +46,7 @@ void IgcCollectionRollingShutter::print(std::ostream& Os) const
   blitz::Array<double, 1> p = parameter_subset();
   std::vector<std::string> pname = parameter_name_subset();
   for(int i = 0; i < p.rows(); ++i)
-    Os << "    " << pname[i] << ": " << p(i) << "\n";
+    Os << "    " << pname[static_cast<std::size_t>(i)] << ": " << p(i) << "\n";
 }
 
 boost::shared_ptr<IgcCollection>
@@ -54,9 +57,9 @@ IgcCollectionRollingShutter::subset(const std::vector<int>& Index_set) const
   std::vector<std::string> tllist;
   BOOST_FOREACH(int i, Index_set) {
     range_check(i, 0, number_image());
-    ilist.push_back(img_list[i]);
-    tlist.push_back(tt_list[i]);
-    tllist.push_back(title_list[i]);
+    ilist.push_back(img_list[static_cast<std::size_t>(i)]);
+    tlist.push_back(tt_list[static_cast<std::size_t>(i)]);
+    tllist.push_back(title_list[static_cast<std::size_t>(i)]);
   }
   return boost::shared_ptr<IgcCollection>(
       new IgcCollectionRollingShutter(ilist, tlist, tllist, orb, cam, dem_));

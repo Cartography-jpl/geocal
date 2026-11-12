@@ -36,7 +36,7 @@ void check_orbit(const Orbit& a, const Orbit& b)
   BOOST_CHECK_CLOSE(a.max_time() - t0(), b.max_time() - t0(), 1e-8);
   auto oa = a.orbit_data(t);
   auto ob = b.orbit_data(t);
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_CLOSE(oa->position_ci()->position[i],
                       ob->position_ci()->position[i], 1e-6);
     BOOST_CHECK_CLOSE(oa->velocity_ci()[i], ob->velocity_ci()[i], 1e-6);
@@ -66,7 +66,7 @@ void check_orbit_array(const OrbitArray<PosType, TimeCreator>& a,
   Time t = a.min_time() + 5;
   auto oa = a.orbit_data(t);
   auto ob = b.orbit_data(t);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(oa->position_ci()->position[i],
                       ob->position_ci()->position[i], 1e-6);
 }
@@ -112,14 +112,14 @@ void GeoCal::add_serialize_instances_orbit(SerializeInstanceTable& t)
       t, "EciTod",
       []() { return boost::make_shared<EciTod>(7.0e6, 1.0e5, -2.0e5); },
       [](const EciTod& a, const EciTod& b) {
-        for(int i = 0; i < 3; ++i)
+        for(std::size_t i = 0; i < 3; ++i)
           BOOST_CHECK_CLOSE(a.position[i], b.position[i], 1e-8);
       });
   add_object<EciTodBurl>(
       t, "EciTodBurl",
       []() { return boost::make_shared<EciTodBurl>(7.0e6, 1.0e5, -2.0e5); },
       [](const EciTodBurl& a, const EciTodBurl& b) {
-        for(int i = 0; i < 3; ++i)
+        for(std::size_t i = 0; i < 3; ++i)
           BOOST_CHECK_CLOSE(a.position[i], b.position[i], 1e-8);
       });
   add_object<QuaternionOrbitData>(
@@ -131,7 +131,7 @@ void GeoCal::add_serialize_instances_orbit(SerializeInstanceTable& t)
             t0(), pos, vel, boost::math::quaternion<double>(1, 0, 0, 0));
       },
       [](const QuaternionOrbitData& a, const QuaternionOrbitData& b) {
-        for(int i = 0; i < 3; ++i) {
+        for(std::size_t i = 0; i < 3; ++i) {
           BOOST_CHECK_CLOSE(a.position_cf()->position[i],
                             b.position_cf()->position[i], 1e-8);
           BOOST_CHECK_CLOSE(a.velocity_cf()[i] + 1, b.velocity_cf()[i] + 1,

@@ -103,7 +103,7 @@ YprOrbitData::YprOrbitData(const QuaternionOrbitData& Od,
   for(int i = 0; i < 3; ++i) {
     double angle_deg =
         (i == 0 ? e1 : (i == 1 ? e2 : e3)) * Constant::rad_to_deg;
-    char axis = Euler_order[i];
+    char axis = Euler_order[static_cast<std::size_t>(i)];
     if(axis == 'Z' || axis == 'z' || axis == '3') {
       yaw_ = angle_deg;
     } else if(axis == 'Y' || axis == 'y' || axis == '2') {
@@ -179,7 +179,7 @@ void YprOrbitData::initialize_from_ypr(
   // Map yaw/pitch/roll to euler angles based on order
   double e1, e2, e3;
   for(int i = 0; i < 3; ++i) {
-    char axis = Euler_order[i];
+    char axis = Euler_order[static_cast<std::size_t>(i)];
     double angle_deg;
     if(axis == 'Z' || axis == 'z' || axis == '3') {
       angle_deg = Yaw;
@@ -247,7 +247,7 @@ void YprOrbitData::initialize_from_ypr(
   // Map yaw/pitch/roll to euler angles based on order
   double e1, e2, e3;
   for(int i = 0; i < 3; ++i) {
-    char axis = Euler_order[i];
+    char axis = Euler_order[static_cast<std::size_t>(i)];
     double angle_deg;
     if(axis == 'Z' || axis == 'z' || axis == '3') {
       angle_deg = Yaw;

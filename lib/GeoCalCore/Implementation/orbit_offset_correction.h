@@ -127,7 +127,7 @@ public:
   void update_quaterion(int Ind, const boost::math::quaternion<double>& Q)
   {
     range_check(Ind, 0, static_cast<int>(attitude_time_point().size()));
-    att_corr[attitude_time_point()[Ind]] = Q;
+    att_corr[attitude_time_point()[static_cast<std::size_t>(Ind)]] = Q;
     notify_update();
   }
 

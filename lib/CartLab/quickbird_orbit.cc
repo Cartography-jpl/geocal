@@ -116,8 +116,10 @@ boost::shared_ptr<OrbitData> QuickBirdOrbit::orbit_data(Time T) const
   int i = static_cast<int>(floor((T - eph->min_time()) / eph->time_spacing()));
   double toffset = T - (eph->min_time() + i * eph->time_spacing());
   boost::array<double, 3> p1{}, v1{}, p2{}, v2{}, pres{}, vres{};
-  const boost::array<double, 12>& e1 = eph->ephemeris()[i];
-  const boost::array<double, 12>& e2 = eph->ephemeris()[i + 1];
+  const boost::array<double, 12>& e1 =
+      eph->ephemeris()[static_cast<std::size_t>(i)];
+  const boost::array<double, 12>& e2 =
+      eph->ephemeris()[static_cast<std::size_t>(i) + 1];
   p1[0] = e1[0];
   p1[1] = e1[1];
   p1[2] = e1[2];
@@ -147,8 +149,10 @@ boost::shared_ptr<OrbitData> QuickBirdOrbit::orbit_data(Time T) const
   // (q1, q2, q3, q4). That means when we bring this over to the boost
   // library, we need to reorder this to the 4-tuple (q4, q1, q2, q3).
 
-  const boost::array<double, 14>& a1 = att->attitude()[i];
-  const boost::array<double, 14>& a2 = att->attitude()[i + 1];
+  const boost::array<double, 14>& a1 =
+      att->attitude()[static_cast<std::size_t>(i)];
+  const boost::array<double, 14>& a2 =
+      att->attitude()[static_cast<std::size_t>(i) + 1];
   boost::math::quaternion<double> q1(a1[3], a1[0], a1[1], a1[2]);
   boost::math::quaternion<double> q2(a2[3], a2[0], a2[1], a2[2]);
   boost::math::quaternion<double> sc_to_cf =
@@ -169,8 +173,10 @@ QuickBirdOrbit::orbit_data(const TimeWithDerivative& T) const
   AutoDerivative<double> toffset =
       T - (eph->min_time() + i * eph->time_spacing());
   boost::array<AutoDerivative<double>, 3> p1, v1, p2, v2, pres, vres;
-  const boost::array<double, 12>& e1 = eph->ephemeris()[i];
-  const boost::array<double, 12>& e2 = eph->ephemeris()[i + 1];
+  const boost::array<double, 12>& e1 =
+      eph->ephemeris()[static_cast<std::size_t>(i)];
+  const boost::array<double, 12>& e2 =
+      eph->ephemeris()[static_cast<std::size_t>(i) + 1];
   p1[0] = e1[0];
   p1[1] = e1[1];
   p1[2] = e1[2];
@@ -201,8 +207,10 @@ QuickBirdOrbit::orbit_data(const TimeWithDerivative& T) const
   // (q1, q2, q3, q4). That means when we bring this over to the boost
   // library, we need to reorder this to the 4-tuple (q4, q1, q2, q3).
 
-  const boost::array<double, 14>& a1 = att->attitude()[i];
-  const boost::array<double, 14>& a2 = att->attitude()[i + 1];
+  const boost::array<double, 14>& a1 =
+      att->attitude()[static_cast<std::size_t>(i)];
+  const boost::array<double, 14>& a2 =
+      att->attitude()[static_cast<std::size_t>(i) + 1];
   boost::math::quaternion<AutoDerivative<double>> q1(a1[3], a1[0], a1[1],
                                                      a1[2]);
   boost::math::quaternion<AutoDerivative<double>> q2(a2[3], a2[0], a2[1],

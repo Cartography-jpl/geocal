@@ -83,7 +83,7 @@ template<> inline std::string VicarArgument::arg(const std::string& Keyword)
     throw Exception("Count !=1 ");
   if(tp != "STRING")
     throw Exception("Type '" + tp + "' is not STRING");
-  std::vector<char> buf(maxlen + 1);
+  std::vector<char> buf(static_cast<std::size_t>(maxlen) + 1);
   int status = zvpw(const_cast<char*>(Keyword.c_str()), buf.data(), &count);
   if(status != 1)
     throw Exception("Call to zvp failed");
@@ -122,7 +122,7 @@ inline std::vector<int> VicarArgument::arg(const std::string& Keyword)
   type(Keyword, tp, count);
   if(tp != "INT")
     throw Exception("Type '" + tp + "' is not INT");
-  std::vector<int> res(count);
+  std::vector<int> res(static_cast<std::size_t>(count));
   int status = zvpw(const_cast<char*>(Keyword.c_str()), res.data(), &count);
   if(status != 1)
     throw Exception("Call to zvp failed");
@@ -140,7 +140,7 @@ inline std::vector<double> VicarArgument::arg(const std::string& Keyword)
   type(Keyword, tp, count);
   if(tp != "REAL")
     throw Exception("Type '" + tp + "' is not REAL");
-  std::vector<double> res(count);
+  std::vector<double> res(static_cast<std::size_t>(count));
   int def;
   int status = zvparmdw(const_cast<char*>(Keyword.c_str()), res.data(), &count,
                         &def, 0, 0);
@@ -160,16 +160,18 @@ inline std::vector<std::string> VicarArgument::arg(const std::string& Keyword)
   type(Keyword, tp, count, maxlen);
   if(tp != "STRING")
     throw Exception("Type '" + tp + "' is not STRING");
-  std::vector<char> buf(static_cast<size_t>(maxlen + 1) * count);
+  std::vector<char> buf(static_cast<size_t>(maxlen + 1) *
+                        static_cast<std::size_t>(count));
   int def;
   int status = zvparmw(const_cast<char*>(Keyword.c_str()), buf.data(), &count,
                        &def, 0, maxlen + 1);
   if(status != 1)
     throw Exception("Call to zvparm failed");
   std::vector<std::string> res;
-  res.reserve(count);
+  res.reserve(static_cast<std::size_t>(count));
   for(int i = 0; i < count; ++i)
-    res.push_back(std::string(&buf[static_cast<size_t>(i) * (maxlen + 1)]));
+    res.push_back(std::string(
+        &buf[static_cast<size_t>(i) * static_cast<std::size_t>((maxlen + 1))]));
   return res;
 }
 

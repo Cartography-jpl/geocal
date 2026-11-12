@@ -62,7 +62,7 @@ BOOST_AUTO_TEST_CASE(in_ground_domain_test)
   double zm = (rsm->rsm_base()->min_z() + rsm->rsm_base()->max_z()) / 2;
   BOOST_CHECK(
       rid->in_ground_domain(*cconv->convert_from_coordinate(xm, ym, zm)));
-  for(int i = 0; i < 8; ++i)
+  for(std::size_t i = 0; i < 8; ++i)
     BOOST_CHECK(rid->in_ground_domain(*rid->ground_domain_vertex()[i]));
   // Points just past each face of the box are out.
   double dx = (rsm->rsm_base()->max_x() - rsm->rsm_base()->min_x());
@@ -97,7 +97,7 @@ BOOST_AUTO_TEST_CASE(tre_all_fields)
   BOOST_REQUIRE(r2->ground_reference_point());
   BOOST_CHECK(distance(*r2->ground_reference_point(),
                        *rid->ground_reference_point()) < 1e-3);
-  for(int i = 0; i < 8; ++i)
+  for(std::size_t i = 0; i < 8; ++i)
     BOOST_CHECK(distance(*r2->ground_domain_vertex()[i],
                          *rid->ground_domain_vertex()[i]) < 1e-3);
   BOOST_CHECK(boost::dynamic_pointer_cast<GeodeticRadianConverter>(
@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE(tre_other_converters)
       boost::dynamic_pointer_cast<LocalRcConverter>(
           rid->coordinate_converter());
   BOOST_REQUIRE(lconv2);
-  for(int i = 0; i < 8; ++i)
+  for(std::size_t i = 0; i < 8; ++i)
     BOOST_CHECK(distance(*rid->ground_domain_vertex()[i],
                          *rl.rsm_id()->ground_domain_vertex()[i]) < 1e-3);
   // Setting NAIF code changes the Local coordinate prototype

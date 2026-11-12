@@ -103,7 +103,7 @@ template<class T> void check_camera(const T& a, const T& b)
   FrameCoordinate fc(0.5, 4.5);
   ScLookVector la = a.sc_look_vector(fc, 0);
   ScLookVector lb = b.sc_look_vector(fc, 0);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(la.look_vector[i], lb.look_vector[i], 1e-8);
 }
 
@@ -117,7 +117,7 @@ void check_orbit(const Orbit& a, const Orbit& b)
   Time t = t0() + 100;
   auto oa = a.orbit_data(t);
   auto ob = b.orbit_data(t);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(oa->position_ci()->position[i],
                       ob->position_ci()->position[i], 1e-6);
 }

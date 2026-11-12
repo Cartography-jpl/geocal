@@ -274,7 +274,8 @@ bool LocalRcConverter::is_same(const CoordinateConverter& Conv) const
   if(!t || t->naif_code() != naif_code())
     return false;
   for(int i = 0; i < 3; ++i) {
-    if(fabs(p->cf_offset[i] - t->p->cf_offset[i]) > 1e-6)
+    if(fabs(p->cf_offset[static_cast<std::size_t>(i)] -
+            t->p->cf_offset[static_cast<std::size_t>(i)]) > 1e-6)
       return false;
     for(int j = 0; j < 3; ++j)
       if(fabs(p->cf_to_rc[i][j] - t->p->cf_to_rc[i][j]) > 1e-6)

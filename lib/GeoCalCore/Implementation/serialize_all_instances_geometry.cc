@@ -21,13 +21,13 @@ AutoDerivative<double> ad(double v, double g1, double g2)
 
 template<class T> void check_lv(const T& a, const T& b)
 {
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(a.look_vector[i], b.look_vector[i], 1e-8);
 }
 
 template<class T> void check_lv_ad(const T& a, const T& b)
 {
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_CLOSE(a.look_vector[i].value(), b.look_vector[i].value(), 1e-8);
     BOOST_CHECK_MATRIX_CLOSE(a.look_vector[i].gradient(),
                              b.look_vector[i].gradient());

@@ -233,7 +233,7 @@ BOOST_AUTO_TEST_CASE(kepler_orbit)
   boost::shared_ptr<QuaternionOrbitData> d3 =
       boost::dynamic_pointer_cast<QuaternionOrbitData>(
           o.orbit_data(TimeWithDerivative(t)));
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(d3->position_ci()->position[i] - p1[i], 1e-6);
   std::ostringstream os;
   os << o;

@@ -352,7 +352,7 @@ template<> std::string GeotiffFile::get_key(geokey_t K) const
   int size = GTIFKeyInfo(gtif, K, nullptr, nullptr);
   if(size == 0)
     throw Exception("Error getting geotiff key");
-  std::vector<char> v(size);
+  std::vector<char> v(static_cast<std::size_t>(size));
   if(GTIFKeyGet(gtif, K, &v[0], 0, size) == 0)
     throw Exception("Trouble reading ASCII tag in geotiff file");
   std::string vs(&v[0]);

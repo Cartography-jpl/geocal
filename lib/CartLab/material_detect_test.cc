@@ -71,9 +71,9 @@ void write_material_file(const std::string& fname, const std::vector<int>& cls,
   for(int i = 0; i < static_cast<int>(cls.size()); ++i) {
     f.data<VicarFull>(i, 0) = 1;
     f.data<VicarFull>(i, 1) = 2;
-    f.data<VicarDouble>(i, 2) = cls[i];
-    f.data<VicarDouble>(i, 3) = mean[i];
-    f.data<VicarDouble>(i, 4) = sigma[i];
+    f.data<VicarDouble>(i, 2) = cls[static_cast<std::size_t>(i)];
+    f.data<VicarDouble>(i, 3) = mean[static_cast<std::size_t>(i)];
+    f.data<VicarDouble>(i, 4) = sigma[static_cast<std::size_t>(i)];
   }
 }
 }

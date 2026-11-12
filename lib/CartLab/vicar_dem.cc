@@ -19,7 +19,8 @@ void VicarDem::load(Archive& ar, [[maybe_unused]] const unsigned int version)
   unsigned int ntile;
   int tile_number_line;
   ar& GEOCAL_NVP2("number_tile", ntile) & GEOCAL_NVP(tile_number_line);
-  initialize(tile_number_line, ntile, datum_ptr(), outside_dem_is_error());
+  initialize(tile_number_line, static_cast<int>(ntile), datum_ptr(),
+             outside_dem_is_error());
 }
 
 template<class Archive>

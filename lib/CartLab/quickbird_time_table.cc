@@ -42,14 +42,18 @@ QuickBirdTimeTable::QuickBirdTimeTable(const std::string& Fname) : fname(Fname)
   }
   int lsize = static_cast<int>(larr.size());
   minl = larr[0];
-  maxl = larr[lsize - 1];
+  maxl = larr[static_cast<std::size_t>(lsize - 1)];
   mint = tarr[0];
-  maxt = tarr[lsize - 1];
+  maxt = tarr[static_cast<std::size_t>(lsize - 1)];
   for(int i = 0; i < lsize - 1; ++i) {
-    Interval intv(tarr[i], larr[i],
-                  (tarr[i + 1] - tarr[i]) / (larr[i + 1] - larr[i]));
-    line_to_time[larr[i + 1]] = intv;
-    time_to_line[tarr[i + 1]] = intv;
+    Interval intv(tarr[static_cast<std::size_t>(i)],
+                  larr[static_cast<std::size_t>(i)],
+                  (tarr[static_cast<std::size_t>(i) + 1] -
+                   tarr[static_cast<std::size_t>(i)]) /
+                      (larr[static_cast<std::size_t>(i) + 1] -
+                       larr[static_cast<std::size_t>(i)]));
+    line_to_time[larr[static_cast<std::size_t>(i) + 1]] = intv;
+    time_to_line[tarr[static_cast<std::size_t>(i) + 1]] = intv;
   }
 }
 

@@ -258,7 +258,7 @@ BOOST_AUTO_TEST_CASE(rpc_coefficients_and_print)
 {
   boost::array<double, 20> v{};
   for(int i = 0; i < 20; ++i)
-    v[i] = 0.1 * (i + 1);
+    v[static_cast<std::size_t>(i)] = 0.1 * (i + 1);
   RsmPolynomial p(3, 3, 3);
   p.set_rpc_coeff(v);
   // RPC B ordering: 1 x y z xy xz yz xx yy zz ...

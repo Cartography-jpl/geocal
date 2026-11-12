@@ -48,7 +48,7 @@ public:
     for(std::size_t i = 0; i < D; ++i)
       if(Index[i] < static_cast<index>(data.index_bases()[i]) ||
          Index[i] >=
-             static_cast<index>(data.index_bases()[i] + data.shape()[i]))
+             data.index_bases()[i] + static_cast<index>(data.shape()[i]))
         return false;
     return true;
   }
@@ -63,7 +63,8 @@ public:
     boost::array<boost::multi_array_types::size_type, D> r{};
     boost::array<index, D> r2{};
     for(std::size_t i = 0; i < D; ++i) {
-      r[i] = Max_index[i] - Min_index[i];
+      r[i] = static_cast<boost::multi_array_types::size_type>(Max_index[i] -
+                                                              Min_index[i]);
       r2[i] = 0;
     }
     data.reindex(r2);
@@ -92,7 +93,7 @@ public:
   {
     boost::array<index, D> res{};
     for(std::size_t i = 0; i < D; ++i)
-      res[i] = data.shape()[i] + data.index_bases()[i];
+      res[i] = static_cast<index>(data.shape()[i]) + data.index_bases()[i];
     return res;
   }
 

@@ -137,8 +137,9 @@ blitz::Array<double, 2> IgcRollingShutter::collinearity_residual_jacobian(
   boost::shared_ptr<CartesianFixed> p2 = Gc.convert_to_cf();
   CartesianFixedLookVectorWithDerivative lv;
   for(int i = 0; i < 3; ++i) {
-    AutoDerivative<double> p(p2->position[i], i, 3);
-    lv.look_vector[i] = p - p1->position[i];
+    AutoDerivative<double> p(p2->position[static_cast<std::size_t>(i)], i, 3);
+    lv.look_vector[static_cast<std::size_t>(i)] =
+        p - p1->position[static_cast<std::size_t>(i)];
   }
   ScLookVectorWithDerivative sl = od->sc_look_vector(lv);
   boost::shared_ptr<Camera> c = cam;
@@ -352,10 +353,13 @@ blitz::Array<double, 7> IgcRollingShutter::cf_look_vector_arr(
                              j + smp_start + fsamp_start + j2 * fsamp_space);
           ScLookVector slv = cam->sc_look_vector(fc, b);
           for(int k = 0; k < nintegration_step; ++k) {
-            lv = od[k]->cf_look_vector(slv);
+            lv = od[static_cast<std::size_t>(k)]->cf_look_vector(slv);
             for(int k2 = 0; k2 < 3; ++k2) {
-              result(i, j, i2, j2, k, 0, k2) = pos[k]->position[k2];
-              result(i, j, i2, j2, k, 1, k2) = lv.look_vector[k2];
+              result(i, j, i2, j2, k, 0, k2) =
+                  pos[static_cast<std::size_t>(k)]
+                      ->position[static_cast<std::size_t>(k2)];
+              result(i, j, i2, j2, k, 1, k2) =
+                  lv.look_vector[static_cast<std::size_t>(k2)];
             }
           }
         }

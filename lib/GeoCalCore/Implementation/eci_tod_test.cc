@@ -91,8 +91,8 @@ BOOST_AUTO_TEST_CASE(rotation_matrix)
   for(int i = 0; i < 3; ++i) {
     double v = 0;
     for(int j = 0; j < 3; ++j)
-      v += m[i][j] * e.position[j];
-    BOOST_CHECK_CLOSE(cf->position[i], v, 1e-8);
+      v += m[i][j] * e.position[static_cast<std::size_t>(j)];
+    BOOST_CHECK_CLOSE(cf->position[static_cast<std::size_t>(i)], v, 1e-8);
   }
   // Length is preserved
   BOOST_CHECK_CLOSE(norm(cf->position), norm(e.position), 1e-8);

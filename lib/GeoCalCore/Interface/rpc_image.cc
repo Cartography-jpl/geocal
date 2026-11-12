@@ -486,8 +486,8 @@ double RpcImage::fit_fine(const ImageMatcher& Im, double Blunder_threshold,
   double dist_ave = 0;
   for(int i = 0; i < static_cast<int>(dist.size()); ++i)
     if(!blunder().contains(i)) {
-      dist_no_blunder.push_back(dist[i]);
-      dist_ave += dist[i];
+      dist_no_blunder.push_back(dist[static_cast<std::size_t>(i)]);
+      dist_ave += dist[static_cast<std::size_t>(i)];
     }
   dist_ave /= dist_no_blunder.size();
   std::ranges::sort(dist_no_blunder);

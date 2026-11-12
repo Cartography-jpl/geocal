@@ -69,8 +69,8 @@ public:
   void flush() override;
   std::vector<T> data;
   void print(std::ostream& Os) const override;
-  T data_get(int i) const { return data[i]; }
-  void data_set(int i, const T& V) { data[i] = V; }
+  T data_get(int i) const { return data[static_cast<std::size_t>(i)]; }
+  void data_set(int i, const T& V) { data[static_cast<std::size_t>(i)] = V; }
   int data_size() const { return static_cast<int>(data.size()); }
 private:
   // Only IbisFile can call this.
@@ -146,7 +146,7 @@ public:
   data_type column_data_type(int I) const
   {
     range_check(I, 0, number_col());
-    return col_type[I];
+    return col_type[static_cast<std::size_t>(I)];
   }
 
   //-----------------------------------------------------------------------
@@ -156,8 +156,8 @@ public:
   template<class T> const IbisColumn<T>& column(int Index) const
   {
     range_check(Index, 0, number_col());
-    const IbisColumn<T>* res =
-        dynamic_cast<const IbisColumn<T>*>(col[Index].get());
+    const IbisColumn<T>* res = dynamic_cast<const IbisColumn<T>*>(
+        col[static_cast<std::size_t>(Index)].get());
     if(!res) {
       Exception e;
       e << "We were trying to get a IbisColumn of type "
@@ -176,7 +176,8 @@ public:
   template<class T> IbisColumn<T>& column(int Index)
   {
     range_check(Index, 0, number_col());
-    IbisColumn<T>* res = dynamic_cast<IbisColumn<T>*>(col[Index].get());
+    IbisColumn<T>* res = dynamic_cast<IbisColumn<T>*>(
+        col[static_cast<std::size_t>(Index)].get());
     if(!res) {
       Exception e;
       e << "We were trying to get a IbisColumn of type "
@@ -194,14 +195,17 @@ public:
 
   template<class T> const T& data(int i, int j) const
   {
-    return column<T>(j).data[i];
+    return column<T>(j).data[static_cast<std::size_t>(i)];
   }
 
   //-----------------------------------------------------------------------
   /// Short cut for column<T>(j).data[i].
   //-----------------------------------------------------------------------
 
-  template<class T> T& data(int i, int j) { return column<T>(j).data[i]; }
+  template<class T> T& data(int i, int j)
+  {
+    return column<T>(j).data[static_cast<std::size_t>(i)];
+  }
 
   //-----------------------------------------------------------------------
   /// File name
@@ -222,7 +226,7 @@ public:
   void mark_updated()
   {
     for(int i = 0; i < number_col(); ++i)
-      col[i]->update = true;
+      col[static_cast<std::size_t>(i)]->update = true;
   }
 
   //-----------------------------------------------------------------------
@@ -236,7 +240,7 @@ public:
   void mark_updated(int I)
   {
     range_check(I, 0, number_col());
-    col[I]->update = true;
+    col[static_cast<std::size_t>(I)]->update = true;
   }
 
   //-----------------------------------------------------------------------
@@ -288,7 +292,8 @@ private:
 
 template<class T>
 IbisColumn<T>::IbisColumn(IbisFile& F, int Index, int Size_byte)
-  : IbisColumnBase(F, Index, Size_byte), data(F.number_row())
+  : IbisColumnBase(F, Index, Size_byte),
+    data(static_cast<std::size_t>(F.number_row()))
 {
   if(F.access() != IbisFile::WRITE) {
     int status = IbisFile::IBISColumnReadw(f.ibis_fh(),

@@ -89,8 +89,10 @@ blitz::Array<double, 7> ImageGroundConnection::cf_look_vector_arr(
           cf_look_vector(ic, lv, pos);
           for(int k = 0; k < nintegration_step; ++k)
             for(int k2 = 0; k2 < 3; ++k2) {
-              res(i, j, i2, j2, k, 0, k2) = pos->position[k2];
-              res(i, j, i2, j2, k, 1, k2) = lv.look_vector[k2];
+              res(i, j, i2, j2, k, 0, k2) =
+                  pos->position[static_cast<std::size_t>(k2)];
+              res(i, j, i2, j2, k, 1, k2) =
+                  lv.look_vector[static_cast<std::size_t>(k2)];
             }
         }
   return res;
@@ -251,11 +253,12 @@ ImageGroundConnection::image_coordinate_jac_cf(const CartesianFixed& Gc) const
   ImageCoordinate ic0 = image_coordinate(Gc);
   boost::shared_ptr<CartesianFixed> gcx = Gc.convert_to_cf();
   for(int i = 0; i < 3; ++i) {
-    gcx->position[i] += eps;
+    gcx->position[static_cast<std::size_t>(i)] += eps;
     ImageCoordinate ic = image_coordinate(*gcx);
     res(0, i) = (ic.line - ic0.line) / eps;
     res(1, i) = (ic.sample - ic0.sample) / eps;
-    gcx->position[i] = Gc.position[i];
+    gcx->position[static_cast<std::size_t>(i)] =
+        Gc.position[static_cast<std::size_t>(i)];
   }
   return res;
 }
@@ -274,11 +277,12 @@ ImageGroundConnection::image_coordinate_jac_cf_fd(const CartesianFixed& Gc,
   ImageCoordinate ic0 = image_coordinate(Gc);
   boost::shared_ptr<CartesianFixed> gcx = Gc.convert_to_cf();
   for(int i = 0; i < 3; ++i) {
-    gcx->position[i] += Step_size;
+    gcx->position[static_cast<std::size_t>(i)] += Step_size;
     ImageCoordinate ic = image_coordinate(*gcx);
     res(0, i) = (ic.line - ic0.line) / Step_size;
     res(1, i) = (ic.sample - ic0.sample) / Step_size;
-    gcx->position[i] = Gc.position[i];
+    gcx->position[static_cast<std::size_t>(i)] =
+        Gc.position[static_cast<std::size_t>(i)];
   }
   return res;
 }

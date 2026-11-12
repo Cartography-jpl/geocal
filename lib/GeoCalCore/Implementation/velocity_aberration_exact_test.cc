@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE(reverse_not_implemented)
   CartesianFixedLookVector lv = va.velocity_aberration_apply(sc, gc, zero);
   Ecr e_sc(sc), e_gc(gc);
   double d = distance(sc, gc);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(
         lv.look_vector[i] - (e_gc.position[i] - e_sc.position[i]) / d, 1e-6);
 }

@@ -13,7 +13,9 @@ void fill_block(MemoryRasterImage& Img, int Br, int Bc,
 {
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 2; ++j)
-      Img.write(Br * 2 + i, Bc * 2 + j, static_cast<int>(V[i * 2 + j]));
+      Img.write(Br * 2 + i, Bc * 2 + j,
+                static_cast<int>(V[static_cast<std::size_t>(i) * 2 +
+                                   static_cast<std::size_t>(j)]));
 }
 
 std::vector<double> all(double V)
@@ -82,8 +84,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
     mb.add_raster_image(band.back());
   }
   for(int k = 0; k < 16; ++k) {
-    fill_block(*band[0], k / 4, k % 4, cs[k].b1);
-    fill_block(*band[7], k / 4, k % 4, cs[k].b8);
+    fill_block(*band[0], k / 4, k % 4, cs[static_cast<std::size_t>(k)].b1);
+    fill_block(*band[7], k / 4, k % 4, cs[static_cast<std::size_t>(k)].b8);
   }
   WorldView2CloudMask m(mb, 2, 50.0, 0.1);
   BOOST_CHECK_EQUAL(m.number_line(), 8);
@@ -91,17 +93,19 @@ BOOST_AUTO_TEST_CASE(basic_test)
   for(int k = 0; k < 16; ++k)
     for(int i = 0; i < 2; ++i)
       for(int j = 0; j < 2; ++j)
-        BOOST_CHECK_MESSAGE(m(2 * (k / 4) + i, 2 * (k % 4) + j) == cs[k].expect,
-                            "Block " << k / 4 << ", " << k % 4 << " pixel " << i
-                                     << ", " << j << " got "
-                                     << m(2 * (k / 4) + i, 2 * (k % 4) + j)
-                                     << " expected " << cs[k].expect);
+        BOOST_CHECK_MESSAGE(
+            m(2 * (k / 4) + i, 2 * (k % 4) + j) ==
+                cs[static_cast<std::size_t>(k)].expect,
+            "Block " << k / 4 << ", " << k % 4 << " pixel " << i << ", " << j
+                     << " got " << m(2 * (k / 4) + i, 2 * (k % 4) + j)
+                     << " expected " << cs[static_cast<std::size_t>(k)].expect);
   // Reading in a different way (a sub region) gives the same results
   blitz::Array<int, 2> sub = m.read(3, 1, 4, 5);
   for(int i = 0; i < 4; ++i)
     for(int j = 0; j < 5; ++j) {
       int l = 3 + i, s = 1 + j;
-      BOOST_CHECK_EQUAL(sub(i, j), cs[(l / 2) * 4 + s / 2].expect);
+      BOOST_CHECK_EQUAL(
+          sub(i, j), cs[static_cast<std::size_t>((l / 2) * 4 + s / 2)].expect);
     }
 }
 

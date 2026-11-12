@@ -25,7 +25,7 @@ public:
   image_ground_connection(int I) const override
   {
     range_check(I, 0, number_image());
-    return v[I];
+    return v[static_cast<std::size_t>(I)];
   }
   boost::shared_ptr<IgcCollection>
   subset(const std::vector<int>& Index_set) const override
@@ -33,7 +33,7 @@ public:
     std::vector<boost::shared_ptr<ImageGroundConnection>> r;
     r.reserve(Index_set.size());
     for(int i : Index_set)
-      r.push_back(v[i]);
+      r.push_back(v[static_cast<std::size_t>(i)]);
     return boost::make_shared<MinimalCollection>(r);
   }
   std::vector<boost::shared_ptr<ImageGroundConnection>> v;
@@ -158,8 +158,8 @@ BOOST_AUTO_TEST_CASE(defaults)
   for(int k = 0; k < 3; ++k) {
     Ecr ep(e.position[0], e.position[1], e.position[2]);
     Ecr em(e.position[0], e.position[1], e.position[2]);
-    ep.position[k] += 1.0;
-    em.position[k] -= 1.0;
+    ep.position[static_cast<std::size_t>(k)] += 1.0;
+    em.position[static_cast<std::size_t>(k)] -= 1.0;
     ImageCoordinate icp = col.image_coordinate(0, ep);
     ImageCoordinate icm = col.image_coordinate(0, em);
     BOOST_CHECK_SMALL((icp.line - icm.line) / 2.0 - jcf(0, k), 1e-5);

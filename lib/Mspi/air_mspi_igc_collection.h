@@ -159,7 +159,7 @@ public:
   bool have_config(int Index, const std::string& Keyword) const
   {
     range_check(Index, 0, number_image());
-    return view_config_[Index].have_key(Keyword);
+    return view_config_[static_cast<std::size_t>(Index)].have_key(Keyword);
   }
 
   //-----------------------------------------------------------------------
@@ -169,7 +169,7 @@ public:
   template<class T> T config_value(int Index, const std::string& Keyword) const
   {
     range_check(Index, 0, number_image());
-    return view_config_[Index].value<T>(Keyword);
+    return view_config_[static_cast<std::size_t>(Index)].value<T>(Keyword);
   }
 
   //-----------------------------------------------------------------------
@@ -180,7 +180,7 @@ public:
                         const std::string& Value)
   {
     range_check(Index, 0, number_image());
-    view_config_[Index].add(Keyword, Value);
+    view_config_[static_cast<std::size_t>(Index)].add(Keyword, Value);
   }
 
   //-----------------------------------------------------------------------
@@ -207,7 +207,7 @@ public:
   int min_l1b1_line(int Index) const
   {
     range_check(Index, 0, number_image());
-    return min_l1b1_line_[Index];
+    return min_l1b1_line_[static_cast<std::size_t>(Index)];
   }
 
   //-----------------------------------------------------------------------
@@ -224,7 +224,7 @@ public:
   int max_l1b1_line(int Index) const
   {
     range_check(Index, 0, number_image());
-    return max_l1b1_line_[Index];
+    return max_l1b1_line_[static_cast<std::size_t>(Index)];
   }
   int view_number_to_image_index(int View_number) const;
   blitz::Array<double, 1> parameter() const override

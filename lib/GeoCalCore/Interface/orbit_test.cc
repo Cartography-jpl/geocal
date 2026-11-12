@@ -50,7 +50,7 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_data)
   double tspace = 0.1;
   boost::array<double, 3> p1 = orb.position_ci(t + tspace)->position;
   boost::array<double, 3> p2 = orb.position_ci(t)->position;
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE((p1[i] - p2[i]) / tspace, velci[i], 1.0);
 }
 
@@ -345,7 +345,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_interpolate)
       QuaternionOrbitData::interpolate(*od1, *od2, tm);
   boost::shared_ptr<QuaternionOrbitData> r2 =
       QuaternionOrbitData::interpolate(*od1, *od2, TimeWithDerivative(tm));
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_CLOSE(r2->position_cf()->position[i],
                       r1->position_cf()->position[i], 1e-8);
     BOOST_CHECK_CLOSE(r2->position_ci()->position[i],
@@ -353,7 +353,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_interpolate)
   }
   // And both agree with the orbit itself, to the interpolation error
   boost::shared_ptr<CartesianInertial> pci = orb.position_ci(tm);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK(fabs(r2->position_ci()->position[i] - pci->position[i]) < 1.0);
 }
 
@@ -387,11 +387,11 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
     // In the other frame it is rotated, so the length is the same
     BOOST_CHECK_CLOSE(vec_length(dcf), vec_length(poff), 1e-4);
     BOOST_CHECK_CLOSE(vec_length(dci), vec_length(poff), 1e-4);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL((native_cf ? dcf[i] : dci[i]) - poff[i], 1e-4);
     // Velocity and time are unchanged
     BOOST_CHECK(fabs(odo.time() - od->time()) < 1e-9);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_CLOSE(odo.velocity_cf()[i], od->velocity_cf()[i], 1e-8);
     // Attitude correction: rotate by 0.01 radian about spacecraft z. A
     // look vector straight along sc x ends up at the angle -0.01 / +0.01
@@ -411,7 +411,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
     // NOLINTNEXTLINE(performance-unnecessary-copy-initialization): tests the copy
     QuaternionOrbitData odc(odq);
     CartesianFixedLookVector l3 = odc.cf_look_vector(sl, false);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_CLOSE(l3.look_vector[i] + 10.0, l2.look_vector[i] + 10.0,
                         1e-8);
     BOOST_CHECK(distance(*odc.position_cf(), *odq.position_cf()) < 1e-8);
@@ -436,9 +436,13 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
     boost::array<double, 3> pnative =
         native_cf ? odo.position_cf()->position : odo.position_ci()->position;
     for(int i = 0; i < 3; ++i) {
-      BOOST_CHECK_SMALL(pd[i].value() - pnative[i], 1e-3);
+      BOOST_CHECK_SMALL(pd[static_cast<std::size_t>(i)].value() -
+                            pnative[static_cast<std::size_t>(i)],
+                        1e-3);
       for(int j = 0; j < 3; ++j)
-        BOOST_CHECK_SMALL(pd[i].gradient()(j) - (i == j ? 1.0 : 0.0), 1e-10);
+        BOOST_CHECK_SMALL(pd[static_cast<std::size_t>(i)].gradient()(j) -
+                              (i == j ? 1.0 : 0.0),
+                          1e-10);
     }
   }
 }
@@ -474,14 +478,14 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_look_vectors)
     ScLookVectorWithDerivative sld(sl);
     CartesianFixedLookVectorWithDerivative cfd =
         od->cf_look_vector(sld, aberration);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(cfd.look_vector[i].value() - cf.look_vector[i], 1e-9);
     ScLookVectorWithDerivative sld2 = od->sc_look_vector(cfd, aberration);
     BOOST_CHECK_SMALL(sld2.look_vector[0].value() - sl2.look_vector[0], 1e-9);
     BOOST_CHECK_SMALL(sld2.look_vector[2].value() - sl2.look_vector[2], 1e-9);
     CartesianInertialLookVectorWithDerivative cid =
         od->ci_look_vector(sld, aberration);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(cid.look_vector[i].value() - ci.look_vector[i], 1e-9);
     ScLookVectorWithDerivative sld3 = od->sc_look_vector(cid, aberration);
     BOOST_CHECK_SMALL(sld3.look_vector[1].value() - sl3.look_vector[1], 1e-9);
@@ -490,7 +494,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_look_vectors)
   CartesianFixedLookVector cf0 = od->cf_look_vector(sl, false);
   CartesianFixedLookVector cf1 = od->cf_look_vector(sl, true);
   double d = 0;
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     d += (cf0.look_vector[i] - cf1.look_vector[i]) *
          (cf0.look_vector[i] - cf1.look_vector[i]);
   BOOST_CHECK(std::sqrt(d) > 1e-5 * cf0.length());
@@ -506,10 +510,10 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_look_vectors)
   CartesianFixedLookVector cfg(*od->position_cf(), *gp);
   ScLookVector slg2 = od->sc_look_vector(cfg, true);
   BOOST_CHECK_CLOSE(slg.length(), slg2.length(), 1e-6);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(slg.look_vector[i] - slg2.look_vector[i], 1e-3);
   ScLookVectorWithDerivative slgd = od->sc_look_vector_with_derivative(*gp);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(slgd.look_vector[i].value() - slg.look_vector[i], 1e-3);
   // With refraction the look direction changes slightly, much less than
   // a pixel (about 1.4e-4 radian). The length of the vector is only
@@ -544,7 +548,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_look_vectors)
       od->velocity_ci_with_derivative();
   boost::array<AutoDerivative<double>, 3> vcfd =
       od->velocity_cf_with_derivative();
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_SMALL(vcid[i].value() - vci[i], 1e-9);
     BOOST_CHECK_SMALL(vcfd[i].value() - vcf[i], 1e-9);
   }
@@ -591,7 +595,7 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_physics)
       AutoDerivative<double>(t.pgs() + 500.0, 0, 1));
   boost::shared_ptr<OrbitData> od = orb.orbit_data(t + 500.0);
   boost::shared_ptr<OrbitData> odd = orb.orbit_data(td);
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_SMALL(
         odd->position_cf()->position[i] - od->position_cf()->position[i], 1e-3);
     BOOST_CHECK_SMALL(odd->velocity_cf()[i] - od->velocity_cf()[i], 1e-6);
@@ -600,7 +604,7 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_physics)
   boost::array<AutoDerivative<double>, 3> pcid =
       odd->position_ci_with_derivative();
   boost::array<double, 3> vci = od->velocity_ci();
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(pcid[i].gradient()(0) - vci[i], 1e-3);
 }
 

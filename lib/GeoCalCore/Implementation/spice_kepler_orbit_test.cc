@@ -85,7 +85,7 @@ BOOST_AUTO_TEST_CASE(period)
       orb->orbit_data(t + local_period)->position_ci()->position;
   boost::array<double, 3> v1 = orb->orbit_data(t)->velocity_ci();
   boost::array<double, 3> v2 = orb->orbit_data(t + local_period)->velocity_ci();
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_SMALL(p1[i] - p2[i], 0.1);
     BOOST_CHECK_SMALL(v1[i] - v2[i], 1e-4);
   }
@@ -111,7 +111,7 @@ BOOST_AUTO_TEST_CASE(attitude)
   boost::array<double, 3> z =
       od->ci_look_vector(ScLookVector(0, 0, 1)).look_vector;
   double r = norm3(p);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(z[i] + p[i] / r, tol);
   // x axis is in direction of velocity (to the extent it is perpendicular to z)
   boost::array<double, 3> x =
@@ -127,7 +127,7 @@ BOOST_AUTO_TEST_CASE(attitude)
   BOOST_CHECK_SMALL(y[2] - (z[0] * x[1] - z[1] * x[0]), tol);
   // Orbit data with derivative is the same as without
   boost::shared_ptr<OrbitData> od2 = orb->orbit_data(TimeWithDerivative(t));
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(od2->position_ci()->position[i] - p[i], 1e-6);
 }
 
@@ -158,8 +158,11 @@ BOOST_AUTO_TEST_CASE(oscelt_round_trip)
   blitz::Array<double, 1> sv = SpiceKeplerOrbit::spice_conics(elem, t0);
   boost::shared_ptr<OrbitData> od = orb->orbit_data(t0);
   for(int i = 0; i < 3; ++i) {
-    BOOST_CHECK_CLOSE(sv(i) * 1000, od->position_ci()->position[i], 1e-8);
-    BOOST_CHECK_CLOSE(sv(i + 3) * 1000, od->velocity_ci()[i], 1e-8);
+    BOOST_CHECK_CLOSE(sv(i) * 1000,
+                      od->position_ci()->position[static_cast<std::size_t>(i)],
+                      1e-8);
+    BOOST_CHECK_CLOSE(sv(i + 3) * 1000,
+                      od->velocity_ci()[static_cast<std::size_t>(i)], 1e-8);
   }
 }
 
@@ -187,7 +190,7 @@ BOOST_AUTO_TEST_CASE(print_and_serialization)
   BOOST_CHECK_MATRIX_CLOSE_TOL(orbr->elements(), elem, 1e-12);
   BOOST_CHECK_SMALL(orbr->min_time() - orb->min_time(), 1e-6);
   BOOST_CHECK_SMALL(orbr->max_time() - orb->max_time(), 1e-6);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(orbr->orbit_data(t0 + 50)->position_ci()->position[i] -
                           orb->orbit_data(t0 + 50)->position_ci()->position[i],
                       1e-6);

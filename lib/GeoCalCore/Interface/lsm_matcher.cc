@@ -52,7 +52,8 @@ GEOCAL_SPLIT_IMPLEMENT(LsmMatcher);
 void LsmMatcher::solve(Array<double, 2>& A, Array<double, 2>& y) const
 {
   GslMatrix am(A);
-  gsl_permutation* p = gsl_permutation_alloc(A.extent(0));
+  gsl_permutation* p =
+      gsl_permutation_alloc(static_cast<std::size_t>(A.extent(0)));
   int s;
   int status = gsl_linalg_LU_decomp(am.gsl(), p, &s);
   gsl_check(status);

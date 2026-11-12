@@ -106,14 +106,16 @@ void MspiCamera::read_config_file(const std::string& File_name,
     }
   } else {
     AutoDerivative<double> line_pitch = config.value<double>("line_pitch");
-    line_pitch_per_band_.assign(number_band(), line_pitch);
+    line_pitch_per_band_.assign(static_cast<std::size_t>(number_band()),
+                                line_pitch);
   }
 
   //--------------------------------------------------------------------------
   // Calculate principal point in pixel units
   //--------------------------------------------------------------------------
 
-  for(int iband = 0; iband < number_band(); ++iband) {
+  for(std::size_t iband = 0; iband < static_cast<std::size_t>(number_band());
+      ++iband) {
     AutoDerivative<double> this_line_pitch = line_pitch_per_band_[iband];
     AutoDerivative<double> origin_line = Y0[iband] / this_line_pitch;
     AutoDerivative<double> origin_sample = X0[iband] / sample_pitch_;
@@ -212,7 +214,8 @@ void MspiCamera::dcs_to_focal_plane(int Band,
   // Units are millimeters.
   //-------------------------------------------------------------------------
 
-  paraxial_transform_->paraxial_to_real(row_number_[Band], xf, yf, Xfp, Yfp);
+  paraxial_transform_->paraxial_to_real(
+      row_number_[static_cast<std::size_t>(Band)], xf, yf, Xfp, Yfp);
 }
 
 void MspiCamera::dcs_to_focal_plane(
@@ -233,7 +236,8 @@ void MspiCamera::dcs_to_focal_plane(
   // Units are millimeters.
   //-------------------------------------------------------------------------
 
-  paraxial_transform_->paraxial_to_real(row_number_[Band], xf, yf, Xfp, Yfp);
+  paraxial_transform_->paraxial_to_real(
+      row_number_[static_cast<std::size_t>(Band)], xf, yf, Xfp, Yfp);
 }
 
 // See base class for description
@@ -245,7 +249,8 @@ MspiCamera::focal_plane_to_dcs(int Band, double Xfp, double Yfp) const
   //-------------------------------------------------------------------------
 
   double xf, yf;
-  paraxial_transform_->real_to_paraxial(row_number_[Band], Xfp, Yfp, xf, yf);
+  paraxial_transform_->real_to_paraxial(
+      row_number_[static_cast<std::size_t>(Band)], Xfp, Yfp, xf, yf);
 
   //-------------------------------------------------------------------------
   /// Then to detector coordinates look vector.
@@ -263,7 +268,8 @@ MspiCamera::focal_plane_to_dcs(int Band, const AutoDerivative<double>& Xfp,
   //-------------------------------------------------------------------------
 
   AutoDerivative<double> xf, yf;
-  paraxial_transform_->real_to_paraxial(row_number_[Band], Xfp, Yfp, xf, yf);
+  paraxial_transform_->real_to_paraxial(
+      row_number_[static_cast<std::size_t>(Band)], Xfp, Yfp, xf, yf);
 
   //-------------------------------------------------------------------------
   /// Then to detector coordinates look vector.
@@ -312,9 +318,11 @@ double MspiCamera::angular_separation(int Reference_band, int Target_band) const
 {
   range_check(Reference_band, 0, number_band());
   range_check(Target_band, 0, number_band());
-  return (atan(line_pitch_per_band_[Target_band].value() *
+  return (atan(line_pitch_per_band_[static_cast<std::size_t>(Target_band)]
+                   .value() *
                principal_point(Target_band).line / focal_length()) -
-          atan(line_pitch_per_band_[Reference_band].value() *
+          atan(line_pitch_per_band_[static_cast<std::size_t>(Reference_band)]
+                   .value() *
                principal_point(Reference_band).line / focal_length())) *
          inversion_;
 }
@@ -332,15 +340,16 @@ void MspiCamera::paraxial_offset(int Band, const FrameCoordinate& F,
                                  double& Sample_offset) const
 {
   range_check(Band, 0, number_band());
-  double line_pitch = line_pitch_per_band_[Band].value();
+  double line_pitch =
+      line_pitch_per_band_[static_cast<std::size_t>(Band)].value();
   double xf_prime =
       (F.sample - principal_point(Band).sample) * sample_pitch() * samp_dir();
   double yf_prime =
       (F.line - principal_point(Band).line) * line_pitch * line_dir();
 
   double xf, yf;
-  paraxial_transform_->real_to_paraxial(row_number_[Band], xf_prime, yf_prime,
-                                        xf, yf);
+  paraxial_transform_->real_to_paraxial(
+      row_number_[static_cast<std::size_t>(Band)], xf_prime, yf_prime, xf, yf);
   Line_offset = inversion_ * (yf - yf_prime) / line_pitch;
   Sample_offset = (xf - xf_prime) / sample_pitch();
 }
@@ -360,7 +369,8 @@ FrameCoordinate MspiCamera::focal_plane_to_fc(int Band, double Xfp,
                                               double Yfp) const
 {
   range_check(Band, 0, number_band());
-  double line_pitch = line_pitch_per_band_[Band].value();
+  double line_pitch =
+      line_pitch_per_band_[static_cast<std::size_t>(Band)].value();
   FrameCoordinate fc;
   if(frame_convention_ == LINE_IS_Y) {
     fc.sample =
@@ -384,7 +394,7 @@ MspiCamera::focal_plane_to_fc(int Band, const AutoDerivative<double>& Xfp,
 {
   range_check(Band, 0, number_band());
   AutoDerivative<double> line_pitch_with_derivative =
-      line_pitch_per_band_[Band];
+      line_pitch_per_band_[static_cast<std::size_t>(Band)];
   FrameCoordinateWithDerivative fc;
   if(frame_convention_ == LINE_IS_Y) {
     fc.sample = principal_point_with_derivative(Band).sample +
@@ -408,7 +418,8 @@ void MspiCamera::fc_to_focal_plane(const FrameCoordinate& Fc, int Band,
                                    double& Xfp, double& Yfp) const
 {
   range_check(Band, 0, number_band());
-  double line_pitch = line_pitch_per_band_[Band].value();
+  double line_pitch =
+      line_pitch_per_band_[static_cast<std::size_t>(Band)].value();
   if(frame_convention_ == LINE_IS_Y) {
     Xfp = (Fc.sample - principal_point(Band).sample) * sample_pitch() *
           samp_dir();
@@ -430,7 +441,7 @@ void MspiCamera::fc_to_focal_plane(const FrameCoordinateWithDerivative& Fc,
 {
   range_check(Band, 0, number_band());
   AutoDerivative<double> line_pitch_with_derivative =
-      line_pitch_per_band_[Band];
+      line_pitch_per_band_[static_cast<std::size_t>(Band)];
   if(frame_convention_ == LINE_IS_Y) {
     Xfp = (Fc.sample - principal_point_with_derivative(Band).sample) *
           sample_pitch_with_derivative() * samp_dir();

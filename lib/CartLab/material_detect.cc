@@ -221,7 +221,7 @@ MaterialDetect::closest_material_dif(int Lstart, int Sstart, int Number_line,
       double best_sdist = 1e20;
       BOOST_FOREACH(const MaterialClass& mc, material) {
         double sdist = 0;
-        for(int i = 0; i < static_cast<int>(mc.first_ratio_band.size()); ++i) {
+        for(std::size_t i = 0; i < mc.first_ratio_band.size(); ++i) {
           double v1 = msd(mc.first_ratio_band[i], ln, smp);
           double v2 = msd(mc.second_ratio_band[i], ln, smp);
           // Somewhat odd expression, but this matches what
@@ -259,8 +259,7 @@ blitz::Array<double, 2> MaterialDetect::material_dif(int Lstart, int Sstart,
       double sdist = 0;
       BOOST_FOREACH(const MaterialClass& mc, material) {
         if(mc.class_id == Class_id) {
-          for(int i = 0; i < static_cast<int>(mc.first_ratio_band.size());
-              ++i) {
+          for(std::size_t i = 0; i < mc.first_ratio_band.size(); ++i) {
             double v1 = msd(mc.first_ratio_band[i], ln, smp);
             double v2 = msd(mc.second_ratio_band[i], ln, smp);
             // Somewhat odd expression, but this matches what
@@ -300,8 +299,7 @@ void MaterialDetect::calc(int Lstart, int Sstart) const
            pandiffd(ln, smp) > mc.pdiff_thresh) {
           // Calculate spectral distance.
           double sdist = 0;
-          for(int i = 0; i < static_cast<int>(mc.first_ratio_band.size());
-              ++i) {
+          for(std::size_t i = 0; i < mc.first_ratio_band.size(); ++i) {
             double v1 = msd(mc.first_ratio_band[i], ln, smp);
             double v2 = msd(mc.second_ratio_band[i], ln, smp);
             // Somewhat odd expression, but this matches what

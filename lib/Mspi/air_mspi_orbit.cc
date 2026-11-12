@@ -107,7 +107,7 @@ AirMspiNavData AirMspiNavData::interpolate(const AirMspiNavData& n1,
                    (n2.position.height_reference_surface() -
                     n1.position.height_reference_surface()) *
                        f);
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     res.velocity[i] = n1.velocity[i] + (n2.velocity[i] - n1.velocity[i]) * f;
     res.ypr[i] = interpolate_angle(n1.ypr[i], n2.ypr[i], f);
     res.ypr_rate[i] = n1.ypr_rate[i] + (n2.ypr_rate[i] - n1.ypr_rate[i]) * f;
@@ -162,7 +162,7 @@ AirMspiOrbit::AirMspiOrbit(const std::string& Fname,
 void AirMspiOrbit::empty_cache()
 {
   std::vector<boost::shared_ptr<QuaternionOrbitData>> new_cache(
-      data->number_line());
+      static_cast<std::size_t>(data->number_line()));
   cache_.swap(new_cache);
 }
 
@@ -244,7 +244,7 @@ boost::shared_ptr<QuaternionOrbitData>
 AirMspiOrbit::orbit_data_index(int Index) const
 {
   range_check(Index, 0, data->number_line() - 1);
-  if(!cache_[Index]) {
+  if(!cache_[static_cast<std::size_t>(Index)]) {
     AirMspiNavData n1 = nav_data(Index);
     AirMspiNavData n2 = nav_data(Index + 1);
     // This goes from station to spacecraft
@@ -259,11 +259,11 @@ AirMspiOrbit::orbit_data_index(int Index) const
                          n1.ypr[1] * Constant::rad_to_deg,
                          n1.ypr[0] * Constant::rad_to_deg, vdef_);
     // Tack these 2 transforms together
-    cache_[Index].reset(new QuaternionOrbitData(od.time(), od.position_cf(),
-                                                od.velocity_cf(),
-                                                od.sc_to_cf() * station_to_sc));
+    cache_[static_cast<std::size_t>(Index)].reset(
+        new QuaternionOrbitData(od.time(), od.position_cf(), od.velocity_cf(),
+                                od.sc_to_cf() * station_to_sc));
   }
-  return cache_[Index];
+  return cache_[static_cast<std::size_t>(Index)];
 }
 
 boost::shared_ptr<OrbitData> AirMspiOrbit::orbit_data(Time T) const
@@ -298,7 +298,7 @@ boost::shared_ptr<CartesianFixed> AirMspiOrbit::position_cf(Time T) const
   boost::array<double, 3> p3 =
       nav_data(i + 2).position.convert_to_cf()->position;
   boost::array<double, 3> vel1{}, vel2{};
-  for(int k = 0; k < 3; ++k) {
+  for(std::size_t k = 0; k < 3; ++k) {
     vel1[k] = (p2[k] - p1[k]) / time_spacing();
     vel2[k] = (p3[k] - p2[k]) / time_spacing();
   }

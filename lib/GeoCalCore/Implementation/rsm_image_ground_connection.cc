@@ -96,13 +96,13 @@ Array<double, 2> RsmImageGroundConnection::image_coordinate_jac_cf(
   boost::shared_ptr<CartesianFixed> gc2 = Gc.convert_to_cf();
   const double eps = 10;
   for(int i = 0; i < 3; ++i) {
-    gc2->position[i] += eps;
+    gc2->position[static_cast<std::size_t>(i)] += eps;
     double x2, y2, z2;
     rsm_->coordinate_converter()->convert_to_coordinate(*gc2, x2, y2, z2);
     dxyz_dcf(0, i) = (x2 - x) / eps;
     dxyz_dcf(1, i) = (y2 - y) / eps;
     dxyz_dcf(2, i) = (z2 - z) / eps;
-    gc2->position[i] -= eps;
+    gc2->position[static_cast<std::size_t>(i)] -= eps;
   }
   Array<double, 2> jac_xyz = rsm_->image_coordinate_jacobian(x, y, z);
   res = sum(jac_xyz(i1, i3) * dxyz_dcf(i3, i2), i3);

@@ -129,24 +129,26 @@ BOOST_AUTO_TEST_CASE(look_vector_derivative)
   for(int i = 0; i < 3; ++i) {
     check_derivative(
         [i](const ADV& v) {
-          return ScLookVectorWithDerivative(v[0], v[1], v[2]).direction()[i];
+          return ScLookVectorWithDerivative(v[0], v[1], v[2])
+              .direction()[static_cast<std::size_t>(i)];
         },
         p, 1e-6, 1e-6, "Sc direction");
     check_derivative(
         [i](const ADV& v) {
           return CartesianFixedLookVectorWithDerivative(v[0], v[1], v[2])
-              .direction()[i];
+              .direction()[static_cast<std::size_t>(i)];
         },
         p, 1e-6, 1e-6, "Cf direction");
     check_derivative(
         [i](const ADV& v) {
           return CartesianInertialLookVectorWithDerivative(v[0], v[1], v[2])
-              .direction()[i];
+              .direction()[static_cast<std::size_t>(i)];
         },
         p, 1e-6, 1e-6, "Ci direction");
     check_derivative(
         [i](const ADV& v) {
-          return DcsLookVectorWithDerivative(v[0], v[1], v[2]).direction()[i];
+          return DcsLookVectorWithDerivative(v[0], v[1], v[2])
+              .direction()[static_cast<std::size_t>(i)];
         },
         p, 1e-6, 1e-6, "Dcs direction");
   }
@@ -288,7 +290,7 @@ BOOST_AUTO_TEST_CASE(local_north)
   BOOST_CHECK(check_derivative(azi, p, 1e-6, 1e-6, "azimuth") > 1e-6);
   ADV pv;
   for(int i = 0; i < 3; ++i)
-    pv.push_back(AD(p[i], i, 3));
+    pv.push_back(AD(p[static_cast<std::size_t>(i)], i, 3));
   BOOST_CHECK_CLOSE(zen(pv).value(), lnr.view_zenith(), 1e-8);
   BOOST_CHECK_CLOSE(azi(pv).value(), lnr.view_azimuth(), 1e-8);
   // to_cf of the derivative version round trips
@@ -296,10 +298,13 @@ BOOST_AUTO_TEST_CASE(local_north)
       CartesianFixedLookVectorWithDerivative(pv[0], pv[1], pv[2]), g);
   CartesianFixedLookVectorWithDerivative cfd = lnd.to_cf(g);
   for(int i = 0; i < 3; ++i) {
-    BOOST_CHECK_CLOSE(cfd.look_vector[i].value(), p[i], 1e-8);
+    BOOST_CHECK_CLOSE(cfd.look_vector[static_cast<std::size_t>(i)].value(),
+                      p[static_cast<std::size_t>(i)], 1e-8);
     for(int j = 0; j < 3; ++j)
-      BOOST_CHECK_SMALL(cfd.look_vector[i].gradient()(j) - (i == j ? 1.0 : 0.0),
-                        1e-10);
+      BOOST_CHECK_SMALL(
+          cfd.look_vector[static_cast<std::size_t>(i)].gradient()(j) -
+              (i == j ? 1.0 : 0.0),
+          1e-10);
   }
 }
 

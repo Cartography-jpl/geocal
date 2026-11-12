@@ -370,7 +370,7 @@ BOOST_AUTO_TEST_CASE(collinearity_residual_jacobian)
   for(int i = 0; i < 3; ++i) {
     boost::array<double, 3> p = cf->position;
     double eps = 0.1;
-    p[i] += eps;
+    p[static_cast<std::size_t>(i)] += eps;
     Ecr gc2(p[0], p[1], p[2]);
     Array<double, 1> r = igc->collinearity_residual(gc2, ic);
     BOOST_CHECK_SMALL((r(0) - r0(0)) / eps - jac(0, np + i), 1e-3);
@@ -488,7 +488,7 @@ BOOST_AUTO_TEST_CASE(expected_points)
 #else
   throw Exception("GeoCal was not built with boost::serialization support");
 #endif
-  for(int i = 0; i < static_cast<int>(iclist.size()); ++i) {
+  for(std::size_t i = 0; i < iclist.size(); ++i) {
     BOOST_CHECK(local_igc->image_coordinate(*gclist[i]) == iclist[i]);
     BOOST_CHECK(GeoCal::distance(*local_igc->ground_coordinate(iclist[i]),
                                  *gclist[i]) < 0.1);

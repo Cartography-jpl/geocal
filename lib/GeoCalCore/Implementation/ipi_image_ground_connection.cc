@@ -89,7 +89,7 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
         tint = ipi_->camera()->integration_time(ipi_->band()) /
                (nintegration_step - 1) * k;
       od.push_back(ipi_->orbit()->orbit_data(t + tint));
-      pos.push_back(od[k]->position_cf());
+      pos.push_back(od[static_cast<std::size_t>(k)]->position_cf());
     }
     int i_ind = i % nline_framelet;
     for(int j = 0; j < nsamp; ++j)
@@ -97,10 +97,13 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
         for(int j2 = 0; j2 < nsubpixel_sample; ++j2) {
           auto slv = sc_look_vector_cache[i_ind][j + smp_start][i2][j2];
           for(int k = 0; k < nintegration_step; ++k) {
-            lv = od[k]->cf_look_vector(slv);
+            lv = od[static_cast<std::size_t>(k)]->cf_look_vector(slv);
             for(int k2 = 0; k2 < 3; ++k2) {
-              result(i, j, i2, j2, k, 0, k2) = pos[k]->position[k2];
-              result(i, j, i2, j2, k, 1, k2) = lv.look_vector[k2];
+              result(i, j, i2, j2, k, 0, k2) =
+                  pos[static_cast<std::size_t>(k)]
+                      ->position[static_cast<std::size_t>(k2)];
+              result(i, j, i2, j2, k, 1, k2) =
+                  lv.look_vector[static_cast<std::size_t>(k2)];
             }
           }
         }
@@ -170,8 +173,9 @@ IpiImageGroundConnection::collinearity_residual_jacobian(
   boost::shared_ptr<CartesianFixed> p2 = Gc.convert_to_cf();
   CartesianFixedLookVectorWithDerivative lv;
   for(int i = 0; i < 3; ++i) {
-    AutoDerivative<double> p(p2->position[i], i, 3);
-    lv.look_vector[i] = p - p1->position[i];
+    AutoDerivative<double> p(p2->position[static_cast<std::size_t>(i)], i, 3);
+    lv.look_vector[static_cast<std::size_t>(i)] =
+        p - p1->position[static_cast<std::size_t>(i)];
   }
   ScLookVectorWithDerivative sl = od->sc_look_vector(lv);
   boost::shared_ptr<Camera> c = ipi_->camera();

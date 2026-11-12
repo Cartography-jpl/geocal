@@ -348,11 +348,11 @@ BOOST_AUTO_TEST_CASE(sc_look_vector_consistent)
   ScLookVector slv1 = (orb.get()->*slv_func)(tm, *tcf);
   CartesianFixedLookVector lv(*od->position_cf(), *tcf);
   ScLookVector slv2 = od->sc_look_vector(lv);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(slv1.look_vector[i] - slv2.look_vector[i], 1e-6);
   // And it round trips through cf_look_vector
   CartesianFixedLookVector lv2 = od->cf_look_vector(slv1);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(lv2.look_vector[i] - lv.look_vector[i], 0.05);
 }
 
@@ -419,7 +419,7 @@ BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
   for(double dt : {10.0, 10.3, 33.77, 80.5}) {
     boost::array<double, 3> p1 = orb.position_ci(t + dt)->position;
     boost::array<double, 3> p2 = korb->position_ci(t + dt)->position;
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(p1[i] - p2[i], 1e-3);
   }
   // The samples are calculated on demand, and thrown away if told the
@@ -428,7 +428,7 @@ BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
   boost::array<double, 3> pbefore = orb.position_ci(t + 10.3)->position;
   orb.notify_update();
   boost::array<double, 3> pafter = orb.position_ci(t + 10.3)->position;
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(pbefore[i] - pafter[i], 1e-9);
   // Change the underlying orbit, and tell the cache. Now the cache should
   // match the changed orbit.
@@ -441,7 +441,7 @@ BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
   boost::array<double, 3> p1 = orb2.position_ci(t + 10.3)->position;
   boost::array<double, 3> p2 = k2->position_ci(t + 10.3)->position;
   BOOST_CHECK(fabs(p1[0] - p0[0]) + fabs(p1[1] - p0[1]) > 100.0);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(p1[i] - p2[i], 1e-3);
   std::ostringstream os;
   os << orb;

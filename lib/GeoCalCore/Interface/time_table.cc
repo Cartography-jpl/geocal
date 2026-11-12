@@ -292,7 +292,8 @@ MeasuredTimeTable::MeasuredTimeTable(const std::vector<Time>& Time_list,
   : min_line_(Min_line), tlist(Time_list)
 {
   for(int i = 0; i < static_cast<int>(tlist.size()) - 1; ++i) {
-    if(tlist[i + 1] <= tlist[i])
+    if(tlist[static_cast<std::size_t>(i) + 1] <=
+       tlist[static_cast<std::size_t>(i)])
       throw Exception("Time_list needs to be strictly ordered");
   }
   // Add padding to table.
@@ -319,8 +320,10 @@ MeasuredTimeTable::image_coordinate(Time T, const FrameCoordinate& F) const
   if(i == 0)
     line = min_line_ - 1;
   else {
-    line = (T - tlist[i - 1]) / (tlist[i] - tlist[i - 1]) + (i - 1) +
-           min_line_ - 1;
+    line = (T - tlist[static_cast<std::size_t>(i - 1)]) /
+               (tlist[static_cast<std::size_t>(i)] -
+                tlist[static_cast<std::size_t>(i - 1)]) +
+           (i - 1) + min_line_ - 1;
   }
   return ImageCoordinate(line, F.sample);
 }
@@ -343,8 +346,10 @@ MeasuredTimeTable::image_coordinate_with_derivative(
   if(i == 0)
     line = min_line_ - 1;
   else {
-    line = (T - tlist[i - 1]) / (tlist[i] - tlist[i - 1]) + (i - 1) +
-           min_line_ - 1;
+    line = (T - tlist[static_cast<std::size_t>(i - 1)]) /
+               (tlist[static_cast<std::size_t>(i)] -
+                tlist[static_cast<std::size_t>(i - 1)]) +
+           (i - 1) + min_line_ - 1;
   }
   return ImageCoordinateWithDerivative(line, F.sample);
 }
@@ -364,7 +369,10 @@ void MeasuredTimeTable::time(const ImageCoordinate& Ic, Time& T,
   if(i - (min_line_ - 1) + 1 >= static_cast<int>(tlist.size()))
     --i;
   int j = i - (min_line_ - 1);
-  T = tlist[j] + (tlist[j + 1] - tlist[j]) * (Ic.line - i);
+  T = tlist[static_cast<std::size_t>(j)] +
+      (tlist[static_cast<std::size_t>(j) + 1] -
+       tlist[static_cast<std::size_t>(j)]) *
+          (Ic.line - i);
   F = FrameCoordinate(0, Ic.sample);
 }
 
@@ -383,7 +391,10 @@ void MeasuredTimeTable::time_with_derivative(
   if(i - (min_line_ - 1) + 1 >= static_cast<int>(tlist.size()))
     --i;
   int j = i - (min_line_ - 1);
-  T = TimeWithDerivative(tlist[j]) + (tlist[j + 1] - tlist[j]) * (Ic.line - i);
+  T = TimeWithDerivative(tlist[static_cast<std::size_t>(j)]) +
+      (tlist[static_cast<std::size_t>(j) + 1] -
+       tlist[static_cast<std::size_t>(j)]) *
+          (Ic.line - i);
   F = FrameCoordinateWithDerivative(0, Ic.sample);
 }
 

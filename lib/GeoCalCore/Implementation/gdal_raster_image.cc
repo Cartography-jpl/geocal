@@ -90,7 +90,8 @@ public:
       image_.push_back(boost::shared_ptr<GdalRasterImage>(
           new GdalRasterImage(image(0).data_set(), i + 1)));
     for(int i = 0; i < Number_band; ++i)
-      image_[i]->raster_band().SetNoDataValue(Fill_value);
+      image_[static_cast<std::size_t>(i)]->raster_band().SetNoDataValue(
+          Fill_value);
   }
   ErdasBands(const ErdasBands&) = delete;
   ErdasBands& operator=(const ErdasBands&) = delete;
@@ -136,7 +137,7 @@ public:
   const GdalRasterImage& image(int band) const
   {
     range_check(band, 0, number_band());
-    return *image_[band];
+    return *image_[static_cast<std::size_t>(band)];
   }
 
   //-----------------------------------------------------------------------
@@ -146,7 +147,7 @@ public:
   GdalRasterImage& image(int band)
   {
     range_check(band, 0, number_band());
-    return *image_[band];
+    return *image_[static_cast<std::size_t>(band)];
   }
 
   //-----------------------------------------------------------------------
@@ -468,7 +469,8 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
      !has_metadata("NITF_CORNERLON3") || !has_metadata("NITF_CORNERLON4"))
     return boost::shared_ptr<MapInfo>();
   int ngcp = 4;
-  GDAL_GCP* gcps = static_cast<GDAL_GCP*>(CPLMalloc(sizeof(GDAL_GCP) * ngcp));
+  GDAL_GCP* gcps = static_cast<GDAL_GCP*>(
+      CPLMalloc(sizeof(GDAL_GCP) * static_cast<std::size_t>(ngcp)));
   GDALInitGCPs(ngcp, gcps);
   gcps[0].dfGCPPixel = 0.5;
   gcps[0].dfGCPLine = 0.5;
@@ -617,8 +619,8 @@ inline std::vector<boost::shared_ptr<RasterImage>>
 do_read_all(const GdalRasterImage& d)
 {
   int n = d.gdal_data_base().data_set()->GetRasterCount();
-  boost::shared_ptr<std::vector<T>> buf(
-      new std::vector<T>(d.number_line() * d.number_sample() * n));
+  boost::shared_ptr<std::vector<T>> buf(new std::vector<T>(
+      static_cast<std::size_t>(d.number_line() * d.number_sample() * n)));
   int status = d.gdal_data_base().data_set()->RasterIO(
       GF_Read, 0, 0, d.number_sample(), d.number_line(),
       static_cast<void*>(&(*buf->begin())), d.number_sample(), d.number_line(),
@@ -627,11 +629,11 @@ do_read_all(const GdalRasterImage& d)
   if(status == CE_Failure)
     throw Exception("RasterIO failed");
   std::vector<boost::shared_ptr<RasterImage>> res;
-  res.reserve(n);
+  res.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
     res.push_back(boost::shared_ptr<RasterImage>(new MemoryRasterImageRef<T>(
-        buf, i * d.number_line() * d.number_sample(), d.number_line(),
-        d.number_sample())));
+        buf, static_cast<std::size_t>(i * d.number_line() * d.number_sample()),
+        d.number_line(), d.number_sample())));
   return res;
 }
 
@@ -762,7 +764,7 @@ void GdalRasterImage::save_to_erdas(
   if(d[0]->has_map_info())
     b.set_map_info(d[0]->map_info());
   for(int i = 0; i < b.number_band(); ++i)
-    copy(*d[i], b.image(i));
+    copy(*d[static_cast<std::size_t>(i)], b.image(i));
   b.close();
 }
 
@@ -820,7 +822,7 @@ void GdalRasterImage::save(const std::string& Oname, const std::string& Driver,
       // drop RSM
       // if(d[0]->has_rsm())
       // 	throw Exception("Don't support RSM yet");
-      copy(*d[i], m);
+      copy(*d[static_cast<std::size_t>(i)], m);
     }
     gdal_create_copy(Oname, Driver, *mb.data_set(), Option);
   } else {
@@ -840,7 +842,7 @@ void GdalRasterImage::save(const std::string& Oname, const std::string& Driver,
       // drop RSM
       // if(d[0]->has_rsm())
       // 	throw Exception("Don't support RSM yet");
-      copy(*d[i], m);
+      copy(*d[static_cast<std::size_t>(i)], m);
     }
   }
 }

@@ -45,7 +45,7 @@ public:
     return static_cast<int>(data_->tile_size()[1]);
   }
   void reset_number_swap() { data_->reset_number_swap(); }
-  int number_swap() const { return data_->number_swap(); }
+  int number_swap() const { return static_cast<int>(data_->number_swap()); }
 protected:
   //-----------------------------------------------------------------------
   /// Default constructor. Derived classes should call initialize before

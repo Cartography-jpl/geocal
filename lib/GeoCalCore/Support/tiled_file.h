@@ -537,7 +537,7 @@ public:
   {
     boost::array<index, D> max_index{};
     for(std::size_t i = 0; i < D; ++i) {
-      max_index[i] = Min_index[i] + V.shape()[i];
+      max_index[i] = Min_index[i] + static_cast<index>(V.shape()[i]);
       if(Min_index[i] < 0 || Min_index[i] >= max_index[i] ||
          max_index[i] > TiledFileBase<D>::size()[i]) {
         Exception e("Min_index or Max_index is out of range\n");

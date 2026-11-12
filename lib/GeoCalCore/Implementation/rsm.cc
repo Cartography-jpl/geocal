@@ -159,11 +159,11 @@ Rsm::generate_data(const ImageGroundConnection& Igc, double Min_height,
   }
   blitz::Array<double, 2> res(line.size(), 5);
   for(int i = 0; i < res.rows(); ++i) {
-    res(i, 0) = line[i];
-    res(i, 1) = sample[i];
-    res(i, 2) = x[i];
-    res(i, 3) = y[i];
-    res(i, 4) = z[i];
+    res(i, 0) = line[static_cast<std::size_t>(i)];
+    res(i, 1) = sample[static_cast<std::size_t>(i)];
+    res(i, 2) = x[static_cast<std::size_t>(i)];
+    res(i, 3) = y[static_cast<std::size_t>(i)];
+    res(i, 4) = z[static_cast<std::size_t>(i)];
   }
   return res;
 }
@@ -606,7 +606,8 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
     for(int i = 0; i < 4; ++i) {
       double p[3];
       auto gc = Igc.ground_coordinate_approx_height(
-          iclist[i], (hind == 0 ? Min_height : Max_height));
+          iclist[static_cast<std::size_t>(i)],
+          (hind == 0 ? Min_height : Max_height));
       coordinate_converter()->convert_to_coordinate(*gc, p[0], p[1], p[2]);
       if(hind == 0 && i == 0) {
         min_z = p[2];
@@ -640,8 +641,10 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   std::deque<int> ptind;
   for(int i = 0; i < 4; ++i) {
     ptind.push_back(i);
-    auto gcmin = Igc.ground_coordinate_dem(iclist[i], *dem_min_z);
-    auto gcmax = Igc.ground_coordinate_dem(iclist[i], *dem_max_z);
+    auto gcmin = Igc.ground_coordinate_dem(iclist[static_cast<std::size_t>(i)],
+                                           *dem_min_z);
+    auto gcmax = Igc.ground_coordinate_dem(iclist[static_cast<std::size_t>(i)],
+                                           *dem_max_z);
     coordinate_converter()->convert_to_coordinate(
         *gcmin, bottom_pt[i][0], bottom_pt[i][1], bottom_pt[i][2]);
     coordinate_converter()->convert_to_coordinate(*gcmax, top_pt[i][0],
@@ -651,8 +654,8 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   boost::array<double, 3> t{};
   boost::array<double, 3> x1{}, x2{};
   for(int i = 0; i < 3; ++i) {
-    x1[i] = bottom_pt[1][i] - bottom_pt[0][i];
-    x2[i] = bottom_pt[3][i] - bottom_pt[0][i];
+    x1[static_cast<std::size_t>(i)] = bottom_pt[1][i] - bottom_pt[0][i];
+    x2[static_cast<std::size_t>(i)] = bottom_pt[3][i] - bottom_pt[0][i];
   }
   cross(x1, x2, t);
   bool is_clockwise = (t[2] < 0);
@@ -682,7 +685,7 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   ptind2[2] = ptind[1];
   ptind2[3] = ptind[2];
   for(int k = 0; k < 4; k++) {
-    rid->ground_domain_vertex()[k] =
+    rid->ground_domain_vertex()[static_cast<std::size_t>(k)] =
         coordinate_converter()->convert_from_coordinate(
             bottom_pt[ptind2[k]][0], bottom_pt[ptind2[k]][1],
             bottom_pt[ptind2[k]][2]);
@@ -690,7 +693,7 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
       std::cerr << "(" << bottom_pt[ptind2[k]][0] << ", "
                 << bottom_pt[ptind2[k]][1] << ", " << bottom_pt[ptind2[k]][2]
                 << ")\n";
-    rid->ground_domain_vertex()[k + 4] =
+    rid->ground_domain_vertex()[static_cast<std::size_t>(k) + 4] =
         coordinate_converter()->convert_from_coordinate(
             top_pt[ptind2[k]][0], top_pt[ptind2[k]][1], top_pt[ptind2[k]][2]);
   }
@@ -719,7 +722,8 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   for(int hi = 0; hi < nstep; ++hi) {
     double h = Min_height + h_step * hi;
     for(int k = 0; k < 4; ++k) {
-      auto gc = Igc.ground_coordinate_approx_height(iclist[k], h);
+      auto gc = Igc.ground_coordinate_approx_height(
+          iclist[static_cast<std::size_t>(k)], h);
       if(!rid->in_ground_domain(*gc)) {
         if(false)
           std::cerr << "Point not in ground_domain."
@@ -999,10 +1003,10 @@ blitz::Array<double, 2> Rsm::mapping_matrix(const ImageGroundConnection& Igc,
   blitz::Array<double, 2> rsm_jac(2 * static_cast<int>(rsm_jacv.size()),
                                   rsm_jacv[0].cols());
   for(int i = 0; i < static_cast<int>(igc_jacv.size()); ++i) {
-    igc_jac(2 * i, ra) = igc_jacv[i](0, ra);
-    igc_jac(2 * i + 1, ra) = igc_jacv[i](1, ra);
-    rsm_jac(2 * i, ra) = rsm_jacv[i](0, ra);
-    rsm_jac(2 * i + 1, ra) = rsm_jacv[i](1, ra);
+    igc_jac(2 * i, ra) = igc_jacv[static_cast<std::size_t>(i)](0, ra);
+    igc_jac(2 * i + 1, ra) = igc_jacv[static_cast<std::size_t>(i)](1, ra);
+    rsm_jac(2 * i, ra) = rsm_jacv[static_cast<std::size_t>(i)](0, ra);
+    rsm_jac(2 * i + 1, ra) = rsm_jacv[static_cast<std::size_t>(i)](1, ra);
   }
   blitz::Array<double, 2> t(rsm_jac.cols(), rsm_jac.cols());
   t = blitz::sum(rsm_jac(i3, i1) * rsm_jac(i3, i2), i3);

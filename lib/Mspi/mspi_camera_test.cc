@@ -76,7 +76,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   for(int b = 0; b < cam.number_band(); ++b) {
     ScLookVector slv_inner = cam.sc_look_vector(fc, b);
     for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_CLOSE(slv_inner.direction()[i], direction_expect[b][i], 1e-8);
+      BOOST_CHECK_CLOSE(slv_inner.direction()[static_cast<std::size_t>(i)],
+                        direction_expect[b][i], 1e-8);
   }
 
   double direction_expect2[nband][3] = {
@@ -99,8 +100,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   for(int b = 0; b < cam.number_band(); ++b) {
     ScLookVector slv_inner = cam.sc_look_vector(fc, b);
     for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_CLOSE(slv_inner.direction()[i], direction_expect2[b][i],
-                        1e-8);
+      BOOST_CHECK_CLOSE(slv_inner.direction()[static_cast<std::size_t>(i)],
+                        direction_expect2[b][i], 1e-8);
   }
 
   double direction_expect3[nband][3] = {
@@ -122,8 +123,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   for(int b = 0; b < cam.number_band(); ++b) {
     ScLookVector slv_inner = cam.sc_look_vector(fc, b);
     for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_CLOSE(slv_inner.direction()[i], direction_expect3[b][i],
-                        1e-8);
+      BOOST_CHECK_CLOSE(slv_inner.direction()[static_cast<std::size_t>(i)],
+                        direction_expect3[b][i], 1e-8);
   }
   double angular_separation_expect[nband] = {
       -2.87509743311235464389e-03, 0.0,
@@ -194,7 +195,8 @@ BOOST_AUTO_TEST_CASE(line_direction_reversed_test)
   for(int b = 0; b < cam.number_band(); ++b) {
     ScLookVector slv = cam.sc_look_vector(fc, b);
     for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_CLOSE(slv.direction()[i], direction_expect[b][i], 1e-8);
+      BOOST_CHECK_CLOSE(slv.direction()[static_cast<std::size_t>(i)],
+                        direction_expect[b][i], 1e-8);
   }
 }
 
@@ -290,7 +292,7 @@ BOOST_AUTO_TEST_CASE(parameters_and_rows)
   BOOST_CHECK_CLOSE(cam.yaw(), 180.1, 1e-8);
   ScLookVector lv2 = cam.sc_look_vector(fc, 0);
   double d = 0;
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     d += fabs(lv1.look_vector[i] - lv2.look_vector[i]);
   BOOST_CHECK(d > 1e-6);
   // Mask
@@ -346,7 +348,7 @@ BOOST_AUTO_TEST_CASE(jac_test)
   if(0)
     for(int i = 0; i < cam.parameter().rows(); ++i)
       std::cerr << i << ": " << cam.parameter()(i) << " "
-                << cam.parameter_name()[i] << "\n";
+                << cam.parameter_name()[static_cast<std::size_t>(i)] << "\n";
   cam.add_identity_gradient();
   FrameCoordinate fc(-0.9, 100);
   ScLookVector slv = cam.sc_look_vector(fc, 0);
@@ -376,7 +378,9 @@ BOOST_AUTO_TEST_CASE(jac_test)
     cam.parameter(p);
     ScLookVector slvp = cam.sc_look_vector(fc, 0);
     for(int j = 0; j < 3; ++j)
-      jac_fd(j, i) = (slvp.look_vector[j] - slv.look_vector[j]) / eps(i);
+      jac_fd(j, i) = (slvp.look_vector[static_cast<std::size_t>(j)] -
+                      slv.look_vector[static_cast<std::size_t>(j)]) /
+                     eps(i);
     FrameCoordinate fcp = cam.frame_coordinate(slv, 0);
     jac2_fd(0, i) = (fcp.line - fc_calc.line) / eps(i);
     jac2_fd(1, i) = (fcp.sample - fc_calc.sample) / eps(i);

@@ -130,11 +130,11 @@ swig_to_python_or_none(const boost::shared_ptr<GenericObject>* V)
 template<typename T>
 inline PyObject* swig_to_python(const std::vector<boost::shared_ptr<T>>& V)
 {
-  PyObject* res = PyList_New(V.size());
+  PyObject* res = PyList_New(static_cast<Py_ssize_t>(V.size()));
   if(!res)
     return nullptr;
   for(std::size_t i = 0; i < V.size(); ++i)
-    PyList_SetItem(res, i, swig_to_python(V[i]));
+    PyList_SetItem(res, static_cast<Py_ssize_t>(i), swig_to_python(V[i]));
   return res;
 }
 
@@ -148,11 +148,11 @@ template<typename T>
 inline PyObject*
 swig_to_python(const std::vector<std::vector<boost::shared_ptr<T>>>& V)
 {
-  PyObject* res = PyList_New(V.size());
+  PyObject* res = PyList_New(static_cast<Py_ssize_t>(V.size()));
   if(!res)
     return nullptr;
   for(std::size_t i = 0; i < V.size(); ++i)
-    PyList_SetItem(res, i, swig_to_python(V[i]));
+    PyList_SetItem(res, static_cast<Py_ssize_t>(i), swig_to_python(V[i]));
   return res;
 }
 

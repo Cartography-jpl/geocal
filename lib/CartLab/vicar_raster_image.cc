@@ -10,7 +10,7 @@ template<class Archive>
 void VicarRasterImage::save(Archive& ar,
                             [[maybe_unused]] const unsigned int version) const
 {
-  unsigned int ntile = number_tile();
+  unsigned int ntile = static_cast<unsigned int>(number_tile());
   int tile_number_line = number_tile_line();
   ar& GEOCAL_NVP2("number_tile", ntile) & GEOCAL_NVP(tile_number_line);
 }
@@ -22,7 +22,7 @@ void VicarRasterImage::load(Archive& ar,
   unsigned int ntile;
   int tile_number_line;
   ar& GEOCAL_NVP2("number_tile", ntile) & GEOCAL_NVP(tile_number_line);
-  initialize(band_id_, tile_number_line, ntile);
+  initialize(band_id_, tile_number_line, static_cast<int>(ntile));
 }
 
 template<class Archive>

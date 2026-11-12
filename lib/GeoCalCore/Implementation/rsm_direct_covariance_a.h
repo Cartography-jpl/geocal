@@ -63,7 +63,7 @@ public:
   const std::string& image_identifier_i(int ind) const
   {
     range_check(ind, 0, number_image());
-    return iidi[ind];
+    return iidi[static_cast<std::size_t>(ind)];
   }
 
   //-----------------------------------------------------------------------
@@ -73,7 +73,7 @@ public:
   int number_parameter_i(int ind) const
   {
     range_check(ind, 0, number_image());
-    return npari[ind];
+    return npari[static_cast<std::size_t>(ind)];
   }
 
   //-----------------------------------------------------------------------

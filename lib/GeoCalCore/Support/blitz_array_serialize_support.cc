@@ -13,7 +13,8 @@ namespace {
 // format of the one function per rank this replaced).
 //-----------------------------------------------------------------------
 
-template<int N> std::array<const char*, N> shape_names()
+template<int N>
+std::array<const char*, static_cast<std::size_t>(N)> shape_names()
 {
   if constexpr(N == 1)
     return {"size"};
@@ -66,7 +67,8 @@ void boost::serialization::save(Archive& ar, const blitz::Array<T, N>& A,
                                 const unsigned /* version */)
 {
   const blitz::Array<T, N> a = row_major(A);
-  const std::array<const char*, N> names = shape_names<N>();
+  const std::array<const char*, static_cast<std::size_t>(N)> names =
+      shape_names<N>();
   for(int i = 0; i < N; ++i) {
     int extent = a.extent(i);
     ar << GEOCAL_NVP2(names[static_cast<std::size_t>(i)], extent);
@@ -86,10 +88,12 @@ template<class Archive, class T, int N>
 void boost::serialization::load(Archive& ar, blitz::Array<T, N>& A,
                                 const unsigned /* version */)
 {
-  const std::array<const char*, N> names = shape_names<N>();
+  const std::array<const char*, static_cast<std::size_t>(N)> names =
+      shape_names<N>();
   blitz::TinyVector<int, N> shape;
   for(int i = 0; i < N; ++i)
-    ar >> GEOCAL_NVP2(names[static_cast<std::size_t>(i)], shape(i));
+    ar >> GEOCAL_NVP2(names[static_cast<std::size_t>(i)],
+                      shape(static_cast<unsigned int>(i)));
   blitz::Array<T, N> res(shape);
   if(res.size() > 0)
     ar >> GEOCAL_NVP2("data",

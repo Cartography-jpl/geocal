@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
       sample_sigma.push_back(0.1);
     }
   Rpc rpc2(rpc);
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     rpc2.line_numerator[i] = 0;
     rpc2.fit_line_numerator[i] = true;
     rpc2.sample_numerator[i] = 0;
@@ -134,7 +134,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   }
   std::set<int> blunder;
   rpc2.fit(gc, ic, line_sigma, sample_sigma, blunder);
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_CLOSE(rpc2.line_numerator[i], rpc.line_numerator[i], 0.1);
     BOOST_CHECK_CLOSE(rpc2.sample_numerator[i], rpc.sample_numerator[i], 0.1);
   }
@@ -142,13 +142,13 @@ BOOST_AUTO_TEST_CASE(basic_test)
   blitz::Array<double, 2> jac = rpc2.image_coordinate_jac_parm(gp);
   ImageCoordinate ic0 = rpc2.image_coordinate(gp);
   for(int i = 0; i < 3; ++i) {
-    rpc2.line_numerator[i] += eps;
-    rpc2.sample_numerator[i] += eps;
+    rpc2.line_numerator[static_cast<std::size_t>(i)] += eps;
+    rpc2.sample_numerator[static_cast<std::size_t>(i)] += eps;
     ImageCoordinate ic2_p = rpc2.image_coordinate(gp);
     BOOST_CHECK_CLOSE((ic2_p.line - ic0.line) / eps, jac(0, i), 1e-2);
     BOOST_CHECK_CLOSE((ic2_p.sample - ic0.sample) / eps, jac(1, 3 + i), 1e-2);
-    rpc2.line_numerator[i] -= eps;
-    rpc2.sample_numerator[i] -= eps;
+    rpc2.line_numerator[static_cast<std::size_t>(i)] -= eps;
+    rpc2.sample_numerator[static_cast<std::size_t>(i)] -= eps;
   }
 
   //-----------------------------------------------------------------------
@@ -171,15 +171,15 @@ BOOST_AUTO_TEST_CASE(basic_test)
     }
   Rpc rpc3(rpc);
   for(int i = 0; i < 20; ++i) {
-    rpc3.line_numerator[i] = 0;
-    rpc3.sample_numerator[i] = 0;
+    rpc3.line_numerator[static_cast<std::size_t>(i)] = 0;
+    rpc3.sample_numerator[static_cast<std::size_t>(i)] = 0;
     if(i > 1) {
-      rpc3.line_denominator[i] = 0;
-      rpc3.sample_denominator[i] = 0;
+      rpc3.line_denominator[static_cast<std::size_t>(i)] = 0;
+      rpc3.sample_denominator[static_cast<std::size_t>(i)] = 0;
     }
   }
   rpc3.fit_all(line, sample, latitude, longitude, h2);
-  for(int i = 0; i < 20; ++i) {
+  for(std::size_t i = 0; i < 20; ++i) {
     BOOST_CHECK_CLOSE(rpc3.line_numerator[i], rpc.line_numerator[i], 0.20);
     BOOST_CHECK_CLOSE(rpc3.sample_numerator[i], rpc.sample_numerator[i], 0.20);
     BOOST_CHECK_CLOSE(rpc3.line_denominator[i], rpc.line_denominator[i], 0.20);
@@ -196,7 +196,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(r(0, 0), ic_expect.line, 1e-4);
   BOOST_CHECK_CLOSE(r(1, 0), ic_expect.sample, 2e-3);
   Rpc rpc5 = rpc4.rpc_type_b();
-  for(int i = 0; i < 20; ++i) {
+  for(std::size_t i = 0; i < 20; ++i) {
     BOOST_CHECK_CLOSE(rpc5.line_numerator[i], rpc.line_numerator[i], 1e-4);
     BOOST_CHECK_CLOSE(rpc5.sample_numerator[i], rpc.sample_numerator[i], 1e-4);
     BOOST_CHECK_CLOSE(rpc5.line_denominator[i], rpc.line_denominator[i], 1e-4);
@@ -343,10 +343,12 @@ BOOST_AUTO_TEST_CASE(fit_recovers_known_rpc)
   // original coefficients.
   Rpc r2(rpc);
   for(int i = 0; i < 20; ++i) {
-    r2.line_numerator[i] += 1e-3 * (i + 1) * (i % 2 ? 1 : -1);
-    r2.sample_numerator[i] -= 1e-3 * (i + 1) * (i % 3 ? 1 : -1);
-    r2.fit_line_numerator[i] = true;
-    r2.fit_sample_numerator[i] = true;
+    r2.line_numerator[static_cast<std::size_t>(i)] +=
+        1e-3 * (i + 1) * (i % 2 ? 1 : -1);
+    r2.sample_numerator[static_cast<std::size_t>(i)] -=
+        1e-3 * (i + 1) * (i % 3 ? 1 : -1);
+    r2.fit_line_numerator[static_cast<std::size_t>(i)] = true;
+    r2.fit_sample_numerator[static_cast<std::size_t>(i)] = true;
   }
   std::set<int> blunder;
   r2.fit(gc, ic, sig, sig, blunder, 3, 0.8, false);
@@ -369,8 +371,8 @@ BOOST_AUTO_TEST_CASE(fit_recovers_known_rpc)
   // Only the parameters flagged are changed
   Rpc r3(rpc);
   for(int i = 0; i < 20; ++i) {
-    r3.fit_line_numerator[i] = (i == 0);
-    r3.fit_sample_numerator[i] = (i == 0 || i == 3);
+    r3.fit_line_numerator[static_cast<std::size_t>(i)] = (i == 0);
+    r3.fit_sample_numerator[static_cast<std::size_t>(i)] = (i == 0 || i == 3);
   }
   r3.line_numerator[0] += 0.002;
   r3.sample_numerator[0] -= 0.003;
@@ -384,8 +386,8 @@ BOOST_AUTO_TEST_CASE(fit_recovers_known_rpc)
   // empty (an empty Range used to abort in a Blitz debug build).
   Rpc r4(rpc);
   for(int i = 0; i < 20; ++i) {
-    r4.fit_line_numerator[i] = (i == 0);
-    r4.fit_sample_numerator[i] = false;
+    r4.fit_line_numerator[static_cast<std::size_t>(i)] = (i == 0);
+    r4.fit_sample_numerator[static_cast<std::size_t>(i)] = false;
   }
   blitz::Array<double, 2> jac = r4.image_coordinate_jac_parm(*gc[0]);
   BOOST_CHECK_EQUAL(jac.rows(), 2);
@@ -406,12 +408,12 @@ BOOST_AUTO_TEST_CASE(fit_blunder_detection)
   }
   std::set<int> truth = {7, 150};
   for(int b : truth) {
-    ic[b].line += 30;
-    ic[b].sample -= 25;
+    ic[static_cast<std::size_t>(b)].line += 30;
+    ic[static_cast<std::size_t>(b)].sample -= 25;
   }
   for(double chisq_thresh : {0.8, 1.0}) {
     Rpc r2(rpc);
-    for(int i = 0; i < 20; ++i) {
+    for(std::size_t i = 0; i < 20; ++i) {
       r2.fit_line_numerator[i] = true;
       r2.fit_sample_numerator[i] = true;
     }
@@ -434,7 +436,7 @@ BOOST_AUTO_TEST_CASE(fit_blunder_detection)
   }
   // Without blunder detection the blunders spoil the solution
   Rpc r4(rpc);
-  for(int i = 0; i < 20; ++i) {
+  for(std::size_t i = 0; i < 20; ++i) {
     r4.fit_line_numerator[i] = true;
     r4.fit_sample_numerator[i] = true;
   }
@@ -468,7 +470,7 @@ BOOST_AUTO_TEST_CASE(fit_failures)
   BOOST_CHECK_THROW(r.fit(gc, ic_short, sig, sig, blunder), Exception);
   // Nothing flagged to fit
   Rpc r2(rpc);
-  for(int i = 0; i < 20; ++i) {
+  for(std::size_t i = 0; i < 20; ++i) {
     r2.fit_line_numerator[i] = false;
     r2.fit_sample_numerator[i] = false;
   }
@@ -523,8 +525,9 @@ BOOST_AUTO_TEST_CASE(jacobians)
     // of the two types
     Rpc rr(r);
     for(int i = 0; i < 20; ++i) {
-      rr.fit_line_numerator[i] = (i % 3 == 0);
-      rr.fit_sample_numerator[i] = (i % 4 == 1 || i == 19);
+      rr.fit_line_numerator[static_cast<std::size_t>(i)] = (i % 3 == 0);
+      rr.fit_sample_numerator[static_cast<std::size_t>(i)] =
+          (i % 4 == 1 || i == 19);
     }
     int nl = 7, ns = 6; // i%3==0 for 0..18 is 7; i%4==1 -> 1,5,9,13,17 + 19
     blitz::Array<double, 2> jp = rr.image_coordinate_jac_parm(lat, lon, h);
@@ -532,7 +535,7 @@ BOOST_AUTO_TEST_CASE(jacobians)
     BOOST_CHECK_EQUAL(jp.cols(), nl + ns);
     ImageCoordinate i0 = rr.image_coordinate(lat, lon, h);
     int cl = 0, cs = nl;
-    for(int i = 0; i < 20; ++i) {
+    for(std::size_t i = 0; i < 20; ++i) {
       if(rr.fit_line_numerator[i]) {
         Rpc r2(rr);
         double d = 1e-6;
@@ -567,10 +570,10 @@ BOOST_AUTO_TEST_CASE(type_a_b_equivalence)
   BOOST_CHECK(ra.rpc_type == Rpc::RPC_A);
   // Conversion of an already converted RPC is a copy.
   Rpc ra2 = ra.rpc_type_a();
-  for(int i = 0; i < 20; ++i)
+  for(std::size_t i = 0; i < 20; ++i)
     BOOST_CHECK_EQUAL(ra2.line_numerator[i], ra.line_numerator[i]);
   Rpc rb = rpc.rpc_type_b();
-  for(int i = 0; i < 20; ++i)
+  for(std::size_t i = 0; i < 20; ++i)
     BOOST_CHECK_EQUAL(rb.sample_denominator[i], rpc.sample_denominator[i]);
   // The two types give the same image coordinates at a set of points.
   for(double dh : {-200.0, 0.0, 300.0})
@@ -803,7 +806,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_EQUAL(rpcr->print_to_string(), rpc.print_to_string());
   BOOST_CHECK(rpcr->rpc_type == rpc.rpc_type);
   BOOST_CHECK_EQUAL(rpcr->height_scale, rpc.height_scale);
-  for(int i = 0; i < 20; ++i) {
+  for(std::size_t i = 0; i < 20; ++i) {
     BOOST_CHECK_EQUAL(rpcr->line_numerator[i], rpc.line_numerator[i]);
     BOOST_CHECK_EQUAL(rpcr->sample_denominator[i], rpc.sample_denominator[i]);
     BOOST_CHECK_EQUAL(rpcr->fit_line_numerator[i], rpc.fit_line_numerator[i]);

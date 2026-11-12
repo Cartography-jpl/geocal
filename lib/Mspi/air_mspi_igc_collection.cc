@@ -224,7 +224,8 @@ void AirMspiIgcCollection::calc_min_max_l1b1_line()
   max_l1b1_line_.clear();
   for(int i = 0; i < number_image(); ++i) {
     AirMspiTimeTable tt(l1b1_file_name(i), swath_to_use);
-    view_config_[i].add("l1b1_granule_id", tt.l1b1_granule_id());
+    view_config_[static_cast<std::size_t>(i)].add("l1b1_granule_id",
+                                                  tt.l1b1_granule_id());
     int min_ln = tt.min_line();
     int max_ln = tt.max_line();
     // Trim time if orbit doesn't cover the full range the time table does.
@@ -262,16 +263,16 @@ AirMspiIgcCollection::air_mspi_igc(int Image_index) const
   // and add enough space to hold all the data.
   if(igc.empty()) {
     boost::shared_ptr<AirMspiIgc> null_ptr;
-    igc.insert(igc.end(), number_image(), null_ptr);
+    igc.insert(igc.end(), static_cast<std::size_t>(number_image()), null_ptr);
   }
-  if(!igc[Image_index]) {
-    igc[Image_index].reset(new AirMspiIgc(
+  if(!igc[static_cast<std::size_t>(Image_index)]) {
+    igc[static_cast<std::size_t>(Image_index)].reset(new AirMspiIgc(
         orbit_, camera_, gimbal_, dem, l1b1_file_name(Image_index),
         min_l1b1_line(Image_index), max_l1b1_line(Image_index), swath_to_use,
         "Image " + boost::lexical_cast<std::string>(Image_index),
         dem_resolution));
   }
-  return igc[Image_index];
+  return igc[static_cast<std::size_t>(Image_index)];
 }
 
 // see base class for description.
@@ -306,7 +307,7 @@ void AirMspiIgcCollection::print(std::ostream& Os) const
   blitz::Array<double, 1> p = parameter_subset();
   std::vector<std::string> pname = parameter_name_subset();
   for(int i = 0; i < p.rows(); ++i)
-    Os << "    " << pname[i] << ": " << p(i) << "\n";
+    Os << "    " << pname[static_cast<std::size_t>(i)] << ": " << p(i) << "\n";
 }
 
 //-----------------------------------------------------------------------
@@ -332,9 +333,12 @@ AirMspiIgcCollection::AirMspiIgcCollection(const AirMspiIgcCollection& Original,
   base_directory_canonical = Original.base_directory_canonical;
   swath_to_use = Original.swath_to_use;
   BOOST_FOREACH(int i, Index_set) {
-    view_config_.push_back(MspiConfigFile(Original.view_config_[i]));
-    min_l1b1_line_.push_back(Original.min_l1b1_line_[i]);
-    max_l1b1_line_.push_back(Original.max_l1b1_line_[i]);
+    view_config_.push_back(
+        MspiConfigFile(Original.view_config_[static_cast<std::size_t>(i)]));
+    min_l1b1_line_.push_back(
+        Original.min_l1b1_line_[static_cast<std::size_t>(i)]);
+    max_l1b1_line_.push_back(
+        Original.max_l1b1_line_[static_cast<std::size_t>(i)]);
   }
   add_object(camera_);
   add_object(gimbal_);

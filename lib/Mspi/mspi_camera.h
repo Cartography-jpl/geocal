@@ -143,7 +143,7 @@ public:
   int row_number(int Band) const
   {
     range_check(Band, 0, number_band());
-    return row_number_[Band];
+    return row_number_[static_cast<std::size_t>(Band)];
   }
   double angular_separation(int Reference_band, int Target_band) const;
   void paraxial_offset(int Band, const FrameCoordinate& F, double& Line_offset,

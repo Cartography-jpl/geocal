@@ -125,7 +125,7 @@ std::string RsmId::tre_string() const
       res += str_check_size(num_missing() % "", 21);
   } else if(gconv3) {
     res += "R";
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       res +=
           str_check_size(num_format() % gconv3->parameter()->cf_offset[i], 21);
     // This is column major order
@@ -142,9 +142,10 @@ std::string RsmId::tre_string() const
     throw Exception("Ground domain vertex needs to be exactly 8 points");
   double x[8], y[8], z[8];
   for(int i = 0; i < 8; ++i) {
-    if(!ground_domain_vertex_[i])
+    if(!ground_domain_vertex_[static_cast<std::size_t>(i)])
       throw Exception("ground_domain_vertex needs to be filled in");
-    cconv->convert_to_coordinate(*ground_domain_vertex_[i], x[i], y[i], z[i]);
+    cconv->convert_to_coordinate(
+        *ground_domain_vertex_[static_cast<std::size_t>(i)], x[i], y[i], z[i]);
   }
   // Check the vertex constraint
   if(!(x[0] < x[1] && y[0] < y[2] && z[0] < z[4]))
@@ -232,7 +233,7 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
     boost::shared_ptr<LocalRcParameter> lp =
         boost::make_shared<LocalRcParameter>();
     lp->cf_prototype = boost::make_shared<Ecr>(0, 0, 0);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       lp->cf_offset[i] = read_size<double>(in, 21, true);
     // Column major order
     for(int j = 0; j < 3; ++j)
@@ -246,7 +247,7 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
     throw e;
   }
   res->ground_domain_vertex_.resize(8);
-  for(int i = 0; i < 8; ++i) {
+  for(std::size_t i = 0; i < 8; ++i) {
     double x = read_size<double>(in, 21, true);
     double y = read_size<double>(in, 21, true);
     double z = read_size<double>(in, 21, true);
@@ -374,7 +375,7 @@ inline bool ground_domain_test(const boost::array<double, 3>& x,
 {
   // This is (x-t1)^T((t2-t1) x (t3-t1)) >=0
   boost::array<double, 3> t4{}, t5{}, t6{}, t7{};
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     t4[i] = x[i] - t1[i];
     t5[i] = t2[i] - t1[i];
     t6[i] = t3[i] - t1[i];
@@ -394,7 +395,7 @@ bool RsmId::in_ground_domain(const GroundCoordinate& Gc) const
   boost::array<double, 3> x{};
   coordinate_converter()->convert_to_coordinate(Gc, x[0], x[1], x[2]);
   std::vector<boost::array<double, 3>> v;
-  for(int i = 0; i < 8; ++i) {
+  for(std::size_t i = 0; i < 8; ++i) {
     boost::array<double, 3> t{};
     coordinate_converter()->convert_to_coordinate(*ground_domain_vertex_[i],
                                                   t[0], t[1], t[2]);

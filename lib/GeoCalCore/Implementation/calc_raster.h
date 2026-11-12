@@ -59,7 +59,7 @@ protected:
   //-----------------------------------------------------------------------
 
   explicit CalcRaster(int Number_tile = 4)
-    : tile(Number_tile), lstart(-1), sstart(-1)
+    : tile(static_cast<std::size_t>(Number_tile)), lstart(-1), sstart(-1)
   {
     next_swap = tile.begin();
   }
@@ -70,8 +70,8 @@ protected:
   //-----------------------------------------------------------------------
 
   CalcRaster(int Nline, int Nsamp, int Number_tile = 4)
-    : RasterImageVariable(Nline, Nsamp), data(0, 0), tile(Number_tile),
-      lstart(-1), sstart(-1)
+    : RasterImageVariable(Nline, Nsamp), data(0, 0),
+      tile(static_cast<std::size_t>(Number_tile)), lstart(-1), sstart(-1)
   {
     next_swap = tile.begin();
   }
@@ -84,7 +84,7 @@ protected:
   CalcRaster(int Nline, int Nsamp, int Ntileln, int Ntilesmp,
              int Number_tile = 4)
     : RasterImageVariable(Nline, Nsamp, Ntileln, Ntilesmp), data(0, 0),
-      tile(Number_tile), lstart(-1), sstart(-1)
+      tile(static_cast<std::size_t>(Number_tile)), lstart(-1), sstart(-1)
   {
     next_swap = tile.begin();
   }
@@ -95,8 +95,8 @@ protected:
   //-----------------------------------------------------------------------
 
   explicit CalcRaster(const MapInfo& Mi, int Number_tile = 4)
-    : RasterImageVariable(Mi), data(0, 0), tile(Number_tile), lstart(-1),
-      sstart(-1)
+    : RasterImageVariable(Mi), data(0, 0),
+      tile(static_cast<std::size_t>(Number_tile)), lstart(-1), sstart(-1)
   {
     next_swap = tile.begin();
   }
@@ -110,8 +110,8 @@ protected:
   /// underlying data.
   //-----------------------------------------------------------------------
   explicit CalcRaster(const RasterImage& Img, int Number_tile = 4)
-    : RasterImageVariable(Img), data(0, 0), tile(Number_tile), lstart(-1),
-      sstart(-1)
+    : RasterImageVariable(Img), data(0, 0),
+      tile(static_cast<std::size_t>(Number_tile)), lstart(-1), sstart(-1)
   {
     number_tile_line_ = Img.number_tile_line();
     number_tile_sample_ = Img.number_tile_sample();

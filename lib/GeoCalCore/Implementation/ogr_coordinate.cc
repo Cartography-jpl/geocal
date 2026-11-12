@@ -234,7 +234,7 @@ blitz::Array<double, 2> OgrWrapper::lat_lon_coordinate_convert(
   blitz::Array<double, 1> x = longitude.copy();
   blitz::Array<double, 1> y = latitude.copy();
   const_cast<OGRCoordinateTransformation*>(inverse_transform())
-      ->Transform(latitude.rows(), &x(0), &y(0));
+      ->Transform(static_cast<std::size_t>(latitude.rows()), &x(0), &y(0));
   blitz::Array<double, 2> res(x.rows(), 2);
   res(ra, 0) = x;
   res(ra, 1) = y;

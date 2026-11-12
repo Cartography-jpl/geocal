@@ -1225,4 +1225,30 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 
 ## Entries after the split (newest last)
 
-(none yet)
+### 2026-11-12: Phase 1 item 3, `-Wsign-conversion` adopted
+
+The maintainer chose to adopt it now (rather than leave it off or move it to Phase 2 item 5) after seeing the
+measurement: 1,317 warnings (1,102 locations) in 176 files; about 1,190 were a `std::vector` or `boost::array`
+indexed with an `int` counter, often the same counter that indexes Blitz arrays (`int`). The other ~130
+(sizes passed to GSL, FFTW and `std::vector`, `int`/`unsigned` tile counts, `std::streamsize`, `Py_ssize_t`,
+iterator offsets, `lseek`) were reviewed and had no bugs.
+
+* How: gcc's SARIF output (`-fdiagnostics-format=sarif-stderr`) gives each warning's source range. Loop
+  counters that only index containers became `std::size_t` (160 loops, before and after the casts); every
+  other range got a `static_cast` to the target type (744 casts). The template parameters of
+  `MemoryMapArray` and `QuickBirdFile` that are only array sizes are `std::size_t` now. By hand:
+  `std::streamsize`, `Py_ssize_t` (`swig_rules/lib/swig_to_python.h`), `off_t`, iterator offsets, the
+  `multi_array` shape/index mixes in `tile.h` and `tiled_file.h`, and `substr(t + 1, -1)` →
+  `substr(t + 1)` in `orbit_des.cc` (the same thing). No behavior change.
+* What went wrong with the script, for next time: gcc's range is the declared name for a direct
+  initialization (`std::vector<T> buf(n)`), the macro name for a conversion inside a macro's expansion
+  (`BOOST_CHECK_CLOSE(a[i], ...)`, 171 of them), and the operator for some binary expressions; one range
+  covered a whole `*=`. The SARIF collection drops errors, so after each pass run a plain
+  `-fsyntax-only` over every file that prints errors too. Conversions inside macro arguments have the
+  right column in the text output. clang-tidy's `bugprone-misplaced-widening-cast` then wanted
+  `static_cast<std::size_t>(i) + 1` rather than `static_cast<std::size_t>(i + 1)` (31).
+* Checked with a clean `--enable-werror` rebuild (`make clean` in `build-werror` after reconfiguring),
+  plus the full set: 213/213 C++ suites, lint clean, no-serialization build, python 2162 passed.
+* Rifle: the MSP and other optional-library code is not compiled here, so the rifle `--enable-werror`
+  build may find more.
+* `check_all.sh` can stop using its baseline for `-Wsign-conversion` (Phase 0 step 4).

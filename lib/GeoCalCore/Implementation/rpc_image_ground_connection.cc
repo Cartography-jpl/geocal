@@ -23,9 +23,9 @@ Array<double, 1> RpcImageGroundConnection::parameter() const
   Array<double, 1> res(rpc_->line_numerator.size() +
                        rpc_->sample_numerator.size() + 1);
   int j = 0;
-  for(int i = 0; i < static_cast<int>(rpc_->fit_line_numerator.size()); ++i)
+  for(std::size_t i = 0; i < rpc_->fit_line_numerator.size(); ++i)
     res(j++) = rpc_->line_numerator[i];
-  for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)
+  for(std::size_t i = 0; i < rpc_->fit_sample_numerator.size(); ++i)
     res(j++) = rpc_->sample_numerator[i];
   res(j++) = rpc_->height_offset;
   return res;
@@ -50,9 +50,9 @@ blitz::Array<bool, 1> RpcImageGroundConnection::parameter_mask() const
   Array<bool, 1> res(rpc_->fit_line_numerator.size() +
                      rpc_->fit_sample_numerator.size() + 1);
   int j = 0;
-  for(int i = 0; i < static_cast<int>(rpc_->fit_line_numerator.size()); ++i)
+  for(std::size_t i = 0; i < rpc_->fit_line_numerator.size(); ++i)
     res(j++) = rpc_->fit_line_numerator[i];
-  for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)
+  for(std::size_t i = 0; i < rpc_->fit_sample_numerator.size(); ++i)
     res(j++) = rpc_->fit_sample_numerator[i];
   res(j++) = fit_height_offset();
   return res;
@@ -85,9 +85,9 @@ void RpcImageGroundConnection::parameter(const blitz::Array<double, 1>& Parm)
     throw e;
   }
   int j = 0;
-  for(int i = 0; i < static_cast<int>(rpc_->fit_line_numerator.size()); ++i)
+  for(std::size_t i = 0; i < rpc_->fit_line_numerator.size(); ++i)
     rpc_->line_numerator[i] = Parm(j++);
-  for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)
+  for(std::size_t i = 0; i < rpc_->fit_sample_numerator.size(); ++i)
     rpc_->sample_numerator[i] = Parm(j++);
   rpc_->height_offset = Parm(j++);
 }
@@ -104,12 +104,12 @@ Array<double, 2> RpcImageGroundConnection::image_coordinate_jac_cf(
   boost::shared_ptr<CartesianFixed> gc2 = Gc.convert_to_cf();
   const double eps = 10;
   for(int i = 0; i < 3; ++i) {
-    gc2->position[i] += eps;
+    gc2->position[static_cast<std::size_t>(i)] += eps;
     dgeod_decr(0, i) = (gc2->latitude() - g0.latitude()) / eps;
     dgeod_decr(1, i) = (gc2->longitude() - g0.longitude()) / eps;
     dgeod_decr(2, i) =
         (gc2->height_reference_surface() - g0.height_reference_surface()) / eps;
-    gc2->position[i] -= eps;
+    gc2->position[static_cast<std::size_t>(i)] -= eps;
   }
   Array<double, 2> jac_geod = rpc_->image_coordinate_jac(
       g0.latitude(), g0.longitude(), g0.height_reference_surface());

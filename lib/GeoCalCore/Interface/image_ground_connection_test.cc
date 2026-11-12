@@ -247,8 +247,10 @@ BOOST_AUTO_TEST_CASE(look_vectors)
   boost::shared_ptr<CartesianFixedLookVector> l2 =
       igc.cf_look_vector_lv(ImageCoordinate(11, 22));
   for(int k = 0; k < 3; ++k) {
-    BOOST_CHECK_CLOSE(a(1, 2, 0, 0, 0, 0, k), p2->position[k], 1e-8);
-    BOOST_CHECK_CLOSE(a(1, 2, 0, 0, 0, 1, k), l2->look_vector[k], 1e-8);
+    BOOST_CHECK_CLOSE(a(1, 2, 0, 0, 0, 0, k),
+                      p2->position[static_cast<std::size_t>(k)], 1e-8);
+    BOOST_CHECK_CLOSE(a(1, 2, 0, 0, 0, 1, k),
+                      l2->look_vector[static_cast<std::size_t>(k)], 1e-8);
   }
   // 2 x 2 subpixels, 2 integration steps. Subpixel centers are at
   // -0.25 and +0.25 relative to the pixel center.
@@ -258,8 +260,10 @@ BOOST_AUTO_TEST_CASE(look_vectors)
   boost::shared_ptr<CartesianFixed> p3 =
       igc.cf_look_vector_pos(ImageCoordinate(10 - 0.25, 20 + 0.25));
   for(int k = 0; k < 3; ++k) {
-    BOOST_CHECK_CLOSE(b(0, 0, 0, 1, 0, 0, k), p3->position[k], 1e-8);
-    BOOST_CHECK_CLOSE(b(0, 0, 0, 1, 1, 0, k), p3->position[k], 1e-8);
+    BOOST_CHECK_CLOSE(b(0, 0, 0, 1, 0, 0, k),
+                      p3->position[static_cast<std::size_t>(k)], 1e-8);
+    BOOST_CHECK_CLOSE(b(0, 0, 0, 1, 1, 0, k),
+                      p3->position[static_cast<std::size_t>(k)], 1e-8);
   }
 }
 
@@ -663,13 +667,13 @@ BOOST_AUTO_TEST_CASE(image_coordinate_derivative_orbit_parameters)
   BOOST_CHECK_EQUAL(np, 6);
   std::vector<double> p;
   Array<double, 1> p0 = orb->parameter_subset().copy();
-  p.reserve(np);
+  p.reserve(static_cast<std::size_t>(np));
   for(int i = 0; i < np; ++i)
     p.push_back(p0(i));
   auto setp = [&orb, np](const std::vector<AutoDerivative<double>>& v) {
     Array<AutoDerivative<double>, 1> a(np);
     for(int i = 0; i < np; ++i)
-      a(i) = v[i];
+      a(i) = v[static_cast<std::size_t>(i)];
     orb->parameter_with_derivative_subset(ArrayAd<double, 1>(a));
   };
   auto fl = [&](const std::vector<AutoDerivative<double>>& v) {
@@ -691,9 +695,9 @@ BOOST_AUTO_TEST_CASE(image_coordinate_derivative_orbit_parameters)
   // And the value agrees with image_coordinate. And the Jacobian from
   // image_coordinate_jac_parm is the same one.
   std::vector<AutoDerivative<double>> pv;
-  pv.reserve(np);
+  pv.reserve(static_cast<std::size_t>(np));
   for(int i = 0; i < np; ++i)
-    pv.push_back(AutoDerivative<double>(p[i], i, np));
+    pv.push_back(AutoDerivative<double>(p[static_cast<std::size_t>(i)], i, np));
   setp(pv);
   ImageCoordinateWithDerivative icd = igc.image_coordinate_with_derivative(*gc);
   ImageCoordinate ic2 = igc.image_coordinate(*gc);

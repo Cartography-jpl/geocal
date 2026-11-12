@@ -38,7 +38,7 @@ TiePoint::TiePoint(const TiePoint& Tp)
     ground_location_(Tp.ground_location_->convert_to_cf()), ic_(Tp.ic_.size()),
     line_sigma_(Tp.line_sigma_.copy()), sample_sigma_(Tp.sample_sigma_.copy())
 {
-  for(int i = 0; i < static_cast<int>(ic_.size()); ++i)
+  for(std::size_t i = 0; i < ic_.size(); ++i)
     if(Tp.ic_[i])
       ic_[i] = boost::make_shared<ImageCoordinate>(*Tp.ic_[i]);
 }
@@ -55,7 +55,7 @@ TiePoint& TiePoint::operator=(const TiePoint& Tp)
   ic_.resize(Tp.ic_.size());
   line_sigma_.reference(Tp.line_sigma_.copy());
   sample_sigma_.reference(Tp.sample_sigma_.copy());
-  for(int i = 0; i < static_cast<int>(ic_.size()); ++i)
+  for(std::size_t i = 0; i < ic_.size(); ++i)
     if(Tp.ic_[i])
       ic_[i] = boost::make_shared<ImageCoordinate>(*Tp.ic_[i]);
   return *this;
@@ -102,9 +102,9 @@ blitz::Array<double, 2> TiePoint::ic() const
   blitz::Array<double, 2> res(2, number_image());
   double nanv = nan("");
   for(int i = 0; i < number_image(); ++i)
-    if(ic_[i]) {
-      res(0, i) = ic_[i]->line;
-      res(1, i) = ic_[i]->sample;
+    if(ic_[static_cast<std::size_t>(i)]) {
+      res(0, i) = ic_[static_cast<std::size_t>(i)]->line;
+      res(1, i) = ic_[static_cast<std::size_t>(i)]->sample;
     } else {
       res(0, i) = nanv;
       res(1, i) = nanv;
@@ -121,7 +121,7 @@ blitz::Array<double, 2> TiePoint::ic_sigma() const
   blitz::Array<double, 2> res(2, number_image());
   double nanv = nan("");
   for(int i = 0; i < number_image(); ++i)
-    if(ic_[i]) {
+    if(ic_[static_cast<std::size_t>(i)]) {
       res(0, i) = line_sigma_(i);
       res(1, i) = sample_sigma_(i);
     } else {
@@ -141,7 +141,7 @@ blitz::Array<double, 2> TiePoint::ic_pred(const IgcCollection& Igccol) const
   blitz::Array<double, 2> res(2, number_image());
   double nanv = nan("");
   for(int i = 0; i < number_image(); ++i)
-    if(ic_[i]) {
+    if(ic_[static_cast<std::size_t>(i)]) {
       ImageCoordinate icp = Igccol.image_coordinate(i, *ground_location());
       res(0, i) = icp.line;
       res(1, i) = icp.sample;
@@ -245,7 +245,7 @@ blitz::Array<double, 2> TiePointCollection::data_array(
     numcol += 2;
   blitz::Array<double, 2> res(size(), numcol);
   for(int i = 0; i < res.rows(); ++i) {
-    boost::shared_ptr<TiePoint> tp = (*this)[i];
+    boost::shared_ptr<TiePoint> tp = (*this)[static_cast<std::size_t>(i)];
     res(i, 0) = tp->id();
     res(i, 1) = (tp->is_gcp() ? 1 : 0);
     res(i, 2) = tp->ground_location()->longitude();

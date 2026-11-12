@@ -296,7 +296,7 @@ BOOST_AUTO_TEST_CASE(serialization_mars_fixed)
   if(false)
     std::cerr << d;
   boost::shared_ptr<PlanetFixed> mfr = serialize_read_string<PlanetFixed>(d);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(mf->position[i], mfr->position[i], 1e-4);
   BOOST_CHECK_EQUAL(mfr->naif_code(),
                     static_cast<int>(PlanetConstant::MARS_NAIF_CODE));
@@ -313,7 +313,7 @@ BOOST_AUTO_TEST_CASE(serialization_mars_inertial)
     std::cerr << d;
   boost::shared_ptr<PlanetInertial> mir =
       serialize_read_string<PlanetInertial>(d);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(mi->position[i], mir->position[i], 1e-4);
   BOOST_CHECK_EQUAL(mir->naif_code(),
                     static_cast<int>(PlanetConstant::MARS_NAIF_CODE));

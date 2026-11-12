@@ -37,8 +37,8 @@ void GeometricTiePoints::add_point(const ImageCoordinate& X_ic,
     y_tie.push_back(Y_ic);
     return;
   }
-  x_tie[replace_point_] = X_ic;
-  y_tie[replace_point_] = Y_ic;
+  x_tie[static_cast<std::size_t>(replace_point_)] = X_ic;
+  y_tie[static_cast<std::size_t>(replace_point_)] = Y_ic;
   ++replace_point_;
   notify_update();
 }
@@ -50,8 +50,8 @@ blitz::Array<double, 2> GeometricTiePoints::x() const
 {
   blitz::Array<double, 2> res(static_cast<int>(x_tie.size()), 2);
   for(int i = 0; i < res.rows(); ++i) {
-    res(i, 0) = x_tie[i].line;
-    res(i, 1) = x_tie[i].sample;
+    res(i, 0) = x_tie[static_cast<std::size_t>(i)].line;
+    res(i, 1) = x_tie[static_cast<std::size_t>(i)].sample;
   }
   return res;
 }
@@ -76,8 +76,8 @@ blitz::Array<double, 2> GeometricTiePoints::y() const
 {
   blitz::Array<double, 2> res(static_cast<int>(y_tie.size()), 2);
   for(int i = 0; i < res.rows(); ++i) {
-    res(i, 0) = y_tie[i].line;
-    res(i, 1) = y_tie[i].sample;
+    res(i, 0) = y_tie[static_cast<std::size_t>(i)].line;
+    res(i, 1) = y_tie[static_cast<std::size_t>(i)].sample;
   }
   return res;
 }

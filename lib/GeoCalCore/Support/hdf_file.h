@@ -127,11 +127,11 @@ HdfFile::read_attribute(const std::string& Aname) const
       e << "Attribute " << Aname << " does not have the expected rank of " << D;
       throw e;
     }
-    hsize_t dims[D];
+    hsize_t dims[static_cast<std::size_t>(D)];
     ds.getSimpleExtentDims(dims, nullptr);
     blitz::TinyVector<int, D> dims2;
     for(int i = 0; i < D; ++i)
-      dims2(i) = static_cast<int>(dims[i]);
+      dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
     blitz::Array<T, D> res(dims2);
     a.read(pred_arr<T>(), res.dataFirst());
     return res;
@@ -205,12 +205,12 @@ HdfFile::read_attribute<std::vector<std::string>>(
     }
     hsize_t dims[1];
     ds.getSimpleExtentDims(dims, nullptr);
-    int nelem = static_cast<int>(dims[0]);
+    std::size_t nelem = dims[0];
     std::vector<char*> ptr(nelem);
     StrType st = a.getStrType();
     a.read(st, static_cast<void*>(ptr.data()));
     std::vector<std::string> res(nelem);
-    for(int i = 0; i < nelem; ++i) {
+    for(std::size_t i = 0; i < nelem; ++i) {
       res[i] = std::string(ptr[i]);
       // Fixed length strings may have trailing spaces. Truncate them.
       size_t t = res[i].find_last_not_of(' ');
@@ -253,11 +253,11 @@ public:
           << D;
         throw e;
       }
-      hsize_t dims[D];
+      hsize_t dims[static_cast<std::size_t>(D)];
       ds.getSimpleExtentDims(dims, nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
-        dims2(i) = static_cast<int>(dims[i]);
+        dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
       blitz::Array<T, D> res(dims2);
       d.read(res.dataFirst(), hf.pred_arr<T>());
       return res;
@@ -316,11 +316,11 @@ public:
           << D;
         throw e;
       }
-      hsize_t dims[D];
+      hsize_t dims[static_cast<std::size_t>(D)];
       ds.getSimpleExtentDims(dims, nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
-        dims2(i) = static_cast<int>(dims[i]);
+        dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
 
       DataType dt = d.getDataType();
       blitz::Array<std::string, D> result_data(dims2);
@@ -340,8 +340,8 @@ public:
       } else {
         int flat_size = 1;
         for(int i = 0; i < D; i++)
-          flat_size *= dims2[i];
-        flat_size *= dt.getSize();
+          flat_size *= dims2[static_cast<unsigned int>(i)];
+        flat_size *= static_cast<int>(dt.getSize());
         blitz::Array<char, 1> read_data(flat_size);
         d.read(read_data.dataFirst(), d.getStrType());
 
@@ -401,8 +401,8 @@ public:
       } else {
         int flat_size = 1;
         for(int i = 0; i < D; i++)
-          flat_size *= Size(i);
-        flat_size *= dt.getSize();
+          flat_size *= static_cast<int>(Size(static_cast<unsigned int>(i)));
+        flat_size *= static_cast<int>(dt.getSize());
         blitz::Array<char, 1> read_data(flat_size);
         d.read(read_data.dataFirst(), d.getStrType(), ms, ds);
 

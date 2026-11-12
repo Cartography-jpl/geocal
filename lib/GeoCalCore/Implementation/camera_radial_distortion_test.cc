@@ -128,7 +128,7 @@ BOOST_AUTO_TEST_CASE(round_trips_and_orders)
       FrameCoordinate fc(line, samp);
       ScLookVector s3 = cam3.sc_look_vector(fc, 0);
       ScLookVector s4 = cam4.sc_look_vector(fc, 0);
-      for(int i = 0; i < 3; ++i)
+      for(std::size_t i = 0; i < 3; ++i)
         BOOST_CHECK_SMALL(s3.look_vector[i] - s4.look_vector[i], 1e-10);
       FrameCoordinate r = cam3.frame_coordinate(s3, 0);
       BOOST_CHECK_SMALL(r.line - line, 1e-3);
@@ -136,7 +136,7 @@ BOOST_AUTO_TEST_CASE(round_trips_and_orders)
       // Derivative versions agree with value versions
       ScLookVectorWithDerivative sd = cam3.sc_look_vector_with_derivative(
           FrameCoordinateWithDerivative(line, samp), 0);
-      for(int i = 0; i < 3; ++i)
+      for(std::size_t i = 0; i < 3; ++i)
         BOOST_CHECK_SMALL(sd.look_vector[i].value() - s3.look_vector[i], 1e-10);
       FrameCoordinateWithDerivative rd =
           cam3.frame_coordinate_with_derivative(sd, 0);
@@ -158,7 +158,7 @@ BOOST_AUTO_TEST_CASE(round_trips_and_orders)
                         0.1, 0.1, 100.0, FrameCoordinate(100, 100));
   ScLookVector sz = camz.sc_look_vector(FrameCoordinate(10, 20), 0);
   ScLookVector sq = camq.sc_look_vector(FrameCoordinate(10, 20), 0);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(sz.look_vector[i] - sq.look_vector[i], 1e-10);
 }
 

@@ -15,7 +15,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(m1.gsl()->size2, static_cast<size_t>(3));
   for(int i = 0; i < t1.extent(0); ++i)
     for(int j = 0; j < t1.extent(1); ++j)
-      BOOST_CHECK_CLOSE(gsl_matrix_get(m1.gsl(), i, j), t1(i, j), 1e-4);
+      BOOST_CHECK_CLOSE(gsl_matrix_get(m1.gsl(), static_cast<std::size_t>(i),
+                                       static_cast<std::size_t>(j)),
+                        t1(i, j), 1e-4);
   gsl_matrix_set(m1.gsl(), 1, 2, 3.0);
   BOOST_CHECK_CLOSE(t1(1, 2), 3.0, 1e-4);
   gsl_matrix* t2 = gsl_matrix_alloc(2, 3);
@@ -26,7 +28,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(m2.gsl()->size2, static_cast<size_t>(3));
   for(int i = 0; i < t1.extent(0); ++i)
     for(int j = 0; j < t1.extent(1); ++j)
-      BOOST_CHECK_CLOSE(gsl_matrix_get(m2.gsl(), i, j), t1(i, j), 1e-4);
+      BOOST_CHECK_CLOSE(gsl_matrix_get(m2.gsl(), static_cast<std::size_t>(i),
+                                       static_cast<std::size_t>(j)),
+                        t1(i, j), 1e-4);
 }
 
 BOOST_AUTO_TEST_CASE(geocal_gsl_vector)
@@ -37,7 +41,8 @@ BOOST_AUTO_TEST_CASE(geocal_gsl_vector)
   BOOST_CHECK(blitz::all(fabs(m1.blitz_array() - t1) < 1e-8));
   BOOST_CHECK_EQUAL(m1.gsl()->size, static_cast<size_t>(3));
   for(int i = 0; i < t1.extent(0); ++i)
-    BOOST_CHECK_CLOSE(gsl_vector_get(m1.gsl(), i), t1(i), 1e-4);
+    BOOST_CHECK_CLOSE(gsl_vector_get(m1.gsl(), static_cast<std::size_t>(i)),
+                      t1(i), 1e-4);
   gsl_vector_set(m1.gsl(), 1, 3.0);
   BOOST_CHECK_CLOSE(t1(1), 3.0, 1e-4);
   gsl_vector* t2 = gsl_vector_alloc(3);
@@ -46,7 +51,8 @@ BOOST_AUTO_TEST_CASE(geocal_gsl_vector)
   BOOST_CHECK(blitz::all(fabs(m2.blitz_array() - t1) < 1e-8));
   BOOST_CHECK_EQUAL(m2.gsl()->size, static_cast<size_t>(3));
   for(int i = 0; i < t1.extent(0); ++i)
-    BOOST_CHECK_CLOSE(gsl_vector_get(m2.gsl(), i), t1(i), 1e-4);
+    BOOST_CHECK_CLOSE(gsl_vector_get(m2.gsl(), static_cast<std::size_t>(i)),
+                      t1(i), 1e-4);
 }
 
 BOOST_AUTO_TEST_CASE(matrix_noncontiguous_and_const)
@@ -93,7 +99,8 @@ BOOST_AUTO_TEST_CASE(matrix_not_owned_and_submatrix)
   gsl_matrix* g = gsl_matrix_alloc(4, 5);
   for(int i = 0; i < 4; ++i)
     for(int j = 0; j < 5; ++j)
-      gsl_matrix_set(g, i, j, 10 * i + j);
+      gsl_matrix_set(g, static_cast<std::size_t>(i),
+                     static_cast<std::size_t>(j), 10 * i + j);
   {
     GslMatrix m(g, false);
     BOOST_CHECK_CLOSE(m.blitz_array()(3, 4), 34.0, 1e-8);
@@ -141,7 +148,7 @@ BOOST_AUTO_TEST_CASE(vector_noncontiguous_and_reset)
   // Not owned, with a strided view of a gsl vector
   gsl_vector* g2 = gsl_vector_alloc(6);
   for(int i = 0; i < 6; ++i)
-    gsl_vector_set(g2, i, i);
+    gsl_vector_set(g2, static_cast<std::size_t>(i), i);
   {
     gsl_vector_view sv = gsl_vector_subvector_with_stride(g2, 1, 2, 3);
     GslVector gs(&sv.vector, false);

@@ -56,7 +56,7 @@ void IgcMultiplePass::print(std::ostream& Os) const
   blitz::Array<double, 1> p = parameter_subset();
   std::vector<std::string> pname = parameter_name_subset();
   for(int i = 0; i < p.rows(); ++i)
-    Os << "    " << pname[i] << ": " << p(i) << "\n";
+    Os << "    " << pname[static_cast<std::size_t>(i)] << ": " << p(i) << "\n";
 }
 
 // See base class for description

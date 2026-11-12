@@ -86,7 +86,7 @@ BOOST_AUTO_TEST_CASE(extrapolation_derivative_and_errors)
     FrameCoordinateWithDerivative fd(AutoDerivative<double>(0.5, 0, 2),
                                      AutoDerivative<double>(smp, 1, 2));
     ScLookVectorWithDerivative sld = c.sc_look_vector_with_derivative(fd, 0);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_CLOSE(sld.look_vector[i].value(), sl.look_vector[i], 1e-8);
     FrameCoordinateWithDerivative fd2 =
         c.frame_coordinate_with_derivative(sld, 0);

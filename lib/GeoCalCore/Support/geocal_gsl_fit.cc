@@ -33,7 +33,8 @@ public:
 void GeoCal::gsl_fit(const GslMatrix& X, const GslVector& W, const GslVector& Y,
                      GslVector& C, GslMatrix& Cov, double& Chisq)
 {
-  GslWorkspace ws(X.blitz_array().extent(0), X.blitz_array().extent(1));
+  GslWorkspace ws(static_cast<std::size_t>(X.blitz_array().extent(0)),
+                  static_cast<std::size_t>(X.blitz_array().extent(1)));
   if(C.blitz_array().extent(0) != X.blitz_array().extent(1)) {
     blitz::Array<double, 1> a(X.blitz_array().extent(1));
     C.reset(a);
@@ -59,7 +60,8 @@ void GeoCal::gsl_fit(const GslMatrix& X, const GslVector& W, const GslVector& Y,
 void GeoCal::gsl_fit(const GslMatrix& X, const GslVector& Y, GslVector& C,
                      GslMatrix& Cov, double& Chisq)
 {
-  GslWorkspace ws(X.blitz_array().extent(0), X.blitz_array().extent(1));
+  GslWorkspace ws(static_cast<std::size_t>(X.blitz_array().extent(0)),
+                  static_cast<std::size_t>(X.blitz_array().extent(1)));
   if(C.blitz_array().extent(0) != X.blitz_array().extent(1)) {
     blitz::Array<double, 1> a(X.blitz_array().extent(1));
     C.reset(a);
@@ -85,7 +87,7 @@ void GeoCal::gsl_invert(const GslMatrix& A, GslMatrix& Ainv)
   int size = A.blitz_array().rows();
   if(A.blitz_array().cols() != size)
     throw Exception("Matrix needs to be square");
-  gsl_permutation* p = gsl_permutation_alloc(size);
+  gsl_permutation* p = gsl_permutation_alloc(static_cast<std::size_t>(size));
   int s;
   // Matrix gets destroyed, so create a copy
   GslMatrix Acopy(A.blitz_array().copy());

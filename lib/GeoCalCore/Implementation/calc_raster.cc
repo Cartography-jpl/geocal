@@ -18,7 +18,7 @@ void CalcRaster::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   int number_tile;
   ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) & GEOCAL_NVP(number_tile);
-  tile.resize(number_tile);
+  tile.resize(static_cast<std::size_t>(number_tile));
   next_swap = tile.begin();
 }
 

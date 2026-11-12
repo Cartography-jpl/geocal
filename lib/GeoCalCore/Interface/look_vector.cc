@@ -203,7 +203,7 @@ CartesianFixedLookVector::CartesianFixedLookVector(const GroundCoordinate& From,
 {
   boost::shared_ptr<CartesianFixed> from_cf = From.convert_to_cf();
   boost::shared_ptr<CartesianFixed> to_cf = To.convert_to_cf();
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     look_vector[i] = to_cf->position[i] - from_cf->position[i];
 }
 

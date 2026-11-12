@@ -279,33 +279,45 @@ BOOST_AUTO_TEST_CASE(pos_and_vel_with_der_check_grad)
   blitz::Array<double, 2> jac2_calc(3, 7);
   blitz::Range rall(blitz::Range::all());
   for(int i = 0; i < 3; ++i) {
-    jac_calc(i, rall) = ci_der[i].gradient();
-    jac2_calc(i, rall) = vel_ci[i].gradient();
+    jac_calc(i, rall) = ci_der[static_cast<std::size_t>(i)].gradient();
+    jac2_calc(i, rall) = vel_ci[static_cast<std::size_t>(i)].gradient();
   }
   convert_position_and_velocity(t + eps, cf, vel_cf2, cieps, vel_ci2);
   for(int i = 0; i < 3; ++i) {
-    jac_fd(i, 0) = (cieps->position[i] - ci->position[i]) / eps;
-    jac2_fd(i, 0) = (vel_ci2[i] - vel_ci[i].value()) / eps;
+    jac_fd(i, 0) = (cieps->position[static_cast<std::size_t>(i)] -
+                    ci->position[static_cast<std::size_t>(i)]) /
+                   eps;
+    jac2_fd(i, 0) = (vel_ci2[static_cast<std::size_t>(i)] -
+                     vel_ci[static_cast<std::size_t>(i)].value()) /
+                    eps;
   }
   eps = 10.0;
   for(int j = 0; j < 3; ++j) {
-    double old = cf.position[j];
-    cf.position[j] += eps;
+    double old = cf.position[static_cast<std::size_t>(j)];
+    cf.position[static_cast<std::size_t>(j)] += eps;
     convert_position_and_velocity(t, cf, vel_cf2, cieps, vel_ci2);
-    cf.position[j] = old;
+    cf.position[static_cast<std::size_t>(j)] = old;
     for(int i = 0; i < 3; ++i) {
-      jac_fd(i, j + 1) = (cieps->position[i] - ci->position[i]) / eps;
-      jac2_fd(i, j + 1) = (vel_ci2[i] - vel_ci[i].value()) / eps;
+      jac_fd(i, j + 1) = (cieps->position[static_cast<std::size_t>(i)] -
+                          ci->position[static_cast<std::size_t>(i)]) /
+                         eps;
+      jac2_fd(i, j + 1) = (vel_ci2[static_cast<std::size_t>(i)] -
+                           vel_ci[static_cast<std::size_t>(i)].value()) /
+                          eps;
     }
   }
   for(int j = 0; j < 3; ++j) {
-    double old = vel_cf2[j];
-    vel_cf2[j] += eps;
+    double old = vel_cf2[static_cast<std::size_t>(j)];
+    vel_cf2[static_cast<std::size_t>(j)] += eps;
     convert_position_and_velocity(t, cf, vel_cf2, cieps, vel_ci2);
-    vel_cf2[j] = old;
+    vel_cf2[static_cast<std::size_t>(j)] = old;
     for(int i = 0; i < 3; ++i) {
-      jac_fd(i, j + 4) = (cieps->position[i] - ci->position[i]) / eps;
-      jac2_fd(i, j + 4) = (vel_ci2[i] - vel_ci[i].value()) / eps;
+      jac_fd(i, j + 4) = (cieps->position[static_cast<std::size_t>(i)] -
+                          ci->position[static_cast<std::size_t>(i)]) /
+                         eps;
+      jac2_fd(i, j + 4) = (vel_ci2[static_cast<std::size_t>(i)] -
+                           vel_ci[static_cast<std::size_t>(i)].value()) /
+                          eps;
     }
   }
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_fd, jac_calc, 0.1);
@@ -321,7 +333,7 @@ BOOST_AUTO_TEST_CASE(serialization_eci)
   if(false)
     std::cerr << d;
   boost::shared_ptr<Eci> ecir = serialize_read_string<Eci>(d);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(eci->position[i], ecir->position[i], 1e-4);
 }
 
@@ -334,7 +346,7 @@ BOOST_AUTO_TEST_CASE(serialization_ecr)
   if(false)
     std::cerr << d;
   boost::shared_ptr<Ecr> ecrr = serialize_read_string<Ecr>(d);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(ecr->position[i], ecrr->position[i], 1e-4);
 }
 

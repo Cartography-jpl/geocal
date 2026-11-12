@@ -105,7 +105,8 @@ public:
 	 */
   template<class Container> void operator()(Container& arr) const
   {
-    PS<Container, LT, 1, NumElements, (NumElements <= 1)> ps(arr, LT());
+    PS<Container, LT, 1, static_cast<int>(NumElements), (NumElements <= 1)> ps(
+        arr, LT());
   };
 
   /**
@@ -114,7 +115,8 @@ public:
 	 */
   template<class T> void operator()(T* arr) const
   {
-    PS<T*, LT, 1, NumElements, (NumElements <= 1)> ps(arr, LT());
+    PS<T*, LT, 1, static_cast<int>(NumElements), (NumElements <= 1)> ps(arr,
+                                                                        LT());
   };
 
   /**
@@ -127,7 +129,8 @@ public:
   void operator()(Container& arr, Compare& lt) const
   {
     using C = Compare&;
-    PS<Container, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
+    PS<Container, C, 1, static_cast<int>(NumElements), (NumElements <= 1)> ps(
+        arr, lt);
   };
 
   /**
@@ -139,7 +142,7 @@ public:
   template<class T, class Compare> void operator()(T* arr, Compare& lt) const
   {
     using C = Compare&;
-    PS<T*, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
+    PS<T*, C, 1, static_cast<int>(NumElements), (NumElements <= 1)> ps(arr, lt);
   };
 
   /**
@@ -152,7 +155,8 @@ public:
   void operator()(Container& arr, const Compare& lt) const
   {
     using C = Compare&;
-    PS<Container, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
+    PS<Container, C, 1, static_cast<int>(NumElements), (NumElements <= 1)> ps(
+        arr, lt);
   };
 
   /**
@@ -165,7 +169,7 @@ public:
   void operator()(T* arr, const Compare& lt) const
   {
     using C = Compare&;
-    PS<T*, C, 1, NumElements, (NumElements <= 1)> ps(arr, lt);
+    PS<T*, C, 1, static_cast<int>(NumElements), (NumElements <= 1)> ps(arr, lt);
   };
 };
 

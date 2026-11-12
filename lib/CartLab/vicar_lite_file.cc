@@ -283,8 +283,8 @@ std::string VicarLiteFile::read_label(int& lblsize)
   // Read in labels.
   //-----------------------------------------------------------------------
 
-  std::string label_data(lblsize - t.size(), '\0');
-  f_->read(&label_data[0], lblsize - t.size());
+  std::string label_data(static_cast<std::size_t>(lblsize) - t.size(), '\0');
+  f_->read(&label_data[0], static_cast<std::streamsize>(label_data.size()));
   return label_data;
 }
 
@@ -564,13 +564,13 @@ Rpc VicarLiteFile::rpc() const
   res.error_random = 0.0;
   for(int i = 1; i <= 20; ++i) {
     std::string is = boost::lexical_cast<std::string>(i);
-    res.line_numerator[i - 1] =
+    res.line_numerator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD14" + is, g).c_str());
-    res.line_denominator[i - 1] =
+    res.line_denominator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD15" + is, g).c_str());
-    res.sample_numerator[i - 1] =
+    res.sample_numerator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD16" + is, g).c_str());
-    res.sample_denominator[i - 1] =
+    res.sample_denominator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD17" + is, g).c_str());
   }
   return res;

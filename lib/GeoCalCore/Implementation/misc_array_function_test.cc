@@ -83,7 +83,10 @@ double ref_median(std::vector<double> v)
 {
   std::ranges::sort(v);
   int n = static_cast<int>(v.size());
-  return n % 2 == 1 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+  return n % 2 == 1 ? v[static_cast<std::size_t>(n / 2)]
+                    : (v[static_cast<std::size_t>(n / 2 - 1)] +
+                       v[static_cast<std::size_t>(n / 2)]) /
+                          2;
 }
 
 // Reference local median, with edge handling by truncation or zero fill

@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE(orbit_properties)
   double r =
       sqrt(p->position[0] * p->position[0] + p->position[1] * p->position[1] +
            p->position[2] * p->position[2]);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(zcf.look_vector[i] + p->position[i] / r, 1e-4);
   // Print contains the satellite id and the kernel
   std::string s = orb.print_to_string();

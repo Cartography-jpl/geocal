@@ -79,8 +79,10 @@ void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)
       if(static_cast<int>(i) == idx)
         continue;
       // Does orbit i overlap orbit[idx]'s max_time?
-      if(orb_list_[i]->min_time() >= orb_list_[idx]->min_time() &&
-         orb_list_[i]->min_time() < orb_list_[idx]->max_time()) {
+      if(orb_list_[i]->min_time() >=
+             orb_list_[static_cast<std::size_t>(idx)]->min_time() &&
+         orb_list_[i]->min_time() <
+             orb_list_[static_cast<std::size_t>(idx)]->max_time()) {
         max_time_overlap_count++;
       }
     }
@@ -103,8 +105,10 @@ void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)
       if(static_cast<int>(i) == idx)
         continue;
       // Does orbit i overlap orbit[idx]'s min_time?
-      if(orb_list_[i]->min_time() < orb_list_[idx]->min_time() &&
-         orb_list_[i]->max_time() > orb_list_[idx]->min_time()) {
+      if(orb_list_[i]->min_time() <
+             orb_list_[static_cast<std::size_t>(idx)]->min_time() &&
+         orb_list_[i]->max_time() >
+             orb_list_[static_cast<std::size_t>(idx)]->min_time()) {
         min_time_overlap_count++;
       }
     }

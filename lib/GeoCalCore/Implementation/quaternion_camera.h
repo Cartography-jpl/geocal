@@ -171,7 +171,7 @@ public:
   FrameCoordinate principal_point(int B) const
   {
     range_check(B, 0, number_band());
-    return principal_point_[B].value();
+    return principal_point_[static_cast<std::size_t>(B)].value();
   }
 
   //-----------------------------------------------------------------------
@@ -181,7 +181,7 @@ public:
   void principal_point(int B, const FrameCoordinate& Fc)
   {
     range_check(B, 0, number_band());
-    principal_point_[B] = Fc;
+    principal_point_[static_cast<std::size_t>(B)] = Fc;
     notify_update();
   }
 
@@ -193,7 +193,7 @@ public:
   principal_point_with_derivative(int B) const
   {
     range_check(B, 0, number_band());
-    return principal_point_[B];
+    return principal_point_[static_cast<std::size_t>(B)];
   }
 
   //-----------------------------------------------------------------------
@@ -204,7 +204,7 @@ public:
                                        const FrameCoordinateWithDerivative& Fc)
   {
     range_check(B, 0, number_band());
-    principal_point_[B] = Fc;
+    principal_point_[static_cast<std::size_t>(B)] = Fc;
     notify_update();
   }
 

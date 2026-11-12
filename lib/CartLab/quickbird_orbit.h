@@ -17,7 +17,7 @@ namespace GeoCal {
   the few differences between attitude and ephemeris reading.
 *******************************************************************/
 
-template<int D> class QuickBirdFile {
+template<std::size_t D> class QuickBirdFile {
 public:
   //-----------------------------------------------------------------------
   /// Read the given file.
@@ -44,7 +44,7 @@ public:
       if(std::regex_match(buf, m,
                           std::regex("numPoints\\s*=\\s*(\\d+)\\s*;"))) {
         p2 = true;
-        d.resize(parse_int(m[1].str().c_str()));
+        d.resize(static_cast<std::size_t>(parse_int(m[1].str().c_str())));
       }
       if(std::regex_match(
              buf, m, std::regex("timeInterval\\s*=\\s*([\\d\\.]+)\\s*;"))) {

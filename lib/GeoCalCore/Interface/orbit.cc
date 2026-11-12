@@ -1135,13 +1135,13 @@ interpolate(const boost::array<T, 3>& P1, const boost::array<T, 3>& V1,
 {
   const boost::array<T, 3>& c0 = P1;
   boost::array<T, 3> c1{}, c2{}, c3{};
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     c1[i] = V1[i] * tspace;
     c2[i] = (P2[i] - P1[i]) * 3 - (V2[i] + V1[i] * 2) * tspace;
     c3[i] = (P2[i] - P1[i]) * (-2) + (V2[i] + V1[i]) * tspace;
   }
   T t = toffset / tspace;
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     Pres[i] = c0[i] + (c1[i] + (c2[i] + c3[i] * t) * t) * t;
     Vres[i] = (c1[i] + (c2[i] * 2 + c3[i] * (3 * t)) * t) / tspace;
   }

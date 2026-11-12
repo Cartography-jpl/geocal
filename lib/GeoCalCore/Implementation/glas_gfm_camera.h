@@ -442,7 +442,7 @@ public:
     // to the maximum number of field angle datasets. But check
     // anyways, in case something weird has happened.
     range_check(i, 0, static_cast<int>(field_alignment_block_.size()));
-    return field_alignment_block_[i];
+    return field_alignment_block_[static_cast<std::size_t>(i)];
   }
   void field_alignment_block(int i, const blitz::Array<double, 5>& V)
   {
@@ -453,7 +453,7 @@ public:
     range_check(i, 0, static_cast<int>(field_alignment_block_.size()));
     if(V.extent(2) != 2 || V.extent(3) != 2 || V.extent(4) != 2)
       throw Exception("Field alignment data should be n x m x 2 x 2 x 2");
-    field_alignment_block_[i].reference(V.copy());
+    field_alignment_block_[static_cast<std::size_t>(i)].reference(V.copy());
     notify_update();
   }
 

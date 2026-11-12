@@ -120,12 +120,12 @@ BOOST_AUTO_TEST_CASE(agrees_with_offset_correction)
     Time tm = Time::time_pgs(local_t);
     boost::shared_ptr<CartesianFixed> p1 = opw.position_cf(tm);
     boost::shared_ptr<CartesianFixed> p2 = oc.position_cf(tm);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(p1->position[i] - p2->position[i], 1e-6);
     // With derivative agrees with the value
     boost::array<AutoDerivative<double>, 3> pd =
         opw.position_cf_with_derivative(TimeWithDerivative(tm));
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(pd[i].value() - p1->position[i], 1e-6);
     // Attitude is not changed
     boost::shared_ptr<QuaternionOrbitData> o1 =
@@ -140,7 +140,7 @@ BOOST_AUTO_TEST_CASE(agrees_with_offset_correction)
   boost::shared_ptr<CartesianFixed> d0 = oa->position_cf(Time::time_pgs(100.2));
   boost::shared_ptr<CartesianFixed> d1 = opw.position_cf(Time::time_pgs(100.2));
   double d2 = 0;
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     d2 += (d1->position[i] - d0->position[i]) *
           (d1->position[i] - d0->position[i]);
   BOOST_CHECK_CLOSE(sqrt(d2), sqrt(10.0 * 10 + 5 * 5 + 2 * 2), 1e-4);
@@ -208,7 +208,7 @@ BOOST_AUTO_TEST_CASE(position_derivative_finite_difference)
     boost::shared_ptr<CartesianFixed> cp = opw.position_cf(tm);
     opw.parameter(pm);
     boost::shared_ptr<CartesianFixed> cm = opw.position_cf(tm);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(pd[i].gradient()(j) -
                             (cp->position[i] - cm->position[i]) / (2 * h),
                         1e-6);

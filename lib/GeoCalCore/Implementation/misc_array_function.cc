@@ -23,20 +23,22 @@ inline double median_calc(std::vector<double>& d)
     static_sort(d);
     if(d.size() % 2 == 1) {
       int n = (d.size() - 1) / 2;
-      return d[n];
+      return d[static_cast<std::size_t>(n)];
     } else {
       int n = d.size() / 2 - 1;
-      return (d[n] + d[n + 1]) / 2;
+      return (d[static_cast<std::size_t>(n)] +
+              d[static_cast<std::size_t>(n) + 1]) /
+             2;
     }
   } else {
     if(d.size() % 2 == 1) {
       int n = (d.size() - 1) / 2;
       std::nth_element(d.begin(), d.begin() + n, d.end());
-      return d[n];
+      return d[static_cast<std::size_t>(n)];
     } else {
       int n = d.size() / 2 - 1;
       std::nth_element(d.begin(), d.begin() + n, d.end());
-      double t1 = d[n];
+      double t1 = d[static_cast<std::size_t>(n)];
       // This is the n+1 element. Data is partially sorted, to all
       // the values in d.begin() + n + 1, d.end()
       // are >= t1
@@ -88,7 +90,8 @@ GeoCal::array_local_median(const blitz::Array<double, 2>& In, int Window_nrow,
   //boost::counting_iterator<int>(0), boost::counting_iterator<int>(res.size()),
   auto func = [Edge_handle, hnr, hnc, &In, &res](int, int istart, int iend) {
     std::vector<double> scratch;
-    scratch.reserve(static_cast<size_t>(2 * hnr + 1) * (2 * hnc + 1));
+    scratch.reserve(static_cast<size_t>(2 * hnr + 1) *
+                    static_cast<std::size_t>((2 * hnc + 1)));
     for(int i = istart; i < iend; ++i)
       for(int j = 0; j < res.cols(); ++j) {
         scratch.clear();

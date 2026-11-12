@@ -71,7 +71,7 @@ public:
   /// Number of tiles
   //-----------------------------------------------------------------------
 
-  int number_tile() const { return data_->number_tile(); }
+  int number_tile() const { return static_cast<int>(data_->number_tile()); }
 
   //-----------------------------------------------------------------------
   /// Return a subset of the image.

@@ -5,7 +5,7 @@ rehearsal, §0, then from an independent review of this plan, §0.5; updated 202
 and its serialization/Blitz plan, §0.6)
 **Status (2026-11-12):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
-about 40 library bugs fixed). Phase 0 is done and Phase 1 is done except `-Wsign-conversion` (item 3); what is left
+about 40 library bugs fixed). Phase 0 and Phase 1 are done (2026-11-12) except the rifle checks; what is left
 of both, and the "Before Phase 2" step, is in "Current state and open items" below. Phases 2–8 have not started.
 **Where the record is:** `modernization_progress_log.md` has what each finished step did, measured and found.
 This file is the plan: what each step is for, a one-line status, and what is left. When a step is finished, put
@@ -42,10 +42,10 @@ reference pixi environment at `../geocal-build/build-pixi`.
 
 Checked against the tree at `bf16da84`. Counts are `git grep` over `lib/*.h` and `lib/*.cc`.
 
-**Next, in order** (§5 "Before Phase 2"): `-Wsign-conversion` and the rifle checks; the triage of Phase T's
+**Next, in order** (§5 "Before Phase 2"): the rifle checks; the triage of Phase T's
 unfixed bugs; the manual sanitizer and clang builds; backport batch 1 (no deadline); then Phase 2.
 
-1. **Phase 1, what is left:** `-Wsign-conversion` (1,280 in 174 files, item 3). Smaller, with no date: the
+1. **Phase 1, what is left:** `-Wsign-conversion` is done (2026-11-12, item 3). Smaller, with no date: the
    memory the first stack trace costs in a debug build, and the stacktrace `configure` check in the minimums,
    canary and `--without-std-stacktrace` builds (item 6).
 2. **Rifle checks, with MSP and the JPL data** (frenchpeas has neither). None is recorded as done:
@@ -1049,7 +1049,7 @@ step below has what it is for and its status; how it was done, the measurements 
 
 ### Phase 1: Cleanup and hygiene
 
-**Status (2026-11-12): done except item 3** (`-Wsign-conversion`) and the rifle checks.
+**Status (2026-11-12): done** except the rifle checks.
 Details of each item (counts, what each check found, what stays off and why) are in
 `modernization_progress_log.md`.
 
@@ -1058,10 +1058,10 @@ Details of each item (counts, what each check found, what stays off and why) are
 3. **Warning flags for geocal's own code** (`config/m4/ac_geocal_warnings.m4`, `--enable-werror`;
    third-party headers are `-isystem`). *In place and clean with `--enable-werror` (2026-11-11):*
    `-Wall -Wextra -Wpedantic -Wnon-virtual-dtor -Wduplicated-cond -Wduplicated-branches -Wlogical-op
-   -Wcast-qual -Wformat=2 -Wshadow -Wsuggest-override -Wdeprecated-copy-dtor -Wold-style-cast`; unused
+   -Wcast-qual -Wformat=2 -Wshadow -Wsuggest-override -Wdeprecated-copy-dtor -Wold-style-cast
+   -Wsign-conversion` (the last 2026-11-12); unused
    parameters are marked `[[maybe_unused]]`. Left out on purpose: `-Wnull-dereference`, `-Wextra-semi`.
    **Left:**
-   * `-Wsign-conversion` (1,280 in 174 files): next.
    * `-Wconversion`/`-Wfloat-conversion` (about 180) and clang-tidy's `bugprone-narrowing-conversions`
      (168, the same sites): reviewed 2026-11-10, the bugs among them fixed, the rest benign size, index
      and pixel conversions. Deferred "to Phases 2–4", which had no item for it: it is Phase 2 item 5
@@ -1126,8 +1126,8 @@ Details of each item (counts, what each check found, what stays off and why) are
 Decided by the maintainer on 2026-11-12. Steps 1–3 come before Phase 2; step 4 has no deadline, and this is
 its natural place.
 
-1. **Finish Phase 1 item 3** (`-Wsign-conversion`) **and the rifle checks** ("Current state and open
-   items").
+1. **The rifle checks** ("Current state and open items"). (Phase 1 item 3, `-Wsign-conversion`, was done
+   2026-11-12.)
 2. **Triage Phase T's unfixed bugs.** The list is `test_expansion_plan.md` §8 with the details in
    `test_expansion_notes.md`; in the tests they are the `expected_failures` lines (19 in 16 C++ test files on
    2026-11-12) and the `xfail` lines (23 in 15 python test files; some of those are for missing data, not

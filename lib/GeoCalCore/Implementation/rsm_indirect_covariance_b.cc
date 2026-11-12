@@ -83,7 +83,7 @@ std::string RsmIndirectCovarianceB::tre_string() const
     res += str_check_size(date_format() % cvdate, 8);
     res += rsm_b_parm_tre_string();
     for(int i = 0; i < num_subgroup; ++i)
-      res += subgroup_[i]->tre_string();
+      res += subgroup_[static_cast<std::size_t>(i)]->tre_string();
     for(int i = 0; i < m_.rows(); ++i)
       for(int j = 0; j < m_.cols(); ++j)
         res += str_check_size(num_format() % m_(i, j), 21);

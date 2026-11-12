@@ -250,8 +250,10 @@ double IterativeMorphologicalDilation::predicted_value(int i, int j) const
   if(prediction_type_ == NEIGBORHOOD_MEDIAN) {
     std::ranges::sort(data);
     if(count % 2 == 0)
-      return (data[count / 2 - 1] + data[count / 2]) / 2.0;
-    return data[count / 2];
+      return (data[static_cast<std::size_t>(count / 2 - 1)] +
+              data[static_cast<std::size_t>(count / 2)]) /
+             2.0;
+    return data[static_cast<std::size_t>(count / 2)];
   }
   return sum / ksum;
 }

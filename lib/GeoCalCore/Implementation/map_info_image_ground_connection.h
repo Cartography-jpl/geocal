@@ -81,11 +81,11 @@ public:
     blitz::Array<double, 2> res(2, 3);
     const double eps = 10;
     for(int i = 0; i < 3; ++i) {
-      gc2->position[i] += eps;
+      gc2->position[static_cast<std::size_t>(i)] += eps;
       ImageCoordinate ic1 = image_coordinate(*gc2);
       res(0, i) = (ic1.line - ic0.line) / eps;
       res(1, i) = (ic1.sample - ic0.sample) / eps;
-      gc2->position[i] -= eps;
+      gc2->position[static_cast<std::size_t>(i)] -= eps;
     }
     return res;
   }

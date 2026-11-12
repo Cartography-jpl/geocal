@@ -76,7 +76,7 @@ BOOST_AUTO_TEST_CASE(look_vectors)
   boost::shared_ptr<CartesianFixed> p1, p2;
   igc.cf_look_vector(ImageCoordinate(1.5, 200), lv1, p1);
   igc2.cf_look_vector(ImageCoordinate(1.5, 200), lv2, p2);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(lv1.look_vector[i], lv2.look_vector[i], 1e-8);
   // A point 100 m along the look vector of a pixel goes back to that pixel
   // (we don't intersect with the surface because the ground is only a

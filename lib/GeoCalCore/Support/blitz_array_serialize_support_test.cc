@@ -52,7 +52,7 @@ template<class T, int D> void round_trip()
 {
   blitz::TinyVector<int, D> shp;
   for(int i = 0; i < D; ++i)
-    shp(i) = (i == 0 ? 3 : 2);
+    shp(static_cast<unsigned int>(i)) = (i == 0 ? 3 : 2);
   blitz::Array<T, D> a(shp);
   for(std::size_t i = 0; i < a.size(); ++i)
     a.data()[i] = value<T>(i % 3);

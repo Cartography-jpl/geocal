@@ -22,7 +22,7 @@ void RasterMultifile::load(Archive& ar, const unsigned int UNUSED(version))
   ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) &
       GEOCAL_NVP_(no_coverage_is_error) & GEOCAL_NVP_(no_coverage_fill_value) &
       GEOCAL_NVP(number_tile);
-  tile.resize(number_tile);
+  tile.resize(static_cast<std::size_t>(number_tile));
   next_swap = tile.begin();
 }
 

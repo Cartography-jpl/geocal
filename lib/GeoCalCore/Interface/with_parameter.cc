@@ -126,7 +126,7 @@ std::vector<std::string> WithParameter::parameter_name_subset() const
     throw Exception("parameter_mask must be the same size as parameter_name");
   for(int i = 0; i < static_cast<int>(name_full.size()); ++i)
     if(pm(i))
-      res.push_back(name_full[i]);
+      res.push_back(name_full[static_cast<std::size_t>(i)]);
   return res;
 }
 

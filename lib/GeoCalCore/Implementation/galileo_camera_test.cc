@@ -102,7 +102,7 @@ BOOST_AUTO_TEST_CASE(frame_coordinate_derivative)
   FrameCoordinate fc(100, 700);
   ScLookVector sl = cam.sc_look_vector(fc, 0);
   std::vector<double> x(3);
-  for(int i = 0; i < 3; ++i)
+  for(std::size_t i = 0; i < 3; ++i)
     x[i] = sl.look_vector[i];
   for(int k = 0; k < 2; ++k) {
     auto f = [&](const std::vector<AutoDerivative<double>>& v) {

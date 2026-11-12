@@ -28,7 +28,8 @@ public:
     boost::array<index, 2> file_size = {{F->number_line(), F->number_sample()}};
     boost::array<index, 2> tile_size = {
         {std::min(Number_line_per_tile, F->number_line()), F->number_sample()}};
-    TiledFile<T, 2>::initialize(file_size, tile_size, Number_tile);
+    TiledFile<T, 2>::initialize(file_size, tile_size,
+                                static_cast<unsigned int>(Number_tile));
   }
   VicarTiledFile(const VicarTiledFile&) = delete;
   VicarTiledFile& operator=(const VicarTiledFile&) = delete;
@@ -86,7 +87,7 @@ protected:
     // If we have write access, then reopen to get update access instead.
     if(vicar_file().access() == VicarFile::WRITE)
       vicar_file().reopen_file();
-    std::vector<T> buf(this->size()[1]);
+    std::vector<T> buf(static_cast<std::size_t>(this->size()[1]));
     // Line is 1 based for VICAR, so add 1 to our 0 based index.
 
     int status = vicar_file().zvreadw(buf.data(), Min_index[0] + 1, band_id);

@@ -664,3 +664,6 @@ replaced it long ago.
     left out "Ground X proportional to X", so the ground correction had 11
     parameters instead of 12. Adjustable parameter and covariance TREs
     written with ground correction change.
+  - `RsmAdjustableParameterB` raises an exception for a TRE with ground
+    space adjustable parameters or the basis option, which it doesn't
+    support (it misread the rest of the TRE).

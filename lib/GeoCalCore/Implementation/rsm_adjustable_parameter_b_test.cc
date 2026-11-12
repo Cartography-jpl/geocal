@@ -215,6 +215,12 @@ BOOST_AUTO_TEST_CASE(tre_round_trip_values)
   BOOST_CHECK_EQUAL(bad[pos], 'R');
   bad[pos] = 'N';
   BOOST_CHECK_THROW(RsmAdjustableParameterB::read_tre_string(bad), Exception);
+  // Ground space parameters (APTYP G) aren't supported: an exception, rather
+  // than misreading the rest of the TRE (a known, documented limitation)
+  bad = t;
+  BOOST_CHECK_EQUAL(bad[pos - 1], 'I');
+  bad[pos - 1] = 'G';
+  BOOST_CHECK_THROW(RsmAdjustableParameterB::read_tre_string(bad), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(misc)

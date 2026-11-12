@@ -375,10 +375,9 @@ BOOST_AUTO_TEST_CASE(tre_details)
   BOOST_CHECK_THROW(wide.tre_string(), Exception);
 }
 
-// Suspected bug: RsmGrid::max_x/y/z are start + delta * number, but the last
-// grid node is at start + delta * (number - 1), and fit with a z range
-// uses the same off-by-one so z_delta isn't what set_z_range asked for.
-BOOST_AUTO_TEST_CASE(max_is_last_node, *boost::unit_test::expected_failures(1))
+// RsmGrid::max_x/y/z are the last grid node, start + delta * (number - 1)
+// (they used to be start + delta * number).
+BOOST_AUTO_TEST_CASE(max_is_last_node)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
@@ -390,7 +389,8 @@ BOOST_AUTO_TEST_CASE(max_is_last_node, *boost::unit_test::expected_failures(1))
   BOOST_CHECK_CLOSE(g.max_z(), rp.max_z(), 1e-6);
 }
 
-BOOST_AUTO_TEST_CASE(set_z_range_fit, *boost::unit_test::expected_failures(1))
+// fit used to overwrite the z spacing set_z_range gave
+BOOST_AUTO_TEST_CASE(set_z_range_fit)
 {
   // With a z range given, the fit uses it rather than determining it
   // (this is for LocalRcConverter, where z is not height)

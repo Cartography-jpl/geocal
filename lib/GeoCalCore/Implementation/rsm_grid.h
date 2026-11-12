@@ -229,11 +229,22 @@ public:
   int min_sample() const override { return min_sample_; }
   int max_sample() const override { return max_sample_; }
   double min_x() const override { return x_start(); }
-  double max_x() const override { return x_start() + x_delta() * number_x(0); }
+  // The last grid node is at number - 1 (this used to be number, one node
+  // past the end of the grid).
+  double max_x() const override
+  {
+    return x_start() + x_delta() * (number_x(0) - 1);
+  }
   double min_y() const override { return y_start(); }
-  double max_y() const override { return y_start() + y_delta() * number_y(0); }
+  double max_y() const override
+  {
+    return y_start() + y_delta() * (number_y(0) - 1);
+  }
   double min_z() const override { return z_start(); }
-  double max_z() const override { return z_start() + z_delta() * number_z(); }
+  double max_z() const override
+  {
+    return z_start() + z_delta() * (number_z() - 1);
+  }
 
   //-----------------------------------------------------------------------
   /// If true, ignore igc errors in fit.

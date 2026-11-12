@@ -415,9 +415,10 @@ void RsmGrid::fit(const ImageGroundConnection& Igc,
   // The interpolation works better if we go a little past the edges
   // in x and y.
   const int pad = 2;
+  // (z_delta_ is set below, unless set_z_range gave it. This used to set
+  // it here, which overwrote the set_z_range value.)
   x_delta_ = (max_x - min_x) / (number_x(0) - 1);
   y_delta_ = (max_y - min_y) / (number_y(0) - 1);
-  z_delta_ = (max_z - min_z) / (number_z() - 1);
   min_x -= pad * x_delta_;
   max_x += pad * x_delta_;
   min_y -= pad * y_delta_;

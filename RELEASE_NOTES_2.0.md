@@ -649,3 +649,7 @@ replaced it long ago.
     derivative. Jacobians that go through a time shift change, e.g.
     `IpiImageGroundConnection.image_coordinate_jac_parm` for camera
     rotations was 10% off.
+  - `RsmGrid.max_x`, `max_y` and `max_z` returned one grid spacing past the
+    last node, so range checks accepted points just outside the grid; and
+    `RsmGrid.fit` ignored the z spacing `set_z_range` asked for. Grids
+    fitted with `set_z_range` change.

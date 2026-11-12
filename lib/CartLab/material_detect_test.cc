@@ -67,8 +67,8 @@ void write_material_file(const std::string& fname, const std::vector<int>& cls,
                          const std::vector<double>& sigma)
 {
   std::vector<std::string> fmt = {"FULL", "FULL", "DOUB", "DOUB", "DOUB"};
-  IbisFile f(fname, (int)cls.size(), fmt);
-  for(int i = 0; i < (int)cls.size(); ++i) {
+  IbisFile f(fname, static_cast<int>(cls.size()), fmt);
+  for(int i = 0; i < static_cast<int>(cls.size()); ++i) {
     f.data<VicarFull>(i, 0) = 1;
     f.data<VicarFull>(i, 1) = 2;
     f.data<VicarDouble>(i, 2) = cls[i];
@@ -94,8 +94,8 @@ BOOST_AUTO_TEST_CASE(synthetic)
   boost::shared_ptr<MemoryRasterImage> pan(new MemoryRasterImage(1, 5));
   boost::shared_ptr<MemoryRasterImage> pdif(new MemoryRasterImage(1, 5));
   for(int j = 0; j < 5; ++j) {
-    b1->write(0, j, (int)v1[j]);
-    b2->write(0, j, (int)v2[j]);
+    b1->write(0, j, static_cast<int>(v1[j]));
+    b2->write(0, j, static_cast<int>(v2[j]));
     pan->write(0, j, j == 3 ? 10 : 100);  // pixel 3 is shadow
     pdif->write(0, j, j == 4 ? 0 : 2000); // pixel 4 has no pan difference
   }

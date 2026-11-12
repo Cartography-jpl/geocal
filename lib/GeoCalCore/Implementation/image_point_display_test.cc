@@ -18,7 +18,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
              ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
-  GDALDriver* driver = (GDALDriver*)GDALGetDriverByName("hfa");
+  GDALDriver* driver = static_cast<GDALDriver*>(GDALGetDriverByName("hfa"));
   if(driver) { // Skip test if we are on a system
     // with ERDAS support in GDAL
     boost::shared_ptr<GDALDataset> gd(
@@ -143,8 +143,8 @@ BOOST_AUTO_TEST_CASE(ground_coordinate)
   Geodetic g(55, 55);
   ImageCoordinate ic = id.coordinate(g);
   id.image_point(g, 9);
-  int l = (int)round(ic.line);
-  int s = (int)round(ic.sample);
+  int l = static_cast<int>(round(ic.line));
+  int s = static_cast<int>(round(ic.sample));
   BOOST_CHECK_EQUAL(count_nonzero(id), 9);
   BOOST_CHECK_EQUAL(id(l, s), 9);
   BOOST_CHECK_EQUAL(id(l - 2, s), 9);

@@ -8,7 +8,8 @@ void IgcImageToImageMatch::match(const ImageCoordinate& Ic1,
                                  int* Diagnostic_code) const
 {
   ImageCoordinate ic2_guess;
-  if(igc1->image_mask()->mask((int)Ic1.line, (int)Ic1.sample)) {
+  if(igc1->image_mask()->mask(static_cast<int>(Ic1.line),
+                              static_cast<int>(Ic1.sample))) {
     Success = false;
     if(Diagnostic_code)
       *Diagnostic_code = IMAGE_MASKED;
@@ -25,7 +26,8 @@ void IgcImageToImageMatch::match(const ImageCoordinate& Ic1,
       *Diagnostic_code = IMAGE_COOR_FAILED;
     return;
   }
-  if(igc2->image_mask()->mask((int)ic2_guess.line, (int)ic2_guess.sample)) {
+  if(igc2->image_mask()->mask(static_cast<int>(ic2_guess.line),
+                              static_cast<int>(ic2_guess.sample))) {
     Success = false;
     if(Diagnostic_code)
       *Diagnostic_code = IMAGE_MASKED;

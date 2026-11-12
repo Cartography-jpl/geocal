@@ -173,9 +173,9 @@ ImageCoordinate RsmGrid::image_coordinate(double X, double Y, double Z,
   double iv = (X - x_start_) / x_delta_;
   double jv = (Y - y_start_) / y_delta_;
   double kv = (Z - z_start_) / z_delta_;
-  int i = (int)floor(iv);
-  int j = (int)floor(jv);
-  int k = (int)floor(kv);
+  int i = static_cast<int>(floor(iv));
+  int j = static_cast<int>(floor(jv));
+  int k = static_cast<int>(floor(kv));
   double i_delta = iv - i;
   double j_delta = jv - j;
   double k_delta = kv - k;
@@ -531,9 +531,9 @@ RsmGrid::image_coordinate_jacobian(double X, double Y, double Z,
   AutoDerivative<double> iv = (xd - x_start_) / x_delta_;
   AutoDerivative<double> jv = (yd - y_start_) / y_delta_;
   AutoDerivative<double> kv = (zd - z_start_) / z_delta_;
-  int i = (int)floor(iv.value());
-  int j = (int)floor(jv.value());
-  int k = (int)floor(kv.value());
+  int i = static_cast<int>(floor(iv.value()));
+  int j = static_cast<int>(floor(jv.value()));
+  int k = static_cast<int>(floor(kv.value()));
   AutoDerivative<double> i_delta = iv - i;
   AutoDerivative<double> j_delta = jv - j;
   AutoDerivative<double> k_delta = kv - k;
@@ -789,14 +789,15 @@ std::string RsmGrid::tre_string() const
           res += str_check_size(lnnanform % "", total_number_row_digit_);
         else
           res += str_check_size(
-              lnform % (int)floor((line_(i1, i2, i) - refrow) * lnscale + 0.5),
+              lnform % static_cast<int>(
+                           floor((line_(i1, i2, i) - refrow) * lnscale + 0.5)),
               total_number_row_digit_);
         if(std::isnan(sample_(i1, i2, i)))
           res += str_check_size(smpnanform % "", total_number_col_digit_);
         else
           res += str_check_size(
-              smpform %
-                  (int)floor((sample_(i1, i2, i) - refcol) * smpscale + 0.5),
+              smpform % static_cast<int>(floor(
+                            (sample_(i1, i2, i) - refcol) * smpscale + 0.5)),
               total_number_col_digit_);
       }
   }

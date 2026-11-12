@@ -122,9 +122,9 @@ std::vector<std::string> WithParameter::parameter_name_subset() const
   blitz::Array<bool, 1> pm(parameter_mask());
   std::vector<std::string> res;
   std::vector<std::string> name_full = parameter_name();
-  if(pm.rows() != (int)name_full.size())
+  if(pm.rows() != static_cast<int>(name_full.size()))
     throw Exception("parameter_mask must be the same size as parameter_name");
-  for(int i = 0; i < (int)name_full.size(); ++i)
+  for(int i = 0; i < static_cast<int>(name_full.size()); ++i)
     if(pm(i))
       res.push_back(name_full[i]);
   return res;

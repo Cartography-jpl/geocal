@@ -147,7 +147,7 @@ void PanSharpen::initialize(
       *Ms_ig->ground_coordinate(ImageCoordinate(0, 0)));
   ImageCoordinate ic2 = Pan_ig->image_coordinate(
       *Ms_ig->ground_coordinate(ImageCoordinate(1, 0)));
-  int magfactor = (int)floor(ic2.line - ic1.line + 0.5);
+  int magfactor = static_cast<int>(floor(ic2.line - ic1.line + 0.5));
 
   //-----------------------------------------------------------------------
   // Set up the smoothed version of the pan band and the magnified
@@ -206,28 +206,29 @@ void PanSharpen::initialize(
   //-----------------------------------------------------------------------
 
   ulc_mag = mag_ig->image_coordinate(*ulc_g);
-  int ulc_mag_lstart = (int)floor(ulc_mag.line + 0.5);
-  int ulc_mag_sstart = (int)floor(ulc_mag.sample + 0.5);
+  int ulc_mag_lstart = static_cast<int>(floor(ulc_mag.line + 0.5));
+  int ulc_mag_sstart = static_cast<int>(floor(ulc_mag.sample + 0.5));
   nline = std::min(nline, mags->raster_image(0).number_line() - ulc_mag_lstart);
   nsamp =
       std::min(nsamp, mags->raster_image(0).number_sample() - ulc_mag_sstart);
-  psmooth.reset(new SubRasterImage(psmooth, (int)floor(ulc.line + 0.5),
-                                   (int)floor(ulc.sample + 0.5), nline, nsamp));
+  psmooth.reset(new SubRasterImage(
+      psmooth, static_cast<int>(floor(ulc.line + 0.5)),
+      static_cast<int>(floor(ulc.sample + 0.5)), nline, nsamp));
   mag.reset(new SubRasterImageMultiBand(mags, ulc_mag_lstart, ulc_mag_sstart,
                                         nline, nsamp));
   ImageCoordinate ulc_pan = Pan_ig->image_coordinate(*ulc_g);
-  pansub.reset(
-      new SubRasterImage(Pan_ig->image(), (int)floor(ulc_pan.line + 0.5),
-                         (int)floor(ulc_pan.sample + 0.5), nline, nsamp));
+  pansub.reset(new SubRasterImage(
+      Pan_ig->image(), static_cast<int>(floor(ulc_pan.line + 0.5)),
+      static_cast<int>(floor(ulc_pan.sample + 0.5)), nline, nsamp));
 
-  int mulstart_ln = std::max((int)floor(ulc_mul.line), 0);
-  int mulstart_smp = std::max((int)floor(ulc_mul.sample), 0);
-  int mulstart_nline =
-      std::min(Ms_ig->number_line() - mulstart_ln,
-               ((int)ceil(lrc_mul.line)) - ((int)floor(ulc_mul.line)));
-  int mulstart_nsamp =
-      std::min(Ms_ig->number_sample() - mulstart_smp,
-               ((int)ceil(lrc_mul.sample)) - ((int)floor(ulc_mul.sample)));
+  int mulstart_ln = std::max(static_cast<int>(floor(ulc_mul.line)), 0);
+  int mulstart_smp = std::max(static_cast<int>(floor(ulc_mul.sample)), 0);
+  int mulstart_nline = std::min(Ms_ig->number_line() - mulstart_ln,
+                                (static_cast<int>(ceil(lrc_mul.line))) -
+                                    (static_cast<int>(floor(ulc_mul.line))));
+  int mulstart_nsamp = std::min(Ms_ig->number_sample() - mulstart_smp,
+                                (static_cast<int>(ceil(lrc_mul.sample))) -
+                                    (static_cast<int>(floor(ulc_mul.sample))));
   mulsub.reset(new SubRasterImageMultiBand(Ms_ig->image_multi_band(),
                                            mulstart_ln, mulstart_smp,
                                            mulstart_nline, mulstart_nsamp));

@@ -167,8 +167,8 @@ public:
     Mi.coordinate_to_index(X, Y, xindex, yindex);
     for(int i = 0; i < xindex.rows(); ++i)
       for(int j = 0; j < xindex.cols(); ++j) {
-        int ln = (int)std::round(yindex(i, j));
-        int smp = (int)std::round(xindex(i, j));
+        int ln = static_cast<int>(std::round(yindex(i, j)));
+        int smp = static_cast<int>(std::round(xindex(i, j)));
         if(ln >= 0 && ln < Mi.number_y_pixel() && smp >= 0 &&
            smp < Mi.number_x_pixel()) {
           lstart = std::min(lstart, i);
@@ -177,11 +177,13 @@ public:
           send = std::max(send, j);
         }
       }
-    lstart = std::floor(double(lstart) / Num_sub_pixel) * Num_sub_pixel;
-    lend = std::ceil(double(lend) / Num_sub_pixel) * Num_sub_pixel;
+    lstart =
+        std::floor(static_cast<double>(lstart) / Num_sub_pixel) * Num_sub_pixel;
+    lend = std::ceil(static_cast<double>(lend) / Num_sub_pixel) * Num_sub_pixel;
     lend = std::min(lend, xindex.rows());
-    sstart = std::floor(double(sstart) / Num_sub_pixel) * Num_sub_pixel;
-    send = std::ceil(double(send) / Num_sub_pixel) * Num_sub_pixel;
+    sstart =
+        std::floor(static_cast<double>(sstart) / Num_sub_pixel) * Num_sub_pixel;
+    send = std::ceil(static_cast<double>(send) / Num_sub_pixel) * Num_sub_pixel;
     send = std::min(send, xindex.cols());
   }
   // Check that two MapInfo are the same
@@ -268,7 +270,7 @@ BOOST_AUTO_TEST_CASE(array_matches_reference)
     // Make sure the test actually has data, and some pixels without
     BOOST_CHECK(number_with_data(res, 0.0) > 1000);
     if(exact)
-      BOOST_CHECK(number_with_data(res, 0.0) < (int)res.size());
+      BOOST_CHECK(number_with_data(res, 0.0) < static_cast<int>(res.size()));
   }
 }
 
@@ -281,7 +283,7 @@ BOOST_AUTO_TEST_CASE(raster_matches_array)
   auto img = boost::make_shared<MemoryRasterImage>(data.rows(), data.cols());
   for(int i = 0; i < data.rows(); ++i)
     for(int j = 0; j < data.cols(); ++j)
-      img->write(i, j, (int)dint(i, j));
+      img->write(i, j, static_cast<int>(dint(i, j)));
   blitz::Array<double, 2> res_img = r.resample_field(img);
   blitz::Array<double, 2> res_arr = r.resample_field(dint);
   BOOST_CHECK_MATRIX_CLOSE_TOL(res_img, res_arr, 1e-12);
@@ -454,8 +456,8 @@ BOOST_AUTO_TEST_CASE(exactly_match_mi)
   // Offset of the coverage MapInfo in the full MapInfo
   double xoff, yoff;
   mi.coordinate(*r_cover.map_info().ground_coordinate(0, 0), xoff, yoff);
-  int soff = (int)std::round(xoff);
-  int loff = (int)std::round(yoff);
+  int soff = static_cast<int>(std::round(xoff));
+  int loff = static_cast<int>(std::round(yoff));
   int ncompare = 0;
   for(int i = 0; i < res_cover.rows(); ++i)
     for(int j = 0; j < res_cover.cols(); ++j) {
@@ -612,8 +614,8 @@ blitz::Array<double, 2> zoom_center(const blitz::Array<double, 2>& A, int Nsub)
   for(int i = 0; i < res.rows(); ++i)
     for(int j = 0; j < res.cols(); ++j) {
       double pi = (i + 0.5) / Nsub - 0.5, pj = (j + 0.5) / Nsub - 0.5;
-      int ci = std::min(std::max((int)std::floor(pi), 0), nl - 2);
-      int cj = std::min(std::max((int)std::floor(pj), 0), ns - 2);
+      int ci = std::min(std::max(static_cast<int>(std::floor(pi)), 0), nl - 2);
+      int cj = std::min(std::max(static_cast<int>(std::floor(pj)), 0), ns - 2);
       double ti = pi - ci, tj = pj - cj;
       double v = 0;
       v = v + A(ci, cj) * ((1 - ti) * (1 - tj));
@@ -778,7 +780,7 @@ BOOST_AUTO_TEST_CASE(projected_negative_coordinates)
   for(bool exact : {false, true}) {
     Resampler r(xp, yp, mi_proj, 1, exact);
     blitz::Array<double, 2> res = r.resample_field(ones, 1.0, false, -1.0);
-    BOOST_CHECK_EQUAL((int)blitz::count(res == 1.0), 100 * 100);
+    BOOST_CHECK_EQUAL(static_cast<int>(blitz::count(res == 1.0)), 100 * 100);
   }
 }
 
@@ -877,10 +879,10 @@ blitz::Array<double, 2> zoom_bilinear(const blitz::Array<double, 2>& A,
   blitz::Array<double, 2> res(A.rows() * Nsub, A.cols() * Nsub);
   for(int i = 0; i < res.rows(); ++i)
     for(int j = 0; j < res.cols(); ++j) {
-      double fi = i * (A.rows() - 1) / double(res.rows() - 1);
-      double fj = j * (A.cols() - 1) / double(res.cols() - 1);
-      int i0 = std::min((int)fi, A.rows() - 2);
-      int j0 = std::min((int)fj, A.cols() - 2);
+      double fi = i * (A.rows() - 1) / static_cast<double>(res.rows() - 1);
+      double fj = j * (A.cols() - 1) / static_cast<double>(res.cols() - 1);
+      int i0 = std::min(static_cast<int>(fi), A.rows() - 2);
+      int j0 = std::min(static_cast<int>(fj), A.cols() - 2);
       double ti = fi - i0, tj = fj - j0;
       res(i, j) = (A(i0, j0) * (1 - tj) + A(i0, j0 + 1) * tj) * (1 - ti) +
                   (A(i0 + 1, j0) * (1 - tj) + A(i0 + 1, j0 + 1) * tj) * ti;
@@ -977,7 +979,7 @@ BOOST_AUTO_TEST_CASE(date_line_geodetic360_works)
   blitz::Array<double, 2> ones(200, 200);
   ones = 1;
   blitz::Array<double, 2> res = r2.resample_field(ones, 1.0, false, -1.0);
-  BOOST_CHECK_EQUAL((int)blitz::count(res == 1.0), 200 * 200);
+  BOOST_CHECK_EQUAL(static_cast<int>(blitz::count(res == 1.0)), 200 * 200);
 }
 
 BOOST_AUTO_TEST_CASE(near_date_line_no_throw)
@@ -1227,8 +1229,8 @@ reference_create(const blitz::Array<double, 2>& Lat,
   for(int i = 0; i < xe.rows(); ++i)
     for(int j = 0; j < xe.cols(); ++j) {
       double pi = (i + 0.5) / Nsub - 0.5, pj = (j + 0.5) / Nsub - 0.5;
-      int ci = std::min(std::max((int)std::floor(pi), 0), nl - 2);
-      int cj = std::min(std::max((int)std::floor(pj), 0), ns - 2);
+      int ci = std::min(std::max(static_cast<int>(std::floor(pi)), 0), nl - 2);
+      int cj = std::min(std::max(static_cast<int>(std::floor(pj)), 0), ns - 2);
       double ti = pi - ci, tj = pj - cj;
       auto f = [&](const blitz::Array<double, 2>& A) {
         return A(l0 + ci, s0 + cj) * (1 - ti) * (1 - tj) +
@@ -1618,7 +1620,8 @@ BOOST_AUTO_TEST_CASE(timing)
   double th = 20 * M_PI / 180.0;
   for(int i = 0; i < xl.rows(); ++i)
     for(int j = 0; j < xl.cols(); ++j) {
-      double ii = i / (double)nsub, jj = j / (double)nsub;
+      double ii = i / static_cast<double>(nsub),
+             jj = j / static_cast<double>(nsub);
       xl(i, j) = 1.3 + (std::cos(th) * jj - std::sin(th) * ii) * 0.0008;
       yl(i, j) = 9.0 - (std::sin(th) * jj + std::cos(th) * ii) * 0.0008;
     }

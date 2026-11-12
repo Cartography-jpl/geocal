@@ -898,10 +898,12 @@ void Rsm::compare_igc(const ImageGroundConnection& Igc, int Number_line_spacing,
   Calc_sample.resize(Number_line_spacing, Number_sample_spacing);
   Distance_true_vs_calc.resize(Number_line_spacing, Number_sample_spacing);
   for(int i = 0; i < Number_line_spacing; ++i) {
-    int ln = (int)floor(Igc.number_line() / double(Number_line_spacing) * i);
+    int ln = static_cast<int>(floor(
+        Igc.number_line() / static_cast<double>(Number_line_spacing) * i));
     for(int j = 0; j < Number_sample_spacing; ++j) {
-      int smp =
-          (int)floor(Igc.number_sample() / double(Number_sample_spacing) * j);
+      int smp = static_cast<int>(
+          floor(Igc.number_sample() /
+                static_cast<double>(Number_sample_spacing) * j));
       True_line(i, j) = ln;
       True_sample(i, j) = smp;
       try {
@@ -989,9 +991,11 @@ blitz::Array<double, 2> Rsm::mapping_matrix(const ImageGroundConnection& Igc,
             throw;
         }
       }
-  blitz::Array<double, 2> igc_jac(2 * int(igc_jacv.size()), igc_jacv[0].cols());
-  blitz::Array<double, 2> rsm_jac(2 * int(rsm_jacv.size()), rsm_jacv[0].cols());
-  for(int i = 0; i < int(igc_jacv.size()); ++i) {
+  blitz::Array<double, 2> igc_jac(2 * static_cast<int>(igc_jacv.size()),
+                                  igc_jacv[0].cols());
+  blitz::Array<double, 2> rsm_jac(2 * static_cast<int>(rsm_jacv.size()),
+                                  rsm_jacv[0].cols());
+  for(int i = 0; i < static_cast<int>(igc_jacv.size()); ++i) {
     igc_jac(2 * i, ra) = igc_jacv[i](0, ra);
     igc_jac(2 * i + 1, ra) = igc_jacv[i](1, ra);
     rsm_jac(2 * i, ra) = rsm_jacv[i](0, ra);

@@ -38,7 +38,7 @@ TiePoint::TiePoint(const TiePoint& Tp)
     ground_location_(Tp.ground_location_->convert_to_cf()), ic_(Tp.ic_.size()),
     line_sigma_(Tp.line_sigma_.copy()), sample_sigma_(Tp.sample_sigma_.copy())
 {
-  for(int i = 0; i < (int)ic_.size(); ++i)
+  for(int i = 0; i < static_cast<int>(ic_.size()); ++i)
     if(Tp.ic_[i])
       ic_[i] = boost::make_shared<ImageCoordinate>(*Tp.ic_[i]);
 }
@@ -55,7 +55,7 @@ TiePoint& TiePoint::operator=(const TiePoint& Tp)
   ic_.resize(Tp.ic_.size());
   line_sigma_.reference(Tp.line_sigma_.copy());
   sample_sigma_.reference(Tp.sample_sigma_.copy());
-  for(int i = 0; i < (int)ic_.size(); ++i)
+  for(int i = 0; i < static_cast<int>(ic_.size()); ++i)
     if(Tp.ic_[i])
       ic_[i] = boost::make_shared<ImageCoordinate>(*Tp.ic_[i]);
   return *this;

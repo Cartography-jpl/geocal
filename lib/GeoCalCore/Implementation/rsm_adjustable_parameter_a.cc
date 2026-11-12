@@ -226,7 +226,7 @@ const std::vector<std::string>& RsmAdjustableParameterA::full_parameter_name()
 
 void RsmAdjustableParameterA::activate_image_correction()
 {
-  int ind = (int)num_parameter();
+  int ind = num_parameter();
   for(int i = 0; i < 20; ++i)
     if(parm_index(i) < 1)
       parm_index(i) = ++ind;
@@ -240,7 +240,7 @@ void RsmAdjustableParameterA::activate_image_correction()
 
 void RsmAdjustableParameterA::activate_ground_rotation()
 {
-  int ind = (int)num_parameter();
+  int ind = num_parameter();
   for(int i = 20; i < 27; ++i)
     if(parm_index(i) < 1)
       parm_index(i) = ++ind;
@@ -263,7 +263,7 @@ bool RsmAdjustableParameterA::has_ground_coordinate_parameter() const
 
 void RsmAdjustableParameterA::activate_ground_correction()
 {
-  int ind = (int)num_parameter();
+  int ind = num_parameter();
   for(int i = 20; i < 23; ++i)
     if(parm_index(i) < 1)
       parm_index(i) = ++ind;

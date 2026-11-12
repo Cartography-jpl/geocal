@@ -48,7 +48,7 @@ inline double check_derivative(const ScalarAdFunction& F,
                                double Rel_tol = 1e-6, double Step = 1e-6,
                                const std::string& Msg = "")
 {
-  int n = (int)X.size();
+  int n = static_cast<int>(X.size());
   std::vector<AutoDerivative<double>> xad;
   xad.reserve(n);
   for(int i = 0; i < n; ++i)

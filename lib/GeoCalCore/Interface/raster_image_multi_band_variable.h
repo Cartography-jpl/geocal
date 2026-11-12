@@ -22,7 +22,10 @@ public:
     raster_image_.push_back(Ri);
   }
   ~RasterImageMultiBandVariable() override = default;
-  int number_band() const override { return (int)raster_image_.size(); }
+  int number_band() const override
+  {
+    return static_cast<int>(raster_image_.size());
+  }
   const RasterImage& raster_image(int band) const override
   {
     range_check(band, 0, number_band());

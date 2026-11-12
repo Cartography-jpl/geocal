@@ -24,7 +24,7 @@ GEOCAL_WARN_CXXFLAGS=""
 for geocal_flag in -Wall -Wextra -Wpedantic -Wshadow \
     -Wnon-virtual-dtor -Wduplicated-cond -Wduplicated-branches \
     -Wlogical-op -Wcast-qual -Wformat=2 -Wsuggest-override \
-    -Wdeprecated-copy-dtor; do
+    -Wdeprecated-copy-dtor -Wold-style-cast; do
   AX_CHECK_COMPILE_FLAG([$geocal_flag],
     [GEOCAL_WARN_CXXFLAGS="$GEOCAL_WARN_CXXFLAGS $geocal_flag"], [], [-Werror])
 done

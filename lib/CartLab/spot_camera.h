@@ -45,7 +45,7 @@ public:
 
   int number_sample([[maybe_unused]] int Band) const override
   {
-    return (int)psi_x_.size();
+    return static_cast<int>(psi_x_.size());
   }
 
   FrameCoordinate frame_coordinate(const ScLookVector& Sl,

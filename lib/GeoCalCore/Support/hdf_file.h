@@ -133,7 +133,7 @@ HdfFile::read_attribute(const std::string& Aname) const
     ds.getSimpleExtentDims(dims, nullptr);
     blitz::TinyVector<int, D> dims2;
     for(int i = 0; i < D; ++i)
-      dims2(i) = (int)dims[i];
+      dims2(i) = static_cast<int>(dims[i]);
     blitz::Array<T, D> res(dims2);
     a.read(pred_arr<T>(), res.dataFirst());
     return res;
@@ -207,7 +207,7 @@ HdfFile::read_attribute<std::vector<std::string>>(
     }
     hsize_t dims[1];
     ds.getSimpleExtentDims(dims, nullptr);
-    int nelem = (int)dims[0];
+    int nelem = static_cast<int>(dims[0]);
     std::vector<char*> ptr(nelem);
     StrType st = a.getStrType();
     a.read(st, static_cast<void*>(ptr.data()));
@@ -259,7 +259,7 @@ public:
       ds.getSimpleExtentDims(dims, nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
-        dims2(i) = (int)dims[i];
+        dims2(i) = static_cast<int>(dims[i]);
       blitz::Array<T, D> res(dims2);
       d.read(res.dataFirst(), hf.pred_arr<T>());
       return res;
@@ -322,7 +322,7 @@ public:
       ds.getSimpleExtentDims(dims, nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
-        dims2(i) = (int)dims[i];
+        dims2(i) = static_cast<int>(dims[i]);
 
       DataType dt = d.getDataType();
       blitz::Array<std::string, D> result_data(dims2);

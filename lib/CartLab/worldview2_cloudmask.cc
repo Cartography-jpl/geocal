@@ -39,10 +39,11 @@ public:
         band_1->read_double(Lstart, Sstart, data.rows(), data.cols()));
     Array<double, 2> b8(
         band_8->read_double(Lstart, Sstart, data.rows(), data.cols()));
-    data = where(b1 > cloud_threshold, (double)WorldView2CloudMask::CLOUDY,
+    data = where(b1 > cloud_threshold,
+                 static_cast<double>(WorldView2CloudMask::CLOUDY),
                  where(b1 > 0 && (b8 - b1) / b1 < shadow_threshold,
-                       (double)WorldView2CloudMask::SHADOW,
-                       (double)WorldView2CloudMask::CLEAR));
+                       static_cast<double>(WorldView2CloudMask::SHADOW),
+                       static_cast<double>(WorldView2CloudMask::CLEAR)));
   }
 protected:
   WorldView2CloudMaskHelper() = default;

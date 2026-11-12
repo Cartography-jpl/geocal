@@ -23,9 +23,9 @@ Array<double, 1> RpcImageGroundConnection::parameter() const
   Array<double, 1> res(rpc_->line_numerator.size() +
                        rpc_->sample_numerator.size() + 1);
   int j = 0;
-  for(int i = 0; i < (int)rpc_->fit_line_numerator.size(); ++i)
+  for(int i = 0; i < static_cast<int>(rpc_->fit_line_numerator.size()); ++i)
     res(j++) = rpc_->line_numerator[i];
-  for(int i = 0; i < (int)rpc_->fit_sample_numerator.size(); ++i)
+  for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)
     res(j++) = rpc_->sample_numerator[i];
   res(j++) = rpc_->height_offset;
   return res;
@@ -34,11 +34,11 @@ Array<double, 1> RpcImageGroundConnection::parameter() const
 std::vector<std::string> RpcImageGroundConnection::parameter_name() const
 {
   std::vector<std::string> res;
-  res.reserve((int)rpc_->fit_line_numerator.size());
-  for(int i = 0; i < (int)rpc_->fit_line_numerator.size(); ++i)
+  res.reserve(static_cast<int>(rpc_->fit_line_numerator.size()));
+  for(int i = 0; i < static_cast<int>(rpc_->fit_line_numerator.size()); ++i)
     res.push_back("RPC Line Numerator Parameter " +
                   boost::lexical_cast<std::string>(i));
-  for(int i = 0; i < (int)rpc_->fit_sample_numerator.size(); ++i)
+  for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)
     res.push_back("RPC Sample Numerator Parameter " +
                   boost::lexical_cast<std::string>(i));
   res.push_back("RPC Height Offset");
@@ -50,9 +50,9 @@ blitz::Array<bool, 1> RpcImageGroundConnection::parameter_mask() const
   Array<bool, 1> res(rpc_->fit_line_numerator.size() +
                      rpc_->fit_sample_numerator.size() + 1);
   int j = 0;
-  for(int i = 0; i < (int)rpc_->fit_line_numerator.size(); ++i)
+  for(int i = 0; i < static_cast<int>(rpc_->fit_line_numerator.size()); ++i)
     res(j++) = rpc_->fit_line_numerator[i];
-  for(int i = 0; i < (int)rpc_->fit_sample_numerator.size(); ++i)
+  for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)
     res(j++) = rpc_->fit_sample_numerator[i];
   res(j++) = fit_height_offset();
   return res;
@@ -85,9 +85,9 @@ void RpcImageGroundConnection::parameter(const blitz::Array<double, 1>& Parm)
     throw e;
   }
   int j = 0;
-  for(int i = 0; i < (int)rpc_->fit_line_numerator.size(); ++i)
+  for(int i = 0; i < static_cast<int>(rpc_->fit_line_numerator.size()); ++i)
     rpc_->line_numerator[i] = Parm(j++);
-  for(int i = 0; i < (int)rpc_->fit_sample_numerator.size(); ++i)
+  for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)
     rpc_->sample_numerator[i] = Parm(j++);
   rpc_->height_offset = Parm(j++);
 }

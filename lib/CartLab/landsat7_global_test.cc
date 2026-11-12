@@ -98,7 +98,8 @@ BOOST_AUTO_TEST_CASE(synthetic_data)
   ImageCoordinate ic = f.coordinate(g);
   BOOST_CHECK_SMALL(ic.line - round(ic.line), 1e-6);
   BOOST_CHECK_SMALL(ic.sample - round(ic.sample), 1e-6);
-  BOOST_CHECK_CLOSE((double)f((int)round(ic.line), (int)round(ic.sample)),
+  BOOST_CHECK_CLOSE(static_cast<double>(f(static_cast<int>(round(ic.line)),
+                                          static_cast<int>(round(ic.sample)))),
                     l7_value(45 - 2.0 / n, -80 + 3.0 / n), 1e-8);
   // Interpolated values inside the first tile
   const double pts[][2] = {

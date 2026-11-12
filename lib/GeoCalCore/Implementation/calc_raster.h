@@ -13,7 +13,7 @@ public:
   ~CalcRaster() override = default;
   int unchecked_read(int Line, int Sample) const override
   {
-    return (int)unchecked_read_double(Line, Sample);
+    return static_cast<int>(unchecked_read_double(Line, Sample));
   }
   double unchecked_read_double(int Line, int Sample) const override
   {

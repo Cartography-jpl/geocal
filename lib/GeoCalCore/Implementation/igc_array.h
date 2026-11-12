@@ -15,7 +15,10 @@ public:
       const std::vector<boost::shared_ptr<ImageGroundConnection>>& Igc_list,
       bool Assume_igc_independent = true);
   ~IgcArray() override = default;
-  int number_image() const override { return (int)igc_list.size(); }
+  int number_image() const override
+  {
+    return static_cast<int>(igc_list.size());
+  }
   boost::shared_ptr<ImageGroundConnection>
   image_ground_connection(int Image_index) const override
   {

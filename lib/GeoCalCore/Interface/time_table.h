@@ -281,7 +281,10 @@ public:
   /// Maximum line table is valid for.
   //-----------------------------------------------------------------------
 
-  int max_line() const override { return min_line_ + (int)tlist.size() - 3; }
+  int max_line() const override
+  {
+    return min_line_ + static_cast<int>(tlist.size()) - 3;
+  }
 
   //-----------------------------------------------------------------------
   /// Minimum time table is valid for.
@@ -305,7 +308,7 @@ public:
   /// just provide access to the underlying list and have python set
   /// this up.
   //-----------------------------------------------------------------------
-  int size_time_list() const { return (int)tlist.size(); }
+  int size_time_list() const { return static_cast<int>(tlist.size()); }
   Time time_list(int i) const
   {
     range_check(i, i, size_time_list());

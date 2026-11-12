@@ -19,7 +19,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
 
   for(int i = 0; i < 10; ++i)
     for(int j = 0; j < 10; ++j)
-      BOOST_CHECK_EQUAL(f(i, j), (VicarByte)(i + j));
+      BOOST_CHECK_EQUAL(f(i, j), static_cast<VicarByte>((i + j)));
 
   // Writing doesn't work yet.
 
@@ -67,9 +67,9 @@ BOOST_AUTO_TEST_CASE(multiple_tiles)
   BOOST_CHECK_EQUAL(f.tile_size()[1], 10);
   for(int i = 9; i >= 0; --i)
     for(int j = 0; j < 10; ++j)
-      BOOST_CHECK_EQUAL(f(i, j), (VicarByte)(i + j));
+      BOOST_CHECK_EQUAL(f(i, j), static_cast<VicarByte>((i + j)));
   for(int i = 0; i < 10; ++i)
-    BOOST_CHECK_EQUAL(f(i, 9), (VicarByte)(i + 9));
+    BOOST_CHECK_EQUAL(f(i, 9), static_cast<VicarByte>((i + 9)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -728,7 +728,7 @@ int OgrCoordinate::utm_zone() const
 OgrCoordinate OgrCoordinate::to_utm(const Geodetic& Gc, int zone)
 {
   if(zone == -999) {
-    zone = (int)floor((Gc.longitude() + 180.0) / 6.0 + 1.0);
+    zone = static_cast<int>(floor((Gc.longitude() + 180.0) / 6.0 + 1.0));
     if(Gc.latitude() < 0)
       zone = -zone;
   }

@@ -20,7 +20,7 @@ public:
     : v(V)
   {
   }
-  int number_image() const override { return (int)v.size(); }
+  int number_image() const override { return static_cast<int>(v.size()); }
   boost::shared_ptr<ImageGroundConnection>
   image_ground_connection(int I) const override
   {

@@ -229,17 +229,17 @@ void AirMspiIgcCollection::calc_min_max_l1b1_line()
     int max_ln = tt.max_line();
     // Trim time if orbit doesn't cover the full range the time table does.
     if(orbit_->min_time() > tt.min_time())
-      min_ln =
-          std::max(min_ln, (int)ceil(tt.image_coordinate(orbit_->min_time(),
-                                                         FrameCoordinate(0, 0))
-                                         .line) +
-                               2);
+      min_ln = std::max(min_ln, static_cast<int>(ceil(
+                                    tt.image_coordinate(orbit_->min_time(),
+                                                        FrameCoordinate(0, 0))
+                                        .line)) +
+                                    2);
     if(orbit_->max_time() < tt.max_time())
-      max_ln =
-          std::min(max_ln, (int)floor(tt.image_coordinate(orbit_->max_time(),
-                                                          FrameCoordinate(0, 0))
-                                          .line) -
-                               2);
+      max_ln = std::min(max_ln, static_cast<int>(floor(
+                                    tt.image_coordinate(orbit_->max_time(),
+                                                        FrameCoordinate(0, 0))
+                                        .line)) -
+                                    2);
     if(have_config(i, "min_l1b1_line"))
       min_ln = std::max(min_ln, config_value<int>(i, "min_l1b1_line"));
     if(have_config(i, "max_l1b1_line"))

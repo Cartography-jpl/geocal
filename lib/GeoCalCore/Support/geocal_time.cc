@@ -111,7 +111,7 @@ public:
       throw e;
     }
     double sec_d = boost::lexical_cast<double>(m[6].str());
-    int sec_i = (int)floor(sec_d);
+    int sec_i = static_cast<int>(floor(sec_d));
     double frac_sec = sec_d - sec_i;
     tm t{};
     t.tm_sec = sec_i;

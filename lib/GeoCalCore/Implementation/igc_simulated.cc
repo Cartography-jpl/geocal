@@ -20,9 +20,9 @@ IgcSimulated::IgcSimulated(
     read_into_memory_(Read_into_memory), img_(Map_projected_image)
 {
   if(avg_factor_ < 0)
-    avg_factor_ =
-        (int)floor(Igc->resolution_meter() /
-                   Map_projected_image->map_info().resolution_meter());
+    avg_factor_ = static_cast<int>(
+        floor(Igc->resolution_meter() /
+              Map_projected_image->map_info().resolution_meter()));
   if(avg_factor_ > 1)
     img_avg_.reset(new RasterAveraged(img_, avg_factor_, avg_factor_));
   else

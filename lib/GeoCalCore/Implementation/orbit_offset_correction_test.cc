@@ -542,8 +542,8 @@ BOOST_AUTO_TEST_CASE(attitude_offset)
   std::vector<boost::shared_ptr<Time>> atp, ptp;
   blitz::Array<double, 2> acorr, pcorr;
   oc.orbit_correction_parameter(atp, acorr, ptp, pcorr);
-  BOOST_CHECK_EQUAL((int)atp.size(), 2);
-  BOOST_CHECK_EQUAL((int)ptp.size(), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(atp.size()), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(ptp.size()), 0);
   BOOST_CHECK_EQUAL(acorr.rows(), 2);
   BOOST_CHECK_EQUAL(acorr.cols(), 3);
   BOOST_CHECK_EQUAL(pcorr.rows(), 0);
@@ -637,10 +637,10 @@ BOOST_AUTO_TEST_CASE(names_and_print)
   oc.insert_position_time_point(tk);
   oc.insert_attitude_time_point(tk);
   oc.insert_attitude_time_point(tk + 10);
-  BOOST_CHECK_EQUAL((int)oc.position_time_point().size(), 1);
-  BOOST_CHECK_EQUAL((int)oc.attitude_time_point().size(), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(oc.position_time_point().size()), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(oc.attitude_time_point().size()), 2);
   std::vector<std::string> nm = oc.parameter_name();
-  BOOST_REQUIRE_EQUAL((int)nm.size(), 9);
+  BOOST_REQUIRE_EQUAL(static_cast<int>(nm.size()), 9);
   BOOST_CHECK(nm[0].contains("Position X"));
   BOOST_CHECK(nm[1].contains("Position Y"));
   BOOST_CHECK(nm[2].contains("Position Z"));

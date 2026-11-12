@@ -16,11 +16,11 @@ using namespace GeoCal;
 VicarOgr::VicarOgr()
 {
   BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_ascii())
-    tag_to_vicar_name[(int)t] = GeotiffFile::key_name_uppercase(t);
+    tag_to_vicar_name[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
   BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_double())
-    tag_to_vicar_name[(int)t] = GeotiffFile::key_name_uppercase(t);
+    tag_to_vicar_name[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
   BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_short())
-    tag_to_vicar_name[(int)t] = GeotiffFile::key_name_uppercase(t);
+    tag_to_vicar_name[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
   // Make sure we have registered all the drivers, including geotiff.
   GdalRegister::gdal_register();
 }
@@ -40,7 +40,8 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
   BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_short()) {
     if(F.has_label("GEOTIFF " + tag_to_vicar_name[t])) {
       std::string tv = F.label_string(tag_to_vicar_name[t], "GEOTIFF");
-      GeotiffFile::geocode_t v = (GeotiffFile::geocode_t)parse_int(tv.c_str());
+      GeotiffFile::geocode_t v =
+          static_cast<GeotiffFile::geocode_t>(parse_int(tv.c_str()));
       // Special handling to override GTRASTERTYPEGEOKEY and force
       // pixel is area. This is a workaround for an error in SRTM
       // data, see VicarFile force_area_pixel description for details.
@@ -121,7 +122,8 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
   if(!F.has_label("GEOTIFF GEOGRAPHICTYPEGEOKEY") &&
      F.has_label("GEOTIFF GTMODELTYPEGEOKEY") &&
      parse_int(F.label_string("GTMODELTYPEGEOKEY", "GEOTIFF").c_str()) == 2)
-    g.set_key(GeotiffFile::GeographicTypeGeoKey, (GeotiffFile::geocode_t)4326);
+    g.set_key(GeotiffFile::GeographicTypeGeoKey,
+              static_cast<GeotiffFile::geocode_t>(4326));
 
   //----------------------------------------------------------------
   // Set other tags needed to make a valid file, and write data.

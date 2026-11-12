@@ -270,7 +270,7 @@ void RsmRationalPolynomial::fit_data(const std::vector<double>& Line,
   Array<double, 1> xs(Line.size());
   Array<double, 1> ys(Line.size());
   Array<double, 1> zs(Line.size());
-  for(int i = 0; i < (int)Line.size(); ++i) {
+  for(int i = 0; i < static_cast<int>(Line.size()); ++i) {
     xs(i) = (X[i] - x_offset_) / x_scale_;
     ys(i) = (Y[i] - y_offset_) / y_scale_;
     zs(i) = (Z[i] - z_offset_) / z_scale_;
@@ -412,7 +412,7 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
   if(false) {
     std::cerr << "# Line Sample X Y Z\n";
     std::cerr << std::setprecision(20) << "\n";
-    for(int i = 0; i < (int)line.size(); ++i)
+    for(int i = 0; i < static_cast<int>(line.size()); ++i)
       std::cerr << line[i] << " " << sample[i] << " " << x[i] << " " << y[i]
                 << " " << z[i] << "\n";
   }

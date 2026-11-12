@@ -91,11 +91,11 @@ boost::shared_ptr<MemoryRasterImage> shifted_image(const std::string& dir,
   for(int i = 0; i < n; i++)
     for(int j = 0; j < n; j++) {
       double l = i + pad - dl, s = j + pad - ds;
-      int il = (int)floor(l), is = (int)floor(s);
+      int il = static_cast<int>(floor(l)), is = static_cast<int>(floor(s));
       double fl = l - il, fs = s - is;
-      img->data()(i, j) = (int)lround(
+      img->data()(i, j) = static_cast<int>(lround(
           (1 - fl) * (1 - fs) * d(il, is) + (1 - fl) * fs * d(il, is + 1) +
-          fl * (1 - fs) * d(il + 1, is) + fl * fs * d(il + 1, is + 1));
+          fl * (1 - fs) * d(il + 1, is) + fl * fs * d(il + 1, is + 1)));
     }
   return img;
 }
@@ -123,7 +123,7 @@ BOOST_AUTO_TEST_CASE(known_shift)
     m.match(*ref, *nimg, ref_loc, ImageCoordinate(50, 50), res, ls, ss, success,
             &diag);
     BOOST_CHECK(success);
-    BOOST_CHECK_EQUAL(diag, (int)PhaseCorrelationMatcher::NO_FAIL);
+    BOOST_CHECK_EQUAL(diag, static_cast<int>(PhaseCorrelationMatcher::NO_FAIL));
     BOOST_CHECK(fabs(res.line - (50 + sh[0])) < 0.2);
     BOOST_CHECK(fabs(res.sample - (50 + sh[1])) < 0.2);
     BOOST_CHECK(ls > 0 && ss > 0);
@@ -204,14 +204,14 @@ BOOST_AUTO_TEST_CASE(failure_cases)
   m.match(*ref, *ref, ImageCoordinate(5, 50), ImageCoordinate(50, 50), res, ls,
           ss, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag,
-                    (int)PhaseCorrelationMatcher::TOO_CLOSE_TO_IMAGE_EDGE);
+  BOOST_CHECK_EQUAL(
+      diag, static_cast<int>(PhaseCorrelationMatcher::TOO_CLOSE_TO_IMAGE_EDGE));
   success = true;
   m.match(*ref, *ref, ImageCoordinate(50, 50), ImageCoordinate(50, 95), res, ls,
           ss, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag,
-                    (int)PhaseCorrelationMatcher::TOO_CLOSE_TO_IMAGE_EDGE);
+  BOOST_CHECK_EQUAL(
+      diag, static_cast<int>(PhaseCorrelationMatcher::TOO_CLOSE_TO_IMAGE_EDGE));
   // Masked data. Mask value 0 is masked, so zero one pixel in the
   // template area.
   boost::shared_ptr<MemoryRasterImage> mimg(new MemoryRasterImage(100, 100, 1));
@@ -223,7 +223,8 @@ BOOST_AUTO_TEST_CASE(failure_cases)
   m.match_mask(*ref, mask, *ref, mask, ImageCoordinate(50, 50),
                ImageCoordinate(50, 50), res, ls, ss, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag, (int)PhaseCorrelationMatcher::IMAGE_MASKED);
+  BOOST_CHECK_EQUAL(diag,
+                    static_cast<int>(PhaseCorrelationMatcher::IMAGE_MASKED));
   // Bad constructor arguments
   BOOST_CHECK_THROW(PhaseCorrelationMatcher(31, 32), Exception);
   BOOST_CHECK_THROW(PhaseCorrelationMatcher(32, 31), Exception);

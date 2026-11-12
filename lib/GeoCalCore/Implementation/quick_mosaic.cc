@@ -70,6 +70,8 @@ void QuickMosaic::calc(int Lstart, int Sstart) const
   }
   for(int i = 0; i < data.rows(); ++i)
     for(int j = 0; j < data.cols(); ++j)
-      for(int k = 0; k < (int)img_data.size() && data(i, j) == fill_value_; ++k)
+      for(int k = 0;
+          k < static_cast<int>(img_data.size()) && data(i, j) == fill_value_;
+          ++k)
         data(i, j) = img_data[k](i, j);
 }

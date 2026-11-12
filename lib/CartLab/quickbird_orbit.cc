@@ -113,7 +113,7 @@ boost::shared_ptr<OrbitData> QuickBirdOrbit::orbit_data(Time T) const
 
   // Interpolate position.
 
-  int i = (int)floor((T - eph->min_time()) / eph->time_spacing());
+  int i = static_cast<int>(floor((T - eph->min_time()) / eph->time_spacing()));
   double toffset = T - (eph->min_time() + i * eph->time_spacing());
   boost::array<double, 3> p1{}, v1{}, p2{}, v2{}, pres{}, vres{};
   const boost::array<double, 12>& e1 = eph->ephemeris()[i];
@@ -136,7 +136,7 @@ boost::shared_ptr<OrbitData> QuickBirdOrbit::orbit_data(Time T) const
 
   // Interpolate quaternion.
 
-  i = (int)floor((T - att->min_time()) / att->time_spacing());
+  i = static_cast<int>(floor((T - att->min_time()) / att->time_spacing()));
   toffset = T - (att->min_time() + i * att->time_spacing());
 
   // Note that there are a few different conventions about the
@@ -164,7 +164,8 @@ QuickBirdOrbit::orbit_data(const TimeWithDerivative& T) const
 
   // Interpolate position.
 
-  int i = (int)floor((T.value() - eph->min_time()) / eph->time_spacing());
+  int i = static_cast<int>(
+      floor((T.value() - eph->min_time()) / eph->time_spacing()));
   AutoDerivative<double> toffset =
       T - (eph->min_time() + i * eph->time_spacing());
   boost::array<AutoDerivative<double>, 3> p1, v1, p2, v2, pres, vres;
@@ -188,7 +189,8 @@ QuickBirdOrbit::orbit_data(const TimeWithDerivative& T) const
 
   // Interpolate quaternion.
 
-  i = (int)floor((T.value() - att->min_time()) / att->time_spacing());
+  i = static_cast<int>(
+      floor((T.value() - att->min_time()) / att->time_spacing()));
   toffset = T - (att->min_time() + i * att->time_spacing());
 
   // Note that there are a few different conventions about the

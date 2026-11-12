@@ -115,7 +115,7 @@ public:
                      [[maybe_unused]] double Sample, double Z, double& X_guess,
                      double& Y_guess) const override
   {
-    int z_index = (int)floor((Z - z_start()) / z_delta() + 0.5);
+    int z_index = static_cast<int>(floor((Z - z_start()) / z_delta() + 0.5));
     X_guess =
         x_start() + x_delta() * (x_offset(z_index) + number_x(z_index) / 2.0);
     Y_guess =
@@ -327,7 +327,7 @@ private:
                                        std::numeric_limits<double>::max(), D));
     if(r == std::numeric_limits<double>::max())
       r = 0; //Handling for all nan data
-    return int(floor(r));
+    return static_cast<int>(floor(r));
   }
   double line_value_or_nan(int i, int j, int k) const
   {

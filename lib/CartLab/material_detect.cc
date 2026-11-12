@@ -95,22 +95,23 @@ MaterialDetect::MaterialDetect(
   const int mean_col = 3;
   const int sigma_col = 4;
   // Find minimum class id
-  int min_class_id = (int)mfile.data<double>(0, class_id_col);
+  int min_class_id = static_cast<int>(mfile.data<double>(0, class_id_col));
   for(int i = 1; i < mfile.number_row(); ++i)
-    min_class_id =
-        std::min(min_class_id, (int)mfile.data<double>(i, class_id_col));
+    min_class_id = std::min(
+        min_class_id, static_cast<int>(mfile.data<double>(i, class_id_col)));
   // Allowed index range.
-  int max_class_id = min_class_id +
-                     ((int)std::max(Pan_diff_threshold.size(),
-                                    std::max(Spectral_diff_threshold.size(),
-                                             Class_priority.size()))) -
-                     1;
+  int max_class_id =
+      min_class_id +
+      (static_cast<int>(std::max(
+          Pan_diff_threshold.size(),
+          std::max(Spectral_diff_threshold.size(), Class_priority.size())))) -
+      1;
   for(int i = 0; i < mfile.number_row(); ++i) {
     int bind1 = mfile.data<int>(i, band_index1_col);
     int bind2 = mfile.data<int>(i, band_index2_col);
     if(bind1 > bind2)
       std::swap(bind1, bind2);
-    int class_id = (int)mfile.data<double>(i, class_id_col);
+    int class_id = static_cast<int>(mfile.data<double>(i, class_id_col));
     double mean = mfile.data<double>(i, mean_col);
     double sigma = mfile.data<double>(i, sigma_col);
     // If first time we've see this class id, fill in basic
@@ -222,7 +223,7 @@ MaterialDetect::closest_material_dif(int Lstart, int Sstart, int Number_line,
       double best_sdist = 1e20;
       BOOST_FOREACH(const MaterialClass& mc, material) {
         double sdist = 0;
-        for(int i = 0; i < (int)mc.first_ratio_band.size(); ++i) {
+        for(int i = 0; i < static_cast<int>(mc.first_ratio_band.size()); ++i) {
           double v1 = msd(mc.first_ratio_band[i], ln, smp);
           double v2 = msd(mc.second_ratio_band[i], ln, smp);
           // Somewhat odd expression, but this matches what
@@ -230,7 +231,7 @@ MaterialDetect::closest_material_dif(int Lstart, int Sstart, int Number_line,
           double gratio = 100.0 * ((v1 - v2) / (v1 + v2 + 0.0000037) + 1.0);
           sdist += fabs(gratio - mc.mean[i]) / mc.sigma[i];
         }
-        sdist /= (int)mc.first_ratio_band.size();
+        sdist /= static_cast<int>(mc.first_ratio_band.size());
         if(sdist < best_sdist) {
           best_match = mc.class_id;
           best_priority = mc.class_priority;
@@ -260,7 +261,8 @@ blitz::Array<double, 2> MaterialDetect::material_dif(int Lstart, int Sstart,
       double sdist = 0;
       BOOST_FOREACH(const MaterialClass& mc, material) {
         if(mc.class_id == Class_id) {
-          for(int i = 0; i < (int)mc.first_ratio_band.size(); ++i) {
+          for(int i = 0; i < static_cast<int>(mc.first_ratio_band.size());
+              ++i) {
             double v1 = msd(mc.first_ratio_band[i], ln, smp);
             double v2 = msd(mc.second_ratio_band[i], ln, smp);
             // Somewhat odd expression, but this matches what
@@ -268,7 +270,7 @@ blitz::Array<double, 2> MaterialDetect::material_dif(int Lstart, int Sstart,
             double gratio = 100.0 * ((v1 - v2) / (v1 + v2 + 0.0000037) + 1.0);
             sdist += fabs(gratio - mc.mean[i]) / mc.sigma[i];
           }
-          sdist /= (int)mc.first_ratio_band.size();
+          sdist /= static_cast<int>(mc.first_ratio_band.size());
         }
       }
       res(ln, smp) = sdist * 100.0;
@@ -300,7 +302,8 @@ void MaterialDetect::calc(int Lstart, int Sstart) const
            pandiffd(ln, smp) > mc.pdiff_thresh) {
           // Calculate spectral distance.
           double sdist = 0;
-          for(int i = 0; i < (int)mc.first_ratio_band.size(); ++i) {
+          for(int i = 0; i < static_cast<int>(mc.first_ratio_band.size());
+              ++i) {
             double v1 = msd(mc.first_ratio_band[i], ln, smp);
             double v2 = msd(mc.second_ratio_band[i], ln, smp);
             // Somewhat odd expression, but this matches what
@@ -308,7 +311,7 @@ void MaterialDetect::calc(int Lstart, int Sstart) const
             double gratio = 100.0 * ((v1 - v2) / (v1 + v2 + 0.0000037) + 1.0);
             sdist += fabs(gratio - mc.mean[i]) / mc.sigma[i];
           }
-          sdist /= (int)mc.first_ratio_band.size();
+          sdist /= static_cast<int>(mc.first_ratio_band.size());
           if(sdist < mc.sdiff_thresh && sdist < best_sdist) {
             best_match = mc.class_id;
             best_priority = mc.class_priority;

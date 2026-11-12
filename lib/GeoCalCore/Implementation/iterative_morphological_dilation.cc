@@ -52,7 +52,7 @@ IterativeMorphologicalDilation::IterativeMorphologicalDilation(
   if(kernel_.rows() % 2 != 1 || kernel_.cols() % 2 != 1)
     throw Exception("The Window_size needs to be an odd size");
   if(sigma_ < 0)
-    sigma_ = double(window_size()) / 6.4;
+    sigma_ = static_cast<double>(window_size()) / 6.4;
   if(prediction_type_ == FLAT_WEIGHTED_AVERAGE ||
      prediction_type_ == NEIGBORHOOD_MEDIAN)
     kernel_ = 1.0;

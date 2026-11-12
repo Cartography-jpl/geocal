@@ -461,7 +461,7 @@ BOOST_AUTO_TEST_CASE(parameters_and_mask)
   BOOST_CHECK_CLOSE(p(5), 100.0, 1e-8);
   BOOST_CHECK_CLOSE(p(6), 50.5, 1e-8);
   BOOST_CHECK_CLOSE(p(7), 100.5, 1e-8);
-  BOOST_CHECK_EQUAL((int)cam.parameter_name().size(), 8);
+  BOOST_CHECK_EQUAL(static_cast<int>(cam.parameter_name().size()), 8);
   blitz::Array<double, 1> p2(8);
   p2 = 0.2, 0.3, 0.4, 0.03, 0.04, 90.0, 51.5, 101.5;
   cam.parameter(p2);

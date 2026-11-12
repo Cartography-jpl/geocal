@@ -162,7 +162,7 @@ BOOST_AUTO_TEST_CASE(stacking_of_images)
     ++n;
     ++pos;
   }
-  BOOST_CHECK_EQUAL((int)n, 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(n), 3);
 }
 
 BOOST_AUTO_TEST_CASE(subset)

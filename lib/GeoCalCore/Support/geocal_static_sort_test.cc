@@ -8,7 +8,7 @@ BOOST_FIXTURE_TEST_SUITE(geocal_static_sort, GlobalFixture)
 
 bool is_sorted(const std::vector<double>& d)
 {
-  for(int i = 0; i < (int)d.size() - 1; ++i)
+  for(int i = 0; i < static_cast<int>(d.size()) - 1; ++i)
     if(d[i] > d[i + 1])
       return false;
   return true;

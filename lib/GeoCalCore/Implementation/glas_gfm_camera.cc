@@ -281,8 +281,8 @@ public:
     double l = (F.line - cam.first_line_block()(0)) / cam.delta_line_block()(0);
     double s =
         (F.sample - cam.first_sample_block()(0)) / cam.delta_sample_block()(0);
-    int i = (int)floor(l);
-    int j = (int)floor(s);
+    int i = static_cast<int>(floor(l));
+    int j = static_cast<int>(floor(s));
     if(i < 0)
       i = 0;
     if(i > fa.rows() - 1)
@@ -312,8 +312,8 @@ public:
         (F.line - cam.first_line_block()(0)) / cam.delta_line_block()(0);
     AutoDerivative<double> s =
         (F.sample - cam.first_sample_block()(0)) / cam.delta_sample_block()(0);
-    int i = (int)floor(l.value());
-    int j = (int)floor(s.value());
+    int i = static_cast<int>(floor(l.value()));
+    int j = static_cast<int>(floor(s.value()));
     if(i < 0)
       i = 0;
     if(i > fa.rows() - 1)
@@ -679,8 +679,8 @@ void GlasGfmCamera::field_alignment_block(const Camera& Cam, double Delta_line,
   first_sample_block_(0) = 0;
   delta_line_block_(0) = Delta_line;
   delta_sample_block_(0) = Delta_sample;
-  int nlblock = (int)floor(number_line(0) / Delta_line);
-  int nsblock = (int)floor(number_sample(0) / Delta_sample);
+  int nlblock = static_cast<int>(floor(number_line(0) / Delta_line));
+  int nsblock = static_cast<int>(floor(number_sample(0) / Delta_sample));
   blitz::Array<double, 5>& fa = field_alignment_block_[0];
   fa.resize(nlblock, nsblock, 2, 2, 2);
   for(int i = 0; i < fa.rows(); ++i)
@@ -781,11 +781,11 @@ void GlasGfmCamera::field_alignment_fit(const Camera& Cam, double Delta_sample,
   // this if needed.
   sample_number_first_ = 0;
   delta_sample_pair_ = Delta_sample;
-  int npair = (int)floor(nsamp_ / delta_sample_pair_ + 0.5);
+  int npair = static_cast<int>(floor(nsamp_ / delta_sample_pair_ + 0.5));
   // Right now, we need to have delta_sample_pair_ exactly divide the
   // number of samples. It isn't clear if the GLAS standard allows
   // anything else, so at least for now we require this.
-  if(nsamp_ % int(delta_sample_pair_) != 0) {
+  if(nsamp_ % static_cast<int>(delta_sample_pair_) != 0) {
     Exception e;
     e << "We require delta_sample_pair to exactly divide the number of "
          "samples\n"

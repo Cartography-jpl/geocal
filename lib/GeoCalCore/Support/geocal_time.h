@@ -122,7 +122,10 @@ public:
   /// older GPS unit you may need to mod 1024 the value returned.
   //-----------------------------------------------------------------------
 
-  int gps_week() const { return (int)floor(gps() / (7.0 * 24 * 60 * 60)); }
+  int gps_week() const
+  {
+    return static_cast<int>(floor(gps() / (7.0 * 24 * 60 * 60)));
+  }
 
   //-----------------------------------------------------------------------
   /// Gives GPS offset to the gps_week.
@@ -193,7 +196,7 @@ public:
   static Time time_unix(std::time_t unix_time)
   {
     Time res;
-    res.time_pgs_ = (double)(unix_time - 725846400.0);
+    res.time_pgs_ = (unix_time - 725846400.0);
     return res;
   }
 
@@ -215,7 +218,8 @@ public:
 
   std::time_t unix_time() const
   {
-    return ((std::time_t)(int)round(time_pgs_)) + 725846400;
+    return (static_cast<std::time_t>(static_cast<int>(round(time_pgs_)))) +
+           725846400;
   }
 
   //-----------------------------------------------------------------------
@@ -291,7 +295,7 @@ public:
 
   int gps_week() const
   {
-    return (int)floor(gps().value() / (7.0 * 24 * 60 * 60));
+    return static_cast<int>(floor(gps().value() / (7.0 * 24 * 60 * 60)));
   }
 
   //-----------------------------------------------------------------------

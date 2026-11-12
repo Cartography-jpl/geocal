@@ -33,7 +33,7 @@ SpotCamera::SpotCamera(const std::vector<double>& Psi_x,
                        const std::vector<double>& Psi_y)
   : psi_x_(Psi_x), psi_y_(Psi_y)
 {
-  range_min_check((int)psi_x_.size(), 2);
+  range_min_check(static_cast<int>(psi_x_.size()), 2);
   if(psi_x_.size() != psi_y_.size())
     throw Exception("psi_x and psi_y need to be the same size");
   for(int i = 1; i < number_sample(0); ++i)
@@ -75,7 +75,9 @@ FrameCoordinate SpotCamera::frame_coordinate(const ScLookVector& Sl,
                  psi_xdelta * (fres.sample - (number_sample(Band) - 1)))) /
         psi_delta;
   } else {
-    int i = (int)(std::ranges::upper_bound(psi_y_, yang) - psi_y_.begin()) - 1;
+    int i = static_cast<int>(std::ranges::upper_bound(psi_y_, yang) -
+                             psi_y_.begin()) -
+            1;
     fres.sample = (yang - psi_y_[i]) / (psi_y_[i + 1] - psi_y_[i]) + i;
     fres.line =
         (xang - (psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (fres.sample - i))) /
@@ -107,7 +109,9 @@ FrameCoordinateWithDerivative SpotCamera::frame_coordinate_with_derivative(
                  psi_xdelta * (fres.sample - (number_sample(Band) - 1)))) /
         psi_delta;
   } else {
-    int i = (int)(std::ranges::upper_bound(psi_y_, yang) - psi_y_.begin()) - 1;
+    int i = static_cast<int>(std::ranges::upper_bound(psi_y_, yang) -
+                             psi_y_.begin()) -
+            1;
     fres.sample = (yang - psi_y_[i]) / (psi_y_[i + 1] - psi_y_[i]) + i;
     fres.line =
         (xang - (psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (fres.sample - i))) /
@@ -141,7 +145,7 @@ ScLookVector SpotCamera::sc_look_vector(const FrameCoordinate& F,
     xang = psi_x_[number_sample(Band) - 1] +
            psi_xdelta * (F.sample - (number_sample(Band) - 1));
   } else {
-    int i = (int)floor(F.sample);
+    int i = static_cast<int>(floor(F.sample));
     yang = psi_y_[i] + (psi_y_[i + 1] - psi_y_[i]) * (F.sample - i);
     xang = psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (F.sample - i);
   }
@@ -166,7 +170,7 @@ ScLookVectorWithDerivative SpotCamera::sc_look_vector_with_derivative(
     xang = psi_x_[number_sample(Band) - 1] +
            psi_xdelta * (F.sample - (number_sample(Band) - 1));
   } else {
-    int i = (int)floor(F.sample.value());
+    int i = static_cast<int>(floor(F.sample.value()));
     yang = psi_y_[i] + (psi_y_[i + 1] - psi_y_[i]) * (F.sample - i);
     xang = psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (F.sample - i);
   }

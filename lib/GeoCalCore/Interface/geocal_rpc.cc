@@ -158,7 +158,7 @@ void Rpc::naif_code(int Naif_code)
   if(Naif_code != CoordinateConverter::EARTH_NAIF_CODE)
     coordinate_converter.reset(new PlanetocentricConverter(Naif_code));
   else
-    coordinate_converter.reset((CoordinateConverter*)nullptr);
+    coordinate_converter.reset(static_cast<CoordinateConverter*>(nullptr));
 }
 
 //-----------------------------------------------------------------------
@@ -233,7 +233,7 @@ void Rpc::rpc_project(RasterImage& Res, const RasterImage& Img, const Dem& D,
       double s = ic(1, i, j) / Sample_scale;
       if(l > 0 && l < Img.number_line() - 1 && s > 0 &&
          s < Img.number_sample() - 1)
-        Res.write(i, j, (int)Img.interpolate(l, s));
+        Res.write(i, j, static_cast<int>(Img.interpolate(l, s)));
     }
 }
 
@@ -416,7 +416,7 @@ void Rpc::fit_all(const std::vector<double>& Line,
   Array<double, 2> smp_jac(Line.size(), 39);
   ln_jac = 0.0;
   smp_jac = 0.0;
-  for(int i = 0; i < (int)Line.size(); ++i) {
+  for(int i = 0; i < static_cast<int>(Line.size()); ++i) {
     double x = (Latitude[i] - latitude_offset) / latitude_scale;
     double y = (Longitude[i] - longitude_offset) / longitude_scale;
     double z = (Height[i] - height_offset) / height_scale;
@@ -612,7 +612,7 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
       ++cindex;
     }
   Blunder.clear();
-  for(int i = 0; i < (int)blund.size(); ++i)
+  for(int i = 0; i < static_cast<int>(blund.size()); ++i)
     if(blund[i])
       Blunder.insert(i / 2);
 }

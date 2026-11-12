@@ -141,7 +141,7 @@ public:
   void close()
   {
     if(!is_closed()) {
-      data_set_.reset((GDALDataset*)nullptr);
+      data_set_.reset(static_cast<GDALDataset*>(nullptr));
     }
   }
 
@@ -350,7 +350,7 @@ public:
   {
     data_set_ = gdal_create_dataset(
         Fname, Driver_name, Number_line, Number_sample, Number_band,
-        (GDALDataType)GdalType::gdal_data_type<T>(), Options);
+        static_cast<GDALDataType>(GdalType::gdal_data_type<T>()), Options);
     initialize(1, Number_tile, Tile_number_line, Tile_number_sample);
   }
 
@@ -364,8 +364,8 @@ public:
   {
     fnames_.push_back(Fname);
     GdalRegister::gdal_register();
-    data_set_.reset((GDALDataset*)GDALOpen(Fname.c_str(),
-                                           (Update ? GA_Update : GA_ReadOnly)));
+    data_set_.reset(static_cast<GDALDataset*>(
+        GDALOpen(Fname.c_str(), (Update ? GA_Update : GA_ReadOnly))));
     if(!data_set_.get())
       throw Exception("Trouble opening file " + Fname);
     initialize(Band_id, Number_tile, Tile_number_line, Tile_number_sample);
@@ -457,7 +457,7 @@ protected:
     range_check(Band_id, 1, data_set_->GetRasterCount() + 1);
     raster_band_ = data_set_->GetRasterBand(Band_id);
     if(raster_band_->GetRasterDataType() !=
-       (GDALDataType)GdalType::gdal_data_type<T>())
+       static_cast<GDALDataType>(GdalType::gdal_data_type<T>()))
       throw Exception("GetRasterDataType doesn't match type T");
     int block_x, block_y;
     raster_band().GetBlockSize(&block_x, &block_y);
@@ -476,7 +476,7 @@ protected:
   {
     raster_band_ = Rb;
     if(raster_band_->GetRasterDataType() !=
-       (GDALDataType)GdalType::gdal_data_type<T>())
+       static_cast<GDALDataType>(GdalType::gdal_data_type<T>()))
       throw Exception("GetRasterDataType doesn't match type T");
     int block_x, block_y;
     raster_band().GetBlockSize(&block_x, &block_y);
@@ -501,9 +501,9 @@ protected:
       throw Exception("File is already closed");
     CPLErr status = raster_band_->RasterIO(
         GF_Read, Min_index[1], Min_index[0], Max_index[1] - Min_index[1],
-        Max_index[0] - Min_index[0], (void*)Res, Max_index[1] - Min_index[1],
-        Max_index[0] - Min_index[0],
-        (GDALDataType)GdalType::gdal_data_type<T>(), 0, 0);
+        Max_index[0] - Min_index[0], static_cast<void*>(Res),
+        Max_index[1] - Min_index[1], Max_index[0] - Min_index[0],
+        static_cast<GDALDataType>(GdalType::gdal_data_type<T>()), 0, 0);
     if(status == CE_Failure)
       throw Exception("Read failed for GDAL");
   }
@@ -522,7 +522,7 @@ protected:
         GF_Write, Min_index[1], Min_index[0], Max_index[1] - Min_index[1],
         Max_index[0] - Min_index[0], const_cast<T*>(V),
         Max_index[1] - Min_index[1], Max_index[0] - Min_index[0],
-        (GDALDataType)GdalType::gdal_data_type<T>(), 0, 0);
+        static_cast<GDALDataType>(GdalType::gdal_data_type<T>()), 0, 0);
     if(status == CE_Failure)
       throw Exception("Read failed for GDAL");
   }

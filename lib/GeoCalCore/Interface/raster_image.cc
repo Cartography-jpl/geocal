@@ -82,8 +82,8 @@ blitz::Array<double, 2> RasterImage::interpolate(double Line, double Sample,
                                                  int Number_sample,
                                                  double Fill_value) const
 {
-  int lint = (int)floor(Line);
-  int sint = (int)floor(Sample);
+  int lint = static_cast<int>(floor(Line));
+  int sint = static_cast<int>(floor(Sample));
   double lfrac = Line - lint;
   double sfrac = Sample - sint;
   blitz::Array<double, 2> data = read_double_with_pad(
@@ -309,7 +309,7 @@ void GeoCal::copy_no_fill(const RasterImage& Img_in, RasterImage& Img_out,
             ++j) {
           if(Img_in.copy_needs_double()) {
             double v = Img_in.read_double(i, j, 1, 1)(0, 0);
-            if((int)v != Fill_value)
+            if(static_cast<int>(v) != Fill_value)
               Img_out.write(i, j, v);
           } else {
             int v = Img_in(i, j);

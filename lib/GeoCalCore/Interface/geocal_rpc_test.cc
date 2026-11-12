@@ -604,7 +604,7 @@ BOOST_AUTO_TEST_CASE(invalid_rpc)
   r2.sample_denominator[0] = 0.5;
   BOOST_CHECK_THROW(r2.image_coordinate(gp), Exception);
   Rpc r3(rpc);
-  r3.rpc_type = (Rpc::RpcType)5;
+  r3.rpc_type = static_cast<Rpc::RpcType>(5);
   BOOST_CHECK_THROW(r3.image_coordinate(gp), Exception);
   // The default Rpc isn't valid (denominator not set to 1)
   Rpc r4;
@@ -710,8 +710,8 @@ BOOST_AUTO_TEST_CASE(rpc_project_test)
         ++nvalid;
         // Value is the int truncation of the interpolated ramp
         double expect = (ic.line + 1) * 3 + ic.sample / 10;
-        BOOST_CHECK(res.data()(i, j) >= (int)expect - 2 &&
-                    res.data()(i, j) <= (int)expect + 1);
+        BOOST_CHECK(res.data()(i, j) >= static_cast<int>(expect) - 2 &&
+                    res.data()(i, j) <= static_cast<int>(expect) + 1);
       } else
         BOOST_CHECK_EQUAL(res.data()(i, j), -1);
     }

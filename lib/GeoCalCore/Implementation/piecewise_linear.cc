@@ -46,7 +46,8 @@ PiecewiseLinear::PiecewiseLinear(const blitz::Array<Time, 1>& X,
 {
   if(T.rows() != X.rows() - 1)
     throw Exception("T must have number rows = X rows - 1");
-  parameter_size_ = std::count(T.begin(), T.end(), (int)LINEAR) + 1;
+  parameter_size_ =
+      std::count(T.begin(), T.end(), static_cast<int>(LINEAR)) + 1;
   if(Y.rows() != parameter_size_)
     throw Exception("Y.rows must be count(T) == LINEAR + 1");
   parameter_with_derivative(Y);
@@ -59,13 +60,15 @@ PiecewiseLinear::PiecewiseLinear(const blitz::Array<Time, 1>& X,
 
 PiecewiseLinear::PiecewiseLinear(const std::vector<Time>& X,
                                  const blitz::Array<int, 1>& T)
-  : x_((int)X.size()), y_((int)X.size(), 0), t_(T.copy())
+  : x_(static_cast<int>(X.size())), y_(static_cast<int>(X.size()), 0),
+    t_(T.copy())
 {
   if(t_.rows() != x_.rows() - 1)
     throw Exception("T must have number rows = X rows - 1");
   for(int i = 0; i < x_.rows(); ++i)
     x_(i) = X[i];
-  parameter_size_ = std::count(t_.begin(), t_.end(), (int)LINEAR) + 1;
+  parameter_size_ =
+      std::count(t_.begin(), t_.end(), static_cast<int>(LINEAR)) + 1;
   blitz::Array<double, 1> y(parameter_size_);
   y = 0;
   parameter(y);

@@ -51,8 +51,8 @@ GeometricModelImage::interpolate(double Line, double Sample, int Number_line,
         else
           res(i, j) = raw_data_->unchecked_interpolate(ic.line, ic.sample);
       } else if(itype_ == NEAREST_NEIGHBOR) {
-        int ln = (int)floor(ic.line + 0.5);
-        int smp = (int)floor(ic.sample + 0.5);
+        int ln = static_cast<int>(floor(ic.line + 0.5));
+        int smp = static_cast<int>(floor(ic.sample + 0.5));
         if(ln < 0 || ln >= raw_data_->number_line() || smp < 0 ||
            smp >= raw_data_->number_sample())
           res(i, j) = Fill_value;
@@ -78,8 +78,8 @@ void GeometricModelImage::calc(int Lstart, int Sstart) const
         else
           data(i, j) = raw_data_->unchecked_interpolate(ic.line, ic.sample);
       } else if(itype_ == NEAREST_NEIGHBOR) {
-        int ln = (int)floor(ic.line + 0.5);
-        int smp = (int)floor(ic.sample + 0.5);
+        int ln = static_cast<int>(floor(ic.line + 0.5));
+        int smp = static_cast<int>(floor(ic.sample + 0.5));
         if(ln < 0 || ln >= raw_data_->number_line() || smp < 0 ||
            smp >= raw_data_->number_sample())
           data(i, j) = fill_value_;

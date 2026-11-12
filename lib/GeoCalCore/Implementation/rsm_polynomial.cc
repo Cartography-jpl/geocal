@@ -76,7 +76,7 @@ bool RsmPolynomial::check_zero_crossing(double Grid_spacing) const
   int sign = ((*this)(-1, -1, -1) < 0 ? -1 : 1);
   // Points -1, -1 + Grid_spacing, ... up to 1. Computed from an index,
   // since adding up Grid_spacing can round past 1 and lose the last one.
-  int n = (int)floor(2.0 / Grid_spacing + 1e-8);
+  int n = static_cast<int>(floor(2.0 / Grid_spacing + 1e-8));
   for(int i = 0; i <= n; ++i)
     for(int j = 0; j <= n; ++j)
       for(int k = 0; k <= n; ++k)

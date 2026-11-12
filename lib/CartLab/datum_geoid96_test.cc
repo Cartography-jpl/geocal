@@ -38,7 +38,7 @@ std::string make_geoid_file()
     for(int j = 0; j < 360; ++j) {
       double lat = 90 - (i + 0.5);
       double lon = j + 0.5;
-      out.write(i, j, (int)round(2 * lat + 4 * lon));
+      out.write(i, j, static_cast<int>(round(2 * lat + 4 * lon)));
     }
   out.close();
   return fname;

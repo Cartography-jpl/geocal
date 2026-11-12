@@ -198,7 +198,7 @@ BOOST_AUTO_TEST_CASE(rpc_consistency)
         ++nout;
       BOOST_CHECK_SMALL(ri.value(i, j) - expect, 1e-4);
       BOOST_CHECK_SMALL(ri.unchecked_read_double(i, j) - expect, 1e-4);
-      BOOST_CHECK_EQUAL(ri.unchecked_read(i, j), (int)expect);
+      BOOST_CHECK_EQUAL(ri.unchecked_read(i, j), static_cast<int>(expect));
     }
   // We want to be testing both the inside and outside branches
   BOOST_CHECK(nin > 10);
@@ -276,8 +276,8 @@ BOOST_AUTO_TEST_CASE(rpc_averaged)
   BOOST_CHECK(nin > 10);
   // Default averaging comes from ratio of resolutions
   RpcImage ri2(img, rpc, dem, test_map_info());
-  int fact = (int)round(test_map_info().resolution_meter() /
-                        rpc.resolution_meter(*dem));
+  int fact = static_cast<int>(
+      round(test_map_info().resolution_meter() / rpc.resolution_meter(*dem)));
   BOOST_CHECK_EQUAL(ri2.img_avg().number_line(),
                     fact == 1 ? 200 : (200 / fact));
 }
@@ -325,7 +325,7 @@ BOOST_AUTO_TEST_CASE(rpc_fit)
     unsigned int seed = 12345;
     auto rnd = [&seed]() {
       seed = seed * 1664525u + 1013904223u;
-      return (double)((seed >> 8) & 0xffff) / 65535.0;
+      return static_cast<double>((seed >> 8) & 0xffff) / 65535.0;
     };
     const int f1 = 25, f2 = 6;
     int n1 = nl / f1 + 2, n2 = nl / f2 + 2;
@@ -337,17 +337,20 @@ BOOST_AUTO_TEST_CASE(rpc_fit)
       for(int j = 0; j < n2; ++j)
         c2(i, j) = rnd();
     auto interp = [](const blitz::Array<double, 2>& c, double l, double s) {
-      int i = (int)l, j = (int)s;
+      int i = static_cast<int>(l), j = static_cast<int>(s);
       double a = l - i, b = s - j;
       return (1 - a) * ((1 - b) * c(i, j) + b * c(i, j + 1)) +
              a * ((1 - b) * c(i + 1, j) + b * c(i + 1, j + 1));
     };
     for(int i = 0; i < nl; ++i)
       for(int j = 0; j < ns; ++j)
-        img->write(i, j,
-                   (int)(1000 +
-                         1500 * interp(c1, (double)i / f1, (double)j / f1) +
-                         500 * interp(c2, (double)i / f2, (double)j / f2)));
+        img->write(
+            i, j,
+            static_cast<int>(1000 +
+                             1500 * interp(c1, static_cast<double>(i) / f1,
+                                           static_cast<double>(j) / f1) +
+                             500 * interp(c2, static_cast<double>(i) / f2,
+                                          static_cast<double>(j) / f2)));
   }
   boost::shared_ptr<Dem> dem(new SimpleDem(30.0));
   Rpc rpc_true = test_rpc();

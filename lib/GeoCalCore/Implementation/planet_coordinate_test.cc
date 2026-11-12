@@ -57,7 +57,8 @@ BOOST_AUTO_TEST_CASE(mars_fixed)
   BOOST_CHECK_CLOSE(m3mi->position[0], 1.1578655, 1e-4);
   BOOST_CHECK_CLOSE(m3mi->position[1], -0.4738199, 1e-4);
   BOOST_CHECK_CLOSE(m3mi->position[2], 0.23946256, 1e-4);
-  BOOST_CHECK_EQUAL(m3mi->naif_code(), (int)PlanetConstant::MARS_NAIF_CODE);
+  BOOST_CHECK_EQUAL(m3mi->naif_code(),
+                    static_cast<int>(PlanetConstant::MARS_NAIF_CODE));
   Planetocentric mp(10, 20, 30, PlanetConstant::MARS_NAIF_CODE);
   PlanetFixed mf4(mp);
   BOOST_CHECK_CLOSE(mf4.latitude(), 10, 1e-8);
@@ -85,7 +86,8 @@ BOOST_AUTO_TEST_CASE(mars_inertial)
   BOOST_CHECK_CLOSE(m3mf->position[0], -0.992024, 1e-4);
   BOOST_CHECK_CLOSE(m3mf->position[1], 0.48329419, 1e-4);
   BOOST_CHECK_CLOSE(m3mf->position[2], 0.636251, 1e-4);
-  BOOST_CHECK_EQUAL(m3mf->naif_code(), (int)PlanetConstant::MARS_NAIF_CODE);
+  BOOST_CHECK_EQUAL(m3mf->naif_code(),
+                    static_cast<int>(PlanetConstant::MARS_NAIF_CODE));
 }
 
 BOOST_AUTO_TEST_CASE(mars_planetocentric)
@@ -296,7 +298,8 @@ BOOST_AUTO_TEST_CASE(serialization_mars_fixed)
   boost::shared_ptr<PlanetFixed> mfr = serialize_read_string<PlanetFixed>(d);
   for(int i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(mf->position[i], mfr->position[i], 1e-4);
-  BOOST_CHECK_EQUAL(mfr->naif_code(), (int)PlanetConstant::MARS_NAIF_CODE);
+  BOOST_CHECK_EQUAL(mfr->naif_code(),
+                    static_cast<int>(PlanetConstant::MARS_NAIF_CODE));
 }
 
 BOOST_AUTO_TEST_CASE(serialization_mars_inertial)
@@ -312,7 +315,8 @@ BOOST_AUTO_TEST_CASE(serialization_mars_inertial)
       serialize_read_string<PlanetInertial>(d);
   for(int i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(mi->position[i], mir->position[i], 1e-4);
-  BOOST_CHECK_EQUAL(mir->naif_code(), (int)PlanetConstant::MARS_NAIF_CODE);
+  BOOST_CHECK_EQUAL(mir->naif_code(),
+                    static_cast<int>(PlanetConstant::MARS_NAIF_CODE));
 }
 
 BOOST_AUTO_TEST_CASE(serialization_mars_planetocentric)
@@ -330,7 +334,8 @@ BOOST_AUTO_TEST_CASE(serialization_mars_planetocentric)
   BOOST_CHECK_CLOSE(gp->longitude(), gpr->longitude(), 1e-4);
   BOOST_CHECK_CLOSE(gp->height_reference_surface(),
                     gpr->height_reference_surface(), 1e-4);
-  BOOST_CHECK_EQUAL(gpr->naif_code(), (int)PlanetConstant::MARS_NAIF_CODE);
+  BOOST_CHECK_EQUAL(gpr->naif_code(),
+                    static_cast<int>(PlanetConstant::MARS_NAIF_CODE));
 }
 
 BOOST_AUTO_TEST_CASE(serialization_planetocentric_converter)
@@ -431,7 +436,8 @@ BOOST_AUTO_TEST_CASE(orbit_data)
   Planetocentric gp(*igc.ground_coordinate(ImageCoordinate(399, 399)));
   BOOST_CHECK_CLOSE(gp.latitude(), -15.8989, 1e-3);
   BOOST_CHECK_CLOSE(gp.longitude(), 164.426, 1e-3);
-  BOOST_CHECK_EQUAL(gp.naif_code(), (int)PlanetConstant::EUROPA_NAIF_CODE);
+  BOOST_CHECK_EQUAL(gp.naif_code(),
+                    static_cast<int>(PlanetConstant::EUROPA_NAIF_CODE));
 
   // This is close to what we get from MIPL, which is -7904.05,  21811.58
   // (1 based, so expect to be 1 off from what we would get if we had the

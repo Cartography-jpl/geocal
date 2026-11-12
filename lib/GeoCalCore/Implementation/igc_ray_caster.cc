@@ -121,8 +121,8 @@ IgcRayCaster::IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
   igc->footprint_resolution(0, 0, line_res, samp_res);
   // We shrink the resolution a small amount. Empirically we end up
   // with holes in the data in some cases if we use the resolution
-  nsub_line = (int)ceil(line_res / (0.7 * Resolution));
-  nsub_sample = (int)ceil(samp_res / (0.7 * Resolution));
+  nsub_line = static_cast<int>(ceil(line_res / (0.7 * Resolution)));
+  nsub_sample = static_cast<int>(ceil(samp_res / (0.7 * Resolution)));
   result_cache.resize(number_line_framelet(), number_sample(), nsub_line,
                       nsub_sample, nintegration_step,
                       (include_path_distance_ ? 4 : 3));

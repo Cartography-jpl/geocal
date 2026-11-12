@@ -679,8 +679,8 @@ protected:
                   unsigned int Number_tile = 4)
   {
     for(std::size_t i = 0; i < D; ++i) {
-      range_min_check(File_size[i], (index)1);
-      range_min_check(Tile_size[i], (index)1);
+      range_min_check(File_size[i], static_cast<index>(1));
+      range_min_check(Tile_size[i], static_cast<index>(1));
     }
     TiledFileBase<D>::size_ = File_size;
     TiledFileBase<D>::number_tile_ = Number_tile;

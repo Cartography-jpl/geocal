@@ -32,7 +32,7 @@ BOOST_AUTO_TEST_CASE(ephemeris)
   // All these expected results come from directly looking at the
   // input file. This is in plain text, so it is easy to read by eye.
 
-  BOOST_CHECK_EQUAL((int)e.ephemeris().size(), 2522);
+  BOOST_CHECK_EQUAL(static_cast<int>(e.ephemeris().size()), 2522);
   BOOST_CHECK_CLOSE(e.time_spacing(), 0.02, 1e-4);
   BOOST_CHECK(fabs(e.min_time() -
                    Time::parse_time("2006-01-06T03:38:26.790529Z")) < 1e-3);
@@ -74,7 +74,7 @@ BOOST_AUTO_TEST_CASE(attitude)
   // All these expected results come from directly looking at the
   // input file. This is in plain text, so it is easy to read by eye.
 
-  BOOST_CHECK_EQUAL((int)e.attitude().size(), 2522);
+  BOOST_CHECK_EQUAL(static_cast<int>(e.attitude().size()), 2522);
   BOOST_CHECK_CLOSE(e.time_spacing(), 0.02, 1e-4);
   BOOST_CHECK(fabs(e.min_time() -
                    Time::parse_time("2006-01-06T03:38:26.790529Z")) < 1e-3);

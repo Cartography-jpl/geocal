@@ -70,10 +70,10 @@ IgcMapProjectedBase::IgcMapProjectedBase(
 {
   range_min_check(grid_spacing_, 1);
   if(avg_factor_ < 0)
-    avg_factor_ =
-        (int)floor(Mi.resolution_meter() /
-                   Igc->resolution_meter(ImageCoordinate(
-                       Igc->number_line() / 2.0, Igc->number_sample() / 2.0)));
+    avg_factor_ = static_cast<int>(
+        floor(Mi.resolution_meter() /
+              Igc->resolution_meter(ImageCoordinate(
+                  Igc->number_line() / 2.0, Igc->number_sample() / 2.0))));
   if(avg_factor_ > 1)
     igc_.reset(new AveragedImageGroundConnection(Igc, avg_factor_, avg_factor_,
                                                  Read_into_memory));

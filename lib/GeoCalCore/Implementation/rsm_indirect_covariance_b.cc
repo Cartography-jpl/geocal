@@ -78,7 +78,7 @@ std::string RsmIndirectCovarianceB::tre_string() const
   res += (has_unmodeled_error_covariance() ? "Y" : "N");
   if(has_indirect_error_covariance()) {
     res += str_check_size(numint() % number_original_parameter(), 2);
-    int num_subgroup = (int)subgroup_.size();
+    int num_subgroup = static_cast<int>(subgroup_.size());
     res += str_check_size(numint() % num_subgroup, 2);
     res += str_check_size(date_format() % cvdate, 8);
     res += rsm_b_parm_tre_string();

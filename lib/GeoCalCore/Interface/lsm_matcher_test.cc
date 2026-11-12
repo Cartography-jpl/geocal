@@ -83,16 +83,18 @@ BOOST_AUTO_TEST_CASE(diagnostics)
   m.match(ref_img, new_img, ref_ic, guess, new_res, line_sigma, sample_sigma,
           success, &diag);
   BOOST_CHECK(success);
-  BOOST_CHECK_EQUAL(diag, (int)LsmMatcher::NO_FAIL);
+  BOOST_CHECK_EQUAL(diag, static_cast<int>(LsmMatcher::NO_FAIL));
   // Too close to the edge in either image
   m.match(ref_img, new_img, ImageCoordinate(3, 30), guess, new_res, line_sigma,
           sample_sigma, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag, (int)LsmMatcher::TOO_CLOSE_TO_IMAGE_EDGE);
+  BOOST_CHECK_EQUAL(diag,
+                    static_cast<int>(LsmMatcher::TOO_CLOSE_TO_IMAGE_EDGE));
   m.match(ref_img, new_img, ref_ic, ImageCoordinate(60, 30), new_res,
           line_sigma, sample_sigma, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag, (int)LsmMatcher::TOO_CLOSE_TO_IMAGE_EDGE);
+  BOOST_CHECK_EQUAL(diag,
+                    static_cast<int>(LsmMatcher::TOO_CLOSE_TO_IMAGE_EDGE));
   // Also OK to not ask for diagnostic
   m.match(ref_img, new_img, ref_ic, ImageCoordinate(60, 30), new_res,
           line_sigma, sample_sigma, success);
@@ -103,11 +105,11 @@ BOOST_AUTO_TEST_CASE(diagnostics)
   m.match_mask(ref_img, rm, new_img, none, ref_ic, guess, new_res, line_sigma,
                sample_sigma, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag, (int)LsmMatcher::IMAGE_MASKED);
+  BOOST_CHECK_EQUAL(diag, static_cast<int>(LsmMatcher::IMAGE_MASKED));
   m.match_mask(ref_img, none, new_img, rm, ref_ic, guess, new_res, line_sigma,
                sample_sigma, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag, (int)LsmMatcher::IMAGE_MASKED);
+  BOOST_CHECK_EQUAL(diag, static_cast<int>(LsmMatcher::IMAGE_MASKED));
   m.match_mask(ref_img, none, new_img, none, ref_ic, guess, new_res, line_sigma,
                sample_sigma, success);
   BOOST_CHECK(success);
@@ -120,32 +122,34 @@ BOOST_AUTO_TEST_CASE(diagnostics)
   mprec.match(ref_img, new_img, ref_ic, guess, new_res, line_sigma,
               sample_sigma, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag, (int)LsmMatcher::EXCEED_PRECISION_REQUIREMENT);
+  BOOST_CHECK_EQUAL(diag,
+                    static_cast<int>(LsmMatcher::EXCEED_PRECISION_REQUIREMENT));
   // Unreasonably small sigma
   LsmMatcher msig(21, 19, 3, 0.06, 0.2, 1e-6, 2.0, 0.125, 0.1);
   msig.match(ref_img, new_img, ref_ic, guess, new_res, line_sigma, sample_sigma,
              success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag, (int)LsmMatcher::EXCEED_MAX_SIGMA);
+  BOOST_CHECK_EQUAL(diag, static_cast<int>(LsmMatcher::EXCEED_MAX_SIGMA));
   // Unreasonably small radiance variance
   LsmMatcher mrad(21, 19, 3, 0.06, 0.2, 0.5, 1e-9, 0.125, 0.1);
   mrad.match(ref_img, new_img, ref_ic, guess, new_res, line_sigma, sample_sigma,
              success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag, (int)LsmMatcher::EXCEED_MAX_RADIANCE_VARIANCE);
+  BOOST_CHECK_EQUAL(diag,
+                    static_cast<int>(LsmMatcher::EXCEED_MAX_RADIANCE_VARIANCE));
   // Can't reach a precision goal that is tiny
   LsmMatcher miter(21, 19, 3, 1e-14, 0.2, 0.5, 2.0, 1e-14, 1e-14);
   miter.match(ref_img, new_img, ref_ic, guess, new_res, line_sigma,
               sample_sigma, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK(diag == (int)LsmMatcher::EXCEED_MAX_ITERATION ||
-              diag == (int)LsmMatcher::SOLVE_FAILED);
+  BOOST_CHECK(diag == static_cast<int>(LsmMatcher::EXCEED_MAX_ITERATION) ||
+              diag == static_cast<int>(LsmMatcher::SOLVE_FAILED));
   // Big initial offset, runs off the edge of the target
   m.match(ref_img, new_img, ref_ic,
           ImageCoordinate(new_ic.line + 12, new_ic.sample - 12), new_res,
           line_sigma, sample_sigma, success, &diag);
   BOOST_CHECK(!success);
-  BOOST_CHECK_EQUAL(diag, (int)LsmMatcher::MOVE_PAST_TARGET);
+  BOOST_CHECK_EQUAL(diag, static_cast<int>(LsmMatcher::MOVE_PAST_TARGET));
   // Flat images have no contrast to match on
   MemoryRasterImage flat(64, 64, 100);
   m.match(flat, flat, ImageCoordinate(32, 32), ImageCoordinate(32, 32), new_res,

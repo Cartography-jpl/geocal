@@ -149,22 +149,22 @@ BOOST_AUTO_TEST_CASE(reference_operators)
   atype2 pt = {{4, 5}};
   tc(pt) = 17;
   tc(pt) %= 5;
-  BOOST_CHECK_EQUAL((int)tc(pt), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(pt)), 2);
   tc(pt) = 12;
   tc(pt) &= 6;
-  BOOST_CHECK_EQUAL((int)tc(pt), 4);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(pt)), 4);
   tc(pt) |= 3;
-  BOOST_CHECK_EQUAL((int)tc(pt), 7);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(pt)), 7);
   tc(pt) ^= 5;
-  BOOST_CHECK_EQUAL((int)tc(pt), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(pt)), 2);
   tc(pt) *= 7;
-  BOOST_CHECK_EQUAL((int)tc(pt), 14);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(pt)), 14);
   int old = tc(pt)++;
   BOOST_CHECK_EQUAL(old, 14);
-  BOOST_CHECK_EQUAL((int)tc(pt), 15);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(pt)), 15);
   old = tc(pt)--;
   BOOST_CHECK_EQUAL(old, 15);
-  BOOST_CHECK_EQUAL((int)tc(pt), 14);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(pt)), 14);
   // Not yet written to the underlying data
   BOOST_CHECK_EQUAL(tc.data[4][5], 405);
   tc.flush();
@@ -183,31 +183,32 @@ BOOST_AUTO_TEST_CASE(tile_swap)
   atype2 tsize = {{3, 4}};
   TestClass2 tc(fsize, tsize, 2);
   BOOST_CHECK_EQUAL(tc.number_tile(), 2);
-  BOOST_CHECK_EQUAL(((const TiledFile<int, 2>&)tc).number_tile(), 2);
+  BOOST_CHECK_EQUAL((static_cast<const TiledFile<int, 2>&>(tc).number_tile()),
+                    2);
   atype2 p00 = {{0, 0}}, p01 = {{0, 5}}, p10 = {{4, 1}}, p11 = {{5, 7}};
-  BOOST_CHECK_EQUAL((int)tc(p00), 0);
-  BOOST_CHECK_EQUAL((int)tc(p01), 5);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(p00)), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(p01)), 5);
   BOOST_CHECK_EQUAL(tc.number_swap(), 2u);
   // In cache, no new swap
-  BOOST_CHECK_EQUAL((int)tc(p00), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(p00)), 0);
   BOOST_CHECK_EQUAL(tc.number_swap(), 2u);
   tc(p00) = -1;
   // Evicts the first tile (which is changed), so it gets written
-  BOOST_CHECK_EQUAL((int)tc(p10), 401);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(p10)), 401);
   BOOST_CHECK_EQUAL(tc.nwrite, 1);
   BOOST_CHECK_EQUAL(tc.data[0][0], -1);
-  BOOST_CHECK_EQUAL((int)tc(p11), 507);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(p11)), 507);
   // Read it back from the file
-  BOOST_CHECK_EQUAL((int)tc(p00), -1);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(p00)), -1);
   // Out of range index
   atype2 bad = {{6, 0}};
   BOOST_CHECK_THROW(tc(bad), Exception);
   // clear_tile forgets the cache, so the next access rereads
   int nr = tc.nread;
-  BOOST_CHECK_EQUAL((int)tc(p00), -1);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(p00)), -1);
   BOOST_CHECK_EQUAL(tc.nread, nr);
   tc.clear();
-  BOOST_CHECK_EQUAL((int)tc(p00), -1);
+  BOOST_CHECK_EQUAL(static_cast<int>(tc(p00)), -1);
   BOOST_CHECK_EQUAL(tc.nread, nr + 1);
 }
 

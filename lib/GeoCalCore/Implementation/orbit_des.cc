@@ -80,7 +80,7 @@ PosCsephb::PosCsephb(const Orbit& Orb, double Tstep, InterpolationType Itype,
     is_cf_ = true;
   else
     is_cf_ = false;
-  int sz = (int)floor((Orb.max_time() - min_time_) / tstep_) + 1;
+  int sz = static_cast<int>(floor((Orb.max_time() - min_time_) / tstep_)) + 1;
   if((min_time_ + sz * tstep_) <= Orb.max_time())
     sz += 1;
   pos.resize(sz, 3);
@@ -119,7 +119,7 @@ PosCsephb::PosCsephb(const Orbit& Orb, const Time& Min_time,
     is_cf_ = true;
   else
     is_cf_ = false;
-  int sz = (int)floor((Max_time - min_time_) / tstep_) + 1;
+  int sz = static_cast<int>(floor((Max_time - min_time_) / tstep_)) + 1;
   if((min_time_ + sz * tstep_) <= Max_time)
     sz += 1;
   pos.resize(sz, 3);
@@ -149,7 +149,7 @@ void PosCsephb::print(std::ostream& Os) const
              ? "Nearest Neighbor"
              : (itype_ == LINEAR ? "Linear" : "Lagrange"))
      << "\n"
-     << "  Lagrange order:     " << (int)lagrange_order_ << "\n"
+     << "  Lagrange order:     " << static_cast<int>(lagrange_order_) << "\n"
      << "  Ephemeris quality:  "
      << (e_quality_ == EPHEMERIS_QUALITY_SUSPECT ? "Suspect" : "Good") << "\n"
      << "  Ephemeris source:   "
@@ -184,7 +184,7 @@ boost::math::quaternion<double> AttCsattb::att_q(const Time& T) const
 {
   blitz::Range ra = blitz::Range::all();
   range_check_inclusive(T, min_time_, max_time());
-  int i = (int)floor((T - min_time_) / tstep_);
+  int i = static_cast<int>(floor((T - min_time_) / tstep_));
   if(i >= att.rows() - 1)
     --i;
   blitz::Array<double, 1> res(4);
@@ -232,7 +232,7 @@ blitz::Array<double, 1> PosCsephb::pos_vel(const Time& T) const
 {
   blitz::Range ra = blitz::Range::all();
   range_check_inclusive(T, min_time_, max_time());
-  int i = (int)floor((T - min_time_) / tstep_);
+  int i = static_cast<int>(floor((T - min_time_) / tstep_));
   if(i >= pos.rows() - 1)
     --i;
   blitz::Array<double, 1> res(6);
@@ -290,7 +290,7 @@ PosCsephb::pos_vel(const TimeWithDerivative& T) const
 {
   blitz::Range ra = blitz::Range::all();
   range_check_inclusive(T.value(), min_time_, max_time());
-  int i = (int)floor((T.value() - min_time_) / tstep_);
+  int i = static_cast<int>(floor((T.value() - min_time_) / tstep_));
   if(i >= pos.rows())
     --i;
   blitz::Array<AutoDerivative<double>, 1> res(6);
@@ -342,7 +342,7 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
 {
   blitz::Range ra = blitz::Range::all();
   range_check_inclusive(T.value(), min_time_, max_time());
-  int i = (int)floor((T.value() - min_time_) / tstep_);
+  int i = static_cast<int>(floor((T.value() - min_time_) / tstep_));
   if(i >= att.rows() - 1)
     --i;
   blitz::Array<AutoDerivative<double>, 1> res(4);
@@ -527,7 +527,7 @@ AttCsattb::AttCsattb(const Orbit& Orb, double Tstep, InterpolationType Itype,
     is_cf_ = true;
   else
     is_cf_ = false;
-  int sz = (int)floor((Orb.max_time() - min_time_) / tstep_) + 1;
+  int sz = static_cast<int>(floor((Orb.max_time() - min_time_) / tstep_)) + 1;
   if((min_time_ + sz * tstep_) <= Orb.max_time())
     sz += 1;
   att.resize(sz, 4);
@@ -566,7 +566,7 @@ AttCsattb::AttCsattb(const Orbit& Orb, const Time& Min_time,
     is_cf_ = true;
   else
     is_cf_ = false;
-  int sz = (int)floor((Max_time - min_time_) / tstep_) + 1;
+  int sz = static_cast<int>(floor((Max_time - min_time_) / tstep_)) + 1;
   if((min_time_ + sz * tstep_) <= Max_time)
     sz += 1;
   att.resize(sz, 4);
@@ -596,7 +596,7 @@ void AttCsattb::print(std::ostream& Os) const
              ? "Nearest Neighbor"
              : (itype_ == LINEAR ? "Linear" : "Lagrange"))
      << "\n"
-     << "  Lagrange order:     " << (int)lagrange_order_ << "\n"
+     << "  Lagrange order:     " << static_cast<int>(lagrange_order_) << "\n"
      << "  Attitude quality:  "
      << (a_quality_ == ATTITUDE_QUALITY_SUSPECT ? "Suspect" : "Good") << "\n"
      << "  Attitude source:   "

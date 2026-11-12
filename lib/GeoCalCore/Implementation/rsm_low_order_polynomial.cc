@@ -126,7 +126,7 @@ void RsmLowOrderPolynomial::fit_data(const std::vector<double>& Line,
   Array<double, 2> j(X.size(), 10);
   Array<double, 1> ln(X.size());
   Array<double, 1> smp(X.size());
-  for(int i = 0; i < (int)X.size(); ++i) {
+  for(int i = 0; i < static_cast<int>(X.size()); ++i) {
     ln(i) = Line[i];
     smp(i) = Sample[i];
     j(i, 0) = 1;

@@ -82,7 +82,7 @@ BOOST_AUTO_TEST_CASE(offset)
   std::ifstream in(fname.c_str(), std::ios::binary);
   in.seekg(16 + 3 * 4);
   int v;
-  in.read((char*)&v, 4);
+  in.read(reinterpret_cast<char*>(&v), 4);
   BOOST_CHECK_EQUAL(v, 9);
 }
 

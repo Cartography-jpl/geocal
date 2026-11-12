@@ -58,8 +58,8 @@ public:
 
   double interpolate(double Line, double Sample) const
   {
-    range_check(Line, 0.0, (double)(number_line() - 1));
-    range_check(Sample, 0.0, (double)(number_sample() - 1));
+    range_check(Line, 0.0, static_cast<double>(number_line() - 1));
+    range_check(Sample, 0.0, static_cast<double>(number_sample() - 1));
     return unchecked_interpolate(Line, Sample);
   }
 
@@ -70,8 +70,8 @@ public:
 
   double unchecked_interpolate(double Line, double Sample) const
   {
-    int i = (int)Line;
-    int j = (int)Sample;
+    int i = static_cast<int>(Line);
+    int j = static_cast<int>(Sample);
     double t1 = unchecked_read_double(i, j);
     double t2 = unchecked_read_double(i, j + 1);
     double t3 = unchecked_read_double(i + 1, j);
@@ -90,8 +90,8 @@ public:
   boost::array<double, 2> interpolate_derivative(double Line,
                                                  double Sample) const
   {
-    int i = (int)Line;
-    int j = (int)Sample;
+    int i = static_cast<int>(Line);
+    int j = static_cast<int>(Sample);
     range_check(i, 0, number_line() - 1);
     range_check(j, 0, number_sample() - 1);
     double t1 = unchecked_read_double(i, j);
@@ -442,7 +442,7 @@ public:
   //-----------------------------------------------------------------------
   /// Return size
   //-----------------------------------------------------------------------
-  int size() const { return int(img_.size()); }
+  int size() const { return static_cast<int>(img_.size()); }
 
   //-----------------------------------------------------------------------
   /// Return value at given index

@@ -13,7 +13,7 @@ void fill_block(MemoryRasterImage& Img, int Br, int Bc,
 {
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 2; ++j)
-      Img.write(Br * 2 + i, Bc * 2 + j, (int)V[i * 2 + j]);
+      Img.write(Br * 2 + i, Bc * 2 + j, static_cast<int>(V[i * 2 + j]));
 }
 
 std::vector<double> all(double V)

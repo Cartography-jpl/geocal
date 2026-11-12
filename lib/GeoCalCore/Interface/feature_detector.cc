@@ -50,10 +50,10 @@ FeatureDetector::ip_grid(const RasterImage& Img, const GroundMask* M, int i,
                          int j, int Number_grid_line, int Number_grid_sample,
                          int Border) const
 {
-  int lspace =
-      (int)round((Img.number_line() - 2.0 * Border) / Number_grid_line);
-  int sspace =
-      (int)round((Img.number_sample() - 2.0 * Border) / Number_grid_sample);
+  int lspace = static_cast<int>(
+      round((Img.number_line() - 2.0 * Border) / Number_grid_line));
+  int sspace = static_cast<int>(
+      round((Img.number_sample() - 2.0 * Border) / Number_grid_sample));
   int sline = Border + lspace * i;
   int ssamp = Border + sspace * j;
   int eline = sline + lspace;
@@ -72,7 +72,7 @@ FeatureDetector::ip_grid(const RasterImage& Img, const GroundMask* M, int i,
   // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
   std::sort(ip_list.begin(), ip_list.end());
   // NOLINTEND(modernize-use-ranges)
-  for(int k = ((int)ip_list.size()) - 1; k >= 0; --k) {
+  for(int k = (static_cast<int>(ip_list.size())) - 1; k >= 0; --k) {
     ImageCoordinate best_point = ip_list[k].image_coordinate;
     best_point.line += sline;
     best_point.sample += ssamp;

@@ -209,7 +209,7 @@ AirMspiNavData AirMspiOrbit::nav_data(Time T) const
 {
   range_check(T, min_time(), max_time());
   double x = (T - min_time()) / time_spacing();
-  int i = (int)floor(x);
+  int i = static_cast<int>(floor(x));
   double f = x - i;
   return AirMspiNavData::interpolate(nav_data(i), nav_data(i + 1), f);
 }
@@ -269,7 +269,7 @@ AirMspiOrbit::orbit_data_index(int Index) const
 boost::shared_ptr<OrbitData> AirMspiOrbit::orbit_data(Time T) const
 {
   range_check(T, min_time(), max_time());
-  int i = (int)floor((T - min_time()) / time_spacing());
+  int i = static_cast<int>(floor((T - min_time()) / time_spacing()));
   boost::shared_ptr<QuaternionOrbitData> q1 = orbit_data_index(i);
   boost::shared_ptr<QuaternionOrbitData> q2 = orbit_data_index(i + 1);
   return QuaternionOrbitData::interpolate(*q1, *q2, T);
@@ -279,7 +279,7 @@ boost::shared_ptr<OrbitData>
 AirMspiOrbit::orbit_data(const TimeWithDerivative& T) const
 {
   range_check(T.value(), min_time(), max_time());
-  int i = (int)floor((T.value() - min_time()) / time_spacing());
+  int i = static_cast<int>(floor((T.value() - min_time()) / time_spacing()));
   boost::shared_ptr<QuaternionOrbitData> q1 =
       orbit_data_index_with_derivative(i);
   boost::shared_ptr<QuaternionOrbitData> q2 =
@@ -290,7 +290,7 @@ AirMspiOrbit::orbit_data(const TimeWithDerivative& T) const
 boost::shared_ptr<CartesianFixed> AirMspiOrbit::position_cf(Time T) const
 {
   range_check(T, min_time(), max_time());
-  int i = (int)floor((T - min_time()) / time_spacing());
+  int i = static_cast<int>(floor((T - min_time()) / time_spacing()));
   double t = (T - min_time()) - i * time_spacing();
   boost::array<double, 3> p1 = nav_data(i).position.convert_to_cf()->position;
   boost::array<double, 3> p2 =

@@ -153,7 +153,7 @@ public:
   /// Number of bands of data.
   //-----------------------------------------------------------------------
 
-  int number_band() const { return (int)image_.size(); }
+  int number_band() const { return static_cast<int>(image_.size()); }
 private:
   std::vector<boost::shared_ptr<GdalRasterImage>> image_;
   bool is_closed{false};
@@ -184,7 +184,7 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
 {
   boost::shared_ptr<GDALDataset> data_set =
       gdal_create_dataset(Fname, Driver_name, Number_line, Number_sample,
-                          Number_band, (GDALDataType)Dt, Options);
+                          Number_band, static_cast<GDALDataType>(Dt), Options);
   switch(Dt) {
   case GDT_Byte:
     initialize<GByte>(data_set, 1, Number_tile, Tile_number_line,
@@ -242,7 +242,7 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
 {
   boost::shared_ptr<GDALDataset> data_set = gdal_create_dataset(
       Fname, Driver_name, Mi.number_y_pixel(), Mi.number_x_pixel(), Number_band,
-      (GDALDataType)Dt, Options);
+      static_cast<GDALDataType>(Dt), Options);
   switch(Dt) {
   case GDT_Byte:
     initialize<GByte>(data_set, 1, Number_tile, Tile_number_line,
@@ -468,7 +468,7 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
      !has_metadata("NITF_CORNERLON3") || !has_metadata("NITF_CORNERLON4"))
     return boost::shared_ptr<MapInfo>();
   int ngcp = 4;
-  GDAL_GCP* gcps = (GDAL_GCP*)CPLMalloc(sizeof(GDAL_GCP) * ngcp);
+  GDAL_GCP* gcps = static_cast<GDAL_GCP*>(CPLMalloc(sizeof(GDAL_GCP) * ngcp));
   GDALInitGCPs(ngcp, gcps);
   gcps[0].dfGCPPixel = 0.5;
   gcps[0].dfGCPLine = 0.5;
@@ -621,8 +621,9 @@ do_read_all(const GdalRasterImage& d)
       new std::vector<T>(d.number_line() * d.number_sample() * n));
   int status = d.gdal_data_base().data_set()->RasterIO(
       GF_Read, 0, 0, d.number_sample(), d.number_line(),
-      (void*)&(*buf->begin()), d.number_sample(), d.number_line(),
-      (GDALDataType)GdalType::gdal_data_type<T>(), n, nullptr, 0, 0, 0);
+      static_cast<void*>(&(*buf->begin())), d.number_sample(), d.number_line(),
+      static_cast<GDALDataType>(GdalType::gdal_data_type<T>()), n, nullptr, 0,
+      0, 0);
   if(status == CE_Failure)
     throw Exception("RasterIO failed");
   std::vector<boost::shared_ptr<RasterImage>> res;
@@ -756,8 +757,8 @@ void GdalRasterImage::save_to_erdas(
 {
   if(d.size() <= 0)
     return;
-  ErdasBands b(Oname, d[0]->number_line(), d[0]->number_sample(), (int)d.size(),
-               Dt, Fill_value);
+  ErdasBands b(Oname, d[0]->number_line(), d[0]->number_sample(),
+               static_cast<int>(d.size()), Dt, Fill_value);
   if(d[0]->has_map_info())
     b.set_map_info(d[0]->map_info());
   for(int i = 0; i < b.number_band(); ++i)
@@ -803,10 +804,10 @@ void GdalRasterImage::save(const std::string& Oname, const std::string& Driver,
     return;
   if(Require_copy) {
     GdalRasterImage mb("", "MEM", d[0]->number_line(), d[0]->number_sample(),
-                       (int)d.size(), Dt);
+                       static_cast<int>(d.size()), Dt);
     if(Fill_value != -1000)
       mb.raster_band().SetNoDataValue(Fill_value);
-    for(int i = 0; i < (int)d.size(); ++i) {
+    for(int i = 0; i < static_cast<int>(d.size()); ++i) {
       GdalRasterImage m(mb.data_set(), i + 1);
       if(Fill_value != -1000)
         m.raster_band().SetNoDataValue(Fill_value);
@@ -824,8 +825,9 @@ void GdalRasterImage::save(const std::string& Oname, const std::string& Driver,
     gdal_create_copy(Oname, Driver, *mb.data_set(), Option);
   } else {
     GdalRasterImage mb(Oname, Driver, d[0]->number_line(),
-                       d[0]->number_sample(), (int)d.size(), Dt, Option);
-    for(int i = 0; i < (int)d.size(); ++i) {
+                       d[0]->number_sample(), static_cast<int>(d.size()), Dt,
+                       Option);
+    for(int i = 0; i < static_cast<int>(d.size()); ++i) {
       GdalRasterImage m(mb.data_set(), i + 1);
       if(Fill_value != -1000)
         m.raster_band().SetNoDataValue(Fill_value);

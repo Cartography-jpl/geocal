@@ -1574,8 +1574,14 @@ in short:
    * *`-Wsuggest-override` and `-Wdeprecated-copy-dtor` added
      2026-11-11:* both were 0 after item 5's `modernize-use-override` and
      `modernize-use-equals-default` fixes.
-   * Next: `-Wold-style-cast` (713 in 160 files), `-Wsign-conversion`
-     (1280 in 174 files).
+   * *`-Wold-style-cast` added 2026-11-11:* clang-tidy's
+     `google-readability-casting` fixes (580, mostly `static_cast`, some
+     `reinterpret_cast`, redundant casts removed), then a script for the
+     ~160 inside `BOOST_CHECK` macros and uninstantiated templates, which
+     clang-tidy can't fix, and a few by hand (an `ArrayAd&&` cast is
+     `std::move`). Casts with a template comma inside a test macro need
+     their own parentheses. Not built here: the MSP code (rifle).
+   * Next: `-Wsign-conversion` (1280 in 174 files).
 4. Fix the real issues the compile check turned up (§8.2).
    * **Done 2026-11-10:** `MapInfo` has a copy assignment matching its
      copy constructor (deep copy of the parameters), test

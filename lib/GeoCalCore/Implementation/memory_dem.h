@@ -61,8 +61,8 @@ public:
   {
     double x, y;
     map_info().coordinate(Gc, x, y);
-    int xi = (int)floor(x);
-    int yi = (int)floor(y);
+    int xi = static_cast<int>(floor(x));
+    int yi = static_cast<int>(floor(y));
     if(xi < 0 || xi + 1 >= map_info().number_x_pixel() || yi < 0 ||
        yi + 1 >= map_info().number_y_pixel()) {
       if(outside_dem_is_error()) {

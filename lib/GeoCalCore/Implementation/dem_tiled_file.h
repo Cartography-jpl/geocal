@@ -43,8 +43,14 @@ public:
 
   double elevation(int Y_index, int X_index) const override;
   unsigned int number_tile() const { return data_->number_tile(); }
-  int number_line_per_tile() const { return (int)data_->tile_size()[0]; }
-  int number_sample_per_tile() const { return (int)data_->tile_size()[1]; }
+  int number_line_per_tile() const
+  {
+    return static_cast<int>(data_->tile_size()[0]);
+  }
+  int number_sample_per_tile() const
+  {
+    return static_cast<int>(data_->tile_size()[1]);
+  }
   void reset_number_swap() { data_->reset_number_swap(); }
   int number_swap() const { return data_->number_swap(); }
 protected:

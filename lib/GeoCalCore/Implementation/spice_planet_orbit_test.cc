@@ -22,7 +22,8 @@ BOOST_AUTO_TEST_CASE(basic)
                        PlanetConstant::EUROPA_NAIF_CODE);
   BOOST_CHECK_EQUAL(orb.target_name(), "GLL");
   BOOST_CHECK_EQUAL(orb.spacecraft_reference_frame_name(), "GLL_SCAN_PLANE");
-  BOOST_CHECK_EQUAL(orb.naif_id(), (int)PlanetConstant::EUROPA_NAIF_CODE);
+  BOOST_CHECK_EQUAL(orb.naif_id(),
+                    static_cast<int>(PlanetConstant::EUROPA_NAIF_CODE));
   BOOST_CHECK_EQUAL(orb.kernel_list().kernel_list()[0], klist[0]);
   double day_to_sec = 24 * 60 * 60;
   Time tm3800 =
@@ -39,7 +40,8 @@ BOOST_AUTO_TEST_CASE(basic)
   Planetocentric gp(*igc.ground_coordinate(ImageCoordinate(399, 399)));
   BOOST_CHECK_CLOSE(gp.latitude(), -15.8989, 1e-3);
   BOOST_CHECK_CLOSE(gp.longitude(), 164.426, 1e-3);
-  BOOST_CHECK_EQUAL(gp.naif_code(), (int)PlanetConstant::EUROPA_NAIF_CODE);
+  BOOST_CHECK_EQUAL(gp.naif_code(),
+                    static_cast<int>(PlanetConstant::EUROPA_NAIF_CODE));
   SpicePlanetOrbit orb2("GLL", "GLL_SCAN_PLANE",
                         PlanetConstant::EUROPA_NAIF_CODE);
   boost::shared_ptr<OrbitData> od2 =
@@ -72,7 +74,8 @@ BOOST_AUTO_TEST_CASE(serialization)
       serialize_read_string<SpicePlanetOrbit>(d);
   BOOST_CHECK_EQUAL(orbr->target_name(), "GLL");
   BOOST_CHECK_EQUAL(orbr->spacecraft_reference_frame_name(), "GLL_SCAN_PLANE");
-  BOOST_CHECK_EQUAL(orbr->naif_id(), (int)PlanetConstant::EUROPA_NAIF_CODE);
+  BOOST_CHECK_EQUAL(orbr->naif_id(),
+                    static_cast<int>(PlanetConstant::EUROPA_NAIF_CODE));
   BOOST_CHECK_EQUAL(orbr->kernel_list().kernel_list()[0], klist[0]);
 }
 

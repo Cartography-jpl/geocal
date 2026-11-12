@@ -20,14 +20,14 @@ BOOST_AUTO_TEST_CASE(basic_test)
   std::vector<std::string> flist = lf.find_region(2, 2, 2, 3);
   // Sort so we can test files w/o worrying about order they are returned.
   std::ranges::sort(flist);
-  BOOST_CHECK_EQUAL((int)flist.size(), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 2);
   BOOST_CHECK_EQUAL(flist[0], "file1");
   BOOST_CHECK_EQUAL(flist[1], "file2");
   flist = lf.find_region(7, 4, 1, 1);
-  BOOST_CHECK_EQUAL((int)flist.size(), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 0);
   flist = lf.find_region(2, 3, 10, 10);
   std::ranges::sort(flist);
-  BOOST_CHECK_EQUAL((int)flist.size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 3);
   BOOST_CHECK_EQUAL(flist[0], "file1");
   BOOST_CHECK_EQUAL(flist[1], "file2");
   BOOST_CHECK_EQUAL(flist[2], "file3");
@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(empty_and_edges)
 {
   LocationToFile lf;
   BOOST_CHECK_EQUAL(lf.find(0, 0), "");
-  BOOST_CHECK_EQUAL((int)lf.find_region(0, 0, 10, 10).size(), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(0, 0, 10, 10).size()), 0);
   // Range is x1 <= x < x2, y1 <= y < y2, including negative coordinates.
   lf.add(-10, -20, 0, -5, "neg");
   BOOST_CHECK_EQUAL(lf.find(-10, -20), "neg");
@@ -47,9 +47,10 @@ BOOST_AUTO_TEST_CASE(empty_and_edges)
   BOOST_CHECK_EQUAL(lf.find(-11, -20), "");
   BOOST_CHECK_EQUAL(lf.find(-10, -21), "");
   // A region just touching the edge doesn't overlap, one pixel in does.
-  BOOST_CHECK_EQUAL((int)lf.find_region(0, -20, 5, 5).size(), 0);
-  BOOST_CHECK_EQUAL((int)lf.find_region(-1, -20, 5, 5).size(), 1);
-  BOOST_CHECK_EQUAL((int)lf.find_region(-20, -5, 30, 30).size(), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(0, -20, 5, 5).size()), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(-1, -20, 5, 5).size()), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(-20, -5, 30, 30).size()),
+                    0);
   // Single pixel region
   lf.add(5, 5, 6, 6, "one");
   BOOST_CHECK_EQUAL(lf.find(5, 5), "one");
@@ -75,16 +76,16 @@ BOOST_AUTO_TEST_CASE(overlapping_regions)
   BOOST_CHECK(f == "a" || f == "b");
   std::vector<std::string> flist = lf.find_region(6, 6, 1, 1);
   std::ranges::sort(flist);
-  BOOST_CHECK_EQUAL((int)flist.size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 3);
   flist = lf.find_region(9, 9, 1, 1);
   std::ranges::sort(flist);
-  BOOST_CHECK_EQUAL((int)flist.size(), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 2);
   BOOST_CHECK_EQUAL(flist[0], "a");
   BOOST_CHECK_EQUAL(flist[1], "b");
   // Same range added twice gives both names back
   lf.add(100, 100, 110, 110, "dup1");
   lf.add(100, 100, 110, 110, "dup2");
-  BOOST_CHECK_EQUAL((int)lf.find_region(105, 105, 1, 1).size(), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(105, 105, 1, 1).size()), 2);
 }
 
 BOOST_AUTO_TEST_CASE(many_regions)
@@ -111,10 +112,11 @@ BOOST_AUTO_TEST_CASE(many_regions)
   // A region spanning 3x2 tiles, with the middle column being a gap column
   std::vector<std::string> flist =
       lf.find_region(2 * tw + 1, 4 * th + 1, 2 * tw, th + 1);
-  BOOST_CHECK_EQUAL((int)flist.size(), 2 * 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 2 * 2);
   // A region that covers everything
-  BOOST_CHECK_EQUAL((int)lf.find_region(-5, -5, 10000, 10000).size(),
-                    (ntx - ntx / 4) * nty);
+  BOOST_CHECK_EQUAL(
+      static_cast<int>(lf.find_region(-5, -5, 10000, 10000).size()),
+      (ntx - ntx / 4) * nty);
 }
 
 BOOST_AUTO_TEST_CASE(bad_range)

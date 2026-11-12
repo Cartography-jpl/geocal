@@ -44,8 +44,8 @@ public:
     boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
     double ulx = minlon - margin, uly = maxlat + margin;
     double lrx = maxlon + margin, lry = minlat - margin;
-    int nx = (int)ceil((lrx - ulx) / res_deg);
-    int ny = (int)ceil((uly - lry) / res_deg);
+    int nx = static_cast<int>(ceil((lrx - ulx) / res_deg));
+    int ny = static_cast<int>(ceil((uly - lry) / res_deg));
     mi.reset(new MapInfo(conv, ulx, uly, ulx + nx * res_deg, uly - ny * res_deg,
                          nx, ny));
   }
@@ -138,9 +138,9 @@ BOOST_AUTO_TEST_CASE(final_radiance)
   BOOST_CHECK(blitz::all((cnt > 0) == (rad == 7)));
   BOOST_CHECK(blitz::all((cnt == 0) == (rad == 0)));
   // Total number of rays is accounted for (all are inside the map)
-  BOOST_CHECK_EQUAL(blitz::sum(cnt), (int)res.extent(0) * res.extent(1) *
-                                         res.extent(2) * res.extent(3) *
-                                         res.extent(4));
+  BOOST_CHECK_EQUAL(blitz::sum(cnt), static_cast<int>(res.extent(0)) *
+                                         res.extent(1) * res.extent(2) *
+                                         res.extent(3) * res.extent(4));
   // The map pixel of the center of each image pixel was hit
   for(int l = 0; l < nline; ++l)
     for(int s = 0; s < 10; ++s) {
@@ -149,7 +149,8 @@ BOOST_AUTO_TEST_CASE(final_radiance)
       bool hit = false;
       for(int dl = -1; dl <= 1; ++dl)
         for(int ds = -1; ds <= 1; ++ds)
-          if(cnt((int)floor(ml) + dl, (int)floor(ms) + ds) > 0)
+          if(cnt(static_cast<int>(floor(ml)) + dl,
+                 static_cast<int>(floor(ms)) + ds) > 0)
             hit = true;
       BOOST_CHECK(hit);
     }
@@ -171,7 +172,7 @@ BOOST_AUTO_TEST_CASE(final_radiance)
   for(int l = 1; l < nline - 1; ++l) {
     double ml, ms;
     expected_map_pixel(l, 5, ml, ms);
-    double v = radd((int)floor(ml), (int)floor(ms));
+    double v = radd(static_cast<int>(floor(ml)), static_cast<int>(floor(ms)));
     // Rays from neighboring lines land on the same map pixel
     BOOST_CHECK(fabs(v - (100 + l)) < 3.0);
   }

@@ -26,7 +26,7 @@ public:
   Eci(const Ecr& P, const Time& T)
   {
     CartesianFixed::toolkit_coordinate_interface->to_inertial(
-        (int)EARTH_NAIF_CODE, T, P, *this);
+        static_cast<int>(EARTH_NAIF_CODE), T, P, *this);
   }
 
   //-----------------------------------------------------------------------
@@ -37,7 +37,7 @@ public:
   {
     Ecr p(Gc);
     CartesianFixed::toolkit_coordinate_interface->to_inertial(
-        (int)EARTH_NAIF_CODE, T, p, *this);
+        static_cast<int>(EARTH_NAIF_CODE), T, p, *this);
   }
 
   //-----------------------------------------------------------------------

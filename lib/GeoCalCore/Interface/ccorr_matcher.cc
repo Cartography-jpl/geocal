@@ -69,10 +69,14 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                               int* Diagnostic_code) const
 {
   Success = false; // We'll change this once we succeed.
-  int ref_line = int(Ref_loc.line) - (template_number_line() - 1) / 2;
-  int ref_sample = int(Ref_loc.sample) - (template_number_sample() - 1) / 2;
-  int new_line = int(New_guess.line) - (target_number_line() - 1) / 2;
-  int new_sample = int(New_guess.sample) - (target_number_sample() - 1) / 2;
+  int ref_line =
+      static_cast<int>(Ref_loc.line) - (template_number_line() - 1) / 2;
+  int ref_sample =
+      static_cast<int>(Ref_loc.sample) - (template_number_sample() - 1) / 2;
+  int new_line =
+      static_cast<int>(New_guess.line) - (target_number_line() - 1) / 2;
+  int new_sample =
+      static_cast<int>(New_guess.sample) - (target_number_sample() - 1) / 2;
 
   //-----------------------------------------------------------------------
   // If we don't have enough data to fill the template or target window,

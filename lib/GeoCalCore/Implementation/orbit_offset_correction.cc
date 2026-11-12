@@ -307,7 +307,8 @@ ArrayAd<double, 1> OrbitOffsetCorrection::parameter_with_derivative() const
 void OrbitOffsetCorrection::parameter_with_derivative(
     const ArrayAd<double, 1>& Parm)
 {
-  int expected = 3 * (int)pos_corr.size() + 3 * (int)att_corr.size();
+  int expected = 3 * static_cast<int>(pos_corr.size()) +
+                 3 * static_cast<int>(att_corr.size());
   if(Parm.rows() != expected) {
     Exception e;
     e << "Parameter size (" << Parm.rows() << ") doesn't match the number "
@@ -357,12 +358,12 @@ blitz::Array<bool, 1> OrbitOffsetCorrection::parameter_mask() const
 {
   blitz::Array<bool, 1> res(3 * pos_corr.size() + 3 * att_corr.size());
   int j = 0;
-  for(int i = 0; i < (int)pos_corr.size(); ++i, j += 3) {
+  for(int i = 0; i < static_cast<int>(pos_corr.size()); ++i, j += 3) {
     res(j + 0) = fit_position_x();
     res(j + 1) = fit_position_y();
     res(j + 2) = fit_position_z();
   }
-  for(int i = 0; i < (int)att_corr.size(); ++i, j += 3) {
+  for(int i = 0; i < static_cast<int>(att_corr.size()); ++i, j += 3) {
     res(j + 0) = fit_yaw();
     res(j + 1) = fit_pitch();
     res(j + 2) = fit_roll();
@@ -423,8 +424,8 @@ void OrbitOffsetCorrection::orbit_correction_parameter(
     Attitude_time_point.push_back(boost::make_shared<Time>(e.first));
   for(pos_map_pair_type e : pos_corr)
     Position_time_point.push_back(boost::make_shared<Time>(e.first));
-  Attitude_corr.resize((int)Attitude_time_point.size(), 3);
-  Position_corr.resize((int)Position_time_point.size(), 3);
+  Attitude_corr.resize(static_cast<int>(Attitude_time_point.size()), 3);
+  Position_corr.resize(static_cast<int>(Position_time_point.size()), 3);
   int i = 0;
   for(att_map_pair_type e : att_corr) {
     AutoDerivative<double> y, p, r;
@@ -462,7 +463,7 @@ void OrbitOffsetCorrection::orbit_correction_yprt(
   Attitude_time_point.clear();
   for(att_map_pair_type e : att_corr)
     Attitude_time_point.push_back(boost::make_shared<Time>(e.first));
-  Delta_yprt_corr.resize((int)Attitude_time_point.size(), 4);
+  Delta_yprt_corr.resize(static_cast<int>(Attitude_time_point.size()), 4);
   int i = 0;
   for(att_map_pair_type e : att_corr) {
     auto oduncorrv = boost::dynamic_pointer_cast<QuaternionOrbitData>(

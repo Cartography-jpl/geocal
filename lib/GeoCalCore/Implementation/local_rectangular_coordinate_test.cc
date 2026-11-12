@@ -115,7 +115,8 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
   BOOST_CHECK_SMALL(o.position[0], 1e-4);
   BOOST_CHECK_SMALL(o.position[2], 1e-4);
   // Bad choice
-  BOOST_CHECK_THROW(LP(*igc, 0, -1, -1, (LP::CoordinateCreation)17), Exception);
+  BOOST_CHECK_THROW(
+      LP(*igc, 0, -1, -1, static_cast<LP::CoordinateCreation>(17)), Exception);
   // Check assumption prints dot products
   std::ostringstream os;
   std::streambuf* old = std::cout.rdbuf(os.rdbuf());

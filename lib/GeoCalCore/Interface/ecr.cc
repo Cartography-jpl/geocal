@@ -108,7 +108,7 @@ boost::shared_ptr<CartesianInertial> Ecr::convert_to_ci(const Time& T) const
 {
   boost::shared_ptr<CartesianInertial> res(new Eci);
   CartesianFixed::toolkit_coordinate_interface->to_inertial(
-      (int)EARTH_NAIF_CODE, T, *this, *res);
+      static_cast<int>(EARTH_NAIF_CODE), T, *this, *res);
   return res;
 }
 
@@ -243,7 +243,7 @@ Ecr Ecr::sub_solar_point(const Time& T)
 {
   Ecr res;
   CartesianFixed::toolkit_coordinate_interface->sub_solar_point(
-      (int)EARTH_NAIF_CODE, T, res);
+      static_cast<int>(EARTH_NAIF_CODE), T, res);
   return res;
 }
 
@@ -257,7 +257,7 @@ Ecr Ecr::sub_body_point(int Body_id, const Time& T)
 {
   Ecr res;
   CartesianFixed::toolkit_coordinate_interface->sub_body_point(
-      (int)EARTH_NAIF_CODE, Body_id, T, res);
+      static_cast<int>(EARTH_NAIF_CODE), Body_id, T, res);
   return res;
 }
 
@@ -270,7 +270,7 @@ double Ecr::solar_distance(const Time& T)
 {
   const double one_au = 149597870700;
   return CartesianFixed::toolkit_coordinate_interface->solar_distance(
-             (int)EARTH_NAIF_CODE, T) /
+             static_cast<int>(EARTH_NAIF_CODE), T) /
          one_au;
 }
 
@@ -285,6 +285,6 @@ double Ecr::body_distance(int Body_id, const Time& T)
   // that to match the solar_distance.
   const double one_au = 149597870700;
   return CartesianFixed::toolkit_coordinate_interface->body_distance(
-             (int)EARTH_NAIF_CODE, Body_id, T) /
+             static_cast<int>(EARTH_NAIF_CODE), Body_id, T) /
          one_au;
 }

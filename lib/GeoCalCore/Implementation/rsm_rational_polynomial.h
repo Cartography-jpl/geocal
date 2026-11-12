@@ -195,15 +195,21 @@ public:
   double y_scale() const { return y_scale_; }
   double z_offset() const { return z_offset_; }
   double z_scale() const { return z_scale_; }
-  int min_line() const override { return int(line_offset_ - line_scale_); }
-  int max_line() const override { return int(line_offset_ + line_scale_); }
+  int min_line() const override
+  {
+    return static_cast<int>(line_offset_ - line_scale_);
+  }
+  int max_line() const override
+  {
+    return static_cast<int>(line_offset_ + line_scale_);
+  }
   int min_sample() const override
   {
-    return int(sample_offset_ - sample_scale_);
+    return static_cast<int>(sample_offset_ - sample_scale_);
   }
   int max_sample() const override
   {
-    return int(sample_offset_ + sample_scale_);
+    return static_cast<int>(sample_offset_ + sample_scale_);
   }
   double min_x() const override { return x_offset_ - x_scale_; }
   double max_x() const override { return x_offset_ + x_scale_; }

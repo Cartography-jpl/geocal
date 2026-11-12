@@ -50,7 +50,7 @@ BOOST_AUTO_TEST_CASE(tiepoint_collection_test)
   tp.id(12);
   tp.is_gcp(false);
   tpcol.push_back(boost::make_shared<TiePoint>(tp));
-  BOOST_CHECK_EQUAL((int)tpcol.size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(tpcol.size()), 3);
   BOOST_CHECK_EQUAL(tpcol.number_gcp(), 2);
 }
 
@@ -105,7 +105,7 @@ BOOST_AUTO_TEST_CASE(serialization_coll)
     std::cerr << d;
   boost::shared_ptr<TiePointCollection> tpcol2 =
       serialize_read_string<TiePointCollection>(d);
-  BOOST_CHECK_EQUAL((int)tpcol2->size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(tpcol2->size()), 3);
   BOOST_CHECK_EQUAL(tpcol2->number_gcp(), 2);
 }
 
@@ -318,7 +318,7 @@ BOOST_AUTO_TEST_CASE(ibis_file)
   TiePointCollection col;
   col.add_ibis_file("test_out/tie_point_grid.img", img,
                     boost::shared_ptr<Dem>());
-  BOOST_CHECK_EQUAL((int)col.size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(col.size()), 3);
   BOOST_CHECK_EQUAL(col.number_gcp(), 3);
   BOOST_CHECK_EQUAL(col[0]->id(), 1);
   BOOST_CHECK_EQUAL(col[2]->id(), 3);
@@ -340,7 +340,7 @@ BOOST_AUTO_TEST_CASE(ibis_file)
   TiePointCollection col2;
   col2.add_ibis_file("test_out/tie_point_grid.img", img,
                      boost::make_shared<SimpleDem>(100.0));
-  BOOST_CHECK_EQUAL((int)col2.size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(col2.size()), 3);
   BOOST_CHECK_CLOSE(
       Geodetic(*col2[1]->ground_location()).height_reference_surface(), 100.0,
       1e-6);

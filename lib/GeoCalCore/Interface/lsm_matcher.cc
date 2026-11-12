@@ -150,8 +150,8 @@ bool LsmMatcher::resample_geometrically() const
                  line_offset + border_size();
       double s = v(5) + v(6) * (i - line_offset) + v(7) * (j - sample_offset) +
                  sample_offset + border_size();
-      int li = (int)floor(l);
-      int si = (int)floor(s);
+      int li = static_cast<int>(floor(l));
+      int si = static_cast<int>(floor(s));
       if(li < 0 || li + 1 >= target.extent(0) || si < 0 ||
          si + 1 >= target.extent(1))
         return false; // We have moved outside of target, so
@@ -259,11 +259,11 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
   // Check if any of the date we want to use is masked.
   //-----------------------------------------------------------------------
 
-  if(Ref_mask.area_any_masked((int)ref_line, (int)ref_sample,
-                              number_line() + 2 * kadjust + 1,
-                              number_sample() + 2 * kadjust + 1) ||
+  if(Ref_mask.area_any_masked(
+         static_cast<int>(ref_line), static_cast<int>(ref_sample),
+         number_line() + 2 * kadjust + 1, number_sample() + 2 * kadjust + 1) ||
      New_mask.area_any_masked(
-         (int)new_line, (int)new_sample,
+         static_cast<int>(new_line), static_cast<int>(new_sample),
          number_line() + 2 * kadjust + 2 * border_size() + 1,
          number_sample() + 2 * kadjust + 2 * border_size() + 1)) {
     if(Diagnostic_code)

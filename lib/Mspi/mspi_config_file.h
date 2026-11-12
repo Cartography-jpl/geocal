@@ -278,13 +278,13 @@ public:
     std::vector<std::vector<T>> v =
         MspiConfigFilePartialHelper<std::vector<std::vector<T>>>().parse_string(
             S);
-    int nrow = (int)v.size();
+    int nrow = static_cast<int>(v.size());
     if(nrow == 0)
       throw Exception("Zero sized array isn't support by blitz");
-    int ncol = (int)v[0].size();
+    int ncol = static_cast<int>(v[0].size());
     blitz::Array<T, 2> res(nrow, ncol);
     for(int i = 0; i < res.rows(); ++i) {
-      if((int)v[i].size() != res.cols())
+      if(static_cast<int>(v[i].size()) != res.cols())
         throw Exception("Uneven size array isn't support by blitz");
       for(int j = 0; j < res.cols(); ++j)
         res(i, j) = v[i][j];

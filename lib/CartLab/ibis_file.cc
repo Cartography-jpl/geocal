@@ -132,7 +132,7 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
   : access_(WRITE), fname_(Fname), unit_(-1), nrow(Number_row)
 {
 #ifdef HAVE_VICAR_RTL
-  ncol = (int)Format.size();
+  ncol = static_cast<int>(Format.size());
 
   // Massage Format to put it into the form expected by IBISFileOpen.
   std::vector<char> fmt(static_cast<size_t>(IFMT_SIZE) * ncol, '\0');
@@ -229,7 +229,7 @@ int IbisFile::read_column_size(int I) const
   int res;
   // +1 is because this is 1-based rather than 0-based.
   int status = IBISColumnGet(ibis_fh(), const_cast<char*>(ICOLUMN_SIZE),
-                             (char*)&res, I + 1);
+                             reinterpret_cast<char*>(&res), I + 1);
   if(status != 1)
     throw VicarException(status,
                          "Call to IBISColumnGet failed for file " + fname_);
@@ -421,7 +421,7 @@ template<> void IbisColumn<std::string>::flush()
 #ifdef HAVE_VICAR_RTL
   if(f.access() == IbisFile::WRITE ||
      (f.access() == IbisFile::UPDATE && update)) {
-    if((int)data.size() != f.number_row())
+    if(static_cast<int>(data.size()) != f.number_row())
       throw Exception("data.size() is no longer f.number_row()");
     std::vector<char> d(static_cast<size_t>(f.number_row()) * size_byte(),
                         '\0');

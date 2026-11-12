@@ -56,7 +56,7 @@ public:
   /// Number of images associated with this RsmDirectCovarianceA
   //-----------------------------------------------------------------------
 
-  int number_image() const { return (int)npari.size(); }
+  int number_image() const { return static_cast<int>(npari.size()); }
 
   //-----------------------------------------------------------------------
   /// Image identifier for each image

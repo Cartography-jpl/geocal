@@ -23,7 +23,7 @@ namespace GeoCal {
 inline std::string str_check_size(const boost::basic_format<char>& F, int sz)
 {
   std::string res = boost::str(F);
-  if((int)res.size() != sz) {
+  if(static_cast<int>(res.size()) != sz) {
     Exception e;
     e << "Formatted string is not the expected size.\n"
       << "Expected size: " << sz << "\n"

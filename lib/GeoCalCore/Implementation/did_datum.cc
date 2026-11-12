@@ -66,15 +66,16 @@ double DidDatum::undulation(const GroundCoordinate& Gc) const
 
   double x, y;
   mi_.coordinate(Gc, x, y);
-  int row = (int)floor(y + 0.5);
-  int col = (int)floor(x + 0.5);
+  int row = static_cast<int>(floor(y + 0.5));
+  int col = static_cast<int>(floor(x + 0.5));
 
   //-----------------------------------------------------------------------
   // We assemble the results from the byte level, so there isn't any
   // endian problems.
   //-----------------------------------------------------------------------
 
-  int res = ((int)msl_->data()[row][col][0]) << 8 | msl_->data()[row][col][1];
+  int res = (static_cast<int>(msl_->data()[row][col][0])) << 8 |
+            msl_->data()[row][col][1];
   return res;
 }
 
@@ -88,14 +89,15 @@ double DidDatum::undulation(const Geodetic& Gc) const
 
   double x, y;
   mi_.coordinate(Gc, x, y);
-  int row = (int)floor(y + 0.5);
-  int col = (int)floor(x + 0.5);
+  int row = static_cast<int>(floor(y + 0.5));
+  int col = static_cast<int>(floor(x + 0.5));
 
   //-----------------------------------------------------------------------
   // We assemble the results from the byte level, so there isn't any
   // endian problems.
   //-----------------------------------------------------------------------
 
-  int res = ((int)msl_->data()[row][col][0]) << 8 | msl_->data()[row][col][1];
+  int res = (static_cast<int>(msl_->data()[row][col][0])) << 8 |
+            msl_->data()[row][col][1];
   return res;
 }

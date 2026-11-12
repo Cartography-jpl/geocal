@@ -60,8 +60,8 @@ public:
     setup(nl, Nsub, lcell, lfrac);
     setup(ns, Nsub, scell, sfrac);
   }
-  int number_row() const { return (int)lcell.size(); }
-  int number_col() const { return (int)scell.size(); }
+  int number_row() const { return static_cast<int>(lcell.size()); }
+  int number_col() const { return static_cast<int>(scell.size()); }
   void operator()(int I, int J, double& X, double& Y) const
   {
     X = interp(x, lcell[I], scell[J], lfrac[I], sfrac[J]);
@@ -77,7 +77,9 @@ private:
       double p = (k + 0.5) / Nsub - 0.5;
       // With a single line or sample, we can't interpolate, so we just
       // use the raw values in that direction.
-      int c = (N < 2 ? 0 : std::min(std::max((int)std::floor(p), 0), N - 2));
+      int c = (N < 2 ? 0
+                     : std::min(std::max(static_cast<int>(std::floor(p)), 0),
+                                N - 2));
       Cell[k] = c;
       Frac[k] = (N < 2 ? 0.0 : p - c);
     }
@@ -393,7 +395,7 @@ Resampler::create_from_lat_lon(const blitz::Array<double, 2>& Latitude,
   // store anything else, init recalculates the coordinates.
   int nrow = interp.number_row();
   int ncol = interp.number_col();
-  int ntask = default_number_task((long)nrow * ncol, Number_task);
+  int ntask = default_number_task(static_cast<long>(nrow) * ncol, Number_task);
   double nline_mi = Mi.number_y_pixel();
   double nsamp_mi = Mi.number_x_pixel();
   struct Range {
@@ -661,7 +663,8 @@ ResamplerCoordinateCheck::ResamplerCoordinateCheck(int Number_row,
   int nraw_row = (nrow - 1) / step + 1;
   int nraw_col = (ncol - 1) / step + 1;
   int stride =
-      std::max(1, (int)std::sqrt((double)nraw_row * nraw_col / 32768.0));
+      std::max(1, static_cast<int>(std::sqrt(static_cast<double>(nraw_row) *
+                                             nraw_col / 32768.0)));
   std::vector<double> sstep;
   for(int i = 0; i < nraw_row; i += stride)
     for(int j = 0; j < nraw_col; j += stride) {
@@ -797,7 +800,8 @@ void Resampler::init(int Number_row, int Number_col, F Coor, const MapInfo& Mi,
   ResamplerCoordinateCheck check(Number_row, Number_col, nsub, Coor, Mi,
                                  Fill_value_threshold);
   data_index_.resize(Number_row, Number_col, 2);
-  int ntask = default_number_task((long)Number_row * Number_col, Number_task);
+  int ntask = default_number_task(static_cast<long>(Number_row) * Number_col,
+                                  Number_task);
   // Min and max index of the points that aren't fill, for each task.
   struct Range {
     bool found = false;
@@ -829,8 +833,8 @@ void Resampler::init(int Number_row, int Number_col, F Coor, const MapInfo& Mi,
         Mi.coordinate_to_index(x, y, xindex, yindex);
         // This is the same as blitz::cast<int>(blitz::rint(..)) that
         // we used to use.
-        int ln = (int)std::rint(yindex);
-        int smp = (int)std::rint(xindex);
+        int ln = static_cast<int>(std::rint(yindex));
+        int smp = static_cast<int>(std::rint(xindex));
         data_index_(i, j, 0) = ln;
         data_index_(i, j, 1) = smp;
         if(!r.found) {
@@ -954,7 +958,7 @@ void Resampler::range_in_mi(const blitz::Array<double, 2>& X_coor_interpolated,
   // Only used if Check is true, but cheap to create.
   ResamplerCoordinateCheck check(nrow, ncol, Num_sub_pixel, coor, Mi,
                                  Fill_value_threshold);
-  int ntask = default_number_task((long)nrow * ncol, -1);
+  int ntask = default_number_task(static_cast<long>(nrow) * ncol, -1);
   // NaN fails the range check below, so we only need to check for
   // fill if we have a threshold.
   bool has_threshold =
@@ -1008,11 +1012,13 @@ void Resampler::range_in_mi(const blitz::Array<double, 2>& X_coor_interpolated,
     send = std::max(send, r.send);
   }
   // Tweak to make divisible by Num_sub_pixel
-  lstart = std::floor(double(lstart) / Num_sub_pixel) * Num_sub_pixel;
-  lend = std::ceil(double(lend) / Num_sub_pixel) * Num_sub_pixel;
+  lstart =
+      std::floor(static_cast<double>(lstart) / Num_sub_pixel) * Num_sub_pixel;
+  lend = std::ceil(static_cast<double>(lend) / Num_sub_pixel) * Num_sub_pixel;
   lend = std::min(lend, nrow);
-  sstart = std::floor(double(sstart) / Num_sub_pixel) * Num_sub_pixel;
-  send = std::ceil(double(send) / Num_sub_pixel) * Num_sub_pixel;
+  sstart =
+      std::floor(static_cast<double>(sstart) / Num_sub_pixel) * Num_sub_pixel;
+  send = std::ceil(static_cast<double>(send) / Num_sub_pixel) * Num_sub_pixel;
   send = std::min(send, ncol);
 }
 
@@ -1102,12 +1108,12 @@ void Resampler::check_data_size(int Number_line, int Number_sample) const
       << ". In python, subset the data with line_range and sample_range.";
     throw e;
   }
-  if((long)Number_line * nsub < data_index_.rows() ||
-     (long)Number_sample * nsub < data_index_.cols()) {
+  if(static_cast<long>(Number_line) * nsub < data_index_.rows() ||
+     static_cast<long>(Number_sample) * nsub < data_index_.cols()) {
     Exception e;
     e << "data_index should be larger than magnified data\n"
-      << "d:          " << (long)Number_line * nsub << " x "
-      << (long)Number_sample * nsub << "\n"
+      << "d:          " << static_cast<long>(Number_line) * nsub << " x "
+      << static_cast<long>(Number_sample) * nsub << "\n"
       << "data_index: " << data_index_.rows() << " x " << data_index_.cols()
       << "\n";
     throw e;
@@ -1190,14 +1196,15 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
       v = 0;
     return v;
   };
-  int ntask = default_number_task((long)nrow * ncol, Number_task);
+  int ntask = default_number_task(static_cast<long>(nrow) * ncol, Number_task);
 
   // Divide data_index into tiles. We want a reasonable number of
   // tiles for each task, but not so small that the bounding boxes
   // overlap a lot.
   std::vector<ResampleTile> tile;
   if(ntask > 1 && nrow > 0 && ncol > 0) {
-    int tsize = (int)std::ceil(std::sqrt((double)nrow * ncol / ntask));
+    int tsize = static_cast<int>(
+        std::ceil(std::sqrt(static_cast<double>(nrow) * ncol / ntask)));
     tsize = std::max(std::min(tsize, 1024), 16);
     for(int i = 0; i < nrow; i += tsize)
       for(int j = 0; j < ncol; j += tsize) {
@@ -1210,7 +1217,7 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
       }
     // Find the bounding box of each tile.
     parallel_row_blocks(
-        (int)tile.size(), ntask, [&](int, int kstart, int kend) {
+        static_cast<int>(tile.size()), ntask, [&](int, int kstart, int kend) {
           for(int k = kstart; k < kend; ++k) {
             ResampleTile& t = tile[k];
             int lmin = nline_out, lmax = -1, smin = nsamp_out, smax = -1;
@@ -1238,7 +1245,7 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
     // in one thread.
     double total = 0;
     for(const auto& t : tile)
-      total += (double)t.nline * t.nsamp;
+      total += static_cast<double>(t.nline) * t.nsamp;
     if(total > 2.0 * nline_out * nsamp_out)
       ntask = 1;
   }
@@ -1270,45 +1277,47 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
   }
 
   // Accumulate the data for each tile.
-  parallel_row_blocks((int)tile.size(), ntask, [&](int, int kstart, int kend) {
-    for(int k = kstart; k < kend; ++k) {
-      ResampleTile& t = tile[k];
-      t.sum.assign((size_t)t.nline * t.nsamp, 0.0);
-      t.cnt.assign(t.sum.size(), 0);
-      if(Use_smallest_ic)
-        t.first.assign(t.sum.size(), std::numeric_limits<long>::max());
-      if(t.nline == 0)
-        continue;
-      for(int i = t.istart; i < t.iend; ++i)
-        for(int j = t.jstart; j < t.jend; ++j) {
-          int ln = data_index_(i, j, 0);
-          int smp = data_index_(i, j, 1);
-          if(ln >= 0 && ln < nline_out && smp >= 0 && smp < nsamp_out) {
-            double d = Data(i / nsub, j / nsub);
-            if(d > Fill_value_threshold) {
-              size_t q = (size_t)(ln - t.lstart) * t.nsamp + (smp - t.sstart);
-              // We go through the tile in order, so the first value
-              // we see has the smallest position in the tile.
-              if(!Use_smallest_ic) {
-                t.sum[q] += d;
-                t.cnt[q] += 1;
-              } else if(t.cnt[q] == 0) {
-                t.sum[q] = d;
-                t.cnt[q] = 1;
-                t.first[q] = (long)i * ncol + j;
+  parallel_row_blocks(
+      static_cast<int>(tile.size()), ntask, [&](int, int kstart, int kend) {
+        for(int k = kstart; k < kend; ++k) {
+          ResampleTile& t = tile[k];
+          t.sum.assign(static_cast<size_t>(t.nline) * t.nsamp, 0.0);
+          t.cnt.assign(t.sum.size(), 0);
+          if(Use_smallest_ic)
+            t.first.assign(t.sum.size(), std::numeric_limits<long>::max());
+          if(t.nline == 0)
+            continue;
+          for(int i = t.istart; i < t.iend; ++i)
+            for(int j = t.jstart; j < t.jend; ++j) {
+              int ln = data_index_(i, j, 0);
+              int smp = data_index_(i, j, 1);
+              if(ln >= 0 && ln < nline_out && smp >= 0 && smp < nsamp_out) {
+                double d = Data(i / nsub, j / nsub);
+                if(d > Fill_value_threshold) {
+                  size_t q = static_cast<size_t>(ln - t.lstart) * t.nsamp +
+                             (smp - t.sstart);
+                  // We go through the tile in order, so the first value
+                  // we see has the smallest position in the tile.
+                  if(!Use_smallest_ic) {
+                    t.sum[q] += d;
+                    t.cnt[q] += 1;
+                  } else if(t.cnt[q] == 0) {
+                    t.sum[q] = d;
+                    t.cnt[q] = 1;
+                    t.first[q] = static_cast<long>(i) * ncol + j;
+                  }
+                }
               }
             }
-          }
         }
-    }
-  });
+      });
 
   // Merge the tiles, dividing the output into blocks of lines. We go
   // through the tiles in the same order for every output pixel, so
   // the result doesn't depend on how the work is divided up.
   parallel_row_blocks(nline_out, ntask, [&](int, int lstart, int lend) {
     int nl = lend - lstart;
-    std::vector<double> sum((size_t)nl * nsamp_out, 0.0);
+    std::vector<double> sum(static_cast<size_t>(nl) * nsamp_out, 0.0);
     std::vector<int> cnt(sum.size(), 0);
     std::vector<long> first;
     if(Use_smallest_ic)
@@ -1318,10 +1327,10 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
       int l2 = std::min(lend, t.lstart + t.nline);
       for(int l = l1; l < l2; ++l)
         for(int s = 0; s < t.nsamp; ++s) {
-          size_t qt = (size_t)(l - t.lstart) * t.nsamp + s;
+          size_t qt = static_cast<size_t>(l - t.lstart) * t.nsamp + s;
           if(t.cnt[qt] == 0)
             continue;
-          size_t q = (size_t)(l - lstart) * nsamp_out + t.sstart + s;
+          size_t q = static_cast<size_t>(l - lstart) * nsamp_out + t.sstart + s;
           if(!Use_smallest_ic) {
             sum[q] += t.sum[qt];
             cnt[q] += t.cnt[qt];
@@ -1334,7 +1343,7 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
     }
     for(int l = lstart; l < lend; ++l)
       for(int s = 0; s < nsamp_out; ++s) {
-        size_t q = (size_t)(l - lstart) * nsamp_out + s;
+        size_t q = static_cast<size_t>(l - lstart) * nsamp_out + s;
         res(l, s) = final_value(sum[q], cnt[q]);
       }
   });

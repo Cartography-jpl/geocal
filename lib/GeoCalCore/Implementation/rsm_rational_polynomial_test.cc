@@ -184,8 +184,8 @@ BOOST_AUTO_TEST_CASE(fit_recovers_rational_polynomial)
         data(n, 4) = z;
       }
   RsmRationalPolynomial r(3, 3, 3, 3, 3, 3, 3, 3);
-  r.fit_data(data, int(truth.min_line()) - 10, int(truth.max_line()) + 10,
-             int(truth.min_sample()) - 10, int(truth.max_sample()) + 10);
+  r.fit_data(data, (truth.min_line()) - 10, (truth.max_line()) + 10,
+             (truth.min_sample()) - 10, (truth.max_sample()) + 10);
   for(int i = 0; i < data.rows(); i += 7) {
     ImageCoordinate ic = r.image_coordinate(data(i, 2), data(i, 3), data(i, 4));
     BOOST_CHECK_SMALL(ic.line - data(i, 0), 1e-3);

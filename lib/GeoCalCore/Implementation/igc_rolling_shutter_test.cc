@@ -160,8 +160,9 @@ BOOST_AUTO_TEST_CASE(cf_look_vector_arr)
   Ecr pexpect(cf_lv_check(0, 0), cf_lv_check(0, 1), cf_lv_check(0, 2));
   BOOST_CHECK(distance(*od->position_cf(), pexpect) < 1e-2);
   CartesianFixedLookVector cl_expect = od->cf_look_vector(cam->sc_look_vector(
-      FrameCoordinate(line_check + subline_check / ((double)nsub_line),
-                      samp_check + subsamp_check / ((double)nsub_samp)),
+      FrameCoordinate(
+          line_check + subline_check / (static_cast<double>(nsub_line)),
+          samp_check + subsamp_check / (static_cast<double>(nsub_samp))),
       0));
   BOOST_CHECK_CLOSE(cl_expect.look_vector[0], cf_lv_check(1, 0), 1e-2);
   BOOST_CHECK_CLOSE(cl_expect.look_vector[1], cf_lv_check(1, 1), 1e-2);
@@ -487,7 +488,7 @@ BOOST_AUTO_TEST_CASE(expected_points)
 #else
   throw Exception("GeoCal was not built with boost::serialization support");
 #endif
-  for(int i = 0; i < (int)iclist.size(); ++i) {
+  for(int i = 0; i < static_cast<int>(iclist.size()); ++i) {
     BOOST_CHECK(local_igc->image_coordinate(*gclist[i]) == iclist[i]);
     BOOST_CHECK(GeoCal::distance(*local_igc->ground_coordinate(iclist[i]),
                                  *gclist[i]) < 0.1);

@@ -34,7 +34,7 @@ BOOST_AUTO_TEST_CASE(orbit_properties)
     return;
   }
   SpiceOrbit orb(SpiceOrbit::ISS_ID, test_data_dir() + "iss_kernel/iss.ker");
-  BOOST_CHECK_EQUAL(orb.satellite_id(), (int)SpiceOrbit::ISS_ID);
+  BOOST_CHECK_EQUAL(orb.satellite_id(), static_cast<int>(SpiceOrbit::ISS_ID));
   Time t = Time::parse_time("2015-10-27T00:05:09Z");
   boost::shared_ptr<OrbitData> od = orb.orbit_data(t);
   // (Tolerance: the look vector goes via the inertial frame.)

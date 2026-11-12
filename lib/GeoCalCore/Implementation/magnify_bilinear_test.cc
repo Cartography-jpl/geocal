@@ -24,7 +24,8 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_EQUAL(ra->number_sample(), 18);
   for(int i = 0; i < ra->number_line(); ++i)
     for(int j = 0; j < ra->number_sample(); ++j)
-      BOOST_CHECK_EQUAL((*ra)(i, j), (int)data->interpolate(i / 2.0, j / 2.0));
+      BOOST_CHECK_EQUAL((*ra)(i, j),
+                        static_cast<int>(data->interpolate(i / 2.0, j / 2.0)));
   Array<double, 2> rav =
       ra->read_double(0, 0, ra->number_line(), ra->number_sample());
   for(int i = 0; i < ra->number_line(); ++i)
@@ -41,8 +42,8 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_EQUAL(rasub.number_sample(), 8);
   for(int i = 0; i < rasub.number_line(); ++i)
     for(int j = 0; j < rasub.number_sample(); ++j)
-      BOOST_CHECK_EQUAL(rasub(i, j),
-                        (int)data->interpolate((i + 5) / 2.0, (j + 6) / 2.0));
+      BOOST_CHECK_EQUAL(rasub(i, j), static_cast<int>(data->interpolate(
+                                         (i + 5) / 2.0, (j + 6) / 2.0)));
   Array<double, 2> rasubv =
       rasub.read_double(0, 0, rasub.number_line(), rasub.number_sample());
   for(int i = 0; i < rasub.number_line(); ++i)

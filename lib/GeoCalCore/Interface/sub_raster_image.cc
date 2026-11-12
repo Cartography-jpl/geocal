@@ -61,11 +61,12 @@ SubRasterImage::SubRasterImage(
   ImageCoordinate ulc = Raster_image->coordinate(*m.ground_coordinate(0, 0));
   ImageCoordinate lrc = Raster_image->coordinate(
       *m.ground_coordinate(m.number_x_pixel() - 1, m.number_y_pixel() - 1));
-  start_line_ = (int)round(std::max(ulc.line, 0.0));
-  int eline = (int)round(std::min(lrc.line, Raster_image->number_line() - 1.0));
-  start_sample_ = (int)round(std::max(ulc.sample, 0.0));
-  int esamp =
-      (int)round(std::min(lrc.sample, Raster_image->number_sample() - 1.0));
+  start_line_ = static_cast<int>(round(std::max(ulc.line, 0.0)));
+  int eline = static_cast<int>(
+      round(std::min(lrc.line, Raster_image->number_line() - 1.0)));
+  start_sample_ = static_cast<int>(round(std::max(ulc.sample, 0.0)));
+  int esamp = static_cast<int>(
+      round(std::min(lrc.sample, Raster_image->number_sample() - 1.0)));
   number_line_ = eline - start_line_ + 1;
   number_sample_ = esamp - start_sample_ + 1;
   if(number_line_ <= 0 || number_sample_ <= 0)
@@ -109,11 +110,12 @@ SubRasterImage::SubRasterImage(
   ImageCoordinate ulc = Raster_image->coordinate(*m.ground_coordinate(0, 0));
   ImageCoordinate lrc = Raster_image->coordinate(
       *m.ground_coordinate(m.number_x_pixel() - 1, m.number_y_pixel() - 1));
-  start_line_ = (int)round(std::max(ulc.line, 0.0));
-  int eline = (int)round(std::min(lrc.line, Raster_image->number_line() - 1.0));
-  start_sample_ = (int)round(std::max(ulc.sample, 0.0));
-  int esamp =
-      (int)round(std::min(lrc.sample, Raster_image->number_sample() - 1.0));
+  start_line_ = static_cast<int>(round(std::max(ulc.line, 0.0)));
+  int eline = static_cast<int>(
+      round(std::min(lrc.line, Raster_image->number_line() - 1.0)));
+  start_sample_ = static_cast<int>(round(std::max(ulc.sample, 0.0)));
+  int esamp = static_cast<int>(
+      round(std::min(lrc.sample, Raster_image->number_sample() - 1.0)));
   number_line_ = eline - start_line_ + 1;
   number_sample_ = esamp - start_sample_ + 1;
   if(number_line_ <= 0 || number_sample_ <= 0)

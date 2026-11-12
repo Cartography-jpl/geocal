@@ -75,7 +75,7 @@ public:
   void print(std::ostream& Os) const override;
   T data_get(int i) const { return data[i]; }
   void data_set(int i, const T& V) { data[i] = V; }
-  int data_size() const { return (int)data.size(); }
+  int data_size() const { return static_cast<int>(data.size()); }
 private:
   // Only IbisFile can call this.
   IbisColumn(IbisFile& F, int Index, int Size_byte);
@@ -309,7 +309,7 @@ template<class T> void IbisColumn<T>::flush()
 {
   if(f.access() == IbisFile::WRITE ||
      (f.access() == IbisFile::UPDATE && update)) {
-    if((int)data.size() != f.number_row())
+    if(static_cast<int>(data.size()) != f.number_row())
       throw Exception("data.size() is no longer f.number_row()");
     int status = IbisFile::IBISColumnWritew(
         f.ibis_fh(), reinterpret_cast<char*>(data.data()), index + 1, 0,

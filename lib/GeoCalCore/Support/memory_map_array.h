@@ -51,7 +51,7 @@ public:
 
     data_.reset(new boost::multi_array_ref<T, D>(nullptr, Extents));
 
-    range_min_check(Offset, (offset_type)0);
+    range_min_check(Offset, static_cast<offset_type>(0));
 
     //-----------------------------------------------------------------------
     // Open file.
@@ -79,7 +79,8 @@ public:
       //-----------------------------------------------------------------------
 
       off_t file_size = lseek(fd_, 0, SEEK_END);
-      if(data().num_elements() * sizeof(T) + Offset > (size_t)file_size) {
+      if(data().num_elements() * sizeof(T) + Offset >
+         static_cast<size_t>(file_size)) {
         Exception e("File to too small to fit requested size\n");
         e << "  File:        " << Fname << "\n"
           << "  Size:        " << file_size << "\n"

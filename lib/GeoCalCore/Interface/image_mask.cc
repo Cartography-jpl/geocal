@@ -42,8 +42,8 @@ GEOCAL_IMPLEMENT(CombinedImageMask);
 
 bool ImageMask::mask_ic(const ImageCoordinate& Ic) const
 {
-  int ln = (int)floor(Ic.line);
-  int smp = (int)floor(Ic.sample);
+  int ln = static_cast<int>(floor(Ic.line));
+  int smp = static_cast<int>(floor(Ic.sample));
   return area_any_masked(ln, smp, (ln == Ic.line ? 1 : 2),
                          (smp == Ic.sample ? 1 : 2));
 }

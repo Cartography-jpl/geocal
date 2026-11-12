@@ -78,7 +78,8 @@ struct SyntheticIgcSim {
     for(int i = 0; i < gimg->number_line(); ++i)
       for(int j = 0; j < gimg->number_sample(); ++j)
         gimg->write(i, j,
-                    (int)round(linear_value(*gimg->ground_coordinate(i, j))));
+                    static_cast<int>(
+                        round(linear_value(*gimg->ground_coordinate(i, j)))));
   }
   boost::shared_ptr<ImageGroundConnection> igc;
   boost::shared_ptr<MemoryRasterImage> gimg;

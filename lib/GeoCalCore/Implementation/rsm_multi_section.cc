@@ -83,8 +83,8 @@ RsmMultiSection::RsmMultiSection(int Nline, int Nsamp, int Nrow_section,
       sec(i, j)->row_section_number(i + 1);
       sec(i, j)->col_section_number(j + 1);
     }
-  nline_sec = double(Nline) / sec.rows();
-  nsamp_sec = double(Nsamp) / sec.cols();
+  nline_sec = static_cast<double>(Nline) / sec.rows();
+  nsamp_sec = static_cast<double>(Nsamp) / sec.cols();
 }
 
 //-----------------------------------------------------------------------
@@ -295,12 +295,13 @@ RsmMultiSection::fit_section(int i, int j, const ImageGroundConnection& Igc,
 {
   range_check(i, 0, sec.rows());
   range_check(j, 0, sec.cols());
-  sec(i, j)->fit(
-      Igc, Cconv, Min_height, Max_height,
-      std::max(int(nline_sec * i) - border_, 0),
-      std::min(int(nline_sec * (i + 1)) + border_, Igc.number_line() - 1),
-      std::max(int(nsamp_sec * j) - border_, 0),
-      std::min(int(nsamp_sec * (j + 1)) + border_, Igc.number_sample() - 1));
+  sec(i, j)->fit(Igc, Cconv, Min_height, Max_height,
+                 std::max(static_cast<int>(nline_sec * i) - border_, 0),
+                 std::min(static_cast<int>(nline_sec * (i + 1)) + border_,
+                          Igc.number_line() - 1),
+                 std::max(static_cast<int>(nsamp_sec * j) - border_, 0),
+                 std::min(static_cast<int>(nsamp_sec * (j + 1)) + border_,
+                          Igc.number_sample() - 1));
   return sec(i, j);
 }
 
@@ -310,10 +311,11 @@ RsmMultiSection::fit_section(int i, int j, const blitz::Array<double, 2>& Data)
   range_check(i, 0, sec.rows());
   range_check(j, 0, sec.cols());
   sec(i, j)->fit_data(
-      Data, std::max(int(nline_sec * i) - border_, 0),
-      std::min(int(nline_sec * (i + 1)) + border_, lp.max_line()),
-      std::max(int(nsamp_sec * j) - border_, 0),
-      std::min(int(nsamp_sec * (j + 1)) + border_, lp.max_sample()));
+      Data, std::max(static_cast<int>(nline_sec * i) - border_, 0),
+      std::min(static_cast<int>(nline_sec * (i + 1)) + border_, lp.max_line()),
+      std::max(static_cast<int>(nsamp_sec * j) - border_, 0),
+      std::min(static_cast<int>(nsamp_sec * (j + 1)) + border_,
+               lp.max_sample()));
   return sec(i, j);
 }
 
@@ -549,9 +551,9 @@ RsmMultiSection::read_tre_string(const std::string& Tre_in)
   res->nline_sec = read_size<double>(in, 21);
   res->nsamp_sec = read_size<double>(in, 21);
   res->lp.min_line(0);
-  res->lp.max_line((int)floor(res->nline_sec * nrow + 0.5) - 1);
+  res->lp.max_line(static_cast<int>(floor(res->nline_sec * nrow + 0.5)) - 1);
   res->lp.min_sample(0);
-  res->lp.max_sample((int)floor(res->nsamp_sec * ncol + 0.5) - 1);
+  res->lp.max_sample(static_cast<int>(floor(res->nsamp_sec * ncol + 0.5)) - 1);
   check_end_of_stream(in);
   return res;
 }

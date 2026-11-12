@@ -13,7 +13,8 @@ struct RasterMultifileTile {
   //-----------------------------------------------------------------------
 
   RasterMultifileTile()
-    : data((RasterImage*)nullptr), line_offset(-1), sample_offset(-1)
+    : data(static_cast<RasterImage*>(nullptr)), line_offset(-1),
+      sample_offset(-1)
   {
   }
 
@@ -215,7 +216,7 @@ public:
   //-----------------------------------------------------------------------
   /// Number of tiles we have open at one time.
   //-----------------------------------------------------------------------
-  int number_tile() const { return (int)tile.size(); }
+  int number_tile() const { return static_cast<int>(tile.size()); }
 
   //-----------------------------------------------------------------------
   /// Number of files we have read.

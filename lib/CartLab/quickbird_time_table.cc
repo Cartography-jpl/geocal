@@ -40,7 +40,7 @@ QuickBirdTimeTable::QuickBirdTimeTable(const std::string& Fname) : fname(Fname)
     larr.push_back(line);
     tarr.push_back(toffset + tlctime);
   }
-  int lsize = (int)larr.size();
+  int lsize = static_cast<int>(larr.size());
   minl = larr[0];
   maxl = larr[lsize - 1];
   mint = tarr[0];
@@ -99,9 +99,9 @@ QuickBirdTimeTable::image_coordinate_with_derivative(
 void QuickBirdTimeTable::time(const ImageCoordinate& Ic, Time& T,
                               FrameCoordinate& F) const
 {
-  range_check(Ic.line, (double)minl, maxl + 0.5);
+  range_check(Ic.line, static_cast<double>(minl), maxl + 0.5);
   std::map<int, Interval>::const_iterator i =
-      line_to_time.lower_bound((int)floor(Ic.line + 0.5));
+      line_to_time.lower_bound(static_cast<int>(floor(Ic.line + 0.5)));
   if(i == line_to_time.end())
     throw Exception("This should be impossible");
   const Interval& intv = (*i).second;
@@ -119,9 +119,9 @@ void QuickBirdTimeTable::time_with_derivative(
     const ImageCoordinateWithDerivative& Ic, TimeWithDerivative& T,
     FrameCoordinateWithDerivative& F) const
 {
-  range_check(Ic.line.value(), (double)minl, maxl + 0.5);
+  range_check(Ic.line.value(), static_cast<double>(minl), maxl + 0.5);
   std::map<int, Interval>::const_iterator i =
-      line_to_time.lower_bound((int)floor(Ic.line.value() + 0.5));
+      line_to_time.lower_bound(static_cast<int>(floor(Ic.line.value() + 0.5)));
   if(i == line_to_time.end())
     throw Exception("This should be impossible");
   const Interval& intv = (*i).second;

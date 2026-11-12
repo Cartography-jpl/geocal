@@ -44,13 +44,13 @@ void GslMatrix::reset(blitz::Array<double, 2>& M)
     blitz_array_.reference(M);
   else
     blitz_array_.reference(M.copy());
-  gsl_matrix_ = (gsl_matrix*)malloc(sizeof(gsl_matrix));
+  gsl_matrix_ = static_cast<gsl_matrix*>(malloc(sizeof(gsl_matrix)));
   gsl_matrix_->size1 = blitz_array_.extent(0);
   gsl_matrix_->size2 = blitz_array_.extent(1);
   gsl_matrix_->tda = blitz_array_.extent(1);
   gsl_matrix_->data = blitz_array_.data();
   gsl_matrix_->owner = 0;
-  gsl_matrix_->block = (gsl_block*)malloc(sizeof(gsl_block));
+  gsl_matrix_->block = static_cast<gsl_block*>(malloc(sizeof(gsl_block)));
   gsl_matrix_->block->size = blitz_array_.size();
   gsl_matrix_->block->data = blitz_array_.data();
   owned_ = true;
@@ -110,12 +110,12 @@ void GslVector::reset(blitz::Array<double, 1>& M)
     blitz_array_.reference(M);
   else
     blitz_array_.reference(M.copy());
-  gsl_vector_ = (gsl_vector*)malloc(sizeof(gsl_vector));
+  gsl_vector_ = static_cast<gsl_vector*>(malloc(sizeof(gsl_vector)));
   gsl_vector_->size = blitz_array_.extent(0);
   gsl_vector_->stride = 1;
   gsl_vector_->data = blitz_array_.data();
   gsl_vector_->owner = 0;
-  gsl_vector_->block = (gsl_block*)malloc(sizeof(gsl_block));
+  gsl_vector_->block = static_cast<gsl_block*>(malloc(sizeof(gsl_block)));
   gsl_vector_->block->size = blitz_array_.size();
   gsl_vector_->block->data = blitz_array_.data();
   owned_ = true;

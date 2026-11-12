@@ -39,7 +39,10 @@ public:
   void replace_view_config(const std::string& Master_config_file,
                            const std::string& L1b1_table);
   void print(std::ostream& Os) const override;
-  int number_image() const override { return (int)view_config_.size(); }
+  int number_image() const override
+  {
+    return static_cast<int>(view_config_.size());
+  }
   boost::shared_ptr<ImageGroundConnection>
   image_ground_connection(int Image_index) const override
   {

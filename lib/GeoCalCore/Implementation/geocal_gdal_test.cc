@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
   BOOST_CHECK_CLOSE(m.lrc_y(), 35.8907685, 1e-6);
   BOOST_CHECK(m.number_x_pixel() == g.size()[1]);
   BOOST_CHECK(m.number_y_pixel() == g.size()[0]);
-  GDALDriver* driver = (GDALDriver*)GDALGetDriverByName("hfa");
+  GDALDriver* driver = static_cast<GDALDriver*>(GDALGetDriverByName("hfa"));
   BOOST_REQUIRE(driver != nullptr);
   boost::shared_ptr<GDALDataset> gd(
       driver->Create("test_out/cib_sample.img", 30, 20, 1, GDT_Int16, nullptr));
@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
 
   Gdal<GUInt16> qbird(fname2);
   BOOST_CHECK_EQUAL(qbird.metadata<int>("LINE_OFF", "Rpc"),
-                    (int)rpc.line_offset);
+                    static_cast<int>(rpc.line_offset));
   BOOST_CHECK_CLOSE(qbird.metadata<double>("LONG_OFF", "Rpc"),
                     rpc.longitude_offset, 1e-4);
   BOOST_CHECK_EQUAL(qbird.metadata<std::string>("LINE_OFF", "Rpc"), "2881");

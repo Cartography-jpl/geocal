@@ -198,8 +198,8 @@ void CartLabMultifile::init_loc_to_file()
     double x0, y0, x1, y1;
     mi_ref.coordinate(Geodetic(lat_ref, lon_ref), x0, y0);
     mi_ref.coordinate(Geodetic(lat_ref + 1, lon_ref + 1), x1, y1);
-    int num_per_deg_lat = (int)round(y1 - y0);
-    int num_per_deg_lon = (int)round(x1 - x0);
+    int num_per_deg_lat = static_cast<int>(round(y1 - y0));
+    int num_per_deg_lon = static_cast<int>(round(x1 - x0));
     if(std::regex_match(fname, m, fname_regex)) {
       flist.push_back(d.path().string());
       // Note that this is *not* the ULC of the file. There is a
@@ -268,8 +268,8 @@ void CartLabMultifile::init_loc_to_file_360()
     double x0, y0, x1, y1;
     mi_ref.coordinate(Geodetic360(lat_ref, lon_ref), x0, y0);
     mi_ref.coordinate(Geodetic360(lat_ref + 1, lon_ref + 1), x1, y1);
-    int num_per_deg_lat = (int)round(y1 - y0);
-    int num_per_deg_lon = (int)round(x1 - x0);
+    int num_per_deg_lat = static_cast<int>(round(y1 - y0));
+    int num_per_deg_lon = static_cast<int>(round(x1 - x0));
     if(std::regex_match(fname, m, fname_regex)) {
       flist.push_back(d.path().string());
       // Note that this is *not* the ULC of the file. There is a
@@ -322,8 +322,8 @@ RasterMultifileTile GdalCartLabMultifile::get_file(int Line, int Sample) const
         number_sample_per_tile);
     ImageCoordinate ic =
         coordinate(*(f->ground_coordinate(ImageCoordinate(0, 0))));
-    int ln = (int)round(ic.line);
-    int smp = (int)round(ic.sample);
+    int ln = static_cast<int>(round(ic.line));
+    int smp = static_cast<int>(round(ic.sample));
     RasterMultifileTile res(f, ln, smp);
     if(res.in_tile(Line, Sample))
       return res;
@@ -357,8 +357,8 @@ RasterMultifileTile VicarCartLabMultifile::get_file(int Line, int Sample) const
         number_tile_each_file, force_area_pixel);
     ImageCoordinate ic =
         coordinate(*(f->ground_coordinate(ImageCoordinate(0, 0))));
-    int ln = (int)round(ic.line);
-    int smp = (int)round(ic.sample);
+    int ln = static_cast<int>(round(ic.line));
+    int smp = static_cast<int>(round(ic.sample));
     RasterMultifileTile res(f, ln, smp);
     if(res.in_tile(Line, Sample))
       return res;
@@ -433,10 +433,10 @@ void CartLabMultifile::create_subset_file(
   ImageCoordinate ic = coordinate(*msub->ground_coordinate(0, 0));
   ImageCoordinate icend = coordinate(
       *msub->ground_coordinate(msub->number_x_pixel(), msub->number_y_pixel()));
-  int lstart = (int)floor(ic.line);
-  int sstart = (int)floor(ic.sample);
-  int numl = ((int)ceil(icend.line)) - lstart;
-  int nums = ((int)ceil(icend.sample)) - sstart;
+  int lstart = static_cast<int>(floor(ic.line));
+  int sstart = static_cast<int>(floor(ic.sample));
+  int numl = (static_cast<int>(ceil(icend.line))) - lstart;
+  int nums = (static_cast<int>(ceil(icend.sample))) - sstart;
   if(Verbose)
     std::cout << "Looking for region (" << lstart << ", " << sstart
               << ") size (" << numl << ", " << nums << ")\n";

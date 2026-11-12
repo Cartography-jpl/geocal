@@ -32,7 +32,7 @@ void write_map_info_file(const std::string& fname)
   GdalRasterImage out(fname, "GTiff", mi, 1, GdalRasterImage::Float32);
   for(int i = 0; i < 20; ++i)
     for(int j = 0; j < 25; ++j)
-      out.write(i, j, (double)(i * 0.5 + j));
+      out.write(i, j, (i * 0.5 + j));
 }
 } // namespace
 
@@ -65,8 +65,10 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(d.number_sample(), 100);
   BOOST_CHECK_EQUAL(d(10, 20), 58);
   boost::multi_array<int, 2> r = d.read_array(10, 20, 30, 40);
-  BOOST_CHECK_EQUAL(r.shape()[0], (boost::multi_array<int, 2>::size_type)30);
-  BOOST_CHECK_EQUAL(r.shape()[1], (boost::multi_array<int, 2>::size_type)40);
+  BOOST_CHECK_EQUAL(r.shape()[0],
+                    (static_cast<boost::multi_array<int, 2>::size_type>(30)));
+  BOOST_CHECK_EQUAL(r.shape()[1],
+                    (static_cast<boost::multi_array<int, 2>::size_type>(40)));
   BOOST_CHECK_EQUAL(r[0][0], d(10, 20));
   GdalRasterImage d2(
       "test_out/test.tif", "gtiff", 100, 200, 1, GDT_Byte,
@@ -81,7 +83,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(d3.metadata<double>("EXIF_FocalLength"), 400.0, 1e-4);
   std::vector<boost::shared_ptr<RasterImage>> a =
       GdalRasterImage::read_all_bands(fname2);
-  BOOST_CHECK_EQUAL((int)a.size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(a.size()), 3);
   BOOST_CHECK_EQUAL(a[0]->number_line(), 3744);
   BOOST_CHECK_EQUAL(a[0]->number_sample(), 5616);
   BOOST_CHECK_EQUAL((*a[0])(99, 100), 45);
@@ -239,7 +241,7 @@ BOOST_AUTO_TEST_CASE(data_type_round_trip)
           if(frac)
             out.write(i, j, test_pattern(i, j, true));
           else
-            out.write(i, j, (int)test_pattern(i, j, false));
+            out.write(i, j, static_cast<int>(test_pattern(i, j, false)));
         }
       out.close();
       BOOST_CHECK(out.is_closed());
@@ -248,7 +250,7 @@ BOOST_AUTO_TEST_CASE(data_type_round_trip)
     BOOST_CHECK_EQUAL(in.raster_data_type(), dt);
     BOOST_CHECK_EQUAL(in.number_line(), 20);
     BOOST_CHECK_EQUAL(in.number_sample(), 30);
-    BOOST_CHECK_EQUAL(gdal_band_type(fname), (GDALDataType)dt);
+    BOOST_CHECK_EQUAL(gdal_band_type(fname), static_cast<GDALDataType>(dt));
     BOOST_CHECK_EQUAL(gdal_driver_name(fname), "GTiff");
     for(int i = 0; i < 20; ++i)
       for(int j = 0; j < 30; ++j) {
@@ -256,7 +258,8 @@ BOOST_AUTO_TEST_CASE(data_type_round_trip)
           BOOST_CHECK_EQUAL(in.read_double(i, j, 1, 1)(0, 0),
                             test_pattern(i, j, true));
         else
-          BOOST_CHECK_EQUAL(in(i, j), (int)test_pattern(i, j, false));
+          BOOST_CHECK_EQUAL(in(i, j),
+                            static_cast<int>(test_pattern(i, j, false)));
       }
   }
   // Data types we don't support
@@ -294,7 +297,7 @@ BOOST_AUTO_TEST_CASE(multi_band_round_trip)
     }
   std::vector<boost::shared_ptr<RasterImage>> all =
       GdalRasterImage::read_all_bands("test_out/gdal_3band.tif");
-  BOOST_CHECK_EQUAL((int)all.size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(all.size()), 3);
   BOOST_CHECK_EQUAL((*all[1])(3, 4), -304);
   BOOST_CHECK_EQUAL((*all[2])(11, 13), 7);
   // Failures: band out of range
@@ -352,7 +355,7 @@ BOOST_AUTO_TEST_CASE(map_info_round_trip)
     BOOST_CHECK(!out.has_rpc());
     for(int i = 0; i < 20; ++i)
       for(int j = 0; j < 25; ++j)
-        out.write(i, j, (double)(i * 0.5 + j));
+        out.write(i, j, (i * 0.5 + j));
   }
   BOOST_CHECK(gdal_has_map_info("test_out/gdal_mapinfo.tif"));
   GdalRasterImage in("test_out/gdal_mapinfo.tif");
@@ -543,9 +546,10 @@ BOOST_AUTO_TEST_CASE(metadata_handling)
   BOOST_CHECK(std::ranges::find(keys, "MY_ARR") != keys.end());
   BOOST_CHECK(std::ranges::find(keys, "OTHER") == keys.end());
   keys = img.metadata_list("MYDOMAIN");
-  BOOST_CHECK_EQUAL((int)keys.size(), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(keys.size()), 1);
   BOOST_CHECK_EQUAL(keys[0], "OTHER");
-  BOOST_CHECK_EQUAL((int)img.metadata_list("NO_SUCH_DOMAIN").size(), 0);
+  BOOST_CHECK_EQUAL(
+      static_cast<int>(img.metadata_list("NO_SUCH_DOMAIN").size()), 0);
   // Metadata is saved in the file (TIFF stores the default domain in
   // its GDAL metadata tag)
   img.close();
@@ -571,14 +575,15 @@ BOOST_AUTO_TEST_CASE(band_properties)
   BOOST_CHECK_EQUAL(img.offset(), 10);
   BOOST_CHECK(img.update());
   BOOST_CHECK_EQUAL(img.unit_type(), "");
-  BOOST_CHECK_EQUAL((int)img.file_names().size(), 0); // Created, not opened
+  BOOST_CHECK_EQUAL(static_cast<int>(img.file_names().size()),
+                    0); // Created, not opened
   img.close();
   GdalRasterImage in("test_out/gdal_props.tif");
   BOOST_CHECK(!in.update());
   BOOST_CHECK_EQUAL(in.gdal_data_base().no_data_value(), -9999);
   BOOST_CHECK_EQUAL(in.scale(), 2.5);
   BOOST_CHECK_EQUAL(in.offset(), 10);
-  BOOST_CHECK_EQUAL((int)in.file_names().size(), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(in.file_names().size()), 1);
   BOOST_CHECK_EQUAL(in.file_names()[0], "test_out/gdal_props.tif");
 }
 
@@ -746,7 +751,7 @@ BOOST_AUTO_TEST_CASE(save_variants)
     BOOST_CHECK_EQUAL(in(3, 4), 7);
     std::vector<boost::shared_ptr<RasterImage>> all =
         GdalRasterImage::read_all_bands(fn);
-    BOOST_CHECK_EQUAL((int)all.size(), 1);
+    BOOST_CHECK_EQUAL(static_cast<int>(all.size()), 1);
   }
   // Three band with fill value
   for(bool copy_first : {false, true}) {
@@ -755,7 +760,7 @@ BOOST_AUTO_TEST_CASE(save_variants)
     GdalRasterImage::save(fn, "GTiff", r, g, b, GDT_Byte, "", copy_first, 255);
     std::vector<boost::shared_ptr<RasterImage>> all =
         GdalRasterImage::read_all_bands(fn);
-    BOOST_REQUIRE_EQUAL((int)all.size(), 3);
+    BOOST_REQUIRE_EQUAL(static_cast<int>(all.size()), 3);
     BOOST_CHECK_EQUAL((*all[0])(5, 6), 11);
     BOOST_CHECK_EQUAL((*all[1])(5, 6), 16);
     BOOST_CHECK_EQUAL((*all[2])(5, 6), 17);

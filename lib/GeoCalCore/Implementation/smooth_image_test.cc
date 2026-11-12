@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_CASE(basic)
         for(int i2 = 0; i2 < 7; ++i2)
           res += (*data)(i1 + i, i2 + j);
       res /= 49;
-      BOOST_CHECK_EQUAL((*ra)(i, j), (int)res);
+      BOOST_CHECK_EQUAL((*ra)(i, j), static_cast<int>(res));
     }
   Array<double, 2> rav =
       ra->read_double(0, 0, ra->number_line(), ra->number_sample());

@@ -79,7 +79,7 @@ public:
   /// Number of points.
   //-----------------------------------------------------------------------
 
-  int number_point() const { return (int)x_tie.size(); }
+  int number_point() const { return static_cast<int>(x_tie.size()); }
   blitz::Array<double, 2> x() const;
   blitz::Array<double, 2> y() const;
   virtual void print(std::ostream& Os) const;

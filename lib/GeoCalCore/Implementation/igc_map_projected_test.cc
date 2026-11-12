@@ -401,7 +401,8 @@ BOOST_AUTO_TEST_CASE(image_mask)
   double x, y;
   mi4.coordinate(*igc->ground_coordinate(ImageCoordinate(lmask, smask)), x, y);
   const int n = 24;
-  int lstart = (int)y - n / 2, sstart = (int)x - n / 2;
+  int lstart = static_cast<int>(y) - n / 2,
+      sstart = static_cast<int>(x) - n / 2;
   for(int grid_spacing : {1, 5}) {
     IgcMapProjected mp(mi4, igc_mask, grid_spacing, 1, true, -1, -1, -999.0);
     IgcMapProjectedMultiBand mp_mb(mi4, igc_mb, grid_spacing, 1, true, -1, -1,

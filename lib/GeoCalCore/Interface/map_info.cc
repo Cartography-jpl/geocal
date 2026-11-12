@@ -181,10 +181,10 @@ MapInfo::cover(const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt,
   max_x = ceil(max_x) + boundary;
   min_y = floor(min_y) - boundary;
   max_y = ceil(max_y) + boundary;
-  int nx = (int)(max_x - min_x + 1);
-  int ny = (int)(max_y - min_y + 1);
-  int xstart = (int)min_x;
-  int ystart = (int)min_y;
+  int nx = static_cast<int>(max_x - min_x + 1);
+  int ny = static_cast<int>(max_y - min_y + 1);
+  int xstart = static_cast<int>(min_x);
+  int ystart = static_cast<int>(min_y);
   return subset(xstart, ystart, nx, ny);
 }
 
@@ -228,15 +228,16 @@ MapInfo MapInfo::intersection(const MapInfo& Mi) const
   coordinate(*Mi.ground_coordinate(0, Mi.number_y_pixel()), x4, y4);
   double xmin = std::max(std::min(std::min(std::min(x1, x2), x3), x4), 0.0);
   double xmax = std::min(std::max(std::max(std::max(x1, x2), x3), x4),
-                         (double)number_x_pixel());
+                         static_cast<double>(number_x_pixel()));
   double ymin = std::max(std::min(std::min(std::min(y1, y2), y3), y4), 0.0);
   double ymax = std::min(std::max(std::max(std::max(y1, y2), y3), y4),
-                         (double)number_y_pixel());
+                         static_cast<double>(number_y_pixel()));
   xmin = std::min(xmin, xmax);
   ymin = std::min(ymin, ymax);
-  int nx = (int)round(xmax - xmin);
-  int ny = (int)round(ymax - ymin);
-  return subset((int)round(xmin), (int)round(ymin), nx, ny);
+  int nx = static_cast<int>(round(xmax - xmin));
+  int ny = static_cast<int>(round(ymax - ymin));
+  return subset(static_cast<int>(round(xmin)), static_cast<int>(round(ymin)),
+                nx, ny);
 }
 
 //-----------------------------------------------------------------------
@@ -256,15 +257,16 @@ MapInfo MapInfo::map_union(const MapInfo& Mi) const
   coordinate(*Mi.ground_coordinate(0, Mi.number_y_pixel()), x4, y4);
   double xmin = std::min(std::min(std::min(std::min(x1, x2), x3), x4), 0.0);
   double xmax = std::max(std::max(std::max(std::max(x1, x2), x3), x4),
-                         (double)number_x_pixel());
+                         static_cast<double>(number_x_pixel()));
   double ymin = std::min(std::min(std::min(std::min(y1, y2), y3), y4), 0.0);
   double ymax = std::max(std::max(std::max(std::max(y1, y2), y3), y4),
-                         (double)number_y_pixel());
+                         static_cast<double>(number_y_pixel()));
   xmin = std::min(xmin, xmax);
   ymin = std::min(ymin, ymax);
-  int nx = (int)round(xmax - xmin);
-  int ny = (int)round(ymax - ymin);
-  return subset((int)round(xmin), (int)round(ymin), nx, ny);
+  int nx = static_cast<int>(round(xmax - xmin));
+  int ny = static_cast<int>(round(ymax - ymin));
+  return subset(static_cast<int>(round(xmin)), static_cast<int>(round(ymin)),
+                nx, ny);
 }
 
 //-----------------------------------------------------------------------
@@ -380,8 +382,8 @@ MapInfo MapInfo::subset(double x_index, double y_index, int nx_pixel,
 MapInfo MapInfo::scale(double Number_x_per_pixel,
                        double Number_y_per_pixel) const
 {
-  int nx_pixel = (int)floor(number_x_pixel() / Number_x_per_pixel);
-  int ny_pixel = (int)floor(number_y_pixel() / Number_y_per_pixel);
+  int nx_pixel = static_cast<int>(floor(number_x_pixel() / Number_x_per_pixel));
+  int ny_pixel = static_cast<int>(floor(number_y_pixel() / Number_y_per_pixel));
   MapInfo res(*this);
   res.number_x_pixel_ = nx_pixel;
   res.number_y_pixel_ = ny_pixel;

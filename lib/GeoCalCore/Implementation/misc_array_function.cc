@@ -210,10 +210,12 @@ blitz::Array<bool, 2> GeoCal::linear_gradient_bad_pixel_detection(
   // do in the python, we don't bother handling the small difference
   // in Percentile*size not exactly matching a integer value - this is
   // a pretty small effect and not worth the extra handling for this.
-  int ndwn = (int)round((int)down_diff_local_med.size() * Percentile / 100.0);
-  int nrgt = (int)round((int)right_diff_local_med.size() * Percentile / 100.0);
-  range_check(ndwn, 0, (int)down_diff_local_med.size());
-  range_check(nrgt, 0, (int)right_diff_local_med.size());
+  int ndwn = static_cast<int>(
+      round(static_cast<int>(down_diff_local_med.size()) * Percentile / 100.0));
+  int nrgt = static_cast<int>(round(
+      static_cast<int>(right_diff_local_med.size()) * Percentile / 100.0));
+  range_check(ndwn, 0, static_cast<int>(down_diff_local_med.size()));
+  range_check(nrgt, 0, static_cast<int>(right_diff_local_med.size()));
   // nth_element rearranges the data, so we need to make a copy here
   // for working with
   blitz::Array<double, 2> dwn(down_diff_local_med.copy());

@@ -37,7 +37,7 @@ public:
   double unchecked_read_double(int UNUSED(Line),
                                int UNUSED(Sample)) const override
   {
-    return (double)data_;
+    return static_cast<double>(data_);
   }
   void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
                 int* Res) const override

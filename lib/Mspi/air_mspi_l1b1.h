@@ -38,7 +38,7 @@ public:
   int number_row_index() const
   {
     fill_in_row_number();
-    return (int)row_number_.size();
+    return static_cast<int>(row_number_.size());
   }
 
   std::vector<std::string> field_names(int Row_index) const;

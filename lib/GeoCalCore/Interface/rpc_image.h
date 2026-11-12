@@ -76,7 +76,7 @@ public:
 
   int unchecked_read(int Line, int Sample) const override
   {
-    return (int)value(Line, Sample);
+    return static_cast<int>(value(Line, Sample));
   }
   double unchecked_read_double(int Line, int Sample) const override
   {

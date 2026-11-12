@@ -9,7 +9,7 @@ template<class Archive>
 void RasterMultifile::save(Archive& ar,
                            const unsigned int UNUSED(version)) const
 {
-  int number_tile = (int)tile.size();
+  int number_tile = static_cast<int>(tile.size());
   ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) &
       GEOCAL_NVP_(no_coverage_is_error) & GEOCAL_NVP_(no_coverage_fill_value) &
       GEOCAL_NVP(number_tile);

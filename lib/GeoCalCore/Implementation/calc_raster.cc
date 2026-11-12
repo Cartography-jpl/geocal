@@ -9,7 +9,7 @@ template<class Archive>
 void CalcRaster::save(Archive& ar,
                       [[maybe_unused]] const unsigned int version) const
 {
-  int number_tile = (int)tile.size();
+  int number_tile = static_cast<int>(tile.size());
   ar& GEOCAL_BASE_OBJECT_NVP(RasterImageVariable) & GEOCAL_NVP(number_tile);
 }
 
@@ -31,7 +31,7 @@ void CalcRaster::read_ptr(int Lstart, int Sstart, int Number_line,
 {
   Array<double, 2> d = read_double(Lstart, Sstart, Number_line, Number_sample);
   for(Array<double, 2>::const_iterator i = d.begin(); i != d.end(); ++i, ++Res)
-    *Res = (int)*i;
+    *Res = static_cast<int>(*i);
 }
 
 // See base class for description of this.

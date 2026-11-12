@@ -30,7 +30,7 @@ GEOCAL_IMPLEMENT(GeometricTiePoints);
 void GeometricTiePoints::add_point(const ImageCoordinate& X_ic,
                                    const ImageCoordinate& Y_ic)
 {
-  if(replace_point_ >= (int)y_tie.size())
+  if(replace_point_ >= static_cast<int>(y_tie.size()))
     replace_point_ = -1;
   if(replace_point_ < 0) {
     x_tie.push_back(X_ic);
@@ -48,7 +48,7 @@ void GeometricTiePoints::add_point(const ImageCoordinate& X_ic,
 //-----------------------------------------------------------------------
 blitz::Array<double, 2> GeometricTiePoints::x() const
 {
-  blitz::Array<double, 2> res((int)x_tie.size(), 2);
+  blitz::Array<double, 2> res(static_cast<int>(x_tie.size()), 2);
   for(int i = 0; i < res.rows(); ++i) {
     res(i, 0) = x_tie[i].line;
     res(i, 1) = x_tie[i].sample;
@@ -62,7 +62,7 @@ blitz::Array<double, 2> GeometricTiePoints::x() const
 
 void GeometricTiePoints::remove_point(int Index)
 {
-  range_check(Index, 0, (int)x_tie.size());
+  range_check(Index, 0, static_cast<int>(x_tie.size()));
   y_tie.erase(y_tie.begin() + Index);
   x_tie.erase(x_tie.begin() + Index);
   notify_update();
@@ -74,7 +74,7 @@ void GeometricTiePoints::remove_point(int Index)
 
 blitz::Array<double, 2> GeometricTiePoints::y() const
 {
-  blitz::Array<double, 2> res((int)y_tie.size(), 2);
+  blitz::Array<double, 2> res(static_cast<int>(y_tie.size()), 2);
   for(int i = 0; i < res.rows(); ++i) {
     res(i, 0) = y_tie[i].line;
     res(i, 1) = y_tie[i].sample;

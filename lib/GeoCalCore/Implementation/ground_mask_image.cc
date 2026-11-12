@@ -25,8 +25,8 @@ GEOCAL_IMPLEMENT(GroundMaskImage);
 bool GroundMaskImage::mask(const GroundCoordinate& Gc) const
 {
   ImageCoordinate ic = img->coordinate(Gc);
-  int i = (int)floor(ic.line);
-  int j = (int)floor(ic.sample);
+  int i = static_cast<int>(floor(ic.line));
+  int j = static_cast<int>(floor(ic.sample));
   if(i < 0 || i + 1 >= img->number_line() || j < 0 ||
      j + 1 >= img->number_sample())
     return outside_is_masked_;
@@ -44,10 +44,10 @@ bool GroundMaskImage::region_masked(const GroundCoordinate& Ulc,
 {
   ImageCoordinate ic1 = img->coordinate(Ulc);
   ImageCoordinate ic2 = img->coordinate(Lrc);
-  int i1 = (int)floor(std::min(ic1.line, ic2.line));
-  int j1 = (int)floor(std::min(ic1.sample, ic2.sample));
-  int i2 = (int)ceil(std::max(ic1.line, ic2.line));
-  int j2 = (int)ceil(std::max(ic1.sample, ic2.sample));
+  int i1 = static_cast<int>(floor(std::min(ic1.line, ic2.line)));
+  int j1 = static_cast<int>(floor(std::min(ic1.sample, ic2.sample)));
+  int i2 = static_cast<int>(ceil(std::max(ic1.line, ic2.line)));
+  int j2 = static_cast<int>(ceil(std::max(ic1.sample, ic2.sample)));
 
   if(i1 < 0 || i2 >= img->number_line() || j1 < 0 || j2 >= img->number_sample())
     return outside_is_masked_;

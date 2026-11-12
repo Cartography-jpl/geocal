@@ -78,17 +78,17 @@ void MspiCamera::read_config_file(const std::string& File_name,
   granule_id_ = config.value<std::string>("granule_id");
 
   row_number_ = config.value<std::vector<int>>("row_numbers");
-  if((int)row_number_.size() != number_band()) {
+  if(static_cast<int>(row_number_.size()) != number_band()) {
     throw Exception("row_number_ size does not match number_band");
   }
 
   std::vector<double> X0(config.value<std::vector<double>>("X0"));
-  if((int)X0.size() != number_band()) {
+  if(static_cast<int>(X0.size()) != number_band()) {
     throw Exception("X0 size does not match number_band");
   }
 
   std::vector<double> Y0(config.value<std::vector<double>>("Y0"));
-  if((int)Y0.size() != number_band()) {
+  if(static_cast<int>(Y0.size()) != number_band()) {
     throw Exception("Y0 size does not match number_band");
   }
 
@@ -299,7 +299,7 @@ int MspiCamera::band_number(int Row_number) const
     e << Row_number;
     throw e;
   }
-  return (int)(f - row_number_.begin());
+  return static_cast<int>(f - row_number_.begin());
 }
 
 //-----------------------------------------------------------------------

@@ -36,7 +36,7 @@ public:
     add_object(Cam);
   }
   ~IgcCollectionRollingShutter() override = default;
-  int number_image() const override { return (int)tt_list.size(); }
+  int number_image() const override { return static_cast<int>(tt_list.size()); }
 
   boost::shared_ptr<ImageGroundConnection>
   image_ground_connection(int Image_index) const override;

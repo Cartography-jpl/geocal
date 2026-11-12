@@ -51,9 +51,10 @@ BOOST_AUTO_TEST_CASE(keys_round_trip)
     blitz::Array<double, 1> tp(6);
     tp = 0, 0, 0, 100.0, 200.0, 0.0;
     f.set_tiftag(GeotiffFile::TIFFTAG_GEOTIEPOINTS, tp);
-    f.set_key(GeotiffFile::GTModelTypeGeoKey, (GeotiffFile::geocode_t)1);
+    f.set_key(GeotiffFile::GTModelTypeGeoKey,
+              static_cast<GeotiffFile::geocode_t>(1));
     f.set_key(GeotiffFile::ProjectedCSTypeGeoKey,
-              (GeotiffFile::geocode_t)32612);
+              static_cast<GeotiffFile::geocode_t>(32612));
     f.set_key(GeotiffFile::ProjFalseEastingGeoKey, 1234.5);
     f.set_key(GeotiffFile::PCSCitationGeoKey, std::string("My citation"));
     f.write_key();
@@ -105,8 +106,9 @@ BOOST_AUTO_TEST_CASE(key_metadata)
                     GeotiffFile::TYPE_DOUBLE);
   BOOST_CHECK_EQUAL(GeotiffFile::key_type(GeotiffFile::GTModelTypeGeoKey),
                     GeotiffFile::TYPE_SHORT);
-  BOOST_CHECK_THROW(GeotiffFile::key_type((GeotiffFile::geokey_t)9999),
-                    Exception);
+  BOOST_CHECK_THROW(
+      GeotiffFile::key_type(static_cast<GeotiffFile::geokey_t>(9999)),
+      Exception);
   // Every key in the type lists has the matching type
   for(auto k : GeotiffFile::geotiff_tag_ascii())
     BOOST_CHECK_EQUAL(GeotiffFile::key_type(k), GeotiffFile::TYPE_ASCII);

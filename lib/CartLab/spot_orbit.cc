@@ -37,11 +37,11 @@ SpotOrbit::SpotOrbit(const std::vector<Time>& Ephemeris_time,
                      const std::vector<Time>& Attitude_time,
                      const blitz::Array<double, 2>& Ypr)
 {
-  if((int)Ephemeris_time.size() != Ephemeris.shape()[0])
+  if(static_cast<int>(Ephemeris_time.size()) != Ephemeris.shape()[0])
     throw Exception("Ephemeris_time and Empheris need to be the same size");
   if(Ephemeris.shape()[1] != 6)
     throw Exception("Ephemeris needs to have 6 columns");
-  if((int)Attitude_time.size() != Ypr.shape()[0])
+  if(static_cast<int>(Attitude_time.size()) != Ypr.shape()[0])
     throw Exception("Attitude_time and Ypr need to be the same size");
   if(Ypr.shape()[1] != 3)
     throw Exception("Ypr needs to have 3 columns");
@@ -95,13 +95,13 @@ boost::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
 
   using itype = std::vector<Time>::difference_type;
   // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
-  itype iv =
-      (int)(std::upper_bound(teph.begin(), teph.end(), T) - teph.begin());
+  itype iv = static_cast<int>(std::upper_bound(teph.begin(), teph.end(), T) -
+                              teph.begin());
   // NOLINTEND(modernize-use-ranges)
   itype istart = iv - 4;
   itype iend = iv + 4;
-  istart = std::max((itype)0, istart);
-  iend = std::min(iend, (itype)teph.size());
+  istart = std::max(static_cast<itype>(0), istart);
+  iend = std::min(iend, static_cast<itype>(teph.size()));
   blitz::Array<double, 1> pv =
       lagrangian_interpolation(teph.begin() + istart, teph.begin() + iend, T,
                                posvel.begin() + istart, posvel.begin() + iend);

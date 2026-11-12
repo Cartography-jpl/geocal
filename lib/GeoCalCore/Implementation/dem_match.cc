@@ -144,7 +144,8 @@ void DemMatch::process_match() const
 
 blitz::Array<double, 2> DemMatch::process_res() const
 {
-  blitz::Array<double, 2> res2((int)res_lat.size(), (include_ic ? 3 + 4 : 3));
+  blitz::Array<double, 2> res2(static_cast<int>(res_lat.size()),
+                               (include_ic ? 3 + 4 : 3));
   for(int i = 0; i < res2.rows(); ++i) {
     res2(i, 0) = res_lat[i];
     res2(i, 1) = res_lon[i];

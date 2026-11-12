@@ -20,9 +20,10 @@ public:
   void print(std::ostream& Os) const override;
   boost::shared_ptr<RsmBase> clone() const override
   {
-    return boost::shared_ptr<RsmBase>(new RsmMultiSection(
-        int(nline_sec * sec.rows()), int(nsamp_sec * sec.cols()), sec.rows(),
-        sec.cols(), *sec(0, 0), border_));
+    return boost::shared_ptr<RsmBase>(
+        new RsmMultiSection(static_cast<int>(nline_sec * sec.rows()),
+                            static_cast<int>(nsamp_sec * sec.cols()),
+                            sec.rows(), sec.cols(), *sec(0, 0), border_));
   }
   ImageCoordinate image_coordinate(double X, double Y, double Z) const override
   {

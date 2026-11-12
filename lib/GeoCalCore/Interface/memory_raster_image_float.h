@@ -49,7 +49,7 @@ public:
 
   int unchecked_read(int Line, int Sample) const override
   {
-    return (int)data_(Line, Sample);
+    return static_cast<int>(data_(Line, Sample));
   }
   double unchecked_read_double(int Line, int Sample) const override
   {
@@ -62,7 +62,7 @@ public:
     range_check(Sstart, 0, number_sample() - (Number_sample - 1));
     for(int i = Lstart; i < Lstart + Number_line; ++i)
       for(int j = Sstart; j < Sstart + Number_sample; ++j, ++Res)
-        *Res = (int)data_(i, j);
+        *Res = static_cast<int>(data_(i, j));
   }
   void unchecked_write(int Line, int Sample, int Val) override
   {

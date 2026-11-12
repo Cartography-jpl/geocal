@@ -401,7 +401,7 @@ BOOST_AUTO_TEST_CASE(pos_csephb_cf_and_constructors)
   std::string dm, tm;
   pi.min_time_split(dm, tm);
   BOOST_CHECK_EQUAL(dm, "19980630");
-  BOOST_CHECK_EQUAL((int)tm.size(), 16);
+  BOOST_CHECK_EQUAL(static_cast<int>(tm.size()), 16);
   BOOST_CHECK_EQUAL(tm.substr(0, 9), "105128.32");
 }
 

@@ -35,7 +35,7 @@ public:
     add_object(Cam);
   }
   ~IgcCollectionOrbitData() override = default;
-  int number_image() const override { return (int)tm_list.size(); }
+  int number_image() const override { return static_cast<int>(tm_list.size()); }
 
   boost::shared_ptr<ImageGroundConnection>
   image_ground_connection(int Image_index) const override;

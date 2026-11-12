@@ -76,7 +76,7 @@ public:
   }
   double unchecked_read_double(int Line, int Sample) const override
   {
-    return (double)data_(Line, Sample);
+    return static_cast<double>(data_(Line, Sample));
   }
   void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
                 int* Res) const override
@@ -93,7 +93,7 @@ public:
   }
   void unchecked_write(int Line, int Sample, double Val) override
   {
-    data_(Line, Sample) = (int)Val;
+    data_(Line, Sample) = static_cast<int>(Val);
   }
   void print(std::ostream& Os) const override;
 private:
@@ -156,12 +156,12 @@ public:
 
   int unchecked_read(int Line, int Sample) const override
   {
-    return (int)data_[Line][Sample];
+    return static_cast<int>(data_[Line][Sample]);
   }
 
   double unchecked_read_double(int Line, int Sample) const override
   {
-    return (double)data_[Line][Sample];
+    return static_cast<double>(data_[Line][Sample]);
   }
 
   //-----------------------------------------------------------------------
@@ -175,7 +175,7 @@ public:
     range_check(Sstart, 0, number_sample() - (Number_sample - 1));
     for(int i = Lstart; i < Lstart + Number_line; ++i)
       for(int j = Sstart; j < Sstart + Number_sample; ++j, ++Res)
-        *Res = (int)data_[i][j];
+        *Res = static_cast<int>(data_[i][j]);
   }
 
   //-----------------------------------------------------------------------
@@ -184,11 +184,11 @@ public:
 
   void unchecked_write(int Line, int Sample, int Val) override
   {
-    data_[Line][Sample] = (T)Val;
+    data_[Line][Sample] = static_cast<T>(Val);
   }
   void unchecked_write(int Line, int Sample, double Val) override
   {
-    data_[Line][Sample] = (T)Val;
+    data_[Line][Sample] = static_cast<T>(Val);
   }
 
   //-----------------------------------------------------------------------

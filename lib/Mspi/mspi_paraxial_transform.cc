@@ -33,7 +33,7 @@ MspiParaxialTransform::MspiParaxialTransform(const std::string& File_name)
   Range ra = Range::all();
   MspiConfigFile config(File_name);
   std::vector<int> row_numbers = config.value<std::vector<int>>("row_numbers");
-  if((int)row_numbers.size() != config.value<int>("number_band")) {
+  if(static_cast<int>(row_numbers.size()) != config.value<int>("number_band")) {
     Exception e;
     e << "The number of values in 'paraxial_row_numbers' doesn't match\n"
       << "the value of 'number_band' in the file '" << File_name;
@@ -48,9 +48,9 @@ MspiParaxialTransform::MspiParaxialTransform(const std::string& File_name)
     throw e;
   }
 
-  for(int i = 0; i < (int)row_numbers.size(); ++i)
+  for(int i = 0; i < static_cast<int>(row_numbers.size()); ++i)
     row_to_index[row_numbers[i]] = i;
-  a_.resize((int)row_numbers.size(), number_a_parameter);
+  a_.resize(static_cast<int>(row_numbers.size()), number_a_parameter);
   b_.resize(a_.shape());
   c_.resize(a_.rows(), number_c_parameter);
   d_.resize(c_.shape());

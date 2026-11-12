@@ -144,7 +144,8 @@ BOOST_AUTO_TEST_CASE(forstner_feature_detector)
   ForstnerFeatureDetector fd;
   GdalRasterImage img(fname);
   std::vector<InterestPoint> res = fd.interest_point_detect(img);
-  BOOST_CHECK_EQUAL(res.size(), (std::vector<InterestPoint>::size_type)184);
+  BOOST_CHECK_EQUAL(res.size(),
+                    static_cast<std::vector<InterestPoint>::size_type>(184));
   // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
   InterestPoint& ip_max = *std::max_element(res.begin(), res.end());
   // NOLINTEND(modernize-use-ranges)
@@ -170,7 +171,8 @@ BOOST_AUTO_TEST_CASE(serialization_fd)
   std::string fname = test_data_dir() + "cib_sample.img";
   GdalRasterImage img(fname);
   std::vector<InterestPoint> res = fdr->interest_point_detect(img);
-  BOOST_CHECK_EQUAL(res.size(), (std::vector<InterestPoint>::size_type)184);
+  BOOST_CHECK_EQUAL(res.size(),
+                    static_cast<std::vector<InterestPoint>::size_type>(184));
   // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
   InterestPoint& ip_max = *std::max_element(res.begin(), res.end());
   // NOLINTEND(modernize-use-ranges)

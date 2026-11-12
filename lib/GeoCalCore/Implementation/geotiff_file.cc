@@ -365,7 +365,7 @@ template<> std::string GeotiffFile::get_key(geokey_t K) const
 
 void GeotiffFile::set_tiftag(tiftag_t K, int V)
 {
-  int status = TIFFSetField(tif, (ttag_t)K, V);
+  int status = TIFFSetField(tif, static_cast<ttag_t>(K), V);
   if(status != 1)
     throw Exception("Error setting tiff field");
 }
@@ -376,7 +376,7 @@ void GeotiffFile::set_tiftag(tiftag_t K, int V)
 
 void GeotiffFile::set_tiftag(tiftag_t K, const blitz::Array<double, 1>& V)
 {
-  int status = TIFFSetField(tif, (ttag_t)K, V.rows(), &V(0));
+  int status = TIFFSetField(tif, static_cast<ttag_t>(K), V.rows(), &V(0));
   if(status != 1)
     throw Exception("Error setting tiff field");
 }

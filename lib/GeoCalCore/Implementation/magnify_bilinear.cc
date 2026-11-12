@@ -56,10 +56,12 @@ double BilinearIntepolate::ln, BilinearIntepolate::smp;
 
 void MagnifyBilinear::calc(int Lstart, int Sstart) const
 {
-  int data_lstart = (int)floor(Lstart / magfactor);
-  int data_sstart = (int)floor(Sstart / magfactor);
-  int nl = (int)ceil((Lstart + data.rows()) / magfactor) - data_lstart + 1;
-  int ns = (int)ceil((Sstart + data.cols()) / magfactor) - data_sstart + 1;
+  int data_lstart = static_cast<int>(floor(Lstart / magfactor));
+  int data_sstart = static_cast<int>(floor(Sstart / magfactor));
+  int nl = static_cast<int>(ceil((Lstart + data.rows()) / magfactor)) -
+           data_lstart + 1;
+  int ns = static_cast<int>(ceil((Sstart + data.cols()) / magfactor)) -
+           data_sstart + 1;
   if((data_lstart + nl) < raw_data->number_line())
     nl += 1;
   if((data_sstart + ns) < raw_data->number_sample())

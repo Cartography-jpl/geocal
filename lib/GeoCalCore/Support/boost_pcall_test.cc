@@ -16,7 +16,7 @@ BOOST_AUTO_TEST_CASE(round_trip)
   // size, to make sure we handle all the data.
   std::string in;
   for(int i = 0; i < 1000000; ++i)
-    in += (char)(i % 256);
+    in += static_cast<char>(i % 256);
   std::string out;
   boost_pcall_run("cat", &in, &out);
   BOOST_CHECK(in == out);

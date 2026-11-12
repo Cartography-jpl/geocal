@@ -128,7 +128,7 @@ BOOST_AUTO_TEST_CASE(no_match)
   for(int i = 0; i < 256; ++i)
     for(int j = 0; j < 256; ++j) {
       state = state * 1103515245u + 12345u;
-      noise.write(i, j, (int)((state >> 16) % 256));
+      noise.write(i, j, static_cast<int>((state >> 16) % 256));
     }
   m.match_mask(ref, NoImageMask(), noise, NoImageMask(),
                ImageCoordinate(128, 128), ImageCoordinate(128, 128), res, lsig,

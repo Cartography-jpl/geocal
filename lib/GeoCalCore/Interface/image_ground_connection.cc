@@ -178,9 +178,11 @@ void ImageGroundConnection::compare_igc(
   Calc_sample.resize(Number_line_spacing, Number_sample_spacing);
   Distance_true_vs_calc.resize(Number_line_spacing, Number_sample_spacing);
   for(int i = 0; i < Number_line_spacing; ++i) {
-    int ln = (int)floor(number_line() / double(Number_line_spacing) * i);
+    int ln = static_cast<int>(
+        floor(number_line() / static_cast<double>(Number_line_spacing) * i));
     for(int j = 0; j < Number_sample_spacing; ++j) {
-      int smp = (int)floor(number_sample() / double(Number_sample_spacing) * j);
+      int smp = static_cast<int>(floor(
+          number_sample() / static_cast<double>(Number_sample_spacing) * j));
       True_line(i, j) = ln;
       True_sample(i, j) = smp;
       Distance_true_vs_calc(i, j) = std::numeric_limits<double>::quiet_NaN();

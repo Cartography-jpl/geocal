@@ -117,15 +117,17 @@ BOOST_AUTO_TEST_CASE(vicar_file)
   std::vector<int> nl_expect;
   nl_expect.push_back(10);
   BOOST_CHECK(f.label<std::vector<int>>("NL") == nl_expect);
-  BOOST_CHECK_CLOSE((double)f.label<float>("BINC"), 1.0, 1e-4);
-  BOOST_CHECK_CLOSE((double)f.label<std::vector<float>>("BINC").front(), 1.0,
-                    1e-4);
+  BOOST_CHECK_CLOSE(static_cast<double>(f.label<float>("BINC")), 1.0, 1e-4);
+  BOOST_CHECK_CLOSE(
+      static_cast<double>(f.label<std::vector<float>>("BINC").front()), 1.0,
+      1e-4);
   BOOST_CHECK_EQUAL(f.label<std::string>("USER"), "pkim");
   BOOST_CHECK_EQUAL(f.label<std::vector<std::string>>("USER").front(), "pkim");
   BOOST_CHECK(f2.label<std::vector<int>>("NL") == nl_expect);
-  BOOST_CHECK_CLOSE((double)f2.label<float>("BINC"), 1.0, 1e-4);
-  BOOST_CHECK_CLOSE((double)f2.label<std::vector<float>>("BINC").front(), 1.0,
-                    1e-4);
+  BOOST_CHECK_CLOSE(static_cast<double>(f2.label<float>("BINC")), 1.0, 1e-4);
+  BOOST_CHECK_CLOSE(
+      static_cast<double>(f2.label<std::vector<float>>("BINC").front()), 1.0,
+      1e-4);
   BOOST_CHECK_EQUAL(f2.label<std::string>("USER"), "pkim");
   BOOST_CHECK_EQUAL(f2.label<std::vector<std::string>>("USER").front(), "pkim");
   BOOST_CHECK(VicarFile::is_vicar_file(fname));
@@ -433,10 +435,10 @@ BOOST_AUTO_TEST_CASE(compression_and_errors)
   }
   // Bad compression type
   BOOST_CHECK_THROW(VicarFile("test_out/vicar_comp_bad.img", 6, 7, "HALF",
-                              (VicarFile::compression)7),
+                              static_cast<VicarFile::compression>(7)),
                     Exception);
   BOOST_CHECK_THROW(VicarFile("test_out/vicar_comp_bad.img", 6, 7, 2, "HALF",
-                              "BSQ", (VicarFile::compression)7),
+                              "BSQ", static_cast<VicarFile::compression>(7)),
                     Exception);
   // BIP is not supported
   BOOST_CHECK_THROW(VicarFile("test_out/vicar_bip.img", 4, 5, 3, "HALF", "BIP"),
@@ -464,9 +466,9 @@ BOOST_AUTO_TEST_CASE(ibis_file_create)
   BOOST_CHECK_EQUAL(f.column_data_type(3), IbisFile::VICAR_FLOAT);
   BOOST_CHECK_EQUAL(f.column_data_type(4), IbisFile::VICAR_DOUBLE);
   f.column<VicarByte>(0).data[0] = '\1';
-  f.column<VicarHalf>(1).data[2] = (VicarHalf)2;
-  f.column<VicarFull>(2).data[4] = (VicarFull)3;
-  f.column<VicarFloat>(3).data[6] = (VicarFloat)4.0;
+  f.column<VicarHalf>(1).data[2] = static_cast<VicarHalf>(2);
+  f.column<VicarFull>(2).data[4] = static_cast<VicarFull>(3);
+  f.column<VicarFloat>(3).data[6] = static_cast<VicarFloat>(4.0);
   f.column<VicarDouble>(4).data[8] = 5.0;
   f.flush();
   IbisFile f2("test_out/ibis.img");
@@ -478,9 +480,10 @@ BOOST_AUTO_TEST_CASE(ibis_file_create)
   BOOST_CHECK_EQUAL(f2.column_data_type(3), IbisFile::VICAR_FLOAT);
   BOOST_CHECK_EQUAL(f2.column_data_type(4), IbisFile::VICAR_DOUBLE);
   BOOST_CHECK_EQUAL(f2.column<VicarByte>(0).data[0], '\1');
-  BOOST_CHECK_EQUAL(f2.column<VicarHalf>(1).data[2], (VicarHalf)2);
-  BOOST_CHECK_EQUAL(f2.column<VicarFull>(2).data[4], (VicarFull)3);
-  BOOST_CHECK_CLOSE(f.column<VicarFloat>(3).data[6], (VicarFloat)4.0, 1e-4);
+  BOOST_CHECK_EQUAL(f2.column<VicarHalf>(1).data[2], static_cast<VicarHalf>(2));
+  BOOST_CHECK_EQUAL(f2.column<VicarFull>(2).data[4], static_cast<VicarFull>(3));
+  BOOST_CHECK_CLOSE(f.column<VicarFloat>(3).data[6],
+                    static_cast<VicarFloat>(4.0), 1e-4);
   BOOST_CHECK_CLOSE(f.column<VicarDouble>(4).data[8], 5.0, 1e-4);
 }
 

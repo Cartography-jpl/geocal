@@ -22,8 +22,8 @@ public:
                       std::ios::binary);
     std::ifstream nw((test_data_dir() + "matcher_test_newimage.bin").c_str(),
                      std::ios::binary);
-    ref.read((char*)ref_d.data(), std::streamsize{64} * 64);
-    nw.read((char*)new_d.data(), std::streamsize{64} * 64);
+    ref.read(static_cast<char*>(ref_d.data()), std::streamsize{64} * 64);
+    nw.read(static_cast<char*>(new_d.data()), std::streamsize{64} * 64);
     for(int i = 0; i < ref_img.number_line(); ++i)
       for(int j = 0; j < ref_img.number_sample(); ++j) {
         ref_img.write(i, j, ref_d[i][j]);

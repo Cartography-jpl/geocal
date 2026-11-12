@@ -35,14 +35,14 @@ void PhaseCorrelationMatcher::load(Archive& ar,
   fftw_free(afftout);
   fftw_free(bfftin);
   fftw_free(bfftout);
-  afftin = (std::complex<double>*)fftw_malloc(sizeof(std::complex<double>) *
-                                              search * search);
-  afftout = (std::complex<double>*)fftw_malloc(sizeof(std::complex<double>) *
-                                               search * search);
-  bfftin = (std::complex<double>*)fftw_malloc(sizeof(std::complex<double>) *
-                                              search * search);
-  bfftout = (std::complex<double>*)fftw_malloc(sizeof(std::complex<double>) *
-                                               search * search);
+  afftin = static_cast<std::complex<double>*>(
+      fftw_malloc(sizeof(std::complex<double>) * search * search));
+  afftout = static_cast<std::complex<double>*>(
+      fftw_malloc(sizeof(std::complex<double>) * search * search));
+  bfftin = static_cast<std::complex<double>*>(
+      fftw_malloc(sizeof(std::complex<double>) * search * search));
+  bfftout = static_cast<std::complex<double>*>(
+      fftw_malloc(sizeof(std::complex<double>) * search * search));
 #endif
 }
 
@@ -67,14 +67,14 @@ PhaseCorrelationMatcher::PhaseCorrelationMatcher(int Template_size,
   if(Template_size % 2 != 0 || Search_size % 2 != 0)
     throw Exception("Template and search size need to be even");
 #ifdef HAVE_FFTW
-  afftin = (std::complex<double>*)fftw_malloc(sizeof(std::complex<double>) *
-                                              search * search);
-  afftout = (std::complex<double>*)fftw_malloc(sizeof(std::complex<double>) *
-                                               search * search);
-  bfftin = (std::complex<double>*)fftw_malloc(sizeof(std::complex<double>) *
-                                              search * search);
-  bfftout = (std::complex<double>*)fftw_malloc(sizeof(std::complex<double>) *
-                                               search * search);
+  afftin = static_cast<std::complex<double>*>(
+      fftw_malloc(sizeof(std::complex<double>) * search * search));
+  afftout = static_cast<std::complex<double>*>(
+      fftw_malloc(sizeof(std::complex<double>) * search * search));
+  bfftin = static_cast<std::complex<double>*>(
+      fftw_malloc(sizeof(std::complex<double>) * search * search));
+  bfftout = static_cast<std::complex<double>*>(
+      fftw_malloc(sizeof(std::complex<double>) * search * search));
 #else
   throw Exception("Require FFTW library to use PhaseCorrelationMatcher");
 #endif
@@ -100,10 +100,10 @@ void PhaseCorrelationMatcher::match_mask(
     int* Diagnostic_code) const
 {
   Success = false; // We'll change this once we succeed.
-  int ref_line = int(Ref_loc.line) - template_size() / 2;
-  int ref_sample = int(Ref_loc.sample) - template_size() / 2;
-  int new_line = int(New_guess.line) - search_size() / 2;
-  int new_sample = int(New_guess.sample) - search_size() / 2;
+  int ref_line = static_cast<int>(Ref_loc.line) - template_size() / 2;
+  int ref_sample = static_cast<int>(Ref_loc.sample) - template_size() / 2;
+  int new_line = static_cast<int>(New_guess.line) - search_size() / 2;
+  int new_sample = static_cast<int>(New_guess.sample) - search_size() / 2;
 
   //-----------------------------------------------------------------------
   /// Check if we have enough data in the images, if not we indicate
@@ -289,7 +289,7 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
 
   /* normalized for varying footprints by three lines below */
 
-  double ttemp = log10((double)srchdim) / log10(2.0);
+  double ttemp = log10(static_cast<double>(srchdim)) / log10(2.0);
   ttemp = ttemp * ttemp;
   vmax = tvmax * 10.0 / (srchdim * ttemp * ttemp);
   *vloff = jxmax - quadmark;
@@ -468,7 +468,7 @@ void PhaseCorrelationMatcher::lsqfit(double* a, double* r, int m, int n,
       sig = 0.;
       for(i = il; i <= iu; i++)
         sig = sig + a[i - 1] * a[i - 1];
-      sig = sqrt((double)sig);
+      sig = sqrt(sig);
       if(sig < tol) {
         *ierror = k - 1;
         goto done;
@@ -588,8 +588,8 @@ double PhaseCorrelationMatcher::getzvl(const std::vector<double>& a, int n,
                                        int nr) const
 {
   // Not sure if coord is ImageCoordinate or VicarImageCoordinate
-  int iline = (int)(coord.line - .5);
-  int isamp = (int)(coord.sample - .5);
+  int iline = static_cast<int>(coord.line - .5);
+  int isamp = static_cast<int>(coord.sample - .5);
   int ill = iline - nw / 2;
   int jsl = isamp - nw / 2;
   double flu = coord.line - iline - .5;
@@ -631,8 +631,8 @@ double PhaseCorrelationMatcher::getzvl(const blitz::Array<double, 2>& a,
                                        int nr) const
 {
   // Not sure if coord is ImageCoordinate or VicarImageCoordinate
-  int iline = (int)(coord.line - .5);
-  int isamp = (int)(coord.sample - .5);
+  int iline = static_cast<int>(coord.line - .5);
+  int isamp = static_cast<int>(coord.sample - .5);
   int ill = iline - nw / 2;
   int jsl = isamp - nw / 2;
   double flu = coord.line - iline - .5;

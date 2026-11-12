@@ -250,7 +250,7 @@ BOOST_AUTO_TEST_CASE(list_accessors)
   BOOST_CHECK_EQUAL(orb->quaternion_orbit_data_size(), 2);
   std::vector<boost::shared_ptr<QuaternionOrbitData>> v =
       orb->quaternion_orbit_data();
-  BOOST_REQUIRE_EQUAL((int)v.size(), 2);
+  BOOST_REQUIRE_EQUAL(static_cast<int>(v.size()), 2);
   // Sorted by time, even though we passed them in reverse order
   BOOST_CHECK(v[0] == od1);
   BOOST_CHECK(v[1] == od2);
@@ -259,7 +259,7 @@ BOOST_AUTO_TEST_CASE(list_accessors)
   BOOST_CHECK_THROW(orb->quaternion_orbit_data_i(2), Exception);
   BOOST_CHECK_THROW(orb->quaternion_orbit_data_i(-1), Exception);
   std::vector<boost::shared_ptr<Time>> tv = orb->quaternion_orbit_data_time();
-  BOOST_REQUIRE_EQUAL((int)tv.size(), 2);
+  BOOST_REQUIRE_EQUAL(static_cast<int>(tv.size()), 2);
   BOOST_CHECK_SMALL(*tv[0] - Time::time_pgs(100.0), 1e-8);
   BOOST_CHECK_SMALL(*tv[1] - Time::time_pgs(102.0), 1e-8);
   std::ostringstream os;

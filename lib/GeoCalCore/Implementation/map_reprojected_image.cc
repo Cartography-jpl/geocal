@@ -21,8 +21,8 @@ MapReprojectedImage::MapReprojectedImage(
           Img_in->number_line() / 2 + 1, Img_in->number_sample() / 2 + 1));
   ImageCoordinate ic1 = coordinate(*gc1);
   ImageCoordinate ic2 = coordinate(*gc2);
-  int line_avg = (int)round(1.0 / fabs(ic1.line - ic2.line));
-  int samp_avg = (int)round(1.0 / fabs(ic1.sample - ic2.sample));
+  int line_avg = static_cast<int>(round(1.0 / fabs(ic1.line - ic2.line)));
+  int samp_avg = static_cast<int>(round(1.0 / fabs(ic1.sample - ic2.sample)));
   if(line_avg < 1)
     line_avg = 1;
   if(samp_avg < 1)

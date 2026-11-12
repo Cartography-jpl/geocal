@@ -55,8 +55,8 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
                                  nintegration_step, 2, 3);
   // Much of the time, cf_look_vector_arr is called repeatedly with
   // the same number of subpixels. We fill this in if we don't match.
-  if(nsubpixel_line != (int)sc_look_vector_cache.shape()[1] ||
-     nsubpixel_sample != (int)sc_look_vector_cache.shape()[2]) {
+  if(nsubpixel_line != static_cast<int>(sc_look_vector_cache.shape()[1]) ||
+     nsubpixel_sample != static_cast<int>(sc_look_vector_cache.shape()[2])) {
     sc_look_vector_cache.resize(
         boost::extents[nline_framelet][ipi_->camera()->number_sample(
             ipi_->band())][nsubpixel_line][nsubpixel_sample]);
@@ -64,10 +64,12 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
     double fsamp_space = 1.0 / nsubpixel_sample;
     double fline_start = fline_space / 2.0 - 0.5;
     double fsamp_start = fsamp_space / 2.0 - 0.5;
-    for(int i = 0; i < (int)sc_look_vector_cache.shape()[0]; ++i)
-      for(int j = 0; j < (int)sc_look_vector_cache.shape()[1]; ++j)
-        for(int i2 = 0; i2 < (int)sc_look_vector_cache.shape()[2]; ++i2)
-          for(int j2 = 0; j2 < (int)sc_look_vector_cache.shape()[3]; ++j2) {
+    for(int i = 0; i < static_cast<int>(sc_look_vector_cache.shape()[0]); ++i)
+      for(int j = 0; j < static_cast<int>(sc_look_vector_cache.shape()[1]); ++j)
+        for(int i2 = 0; i2 < static_cast<int>(sc_look_vector_cache.shape()[2]);
+            ++i2)
+          for(int j2 = 0;
+              j2 < static_cast<int>(sc_look_vector_cache.shape()[3]); ++j2) {
             FrameCoordinate fc(i + fline_start + i2 * fline_space,
                                j + fsamp_start + j2 * fsamp_space);
             sc_look_vector_cache[i][j][i2][j2] =

@@ -75,7 +75,7 @@ void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)
     // Count how many orbits already overlap this existing orbit's max_time
     int max_time_overlap_count = 0;
     for(size_t i = 0; i < orb_list_.size(); ++i) {
-      if((int)i == idx)
+      if(static_cast<int>(i) == idx)
         continue;
       // Does orbit i overlap orbit[idx]'s max_time?
       if(orb_list_[i]->min_time() >= orb_list_[idx]->min_time() &&
@@ -99,7 +99,7 @@ void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)
     // Count how many orbits already overlap this existing orbit's min_time
     int min_time_overlap_count = 0;
     for(size_t i = 0; i < orb_list_.size(); ++i) {
-      if((int)i == idx)
+      if(static_cast<int>(i) == idx)
         continue;
       // Does orbit i overlap orbit[idx]'s min_time?
       if(orb_list_[i]->min_time() < orb_list_[idx]->min_time() &&

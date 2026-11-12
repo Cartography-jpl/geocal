@@ -53,12 +53,16 @@ MagnifyReplicate::MagnifyReplicate(const boost::shared_ptr<RasterImage>& Data,
 
 void MagnifyReplicate::calc(int Lstart, int Sstart) const
 {
-  int data_lstart = (int)floor(Lstart / (double)magfactor_);
-  int data_sstart = (int)floor(Sstart / (double)magfactor_);
+  int data_lstart =
+      static_cast<int>(floor(Lstart / static_cast<double>(magfactor_)));
+  int data_sstart =
+      static_cast<int>(floor(Sstart / static_cast<double>(magfactor_)));
   int res_lstart = Lstart - data_lstart * magfactor_;
   int res_sstart = Sstart - data_sstart * magfactor_;
-  int nl = (int)ceil((data.rows() + res_lstart) / (double)magfactor_);
-  int ns = (int)ceil((data.cols() + res_sstart) / (double)magfactor_);
+  int nl = static_cast<int>(
+      ceil((data.rows() + res_lstart) / static_cast<double>(magfactor_)));
+  int ns = static_cast<int>(
+      ceil((data.cols() + res_sstart) / static_cast<double>(magfactor_)));
   Array<double, 2> d = raw_data->read_double(data_lstart, data_sstart, nl, ns);
   Array<double, 2> res(d.rows() * magfactor_, d.cols() * magfactor_);
   for(int i = 0; i < magfactor_; ++i) {

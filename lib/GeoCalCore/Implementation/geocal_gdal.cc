@@ -339,13 +339,13 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
     opt3.push_back(const_cast<char*>(opt3_str.back().c_str()));
   }
   opt3.push_back(nullptr);
-  boost::shared_ptr<GDALDataset> data_set((GDALDataset*)GDALOpenEx(
+  boost::shared_ptr<GDALDataset> data_set(static_cast<GDALDataset*>(GDALOpenEx(
       Fname.c_str(), (Update ? GA_Update : GA_ReadOnly),
       // An empty (but non-null) list of allowed drivers means no driver is
       // allowed, so pass null for an empty list.
       (opt1.size() > 1 ? opt1.data() : nullptr),
       (opt2.size() > 1 ? opt2.data() : nullptr),
-      (opt3.size() > 1 ? opt3.data() : nullptr)));
+      (opt3.size() > 1 ? opt3.data() : nullptr))));
   if(!data_set.get())
     throw Exception("Trouble opening file " + Fname);
   return data_set;
@@ -360,7 +360,7 @@ GDALDataType GeoCal::gdal_band_type(const std::string& Fname, int Band_id)
 {
   GdalRegister::gdal_register();
   boost::scoped_ptr<GDALDataset> data_set(
-      (GDALDataset*)GDALOpen(Fname.c_str(), GA_ReadOnly));
+      static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set.get()) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get band type failed";
@@ -379,7 +379,7 @@ std::string GeoCal::gdal_driver_name(const std::string& Fname)
 {
   GdalRegister::gdal_register();
   boost::scoped_ptr<GDALDataset> data_set(
-      (GDALDataset*)GDALOpen(Fname.c_str(), GA_ReadOnly));
+      static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set.get()) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get driver type failed";
@@ -398,7 +398,7 @@ bool GeoCal::gdal_has_map_info(const std::string& Fname)
 {
   GdalRegister::gdal_register();
   boost::scoped_ptr<GDALDataset> data_set(
-      (GDALDataset*)GDALOpen(Fname.c_str(), GA_ReadOnly));
+      static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set.get()) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get map info failed";
@@ -468,7 +468,8 @@ GeoCal::gdal_create_dataset(const std::string& Fname,
                             const std::string& Options)
 {
   GdalRegister::gdal_register();
-  GDALDriver* driver = (GDALDriver*)GDALGetDriverByName(Driver_name.c_str());
+  GDALDriver* driver =
+      static_cast<GDALDriver*>(GDALGetDriverByName(Driver_name.c_str()));
   if(!driver)
     throw Exception("Can't find GDAL driver " + Driver_name);
   std::vector<std::string> opt_str;
@@ -527,7 +528,8 @@ GeoCal::gdal_create_copy(const std::string& Fname,
                          const std::string& Options, bool Log_progress)
 {
   GdalRegister::gdal_register();
-  GDALDriver* driver = (GDALDriver*)GDALGetDriverByName(Driver_name.c_str());
+  GDALDriver* driver =
+      static_cast<GDALDriver*>(GDALGetDriverByName(Driver_name.c_str()));
   if(!driver)
     throw Exception("Can't find GDAL driver " + Driver_name);
   std::vector<std::string> opt_str;
@@ -612,7 +614,7 @@ Rpc GeoCal::gdal_rpc(const std::string& Fname)
 {
   GdalRegister::gdal_register();
   boost::scoped_ptr<GDALDataset> data_set(
-      (GDALDataset*)GDALOpen(Fname.c_str(), GA_ReadOnly));
+      static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set.get()) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get RPC failed";

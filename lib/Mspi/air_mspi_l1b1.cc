@@ -96,7 +96,7 @@ AirMspiL1b1File::AirMspiL1b1File(
 int AirMspiL1b1File::row_index_to_row_number(int Row_index) const
 {
   fill_in_row_number();
-  range_check(Row_index, 0, (int)row_number_.size());
+  range_check(Row_index, 0, static_cast<int>(row_number_.size()));
   return row_number_[Row_index];
 }
 
@@ -114,7 +114,7 @@ int AirMspiL1b1File::row_number_to_row_index(int Row_number) const
     e << Row_number;
     throw e;
   }
-  return (int)(f - row_number_.begin());
+  return static_cast<int>(f - row_number_.begin());
 }
 
 void AirMspiL1b1File::fill_in_row_number() const

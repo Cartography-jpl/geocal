@@ -13,7 +13,7 @@ public:
                                   double Time_space = 40.8e-3)
     : min_t(Min_time), tspace(Time_space)
   {
-    max_l = (int)round((Max_time - Min_time) / tspace);
+    max_l = static_cast<int>(round((Max_time - Min_time) / tspace));
   }
   ~RollingShutterConstantTimeTable() override = default;
   ImageCoordinate image_coordinate(Time T,
@@ -43,7 +43,8 @@ public:
   void time(const ImageCoordinate& Ic, Time& T,
             FrameCoordinate& F) const override
   {
-    range_check(Ic.line, (double)min_line(), (double)max_line() + 1.0);
+    range_check(Ic.line, static_cast<double>(min_line()),
+                static_cast<double>(max_line()) + 1.0);
     T = min_time() + Ic.line * tspace;
     F = FrameCoordinate(Ic.line, Ic.sample);
   }
@@ -51,7 +52,8 @@ public:
                             TimeWithDerivative& T,
                             FrameCoordinateWithDerivative& F) const override
   {
-    range_check(Ic.line.value(), (double)min_line(), (double)max_line() + 1.0);
+    range_check(Ic.line.value(), static_cast<double>(min_line()),
+                static_cast<double>(max_line()) + 1.0);
     T = TimeWithDerivative(min_time()) + Ic.line * tspace;
     F = FrameCoordinateWithDerivative(Ic.line, Ic.sample);
   }

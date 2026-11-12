@@ -160,7 +160,7 @@ BOOST_AUTO_TEST_CASE(parameters)
   pexp = 10, 30, -5, 15, 2, 4;
   BOOST_CHECK_MATRIX_CLOSE_TOL(opw.parameter(), pexp, 1e-10);
   std::vector<std::string> nm = opw.parameter_name();
-  BOOST_REQUIRE_EQUAL((int)nm.size(), 6);
+  BOOST_REQUIRE_EQUAL(static_cast<int>(nm.size()), 6);
   BOOST_CHECK_EQUAL(nm[0], "E correction");
   BOOST_CHECK_EQUAL(nm[1], "E correction");
   BOOST_CHECK_EQUAL(nm[2], "N correction");

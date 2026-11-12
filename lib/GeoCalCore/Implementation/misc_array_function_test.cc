@@ -82,7 +82,7 @@ namespace {
 double ref_median(std::vector<double> v)
 {
   std::ranges::sort(v);
-  int n = (int)v.size();
+  int n = static_cast<int>(v.size());
   return n % 2 == 1 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
 }
 
@@ -242,8 +242,8 @@ BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_test)
   BOOST_REQUIRE_EQUAL(res.cols(), 5);
   for(int i = 0; i < res.rows(); i += 7) {
     // Each row is (line, sample, x, y, z) with line and sample the pixel
-    BOOST_CHECK_EQUAL((int)res(i, 0), i / 6);
-    BOOST_CHECK_EQUAL((int)res(i, 1), i % 6);
+    BOOST_CHECK_EQUAL(static_cast<int>(res(i, 0)), i / 6);
+    BOOST_CHECK_EQUAL(static_cast<int>(res(i, 1)), i % 6);
     Geodetic g(*igc->ground_coordinate(ImageCoordinate(res(i, 0), res(i, 1))));
     // The resolution passed to the ray caster is huge (to force one subpixel)
     // and is also used as the accuracy of the surface intersection, so the

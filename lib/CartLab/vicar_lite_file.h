@@ -362,12 +362,12 @@ template<> inline int VicarLiteFile::to_int<int32_t, true>(const char* c) const
 
 template<> inline int VicarLiteFile::to_int<float, false>(const char* c) const
 {
-  return (int)*reinterpret_cast<const float*>(c);
+  return static_cast<int>(*reinterpret_cast<const float*>(c));
 }
 
 template<> inline int VicarLiteFile::to_int<double, false>(const char* c) const
 {
-  return (int)*reinterpret_cast<const double*>(c);
+  return static_cast<int>(*reinterpret_cast<const double*>(c));
 }
 
 template<>

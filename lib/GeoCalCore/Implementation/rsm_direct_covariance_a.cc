@@ -265,7 +265,7 @@ const std::vector<std::string>& RsmDirectCovarianceA::full_parameter_name()
 
 void RsmDirectCovarianceA::activate_image_correction()
 {
-  int ind = (int)num_parameter();
+  int ind = num_parameter();
   for(int i = 0; i < 20; ++i)
     if(parm_index(i) < 1)
       parm_index(i) = ++ind;
@@ -279,7 +279,7 @@ void RsmDirectCovarianceA::activate_image_correction()
 
 void RsmDirectCovarianceA::activate_ground_rotation()
 {
-  int ind = (int)num_parameter();
+  int ind = num_parameter();
   for(int i = 20; i < 27; ++i)
     if(parm_index(i) < 1)
       parm_index(i) = ++ind;
@@ -293,7 +293,7 @@ void RsmDirectCovarianceA::activate_ground_rotation()
 
 void RsmDirectCovarianceA::activate_ground_correction()
 {
-  int ind = (int)num_parameter();
+  int ind = num_parameter();
   for(int i = 20; i < 23; ++i)
     if(parm_index(i) < 1)
       parm_index(i) = ++ind;

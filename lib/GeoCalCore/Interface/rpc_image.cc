@@ -26,7 +26,8 @@ RpcImage::RpcImage(const boost::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
     line_avg_fact_ = Avg_fact;
     sample_avg_fact_ = Avg_fact;
   } else {
-    line_avg_fact_ = (int)round(Mi.resolution_meter() / R.resolution_meter(*D));
+    line_avg_fact_ =
+        static_cast<int>(round(Mi.resolution_meter() / R.resolution_meter(*D)));
     sample_avg_fact_ = line_avg_fact_;
   }
 
@@ -119,7 +120,7 @@ void RpcImage::read_ptr(int Lstart, int Sstart, int Number_line,
       double s = ic_img(1, i, j) / sample_avg_fact_;
       if(l > 0 && l < img_avg_->number_line() - 1 && s > 0 &&
          s < img_avg_->number_sample() - 1)
-        *Res = (int)img_avg_->interpolate(l, s);
+        *Res = static_cast<int>(img_avg_->interpolate(l, s));
       else
         *Res = 0;
     }
@@ -152,10 +153,12 @@ void RpcImage::set_ref_img(const RasterImage& Ref_img,
       Ref_img.coordinate(*New_img.ground_coordinate(ImageCoordinate(0, 0)));
   ImageCoordinate ref_lrc = Ref_img.coordinate(*New_img.ground_coordinate(
       ImageCoordinate(New_img.number_line(), New_img.number_sample())));
-  int sl = std::max((int)floor(ref_ulc.line), 0);
-  int ss = std::max((int)floor(ref_ulc.sample), 0);
-  int el = std::min((int)ceil(ref_lrc.line), Ref_img.number_line());
-  int es = std::min((int)ceil(ref_lrc.sample), Ref_img.number_sample());
+  int sl = std::max(static_cast<int>(floor(ref_ulc.line)), 0);
+  int ss = std::max(static_cast<int>(floor(ref_ulc.sample)), 0);
+  int el =
+      std::min(static_cast<int>(ceil(ref_lrc.line)), Ref_img.number_line());
+  int es =
+      std::min(static_cast<int>(ceil(ref_lrc.sample)), Ref_img.number_sample());
   ref_img.reset(new MemoryRasterImage(
       SubRasterImage(const_pointer(Ref_img), sl, ss, el - sl, es - ss)));
 }
@@ -175,8 +178,9 @@ void RpcImage::interest_point(const FeatureDetector& Fd, const GroundMask& M,
                               int Feature_grid_space)
 {
   ip_grid = Fd.interest_point_grid(
-      *ref_img, M, (int)ceil(ref_img->number_line() / Feature_grid_space),
-      (int)ceil(ref_img->number_sample() / Feature_grid_space));
+      *ref_img, M,
+      static_cast<int>(ceil(ref_img->number_line() / Feature_grid_space)),
+      static_cast<int>(ceil(ref_img->number_sample() / Feature_grid_space)));
 }
 
 //-----------------------------------------------------------------------
@@ -347,17 +351,20 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
       ImageCoordinate icref(
           Ref_img.coordinate(*reference_image_ground_point()[i]));
       ImageCoordinate icnew(Ref_img.coordinate(*new_image_ground_point()[i]));
-      int cindex = (int)floor(distance_new_and_reference()[i] / 2.0) + 1;
+      int cindex =
+          static_cast<int>(floor(distance_new_and_reference()[i] / 2.0)) + 1;
       if(cindex > 10)
         cindex = 10;
       distimg.image_point(*new_image_ground_point()[i], cindex);
-      cindex = (int)floor((icnew.line - icref.line + 10) / 4.0) + 1;
+      cindex =
+          static_cast<int>(floor((icnew.line - icref.line + 10) / 4.0)) + 1;
       if(cindex > 10)
         cindex = 10;
       if(cindex < 0)
         cindex = 0;
       lineimg.image_point(*new_image_ground_point()[i], cindex);
-      cindex = (int)floor((icnew.sample - icref.sample + 10) / 4.0) + 1;
+      cindex =
+          static_cast<int>(floor((icnew.sample - icref.sample + 10) / 4.0)) + 1;
       if(cindex > 10)
         cindex = 10;
       if(cindex < 0)
@@ -410,7 +417,8 @@ double RpcImage::fit_coarse(const RasterImage& Ref_img,
 {
   double ref_img_res = std::min(Ref_img.grid_center_line_resolution(),
                                 Ref_img.grid_center_sample_resolution());
-  int average_factor = (int)ceil(Max_diff / (ref_img_res * Match_search));
+  int average_factor =
+      static_cast<int>(ceil(Max_diff / (ref_img_res * Match_search)));
   if(average_factor < 2)
     average_factor = 2; // No point in doing a coarse fit at
   // full resolution.
@@ -423,7 +431,7 @@ double RpcImage::fit_coarse(const RasterImage& Ref_img,
   // Scale feature grid space to the size we are working with, but
   // don't let it get smaller than 10.
   const int min_fgs = 10;
-  int fgs = (int)(Feature_grid_space / average_factor);
+  int fgs = (Feature_grid_space / average_factor);
   if(fgs < min_fgs)
     fgs = min_fgs;
 
@@ -432,10 +440,10 @@ double RpcImage::fit_coarse(const RasterImage& Ref_img,
   // need large number of points like we do for the fine_fit.
 
   const int max_point = 100;
-  int npoint = (int)(ceil(ref_img_avg.number_line() / fgs) *
-                     ceil(ref_img_avg.number_sample() / fgs));
+  int npoint = static_cast<int>(ceil(ref_img_avg.number_line() / fgs) *
+                                ceil(ref_img_avg.number_sample() / fgs));
   if(npoint > max_point)
-    fgs = (int)floor(fgs * sqrt(npoint / max_point));
+    fgs = static_cast<int>(floor(fgs * sqrt(npoint / max_point)));
 
   set_ref_img(ref_img_avg, new_img);
   interest_point(Fd, M, fgs);
@@ -476,7 +484,7 @@ double RpcImage::fit_fine(const ImageMatcher& Im, double Blunder_threshold,
   std::cerr << "Removed " << blunder().size() << " blunders\n";
   std::vector<double> dist_no_blunder;
   double dist_ave = 0;
-  for(int i = 0; i < (int)dist.size(); ++i)
+  for(int i = 0; i < static_cast<int>(dist.size()); ++i)
     if(!blunder().contains(i)) {
       dist_no_blunder.push_back(dist[i]);
       dist_ave += dist[i];
@@ -569,9 +577,10 @@ MapInfo RpcImage::map_info_bounding() const
   sample_min = floor(sample_min) - 0.5;
   line_max = ceil(line_max) + 0.5;
   sample_max = ceil(sample_max) + 0.5;
-  return map_info().subset((int)floor(sample_min), (int)floor(line_min),
-                           (int)(ceil(sample_max) - floor(sample_min)),
-                           (int)(ceil(line_max) - floor(line_min)));
+  return map_info().subset(
+      static_cast<int>(floor(sample_min)), static_cast<int>(floor(line_min)),
+      static_cast<int>(ceil(sample_max) - floor(sample_min)),
+      static_cast<int>(ceil(line_max) - floor(line_min)));
 }
 
 //-----------------------------------------------------------------------

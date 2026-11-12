@@ -120,12 +120,15 @@ public:
 
   boost::shared_ptr<QuaternionOrbitData> quaternion_orbit_data_i(int I) const
   {
-    range_check(I, 0, (int)orbit_data_map.size());
+    range_check(I, 0, static_cast<int>(orbit_data_map.size()));
     auto i = std::next(orbit_data_map.begin(), I);
     check_lazy_evaluation(i);
     return i->second;
   }
-  int quaternion_orbit_data_size() const { return (int)orbit_data_map.size(); }
+  int quaternion_orbit_data_size() const
+  {
+    return static_cast<int>(orbit_data_map.size());
+  }
 
   // Specialization of sc_look_vector, which turns out to be a bottle
   // neck in the Ipi code

@@ -84,7 +84,7 @@ public:
   /// Number of images covered by the tie point.
   //-----------------------------------------------------------------------
 
-  int number_image() const { return (int)ic_.size(); }
+  int number_image() const { return static_cast<int>(ic_.size()); }
 
   //-----------------------------------------------------------------------
   // Number of image coordinate that we have values for.

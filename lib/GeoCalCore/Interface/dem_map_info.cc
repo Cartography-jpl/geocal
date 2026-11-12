@@ -144,8 +144,8 @@ void DemMapInfo::slope_and_aspect_nearest_neighbor(const GroundCoordinate& Gc,
 {
   double x, y;
   map_info_.coordinate(Gc, x, y);
-  int xi = (int)round(x);
-  int yi = (int)round(y);
+  int xi = static_cast<int>(round(x));
+  int yi = static_cast<int>(round(y));
   double dz_dx, dz_dy;
   gradient(yi, xi, dz_dx, dz_dy);
   Slope_deg = atan(hypot(dz_dx, dz_dy)) * Constant::rad_to_deg;
@@ -171,8 +171,8 @@ void DemMapInfo::slope_and_aspect(const GroundCoordinate& Gc, double& Slope_deg,
 {
   double x, y;
   map_info_.coordinate(Gc, x, y);
-  int xi = (int)x;
-  int yi = (int)y;
+  int xi = static_cast<int>(x);
+  int yi = static_cast<int>(y);
   double dz_dx1, dz_dy1, dz_dx2, dz_dy2, dz_dx3, dz_dy3, dz_dx4, dz_dy4;
   gradient(yi, xi, dz_dx1, dz_dy1);
   gradient(yi, xi + 1, dz_dx2, dz_dy2);
@@ -228,8 +228,8 @@ double DemMapInfo::height_datum(const GroundCoordinate& Gp) const
 {
   double x, y;
   map_info_.coordinate(Gp, x, y);
-  int xi = (int)floor(x);
-  int yi = (int)floor(y);
+  int xi = static_cast<int>(floor(x));
+  int yi = static_cast<int>(floor(y));
   if(xi < 0 || xi + 1 >= map_info_.number_x_pixel() || yi < 0 ||
      yi + 1 >= map_info_.number_y_pixel()) {
     if(outside_dem_is_error_) {
@@ -255,8 +255,8 @@ double DemMapInfo::height_datum(const Geodetic& Gp) const
 {
   double x, y;
   map_info_.coordinate(Gp, x, y);
-  int xi = (int)floor(x);
-  int yi = (int)floor(y);
+  int xi = static_cast<int>(floor(x));
+  int yi = static_cast<int>(floor(y));
   if(xi < 0 || xi + 1 >= map_info_.number_x_pixel() || yi < 0 ||
      yi + 1 >= map_info_.number_y_pixel()) {
     if(outside_dem_is_error_) {

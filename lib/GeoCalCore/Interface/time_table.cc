@@ -98,7 +98,7 @@ ConstantSpacingTimeTable::ConstantSpacingTimeTable(Time Time_min_line,
     range_min_check(Time_max_line, Time_min_line);
   else
     range_min_check(Time_min_line, Time_max_line);
-  max_l = (int)round((Time_max_line - Time_min_line) / tspace);
+  max_l = static_cast<int>(round((Time_max_line - Time_min_line) / tspace));
 }
 
 //-----------------------------------------------------------------------
@@ -136,8 +136,8 @@ void ConstantSpacingTimeTable::time(const ImageCoordinate& Ic, Time& T,
                                     FrameCoordinate& F) const
 {
   // We add a border of 1 line to handle edge cases.
-  range_check_inclusive(Ic.line, (double)min_line() - 1.0,
-                        (double)max_line() + 1.0);
+  range_check_inclusive(Ic.line, static_cast<double>(min_line()) - 1.0,
+                        static_cast<double>(max_line()) + 1.0);
   T = t_min_line + Ic.line * tspace;
   F = FrameCoordinate(0, Ic.sample);
 }
@@ -151,8 +151,8 @@ void ConstantSpacingTimeTable::time_with_derivative(
     const ImageCoordinateWithDerivative& Ic, TimeWithDerivative& T,
     FrameCoordinateWithDerivative& F) const
 {
-  range_check_inclusive(Ic.line.value(), (double)min_line() - 1.0,
-                        (double)max_line() + 1.0);
+  range_check_inclusive(Ic.line.value(), static_cast<double>(min_line()) - 1.0,
+                        static_cast<double>(max_line()) + 1.0);
   T = TimeWithDerivative(t_min_line) + Ic.line * tspace;
   F = FrameCoordinateWithDerivative(0, Ic.sample);
 }
@@ -189,9 +189,9 @@ ConstantSpacingFrameletTimeTable::ConstantSpacingFrameletTimeTable(
     range_min_check(Time_max_line, Time_min_line);
   else
     range_min_check(Time_min_line, Time_max_line);
-  max_l =
-      ((int)round((Time_max_line - Time_min_line) / tspace)) * framelet_size_ -
-      1;
+  max_l = (static_cast<int>(round((Time_max_line - Time_min_line) / tspace))) *
+              framelet_size_ -
+          1;
 }
 
 //-----------------------------------------------------------------------
@@ -229,8 +229,9 @@ void ConstantSpacingFrameletTimeTable::time(const ImageCoordinate& Ic, Time& T,
                                             FrameCoordinate& F) const
 {
   // We add a border of 1 line to handle edge cases.
-  range_check_inclusive(Ic.line, (double)min_line() - framelet_size_,
-                        (double)max_line() + framelet_size_);
+  range_check_inclusive(Ic.line,
+                        static_cast<double>(min_line()) - framelet_size_,
+                        static_cast<double>(max_line()) + framelet_size_);
   // Plus 0.5 to handle border, so -0.02 goes with time for line 0,
   // not for line -14.
   T = t_min_line + floor((Ic.line + 0.5) / framelet_size_) * tspace;
@@ -248,8 +249,9 @@ void ConstantSpacingFrameletTimeTable::time_with_derivative(
     const ImageCoordinateWithDerivative& Ic, TimeWithDerivative& T,
     FrameCoordinateWithDerivative& F) const
 {
-  range_check_inclusive(Ic.line.value(), (double)min_line() - framelet_size_,
-                        (double)max_line() + framelet_size_);
+  range_check_inclusive(Ic.line.value(),
+                        static_cast<double>(min_line()) - framelet_size_,
+                        static_cast<double>(max_line()) + framelet_size_);
   T = TimeWithDerivative(t_min_line) +
       floor((Ic.line.value() + 0.5) / framelet_size_) * tspace;
   F = FrameCoordinateWithDerivative(
@@ -289,7 +291,7 @@ MeasuredTimeTable::MeasuredTimeTable(const std::vector<Time>& Time_list,
                                      int Min_line)
   : min_line_(Min_line), tlist(Time_list)
 {
-  for(int i = 0; i < (int)tlist.size() - 1; ++i) {
+  for(int i = 0; i < static_cast<int>(tlist.size()) - 1; ++i) {
     if(tlist[i + 1] <= tlist[i])
       throw Exception("Time_list needs to be strictly ordered");
   }
@@ -310,8 +312,8 @@ MeasuredTimeTable::image_coordinate(Time T, const FrameCoordinate& F) const
 {
   range_check_inclusive(T, min_time(), max_time());
   // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
-  int i =
-      (int)(std::lower_bound(tlist.begin(), tlist.end(), T) - tlist.begin());
+  int i = static_cast<int>(std::lower_bound(tlist.begin(), tlist.end(), T) -
+                           tlist.begin());
   // NOLINTEND(modernize-use-ranges)
   double line;
   if(i == 0)
@@ -334,8 +336,8 @@ MeasuredTimeTable::image_coordinate_with_derivative(
 {
   range_check_inclusive(T.value(), min_time(), max_time());
   // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
-  int i = (int)(std::lower_bound(tlist.begin(), tlist.end(), T.value()) -
-                tlist.begin());
+  int i = static_cast<int>(
+      std::lower_bound(tlist.begin(), tlist.end(), T.value()) - tlist.begin());
   // NOLINTEND(modernize-use-ranges)
   AutoDerivative<double> line;
   if(i == 0)
@@ -354,12 +356,12 @@ MeasuredTimeTable::image_coordinate_with_derivative(
 void MeasuredTimeTable::time(const ImageCoordinate& Ic, Time& T,
                              FrameCoordinate& F) const
 {
-  range_check_inclusive(Ic.line, (double)min_line() - 1.0,
-                        (double)max_line() + 1.0);
-  int i = (int)floor(Ic.line);
+  range_check_inclusive(Ic.line, static_cast<double>(min_line()) - 1.0,
+                        static_cast<double>(max_line()) + 1.0);
+  int i = static_cast<int>(floor(Ic.line));
   // At the last line (max_line() + 1) use the last interval, so we don't
   // index past the end of tlist.
-  if(i - (min_line_ - 1) + 1 >= (int)tlist.size())
+  if(i - (min_line_ - 1) + 1 >= static_cast<int>(tlist.size()))
     --i;
   int j = i - (min_line_ - 1);
   T = tlist[j] + (tlist[j + 1] - tlist[j]) * (Ic.line - i);
@@ -375,10 +377,10 @@ void MeasuredTimeTable::time_with_derivative(
     const ImageCoordinateWithDerivative& Ic, TimeWithDerivative& T,
     FrameCoordinateWithDerivative& F) const
 {
-  range_check_inclusive(Ic.line.value(), (double)min_line() - 1.0,
-                        (double)max_line() + 1.0);
-  int i = (int)floor(Ic.line.value());
-  if(i - (min_line_ - 1) + 1 >= (int)tlist.size())
+  range_check_inclusive(Ic.line.value(), static_cast<double>(min_line()) - 1.0,
+                        static_cast<double>(max_line()) + 1.0);
+  int i = static_cast<int>(floor(Ic.line.value()));
+  if(i - (min_line_ - 1) + 1 >= static_cast<int>(tlist.size()))
     --i;
   int j = i - (min_line_ - 1);
   T = TimeWithDerivative(tlist[j]) + (tlist[j + 1] - tlist[j]) * (Ic.line - i);

@@ -653,3 +653,7 @@ replaced it long ago.
     last node, so range checks accepted points just outside the grid; and
     `RsmGrid.fit` ignored the z spacing `set_z_range` asked for. Grids
     fitted with `set_z_range` change.
+  - `RsmGrid` wrote and read the sample grid values of the RSMGGA TRE with
+    the number of fractional *row* digits. A TRE with different row and
+    column digit counts, from or for other software, was misread; GeoCal's
+    default (the same count for both) was unaffected.

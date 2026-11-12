@@ -368,6 +368,17 @@ BOOST_AUTO_TEST_CASE(tre_details)
   BOOST_CHECK_THROW(RsmGrid::read_tre_string(t.substr(0, t.size() - 7)),
                     Exception);
   BOOST_CHECK_THROW(RsmGrid::read_tre_string(t + "xx"), Exception);
+  // Line and sample have their own number of fractional digits (the sample
+  // values used to be scaled with the line's count, on write and read).
+  r.total_number_row_digit(6);
+  r.total_number_col_digit(8);
+  r.number_fractional_row_digit(1);
+  r.number_fractional_col_digit(3);
+  boost::shared_ptr<RsmGrid> r4 = RsmGrid::read_tre_string(r.tre_string());
+  BOOST_CHECK_EQUAL(r4->number_fractional_col_digit(), 3);
+  BOOST_CHECK_SMALL(r4->sample_grid()(7, 8, 2) - r.sample_grid()(7, 8, 2),
+                    1e-3);
+  BOOST_CHECK_SMALL(r4->line_grid()(7, 8, 2) - r.line_grid()(7, 8, 2), 0.1);
   // Too large for a TRE
   RsmGrid big(100, 100, 20);
   BOOST_CHECK_THROW(big.tre_string(), Exception);

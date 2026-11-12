@@ -1246,6 +1246,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * #31 `RasterAveraged`/`RasterSubSample` RPC offsets, `RasterSubSample` MapInfo (behavior change)
   * #32 `MagnifyBilinear` centered (`magnify_bilinear.{h,cc}`, `resampler.cc`; behavior change, `PanSharpen`
     reference values)
+  * #33 `array_local_median` REPEAT corners (`misc_array_function.cc`)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

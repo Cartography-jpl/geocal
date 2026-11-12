@@ -64,7 +64,9 @@ inline double median_calc(std::vector<double>& d)
 /// For ARRAY_LOCAL_MEDIAN_REPEAT we repeat the first/last median
 /// value for the truncated windows. So for example with a window size
 /// of 7 the first 3 lines ((7-1)/2 = 3) are set to the same value as
-/// the fourth line.
+/// the fourth line, and the corners get the value of the first pixel
+/// with a full window. If the array is smaller than the window in a
+/// direction, that direction is left truncated.
 ///
 /// This is the sort of thing that we would normally do in python, but
 /// it turns out there is no efficient code in python that I could
@@ -116,17 +118,20 @@ GeoCal::array_local_median(const blitz::Array<double, 2>& In, int Window_nrow,
   };
   parallel_row_blocks(res.rows(), Number_task, func);
   if(Edge_handle == ARRAY_LOCAL_MEDIAN_REPEAT) {
+    // Each pixel gets the value of the nearest pixel with a full window
+    // (so the corners get the interior corner value). Read from a copy,
+    // so we don't pick up values we have already replaced. If no full
+    // window fits in a direction, we leave the truncated values there.
+    blitz::Array<double, 2> full = res.copy();
+    auto nearest = [](int I, int Hn, int N) {
+      if(N <= 2 * Hn)
+        return I;
+      return std::min(std::max(I, Hn), N - Hn - 1);
+    };
     for(int i = 0; i < res.rows(); ++i)
-      for(int j = 0; j < res.cols(); ++j) {
-        if(i - hnr < 0)
-          res(i, j) = res(hnr, j);
-        if(i + hnr >= res.rows())
-          res(i, j) = res(res.rows() - hnr - 1, j);
-        if(j - hnc < 0)
-          res(i, j) = res(i, hnc);
-        if(j + hnc >= res.cols())
-          res(i, j) = res(i, res.cols() - hnc - 1);
-      }
+      for(int j = 0; j < res.cols(); ++j)
+        res(i, j) =
+            full(nearest(i, hnr, res.rows()), nearest(j, hnc, res.cols()));
   }
   return res;
 }

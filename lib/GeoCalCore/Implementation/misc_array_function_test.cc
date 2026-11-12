@@ -181,13 +181,11 @@ BOOST_AUTO_TEST_CASE(local_median_repeat)
   }
 }
 
-// ARRAY_LOCAL_MEDIAN_REPEAT is documented to give the border the value of the
-// first window that fits entirely in the array. The border is processed in
-// place in row-major order, so the left corner pixels pick up an unrepeated
-// (truncated window) value from the same row instead of the interior one.
-// Left as an expected failure, reported as a bug.
-BOOST_AUTO_TEST_CASE(local_median_repeat_corners,
-                     *boost::unit_test::expected_failures(2))
+// ARRAY_LOCAL_MEDIAN_REPEAT gives the border the value of the nearest window
+// that fits entirely in the array, including the corners (the border used to
+// be processed in place, so the left corners picked up a truncated window
+// value).
+BOOST_AUTO_TEST_CASE(local_median_repeat_corners)
 {
   blitz::Array<double, 2> d(12, 14);
   for(int i = 0; i < d.rows(); ++i)
@@ -203,6 +201,22 @@ BOOST_AUTO_TEST_CASE(local_median_repeat_corners,
   BOOST_CHECK_SMALL(r(0, nc - 1) - e(hnr, nc - hnc - 1), 1e-10);
   BOOST_CHECK_SMALL(r(nr - 1, 0) - e(nr - hnr - 1, hnc), 1e-10);
   BOOST_CHECK_SMALL(r(nr - 1, nc - 1) - e(nr - hnr - 1, nc - hnc - 1), 1e-10);
+  // Every pixel
+  for(int i = 0; i < nr; ++i)
+    for(int j = 0; j < nc; ++j)
+      BOOST_CHECK_SMALL(r(i, j) - e(std::min(std::max(i, hnr), nr - hnr - 1),
+                                    std::min(std::max(j, hnc), nc - hnc - 1)),
+                        1e-10);
+  // Array narrower than the window: that direction stays truncated
+  blitz::Array<double, 2> d2 = d(blitz::Range::all(), blitz::Range(0, 3));
+  blitz::Array<double, 2> r2 = array_local_median(d2, 2 * hnr + 1, 2 * hnc + 1,
+                                                  ARRAY_LOCAL_MEDIAN_REPEAT);
+  blitz::Array<double, 2> e2 =
+      ref_local_median(d2, 2 * hnr + 1, 2 * hnc + 1, false);
+  for(int i = 0; i < nr; ++i)
+    for(int j = 0; j < 4; ++j)
+      BOOST_CHECK_SMALL(
+          r2(i, j) - e2(std::min(std::max(i, hnr), nr - hnr - 1), j), 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(failure_paths)

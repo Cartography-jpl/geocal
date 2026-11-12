@@ -699,3 +699,8 @@ replaced it long ago.
     which also removes the static stencil variables that made it unsafe to
     use from several threads. Behavior change: `PanSharpen` output moves
     (the multispectral data now lines up with the pan band) (triage #32).
+  - `array_local_median` with `ARRAY_LOCAL_MEDIAN_REPEAT`: the corner pixels
+    now get the value of the nearest full window (the left corners kept a
+    truncated window value). An array smaller than the window in a direction
+    is left truncated in that direction (it read out of bounds) (triage
+    #33).

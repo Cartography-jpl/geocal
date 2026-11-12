@@ -304,13 +304,11 @@ BOOST_AUTO_TEST_CASE(jacobians)
 }
 
 // The derivative of the sample with respect to the pointing angles about the
-// line direction axes is about 10% different than the finite difference
-// (509 vs 457 per radian for beta). The difference is about 2% of the line
-// derivative, so it looks like the effect of the time shift on the sample
-// (e.g. through Earth rotation) is missing from the derivative. Needs
-// investigation, left as an expected failure.
-BOOST_AUTO_TEST_CASE(jacobian_sample_time_coupling,
-                     *boost::unit_test::expected_failures(2))
+// line direction axes includes the effect of the time shift on the sample
+// through the Earth's rotation. It used to be about 10% off (509 vs 457 per
+// radian for beta): the conversion between CartesianInertial and
+// CartesianFixed gave the rotation no time derivative.
+BOOST_AUTO_TEST_CASE(jacobian_sample_time_coupling)
 {
   IpiIgcSetup t;
   t.cam->fit_line_pitch(false);

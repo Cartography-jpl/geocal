@@ -4,6 +4,7 @@
 #include "geocal_time.h"
 #include "geodetic.h"
 #include "wgs84_constant.h"
+#include "geocal_autoderivative_quaternion.h"
 #include <cmath>
 
 using namespace GeoCal;
@@ -374,6 +375,53 @@ BOOST_AUTO_TEST_CASE(serialization_geocentric)
   boost::shared_ptr<GroundCoordinate> gpr =
       serialize_read_string<GroundCoordinate>(d);
   BOOST_CHECK(distance(*gp, *gpr) < 1e-2);
+}
+
+// The rotation between CartesianInertial and CartesianFixed returned with a
+// TimeWithDerivative has the time derivative (the Earth's rotation). It used
+// to be returned as a constant, in both directions.
+BOOST_AUTO_TEST_CASE(convert_position_and_velocity_rotation_derivative)
+{
+  if(!Time::toolkit_time_interface)
+    return;
+  Time t0 = Time::parse_time("2003-01-01T11:00:00Z");
+  TimeWithDerivative tw =
+      TimeWithDerivative::time_pgs(AutoDerivative<double>(t0.pgs(), 0, 1));
+  const double eps = 1e-3;
+  boost::array<double, 3> v0 = {{0, 7e3, 0}};
+  boost::array<AutoDerivative<double>, 3> vd = {{0, 7e3, 0}};
+  // CI to CF
+  Eci e(7000e3, 100e3, 50e3);
+  boost::array<AutoDerivative<double>, 3> ed = {{7000e3, 100e3, 50e3}};
+  boost::shared_ptr<CartesianFixed> cf;
+  boost::array<AutoDerivative<double>, 3> cfd, vcf;
+  boost::math::quaternion<AutoDerivative<double>> q;
+  convert_position_and_velocity(tw, e, ed, vd, cf, cfd, vcf, q);
+  boost::math::quaternion<double> qa, qb;
+  boost::shared_ptr<CartesianFixed> cfa, cfb;
+  boost::array<double, 3> va{}, vb{};
+  convert_position_and_velocity(t0, e, v0, cfa, va, qa);
+  convert_position_and_velocity(t0 + eps, e, v0, cfb, vb, qb);
+  BOOST_REQUIRE(!q.R_component_4().is_constant());
+  BOOST_CHECK_CLOSE(q.R_component_4().gradient()(0),
+                    (qb.R_component_4() - qa.R_component_4()) / eps, 1e-3);
+  // CF to CI
+  Ecr r(7000e3, 100e3, 50e3);
+  boost::shared_ptr<CartesianInertial> ci;
+  boost::array<AutoDerivative<double>, 3> cid, vci;
+  convert_position_and_velocity(tw, r, ed, vd, ci, cid, vci, q);
+  // Values at two times, from the same function with no gradient
+  boost::math::quaternion<AutoDerivative<double>> q2a, q2b;
+  convert_position_and_velocity(TimeWithDerivative(t0), r, ed, vd, ci, cid, vci,
+                                q2a);
+  convert_position_and_velocity(TimeWithDerivative(t0 + eps), r, ed, vd, ci,
+                                cid, vci, q2b);
+  qa = value(q2a);
+  qb = value(q2b);
+  convert_position_and_velocity(tw, r, ed, vd, ci, cid, vci, q);
+  BOOST_REQUIRE(!q.R_component_4().is_constant());
+  BOOST_CHECK_CLOSE(q.R_component_4().gradient()(0),
+                    (qb.R_component_4() - qa.R_component_4()) / eps, 1e-3);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

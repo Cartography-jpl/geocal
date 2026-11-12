@@ -1233,6 +1233,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
     a local fix)
   * `Ipi::time_with_derivative` ground point derivatives and `max_frame_extend` filter (#10, #11)
   * Same as #18 (the archive fix-up on load only matters if 1.28 also gets the mask)
+  * `convert_position_and_velocity` (`TimeWithDerivative` versions) rotation time derivative (#12)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

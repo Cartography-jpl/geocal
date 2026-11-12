@@ -642,3 +642,10 @@ replaced it long ago.
   - The serialized form of `ArgusCamera` and `QuickBirdCamera` now includes
     their parameter mask (it was empty); older archives still load, with
     every parameter fitted.
+  - Derivatives with respect to time of the attitude of any orbit given in
+    inertial coordinates (`KeplerOrbit`, `HdfOrbit` with ECI data, SPICE
+    orbits, ...) were missing the Earth's rotation, because the rotation
+    between `CartesianInertial` and `CartesianFixed` was given no time
+    derivative. Jacobians that go through a time shift change, e.g.
+    `IpiImageGroundConnection.image_coordinate_jac_parm` for camera
+    rotations was 10% off.

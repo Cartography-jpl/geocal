@@ -24,12 +24,21 @@ RasterSubSample::RasterSubSample(const boost::shared_ptr<RasterImage>& Data,
 {
   range_min_check(Number_line_per_pixel, 1);
   range_min_check(Number_sample_per_pixel, 1);
-  if(Data->has_map_info())
-    map_info_.reset(new MapInfo(Data->map_info().scale(Number_sample_per_pixel,
-                                                       Number_line_per_pixel)));
+  // Pixel k is the high resolution pixel k * Number_x_per_pixel (not
+  // the center of the block, as for RasterAveraged).
+  if(Data->has_map_info()) {
+    const MapInfo& mi = Data->map_info();
+    map_info_.reset(new MapInfo(
+        mi.subset(-(Number_sample_per_pixel - 1) / 2.0,
+                  -(Number_line_per_pixel - 1) / 2.0, mi.number_x_pixel(),
+                  mi.number_y_pixel())
+            .scale(Number_sample_per_pixel, Number_line_per_pixel)));
+  }
   if(Data->has_rpc()) {
     rpc_.reset(new Rpc(Data->rpc()));
+    rpc_->line_offset /= Number_line_per_pixel;
     rpc_->line_scale /= Number_line_per_pixel;
+    rpc_->sample_offset /= Number_sample_per_pixel;
     rpc_->sample_scale /= Number_sample_per_pixel;
   }
   // Just leave RSM off, we don't have a way to reduce size

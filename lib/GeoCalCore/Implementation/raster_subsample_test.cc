@@ -2,6 +2,9 @@
 #include <sstream>
 #include "raster_subsample.h"
 #include "memory_raster_image.h"
+#include "vicar_lite_file.h"
+#include "rpc.h"
+#include "geodetic.h"
 
 using namespace GeoCal;
 
@@ -46,10 +49,22 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
   RasterSubSample ra(data, 2, 3);
   BOOST_CHECK_EQUAL(ra.map_info().number_x_pixel(), 3);
   BOOST_CHECK_EQUAL(ra.map_info().number_y_pixel(), 5);
-  BOOST_CHECK_CLOSE(ra.map_info().ulc_x(), ulc_x, 1e-4);
-  BOOST_CHECK_CLOSE(ra.map_info().ulc_y(), ulc_y, 1e-4);
-  BOOST_CHECK_CLOSE(ra.map_info().lrc_x(), ulc_x + 3 * x_pixel_res * 3, 1e-4);
-  BOOST_CHECK_CLOSE(ra.map_info().lrc_y(), ulc_y + 5 * y_pixel_res * 2, 1e-4);
+  // Pixel (i, j) is the high resolution pixel (2 i, 3 j), so the map info
+  // is shifted by a pixel in x and half a pixel in y from the averaged one.
+  BOOST_CHECK_CLOSE(ra.map_info().ulc_x(), ulc_x - x_pixel_res, 1e-4);
+  BOOST_CHECK_CLOSE(ra.map_info().ulc_y(), ulc_y - 0.5 * y_pixel_res, 1e-4);
+  BOOST_CHECK_CLOSE(ra.map_info().lrc_x(),
+                    ulc_x - x_pixel_res + 3 * x_pixel_res * 3, 1e-4);
+  BOOST_CHECK_CLOSE(ra.map_info().lrc_y(),
+                    ulc_y - 0.5 * y_pixel_res + 5 * y_pixel_res * 2, 1e-4);
+  for(int i = 0; i < 5; ++i)
+    for(int j = 0; j < 3; ++j) {
+      double x, y, xhr, yhr;
+      ra.map_info().index_to_coordinate(j, i, x, y);
+      mi.index_to_coordinate(3 * j, 2 * i, xhr, yhr);
+      BOOST_CHECK_CLOSE(x, xhr, 1e-8);
+      BOOST_CHECK_CLOSE(y, yhr, 1e-8);
+    }
   BOOST_CHECK_EQUAL(ra.number_line(), 5);
   BOOST_CHECK_EQUAL(ra.number_sample(), 3);
   BOOST_CHECK_EQUAL(ra.high_resolution_image().number_line(), 11);
@@ -59,6 +74,20 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
   BOOST_CHECK_EQUAL(ra(1, 2), (*data)(1 * 2, 2 * 3));
   boost::multi_array<int, 2> rarr = ra.read_array(1, 1, 1, 2);
   BOOST_CHECK_EQUAL(rarr[0][1], (*data)(1 * 2, 2 * 3));
+}
+
+BOOST_AUTO_TEST_CASE(rpc_subsample_coordinate)
+{
+  boost::shared_ptr<RasterImage> img(
+      new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
+  RasterSubSample ra(img, 2, 3);
+  const Rpc& r = img->rpc();
+  Geodetic g(r.latitude_offset + 0.3 * r.latitude_scale,
+             r.longitude_offset - 0.2 * r.longitude_scale, r.height_offset);
+  ImageCoordinate ic = r.image_coordinate(g);
+  ImageCoordinate ica = ra.rpc().image_coordinate(g);
+  BOOST_CHECK_SMALL(ica.line - ic.line / 2, 1e-3);
+  BOOST_CHECK_SMALL(ica.sample - ic.sample / 3, 1e-3);
 }
 
 BOOST_AUTO_TEST_CASE(read_write_and_failures)

@@ -681,3 +681,9 @@ replaced it long ago.
     `only_accept_finest_resolution`, a match at a coarse level now goes on
     to the finer levels; before, it returned a failure straight away
     whenever the start level was above 1 (triage #29, #30).
+  - `RasterAveraged` and `RasterSubSample` RPCs now give the reduced image's
+    coordinates; only the line and sample scales were divided, not the
+    offsets (about 1700 lines off for a typical image). `RasterSubSample`'s
+    `MapInfo` is now shifted to match its data (pixel k is the high
+    resolution pixel k n, not the center of the n by n block). Behavior
+    change (triage #31).

@@ -182,11 +182,9 @@ BOOST_AUTO_TEST_CASE(multiband_ignore_zero_and_failure)
   BOOST_CHECK(os.str().contains("RasterAverageMultiBand"));
 }
 
-// The averaged image keeps an RPC. The constructor only divides the line and
-// sample scale, not the offsets, so the RPC doesn't give the averaged image
-// coordinate (an offset point maps to offset + (L - offset) / n rather than
-// (L + 0.5) / n - 0.5). Left as an expected failure, reported as a bug. The
-// scale part is checked in rpc_scale.
+// The averaged image keeps an RPC, with the line and sample scaled so pixel
+// k is centered on the high resolution (k + 0.5) * n - 0.5 (see
+// rpc_averaged_coordinate).
 BOOST_AUTO_TEST_CASE(rpc_scale)
 {
   boost::shared_ptr<RasterImage> img(
@@ -197,8 +195,7 @@ BOOST_AUTO_TEST_CASE(rpc_scale)
   BOOST_CHECK_CLOSE(ra.rpc().sample_scale, img->rpc().sample_scale / 3, 1e-8);
 }
 
-BOOST_AUTO_TEST_CASE(rpc_averaged_coordinate,
-                     *boost::unit_test::expected_failures(2))
+BOOST_AUTO_TEST_CASE(rpc_averaged_coordinate)
 {
   boost::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));

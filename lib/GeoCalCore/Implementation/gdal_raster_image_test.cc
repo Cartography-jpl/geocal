@@ -823,18 +823,28 @@ BOOST_AUTO_TEST_CASE(save_variants)
                     Exception);
 }
 
-// Known limitation / bug: a block read (read, read_double, copy) goes to
-// the file and doesn't see tiles that have been written but not flushed,
-// while a single pixel read does. Expected to fail until TiledFile::read_ptr
-// is made coherent with its cache.
-BOOST_AUTO_TEST_CASE(block_read_after_unflushed_write,
-                     *boost::unit_test::expected_failures(1))
+// A block read (read, read_double, copy) sees tiles that have been written
+// but not flushed, and a block write is seen by single pixel reads of tiles
+// already in the cache (and isn't overwritten when they are flushed).
+BOOST_AUTO_TEST_CASE(block_read_after_unflushed_write)
 {
   GdalRasterImage img("test_out/gdal_coherence.tif", "GTiff", 12, 16, 1,
                       GdalRasterImage::Byte);
   img.write(3, 4, 99);
   BOOST_CHECK_EQUAL(img(3, 4), 99);
   BOOST_CHECK_EQUAL(img.read(0, 0, 12, 16)(3, 4), 99);
+  // Pixel write (cached, not flushed), then a block write over it and its
+  // neighbor
+  img.write(5, 6, 10);
+  blitz::Array<int, 2> blk(2, 3);
+  blk = 20;
+  img.write(5, 5, blk);
+  BOOST_CHECK_EQUAL(img(5, 6), 20);
+  BOOST_CHECK_EQUAL(img(5, 5), 20);
+  BOOST_CHECK_EQUAL(img(3, 4), 99);
+  img.flush();
+  BOOST_CHECK_EQUAL(img.read(5, 5, 2, 3)(0, 1), 20);
+  BOOST_CHECK_EQUAL(img.read(3, 4, 1, 1)(0, 0), 99);
 }
 
 BOOST_FIXTURE_TEST_CASE(print_and_serialize_files, RpcFixture)

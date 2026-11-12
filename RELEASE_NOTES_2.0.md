@@ -713,3 +713,9 @@ replaced it long ago.
     tie points (`min_tp_for_fit`); it aborted in GSL. A model constructed
     with fewer than 3 points is the identity until there are enough, and
     `enough_tie_point_to_fit` requires 3 (triage #34, #35).
+  - `TiledFile` (`GdalRasterImage`, `VicarRasterImage` and the other tiled
+    files): block reads (`read`, `read_double`, `copy`) now see pixels
+    written but not yet flushed. Block writes now flush changed tiles first
+    and drop the cached tiles they overlap; before, single pixel reads of a
+    cached tile returned the old values, and flushing a changed tile could
+    overwrite the block just written (triage #36).

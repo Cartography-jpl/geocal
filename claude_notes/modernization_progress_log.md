@@ -1249,6 +1249,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * #33 `array_local_median` REPEAT corners (`misc_array_function.cc`)
   * #34, #35 `GeometricTiePoints::add_point` notify, `QuadraticGeometricModel` 3 point minimum, `picmtch5`
     observer
+  * #36 `TiledFile::read_ptr`/`write_ptr` cache coherence (`tiled_file.h`)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

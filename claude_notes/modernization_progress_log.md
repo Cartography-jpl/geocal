@@ -1,0 +1,1228 @@
+# GeoCal modernization: progress log
+
+**What this is:** the record of the finished steps of `cpp_modernization_and_library_plan.md` ("the plan"): what
+was done, when, the measurements, what each step found and why some things were left as they are. The plan
+itself keeps only what each step is for, a one-line status, and what is left.
+
+**How to use it:**
+* When a step of the plan is finished (or partly), add a dated entry here under its phase and step number, and
+  update the one-line status in the plan and its "Current state and open items" block.
+* Entries are a record: don't rewrite old ones. If one turns out to be wrong, add a dated correction.
+* Machine paths: `CLAUDE.md` "Machine-Specific Notes". Phase T's record is in `test_expansion_plan.md` and
+  `test_expansion_notes.md`.
+
+**Contents:** the text of the plan's Phase 0 and Phase 1 sections as they stood on 2026-11-12 (commit
+`bf16da84`), moved here unchanged when the plan was split. They mix the original instructions for each step
+with the "Done" notes added as the work went, so "the plan below", "as planned below" and similar phrases in
+them refer to text in this file. Section references (§3.2, §8.3, ...) are to the plan. Phase 0 steps 1, 2, 3,
+3a, 3b, 4 and 5 were never given a "Done" note in that text; their commits are all dated 2026-11-10 ("Phase 0
+step 1: README says which branch serves which systems", "Phase 0 step 3a: require C++23", "Phase 0 steps 3
+and 3b: minimums (gcc 14) and canary (gcc 16) environments", "Phase 0 steps 4 and 5: sanitizer and debug check
+options, golden archives"), and the plan's condensed Phase 0 has their status.
+
+---
+
+## Phase 0: Baseline and safety net (as of 2026-11-12)
+1. **Create the maintenance branch:** `master` → `maintain_1.28`. It stays
+   C++17, keeps the current dependencies, and gets bug fixes only; any
+   feature it needs is implemented on 2.0 first and backported. Document in
+   the README which branch serves which systems. **The step 9 bug fixes are
+   backported to it** (decided 2026-11-07, §10), so it must exist by the first
+   backport at the latest. Each backport is a re-port by hand, not a
+   cherry-pick: `lib/` was reformatted with clang-format only on `develop_2_0`
+   (for example, `blitz_array_serialize_support.cc` differs by 515 lines), and
+   `maintain_1.28` is C++17 for gcc 11.2 (no `ends_with`, no format-string
+   `Exception`). The step 9 table says what 1.28 gets for each row.
+2. Do a clean build and run all tests in the pixi env; record the baseline.
+   **First recreate the build env from the committed lock**, so the baseline
+   matches what the env files describe. On frenchpeas (2026-11-07) the build
+   env is older than `env/linux/pixi.lock`: it has conda-forge's
+   `libblitz-1.0.2-h9c3ff4c_3`, while the env files ask for the afids build
+   (`1.0.2.*`, build `*_1000`, locked as `libblitz-1.0.2-hb0f4dca_1000`).
+   * **Done on frenchpeas, 2026-11-08:** the build env was updated from the
+     committed lock with `make -C env update-env` (added that day). It has
+     the afids `libblitz-1.0.2-hb0f4dca_1000`, so the blocker below is
+     resolved. The C++ baseline still needs a clean build and test run.
+   * Recreate it with `make -C env recreate-env`, from a fresh shell. That
+     copies `env/linux/pixi.{toml,lock}` into the build directory (filling in
+     the local afids channel, `../afids-conda-package/afids-conda-channel`)
+     and runs `pixi install --frozen`. A plain `pixi install --frozen` in the
+     build directory would reuse the build directory's own, older copy of the
+     lock. **`recreate-env` deletes all of `geocal-build/build-pixi`**, the
+     configured build tree included, so then configure again
+     (`../build_pixi.sh`; the arguments are also at the top of the old
+     `config.log`).
+   * **Blocker on frenchpeas (2026-11-07):** the local afids channel has no
+     `libblitz` package, and frenchpeas's `afids-conda-package` checkout has
+     no `libblitz` recipe (its local `master` has no commits, and none of the
+     fetched remote branches has the recipe). Build the afids `libblitz` there
+     first, or `pixi install --frozen` fails. The env file's comment points to
+     `afids-conda-package/libblitz`; that recipe is presumably on rifle (not
+     checked).
+   * Then check that `BZ_THREADSAFE` is defined in the new env's
+     `blitz/gnu/bzconfig.h` (step 9), and that the build has the patched
+     headers' fewer Blitz warnings (the `check_all.sh` warning baseline of
+     step 4 is recorded after this).
+3. **Add a minimum-compiler build:** a pixi environment pinned to the 2.0
+   minimum (`gxx_linux-64 14.*`, §7.4), run regularly so features newer than
+   the minimum are caught when they are added. An occasional osx build is
+   optional (macOS is best-effort). (The skeleton's gcc 14 env needed
+   `python = "3.13.*"` pinned: a fresh solve gave a python configure couldn't
+   link against.) **Pin Boost to 1.84 too** (skeleton D19): this build is "everything
+   at its minimum" (gcc 14, Boost 1.84, python 3.13). The afids manifest has
+   Boost 1.84 while development envs move ahead, so it's the build that keeps
+   1.84 working. In the skeleton gcc 14, Boost 1.84 and python 3.13 solved
+   together (2026-11-09).
+3b. **A newest-toolchain canary** (skeleton E1, D20): one build with the
+   newest gcc, Boost, python, numpy (and later nanobind) from conda-forge,
+   unpinned, refreshed (`pixi update`) before each run. A failure there is a
+   finding to record, not a broken tree. Start from the skeleton's
+   `build-newest/pixi.toml`: conda-forge's `compilers` metapackage can't be
+   combined with gcc 16, so pin `gxx_linux-64`/`gcc_linux-64` to `16.*`.
+   Expect python 3.15, which has no `libpython`, to stop `configure` until
+   step 4a brings the fixed `ax_python_devel.m4`; geocal's SWIG targets that
+   embed python (if any) would still need a libpython. Also compile once with
+   `-std=c++26` to see what is coming (the skeleton: 0 warnings).
+3a. **Require C++23 with gcc 14 as the minimum** (decided 2026-11-07; §7.5,
+   §10; moved here from Phase 1 by the plan review). It has to come before
+   step 4a: the skeleton switched to C++20 in S1.1, before `277b657`, and that
+   commit's rules use C++20 in code compiled into `libgeocal`
+   (`Fname.ends_with(".gz")` in `serialize_function.cc`, `operator<=>` in
+   `swig_type_mapper_base.h`), while geocal is still
+   `AX_CXX_COMPILE_STDCXX([17], [ext], …)` (`config/m4/afids_common.m4`). It
+   costs nothing: strict `-std=c++23` syntax-checks all of geocal's compile
+   database (§7.3). The skeleton did the same in its decision 22, and its
+   current rules library uses C++23 library features (`<spanstream>`,
+   `std::ranges::to`, `fold_left`). Only use library features gcc 14 has: no
+   range formatting (gcc 15), no `std::mdspan` (gcc 16). SWIG parses header
+   syntax, not the `-std` flag, so the SWIG limits on headers (§4) still
+   apply until Phase 6; repeat §4's SWIG header-syntax test with SWIG 4.4.
+   * `config/m4` is a subtree shared with the other AFIDS repos
+     (`autoconf-repo`), so put the requirement in GeoCal's own macros (the
+     skeleton put `AX_CXX_COMPILE_STDCXX([23], [noext], [mandatory])` in its
+     local `skeleton_common.m4`) or coordinate a change to `afids_common.m4`.
+   * Then a full build, `make check`, `make install` and `make installcheck`,
+     including the SWIG wrappers compiled as C++23, and the Msp code (rifle).
+   * Expect libsdbx's `-Wdeprecated-enum-enum-conversion` in about 20 library
+     and test files and 9 wrappers until Phase 2 removes libsdbx.
+   * Check for the bootstrap warning `AC_PROG_AWK was expanded before it was
+     required`; the skeleton fixed it with `AC_REQUIRE([AC_PROG_AWK])` at the
+     top of its common macro.
+4. Add `eigen` to `env/pixi.toml` (not `bear`, see §2.2; use the skeleton's
+   `script/make_compile_commands.py` and `script/run_clang_tidy.sh`).
+   `clang-tools` was added on 2026-11-05 and SWIG is pinned to `4.4.*`.
+   `nanobind` and the pinned `mdspan` snapshot are added in Phase 6. Then the
+   skeleton's checking tools (its second fix plan F2, first fix plan R0),
+   adapted to geocal:
+   * **`--enable-sanitizers[=address,undefined]`** in geocal's local m4 (the
+     skeleton's is in `config/m4_local/skeleton_common.m4`): ASan and UBSan
+     flags added after `AC_ENABLE_DEBUG`, a leak suppression for the accepted
+     Boost truncated-archive leak (skeleton decision 20), and the python tests
+     preloading both runtimes. Check that the flags really appear on the
+     compile lines: the skeleton's earlier hand-configured ASan build turned
+     out not to use them. On frenchpeas, configure it in an env with conda's
+     compiler activation (skeleton `CLAUDE.md`). This replaces the
+     hand-written recipe of the old step 4b.
+   * **`-D_GLIBCXX_ASSERTIONS`** in `--enable-debug` builds (bounds checks in
+     the standard containers; no ABI change). It doesn't depend on `NDEBUG`.
+   * **A clang 22 build** with conda gcc's libstdc++ (`--gcc-install-dir`,
+     `--sysroot`, as `run_clang_tidy.sh` passes). In the skeleton it found
+     `-Wundefined-var-template` and a macro redefinition that gcc didn't
+     report.
+   * **`script/check_all.sh <build directories>`** (build, warnings, `make
+     check`, `make golden-check` once step 5 has it, `format-check`, `lint`,
+     one summary table). **It can't be zero-tolerance in geocal yet:**
+     `make lint` has 2,016 findings for the 7 existing checks (fixed in
+     Phase 1 item 5); the gcc 15 build has about 40 Blitz warnings (38
+     `-Warray-bounds`, 2 `-Wmaybe-uninitialized`, §8.2); libsdbx warns after
+     step 3a until Phase 2; and conda's `DEBUG_CXXFLAGS` include `-Wextra`, so
+     `--enable-debug` builds bring back the 1,501 `-Wunused-parameter`. So
+     record a baseline of warnings and lint findings, fail only on new ones,
+     and switch each to zero-tolerance as Phase 1 items 3–5 make geocal clean.
+     It also needs a C++-only mode (`make geocal-check`) for the
+     `--without-boost-serialization` build and Phases 5–6. Break a test on
+     purpose once and see it fail.
+   * **`script/api_snapshot.py`**: every python class and function with its
+     signature, docstring and properties. Run before and after each phase.
+   * **Moved to Phase T (2026-11-08):** coverage (T1) and the pytest
+     temporary directory (T0). The two items below are kept for their
+     detail.
+   * **Coverage** (gcovr; the system `lcov` 1.14 can't read gcc 15 data;
+     recipe in skeleton plan §4a), C++ and python, especially of what
+     Phases 4–6 convert (`swig_rules` typemaps, serialization, directors). The
+     skeleton raised its line coverage from 52% to 82% (91.7% counted with
+     gcovr's `--merge-lines`) in its phase ST, before converting anything;
+     geocal should know its number and add tests where a phase will change
+     untested code.
+   * **pytest's temporary directory is in geocal's source tree** (correction
+     2026-11-07): `python/tests/pytest.ini` has `addopts =
+     --basetemp=./pytest_tmp`, so `cd python; pytest` uses `python/pytest_tmp`
+     and installcheck uses `build-pixi/pytest_tmp`. pytest empties basetemp
+     when it starts, so two runs from the same directory break each other,
+     the bug the skeleton found. Pass `--basetemp=$(abs_builddir)/pytest_tmp`
+     from `python.am`, as the skeleton's `python-check-build` does.
+   * **CI is a local script** (decided for the skeleton and geocal,
+     2026-11-09, skeleton `local_ci.md`; replaces the JPL runner plan): copy
+     the skeleton's `script/ci_local.sh` with geocal's own "Configuration"
+     section. It clones a ref (or the staged tree) clean, runs each
+     configuration in its own build directory in parallel, keeps one log per
+     configuration and prints a pass/fail table; optionally posts a commit
+     status with `gh`. geocal's list: default (build, check, install,
+     installcheck), the minimums (step 3), the canary (step 3b, not
+     blocking), `--without-boost-serialization` (step 6), the sanitizer and
+     clang builds, style (`format-check`, `lint`), `generated` (`./bootstrap`
+     changes nothing), and `check_all.sh`'s engine-name step once Phase 1
+     item 11 has it. A clean clone also catches files missing from
+     `EXTRA_DIST` and untracked files. Data directories (`/raid`, MSP, ISIS)
+     come in through the environment; run directories go on `/home` on rifle
+     (`/ldata` is nearly full). The skeleton's script was written on
+     frenchpeas and still needs its first rifle run.
+4a. **Copy the rules and m4 files from the skeleton** (decided), after step 3a.
+   * **Done 2026-11-10 (frenchpeas).** `swig_rules/` is the skeleton's
+     `277b657` tree, except geocal's `__init__.py` (`if True:`, the mypy
+     comment) and `swig_rules.am`, which keeps geocal's stale-module removal
+     and gets the skeleton's `-Wno-cast-function-type` for the wrappers.
+     From the skeleton's current `config/m4`: `ac_enable_debug.m4` (T6.11:
+     `DEBUG_CPPFLAGS`, no `-DNDEBUG`, `-DBZ_DEBUG`), `ac_blitz.m4` (only the
+     `.pc` include directories, as `-isystem`), `ac_boost.m4`
+     (`--without-boost-serialization`). Kept geocal's `afids_common.m4`
+     (C++23 argument, `AC_PROG_AWK`) and `ax_python_devel.m4` (already the
+     skeleton's current one). Not taken: `AX_CODE_COVERAGE` in
+     `afids_common.m4` (geocal has `script/coverage.sh`). All 445 wrapper
+     files regenerated with SWIG 4.4 in a separate commit (note: `cp -a`
+     keeps the skeleton's older file times, so `touch` the copied files or
+     make regenerates almost nothing). `make -j12 check` 211/211, full
+     python suite 2150 passed. The new build warnings are only the expected
+     ones (libsdbx's 70 `-Wdeprecated-enum-enum-conversion`, one Blitz
+     `-Warray-bounds`) plus three old ones in test files.
+     *Debug build checked 2026-11-10* (`build-debug`: `--enable-debug`,
+     `-DBZ_DEBUG -Og`, no `-DNDEBUG`; the sanitizer build leaves out
+     `-DBZ_DEBUG`, so it doesn't check this): 4 suites aborted in Blitz's
+     checks, all empty or uneven `Range`s, which release builds accept.
+     Two in the library: `Rpc::image_coordinate_jac_parm` with no line or
+     no sample parameters flagged (`Range(0, -1)`), and
+     `OrbitDataImageGroundConnection::image_coordinate_jac_parm` with no
+     parameters (slicing an empty dimension); both now skip the empty
+     part (`rpc/fit_recovers_known_rpc` checks the first). Two in
+     `geocal_gsl_matrix_test.cc`: `Range(0, 3, 2)`, whose stride doesn't
+     divide the length (now `Range(0, 2, 2)`, the same elements). Then
+     212/212 in the debug build. The sanitizer build passed 211/211 too.
+   **Until Phase 6, copy from the skeleton's last SWIG state, commit
+   `277b657`** ("Step S5", suggested tag `swig-final`), not from its current
+   tree. The current `cxx_python_rules/` has no `.i` files, needs
+   `std::shared_ptr` and C++23, and uses the new names. At `277b657` the
+   directory is still `swig_rules/` with `SWIG_MAPPER_NAMESPACE`, so no renames
+   are needed.
+   * It brings the fixes from the skeleton's ST, S1, S2 and S3: array typemaps
+     that crashed on bad input, the `std::optional`/`std::array` typemaps,
+     Boost → std inside the rules, stale `weak_ptr` marks, the Boost #319
+     workaround. (Checked by the plan review. It does **not** have the
+     include guard, F1.2, or the write-side open check, R3.3; step 9 adds
+     those.)
+   * From `config/m4`: `ac_blitz.m4` (Blitz's `.pc` flags no longer go into
+     every build), `ac_enable_debug.m4` and `ac_boost.m4`
+     (`--without-boost-serialization`). **Also `ax_python_devel.m4` from the
+     skeleton's current tree** (2026-11-09, not in `277b657`): it linked
+     `-lpython3.x` in its consistency check, which fails with conda-forge's
+     python 3.15 (no libpython); now it accepts the headers alone. It is an m4
+     file, not rules code, so the newer copy is safe here.
+   * **That alone doesn't fix geocal's debug builds** (found by the plan
+     review; checked in the skeleton's build directories, not fixed there
+     yet). In an env with conda's compiler activation, which geocal's has,
+     `AC_ENABLE_DEBUG` (geocal's and `277b657`'s) replaces `CXXFLAGS`/`CFLAGS`
+     with conda's `DEBUG_*` flags but leaves `CPPFLAGS`, where the activation
+     put `-DNDEBUG -D_FORTIFY_SOURCE=2 -O2`. So debug builds keep `-DNDEBUG`
+     (it only switches off `assert()`s in library headers such as Boost's;
+     geocal calls no `assert()` itself), and, since conda's `DEBUG_CXXFLAGS`
+     have no `-DBZ_DEBUG`, they get **no Blitz bounds checking**. The skeleton
+     added the fix to its third fix plan as **T6.11** (use `$DEBUG_CPPFLAGS` or
+     strip `-DNDEBUG`; add `-DBZ_DEBUG` in both branches). The skeleton did
+     it on 2026-11-07; copy its current `ac_enable_debug.m4`. Check: a debug
+     compile line has `-DBZ_DEBUG` and no `-DNDEBUG`. The first debug build
+     with Blitz bounds checks may find out-of-bounds accesses in geocal; fix
+     them as part of this step.
+   * As of 2026-11-07, geocal's `swig_rules/` differs from `277b657` in 41
+     files and `config/m4` in 3 (geocal last synced on 2026-10-23); 18 of the
+     41 differ only in whitespace, because the skeleton's copy is
+     clang-formatted. Format geocal's copy first (or diff with `-w`), then
+     diff file by file: geocal-only settings such as `swig_rules/__init__.py`'s
+     `if True:` must survive. `277b657` is older than the skeleton's generated
+     samples (T4), so its `.sample` files are diffed by hand too.
+   * Regenerate the wrappers in a separate commit. `277b657`'s typemaps were
+     only regenerated with SWIG 4.5 in the skeleton; geocal uses 4.4, so run
+     the full python suite after regenerating.
+   * The copy's `doxygen_single.cfg` drops `DOT_MULTI_TARGETS`;
+     `config/doxygen.cfg` also sets it, and that file stays for the C++ API
+     docs.
+   * The skeleton's later fixes (its review passes) went into files that
+     already used `std::shared_ptr` and nanobind, so they can't be copied into
+     geocal while it still uses SWIG. Step 9 ports the bug fixes among them by
+     hand, and Phase 6 copies the rest.
+   * Don't use `git subtree pull` from the upstream repositories (now
+     `cxx-python-rules` and `autoconf-repo`); they are left alone.
+5. **Golden serialization tests** (use Phase T's table of one instance per
+   serializable class, T3(a)): existing `unit_test_data` archives and
+   pickles of the main classes. Real downstream archives come mainly from
+   **ECOSTRESS, where they are embedded in HDF5 files**. Extracting those
+   is deferred until the serialization-related phases (4 and 5), and must
+   be done before them. geocal has no golden archive generator or corpus yet,
+   so this step adds both, and **`make golden-check`** (write the golden
+   archives into a temporary directory and compare byte for byte; moved here
+   from step 4). Include:
+   * every Blitz element type and rank geocal serializes, including
+     `blitz::Array<Time,1>` (a `PiecewiseLinear` archive);
+   * **shelves holding python subclass objects** (SWIG directors), written
+     now with the SWIG bindings, so Phase 6 can check that nanobind reads them
+     (the skeleton's `unit_test_data/golden/director_python*.xml`);
+   * **`.db` and `.json` shelves holding C++ objects**, written with the SWIG
+     bindings. They store python pickles that name `geocal_swig.<module>`;
+     Phase 6's compatibility shim (decided 2026-11-07) has to keep them
+     loading, and these shelves are its test;
+   * a **byte-identical rewrite test**: load each golden archive, write it
+     again, compare (`golden_archive/rewrite_identical` in the skeleton). It
+     caught a planned change that would have altered archives (pruning dead
+     observers, skeleton F7.2).
+6. Add a **`--without-boost-serialization` build** to the regular builds,
+   after fixing the 12 `.cc` files that break it today (§3.2) by guarding
+   them, the skeleton's S0.6 pattern. The rest of that pattern is already
+   there or comes with step 4a: `-DSWIG_HAVE_BOOST_SERIALIZATION` is already
+   conditional (`bindings/python/python.am`), and the
+   `serialize_shared_ptr.h` guard and the `ac_boost.m4` change come with the
+   copy. It covers only the C++ library and its tests, not the python
+   extension (skeleton decision 19), so it is checked with
+   `make geocal-check`: plain `make` compiles the committed wrappers too.
+   * **Done 2026-11-10 (frenchpeas).** After step 4a, only 2 of the 12 files
+     still failed: `combine_orbit.{h,cc}` (`BOOST_CLASS_EXPORT_KEY` instead
+     of `GEOCAL_EXPORT_KEY`, and `serialize()` outside the guard) and
+     `map_info.cc` (used `boost::make_shared` without including it; the
+     serialization headers had pulled it in). The others had been fixed
+     since §3.2 was written. One test needed a skip: `rsm_nitf/basic_test`
+     passes the `Rsm` to `boost_nitf_rsm` as an archive. The rules
+     library's "not built with boost::serialization" message printed the
+     macro name `SWIG_MAPPER_NAMESPACE`; it now names the project
+     (`BOOST_PP_STRINGIZE`). The skeleton no longer has that code. Build
+     `build-noser` (`--without-boost-serialization
+     --without-documentation`): `make geocal-check` 211/211. Added to
+     `script/ci_local.sh` as the `no-serialization` configuration.
+7. **Parallel C++ tests, each test isolated in its own directory**
+   (reevaluated 2026-11-10 at the maintainer's request; was optional,
+   `parallel_test_execution_plan.md` has the October analysis).
+   * **Done 2026-11-10 (frenchpeas).** As planned below, with these
+     details:
+     * `make check` has 211 `TESTS` entries: `cxx_test/<suite>.cxxtest`
+       for the 210 suites (`lib/test_suites.am`, run by
+       `lib/run_test_suite.sh`) and `lib/check_test_suites.sh`, which fails
+       if the list is out of date. `lib/test_all.sh` is no longer in
+       `TESTS`. `script/test_suites.py write` (`make update-test-suites`)
+       times each suite once (~1 min) and writes the list longest first, so
+       the long suites start first; `--no-time` keeps the order and puts new
+       suites first. `.PRECIOUS` keeps make from deleting the stamp files.
+     * **Disabled test cases:** naming a suite in `--run_test` also runs
+       its test cases marked `disabled()` (checked:
+       `rsm_multi_section/fit_by_section_from_data` ran). So the list also
+       has `GEOCAL_TEST_DISABLED`, and the runner adds
+       `--run_test=!<suite>/<case>` for each.
+     * **Isolation is per test case only.** `GlobalFixture` changes into
+       `test_runs/<suite>/<case>/` (emptied first, kept afterwards, with an
+       empty `test_out/`), so the runner needs no per suite directory; all
+       processes run in the build directory. A `GlobalFixture` made inside a
+       test case that already has its directory (e.g.
+       `serialize_test_data_dir()`) does nothing, and so does one made
+       outside a test case. `GEOCAL_TEST_RUN_DIR` moves the top directory.
+       Only `orbit_quaternion_list_offset` doesn't use `GlobalFixture`, and
+       writes no files.
+     * **What isolation found:** four test cases read files another test
+       case wrote (`gdal_raster_image/map_info_round_trip`, `rpc_round_trip`
+       and `print_and_serialize_files`; `mspi_paraxial_transform/bad_config`).
+       They write their own now. The VICAR fixture's `argv[0]` is
+       `<srcdir>/lib/dummy`, so VICAR reads the source tree's `dummy.pdf`;
+       the build no longer copies `dummy.pdf` or makes
+       `test_out/vicar_copy.img` (unused since Phase T). The whole program
+       passes in `--random` order.
+     * **`make geocal-check`** runs the same harness (only the C++ entries),
+       or `test_all.sh` when `run_test`, `valgrind`, `gdb` or `log_test` is
+       set. `check_all.sh` and `ci_local.sh` already passed `-j` to it and to
+       `make check`.
+     * **Measured (frenchpeas):** the whole program serially 55 s;
+       `make check-TESTS` 15 s at `-j12`; `make -j12 check` 20 s, `-j6`
+       22 s (`make check` also spends ~4 s checking that `all` is up to
+       date). Process startup is about half of the 104 s CPU time, so
+       grouping small suites would cut CPU, not wall time; the long pole is
+       `rsm_multi_section` (7.6 s alone).
+     * **Sanitizer build (`build-asan`, 2026-11-10):** `make -j12 check`
+       took 24 min, with 8 suites failing. The whole program run serially
+       (the old `make check`) fails the same way, and UBSan stops it at
+       `resampler` after 50 min, so these predate step 7 (they come from
+       tests added since the morning's sanitizer run, which took 8 min).
+       **Fixed 2026-11-10** (now 211/211 in both builds):
+       * UBSan: signed overflow in the test's reference `init`
+         (`resampler_test.cc`), which subtracted the offset from missing
+         points (`INT_MIN`); the library only shifts valid points.
+       * `MemoryRasterImage(nl, ns)` and `MemoryRasterImage(MapInfo)` left
+         the pixels uninitialized, so the `GroundMaskImage` and
+         `QuickMosaic` golden archives held leftover memory (and differed
+         under ASan, whose fill is `0xbe`). They fill with 0 now; the two
+         archives were regenerated. `rpc_image/rpc_bounding` only passed
+         because that memory happened to be nonzero; it fills its input.
+       * Leaks fixed in geocal: `PhaseCorrelationMatcher::lsqfit` (every
+         match), `GdalRasterImage::map_info_from_nitf_corner` (no
+         `GDALDeinitGCPs`, and the error path), `HdfFile` variable length
+         string reads (`H5free_memory`), `array_ad_test` `move_test`.
+       * Suppressed (`script/lsan.supp`): the AFIDS VICAR GDAL plugin's
+         `VicarFile::set_metadata`, and the Boost load-error leak (skeleton
+         decision 20) for the two tests that load an archive whose file is
+         gone.
+   * **Why reopen it.** In October `make check` took ~41 s and process
+     parallelism gave 2x (22 s), not worth a script. Phase T took the tests
+     from 559 to 1,278 cases and `geocal_test_all` to ~93 s (frenchpeas),
+     and most of the new tests are single threaded. The slow builds gain
+     most: the sanitizer build's `make check` took 8 min, rifle's `-O0`
+     coverage run ~20 min, and `ci_local.sh`/`check_all.sh` run `make check`
+     in every configuration.
+   * **Measured (frenchpeas, 6 cores / 12 threads, 2026-11-10):**
+     * Half of the 93 s was kernel time in the RSM suites: `RsmFixture`
+       allocated and zero-filled a 630 MB `MemoryRasterImage` for every test
+       case, only to give an igc its size. A `ConstantRasterImage` instead
+       (commit "RsmFixture: use a ConstantRasterImage") took the serial run
+       to 47 s.
+     * OpenBLAS's threads don't help any test: `rsm_multi_section` takes
+       10.8 s with `OPENBLAS_NUM_THREADS=1` (7.5 s CPU) and 12.7 s with all
+       threads (73 s CPU, spinning). In parallel runs they oversubscribe the
+       machine, so the parallel runner sets `OPENBLAS_NUM_THREADS=1` (and
+       `OMP_NUM_THREADS=1`) unless the caller set them. The fitted RSM
+       values also depend on the BLAS thread count (last bits), which is why
+       two golden entries skip the fresh write comparison (step 5).
+     * One process per top-level Boost suite (210 suites), each in its own
+       directory, longest first: 17 s with 4 jobs, 12 s with 6, 11 s with
+       12. All suites pass alone (one needed `dummy.pdf` linked into its
+       directory). Process startup is ~0.25 s, 210 × 0.25 s ≈ 50 s CPU, about
+       4 s of wall time at 12 jobs. The long pole is `rsm_multi_section`
+       (8–11 s in parallel); splitting it would get the run below 10 s.
+   * **Use automake's harness, not a standalone script.** geocal already
+     uses it (the parallel harness is automake's default since 1.13; this
+     is 1.17), but `TESTS` has one entry, `lib/test_all.sh`, so nothing runs
+     in parallel. Giving it one entry per suite gets, for free: `make -jN
+     check` runs them in parallel; one `.log`/`.trs` per suite plus
+     `test-suite.log`; `make check TESTS=...` and `make recheck` (rerun
+     only the failures); `AM_TESTS_ENVIRONMENT` (the sanitizer options)
+     applies to each. The plan:
+     * `TESTS += $(GEOCAL_TEST_SUITES:%=cxx_test/%.cxxtest)` with
+       `TEST_EXTENSIONS = .cxxtest` and `CXXTEST_LOG_COMPILER = $(SHELL)
+       $(srcdir)/lib/run_test_suite.sh`. The `.cxxtest` files are empty
+       stamps made by a pattern rule in the build directory (the harness
+       needs a file per test); the runner takes the suite name from the
+       file name.
+     * `GEOCAL_TEST_SUITES` is a committed, generated list
+       (`lib/test_suites.am`, from `geocal_test_all --list_content`; a
+       script writes it), not computed at make time: `TESTS` has to be known
+       before `geocal_test_all` is built. A test (or the runner, with a
+       `make check` step) compares the list with `--list_content`, so a new
+       suite that isn't listed fails instead of silently not running.
+     * Small suites can share one process (several names in one entry, or
+       group by source file) if the startup cost matters; measure first.
+     * `lib/test_all.sh` and `make geocal-check` stay for running the whole
+       executable at once (debugger, valgrind, `run_test=`).
+     * The October prototype's `xargs -P` script is the fallback if the
+       harness turns out to be awkward (for example, the stamp files or the
+       generated list). It isn't expected to be.
+   * **Isolation: a C++ version of the python `isolated_dir` fixture.**
+     35 test files use about 440 `test_out/...` paths relative to the
+     current directory, so tests that run at the same time from the same
+     directory overwrite each other's files. Test data paths are absolute
+     (`abs_top_srcdir`), so changing directory is safe. Two levels:
+     * Per suite (needed for parallel runs): the runner runs each suite in
+       `test_runs/<suite>/`, with its own `test_out/` and links to the
+       build directory files tests expect in the current directory
+       (`dummy.pdf`, `test_out/vicar_copy.img`). No test code changes; this
+       is what the measurements above used.
+     * Per test case (the `isolated_dir` equivalent): `GlobalFixture`, which
+       every test suite already uses, creates
+       `test_runs/<suite>/<case>/test_out/`, changes into it for the test
+       case (`DirChange`) and changes back afterwards; the directory is
+       kept, so a failed test's files can be looked at. Test cases then
+       can't depend on files left by an earlier test case, and the order
+       doesn't matter (Boost's `--random`). Doing it in `GlobalFixture`
+       rather than in a separate fixture means no test files change; any
+       test that relies on another test's files (or on files in the build
+       directory) shows up as a failure to fix. A separate
+       `IsolatedDirFixture` that tests opt into is the fallback if that
+       turns out to be too many.
+   * Python tests are already parallel (`pytest -n 10`) and isolated
+     (`isolated_dir`).
+   * `check_all.sh` and `ci_local.sh` then run `make -jN check`.
+8. ~~Add `.git-blame-ignore-revs` for the mass-edit commits.~~ Not done
+   (maintainer, 2026-11-05: the 2.0 branch changes a lot anyway).
+9. **Fix the bugs the skeleton found that geocal has today** (§0.2, §0.4).
+   One commit each, each with the skeleton's test ported. **Write the fixes in
+   C++17** (`Exception e; e << …; throw e;`, no `ends_with`), even though
+   `develop_2_0` is C++23 by now: they are backported to `maintain_1.28`
+   (decided 2026-11-07), and the format-string `Exception` only arrives in
+   Phase 1 item 6. The skeleton's versions use both, so they are re-written,
+   not copied.
+
+   | Bug | Skeleton fix and test | geocal notes | `maintain_1.28` |
+   |---|---|---|---|
+   | Archive write errors are lost (a small archive to a full disk "succeeds"); a gzip write error hangs at 100% CPU; **a file that can't be opened** (nonexistent directory) "succeeds" too | Third fix plan T2: a sink in the Boost.Iostreams chain that throws on a short write and records the error (Boost swallows exceptions during `flush`/`close`); a `close()` that checks the record; **no** exception mask on the archive's stream (the XML archive writes its closing tag in its destructor); `/dev/full` tests run in subprocesses with a timeout. Plus the write-side open check from R3.3/F3.9 (`Trouble opening file … for writing: <reason>`), which T2 doesn't cover | **All three confirmed in geocal** (§0.2). geocal's class is `OstreamCompress`, not the skeleton's `OutputFile` (that came in R3.3, after S4), so T2 is re-implemented on geocal's structure. Add a nonexistent-directory test next to the `/dev/full` tests. The skeleton did T2 on 2026-11-07 (decided: skeleton first, then port, §10). | Yes; matters most for production. |
+   | Nested serialization loses `weak_ptr`s | F1.1: a per-thread stack of mark sets (`PtrSerializeScope`); `serialize_nested_test.py` and a two-thread C++ test | Same code in `weak_ptr_serialize_support.cc` (the commented-out "outermost lock" logic, an unused `ptr_serialize_depth`). Port by hand (the skeleton's file is from after S4). **No geocal class serializes a `weak_ptr`** (checked by the plan review), so this affects downstream code that does, not geocal itself, and the test needs a test-only class. The bottom set keeps geocal's three tests that write archives directly (`image_coordinate_test.cc`, `igc_rolling_shutter_test.cc`, `blitz_array_serialize_support_test.cc`) working. | Low priority. |
+   | `serialize_shared_ptr.h` has no include guard | F1.2 | `#pragma once`; move the `shared_ptr_helper.hpp` include inside the serialization `#ifdef`; drop `<iostream>`. | Yes. |
+   | Blitz serialization of column-major, reversed and strided arrays; loading into a column-major target | R1.1, then R3.2: the rank-generic `blitz_array_serialize_support.{h,cc}.sample` (one template instead of 37 typedefs and macro lines; archives byte-identical); tests for each case | Same code (`isStorageContiguous()` and `resize`), but **latent in geocal** (plan review): no `ColumnMajor`/`fortranArray` in `lib/`; the only nonzero bases (`reindexSelf` in `igc_map_projected.cc`, `CalcRaster`'s swap tiles) and reversed arrays (locals in `rsm_grid.cc`) aren't serialized, so the nonzero-base throw (skeleton D1) breaks nothing. geocal's list has types the sample lacks: add `blitz::Array<Time,1>` (`PiecewiseLinear`) and the float, unsigned, short and unsigned short types that have typedefs but no `BOOST_SERIALIZATION_SPLIT_FREE` line (the skeleton's ST bug 5). The sample's nonzero-base error uses the format constructor; write it with `<<`. Golden archives must stay identical (step 5). | The column-major, reversed and load fixes only, not the nonzero-base throw (a behavior change); low priority, since latent. |
+   | Copying an `Observer`/`Observable` copies the self pointer | R1.2: delete copying (`Observable() = default;` is then needed); `static_assert` tests | The skeleton's trial build found one failure in geocal: `%copyctor QuaternionCamera` (`quaternion_camera.i`). Drop it, or give `QuaternionCamera` a copy constructor that starts with no observers. The trial used frenchpeas's compile database, which has no MSP: repeat it on rifle. | No: deleting copies removes python `QuaternionCamera(other)`. If 1.28 needs a fix, copies that start unregistered (the skeleton's option A). |
+   | `"blah"` seed in `print_to_string` and `Exception` (outputs shorter than 4 characters come out wrong); the `Exception` copy constructor leaves the stream at position 0 | ST.7: a plain `std::ostringstream`; `s_ << E.s_.str()`; a test with a 1-character `print` | `printable.h`, `geocal_exception.h`, `lib/Msp/msp.h`, `lib/swig_quaternion.i`. Phase 1 item 6 rewrites `Exception` anyway, but this is a bug now. | Yes. |
+   | `RayIntersect : public Printable<ImageGroundConnection>` (CRTP typo; C++ `operator<<` on it is undefined behavior) | Found by the plan review, the kind of mistake Phase 1 item 6's private `Printable` constructor turns into a compile error | `ray_intersect.h` line 11 → `Printable<RayIntersect>`. Python is unaffected (its `.i` doesn't expose `print_to_string`). | Yes. |
+   | `make check` tests the installed library (§6.1) | ST.11 (skeleton decision 18): `-no-install -Wl,-rpath,$(abs_top_builddir)/.libs` on never-installed programs | `geocal_test_all` (`geocal.am`), the only `check_PROGRAMS`. Then drop the `LD_PRELOAD` workaround (§6.1, `resampler_threading_plan.md`). Check with `readelf -d`. The build-tree python tests still need `LD_PRELOAD` (Phase 6 item 7). | If its build has the same problem. |
+   | `python-install` with `--force-reinstall` (leaves a stale copy when switching to editable; can uninstall the env's copy) | ST.7 (skeleton decision 17): a guarded uninstall from the prefix, then `pip install --ignore-installed` | `python/python.am`. Verify both switching directions as in `python_editable_install_plan.md`, and that the env's own install survives. **Done in part 2026-11-09** (Phase T): `--ignore-installed` when the prefix isn't the running python's. **Also (skeleton E8 finding):** `rm -rf python/build` before a normal install, since pip reuses setuptools' `python/build` and reinstalls modules deleted from the source. Separately, `make install` never removes an installed SWIG module that was deleted (`geocal_swig/paint_class.py` after `PaintClass` was removed, 2026-11-09), so `import geocal` failed until it was deleted by hand. | If it has the same rule. |
+   | jsonpickle `DeprecationWarning` | `keys=True` | `sqlite_shelf.py` (lines 102, 165); check that old `.json` shelves still load. | Yes, if old shelves still load. |
+   | `configure` accepts Boost 1.46 | F3.1 | `configure.ac` line 54 → 1.84 (was Phase 1 item 2). | Only up to what 1.28's code needs (about 1.66, for `asio::thread_pool`, §1), not 1.84. |
+   | Blitz thread safety only assumed | T7.4: configure warns if `BZ_THREADSAFE` isn't defined | frenchpeas's current build env (conda-forge `libblitz-1.0.2-h9c3ff4c_3`) defines it; the env files now ask for the afids build (`*_1000`), which hasn't been checked. geocal's `ThreadPool` users copy Blitz arrays on worker threads, so the check matters more here than in the skeleton. | Optional. |
+
+   Done (frenchpeas, one commit each):
+   * *jsonpickle `keys=True`* (2026-11-10): `read_shelve`/`write_shelve`
+     pass it, so non-string dict keys round trip
+     (`sqlite_shelf_test.py::test_json_shelve_non_string_keys`); the golden
+     `.json` shelves still load. jsonpickle 4.1.1 gave no
+     `DeprecationWarning` for geocal's uses without it, so the change is for
+     the keys.
+   * *Archive write errors* (2026-11-10): the skeleton's T2 on geocal's
+     `OstreamCompress` (`swig_rules/lib/serialize_function.cc`): a
+     `CheckedSink` at the end of the chain that throws on a short write and
+     records it, `close()` after the archive is destroyed, the recorded
+     error rethrown in place of Boost's "output stream error", and the open
+     check (`Trouble opening file … for writing: <reason>`). Tests:
+     `generic_object_map/write_full_disk` and `write_unopenable_file`
+     (C++), `serialize_write_error_test.py` (each case in a subprocess with
+     a timeout; all 10 failed before, the `.gz` ones by hanging).
+   * *The `"blah"` seed* (2026-11-10): plain `std::ostringstream` in
+     `printable.h`, `geocal_exception.h`, `lib/Msp/msp.h` and
+     `lib/swig_quaternion.i`. geocal's `Exception` copy constructor already
+     moved to the end (`seekp`); `msp.h`'s didn't, and now streams the
+     message in. Tests: `printable/short_output`,
+     `geocal_exception/short_message`.
+   * *`python-install`* (2026-11-10): the skeleton's rule: uninstall from
+     the prefix if it has a `geocal-*.dist-info`, then `pip install
+     --ignore-installed` (both modes), and `rm -rf python/build` before a
+     normal install. Checked in build-pixi (prefix = the env): editable →
+     normal → editable, `geocal.__file__` right each time and no copy left
+     in site-packages. Not checked here: a build with another prefix (the
+     logic only touches that prefix). The stale SWIG module problem
+     (`make install` doesn't remove a deleted `geocal_swig/*.py`) is not
+     fixed by this; it goes away with Phase 6's pip-built package.
+   * *`serialize_shared_ptr.h` include guard* (2026-11-10): `#pragma once`,
+     no `<iostream>`, and its Boost includes (and those of
+     `weak_ptr_serialize_support.h`) inside the serialization `#ifdef`.
+     `generic_object_map_test.cc` includes it twice (the old header gave 8
+     errors that way).
+   * *`RayIntersect` CRTP typo* (2026-11-10): `Printable<RayIntersect>`;
+     `ray_intersect/basic_test` prints it.
+   * *`make check` rpath*: already done in Phase 0 steps 4–5 (`ca47356c`):
+     `geocal_test_all_LDFLAGS = -no-install -Wl,-rpath,$(abs_top_builddir)/.libs`;
+     `readelf -d` shows `.libs` first in the RPATH. The only `LD_PRELOAD`
+     left in the build is the sanitizer runtime (`python.am`).
+   * *Boost minimum and Blitz thread safety* (2026-11-10, one commit: both
+     regenerate `configure`): `AC_BOOST(required, 1.84.0)`; new
+     `config/m4/ac_blitz_threadsafe.m4` (`AC_BLITZ_THREADSAFE`, the
+     skeleton's T7.4 check: compile test for `BZ_THREADSAFE`, a warning if
+     missing, "Blitz thread safe" in the summary). frenchpeas: yes. The
+     afids Blitz build (`*_1000`) is still unchecked; the warning will show
+     it. README and CLAUDE.md say Boost 1.84.
+   * *Observer copies* (2026-11-10): the skeleton's R1.2: `Observer` and
+     `Observable` copying deleted (`Observable() = default;` added),
+     `static_assert`s in `observer_test.cc`. Two things broke: the plan's
+     `%copyctor QuaternionCamera`, and a C++ test that copies a
+     `QuaternionCamera` (`igc_rolling_shutter/replace_components`), both
+     through `Camera`. Fixed with the plan's other option rather than an
+     API break: `Camera` has a protected copy constructor that starts with
+     no observers, so `QuaternionCamera`'s implicit copy (and python's
+     `QuaternionCamera(other)`) works and doesn't copy registrations. No
+     other copies on frenchpeas (no MSP: repeat the build on rifle).
+   * *Blitz serialization* (2026-11-10): the skeleton's rank-generic
+     version (R1.1, R3.2), written with `<<` for the nonzero-base error:
+     one `save`/`load` template and a generic `serialize` instead of the
+     typedefs and `BOOST_SERIALIZATION_SPLIT_FREE` lines (so float,
+     unsigned, short and unsigned short arrays can now be serialized as
+     members; they had instantiations but no `serialize`); `Time` rank 1
+     kept. Save writes row-major from any storage (column-major, reversed,
+     strided), load makes a new row-major array, a nonzero base throws.
+     The skeleton's tests ported, plus `std::string` and `Time` round
+     trips. `make golden-check` passes (archives byte-identical); the
+     no-serialization build too. The `swig_rules/lib/*.sample` copies are
+     left as they are (Phase 6 replaces the rules library).
+   * *Nested `weak_ptr` marks* (2026-11-10): the skeleton's F1.1 by hand:
+     a per-thread stack of mark sets, `PtrSerializeScope` (replaces
+     `PtrSerializeLock` and its process-wide mutex) in each
+     `serialize_write*`; the bottom set is used outside any write.
+     New suite `weak_ptr_serialize_support` with test-only classes (a
+     target that marks itself, a `weak_ptr` holder, and a class whose
+     `save` writes a second archive, as pickling does): round trip,
+     `weak_ptr` after a nested write (string, binary, file), and two
+     threads writing at once. With the old behavior put back for a run,
+     the nested and two-thread tests failed (`bad[0]` 50 of 50).
+     No python test: geocal has no python subclass that pickles a C++
+     object inside an archive. framework has its own rules copy, so its
+     `PtrSerializeLock` is unaffected.
+
+   **Step 9 done** (frenchpeas, 2026-11-10): every row above.
+
+   Not in step 9:
+   * the archive-load `chdir` (Phase 6, unless threads start reading archives
+     sooner);
+   * the python minimum (3.13, needed by the nanobind code, Phase 6);
+   * **`None` for a `shared_ptr` argument**, which crashes python **today**
+     (`ScaleImage(None, 2.0)` segfaults, exit 139, checked 2026-11-07). The
+     skeleton's fix is on the nanobind side plus null checks in C++ (R1.4), so
+     it belongs to Phase 6's audit. Add C++ null checks earlier where a crash is
+     reported.
+
+10. **Stop using `.db` shelves** (maintainer, 2026-11-09, from the skeleton;
+   python only, can start any time, independent of the C++ steps). The sqlite
+   shelve is deprecated: only `.xml` and `.bin` (and `.gz` of them) are
+   supported from now on.
+   * *Done 2026-11-09:* the warning, as in the skeleton: `SQLiteShelf` and
+     `file.db:key` names in `read_shelve`, `write_shelve` and
+     `shelve_time_after` give a `FutureWarning` naming the caller's line (a
+     `DeprecationWarning` is shown only under `__main__` and pytest);
+     `shelve_dir` warns too. `sqlite_shelf_test.py::test_sqlite_deprecated`
+     checks it, and that `.xml`/`.bin` give none. The code stays (maintainer:
+     something downstream may depend on it); geocal doesn't use it itself
+     beyond its own tests.
+   * *Done 2026-11-09:* the tests use `.xml`/`.bin` (`.bin` for images), except
+     the tests of the sqlite shelve itself (`sqlite_shelf_test.py`,
+     `shelve_igccol_test.py` with `shelve_dir`), and those of the code below.
+   * *Done 2026-11-09 (maintainer accepted the risk to downstream users):*
+     geocal's own code no longer uses `.db`. `parallel_process_image` and
+     `shelve_job_run` (and `write_image`'s torque/gnu-parallel path) use a job
+     directory with one pickle per job, `<dir>/job_N.pkl` (jobs are python
+     `functools.partial` objects, which `.xml`/`.bin` can't hold; env
+     `SHELVE_JOB_DIR`, the old `SHELVE_DATABASE_FILE` still accepted);
+     `surface_image_project` writes a `GenericObjectMap` (keys "0".."n-1") that
+     `tp_show` reads (a plain list from old files still works); `airmspi_dem`,
+     `abachd` and the VICAR procs `pair_ortho.pdf`, `pair_ortho2.pdf` write
+     `.xml`/`.bin` files; usage text and `generate_dem.rst` say `.xml`/`.bin`.
+     The full suite passes with `-W error::FutureWarning`. Left on `.db`: the
+     sqlite shelve itself and its tests, `shelve_dir`, `JobDatabase` (a real
+     sqlite database), and an external data file read by `sba_test.py`. Not
+     testable on frenchpeas: `airmspi_dem` (data), `abachd`, the
+     `pair_ortho*.pdf` procs.
+   * Change every use to one `.xml` or `.bin` file per object (a
+     `GenericObjectMap` in one file where several objects must share
+     identity): `git grep -n -E "SQLiteShelf|\.db[:\"']|:[a-z_]+[\"']\)"`.
+     Found 2026-11-09: programs that build `.db` names themselves (`abachd`,
+     `airmspi_dem`, `write_image`), `shelve_dir` (lists a `.db`'s keys) and
+     `shelve_show`, the usage text of about 10 programs (`file:key`, "e.g.
+     my_data.db:igc"), `python/doc/generate_dem.rst`, and the tests (being
+     converted, 2026-11-09). `JobDatabase` is a real sqlite database, not a
+     shelve, and stays.
+   * When nothing uses it, remove `SQLiteShelf` (a later decision). Until then
+     its own tests stay. Check job files and saved runs outside the repository
+     too (ECOSTRESS uses `.json` shelves, which this doesn't affect).
+   * With no `.db` shelves left, Phase 6's compatibility shim only has `.json`
+     shelves of C++ objects to keep loading (§10).
+
+## Phase 1: Cleanup and hygiene (as of 2026-11-12)
+1. ~~Require C++23.~~ Moved to Phase 0 step 3a (plan review, 2026-11-07): the
+   step 4a copy from `277b657` already needs C++20.
+2. Delete `boost_fix/`, the disabled libraw, and `unused_code/`. (The Boost
+   minimum moved to Phase 0 step 9.)
+   * **Done 2026-11-10.** `boost_fix/` (Boost 1.56–1.58 headers; the
+     minimum is 1.84) with its `ac_boost.m4` checks, `unused_code/`
+     (old MSPI and picmtch4 code nothing built), and
+     `unit_test_data/cannon_raw.cr2` (17 MB, libraw's test image; the
+     libraw code itself was already gone). References removed from
+     `.clang-format-ignore`, `.clang-tidy`, `script/coverage.sh` and
+     CLAUDE.md.
+3. Show third-party headers with `-isystem` (Boost, GDAL; Blitz is done by the
+   Phase 0 `ac_blitz.m4` copy) so GeoCal's own warnings are visible (§8.1).
+   Then the skeleton's warning flags, **one at a time**, each only once geocal
+   is clean for it: `-Wall -Wextra -Wpedantic -Wshadow -Wold-style-cast
+   -Wsuggest-override -Wnon-virtual-dtor -Wconversion -Wsign-conversion`
+   (skeleton R7.1), then `-Wduplicated-cond -Wduplicated-branches
+   -Wlogical-op -Wcast-qual -Wformat=2 -Wdeprecated-copy-dtor` (F6.9). Left
+   out there, with reasons: `-Wnull-dereference` (false positives in
+   libstdc++'s `shared_ptr` in optimized builds), `-Wextra-semi` (macro
+   style). clang 22 needs `-Wno-c2y-extensions` for the Boost.Test files.
+   Add `--enable-werror` for `check_all.sh` and later CI. Decide what to do
+   about geocal's 1501 `-Wunused-parameter` first (§8.1); conda's
+   `DEBUG_CXXFLAGS` already include `-Wextra`, so debug builds show them
+   today. As each flag becomes clean, `check_all.sh` stops using the Phase 0
+   warning baseline for it.
+   * **Started 2026-11-10.** Measured with every flag above at once
+     (`-fsyntax-only` over `compile_commands.json`, library and tests,
+     geocal's own files): `-Wsuggest-override` 1241, `-Wsign-conversion`
+     1200, `-Wold-style-cast` 716, `-Wunused-parameter` 454 (release
+     build; 1501 was the debug build with the wrappers),
+     `-Wdeprecated-copy-dtor` 202, `-Wshadow` 114, `-Wconversion` and
+     `-Wfloat-conversion` 180, and 6 others. Already clean:
+     `-Wpedantic`, `-Wnon-virtual-dtor`, `-Wduplicated-cond`,
+     `-Wlogical-op`, `-Wformat=2`.
+   * Done: `config/m4/ac_geocal_warnings.m4` (`AC_GEOCAL_WARNINGS`, the
+     skeleton's pattern with `AX_CHECK_COMPILE_FLAG`) sets
+     `GEOCAL_WARN_CXXFLAGS` for `libgeocal` and `geocal_test_all` (not the
+     SWIG wrappers): `-Wall -Wextra -Wno-unused-parameter -Wpedantic
+     -Wnon-virtual-dtor -Wduplicated-cond -Wduplicated-branches
+     -Wlogical-op -Wcast-qual -Wformat=2`; `--enable-werror`;
+     `-Wno-c2y-extensions` for the tests where the compiler has it. libsdbx
+     is `-isystem` now (its 70 warnings are gone). Clean with
+     `--enable-werror` (`build-werror`, 212/212). Getting there found two
+     bugs: copying an `RsmIndirectCovarianceB` left its
+     `RsmBParameterDesc` part default constructed (`-Wextra`), and
+     `SmoothImage` with half size 0 fell through to the 3x3 smoothing
+     (`-Wimplicit-fallthrough`); both fixed with tests. The rest were
+     small: `Printable`'s C-style casts (now `static_cast<const T*>`, which
+     needed `const` on the FFTW classes' `print`), a `const_cast` for
+     GDAL's `RasterIO`, an unused test function, `Dl_info info = {}` in
+     the vendored backtrace, an ambiguous getter/setter call and a
+     no-op ternary in tests, and a gcc `-Warray-bounds` false positive
+     on a constant out-of-range index in a test (`volatile`).
+   * *`-Wunused-parameter` done 2026-11-11* (maintainer's decision): the
+     452 unused parameters (199 the `version` argument of `serialize`,
+     most of the rest virtual functions' parameters an implementation
+     doesn't need) are marked `[[maybe_unused]]`, which gcc and clang
+     both honor and SWIG 4.4 ignores (the names stay, so the Python
+     signatures and docstrings are unchanged). Inserted by a script at
+     each warning's location; `-Wno-unused-parameter` is gone. Code
+     compiled only on rifle (MSP) or with other optional libraries may
+     still have some; the rifle `--enable-werror` build will show them.
+   * *`-Wshadow` done 2026-11-10* (114 in 40 files): locals renamed
+     from their declaration to the end of their scope (helper scripts;
+     the semantics are unchanged by construction), constructor and
+     function parameters named after members renamed (`X`, `Pos_ci`,
+     `Diagnostic_code`; SWIG doesn't use keyword arguments, so python is
+     unaffected), test locals that shadow fixture members renamed
+     `local_<name>`. It found a bug: `QuaternionOrbitData::interpolate`
+     with a `TimeWithDerivative` took the inertial position's z from the
+     fixed position (test `orbit/quaternion_orbit_data_interpolate`).
+     Clean with `--enable-werror`.
+   * *`-Wconversion` reviewed 2026-11-10, not adopted yet* (182: 101
+     `-Wconversion`, 81 `-Wfloat-conversion`). Found a bug:
+     `OffsetImageMask::mask` passed the sample offset as the sample
+     (`Sample = sample_offset_`), and its `mask_ic` truncated the shifted
+     coordinate; `OffsetImageGroundConnection` (subsetting an igc) uses it.
+     Fixed (both now ask the original's `mask_ic` about the shifted
+     coordinate; `area_any_masked` delegates for whole offsets), test
+     `image_mask/offset_image_mask`. Three were tests casting
+     out-of-range ints to enums (unspecified behavior): `VicarFile::compression`
+     and `LocalRcParameter::CoordinateCreation` now have `: int`. The rest
+     are benign size, index and pixel conversions (container sizes to
+     `int`, `floor(...)` to `int`, GDAL's `int` arguments): adding casts
+     to ~170 places is churn better done with Phase 2–4's library changes
+     (Blitz `sizeType`, `std::vector` sizes). `IgcMapProjected`'s grid
+     branches checked the image mask at the truncated pixel of a fractional
+     image coordinate (`mask(ln, smp)` with doubles) although they then
+     interpolate with the neighbors; changed to `mask_ic` 2026-11-11 (the
+     maintainer's decision), with a test.
+   * *`-Wsuggest-override` and `-Wdeprecated-copy-dtor` added
+     2026-11-11:* both were 0 after item 5's `modernize-use-override` and
+     `modernize-use-equals-default` fixes.
+   * *`-Wold-style-cast` added 2026-11-11:* clang-tidy's
+     `google-readability-casting` fixes (580, mostly `static_cast`, some
+     `reinterpret_cast`, redundant casts removed), then a script for the
+     ~160 inside `BOOST_CHECK` macros and uninstantiated templates, which
+     clang-tidy can't fix, and a few by hand (an `ArrayAd&&` cast is
+     `std::move`). Casts with a template comma inside a test macro need
+     their own parentheses. Not built here: the MSP code (rifle).
+     **Check a new warning flag with a clean rebuild** (`make clean` in
+     `build-werror`): changing the flags doesn't make `make` recompile
+     what is already built, so the first `--enable-werror` check only saw
+     the files the change touched; the clean rebuild found 23 more
+     (`geocal_gsl_matrix_test.cc`, `geocal_gsl_root_test.cc`, ...).
+   * Next: `-Wsign-conversion` (1280 in 174 files).
+4. Fix the real issues the compile check turned up (§8.2).
+   * **Done 2026-11-10:** `MapInfo` has a copy assignment matching its
+     copy constructor (deep copy of the parameters), test
+     `map_info/assignment`.
+5. Mechanical idiom fixes with clang-tidy (§8.3), one directory per commit,
+   with wrapper regeneration in separate commits. First clean geocal for the
+   7 checks already in `.clang-tidy` (2,016 findings in 273 files as of
+   2026-11-05). Then take the skeleton's added checks one at a time, each only
+   after geocal is clean for it (the skeleton's `.clang-tidy` says so):
+   `google-explicit-constructor`, `cppcoreguidelines-pro-type-member-init`
+   (in the skeleton it found 13 uninitialized members where a review had seen
+   4), `cppcoreguidelines-prefer-member-initializer`, `modernize-use-using`,
+   `modernize-use-default-member-init`, `readability-container-contains`,
+   `modernize-use-ranges`, `bugprone-*` without
+   `bugprone-easily-swappable-parameters`, `modernize-concat-nested-namespaces`,
+   `modernize-avoid-c-arrays`, `modernize-use-designated-initializers`,
+   `readability-redundant-typename`, `readability-redundant-inline-specifier`,
+   `performance-*` with `-performance-unnecessary-value-param` (below),
+   `misc-use-anonymous-namespace`,
+   `cppcoreguidelines-special-member-functions` (with the skeleton's two
+   options). **Wait until Phase 6** for the checks that change signatures SWIG
+   sees (`modernize-pass-by-value`, `performance-unnecessary-value-param`,
+   §8.4). Check every `--fix` that touches a macro: in the skeleton, merging
+   nested namespaces expanded `CXX_PYTHON_RULES_NAMESPACE` to `Skeleton`.
+   C++ inside `.i` files (for example `lib/swig_quaternion.i`) is only seen
+   in the generated wrappers, which lint skips, so clang-tidy can't fix it:
+   check it by hand (skeleton S1.3). The two repositories can share one
+   `.clang-tidy` again only after Phase 6: the skeleton's file has the two
+   signature-changing checks and a `HeaderFilterRegex` naming
+   `cxx_python_rules/`.
+   * *The 7 checks in `.clang-tidy` done 2026-11-11.* clang-tidy over the
+     430 files of `libgeocal` and `geocal_test_all` with
+     `--export-fixes`, then `clang-apply-replacements` once (it merges the
+     header fixes that every file reports), then `make format`: 295 files,
+     mostly `override` (which also clears most of `-Wsuggest-override`),
+     `= default`, `noexcept` for `throw()` and `nullptr`. One loop by hand
+     (`vicar_lite_file.cc`). clang found a real problem gcc accepted:
+     `rsm_multi_section.cc` defined `boost::serialization::save`/`load` for
+     a rank-2 Blitz array with qualified names that matched no
+     declaration (after Phase 0 step 9's generic Blitz serialization), so
+     they are now explicit specializations of the generic ones, same
+     archive format. `make lint` is clean; `--enable-werror`, `make check`,
+     golden-check, the no-serialization build and the python suite pass.
+     Next: the skeleton's added checks, one at a time.
+   * *Measured 2026-11-11* (report only, the skeleton's added checks with
+     its `cppcoreguidelines-special-member-functions` options, distinct
+     findings in `lib/` and `swig_rules/lib/`): `pro-type-member-init`
+     450, `readability-container-contains` 351, `modernize-avoid-c-arrays`
+     282, `google-explicit-constructor` 245, `bugprone-narrowing-conversions`
+     172, `modernize-use-using` 126, `misc-use-anonymous-namespace` 114,
+     `modernize-use-designated-initializers` 85,
+     `bugprone-throwing-static-initialization` 71, `performance-enum-size`
+     68, `prefer-member-initializer` 68, `bugprone-integer-division` 68,
+     `modernize-use-ranges` 57, `bugprone-unchecked-string-to-number-conversion`
+     55, `readability-redundant-inline-specifier` 45,
+     `modernize-use-default-member-init` 45, `special-member-functions` 44,
+     `bugprone-implicit-widening-of-multiplication-result` 34,
+     `bugprone-float-loop-counter` 28, `bugprone-empty-catch` 27,
+     `bugprone-std-namespace-modification` 26, `performance-*` 67 more, 13
+     `modernize-concat-nested-namespaces`, and 1–9 each for about 20 more
+     `bugprone-*` checks (`copy-constructor-init`,
+     `unhandled-self-assignment`, `copy-constructor-mutates-argument`,
+     `pointer-arithmetic-on-polymorphic-object`, `exception-escape`,
+     `branch-clone`, `inc-dec-in-conditions`, ...), which are the ones
+     most likely to be bugs and so the place to start. About 3,000 in all.
+   * *`bugprone-*` started 2026-11-11.* `.clang-tidy` now has
+     `bugprone-*` with the checks that still have findings excluded. The
+     ~20 small ones are clean, and found: `DoughnutAverage` with
+     `Allow_gore` false tested the whole tile instead of the window (the
+     Phase T expected failure `no_gore_is_window_based`, now fixed);
+     `WithParameter::add_identity_gradient` not virtual, so `IgcArray`'s
+     version was skipped through a base pointer; a planetocentric
+     `SetGeogCS` result compared with `CE_Failure` instead of
+     `OGRERR_NONE`; destructors of `VicarFile`, `IbisFile` and
+     `ErdasBands` that could throw (now print to stderr; `save_to_erdas`
+     calls `close()` itself so its errors are exceptions);
+     `PiecewiseLinear`'s `std::lower_bound` over `Time*` (an index search
+     now); `SubRasterImageMultiBand::write` hid the base's (removed, the
+     base's does the same through the `SubRasterImage` bands; new test).
+     Kept with NOLINT and a reason: `system()` for the GDAL tools, the
+     default random seeds (reproducible), SWIG's `SwigValueWrapper` copy,
+     `RASTER_FOREACH`'s loop variable names, `MspiCamera::line_pitch`
+     hiding on purpose, `RsmIndirectCovarianceB`'s copy constructor.
+     `CheckedSwapFunctions` leaves out `swap` (geocal's
+     `swap(Line, Sample)` members swap tile caches). Side fix: configure
+     rewrote `geocal_config.h` every time `config.status` ran (e.g. from
+     the maintainer-mode rules), which rebuilt everything; it now writes
+     a `.tmp` file and copies it only when it changed.
+     **`bugprone-integer-division` stays off:** all 68 are the intended
+     center pixel (`number_line() / 2` to an `ImageCoordinate`).
+     *`throwing-static-initialization` reviewed 2026-11-11, stays off:*
+     60 of its 71 were file-level `static boost::format` objects in the
+     RSM TRE and orbit DES writers, which formatting modifies, so writing
+     from two threads raced (a new test, `rsm_id/tre_string_concurrent`,
+     failed every time). They are functions returning a new format now.
+     The rest are deliberate globals that only throw on out of memory
+     (the toolkit interfaces, `Rpc::default_coordinate_converter`, the
+     `ThreadPool`, `Time`'s valid range, test strings), some of them
+     public static members.
+     *Done 2026-11-11:* `float-loop-counter` (integer counters; in
+     `RsmPolynomial`'s zero crossing check, `root_list` and tests),
+     `implicit-widening-of-multiplication-result` (size and offset
+     products done in `size_t`/`ptrdiff_t`), `unchecked-string-to-number-conversion`
+     (new `string_to_number.h`, `parse_double`/`parse_int`, which throw
+     where `atof`/`atoi` returned 0), `std-namespace-modification` (one
+     NOLINT block: Blitz calls `std::sqrt` and the like qualified).
+     *`empty-catch` stays off:* all 26 are deliberate (skip a failed
+     point, fall back), each with a comment.
+     Was to do, now only: `narrowing-conversions` (168, the
+     `-Wconversion` sites, deferred with them). The old list was `unchecked-string-to-number-conversion` (55),
+     `implicit-widening-of-multiplication-result` (34), `float-loop-counter`
+     (28; `RsmPolynomial`'s fit grid can lose its last row to rounding),
+     `std-namespace-modification` (26, the `AutoDerivative` math overloads
+     Blitz needs in `std`), `empty-catch` (26).
+   * *Done 2026-11-11:* `readability-container-contains`,
+     `readability-redundant-typename`, `readability-redundant-inline-specifier`
+     and `performance-*` (167 files). clang-tidy's fixes don't reach inside
+     `BOOST_CHECK(...)`, so the ~320 `s.find("...") != std::string::npos`
+     in tests were converted to `contains` by a script working from the
+     finding positions. `performance-unnecessary-copy-initialization`'s fix
+     turned 5 deliberate copies in tests (copy constructor, slicing to the
+     base class) into references, which failed
+     `rsm_indirect_covariance_b`; they are copies again with a NOLINT.
+     *`performance-enum-size` stays off:* a `uint8_t` base type makes
+     `operator<<` print an enum value as a character.
+   * *Done 2026-11-11:* `modernize-use-using` (125) and
+     `modernize-concat-nested-namespaces` (13), all by clang-tidy's fixes;
+     no macros involved. The regenerated SWIG wrappers are unchanged.
+   * *Done 2026-11-11:* `misc-use-anonymous-namespace` (101 file-level
+     `static` functions and variables, by script: clang-tidy has no fix),
+     `modernize-use-ranges` and `modernize-use-default-member-init`.
+     `swig_rules/doxygen_single.cfg` now has `EXTRACT_ANON_NSPACES = NO`
+     (like `EXTRACT_STATIC = NO`): with it on, doxy2swig wrote
+     `anonymous_namespace{orbit_des.cc}::...` docstrings SWIG can't parse.
+     8 `use-ranges` sites stay `std::` with a NOLINT block: `Time` and
+     `InterestPoint` define only `operator<`, and `CombineOrbit`'s searches
+     compare a `Time` with an orbit, which `std::ranges` (needing
+     `totally_ordered`/`strict_weak_order` both ways) doesn't accept.
+     *`cppcoreguidelines-prefer-member-initializer` stays off:* its fixes
+     moved assignments ahead of the code they depend on (the `Fftw2d*`
+     plan before its buffers are allocated, and outside `#ifdef
+     HAVE_FFTW`; `QuaternionOrbitData`'s `sc_to_cf_with_der` before
+     `sc_to_cf_` is set), which compilers don't warn about, and gave
+     overlapping fixes in constructors with several. Not worth 66 sites
+     by hand for style.
+     *For `special-member-functions` (next):* use
+     `AllowMissingMoveFunctions`. Blitz arrays share data when
+     copy-constructed but copy elements on assignment, so defaulted move
+     operations on classes holding them (`AutoDerivative`, `ArrayAd`, ...)
+     would break `std::swap` (the temporary shares the storage that
+     the next assignment overwrites). Those classes stay copy-only.
+   * *Done 2026-11-11:* `cppcoreguidelines-special-member-functions`
+     (`AllowSoleDefaultDtor`, `AllowMissingMoveFunctions`). 25 classes
+     owning a resource (VICAR/IBIS units, GDAL/OGR handles, GSL and FFTW
+     objects, temporary files, memory maps, directory handles, scope
+     guards) had a destructor but implicit copy operations, so a copy
+     would release the resource twice; their copies are deleted now
+     (nothing copied them). `PiecewiseLinear`, `RsmIndirectCovarianceB`,
+     `RsmPolynomial`, `LsmMatcher` and `QuaternionOrbitData` had a deep
+     copy constructor but the implicit, shallow (or, for Blitz arrays,
+     same-shape-only) copy assignment; that is deleted (unused).
+     `MapInfo`, `ArrayAd`, `AutoDerivative` declare `~X() = default`.
+   * *Done 2026-11-11:* `cppcoreguidelines-pro-type-member-init` (442).
+     clang-tidy's fixes: `{}` default member initializers (289 fields
+     some constructor left uninitialized, mostly default constructors
+     used before loading an archive) and `{}` on 153 local
+     `boost::array`s and C structs (all small; zeroing costs nothing).
+     Header fixes reported from several translation units under
+     different path spellings came out doubled (`x{} {}`), fixed by
+     hand. Enum members (33, no automatic fix) got the default the
+     constructors use (`READ`, `LINEAR`, ...); `Rpc()` left `rpc_type`
+     undefined, now `RPC_B`.
+   * *Done 2026-11-11:* `google-explicit-constructor` (233, clang-tidy's
+     fixes). Kept implicit with a NOLINT: the conversions the math relies
+     on (a value to `AutoDerivative`/`ArrayAd`/`TimeWithDerivative`/
+     `FrameCoordinateWithDerivative`/`ScLookVectorWithDerivative`,
+     `AutoDerivativeRef`, a `blitz::Array` to `GslMatrix`/`GslVector`
+     for `gsl_fit`, the tile proxy's `operator T()`, `our_shared_ptr`).
+     Made explicit at the call sites instead: `GroundCoordinate` to
+     `Geodetic` (`AircraftOrbitData`) and `VicarImageCoordinate` to
+     `ImageCoordinate` (`TiePointCollection` reading IBIS files).
+     SWIG has no `%implicitconv`, so Python is unchanged. Not built here:
+     the MSP code (check on rifle).
+   * *Done 2026-11-11:* `modernize-use-designated-initializers` (85,
+     clang-tidy's fixes; GDAL color entries, test tables).
+     **`modernize-avoid-c-arrays` (280) moved to Phase 6:** most are the
+     `double[3][3]` matrices in the SWIG-wrapped `ci_to_cf`/`cf_to_ci`
+     interfaces (and their `.i` files) and the buffers passed to SPICE,
+     HDF5, VICAR and `snprintf`, so it changes signatures SWIG sees. With
+     that, item 5 is done: every skeleton check is in `.clang-tidy` except
+     `prefer-member-initializer`, `performance-enum-size` (off, reasons in
+     `.clang-tidy`), `avoid-c-arrays`, `performance-unnecessary-value-param`
+     and `modernize-pass-by-value` (Phase 6), and `bugprone-narrowing-conversions`
+     (with `-Wconversion`).
+6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
+   and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
+   * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,
+     with `std::source_location` for the throw site, replacing the vendored
+     backtrace (§3.2, §7.1 item 2). Not the earlier `dladdr`/`addr2line`
+     code: don't copy that. `configure` links a test program with
+     `std::stacktrace::current()`, plain, then with `-lstdc++exp` (gcc 14–16
+     need it), adding `-Wl,--exclude-libs,libstdc++exp.a` on `libgeocal`'s
+     own link line only: geocal and framework, possibly built by different
+     gcc versions, share one python, and the static library otherwise exports
+     its `__glibcxx_backtrace_*` symbols (check: `nm -D --defined-only
+     .libs/libgeocal.so | grep -c __glibcxx_backtrace` is 0).
+     `--without-std-stacktrace` forces the fallback, Boost.Stacktrace
+     (addresses and exported names), which is also what macOS gets (libc++
+     has no `<stacktrace>`). `Exception::Data` holds the trace as
+     `std::shared_ptr<const void>`, so the header includes neither. A frame
+     without debug information prints its address and ` in <module>` from
+     `dladdr` (skeleton D26). Costs: the first trace turned into text loads
+     the debug information of every module in it and keeps it (skeleton +87
+     MB; several times that for geocal; measure once and record), and later
+     traces are 0.5 ms instead of 2 s. Avoid it with
+     `Exception::capture_stacktrace(false)`. No `binutils`/`addr2line` needed
+     at run time. Tests: a trace names the test's source file in some frame
+     (check each frame that has a file: the test program may have less debug
+     information than the library), and one through a python subclass, run
+     in a subprocess. The same `configure` check in the minimums, canary and
+     a fallback build.
+   * A format-string constructor (`ExceptionFormat` with a `consteval`
+     `std::format_string` and a defaulted `std::source_location`), constrained
+     to at least one argument so `Exception("50%")` stays literal. Keep the
+     doxygen `\cond` around the template constructor, or doxy2swig breaks the
+     python constructor's docstring.
+   * `operator<<` keeps the stream state between calls (framework relies on
+     `e << std::setprecision(8) << ...`).
+   * **Copies can't throw** (F5.1): message, location and trace in a
+     `std::shared_ptr<const Data>`, copied on write by `operator<<`;
+     `static_assert`s on nothrow copy. An exception class derived from
+     `Exception` that adds its own `std::string` member loses the guarantee;
+     say so in its comment.
+   * `range_check`, `range_check_inclusive`, `range_min_check`,
+     `range_max_check` become function templates with a defaulted
+     `std::source_location` (the caller's file and line), `T` deduced from the
+     value only (`std::type_identity_t` for the bounds), message as before
+     (R1.8). geocal's macros of the same names go. Don't name a member
+     `range_check` while the macro exists.
+   * A generic `std::formatter` for `Printable<T>` (the `PrintableObject`
+     concept), `static_cast` instead of the C-style casts, `Printable<T>`'s
+     constructor private with `T` a friend
+     (`bugprone-crtp-constructor-accessibility`).
+   * A `TypeError : Exception` class for wrong-type arguments (the skeleton
+     has one). The python translation comes in Phase 6.
+   * *`Printable` done 2026-11-11:* the `std::formatter` for
+     `PrintableObject`, the private constructor with `friend T` (it found
+     no CRTP mistakes beyond `RayIntersect`, fixed in Phase 0 step 9; no
+     MSP on frenchpeas), `static_cast` (done with item 3). Test
+     `printable/format`.
+   * *`Exception` done 2026-11-11:* the skeleton's header and `.cc`
+     with geocal's names (`geocal_exception.{h,cc}`), keeping geocal's
+     derived classes, its `print` with the stack trace, its NaN check in
+     the range checks (`nancheck` is now one `if constexpr` template) and
+     a non-`explicit` string constructor (as before). `gsl_check` is a
+     function with a `source_location` too. `config/m4/ac_geocal_stacktrace.m4`
+     (`AC_GEOCAL_STACKTRACE`, `--without-std-stacktrace`): on frenchpeas
+     `STACKTRACE_LIBS = -lstdc++exp -Wl,--exclude-libs,libstdc++exp.a`,
+     and `nm -D --defined-only .libs/libgeocal.so | grep -c
+     __glibcxx_backtrace` is 0. The vendored `lib/GeoCalCore/Support/boost/`
+     (backtrace) is deleted, with its exclusions in `.clang-format-ignore`,
+     `.clang-tidy` and `coverage.sh`. The skeleton's tests ported to
+     `geocal_exception_test.cc` (format constructor, manipulators, source
+     location, stack trace and its source file, copy on write), plus NaN
+     and caller-location checks. Not done here: the python-subclass stack
+     trace test (Phase 6), measuring the debug information memory, and the
+     same configure check in the minimums/canary/fallback builds.
+7. **clang-format, adopted** (decided 2026-11-05, §8.5): `.clang-format`
+   (the same file as swig-rules-skeleton's), `.clang-format-ignore`,
+   `make format` / `make format-check`, and `make lint` (clang-tidy with
+   `.clang-tidy`). The one-time reformat of `lib/` was done 2026-11-05 and is
+   committed (`f5ea8926`, `62dc9874`); no `.git-blame-ignore-revs`
+   (maintainer, 2026-11-05). New and changed C++ is formatted with
+   `make format`.
+8. **Configuration header with only project macros** (skeleton R1.3 and
+   R2.11). *The namespace and serialization macros* (R1.3):
+   `SWIG_MAPPER_NAMESPACE` and `SWIG_HAVE_BOOST_SERIALIZATION` are `-D` flags
+   only in `bindings/python/python.am`, and `#define SWIG_MAPPER_NAMESPACE
+   GeoCal` is repeated by hand in `vicar_lite_file.cc`, `vicar_file.cc`,
+   `rsm_nitf.cc`, `boost_pcall.h`, `unit_test_support.h`,
+   `geocal_shared_ptr.i` and `swig_quaternion.i`. Installed headers
+   (`weak_ptr_serialize_support.h`, `serialize_function.h`) depend on them,
+   so downstream code has to define them too. Define both in the new
+   `geocal_config.h` template and delete the scattered defines. *The
+   configuration header itself* (R2.11):
+   the installed `geocal_config.h` becomes a small template
+   (`AC_CONFIG_FILES`) defining only `GEOCAL_*` macros, and the autoheader
+   output (`PACKAGE`, `HAVE_*`, ...) becomes a private build header. Then the
+   `#undef PACKAGE_*` in `geocal_gdal.h` can go. Release builds get
+   `BOOST_DISABLE_ASSERTS` on the command line, defined empty (a different
+   definition warned in the skeleton). geocal has a second generated header,
+   `geocal_external_config.h`; decide where its macros go.
+   * **Done 2026-11-11**, as the skeleton: autoheader writes the private
+     `geocal_build_config.h` (47 `.cc` files include it instead of
+     `geocal_config.h`); `geocal_config.h` is a hand-written template
+     (`AC_CONFIG_FILES`) with `SWIG_MAPPER_NAMESPACE`,
+     `GEOCAL_HAVE_BOOST_SERIALIZATION` and `SWIG_HAVE_BOOST_SERIALIZATION`
+     (commented out by `--without-boost-serialization`) and
+     `GEOCAL_VERSION`. `geocal_external_config.h` stays, and just includes
+     it (downstream code includes it). The `-D` flags in
+     `bindings/python/python.am` and the seven scattered
+     `#define SWIG_MAPPER_NAMESPACE GeoCal` (five C++ files, two `.i`) are
+     gone, and so is the `#undef PACKAGE_*` in `geocal_gdal.h`. The
+     `boost_array.hpp` check went too (always there since Boost 1.64).
+     Release builds get `-DBOOST_DISABLE_ASSERTS=` on the command line
+     (`GEOCAL_RELEASE_CPPFLAGS`).
+     The rules library's `create_python_init.py` included
+     `<module>_config.h` in the generated `swig_wrap.cc` for its `HAVE_*`
+     tests; it now includes `<module>_build_config.h` (found because the
+     C++ tests passed but `import geocal` failed: the conditional GDAL and
+     HDF5 modules were left out). Wrappers regenerated (only the removed
+     define). `--enable-werror`, `make check`, golden-check, the
+     no-serialization build (its `geocal_config.h` has the serialization
+     macros commented out) and the python suite pass.
+9. **Class design idioms** from the skeleton's reviews (R2, F5), mostly through
+   item 5's checks: `explicit` constructors; default member initializers;
+   rule of zero (no `~X() override = default;` below the first virtual
+   destructor); `#pragma once` in every header (skeleton D3; also prevents
+   include guard clashes between geocal and framework headers); `mutable`
+   instead of `const_cast`; `GenericObject`'s copy operations `protected` and
+   no move operations (F5.2: a defaulted move assignment in a virtual base
+   gives `-Wvirtual-move-assign`; the skeleton's trial over all 624 geocal
+   files found nothing that slices, but that compile database has no MSP, so
+   repeat it on rifle); `[[nodiscard]]` only where ignoring the
+   result is always a mistake (the `serialize_read*` functions, for example).
+   All of these are SWIG-safe.
+   * *Done 2026-11-12:* `explicit` and default member initializers came
+     with item 5. `#pragma once` replaces the include guards in all 257
+     headers that had one (and `boost_pcall.h`, which had none;
+     `geocal_doxygen.h` and the rules library's `python_lib_init.h` are
+     left as they are). Rule of zero: 336 `~X() override = default;` lines
+     (and their "Destructor." comments) removed; kept, as
+     `special-member-functions` requires, in the 15 classes that declare
+     their own copy operations (`Camera`, `MapInfo`, `AutoDerivative`,
+     `QuaternionOrbitData`, ...). Without the declared destructor those
+     classes' implicit moves exist now; Blitz arrays have no move
+     operations, so a Blitz member still copies. `GenericObject`'s copy
+     operations are `protected` and it has no moves (as in the skeleton).
+     `[[nodiscard]]` on the `serialize_read*` functions. The wrapper
+     changes are docstrings only.
+   * *`const_cast` review done 2026-11-12* (180 uses outside tests). About
+     120 pass `char*` to C APIs (VICAR RTL, SPICE, GDAL options) and stay.
+     The GDAL/OGR ones (`GetMetadataItem`, `Transform`, `GDALRasterBand`
+     getters) work around GDAL's non-const API; the OGR accessors are in
+     the SWIG interface, so they stay too. Others are C callbacks (GSL
+     `params`, `null_deleter` wrapping `this`) or Blitz views of const
+     data. Changed: `CombineOrbit` sorted its list lazily through a
+     `const_cast` on a non-`mutable` member; it now sorts in `add_orbit`
+     and on load (no more `is_sorted_`). `Rsm::image_coordinate_jac_parm`
+     cast a pointer that was already non-const. The finite difference
+     jacobians of `ImageGroundConnection` and `IgcCollection` keep their
+     `const_cast` (logically const: the parameters are put back), but
+     they, and `Rsm`'s, left the parameters changed if the calculation
+     threw; they now restore them (test in `image_ground_connection_test`).
+     Candidates for later: `GdalBase::data_set_` and `MemoryMapArray::data_`
+     are `mutable` without needing to be.
+10. **Thread safety written down** (F7.1): a "Thread safety:" line in the
+   class comment, starting with the classes `ThreadPool` users touch (the
+   Resampler work) and the shared Support classes. The skeleton's rule: a
+   `const` function that changes `mutable` state without a lock is not safe
+   to call concurrently, and the comment says so. Free-threaded python is a
+   long-term goal there (D9), not required now.
+   * **Started 2026-11-11.** "Thread safety:" paragraphs in the class
+     comments of `MapInfo` (its `resolution_x`/`_y` cache without a lock),
+     `DemMapInfo` (`intersect`, though `const`, changes
+     `outside_dem_is_error_` while it runs), `Dem`, `CoordinateConverter`
+     (the geodetic converters are stateless), `OgrWrapper` (GDAL's
+     transformations aren't thread safe), `Resampler`, `ThreadPool`,
+     `Observer`/`Observable` and `GenericObjectMap`; `Exception` and
+     `Printable` have theirs from item 6.
+   * *Image classes done 2026-11-12:* `RasterImage` (depends on the
+     derived class; read into an array in one thread to share, as
+     `Resampler` does), `CalcRaster`, `CalcRasterMultiBand`,
+     `RasterMultifile` (and so the `*DemData` classes and DEMs on it),
+     and `TiledFile` (and so `RasterImageTiledFile`, `GdalRasterImage`,
+     `VicarTiledFile`/`VicarRasterImage`): reading fills or swaps cached
+     tiles without a lock, so they aren't safe to read from several
+     threads at once. No `ThreadPool` task reads a `RasterImage` today
+     (`Resampler` reads first).
+   * *Done 2026-11-12:* every class whose `const` functions change
+     `mutable` state without a lock has a note: `QuaternionOrbitData`
+     (the CI to CF rotation), `OrbitQuaternionList`, `OrbitCorrection`,
+     `TleOrbit`, `CombineOrbit`, `CameraRadialDistortion`, `Ipi`,
+     `IpiImageGroundConnection`, `IgcCollectionOrbitData`,
+     `IgcCollectionRollingShutter`, `AirMspiIgcCollection`,
+     `IgcMapProjectedBase`, the matchers (`LsmMatcher`, `CcorrMatcher`,
+     `PhaseCorrelationMatcher`: scratch arrays, so one per thread),
+     `DemMatch`, `RefractionMsp`, `LocationToFile` (the libsdbx R-tree),
+     `IterativeMorphologicalDilation`, `ArgusOrbitData`, `MspiGimbal`,
+     `AirMspiOrbit`. Not thread safe because of a C library: `SpiceHelper`
+     (CSPICE; the note lists what calls it), `SpicePlanetConstant`,
+     `SpiceKernelList`, `VicarFile`, `IbisFile`. Left without a note:
+     `TiledFile` and `CalcRaster` subclasses (covered by the base class
+     notes), `AutoDerivativeRef::grad` (a reference, not a cache),
+     `SensrbCamera` (its cache isn't used), `GdalBase` and
+     `MemoryMapArray` (their `mutable` isn't needed), `VicarOgr` and the
+     MSP comparison library. Many of these could be made thread safe by
+     turning scratch members into locals; nothing needs that yet.
+11. **Boost's name out of class code** (skeleton E2–E3, 2026-11-09; D21–D23).
+   Needs Phase 0 step 5's golden archives first.
+   * Take the macros from the skeleton's `generic_object.h.sample` and
+     `serialize_support.h.sample` with the `GEOCAL_` prefix:
+     `GEOCAL_SERIALIZABLE()` (the `friend` line and the `serialize`
+     declaration), `GEOCAL_SERIALIZABLE_SPLIT()` (`save`/`load` with Boost's
+     split `serialize`), `GEOCAL_SERIALIZABLE_WITH_SPLIT()` (a `serialize`
+     that writes and then splits, as the observer classes do), in the header
+     next to `GEOCAL_EXPORT_KEY`; `GEOCAL_BASE_OBJECT_NVP(BASE)` and
+     `GEOCAL_SPLIT_SAVE_LOAD(ar, version)` in `geocal_serialize_support.h`.
+     The first three expand to nothing without serialization, which also
+     helps Phase 0 step 6.
+   * Convert the whole tree (D23: everything, not just new classes) with the
+     skeleton's `script/serialize_macros.py --prefix GEOCAL`, which leaves
+     anything it doesn't recognize exactly and lists it. Measured
+     2026-11-09: `friend class boost::serialization::access` in 185 files
+     (276 lines), `BOOST_SERIALIZATION_BASE_OBJECT_NVP` 147 lines in 103
+     files, `split_member` 23 in 22 (including geocal's observer macro), and
+     13 direct `base_object`/`make_nvp` uses in 6 files, converted by hand.
+   * The archives can't change (the macros expand to the same code):
+     `make golden-check` byte for byte before and after, the API snapshot
+     identical (if doxygen shows a macro as a member, the `PREDEFINED`
+     route), the `--without-boost-serialization` build still passing.
+   * Then the guard: the skeleton's `script/check_engine_names.py` with
+     geocal's allow-list (the serialization support headers, the rules
+     library, the golden archive generator, tests that write archives
+     directly), run by `check_all.sh` and CI. Add a `friend class
+     boost::serialization::access;` once and see it fail.
+   * When writing a new class, keep `serialize` writing the members in
+     declaration order with the `*_NVP_` names where there's no reason not
+     to, so it qualifies for reflection later (§10).
+   * **Done 2026-11-11.** The macros in `generic_object.h`
+     (`GEOCAL_SERIALIZABLE()`, `_SPLIT()`, `_WITH_SPLIT()`) and
+     `geocal_serialize_support.h` (`GEOCAL_BASE_OBJECT_NVP`,
+     `GEOCAL_SPLIT_SAVE_LOAD`, and two the skeleton doesn't have:
+     `GEOCAL_BASE_OBJECT(BASE)` for a base written without a name of its
+     own, as `TiledFile` does, and `GEOCAL_EXPORT_IMPLEMENT(NAME)` for
+     classes that instantiate their own `serialize`). The skeleton's
+     `serialize_macros.py --prefix GEOCAL lib` changed 292 files (442
+     places); by hand: `RsmPolynomial` (a friend line between the
+     declarations), `HdfOrbit` (a base with a comma in its type, through a
+     local typedef), `TiledFile`, and the export lines of `HdfOrbit`,
+     `SimpleDatum`, `SimpleDemT`. Archives unchanged (`make
+     golden-check`), python API snapshot identical, `--enable-werror` and
+     the no-serialization build pass. `script/check_engine_names.py`
+     (the skeleton's, with geocal's allow-list: the macro headers, the
+     Blitz and quaternion serializers, `RsmMultiSection`'s array of
+     pointers, `GdalRasterImage`'s construct data, `ArrayAd`'s
+     registration, and four tests that write archives directly) runs in
+     `check_all.sh` and the `style` configuration of `ci_local.sh`; a
+     trial file with a `friend class boost::serialization::access;`
+     line made it fail.
+12. **Python package metadata** (skeleton review §4.2–4.3, 2026-11-09):
+   `python/setup.py` says `license="Apache 2.0"`, but geocal's `LICENSE` is
+   BSD 3-clause (Caltech), the same mistake the skeleton had; `COPYING` (the
+   JPL notice) stays next to `LICENSE`. Its version is `1.26.1` where
+   `configure.ac` has `2.0`. Move the metadata into `[project]` in
+   `python/pyproject.toml` (license `BSD-3-Clause`, version from
+   `configure.ac`, `requires-python >= 3.13`) and delete `setup.py`, as the
+   skeleton did; check a normal and an editable install, `make install` and
+   `make installcheck`, and whether pip then needs the network for
+   setuptools (it did in the skeleton). Maintainer to confirm the license.
+   * **Done 2026-11-10.** `setup.py` already had the BSD license and 2.0
+     (fixed earlier); its metadata is now `[project]` in
+     `python/pyproject.toml` (`license = "BSD-3-Clause"`, `version = "2.0"`
+     by hand as in the skeleton, `requires-python = ">=3.13"`, setuptools
+     >= 77 for the SPDX license) and `setup.py` is gone. Checked: normal
+     and editable installs both ways (package data, `*.pyi`, `py.typed`
+     installed), `importlib.metadata` shows the license and python
+     minimum, full python suite (2161 passed). pip still builds in an
+     isolated environment, so it fetches setuptools from PyPI as before.
+     **Still for the maintainer:** confirm the license is BSD-3-Clause.
+
+---
+
+## Backports to `maintain_1.28`
+
+All bug fixes go to `maintain_1.28` (maintainer, 2026-11-12; never the behavior changes), by hand, in
+batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on `develop_2_0`, add it under
+"Pending" in the same commit.
+
+**Pending** (2026-11-12; nothing has been ported, the branch is at `master`'s commit):
+* Phase 0 step 9: the rows of the plan's Phase 0 step 1 table (archive write errors first).
+* The library bugs fixed in Phase T (about 40; `test_expansion_plan.md` and `RELEASE_NOTES_2.0.md`).
+* The library bugs fixed in Phase 0 and Phase 1, named in the notes above: the empty `Range`s in
+  `Rpc::image_coordinate_jac_parm` and `OrbitDataImageGroundConnection::image_coordinate_jac_parm`,
+  uninitialized `MemoryRasterImage` pixels, the leaks the sanitizer build found, the
+  `RsmIndirectCovarianceB` copy, `SmoothImage` with half size 0, `QuaternionOrbitData::interpolate` with a
+  `TimeWithDerivative`, `OffsetImageMask`, `IgcMapProjected`'s mask check, `DoughnutAverage` without
+  gores, `WithParameter::add_identity_gradient` not virtual, the planetocentric `SetGeogCS` check,
+  destructors that could throw, `PiecewiseLinear`'s search, the shared static `boost::format` objects,
+  the float loop counter and string to number fixes, and the finite difference jacobians restoring their
+  parameters.
+* This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
+  with port / port in part / not applicable for each.
+
+**Done:** (none yet)
+
+---
+
+## Entries after the split (newest last)
+
+(none yet)

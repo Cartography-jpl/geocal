@@ -107,7 +107,7 @@ public:
   TestClass2(const arr2& File_size, const arr2& Tile_size,
              unsigned int Number_tile = 2)
     : TiledFile<int, 2>(File_size, Tile_size, Number_tile),
-      data(boost::extents[File_size[0]][File_size[1]]), nread(0), nwrite(0)
+      data(boost::extents[File_size[0]][File_size[1]])
   {
     for(index i = 0; i < File_size[0]; ++i)
       for(index j = 0; j < File_size[1]; ++j)
@@ -132,8 +132,8 @@ public:
         data[i][j] = *V;
   }
   mutable boost::multi_array<int, 2> data;
-  mutable int nread;
-  mutable int nwrite;
+  mutable int nread{0};
+  mutable int nwrite{0};
 };
 
 using atype2 = boost::array<boost::multi_array_types::index, 2>;

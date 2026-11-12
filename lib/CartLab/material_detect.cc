@@ -1,6 +1,7 @@
 #include "material_detect.h"
 #include "ibis_file.h"
 #include "raster_image_multi_band_variable.h"
+#include <algorithm>
 #include <boost/foreach.hpp>
 
 using namespace GeoCal;
@@ -153,7 +154,7 @@ MaterialDetect::MaterialDetect(
   using mvaltype = std::map<int, MaterialClass>::value_type;
   BOOST_FOREACH(const mvaltype& m, mclass)
     material.push_back(m.second);
-  std::sort(material.begin(), material.end(), material_class_sort);
+  std::ranges::sort(material, material_class_sort);
 }
 
 //-----------------------------------------------------------------------

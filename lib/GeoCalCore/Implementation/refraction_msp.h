@@ -56,7 +56,7 @@ public:
   double f_r(double r) const;
 private:
   double wavelength_, temperature_, pressure_;
-  gsl_integration_glfixed_table* quad_table;
+  gsl_integration_glfixed_table* quad_table{nullptr};
   double r_calc(double lat, double h) const;
   double r_tropopause(const GroundCoordinate& Gc_target) const;
   double r_stratopause(const GroundCoordinate& Gc_target) const;

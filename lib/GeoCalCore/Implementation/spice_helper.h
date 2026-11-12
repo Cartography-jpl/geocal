@@ -176,10 +176,7 @@ public:
 
 class SpicePlanetConstant {
 public:
-  SpicePlanetConstant(int Naif_code = -1)
-    : naif_code(Naif_code), filled_in(false), a(0.0), b(0.0), esq(0.0)
-  {
-  }
+  SpicePlanetConstant(int Naif_code = -1) : naif_code(Naif_code) {}
 
   //-----------------------------------------------------------------------
   /// Planet equatorial radius, in meters
@@ -221,8 +218,8 @@ public:
   }
 private:
   int naif_code;
-  mutable bool filled_in;
-  mutable double a, b, esq;
+  mutable bool filled_in{false};
+  mutable double a{0.0}, b{0.0}, esq{0.0};
   mutable std::string name;
   void fill_in_data() const
   {

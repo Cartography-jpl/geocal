@@ -36,12 +36,13 @@ BOOST_AUTO_TEST_CASE(gdal_dem_scale)
 }
 
 // Height is a plane in lat/lon, so bilinear interpolation reproduces it.
-static double plane(double lat, double lon)
+namespace {
+double plane(double lat, double lon)
 {
   return 100 + 1000 * (lon - 44.0) + 500 * (lat - 35.0);
 }
 
-static void make_plane_dem(const std::string& fname, int dt, bool with_map)
+void make_plane_dem(const std::string& fname, int dt, bool with_map)
 {
   MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.0, 35.5, 44.5, 35.0,
              50, 50);
@@ -58,6 +59,7 @@ static void make_plane_dem(const std::string& fname, int dt, bool with_map)
       img->write(i, j, plane(lat, lon));
     }
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(synthetic_dem_types)
 {

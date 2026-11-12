@@ -15,11 +15,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  Statistic()
-    : sum_(0), sum_squares_(0), min_(0), max_(0), sum_abs_(0), count_(0),
-      min_index_(0), max_index_(0)
-  {
-  }
+  Statistic() = default;
   void add(double x);
 
   //-----------------------------------------------------------------------
@@ -89,8 +85,8 @@ public:
 
   void print(std::ostream& Os) const;
 private:
-  double sum_, sum_squares_, min_, max_, sum_abs_;
-  int count_, min_index_, max_index_;
+  double sum_{0}, sum_squares_{0}, min_{0}, max_{0}, sum_abs_{0};
+  int count_{0}, min_index_{0}, max_index_{0};
   GEOCAL_SERIALIZABLE();
 };
 }

@@ -19,24 +19,27 @@ using namespace GeoCal;
 // line breaks), written out by hand: std::regex has no such defaults, and
 // libstdc++'s matcher recurses once per character, so a long value
 // overflows the stack.
-static bool is_space(char c)
+namespace {
+bool is_space(char c)
 {
   return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
          c == '\v';
 }
-static bool is_key_char(char c)
+bool is_key_char(char c)
 {
   return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '-' ||
          c == '.';
 }
+} // namespace
 // Line boundaries as Boost.Regex has them: '\n', '\r' and '\f' separate
 // lines, except that there is no boundary between the '\r' and '\n' of
 // "\r\n". ^ matches at a line start, $ at a line end.
-static bool is_sep(char c)
+namespace {
+bool is_sep(char c)
 {
   return c == '\n' || c == '\r' || c == '\f';
 }
-static bool is_line_start(const std::string& S, std::size_t P)
+bool is_line_start(const std::string& S, std::size_t P)
 {
   if(P == 0)
     return true;
@@ -44,7 +47,7 @@ static bool is_line_start(const std::string& S, std::size_t P)
     return false;
   return !(S[P - 1] == '\r' && P < S.size() && S[P] == '\n');
 }
-static bool is_line_end(const std::string& S, std::size_t P)
+bool is_line_end(const std::string& S, std::size_t P)
 {
   if(P == S.size())
     return true;
@@ -52,11 +55,13 @@ static bool is_line_end(const std::string& S, std::size_t P)
     return false;
   return !(S[P] == '\n' && P > 0 && S[P - 1] == '\r');
 }
+} // namespace
 // Match ":\s*key\s*$" with the ':' at Colon. On success set Key and End
 // (where the match ends: the last line end in the trailing white space,
 // as the greedy \s* followed by $ does).
-static bool match_tail(const std::string& S, std::size_t Colon,
-                       std::string& Key, std::size_t& End)
+namespace {
+bool match_tail(const std::string& S, std::size_t Colon, std::string& Key,
+                std::size_t& End)
 {
   std::size_t n = S.size();
   std::size_t p = Colon + 1;
@@ -78,6 +83,7 @@ static bool match_tail(const std::string& S, std::size_t Colon,
     }
   return false;
 }
+} // namespace
 std::vector<std::pair<std::string, std::string>> scan(const std::string& S)
 {
   std::vector<std::pair<std::string, std::string>> res;

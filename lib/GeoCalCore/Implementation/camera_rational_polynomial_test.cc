@@ -71,8 +71,9 @@ BOOST_AUTO_TEST_CASE(apply_rational_test)
 // Homography x' = (a x + b y + c) / (g x + h y + 1) etc, which is a rational
 // polynomial of order 1 with the 3 row (shared denominator) form. The
 // inverse is the inverse 3x3 matrix, which gives an independent check.
-static void homography(blitz::Array<double, 2>& kappa,
-                       blitz::Array<double, 2>& kappa_inv)
+namespace {
+void homography(blitz::Array<double, 2>& kappa,
+                blitz::Array<double, 2>& kappa_inv)
 {
   double H[3][3] = {
       {1.02, 0.01, 0.0005}, {-0.015, 0.98, -0.0003}, {2.0, -1.5, 1}};
@@ -98,6 +99,7 @@ static void homography(blitz::Array<double, 2>& kappa,
       kappa_inv(i, j) = I[i][j] / I[2][2];
     }
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(homography_round_trip)
 {

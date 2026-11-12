@@ -399,14 +399,16 @@ void RsmPolynomial::print(std::ostream& Os) const
      << "  Max order:      " << max_order_ << "\n";
 }
 
-static boost::format sizeformat()
+namespace {
+boost::format sizeformat()
 {
   return boost::format("%|1$01d|%|2$01d|%|3$01d|%|4$03d|");
 }
-static boost::format coeffformat()
+boost::format coeffformat()
 {
   return boost::format("%|1$+21.14E|");
 }
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Write out the polynomial data as a TRE string. Note that you don't

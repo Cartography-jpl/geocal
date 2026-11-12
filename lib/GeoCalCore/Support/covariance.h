@@ -15,7 +15,7 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor
   //-----------------------------------------------------------------------
-  Covariance() : sum1(0), sum2(0), sum_product(0), count_(0) {}
+  Covariance() = default;
 
   //-----------------------------------------------------------------------
   /// Add another pair to the running total.
@@ -69,11 +69,11 @@ public:
   }
   void print(std::ostream& os) const;
 private:
-  double sum1;        ///< Sum of the first value.
-  double sum2;        ///< Sum of the second value.
-  double sum_product; ///< Sum of the product of the two
+  double sum1{0};        ///< Sum of the first value.
+  double sum2{0};        ///< Sum of the second value.
+  double sum_product{0}; ///< Sum of the product of the two
   ///values.
-  int count_; ///< Number of items that have been added.
+  int count_{0}; ///< Number of items that have been added.
   GEOCAL_SERIALIZABLE();
 };
 }

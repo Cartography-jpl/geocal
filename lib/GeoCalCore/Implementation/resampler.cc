@@ -608,10 +608,10 @@ private:
       P.step = (ptype != PROJECTED ? s : std::sqrt(s));
     }
   }
-  ProjectionType ptype;
-  bool enabled;
+  ProjectionType ptype{PROJECTED};
+  bool enabled{true};
   int nrow, ncol, step;
-  double fill_value_threshold, max_step2;
+  double fill_value_threshold, max_step2{0};
 };
 
 //-------------------------------------------------------------------------
@@ -624,9 +624,8 @@ ResamplerCoordinateCheck::ResamplerCoordinateCheck(int Number_row,
                                                    int Number_col, int Step,
                                                    F Coor, const MapInfo& Mi,
                                                    double Fill_value_threshold)
-  : ptype(PROJECTED), enabled(true), nrow(Number_row), ncol(Number_col),
-    step(std::max(Step, 1)), fill_value_threshold(Fill_value_threshold),
-    max_step2(0)
+  : nrow(Number_row), ncol(Number_col), step(std::max(Step, 1)),
+    fill_value_threshold(Fill_value_threshold)
 {
   const CoordinateConverter& c = Mi.coordinate_converter();
   if(dynamic_cast<const GeodeticConverter*>(&c))

@@ -55,7 +55,7 @@ private:
 class GeometricTiePoints : public Printable<GeometricTiePoints>,
                            public Observable<GeometricTiePoints> {
 public:
-  GeometricTiePoints() : replace_point_(-1) {}
+  GeometricTiePoints() = default;
 
   ~GeometricTiePoints() override = default;
   void add_point(const ImageCoordinate& X_ic, const ImageCoordinate& Y_ic);
@@ -94,7 +94,7 @@ public:
   }
 private:
   std::vector<ImageCoordinate> y_tie, x_tie;
-  int replace_point_;
+  int replace_point_{-1};
   GEOCAL_SERIALIZABLE();
 };
 

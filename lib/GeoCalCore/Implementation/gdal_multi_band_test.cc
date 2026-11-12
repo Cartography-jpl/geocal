@@ -9,7 +9,8 @@ using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(gdal_multi_band, RpcFixture)
 
-static RasterImageMultiBandVariable make_bands(int nline, int nsamp, int nband)
+namespace {
+RasterImageMultiBandVariable make_bands(int nline, int nsamp, int nband)
 {
   std::vector<boost::shared_ptr<RasterImage>> b;
   for(int k = 0; k < nband; ++k) {
@@ -21,6 +22,7 @@ static RasterImageMultiBandVariable make_bands(int nline, int nsamp, int nband)
   }
   return RasterImageMultiBandVariable(b);
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(create_and_read)
 {

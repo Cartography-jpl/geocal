@@ -261,8 +261,8 @@ BOOST_AUTO_TEST_CASE(invalid_euler_order)
 
 // Convert to a plain QuaternionOrbitData and recover the angles with the same
 // order.
-static void check_order_round_trip(YprOrbitDataFixture& f,
-                                   const std::string& order)
+namespace {
+void check_order_round_trip(YprOrbitDataFixture& f, const std::string& order)
 {
   YprOrbitData ypr(f.t, f.pos_ci, f.vel_ci, f.yaw, f.pitch, f.roll, order);
   QuaternionOrbitData qod(f.t, f.pos_ci, f.vel_ci, ypr.sc_to_ci());
@@ -273,6 +273,7 @@ static void check_order_round_trip(YprOrbitDataFixture& f,
       "Order " << order << " gave yaw " << ypr2.yaw() << " pitch "
                << ypr2.pitch() << " roll " << ypr2.roll());
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(round_trip_zyx_orders)
 {

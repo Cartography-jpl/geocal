@@ -17,8 +17,8 @@ using namespace blitz;
 class ResamplerFixture : public GlobalFixture {
 public:
   ResamplerFixture()
-    : nsub(2), mi(boost::make_shared<GeodeticConverter>(), 10.0, 11.0, 11.0,
-                  10.0, 200, 200)
+    : mi(boost::make_shared<GeodeticConverter>(), 10.0, 11.0, 11.0, 10.0, 200,
+         200)
   {
     // A rotated swath, with pixels a little larger than the MapInfo
     // pixels so most output pixels see several subpixels. The
@@ -226,7 +226,7 @@ public:
   {
     ThreadPool::thread_pool().number_thread(ThreadPool::default_number_thread);
   }
-  int nsub;
+  int nsub{2};
   MapInfo mi;
   blitz::Array<double, 2> x, y, data, data_fill;
 };
@@ -602,8 +602,8 @@ BOOST_AUTO_TEST_CASE(no_valid_points)
 // Center aligned bilinear interpolation to Nsub subpixels, with linear
 // extrapolation at the edges: subpixel k is at raw position
 // (k + 0.5) / Nsub - 0.5. Written out directly as a reference.
-static blitz::Array<double, 2> zoom_center(const blitz::Array<double, 2>& A,
-                                           int Nsub)
+namespace {
+blitz::Array<double, 2> zoom_center(const blitz::Array<double, 2>& A, int Nsub)
 {
   int nl = A.rows(), ns = A.cols();
   blitz::Array<double, 2> res(nl * Nsub, ns * Nsub);
@@ -622,6 +622,7 @@ static blitz::Array<double, 2> zoom_center(const blitz::Array<double, 2>& A,
     }
   return res;
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(raster_ctor_center_aligned)
 {
@@ -828,9 +829,9 @@ BOOST_AUTO_TEST_CASE(determine_range_matches_reference)
 // on Lat0, Lon0, returning latitude and longitude in degrees. We
 // build this in a local azimuthal equidistant projection, so it is a
 // sensible swath even over a pole.
-static void local_swath(double Lat0, double Lon0, int N, double Spacing,
-                        blitz::Array<double, 2>& Lat,
-                        blitz::Array<double, 2>& Lon)
+namespace {
+void local_swath(double Lat0, double Lon0, int N, double Spacing,
+                 blitz::Array<double, 2>& Lat, blitz::Array<double, 2>& Lon)
 {
   std::ostringstream s;
   s << "+proj=aeqd +lat_0=" << Lat0 << " +lon_0=" << Lon0
@@ -846,11 +847,13 @@ static void local_swath(double Lat0, double Lon0, int N, double Spacing,
       Lon(i, j) = c.longitude();
     }
 }
+} // namespace
 
 // Convert lat/lon to the X/Y coordinates of a MapInfo.
-static void to_map(const MapInfo& Mi, const blitz::Array<double, 2>& Lat,
-                   const blitz::Array<double, 2>& Lon,
-                   blitz::Array<double, 2>& X, blitz::Array<double, 2>& Y)
+namespace {
+void to_map(const MapInfo& Mi, const blitz::Array<double, 2>& Lat,
+            const blitz::Array<double, 2>& Lon, blitz::Array<double, 2>& X,
+            blitz::Array<double, 2>& Y)
 {
   X.resize(Lat.shape());
   Y.resize(Lat.shape());
@@ -861,11 +864,13 @@ static void to_map(const MapInfo& Mi, const blitz::Array<double, 2>& Lat,
           Geodetic(Lat(i, j), Lon(i, j)), X(i, j), Y(i, j), z);
     }
 }
+} // namespace
 
 // Bilinear interpolation to nsub subpixels, like
 // scipy.ndimage.zoom(order=1) does.
-static blitz::Array<double, 2> zoom_bilinear(const blitz::Array<double, 2>& A,
-                                             int Nsub)
+namespace {
+blitz::Array<double, 2> zoom_bilinear(const blitz::Array<double, 2>& A,
+                                      int Nsub)
 {
   blitz::Array<double, 2> res(A.rows() * Nsub, A.cols() * Nsub);
   for(int i = 0; i < res.rows(); ++i)
@@ -880,9 +885,11 @@ static blitz::Array<double, 2> zoom_bilinear(const blitz::Array<double, 2>& A,
     }
   return res;
 }
+} // namespace
 
 // Check that F throws an Exception with Msg in the message.
-template<class F> static void check_throw_msg(F f, const std::string& Msg)
+namespace {
+template<class F> void check_throw_msg(F f, const std::string& Msg)
 {
   try {
     f();
@@ -892,10 +899,12 @@ template<class F> static void check_throw_msg(F f, const std::string& Msg)
       BOOST_ERROR("Exception didn't have \"" + Msg + "\":\n" + e.what());
   }
 }
+} // namespace
 
 // 200 x 200 swath at 0.01 degrees, crossing the date line at column 100.
-static void date_line_swath(blitz::Array<double, 2>& Lon,
-                            blitz::Array<double, 2>& Lat, bool Lon360 = false)
+namespace {
+void date_line_swath(blitz::Array<double, 2>& Lon, blitz::Array<double, 2>& Lat,
+                     bool Lon360 = false)
 {
   Lon.resize(200, 200);
   Lat.resize(200, 200);
@@ -906,6 +915,7 @@ static void date_line_swath(blitz::Array<double, 2>& Lon,
       Lat(i, j) = 10.005 + i * 0.01;
     }
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(date_line_geodetic_throws)
 {
@@ -1193,7 +1203,8 @@ BOOST_AUTO_TEST_CASE(no_false_positive_wide_scan)
 // maia-misc-tools build_resampler does it, but with the swath range
 // fixed to match the trimmed coordinates. Returns the resampler built
 // with the array constructor, and the swath range it needs.
-static boost::shared_ptr<Resampler>
+namespace {
+boost::shared_ptr<Resampler>
 reference_create(const blitz::Array<double, 2>& Lat,
                  const blitz::Array<double, 2>& Lon, const MapInfo& Mi,
                  int Nsub, int Boundary, int& Lstart, int& Nline, int& Sstart,
@@ -1242,12 +1253,14 @@ reference_create(const blitz::Array<double, 2>& Lat,
   Nsamp = xt.cols() / Nsub;
   return r;
 }
+} // namespace
 
 // A UTM MapInfo of 200 x 200 pixels of 100 m, and a 300 x 300 swath at
 // 250 m that is rotated, extends well past it on every side, and
 // isn't aligned with it.
-static void utm_swath(MapInfo& Mi, blitz::Array<double, 2>& Lat,
-                      blitz::Array<double, 2>& Lon, int N = 300)
+namespace {
+void utm_swath(MapInfo& Mi, blitz::Array<double, 2>& Lat,
+               blitz::Array<double, 2>& Lon, int N = 300)
 {
   auto conv = OgrCoordinateConverter::utm_converter(11);
   Mi = MapInfo(conv, 380000.0, 3800000.0, 400000.0, 3780000.0, 200, 200);
@@ -1265,10 +1278,12 @@ static void utm_swath(MapInfo& Mi, blitz::Array<double, 2>& Lat,
       Lon(i, j) = gc->longitude();
     }
 }
+} // namespace
 
 // Subset of the full swath Data that R needs.
-static blitz::Array<double, 2> swath_subset(const Resampler& R,
-                                            const blitz::Array<double, 2>& Data)
+namespace {
+blitz::Array<double, 2> swath_subset(const Resampler& R,
+                                     const blitz::Array<double, 2>& Data)
 {
   return Data(Range(R.swath_line_start(),
                     R.swath_line_start() + R.swath_number_line() - 1),
@@ -1276,7 +1291,7 @@ static blitz::Array<double, 2> swath_subset(const Resampler& R,
                     R.swath_sample_start() + R.swath_number_sample() - 1));
 }
 
-static blitz::Array<double, 2> swath_data(int Nl, int Ns)
+blitz::Array<double, 2> swath_data(int Nl, int Ns)
 {
   blitz::Array<double, 2> d(Nl, Ns);
   for(int i = 0; i < Nl; ++i)
@@ -1284,6 +1299,7 @@ static blitz::Array<double, 2> swath_data(int Nl, int Ns)
       d(i, j) = (i * 37 + j * 101) % 997 + 0.25;
   return d;
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(create_from_lat_lon_matches_reference)
 {

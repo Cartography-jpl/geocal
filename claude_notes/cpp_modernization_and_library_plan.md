@@ -1704,6 +1704,29 @@ in short:
    * *Done 2026-11-11:* `modernize-use-using` (125) and
      `modernize-concat-nested-namespaces` (13), all by clang-tidy's fixes;
      no macros involved. The regenerated SWIG wrappers are unchanged.
+   * *Done 2026-11-11:* `misc-use-anonymous-namespace` (101 file-level
+     `static` functions and variables, by script: clang-tidy has no fix),
+     `modernize-use-ranges` and `modernize-use-default-member-init`.
+     `swig_rules/doxygen_single.cfg` now has `EXTRACT_ANON_NSPACES = NO`
+     (like `EXTRACT_STATIC = NO`): with it on, doxy2swig wrote
+     `anonymous_namespace{orbit_des.cc}::...` docstrings SWIG can't parse.
+     8 `use-ranges` sites stay `std::` with a NOLINT block: `Time` and
+     `InterestPoint` define only `operator<`, and `CombineOrbit`'s searches
+     compare a `Time` with an orbit, which `std::ranges` (needing
+     `totally_ordered`/`strict_weak_order` both ways) doesn't accept.
+     *`cppcoreguidelines-prefer-member-initializer` stays off:* its fixes
+     moved assignments ahead of the code they depend on (the `Fftw2d*`
+     plan before its buffers are allocated, and outside `#ifdef
+     HAVE_FFTW`; `QuaternionOrbitData`'s `sc_to_cf_with_der` before
+     `sc_to_cf_` is set), which compilers don't warn about, and gave
+     overlapping fixes in constructors with several. Not worth 66 sites
+     by hand for style.
+     *For `special-member-functions` (next):* use
+     `AllowMissingMoveFunctions`. Blitz arrays share data when
+     copy-constructed but copy elements on assignment, so defaulted move
+     operations on classes holding them (`AutoDerivative`, `ArrayAd`, ...)
+     would break `std::swap` (the temporary shares the storage that
+     the next assignment overwrites). Those classes stay copy-only.
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,

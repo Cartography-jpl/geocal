@@ -315,10 +315,10 @@ BOOST_AUTO_TEST_CASE(inverse_fails2)
 
 // Grid of ground points covering the area of the fixture RPC, with a
 // height that varies with position.
-static void
-rpc_test_points(const Rpc& R,
-                std::vector<boost::shared_ptr<GroundCoordinate>>& gc,
-                std::vector<ImageCoordinate>& ic, int n = 7)
+namespace {
+void rpc_test_points(const Rpc& R,
+                     std::vector<boost::shared_ptr<GroundCoordinate>>& gc,
+                     std::vector<ImageCoordinate>& ic, int n = 7)
 {
   for(int i = 0; i < n; ++i)
     for(int j = 0; j < n; ++j)
@@ -330,6 +330,7 @@ rpc_test_points(const Rpc& R,
         ic.push_back(R.image_coordinate(*gc.back()));
       }
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(fit_recovers_known_rpc)
 {

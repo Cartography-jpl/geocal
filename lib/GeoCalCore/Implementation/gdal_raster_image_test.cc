@@ -12,17 +12,20 @@ using namespace GeoCal;
 // case that reads a file writes it first, with these.
 
 // A small byte image with no map info or RPC.
-static void write_plain_file(const std::string& fname)
+namespace {
+void write_plain_file(const std::string& fname)
 {
   GdalRasterImage out(fname, "GTiff", 20, 30, 1, GdalRasterImage::Byte);
   for(int i = 0; i < 20; ++i)
     for(int j = 0; j < 30; ++j)
       out.write(i, j, (i + j) % 256);
 }
+} // namespace
 
 // The image map_info_round_trip writes: 20 x 25, value i * 0.5 + j, with
 // map info.
-static void write_map_info_file(const std::string& fname)
+namespace {
+void write_map_info_file(const std::string& fname)
 {
   MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75, 36.0,
              25, 20);
@@ -31,10 +34,12 @@ static void write_map_info_file(const std::string& fname)
     for(int j = 0; j < 25; ++j)
       out.write(i, j, (double)(i * 0.5 + j));
 }
+} // namespace
 
 // The image multi_band_round_trip writes: 12 x 14, 3 bands, band 1 is
 // i * 100 + j, band 2 its negative, band 3 is 7.
-static void write_three_band_file(const std::string& fname)
+namespace {
+void write_three_band_file(const std::string& fname)
 {
   GdalRasterImage b1(fname, "GTiff", 12, 14, 3, GdalRasterImage::Int16);
   GdalRasterImage b2(b1.data_set(), 2);
@@ -46,6 +51,7 @@ static void write_three_band_file(const std::string& fname)
       b3.write(i, j, 7);
     }
 }
+} // namespace
 
 BOOST_FIXTURE_TEST_SUITE(gdal_raster_image, GlobalFixture)
 
@@ -204,11 +210,13 @@ BOOST_AUTO_TEST_CASE(handle_point_read)
 
 // Pattern that fits in the range of every data type, with a fractional
 // part for floating point.
-static double test_pattern(int i, int j, bool fractional)
+namespace {
+double test_pattern(int i, int j, bool fractional)
 {
   double v = ((i * 31 + j * 7) % 200) + 1;
   return fractional ? v + 0.25 : v;
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(data_type_round_trip)
 {
@@ -531,9 +539,9 @@ BOOST_AUTO_TEST_CASE(metadata_handling)
   BOOST_CHECK_EQUAL(a[2], 3);
   BOOST_CHECK_EQUAL(img.metadata<std::string>("OTHER", "MYDOMAIN"), "abc");
   std::vector<std::string> keys = img.metadata_list();
-  BOOST_CHECK(std::find(keys.begin(), keys.end(), "MY_KEY") != keys.end());
-  BOOST_CHECK(std::find(keys.begin(), keys.end(), "MY_ARR") != keys.end());
-  BOOST_CHECK(std::find(keys.begin(), keys.end(), "OTHER") == keys.end());
+  BOOST_CHECK(std::ranges::find(keys, "MY_KEY") != keys.end());
+  BOOST_CHECK(std::ranges::find(keys, "MY_ARR") != keys.end());
+  BOOST_CHECK(std::ranges::find(keys, "OTHER") == keys.end());
   keys = img.metadata_list("MYDOMAIN");
   BOOST_CHECK_EQUAL((int)keys.size(), 1);
   BOOST_CHECK_EQUAL(keys[0], "OTHER");

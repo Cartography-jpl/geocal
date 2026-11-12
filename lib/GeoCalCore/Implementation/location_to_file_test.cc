@@ -19,14 +19,14 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(lf.find(7, 7), "file3");
   std::vector<std::string> flist = lf.find_region(2, 2, 2, 3);
   // Sort so we can test files w/o worrying about order they are returned.
-  std::sort(flist.begin(), flist.end());
+  std::ranges::sort(flist);
   BOOST_CHECK_EQUAL((int)flist.size(), 2);
   BOOST_CHECK_EQUAL(flist[0], "file1");
   BOOST_CHECK_EQUAL(flist[1], "file2");
   flist = lf.find_region(7, 4, 1, 1);
   BOOST_CHECK_EQUAL((int)flist.size(), 0);
   flist = lf.find_region(2, 3, 10, 10);
-  std::sort(flist.begin(), flist.end());
+  std::ranges::sort(flist);
   BOOST_CHECK_EQUAL((int)flist.size(), 3);
   BOOST_CHECK_EQUAL(flist[0], "file1");
   BOOST_CHECK_EQUAL(flist[1], "file2");
@@ -74,10 +74,10 @@ BOOST_AUTO_TEST_CASE(overlapping_regions)
   f = lf.find(9, 9);
   BOOST_CHECK(f == "a" || f == "b");
   std::vector<std::string> flist = lf.find_region(6, 6, 1, 1);
-  std::sort(flist.begin(), flist.end());
+  std::ranges::sort(flist);
   BOOST_CHECK_EQUAL((int)flist.size(), 3);
   flist = lf.find_region(9, 9, 1, 1);
-  std::sort(flist.begin(), flist.end());
+  std::ranges::sort(flist);
   BOOST_CHECK_EQUAL((int)flist.size(), 2);
   BOOST_CHECK_EQUAL(flist[0], "a");
   BOOST_CHECK_EQUAL(flist[1], "b");

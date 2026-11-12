@@ -33,10 +33,12 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameter);
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-static boost::format f_format()
+namespace {
+boost::format f_format()
 {
   return boost::format("%|1$-80s|%|2$-40s|%|3$-40s|");
 }
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Write the part of the TRE string for the image identification,

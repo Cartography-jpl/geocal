@@ -40,10 +40,12 @@ void RsmBase::load([[maybe_unused]] Archive& ar, const unsigned int version)
 GEOCAL_IMPLEMENT(RsmBase);
 #endif
 
-static boost::format f_format()
+namespace {
+boost::format f_format()
 {
   return boost::format("%|1$-80s|%|2$-40s|");
 }
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Write the part of the TRE string for the image identification and

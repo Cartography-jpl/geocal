@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "unit_test_support.h"
 #include "rsm_rational_polynomial.h"
 #include "rsm_fixture.h"
@@ -63,16 +64,12 @@ BOOST_AUTO_TEST_CASE(fit_data_test)
         y.push_back(gc->latitude());
         z.push_back(gc->height_reference_surface());
       }
-  r.fit_offset_and_scale(*std::min_element(line.begin(), line.end()),
-                         *std::max_element(line.begin(), line.end()),
-                         *std::min_element(sample.begin(), sample.end()),
-                         *std::max_element(sample.begin(), sample.end()),
-                         *std::min_element(x.begin(), x.end()),
-                         *std::max_element(x.begin(), x.end()),
-                         *std::min_element(y.begin(), y.end()),
-                         *std::max_element(y.begin(), y.end()),
-                         *std::min_element(z.begin(), z.end()),
-                         *std::max_element(z.begin(), z.end()));
+  r.fit_offset_and_scale(
+      *std::ranges::min_element(line), *std::ranges::max_element(line),
+      *std::ranges::min_element(sample), *std::ranges::max_element(sample),
+      *std::ranges::min_element(x), *std::ranges::max_element(x),
+      *std::ranges::min_element(y), *std::ranges::max_element(y),
+      *std::ranges::min_element(z), *std::ranges::max_element(z));
   r.fit_data(line, sample, x, y, z);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = r.image_coordinate(gp.longitude(), gp.latitude(),

@@ -18,7 +18,9 @@
 using namespace GeoCal;
 
 #ifdef USE_VICAR_OGR
-static VicarOgr vlogr;
+namespace {
+VicarOgr vlogr;
+} // namespace
 #endif
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION

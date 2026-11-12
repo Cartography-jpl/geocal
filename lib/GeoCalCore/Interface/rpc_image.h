@@ -184,8 +184,8 @@ private:
   boost::shared_ptr<RasterImage> raw_img_; ///< Raw image
   boost::shared_ptr<RasterImage> img_avg_;
   ///< Image, possibly averaged.
-  int line_avg_fact_;   ///< Factor we have averaged by.
-  int sample_avg_fact_; ///< Factor we have averaged by.
+  int line_avg_fact_{9};   ///< Factor we have averaged by.
+  int sample_avg_fact_{9}; ///< Factor we have averaged by.
   std::vector<boost::shared_ptr<GroundCoordinate>> gref;
   ///< List of points in reference image
   std::vector<boost::shared_ptr<GroundCoordinate>> gnew;

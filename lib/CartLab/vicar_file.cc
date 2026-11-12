@@ -58,7 +58,9 @@ GEOCAL_IMPLEMENT(VicarFile);
 int VicarFile::instance = 1;
 
 #ifdef HAVE_GDAL
-static VicarOgr vogr;
+namespace {
+VicarOgr vogr;
+} // namespace
 #endif
 
 //-----------------------------------------------------------------------

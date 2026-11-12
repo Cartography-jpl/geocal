@@ -6,7 +6,7 @@ using namespace GeoCal;
 
 class ObservableTest : public Observable<ObservableTest> {
 public:
-  ObservableTest() : v_(0) {}
+  ObservableTest() = default;
   ~ObservableTest() override = default;
   int v() const { return v_; }
   void v(int newv)
@@ -23,17 +23,17 @@ public:
     remove_observer_do(Obs, *this);
   }
 private:
-  int v_;
+  int v_{0};
 };
 
 class ObserverTest : public Observer<ObservableTest> {
 public:
-  ObserverTest() : myv_(-1) {}
+  ObserverTest() = default;
   ~ObserverTest() override = default;
   int myv() { return myv_; }
   void notify_update(const ObservableTest& T) override { myv_ = T.v(); }
 private:
-  int myv_;
+  int myv_{-1};
 };
 
 // Copying an observer copied its this_obj, so registering the copy
@@ -75,13 +75,13 @@ BOOST_AUTO_TEST_CASE(proper_cleanup)
 // Observer that records the add and remove hooks.
 class ObserverHooks : public ObserverTest {
 public:
-  ObserverHooks() : nadd(0), nremove(0), nadd_obj(0), nremove_obj(0) {}
+  ObserverHooks() = default;
   ~ObserverHooks() override = default;
   void notify_add(ObservableTest&) override { ++nadd_obj; }
   void notify_add() override { ++nadd; }
   void notify_remove(ObservableTest&) override { ++nremove_obj; }
   void notify_remove() override { ++nremove; }
-  int nadd, nremove, nadd_obj, nremove_obj;
+  int nadd{0}, nremove{0}, nadd_obj{0}, nremove_obj{0};
 };
 
 BOOST_AUTO_TEST_CASE(remove_observer)

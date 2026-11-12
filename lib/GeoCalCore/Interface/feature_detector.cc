@@ -2,6 +2,7 @@
 #include "sub_raster_image.h"
 #include "null_deleter.h"
 #include "geocal_serialize_support.h"
+#include <algorithm>
 #include <cmath>
 #include <boost/foreach.hpp>
 using namespace GeoCal;
@@ -68,7 +69,9 @@ FeatureDetector::ip_grid(const RasterImage& Img, const GroundMask* M, int i,
   SubRasterImage sub_img(const_pointer(Img), sline, ssamp, eline - sline,
                          esamp - ssamp);
   std::vector<InterestPoint> ip_list = interest_point_detect(sub_img);
+  // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
   std::sort(ip_list.begin(), ip_list.end());
+  // NOLINTEND(modernize-use-ranges)
   for(int k = ((int)ip_list.size()) - 1; k >= 0; --k) {
     ImageCoordinate best_point = ip_list[k].image_coordinate;
     best_point.line += sline;

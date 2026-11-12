@@ -189,7 +189,7 @@ bool IterativeMorphologicalDilation::fill_iteration_most_neighbors_first(
     std::vector<FrontierPixel>& Fp)
 {
   bool any_change = false;
-  std::sort(Fp.begin(), Fp.end(), neighbor_count_compare());
+  std::ranges::sort(Fp, neighbor_count_compare());
   for(auto& p : Fp) {
     filled_image_(p.i, p.j) = predicted_value(p.i, p.j);
     to_fill.erase(p.it);
@@ -248,7 +248,7 @@ double IterativeMorphologicalDilation::predicted_value(int i, int j) const
   if(count == 0)
     throw Exception("No data found in neighborhood");
   if(prediction_type_ == NEIGBORHOOD_MEDIAN) {
-    std::sort(data.begin(), data.end());
+    std::ranges::sort(data);
     if(count % 2 == 0)
       return (data[count / 2 - 1] + data[count / 2]) / 2.0;
     return data[count / 2];

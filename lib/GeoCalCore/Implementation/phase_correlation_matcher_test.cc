@@ -73,8 +73,9 @@ BOOST_AUTO_TEST_CASE(picmtch4_test)
 // don't work well with this matcher (the window edges dominate the
 // phase correlation), so use the real image from the picmtch4 test and
 // make a copy shifted by a known amount with bilinear interpolation.
-static boost::shared_ptr<MemoryRasterImage>
-shifted_image(const std::string& dir, double dl, double ds)
+namespace {
+boost::shared_ptr<MemoryRasterImage> shifted_image(const std::string& dir,
+                                                   double dl, double ds)
 {
   // Feature at (l, s) in the reference is at (l + dl, s + ds) in the new image.
   static boost::shared_ptr<RasterImage> src;
@@ -98,6 +99,7 @@ shifted_image(const std::string& dir, double dl, double ds)
     }
   return img;
 }
+} // namespace
 
 BOOST_AUTO_TEST_CASE(known_shift)
 {

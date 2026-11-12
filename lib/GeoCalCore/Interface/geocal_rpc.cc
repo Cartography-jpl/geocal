@@ -6,6 +6,7 @@
 #include "simple_dem.h"
 #include "image_ground_connection.h"
 #include "geocal_serialize_support.h"
+#include <algorithm>
 #include <boost/foreach.hpp>
 #include <limits>
 
@@ -143,8 +144,8 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
 
 Rpc::Rpc()
 {
-  std::fill(fit_line_numerator.begin(), fit_line_numerator.end(), false);
-  std::fill(fit_sample_numerator.begin(), fit_sample_numerator.end(), false);
+  std::ranges::fill(fit_line_numerator, false);
+  std::ranges::fill(fit_sample_numerator, false);
 }
 
 //-----------------------------------------------------------------------
@@ -565,7 +566,7 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
           if(fabs(std_res(i)) > Blunder_threshold)
             potential_blunder.push_back(
                 std::pair<double, int>(fabs(std_res(i)), res_index_map[i]));
-        std::sort(potential_blunder.begin(), potential_blunder.end());
+        std::ranges::sort(potential_blunder);
 
         //-----------------------------------------------------------------------
         // Try removing blunders, starting with the one with the largest

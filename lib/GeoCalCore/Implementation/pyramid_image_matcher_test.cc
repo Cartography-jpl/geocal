@@ -26,8 +26,7 @@ public:
            30 * sin((l + 2 * s) / 17.0) + 20 * cos((3 * l - s) / 23.0) +
            10 * sin(l / 5.0) * sin(s / 7.0);
   }
-  PyramidImageMatcherFixture()
-    : ref(256, 256), nw(256, 256), shift_line(6), shift_sample(-10)
+  PyramidImageMatcherFixture() : ref(256, 256), nw(256, 256)
   {
     for(int i = 0; i < 256; ++i)
       for(int j = 0; j < 256; ++j) {
@@ -39,7 +38,7 @@ public:
       }
   }
   MemoryRasterImage ref, nw;
-  int shift_line, shift_sample;
+  int shift_line{6}, shift_sample{-10};
 };
 
 BOOST_FIXTURE_TEST_SUITE(pyramid_image_matcher, PyramidImageMatcherFixture)

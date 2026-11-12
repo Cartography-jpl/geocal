@@ -4,6 +4,7 @@
 #include "sub_raster_image.h"
 #include "raster_averaged.h"
 #include "simple_dem.h"
+#include <algorithm>
 #include <cmath>
 #include <boost/foreach.hpp>
 #include <fstream>
@@ -18,8 +19,7 @@ using namespace GeoCal;
 RpcImage::RpcImage(const boost::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
                    const boost::shared_ptr<Dem>& D, const MapInfo& Mi,
                    int Avg_fact)
-  : RasterImageVariable(Mi), dem_(D), raw_img_(Raw_img), line_avg_fact_(9),
-    sample_avg_fact_(9)
+  : RasterImageVariable(Mi), dem_(D), raw_img_(Raw_img)
 {
   rpc_.reset(new Rpc(R));
   if(Avg_fact > 0) {
@@ -441,7 +441,7 @@ double RpcImage::fit_coarse(const RasterImage& Ref_img,
   interest_point(Fd, M, fgs);
   double dist_ave = match(new_img, Im);
   rpc_->fit_coarse(gref, ic);
-  std::sort(dist.begin(), dist.end());
+  std::ranges::sort(dist);
   std::cerr << "Have " << dist.size() << " good points\n";
   std::cerr << "Average diff: " << dist_ave << " m\n";
   std::cerr << "Median diff:  " << dist[dist.size() / 2] << " m\n";
@@ -482,7 +482,7 @@ double RpcImage::fit_fine(const ImageMatcher& Im, double Blunder_threshold,
       dist_ave += dist[i];
     }
   dist_ave /= dist_no_blunder.size();
-  std::sort(dist_no_blunder.begin(), dist_no_blunder.end());
+  std::ranges::sort(dist_no_blunder);
   std::cerr << "Have " << dist_no_blunder.size() << " good points\n";
   std::cerr << "Average diff: " << dist_ave << " m\n";
   std::cerr << "Median diff:  " << dist_no_blunder[dist_no_blunder.size() / 2]

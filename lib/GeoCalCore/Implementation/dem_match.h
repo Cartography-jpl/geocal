@@ -33,7 +33,7 @@ public:
   DemMatch(const boost::shared_ptr<ImageToImageMatch>& Match,
            const boost::shared_ptr<RayIntersect>& Ray_intersect,
            double Max_dist_good_point)
-    : npoint(0), all_stat(new Statistic), good_stat(new Statistic),
+    : all_stat(new Statistic), good_stat(new Statistic),
       diagnostic_value(MAX_DIAGNOSTIC_VALUE + 2), match_(Match),
       ri(Ray_intersect), max_dist(Max_dist_good_point)
   {
@@ -103,7 +103,7 @@ public:
     return good_stat;
   }
 private:
-  mutable int npoint;
+  mutable int npoint{0};
   mutable boost::shared_ptr<Statistic> all_stat, good_stat;
   mutable blitz::Array<int, 1> diagnostic_value;
   boost::shared_ptr<ImageToImageMatch> match_;

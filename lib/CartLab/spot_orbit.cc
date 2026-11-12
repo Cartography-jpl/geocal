@@ -1,4 +1,5 @@
 #include "spot_orbit.h"
+#include <algorithm>
 #include "ecr.h"
 #include "geocal_matrix.h"
 #include "geocal_serialize_support.h"
@@ -93,8 +94,10 @@ boost::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
   //-----------------------------------------------------------------------
 
   using itype = std::vector<Time>::difference_type;
+  // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
   itype iv =
       (int)(std::upper_bound(teph.begin(), teph.end(), T) - teph.begin());
+  // NOLINTEND(modernize-use-ranges)
   itype istart = iv - 4;
   itype iend = iv + 4;
   istart = std::max((itype)0, istart);

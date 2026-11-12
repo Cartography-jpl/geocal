@@ -4,6 +4,7 @@
 #ifdef HAVE_VICAR_RTL
 #include "ibisfile.h" // Vicar P1 routines for IBIS access.
 #endif
+#include <algorithm>
 #include <boost/foreach.hpp>
 #include <iostream>
 
@@ -428,8 +429,8 @@ template<> void IbisColumn<std::string>::flush()
       // -1 To allow space for trailing '\0'. I'm not sure if this is
       // required by IBIS or not, but it seems safest to do.
       std::string trunc = data[i].substr(0, size_byte() - 1);
-      std::copy(trunc.begin(), trunc.end(),
-                d.begin() + static_cast<std::ptrdiff_t>(size_byte()) * i);
+      std::ranges::copy(
+          trunc, d.begin() + static_cast<std::ptrdiff_t>(size_byte()) * i);
     }
     int status =
         IBISColumnWrite(f.ibis_fh(), d.data(), index + 1, 0, f.number_row());

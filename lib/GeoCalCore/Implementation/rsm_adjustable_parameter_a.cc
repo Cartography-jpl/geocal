@@ -32,18 +32,20 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameterA);
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-static boost::format numint()
+namespace {
+boost::format numint()
 {
   return boost::format("%|1$02d|");
 }
-static boost::format numint_missing()
+boost::format numint_missing()
 {
   return boost::format("%|1$2s|");
 }
-static boost::format num_format()
+boost::format num_format()
 {
   return boost::format("%|1$+21.14E|");
 }
+} // namespace
 
 std::string RsmAdjustableParameterA::tre_string() const
 {

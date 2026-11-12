@@ -23,7 +23,7 @@ public:
 
   VicarTiledFile(const boost::shared_ptr<VicarFile>& F, int Band_id = 1,
                  int Number_line_per_tile = 100, int Number_tile = 4)
-    : vicar_file_(F), band_id(Band_id), last_max_index(0)
+    : vicar_file_(F), band_id(Band_id)
   {
     boost::array<index, 2> file_size = {{F->number_line(), F->number_sample()}};
     boost::array<index, 2> tile_size = {
@@ -135,7 +135,7 @@ protected:
 private:
   boost::shared_ptr<VicarFile> vicar_file_;
   int band_id;
-  mutable int last_max_index;
+  mutable int last_max_index{0};
 };
 }
 #endif

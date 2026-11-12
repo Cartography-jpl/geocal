@@ -3,6 +3,7 @@
 #include "geocal_quaternion.h"
 #include "constant.h"
 #include "geocal_serialize_support.h"
+#include <algorithm>
 #include <boost/lexical_cast.hpp>
 
 using namespace GeoCal;
@@ -292,7 +293,7 @@ void MspiCamera::print(std::ostream& Os) const
 int MspiCamera::band_number(int Row_number) const
 {
   std::vector<int>::const_iterator f =
-      std::find(row_number_.begin(), row_number_.end(), Row_number);
+      std::ranges::find(row_number_, Row_number);
   if(f == row_number_.end()) {
     Exception e("Row number not assigned to camera model band: ");
     e << Row_number;

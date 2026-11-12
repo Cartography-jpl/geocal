@@ -5,6 +5,7 @@
 #include "geocal_gsl_fit.h"
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
+#include <algorithm>
 #include <sstream>
 
 using namespace GeoCal;
@@ -371,13 +372,11 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
       }
   if(line.size() == 0)
     throw Exception("Did not get any points for RsmRationalPolynomial fit");
-  fit_offset_and_scale(Min_line, Max_line, Min_sample, Max_sample,
-                       *std::min_element(x.begin(), x.end()),
-                       *std::max_element(x.begin(), x.end()),
-                       *std::min_element(y.begin(), y.end()),
-                       *std::max_element(y.begin(), y.end()),
-                       *std::min_element(z.begin(), z.end()),
-                       *std::max_element(z.begin(), z.end()));
+  fit_offset_and_scale(
+      Min_line, Max_line, Min_sample, Max_sample, *std::ranges::min_element(x),
+      *std::ranges::max_element(x), *std::ranges::min_element(y),
+      *std::ranges::max_element(y), *std::ranges::min_element(z),
+      *std::ranges::max_element(z));
   // Go back through, and also make even spacing in x, y, and
   // z. Without this we can get a polynomial that acts badly at the
   // edge of the fitted range
@@ -441,13 +440,11 @@ void RsmRationalPolynomial::fit_data(const blitz::Array<double, 2>& Data,
   }
   if(line.size() == 0)
     throw Exception("Did not get any points for RsmRationalPolynomial fit");
-  fit_offset_and_scale(Min_line, Max_line, Min_sample, Max_sample,
-                       *std::min_element(x.begin(), x.end()),
-                       *std::max_element(x.begin(), x.end()),
-                       *std::min_element(y.begin(), y.end()),
-                       *std::max_element(y.begin(), y.end()),
-                       *std::min_element(z.begin(), z.end()),
-                       *std::max_element(z.begin(), z.end()));
+  fit_offset_and_scale(
+      Min_line, Max_line, Min_sample, Max_sample, *std::ranges::min_element(x),
+      *std::ranges::max_element(x), *std::ranges::min_element(y),
+      *std::ranges::max_element(y), *std::ranges::min_element(z),
+      *std::ranges::max_element(z));
   fit_data(line, sample, x, y, z);
 }
 
@@ -511,19 +508,21 @@ void RsmRationalPolynomial::print(std::ostream& Os) const
      << "  Nsecond pass fit: " << nsecond_pass_fit_ << "\n";
 }
 
-static boost::format secformat()
+namespace {
+boost::format secformat()
 {
   return boost::format("%|1$03d|%|2$03d|");
 }
-static boost::format scaleformat()
+boost::format scaleformat()
 {
   return boost::format(
       "%|1$+21.14E|%|2$+21.14E|%|3$+21.14E|%|4$+21.14E|%|5$+21.14E|");
 }
-static boost::format numformat()
+boost::format numformat()
 {
   return boost::format("%|1$+21.14E|");
 }
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Write to TRE string.

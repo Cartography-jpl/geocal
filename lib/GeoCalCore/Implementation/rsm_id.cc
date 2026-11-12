@@ -44,34 +44,36 @@ GEOCAL_IMPLEMENT(RsmIdTiming);
 GEOCAL_IMPLEMENT(RsmId);
 #endif
 
-static boost::format f_format()
+namespace {
+boost::format f_format()
 {
   return boost::format("%|1$-80s|%|2$-40s|%|3$-40|%|4$-40|%|5$-40|");
 }
-static boost::format tac()
+boost::format tac()
 {
   return boost::format("%|1$4s|%|2$2s|%|3$2s|%|4$2s|%|5$2s|%|6$9s|");
 }
-static boost::format num_missing()
+boost::format num_missing()
 {
   return boost::format("%|1$21s|");
 }
-static boost::format num_format()
+boost::format num_format()
 {
   return boost::format("%|1$+21.14E|");
 }
-static boost::format numint()
+boost::format numint()
 {
   return boost::format("%|1$08d|");
 }
-static boost::format timingf()
+boost::format timingf()
 {
   return boost::format("%|1$08d|%|2$08d|%|3$+21.14E|%|4$+21.14E|");
 }
-static boost::format timingf_missing()
+boost::format timingf_missing()
 {
   return boost::format("%|1$-58s|");
 }
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Write to TRE string.

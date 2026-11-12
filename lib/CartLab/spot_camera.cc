@@ -1,4 +1,5 @@
 #include "spot_camera.h"
+#include <algorithm>
 #include "geocal_exception.h"
 #include "geocal_serialize_support.h"
 
@@ -74,9 +75,7 @@ FrameCoordinate SpotCamera::frame_coordinate(const ScLookVector& Sl,
                  psi_xdelta * (fres.sample - (number_sample(Band) - 1)))) /
         psi_delta;
   } else {
-    int i = (int)(upper_bound(psi_y_.begin(), psi_y_.end(), yang) -
-                  psi_y_.begin()) -
-            1;
+    int i = (int)(std::ranges::upper_bound(psi_y_, yang) - psi_y_.begin()) - 1;
     fres.sample = (yang - psi_y_[i]) / (psi_y_[i + 1] - psi_y_[i]) + i;
     fres.line =
         (xang - (psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (fres.sample - i))) /
@@ -108,9 +107,7 @@ FrameCoordinateWithDerivative SpotCamera::frame_coordinate_with_derivative(
                  psi_xdelta * (fres.sample - (number_sample(Band) - 1)))) /
         psi_delta;
   } else {
-    int i = (int)(upper_bound(psi_y_.begin(), psi_y_.end(), yang) -
-                  psi_y_.begin()) -
-            1;
+    int i = (int)(std::ranges::upper_bound(psi_y_, yang) - psi_y_.begin()) - 1;
     fres.sample = (yang - psi_y_[i]) / (psi_y_[i + 1] - psi_y_[i]) + i;
     fres.line =
         (xang - (psi_x_[i] + (psi_x_[i + 1] - psi_x_[i]) * (fres.sample - i))) /

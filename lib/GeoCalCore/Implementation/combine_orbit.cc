@@ -182,11 +182,13 @@ boost::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
   ensure_sorted();
 
   // Binary search: find first orbit with min_time > T
+  // NOLINTBEGIN(modernize-use-ranges): comparator mixes types
   auto upper =
       std::upper_bound(orb_list_.begin(), orb_list_.end(), T,
                        [](Time t, const boost::shared_ptr<Orbit>& orb) {
                          return t < orb->min_time();
                        });
+  // NOLINTEND(modernize-use-ranges)
 
   // Candidate is the orbit just before upper
   if(upper == orb_list_.begin()) {
@@ -242,11 +244,13 @@ CombineOrbit::orbit_data(const GeoCal::TimeWithDerivative& T) const
   ensure_sorted();
 
   // Binary search: find first orbit with min_time > T
+  // NOLINTBEGIN(modernize-use-ranges): comparator mixes types
   auto upper = std::upper_bound(
       orb_list_.begin(), orb_list_.end(), T,
       [](const TimeWithDerivative& t, const boost::shared_ptr<Orbit>& orb) {
         return t < orb->min_time();
       });
+  // NOLINTEND(modernize-use-ranges)
 
   // Candidate is the orbit just before upper
   if(upper == orb_list_.begin()) {

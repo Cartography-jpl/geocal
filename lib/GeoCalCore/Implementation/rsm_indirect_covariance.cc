@@ -20,10 +20,12 @@ void RsmIndirectCovariance::serialize(
 GEOCAL_IMPLEMENT(RsmIndirectCovariance);
 #endif
 
-static boost::format f_format()
+namespace {
+boost::format f_format()
 {
   return boost::format("%|1$-80s|%|2$-40s|%|3$-40s|");
 }
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Write the part of the TRE string for the image identification,

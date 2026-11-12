@@ -81,7 +81,7 @@ public:
 
   ErdasBands(const std::string& Fname, int Number_line, int Number_sample,
              int Number_band, int Dt, int Fill_value = 0)
-    : is_closed(false), fname(Fname)
+    : fname(Fname)
   {
     range_min_check(Number_band, 1);
     image_.push_back(boost::shared_ptr<GdalRasterImage>(new GdalRasterImage(
@@ -154,7 +154,7 @@ public:
   int number_band() const { return (int)image_.size(); }
 private:
   std::vector<boost::shared_ptr<GdalRasterImage>> image_;
-  bool is_closed;
+  bool is_closed{false};
   std::string fname;
 };
 

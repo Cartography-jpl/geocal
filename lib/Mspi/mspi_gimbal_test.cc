@@ -20,9 +20,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
 namespace {
 class GimbalObserver : public Observer<MspiGimbal> {
 public:
-  GimbalObserver() : count(0) {}
+  GimbalObserver() = default;
   void notify_update(const MspiGimbal&) override { ++count; }
-  int count;
+  int count{0};
 };
 }
 

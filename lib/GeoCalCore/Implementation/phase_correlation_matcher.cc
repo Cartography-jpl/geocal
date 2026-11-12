@@ -60,7 +60,7 @@ GEOCAL_SPLIT_IMPLEMENT(PhaseCorrelationMatcher);
 
 PhaseCorrelationMatcher::PhaseCorrelationMatcher(int Template_size,
                                                  int Search_size)
-  : fftsize(Template_size), search(Search_size), nohpf(false), subpix(true)
+  : fftsize(Template_size), search(Search_size)
 {
   range_min_check(Template_size, 0);
   range_min_check(Search_size, Template_size);

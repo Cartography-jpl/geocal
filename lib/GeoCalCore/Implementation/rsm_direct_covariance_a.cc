@@ -33,30 +33,32 @@ GEOCAL_IMPLEMENT(RsmDirectCovarianceA);
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-static boost::format numint()
+namespace {
+boost::format numint()
 {
   return boost::format("%|1$02d|");
 }
-static boost::format numint3()
+boost::format numint3()
 {
   return boost::format("%|1$03d|");
 }
-static boost::format numint5()
+boost::format numint5()
 {
   return boost::format("%|1$05d|");
 }
-static boost::format numint_missing()
+boost::format numint_missing()
 {
   return boost::format("%|1$2s|");
 }
-static boost::format num_format()
+boost::format num_format()
 {
   return boost::format("%|1$+21.14E|");
 }
-static boost::format str_format()
+boost::format str_format()
 {
   return boost::format("%|1$-80s|");
 }
+} // namespace
 
 std::string RsmDirectCovarianceA::tre_string() const
 {

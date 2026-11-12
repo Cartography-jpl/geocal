@@ -383,30 +383,32 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
   return resq;
 }
 
-static boost::format frontpart()
+namespace {
+boost::format frontpart()
 {
   return boost::format("%|1$01d|%|2$01d|");
 }
-static boost::format largangeorder()
+boost::format largangeorder()
 {
   return boost::format("%|1$01d|");
 }
-static boost::format nextpart()
+boost::format nextpart()
 {
   return boost::format("%|1$01d|%|2$01d|%|3$013.9f|%|4$8s|%|5$16s|%|6$05d|");
 }
-static boost::format numformat()
+boost::format numformat()
 {
   return boost::format("%|1$+012.2f|");
 }
-static boost::format attnumformat()
+boost::format attnumformat()
 {
   return boost::format("%|1$+18.15f|");
 }
-static boost::format resformat()
+boost::format resformat()
 {
   return boost::format("%|1$09d|");
 }
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Return min_time split into the component pieces the DES requires.

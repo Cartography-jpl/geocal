@@ -1,5 +1,6 @@
 #include "time_table.h"
 #include "geocal_exception.h"
+#include <algorithm>
 #include <cmath>
 #include <algorithm>
 #include "geocal_serialize_support.h"
@@ -308,8 +309,10 @@ ImageCoordinate
 MeasuredTimeTable::image_coordinate(Time T, const FrameCoordinate& F) const
 {
   range_check_inclusive(T, min_time(), max_time());
+  // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
   int i =
       (int)(std::lower_bound(tlist.begin(), tlist.end(), T) - tlist.begin());
+  // NOLINTEND(modernize-use-ranges)
   double line;
   if(i == 0)
     line = min_line_ - 1;
@@ -330,8 +333,10 @@ MeasuredTimeTable::image_coordinate_with_derivative(
     const TimeWithDerivative& T, const FrameCoordinateWithDerivative& F) const
 {
   range_check_inclusive(T.value(), min_time(), max_time());
+  // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
   int i = (int)(std::lower_bound(tlist.begin(), tlist.end(), T.value()) -
                 tlist.begin());
+  // NOLINTEND(modernize-use-ranges)
   AutoDerivative<double> line;
   if(i == 0)
     line = min_line_ - 1;

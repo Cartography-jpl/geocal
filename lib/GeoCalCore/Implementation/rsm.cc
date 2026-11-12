@@ -8,6 +8,7 @@
 #include "simple_dem.h"
 #include "planet_coordinate.h"
 #include "image_ground_connection.h"
+#include <algorithm>
 #include <boost/make_shared.hpp>
 #include <algorithm>
 
@@ -117,12 +118,12 @@ Rsm::generate_data(const ImageGroundConnection& Igc, double Min_height,
       }
   if(line.size() == 0)
     throw Exception("Did not get any points for Rsm::generate_data");
-  double min_x = *std::min_element(x.begin(), x.end());
-  double max_x = *std::max_element(x.begin(), x.end());
-  double min_y = *std::min_element(y.begin(), y.end());
-  double max_y = *std::max_element(y.begin(), y.end());
-  double min_z = *std::min_element(z.begin(), z.end());
-  double max_z = *std::max_element(z.begin(), z.end());
+  double min_x = *std::ranges::min_element(x);
+  double max_x = *std::ranges::max_element(x);
+  double min_y = *std::ranges::min_element(y);
+  double max_y = *std::ranges::max_element(y);
+  double min_z = *std::ranges::min_element(z);
+  double max_z = *std::ranges::max_element(z);
 
   // Go back through, and also make even spacing in x, y, and
   // z. Without this we can get a polynomial that acts badly at the

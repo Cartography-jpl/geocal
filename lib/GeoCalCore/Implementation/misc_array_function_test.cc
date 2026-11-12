@@ -81,7 +81,7 @@ namespace {
 // Straightforward median by sorting, to compare against
 double ref_median(std::vector<double> v)
 {
-  std::sort(v.begin(), v.end());
+  std::ranges::sort(v);
   int n = (int)v.size();
   return n % 2 == 1 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
 }

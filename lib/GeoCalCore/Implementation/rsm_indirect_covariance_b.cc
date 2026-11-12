@@ -51,22 +51,24 @@ GEOCAL_IMPLEMENT(RsmIndirectCovarianceB);
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-static boost::format numint()
+namespace {
+boost::format numint()
 {
   return boost::format("%|1$02d|");
 }
-static boost::format numint1()
+boost::format numint1()
 {
   return boost::format("%|1$01d|");
 }
-static boost::format num_format()
+boost::format num_format()
 {
   return boost::format("%|1$+21.14E|");
 }
-static boost::format date_format()
+boost::format date_format()
 {
   return boost::format("%|1$-8s|");
 }
+} // namespace
 
 std::string RsmIndirectCovarianceB::tre_string() const
 {

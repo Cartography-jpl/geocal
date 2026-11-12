@@ -63,7 +63,7 @@ namespace GeoCal {
 
 class GlasGfmCameraModelImp : public Observer<Camera> {
 public:
-  GlasGfmCameraModelImp(GlasGfmCamera& Cam) : cam(Cam), cache_stale(true)
+  GlasGfmCameraModelImp(GlasGfmCamera& Cam) : cam(Cam)
   {
     Cam.add_observer(*this);
   }
@@ -82,7 +82,7 @@ public:
     cache_stale = true;
   }
   const GlasGfmCamera& cam;
-  mutable bool cache_stale;
+  mutable bool cache_stale{true};
 };
 
 /// Implementation that use the field_alignment array.

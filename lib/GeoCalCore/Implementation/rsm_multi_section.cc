@@ -475,10 +475,12 @@ RsmMultiSection::section_xyz(double X, double Y, double Z) const
   return section_ls(ic.line, ic.sample);
 }
 
-static boost::format secformat()
+namespace {
+boost::format secformat()
 {
   return boost::format("%|1$03d|%|2$03d|%|3$03d|%|4$+21.14E|%|5$+21.14E|");
 }
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Write to TRE string.

@@ -145,7 +145,9 @@ BOOST_AUTO_TEST_CASE(forstner_feature_detector)
   GdalRasterImage img(fname);
   std::vector<InterestPoint> res = fd.interest_point_detect(img);
   BOOST_CHECK_EQUAL(res.size(), (std::vector<InterestPoint>::size_type)184);
+  // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
   InterestPoint& ip_max = *std::max_element(res.begin(), res.end());
+  // NOLINTEND(modernize-use-ranges)
   BOOST_CHECK_EQUAL(ip_max.image_coordinate, ImageCoordinate(55.7685, 51.705));
   BOOST_CHECK_CLOSE(ip_max.weight, 9.71407806, 1e-4);
   CombinedGroundMask m;
@@ -169,7 +171,9 @@ BOOST_AUTO_TEST_CASE(serialization_fd)
   GdalRasterImage img(fname);
   std::vector<InterestPoint> res = fdr->interest_point_detect(img);
   BOOST_CHECK_EQUAL(res.size(), (std::vector<InterestPoint>::size_type)184);
+  // NOLINTBEGIN(modernize-use-ranges): only operator< is defined
   InterestPoint& ip_max = *std::max_element(res.begin(), res.end());
+  // NOLINTEND(modernize-use-ranges)
   BOOST_CHECK_EQUAL(ip_max.image_coordinate, ImageCoordinate(55.7685, 51.705));
   BOOST_CHECK_CLOSE(ip_max.weight, 9.71407806, 1e-4);
   CombinedGroundMask m;

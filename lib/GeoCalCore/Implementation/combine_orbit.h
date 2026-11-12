@@ -14,10 +14,7 @@ public:
   //-------------------------------------------------------------------------
   /// Constructor.
   //-------------------------------------------------------------------------
-  CombineOrbit()
-    : last_used_index_(-1), is_sorted_(true) // Empty list is trivially sorted
-  {
-  }
+  CombineOrbit() = default;
   ~CombineOrbit() override = default;
 
   //-------------------------------------------------------------------------
@@ -48,10 +45,10 @@ public:
   void print(std::ostream& Os) const override;
 private:
   std::vector<boost::shared_ptr<Orbit>> orb_list_;
-  mutable int last_used_index_; ///< Cache last successful orbit index
+  mutable int last_used_index_{-1}; ///< Cache last successful orbit index
   mutable boost::shared_ptr<Orbit>
-      last_used_orbit_;    ///< Cache pointer for temporal locality
-  mutable bool is_sorted_; ///< Track if list is sorted by min_time
+      last_used_orbit_;          ///< Cache pointer for temporal locality
+  mutable bool is_sorted_{true}; ///< Track if list is sorted by min_time
 
   //-------------------------------------------------------------------------
   /// Ensure orbit list is sorted by min_time (lazy sorting)

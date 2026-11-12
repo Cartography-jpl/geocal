@@ -1,5 +1,6 @@
 #include "geocal_build_config.h"
 #include "air_mspi_l1b1.h"
+#include <algorithm>
 #include "geocal_serialize_support.h"
 #include "air_mspi_file.h"
 #ifdef HAVE_MSPI_SHARED
@@ -107,7 +108,7 @@ int AirMspiL1b1File::row_number_to_row_index(int Row_number) const
 {
   fill_in_row_number();
   std::vector<int>::const_iterator f =
-      std::find(row_number_.begin(), row_number_.end(), Row_number);
+      std::ranges::find(row_number_, Row_number);
   if(f == row_number_.end()) {
     Exception e("Row number not assigned to row index: ");
     e << Row_number;

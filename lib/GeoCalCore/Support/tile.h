@@ -31,7 +31,7 @@ public:
   /// to disk.
   //-----------------------------------------------------------------------
 
-  bool changed;
+  bool changed{false};
 
   //-----------------------------------------------------------------------
   /// The data. The index_bases of this is set so this matches the
@@ -101,7 +101,7 @@ public:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  Tile() : changed(false) {}
+  Tile() = default;
 };
 }
 #endif

@@ -272,7 +272,9 @@ bool SWIG_MAPPER_NAMESPACE::have_serialize_supported()
 #endif
 }
 
-static bool skip_weak_ptr_handling_val = false;
+namespace {
+bool skip_weak_ptr_handling_val = false;
+} // namespace
 
 //-----------------------------------------------------------------------
 /// As described in weak_ptr_serialize_support, we can optionally
@@ -311,7 +313,8 @@ void SWIG_MAPPER_NAMESPACE::skip_weak_ptr_handling(bool Skip)
 /// encounter.
 //-----------------------------------------------------------------------
 
-[[maybe_unused]] static void
+namespace {
+[[maybe_unused]] void
 mark_pointer([[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
@@ -329,6 +332,7 @@ mark_pointer([[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
                                                 "boost::serialization support");
 #endif
 }
+} // namespace
 
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
 //-----------------------------------------------------------------------
@@ -337,9 +341,10 @@ mark_pointer([[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 /// the recorded error instead, which names the file and the reason.
 //-----------------------------------------------------------------------
 
+namespace {
 template<class OArchive>
-static void write_file(const std::string& Fname,
-                       const boost::shared_ptr<GenericObject>& Obj)
+void write_file(const std::string& Fname,
+                const boost::shared_ptr<GenericObject>& Obj)
 {
   OstreamCompress os(Fname);
   try {
@@ -351,6 +356,7 @@ static void write_file(const std::string& Fname,
   }
   os.close();
 }
+} // namespace
 #endif
 
 //-----------------------------------------------------------------------

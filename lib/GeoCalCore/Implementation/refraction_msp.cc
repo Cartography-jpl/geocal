@@ -78,7 +78,7 @@ RefractionMsp::RefractionMsp(double Wavelength_micrometer,
                              double Temperature_kelvin,
                              double Pressure_millibar)
   : wavelength_(Wavelength_micrometer), temperature_(Temperature_kelvin),
-    pressure_(Pressure_millibar), quad_table(nullptr)
+    pressure_(Pressure_millibar)
 {
   // The MSP library uses a fixed 10 point gaussian quadrature for
   // its integrals. Not sure how important it is to use the fixed

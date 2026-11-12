@@ -1,5 +1,4 @@
-#ifndef IBIS_FILE_H
-#define IBIS_FILE_H
+#pragma once
 #include "vicar_file.h"
 #include <boost/type_index.hpp>
 
@@ -12,8 +11,6 @@ class IbisFile;
 class IbisColumnBase : public boost::noncopyable,
                        public Printable<IbisColumnBase> {
 public:
-  ~IbisColumnBase() override = default;
-
   //-----------------------------------------------------------------------
   /// Flush data to disk.
   //-----------------------------------------------------------------------
@@ -69,7 +66,6 @@ protected:
 
 template<class T> class IbisColumn : public IbisColumnBase {
 public:
-  ~IbisColumn() override = default;
   void flush() override;
   std::vector<T> data;
   void print(std::ostream& Os) const override;
@@ -342,4 +338,3 @@ template<> void IbisColumn<std::string>::print(std::ostream& Os) const;
 
 }
 GEOCAL_EXPORT_KEY(IbisFile);
-#endif

@@ -1,5 +1,4 @@
-#ifndef GDAL_DATUM_H
-#define GDAL_DATUM_H
+#pragma once
 #include "gdal_raster_image.h"
 #include "geocal_datum.h"
 
@@ -28,12 +27,6 @@ public:
     : map_file_(Map_file)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GdalDatum() override = default;
 
   //-----------------------------------------------------------------------
   /// Undulation, which is the distance form mean sea level to the
@@ -70,4 +63,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(GdalDatum);
-#endif

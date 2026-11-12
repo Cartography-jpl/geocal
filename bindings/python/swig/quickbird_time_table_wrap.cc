@@ -6888,11 +6888,7 @@ static PyMethodDef SwigMethods[] = {
 		"Underlying file name.  \n"
 		"\n"
 		""},
-	 { "delete_QuickBirdTimeTable", _wrap_delete_QuickBirdTimeTable, METH_O, "\n"
-		"delete_QuickBirdTimeTable(QuickBirdTimeTable self)\n"
-		"\n"
-		"GeoCal::QuickBirdTimeTable::~QuickBirdTimeTable\n"
-		""},
+	 { "delete_QuickBirdTimeTable", _wrap_delete_QuickBirdTimeTable, METH_O, "delete_QuickBirdTimeTable(QuickBirdTimeTable self)"},
 	 { "QuickBirdTimeTable_swigregister", QuickBirdTimeTable_swigregister, METH_O, NULL},
 	 { "QuickBirdTimeTable_swiginit", QuickBirdTimeTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6936,11 +6932,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Underlying file name.  \n"
 		"\n"
 		""},
-	 { "delete_QuickBirdTimeTable", _wrap_delete_QuickBirdTimeTable, METH_O, "\n"
-		"delete_QuickBirdTimeTable(QuickBirdTimeTable self)\n"
-		"\n"
-		"GeoCal::QuickBirdTimeTable::~QuickBirdTimeTable\n"
-		""},
+	 { "delete_QuickBirdTimeTable", _wrap_delete_QuickBirdTimeTable, METH_O, "delete_QuickBirdTimeTable(QuickBirdTimeTable self)"},
 	 { "QuickBirdTimeTable_swigregister", QuickBirdTimeTable_swigregister, METH_O, NULL},
 	 { "QuickBirdTimeTable_swiginit", QuickBirdTimeTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

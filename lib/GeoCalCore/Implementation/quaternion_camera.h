@@ -1,5 +1,4 @@
-#ifndef QUATERNION_CAMERA_H
-#define QUATERNION_CAMERA_H
+#pragma once
 #include "printable.h"
 #include "camera.h"
 #include "geocal_exception.h"
@@ -102,12 +101,6 @@ public:
       parameter_mask_ = true;
     }
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~QuaternionCamera() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of bands in camera. We don't treat the bands separately (at
@@ -686,4 +679,3 @@ protected:
 }
 
 GEOCAL_EXPORT_KEY(QuaternionCamera);
-#endif

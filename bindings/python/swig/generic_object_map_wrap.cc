@@ -7545,11 +7545,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "GenericObjectMap___str__", _wrap_GenericObjectMap___str__, METH_O, "GenericObjectMap___str__(GenericObjectMap self) -> std::string"},
-	 { "delete_GenericObjectMap", _wrap_delete_GenericObjectMap, METH_O, "\n"
-		"delete_GenericObjectMap(GenericObjectMap self)\n"
-		"\n"
-		"GeoCal::GenericObjectMap::~GenericObjectMap\n"
-		""},
+	 { "delete_GenericObjectMap", _wrap_delete_GenericObjectMap, METH_O, "delete_GenericObjectMap(GenericObjectMap self)"},
 	 { "GenericObjectMap_swigregister", GenericObjectMap_swigregister, METH_O, NULL},
 	 { "GenericObjectMap_swiginit", GenericObjectMap_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7606,11 +7602,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "GenericObjectMap___str__", _wrap_GenericObjectMap___str__, METH_O, "__str__(GenericObjectMap self) -> std::string"},
-	 { "delete_GenericObjectMap", _wrap_delete_GenericObjectMap, METH_O, "\n"
-		"delete_GenericObjectMap(GenericObjectMap self)\n"
-		"\n"
-		"GeoCal::GenericObjectMap::~GenericObjectMap\n"
-		""},
+	 { "delete_GenericObjectMap", _wrap_delete_GenericObjectMap, METH_O, "delete_GenericObjectMap(GenericObjectMap self)"},
 	 { "GenericObjectMap_swigregister", GenericObjectMap_swigregister, METH_O, NULL},
 	 { "GenericObjectMap_swiginit", GenericObjectMap_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

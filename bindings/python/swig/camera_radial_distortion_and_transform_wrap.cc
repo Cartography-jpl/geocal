@@ -8094,11 +8094,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::CameraRadialDistortionAndTransform::tinv_m\n"
 		""},
-	 { "delete_CameraRadialDistortionAndTransform", _wrap_delete_CameraRadialDistortionAndTransform, METH_O, "\n"
-		"delete_CameraRadialDistortionAndTransform(CameraRadialDistortionAndTransform self)\n"
-		"\n"
-		"GeoCal::CameraRadialDistortionAndTransform::~CameraRadialDistortionAndTransform\n"
-		""},
+	 { "delete_CameraRadialDistortionAndTransform", _wrap_delete_CameraRadialDistortionAndTransform, METH_O, "delete_CameraRadialDistortionAndTransform(CameraRadialDistortionAndTransform self)"},
 	 { "CameraRadialDistortionAndTransform_swigregister", CameraRadialDistortionAndTransform_swigregister, METH_O, NULL},
 	 { "CameraRadialDistortionAndTransform_swiginit", CameraRadialDistortionAndTransform_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8175,11 +8171,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::CameraRadialDistortionAndTransform::tinv_m\n"
 		""},
-	 { "delete_CameraRadialDistortionAndTransform", _wrap_delete_CameraRadialDistortionAndTransform, METH_O, "\n"
-		"delete_CameraRadialDistortionAndTransform(CameraRadialDistortionAndTransform self)\n"
-		"\n"
-		"GeoCal::CameraRadialDistortionAndTransform::~CameraRadialDistortionAndTransform\n"
-		""},
+	 { "delete_CameraRadialDistortionAndTransform", _wrap_delete_CameraRadialDistortionAndTransform, METH_O, "delete_CameraRadialDistortionAndTransform(CameraRadialDistortionAndTransform self)"},
 	 { "CameraRadialDistortionAndTransform_swigregister", CameraRadialDistortionAndTransform_swigregister, METH_O, NULL},
 	 { "CameraRadialDistortionAndTransform_swiginit", CameraRadialDistortionAndTransform_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

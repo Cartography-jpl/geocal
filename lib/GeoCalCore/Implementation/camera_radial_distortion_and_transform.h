@@ -1,5 +1,4 @@
-#ifndef CAMERA_RADIAL_DISTORTION_AND_TRANSFORM_H
-#define CAMERA_RADIAL_DISTORTION_AND_TRANSFORM_H
+#pragma once
 #include "camera_radial_distortion.h"
 
 namespace GeoCal {
@@ -28,7 +27,6 @@ public:
       tinv_m_(Tinv_m.copy())
   {
   }
-  ~CameraRadialDistortionAndTransform() override = default;
 
   int bin_mode() const { return bin_mode_; }
   void bin_mode(int V) { bin_mode_ = V; }
@@ -73,4 +71,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(CameraRadialDistortionAndTransform);
-#endif

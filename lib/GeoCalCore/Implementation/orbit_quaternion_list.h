@@ -1,5 +1,4 @@
-#ifndef ORBIT_QUATERNION_LIST_H
-#define ORBIT_QUATERNION_LIST_H
+#pragma once
 #include "orbit.h"
 #include "time_table.h"
 #include <map>
@@ -74,12 +73,6 @@ public:
   {
     initialize(ibeg, iend);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~OrbitQuaternionList() override = default;
 
   //-----------------------------------------------------------------------
   /// It can be useful in some cases to modify the min_time and
@@ -219,7 +212,6 @@ public:
     init();
   }
 
-  ~OrbitListCache() override = default;
   void notify_update([[maybe_unused]] const Orbit& Orb) override
   {
     notify_update();
@@ -261,4 +253,3 @@ private:
 
 GEOCAL_EXPORT_KEY(OrbitQuaternionList);
 GEOCAL_EXPORT_KEY(OrbitListCache);
-#endif

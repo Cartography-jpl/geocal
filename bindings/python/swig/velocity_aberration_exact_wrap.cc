@@ -7098,11 +7098,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::VelocityAberrationExact::velocity_aberration_apply\n"
 		""},
-	 { "delete_VelocityAberrationExact", _wrap_delete_VelocityAberrationExact, METH_O, "\n"
-		"delete_VelocityAberrationExact(VelocityAberrationExact self)\n"
-		"\n"
-		"GeoCal::VelocityAberrationExact::~VelocityAberrationExact\n"
-		""},
+	 { "delete_VelocityAberrationExact", _wrap_delete_VelocityAberrationExact, METH_O, "delete_VelocityAberrationExact(VelocityAberrationExact self)"},
 	 { "VelocityAberrationExact_swigregister", VelocityAberrationExact_swigregister, METH_O, NULL},
 	 { "VelocityAberrationExact_swiginit", VelocityAberrationExact_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7147,11 +7143,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::VelocityAberrationExact::velocity_aberration_apply\n"
 		""},
-	 { "delete_VelocityAberrationExact", _wrap_delete_VelocityAberrationExact, METH_O, "\n"
-		"delete_VelocityAberrationExact(VelocityAberrationExact self)\n"
-		"\n"
-		"GeoCal::VelocityAberrationExact::~VelocityAberrationExact\n"
-		""},
+	 { "delete_VelocityAberrationExact", _wrap_delete_VelocityAberrationExact, METH_O, "delete_VelocityAberrationExact(VelocityAberrationExact self)"},
 	 { "VelocityAberrationExact_swigregister", VelocityAberrationExact_swigregister, METH_O, NULL},
 	 { "VelocityAberrationExact_swiginit", VelocityAberrationExact_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

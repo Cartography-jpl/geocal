@@ -1,5 +1,4 @@
-#ifndef MSPI_GIMBAL_H
-#define MSPI_GIMBAL_H
+#pragma once
 #include "with_parameter.h"
 #include "auto_derivative_quaternion.h"
 #include "observer.h"
@@ -107,4 +106,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(MspiGimbal);
-#endif

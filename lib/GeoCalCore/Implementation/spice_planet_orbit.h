@@ -1,5 +1,4 @@
-#ifndef SPICE_PLANET_ORBIT_H
-#define SPICE_PLANET_ORBIT_H
+#pragma once
 #include "orbit.h"
 #include "spice_kernel_list.h"
 
@@ -53,7 +52,6 @@ public:
                    const std::string& Spacecraft_reference_frame_name,
                    const SpiceKernelList& Kernel_list, int Naif_id,
                    const std::string& Abcorr = "NONE");
-  ~SpicePlanetOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
@@ -131,4 +129,3 @@ private:
 
 GEOCAL_EXPORT_KEY(SpicePlanetOrbit);
 GEOCAL_CLASS_VERSION(SpicePlanetOrbit, 1);
-#endif

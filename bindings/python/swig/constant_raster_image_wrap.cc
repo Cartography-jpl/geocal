@@ -6883,11 +6883,7 @@ static PyMethodDef SwigMethods[] = {
 		"Construct a ConstantRasterImage of the given size.  \n"
 		"\n"
 		""},
-	 { "delete_ConstantRasterImage", _wrap_delete_ConstantRasterImage, METH_O, "\n"
-		"delete_ConstantRasterImage(ConstantRasterImage self)\n"
-		"\n"
-		"GeoCal::ConstantRasterImage::~ConstantRasterImage\n"
-		""},
+	 { "delete_ConstantRasterImage", _wrap_delete_ConstantRasterImage, METH_O, "delete_ConstantRasterImage(ConstantRasterImage self)"},
 	 { "ConstantRasterImage_swigregister", ConstantRasterImage_swigregister, METH_O, NULL},
 	 { "ConstantRasterImage_swiginit", ConstantRasterImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6925,11 +6921,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Construct a ConstantRasterImage of the given size.  \n"
 		"\n"
 		""},
-	 { "delete_ConstantRasterImage", _wrap_delete_ConstantRasterImage, METH_O, "\n"
-		"delete_ConstantRasterImage(ConstantRasterImage self)\n"
-		"\n"
-		"GeoCal::ConstantRasterImage::~ConstantRasterImage\n"
-		""},
+	 { "delete_ConstantRasterImage", _wrap_delete_ConstantRasterImage, METH_O, "delete_ConstantRasterImage(ConstantRasterImage self)"},
 	 { "ConstantRasterImage_swigregister", ConstantRasterImage_swigregister, METH_O, NULL},
 	 { "ConstantRasterImage_swiginit", ConstantRasterImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

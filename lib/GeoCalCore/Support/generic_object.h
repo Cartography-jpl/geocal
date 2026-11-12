@@ -1,5 +1,4 @@
-#ifndef GEOCAL_GENERIC_OBJECT_H
-#define GEOCAL_GENERIC_OBJECT_H
+#pragma once
 #include "geocal_external_config.h"
 #include <string>
 
@@ -78,11 +77,22 @@ std::string geocal_version();
   everything can be cast to. This class doesn't provide any
   functionality, other than allowing casts.
 *******************************************************************/
+// Copy without move on purpose (see the protected members).
+// NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
 class GenericObject {
 public:
+  GenericObject() = default;
   // Have a virtual member function, which forces RTTI information to
   // be available.
   virtual ~GenericObject() = default;
+protected:
+  // Copying only as part of a derived class, so a derived object can't
+  // be sliced through a GenericObject& (C++ Core Guidelines C.67). No
+  // move operations: this is a virtual base, where a move assignment can
+  // run more than once (gcc's -Wvirtual-move-assign), so a move copies,
+  // as it always has here.
+  GenericObject(const GenericObject&) = default;
+  GenericObject& operator=(const GenericObject&) = default;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -90,5 +100,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(GenericObject);
-
-#endif

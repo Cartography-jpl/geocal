@@ -6880,13 +6880,7 @@ static PyMethodDef SwigMethods[] = {
 		"Set height value used by this object.  \n"
 		"\n"
 		""},
-	 { "delete_SimpleDem", _wrap_delete_SimpleDem, METH_O, "\n"
-		"delete_SimpleDem(SimpleDem self)\n"
-		"\n"
-		"GeoCal::SimpleDemT::~SimpleDemT\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_SimpleDem", _wrap_delete_SimpleDem, METH_O, "delete_SimpleDem(SimpleDem self)"},
 	 { "SimpleDem_swigregister", SimpleDem_swigregister, METH_O, NULL},
 	 { "SimpleDem_swiginit", SimpleDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6931,13 +6925,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Set height value used by this object.  \n"
 		"\n"
 		""},
-	 { "delete_SimpleDem", _wrap_delete_SimpleDem, METH_O, "\n"
-		"delete_SimpleDem(SimpleDem self)\n"
-		"\n"
-		"GeoCal::SimpleDemT::~SimpleDemT\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_SimpleDem", _wrap_delete_SimpleDem, METH_O, "delete_SimpleDem(SimpleDem self)"},
 	 { "SimpleDem_swigregister", SimpleDem_swigregister, METH_O, NULL},
 	 { "SimpleDem_swiginit", SimpleDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef OSTREAM_PAD_H
-#define OSTREAM_PAD_H
+#pragma once
 #include <boost/iostreams/filtering_stream.hpp>
 #include <boost/foreach.hpp>
 
@@ -38,4 +37,3 @@ private:
   OstreamPadFilter p;
 };
 }
-#endif

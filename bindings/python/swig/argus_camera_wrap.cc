@@ -7127,13 +7127,7 @@ static PyMethodDef SwigMethods[] = {
 		"Yaw angle, in degrees.  \n"
 		"\n"
 		""},
-	 { "delete_ArgusCamera", _wrap_delete_ArgusCamera, METH_O, "\n"
-		"delete_ArgusCamera(ArgusCamera self)\n"
-		"\n"
-		"GeoCal::ArgusCamera::~ArgusCamera\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ArgusCamera", _wrap_delete_ArgusCamera, METH_O, "delete_ArgusCamera(ArgusCamera self)"},
 	 { "ArgusCamera_swigregister", ArgusCamera_swigregister, METH_O, NULL},
 	 { "ArgusCamera_swiginit", ArgusCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7194,13 +7188,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Yaw angle, in degrees.  \n"
 		"\n"
 		""},
-	 { "delete_ArgusCamera", _wrap_delete_ArgusCamera, METH_O, "\n"
-		"delete_ArgusCamera(ArgusCamera self)\n"
-		"\n"
-		"GeoCal::ArgusCamera::~ArgusCamera\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ArgusCamera", _wrap_delete_ArgusCamera, METH_O, "delete_ArgusCamera(ArgusCamera self)"},
 	 { "ArgusCamera_swigregister", ArgusCamera_swigregister, METH_O, NULL},
 	 { "ArgusCamera_swiginit", ArgusCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

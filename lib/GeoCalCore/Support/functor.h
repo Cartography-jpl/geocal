@@ -1,5 +1,4 @@
-#ifndef FUNCTOR_H
-#define FUNCTOR_H
+#pragma once
 #include "printable.h"
 #include <blitz/array.h>
 
@@ -11,12 +10,6 @@ namespace GeoCal {
 
 template<class T, class S> class Functor : public Printable<Functor<T, S>> {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor
-  //-----------------------------------------------------------------------
-
-  ~Functor() override = default;
-
   //-----------------------------------------------------------------------
   /// Mapping operator. This takes a T to an S.
   //-----------------------------------------------------------------------
@@ -41,4 +34,3 @@ using VFunctor = Functor<blitz::Array<double, 1>, blitz::Array<double, 1>>;
 
 GEOCAL_EXPORT_KEY(DFunctor);
 GEOCAL_EXPORT_KEY(VFunctor);
-#endif

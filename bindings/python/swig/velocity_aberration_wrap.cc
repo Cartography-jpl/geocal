@@ -7178,22 +7178,14 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "VelocityAberration___str__", _wrap_VelocityAberration___str__, METH_O, "VelocityAberration___str__(VelocityAberration self) -> std::string"},
-	 { "delete_VelocityAberration", _wrap_delete_VelocityAberration, METH_O, "\n"
-		"delete_VelocityAberration(VelocityAberration self)\n"
-		"\n"
-		"GeoCal::VelocityAberration::~VelocityAberration\n"
-		""},
+	 { "delete_VelocityAberration", _wrap_delete_VelocityAberration, METH_O, "delete_VelocityAberration(VelocityAberration self)"},
 	 { "VelocityAberration_swigregister", VelocityAberration_swigregister, METH_O, NULL},
 	 { "new_NoVelocityAberration", _wrap_new_NoVelocityAberration, METH_NOARGS, "\n"
 		"new_NoVelocityAberration() -> NoVelocityAberration\n"
 		"\n"
 		"GeoCal::NoVelocityAberration::NoVelocityAberration\n"
 		""},
-	 { "delete_NoVelocityAberration", _wrap_delete_NoVelocityAberration, METH_O, "\n"
-		"delete_NoVelocityAberration(NoVelocityAberration self)\n"
-		"\n"
-		"GeoCal::NoVelocityAberration::~NoVelocityAberration\n"
-		""},
+	 { "delete_NoVelocityAberration", _wrap_delete_NoVelocityAberration, METH_O, "delete_NoVelocityAberration(NoVelocityAberration self)"},
 	 { "NoVelocityAberration_swigregister", NoVelocityAberration_swigregister, METH_O, NULL},
 	 { "NoVelocityAberration_swiginit", NoVelocityAberration_swiginit, METH_VARARGS, NULL},
 	 { "new_VelocityAberrationFirstOrder", _wrap_new_VelocityAberrationFirstOrder, METH_NOARGS, "\n"
@@ -7201,11 +7193,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::VelocityAberrationFirstOrder::VelocityAberrationFirstOrder\n"
 		""},
-	 { "delete_VelocityAberrationFirstOrder", _wrap_delete_VelocityAberrationFirstOrder, METH_O, "\n"
-		"delete_VelocityAberrationFirstOrder(VelocityAberrationFirstOrder self)\n"
-		"\n"
-		"GeoCal::VelocityAberrationFirstOrder::~VelocityAberrationFirstOrder\n"
-		""},
+	 { "delete_VelocityAberrationFirstOrder", _wrap_delete_VelocityAberrationFirstOrder, METH_O, "delete_VelocityAberrationFirstOrder(VelocityAberrationFirstOrder self)"},
 	 { "VelocityAberrationFirstOrder_swigregister", VelocityAberrationFirstOrder_swigregister, METH_O, NULL},
 	 { "VelocityAberrationFirstOrder_swiginit", VelocityAberrationFirstOrder_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7253,22 +7241,14 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "VelocityAberration___str__", _wrap_VelocityAberration___str__, METH_O, "__str__(VelocityAberration self) -> std::string"},
-	 { "delete_VelocityAberration", _wrap_delete_VelocityAberration, METH_O, "\n"
-		"delete_VelocityAberration(VelocityAberration self)\n"
-		"\n"
-		"GeoCal::VelocityAberration::~VelocityAberration\n"
-		""},
+	 { "delete_VelocityAberration", _wrap_delete_VelocityAberration, METH_O, "delete_VelocityAberration(VelocityAberration self)"},
 	 { "VelocityAberration_swigregister", VelocityAberration_swigregister, METH_O, NULL},
 	 { "new_NoVelocityAberration", _wrap_new_NoVelocityAberration, METH_NOARGS, "\n"
 		"new_NoVelocityAberration() -> NoVelocityAberration\n"
 		"\n"
 		"GeoCal::NoVelocityAberration::NoVelocityAberration\n"
 		""},
-	 { "delete_NoVelocityAberration", _wrap_delete_NoVelocityAberration, METH_O, "\n"
-		"delete_NoVelocityAberration(NoVelocityAberration self)\n"
-		"\n"
-		"GeoCal::NoVelocityAberration::~NoVelocityAberration\n"
-		""},
+	 { "delete_NoVelocityAberration", _wrap_delete_NoVelocityAberration, METH_O, "delete_NoVelocityAberration(NoVelocityAberration self)"},
 	 { "NoVelocityAberration_swigregister", NoVelocityAberration_swigregister, METH_O, NULL},
 	 { "NoVelocityAberration_swiginit", NoVelocityAberration_swiginit, METH_VARARGS, NULL},
 	 { "new_VelocityAberrationFirstOrder", _wrap_new_VelocityAberrationFirstOrder, METH_NOARGS, "\n"
@@ -7276,11 +7256,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::VelocityAberrationFirstOrder::VelocityAberrationFirstOrder\n"
 		""},
-	 { "delete_VelocityAberrationFirstOrder", _wrap_delete_VelocityAberrationFirstOrder, METH_O, "\n"
-		"delete_VelocityAberrationFirstOrder(VelocityAberrationFirstOrder self)\n"
-		"\n"
-		"GeoCal::VelocityAberrationFirstOrder::~VelocityAberrationFirstOrder\n"
-		""},
+	 { "delete_VelocityAberrationFirstOrder", _wrap_delete_VelocityAberrationFirstOrder, METH_O, "delete_VelocityAberrationFirstOrder(VelocityAberrationFirstOrder self)"},
 	 { "VelocityAberrationFirstOrder_swigregister", VelocityAberrationFirstOrder_swigregister, METH_O, NULL},
 	 { "VelocityAberrationFirstOrder_swiginit", VelocityAberrationFirstOrder_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

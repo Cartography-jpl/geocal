@@ -7232,13 +7232,7 @@ static PyMethodDef SwigMethods[] = {
 		"Handling for data outside of image.  \n"
 		"\n"
 		""},
-	 { "delete_ImageMaskImage", _wrap_delete_ImageMaskImage, METH_O, "\n"
-		"delete_ImageMaskImage(ImageMaskImage self)\n"
-		"\n"
-		"GeoCal::ImageMaskImage::~ImageMaskImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageMaskImage", _wrap_delete_ImageMaskImage, METH_O, "delete_ImageMaskImage(ImageMaskImage self)"},
 	 { "ImageMaskImage_swigregister", ImageMaskImage_swigregister, METH_O, NULL},
 	 { "ImageMaskImage_swiginit", ImageMaskImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7308,13 +7302,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Handling for data outside of image.  \n"
 		"\n"
 		""},
-	 { "delete_ImageMaskImage", _wrap_delete_ImageMaskImage, METH_O, "\n"
-		"delete_ImageMaskImage(ImageMaskImage self)\n"
-		"\n"
-		"GeoCal::ImageMaskImage::~ImageMaskImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageMaskImage", _wrap_delete_ImageMaskImage, METH_O, "delete_ImageMaskImage(ImageMaskImage self)"},
 	 { "ImageMaskImage_swigregister", ImageMaskImage_swigregister, METH_O, NULL},
 	 { "ImageMaskImage_swiginit", ImageMaskImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

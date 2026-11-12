@@ -1,5 +1,4 @@
-#ifndef NITF_SUPPORT_H
-#define NITF_SUPPORT_H
+#pragma once
 #include "geocal_quaternion.h"
 
 namespace GeoCal {
@@ -88,4 +87,3 @@ inline blitz::Array<T, 2> quaternion_to_nitf(const blitz::Array<T, 2>& Q)
 }
 
 }
-#endif

@@ -6689,7 +6689,11 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::GenericObject::~GenericObject\n"
 		""},
-	 { "new_GenericObject", _wrap_new_GenericObject, METH_NOARGS, "new_GenericObject() -> GenericObject"},
+	 { "new_GenericObject", _wrap_new_GenericObject, METH_NOARGS, "\n"
+		"new_GenericObject() -> GenericObject\n"
+		"\n"
+		"GeoCal::GenericObject::GenericObject\n"
+		""},
 	 { "GenericObject_swigregister", GenericObject_swigregister, METH_O, NULL},
 	 { "GenericObject_swiginit", GenericObject_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6731,7 +6735,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::GenericObject::~GenericObject\n"
 		""},
-	 { "new_GenericObject", _wrap_new_GenericObject, METH_NOARGS, "new_GenericObject() -> GenericObject"},
+	 { "new_GenericObject", _wrap_new_GenericObject, METH_NOARGS, "\n"
+		"new_GenericObject() -> GenericObject\n"
+		"\n"
+		"GeoCal::GenericObject::GenericObject\n"
+		""},
 	 { "GenericObject_swigregister", GenericObject_swigregister, METH_O, NULL},
 	 { "GenericObject_swiginit", GenericObject_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

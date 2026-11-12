@@ -1,5 +1,4 @@
-#ifndef LANDSAT7_PANCHROMATIC
-#define LANDSAT7_PANCHROMATIC
+#pragma once
 #include "cart_lab_multifile.h"
 namespace GeoCal {
 /****************************************************************/ /**
@@ -17,7 +16,6 @@ namespace GeoCal {
 class Landsat7Panchromatic : public GdalCartLabMultifile {
 public:
   explicit Landsat7Panchromatic(const std::string& Dir);
-  ~Landsat7Panchromatic() override = default;
   void print(std::ostream& Os) const override { Os << "Landsat7Panchromatic"; }
 protected:
   Landsat7Panchromatic() = default;
@@ -27,4 +25,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(Landsat7Panchromatic);
-#endif

@@ -1,5 +1,4 @@
-#ifndef ARGUS_ORBIT_H
-#define ARGUS_ORBIT_H
+#pragma once
 #include "aircraft_orbit_data.h"
 #include "orbit_quaternion_list.h"
 #include "geodetic.h"
@@ -34,12 +33,6 @@ public:
       camera_number_(Camera_number), file_name_(File_name)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~ArgusOrbitData() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -130,4 +123,3 @@ private:
 
 GEOCAL_EXPORT_KEY(ArgusOrbitData);
 GEOCAL_EXPORT_KEY(ArgusOrbit);
-#endif

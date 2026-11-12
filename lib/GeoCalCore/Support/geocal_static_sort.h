@@ -1,5 +1,4 @@
-#ifndef GEOCAL_STATIC_SORT_H
-#define GEOCAL_STATIC_SORT_H
+#pragma once
 #include "static_sort.h"
 #include "geocal_exception.h"
 #include <vector>
@@ -139,4 +138,3 @@ template<class T> void static_sort(std::vector<T>& d)
   }
 }
 }
-#endif

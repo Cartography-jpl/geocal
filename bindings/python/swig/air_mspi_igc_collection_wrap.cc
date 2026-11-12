@@ -11007,11 +11007,7 @@ static PyMethodDef SwigMethods[] = {
 		"the minimum and maximum L1B1 lines to use.  \n"
 		"\n"
 		""},
-	 { "delete_AirMspiIgcCollection", _wrap_delete_AirMspiIgcCollection, METH_O, "\n"
-		"delete_AirMspiIgcCollection(AirMspiIgcCollection self)\n"
-		"\n"
-		"GeoCal::AirMspiIgcCollection::~AirMspiIgcCollection\n"
-		""},
+	 { "delete_AirMspiIgcCollection", _wrap_delete_AirMspiIgcCollection, METH_O, "delete_AirMspiIgcCollection(AirMspiIgcCollection self)"},
 	 { "AirMspiIgcCollection_swigregister", AirMspiIgcCollection_swigregister, METH_O, NULL},
 	 { "AirMspiIgcCollection_swiginit", AirMspiIgcCollection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -11202,11 +11198,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"the minimum and maximum L1B1 lines to use.  \n"
 		"\n"
 		""},
-	 { "delete_AirMspiIgcCollection", _wrap_delete_AirMspiIgcCollection, METH_O, "\n"
-		"delete_AirMspiIgcCollection(AirMspiIgcCollection self)\n"
-		"\n"
-		"GeoCal::AirMspiIgcCollection::~AirMspiIgcCollection\n"
-		""},
+	 { "delete_AirMspiIgcCollection", _wrap_delete_AirMspiIgcCollection, METH_O, "delete_AirMspiIgcCollection(AirMspiIgcCollection self)"},
 	 { "AirMspiIgcCollection_swigregister", AirMspiIgcCollection_swigregister, METH_O, NULL},
 	 { "AirMspiIgcCollection_swiginit", AirMspiIgcCollection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

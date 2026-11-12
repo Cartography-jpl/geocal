@@ -1,5 +1,4 @@
-#ifndef MAP_INFO_IMAGE_GROUND_CONNECTION_H
-#define MAP_INFO_IMAGE_GROUND_CONNECTION_H
+#pragma once
 #include "map_info.h"
 #include "image_ground_connection.h"
 namespace GeoCal {
@@ -41,12 +40,6 @@ public:
     : ImageGroundConnection(D, Img, Img_mb, Title)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~MapInfoImageGroundConnection() override = default;
 
   void cf_look_vector(
       [[maybe_unused]] const ImageCoordinate& Ic,
@@ -111,4 +104,3 @@ public:
   }
 };
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef AIRMSPI_FILE_H
-#define AIRMSPI_FILE_H
+#pragma once
 #include <string>
 #include <boost/filesystem.hpp>
 
@@ -18,4 +17,3 @@ boost::filesystem::path lexically_normal(const boost::filesystem::path& p);
 std::string air_mspi_permanent_file_name(const std::string& Fname);
 std::string air_mspi_local_file_name(const std::string& Fname);
 }
-#endif

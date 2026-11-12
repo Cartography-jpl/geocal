@@ -1,5 +1,4 @@
-#ifndef VICAR_DEM_H
-#define VICAR_DEM_H
+#pragma once
 #include "dem_tiled_file.h"
 #include "vicar_tiled_file.h"
 #include "ostream_pad.h"
@@ -47,12 +46,6 @@ public:
   {
     initialize(Number_line_per_tile, Number_tile, D, Outside_dem_is_error);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~VicarDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying file.
@@ -109,4 +102,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(VicarDem);
-#endif

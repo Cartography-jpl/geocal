@@ -1,5 +1,4 @@
-#ifndef GEOMETRIC_MODEL_IMAGE_H
-#define GEOMETRIC_MODEL_IMAGE_H
+#pragma once
 #include "calc_raster.h"
 #include "geometric_model.h"
 
@@ -36,7 +35,6 @@ public:
       itype_(Interpolation_type), raw_data_(Data), model(Geom_model)
   {
   }
-  ~GeometricModelImage() override = default;
   void print(std::ostream& Os) const override;
   interpolation_type itype() const { return itype_; }
   double fill_value() const { return fill_value_; }
@@ -61,4 +59,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(GeometricModelImage);
-#endif

@@ -14681,11 +14681,7 @@ static PyMethodDef SwigMethods[] = {
 		"Indicate if the position correction is relative to CartesianFixed coordinates.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitCorrection", _wrap_delete_OrbitCorrection, METH_O, "\n"
-		"delete_OrbitCorrection(OrbitCorrection self)\n"
-		"\n"
-		"GeoCal::OrbitCorrection::~OrbitCorrection\n"
-		""},
+	 { "delete_OrbitCorrection", _wrap_delete_OrbitCorrection, METH_O, "delete_OrbitCorrection(OrbitCorrection self)"},
 	 { "disown_OrbitCorrection", _wrap_disown_OrbitCorrection, METH_O, NULL},
 	 { "OrbitCorrection_swigregister", OrbitCorrection_swigregister, METH_O, NULL},
 	 { "OrbitCorrection_swiginit", OrbitCorrection_swiginit, METH_VARARGS, NULL},
@@ -14812,11 +14808,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Indicate if the position correction is relative to CartesianFixed coordinates.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitCorrection", _wrap_delete_OrbitCorrection, METH_O, "\n"
-		"delete_OrbitCorrection(OrbitCorrection self)\n"
-		"\n"
-		"GeoCal::OrbitCorrection::~OrbitCorrection\n"
-		""},
+	 { "delete_OrbitCorrection", _wrap_delete_OrbitCorrection, METH_O, "delete_OrbitCorrection(OrbitCorrection self)"},
 	 { "disown_OrbitCorrection", _wrap_disown_OrbitCorrection, METH_O, NULL},
 	 { "OrbitCorrection_swigregister", OrbitCorrection_swigregister, METH_O, NULL},
 	 { "OrbitCorrection_swiginit", OrbitCorrection_swiginit, METH_VARARGS, NULL},

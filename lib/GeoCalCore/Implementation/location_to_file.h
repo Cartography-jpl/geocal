@@ -1,5 +1,4 @@
-#ifndef LOCATION_TO_FILE_H
-#define LOCATION_TO_FILE_H
+#pragma once
 #include "printable.h"
 #include "geocal_exception.h"
 #include <sdbx/RTree.h>
@@ -107,4 +106,3 @@ private:
 };
 
 }
-#endif

@@ -7022,13 +7022,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "Datum___str__", _wrap_Datum___str__, METH_O, "Datum___str__(Datum self) -> std::string"},
-	 { "delete_Datum", _wrap_delete_Datum, METH_O, "\n"
-		"delete_Datum(Datum self)\n"
-		"\n"
-		"GeoCal::Datum::~Datum\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Datum", _wrap_delete_Datum, METH_O, "delete_Datum(Datum self)"},
 	 { "Datum_swigregister", Datum_swigregister, METH_O, NULL},
 	 { "new_SimpleDatum", _wrap_new_SimpleDatum, METH_VARARGS, "\n"
 		"SimpleDatum(double U=0.0)\n"
@@ -7044,13 +7038,7 @@ static PyMethodDef SwigMethods[] = {
 		"Fixed value that is returned by this class.  \n"
 		"\n"
 		""},
-	 { "delete_SimpleDatum", _wrap_delete_SimpleDatum, METH_O, "\n"
-		"delete_SimpleDatum(SimpleDatum self)\n"
-		"\n"
-		"GeoCal::SimpleDatum::~SimpleDatum\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_SimpleDatum", _wrap_delete_SimpleDatum, METH_O, "delete_SimpleDatum(SimpleDatum self)"},
 	 { "SimpleDatum_swigregister", SimpleDatum_swigregister, METH_O, NULL},
 	 { "SimpleDatum_swiginit", SimpleDatum_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7091,13 +7079,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "Datum___str__", _wrap_Datum___str__, METH_O, "__str__(Datum self) -> std::string"},
-	 { "delete_Datum", _wrap_delete_Datum, METH_O, "\n"
-		"delete_Datum(Datum self)\n"
-		"\n"
-		"GeoCal::Datum::~Datum\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Datum", _wrap_delete_Datum, METH_O, "delete_Datum(Datum self)"},
 	 { "Datum_swigregister", Datum_swigregister, METH_O, NULL},
 	 { "new_SimpleDatum", _wrap_new_SimpleDatum, METH_VARARGS, "\n"
 		"SimpleDatum(double U=0.0)\n"
@@ -7113,13 +7095,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Fixed value that is returned by this class.  \n"
 		"\n"
 		""},
-	 { "delete_SimpleDatum", _wrap_delete_SimpleDatum, METH_O, "\n"
-		"delete_SimpleDatum(SimpleDatum self)\n"
-		"\n"
-		"GeoCal::SimpleDatum::~SimpleDatum\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_SimpleDatum", _wrap_delete_SimpleDatum, METH_O, "delete_SimpleDatum(SimpleDatum self)"},
 	 { "SimpleDatum_swigregister", SimpleDatum_swigregister, METH_O, NULL},
 	 { "SimpleDatum_swiginit", SimpleDatum_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

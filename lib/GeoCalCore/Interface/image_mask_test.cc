@@ -9,7 +9,6 @@ BOOST_FIXTURE_TEST_SUITE(image_mask, GlobalFixture)
 class EmptyMask : public ImageMask {
 public:
   EmptyMask() = default;
-  ~EmptyMask() override = default;
   bool mask([[maybe_unused]] int Line,
             [[maybe_unused]] int Sample) const override
   {
@@ -26,7 +25,6 @@ public:
 class AlwaysMask : public ImageMask {
 public:
   AlwaysMask() = default;
-  ~AlwaysMask() override = default;
   bool mask([[maybe_unused]] int Line,
             [[maybe_unused]] int Sample) const override
   {

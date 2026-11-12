@@ -8103,13 +8103,7 @@ static PyMethodDef SwigMethods[] = {
 		"Calculate the orbital-to-ci transformation for current state.  \n"
 		"\n"
 		""},
-	 { "delete_YprOrbitData", _wrap_delete_YprOrbitData, METH_O, "\n"
-		"delete_YprOrbitData(YprOrbitData self)\n"
-		"\n"
-		"GeoCal::YprOrbitData::~YprOrbitData\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_YprOrbitData", _wrap_delete_YprOrbitData, METH_O, "delete_YprOrbitData(YprOrbitData self)"},
 	 { "YprOrbitData_swigregister", YprOrbitData_swigregister, METH_O, NULL},
 	 { "YprOrbitData_swiginit", YprOrbitData_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8229,13 +8223,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Calculate the orbital-to-ci transformation for current state.  \n"
 		"\n"
 		""},
-	 { "delete_YprOrbitData", _wrap_delete_YprOrbitData, METH_O, "\n"
-		"delete_YprOrbitData(YprOrbitData self)\n"
-		"\n"
-		"GeoCal::YprOrbitData::~YprOrbitData\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_YprOrbitData", _wrap_delete_YprOrbitData, METH_O, "delete_YprOrbitData(YprOrbitData self)"},
 	 { "YprOrbitData_swigregister", YprOrbitData_swigregister, METH_O, NULL},
 	 { "YprOrbitData_swiginit", YprOrbitData_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

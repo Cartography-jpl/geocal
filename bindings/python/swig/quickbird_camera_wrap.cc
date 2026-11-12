@@ -6675,13 +6675,7 @@ static PyMethodDef SwigMethods[] = {
 		"can change this in the future if needed.  \n"
 		"\n"
 		""},
-	 { "delete_QuickBirdCamera", _wrap_delete_QuickBirdCamera, METH_O, "\n"
-		"delete_QuickBirdCamera(QuickBirdCamera self)\n"
-		"\n"
-		"GeoCal::QuickBirdCamera::~QuickBirdCamera\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_QuickBirdCamera", _wrap_delete_QuickBirdCamera, METH_O, "delete_QuickBirdCamera(QuickBirdCamera self)"},
 	 { "QuickBirdCamera_swigregister", QuickBirdCamera_swigregister, METH_O, NULL},
 	 { "QuickBirdCamera_swiginit", QuickBirdCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6721,13 +6715,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"can change this in the future if needed.  \n"
 		"\n"
 		""},
-	 { "delete_QuickBirdCamera", _wrap_delete_QuickBirdCamera, METH_O, "\n"
-		"delete_QuickBirdCamera(QuickBirdCamera self)\n"
-		"\n"
-		"GeoCal::QuickBirdCamera::~QuickBirdCamera\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_QuickBirdCamera", _wrap_delete_QuickBirdCamera, METH_O, "delete_QuickBirdCamera(QuickBirdCamera self)"},
 	 { "QuickBirdCamera_swigregister", QuickBirdCamera_swigregister, METH_O, NULL},
 	 { "QuickBirdCamera_swiginit", QuickBirdCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

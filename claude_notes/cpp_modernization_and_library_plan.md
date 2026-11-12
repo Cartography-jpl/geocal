@@ -1908,6 +1908,21 @@ in short:
    repeat it on rifle); `[[nodiscard]]` only where ignoring the
    result is always a mistake (the `serialize_read*` functions, for example).
    All of these are SWIG-safe.
+   * *Done 2026-11-12:* `explicit` and default member initializers came
+     with item 5. `#pragma once` replaces the include guards in all 257
+     headers that had one (and `boost_pcall.h`, which had none;
+     `geocal_doxygen.h` and the rules library's `python_lib_init.h` are
+     left as they are). Rule of zero: 336 `~X() override = default;` lines
+     (and their "Destructor." comments) removed; kept, as
+     `special-member-functions` requires, in the 15 classes that declare
+     their own copy operations (`Camera`, `MapInfo`, `AutoDerivative`,
+     `QuaternionOrbitData`, ...). Without the declared destructor those
+     classes' implicit moves exist now; Blitz arrays have no move
+     operations, so a Blitz member still copies. `GenericObject`'s copy
+     operations are `protected` and it has no moves (as in the skeleton).
+     `[[nodiscard]]` on the `serialize_read*` functions. The wrapper
+     changes are docstrings only. Left: `const_cast` → `mutable` (188
+     uses, to review one by one).
 10. **Thread safety written down** (F7.1): a "Thread safety:" line in the
    class comment, starting with the classes `ThreadPool` users touch (the
    Resampler work) and the shared Support classes. The skeleton's rule: a

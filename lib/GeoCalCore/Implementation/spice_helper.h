@@ -1,5 +1,4 @@
-#ifndef SPICE_HELPER_H
-#define SPICE_HELPER_H
+#pragma once
 #include "toolkit_time_interface.h"
 #include "toolkit_coordinate_interface.h"
 #include "ground_coordinate.h"
@@ -136,14 +135,12 @@ private:
 
 class SpiceToolkitTimeInterface : public ToolkitTimeInterface {
 public:
-  ~SpiceToolkitTimeInterface() override = default;
   Time parse_time(const std::string Time_string) const override;
   std::string to_string(const Time& T) const override;
 };
 
 class SpiceToolkitCoordinateInterface : public ToolkitCoordinateInterface {
 public:
-  ~SpiceToolkitCoordinateInterface() override = default;
   void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
                    CartesianInertial& To) override;
   void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
@@ -231,4 +228,3 @@ private:
   void calc_data() const;
 };
 }
-#endif

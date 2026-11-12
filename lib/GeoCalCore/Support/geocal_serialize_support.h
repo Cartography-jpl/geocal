@@ -1,5 +1,4 @@
-#ifndef GEOCAL_SERIALIZE_SUPPORT_H
-#define GEOCAL_SERIALIZE_SUPPORT_H
+#pragma once
 // This contains various support routines for *implementing* the boost
 // serialization (as opposed to *using*  the serialization
 #include "geocal_external_config.h"
@@ -57,4 +56,3 @@ using boost::archive::polymorphic_oarchive;
 #endif
 
 #include "blitz_array_serialize_support.h"
-#endif

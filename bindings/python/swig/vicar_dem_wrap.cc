@@ -7903,13 +7903,7 @@ static PyMethodDef SwigMethods[] = {
 		"GeoCal::VicarDem::vicar_file_ptr\n"
 		""},
 	 { "VicarDem_elevation", _wrap_VicarDem_elevation, METH_VARARGS, "VicarDem_elevation(VicarDem self, int Y_index, int X_index) -> double"},
-	 { "delete_VicarDem", _wrap_delete_VicarDem, METH_O, "\n"
-		"delete_VicarDem(VicarDem self)\n"
-		"\n"
-		"GeoCal::VicarDem::~VicarDem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_VicarDem", _wrap_delete_VicarDem, METH_O, "delete_VicarDem(VicarDem self)"},
 	 { "VicarDem_swigregister", VicarDem_swigregister, METH_O, NULL},
 	 { "VicarDem_swiginit", VicarDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7955,13 +7949,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"GeoCal::VicarDem::vicar_file_ptr\n"
 		""},
 	 { "VicarDem_elevation", _wrap_VicarDem_elevation, METH_VARARGS, "elevation(VicarDem self, int Y_index, int X_index) -> double"},
-	 { "delete_VicarDem", _wrap_delete_VicarDem, METH_O, "\n"
-		"delete_VicarDem(VicarDem self)\n"
-		"\n"
-		"GeoCal::VicarDem::~VicarDem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_VicarDem", _wrap_delete_VicarDem, METH_O, "delete_VicarDem(VicarDem self)"},
 	 { "VicarDem_swigregister", VicarDem_swigregister, METH_O, NULL},
 	 { "VicarDem_swiginit", VicarDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef MEMORY_RASTER_IMAGE_H
-#define MEMORY_RASTER_IMAGE_H
+#pragma once
 #include "raster_image_variable.h"
 #include <blitz/array.h>
 #include <vector>
@@ -55,8 +54,6 @@ public:
   {
     data_ = 0;
   }
-
-  ~MemoryRasterImage() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying data.
@@ -136,8 +133,6 @@ public:
   {
   }
 
-  ~MemoryRasterImageRef() override = default;
-
   //-----------------------------------------------------------------------
   /// Underlying data.
   //-----------------------------------------------------------------------
@@ -208,4 +203,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(MemoryRasterImage);
-#endif

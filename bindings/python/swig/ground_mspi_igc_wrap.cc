@@ -8105,11 +8105,7 @@ static PyMethodDef SwigMethods[] = {
 		"Set band that we are using.  \n"
 		"\n"
 		""},
-	 { "delete_GroundMspiIgc", _wrap_delete_GroundMspiIgc, METH_O, "\n"
-		"delete_GroundMspiIgc(GroundMspiIgc self)\n"
-		"\n"
-		"GeoCal::GroundMspiIgc::~GroundMspiIgc\n"
-		""},
+	 { "delete_GroundMspiIgc", _wrap_delete_GroundMspiIgc, METH_O, "delete_GroundMspiIgc(GroundMspiIgc self)"},
 	 { "GroundMspiIgc_swigregister", GroundMspiIgc_swigregister, METH_O, NULL},
 	 { "GroundMspiIgc_swiginit", GroundMspiIgc_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8178,11 +8174,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Set band that we are using.  \n"
 		"\n"
 		""},
-	 { "delete_GroundMspiIgc", _wrap_delete_GroundMspiIgc, METH_O, "\n"
-		"delete_GroundMspiIgc(GroundMspiIgc self)\n"
-		"\n"
-		"GeoCal::GroundMspiIgc::~GroundMspiIgc\n"
-		""},
+	 { "delete_GroundMspiIgc", _wrap_delete_GroundMspiIgc, METH_O, "delete_GroundMspiIgc(GroundMspiIgc self)"},
 	 { "GroundMspiIgc_swigregister", GroundMspiIgc_swigregister, METH_O, NULL},
 	 { "GroundMspiIgc_swiginit", GroundMspiIgc_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

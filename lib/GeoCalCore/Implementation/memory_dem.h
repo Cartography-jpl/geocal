@@ -1,5 +1,4 @@
-#ifndef MEMORY_DEM_H
-#define MEMORY_DEM_H
+#pragma once
 #include "dem_map_info.h"
 #include <boost/multi_array.hpp>
 
@@ -22,12 +21,6 @@ public:
       elevation_data(boost::extents[M.number_y_pixel()][M.number_x_pixel()])
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~MemoryDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Return height in meters relative to datum(). Note that the call is
@@ -116,4 +109,3 @@ public:
   }
 };
 }
-#endif

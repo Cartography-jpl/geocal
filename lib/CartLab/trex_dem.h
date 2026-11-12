@@ -1,5 +1,4 @@
-#ifndef TREX_DEM_H
-#define TREX_DEM_H
+#pragma once
 #include "dem_map_info.h"
 #include "datum_geoid96.h"
 #include "cart_lab_multifile.h"
@@ -18,7 +17,6 @@ public:
                        int Number_sample_per_tile = -1,
                        int Number_tile_each_file = 4, int Number_file = 4,
                        bool Favor_memory_mapped = true);
-  ~TrexDemData() override = default;
 protected:
   TrexDemData() = default;
 private:
@@ -38,7 +36,6 @@ public:
                            int Number_line_per_tile = -1,
                            int Number_sample_per_tile = -1,
                            int Number_tile_each_file = 4, int Number_file = 4);
-  ~GdalTrexDemData() override = default;
 protected:
   GdalTrexDemData() = default;
 private:
@@ -76,7 +73,6 @@ public:
                        int Number_sample_per_tile = -1,
                        int Number_tile_each_file = 4, int Number_file = 4,
                        bool Favor_memory_mapped = true);
-  ~TrexLwmData() override = default;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -91,7 +87,6 @@ public:
                    bool Outside_dem_is_error = true,
                    const boost::shared_ptr<Datum>& D =
                        boost::shared_ptr<Datum>(new DatumGeoid96()));
-  ~TrexDem() override = default;
 
   void change_to_geodetic360() override
   {
@@ -152,7 +147,6 @@ public:
                        bool Outside_dem_is_error = true,
                        const boost::shared_ptr<Datum>& D =
                            boost::shared_ptr<Datum>(new DatumGeoid96()));
-  ~GdalTrexDem() override = default;
 
   void change_to_geodetic360() override
   {
@@ -208,4 +202,3 @@ GEOCAL_EXPORT_KEY(TrexLwmData);
 GEOCAL_EXPORT_KEY(TrexDem);
 GEOCAL_EXPORT_KEY(GdalTrexDemData);
 GEOCAL_EXPORT_KEY(GdalTrexDem);
-#endif

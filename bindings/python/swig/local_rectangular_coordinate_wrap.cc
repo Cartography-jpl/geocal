@@ -8913,11 +8913,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "LocalRcParameter_cf_to_rc_get", _wrap_LocalRcParameter_cf_to_rc_get, METH_O, "LocalRcParameter_cf_to_rc_get(LocalRcParameter self) -> double [3][3]"},
 	 { "LocalRcParameter_cf_offset_set", _wrap_LocalRcParameter_cf_offset_set, METH_VARARGS, "LocalRcParameter_cf_offset_set(LocalRcParameter self, Array_double_3 cf_offset)"},
 	 { "LocalRcParameter_cf_offset_get", _wrap_LocalRcParameter_cf_offset_get, METH_O, "LocalRcParameter_cf_offset_get(LocalRcParameter self) -> Array_double_3"},
-	 { "delete_LocalRcParameter", _wrap_delete_LocalRcParameter, METH_O, "\n"
-		"delete_LocalRcParameter(LocalRcParameter self)\n"
-		"\n"
-		"GeoCal::LocalRcParameter::~LocalRcParameter\n"
-		""},
+	 { "delete_LocalRcParameter", _wrap_delete_LocalRcParameter, METH_O, "delete_LocalRcParameter(LocalRcParameter self)"},
 	 { "LocalRcParameter_swigregister", LocalRcParameter_swigregister, METH_O, NULL},
 	 { "LocalRcParameter_swiginit", LocalRcParameter_swiginit, METH_VARARGS, NULL},
 	 { "new_LocalRectangularCoordinate", _wrap_new_LocalRectangularCoordinate, METH_VARARGS, "\n"
@@ -8931,11 +8927,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "LocalRectangularCoordinate_parameter_get", _wrap_LocalRectangularCoordinate_parameter_get, METH_O, "LocalRectangularCoordinate_parameter_get(LocalRectangularCoordinate self) -> boost::shared_ptr< GeoCal::LocalRcParameter > const &"},
 	 { "LocalRectangularCoordinate_position_set", _wrap_LocalRectangularCoordinate_position_set, METH_VARARGS, "LocalRectangularCoordinate_position_set(LocalRectangularCoordinate self, Array_double_3 position)"},
 	 { "LocalRectangularCoordinate_position_get", _wrap_LocalRectangularCoordinate_position_get, METH_O, "LocalRectangularCoordinate_position_get(LocalRectangularCoordinate self) -> Array_double_3"},
-	 { "delete_LocalRectangularCoordinate", _wrap_delete_LocalRectangularCoordinate, METH_O, "\n"
-		"delete_LocalRectangularCoordinate(LocalRectangularCoordinate self)\n"
-		"\n"
-		"GeoCal::LocalRectangularCoordinate::~LocalRectangularCoordinate\n"
-		""},
+	 { "delete_LocalRectangularCoordinate", _wrap_delete_LocalRectangularCoordinate, METH_O, "delete_LocalRectangularCoordinate(LocalRectangularCoordinate self)"},
 	 { "LocalRectangularCoordinate_swigregister", LocalRectangularCoordinate_swigregister, METH_O, NULL},
 	 { "LocalRectangularCoordinate_swiginit", LocalRectangularCoordinate_swiginit, METH_VARARGS, NULL},
 	 { "new_LocalRcConverter", _wrap_new_LocalRcConverter, METH_O, "\n"
@@ -8958,11 +8950,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::LocalRcConverter::parameter\n"
 		""},
-	 { "delete_LocalRcConverter", _wrap_delete_LocalRcConverter, METH_O, "\n"
-		"delete_LocalRcConverter(LocalRcConverter self)\n"
-		"\n"
-		"GeoCal::LocalRcConverter::~LocalRcConverter\n"
-		""},
+	 { "delete_LocalRcConverter", _wrap_delete_LocalRcConverter, METH_O, "delete_LocalRcConverter(LocalRcConverter self)"},
 	 { "LocalRcConverter_swigregister", LocalRcConverter_swigregister, METH_O, NULL},
 	 { "LocalRcConverter_swiginit", LocalRcConverter_swiginit, METH_VARARGS, NULL},
 	 { "new_LocalZDem", _wrap_new_LocalZDem, METH_VARARGS, "\n"
@@ -8986,11 +8974,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return LocalRcConverter.  \n"
 		"\n"
 		""},
-	 { "delete_LocalZDem", _wrap_delete_LocalZDem, METH_O, "\n"
-		"delete_LocalZDem(LocalZDem self)\n"
-		"\n"
-		"GeoCal::LocalZDem::~LocalZDem\n"
-		""},
+	 { "delete_LocalZDem", _wrap_delete_LocalZDem, METH_O, "delete_LocalZDem(LocalZDem self)"},
 	 { "LocalZDem_swigregister", LocalZDem_swigregister, METH_O, NULL},
 	 { "LocalZDem_swiginit", LocalZDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9066,11 +9050,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "LocalRcParameter_cf_to_rc_get", _wrap_LocalRcParameter_cf_to_rc_get, METH_O, "LocalRcParameter_cf_to_rc_get(LocalRcParameter self) -> double [3][3]"},
 	 { "LocalRcParameter_cf_offset_set", _wrap_LocalRcParameter_cf_offset_set, METH_VARARGS, "LocalRcParameter_cf_offset_set(LocalRcParameter self, Array_double_3 cf_offset)"},
 	 { "LocalRcParameter_cf_offset_get", _wrap_LocalRcParameter_cf_offset_get, METH_O, "LocalRcParameter_cf_offset_get(LocalRcParameter self) -> Array_double_3"},
-	 { "delete_LocalRcParameter", _wrap_delete_LocalRcParameter, METH_O, "\n"
-		"delete_LocalRcParameter(LocalRcParameter self)\n"
-		"\n"
-		"GeoCal::LocalRcParameter::~LocalRcParameter\n"
-		""},
+	 { "delete_LocalRcParameter", _wrap_delete_LocalRcParameter, METH_O, "delete_LocalRcParameter(LocalRcParameter self)"},
 	 { "LocalRcParameter_swigregister", LocalRcParameter_swigregister, METH_O, NULL},
 	 { "LocalRcParameter_swiginit", LocalRcParameter_swiginit, METH_VARARGS, NULL},
 	 { "new_LocalRectangularCoordinate", _wrap_new_LocalRectangularCoordinate, METH_VARARGS, "\n"
@@ -9084,11 +9064,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "LocalRectangularCoordinate_parameter_get", _wrap_LocalRectangularCoordinate_parameter_get, METH_O, "LocalRectangularCoordinate_parameter_get(LocalRectangularCoordinate self) -> boost::shared_ptr< GeoCal::LocalRcParameter > const &"},
 	 { "LocalRectangularCoordinate_position_set", _wrap_LocalRectangularCoordinate_position_set, METH_VARARGS, "LocalRectangularCoordinate_position_set(LocalRectangularCoordinate self, Array_double_3 position)"},
 	 { "LocalRectangularCoordinate_position_get", _wrap_LocalRectangularCoordinate_position_get, METH_O, "LocalRectangularCoordinate_position_get(LocalRectangularCoordinate self) -> Array_double_3"},
-	 { "delete_LocalRectangularCoordinate", _wrap_delete_LocalRectangularCoordinate, METH_O, "\n"
-		"delete_LocalRectangularCoordinate(LocalRectangularCoordinate self)\n"
-		"\n"
-		"GeoCal::LocalRectangularCoordinate::~LocalRectangularCoordinate\n"
-		""},
+	 { "delete_LocalRectangularCoordinate", _wrap_delete_LocalRectangularCoordinate, METH_O, "delete_LocalRectangularCoordinate(LocalRectangularCoordinate self)"},
 	 { "LocalRectangularCoordinate_swigregister", LocalRectangularCoordinate_swigregister, METH_O, NULL},
 	 { "LocalRectangularCoordinate_swiginit", LocalRectangularCoordinate_swiginit, METH_VARARGS, NULL},
 	 { "new_LocalRcConverter", _wrap_new_LocalRcConverter, METH_O, "\n"
@@ -9111,11 +9087,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::LocalRcConverter::parameter\n"
 		""},
-	 { "delete_LocalRcConverter", _wrap_delete_LocalRcConverter, METH_O, "\n"
-		"delete_LocalRcConverter(LocalRcConverter self)\n"
-		"\n"
-		"GeoCal::LocalRcConverter::~LocalRcConverter\n"
-		""},
+	 { "delete_LocalRcConverter", _wrap_delete_LocalRcConverter, METH_O, "delete_LocalRcConverter(LocalRcConverter self)"},
 	 { "LocalRcConverter_swigregister", LocalRcConverter_swigregister, METH_O, NULL},
 	 { "LocalRcConverter_swiginit", LocalRcConverter_swiginit, METH_VARARGS, NULL},
 	 { "new_LocalZDem", _wrap_new_LocalZDem, METH_VARARGS, "\n"
@@ -9139,11 +9111,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return LocalRcConverter.  \n"
 		"\n"
 		""},
-	 { "delete_LocalZDem", _wrap_delete_LocalZDem, METH_O, "\n"
-		"delete_LocalZDem(LocalZDem self)\n"
-		"\n"
-		"GeoCal::LocalZDem::~LocalZDem\n"
-		""},
+	 { "delete_LocalZDem", _wrap_delete_LocalZDem, METH_O, "delete_LocalZDem(LocalZDem self)"},
 	 { "LocalZDem_swigregister", LocalZDem_swigregister, METH_O, NULL},
 	 { "LocalZDem_swiginit", LocalZDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

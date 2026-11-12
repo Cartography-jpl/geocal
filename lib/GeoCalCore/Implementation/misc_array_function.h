@@ -1,5 +1,4 @@
-#ifndef MISC_ARRAY_FUNCTION_H
-#define MISC_ARRAY_FUNCTION_H
+#pragma once
 #include <blitz/array.h>
 #include "image_ground_connection.h"
 #include "coordinate_converter.h"
@@ -24,4 +23,3 @@ blitz::Array<double, 2>
 ray_cast_ground_coordinate(const boost::shared_ptr<ImageGroundConnection>& Igc,
                            const CoordinateConverter& Cconv);
 }
-#endif

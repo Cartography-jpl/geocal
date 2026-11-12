@@ -8069,8 +8069,6 @@ static PyMethodDef SwigMethods[] = {
 		"delete_LsmMatcher(LsmMatcher self)\n"
 		"\n"
 		"GeoCal::LsmMatcher::~LsmMatcher\n"
-		"Destructor.  \n"
-		"\n"
 		""},
 	 { "LsmMatcher_swigregister", LsmMatcher_swigregister, METH_O, NULL},
 	 { "LsmMatcher_swiginit", LsmMatcher_swiginit, METH_VARARGS, NULL},
@@ -8179,8 +8177,6 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"delete_LsmMatcher(LsmMatcher self)\n"
 		"\n"
 		"GeoCal::LsmMatcher::~LsmMatcher\n"
-		"Destructor.  \n"
-		"\n"
 		""},
 	 { "LsmMatcher_swigregister", LsmMatcher_swigregister, METH_O, NULL},
 	 { "LsmMatcher_swiginit", LsmMatcher_swiginit, METH_VARARGS, NULL},

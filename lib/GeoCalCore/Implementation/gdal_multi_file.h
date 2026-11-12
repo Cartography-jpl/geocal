@@ -1,5 +1,4 @@
-#ifndef GDAL_MULTI_FILE_H
-#define GDAL_MULTI_FILE_H
+#pragma once
 #include "map_projected_multifile.h"
 #include "location_to_file.h"
 #include "memory_raster_image.h"
@@ -47,4 +46,3 @@ private:
 };
 
 }
-#endif

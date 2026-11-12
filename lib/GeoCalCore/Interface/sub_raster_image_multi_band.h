@@ -1,5 +1,4 @@
-#ifndef SUB_RASTER_IMAGE_MULTI_BAND_H
-#define SUB_RASTER_IMAGE_MULTI_BAND_H
+#pragma once
 
 #include "raster_image_multi_band_variable.h"
 
@@ -13,7 +12,6 @@ public:
   SubRasterImageMultiBand(const boost::shared_ptr<RasterImageMultiBand>& Rmb,
                           int Start_line, int Start_sample, int Number_line,
                           int Number_sample);
-  ~SubRasterImageMultiBand() override = default;
   blitz::Array<int, 3> read(int Lstart, int Sstart, int Nline,
                             int Nsamp) const override;
   blitz::Array<double, 3> read_double(int Lstart, int Sstart, int Nline,
@@ -34,4 +32,3 @@ private:
 
 }
 GEOCAL_EXPORT_KEY(SubRasterImageMultiBand);
-#endif

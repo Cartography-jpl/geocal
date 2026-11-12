@@ -6801,11 +6801,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::DemToRaster::DemToRaster\n"
 		""},
-	 { "delete_DemToRaster", _wrap_delete_DemToRaster, METH_O, "\n"
-		"delete_DemToRaster(DemToRaster self)\n"
-		"\n"
-		"GeoCal::DemToRaster::~DemToRaster\n"
-		""},
+	 { "delete_DemToRaster", _wrap_delete_DemToRaster, METH_O, "delete_DemToRaster(DemToRaster self)"},
 	 { "DemToRaster_swigregister", DemToRaster_swigregister, METH_O, NULL},
 	 { "DemToRaster_swiginit", DemToRaster_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6840,11 +6836,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::DemToRaster::DemToRaster\n"
 		""},
-	 { "delete_DemToRaster", _wrap_delete_DemToRaster, METH_O, "\n"
-		"delete_DemToRaster(DemToRaster self)\n"
-		"\n"
-		"GeoCal::DemToRaster::~DemToRaster\n"
-		""},
+	 { "delete_DemToRaster", _wrap_delete_DemToRaster, METH_O, "delete_DemToRaster(DemToRaster self)"},
 	 { "DemToRaster_swigregister", DemToRaster_swigregister, METH_O, NULL},
 	 { "DemToRaster_swiginit", DemToRaster_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

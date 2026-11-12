@@ -1,5 +1,4 @@
-#ifndef MEMORY_MAP_ARRAY_H
-#define MEMORY_MAP_ARRAY_H
+#pragma once
 #include "geocal_exception.h"
 #include <sys/types.h>
 #include <sys/mman.h>
@@ -156,4 +155,3 @@ private:
   std::string fname;
 };
 }
-#endif

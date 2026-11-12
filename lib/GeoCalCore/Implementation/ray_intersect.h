@@ -1,5 +1,4 @@
-#ifndef RAY_INTERSECT_H
-#define RAY_INTERSECT_H
+#pragma once
 #include "image_ground_connection.h"
 
 namespace GeoCal {
@@ -57,4 +56,3 @@ private:
   boost::shared_ptr<ImageGroundConnection> igc1, igc2;
 };
 }
-#endif

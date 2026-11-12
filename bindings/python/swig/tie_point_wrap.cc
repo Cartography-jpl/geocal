@@ -13212,8 +13212,6 @@ static PyMethodDef SwigMethods[] = {
 		"delete_TiePoint(TiePoint self)\n"
 		"\n"
 		"GeoCal::TiePoint::~TiePoint\n"
-		"Destructor.  \n"
-		"\n"
 		""},
 	 { "TiePoint_swigregister", TiePoint_swigregister, METH_O, NULL},
 	 { "TiePoint_swiginit", TiePoint_swiginit, METH_VARARGS, NULL},
@@ -13325,13 +13323,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "TiePointCollection___str__", _wrap_TiePointCollection___str__, METH_O, "TiePointCollection___str__(TiePointCollection self) -> std::string"},
-	 { "delete_TiePointCollection", _wrap_delete_TiePointCollection, METH_O, "\n"
-		"delete_TiePointCollection(TiePointCollection self)\n"
-		"\n"
-		"GeoCal::TiePointCollection::~TiePointCollection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_TiePointCollection", _wrap_delete_TiePointCollection, METH_O, "delete_TiePointCollection(TiePointCollection self)"},
 	 { "TiePointCollection_swigregister", TiePointCollection_swigregister, METH_O, NULL},
 	 { "TiePointCollection_swiginit", TiePointCollection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -13459,8 +13451,6 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"delete_TiePoint(TiePoint self)\n"
 		"\n"
 		"GeoCal::TiePoint::~TiePoint\n"
-		"Destructor.  \n"
-		"\n"
 		""},
 	 { "TiePoint_swigregister", TiePoint_swigregister, METH_O, NULL},
 	 { "TiePoint_swiginit", TiePoint_swiginit, METH_VARARGS, NULL},
@@ -13572,13 +13562,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "TiePointCollection___str__", _wrap_TiePointCollection___str__, METH_O, "__str__(TiePointCollection self) -> std::string"},
-	 { "delete_TiePointCollection", _wrap_delete_TiePointCollection, METH_O, "\n"
-		"delete_TiePointCollection(TiePointCollection self)\n"
-		"\n"
-		"GeoCal::TiePointCollection::~TiePointCollection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_TiePointCollection", _wrap_delete_TiePointCollection, METH_O, "delete_TiePointCollection(TiePointCollection self)"},
 	 { "TiePointCollection_swigregister", TiePointCollection_swigregister, METH_O, NULL},
 	 { "TiePointCollection_swiginit", TiePointCollection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

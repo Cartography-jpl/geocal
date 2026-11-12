@@ -11219,11 +11219,7 @@ static PyMethodDef SwigMethods[] = {
 		"Create a new VICAR file with the given size.  \n"
 		"\n"
 		""},
-	 { "delete_VicarLiteFile", _wrap_delete_VicarLiteFile, METH_O, "\n"
-		"delete_VicarLiteFile(VicarLiteFile self)\n"
-		"\n"
-		"GeoCal::VicarLiteFile::~VicarLiteFile\n"
-		""},
+	 { "delete_VicarLiteFile", _wrap_delete_VicarLiteFile, METH_O, "delete_VicarLiteFile(VicarLiteFile self)"},
 	 { "VicarLiteFile__v_access", _wrap_VicarLiteFile__v_access, METH_O, "\n"
 		"VicarLiteFile__v_access(VicarLiteFile self) -> GeoCal::VicarLiteFile::access_type\n"
 		"\n"
@@ -11424,11 +11420,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::VicarLiteRasterImage::igc_glas_gfm\n"
 		""},
-	 { "delete_VicarLiteRasterImage", _wrap_delete_VicarLiteRasterImage, METH_O, "\n"
-		"delete_VicarLiteRasterImage(VicarLiteRasterImage self)\n"
-		"\n"
-		"GeoCal::VicarLiteRasterImage::~VicarLiteRasterImage\n"
-		""},
+	 { "delete_VicarLiteRasterImage", _wrap_delete_VicarLiteRasterImage, METH_O, "delete_VicarLiteRasterImage(VicarLiteRasterImage self)"},
 	 { "VicarLiteRasterImage_swigregister", VicarLiteRasterImage_swigregister, METH_O, NULL},
 	 { "VicarLiteRasterImage_swiginit", VicarLiteRasterImage_swiginit, METH_VARARGS, NULL},
 	 { "new_VicarLiteDem", _wrap_new_VicarLiteDem, METH_VARARGS, "\n"
@@ -11463,11 +11455,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return band number.  \n"
 		"\n"
 		""},
-	 { "delete_VicarLiteDem", _wrap_delete_VicarLiteDem, METH_O, "\n"
-		"delete_VicarLiteDem(VicarLiteDem self)\n"
-		"\n"
-		"GeoCal::VicarLiteDem::~VicarLiteDem\n"
-		""},
+	 { "delete_VicarLiteDem", _wrap_delete_VicarLiteDem, METH_O, "delete_VicarLiteDem(VicarLiteDem self)"},
 	 { "VicarLiteDem_swigregister", VicarLiteDem_swigregister, METH_O, NULL},
 	 { "VicarLiteDem_swiginit", VicarLiteDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -11505,11 +11493,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Create a new VICAR file with the given size.  \n"
 		"\n"
 		""},
-	 { "delete_VicarLiteFile", _wrap_delete_VicarLiteFile, METH_O, "\n"
-		"delete_VicarLiteFile(VicarLiteFile self)\n"
-		"\n"
-		"GeoCal::VicarLiteFile::~VicarLiteFile\n"
-		""},
+	 { "delete_VicarLiteFile", _wrap_delete_VicarLiteFile, METH_O, "delete_VicarLiteFile(VicarLiteFile self)"},
 	 { "VicarLiteFile__v_access", _wrap_VicarLiteFile__v_access, METH_O, "\n"
 		"_v_access(VicarLiteFile self) -> GeoCal::VicarLiteFile::access_type\n"
 		"\n"
@@ -11710,11 +11694,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::VicarLiteRasterImage::igc_glas_gfm\n"
 		""},
-	 { "delete_VicarLiteRasterImage", _wrap_delete_VicarLiteRasterImage, METH_O, "\n"
-		"delete_VicarLiteRasterImage(VicarLiteRasterImage self)\n"
-		"\n"
-		"GeoCal::VicarLiteRasterImage::~VicarLiteRasterImage\n"
-		""},
+	 { "delete_VicarLiteRasterImage", _wrap_delete_VicarLiteRasterImage, METH_O, "delete_VicarLiteRasterImage(VicarLiteRasterImage self)"},
 	 { "VicarLiteRasterImage_swigregister", VicarLiteRasterImage_swigregister, METH_O, NULL},
 	 { "VicarLiteRasterImage_swiginit", VicarLiteRasterImage_swiginit, METH_VARARGS, NULL},
 	 { "new_VicarLiteDem", _wrap_new_VicarLiteDem, METH_VARARGS, "\n"
@@ -11749,11 +11729,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return band number.  \n"
 		"\n"
 		""},
-	 { "delete_VicarLiteDem", _wrap_delete_VicarLiteDem, METH_O, "\n"
-		"delete_VicarLiteDem(VicarLiteDem self)\n"
-		"\n"
-		"GeoCal::VicarLiteDem::~VicarLiteDem\n"
-		""},
+	 { "delete_VicarLiteDem", _wrap_delete_VicarLiteDem, METH_O, "delete_VicarLiteDem(VicarLiteDem self)"},
 	 { "VicarLiteDem_swigregister", VicarLiteDem_swigregister, METH_O, NULL},
 	 { "VicarLiteDem_swiginit", VicarLiteDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

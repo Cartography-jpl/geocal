@@ -7294,13 +7294,7 @@ static PyMethodDef SwigMethods[] = {
 		"Convert a double to type T, and write to file.  \n"
 		"\n"
 		""},
-	 { "delete_TiledFileBase_2", _wrap_delete_TiledFileBase_2, METH_O, "\n"
-		"delete_TiledFileBase_2(TiledFileBase_2 self)\n"
-		"\n"
-		"GeoCal::TiledFileBase::~TiledFileBase\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_TiledFileBase_2", _wrap_delete_TiledFileBase_2, METH_O, "delete_TiledFileBase_2(TiledFileBase_2 self)"},
 	 { "TiledFileBase_2_swigregister", TiledFileBase_2_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -7399,13 +7393,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Convert a double to type T, and write to file.  \n"
 		"\n"
 		""},
-	 { "delete_TiledFileBase_2", _wrap_delete_TiledFileBase_2, METH_O, "\n"
-		"delete_TiledFileBase_2(TiledFileBase_2 self)\n"
-		"\n"
-		"GeoCal::TiledFileBase::~TiledFileBase\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_TiledFileBase_2", _wrap_delete_TiledFileBase_2, METH_O, "delete_TiledFileBase_2(TiledFileBase_2 self)"},
 	 { "TiledFileBase_2_swigregister", TiledFileBase_2_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

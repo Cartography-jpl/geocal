@@ -1,5 +1,4 @@
-#ifndef DATUM_H
-#define DATUM_H
+#pragma once
 #include "ground_coordinate.h"
 #include "geodetic.h"
 #include "printable.h"
@@ -12,12 +11,6 @@ namespace GeoCal {
 
 class Datum : public Printable<Datum> {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor
-  //-----------------------------------------------------------------------
-
-  ~Datum() override = default;
-
   //-----------------------------------------------------------------------
   /// Undulation, which is the distance form mean sea level to the
   /// reference ellipsoid, for the given ground location. This is in
@@ -60,12 +53,6 @@ public:
   explicit SimpleDatum(double U = 0.0) : u_(U) {}
 
   //-----------------------------------------------------------------------
-  /// Destructor
-  //-----------------------------------------------------------------------
-
-  ~SimpleDatum() override = default;
-
-  //-----------------------------------------------------------------------
   /// Fixed value that is returned by this class.
   //-----------------------------------------------------------------------
   double u() const { return u_; }
@@ -100,4 +87,3 @@ using NoDatum = SimpleDatum; ///< More descriptive name in some cases
 
 GEOCAL_EXPORT_KEY(Datum);
 GEOCAL_EXPORT_KEY(SimpleDatum);
-#endif

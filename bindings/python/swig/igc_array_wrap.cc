@@ -7637,11 +7637,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IgcArray::assume_igc_independent\n"
 		""},
-	 { "delete_IgcArray", _wrap_delete_IgcArray, METH_O, "\n"
-		"delete_IgcArray(IgcArray self)\n"
-		"\n"
-		"GeoCal::IgcArray::~IgcArray\n"
-		""},
+	 { "delete_IgcArray", _wrap_delete_IgcArray, METH_O, "delete_IgcArray(IgcArray self)"},
 	 { "IgcArray_swigregister", IgcArray_swigregister, METH_O, NULL},
 	 { "IgcArray_swiginit", IgcArray_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7703,11 +7699,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IgcArray::assume_igc_independent\n"
 		""},
-	 { "delete_IgcArray", _wrap_delete_IgcArray, METH_O, "\n"
-		"delete_IgcArray(IgcArray self)\n"
-		"\n"
-		"GeoCal::IgcArray::~IgcArray\n"
-		""},
+	 { "delete_IgcArray", _wrap_delete_IgcArray, METH_O, "delete_IgcArray(IgcArray self)"},
 	 { "IgcArray_swigregister", IgcArray_swigregister, METH_O, NULL},
 	 { "IgcArray_swiginit", IgcArray_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -7649,11 +7649,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::SpiceDem::time\n"
 		""},
-	 { "delete_SpiceDem", _wrap_delete_SpiceDem, METH_O, "\n"
-		"delete_SpiceDem(SpiceDem self)\n"
-		"\n"
-		"GeoCal::SpiceDem::~SpiceDem\n"
-		""},
+	 { "delete_SpiceDem", _wrap_delete_SpiceDem, METH_O, "delete_SpiceDem(SpiceDem self)"},
 	 { "SpiceDem_swigregister", SpiceDem_swigregister, METH_O, NULL},
 	 { "SpiceDem_swiginit", SpiceDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7706,11 +7702,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::SpiceDem::time\n"
 		""},
-	 { "delete_SpiceDem", _wrap_delete_SpiceDem, METH_O, "\n"
-		"delete_SpiceDem(SpiceDem self)\n"
-		"\n"
-		"GeoCal::SpiceDem::~SpiceDem\n"
-		""},
+	 { "delete_SpiceDem", _wrap_delete_SpiceDem, METH_O, "delete_SpiceDem(SpiceDem self)"},
 	 { "SpiceDem_swigregister", SpiceDem_swigregister, METH_O, NULL},
 	 { "SpiceDem_swiginit", SpiceDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

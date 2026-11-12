@@ -7369,11 +7369,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::MagnifyBilinear::magnification_factor\n"
 		""},
-	 { "delete_MagnifyBilinear", _wrap_delete_MagnifyBilinear, METH_O, "\n"
-		"delete_MagnifyBilinear(MagnifyBilinear self)\n"
-		"\n"
-		"GeoCal::MagnifyBilinear::~MagnifyBilinear\n"
-		""},
+	 { "delete_MagnifyBilinear", _wrap_delete_MagnifyBilinear, METH_O, "delete_MagnifyBilinear(MagnifyBilinear self)"},
 	 { "MagnifyBilinear_swigregister", MagnifyBilinear_swigregister, METH_O, NULL},
 	 { "MagnifyBilinear_swiginit", MagnifyBilinear_swiginit, METH_VARARGS, NULL},
 	 { "new_MagnifyBilinearImageGroundConnection", _wrap_new_MagnifyBilinearImageGroundConnection, METH_VARARGS, "\n"
@@ -7402,13 +7398,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return magnification factor.  \n"
 		"\n"
 		""},
-	 { "delete_MagnifyBilinearImageGroundConnection", _wrap_delete_MagnifyBilinearImageGroundConnection, METH_O, "\n"
-		"delete_MagnifyBilinearImageGroundConnection(MagnifyBilinearImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::MagnifyBilinearImageGroundConnection::~MagnifyBilinearImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MagnifyBilinearImageGroundConnection", _wrap_delete_MagnifyBilinearImageGroundConnection, METH_O, "delete_MagnifyBilinearImageGroundConnection(MagnifyBilinearImageGroundConnection self)"},
 	 { "MagnifyBilinearImageGroundConnection_swigregister", MagnifyBilinearImageGroundConnection_swigregister, METH_O, NULL},
 	 { "MagnifyBilinearImageGroundConnection_swiginit", MagnifyBilinearImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7455,11 +7445,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::MagnifyBilinear::magnification_factor\n"
 		""},
-	 { "delete_MagnifyBilinear", _wrap_delete_MagnifyBilinear, METH_O, "\n"
-		"delete_MagnifyBilinear(MagnifyBilinear self)\n"
-		"\n"
-		"GeoCal::MagnifyBilinear::~MagnifyBilinear\n"
-		""},
+	 { "delete_MagnifyBilinear", _wrap_delete_MagnifyBilinear, METH_O, "delete_MagnifyBilinear(MagnifyBilinear self)"},
 	 { "MagnifyBilinear_swigregister", MagnifyBilinear_swigregister, METH_O, NULL},
 	 { "MagnifyBilinear_swiginit", MagnifyBilinear_swiginit, METH_VARARGS, NULL},
 	 { "new_MagnifyBilinearImageGroundConnection", _wrap_new_MagnifyBilinearImageGroundConnection, METH_VARARGS, "\n"
@@ -7488,13 +7474,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return magnification factor.  \n"
 		"\n"
 		""},
-	 { "delete_MagnifyBilinearImageGroundConnection", _wrap_delete_MagnifyBilinearImageGroundConnection, METH_O, "\n"
-		"delete_MagnifyBilinearImageGroundConnection(MagnifyBilinearImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::MagnifyBilinearImageGroundConnection::~MagnifyBilinearImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MagnifyBilinearImageGroundConnection", _wrap_delete_MagnifyBilinearImageGroundConnection, METH_O, "delete_MagnifyBilinearImageGroundConnection(MagnifyBilinearImageGroundConnection self)"},
 	 { "MagnifyBilinearImageGroundConnection_swigregister", MagnifyBilinearImageGroundConnection_swigregister, METH_O, NULL},
 	 { "MagnifyBilinearImageGroundConnection_swiginit", MagnifyBilinearImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

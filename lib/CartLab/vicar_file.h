@@ -1,5 +1,4 @@
-#ifndef VICAR_FILE_H
-#define VICAR_FILE_H
+#pragma once
 #include "geocal_exception.h"
 #include "image_ground_connection.h"
 #include "map_info.h"
@@ -604,5 +603,3 @@ inline std::string VicarFile::label_string(const std::string& F,
 }
 
 GEOCAL_EXPORT_KEY(VicarFile);
-
-#endif

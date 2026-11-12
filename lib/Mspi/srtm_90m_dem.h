@@ -1,5 +1,4 @@
-#ifndef SRTM_90M_DEM_H
-#define SRTM_90M_DEM_H
+#pragma once
 #include "dem_map_info.h"
 #include "cart_lab_multifile.h"
 
@@ -20,7 +19,6 @@ public:
                        int Number_line_per_tile = -1,
                        int Number_sample_per_tile = -1,
                        int Number_tile_each_file = 4, int Number_file = 4);
-  ~Srtm90mData() override = default;
 private:
   Srtm90mData() = default;
   GEOCAL_SERIALIZABLE();
@@ -34,7 +32,6 @@ public:
   explicit Srtm90mDem(
       const std::string& Dir, bool Outside_dem_is_error = true,
       const boost::shared_ptr<Datum>& D = boost::shared_ptr<Datum>());
-  ~Srtm90mDem() override = default;
 
   void change_to_geodetic360() override
   {
@@ -101,4 +98,3 @@ private:
 
 GEOCAL_EXPORT_KEY(Srtm90mData);
 GEOCAL_EXPORT_KEY(Srtm90mDem);
-#endif

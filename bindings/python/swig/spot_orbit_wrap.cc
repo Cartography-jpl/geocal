@@ -6841,11 +6841,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return orbit data for the given time.  \n"
 		"\n"
 		""},
-	 { "delete_SpotOrbit", _wrap_delete_SpotOrbit, METH_O, "\n"
-		"delete_SpotOrbit(SpotOrbit self)\n"
-		"\n"
-		"GeoCal::SpotOrbit::~SpotOrbit\n"
-		""},
+	 { "delete_SpotOrbit", _wrap_delete_SpotOrbit, METH_O, "delete_SpotOrbit(SpotOrbit self)"},
 	 { "SpotOrbit_swigregister", SpotOrbit_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -6882,11 +6878,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return orbit data for the given time.  \n"
 		"\n"
 		""},
-	 { "delete_SpotOrbit", _wrap_delete_SpotOrbit, METH_O, "\n"
-		"delete_SpotOrbit(SpotOrbit self)\n"
-		"\n"
-		"GeoCal::SpotOrbit::~SpotOrbit\n"
-		""},
+	 { "delete_SpotOrbit", _wrap_delete_SpotOrbit, METH_O, "delete_SpotOrbit(SpotOrbit self)"},
 	 { "SpotOrbit_swigregister", SpotOrbit_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

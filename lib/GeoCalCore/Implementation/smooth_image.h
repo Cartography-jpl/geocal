@@ -1,5 +1,4 @@
-#ifndef SMOOTH_IMAGE_H
-#define SMOOTH_IMAGE_H
+#pragma once
 #include "calc_raster.h"
 namespace GeoCal {
 /****************************************************************/ /**
@@ -15,7 +14,6 @@ class SmoothImage : public CalcRaster {
 public:
   explicit SmoothImage(const boost::shared_ptr<RasterImage>& Data, int Nhs = 3,
                        int Number_tile = 4);
-  ~SmoothImage() override = default;
   void print(std::ostream& Os) const override
   {
     Os << "Smooth Image\n"
@@ -35,4 +33,3 @@ private:
   int nhs;
 };
 }
-#endif

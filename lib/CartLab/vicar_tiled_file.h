@@ -1,5 +1,4 @@
-#ifndef VICAR_TILED_FILE_H
-#define VICAR_TILED_FILE_H
+#pragma once
 #include "vicar_file.h"
 #include "tiled_file.h"
 
@@ -141,4 +140,3 @@ private:
   mutable int last_max_index{0};
 };
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef COPERNICUS_DEM_H
-#define COPERNICUS_DEM_H
+#pragma once
 #include "dem_map_info.h"
 #include "datum_geoid96.h"
 #include "cart_lab_multifile.h"
@@ -19,7 +18,6 @@ public:
                              int Number_sample_per_tile = -1,
                              int Number_tile_each_file = 4,
                              int Number_file = 4);
-  ~CopernicusDemData() override = default;
 protected:
   CopernicusDemData() = default;
 private:
@@ -74,7 +72,6 @@ public:
                              int Number_sample_per_tile = -1,
                              int Number_tile_each_file = 4,
                              int Number_file = 4);
-  ~CopernicusLwmData() override = default;
 protected:
   CopernicusLwmData() = default;
 private:
@@ -91,7 +88,6 @@ public:
                          bool Outside_dem_is_error = true,
                          const boost::shared_ptr<Datum>& D =
                              boost::shared_ptr<Datum>(new DatumGeoid96()));
-  ~CopernicusDem() override = default;
 
   void change_to_geodetic360() override
   {
@@ -145,4 +141,3 @@ private:
 GEOCAL_EXPORT_KEY(CopernicusDemData);
 GEOCAL_EXPORT_KEY(CopernicusLwmData);
 GEOCAL_EXPORT_KEY(CopernicusDem);
-#endif

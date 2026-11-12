@@ -1,5 +1,4 @@
-#ifndef MAP_REPROJECTED_IMAGE_H
-#define MAP_REPROJECTED_IMAGE_H
+#pragma once
 #include "raster_image_variable.h"
 
 namespace GeoCal {
@@ -37,12 +36,6 @@ public:
                       const MapInfo& Mi, int Line_avg = -1,
                       int Sample_avg = -1);
 
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~MapReprojectedImage() override = default;
-
   int unchecked_read(int Line, int Sample) const override
   {
     return static_cast<int>(unchecked_read_double(Line, Sample));
@@ -62,4 +55,3 @@ private:
 };
 
 }
-#endif

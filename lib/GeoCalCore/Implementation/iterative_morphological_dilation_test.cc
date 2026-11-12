@@ -20,7 +20,6 @@ public:
         mask(i, j) = true;
       }
   }
-  ~MissingDataFixture() override = default;
   blitz::Array<double, 2> data;
   blitz::Array<bool, 2> mask;
 };

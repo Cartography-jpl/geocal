@@ -1,5 +1,4 @@
-#ifndef ORBIT_DATA_IMAGE_GROUND_CONNECTION_H
-#define ORBIT_DATA_IMAGE_GROUND_CONNECTION_H
+#pragma once
 #include "image_ground_connection.h"
 #include "orbit.h"
 #include "refraction.h"
@@ -63,12 +62,6 @@ public:
     od = orb->orbit_data(TimeWithDerivative(Tm));
     orb->add_observer(*this);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~OrbitDataImageGroundConnection() override = default;
   void notify_update(const Orbit& Orb) override
   {
     od = Orb.orbit_data(od->time_with_derivative());
@@ -314,4 +307,3 @@ private:
 
 GEOCAL_EXPORT_KEY(OrbitDataImageGroundConnection);
 GEOCAL_CLASS_VERSION(OrbitDataImageGroundConnection, 1)
-#endif

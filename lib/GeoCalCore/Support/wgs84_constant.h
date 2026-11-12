@@ -1,5 +1,4 @@
-#ifndef WGS84_CONSTANT_H
-#define WGS84_CONSTANT_H
+#pragma once
 
 //-----------------------------------------------------------------------
 /// This contains various constants that describe the wgs84 ellipsoid.
@@ -22,5 +21,3 @@ const double wgs84_b = 6356752.3142450;
 const double wgs84_esq =
     (wgs84_a * wgs84_a - wgs84_b * wgs84_b) / (wgs84_a * wgs84_a);
 }
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef RSM_MULTI_SECTION_H
-#define RSM_MULTI_SECTION_H
+#pragma once
 #include "rsm_base.h"
 #include "rsm_low_order_polynomial.h"
 
@@ -16,7 +15,6 @@ public:
                   const RsmBase& Rsm_prototype, int Border = 5,
                   const std::string& Image_identifier = "",
                   const std::string& Rsm_support_data_edition = "fake-1");
-  ~RsmMultiSection() override = default;
   void print(std::ostream& Os) const override;
   boost::shared_ptr<RsmBase> clone() const override
   {
@@ -189,4 +187,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RsmMultiSection);
-#endif

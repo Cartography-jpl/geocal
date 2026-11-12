@@ -1,5 +1,4 @@
-#ifndef RSM_ADJUSTABLE_PARAMETER_A_H
-#define RSM_ADJUSTABLE_PARAMETER_A_H
+#pragma once
 #include "rsm_adjustable_parameter.h"
 #include "local_rectangular_coordinate.h"
 #include <boost/shared_ptr.hpp>
@@ -35,7 +34,6 @@ public:
                           bool Activate_image_correction = false,
                           bool Activate_ground_rotation = false,
                           bool Activate_ground_correction = false);
-  ~RsmAdjustableParameterA() override = default;
 
   const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
@@ -93,4 +91,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RsmAdjustableParameterA);
-#endif

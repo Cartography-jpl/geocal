@@ -7197,13 +7197,7 @@ static PyMethodDef SwigMethods[] = {
 		"point as successful.  \n"
 		"\n"
 		""},
-	 { "delete_CcorrLsmMatcher", _wrap_delete_CcorrLsmMatcher, METH_O, "\n"
-		"delete_CcorrLsmMatcher(CcorrLsmMatcher self)\n"
-		"\n"
-		"GeoCal::CcorrLsmMatcher::~CcorrLsmMatcher\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CcorrLsmMatcher", _wrap_delete_CcorrLsmMatcher, METH_O, "delete_CcorrLsmMatcher(CcorrLsmMatcher self)"},
 	 { "CcorrLsmMatcher_swigregister", CcorrLsmMatcher_swigregister, METH_O, NULL},
 	 { "CcorrLsmMatcher_swiginit", CcorrLsmMatcher_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7274,13 +7268,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"point as successful.  \n"
 		"\n"
 		""},
-	 { "delete_CcorrLsmMatcher", _wrap_delete_CcorrLsmMatcher, METH_O, "\n"
-		"delete_CcorrLsmMatcher(CcorrLsmMatcher self)\n"
-		"\n"
-		"GeoCal::CcorrLsmMatcher::~CcorrLsmMatcher\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CcorrLsmMatcher", _wrap_delete_CcorrLsmMatcher, METH_O, "delete_CcorrLsmMatcher(CcorrLsmMatcher self)"},
 	 { "CcorrLsmMatcher_swigregister", CcorrLsmMatcher_swigregister, METH_O, NULL},
 	 { "CcorrLsmMatcher_swiginit", CcorrLsmMatcher_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

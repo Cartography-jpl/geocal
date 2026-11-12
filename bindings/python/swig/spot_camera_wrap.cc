@@ -7295,11 +7295,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::SpotCamera::psi_y\n"
 		""},
-	 { "delete_SpotCamera", _wrap_delete_SpotCamera, METH_O, "\n"
-		"delete_SpotCamera(SpotCamera self)\n"
-		"\n"
-		"GeoCal::SpotCamera::~SpotCamera\n"
-		""},
+	 { "delete_SpotCamera", _wrap_delete_SpotCamera, METH_O, "delete_SpotCamera(SpotCamera self)"},
 	 { "SpotCamera_swigregister", SpotCamera_swigregister, METH_O, NULL},
 	 { "SpotCamera_swiginit", SpotCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7352,11 +7348,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::SpotCamera::psi_y\n"
 		""},
-	 { "delete_SpotCamera", _wrap_delete_SpotCamera, METH_O, "\n"
-		"delete_SpotCamera(SpotCamera self)\n"
-		"\n"
-		"GeoCal::SpotCamera::~SpotCamera\n"
-		""},
+	 { "delete_SpotCamera", _wrap_delete_SpotCamera, METH_O, "delete_SpotCamera(SpotCamera self)"},
 	 { "SpotCamera_swigregister", SpotCamera_swigregister, METH_O, NULL},
 	 { "SpotCamera_swiginit", SpotCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef AIR_MSPI_TIME_TABLE_H
-#define AIR_MSPI_TIME_TABLE_H
+#pragma once
 #include "air_mspi_l1b1.h"
 #include "time_table.h"
 
@@ -13,7 +12,6 @@ public:
   explicit AirMspiTimeTable(const std::string& L1b1_file_name,
                             const std::string& Swath_to_use = "660-I",
                             int Min_l1b1_line = 0, int Max_l1b1_line = -1);
-  ~AirMspiTimeTable() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -44,4 +42,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(AirMspiTimeTable);
-#endif

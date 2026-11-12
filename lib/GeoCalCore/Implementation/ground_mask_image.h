@@ -1,5 +1,4 @@
-#ifndef GROUND_MASK_IMAGE_H
-#define GROUND_MASK_IMAGE_H
+#pragma once
 #include "ground_mask.h"
 #include "raster_image.h"
 
@@ -32,12 +31,6 @@ public:
     : img(Img), maskv(Mask_value), outside_is_masked_(Outside_is_masked)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GroundMaskImage() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying RasterImage.
@@ -78,4 +71,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(GroundMaskImage);
-#endif

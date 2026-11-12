@@ -7291,11 +7291,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::ScaleImage::scale_factor\n"
 		""},
-	 { "delete_ScaleImage", _wrap_delete_ScaleImage, METH_O, "\n"
-		"delete_ScaleImage(ScaleImage self)\n"
-		"\n"
-		"GeoCal::ScaleImage::~ScaleImage\n"
-		""},
+	 { "delete_ScaleImage", _wrap_delete_ScaleImage, METH_O, "delete_ScaleImage(ScaleImage self)"},
 	 { "ScaleImage_swigregister", ScaleImage_swigregister, METH_O, NULL},
 	 { "ScaleImage_swiginit", ScaleImage_swiginit, METH_VARARGS, NULL},
 	 { "new_ScaleImageMultiBand", _wrap_new_ScaleImageMultiBand, METH_VARARGS, "\n"
@@ -7313,11 +7309,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::ScaleImageMultiBand::scale_factor\n"
 		""},
-	 { "delete_ScaleImageMultiBand", _wrap_delete_ScaleImageMultiBand, METH_O, "\n"
-		"delete_ScaleImageMultiBand(ScaleImageMultiBand self)\n"
-		"\n"
-		"GeoCal::ScaleImageMultiBand::~ScaleImageMultiBand\n"
-		""},
+	 { "delete_ScaleImageMultiBand", _wrap_delete_ScaleImageMultiBand, METH_O, "delete_ScaleImageMultiBand(ScaleImageMultiBand self)"},
 	 { "ScaleImageMultiBand_swigregister", ScaleImageMultiBand_swigregister, METH_O, NULL},
 	 { "ScaleImageMultiBand_swiginit", ScaleImageMultiBand_swiginit, METH_VARARGS, NULL},
 	 { "new_ScaleImageGroundConnection", _wrap_new_ScaleImageGroundConnection, METH_VARARGS, "\n"
@@ -7327,11 +7319,7 @@ static PyMethodDef SwigMethods[] = {
 		"Scale the image of an ImageGroundConnection.  \n"
 		"\n"
 		""},
-	 { "delete_ScaleImageGroundConnection", _wrap_delete_ScaleImageGroundConnection, METH_O, "\n"
-		"delete_ScaleImageGroundConnection(ScaleImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::ScaleImageGroundConnection::~ScaleImageGroundConnection\n"
-		""},
+	 { "delete_ScaleImageGroundConnection", _wrap_delete_ScaleImageGroundConnection, METH_O, "delete_ScaleImageGroundConnection(ScaleImageGroundConnection self)"},
 	 { "ScaleImageGroundConnection_swigregister", ScaleImageGroundConnection_swigregister, METH_O, NULL},
 	 { "ScaleImageGroundConnection_swiginit", ScaleImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7376,11 +7364,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::ScaleImage::scale_factor\n"
 		""},
-	 { "delete_ScaleImage", _wrap_delete_ScaleImage, METH_O, "\n"
-		"delete_ScaleImage(ScaleImage self)\n"
-		"\n"
-		"GeoCal::ScaleImage::~ScaleImage\n"
-		""},
+	 { "delete_ScaleImage", _wrap_delete_ScaleImage, METH_O, "delete_ScaleImage(ScaleImage self)"},
 	 { "ScaleImage_swigregister", ScaleImage_swigregister, METH_O, NULL},
 	 { "ScaleImage_swiginit", ScaleImage_swiginit, METH_VARARGS, NULL},
 	 { "new_ScaleImageMultiBand", _wrap_new_ScaleImageMultiBand, METH_VARARGS, "\n"
@@ -7398,11 +7382,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::ScaleImageMultiBand::scale_factor\n"
 		""},
-	 { "delete_ScaleImageMultiBand", _wrap_delete_ScaleImageMultiBand, METH_O, "\n"
-		"delete_ScaleImageMultiBand(ScaleImageMultiBand self)\n"
-		"\n"
-		"GeoCal::ScaleImageMultiBand::~ScaleImageMultiBand\n"
-		""},
+	 { "delete_ScaleImageMultiBand", _wrap_delete_ScaleImageMultiBand, METH_O, "delete_ScaleImageMultiBand(ScaleImageMultiBand self)"},
 	 { "ScaleImageMultiBand_swigregister", ScaleImageMultiBand_swigregister, METH_O, NULL},
 	 { "ScaleImageMultiBand_swiginit", ScaleImageMultiBand_swiginit, METH_VARARGS, NULL},
 	 { "new_ScaleImageGroundConnection", _wrap_new_ScaleImageGroundConnection, METH_VARARGS, "\n"
@@ -7412,11 +7392,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Scale the image of an ImageGroundConnection.  \n"
 		"\n"
 		""},
-	 { "delete_ScaleImageGroundConnection", _wrap_delete_ScaleImageGroundConnection, METH_O, "\n"
-		"delete_ScaleImageGroundConnection(ScaleImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::ScaleImageGroundConnection::~ScaleImageGroundConnection\n"
-		""},
+	 { "delete_ScaleImageGroundConnection", _wrap_delete_ScaleImageGroundConnection, METH_O, "delete_ScaleImageGroundConnection(ScaleImageGroundConnection self)"},
 	 { "ScaleImageGroundConnection_swigregister", ScaleImageGroundConnection_swigregister, METH_O, NULL},
 	 { "ScaleImageGroundConnection_swiginit", ScaleImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

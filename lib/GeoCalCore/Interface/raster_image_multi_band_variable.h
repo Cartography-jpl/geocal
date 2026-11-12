@@ -1,5 +1,4 @@
-#ifndef RASTER_IMAGE_MULTI_BAND_VARIABLE_H
-#define RASTER_IMAGE_MULTI_BAND_VARIABLE_H
+#pragma once
 #include "raster_image_multi_band.h"
 #include <boost/shared_ptr.hpp>
 
@@ -21,7 +20,6 @@ public:
   {
     raster_image_.push_back(Ri);
   }
-  ~RasterImageMultiBandVariable() override = default;
   int number_band() const override
   {
     return static_cast<int>(raster_image_.size());
@@ -54,5 +52,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RasterImageMultiBandVariable);
-
-#endif

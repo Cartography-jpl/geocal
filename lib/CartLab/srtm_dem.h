@@ -1,5 +1,4 @@
-#ifndef SRTM_DEM_H
-#define SRTM_DEM_H
+#pragma once
 #include "dem_map_info.h"
 #include "datum_geoid96.h"
 #include "cart_lab_multifile.h"
@@ -19,7 +18,6 @@ public:
                        int Number_tile_each_file = 4, int Number_file = 4,
                        bool Favor_memory_mapped = true,
                        bool Force_area_pixel = true);
-  ~SrtmDemData() override = default;
 protected:
   SrtmDemData() = default;
 private:
@@ -38,7 +36,6 @@ public:
                        int Number_tile_each_file = 4, int Number_file = 4,
                        bool Favor_memory_mapped = true,
                        bool Force_area_pixel = true);
-  ~SrtmLwmData() override = default;
 protected:
   SrtmLwmData() = default;
 private:
@@ -73,7 +70,6 @@ public:
                    bool Outside_dem_is_error = true,
                    const boost::shared_ptr<Datum>& D =
                        boost::shared_ptr<Datum>(new DatumGeoid96()));
-  ~SrtmDem() override = default;
 
   void change_to_geodetic360() override
   {
@@ -127,4 +123,3 @@ private:
 GEOCAL_EXPORT_KEY(SrtmDemData);
 GEOCAL_EXPORT_KEY(SrtmLwmData);
 GEOCAL_EXPORT_KEY(SrtmDem);
-#endif

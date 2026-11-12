@@ -1,5 +1,4 @@
-#ifndef IGC_IMAGE_TO_IMAGE_MATCH_H
-#define IGC_IMAGE_TO_IMAGE_MATCH_H
+#pragma once
 #include "image_to_image_match.h"
 #include "image_coordinate.h"
 #include "image_matcher.h"
@@ -20,7 +19,6 @@ public:
   {
   }
   enum Diagnostic { IMAGE_MASKED = 1, IMAGE_COOR_FAILED = 11 };
-  ~IgcImageToImageMatch() override = default;
   void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
              double& Line_sigma, double& Sample_sigma, bool& Success,
              int* Diagnostic_code = nullptr) const override;
@@ -59,4 +57,3 @@ private:
   boost::shared_ptr<ImageMatcher> matcher_;
 };
 }
-#endif

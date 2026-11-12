@@ -1,5 +1,4 @@
-#ifndef RASTER_AVERAGED_H
-#define RASTER_AVERAGED_H
+#pragma once
 #include "calc_raster.h"
 #include "calc_raster_multi_band.h"
 #include "image_ground_connection.h"
@@ -28,12 +27,6 @@ public:
   RasterAveraged(const boost::shared_ptr<RasterImage>& Data,
                  int Number_line_per_pixel, int Number_sample_per_pixel,
                  bool Ignore_zero = false);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~RasterAveraged() override = default;
 
   //-----------------------------------------------------------------------
   /// High resolution image that this object is based on.
@@ -107,12 +100,6 @@ public:
                           bool Ignore_zero = false);
 
   //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~RasterAveragedMultiBand() override = default;
-
-  //-----------------------------------------------------------------------
   /// High resolution image that this object is based on.
   //-----------------------------------------------------------------------
 
@@ -178,12 +165,6 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~ImageMaskAveraged() override = default;
-
-  //-----------------------------------------------------------------------
   /// High resolution image mask that this object is based on.
   //-----------------------------------------------------------------------
 
@@ -238,8 +219,6 @@ public:
       const boost::shared_ptr<ImageGroundConnection> Igc,
       int Number_line_per_pixel, int Number_sample_per_pixel,
       bool In_memory = false, bool Ignore_zero = false);
-
-  ~AveragedImageGroundConnection() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of lines of high resolution data per pixel of this lower
@@ -375,4 +354,3 @@ GEOCAL_EXPORT_KEY(RasterAveraged);
 GEOCAL_EXPORT_KEY(RasterAveragedMultiBand);
 GEOCAL_EXPORT_KEY(ImageMaskAveraged);
 GEOCAL_EXPORT_KEY(AveragedImageGroundConnection);
-#endif

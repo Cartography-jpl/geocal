@@ -7709,11 +7709,7 @@ static PyMethodDef SwigMethods[] = {
 		"Underlying image list.  \n"
 		"\n"
 		""},
-	 { "delete_QuickMosaic", _wrap_delete_QuickMosaic, METH_O, "\n"
-		"delete_QuickMosaic(QuickMosaic self)\n"
-		"\n"
-		"GeoCal::QuickMosaic::~QuickMosaic\n"
-		""},
+	 { "delete_QuickMosaic", _wrap_delete_QuickMosaic, METH_O, "delete_QuickMosaic(QuickMosaic self)"},
 	 { "QuickMosaic_swigregister", QuickMosaic_swigregister, METH_O, NULL},
 	 { "QuickMosaic_swiginit", QuickMosaic_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7762,11 +7758,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Underlying image list.  \n"
 		"\n"
 		""},
-	 { "delete_QuickMosaic", _wrap_delete_QuickMosaic, METH_O, "\n"
-		"delete_QuickMosaic(QuickMosaic self)\n"
-		"\n"
-		"GeoCal::QuickMosaic::~QuickMosaic\n"
-		""},
+	 { "delete_QuickMosaic", _wrap_delete_QuickMosaic, METH_O, "delete_QuickMosaic(QuickMosaic self)"},
 	 { "QuickMosaic_swigregister", QuickMosaic_swigregister, METH_O, NULL},
 	 { "QuickMosaic_swiginit", QuickMosaic_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

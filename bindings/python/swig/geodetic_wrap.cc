@@ -7555,13 +7555,7 @@ static PyMethodDef SwigMethods[] = {
 		"between -180 and 180 and latitude -90 and 90.  \n"
 		"\n"
 		""},
-	 { "delete_Geodetic", _wrap_delete_Geodetic, METH_O, "\n"
-		"delete_Geodetic(Geodetic self)\n"
-		"\n"
-		"GeoCal::Geodetic::~Geodetic\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Geodetic", _wrap_delete_Geodetic, METH_O, "delete_Geodetic(Geodetic self)"},
 	 { "Geodetic_swigregister", Geodetic_swigregister, METH_O, NULL},
 	 { "Geodetic_swiginit", Geodetic_swiginit, METH_VARARGS, NULL},
 	 { "new_Geodetic360", _wrap_new_Geodetic360, METH_VARARGS, "\n"
@@ -7583,13 +7577,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return longitude in degrees. Longitude is 0 to 360.  \n"
 		"\n"
 		""},
-	 { "delete_Geodetic360", _wrap_delete_Geodetic360, METH_O, "\n"
-		"delete_Geodetic360(Geodetic360 self)\n"
-		"\n"
-		"GeoCal::Geodetic360::~Geodetic360\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Geodetic360", _wrap_delete_Geodetic360, METH_O, "delete_Geodetic360(Geodetic360 self)"},
 	 { "Geodetic360_swigregister", Geodetic360_swigregister, METH_O, NULL},
 	 { "Geodetic360_swiginit", Geodetic360_swiginit, METH_VARARGS, NULL},
 	 { "new_Geocentric", _wrap_new_Geocentric, METH_VARARGS, "\n"
@@ -7604,13 +7592,7 @@ static PyMethodDef SwigMethods[] = {
 		"between -180 and 180 and latitude -90 and 90.  \n"
 		"\n"
 		""},
-	 { "delete_Geocentric", _wrap_delete_Geocentric, METH_O, "\n"
-		"delete_Geocentric(Geocentric self)\n"
-		"\n"
-		"GeoCal::Geocentric::~Geocentric\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Geocentric", _wrap_delete_Geocentric, METH_O, "delete_Geocentric(Geocentric self)"},
 	 { "Geocentric_swigregister", Geocentric_swigregister, METH_O, NULL},
 	 { "Geocentric_swiginit", Geocentric_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7652,13 +7634,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"between -180 and 180 and latitude -90 and 90.  \n"
 		"\n"
 		""},
-	 { "delete_Geodetic", _wrap_delete_Geodetic, METH_O, "\n"
-		"delete_Geodetic(Geodetic self)\n"
-		"\n"
-		"GeoCal::Geodetic::~Geodetic\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Geodetic", _wrap_delete_Geodetic, METH_O, "delete_Geodetic(Geodetic self)"},
 	 { "Geodetic_swigregister", Geodetic_swigregister, METH_O, NULL},
 	 { "Geodetic_swiginit", Geodetic_swiginit, METH_VARARGS, NULL},
 	 { "new_Geodetic360", _wrap_new_Geodetic360, METH_VARARGS, "\n"
@@ -7680,13 +7656,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return longitude in degrees. Longitude is 0 to 360.  \n"
 		"\n"
 		""},
-	 { "delete_Geodetic360", _wrap_delete_Geodetic360, METH_O, "\n"
-		"delete_Geodetic360(Geodetic360 self)\n"
-		"\n"
-		"GeoCal::Geodetic360::~Geodetic360\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Geodetic360", _wrap_delete_Geodetic360, METH_O, "delete_Geodetic360(Geodetic360 self)"},
 	 { "Geodetic360_swigregister", Geodetic360_swigregister, METH_O, NULL},
 	 { "Geodetic360_swiginit", Geodetic360_swiginit, METH_VARARGS, NULL},
 	 { "new_Geocentric", _wrap_new_Geocentric, METH_VARARGS, "\n"
@@ -7701,13 +7671,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"between -180 and 180 and latitude -90 and 90.  \n"
 		"\n"
 		""},
-	 { "delete_Geocentric", _wrap_delete_Geocentric, METH_O, "\n"
-		"delete_Geocentric(Geocentric self)\n"
-		"\n"
-		"GeoCal::Geocentric::~Geocentric\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Geocentric", _wrap_delete_Geocentric, METH_O, "delete_Geocentric(Geocentric self)"},
 	 { "Geocentric_swigregister", Geocentric_swigregister, METH_O, NULL},
 	 { "Geocentric_swiginit", Geocentric_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

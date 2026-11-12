@@ -7154,11 +7154,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::PosExportOrbit::file_epoch\n"
 		""},
-	 { "delete_PosExportOrbit", _wrap_delete_PosExportOrbit, METH_O, "\n"
-		"delete_PosExportOrbit(PosExportOrbit self)\n"
-		"\n"
-		"GeoCal::PosExportOrbit::~PosExportOrbit\n"
-		""},
+	 { "delete_PosExportOrbit", _wrap_delete_PosExportOrbit, METH_O, "delete_PosExportOrbit(PosExportOrbit self)"},
 	 { "PosExportOrbit_swigregister", PosExportOrbit_swigregister, METH_O, NULL},
 	 { "PosExportOrbit_swiginit", PosExportOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7219,11 +7215,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::PosExportOrbit::file_epoch\n"
 		""},
-	 { "delete_PosExportOrbit", _wrap_delete_PosExportOrbit, METH_O, "\n"
-		"delete_PosExportOrbit(PosExportOrbit self)\n"
-		"\n"
-		"GeoCal::PosExportOrbit::~PosExportOrbit\n"
-		""},
+	 { "delete_PosExportOrbit", _wrap_delete_PosExportOrbit, METH_O, "delete_PosExportOrbit(PosExportOrbit self)"},
 	 { "PosExportOrbit_swigregister", PosExportOrbit_swigregister, METH_O, NULL},
 	 { "PosExportOrbit_swiginit", PosExportOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

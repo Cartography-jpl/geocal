@@ -1,5 +1,4 @@
-#ifndef RAY_CASTER_H
-#define RAY_CASTER_H
+#pragma once
 #include "printable.h"
 #include "ecr.h"
 #include <blitz/array.h>
@@ -34,12 +33,6 @@ public:
     : cf(Cf)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~RayCaster() override = default;
 
   //-----------------------------------------------------------------------
   /// The CartesianFixed object that we are using for the
@@ -112,4 +105,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(RayCaster);
-#endif

@@ -6834,11 +6834,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::ContextSqrtDecodeImage::raw_data\n"
 		""},
-	 { "delete_ContextSqrtDecodeImage", _wrap_delete_ContextSqrtDecodeImage, METH_O, "\n"
-		"delete_ContextSqrtDecodeImage(ContextSqrtDecodeImage self)\n"
-		"\n"
-		"GeoCal::ContextSqrtDecodeImage::~ContextSqrtDecodeImage\n"
-		""},
+	 { "delete_ContextSqrtDecodeImage", _wrap_delete_ContextSqrtDecodeImage, METH_O, "delete_ContextSqrtDecodeImage(ContextSqrtDecodeImage self)"},
 	 { "ContextSqrtDecodeImage_swigregister", ContextSqrtDecodeImage_swigregister, METH_O, NULL},
 	 { "ContextSqrtDecodeImage_swiginit", ContextSqrtDecodeImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6878,11 +6874,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::ContextSqrtDecodeImage::raw_data\n"
 		""},
-	 { "delete_ContextSqrtDecodeImage", _wrap_delete_ContextSqrtDecodeImage, METH_O, "\n"
-		"delete_ContextSqrtDecodeImage(ContextSqrtDecodeImage self)\n"
-		"\n"
-		"GeoCal::ContextSqrtDecodeImage::~ContextSqrtDecodeImage\n"
-		""},
+	 { "delete_ContextSqrtDecodeImage", _wrap_delete_ContextSqrtDecodeImage, METH_O, "delete_ContextSqrtDecodeImage(ContextSqrtDecodeImage self)"},
 	 { "ContextSqrtDecodeImage_swigregister", ContextSqrtDecodeImage_swigregister, METH_O, NULL},
 	 { "ContextSqrtDecodeImage_swiginit", ContextSqrtDecodeImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

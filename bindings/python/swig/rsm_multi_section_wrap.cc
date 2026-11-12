@@ -8361,11 +8361,7 @@ static PyMethodDef SwigMethods[] = {
 		"We do resize sec, but fill it with null pointers.  \n"
 		"\n"
 		""},
-	 { "delete_RsmMultiSection", _wrap_delete_RsmMultiSection, METH_O, "\n"
-		"delete_RsmMultiSection(RsmMultiSection self)\n"
-		"\n"
-		"GeoCal::RsmMultiSection::~RsmMultiSection\n"
-		""},
+	 { "delete_RsmMultiSection", _wrap_delete_RsmMultiSection, METH_O, "delete_RsmMultiSection(RsmMultiSection self)"},
 	 { "RsmMultiSection_swigregister", RsmMultiSection_swigregister, METH_O, NULL},
 	 { "RsmMultiSection_swiginit", RsmMultiSection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8504,11 +8500,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"We do resize sec, but fill it with null pointers.  \n"
 		"\n"
 		""},
-	 { "delete_RsmMultiSection", _wrap_delete_RsmMultiSection, METH_O, "\n"
-		"delete_RsmMultiSection(RsmMultiSection self)\n"
-		"\n"
-		"GeoCal::RsmMultiSection::~RsmMultiSection\n"
-		""},
+	 { "delete_RsmMultiSection", _wrap_delete_RsmMultiSection, METH_O, "delete_RsmMultiSection(RsmMultiSection self)"},
 	 { "RsmMultiSection_swigregister", RsmMultiSection_swigregister, METH_O, NULL},
 	 { "RsmMultiSection_swiginit", RsmMultiSection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

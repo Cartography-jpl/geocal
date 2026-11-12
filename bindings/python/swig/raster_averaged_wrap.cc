@@ -8576,13 +8576,7 @@ static PyMethodDef SwigMethods[] = {
 		"If true, we ignore zeros when calculating the average.  \n"
 		"\n"
 		""},
-	 { "delete_RasterAveraged", _wrap_delete_RasterAveraged, METH_O, "\n"
-		"delete_RasterAveraged(RasterAveraged self)\n"
-		"\n"
-		"GeoCal::RasterAveraged::~RasterAveraged\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RasterAveraged", _wrap_delete_RasterAveraged, METH_O, "delete_RasterAveraged(RasterAveraged self)"},
 	 { "RasterAveraged_swigregister", RasterAveraged_swigregister, METH_O, NULL},
 	 { "RasterAveraged_swiginit", RasterAveraged_swiginit, METH_VARARGS, NULL},
 	 { "new_RasterAveragedMultiBand", _wrap_new_RasterAveragedMultiBand, METH_VARARGS, "\n"
@@ -8622,13 +8616,7 @@ static PyMethodDef SwigMethods[] = {
 		"If true, we ignore zeros when calculating the average.  \n"
 		"\n"
 		""},
-	 { "delete_RasterAveragedMultiBand", _wrap_delete_RasterAveragedMultiBand, METH_O, "\n"
-		"delete_RasterAveragedMultiBand(RasterAveragedMultiBand self)\n"
-		"\n"
-		"GeoCal::RasterAveragedMultiBand::~RasterAveragedMultiBand\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RasterAveragedMultiBand", _wrap_delete_RasterAveragedMultiBand, METH_O, "delete_RasterAveragedMultiBand(RasterAveragedMultiBand self)"},
 	 { "RasterAveragedMultiBand_swigregister", RasterAveragedMultiBand_swigregister, METH_O, NULL},
 	 { "RasterAveragedMultiBand_swiginit", RasterAveragedMultiBand_swiginit, METH_VARARGS, NULL},
 	 { "new_ImageMaskAveraged", _wrap_new_ImageMaskAveraged, METH_VARARGS, "\n"
@@ -8659,13 +8647,7 @@ static PyMethodDef SwigMethods[] = {
 		"ImageMask.  \n"
 		"\n"
 		""},
-	 { "delete_ImageMaskAveraged", _wrap_delete_ImageMaskAveraged, METH_O, "\n"
-		"delete_ImageMaskAveraged(ImageMaskAveraged self)\n"
-		"\n"
-		"GeoCal::ImageMaskAveraged::~ImageMaskAveraged\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageMaskAveraged", _wrap_delete_ImageMaskAveraged, METH_O, "delete_ImageMaskAveraged(ImageMaskAveraged self)"},
 	 { "ImageMaskAveraged_swigregister", ImageMaskAveraged_swigregister, METH_O, NULL},
 	 { "ImageMaskAveraged_swiginit", ImageMaskAveraged_swiginit, METH_VARARGS, NULL},
 	 { "new_AveragedImageGroundConnection", _wrap_new_AveragedImageGroundConnection, METH_VARARGS, "\n"
@@ -8718,11 +8700,7 @@ static PyMethodDef SwigMethods[] = {
 		"If true, calculation done once and is in memory.  \n"
 		"\n"
 		""},
-	 { "delete_AveragedImageGroundConnection", _wrap_delete_AveragedImageGroundConnection, METH_O, "\n"
-		"delete_AveragedImageGroundConnection(AveragedImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::AveragedImageGroundConnection::~AveragedImageGroundConnection\n"
-		""},
+	 { "delete_AveragedImageGroundConnection", _wrap_delete_AveragedImageGroundConnection, METH_O, "delete_AveragedImageGroundConnection(AveragedImageGroundConnection self)"},
 	 { "AveragedImageGroundConnection_swigregister", AveragedImageGroundConnection_swigregister, METH_O, NULL},
 	 { "AveragedImageGroundConnection_swiginit", AveragedImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8789,13 +8767,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"If true, we ignore zeros when calculating the average.  \n"
 		"\n"
 		""},
-	 { "delete_RasterAveraged", _wrap_delete_RasterAveraged, METH_O, "\n"
-		"delete_RasterAveraged(RasterAveraged self)\n"
-		"\n"
-		"GeoCal::RasterAveraged::~RasterAveraged\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RasterAveraged", _wrap_delete_RasterAveraged, METH_O, "delete_RasterAveraged(RasterAveraged self)"},
 	 { "RasterAveraged_swigregister", RasterAveraged_swigregister, METH_O, NULL},
 	 { "RasterAveraged_swiginit", RasterAveraged_swiginit, METH_VARARGS, NULL},
 	 { "new_RasterAveragedMultiBand", _wrap_new_RasterAveragedMultiBand, METH_VARARGS, "\n"
@@ -8835,13 +8807,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"If true, we ignore zeros when calculating the average.  \n"
 		"\n"
 		""},
-	 { "delete_RasterAveragedMultiBand", _wrap_delete_RasterAveragedMultiBand, METH_O, "\n"
-		"delete_RasterAveragedMultiBand(RasterAveragedMultiBand self)\n"
-		"\n"
-		"GeoCal::RasterAveragedMultiBand::~RasterAveragedMultiBand\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RasterAveragedMultiBand", _wrap_delete_RasterAveragedMultiBand, METH_O, "delete_RasterAveragedMultiBand(RasterAveragedMultiBand self)"},
 	 { "RasterAveragedMultiBand_swigregister", RasterAveragedMultiBand_swigregister, METH_O, NULL},
 	 { "RasterAveragedMultiBand_swiginit", RasterAveragedMultiBand_swiginit, METH_VARARGS, NULL},
 	 { "new_ImageMaskAveraged", _wrap_new_ImageMaskAveraged, METH_VARARGS, "\n"
@@ -8872,13 +8838,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"ImageMask.  \n"
 		"\n"
 		""},
-	 { "delete_ImageMaskAveraged", _wrap_delete_ImageMaskAveraged, METH_O, "\n"
-		"delete_ImageMaskAveraged(ImageMaskAveraged self)\n"
-		"\n"
-		"GeoCal::ImageMaskAveraged::~ImageMaskAveraged\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageMaskAveraged", _wrap_delete_ImageMaskAveraged, METH_O, "delete_ImageMaskAveraged(ImageMaskAveraged self)"},
 	 { "ImageMaskAveraged_swigregister", ImageMaskAveraged_swigregister, METH_O, NULL},
 	 { "ImageMaskAveraged_swiginit", ImageMaskAveraged_swiginit, METH_VARARGS, NULL},
 	 { "new_AveragedImageGroundConnection", _wrap_new_AveragedImageGroundConnection, METH_VARARGS, "\n"
@@ -8931,11 +8891,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"If true, calculation done once and is in memory.  \n"
 		"\n"
 		""},
-	 { "delete_AveragedImageGroundConnection", _wrap_delete_AveragedImageGroundConnection, METH_O, "\n"
-		"delete_AveragedImageGroundConnection(AveragedImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::AveragedImageGroundConnection::~AveragedImageGroundConnection\n"
-		""},
+	 { "delete_AveragedImageGroundConnection", _wrap_delete_AveragedImageGroundConnection, METH_O, "delete_AveragedImageGroundConnection(AveragedImageGroundConnection self)"},
 	 { "AveragedImageGroundConnection_swigregister", AveragedImageGroundConnection_swigregister, METH_O, NULL},
 	 { "AveragedImageGroundConnection_swiginit", AveragedImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef IMAGE_COORDINATE_H
-#define IMAGE_COORDINATE_H
+#pragma once
 #include "printable.h"
 #include "auto_derivative.h"
 #include <iostream> // Definition of ostream.
@@ -39,8 +38,6 @@ public:
   //-----------------------------------------------------------------------
 
   ImageCoordinate() = default;
-
-  ~ImageCoordinate() override = default;
 
   //-----------------------------------------------------------------------
   ///  Line number of image coordinate.
@@ -104,7 +101,6 @@ public:
 
   VicarImageCoordinate() = default;
 
-  ~VicarImageCoordinate() override = default;
   //-----------------------------------------------------------------------
   ///  Line number of image coordinate.
   //-----------------------------------------------------------------------
@@ -170,8 +166,6 @@ public:
 
   ImageCoordinateWithDerivative() = default;
 
-  ~ImageCoordinateWithDerivative() override = default;
-
   //-----------------------------------------------------------------------
   ///  Line number of image coordinate.
   //-----------------------------------------------------------------------
@@ -202,5 +196,3 @@ private:
 GEOCAL_EXPORT_KEY(ImageCoordinate);
 GEOCAL_EXPORT_KEY(VicarImageCoordinate);
 GEOCAL_EXPORT_KEY(ImageCoordinateWithDerivative);
-
-#endif

@@ -6672,11 +6672,7 @@ static PyMethodDef SwigMethods[] = {
 		"Constructor. Right now we have everything hardcoded for the camera.  \n"
 		"\n"
 		""},
-	 { "delete_GalileoCamera", _wrap_delete_GalileoCamera, METH_O, "\n"
-		"delete_GalileoCamera(GalileoCamera self)\n"
-		"\n"
-		"GeoCal::GalileoCamera::~GalileoCamera\n"
-		""},
+	 { "delete_GalileoCamera", _wrap_delete_GalileoCamera, METH_O, "delete_GalileoCamera(GalileoCamera self)"},
 	 { "GalileoCamera_swigregister", GalileoCamera_swigregister, METH_O, NULL},
 	 { "GalileoCamera_swiginit", GalileoCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6713,11 +6709,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Constructor. Right now we have everything hardcoded for the camera.  \n"
 		"\n"
 		""},
-	 { "delete_GalileoCamera", _wrap_delete_GalileoCamera, METH_O, "\n"
-		"delete_GalileoCamera(GalileoCamera self)\n"
-		"\n"
-		"GeoCal::GalileoCamera::~GalileoCamera\n"
-		""},
+	 { "delete_GalileoCamera", _wrap_delete_GalileoCamera, METH_O, "delete_GalileoCamera(GalileoCamera self)"},
 	 { "GalileoCamera_swigregister", GalileoCamera_swigregister, METH_O, NULL},
 	 { "GalileoCamera_swiginit", GalileoCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

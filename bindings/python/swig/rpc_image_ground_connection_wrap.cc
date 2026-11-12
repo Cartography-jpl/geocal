@@ -9905,13 +9905,7 @@ static PyMethodDef SwigMethods[] = {
 		"RPC to match this by for example a call to Rpc::generate_rpc.  \n"
 		"\n"
 		""},
-	 { "delete_RpcImageGroundConnection", _wrap_delete_RpcImageGroundConnection, METH_O, "\n"
-		"delete_RpcImageGroundConnection(RpcImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::RpcImageGroundConnection::~RpcImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RpcImageGroundConnection", _wrap_delete_RpcImageGroundConnection, METH_O, "delete_RpcImageGroundConnection(RpcImageGroundConnection self)"},
 	 { "RpcImageGroundConnection_swigregister", RpcImageGroundConnection_swigregister, METH_O, NULL},
 	 { "RpcImageGroundConnection_swiginit", RpcImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9979,13 +9973,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"RPC to match this by for example a call to Rpc::generate_rpc.  \n"
 		"\n"
 		""},
-	 { "delete_RpcImageGroundConnection", _wrap_delete_RpcImageGroundConnection, METH_O, "\n"
-		"delete_RpcImageGroundConnection(RpcImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::RpcImageGroundConnection::~RpcImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RpcImageGroundConnection", _wrap_delete_RpcImageGroundConnection, METH_O, "delete_RpcImageGroundConnection(RpcImageGroundConnection self)"},
 	 { "RpcImageGroundConnection_swigregister", RpcImageGroundConnection_swigregister, METH_O, NULL},
 	 { "RpcImageGroundConnection_swiginit", RpcImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

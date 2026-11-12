@@ -1,5 +1,4 @@
-#ifndef DATUM_GEOID96_H
-#define DATUM_GEOID96_H
+#pragma once
 #include "geocal_datum.h"
 #include "vicar_raster_image.h"
 namespace GeoCal {
@@ -10,7 +9,6 @@ namespace GeoCal {
 class DatumGeoid96 : public Datum {
 public:
   explicit DatumGeoid96(const std::string& Fname = "");
-  ~DatumGeoid96() override = default;
   const std::string& file_name() const
   {
     return data->vicar_file().file_name();
@@ -25,4 +23,3 @@ private:
 
 }
 GEOCAL_EXPORT_KEY(DatumGeoid96);
-#endif

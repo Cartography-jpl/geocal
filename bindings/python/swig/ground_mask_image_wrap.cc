@@ -7140,13 +7140,7 @@ static PyMethodDef SwigMethods[] = {
 		"Indicated if outside of the image is masked or not.  \n"
 		"\n"
 		""},
-	 { "delete_GroundMaskImage", _wrap_delete_GroundMaskImage, METH_O, "\n"
-		"delete_GroundMaskImage(GroundMaskImage self)\n"
-		"\n"
-		"GeoCal::GroundMaskImage::~GroundMaskImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GroundMaskImage", _wrap_delete_GroundMaskImage, METH_O, "delete_GroundMaskImage(GroundMaskImage self)"},
 	 { "GroundMaskImage_swigregister", GroundMaskImage_swigregister, METH_O, NULL},
 	 { "GroundMaskImage_swiginit", GroundMaskImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7204,13 +7198,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Indicated if outside of the image is masked or not.  \n"
 		"\n"
 		""},
-	 { "delete_GroundMaskImage", _wrap_delete_GroundMaskImage, METH_O, "\n"
-		"delete_GroundMaskImage(GroundMaskImage self)\n"
-		"\n"
-		"GeoCal::GroundMaskImage::~GroundMaskImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GroundMaskImage", _wrap_delete_GroundMaskImage, METH_O, "delete_GroundMaskImage(GroundMaskImage self)"},
 	 { "GroundMaskImage_swigregister", GroundMaskImage_swigregister, METH_O, NULL},
 	 { "GroundMaskImage_swiginit", GroundMaskImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef HDF_ORBIT_H
-#define HDF_ORBIT_H
+#pragma once
 #include "orbit_array.h"
 #include "hdf_file.h"
 
@@ -59,7 +58,6 @@ public:
         Att_from_sc_to_ref_frame;
     init();
   }
-  ~HdfOrbit() override = default;
 
   //-----------------------------------------------------------------------
   /// Print to stream
@@ -130,4 +128,3 @@ GEOCAL_CLASS_VERSION(HdfOrbit_EciTod_TimeAcs, 3);
 GEOCAL_CLASS_VERSION(HdfOrbit_Eci_TimePgs, 3);
 GEOCAL_CLASS_VERSION(HdfOrbit_Eci_TimeJ2000, 3);
 GEOCAL_CLASS_VERSION(HdfOrbit_EciTod_TimeJ2000, 3);
-#endif

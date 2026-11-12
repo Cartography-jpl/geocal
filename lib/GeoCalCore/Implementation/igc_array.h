@@ -1,5 +1,4 @@
-#ifndef IGC_ARRAY_H
-#define IGC_ARRAY_H
+#pragma once
 #include "igc_collection.h"
 
 namespace GeoCal {
@@ -14,7 +13,6 @@ public:
   explicit IgcArray(
       const std::vector<boost::shared_ptr<ImageGroundConnection>>& Igc_list,
       bool Assume_igc_independent = true);
-  ~IgcArray() override = default;
   int number_image() const override
   {
     return static_cast<int>(igc_list.size());
@@ -82,4 +80,3 @@ private:
 
 GEOCAL_EXPORT_KEY(IgcArray);
 GEOCAL_CLASS_VERSION(IgcArray, 1);
-#endif

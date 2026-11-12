@@ -1,5 +1,4 @@
-#ifndef TIE_POINT_H
-#define TIE_POINT_H
+#pragma once
 #include "image_coordinate.h"
 #include "igc_collection.h"
 #include "ground_coordinate.h"
@@ -44,14 +43,10 @@ public:
   //-----------------------------------------------------------------------
 
   TiePoint() = default;
-  TiePoint(const TiePoint& Tp);
-  TiePoint& operator=(const TiePoint& Tp);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
 
   ~TiePoint() override = default;
+  TiePoint(const TiePoint& Tp);
+  TiePoint& operator=(const TiePoint& Tp);
 
   //-----------------------------------------------------------------------
   /// ID of tiepoint
@@ -177,11 +172,6 @@ public:
   {
   }
 
-  //-----------------------------------------------------------------------
-  /// Destructor
-  //-----------------------------------------------------------------------
-  ~TiePointCollection() override = default;
-
   void add_ibis_file(const std::string& Ibis_fname,
                      const boost::shared_ptr<RasterImage>& New_image,
                      const boost::shared_ptr<Dem>& D);
@@ -202,4 +192,3 @@ private:
 GEOCAL_EXPORT_KEY(TiePoint);
 GEOCAL_EXPORT_KEY(TiePointVector);
 GEOCAL_EXPORT_KEY(TiePointCollection);
-#endif

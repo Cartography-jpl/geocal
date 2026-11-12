@@ -1,5 +1,4 @@
-#ifndef MSPI_CAMERA_H
-#define MSPI_CAMERA_H
+#pragma once
 #include "quaternion_camera.h"
 #include "mspi_paraxial_transform.h"
 #include <boost/math/quaternion.hpp>
@@ -38,8 +37,6 @@ public:
     read_config_file(File_name);
     parameter(Parm);
   }
-
-  ~MspiCamera() override = default;
 
   void read_config_file(const std::string& File_name,
                         const std::string& Extra_config_file = "");
@@ -221,4 +218,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(MspiCamera);
-#endif

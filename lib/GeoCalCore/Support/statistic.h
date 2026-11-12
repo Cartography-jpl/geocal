@@ -1,5 +1,4 @@
-#ifndef STATISTIC_H
-#define STATISTIC_H
+#pragma once
 #include <cmath>
 #include "printable.h"
 
@@ -92,4 +91,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(Statistic);
-#endif

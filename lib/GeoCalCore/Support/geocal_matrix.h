@@ -1,5 +1,4 @@
-#ifndef GEOCAL_MATRIX_H
-#define GEOCAL_MATRIX_H
+#pragma once
 #include "geocal_exception.h"
 #include <boost/array.hpp>
 #include <boost/math/quaternion.hpp>
@@ -123,4 +122,3 @@ template<class T, std::size_t D> inline void normalize(boost::array<T, D>& A)
 
 /** @} */
 }
-#endif

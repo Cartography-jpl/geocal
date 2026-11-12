@@ -1,5 +1,4 @@
-#ifndef RSM_DIRECT_COVARIANCE_A_H
-#define RSM_DIRECT_COVARIANCE_A_H
+#pragma once
 #include "rsm_direct_covariance.h"
 #include "local_rectangular_coordinate.h"
 #include <boost/shared_ptr.hpp>
@@ -34,7 +33,6 @@ public:
                        bool Activate_image_correction = false,
                        bool Activate_ground_rotation = false,
                        bool Activate_ground_correction = false);
-  ~RsmDirectCovarianceA() override = default;
 
   const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
@@ -113,4 +111,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RsmDirectCovarianceA);
-#endif

@@ -13492,11 +13492,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "Resampler___str__", _wrap_Resampler___str__, METH_O, "Resampler___str__(Resampler self) -> std::string"},
-	 { "delete_Resampler", _wrap_delete_Resampler, METH_O, "\n"
-		"delete_Resampler(Resampler self)\n"
-		"\n"
-		"GeoCal::Resampler::~Resampler\n"
-		""},
+	 { "delete_Resampler", _wrap_delete_Resampler, METH_O, "delete_Resampler(Resampler self)"},
 	 { "Resampler_swigregister", Resampler_swigregister, METH_O, NULL},
 	 { "Resampler_swiginit", Resampler_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -13786,11 +13782,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "Resampler___str__", _wrap_Resampler___str__, METH_O, "__str__(Resampler self) -> std::string"},
-	 { "delete_Resampler", _wrap_delete_Resampler, METH_O, "\n"
-		"delete_Resampler(Resampler self)\n"
-		"\n"
-		"GeoCal::Resampler::~Resampler\n"
-		""},
+	 { "delete_Resampler", _wrap_delete_Resampler, METH_O, "delete_Resampler(Resampler self)"},
 	 { "Resampler_swigregister", Resampler_swigregister, METH_O, NULL},
 	 { "Resampler_swiginit", Resampler_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

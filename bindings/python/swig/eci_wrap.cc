@@ -7178,13 +7178,7 @@ static PyMethodDef SwigMethods[] = {
 		"close enough.  \n"
 		"\n"
 		""},
-	 { "delete_Eci", _wrap_delete_Eci, METH_O, "\n"
-		"delete_Eci(Eci self)\n"
-		"\n"
-		"GeoCal::Eci::~Eci\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Eci", _wrap_delete_Eci, METH_O, "delete_Eci(Eci self)"},
 	 { "Eci_swigregister", Eci_swigregister, METH_O, NULL},
 	 { "Eci_swiginit", Eci_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7239,13 +7233,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"close enough.  \n"
 		"\n"
 		""},
-	 { "delete_Eci", _wrap_delete_Eci, METH_O, "\n"
-		"delete_Eci(Eci self)\n"
-		"\n"
-		"GeoCal::Eci::~Eci\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Eci", _wrap_delete_Eci, METH_O, "delete_Eci(Eci self)"},
 	 { "Eci_swigregister", Eci_swigregister, METH_O, NULL},
 	 { "Eci_swiginit", Eci_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

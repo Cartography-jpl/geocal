@@ -14,7 +14,6 @@ BOOST_FIXTURE_TEST_SUITE(geocal_gsl_root, GlobalFixture)
 class RosenbrockTest : public VFunctor {
 public:
   RosenbrockTest(double av, double bv) : a(av), b(bv) {}
-  ~RosenbrockTest() override = default;
   blitz::Array<double, 1>
   operator()(const blitz::Array<double, 1>& X) const override
   {
@@ -30,7 +29,6 @@ private:
 class RosenbrockTestWDer : public VFunctorWithDerivative {
 public:
   RosenbrockTestWDer(double av, double bv) : a(av), b(bv) {}
-  ~RosenbrockTestWDer() override = default;
   blitz::Array<double, 1>
   operator()(const blitz::Array<double, 1>& X) const override
   {
@@ -52,7 +50,6 @@ private:
 class Test : public DFunctor {
 public:
   Test() = default;
-  ~Test() override = default;
   double operator()(const double& x) const override
   {
     return (cos(x) - x) * (cos(x) - x) - 2;
@@ -62,7 +59,6 @@ public:
 class Test2 : public DFunctorWithDerivative {
 public:
   Test2(double a, double b) : a_(a, 0, 2), b_(b, 1, 2) {}
-  ~Test2() override = default;
   double operator()(const double& x) const override
   {
     return f_with_derivative(x).value();
@@ -139,7 +135,6 @@ BOOST_AUTO_TEST_CASE(derivative_calc)
 class Ftest : public DFunctor {
 public:
   Ftest() = default;
-  ~Ftest() override = default;
   double operator()(const double& X) const override
   {
     return (X - 1) * (X - 1.5) * (X - 3) * (X - 5) * (X - 6);
@@ -171,7 +166,6 @@ BOOST_AUTO_TEST_CASE(root_list)
 class QuadTest : public DFunctorWithDerivative {
 public:
   QuadTest(double p0, double p1) : p0_(p0, 0, 2), p1_(p1, 1, 2) {}
-  ~QuadTest() override = default;
   double operator()(const double& x) const override
   {
     return f_with_derivative(x).value();
@@ -246,7 +240,6 @@ BOOST_AUTO_TEST_CASE(root_failures)
 // x^2 + 1 has no real root, in either one or two variables.
 class NoRoot : public VFunctor {
 public:
-  ~NoRoot() override = default;
   blitz::Array<double, 1>
   operator()(const blitz::Array<double, 1>& X) const override
   {
@@ -258,7 +251,6 @@ public:
 
 class NoRootWDer : public VFunctorWithDerivative {
 public:
-  ~NoRootWDer() override = default;
   blitz::Array<double, 1>
   operator()(const blitz::Array<double, 1>& X) const override
   {

@@ -1,5 +1,4 @@
-#ifndef GROUND_MASK_H
-#define GROUND_MASK_H
+#pragma once
 #include "printable.h"
 #include "ground_coordinate.h"
 #include <vector>
@@ -46,12 +45,6 @@ namespace GeoCal {
 
 class GroundMask : public Printable<GroundMask> {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GroundMask() override = default;
-
   //-----------------------------------------------------------------------
   /// Indicate if a particular point is masked. If true, the point is
   /// masked and should not be used in processing (e.g., don't do image
@@ -108,8 +101,6 @@ public:
   {
   }
 
-  ~CombinedGroundMask() override = default;
-
   //-----------------------------------------------------------------------
   /// Create a CombinedGroundMask using the given set of masks, where we get
   /// this from a general InputIterator.
@@ -142,4 +133,3 @@ private:
 }
 GEOCAL_EXPORT_KEY(GroundMask);
 GEOCAL_EXPORT_KEY(CombinedGroundMask);
-#endif

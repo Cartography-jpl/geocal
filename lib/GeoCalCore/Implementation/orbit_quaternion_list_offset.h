@@ -1,5 +1,4 @@
-#ifndef ORBIT_QUATERNION_LIST_OFFSET_H
-#define ORBIT_QUATERNION_LIST_OFFSET_H
+#pragma once
 #include "orbit_quaternion_list.h"
 
 namespace GeoCal {
@@ -40,7 +39,6 @@ public:
   {
     init();
   }
-  ~OrbitQuaternionListOffset() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the base orbit we are applying the offset to.
@@ -94,7 +92,6 @@ public:
       pos_off_(Position_offset_sc_coordinate)
   {
   }
-  ~OrbitScCoorOffset() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the base orbit we are applying the offset to.
@@ -138,4 +135,3 @@ private:
 
 GEOCAL_EXPORT_KEY(OrbitQuaternionListOffset);
 GEOCAL_EXPORT_KEY(OrbitScCoorOffset);
-#endif

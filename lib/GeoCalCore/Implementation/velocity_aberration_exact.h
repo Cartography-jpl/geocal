@@ -1,5 +1,4 @@
-#ifndef VELOCITY_ABERRATION_EXACT_H
-#define VELOCITY_ABERRATION_EXACT_H
+#pragma once
 #include "velocity_aberration.h"
 
 namespace GeoCal {
@@ -11,7 +10,6 @@ namespace GeoCal {
 class VelocityAberrationExact : public VelocityAberration {
 public:
   VelocityAberrationExact() = default;
-  ~VelocityAberrationExact() override = default;
 
   CartesianFixedLookVector
   aberration_calc(const GroundCoordinate& Spacecraft_pos,
@@ -43,4 +41,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(VelocityAberrationExact);
-#endif

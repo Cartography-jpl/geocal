@@ -8139,13 +8139,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::QuickBirdOrbit::attitude_file_name\n"
 		""},
-	 { "delete_QuickBirdOrbit", _wrap_delete_QuickBirdOrbit, METH_O, "\n"
-		"delete_QuickBirdOrbit(QuickBirdOrbit self)\n"
-		"\n"
-		"GeoCal::QuickBirdOrbit::~QuickBirdOrbit\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_QuickBirdOrbit", _wrap_delete_QuickBirdOrbit, METH_O, "delete_QuickBirdOrbit(QuickBirdOrbit self)"},
 	 { "QuickBirdOrbit_swigregister", QuickBirdOrbit_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -8297,13 +8291,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::QuickBirdOrbit::attitude_file_name\n"
 		""},
-	 { "delete_QuickBirdOrbit", _wrap_delete_QuickBirdOrbit, METH_O, "\n"
-		"delete_QuickBirdOrbit(QuickBirdOrbit self)\n"
-		"\n"
-		"GeoCal::QuickBirdOrbit::~QuickBirdOrbit\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_QuickBirdOrbit", _wrap_delete_QuickBirdOrbit, METH_O, "delete_QuickBirdOrbit(QuickBirdOrbit self)"},
 	 { "QuickBirdOrbit_swigregister", QuickBirdOrbit_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

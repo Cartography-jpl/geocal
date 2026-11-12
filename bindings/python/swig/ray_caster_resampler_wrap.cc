@@ -7248,11 +7248,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::RayCasterResampler::map_info\n"
 		""},
-	 { "delete_RayCasterResampler", _wrap_delete_RayCasterResampler, METH_O, "\n"
-		"delete_RayCasterResampler(RayCasterResampler self)\n"
-		"\n"
-		"GeoCal::RayCasterResampler::~RayCasterResampler\n"
-		""},
+	 { "delete_RayCasterResampler", _wrap_delete_RayCasterResampler, METH_O, "delete_RayCasterResampler(RayCasterResampler self)"},
 	 { "RayCasterResampler_swigregister", RayCasterResampler_swigregister, METH_O, NULL},
 	 { "RayCasterResampler_swiginit", RayCasterResampler_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7344,11 +7340,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::RayCasterResampler::map_info\n"
 		""},
-	 { "delete_RayCasterResampler", _wrap_delete_RayCasterResampler, METH_O, "\n"
-		"delete_RayCasterResampler(RayCasterResampler self)\n"
-		"\n"
-		"GeoCal::RayCasterResampler::~RayCasterResampler\n"
-		""},
+	 { "delete_RayCasterResampler", _wrap_delete_RayCasterResampler, METH_O, "delete_RayCasterResampler(RayCasterResampler self)"},
 	 { "RayCasterResampler_swigregister", RayCasterResampler_swigregister, METH_O, NULL},
 	 { "RayCasterResampler_swiginit", RayCasterResampler_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

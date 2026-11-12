@@ -9557,11 +9557,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "new_WithParameter", _wrap_new_WithParameter, METH_O, "new_WithParameter(PyObject * _self) -> WithParameter"},
-	 { "delete_WithParameter", _wrap_delete_WithParameter, METH_O, "\n"
-		"delete_WithParameter(WithParameter self)\n"
-		"\n"
-		"GeoCal::WithParameter::~WithParameter\n"
-		""},
+	 { "delete_WithParameter", _wrap_delete_WithParameter, METH_O, "delete_WithParameter(WithParameter self)"},
 	 { "disown_WithParameter", _wrap_disown_WithParameter, METH_O, NULL},
 	 { "WithParameter_swigregister", WithParameter_swigregister, METH_O, NULL},
 	 { "WithParameter_swiginit", WithParameter_swiginit, METH_VARARGS, NULL},
@@ -9580,11 +9576,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::WithParameterNested::clear_object\n"
 		""},
-	 { "delete_WithParameterNested", _wrap_delete_WithParameterNested, METH_O, "\n"
-		"delete_WithParameterNested(WithParameterNested self)\n"
-		"\n"
-		"GeoCal::WithParameterNested::~WithParameterNested\n"
-		""},
+	 { "delete_WithParameterNested", _wrap_delete_WithParameterNested, METH_O, "delete_WithParameterNested(WithParameterNested self)"},
 	 { "WithParameterNested_swigregister", WithParameterNested_swigregister, METH_O, NULL},
 	 { "WithParameterNested_swiginit", WithParameterNested_swiginit, METH_VARARGS, NULL},
 	 { "new_WithParameterShare", _wrap_new_WithParameterShare, METH_NOARGS, "\n"
@@ -9608,11 +9600,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::WithParameterShare::parameter_mask\n"
 		""},
-	 { "delete_WithParameterShare", _wrap_delete_WithParameterShare, METH_O, "\n"
-		"delete_WithParameterShare(WithParameterShare self)\n"
-		"\n"
-		"GeoCal::WithParameterShare::~WithParameterShare\n"
-		""},
+	 { "delete_WithParameterShare", _wrap_delete_WithParameterShare, METH_O, "delete_WithParameterShare(WithParameterShare self)"},
 	 { "WithParameterShare_swigregister", WithParameterShare_swigregister, METH_O, NULL},
 	 { "WithParameterShare_swiginit", WithParameterShare_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9708,11 +9696,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "new_WithParameter", _wrap_new_WithParameter, METH_O, "new_WithParameter(PyObject * _self) -> WithParameter"},
-	 { "delete_WithParameter", _wrap_delete_WithParameter, METH_O, "\n"
-		"delete_WithParameter(WithParameter self)\n"
-		"\n"
-		"GeoCal::WithParameter::~WithParameter\n"
-		""},
+	 { "delete_WithParameter", _wrap_delete_WithParameter, METH_O, "delete_WithParameter(WithParameter self)"},
 	 { "disown_WithParameter", _wrap_disown_WithParameter, METH_O, NULL},
 	 { "WithParameter_swigregister", WithParameter_swigregister, METH_O, NULL},
 	 { "WithParameter_swiginit", WithParameter_swiginit, METH_VARARGS, NULL},
@@ -9731,11 +9715,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::WithParameterNested::clear_object\n"
 		""},
-	 { "delete_WithParameterNested", _wrap_delete_WithParameterNested, METH_O, "\n"
-		"delete_WithParameterNested(WithParameterNested self)\n"
-		"\n"
-		"GeoCal::WithParameterNested::~WithParameterNested\n"
-		""},
+	 { "delete_WithParameterNested", _wrap_delete_WithParameterNested, METH_O, "delete_WithParameterNested(WithParameterNested self)"},
 	 { "WithParameterNested_swigregister", WithParameterNested_swigregister, METH_O, NULL},
 	 { "WithParameterNested_swiginit", WithParameterNested_swiginit, METH_VARARGS, NULL},
 	 { "new_WithParameterShare", _wrap_new_WithParameterShare, METH_NOARGS, "\n"
@@ -9759,11 +9739,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::WithParameterShare::parameter_mask\n"
 		""},
-	 { "delete_WithParameterShare", _wrap_delete_WithParameterShare, METH_O, "\n"
-		"delete_WithParameterShare(WithParameterShare self)\n"
-		"\n"
-		"GeoCal::WithParameterShare::~WithParameterShare\n"
-		""},
+	 { "delete_WithParameterShare", _wrap_delete_WithParameterShare, METH_O, "delete_WithParameterShare(WithParameterShare self)"},
 	 { "WithParameterShare_swigregister", WithParameterShare_swigregister, METH_O, NULL},
 	 { "WithParameterShare_swiginit", WithParameterShare_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

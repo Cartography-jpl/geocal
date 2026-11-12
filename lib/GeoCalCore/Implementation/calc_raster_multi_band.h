@@ -1,5 +1,4 @@
-#ifndef CALC_RASTER_MULTI_BAND_H
-#define CALC_RASTER_MULTI_BAND_H
+#pragma once
 #include "raster_image_multi_band_variable.h"
 
 namespace GeoCal {
@@ -87,4 +86,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(CalcRasterMultiBand);
-#endif

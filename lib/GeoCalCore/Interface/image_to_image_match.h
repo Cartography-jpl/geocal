@@ -1,5 +1,4 @@
-#ifndef IMAGE_TO_IMAGE_MATCH_H
-#define IMAGE_TO_IMAGE_MATCH_H
+#pragma once
 #include "raster_image.h"
 #include "image_coordinate.h"
 #include "printable.h"
@@ -13,7 +12,6 @@ namespace GeoCal {
 *******************************************************************/
 class ImageToImageMatch : public Printable<ImageToImageMatch> {
 public:
-  ~ImageToImageMatch() override = default;
   //-----------------------------------------------------------------------
   /// Match point Ic1 in the first image with the second image. We
   /// return the location in the second image along with the uncertainty
@@ -42,4 +40,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(ImageToImageMatch);
-#endif

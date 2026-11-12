@@ -8679,11 +8679,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return the band number for the given row.  \n"
 		"\n"
 		""},
-	 { "delete_MspiCamera", _wrap_delete_MspiCamera, METH_O, "\n"
-		"delete_MspiCamera(MspiCamera self)\n"
-		"\n"
-		"GeoCal::MspiCamera::~MspiCamera\n"
-		""},
+	 { "delete_MspiCamera", _wrap_delete_MspiCamera, METH_O, "delete_MspiCamera(MspiCamera self)"},
 	 { "MspiCamera_swigregister", MspiCamera_swigregister, METH_O, NULL},
 	 { "MspiCamera_swiginit", MspiCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8864,11 +8860,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return the band number for the given row.  \n"
 		"\n"
 		""},
-	 { "delete_MspiCamera", _wrap_delete_MspiCamera, METH_O, "\n"
-		"delete_MspiCamera(MspiCamera self)\n"
-		"\n"
-		"GeoCal::MspiCamera::~MspiCamera\n"
-		""},
+	 { "delete_MspiCamera", _wrap_delete_MspiCamera, METH_O, "delete_MspiCamera(MspiCamera self)"},
 	 { "MspiCamera_swigregister", MspiCamera_swigregister, METH_O, NULL},
 	 { "MspiCamera_swiginit", MspiCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

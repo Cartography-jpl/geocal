@@ -1,5 +1,4 @@
-#ifndef MATCHER_FIXTURE_H
-#define MATCHER_FIXTURE_H
+#pragma once
 #include "global_fixture.h"
 #include "memory_raster_image.h"
 #include <fstream>
@@ -34,4 +33,3 @@ public:
   ImageCoordinate ref_ic, new_ic;
 };
 }
-#endif

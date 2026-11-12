@@ -1,5 +1,4 @@
-#ifndef REFRACTION_MSP_H
-#define REFRACTION_MSP_H
+#pragma once
 #include "refraction.h"
 #include "look_vector.h"
 #include <gsl/gsl_integration.h>
@@ -80,4 +79,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RefractionMsp);
-#endif

@@ -1,5 +1,4 @@
-#ifndef GEODETIC_H
-#define GEODETIC_H
+#pragma once
 #include "ground_coordinate.h"
 #include "geocal_exception.h"
 
@@ -35,12 +34,6 @@ public:
   //-----------------------------------------------------------------------
 
   Geodetic() = default;
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~Geodetic() override = default;
 
   void lat_lon_height(double& Latitude, double& Longitude,
                       double& Height_reference_surface) const override
@@ -111,12 +104,6 @@ public:
   //-----------------------------------------------------------------------
 
   Geodetic360() = default;
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~Geodetic360() override = default;
 
   void lat_lon_height(double& Latitude, double& Longitude,
                       double& Height_reference_surface) const override
@@ -199,12 +186,6 @@ public:
   Geocentric() = default;
 
   //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~Geocentric() override = default;
-
-  //-----------------------------------------------------------------------
   /// Height above ellipsoid, in meters.
   //-----------------------------------------------------------------------
 
@@ -234,4 +215,3 @@ private:
 GEOCAL_EXPORT_KEY(Geodetic);
 GEOCAL_EXPORT_KEY(Geodetic360);
 GEOCAL_EXPORT_KEY(Geocentric);
-#endif

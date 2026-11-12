@@ -1,5 +1,4 @@
-#ifndef SPOT_CAMERA_H
-#define SPOT_CAMERA_H
+#pragma once
 #include "camera.h"
 #include <vector>
 
@@ -25,7 +24,6 @@ class SpotCamera : public Camera {
 public:
   SpotCamera(const std::vector<double>& Psi_x,
              const std::vector<double>& Psi_y);
-  ~SpotCamera() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of bands in camera.
@@ -70,4 +68,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(SpotCamera);
-#endif

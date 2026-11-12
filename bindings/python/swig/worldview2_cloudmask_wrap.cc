@@ -6817,11 +6817,7 @@ static PyMethodDef SwigMethods[] = {
 		"Constructor.  \n"
 		"\n"
 		""},
-	 { "delete_WorldView2CloudMask", _wrap_delete_WorldView2CloudMask, METH_O, "\n"
-		"delete_WorldView2CloudMask(WorldView2CloudMask self)\n"
-		"\n"
-		"GeoCal::WorldView2CloudMask::~WorldView2CloudMask\n"
-		""},
+	 { "delete_WorldView2CloudMask", _wrap_delete_WorldView2CloudMask, METH_O, "delete_WorldView2CloudMask(WorldView2CloudMask self)"},
 	 { "WorldView2CloudMask_swigregister", WorldView2CloudMask_swigregister, METH_O, NULL},
 	 { "WorldView2CloudMask_swiginit", WorldView2CloudMask_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6858,11 +6854,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Constructor.  \n"
 		"\n"
 		""},
-	 { "delete_WorldView2CloudMask", _wrap_delete_WorldView2CloudMask, METH_O, "\n"
-		"delete_WorldView2CloudMask(WorldView2CloudMask self)\n"
-		"\n"
-		"GeoCal::WorldView2CloudMask::~WorldView2CloudMask\n"
-		""},
+	 { "delete_WorldView2CloudMask", _wrap_delete_WorldView2CloudMask, METH_O, "delete_WorldView2CloudMask(WorldView2CloudMask self)"},
 	 { "WorldView2CloudMask_swigregister", WorldView2CloudMask_swigregister, METH_O, NULL},
 	 { "WorldView2CloudMask_swiginit", WorldView2CloudMask_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

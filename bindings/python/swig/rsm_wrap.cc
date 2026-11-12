@@ -13257,11 +13257,7 @@ static PyMethodDef SwigMethods[] = {
 		"for NITF TRE.  \n"
 		"\n"
 		""},
-	 { "delete_Rsm", _wrap_delete_Rsm, METH_O, "\n"
-		"delete_Rsm(Rsm self)\n"
-		"\n"
-		"GeoCal::Rsm::~Rsm\n"
-		""},
+	 { "delete_Rsm", _wrap_delete_Rsm, METH_O, "delete_Rsm(Rsm self)"},
 	 { "Rsm_swigregister", Rsm_swigregister, METH_O, NULL},
 	 { "Rsm_swiginit", Rsm_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -13556,11 +13552,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"for NITF TRE.  \n"
 		"\n"
 		""},
-	 { "delete_Rsm", _wrap_delete_Rsm, METH_O, "\n"
-		"delete_Rsm(Rsm self)\n"
-		"\n"
-		"GeoCal::Rsm::~Rsm\n"
-		""},
+	 { "delete_Rsm", _wrap_delete_Rsm, METH_O, "delete_Rsm(Rsm self)"},
 	 { "Rsm_swigregister", Rsm_swigregister, METH_O, NULL},
 	 { "Rsm_swiginit", Rsm_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef IMAGE_POINT_DISPLAY_H
-#define IMAGE_POINT_DISPLAY_H
+#pragma once
 #include "gdal_raster_image.h"
 
 namespace GeoCal {
@@ -48,12 +47,6 @@ public:
   {
   }
 
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~ImagePointDisplay() override = default;
-
   void image_point(const ImageCoordinate& Ic, int Cindex);
 
   //-----------------------------------------------------------------------
@@ -68,4 +61,3 @@ private:
   void initialize();
 };
 }
-#endif

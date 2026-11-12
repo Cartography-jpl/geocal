@@ -1,5 +1,4 @@
-#ifndef TOOLKIT_COORDINATE_INTERFACE_H
-#define TOOLKIT_COORDINATE_INTERFACE_H
+#pragma once
 #include <boost/array.hpp> // Definition of boost::array
 
 namespace GeoCal {
@@ -118,4 +117,3 @@ public:
 };
 
 }
-#endif

@@ -6889,13 +6889,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::DidDatum::file_name\n"
 		""},
-	 { "delete_DidDatum", _wrap_delete_DidDatum, METH_O, "\n"
-		"delete_DidDatum(DidDatum self)\n"
-		"\n"
-		"GeoCal::DidDatum::~DidDatum\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_DidDatum", _wrap_delete_DidDatum, METH_O, "delete_DidDatum(DidDatum self)"},
 	 { "DidDatum_swigregister", DidDatum_swigregister, METH_O, NULL},
 	 { "DidDatum_swiginit", DidDatum_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6940,13 +6934,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::DidDatum::file_name\n"
 		""},
-	 { "delete_DidDatum", _wrap_delete_DidDatum, METH_O, "\n"
-		"delete_DidDatum(DidDatum self)\n"
-		"\n"
-		"GeoCal::DidDatum::~DidDatum\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_DidDatum", _wrap_delete_DidDatum, METH_O, "delete_DidDatum(DidDatum self)"},
 	 { "DidDatum_swigregister", DidDatum_swigregister, METH_O, NULL},
 	 { "DidDatum_swiginit", DidDatum_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

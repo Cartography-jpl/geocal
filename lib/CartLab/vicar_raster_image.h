@@ -1,5 +1,4 @@
-#ifndef VICAR_RASTER_IMAGE_H
-#define VICAR_RASTER_IMAGE_H
+#pragma once
 #include "raster_image_tiled_file.h"
 #include "vicar_tiled_file.h"
 
@@ -141,12 +140,6 @@ public:
 
     initialize(1, Number_line_per_tile, 1);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~VicarRasterImage() override = default;
 
   bool copy_needs_double() const override
   {
@@ -300,5 +293,3 @@ vicar_open(const std::string& Fname, int Band_id = 1,
 }
 
 GEOCAL_EXPORT_KEY(VicarRasterImage);
-
-#endif

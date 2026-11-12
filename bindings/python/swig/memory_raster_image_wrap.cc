@@ -7190,11 +7190,7 @@ static PyMethodDef SwigMethods[] = {
 		"Construct a MemoryRasterImage of the given size, filled with 0.  \n"
 		"\n"
 		""},
-	 { "delete_MemoryRasterImage", _wrap_delete_MemoryRasterImage, METH_O, "\n"
-		"delete_MemoryRasterImage(MemoryRasterImage self)\n"
-		"\n"
-		"GeoCal::MemoryRasterImage::~MemoryRasterImage\n"
-		""},
+	 { "delete_MemoryRasterImage", _wrap_delete_MemoryRasterImage, METH_O, "delete_MemoryRasterImage(MemoryRasterImage self)"},
 	 { "MemoryRasterImage_swigregister", MemoryRasterImage_swigregister, METH_O, NULL},
 	 { "MemoryRasterImage_swiginit", MemoryRasterImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7234,11 +7230,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Construct a MemoryRasterImage of the given size, filled with 0.  \n"
 		"\n"
 		""},
-	 { "delete_MemoryRasterImage", _wrap_delete_MemoryRasterImage, METH_O, "\n"
-		"delete_MemoryRasterImage(MemoryRasterImage self)\n"
-		"\n"
-		"GeoCal::MemoryRasterImage::~MemoryRasterImage\n"
-		""},
+	 { "delete_MemoryRasterImage", _wrap_delete_MemoryRasterImage, METH_O, "delete_MemoryRasterImage(MemoryRasterImage self)"},
 	 { "MemoryRasterImage_swigregister", MemoryRasterImage_swigregister, METH_O, NULL},
 	 { "MemoryRasterImage_swiginit", MemoryRasterImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

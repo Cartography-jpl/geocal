@@ -1,5 +1,4 @@
-#ifndef DERIVATIVE_TEST_SUPPORT_H
-#define DERIVATIVE_TEST_SUPPORT_H
+#pragma once
 // Helpers for unit tests of functions that calculate derivatives using
 // AutoDerivative or ArrayAd. These compare the derivative that the
 // function calculates against a central finite difference of the value
@@ -148,5 +147,3 @@ inline double check_derivative_array(const ArrayAdFunction& F,
 }
 
 } // namespace GeoCal
-
-#endif

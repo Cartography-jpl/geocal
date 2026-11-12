@@ -1,5 +1,4 @@
-#ifndef AIRMSPI_ORBIT_H
-#define AIRMSPI_ORBIT_H
+#pragma once
 #include "orbit.h"             // Definition of Orbit
 #include "mspi_gimbal.h"       // Definition of MspiGimbal.
 #include "gdal_raster_image.h" // Definition of GdalRasterImage
@@ -54,12 +53,6 @@ public:
                    boost::shared_ptr<Datum>(new NoDatum()),
                AircraftOrbitData::VerticalDefinition Def =
                    AircraftOrbitData::GEODETIC_VERTICAL);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~AirMspiOrbit() override = default;
 
   //-----------------------------------------------------------------------
   /// The data version.
@@ -153,4 +146,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(AirMspiOrbit);
-#endif

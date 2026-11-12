@@ -7561,13 +7561,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number of samples in template window.  \n"
 		"\n"
 		""},
-	 { "delete_CcorrMatcher", _wrap_delete_CcorrMatcher, METH_O, "\n"
-		"delete_CcorrMatcher(CcorrMatcher self)\n"
-		"\n"
-		"GeoCal::CcorrMatcher::~CcorrMatcher\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CcorrMatcher", _wrap_delete_CcorrMatcher, METH_O, "delete_CcorrMatcher(CcorrMatcher self)"},
 	 { "CcorrMatcher_swigregister", CcorrMatcher_swigregister, METH_O, NULL},
 	 { "CcorrMatcher_swiginit", CcorrMatcher_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7644,13 +7638,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number of samples in template window.  \n"
 		"\n"
 		""},
-	 { "delete_CcorrMatcher", _wrap_delete_CcorrMatcher, METH_O, "\n"
-		"delete_CcorrMatcher(CcorrMatcher self)\n"
-		"\n"
-		"GeoCal::CcorrMatcher::~CcorrMatcher\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CcorrMatcher", _wrap_delete_CcorrMatcher, METH_O, "delete_CcorrMatcher(CcorrMatcher self)"},
 	 { "CcorrMatcher_swigregister", CcorrMatcher_swigregister, METH_O, NULL},
 	 { "CcorrMatcher_swiginit", CcorrMatcher_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

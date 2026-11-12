@@ -1,5 +1,4 @@
-#ifndef ORBIT_PIECEWISE_CORRECTION_H
-#define ORBIT_PIECEWISE_CORRECTION_H
+#pragma once
 #include "orbit_correction.h"
 #include "piecewise_linear.h"
 
@@ -24,7 +23,6 @@ public:
       u_corr_(U_corr)
   {
   }
-  ~OrbitPiecewiseCorrection() override = default;
   ArrayAd<double, 1> parameter_with_derivative() const override;
   void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
   std::vector<std::string> parameter_name() const override;
@@ -74,4 +72,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(OrbitPiecewiseCorrection);
-#endif

@@ -1,12 +1,10 @@
-#ifndef VELOCITY_ABERRATION_H
-#define VELOCITY_ABERRATION_H
+#pragma once
 #include "ground_coordinate.h"
 
 namespace GeoCal {
 class VelocityAberration : public Printable<VelocityAberration> {
 public:
   VelocityAberration() = default;
-  ~VelocityAberration() override = default;
 
   //-----------------------------------------------------------------------
   /// Apply a velocity aberration correction, taking a ground coordinate w/o
@@ -48,7 +46,6 @@ private:
 class NoVelocityAberration : public VelocityAberration {
 public:
   NoVelocityAberration() = default;
-  ~NoVelocityAberration() override = default;
   CartesianFixedLookVector
   velocity_aberration_apply(const GroundCoordinate& Spacecraft_pos,
                             const GroundCoordinate& Gc_no_aberration,
@@ -92,7 +89,6 @@ private:
 class VelocityAberrationFirstOrder : public VelocityAberration {
 public:
   VelocityAberrationFirstOrder() = default;
-  ~VelocityAberrationFirstOrder() override = default;
   CartesianFixedLookVector velocity_aberration_apply(
       const GroundCoordinate& Spacecraft_pos,
       const GroundCoordinate& Gc_no_aberration,
@@ -141,4 +137,3 @@ private:
 GEOCAL_EXPORT_KEY(VelocityAberration);
 GEOCAL_EXPORT_KEY(NoVelocityAberration);
 GEOCAL_EXPORT_KEY(VelocityAberrationFirstOrder);
-#endif

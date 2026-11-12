@@ -7438,11 +7438,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::RasterImageMultiBandVariable::raster_image_ptr\n"
 		""},
-	 { "delete_RasterImageMultiBandVariable", _wrap_delete_RasterImageMultiBandVariable, METH_O, "\n"
-		"delete_RasterImageMultiBandVariable(RasterImageMultiBandVariable self)\n"
-		"\n"
-		"GeoCal::RasterImageMultiBandVariable::~RasterImageMultiBandVariable\n"
-		""},
+	 { "delete_RasterImageMultiBandVariable", _wrap_delete_RasterImageMultiBandVariable, METH_O, "delete_RasterImageMultiBandVariable(RasterImageMultiBandVariable self)"},
 	 { "RasterImageMultiBandVariable_swigregister", RasterImageMultiBandVariable_swigregister, METH_O, NULL},
 	 { "RasterImageMultiBandVariable_swiginit", RasterImageMultiBandVariable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7488,11 +7484,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::RasterImageMultiBandVariable::raster_image_ptr\n"
 		""},
-	 { "delete_RasterImageMultiBandVariable", _wrap_delete_RasterImageMultiBandVariable, METH_O, "\n"
-		"delete_RasterImageMultiBandVariable(RasterImageMultiBandVariable self)\n"
-		"\n"
-		"GeoCal::RasterImageMultiBandVariable::~RasterImageMultiBandVariable\n"
-		""},
+	 { "delete_RasterImageMultiBandVariable", _wrap_delete_RasterImageMultiBandVariable, METH_O, "delete_RasterImageMultiBandVariable(RasterImageMultiBandVariable self)"},
 	 { "RasterImageMultiBandVariable_swigregister", RasterImageMultiBandVariable_swigregister, METH_O, NULL},
 	 { "RasterImageMultiBandVariable_swiginit", RasterImageMultiBandVariable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

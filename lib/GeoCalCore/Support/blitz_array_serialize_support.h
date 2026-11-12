@@ -1,5 +1,4 @@
-#ifndef BLITZ_ARRAY_SERIALIZE_SUPPORT_H
-#define BLITZ_ARRAY_SERIALIZE_SUPPORT_H
+#pragma once
 #include <blitz/array.h>
 #include "geocal_time.h"
 // Boost serialization of blitz::Array<T, N>, for *implementing* the
@@ -38,5 +37,4 @@ void serialize(Archive& ar, blitz::Array<T, N>& A, const unsigned version)
 }
 } // namespace boost::serialization
 
-#endif
 #endif

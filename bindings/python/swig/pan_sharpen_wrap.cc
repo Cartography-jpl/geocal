@@ -7066,11 +7066,7 @@ static PyMethodDef SwigMethods[] = {
 		"    If true, write progress message to std::cout as we work through the data.  \n"
 		"\n"
 		""},
-	 { "delete_PanSharpen", _wrap_delete_PanSharpen, METH_O, "\n"
-		"delete_PanSharpen(PanSharpen self)\n"
-		"\n"
-		"GeoCal::PanSharpen::~PanSharpen\n"
-		""},
+	 { "delete_PanSharpen", _wrap_delete_PanSharpen, METH_O, "delete_PanSharpen(PanSharpen self)"},
 	 { "PanSharpen_swigregister", PanSharpen_swigregister, METH_O, NULL},
 	 { "PanSharpen_swiginit", PanSharpen_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7123,11 +7119,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"    If true, write progress message to std::cout as we work through the data.  \n"
 		"\n"
 		""},
-	 { "delete_PanSharpen", _wrap_delete_PanSharpen, METH_O, "\n"
-		"delete_PanSharpen(PanSharpen self)\n"
-		"\n"
-		"GeoCal::PanSharpen::~PanSharpen\n"
-		""},
+	 { "delete_PanSharpen", _wrap_delete_PanSharpen, METH_O, "delete_PanSharpen(PanSharpen self)"},
 	 { "PanSharpen_swigregister", PanSharpen_swigregister, METH_O, NULL},
 	 { "PanSharpen_swiginit", PanSharpen_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

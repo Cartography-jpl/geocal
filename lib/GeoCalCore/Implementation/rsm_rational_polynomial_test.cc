@@ -219,7 +219,6 @@ BOOST_AUTO_TEST_CASE(fit_no_valid_points)
                               boost::shared_ptr<RasterImageMultiBand>(), "fail")
     {
     }
-    ~FailIgc() override = default;
     boost::shared_ptr<GroundCoordinate>
     ground_coordinate_dem(const ImageCoordinate&, const Dem&) const override
     {

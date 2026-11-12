@@ -1,5 +1,4 @@
-#ifndef IGC_MULTIPLE_PASS_H
-#define IGC_MULTIPLE_PASS_H
+#pragma once
 #include "igc_collection.h"
 
 namespace GeoCal {
@@ -49,7 +48,6 @@ public:
   {
   }
 
-  ~IgcMultiplePass() override = default;
   void add_igc(const boost::shared_ptr<IgcCollection> Igccol)
   {
     igc_list.push_back(Igccol);
@@ -84,4 +82,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(IgcMultiplePass);
-#endif

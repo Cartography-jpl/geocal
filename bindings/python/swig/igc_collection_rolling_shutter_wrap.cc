@@ -8260,11 +8260,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IgcCollectionRollingShutter::image_ground_connection\n"
 		""},
-	 { "delete_IgcCollectionRollingShutter", _wrap_delete_IgcCollectionRollingShutter, METH_O, "\n"
-		"delete_IgcCollectionRollingShutter(IgcCollectionRollingShutter self)\n"
-		"\n"
-		"GeoCal::IgcCollectionRollingShutter::~IgcCollectionRollingShutter\n"
-		""},
+	 { "delete_IgcCollectionRollingShutter", _wrap_delete_IgcCollectionRollingShutter, METH_O, "delete_IgcCollectionRollingShutter(IgcCollectionRollingShutter self)"},
 	 { "IgcCollectionRollingShutter_swigregister", IgcCollectionRollingShutter_swigregister, METH_O, NULL},
 	 { "IgcCollectionRollingShutter_swiginit", IgcCollectionRollingShutter_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8325,11 +8321,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IgcCollectionRollingShutter::image_ground_connection\n"
 		""},
-	 { "delete_IgcCollectionRollingShutter", _wrap_delete_IgcCollectionRollingShutter, METH_O, "\n"
-		"delete_IgcCollectionRollingShutter(IgcCollectionRollingShutter self)\n"
-		"\n"
-		"GeoCal::IgcCollectionRollingShutter::~IgcCollectionRollingShutter\n"
-		""},
+	 { "delete_IgcCollectionRollingShutter", _wrap_delete_IgcCollectionRollingShutter, METH_O, "delete_IgcCollectionRollingShutter(IgcCollectionRollingShutter self)"},
 	 { "IgcCollectionRollingShutter_swigregister", IgcCollectionRollingShutter_swigregister, METH_O, NULL},
 	 { "IgcCollectionRollingShutter_swiginit", IgcCollectionRollingShutter_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

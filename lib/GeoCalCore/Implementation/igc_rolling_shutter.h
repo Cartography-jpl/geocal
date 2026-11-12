@@ -1,5 +1,4 @@
-#ifndef IGC_ROLLING_SHUTTER_H
-#define IGC_ROLLING_SHUTTER_H
+#pragma once
 #include "image_ground_connection.h"
 #include "orbit.h"
 #include "time_table.h"
@@ -133,12 +132,6 @@ public:
     initialize(Orb, Time_table, Cam, D, Img, Roll_direction, Title, Ref,
                Resolution, Band, Max_height);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~IgcRollingShutter() override = default;
 
   void notify_update(const Orbit& Orb) override;
 
@@ -357,4 +350,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(IgcRollingShutter);
-#endif

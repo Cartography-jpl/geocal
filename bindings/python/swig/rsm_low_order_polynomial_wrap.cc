@@ -9856,11 +9856,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::RsmLowOrderPolynomial::parameter_sample\n"
 		""},
-	 { "delete_RsmLowOrderPolynomial", _wrap_delete_RsmLowOrderPolynomial, METH_O, "\n"
-		"delete_RsmLowOrderPolynomial(RsmLowOrderPolynomial self)\n"
-		"\n"
-		"GeoCal::RsmLowOrderPolynomial::~RsmLowOrderPolynomial\n"
-		""},
+	 { "delete_RsmLowOrderPolynomial", _wrap_delete_RsmLowOrderPolynomial, METH_O, "delete_RsmLowOrderPolynomial(RsmLowOrderPolynomial self)"},
 	 { "RsmLowOrderPolynomial_swigregister", RsmLowOrderPolynomial_swigregister, METH_O, NULL},
 	 { "RsmLowOrderPolynomial_swiginit", RsmLowOrderPolynomial_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9996,11 +9992,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::RsmLowOrderPolynomial::parameter_sample\n"
 		""},
-	 { "delete_RsmLowOrderPolynomial", _wrap_delete_RsmLowOrderPolynomial, METH_O, "\n"
-		"delete_RsmLowOrderPolynomial(RsmLowOrderPolynomial self)\n"
-		"\n"
-		"GeoCal::RsmLowOrderPolynomial::~RsmLowOrderPolynomial\n"
-		""},
+	 { "delete_RsmLowOrderPolynomial", _wrap_delete_RsmLowOrderPolynomial, METH_O, "delete_RsmLowOrderPolynomial(RsmLowOrderPolynomial self)"},
 	 { "RsmLowOrderPolynomial_swigregister", RsmLowOrderPolynomial_swigregister, METH_O, NULL},
 	 { "RsmLowOrderPolynomial_swiginit", RsmLowOrderPolynomial_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef ORBIT_DES_H
-#define ORBIT_DES_H
+#pragma once
 #include "orbit.h"
 #include "ecr.h"
 #include <boost/utility.hpp>
@@ -61,7 +60,6 @@ public:
             EphemerisDataQuality E_quality = EPHEMERIS_QUALITY_GOOD,
             EphemerisSource E_source = ACTUAL,
             PositionType P_type = SAME_AS_ORBIT);
-  ~PosCsephb() override = default;
   blitz::Array<double, 1> pos_vel(const Time& T) const;
   blitz::Array<AutoDerivative<double>, 1>
   pos_vel(const TimeWithDerivative& T) const;
@@ -216,7 +214,6 @@ public:
             AttitudeDataQuality A_quality = ATTITUDE_QUALITY_GOOD,
             AttitudeSource A_source = ACTUAL,
             AttitudeType A_type = SAME_AS_ORBIT);
-  ~AttCsattb() override = default;
   boost::math::quaternion<double> att_q(const Time& T) const;
   boost::math::quaternion<AutoDerivative<double>>
   att_q(const TimeWithDerivative& T) const;
@@ -335,7 +332,6 @@ public:
   OrbitDes(const boost::shared_ptr<PosCsephb>& Pos,
            const boost::shared_ptr<AttCsattb>& Att,
            int Naif_code = Ecr::EARTH_NAIF_CODE);
-  ~OrbitDes() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
@@ -385,4 +381,3 @@ private:
 GEOCAL_EXPORT_KEY(PosCsephb);
 GEOCAL_EXPORT_KEY(AttCsattb);
 GEOCAL_EXPORT_KEY(OrbitDes);
-#endif

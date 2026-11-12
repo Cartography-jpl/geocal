@@ -1,12 +1,10 @@
-#ifndef REFRACTION_H
-#define REFRACTION_H
+#pragma once
 #include "ground_coordinate.h"
 
 namespace GeoCal {
 class Refraction : public Printable<Refraction> {
 public:
   Refraction() = default;
-  ~Refraction() override = default;
 
   //-----------------------------------------------------------------------
   /// Apply a refraction correction, taking a ground coordinate w/o
@@ -37,4 +35,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(Refraction);
-#endif

@@ -271,7 +271,6 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
     {
       height = p->height_reference_surface();
     }
-    ~IpiEq() override = default;
     double operator()(const double& Toffset) const override
     {
       return cam->frame_line_coordinate(
@@ -431,7 +430,6 @@ void Ipi::time_with_derivative(
     {
       height = p->height_reference_surface();
     }
-    ~IpiEq() override = default;
     double operator()(const double& Toffset) const override
     {
       return cam->frame_line_coordinate(

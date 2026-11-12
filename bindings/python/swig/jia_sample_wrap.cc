@@ -6854,11 +6854,7 @@ static PyMethodDef SwigMethods[] = {
 		"Sample \"accessor\" function, we'll put this in as a python attribute in swig.  \n"
 		"\n"
 		""},
-	 { "delete_JiaSample", _wrap_delete_JiaSample, METH_O, "\n"
-		"delete_JiaSample(JiaSample self)\n"
-		"\n"
-		"GeoCal::JiaSample::~JiaSample\n"
-		""},
+	 { "delete_JiaSample", _wrap_delete_JiaSample, METH_O, "delete_JiaSample(JiaSample self)"},
 	 { "JiaSample_swigregister", JiaSample_swigregister, METH_O, NULL},
 	 { "JiaSample_swiginit", JiaSample_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6908,11 +6904,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Sample \"accessor\" function, we'll put this in as a python attribute in swig.  \n"
 		"\n"
 		""},
-	 { "delete_JiaSample", _wrap_delete_JiaSample, METH_O, "\n"
-		"delete_JiaSample(JiaSample self)\n"
-		"\n"
-		"GeoCal::JiaSample::~JiaSample\n"
-		""},
+	 { "delete_JiaSample", _wrap_delete_JiaSample, METH_O, "delete_JiaSample(JiaSample self)"},
 	 { "JiaSample_swigregister", JiaSample_swigregister, METH_O, NULL},
 	 { "JiaSample_swiginit", JiaSample_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

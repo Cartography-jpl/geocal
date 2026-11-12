@@ -1,5 +1,4 @@
-#ifndef CALC_RASTER_H
-#define CALC_RASTER_H
+#pragma once
 #include "raster_image_variable.h"
 
 namespace GeoCal {
@@ -10,7 +9,6 @@ namespace GeoCal {
 *******************************************************************/
 class CalcRaster : public RasterImageVariable {
 public:
-  ~CalcRaster() override = default;
   int unchecked_read(int Line, int Sample) const override
   {
     return static_cast<int>(unchecked_read_double(Line, Sample));
@@ -125,4 +123,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(CalcRaster);
-#endif

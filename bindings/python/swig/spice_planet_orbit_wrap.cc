@@ -9244,11 +9244,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::SpicePlanetOrbit::aberration_correction\n"
 		""},
-	 { "delete_SpicePlanetOrbit", _wrap_delete_SpicePlanetOrbit, METH_O, "\n"
-		"delete_SpicePlanetOrbit(SpicePlanetOrbit self)\n"
-		"\n"
-		"GeoCal::SpicePlanetOrbit::~SpicePlanetOrbit\n"
-		""},
+	 { "delete_SpicePlanetOrbit", _wrap_delete_SpicePlanetOrbit, METH_O, "delete_SpicePlanetOrbit(SpicePlanetOrbit self)"},
 	 { "SpicePlanetOrbit_swigregister", SpicePlanetOrbit_swigregister, METH_O, NULL},
 	 { "SpicePlanetOrbit_swiginit", SpicePlanetOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9360,11 +9356,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::SpicePlanetOrbit::aberration_correction\n"
 		""},
-	 { "delete_SpicePlanetOrbit", _wrap_delete_SpicePlanetOrbit, METH_O, "\n"
-		"delete_SpicePlanetOrbit(SpicePlanetOrbit self)\n"
-		"\n"
-		"GeoCal::SpicePlanetOrbit::~SpicePlanetOrbit\n"
-		""},
+	 { "delete_SpicePlanetOrbit", _wrap_delete_SpicePlanetOrbit, METH_O, "delete_SpicePlanetOrbit(SpicePlanetOrbit self)"},
 	 { "SpicePlanetOrbit_swigregister", SpicePlanetOrbit_swigregister, METH_O, NULL},
 	 { "SpicePlanetOrbit_swiginit", SpicePlanetOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef OBSERVER_H
-#define OBSERVER_H
+#pragma once
 #include "null_deleter.h"
 #include "generic_object.h"
 #include <boost/shared_ptr.hpp>
@@ -112,7 +111,6 @@ template<class T> class Observable : public virtual GenericObject {
   friend T;
 public:
   ~Observable() override = default;
-
   //-----------------------------------------------------------------------
   /// Not copyable or movable. A copy would notify the observers of the
   /// original, which never registered with it and got no notify_add,
@@ -226,4 +224,3 @@ protected:
   std::vector<boost::shared_ptr<Observer<T>>> ref_list;
 };
 }
-#endif

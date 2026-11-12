@@ -6978,11 +6978,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::Landsat7Global::band\n"
 		""},
-	 { "delete_Landsat7Global", _wrap_delete_Landsat7Global, METH_O, "\n"
-		"delete_Landsat7Global(Landsat7Global self)\n"
-		"\n"
-		"GeoCal::Landsat7Global::~Landsat7Global\n"
-		""},
+	 { "delete_Landsat7Global", _wrap_delete_Landsat7Global, METH_O, "delete_Landsat7Global(Landsat7Global self)"},
 	 { "Landsat7Global_swigregister", Landsat7Global_swigregister, METH_O, NULL},
 	 { "Landsat7Global_swiginit", Landsat7Global_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7026,11 +7022,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::Landsat7Global::band\n"
 		""},
-	 { "delete_Landsat7Global", _wrap_delete_Landsat7Global, METH_O, "\n"
-		"delete_Landsat7Global(Landsat7Global self)\n"
-		"\n"
-		"GeoCal::Landsat7Global::~Landsat7Global\n"
-		""},
+	 { "delete_Landsat7Global", _wrap_delete_Landsat7Global, METH_O, "delete_Landsat7Global(Landsat7Global self)"},
 	 { "Landsat7Global_swigregister", Landsat7Global_swigregister, METH_O, NULL},
 	 { "Landsat7Global_swiginit", Landsat7Global_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

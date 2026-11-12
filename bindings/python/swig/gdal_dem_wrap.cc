@@ -7475,13 +7475,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::GdalDem::band_id\n"
 		""},
-	 { "delete_GdalDem", _wrap_delete_GdalDem, METH_O, "\n"
-		"delete_GdalDem(GdalDem self)\n"
-		"\n"
-		"GeoCal::GdalDem::~GdalDem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GdalDem", _wrap_delete_GdalDem, METH_O, "delete_GdalDem(GdalDem self)"},
 	 { "GdalDem_swigregister", GdalDem_swigregister, METH_O, NULL},
 	 { "GdalDem_swiginit", GdalDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7538,13 +7532,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::GdalDem::band_id\n"
 		""},
-	 { "delete_GdalDem", _wrap_delete_GdalDem, METH_O, "\n"
-		"delete_GdalDem(GdalDem self)\n"
-		"\n"
-		"GeoCal::GdalDem::~GdalDem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GdalDem", _wrap_delete_GdalDem, METH_O, "delete_GdalDem(GdalDem self)"},
 	 { "GdalDem_swigregister", GdalDem_swigregister, METH_O, NULL},
 	 { "GdalDem_swiginit", GdalDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

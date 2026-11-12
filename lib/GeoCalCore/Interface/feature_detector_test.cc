@@ -30,7 +30,6 @@ namespace {
 // point, with the pixel value as the weight.
 class AllPixelDetector : public FeatureDetector {
 public:
-  ~AllPixelDetector() override = default;
   std::vector<InterestPoint>
   interest_point_detect(const RasterImage& Img) const override
   {
@@ -48,7 +47,6 @@ public:
 class TestMask : public GroundMask {
 public:
   TestMask(double Lon0, const Geodetic& Pt) : lon0(Lon0), pt(Pt) {}
-  ~TestMask() override = default;
   bool mask(const GroundCoordinate& Gc) const override
   {
     return Gc.longitude() >= lon0 ||

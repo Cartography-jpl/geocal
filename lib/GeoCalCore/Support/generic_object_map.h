@@ -1,5 +1,4 @@
-#ifndef GENERIC_OBJECT_MAP_H
-#define GENERIC_OBJECT_MAP_H
+#pragma once
 #include "printable.h"
 #include <boost/shared_ptr.hpp>
 #include <boost/range/adaptor/map.hpp>
@@ -37,7 +36,6 @@ class GenericObjectMap
     public std::map<std::string, boost::shared_ptr<GenericObject>> {
 public:
   GenericObjectMap() = default;
-  ~GenericObjectMap() override = default;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -95,4 +93,3 @@ public:
 }
 
 GEOCAL_EXPORT_KEY(GenericObjectMap);
-#endif

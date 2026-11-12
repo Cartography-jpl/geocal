@@ -7831,13 +7831,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "GdalBase_driver_help_url", _wrap_GdalBase_driver_help_url, METH_O, "GdalBase_driver_help_url(int i) -> char const *"},
 	 { "GdalBase_driver_option_list", _wrap_GdalBase_driver_option_list, METH_O, "GdalBase_driver_option_list(int i) -> char const *"},
 	 { "new_GdalBase", _wrap_new_GdalBase, METH_NOARGS, "new_GdalBase() -> GdalBase"},
-	 { "delete_GdalBase", _wrap_delete_GdalBase, METH_O, "\n"
-		"delete_GdalBase(GdalBase self)\n"
-		"\n"
-		"GeoCal::GdalBase::~GdalBase\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GdalBase", _wrap_delete_GdalBase, METH_O, "delete_GdalBase(GdalBase self)"},
 	 { "GdalBase_swigregister", GdalBase_swigregister, METH_O, NULL},
 	 { "GdalBase_swiginit", GdalBase_swiginit, METH_VARARGS, NULL},
 	 { "gdal_driver_name", _wrap_gdal_driver_name, METH_O, "gdal_driver_name(std::string const & Fname) -> std::string"},
@@ -7925,13 +7919,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "GdalBase_driver_help_url", _wrap_GdalBase_driver_help_url, METH_O, "driver_help_url(int i) -> char const *"},
 	 { "GdalBase_driver_option_list", _wrap_GdalBase_driver_option_list, METH_O, "driver_option_list(int i) -> char const *"},
 	 { "new_GdalBase", _wrap_new_GdalBase, METH_NOARGS, "new_GdalBase() -> GdalBase"},
-	 { "delete_GdalBase", _wrap_delete_GdalBase, METH_O, "\n"
-		"delete_GdalBase(GdalBase self)\n"
-		"\n"
-		"GeoCal::GdalBase::~GdalBase\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GdalBase", _wrap_delete_GdalBase, METH_O, "delete_GdalBase(GdalBase self)"},
 	 { "GdalBase_swigregister", GdalBase_swigregister, METH_O, NULL},
 	 { "GdalBase_swiginit", GdalBase_swiginit, METH_VARARGS, NULL},
 	 { "gdal_driver_name", _wrap_gdal_driver_name, METH_O, "gdal_driver_name(std::string const & Fname) -> std::string"},

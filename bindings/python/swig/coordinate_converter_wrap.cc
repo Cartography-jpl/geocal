@@ -8362,13 +8362,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "CoordinateConverter___str__", _wrap_CoordinateConverter___str__, METH_O, "CoordinateConverter___str__(CoordinateConverter self) -> std::string"},
-	 { "delete_CoordinateConverter", _wrap_delete_CoordinateConverter, METH_O, "\n"
-		"delete_CoordinateConverter(CoordinateConverter self)\n"
-		"\n"
-		"GeoCal::CoordinateConverter::~CoordinateConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CoordinateConverter", _wrap_delete_CoordinateConverter, METH_O, "delete_CoordinateConverter(CoordinateConverter self)"},
 	 { "CoordinateConverter_swigregister", CoordinateConverter_swigregister, METH_O, NULL},
 	 { "GeodeticConverter_convert_from_coordinate", _wrap_GeodeticConverter_convert_from_coordinate, METH_VARARGS, "\n"
 		"GeodeticConverter_convert_from_coordinate(GeodeticConverter self, double X, double Y, double Z=0) -> boost::shared_ptr< GeoCal::GroundCoordinate >\n"
@@ -8380,13 +8374,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "new_GeodeticConverter", _wrap_new_GeodeticConverter, METH_NOARGS, "new_GeodeticConverter() -> GeodeticConverter"},
-	 { "delete_GeodeticConverter", _wrap_delete_GeodeticConverter, METH_O, "\n"
-		"delete_GeodeticConverter(GeodeticConverter self)\n"
-		"\n"
-		"GeoCal::GeodeticConverter::~GeodeticConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GeodeticConverter", _wrap_delete_GeodeticConverter, METH_O, "delete_GeodeticConverter(GeodeticConverter self)"},
 	 { "GeodeticConverter_swigregister", GeodeticConverter_swigregister, METH_O, NULL},
 	 { "GeodeticConverter_swiginit", GeodeticConverter_swiginit, METH_VARARGS, NULL},
 	 { "Geodetic360Converter_convert_from_coordinate", _wrap_Geodetic360Converter_convert_from_coordinate, METH_VARARGS, "\n"
@@ -8399,13 +8387,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "new_Geodetic360Converter", _wrap_new_Geodetic360Converter, METH_NOARGS, "new_Geodetic360Converter() -> Geodetic360Converter"},
-	 { "delete_Geodetic360Converter", _wrap_delete_Geodetic360Converter, METH_O, "\n"
-		"delete_Geodetic360Converter(Geodetic360Converter self)\n"
-		"\n"
-		"GeoCal::Geodetic360Converter::~Geodetic360Converter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Geodetic360Converter", _wrap_delete_Geodetic360Converter, METH_O, "delete_Geodetic360Converter(Geodetic360Converter self)"},
 	 { "Geodetic360Converter_swigregister", Geodetic360Converter_swigregister, METH_O, NULL},
 	 { "Geodetic360Converter_swiginit", Geodetic360Converter_swiginit, METH_VARARGS, NULL},
 	 { "GeodeticRadianConverter_convert_from_coordinate", _wrap_GeodeticRadianConverter_convert_from_coordinate, METH_VARARGS, "\n"
@@ -8418,13 +8400,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "new_GeodeticRadianConverter", _wrap_new_GeodeticRadianConverter, METH_NOARGS, "new_GeodeticRadianConverter() -> GeodeticRadianConverter"},
-	 { "delete_GeodeticRadianConverter", _wrap_delete_GeodeticRadianConverter, METH_O, "\n"
-		"delete_GeodeticRadianConverter(GeodeticRadianConverter self)\n"
-		"\n"
-		"GeoCal::GeodeticRadianConverter::~GeodeticRadianConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GeodeticRadianConverter", _wrap_delete_GeodeticRadianConverter, METH_O, "delete_GeodeticRadianConverter(GeodeticRadianConverter self)"},
 	 { "GeodeticRadianConverter_swigregister", GeodeticRadianConverter_swigregister, METH_O, NULL},
 	 { "GeodeticRadianConverter_swiginit", GeodeticRadianConverter_swiginit, METH_VARARGS, NULL},
 	 { "GeodeticRadian2piConverter_convert_from_coordinate", _wrap_GeodeticRadian2piConverter_convert_from_coordinate, METH_VARARGS, "\n"
@@ -8437,13 +8413,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "new_GeodeticRadian2piConverter", _wrap_new_GeodeticRadian2piConverter, METH_NOARGS, "new_GeodeticRadian2piConverter() -> GeodeticRadian2piConverter"},
-	 { "delete_GeodeticRadian2piConverter", _wrap_delete_GeodeticRadian2piConverter, METH_O, "\n"
-		"delete_GeodeticRadian2piConverter(GeodeticRadian2piConverter self)\n"
-		"\n"
-		"GeoCal::GeodeticRadian2piConverter::~GeodeticRadian2piConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GeodeticRadian2piConverter", _wrap_delete_GeodeticRadian2piConverter, METH_O, "delete_GeodeticRadian2piConverter(GeodeticRadian2piConverter self)"},
 	 { "GeodeticRadian2piConverter_swigregister", GeodeticRadian2piConverter_swigregister, METH_O, NULL},
 	 { "GeodeticRadian2piConverter_swiginit", GeodeticRadian2piConverter_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8516,13 +8486,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "CoordinateConverter___str__", _wrap_CoordinateConverter___str__, METH_O, "__str__(CoordinateConverter self) -> std::string"},
-	 { "delete_CoordinateConverter", _wrap_delete_CoordinateConverter, METH_O, "\n"
-		"delete_CoordinateConverter(CoordinateConverter self)\n"
-		"\n"
-		"GeoCal::CoordinateConverter::~CoordinateConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CoordinateConverter", _wrap_delete_CoordinateConverter, METH_O, "delete_CoordinateConverter(CoordinateConverter self)"},
 	 { "CoordinateConverter_swigregister", CoordinateConverter_swigregister, METH_O, NULL},
 	 { "GeodeticConverter_convert_from_coordinate", _wrap_GeodeticConverter_convert_from_coordinate, METH_VARARGS, "\n"
 		"convert_from_coordinate(GeodeticConverter self, double X, double Y, double Z=0) -> boost::shared_ptr< GeoCal::GroundCoordinate >\n"
@@ -8534,13 +8498,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "new_GeodeticConverter", _wrap_new_GeodeticConverter, METH_NOARGS, "new_GeodeticConverter() -> GeodeticConverter"},
-	 { "delete_GeodeticConverter", _wrap_delete_GeodeticConverter, METH_O, "\n"
-		"delete_GeodeticConverter(GeodeticConverter self)\n"
-		"\n"
-		"GeoCal::GeodeticConverter::~GeodeticConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GeodeticConverter", _wrap_delete_GeodeticConverter, METH_O, "delete_GeodeticConverter(GeodeticConverter self)"},
 	 { "GeodeticConverter_swigregister", GeodeticConverter_swigregister, METH_O, NULL},
 	 { "GeodeticConverter_swiginit", GeodeticConverter_swiginit, METH_VARARGS, NULL},
 	 { "Geodetic360Converter_convert_from_coordinate", _wrap_Geodetic360Converter_convert_from_coordinate, METH_VARARGS, "\n"
@@ -8553,13 +8511,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "new_Geodetic360Converter", _wrap_new_Geodetic360Converter, METH_NOARGS, "new_Geodetic360Converter() -> Geodetic360Converter"},
-	 { "delete_Geodetic360Converter", _wrap_delete_Geodetic360Converter, METH_O, "\n"
-		"delete_Geodetic360Converter(Geodetic360Converter self)\n"
-		"\n"
-		"GeoCal::Geodetic360Converter::~Geodetic360Converter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Geodetic360Converter", _wrap_delete_Geodetic360Converter, METH_O, "delete_Geodetic360Converter(Geodetic360Converter self)"},
 	 { "Geodetic360Converter_swigregister", Geodetic360Converter_swigregister, METH_O, NULL},
 	 { "Geodetic360Converter_swiginit", Geodetic360Converter_swiginit, METH_VARARGS, NULL},
 	 { "GeodeticRadianConverter_convert_from_coordinate", _wrap_GeodeticRadianConverter_convert_from_coordinate, METH_VARARGS, "\n"
@@ -8572,13 +8524,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "new_GeodeticRadianConverter", _wrap_new_GeodeticRadianConverter, METH_NOARGS, "new_GeodeticRadianConverter() -> GeodeticRadianConverter"},
-	 { "delete_GeodeticRadianConverter", _wrap_delete_GeodeticRadianConverter, METH_O, "\n"
-		"delete_GeodeticRadianConverter(GeodeticRadianConverter self)\n"
-		"\n"
-		"GeoCal::GeodeticRadianConverter::~GeodeticRadianConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GeodeticRadianConverter", _wrap_delete_GeodeticRadianConverter, METH_O, "delete_GeodeticRadianConverter(GeodeticRadianConverter self)"},
 	 { "GeodeticRadianConverter_swigregister", GeodeticRadianConverter_swigregister, METH_O, NULL},
 	 { "GeodeticRadianConverter_swiginit", GeodeticRadianConverter_swiginit, METH_VARARGS, NULL},
 	 { "GeodeticRadian2piConverter_convert_from_coordinate", _wrap_GeodeticRadian2piConverter_convert_from_coordinate, METH_VARARGS, "\n"
@@ -8591,13 +8537,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "new_GeodeticRadian2piConverter", _wrap_new_GeodeticRadian2piConverter, METH_NOARGS, "new_GeodeticRadian2piConverter() -> GeodeticRadian2piConverter"},
-	 { "delete_GeodeticRadian2piConverter", _wrap_delete_GeodeticRadian2piConverter, METH_O, "\n"
-		"delete_GeodeticRadian2piConverter(GeodeticRadian2piConverter self)\n"
-		"\n"
-		"GeoCal::GeodeticRadian2piConverter::~GeodeticRadian2piConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GeodeticRadian2piConverter", _wrap_delete_GeodeticRadian2piConverter, METH_O, "delete_GeodeticRadian2piConverter(GeodeticRadian2piConverter self)"},
 	 { "GeodeticRadian2piConverter_swigregister", GeodeticRadian2piConverter_swigregister, METH_O, NULL},
 	 { "GeodeticRadian2piConverter_swiginit", GeodeticRadian2piConverter_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

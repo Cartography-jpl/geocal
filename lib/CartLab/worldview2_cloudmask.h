@@ -1,5 +1,4 @@
-#ifndef WORLDVIEW2_CLOUDMASK_H
-#define WORLDVIEW2_CLOUDMASK_H
+#pragma once
 #include "raster_image_multi_band.h"
 #include "calc_raster.h"
 namespace GeoCal {
@@ -26,7 +25,6 @@ public:
   WorldView2CloudMask(const RasterImageMultiBand& Mul_spec_data,
                       int Min_cloud_size, double Cloud_threshold,
                       double Shadow_threshold);
-  ~WorldView2CloudMask() override = default;
 protected:
   void calc(int Lstart, int Sstart) const override;
   WorldView2CloudMask() = default;
@@ -36,4 +34,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(WorldView2CloudMask);
-#endif

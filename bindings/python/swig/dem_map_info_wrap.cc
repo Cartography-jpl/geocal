@@ -7884,13 +7884,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::DemMapInfo::naif_code\n"
 		""},
-	 { "delete_DemMapInfo", _wrap_delete_DemMapInfo, METH_O, "\n"
-		"delete_DemMapInfo(DemMapInfo self)\n"
-		"\n"
-		"GeoCal::DemMapInfo::~DemMapInfo\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_DemMapInfo", _wrap_delete_DemMapInfo, METH_O, "delete_DemMapInfo(DemMapInfo self)"},
 	 { "DemMapInfo_swigregister", DemMapInfo_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -8076,13 +8070,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::DemMapInfo::naif_code\n"
 		""},
-	 { "delete_DemMapInfo", _wrap_delete_DemMapInfo, METH_O, "\n"
-		"delete_DemMapInfo(DemMapInfo self)\n"
-		"\n"
-		"GeoCal::DemMapInfo::~DemMapInfo\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_DemMapInfo", _wrap_delete_DemMapInfo, METH_O, "delete_DemMapInfo(DemMapInfo self)"},
 	 { "DemMapInfo_swigregister", DemMapInfo_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

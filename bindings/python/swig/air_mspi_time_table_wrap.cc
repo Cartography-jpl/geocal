@@ -7395,11 +7395,7 @@ static PyMethodDef SwigMethods[] = {
 		"Underlying L1b1File.  \n"
 		"\n"
 		""},
-	 { "delete_AirMspiTimeTable", _wrap_delete_AirMspiTimeTable, METH_O, "\n"
-		"delete_AirMspiTimeTable(AirMspiTimeTable self)\n"
-		"\n"
-		"GeoCal::AirMspiTimeTable::~AirMspiTimeTable\n"
-		""},
+	 { "delete_AirMspiTimeTable", _wrap_delete_AirMspiTimeTable, METH_O, "delete_AirMspiTimeTable(AirMspiTimeTable self)"},
 	 { "AirMspiTimeTable_swigregister", AirMspiTimeTable_swigregister, METH_O, NULL},
 	 { "AirMspiTimeTable_swiginit", AirMspiTimeTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7457,11 +7453,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Underlying L1b1File.  \n"
 		"\n"
 		""},
-	 { "delete_AirMspiTimeTable", _wrap_delete_AirMspiTimeTable, METH_O, "\n"
-		"delete_AirMspiTimeTable(AirMspiTimeTable self)\n"
-		"\n"
-		"GeoCal::AirMspiTimeTable::~AirMspiTimeTable\n"
-		""},
+	 { "delete_AirMspiTimeTable", _wrap_delete_AirMspiTimeTable, METH_O, "delete_AirMspiTimeTable(AirMspiTimeTable self)"},
 	 { "AirMspiTimeTable_swigregister", AirMspiTimeTable_swigregister, METH_O, NULL},
 	 { "AirMspiTimeTable_swiginit", AirMspiTimeTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

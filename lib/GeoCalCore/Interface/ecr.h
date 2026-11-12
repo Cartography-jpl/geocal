@@ -1,5 +1,4 @@
-#ifndef ECR_H
-#define ECR_H
+#pragma once
 #include "ground_coordinate.h"
 
 namespace GeoCal {
@@ -37,12 +36,6 @@ public:
   //-----------------------------------------------------------------------
 
   Ecr() = default;
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~Ecr() override = default;
 
   boost::shared_ptr<CartesianInertial>
   convert_to_ci(const Time& T) const override;
@@ -100,4 +93,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(Ecr);
-#endif

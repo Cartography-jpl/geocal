@@ -1,5 +1,4 @@
-#ifndef FORSTNER_FEATURE_DETECTOR_H
-#define FORSTNER_FEATURE_DETECTOR_H
+#pragma once
 #include "feature_detector.h"
 
 namespace GeoCal {
@@ -19,12 +18,6 @@ public:
                                    double Roundness_threshold = 0.2,
                                    double Weight_threshold = 1.0,
                                    double Basic_robert_threshold = 1.2);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~ForstnerFeatureDetector() override = default;
   std::vector<InterestPoint>
   interest_point_detect(const RasterImage& Img) const override;
   void print(std::ostream& Os) const override;
@@ -83,4 +76,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(ForstnerFeatureDetector);
-#endif

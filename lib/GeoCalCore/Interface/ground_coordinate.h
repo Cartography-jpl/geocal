@@ -1,5 +1,4 @@
-#ifndef GROUND_COORDINATE_H
-#define GROUND_COORDINATE_H
+#pragma once
 #include "printable.h"
 #include "geocal_time.h"
 #include "toolkit_coordinate_interface.h"
@@ -37,12 +36,6 @@ class CartesianInertial; // Forward declaration, defined below.
 
 class GroundCoordinate : public Printable<GroundCoordinate> {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GroundCoordinate() override = default;
-
   //-----------------------------------------------------------------------
   /// Convert to latitude, longitude, height_reference_surface in a
   /// single call. By default, just convert to CartesianFixed and then
@@ -121,11 +114,6 @@ private:
 
 class CartesianInertial : public Printable<CartesianInertial> {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-  ~CartesianInertial() override = default;
-
   //-----------------------------------------------------------------------
   /// Convert to a CartesianFixed.
   //-----------------------------------------------------------------------
@@ -220,11 +208,6 @@ private:
 
 class CartesianFixed : public GroundCoordinate {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-  ~CartesianFixed() override = default;
-
   //-----------------------------------------------------------------------
   /// Naif code for planet
   //-----------------------------------------------------------------------
@@ -431,4 +414,3 @@ inline void convert_position_and_velocity(
 GEOCAL_EXPORT_KEY(GroundCoordinate);
 GEOCAL_EXPORT_KEY(CartesianFixed);
 GEOCAL_EXPORT_KEY(CartesianInertial);
-#endif

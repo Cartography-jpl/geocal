@@ -1,5 +1,4 @@
-#ifndef MATERIAL_DETECT_H
-#define MATERIAL_DETECT_H
+#pragma once
 #include "calc_raster.h"
 #include "raster_image_multi_band.h"
 
@@ -44,7 +43,6 @@ public:
                  const blitz::Array<double, 1>& Spectral_diff_threshold,
                  const blitz::Array<int, 1>& Class_priority,
                  const std::string& Ibis_fname, double Pan_shadow_threshold);
-  ~MaterialDetect() override = default;
   boost::shared_ptr<RasterImage> closest_material_raster_image() const;
   boost::shared_ptr<RasterImageMultiBand> material_raster_image() const;
   boost::shared_ptr<RasterImage> material_raster_image(int Class_id) const;
@@ -77,4 +75,3 @@ private:
   std::vector<MaterialClass> material;
 };
 }
-#endif

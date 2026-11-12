@@ -19,7 +19,6 @@ public:
                   50, 60, 50 + 100, 60 + 25, 100, 25))
   {
   }
-  ~DemMapInfoTest() override = default;
   void print(std::ostream& Os) const override { Os << "DemMapInfoTest\n"; }
   double elevation(int Y_index, int X_index) const override
   {
@@ -39,7 +38,6 @@ public:
           Outside_is_error)
   {
   }
-  ~DemMapInfoPlane() override = default;
   void print(std::ostream& Os) const override { Os << "DemMapInfoPlane\n"; }
   double elevation(int Y_index, int X_index) const override
   {

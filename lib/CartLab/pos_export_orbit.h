@@ -1,5 +1,4 @@
-#ifndef POS_EXPORT_ORBIT_H
-#define POS_EXPORT_ORBIT_H
+#pragma once
 #include "orbit_quaternion_list.h"
 #include "aircraft_orbit_data.h"
 
@@ -17,7 +16,6 @@ namespace GeoCal {
 class PosExportOrbit : public OrbitQuaternionList {
 public:
   PosExportOrbit(const std::string& Fname, const Time& Epoch);
-  ~PosExportOrbit() override = default;
   const AircraftOrbitData& aircraft_orbit_data(const Time& T) const;
   const std::string& file_name() const { return fname; }
   const Time& file_epoch() const { return file_epoch_; }
@@ -33,4 +31,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(PosExportOrbit);
-#endif

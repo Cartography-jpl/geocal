@@ -7429,11 +7429,7 @@ static PyMethodDef SwigMethods[] = {
 		"where this does, we'll want to replace this with a more exact calculation.  \n"
 		"\n"
 		""},
-	 { "delete_RefractionSdp", _wrap_delete_RefractionSdp, METH_O, "\n"
-		"delete_RefractionSdp(RefractionSdp self)\n"
-		"\n"
-		"GeoCal::RefractionSdp::~RefractionSdp\n"
-		""},
+	 { "delete_RefractionSdp", _wrap_delete_RefractionSdp, METH_O, "delete_RefractionSdp(RefractionSdp self)"},
 	 { "RefractionSdp_swigregister", RefractionSdp_swigregister, METH_O, NULL},
 	 { "RefractionSdp_swiginit", RefractionSdp_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7541,11 +7537,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"where this does, we'll want to replace this with a more exact calculation.  \n"
 		"\n"
 		""},
-	 { "delete_RefractionSdp", _wrap_delete_RefractionSdp, METH_O, "\n"
-		"delete_RefractionSdp(RefractionSdp self)\n"
-		"\n"
-		"GeoCal::RefractionSdp::~RefractionSdp\n"
-		""},
+	 { "delete_RefractionSdp", _wrap_delete_RefractionSdp, METH_O, "delete_RefractionSdp(RefractionSdp self)"},
 	 { "RefractionSdp_swigregister", RefractionSdp_swigregister, METH_O, NULL},
 	 { "RefractionSdp_swiginit", RefractionSdp_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef GEOCAL_TEMP_FILE_H
-#define GEOCAL_TEMP_FILE_H
+#pragma once
 #include "generic_object.h"
 #include <string>
 #include <boost/filesystem.hpp>
@@ -25,4 +24,3 @@ private:
   boost::filesystem::path temp_f;
 };
 }
-#endif

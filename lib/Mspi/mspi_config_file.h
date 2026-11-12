@@ -1,5 +1,4 @@
-#ifndef MSPI_CONFIG_FILE_H
-#define MSPI_CONFIG_FILE_H
+#pragma once
 #include "geocal_exception.h"
 #include "string_to_number.h"
 #include "auto_derivative.h" // We don't actually use
@@ -43,7 +42,6 @@ public:
 
   MspiConfigFile() = default;
   explicit MspiConfigFile(const std::string& Fname);
-  ~MspiConfigFile() override = default;
 
   template<class T> T value(const std::string& Keyword) const;
 
@@ -81,7 +79,6 @@ private:
 class MspiConfigTable : public Printable<MspiConfigTable> {
 public:
   MspiConfigTable(const MspiConfigFile& Config, const std::string& Table_name);
-  ~MspiConfigTable() override = default;
   virtual void print(std::ostream& Os) const { Os << "MspiConfigTable"; }
   int number_row() const { return data.rows(); }
   bool has_column(const std::string& Column) const
@@ -297,5 +294,3 @@ public:
 
 GEOCAL_EXPORT_KEY(MspiConfigFile);
 GEOCAL_EXPORT_KEY(MspiConfigTable);
-
-#endif

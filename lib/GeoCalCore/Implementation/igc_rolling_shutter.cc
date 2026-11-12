@@ -173,7 +173,6 @@ public:
     : igc(Igc), tt(Tt), cam(Cam), p(P), band(Band), tmin(Tmin)
   {
   }
-  ~IcEq() override = default;
   double operator()(const double& Toffset) const override
   {
     Time t = tmin + Toffset;

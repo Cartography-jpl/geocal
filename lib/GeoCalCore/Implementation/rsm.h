@@ -1,5 +1,4 @@
-#ifndef RSM_H
-#define RSM_H
+#pragma once
 #include "rsm_base.h"
 #include "rsm_id.h"
 #include "rsm_direct_covariance.h"
@@ -32,7 +31,6 @@ public:
   explicit Rsm(const boost::shared_ptr<RsmId>& Rsm_id) : rid(Rsm_id) {}
   Rsm(const boost::shared_ptr<RsmBase>& Rp,
       const boost::shared_ptr<CoordinateConverter>& Cconv);
-  ~Rsm() override = default;
 
   boost::shared_ptr<GroundCoordinate>
   ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const;
@@ -218,4 +216,3 @@ private:
 
 GEOCAL_EXPORT_KEY(Rsm);
 GEOCAL_CLASS_VERSION(Rsm, 1);
-#endif

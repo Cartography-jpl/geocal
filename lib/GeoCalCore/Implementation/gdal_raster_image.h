@@ -1,5 +1,4 @@
-#ifndef GDAL_RASTER_IMAGE_H
-#define GDAL_RASTER_IMAGE_H
+#pragma once
 #include "raster_image_tiled_file.h"
 #include "raster_image_multi_band.h"
 #include "geocal_gdal.h"
@@ -156,12 +155,6 @@ public:
   }
 
   boost::shared_ptr<RasterImage> overview(int Min_number_sample) const override;
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GdalRasterImage() override = default;
 
   //-----------------------------------------------------------------------
   // Close file. Normally you don't need to call this, the destructor
@@ -461,4 +454,3 @@ void load_construct_data(Archive& ar, GeoCal::GdalRasterImage* d,
 }
 
 GEOCAL_EXPORT_KEY(GdalRasterImage);
-#endif

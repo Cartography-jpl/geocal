@@ -11627,13 +11627,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "FeatureDetector___str__", _wrap_FeatureDetector___str__, METH_O, "FeatureDetector___str__(FeatureDetector self) -> std::string"},
-	 { "delete_FeatureDetector", _wrap_delete_FeatureDetector, METH_O, "\n"
-		"delete_FeatureDetector(FeatureDetector self)\n"
-		"\n"
-		"GeoCal::FeatureDetector::~FeatureDetector\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_FeatureDetector", _wrap_delete_FeatureDetector, METH_O, "delete_FeatureDetector(FeatureDetector self)"},
 	 { "FeatureDetector_swigregister", FeatureDetector_swigregister, METH_O, NULL},
 	 { "Vector_InterestPoint_iterator", _wrap_Vector_InterestPoint_iterator, METH_O, "Vector_InterestPoint_iterator(Vector_InterestPoint self) -> SwigPyIterator"},
 	 { "Vector_InterestPoint___nonzero__", _wrap_Vector_InterestPoint___nonzero__, METH_O, "Vector_InterestPoint___nonzero__(Vector_InterestPoint self) -> bool"},
@@ -11763,13 +11757,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "FeatureDetector___str__", _wrap_FeatureDetector___str__, METH_O, "__str__(FeatureDetector self) -> std::string"},
-	 { "delete_FeatureDetector", _wrap_delete_FeatureDetector, METH_O, "\n"
-		"delete_FeatureDetector(FeatureDetector self)\n"
-		"\n"
-		"GeoCal::FeatureDetector::~FeatureDetector\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_FeatureDetector", _wrap_delete_FeatureDetector, METH_O, "delete_FeatureDetector(FeatureDetector self)"},
 	 { "FeatureDetector_swigregister", FeatureDetector_swigregister, METH_O, NULL},
 	 { "Vector_InterestPoint_iterator", _wrap_Vector_InterestPoint_iterator, METH_O, "iterator(Vector_InterestPoint self) -> SwigPyIterator"},
 	 { "Vector_InterestPoint___nonzero__", _wrap_Vector_InterestPoint___nonzero__, METH_O, "__nonzero__(Vector_InterestPoint self) -> bool"},

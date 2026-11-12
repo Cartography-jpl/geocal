@@ -1,5 +1,4 @@
-#ifndef IGC_SIMULATED_H
-#define IGC_SIMULATED_H
+#pragma once
 #include "image_ground_connection.h"
 #include "calc_raster.h"
 namespace GeoCal {
@@ -44,7 +43,6 @@ public:
                int Avg_fact = -1, bool Read_into_memory = true,
                int Number_tile_line = -1, int Number_tile_sample = -1,
                double Fill_value = 0.0);
-  ~IgcSimulated() override = default;
   void print(std::ostream& Os) const override;
   const boost::shared_ptr<ImageGroundConnection>& igc() const { return igc_; }
   int avg_factor() const { return avg_factor_; }
@@ -65,4 +63,3 @@ private:
   boost::shared_ptr<RasterImage> img_avg_;
 };
 }
-#endif

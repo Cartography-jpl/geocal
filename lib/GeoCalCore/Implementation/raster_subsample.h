@@ -1,5 +1,4 @@
-#ifndef RASTER_SUBSAMPLE_H
-#define RASTER_SUBSAMPLE_H
+#pragma once
 #include "raster_image_variable.h"
 
 namespace GeoCal {
@@ -18,7 +17,6 @@ class RasterSubSample : public RasterImageVariable {
 public:
   RasterSubSample(const boost::shared_ptr<RasterImage>& Data,
                   int Number_line_per_pixel, int Number_sample_per_pixel);
-  ~RasterSubSample() override = default;
 
   //-----------------------------------------------------------------------
   /// High resolution image that this object is based on.
@@ -76,4 +74,3 @@ private:
 };
 
 }
-#endif

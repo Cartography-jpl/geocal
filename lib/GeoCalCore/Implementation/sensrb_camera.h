@@ -1,5 +1,4 @@
-#ifndef SENSRB_CAMERA_H
-#define SENSRB_CAMERA_H
+#pragma once
 #include "quaternion_camera.h"
 
 namespace GeoCal {
@@ -183,4 +182,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(SensrbCamera);
-#endif

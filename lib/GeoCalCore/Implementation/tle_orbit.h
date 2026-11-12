@@ -1,5 +1,4 @@
-#ifndef TLE_ORBIT_H
-#define TLE_ORBIT_H
+#pragma once
 #include "orbit.h"
 
 namespace GeoCal {
@@ -22,7 +21,6 @@ public:
   explicit TleOrbit(const std::string& Tle) : tle_(Tle), elem_filled_in(false)
   {
   }
-  ~TleOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
@@ -63,4 +61,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(TleOrbit);
-#endif

@@ -1,5 +1,4 @@
-#ifndef QUICK_MOSAIC_PROJECTED_H
-#define QUICK_MOSAIC_PROJECTED_H
+#pragma once
 #include "calc_raster.h"
 
 namespace GeoCal {
@@ -27,7 +26,6 @@ public:
               const std::vector<boost::shared_ptr<RasterImage>>& Img_list,
               int Number_tile_line = -1, int Number_tile_sample = -1,
               double Fill_value = 0.0);
-  ~QuickMosaic() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying image list
@@ -50,4 +48,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(QuickMosaic);
-#endif

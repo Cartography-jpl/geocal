@@ -1,5 +1,4 @@
-#ifndef CAMERA_RADIAL_DISTORTION_H
-#define CAMERA_RADIAL_DISTORTION_H
+#pragma once
 #include "quaternion_camera.h"
 
 namespace GeoCal {
@@ -109,4 +108,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(CameraRadialDistortion);
-#endif

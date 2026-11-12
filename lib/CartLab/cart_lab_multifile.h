@@ -1,5 +1,4 @@
-#ifndef CART_LAB_MULTI_FILE_H
-#define CART_LAB_MULTI_FILE_H
+#pragma once
 #include "raster_multifile.h"
 #include "location_to_file.h"
 #include "ostream_pad.h"
@@ -40,7 +39,6 @@ namespace GeoCal {
 *******************************************************************/
 class CartLabMultifile : public RasterMultifile {
 public:
-  ~CartLabMultifile() override = default;
   //-----------------------------------------------------------------------
   /// Database base directory
   //-----------------------------------------------------------------------
@@ -123,7 +121,6 @@ private:
 
 class GdalCartLabMultifile : public CartLabMultifile {
 public:
-  ~GdalCartLabMultifile() override = default;
 protected:
   GdalCartLabMultifile()
     : file_spacing_number_line(-1), file_spacing_number_sample(-1)
@@ -186,7 +183,6 @@ private:
 *******************************************************************/
 class VicarCartLabMultifile : public CartLabMultifile {
 public:
-  ~VicarCartLabMultifile() override = default;
 protected:
   VicarCartLabMultifile()
     : file_spacing_number_line(-1), file_spacing_number_sample(-1)
@@ -257,7 +253,6 @@ public:
     if(first_file == "")
       first_file = fname;
   }
-  ~VicarCartLabMultifileSetup() override = default;
 private:
   VicarCartLabMultifileSetup() = default;
   GEOCAL_SERIALIZABLE();
@@ -270,4 +265,3 @@ GEOCAL_CLASS_VERSION(GdalCartLabMultifile, 1);
 GEOCAL_EXPORT_KEY(VicarCartLabMultifile);
 GEOCAL_CLASS_VERSION(VicarCartLabMultifile, 1);
 GEOCAL_EXPORT_KEY(VicarCartLabMultifileSetup);
-#endif

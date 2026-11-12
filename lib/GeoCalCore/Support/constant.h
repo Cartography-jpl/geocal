@@ -1,5 +1,4 @@
-#ifndef CONSTANT_H
-#define CONSTANT_H
+#pragma once
 
 /****************************************************************/ /**
   Contains useful constants.
@@ -45,5 +44,3 @@ const double rad_to_arcsecond = (180.0 * 60 * 60) / pi;
 const double speed_of_light = 299792458;
 
 }
-
-#endif

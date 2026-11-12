@@ -1,5 +1,4 @@
-#ifndef GALILEO_CAMERA_H
-#define GALILEO_CAMERA_H
+#pragma once
 #include "quaternion_camera.h"
 
 namespace GeoCal {
@@ -15,7 +14,6 @@ namespace GeoCal {
 class GalileoCamera : public QuaternionCamera {
 public:
   GalileoCamera();
-  ~GalileoCamera() override = default;
   void dcs_to_focal_plane(int Band, const boost::math::quaternion<double>& Dcs,
                           double& Xfp, double& Yfp) const override;
   void dcs_to_focal_plane(
@@ -36,4 +34,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(GalileoCamera);
-#endif

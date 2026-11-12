@@ -1,5 +1,4 @@
-#ifndef ECI_TOD_BURL_H
-#define ECI_TOD_BURL_H
+#pragma once
 #include "eci.h"
 
 namespace GeoCal {
@@ -40,12 +39,6 @@ public:
   //-----------------------------------------------------------------------
 
   explicit EciTodBurl(const boost::array<double, 3>& Pos) { position = Pos; }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~EciTodBurl() override = default;
   boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
   void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override;
   void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const override;
@@ -83,4 +76,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(EciTodBurl);
-#endif

@@ -1,5 +1,4 @@
-#ifndef GEOCAL_GSL_ROOT_H
-#define GEOCAL_GSL_ROOT_H
+#pragma once
 #include "functor.h"
 #include "dfunctor_with_derivative.h"
 #include "vfunctor_with_derivative.h"
@@ -27,4 +26,3 @@ std::vector<AutoDerivative<double>> root_list(const DFunctorWithDerivative& F,
                                               double Root_minimum_spacing,
                                               double Eps = 1e-8);
 }
-#endif

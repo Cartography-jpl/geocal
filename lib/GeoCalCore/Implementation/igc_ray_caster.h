@@ -1,5 +1,4 @@
-#ifndef IGC_RAY_CASTER_H
-#define IGC_RAY_CASTER_H
+#pragma once
 #include "ray_caster.h"
 #include "image_ground_connection.h"
 #include <boost/utility.hpp>
@@ -89,7 +88,6 @@ public:
                         double Resolution = 100, double Max_height = 10e3,
                         int Start_sample = 0, int Number_sample = -1,
                         bool Include_path_distance = false);
-  ~IgcRayCaster() override = default;
   int start_position() const override { return start_position_; }
   int number_position() const override { return npos_; }
   bool last_position() const override
@@ -192,4 +190,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(IgcRayCaster);
-#endif

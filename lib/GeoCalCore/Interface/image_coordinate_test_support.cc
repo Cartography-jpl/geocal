@@ -13,7 +13,6 @@ namespace GeoCal {
 class FakeClass : public GeoCal::GenericObject {
 public:
   FakeClass(int I1, int I2) : i1(I1), i2(I2) {}
-  ~FakeClass() override = default;
   int i1{}, i2{};
 private:
   FakeClass() = default;

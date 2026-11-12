@@ -12656,13 +12656,7 @@ static PyMethodDef SwigMethods[] = {
 		"Camera number. This is 1 - 13.  \n"
 		"\n"
 		""},
-	 { "delete_ArgusOrbitData", _wrap_delete_ArgusOrbitData, METH_O, "\n"
-		"delete_ArgusOrbitData(ArgusOrbitData self)\n"
-		"\n"
-		"GeoCal::ArgusOrbitData::~ArgusOrbitData\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ArgusOrbitData", _wrap_delete_ArgusOrbitData, METH_O, "delete_ArgusOrbitData(ArgusOrbitData self)"},
 	 { "ArgusOrbitData_swigregister", ArgusOrbitData_swigregister, METH_O, NULL},
 	 { "ArgusOrbitData_swiginit", ArgusOrbitData_swiginit, METH_VARARGS, NULL},
 	 { "new_ArgusOrbit", _wrap_new_ArgusOrbit, METH_O, "\n"
@@ -12869,13 +12863,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Camera number. This is 1 - 13.  \n"
 		"\n"
 		""},
-	 { "delete_ArgusOrbitData", _wrap_delete_ArgusOrbitData, METH_O, "\n"
-		"delete_ArgusOrbitData(ArgusOrbitData self)\n"
-		"\n"
-		"GeoCal::ArgusOrbitData::~ArgusOrbitData\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ArgusOrbitData", _wrap_delete_ArgusOrbitData, METH_O, "delete_ArgusOrbitData(ArgusOrbitData self)"},
 	 { "ArgusOrbitData_swigregister", ArgusOrbitData_swigregister, METH_O, NULL},
 	 { "ArgusOrbitData_swiginit", ArgusOrbitData_swiginit, METH_VARARGS, NULL},
 	 { "new_ArgusOrbit", _wrap_new_ArgusOrbit, METH_O, "\n"

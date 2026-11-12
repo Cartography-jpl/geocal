@@ -8172,11 +8172,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "GeometricModel___str__", _wrap_GeometricModel___str__, METH_O, "GeometricModel___str__(GeometricModel self) -> std::string"},
-	 { "delete_GeometricModel", _wrap_delete_GeometricModel, METH_O, "\n"
-		"delete_GeometricModel(GeometricModel self)\n"
-		"\n"
-		"GeoCal::GeometricModel::~GeometricModel\n"
-		""},
+	 { "delete_GeometricModel", _wrap_delete_GeometricModel, METH_O, "delete_GeometricModel(GeometricModel self)"},
 	 { "GeometricModel_swigregister", GeometricModel_swigregister, METH_O, NULL},
 	 { "new_GeometricTiePoints", _wrap_new_GeometricTiePoints, METH_NOARGS, "\n"
 		"new_GeometricTiePoints() -> GeometricTiePoints\n"
@@ -8239,11 +8235,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "GeometricTiePoints___str__", _wrap_GeometricTiePoints___str__, METH_O, "GeometricTiePoints___str__(GeometricTiePoints self) -> std::string"},
-	 { "delete_GeometricTiePoints", _wrap_delete_GeometricTiePoints, METH_O, "\n"
-		"delete_GeometricTiePoints(GeometricTiePoints self)\n"
-		"\n"
-		"GeoCal::GeometricTiePoints::~GeometricTiePoints\n"
-		""},
+	 { "delete_GeometricTiePoints", _wrap_delete_GeometricTiePoints, METH_O, "delete_GeometricTiePoints(GeometricTiePoints self)"},
 	 { "GeometricTiePoints_swigregister", GeometricTiePoints_swigregister, METH_O, NULL},
 	 { "GeometricTiePoints_swiginit", GeometricTiePoints_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8301,11 +8293,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "GeometricModel___str__", _wrap_GeometricModel___str__, METH_O, "__str__(GeometricModel self) -> std::string"},
-	 { "delete_GeometricModel", _wrap_delete_GeometricModel, METH_O, "\n"
-		"delete_GeometricModel(GeometricModel self)\n"
-		"\n"
-		"GeoCal::GeometricModel::~GeometricModel\n"
-		""},
+	 { "delete_GeometricModel", _wrap_delete_GeometricModel, METH_O, "delete_GeometricModel(GeometricModel self)"},
 	 { "GeometricModel_swigregister", GeometricModel_swigregister, METH_O, NULL},
 	 { "new_GeometricTiePoints", _wrap_new_GeometricTiePoints, METH_NOARGS, "\n"
 		"new_GeometricTiePoints() -> GeometricTiePoints\n"
@@ -8368,11 +8356,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "GeometricTiePoints___str__", _wrap_GeometricTiePoints___str__, METH_O, "__str__(GeometricTiePoints self) -> std::string"},
-	 { "delete_GeometricTiePoints", _wrap_delete_GeometricTiePoints, METH_O, "\n"
-		"delete_GeometricTiePoints(GeometricTiePoints self)\n"
-		"\n"
-		"GeoCal::GeometricTiePoints::~GeometricTiePoints\n"
-		""},
+	 { "delete_GeometricTiePoints", _wrap_delete_GeometricTiePoints, METH_O, "delete_GeometricTiePoints(GeometricTiePoints self)"},
 	 { "GeometricTiePoints_swigregister", GeometricTiePoints_swigregister, METH_O, NULL},
 	 { "GeometricTiePoints_swiginit", GeometricTiePoints_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef DEM_TILED_FILE_H
-#define DEM_TILED_FILE_H
+#pragma once
 #include "dem_map_info.h"
 #include "tiled_file.h"
 
@@ -34,12 +33,6 @@ public:
   {
     initialize(F, D, M, Outside_dem_is_error, Scale, No_data_value);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~DemTiledFile() override = default;
 
   double elevation(int Y_index, int X_index) const override;
   unsigned int number_tile() const { return data_->number_tile(); }
@@ -95,4 +88,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(DemTiledFile);
-#endif

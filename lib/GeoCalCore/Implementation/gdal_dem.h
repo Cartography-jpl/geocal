@@ -1,5 +1,4 @@
-#ifndef GDAL_DEM_H
-#define GDAL_DEM_H
+#pragma once
 #include "dem_tiled_file.h"
 #include "did_datum.h"
 #include "geocal_gdal.h"
@@ -28,12 +27,6 @@ public:
                    int Band_id = 1, bool Outside_dem_is_error = false,
                    int Number_tile = 4, int Tile_number_line = -1,
                    int Tile_number_sample = -1);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GdalDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Print to stream.
@@ -88,4 +81,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(GdalDem);
-#endif

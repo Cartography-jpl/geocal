@@ -33,7 +33,6 @@ using namespace SWIG_MAPPER_NAMESPACE;
 
 class FilteringOstream : public std::ostream {
 public:
-  ~FilteringOstream() override = default;
 protected:
   //-----------------------------------------------------------------------
   /// Constructor. This sets up the stream buffer, but nothing is placed
@@ -65,7 +64,6 @@ protected:
 
 class FilteringIstream : public std::istream {
 public:
-  ~FilteringIstream() override = default;
 protected:
   //-----------------------------------------------------------------------
   /// Constructor. This opens the given file and sets up the stream
@@ -159,7 +157,6 @@ public:
       sb.push(boost::iostreams::gzip_compressor());
     sb.push(CheckedSink(f, err));
   }
-  ~OstreamCompress() override = default;
 
   //-----------------------------------------------------------------------
   /// Write the rest of the data and close the file. Throws if any write
@@ -221,7 +218,6 @@ public:
       sb.push(boost::iostreams::gzip_decompressor());
     sb.push(f);
   }
-  ~IstreamCompress() override = default;
 };
 
 //-----------------------------------------------------------------------

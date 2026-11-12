@@ -8033,11 +8033,7 @@ static PyMethodDef SwigMethods[] = {
 		"min_number_tie_point_to_fit().  \n"
 		"\n"
 		""},
-	 { "delete_QuadraticGeometricModel", _wrap_delete_QuadraticGeometricModel, METH_O, "\n"
-		"delete_QuadraticGeometricModel(QuadraticGeometricModel self)\n"
-		"\n"
-		"GeoCal::QuadraticGeometricModel::~QuadraticGeometricModel\n"
-		""},
+	 { "delete_QuadraticGeometricModel", _wrap_delete_QuadraticGeometricModel, METH_O, "delete_QuadraticGeometricModel(QuadraticGeometricModel self)"},
 	 { "QuadraticGeometricModel_swigregister", QuadraticGeometricModel_swigregister, METH_O, NULL},
 	 { "QuadraticGeometricModel_swiginit", QuadraticGeometricModel_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8148,11 +8144,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"min_number_tie_point_to_fit().  \n"
 		"\n"
 		""},
-	 { "delete_QuadraticGeometricModel", _wrap_delete_QuadraticGeometricModel, METH_O, "\n"
-		"delete_QuadraticGeometricModel(QuadraticGeometricModel self)\n"
-		"\n"
-		"GeoCal::QuadraticGeometricModel::~QuadraticGeometricModel\n"
-		""},
+	 { "delete_QuadraticGeometricModel", _wrap_delete_QuadraticGeometricModel, METH_O, "delete_QuadraticGeometricModel(QuadraticGeometricModel self)"},
 	 { "QuadraticGeometricModel_swigregister", QuadraticGeometricModel_swigregister, METH_O, NULL},
 	 { "QuadraticGeometricModel_swiginit", QuadraticGeometricModel_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

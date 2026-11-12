@@ -8393,11 +8393,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_CopernicusDemData", _wrap_delete_CopernicusDemData, METH_O, "\n"
-		"delete_CopernicusDemData(CopernicusDemData self)\n"
-		"\n"
-		"GeoCal::CopernicusDemData::~CopernicusDemData\n"
-		""},
+	 { "delete_CopernicusDemData", _wrap_delete_CopernicusDemData, METH_O, "delete_CopernicusDemData(CopernicusDemData self)"},
 	 { "CopernicusDemData_swigregister", CopernicusDemData_swigregister, METH_O, NULL},
 	 { "CopernicusDemData_swiginit", CopernicusDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_CopernicusLwmData", _wrap_new_CopernicusLwmData, METH_VARARGS, "\n"
@@ -8420,11 +8416,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_CopernicusLwmData", _wrap_delete_CopernicusLwmData, METH_O, "\n"
-		"delete_CopernicusLwmData(CopernicusLwmData self)\n"
-		"\n"
-		"GeoCal::CopernicusLwmData::~CopernicusLwmData\n"
-		""},
+	 { "delete_CopernicusLwmData", _wrap_delete_CopernicusLwmData, METH_O, "delete_CopernicusLwmData(CopernicusLwmData self)"},
 	 { "CopernicusLwmData_swigregister", CopernicusLwmData_swigregister, METH_O, NULL},
 	 { "CopernicusLwmData_swiginit", CopernicusLwmData_swiginit, METH_VARARGS, NULL},
 	 { "new_CopernicusDem", _wrap_new_CopernicusDem, METH_VARARGS, "\n"
@@ -8452,11 +8444,7 @@ static PyMethodDef SwigMethods[] = {
 		"Directory base that we read Copernicus data from.  \n"
 		"\n"
 		""},
-	 { "delete_CopernicusDem", _wrap_delete_CopernicusDem, METH_O, "\n"
-		"delete_CopernicusDem(CopernicusDem self)\n"
-		"\n"
-		"GeoCal::CopernicusDem::~CopernicusDem\n"
-		""},
+	 { "delete_CopernicusDem", _wrap_delete_CopernicusDem, METH_O, "delete_CopernicusDem(CopernicusDem self)"},
 	 { "CopernicusDem_swigregister", CopernicusDem_swigregister, METH_O, NULL},
 	 { "CopernicusDem_swiginit", CopernicusDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8506,11 +8494,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_CopernicusDemData", _wrap_delete_CopernicusDemData, METH_O, "\n"
-		"delete_CopernicusDemData(CopernicusDemData self)\n"
-		"\n"
-		"GeoCal::CopernicusDemData::~CopernicusDemData\n"
-		""},
+	 { "delete_CopernicusDemData", _wrap_delete_CopernicusDemData, METH_O, "delete_CopernicusDemData(CopernicusDemData self)"},
 	 { "CopernicusDemData_swigregister", CopernicusDemData_swigregister, METH_O, NULL},
 	 { "CopernicusDemData_swiginit", CopernicusDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_CopernicusLwmData", _wrap_new_CopernicusLwmData, METH_VARARGS, "\n"
@@ -8533,11 +8517,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_CopernicusLwmData", _wrap_delete_CopernicusLwmData, METH_O, "\n"
-		"delete_CopernicusLwmData(CopernicusLwmData self)\n"
-		"\n"
-		"GeoCal::CopernicusLwmData::~CopernicusLwmData\n"
-		""},
+	 { "delete_CopernicusLwmData", _wrap_delete_CopernicusLwmData, METH_O, "delete_CopernicusLwmData(CopernicusLwmData self)"},
 	 { "CopernicusLwmData_swigregister", CopernicusLwmData_swigregister, METH_O, NULL},
 	 { "CopernicusLwmData_swiginit", CopernicusLwmData_swiginit, METH_VARARGS, NULL},
 	 { "new_CopernicusDem", _wrap_new_CopernicusDem, METH_VARARGS, "\n"
@@ -8565,11 +8545,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Directory base that we read Copernicus data from.  \n"
 		"\n"
 		""},
-	 { "delete_CopernicusDem", _wrap_delete_CopernicusDem, METH_O, "\n"
-		"delete_CopernicusDem(CopernicusDem self)\n"
-		"\n"
-		"GeoCal::CopernicusDem::~CopernicusDem\n"
-		""},
+	 { "delete_CopernicusDem", _wrap_delete_CopernicusDem, METH_O, "delete_CopernicusDem(CopernicusDem self)"},
 	 { "CopernicusDem_swigregister", CopernicusDem_swigregister, METH_O, NULL},
 	 { "CopernicusDem_swiginit", CopernicusDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

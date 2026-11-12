@@ -8175,11 +8175,7 @@ static PyMethodDef SwigMethods[] = {
 		"CalcRaster(MapInfo Mi, int Number_tile=4)\n"
 		"CalcRaster(RasterImage Img, int Number_tile=4)\n"
 		""},
-	 { "delete_CalcRaster", _wrap_delete_CalcRaster, METH_O, "\n"
-		"delete_CalcRaster(CalcRaster self)\n"
-		"\n"
-		"GeoCal::CalcRaster::~CalcRaster\n"
-		""},
+	 { "delete_CalcRaster", _wrap_delete_CalcRaster, METH_O, "delete_CalcRaster(CalcRaster self)"},
 	 { "disown_CalcRaster", _wrap_disown_CalcRaster, METH_O, NULL},
 	 { "CalcRaster_swigregister", CalcRaster_swigregister, METH_O, NULL},
 	 { "CalcRaster_swiginit", CalcRaster_swiginit, METH_VARARGS, NULL},
@@ -8220,11 +8216,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"CalcRaster(MapInfo Mi, int Number_tile=4)\n"
 		"CalcRaster(RasterImage Img, int Number_tile=4)\n"
 		""},
-	 { "delete_CalcRaster", _wrap_delete_CalcRaster, METH_O, "\n"
-		"delete_CalcRaster(CalcRaster self)\n"
-		"\n"
-		"GeoCal::CalcRaster::~CalcRaster\n"
-		""},
+	 { "delete_CalcRaster", _wrap_delete_CalcRaster, METH_O, "delete_CalcRaster(CalcRaster self)"},
 	 { "disown_CalcRaster", _wrap_disown_CalcRaster, METH_O, NULL},
 	 { "CalcRaster_swigregister", CalcRaster_swigregister, METH_O, NULL},
 	 { "CalcRaster_swiginit", CalcRaster_swiginit, METH_VARARGS, NULL},

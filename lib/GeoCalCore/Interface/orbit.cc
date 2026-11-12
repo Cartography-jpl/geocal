@@ -288,7 +288,6 @@ public:
     if(wt_ < 0)
       wt_ += 2 * Constant::pi;
   }
-  ~KeplerEquation() override = default;
   double operator()(const double& psi) const override
   {
     return wt_.value() - (psi - e_.value() * sin(psi));

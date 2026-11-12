@@ -6911,13 +6911,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::DemTiledFile::reset_number_swap\n"
 		""},
-	 { "delete_DemTiledFile", _wrap_delete_DemTiledFile, METH_O, "\n"
-		"delete_DemTiledFile(DemTiledFile self)\n"
-		"\n"
-		"GeoCal::DemTiledFile::~DemTiledFile\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_DemTiledFile", _wrap_delete_DemTiledFile, METH_O, "delete_DemTiledFile(DemTiledFile self)"},
 	 { "DemTiledFile_swigregister", DemTiledFile_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -6971,13 +6965,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::DemTiledFile::reset_number_swap\n"
 		""},
-	 { "delete_DemTiledFile", _wrap_delete_DemTiledFile, METH_O, "\n"
-		"delete_DemTiledFile(DemTiledFile self)\n"
-		"\n"
-		"GeoCal::DemTiledFile::~DemTiledFile\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_DemTiledFile", _wrap_delete_DemTiledFile, METH_O, "delete_DemTiledFile(DemTiledFile self)"},
 	 { "DemTiledFile_swigregister", DemTiledFile_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

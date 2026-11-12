@@ -1,5 +1,4 @@
-#ifndef MEMORY_RASTER_IMAGE_FLOAT_H
-#define MEMORY_RASTER_IMAGE_FLOAT_H
+#pragma once
 #include "raster_image_variable.h"
 #include <blitz/array.h>
 #include <vector>
@@ -32,8 +31,6 @@ public:
     : RasterImageVariable(Mi), data_(number_line(), number_sample())
   {
   }
-
-  ~MemoryRasterImageFloat() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying data.
@@ -84,4 +81,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(MemoryRasterImageFloat);
-#endif

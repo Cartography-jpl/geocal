@@ -32,7 +32,6 @@ public:
       cloud_threshold(Cloud_threshold), shadow_threshold(Shadow_threshold)
   {
   }
-  ~WorldView2CloudMaskHelper() override = default;
   void calc(int Lstart, int Sstart) const override
   {
     Array<double, 2> b1(

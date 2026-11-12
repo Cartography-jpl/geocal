@@ -6934,11 +6934,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "Refraction___str__", _wrap_Refraction___str__, METH_O, "Refraction___str__(Refraction self) -> std::string"},
-	 { "delete_Refraction", _wrap_delete_Refraction, METH_O, "\n"
-		"delete_Refraction(Refraction self)\n"
-		"\n"
-		"GeoCal::Refraction::~Refraction\n"
-		""},
+	 { "delete_Refraction", _wrap_delete_Refraction, METH_O, "delete_Refraction(Refraction self)"},
 	 { "Refraction_swigregister", Refraction_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -6984,11 +6980,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "Refraction___str__", _wrap_Refraction___str__, METH_O, "__str__(Refraction self) -> std::string"},
-	 { "delete_Refraction", _wrap_delete_Refraction, METH_O, "\n"
-		"delete_Refraction(Refraction self)\n"
-		"\n"
-		"GeoCal::Refraction::~Refraction\n"
-		""},
+	 { "delete_Refraction", _wrap_delete_Refraction, METH_O, "delete_Refraction(Refraction self)"},
 	 { "Refraction_swigregister", Refraction_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

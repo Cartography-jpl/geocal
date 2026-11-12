@@ -6999,11 +6999,7 @@ static PyMethodDef SwigMethods[] = {
 		"Correction in local up direction.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitPiecewiseCorrection", _wrap_delete_OrbitPiecewiseCorrection, METH_O, "\n"
-		"delete_OrbitPiecewiseCorrection(OrbitPiecewiseCorrection self)\n"
-		"\n"
-		"GeoCal::OrbitPiecewiseCorrection::~OrbitPiecewiseCorrection\n"
-		""},
+	 { "delete_OrbitPiecewiseCorrection", _wrap_delete_OrbitPiecewiseCorrection, METH_O, "delete_OrbitPiecewiseCorrection(OrbitPiecewiseCorrection self)"},
 	 { "OrbitPiecewiseCorrection_swigregister", OrbitPiecewiseCorrection_swigregister, METH_O, NULL},
 	 { "OrbitPiecewiseCorrection_swiginit", OrbitPiecewiseCorrection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7059,11 +7055,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Correction in local up direction.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitPiecewiseCorrection", _wrap_delete_OrbitPiecewiseCorrection, METH_O, "\n"
-		"delete_OrbitPiecewiseCorrection(OrbitPiecewiseCorrection self)\n"
-		"\n"
-		"GeoCal::OrbitPiecewiseCorrection::~OrbitPiecewiseCorrection\n"
-		""},
+	 { "delete_OrbitPiecewiseCorrection", _wrap_delete_OrbitPiecewiseCorrection, METH_O, "delete_OrbitPiecewiseCorrection(OrbitPiecewiseCorrection self)"},
 	 { "OrbitPiecewiseCorrection_swigregister", OrbitPiecewiseCorrection_swigregister, METH_O, NULL},
 	 { "OrbitPiecewiseCorrection_swiginit", OrbitPiecewiseCorrection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

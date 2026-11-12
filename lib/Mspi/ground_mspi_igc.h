@@ -1,5 +1,4 @@
-#ifndef GROUND_MSPI_IGC_H
-#define GROUND_MSPI_IGC_H
+#pragma once
 #include "ipi_image_ground_connection.h"
 // Definition of IpiImageGroundConnection
 #include "quaternion_camera.h" // Definition of QuaternionCamera.
@@ -22,7 +21,6 @@ public:
                 double Start_elevation_angle, double Rotation_rate,
                 const std::vector<Time>& Time_tag,
                 const boost::shared_ptr<QuaternionCamera>& Cam, int Band);
-  ~GroundMspiIgc() override = default;
   DcsLookVector solar_look(int Line_number) const;
   DcsLookVector normal_look(int Line_number) const;
   DcsLookVector pixel_look(int Sample_number) const;
@@ -53,4 +51,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(GroundMspiIgc);
-#endif

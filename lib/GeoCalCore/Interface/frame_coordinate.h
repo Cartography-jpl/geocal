@@ -1,5 +1,4 @@
-#ifndef FRAME_COORDINATE_H
-#define FRAME_COORDINATE_H
+#pragma once
 #include "printable.h"
 #include "auto_derivative.h"
 
@@ -83,4 +82,3 @@ public:
 
 GEOCAL_EXPORT_KEY(FrameCoordinate);
 GEOCAL_EXPORT_KEY(FrameCoordinateWithDerivative);
-#endif

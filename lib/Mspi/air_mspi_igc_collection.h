@@ -1,5 +1,4 @@
-#ifndef AIRMSPI_IGC_COLLECTION_H
-#define AIRMSPI_IGC_COLLECTION_H
+#pragma once
 #include "igc_collection.h"
 #include "air_mspi_igc.h"
 #include "air_mspi_file.h"
@@ -35,7 +34,6 @@ public:
                        const std::string& Swath_to_use = "660-I",
                        int Dem_resolution = 10,
                        const std::string& Base_directory = ".");
-  ~AirMspiIgcCollection() override = default;
   void replace_view_config(const std::string& Master_config_file,
                            const std::string& L1b1_table);
   void print(std::ostream& Os) const override;
@@ -282,5 +280,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(AirMspiIgcCollection);
-
-#endif

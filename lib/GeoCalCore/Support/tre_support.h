@@ -1,5 +1,4 @@
-#ifndef TRE_SUPPORT_H
-#define TRE_SUPPORT_H
+#pragma once
 #include "geocal_exception.h"
 #include <boost/format.hpp>
 #include <boost/lexical_cast.hpp>
@@ -171,4 +170,3 @@ inline std::string write_optional(boost::format F, const boost::optional<T>& V,
   return res;
 }
 }
-#endif

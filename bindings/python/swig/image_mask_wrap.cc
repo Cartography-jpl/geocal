@@ -10984,13 +10984,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "ImageMask___str__", _wrap_ImageMask___str__, METH_O, "ImageMask___str__(ImageMask self) -> std::string"},
-	 { "delete_ImageMask", _wrap_delete_ImageMask, METH_O, "\n"
-		"delete_ImageMask(ImageMask self)\n"
-		"\n"
-		"GeoCal::ImageMask::~ImageMask\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageMask", _wrap_delete_ImageMask, METH_O, "delete_ImageMask(ImageMask self)"},
 	 { "ImageMask_swigregister", ImageMask_swigregister, METH_O, NULL},
 	 { "OffsetImageMask__v_original_image_mask", _wrap_OffsetImageMask__v_original_image_mask, METH_O, "\n"
 		"OffsetImageMask__v_original_image_mask(OffsetImageMask self) -> boost::shared_ptr< GeoCal::ImageMask >\n"
@@ -11013,13 +11007,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return line offset.  \n"
 		"\n"
 		""},
-	 { "delete_OffsetImageMask", _wrap_delete_OffsetImageMask, METH_O, "\n"
-		"delete_OffsetImageMask(OffsetImageMask self)\n"
-		"\n"
-		"GeoCal::OffsetImageMask::~OffsetImageMask\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OffsetImageMask", _wrap_delete_OffsetImageMask, METH_O, "delete_OffsetImageMask(OffsetImageMask self)"},
 	 { "OffsetImageMask_swigregister", OffsetImageMask_swigregister, METH_O, NULL},
 	 { "new_CombinedImageMask", _wrap_new_CombinedImageMask, METH_VARARGS, "\n"
 		"CombinedImageMask()\n"
@@ -11032,11 +11020,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "CombinedImageMask_mask_list_set", _wrap_CombinedImageMask_mask_list_set, METH_VARARGS, "CombinedImageMask_mask_list_set(CombinedImageMask self, Vector_ImageMask mask_list)"},
 	 { "CombinedImageMask_mask_list_get", _wrap_CombinedImageMask_mask_list_get, METH_O, "CombinedImageMask_mask_list_get(CombinedImageMask self) -> Vector_ImageMask"},
-	 { "delete_CombinedImageMask", _wrap_delete_CombinedImageMask, METH_O, "\n"
-		"delete_CombinedImageMask(CombinedImageMask self)\n"
-		"\n"
-		"GeoCal::CombinedImageMask::~CombinedImageMask\n"
-		""},
+	 { "delete_CombinedImageMask", _wrap_delete_CombinedImageMask, METH_O, "delete_CombinedImageMask(CombinedImageMask self)"},
 	 { "CombinedImageMask_swigregister", CombinedImageMask_swigregister, METH_O, NULL},
 	 { "CombinedImageMask_swiginit", CombinedImageMask_swiginit, METH_VARARGS, NULL},
 	 { "Vector_ImageMask_iterator", _wrap_Vector_ImageMask_iterator, METH_O, "Vector_ImageMask_iterator(Vector_ImageMask self) -> SwigPyIterator"},
@@ -11154,13 +11138,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "ImageMask___str__", _wrap_ImageMask___str__, METH_O, "__str__(ImageMask self) -> std::string"},
-	 { "delete_ImageMask", _wrap_delete_ImageMask, METH_O, "\n"
-		"delete_ImageMask(ImageMask self)\n"
-		"\n"
-		"GeoCal::ImageMask::~ImageMask\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageMask", _wrap_delete_ImageMask, METH_O, "delete_ImageMask(ImageMask self)"},
 	 { "ImageMask_swigregister", ImageMask_swigregister, METH_O, NULL},
 	 { "OffsetImageMask__v_original_image_mask", _wrap_OffsetImageMask__v_original_image_mask, METH_O, "\n"
 		"_v_original_image_mask(OffsetImageMask self) -> boost::shared_ptr< GeoCal::ImageMask >\n"
@@ -11183,13 +11161,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return line offset.  \n"
 		"\n"
 		""},
-	 { "delete_OffsetImageMask", _wrap_delete_OffsetImageMask, METH_O, "\n"
-		"delete_OffsetImageMask(OffsetImageMask self)\n"
-		"\n"
-		"GeoCal::OffsetImageMask::~OffsetImageMask\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OffsetImageMask", _wrap_delete_OffsetImageMask, METH_O, "delete_OffsetImageMask(OffsetImageMask self)"},
 	 { "OffsetImageMask_swigregister", OffsetImageMask_swigregister, METH_O, NULL},
 	 { "new_CombinedImageMask", _wrap_new_CombinedImageMask, METH_VARARGS, "\n"
 		"CombinedImageMask()\n"
@@ -11202,11 +11174,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "CombinedImageMask_mask_list_set", _wrap_CombinedImageMask_mask_list_set, METH_VARARGS, "CombinedImageMask_mask_list_set(CombinedImageMask self, Vector_ImageMask mask_list)"},
 	 { "CombinedImageMask_mask_list_get", _wrap_CombinedImageMask_mask_list_get, METH_O, "CombinedImageMask_mask_list_get(CombinedImageMask self) -> Vector_ImageMask"},
-	 { "delete_CombinedImageMask", _wrap_delete_CombinedImageMask, METH_O, "\n"
-		"delete_CombinedImageMask(CombinedImageMask self)\n"
-		"\n"
-		"GeoCal::CombinedImageMask::~CombinedImageMask\n"
-		""},
+	 { "delete_CombinedImageMask", _wrap_delete_CombinedImageMask, METH_O, "delete_CombinedImageMask(CombinedImageMask self)"},
 	 { "CombinedImageMask_swigregister", CombinedImageMask_swigregister, METH_O, NULL},
 	 { "CombinedImageMask_swiginit", CombinedImageMask_swiginit, METH_VARARGS, NULL},
 	 { "Vector_ImageMask_iterator", _wrap_Vector_ImageMask_iterator, METH_O, "iterator(Vector_ImageMask self) -> SwigPyIterator"},

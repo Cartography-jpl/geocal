@@ -1,5 +1,4 @@
-#ifndef COVARIANCE_H
-#define COVARIANCE_H
+#pragma once
 #include "printable.h"
 
 namespace GeoCal {
@@ -79,4 +78,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(Covariance);
-#endif

@@ -1,5 +1,4 @@
-#ifndef ARRAY_AD_H
-#define ARRAY_AD_H
+#pragma once
 #include "auto_derivative.h"
 #include "geocal_exception.h"
 
@@ -411,4 +410,3 @@ GEOCAL_EXPORT_KEY(ArrayAd_1d);
 GEOCAL_EXPORT_KEY(ArrayAd_2d);
 GEOCAL_EXPORT_KEY(ArrayAd_3d);
 GEOCAL_EXPORT_KEY(ArrayAd_4d);
-#endif

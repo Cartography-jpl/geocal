@@ -1,5 +1,4 @@
-#ifndef TIME_TABLE_H
-#define TIME_TABLE_H
+#pragma once
 #include "printable.h"
 #include "geocal_time.h"
 #include "frame_coordinate.h"
@@ -25,7 +24,6 @@ public:
   //-----------------------------------------------------------------------
 
   TimeTable() = default;
-  ~TimeTable() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert from Time and FrameCoordinate to ImageCoordinate.
@@ -113,7 +111,6 @@ class ConstantSpacingTimeTable : public TimeTable {
 public:
   ConstantSpacingTimeTable(Time Time_min_line, Time Time_max_line,
                            double Time_space = 40.8e-3);
-  ~ConstantSpacingTimeTable() override = default;
   ImageCoordinate image_coordinate(Time T,
                                    const FrameCoordinate& F) const override;
   ImageCoordinateWithDerivative image_coordinate_with_derivative(
@@ -184,7 +181,6 @@ class ConstantSpacingFrameletTimeTable : public TimeTable {
 public:
   ConstantSpacingFrameletTimeTable(Time Time_min_line, Time Time_max_line,
                                    int Framelet_size, double Time_space);
-  ~ConstantSpacingFrameletTimeTable() override = default;
   ImageCoordinate image_coordinate(Time T,
                                    const FrameCoordinate& F) const override;
   ImageCoordinateWithDerivative image_coordinate_with_derivative(
@@ -258,7 +254,6 @@ class MeasuredTimeTable : public TimeTable {
 public:
   explicit MeasuredTimeTable(const std::vector<Time>& Time_list,
                              int Min_line = 0);
-  ~MeasuredTimeTable() override = default;
   ImageCoordinate image_coordinate(Time T,
                                    const FrameCoordinate& F) const override;
   ImageCoordinateWithDerivative image_coordinate_with_derivative(
@@ -327,4 +322,3 @@ GEOCAL_EXPORT_KEY(TimeTable);
 GEOCAL_EXPORT_KEY(ConstantSpacingTimeTable);
 GEOCAL_EXPORT_KEY(ConstantSpacingFrameletTimeTable);
 GEOCAL_EXPORT_KEY(MeasuredTimeTable);
-#endif

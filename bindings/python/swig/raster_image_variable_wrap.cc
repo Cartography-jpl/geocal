@@ -6874,11 +6874,7 @@ static PyMethodDef SwigMethods[] = {
 		"for this.  \n"
 		"\n"
 		""},
-	 { "delete_RasterImageVariable", _wrap_delete_RasterImageVariable, METH_O, "\n"
-		"delete_RasterImageVariable(RasterImageVariable self)\n"
-		"\n"
-		"GeoCal::RasterImageVariable::~RasterImageVariable\n"
-		""},
+	 { "delete_RasterImageVariable", _wrap_delete_RasterImageVariable, METH_O, "delete_RasterImageVariable(RasterImageVariable self)"},
 	 { "RasterImageVariable_swigregister", RasterImageVariable_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -6940,11 +6936,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"for this.  \n"
 		"\n"
 		""},
-	 { "delete_RasterImageVariable", _wrap_delete_RasterImageVariable, METH_O, "\n"
-		"delete_RasterImageVariable(RasterImageVariable self)\n"
-		"\n"
-		"GeoCal::RasterImageVariable::~RasterImageVariable\n"
-		""},
+	 { "delete_RasterImageVariable", _wrap_delete_RasterImageVariable, METH_O, "delete_RasterImageVariable(RasterImageVariable self)"},
 	 { "RasterImageVariable_swigregister", RasterImageVariable_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

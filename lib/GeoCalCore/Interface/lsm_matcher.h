@@ -1,5 +1,4 @@
-#ifndef LSM_MATCHER_H
-#define LSM_MATCHER_H
+#pragma once
 #include "image_matcher.h"
 #include <boost/utility.hpp>
 
@@ -65,14 +64,10 @@ public:
                       double Rad_uncertainty_factor = 2.0,
                       double Precision_min_geo_goal = 0.15,
                       double Precision_min_rad_goal = 1);
-  LsmMatcher(const LsmMatcher& M);
-  LsmMatcher& operator=(const LsmMatcher&) = delete;
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
 
   ~LsmMatcher() override = default;
+  LsmMatcher(const LsmMatcher& M);
+  LsmMatcher& operator=(const LsmMatcher&) = delete;
   void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                   const RasterImage& New, const ImageMask& New_mask,
                   const ImageCoordinate& Ref_loc,
@@ -189,5 +184,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(LsmMatcher);
-
-#endif

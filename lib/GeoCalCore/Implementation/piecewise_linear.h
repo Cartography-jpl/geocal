@@ -1,5 +1,4 @@
-#ifndef PIECEWISE_LINEAR_H
-#define PIECEWISE_LINEAR_H
+#pragma once
 #include "with_parameter.h"
 #include "geocal_time.h"
 #include <blitz/array.h>
@@ -15,6 +14,8 @@ public:
   PiecewiseLinear(const blitz::Array<Time, 1>& X, const ArrayAd<double, 1>& Y,
                   const blitz::Array<int, 1>& T);
   PiecewiseLinear(const std::vector<Time>& X, const blitz::Array<int, 1>& T);
+
+  ~PiecewiseLinear() override = default;
   PiecewiseLinear(const PiecewiseLinear& P)
     : x_(P.x_.copy()), y_(P.y_.copy()), t_(P.t_.copy()), pm_(P.pm_.copy()),
       parameter_size_(P.parameter_size_)
@@ -22,7 +23,6 @@ public:
   }
   PiecewiseLinear() = default;
   PiecewiseLinear& operator=(const PiecewiseLinear&) = delete;
-  ~PiecewiseLinear() override = default;
   double value(const Time& x) const;
   AutoDerivative<double>
   value_with_derivative(const TimeWithDerivative& X) const;
@@ -44,4 +44,3 @@ private:
 
 GEOCAL_EXPORT_KEY(PiecewiseLinear);
 GEOCAL_CLASS_VERSION(PiecewiseLinear, 1);
-#endif

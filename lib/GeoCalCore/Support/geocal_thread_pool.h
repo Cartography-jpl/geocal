@@ -1,5 +1,4 @@
-#ifndef GEOCAL_THREAD_POOL_H
-#define GEOCAL_THREAD_POOL_H
+#pragma once
 #include "printable.h"
 #include <boost/asio/thread_pool.hpp>
 #include <boost/asio/post.hpp>
@@ -39,7 +38,6 @@ namespace GeoCal {
 
 class ThreadPool : public Printable<ThreadPool> {
 public:
-  ~ThreadPool() override = default;
   inline static const int default_number_thread = 10;
   static ThreadPool& thread_pool();
 
@@ -168,4 +166,3 @@ template<class F> void parallel_row_blocks(int Number_row, int Number_task, F f)
   tpool.wait_tasks_finish();
 }
 }
-#endif

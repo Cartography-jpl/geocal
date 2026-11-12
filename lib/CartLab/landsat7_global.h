@@ -1,5 +1,4 @@
-#ifndef LANDSAT7_GLOBAL
-#define LANDSAT7_GLOBAL
+#pragma once
 #include "cart_lab_multifile.h"
 namespace GeoCal {
 /****************************************************************/ /**
@@ -33,7 +32,6 @@ class Landsat7Global : public VicarCartLabMultifile {
 public:
   enum Band { BAND1, BAND2, BAND3, BAND4, BAND5, BAND61, BAND62, BAND7, BAND8 };
   Landsat7Global(const std::string& Dir, Band B);
-  ~Landsat7Global() override = default;
   void print(std::ostream& Os) const override;
   Band band() const { return band_; }
 protected:
@@ -45,4 +43,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(Landsat7Global);
-#endif

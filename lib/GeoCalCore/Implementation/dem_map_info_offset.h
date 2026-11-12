@@ -1,5 +1,4 @@
-#ifndef DEM_MAP_INFO_OFFSET_H
-#define DEM_MAP_INFO_OFFSET_H
+#pragma once
 #include "dem_map_info.h"
 
 namespace GeoCal {
@@ -73,4 +72,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(DemMapInfoOffset)
-#endif

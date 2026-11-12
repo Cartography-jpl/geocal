@@ -7102,11 +7102,7 @@ static PyMethodDef SwigMethods[] = {
 		"Underlying image matcher.  \n"
 		"\n"
 		""},
-	 { "delete_PyramidImageMatcher", _wrap_delete_PyramidImageMatcher, METH_O, "\n"
-		"delete_PyramidImageMatcher(PyramidImageMatcher self)\n"
-		"\n"
-		"GeoCal::PyramidImageMatcher::~PyramidImageMatcher\n"
-		""},
+	 { "delete_PyramidImageMatcher", _wrap_delete_PyramidImageMatcher, METH_O, "delete_PyramidImageMatcher(PyramidImageMatcher self)"},
 	 { "PyramidImageMatcher_swigregister", PyramidImageMatcher_swigregister, METH_O, NULL},
 	 { "PyramidImageMatcher_swiginit", PyramidImageMatcher_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7168,11 +7164,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Underlying image matcher.  \n"
 		"\n"
 		""},
-	 { "delete_PyramidImageMatcher", _wrap_delete_PyramidImageMatcher, METH_O, "\n"
-		"delete_PyramidImageMatcher(PyramidImageMatcher self)\n"
-		"\n"
-		"GeoCal::PyramidImageMatcher::~PyramidImageMatcher\n"
-		""},
+	 { "delete_PyramidImageMatcher", _wrap_delete_PyramidImageMatcher, METH_O, "delete_PyramidImageMatcher(PyramidImageMatcher self)"},
 	 { "PyramidImageMatcher_swigregister", PyramidImageMatcher_swigregister, METH_O, NULL},
 	 { "PyramidImageMatcher_swiginit", PyramidImageMatcher_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef CAMERA_RATIONAL_POLYNOMIAL_H
-#define CAMERA_RATIONAL_POLYNOMIAL_H
+#pragma once
 #include "quaternion_camera.h"
 
 namespace GeoCal {
@@ -34,7 +33,6 @@ public:
       kappa_(Kappa.copy()), kappa_inverse_(Kappa_inverse)
   {
   }
-  ~CameraRationalPolyomial() override = default;
   void print(std::ostream& Os) const override;
   void dcs_to_focal_plane(int Band, const boost::math::quaternion<double>& Dcs,
                           double& Xfp, double& Yfp) const override;
@@ -76,4 +74,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(CameraRationalPolyomial);
-#endif

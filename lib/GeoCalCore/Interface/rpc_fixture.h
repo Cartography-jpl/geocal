@@ -1,5 +1,4 @@
-#ifndef RPC_FIXTURE_H
-#define RPC_FIXTURE_H
+#pragma once
 #include "unit_test_support.h"
 #include "geocal_rpc.h"
 #include "geodetic.h"
@@ -97,11 +96,9 @@ public:
     rpc.sample_denominator = t4;
     gp = Geodetic(35.8750924856, 44.8388258608, 1017);
   }
-  ~RpcFixture() override = default;
   /// Reasonable RPC
   Rpc rpc;
   /// Point in the area covered by the RPC
   Geodetic gp;
 };
 }
-#endif

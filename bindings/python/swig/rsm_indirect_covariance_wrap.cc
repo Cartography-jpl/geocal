@@ -7720,11 +7720,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "RsmIndirectCovariance___str__", _wrap_RsmIndirectCovariance___str__, METH_O, "RsmIndirectCovariance___str__(RsmIndirectCovariance self) -> std::string"},
-	 { "delete_RsmIndirectCovariance", _wrap_delete_RsmIndirectCovariance, METH_O, "\n"
-		"delete_RsmIndirectCovariance(RsmIndirectCovariance self)\n"
-		"\n"
-		"GeoCal::RsmIndirectCovariance::~RsmIndirectCovariance\n"
-		""},
+	 { "delete_RsmIndirectCovariance", _wrap_delete_RsmIndirectCovariance, METH_O, "delete_RsmIndirectCovariance(RsmIndirectCovariance self)"},
 	 { "disown_RsmIndirectCovariance", _wrap_disown_RsmIndirectCovariance, METH_O, NULL},
 	 { "RsmIndirectCovariance_swigregister", RsmIndirectCovariance_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7803,11 +7799,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "RsmIndirectCovariance___str__", _wrap_RsmIndirectCovariance___str__, METH_O, "__str__(RsmIndirectCovariance self) -> std::string"},
-	 { "delete_RsmIndirectCovariance", _wrap_delete_RsmIndirectCovariance, METH_O, "\n"
-		"delete_RsmIndirectCovariance(RsmIndirectCovariance self)\n"
-		"\n"
-		"GeoCal::RsmIndirectCovariance::~RsmIndirectCovariance\n"
-		""},
+	 { "delete_RsmIndirectCovariance", _wrap_delete_RsmIndirectCovariance, METH_O, "delete_RsmIndirectCovariance(RsmIndirectCovariance self)"},
 	 { "disown_RsmIndirectCovariance", _wrap_disown_RsmIndirectCovariance, METH_O, NULL},
 	 { "RsmIndirectCovariance_swigregister", RsmIndirectCovariance_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }

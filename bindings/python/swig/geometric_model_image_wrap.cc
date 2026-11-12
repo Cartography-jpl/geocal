@@ -7356,11 +7356,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::GeometricModelImage::fill_value\n"
 		""},
-	 { "delete_GeometricModelImage", _wrap_delete_GeometricModelImage, METH_O, "\n"
-		"delete_GeometricModelImage(GeometricModelImage self)\n"
-		"\n"
-		"GeoCal::GeometricModelImage::~GeometricModelImage\n"
-		""},
+	 { "delete_GeometricModelImage", _wrap_delete_GeometricModelImage, METH_O, "delete_GeometricModelImage(GeometricModelImage self)"},
 	 { "GeometricModelImage_swigregister", GeometricModelImage_swigregister, METH_O, NULL},
 	 { "GeometricModelImage_swiginit", GeometricModelImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7422,11 +7418,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::GeometricModelImage::fill_value\n"
 		""},
-	 { "delete_GeometricModelImage", _wrap_delete_GeometricModelImage, METH_O, "\n"
-		"delete_GeometricModelImage(GeometricModelImage self)\n"
-		"\n"
-		"GeoCal::GeometricModelImage::~GeometricModelImage\n"
-		""},
+	 { "delete_GeometricModelImage", _wrap_delete_GeometricModelImage, METH_O, "delete_GeometricModelImage(GeometricModelImage self)"},
 	 { "GeometricModelImage_swigregister", GeometricModelImage_swigregister, METH_O, NULL},
 	 { "GeometricModelImage_swiginit", GeometricModelImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

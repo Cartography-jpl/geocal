@@ -7259,11 +7259,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return the revolution number at the epoch.  \n"
 		"\n"
 		""},
-	 { "delete_TleOrbit", _wrap_delete_TleOrbit, METH_O, "\n"
-		"delete_TleOrbit(TleOrbit self)\n"
-		"\n"
-		"GeoCal::TleOrbit::~TleOrbit\n"
-		""},
+	 { "delete_TleOrbit", _wrap_delete_TleOrbit, METH_O, "delete_TleOrbit(TleOrbit self)"},
 	 { "TleOrbit_swigregister", TleOrbit_swigregister, METH_O, NULL},
 	 { "TleOrbit_swiginit", TleOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7327,11 +7323,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return the revolution number at the epoch.  \n"
 		"\n"
 		""},
-	 { "delete_TleOrbit", _wrap_delete_TleOrbit, METH_O, "\n"
-		"delete_TleOrbit(TleOrbit self)\n"
-		"\n"
-		"GeoCal::TleOrbit::~TleOrbit\n"
-		""},
+	 { "delete_TleOrbit", _wrap_delete_TleOrbit, METH_O, "delete_TleOrbit(TleOrbit self)"},
 	 { "TleOrbit_swigregister", TleOrbit_swigregister, METH_O, NULL},
 	 { "TleOrbit_swiginit", TleOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

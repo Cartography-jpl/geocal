@@ -7023,11 +7023,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::MagnifyReplicate::magfactor\n"
 		""},
-	 { "delete_MagnifyReplicate", _wrap_delete_MagnifyReplicate, METH_O, "\n"
-		"delete_MagnifyReplicate(MagnifyReplicate self)\n"
-		"\n"
-		"GeoCal::MagnifyReplicate::~MagnifyReplicate\n"
-		""},
+	 { "delete_MagnifyReplicate", _wrap_delete_MagnifyReplicate, METH_O, "delete_MagnifyReplicate(MagnifyReplicate self)"},
 	 { "MagnifyReplicate_swigregister", MagnifyReplicate_swigregister, METH_O, NULL},
 	 { "MagnifyReplicate_swiginit", MagnifyReplicate_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7074,11 +7070,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::MagnifyReplicate::magfactor\n"
 		""},
-	 { "delete_MagnifyReplicate", _wrap_delete_MagnifyReplicate, METH_O, "\n"
-		"delete_MagnifyReplicate(MagnifyReplicate self)\n"
-		"\n"
-		"GeoCal::MagnifyReplicate::~MagnifyReplicate\n"
-		""},
+	 { "delete_MagnifyReplicate", _wrap_delete_MagnifyReplicate, METH_O, "delete_MagnifyReplicate(MagnifyReplicate self)"},
 	 { "MagnifyReplicate_swigregister", MagnifyReplicate_swigregister, METH_O, NULL},
 	 { "MagnifyReplicate_swiginit", MagnifyReplicate_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -7520,13 +7520,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "RayCaster___str__", _wrap_RayCaster___str__, METH_O, "RayCaster___str__(RayCaster self) -> std::string"},
-	 { "delete_RayCaster", _wrap_delete_RayCaster, METH_O, "\n"
-		"delete_RayCaster(RayCaster self)\n"
-		"\n"
-		"GeoCal::RayCaster::~RayCaster\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RayCaster", _wrap_delete_RayCaster, METH_O, "delete_RayCaster(RayCaster self)"},
 	 { "RayCaster_swigregister", RayCaster_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -7629,13 +7623,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "RayCaster___str__", _wrap_RayCaster___str__, METH_O, "__str__(RayCaster self) -> std::string"},
-	 { "delete_RayCaster", _wrap_delete_RayCaster, METH_O, "\n"
-		"delete_RayCaster(RayCaster self)\n"
-		"\n"
-		"GeoCal::RayCaster::~RayCaster\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RayCaster", _wrap_delete_RayCaster, METH_O, "delete_RayCaster(RayCaster self)"},
 	 { "RayCaster_swigregister", RayCaster_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

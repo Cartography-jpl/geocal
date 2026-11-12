@@ -11496,11 +11496,7 @@ static PyMethodDef SwigMethods[] = {
 		"SwigPyIterator___sub__(SwigPyIterator self, SwigPyIterator x) -> ptrdiff_t\n"
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
-	 { "delete_IgcCollection", _wrap_delete_IgcCollection, METH_O, "\n"
-		"delete_IgcCollection(IgcCollection self)\n"
-		"\n"
-		"GeoCal::IgcCollection::~IgcCollection\n"
-		""},
+	 { "delete_IgcCollection", _wrap_delete_IgcCollection, METH_O, "delete_IgcCollection(IgcCollection self)"},
 	 { "IgcCollection__v_number_image", _wrap_IgcCollection__v_number_image, METH_O, "\n"
 		"IgcCollection__v_number_image(IgcCollection self) -> int\n"
 		"\n"
@@ -11683,11 +11679,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"__sub__(SwigPyIterator self, SwigPyIterator x) -> ptrdiff_t\n"
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
-	 { "delete_IgcCollection", _wrap_delete_IgcCollection, METH_O, "\n"
-		"delete_IgcCollection(IgcCollection self)\n"
-		"\n"
-		"GeoCal::IgcCollection::~IgcCollection\n"
-		""},
+	 { "delete_IgcCollection", _wrap_delete_IgcCollection, METH_O, "delete_IgcCollection(IgcCollection self)"},
 	 { "IgcCollection__v_number_image", _wrap_IgcCollection__v_number_image, METH_O, "\n"
 		"_v_number_image(IgcCollection self) -> int\n"
 		"\n"

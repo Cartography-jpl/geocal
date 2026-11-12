@@ -1,5 +1,4 @@
-#ifndef SPICE_KERNEL_LIST_H
-#define SPICE_KERNEL_LIST_H
+#pragma once
 #include "printable.h"
 #include <vector>
 
@@ -31,7 +30,6 @@ public:
       load_kernel();
   }
   SpiceKernelList() : loaded_(false) {}
-  ~SpiceKernelList() override = default;
   const std::vector<std::string>& kernel_list() const { return kernel_list_; }
   void load_kernel(bool Download_from_isis_web_if_needed = true) const;
   void kernel_list(const std::vector<std::string>& Klist)
@@ -47,4 +45,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(SpiceKernelList);
-#endif

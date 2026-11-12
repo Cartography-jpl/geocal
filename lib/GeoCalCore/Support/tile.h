@@ -1,5 +1,4 @@
-#ifndef TILE_H
-#define TILE_H
+#pragma once
 #include "boost/multi_array.hpp"
 
 namespace GeoCal {
@@ -104,4 +103,3 @@ public:
   Tile() = default;
 };
 }
-#endif

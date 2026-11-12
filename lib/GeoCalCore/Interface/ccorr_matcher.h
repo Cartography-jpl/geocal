@@ -1,5 +1,4 @@
-#ifndef CCORR_MATCHER_H
-#define CCORR_MATCHER_H
+#pragma once
 #include "image_matcher.h"
 
 namespace GeoCal {
@@ -24,12 +23,6 @@ public:
   explicit CcorrMatcher(int Target_nline = 37, int Target_nsamp = 37,
                         int Template_nline = 9, int Template_nsamp = 9,
                         double Min_ccorr = 0.3, double Min_variance = 0);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~CcorrMatcher() override = default;
   void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                   const RasterImage& New, const ImageMask& New_mask,
                   const ImageCoordinate& Ref_loc,
@@ -87,4 +80,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(CcorrMatcher);
-#endif

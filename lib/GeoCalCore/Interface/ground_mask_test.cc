@@ -9,7 +9,6 @@ BOOST_FIXTURE_TEST_SUITE(ground_mask, GlobalFixture)
 class EmptyMask : public GroundMask {
 public:
   EmptyMask() = default;
-  ~EmptyMask() override = default;
   bool mask([[maybe_unused]] const GroundCoordinate& Gc) const override
   {
     return false;
@@ -25,7 +24,6 @@ public:
 class AlwaysMask : public GroundMask {
 public:
   AlwaysMask() = default;
-  ~AlwaysMask() override = default;
   bool mask([[maybe_unused]] const GroundCoordinate& Gc) const override
   {
     return true;

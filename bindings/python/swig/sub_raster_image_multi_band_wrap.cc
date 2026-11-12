@@ -6993,11 +6993,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::SubRasterImageMultiBand::full_raster_image_multi_band\n"
 		""},
-	 { "delete_SubRasterImageMultiBand", _wrap_delete_SubRasterImageMultiBand, METH_O, "\n"
-		"delete_SubRasterImageMultiBand(SubRasterImageMultiBand self)\n"
-		"\n"
-		"GeoCal::SubRasterImageMultiBand::~SubRasterImageMultiBand\n"
-		""},
+	 { "delete_SubRasterImageMultiBand", _wrap_delete_SubRasterImageMultiBand, METH_O, "delete_SubRasterImageMultiBand(SubRasterImageMultiBand self)"},
 	 { "SubRasterImageMultiBand_swigregister", SubRasterImageMultiBand_swigregister, METH_O, NULL},
 	 { "SubRasterImageMultiBand_swiginit", SubRasterImageMultiBand_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7047,11 +7043,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::SubRasterImageMultiBand::full_raster_image_multi_band\n"
 		""},
-	 { "delete_SubRasterImageMultiBand", _wrap_delete_SubRasterImageMultiBand, METH_O, "\n"
-		"delete_SubRasterImageMultiBand(SubRasterImageMultiBand self)\n"
-		"\n"
-		"GeoCal::SubRasterImageMultiBand::~SubRasterImageMultiBand\n"
-		""},
+	 { "delete_SubRasterImageMultiBand", _wrap_delete_SubRasterImageMultiBand, METH_O, "delete_SubRasterImageMultiBand(SubRasterImageMultiBand self)"},
 	 { "SubRasterImageMultiBand_swigregister", SubRasterImageMultiBand_swigregister, METH_O, NULL},
 	 { "SubRasterImageMultiBand_swiginit", SubRasterImageMultiBand_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

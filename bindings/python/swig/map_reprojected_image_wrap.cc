@@ -7095,13 +7095,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::MapReprojectedImage::raw_image_ptr\n"
 		""},
-	 { "delete_MapReprojectedImage", _wrap_delete_MapReprojectedImage, METH_O, "\n"
-		"delete_MapReprojectedImage(MapReprojectedImage self)\n"
-		"\n"
-		"GeoCal::MapReprojectedImage::~MapReprojectedImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MapReprojectedImage", _wrap_delete_MapReprojectedImage, METH_O, "delete_MapReprojectedImage(MapReprojectedImage self)"},
 	 { "MapReprojectedImage_swigregister", MapReprojectedImage_swigregister, METH_O, NULL},
 	 { "MapReprojectedImage_swiginit", MapReprojectedImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7147,13 +7141,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::MapReprojectedImage::raw_image_ptr\n"
 		""},
-	 { "delete_MapReprojectedImage", _wrap_delete_MapReprojectedImage, METH_O, "\n"
-		"delete_MapReprojectedImage(MapReprojectedImage self)\n"
-		"\n"
-		"GeoCal::MapReprojectedImage::~MapReprojectedImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MapReprojectedImage", _wrap_delete_MapReprojectedImage, METH_O, "delete_MapReprojectedImage(MapReprojectedImage self)"},
 	 { "MapReprojectedImage_swigregister", MapReprojectedImage_swigregister, METH_O, NULL},
 	 { "MapReprojectedImage_swiginit", MapReprojectedImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

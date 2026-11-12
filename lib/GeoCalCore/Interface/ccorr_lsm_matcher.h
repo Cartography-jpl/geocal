@@ -1,5 +1,4 @@
-#ifndef CCORR_LSM_MATCHER_H
-#define CCORR_LSM_MATCHER_H
+#pragma once
 #include "ccorr_matcher.h"
 #include "lsm_matcher.h"
 #include <boost/shared_ptr.hpp>
@@ -53,12 +52,6 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~CcorrLsmMatcher() override = default;
-
-  //-----------------------------------------------------------------------
   /// ImageMatcher used.
   //-----------------------------------------------------------------------
 
@@ -105,4 +98,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(CcorrLsmMatcher);
-#endif

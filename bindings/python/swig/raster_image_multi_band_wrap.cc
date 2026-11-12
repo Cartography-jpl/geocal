@@ -8006,11 +8006,7 @@ static PyMethodDef SwigMethods[] = {
 		"does.  \n"
 		"\n"
 		""},
-	 { "delete_RasterImageMultiBand", _wrap_delete_RasterImageMultiBand, METH_O, "\n"
-		"delete_RasterImageMultiBand(RasterImageMultiBand self)\n"
-		"\n"
-		"GeoCal::RasterImageMultiBand::~RasterImageMultiBand\n"
-		""},
+	 { "delete_RasterImageMultiBand", _wrap_delete_RasterImageMultiBand, METH_O, "delete_RasterImageMultiBand(RasterImageMultiBand self)"},
 	 { "RasterImageMultiBand_swigregister", RasterImageMultiBand_swigregister, METH_O, NULL},
 	 { "copy_raster", _wrap_copy_raster, METH_VARARGS, "\n"
 		"copy_raster(RasterImage Img_in, RasterImage Img_out, bool Diagnostic=False, int Tile_nline=-1, int Tile_nsamp=-1)\n"
@@ -8105,11 +8101,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"does.  \n"
 		"\n"
 		""},
-	 { "delete_RasterImageMultiBand", _wrap_delete_RasterImageMultiBand, METH_O, "\n"
-		"delete_RasterImageMultiBand(RasterImageMultiBand self)\n"
-		"\n"
-		"GeoCal::RasterImageMultiBand::~RasterImageMultiBand\n"
-		""},
+	 { "delete_RasterImageMultiBand", _wrap_delete_RasterImageMultiBand, METH_O, "delete_RasterImageMultiBand(RasterImageMultiBand self)"},
 	 { "RasterImageMultiBand_swigregister", RasterImageMultiBand_swigregister, METH_O, NULL},
 	 { "copy_raster", _wrap_copy_raster, METH_VARARGS, "\n"
 		"copy_raster(RasterImage Img_in, RasterImage Img_out, bool Diagnostic=False, int Tile_nline=-1, int Tile_nsamp=-1)\n"

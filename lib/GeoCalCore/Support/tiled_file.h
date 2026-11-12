@@ -1,5 +1,4 @@
-#ifndef TILED_FILE_H
-#define TILED_FILE_H
+#pragma once
 #include "tile.h"
 #include "map_info.h"
 #include "geocal_exception.h"
@@ -121,12 +120,6 @@ public:
   //-----------------------------------------------------------------------
 
   using index = boost::multi_array_types::index;
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~TiledFileBase() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of times we have swapped a tile since reset_number_swap called.
@@ -319,12 +312,6 @@ public:
   {
     initialize(File_size, Tile_size, Number_tile);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~TiledFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Flush data to disk.
@@ -817,4 +804,3 @@ using TiledFile_float_2 = TiledFile<float, 2>;
 GEOCAL_EXPORT_KEY(TiledFileBase<2>);
 GEOCAL_EXPORT_KEY(TiledFile_int_2);
 GEOCAL_EXPORT_KEY(TiledFile_float_2);
-#endif

@@ -1,5 +1,4 @@
-#ifndef ORBIT_OFFSET_CORRECTION_H
-#define ORBIT_OFFSET_CORRECTION_H
+#pragma once
 #include "orbit_correction.h"
 #include <map>
 
@@ -45,7 +44,6 @@ public:
       bool Use_local_north_coordinate = false, bool Fit_position_x = true,
       bool Fit_position_y = true, bool Fit_position_z = true,
       bool Fit_yaw = true, bool Fit_pitch = true, bool Fit_roll = true);
-  ~OrbitOffsetCorrection() override = default;
 
   //-----------------------------------------------------------------------
   /// If true, then calling for times outside of the time points we have
@@ -191,4 +189,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(OrbitOffsetCorrection);
-#endif

@@ -8999,13 +8999,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::AirMspiOrbit::orbit_data\n"
 		""},
-	 { "delete_AirMspiOrbit", _wrap_delete_AirMspiOrbit, METH_O, "\n"
-		"delete_AirMspiOrbit(AirMspiOrbit self)\n"
-		"\n"
-		"GeoCal::AirMspiOrbit::~AirMspiOrbit\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_AirMspiOrbit", _wrap_delete_AirMspiOrbit, METH_O, "delete_AirMspiOrbit(AirMspiOrbit self)"},
 	 { "AirMspiOrbit_swigregister", AirMspiOrbit_swigregister, METH_O, NULL},
 	 { "AirMspiOrbit_swiginit", AirMspiOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9150,13 +9144,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::AirMspiOrbit::orbit_data\n"
 		""},
-	 { "delete_AirMspiOrbit", _wrap_delete_AirMspiOrbit, METH_O, "\n"
-		"delete_AirMspiOrbit(AirMspiOrbit self)\n"
-		"\n"
-		"GeoCal::AirMspiOrbit::~AirMspiOrbit\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_AirMspiOrbit", _wrap_delete_AirMspiOrbit, METH_O, "delete_AirMspiOrbit(AirMspiOrbit self)"},
 	 { "AirMspiOrbit_swigregister", AirMspiOrbit_swigregister, METH_O, NULL},
 	 { "AirMspiOrbit_swiginit", AirMspiOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

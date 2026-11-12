@@ -1,5 +1,4 @@
-#ifndef GEOCAL_EXCEPTION_H
-#define GEOCAL_EXCEPTION_H
+#pragma once
 
 #include "printable.h"
 #include <cmath>
@@ -538,4 +537,3 @@ gsl_check(int Status,
 }
 }
 /*@}*/
-#endif

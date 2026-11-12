@@ -1,5 +1,4 @@
-#ifndef SPICE_ORBIT_H
-#define SPICE_ORBIT_H
+#pragma once
 #include "orbit.h"
 #include "ecr.h"
 
@@ -19,7 +18,6 @@ public:
   enum { ISS_ID = 25544 };
   explicit SpiceOrbit(int Satellite_id, const std::string& Kernel_name = "",
                       int Body_id = Ecr::EARTH_NAIF_CODE);
-  ~SpiceOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
@@ -49,4 +47,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(SpiceOrbit);
-#endif

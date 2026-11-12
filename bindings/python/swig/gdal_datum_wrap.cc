@@ -7379,13 +7379,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::GdalDatum::map_file\n"
 		""},
-	 { "delete_GdalDatum", _wrap_delete_GdalDatum, METH_O, "\n"
-		"delete_GdalDatum(GdalDatum self)\n"
-		"\n"
-		"GeoCal::GdalDatum::~GdalDatum\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GdalDatum", _wrap_delete_GdalDatum, METH_O, "delete_GdalDatum(GdalDatum self)"},
 	 { "GdalDatum_swigregister", GdalDatum_swigregister, METH_O, NULL},
 	 { "GdalDatum_swiginit", GdalDatum_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7428,13 +7422,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::GdalDatum::map_file\n"
 		""},
-	 { "delete_GdalDatum", _wrap_delete_GdalDatum, METH_O, "\n"
-		"delete_GdalDatum(GdalDatum self)\n"
-		"\n"
-		"GeoCal::GdalDatum::~GdalDatum\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GdalDatum", _wrap_delete_GdalDatum, METH_O, "delete_GdalDatum(GdalDatum self)"},
 	 { "GdalDatum_swigregister", GdalDatum_swigregister, METH_O, NULL},
 	 { "GdalDatum_swiginit", GdalDatum_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef PAN_SHARPEN_H
-#define PAN_SHARPEN_H
+#pragma once
 #include "calc_raster_multi_band.h"
 #include "statistic.h"
 
@@ -25,7 +24,6 @@ public:
   PanSharpen(const boost::shared_ptr<RasterImage>& Pan,
              const boost::shared_ptr<RasterImageMultiBand>& Mul,
              bool Force_rpc = false, bool Log_progress = true);
-  ~PanSharpen() override = default;
 
   // To help with debugging, these are the pieces that make up the pan
   // sharpen calculation. These pieces are subset to cover the same
@@ -51,4 +49,3 @@ private:
   double mu1() const { return psq_stat.mean(); }
 };
 }
-#endif

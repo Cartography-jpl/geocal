@@ -7013,11 +7013,7 @@ static PyMethodDef SwigMethods[] = {
 		"Matcher we are using.  \n"
 		"\n"
 		""},
-	 { "delete_IgcImageToImageMatch", _wrap_delete_IgcImageToImageMatch, METH_O, "\n"
-		"delete_IgcImageToImageMatch(IgcImageToImageMatch self)\n"
-		"\n"
-		"GeoCal::IgcImageToImageMatch::~IgcImageToImageMatch\n"
-		""},
+	 { "delete_IgcImageToImageMatch", _wrap_delete_IgcImageToImageMatch, METH_O, "delete_IgcImageToImageMatch(IgcImageToImageMatch self)"},
 	 { "IgcImageToImageMatch_swigregister", IgcImageToImageMatch_swigregister, METH_O, NULL},
 	 { "IgcImageToImageMatch_swiginit", IgcImageToImageMatch_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7073,11 +7069,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Matcher we are using.  \n"
 		"\n"
 		""},
-	 { "delete_IgcImageToImageMatch", _wrap_delete_IgcImageToImageMatch, METH_O, "\n"
-		"delete_IgcImageToImageMatch(IgcImageToImageMatch self)\n"
-		"\n"
-		"GeoCal::IgcImageToImageMatch::~IgcImageToImageMatch\n"
-		""},
+	 { "delete_IgcImageToImageMatch", _wrap_delete_IgcImageToImageMatch, METH_O, "delete_IgcImageToImageMatch(IgcImageToImageMatch self)"},
 	 { "IgcImageToImageMatch_swigregister", IgcImageToImageMatch_swigregister, METH_O, NULL},
 	 { "IgcImageToImageMatch_swiginit", IgcImageToImageMatch_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef RSM_INDIRECT_COVARIANCE_B_H
-#define RSM_INDIRECT_COVARIANCE_B_H
+#pragma once
 #include "rsm_indirect_covariance.h"
 #include "rsm_adjustable_parameter_b.h"
 
@@ -18,6 +17,8 @@ public:
   RsmBSubgroup(const blitz::Array<double, 2> Cov,
                int Time_correlation_domain_flag, double A, double alpha,
                double beta, double T);
+
+  ~RsmBSubgroup() override = default;
   RsmBSubgroup(const RsmBSubgroup& V)
     : cov_(V.covariance().copy()),
       time_correlation_(V.time_correlation().copy()),
@@ -25,7 +26,6 @@ public:
   {
   }
   RsmBSubgroup() = default;
-  ~RsmBSubgroup() override = default;
   int number_parameter() const { return cov_.rows(); }
   bool is_csm_correlation() const { return time_correlation_.cols() == 4; }
   const blitz::Array<double, 2>& covariance() const { return cov_; }
@@ -67,6 +67,8 @@ public:
                           double Row_alpha, double Row_beta, double Row_T,
                           double Col_A, double Col_alpha, double Col_beta,
                           double Col_T);
+
+  ~RsmBUnmodeledCovariance() override = default;
   RsmBUnmodeledCovariance(const RsmBUnmodeledCovariance& V)
     : cov_(V.covariance().copy()),
       row_time_correlation_(V.row_time_correlation().copy()),
@@ -74,7 +76,6 @@ public:
   {
   }
   RsmBUnmodeledCovariance() : cov_(2, 2) {}
-  ~RsmBUnmodeledCovariance() override = default;
   bool is_csm_correlation() const { return row_time_correlation_.cols() == 4; }
   const blitz::Array<double, 2>& covariance() const { return cov_; }
   const blitz::Array<double, 2>& row_time_correlation() const
@@ -121,9 +122,10 @@ public:
   RsmIndirectCovarianceB(const ImageGroundConnection& Igc, double H_min,
                          double H_max, const RsmId& Rsm_id,
                          const std::string& Triangulation_id = "");
+
+  ~RsmIndirectCovarianceB() override = default;
   RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V);
   RsmIndirectCovarianceB& operator=(const RsmIndirectCovarianceB&) = delete;
-  ~RsmIndirectCovarianceB() override = default;
 
   std::string tre_string() const;
   static boost::shared_ptr<RsmIndirectCovarianceB>
@@ -187,4 +189,3 @@ private:
 GEOCAL_EXPORT_KEY(RsmBSubgroup);
 GEOCAL_EXPORT_KEY(RsmBUnmodeledCovariance);
 GEOCAL_EXPORT_KEY(RsmIndirectCovarianceB);
-#endif

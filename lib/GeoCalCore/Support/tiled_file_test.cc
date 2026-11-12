@@ -19,7 +19,6 @@ public:
     : TiledFile<int, 3>(File_size, Tile_size, Number_tile), data(File_size)
   {
   }
-  ~TestClass() override = default;
   void read_tile(const boost::array<index, 3>& Min_index,
                  const boost::array<index, 3>& Max_index,
                  int* Res) const override
@@ -113,7 +112,6 @@ public:
       for(index j = 0; j < File_size[1]; ++j)
         data[i][j] = 100 * i + j;
   }
-  ~TestClass2() override = default;
   void clear() const { clear_tile(); }
   void read_tile(const arr2& Min_index, const arr2& Max_index,
                  int* Res) const override

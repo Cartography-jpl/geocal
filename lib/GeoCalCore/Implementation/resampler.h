@@ -1,5 +1,4 @@
-#ifndef RESAMPLER_H
-#define RESAMPLER_H
+#pragma once
 #include "raster_image.h"
 #include "dem.h"
 #include <limits>
@@ -74,7 +73,6 @@ public:
       int Num_sub_pixel, int Boundary = 1,
       double Fill_value_threshold = std::numeric_limits<double>::lowest(),
       int Number_task = -1);
-  ~Resampler() override = default;
   void clear();
   bool empty_resample() const;
   bool empty_resample(const boost::shared_ptr<RasterImage>& Data,
@@ -222,4 +220,3 @@ private:
 
 GEOCAL_EXPORT_KEY(Resampler);
 GEOCAL_CLASS_VERSION(Resampler, 1);
-#endif

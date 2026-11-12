@@ -7850,11 +7850,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_Srtm90mData", _wrap_delete_Srtm90mData, METH_O, "\n"
-		"delete_Srtm90mData(Srtm90mData self)\n"
-		"\n"
-		"GeoCal::Srtm90mData::~Srtm90mData\n"
-		""},
+	 { "delete_Srtm90mData", _wrap_delete_Srtm90mData, METH_O, "delete_Srtm90mData(Srtm90mData self)"},
 	 { "Srtm90mData_swigregister", Srtm90mData_swigregister, METH_O, NULL},
 	 { "Srtm90mData_swiginit", Srtm90mData_swiginit, METH_VARARGS, NULL},
 	 { "new_Srtm90mDem", _wrap_new_Srtm90mDem, METH_VARARGS, "\n"
@@ -7893,11 +7889,7 @@ static PyMethodDef SwigMethods[] = {
 		"Set number of files we have read back to zero.  \n"
 		"\n"
 		""},
-	 { "delete_Srtm90mDem", _wrap_delete_Srtm90mDem, METH_O, "\n"
-		"delete_Srtm90mDem(Srtm90mDem self)\n"
-		"\n"
-		"GeoCal::Srtm90mDem::~Srtm90mDem\n"
-		""},
+	 { "delete_Srtm90mDem", _wrap_delete_Srtm90mDem, METH_O, "delete_Srtm90mDem(Srtm90mDem self)"},
 	 { "Srtm90mDem_swigregister", Srtm90mDem_swigregister, METH_O, NULL},
 	 { "Srtm90mDem_swiginit", Srtm90mDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7948,11 +7940,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_Srtm90mData", _wrap_delete_Srtm90mData, METH_O, "\n"
-		"delete_Srtm90mData(Srtm90mData self)\n"
-		"\n"
-		"GeoCal::Srtm90mData::~Srtm90mData\n"
-		""},
+	 { "delete_Srtm90mData", _wrap_delete_Srtm90mData, METH_O, "delete_Srtm90mData(Srtm90mData self)"},
 	 { "Srtm90mData_swigregister", Srtm90mData_swigregister, METH_O, NULL},
 	 { "Srtm90mData_swiginit", Srtm90mData_swiginit, METH_VARARGS, NULL},
 	 { "new_Srtm90mDem", _wrap_new_Srtm90mDem, METH_VARARGS, "\n"
@@ -7991,11 +7979,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Set number of files we have read back to zero.  \n"
 		"\n"
 		""},
-	 { "delete_Srtm90mDem", _wrap_delete_Srtm90mDem, METH_O, "\n"
-		"delete_Srtm90mDem(Srtm90mDem self)\n"
-		"\n"
-		"GeoCal::Srtm90mDem::~Srtm90mDem\n"
-		""},
+	 { "delete_Srtm90mDem", _wrap_delete_Srtm90mDem, METH_O, "delete_Srtm90mDem(Srtm90mDem self)"},
 	 { "Srtm90mDem_swigregister", Srtm90mDem_swigregister, METH_O, NULL},
 	 { "Srtm90mDem_swiginit", Srtm90mDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

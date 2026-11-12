@@ -30418,11 +30418,7 @@ static PyMethodDef SwigMethods[] = {
 		"underlying data is already in that format.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitData", _wrap_delete_OrbitData, METH_O, "\n"
-		"delete_OrbitData(OrbitData self)\n"
-		"\n"
-		"GeoCal::OrbitData::~OrbitData\n"
-		""},
+	 { "delete_OrbitData", _wrap_delete_OrbitData, METH_O, "delete_OrbitData(OrbitData self)"},
 	 { "OrbitData_swigregister", OrbitData_swigregister, METH_O, NULL},
 	 { "new_QuaternionOrbitData", _wrap_new_QuaternionOrbitData, METH_VARARGS, "\n"
 		"QuaternionOrbitData(QuaternionOrbitData Start, BoostArrayAutoDerivativeDouble_3 Pos_off, boost::math::quaternion< GeoCal::AutoDerivative< double > > const & Sc_to_sc_corr)\n"
@@ -30523,13 +30519,7 @@ static PyMethodDef SwigMethods[] = {
 		"The Orbit is valid for the given range of minimum to maximum time.  \n"
 		"\n"
 		""},
-	 { "delete_Orbit", _wrap_delete_Orbit, METH_O, "\n"
-		"delete_Orbit(Orbit self)\n"
-		"\n"
-		"GeoCal::Orbit::~Orbit\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Orbit", _wrap_delete_Orbit, METH_O, "delete_Orbit(Orbit self)"},
 	 { "Orbit_desc", _wrap_Orbit_desc, METH_O, "Orbit_desc(Orbit self) -> std::string"},
 	 { "Orbit_add_observer", _wrap_Orbit_add_observer, METH_VARARGS, "\n"
 		"Orbit_add_observer(Orbit self, ObserverOrbit Obs)\n"
@@ -30772,11 +30762,7 @@ static PyMethodDef SwigMethods[] = {
 		"Period in seconds.  \n"
 		"\n"
 		""},
-	 { "delete_KeplerOrbit", _wrap_delete_KeplerOrbit, METH_O, "\n"
-		"delete_KeplerOrbit(KeplerOrbit self)\n"
-		"\n"
-		"GeoCal::KeplerOrbit::~KeplerOrbit\n"
-		""},
+	 { "delete_KeplerOrbit", _wrap_delete_KeplerOrbit, METH_O, "delete_KeplerOrbit(KeplerOrbit self)"},
 	 { "KeplerOrbit_swigregister", KeplerOrbit_swigregister, METH_O, NULL},
 	 { "KeplerOrbit_swiginit", KeplerOrbit_swiginit, METH_VARARGS, NULL},
 	 { "Vector_QuaternionOrbitData_iterator", _wrap_Vector_QuaternionOrbitData_iterator, METH_O, "Vector_QuaternionOrbitData_iterator(Vector_QuaternionOrbitData self) -> SwigPyIterator"},
@@ -31004,11 +30990,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"underlying data is already in that format.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitData", _wrap_delete_OrbitData, METH_O, "\n"
-		"delete_OrbitData(OrbitData self)\n"
-		"\n"
-		"GeoCal::OrbitData::~OrbitData\n"
-		""},
+	 { "delete_OrbitData", _wrap_delete_OrbitData, METH_O, "delete_OrbitData(OrbitData self)"},
 	 { "OrbitData_swigregister", OrbitData_swigregister, METH_O, NULL},
 	 { "new_QuaternionOrbitData", _wrap_new_QuaternionOrbitData, METH_VARARGS, "\n"
 		"QuaternionOrbitData(QuaternionOrbitData Start, BoostArrayAutoDerivativeDouble_3 Pos_off, boost::math::quaternion< GeoCal::AutoDerivative< double > > const & Sc_to_sc_corr)\n"
@@ -31109,13 +31091,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"The Orbit is valid for the given range of minimum to maximum time.  \n"
 		"\n"
 		""},
-	 { "delete_Orbit", _wrap_delete_Orbit, METH_O, "\n"
-		"delete_Orbit(Orbit self)\n"
-		"\n"
-		"GeoCal::Orbit::~Orbit\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Orbit", _wrap_delete_Orbit, METH_O, "delete_Orbit(Orbit self)"},
 	 { "Orbit_desc", _wrap_Orbit_desc, METH_O, "desc(Orbit self) -> std::string"},
 	 { "Orbit_add_observer", _wrap_Orbit_add_observer, METH_VARARGS, "\n"
 		"add_observer(Orbit self, ObserverOrbit Obs)\n"
@@ -31358,11 +31334,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Period in seconds.  \n"
 		"\n"
 		""},
-	 { "delete_KeplerOrbit", _wrap_delete_KeplerOrbit, METH_O, "\n"
-		"delete_KeplerOrbit(KeplerOrbit self)\n"
-		"\n"
-		"GeoCal::KeplerOrbit::~KeplerOrbit\n"
-		""},
+	 { "delete_KeplerOrbit", _wrap_delete_KeplerOrbit, METH_O, "delete_KeplerOrbit(KeplerOrbit self)"},
 	 { "KeplerOrbit_swigregister", KeplerOrbit_swigregister, METH_O, NULL},
 	 { "KeplerOrbit_swiginit", KeplerOrbit_swiginit, METH_VARARGS, NULL},
 	 { "Vector_QuaternionOrbitData_iterator", _wrap_Vector_QuaternionOrbitData_iterator, METH_O, "iterator(Vector_QuaternionOrbitData self) -> SwigPyIterator"},

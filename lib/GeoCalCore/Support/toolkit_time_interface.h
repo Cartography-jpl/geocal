@@ -1,5 +1,4 @@
-#ifndef TOOLKIT_TIME_INTERFACE_H
-#define TOOLKIT_TIME_INTERFACE_H
+#pragma once
 #include "geocal_exception.h"
 
 namespace GeoCal {
@@ -28,4 +27,3 @@ public:
 };
 
 }
-#endif

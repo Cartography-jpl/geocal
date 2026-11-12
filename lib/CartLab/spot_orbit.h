@@ -1,5 +1,4 @@
-#ifndef SPOT_ORBIT_H
-#define SPOT_ORBIT_H
+#pragma once
 #include "orbit.h"
 #include <boost/math/quaternion.hpp>
 #include <map>
@@ -49,7 +48,6 @@ public:
             const blitz::Array<double, 2>& Ephemeris,
             const std::vector<Time>& Attitude_time,
             const blitz::Array<double, 2>& Ypr);
-  ~SpotOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
@@ -64,4 +62,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(SpotOrbit);
-#endif

@@ -1,5 +1,4 @@
-#ifndef RSM_ID_H
-#define RSM_ID_H
+#pragma once
 #include "rsm_base.h"
 #include "geocal_time.h"
 #include "ground_coordinate.h"
@@ -82,7 +81,6 @@ public:
       max_sample_(-1)
   {
   }
-  ~RsmId() override = default;
 
   const boost::shared_ptr<CoordinateConverter>& coordinate_converter() const
   {
@@ -263,4 +261,3 @@ private:
 
 GEOCAL_EXPORT_KEY(RsmId);
 GEOCAL_EXPORT_KEY(RsmIdTiming);
-#endif

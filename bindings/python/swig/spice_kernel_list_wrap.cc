@@ -7758,11 +7758,7 @@ static PyMethodDef SwigMethods[] = {
 		"GeoCal::SpiceKernelList::kernel_list\n"
 		""},
 	 { "SpiceKernelList___str__", _wrap_SpiceKernelList___str__, METH_O, "SpiceKernelList___str__(SpiceKernelList self) -> std::string"},
-	 { "delete_SpiceKernelList", _wrap_delete_SpiceKernelList, METH_O, "\n"
-		"delete_SpiceKernelList(SpiceKernelList self)\n"
-		"\n"
-		"GeoCal::SpiceKernelList::~SpiceKernelList\n"
-		""},
+	 { "delete_SpiceKernelList", _wrap_delete_SpiceKernelList, METH_O, "delete_SpiceKernelList(SpiceKernelList self)"},
 	 { "SpiceKernelList_swigregister", SpiceKernelList_swigregister, METH_O, NULL},
 	 { "SpiceKernelList_swiginit", SpiceKernelList_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7810,11 +7806,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"GeoCal::SpiceKernelList::kernel_list\n"
 		""},
 	 { "SpiceKernelList___str__", _wrap_SpiceKernelList___str__, METH_O, "__str__(SpiceKernelList self) -> std::string"},
-	 { "delete_SpiceKernelList", _wrap_delete_SpiceKernelList, METH_O, "\n"
-		"delete_SpiceKernelList(SpiceKernelList self)\n"
-		"\n"
-		"GeoCal::SpiceKernelList::~SpiceKernelList\n"
-		""},
+	 { "delete_SpiceKernelList", _wrap_delete_SpiceKernelList, METH_O, "delete_SpiceKernelList(SpiceKernelList self)"},
 	 { "SpiceKernelList_swigregister", SpiceKernelList_swigregister, METH_O, NULL},
 	 { "SpiceKernelList_swiginit", SpiceKernelList_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

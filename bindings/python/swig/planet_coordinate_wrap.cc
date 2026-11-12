@@ -10018,13 +10018,7 @@ static PyMethodDef SwigMethods[] = {
 		"Radius of planet in meters at the point.  \n"
 		"\n"
 		""},
-	 { "delete_PlanetFixed", _wrap_delete_PlanetFixed, METH_O, "\n"
-		"delete_PlanetFixed(PlanetFixed self)\n"
-		"\n"
-		"GeoCal::PlanetFixed::~PlanetFixed\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_PlanetFixed", _wrap_delete_PlanetFixed, METH_O, "delete_PlanetFixed(PlanetFixed self)"},
 	 { "PlanetFixed_swigregister", PlanetFixed_swigregister, METH_O, NULL},
 	 { "PlanetFixed_swiginit", PlanetFixed_swiginit, METH_VARARGS, NULL},
 	 { "new_Planetocentric", _wrap_new_Planetocentric, METH_VARARGS, "\n"
@@ -10043,13 +10037,7 @@ static PyMethodDef SwigMethods[] = {
 		"Radius of planet in meters at the point.  \n"
 		"\n"
 		""},
-	 { "delete_Planetocentric", _wrap_delete_Planetocentric, METH_O, "\n"
-		"delete_Planetocentric(Planetocentric self)\n"
-		"\n"
-		"GeoCal::Planetocentric::~Planetocentric\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Planetocentric", _wrap_delete_Planetocentric, METH_O, "delete_Planetocentric(Planetocentric self)"},
 	 { "Planetocentric_swigregister", Planetocentric_swigregister, METH_O, NULL},
 	 { "Planetocentric_swiginit", Planetocentric_swiginit, METH_VARARGS, NULL},
 	 { "new_PlanetInertial", _wrap_new_PlanetInertial, METH_VARARGS, "\n"
@@ -10066,13 +10054,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::PlanetInertial::reference_surface_intersect_approximate\n"
 		""},
-	 { "delete_PlanetInertial", _wrap_delete_PlanetInertial, METH_O, "\n"
-		"delete_PlanetInertial(PlanetInertial self)\n"
-		"\n"
-		"GeoCal::PlanetInertial::~PlanetInertial\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_PlanetInertial", _wrap_delete_PlanetInertial, METH_O, "delete_PlanetInertial(PlanetInertial self)"},
 	 { "PlanetInertial_swigregister", PlanetInertial_swigregister, METH_O, NULL},
 	 { "PlanetInertial_swiginit", PlanetInertial_swiginit, METH_VARARGS, NULL},
 	 { "new_PlanetocentricConverter", _wrap_new_PlanetocentricConverter, METH_VARARGS, "\n"
@@ -10098,13 +10080,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return NAIF code.  \n"
 		"\n"
 		""},
-	 { "delete_PlanetocentricConverter", _wrap_delete_PlanetocentricConverter, METH_O, "\n"
-		"delete_PlanetocentricConverter(PlanetocentricConverter self)\n"
-		"\n"
-		"GeoCal::PlanetocentricConverter::~PlanetocentricConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_PlanetocentricConverter", _wrap_delete_PlanetocentricConverter, METH_O, "delete_PlanetocentricConverter(PlanetocentricConverter self)"},
 	 { "PlanetocentricConverter_swigregister", PlanetocentricConverter_swigregister, METH_O, NULL},
 	 { "PlanetocentricConverter_swiginit", PlanetocentricConverter_swiginit, METH_VARARGS, NULL},
 	 { "new_PlanetSimpleDem", _wrap_new_PlanetSimpleDem, METH_VARARGS, "\n"
@@ -10131,13 +10107,7 @@ static PyMethodDef SwigMethods[] = {
 		"Set Naif code for planet.  \n"
 		"\n"
 		""},
-	 { "delete_PlanetSimpleDem", _wrap_delete_PlanetSimpleDem, METH_O, "\n"
-		"delete_PlanetSimpleDem(PlanetSimpleDem self)\n"
-		"\n"
-		"GeoCal::PlanetSimpleDem::~PlanetSimpleDem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_PlanetSimpleDem", _wrap_delete_PlanetSimpleDem, METH_O, "delete_PlanetSimpleDem(PlanetSimpleDem self)"},
 	 { "PlanetSimpleDem_swigregister", PlanetSimpleDem_swigregister, METH_O, NULL},
 	 { "PlanetSimpleDem_swiginit", PlanetSimpleDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -10269,13 +10239,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Radius of planet in meters at the point.  \n"
 		"\n"
 		""},
-	 { "delete_PlanetFixed", _wrap_delete_PlanetFixed, METH_O, "\n"
-		"delete_PlanetFixed(PlanetFixed self)\n"
-		"\n"
-		"GeoCal::PlanetFixed::~PlanetFixed\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_PlanetFixed", _wrap_delete_PlanetFixed, METH_O, "delete_PlanetFixed(PlanetFixed self)"},
 	 { "PlanetFixed_swigregister", PlanetFixed_swigregister, METH_O, NULL},
 	 { "PlanetFixed_swiginit", PlanetFixed_swiginit, METH_VARARGS, NULL},
 	 { "new_Planetocentric", _wrap_new_Planetocentric, METH_VARARGS, "\n"
@@ -10294,13 +10258,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Radius of planet in meters at the point.  \n"
 		"\n"
 		""},
-	 { "delete_Planetocentric", _wrap_delete_Planetocentric, METH_O, "\n"
-		"delete_Planetocentric(Planetocentric self)\n"
-		"\n"
-		"GeoCal::Planetocentric::~Planetocentric\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Planetocentric", _wrap_delete_Planetocentric, METH_O, "delete_Planetocentric(Planetocentric self)"},
 	 { "Planetocentric_swigregister", Planetocentric_swigregister, METH_O, NULL},
 	 { "Planetocentric_swiginit", Planetocentric_swiginit, METH_VARARGS, NULL},
 	 { "new_PlanetInertial", _wrap_new_PlanetInertial, METH_VARARGS, "\n"
@@ -10317,13 +10275,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::PlanetInertial::reference_surface_intersect_approximate\n"
 		""},
-	 { "delete_PlanetInertial", _wrap_delete_PlanetInertial, METH_O, "\n"
-		"delete_PlanetInertial(PlanetInertial self)\n"
-		"\n"
-		"GeoCal::PlanetInertial::~PlanetInertial\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_PlanetInertial", _wrap_delete_PlanetInertial, METH_O, "delete_PlanetInertial(PlanetInertial self)"},
 	 { "PlanetInertial_swigregister", PlanetInertial_swigregister, METH_O, NULL},
 	 { "PlanetInertial_swiginit", PlanetInertial_swiginit, METH_VARARGS, NULL},
 	 { "new_PlanetocentricConverter", _wrap_new_PlanetocentricConverter, METH_VARARGS, "\n"
@@ -10349,13 +10301,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return NAIF code.  \n"
 		"\n"
 		""},
-	 { "delete_PlanetocentricConverter", _wrap_delete_PlanetocentricConverter, METH_O, "\n"
-		"delete_PlanetocentricConverter(PlanetocentricConverter self)\n"
-		"\n"
-		"GeoCal::PlanetocentricConverter::~PlanetocentricConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_PlanetocentricConverter", _wrap_delete_PlanetocentricConverter, METH_O, "delete_PlanetocentricConverter(PlanetocentricConverter self)"},
 	 { "PlanetocentricConverter_swigregister", PlanetocentricConverter_swigregister, METH_O, NULL},
 	 { "PlanetocentricConverter_swiginit", PlanetocentricConverter_swiginit, METH_VARARGS, NULL},
 	 { "new_PlanetSimpleDem", _wrap_new_PlanetSimpleDem, METH_VARARGS, "\n"
@@ -10382,13 +10328,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Set Naif code for planet.  \n"
 		"\n"
 		""},
-	 { "delete_PlanetSimpleDem", _wrap_delete_PlanetSimpleDem, METH_O, "\n"
-		"delete_PlanetSimpleDem(PlanetSimpleDem self)\n"
-		"\n"
-		"GeoCal::PlanetSimpleDem::~PlanetSimpleDem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_PlanetSimpleDem", _wrap_delete_PlanetSimpleDem, METH_O, "delete_PlanetSimpleDem(PlanetSimpleDem self)"},
 	 { "PlanetSimpleDem_swigregister", PlanetSimpleDem_swigregister, METH_O, NULL},
 	 { "PlanetSimpleDem_swiginit", PlanetSimpleDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

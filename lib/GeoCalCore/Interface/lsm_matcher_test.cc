@@ -60,7 +60,6 @@ namespace {
 class RectMask : public ImageMask {
 public:
   RectMask(int L, int S, int Nl, int Ns) : l(L), s(S), nl(Nl), ns(Ns) {}
-  ~RectMask() override = default;
   bool mask(int Line, int Sample) const override
   {
     return Line >= l && Line < l + nl && Sample >= s && Sample < s + ns;

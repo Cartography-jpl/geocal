@@ -15328,11 +15328,7 @@ static PyMethodDef SwigMethods[] = {
 		" Rsm for image.  \n"
 		"\n"
 		""},
-	 { "delete_RasterImage", _wrap_delete_RasterImage, METH_O, "\n"
-		"delete_RasterImage(RasterImage self)\n"
-		"\n"
-		"GeoCal::RasterImage::~RasterImage\n"
-		""},
+	 { "delete_RasterImage", _wrap_delete_RasterImage, METH_O, "delete_RasterImage(RasterImage self)"},
 	 { "RasterImage_swigregister", RasterImage_swigregister, METH_O, NULL},
 	 { "new_ArrayRasterImage", _wrap_new_ArrayRasterImage, METH_NOARGS, "\n"
 		"new_ArrayRasterImage() -> ArrayRasterImage\n"
@@ -15358,11 +15354,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "ArrayRasterImage_get", _wrap_ArrayRasterImage_get, METH_VARARGS, "ArrayRasterImage_get(ArrayRasterImage self, int i) -> boost::shared_ptr< GeoCal::RasterImage >"},
 	 { "ArrayRasterImage_set", _wrap_ArrayRasterImage_set, METH_VARARGS, "ArrayRasterImage_set(ArrayRasterImage self, int i, boost::shared_ptr< GeoCal::RasterImage > const & V)"},
 	 { "ArrayRasterImage___str__", _wrap_ArrayRasterImage___str__, METH_O, "ArrayRasterImage___str__(ArrayRasterImage self) -> std::string"},
-	 { "delete_ArrayRasterImage", _wrap_delete_ArrayRasterImage, METH_O, "\n"
-		"delete_ArrayRasterImage(ArrayRasterImage self)\n"
-		"\n"
-		"GeoCal::ArrayRasterImage::~ArrayRasterImage\n"
-		""},
+	 { "delete_ArrayRasterImage", _wrap_delete_ArrayRasterImage, METH_O, "delete_ArrayRasterImage(ArrayRasterImage self)"},
 	 { "ArrayRasterImage_swigregister", ArrayRasterImage_swigregister, METH_O, NULL},
 	 { "ArrayRasterImage_swiginit", ArrayRasterImage_swiginit, METH_VARARGS, NULL},
 	 { "copy_no_fill", _wrap_copy_no_fill, METH_VARARGS, "\n"
@@ -15752,11 +15744,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		" Rsm for image.  \n"
 		"\n"
 		""},
-	 { "delete_RasterImage", _wrap_delete_RasterImage, METH_O, "\n"
-		"delete_RasterImage(RasterImage self)\n"
-		"\n"
-		"GeoCal::RasterImage::~RasterImage\n"
-		""},
+	 { "delete_RasterImage", _wrap_delete_RasterImage, METH_O, "delete_RasterImage(RasterImage self)"},
 	 { "RasterImage_swigregister", RasterImage_swigregister, METH_O, NULL},
 	 { "new_ArrayRasterImage", _wrap_new_ArrayRasterImage, METH_NOARGS, "\n"
 		"new_ArrayRasterImage() -> ArrayRasterImage\n"
@@ -15782,11 +15770,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "ArrayRasterImage_get", _wrap_ArrayRasterImage_get, METH_VARARGS, "get(ArrayRasterImage self, int i) -> boost::shared_ptr< GeoCal::RasterImage >"},
 	 { "ArrayRasterImage_set", _wrap_ArrayRasterImage_set, METH_VARARGS, "set(ArrayRasterImage self, int i, boost::shared_ptr< GeoCal::RasterImage > const & V)"},
 	 { "ArrayRasterImage___str__", _wrap_ArrayRasterImage___str__, METH_O, "__str__(ArrayRasterImage self) -> std::string"},
-	 { "delete_ArrayRasterImage", _wrap_delete_ArrayRasterImage, METH_O, "\n"
-		"delete_ArrayRasterImage(ArrayRasterImage self)\n"
-		"\n"
-		"GeoCal::ArrayRasterImage::~ArrayRasterImage\n"
-		""},
+	 { "delete_ArrayRasterImage", _wrap_delete_ArrayRasterImage, METH_O, "delete_ArrayRasterImage(ArrayRasterImage self)"},
 	 { "ArrayRasterImage_swigregister", ArrayRasterImage_swigregister, METH_O, NULL},
 	 { "ArrayRasterImage_swiginit", ArrayRasterImage_swiginit, METH_VARARGS, NULL},
 	 { "copy_no_fill", _wrap_copy_no_fill, METH_VARARGS, "\n"

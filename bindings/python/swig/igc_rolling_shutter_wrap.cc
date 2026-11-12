@@ -9637,13 +9637,7 @@ static PyMethodDef SwigMethods[] = {
 		"Set Maximum height that we expect to see in the Dem.  \n"
 		"\n"
 		""},
-	 { "delete_IgcRollingShutter", _wrap_delete_IgcRollingShutter, METH_O, "\n"
-		"delete_IgcRollingShutter(IgcRollingShutter self)\n"
-		"\n"
-		"GeoCal::IgcRollingShutter::~IgcRollingShutter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_IgcRollingShutter", _wrap_delete_IgcRollingShutter, METH_O, "delete_IgcRollingShutter(IgcRollingShutter self)"},
 	 { "IgcRollingShutter_swigregister", IgcRollingShutter_swigregister, METH_O, NULL},
 	 { "IgcRollingShutter_swiginit", IgcRollingShutter_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9759,13 +9753,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Set Maximum height that we expect to see in the Dem.  \n"
 		"\n"
 		""},
-	 { "delete_IgcRollingShutter", _wrap_delete_IgcRollingShutter, METH_O, "\n"
-		"delete_IgcRollingShutter(IgcRollingShutter self)\n"
-		"\n"
-		"GeoCal::IgcRollingShutter::~IgcRollingShutter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_IgcRollingShutter", _wrap_delete_IgcRollingShutter, METH_O, "delete_IgcRollingShutter(IgcRollingShutter self)"},
 	 { "IgcRollingShutter_swigregister", IgcRollingShutter_swigregister, METH_O, NULL},
 	 { "IgcRollingShutter_swiginit", IgcRollingShutter_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

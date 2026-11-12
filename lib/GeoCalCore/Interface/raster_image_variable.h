@@ -1,5 +1,4 @@
-#ifndef RASTER_IMAGE_VARIABLE_H
-#define RASTER_IMAGE_VARIABLE_H
+#pragma once
 #include "raster_image.h"
 
 namespace GeoCal {
@@ -11,7 +10,6 @@ namespace GeoCal {
 *******************************************************************/
 class RasterImageVariable : public RasterImage {
 public:
-  ~RasterImageVariable() override = default;
   int number_line() const override { return number_line_; }
   int number_sample() const override { return number_sample_; }
   int number_tile_line() const override { return number_tile_line_; }
@@ -155,4 +153,3 @@ private:
 }
 GEOCAL_EXPORT_KEY(RasterImageVariable);
 GEOCAL_CLASS_VERSION(RasterImageVariable, 1);
-#endif

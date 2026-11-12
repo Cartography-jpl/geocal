@@ -93,7 +93,6 @@ public:
     t.tm_isdst = 0;
     unix_ep = mktime(&t);
   }
-  ~UnixToolkitTimeInterface() override = default;
   Time parse_time(const std::string Time_string) const override
   {
     using namespace boost::posix_time;

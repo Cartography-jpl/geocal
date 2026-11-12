@@ -7052,13 +7052,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "MemoryDem_elevation_data_set", _wrap_MemoryDem_elevation_data_set, METH_VARARGS, "MemoryDem_elevation_data_set(MemoryDem self, boost::multi_array< double,2 > elevation_data)"},
 	 { "MemoryDem_elevation_data_get", _wrap_MemoryDem_elevation_data_get, METH_O, "MemoryDem_elevation_data_get(MemoryDem self) -> boost::multi_array< double,2 >"},
-	 { "delete_MemoryDem", _wrap_delete_MemoryDem, METH_O, "\n"
-		"delete_MemoryDem(MemoryDem self)\n"
-		"\n"
-		"GeoCal::MemoryDem::~MemoryDem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MemoryDem", _wrap_delete_MemoryDem, METH_O, "delete_MemoryDem(MemoryDem self)"},
 	 { "MemoryDem_swigregister", MemoryDem_swigregister, METH_O, NULL},
 	 { "MemoryDem_swiginit", MemoryDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7106,13 +7100,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "MemoryDem_elevation_data_set", _wrap_MemoryDem_elevation_data_set, METH_VARARGS, "MemoryDem_elevation_data_set(MemoryDem self, boost::multi_array< double,2 > elevation_data)"},
 	 { "MemoryDem_elevation_data_get", _wrap_MemoryDem_elevation_data_get, METH_O, "MemoryDem_elevation_data_get(MemoryDem self) -> boost::multi_array< double,2 >"},
-	 { "delete_MemoryDem", _wrap_delete_MemoryDem, METH_O, "\n"
-		"delete_MemoryDem(MemoryDem self)\n"
-		"\n"
-		"GeoCal::MemoryDem::~MemoryDem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MemoryDem", _wrap_delete_MemoryDem, METH_O, "delete_MemoryDem(MemoryDem self)"},
 	 { "MemoryDem_swigregister", MemoryDem_swigregister, METH_O, NULL},
 	 { "MemoryDem_swiginit", MemoryDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -7856,11 +7856,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "HdfFile_read_int_2d", _wrap_HdfFile_read_int_2d, METH_VARARGS, "HdfFile_read_int_2d(HdfFile self, std::string const & fname) -> BlitzArray_int_2"},
 	 { "HdfFile_read_int_3d", _wrap_HdfFile_read_int_3d, METH_VARARGS, "HdfFile_read_int_3d(HdfFile self, std::string const & fname) -> BlitzArray_int_3"},
 	 { "HdfFile_read_int_4d", _wrap_HdfFile_read_int_4d, METH_VARARGS, "HdfFile_read_int_4d(HdfFile self, std::string const & fname) -> BlitzArray_int_4"},
-	 { "delete_HdfFile", _wrap_delete_HdfFile, METH_O, "\n"
-		"delete_HdfFile(HdfFile self)\n"
-		"\n"
-		"GeoCal::HdfFile::~HdfFile\n"
-		""},
+	 { "delete_HdfFile", _wrap_delete_HdfFile, METH_O, "delete_HdfFile(HdfFile self)"},
 	 { "HdfFile_swigregister", HdfFile_swigregister, METH_O, NULL},
 	 { "HdfFile_swiginit", HdfFile_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7930,11 +7926,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "HdfFile_read_int_2d", _wrap_HdfFile_read_int_2d, METH_VARARGS, "read_int_2d(HdfFile self, std::string const & fname) -> BlitzArray_int_2"},
 	 { "HdfFile_read_int_3d", _wrap_HdfFile_read_int_3d, METH_VARARGS, "read_int_3d(HdfFile self, std::string const & fname) -> BlitzArray_int_3"},
 	 { "HdfFile_read_int_4d", _wrap_HdfFile_read_int_4d, METH_VARARGS, "read_int_4d(HdfFile self, std::string const & fname) -> BlitzArray_int_4"},
-	 { "delete_HdfFile", _wrap_delete_HdfFile, METH_O, "\n"
-		"delete_HdfFile(HdfFile self)\n"
-		"\n"
-		"GeoCal::HdfFile::~HdfFile\n"
-		""},
+	 { "delete_HdfFile", _wrap_delete_HdfFile, METH_O, "delete_HdfFile(HdfFile self)"},
 	 { "HdfFile_swigregister", HdfFile_swigregister, METH_O, NULL},
 	 { "HdfFile_swiginit", HdfFile_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

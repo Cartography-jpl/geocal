@@ -1,5 +1,4 @@
-#ifndef PYTHON_REF_PTR_CLEANUP_H
-#define PYTHON_REF_PTR_CLEANUP_H
+#pragma once
 
 //#define PTR_DEBUG 1
 #ifdef PTR_DEBUG
@@ -97,4 +96,3 @@ public:
 private:
   PyObject* obj;
 };
-#endif

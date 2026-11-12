@@ -1,5 +1,4 @@
-#ifndef GLOBAL_FIXTURE_H
-#define GLOBAL_FIXTURE_H
+#pragma once
 #include <memory>
 #include <string>
 
@@ -49,4 +48,3 @@ private:
   std::unique_ptr<DirChange> dir_change_;
 };
 } // namespace GeoCal
-#endif

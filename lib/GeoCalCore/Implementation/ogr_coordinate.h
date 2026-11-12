@@ -1,5 +1,4 @@
-#ifndef OGR_COORDINATE_H
-#define OGR_COORDINATE_H
+#pragma once
 #include "ground_coordinate.h"
 #include "coordinate_converter.h"
 #include "geodetic.h"
@@ -187,12 +186,6 @@ public:
   OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr,
                 const GroundCoordinate& G);
 
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~OgrCoordinate() override = default;
-
   double latitude() const override;
   double longitude() const override;
   double height_reference_surface() const override;
@@ -264,12 +257,6 @@ public:
     : ogr_(Ogr)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~OgrCoordinateConverter() override = default;
 
   bool is_same(const CoordinateConverter& Conv) const override;
 
@@ -344,4 +331,3 @@ GEOCAL_EXPORT_KEY(OgrWrapper);
 GEOCAL_CLASS_VERSION(OgrWrapper, 1);
 GEOCAL_EXPORT_KEY(OgrCoordinate);
 GEOCAL_EXPORT_KEY(OgrCoordinateConverter);
-#endif

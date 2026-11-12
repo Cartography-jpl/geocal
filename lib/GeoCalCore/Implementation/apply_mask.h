@@ -1,5 +1,4 @@
-#ifndef APPLY_MASK_H
-#define APPLY_MASK_H
+#pragma once
 #include "calc_raster.h"
 
 namespace GeoCal {
@@ -27,7 +26,6 @@ public:
        M->number_sample() != number_sample())
       throw Exception("Mask and underlying data need to be the same size");
   }
-  ~ApplyMask() override = default;
   void print(std::ostream& Os) const override
   {
     Os << "ApplyMask\n"
@@ -53,4 +51,3 @@ private:
   int good_value_;
 };
 }
-#endif

@@ -17011,13 +17011,7 @@ static PyMethodDef SwigMethods[] = {
 		"to true.  \n"
 		"\n"
 		""},
-	 { "delete_GdalRasterImage", _wrap_delete_GdalRasterImage, METH_O, "\n"
-		"delete_GdalRasterImage(GdalRasterImage self)\n"
-		"\n"
-		"GeoCal::GdalRasterImage::~GdalRasterImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GdalRasterImage", _wrap_delete_GdalRasterImage, METH_O, "delete_GdalRasterImage(GdalRasterImage self)"},
 	 { "GdalRasterImage_swigregister", GdalRasterImage_swigregister, METH_O, NULL},
 	 { "GdalRasterImage_swiginit", GdalRasterImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -17285,13 +17279,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"to true.  \n"
 		"\n"
 		""},
-	 { "delete_GdalRasterImage", _wrap_delete_GdalRasterImage, METH_O, "\n"
-		"delete_GdalRasterImage(GdalRasterImage self)\n"
-		"\n"
-		"GeoCal::GdalRasterImage::~GdalRasterImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GdalRasterImage", _wrap_delete_GdalRasterImage, METH_O, "delete_GdalRasterImage(GdalRasterImage self)"},
 	 { "GdalRasterImage_swigregister", GdalRasterImage_swigregister, METH_O, NULL},
 	 { "GdalRasterImage_swiginit", GdalRasterImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

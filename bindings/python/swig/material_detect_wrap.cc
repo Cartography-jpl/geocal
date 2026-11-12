@@ -7533,11 +7533,7 @@ static PyMethodDef SwigMethods[] = {
 		"By convention we multiple this by 100.  \n"
 		"\n"
 		""},
-	 { "delete_MaterialDetect", _wrap_delete_MaterialDetect, METH_O, "\n"
-		"delete_MaterialDetect(MaterialDetect self)\n"
-		"\n"
-		"GeoCal::MaterialDetect::~MaterialDetect\n"
-		""},
+	 { "delete_MaterialDetect", _wrap_delete_MaterialDetect, METH_O, "delete_MaterialDetect(MaterialDetect self)"},
 	 { "MaterialDetect_swigregister", MaterialDetect_swigregister, METH_O, NULL},
 	 { "MaterialDetect_swiginit", MaterialDetect_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7632,11 +7628,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"By convention we multiple this by 100.  \n"
 		"\n"
 		""},
-	 { "delete_MaterialDetect", _wrap_delete_MaterialDetect, METH_O, "\n"
-		"delete_MaterialDetect(MaterialDetect self)\n"
-		"\n"
-		"GeoCal::MaterialDetect::~MaterialDetect\n"
-		""},
+	 { "delete_MaterialDetect", _wrap_delete_MaterialDetect, METH_O, "delete_MaterialDetect(MaterialDetect self)"},
 	 { "MaterialDetect_swigregister", MaterialDetect_swigregister, METH_O, NULL},
 	 { "MaterialDetect_swiginit", MaterialDetect_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -7707,13 +7707,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "Dem___str__", _wrap_Dem___str__, METH_O, "Dem___str__(Dem self) -> std::string"},
-	 { "delete_Dem", _wrap_delete_Dem, METH_O, "\n"
-		"delete_Dem(Dem self)\n"
-		"\n"
-		"GeoCal::Dem::~Dem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Dem", _wrap_delete_Dem, METH_O, "delete_Dem(Dem self)"},
 	 { "Dem_swigregister", Dem_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -7811,13 +7805,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "Dem___str__", _wrap_Dem___str__, METH_O, "__str__(Dem self) -> std::string"},
-	 { "delete_Dem", _wrap_delete_Dem, METH_O, "\n"
-		"delete_Dem(Dem self)\n"
-		"\n"
-		"GeoCal::Dem::~Dem\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Dem", _wrap_delete_Dem, METH_O, "delete_Dem(Dem self)"},
 	 { "Dem_swigregister", Dem_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

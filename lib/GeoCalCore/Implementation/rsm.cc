@@ -243,7 +243,6 @@ Rsm::ground_intersection(const ImageCoordinate& Ic, const Dem& D,
       : r(R), ic(Ic), d(D)
     {
     }
-    ~Zeq() override = default;
     double operator()(const double& Z) const override
     {
       return d.distance_to_surface(*r.ground_coordinate_z(ic, Z));
@@ -278,7 +277,6 @@ Rsm::polish_intersection(const ImageCoordinate& Ic, const Dem& D,
       : r(R), ic(Ic), d(D)
     {
     }
-    ~Zeq() override = default;
     double operator()(const double& Z) const override
     {
       return d.distance_to_surface(*r.ground_coordinate_z(ic, Z));
@@ -337,7 +335,6 @@ Rsm::ground_coordinate_z(const ImageCoordinate& Ic, double Z) const
       : r_(R), ic_(Ic), z_(Z)
     {
     }
-    ~RsmEq() override = default;
     blitz::Array<double, 1>
     operator()(const blitz::Array<double, 1>& X) const override
     {

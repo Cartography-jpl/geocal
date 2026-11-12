@@ -1,5 +1,4 @@
-#ifndef RASTER_IMAGE_MULTI_BAND_H
-#define RASTER_IMAGE_MULTI_BAND_H
+#pragma once
 #include "printable.h"
 #include "raster_image.h"
 
@@ -11,8 +10,6 @@ class RasterImageMultiBandVariable;
 
 class RasterImageMultiBand : public Printable<RasterImageMultiBand> {
 public:
-  ~RasterImageMultiBand() override = default;
-
   //-----------------------------------------------------------------------
   /// Return number of bands.
   //-----------------------------------------------------------------------
@@ -53,5 +50,3 @@ void copy(const RasterImageMultiBand& Img_in, RasterImageMultiBand& Img_out,
 }
 
 GEOCAL_EXPORT_KEY(RasterImageMultiBand);
-
-#endif

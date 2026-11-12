@@ -1,5 +1,4 @@
-#ifndef IMAGE_GROUND_CONNECTION_H
-#define IMAGE_GROUND_CONNECTION_H
+#pragma once
 #include "ground_coordinate.h"
 #include "dem.h"
 #include "image_coordinate.h"
@@ -74,12 +73,6 @@ public:
 class ImageGroundConnection : public Printable<ImageGroundConnection>,
                               public virtual WithParameter {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~ImageGroundConnection() override = default;
-
   MapInfo cover(const MapInfo& Mi, int boundary = 0) const;
 
   //-----------------------------------------------------------------------
@@ -604,12 +597,6 @@ public:
           image_mb_, Lstart, Sstart, Number_line, Number_sample);
   }
 
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~OffsetImageGroundConnection() override = default;
-
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       boost::shared_ptr<CartesianFixed>& P) const override
   {
@@ -746,7 +733,6 @@ public:
   {
     initialize(d, Img, Img_mb, Title, Img_mask, Ground_mask);
   }
-  ~ImageGroundConnectionCopy() override = default;
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       boost::shared_ptr<CartesianFixed>& P) const override
   {
@@ -839,4 +825,3 @@ private:
 GEOCAL_EXPORT_KEY(ImageGroundConnection);
 GEOCAL_EXPORT_KEY(OffsetImageGroundConnection);
 GEOCAL_EXPORT_KEY(ImageGroundConnectionCopy);
-#endif

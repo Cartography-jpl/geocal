@@ -8230,11 +8230,7 @@ static PyMethodDef SwigMethods[] = {
 		"The underlying image.  \n"
 		"\n"
 		""},
-	 { "delete_DoughnutAverage", _wrap_delete_DoughnutAverage, METH_O, "\n"
-		"delete_DoughnutAverage(DoughnutAverage self)\n"
-		"\n"
-		"GeoCal::DoughnutAverage::~DoughnutAverage\n"
-		""},
+	 { "delete_DoughnutAverage", _wrap_delete_DoughnutAverage, METH_O, "delete_DoughnutAverage(DoughnutAverage self)"},
 	 { "DoughnutAverage_swigregister", DoughnutAverage_swigregister, METH_O, NULL},
 	 { "DoughnutAverage_swiginit", DoughnutAverage_swiginit, METH_VARARGS, NULL},
 	 { "new_RasterImageWrapCvdNorm", _wrap_new_RasterImageWrapCvdNorm, METH_VARARGS, "\n"
@@ -8252,11 +8248,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::RasterImageWrapCvdNorm::davg\n"
 		""},
-	 { "delete_RasterImageWrapCvdNorm", _wrap_delete_RasterImageWrapCvdNorm, METH_O, "\n"
-		"delete_RasterImageWrapCvdNorm(RasterImageWrapCvdNorm self)\n"
-		"\n"
-		"GeoCal::RasterImageWrapCvdNorm::~RasterImageWrapCvdNorm\n"
-		""},
+	 { "delete_RasterImageWrapCvdNorm", _wrap_delete_RasterImageWrapCvdNorm, METH_O, "delete_RasterImageWrapCvdNorm(RasterImageWrapCvdNorm self)"},
 	 { "RasterImageWrapCvdNorm_swigregister", RasterImageWrapCvdNorm_swigregister, METH_O, NULL},
 	 { "RasterImageWrapCvdNorm_swiginit", RasterImageWrapCvdNorm_swiginit, METH_VARARGS, NULL},
 	 { "new_RasterImageWrapPandif", _wrap_new_RasterImageWrapPandif, METH_O, "\n"
@@ -8269,11 +8261,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::RasterImageWrapPandif::davg\n"
 		""},
-	 { "delete_RasterImageWrapPandif", _wrap_delete_RasterImageWrapPandif, METH_O, "\n"
-		"delete_RasterImageWrapPandif(RasterImageWrapPandif self)\n"
-		"\n"
-		"GeoCal::RasterImageWrapPandif::~RasterImageWrapPandif\n"
-		""},
+	 { "delete_RasterImageWrapPandif", _wrap_delete_RasterImageWrapPandif, METH_O, "delete_RasterImageWrapPandif(RasterImageWrapPandif self)"},
 	 { "RasterImageWrapPandif_swigregister", RasterImageWrapPandif_swigregister, METH_O, NULL},
 	 { "RasterImageWrapPandif_swiginit", RasterImageWrapPandif_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8378,11 +8366,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"The underlying image.  \n"
 		"\n"
 		""},
-	 { "delete_DoughnutAverage", _wrap_delete_DoughnutAverage, METH_O, "\n"
-		"delete_DoughnutAverage(DoughnutAverage self)\n"
-		"\n"
-		"GeoCal::DoughnutAverage::~DoughnutAverage\n"
-		""},
+	 { "delete_DoughnutAverage", _wrap_delete_DoughnutAverage, METH_O, "delete_DoughnutAverage(DoughnutAverage self)"},
 	 { "DoughnutAverage_swigregister", DoughnutAverage_swigregister, METH_O, NULL},
 	 { "DoughnutAverage_swiginit", DoughnutAverage_swiginit, METH_VARARGS, NULL},
 	 { "new_RasterImageWrapCvdNorm", _wrap_new_RasterImageWrapCvdNorm, METH_VARARGS, "\n"
@@ -8400,11 +8384,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::RasterImageWrapCvdNorm::davg\n"
 		""},
-	 { "delete_RasterImageWrapCvdNorm", _wrap_delete_RasterImageWrapCvdNorm, METH_O, "\n"
-		"delete_RasterImageWrapCvdNorm(RasterImageWrapCvdNorm self)\n"
-		"\n"
-		"GeoCal::RasterImageWrapCvdNorm::~RasterImageWrapCvdNorm\n"
-		""},
+	 { "delete_RasterImageWrapCvdNorm", _wrap_delete_RasterImageWrapCvdNorm, METH_O, "delete_RasterImageWrapCvdNorm(RasterImageWrapCvdNorm self)"},
 	 { "RasterImageWrapCvdNorm_swigregister", RasterImageWrapCvdNorm_swigregister, METH_O, NULL},
 	 { "RasterImageWrapCvdNorm_swiginit", RasterImageWrapCvdNorm_swiginit, METH_VARARGS, NULL},
 	 { "new_RasterImageWrapPandif", _wrap_new_RasterImageWrapPandif, METH_O, "\n"
@@ -8417,11 +8397,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::RasterImageWrapPandif::davg\n"
 		""},
-	 { "delete_RasterImageWrapPandif", _wrap_delete_RasterImageWrapPandif, METH_O, "\n"
-		"delete_RasterImageWrapPandif(RasterImageWrapPandif self)\n"
-		"\n"
-		"GeoCal::RasterImageWrapPandif::~RasterImageWrapPandif\n"
-		""},
+	 { "delete_RasterImageWrapPandif", _wrap_delete_RasterImageWrapPandif, METH_O, "delete_RasterImageWrapPandif(RasterImageWrapPandif self)"},
 	 { "RasterImageWrapPandif_swigregister", RasterImageWrapPandif_swigregister, METH_O, NULL},
 	 { "RasterImageWrapPandif_swiginit", RasterImageWrapPandif_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

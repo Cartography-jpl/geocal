@@ -7969,13 +7969,7 @@ static PyMethodDef SwigMethods[] = {
 		"this to be different.  \n"
 		"\n"
 		""},
-	 { "delete_AircraftOrbitData", _wrap_delete_AircraftOrbitData, METH_O, "\n"
-		"delete_AircraftOrbitData(AircraftOrbitData self)\n"
-		"\n"
-		"GeoCal::AircraftOrbitData::~AircraftOrbitData\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_AircraftOrbitData", _wrap_delete_AircraftOrbitData, METH_O, "delete_AircraftOrbitData(AircraftOrbitData self)"},
 	 { "AircraftOrbitData_swigregister", AircraftOrbitData_swigregister, METH_O, NULL},
 	 { "AircraftOrbitData_swiginit", AircraftOrbitData_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8069,13 +8063,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"this to be different.  \n"
 		"\n"
 		""},
-	 { "delete_AircraftOrbitData", _wrap_delete_AircraftOrbitData, METH_O, "\n"
-		"delete_AircraftOrbitData(AircraftOrbitData self)\n"
-		"\n"
-		"GeoCal::AircraftOrbitData::~AircraftOrbitData\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_AircraftOrbitData", _wrap_delete_AircraftOrbitData, METH_O, "delete_AircraftOrbitData(AircraftOrbitData self)"},
 	 { "AircraftOrbitData_swigregister", AircraftOrbitData_swigregister, METH_O, NULL},
 	 { "AircraftOrbitData_swiginit", AircraftOrbitData_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

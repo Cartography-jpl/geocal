@@ -8276,11 +8276,7 @@ static PyMethodDef SwigMethods[] = {
 		"that are accepted as good points.  \n"
 		"\n"
 		""},
-	 { "delete_DemMatch", _wrap_delete_DemMatch, METH_O, "\n"
-		"delete_DemMatch(DemMatch self)\n"
-		"\n"
-		"GeoCal::DemMatch::~DemMatch\n"
-		""},
+	 { "delete_DemMatch", _wrap_delete_DemMatch, METH_O, "delete_DemMatch(DemMatch self)"},
 	 { "DemMatch_swigregister", DemMatch_swigregister, METH_O, NULL},
 	 { "DemMatch_swiginit", DemMatch_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8401,11 +8397,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"that are accepted as good points.  \n"
 		"\n"
 		""},
-	 { "delete_DemMatch", _wrap_delete_DemMatch, METH_O, "\n"
-		"delete_DemMatch(DemMatch self)\n"
-		"\n"
-		"GeoCal::DemMatch::~DemMatch\n"
-		""},
+	 { "delete_DemMatch", _wrap_delete_DemMatch, METH_O, "delete_DemMatch(DemMatch self)"},
 	 { "DemMatch_swigregister", DemMatch_swigregister, METH_O, NULL},
 	 { "DemMatch_swiginit", DemMatch_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

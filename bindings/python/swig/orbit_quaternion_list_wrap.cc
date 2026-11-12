@@ -8297,13 +8297,7 @@ static PyMethodDef SwigMethods[] = {
 		"cover our image data, but will if we extrapolate a short ways).  \n"
 		"\n"
 		""},
-	 { "delete_OrbitQuaternionList", _wrap_delete_OrbitQuaternionList, METH_O, "\n"
-		"delete_OrbitQuaternionList(OrbitQuaternionList self)\n"
-		"\n"
-		"GeoCal::OrbitQuaternionList::~OrbitQuaternionList\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OrbitQuaternionList", _wrap_delete_OrbitQuaternionList, METH_O, "delete_OrbitQuaternionList(OrbitQuaternionList self)"},
 	 { "OrbitQuaternionList_swigregister", OrbitQuaternionList_swigregister, METH_O, NULL},
 	 { "OrbitQuaternionList_swiginit", OrbitQuaternionList_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitListCache", _wrap_new_OrbitListCache, METH_VARARGS, "\n"
@@ -8338,11 +8332,7 @@ static PyMethodDef SwigMethods[] = {
 		"Sample we use with time table.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitListCache", _wrap_delete_OrbitListCache, METH_O, "\n"
-		"delete_OrbitListCache(OrbitListCache self)\n"
-		"\n"
-		"GeoCal::OrbitListCache::~OrbitListCache\n"
-		""},
+	 { "delete_OrbitListCache", _wrap_delete_OrbitListCache, METH_O, "delete_OrbitListCache(OrbitListCache self)"},
 	 { "OrbitListCache_swigregister", OrbitListCache_swigregister, METH_O, NULL},
 	 { "OrbitListCache_swiginit", OrbitListCache_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8444,13 +8434,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"cover our image data, but will if we extrapolate a short ways).  \n"
 		"\n"
 		""},
-	 { "delete_OrbitQuaternionList", _wrap_delete_OrbitQuaternionList, METH_O, "\n"
-		"delete_OrbitQuaternionList(OrbitQuaternionList self)\n"
-		"\n"
-		"GeoCal::OrbitQuaternionList::~OrbitQuaternionList\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OrbitQuaternionList", _wrap_delete_OrbitQuaternionList, METH_O, "delete_OrbitQuaternionList(OrbitQuaternionList self)"},
 	 { "OrbitQuaternionList_swigregister", OrbitQuaternionList_swigregister, METH_O, NULL},
 	 { "OrbitQuaternionList_swiginit", OrbitQuaternionList_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitListCache", _wrap_new_OrbitListCache, METH_VARARGS, "\n"
@@ -8485,11 +8469,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Sample we use with time table.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitListCache", _wrap_delete_OrbitListCache, METH_O, "\n"
-		"delete_OrbitListCache(OrbitListCache self)\n"
-		"\n"
-		"GeoCal::OrbitListCache::~OrbitListCache\n"
-		""},
+	 { "delete_OrbitListCache", _wrap_delete_OrbitListCache, METH_O, "delete_OrbitListCache(OrbitListCache self)"},
 	 { "OrbitListCache_swigregister", OrbitListCache_swigregister, METH_O, NULL},
 	 { "OrbitListCache_swiginit", OrbitListCache_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

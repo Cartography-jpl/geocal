@@ -19790,13 +19790,7 @@ static PyMethodDef SwigMethods[] = {
 		"ImageGroundConnection(boost::shared_ptr< GeoCal::Dem > const & d, boost::shared_ptr< GeoCal::RasterImage > const & Img, boost::shared_ptr< GeoCal::RasterImageMultiBand > const & Img_mb, std::string const & Title, boost::shared_ptr< GeoCal::ImageMask > const & Img_mask, boost::shared_ptr< GeoCal::GroundMask > const & Ground_mask)\n"
 		"new_ImageGroundConnection(PyObject * _self) -> ImageGroundConnection\n"
 		""},
-	 { "delete_ImageGroundConnection", _wrap_delete_ImageGroundConnection, METH_O, "\n"
-		"delete_ImageGroundConnection(ImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::ImageGroundConnection::~ImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageGroundConnection", _wrap_delete_ImageGroundConnection, METH_O, "delete_ImageGroundConnection(ImageGroundConnection self)"},
 	 { "ImageGroundConnection_cf_look_vector_lv", _wrap_ImageGroundConnection_cf_look_vector_lv, METH_VARARGS, "\n"
 		"ImageGroundConnection_cf_look_vector_lv(ImageGroundConnection self, ImageCoordinate Ic) -> boost::shared_ptr< GeoCal::CartesianFixedLookVector >\n"
 		"\n"
@@ -20218,13 +20212,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return sample offset.  \n"
 		"\n"
 		""},
-	 { "delete_OffsetImageGroundConnection", _wrap_delete_OffsetImageGroundConnection, METH_O, "\n"
-		"delete_OffsetImageGroundConnection(OffsetImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::OffsetImageGroundConnection::~OffsetImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OffsetImageGroundConnection", _wrap_delete_OffsetImageGroundConnection, METH_O, "delete_OffsetImageGroundConnection(OffsetImageGroundConnection self)"},
 	 { "OffsetImageGroundConnection_swigregister", OffsetImageGroundConnection_swigregister, METH_O, NULL},
 	 { "OffsetImageGroundConnection_swiginit", OffsetImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { "new_ImageGroundConnectionCopy", _wrap_new_ImageGroundConnectionCopy, METH_VARARGS, "\n"
@@ -20238,11 +20226,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::ImageGroundConnectionCopy::igc_original\n"
 		""},
-	 { "delete_ImageGroundConnectionCopy", _wrap_delete_ImageGroundConnectionCopy, METH_O, "\n"
-		"delete_ImageGroundConnectionCopy(ImageGroundConnectionCopy self)\n"
-		"\n"
-		"GeoCal::ImageGroundConnectionCopy::~ImageGroundConnectionCopy\n"
-		""},
+	 { "delete_ImageGroundConnectionCopy", _wrap_delete_ImageGroundConnectionCopy, METH_O, "delete_ImageGroundConnectionCopy(ImageGroundConnectionCopy self)"},
 	 { "ImageGroundConnectionCopy_swigregister", ImageGroundConnectionCopy_swigregister, METH_O, NULL},
 	 { "ImageGroundConnectionCopy_swiginit", ImageGroundConnectionCopy_swiginit, METH_VARARGS, NULL},
 	 { "Vector_ImageGroundConnection_iterator", _wrap_Vector_ImageGroundConnection_iterator, METH_O, "Vector_ImageGroundConnection_iterator(Vector_ImageGroundConnection self) -> SwigPyIterator"},
@@ -20361,13 +20345,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"ImageGroundConnection(boost::shared_ptr< GeoCal::Dem > const & d, boost::shared_ptr< GeoCal::RasterImage > const & Img, boost::shared_ptr< GeoCal::RasterImageMultiBand > const & Img_mb, std::string const & Title, boost::shared_ptr< GeoCal::ImageMask > const & Img_mask, boost::shared_ptr< GeoCal::GroundMask > const & Ground_mask)\n"
 		"new_ImageGroundConnection(PyObject * _self) -> ImageGroundConnection\n"
 		""},
-	 { "delete_ImageGroundConnection", _wrap_delete_ImageGroundConnection, METH_O, "\n"
-		"delete_ImageGroundConnection(ImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::ImageGroundConnection::~ImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageGroundConnection", _wrap_delete_ImageGroundConnection, METH_O, "delete_ImageGroundConnection(ImageGroundConnection self)"},
 	 { "ImageGroundConnection_cf_look_vector_lv", _wrap_ImageGroundConnection_cf_look_vector_lv, METH_VARARGS, "\n"
 		"cf_look_vector_lv(ImageGroundConnection self, ImageCoordinate Ic) -> boost::shared_ptr< GeoCal::CartesianFixedLookVector >\n"
 		"\n"
@@ -20789,13 +20767,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return sample offset.  \n"
 		"\n"
 		""},
-	 { "delete_OffsetImageGroundConnection", _wrap_delete_OffsetImageGroundConnection, METH_O, "\n"
-		"delete_OffsetImageGroundConnection(OffsetImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::OffsetImageGroundConnection::~OffsetImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OffsetImageGroundConnection", _wrap_delete_OffsetImageGroundConnection, METH_O, "delete_OffsetImageGroundConnection(OffsetImageGroundConnection self)"},
 	 { "OffsetImageGroundConnection_swigregister", OffsetImageGroundConnection_swigregister, METH_O, NULL},
 	 { "OffsetImageGroundConnection_swiginit", OffsetImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { "new_ImageGroundConnectionCopy", _wrap_new_ImageGroundConnectionCopy, METH_VARARGS, "\n"
@@ -20809,11 +20781,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::ImageGroundConnectionCopy::igc_original\n"
 		""},
-	 { "delete_ImageGroundConnectionCopy", _wrap_delete_ImageGroundConnectionCopy, METH_O, "\n"
-		"delete_ImageGroundConnectionCopy(ImageGroundConnectionCopy self)\n"
-		"\n"
-		"GeoCal::ImageGroundConnectionCopy::~ImageGroundConnectionCopy\n"
-		""},
+	 { "delete_ImageGroundConnectionCopy", _wrap_delete_ImageGroundConnectionCopy, METH_O, "delete_ImageGroundConnectionCopy(ImageGroundConnectionCopy self)"},
 	 { "ImageGroundConnectionCopy_swigregister", ImageGroundConnectionCopy_swigregister, METH_O, NULL},
 	 { "ImageGroundConnectionCopy_swiginit", ImageGroundConnectionCopy_swiginit, METH_VARARGS, NULL},
 	 { "Vector_ImageGroundConnection_iterator", _wrap_Vector_ImageGroundConnection_iterator, METH_O, "iterator(Vector_ImageGroundConnection self) -> SwigPyIterator"},

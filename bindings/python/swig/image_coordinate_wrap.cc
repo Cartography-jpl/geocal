@@ -14381,11 +14381,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "ImageCoordinate_sample_set", _wrap_ImageCoordinate_sample_set, METH_VARARGS, "ImageCoordinate_sample_set(ImageCoordinate self, double sample)"},
 	 { "ImageCoordinate_sample_get", _wrap_ImageCoordinate_sample_get, METH_O, "ImageCoordinate_sample_get(ImageCoordinate self) -> double"},
 	 { "ImageCoordinate___str__", _wrap_ImageCoordinate___str__, METH_O, "ImageCoordinate___str__(ImageCoordinate self) -> std::string"},
-	 { "delete_ImageCoordinate", _wrap_delete_ImageCoordinate, METH_O, "\n"
-		"delete_ImageCoordinate(ImageCoordinate self)\n"
-		"\n"
-		"GeoCal::ImageCoordinate::~ImageCoordinate\n"
-		""},
+	 { "delete_ImageCoordinate", _wrap_delete_ImageCoordinate, METH_O, "delete_ImageCoordinate(ImageCoordinate self)"},
 	 { "ImageCoordinate_swigregister", ImageCoordinate_swigregister, METH_O, NULL},
 	 { "ImageCoordinate_swiginit", ImageCoordinate_swiginit, METH_VARARGS, NULL},
 	 { "new_VicarImageCoordinate", _wrap_new_VicarImageCoordinate, METH_VARARGS, "\n"
@@ -14402,11 +14398,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "VicarImageCoordinate_sample_set", _wrap_VicarImageCoordinate_sample_set, METH_VARARGS, "VicarImageCoordinate_sample_set(VicarImageCoordinate self, double sample)"},
 	 { "VicarImageCoordinate_sample_get", _wrap_VicarImageCoordinate_sample_get, METH_O, "VicarImageCoordinate_sample_get(VicarImageCoordinate self) -> double"},
 	 { "VicarImageCoordinate___str__", _wrap_VicarImageCoordinate___str__, METH_O, "VicarImageCoordinate___str__(VicarImageCoordinate self) -> std::string"},
-	 { "delete_VicarImageCoordinate", _wrap_delete_VicarImageCoordinate, METH_O, "\n"
-		"delete_VicarImageCoordinate(VicarImageCoordinate self)\n"
-		"\n"
-		"GeoCal::VicarImageCoordinate::~VicarImageCoordinate\n"
-		""},
+	 { "delete_VicarImageCoordinate", _wrap_delete_VicarImageCoordinate, METH_O, "delete_VicarImageCoordinate(VicarImageCoordinate self)"},
 	 { "VicarImageCoordinate_swigregister", VicarImageCoordinate_swigregister, METH_O, NULL},
 	 { "VicarImageCoordinate_swiginit", VicarImageCoordinate_swiginit, METH_VARARGS, NULL},
 	 { "new_ImageCoordinateWithDerivative", _wrap_new_ImageCoordinateWithDerivative, METH_VARARGS, "\n"
@@ -14429,11 +14421,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "ImageCoordinateWithDerivative___str__", _wrap_ImageCoordinateWithDerivative___str__, METH_O, "ImageCoordinateWithDerivative___str__(ImageCoordinateWithDerivative self) -> std::string"},
-	 { "delete_ImageCoordinateWithDerivative", _wrap_delete_ImageCoordinateWithDerivative, METH_O, "\n"
-		"delete_ImageCoordinateWithDerivative(ImageCoordinateWithDerivative self)\n"
-		"\n"
-		"GeoCal::ImageCoordinateWithDerivative::~ImageCoordinateWithDerivative\n"
-		""},
+	 { "delete_ImageCoordinateWithDerivative", _wrap_delete_ImageCoordinateWithDerivative, METH_O, "delete_ImageCoordinateWithDerivative(ImageCoordinateWithDerivative self)"},
 	 { "ImageCoordinateWithDerivative_swigregister", ImageCoordinateWithDerivative_swigregister, METH_O, NULL},
 	 { "ImageCoordinateWithDerivative_swiginit", ImageCoordinateWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { "Vector_ImageCoordinate_iterator", _wrap_Vector_ImageCoordinate_iterator, METH_O, "Vector_ImageCoordinate_iterator(Vector_ImageCoordinate self) -> SwigPyIterator"},
@@ -14598,11 +14586,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "ImageCoordinate_sample_set", _wrap_ImageCoordinate_sample_set, METH_VARARGS, "ImageCoordinate_sample_set(ImageCoordinate self, double sample)"},
 	 { "ImageCoordinate_sample_get", _wrap_ImageCoordinate_sample_get, METH_O, "ImageCoordinate_sample_get(ImageCoordinate self) -> double"},
 	 { "ImageCoordinate___str__", _wrap_ImageCoordinate___str__, METH_O, "__str__(ImageCoordinate self) -> std::string"},
-	 { "delete_ImageCoordinate", _wrap_delete_ImageCoordinate, METH_O, "\n"
-		"delete_ImageCoordinate(ImageCoordinate self)\n"
-		"\n"
-		"GeoCal::ImageCoordinate::~ImageCoordinate\n"
-		""},
+	 { "delete_ImageCoordinate", _wrap_delete_ImageCoordinate, METH_O, "delete_ImageCoordinate(ImageCoordinate self)"},
 	 { "ImageCoordinate_swigregister", ImageCoordinate_swigregister, METH_O, NULL},
 	 { "ImageCoordinate_swiginit", ImageCoordinate_swiginit, METH_VARARGS, NULL},
 	 { "new_VicarImageCoordinate", _wrap_new_VicarImageCoordinate, METH_VARARGS, "\n"
@@ -14619,11 +14603,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "VicarImageCoordinate_sample_set", _wrap_VicarImageCoordinate_sample_set, METH_VARARGS, "VicarImageCoordinate_sample_set(VicarImageCoordinate self, double sample)"},
 	 { "VicarImageCoordinate_sample_get", _wrap_VicarImageCoordinate_sample_get, METH_O, "VicarImageCoordinate_sample_get(VicarImageCoordinate self) -> double"},
 	 { "VicarImageCoordinate___str__", _wrap_VicarImageCoordinate___str__, METH_O, "__str__(VicarImageCoordinate self) -> std::string"},
-	 { "delete_VicarImageCoordinate", _wrap_delete_VicarImageCoordinate, METH_O, "\n"
-		"delete_VicarImageCoordinate(VicarImageCoordinate self)\n"
-		"\n"
-		"GeoCal::VicarImageCoordinate::~VicarImageCoordinate\n"
-		""},
+	 { "delete_VicarImageCoordinate", _wrap_delete_VicarImageCoordinate, METH_O, "delete_VicarImageCoordinate(VicarImageCoordinate self)"},
 	 { "VicarImageCoordinate_swigregister", VicarImageCoordinate_swigregister, METH_O, NULL},
 	 { "VicarImageCoordinate_swiginit", VicarImageCoordinate_swiginit, METH_VARARGS, NULL},
 	 { "new_ImageCoordinateWithDerivative", _wrap_new_ImageCoordinateWithDerivative, METH_VARARGS, "\n"
@@ -14646,11 +14626,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "ImageCoordinateWithDerivative___str__", _wrap_ImageCoordinateWithDerivative___str__, METH_O, "__str__(ImageCoordinateWithDerivative self) -> std::string"},
-	 { "delete_ImageCoordinateWithDerivative", _wrap_delete_ImageCoordinateWithDerivative, METH_O, "\n"
-		"delete_ImageCoordinateWithDerivative(ImageCoordinateWithDerivative self)\n"
-		"\n"
-		"GeoCal::ImageCoordinateWithDerivative::~ImageCoordinateWithDerivative\n"
-		""},
+	 { "delete_ImageCoordinateWithDerivative", _wrap_delete_ImageCoordinateWithDerivative, METH_O, "delete_ImageCoordinateWithDerivative(ImageCoordinateWithDerivative self)"},
 	 { "ImageCoordinateWithDerivative_swigregister", ImageCoordinateWithDerivative_swigregister, METH_O, NULL},
 	 { "ImageCoordinateWithDerivative_swiginit", ImageCoordinateWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { "Vector_ImageCoordinate_iterator", _wrap_Vector_ImageCoordinate_iterator, METH_O, "iterator(Vector_ImageCoordinate self) -> SwigPyIterator"},

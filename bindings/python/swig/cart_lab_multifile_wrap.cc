@@ -9533,23 +9533,11 @@ static PyMethodDef SwigMethods[] = {
 		"Database base directory.  \n"
 		"\n"
 		""},
-	 { "delete_CartLabMultifile", _wrap_delete_CartLabMultifile, METH_O, "\n"
-		"delete_CartLabMultifile(CartLabMultifile self)\n"
-		"\n"
-		"GeoCal::CartLabMultifile::~CartLabMultifile\n"
-		""},
+	 { "delete_CartLabMultifile", _wrap_delete_CartLabMultifile, METH_O, "delete_CartLabMultifile(CartLabMultifile self)"},
 	 { "CartLabMultifile_swigregister", CartLabMultifile_swigregister, METH_O, NULL},
-	 { "delete_GdalCartLabMultifile", _wrap_delete_GdalCartLabMultifile, METH_O, "\n"
-		"delete_GdalCartLabMultifile(GdalCartLabMultifile self)\n"
-		"\n"
-		"GeoCal::GdalCartLabMultifile::~GdalCartLabMultifile\n"
-		""},
+	 { "delete_GdalCartLabMultifile", _wrap_delete_GdalCartLabMultifile, METH_O, "delete_GdalCartLabMultifile(GdalCartLabMultifile self)"},
 	 { "GdalCartLabMultifile_swigregister", GdalCartLabMultifile_swigregister, METH_O, NULL},
-	 { "delete_VicarCartLabMultifile", _wrap_delete_VicarCartLabMultifile, METH_O, "\n"
-		"delete_VicarCartLabMultifile(VicarCartLabMultifile self)\n"
-		"\n"
-		"GeoCal::VicarCartLabMultifile::~VicarCartLabMultifile\n"
-		""},
+	 { "delete_VicarCartLabMultifile", _wrap_delete_VicarCartLabMultifile, METH_O, "delete_VicarCartLabMultifile(VicarCartLabMultifile self)"},
 	 { "VicarCartLabMultifile_swigregister", VicarCartLabMultifile_swigregister, METH_O, NULL},
 	 { "new_VicarCartLabMultifileSetup", _wrap_new_VicarCartLabMultifileSetup, METH_VARARGS, "\n"
 		"VicarCartLabMultifileSetup(boost::shared_ptr< GeoCal::MapInfo > const Minfo, int Number_line_per_tile=100, int Number_sample_per_tile=-1, int Number_tile_each_file=4, int Number_tile=4, bool Favor_memory_mapped=True, bool No_coverage_is_error=True, int No_coverage_fill_value=-1, bool Force_area_pixel=False)\n"
@@ -9561,11 +9549,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::VicarCartLabMultifileSetup::file_add\n"
 		""},
-	 { "delete_VicarCartLabMultifileSetup", _wrap_delete_VicarCartLabMultifileSetup, METH_O, "\n"
-		"delete_VicarCartLabMultifileSetup(VicarCartLabMultifileSetup self)\n"
-		"\n"
-		"GeoCal::VicarCartLabMultifileSetup::~VicarCartLabMultifileSetup\n"
-		""},
+	 { "delete_VicarCartLabMultifileSetup", _wrap_delete_VicarCartLabMultifileSetup, METH_O, "delete_VicarCartLabMultifileSetup(VicarCartLabMultifileSetup self)"},
 	 { "VicarCartLabMultifileSetup_swigregister", VicarCartLabMultifileSetup_swigregister, METH_O, NULL},
 	 { "VicarCartLabMultifileSetup_swiginit", VicarCartLabMultifileSetup_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9641,23 +9625,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Database base directory.  \n"
 		"\n"
 		""},
-	 { "delete_CartLabMultifile", _wrap_delete_CartLabMultifile, METH_O, "\n"
-		"delete_CartLabMultifile(CartLabMultifile self)\n"
-		"\n"
-		"GeoCal::CartLabMultifile::~CartLabMultifile\n"
-		""},
+	 { "delete_CartLabMultifile", _wrap_delete_CartLabMultifile, METH_O, "delete_CartLabMultifile(CartLabMultifile self)"},
 	 { "CartLabMultifile_swigregister", CartLabMultifile_swigregister, METH_O, NULL},
-	 { "delete_GdalCartLabMultifile", _wrap_delete_GdalCartLabMultifile, METH_O, "\n"
-		"delete_GdalCartLabMultifile(GdalCartLabMultifile self)\n"
-		"\n"
-		"GeoCal::GdalCartLabMultifile::~GdalCartLabMultifile\n"
-		""},
+	 { "delete_GdalCartLabMultifile", _wrap_delete_GdalCartLabMultifile, METH_O, "delete_GdalCartLabMultifile(GdalCartLabMultifile self)"},
 	 { "GdalCartLabMultifile_swigregister", GdalCartLabMultifile_swigregister, METH_O, NULL},
-	 { "delete_VicarCartLabMultifile", _wrap_delete_VicarCartLabMultifile, METH_O, "\n"
-		"delete_VicarCartLabMultifile(VicarCartLabMultifile self)\n"
-		"\n"
-		"GeoCal::VicarCartLabMultifile::~VicarCartLabMultifile\n"
-		""},
+	 { "delete_VicarCartLabMultifile", _wrap_delete_VicarCartLabMultifile, METH_O, "delete_VicarCartLabMultifile(VicarCartLabMultifile self)"},
 	 { "VicarCartLabMultifile_swigregister", VicarCartLabMultifile_swigregister, METH_O, NULL},
 	 { "new_VicarCartLabMultifileSetup", _wrap_new_VicarCartLabMultifileSetup, METH_VARARGS, "\n"
 		"VicarCartLabMultifileSetup(boost::shared_ptr< GeoCal::MapInfo > const Minfo, int Number_line_per_tile=100, int Number_sample_per_tile=-1, int Number_tile_each_file=4, int Number_tile=4, bool Favor_memory_mapped=True, bool No_coverage_is_error=True, int No_coverage_fill_value=-1, bool Force_area_pixel=False)\n"
@@ -9669,11 +9641,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::VicarCartLabMultifileSetup::file_add\n"
 		""},
-	 { "delete_VicarCartLabMultifileSetup", _wrap_delete_VicarCartLabMultifileSetup, METH_O, "\n"
-		"delete_VicarCartLabMultifileSetup(VicarCartLabMultifileSetup self)\n"
-		"\n"
-		"GeoCal::VicarCartLabMultifileSetup::~VicarCartLabMultifileSetup\n"
-		""},
+	 { "delete_VicarCartLabMultifileSetup", _wrap_delete_VicarCartLabMultifileSetup, METH_O, "delete_VicarCartLabMultifileSetup(VicarCartLabMultifileSetup self)"},
 	 { "VicarCartLabMultifileSetup_swigregister", VicarCartLabMultifileSetup_swigregister, METH_O, NULL},
 	 { "VicarCartLabMultifileSetup_swiginit", VicarCartLabMultifileSetup_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

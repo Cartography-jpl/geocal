@@ -1,5 +1,4 @@
-#ifndef IGC_MAP_PROJECTED_H
-#define IGC_MAP_PROJECTED_H
+#pragma once
 #include "image_ground_connection.h"
 #include "calc_raster.h"
 #include "calc_raster_multi_band.h"
@@ -13,7 +12,6 @@ namespace GeoCal {
 
 class IgcMapProjectedBase : public Printable<IgcMapProjectedBase> {
 public:
-  ~IgcMapProjectedBase() override = default;
   const boost::shared_ptr<ImageGroundConnection>& igc_original() const
   {
     return igc_original_;
@@ -83,12 +81,6 @@ public:
                   int Grid_spacing = 1, int Avg_fact = -1,
                   bool Read_into_memory = true, int Number_tile_line = -1,
                   int Number_tile_sample = -1, double Fill_value = 0.0);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~IgcMapProjected() override = default;
   void print(std::ostream& Os) const override;
 protected:
   void calc(int Lstart, int Sstart) const override;
@@ -139,12 +131,6 @@ public:
                            int Number_tile_line = -1,
                            int Number_tile_sample = -1,
                            double Fill_value = 0.0);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~IgcMapProjectedMultiBand() override = default;
   void print(std::ostream& Os) const override;
 protected:
   void calc(int Lstart, int Sstart) const override;
@@ -160,4 +146,3 @@ private:
 GEOCAL_EXPORT_KEY(IgcMapProjectedBase);
 GEOCAL_EXPORT_KEY(IgcMapProjected);
 GEOCAL_EXPORT_KEY(IgcMapProjectedMultiBand);
-#endif

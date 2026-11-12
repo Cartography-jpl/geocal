@@ -1,5 +1,4 @@
-#ifndef VFUNCTOR_WITH_DERIVATIVE_H
-#define VFUNCTOR_WITH_DERIVATIVE_H
+#pragma once
 #include "functor.h"
 
 /****************************************************************/ /**
@@ -32,4 +31,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(VFunctorWithDerivative);
-#endif

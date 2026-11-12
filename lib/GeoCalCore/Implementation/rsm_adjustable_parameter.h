@@ -1,5 +1,4 @@
-#ifndef RSM_ADJUSTABLE_PARAMETER_H
-#define RSM_ADJUSTABLE_PARAMETER_H
+#pragma once
 #include "printable.h"
 #include "with_parameter.h"
 #include "ground_coordinate.h"
@@ -24,7 +23,6 @@ public:
       triangulation_id_(Triangulation_id)
   {
   }
-  ~RsmAdjustableParameter() override = default;
   //-----------------------------------------------------------------------
   /// Image identification.
   //-----------------------------------------------------------------------
@@ -111,4 +109,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RsmAdjustableParameter);
-#endif

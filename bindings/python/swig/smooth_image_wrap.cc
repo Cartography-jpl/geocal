@@ -7094,11 +7094,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::SmoothImage::number_half_size\n"
 		""},
-	 { "delete_SmoothImage", _wrap_delete_SmoothImage, METH_O, "\n"
-		"delete_SmoothImage(SmoothImage self)\n"
-		"\n"
-		"GeoCal::SmoothImage::~SmoothImage\n"
-		""},
+	 { "delete_SmoothImage", _wrap_delete_SmoothImage, METH_O, "delete_SmoothImage(SmoothImage self)"},
 	 { "SmoothImage_swigregister", SmoothImage_swigregister, METH_O, NULL},
 	 { "SmoothImage_swiginit", SmoothImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7148,11 +7144,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::SmoothImage::number_half_size\n"
 		""},
-	 { "delete_SmoothImage", _wrap_delete_SmoothImage, METH_O, "\n"
-		"delete_SmoothImage(SmoothImage self)\n"
-		"\n"
-		"GeoCal::SmoothImage::~SmoothImage\n"
-		""},
+	 { "delete_SmoothImage", _wrap_delete_SmoothImage, METH_O, "delete_SmoothImage(SmoothImage self)"},
 	 { "SmoothImage_swigregister", SmoothImage_swigregister, METH_O, NULL},
 	 { "SmoothImage_swiginit", SmoothImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

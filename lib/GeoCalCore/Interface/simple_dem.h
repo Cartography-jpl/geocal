@@ -1,5 +1,4 @@
-#ifndef SIMPLE_DEM_H
-#define SIMPLE_DEM_H
+#pragma once
 #include "dem.h"
 #include "geodetic.h"
 
@@ -17,12 +16,6 @@ public:
   //-----------------------------------------------------------------------
 
   explicit SimpleDemT(double H = 0) : h_(H) {}
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~SimpleDemT() override = default;
 
   //-----------------------------------------------------------------------
   /// Return height of surface above/below the reference surface (e.g.,
@@ -97,4 +90,3 @@ using SimpleDem = SimpleDemT<Geodetic>;
 }
 
 GEOCAL_EXPORT_KEY(SimpleDem);
-#endif

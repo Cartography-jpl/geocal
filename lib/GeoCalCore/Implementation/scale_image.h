@@ -1,5 +1,4 @@
-#ifndef SCALE_IMAGE_H
-#define SCALE_IMAGE_H
+#pragma once
 #include "calc_raster.h"
 #include "calc_raster_multi_band.h"
 #include "image_ground_connection.h"
@@ -16,7 +15,6 @@ public:
     : CalcRaster(*Data), raw_data_(Data), scale_(Scale_factor)
   {
   }
-  ~ScaleImage() override = default;
   void print(std::ostream& Os) const override
   {
     Os << "ScaleImage\n"
@@ -52,7 +50,6 @@ public:
       raw_data_(Data), scale_(Scale_factor)
   {
   }
-  ~ScaleImageMultiBand() override = default;
   void print(std::ostream& Os) const override
   {
     Os << "ScaleImageMultiBand\n"
@@ -82,7 +79,6 @@ class ScaleImageGroundConnection : public virtual ImageGroundConnectionCopy {
 public:
   ScaleImageGroundConnection(
       const boost::shared_ptr<ImageGroundConnection>& Igc, double Scale_factor);
-  ~ScaleImageGroundConnection() override = default;
   void print(std::ostream& Os) const override;
 protected:
   ScaleImageGroundConnection() = default;
@@ -94,4 +90,3 @@ private:
 GEOCAL_EXPORT_KEY(ScaleImage);
 GEOCAL_EXPORT_KEY(ScaleImageMultiBand);
 GEOCAL_EXPORT_KEY(ScaleImageGroundConnection);
-#endif

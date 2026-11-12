@@ -18,7 +18,6 @@ public:
     : CalcRaster(static_cast<const RasterImage&>(M)), m(M)
   {
   }
-  ~RasterImageWrapClosest() override = default;
 protected:
   void calc(int Lstart, int Sstart) const override
   {
@@ -34,7 +33,6 @@ public:
     : CalcRaster(static_cast<const RasterImage&>(M)), m(M), class_id(Class_id)
   {
   }
-  ~RasterImageWrapMaterial() override = default;
 protected:
   void calc(int Lstart, int Sstart) const override
   {

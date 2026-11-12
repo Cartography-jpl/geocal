@@ -7297,13 +7297,7 @@ static PyMethodDef SwigMethods[] = {
 		"Constructor. The azimuth and zenith angles should be in degrees.  \n"
 		"\n"
 		""},
-	 { "delete_GroundMspiOrbit", _wrap_delete_GroundMspiOrbit, METH_O, "\n"
-		"delete_GroundMspiOrbit(GroundMspiOrbit self)\n"
-		"\n"
-		"GeoCal::GroundMspiOrbit::~GroundMspiOrbit\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GroundMspiOrbit", _wrap_delete_GroundMspiOrbit, METH_O, "delete_GroundMspiOrbit(GroundMspiOrbit self)"},
 	 { "GroundMspiOrbit_swigregister", GroundMspiOrbit_swigregister, METH_O, NULL},
 	 { "GroundMspiOrbit_swiginit", GroundMspiOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7385,13 +7379,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Constructor. The azimuth and zenith angles should be in degrees.  \n"
 		"\n"
 		""},
-	 { "delete_GroundMspiOrbit", _wrap_delete_GroundMspiOrbit, METH_O, "\n"
-		"delete_GroundMspiOrbit(GroundMspiOrbit self)\n"
-		"\n"
-		"GeoCal::GroundMspiOrbit::~GroundMspiOrbit\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GroundMspiOrbit", _wrap_delete_GroundMspiOrbit, METH_O, "delete_GroundMspiOrbit(GroundMspiOrbit self)"},
 	 { "GroundMspiOrbit_swigregister", GroundMspiOrbit_swigregister, METH_O, NULL},
 	 { "GroundMspiOrbit_swiginit", GroundMspiOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

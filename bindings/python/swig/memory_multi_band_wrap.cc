@@ -6858,11 +6858,7 @@ static PyMethodDef SwigMethods[] = {
 		"This the underlying data. This is ordered by band, line, and sample.  \n"
 		"\n"
 		""},
-	 { "delete_MemoryMultiBand", _wrap_delete_MemoryMultiBand, METH_O, "\n"
-		"delete_MemoryMultiBand(MemoryMultiBand self)\n"
-		"\n"
-		"GeoCal::MemoryMultiBand::~MemoryMultiBand\n"
-		""},
+	 { "delete_MemoryMultiBand", _wrap_delete_MemoryMultiBand, METH_O, "delete_MemoryMultiBand(MemoryMultiBand self)"},
 	 { "MemoryMultiBand_swigregister", MemoryMultiBand_swigregister, METH_O, NULL},
 	 { "MemoryMultiBand_swiginit", MemoryMultiBand_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6910,11 +6906,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"This the underlying data. This is ordered by band, line, and sample.  \n"
 		"\n"
 		""},
-	 { "delete_MemoryMultiBand", _wrap_delete_MemoryMultiBand, METH_O, "\n"
-		"delete_MemoryMultiBand(MemoryMultiBand self)\n"
-		"\n"
-		"GeoCal::MemoryMultiBand::~MemoryMultiBand\n"
-		""},
+	 { "delete_MemoryMultiBand", _wrap_delete_MemoryMultiBand, METH_O, "delete_MemoryMultiBand(MemoryMultiBand self)"},
 	 { "MemoryMultiBand_swigregister", MemoryMultiBand_swigregister, METH_O, NULL},
 	 { "MemoryMultiBand_swiginit", MemoryMultiBand_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

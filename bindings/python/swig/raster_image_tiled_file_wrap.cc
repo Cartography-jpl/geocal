@@ -7202,11 +7202,7 @@ static PyMethodDef SwigMethods[] = {
 		"Reset number of swap counter to 0.  \n"
 		"\n"
 		""},
-	 { "delete_RasterImageTiledFile", _wrap_delete_RasterImageTiledFile, METH_O, "\n"
-		"delete_RasterImageTiledFile(RasterImageTiledFile self)\n"
-		"\n"
-		"GeoCal::RasterImageTiledFile::~RasterImageTiledFile\n"
-		""},
+	 { "delete_RasterImageTiledFile", _wrap_delete_RasterImageTiledFile, METH_O, "delete_RasterImageTiledFile(RasterImageTiledFile self)"},
 	 { "RasterImageTiledFile_swigregister", RasterImageTiledFile_swigregister, METH_O, NULL},
 	 { "RasterImageTiledFile_swiginit", RasterImageTiledFile_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7277,11 +7273,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Reset number of swap counter to 0.  \n"
 		"\n"
 		""},
-	 { "delete_RasterImageTiledFile", _wrap_delete_RasterImageTiledFile, METH_O, "\n"
-		"delete_RasterImageTiledFile(RasterImageTiledFile self)\n"
-		"\n"
-		"GeoCal::RasterImageTiledFile::~RasterImageTiledFile\n"
-		""},
+	 { "delete_RasterImageTiledFile", _wrap_delete_RasterImageTiledFile, METH_O, "delete_RasterImageTiledFile(RasterImageTiledFile self)"},
 	 { "RasterImageTiledFile_swigregister", RasterImageTiledFile_swigregister, METH_O, NULL},
 	 { "RasterImageTiledFile_swiginit", RasterImageTiledFile_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

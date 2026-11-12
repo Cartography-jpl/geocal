@@ -1,5 +1,4 @@
-#ifndef ORBIT_CORRECTION_H
-#define ORBIT_CORRECTION_H
+#pragma once
 #include "orbit.h"
 
 namespace GeoCal {
@@ -11,8 +10,6 @@ namespace GeoCal {
 *******************************************************************/
 class OrbitCorrection : public Orbit {
 public:
-  ~OrbitCorrection() override = default;
-
   //-----------------------------------------------------------------------
   /// The uncorrected orbit.
   //-----------------------------------------------------------------------
@@ -51,4 +48,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(OrbitCorrection);
-#endif

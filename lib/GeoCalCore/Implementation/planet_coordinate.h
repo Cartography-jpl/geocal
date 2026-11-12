@@ -1,5 +1,4 @@
-#ifndef PLANET_COORDINATE_H
-#define PLANET_COORDINATE_H
+#pragma once
 #include "ground_coordinate.h"
 #include "geocal_matrix.h"
 #include "spice_helper.h"
@@ -77,12 +76,6 @@ public:
   //-----------------------------------------------------------------------
 
   explicit PlanetFixed(int Naif_code = -1) : naif_code_(Naif_code) {}
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~PlanetFixed() override = default;
 
   boost::shared_ptr<CartesianInertial>
   convert_to_ci(const Time& T) const override;
@@ -223,12 +216,6 @@ public:
   {
     position = Pos;
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~PlanetInertial() override = default;
   boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
 
   //-----------------------------------------------------------------------
@@ -313,12 +300,6 @@ public:
   explicit Planetocentric(int Naif_code = -1) : naif_code_(Naif_code) {}
 
   //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~Planetocentric() override = default;
-
-  //-----------------------------------------------------------------------
   /// Height above ellipsoid, in meters.
   //-----------------------------------------------------------------------
 
@@ -378,12 +359,6 @@ public:
   explicit PlanetocentricConverter(int Naif_code = -1) : naif_code_(Naif_code)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~PlanetocentricConverter() override = default;
 
   //-----------------------------------------------------------------------
   /// Convert to Planetocentric. X and Y are longitude and latitude in
@@ -476,12 +451,6 @@ public:
   //-----------------------------------------------------------------------
 
   explicit PlanetSimpleDem(int Naif_code = -1) : h_(0), naif_code_(Naif_code) {}
-
-  //-----------------------------------------------------------------------
-  /// Destructor
-  //-----------------------------------------------------------------------
-
-  ~PlanetSimpleDem() override = default;
 
   void height_range(const GroundCoordinate& Ulc, const GroundCoordinate& Lrc,
                     double& Min_h, double& Max_h,
@@ -593,4 +562,3 @@ GEOCAL_EXPORT_KEY(PlanetInertial);
 GEOCAL_EXPORT_KEY(Planetocentric);
 GEOCAL_EXPORT_KEY(PlanetSimpleDem);
 GEOCAL_EXPORT_KEY(PlanetocentricConverter);
-#endif

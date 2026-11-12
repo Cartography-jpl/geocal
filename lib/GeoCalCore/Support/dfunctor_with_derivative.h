@@ -1,5 +1,4 @@
-#ifndef DFUNCTOR_WITH_DERIVATIVE_H
-#define DFUNCTOR_WITH_DERIVATIVE_H
+#pragma once
 #include "functor.h"
 #include "auto_derivative.h"
 
@@ -29,4 +28,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(DFunctorWithDerivative);
-#endif

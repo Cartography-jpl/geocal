@@ -7482,13 +7482,7 @@ static PyMethodDef SwigMethods[] = {
 		"This is AU (which is defined to be exactly 149597870700 meter).  \n"
 		"\n"
 		""},
-	 { "delete_Ecr", _wrap_delete_Ecr, METH_O, "\n"
-		"delete_Ecr(Ecr self)\n"
-		"\n"
-		"GeoCal::Ecr::~Ecr\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Ecr", _wrap_delete_Ecr, METH_O, "delete_Ecr(Ecr self)"},
 	 { "Ecr_swigregister", Ecr_swigregister, METH_O, NULL},
 	 { "Ecr_swiginit", Ecr_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7588,13 +7582,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"This is AU (which is defined to be exactly 149597870700 meter).  \n"
 		"\n"
 		""},
-	 { "delete_Ecr", _wrap_delete_Ecr, METH_O, "\n"
-		"delete_Ecr(Ecr self)\n"
-		"\n"
-		"GeoCal::Ecr::~Ecr\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_Ecr", _wrap_delete_Ecr, METH_O, "delete_Ecr(Ecr self)"},
 	 { "Ecr_swigregister", Ecr_swigregister, METH_O, NULL},
 	 { "Ecr_swiginit", Ecr_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

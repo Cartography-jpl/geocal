@@ -9744,11 +9744,7 @@ static PyMethodDef SwigMethods[] = {
 		"Map row number to row index.  \n"
 		"\n"
 		""},
-	 { "delete_AirMspiL1b1File", _wrap_delete_AirMspiL1b1File, METH_O, "\n"
-		"delete_AirMspiL1b1File(AirMspiL1b1File self)\n"
-		"\n"
-		"GeoCal::AirMspiL1b1File::~AirMspiL1b1File\n"
-		""},
+	 { "delete_AirMspiL1b1File", _wrap_delete_AirMspiL1b1File, METH_O, "delete_AirMspiL1b1File(AirMspiL1b1File self)"},
 	 { "AirMspiL1b1File_swigregister", AirMspiL1b1File_swigregister, METH_O, NULL},
 	 { "AirMspiL1b1File_swiginit", AirMspiL1b1File_swiginit, METH_VARARGS, NULL},
 	 { "new_AirMspiL1b1", _wrap_new_AirMspiL1b1, METH_VARARGS, "\n"
@@ -9759,11 +9755,7 @@ static PyMethodDef SwigMethods[] = {
 		"Constructor.  \n"
 		"\n"
 		""},
-	 { "delete_AirMspiL1b1", _wrap_delete_AirMspiL1b1, METH_O, "\n"
-		"delete_AirMspiL1b1(AirMspiL1b1 self)\n"
-		"\n"
-		"GeoCal::AirMspiL1b1::~AirMspiL1b1\n"
-		""},
+	 { "delete_AirMspiL1b1", _wrap_delete_AirMspiL1b1, METH_O, "delete_AirMspiL1b1(AirMspiL1b1 self)"},
 	 { "AirMspiL1b1_swigregister", AirMspiL1b1_swigregister, METH_O, NULL},
 	 { "AirMspiL1b1_swiginit", AirMspiL1b1_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9893,11 +9885,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Map row number to row index.  \n"
 		"\n"
 		""},
-	 { "delete_AirMspiL1b1File", _wrap_delete_AirMspiL1b1File, METH_O, "\n"
-		"delete_AirMspiL1b1File(AirMspiL1b1File self)\n"
-		"\n"
-		"GeoCal::AirMspiL1b1File::~AirMspiL1b1File\n"
-		""},
+	 { "delete_AirMspiL1b1File", _wrap_delete_AirMspiL1b1File, METH_O, "delete_AirMspiL1b1File(AirMspiL1b1File self)"},
 	 { "AirMspiL1b1File_swigregister", AirMspiL1b1File_swigregister, METH_O, NULL},
 	 { "AirMspiL1b1File_swiginit", AirMspiL1b1File_swiginit, METH_VARARGS, NULL},
 	 { "new_AirMspiL1b1", _wrap_new_AirMspiL1b1, METH_VARARGS, "\n"
@@ -9908,11 +9896,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Constructor.  \n"
 		"\n"
 		""},
-	 { "delete_AirMspiL1b1", _wrap_delete_AirMspiL1b1, METH_O, "\n"
-		"delete_AirMspiL1b1(AirMspiL1b1 self)\n"
-		"\n"
-		"GeoCal::AirMspiL1b1::~AirMspiL1b1\n"
-		""},
+	 { "delete_AirMspiL1b1", _wrap_delete_AirMspiL1b1, METH_O, "delete_AirMspiL1b1(AirMspiL1b1 self)"},
 	 { "AirMspiL1b1_swigregister", AirMspiL1b1_swigregister, METH_O, NULL},
 	 { "AirMspiL1b1_swiginit", AirMspiL1b1_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

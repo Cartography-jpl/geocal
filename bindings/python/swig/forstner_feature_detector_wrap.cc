@@ -7873,13 +7873,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::ForstnerFeatureDetector::basic_robert_threshold\n"
 		""},
-	 { "delete_ForstnerFeatureDetector", _wrap_delete_ForstnerFeatureDetector, METH_O, "\n"
-		"delete_ForstnerFeatureDetector(ForstnerFeatureDetector self)\n"
-		"\n"
-		"GeoCal::ForstnerFeatureDetector::~ForstnerFeatureDetector\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ForstnerFeatureDetector", _wrap_delete_ForstnerFeatureDetector, METH_O, "delete_ForstnerFeatureDetector(ForstnerFeatureDetector self)"},
 	 { "ForstnerFeatureDetector_swigregister", ForstnerFeatureDetector_swigregister, METH_O, NULL},
 	 { "ForstnerFeatureDetector_swiginit", ForstnerFeatureDetector_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7956,13 +7950,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::ForstnerFeatureDetector::basic_robert_threshold\n"
 		""},
-	 { "delete_ForstnerFeatureDetector", _wrap_delete_ForstnerFeatureDetector, METH_O, "\n"
-		"delete_ForstnerFeatureDetector(ForstnerFeatureDetector self)\n"
-		"\n"
-		"GeoCal::ForstnerFeatureDetector::~ForstnerFeatureDetector\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ForstnerFeatureDetector", _wrap_delete_ForstnerFeatureDetector, METH_O, "delete_ForstnerFeatureDetector(ForstnerFeatureDetector self)"},
 	 { "ForstnerFeatureDetector_swigregister", ForstnerFeatureDetector_swigregister, METH_O, NULL},
 	 { "ForstnerFeatureDetector_swiginit", ForstnerFeatureDetector_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,3 +1,4 @@
+#pragma once
 #include <string>
 #include <boost/shared_ptr.hpp>
 // Newer boost (1.88 and later) makes process v2 the default and has no

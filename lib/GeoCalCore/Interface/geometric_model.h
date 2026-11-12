@@ -1,5 +1,4 @@
-#ifndef GEOMETRIC_MODEL_H
-#define GEOMETRIC_MODEL_H
+#pragma once
 #include "printable.h"
 #include "image_coordinate.h"
 #include "observer.h"
@@ -17,8 +16,6 @@ class GeometricTiePoints; // Forward declaration
 class GeometricModel : public Printable<GeometricModel>,
                        public Observer<GeometricTiePoints> {
 public:
-  ~GeometricModel() override = default;
-
   //-----------------------------------------------------------------------
   /// Map image coordinates to an underlying set of image
   /// coordinates. This takes the image coordinates of the resampled
@@ -57,7 +54,6 @@ class GeometricTiePoints : public Printable<GeometricTiePoints>,
 public:
   GeometricTiePoints() = default;
 
-  ~GeometricTiePoints() override = default;
   void add_point(const ImageCoordinate& X_ic, const ImageCoordinate& Y_ic);
 
   //-----------------------------------------------------------------------
@@ -102,4 +98,3 @@ private:
 
 GEOCAL_EXPORT_KEY(GeometricModel);
 GEOCAL_EXPORT_KEY(GeometricTiePoints);
-#endif

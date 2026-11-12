@@ -1,5 +1,4 @@
-#ifndef MAP_INFO_H
-#define MAP_INFO_H
+#pragma once
 #include "ground_coordinate.h"
 #include "coordinate_converter.h"
 #include "dem.h"
@@ -311,4 +310,3 @@ private:
 }
 GEOCAL_EXPORT_KEY(MapInfo);
 GEOCAL_CLASS_VERSION(MapInfo, 1);
-#endif

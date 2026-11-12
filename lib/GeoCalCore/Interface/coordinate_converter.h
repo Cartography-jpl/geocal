@@ -1,5 +1,4 @@
-#ifndef COORDINATE_CONVERTER_H
-#define COORDINATE_CONVERTER_H
+#pragma once
 #include "ground_coordinate.h"
 #include "dem.h"
 #include "geodetic.h"
@@ -38,12 +37,6 @@ namespace GeoCal {
 class CoordinateConverter : public Printable<CoordinateConverter> {
 public:
   enum { EARTH_NAIF_CODE = 399 };
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~CoordinateConverter() override = default;
 
   //-----------------------------------------------------------------------
   /// This converts from a particular coordinate system, returning a ground
@@ -111,12 +104,6 @@ private:
 class GeodeticConverter : public CoordinateConverter {
 public:
   //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GeodeticConverter() override = default;
-
-  //-----------------------------------------------------------------------
   /// Convert to geodetic. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
@@ -176,12 +163,6 @@ private:
 
 class Geodetic360Converter : public CoordinateConverter {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~Geodetic360Converter() override = default;
-
   //-----------------------------------------------------------------------
   /// Convert to geodetic360. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
@@ -246,12 +227,6 @@ private:
 class GeodeticRadianConverter : public CoordinateConverter {
 public:
   //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GeodeticRadianConverter() override = default;
-
-  //-----------------------------------------------------------------------
   /// Convert to geodetic. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
@@ -314,12 +289,6 @@ private:
 
 class GeodeticRadian2piConverter : public CoordinateConverter {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GeodeticRadian2piConverter() override = default;
-
   //-----------------------------------------------------------------------
   /// Convert to geodetic. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
@@ -386,4 +355,3 @@ GEOCAL_EXPORT_KEY(GeodeticConverter);
 GEOCAL_EXPORT_KEY(Geodetic360Converter);
 GEOCAL_EXPORT_KEY(GeodeticRadianConverter);
 GEOCAL_EXPORT_KEY(GeodeticRadian2piConverter);
-#endif

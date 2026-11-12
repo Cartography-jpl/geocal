@@ -1,5 +1,4 @@
-#ifndef VICAR_ARGUMENT_H
-#define VICAR_ARGUMENT_H
+#pragma once
 #include "geocal_exception.h"
 #include <string>
 #include <vector>
@@ -175,4 +174,3 @@ inline std::vector<std::string> VicarArgument::arg(const std::string& Keyword)
 }
 
 }
-#endif

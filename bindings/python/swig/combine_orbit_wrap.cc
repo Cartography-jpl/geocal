@@ -7054,11 +7054,7 @@ static PyMethodDef SwigMethods[] = {
 		"List of orbits.  \n"
 		"\n"
 		""},
-	 { "delete_CombineOrbit", _wrap_delete_CombineOrbit, METH_O, "\n"
-		"delete_CombineOrbit(CombineOrbit self)\n"
-		"\n"
-		"GeoCal::CombineOrbit::~CombineOrbit\n"
-		""},
+	 { "delete_CombineOrbit", _wrap_delete_CombineOrbit, METH_O, "delete_CombineOrbit(CombineOrbit self)"},
 	 { "CombineOrbit_swigregister", CombineOrbit_swigregister, METH_O, NULL},
 	 { "CombineOrbit_swiginit", CombineOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7122,11 +7118,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"List of orbits.  \n"
 		"\n"
 		""},
-	 { "delete_CombineOrbit", _wrap_delete_CombineOrbit, METH_O, "\n"
-		"delete_CombineOrbit(CombineOrbit self)\n"
-		"\n"
-		"GeoCal::CombineOrbit::~CombineOrbit\n"
-		""},
+	 { "delete_CombineOrbit", _wrap_delete_CombineOrbit, METH_O, "delete_CombineOrbit(CombineOrbit self)"},
 	 { "CombineOrbit_swigregister", CombineOrbit_swigregister, METH_O, NULL},
 	 { "CombineOrbit_swiginit", CombineOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

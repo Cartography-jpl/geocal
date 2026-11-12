@@ -7850,11 +7850,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_UsgsDemData", _wrap_delete_UsgsDemData, METH_O, "\n"
-		"delete_UsgsDemData(UsgsDemData self)\n"
-		"\n"
-		"GeoCal::UsgsDemData::~UsgsDemData\n"
-		""},
+	 { "delete_UsgsDemData", _wrap_delete_UsgsDemData, METH_O, "delete_UsgsDemData(UsgsDemData self)"},
 	 { "UsgsDemData_swigregister", UsgsDemData_swigregister, METH_O, NULL},
 	 { "UsgsDemData_swiginit", UsgsDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_UsgsDem", _wrap_new_UsgsDem, METH_VARARGS, "\n"
@@ -7893,11 +7889,7 @@ static PyMethodDef SwigMethods[] = {
 		"Set number of files we have read back to zero.  \n"
 		"\n"
 		""},
-	 { "delete_UsgsDem", _wrap_delete_UsgsDem, METH_O, "\n"
-		"delete_UsgsDem(UsgsDem self)\n"
-		"\n"
-		"GeoCal::UsgsDem::~UsgsDem\n"
-		""},
+	 { "delete_UsgsDem", _wrap_delete_UsgsDem, METH_O, "delete_UsgsDem(UsgsDem self)"},
 	 { "UsgsDem_swigregister", UsgsDem_swigregister, METH_O, NULL},
 	 { "UsgsDem_swiginit", UsgsDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7948,11 +7940,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_UsgsDemData", _wrap_delete_UsgsDemData, METH_O, "\n"
-		"delete_UsgsDemData(UsgsDemData self)\n"
-		"\n"
-		"GeoCal::UsgsDemData::~UsgsDemData\n"
-		""},
+	 { "delete_UsgsDemData", _wrap_delete_UsgsDemData, METH_O, "delete_UsgsDemData(UsgsDemData self)"},
 	 { "UsgsDemData_swigregister", UsgsDemData_swigregister, METH_O, NULL},
 	 { "UsgsDemData_swiginit", UsgsDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_UsgsDem", _wrap_new_UsgsDem, METH_VARARGS, "\n"
@@ -7991,11 +7979,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Set number of files we have read back to zero.  \n"
 		"\n"
 		""},
-	 { "delete_UsgsDem", _wrap_delete_UsgsDem, METH_O, "\n"
-		"delete_UsgsDem(UsgsDem self)\n"
-		"\n"
-		"GeoCal::UsgsDem::~UsgsDem\n"
-		""},
+	 { "delete_UsgsDem", _wrap_delete_UsgsDem, METH_O, "delete_UsgsDem(UsgsDem self)"},
 	 { "UsgsDem_swigregister", UsgsDem_swigregister, METH_O, NULL},
 	 { "UsgsDem_swiginit", UsgsDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

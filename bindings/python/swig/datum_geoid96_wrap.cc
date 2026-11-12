@@ -6950,11 +6950,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::DatumGeoid96::file_name\n"
 		""},
-	 { "delete_DatumGeoid96", _wrap_delete_DatumGeoid96, METH_O, "\n"
-		"delete_DatumGeoid96(DatumGeoid96 self)\n"
-		"\n"
-		"GeoCal::DatumGeoid96::~DatumGeoid96\n"
-		""},
+	 { "delete_DatumGeoid96", _wrap_delete_DatumGeoid96, METH_O, "delete_DatumGeoid96(DatumGeoid96 self)"},
 	 { "DatumGeoid96_swigregister", DatumGeoid96_swigregister, METH_O, NULL},
 	 { "DatumGeoid96_swiginit", DatumGeoid96_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6999,11 +6995,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::DatumGeoid96::file_name\n"
 		""},
-	 { "delete_DatumGeoid96", _wrap_delete_DatumGeoid96, METH_O, "\n"
-		"delete_DatumGeoid96(DatumGeoid96 self)\n"
-		"\n"
-		"GeoCal::DatumGeoid96::~DatumGeoid96\n"
-		""},
+	 { "delete_DatumGeoid96", _wrap_delete_DatumGeoid96, METH_O, "delete_DatumGeoid96(DatumGeoid96 self)"},
 	 { "DatumGeoid96_swigregister", DatumGeoid96_swigregister, METH_O, NULL},
 	 { "DatumGeoid96_swiginit", DatumGeoid96_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

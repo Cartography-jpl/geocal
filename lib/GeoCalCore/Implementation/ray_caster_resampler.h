@@ -1,5 +1,4 @@
-#ifndef RAY_CASTER_RESAMPLER_H
-#define RAY_CASTER_RESAMPLER_H
+#pragma once
 #include "raster_image.h"
 #include "ray_caster.h"
 
@@ -36,7 +35,6 @@ class RayCasterResampler : public Printable<RayCasterResampler> {
 public:
   RayCasterResampler(const boost::shared_ptr<RayCaster>& Ray_caster,
                      const boost::shared_ptr<MapInfo>& Map_info);
-  ~RayCasterResampler() override = default;
   void ray_cast_step(blitz::Array<int, 6> Ray_cast_res);
   void final_rad_step(const RasterImage& Input_img,
                       blitz::Array<int, 6> Ray_cast_res,
@@ -59,4 +57,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RayCasterResampler);
-#endif

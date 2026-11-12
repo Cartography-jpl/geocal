@@ -1,5 +1,4 @@
-#ifndef DID_DATUM_H
-#define DID_DATUM_H
+#pragma once
 #include "geocal_datum.h"
 #include "map_info.h"
 #include "memory_map_array.h"
@@ -14,12 +13,6 @@ public:
   explicit DidDatum(const std::string& Fname);
   double undulation(const GroundCoordinate& Gc) const override;
   double undulation(const Geodetic& Gc) const override;
-
-  //-----------------------------------------------------------------------
-  /// Destructor
-  //-----------------------------------------------------------------------
-
-  ~DidDatum() override = default;
   //-----------------------------------------------------------------------
   /// Print to stream.
   //-----------------------------------------------------------------------
@@ -42,4 +35,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(DidDatum);
-#endif

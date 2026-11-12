@@ -1,5 +1,4 @@
-#ifndef SUB_RASTER_IMAGE_H
-#define SUB_RASTER_IMAGE_H
+#pragma once
 #include "raster_image_variable.h"
 
 namespace GeoCal {
@@ -18,7 +17,6 @@ public:
                  int boundary = 0);
   SubRasterImage(const boost::shared_ptr<RasterImage>& Raster_image,
                  const MapInfo& Mi, int boundary = 0);
-  ~SubRasterImage() override = default;
 
   //-----------------------------------------------------------------------
   /// Start line of underlying data.
@@ -86,4 +84,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(SubRasterImage);
-#endif

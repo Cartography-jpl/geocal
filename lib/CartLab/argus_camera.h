@@ -1,5 +1,4 @@
-#ifndef ARGUS_CAMERA_H
-#define ARGUS_CAMERA_H
+#pragma once
 #include "printable.h"
 #include "quaternion_camera.h"
 #include "geocal_exception.h"
@@ -15,12 +14,6 @@ class ArgusCamera : public QuaternionCamera {
 public:
   explicit ArgusCamera(double Yaw = 0, double Pitch = 0, double Roll = 0,
                        double Focal_length = 400);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~ArgusCamera() override = default;
 
   //-----------------------------------------------------------------------
   /// Roll angle, in degrees.
@@ -52,4 +45,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(ArgusCamera);
-#endif

@@ -1,5 +1,4 @@
-#ifndef MSPI_PARAXIAL_TRANSFORM_H
-#define MSPI_PARAXIAL_TRANSFORM_H
+#pragma once
 #include "printable.h"
 #include "auto_derivative.h"
 #include <blitz/array.h>
@@ -24,7 +23,6 @@ namespace GeoCal {
 class MspiParaxialTransform : public Printable<MspiParaxialTransform> {
 public:
   explicit MspiParaxialTransform(const std::string& File_name);
-  ~MspiParaxialTransform() override = default;
   void paraxial_to_real(int Row_number, double Paraxial_x, double Paraxial_y,
                         double& Real_x, double& Real_y) const;
   void paraxial_to_real(int Row_number,
@@ -77,4 +75,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(MspiParaxialTransform);
-#endif

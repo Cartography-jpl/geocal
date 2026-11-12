@@ -8757,11 +8757,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::OrbitArray::OrbitArray\n"
 		""},
-	 { "delete_OrbitArray_EciTod_TimeAcs", _wrap_delete_OrbitArray_EciTod_TimeAcs, METH_O, "\n"
-		"delete_OrbitArray_EciTod_TimeAcs(OrbitArray_EciTod_TimeAcs self)\n"
-		"\n"
-		"GeoCal::OrbitArray::~OrbitArray\n"
-		""},
+	 { "delete_OrbitArray_EciTod_TimeAcs", _wrap_delete_OrbitArray_EciTod_TimeAcs, METH_O, "delete_OrbitArray_EciTod_TimeAcs(OrbitArray_EciTod_TimeAcs self)"},
 	 { "OrbitArray_EciTod_TimeAcs_swigregister", OrbitArray_EciTod_TimeAcs_swigregister, METH_O, NULL},
 	 { "OrbitArray_EciTod_TimeAcs_swiginit", OrbitArray_EciTod_TimeAcs_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitArray_Eci_TimePgs", _wrap_new_OrbitArray_Eci_TimePgs, METH_VARARGS, "\n"
@@ -8769,11 +8765,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::OrbitArray::OrbitArray\n"
 		""},
-	 { "delete_OrbitArray_Eci_TimePgs", _wrap_delete_OrbitArray_Eci_TimePgs, METH_O, "\n"
-		"delete_OrbitArray_Eci_TimePgs(OrbitArray_Eci_TimePgs self)\n"
-		"\n"
-		"GeoCal::OrbitArray::~OrbitArray\n"
-		""},
+	 { "delete_OrbitArray_Eci_TimePgs", _wrap_delete_OrbitArray_Eci_TimePgs, METH_O, "delete_OrbitArray_Eci_TimePgs(OrbitArray_Eci_TimePgs self)"},
 	 { "OrbitArray_Eci_TimePgs_swigregister", OrbitArray_Eci_TimePgs_swigregister, METH_O, NULL},
 	 { "OrbitArray_Eci_TimePgs_swiginit", OrbitArray_Eci_TimePgs_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitArray_Eci_TimeJ2000", _wrap_new_OrbitArray_Eci_TimeJ2000, METH_VARARGS, "\n"
@@ -8781,11 +8773,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::OrbitArray::OrbitArray\n"
 		""},
-	 { "delete_OrbitArray_Eci_TimeJ2000", _wrap_delete_OrbitArray_Eci_TimeJ2000, METH_O, "\n"
-		"delete_OrbitArray_Eci_TimeJ2000(OrbitArray_Eci_TimeJ2000 self)\n"
-		"\n"
-		"GeoCal::OrbitArray::~OrbitArray\n"
-		""},
+	 { "delete_OrbitArray_Eci_TimeJ2000", _wrap_delete_OrbitArray_Eci_TimeJ2000, METH_O, "delete_OrbitArray_Eci_TimeJ2000(OrbitArray_Eci_TimeJ2000 self)"},
 	 { "OrbitArray_Eci_TimeJ2000_swigregister", OrbitArray_Eci_TimeJ2000_swigregister, METH_O, NULL},
 	 { "OrbitArray_Eci_TimeJ2000_swiginit", OrbitArray_Eci_TimeJ2000_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitArray_EciTod_TimeJ2000", _wrap_new_OrbitArray_EciTod_TimeJ2000, METH_VARARGS, "\n"
@@ -8793,11 +8781,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::OrbitArray::OrbitArray\n"
 		""},
-	 { "delete_OrbitArray_EciTod_TimeJ2000", _wrap_delete_OrbitArray_EciTod_TimeJ2000, METH_O, "\n"
-		"delete_OrbitArray_EciTod_TimeJ2000(OrbitArray_EciTod_TimeJ2000 self)\n"
-		"\n"
-		"GeoCal::OrbitArray::~OrbitArray\n"
-		""},
+	 { "delete_OrbitArray_EciTod_TimeJ2000", _wrap_delete_OrbitArray_EciTod_TimeJ2000, METH_O, "delete_OrbitArray_EciTod_TimeJ2000(OrbitArray_EciTod_TimeJ2000 self)"},
 	 { "OrbitArray_EciTod_TimeJ2000_swigregister", OrbitArray_EciTod_TimeJ2000_swigregister, METH_O, NULL},
 	 { "OrbitArray_EciTod_TimeJ2000_swiginit", OrbitArray_EciTod_TimeJ2000_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8832,11 +8816,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::OrbitArray::OrbitArray\n"
 		""},
-	 { "delete_OrbitArray_EciTod_TimeAcs", _wrap_delete_OrbitArray_EciTod_TimeAcs, METH_O, "\n"
-		"delete_OrbitArray_EciTod_TimeAcs(OrbitArray_EciTod_TimeAcs self)\n"
-		"\n"
-		"GeoCal::OrbitArray::~OrbitArray\n"
-		""},
+	 { "delete_OrbitArray_EciTod_TimeAcs", _wrap_delete_OrbitArray_EciTod_TimeAcs, METH_O, "delete_OrbitArray_EciTod_TimeAcs(OrbitArray_EciTod_TimeAcs self)"},
 	 { "OrbitArray_EciTod_TimeAcs_swigregister", OrbitArray_EciTod_TimeAcs_swigregister, METH_O, NULL},
 	 { "OrbitArray_EciTod_TimeAcs_swiginit", OrbitArray_EciTod_TimeAcs_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitArray_Eci_TimePgs", _wrap_new_OrbitArray_Eci_TimePgs, METH_VARARGS, "\n"
@@ -8844,11 +8824,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::OrbitArray::OrbitArray\n"
 		""},
-	 { "delete_OrbitArray_Eci_TimePgs", _wrap_delete_OrbitArray_Eci_TimePgs, METH_O, "\n"
-		"delete_OrbitArray_Eci_TimePgs(OrbitArray_Eci_TimePgs self)\n"
-		"\n"
-		"GeoCal::OrbitArray::~OrbitArray\n"
-		""},
+	 { "delete_OrbitArray_Eci_TimePgs", _wrap_delete_OrbitArray_Eci_TimePgs, METH_O, "delete_OrbitArray_Eci_TimePgs(OrbitArray_Eci_TimePgs self)"},
 	 { "OrbitArray_Eci_TimePgs_swigregister", OrbitArray_Eci_TimePgs_swigregister, METH_O, NULL},
 	 { "OrbitArray_Eci_TimePgs_swiginit", OrbitArray_Eci_TimePgs_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitArray_Eci_TimeJ2000", _wrap_new_OrbitArray_Eci_TimeJ2000, METH_VARARGS, "\n"
@@ -8856,11 +8832,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::OrbitArray::OrbitArray\n"
 		""},
-	 { "delete_OrbitArray_Eci_TimeJ2000", _wrap_delete_OrbitArray_Eci_TimeJ2000, METH_O, "\n"
-		"delete_OrbitArray_Eci_TimeJ2000(OrbitArray_Eci_TimeJ2000 self)\n"
-		"\n"
-		"GeoCal::OrbitArray::~OrbitArray\n"
-		""},
+	 { "delete_OrbitArray_Eci_TimeJ2000", _wrap_delete_OrbitArray_Eci_TimeJ2000, METH_O, "delete_OrbitArray_Eci_TimeJ2000(OrbitArray_Eci_TimeJ2000 self)"},
 	 { "OrbitArray_Eci_TimeJ2000_swigregister", OrbitArray_Eci_TimeJ2000_swigregister, METH_O, NULL},
 	 { "OrbitArray_Eci_TimeJ2000_swiginit", OrbitArray_Eci_TimeJ2000_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitArray_EciTod_TimeJ2000", _wrap_new_OrbitArray_EciTod_TimeJ2000, METH_VARARGS, "\n"
@@ -8868,11 +8840,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::OrbitArray::OrbitArray\n"
 		""},
-	 { "delete_OrbitArray_EciTod_TimeJ2000", _wrap_delete_OrbitArray_EciTod_TimeJ2000, METH_O, "\n"
-		"delete_OrbitArray_EciTod_TimeJ2000(OrbitArray_EciTod_TimeJ2000 self)\n"
-		"\n"
-		"GeoCal::OrbitArray::~OrbitArray\n"
-		""},
+	 { "delete_OrbitArray_EciTod_TimeJ2000", _wrap_delete_OrbitArray_EciTod_TimeJ2000, METH_O, "delete_OrbitArray_EciTod_TimeJ2000(OrbitArray_EciTod_TimeJ2000 self)"},
 	 { "OrbitArray_EciTod_TimeJ2000_swigregister", OrbitArray_EciTod_TimeJ2000_swigregister, METH_O, NULL},
 	 { "OrbitArray_EciTod_TimeJ2000_swiginit", OrbitArray_EciTod_TimeJ2000_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

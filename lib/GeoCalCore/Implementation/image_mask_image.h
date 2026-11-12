@@ -1,5 +1,4 @@
-#ifndef IMAGE_MASK_IMAGE_H
-#define IMAGE_MASK_IMAGE_H
+#pragma once
 #include "image_mask.h"
 #include "raster_image.h"
 
@@ -25,12 +24,6 @@ public:
     : img(Img), maskv(Mask_value), oh(Handling)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~ImageMaskImage() override = default;
 
   //-----------------------------------------------------------------------
   /// Handling for data outside of image.
@@ -67,4 +60,3 @@ private:
   OutsideHandling oh;
 };
 }
-#endif

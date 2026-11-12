@@ -1,5 +1,4 @@
-#ifndef CONSTANT_RASTER_IMAGE_H
-#define CONSTANT_RASTER_IMAGE_H
+#pragma once
 #include "raster_image_variable.h"
 
 namespace GeoCal {
@@ -27,8 +26,6 @@ public:
     : RasterImageVariable(Mi), data_(Value)
   {
   }
-
-  ~ConstantRasterImage() override = default;
 
   int unchecked_read(int UNUSED(Line), int UNUSED(Sample)) const override
   {
@@ -73,4 +70,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(ConstantRasterImage);
-#endif

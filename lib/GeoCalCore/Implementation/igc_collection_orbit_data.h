@@ -1,5 +1,4 @@
-#ifndef IGC_COLLECTION_ORBIT_DATA_H
-#define IGC_COLLECTION_ORBIT_DATA_H
+#pragma once
 #include "igc_collection.h"
 #include "orbit_data_image_ground_connection.h"
 
@@ -34,7 +33,6 @@ public:
     add_object(Orb);
     add_object(Cam);
   }
-  ~IgcCollectionOrbitData() override = default;
   int number_image() const override { return static_cast<int>(tm_list.size()); }
 
   boost::shared_ptr<ImageGroundConnection>
@@ -116,4 +114,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(IgcCollectionOrbitData);
-#endif

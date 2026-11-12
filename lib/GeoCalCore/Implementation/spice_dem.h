@@ -1,5 +1,4 @@
-#ifndef SPICE_DEM_H
-#define SPICE_DEM_H
+#pragma once
 #include "dem.h"
 #include "planet_coordinate.h"
 #include "geocal_time.h"
@@ -22,7 +21,6 @@ public:
     : naif_code_(Naif_code), time_(Tm), kernel_list_(Kernel_list)
   {
   }
-  ~SpiceDem() override = default;
   double distance_to_surface(const GroundCoordinate& Gp) const override
   {
     return Gp.height_reference_surface() - height_reference_surface(Gp);
@@ -67,4 +65,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(SpiceDem);
-#endif

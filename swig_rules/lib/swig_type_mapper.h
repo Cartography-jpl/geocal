@@ -1,5 +1,4 @@
-#ifndef SWIG_TYPE_MAPPER_H
-#define SWIG_TYPE_MAPPER_H
+#pragma once
 #include "swig_type_mapper_base.h"
 #include "swig_to_python.h"
 #include "python_ref_ptr_cleanup.h"
@@ -57,7 +56,6 @@ public:
     boost::shared_ptr<T>* v3 = v2 ? new boost::shared_ptr<T>(v2) : nullptr;
     return SWIG_NewPointerObj(SWIG_as_voidptr(v3), sinfo, SWIG_POINTER_OWN);
   }
-  ~SwigTypeMapper() override = default;
 private:
   swig_type_info* sinfo;
   inline PyObject* cpickle_module() const
@@ -100,4 +98,3 @@ private:
   }
 };
 }
-#endif

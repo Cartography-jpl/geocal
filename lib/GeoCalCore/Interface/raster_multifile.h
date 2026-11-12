@@ -1,5 +1,4 @@
-#ifndef RASTER_MULTIFILE_H
-#define RASTER_MULTIFILE_H
+#pragma once
 #include "raster_image_variable.h"
 
 namespace GeoCal {
@@ -116,12 +115,6 @@ struct RasterMultifileTile {
 
 class RasterMultifile : public RasterImageVariable {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~RasterMultifile() override = default;
-
   //-----------------------------------------------------------------------
   /// Return pixel value at given line and sample.
   //-----------------------------------------------------------------------
@@ -302,4 +295,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RasterMultifile);
-#endif

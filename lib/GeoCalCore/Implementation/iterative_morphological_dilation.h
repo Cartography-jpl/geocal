@@ -1,5 +1,4 @@
-#ifndef ITERATIVE_MORPHOLOGICAL_DILATION
-#define ITERATIVE_MORPHOLOGICAL_DILATION
+#pragma once
 #include <blitz/array.h>
 #include "printable.h"
 #include <list>
@@ -52,7 +51,6 @@ public:
       int Window_size = 3, double Sigma = -1,
       PredictionType Prediction_type = GAUSSIAN_WEIGHTED_AVERAGE,
       FrontierFillOrder Frontier_fill_order = RANDOM_ORDER);
-  ~IterativeMorphologicalDilation() override = default;
 
   //-----------------------------------------------------------------------
   /// Image that has been filled in for missing data.
@@ -125,4 +123,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(IterativeMorphologicalDilation);
-#endif

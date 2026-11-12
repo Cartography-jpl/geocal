@@ -1,5 +1,4 @@
-#ifndef GEOCAL_FFTW_H
-#define GEOCAL_FFTW_H
+#pragma once
 #include "printable.h"
 #include <blitz/array.h>
 #include <boost/utility.hpp>
@@ -98,4 +97,3 @@ private:
   void* plan;
 };
 }
-#endif

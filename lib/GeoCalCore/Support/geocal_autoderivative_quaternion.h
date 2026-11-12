@@ -1,5 +1,4 @@
-#ifndef GEOCAL_AUTODERIVATIVE_QUATERNION_H
-#define GEOCAL_AUTODERIVATIVE_QUATERNION_H
+#pragma once
 #include "auto_derivative.h"
 #include "geocal_quaternion.h"
 
@@ -115,4 +114,3 @@ inline void normalize(boost::math::quaternion<AutoDerivative<double>>& Q)
 }
 
 }
-#endif

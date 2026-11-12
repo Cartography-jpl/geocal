@@ -1,5 +1,4 @@
-#ifndef GEOCAL_QUATERNION_H
-#define GEOCAL_QUATERNION_H
+#pragma once
 #include "geocal_exception.h"
 #include "geocal_external_config.h"
 #include "geocal_matrix.h"
@@ -456,4 +455,3 @@ array_to_quaternion(const blitz::Array<T, 1>& m)
 }
 
 }
-#endif

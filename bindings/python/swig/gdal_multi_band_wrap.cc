@@ -11022,11 +11022,7 @@ static PyMethodDef SwigMethods[] = {
 		"automatically does this. But this can be useful in some cases.  \n"
 		"\n"
 		""},
-	 { "delete_GdalMultiBand", _wrap_delete_GdalMultiBand, METH_O, "\n"
-		"delete_GdalMultiBand(GdalMultiBand self)\n"
-		"\n"
-		"GeoCal::GdalMultiBand::~GdalMultiBand\n"
-		""},
+	 { "delete_GdalMultiBand", _wrap_delete_GdalMultiBand, METH_O, "delete_GdalMultiBand(GdalMultiBand self)"},
 	 { "GdalMultiBand_swigregister", GdalMultiBand_swigregister, METH_O, NULL},
 	 { "GdalMultiBand_swiginit", GdalMultiBand_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -11118,11 +11114,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"automatically does this. But this can be useful in some cases.  \n"
 		"\n"
 		""},
-	 { "delete_GdalMultiBand", _wrap_delete_GdalMultiBand, METH_O, "\n"
-		"delete_GdalMultiBand(GdalMultiBand self)\n"
-		"\n"
-		"GeoCal::GdalMultiBand::~GdalMultiBand\n"
-		""},
+	 { "delete_GdalMultiBand", _wrap_delete_GdalMultiBand, METH_O, "delete_GdalMultiBand(GdalMultiBand self)"},
 	 { "GdalMultiBand_swigregister", GdalMultiBand_swigregister, METH_O, NULL},
 	 { "GdalMultiBand_swiginit", GdalMultiBand_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

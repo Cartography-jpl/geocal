@@ -1,5 +1,4 @@
-#ifndef RSM_DIRECT_COVARIANCE_H
-#define RSM_DIRECT_COVARIANCE_H
+#pragma once
 #include "printable.h"
 #include <boost/shared_ptr.hpp>
 
@@ -20,7 +19,6 @@ public:
       triangulation_id_(Triangulation_id)
   {
   }
-  ~RsmDirectCovariance() override = default;
   //-----------------------------------------------------------------------
   /// Image identification.
   //-----------------------------------------------------------------------
@@ -77,4 +75,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RsmDirectCovariance);
-#endif

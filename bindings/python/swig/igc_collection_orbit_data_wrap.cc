@@ -8306,11 +8306,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IgcCollectionOrbitData::image_ground_connection\n"
 		""},
-	 { "delete_IgcCollectionOrbitData", _wrap_delete_IgcCollectionOrbitData, METH_O, "\n"
-		"delete_IgcCollectionOrbitData(IgcCollectionOrbitData self)\n"
-		"\n"
-		"GeoCal::IgcCollectionOrbitData::~IgcCollectionOrbitData\n"
-		""},
+	 { "delete_IgcCollectionOrbitData", _wrap_delete_IgcCollectionOrbitData, METH_O, "delete_IgcCollectionOrbitData(IgcCollectionOrbitData self)"},
 	 { "IgcCollectionOrbitData_swigregister", IgcCollectionOrbitData_swigregister, METH_O, NULL},
 	 { "IgcCollectionOrbitData_swiginit", IgcCollectionOrbitData_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8371,11 +8367,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IgcCollectionOrbitData::image_ground_connection\n"
 		""},
-	 { "delete_IgcCollectionOrbitData", _wrap_delete_IgcCollectionOrbitData, METH_O, "\n"
-		"delete_IgcCollectionOrbitData(IgcCollectionOrbitData self)\n"
-		"\n"
-		"GeoCal::IgcCollectionOrbitData::~IgcCollectionOrbitData\n"
-		""},
+	 { "delete_IgcCollectionOrbitData", _wrap_delete_IgcCollectionOrbitData, METH_O, "delete_IgcCollectionOrbitData(IgcCollectionOrbitData self)"},
 	 { "IgcCollectionOrbitData_swigregister", IgcCollectionOrbitData_swigregister, METH_O, NULL},
 	 { "IgcCollectionOrbitData_swiginit", IgcCollectionOrbitData_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

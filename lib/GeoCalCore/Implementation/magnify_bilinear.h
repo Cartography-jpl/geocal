@@ -1,5 +1,4 @@
-#ifndef MAGNIFY_BILINEAR_H
-#define MAGNIFY_BILINEAR_H
+#pragma once
 #include "calc_raster.h"
 #include "image_ground_connection.h"
 namespace GeoCal {
@@ -11,7 +10,6 @@ class MagnifyBilinear : public CalcRaster {
 public:
   MagnifyBilinear(const boost::shared_ptr<RasterImage>& Data, int Magfactor,
                   int Number_tile = 4);
-  ~MagnifyBilinear() override = default;
   void print(std::ostream& Os) const override
   {
     Os << "MagnifyBilinear\n"
@@ -49,12 +47,6 @@ public:
     dem_ = Ig_original->dem_ptr();
     // No raster image or title
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~MagnifyBilinearImageGroundConnection() override = default;
 
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       boost::shared_ptr<CartesianFixed>& P) const override
@@ -185,4 +177,3 @@ private:
 };
 
 }
-#endif

@@ -7048,13 +7048,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "EciTodBurl_set_delta_ut1", _wrap_EciTodBurl_set_delta_ut1, METH_O, "EciTodBurl_set_delta_ut1(double v)"},
 	 { "EciTodBurl_get_delta_ut1", _wrap_EciTodBurl_get_delta_ut1, METH_NOARGS, "EciTodBurl_get_delta_ut1() -> double"},
-	 { "delete_EciTodBurl", _wrap_delete_EciTodBurl, METH_O, "\n"
-		"delete_EciTodBurl(EciTodBurl self)\n"
-		"\n"
-		"GeoCal::EciTodBurl::~EciTodBurl\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_EciTodBurl", _wrap_delete_EciTodBurl, METH_O, "delete_EciTodBurl(EciTodBurl self)"},
 	 { "EciTodBurl_swigregister", EciTodBurl_swigregister, METH_O, NULL},
 	 { "EciTodBurl_swiginit", EciTodBurl_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7109,13 +7103,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "EciTodBurl_set_delta_ut1", _wrap_EciTodBurl_set_delta_ut1, METH_O, "set_delta_ut1(double v)"},
 	 { "EciTodBurl_get_delta_ut1", _wrap_EciTodBurl_get_delta_ut1, METH_NOARGS, "get_delta_ut1() -> double"},
-	 { "delete_EciTodBurl", _wrap_delete_EciTodBurl, METH_O, "\n"
-		"delete_EciTodBurl(EciTodBurl self)\n"
-		"\n"
-		"GeoCal::EciTodBurl::~EciTodBurl\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_EciTodBurl", _wrap_delete_EciTodBurl, METH_O, "delete_EciTodBurl(EciTodBurl self)"},
 	 { "EciTodBurl_swigregister", EciTodBurl_swigregister, METH_O, NULL},
 	 { "EciTodBurl_swiginit", EciTodBurl_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

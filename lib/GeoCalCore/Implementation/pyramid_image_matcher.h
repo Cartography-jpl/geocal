@@ -1,5 +1,4 @@
-#ifndef PYRAMID_IMAGE_MATCH_H
-#define PYRAMID_IMAGE_MATCH_H
+#pragma once
 #include "image_matcher.h"
 
 namespace GeoCal {
@@ -35,8 +34,6 @@ public:
   {
     range_min_check(start_level, 1);
   }
-
-  ~PyramidImageMatcher() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying image matcher.
@@ -78,4 +75,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(PyramidImageMatcher);
-#endif

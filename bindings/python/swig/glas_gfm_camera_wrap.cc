@@ -14056,11 +14056,7 @@ static PyMethodDef SwigMethods[] = {
 		"field_alignment_fit.  \n"
 		"\n"
 		""},
-	 { "delete_GlasGfmCamera", _wrap_delete_GlasGfmCamera, METH_O, "\n"
-		"delete_GlasGfmCamera(GlasGfmCamera self)\n"
-		"\n"
-		"GeoCal::GlasGfmCamera::~GlasGfmCamera\n"
-		""},
+	 { "delete_GlasGfmCamera", _wrap_delete_GlasGfmCamera, METH_O, "delete_GlasGfmCamera(GlasGfmCamera self)"},
 	 { "GlasGfmCamera_swigregister", GlasGfmCamera_swigregister, METH_O, NULL},
 	 { "GlasGfmCamera_swiginit", GlasGfmCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -14337,11 +14333,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"field_alignment_fit.  \n"
 		"\n"
 		""},
-	 { "delete_GlasGfmCamera", _wrap_delete_GlasGfmCamera, METH_O, "\n"
-		"delete_GlasGfmCamera(GlasGfmCamera self)\n"
-		"\n"
-		"GeoCal::GlasGfmCamera::~GlasGfmCamera\n"
-		""},
+	 { "delete_GlasGfmCamera", _wrap_delete_GlasGfmCamera, METH_O, "delete_GlasGfmCamera(GlasGfmCamera self)"},
 	 { "GlasGfmCamera_swigregister", GlasGfmCamera_swigregister, METH_O, NULL},
 	 { "GlasGfmCamera_swiginit", GlasGfmCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

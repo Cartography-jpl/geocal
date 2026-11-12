@@ -1,5 +1,4 @@
-#ifndef ORBIT_TIME_SHIFT_H
-#define ORBIT_TIME_SHIFT_H
+#pragma once
 #include "orbit.h"
 
 namespace GeoCal {
@@ -21,7 +20,6 @@ class OrbitTimeShift : public Orbit {
 public:
   OrbitTimeShift(const boost::shared_ptr<Orbit> Orbit_original,
                  double Time_shift);
-  ~OrbitTimeShift() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
@@ -56,4 +54,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(OrbitTimeShift);
-#endif

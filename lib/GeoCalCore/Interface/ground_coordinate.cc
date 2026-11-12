@@ -52,7 +52,6 @@ inline double sqr(double x)
 *******************************************************************/
 class DummyToolkitCoordinateInterface : public ToolkitCoordinateInterface {
 public:
-  ~DummyToolkitCoordinateInterface() override = default;
   void to_inertial(int UNUSED(Body_id), const Time& UNUSED(T),
                    const CartesianFixed& UNUSED(From),
                    CartesianInertial& UNUSED(To)) override

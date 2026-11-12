@@ -8072,13 +8072,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IpiImageGroundConnection::velocity_aberration\n"
 		""},
-	 { "delete_IpiImageGroundConnection", _wrap_delete_IpiImageGroundConnection, METH_O, "\n"
-		"delete_IpiImageGroundConnection(IpiImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::IpiImageGroundConnection::~IpiImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_IpiImageGroundConnection", _wrap_delete_IpiImageGroundConnection, METH_O, "delete_IpiImageGroundConnection(IpiImageGroundConnection self)"},
 	 { "IpiImageGroundConnection_swigregister", IpiImageGroundConnection_swigregister, METH_O, NULL},
 	 { "IpiImageGroundConnection_swiginit", IpiImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8151,13 +8145,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IpiImageGroundConnection::velocity_aberration\n"
 		""},
-	 { "delete_IpiImageGroundConnection", _wrap_delete_IpiImageGroundConnection, METH_O, "\n"
-		"delete_IpiImageGroundConnection(IpiImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::IpiImageGroundConnection::~IpiImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_IpiImageGroundConnection", _wrap_delete_IpiImageGroundConnection, METH_O, "delete_IpiImageGroundConnection(IpiImageGroundConnection self)"},
 	 { "IpiImageGroundConnection_swigregister", IpiImageGroundConnection_swigregister, METH_O, NULL},
 	 { "IpiImageGroundConnection_swiginit", IpiImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef DOUGHNUT_AVERAGE_H
-#define DOUGHNUT_AVERAGE_H
+#pragma once
 #include "calc_raster_multi_band.h"
 #include "calc_raster.h"
 
@@ -34,7 +33,6 @@ public:
                            int Window_size = 11, int Doughnut_size = 5,
                            bool Allow_gore = true, int Number_tile_line = -1,
                            int Number_tile_sample = -1, int Number_tile = 4);
-  ~DoughnutAverage() override = default;
 
   blitz::Array<double, 2> cvdnorm(int band, int Lstart, int Sstart,
                                   int Number_line, int Number_sample) const;
@@ -94,7 +92,6 @@ public:
     : CalcRaster(Davg->raster_image(0)), davg_(Davg), band_(Band)
   {
   }
-  ~RasterImageWrapCvdNorm() override = default;
   int band() const { return band_; }
   const boost::shared_ptr<DoughnutAverage>& davg() const { return davg_; }
   void print(std::ostream& Os) const override
@@ -119,7 +116,6 @@ public:
     : CalcRaster(Davg->raster_image(0)), davg_(Davg)
   {
   }
-  ~RasterImageWrapPandif() override = default;
   const boost::shared_ptr<DoughnutAverage>& davg() const { return davg_; }
   void print(std::ostream& Os) const override { Os << "RasterImageWrapPandif"; }
 protected:
@@ -137,4 +133,3 @@ private:
 GEOCAL_EXPORT_KEY(DoughnutAverage);
 GEOCAL_EXPORT_KEY(RasterImageWrapCvdNorm);
 GEOCAL_EXPORT_KEY(RasterImageWrapPandif);
-#endif

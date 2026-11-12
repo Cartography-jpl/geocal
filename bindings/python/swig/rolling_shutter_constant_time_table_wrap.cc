@@ -6952,11 +6952,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::RollingShutterConstantTimeTable::time_space\n"
 		""},
-	 { "delete_RollingShutterConstantTimeTable", _wrap_delete_RollingShutterConstantTimeTable, METH_O, "\n"
-		"delete_RollingShutterConstantTimeTable(RollingShutterConstantTimeTable self)\n"
-		"\n"
-		"GeoCal::RollingShutterConstantTimeTable::~RollingShutterConstantTimeTable\n"
-		""},
+	 { "delete_RollingShutterConstantTimeTable", _wrap_delete_RollingShutterConstantTimeTable, METH_O, "delete_RollingShutterConstantTimeTable(RollingShutterConstantTimeTable self)"},
 	 { "RollingShutterConstantTimeTable_swigregister", RollingShutterConstantTimeTable_swigregister, METH_O, NULL},
 	 { "RollingShutterConstantTimeTable_swiginit", RollingShutterConstantTimeTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6998,11 +6994,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::RollingShutterConstantTimeTable::time_space\n"
 		""},
-	 { "delete_RollingShutterConstantTimeTable", _wrap_delete_RollingShutterConstantTimeTable, METH_O, "\n"
-		"delete_RollingShutterConstantTimeTable(RollingShutterConstantTimeTable self)\n"
-		"\n"
-		"GeoCal::RollingShutterConstantTimeTable::~RollingShutterConstantTimeTable\n"
-		""},
+	 { "delete_RollingShutterConstantTimeTable", _wrap_delete_RollingShutterConstantTimeTable, METH_O, "delete_RollingShutterConstantTimeTable(RollingShutterConstantTimeTable self)"},
 	 { "RollingShutterConstantTimeTable_swigregister", RollingShutterConstantTimeTable_swigregister, METH_O, NULL},
 	 { "RollingShutterConstantTimeTable_swiginit", RollingShutterConstantTimeTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

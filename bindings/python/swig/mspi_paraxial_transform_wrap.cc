@@ -8548,11 +8548,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::MspiParaxialTransform::y0\n"
 		""},
-	 { "delete_MspiParaxialTransform", _wrap_delete_MspiParaxialTransform, METH_O, "\n"
-		"delete_MspiParaxialTransform(MspiParaxialTransform self)\n"
-		"\n"
-		"GeoCal::MspiParaxialTransform::~MspiParaxialTransform\n"
-		""},
+	 { "delete_MspiParaxialTransform", _wrap_delete_MspiParaxialTransform, METH_O, "delete_MspiParaxialTransform(MspiParaxialTransform self)"},
 	 { "MspiParaxialTransform_swigregister", MspiParaxialTransform_swigregister, METH_O, NULL},
 	 { "MspiParaxialTransform_swiginit", MspiParaxialTransform_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8646,11 +8642,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::MspiParaxialTransform::y0\n"
 		""},
-	 { "delete_MspiParaxialTransform", _wrap_delete_MspiParaxialTransform, METH_O, "\n"
-		"delete_MspiParaxialTransform(MspiParaxialTransform self)\n"
-		"\n"
-		"GeoCal::MspiParaxialTransform::~MspiParaxialTransform\n"
-		""},
+	 { "delete_MspiParaxialTransform", _wrap_delete_MspiParaxialTransform, METH_O, "delete_MspiParaxialTransform(MspiParaxialTransform self)"},
 	 { "MspiParaxialTransform_swigregister", MspiParaxialTransform_swigregister, METH_O, NULL},
 	 { "MspiParaxialTransform_swiginit", MspiParaxialTransform_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

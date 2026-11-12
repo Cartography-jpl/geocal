@@ -6812,11 +6812,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "ImageToImageMatch___str__", _wrap_ImageToImageMatch___str__, METH_O, "ImageToImageMatch___str__(ImageToImageMatch self) -> std::string"},
-	 { "delete_ImageToImageMatch", _wrap_delete_ImageToImageMatch, METH_O, "\n"
-		"delete_ImageToImageMatch(ImageToImageMatch self)\n"
-		"\n"
-		"GeoCal::ImageToImageMatch::~ImageToImageMatch\n"
-		""},
+	 { "delete_ImageToImageMatch", _wrap_delete_ImageToImageMatch, METH_O, "delete_ImageToImageMatch(ImageToImageMatch self)"},
 	 { "ImageToImageMatch_swigregister", ImageToImageMatch_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -6862,11 +6858,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "ImageToImageMatch___str__", _wrap_ImageToImageMatch___str__, METH_O, "__str__(ImageToImageMatch self) -> std::string"},
-	 { "delete_ImageToImageMatch", _wrap_delete_ImageToImageMatch, METH_O, "\n"
-		"delete_ImageToImageMatch(ImageToImageMatch self)\n"
-		"\n"
-		"GeoCal::ImageToImageMatch::~ImageToImageMatch\n"
-		""},
+	 { "delete_ImageToImageMatch", _wrap_delete_ImageToImageMatch, METH_O, "delete_ImageToImageMatch(ImageToImageMatch self)"},
 	 { "ImageToImageMatch_swigregister", ImageToImageMatch_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

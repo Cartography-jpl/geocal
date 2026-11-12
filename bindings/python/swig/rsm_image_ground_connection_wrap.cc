@@ -9047,13 +9047,7 @@ static PyMethodDef SwigMethods[] = {
 		"RSM that we are using.  \n"
 		"\n"
 		""},
-	 { "delete_RsmImageGroundConnection", _wrap_delete_RsmImageGroundConnection, METH_O, "\n"
-		"delete_RsmImageGroundConnection(RsmImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::RsmImageGroundConnection::~RsmImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RsmImageGroundConnection", _wrap_delete_RsmImageGroundConnection, METH_O, "delete_RsmImageGroundConnection(RsmImageGroundConnection self)"},
 	 { "RsmImageGroundConnection_swigregister", RsmImageGroundConnection_swigregister, METH_O, NULL},
 	 { "RsmImageGroundConnection_swiginit", RsmImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9108,13 +9102,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"RSM that we are using.  \n"
 		"\n"
 		""},
-	 { "delete_RsmImageGroundConnection", _wrap_delete_RsmImageGroundConnection, METH_O, "\n"
-		"delete_RsmImageGroundConnection(RsmImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::RsmImageGroundConnection::~RsmImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RsmImageGroundConnection", _wrap_delete_RsmImageGroundConnection, METH_O, "delete_RsmImageGroundConnection(RsmImageGroundConnection self)"},
 	 { "RsmImageGroundConnection_swigregister", RsmImageGroundConnection_swigregister, METH_O, NULL},
 	 { "RsmImageGroundConnection_swiginit", RsmImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

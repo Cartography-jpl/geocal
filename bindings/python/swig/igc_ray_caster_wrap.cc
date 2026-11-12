@@ -8585,11 +8585,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IgcRayCaster::number_sample\n"
 		""},
-	 { "delete_IgcRayCaster", _wrap_delete_IgcRayCaster, METH_O, "\n"
-		"delete_IgcRayCaster(IgcRayCaster self)\n"
-		"\n"
-		"GeoCal::IgcRayCaster::~IgcRayCaster\n"
-		""},
+	 { "delete_IgcRayCaster", _wrap_delete_IgcRayCaster, METH_O, "delete_IgcRayCaster(IgcRayCaster self)"},
 	 { "IgcRayCaster_swigregister", IgcRayCaster_swigregister, METH_O, NULL},
 	 { "IgcRayCaster_swiginit", IgcRayCaster_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8693,11 +8689,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IgcRayCaster::number_sample\n"
 		""},
-	 { "delete_IgcRayCaster", _wrap_delete_IgcRayCaster, METH_O, "\n"
-		"delete_IgcRayCaster(IgcRayCaster self)\n"
-		"\n"
-		"GeoCal::IgcRayCaster::~IgcRayCaster\n"
-		""},
+	 { "delete_IgcRayCaster", _wrap_delete_IgcRayCaster, METH_O, "delete_IgcRayCaster(IgcRayCaster self)"},
 	 { "IgcRayCaster_swigregister", IgcRayCaster_swigregister, METH_O, NULL},
 	 { "IgcRayCaster_swiginit", IgcRayCaster_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

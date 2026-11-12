@@ -1,5 +1,4 @@
-#ifndef IGC_COLLECTION_ROLLING_SHUTTER_H
-#define IGC_COLLECTION_ROLLING_SHUTTER_H
+#pragma once
 #include "igc_collection.h"
 #include "igc_rolling_shutter.h"
 
@@ -35,7 +34,6 @@ public:
     add_object(Orb);
     add_object(Cam);
   }
-  ~IgcCollectionRollingShutter() override = default;
   int number_image() const override { return static_cast<int>(tt_list.size()); }
 
   boost::shared_ptr<ImageGroundConnection>
@@ -118,4 +116,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(IgcCollectionRollingShutter);
-#endif

@@ -1,5 +1,4 @@
-#ifndef JIA_SAMPLE_H
-#define JIA_SAMPLE_H
+#pragma once
 #include "printable.h"
 
 namespace GeoCal {
@@ -10,7 +9,6 @@ namespace GeoCal {
 class JiaSample : public Printable<JiaSample> {
 public:
   explicit JiaSample(int Blah) : blah_(Blah) {}
-  ~JiaSample() override = default;
   void jia_func() const;
 
   //-----------------------------------------------------------------------
@@ -40,4 +38,3 @@ private:
 
 // More cookie cutter for serialization.
 GEOCAL_EXPORT_KEY(JiaSample);
-#endif

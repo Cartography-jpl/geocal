@@ -8034,11 +8034,7 @@ static PyMethodDef SwigMethods[] = {
 		"most neighbors first in an iteration). Return a list of these frontier pixels  \n"
 		"\n"
 		""},
-	 { "delete_IterativeMorphologicalDilation", _wrap_delete_IterativeMorphologicalDilation, METH_O, "\n"
-		"delete_IterativeMorphologicalDilation(IterativeMorphologicalDilation self)\n"
-		"\n"
-		"GeoCal::IterativeMorphologicalDilation::~IterativeMorphologicalDilation\n"
-		""},
+	 { "delete_IterativeMorphologicalDilation", _wrap_delete_IterativeMorphologicalDilation, METH_O, "delete_IterativeMorphologicalDilation(IterativeMorphologicalDilation self)"},
 	 { "IterativeMorphologicalDilation_swigregister", IterativeMorphologicalDilation_swigregister, METH_O, NULL},
 	 { "IterativeMorphologicalDilation_swiginit", IterativeMorphologicalDilation_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8175,11 +8171,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"most neighbors first in an iteration). Return a list of these frontier pixels  \n"
 		"\n"
 		""},
-	 { "delete_IterativeMorphologicalDilation", _wrap_delete_IterativeMorphologicalDilation, METH_O, "\n"
-		"delete_IterativeMorphologicalDilation(IterativeMorphologicalDilation self)\n"
-		"\n"
-		"GeoCal::IterativeMorphologicalDilation::~IterativeMorphologicalDilation\n"
-		""},
+	 { "delete_IterativeMorphologicalDilation", _wrap_delete_IterativeMorphologicalDilation, METH_O, "delete_IterativeMorphologicalDilation(IterativeMorphologicalDilation self)"},
 	 { "IterativeMorphologicalDilation_swigregister", IterativeMorphologicalDilation_swigregister, METH_O, NULL},
 	 { "IterativeMorphologicalDilation_swiginit", IterativeMorphologicalDilation_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

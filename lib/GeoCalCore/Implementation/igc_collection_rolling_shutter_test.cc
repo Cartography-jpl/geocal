@@ -29,7 +29,6 @@ public:
                         "Image" + boost::lexical_cast<std::string>(i + 1));
     }
   }
-  ~IgcCollectionRollingShutterFixture() override = default;
   boost::shared_ptr<IgcCollectionRollingShutter> igccol;
 };
 

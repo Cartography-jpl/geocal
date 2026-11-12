@@ -1,5 +1,4 @@
-#ifndef GEOCAL_GSL_MATRIX_H
-#define GEOCAL_GSL_MATRIX_H
+#pragma once
 #include <gsl/gsl_matrix.h>
 #include <blitz/array.h>
 #include <boost/utility.hpp>
@@ -190,4 +189,3 @@ public:
   bool block_owned_{};
 };
 }
-#endif

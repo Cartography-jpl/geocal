@@ -1,5 +1,4 @@
-#ifndef IMAGE_MATCHER_H
-#define IMAGE_MATCHER_H
+#pragma once
 #include "raster_image.h"
 #include "image_coordinate.h"
 #include "image_mask.h"
@@ -13,12 +12,6 @@ namespace GeoCal {
 
 class ImageMatcher : public Printable<ImageMatcher> {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~ImageMatcher() override = default;
-
   //-----------------------------------------------------------------------
   /// Match a point found in the reference image with a point in the new
   /// image. A initial guess in the new image is supplied. We return an
@@ -77,4 +70,3 @@ private:
 
 }
 GEOCAL_EXPORT_KEY(ImageMatcher);
-#endif

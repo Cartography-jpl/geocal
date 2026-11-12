@@ -1,5 +1,4 @@
-#ifndef IGC_SIMULATED_RAY_CASTER_H
-#define IGC_SIMULATED_RAY_CASTER_H
+#pragma once
 #include "image_ground_connection.h"
 #include "calc_raster.h"
 namespace GeoCal {
@@ -31,7 +30,6 @@ public:
       int Number_integration_step = 1, double Raycast_resolution = -1,
       double Max_height = 10e3, int Number_tile_line = -1,
       int Number_tile_sample = -1, double Fill_value = 0.0);
-  ~IgcSimulatedRayCaster() override = default;
   void print(std::ostream& Os) const override;
   const boost::shared_ptr<ImageGroundConnection>& igc() const { return igc_; }
   int number_integration_step() const { return number_integration_step_; }
@@ -55,4 +53,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(IgcSimulatedRayCaster);
-#endif

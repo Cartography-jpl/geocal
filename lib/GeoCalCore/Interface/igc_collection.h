@@ -1,5 +1,4 @@
-#ifndef IGC_COLLECTION_H
-#define IGC_COLLECTION_H
+#pragma once
 #include "image_ground_connection.h"
 
 namespace GeoCal {
@@ -10,7 +9,6 @@ namespace GeoCal {
 class IgcCollection : public Printable<IgcCollection>,
                       public virtual WithParameter {
 public:
-  ~IgcCollection() override = default;
   virtual int number_image() const { return 0; }
 
   //-----------------------------------------------------------------------
@@ -212,5 +210,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(IgcCollection);
-
-#endif

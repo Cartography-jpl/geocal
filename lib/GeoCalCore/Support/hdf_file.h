@@ -1,5 +1,4 @@
-#ifndef HDF_FILE_H
-#define HDF_FILE_H
+#pragma once
 #include "printable.h"
 #include "geocal_exception.h"
 #include <boost/shared_ptr.hpp>
@@ -22,7 +21,6 @@ class HdfFile : public Printable<HdfFile> {
 public:
   enum Mode { READ, CREATE, READ_WRITE };
   explicit HdfFile(const std::string& Fname, Mode M = READ);
-  ~HdfFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Check to see if an object (such as a Dataset) is in the file.
@@ -510,4 +508,3 @@ inline std::string HdfFile::read_field(const std::string& Dataname) const
 }
 
 GEOCAL_EXPORT_KEY(HdfFile);
-#endif

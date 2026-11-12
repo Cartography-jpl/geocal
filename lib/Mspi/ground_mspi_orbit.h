@@ -1,5 +1,4 @@
-#ifndef GROUND_MSPI_ORBIT_H
-#define GROUND_MSPI_ORBIT_H
+#pragma once
 #include "orbit.h" // Definition of Orbit
 
 namespace GeoCal {
@@ -23,12 +22,6 @@ public:
       rotation_rate_(Rotation_rate)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GroundMspiOrbit() override = default;
 
   //-----------------------------------------------------------------------
   /// Starting time
@@ -74,4 +67,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(GroundMspiOrbit);
-#endif

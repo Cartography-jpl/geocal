@@ -1,5 +1,4 @@
-#ifndef VICAR_LITE_FILE_H
-#define VICAR_LITE_FILE_H
+#pragma once
 #include "geocal_exception.h"
 #include "string_to_number.h"
 #include "map_info.h"
@@ -71,7 +70,6 @@ public:
   }
   VicarLiteFile(const std::string& Fname, int Number_line, int Number_sample,
                 const std::string& Type = "BYTE");
-  ~VicarLiteFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Access type of file.
@@ -926,7 +924,6 @@ public:
       rsm_ = f_->rsm();
     map_info_.reset(new MapInfo(Mi));
   }
-  ~VicarLiteRasterImage() override = default;
 
   bool has_igc_glas_gfm() const { return f_->has_igc_glas_gfm(); }
   boost::shared_ptr<ImageGroundConnection> igc_glas_gfm() const
@@ -1108,7 +1105,6 @@ public:
     initialize(D, f_->map_info(), Outside_dem_is_error);
     range_check(band_, 0, f_->number_band());
   }
-  ~VicarLiteDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying file.
@@ -1169,4 +1165,3 @@ private:
 GEOCAL_EXPORT_KEY(VicarLiteFile)
 GEOCAL_EXPORT_KEY(VicarLiteDem)
 GEOCAL_EXPORT_KEY(VicarLiteRasterImage)
-#endif

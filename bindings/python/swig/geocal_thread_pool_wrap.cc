@@ -6940,11 +6940,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "ThreadPool___str__", _wrap_ThreadPool___str__, METH_O, "ThreadPool___str__(ThreadPool self) -> std::string"},
-	 { "delete_ThreadPool", _wrap_delete_ThreadPool, METH_O, "\n"
-		"delete_ThreadPool(ThreadPool self)\n"
-		"\n"
-		"GeoCal::ThreadPool::~ThreadPool\n"
-		""},
+	 { "delete_ThreadPool", _wrap_delete_ThreadPool, METH_O, "delete_ThreadPool(ThreadPool self)"},
 	 { "ThreadPool_swigregister", ThreadPool_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -7006,11 +7002,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "ThreadPool___str__", _wrap_ThreadPool___str__, METH_O, "__str__(ThreadPool self) -> std::string"},
-	 { "delete_ThreadPool", _wrap_delete_ThreadPool, METH_O, "\n"
-		"delete_ThreadPool(ThreadPool self)\n"
-		"\n"
-		"GeoCal::ThreadPool::~ThreadPool\n"
-		""},
+	 { "delete_ThreadPool", _wrap_delete_ThreadPool, METH_O, "delete_ThreadPool(ThreadPool self)"},
 	 { "ThreadPool_swigregister", ThreadPool_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

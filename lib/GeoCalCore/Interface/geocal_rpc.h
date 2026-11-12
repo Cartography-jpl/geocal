@@ -1,5 +1,4 @@
-#ifndef RPC_H
-#define RPC_H
+#pragma once
 #include "printable.h"
 #include "image_coordinate.h"
 #include "ground_coordinate.h"
@@ -574,4 +573,3 @@ private:
 
 GEOCAL_EXPORT_KEY(Rpc);
 GEOCAL_CLASS_VERSION(Rpc, 1);
-#endif

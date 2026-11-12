@@ -1,5 +1,4 @@
-#ifndef GEOTIFF_FILE_H
-#define GEOTIFF_FILE_H
+#pragma once
 #include "printable.h"
 #include <boost/utility.hpp>
 #include <unistd.h>
@@ -206,4 +205,3 @@ template<> blitz::Array<double, 1> GeotiffFile::get_tiftag(tiftag_t K) const;
 }
 
 GEOCAL_EXPORT_KEY(GeotiffFile);
-#endif

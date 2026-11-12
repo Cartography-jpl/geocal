@@ -16843,11 +16843,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "LookVectorDouble___str__", _wrap_LookVectorDouble___str__, METH_O, "LookVectorDouble___str__(LookVectorDouble self) -> std::string"},
-	 { "delete_LookVectorDouble", _wrap_delete_LookVectorDouble, METH_O, "\n"
-		"delete_LookVectorDouble(LookVectorDouble self)\n"
-		"\n"
-		"GeoCal::LookVector::~LookVector\n"
-		""},
+	 { "delete_LookVectorDouble", _wrap_delete_LookVectorDouble, METH_O, "delete_LookVectorDouble(LookVectorDouble self)"},
 	 { "LookVectorDouble_swigregister", LookVectorDouble_swigregister, METH_O, NULL},
 	 { "LookVectorAutoDerivativeDouble__v_look_vector", _wrap_LookVectorAutoDerivativeDouble__v_look_vector, METH_VARARGS, "\n"
 		"LookVectorAutoDerivativeDouble__v_look_vector(LookVectorAutoDerivativeDouble self) -> ArrayAutoDerivativeDouble_1\n"
@@ -16876,11 +16872,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "LookVectorAutoDerivativeDouble___str__", _wrap_LookVectorAutoDerivativeDouble___str__, METH_O, "LookVectorAutoDerivativeDouble___str__(LookVectorAutoDerivativeDouble self) -> std::string"},
-	 { "delete_LookVectorAutoDerivativeDouble", _wrap_delete_LookVectorAutoDerivativeDouble, METH_O, "\n"
-		"delete_LookVectorAutoDerivativeDouble(LookVectorAutoDerivativeDouble self)\n"
-		"\n"
-		"GeoCal::LookVector::~LookVector\n"
-		""},
+	 { "delete_LookVectorAutoDerivativeDouble", _wrap_delete_LookVectorAutoDerivativeDouble, METH_O, "delete_LookVectorAutoDerivativeDouble(LookVectorAutoDerivativeDouble self)"},
 	 { "LookVectorAutoDerivativeDouble_swigregister", LookVectorAutoDerivativeDouble_swigregister, METH_O, NULL},
 	 { "new_ScLookVector", _wrap_new_ScLookVector, METH_VARARGS, "\n"
 		"ScLookVector()\n"
@@ -16907,11 +16899,7 @@ static PyMethodDef SwigMethods[] = {
 		"Create a ScLookVector from the field angle values in degrees.  \n"
 		"\n"
 		""},
-	 { "delete_ScLookVector", _wrap_delete_ScLookVector, METH_O, "\n"
-		"delete_ScLookVector(ScLookVector self)\n"
-		"\n"
-		"GeoCal::ScLookVector::~ScLookVector\n"
-		""},
+	 { "delete_ScLookVector", _wrap_delete_ScLookVector, METH_O, "delete_ScLookVector(ScLookVector self)"},
 	 { "ScLookVector_swigregister", ScLookVector_swigregister, METH_O, NULL},
 	 { "ScLookVector_swiginit", ScLookVector_swiginit, METH_VARARGS, NULL},
 	 { "new_ScLookVectorWithDerivative", _wrap_new_ScLookVectorWithDerivative, METH_VARARGS, "\n"
@@ -16923,11 +16911,7 @@ static PyMethodDef SwigMethods[] = {
 		"GeoCal::ScLookVectorWithDerivative::ScLookVectorWithDerivative\n"
 		""},
 	 { "ScLookVectorWithDerivative___str__", _wrap_ScLookVectorWithDerivative___str__, METH_O, "ScLookVectorWithDerivative___str__(ScLookVectorWithDerivative self) -> std::string"},
-	 { "delete_ScLookVectorWithDerivative", _wrap_delete_ScLookVectorWithDerivative, METH_O, "\n"
-		"delete_ScLookVectorWithDerivative(ScLookVectorWithDerivative self)\n"
-		"\n"
-		"GeoCal::ScLookVectorWithDerivative::~ScLookVectorWithDerivative\n"
-		""},
+	 { "delete_ScLookVectorWithDerivative", _wrap_delete_ScLookVectorWithDerivative, METH_O, "delete_ScLookVectorWithDerivative(ScLookVectorWithDerivative self)"},
 	 { "ScLookVectorWithDerivative_swigregister", ScLookVectorWithDerivative_swigregister, METH_O, NULL},
 	 { "ScLookVectorWithDerivative_swiginit", ScLookVectorWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { "new_CartesianInertialLookVector", _wrap_new_CartesianInertialLookVector, METH_VARARGS, "\n"
@@ -16941,11 +16925,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "CartesianInertialLookVector___str__", _wrap_CartesianInertialLookVector___str__, METH_O, "CartesianInertialLookVector___str__(CartesianInertialLookVector self) -> std::string"},
-	 { "delete_CartesianInertialLookVector", _wrap_delete_CartesianInertialLookVector, METH_O, "\n"
-		"delete_CartesianInertialLookVector(CartesianInertialLookVector self)\n"
-		"\n"
-		"GeoCal::CartesianInertialLookVector::~CartesianInertialLookVector\n"
-		""},
+	 { "delete_CartesianInertialLookVector", _wrap_delete_CartesianInertialLookVector, METH_O, "delete_CartesianInertialLookVector(CartesianInertialLookVector self)"},
 	 { "CartesianInertialLookVector_swigregister", CartesianInertialLookVector_swigregister, METH_O, NULL},
 	 { "CartesianInertialLookVector_swiginit", CartesianInertialLookVector_swiginit, METH_VARARGS, NULL},
 	 { "new_CartesianInertialLookVectorWithDerivative", _wrap_new_CartesianInertialLookVectorWithDerivative, METH_VARARGS, "\n"
@@ -16959,11 +16939,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "CartesianInertialLookVectorWithDerivative___str__", _wrap_CartesianInertialLookVectorWithDerivative___str__, METH_O, "CartesianInertialLookVectorWithDerivative___str__(CartesianInertialLookVectorWithDerivative self) -> std::string"},
-	 { "delete_CartesianInertialLookVectorWithDerivative", _wrap_delete_CartesianInertialLookVectorWithDerivative, METH_O, "\n"
-		"delete_CartesianInertialLookVectorWithDerivative(CartesianInertialLookVectorWithDerivative self)\n"
-		"\n"
-		"GeoCal::CartesianInertialLookVectorWithDerivative::~CartesianInertialLookVectorWithDerivative\n"
-		""},
+	 { "delete_CartesianInertialLookVectorWithDerivative", _wrap_delete_CartesianInertialLookVectorWithDerivative, METH_O, "delete_CartesianInertialLookVectorWithDerivative(CartesianInertialLookVectorWithDerivative self)"},
 	 { "CartesianInertialLookVectorWithDerivative_swigregister", CartesianInertialLookVectorWithDerivative_swigregister, METH_O, NULL},
 	 { "CartesianInertialLookVectorWithDerivative_swiginit", CartesianInertialLookVectorWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { "new_DcsLookVector", _wrap_new_DcsLookVector, METH_VARARGS, "\n"
@@ -16976,11 +16952,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "DcsLookVector___str__", _wrap_DcsLookVector___str__, METH_O, "DcsLookVector___str__(DcsLookVector self) -> std::string"},
-	 { "delete_DcsLookVector", _wrap_delete_DcsLookVector, METH_O, "\n"
-		"delete_DcsLookVector(DcsLookVector self)\n"
-		"\n"
-		"GeoCal::DcsLookVector::~DcsLookVector\n"
-		""},
+	 { "delete_DcsLookVector", _wrap_delete_DcsLookVector, METH_O, "delete_DcsLookVector(DcsLookVector self)"},
 	 { "DcsLookVector_swigregister", DcsLookVector_swigregister, METH_O, NULL},
 	 { "DcsLookVector_swiginit", DcsLookVector_swiginit, METH_VARARGS, NULL},
 	 { "new_DcsLookVectorWithDerivative", _wrap_new_DcsLookVectorWithDerivative, METH_VARARGS, "\n"
@@ -16993,11 +16965,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "DcsLookVectorWithDerivative___str__", _wrap_DcsLookVectorWithDerivative___str__, METH_O, "DcsLookVectorWithDerivative___str__(DcsLookVectorWithDerivative self) -> std::string"},
-	 { "delete_DcsLookVectorWithDerivative", _wrap_delete_DcsLookVectorWithDerivative, METH_O, "\n"
-		"delete_DcsLookVectorWithDerivative(DcsLookVectorWithDerivative self)\n"
-		"\n"
-		"GeoCal::DcsLookVectorWithDerivative::~DcsLookVectorWithDerivative\n"
-		""},
+	 { "delete_DcsLookVectorWithDerivative", _wrap_delete_DcsLookVectorWithDerivative, METH_O, "delete_DcsLookVectorWithDerivative(DcsLookVectorWithDerivative self)"},
 	 { "DcsLookVectorWithDerivative_swigregister", DcsLookVectorWithDerivative_swigregister, METH_O, NULL},
 	 { "DcsLookVectorWithDerivative_swiginit", DcsLookVectorWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { "new_CartesianFixedLookVectorWithDerivative", _wrap_new_CartesianFixedLookVectorWithDerivative, METH_VARARGS, "\n"
@@ -17011,11 +16979,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "CartesianFixedLookVectorWithDerivative___str__", _wrap_CartesianFixedLookVectorWithDerivative___str__, METH_O, "CartesianFixedLookVectorWithDerivative___str__(CartesianFixedLookVectorWithDerivative self) -> std::string"},
-	 { "delete_CartesianFixedLookVectorWithDerivative", _wrap_delete_CartesianFixedLookVectorWithDerivative, METH_O, "\n"
-		"delete_CartesianFixedLookVectorWithDerivative(CartesianFixedLookVectorWithDerivative self)\n"
-		"\n"
-		"GeoCal::CartesianFixedLookVectorWithDerivative::~CartesianFixedLookVectorWithDerivative\n"
-		""},
+	 { "delete_CartesianFixedLookVectorWithDerivative", _wrap_delete_CartesianFixedLookVectorWithDerivative, METH_O, "delete_CartesianFixedLookVectorWithDerivative(CartesianFixedLookVectorWithDerivative self)"},
 	 { "CartesianFixedLookVectorWithDerivative_swigregister", CartesianFixedLookVectorWithDerivative_swigregister, METH_O, NULL},
 	 { "CartesianFixedLookVectorWithDerivative_swiginit", CartesianFixedLookVectorWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -17196,11 +17160,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "LookVectorDouble___str__", _wrap_LookVectorDouble___str__, METH_O, "__str__(LookVectorDouble self) -> std::string"},
-	 { "delete_LookVectorDouble", _wrap_delete_LookVectorDouble, METH_O, "\n"
-		"delete_LookVectorDouble(LookVectorDouble self)\n"
-		"\n"
-		"GeoCal::LookVector::~LookVector\n"
-		""},
+	 { "delete_LookVectorDouble", _wrap_delete_LookVectorDouble, METH_O, "delete_LookVectorDouble(LookVectorDouble self)"},
 	 { "LookVectorDouble_swigregister", LookVectorDouble_swigregister, METH_O, NULL},
 	 { "LookVectorAutoDerivativeDouble__v_look_vector", _wrap_LookVectorAutoDerivativeDouble__v_look_vector, METH_VARARGS, "\n"
 		"_v_look_vector(LookVectorAutoDerivativeDouble self) -> ArrayAutoDerivativeDouble_1\n"
@@ -17229,11 +17189,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "LookVectorAutoDerivativeDouble___str__", _wrap_LookVectorAutoDerivativeDouble___str__, METH_O, "__str__(LookVectorAutoDerivativeDouble self) -> std::string"},
-	 { "delete_LookVectorAutoDerivativeDouble", _wrap_delete_LookVectorAutoDerivativeDouble, METH_O, "\n"
-		"delete_LookVectorAutoDerivativeDouble(LookVectorAutoDerivativeDouble self)\n"
-		"\n"
-		"GeoCal::LookVector::~LookVector\n"
-		""},
+	 { "delete_LookVectorAutoDerivativeDouble", _wrap_delete_LookVectorAutoDerivativeDouble, METH_O, "delete_LookVectorAutoDerivativeDouble(LookVectorAutoDerivativeDouble self)"},
 	 { "LookVectorAutoDerivativeDouble_swigregister", LookVectorAutoDerivativeDouble_swigregister, METH_O, NULL},
 	 { "new_ScLookVector", _wrap_new_ScLookVector, METH_VARARGS, "\n"
 		"ScLookVector()\n"
@@ -17260,11 +17216,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Create a ScLookVector from the field angle values in degrees.  \n"
 		"\n"
 		""},
-	 { "delete_ScLookVector", _wrap_delete_ScLookVector, METH_O, "\n"
-		"delete_ScLookVector(ScLookVector self)\n"
-		"\n"
-		"GeoCal::ScLookVector::~ScLookVector\n"
-		""},
+	 { "delete_ScLookVector", _wrap_delete_ScLookVector, METH_O, "delete_ScLookVector(ScLookVector self)"},
 	 { "ScLookVector_swigregister", ScLookVector_swigregister, METH_O, NULL},
 	 { "ScLookVector_swiginit", ScLookVector_swiginit, METH_VARARGS, NULL},
 	 { "new_ScLookVectorWithDerivative", _wrap_new_ScLookVectorWithDerivative, METH_VARARGS, "\n"
@@ -17276,11 +17228,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"GeoCal::ScLookVectorWithDerivative::ScLookVectorWithDerivative\n"
 		""},
 	 { "ScLookVectorWithDerivative___str__", _wrap_ScLookVectorWithDerivative___str__, METH_O, "__str__(ScLookVectorWithDerivative self) -> std::string"},
-	 { "delete_ScLookVectorWithDerivative", _wrap_delete_ScLookVectorWithDerivative, METH_O, "\n"
-		"delete_ScLookVectorWithDerivative(ScLookVectorWithDerivative self)\n"
-		"\n"
-		"GeoCal::ScLookVectorWithDerivative::~ScLookVectorWithDerivative\n"
-		""},
+	 { "delete_ScLookVectorWithDerivative", _wrap_delete_ScLookVectorWithDerivative, METH_O, "delete_ScLookVectorWithDerivative(ScLookVectorWithDerivative self)"},
 	 { "ScLookVectorWithDerivative_swigregister", ScLookVectorWithDerivative_swigregister, METH_O, NULL},
 	 { "ScLookVectorWithDerivative_swiginit", ScLookVectorWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { "new_CartesianInertialLookVector", _wrap_new_CartesianInertialLookVector, METH_VARARGS, "\n"
@@ -17294,11 +17242,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "CartesianInertialLookVector___str__", _wrap_CartesianInertialLookVector___str__, METH_O, "__str__(CartesianInertialLookVector self) -> std::string"},
-	 { "delete_CartesianInertialLookVector", _wrap_delete_CartesianInertialLookVector, METH_O, "\n"
-		"delete_CartesianInertialLookVector(CartesianInertialLookVector self)\n"
-		"\n"
-		"GeoCal::CartesianInertialLookVector::~CartesianInertialLookVector\n"
-		""},
+	 { "delete_CartesianInertialLookVector", _wrap_delete_CartesianInertialLookVector, METH_O, "delete_CartesianInertialLookVector(CartesianInertialLookVector self)"},
 	 { "CartesianInertialLookVector_swigregister", CartesianInertialLookVector_swigregister, METH_O, NULL},
 	 { "CartesianInertialLookVector_swiginit", CartesianInertialLookVector_swiginit, METH_VARARGS, NULL},
 	 { "new_CartesianInertialLookVectorWithDerivative", _wrap_new_CartesianInertialLookVectorWithDerivative, METH_VARARGS, "\n"
@@ -17312,11 +17256,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "CartesianInertialLookVectorWithDerivative___str__", _wrap_CartesianInertialLookVectorWithDerivative___str__, METH_O, "__str__(CartesianInertialLookVectorWithDerivative self) -> std::string"},
-	 { "delete_CartesianInertialLookVectorWithDerivative", _wrap_delete_CartesianInertialLookVectorWithDerivative, METH_O, "\n"
-		"delete_CartesianInertialLookVectorWithDerivative(CartesianInertialLookVectorWithDerivative self)\n"
-		"\n"
-		"GeoCal::CartesianInertialLookVectorWithDerivative::~CartesianInertialLookVectorWithDerivative\n"
-		""},
+	 { "delete_CartesianInertialLookVectorWithDerivative", _wrap_delete_CartesianInertialLookVectorWithDerivative, METH_O, "delete_CartesianInertialLookVectorWithDerivative(CartesianInertialLookVectorWithDerivative self)"},
 	 { "CartesianInertialLookVectorWithDerivative_swigregister", CartesianInertialLookVectorWithDerivative_swigregister, METH_O, NULL},
 	 { "CartesianInertialLookVectorWithDerivative_swiginit", CartesianInertialLookVectorWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { "new_DcsLookVector", _wrap_new_DcsLookVector, METH_VARARGS, "\n"
@@ -17329,11 +17269,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "DcsLookVector___str__", _wrap_DcsLookVector___str__, METH_O, "__str__(DcsLookVector self) -> std::string"},
-	 { "delete_DcsLookVector", _wrap_delete_DcsLookVector, METH_O, "\n"
-		"delete_DcsLookVector(DcsLookVector self)\n"
-		"\n"
-		"GeoCal::DcsLookVector::~DcsLookVector\n"
-		""},
+	 { "delete_DcsLookVector", _wrap_delete_DcsLookVector, METH_O, "delete_DcsLookVector(DcsLookVector self)"},
 	 { "DcsLookVector_swigregister", DcsLookVector_swigregister, METH_O, NULL},
 	 { "DcsLookVector_swiginit", DcsLookVector_swiginit, METH_VARARGS, NULL},
 	 { "new_DcsLookVectorWithDerivative", _wrap_new_DcsLookVectorWithDerivative, METH_VARARGS, "\n"
@@ -17346,11 +17282,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "DcsLookVectorWithDerivative___str__", _wrap_DcsLookVectorWithDerivative___str__, METH_O, "__str__(DcsLookVectorWithDerivative self) -> std::string"},
-	 { "delete_DcsLookVectorWithDerivative", _wrap_delete_DcsLookVectorWithDerivative, METH_O, "\n"
-		"delete_DcsLookVectorWithDerivative(DcsLookVectorWithDerivative self)\n"
-		"\n"
-		"GeoCal::DcsLookVectorWithDerivative::~DcsLookVectorWithDerivative\n"
-		""},
+	 { "delete_DcsLookVectorWithDerivative", _wrap_delete_DcsLookVectorWithDerivative, METH_O, "delete_DcsLookVectorWithDerivative(DcsLookVectorWithDerivative self)"},
 	 { "DcsLookVectorWithDerivative_swigregister", DcsLookVectorWithDerivative_swigregister, METH_O, NULL},
 	 { "DcsLookVectorWithDerivative_swiginit", DcsLookVectorWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { "new_CartesianFixedLookVectorWithDerivative", _wrap_new_CartesianFixedLookVectorWithDerivative, METH_VARARGS, "\n"
@@ -17364,11 +17296,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "CartesianFixedLookVectorWithDerivative___str__", _wrap_CartesianFixedLookVectorWithDerivative___str__, METH_O, "__str__(CartesianFixedLookVectorWithDerivative self) -> std::string"},
-	 { "delete_CartesianFixedLookVectorWithDerivative", _wrap_delete_CartesianFixedLookVectorWithDerivative, METH_O, "\n"
-		"delete_CartesianFixedLookVectorWithDerivative(CartesianFixedLookVectorWithDerivative self)\n"
-		"\n"
-		"GeoCal::CartesianFixedLookVectorWithDerivative::~CartesianFixedLookVectorWithDerivative\n"
-		""},
+	 { "delete_CartesianFixedLookVectorWithDerivative", _wrap_delete_CartesianFixedLookVectorWithDerivative, METH_O, "delete_CartesianFixedLookVectorWithDerivative(CartesianFixedLookVectorWithDerivative self)"},
 	 { "CartesianFixedLookVectorWithDerivative_swigregister", CartesianFixedLookVectorWithDerivative_swigregister, METH_O, NULL},
 	 { "CartesianFixedLookVectorWithDerivative_swiginit", CartesianFixedLookVectorWithDerivative_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

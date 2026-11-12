@@ -8606,11 +8606,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IgcSimulatedRayCaster::map_projected_image\n"
 		""},
-	 { "delete_IgcSimulatedRayCaster", _wrap_delete_IgcSimulatedRayCaster, METH_O, "\n"
-		"delete_IgcSimulatedRayCaster(IgcSimulatedRayCaster self)\n"
-		"\n"
-		"GeoCal::IgcSimulatedRayCaster::~IgcSimulatedRayCaster\n"
-		""},
+	 { "delete_IgcSimulatedRayCaster", _wrap_delete_IgcSimulatedRayCaster, METH_O, "delete_IgcSimulatedRayCaster(IgcSimulatedRayCaster self)"},
 	 { "IgcSimulatedRayCaster_swigregister", IgcSimulatedRayCaster_swigregister, METH_O, NULL},
 	 { "IgcSimulatedRayCaster_swiginit", IgcSimulatedRayCaster_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8692,11 +8688,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IgcSimulatedRayCaster::map_projected_image\n"
 		""},
-	 { "delete_IgcSimulatedRayCaster", _wrap_delete_IgcSimulatedRayCaster, METH_O, "\n"
-		"delete_IgcSimulatedRayCaster(IgcSimulatedRayCaster self)\n"
-		"\n"
-		"GeoCal::IgcSimulatedRayCaster::~IgcSimulatedRayCaster\n"
-		""},
+	 { "delete_IgcSimulatedRayCaster", _wrap_delete_IgcSimulatedRayCaster, METH_O, "delete_IgcSimulatedRayCaster(IgcSimulatedRayCaster self)"},
 	 { "IgcSimulatedRayCaster_swigregister", IgcSimulatedRayCaster_swigregister, METH_O, NULL},
 	 { "IgcSimulatedRayCaster_swiginit", IgcSimulatedRayCaster_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

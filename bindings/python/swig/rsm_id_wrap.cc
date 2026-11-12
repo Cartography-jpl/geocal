@@ -11126,11 +11126,7 @@ static PyMethodDef SwigMethods[] = {
 		"if we need to).  \n"
 		"\n"
 		""},
-	 { "delete_RsmId", _wrap_delete_RsmId, METH_O, "\n"
-		"delete_RsmId(RsmId self)\n"
-		"\n"
-		"GeoCal::RsmId::~RsmId\n"
-		""},
+	 { "delete_RsmId", _wrap_delete_RsmId, METH_O, "delete_RsmId(RsmId self)"},
 	 { "RsmId_swigregister", RsmId_swigregister, METH_O, NULL},
 	 { "RsmId_swiginit", RsmId_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -11351,11 +11347,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"if we need to).  \n"
 		"\n"
 		""},
-	 { "delete_RsmId", _wrap_delete_RsmId, METH_O, "\n"
-		"delete_RsmId(RsmId self)\n"
-		"\n"
-		"GeoCal::RsmId::~RsmId\n"
-		""},
+	 { "delete_RsmId", _wrap_delete_RsmId, METH_O, "delete_RsmId(RsmId self)"},
 	 { "RsmId_swigregister", RsmId_swigregister, METH_O, NULL},
 	 { "RsmId_swiginit", RsmId_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

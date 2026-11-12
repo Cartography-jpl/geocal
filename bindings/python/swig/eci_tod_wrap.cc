@@ -7379,13 +7379,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::EciTod::to_eci\n"
 		""},
-	 { "delete_EciTod", _wrap_delete_EciTod, METH_O, "\n"
-		"delete_EciTod(EciTod self)\n"
-		"\n"
-		"GeoCal::EciTod::~EciTod\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_EciTod", _wrap_delete_EciTod, METH_O, "delete_EciTod(EciTod self)"},
 	 { "EciTod_swigregister", EciTod_swigregister, METH_O, NULL},
 	 { "EciTod_swiginit", EciTod_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7446,13 +7440,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::EciTod::to_eci\n"
 		""},
-	 { "delete_EciTod", _wrap_delete_EciTod, METH_O, "\n"
-		"delete_EciTod(EciTod self)\n"
-		"\n"
-		"GeoCal::EciTod::~EciTod\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_EciTod", _wrap_delete_EciTod, METH_O, "delete_EciTod(EciTod self)"},
 	 { "EciTod_swigregister", EciTod_swigregister, METH_O, NULL},
 	 { "EciTod_swiginit", EciTod_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

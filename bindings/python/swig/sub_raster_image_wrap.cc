@@ -7871,11 +7871,7 @@ static PyMethodDef SwigMethods[] = {
 		"Underlying full raster image.  \n"
 		"\n"
 		""},
-	 { "delete_SubRasterImage", _wrap_delete_SubRasterImage, METH_O, "\n"
-		"delete_SubRasterImage(SubRasterImage self)\n"
-		"\n"
-		"GeoCal::SubRasterImage::~SubRasterImage\n"
-		""},
+	 { "delete_SubRasterImage", _wrap_delete_SubRasterImage, METH_O, "delete_SubRasterImage(SubRasterImage self)"},
 	 { "SubRasterImage_swigregister", SubRasterImage_swigregister, METH_O, NULL},
 	 { "SubRasterImage_swiginit", SubRasterImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7935,11 +7931,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Underlying full raster image.  \n"
 		"\n"
 		""},
-	 { "delete_SubRasterImage", _wrap_delete_SubRasterImage, METH_O, "\n"
-		"delete_SubRasterImage(SubRasterImage self)\n"
-		"\n"
-		"GeoCal::SubRasterImage::~SubRasterImage\n"
-		""},
+	 { "delete_SubRasterImage", _wrap_delete_SubRasterImage, METH_O, "delete_SubRasterImage(SubRasterImage self)"},
 	 { "SubRasterImage_swigregister", SubRasterImage_swigregister, METH_O, NULL},
 	 { "SubRasterImage_swiginit", SubRasterImage_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -9637,11 +9637,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_TrexDemData", _wrap_delete_TrexDemData, METH_O, "\n"
-		"delete_TrexDemData(TrexDemData self)\n"
-		"\n"
-		"GeoCal::TrexDemData::~TrexDemData\n"
-		""},
+	 { "delete_TrexDemData", _wrap_delete_TrexDemData, METH_O, "delete_TrexDemData(TrexDemData self)"},
 	 { "TrexDemData_swigregister", TrexDemData_swigregister, METH_O, NULL},
 	 { "TrexDemData_swiginit", TrexDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_GdalTrexDemData", _wrap_new_GdalTrexDemData, METH_VARARGS, "\n"
@@ -9664,11 +9660,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_GdalTrexDemData", _wrap_delete_GdalTrexDemData, METH_O, "\n"
-		"delete_GdalTrexDemData(GdalTrexDemData self)\n"
-		"\n"
-		"GeoCal::GdalTrexDemData::~GdalTrexDemData\n"
-		""},
+	 { "delete_GdalTrexDemData", _wrap_delete_GdalTrexDemData, METH_O, "delete_GdalTrexDemData(GdalTrexDemData self)"},
 	 { "GdalTrexDemData_swigregister", GdalTrexDemData_swigregister, METH_O, NULL},
 	 { "GdalTrexDemData_swiginit", GdalTrexDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_TrexLwmData", _wrap_new_TrexLwmData, METH_VARARGS, "\n"
@@ -9691,11 +9683,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_TrexLwmData", _wrap_delete_TrexLwmData, METH_O, "\n"
-		"delete_TrexLwmData(TrexLwmData self)\n"
-		"\n"
-		"GeoCal::TrexLwmData::~TrexLwmData\n"
-		""},
+	 { "delete_TrexLwmData", _wrap_delete_TrexLwmData, METH_O, "delete_TrexLwmData(TrexLwmData self)"},
 	 { "TrexLwmData_swigregister", TrexLwmData_swigregister, METH_O, NULL},
 	 { "TrexLwmData_swiginit", TrexLwmData_swiginit, METH_VARARGS, NULL},
 	 { "new_TrexDem", _wrap_new_TrexDem, METH_VARARGS, "\n"
@@ -9722,11 +9710,7 @@ static PyMethodDef SwigMethods[] = {
 		"Directory base that we read TREX data from.  \n"
 		"\n"
 		""},
-	 { "delete_TrexDem", _wrap_delete_TrexDem, METH_O, "\n"
-		"delete_TrexDem(TrexDem self)\n"
-		"\n"
-		"GeoCal::TrexDem::~TrexDem\n"
-		""},
+	 { "delete_TrexDem", _wrap_delete_TrexDem, METH_O, "delete_TrexDem(TrexDem self)"},
 	 { "TrexDem_swigregister", TrexDem_swigregister, METH_O, NULL},
 	 { "TrexDem_swiginit", TrexDem_swiginit, METH_VARARGS, NULL},
 	 { "new_GdalTrexDem", _wrap_new_GdalTrexDem, METH_VARARGS, "\n"
@@ -9753,11 +9737,7 @@ static PyMethodDef SwigMethods[] = {
 		"Directory base that we read TREX data from.  \n"
 		"\n"
 		""},
-	 { "delete_GdalTrexDem", _wrap_delete_GdalTrexDem, METH_O, "\n"
-		"delete_GdalTrexDem(GdalTrexDem self)\n"
-		"\n"
-		"GeoCal::GdalTrexDem::~GdalTrexDem\n"
-		""},
+	 { "delete_GdalTrexDem", _wrap_delete_GdalTrexDem, METH_O, "delete_GdalTrexDem(GdalTrexDem self)"},
 	 { "GdalTrexDem_swigregister", GdalTrexDem_swigregister, METH_O, NULL},
 	 { "GdalTrexDem_swiginit", GdalTrexDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9807,11 +9787,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_TrexDemData", _wrap_delete_TrexDemData, METH_O, "\n"
-		"delete_TrexDemData(TrexDemData self)\n"
-		"\n"
-		"GeoCal::TrexDemData::~TrexDemData\n"
-		""},
+	 { "delete_TrexDemData", _wrap_delete_TrexDemData, METH_O, "delete_TrexDemData(TrexDemData self)"},
 	 { "TrexDemData_swigregister", TrexDemData_swigregister, METH_O, NULL},
 	 { "TrexDemData_swiginit", TrexDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_GdalTrexDemData", _wrap_new_GdalTrexDemData, METH_VARARGS, "\n"
@@ -9834,11 +9810,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_GdalTrexDemData", _wrap_delete_GdalTrexDemData, METH_O, "\n"
-		"delete_GdalTrexDemData(GdalTrexDemData self)\n"
-		"\n"
-		"GeoCal::GdalTrexDemData::~GdalTrexDemData\n"
-		""},
+	 { "delete_GdalTrexDemData", _wrap_delete_GdalTrexDemData, METH_O, "delete_GdalTrexDemData(GdalTrexDemData self)"},
 	 { "GdalTrexDemData_swigregister", GdalTrexDemData_swigregister, METH_O, NULL},
 	 { "GdalTrexDemData_swiginit", GdalTrexDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_TrexLwmData", _wrap_new_TrexLwmData, METH_VARARGS, "\n"
@@ -9861,11 +9833,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_TrexLwmData", _wrap_delete_TrexLwmData, METH_O, "\n"
-		"delete_TrexLwmData(TrexLwmData self)\n"
-		"\n"
-		"GeoCal::TrexLwmData::~TrexLwmData\n"
-		""},
+	 { "delete_TrexLwmData", _wrap_delete_TrexLwmData, METH_O, "delete_TrexLwmData(TrexLwmData self)"},
 	 { "TrexLwmData_swigregister", TrexLwmData_swigregister, METH_O, NULL},
 	 { "TrexLwmData_swiginit", TrexLwmData_swiginit, METH_VARARGS, NULL},
 	 { "new_TrexDem", _wrap_new_TrexDem, METH_VARARGS, "\n"
@@ -9892,11 +9860,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Directory base that we read TREX data from.  \n"
 		"\n"
 		""},
-	 { "delete_TrexDem", _wrap_delete_TrexDem, METH_O, "\n"
-		"delete_TrexDem(TrexDem self)\n"
-		"\n"
-		"GeoCal::TrexDem::~TrexDem\n"
-		""},
+	 { "delete_TrexDem", _wrap_delete_TrexDem, METH_O, "delete_TrexDem(TrexDem self)"},
 	 { "TrexDem_swigregister", TrexDem_swigregister, METH_O, NULL},
 	 { "TrexDem_swiginit", TrexDem_swiginit, METH_VARARGS, NULL},
 	 { "new_GdalTrexDem", _wrap_new_GdalTrexDem, METH_VARARGS, "\n"
@@ -9923,11 +9887,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Directory base that we read TREX data from.  \n"
 		"\n"
 		""},
-	 { "delete_GdalTrexDem", _wrap_delete_GdalTrexDem, METH_O, "\n"
-		"delete_GdalTrexDem(GdalTrexDem self)\n"
-		"\n"
-		"GeoCal::GdalTrexDem::~GdalTrexDem\n"
-		""},
+	 { "delete_GdalTrexDem", _wrap_delete_GdalTrexDem, METH_O, "delete_GdalTrexDem(GdalTrexDem self)"},
 	 { "GdalTrexDem_swigregister", GdalTrexDem_swigregister, METH_O, NULL},
 	 { "GdalTrexDem_swiginit", GdalTrexDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -8582,13 +8582,7 @@ static PyMethodDef SwigMethods[] = {
 		"Display Point with the given color index.  \n"
 		"\n"
 		""},
-	 { "delete_ImagePointDisplay", _wrap_delete_ImagePointDisplay, METH_O, "\n"
-		"delete_ImagePointDisplay(ImagePointDisplay self)\n"
-		"\n"
-		"GeoCal::ImagePointDisplay::~ImagePointDisplay\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImagePointDisplay", _wrap_delete_ImagePointDisplay, METH_O, "delete_ImagePointDisplay(ImagePointDisplay self)"},
 	 { "ImagePointDisplay_swigregister", ImagePointDisplay_swigregister, METH_O, NULL},
 	 { "ImagePointDisplay_swiginit", ImagePointDisplay_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8635,13 +8629,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Display Point with the given color index.  \n"
 		"\n"
 		""},
-	 { "delete_ImagePointDisplay", _wrap_delete_ImagePointDisplay, METH_O, "\n"
-		"delete_ImagePointDisplay(ImagePointDisplay self)\n"
-		"\n"
-		"GeoCal::ImagePointDisplay::~ImagePointDisplay\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImagePointDisplay", _wrap_delete_ImagePointDisplay, METH_O, "delete_ImagePointDisplay(ImagePointDisplay self)"},
 	 { "ImagePointDisplay_swigregister", ImagePointDisplay_swigregister, METH_O, NULL},
 	 { "ImagePointDisplay_swiginit", ImagePointDisplay_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

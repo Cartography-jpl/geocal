@@ -12474,11 +12474,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::RsmRationalPolynomial::sample_fit_error\n"
 		""},
-	 { "delete_RsmRationalPolynomial", _wrap_delete_RsmRationalPolynomial, METH_O, "\n"
-		"delete_RsmRationalPolynomial(RsmRationalPolynomial self)\n"
-		"\n"
-		"GeoCal::RsmRationalPolynomial::~RsmRationalPolynomial\n"
-		""},
+	 { "delete_RsmRationalPolynomial", _wrap_delete_RsmRationalPolynomial, METH_O, "delete_RsmRationalPolynomial(RsmRationalPolynomial self)"},
 	 { "RsmRationalPolynomial_swigregister", RsmRationalPolynomial_swigregister, METH_O, NULL},
 	 { "RsmRationalPolynomial_swiginit", RsmRationalPolynomial_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -12739,11 +12735,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::RsmRationalPolynomial::sample_fit_error\n"
 		""},
-	 { "delete_RsmRationalPolynomial", _wrap_delete_RsmRationalPolynomial, METH_O, "\n"
-		"delete_RsmRationalPolynomial(RsmRationalPolynomial self)\n"
-		"\n"
-		"GeoCal::RsmRationalPolynomial::~RsmRationalPolynomial\n"
-		""},
+	 { "delete_RsmRationalPolynomial", _wrap_delete_RsmRationalPolynomial, METH_O, "delete_RsmRationalPolynomial(RsmRationalPolynomial self)"},
 	 { "RsmRationalPolynomial_swigregister", RsmRationalPolynomial_swigregister, METH_O, NULL},
 	 { "RsmRationalPolynomial_swiginit", RsmRationalPolynomial_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -7,7 +7,6 @@ using namespace GeoCal;
 class ObservableTest : public Observable<ObservableTest> {
 public:
   ObservableTest() = default;
-  ~ObservableTest() override = default;
   int v() const { return v_; }
   void v(int newv)
   {
@@ -29,7 +28,6 @@ private:
 class ObserverTest : public Observer<ObservableTest> {
 public:
   ObserverTest() = default;
-  ~ObserverTest() override = default;
   int myv() { return myv_; }
   void notify_update(const ObservableTest& T) override { myv_ = T.v(); }
 private:
@@ -76,7 +74,6 @@ BOOST_AUTO_TEST_CASE(proper_cleanup)
 class ObserverHooks : public ObserverTest {
 public:
   ObserverHooks() = default;
-  ~ObserverHooks() override = default;
   void notify_add(ObservableTest&) override { ++nadd_obj; }
   void notify_add() override { ++nadd; }
   void notify_remove(ObservableTest&) override { ++nremove_obj; }

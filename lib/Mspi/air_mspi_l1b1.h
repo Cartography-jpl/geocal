@@ -1,5 +1,4 @@
-#ifndef AIR_MSPI_L1B1_H
-#define AIR_MSPI_L1B1_H
+#pragma once
 #include "tiled_file.h"
 #include "raster_image_tiled_file.h"
 
@@ -27,7 +26,6 @@ public:
                            int Tile_number_line = -1,
                            int Tile_number_sample = -1,
                            unsigned int Number_tile = 4);
-  ~AirMspiL1b1File() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of row index. Note that a lot of the MSPI shared stuff is
@@ -115,7 +113,6 @@ public:
   explicit AirMspiL1b1(const boost::shared_ptr<AirMspiL1b1File>& L1b1_file,
                        int Tile_number_line = -1, int Tile_number_sample = -1,
                        unsigned int Number_tile = 4);
-  ~AirMspiL1b1() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying L1b1File.
@@ -134,4 +131,3 @@ private:
 
 GEOCAL_EXPORT_KEY(AirMspiL1b1File);
 GEOCAL_EXPORT_KEY(AirMspiL1b1);
-#endif

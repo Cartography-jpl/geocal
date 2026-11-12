@@ -1,5 +1,4 @@
-#ifndef ECI_H
-#define ECI_H
+#pragma once
 #include "ground_coordinate.h"
 #include "ecr.h"
 
@@ -56,12 +55,6 @@ public:
   //-----------------------------------------------------------------------
 
   explicit Eci(const boost::array<double, 3>& Pos) { position = Pos; }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~Eci() override = default;
   boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
 
   //-----------------------------------------------------------------------
@@ -113,4 +106,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(Eci);
-#endif

@@ -1,5 +1,4 @@
-#ifndef RSM_RATIONAL_POLYNOMIAL_H
-#define RSM_RATIONAL_POLYNOMIAL_H
+#pragma once
 #include "rsm_polynomial.h"
 #include "rsm_base.h"
 #include "image_coordinate.h"
@@ -24,7 +23,6 @@ public:
                         int Row_section_number = 1, int Col_section_number = 1,
                         const std::string& Image_identifier = "",
                         const std::string& Rsm_support_data_edition = "fake-1");
-  ~RsmRationalPolynomial() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -252,4 +250,3 @@ private:
 
 GEOCAL_EXPORT_KEY(RsmRationalPolynomial);
 GEOCAL_CLASS_VERSION(RsmRationalPolynomial, 1);
-#endif

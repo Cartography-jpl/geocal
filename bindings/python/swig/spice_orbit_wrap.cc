@@ -7281,11 +7281,7 @@ static PyMethodDef SwigMethods[] = {
 		"ID  \n"
 		"\n"
 		""},
-	 { "delete_SpiceOrbit", _wrap_delete_SpiceOrbit, METH_O, "\n"
-		"delete_SpiceOrbit(SpiceOrbit self)\n"
-		"\n"
-		"GeoCal::SpiceOrbit::~SpiceOrbit\n"
-		""},
+	 { "delete_SpiceOrbit", _wrap_delete_SpiceOrbit, METH_O, "delete_SpiceOrbit(SpiceOrbit self)"},
 	 { "SpiceOrbit_swigregister", SpiceOrbit_swigregister, METH_O, NULL},
 	 { "SpiceOrbit_swiginit", SpiceOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7350,11 +7346,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"ID  \n"
 		"\n"
 		""},
-	 { "delete_SpiceOrbit", _wrap_delete_SpiceOrbit, METH_O, "\n"
-		"delete_SpiceOrbit(SpiceOrbit self)\n"
-		"\n"
-		"GeoCal::SpiceOrbit::~SpiceOrbit\n"
-		""},
+	 { "delete_SpiceOrbit", _wrap_delete_SpiceOrbit, METH_O, "delete_SpiceOrbit(SpiceOrbit self)"},
 	 { "SpiceOrbit_swigregister", SpiceOrbit_swigregister, METH_O, NULL},
 	 { "SpiceOrbit_swiginit", SpiceOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

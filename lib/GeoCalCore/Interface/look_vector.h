@@ -1,5 +1,4 @@
-#ifndef LOOK_VECTOR_H
-#define LOOK_VECTOR_H
+#pragma once
 #include "printable.h"
 #include "auto_derivative.h"
 #include "auto_derivative_quaternion.h"
@@ -17,8 +16,6 @@ class Time;
 
 template<class T> class LookVector : public Printable<LookVector<T>> {
 public:
-  ~LookVector() override = default;
-
   //-----------------------------------------------------------------------
   /// Look vector. This should be in meters. This gives both a direction
   /// and length.
@@ -144,7 +141,6 @@ public:
   {
   }
 
-  ~ScLookVector() override = default;
   void print(std::ostream& Os) const override;
 
   void field_angle(double& Fa_x_deg, double& Fa_y_deg) const;
@@ -204,7 +200,6 @@ public:
   {
   }
 
-  ~ScLookVectorWithDerivative() override = default;
   void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
@@ -248,7 +243,6 @@ public:
   {
   }
 
-  ~CartesianInertialLookVector() override = default;
   void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
@@ -297,7 +291,6 @@ public:
   {
   }
 
-  ~CartesianInertialLookVectorWithDerivative() override = default;
   void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
@@ -344,7 +337,6 @@ public:
   CartesianFixedLookVector(const GroundCoordinate& From,
                            const GroundCoordinate& To);
 
-  ~CartesianFixedLookVector() override = default;
   void print(std::ostream& Os) const override;
 
   static CartesianFixedLookVector solar_look_vector(const Time& T);
@@ -396,7 +388,6 @@ public:
     : LookVector<AutoDerivative<double>>(V)
   {
   }
-  ~CartesianFixedLookVectorWithDerivative() override = default;
   void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
@@ -467,7 +458,6 @@ public:
   {
   }
 
-  ~LnLookVector() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -584,7 +574,6 @@ public:
   {
   }
 
-  ~LnLookVectorWithDerivative() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -645,7 +634,6 @@ public:
   {
   }
 
-  ~DcsLookVector() override = default;
   void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
@@ -694,7 +682,6 @@ public:
   {
   }
 
-  ~DcsLookVectorWithDerivative() override = default;
   void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
@@ -712,4 +699,3 @@ GEOCAL_EXPORT_KEY(LnLookVector);
 GEOCAL_EXPORT_KEY(LnLookVectorWithDerivative);
 GEOCAL_EXPORT_KEY(DcsLookVector);
 GEOCAL_EXPORT_KEY(DcsLookVectorWithDerivative);
-#endif

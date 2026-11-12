@@ -8415,11 +8415,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IgcSimulated::map_projected_image\n"
 		""},
-	 { "delete_IgcSimulated", _wrap_delete_IgcSimulated, METH_O, "\n"
-		"delete_IgcSimulated(IgcSimulated self)\n"
-		"\n"
-		"GeoCal::IgcSimulated::~IgcSimulated\n"
-		""},
+	 { "delete_IgcSimulated", _wrap_delete_IgcSimulated, METH_O, "delete_IgcSimulated(IgcSimulated self)"},
 	 { "IgcSimulated_swigregister", IgcSimulated_swigregister, METH_O, NULL},
 	 { "IgcSimulated_swiginit", IgcSimulated_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8493,11 +8489,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IgcSimulated::map_projected_image\n"
 		""},
-	 { "delete_IgcSimulated", _wrap_delete_IgcSimulated, METH_O, "\n"
-		"delete_IgcSimulated(IgcSimulated self)\n"
-		"\n"
-		"GeoCal::IgcSimulated::~IgcSimulated\n"
-		""},
+	 { "delete_IgcSimulated", _wrap_delete_IgcSimulated, METH_O, "delete_IgcSimulated(IgcSimulated self)"},
 	 { "IgcSimulated_swigregister", IgcSimulated_swigregister, METH_O, NULL},
 	 { "IgcSimulated_swiginit", IgcSimulated_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -1,5 +1,4 @@
-#ifndef ORBIT_H
-#define ORBIT_H
+#pragma once
 #include "printable.h"
 #include "look_vector.h"
 #include "ground_coordinate.h"
@@ -36,8 +35,6 @@ class QuaternionOrbitData;
 
 class OrbitData : public Printable<OrbitData> {
 public:
-  ~OrbitData() override = default;
-
   //-----------------------------------------------------------------------
   /// Convert from ScLookVector to CartesianInertialLookVector.
   //-----------------------------------------------------------------------
@@ -291,6 +288,8 @@ public:
       const QuaternionOrbitData& Start,
       const boost::array<AutoDerivative<double>, 3>& Pos_off,
       const boost::math::quaternion<AutoDerivative<double>>& Sc_to_sc_corr);
+
+  ~QuaternionOrbitData() override = default;
   QuaternionOrbitData(const QuaternionOrbitData& Start,
                       const boost::array<double, 3>& Pos_off,
                       const boost::math::quaternion<double>& Sc_to_sc_corr);
@@ -315,7 +314,6 @@ public:
       const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q);
   QuaternionOrbitData(const QuaternionOrbitData& V);
   QuaternionOrbitData& operator=(const QuaternionOrbitData&) = delete;
-  ~QuaternionOrbitData() override = default;
 
   CartesianInertialLookVector
   ci_look_vector(const ScLookVector& Sl,
@@ -605,12 +603,6 @@ public:
   {
     remove_observer_do(Obs, *this);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~Orbit() override = default;
 
   //-----------------------------------------------------------------------
   /// Give the frame coordinates that a particular point on the ground
@@ -944,7 +936,6 @@ public:
       double Inclination = 98.199990, double Ra_ascending_node = 255.355971130,
       double Ap_at_epoch = 69.086962170,
       double Mean_anomaly_at_epoch = 290.912925280);
-  ~KeplerOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
@@ -1085,4 +1076,3 @@ GEOCAL_EXPORT_KEY(QuaternionOrbitData);
 GEOCAL_EXPORT_KEY(OrbitData);
 GEOCAL_EXPORT_KEY(KeplerOrbit);
 GEOCAL_EXPORT_KEY(Orbit);
-#endif

@@ -1,5 +1,4 @@
-#ifndef WEAK_PTR_SERIALIZED_SUPPORT_H
-#define WEAK_PTR_SERIALIZED_SUPPORT_H
+#pragma once
 #include "generic_object.h"
 #include <boost/shared_ptr.hpp>
 #include <boost/weak_ptr.hpp>
@@ -128,5 +127,4 @@ inline void serialize(Archive& ar, boost::weak_ptr<T>& t,
 }
 }
 
-#endif
 #endif

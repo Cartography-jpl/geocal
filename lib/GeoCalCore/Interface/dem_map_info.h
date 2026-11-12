@@ -1,5 +1,4 @@
-#ifndef DEM_MAP_INFO_H
-#define DEM_MAP_INFO_H
+#pragma once
 #include "dem.h"
 #include "map_info.h"
 #include "geocal_datum.h"
@@ -36,12 +35,6 @@ namespace GeoCal {
 class DemMapInfoOffset;
 class DemMapInfo : public Dem {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~DemMapInfo() override = default;
-
   //-----------------------------------------------------------------------
   /// Datum height is relative to.
   //-----------------------------------------------------------------------
@@ -196,4 +189,3 @@ private:
 
 GEOCAL_EXPORT_KEY(DemMapInfo);
 GEOCAL_CLASS_VERSION(DemMapInfo, 1);
-#endif

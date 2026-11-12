@@ -1,5 +1,4 @@
-#ifndef GEOCAL_GDAL_H
-#define GEOCAL_GDAL_H
+#pragma once
 #include "tiled_file.h"
 #include "string_to_number.h"
 #include "map_info.h"
@@ -119,12 +118,6 @@ gdal_create_erdas(const std::string& Fname, const GDALDataset& Source_dataset,
 class GdalBase : public Printable<GdalBase> {
 public:
   using index = TiledFileBase<2>::index; ///<< Index type
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~GdalBase() override = default;
 
   //-----------------------------------------------------------------------
   // Close a file. Normally you don't need to directly call this since
@@ -547,4 +540,3 @@ S gdal_metadata(const GDALDataset& D, const std::string& M,
 }
 
 }
-#endif

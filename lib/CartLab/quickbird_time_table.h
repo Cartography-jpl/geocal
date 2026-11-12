@@ -1,5 +1,4 @@
-#ifndef QUICKBIRD_TIME_TABLE_H
-#define QUICKBIRD_TIME_TABLE_H
+#pragma once
 #include "time_table.h"
 #include <map>
 
@@ -15,7 +14,6 @@ namespace GeoCal {
 class QuickBirdTimeTable : public TimeTable {
 public:
   explicit QuickBirdTimeTable(const std::string& Fname);
-  ~QuickBirdTimeTable() override = default;
   ImageCoordinate image_coordinate(Time T,
                                    const FrameCoordinate& F) const override;
   ImageCoordinateWithDerivative image_coordinate_with_derivative(
@@ -84,4 +82,3 @@ private:
 };
 
 }
-#endif

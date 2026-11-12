@@ -1,5 +1,4 @@
-#ifndef SWIG_TYPE_MAPPER_BASE_H
-#define SWIG_TYPE_MAPPER_BASE_H
+#pragma once
 #include <map>
 #include <string>
 #include <exception>
@@ -187,4 +186,3 @@ private:
       swig_type_map;
 };
 }
-#endif

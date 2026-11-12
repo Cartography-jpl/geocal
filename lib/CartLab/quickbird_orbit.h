@@ -1,5 +1,4 @@
-#ifndef QUICKBIRD_ORBIT_H
-#define QUICKBIRD_ORBIT_H
+#pragma once
 #include "printable.h"
 #include "string_to_number.h"
 #include "geocal_time.h"
@@ -231,12 +230,6 @@ class QuickBirdOrbit : public Orbit {
 public:
   explicit QuickBirdOrbit(const std::string& Ephemeris_file,
                           const std::string& Attitude_file = "");
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~QuickBirdOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
@@ -255,4 +248,3 @@ private:
 GEOCAL_EXPORT_KEY(QuickBirdEphemeris);
 GEOCAL_EXPORT_KEY(QuickBirdAttitude);
 GEOCAL_EXPORT_KEY(QuickBirdOrbit);
-#endif

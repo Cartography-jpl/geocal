@@ -1,5 +1,4 @@
-#ifndef ORBIT_ARRAY_H
-#define ORBIT_ARRAY_H
+#pragma once
 #include "orbit_quaternion_list.h"
 #include "eci_tod.h"
 #include <map>
@@ -51,7 +50,6 @@ public:
     init(Eph_time, Eph_pos, Eph_vel, Att_time, Att_quat,
          Att_from_sc_to_ref_frame, Serialize_data);
   }
-  ~OrbitArray() override = default;
 
   //-----------------------------------------------------------------------
   /// Print to stream
@@ -190,4 +188,3 @@ GEOCAL_EXPORT_KEY(OrbitArray_EciTod_TimeAcs);
 GEOCAL_EXPORT_KEY(OrbitArray_Eci_TimePgs);
 GEOCAL_EXPORT_KEY(OrbitArray_Eci_TimeJ2000);
 GEOCAL_EXPORT_KEY(OrbitArray_EciTod_TimeJ2000);
-#endif

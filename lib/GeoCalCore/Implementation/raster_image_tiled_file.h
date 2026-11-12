@@ -1,5 +1,4 @@
-#ifndef RASTER_IMAGE_TILED_FILE_H
-#define RASTER_IMAGE_TILED_FILE_H
+#pragma once
 #include "tiled_file.h"
 #include "raster_image_variable.h"
 
@@ -26,8 +25,6 @@ public:
   {
     initialize(D, M);
   }
-
-  ~RasterImageTiledFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Underlying data.
@@ -190,4 +187,3 @@ protected:
 }
 
 GEOCAL_EXPORT_KEY(RasterImageTiledFile);
-#endif

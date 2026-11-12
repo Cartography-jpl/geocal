@@ -1,5 +1,4 @@
-#ifndef MSP_SWIG_WRAP_H
-#define MSP_SWIG_WRAP_H
+#pragma once
 
 // Lots of MSP headers. Not sure we need all of these in the header
 // vs. the .cc file, but for now include everything. We can sort out
@@ -187,5 +186,3 @@ private:
   boost::shared_ptr<csm::RasterGM> model;
   mutable MSP::PES::PointExtractionService pes;
 };
-
-#endif

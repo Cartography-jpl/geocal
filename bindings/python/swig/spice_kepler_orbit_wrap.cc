@@ -7559,11 +7559,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::SpiceKeplerOrbit::elements\n"
 		""},
-	 { "delete_SpiceKeplerOrbit", _wrap_delete_SpiceKeplerOrbit, METH_O, "\n"
-		"delete_SpiceKeplerOrbit(SpiceKeplerOrbit self)\n"
-		"\n"
-		"GeoCal::SpiceKeplerOrbit::~SpiceKeplerOrbit\n"
-		""},
+	 { "delete_SpiceKeplerOrbit", _wrap_delete_SpiceKeplerOrbit, METH_O, "delete_SpiceKeplerOrbit(SpiceKeplerOrbit self)"},
 	 { "SpiceKeplerOrbit_swigregister", SpiceKeplerOrbit_swigregister, METH_O, NULL},
 	 { "SpiceKeplerOrbit_swiginit", SpiceKeplerOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7626,11 +7622,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::SpiceKeplerOrbit::elements\n"
 		""},
-	 { "delete_SpiceKeplerOrbit", _wrap_delete_SpiceKeplerOrbit, METH_O, "\n"
-		"delete_SpiceKeplerOrbit(SpiceKeplerOrbit self)\n"
-		"\n"
-		"GeoCal::SpiceKeplerOrbit::~SpiceKeplerOrbit\n"
-		""},
+	 { "delete_SpiceKeplerOrbit", _wrap_delete_SpiceKeplerOrbit, METH_O, "delete_SpiceKeplerOrbit(SpiceKeplerOrbit self)"},
 	 { "SpiceKeplerOrbit_swigregister", SpiceKeplerOrbit_swigregister, METH_O, NULL},
 	 { "SpiceKeplerOrbit_swiginit", SpiceKeplerOrbit_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

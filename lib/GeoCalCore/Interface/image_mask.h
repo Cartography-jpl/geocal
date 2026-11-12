@@ -1,5 +1,4 @@
-#ifndef IMAGE_MASK_H
-#define IMAGE_MASK_H
+#pragma once
 #include "printable.h"
 #include "image_coordinate.h"
 #include <cmath>
@@ -22,12 +21,6 @@ namespace GeoCal {
 
 class ImageMask : public Printable<ImageMask> {
 public:
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~ImageMask() override = default;
-
   //-----------------------------------------------------------------------
   /// Indicate if a particular point is masked. If true, the point is
   /// masked and should not be used in processing (e.g., don't do image
@@ -64,11 +57,6 @@ public:
     : im_(Im_original), line_offset_(Line_offset), sample_offset_(Sample_offset)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-  ~OffsetImageMask() override = default;
 
   // The offsets can be fractional, so the original mask is asked about
   // the shifted ImageCoordinate (mask_ic checks the pixels around it).
@@ -156,8 +144,6 @@ public:
   {
   }
 
-  ~CombinedImageMask() override = default;
-
   //-----------------------------------------------------------------------
   /// Create a CombinedImageMask using the given set of masks, where we get
   /// this from a general InputIterator.
@@ -191,4 +177,3 @@ private:
 GEOCAL_EXPORT_KEY(ImageMask);
 GEOCAL_EXPORT_KEY(OffsetImageMask);
 GEOCAL_EXPORT_KEY(CombinedImageMask);
-#endif

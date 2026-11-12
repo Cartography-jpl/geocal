@@ -155,7 +155,11 @@ class GenericObject(object):
     __swig_destroy__ = _generic_object.delete_GenericObject
 
     def __init__(self):
-        r"""__init__(GenericObject self) -> GenericObject"""
+        r"""
+        __init__(GenericObject self) -> GenericObject
+
+        GeoCal::GenericObject::GenericObject
+        """
         _generic_object.GenericObject_swiginit(self, _generic_object.new_GenericObject())
 
 # Register GenericObject in _generic_object:

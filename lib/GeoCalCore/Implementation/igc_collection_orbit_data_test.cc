@@ -25,7 +25,6 @@ public:
                         "Image" + boost::lexical_cast<std::string>(i + 1));
     }
   }
-  ~IgcCollectionOrbitDataFixture() override = default;
   boost::shared_ptr<IgcCollectionOrbitData> igccol;
 };
 

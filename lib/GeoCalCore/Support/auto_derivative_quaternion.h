@@ -1,5 +1,4 @@
-#ifndef AUTO_DERIVATIVE_QUATERNION_H
-#define AUTO_DERIVATIVE_QUATERNION_H
+#pragma once
 #include "auto_derivative.h"
 #include <boost/math/quaternion.hpp>
 
@@ -45,4 +44,3 @@ operator*(const boost::math::quaternion<AutoDerivative<double>>& lhs,
 }
 
 }
-#endif

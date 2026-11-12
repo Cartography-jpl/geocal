@@ -16210,6 +16210,8 @@ static PyMethodDef SwigMethods[] = {
 		"delete_AutoDerivativeDouble(AutoDerivativeDouble self)\n"
 		"\n"
 		"GeoCal::AutoDerivative::~AutoDerivative\n"
+		"Copy constructor. This does a deep copy.  \n"
+		"\n"
 		""},
 	 { "AutoDerivativeDouble_swigregister", AutoDerivativeDouble_swigregister, METH_O, NULL},
 	 { "AutoDerivativeDouble_swiginit", AutoDerivativeDouble_swiginit, METH_VARARGS, NULL},
@@ -16491,6 +16493,8 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"delete_AutoDerivativeDouble(AutoDerivativeDouble self)\n"
 		"\n"
 		"GeoCal::AutoDerivative::~AutoDerivative\n"
+		"Copy constructor. This does a deep copy.  \n"
+		"\n"
 		""},
 	 { "AutoDerivativeDouble_swigregister", AutoDerivativeDouble_swigregister, METH_O, NULL},
 	 { "AutoDerivativeDouble_swiginit", AutoDerivativeDouble_swiginit, METH_VARARGS, NULL},

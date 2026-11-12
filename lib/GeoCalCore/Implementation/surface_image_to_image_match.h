@@ -1,5 +1,4 @@
-#ifndef SURFACE_IMAGE_TO_IMAGE_MATCH_H
-#define SURFACE_IMAGE_TO_IMAGE_MATCH_H
+#pragma once
 #include "image_to_image_match.h"
 #include "image_coordinate.h"
 #include "image_matcher.h"
@@ -41,7 +40,6 @@ public:
                            const boost::shared_ptr<ImageGroundConnection>& Igc2,
                            const boost::shared_ptr<RasterImage>& Surface_image2,
                            const boost::shared_ptr<ImageMatcher>& Matcher);
-  ~SurfaceImageToImageMatch() override = default;
   void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
              double& Line_sigma, double& Sample_sigma, bool& Success,
              int* Diagnostic = nullptr) const override;
@@ -114,4 +112,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(SurfaceImageToImageMatch);
-#endif

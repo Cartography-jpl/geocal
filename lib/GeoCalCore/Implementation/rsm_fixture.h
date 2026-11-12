@@ -1,5 +1,4 @@
-#ifndef RSM_FIXTURE_H
-#define RSM_FIXTURE_H
+#pragma once
 #include "unit_test_support.h"
 #include "rpc_fixture.h"
 #include "rpc_image_ground_connection.h"
@@ -97,5 +96,3 @@ public:
   boost::shared_ptr<RsmGrid> rg_from_rpc;
 };
 }
-
-#endif

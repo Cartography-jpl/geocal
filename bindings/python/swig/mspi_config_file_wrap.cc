@@ -8690,11 +8690,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "MspiConfigFile_value_bool", _wrap_MspiConfigFile_value_bool, METH_VARARGS, "MspiConfigFile_value_bool(MspiConfigFile self, std::string const & Key) -> bool"},
 	 { "MspiConfigFile_value_vector_bool", _wrap_MspiConfigFile_value_vector_bool, METH_VARARGS, "MspiConfigFile_value_vector_bool(MspiConfigFile self, std::string const & Key) -> std::vector< bool,std::allocator< bool > >"},
 	 { "MspiConfigFile___str__", _wrap_MspiConfigFile___str__, METH_O, "MspiConfigFile___str__(MspiConfigFile self) -> std::string"},
-	 { "delete_MspiConfigFile", _wrap_delete_MspiConfigFile, METH_O, "\n"
-		"delete_MspiConfigFile(MspiConfigFile self)\n"
-		"\n"
-		"GeoCal::MspiConfigFile::~MspiConfigFile\n"
-		""},
+	 { "delete_MspiConfigFile", _wrap_delete_MspiConfigFile, METH_O, "delete_MspiConfigFile(MspiConfigFile self)"},
 	 { "MspiConfigFile_swigregister", MspiConfigFile_swigregister, METH_O, NULL},
 	 { "MspiConfigFile_swiginit", MspiConfigFile_swiginit, METH_VARARGS, NULL},
 	 { "new_MspiConfigTable", _wrap_new_MspiConfigTable, METH_VARARGS, "\n"
@@ -8713,11 +8709,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "MspiConfigTable_value_int", _wrap_MspiConfigTable_value_int, METH_VARARGS, "MspiConfigTable_value_int(MspiConfigTable self, int Index, std::string const & Column) -> int"},
 	 { "MspiConfigTable_value_string", _wrap_MspiConfigTable_value_string, METH_VARARGS, "MspiConfigTable_value_string(MspiConfigTable self, int Index, std::string const & Column) -> std::string"},
 	 { "MspiConfigTable___str__", _wrap_MspiConfigTable___str__, METH_O, "MspiConfigTable___str__(MspiConfigTable self) -> std::string"},
-	 { "delete_MspiConfigTable", _wrap_delete_MspiConfigTable, METH_O, "\n"
-		"delete_MspiConfigTable(MspiConfigTable self)\n"
-		"\n"
-		"GeoCal::MspiConfigTable::~MspiConfigTable\n"
-		""},
+	 { "delete_MspiConfigTable", _wrap_delete_MspiConfigTable, METH_O, "delete_MspiConfigTable(MspiConfigTable self)"},
 	 { "MspiConfigTable_swigregister", MspiConfigTable_swigregister, METH_O, NULL},
 	 { "MspiConfigTable_swiginit", MspiConfigTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8786,11 +8778,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "MspiConfigFile_value_bool", _wrap_MspiConfigFile_value_bool, METH_VARARGS, "value_bool(MspiConfigFile self, std::string const & Key) -> bool"},
 	 { "MspiConfigFile_value_vector_bool", _wrap_MspiConfigFile_value_vector_bool, METH_VARARGS, "value_vector_bool(MspiConfigFile self, std::string const & Key) -> std::vector< bool,std::allocator< bool > >"},
 	 { "MspiConfigFile___str__", _wrap_MspiConfigFile___str__, METH_O, "__str__(MspiConfigFile self) -> std::string"},
-	 { "delete_MspiConfigFile", _wrap_delete_MspiConfigFile, METH_O, "\n"
-		"delete_MspiConfigFile(MspiConfigFile self)\n"
-		"\n"
-		"GeoCal::MspiConfigFile::~MspiConfigFile\n"
-		""},
+	 { "delete_MspiConfigFile", _wrap_delete_MspiConfigFile, METH_O, "delete_MspiConfigFile(MspiConfigFile self)"},
 	 { "MspiConfigFile_swigregister", MspiConfigFile_swigregister, METH_O, NULL},
 	 { "MspiConfigFile_swiginit", MspiConfigFile_swiginit, METH_VARARGS, NULL},
 	 { "new_MspiConfigTable", _wrap_new_MspiConfigTable, METH_VARARGS, "\n"
@@ -8809,11 +8797,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "MspiConfigTable_value_int", _wrap_MspiConfigTable_value_int, METH_VARARGS, "value_int(MspiConfigTable self, int Index, std::string const & Column) -> int"},
 	 { "MspiConfigTable_value_string", _wrap_MspiConfigTable_value_string, METH_VARARGS, "value_string(MspiConfigTable self, int Index, std::string const & Column) -> std::string"},
 	 { "MspiConfigTable___str__", _wrap_MspiConfigTable___str__, METH_O, "__str__(MspiConfigTable self) -> std::string"},
-	 { "delete_MspiConfigTable", _wrap_delete_MspiConfigTable, METH_O, "\n"
-		"delete_MspiConfigTable(MspiConfigTable self)\n"
-		"\n"
-		"GeoCal::MspiConfigTable::~MspiConfigTable\n"
-		""},
+	 { "delete_MspiConfigTable", _wrap_delete_MspiConfigTable, METH_O, "delete_MspiConfigTable(MspiConfigTable self)"},
 	 { "MspiConfigTable_swigregister", MspiConfigTable_swigregister, METH_O, NULL},
 	 { "MspiConfigTable_swiginit", MspiConfigTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

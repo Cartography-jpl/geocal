@@ -1,5 +1,4 @@
-#ifndef DIR_CHANGE_H
-#define DIR_CHANGE_H
+#pragma once
 #include <string>
 #include <unistd.h>
 #include <errno.h>
@@ -50,4 +49,3 @@ private:
   int dirhandle;
 };
 }
-#endif

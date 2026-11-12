@@ -11526,13 +11526,7 @@ static PyMethodDef SwigMethods[] = {
 		"Set Maximum height that we expect to see in the Dem.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitDataImageGroundConnection", _wrap_delete_OrbitDataImageGroundConnection, METH_O, "\n"
-		"delete_OrbitDataImageGroundConnection(OrbitDataImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::OrbitDataImageGroundConnection::~OrbitDataImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OrbitDataImageGroundConnection", _wrap_delete_OrbitDataImageGroundConnection, METH_O, "delete_OrbitDataImageGroundConnection(OrbitDataImageGroundConnection self)"},
 	 { "OrbitDataImageGroundConnection_swigregister", OrbitDataImageGroundConnection_swigregister, METH_O, NULL},
 	 { "OrbitDataImageGroundConnection_swiginit", OrbitDataImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -11659,13 +11653,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Set Maximum height that we expect to see in the Dem.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitDataImageGroundConnection", _wrap_delete_OrbitDataImageGroundConnection, METH_O, "\n"
-		"delete_OrbitDataImageGroundConnection(OrbitDataImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::OrbitDataImageGroundConnection::~OrbitDataImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OrbitDataImageGroundConnection", _wrap_delete_OrbitDataImageGroundConnection, METH_O, "delete_OrbitDataImageGroundConnection(OrbitDataImageGroundConnection self)"},
 	 { "OrbitDataImageGroundConnection_swigregister", OrbitDataImageGroundConnection_swigregister, METH_O, NULL},
 	 { "OrbitDataImageGroundConnection_swiginit", OrbitDataImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

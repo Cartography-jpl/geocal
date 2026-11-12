@@ -1,5 +1,4 @@
-#ifndef RASTER_IMAGE_H
-#define RASTER_IMAGE_H
+#pragma once
 #include "printable.h"
 #include "image_coordinate.h"
 #include "geocal_exception.h"
@@ -49,8 +48,6 @@ class RasterImageTileIterator;
 
 class RasterImage : public Printable<RasterImage> {
 public:
-  ~RasterImage() override = default;
-
   //-----------------------------------------------------------------------
   /// This does a bilinear interpolation of the data for fractional
   /// Line and Sample.
@@ -429,7 +426,6 @@ public:
   //-----------------------------------------------------------------------
 
   ArrayRasterImage() = default;
-  ~ArrayRasterImage() override = default;
 
   //-----------------------------------------------------------------------
   /// Add to the array.
@@ -526,4 +522,3 @@ private:
 
 GEOCAL_EXPORT_KEY(ArrayRasterImage);
 GEOCAL_EXPORT_KEY(RasterImage);
-#endif

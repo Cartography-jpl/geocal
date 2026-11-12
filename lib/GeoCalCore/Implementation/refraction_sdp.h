@@ -1,5 +1,4 @@
-#ifndef REFRACTION_SDP_H
-#define REFRACTION_SDP_H
+#pragma once
 #include "refraction.h"
 #include <cmath>
 
@@ -26,7 +25,6 @@ class RefractionSdp : public Refraction {
 public:
   RefractionSdp(double Altitude, double Latitude,
                 double Index_refraction_surface = -1);
-  ~RefractionSdp() override = default;
 
   //-----------------------------------------------------------------------
   /// Altitude of reference point, in meters.
@@ -94,4 +92,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RefractionSdp);
-#endif

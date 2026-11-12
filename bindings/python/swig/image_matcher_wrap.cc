@@ -7311,13 +7311,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "ImageMatcher___str__", _wrap_ImageMatcher___str__, METH_O, "ImageMatcher___str__(ImageMatcher self) -> std::string"},
-	 { "delete_ImageMatcher", _wrap_delete_ImageMatcher, METH_O, "\n"
-		"delete_ImageMatcher(ImageMatcher self)\n"
-		"\n"
-		"GeoCal::ImageMatcher::~ImageMatcher\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageMatcher", _wrap_delete_ImageMatcher, METH_O, "delete_ImageMatcher(ImageMatcher self)"},
 	 { "ImageMatcher_swigregister", ImageMatcher_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -7381,13 +7375,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "ImageMatcher___str__", _wrap_ImageMatcher___str__, METH_O, "__str__(ImageMatcher self) -> std::string"},
-	 { "delete_ImageMatcher", _wrap_delete_ImageMatcher, METH_O, "\n"
-		"delete_ImageMatcher(ImageMatcher self)\n"
-		"\n"
-		"GeoCal::ImageMatcher::~ImageMatcher\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ImageMatcher", _wrap_delete_ImageMatcher, METH_O, "delete_ImageMatcher(ImageMatcher self)"},
 	 { "ImageMatcher_swigregister", ImageMatcher_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

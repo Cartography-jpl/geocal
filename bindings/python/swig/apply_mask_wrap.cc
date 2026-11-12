@@ -7131,11 +7131,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::ApplyMask::good_value\n"
 		""},
-	 { "delete_ApplyMask", _wrap_delete_ApplyMask, METH_O, "\n"
-		"delete_ApplyMask(ApplyMask self)\n"
-		"\n"
-		"GeoCal::ApplyMask::~ApplyMask\n"
-		""},
+	 { "delete_ApplyMask", _wrap_delete_ApplyMask, METH_O, "delete_ApplyMask(ApplyMask self)"},
 	 { "ApplyMask_swigregister", ApplyMask_swigregister, METH_O, NULL},
 	 { "ApplyMask_swiginit", ApplyMask_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7196,11 +7192,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::ApplyMask::good_value\n"
 		""},
-	 { "delete_ApplyMask", _wrap_delete_ApplyMask, METH_O, "\n"
-		"delete_ApplyMask(ApplyMask self)\n"
-		"\n"
-		"GeoCal::ApplyMask::~ApplyMask\n"
-		""},
+	 { "delete_ApplyMask", _wrap_delete_ApplyMask, METH_O, "delete_ApplyMask(ApplyMask self)"},
 	 { "ApplyMask_swigregister", ApplyMask_swigregister, METH_O, NULL},
 	 { "ApplyMask_swiginit", ApplyMask_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

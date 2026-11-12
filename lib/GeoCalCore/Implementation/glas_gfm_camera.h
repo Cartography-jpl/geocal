@@ -1,5 +1,4 @@
-#ifndef GLAS_GFM_CAMERA_H
-#define GLAS_GFM_CAMERA_H
+#pragma once
 #include "camera.h"
 #include "quaternion_camera.h"
 #include "geocal_exception.h"
@@ -37,7 +36,6 @@ public:
                 double Delta_sample, const std::string& Band_type = "N",
                 double Band_wavelength = 1.45, double Focal_length_meter = 1.0,
                 const Time& Focal_length_time = Time::time_j2000(0));
-  ~GlasGfmCamera() override = default;
   void print(std::ostream& Os) const override;
   blitz::Array<double, 1> parameter() const override;
   void parameter(const blitz::Array<double, 1>& Parm) override;
@@ -514,4 +512,3 @@ private:
 
 GEOCAL_EXPORT_KEY(GlasGfmCamera);
 GEOCAL_CLASS_VERSION(GlasGfmCamera, 3)
-#endif

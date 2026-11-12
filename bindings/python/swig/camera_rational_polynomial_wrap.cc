@@ -7190,11 +7190,7 @@ static PyMethodDef SwigMethods[] = {
 		"This is the construct_chi_matrix function found in Mike Burl's matlab code.  \n"
 		"\n"
 		""},
-	 { "delete_CameraRationalPolyomial", _wrap_delete_CameraRationalPolyomial, METH_O, "\n"
-		"delete_CameraRationalPolyomial(CameraRationalPolyomial self)\n"
-		"\n"
-		"GeoCal::CameraRationalPolyomial::~CameraRationalPolyomial\n"
-		""},
+	 { "delete_CameraRationalPolyomial", _wrap_delete_CameraRationalPolyomial, METH_O, "delete_CameraRationalPolyomial(CameraRationalPolyomial self)"},
 	 { "CameraRationalPolyomial_swigregister", CameraRationalPolyomial_swigregister, METH_O, NULL},
 	 { "CameraRationalPolyomial_swiginit", CameraRationalPolyomial_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7267,11 +7263,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"This is the construct_chi_matrix function found in Mike Burl's matlab code.  \n"
 		"\n"
 		""},
-	 { "delete_CameraRationalPolyomial", _wrap_delete_CameraRationalPolyomial, METH_O, "\n"
-		"delete_CameraRationalPolyomial(CameraRationalPolyomial self)\n"
-		"\n"
-		"GeoCal::CameraRationalPolyomial::~CameraRationalPolyomial\n"
-		""},
+	 { "delete_CameraRationalPolyomial", _wrap_delete_CameraRationalPolyomial, METH_O, "delete_CameraRationalPolyomial(CameraRationalPolyomial self)"},
 	 { "CameraRationalPolyomial_swigregister", CameraRationalPolyomial_swigregister, METH_O, NULL},
 	 { "CameraRationalPolyomial_swiginit", CameraRationalPolyomial_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

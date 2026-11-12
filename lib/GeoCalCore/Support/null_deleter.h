@@ -1,5 +1,4 @@
-#ifndef NULL_DELETER_H
-#define NULL_DELETER_H
+#pragma once
 #include <boost/shared_ptr.hpp>
 
 namespace GeoCal {
@@ -34,4 +33,3 @@ template<class T> boost::shared_ptr<T> to_ptr(T& t)
 }
 
 }
-#endif

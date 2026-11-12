@@ -1,5 +1,4 @@
-#ifndef QUADRATIC_GEOMETRIC_MODEL_H
-#define QUADRATIC_GEOMETRIC_MODEL_H
+#pragma once
 #include "geometric_model.h"
 #include <blitz/array.h>
 
@@ -19,7 +18,6 @@ public:
                           int Min_tp_to_fit, FitType ft = LINEAR,
                           double Magnify_line = 1.0,
                           double Magnify_sample = 1.0);
-  ~QuadraticGeometricModel() override = default;
   void fit_transformation(const GeometricTiePoints& Tp);
   void notify_update(const GeometricTiePoints& UNUSED(Tp)) override
   {
@@ -115,4 +113,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(QuadraticGeometricModel);
-#endif

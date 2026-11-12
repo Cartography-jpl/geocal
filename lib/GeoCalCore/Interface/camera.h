@@ -1,5 +1,4 @@
-#ifndef CAMERA_H
-#define CAMERA_H
+#pragma once
 #include "constant.h"
 #include "frame_coordinate.h"
 #include "look_vector.h"
@@ -39,11 +38,6 @@ public:
   {
     remove_observer_do(Obs, *this);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
   ~Camera() override = default;
 protected:
   //-----------------------------------------------------------------------
@@ -177,12 +171,6 @@ public:
       number_line_(Number_line), number_sample_(Number_sample)
   {
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~SubCamera() override = default;
   double integration_time(int Band) const override
   {
     return cam_->integration_time(Band);
@@ -252,7 +240,6 @@ public:
                         double Epsilon = 0, double Focal = 123.8e-3,
                         double line_pitch = 18e-6, double sample_pitch = 21e-6,
                         int Number_line = 1, int Number_sample = 1504);
-  ~SimpleCamera() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of bands in camera.
@@ -300,4 +287,3 @@ private:
 GEOCAL_EXPORT_KEY(Camera);
 GEOCAL_EXPORT_KEY(SubCamera);
 GEOCAL_EXPORT_KEY(SimpleCamera);
-#endif

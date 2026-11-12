@@ -1,5 +1,4 @@
-#ifndef QUICKBIRD_CAMERA_H
-#define QUICKBIRD_CAMERA_H
+#pragma once
 #include "quaternion_camera.h"
 
 namespace GeoCal {
@@ -27,12 +26,6 @@ class QuickBirdCamera : public QuaternionCamera {
 public:
   QuickBirdCamera();
 
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~QuickBirdCamera() override = default;
-
   void print(std::ostream& Os) const override;
 private:
   GEOCAL_SERIALIZABLE();
@@ -40,4 +33,3 @@ private:
 
 }
 GEOCAL_EXPORT_KEY(QuickBirdCamera);
-#endif

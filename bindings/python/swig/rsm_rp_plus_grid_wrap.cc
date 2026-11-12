@@ -6928,11 +6928,7 @@ static PyMethodDef SwigMethods[] = {
 		"RsmGrid we are using to correction rational_polynomial.  \n"
 		"\n"
 		""},
-	 { "delete_RsmRpPlusGrid", _wrap_delete_RsmRpPlusGrid, METH_O, "\n"
-		"delete_RsmRpPlusGrid(RsmRpPlusGrid self)\n"
-		"\n"
-		"GeoCal::RsmRpPlusGrid::~RsmRpPlusGrid\n"
-		""},
+	 { "delete_RsmRpPlusGrid", _wrap_delete_RsmRpPlusGrid, METH_O, "delete_RsmRpPlusGrid(RsmRpPlusGrid self)"},
 	 { "RsmRpPlusGrid_swigregister", RsmRpPlusGrid_swigregister, METH_O, NULL},
 	 { "RsmRpPlusGrid_swiginit", RsmRpPlusGrid_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6981,11 +6977,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"RsmGrid we are using to correction rational_polynomial.  \n"
 		"\n"
 		""},
-	 { "delete_RsmRpPlusGrid", _wrap_delete_RsmRpPlusGrid, METH_O, "\n"
-		"delete_RsmRpPlusGrid(RsmRpPlusGrid self)\n"
-		"\n"
-		"GeoCal::RsmRpPlusGrid::~RsmRpPlusGrid\n"
-		""},
+	 { "delete_RsmRpPlusGrid", _wrap_delete_RsmRpPlusGrid, METH_O, "delete_RsmRpPlusGrid(RsmRpPlusGrid self)"},
 	 { "RsmRpPlusGrid_swigregister", RsmRpPlusGrid_swigregister, METH_O, NULL},
 	 { "RsmRpPlusGrid_swiginit", RsmRpPlusGrid_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

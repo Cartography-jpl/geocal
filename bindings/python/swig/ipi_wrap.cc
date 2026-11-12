@@ -11666,11 +11666,7 @@ static PyMethodDef SwigMethods[] = {
 		"See class description for discussion of this.  \n"
 		"\n"
 		""},
-	 { "delete_Ipi", _wrap_delete_Ipi, METH_O, "\n"
-		"delete_Ipi(Ipi self)\n"
-		"\n"
-		"GeoCal::Ipi::~Ipi\n"
-		""},
+	 { "delete_Ipi", _wrap_delete_Ipi, METH_O, "delete_Ipi(Ipi self)"},
 	 { "Ipi_swigregister", Ipi_swigregister, METH_O, NULL},
 	 { "Ipi_swiginit", Ipi_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -11872,11 +11868,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"See class description for discussion of this.  \n"
 		"\n"
 		""},
-	 { "delete_Ipi", _wrap_delete_Ipi, METH_O, "\n"
-		"delete_Ipi(Ipi self)\n"
-		"\n"
-		"GeoCal::Ipi::~Ipi\n"
-		""},
+	 { "delete_Ipi", _wrap_delete_Ipi, METH_O, "delete_Ipi(Ipi self)"},
 	 { "Ipi_swigregister", Ipi_swigregister, METH_O, NULL},
 	 { "Ipi_swiginit", Ipi_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

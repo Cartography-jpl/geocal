@@ -1,5 +1,4 @@
-#ifndef AUTO_DERIVATIVE_BEFORE_BLITZ_H
-#define AUTO_DERIVATIVE_BEFORE_BLITZ_H
+#pragma once
 #include "geocal_exception.h"
 #include "printable.h"
 #include <cmath>
@@ -37,4 +36,3 @@ GeoCal::AutoDerivative<double> pow(const double x,
 namespace blitz {
 GeoCal::AutoDerivative<double> pow2(const GeoCal::AutoDerivative<double>& x);
 }
-#endif

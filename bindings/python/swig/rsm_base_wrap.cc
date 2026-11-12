@@ -9744,11 +9744,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::RsmBase::col_section_number\n"
 		""},
-	 { "delete_RsmBase", _wrap_delete_RsmBase, METH_O, "\n"
-		"delete_RsmBase(RsmBase self)\n"
-		"\n"
-		"GeoCal::RsmBase::~RsmBase\n"
-		""},
+	 { "delete_RsmBase", _wrap_delete_RsmBase, METH_O, "delete_RsmBase(RsmBase self)"},
 	 { "RsmBase_swigregister", RsmBase_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -9931,11 +9927,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::RsmBase::col_section_number\n"
 		""},
-	 { "delete_RsmBase", _wrap_delete_RsmBase, METH_O, "\n"
-		"delete_RsmBase(RsmBase self)\n"
-		"\n"
-		"GeoCal::RsmBase::~RsmBase\n"
-		""},
+	 { "delete_RsmBase", _wrap_delete_RsmBase, METH_O, "delete_RsmBase(RsmBase self)"},
 	 { "RsmBase_swigregister", RsmBase_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

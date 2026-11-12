@@ -7167,11 +7167,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::MolaDemFile::MolaDemFile\n"
 		""},
-	 { "delete_MolaDemFile", _wrap_delete_MolaDemFile, METH_O, "\n"
-		"delete_MolaDemFile(MolaDemFile self)\n"
-		"\n"
-		"GeoCal::MolaDemFile::~MolaDemFile\n"
-		""},
+	 { "delete_MolaDemFile", _wrap_delete_MolaDemFile, METH_O, "delete_MolaDemFile(MolaDemFile self)"},
 	 { "MolaDemFile_swigregister", MolaDemFile_swigregister, METH_O, NULL},
 	 { "MolaDemFile_swiginit", MolaDemFile_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7206,11 +7202,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::MolaDemFile::MolaDemFile\n"
 		""},
-	 { "delete_MolaDemFile", _wrap_delete_MolaDemFile, METH_O, "\n"
-		"delete_MolaDemFile(MolaDemFile self)\n"
-		"\n"
-		"GeoCal::MolaDemFile::~MolaDemFile\n"
-		""},
+	 { "delete_MolaDemFile", _wrap_delete_MolaDemFile, METH_O, "delete_MolaDemFile(MolaDemFile self)"},
 	 { "MolaDemFile_swigregister", MolaDemFile_swigregister, METH_O, NULL},
 	 { "MolaDemFile_swiginit", MolaDemFile_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

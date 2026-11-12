@@ -1,5 +1,4 @@
-#ifndef IPI_IMAGE_GROUND_CONNECTION_H
-#define IPI_IMAGE_GROUND_CONNECTION_H
+#pragma once
 #include "image_ground_connection.h"
 #include "ipi.h"
 #include "ostream_pad.h"
@@ -38,12 +37,6 @@ public:
   {
     sc_look_vector_cache.resize(boost::extents[0][0][0][0]);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~IpiImageGroundConnection() override = default;
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       boost::shared_ptr<CartesianFixed>& P) const override
   {
@@ -227,4 +220,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(IpiImageGroundConnection);
-#endif

@@ -1,5 +1,4 @@
-#ifndef RSM_RP_PLUS_GRID_H
-#define RSM_RP_PLUS_GRID_H
+#pragma once
 #include "rsm_grid.h"
 #include "rsm_rational_polynomial.h"
 
@@ -18,7 +17,6 @@ public:
     : rp(Rp), rgrid(Rgrid)
   {
   }
-  ~RsmRpPlusGrid() override = default;
   void print(std::ostream& Os) const override;
   boost::shared_ptr<RsmBase> clone() const override
   {
@@ -118,4 +116,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RsmRpPlusGrid);
-#endif

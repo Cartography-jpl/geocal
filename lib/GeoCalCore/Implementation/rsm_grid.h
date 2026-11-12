@@ -1,5 +1,4 @@
-#ifndef RSM_GRID_H
-#define RSM_GRID_H
+#pragma once
 #include "rsm_base.h"
 #include <limits>
 
@@ -45,7 +44,6 @@ public:
       col_section_number_(Col_section_number)
   {
   }
-  ~RsmGrid() override = default;
   void print(std::ostream& Os) const override;
   boost::shared_ptr<RsmBase> clone() const override
   {
@@ -394,4 +392,3 @@ private:
 
 GEOCAL_EXPORT_KEY(RsmGrid);
 GEOCAL_CLASS_VERSION(RsmGrid, 2);
-#endif

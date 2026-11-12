@@ -1,5 +1,4 @@
-#ifndef COMBINE_ORBIT_H
-#define COMBINE_ORBIT_H
+#pragma once
 #include "orbit.h"
 
 namespace GeoCal {
@@ -15,7 +14,6 @@ public:
   /// Constructor.
   //-------------------------------------------------------------------------
   CombineOrbit() = default;
-  ~CombineOrbit() override = default;
 
   //-------------------------------------------------------------------------
   /// Add an orbit to the list
@@ -60,4 +58,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(CombineOrbit);
-#endif

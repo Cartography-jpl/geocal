@@ -1,5 +1,4 @@
-#ifndef MOLA_DEM_FILE_H
-#define MOLA_DEM_FILE_H
+#pragma once
 #include "gdal_dem.h"
 
 namespace GeoCal {
@@ -22,7 +21,6 @@ public:
               Tile_number_sample)
   {
   }
-  ~MolaDemFile() override = default;
   void print(std::ostream& Os) const override
   {
     Os << "MOLA Dem File:\n"
@@ -37,4 +35,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(MolaDemFile);
-#endif

@@ -9117,13 +9117,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IgcMapProjectedBase::read_into_memory\n"
 		""},
-	 { "delete_IgcMapProjected", _wrap_delete_IgcMapProjected, METH_O, "\n"
-		"delete_IgcMapProjected(IgcMapProjected self)\n"
-		"\n"
-		"GeoCal::IgcMapProjected::~IgcMapProjected\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_IgcMapProjected", _wrap_delete_IgcMapProjected, METH_O, "delete_IgcMapProjected(IgcMapProjected self)"},
 	 { "IgcMapProjected_swigregister", IgcMapProjected_swigregister, METH_O, NULL},
 	 { "IgcMapProjected_swiginit", IgcMapProjected_swiginit, METH_VARARGS, NULL},
 	 { "new_IgcMapProjectedMultiBand", _wrap_new_IgcMapProjectedMultiBand, METH_VARARGS, "\n"
@@ -9167,13 +9161,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IgcMapProjectedBase::read_into_memory\n"
 		""},
-	 { "delete_IgcMapProjectedMultiBand", _wrap_delete_IgcMapProjectedMultiBand, METH_O, "\n"
-		"delete_IgcMapProjectedMultiBand(IgcMapProjectedMultiBand self)\n"
-		"\n"
-		"GeoCal::IgcMapProjectedMultiBand::~IgcMapProjectedMultiBand\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_IgcMapProjectedMultiBand", _wrap_delete_IgcMapProjectedMultiBand, METH_O, "delete_IgcMapProjectedMultiBand(IgcMapProjectedMultiBand self)"},
 	 { "IgcMapProjectedMultiBand_swigregister", IgcMapProjectedMultiBand_swigregister, METH_O, NULL},
 	 { "IgcMapProjectedMultiBand_swiginit", IgcMapProjectedMultiBand_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -9244,13 +9232,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IgcMapProjectedBase::read_into_memory\n"
 		""},
-	 { "delete_IgcMapProjected", _wrap_delete_IgcMapProjected, METH_O, "\n"
-		"delete_IgcMapProjected(IgcMapProjected self)\n"
-		"\n"
-		"GeoCal::IgcMapProjected::~IgcMapProjected\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_IgcMapProjected", _wrap_delete_IgcMapProjected, METH_O, "delete_IgcMapProjected(IgcMapProjected self)"},
 	 { "IgcMapProjected_swigregister", IgcMapProjected_swigregister, METH_O, NULL},
 	 { "IgcMapProjected_swiginit", IgcMapProjected_swiginit, METH_VARARGS, NULL},
 	 { "new_IgcMapProjectedMultiBand", _wrap_new_IgcMapProjectedMultiBand, METH_VARARGS, "\n"
@@ -9294,13 +9276,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IgcMapProjectedBase::read_into_memory\n"
 		""},
-	 { "delete_IgcMapProjectedMultiBand", _wrap_delete_IgcMapProjectedMultiBand, METH_O, "\n"
-		"delete_IgcMapProjectedMultiBand(IgcMapProjectedMultiBand self)\n"
-		"\n"
-		"GeoCal::IgcMapProjectedMultiBand::~IgcMapProjectedMultiBand\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_IgcMapProjectedMultiBand", _wrap_delete_IgcMapProjectedMultiBand, METH_O, "delete_IgcMapProjectedMultiBand(IgcMapProjectedMultiBand self)"},
 	 { "IgcMapProjectedMultiBand_swigregister", IgcMapProjectedMultiBand_swigregister, METH_O, NULL},
 	 { "IgcMapProjectedMultiBand_swiginit", IgcMapProjectedMultiBand_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -15861,8 +15861,6 @@ static PyMethodDef SwigMethods[] = {
 		"delete_Camera(Camera self)\n"
 		"\n"
 		"GeoCal::Camera::~Camera\n"
-		"Destructor.  \n"
-		"\n"
 		""},
 	 { "disown_Camera", _wrap_disown_Camera, METH_O, NULL},
 	 { "Camera_swigregister", Camera_swigregister, METH_O, NULL},
@@ -15887,13 +15885,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::SubCamera::start_sample\n"
 		""},
-	 { "delete_SubCamera", _wrap_delete_SubCamera, METH_O, "\n"
-		"delete_SubCamera(SubCamera self)\n"
-		"\n"
-		"GeoCal::SubCamera::~SubCamera\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_SubCamera", _wrap_delete_SubCamera, METH_O, "delete_SubCamera(SubCamera self)"},
 	 { "SubCamera_swigregister", SubCamera_swigregister, METH_O, NULL},
 	 { "SubCamera_swiginit", SubCamera_swiginit, METH_VARARGS, NULL},
 	 { "new_SimpleCamera", _wrap_new_SimpleCamera, METH_VARARGS, "\n"
@@ -15937,11 +15929,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::SimpleCamera::sample_pitch\n"
 		""},
-	 { "delete_SimpleCamera", _wrap_delete_SimpleCamera, METH_O, "\n"
-		"delete_SimpleCamera(SimpleCamera self)\n"
-		"\n"
-		"GeoCal::SimpleCamera::~SimpleCamera\n"
-		""},
+	 { "delete_SimpleCamera", _wrap_delete_SimpleCamera, METH_O, "delete_SimpleCamera(SimpleCamera self)"},
 	 { "SimpleCamera_swigregister", SimpleCamera_swigregister, METH_O, NULL},
 	 { "SimpleCamera_swiginit", SimpleCamera_swiginit, METH_VARARGS, NULL},
 	 { "Vector_Camera_iterator", _wrap_Vector_Camera_iterator, METH_O, "Vector_Camera_iterator(Vector_Camera self) -> SwigPyIterator"},
@@ -16178,8 +16166,6 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"delete_Camera(Camera self)\n"
 		"\n"
 		"GeoCal::Camera::~Camera\n"
-		"Destructor.  \n"
-		"\n"
 		""},
 	 { "disown_Camera", _wrap_disown_Camera, METH_O, NULL},
 	 { "Camera_swigregister", Camera_swigregister, METH_O, NULL},
@@ -16204,13 +16190,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::SubCamera::start_sample\n"
 		""},
-	 { "delete_SubCamera", _wrap_delete_SubCamera, METH_O, "\n"
-		"delete_SubCamera(SubCamera self)\n"
-		"\n"
-		"GeoCal::SubCamera::~SubCamera\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_SubCamera", _wrap_delete_SubCamera, METH_O, "delete_SubCamera(SubCamera self)"},
 	 { "SubCamera_swigregister", SubCamera_swigregister, METH_O, NULL},
 	 { "SubCamera_swiginit", SubCamera_swiginit, METH_VARARGS, NULL},
 	 { "new_SimpleCamera", _wrap_new_SimpleCamera, METH_VARARGS, "\n"
@@ -16254,11 +16234,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::SimpleCamera::sample_pitch\n"
 		""},
-	 { "delete_SimpleCamera", _wrap_delete_SimpleCamera, METH_O, "\n"
-		"delete_SimpleCamera(SimpleCamera self)\n"
-		"\n"
-		"GeoCal::SimpleCamera::~SimpleCamera\n"
-		""},
+	 { "delete_SimpleCamera", _wrap_delete_SimpleCamera, METH_O, "delete_SimpleCamera(SimpleCamera self)"},
 	 { "SimpleCamera_swigregister", SimpleCamera_swigregister, METH_O, NULL},
 	 { "SimpleCamera_swiginit", SimpleCamera_swiginit, METH_VARARGS, NULL},
 	 { "Vector_Camera_iterator", _wrap_Vector_Camera_iterator, METH_O, "iterator(Vector_Camera self) -> SwigPyIterator"},

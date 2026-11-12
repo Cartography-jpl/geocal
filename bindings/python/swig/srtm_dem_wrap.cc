@@ -8825,11 +8825,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_SrtmDemData", _wrap_delete_SrtmDemData, METH_O, "\n"
-		"delete_SrtmDemData(SrtmDemData self)\n"
-		"\n"
-		"GeoCal::SrtmDemData::~SrtmDemData\n"
-		""},
+	 { "delete_SrtmDemData", _wrap_delete_SrtmDemData, METH_O, "delete_SrtmDemData(SrtmDemData self)"},
 	 { "SrtmDemData_swigregister", SrtmDemData_swigregister, METH_O, NULL},
 	 { "SrtmDemData_swiginit", SrtmDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_SrtmLwmData", _wrap_new_SrtmLwmData, METH_VARARGS, "\n"
@@ -8851,11 +8847,7 @@ static PyMethodDef SwigMethods[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_SrtmLwmData", _wrap_delete_SrtmLwmData, METH_O, "\n"
-		"delete_SrtmLwmData(SrtmLwmData self)\n"
-		"\n"
-		"GeoCal::SrtmLwmData::~SrtmLwmData\n"
-		""},
+	 { "delete_SrtmLwmData", _wrap_delete_SrtmLwmData, METH_O, "delete_SrtmLwmData(SrtmLwmData self)"},
 	 { "SrtmLwmData_swigregister", SrtmLwmData_swigregister, METH_O, NULL},
 	 { "SrtmLwmData_swiginit", SrtmLwmData_swiginit, METH_VARARGS, NULL},
 	 { "new_SrtmDem", _wrap_new_SrtmDem, METH_VARARGS, "\n"
@@ -8883,11 +8875,7 @@ static PyMethodDef SwigMethods[] = {
 		"Directory base that we read SRTM data from.  \n"
 		"\n"
 		""},
-	 { "delete_SrtmDem", _wrap_delete_SrtmDem, METH_O, "\n"
-		"delete_SrtmDem(SrtmDem self)\n"
-		"\n"
-		"GeoCal::SrtmDem::~SrtmDem\n"
-		""},
+	 { "delete_SrtmDem", _wrap_delete_SrtmDem, METH_O, "delete_SrtmDem(SrtmDem self)"},
 	 { "SrtmDem_swigregister", SrtmDem_swigregister, METH_O, NULL},
 	 { "SrtmDem_swiginit", SrtmDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8937,11 +8925,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_SrtmDemData", _wrap_delete_SrtmDemData, METH_O, "\n"
-		"delete_SrtmDemData(SrtmDemData self)\n"
-		"\n"
-		"GeoCal::SrtmDemData::~SrtmDemData\n"
-		""},
+	 { "delete_SrtmDemData", _wrap_delete_SrtmDemData, METH_O, "delete_SrtmDemData(SrtmDemData self)"},
 	 { "SrtmDemData_swigregister", SrtmDemData_swigregister, METH_O, NULL},
 	 { "SrtmDemData_swiginit", SrtmDemData_swiginit, METH_VARARGS, NULL},
 	 { "new_SrtmLwmData", _wrap_new_SrtmLwmData, METH_VARARGS, "\n"
@@ -8963,11 +8947,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Number_sample_per_tile is -1 we read the entire file.  \n"
 		"\n"
 		""},
-	 { "delete_SrtmLwmData", _wrap_delete_SrtmLwmData, METH_O, "\n"
-		"delete_SrtmLwmData(SrtmLwmData self)\n"
-		"\n"
-		"GeoCal::SrtmLwmData::~SrtmLwmData\n"
-		""},
+	 { "delete_SrtmLwmData", _wrap_delete_SrtmLwmData, METH_O, "delete_SrtmLwmData(SrtmLwmData self)"},
 	 { "SrtmLwmData_swigregister", SrtmLwmData_swigregister, METH_O, NULL},
 	 { "SrtmLwmData_swiginit", SrtmLwmData_swiginit, METH_VARARGS, NULL},
 	 { "new_SrtmDem", _wrap_new_SrtmDem, METH_VARARGS, "\n"
@@ -8995,11 +8975,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Directory base that we read SRTM data from.  \n"
 		"\n"
 		""},
-	 { "delete_SrtmDem", _wrap_delete_SrtmDem, METH_O, "\n"
-		"delete_SrtmDem(SrtmDem self)\n"
-		"\n"
-		"GeoCal::SrtmDem::~SrtmDem\n"
-		""},
+	 { "delete_SrtmDem", _wrap_delete_SrtmDem, METH_O, "delete_SrtmDem(SrtmDem self)"},
 	 { "SrtmDem_swigregister", SrtmDem_swigregister, METH_O, NULL},
 	 { "SrtmDem_swiginit", SrtmDem_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

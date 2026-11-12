@@ -8563,11 +8563,7 @@ static PyMethodDef SwigMethods[] = {
 		"GeoCal::RsmBParameterDesc::col_power\n"
 		""},
 	 { "RsmBParameterDesc___str__", _wrap_RsmBParameterDesc___str__, METH_O, "RsmBParameterDesc___str__(RsmBParameterDesc self) -> std::string"},
-	 { "delete_RsmBParameterDesc", _wrap_delete_RsmBParameterDesc, METH_O, "\n"
-		"delete_RsmBParameterDesc(RsmBParameterDesc self)\n"
-		"\n"
-		"GeoCal::RsmBParameterDesc::~RsmBParameterDesc\n"
-		""},
+	 { "delete_RsmBParameterDesc", _wrap_delete_RsmBParameterDesc, METH_O, "delete_RsmBParameterDesc(RsmBParameterDesc self)"},
 	 { "RsmBParameterDesc_swigregister", RsmBParameterDesc_swigregister, METH_O, NULL},
 	 { "RsmBParameterDesc_swiginit", RsmBParameterDesc_swiginit, METH_VARARGS, NULL},
 	 { "new_RsmAdjustableParameterB", _wrap_new_RsmAdjustableParameterB, METH_VARARGS, "\n"
@@ -8597,11 +8593,7 @@ static PyMethodDef SwigMethods[] = {
 		"if we need to).  \n"
 		"\n"
 		""},
-	 { "delete_RsmAdjustableParameterB", _wrap_delete_RsmAdjustableParameterB, METH_O, "\n"
-		"delete_RsmAdjustableParameterB(RsmAdjustableParameterB self)\n"
-		"\n"
-		"GeoCal::RsmAdjustableParameterB::~RsmAdjustableParameterB\n"
-		""},
+	 { "delete_RsmAdjustableParameterB", _wrap_delete_RsmAdjustableParameterB, METH_O, "delete_RsmAdjustableParameterB(RsmAdjustableParameterB self)"},
 	 { "RsmAdjustableParameterB_swigregister", RsmAdjustableParameterB_swigregister, METH_O, NULL},
 	 { "RsmAdjustableParameterB_swiginit", RsmAdjustableParameterB_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -8680,11 +8672,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"GeoCal::RsmBParameterDesc::col_power\n"
 		""},
 	 { "RsmBParameterDesc___str__", _wrap_RsmBParameterDesc___str__, METH_O, "__str__(RsmBParameterDesc self) -> std::string"},
-	 { "delete_RsmBParameterDesc", _wrap_delete_RsmBParameterDesc, METH_O, "\n"
-		"delete_RsmBParameterDesc(RsmBParameterDesc self)\n"
-		"\n"
-		"GeoCal::RsmBParameterDesc::~RsmBParameterDesc\n"
-		""},
+	 { "delete_RsmBParameterDesc", _wrap_delete_RsmBParameterDesc, METH_O, "delete_RsmBParameterDesc(RsmBParameterDesc self)"},
 	 { "RsmBParameterDesc_swigregister", RsmBParameterDesc_swigregister, METH_O, NULL},
 	 { "RsmBParameterDesc_swiginit", RsmBParameterDesc_swiginit, METH_VARARGS, NULL},
 	 { "new_RsmAdjustableParameterB", _wrap_new_RsmAdjustableParameterB, METH_VARARGS, "\n"
@@ -8714,11 +8702,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"if we need to).  \n"
 		"\n"
 		""},
-	 { "delete_RsmAdjustableParameterB", _wrap_delete_RsmAdjustableParameterB, METH_O, "\n"
-		"delete_RsmAdjustableParameterB(RsmAdjustableParameterB self)\n"
-		"\n"
-		"GeoCal::RsmAdjustableParameterB::~RsmAdjustableParameterB\n"
-		""},
+	 { "delete_RsmAdjustableParameterB", _wrap_delete_RsmAdjustableParameterB, METH_O, "delete_RsmAdjustableParameterB(RsmAdjustableParameterB self)"},
 	 { "RsmAdjustableParameterB_swigregister", RsmAdjustableParameterB_swigregister, METH_O, NULL},
 	 { "RsmAdjustableParameterB_swiginit", RsmAdjustableParameterB_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

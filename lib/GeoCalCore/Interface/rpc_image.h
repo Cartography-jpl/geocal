@@ -1,5 +1,4 @@
-#ifndef RPC_IMAGE_H
-#define RPC_IMAGE_H
+#pragma once
 #include "geocal_rpc.h"
 #include "raster_image_variable.h"
 #include "feature_detector.h"
@@ -44,12 +43,6 @@ public:
   RpcImage(const boost::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
            const boost::shared_ptr<Dem>& D, const MapInfo& Mi,
            int Avg_fact = -1);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~RpcImage() override = default;
 
   //-----------------------------------------------------------------------
   /// DEM.
@@ -225,4 +218,3 @@ private:
 };
 
 }
-#endif

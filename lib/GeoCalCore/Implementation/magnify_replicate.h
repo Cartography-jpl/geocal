@@ -1,5 +1,4 @@
-#ifndef MAGNIFY_REPLICATE_H
-#define MAGNIFY_REPLICATE_H
+#pragma once
 #include "calc_raster.h"
 namespace GeoCal {
 /****************************************************************/ /**
@@ -10,7 +9,6 @@ class MagnifyReplicate : public CalcRaster {
 public:
   MagnifyReplicate(const boost::shared_ptr<RasterImage>& Data, int Magfactor,
                    int Number_tile = 4);
-  ~MagnifyReplicate() override = default;
   void print(std::ostream& Os) const override
   {
     Os << "MagnifyReplicate\n"
@@ -33,4 +31,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(MagnifyReplicate);
-#endif

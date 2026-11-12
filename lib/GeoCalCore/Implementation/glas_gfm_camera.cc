@@ -67,7 +67,6 @@ public:
   {
     Cam.add_observer(*this);
   }
-  ~GlasGfmCameraModelImp() override = default;
   virtual void fc_to_xy(const FrameCoordinate& F, double& X,
                         double& Y) const = 0;
   virtual void fc_to_xy(const FrameCoordinateWithDerivative& F,
@@ -89,7 +88,6 @@ public:
 class GlasFa : public GlasGfmCameraModelImp {
 public:
   explicit GlasFa(GlasGfmCamera& Cam) : GlasGfmCameraModelImp(Cam) {}
-  ~GlasFa() override = default;
   void fc_to_xy(const FrameCoordinate& F, double& X, double& Y) const override
   {
     fill_cache();
@@ -263,7 +261,6 @@ class GfmFa;
 class GfmFaEqu : public VFunctor {
 public:
   GfmFaEqu(const GfmFa& F, double X, double Y) : f(F), x(X), y(Y) {}
-  ~GfmFaEqu() override = default;
   blitz::Array<double, 1>
   operator()(const blitz::Array<double, 1>& X) const override;
   const GfmFa& f;
@@ -273,7 +270,6 @@ public:
 class GfmFa : public GlasGfmCameraModelImp {
 public:
   explicit GfmFa(GlasGfmCamera& Cam) : GlasGfmCameraModelImp(Cam) {}
-  ~GfmFa() override = default;
   void fc_to_xy(const FrameCoordinate& F, double& X, double& Y) const override
   {
     fill_cache();

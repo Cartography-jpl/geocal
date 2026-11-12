@@ -7387,11 +7387,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return the position offset, in the spacecraft coordinate system, in meters.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitQuaternionListOffset", _wrap_delete_OrbitQuaternionListOffset, METH_O, "\n"
-		"delete_OrbitQuaternionListOffset(OrbitQuaternionListOffset self)\n"
-		"\n"
-		"GeoCal::OrbitQuaternionListOffset::~OrbitQuaternionListOffset\n"
-		""},
+	 { "delete_OrbitQuaternionListOffset", _wrap_delete_OrbitQuaternionListOffset, METH_O, "delete_OrbitQuaternionListOffset(OrbitQuaternionListOffset self)"},
 	 { "OrbitQuaternionListOffset_swigregister", OrbitQuaternionListOffset_swigregister, METH_O, NULL},
 	 { "OrbitQuaternionListOffset_swiginit", OrbitQuaternionListOffset_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitScCoorOffset", _wrap_new_OrbitScCoorOffset, METH_VARARGS, "\n"
@@ -7423,11 +7419,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return the position offset, in the spacecraft coordinate system, in meters.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitScCoorOffset", _wrap_delete_OrbitScCoorOffset, METH_O, "\n"
-		"delete_OrbitScCoorOffset(OrbitScCoorOffset self)\n"
-		"\n"
-		"GeoCal::OrbitScCoorOffset::~OrbitScCoorOffset\n"
-		""},
+	 { "delete_OrbitScCoorOffset", _wrap_delete_OrbitScCoorOffset, METH_O, "delete_OrbitScCoorOffset(OrbitScCoorOffset self)"},
 	 { "OrbitScCoorOffset_swigregister", OrbitScCoorOffset_swigregister, METH_O, NULL},
 	 { "OrbitScCoorOffset_swiginit", OrbitScCoorOffset_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7480,11 +7472,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return the position offset, in the spacecraft coordinate system, in meters.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitQuaternionListOffset", _wrap_delete_OrbitQuaternionListOffset, METH_O, "\n"
-		"delete_OrbitQuaternionListOffset(OrbitQuaternionListOffset self)\n"
-		"\n"
-		"GeoCal::OrbitQuaternionListOffset::~OrbitQuaternionListOffset\n"
-		""},
+	 { "delete_OrbitQuaternionListOffset", _wrap_delete_OrbitQuaternionListOffset, METH_O, "delete_OrbitQuaternionListOffset(OrbitQuaternionListOffset self)"},
 	 { "OrbitQuaternionListOffset_swigregister", OrbitQuaternionListOffset_swigregister, METH_O, NULL},
 	 { "OrbitQuaternionListOffset_swiginit", OrbitQuaternionListOffset_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitScCoorOffset", _wrap_new_OrbitScCoorOffset, METH_VARARGS, "\n"
@@ -7516,11 +7504,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return the position offset, in the spacecraft coordinate system, in meters.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitScCoorOffset", _wrap_delete_OrbitScCoorOffset, METH_O, "\n"
-		"delete_OrbitScCoorOffset(OrbitScCoorOffset self)\n"
-		"\n"
-		"GeoCal::OrbitScCoorOffset::~OrbitScCoorOffset\n"
-		""},
+	 { "delete_OrbitScCoorOffset", _wrap_delete_OrbitScCoorOffset, METH_O, "delete_OrbitScCoorOffset(OrbitScCoorOffset self)"},
 	 { "OrbitScCoorOffset_swigregister", OrbitScCoorOffset_swigregister, METH_O, NULL},
 	 { "OrbitScCoorOffset_swiginit", OrbitScCoorOffset_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

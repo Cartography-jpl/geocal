@@ -13191,13 +13191,7 @@ static PyMethodDef SwigMethods[] = {
 		"are given in mm. Finally the Principal_point (coordinates at center) are given.  \n"
 		"\n"
 		""},
-	 { "delete_QuaternionCamera", _wrap_delete_QuaternionCamera, METH_O, "\n"
-		"delete_QuaternionCamera(QuaternionCamera self)\n"
-		"\n"
-		"GeoCal::QuaternionCamera::~QuaternionCamera\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_QuaternionCamera", _wrap_delete_QuaternionCamera, METH_O, "delete_QuaternionCamera(QuaternionCamera self)"},
 	 { "QuaternionCamera_swigregister", QuaternionCamera_swigregister, METH_O, NULL},
 	 { "QuaternionCamera_swiginit", QuaternionCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -13499,13 +13493,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"are given in mm. Finally the Principal_point (coordinates at center) are given.  \n"
 		"\n"
 		""},
-	 { "delete_QuaternionCamera", _wrap_delete_QuaternionCamera, METH_O, "\n"
-		"delete_QuaternionCamera(QuaternionCamera self)\n"
-		"\n"
-		"GeoCal::QuaternionCamera::~QuaternionCamera\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_QuaternionCamera", _wrap_delete_QuaternionCamera, METH_O, "delete_QuaternionCamera(QuaternionCamera self)"},
 	 { "QuaternionCamera_swigregister", QuaternionCamera_swigregister, METH_O, NULL},
 	 { "QuaternionCamera_swiginit", QuaternionCamera_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

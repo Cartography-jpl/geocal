@@ -9974,13 +9974,7 @@ static PyMethodDef SwigMethods[] = {
 		"zones), or if left blank we determine the appropriate zone to use.  \n"
 		"\n"
 		""},
-	 { "delete_OgrCoordinate", _wrap_delete_OgrCoordinate, METH_O, "\n"
-		"delete_OgrCoordinate(OgrCoordinate self)\n"
-		"\n"
-		"GeoCal::OgrCoordinate::~OgrCoordinate\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OgrCoordinate", _wrap_delete_OgrCoordinate, METH_O, "delete_OgrCoordinate(OgrCoordinate self)"},
 	 { "OgrCoordinate_swigregister", OgrCoordinate_swigregister, METH_O, NULL},
 	 { "OgrCoordinate_swiginit", OgrCoordinate_swiginit, METH_VARARGS, NULL},
 	 { "new_OgrCoordinateConverter", _wrap_new_OgrCoordinateConverter, METH_O, "\n"
@@ -10016,13 +10010,7 @@ static PyMethodDef SwigMethods[] = {
 		"The zone number should be positive for north, negative for south.  \n"
 		"\n"
 		""},
-	 { "delete_OgrCoordinateConverter", _wrap_delete_OgrCoordinateConverter, METH_O, "\n"
-		"delete_OgrCoordinateConverter(OgrCoordinateConverter self)\n"
-		"\n"
-		"GeoCal::OgrCoordinateConverter::~OgrCoordinateConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OgrCoordinateConverter", _wrap_delete_OgrCoordinateConverter, METH_O, "delete_OgrCoordinateConverter(OgrCoordinateConverter self)"},
 	 { "OgrCoordinateConverter_swigregister", OgrCoordinateConverter_swigregister, METH_O, NULL},
 	 { "OgrCoordinateConverter_swiginit", OgrCoordinateConverter_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -10263,13 +10251,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"zones), or if left blank we determine the appropriate zone to use.  \n"
 		"\n"
 		""},
-	 { "delete_OgrCoordinate", _wrap_delete_OgrCoordinate, METH_O, "\n"
-		"delete_OgrCoordinate(OgrCoordinate self)\n"
-		"\n"
-		"GeoCal::OgrCoordinate::~OgrCoordinate\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OgrCoordinate", _wrap_delete_OgrCoordinate, METH_O, "delete_OgrCoordinate(OgrCoordinate self)"},
 	 { "OgrCoordinate_swigregister", OgrCoordinate_swigregister, METH_O, NULL},
 	 { "OgrCoordinate_swiginit", OgrCoordinate_swiginit, METH_VARARGS, NULL},
 	 { "new_OgrCoordinateConverter", _wrap_new_OgrCoordinateConverter, METH_O, "\n"
@@ -10305,13 +10287,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"The zone number should be positive for north, negative for south.  \n"
 		"\n"
 		""},
-	 { "delete_OgrCoordinateConverter", _wrap_delete_OgrCoordinateConverter, METH_O, "\n"
-		"delete_OgrCoordinateConverter(OgrCoordinateConverter self)\n"
-		"\n"
-		"GeoCal::OgrCoordinateConverter::~OgrCoordinateConverter\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_OgrCoordinateConverter", _wrap_delete_OgrCoordinateConverter, METH_O, "delete_OgrCoordinateConverter(OgrCoordinateConverter self)"},
 	 { "OgrCoordinateConverter_swigregister", OgrCoordinateConverter_swigregister, METH_O, NULL},
 	 { "OgrCoordinateConverter_swiginit", OgrCoordinateConverter_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

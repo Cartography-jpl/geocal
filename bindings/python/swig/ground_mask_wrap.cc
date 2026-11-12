@@ -10716,13 +10716,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "GroundMask___str__", _wrap_GroundMask___str__, METH_O, "GroundMask___str__(GroundMask self) -> std::string"},
-	 { "delete_GroundMask", _wrap_delete_GroundMask, METH_O, "\n"
-		"delete_GroundMask(GroundMask self)\n"
-		"\n"
-		"GeoCal::GroundMask::~GroundMask\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GroundMask", _wrap_delete_GroundMask, METH_O, "delete_GroundMask(GroundMask self)"},
 	 { "GroundMask_swigregister", GroundMask_swigregister, METH_O, NULL},
 	 { "new_CombinedGroundMask", _wrap_new_CombinedGroundMask, METH_VARARGS, "\n"
 		"CombinedGroundMask()\n"
@@ -10735,11 +10729,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "CombinedGroundMask_mask_list_set", _wrap_CombinedGroundMask_mask_list_set, METH_VARARGS, "CombinedGroundMask_mask_list_set(CombinedGroundMask self, Vector_GroundMask mask_list)"},
 	 { "CombinedGroundMask_mask_list_get", _wrap_CombinedGroundMask_mask_list_get, METH_O, "CombinedGroundMask_mask_list_get(CombinedGroundMask self) -> Vector_GroundMask"},
-	 { "delete_CombinedGroundMask", _wrap_delete_CombinedGroundMask, METH_O, "\n"
-		"delete_CombinedGroundMask(CombinedGroundMask self)\n"
-		"\n"
-		"GeoCal::CombinedGroundMask::~CombinedGroundMask\n"
-		""},
+	 { "delete_CombinedGroundMask", _wrap_delete_CombinedGroundMask, METH_O, "delete_CombinedGroundMask(CombinedGroundMask self)"},
 	 { "CombinedGroundMask_swigregister", CombinedGroundMask_swigregister, METH_O, NULL},
 	 { "CombinedGroundMask_swiginit", CombinedGroundMask_swiginit, METH_VARARGS, NULL},
 	 { "Vector_GroundMask_iterator", _wrap_Vector_GroundMask_iterator, METH_O, "Vector_GroundMask_iterator(Vector_GroundMask self) -> SwigPyIterator"},
@@ -10849,13 +10839,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "GroundMask___str__", _wrap_GroundMask___str__, METH_O, "__str__(GroundMask self) -> std::string"},
-	 { "delete_GroundMask", _wrap_delete_GroundMask, METH_O, "\n"
-		"delete_GroundMask(GroundMask self)\n"
-		"\n"
-		"GeoCal::GroundMask::~GroundMask\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GroundMask", _wrap_delete_GroundMask, METH_O, "delete_GroundMask(GroundMask self)"},
 	 { "GroundMask_swigregister", GroundMask_swigregister, METH_O, NULL},
 	 { "new_CombinedGroundMask", _wrap_new_CombinedGroundMask, METH_VARARGS, "\n"
 		"CombinedGroundMask()\n"
@@ -10868,11 +10852,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "CombinedGroundMask_mask_list_set", _wrap_CombinedGroundMask_mask_list_set, METH_VARARGS, "CombinedGroundMask_mask_list_set(CombinedGroundMask self, Vector_GroundMask mask_list)"},
 	 { "CombinedGroundMask_mask_list_get", _wrap_CombinedGroundMask_mask_list_get, METH_O, "CombinedGroundMask_mask_list_get(CombinedGroundMask self) -> Vector_GroundMask"},
-	 { "delete_CombinedGroundMask", _wrap_delete_CombinedGroundMask, METH_O, "\n"
-		"delete_CombinedGroundMask(CombinedGroundMask self)\n"
-		"\n"
-		"GeoCal::CombinedGroundMask::~CombinedGroundMask\n"
-		""},
+	 { "delete_CombinedGroundMask", _wrap_delete_CombinedGroundMask, METH_O, "delete_CombinedGroundMask(CombinedGroundMask self)"},
 	 { "CombinedGroundMask_swigregister", CombinedGroundMask_swigregister, METH_O, NULL},
 	 { "CombinedGroundMask_swiginit", CombinedGroundMask_swiginit, METH_VARARGS, NULL},
 	 { "Vector_GroundMask_iterator", _wrap_Vector_GroundMask_iterator, METH_O, "iterator(Vector_GroundMask self) -> SwigPyIterator"},

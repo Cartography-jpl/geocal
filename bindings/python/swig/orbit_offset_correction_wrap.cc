@@ -10226,11 +10226,7 @@ static PyMethodDef SwigMethods[] = {
 		"returns).  \n"
 		"\n"
 		""},
-	 { "delete_OrbitOffsetCorrection", _wrap_delete_OrbitOffsetCorrection, METH_O, "\n"
-		"delete_OrbitOffsetCorrection(OrbitOffsetCorrection self)\n"
-		"\n"
-		"GeoCal::OrbitOffsetCorrection::~OrbitOffsetCorrection\n"
-		""},
+	 { "delete_OrbitOffsetCorrection", _wrap_delete_OrbitOffsetCorrection, METH_O, "delete_OrbitOffsetCorrection(OrbitOffsetCorrection self)"},
 	 { "OrbitOffsetCorrection_swigregister", OrbitOffsetCorrection_swigregister, METH_O, NULL},
 	 { "OrbitOffsetCorrection_swiginit", OrbitOffsetCorrection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -10403,11 +10399,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"returns).  \n"
 		"\n"
 		""},
-	 { "delete_OrbitOffsetCorrection", _wrap_delete_OrbitOffsetCorrection, METH_O, "\n"
-		"delete_OrbitOffsetCorrection(OrbitOffsetCorrection self)\n"
-		"\n"
-		"GeoCal::OrbitOffsetCorrection::~OrbitOffsetCorrection\n"
-		""},
+	 { "delete_OrbitOffsetCorrection", _wrap_delete_OrbitOffsetCorrection, METH_O, "delete_OrbitOffsetCorrection(OrbitOffsetCorrection self)"},
 	 { "OrbitOffsetCorrection_swigregister", OrbitOffsetCorrection_swigregister, METH_O, NULL},
 	 { "OrbitOffsetCorrection_swiginit", OrbitOffsetCorrection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

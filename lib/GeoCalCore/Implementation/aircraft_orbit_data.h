@@ -1,5 +1,4 @@
-#ifndef AIRCRAFT_ORBIT_DATA_H
-#define AIRCRAFT_ORBIT_DATA_H
+#pragma once
 #include "orbit.h"
 #include "geodetic.h"
 
@@ -43,12 +42,6 @@ public:
                     VerticalDefinition V = GEODETIC_VERTICAL);
   explicit AircraftOrbitData(const QuaternionOrbitData& Od,
                              VerticalDefinition V = GEODETIC_VERTICAL);
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~AircraftOrbitData() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -103,4 +96,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(AircraftOrbitData);
-#endif

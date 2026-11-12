@@ -1,5 +1,4 @@
-#ifndef RSM_ADJUSTABLE_PARAMETER_B_H
-#define RSM_ADJUSTABLE_PARAMETER_B_H
+#pragma once
 #include "rsm_adjustable_parameter.h"
 #include "local_rectangular_coordinate.h"
 #include <boost/shared_ptr.hpp>
@@ -23,7 +22,6 @@ public:
   RsmBParameterDesc() : normalization_scale_(3), normalization_offset_(3) {}
   RsmBParameterDesc(const ImageGroundConnection& Igc, double H_min,
                     double H_max);
-  ~RsmBParameterDesc() override = default;
   const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
     return cconv;
@@ -124,7 +122,6 @@ public:
   RsmAdjustableParameterB(const ImageGroundConnection& Igc, double H_min,
                           double H_max, const RsmId& Rsm_id,
                           const std::string& Triangulation_id = "");
-  ~RsmAdjustableParameterB() override = default;
 
   void adjustment(const GroundCoordinate& Gc,
                   boost::shared_ptr<GroundCoordinate>& Gc_adjusted,
@@ -154,4 +151,3 @@ private:
 
 GEOCAL_EXPORT_KEY(RsmAdjustableParameterB);
 GEOCAL_EXPORT_KEY(RsmBParameterDesc);
-#endif

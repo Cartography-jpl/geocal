@@ -1,5 +1,4 @@
-#ifndef DEM_H
-#define DEM_H
+#pragma once
 #include "ground_coordinate.h"
 #include <boost/shared_ptr.hpp>
 #include "printable.h"
@@ -20,12 +19,6 @@ public:
   //-----------------------------------------------------------------------
 
   Dem() = default;
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~Dem() override = default;
 
   //-----------------------------------------------------------------------
   /// Return distance to surface directly above/below the given point.
@@ -83,4 +76,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(Dem);
-#endif

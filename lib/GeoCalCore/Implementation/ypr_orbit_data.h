@@ -1,5 +1,4 @@
-#ifndef YPR_ORBIT_DATA_H
-#define YPR_ORBIT_DATA_H
+#pragma once
 #include "orbit.h"
 
 namespace GeoCal {
@@ -74,11 +73,6 @@ public:
                const boost::array<double, 3>& vel_inertial, double Yaw,
                double Pitch, double Roll,
                const std::string& Euler_order = "ZYX");
-
-  //-----------------------------------------------------------------------
-  /// Destructor
-  //-----------------------------------------------------------------------
-  ~YprOrbitData() override = default;
 
   void print(std::ostream& Os) const override;
 
@@ -155,4 +149,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(YprOrbitData);
-#endif

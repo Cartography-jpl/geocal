@@ -1,5 +1,4 @@
-#ifndef RSM_NITF_H
-#define RSM_NITF_H
+#pragma once
 #include "rsm.h"
 #include "image_ground_connection.h"
 
@@ -11,4 +10,3 @@ void glas_gfm_write_nitf(const std::string& Fname,
 boost::shared_ptr<ImageGroundConnection>
 glas_gfm_read_nitf(const std::string& Fname, int Naif_code);
 }
-#endif

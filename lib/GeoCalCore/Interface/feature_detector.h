@@ -1,5 +1,4 @@
-#ifndef FEATURE_DETECTOR_H
-#define FEATURE_DETECTOR_H
+#pragma once
 #include "image_coordinate.h"
 #include "printable.h"
 #include "raster_image.h"
@@ -80,12 +79,6 @@ public:
   FeatureDetector() = default;
 
   //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~FeatureDetector() override = default;
-
-  //-----------------------------------------------------------------------
   /// Go through a RasterImage, and return a list of InterstPoints for
   /// it. The list isn't in any particular order, but note that
   /// InterstPoints have a natural order by the weight, and you can sort
@@ -131,4 +124,3 @@ private:
 
 GEOCAL_EXPORT_KEY(InterestPoint);
 GEOCAL_EXPORT_KEY(FeatureDetector);
-#endif

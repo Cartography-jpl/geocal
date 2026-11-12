@@ -1,5 +1,4 @@
-#ifndef GEOCAL_GSL_FIT_H
-#define GEOCAL_GSL_FIT_H
+#pragma once
 #include "geocal_gsl_matrix.h"
 
 namespace GeoCal {
@@ -13,4 +12,3 @@ void gsl_fit(const GslMatrix& X, const GslVector& Y, GslVector& C,
 void gsl_invert(const GslMatrix& A, GslMatrix& Ainv);
 blitz::Array<double, 2> gsl_invert(const blitz::Array<double, 2>& A);
 }
-#endif

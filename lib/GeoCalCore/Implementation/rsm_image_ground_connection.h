@@ -1,5 +1,4 @@
-#ifndef RSM_IMAGE_GROUND_CONNECTION_H
-#define RSM_IMAGE_GROUND_CONNECTION_H
+#pragma once
 #include "rsm.h"
 #include "image_ground_connection.h"
 
@@ -69,12 +68,6 @@ public:
   {
     add_object(rsm_);
   }
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~RsmImageGroundConnection() override = default;
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       boost::shared_ptr<CartesianFixed>& P) const override;
   boost::shared_ptr<GroundCoordinate>
@@ -130,4 +123,3 @@ private:
 
 }
 GEOCAL_EXPORT_KEY(RsmImageGroundConnection);
-#endif

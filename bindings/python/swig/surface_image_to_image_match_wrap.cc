@@ -7787,11 +7787,7 @@ static PyMethodDef SwigMethods[] = {
 		"Surface projected image 2.  \n"
 		"\n"
 		""},
-	 { "delete_SurfaceImageToImageMatch", _wrap_delete_SurfaceImageToImageMatch, METH_O, "\n"
-		"delete_SurfaceImageToImageMatch(SurfaceImageToImageMatch self)\n"
-		"\n"
-		"GeoCal::SurfaceImageToImageMatch::~SurfaceImageToImageMatch\n"
-		""},
+	 { "delete_SurfaceImageToImageMatch", _wrap_delete_SurfaceImageToImageMatch, METH_O, "delete_SurfaceImageToImageMatch(SurfaceImageToImageMatch self)"},
 	 { "SurfaceImageToImageMatch_swigregister", SurfaceImageToImageMatch_swigregister, METH_O, NULL},
 	 { "SurfaceImageToImageMatch_swiginit", SurfaceImageToImageMatch_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7886,11 +7882,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Surface projected image 2.  \n"
 		"\n"
 		""},
-	 { "delete_SurfaceImageToImageMatch", _wrap_delete_SurfaceImageToImageMatch, METH_O, "\n"
-		"delete_SurfaceImageToImageMatch(SurfaceImageToImageMatch self)\n"
-		"\n"
-		"GeoCal::SurfaceImageToImageMatch::~SurfaceImageToImageMatch\n"
-		""},
+	 { "delete_SurfaceImageToImageMatch", _wrap_delete_SurfaceImageToImageMatch, METH_O, "delete_SurfaceImageToImageMatch(SurfaceImageToImageMatch self)"},
 	 { "SurfaceImageToImageMatch_swigregister", SurfaceImageToImageMatch_swigregister, METH_O, NULL},
 	 { "SurfaceImageToImageMatch_swiginit", SurfaceImageToImageMatch_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

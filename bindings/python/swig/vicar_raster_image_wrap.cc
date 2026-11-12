@@ -13140,13 +13140,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "VicarRasterImage__v_rpc", _wrap_VicarRasterImage__v_rpc, METH_O, "VicarRasterImage__v_rpc(VicarRasterImage self) -> Rpc"},
 	 { "VicarRasterImage__v_map_info", _wrap_VicarRasterImage__v_map_info, METH_O, "VicarRasterImage__v_map_info(VicarRasterImage self) -> MapInfo"},
-	 { "delete_VicarRasterImage", _wrap_delete_VicarRasterImage, METH_O, "\n"
-		"delete_VicarRasterImage(VicarRasterImage self)\n"
-		"\n"
-		"GeoCal::VicarRasterImage::~VicarRasterImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_VicarRasterImage", _wrap_delete_VicarRasterImage, METH_O, "delete_VicarRasterImage(VicarRasterImage self)"},
 	 { "VicarRasterImage_swigregister", VicarRasterImage_swigregister, METH_O, NULL},
 	 { "VicarRasterImage_swiginit", VicarRasterImage_swiginit, METH_VARARGS, NULL},
 	 { "vicar_open", _wrap_vicar_open, METH_VARARGS, "\n"
@@ -13283,13 +13277,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "VicarRasterImage__v_rpc", _wrap_VicarRasterImage__v_rpc, METH_O, "_v_rpc(VicarRasterImage self) -> Rpc"},
 	 { "VicarRasterImage__v_map_info", _wrap_VicarRasterImage__v_map_info, METH_O, "_v_map_info(VicarRasterImage self) -> MapInfo"},
-	 { "delete_VicarRasterImage", _wrap_delete_VicarRasterImage, METH_O, "\n"
-		"delete_VicarRasterImage(VicarRasterImage self)\n"
-		"\n"
-		"GeoCal::VicarRasterImage::~VicarRasterImage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_VicarRasterImage", _wrap_delete_VicarRasterImage, METH_O, "delete_VicarRasterImage(VicarRasterImage self)"},
 	 { "VicarRasterImage_swigregister", VicarRasterImage_swigregister, METH_O, NULL},
 	 { "VicarRasterImage_swiginit", VicarRasterImage_swiginit, METH_VARARGS, NULL},
 	 { "vicar_open", _wrap_vicar_open, METH_VARARGS, "\n"

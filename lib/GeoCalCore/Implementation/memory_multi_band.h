@@ -1,5 +1,4 @@
-#ifndef MEMORY_MULTI_BAND_H
-#define MEMORY_MULTI_BAND_H
+#pragma once
 #include "raster_image_multi_band_variable.h"
 
 namespace GeoCal {
@@ -11,7 +10,6 @@ namespace GeoCal {
 class MemoryMultiBand : public RasterImageMultiBandVariable {
 public:
   explicit MemoryMultiBand(const RasterImageMultiBand& R);
-  ~MemoryMultiBand() override = default;
 
   //-----------------------------------------------------------------------
   /// This the underlying data. This is ordered by band, line, and sample.
@@ -25,4 +23,3 @@ private:
 };
 
 }
-#endif

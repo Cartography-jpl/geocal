@@ -1,5 +1,4 @@
-#ifndef SWIG_TO_PYTHON_H
-#define SWIG_TO_PYTHON_H
+#pragma once
 #include "swig_type_mapper_base.h"
 #include <vector>
 
@@ -164,4 +163,3 @@ swig_to_python(const std::vector<std::vector<boost::shared_ptr<T>>>* V)
   return swig_to_python(*V);
 }
 } // End namespace
-#endif

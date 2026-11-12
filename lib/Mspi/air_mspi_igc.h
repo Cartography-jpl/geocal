@@ -1,5 +1,4 @@
-#ifndef AIRMSPI_IGC_H
-#define AIRMSPI_IGC_H
+#pragma once
 #include "ipi_image_ground_connection.h"
 // Definition of
 // IpiImageGroundConnection
@@ -104,4 +103,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(AirMspiIgc);
-#endif

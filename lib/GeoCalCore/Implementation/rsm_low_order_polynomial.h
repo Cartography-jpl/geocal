@@ -1,5 +1,4 @@
-#ifndef RSM_LOW_ORDER_POLYNOMIAL_H
-#define RSM_LOW_ORDER_POLYNOMIAL_H
+#pragma once
 #include "printable.h"
 #include "image_coordinate.h"
 #include <vector>
@@ -27,7 +26,6 @@ public:
       ignore_igc_error_in_fit_(Ignore_igc_error_in_fit)
   {
   }
-  ~RsmLowOrderPolynomial() override = default;
 
   //-----------------------------------------------------------------------
   /// Return approximate image coordinates for given X, Y, and Z.
@@ -143,4 +141,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RsmLowOrderPolynomial);
-#endif

@@ -1,5 +1,4 @@
-#ifndef DEM_MATCH_H
-#define DEM_MATCH_H
+#pragma once
 #include "image_to_image_match.h"
 #include "ray_intersect.h"
 #include "statistic.h"
@@ -38,7 +37,6 @@ public:
       ri(Ray_intersect), max_dist(Max_dist_good_point)
   {
   }
-  ~DemMatch() override = default;
   blitz::Array<double, 2> surface_point(int Lstart, int Sstart, int Lend,
                                         int Send, int Lstride = 1,
                                         int Sstride = 1,
@@ -125,4 +123,3 @@ private:
   blitz::Array<double, 2> process_res() const;
 };
 }
-#endif

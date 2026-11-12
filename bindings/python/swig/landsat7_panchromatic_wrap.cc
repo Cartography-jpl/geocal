@@ -6898,11 +6898,7 @@ static PyMethodDef SwigMethods[] = {
 		"LANDSAT7_PANCHROMATIC_15M.  \n"
 		"\n"
 		""},
-	 { "delete_Landsat7Panchromatic", _wrap_delete_Landsat7Panchromatic, METH_O, "\n"
-		"delete_Landsat7Panchromatic(Landsat7Panchromatic self)\n"
-		"\n"
-		"GeoCal::Landsat7Panchromatic::~Landsat7Panchromatic\n"
-		""},
+	 { "delete_Landsat7Panchromatic", _wrap_delete_Landsat7Panchromatic, METH_O, "delete_Landsat7Panchromatic(Landsat7Panchromatic self)"},
 	 { "Landsat7Panchromatic_swigregister", Landsat7Panchromatic_swigregister, METH_O, NULL},
 	 { "Landsat7Panchromatic_swiginit", Landsat7Panchromatic_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -6943,11 +6939,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"LANDSAT7_PANCHROMATIC_15M.  \n"
 		"\n"
 		""},
-	 { "delete_Landsat7Panchromatic", _wrap_delete_Landsat7Panchromatic, METH_O, "\n"
-		"delete_Landsat7Panchromatic(Landsat7Panchromatic self)\n"
-		"\n"
-		"GeoCal::Landsat7Panchromatic::~Landsat7Panchromatic\n"
-		""},
+	 { "delete_Landsat7Panchromatic", _wrap_delete_Landsat7Panchromatic, METH_O, "delete_Landsat7Panchromatic(Landsat7Panchromatic self)"},
 	 { "Landsat7Panchromatic_swigregister", Landsat7Panchromatic_swigregister, METH_O, NULL},
 	 { "Landsat7Panchromatic_swiginit", Landsat7Panchromatic_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

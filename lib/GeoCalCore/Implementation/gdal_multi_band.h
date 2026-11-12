@@ -1,5 +1,4 @@
-#ifndef GDAL_MULTI_BAND_H
-#define GDAL_MULTI_BAND_H
+#pragma once
 #include "raster_image_multi_band_variable.h"
 #include "gdal_raster_image.h"
 #include "geocal_gdal.h"
@@ -31,7 +30,6 @@ public:
                 int Number_line, int Number_sample, int Number_band, int Dt,
                 const std::string& Options = "", int Number_tile = 4,
                 int Tile_number_line = -1, int Tile_number_sample = -1);
-  ~GdalMultiBand() override = default;
   void set_rpc(const Rpc& R) { gdal_rpc(*gd, R); }
   void set_map_info(const MapInfo& M) { gdal_map_info(*gd, M); }
   static void save(const std::string& Oname, const std::string& Driver,
@@ -59,4 +57,3 @@ private:
   boost::shared_ptr<GDALDataset> gd;
 };
 }
-#endif

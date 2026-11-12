@@ -7054,11 +7054,7 @@ static PyMethodDef SwigMethods[] = {
 		"Time shift applied to orbit, in seconds.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitTimeShift", _wrap_delete_OrbitTimeShift, METH_O, "\n"
-		"delete_OrbitTimeShift(OrbitTimeShift self)\n"
-		"\n"
-		"GeoCal::OrbitTimeShift::~OrbitTimeShift\n"
-		""},
+	 { "delete_OrbitTimeShift", _wrap_delete_OrbitTimeShift, METH_O, "delete_OrbitTimeShift(OrbitTimeShift self)"},
 	 { "OrbitTimeShift_swigregister", OrbitTimeShift_swigregister, METH_O, NULL},
 	 { "OrbitTimeShift_swiginit", OrbitTimeShift_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7116,11 +7112,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Time shift applied to orbit, in seconds.  \n"
 		"\n"
 		""},
-	 { "delete_OrbitTimeShift", _wrap_delete_OrbitTimeShift, METH_O, "\n"
-		"delete_OrbitTimeShift(OrbitTimeShift self)\n"
-		"\n"
-		"GeoCal::OrbitTimeShift::~OrbitTimeShift\n"
-		""},
+	 { "delete_OrbitTimeShift", _wrap_delete_OrbitTimeShift, METH_O, "delete_OrbitTimeShift(OrbitTimeShift self)"},
 	 { "OrbitTimeShift_swigregister", OrbitTimeShift_swigregister, METH_O, NULL},
 	 { "OrbitTimeShift_swiginit", OrbitTimeShift_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

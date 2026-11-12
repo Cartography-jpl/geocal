@@ -1,5 +1,4 @@
-#ifndef SPICE_KEPLER_ORBIT_H
-#define SPICE_KEPLER_ORBIT_H
+#pragma once
 #include "orbit.h"
 
 namespace GeoCal {
@@ -12,7 +11,6 @@ public:
   explicit SpiceKeplerOrbit(const blitz::Array<double, 1>& elements,
                             Time min_time = Time::min_valid_time,
                             Time max_time = Time::max_valid_time);
-  ~SpiceKeplerOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
@@ -35,4 +33,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(SpiceKeplerOrbit);
-#endif

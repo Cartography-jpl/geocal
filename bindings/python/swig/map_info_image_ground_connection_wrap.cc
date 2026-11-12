@@ -7658,13 +7658,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::MapInfoImageGroundConnection::cf_look_vector\n"
 		""},
-	 { "delete_MapInfoImageGroundConnection", _wrap_delete_MapInfoImageGroundConnection, METH_O, "\n"
-		"delete_MapInfoImageGroundConnection(MapInfoImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::MapInfoImageGroundConnection::~MapInfoImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MapInfoImageGroundConnection", _wrap_delete_MapInfoImageGroundConnection, METH_O, "delete_MapInfoImageGroundConnection(MapInfoImageGroundConnection self)"},
 	 { "MapInfoImageGroundConnection_swigregister", MapInfoImageGroundConnection_swigregister, METH_O, NULL},
 	 { "MapInfoImageGroundConnection_swiginit", MapInfoImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7708,13 +7702,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::MapInfoImageGroundConnection::cf_look_vector\n"
 		""},
-	 { "delete_MapInfoImageGroundConnection", _wrap_delete_MapInfoImageGroundConnection, METH_O, "\n"
-		"delete_MapInfoImageGroundConnection(MapInfoImageGroundConnection self)\n"
-		"\n"
-		"GeoCal::MapInfoImageGroundConnection::~MapInfoImageGroundConnection\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MapInfoImageGroundConnection", _wrap_delete_MapInfoImageGroundConnection, METH_O, "delete_MapInfoImageGroundConnection(MapInfoImageGroundConnection self)"},
 	 { "MapInfoImageGroundConnection_swigregister", MapInfoImageGroundConnection_swigregister, METH_O, NULL},
 	 { "MapInfoImageGroundConnection_swiginit", MapInfoImageGroundConnection_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

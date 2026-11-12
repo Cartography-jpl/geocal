@@ -11028,11 +11028,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return the base group.  \n"
 		"\n"
 		""},
-	 { "delete_HdfOrbit_EciTod_TimeAcs", _wrap_delete_HdfOrbit_EciTod_TimeAcs, METH_O, "\n"
-		"delete_HdfOrbit_EciTod_TimeAcs(HdfOrbit_EciTod_TimeAcs self)\n"
-		"\n"
-		"GeoCal::HdfOrbit::~HdfOrbit\n"
-		""},
+	 { "delete_HdfOrbit_EciTod_TimeAcs", _wrap_delete_HdfOrbit_EciTod_TimeAcs, METH_O, "delete_HdfOrbit_EciTod_TimeAcs(HdfOrbit_EciTod_TimeAcs self)"},
 	 { "HdfOrbit_EciTod_TimeAcs_swigregister", HdfOrbit_EciTod_TimeAcs_swigregister, METH_O, NULL},
 	 { "HdfOrbit_EciTod_TimeAcs_swiginit", HdfOrbit_EciTod_TimeAcs_swiginit, METH_VARARGS, NULL},
 	 { "new_HdfOrbit_Eci_TimePgs", _wrap_new_HdfOrbit_Eci_TimePgs, METH_VARARGS, "\n"
@@ -11058,11 +11054,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return the base group.  \n"
 		"\n"
 		""},
-	 { "delete_HdfOrbit_Eci_TimePgs", _wrap_delete_HdfOrbit_Eci_TimePgs, METH_O, "\n"
-		"delete_HdfOrbit_Eci_TimePgs(HdfOrbit_Eci_TimePgs self)\n"
-		"\n"
-		"GeoCal::HdfOrbit::~HdfOrbit\n"
-		""},
+	 { "delete_HdfOrbit_Eci_TimePgs", _wrap_delete_HdfOrbit_Eci_TimePgs, METH_O, "delete_HdfOrbit_Eci_TimePgs(HdfOrbit_Eci_TimePgs self)"},
 	 { "HdfOrbit_Eci_TimePgs_swigregister", HdfOrbit_Eci_TimePgs_swigregister, METH_O, NULL},
 	 { "HdfOrbit_Eci_TimePgs_swiginit", HdfOrbit_Eci_TimePgs_swiginit, METH_VARARGS, NULL},
 	 { "new_HdfOrbit_Eci_TimeJ2000", _wrap_new_HdfOrbit_Eci_TimeJ2000, METH_VARARGS, "\n"
@@ -11088,11 +11080,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return the base group.  \n"
 		"\n"
 		""},
-	 { "delete_HdfOrbit_Eci_TimeJ2000", _wrap_delete_HdfOrbit_Eci_TimeJ2000, METH_O, "\n"
-		"delete_HdfOrbit_Eci_TimeJ2000(HdfOrbit_Eci_TimeJ2000 self)\n"
-		"\n"
-		"GeoCal::HdfOrbit::~HdfOrbit\n"
-		""},
+	 { "delete_HdfOrbit_Eci_TimeJ2000", _wrap_delete_HdfOrbit_Eci_TimeJ2000, METH_O, "delete_HdfOrbit_Eci_TimeJ2000(HdfOrbit_Eci_TimeJ2000 self)"},
 	 { "HdfOrbit_Eci_TimeJ2000_swigregister", HdfOrbit_Eci_TimeJ2000_swigregister, METH_O, NULL},
 	 { "HdfOrbit_Eci_TimeJ2000_swiginit", HdfOrbit_Eci_TimeJ2000_swiginit, METH_VARARGS, NULL},
 	 { "new_HdfOrbit_EciTod_TimeJ2000", _wrap_new_HdfOrbit_EciTod_TimeJ2000, METH_VARARGS, "\n"
@@ -11118,11 +11106,7 @@ static PyMethodDef SwigMethods[] = {
 		"Return the base group.  \n"
 		"\n"
 		""},
-	 { "delete_HdfOrbit_EciTod_TimeJ2000", _wrap_delete_HdfOrbit_EciTod_TimeJ2000, METH_O, "\n"
-		"delete_HdfOrbit_EciTod_TimeJ2000(HdfOrbit_EciTod_TimeJ2000 self)\n"
-		"\n"
-		"GeoCal::HdfOrbit::~HdfOrbit\n"
-		""},
+	 { "delete_HdfOrbit_EciTod_TimeJ2000", _wrap_delete_HdfOrbit_EciTod_TimeJ2000, METH_O, "delete_HdfOrbit_EciTod_TimeJ2000(HdfOrbit_EciTod_TimeJ2000 self)"},
 	 { "HdfOrbit_EciTod_TimeJ2000_swigregister", HdfOrbit_EciTod_TimeJ2000_swigregister, METH_O, NULL},
 	 { "HdfOrbit_EciTod_TimeJ2000_swiginit", HdfOrbit_EciTod_TimeJ2000_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -11175,11 +11159,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return the base group.  \n"
 		"\n"
 		""},
-	 { "delete_HdfOrbit_EciTod_TimeAcs", _wrap_delete_HdfOrbit_EciTod_TimeAcs, METH_O, "\n"
-		"delete_HdfOrbit_EciTod_TimeAcs(HdfOrbit_EciTod_TimeAcs self)\n"
-		"\n"
-		"GeoCal::HdfOrbit::~HdfOrbit\n"
-		""},
+	 { "delete_HdfOrbit_EciTod_TimeAcs", _wrap_delete_HdfOrbit_EciTod_TimeAcs, METH_O, "delete_HdfOrbit_EciTod_TimeAcs(HdfOrbit_EciTod_TimeAcs self)"},
 	 { "HdfOrbit_EciTod_TimeAcs_swigregister", HdfOrbit_EciTod_TimeAcs_swigregister, METH_O, NULL},
 	 { "HdfOrbit_EciTod_TimeAcs_swiginit", HdfOrbit_EciTod_TimeAcs_swiginit, METH_VARARGS, NULL},
 	 { "new_HdfOrbit_Eci_TimePgs", _wrap_new_HdfOrbit_Eci_TimePgs, METH_VARARGS, "\n"
@@ -11205,11 +11185,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return the base group.  \n"
 		"\n"
 		""},
-	 { "delete_HdfOrbit_Eci_TimePgs", _wrap_delete_HdfOrbit_Eci_TimePgs, METH_O, "\n"
-		"delete_HdfOrbit_Eci_TimePgs(HdfOrbit_Eci_TimePgs self)\n"
-		"\n"
-		"GeoCal::HdfOrbit::~HdfOrbit\n"
-		""},
+	 { "delete_HdfOrbit_Eci_TimePgs", _wrap_delete_HdfOrbit_Eci_TimePgs, METH_O, "delete_HdfOrbit_Eci_TimePgs(HdfOrbit_Eci_TimePgs self)"},
 	 { "HdfOrbit_Eci_TimePgs_swigregister", HdfOrbit_Eci_TimePgs_swigregister, METH_O, NULL},
 	 { "HdfOrbit_Eci_TimePgs_swiginit", HdfOrbit_Eci_TimePgs_swiginit, METH_VARARGS, NULL},
 	 { "new_HdfOrbit_Eci_TimeJ2000", _wrap_new_HdfOrbit_Eci_TimeJ2000, METH_VARARGS, "\n"
@@ -11235,11 +11211,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return the base group.  \n"
 		"\n"
 		""},
-	 { "delete_HdfOrbit_Eci_TimeJ2000", _wrap_delete_HdfOrbit_Eci_TimeJ2000, METH_O, "\n"
-		"delete_HdfOrbit_Eci_TimeJ2000(HdfOrbit_Eci_TimeJ2000 self)\n"
-		"\n"
-		"GeoCal::HdfOrbit::~HdfOrbit\n"
-		""},
+	 { "delete_HdfOrbit_Eci_TimeJ2000", _wrap_delete_HdfOrbit_Eci_TimeJ2000, METH_O, "delete_HdfOrbit_Eci_TimeJ2000(HdfOrbit_Eci_TimeJ2000 self)"},
 	 { "HdfOrbit_Eci_TimeJ2000_swigregister", HdfOrbit_Eci_TimeJ2000_swigregister, METH_O, NULL},
 	 { "HdfOrbit_Eci_TimeJ2000_swiginit", HdfOrbit_Eci_TimeJ2000_swiginit, METH_VARARGS, NULL},
 	 { "new_HdfOrbit_EciTod_TimeJ2000", _wrap_new_HdfOrbit_EciTod_TimeJ2000, METH_VARARGS, "\n"
@@ -11265,11 +11237,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Return the base group.  \n"
 		"\n"
 		""},
-	 { "delete_HdfOrbit_EciTod_TimeJ2000", _wrap_delete_HdfOrbit_EciTod_TimeJ2000, METH_O, "\n"
-		"delete_HdfOrbit_EciTod_TimeJ2000(HdfOrbit_EciTod_TimeJ2000 self)\n"
-		"\n"
-		"GeoCal::HdfOrbit::~HdfOrbit\n"
-		""},
+	 { "delete_HdfOrbit_EciTod_TimeJ2000", _wrap_delete_HdfOrbit_EciTod_TimeJ2000, METH_O, "delete_HdfOrbit_EciTod_TimeJ2000(HdfOrbit_EciTod_TimeJ2000 self)"},
 	 { "HdfOrbit_EciTod_TimeJ2000_swigregister", HdfOrbit_EciTod_TimeJ2000_swigregister, METH_O, NULL},
 	 { "HdfOrbit_EciTod_TimeJ2000_swiginit", HdfOrbit_EciTod_TimeJ2000_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

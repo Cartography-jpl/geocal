@@ -1,5 +1,4 @@
-#ifndef ROLLING_SHUTTER_CONSTANT_TIME_TABLE_H
-#define ROLLING_SHUTTER_CONSTANT_TIME_TABLE_H
+#pragma once
 #include "time_table.h"
 
 namespace GeoCal {
@@ -15,7 +14,6 @@ public:
   {
     max_l = static_cast<int>(round((Max_time - Min_time) / tspace));
   }
-  ~RollingShutterConstantTimeTable() override = default;
   ImageCoordinate image_coordinate(Time T,
                                    const FrameCoordinate& F) const override
   {
@@ -74,4 +72,3 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RollingShutterConstantTimeTable);
-#endif

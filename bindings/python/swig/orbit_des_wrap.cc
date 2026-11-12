@@ -15535,11 +15535,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "PosCsephb___str__", _wrap_PosCsephb___str__, METH_O, "PosCsephb___str__(PosCsephb self) -> std::string"},
-	 { "delete_PosCsephb", _wrap_delete_PosCsephb, METH_O, "\n"
-		"delete_PosCsephb(PosCsephb self)\n"
-		"\n"
-		"GeoCal::PosCsephb::~PosCsephb\n"
-		""},
+	 { "delete_PosCsephb", _wrap_delete_PosCsephb, METH_O, "delete_PosCsephb(PosCsephb self)"},
 	 { "PosCsephb_swigregister", PosCsephb_swigregister, METH_O, NULL},
 	 { "PosCsephb_swiginit", PosCsephb_swiginit, METH_VARARGS, NULL},
 	 { "new_AttCsattb", _wrap_new_AttCsattb, METH_VARARGS, "\n"
@@ -15654,11 +15650,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "AttCsattb___str__", _wrap_AttCsattb___str__, METH_O, "AttCsattb___str__(AttCsattb self) -> std::string"},
-	 { "delete_AttCsattb", _wrap_delete_AttCsattb, METH_O, "\n"
-		"delete_AttCsattb(AttCsattb self)\n"
-		"\n"
-		"GeoCal::AttCsattb::~AttCsattb\n"
-		""},
+	 { "delete_AttCsattb", _wrap_delete_AttCsattb, METH_O, "delete_AttCsattb(AttCsattb self)"},
 	 { "AttCsattb_swigregister", AttCsattb_swigregister, METH_O, NULL},
 	 { "AttCsattb_swiginit", AttCsattb_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitDes", _wrap_new_OrbitDes, METH_VARARGS, "\n"
@@ -15708,11 +15700,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::OrbitDes::naif_code\n"
 		""},
-	 { "delete_OrbitDes", _wrap_delete_OrbitDes, METH_O, "\n"
-		"delete_OrbitDes(OrbitDes self)\n"
-		"\n"
-		"GeoCal::OrbitDes::~OrbitDes\n"
-		""},
+	 { "delete_OrbitDes", _wrap_delete_OrbitDes, METH_O, "delete_OrbitDes(OrbitDes self)"},
 	 { "OrbitDes_swigregister", OrbitDes_swigregister, METH_O, NULL},
 	 { "OrbitDes_swiginit", OrbitDes_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -15854,11 +15842,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "PosCsephb___str__", _wrap_PosCsephb___str__, METH_O, "__str__(PosCsephb self) -> std::string"},
-	 { "delete_PosCsephb", _wrap_delete_PosCsephb, METH_O, "\n"
-		"delete_PosCsephb(PosCsephb self)\n"
-		"\n"
-		"GeoCal::PosCsephb::~PosCsephb\n"
-		""},
+	 { "delete_PosCsephb", _wrap_delete_PosCsephb, METH_O, "delete_PosCsephb(PosCsephb self)"},
 	 { "PosCsephb_swigregister", PosCsephb_swigregister, METH_O, NULL},
 	 { "PosCsephb_swiginit", PosCsephb_swiginit, METH_VARARGS, NULL},
 	 { "new_AttCsattb", _wrap_new_AttCsattb, METH_VARARGS, "\n"
@@ -15973,11 +15957,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "AttCsattb___str__", _wrap_AttCsattb___str__, METH_O, "__str__(AttCsattb self) -> std::string"},
-	 { "delete_AttCsattb", _wrap_delete_AttCsattb, METH_O, "\n"
-		"delete_AttCsattb(AttCsattb self)\n"
-		"\n"
-		"GeoCal::AttCsattb::~AttCsattb\n"
-		""},
+	 { "delete_AttCsattb", _wrap_delete_AttCsattb, METH_O, "delete_AttCsattb(AttCsattb self)"},
 	 { "AttCsattb_swigregister", AttCsattb_swigregister, METH_O, NULL},
 	 { "AttCsattb_swiginit", AttCsattb_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitDes", _wrap_new_OrbitDes, METH_VARARGS, "\n"
@@ -16027,11 +16007,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::OrbitDes::naif_code\n"
 		""},
-	 { "delete_OrbitDes", _wrap_delete_OrbitDes, METH_O, "\n"
-		"delete_OrbitDes(OrbitDes self)\n"
-		"\n"
-		"GeoCal::OrbitDes::~OrbitDes\n"
-		""},
+	 { "delete_OrbitDes", _wrap_delete_OrbitDes, METH_O, "delete_OrbitDes(OrbitDes self)"},
 	 { "OrbitDes_swigregister", OrbitDes_swigregister, METH_O, NULL},
 	 { "OrbitDes_swiginit", OrbitDes_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

@@ -20,7 +20,6 @@ public:
           Number_tile, No_coverage_is_error, Fill)
   {
   }
-  ~TestMultifile() override = default;
 protected:
   RasterMultifileTile get_file(int Line, int Sample) const override
   {

@@ -53,7 +53,6 @@ public:
     igccol->add_object(igcarr1);
     igccol->add_object(igcarr2);
   }
-  ~IgcMultiplePassFixture() override = default;
   boost::shared_ptr<IgcArray> igcarr1;
   boost::shared_ptr<IgcArray> igcarr2;
   boost::shared_ptr<IgcMultiplePass> igccol;

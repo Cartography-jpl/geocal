@@ -1,5 +1,4 @@
-#ifndef VICAR_OGR_H
-#define VICAR_OGR_H
+#pragma once
 #include "vicar_file.h"
 #include "vicar_lite_file.h"
 #include "ogr_coordinate.h"
@@ -56,4 +55,3 @@ private:
   mutable std::map<int, std::string> tag_to_vicar_name;
 };
 }
-#endif

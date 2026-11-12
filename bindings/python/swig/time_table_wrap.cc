@@ -15650,11 +15650,7 @@ static PyMethodDef SwigMethods[] = {
 		"TimeTable__v_parameter_with_derivative_subset(TimeTable self, ArrayAd_double_1 V)\n"
 		""},
 	 { "TimeTable___str__", _wrap_TimeTable___str__, METH_O, "TimeTable___str__(TimeTable self) -> std::string"},
-	 { "delete_TimeTable", _wrap_delete_TimeTable, METH_O, "\n"
-		"delete_TimeTable(TimeTable self)\n"
-		"\n"
-		"GeoCal::TimeTable::~TimeTable\n"
-		""},
+	 { "delete_TimeTable", _wrap_delete_TimeTable, METH_O, "delete_TimeTable(TimeTable self)"},
 	 { "TimeTable_swigregister", TimeTable_swigregister, METH_O, NULL},
 	 { "new_ConstantSpacingTimeTable", _wrap_new_ConstantSpacingTimeTable, METH_VARARGS, "\n"
 		"ConstantSpacingTimeTable(Time Min_time, Time Max_time, double Time_space=40.8e-3)\n"
@@ -15673,11 +15669,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::ConstantSpacingTimeTable::time_space\n"
 		""},
-	 { "delete_ConstantSpacingTimeTable", _wrap_delete_ConstantSpacingTimeTable, METH_O, "\n"
-		"delete_ConstantSpacingTimeTable(ConstantSpacingTimeTable self)\n"
-		"\n"
-		"GeoCal::ConstantSpacingTimeTable::~ConstantSpacingTimeTable\n"
-		""},
+	 { "delete_ConstantSpacingTimeTable", _wrap_delete_ConstantSpacingTimeTable, METH_O, "delete_ConstantSpacingTimeTable(ConstantSpacingTimeTable self)"},
 	 { "ConstantSpacingTimeTable_swigregister", ConstantSpacingTimeTable_swigregister, METH_O, NULL},
 	 { "ConstantSpacingTimeTable_swiginit", ConstantSpacingTimeTable_swiginit, METH_VARARGS, NULL},
 	 { "new_ConstantSpacingFrameletTimeTable", _wrap_new_ConstantSpacingFrameletTimeTable, METH_VARARGS, "\n"
@@ -15707,11 +15699,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::ConstantSpacingFrameletTimeTable::number_framelet\n"
 		""},
-	 { "delete_ConstantSpacingFrameletTimeTable", _wrap_delete_ConstantSpacingFrameletTimeTable, METH_O, "\n"
-		"delete_ConstantSpacingFrameletTimeTable(ConstantSpacingFrameletTimeTable self)\n"
-		"\n"
-		"GeoCal::ConstantSpacingFrameletTimeTable::~ConstantSpacingFrameletTimeTable\n"
-		""},
+	 { "delete_ConstantSpacingFrameletTimeTable", _wrap_delete_ConstantSpacingFrameletTimeTable, METH_O, "delete_ConstantSpacingFrameletTimeTable(ConstantSpacingFrameletTimeTable self)"},
 	 { "ConstantSpacingFrameletTimeTable_swigregister", ConstantSpacingFrameletTimeTable_swigregister, METH_O, NULL},
 	 { "ConstantSpacingFrameletTimeTable_swiginit", ConstantSpacingFrameletTimeTable_swiginit, METH_VARARGS, NULL},
 	 { "new_MeasuredTimeTable", _wrap_new_MeasuredTimeTable, METH_VARARGS, "\n"
@@ -15746,11 +15734,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::MeasuredTimeTable::time_list\n"
 		""},
-	 { "delete_MeasuredTimeTable", _wrap_delete_MeasuredTimeTable, METH_O, "\n"
-		"delete_MeasuredTimeTable(MeasuredTimeTable self)\n"
-		"\n"
-		"GeoCal::MeasuredTimeTable::~MeasuredTimeTable\n"
-		""},
+	 { "delete_MeasuredTimeTable", _wrap_delete_MeasuredTimeTable, METH_O, "delete_MeasuredTimeTable(MeasuredTimeTable self)"},
 	 { "MeasuredTimeTable_swigregister", MeasuredTimeTable_swigregister, METH_O, NULL},
 	 { "MeasuredTimeTable_swiginit", MeasuredTimeTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -16002,11 +15986,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"_v_parameter_with_derivative_subset(TimeTable self, ArrayAd_double_1 V)\n"
 		""},
 	 { "TimeTable___str__", _wrap_TimeTable___str__, METH_O, "__str__(TimeTable self) -> std::string"},
-	 { "delete_TimeTable", _wrap_delete_TimeTable, METH_O, "\n"
-		"delete_TimeTable(TimeTable self)\n"
-		"\n"
-		"GeoCal::TimeTable::~TimeTable\n"
-		""},
+	 { "delete_TimeTable", _wrap_delete_TimeTable, METH_O, "delete_TimeTable(TimeTable self)"},
 	 { "TimeTable_swigregister", TimeTable_swigregister, METH_O, NULL},
 	 { "new_ConstantSpacingTimeTable", _wrap_new_ConstantSpacingTimeTable, METH_VARARGS, "\n"
 		"ConstantSpacingTimeTable(Time Min_time, Time Max_time, double Time_space=40.8e-3)\n"
@@ -16025,11 +16005,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::ConstantSpacingTimeTable::time_space\n"
 		""},
-	 { "delete_ConstantSpacingTimeTable", _wrap_delete_ConstantSpacingTimeTable, METH_O, "\n"
-		"delete_ConstantSpacingTimeTable(ConstantSpacingTimeTable self)\n"
-		"\n"
-		"GeoCal::ConstantSpacingTimeTable::~ConstantSpacingTimeTable\n"
-		""},
+	 { "delete_ConstantSpacingTimeTable", _wrap_delete_ConstantSpacingTimeTable, METH_O, "delete_ConstantSpacingTimeTable(ConstantSpacingTimeTable self)"},
 	 { "ConstantSpacingTimeTable_swigregister", ConstantSpacingTimeTable_swigregister, METH_O, NULL},
 	 { "ConstantSpacingTimeTable_swiginit", ConstantSpacingTimeTable_swiginit, METH_VARARGS, NULL},
 	 { "new_ConstantSpacingFrameletTimeTable", _wrap_new_ConstantSpacingFrameletTimeTable, METH_VARARGS, "\n"
@@ -16059,11 +16035,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::ConstantSpacingFrameletTimeTable::number_framelet\n"
 		""},
-	 { "delete_ConstantSpacingFrameletTimeTable", _wrap_delete_ConstantSpacingFrameletTimeTable, METH_O, "\n"
-		"delete_ConstantSpacingFrameletTimeTable(ConstantSpacingFrameletTimeTable self)\n"
-		"\n"
-		"GeoCal::ConstantSpacingFrameletTimeTable::~ConstantSpacingFrameletTimeTable\n"
-		""},
+	 { "delete_ConstantSpacingFrameletTimeTable", _wrap_delete_ConstantSpacingFrameletTimeTable, METH_O, "delete_ConstantSpacingFrameletTimeTable(ConstantSpacingFrameletTimeTable self)"},
 	 { "ConstantSpacingFrameletTimeTable_swigregister", ConstantSpacingFrameletTimeTable_swigregister, METH_O, NULL},
 	 { "ConstantSpacingFrameletTimeTable_swiginit", ConstantSpacingFrameletTimeTable_swiginit, METH_VARARGS, NULL},
 	 { "new_MeasuredTimeTable", _wrap_new_MeasuredTimeTable, METH_VARARGS, "\n"
@@ -16098,11 +16070,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::MeasuredTimeTable::time_list\n"
 		""},
-	 { "delete_MeasuredTimeTable", _wrap_delete_MeasuredTimeTable, METH_O, "\n"
-		"delete_MeasuredTimeTable(MeasuredTimeTable self)\n"
-		"\n"
-		"GeoCal::MeasuredTimeTable::~MeasuredTimeTable\n"
-		""},
+	 { "delete_MeasuredTimeTable", _wrap_delete_MeasuredTimeTable, METH_O, "delete_MeasuredTimeTable(MeasuredTimeTable self)"},
 	 { "MeasuredTimeTable_swigregister", MeasuredTimeTable_swigregister, METH_O, NULL},
 	 { "MeasuredTimeTable_swiginit", MeasuredTimeTable_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

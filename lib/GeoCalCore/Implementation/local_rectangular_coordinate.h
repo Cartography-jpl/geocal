@@ -1,5 +1,4 @@
-#ifndef LOCAL_RECTANGULAR_COORDINATE_H
-#define LOCAL_RECTANGULAR_COORDINATE_H
+#pragma once
 #include "ground_coordinate.h"
 #include "coordinate_converter.h"
 #include "geocal_matrix.h"
@@ -28,7 +27,6 @@ public:
                             CoordinateCreation C = FOLLOW_SAMPLE_LOCAL);
   static void check_rc_assumption(const ImageGroundConnection& Igc,
                                   double Height = 0);
-  ~LocalRcParameter() override = default;
   virtual void print(std::ostream& Os) const { Os << "LocalRcParameter\n"; }
   blitz::Array<double, 2> cf_to_rc_arr() const
   {
@@ -75,7 +73,6 @@ public:
   }
   LocalRectangularCoordinate(const boost::shared_ptr<LocalRcParameter>& P,
                              const GroundCoordinate& Gc);
-  ~LocalRectangularCoordinate() override = default;
   boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
   int naif_code() const override
   {
@@ -107,7 +104,6 @@ public:
   explicit LocalRcConverter(const boost::shared_ptr<LocalRcParameter>& P) : p(P)
   {
   }
-  ~LocalRcConverter() override = default;
   boost::shared_ptr<GroundCoordinate>
   convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
@@ -165,8 +161,6 @@ public:
     : z_(Z), cconv(Cconv)
   {
   }
-
-  ~LocalZDem() override = default;
 
   //-----------------------------------------------------------------------
   /// Return height of surface above/below the reference surface (e.g.,
@@ -246,4 +240,3 @@ GEOCAL_EXPORT_KEY(LocalRcParameter);
 GEOCAL_EXPORT_KEY(LocalRectangularCoordinate);
 GEOCAL_EXPORT_KEY(LocalRcConverter);
 GEOCAL_EXPORT_KEY(LocalZDem);
-#endif

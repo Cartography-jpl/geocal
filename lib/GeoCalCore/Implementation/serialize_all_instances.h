@@ -1,5 +1,4 @@
-#ifndef SERIALIZE_ALL_INSTANCES_H
-#define SERIALIZE_ALL_INSTANCES_H
+#pragma once
 // Table of one test instance per serializable class.
 //
 // Each entry (SerializeInstance) knows how to create a fresh instance of a
@@ -152,4 +151,3 @@ void add_object(SerializeInstanceTable& Tab, const std::string& Name, Factory F)
   add_object<T>(Tab, Name, F, [](const T&, const T&) {});
 }
 }
-#endif

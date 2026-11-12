@@ -672,7 +672,6 @@ Rpc::ground_coordinate(const ImageCoordinate& Ic, double Height) const
       : r_(R), ic_(Ic), h_(Height)
     {
     }
-    ~RpcEq() override = default;
     blitz::Array<double, 1>
     operator()(const blitz::Array<double, 1>& X) const override
     {

@@ -1,5 +1,4 @@
-#ifndef RSM_BASE_H
-#define RSM_BASE_H
+#pragma once
 #include "image_coordinate.h"
 #include <boost/shared_ptr.hpp>
 
@@ -21,7 +20,6 @@ public:
       rsm_support_data_edition_(Rsm_support_data_edition)
   {
   }
-  ~RsmBase() override = default;
 
   //-----------------------------------------------------------------------
   /// Check for zero crossing in the denominator, i.e., do we have poles
@@ -178,4 +176,3 @@ private:
 
 GEOCAL_EXPORT_KEY(RsmBase);
 GEOCAL_CLASS_VERSION(RsmBase, 1);
-#endif

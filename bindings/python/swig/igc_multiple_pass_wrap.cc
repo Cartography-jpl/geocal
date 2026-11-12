@@ -6979,11 +6979,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::IgcMultiplePass::image_ground_connection\n"
 		""},
-	 { "delete_IgcMultiplePass", _wrap_delete_IgcMultiplePass, METH_O, "\n"
-		"delete_IgcMultiplePass(IgcMultiplePass self)\n"
-		"\n"
-		"GeoCal::IgcMultiplePass::~IgcMultiplePass\n"
-		""},
+	 { "delete_IgcMultiplePass", _wrap_delete_IgcMultiplePass, METH_O, "delete_IgcMultiplePass(IgcMultiplePass self)"},
 	 { "IgcMultiplePass_swigregister", IgcMultiplePass_swigregister, METH_O, NULL},
 	 { "IgcMultiplePass_swiginit", IgcMultiplePass_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7031,11 +7027,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::IgcMultiplePass::image_ground_connection\n"
 		""},
-	 { "delete_IgcMultiplePass", _wrap_delete_IgcMultiplePass, METH_O, "\n"
-		"delete_IgcMultiplePass(IgcMultiplePass self)\n"
-		"\n"
-		"GeoCal::IgcMultiplePass::~IgcMultiplePass\n"
-		""},
+	 { "delete_IgcMultiplePass", _wrap_delete_IgcMultiplePass, METH_O, "delete_IgcMultiplePass(IgcMultiplePass self)"},
 	 { "IgcMultiplePass_swigregister", IgcMultiplePass_swigregister, METH_O, NULL},
 	 { "IgcMultiplePass_swiginit", IgcMultiplePass_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

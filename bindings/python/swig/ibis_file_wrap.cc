@@ -11380,11 +11380,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "IbisColumn_byte_update_set", _wrap_IbisColumn_byte_update_set, METH_VARARGS, "IbisColumn_byte_update_set(IbisColumn_byte self, bool update)"},
 	 { "IbisColumn_byte_update_get", _wrap_IbisColumn_byte_update_get, METH_O, "IbisColumn_byte_update_get(IbisColumn_byte self) -> bool"},
-	 { "delete_IbisColumn_byte", _wrap_delete_IbisColumn_byte, METH_O, "\n"
-		"delete_IbisColumn_byte(IbisColumn_byte self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_byte", _wrap_delete_IbisColumn_byte, METH_O, "delete_IbisColumn_byte(IbisColumn_byte self)"},
 	 { "IbisColumn_byte_swigregister", IbisColumn_byte_swigregister, METH_O, NULL},
 	 { "IbisColumn_half_ibis_file", _wrap_IbisColumn_half_ibis_file, METH_O, "\n"
 		"IbisColumn_half_ibis_file(IbisColumn_half self) -> IbisFile\n"
@@ -11430,11 +11426,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "IbisColumn_half_update_set", _wrap_IbisColumn_half_update_set, METH_VARARGS, "IbisColumn_half_update_set(IbisColumn_half self, bool update)"},
 	 { "IbisColumn_half_update_get", _wrap_IbisColumn_half_update_get, METH_O, "IbisColumn_half_update_get(IbisColumn_half self) -> bool"},
-	 { "delete_IbisColumn_half", _wrap_delete_IbisColumn_half, METH_O, "\n"
-		"delete_IbisColumn_half(IbisColumn_half self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_half", _wrap_delete_IbisColumn_half, METH_O, "delete_IbisColumn_half(IbisColumn_half self)"},
 	 { "IbisColumn_half_swigregister", IbisColumn_half_swigregister, METH_O, NULL},
 	 { "IbisColumn_full_ibis_file", _wrap_IbisColumn_full_ibis_file, METH_O, "\n"
 		"IbisColumn_full_ibis_file(IbisColumn_full self) -> IbisFile\n"
@@ -11480,11 +11472,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "IbisColumn_full_update_set", _wrap_IbisColumn_full_update_set, METH_VARARGS, "IbisColumn_full_update_set(IbisColumn_full self, bool update)"},
 	 { "IbisColumn_full_update_get", _wrap_IbisColumn_full_update_get, METH_O, "IbisColumn_full_update_get(IbisColumn_full self) -> bool"},
-	 { "delete_IbisColumn_full", _wrap_delete_IbisColumn_full, METH_O, "\n"
-		"delete_IbisColumn_full(IbisColumn_full self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_full", _wrap_delete_IbisColumn_full, METH_O, "delete_IbisColumn_full(IbisColumn_full self)"},
 	 { "IbisColumn_full_swigregister", IbisColumn_full_swigregister, METH_O, NULL},
 	 { "IbisColumn_float_ibis_file", _wrap_IbisColumn_float_ibis_file, METH_O, "\n"
 		"IbisColumn_float_ibis_file(IbisColumn_float self) -> IbisFile\n"
@@ -11530,11 +11518,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "IbisColumn_float_update_set", _wrap_IbisColumn_float_update_set, METH_VARARGS, "IbisColumn_float_update_set(IbisColumn_float self, bool update)"},
 	 { "IbisColumn_float_update_get", _wrap_IbisColumn_float_update_get, METH_O, "IbisColumn_float_update_get(IbisColumn_float self) -> bool"},
-	 { "delete_IbisColumn_float", _wrap_delete_IbisColumn_float, METH_O, "\n"
-		"delete_IbisColumn_float(IbisColumn_float self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_float", _wrap_delete_IbisColumn_float, METH_O, "delete_IbisColumn_float(IbisColumn_float self)"},
 	 { "IbisColumn_float_swigregister", IbisColumn_float_swigregister, METH_O, NULL},
 	 { "IbisColumn_double_ibis_file", _wrap_IbisColumn_double_ibis_file, METH_O, "\n"
 		"IbisColumn_double_ibis_file(IbisColumn_double self) -> IbisFile\n"
@@ -11580,11 +11564,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "IbisColumn_double_update_set", _wrap_IbisColumn_double_update_set, METH_VARARGS, "IbisColumn_double_update_set(IbisColumn_double self, bool update)"},
 	 { "IbisColumn_double_update_get", _wrap_IbisColumn_double_update_get, METH_O, "IbisColumn_double_update_get(IbisColumn_double self) -> bool"},
-	 { "delete_IbisColumn_double", _wrap_delete_IbisColumn_double, METH_O, "\n"
-		"delete_IbisColumn_double(IbisColumn_double self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_double", _wrap_delete_IbisColumn_double, METH_O, "delete_IbisColumn_double(IbisColumn_double self)"},
 	 { "IbisColumn_double_swigregister", IbisColumn_double_swigregister, METH_O, NULL},
 	 { "IbisColumn_string_ibis_file", _wrap_IbisColumn_string_ibis_file, METH_O, "\n"
 		"IbisColumn_string_ibis_file(IbisColumn_string self) -> IbisFile\n"
@@ -11630,11 +11610,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "IbisColumn_string_update_set", _wrap_IbisColumn_string_update_set, METH_VARARGS, "IbisColumn_string_update_set(IbisColumn_string self, bool update)"},
 	 { "IbisColumn_string_update_get", _wrap_IbisColumn_string_update_get, METH_O, "IbisColumn_string_update_get(IbisColumn_string self) -> bool"},
-	 { "delete_IbisColumn_string", _wrap_delete_IbisColumn_string, METH_O, "\n"
-		"delete_IbisColumn_string(IbisColumn_string self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_string", _wrap_delete_IbisColumn_string, METH_O, "delete_IbisColumn_string(IbisColumn_string self)"},
 	 { "IbisColumn_string_swigregister", IbisColumn_string_swigregister, METH_O, NULL},
 	 { "new_IbisFile", _wrap_new_IbisFile, METH_VARARGS, "\n"
 		"IbisFile(std::string const & Fname, int Number_row, vector_string Format, std::string const & Organization=\"COLUMN\")\n"
@@ -11832,11 +11808,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "IbisColumn_byte_update_set", _wrap_IbisColumn_byte_update_set, METH_VARARGS, "IbisColumn_byte_update_set(IbisColumn_byte self, bool update)"},
 	 { "IbisColumn_byte_update_get", _wrap_IbisColumn_byte_update_get, METH_O, "IbisColumn_byte_update_get(IbisColumn_byte self) -> bool"},
-	 { "delete_IbisColumn_byte", _wrap_delete_IbisColumn_byte, METH_O, "\n"
-		"delete_IbisColumn_byte(IbisColumn_byte self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_byte", _wrap_delete_IbisColumn_byte, METH_O, "delete_IbisColumn_byte(IbisColumn_byte self)"},
 	 { "IbisColumn_byte_swigregister", IbisColumn_byte_swigregister, METH_O, NULL},
 	 { "IbisColumn_half_ibis_file", _wrap_IbisColumn_half_ibis_file, METH_O, "\n"
 		"ibis_file(IbisColumn_half self) -> IbisFile\n"
@@ -11882,11 +11854,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "IbisColumn_half_update_set", _wrap_IbisColumn_half_update_set, METH_VARARGS, "IbisColumn_half_update_set(IbisColumn_half self, bool update)"},
 	 { "IbisColumn_half_update_get", _wrap_IbisColumn_half_update_get, METH_O, "IbisColumn_half_update_get(IbisColumn_half self) -> bool"},
-	 { "delete_IbisColumn_half", _wrap_delete_IbisColumn_half, METH_O, "\n"
-		"delete_IbisColumn_half(IbisColumn_half self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_half", _wrap_delete_IbisColumn_half, METH_O, "delete_IbisColumn_half(IbisColumn_half self)"},
 	 { "IbisColumn_half_swigregister", IbisColumn_half_swigregister, METH_O, NULL},
 	 { "IbisColumn_full_ibis_file", _wrap_IbisColumn_full_ibis_file, METH_O, "\n"
 		"ibis_file(IbisColumn_full self) -> IbisFile\n"
@@ -11932,11 +11900,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "IbisColumn_full_update_set", _wrap_IbisColumn_full_update_set, METH_VARARGS, "IbisColumn_full_update_set(IbisColumn_full self, bool update)"},
 	 { "IbisColumn_full_update_get", _wrap_IbisColumn_full_update_get, METH_O, "IbisColumn_full_update_get(IbisColumn_full self) -> bool"},
-	 { "delete_IbisColumn_full", _wrap_delete_IbisColumn_full, METH_O, "\n"
-		"delete_IbisColumn_full(IbisColumn_full self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_full", _wrap_delete_IbisColumn_full, METH_O, "delete_IbisColumn_full(IbisColumn_full self)"},
 	 { "IbisColumn_full_swigregister", IbisColumn_full_swigregister, METH_O, NULL},
 	 { "IbisColumn_float_ibis_file", _wrap_IbisColumn_float_ibis_file, METH_O, "\n"
 		"ibis_file(IbisColumn_float self) -> IbisFile\n"
@@ -11982,11 +11946,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "IbisColumn_float_update_set", _wrap_IbisColumn_float_update_set, METH_VARARGS, "IbisColumn_float_update_set(IbisColumn_float self, bool update)"},
 	 { "IbisColumn_float_update_get", _wrap_IbisColumn_float_update_get, METH_O, "IbisColumn_float_update_get(IbisColumn_float self) -> bool"},
-	 { "delete_IbisColumn_float", _wrap_delete_IbisColumn_float, METH_O, "\n"
-		"delete_IbisColumn_float(IbisColumn_float self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_float", _wrap_delete_IbisColumn_float, METH_O, "delete_IbisColumn_float(IbisColumn_float self)"},
 	 { "IbisColumn_float_swigregister", IbisColumn_float_swigregister, METH_O, NULL},
 	 { "IbisColumn_double_ibis_file", _wrap_IbisColumn_double_ibis_file, METH_O, "\n"
 		"ibis_file(IbisColumn_double self) -> IbisFile\n"
@@ -12032,11 +11992,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "IbisColumn_double_update_set", _wrap_IbisColumn_double_update_set, METH_VARARGS, "IbisColumn_double_update_set(IbisColumn_double self, bool update)"},
 	 { "IbisColumn_double_update_get", _wrap_IbisColumn_double_update_get, METH_O, "IbisColumn_double_update_get(IbisColumn_double self) -> bool"},
-	 { "delete_IbisColumn_double", _wrap_delete_IbisColumn_double, METH_O, "\n"
-		"delete_IbisColumn_double(IbisColumn_double self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_double", _wrap_delete_IbisColumn_double, METH_O, "delete_IbisColumn_double(IbisColumn_double self)"},
 	 { "IbisColumn_double_swigregister", IbisColumn_double_swigregister, METH_O, NULL},
 	 { "IbisColumn_string_ibis_file", _wrap_IbisColumn_string_ibis_file, METH_O, "\n"
 		"ibis_file(IbisColumn_string self) -> IbisFile\n"
@@ -12082,11 +12038,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "IbisColumn_string_update_set", _wrap_IbisColumn_string_update_set, METH_VARARGS, "IbisColumn_string_update_set(IbisColumn_string self, bool update)"},
 	 { "IbisColumn_string_update_get", _wrap_IbisColumn_string_update_get, METH_O, "IbisColumn_string_update_get(IbisColumn_string self) -> bool"},
-	 { "delete_IbisColumn_string", _wrap_delete_IbisColumn_string, METH_O, "\n"
-		"delete_IbisColumn_string(IbisColumn_string self)\n"
-		"\n"
-		"GeoCal::IbisColumn::~IbisColumn\n"
-		""},
+	 { "delete_IbisColumn_string", _wrap_delete_IbisColumn_string, METH_O, "delete_IbisColumn_string(IbisColumn_string self)"},
 	 { "IbisColumn_string_swigregister", IbisColumn_string_swigregister, METH_O, NULL},
 	 { "new_IbisFile", _wrap_new_IbisFile, METH_VARARGS, "\n"
 		"IbisFile(std::string const & Fname, int Number_row, vector_string Format, std::string const & Organization=\"COLUMN\")\n"

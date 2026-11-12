@@ -90,7 +90,6 @@ public:
     orbit_data_map[t2] = null;
     initialize();
   }
-  ~LazyAircraftList() override = default;
   boost::shared_ptr<QuaternionOrbitData>
   orbit_data_create(Time T) const override
   {

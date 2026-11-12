@@ -6683,13 +6683,7 @@ static PyMethodDef SwigMethods[] = {
 		"SwigPyIterator___sub__(SwigPyIterator self, SwigPyIterator x) -> ptrdiff_t\n"
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
-	 { "delete_RasterMultifile", _wrap_delete_RasterMultifile, METH_O, "\n"
-		"delete_RasterMultifile(RasterMultifile self)\n"
-		"\n"
-		"GeoCal::RasterMultifile::~RasterMultifile\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RasterMultifile", _wrap_delete_RasterMultifile, METH_O, "delete_RasterMultifile(RasterMultifile self)"},
 	 { "RasterMultifile_swigregister", RasterMultifile_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -6718,13 +6712,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"__sub__(SwigPyIterator self, SwigPyIterator x) -> ptrdiff_t\n"
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
-	 { "delete_RasterMultifile", _wrap_delete_RasterMultifile, METH_O, "\n"
-		"delete_RasterMultifile(RasterMultifile self)\n"
-		"\n"
-		"GeoCal::RasterMultifile::~RasterMultifile\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_RasterMultifile", _wrap_delete_RasterMultifile, METH_O, "delete_RasterMultifile(RasterMultifile self)"},
 	 { "RasterMultifile_swigregister", RasterMultifile_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

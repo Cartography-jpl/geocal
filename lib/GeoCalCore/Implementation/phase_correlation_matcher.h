@@ -1,5 +1,4 @@
-#ifndef PHASE_CORRELATION_MATCHER_H
-#define PHASE_CORRELATION_MATCHER_H
+#pragma once
 #include "image_matcher.h"
 #include <boost/utility.hpp>
 #include <complex>
@@ -97,5 +96,3 @@ public:
 }
 
 GEOCAL_EXPORT_KEY(PhaseCorrelationMatcher);
-
-#endif

@@ -6989,11 +6989,7 @@ static PyMethodDef SwigMethods[] = {
 		"RasterImage.  \n"
 		"\n"
 		""},
-	 { "delete_RasterSubSample", _wrap_delete_RasterSubSample, METH_O, "\n"
-		"delete_RasterSubSample(RasterSubSample self)\n"
-		"\n"
-		"GeoCal::RasterSubSample::~RasterSubSample\n"
-		""},
+	 { "delete_RasterSubSample", _wrap_delete_RasterSubSample, METH_O, "delete_RasterSubSample(RasterSubSample self)"},
 	 { "RasterSubSample_swigregister", RasterSubSample_swigregister, METH_O, NULL},
 	 { "RasterSubSample_swiginit", RasterSubSample_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7053,11 +7049,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"RasterImage.  \n"
 		"\n"
 		""},
-	 { "delete_RasterSubSample", _wrap_delete_RasterSubSample, METH_O, "\n"
-		"delete_RasterSubSample(RasterSubSample self)\n"
-		"\n"
-		"GeoCal::RasterSubSample::~RasterSubSample\n"
-		""},
+	 { "delete_RasterSubSample", _wrap_delete_RasterSubSample, METH_O, "delete_RasterSubSample(RasterSubSample self)"},
 	 { "RasterSubSample_swigregister", RasterSubSample_swigregister, METH_O, NULL},
 	 { "RasterSubSample_swiginit", RasterSubSample_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

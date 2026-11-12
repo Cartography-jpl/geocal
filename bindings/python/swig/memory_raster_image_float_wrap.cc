@@ -7328,11 +7328,7 @@ static PyMethodDef SwigMethods[] = {
 		"Underlying data.  \n"
 		"\n"
 		""},
-	 { "delete_MemoryRasterImageFloat", _wrap_delete_MemoryRasterImageFloat, METH_O, "\n"
-		"delete_MemoryRasterImageFloat(MemoryRasterImageFloat self)\n"
-		"\n"
-		"GeoCal::MemoryRasterImageFloat::~MemoryRasterImageFloat\n"
-		""},
+	 { "delete_MemoryRasterImageFloat", _wrap_delete_MemoryRasterImageFloat, METH_O, "delete_MemoryRasterImageFloat(MemoryRasterImageFloat self)"},
 	 { "MemoryRasterImageFloat_swigregister", MemoryRasterImageFloat_swigregister, METH_O, NULL},
 	 { "MemoryRasterImageFloat_swiginit", MemoryRasterImageFloat_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -7384,11 +7380,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Underlying data.  \n"
 		"\n"
 		""},
-	 { "delete_MemoryRasterImageFloat", _wrap_delete_MemoryRasterImageFloat, METH_O, "\n"
-		"delete_MemoryRasterImageFloat(MemoryRasterImageFloat self)\n"
-		"\n"
-		"GeoCal::MemoryRasterImageFloat::~MemoryRasterImageFloat\n"
-		""},
+	 { "delete_MemoryRasterImageFloat", _wrap_delete_MemoryRasterImageFloat, METH_O, "delete_MemoryRasterImageFloat(MemoryRasterImageFloat self)"},
 	 { "MemoryRasterImageFloat_swigregister", MemoryRasterImageFloat_swigregister, METH_O, NULL},
 	 { "MemoryRasterImageFloat_swiginit", MemoryRasterImageFloat_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

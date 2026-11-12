@@ -1,5 +1,4 @@
-#ifndef DEM_TO_RASTER_H
-#define DEM_TO_RASTER_H
+#pragma once
 #include "calc_raster.h"
 #include "dem.h"
 
@@ -14,7 +13,6 @@ public:
     : CalcRaster(Mi), dem(D)
   {
   }
-  ~DemToRaster() override = default;
   void print(std::ostream& Os) const override { Os << "DemToRaster\n"; }
 protected:
   void calc(int Lstart, int Sstart) const override
@@ -31,4 +29,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(DemToRaster);
-#endif

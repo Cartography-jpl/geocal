@@ -1,5 +1,4 @@
-#ifndef AUTO_DERIVATIVE_H
-#define AUTO_DERIVATIVE_H
+#pragma once
 #include "geocal_exception.h"
 #include "printable.h"
 #include "auto_derivative_before_blitz.h"
@@ -253,11 +252,11 @@ public:
 
   // NOLINTNEXTLINE(google-explicit-constructor): a value converts to a constant AutoDerivative
   AutoDerivative(const T& Val) : val(Val) {}
-  ~AutoDerivative() override = default;
 
   //-----------------------------------------------------------------------
   /// Copy constructor. This does a deep copy.
   //-----------------------------------------------------------------------
+  ~AutoDerivative() override = default;
 
   AutoDerivative(const AutoDerivative<T>& D) : val(D.val), grad(D.grad.copy())
   {
@@ -868,4 +867,3 @@ GEOCAL_EXPORT_KEY(AutoDerivative<double>);
 // Treat autoderivatives as primative, so we don't track multiple pointer
 // to same object.
 GEOCAL_DONT_TRACK(AutoDerivative<double>);
-#endif

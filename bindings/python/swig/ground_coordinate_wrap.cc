@@ -15330,13 +15330,7 @@ static PyMethodDef SwigMethods[] = {
 		"Naif code for planet.  \n"
 		"\n"
 		""},
-	 { "delete_GroundCoordinate", _wrap_delete_GroundCoordinate, METH_O, "\n"
-		"delete_GroundCoordinate(GroundCoordinate self)\n"
-		"\n"
-		"GeoCal::GroundCoordinate::~GroundCoordinate\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GroundCoordinate", _wrap_delete_GroundCoordinate, METH_O, "delete_GroundCoordinate(GroundCoordinate self)"},
 	 { "GroundCoordinate_swigregister", GroundCoordinate_swigregister, METH_O, NULL},
 	 { "CartesianInertial_convert_to_cf", _wrap_CartesianInertial_convert_to_cf, METH_VARARGS, "\n"
 		"CartesianInertial_convert_to_cf(CartesianInertial self, Time T) -> boost::shared_ptr< GeoCal::CartesianFixed >\n"
@@ -15405,13 +15399,7 @@ static PyMethodDef SwigMethods[] = {
 		"CartesianInertial__v_position(CartesianInertial self) -> BlitzArray_double_1\n"
 		"CartesianInertial__v_position(CartesianInertial self, BlitzArray_double_1 V)\n"
 		""},
-	 { "delete_CartesianInertial", _wrap_delete_CartesianInertial, METH_O, "\n"
-		"delete_CartesianInertial(CartesianInertial self)\n"
-		"\n"
-		"GeoCal::CartesianInertial::~CartesianInertial\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CartesianInertial", _wrap_delete_CartesianInertial, METH_O, "delete_CartesianInertial(CartesianInertial self)"},
 	 { "CartesianInertial_swigregister", CartesianInertial_swigregister, METH_O, NULL},
 	 { "CartesianFixed_convert_to_ci", _wrap_CartesianFixed_convert_to_ci, METH_VARARGS, "\n"
 		"CartesianFixed_convert_to_ci(CartesianFixed self, Time T) -> boost::shared_ptr< GeoCal::CartesianInertial >\n"
@@ -15481,13 +15469,7 @@ static PyMethodDef SwigMethods[] = {
 		"CartesianFixed__v_position(CartesianFixed self) -> BlitzArray_double_1\n"
 		"CartesianFixed__v_position(CartesianFixed self, BlitzArray_double_1 V)\n"
 		""},
-	 { "delete_CartesianFixed", _wrap_delete_CartesianFixed, METH_O, "\n"
-		"delete_CartesianFixed(CartesianFixed self)\n"
-		"\n"
-		"GeoCal::CartesianFixed::~CartesianFixed\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CartesianFixed", _wrap_delete_CartesianFixed, METH_O, "delete_CartesianFixed(CartesianFixed self)"},
 	 { "CartesianFixed_swigregister", CartesianFixed_swigregister, METH_O, NULL},
 	 { "new_LnLookVector", _wrap_new_LnLookVector, METH_VARARGS, "\n"
 		"LnLookVector()\n"
@@ -15690,13 +15672,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Naif code for planet.  \n"
 		"\n"
 		""},
-	 { "delete_GroundCoordinate", _wrap_delete_GroundCoordinate, METH_O, "\n"
-		"delete_GroundCoordinate(GroundCoordinate self)\n"
-		"\n"
-		"GeoCal::GroundCoordinate::~GroundCoordinate\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_GroundCoordinate", _wrap_delete_GroundCoordinate, METH_O, "delete_GroundCoordinate(GroundCoordinate self)"},
 	 { "GroundCoordinate_swigregister", GroundCoordinate_swigregister, METH_O, NULL},
 	 { "CartesianInertial_convert_to_cf", _wrap_CartesianInertial_convert_to_cf, METH_VARARGS, "\n"
 		"convert_to_cf(CartesianInertial self, Time T) -> boost::shared_ptr< GeoCal::CartesianFixed >\n"
@@ -15765,13 +15741,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"_v_position(CartesianInertial self) -> BlitzArray_double_1\n"
 		"_v_position(CartesianInertial self, BlitzArray_double_1 V)\n"
 		""},
-	 { "delete_CartesianInertial", _wrap_delete_CartesianInertial, METH_O, "\n"
-		"delete_CartesianInertial(CartesianInertial self)\n"
-		"\n"
-		"GeoCal::CartesianInertial::~CartesianInertial\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CartesianInertial", _wrap_delete_CartesianInertial, METH_O, "delete_CartesianInertial(CartesianInertial self)"},
 	 { "CartesianInertial_swigregister", CartesianInertial_swigregister, METH_O, NULL},
 	 { "CartesianFixed_convert_to_ci", _wrap_CartesianFixed_convert_to_ci, METH_VARARGS, "\n"
 		"convert_to_ci(CartesianFixed self, Time T) -> boost::shared_ptr< GeoCal::CartesianInertial >\n"
@@ -15841,13 +15811,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"_v_position(CartesianFixed self) -> BlitzArray_double_1\n"
 		"_v_position(CartesianFixed self, BlitzArray_double_1 V)\n"
 		""},
-	 { "delete_CartesianFixed", _wrap_delete_CartesianFixed, METH_O, "\n"
-		"delete_CartesianFixed(CartesianFixed self)\n"
-		"\n"
-		"GeoCal::CartesianFixed::~CartesianFixed\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_CartesianFixed", _wrap_delete_CartesianFixed, METH_O, "delete_CartesianFixed(CartesianFixed self)"},
 	 { "CartesianFixed_swigregister", CartesianFixed_swigregister, METH_O, NULL},
 	 { "new_LnLookVector", _wrap_new_LnLookVector, METH_VARARGS, "\n"
 		"LnLookVector()\n"

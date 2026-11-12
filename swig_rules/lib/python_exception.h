@@ -1,5 +1,4 @@
-#ifndef PYTHON_EXCEPTION_H
-#define PYTHON_EXCEPTION_H
+#pragma once
 #include <stdexcept>
 #include <string>
 
@@ -17,5 +16,3 @@ private:
   mutable void* tb;
   std::string desc;
 };
-
-#endif

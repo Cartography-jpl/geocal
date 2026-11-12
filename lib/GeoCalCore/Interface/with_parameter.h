@@ -1,5 +1,4 @@
-#ifndef WITH_PARAMETER_H
-#define WITH_PARAMETER_H
+#pragma once
 #include "array_ad.h"
 #include <vector>
 #include <boost/lexical_cast.hpp>
@@ -14,8 +13,6 @@ namespace GeoCal {
 *******************************************************************/
 class WithParameter : public virtual GenericObject {
 public:
-  ~WithParameter() override = default;
-
   //-----------------------------------------------------------------------
   /// Return the parameters.
   //-----------------------------------------------------------------------
@@ -103,7 +100,6 @@ private:
 class WithParameterNested : public virtual WithParameter {
 public:
   WithParameterNested() = default;
-  ~WithParameterNested() override = default;
   void add_object(const boost::shared_ptr<WithParameter>& Obj)
   {
     obj_list.push_back(Obj);
@@ -132,7 +128,6 @@ private:
 class WithParameterShare : public virtual WithParameter {
 public:
   WithParameterShare() = default;
-  ~WithParameterShare() override = default;
   void add_object(const boost::shared_ptr<WithParameter>& Obj);
   void clear_object() { obj_list.resize(0); }
   blitz::Array<double, 1> parameter() const override;
@@ -152,4 +147,3 @@ private:
 GEOCAL_EXPORT_KEY(WithParameter);
 GEOCAL_EXPORT_KEY(WithParameterNested);
 GEOCAL_EXPORT_KEY(WithParameterShare);
-#endif

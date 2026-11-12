@@ -1,5 +1,4 @@
-#ifndef GEOCAL_TIME_H
-#define GEOCAL_TIME_H
+#pragma once
 #include "toolkit_time_interface.h"
 #include "auto_derivative.h"
 #include "printable.h"
@@ -486,4 +485,3 @@ struct TimeGpsCreator {
 
 GEOCAL_EXPORT_KEY(Time);
 GEOCAL_EXPORT_KEY(TimeWithDerivative);
-#endif

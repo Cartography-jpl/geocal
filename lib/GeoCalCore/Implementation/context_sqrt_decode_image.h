@@ -1,5 +1,4 @@
-#ifndef CONTEXT_SQRT_DECODE_IMAGE_H
-#define CONTEXT_SQRT_DECODE_IMAGE_H
+#pragma once
 #include "calc_raster.h"
 namespace GeoCal {
 /****************************************************************/ /**
@@ -21,7 +20,6 @@ public:
       raw_data_(Raw_data)
   {
   }
-  ~ContextSqrtDecodeImage() override = default;
   const boost::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
   void print(std::ostream& Os) const override
   {
@@ -37,4 +35,3 @@ private:
 };
 }
 GEOCAL_EXPORT_KEY(ContextSqrtDecodeImage);
-#endif

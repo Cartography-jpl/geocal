@@ -245,7 +245,12 @@ void RsmBParameterDesc::print(std::ostream& Os) const
   OstreamPad opad(Os, "    ");
   Os << "RsmBParameterDesc:\n"
      << "  Local Coordinate System:\n";
-  opad << *cconv << "\n";
+  // A default constructed object (from serialization) has no converter
+  // (printing it used to dereference null)
+  if(cconv)
+    opad << *cconv << "\n";
+  else
+    opad << "(none)\n";
   opad.strict_sync();
   Os << "  Normalization scale:\n";
   opad << normalization_scale_;

@@ -669,3 +669,6 @@ replaced it long ago.
     support (it misread the rest of the TRE).
   - `Rsm.polish_intersection` failed with a bracketing error when the
     starting point was already the solution.
+  - Printing a default constructed `RsmAdjustableParameterA`,
+    `RsmAdjustableParameterB`, `RsmDirectCovarianceA`,
+    `RsmIndirectCovarianceB` or `RsmBParameterDesc` crashed python.

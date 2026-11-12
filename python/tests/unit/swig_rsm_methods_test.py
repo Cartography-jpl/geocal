@@ -169,3 +169,19 @@ def test_rsm_grid_methods(rsm_grid, igc_rpc):
     g.extrapolate_x_direction()
     g.extrapolate_y_direction()
     g.extrapolate_z_direction()
+
+
+@pytest.mark.parametrize(
+    "cls",
+    [
+        geocal.RsmAdjustableParameterA,
+        geocal.RsmAdjustableParameterB,
+        geocal.RsmDirectCovarianceA,
+        geocal.RsmIndirectCovarianceB,
+        geocal.RsmBParameterDesc,
+    ],
+)
+def test_rsm_default_constructed_print(cls):
+    """Printing a default constructed object used to segfault (null
+    coordinate converter)."""
+    assert "(none)" in str(cls())

@@ -11,6 +11,13 @@ void QuickBirdCamera::serialize(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
+  // Archives from before 2.0 have an empty parameter mask; give them the
+  // QuaternionCamera one, all fitted (as a new camera has).
+  if(Archive::is_loading::value &&
+     parameter_mask_.rows() < 6 + 2 * number_band()) {
+    parameter_mask_.resize(6 + 2 * number_band());
+    parameter_mask_ = true;
+  }
 }
 
 GEOCAL_IMPLEMENT(QuickBirdCamera);

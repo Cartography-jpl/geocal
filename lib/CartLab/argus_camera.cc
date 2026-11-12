@@ -11,6 +11,13 @@ void ArgusCamera::serialize(Archive& ar,
 {
   ar& GEOCAL_BASE_OBJECT_NVP(QuaternionCamera);
   ar& GEOCAL_NVP_(roll) & GEOCAL_NVP_(pitch) & GEOCAL_NVP_(yaw);
+  // Archives from before 2.0 have an empty parameter mask; give them the
+  // QuaternionCamera one, all fitted (as a new camera has).
+  if(Archive::is_loading::value &&
+     parameter_mask_.rows() < 6 + 2 * number_band()) {
+    parameter_mask_.resize(6 + 2 * number_band());
+    parameter_mask_ = true;
+  }
 }
 
 GEOCAL_IMPLEMENT(ArgusCamera);

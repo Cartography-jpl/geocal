@@ -639,3 +639,6 @@ replaced it long ago.
     derivatives ignored the derivatives of the ground point, and
     `time_with_derivative` accepted solutions off the side of the camera
     that `time` rejects.
+  - The serialized form of `ArgusCamera` and `QuickBirdCamera` now includes
+    their parameter mask (it was empty); older archives still load, with
+    every parameter fitted.

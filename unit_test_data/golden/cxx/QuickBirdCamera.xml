@@ -73,7 +73,17 @@
 			<line_direction>0</line_direction>
 			<sample_direction>1</sample_direction>
 			<parameter_mask class_id="9" tracking_level="0" version="0">
-				<size>0</size>
+				<size>8</size>
+				<data>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+					<item>1</item>
+				</data>
 			</parameter_mask>
 		</QuaternionCamera>
 	</px>

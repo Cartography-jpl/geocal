@@ -728,3 +728,7 @@ replaced it long ago.
     (Ncol / 2 + 1), the packed layout FFTW uses for a real transform. They
     were Nrow x Ncol views of it, so every row after the first was wrong
     (triage #38).
+  - A failed image match (`CcorrMatcher`, `LsmMatcher`, `CcorrLsmMatcher`,
+    `PyramidImageMatcher`, `PhaseCorrelationMatcher`) now returns NaN for
+    the location and sigmas; they were left unset (uninitialized from
+    Python) (triage #39).

@@ -1,5 +1,6 @@
 #pragma once
 #include "raster_image.h"
+#include <limits>
 #include "image_coordinate.h"
 #include "image_mask.h"
 #include "printable.h"
@@ -64,6 +65,37 @@ public:
   //-----------------------------------------------------------------------
 
   virtual void print(std::ostream& Os) const = 0;
+protected:
+  //-----------------------------------------------------------------------
+  /// Used by match_mask implementations: when this goes out of scope,
+  /// if Success is false, New_res and the sigmas are set to NaN, so a
+  /// failed match never returns a stale or uninitialized location. Make
+  /// this the first thing in match_mask. It doesn't change the inputs,
+  /// even if New_res is also New_guess, until match_mask returns.
+  //-----------------------------------------------------------------------
+
+  class FailedMatchGuard {
+  public:
+    FailedMatchGuard(ImageCoordinate& New_res, double& Line_sigma,
+                     double& Sample_sigma, const bool& Success)
+      : res(New_res), lsig(Line_sigma), ssig(Sample_sigma), suc(Success)
+    {
+    }
+    FailedMatchGuard(const FailedMatchGuard&) = delete;
+    FailedMatchGuard& operator=(const FailedMatchGuard&) = delete;
+    ~FailedMatchGuard()
+    {
+      if(!suc) {
+        res.line = res.sample = std::numeric_limits<double>::quiet_NaN();
+        lsig = ssig = std::numeric_limits<double>::quiet_NaN();
+      }
+    }
+  private:
+    ImageCoordinate& res;
+    double& lsig;
+    double& ssig;
+    const bool& suc;
+  };
 private:
   GEOCAL_SERIALIZABLE();
 };

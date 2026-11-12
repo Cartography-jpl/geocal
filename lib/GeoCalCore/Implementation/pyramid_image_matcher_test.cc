@@ -1,6 +1,9 @@
 #include "unit_test_support.h"
 #include "pyramid_image_matcher.h"
 #include "ccorr_lsm_matcher.h"
+#include "ccorr_matcher.h"
+#include "lsm_matcher.h"
+#include <cmath>
 #include "memory_raster_image.h"
 #include <sstream>
 
@@ -129,11 +132,29 @@ BOOST_AUTO_TEST_CASE(no_match)
                ssig, success, &diag);
   BOOST_CHECK(!success);
   BOOST_CHECK(diag >= 0);
+  // A failed match gives NaN, not a stale or uninitialized location
+  BOOST_CHECK(std::isnan(res.line) && std::isnan(res.sample));
+  BOOST_CHECK(std::isnan(lsig) && std::isnan(ssig));
   // Right image, but the guess is far outside the capture range
   success = true;
   m.match(ref, nw, ImageCoordinate(128, 128),
           ImageCoordinate(128 + 90, 128 + 90), res, lsig, ssig, success);
   BOOST_CHECK(!success);
+  BOOST_CHECK(std::isnan(res.line) && std::isnan(lsig));
+  // Each of the underlying matchers does the same, even when the result
+  // variable starts out with a value (e.g., it is also the guess)
+  for(boost::shared_ptr<ImageMatcher> im :
+      {boost::shared_ptr<ImageMatcher>(new CcorrLsmMatcher),
+       boost::shared_ptr<ImageMatcher>(new CcorrMatcher),
+       boost::shared_ptr<ImageMatcher>(new LsmMatcher)}) {
+    ImageCoordinate r2(5, 5);
+    lsig = ssig = 1.0;
+    success = true;
+    im->match(ref, nw, ImageCoordinate(5, 5), r2, r2, lsig, ssig, success);
+    BOOST_CHECK(!success);
+    BOOST_CHECK(std::isnan(r2.line) && std::isnan(r2.sample));
+    BOOST_CHECK(std::isnan(lsig) && std::isnan(ssig));
+  }
 }
 
 BOOST_AUTO_TEST_CASE(failure_paths_and_print)

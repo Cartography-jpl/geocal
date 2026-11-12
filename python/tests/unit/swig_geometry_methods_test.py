@@ -1,5 +1,7 @@
 # Calls of wrapped methods in the coordinate, aberration/refraction, matcher and
 # misc support wrappers that the table driven smoke test doesn't reach.
+import math
+
 import numpy as np
 import pytest
 from fixtures.require_check import require_spice
@@ -218,16 +220,17 @@ def test_image_matcher_match_mask(matcher):
     assert loc.sample == pytest.approx(103, abs=0.1)
 
 
-# Bug: when a match fails, the returned ImageCoordinate is uninitialized
-# memory (for example LsmMatcher or PyramidImageMatcher fail on the test image
-# above, and the location comes back as 6.9e-310). Only success/diagnostic can
-# be relied on in that case.
-def test_image_matcher_failure_flag():
+# When a match fails, the location and sigmas are NaN (they used to be
+# uninitialized memory).
+@pytest.mark.parametrize("matcher", [CcorrMatcher(), CcorrLsmMatcher()])
+def test_image_matcher_failure_flag(matcher):
     ref, new = _shifted_images()
     far = ImageCoordinate(5, 5)  # target window runs off the image
-    *_, success, diag = CcorrMatcher().match(ref, new, far, far)
+    loc, lsig, ssig, success, diag = matcher.match(ref, new, far, far)
     assert not success
     assert diag != 0
+    assert math.isnan(loc.line) and math.isnan(loc.sample)
+    assert math.isnan(lsig) and math.isnan(ssig)
 
 
 # ---------------------------------------------------------------------

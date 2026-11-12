@@ -27,6 +27,7 @@ void PyramidImageMatcher::match_mask(
     double& Line_sigma, double& Sample_sigma, bool& Success,
     int* Diagnostic) const
 {
+  FailedMatchGuard guard(New_res, Line_sigma, Sample_sigma, Success);
   Success = false;
   ImageCoordinate guess = New_guess;
   // Level 0 is the full resolution image.

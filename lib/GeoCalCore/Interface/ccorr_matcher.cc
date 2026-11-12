@@ -68,6 +68,7 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                               double& Sample_sigma, bool& Success,
                               int* Diagnostic_code) const
 {
+  FailedMatchGuard guard(New_res, Line_sigma, Sample_sigma, Success);
   Success = false; // We'll change this once we succeed.
   int ref_line =
       static_cast<int>(Ref_loc.line) - (template_number_line() - 1) / 2;

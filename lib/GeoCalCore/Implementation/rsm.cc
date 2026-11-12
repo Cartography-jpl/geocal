@@ -513,26 +513,32 @@ Rsm::image_coordinate_jac_parm(const GroundCoordinate& Gc) const
 
   ArrayAd<double, 1> poriginal = rparm->parameter_with_derivative();
   blitz::Array<double, 2> jac(2, poriginal.rows());
-  const_cast<RsmAdjustableParameter&>(*rparm).add_identity_gradient();
-  ArrayAd<double, 1> gcadj;
-  AutoDerivative<double> lndelta, smpdelta;
-  rparm->adjustment_with_derivative(Gc, gcadj, lndelta, smpdelta);
-  if(rparm->has_ground_coordinate_parameter()) {
-    blitz::Array<AutoDerivative<double>, 1> x(3);
-    gconv->convert_from_cf(gcadj, x(0), x(1), x(2));
-    blitz::Array<double, 2> dx_dp = ArrayAd<double, 1>(x).jacobian();
-    blitz::Array<double, 2> dic_dx =
-        rp->image_coordinate_jacobian(x(0).value(), x(1).value(), x(2).value());
-    jac = blitz::sum(dic_dx(i1, i3) * dx_dp(i3, i2), i3);
-  } else {
-    jac = 0;
+  // add_identity_gradient changes rparm, which we put back before
+  // returning (or throwing).
+  rparm->add_identity_gradient();
+  try {
+    ArrayAd<double, 1> gcadj;
+    AutoDerivative<double> lndelta, smpdelta;
+    rparm->adjustment_with_derivative(Gc, gcadj, lndelta, smpdelta);
+    if(rparm->has_ground_coordinate_parameter()) {
+      blitz::Array<AutoDerivative<double>, 1> x(3);
+      gconv->convert_from_cf(gcadj, x(0), x(1), x(2));
+      blitz::Array<double, 2> dx_dp = ArrayAd<double, 1>(x).jacobian();
+      blitz::Array<double, 2> dic_dx = rp->image_coordinate_jacobian(
+          x(0).value(), x(1).value(), x(2).value());
+      jac = blitz::sum(dic_dx(i1, i3) * dx_dp(i3, i2), i3);
+    } else {
+      jac = 0;
+    }
+    if(jac.cols() > 0) {
+      jac(0, ra) += lndelta.gradient();
+      jac(1, ra) += smpdelta.gradient();
+    }
+  } catch(...) {
+    rparm->parameter_with_derivative(poriginal);
+    throw;
   }
-  if(jac.cols() > 0) {
-    jac(0, ra) += lndelta.gradient();
-    jac(1, ra) += smpdelta.gradient();
-  }
-  const_cast<RsmAdjustableParameter&>(*rparm).parameter_with_derivative(
-      poriginal);
+  rparm->parameter_with_derivative(poriginal);
   return jac;
 }
 

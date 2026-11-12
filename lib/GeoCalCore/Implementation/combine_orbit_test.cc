@@ -161,9 +161,13 @@ BOOST_AUTO_TEST_CASE(add_order_independence)
   corb->add_orbit(orb1); // [100, 200) - added second (earlier)
   corb->add_orbit(orb3); // [500, 600) - added third
 
-  // Should still work correctly due to lazy sorting
+  // The list is kept sorted by min_time
   BOOST_CHECK_CLOSE(corb->min_time().pgs(), 100.0, 1e-6);
   BOOST_CHECK_CLOSE(corb->max_time().pgs(), 600.0, 1e-6);
+  BOOST_REQUIRE_EQUAL(corb->orbit_list().size(), 3U);
+  BOOST_CHECK(corb->orbit_list()[0] == orb1);
+  BOOST_CHECK(corb->orbit_list()[1] == orb2);
+  BOOST_CHECK(corb->orbit_list()[2] == orb3);
 
   // Query each orbit
   boost::shared_ptr<OrbitData> od1 = corb->orbit_data(Time::time_pgs(150.0));

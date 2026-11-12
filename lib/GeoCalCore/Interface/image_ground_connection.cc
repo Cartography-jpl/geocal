@@ -301,19 +301,27 @@ blitz::Array<double, 2> ImageGroundConnection::image_coordinate_jac_parm_fd(
     throw e;
   }
   ImageCoordinate ic0 = image_coordinate(Gc);
-  for(int i = 0; i < Eps.rows(); ++i) {
-    Array<double, 1> p = p0.copy();
-    p(i) += Eps(i);
-    const_cast<ImageGroundConnection&>(*this).parameter_subset(p);
-    ImageCoordinate ic;
-    bool success;
-    image_coordinate_extended(Gc, ic, success);
-    if(!success)
-      throw ImageGroundConnectionFailed();
-    jac_fd(0, i) = (ic.line - ic0.line) / Eps(i);
-    jac_fd(1, i) = (ic.sample - ic0.sample) / Eps(i);
+  // We change the parameters, but put them back before returning (or
+  // throwing), so this function is still logically const.
+  auto& self = const_cast<ImageGroundConnection&>(*this);
+  try {
+    for(int i = 0; i < Eps.rows(); ++i) {
+      Array<double, 1> p = p0.copy();
+      p(i) += Eps(i);
+      self.parameter_subset(p);
+      ImageCoordinate ic;
+      bool success;
+      image_coordinate_extended(Gc, ic, success);
+      if(!success)
+        throw ImageGroundConnectionFailed();
+      jac_fd(0, i) = (ic.line - ic0.line) / Eps(i);
+      jac_fd(1, i) = (ic.sample - ic0.sample) / Eps(i);
+    }
+  } catch(...) {
+    self.parameter_subset(p0);
+    throw;
   }
-  const_cast<ImageGroundConnection&>(*this).parameter_subset(p0);
+  self.parameter_subset(p0);
   return jac_fd;
 }
 

@@ -345,6 +345,14 @@ BOOST_AUTO_TEST_CASE(jacobian_parameter)
   Geodetic gfar(10.0, 26.0);
   BOOST_CHECK_THROW(igc.image_coordinate_jac_parm_fd(gfar, eps),
                     ImageGroundConnectionFailed);
+  // Failure only after a parameter is changed (sample is 28 at p, and
+  // 28.02 when ps is changed by eps). Parameters are still put back.
+  igc.max_sample = 28.01;
+  BOOST_CHECK_THROW(igc.image_coordinate_jac_parm_fd(g, eps),
+                    ImageGroundConnectionFailed);
+  p = igc.parameter();
+  BOOST_CHECK_EQUAL(p(0), 1.0);
+  BOOST_CHECK_EQUAL(p(1), -2.0);
 }
 
 BOOST_AUTO_TEST_CASE(resolution)

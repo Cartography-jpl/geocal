@@ -576,3 +576,11 @@ replaced it long ago.
     were also out of step after the first iteration.
   - `MaterialDetect` distance images returned the classification instead
     of distances, and could return unfilled data.
+  - `ImageGroundConnection.image_coordinate_jac_parm_fd`,
+    `IgcCollection.image_coordinate_jac_parm_fd` and
+    `Rsm.image_coordinate_jac_parm` change the parameters while they run.
+    If the calculation threw (e.g. `ImageGroundConnectionFailed` for a
+    point off the image), the parameters were left changed; they are now
+    put back.
+- `CombineOrbit.orbit_list` is always sorted by `min_time`. It was sorted
+  only after the first `orbit_data` call.

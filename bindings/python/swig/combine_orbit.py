@@ -147,7 +147,8 @@ class CombineOrbit(geocal_swig.orbit.Orbit):
 
     This combines multiple orbits into one virtual orbit.  
 
-    This should perhaps be moved over to GeoCal at some point.  
+    Thread safety: not thread safe, even through the const functions: orbit_data()
+    caches the last orbit used in mutable members without a lock.  
 
     C++ includes: combine_orbit.h
 

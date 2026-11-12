@@ -11,11 +11,12 @@ void CombineOrbit::serialize(Archive& ar,
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orb_list);
 
-  // On deserialization, reset transient cache and mark as unsorted
+  // On deserialization, reset transient cache and sort the list (older
+  // archives may not have it sorted)
   if(Archive::is_loading::value) {
     last_used_index_ = -1;
     last_used_orbit_.reset();
-    is_sorted_ = false; // Will sort on first access
+    sort_orbit_list();
   }
 }
 
@@ -130,28 +131,21 @@ void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)
       max_tm = orb->max_time();
   }
 
-  // Mark as unsorted - will sort on first access
-  is_sorted_ = false;
+  // Keep the list sorted, for the binary search in orbit_data
+  sort_orbit_list();
 
   // Invalidate cache
   last_used_index_ = -1;
   last_used_orbit_.reset();
 }
 
-/// Ensure orbit list is sorted by min_time (lazy sorting)
-void CombineOrbit::ensure_sorted() const
+/// Sort orbit list by min_time
+void CombineOrbit::sort_orbit_list()
 {
-  if(!is_sorted_ && !orb_list_.empty()) {
-    // Sort by min_time (const_cast needed for mutable operation)
-    std::sort(
-        const_cast<std::vector<boost::shared_ptr<Orbit>>&>(orb_list_).begin(),
-        const_cast<std::vector<boost::shared_ptr<Orbit>>&>(orb_list_).end(),
-        [](const boost::shared_ptr<Orbit>& a,
-           const boost::shared_ptr<Orbit>& b) {
-          return a->min_time() < b->min_time();
-        });
-    const_cast<bool&>(is_sorted_) = true;
-  }
+  std::ranges::sort(orb_list_, [](const boost::shared_ptr<Orbit>& a,
+                                  const boost::shared_ptr<Orbit>& b) {
+    return a->min_time() < b->min_time();
+  });
 }
 
 /// See base class for description
@@ -177,9 +171,6 @@ boost::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
   if(last_used_orbit_ && T >= last_used_orbit_->min_time() &&
      T < last_used_orbit_->max_time())
     return last_used_orbit_->orbit_data(T);
-
-  // Ensure list is sorted for binary search
-  ensure_sorted();
 
   // Binary search: find first orbit with min_time > T
   // NOLINTBEGIN(modernize-use-ranges): comparator mixes types
@@ -239,9 +230,6 @@ CombineOrbit::orbit_data(const GeoCal::TimeWithDerivative& T) const
   if(last_used_orbit_ && T >= last_used_orbit_->min_time() &&
      T < last_used_orbit_->max_time())
     return last_used_orbit_->orbit_data(T);
-
-  // Ensure list is sorted
-  ensure_sorted();
 
   // Binary search: find first orbit with min_time > T
   // NOLINTBEGIN(modernize-use-ranges): comparator mixes types

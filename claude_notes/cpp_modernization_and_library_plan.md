@@ -1926,8 +1926,23 @@ in short:
      operations, so a Blitz member still copies. `GenericObject`'s copy
      operations are `protected` and it has no moves (as in the skeleton).
      `[[nodiscard]]` on the `serialize_read*` functions. The wrapper
-     changes are docstrings only. Left: `const_cast` → `mutable` (188
-     uses, to review one by one).
+     changes are docstrings only.
+   * *`const_cast` review done 2026-11-12* (180 uses outside tests). About
+     120 pass `char*` to C APIs (VICAR RTL, SPICE, GDAL options) and stay.
+     The GDAL/OGR ones (`GetMetadataItem`, `Transform`, `GDALRasterBand`
+     getters) work around GDAL's non-const API; the OGR accessors are in
+     the SWIG interface, so they stay too. Others are C callbacks (GSL
+     `params`, `null_deleter` wrapping `this`) or Blitz views of const
+     data. Changed: `CombineOrbit` sorted its list lazily through a
+     `const_cast` on a non-`mutable` member; it now sorts in `add_orbit`
+     and on load (no more `is_sorted_`). `Rsm::image_coordinate_jac_parm`
+     cast a pointer that was already non-const. The finite difference
+     jacobians of `ImageGroundConnection` and `IgcCollection` keep their
+     `const_cast` (logically const: the parameters are put back), but
+     they, and `Rsm`'s, left the parameters changed if the calculation
+     threw; they now restore them (test in `image_ground_connection_test`).
+     Candidates for later: `GdalBase::data_set_` and `MemoryMapArray::data_`
+     are `mutable` without needing to be.
 10. **Thread safety written down** (F7.1): a "Thread safety:" line in the
    class comment, starting with the classes `ThreadPool` users touch (the
    Resampler work) and the shared Support classes. The skeleton's rule: a

@@ -205,11 +205,10 @@ BOOST_AUTO_TEST_CASE(fit_from_data_and_by_section)
   BOOST_CHECK_THROW(r3.fit_section(1, 5, *igc, *cconv, hmin, hmax), Exception);
 }
 
-// Suspected bug: fit_start(Data) doesn't set the line/sample range of the
-// low order polynomial (fit_data does), so fit_section(Data) uses an empty
-// range and fails (and with too few points GSL aborts the process, so
-// this can't be an expected failure). Disabled until fixed.
-BOOST_AUTO_TEST_CASE(fit_by_section_from_data, *boost::unit_test::disabled())
+// fit_start(Data) sets the line/sample range of the low order polynomial
+// (it used to be left unset, so fit_section(Data) got an empty range and
+// GSL aborted the process).
+BOOST_AUTO_TEST_CASE(fit_by_section_from_data)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;

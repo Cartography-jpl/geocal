@@ -657,3 +657,5 @@ replaced it long ago.
     the number of fractional *row* digits. A TRE with different row and
     column digit counts, from or for other software, was misread; GeoCal's
     default (the same count for both) was unaffected.
+  - `RsmMultiSection.fit_start` with data, followed by `fit_section` (the
+    parallel fit), aborted the process: the section ranges were empty.

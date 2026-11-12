@@ -90,8 +90,8 @@ void WorldView2CloudMask::calc(int Lstart, int Sstart) const
   // Need to be careful of edges, because when we average and then
   // magnify the image it can be smaller than the original image.
   data = CLEAR;
-  if(Lstart >= cloud_data->number_line() - 1 ||
-     Sstart >= cloud_data->number_sample() - 1)
+  if(Lstart >= cloud_data->number_line() ||
+     Sstart >= cloud_data->number_sample())
     return;
   Range r1(0, std::min(data.rows(), cloud_data->number_line() - Lstart) - 1);
   Range r2(0, std::min(data.cols(), cloud_data->number_sample() - Sstart) - 1);

@@ -123,6 +123,20 @@ BOOST_AUTO_TEST_CASE(odd_size)
     for(int j = 0; j < 9; ++j)
       BOOST_CHECK_EQUAL(m(i, j), (i < 6 && j < 8 ? WorldView2CloudMask::CLOUDY
                                                  : WorldView2CloudMask::CLEAR));
+  // Reads that start on the last line or sample of the averaged data (it
+  // used to return clear there)
+  blitz::Array<int, 2> r = m.read(5, 0, 2, 9);
+  blitz::Array<int, 2> r2 = m.read(0, 7, 7, 2);
+  for(int j = 0; j < 9; ++j) {
+    BOOST_CHECK_EQUAL(r(0, j), (j < 8 ? WorldView2CloudMask::CLOUDY
+                                      : WorldView2CloudMask::CLEAR));
+    BOOST_CHECK_EQUAL(r(1, j), WorldView2CloudMask::CLEAR);
+  }
+  for(int i = 0; i < 7; ++i) {
+    BOOST_CHECK_EQUAL(r2(i, 0), (i < 6 ? WorldView2CloudMask::CLOUDY
+                                       : WorldView2CloudMask::CLEAR));
+    BOOST_CHECK_EQUAL(r2(i, 1), WorldView2CloudMask::CLEAR);
+  }
 }
 
 BOOST_AUTO_TEST_CASE(min_cloud_size)

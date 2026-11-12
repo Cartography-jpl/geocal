@@ -737,3 +737,6 @@ replaced it long ago.
     had no color table (triage #40).
   - `LsmMatcher` with a negative window size throws a range error; it threw
     `bad_alloc` before the checks (triage #41).
+  - `WorldView2CloudMask`: a read starting on the last line or sample
+    covered by the averaged data returned clear instead of the cloud mask
+    (triage #42).

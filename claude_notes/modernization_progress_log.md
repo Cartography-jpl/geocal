@@ -1255,6 +1255,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * #39 failed match NaN (`ImageMatcher::FailedMatchGuard` in `image_matcher.h` and the 5 matchers)
   * #40 `ImagePointDisplay` calls `initialize` (`image_point_display.h`)
   * #41 `LsmMatcher` constructor (`lsm_matcher.cc`)
+  * #42 `WorldView2CloudMask::calc` edge (`worldview2_cloudmask.cc`)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

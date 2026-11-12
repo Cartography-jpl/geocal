@@ -183,4 +183,12 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 5 | Fixed (exact dates from `std::chrono`; also off by one at the leapsecond itself) | `360e9669` |
 | 7 | Not a bug: `SpotOrbit` keeps the attitudes in a `std::map` keyed by time, so the input order doesn't matter | — |
 | 8 | Fixed (`ArgusOrbit`, `QuickBirdTimeTable`, `QuickBirdEphemeris`/`Attitude`) | `f82af011` |
-| 9 | Not reproduced: no gradient on the parameters with a gradient on the time works in every segment type (`piecewise_linear/time_derivative_without_parameter_gradient` added) | next commit |
+| 9 | Not reproduced: no gradient on the parameters with a gradient on the time works in every segment type (`piecewise_linear/time_derivative_without_parameter_gradient` added) | `26bd3381` |
+| 6 | Fixed: `image_coordinate` used the full orbit, `ground_coordinate` the interpolated one; round trip now within 0.01 | `bf4233a0` |
+| new | Found with #6: the small angle branch of `interpolate_quaternion_rotation` (nearly equal quaternions) gave a non-unit quaternion in the `AutoDerivative` version (derivatives several percent off) and ignored Q2 in the `double` version | `f7cced39` |
+| 17 | Fixed: the `.i` declared the wrong return type | `2af298aa` |
+| 18 | Fixed: `ArgusCamera`, `QuickBirdCamera` masks sized; `QuaternionCamera` `fit_*` check the index (`MspiCamera` has its own parameters, so they throw there); archives (golden updated, old archives fill in the mask) | `946d41bf`, `c11d4e7a` |
+| 13, 14 | Fixed: the inverse undoes refraction then the `Vabb` model; `VelocityAberrationExact::velocity_aberration_reverse` implemented (it threw) | `d2845151` |
+| 16 | Fixed: `IgcRayCaster` has an optional intersection accuracy | `e3f72cc7` |
+| 10, 11 | Fixed: ground point derivatives by the chain rule; `max_frame_extend` filter; more than one solution accepted as in `time()` | `7fccf57a` |
+| 12 | Fixed by a new bug: `convert_position_and_velocity` gave the CI/CF rotation no time derivative (both directions), so every inertial orbit's attitude time derivative lacked the Earth's rotation | `2eef5795` |

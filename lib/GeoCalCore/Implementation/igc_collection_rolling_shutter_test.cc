@@ -55,12 +55,11 @@ BOOST_AUTO_TEST_CASE(image_ground_connection)
   ImageCoordinate ic(100, 200);
   boost::shared_ptr<GroundCoordinate> gc = igccol->ground_coordinate(3, ic);
   ImageCoordinate ic2 = igccol->image_coordinate(3, *gc);
-  // IgcRollingShutter interpolates the orbit between the ends of the time
-  // table for ground_coordinate, but image_coordinate uses the orbit
-  // directly for the look vector, so with a rotating Kepler orbit the round
-  // trip is only good to a fraction of a pixel (observed 0.08 sample).
-  BOOST_CHECK_SMALL(ic2.line - ic.line, 0.1);
-  BOOST_CHECK_SMALL(ic2.sample - ic.sample, 0.2);
+  // image_coordinate solves for the line to about 0.01 (it used to use the
+  // full orbit rather than the interpolated one ground_coordinate uses, so
+  // the round trip was 0.08 sample off).
+  BOOST_CHECK_SMALL(ic2.line - ic.line, 0.01);
+  BOOST_CHECK_SMALL(ic2.sample - ic.sample, 0.01);
   // Different images are at different times, so see different ground
   BOOST_CHECK(GeoCal::distance(*gc, *igccol->ground_coordinate(4, ic)) > 1e3);
 }

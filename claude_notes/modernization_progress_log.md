@@ -1224,6 +1224,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * Unix toolkit leapsecond dates (#5; only builds without SPICE)
   * Missing file `Exception` in `ArgusOrbit` and the QuickBird files (#8)
   * `interpolate_quaternion_rotation` small angle branch (both versions; found with #6)
+  * `IgcRollingShutter::image_coordinate` uses the interpolated orbit, like `ground_coordinate` (#6)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

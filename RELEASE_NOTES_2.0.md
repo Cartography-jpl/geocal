@@ -609,3 +609,8 @@ replaced it long ago.
     `OrbitOffsetCorrection` and `OrbitPiecewiseCorrection` attitude
     corrections between time points; the value version ignored the second
     quaternion.
+  - `IgcRollingShutter.image_coordinate` used the full orbit while
+    `ground_coordinate` uses an orbit interpolated over the image, so they
+    weren't inverses (0.08 sample off in the test); `image_coordinate` now
+    uses the interpolated orbit too. Results change by up to a fraction of a
+    pixel.

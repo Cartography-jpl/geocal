@@ -153,6 +153,10 @@ class LocationToFile(geocal_swig.generic_object.GenericObject):
     R-* tree (as of version 1.47). There is no compelling reason right now to change
     to using this, but if libsdx ever becomes an issue we can switch to boost.  
 
+    Thread safety: not thread safe, even through the const functions: the libsdbx
+    R-tree's queries aren't const and keep error state, so don't search from several
+    threads at once.  
+
     C++ includes: location_to_file.h
 
     """

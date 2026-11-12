@@ -7,6 +7,10 @@ namespace GeoCal {
   common behavior for having an independent position and attitude
   correction, derived classes need to supply the actual corrections 
   to use.
+
+  Thread safety: not thread safe, even through the const functions:
+  whether the uncorrected orbit uses CartesianFixed is found the first
+  time it's needed and kept in mutable members without a lock.
 *******************************************************************/
 class OrbitCorrection : public Orbit {
 public:

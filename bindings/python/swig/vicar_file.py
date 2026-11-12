@@ -176,6 +176,9 @@ class VicarFile(geocal_swig.generic_object.GenericObject):
     be available. If this isn't you can still build the GeoCal system but any
     attempt to read or write MapInfo metadata will trigger an exception.  
 
+    Thread safety: not thread safe: the VICAR RTL isn't, and the const functions
+    cache the size and MapInfo in mutable members without a lock.  
+
     C++ includes: vicar_file.h
 
     """

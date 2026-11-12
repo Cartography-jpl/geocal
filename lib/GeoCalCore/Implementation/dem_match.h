@@ -12,6 +12,10 @@ namespace GeoCal {
   this is used by the python class DemGenerate, and this is just the
   part that we want to have in C++. This may evolve over time, and
   change exactly what we do here.
+
+  Thread safety: not thread safe, even through the const functions: the
+  matching keeps its working values and statistics in mutable members
+  without a lock.
 *******************************************************************/
 
 class DemMatch : public Printable<DemMatch> {

@@ -15,6 +15,10 @@ namespace GeoCal {
   so pixels that aren't filled in but have at least one neighbor. We
   then fill in those pixels, and repeat the process iteratively. This
   is sometimes referred to as the "grass fire" algorithm.
+
+  Thread safety: not thread safe, even through the const functions:
+  frontier_pixel_find() keeps the list of pixels to fill in mutable
+  members without a lock.
 *******************************************************************/
 class IterativeMorphologicalDilation
   : public Printable<IterativeMorphologicalDilation> {

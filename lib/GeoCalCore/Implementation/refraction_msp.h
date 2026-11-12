@@ -7,6 +7,10 @@ namespace GeoCal {
 /****************************************************************/ /**
   This calculates refraction. The algorithm used here is the one the
   MSP library uses.
+
+  Thread safety: not thread safe, even through the const functions: the
+  calculation keeps its intermediate values in mutable members without a
+  lock.
 *******************************************************************/
 class RefractionMsp : public Refraction, public boost::noncopyable {
 public:

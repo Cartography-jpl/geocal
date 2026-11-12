@@ -18,6 +18,10 @@ namespace GeoCal {
 
   We currently hardcode this to maximum 3rd order in k, we could easily
   generalize this if that ends up being useful.
+
+  Thread safety: not thread safe, even through the const functions: the
+  maximum distortion radius is calculated the first time it's needed and
+  kept in mutable members without a lock.
 *******************************************************************/
 class CameraRadialDistortion : public QuaternionCamera {
 public:

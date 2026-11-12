@@ -66,6 +66,10 @@ namespace GeoCal {
   from the previous IPI calculation. We first look in a local time
   range around the previous time result. If no solution is found, we
   then look over the entire time range.
+
+  Thread safety: not thread safe, even through the const functions: the
+  time from the previous IPI calculation is kept in a mutable member
+  without a lock.
 *******************************************************************/
 
 class Ipi : public Printable<Ipi> {

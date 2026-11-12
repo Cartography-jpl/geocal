@@ -38,6 +38,9 @@ namespace GeoCal {
   We solve for the parameters giving the best fit against the
   template. 
 
+  Thread safety: not thread safe, even through the const functions:
+  match() uses mutable member arrays as scratch space without a lock.
+  Use one LsmMatcher per thread.
 *******************************************************************/
 
 class LsmMatcher : public ImageMatcher {

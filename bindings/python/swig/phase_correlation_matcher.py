@@ -159,6 +159,10 @@ class PhaseCorrelationMatcher(geocal_swig.image_matcher.ImageMatcher):
        image alignment method," Proc. IEEE 1975 International Conference on
     Cybernetics and Society, September, 1975, pp. 163-165.  
 
+    Thread safety: not thread safe, even through the const functions: match() keeps
+    a scratch value in a mutable member without a lock. Use one
+    PhaseCorrelationMatcher per thread.  
+
     C++ includes: phase_correlation_matcher.h
 
     """

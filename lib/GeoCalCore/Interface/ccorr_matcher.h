@@ -5,6 +5,10 @@ namespace GeoCal {
 /****************************************************************/ /**
   This class performs image matching. It does a normalized cross
   correlation match.
+
+  Thread safety: not thread safe, even through the const functions:
+  match() uses mutable member arrays as scratch space without a lock.
+  Use one CcorrMatcher per thread.
 *******************************************************************/
 
 class CcorrMatcher : public ImageMatcher {

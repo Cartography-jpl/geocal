@@ -7,6 +7,10 @@
 namespace GeoCal {
 /****************************************************************/ /**
   This is an IgcCollection for AirMspi.
+
+  Thread safety: not thread safe, even through the const functions: the
+  ImageGroundConnection for an image is created the first time it's
+  asked for and cached in a mutable member without a lock.
 *******************************************************************/
 
 class AirMspiIgcCollection : public virtual IgcCollection,

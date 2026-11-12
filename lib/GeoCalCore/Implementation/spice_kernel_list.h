@@ -18,6 +18,9 @@ namespace GeoCal {
   isn't found on the system, we attempt to download from the the
   ISIS data server (see
   https://github.com/USGS-Astrogeology/ISIS3#isis-spice-web-service).
+
+  Thread safety: not thread safe: SPICE isn't (see SpiceHelper), and the
+  const load() sets a mutable flag without a lock.
 *******************************************************************/
 
 class SpiceKernelList : public Printable<SpiceKernelList> {

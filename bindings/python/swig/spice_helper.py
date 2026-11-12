@@ -152,6 +152,14 @@ class SpiceHelper(object):
     $SPICEDATA/geocal.ker. This file in turn loads a number of other kernels, you
     can edit this file to change which kernels are used.  
 
+    Thread safety: not thread safe. CSPICE isn't, and this class has no lock, so
+    nothing that calls it should run in several threads at once. That includes
+    Time's SCLK and SPICE toolkit conversions, CartesianInertial to CartesianFixed
+    conversions with the SPICE toolkit, SpiceKernelList, SpiceOrbit,
+    SpiceKeplerOrbit, SpicePlanetOrbit, TleOrbit, SpiceDem, and the first use of
+    each planet's constants (SpicePlanetConstant, used by Planetocentric and the
+    other planet coordinates).  
+
     C++ includes: spice_helper.h
 
     """

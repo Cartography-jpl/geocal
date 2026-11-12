@@ -280,6 +280,10 @@ private:
   AutoDerivative if orbit_data is called with a TimeWithDerivative,
   but doesn't if it isn't. This means the AutoDerivative can be
   available, but if not needed we save time by not calculating these. 
+
+  Thread safety: not thread safe, even through the const functions: the
+  rotation between CartesianInertial and CartesianFixed is calculated
+  the first time it's needed and kept in mutable members without a lock.
 *******************************************************************/
 
 class QuaternionOrbitData : public OrbitData {

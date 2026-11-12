@@ -9,6 +9,10 @@ namespace GeoCal {
 
    You can get TLE for a particular satellite and time from 
    https://www.space-track.org.
+
+  Thread safety: not thread safe: this calls SPICE, which isn't (see
+  SpiceHelper), and the const functions read the elements the first time
+  they're needed and keep them in mutable members without a lock.
 *******************************************************************/
 class TleOrbit : public Orbit {
 public:

@@ -148,6 +148,10 @@ class CcorrMatcher(geocal_swig.image_matcher.ImageMatcher):
 
     It does a normalized cross correlation match.  
 
+    Thread safety: not thread safe, even through the const functions: match() uses
+    mutable member arrays as scratch space without a lock. Use one CcorrMatcher per
+    thread.  
+
     C++ includes: ccorr_matcher.h
 
     """

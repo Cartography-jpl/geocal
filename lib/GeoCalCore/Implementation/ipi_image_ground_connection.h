@@ -8,6 +8,10 @@ namespace GeoCal {
 /****************************************************************/ /**
   This is a ImageGroundConnection where the connection is made by a
   Ipi.
+
+  Thread safety: not thread safe, even through the const functions: look
+  vectors are cached in a mutable member without a lock, and Ipi isn't
+  thread safe either.
 *******************************************************************/
 
 class IpiImageGroundConnection : public virtual ImageGroundConnection,

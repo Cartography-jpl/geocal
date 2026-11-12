@@ -528,6 +528,8 @@ class IbisFile(geocal_swig.generic_object.GenericObject):
     routine zvunit is used by both. We arbitrarily have VicarFile handle this, and
     IbisFile accesses VicarFile when it needs to do this.  
 
+    Thread safety: not thread safe: the VICAR RTL isn't.  
+
     C++ includes: ibis_file.h
 
     """

@@ -17,6 +17,10 @@ namespace GeoCal {
   Note that we don't have access to a direct measurement of the 
   velocity. Rather than trying to do some clever estimate of the
   velocity, we just set it to 0. 
+
+  Thread safety: not thread safe, even through the const functions: the
+  image is opened the first time it's needed and kept in a mutable
+  member without a lock.
 *******************************************************************/
 
 class ArgusOrbitData : public AircraftOrbitData {

@@ -43,6 +43,10 @@ private:
   developing all the mechanism for reading/writing HDF files. May
   want to revisit this if we actually do develop that, since there 
   is no reason other than convenience to use GDAL here.
+
+  Thread safety: not thread safe, even through the const functions:
+  orbit_data() reads tiles of the orbit file into a mutable cache
+  without a lock.
 *******************************************************************/
 
 class AirMspiOrbit : public Orbit, public Observer<MspiGimbal> {

@@ -8,6 +8,10 @@ namespace GeoCal {
 /****************************************************************/ /**
   The functionality that is common between IgcMapProjected and
   IgcMapProjectedMultiBand
+
+  Thread safety: not thread safe, even through the const functions: the
+  image coordinates are interpolated into mutable member arrays without
+  a lock (and IgcMapProjected is a CalcRaster, which caches tiles).
 *******************************************************************/
 
 class IgcMapProjectedBase : public Printable<IgcMapProjectedBase> {

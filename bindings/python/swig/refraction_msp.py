@@ -146,6 +146,9 @@ class RefractionMsp(geocal_swig.refraction.Refraction):
 
     The algorithm used here is the one the MSP library uses.  
 
+    Thread safety: not thread safe, even through the const functions: the
+    calculation keeps its intermediate values in mutable members without a lock.  
+
     C++ includes: refraction_msp.h
 
     """

@@ -176,6 +176,10 @@ class MspiGimbal(geocal_swig.with_parameter.WithParameter, ObservableMspiGimbal)
 
     This handles the AirMSPI gimbal calculations.  
 
+    Thread safety: not thread safe, even through the const functions: the gimbal
+    rotation is calculated the first time it's needed and kept in mutable members
+    without a lock.  
+
     C++ includes: mspi_gimbal.h
 
     """

@@ -147,6 +147,9 @@ class IpiImageGroundConnection(geocal_swig.image_ground_connection.ImageGroundCo
 
     This is a ImageGroundConnection where the connection is made by a Ipi.  
 
+    Thread safety: not thread safe, even through the const functions: look vectors
+    are cached in a mutable member without a lock, and Ipi isn't thread safe either.  
+
     C++ includes: ipi_image_ground_connection.h
 
     """

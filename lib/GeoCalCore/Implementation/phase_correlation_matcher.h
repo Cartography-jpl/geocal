@@ -18,6 +18,10 @@ namespace GeoCal {
      image alignment method," Proc.  IEEE 1975 International 
      Conference on Cybernetics and Society, September, 1975, 
      pp. 163-165.
+
+  Thread safety: not thread safe, even through the const functions:
+  match() keeps a scratch value in a mutable member without a lock. Use
+  one PhaseCorrelationMatcher per thread.
 *******************************************************************/
 
 class PhaseCorrelationMatcher : public ImageMatcher, public boost::noncopyable {

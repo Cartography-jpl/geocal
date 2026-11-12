@@ -156,6 +156,9 @@ class SpiceKernelList(geocal_swig.generic_object.GenericObject):
     the ISIS data server (see https://github.com/USGS-Astrogeology/ISIS3#isis-spice-
     web-service).  
 
+    Thread safety: not thread safe: SPICE isn't (see SpiceHelper), and the const
+    load() sets a mutable flag without a lock.  
+
     C++ includes: spice_kernel_list.h
 
     """

@@ -6,6 +6,11 @@ namespace GeoCal {
 /****************************************************************/ /**
   This is a IgcCollection that is a collection of
   OrbitDataImageGroundConnection. These all share the same Orbit and Camera.
+
+  Thread safety: not thread safe, even through the const functions:
+  image_ground_connection() creates the ImageGroundConnection for an
+  image the first time it's asked for and caches it in a mutable member
+  without a lock.
 *******************************************************************/
 
 class IgcCollectionOrbitData : public virtual IgcCollection,

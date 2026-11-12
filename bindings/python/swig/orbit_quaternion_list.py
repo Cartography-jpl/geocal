@@ -176,6 +176,11 @@ class OrbitQuaternionList(geocal_swig.orbit.Orbit):
     of how *it* behaves, even if this isn’t the same gradient you would have gotten
     from the underlying Orbit.  
 
+    Thread safety: not thread safe, even through the const functions: orbit_data()
+    fills in the stored points it interpolates between when they are first used
+    (OrbitListCache), and those QuaternionOrbitData cache their own values in
+    mutable members, all without a lock.  
+
     C++ includes: orbit_quaternion_list.h
 
     """

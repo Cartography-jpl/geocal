@@ -56,7 +56,14 @@ public:
   $SPICEDATA/geocal.ker. This file in turn loads a number of other
   kernels, you can edit this file to change which kernels are used.
 
-
+  Thread safety: not thread safe. CSPICE isn't, and this class has no
+  lock, so nothing that calls it should run in several threads at once.
+  That includes Time's SCLK and SPICE toolkit conversions,
+  CartesianInertial to CartesianFixed conversions with the SPICE
+  toolkit, SpiceKernelList, SpiceOrbit, SpiceKeplerOrbit,
+  SpicePlanetOrbit, TleOrbit, SpiceDem, and the first use of each
+  planet's constants (SpicePlanetConstant, used by Planetocentric and
+  the other planet coordinates).
 *******************************************************************/
 class SpiceHelper {
 public:
@@ -168,7 +175,10 @@ public:
   described as triaxial we average the 2 equatorial radius. We don't
   curently support triaxial models. We could extend the code for this if 
   needed.
-  
+
+  Thread safety: not thread safe, even through the const functions: the
+  constants are read from SPICE the first time they're needed (see
+  SpiceHelper) and kept in mutable members without a lock.
 *******************************************************************/
 
 class SpicePlanetConstant {

@@ -190,6 +190,9 @@ class AirMspiOrbit(geocal_swig.orbit.Orbit):
     for reading/writing HDF files. May want to revisit this if we actually do
     develop that, since there is no reason other than convenience to use GDAL here.  
 
+    Thread safety: not thread safe, even through the const functions: orbit_data()
+    reads tiles of the orbit file into a mutable cache without a lock.  
+
     C++ includes: air_mspi_orbit.h
 
     """

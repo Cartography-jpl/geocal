@@ -149,6 +149,10 @@ class AirMspiIgcCollection(geocal_swig.igc_collection.IgcCollection):
 
     This is an IgcCollection for AirMspi.  
 
+    Thread safety: not thread safe, even through the const functions: the
+    ImageGroundConnection for an image is created the first time it's asked for and
+    cached in a mutable member without a lock.  
+
     C++ includes: air_mspi_igc_collection.h
 
     """

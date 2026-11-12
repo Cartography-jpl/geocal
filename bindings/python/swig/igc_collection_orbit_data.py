@@ -149,6 +149,10 @@ class IgcCollectionOrbitData(geocal_swig.igc_collection.IgcCollection):
 
     These all share the same Orbit and Camera.  
 
+    Thread safety: not thread safe, even through the const functions:
+    image_ground_connection() creates the ImageGroundConnection for an image the
+    first time it's asked for and caches it in a mutable member without a lock.  
+
     C++ includes: igc_collection_orbit_data.h
 
     """

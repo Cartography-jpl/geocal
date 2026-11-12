@@ -1242,6 +1242,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * `root()` zero width bracket at the root (#26)
   * RSM parameter/covariance `print` null converter (#27)
   * #28 `ImageMaskImage::area_any_masked` edge check (`image_mask_image.cc`)
+  * #29, #30 `PyramidImageMatcher::match_mask` level loop (`pyramid_image_matcher.cc`, behavior change)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

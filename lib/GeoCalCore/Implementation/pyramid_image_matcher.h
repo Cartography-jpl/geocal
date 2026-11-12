@@ -9,8 +9,8 @@ namespace GeoCal {
 
   If that is successful, we then take the result of the previous 
   match as the initial guess, then match on the finer grid by a factor
-p  of 2 (e.g., 4). If successful, we then proceed to the next level,
-  ending at the full resolution image.
+  of 2 (e.g., 4). If successful, we then proceed to the next level,
+  ending at the full resolution image (level 0, not averaged).
 
   If we match any level, then we call the match successful. However,
   the Line and Sample sigmas will get scaled the same way - so data
@@ -24,7 +24,9 @@ public:
   /// Constructor. The start level is how coarse to do the initial
   /// matching. By default we accept any level of matching (just with a
   /// larger error), but you can optionally specify that we only accept
-  /// a point if we can match at the finest resolution
+  /// a point if we can match at the finest resolution. Coarser
+  /// levels are then only used for the initial guess of the next
+  /// level.
   //-----------------------------------------------------------------------
   PyramidImageMatcher(const boost::shared_ptr<ImageMatcher>& Im,
                       int start_level,

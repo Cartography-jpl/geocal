@@ -29,33 +29,41 @@ void PyramidImageMatcher::match_mask(
 {
   Success = false;
   ImageCoordinate guess = New_guess;
-  for(int lv = start_level_; lv > 0; --lv) {
+  // Level 0 is the full resolution image.
+  for(int lv = start_level_; lv >= 0; --lv) {
     int fac = 1 << lv;
-    RasterAveraged refavg(const_pointer(Ref), fac, fac);
-    RasterAveraged newavg(const_pointer(New), fac, fac);
-    ImageMaskAveraged refmaskavg(const_pointer(Ref_mask), fac, fac);
-    ImageMaskAveraged newmaskavg(const_pointer(New_mask), fac, fac);
     ImageCoordinate ref_loc_avg(Ref_loc.line / fac, Ref_loc.sample / fac);
     ImageCoordinate new_guess_avg(guess.line / fac, guess.sample / fac);
     ImageCoordinate res_avg;
     double lsigma, ssigma;
     bool suc;
-    int diag;
-    match_->match_mask(refavg, refmaskavg, newavg, newmaskavg, ref_loc_avg,
-                       new_guess_avg, res_avg, lsigma, ssigma, suc, &diag);
-    if(suc && (lv == 1 || !only_accept_finest_resolution_)) {
-      New_res.line = res_avg.line * fac;
-      New_res.sample = res_avg.sample * fac;
-      guess = New_res;
+    int diag = 0;
+    if(lv == 0)
+      match_->match_mask(Ref, Ref_mask, New, New_mask, ref_loc_avg,
+                         new_guess_avg, res_avg, lsigma, ssigma, suc, &diag);
+    else {
+      RasterAveraged refavg(const_pointer(Ref), fac, fac);
+      RasterAveraged newavg(const_pointer(New), fac, fac);
+      ImageMaskAveraged refmaskavg(const_pointer(Ref_mask), fac, fac);
+      ImageMaskAveraged newmaskavg(const_pointer(New_mask), fac, fac);
+      match_->match_mask(refavg, refmaskavg, newavg, newmaskavg, ref_loc_avg,
+                         new_guess_avg, res_avg, lsigma, ssigma, suc, &diag);
+    }
+    if(!suc) {
+      // Keep the result of a coarser level, if we accept it.
+      if(!Success && Diagnostic)
+        *Diagnostic = diag;
+      return;
+    }
+    guess.line = res_avg.line * fac;
+    guess.sample = res_avg.sample * fac;
+    if(lv == 0 || !only_accept_finest_resolution_) {
+      New_res = guess;
       Line_sigma = lsigma * fac;
       Sample_sigma = ssigma * fac;
       Success = true;
       if(Diagnostic)
         *Diagnostic = diag;
-    } else {
-      if(!Success && Diagnostic)
-        *Diagnostic = diag;
-      return;
     }
   }
 }

@@ -675,3 +675,9 @@ replaced it long ago.
   - `ImageMaskImage::area_any_masked` treated an area ending exactly at the
     last line or sample as outside the image (masked, or an exception with
     `OUTSIDE_ERROR`) (triage #28).
+  - `PyramidImageMatcher` now ends with a match at the full resolution image
+    (level 0); before, it stopped at the image averaged by 2. Results are
+    more accurate and sigmas are smaller (behavior change). With
+    `only_accept_finest_resolution`, a match at a coarse level now goes on
+    to the finer levels; before, it returned a failure straight away
+    whenever the start level was above 1 (triage #29, #30).

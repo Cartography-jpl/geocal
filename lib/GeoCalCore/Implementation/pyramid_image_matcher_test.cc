@@ -53,9 +53,6 @@ BOOST_AUTO_TEST_CASE(recovers_shift)
   ImageCoordinate guess(expect.line + 3, expect.sample - 2);
   for(int level : {1, 2}) {
     for(bool finest : {false, true}) {
-      // (level 2 with finest is the bug case, see below)
-      if(level == 2 && finest)
-        continue;
       PyramidImageMatcher m(base, level, finest);
       BOOST_CHECK_EQUAL(m.start_level(), level);
       BOOST_CHECK_EQUAL(m.only_accept_finest_resolution(), finest);
@@ -64,24 +61,20 @@ BOOST_AUTO_TEST_CASE(recovers_shift)
       bool success;
       m.match(ref, nw, ref_loc, guess, res, lsig, ssig, success);
       BOOST_CHECK(success);
-      // Final level is averaged by a factor of 2, so we get to a pixel or so
-      BOOST_CHECK_SMALL(res.line - expect.line, 1.5);
-      BOOST_CHECK_SMALL(res.sample - expect.sample, 1.5);
-      // Sigmas are scaled up by the averaging factor, so they are at least
-      // that of a single level match at the finest averaging (factor 2)
+      // Final level is the full resolution image
+      BOOST_CHECK_SMALL(res.line - expect.line, 0.1);
+      BOOST_CHECK_SMALL(res.sample - expect.sample, 0.1);
       BOOST_CHECK(lsig > 0);
       BOOST_CHECK(ssig > 0);
-      BOOST_CHECK(lsig < 5);
-      BOOST_CHECK(ssig < 5);
+      BOOST_CHECK(lsig < 1);
+      BOOST_CHECK(ssig < 1);
     }
   }
 }
 
-// Expected failure: with only_accept_finest_resolution a successful match at
-// a coarser level makes match_mask return (with Success false) right away,
-// rather than going on to the finer levels as the class description says.
-BOOST_AUTO_TEST_CASE(only_finest_with_coarse_start,
-                     *boost::unit_test::expected_failures(1))
+// With only_accept_finest_resolution a successful match at a coarser level
+// goes on to the finer levels (it used to return with Success false).
+BOOST_AUTO_TEST_CASE(only_finest_with_coarse_start)
 {
   boost::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
   PyramidImageMatcher m(base, 2, true);
@@ -90,13 +83,15 @@ BOOST_AUTO_TEST_CASE(only_finest_with_coarse_start,
   bool success;
   m.match(ref, nw, ImageCoordinate(128, 128), expect, res, lsig, ssig, success);
   BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(res.line - expect.line, 0.1);
+  BOOST_CHECK_SMALL(res.sample - expect.sample, 0.1);
 }
 
 BOOST_AUTO_TEST_CASE(sigma_scaling)
 {
   // The sigmas get scaled by the averaging factor of the level at which we
   // matched. Coarser start levels don't change this, since the last level
-  // always determines the result.
+  // (the full resolution image, factor 1) always determines the result.
   boost::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
   PyramidImageMatcher m(base, 1);
   ImageCoordinate res, expect(128 + shift_line, 128 + shift_sample);
@@ -104,14 +99,13 @@ BOOST_AUTO_TEST_CASE(sigma_scaling)
   bool success;
   m.match(ref, nw, ImageCoordinate(128, 128), expect, res, lsig, ssig, success);
   BOOST_CHECK(success);
-  // Compare against matching directly on averaged data: sigma is the
-  // precision goal of the lsm matcher times the factor of 2.
+  // Sigma is the precision goal of the lsm matcher (factor 1).
   boost::shared_ptr<CcorrLsmMatcher> cm =
       boost::dynamic_pointer_cast<CcorrLsmMatcher>(base);
   boost::shared_ptr<LsmMatcher> lm =
       boost::dynamic_pointer_cast<LsmMatcher>(cm->lsm_matcher_ptr());
-  BOOST_CHECK_CLOSE(lsig, 2 * lm->precision_goal(), 1e-4);
-  BOOST_CHECK_CLOSE(ssig, 2 * lm->precision_goal(), 1e-4);
+  BOOST_CHECK_CLOSE(lsig, lm->precision_goal(), 1e-4);
+  BOOST_CHECK_CLOSE(ssig, lm->precision_goal(), 1e-4);
 }
 
 BOOST_AUTO_TEST_CASE(no_match)

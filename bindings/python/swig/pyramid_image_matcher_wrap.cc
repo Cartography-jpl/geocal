@@ -7078,7 +7078,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"The start level is how coarse to do the initial matching. By default we accept\n"
 		"any level of matching (just with a larger error), but you can optionally specify\n"
-		"that we only accept a point if we can match at the finest resolution  \n"
+		"that we only accept a point if we can match at the finest resolution. Coarser\n"
+		"levels are then only used for the initial guess of the next level.  \n"
 		"\n"
 		""},
 	 { "PyramidImageMatcher__v_start_level", _wrap_PyramidImageMatcher__v_start_level, METH_O, "\n"
@@ -7140,7 +7141,8 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"The start level is how coarse to do the initial matching. By default we accept\n"
 		"any level of matching (just with a larger error), but you can optionally specify\n"
-		"that we only accept a point if we can match at the finest resolution  \n"
+		"that we only accept a point if we can match at the finest resolution. Coarser\n"
+		"levels are then only used for the initial guess of the next level.  \n"
 		"\n"
 		""},
 	 { "PyramidImageMatcher__v_start_level", _wrap_PyramidImageMatcher__v_start_level, METH_O, "\n"

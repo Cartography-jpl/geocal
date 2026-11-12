@@ -590,3 +590,6 @@ replaced it long ago.
     `TimeWithDerivative` and LINEAR interpolation gave the wrong attitude
     when the quaternion sign flips between two points (the orbit DES
     classes).
+  - `OrbitQuaternionList.position_cf` used the first point's velocity at
+    both ends of the interpolation, so it disagreed with
+    `orbit_data(T).position_cf` (by 273 m in the test).

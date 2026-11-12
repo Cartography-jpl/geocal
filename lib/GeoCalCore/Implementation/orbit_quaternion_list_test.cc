@@ -310,11 +310,10 @@ BOOST_AUTO_TEST_CASE(interpolation_at_points_and_range)
   BOOST_CHECK_THROW(orb->orbit_data(Time::time_pgs(103.0)), Exception);
 }
 
-// The position_cf override only uses the velocity at the first point of the
-// interval, for both end points of the interpolation. This is inconsistent with
-// orbit_data(T)->position_cf().
-BOOST_AUTO_TEST_CASE(position_cf_consistent_with_orbit_data,
-                     *boost::unit_test::expected_failures(1))
+// The position_cf override must agree with orbit_data(T)->position_cf(). It
+// used to use the velocity at the first point of the interval for both end
+// points of the interpolation.
+BOOST_AUTO_TEST_CASE(position_cf_consistent_with_orbit_data)
 {
   // Need the two points to have different velocities, otherwise this isn't
   // sensitive to the problem.

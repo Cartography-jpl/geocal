@@ -1219,6 +1219,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 * Bug triage fixes (`bug_triage_2026-11.md`):
   * `PosCsephb::pos_vel(TimeWithDerivative)` past-the-end read; `AttCsattb::att_q(TimeWithDerivative)` LINEAR
     sign flip (#1, #2)
+  * `OrbitQuaternionList::position_cf` end velocity (#3)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

@@ -103,7 +103,7 @@ boost::shared_ptr<CartesianFixed> OrbitQuaternionList::position_cf(Time T) const
   pos2[0] = q2->position_cf()->position[0];
   pos2[1] = q2->position_cf()->position[1];
   pos2[2] = q2->position_cf()->position[2];
-  Orbit::interpolate(pos1, q1->velocity_cf(), pos2, q1->velocity_cf(), toffset,
+  Orbit::interpolate(pos1, q1->velocity_cf(), pos2, q2->velocity_cf(), toffset,
                      tspace, pos_cf, vel_cf);
   return q1->position_cf()->create(pos_cf);
 }

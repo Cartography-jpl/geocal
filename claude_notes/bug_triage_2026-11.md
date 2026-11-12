@@ -199,3 +199,21 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 25 | Accepted as documented: unsupported APTYP G / APBASE Y throw (they misread the TRE; the correction was silently zero) | `3cfa4d46` |
 | 26 | Fixed in `root()`: a zero width bracket at the root | `44cb6fa8` |
 | 27 | Fixed: `print` with no converter | `b3d55d6b` |
+| 28 | Fixed: an area ending at the image edge is inside | `bff18955` |
+| 29, 30 | Fixed: the pyramid ends at full resolution (level 0); with finest only, a coarse success goes on | `b92a614b` |
+| 31 | Fixed: RPC offsets (`RasterAveraged` centered, `RasterSubSample` k n); also `RasterSubSample`'s `MapInfo` (same problem) | `d8ce3b39` |
+| 32 | Fixed: centered, n m pixels, shares `Resampler`'s interpolation. The row was wrong about `MapInfo`: it was corner aligned like the data (only the RPC and igc were centered), so it moved too. `PanSharpen` alignment checked: the smoothed pan and magnified multispectral correlation now peaks within half a pixel of zero offset (was about 1.5 pixels off at factor 4). `pan_sharpen` RPC expected results regenerated | `b45bfdf6`, `48013329` |
+| 33 | Fixed: read from a copy; a direction smaller than the window stays truncated (read out of bounds) | `84667e00` |
+| 34 | Misdiagnosed: serialization was fine. `GeometricTiePoints::add_point` didn't notify when appending (only replacing). Fixed; `picmtch5` refits itself, so it stops observing (results unchanged: every automatic refit it had was followed by its own refit) | `ca7e8c53` |
+| 35 | Fixed: throw for fewer than 3 points; identity until 3 | `ca7e8c53` |
+| 36 | Fixed: block reads flush first; block writes flush and drop overlapping cached tiles (they were stale, and a later flush could overwrite the block) | `1b4b949f` |
+| 37 | Fixed: shortest exact string, GDAL and VICAR (VICAR had the same `%.4f`) | `5b8d4f76` |
+| 38 | Fixed: Nrow x (Ncol/2+1); the old test value at (10, 5) came from the wrong layout | `a96e583e` |
+| 39 | Fixed: NaN location and sigmas on failure (`ImageCoordinate` was already zero initialized since Phase 1; the sigmas were not) | `b724013e` |
+| 40 | Fixed: the constructors that create a file call `initialize` | `ae98bc00` |
+| 41 | Fixed | `ca0145a2` |
+| 42 | Confirmed and fixed: off by one | `3c43ec90` |
+| 43 | Fixed: the distortion table is in reference image space. The row was wrong that polyfit worked: its test only checked for a nonzero image, and it gave the same wrong output | `667ef984` |
+
+Rifle checks from this group: `tie_point_collect_picmtch_test.py` (2 tests use `warp_image` and `picmtch5`; they need
+rifle data), and the `picmtch5` bintests (frenchpeas's known `installcheck` issue; they pass with `pytest`).

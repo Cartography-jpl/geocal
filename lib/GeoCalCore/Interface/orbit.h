@@ -340,6 +340,9 @@ public:
   ScLookVector
   sc_look_vector(const CartesianFixedLookVector& Cf,
                  bool Include_velocity_aberration = true) const override;
+  boost::shared_ptr<CartesianFixed>
+  uncorrected_point(const CartesianFixed& Gc,
+                    const boost::shared_ptr<Refraction>& Ref) const;
   ScLookVectorWithDerivative
   sc_look_vector(const CartesianFixedLookVectorWithDerivative& Cf,
                  bool Include_velocity_aberration = true) const override;

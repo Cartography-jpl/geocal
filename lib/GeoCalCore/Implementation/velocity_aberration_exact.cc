@@ -66,8 +66,10 @@ CartesianFixedLookVector VelocityAberrationExact::aberration_calc(
   v_hat[1] = vel_a[1] / v;
   v_hat[2] = vel_a[2] / v;
   double theta = acos(dotb(p_hat, v_hat));
-  double theta_prime = acos((cos(theta) - v / Constant::speed_of_light) /
-                            (1 - v / Constant::speed_of_light * cos(theta)));
+  // cos(theta') = (cos(theta) - beta) / (1 - beta cos(theta)). The reverse
+  // is the same with -beta.
+  double beta = (Forward_calc ? 1 : -1) * v / Constant::speed_of_light;
+  double theta_prime = acos((cos(theta) - beta) / (1 - beta * cos(theta)));
   cross2(p_hat, v_hat, k_hat);
   double stheta = sin(theta);
   k_hat[0] /= stheta;
@@ -79,9 +81,6 @@ CartesianFixedLookVector VelocityAberrationExact::aberration_calc(
   p_hat_prime[0] = v_hat[0] * ctheta_prime + i_hat[0] * stheta_prime;
   p_hat_prime[1] = v_hat[1] * ctheta_prime + i_hat[1] * stheta_prime;
   p_hat_prime[2] = v_hat[2] * ctheta_prime + i_hat[2] * stheta_prime;
-  if(Forward_calc)
-    return CartesianFixedLookVector(p_hat_prime[0], p_hat_prime[1],
-                                    p_hat_prime[2]);
-  else
-    throw Exception("Not implemented yet");
+  return CartesianFixedLookVector(p_hat_prime[0], p_hat_prime[1],
+                                  p_hat_prime[2]);
 }

@@ -622,3 +622,12 @@ replaced it long ago.
     the `QuaternionCamera` parameters. On `MspiCamera`, which has its own
     parameters (yaw, pitch, roll), the `QuaternionCamera` `fit_*` flags now
     raise an exception.
+  - With a velocity aberration model (`NoVelocityAberration`,
+    `VelocityAberrationExact`), `image_coordinate` of
+    `OrbitDataImageGroundConnection` and the other classes using
+    `OrbitData.frame_coordinate` ignored the model and applied the default
+    first order correction, so it wasn't the inverse of `ground_coordinate`
+    (1.5 samples off with `NoVelocityAberration`).
+    `VelocityAberrationExact.velocity_aberration_reverse` is implemented (it
+    raised). With refraction, `sc_look_vector` and its derivative version
+    now return the same vector.

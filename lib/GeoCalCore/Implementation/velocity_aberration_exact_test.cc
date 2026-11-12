@@ -43,22 +43,49 @@ BOOST_AUTO_TEST_CASE(velocity_aberration_exact)
   BOOST_CHECK(corrected_distance < 1e-3);
 }
 
-BOOST_AUTO_TEST_CASE(reverse_not_implemented)
+// velocity_aberration_reverse undoes velocity_aberration_apply (it used to
+// throw "Not implemented yet").
+BOOST_AUTO_TEST_CASE(reverse)
 {
   VelocityAberrationExact va;
   Geodetic sc(0, 0, 500e3);
   Geodetic gc(0, 1, 0);
   boost::array<double, 3> vel = {{0, 7000, 0}};
-  BOOST_CHECK_THROW(va.velocity_aberration_reverse(sc, gc, vel), Exception);
-  // Forward calc is fine, and with zero velocity it is just the straight
-  // look vector from spacecraft to ground
-  boost::array<double, 3> zero = {{0, 0, 0}};
-  CartesianFixedLookVector lv = va.velocity_aberration_apply(sc, gc, zero);
   Ecr e_sc(sc), e_gc(gc);
   double d = distance(sc, gc);
+  // The apparent point, at the same distance along the aberrated direction
+  CartesianFixedLookVector lv = va.velocity_aberration_apply(sc, gc, vel);
+  boost::array<double, 3> dir = lv.direction();
+  Ecr apparent(e_sc.position[0] + d * dir[0], e_sc.position[1] + d * dir[1],
+               e_sc.position[2] + d * dir[2]);
+  // The aberration moves the point, by about 25 m here
+  BOOST_CHECK(distance(apparent, e_gc) > 10);
+  boost::array<double, 3> back =
+      va.velocity_aberration_reverse(sc, apparent, vel).direction();
+  for(std::size_t i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(back[i] - (e_gc.position[i] - e_sc.position[i]) / d,
+                      1e-9);
+  // With zero velocity it is just the straight look vector from spacecraft
+  // to ground
+  boost::array<double, 3> zero = {{0, 0, 0}};
+  lv = va.velocity_aberration_apply(sc, gc, zero);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(
         lv.look_vector[i] - (e_gc.position[i] - e_sc.position[i]) / d, 1e-6);
+}
+
+// With VelocityAberrationExact, image_coordinate inverts ground_coordinate
+BOOST_AUTO_TEST_CASE(igc_round_trip)
+{
+  if(!have_serialize_supported())
+    return;
+  auto igc = serialize_read<OrbitDataImageGroundConnection>(
+      test_data_dir() + "steep_igc_gfm.xml");
+  igc->velocity_aberration(boost::make_shared<VelocityAberrationExact>());
+  ImageCoordinate ic(100, 50);
+  ImageCoordinate ic2 = igc->image_coordinate(*igc->ground_coordinate(ic));
+  BOOST_CHECK_SMALL(ic2.line - ic.line, 1e-3);
+  BOOST_CHECK_SMALL(ic2.sample - ic.sample, 1e-3);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

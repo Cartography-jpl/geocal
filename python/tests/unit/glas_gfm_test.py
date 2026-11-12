@@ -1229,15 +1229,11 @@ def test_gfm_camera_from_look_vector():
             assert np.allclose(v / np.linalg.norm(v), e, atol=1e-6)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="OrbitDataImageGroundConnection with NoVelocityAberration: "
-    "image_coordinate(ground_coordinate(ic)) is off by 1.5 samples",
-)
 def test_orbit_data_igc_no_velocity_aberration_round_trip(igc_gfm):
     """The ground_coordinate/image_coordinate pair should be inverses
-    whatever the velocity aberration model is. With the default (first order)
-    and VelocityAberrationExact it is, with NoVelocityAberration it is not."""
+    whatever the velocity aberration model is. With NoVelocityAberration it
+    used to be 1.5 samples off: image_coordinate ignored the model and
+    applied the default first order correction."""
     from geocal import OrbitDataImageGroundConnection
 
     g = OrbitDataImageGroundConnection(

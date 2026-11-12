@@ -735,3 +735,5 @@ replaced it long ago.
   - `ImagePointDisplay` constructors that create a file now set up its color
     table (and zero the image); nothing called `initialize`, so the output
     had no color table (triage #40).
+  - `LsmMatcher` with a negative window size throws a range error; it threw
+    `bad_alloc` before the checks (triage #41).

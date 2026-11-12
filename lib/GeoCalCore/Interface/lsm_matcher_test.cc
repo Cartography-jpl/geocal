@@ -161,6 +161,9 @@ BOOST_AUTO_TEST_CASE(constructor_errors)
   // Window size needs to be odd
   BOOST_CHECK_THROW(LsmMatcher(20, 21), Exception);
   BOOST_CHECK_THROW(LsmMatcher(21, 20), Exception);
+  // Negative sizes are range errors (they used to give bad_alloc first)
+  BOOST_CHECK_THROW(LsmMatcher(-21, 21), Exception);
+  BOOST_CHECK_THROW(LsmMatcher(21, -21), Exception);
   BOOST_CHECK_THROW(LsmMatcher(21, 21, -1), Exception);
   BOOST_CHECK_THROW(LsmMatcher(21, 21, 3, -0.1), Exception);
   BOOST_CHECK_THROW(LsmMatcher(21, 21, 3, 0.06, -0.2), Exception);

@@ -615,3 +615,5 @@ replaced it long ago.
     weren't inverses (0.08 sample off in the test); `image_coordinate` now
     uses the interpolated orbit too. Results change by up to a fraction of a
     pixel.
+  - `QuaternionCamera.principal_point_with_derivative` returned garbage in
+    python (the wrapper declared the wrong return type).

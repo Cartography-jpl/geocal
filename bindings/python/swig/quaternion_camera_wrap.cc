@@ -7764,7 +7764,7 @@ SWIGINTERN PyObject *_wrap_QuaternionCamera_principal_point_with_derivative__SWI
   boost::shared_ptr< GeoCal::QuaternionCamera const > *smartarg1 = 0 ;
   int val2 ;
   int ecode2 = 0 ;
-  GeoCal::FrameCoordinate *result = 0 ;
+  GeoCal::FrameCoordinateWithDerivative *result = 0 ;
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
@@ -7790,7 +7790,7 @@ SWIGINTERN PyObject *_wrap_QuaternionCamera_principal_point_with_derivative__SWI
   arg2 = static_cast< int >(val2);
   {
     try {
-      result = (GeoCal::FrameCoordinate *) &((GeoCal::QuaternionCamera const *)arg1)->principal_point_with_derivative(arg2);
+      result = (GeoCal::FrameCoordinateWithDerivative *) &((GeoCal::QuaternionCamera const *)arg1)->principal_point_with_derivative(arg2);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -7808,8 +7808,8 @@ SWIGINTERN PyObject *_wrap_QuaternionCamera_principal_point_with_derivative__SWI
     }
   }
   {
-    boost::shared_ptr< const GeoCal::FrameCoordinate > *smartresult = new boost::shared_ptr< const GeoCal::FrameCoordinate >(result SWIG_NO_NULL_DELETER_0);
-    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(smartresult), SWIGTYPE_p_boost__shared_ptrT_GeoCal__FrameCoordinate_t, SWIG_POINTER_OWN);
+    boost::shared_ptr< const GeoCal::FrameCoordinateWithDerivative > *smartresult = new boost::shared_ptr< const GeoCal::FrameCoordinateWithDerivative >(result SWIG_NO_NULL_DELETER_0);
+    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(smartresult), SWIGTYPE_p_boost__shared_ptrT_GeoCal__FrameCoordinateWithDerivative_t, SWIG_POINTER_OWN);
   }
   return resultobj;
 fail:
@@ -12944,7 +12944,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "QuaternionCamera_principal_point_with_derivative", _wrap_QuaternionCamera_principal_point_with_derivative, METH_VARARGS, "\n"
-		"QuaternionCamera_principal_point_with_derivative(QuaternionCamera self, int B) -> FrameCoordinate\n"
+		"QuaternionCamera_principal_point_with_derivative(QuaternionCamera self, int B) -> FrameCoordinateWithDerivative\n"
 		"QuaternionCamera_principal_point_with_derivative(QuaternionCamera self, int B, FrameCoordinateWithDerivative Fc)\n"
 		"\n"
 		"GeoCal::QuaternionCamera::principal_point_with_derivative\n"
@@ -13246,7 +13246,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "QuaternionCamera_principal_point_with_derivative", _wrap_QuaternionCamera_principal_point_with_derivative, METH_VARARGS, "\n"
-		"principal_point_with_derivative(QuaternionCamera self, int B) -> FrameCoordinate\n"
+		"principal_point_with_derivative(QuaternionCamera self, int B) -> FrameCoordinateWithDerivative\n"
 		"principal_point_with_derivative(QuaternionCamera self, int B, FrameCoordinateWithDerivative Fc)\n"
 		"\n"
 		"GeoCal::QuaternionCamera::principal_point_with_derivative\n"

@@ -39,7 +39,7 @@ public:
 			     AutoDerivative<double>);
   FrameCoordinate principal_point(int B) const;
   void principal_point(int B, const FrameCoordinate& Fc);
-  const FrameCoordinate& principal_point_with_derivative(int B) const;
+  const FrameCoordinateWithDerivative& principal_point_with_derivative(int B) const;
   void principal_point_with_derivative(int B, 
 				       const FrameCoordinateWithDerivative& Fc);
   %python_attribute_with_set(line_pitch, double)

@@ -60,13 +60,14 @@ def test_quaternion_camera_dcs_look_vector():
     )
 
 
-# Bug: principal_point_with_derivative(band) returns an uninitialized
-# FrameCoordinate (the value is garbage, such as 6.9e-310)
-@pytest.mark.xfail(strict=True, reason="principal_point_with_derivative uninitialized")
+# principal_point_with_derivative(band) used to return garbage (the .i file
+# declared it as returning a FrameCoordinate, not a
+# FrameCoordinateWithDerivative)
 def test_quaternion_camera_principal_point_with_derivative():
     cam = mk_camera()
     pp = cam.principal_point_with_derivative(0)
-    assert pp.sample == pytest.approx(128.0)
+    assert pp.sample.value == pytest.approx(128.0)
+    assert pp.line.value == pytest.approx(cam.principal_point(0).line)
 
 
 # ---------------------------------------------------------------------

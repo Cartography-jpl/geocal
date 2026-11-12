@@ -234,7 +234,8 @@ BOOST_AUTO_TEST_CASE(tre_round_trip)
   auto adj = boost::make_shared<RsmAdjustableParameterA>(
       *igc, *r.rsm_id(), "Tri_3", true, true, true);
   int n = adj->parameter().rows();
-  BOOST_CHECK_EQUAL(n, 20 + 7 + 8);
+  // image, ground rotation, and the 9 proportional ground terms
+  BOOST_CHECK_EQUAL(n, 20 + 7 + 9);
   blitz::Array<double, 1> p(n);
   for(int i = 0; i < n; ++i)
     p(i) = 0.01 * (i + 1) * (i % 2 ? -1 : 1);

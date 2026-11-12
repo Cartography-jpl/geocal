@@ -659,3 +659,8 @@ replaced it long ago.
     default (the same count for both) was unaffected.
   - `RsmMultiSection.fit_start` with data, followed by `fit_section` (the
     parallel fit), aborted the process: the section ranges were empty.
+  - `activate_ground_correction` of `RsmAdjustableParameterA` and
+    `RsmDirectCovarianceA` (and their constructors' ground correction flag)
+    left out "Ground X proportional to X", so the ground correction had 11
+    parameters instead of 12. Adjustable parameter and covariance TREs
+    written with ground correction change.

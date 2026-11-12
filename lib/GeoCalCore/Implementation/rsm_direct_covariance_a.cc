@@ -297,7 +297,9 @@ void RsmDirectCovarianceA::activate_ground_correction()
   for(int i = 20; i < 23; ++i)
     if(parm_index(i) < 1)
       parm_index(i) = ++ind;
-  for(int i = 28; i < 36; ++i)
+  // The 9 proportional terms are full parameters 27 to 35 (this used to
+  // start at 28, skipping "Ground X proportional to X")
+  for(int i = 27; i < 36; ++i)
     if(parm_index(i) < 1)
       parm_index(i) = ++ind;
 }

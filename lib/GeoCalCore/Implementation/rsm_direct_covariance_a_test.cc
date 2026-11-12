@@ -72,20 +72,20 @@ BOOST_AUTO_TEST_CASE(activate_and_names)
   BOOST_CHECK_EQUAL(c.parameter_name().size(), 27u);
   BOOST_CHECK_EQUAL(c.parameter_name()[20], "Ground X constant");
   BOOST_CHECK_EQUAL(c.parameter_name()[26], "Ground scale");
-  // Ground correction shares the first 3 with rotation, adds 8 more
+  // Ground correction shares the first 3 with rotation, adds the 9
+  // proportional terms
   c.activate_ground_correction();
-  BOOST_CHECK_EQUAL(c.parameter_name().size(), 35u);
-  BOOST_CHECK_EQUAL(c.parameter_name()[27], "Ground X proportional to Y index");
+  BOOST_CHECK_EQUAL(c.parameter_name().size(), 36u);
+  BOOST_CHECK_EQUAL(c.parameter_name()[27], "Ground X proportional to X index");
   // Constructor flags do the same
   RsmDirectCovarianceA c2(*igc, *r.rsm_id(), "Tri_1", true, true, true);
-  BOOST_CHECK_EQUAL(c2.parameter_name().size(), 35u);
+  BOOST_CHECK_EQUAL(c2.parameter_name().size(), 36u);
   RsmDirectCovarianceA c3(*igc, *r.rsm_id(), "Tri_1", false, false, true);
-  BOOST_CHECK_EQUAL(c3.parameter_name().size(), 11u);
+  BOOST_CHECK_EQUAL(c3.parameter_name().size(), 12u);
   BOOST_CHECK_EQUAL(c3.parameter_name()[0], "Ground X constant");
-  // Characterization: "Ground X proportional to X index" (full parameter
-  // 27) is skipped by activate_ground_correction. It isn't clear if that is
-  // intentional (the same happens in RsmAdjustableParameterA).
-  BOOST_CHECK_EQUAL(c3.parameter_name()[3], "Ground X proportional to Y index");
+  // "Ground X proportional to X index" (full parameter 27) is included (it
+  // used to be skipped, here and in RsmAdjustableParameterA)
+  BOOST_CHECK_EQUAL(c3.parameter_name()[3], "Ground X proportional to X index");
 }
 
 BOOST_AUTO_TEST_CASE(tre_round_trip)

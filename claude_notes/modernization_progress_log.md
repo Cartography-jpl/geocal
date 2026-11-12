@@ -1237,6 +1237,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * `RsmGrid::max_x/y/z` off by one; `fit` overwrote the `set_z_range` spacing (#20, #21)
   * `RsmGrid` TRE sample scaling uses the column digit count (#22)
   * `RsmMultiSection::fit_start(Data)` section range (#23)
+  * `activate_ground_correction` includes full parameter 27 (#24)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

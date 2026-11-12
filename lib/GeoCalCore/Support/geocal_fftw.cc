@@ -21,11 +21,14 @@ Fftw2dForward::Fftw2dForward(int Nrow, int Ncol)
                            sizeof(double) * static_cast<std::size_t>(Nrow) *
                            static_cast<std::size_t>(Ncol))),
                        shape(Nrow, Ncol), neverDeleteData));
+  // A real to complex transform only has Ncol / 2 + 1 columns (the
+  // rest follow from Hermitian symmetry), packed one row after
+  // another.
   data_out.reference(Array<std::complex<double>, 2>(
       static_cast<std::complex<double>*>(fftw_malloc(
           sizeof(std::complex<double>) * static_cast<std::size_t>(Nrow) *
-          static_cast<std::size_t>(Ncol))),
-      shape(Nrow, Ncol), neverDeleteData));
+          static_cast<std::size_t>(Ncol / 2 + 1))),
+      shape(Nrow, Ncol / 2 + 1), neverDeleteData));
   // There is a long discussion in the FFTW documentation that says
   // fftw_complex and std::complex<double> are bitwise
   // compatible. They are both implemented as a pair of doubles, one
@@ -80,11 +83,12 @@ Fftw2dBackward::Fftw2dBackward(int Nrow, int Ncol)
                            sizeof(double) * static_cast<std::size_t>(Nrow) *
                            static_cast<std::size_t>(Ncol))),
                        shape(Nrow, Ncol), neverDeleteData));
+  // Complex input is Nrow x (Ncol / 2 + 1), see Fftw2dForward.
   data_in.reference(Array<std::complex<double>, 2>(
       static_cast<std::complex<double>*>(fftw_malloc(
           sizeof(std::complex<double>) * static_cast<std::size_t>(Nrow) *
-          static_cast<std::size_t>(Ncol))),
-      shape(Nrow, Ncol), neverDeleteData));
+          static_cast<std::size_t>(Ncol / 2 + 1))),
+      shape(Nrow, Ncol / 2 + 1), neverDeleteData));
   // There is a long discussion in the FFTW documentation that says
   // fftw_complex and std::complex<double> are bitwise
   // compatible. They are both implemented as a pair of doubles, one

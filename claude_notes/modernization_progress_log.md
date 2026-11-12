@@ -1251,6 +1251,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
     observer
   * #36 `TiledFile::read_ptr`/`write_ptr` cache coherence (`tiled_file.h`)
   * #37 RPC label precision (`geocal_gdal.cc`, `vicar_file.cc`; behavior change)
+  * #38 `Fftw2dForward`/`Fftw2dBackward` complex array shape (`geocal_fftw.{h,cc}`)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

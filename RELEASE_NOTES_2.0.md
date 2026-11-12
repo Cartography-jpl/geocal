@@ -724,3 +724,7 @@ replaced it long ago.
     back exactly; they were written with `%.4f`, which lost precision for
     small scales (0.4% for a scale of 0.0123 degrees). Behavior change: more
     digits in files (triage #37).
+  - `Fftw2dForward.data_out` and `Fftw2dBackward.data_in` are now Nrow x
+    (Ncol / 2 + 1), the packed layout FFTW uses for a real transform. They
+    were Nrow x Ncol views of it, so every row after the first was wrong
+    (triage #38).

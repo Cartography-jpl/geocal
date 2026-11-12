@@ -28,8 +28,11 @@ public:
   blitz::Array<double, 2> data_in;
 
   //-----------------------------------------------------------------------
-  /// Output data. This array should not be resize, or the underlying
-  /// FFTW library may core dump.
+  /// Output data, Nrow x (Ncol / 2 + 1): a real transform only needs
+  /// the first Ncol / 2 + 1 columns, the rest are complex conjugates
+  /// (column Ncol - j of row i is the conjugate of column j of row
+  /// (Nrow - i) % Nrow). This array should not be resized, or the
+  /// underlying FFTW library may core dump.
   //-----------------------------------------------------------------------
 
   blitz::Array<std::complex<double>, 2> data_out;
@@ -69,8 +72,9 @@ public:
   ~Fftw2dBackward() override;
 
   //-----------------------------------------------------------------------
-  /// Input data. This array should not be resized, or the underlying
-  /// FFTW library may core dump.
+  /// Input data, Nrow x (Ncol / 2 + 1) (the output of
+  /// Fftw2dForward). This array should not be resized, or the
+  /// underlying FFTW library may core dump.
   //-----------------------------------------------------------------------
 
   blitz::Array<std::complex<double>, 2> data_in;
@@ -88,7 +92,7 @@ public:
   //-----------------------------------------------------------------------
   virtual void print(std::ostream& Os) const
   {
-    Os << "Fftw2dBackward " << data_in.rows() << " x " << data_in.cols();
+    Os << "Fftw2dBackward " << data_out.rows() << " x " << data_out.cols();
   }
 private:
   // Use void *, just so we don't depend on having fftw available in

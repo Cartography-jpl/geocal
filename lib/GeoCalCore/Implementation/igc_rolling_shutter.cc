@@ -228,7 +228,7 @@ public:
   CartesianFixedLookVector look_vector(Time T) const
   {
     boost::array<double, 3> p1 = p->position;
-    boost::array<double, 3> p2;
+    boost::array<double, 3> p2{};
     igc.position_cf(T, p2);
     CartesianFixedLookVector lv;
     lv.look_vector[0] = p1[0] - p2[0];

@@ -251,7 +251,7 @@ private:
   void init();
   boost::shared_ptr<Orbit> orbit_underlying_;
   boost::shared_ptr<TimeTable> tt;
-  double sample_;
+  double sample_{};
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 }

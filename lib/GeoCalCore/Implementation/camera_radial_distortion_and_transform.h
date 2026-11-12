@@ -65,7 +65,7 @@ public:
 protected:
   CameraRadialDistortionAndTransform() = default;
 private:
-  int bin_mode_;
+  int bin_mode_{};
   blitz::Array<double, 1> ccd_off_, ccd_cen_, t_off_, tinv_off_;
   blitz::Array<double, 2> t_m_, tinv_m_;
   GEOCAL_SERIALIZABLE();

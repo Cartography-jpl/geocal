@@ -79,104 +79,104 @@ public:
   /// assuming correlated images.
   //-----------------------------------------------------------------------
 
-  double error_bias;
+  double error_bias{};
 
   //-----------------------------------------------------------------------
   /// Error - Random. The one sigma (68%) time-varying error estimate
   /// assuming uncorrelated images
   //-----------------------------------------------------------------------
 
-  double error_random;
+  double error_random{};
 
   //-----------------------------------------------------------------------
   /// Type of RPC.
   //-----------------------------------------------------------------------
 
-  RpcType rpc_type;
+  RpcType rpc_type = RPC_B;
 
   //-----------------------------------------------------------------------
   /// Height offset, in meters.
   //-----------------------------------------------------------------------
 
-  double height_offset;
+  double height_offset{};
 
   //-----------------------------------------------------------------------
   /// Height scale, in meters.
   //-----------------------------------------------------------------------
 
-  double height_scale;
+  double height_scale{};
 
   //-----------------------------------------------------------------------
   /// Latitude offset, in degrees.
   //-----------------------------------------------------------------------
 
-  double latitude_offset;
+  double latitude_offset{};
 
   //-----------------------------------------------------------------------
   /// Latitude scale, in degrees.
   //-----------------------------------------------------------------------
 
-  double latitude_scale;
+  double latitude_scale{};
 
   //-----------------------------------------------------------------------
   /// Longitude offset, in degrees.
   //-----------------------------------------------------------------------
 
-  double longitude_offset;
+  double longitude_offset{};
 
   //-----------------------------------------------------------------------
   /// Longitude scale, in degrees.
   //-----------------------------------------------------------------------
 
-  double longitude_scale;
+  double longitude_scale{};
 
   //-----------------------------------------------------------------------
   /// Line offset.
   //-----------------------------------------------------------------------
 
-  double line_offset;
+  double line_offset{};
 
   //-----------------------------------------------------------------------
   /// Line scale.
   //-----------------------------------------------------------------------
 
-  double line_scale;
+  double line_scale{};
 
   //-----------------------------------------------------------------------
   /// Sample offset.
   //-----------------------------------------------------------------------
 
-  double sample_offset;
+  double sample_offset{};
 
   //-----------------------------------------------------------------------
   /// Sample scale.
   //-----------------------------------------------------------------------
 
-  double sample_scale;
+  double sample_scale{};
 
   //-----------------------------------------------------------------------
   /// Line denominator coefficient
   //-----------------------------------------------------------------------
 
-  boost::array<double, 20> line_denominator;
+  boost::array<double, 20> line_denominator{};
 
   //-----------------------------------------------------------------------
   /// Line numerator coefficient
   //-----------------------------------------------------------------------
 
-  boost::array<double, 20> line_numerator;
+  boost::array<double, 20> line_numerator{};
 
   //-----------------------------------------------------------------------
   /// Sample denominator coefficient
   //-----------------------------------------------------------------------
 
-  boost::array<double, 20> sample_denominator;
+  boost::array<double, 20> sample_denominator{};
 
   //-----------------------------------------------------------------------
   /// Sample numerator coefficient
   //-----------------------------------------------------------------------
 
-  boost::array<double, 20> sample_numerator;
+  boost::array<double, 20> sample_numerator{};
 
   //-----------------------------------------------------------------------
   /// Line numerator parameters to fit for in fit(). If true, the
@@ -184,7 +184,7 @@ public:
   /// construction of the RPC, this is initialized to all false.
   //-----------------------------------------------------------------------
 
-  boost::array<bool, 20> fit_line_numerator;
+  boost::array<bool, 20> fit_line_numerator{};
 
   //-----------------------------------------------------------------------
   /// Sample numerator parameters to fit for in fit(). If true, the
@@ -192,7 +192,7 @@ public:
   /// construction of the RPC, this is initialized to all false.
   //-----------------------------------------------------------------------
 
-  boost::array<bool, 20> fit_sample_numerator;
+  boost::array<bool, 20> fit_sample_numerator{};
 
   //-----------------------------------------------------------------------
   /// Type of coordinate we are generating (e.g., support

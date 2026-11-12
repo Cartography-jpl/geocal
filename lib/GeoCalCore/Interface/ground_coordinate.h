@@ -198,7 +198,7 @@ public:
   /// Position
   //-----------------------------------------------------------------------
 
-  boost::array<double, 3> position;
+  boost::array<double, 3> position{};
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -308,7 +308,7 @@ public:
   /// Position
   //-----------------------------------------------------------------------
 
-  boost::array<double, 3> position;
+  boost::array<double, 3> position{};
 
   //-----------------------------------------------------------------------
   /// Interface to use for converting to and from CartesianInertial

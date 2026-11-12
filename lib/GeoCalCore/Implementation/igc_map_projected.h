@@ -35,11 +35,11 @@ protected:
                       double Fill_value);
   boost::shared_ptr<ImageGroundConnection> igc_original_;
   boost::shared_ptr<ImageGroundConnection> igc_;
-  int avg_factor_;
-  int grid_spacing_;
-  double fill_value_;
+  int avg_factor_{};
+  int grid_spacing_{};
+  double fill_value_{};
   MapInfo mi;
-  bool read_into_memory_;
+  bool read_into_memory_{};
   mutable blitz::Array<double, 2> ic_line, ic_sample;
   bool interpolate_ic(int Start_line, int Start_sample) const;
   IgcMapProjectedBase() = default;

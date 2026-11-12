@@ -19,15 +19,15 @@ public:
                  bool Old_format);
   Geodetic position;
   /// Velocity in m/s
-  boost::array<double, 3> velocity;
+  boost::array<double, 3> velocity{};
   /// YPR in radians
-  boost::array<double, 3> ypr;
+  boost::array<double, 3> ypr{};
   /// YPR rate in radians/second
-  boost::array<double, 3> ypr_rate;
+  boost::array<double, 3> ypr_rate{};
   // Gimbal position in radians;
-  double gimbal_pos;
+  double gimbal_pos{};
   // Gimbal velocity in radians/second
-  double gimbal_vel;
+  double gimbal_vel{};
   void print(std::ostream& Os) const;
 
   static AirMspiNavData interpolate(const AirMspiNavData& N1,
@@ -140,11 +140,12 @@ private:
   mutable std::vector<boost::shared_ptr<QuaternionOrbitData>> cache_;
   mutable std::vector<blitz::Array<double, 2>> data_cache_;
   mutable std::vector<blitz::Array<double, 2>>::iterator next_swap_;
-  int tile_number_line;
+  int tile_number_line{};
   boost::shared_ptr<Datum> datum_;
-  AircraftOrbitData::VerticalDefinition vdef_;
-  double tspace_;
-  bool old_format;
+  AircraftOrbitData::VerticalDefinition vdef_ =
+      AircraftOrbitData::GEODETIC_VERTICAL;
+  double tspace_{};
+  bool old_format{};
   boost::shared_ptr<MspiGimbal> gimbal;
   void empty_cache();
   AirMspiOrbit();

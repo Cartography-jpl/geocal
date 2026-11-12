@@ -40,8 +40,8 @@ public:
 protected:
   SpiceOrbit() = default;
 private:
-  int body_id_;
-  int satellite_id_;
+  int body_id_{};
+  int satellite_id_{};
   int satellite_spice_id() const { return -100000 - satellite_id_; }
   std::string kernel_name_;
   GEOCAL_SERIALIZABLE_SPLIT();

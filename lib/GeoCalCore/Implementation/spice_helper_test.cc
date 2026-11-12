@@ -46,12 +46,12 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(e_ecr->position[2], e_ecr_start->position[2], 1e-4);
   double ci_to_cf[3][3];
   e_eci->ci_to_cf(t, ci_to_cf);
-  boost::array<double, 3> eci_arr;
+  boost::array<double, 3> eci_arr{};
   mul_t(ci_to_cf, e_ecr->position, eci_arr);
   BOOST_CHECK_CLOSE(eci_arr[0], e_eci->position[0], 1e-4);
   BOOST_CHECK_CLOSE(eci_arr[1], e_eci->position[1], 1e-4);
   BOOST_CHECK_CLOSE(eci_arr[2], e_eci->position[2], 1e-4);
-  boost::array<double, 3> ecr_arr;
+  boost::array<double, 3> ecr_arr{};
   mul(ci_to_cf, e_eci->position, ecr_arr);
   BOOST_CHECK_CLOSE(ecr_arr[0], e_ecr->position[0], 1e-4);
   BOOST_CHECK_CLOSE(ecr_arr[1], e_ecr->position[1], 1e-4);
@@ -211,8 +211,8 @@ BOOST_AUTO_TEST_CASE(conversion_between_frames)
   if(!have_spice_or_warn())
     return;
   Time t = SpiceHelper::parse_time("2003-01-01T10:30:00Z");
-  boost::array<double, 3> pin = {{1000000.0, 2000000.0, 6000000.0}}, pout,
-                          pback;
+  boost::array<double, 3> pin = {{1000000.0, 2000000.0, 6000000.0}}, pout{},
+                          pback{};
   SpiceHelper::conversion("J2000", "ITRF93", t, pin, pout);
   // Rotation, so length preserved
   BOOST_CHECK_CLOSE(vnorm(pout), vnorm(pin), 1e-9);
@@ -241,7 +241,7 @@ BOOST_AUTO_TEST_CASE(conversion_between_frames)
   BOOST_CHECK_CLOSE(boost::math::abs(q), 1.0, 1e-9);
   // State version. A point at rest in J2000 moves in the rotating
   // ITRF93 frame at omega * r_xy
-  boost::array<double, 6> sin_, sout;
+  boost::array<double, 6> sin_{}, sout{};
   sin_[0] = pin[0];
   sin_[1] = pin[1];
   sin_[2] = pin[2];
@@ -263,7 +263,7 @@ BOOST_AUTO_TEST_CASE(toolkit_coordinate_interface_velocity)
   Time t = SpiceHelper::parse_time("2003-01-01T10:30:00Z");
   Ecr pos(6378137.0 + 700000, 0, 0);
   // Point at rest in the Earth fixed frame moves at omega * r_xy in inertial
-  boost::array<double, 3> vcf = {{0, 0, 0}}, vci, vcf2;
+  boost::array<double, 3> vcf = {{0, 0, 0}}, vci{}, vcf2{};
   Eci ci;
   tk.to_inertial(399, t, pos, vcf, ci, vci);
   BOOST_CHECK_CLOSE(vnorm(vci), earth_rotation_rate * (6378137.0 + 700000),
@@ -338,7 +338,7 @@ BOOST_AUTO_TEST_CASE(ephemeris)
   // Moon is always within about 28.6 degrees latitude of the equator
   BOOST_CHECK(fabs(gm.latitude()) < 29.0);
   // state_vector of the Moon relative to Earth
-  boost::array<double, 3> pos, vel;
+  boost::array<double, 3> pos{}, vel{};
   SpiceHelper::state_vector(399, "MOON", t, pos, vel);
   BOOST_CHECK(vnorm(pos) > 3.56e8 && vnorm(pos) < 4.07e8);
   // body_distance is the distance from center of Earth to moon, to within

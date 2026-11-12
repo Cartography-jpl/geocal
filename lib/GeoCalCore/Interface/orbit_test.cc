@@ -227,7 +227,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   boost::array<double, 3> v1 = {{4, 5, 6}};
   boost::array<double, 3> p2 = {{7, 8, 9}};
   boost::array<double, 3> v2 = {{10, 11, 12}};
-  boost::array<double, 3> pres, vres;
+  boost::array<double, 3> pres{}, vres{};
   ot.interpolate_t(p1, v1, p2, v2, 0, 2, pres, vres);
   BOOST_CHECK_CLOSE(pres[0], 1.0, 1e-4);
   BOOST_CHECK_CLOSE(pres[1], 2.0, 1e-4);

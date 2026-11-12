@@ -87,9 +87,7 @@ RsmRationalPolynomial::RsmRationalPolynomial(
     const std::string& Rsm_support_data_edition)
   : RsmBase(Image_identifier, Rsm_support_data_edition),
     row_section_number_(Row_section_number),
-    col_section_number_(Col_section_number), line_offset_(0), line_scale_(0),
-    sample_offset_(0), sample_scale_(0), x_offset_(0), x_scale_(0),
-    y_offset_(0), y_scale_(0), z_offset_(0), z_scale_(0), nline_fit_(Nline_fit),
+    col_section_number_(Col_section_number), nline_fit_(Nline_fit),
     nsample_fit_(Nsample_fit), nheight_fit_(Nheight_fit),
     nsecond_pass_fit_(Nsecond_pass_fit),
     ignore_igc_error_in_fit_(Ignore_igc_error_in_fit),

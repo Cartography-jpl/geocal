@@ -86,7 +86,7 @@ boost::array<double, 3>
 OrbitOffsetCorrection::pcorr(const Time& Tm,
                              const CartesianFixed& Pos_uncorr) const
 {
-  boost::array<double, 3> pcorr;
+  boost::array<double, 3> pcorr{};
   if(pos_corr.size() == 0) {
     if(outside_is_error_)
       throw Exception("Can interpolate because we have no time points");
@@ -114,12 +114,12 @@ OrbitOffsetCorrection::pcorr(const Time& Tm,
           pcorr[j] = i->second[j].value();
       }
     } else {
-      boost::array<double, 3> p2;
+      boost::array<double, 3> p2{};
       for(int j = 0; j < 3; ++j)
         p2[j] = i->second[j].value();
       Time t2 = i->first;
       --i;
-      boost::array<double, 3> p1;
+      boost::array<double, 3> p1{};
       for(int j = 0; j < 3; ++j)
         p1[j] = i->second[j].value();
       Time t1 = i->first;

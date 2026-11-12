@@ -256,7 +256,7 @@ BOOST_AUTO_TEST_CASE(zero_crossing)
 
 BOOST_AUTO_TEST_CASE(rpc_coefficients_and_print)
 {
-  boost::array<double, 20> v;
+  boost::array<double, 20> v{};
   for(int i = 0; i < 20; ++i)
     v[i] = 0.1 * (i + 1);
   RsmPolynomial p(3, 3, 3);

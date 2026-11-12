@@ -81,8 +81,8 @@ protected:
   void initialize(const MapInfo&, int Nband, int Number_tile_line = -1,
                   int Number_tile_sample = -1, int Number_tile = 4);
 private:
-  mutable int lstart;
-  mutable int sstart;
+  mutable int lstart{};
+  mutable int sstart{};
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

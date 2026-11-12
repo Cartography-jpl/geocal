@@ -81,7 +81,7 @@ public:
     }
 
     // Unix epoch in std::time_t.
-    tm t;
+    tm t{};
     t.tm_sec = 0;
     t.tm_min = 0;
     t.tm_hour = 0;
@@ -113,7 +113,7 @@ public:
     double sec_d = boost::lexical_cast<double>(m[6].str());
     int sec_i = (int)floor(sec_d);
     double frac_sec = sec_d - sec_i;
-    tm t;
+    tm t{};
     t.tm_sec = sec_i;
     t.tm_min = boost::lexical_cast<double>(m[5].str());
     t.tm_hour = boost::lexical_cast<double>(m[4].str());

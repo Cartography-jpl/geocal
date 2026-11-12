@@ -67,7 +67,7 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
       igc->ground_coordinate_approx_height(ic, 5.0);
   boost::shared_ptr<GroundCoordinate> g1 =
       igc->ground_coordinate_approx_height(ic, 105.0);
-  boost::array<double, 3> look;
+  boost::array<double, 3> look{};
   for(int i = 0; i < 3; ++i)
     look[i] =
         g1->convert_to_cf()->position[i] - g0->convert_to_cf()->position[i];

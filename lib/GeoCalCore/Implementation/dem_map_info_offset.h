@@ -68,7 +68,7 @@ private:
     height_offset_ = Height_offset;
   }
   boost::shared_ptr<DemMapInfo> dem_;
-  double height_offset_;
+  double height_offset_{};
   GEOCAL_SERIALIZABLE();
 };
 }

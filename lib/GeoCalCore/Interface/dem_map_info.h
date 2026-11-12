@@ -179,16 +179,16 @@ protected:
 
   void initialize(const boost::shared_ptr<Datum>& D, const MapInfo& M,
                   bool Outside_dem_is_error = false);
-  friend class DemMapInfoOffset;      // Allows this class access to the
-                                      // protected member elevation.
-  boost::shared_ptr<Datum> datum_;    ///< Datum height is relative to.
-  MapInfo map_info_;                  ///< Map info used to look up
-                                      ///elevation values.
-  mutable bool outside_dem_is_error_; ///< If false, height requests
-                                      ///outside of underlying Dem will
-                                      ///return 0, otherwise throw an
-                                      ///exception.
-  int naif_code_;
+  friend class DemMapInfoOffset;        // Allows this class access to the
+                                        // protected member elevation.
+  boost::shared_ptr<Datum> datum_;      ///< Datum height is relative to.
+  MapInfo map_info_;                    ///< Map info used to look up
+                                        ///elevation values.
+  mutable bool outside_dem_is_error_{}; ///< If false, height requests
+                                        ///outside of underlying Dem will
+                                        ///return 0, otherwise throw an
+                                        ///exception.
+  int naif_code_{};
 private:
   GEOCAL_SERIALIZABLE();
 };

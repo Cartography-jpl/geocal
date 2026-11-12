@@ -771,7 +771,7 @@ void SpiceToolkitCoordinateInterface::to_inertial(
   // Need the 6x6 state transformation (the one with velocity), which is
   // left in SpiceHelper::m2.
   SpiceHelper::cartesian_fixed_to_cartesian_inertial2(Body_id, T);
-  boost::array<double, 6> from, to;
+  boost::array<double, 6> from{}, to{};
   from[0] = From.position[0];
   from[1] = From.position[1];
   from[2] = From.position[2];
@@ -831,7 +831,7 @@ void SpiceToolkitCoordinateInterface::sub_solar_point(int Body_id,
                                                       const Time& T,
                                                       CartesianFixed& P)
 {
-  boost::array<double, 3> ign;
+  boost::array<double, 3> ign{};
   SpiceHelper::sub_solar_point_calc(
       SpiceHelper::body_name(Body_id).c_str(),
       SpiceHelper::fixed_frame_name(Body_id).c_str(), T, P.position, ign);
@@ -846,7 +846,7 @@ void SpiceToolkitCoordinateInterface::sub_body_point(int Body_id, int Body2_id,
                                                      const Time& T,
                                                      CartesianFixed& P)
 {
-  boost::array<double, 3> ign;
+  boost::array<double, 3> ign{};
   SpiceHelper::sub_body_point_calc(
       SpiceHelper::body_name(Body_id).c_str(),
       SpiceHelper::body_name(Body2_id).c_str(),
@@ -861,7 +861,7 @@ void SpiceToolkitCoordinateInterface::sub_body_point(int Body_id, int Body2_id,
 double SpiceToolkitCoordinateInterface::solar_distance(int Body_id,
                                                        const Time& T)
 {
-  boost::array<double, 3> pout1, pout2;
+  boost::array<double, 3> pout1{}, pout2{};
   SpiceHelper::sub_solar_point_calc(
       SpiceHelper::body_name(Body_id).c_str(),
       SpiceHelper::fixed_frame_name(Body_id).c_str(), T, pout1, pout2);
@@ -875,7 +875,7 @@ double SpiceToolkitCoordinateInterface::solar_distance(int Body_id,
 double SpiceToolkitCoordinateInterface::body_distance(int Body_id, int Body2_id,
                                                       const Time& T)
 {
-  boost::array<double, 3> pout1, pout2;
+  boost::array<double, 3> pout1{}, pout2{};
   SpiceHelper::sub_body_point_calc(
       SpiceHelper::body_name(Body_id).c_str(),
       SpiceHelper::body_name(Body2_id).c_str(),
@@ -917,7 +917,7 @@ void SpiceToolkitCoordinateInterface::to_fixed(
   // Need the 6x6 state transformation (the one with velocity), which is
   // left in SpiceHelper::m2.
   SpiceHelper::cartesian_inertial_to_cartesian_fixed2(Body_id, T);
-  boost::array<double, 6> from, to;
+  boost::array<double, 6> from{}, to{};
   from[0] = From.position[0];
   from[1] = From.position[1];
   from[2] = From.position[2];

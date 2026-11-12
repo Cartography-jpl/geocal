@@ -134,8 +134,8 @@ public:
   std::string tre_string() const;
   void read_tre_string(std::istream& In);
 private:
-  double pline[10], psamp[10];
-  int min_line_, max_line_, min_sample_, max_sample_;
+  double pline[10]{}, psamp[10]{};
+  int min_line_{}, max_line_{}, min_sample_{}, max_sample_{};
   int nline_fit_, nsample_fit_, nheight_fit_;
   bool ignore_igc_error_in_fit_;
   GEOCAL_SERIALIZABLE();

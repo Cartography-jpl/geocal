@@ -116,10 +116,10 @@ private:
   mutable std::vector<double> res_h;
   mutable std::vector<ImageCoordinate> ic1v, ic2v;
   mutable ImageCoordinate ic1, ic2;
-  mutable double line_sigma, sample_sigma, dist;
+  mutable double line_sigma{}, sample_sigma{}, dist{};
   mutable boost::shared_ptr<CartesianFixed> p;
-  mutable bool success, include_ic;
-  mutable int diagnosticv;
+  mutable bool success{}, include_ic{};
+  mutable int diagnosticv{};
   void process_setup() const;
   void process_match() const;
   blitz::Array<double, 2> process_res() const;

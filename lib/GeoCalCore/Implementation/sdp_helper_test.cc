@@ -42,12 +42,12 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(e_ecr->position[2], e_ecr_start->position[2], 1e-4);
   double ci_to_cf[3][3];
   e_eci->ci_to_cf(t, ci_to_cf);
-  boost::array<double, 3> eci_arr;
+  boost::array<double, 3> eci_arr{};
   mul_t(ci_to_cf, e_ecr->position, eci_arr);
   BOOST_CHECK_CLOSE(eci_arr[0], e_eci->position[0], 1e-4);
   BOOST_CHECK_CLOSE(eci_arr[1], e_eci->position[1], 1e-4);
   BOOST_CHECK_CLOSE(eci_arr[2], e_eci->position[2], 1e-4);
-  boost::array<double, 3> ecr_arr;
+  boost::array<double, 3> ecr_arr{};
   mul(ci_to_cf, e_eci->position, ecr_arr);
   BOOST_CHECK_CLOSE(ecr_arr[0], e_ecr->position[0], 1e-4);
   BOOST_CHECK_CLOSE(ecr_arr[1], e_ecr->position[1], 1e-4);

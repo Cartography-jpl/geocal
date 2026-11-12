@@ -175,7 +175,7 @@ void VicarArgument::write_out(const std::string& Keyword, int Val)
 #ifdef HAVE_VICAR_RTL
   // This is copied directly from cartoTaeUtils.c. We have a copy here so
   // we don't need to link to that library.
-  struct PARBLK parblk;
+  struct PARBLK parblk {};
 
   q_init(&parblk, 500, P_ABORT);
   q_intg(&parblk, Keyword.c_str(), 1, &Val, P_ADD);
@@ -190,7 +190,7 @@ void VicarArgument::write_out(const std::string& Keyword, double Val)
 #ifdef HAVE_VICAR_RTL
   // This is copied directly from cartoTaeUtils.c. We have a copy here so
   // we don't need to link to that library.
-  struct PARBLK parblk;
+  struct PARBLK parblk {};
 
   q_init(&parblk, 500, P_ABORT);
   q_real(&parblk, Keyword.c_str(), 1, &Val, P_ADD);
@@ -206,7 +206,7 @@ void VicarArgument::write_out(const std::string& Keyword,
 #ifdef HAVE_VICAR_RTL
   // This is copied directly from cartoTaeUtils.c. We have a copy here so
   // we don't need to link to that library.
-  struct PARBLK parblk;
+  struct PARBLK parblk {};
 
   q_init(&parblk, 500, P_ABORT);
   if(Val.size() > (size_t)(Max_len - 1))

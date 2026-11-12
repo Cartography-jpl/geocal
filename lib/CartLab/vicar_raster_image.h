@@ -267,7 +267,7 @@ protected:
 private:
   boost::shared_ptr<VicarFile> vicar_file_;
   ///< Underlying data.
-  int band_id_;
+  int band_id_{};
   void initialize(int Band_id, int Number_line_per_tile, int Number_tile);
 
   //-----------------------------------------------------------------------

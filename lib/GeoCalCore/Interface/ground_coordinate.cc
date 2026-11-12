@@ -132,7 +132,7 @@ void GeoCal::convert_position_and_velocity(
   Ci = Cf.convert_to_ci(T);
   double m[6][6];
   Cf.cf_to_ci_with_vel(T, m);
-  boost::array<double, 6> from, to;
+  boost::array<double, 6> from{}, to{};
   from[0] = Cf.position[0];
   from[1] = Cf.position[1];
   from[2] = Cf.position[2];
@@ -210,7 +210,7 @@ void GeoCal::convert_position_and_velocity(
   Cf = Ci.convert_to_cf(T);
   double m[6][6];
   Ci.ci_to_cf_with_vel(T, m);
-  boost::array<double, 6> from, to;
+  boost::array<double, 6> from{}, to{};
   from[0] = Ci.position[0];
   from[1] = Ci.position[1];
   from[2] = Ci.position[2];

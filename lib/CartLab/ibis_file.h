@@ -270,13 +270,13 @@ public:
 protected:
   IbisFile() = default;
 private:
-  access_type access_;
+  access_type access_ = READ;
   std::string fname_;
-  int unit_;            ///< Unit number
-  mutable int ibis_fh_; ///< Used as a file handle unit number
+  int unit_{};            ///< Unit number
+  mutable int ibis_fh_{}; ///< Used as a file handle unit number
   ///by various IBIS routines.
-  int nrow;
-  int ncol;
+  int nrow{};
+  int ncol{};
   std::vector<boost::shared_ptr<IbisColumnBase>> col;
   std::vector<data_type> col_type;
   void unit_open(const char* Format = nullptr,

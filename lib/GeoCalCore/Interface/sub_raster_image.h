@@ -77,9 +77,9 @@ public:
   void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<RasterImage> data_; ///<Underlying data.
-  int start_line_;                      ///<Starting line of
+  int start_line_{};                    ///<Starting line of
                                         ///underlying data
-  int start_sample_;                    ///<Starting sample of
+  int start_sample_{};                  ///<Starting sample of
                                         ///underlying data
   SubRasterImage() = default;
   GEOCAL_SERIALIZABLE();

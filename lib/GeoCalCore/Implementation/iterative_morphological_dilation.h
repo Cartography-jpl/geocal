@@ -114,10 +114,10 @@ private:
   mutable bool need_to_fill;
   mutable std::list<std::pair<int, int>> to_fill;
   blitz::Array<double, 2> kernel_;
-  FrontierFillOrder frontier_fill_order_;
-  PredictionType prediction_type_;
-  int iteration_count_;
-  double sigma_;
+  FrontierFillOrder frontier_fill_order_ = RANDOM_ORDER;
+  PredictionType prediction_type_ = GAUSSIAN_WEIGHTED_AVERAGE;
+  int iteration_count_{};
+  double sigma_{};
   IterativeMorphologicalDilation() : need_to_fill(true) {}
   GEOCAL_SERIALIZABLE();
 };

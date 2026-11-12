@@ -52,8 +52,8 @@ protected:
   void calc(int Lstart, int Sstart) const override;
   GeometricModelImage() = default;
 private:
-  double fill_value_;
-  interpolation_type itype_;
+  double fill_value_{};
+  interpolation_type itype_ = BILINEAR;
   boost::shared_ptr<RasterImage> raw_data_;
   boost::shared_ptr<GeometricModel> model;
   GEOCAL_SERIALIZABLE();

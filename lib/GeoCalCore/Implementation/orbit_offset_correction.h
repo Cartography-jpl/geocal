@@ -182,10 +182,10 @@ private:
       std::pair<Time, boost::array<AutoDerivative<double>, 3>>;
   att_map_type att_corr;
   pos_map_type pos_corr;
-  bool outside_is_error_;
-  bool fit_position_x_, fit_position_y_, fit_position_z_, fit_yaw_, fit_pitch_,
-      fit_roll_;
-  bool use_local_north_coordinate_;
+  bool outside_is_error_{};
+  bool fit_position_x_{}, fit_position_y_{}, fit_position_z_{}, fit_yaw_{},
+      fit_pitch_{}, fit_roll_{};
+  bool use_local_north_coordinate_{};
   OrbitOffsetCorrection() = default;
   GEOCAL_SERIALIZABLE();
 };

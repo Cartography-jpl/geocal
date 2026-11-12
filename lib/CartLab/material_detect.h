@@ -57,11 +57,11 @@ public:
   struct MaterialClass {
     std::vector<int> first_ratio_band;
     std::vector<int> second_ratio_band;
-    int class_id;
+    int class_id{};
     std::vector<double> mean;
     std::vector<double> sigma;
-    int class_priority;
-    double pdiff_thresh, sdiff_thresh;
+    int class_priority{};
+    double pdiff_thresh{}, sdiff_thresh{};
   };
 protected:
   void calc(int Lstart, int Sstart) const override;

@@ -46,13 +46,13 @@ public:
   ///  Line number of image coordinate.
   //-----------------------------------------------------------------------
 
-  double line;
+  double line{};
 
   //-----------------------------------------------------------------------
   /// Sample number of image coordinate.
   //-----------------------------------------------------------------------
 
-  double sample;
+  double sample{};
   void print(std::ostream& Os) const;
 private:
   GEOCAL_SERIALIZABLE();
@@ -109,13 +109,13 @@ public:
   ///  Line number of image coordinate.
   //-----------------------------------------------------------------------
 
-  double line;
+  double line{};
 
   //-----------------------------------------------------------------------
   /// Sample number of image coordinate.
   //-----------------------------------------------------------------------
 
-  double sample;
+  double sample{};
   void print(std::ostream& Os) const;
 private:
   GEOCAL_SERIALIZABLE();

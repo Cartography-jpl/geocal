@@ -60,7 +60,7 @@ public:
 protected:
   SpiceDem() = default;
 private:
-  int naif_code_;
+  int naif_code_{};
   Time time_;
   SpiceKernelList kernel_list_;
   GEOCAL_SERIALIZABLE();

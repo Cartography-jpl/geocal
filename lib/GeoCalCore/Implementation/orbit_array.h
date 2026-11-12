@@ -69,7 +69,7 @@ protected:
             const blitz::Array<double, 2>& Att_quat,
             bool Att_from_sc_to_ref_frame = true, bool Serialize_data = true);
 
-  bool att_from_sc_to_ref_frame, serialize_data;
+  bool att_from_sc_to_ref_frame{}, serialize_data{};
 private:
   using time_attmap = std::map<Time, boost::math::quaternion<double>>;
   time_attmap att_map;
@@ -160,8 +160,8 @@ OrbitArray<PositionType, TimeCreatorType>::orbit_data_create(Time T) const
     Time t1 = i->first;
     att = interpolate(a1, a2, T - t1, t2 - t1);
   }
-  boost::array<double, 3> pos;
-  boost::array<double, 3> vel;
+  boost::array<double, 3> pos{};
+  boost::array<double, 3> vel{};
   typename time_posmap::const_iterator i2 = pos_map.lower_bound(T);
   if(i2->first - T == 0.0) {
     pos = i2->second.first.position;

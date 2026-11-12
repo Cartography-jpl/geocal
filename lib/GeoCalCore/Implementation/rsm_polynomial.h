@@ -74,9 +74,9 @@ protected:
   RsmPolynomial() = default;
 private:
   blitz::Array<double, 3> coefficient_;
-  bool is_denominator_;
-  int max_order_;
-  int fitted_coefficent_size;
+  bool is_denominator_{};
+  int max_order_{};
+  int fitted_coefficent_size{};
 
   // This is a friend just so it can call RsmPolynomial default
   // constructor from its default constructor. It doesn't do anything

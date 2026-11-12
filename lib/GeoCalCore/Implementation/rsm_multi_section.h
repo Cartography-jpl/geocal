@@ -179,8 +179,8 @@ public:
 protected:
   RsmMultiSection() = default;
 private:
-  int border_;
-  double nline_sec, nsamp_sec;
+  int border_{};
+  double nline_sec{}, nsamp_sec{};
   blitz::Array<boost::shared_ptr<RsmBase>, 2> sec;
   RsmLowOrderPolynomial lp;
   GEOCAL_SERIALIZABLE();

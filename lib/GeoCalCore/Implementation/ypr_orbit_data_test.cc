@@ -43,7 +43,7 @@ public:
   Time t;
   boost::shared_ptr<CartesianFixed> pos_cf;
   boost::shared_ptr<CartesianInertial> pos_ci;
-  boost::array<double, 3> vel_cf, vel_ci;
+  boost::array<double, 3> vel_cf{}, vel_ci{};
   double yaw, pitch, roll;
   boost::math::quaternion<double> quat_sc_to_orb;
 };

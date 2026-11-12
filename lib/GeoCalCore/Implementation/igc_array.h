@@ -70,7 +70,7 @@ public:
   void assume_igc_independent(bool v) { assume_igc_independent_ = v; }
 protected:
   std::vector<boost::shared_ptr<ImageGroundConnection>> igc_list;
-  bool assume_igc_independent_;
+  bool assume_igc_independent_{};
   IgcArray() = default;
 private:
   GEOCAL_SERIALIZABLE_WITH_SPLIT();

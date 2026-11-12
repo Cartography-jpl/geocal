@@ -44,7 +44,7 @@ public:
   virtual boost::math::quaternion<double> acorr(const Time& T) const = 0;
   bool pos_corr_is_cf() const;
 private:
-  mutable bool pos_corr_is_cf_cache_;
+  mutable bool pos_corr_is_cf_cache_{};
   mutable bool pos_corr_is_cf_cache_valid_;
   GEOCAL_SERIALIZABLE();
 };

@@ -230,22 +230,22 @@ public:
 private:
   boost::shared_ptr<Orbit> orb;
   boost::shared_ptr<Camera> cam;
-  int band_; ///< Camera band to use.
+  int band_{}; ///< Camera band to use.
   boost::shared_ptr<TimeTable> tt;
   boost::shared_ptr<Refraction> ref;
   boost::shared_ptr<VelocityAberration> velocity_aberration_;
-  Time min_time_;                 ///< Minimum time we search around
-  Time max_time_;                 ///< Maximum time we search around
-  mutable Time last_time;         ///< Time from last point we did IPI
-                                  ///for.
-  double local_time_window_size_; ///< How large of a window to search
-                                  ///around last solution, in seconds
-  double root_min_separation_;    ///< How far apart in seconds we look
-                                  ///for solutions to the collinearity
-                                  ///equation.
-  double time_tolerance_;         ///< How accurate we find the time.
-  double max_frame_extend_;       // Maximum FrameCoordinate outside of
-                                  // the camera that we consider 'ok'.
+  Time min_time_;                   ///< Minimum time we search around
+  Time max_time_;                   ///< Maximum time we search around
+  mutable Time last_time;           ///< Time from last point we did IPI
+                                    ///for.
+  double local_time_window_size_{}; ///< How large of a window to search
+                                    ///around last solution, in seconds
+  double root_min_separation_{};    ///< How far apart in seconds we look
+                                    ///for solutions to the collinearity
+                                    ///equation.
+  double time_tolerance_{};         ///< How accurate we find the time.
+  double max_frame_extend_;         // Maximum FrameCoordinate outside of
+                                    // the camera that we consider 'ok'.
   bool time_acquisition_adjustment_;
 
   //-----------------------------------------------------------------------

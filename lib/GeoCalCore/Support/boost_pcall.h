@@ -54,7 +54,7 @@ public:
     pthread_sigmask(SIG_SETMASK, &old, nullptr);
   }
 private:
-  sigset_t set, old;
+  sigset_t set{}, old{};
   bool was_pending;
 };
 

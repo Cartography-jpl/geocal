@@ -60,7 +60,7 @@ protected:
   GdalDem() = default;
 private:
   std::string fname;
-  int band_id_;
+  int band_id_{};
   boost::shared_ptr<GdalBase> gdal;
 
   void initialize(const std::string& Fname, const boost::shared_ptr<Datum>& D,

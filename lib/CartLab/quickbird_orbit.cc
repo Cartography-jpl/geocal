@@ -115,7 +115,7 @@ boost::shared_ptr<OrbitData> QuickBirdOrbit::orbit_data(Time T) const
 
   int i = (int)floor((T - eph->min_time()) / eph->time_spacing());
   double toffset = T - (eph->min_time() + i * eph->time_spacing());
-  boost::array<double, 3> p1, v1, p2, v2, pres, vres;
+  boost::array<double, 3> p1{}, v1{}, p2{}, v2{}, pres{}, vres{};
   const boost::array<double, 12>& e1 = eph->ephemeris()[i];
   const boost::array<double, 12>& e2 = eph->ephemeris()[i + 1];
   p1[0] = e1[0];

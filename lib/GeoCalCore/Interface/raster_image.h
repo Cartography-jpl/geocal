@@ -102,7 +102,7 @@ public:
     double dt5 = t2 - t1;
     double t6 = t3 + (t4 - t3) * (Sample - j);
     double dt6 = t4 - t3;
-    boost::array<double, 2> res;
+    boost::array<double, 2> res{};
     res[0] = t6 - t5;
     res[1] = dt5 + (dt6 - dt5) * (Line - i);
     return res;

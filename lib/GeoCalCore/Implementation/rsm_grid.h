@@ -382,12 +382,12 @@ private:
         }
       }
   }
-  double x_start_, y_start_, z_start_, x_delta_, y_delta_, z_delta_;
-  int min_line_, max_line_, min_sample_, max_sample_;
-  bool ignore_igc_error_in_fit_;
-  int total_number_row_digit_, total_number_col_digit_,
-      number_fractional_row_digit_, number_fractional_col_digit_;
-  int row_section_number_, col_section_number_;
+  double x_start_{}, y_start_{}, z_start_{}, x_delta_{}, y_delta_{}, z_delta_{};
+  int min_line_{}, max_line_{}, min_sample_{}, max_sample_{};
+  bool ignore_igc_error_in_fit_{};
+  int total_number_row_digit_{}, total_number_col_digit_{},
+      number_fractional_row_digit_{}, number_fractional_col_digit_{};
+  int row_section_number_{}, col_section_number_{};
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

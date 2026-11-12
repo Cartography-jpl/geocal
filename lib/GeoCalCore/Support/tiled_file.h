@@ -252,12 +252,12 @@ public:
                                 const double* V) = 0;
 
 protected:
-  boost::array<index, D> size_; ///< File size
-  mutable unsigned int number_swap_;
+  boost::array<index, D> size_{}; ///< File size
+  mutable unsigned int number_swap_{};
   ///< Number of swaps that have
   ///occured.
-  unsigned int number_tile_;
-  boost::array<index, D> tile_size_;
+  unsigned int number_tile_{};
+  boost::array<index, D> tile_size_{};
   ///< Nominal size of tile.
   GEOCAL_SERIALIZABLE_SPLIT();
 };
@@ -514,7 +514,7 @@ public:
   boost::multi_array<T, D> read(const boost::array<index, D>& Min_index,
                                 const boost::array<index, D>& Max_index) const
   {
-    boost::array<index, D> sz;
+    boost::array<index, D> sz{};
     for(std::size_t i = 0; i < D; ++i) {
       if(Min_index[i] < 0 || Min_index[i] >= Max_index[i] ||
          Max_index[i] > TiledFileBase<D>::size()[i]) {
@@ -540,7 +540,7 @@ public:
   void write(const boost::array<index, D>& Min_index,
              const boost::multi_array<T, D>& V) const
   {
-    boost::array<index, D> max_index;
+    boost::array<index, D> max_index{};
     for(std::size_t i = 0; i < D; ++i) {
       max_index[i] = Min_index[i] + V.shape()[i];
       if(Min_index[i] < 0 || Min_index[i] >= max_index[i] ||
@@ -626,7 +626,7 @@ public:
                      const boost::array<index, D>& Max_index,
                      const int* V) override
   {
-    boost::array<index, D> sz;
+    boost::array<index, D> sz{};
     for(std::size_t i = 0; i < D; ++i)
       sz[i] = Max_index[i] - Min_index[i];
     boost::multi_array<T, D> dat(sz);
@@ -652,7 +652,7 @@ public:
                         const boost::array<index, D>& Max_index,
                         const double* V) override
   {
-    boost::array<index, D> sz;
+    boost::array<index, D> sz{};
     for(std::size_t i = 0; i < D; ++i)
       sz[i] = Max_index[i] - Min_index[i];
     boost::multi_array<T, D> dat(sz);
@@ -722,8 +722,8 @@ protected:
     // REQUIRE: Index[i] < size(i).
     //---------------------------------------------------------------------------
 
-    boost::array<index, D> min_index;
-    boost::array<index, D> max_index;
+    boost::array<index, D> min_index{};
+    boost::array<index, D> max_index{};
     for(std::size_t i = 0; i < D; ++i) {
       range_max_check(Index[i], TiledFileBase<D>::size_[i]);
       min_index[i] = (Index[i] / TiledFileBase<D>::tile_size_[i]) *
@@ -752,7 +752,7 @@ protected:
       (*next_swap_).swap(min_index, max_index);
       read_tile(min_index, max_index, &(*next_swap_).data(min_index));
     } catch(...) {
-      boost::array<index, D> t;
+      boost::array<index, D> t{};
       for(std::size_t i = 0; i < D; ++i)
         t[i] = 0;
       next_swap_->swap(t, t);
@@ -783,7 +783,7 @@ protected:
 
   virtual void clear_tile() const
   {
-    boost::array<index, D> min_index;
+    boost::array<index, D> min_index{};
     for(std::size_t i = 0; i < D; ++i)
       min_index[i] = 0;
     using Tl = Tile<T, D>;

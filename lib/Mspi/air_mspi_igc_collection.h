@@ -240,7 +240,7 @@ public:
   }
 private:
   boost::shared_ptr<Dem> dem;
-  double dem_resolution;
+  double dem_resolution{};
   boost::shared_ptr<MspiCamera> camera_;
   boost::shared_ptr<MspiGimbal> gimbal_;
   boost::shared_ptr<Orbit> orbit_;

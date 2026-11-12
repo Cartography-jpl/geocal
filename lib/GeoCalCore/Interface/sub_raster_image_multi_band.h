@@ -27,7 +27,7 @@ public:
   }
 private:
   boost::shared_ptr<RasterImageMultiBand> rmb;
-  int sl, ss, nl, ns;
+  int sl{}, ss{}, nl{}, ns{};
   SubRasterImageMultiBand() = default;
   GEOCAL_SERIALIZABLE();
 };

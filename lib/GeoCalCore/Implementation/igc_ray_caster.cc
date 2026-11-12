@@ -169,7 +169,7 @@ blitz::Array<double, 6> IgcRayCaster::next_position()
       for(int i1 = 0; i1 < result_cache.shape()[1]; ++i1)
         for(int i3 = 0; i3 < result_cache.shape()[3]; ++i3)
           for(int i4 = 0; i4 < result_cache.shape()[4]; ++i4) {
-            boost::array<double, 3> pv;
+            boost::array<double, 3> pv{};
             pv[0] = cf_lv(i0, i1, i2, i3, i4, 0, 0);
             pv[1] = cf_lv(i0, i1, i2, i3, i4, 0, 1);
             pv[2] = cf_lv(i0, i1, i2, i3, i4, 0, 2);

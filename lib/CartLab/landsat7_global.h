@@ -39,7 +39,7 @@ public:
 protected:
   Landsat7Global() = default;
 private:
-  Band band_;
+  Band band_ = BAND1;
   GEOCAL_SERIALIZABLE();
 };
 }

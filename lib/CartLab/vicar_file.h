@@ -321,13 +321,13 @@ private:
   ///< Cache of MapInfo information.
   std::set<std::string> prop_set_; ///<List of properties.
   std::string fname_;
-  bool force_area_pixel_;
-  int unit_;
-  mutable int number_line_;
-  mutable int number_sample_;
-  mutable int number_band_;
-  access_type access_;
-  data_type type_;
+  bool force_area_pixel_{};
+  int unit_{};
+  mutable int number_line_{};
+  mutable int number_sample_{};
+  mutable int number_band_{};
+  access_type access_ = READ;
+  data_type type_ = VICAR_BYTE;
   std::map<std::string, int> label_type_;
   std::map<std::string, int> label_nelement_;
   std::map<std::string, int> label_maxlength_;

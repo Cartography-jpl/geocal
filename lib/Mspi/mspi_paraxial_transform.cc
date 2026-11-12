@@ -28,8 +28,7 @@ const int number_c_parameter = 12;
 //-----------------------------------------------------------------------
 
 MspiParaxialTransform::MspiParaxialTransform(const std::string& File_name)
-  : fname(File_name),
-    paraxial_y_mode_(0) // default, use real Y input to paraxial Y
+  : fname(File_name)
 {
   Range ra = Range::all();
   MspiConfigFile config(File_name);

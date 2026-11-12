@@ -62,8 +62,8 @@ protected:
   }
 private:
   RasterImageWrap() = default;
-  const CalcRasterMultiBand* mband;
-  int band;
+  const CalcRasterMultiBand* mband{};
+  int band{};
   GEOCAL_SERIALIZABLE();
 };
 }

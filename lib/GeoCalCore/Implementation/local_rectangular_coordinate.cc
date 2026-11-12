@@ -217,7 +217,7 @@ LocalRectangularCoordinate::LocalRectangularCoordinate(
   if(cf->naif_code() != naif_code())
     throw Exception(
         "Naif code of Gc doesn't match that of the LocalRcParameter");
-  boost::array<double, 3> t;
+  boost::array<double, 3> t{};
   t[0] = cf->position[0] - parameter->cf_offset[0];
   t[1] = cf->position[1] - parameter->cf_offset[1];
   t[2] = cf->position[2] - parameter->cf_offset[2];
@@ -227,7 +227,7 @@ LocalRectangularCoordinate::LocalRectangularCoordinate(
 boost::shared_ptr<CartesianFixed>
 LocalRectangularCoordinate::convert_to_cf() const
 {
-  boost::array<double, 3> t;
+  boost::array<double, 3> t{};
   mul_t(parameter->cf_to_rc, position, t);
   t[0] += parameter->cf_offset[0];
   t[1] += parameter->cf_offset[1];

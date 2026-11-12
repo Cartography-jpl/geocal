@@ -94,7 +94,7 @@ OrbitQuaternionListOffset::orbit_data_create(Time T) const
   boost::shared_ptr<QuaternionOrbitData> od =
       orbit_underlying()->orbit_data_create(T);
   ScLookVector slv(pos_off_(0), pos_off_(1), pos_off_(2));
-  boost::array<double, 3> pos_off;
+  boost::array<double, 3> pos_off{};
   if(od->from_cf()) {
     CartesianFixedLookVector lv = od->cf_look_vector(slv);
     pos_off = lv.look_vector;
@@ -115,7 +115,7 @@ boost::shared_ptr<OrbitData> OrbitScCoorOffset::orbit_data(Time T) const
     throw Exception("OrbitScCoorOffset only works with orbits that return a "
                     "QuaternionOrbitData");
   ScLookVector slv(pos_off_(0), pos_off_(1), pos_off_(2));
-  boost::array<double, 3> pos_off;
+  boost::array<double, 3> pos_off{};
   if(od->from_cf()) {
     CartesianFixedLookVector lv = od->cf_look_vector(slv);
     pos_off = lv.look_vector;

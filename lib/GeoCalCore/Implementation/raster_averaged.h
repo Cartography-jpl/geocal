@@ -75,9 +75,9 @@ protected:
   RasterAveraged() = default;
 private:
   boost::shared_ptr<RasterImage> raw_data_;
-  bool ignore_zero_;
-  int number_line_per_pixel_;
-  int number_sample_per_pixel_;
+  bool ignore_zero_{};
+  int number_line_per_pixel_{};
+  int number_sample_per_pixel_{};
   GEOCAL_SERIALIZABLE();
 };
 
@@ -156,9 +156,9 @@ protected:
   RasterAveragedMultiBand() = default;
 private:
   boost::shared_ptr<RasterImageMultiBand> raw_data_;
-  bool ignore_zero_;
-  int number_line_per_pixel_;
-  int number_sample_per_pixel_;
+  bool ignore_zero_{};
+  int number_line_per_pixel_{};
+  int number_sample_per_pixel_{};
   GEOCAL_SERIALIZABLE();
 };
 
@@ -220,8 +220,8 @@ protected:
   ImageMaskAveraged() = default;
 private:
   boost::shared_ptr<ImageMask> data_;
-  int number_line_per_pixel_;
-  int number_sample_per_pixel_;
+  int number_line_per_pixel_{};
+  int number_sample_per_pixel_{};
   GEOCAL_SERIALIZABLE();
 };
 
@@ -363,10 +363,10 @@ protected:
 private:
   void init();
   boost::shared_ptr<ImageGroundConnection> ig_;
-  int number_line_per_pixel_;
-  int number_sample_per_pixel_;
-  bool in_memory_;
-  bool ignore_zero_;
+  int number_line_per_pixel_{};
+  int number_sample_per_pixel_{};
+  bool in_memory_{};
+  bool ignore_zero_{};
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

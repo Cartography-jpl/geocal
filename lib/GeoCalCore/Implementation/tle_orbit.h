@@ -52,7 +52,7 @@ private:
   static double geophs[8];
   std::string tle_;
   mutable bool elem_filled_in;
-  mutable double elems[10];
+  mutable double elems[10]{};
   mutable Time epoch_;
   void fill_in_elems() const;
   TleOrbit() : elem_filled_in(false) {}

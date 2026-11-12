@@ -61,8 +61,9 @@ public:
 protected:
   RsmIdTiming() = default;
 private:
-  int number_row_acquired_simultaneously_, number_col_acquired_simultaneously_;
-  double time_between_adjacent_row_group_, time_between_adjacent_col_group_;
+  int number_row_acquired_simultaneously_{},
+      number_col_acquired_simultaneously_{};
+  double time_between_adjacent_row_group_{}, time_between_adjacent_col_group_{};
   GEOCAL_SERIALIZABLE();
 };
 
@@ -255,7 +256,7 @@ private:
   std::vector<boost::shared_ptr<GroundCoordinate>> ground_domain_vertex_;
   boost::shared_ptr<GroundCoordinate> ground_reference_point_;
   boost::optional<int> full_number_line_, full_number_sample_;
-  int min_line_, max_line_, min_sample_, max_sample_;
+  int min_line_{}, max_line_{}, min_sample_{}, max_sample_{};
   GEOCAL_SERIALIZABLE();
 };
 }

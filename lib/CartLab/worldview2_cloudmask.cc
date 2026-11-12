@@ -48,7 +48,7 @@ protected:
   WorldView2CloudMaskHelper() = default;
 private:
   boost::shared_ptr<RasterImage> band_1, band_8;
-  double cloud_threshold, shadow_threshold;
+  double cloud_threshold{}, shadow_threshold{};
   GEOCAL_SERIALIZABLE();
 };
 }

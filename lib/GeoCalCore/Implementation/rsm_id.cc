@@ -373,7 +373,7 @@ inline bool ground_domain_test(const boost::array<double, 3>& x,
                                const boost::array<double, 3>& t3)
 {
   // This is (x-t1)^T((t2-t1) x (t3-t1)) >=0
-  boost::array<double, 3> t4, t5, t6, t7;
+  boost::array<double, 3> t4{}, t5{}, t6{}, t7{};
   for(int i = 0; i < 3; ++i) {
     t4[i] = x[i] - t1[i];
     t5[i] = t2[i] - t1[i];
@@ -391,11 +391,11 @@ inline bool ground_domain_test(const boost::array<double, 3>& x,
 
 bool RsmId::in_ground_domain(const GroundCoordinate& Gc) const
 {
-  boost::array<double, 3> x;
+  boost::array<double, 3> x{};
   coordinate_converter()->convert_to_coordinate(Gc, x[0], x[1], x[2]);
   std::vector<boost::array<double, 3>> v;
   for(int i = 0; i < 8; ++i) {
-    boost::array<double, 3> t;
+    boost::array<double, 3> t{};
     coordinate_converter()->convert_to_coordinate(*ground_domain_vertex_[i],
                                                   t[0], t[1], t[2]);
     v.push_back(t);

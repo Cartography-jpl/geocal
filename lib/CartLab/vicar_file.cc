@@ -126,9 +126,8 @@ VicarFile::VicarFile(const std::string& Fname, access_type Access,
 VicarFile::VicarFile(const std::string& Fname, int Number_line,
                      int Number_sample, const std::string& Type,
                      compression Compress)
-  : fname_(Fname), force_area_pixel_(false), unit_(-1),
-    number_line_(Number_line), number_sample_(Number_sample), number_band_(1),
-    access_(WRITE)
+  : fname_(Fname), unit_(-1), number_line_(Number_line),
+    number_sample_(Number_sample), number_band_(1), access_(WRITE)
 {
 #ifdef HAVE_VICAR_RTL
   unit_ = file_name_to_unit(Fname);
@@ -168,9 +167,8 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
                      int Number_sample, int Number_band,
                      const std::string& Type, const std::string& Org,
                      compression Compress)
-  : fname_(Fname), force_area_pixel_(false), unit_(-1),
-    number_line_(Number_line), number_sample_(Number_sample),
-    number_band_(Number_band), access_(WRITE)
+  : fname_(Fname), unit_(-1), number_line_(Number_line),
+    number_sample_(Number_sample), number_band_(Number_band), access_(WRITE)
 {
 #ifdef HAVE_VICAR_RTL
   if(Org == "BIP")
@@ -238,8 +236,8 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
                      int Number_band, const std::string& Type,
                      const std::string& Name, const std::string& Org,
                      compression Compress)
-  : force_area_pixel_(false), unit_(-1), number_line_(Number_line),
-    number_sample_(Number_sample), number_band_(Number_band), access_(WRITE)
+  : unit_(-1), number_line_(Number_line), number_sample_(Number_sample),
+    number_band_(Number_band), access_(WRITE)
 {
 #ifdef HAVE_VICAR_RTL
   if(Org == "BIP")
@@ -287,7 +285,7 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
 //-----------------------------------------------------------------------
 
 VicarFile::VicarFile(int Instance, access_type Access, const std::string& Name)
-  : force_area_pixel_(false), unit_(-1), access_(Access)
+  : unit_(-1), access_(Access)
 {
 #ifdef HAVE_VICAR_RTL
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);

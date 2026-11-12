@@ -26,8 +26,8 @@ public:
   //-----------------------------------------------------------------------
 
   FrameCoordinate(double L, double S) : line(L), sample(S) {}
-  double line;   ///< Line number
-  double sample; ///< Sample number
+  double line{};   ///< Line number
+  double sample{}; ///< Sample number
   void print(std::ostream& Os) const;
 private:
   GEOCAL_SERIALIZABLE();

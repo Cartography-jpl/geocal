@@ -91,9 +91,9 @@ public:
 public:
   blitz::Array<double, 2> blitz_array_;
   gsl_matrix* gsl_matrix_;
-  bool owned_; // This only applies to gsl_matrix_,
+  bool owned_{}; // This only applies to gsl_matrix_,
   // blitz_array manages itself.
-  bool block_owned_;
+  bool block_owned_{};
 };
 
 /****************************************************************/ /**
@@ -181,9 +181,9 @@ public:
 public:
   blitz::Array<double, 1> blitz_array_;
   gsl_vector* gsl_vector_;
-  bool owned_; // This only applies to gsl_vector_,
+  bool owned_{}; // This only applies to gsl_vector_,
   // blitz_array manages itself.
-  bool block_owned_;
+  bool block_owned_{};
 };
 }
 #endif

@@ -1738,6 +1738,16 @@ in short:
      copy constructor but the implicit, shallow (or, for Blitz arrays,
      same-shape-only) copy assignment; that is deleted (unused).
      `MapInfo`, `ArrayAd`, `AutoDerivative` declare `~X() = default`.
+   * *Done 2026-11-11:* `cppcoreguidelines-pro-type-member-init` (442).
+     clang-tidy's fixes: `{}` default member initializers (289 fields
+     some constructor left uninitialized, mostly default constructors
+     used before loading an archive) and `{}` on 153 local
+     `boost::array`s and C structs (all small; zeroing costs nothing).
+     Header fixes reported from several translation units under
+     different path spellings came out doubled (`x{} {}`), fixed by
+     hand. Enum members (33, no automatic fix) got the default the
+     constructors use (`READ`, `LINEAR`, ...); `Rpc()` left `rpc_type`
+     undefined, now `RPC_B`.
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,

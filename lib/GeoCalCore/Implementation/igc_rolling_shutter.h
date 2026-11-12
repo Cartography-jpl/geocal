@@ -45,9 +45,9 @@ public:
       Vres[i] = (c1[i] + (c2[i] * 2 + c3[i] * (3 * t)) * t) / tspace;
   }
 private:
-  boost::array<double, 3> c0, c1, c2, c3;
+  boost::array<double, 3> c0{}, c1{}, c2{}, c3{};
   Time tmin;
-  double tspace;
+  double tspace{};
 };
 // Helper class that does a fast interpolation of quaternion rotations
 class QuaternionInterpolate {
@@ -66,7 +66,7 @@ public:
 private:
   boost::math::quaternion<double> q1, q2;
   Time tmin;
-  double tspace;
+  double tspace{};
 };
 }
 
@@ -321,13 +321,13 @@ private:
   }
   boost::shared_ptr<CartesianFixed> position_cf(const Time& Tm) const
   {
-    boost::array<double, 3> p;
+    boost::array<double, 3> p{};
     position_cf(Tm, p);
     return od1->position_cf()->create(p);
   }
   boost::math::quaternion<double> velocity_cf(const Time& Tm) const
   {
-    boost::array<double, 3> v;
+    boost::array<double, 3> v{};
     pinterp.velocity(Tm, v);
     return boost::math::quaternion<double>(0, v[0], v[1], v[2]);
   }
@@ -347,11 +347,11 @@ private:
   boost::shared_ptr<TimeTable> time_table_;
   boost::shared_ptr<Camera> cam;
   boost::shared_ptr<Refraction> refraction_;
-  RollDirection roll_direction_;
-  double res;
-  int b;
-  double max_h;
-  double time_tolerance_;
+  RollDirection roll_direction_ = ROLL_LINE_DIRECTION;
+  double res{};
+  int b{};
+  double max_h{};
+  double time_tolerance_{};
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

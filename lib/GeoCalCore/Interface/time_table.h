@@ -168,8 +168,8 @@ public:
   double time_space() const { return tspace; }
 private:
   Time t_min_line;
-  int max_l;
-  double tspace;
+  int max_l{};
+  double tspace{};
   ConstantSpacingTimeTable() = default;
   GEOCAL_SERIALIZABLE();
 };
@@ -243,9 +243,9 @@ public:
   int framelet_size() const { return framelet_size_; }
 private:
   Time t_min_line;
-  int max_l;
-  int framelet_size_;
-  double tspace;
+  int max_l{};
+  int framelet_size_{};
+  double tspace{};
   ConstantSpacingFrameletTimeTable() = default;
   GEOCAL_SERIALIZABLE();
 };
@@ -311,7 +311,7 @@ public:
     return tlist[i];
   }
 protected:
-  int min_line_;
+  int min_line_{};
   std::vector<Time> tlist;
   MeasuredTimeTable() = default;
   GEOCAL_SERIALIZABLE();

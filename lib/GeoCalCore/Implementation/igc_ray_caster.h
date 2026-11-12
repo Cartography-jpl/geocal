@@ -178,11 +178,11 @@ protected:
   IgcRayCaster() = default;
 private:
   boost::shared_ptr<ImageGroundConnection> igc;
-  int start_position_, npos_, ind, nintegration_step, nsub_line, nsub_sample,
-      start_sample_, number_sample_, number_line_framelet_;
-  bool is_forward;
-  bool include_path_distance_;
-  double resolution, max_height;
+  int start_position_{}, npos_{}, ind{}, nintegration_step{}, nsub_line{},
+      nsub_sample{}, start_sample_{}, number_sample_{}, number_line_framelet_{};
+  bool is_forward{};
+  bool include_path_distance_{};
+  double resolution{}, max_height{};
   // Results from the last call to next_position. We save this both to
   // prevent allocating/freeing at every position, and for use in
   // determining the starting point for the next position.

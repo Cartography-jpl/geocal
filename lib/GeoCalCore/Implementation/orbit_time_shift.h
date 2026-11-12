@@ -50,7 +50,7 @@ protected:
   OrbitTimeShift() = default;
 private:
   boost::shared_ptr<Orbit> orbit_original_;
-  double time_shift_;
+  double time_shift_{};
   GEOCAL_SERIALIZABLE();
 };
 }

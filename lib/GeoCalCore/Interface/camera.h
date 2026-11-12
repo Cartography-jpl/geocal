@@ -234,7 +234,7 @@ public:
   int start_sample() const { return start_sample_; }
 private:
   boost::shared_ptr<Camera> cam_;
-  int start_line_, start_sample_, number_line_, number_sample_;
+  int start_line_{}, start_sample_{}, number_line_{}, number_sample_{};
   SubCamera() = default;
   GEOCAL_SERIALIZABLE();
 };

@@ -145,9 +145,9 @@ protected:
                      const boost::array<double, 3>& vel_ci);
 
 private:
-  double yaw_;              // Rotation about Z-axis in degrees
-  double pitch_;            // Rotation about Y-axis in degrees
-  double roll_;             // Rotation about X-axis in degrees
+  double yaw_{};            // Rotation about Z-axis in degrees
+  double pitch_{};          // Rotation about Y-axis in degrees
+  double roll_{};           // Rotation about X-axis in degrees
   std::string euler_order_; // e.g., "ZYX", "XYZ", "321"
 
   GEOCAL_SERIALIZABLE();

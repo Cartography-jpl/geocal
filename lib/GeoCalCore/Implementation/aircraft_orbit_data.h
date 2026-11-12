@@ -95,8 +95,8 @@ protected:
                   const boost::array<double, 3>& Vel_fixed, double Roll,
                   double Pitch, double Heading, VerticalDefinition V);
 private:
-  double roll_, pitch_, heading_;
-  VerticalDefinition vertical_definition_;
+  double roll_{}, pitch_{}, heading_{};
+  VerticalDefinition vertical_definition_ = GEODETIC_VERTICAL;
   Geodetic position_geodetic_;
   GEOCAL_SERIALIZABLE();
 };

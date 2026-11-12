@@ -103,11 +103,11 @@ public:
 private:
   boost::shared_ptr<ImageGroundConnection> igc1, igc2;
   boost::shared_ptr<ImageMatcher> matcher_;
-  bool map_project_on_demand_;
+  bool map_project_on_demand_{};
   boost::shared_ptr<RasterImage> simg1, simg2;
   // How many image pixels go into a surface pixel. Used to scale line
   // and sample sigma in image matcher.
-  double pix_fact;
+  double pix_fact{};
   SurfaceImageToImageMatch() = default;
   GEOCAL_SERIALIZABLE();
 };

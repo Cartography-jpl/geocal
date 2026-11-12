@@ -77,7 +77,7 @@ public:
   std::complex<double>*afftin, *afftout, *bfftin, *bfftout;
   bool nohpf{false}; // If true, shut off high pass filter.
   bool subpix{true}; // If true, then get subpixel accuracy.
-  mutable double vmax;
+  mutable double vmax{};
   void rfit(double* vloff, double* vsoff, double corr[3][3],
             const blitz::Array<double, 2>& chip1,
             const blitz::Array<double, 2>& asrch) const;

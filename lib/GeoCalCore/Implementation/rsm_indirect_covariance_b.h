@@ -50,7 +50,7 @@ public:
 private:
   blitz::Array<double, 2> cov_;
   blitz::Array<double, 2> time_correlation_;
-  int time_correlation_domain_flag_;
+  int time_correlation_domain_flag_{};
   GEOCAL_SERIALIZABLE();
 };
 

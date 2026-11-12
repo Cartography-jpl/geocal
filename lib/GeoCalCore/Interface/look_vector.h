@@ -24,7 +24,7 @@ public:
   /// and length.
   //-----------------------------------------------------------------------
 
-  boost::array<T, 3> look_vector;
+  boost::array<T, 3> look_vector{};
 
   //-----------------------------------------------------------------------
   /// Look vector as a quaternion.
@@ -53,7 +53,7 @@ public:
 
   boost::array<T, 3> direction() const
   {
-    boost::array<T, 3> res;
+    boost::array<T, 3> res{};
     T l = length();
     res[0] = look_vector[0] / l;
     res[1] = look_vector[1] / l;

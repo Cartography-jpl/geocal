@@ -70,10 +70,10 @@ public:
 
   int naif_code() const override { return EARTH_NAIF_CODE; }
 private:
-  double lat_;              ///< Latitude, in degrees.
-  double lon_;              ///< Longitude, in degrees.
-  double height_ellipsoid_; ///< Height above ellipsoid, in meters.
-  friend class Ecr;         // This is a friend in order to
+  double lat_{};              ///< Latitude, in degrees.
+  double lon_{};              ///< Longitude, in degrees.
+  double height_ellipsoid_{}; ///< Height above ellipsoid, in meters.
+  friend class Ecr;           // This is a friend in order to
   // optimize the conversion of Ecr to
   // Geodetic, which it turns out is a
   // bottleneck in some programs.
@@ -158,10 +158,10 @@ public:
 
   int naif_code() const override { return EARTH_NAIF_CODE; }
 private:
-  double lat_;              ///< Latitude, in degrees.
-  double lon_;              ///< Longitude, in degrees.
-  double height_ellipsoid_; ///< Height above ellipsoid, in meters.
-  friend class Ecr;         // This is a friend in order to
+  double lat_{};              ///< Latitude, in degrees.
+  double lon_{};              ///< Longitude, in degrees.
+  double height_ellipsoid_{}; ///< Height above ellipsoid, in meters.
+  friend class Ecr;           // This is a friend in order to
   // optimize the conversion of Ecr to
   // Geodetic, which it turns out is a
   // bottleneck in some programs.
@@ -225,9 +225,9 @@ public:
   int naif_code() const override { return EARTH_NAIF_CODE; }
 private:
   double earth_radius(double Latitude) const;
-  double lat_;              ///< Latitude, in degrees.
-  double lon_;              ///< Longitude, in degrees.
-  double height_ellipsoid_; ///< Height above ellipsoid, in meters.
+  double lat_{};              ///< Latitude, in degrees.
+  double lon_{};              ///< Longitude, in degrees.
+  double height_ellipsoid_{}; ///< Height above ellipsoid, in meters.
   GEOCAL_SERIALIZABLE();
 };
 }

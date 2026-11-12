@@ -75,12 +75,12 @@ private:
   boost::shared_ptr<RasterImageMultiBand> rimg;
   // This is the window and dougnut half size (it turns out this is a
   // more convenient number than the full window size).
-  int whsize, dhsize;
+  int whsize{}, dhsize{};
 
   // If true, we allow gore in a window and just exclude it in the
   // average. Otherwise we set a point to 0 if any point in the window
   // is 0.
-  bool allow_gore_;
+  bool allow_gore_{};
 
   // The input data, with 0's propagated
   mutable blitz::Array<double, 3> input_data;
@@ -109,7 +109,7 @@ protected:
   RasterImageWrapCvdNorm() = default;
 private:
   boost::shared_ptr<DoughnutAverage> davg_;
-  int band_;
+  int band_{};
   GEOCAL_SERIALIZABLE();
 };
 

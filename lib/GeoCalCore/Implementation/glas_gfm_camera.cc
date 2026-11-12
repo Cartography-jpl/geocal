@@ -251,10 +251,10 @@ public:
       }
     cache_stale = false;
   }
-  mutable double x_0, x_end, p_space, y_0, y_end;
-  mutable bool line_is_y;
-  mutable int nsamp;
-  mutable int dsamp;
+  mutable double x_0{}, x_end{}, p_space{}, y_0{}, y_end{};
+  mutable bool line_is_y{};
+  mutable int nsamp{};
+  mutable int dsamp{};
   mutable blitz::Array<double, 2> fa;
 };
 
@@ -391,8 +391,8 @@ public:
     cache_stale = false;
   }
   mutable blitz::Array<double, 5> fa;
-  mutable double max_pitch;
-  mutable double root_residual_needed;
+  mutable double max_pitch{};
+  mutable double root_residual_needed{};
 };
 
 blitz::Array<double, 1>

@@ -35,7 +35,7 @@ protected:
   ScaleImage() = default;
 private:
   boost::shared_ptr<RasterImage> raw_data_;
-  double scale_;
+  double scale_{};
   GEOCAL_SERIALIZABLE();
 };
 
@@ -74,7 +74,7 @@ protected:
   ScaleImageMultiBand() = default;
 private:
   boost::shared_ptr<RasterImageMultiBand> raw_data_;
-  double scale_;
+  double scale_{};
   GEOCAL_SERIALIZABLE();
 };
 

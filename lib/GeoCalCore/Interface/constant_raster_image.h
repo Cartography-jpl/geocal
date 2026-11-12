@@ -66,7 +66,7 @@ public:
 protected:
   ConstantRasterImage() = default;
 private:
-  int data_; /// <Underlying data.
+  int data_{}; /// <Underlying data.
   GEOCAL_SERIALIZABLE();
 };
 

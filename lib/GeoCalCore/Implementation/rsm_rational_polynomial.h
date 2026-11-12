@@ -233,11 +233,11 @@ public:
 protected:
   RsmRationalPolynomial() = default;
 private:
-  int row_section_number_, col_section_number_;
-  double line_offset_, line_scale_, sample_offset_, sample_scale_, x_offset_,
-      x_scale_, y_offset_, y_scale_, z_offset_, z_scale_;
-  int nline_fit_, nsample_fit_, nheight_fit_, nsecond_pass_fit_;
-  bool ignore_igc_error_in_fit_;
+  int row_section_number_{}, col_section_number_{};
+  double line_offset_{}, line_scale_{}, sample_offset_{}, sample_scale_{},
+      x_offset_{}, x_scale_{}, y_offset_{}, y_scale_{}, z_offset_{}, z_scale_{};
+  int nline_fit_{}, nsample_fit_{}, nheight_fit_{}, nsecond_pass_fit_{};
+  bool ignore_igc_error_in_fit_{};
   boost::optional<double> line_fit_error_, sample_fit_error_;
   RsmPolynomial line_num_, line_den_, sample_num_, sample_den_;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();

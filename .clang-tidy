@@ -51,7 +51,8 @@ Checks: >
   misc-use-anonymous-namespace,
   modernize-use-ranges,
   modernize-use-default-member-init,
-  cppcoreguidelines-special-member-functions
+  cppcoreguidelines-special-member-functions,
+  cppcoreguidelines-pro-type-member-init
 CheckOptions:
   # A class with only "~X() = default" (often "override") is fine.
   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true

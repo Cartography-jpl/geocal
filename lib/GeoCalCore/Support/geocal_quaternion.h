@@ -423,7 +423,7 @@ template<class T>
 inline boost::math::quaternion<T>
 determine_quat_rot(const boost::array<T, 3>& V1, const boost::array<T, 3>& V2)
 {
-  boost::array<T, 3> a;
+  boost::array<T, 3> a{};
   cross(V1, V2, a);
   T w = norm(V1) * norm(V2) + dot(V1, V2);
   boost::math::quaternion<T> res(w, a[0], a[1], a[2]);

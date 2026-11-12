@@ -28,7 +28,7 @@ protected:
   MagnifyReplicate() = default;
 private:
   boost::shared_ptr<RasterImage> raw_data;
-  int magfactor_;
+  int magfactor_{};
   GEOCAL_SERIALIZABLE();
 };
 }

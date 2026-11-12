@@ -260,6 +260,18 @@ replaced it long ago.
   printed to stderr instead of ending the program. Call `close()` first to
   get them as exceptions. `GdalRasterImage.save_to_erdas` now raises an
   error if writing the file fails (this used to end the program).
+- C++: classes that own a file, handle or buffer (`VicarFile`,
+  `IbisFile`, `GeotiffFile`, `MemoryMapArray`, `RefractionMsp`,
+  `PhaseCorrelationMatcher`, the GSL and FFTW wrappers, ...) can no
+  longer be copied; a copy released the resource twice. `RsmPolynomial`,
+  `PiecewiseLinear`, `RsmIndirectCovarianceB`, `LsmMatcher` and
+  `QuaternionOrbitData` can't be copy assigned (the implicit assignment
+  didn't make the deep copy their copy constructors do). Use the copy
+  constructor.
+- Members that a constructor left uninitialized (mostly default
+  constructors used before reading an archive) now start at zero, or for
+  enums at the usual default. A default constructed `Rpc` has `rpc_type`
+  `RPC_B` (it was undefined).
 - Writing RSM TREs (`tre_string` of the `Rsm*` classes) or an orbit DES
   from more than one thread at a time could garble the output or throw:
   the writers shared static `boost::format` objects, which formatting

@@ -114,7 +114,7 @@ boost::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
   // as MISR.
   //-----------------------------------------------------------------------
 
-  boost::array<double, 3> p, x, y, z, v;
+  boost::array<double, 3> p{}, x{}, y{}, z{}, v{};
   p[0] = pv(0);
   p[1] = pv(1);
   p[2] = pv(2);

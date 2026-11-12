@@ -77,7 +77,7 @@ template<class T, std::size_t D> struct Conv<boost::array<T, D>> {
   static boost::array<T, D> conv(const char* M)
   {
     std::istringstream is(M);
-    boost::array<T, D> res;
+    boost::array<T, D> res{};
     for(std::size_t i = 0; i < D; ++i)
       is >> res[i];
     return res;
@@ -272,7 +272,7 @@ protected:
   /// cleanup.
   //-----------------------------------------------------------------------
 
-  mutable GDALRasterBand* raster_band_;
+  mutable GDALRasterBand* raster_band_{};
 
   //-----------------------------------------------------------------------
   /// Size of file.

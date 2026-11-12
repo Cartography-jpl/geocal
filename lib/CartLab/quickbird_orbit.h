@@ -112,7 +112,7 @@ protected:
   std::string fname;
 private:
   std::vector<boost::array<double, D>> d;
-  double tspace;
+  double tspace{};
   Time stime;
 };
 

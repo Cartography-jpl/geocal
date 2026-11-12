@@ -241,7 +241,7 @@ protected:
     init(Number_tile, No_coverage_is_error, No_coverage_fill_value);
   }
 
-  RasterMultifile() : number_file_read_(0) {}
+  RasterMultifile() = default;
 
   void init(int Number_tile = 4, bool No_coverage_is_error = true,
             int No_coverage_fill_value = -1)
@@ -261,8 +261,7 @@ protected:
                   bool No_coverage_is_error = true,
                   int No_coverage_fill_value = -1)
     : RasterImageVariable(M), no_coverage_is_error_(No_coverage_is_error),
-      no_coverage_fill_value_(No_coverage_fill_value), number_file_read_(0),
-      tile(Number_tile)
+      no_coverage_fill_value_(No_coverage_fill_value), tile(Number_tile)
   {
     next_swap = tile.begin();
   }
@@ -277,19 +276,19 @@ protected:
   /// If true, we throw an error if we try to read an area with no data.
   //-----------------------------------------------------------------------
 
-  bool no_coverage_is_error_;
+  bool no_coverage_is_error_{};
 
   //-----------------------------------------------------------------------
   /// Fill value to return for areas with no coverage.
   //-----------------------------------------------------------------------
 
-  int no_coverage_fill_value_;
+  int no_coverage_fill_value_{};
 
   //-----------------------------------------------------------------------
   /// Number of files we have read.
   //-----------------------------------------------------------------------
 
-  mutable int number_file_read_;
+  mutable int number_file_read_{};
 private:
   mutable RasterMultifileTile mt_scratch;
   RasterMultifileTile& swap(int Line, int Sample) const;

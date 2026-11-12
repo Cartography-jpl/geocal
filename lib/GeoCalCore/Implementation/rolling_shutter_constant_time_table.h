@@ -64,8 +64,8 @@ protected:
   RollingShutterConstantTimeTable() = default;
 private:
   Time min_t;
-  int max_l;
-  double tspace;
+  int max_l{};
+  double tspace{};
   GEOCAL_SERIALIZABLE();
 };
 

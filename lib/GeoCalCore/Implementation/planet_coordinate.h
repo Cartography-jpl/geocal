@@ -345,9 +345,9 @@ public:
     return planet_radius_lat(lat_ * Constant::deg_to_rad);
   }
 private:
-  double lat_;              ///< Latitude, in degrees.
-  double lon_;              ///< Longitude, in degrees.
-  double height_ellipsoid_; ///< Height above ellipsoid, in
+  double lat_{};              ///< Latitude, in degrees.
+  double lon_{};              ///< Longitude, in degrees.
+  double height_ellipsoid_{}; ///< Height above ellipsoid, in
   ///meters.
   int naif_code_;
 

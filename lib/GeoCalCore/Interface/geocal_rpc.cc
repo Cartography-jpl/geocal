@@ -422,7 +422,7 @@ void Rpc::fit_all(const std::vector<double>& Line,
     double z = (Height[i] - height_offset) / height_scale;
     ln_lhs(i) = (Line[i] - line_offset) / line_scale;
     smp_lhs(i) = (Sample[i] - sample_offset) / sample_scale;
-    boost::array<double, 20> pjac;
+    boost::array<double, 20> pjac{};
     polynomial_jac(x, y, z, pjac);
     for(int j = 0; j < 20; ++j) {
       ln_jac(i, j) = pjac[j];
@@ -784,7 +784,7 @@ void Rpc::polynomial_jac(double x, double y, double z,
 void Rpc::jac_line(double x, double y, double z,
                    blitz::Array<double, 1> jac) const
 {
-  boost::array<double, 20> pjac;
+  boost::array<double, 20> pjac{};
   polynomial_jac(x, y, z, pjac);
   double f2 = evaluate_polynomial(line_denominator, x, y, z);
   int jind = 0;
@@ -804,7 +804,7 @@ void Rpc::jac_line(double x, double y, double z,
 void Rpc::jac_sample(double x, double y, double z,
                      blitz::Array<double, 1> jac) const
 {
-  boost::array<double, 20> pjac;
+  boost::array<double, 20> pjac{};
   polynomial_jac(x, y, z, pjac);
   double f3 = evaluate_polynomial(sample_denominator, x, y, z);
   int jind = 0;

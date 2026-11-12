@@ -143,7 +143,8 @@ protected:
     ;
   }
 
-  int number_line_, number_sample_, number_tile_line_, number_tile_sample_;
+  int number_line_{}, number_sample_{}, number_tile_line_{},
+      number_tile_sample_{};
   boost::shared_ptr<MapInfo> map_info_;
   boost::shared_ptr<Rpc> rpc_;
   boost::shared_ptr<Rsm> rsm_;

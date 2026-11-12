@@ -172,10 +172,10 @@ public:
 private:
   std::string calibration_date_, detection_type_;
   blitz::Array<double, 1> p_distort_;
-  double radial_distort_limit_;
+  double radial_distort_limit_{};
   mutable bool max_r2_filled_in;
-  mutable double max_rp2;
-  mutable double max_r2;
+  mutable double max_rp2{};
+  mutable double max_r2{};
   void fill_in_max() const;
   SensrbCamera() : p_distort_(7), max_r2_filled_in(false) {}
   GEOCAL_SERIALIZABLE();

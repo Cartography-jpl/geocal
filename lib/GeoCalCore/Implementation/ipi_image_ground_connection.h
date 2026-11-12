@@ -219,7 +219,7 @@ protected:
   }
 private:
   boost::shared_ptr<Ipi> ipi_;
-  double res, max_h;
+  double res{}, max_h{};
   mutable boost::multi_array<ScLookVector, 4> sc_look_vector_cache;
   GEOCAL_SERIALIZABLE();
 };

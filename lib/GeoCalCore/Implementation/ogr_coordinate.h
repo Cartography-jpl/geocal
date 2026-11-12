@@ -140,11 +140,11 @@ private:
   static void handle_gis_order(OGRSpatialReference& Ogr,
                                bool Use_traditional_gis_order);
   boost::shared_ptr<OGRSpatialReference> ogr_;
-  OGRCoordinateTransformation* ogr_transform_;
-  OGRCoordinateTransformation* ogr_inverse_transform_;
-  OGRCoordinateTransformation* ogr_cf_transform_;
-  OGRCoordinateTransformation* ogr_cf_inverse_transform_;
-  int naif_code_;
+  OGRCoordinateTransformation* ogr_transform_{};
+  OGRCoordinateTransformation* ogr_inverse_transform_{};
+  OGRCoordinateTransformation* ogr_cf_transform_{};
+  OGRCoordinateTransformation* ogr_cf_inverse_transform_{};
+  int naif_code_{};
   static void init_naif();
   static bool init_naif_done;
   static std::map<std::string, int> name_to_naif;
@@ -222,19 +222,19 @@ public:
   /// X coordinate, in coordinate system given by ogr.
   //-----------------------------------------------------------------------
 
-  double x;
+  double x{};
 
   //-----------------------------------------------------------------------
   /// Y coordinate, in coordinate system given by ogr.
   //-----------------------------------------------------------------------
 
-  double y;
+  double y{};
 
   //-----------------------------------------------------------------------
   /// Z coordinate, in coordinate system given by ogr.
   //-----------------------------------------------------------------------
 
-  double z;
+  double z{};
 
   int utm_zone() const;
 

@@ -71,8 +71,8 @@ private:
     {
     }
     Time tstart;
-    int lstart;
-    double tspace;
+    int lstart{};
+    double tspace{};
   };
   // This maps between line and time, and vice versa. Because of the
   // way map works, we index this by the *end* of the range that

@@ -150,12 +150,12 @@ private:
   void convert_cf_and_ci(const OrbitDes& orb);
   std::string id_;
   Time min_time_;
-  double tstep_;
-  bool is_cf_;
-  InterpolationType itype_;
-  LagrangeOrder lagrange_order_;
-  EphemerisDataQuality e_quality_;
-  EphemerisSource e_source_;
+  double tstep_{};
+  bool is_cf_{};
+  InterpolationType itype_ = LINEAR;
+  LagrangeOrder lagrange_order_ = NO_LAGRANGE;
+  EphemerisDataQuality e_quality_ = EPHEMERIS_QUALITY_GOOD;
+  EphemerisSource e_source_ = ACTUAL;
   blitz::Array<double, 2> pos;
   PosCsephb() = default;
   GEOCAL_SERIALIZABLE();
@@ -305,12 +305,12 @@ private:
   void convert_cf_and_ci(const OrbitDes& orb);
   std::string id_;
   Time min_time_;
-  double tstep_;
-  bool is_cf_;
-  InterpolationType itype_;
-  LagrangeOrder lagrange_order_;
-  AttitudeDataQuality a_quality_;
-  AttitudeSource a_source_;
+  double tstep_{};
+  bool is_cf_{};
+  InterpolationType itype_ = LINEAR;
+  LagrangeOrder lagrange_order_ = NO_LAGRANGE;
+  AttitudeDataQuality a_quality_ = ATTITUDE_QUALITY_GOOD;
+  AttitudeSource a_source_ = ACTUAL;
   blitz::Array<double, 2> att;
   AttCsattb() = default;
   GEOCAL_SERIALIZABLE();
@@ -376,7 +376,7 @@ public:
 private:
   boost::shared_ptr<PosCsephb> pos_;
   boost::shared_ptr<AttCsattb> att_;
-  int naif_code_;
+  int naif_code_{};
   OrbitDes() = default;
   GEOCAL_SERIALIZABLE();
 };

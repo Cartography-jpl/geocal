@@ -87,8 +87,8 @@ public:
 protected:
   RefractionSdp() = default;
 private:
-  double alt, lat, index_ref;
-  double k1, k2, dens_fac;
+  double alt{}, lat{}, index_ref{};
+  double k1{}, k2{}, dens_fac{};
   GEOCAL_SERIALIZABLE();
 };
 }

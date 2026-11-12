@@ -780,7 +780,7 @@ void QuaternionOrbitData::initialize(
   vel_ci = boost::math::quaternion<double>(0, vel_inertial[0], vel_inertial[1],
                                            vel_inertial[2]);
   vel_ci_with_der = vel_ci;
-  boost::array<double, 3> vcf;
+  boost::array<double, 3> vcf{};
   convert_position_and_velocity(Tm, *Pos_ci, vel_inertial, pos, vcf, ci_to_cf_);
   ci_to_cf_der_ = ci_to_cf_;
   have_ci_to_cf = true;
@@ -1135,7 +1135,7 @@ interpolate(const boost::array<T, 3>& P1, const boost::array<T, 3>& V1,
             boost::array<T, 3>& Vres)
 {
   const boost::array<T, 3>& c0 = P1;
-  boost::array<T, 3> c1, c2, c3;
+  boost::array<T, 3> c1{}, c2{}, c3{};
   for(int i = 0; i < 3; ++i) {
     c1[i] = V1[i] * tspace;
     c2[i] = (P2[i] - P1[i]) * 3 - (V2[i] + V1[i] * 2) * tspace;
@@ -1302,7 +1302,7 @@ boost::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
   vel2[1] = t2.vel_cf_with_der.R_component_3();
   vel2[2] = t2.vel_cf_with_der.R_component_4();
   ::interpolate(pos1, vel1, pos2, vel2, toffset, tspace, pos_cf, vel_cf);
-  boost::array<double, 3> p;
+  boost::array<double, 3> p{};
   p[0] = pos_cf[0].value();
   p[1] = pos_cf[1].value();
   p[2] = pos_cf[2].value();
@@ -1332,7 +1332,7 @@ boost::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
     vel2_ci[2] = t2.vel_ci_with_der.R_component_4();
     ::interpolate(pos1_ci, vel1_ci, pos2_ci, vel2_ci, toffset, tspace, pos_ci,
                   vel_ci);
-    boost::array<double, 3> p_ci;
+    boost::array<double, 3> p_ci{};
     p_ci[0] = pos_ci[0].value();
     p_ci[1] = pos_ci[1].value();
     p_ci[2] = pos_ci[2].value();
@@ -1363,7 +1363,7 @@ QuaternionOrbitData::interpolate(const QuaternionOrbitData& t1,
   double toffset = tm - t1.time();
   boost::math::quaternion<double> sc_to_cf_ = interpolate_quaternion_rotation(
       t1.sc_to_cf(), t2.sc_to_cf(), toffset, tspace);
-  boost::array<double, 3> pos1, pos2, vel1, vel2, vel_cf, pos_cf;
+  boost::array<double, 3> pos1{}, pos2{}, vel1{}, vel2{}, vel_cf{}, pos_cf{};
   pos1[0] = t1.pos->position[0];
   pos1[1] = t1.pos->position[1];
   pos1[2] = t1.pos->position[2];
@@ -1387,7 +1387,8 @@ QuaternionOrbitData::interpolate(const QuaternionOrbitData& t1,
         t1.ci_to_cf_der_, t2.ci_to_cf_der_, toffset, tspace);
     res->ci_to_cf_ = value(res->ci_to_cf_der_);
 
-    boost::array<double, 3> pos1_ci, pos2_ci, vel1_ci, vel2_ci, vel_ci, pos_ci;
+    boost::array<double, 3> pos1_ci{}, pos2_ci{}, vel1_ci{}, vel2_ci{},
+        vel_ci{}, pos_ci{};
     pos1_ci[0] = t1.pos_ci->position[0];
     pos1_ci[1] = t1.pos_ci->position[1];
     pos1_ci[2] = t1.pos_ci->position[2];

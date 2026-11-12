@@ -523,7 +523,7 @@ private:
   ///CartesianFixed.
   boost::math::quaternion<AutoDerivative<double>> sc_to_cf_with_der;
 
-  bool from_cf_;
+  bool from_cf_{};
 
   //-----------------------------------------------------------------------
   /// We create ci_to_cf on demand. This means if we don't do any
@@ -1058,11 +1058,11 @@ public:
 
   double period() const { return 2 * Constant::pi / freq_rev_; }
 private:
-  Time epoch_;      ///< Epoch that rest of data is for.
-  double a_;        ///< Semimajor axis in meters.
-  double ap_;       ///< Argument of perigee at epoch, in radians.
-  double e_;        ///< Eccentricity of orbit.
-  double freq_rev_; ///< 2 * pi / period of orbit. Called
+  Time epoch_;        ///< Epoch that rest of data is for.
+  double a_;          ///< Semimajor axis in meters.
+  double ap_;         ///< Argument of perigee at epoch, in radians.
+  double e_;          ///< Eccentricity of orbit.
+  double freq_rev_{}; ///< 2 * pi / period of orbit. Called
   /// omega in Goldstein.
   double ma_; ///< Mean anomoly at epoch (in
   ///radians).

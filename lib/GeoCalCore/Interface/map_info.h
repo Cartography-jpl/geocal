@@ -301,8 +301,8 @@ private:
                                                 ///projection.
   bool is_point_;                               ///< True if pixel should be
                                                 /// interpreted as a point
-  int number_x_pixel_;                          ///< Number of X pixels in image
-  int number_y_pixel_;                          ///< Number of Y pixels in image
+  int number_x_pixel_{};                        ///< Number of X pixels in image
+  int number_y_pixel_{};                        ///< Number of Y pixels in image
   mutable double resolution_x_, resolution_y_;
   blitz::Array<double, 1> param; ///< Affine parameters.
   void latitude_range_correct();

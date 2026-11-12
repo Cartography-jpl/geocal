@@ -297,12 +297,12 @@ boost::shared_ptr<CartesianFixed> AirMspiOrbit::position_cf(Time T) const
       nav_data(i + 1).position.convert_to_cf()->position;
   boost::array<double, 3> p3 =
       nav_data(i + 2).position.convert_to_cf()->position;
-  boost::array<double, 3> vel1, vel2;
+  boost::array<double, 3> vel1{}, vel2{};
   for(int k = 0; k < 3; ++k) {
     vel1[k] = (p2[k] - p1[k]) / time_spacing();
     vel2[k] = (p3[k] - p2[k]) / time_spacing();
   }
-  boost::array<double, 3> pres, vres;
+  boost::array<double, 3> pres{}, vres{};
   interpolate(p1, vel1, p2, vel2, t, time_spacing(), pres, vres);
   return boost::shared_ptr<CartesianFixed>(new Ecr(pres));
 }

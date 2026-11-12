@@ -189,7 +189,7 @@ private:
   // Use_smallest_ic, we also track the smallest data_index position
   // (i * number col + j) that sees each output pixel.
   struct ResampleTile {
-    int istart, iend, jstart, jend;                   // Range in data_index
+    int istart{}, iend{}, jstart{}, jend{};           // Range in data_index
     int lstart = 0, nline = 0, sstart = 0, nsamp = 0; // Bounding box in output
     std::vector<double> sum;
     std::vector<int> cnt;
@@ -208,7 +208,7 @@ private:
             bool Exactly_match_mi, double Fill_value_threshold,
             int Number_task);
   MapInfo mi;
-  int nsub;
+  int nsub{};
   blitz::Array<int, 3> data_index_;
   int swath_line_start_ = 0;
   int swath_number_line_ = std::numeric_limits<int>::max();

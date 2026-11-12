@@ -81,9 +81,9 @@ protected:
     DemMapInfo::initialize(D, M, Outside_dem_is_error);
   }
   boost::shared_ptr<TiledFileBase<2>> data_; ///< Underlying data.
-  double scale_;                             ///< Scale to apply to
+  double scale_{};                           ///< Scale to apply to
                                              ///data to get meters.
-  double no_data_value_;                     ///< No data value.
+  double no_data_value_{};                   ///< No data value.
 private:
   GEOCAL_SERIALIZABLE();
 };

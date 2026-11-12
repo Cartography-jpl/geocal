@@ -305,9 +305,9 @@ private:
   boost::shared_ptr<Camera> cam;
   boost::shared_ptr<Refraction> refraction_;
   boost::shared_ptr<VelocityAberration> velocity_aberration_;
-  double res;
-  int b;
-  double max_h;
+  double res{};
+  int b{};
+  double max_h{};
   GEOCAL_SERIALIZABLE();
 };
 }

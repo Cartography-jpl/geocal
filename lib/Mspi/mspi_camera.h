@@ -203,7 +203,7 @@ public:
 private:
   std::string fname, granule_id_;
   // Camera angles, in degrees
-  double epsilon_, psi_, theta_, boresight_angle_;
+  double epsilon_{}, psi_{}, theta_{}, boresight_angle_{};
   AutoDerivative<double> yaw_, pitch_, roll_;
   // Give the row number for each band.
   std::vector<int> row_number_;
@@ -211,7 +211,7 @@ private:
   std::vector<AutoDerivative<double>> line_pitch_per_band_;
   // Transformation to and from the paraxial coordinates
   boost::shared_ptr<MspiParaxialTransform> paraxial_transform_;
-  int inversion_;
+  int inversion_{};
   blitz::Array<bool, 1> parameter_mask_;
   // Mask of parameters we are fitting for.
 

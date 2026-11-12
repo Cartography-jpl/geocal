@@ -71,9 +71,9 @@ protected:
   GroundMaskImage() = default;
 private:
   boost::shared_ptr<RasterImage> img; ///< Underlying image.
-  int maskv;                          ///< Value that indicates
+  int maskv{};                        ///< Value that indicates
                                       ///a masked point.
-  bool outside_is_masked_;
+  bool outside_is_masked_{};
   GEOCAL_SERIALIZABLE();
 };
 }

@@ -100,9 +100,9 @@ private:
   }
   double dr_over_r_calc_from_x_y(double x, double y) const;
   mutable bool max_r2_filled_in;
-  mutable double max_rp2;
-  mutable double max_r2;
-  mutable double max_dr_over_r;
+  mutable double max_rp2{};
+  mutable double max_r2{};
+  mutable double max_dr_over_r{};
   void fill_in_max() const;
   GEOCAL_SERIALIZABLE();
 };

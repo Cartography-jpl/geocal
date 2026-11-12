@@ -61,8 +61,8 @@ public:
   void swap(const boost::array<index, D>& Min_index,
             const boost::array<index, D>& Max_index)
   {
-    boost::array<boost::multi_array_types::size_type, D> r;
-    boost::array<index, D> r2;
+    boost::array<boost::multi_array_types::size_type, D> r{};
+    boost::array<index, D> r2{};
     for(std::size_t i = 0; i < D; ++i) {
       r[i] = Max_index[i] - Min_index[i];
       r2[i] = 0;
@@ -79,7 +79,7 @@ public:
 
   boost::array<index, D> min_index() const
   {
-    boost::array<index, D> res;
+    boost::array<index, D> res{};
     for(std::size_t i = 0; i < D; ++i)
       res[i] = data.index_bases()[i];
     return res;
@@ -91,7 +91,7 @@ public:
 
   boost::array<index, D> max_index() const
   {
-    boost::array<index, D> res;
+    boost::array<index, D> res{};
     for(std::size_t i = 0; i < D; ++i)
       res[i] = data.shape()[i] + data.index_bases()[i];
     return res;

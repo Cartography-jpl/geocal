@@ -47,8 +47,8 @@ protected:
   IgcSimulatedRayCaster() = default;
 private:
   boost::shared_ptr<ImageGroundConnection> igc_;
-  int number_integration_step_;
-  double fill_value_, raycast_resolution_, max_height_;
+  int number_integration_step_{};
+  double fill_value_{}, raycast_resolution_{}, max_height_{};
   boost::shared_ptr<RasterImage> img_;
   GEOCAL_SERIALIZABLE();
 };

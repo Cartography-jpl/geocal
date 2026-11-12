@@ -53,8 +53,8 @@ SurfaceImageToImageMatch::SurfaceImageToImageMatch(
     const boost::shared_ptr<ImageGroundConnection>& Igc2,
     const boost::shared_ptr<RasterImage>& Surface_image2,
     const boost::shared_ptr<ImageMatcher>& Matcher)
-  : igc1(Igc1), igc2(Igc2), matcher_(Matcher), map_project_on_demand_(false),
-    simg1(Surface_image1), simg2(Surface_image2)
+  : igc1(Igc1), igc2(Igc2), matcher_(Matcher), simg1(Surface_image1),
+    simg2(Surface_image2)
 {
   pix_fact = simg1->map_info().resolution_meter() / igc1->resolution_meter();
 }

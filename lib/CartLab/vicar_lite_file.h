@@ -252,20 +252,20 @@ protected:
 protected:
   VicarLiteFile() = default;
 private:
-  access_type access_;
-  bool is_compressed_;
+  access_type access_ = READ;
+  bool is_compressed_{};
   std::set<std::string> prop_set_; ///<List of properties.
-  int data_offset_;
+  int data_offset_{};
   std::string fname_;
-  bool force_area_pixel_;
-  int number_line_;
-  int number_sample_;
-  int number_band_;
-  int number_line_binary_;
-  int number_byte_binary_;
-  int number_sample_binary_;
-  bool swap_needed_;
-  data_type type_;
+  bool force_area_pixel_{};
+  int number_line_{};
+  int number_sample_{};
+  int number_band_{};
+  int number_line_binary_{};
+  int number_byte_binary_{};
+  int number_sample_binary_{};
+  bool swap_needed_{};
+  data_type type_ = VICAR_BYTE;
   boost::shared_ptr<std::fstream> f_;
   std::map<std::string, std::string> label_;
   std::string read_label(int& lblsize);
@@ -887,9 +887,8 @@ public:
                        access_type Access = VicarLiteFile::READ,
                        int Number_tile_line = -1, int Number_tile_sample = -1,
                        bool Force_area_pixel = false)
-    : band_(Band_id - 1),
-      f_(new VicarLiteFile(Fname, Access, Force_area_pixel)),
-      force_map_info_(false)
+    : band_(Band_id - 1), f_(new VicarLiteFile(Fname, Access, Force_area_pixel))
+
   {
     number_tile_line_ = Number_tile_line;
     number_tile_sample_ = Number_tile_sample;
@@ -1075,9 +1074,9 @@ private:
       map_info_.reset(new MapInfo(f_->map_info()));
   }
 
-  int band_;
+  int band_{};
   boost::shared_ptr<VicarLiteFile> f_;
-  bool force_map_info_;
+  bool force_map_info_{};
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 
@@ -1158,7 +1157,7 @@ public:
 protected:
   VicarLiteDem() = default;
 private:
-  int band_;
+  int band_{};
   boost::shared_ptr<VicarLiteFile> f_;
   GEOCAL_SERIALIZABLE();
 };

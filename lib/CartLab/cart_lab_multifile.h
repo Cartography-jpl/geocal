@@ -94,15 +94,15 @@ protected:
 
   // This is stuff that the derived class should fill in before
   // calling init_loc_to_file.
-  std::string dirbase;      ///< Location of data we are reading
-  int number_line_per_tile; ///< Number of lines we read in a tile
+  std::string dirbase;        ///< Location of data we are reading
+  int number_line_per_tile{}; ///< Number of lines we read in a tile
   /// for each file
-  int number_sample_per_tile; ///< Number of lines we read in a tile
+  int number_sample_per_tile{}; ///< Number of lines we read in a tile
   /// for each file
-  int number_tile_each_file; ///< Number of tiles in a single file.
-  std::string file_name_end; ///< End of file name, e.g., _10m.tif
+  int number_tile_each_file{}; ///< Number of tiles in a single file.
+  std::string file_name_end;   ///< End of file name, e.g., _10m.tif
   ///for UsgsDem or _L2.hlf for SRTM
-  int lat_ref, lon_ref; ///< Coordinates of mi_ref, e.g.,
+  int lat_ref{}, lon_ref{}; ///< Coordinates of mi_ref, e.g.,
   /// 47, -87 for "n47w087_10m.tif"
   MapInfo mi_ref; ///< Mapinfo for a sample tile, e.g.,
   /// n47w087_10m.tif
@@ -216,10 +216,10 @@ protected:
   {
   }
   RasterMultifileTile get_file(int Line, int Sample) const override;
-  bool favor_memory_mapped; ///< Whether we use memory mapping or
+  bool favor_memory_mapped{}; ///< Whether we use memory mapping or
   ///not when reading an uncompressed
   ///file.
-  bool force_area_pixel; ///< If true force map to have pixel
+  bool force_area_pixel{}; ///< If true force map to have pixel
   ///as area rather than point, meant as
   ///a work around for the SRTM data.
   // See comment above in GdalCartLabMultifile.

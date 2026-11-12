@@ -193,7 +193,7 @@ BOOST_AUTO_TEST_CASE(pos_and_vel)
   Ecr e(g);
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   boost::array<double, 3> vel_cf = {{100, 200, 300}};
-  boost::array<double, 3> vel_ci;
+  boost::array<double, 3> vel_ci{};
   boost::shared_ptr<CartesianInertial> ci;
   convert_position_and_velocity(t, e, vel_cf, ci, vel_ci);
   BOOST_CHECK_CLOSE(ci->position[0], 888551.27707691176, 1e-4);
@@ -270,7 +270,7 @@ BOOST_AUTO_TEST_CASE(pos_and_vel_with_der_check_grad)
   convert_position_and_velocity(tder, cf, cf_der, vel_cf, ci, ci_der, vel_ci);
 
   boost::array<double, 3> vel_cf2 = {{100, 200, 300}};
-  boost::array<double, 3> vel_ci2;
+  boost::array<double, 3> vel_ci2{};
   boost::shared_ptr<CartesianInertial> cieps;
   double eps = 1e-3;
   blitz::Array<double, 2> jac_fd(3, 7);

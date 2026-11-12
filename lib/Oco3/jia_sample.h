@@ -26,7 +26,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "JiaSample"; }
 private:
-  int blah_;
+  int blah_{};
 
   //-----------------------------------------------------------------------
   /// Cookie cutter code for adding "serialization". This allows objects

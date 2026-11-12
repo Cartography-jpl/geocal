@@ -121,7 +121,7 @@ protected:
   OffsetImageMask() = default;
 private:
   boost::shared_ptr<ImageMask> im_;
-  double line_offset_, sample_offset_;
+  double line_offset_{}, sample_offset_{};
   GEOCAL_SERIALIZABLE();
 };
 

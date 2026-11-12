@@ -71,8 +71,8 @@ protected:
   PyramidImageMatcher() = default;
 private:
   boost::shared_ptr<ImageMatcher> match_;
-  int start_level_;
-  bool only_accept_finest_resolution_;
+  int start_level_{};
+  bool only_accept_finest_resolution_{};
   GEOCAL_SERIALIZABLE();
 };
 }

@@ -67,7 +67,7 @@ public:
 private:
   Time tstart;
   boost::shared_ptr<GroundCoordinate> pos;
-  double azimuth_, start_elevation_angle_, rotation_rate_;
+  double azimuth_{}, start_elevation_angle_{}, rotation_rate_{};
   GroundMspiOrbit() = default;
   GEOCAL_SERIALIZABLE();
 };

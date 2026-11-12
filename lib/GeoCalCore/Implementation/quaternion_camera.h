@@ -645,9 +645,9 @@ protected:
   QuaternionCamera() = default;
   AutoDerivative<double> focal_length_;
   // Focal length, in mm.
-  int nband_;                           // Number of bands in camera.
-  int nline_;                           // Number of lines in camera.
-  int nsamp_;                           // Number of samples in camera.
+  int nband_{};                         // Number of bands in camera.
+  int nline_{};                         // Number of lines in camera.
+  int nsamp_{};                         // Number of samples in camera.
   AutoDerivative<double> line_pitch_;   // CCD pitch, in mm
   AutoDerivative<double> sample_pitch_; // CCD pitch, in mm
   std::vector<FrameCoordinateWithDerivative> principal_point_;
@@ -661,10 +661,11 @@ protected:
   // Ipi). So we keep a copy of value(frame_to_sc_) so we don't need
   // to calculate it multiple times.
   boost::math::quaternion<double> frame_to_sc_nd_;
-  FrameConvention frame_convention_;
+  FrameConvention frame_convention_ = LINE_IS_X;
   // Indicates if X or Y is the line
   // direction.
-  FrameDirection line_direction_, sample_direction_;
+  FrameDirection line_direction_ = INCREASE_IS_POSITIVE,
+                 sample_direction_ = INCREASE_IS_POSITIVE;
   // Indicate if increasing line or
   // sample goes in positive or negative
   // direction.

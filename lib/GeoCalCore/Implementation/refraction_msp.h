@@ -72,8 +72,8 @@ private:
 
   // We use these in a few places, so as an optimization calculate
   // once and save
-  mutable double rp, r1, r2, ro, s;
-  mutable double lat, lon, hrefsurf, t_rp, d_rp, t_r1, d_r1;
+  mutable double rp{}, r1{}, r2{}, ro{}, s{};
+  mutable double lat{}, lon{}, hrefsurf{}, t_rp{}, d_rp{}, t_r1{}, d_r1{};
   GEOCAL_SERIALIZABLE();
 };
 }

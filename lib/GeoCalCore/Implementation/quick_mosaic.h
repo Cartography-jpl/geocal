@@ -43,7 +43,7 @@ protected:
   void calc(int Lstart, int Sstart) const override;
   QuickMosaic() = default;
 private:
-  double fill_value_;
+  double fill_value_{};
   std::vector<boost::shared_ptr<RasterImage>> img_list_;
   GEOCAL_SERIALIZABLE();
 };

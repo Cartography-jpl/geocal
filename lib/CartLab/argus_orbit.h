@@ -75,7 +75,7 @@ private:
   static void save_to_file(const std::string& Fname, const RasterImage& M1,
                            const RasterImage& M2, const RasterImage& M3,
                            const std::string& Type);
-  int camera_number_;
+  int camera_number_{};
   std::string file_name_;
   mutable boost::shared_ptr<GDALDataset> gdal_data_;
   GEOCAL_SERIALIZABLE();
@@ -123,7 +123,7 @@ private:
       std::map<std::pair<int, int>, boost::shared_ptr<ArgusOrbitData>>;
   row_map row_data;
   /// Number of rows we have.
-  int number_row_;
+  int number_row_{};
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

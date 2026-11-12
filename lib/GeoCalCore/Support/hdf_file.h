@@ -86,7 +86,7 @@ public:
   const boost::shared_ptr<H5::H5File>& h5_handle() const { return h; }
 private:
   boost::shared_ptr<H5::H5File> h;
-  unsigned int flag;
+  unsigned int flag{};
   std::string fname;
   H5::Attribute open_attribute(const std::string& Aname) const;
   bool is_group(const std::string& Objname) const;

@@ -123,7 +123,7 @@ private:
   std::string target_name_;
   std::string spacecraft_reference_frame_name_;
   SpiceKernelList kernel_list_;
-  int naif_id_;
+  int naif_id_{};
   std::string abcorr_;
   GEOCAL_SERIALIZABLE();
 };

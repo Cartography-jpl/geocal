@@ -45,7 +45,7 @@ IterativeMorphologicalDilation::IterativeMorphologicalDilation(
   : filled_image_(Image.copy()), filled_mask_(Mask.copy()), need_to_fill(true),
     kernel_(Window_size, Window_size),
     frontier_fill_order_(Frontier_fill_order),
-    prediction_type_(Prediction_type), iteration_count_(0), sigma_(Sigma)
+    prediction_type_(Prediction_type), sigma_(Sigma)
 {
   if(Image.rows() != Mask.rows() || Image.cols() != Mask.cols())
     throw Exception("Image and Mask need to be the same size");

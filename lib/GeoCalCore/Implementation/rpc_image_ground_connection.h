@@ -145,7 +145,7 @@ protected:
   RpcImageGroundConnection() = default;
 private:
   boost::shared_ptr<Rpc> rpc_;
-  bool fit_height_offset_;
+  bool fit_height_offset_{};
   GEOCAL_SERIALIZABLE();
 };
 

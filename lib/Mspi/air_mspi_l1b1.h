@@ -95,11 +95,11 @@ protected:
     throw Exception("AirMspiL1b1File is read only, can't write");
   }
 private:
-  int row_index_to_use_;
+  int row_index_to_use_{};
   mutable std::vector<int> row_number_;
   void fill_in_row_number() const;
   std::string fname;
-  int min_l1b1_line;
+  int min_l1b1_line{};
   boost::shared_ptr<MSPI::Shared::L1B1Reader> l1b1_reader() const;
   AirMspiL1b1File() = default;
   GEOCAL_SERIALIZABLE();

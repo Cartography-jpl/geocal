@@ -32,7 +32,7 @@ public:
   //-----------------------------------------------------------------------
 
   TiePoint(int Number_image)
-    : id_(1), is_gcp_(false), ic_(Number_image), line_sigma_(Number_image),
+    : id_(1), ic_(Number_image), line_sigma_(Number_image),
       sample_sigma_(Number_image)
   {
     line_sigma_ = 0.1;
@@ -145,8 +145,8 @@ public:
 
   virtual void print(std::ostream& Os) const;
 private:
-  int id_;
-  bool is_gcp_;
+  int id_{};
+  bool is_gcp_{};
   boost::shared_ptr<GroundCoordinate> ground_location_;
   std::vector<boost::shared_ptr<ImageCoordinate>> ic_;
   blitz::Array<double, 1> line_sigma_;

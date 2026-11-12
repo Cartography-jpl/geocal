@@ -37,7 +37,7 @@ private:
   ArrayAd<double, 1> y_;
   blitz::Array<int, 1> t_;
   blitz::Array<bool, 1> pm_;
-  int parameter_size_;
+  int parameter_size_{};
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 }

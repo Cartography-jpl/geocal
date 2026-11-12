@@ -77,7 +77,7 @@ SpiceOrbit::SpiceOrbit(int Satellite_id, const std::string& Kernel_name,
 // See base class for description
 boost::shared_ptr<OrbitData> SpiceOrbit::orbit_data(Time T) const
 {
-  boost::array<double, 3> p, v;
+  boost::array<double, 3> p{}, v{};
   SpiceHelper::state_vector(
       body_id_, boost::lexical_cast<std::string>(satellite_spice_id()), T, p,
       v);

@@ -77,26 +77,28 @@ BOOST_AUTO_TEST_CASE(print_all)
   };
   AD x(2.0, 0, 1), z(0.0);
   std::vector<Case> cases = {
-      {"Look vector in spacecraft coordinates",
-       ScLookVector(2.0, 0, 0).print_to_string()},
-      {"Look vector in spacecraft coordinates",
-       ScLookVectorWithDerivative(x, z, z).print_to_string()},
-      {"Look vector in Cartesian inertial coordinates",
-       CartesianInertialLookVector(2.0, 0, 0).print_to_string()},
-      {"Look vector in Cartesian inertial coordinates",
-       CartesianInertialLookVectorWithDerivative(x, z, z).print_to_string()},
-      {"Look vector in Cartesian fixed coordinates",
-       CartesianFixedLookVector(2.0, 0, 0).print_to_string()},
-      {"Look vector in Cartesian fixed coordinates",
-       CartesianFixedLookVectorWithDerivative(x, z, z).print_to_string()},
-      {"Look vector in local north coordinates",
-       LnLookVector(2.0, 0, 0).print_to_string()},
-      {"Look vector in local north coordinates",
-       LnLookVectorWithDerivative(x, z, z).print_to_string()},
-      {"Look vector in Detector Coordinate System coordinates",
-       DcsLookVector(2.0, 0, 0).print_to_string()},
-      {"Look vector in Detector Coordinate System coordinates",
-       DcsLookVectorWithDerivative(x, z, z).print_to_string()}};
+      {.text = "Look vector in spacecraft coordinates",
+       .actual = ScLookVector(2.0, 0, 0).print_to_string()},
+      {.text = "Look vector in spacecraft coordinates",
+       .actual = ScLookVectorWithDerivative(x, z, z).print_to_string()},
+      {.text = "Look vector in Cartesian inertial coordinates",
+       .actual = CartesianInertialLookVector(2.0, 0, 0).print_to_string()},
+      {.text = "Look vector in Cartesian inertial coordinates",
+       .actual = CartesianInertialLookVectorWithDerivative(x, z, z)
+                     .print_to_string()},
+      {.text = "Look vector in Cartesian fixed coordinates",
+       .actual = CartesianFixedLookVector(2.0, 0, 0).print_to_string()},
+      {.text = "Look vector in Cartesian fixed coordinates",
+       .actual =
+           CartesianFixedLookVectorWithDerivative(x, z, z).print_to_string()},
+      {.text = "Look vector in local north coordinates",
+       .actual = LnLookVector(2.0, 0, 0).print_to_string()},
+      {.text = "Look vector in local north coordinates",
+       .actual = LnLookVectorWithDerivative(x, z, z).print_to_string()},
+      {.text = "Look vector in Detector Coordinate System coordinates",
+       .actual = DcsLookVector(2.0, 0, 0).print_to_string()},
+      {.text = "Look vector in Detector Coordinate System coordinates",
+       .actual = DcsLookVectorWithDerivative(x, z, z).print_to_string()}};
   for(auto& c : cases) {
     BOOST_CHECK_MESSAGE(c.actual.find(c.text) == 0, c.actual);
     if(c.actual.contains("AutoDerivative")) {

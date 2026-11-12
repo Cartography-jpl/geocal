@@ -37,35 +37,35 @@ std::vector<Case> cases()
   const int CD = WorldView2CloudMask::CLOUDY;
   // Row major, 4 x 4 blocks
   return {// Bright coastal blue is cloudy, whatever band 8 is
-          {all(100), all(5), CD},
+          {.b1 = all(100), .b8 = all(5), .expect = CD},
           // Band 8 is only a little brighter than band 1, shadow:
           // (b8 - b1) / b1 = (21 - 20) / 20 = 0.05 < 0.1
-          {all(20), all(21), SH},
+          {.b1 = all(20), .b8 = all(21), .expect = SH},
           // Not cloud, and band 8 is a lot brighter, clear
-          {all(10), all(30), CL},
+          {.b1 = all(10), .b8 = all(30), .expect = CL},
           // No data at all (zero) is clear, not a shadow
-          {all(0), all(0), CL},
+          {.b1 = all(0), .b8 = all(0), .expect = CL},
           // Zero pixels ignored in averaging: average is 80 not 20
-          {{0, 80, 0, 0}, all(0), CD},
-          {{60, 0, 0, 0}, all(0), CD},
+          {.b1 = {0, 80, 0, 0}, .b8 = all(0), .expect = CD},
+          {.b1 = {60, 0, 0, 0}, .b8 = all(0), .expect = CD},
           // Average of 40, 40, 40, 50 is 42.5, below the cloud threshold,
           // and band 8 equal to band 1 gives a ratio of 0
-          {{40, 40, 40, 50}, {40, 40, 40, 50}, SH},
+          {.b1 = {40, 40, 40, 50}, .b8 = {40, 40, 40, 50}, .expect = SH},
           // Exactly the cloud threshold is not cloud (need to be greater)
-          {all(50), all(100), CL},
+          {.b1 = all(50), .b8 = all(100), .expect = CL},
           // Exactly the shadow threshold (11 - 10) / 10 = 0.1 is not shadow
-          {all(10), all(11), CL},
+          {.b1 = all(10), .b8 = all(11), .expect = CL},
           // Band 8 is averaged also, average here is 10, so ratio 0, shadow
-          {all(10), {8, 12, 10, 10}, SH},
+          {.b1 = all(10), .b8 = {8, 12, 10, 10}, .expect = SH},
           // Band 8 darker than band 1, ratio is negative, shadow
-          {all(20), all(5), SH},
+          {.b1 = all(20), .b8 = all(5), .expect = SH},
           // Just above the cloud threshold
-          {all(51), all(100), CD},
+          {.b1 = all(51), .b8 = all(100), .expect = CD},
           // Rest are clear
-          {all(20), all(40), CL},
-          {all(20), all(40), CL},
-          {all(20), all(40), CL},
-          {all(20), all(40), CL}};
+          {.b1 = all(20), .b8 = all(40), .expect = CL},
+          {.b1 = all(20), .b8 = all(40), .expect = CL},
+          {.b1 = all(20), .b8 = all(40), .expect = CL},
+          {.b1 = all(20), .b8 = all(40), .expect = CL}};
 }
 }
 

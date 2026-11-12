@@ -119,10 +119,18 @@ BOOST_AUTO_TEST_CASE(other_bodies_constants)
     int code;
     double a_expect;
     double tol_pct;
-  } bodies[] = {{PlanetConstant::MARS_NAIF_CODE, 3396190.0, 0.1},
-                {PlanetConstant::MOON_NAIF_CODE, 1737400.0, 0.1},
-                {PlanetConstant::EUROPA_NAIF_CODE, 1562600.0, 1.0},
-                {PlanetConstant::CERES_NAIF_CODE, 482000.0, 3.0}};
+  } bodies[] = {{.code = PlanetConstant::MARS_NAIF_CODE,
+                 .a_expect = 3396190.0,
+                 .tol_pct = 0.1},
+                {.code = PlanetConstant::MOON_NAIF_CODE,
+                 .a_expect = 1737400.0,
+                 .tol_pct = 0.1},
+                {.code = PlanetConstant::EUROPA_NAIF_CODE,
+                 .a_expect = 1562600.0,
+                 .tol_pct = 1.0},
+                {.code = PlanetConstant::CERES_NAIF_CODE,
+                 .a_expect = 482000.0,
+                 .tol_pct = 3.0}};
   for(auto& b : bodies) {
     double a = PlanetConstant::a(b.code);
     double bb = PlanetConstant::b(b.code);

@@ -243,10 +243,14 @@ BOOST_AUTO_TEST_CASE(frame_conventions_hand_calculation)
   const auto Y = QuaternionCamera::LINE_IS_Y;
   FrameCoordinate fc2(70.5, 105.5);
   Case cases[] = {
-      {X, P, P, 0.2 / 100, 0.1 / 100},  {X, N, P, -0.2 / 100, 0.1 / 100},
-      {X, P, N, 0.2 / 100, -0.1 / 100}, {X, N, N, -0.2 / 100, -0.1 / 100},
-      {Y, P, P, 0.1 / 100, 0.2 / 100},  {Y, N, P, 0.1 / 100, -0.2 / 100},
-      {Y, P, N, -0.1 / 100, 0.2 / 100}, {Y, N, N, -0.1 / 100, -0.2 / 100}};
+      {.conv = X, .ld = P, .sd = P, .x = 0.2 / 100, .y = 0.1 / 100},
+      {.conv = X, .ld = N, .sd = P, .x = -0.2 / 100, .y = 0.1 / 100},
+      {.conv = X, .ld = P, .sd = N, .x = 0.2 / 100, .y = -0.1 / 100},
+      {.conv = X, .ld = N, .sd = N, .x = -0.2 / 100, .y = -0.1 / 100},
+      {.conv = Y, .ld = P, .sd = P, .x = 0.1 / 100, .y = 0.2 / 100},
+      {.conv = Y, .ld = N, .sd = P, .x = 0.1 / 100, .y = -0.2 / 100},
+      {.conv = Y, .ld = P, .sd = N, .x = -0.1 / 100, .y = 0.2 / 100},
+      {.conv = Y, .ld = N, .sd = N, .x = -0.1 / 100, .y = -0.2 / 100}};
   for(const Case& c : cases) {
     QuaternionCamera cam = make_cam(c.conv, c.ld, c.sd);
     ScLookVector slv = cam.sc_look_vector(fc2, 0);

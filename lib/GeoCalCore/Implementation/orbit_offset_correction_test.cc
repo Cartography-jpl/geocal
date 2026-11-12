@@ -341,8 +341,10 @@ BOOST_AUTO_TEST_CASE(position_offset_eci)
     double dt;
     double expect[3];
   };
-  Case cases[] = {{-10, {1, 2, 3}}, {0, {1, 2, 3}},   {5, {2, 0.5, 4.5}},
-                  {10, {3, -1, 6}}, {20, {5, -4, 9}}, {40, {5, -4, 9}}};
+  Case cases[] = {
+      {.dt = -10, .expect = {1, 2, 3}},   {.dt = 0, .expect = {1, 2, 3}},
+      {.dt = 5, .expect = {2, 0.5, 4.5}}, {.dt = 10, .expect = {3, -1, 6}},
+      {.dt = 20, .expect = {5, -4, 9}},   {.dt = 40, .expect = {5, -4, 9}}};
   for(const Case& c : cases) {
     boost::shared_ptr<CartesianInertial> p0 = ok->position_ci(tk + c.dt);
     boost::shared_ptr<CartesianInertial> p1 = oc.position_ci(tk + c.dt);

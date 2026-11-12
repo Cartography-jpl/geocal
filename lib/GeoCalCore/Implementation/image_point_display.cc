@@ -12,45 +12,45 @@ void ImagePointDisplay::initialize()
   //-----------------------------------------------------------------------
 
   GDALColorTable ct;
-  GDALColorEntry transparent = {0, 0, 0, 0};
+  GDALColorEntry transparent = {.c1 = 0, .c2 = 0, .c3 = 0, .c4 = 0};
   ct.SetColorEntry(0, &transparent);
   int nstep = 10;
-  GDALColorEntry startc = {0, 0, 255, 255};
-  GDALColorEntry endc = {255, 0, 0, 255};
+  GDALColorEntry startc = {.c1 = 0, .c2 = 0, .c3 = 255, .c4 = 255};
+  GDALColorEntry endc = {.c1 = 255, .c2 = 0, .c3 = 0, .c4 = 255};
   for(int i = 0; i < nstep; ++i) {
     GDALColorEntry ce = {
-        (short int)((endc.c1 - startc.c1) * i / (nstep - 1) + startc.c1),
-        (short int)((endc.c2 - startc.c2) * i / (nstep - 1) + startc.c2),
-        (short int)((endc.c3 - startc.c3) * i / (nstep - 1) + startc.c3),
-        (short int)((endc.c4 - startc.c4) * i / (nstep - 1) + startc.c4)};
+        .c1 = (short int)((endc.c1 - startc.c1) * i / (nstep - 1) + startc.c1),
+        .c2 = (short int)((endc.c2 - startc.c2) * i / (nstep - 1) + startc.c2),
+        .c3 = (short int)((endc.c3 - startc.c3) * i / (nstep - 1) + startc.c3),
+        .c4 = (short int)((endc.c4 - startc.c4) * i / (nstep - 1) + startc.c4)};
     ct.SetColorEntry(i + 1, &ce);
   }
   {
-    GDALColorEntry ce = {0xFF, 0xCC, 0x00, 255};
+    GDALColorEntry ce = {.c1 = 0xFF, .c2 = 0xCC, .c3 = 0x00, .c4 = 255};
     ct.SetColorEntry(11, &ce);
   }
   {
-    GDALColorEntry ce = {0x99, 0xCC, 0x00, 255};
+    GDALColorEntry ce = {.c1 = 0x99, .c2 = 0xCC, .c3 = 0x00, .c4 = 255};
     ct.SetColorEntry(12, &ce);
   }
   {
-    GDALColorEntry ce = {0x33, 0x99, 0x00, 255};
+    GDALColorEntry ce = {.c1 = 0x33, .c2 = 0x99, .c3 = 0x00, .c4 = 255};
     ct.SetColorEntry(13, &ce);
   }
   {
-    GDALColorEntry ce = {0x33, 0xff, 0xff, 255};
+    GDALColorEntry ce = {.c1 = 0x33, .c2 = 0xff, .c3 = 0xff, .c4 = 255};
     ct.SetColorEntry(14, &ce);
   }
   {
-    GDALColorEntry ce = {0xff, 0x66, 0x00, 255};
+    GDALColorEntry ce = {.c1 = 0xff, .c2 = 0x66, .c3 = 0x00, .c4 = 255};
     ct.SetColorEntry(15, &ce);
   }
   {
-    GDALColorEntry ce = {0x99, 0x33, 0x99, 255};
+    GDALColorEntry ce = {.c1 = 0x99, .c2 = 0x33, .c3 = 0x99, .c4 = 255};
     ct.SetColorEntry(16, &ce);
   }
   {
-    GDALColorEntry ce = {0xff, 0x99, 0x33, 255};
+    GDALColorEntry ce = {.c1 = 0xff, .c2 = 0x99, .c3 = 0x33, .c4 = 255};
     ct.SetColorEntry(17, &ce);
   }
   raster_band().SetColorTable(&ct);

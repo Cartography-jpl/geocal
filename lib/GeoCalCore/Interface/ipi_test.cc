@@ -397,7 +397,9 @@ BOOST_AUTO_TEST_CASE(derivative_variants)
     double nline; // Line seen at, in time table lines (line 0 at line 500)
     bool inside;
   };
-  for(Case c : {Case{300, false}, Case{1000, true}, Case{1700, false}}) {
+  for(Case c :
+      {Case{.nline = 300, .inside = false}, Case{.nline = 1000, .inside = true},
+       Case{.nline = 1700, .inside = false}}) {
     Time t = t0 + c.nline * dt;
     boost::shared_ptr<CartesianFixed> pt = ground_point(t, fc);
     ImageCoordinate ic;

@@ -47,7 +47,7 @@ public:
       sigset_t pend;
       sigpending(&pend);
       if(sigismember(&pend, SIGPIPE) == 1) {
-        timespec zero = {0, 0};
+        timespec zero = {.tv_sec = 0, .tv_nsec = 0};
         sigtimedwait(&set, nullptr, &zero);
       }
     }
@@ -96,9 +96,14 @@ inline void boost_pcall_run(const std::string& Command, const std::string* In,
   // Note the process_stdio needs to be constructed in place with the pipes,
   // moving or assigning one closes the child end of the pipes.
   bp::process c =
-      In ? (Out ? bp::process(ctx, exec, args, bp::process_stdio{pin, pout, {}})
-                : bp::process(ctx, exec, args, bp::process_stdio{pin, {}, {}}))
-         : bp::process(ctx, exec, args, bp::process_stdio{{}, pout, {}});
+      In ? (Out ? bp::process(
+                      ctx, exec, args,
+                      bp::process_stdio{.in = pin, .out = pout, .err = {}})
+                : bp::process(
+                      ctx, exec, args,
+                      bp::process_stdio{.in = pin, .out = {}, .err = {}}))
+         : bp::process(ctx, exec, args,
+                       bp::process_stdio{.in = {}, .out = pout, .err = {}});
   // We need to write stdin and read stdout at the same time. If we write
   // all of stdin first, the process can block writing to a full stdout
   // pipe while we are blocked writing to a full stdin pipe (a deadlock for

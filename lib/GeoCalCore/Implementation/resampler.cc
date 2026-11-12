@@ -399,10 +399,11 @@ Resampler::create_from_lat_lon(const blitz::Array<double, 2>& Latitude,
   struct Range {
     int lstart, lend, sstart, send;
   };
-  std::vector<Range> trange(std::max(std::min(ntask, nrow), 1),
-                            Range{nrow, -1, ncol, -1});
+  std::vector<Range> trange(
+      std::max(std::min(ntask, nrow), 1),
+      Range{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1});
   parallel_row_blocks(nrow, ntask, [&](int k, int istart, int iend) {
-    Range r{nrow, -1, ncol, -1};
+    Range r{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1};
     for(int i = istart; i < iend; ++i)
       for(int j = 0; j < ncol; ++j) {
         double xv, yv, xindex, yindex;
@@ -419,7 +420,7 @@ Resampler::create_from_lat_lon(const blitz::Array<double, 2>& Latitude,
       }
     trange[k] = r;
   });
-  Range rt{nrow, -1, ncol, -1};
+  Range rt{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1};
   for(const auto& r : trange) {
     rt.lstart = std::min(rt.lstart, r.lstart);
     rt.lend = std::max(rt.lend, r.lend);
@@ -963,11 +964,12 @@ void Resampler::range_in_mi(const blitz::Array<double, 2>& X_coor_interpolated,
   struct Range {
     int lstart, lend, sstart, send;
   };
-  std::vector<Range> trange(std::max(std::min(ntask, nrow), 1),
-                            Range{nrow, -1, ncol, -1});
+  std::vector<Range> trange(
+      std::max(std::min(ntask, nrow), 1),
+      Range{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1});
   std::vector<ResamplerCoordinateCheck::Problem> tproblem(trange.size());
   parallel_row_blocks(nrow, ntask, [&](int k, int istart, int iend) {
-    Range r{nrow, -1, ncol, -1};
+    Range r{.lstart = nrow, .lend = -1, .sstart = ncol, .send = -1};
     if(Check)
       check.check_rows(istart, iend, coor, tproblem[k]);
     for(int i = istart; i < iend; ++i) {

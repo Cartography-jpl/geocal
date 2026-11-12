@@ -21,6 +21,9 @@
 # waits for Phase 6 (with modernize-pass-by-value).
 # performance-enum-size stays off: a uint8_t base type makes operator<<
 # print an enum value as a character, for a few bytes saved.
+# modernize-avoid-c-arrays waits for Phase 6: most of its 280 are the
+# double[3][3] matrices in the SWIG-wrapped ci_to_cf interfaces and the
+# buffers handed to SPICE, HDF5 and other C APIs.
 # cppcoreguidelines-prefer-member-initializer stays off: its fixes moved
 # assignments ahead of the constructor code they depend on (Fftw2d's plan
 # before its buffers are allocated, QuaternionOrbitData's
@@ -53,7 +56,8 @@ Checks: >
   modernize-use-default-member-init,
   cppcoreguidelines-special-member-functions,
   cppcoreguidelines-pro-type-member-init,
-  google-explicit-constructor
+  google-explicit-constructor,
+  modernize-use-designated-initializers
 CheckOptions:
   # A class with only "~X() = default" (often "override") is fine.
   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true

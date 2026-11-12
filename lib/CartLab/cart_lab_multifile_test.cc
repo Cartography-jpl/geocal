@@ -27,9 +27,21 @@ struct TileDesc {
   int line_off, sample_off;
   double ulc_lon, ulc_lat;
 };
-const TileDesc tiles[] = {{"n20e10", 0, 0, 10, 20},
-                          {"n20e11", 0, 8, 11, 20},
-                          {"n19e10", 6, 0, 10, 19}};
+const TileDesc tiles[] = {{.name = "n20e10",
+                           .line_off = 0,
+                           .sample_off = 0,
+                           .ulc_lon = 10,
+                           .ulc_lat = 20},
+                          {.name = "n20e11",
+                           .line_off = 0,
+                           .sample_off = 8,
+                           .ulc_lon = 11,
+                           .ulc_lat = 20},
+                          {.name = "n19e10",
+                           .line_off = 6,
+                           .sample_off = 0,
+                           .ulc_lon = 10,
+                           .ulc_lat = 19}};
 
 int tile_value(int l, int s)
 {

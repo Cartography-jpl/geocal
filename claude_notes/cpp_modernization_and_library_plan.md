@@ -1759,6 +1759,17 @@ in short:
      `ImageCoordinate` (`TiePointCollection` reading IBIS files).
      SWIG has no `%implicitconv`, so Python is unchanged. Not built here:
      the MSP code (check on rifle).
+   * *Done 2026-11-11:* `modernize-use-designated-initializers` (85,
+     clang-tidy's fixes; GDAL color entries, test tables).
+     **`modernize-avoid-c-arrays` (280) moved to Phase 6:** most are the
+     `double[3][3]` matrices in the SWIG-wrapped `ci_to_cf`/`cf_to_ci`
+     interfaces (and their `.i` files) and the buffers passed to SPICE,
+     HDF5, VICAR and `snprintf`, so it changes signatures SWIG sees. With
+     that, item 5 is done: every skeleton check is in `.clang-tidy` except
+     `prefer-member-initializer`, `performance-enum-size` (off, reasons in
+     `.clang-tidy`), `avoid-c-arrays`, `performance-unnecessary-value-param`
+     and `modernize-pass-by-value` (Phase 6), and `bugprone-narrowing-conversions`
+     (with `-Wconversion`).
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,

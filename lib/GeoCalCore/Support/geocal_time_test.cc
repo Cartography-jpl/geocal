@@ -162,26 +162,44 @@ BOOST_AUTO_TEST_CASE(unix_vs_default_toolkit)
   Time::toolkit_time_interface = original_toolkit;
 }
 
-// The UnixToolkitTimeInterface has a hardcoded table of leapseconds, but
-// the times are built from 365 day years, so they drift from the real
-// dates (the 2016-12-31 leapsecond is placed around 2016-12-26). Right
-// near a leapsecond the unix toolkit is then off by a second.
-BOOST_AUTO_TEST_CASE(unix_leapsecond_table,
-                     *boost::unit_test::expected_failures(1))
+// The UnixToolkitTimeInterface has a hardcoded table of leapseconds. Its
+// times used to be built from 365 day years, so they drifted from the real
+// dates (the 2016-12-31 leapsecond was placed around 2016-12-26).
+BOOST_AUTO_TEST_CASE(unix_leapsecond_table)
 {
   ToolkitTimeInterface* original_toolkit = Time::toolkit_time_interface;
-  // 2016-12-31T23:59:60 is a leapsecond, so these are 1.5 s apart.
   Time::toolkit_time_interface = Time::_unix_toolkit_time_interface;
-  double d = 0;
   try {
-    d = Time::parse_time("2017-01-01T00:00:00Z") -
-        Time::parse_time("2016-12-31T23:59:59.5Z");
+    // Each of these days ends with a leapsecond (23:59:60), so the last
+    // half second of the day and midnight are 1.5 s apart.
+    for(std::string day :
+        {"1993-06-30", "1994-06-30", "1995-12-31", "1997-06-30", "1998-12-31",
+         "2005-12-31", "2008-12-31", "2012-06-30", "2015-06-30",
+         "2016-12-31"}) {
+      Time t1 = Time::parse_time(day + "T23:59:59.5Z");
+      Time t2 = t1 + 0.5;
+      // Midnight of the next day, found by adding a day and parsing
+      Time tnext = Time::parse_time(day + "T00:00:00Z") + 86401.0;
+      BOOST_CHECK_MESSAGE(fabs(tnext - t1 - 1.5) < 1e-8,
+                          "Leapsecond at the end of " << day);
+      // t2 is in the leapsecond itself, so not at midnight yet
+      BOOST_CHECK(t2 < tnext);
+    }
+    // A day without a leapsecond
+    BOOST_CHECK_CLOSE(Time::parse_time("2016-12-31T00:00:00Z") -
+                          Time::parse_time("2016-12-30T23:59:59.5Z"),
+                      0.5, 1e-8);
+    // 10 leapseconds since 1993 by 2017, and round trip through a string
+    Time t = Time::parse_time("2017-01-01T00:00:00Z");
+    BOOST_CHECK_CLOSE(t.pgs(), 8766.0 * 86400 + 10, 1e-12);
+    BOOST_CHECK_EQUAL(t.to_string(), "2017-01-01T00:00:00.000000Z");
+    BOOST_CHECK_EQUAL(Time::parse_time("2016-12-31T12:34:56.25Z").to_string(),
+                      "2016-12-31T12:34:56.250000Z");
   } catch(...) {
     Time::toolkit_time_interface = original_toolkit;
     throw;
   }
   Time::toolkit_time_interface = original_toolkit;
-  BOOST_CHECK_CLOSE(d, 1.5, 1e-8);
 }
 
 BOOST_AUTO_TEST_CASE(acs_and_et_round_trip)

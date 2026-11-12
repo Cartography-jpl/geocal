@@ -597,3 +597,6 @@ replaced it long ago.
     attitude as ZYX and only relabeled the angles, so yaw, pitch and roll
     were wrong for any other order. An invalid character, the wrong length
     or a repeated axis in `euler_order` now throws (it was ignored).
+  - Without SPICE or the SDP toolkit, the built-in leapsecond table used
+    dates built from 365 day years (the 2016-12-31 leapsecond was placed
+    around 2016-12-26), so times near a leapsecond were off by a second.

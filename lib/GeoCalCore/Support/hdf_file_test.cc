@@ -278,7 +278,8 @@ BOOST_AUTO_TEST_CASE(serialization_missing_file)
   fr.reset();
   // If the file disappears, reading the serialized object fails
   std::remove(fname.c_str());
-  BOOST_CHECK_THROW(serialize_read_string<HdfFile>(d), Exception);
+  BOOST_CHECK_THROW(static_cast<void>(serialize_read_string<HdfFile>(d)),
+                    Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

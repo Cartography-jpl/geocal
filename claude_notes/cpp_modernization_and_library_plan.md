@@ -1581,6 +1581,11 @@ in short:
      clang-tidy can't fix, and a few by hand (an `ArrayAd&&` cast is
      `std::move`). Casts with a template comma inside a test macro need
      their own parentheses. Not built here: the MSP code (rifle).
+     **Check a new warning flag with a clean rebuild** (`make clean` in
+     `build-werror`): changing the flags doesn't make `make` recompile
+     what is already built, so the first `--enable-werror` check only saw
+     the files the change touched; the clean rebuild found 23 more
+     (`geocal_gsl_matrix_test.cc`, `geocal_gsl_root_test.cc`, ...).
    * Next: `-Wsign-conversion` (1280 in 174 files).
 4. Fix the real issues the compile check turned up (§8.2).
    * **Done 2026-11-10:** `MapInfo` has a copy assignment matching its

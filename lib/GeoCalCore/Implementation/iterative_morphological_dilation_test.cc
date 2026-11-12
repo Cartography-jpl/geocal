@@ -76,8 +76,9 @@ BOOST_AUTO_TEST_CASE(constructor_errors)
   BOOST_CHECK_THROW(
       IMD(data, mask, 4, -1, IMD::FLAT_WEIGHTED_AVERAGE, IMD::C_ORDER),
       Exception);
-  BOOST_CHECK_THROW(
-      IMD(data, mask, 3, -1, (IMD::PredictionType)10, IMD::C_ORDER), Exception);
+  BOOST_CHECK_THROW(IMD(data, mask, 3, -1, static_cast<IMD::PredictionType>(10),
+                        IMD::C_ORDER),
+                    Exception);
 }
 
 BOOST_AUTO_TEST_CASE(accessors_and_print)

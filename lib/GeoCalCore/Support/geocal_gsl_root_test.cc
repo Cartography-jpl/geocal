@@ -145,14 +145,14 @@ BOOST_AUTO_TEST_CASE(root_list)
 {
   Ftest f;
   std::vector<double> res = GeoCal::root_list(f, 0, 7, 0.25);
-  BOOST_CHECK_EQUAL(res.size(), (std::vector<double>::size_type)5);
+  BOOST_CHECK_EQUAL(res.size(), static_cast<std::vector<double>::size_type>(5));
   BOOST_CHECK_CLOSE(res[0], 1.0, 1e-4);
   BOOST_CHECK_CLOSE(res[1], 1.5, 1e-4);
   BOOST_CHECK_CLOSE(res[2], 3.0, 1e-4);
   BOOST_CHECK_CLOSE(res[3], 5.0, 1e-4);
   BOOST_CHECK_CLOSE(res[4], 6.0, 1e-4);
   res = GeoCal::root_list(f, 0, 5.5, 0.25);
-  BOOST_CHECK_EQUAL(res.size(), (std::vector<double>::size_type)4);
+  BOOST_CHECK_EQUAL(res.size(), static_cast<std::vector<double>::size_type>(4));
   BOOST_CHECK_CLOSE(res[0], 1.0, 1e-4);
   BOOST_CHECK_CLOSE(res[1], 1.5, 1e-4);
   BOOST_CHECK_CLOSE(res[2], 3.0, 1e-4);
@@ -200,18 +200,20 @@ BOOST_AUTO_TEST_CASE(root_list_with_derivative)
   // Two roots in [-10, 10]: 2 and -3.
   QuadTest q(2.0, 3.0);
   std::vector<AutoDerivative<double>> res = GeoCal::root_list(q, -10, 10, 0.7);
-  BOOST_REQUIRE_EQUAL(res.size(), (std::vector<double>::size_type)2);
+  BOOST_REQUIRE_EQUAL(res.size(),
+                      static_cast<std::vector<double>::size_type>(2));
   BOOST_CHECK_CLOSE(res[0].value(), -3.0, 1e-5);
   BOOST_CHECK_CLOSE(res[1].value(), 2.0, 1e-5);
   BOOST_CHECK_CLOSE(res[0].gradient()(1), -1.0, 1e-4);
   BOOST_CHECK_CLOSE(res[1].gradient()(0), 1.0, 1e-4);
   // Root exactly at the upper end of the range, found by the final check
   res = GeoCal::root_list(q, -10, 2.0, 0.7);
-  BOOST_REQUIRE_EQUAL(res.size(), (std::vector<double>::size_type)2);
+  BOOST_REQUIRE_EQUAL(res.size(),
+                      static_cast<std::vector<double>::size_type>(2));
   BOOST_CHECK_CLOSE(res[1].value(), 2.0, 1e-5);
   // No roots in range
   res = GeoCal::root_list(q, 5, 10, 0.7);
-  BOOST_CHECK_EQUAL(res.size(), (std::vector<double>::size_type)0);
+  BOOST_CHECK_EQUAL(res.size(), static_cast<std::vector<double>::size_type>(0));
   // Bad arguments
   BOOST_CHECK_THROW(GeoCal::root_list(q, 10, -10, 0.7), Exception);
   BOOST_CHECK_THROW(GeoCal::root_list(q, -10, 10, 0.0), Exception);
@@ -225,7 +227,7 @@ BOOST_AUTO_TEST_CASE(root_list_bad_arguments)
   BOOST_CHECK_THROW(GeoCal::root_list(f, 0, 7, 0.0), Exception);
   // No roots in range
   BOOST_CHECK_EQUAL(GeoCal::root_list(f, 7, 9, 0.25).size(),
-                    (std::vector<double>::size_type)0);
+                    static_cast<std::vector<double>::size_type>(0));
 }
 
 BOOST_AUTO_TEST_CASE(root_failures)

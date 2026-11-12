@@ -23,6 +23,7 @@ template<class T>
 class AutoDerivativeRef : public Printable<AutoDerivativeRef<T>> {
 public:
   AutoDerivativeRef(T& V, const blitz::Array<T, 1>& G) : v(V), grad(G) {}
+  // NOLINTNEXTLINE(google-explicit-constructor): a value converts to a constant AutoDerivativeRef
   AutoDerivativeRef(T& V) : v(V) {}
   // Copies refer to the same value and gradient.
   AutoDerivativeRef(const AutoDerivativeRef<T>&) = default;
@@ -228,6 +229,7 @@ public:
   //-----------------------------------------------------------------------
   /// Convert AutoDerivativeRef to a AutoDerivative.
   //-----------------------------------------------------------------------
+  // NOLINTNEXTLINE(google-explicit-constructor): converts like the value it refers to
   AutoDerivative(const AutoDerivativeRef<T>& V)
     : val(V.value()), grad(V.gradient().copy())
   {
@@ -249,6 +251,7 @@ public:
   /// Constructor for a value that is a constant.
   //-----------------------------------------------------------------------
 
+  // NOLINTNEXTLINE(google-explicit-constructor): a value converts to a constant AutoDerivative
   AutoDerivative(const T& Val) : val(Val) {}
   ~AutoDerivative() override = default;
 

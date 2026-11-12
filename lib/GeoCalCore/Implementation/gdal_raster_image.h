@@ -25,12 +25,14 @@ public:
     Float32 = GDT_Float32,
     Float64 = GDT_Float64
   };
-  GdalRasterImage(const boost::shared_ptr<GDALDataset>& Data_set,
-                  int Band_id = 1, int Number_tile = 4,
-                  int Tile_number_line = -1, int Tile_number_sample = -1);
-  GdalRasterImage(const std::string& Fname, int Band_id = 1,
-                  int Number_tile = 4, bool Update = false,
-                  int Tile_number_line = -1, int Tile_number_sample = -1);
+  explicit GdalRasterImage(const boost::shared_ptr<GDALDataset>& Data_set,
+                           int Band_id = 1, int Number_tile = 4,
+                           int Tile_number_line = -1,
+                           int Tile_number_sample = -1);
+  explicit GdalRasterImage(const std::string& Fname, int Band_id = 1,
+                           int Number_tile = 4, bool Update = false,
+                           int Tile_number_line = -1,
+                           int Tile_number_sample = -1);
   GdalRasterImage(const std::string& Fname, int Band_id,
                   const std::string& Allowed_drivers,
                   const std::string& Open_options = "",
@@ -63,7 +65,7 @@ public:
   //-----------------------------------------------------------------------
 
   template<class T>
-  GdalRasterImage(const boost::shared_ptr<Gdal<T>>& Data)
+  explicit GdalRasterImage(const boost::shared_ptr<Gdal<T>>& Data)
     : RasterImageTiledFile(Data), gdal_data_base_(Data)
   {
     if(gdal_data_base_->has_map_info())

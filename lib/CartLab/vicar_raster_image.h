@@ -27,10 +27,10 @@ public:
   /// just ignore this value.
   //-----------------------------------------------------------------------
 
-  VicarRasterImage(const std::string& Fname, int Band_id = 1,
-                   access_type Access = VicarFile::READ,
-                   int Number_line_per_tile = 100, int Number_tile = 4,
-                   bool Force_area_pixel = false)
+  explicit VicarRasterImage(const std::string& Fname, int Band_id = 1,
+                            access_type Access = VicarFile::READ,
+                            int Number_line_per_tile = 100, int Number_tile = 4,
+                            bool Force_area_pixel = false)
     : vicar_file_(new VicarFile(Fname, Access, Force_area_pixel))
   {
     initialize(Band_id, Number_line_per_tile, Number_tile);
@@ -40,9 +40,9 @@ public:
   /// Open a VicarRasterImage from an already open VicarFile
   //-----------------------------------------------------------------------
 
-  VicarRasterImage(const boost::shared_ptr<VicarFile>& Vicar_file,
-                   int Band_id = 1, int Number_line_per_tile = 100,
-                   int Number_tile = 4)
+  explicit VicarRasterImage(const boost::shared_ptr<VicarFile>& Vicar_file,
+                            int Band_id = 1, int Number_line_per_tile = 100,
+                            int Number_tile = 4)
     : vicar_file_(Vicar_file)
   {
     initialize(Band_id, Number_line_per_tile, Number_tile);
@@ -89,10 +89,10 @@ public:
   /// example, "INP" and 2 is the second INP file passed to a VICAR program.
   //-----------------------------------------------------------------------
 
-  VicarRasterImage(int Instance, int Band_id = 1,
-                   access_type Access = VicarFile::READ,
-                   const std::string& Name = "INP",
-                   int Number_line_per_tile = 100, int Number_tile = 4)
+  explicit VicarRasterImage(int Instance, int Band_id = 1,
+                            access_type Access = VicarFile::READ,
+                            const std::string& Name = "INP",
+                            int Number_line_per_tile = 100, int Number_tile = 4)
     : vicar_file_(new VicarFile(Instance, Access, Name))
   {
     initialize(Band_id, Number_line_per_tile, Number_tile);

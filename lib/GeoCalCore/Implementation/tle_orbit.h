@@ -19,7 +19,9 @@ public:
   /// https://en.wikipedia.org/wiki/Two-line_element_set).
   //-----------------------------------------------------------------------
 
-  TleOrbit(const std::string& Tle) : tle_(Tle), elem_filled_in(false) {}
+  explicit TleOrbit(const std::string& Tle) : tle_(Tle), elem_filled_in(false)
+  {
+  }
   ~TleOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>

@@ -176,7 +176,7 @@ public:
 
 class SpicePlanetConstant {
 public:
-  SpicePlanetConstant(int Naif_code = -1) : naif_code(Naif_code) {}
+  explicit SpicePlanetConstant(int Naif_code = -1) : naif_code(Naif_code) {}
 
   //-----------------------------------------------------------------------
   /// Planet equatorial radius, in meters

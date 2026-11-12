@@ -16,9 +16,10 @@ class Srtm90mData : public GdalCartLabMultifile {
 public:
   enum { FILL_VALUE = 0 };
 
-  Srtm90mData(const std::string& Dir, bool No_coverage_is_error = true,
-              int Number_line_per_tile = -1, int Number_sample_per_tile = -1,
-              int Number_tile_each_file = 4, int Number_file = 4);
+  explicit Srtm90mData(const std::string& Dir, bool No_coverage_is_error = true,
+                       int Number_line_per_tile = -1,
+                       int Number_sample_per_tile = -1,
+                       int Number_tile_each_file = 4, int Number_file = 4);
   ~Srtm90mData() override = default;
 private:
   Srtm90mData() = default;
@@ -30,8 +31,9 @@ private:
 *******************************************************************/
 class Srtm90mDem : public DemMapInfo {
 public:
-  Srtm90mDem(const std::string& Dir, bool Outside_dem_is_error = true,
-             const boost::shared_ptr<Datum>& D = boost::shared_ptr<Datum>());
+  explicit Srtm90mDem(
+      const std::string& Dir, bool Outside_dem_is_error = true,
+      const boost::shared_ptr<Datum>& D = boost::shared_ptr<Datum>());
   ~Srtm90mDem() override = default;
 
   void change_to_geodetic360() override

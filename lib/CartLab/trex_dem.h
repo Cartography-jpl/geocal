@@ -13,10 +13,11 @@ namespace GeoCal {
 
 class TrexDemData : public VicarCartLabMultifile {
 public:
-  TrexDemData(const std::string& Dir, bool No_coverage_is_error = true,
-              int Number_line_per_tile = -1, int Number_sample_per_tile = -1,
-              int Number_tile_each_file = 4, int Number_file = 4,
-              bool Favor_memory_mapped = true);
+  explicit TrexDemData(const std::string& Dir, bool No_coverage_is_error = true,
+                       int Number_line_per_tile = -1,
+                       int Number_sample_per_tile = -1,
+                       int Number_tile_each_file = 4, int Number_file = 4,
+                       bool Favor_memory_mapped = true);
   ~TrexDemData() override = default;
 protected:
   TrexDemData() = default;
@@ -32,10 +33,11 @@ private:
 
 class GdalTrexDemData : public GdalCartLabMultifile {
 public:
-  GdalTrexDemData(const std::string& Dir, bool No_coverage_is_error = true,
-                  int Number_line_per_tile = -1,
-                  int Number_sample_per_tile = -1,
-                  int Number_tile_each_file = 4, int Number_file = 4);
+  explicit GdalTrexDemData(const std::string& Dir,
+                           bool No_coverage_is_error = true,
+                           int Number_line_per_tile = -1,
+                           int Number_sample_per_tile = -1,
+                           int Number_tile_each_file = 4, int Number_file = 4);
   ~GdalTrexDemData() override = default;
 protected:
   GdalTrexDemData() = default;
@@ -68,10 +70,12 @@ public:
     SEASONAL_INLAND_WATER = 5,
     EPHEMERAL_INLAND_WATER = 6
   };
-  TrexLwmData(const std::string& Dir = "", bool No_coverage_is_error = true,
-              int Number_line_per_tile = -1, int Number_sample_per_tile = -1,
-              int Number_tile_each_file = 4, int Number_file = 4,
-              bool Favor_memory_mapped = true);
+  explicit TrexLwmData(const std::string& Dir = "",
+                       bool No_coverage_is_error = true,
+                       int Number_line_per_tile = -1,
+                       int Number_sample_per_tile = -1,
+                       int Number_tile_each_file = 4, int Number_file = 4,
+                       bool Favor_memory_mapped = true);
   ~TrexLwmData() override = default;
 private:
   GEOCAL_SERIALIZABLE();
@@ -83,9 +87,10 @@ private:
 
 class TrexDem : public DemMapInfo {
 public:
-  TrexDem(const std::string& Dirbase = "", bool Outside_dem_is_error = true,
-          const boost::shared_ptr<Datum>& D =
-              boost::shared_ptr<Datum>(new DatumGeoid96()));
+  explicit TrexDem(const std::string& Dirbase = "",
+                   bool Outside_dem_is_error = true,
+                   const boost::shared_ptr<Datum>& D =
+                       boost::shared_ptr<Datum>(new DatumGeoid96()));
   ~TrexDem() override = default;
 
   void change_to_geodetic360() override
@@ -143,9 +148,10 @@ private:
 
 class GdalTrexDem : public DemMapInfo {
 public:
-  GdalTrexDem(const std::string& Dirbase = "", bool Outside_dem_is_error = true,
-              const boost::shared_ptr<Datum>& D =
-                  boost::shared_ptr<Datum>(new DatumGeoid96()));
+  explicit GdalTrexDem(const std::string& Dirbase = "",
+                       bool Outside_dem_is_error = true,
+                       const boost::shared_ptr<Datum>& D =
+                           boost::shared_ptr<Datum>(new DatumGeoid96()));
   ~GdalTrexDem() override = default;
 
   void change_to_geodetic360() override

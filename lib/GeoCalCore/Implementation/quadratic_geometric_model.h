@@ -12,8 +12,9 @@ namespace GeoCal {
 class QuadraticGeometricModel : public GeometricModel {
 public:
   enum FitType { LINEAR = 0, QUADRATIC };
-  QuadraticGeometricModel(FitType ft = LINEAR, double Magnify_line = 1.0,
-                          double Magnify_sample = 1.0);
+  explicit QuadraticGeometricModel(FitType ft = LINEAR,
+                                   double Magnify_line = 1.0,
+                                   double Magnify_sample = 1.0);
   QuadraticGeometricModel(const boost::shared_ptr<GeometricTiePoints>& Tp,
                           int Min_tp_to_fit, FitType ft = LINEAR,
                           double Magnify_line = 1.0,

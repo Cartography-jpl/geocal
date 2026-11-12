@@ -13,10 +13,12 @@ namespace GeoCal {
 
 class CopernicusDemData : public GdalCartLabMultifile {
 public:
-  CopernicusDemData(const std::string& Dir, bool No_coverage_is_error = true,
-                    int Number_line_per_tile = -1,
-                    int Number_sample_per_tile = -1,
-                    int Number_tile_each_file = 4, int Number_file = 4);
+  explicit CopernicusDemData(const std::string& Dir,
+                             bool No_coverage_is_error = true,
+                             int Number_line_per_tile = -1,
+                             int Number_sample_per_tile = -1,
+                             int Number_tile_each_file = 4,
+                             int Number_file = 4);
   ~CopernicusDemData() override = default;
 protected:
   CopernicusDemData() = default;
@@ -66,10 +68,12 @@ public:
     SEASONAL_FLOOD = 8,
     EPHEMERAL_FLOOD = 9
   };
-  CopernicusLwmData(const std::string& Dir, bool No_coverage_is_error = true,
-                    int Number_line_per_tile = -1,
-                    int Number_sample_per_tile = -1,
-                    int Number_tile_each_file = 4, int Number_file = 4);
+  explicit CopernicusLwmData(const std::string& Dir,
+                             bool No_coverage_is_error = true,
+                             int Number_line_per_tile = -1,
+                             int Number_sample_per_tile = -1,
+                             int Number_tile_each_file = 4,
+                             int Number_file = 4);
   ~CopernicusLwmData() override = default;
 protected:
   CopernicusLwmData() = default;
@@ -83,10 +87,10 @@ private:
 
 class CopernicusDem : public DemMapInfo {
 public:
-  CopernicusDem(const std::string& Dirbase = "",
-                bool Outside_dem_is_error = true,
-                const boost::shared_ptr<Datum>& D =
-                    boost::shared_ptr<Datum>(new DatumGeoid96()));
+  explicit CopernicusDem(const std::string& Dirbase = "",
+                         bool Outside_dem_is_error = true,
+                         const boost::shared_ptr<Datum>& D =
+                             boost::shared_ptr<Datum>(new DatumGeoid96()));
   ~CopernicusDem() override = default;
 
   void change_to_geodetic360() override

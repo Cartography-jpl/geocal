@@ -17,9 +17,10 @@ class RsmDirectCovarianceA : public RsmDirectCovariance,
   // Could make copyable, we just haven't bothered. But put this in
   // place so we don't accidentally try to copy
 public:
-  RsmDirectCovarianceA(const std::string& Image_identifier = "",
-                       const std::string& Rsm_support_data_edition = "fake-1",
-                       const std::string& Triangulation_id = "")
+  explicit RsmDirectCovarianceA(
+      const std::string& Image_identifier = "",
+      const std::string& Rsm_support_data_edition = "fake-1",
+      const std::string& Triangulation_id = "")
     : RsmDirectCovariance(Image_identifier, Rsm_support_data_edition,
                           Triangulation_id),
       parm_index(36)

@@ -31,7 +31,7 @@ public:
 // error.
 class DemMapInfoPlane : public DemMapInfo {
 public:
-  DemMapInfoPlane(bool Outside_is_error)
+  explicit DemMapInfoPlane(bool Outside_is_error)
     : DemMapInfo(
           boost::shared_ptr<Datum>(new SimpleDatum(10)),
           MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),

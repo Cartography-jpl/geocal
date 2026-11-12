@@ -123,15 +123,15 @@ public:
 
   enum glas_gfm_file_type { GLAS_GFM_XML_FILE, GLAS_GFM_NITF_FILE };
 
-  VicarFile(const std::string& Fname, access_type Access = READ,
-            bool Force_area_pixel = false);
+  explicit VicarFile(const std::string& Fname, access_type Access = READ,
+                     bool Force_area_pixel = false);
   VicarFile(const std::string& Fname, int Number_line, int Number_sample,
             const std::string& Type = "BYTE", compression C = NONE);
   VicarFile(const std::string& Fname, int Number_line, int Number_sample,
             int Number_band, const std::string& Type = "BYTE",
             const std::string& Org = "BSQ", compression C = NONE);
-  VicarFile(int Instance, access_type Access = READ,
-            const std::string& Name = "INP");
+  explicit VicarFile(int Instance, access_type Access = READ,
+                     const std::string& Name = "INP");
   VicarFile(int Instance, int Number_line, int Number_sample,
             int Number_band = 1, const std::string& Type = "BYTE",
             const std::string& Name = "OUT", const std::string& Org = "BSQ",

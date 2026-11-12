@@ -84,8 +84,8 @@ public:
   /// the error. The string is used as is, it isn't a format string.
   //-----------------------------------------------------------------------
 
-  Exception(const std::string& W = "",
-            std::source_location Loc = std::source_location::current())
+  explicit Exception(const std::string& W = "",
+                     std::source_location Loc = std::source_location::current())
     : d_(std::make_shared<Data>(W, Loc))
   {
     capture();
@@ -244,7 +244,7 @@ public:
   /// the error.
   //-----------------------------------------------------------------------
 
-  ConvergenceFailure(const std::string& W = "") : Exception(W) {}
+  explicit ConvergenceFailure(const std::string& W = "") : Exception(W) {}
 
   //-----------------------------------------------------------------------
   /// Destructor.
@@ -264,7 +264,7 @@ public:
   /// the error.
   //-----------------------------------------------------------------------
 
-  NoCoverage(const std::string& W = "") : Exception(W) {}
+  explicit NoCoverage(const std::string& W = "") : Exception(W) {}
 
   //-----------------------------------------------------------------------
   /// Destructor.
@@ -284,7 +284,7 @@ public:
   /// the error.
   //-----------------------------------------------------------------------
 
-  MetadataMissing(const std::string& W = "") : Exception(W) {}
+  explicit MetadataMissing(const std::string& W = "") : Exception(W) {}
 
   //-----------------------------------------------------------------------
   /// Destructor.
@@ -304,7 +304,7 @@ public:
   /// the error.
   //-----------------------------------------------------------------------
 
-  VicarException(int status, const std::string& W = "") : Exception(W)
+  explicit VicarException(int status, const std::string& W = "") : Exception(W)
   {
     *this << "\nVicar Status Code: " << status;
   }

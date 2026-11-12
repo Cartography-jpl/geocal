@@ -9,7 +9,7 @@ namespace GeoCal {
 
 class DatumGeoid96 : public Datum {
 public:
-  DatumGeoid96(const std::string& Fname = "");
+  explicit DatumGeoid96(const std::string& Fname = "");
   ~DatumGeoid96() override = default;
   const std::string& file_name() const
   {

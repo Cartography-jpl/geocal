@@ -80,7 +80,7 @@ protected:
 
   LookVector() = default;
 
-  LookVector(const boost::array<T, 3>& Lv) { look_vector = Lv; }
+  explicit LookVector(const boost::array<T, 3>& Lv) { look_vector = Lv; }
 
   LookVector(const T& x, const T& y, const T& z)
   {
@@ -89,7 +89,7 @@ protected:
     look_vector[2] = z;
   }
 
-  LookVector(const boost::math::quaternion<T>& V)
+  explicit LookVector(const boost::math::quaternion<T>& V)
   {
     look_vector[0] = V.R_component_2();
     look_vector[1] = V.R_component_3();
@@ -125,7 +125,10 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  ScLookVector(const boost::array<double, 3>& Lv) : LookVector<double>(Lv) {}
+  explicit ScLookVector(const boost::array<double, 3>& Lv)
+    : LookVector<double>(Lv)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -136,7 +139,8 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor using quaternion
   //-----------------------------------------------------------------------
-  ScLookVector(const boost::math::quaternion<double>& V) : LookVector<double>(V)
+  explicit ScLookVector(const boost::math::quaternion<double>& V)
+    : LookVector<double>(V)
   {
   }
 
@@ -167,7 +171,8 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  ScLookVectorWithDerivative(const boost::array<AutoDerivative<double>, 3>& Lv)
+  explicit ScLookVectorWithDerivative(
+      const boost::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
   }
@@ -186,12 +191,13 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor using quaternion
   //-----------------------------------------------------------------------
-  ScLookVectorWithDerivative(
+  explicit ScLookVectorWithDerivative(
       const boost::math::quaternion<AutoDerivative<double>>& V)
     : LookVector<AutoDerivative<double>>(V)
   {
   }
 
+  // NOLINTNEXTLINE(google-explicit-constructor): a ScLookVector converts to a constant ScLookVectorWithDerivative
   ScLookVectorWithDerivative(const ScLookVector& Slv)
     : LookVector<AutoDerivative<double>>(Slv.look_vector[0], Slv.look_vector[1],
                                          Slv.look_vector[2])
@@ -220,7 +226,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  CartesianInertialLookVector(const boost::array<double, 3>& Lv)
+  explicit CartesianInertialLookVector(const boost::array<double, 3>& Lv)
     : LookVector<double>(Lv)
   {
   }
@@ -237,7 +243,7 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor using quaternion
   //-----------------------------------------------------------------------
-  CartesianInertialLookVector(const boost::math::quaternion<double>& V)
+  explicit CartesianInertialLookVector(const boost::math::quaternion<double>& V)
     : LookVector<double>(V)
   {
   }
@@ -265,7 +271,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  CartesianInertialLookVectorWithDerivative(
+  explicit CartesianInertialLookVectorWithDerivative(
       const boost::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
@@ -285,7 +291,7 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor using quaternion
   //-----------------------------------------------------------------------
-  CartesianInertialLookVectorWithDerivative(
+  explicit CartesianInertialLookVectorWithDerivative(
       const boost::math::quaternion<AutoDerivative<double>>& V)
     : LookVector<AutoDerivative<double>>(V)
   {
@@ -313,7 +319,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  CartesianFixedLookVector(const boost::array<double, 3>& Lv)
+  explicit CartesianFixedLookVector(const boost::array<double, 3>& Lv)
     : LookVector<double>(Lv)
   {
   }
@@ -330,7 +336,7 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor using quaternion
   //-----------------------------------------------------------------------
-  CartesianFixedLookVector(const boost::math::quaternion<double>& V)
+  explicit CartesianFixedLookVector(const boost::math::quaternion<double>& V)
     : LookVector<double>(V)
   {
   }
@@ -364,7 +370,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  CartesianFixedLookVectorWithDerivative(
+  explicit CartesianFixedLookVectorWithDerivative(
       const boost::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
@@ -385,7 +391,7 @@ public:
   /// Constructor using quaternion
   //-----------------------------------------------------------------------
 
-  CartesianFixedLookVectorWithDerivative(
+  explicit CartesianFixedLookVectorWithDerivative(
       const boost::math::quaternion<AutoDerivative<double>>& V)
     : LookVector<AutoDerivative<double>>(V)
   {
@@ -441,7 +447,10 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  LnLookVector(const boost::array<double, 3>& Lv) : LookVector<double>(Lv) {}
+  explicit LnLookVector(const boost::array<double, 3>& Lv)
+    : LookVector<double>(Lv)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -453,7 +462,8 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  LnLookVector(const boost::math::quaternion<double>& V) : LookVector<double>(V)
+  explicit LnLookVector(const boost::math::quaternion<double>& V)
+    : LookVector<double>(V)
   {
   }
 
@@ -547,7 +557,8 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  LnLookVectorWithDerivative(const boost::array<AutoDerivative<double>, 3>& Lv)
+  explicit LnLookVectorWithDerivative(
+      const boost::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
   }
@@ -567,7 +578,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  LnLookVectorWithDerivative(
+  explicit LnLookVectorWithDerivative(
       const boost::math::quaternion<AutoDerivative<double>>& V)
     : LookVector<AutoDerivative<double>>(V)
   {
@@ -614,7 +625,10 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  DcsLookVector(const boost::array<double, 3>& Lv) : LookVector<double>(Lv) {}
+  explicit DcsLookVector(const boost::array<double, 3>& Lv)
+    : LookVector<double>(Lv)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -626,7 +640,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  DcsLookVector(const boost::math::quaternion<double>& V)
+  explicit DcsLookVector(const boost::math::quaternion<double>& V)
     : LookVector<double>(V)
   {
   }
@@ -654,7 +668,8 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  DcsLookVectorWithDerivative(const boost::array<AutoDerivative<double>, 3>& Lv)
+  explicit DcsLookVectorWithDerivative(
+      const boost::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
   }
@@ -673,7 +688,7 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor using quaternion
   //-----------------------------------------------------------------------
-  DcsLookVectorWithDerivative(
+  explicit DcsLookVectorWithDerivative(
       const boost::math::quaternion<AutoDerivative<double>>& V)
     : LookVector<AutoDerivative<double>>(V)
   {

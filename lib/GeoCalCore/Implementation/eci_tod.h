@@ -37,7 +37,7 @@ public:
   /// Create an Eci with the given position in meters.
   //-----------------------------------------------------------------------
 
-  EciTod(const boost::array<double, 3>& Pos) { position = Pos; }
+  explicit EciTod(const boost::array<double, 3>& Pos) { position = Pos; }
 
   //-----------------------------------------------------------------------
   /// Destructor.

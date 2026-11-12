@@ -235,8 +235,8 @@ protected:
   /// use this.
   //-----------------------------------------------------------------------
 
-  RasterMultifile(int Number_tile, bool No_coverage_is_error = true,
-                  int No_coverage_fill_value = -1)
+  explicit RasterMultifile(int Number_tile, bool No_coverage_is_error = true,
+                           int No_coverage_fill_value = -1)
   {
     init(Number_tile, No_coverage_is_error, No_coverage_fill_value);
   }
@@ -257,9 +257,9 @@ protected:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  RasterMultifile(const MapInfo& M, int Number_tile = 4,
-                  bool No_coverage_is_error = true,
-                  int No_coverage_fill_value = -1)
+  explicit RasterMultifile(const MapInfo& M, int Number_tile = 4,
+                           bool No_coverage_is_error = true,
+                           int No_coverage_fill_value = -1)
     : RasterImageVariable(M), no_coverage_is_error_(No_coverage_is_error),
       no_coverage_fill_value_(No_coverage_fill_value), tile(Number_tile)
   {

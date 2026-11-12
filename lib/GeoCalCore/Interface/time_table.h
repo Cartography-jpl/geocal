@@ -256,7 +256,8 @@ private:
 
 class MeasuredTimeTable : public TimeTable {
 public:
-  MeasuredTimeTable(const std::vector<Time>& Time_list, int Min_line = 0);
+  explicit MeasuredTimeTable(const std::vector<Time>& Time_list,
+                             int Min_line = 0);
   ~MeasuredTimeTable() override = default;
   ImageCoordinate image_coordinate(Time T,
                                    const FrameCoordinate& F) const override;

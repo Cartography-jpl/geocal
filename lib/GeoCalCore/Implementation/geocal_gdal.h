@@ -316,9 +316,9 @@ public:
   /// site listed above for details)
   //-----------------------------------------------------------------------
 
-  Gdal(const boost::shared_ptr<GDALDataset>& Data_set, int Band_id = 1,
-       int Number_tile = 4, int Tile_number_line = -1,
-       int Tile_number_sample = -1)
+  explicit Gdal(const boost::shared_ptr<GDALDataset>& Data_set, int Band_id = 1,
+                int Number_tile = 4, int Tile_number_line = -1,
+                int Tile_number_sample = -1)
   {
     data_set_ = Data_set;
     initialize(Band_id, Number_tile, Tile_number_line, Tile_number_sample);
@@ -358,9 +358,9 @@ public:
   /// Constructor to read and/or update an existing file.
   //-----------------------------------------------------------------------
 
-  Gdal(const std::string& Fname, int Band_id = 1, int Number_tile = 4,
-       bool Update = false, int Tile_number_line = -1,
-       int Tile_number_sample = -1)
+  explicit Gdal(const std::string& Fname, int Band_id = 1, int Number_tile = 4,
+                bool Update = false, int Tile_number_line = -1,
+                int Tile_number_sample = -1)
   {
     fnames_.push_back(Fname);
     GdalRegister::gdal_register();

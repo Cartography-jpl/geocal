@@ -23,9 +23,9 @@ public:
     FOLLOW_LINE_FULL
   };
   LocalRcParameter() = default;
-  LocalRcParameter(const ImageGroundConnection& Igc, double Height = 0,
-                   double Line = -1, double Sample = -1,
-                   CoordinateCreation C = FOLLOW_SAMPLE_LOCAL);
+  explicit LocalRcParameter(const ImageGroundConnection& Igc, double Height = 0,
+                            double Line = -1, double Sample = -1,
+                            CoordinateCreation C = FOLLOW_SAMPLE_LOCAL);
   static void check_rc_assumption(const ImageGroundConnection& Igc,
                                   double Height = 0);
   ~LocalRcParameter() override = default;
@@ -104,7 +104,9 @@ private:
 
 class LocalRcConverter : public CoordinateConverter {
 public:
-  LocalRcConverter(const boost::shared_ptr<LocalRcParameter>& P) : p(P) {}
+  explicit LocalRcConverter(const boost::shared_ptr<LocalRcParameter>& P) : p(P)
+  {
+  }
   ~LocalRcConverter() override = default;
   boost::shared_ptr<GroundCoordinate>
   convert_from_coordinate(double X, double Y, double Z = 0) const override

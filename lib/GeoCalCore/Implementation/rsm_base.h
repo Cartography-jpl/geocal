@@ -15,8 +15,8 @@ class CoordinateConverter;
 
 class RsmBase : public Printable<RsmBase> {
 public:
-  RsmBase(const std::string& Image_identifier = "",
-          const std::string& Rsm_support_data_edition = "fake-1")
+  explicit RsmBase(const std::string& Image_identifier = "",
+                   const std::string& Rsm_support_data_edition = "fake-1")
     : image_identifier_(Image_identifier),
       rsm_support_data_edition_(Rsm_support_data_edition)
   {

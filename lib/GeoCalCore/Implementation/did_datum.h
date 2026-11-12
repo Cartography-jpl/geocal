@@ -11,7 +11,7 @@ namespace GeoCal {
 
 class DidDatum : public Datum {
 public:
-  DidDatum(const std::string& Fname);
+  explicit DidDatum(const std::string& Fname);
   double undulation(const GroundCoordinate& Gc) const override;
   double undulation(const Geodetic& Gc) const override;
 

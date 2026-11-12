@@ -16,9 +16,10 @@ class UsgsDemData : public GdalCartLabMultifile {
 public:
   enum { FILL_VALUE = 0 };
 
-  UsgsDemData(const std::string& Dir, bool No_coverage_is_error = true,
-              int Number_line_per_tile = -1, int Number_sample_per_tile = -1,
-              int Number_tile_each_file = 4, int Number_file = 4);
+  explicit UsgsDemData(const std::string& Dir, bool No_coverage_is_error = true,
+                       int Number_line_per_tile = -1,
+                       int Number_sample_per_tile = -1,
+                       int Number_tile_each_file = 4, int Number_file = 4);
   ~UsgsDemData() override = default;
 private:
   UsgsDemData() = default;
@@ -30,8 +31,9 @@ private:
 *******************************************************************/
 class UsgsDem : public DemMapInfo {
 public:
-  UsgsDem(const std::string& Dir, bool Outside_dem_is_error = true,
-          const boost::shared_ptr<Datum>& D = boost::shared_ptr<Datum>());
+  explicit UsgsDem(
+      const std::string& Dir, bool Outside_dem_is_error = true,
+      const boost::shared_ptr<Datum>& D = boost::shared_ptr<Datum>());
   ~UsgsDem() override = default;
 
   void change_to_geodetic360() override

@@ -22,8 +22,8 @@ public:
   /// configuration file.
   //-----------------------------------------------------------------------
 
-  MspiCamera(const std::string& File_name,
-             const std::string& Extra_config_file = "")
+  explicit MspiCamera(const std::string& File_name,
+                      const std::string& Extra_config_file = "")
   {
     read_config_file(File_name, Extra_config_file);
   }

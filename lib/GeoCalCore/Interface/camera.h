@@ -247,11 +247,11 @@ private:
 
 class SimpleCamera : public Camera {
 public:
-  SimpleCamera(double Beta = 58 * Constant::deg_to_rad,
-               double Delta = -2.7 * Constant::deg_to_rad, double Epsilon = 0,
-               double Focal = 123.8e-3, double line_pitch = 18e-6,
-               double sample_pitch = 21e-6, int Number_line = 1,
-               int Number_sample = 1504);
+  explicit SimpleCamera(double Beta = 58 * Constant::deg_to_rad,
+                        double Delta = -2.7 * Constant::deg_to_rad,
+                        double Epsilon = 0, double Focal = 123.8e-3,
+                        double line_pitch = 18e-6, double sample_pitch = 21e-6,
+                        int Number_line = 1, int Number_sample = 1504);
   ~SimpleCamera() override = default;
 
   //-----------------------------------------------------------------------

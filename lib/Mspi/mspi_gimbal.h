@@ -29,8 +29,8 @@ public:
   /// configuration file.
   //-----------------------------------------------------------------------
 
-  MspiGimbal(const std::string& File_name,
-             const std::string& Extra_config_file = "")
+  explicit MspiGimbal(const std::string& File_name,
+                      const std::string& Extra_config_file = "")
     : parameter_mask_(3), cache_valid(false)
   {
     parameter_mask_ = true;

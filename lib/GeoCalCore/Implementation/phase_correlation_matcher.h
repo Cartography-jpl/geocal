@@ -29,7 +29,8 @@ public:
     TOO_CLOSE_TO_IMAGE_EDGE = 2,
     REFINE_FAILED = 10
   };
-  PhaseCorrelationMatcher(int Template_size = 32, int Search_size = 32);
+  explicit PhaseCorrelationMatcher(int Template_size = 32,
+                                   int Search_size = 32);
   PhaseCorrelationMatcher(const PhaseCorrelationMatcher&) = delete;
   PhaseCorrelationMatcher& operator=(const PhaseCorrelationMatcher&) = delete;
 

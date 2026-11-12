@@ -268,6 +268,15 @@ replaced it long ago.
   `QuaternionOrbitData` can't be copy assigned (the implicit assignment
   didn't make the deep copy their copy constructors do). Use the copy
   constructor.
+- C++: constructors callable with one argument are `explicit`, except
+  the intended conversions (a value to `AutoDerivative`, `ArrayAd`,
+  `TimeWithDerivative`, `FrameCoordinateWithDerivative` or
+  `ScLookVectorWithDerivative`; a `blitz::Array` to `GslMatrix` or
+  `GslVector`). In particular `Geodetic`, `Ecr` and the other ground
+  coordinates no longer convert implicitly from another
+  `GroundCoordinate`, and `ImageCoordinate` and `VicarImageCoordinate`
+  (which differ by a pixel) no longer convert into each other implicitly:
+  write `Geodetic(gc)` or `ImageCoordinate(vic)`. Python is unaffected.
 - Members that a constructor left uninitialized (mostly default
   constructors used before reading an archive) now start at zero, or for
   enums at the usual default. A default constructed `Rpc` has `rpc_type`

@@ -55,7 +55,8 @@ protected:
   /// variables.
   //-----------------------------------------------------------------------
 
-  CalcRaster(int Number_tile = 4) : tile(Number_tile), lstart(-1), sstart(-1)
+  explicit CalcRaster(int Number_tile = 4)
+    : tile(Number_tile), lstart(-1), sstart(-1)
   {
     next_swap = tile.begin();
   }
@@ -90,7 +91,7 @@ protected:
   /// the full size of the image.
   //-----------------------------------------------------------------------
 
-  CalcRaster(const MapInfo& Mi, int Number_tile = 4)
+  explicit CalcRaster(const MapInfo& Mi, int Number_tile = 4)
     : RasterImageVariable(Mi), data(0, 0), tile(Number_tile), lstart(-1),
       sstart(-1)
   {
@@ -105,7 +106,7 @@ protected:
   /// Note that this is *not* a copy constructor, we don't copy the
   /// underlying data.
   //-----------------------------------------------------------------------
-  CalcRaster(const RasterImage& Img, int Number_tile = 4)
+  explicit CalcRaster(const RasterImage& Img, int Number_tile = 4)
     : RasterImageVariable(Img), data(0, 0), tile(Number_tile), lstart(-1),
       sstart(-1)
   {

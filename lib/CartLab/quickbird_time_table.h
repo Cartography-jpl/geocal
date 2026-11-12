@@ -14,7 +14,7 @@ namespace GeoCal {
 
 class QuickBirdTimeTable : public TimeTable {
 public:
-  QuickBirdTimeTable(const std::string& Fname);
+  explicit QuickBirdTimeTable(const std::string& Fname);
   ~QuickBirdTimeTable() override = default;
   ImageCoordinate image_coordinate(Time T,
                                    const FrameCoordinate& F) const override;

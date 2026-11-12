@@ -32,7 +32,7 @@ public:
   /// outside of this class).
   //-----------------------------------------------------------------------
 
-  GslMatrix(gsl_matrix* M, bool Owned = true) : gsl_matrix_(nullptr)
+  explicit GslMatrix(gsl_matrix* M, bool Owned = true) : gsl_matrix_(nullptr)
   {
     reset(M, Owned);
   }
@@ -47,12 +47,14 @@ public:
   /// constructor.
   //-----------------------------------------------------------------------
 
+  // NOLINTNEXTLINE(google-explicit-constructor): wraps the Array's data
   GslMatrix(blitz::Array<double, 2>& M) : gsl_matrix_(nullptr) { reset(M); }
 
   //-----------------------------------------------------------------------
   /// Variation that doesn't change the underlying data.
   //-----------------------------------------------------------------------
 
+  // NOLINTNEXTLINE(google-explicit-constructor): copies the Array
   GslMatrix(const blitz::Array<double, 2>& M) : gsl_matrix_(nullptr)
   {
     blitz::Array<double, 2> m2(M.copy());
@@ -122,7 +124,7 @@ public:
   /// outside of this class).
   //-----------------------------------------------------------------------
 
-  GslVector(gsl_vector* M, bool Owned = true) : gsl_vector_(nullptr)
+  explicit GslVector(gsl_vector* M, bool Owned = true) : gsl_vector_(nullptr)
   {
     reset(M, Owned);
   }
@@ -137,12 +139,14 @@ public:
   /// constructor.
   //-----------------------------------------------------------------------
 
+  // NOLINTNEXTLINE(google-explicit-constructor): wraps the Array's data
   GslVector(blitz::Array<double, 1>& M) : gsl_vector_(nullptr) { reset(M); }
 
   //-----------------------------------------------------------------------
   /// Variation that doesn't change the underlying data.
   //-----------------------------------------------------------------------
 
+  // NOLINTNEXTLINE(google-explicit-constructor): copies the Array
   GslVector(const blitz::Array<double, 1>& M) : gsl_vector_(nullptr)
   {
     blitz::Array<double, 1> m2(M.copy());

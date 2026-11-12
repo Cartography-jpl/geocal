@@ -14,7 +14,7 @@ namespace GeoCal {
 //-----------------------------------------------------------------------
 class GslMultiFsolver {
 public:
-  GslMultiFsolver(size_t n)
+  explicit GslMultiFsolver(size_t n)
   {
     fsolver = gsl_multiroot_fsolver_alloc(gsl_multiroot_fsolver_hybrids, n);
   }
@@ -26,7 +26,7 @@ public:
 
 class GslMultiFdfsolver {
 public:
-  GslMultiFdfsolver(size_t n)
+  explicit GslMultiFdfsolver(size_t n)
   {
     fsolver =
         gsl_multiroot_fdfsolver_alloc(gsl_multiroot_fdfsolver_hybridsj, n);
@@ -189,7 +189,7 @@ private:
 
 class FWrap {
 public:
-  FWrap(const DFunctor& F) : f(F) {}
+  explicit FWrap(const DFunctor& F) : f(F) {}
   double operator()(double x) const { return f(x); }
 private:
   const DFunctor& f;

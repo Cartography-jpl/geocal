@@ -102,7 +102,8 @@ public:
   /// Create a CombinedGroundMask using the given set of masks.
   //-----------------------------------------------------------------------
 
-  CombinedGroundMask(const std::vector<boost::shared_ptr<GroundMask>>& Ml)
+  explicit CombinedGroundMask(
+      const std::vector<boost::shared_ptr<GroundMask>>& Ml)
     : mask_list(Ml)
   {
   }

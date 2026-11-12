@@ -28,7 +28,7 @@ public:
 // Multiband that wants to be copied as double.
 class DoubleMb : public RasterImageMultiBandVariable {
 public:
-  DoubleMb(const std::vector<boost::shared_ptr<RasterImage>>& V)
+  explicit DoubleMb(const std::vector<boost::shared_ptr<RasterImage>>& V)
     : RasterImageMultiBandVariable(V)
   {
   }

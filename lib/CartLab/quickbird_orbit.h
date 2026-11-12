@@ -24,7 +24,7 @@ public:
   /// Read the given file.
   //-----------------------------------------------------------------------
 
-  QuickBirdFile(const std::string& Fname) { init(Fname); }
+  explicit QuickBirdFile(const std::string& Fname) { init(Fname); }
   QuickBirdFile() = default;
 
   void init(const std::string& Fname)
@@ -129,7 +129,7 @@ public:
   /// Read the quickbird ephemeris file
   //-----------------------------------------------------------------------
 
-  QuickBirdEphemeris(const std::string& Fname) { init(Fname); }
+  explicit QuickBirdEphemeris(const std::string& Fname) { init(Fname); }
 
   //-----------------------------------------------------------------------
   /// Ephemeris data. This as 12 numbers in each entry. The first 3 are
@@ -181,7 +181,7 @@ public:
   /// Read the quickbird attitude file
   //-----------------------------------------------------------------------
 
-  QuickBirdAttitude(const std::string& Fname) { init(Fname); }
+  explicit QuickBirdAttitude(const std::string& Fname) { init(Fname); }
 
   //-----------------------------------------------------------------------
   /// Attitude data. The first 4 parameters are the quaternion
@@ -229,8 +229,8 @@ private:
 
 class QuickBirdOrbit : public Orbit {
 public:
-  QuickBirdOrbit(const std::string& Ephemeris_file,
-                 const std::string& Attitude_file = "");
+  explicit QuickBirdOrbit(const std::string& Ephemeris_file,
+                          const std::string& Attitude_file = "");
 
   //-----------------------------------------------------------------------
   /// Destructor.

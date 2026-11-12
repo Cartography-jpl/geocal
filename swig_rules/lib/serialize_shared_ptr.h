@@ -70,6 +70,7 @@ public:
   {
   }
   template<class Y>
+  // NOLINTNEXTLINE(google-explicit-constructor): converts like boost::shared_ptr
   our_shared_ptr(our_shared_ptr<Y> const& r) : boost::shared_ptr<T>(r)
   {
   }

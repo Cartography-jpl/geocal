@@ -278,6 +278,7 @@ class TimeWithDerivative
     private boost::subtractable<TimeWithDerivative, AutoDerivative<double>>,
     private boost::less_than_comparable<TimeWithDerivative> {
 public:
+  // NOLINTNEXTLINE(google-explicit-constructor): a Time converts to a constant TimeWithDerivative
   TimeWithDerivative(const Time& T) { time_pgs_ = T.pgs(); }
   TimeWithDerivative() = default;
 

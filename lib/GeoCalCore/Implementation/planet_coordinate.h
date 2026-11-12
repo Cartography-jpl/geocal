@@ -59,7 +59,7 @@ private:
 *******************************************************************/
 class PlanetFixed : public CartesianFixed {
 public:
-  PlanetFixed(const GroundCoordinate& Gc);
+  explicit PlanetFixed(const GroundCoordinate& Gc);
   PlanetFixed(double X, double Y, double Z, int Naif_code);
 
   //-----------------------------------------------------------------------
@@ -76,7 +76,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  PlanetFixed(int Naif_code = -1) : naif_code_(Naif_code) {}
+  explicit PlanetFixed(int Naif_code = -1) : naif_code_(Naif_code) {}
 
   //-----------------------------------------------------------------------
   /// Destructor.
@@ -211,7 +211,7 @@ public:
   /// Default constructor, doesn't initialize position.
   //-----------------------------------------------------------------------
 
-  PlanetInertial(int Naif_code = -1) : naif_code_(Naif_code) {}
+  explicit PlanetInertial(int Naif_code = -1) : naif_code_(Naif_code) {}
   PlanetInertial(double X, double Y, double Z, int Naif_code);
 
   //-----------------------------------------------------------------------
@@ -294,7 +294,7 @@ private:
 
 class Planetocentric : public GroundCoordinate {
 public:
-  Planetocentric(const GroundCoordinate& Gc);
+  explicit Planetocentric(const GroundCoordinate& Gc);
   boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
   void print(std::ostream& Os) const override;
 
@@ -310,7 +310,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  Planetocentric(int Naif_code = -1) : naif_code_(Naif_code) {}
+  explicit Planetocentric(int Naif_code = -1) : naif_code_(Naif_code) {}
 
   //-----------------------------------------------------------------------
   /// Destructor.
@@ -375,7 +375,9 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  PlanetocentricConverter(int Naif_code = -1) : naif_code_(Naif_code) {}
+  explicit PlanetocentricConverter(int Naif_code = -1) : naif_code_(Naif_code)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Destructor.
@@ -473,7 +475,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  PlanetSimpleDem(int Naif_code = -1) : h_(0), naif_code_(Naif_code) {}
+  explicit PlanetSimpleDem(int Naif_code = -1) : h_(0), naif_code_(Naif_code) {}
 
   //-----------------------------------------------------------------------
   /// Destructor

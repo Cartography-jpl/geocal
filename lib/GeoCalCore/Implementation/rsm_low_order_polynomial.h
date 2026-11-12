@@ -19,9 +19,9 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  RsmLowOrderPolynomial(int Nline_fit = 10, int Nsample_fit = 10,
-                        int Nheight_fit = 10,
-                        bool Ignore_igc_error_in_fit = false)
+  explicit RsmLowOrderPolynomial(int Nline_fit = 10, int Nsample_fit = 10,
+                                 int Nheight_fit = 10,
+                                 bool Ignore_igc_error_in_fit = false)
     : nline_fit_(Nline_fit), nsample_fit_(Nsample_fit),
       nheight_fit_(Nheight_fit),
       ignore_igc_error_in_fit_(Ignore_igc_error_in_fit)

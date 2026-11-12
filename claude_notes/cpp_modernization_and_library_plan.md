@@ -1748,6 +1748,17 @@ in short:
      hand. Enum members (33, no automatic fix) got the default the
      constructors use (`READ`, `LINEAR`, ...); `Rpc()` left `rpc_type`
      undefined, now `RPC_B`.
+   * *Done 2026-11-11:* `google-explicit-constructor` (233, clang-tidy's
+     fixes). Kept implicit with a NOLINT: the conversions the math relies
+     on (a value to `AutoDerivative`/`ArrayAd`/`TimeWithDerivative`/
+     `FrameCoordinateWithDerivative`/`ScLookVectorWithDerivative`,
+     `AutoDerivativeRef`, a `blitz::Array` to `GslMatrix`/`GslVector`
+     for `gsl_fit`, the tile proxy's `operator T()`, `our_shared_ptr`).
+     Made explicit at the call sites instead: `GroundCoordinate` to
+     `Geodetic` (`AircraftOrbitData`) and `VicarImageCoordinate` to
+     `ImageCoordinate` (`TiePointCollection` reading IBIS files).
+     SWIG has no `%implicitconv`, so Python is unchanged. Not built here:
+     the MSP code (check on rifle).
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,

@@ -30,7 +30,7 @@ public:
   /// the error.
   //-----------------------------------------------------------------------
 
-  ImageGroundConnectionFailed(
+  explicit ImageGroundConnectionFailed(
       const std::string& W = "ImageGroundConnectionFailed")
     : Exception(W)
   {
@@ -728,7 +728,8 @@ private:
 
 class ImageGroundConnectionCopy : public virtual ImageGroundConnection {
 public:
-  ImageGroundConnectionCopy(const boost::shared_ptr<ImageGroundConnection>& Igc)
+  explicit ImageGroundConnectionCopy(
+      const boost::shared_ptr<ImageGroundConnection>& Igc)
     : igc(Igc)
   {
     initialize(Igc->dem_ptr(), Igc->image(), Igc->image_multi_band(),

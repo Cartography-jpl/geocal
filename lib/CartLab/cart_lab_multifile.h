@@ -63,8 +63,8 @@ public:
   void change_to_geodetic() override;
 protected:
   CartLabMultifile() = default;
-  CartLabMultifile(int Number_tile, bool No_coverage_is_error = true,
-                   int No_coverage_fill_value = -1)
+  explicit CartLabMultifile(int Number_tile, bool No_coverage_is_error = true,
+                            int No_coverage_fill_value = -1)
     : RasterMultifile(Number_tile, No_coverage_is_error, No_coverage_fill_value)
   {
   }
@@ -77,13 +77,13 @@ protected:
   /// once.
   //-----------------------------------------------------------------------
 
-  CartLabMultifile(const std::string& Dir,
-                   const std::string& Dir_env_variable = "",
-                   int Number_line_per_tile = -1,
-                   int Number_sample_per_tile = -1,
-                   int Number_tile_each_file = 4, int Number_tile = 4,
-                   bool No_coverage_is_error = true,
-                   int No_coverage_fill_value = -1);
+  explicit CartLabMultifile(const std::string& Dir,
+                            const std::string& Dir_env_variable = "",
+                            int Number_line_per_tile = -1,
+                            int Number_sample_per_tile = -1,
+                            int Number_tile_each_file = 4, int Number_tile = 4,
+                            bool No_coverage_is_error = true,
+                            int No_coverage_fill_value = -1);
 
   // Derived classes should call init_loc_to_file() in their
   // constructor, after filling in information listed below.
@@ -129,20 +129,19 @@ protected:
     : file_spacing_number_line(-1), file_spacing_number_sample(-1)
   {
   }
-  GdalCartLabMultifile(int Number_tile, bool No_coverage_is_error = true,
-                       int No_coverage_fill_value = -1)
+  explicit GdalCartLabMultifile(int Number_tile,
+                                bool No_coverage_is_error = true,
+                                int No_coverage_fill_value = -1)
     : CartLabMultifile(Number_tile, No_coverage_is_error,
                        No_coverage_fill_value),
       file_spacing_number_line(-1), file_spacing_number_sample(-1)
   {
   }
-  GdalCartLabMultifile(const std::string& Dir,
-                       const std::string& Dir_env_variable = "",
-                       int Number_line_per_tile = -1,
-                       int Number_sample_per_tile = -1,
-                       int Number_tile_each_file = 4, int Number_tile = 4,
-                       bool No_coverage_is_error = true,
-                       int No_coverage_fill_value = -1)
+  explicit GdalCartLabMultifile(
+      const std::string& Dir, const std::string& Dir_env_variable = "",
+      int Number_line_per_tile = -1, int Number_sample_per_tile = -1,
+      int Number_tile_each_file = 4, int Number_tile = 4,
+      bool No_coverage_is_error = true, int No_coverage_fill_value = -1)
     : CartLabMultifile(Dir, Dir_env_variable, Number_line_per_tile,
                        Number_sample_per_tile, Number_tile_each_file,
                        Number_tile, No_coverage_is_error,
@@ -193,14 +192,15 @@ protected:
     : file_spacing_number_line(-1), file_spacing_number_sample(-1)
   {
   }
-  VicarCartLabMultifile(int Number_tile, bool No_coverage_is_error = true,
-                        int No_coverage_fill_value = -1)
+  explicit VicarCartLabMultifile(int Number_tile,
+                                 bool No_coverage_is_error = true,
+                                 int No_coverage_fill_value = -1)
     : CartLabMultifile(Number_tile, No_coverage_is_error,
                        No_coverage_fill_value),
       file_spacing_number_line(-1), file_spacing_number_sample(-1)
   {
   }
-  VicarCartLabMultifile(
+  explicit VicarCartLabMultifile(
       const std::string& Dir, const std::string& Dir_env_variable = "",
       int Number_line_per_tile = 100, int Number_sample_per_tile = -1,
       int Number_tile_each_file = 4, int Number_tile = 4,
@@ -236,14 +236,12 @@ private:
 
 class VicarCartLabMultifileSetup : public VicarCartLabMultifile {
 public:
-  VicarCartLabMultifileSetup(const boost::shared_ptr<MapInfo> Minfo,
-                             int Number_line_per_tile = 100,
-                             int Number_sample_per_tile = -1,
-                             int Number_tile_each_file = 4, int Number_tile = 4,
-                             bool Favor_memory_mapped = true,
-                             bool No_coverage_is_error = true,
-                             int No_coverage_fill_value = -1,
-                             bool Force_area_pixel = false)
+  explicit VicarCartLabMultifileSetup(
+      const boost::shared_ptr<MapInfo> Minfo, int Number_line_per_tile = 100,
+      int Number_sample_per_tile = -1, int Number_tile_each_file = 4,
+      int Number_tile = 4, bool Favor_memory_mapped = true,
+      bool No_coverage_is_error = true, int No_coverage_fill_value = -1,
+      bool Force_area_pixel = false)
     : VicarCartLabMultifile(
           "fake_dir", "", Number_line_per_tile, Number_sample_per_tile,
           Number_tile_each_file, Number_tile, Favor_memory_mapped,

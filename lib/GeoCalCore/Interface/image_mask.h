@@ -150,7 +150,8 @@ public:
   /// Create a CombinedImageMask using the given set of masks.
   //-----------------------------------------------------------------------
 
-  CombinedImageMask(const std::vector<boost::shared_ptr<ImageMask>>& Ml)
+  explicit CombinedImageMask(
+      const std::vector<boost::shared_ptr<ImageMask>>& Ml)
     : mask_list(Ml)
   {
   }

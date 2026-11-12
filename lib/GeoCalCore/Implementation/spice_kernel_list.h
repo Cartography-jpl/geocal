@@ -23,8 +23,8 @@ namespace GeoCal {
 
 class SpiceKernelList : public Printable<SpiceKernelList> {
 public:
-  SpiceKernelList(const std::vector<std::string>& Kernel_list,
-                  bool Skip_load = false)
+  explicit SpiceKernelList(const std::vector<std::string>& Kernel_list,
+                           bool Skip_load = false)
     : kernel_list_(Kernel_list), loaded_(false)
   {
     if(!Skip_load)

@@ -21,8 +21,9 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  VicarTiledFile(const boost::shared_ptr<VicarFile>& F, int Band_id = 1,
-                 int Number_line_per_tile = 100, int Number_tile = 4)
+  explicit VicarTiledFile(const boost::shared_ptr<VicarFile>& F,
+                          int Band_id = 1, int Number_line_per_tile = 100,
+                          int Number_tile = 4)
     : vicar_file_(F), band_id(Band_id)
   {
     boost::array<index, 2> file_size = {{F->number_line(), F->number_sample()}};

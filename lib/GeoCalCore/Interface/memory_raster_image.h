@@ -22,7 +22,7 @@ public:
   /// Construct a MemoryRasterImage of the given size, filled with 0.
   //-----------------------------------------------------------------------
 
-  MemoryRasterImage(int Number_line = 0, int Number_sample = 0)
+  explicit MemoryRasterImage(int Number_line = 0, int Number_sample = 0)
     : RasterImageVariable(Number_line, Number_sample),
       data_(Number_line, Number_sample)
   {
@@ -42,14 +42,15 @@ public:
     data_ = Fill_value;
   }
 
-  MemoryRasterImage(const RasterImage& Img, int Number_line_to_read = -1,
-                    int Number_sample_to_read = -1);
+  explicit MemoryRasterImage(const RasterImage& Img,
+                             int Number_line_to_read = -1,
+                             int Number_sample_to_read = -1);
 
   //-----------------------------------------------------------------------
   /// Construct a MemoryRasterImage of the given MapInfo, filled with 0.
   //-----------------------------------------------------------------------
 
-  MemoryRasterImage(const MapInfo& Mi)
+  explicit MemoryRasterImage(const MapInfo& Mi)
     : RasterImageVariable(Mi), data_(number_line(), number_sample())
   {
     data_ = 0;

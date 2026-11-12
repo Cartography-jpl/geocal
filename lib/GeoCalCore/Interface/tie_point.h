@@ -31,7 +31,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  TiePoint(int Number_image)
+  explicit TiePoint(int Number_image)
     : id_(1), ic_(Number_image), line_sigma_(Number_image),
       sample_sigma_(Number_image)
   {
@@ -172,7 +172,10 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor with an initial list of TiePoints.
   //-----------------------------------------------------------------------
-  TiePointCollection(const TiePointVector& Tlist) : TiePointVector(Tlist) {}
+  explicit TiePointCollection(const TiePointVector& Tlist)
+    : TiePointVector(Tlist)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Destructor

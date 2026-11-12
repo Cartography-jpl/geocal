@@ -13,8 +13,8 @@ namespace GeoCal {
 *******************************************************************/
 class SmoothImage : public CalcRaster {
 public:
-  SmoothImage(const boost::shared_ptr<RasterImage>& Data, int Nhs = 3,
-              int Number_tile = 4);
+  explicit SmoothImage(const boost::shared_ptr<RasterImage>& Data, int Nhs = 3,
+                       int Number_tile = 4);
   ~SmoothImage() override = default;
   void print(std::ostream& Os) const override
   {

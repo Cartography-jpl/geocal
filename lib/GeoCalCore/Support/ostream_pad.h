@@ -6,7 +6,7 @@
 namespace GeoCal {
 class OstreamPadFilter : public boost::iostreams::output_filter {
 public:
-  OstreamPadFilter(const std::string& Pad) : pad(Pad) {}
+  explicit OstreamPadFilter(const std::string& Pad) : pad(Pad) {}
   template<typename Sink> bool put(Sink& snk, char c)
   {
     if(need_pad) {

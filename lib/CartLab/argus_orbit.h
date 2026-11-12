@@ -95,7 +95,7 @@ private:
 
 class ArgusOrbit : public OrbitQuaternionList {
 public:
-  ArgusOrbit(const std::string& Fname);
+  explicit ArgusOrbit(const std::string& Fname);
   void print(std::ostream& Os) const override;
 
   boost::shared_ptr<ArgusOrbitData> nav(int row, int camera_num) const;

@@ -9,9 +9,9 @@ namespace GeoCal {
 *******************************************************************/
 class SpiceKeplerOrbit : public Orbit {
 public:
-  SpiceKeplerOrbit(const blitz::Array<double, 1>& elements,
-                   Time min_time = Time::min_valid_time,
-                   Time max_time = Time::max_valid_time);
+  explicit SpiceKeplerOrbit(const blitz::Array<double, 1>& elements,
+                            Time min_time = Time::min_valid_time,
+                            Time max_time = Time::max_valid_time);
   ~SpiceKeplerOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>

@@ -415,7 +415,7 @@ template<typename T> class SwigValueWrapper {
 public:
   struct SwigSmartPointer {
     T* ptr;
-    SwigSmartPointer(T* p) : ptr(p) {}
+    explicit SwigSmartPointer(T* p) : ptr(p) {}
     ~SwigSmartPointer() { delete ptr; }
     SwigSmartPointer& operator=(SwigSmartPointer& rhs)
     {
@@ -450,7 +450,7 @@ public:
     pointer = tmp;
     return *this;
   }
-  operator T&&() const { return std::move(*pointer.ptr); }
+  explicit operator T&&() const { return std::move(*pointer.ptr); }
 #else
   operator T&() const { return *pointer.ptr; }
 #endif

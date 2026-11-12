@@ -63,7 +63,7 @@ namespace GeoCal {
 
 class GlasGfmCameraModelImp : public Observer<Camera> {
 public:
-  GlasGfmCameraModelImp(GlasGfmCamera& Cam) : cam(Cam)
+  explicit GlasGfmCameraModelImp(GlasGfmCamera& Cam) : cam(Cam)
   {
     Cam.add_observer(*this);
   }
@@ -88,7 +88,7 @@ public:
 /// Implementation that use the field_alignment array.
 class GlasFa : public GlasGfmCameraModelImp {
 public:
-  GlasFa(GlasGfmCamera& Cam) : GlasGfmCameraModelImp(Cam) {}
+  explicit GlasFa(GlasGfmCamera& Cam) : GlasGfmCameraModelImp(Cam) {}
   ~GlasFa() override = default;
   void fc_to_xy(const FrameCoordinate& F, double& X, double& Y) const override
   {
@@ -272,7 +272,7 @@ public:
 /// Implementation that use the field_alignment array.
 class GfmFa : public GlasGfmCameraModelImp {
 public:
-  GfmFa(GlasGfmCamera& Cam) : GlasGfmCameraModelImp(Cam) {}
+  explicit GfmFa(GlasGfmCamera& Cam) : GlasGfmCameraModelImp(Cam) {}
   ~GfmFa() override = default;
   void fc_to_xy(const FrameCoordinate& F, double& X, double& Y) const override
   {

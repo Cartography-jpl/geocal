@@ -16,14 +16,15 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  GdalDatum(const std::string& Fname, int Band_id = 1, int Number_tile = 4,
-            int Tile_number_line = -1, int Tile_number_sample = -1)
+  explicit GdalDatum(const std::string& Fname, int Band_id = 1,
+                     int Number_tile = 4, int Tile_number_line = -1,
+                     int Tile_number_sample = -1)
     : map_file_(new GdalRasterImage(Fname, Band_id, Number_tile, false,
                                     Tile_number_line, Tile_number_sample))
   {
   }
 
-  GdalDatum(const boost::shared_ptr<GdalRasterImage>& Map_file)
+  explicit GdalDatum(const boost::shared_ptr<GdalRasterImage>& Map_file)
     : map_file_(Map_file)
   {
   }

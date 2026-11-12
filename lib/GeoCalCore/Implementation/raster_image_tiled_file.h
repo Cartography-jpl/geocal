@@ -16,7 +16,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  RasterImageTiledFile(const boost::shared_ptr<TiledFileBase<2>>& D)
+  explicit RasterImageTiledFile(const boost::shared_ptr<TiledFileBase<2>>& D)
   {
     initialize(D);
   }

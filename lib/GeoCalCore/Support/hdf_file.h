@@ -21,7 +21,7 @@ namespace GeoCal {
 class HdfFile : public Printable<HdfFile> {
 public:
   enum Mode { READ, CREATE, READ_WRITE };
-  HdfFile(const std::string& Fname, Mode M = READ);
+  explicit HdfFile(const std::string& Fname, Mode M = READ);
   ~HdfFile() override = default;
 
   //-----------------------------------------------------------------------

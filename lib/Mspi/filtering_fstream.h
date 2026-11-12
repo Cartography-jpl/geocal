@@ -21,7 +21,7 @@ protected:
   /// set up the streambuf.
   //-----------------------------------------------------------------------
 
-  FilteringOstream(const std::string& Fname)
+  explicit FilteringOstream(const std::string& Fname)
     : std::ostream(&sb), f(Fname.c_str())
   {
   }
@@ -56,7 +56,7 @@ protected:
   /// set up the streambuf.
   //-----------------------------------------------------------------------
 
-  FilteringIstream(const std::string& Fname)
+  explicit FilteringIstream(const std::string& Fname)
     : std::istream(&sb), f(Fname.c_str())
   {
   }

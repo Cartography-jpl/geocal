@@ -43,7 +43,8 @@ public:
   /// Constructor that takes a list of IgcCollection to initialize with.
   //-----------------------------------------------------------------------
 
-  IgcMultiplePass(const std::vector<boost::shared_ptr<IgcCollection>>& Igc_list)
+  explicit IgcMultiplePass(
+      const std::vector<boost::shared_ptr<IgcCollection>>& Igc_list)
     : igc_list(Igc_list)
   {
   }

@@ -17,8 +17,8 @@ namespace GeoCal {
 class SpiceOrbit : public Orbit {
 public:
   enum { ISS_ID = 25544 };
-  SpiceOrbit(int Satellite_id, const std::string& Kernel_name = "",
-             int Body_id = Ecr::EARTH_NAIF_CODE);
+  explicit SpiceOrbit(int Satellite_id, const std::string& Kernel_name = "",
+                      int Body_id = Ecr::EARTH_NAIF_CODE);
   ~SpiceOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>

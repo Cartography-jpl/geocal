@@ -58,11 +58,13 @@ public:
     SOLVE_FAILED = 9,
     EXCEED_MAX_ITERATION = 10
   };
-  LsmMatcher(int Number_line = 21, int Number_sample = 21, int Border_size = 3,
-             double Precision_goal = 0.0625, double Precision_requirement = 0.2,
-             double Max_sigma = 0.5, double Rad_uncertainty_factor = 2.0,
-             double Precision_min_geo_goal = 0.15,
-             double Precision_min_rad_goal = 1);
+  explicit LsmMatcher(int Number_line = 21, int Number_sample = 21,
+                      int Border_size = 3, double Precision_goal = 0.0625,
+                      double Precision_requirement = 0.2,
+                      double Max_sigma = 0.5,
+                      double Rad_uncertainty_factor = 2.0,
+                      double Precision_min_geo_goal = 0.15,
+                      double Precision_min_rad_goal = 1);
   LsmMatcher(const LsmMatcher& M);
   LsmMatcher& operator=(const LsmMatcher&) = delete;
 

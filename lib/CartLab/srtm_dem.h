@@ -13,10 +13,12 @@ namespace GeoCal {
 
 class SrtmDemData : public VicarCartLabMultifile {
 public:
-  SrtmDemData(const std::string& Dir, bool No_coverage_is_error = true,
-              int Number_line_per_tile = -1, int Number_sample_per_tile = -1,
-              int Number_tile_each_file = 4, int Number_file = 4,
-              bool Favor_memory_mapped = true, bool Force_area_pixel = true);
+  explicit SrtmDemData(const std::string& Dir, bool No_coverage_is_error = true,
+                       int Number_line_per_tile = -1,
+                       int Number_sample_per_tile = -1,
+                       int Number_tile_each_file = 4, int Number_file = 4,
+                       bool Favor_memory_mapped = true,
+                       bool Force_area_pixel = true);
   ~SrtmDemData() override = default;
 protected:
   SrtmDemData() = default;
@@ -30,10 +32,12 @@ private:
 
 class SrtmLwmData : public VicarCartLabMultifile {
 public:
-  SrtmLwmData(const std::string& Dir, bool No_coverage_is_error = true,
-              int Number_line_per_tile = -1, int Number_sample_per_tile = -1,
-              int Number_tile_each_file = 4, int Number_file = 4,
-              bool Favor_memory_mapped = true, bool Force_area_pixel = true);
+  explicit SrtmLwmData(const std::string& Dir, bool No_coverage_is_error = true,
+                       int Number_line_per_tile = -1,
+                       int Number_sample_per_tile = -1,
+                       int Number_tile_each_file = 4, int Number_file = 4,
+                       bool Favor_memory_mapped = true,
+                       bool Force_area_pixel = true);
   ~SrtmLwmData() override = default;
 protected:
   SrtmLwmData() = default;
@@ -65,9 +69,10 @@ private:
 
 class SrtmDem : public DemMapInfo {
 public:
-  SrtmDem(const std::string& Dirbase = "", bool Outside_dem_is_error = true,
-          const boost::shared_ptr<Datum>& D =
-              boost::shared_ptr<Datum>(new DatumGeoid96()));
+  explicit SrtmDem(const std::string& Dirbase = "",
+                   bool Outside_dem_is_error = true,
+                   const boost::shared_ptr<Datum>& D =
+                       boost::shared_ptr<Datum>(new DatumGeoid96()));
   ~SrtmDem() override = default;
 
   void change_to_geodetic360() override

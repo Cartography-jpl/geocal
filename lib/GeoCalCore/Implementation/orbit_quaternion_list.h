@@ -55,7 +55,7 @@ public:
   /// evaluation of the data (see description of class for details).
   //-----------------------------------------------------------------------
 
-  OrbitQuaternionList(
+  explicit OrbitQuaternionList(
       const std::vector<boost::shared_ptr<QuaternionOrbitData>>& Data)
   {
     initialize(Data.begin(), Data.end());

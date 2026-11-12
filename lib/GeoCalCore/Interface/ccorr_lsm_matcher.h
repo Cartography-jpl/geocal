@@ -26,7 +26,7 @@ public:
   /// want the best possible matches as the cost of some coverage?
   //-----------------------------------------------------------------------
 
-  CcorrLsmMatcher(bool Accept_ccorr_only = false)
+  explicit CcorrLsmMatcher(bool Accept_ccorr_only = false)
     : accept_ccorr_only_(Accept_ccorr_only), ccorr_matcher_(new CcorrMatcher),
       lsm_matcher_(new LsmMatcher)
   {

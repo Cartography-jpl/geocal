@@ -80,7 +80,7 @@ public:
 
   void wait_tasks_finish();
 private:
-  ThreadPool(int Number_thread = default_number_thread);
+  explicit ThreadPool(int Number_thread = default_number_thread);
   boost::asio::thread_pool& pool();
   void check_caller();
   void save_exception(const std::exception_ptr& E);

@@ -38,7 +38,7 @@ public:
 };
 
 struct StereoSetup {
-  StereoSetup(const std::string& Dir)
+  explicit StereoSetup(const std::string& Dir)
   {
     dem.reset(new SimpleDem(1291));
     img1.reset(new VicarLiteRasterImage(Dir + "10MAY21-1.img"));

@@ -64,8 +64,8 @@ public:
   /// just ignore this value.
   //-----------------------------------------------------------------------
 
-  VicarLiteFile(const std::string& Fname, access_type Access = READ,
-                bool Force_area_pixel = false)
+  explicit VicarLiteFile(const std::string& Fname, access_type Access = READ,
+                         bool Force_area_pixel = false)
   {
     initialize(Fname, Access, Force_area_pixel);
   }
@@ -883,10 +883,11 @@ public:
   /// just ignore this value.
   //-----------------------------------------------------------------------
 
-  VicarLiteRasterImage(const std::string& Fname, int Band_id = 1,
-                       access_type Access = VicarLiteFile::READ,
-                       int Number_tile_line = -1, int Number_tile_sample = -1,
-                       bool Force_area_pixel = false)
+  explicit VicarLiteRasterImage(const std::string& Fname, int Band_id = 1,
+                                access_type Access = VicarLiteFile::READ,
+                                int Number_tile_line = -1,
+                                int Number_tile_sample = -1,
+                                bool Force_area_pixel = false)
     : band_(Band_id - 1), f_(new VicarLiteFile(Fname, Access, Force_area_pixel))
 
   {
@@ -1097,10 +1098,11 @@ public:
   /// but for now we just explicitly pass this in.
   //-----------------------------------------------------------------------
 
-  VicarLiteDem(const std::string& Fname, bool Outside_dem_is_error = false,
-               const boost::shared_ptr<Datum>& D =
-                   boost::shared_ptr<Datum>(new NoDatum()),
-               int Band_id = 1)
+  explicit VicarLiteDem(const std::string& Fname,
+                        bool Outside_dem_is_error = false,
+                        const boost::shared_ptr<Datum>& D =
+                            boost::shared_ptr<Datum>(new NoDatum()),
+                        int Band_id = 1)
     : band_(Band_id - 1), f_(new VicarLiteFile(Fname))
   {
     initialize(D, f_->map_info(), Outside_dem_is_error);

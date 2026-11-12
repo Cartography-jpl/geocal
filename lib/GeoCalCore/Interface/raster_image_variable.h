@@ -114,7 +114,7 @@ protected:
   /// the full size of the image.
   //-----------------------------------------------------------------------
 
-  RasterImageVariable(const MapInfo& Mi)
+  explicit RasterImageVariable(const MapInfo& Mi)
     : number_line_(Mi.number_y_pixel()), number_sample_(Mi.number_x_pixel()),
       number_tile_line_(Mi.number_y_pixel()),
       number_tile_sample_(Mi.number_x_pixel()), map_info_(new MapInfo(Mi))
@@ -129,7 +129,7 @@ protected:
   /// Note that this is *not* a copy constructor, we don't copy the
   /// underlying data.
   //-----------------------------------------------------------------------
-  RasterImageVariable(const RasterImage& Img)
+  explicit RasterImageVariable(const RasterImage& Img)
     : number_line_(Img.number_line()), number_sample_(Img.number_sample()),
       number_tile_line_(Img.number_line()),
       number_tile_sample_(Img.number_sample())

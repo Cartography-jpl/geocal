@@ -113,7 +113,7 @@ protected:
 class RsmAdjustableParameterB : public virtual RsmBParameterDesc,
                                 public RsmAdjustableParameter {
 public:
-  RsmAdjustableParameterB(
+  explicit RsmAdjustableParameterB(
       const std::string& Image_identifier = "",
       const std::string& Rsm_support_data_edition = "fake-1",
       const std::string& Triangulation_id = "")

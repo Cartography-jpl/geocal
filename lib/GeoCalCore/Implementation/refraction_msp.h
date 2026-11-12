@@ -11,8 +11,9 @@ namespace GeoCal {
 *******************************************************************/
 class RefractionMsp : public Refraction, public boost::noncopyable {
 public:
-  RefractionMsp(double Wavelength_micrometer = 0.6,
-                double Temperature_kelvin = -1, double Pressure_millibar = -1);
+  explicit RefractionMsp(double Wavelength_micrometer = 0.6,
+                         double Temperature_kelvin = -1,
+                         double Pressure_millibar = -1);
   RefractionMsp(const RefractionMsp&) = delete;
   RefractionMsp& operator=(const RefractionMsp&) = delete;
   ~RefractionMsp() override;

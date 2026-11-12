@@ -12,7 +12,7 @@ namespace GeoCal {
 // An object that marks itself when written, so weak_ptrs to it are kept.
 class WpTarget : public GenericObject {
 public:
-  WpTarget(int V = 0) : v(V) {}
+  explicit WpTarget(int V = 0) : v(V) {}
   int v;
 private:
   friend class boost::serialization::access;
@@ -28,7 +28,7 @@ private:
 class WpHolder : public GenericObject {
 public:
   WpHolder() = default;
-  WpHolder(const boost::shared_ptr<WpTarget>& T) : t(T) {}
+  explicit WpHolder(const boost::shared_ptr<WpTarget>& T) : t(T) {}
   boost::weak_ptr<WpTarget> t;
 private:
   friend class boost::serialization::access;
@@ -45,7 +45,7 @@ private:
 class NestedWriter : public GenericObject {
 public:
   NestedWriter() = default;
-  NestedWriter(const boost::shared_ptr<GenericObject>& I) : inner(I) {}
+  explicit NestedWriter(const boost::shared_ptr<GenericObject>& I) : inner(I) {}
   boost::shared_ptr<GenericObject> inner;
 private:
   friend class boost::serialization::access;

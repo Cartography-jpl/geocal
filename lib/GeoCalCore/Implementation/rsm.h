@@ -29,7 +29,7 @@ class ImageGroundConnection; // Forward declaration.
 
 class Rsm : public WithParameterNested, public Printable<Rsm> {
 public:
-  Rsm(const boost::shared_ptr<RsmId>& Rsm_id) : rid(Rsm_id) {}
+  explicit Rsm(const boost::shared_ptr<RsmId>& Rsm_id) : rid(Rsm_id) {}
   Rsm(const boost::shared_ptr<RsmBase>& Rp,
       const boost::shared_ptr<CoordinateConverter>& Cconv);
   ~Rsm() override = default;

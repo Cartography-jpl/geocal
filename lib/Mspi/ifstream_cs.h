@@ -16,7 +16,8 @@ namespace GeoCal {
 
 class IfstreamCs : public FilteringIstream {
 public:
-  IfstreamCs(const std::string& Fname, const std::string& Comment_start = "#");
+  explicit IfstreamCs(const std::string& Fname,
+                      const std::string& Comment_start = "#");
   ~IfstreamCs() override = default;
 };
 }

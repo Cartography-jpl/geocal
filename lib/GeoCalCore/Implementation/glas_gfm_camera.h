@@ -28,7 +28,7 @@ class GlasGfmCamera : public Camera {
 public:
   // Not clear what if any arguments we want to constructor. So for
   // now, just leave most everything off.
-  GlasGfmCamera(int Number_line = 1, int Number_sample = 256);
+  explicit GlasGfmCamera(int Number_line = 1, int Number_sample = 256);
   GlasGfmCamera(const Camera& Cam, int Band, double Delta_sample,
                 const std::string& Band_type = "N",
                 double Band_wavelength = 1.45, double Focal_length_meter = 1.0,

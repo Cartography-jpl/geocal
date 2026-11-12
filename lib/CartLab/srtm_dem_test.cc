@@ -19,7 +19,7 @@ double synthetic_height(double Lat, double Lon)
 // if Value is empty), restoring the old value afterwards.
 class ElevRoot {
 public:
-  ElevRoot(const std::string& Value)
+  explicit ElevRoot(const std::string& Value)
   {
     const char* old = getenv("ELEV_ROOT");
     had_old = (old != nullptr);

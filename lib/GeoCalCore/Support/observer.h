@@ -180,7 +180,7 @@ protected:
 
   class PointerEqual {
   public:
-    PointerEqual(Observer<T>* t) : t_(t) {}
+    explicit PointerEqual(Observer<T>* t) : t_(t) {}
     bool operator()(const boost::weak_ptr<Observer<T>>& w)
     {
       return w.lock().get() == t_;

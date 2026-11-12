@@ -21,9 +21,9 @@ public:
     VARIANCE_TOO_LOW = 3,
     CORRELATION_TO_LOW = 4
   };
-  CcorrMatcher(int Target_nline = 37, int Target_nsamp = 37,
-               int Template_nline = 9, int Template_nsamp = 9,
-               double Min_ccorr = 0.3, double Min_variance = 0);
+  explicit CcorrMatcher(int Target_nline = 37, int Target_nsamp = 37,
+                        int Template_nline = 9, int Template_nsamp = 9,
+                        double Min_ccorr = 0.3, double Min_variance = 0);
 
   //-----------------------------------------------------------------------
   /// Destructor.

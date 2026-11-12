@@ -124,7 +124,7 @@ public:
     VICAR_ASCII
   };
 
-  IbisFile(const std::string& Fname, access_type Access = READ);
+  explicit IbisFile(const std::string& Fname, access_type Access = READ);
   IbisFile(const std::string& Fname, int Number_row,
            const std::vector<std::string>& Format,
            const std::string& Organization = "COLUMN");

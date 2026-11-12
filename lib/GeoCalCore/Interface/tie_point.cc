@@ -208,10 +208,12 @@ void TiePointCollection::add_ibis_file(
     boost::shared_ptr<GroundCoordinate> gc;
     if(D)
       gc = New_image->ground_coordinate(
-          VicarImageCoordinate(f.data<double>(i, 0), f.data<double>(i, 1)), *D);
+          ImageCoordinate(
+              VicarImageCoordinate(f.data<double>(i, 0), f.data<double>(i, 1))),
+          *D);
     else
-      gc = New_image->ground_coordinate(
-          VicarImageCoordinate(f.data<double>(i, 0), f.data<double>(i, 1)));
+      gc = New_image->ground_coordinate(ImageCoordinate(
+          VicarImageCoordinate(f.data<double>(i, 0), f.data<double>(i, 1))));
     boost::shared_ptr<TiePoint> tp = boost::make_shared<TiePoint>(1);
     tp->id(i + 1);
     tp->is_gcp(true);

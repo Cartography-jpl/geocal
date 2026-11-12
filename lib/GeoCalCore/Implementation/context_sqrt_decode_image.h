@@ -14,7 +14,8 @@ namespace GeoCal {
 *******************************************************************/
 class ContextSqrtDecodeImage : public CalcRaster {
 public:
-  ContextSqrtDecodeImage(const boost::shared_ptr<RasterImage>& Raw_data)
+  explicit ContextSqrtDecodeImage(
+      const boost::shared_ptr<RasterImage>& Raw_data)
     : CalcRaster(Raw_data->number_line(), Raw_data->number_sample(),
                  Raw_data->number_tile_line(), Raw_data->number_tile_sample()),
       raw_data_(Raw_data)

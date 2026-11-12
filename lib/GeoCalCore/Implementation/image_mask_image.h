@@ -19,8 +19,9 @@ public:
   /// masked.
   //-----------------------------------------------------------------------
 
-  ImageMaskImage(boost::shared_ptr<RasterImage> Img, int Mask_value = 0,
-                 OutsideHandling Handling = OUTSIDE_MASKED)
+  explicit ImageMaskImage(boost::shared_ptr<RasterImage> Img,
+                          int Mask_value = 0,
+                          OutsideHandling Handling = OUTSIDE_MASKED)
     : img(Img), maskv(Mask_value), oh(Handling)
   {
   }

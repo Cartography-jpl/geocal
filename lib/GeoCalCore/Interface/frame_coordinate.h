@@ -50,6 +50,7 @@ public:
   /// Create FrameCoordinateWithDerivative from FrameCoordinate, so line
   /// and sample are constants rather than having a gradient.
   //-----------------------------------------------------------------------
+  // NOLINTNEXTLINE(google-explicit-constructor): a FrameCoordinate converts to a constant FrameCoordinateWithDerivative
   FrameCoordinateWithDerivative(const FrameCoordinate& F)
   {
     line = F.line;

@@ -16,7 +16,7 @@ namespace GeoCal {
 *******************************************************************/
 class Landsat7Panchromatic : public GdalCartLabMultifile {
 public:
-  Landsat7Panchromatic(const std::string& Dir);
+  explicit Landsat7Panchromatic(const std::string& Dir);
   ~Landsat7Panchromatic() override = default;
   void print(std::ostream& Os) const override { Os << "Landsat7Panchromatic"; }
 protected:

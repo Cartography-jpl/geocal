@@ -10,7 +10,7 @@ namespace GeoCal {
 
 class MemoryMultiBand : public RasterImageMultiBandVariable {
 public:
-  MemoryMultiBand(const RasterImageMultiBand& R);
+  explicit MemoryMultiBand(const RasterImageMultiBand& R);
   ~MemoryMultiBand() override = default;
 
   //-----------------------------------------------------------------------

@@ -11,14 +11,14 @@ namespace GeoCal {
 
 class ForstnerFeatureDetector : public FeatureDetector {
 public:
-  ForstnerFeatureDetector(int Basic_ip_large_number = 1000,
-                          int Maximum_weight_threshold = 10000,
-                          int Forstner_max_window_large_size = 9,
-                          int Forstner_max_window_small_size = 7,
-                          int Forstner_window_size = 3,
-                          double Roundness_threshold = 0.2,
-                          double Weight_threshold = 1.0,
-                          double Basic_robert_threshold = 1.2);
+  explicit ForstnerFeatureDetector(int Basic_ip_large_number = 1000,
+                                   int Maximum_weight_threshold = 10000,
+                                   int Forstner_max_window_large_size = 9,
+                                   int Forstner_max_window_small_size = 7,
+                                   int Forstner_window_size = 3,
+                                   double Roundness_threshold = 0.2,
+                                   double Weight_threshold = 1.0,
+                                   double Basic_robert_threshold = 1.2);
 
   //-----------------------------------------------------------------------
   /// Destructor.

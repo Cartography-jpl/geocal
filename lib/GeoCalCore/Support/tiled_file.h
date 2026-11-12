@@ -18,6 +18,7 @@ namespace GeoCal {
 template<class T> class TiledFileReference {
 public:
   TiledFileReference(T& Val, bool& Changed) : v(Val), c(Changed) {}
+  // NOLINTNEXTLINE(google-explicit-constructor): proxy for a tile value
   operator T() const { return v; }
   TiledFileReference& operator%=(const T& Val)
   {

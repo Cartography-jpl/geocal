@@ -39,8 +39,8 @@ public:
   /// @param Euler_order - String specifying Euler angle order (e.g., "ZYX", "XYZ", "321")
   ///                      Default is "ZYX" (Yaw-Pitch-Roll)
   //-----------------------------------------------------------------------
-  YprOrbitData(const QuaternionOrbitData& Od,
-               const std::string& Euler_order = "ZYX");
+  explicit YprOrbitData(const QuaternionOrbitData& Od,
+                        const std::string& Euler_order = "ZYX");
 
   //-----------------------------------------------------------------------
   /// Constructor with yaw, pitch, roll and CartesianFixed position

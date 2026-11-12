@@ -32,7 +32,7 @@ public:
   /// Convert from VicarImageCoordinate.
   //-----------------------------------------------------------------------
 
-  ImageCoordinate(const VicarImageCoordinate& Vic);
+  explicit ImageCoordinate(const VicarImageCoordinate& Vic);
 
   //-----------------------------------------------------------------------
   /// Default constructor, line and sample aren't initialized.
@@ -96,7 +96,7 @@ public:
   /// Convert from ImageCoordinate.
   //-----------------------------------------------------------------------
 
-  VicarImageCoordinate(const ImageCoordinate& Ic);
+  explicit VicarImageCoordinate(const ImageCoordinate& Ic);
 
   //-----------------------------------------------------------------------
   /// Default constructor, line and sample aren't initialized.

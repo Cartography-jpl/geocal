@@ -50,8 +50,9 @@ class Planetocentric;
 
 class OgrWrapper : public boost::noncopyable, public Printable<OgrWrapper> {
 public:
-  OgrWrapper(const std::string& Wkt, bool Use_traditional_gis_order = true);
-  OgrWrapper(const boost::shared_ptr<OGRSpatialReference>& Ogr);
+  explicit OgrWrapper(const std::string& Wkt,
+                      bool Use_traditional_gis_order = true);
+  explicit OgrWrapper(const boost::shared_ptr<OGRSpatialReference>& Ogr);
   static boost::shared_ptr<OgrWrapper>
   from_epsg(int Epsg_id, bool Use_traditional_gis_order = true);
   static boost::shared_ptr<OgrWrapper>
@@ -259,7 +260,10 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  OgrCoordinateConverter(const boost::shared_ptr<OgrWrapper> Ogr) : ogr_(Ogr) {}
+  explicit OgrCoordinateConverter(const boost::shared_ptr<OgrWrapper> Ogr)
+    : ogr_(Ogr)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Destructor.

@@ -15,7 +15,7 @@ namespace {
 // Minimal IgcCollection, to test the default behavior of the base class
 class MinimalCollection : public IgcCollection {
 public:
-  MinimalCollection(
+  explicit MinimalCollection(
       const std::vector<boost::shared_ptr<ImageGroundConnection>>& V)
     : v(V)
   {
@@ -42,7 +42,7 @@ public:
 // ImageGroundConnection with two parameters, a line and sample shift.
 class ShiftIgc : public virtual ImageGroundConnection {
 public:
-  ShiftIgc(double Lat0)
+  explicit ShiftIgc(double Lat0)
     : ImageGroundConnection(boost::make_shared<SimpleDem>(0.0),
                             boost::shared_ptr<RasterImage>(),
                             boost::shared_ptr<RasterImageMultiBand>(), "Shift"),

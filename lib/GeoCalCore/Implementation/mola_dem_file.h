@@ -14,9 +14,9 @@ namespace GeoCal {
 
 class MolaDemFile : public GdalDem {
 public:
-  MolaDemFile(const std::string& Fname, bool Outside_dem_is_error = false,
-              int Number_tile = 4, int Tile_number_line = -1,
-              int Tile_number_sample = -1)
+  explicit MolaDemFile(const std::string& Fname,
+                       bool Outside_dem_is_error = false, int Number_tile = 4,
+                       int Tile_number_line = -1, int Tile_number_sample = -1)
     : GdalDem(Fname, boost::shared_ptr<Datum>(new NoDatum()), 1,
               Outside_dem_is_error, Number_tile, Tile_number_line,
               Tile_number_sample)

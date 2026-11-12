@@ -30,10 +30,10 @@ namespace GeoCal {
 
 class DoughnutAverage : public CalcRasterMultiBand {
 public:
-  DoughnutAverage(const boost::shared_ptr<RasterImageMultiBand>& Rimg,
-                  int Window_size = 11, int Doughnut_size = 5,
-                  bool Allow_gore = true, int Number_tile_line = -1,
-                  int Number_tile_sample = -1, int Number_tile = 4);
+  explicit DoughnutAverage(const boost::shared_ptr<RasterImageMultiBand>& Rimg,
+                           int Window_size = 11, int Doughnut_size = 5,
+                           bool Allow_gore = true, int Number_tile_line = -1,
+                           int Number_tile_sample = -1, int Number_tile = 4);
   ~DoughnutAverage() override = default;
 
   blitz::Array<double, 2> cvdnorm(int band, int Lstart, int Sstart,
@@ -115,7 +115,7 @@ private:
 
 class RasterImageWrapPandif : public CalcRaster {
 public:
-  RasterImageWrapPandif(const boost::shared_ptr<DoughnutAverage>& Davg)
+  explicit RasterImageWrapPandif(const boost::shared_ptr<DoughnutAverage>& Davg)
     : CalcRaster(Davg->raster_image(0)), davg_(Davg)
   {
   }

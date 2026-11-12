@@ -29,7 +29,7 @@ public:
   //-----------------------------------------------------------------------
   /// Default constructor.
   //-----------------------------------------------------------------------
-  RayCaster(
+  explicit RayCaster(
       const boost::shared_ptr<CartesianFixed>& Cf = boost::make_shared<Ecr>())
     : cf(Cf)
   {

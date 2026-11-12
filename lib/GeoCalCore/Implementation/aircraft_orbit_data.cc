@@ -35,7 +35,7 @@ AircraftOrbitData::AircraftOrbitData(const Time& Tm,
   boost::array<double, 3> vel{};
   for(int i = 0; i < 3; ++i)
     vel[i] = (p2[i] - p1[i]) / (Tm2 - Tm);
-  initialize(Tm, Position, vel, Roll, Pitch, Heading, V);
+  initialize(Tm, Geodetic(Position), vel, Roll, Pitch, Heading, V);
 }
 
 //-----------------------------------------------------------------------
@@ -173,7 +173,7 @@ AircraftOrbitData::AircraftOrbitData(const QuaternionOrbitData& Od,
   : vertical_definition_(V)
 {
   boost::math::quaternion<double> body_to_ecr = Od.sc_to_cf();
-  position_geodetic_ = *Od.position_cf();
+  position_geodetic_ = Geodetic(*Od.position_cf());
   boost::math::quaternion<double> body_to_local_north_q =
       conj(local_north_to_ecr()) * body_to_ecr;
   quat_to_euler(body_to_local_north_q, heading_, pitch_, roll_);

@@ -25,10 +25,10 @@ public:
   /// Open VICAR file as a DEM.
   //-----------------------------------------------------------------------
 
-  VicarDem(const std::string& Fname, bool Outside_dem_is_error = false,
-           int Number_line_per_tile = 100, int Number_tile = 4,
-           const boost::shared_ptr<Datum>& D =
-               boost::shared_ptr<Datum>(new NoDatum()))
+  explicit VicarDem(const std::string& Fname, bool Outside_dem_is_error = false,
+                    int Number_line_per_tile = 100, int Number_tile = 4,
+                    const boost::shared_ptr<Datum>& D =
+                        boost::shared_ptr<Datum>(new NoDatum()))
     : vicar_file_(new VicarFile(Fname))
   {
     initialize(Number_line_per_tile, Number_tile, D, Outside_dem_is_error);
@@ -38,11 +38,11 @@ public:
   /// Open VICAR file as a DEM.
   //-----------------------------------------------------------------------
 
-  VicarDem(int Instance, bool Outside_dem_is_error = false,
-           int Number_line_per_tile = 100, int Number_tile = 4,
-           const std::string& Name = "INP",
-           const boost::shared_ptr<Datum>& D =
-               boost::shared_ptr<Datum>(new NoDatum()))
+  explicit VicarDem(int Instance, bool Outside_dem_is_error = false,
+                    int Number_line_per_tile = 100, int Number_tile = 4,
+                    const std::string& Name = "INP",
+                    const boost::shared_ptr<Datum>& D =
+                        boost::shared_ptr<Datum>(new NoDatum()))
     : vicar_file_(new VicarFile(Instance, VicarFile::READ, Name))
   {
     initialize(Number_line_per_tile, Number_tile, D, Outside_dem_is_error);

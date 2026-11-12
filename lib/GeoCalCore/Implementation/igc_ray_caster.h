@@ -83,12 +83,12 @@ class IgcRayCaster : public RayCaster, boost::noncopyable {
   // We can't copy this because of the result_cache. We could create a
   // copy constructor if this becomes an issue.
 public:
-  IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
-               int Number_line_framelet = 1, int Start_line = 0,
-               int Number_line = -1, int Number_integration_step = 2,
-               double Resolution = 100, double Max_height = 10e3,
-               int Start_sample = 0, int Number_sample = -1,
-               bool Include_path_distance = false);
+  explicit IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
+                        int Number_line_framelet = 1, int Start_line = 0,
+                        int Number_line = -1, int Number_integration_step = 2,
+                        double Resolution = 100, double Max_height = 10e3,
+                        int Start_sample = 0, int Number_sample = -1,
+                        bool Include_path_distance = false);
   ~IgcRayCaster() override = default;
   int start_position() const override { return start_position_; }
   int number_position() const override { return npos_; }

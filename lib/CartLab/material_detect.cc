@@ -14,7 +14,7 @@ public:
   // picks the CalcRaster copy constructor, which copies the cached tile
   // of M and so can return the material class data rather than the
   // distances.
-  RasterImageWrapClosest(const MaterialDetect& M)
+  explicit RasterImageWrapClosest(const MaterialDetect& M)
     : CalcRaster(static_cast<const RasterImage&>(M)), m(M)
   {
   }

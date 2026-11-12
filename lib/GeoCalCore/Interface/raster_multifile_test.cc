@@ -12,8 +12,8 @@ using namespace GeoCal;
 // line and sample are relative to the tile.
 class TestMultifile : public RasterMultifile {
 public:
-  TestMultifile(bool No_coverage_is_error = true, int Fill = -1,
-                int Number_tile = 4)
+  explicit TestMultifile(bool No_coverage_is_error = true, int Fill = -1,
+                         int Number_tile = 4)
     : RasterMultifile(
           MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
                   10, 20, 18, 12, 8, 8),

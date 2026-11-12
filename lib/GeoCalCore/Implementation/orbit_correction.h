@@ -27,7 +27,7 @@ public:
   boost::shared_ptr<CartesianFixed> position_cf(Time T) const override;
   boost::array<AutoDerivative<double>, 3>
   position_cf_with_derivative(const TimeWithDerivative& T) const override;
-  OrbitCorrection(const boost::shared_ptr<Orbit> Orb_uncorr)
+  explicit OrbitCorrection(const boost::shared_ptr<Orbit> Orb_uncorr)
     : Orbit(Orb_uncorr->min_time(), Orb_uncorr->max_time()),
       orb_uncorr(Orb_uncorr), pos_corr_is_cf_cache_valid_(false)
   {

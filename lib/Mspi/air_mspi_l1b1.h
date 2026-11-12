@@ -21,11 +21,12 @@ namespace GeoCal {
 *******************************************************************/
 class AirMspiL1b1File : public TiledFile<float, 2> {
 public:
-  AirMspiL1b1File(const std::string& Fname,
-                  const std::string& Swath_to_use = "660-I",
-                  int Min_l1b1_line = 0, int Max_l1b1_line = -1,
-                  int Tile_number_line = -1, int Tile_number_sample = -1,
-                  unsigned int Number_tile = 4);
+  explicit AirMspiL1b1File(const std::string& Fname,
+                           const std::string& Swath_to_use = "660-I",
+                           int Min_l1b1_line = 0, int Max_l1b1_line = -1,
+                           int Tile_number_line = -1,
+                           int Tile_number_sample = -1,
+                           unsigned int Number_tile = 4);
   ~AirMspiL1b1File() override = default;
 
   //-----------------------------------------------------------------------
@@ -107,13 +108,13 @@ private:
 
 class AirMspiL1b1 : public RasterImageTiledFile {
 public:
-  AirMspiL1b1(const std::string& Fname,
-              const std::string& Swath_to_use = "660-I",
-              int Tile_number_line = -1, int Tile_number_sample = -1,
-              unsigned int Number_tile = 4);
-  AirMspiL1b1(const boost::shared_ptr<AirMspiL1b1File>& L1b1_file,
-              int Tile_number_line = -1, int Tile_number_sample = -1,
-              unsigned int Number_tile = 4);
+  explicit AirMspiL1b1(const std::string& Fname,
+                       const std::string& Swath_to_use = "660-I",
+                       int Tile_number_line = -1, int Tile_number_sample = -1,
+                       unsigned int Number_tile = 4);
+  explicit AirMspiL1b1(const boost::shared_ptr<AirMspiL1b1File>& L1b1_file,
+                       int Tile_number_line = -1, int Tile_number_sample = -1,
+                       unsigned int Number_tile = 4);
   ~AirMspiL1b1() override = default;
 
   //-----------------------------------------------------------------------

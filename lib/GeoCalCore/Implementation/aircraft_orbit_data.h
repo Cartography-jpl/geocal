@@ -35,14 +35,14 @@ public:
                     double Pitch, double Heading,
                     VerticalDefinition V = GEODETIC_VERTICAL)
   {
-    initialize(Tm, Position, Vel_fixed, Roll, Pitch, Heading, V);
+    initialize(Tm, Geodetic(Position), Vel_fixed, Roll, Pitch, Heading, V);
   }
   AircraftOrbitData(const Time& Tm, const GroundCoordinate& Position,
                     const Time& Tm2, const GroundCoordinate& Position2,
                     double Roll, double Pitch, double Heading,
                     VerticalDefinition V = GEODETIC_VERTICAL);
-  AircraftOrbitData(const QuaternionOrbitData& Od,
-                    VerticalDefinition V = GEODETIC_VERTICAL);
+  explicit AircraftOrbitData(const QuaternionOrbitData& Od,
+                             VerticalDefinition V = GEODETIC_VERTICAL);
 
   //-----------------------------------------------------------------------
   /// Destructor.

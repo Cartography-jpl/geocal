@@ -591,8 +591,8 @@ public:
   /// maximum time.
   //-----------------------------------------------------------------------
 
-  Orbit(Time Min_time = Time::min_valid_time,
-        Time Max_time = Time::max_valid_time)
+  explicit Orbit(Time Min_time = Time::min_valid_time,
+                 Time Max_time = Time::max_valid_time)
     : min_tm(Min_time), max_tm(Max_time)
   {
   }
@@ -935,15 +935,15 @@ private:
 
 class KeplerOrbit : public Orbit {
 public:
-  KeplerOrbit(Time Min_time = Time::min_valid_time,
-              Time Max_time = Time::max_valid_time,
-              // This is 1998-06-30T10:51:28.32Z, w/o needing to do parsing.
-              Time Epoch = Time::time_pgs(173357492.32),
-              double Semimajor_axis = 7086930,
-              double Eccentricity = 0.001281620, double Inclination = 98.199990,
-              double Ra_ascending_node = 255.355971130,
-              double Ap_at_epoch = 69.086962170,
-              double Mean_anomaly_at_epoch = 290.912925280);
+  explicit KeplerOrbit(
+      Time Min_time = Time::min_valid_time,
+      Time Max_time = Time::max_valid_time,
+      // This is 1998-06-30T10:51:28.32Z, w/o needing to do parsing.
+      Time Epoch = Time::time_pgs(173357492.32),
+      double Semimajor_axis = 7086930, double Eccentricity = 0.001281620,
+      double Inclination = 98.199990, double Ra_ascending_node = 255.355971130,
+      double Ap_at_epoch = 69.086962170,
+      double Mean_anomaly_at_epoch = 290.912925280);
   ~KeplerOrbit() override = default;
   boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
   boost::shared_ptr<OrbitData>

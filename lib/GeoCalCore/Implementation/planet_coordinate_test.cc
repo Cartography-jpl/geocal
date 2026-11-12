@@ -432,8 +432,8 @@ BOOST_AUTO_TEST_CASE(orbit_data)
   // Difference is much larger when we put the nonlinearity correction
   // in for the GalileoCamera (I think MIPL wasn't including this).
 
-  VicarImageCoordinate ic_planet_center =
-      igc.image_coordinate(*dem->surface_point(*od->position_cf()));
+  VicarImageCoordinate ic_planet_center(
+      igc.image_coordinate(*dem->surface_point(*od->position_cf())));
   // Convert to VicarImageCoordinate, so can
   // more directly compare
   BOOST_CHECK_CLOSE(ic_planet_center.line, -3932.85756, 1e-4);

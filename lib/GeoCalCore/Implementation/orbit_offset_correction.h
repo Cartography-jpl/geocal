@@ -40,12 +40,11 @@ namespace GeoCal {
 *******************************************************************/
 class OrbitOffsetCorrection : public OrbitCorrection {
 public:
-  OrbitOffsetCorrection(const boost::shared_ptr<Orbit> Orb_uncorr,
-                        bool Outside_is_error = false,
-                        bool Use_local_north_coordinate = false,
-                        bool Fit_position_x = true, bool Fit_position_y = true,
-                        bool Fit_position_z = true, bool Fit_yaw = true,
-                        bool Fit_pitch = true, bool Fit_roll = true);
+  explicit OrbitOffsetCorrection(
+      const boost::shared_ptr<Orbit> Orb_uncorr, bool Outside_is_error = false,
+      bool Use_local_north_coordinate = false, bool Fit_position_x = true,
+      bool Fit_position_y = true, bool Fit_position_z = true,
+      bool Fit_yaw = true, bool Fit_pitch = true, bool Fit_roll = true);
   ~OrbitOffsetCorrection() override = default;
 
   //-----------------------------------------------------------------------

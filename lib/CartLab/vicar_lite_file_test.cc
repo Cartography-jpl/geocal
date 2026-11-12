@@ -25,7 +25,8 @@ BOOST_FIXTURE_TEST_SUITE(vicar_lite, VicarLiteFixture)
 // members we want to test.
 class VicarLiteFileTest : public VicarLiteFile {
 public:
-  VicarLiteFileTest(const std::string& Fname, access_type Access = READ)
+  explicit VicarLiteFileTest(const std::string& Fname,
+                             access_type Access = READ)
     : VicarLiteFile(Fname, Access)
   {
   }

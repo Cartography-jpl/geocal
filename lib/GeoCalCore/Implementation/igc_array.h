@@ -11,7 +11,7 @@ namespace GeoCal {
 class IgcArray : public virtual IgcCollection,
                  public virtual WithParameterNested {
 public:
-  IgcArray(
+  explicit IgcArray(
       const std::vector<boost::shared_ptr<ImageGroundConnection>>& Igc_list,
       bool Assume_igc_independent = true);
   ~IgcArray() override = default;

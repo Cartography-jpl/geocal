@@ -12,7 +12,7 @@ namespace GeoCal {
 class RasterImageMultiBandVariable : public RasterImageMultiBand {
 public:
   RasterImageMultiBandVariable() = default;
-  RasterImageMultiBandVariable(
+  explicit RasterImageMultiBandVariable(
       const std::vector<boost::shared_ptr<RasterImage>>& Raster_image)
     : raster_image_(Raster_image)
   {

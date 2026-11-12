@@ -9,7 +9,7 @@ namespace GeoCal {
 
 class JiaSample : public Printable<JiaSample> {
 public:
-  JiaSample(int Blah) : blah_(Blah) {}
+  explicit JiaSample(int Blah) : blah_(Blah) {}
   ~JiaSample() override = default;
   void jia_func() const;
 

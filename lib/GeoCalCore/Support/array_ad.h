@@ -38,6 +38,7 @@ namespace GeoCal {
 
 template<class T, int D> class ArrayAd : public Printable<ArrayAd<T, D>> {
 public:
+  // NOLINTNEXTLINE(google-explicit-constructor): an Array of AutoDerivative converts to ArrayAd
   ArrayAd(const blitz::Array<AutoDerivative<T>, D>& V)
     : val(V.shape()), jac(GeoCal::jacobian(V)), is_const(false)
   {
@@ -92,6 +93,7 @@ public:
       jac = 0;
     }
   }
+  // NOLINTNEXTLINE(google-explicit-constructor): values convert to a constant ArrayAd
   ArrayAd(const blitz::Array<T, D>& Val, bool Force_copy = false)
     : val(Force_copy ? Val.copy() : Val), is_const(true)
   {

@@ -17,7 +17,7 @@ class RsmAdjustableParameterA : public boost::noncopyable,
   // Could make copyable, we just haven't bothered. But put this in
   // place so we don't accidentally try to copy
 public:
-  RsmAdjustableParameterA(
+  explicit RsmAdjustableParameterA(
       const std::string& Image_identifier = "",
       const std::string& Rsm_support_data_edition = "fake-1",
       const std::string& Triangulation_id = "")

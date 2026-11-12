@@ -23,7 +23,7 @@ namespace GeoCal {
 *******************************************************************/
 class MspiParaxialTransform : public Printable<MspiParaxialTransform> {
 public:
-  MspiParaxialTransform(const std::string& File_name);
+  explicit MspiParaxialTransform(const std::string& File_name);
   ~MspiParaxialTransform() override = default;
   void paraxial_to_real(int Row_number, double Paraxial_x, double Paraxial_y,
                         double& Real_x, double& Real_y) const;

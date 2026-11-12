@@ -17,7 +17,7 @@ namespace GeoCal {
 
 class DirChange {
 public:
-  DirChange(const std::string& newdir)
+  explicit DirChange(const std::string& newdir)
   {
     dirhandle = open(".", O_RDONLY);
     if(dirhandle == -1) {

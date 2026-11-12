@@ -501,7 +501,7 @@ void fill_image(RasterImage& Img, int Fill_value = 0, bool diagnostic = false,
 
 class RasterImageTileIterator : public Printable<RasterImageTileIterator> {
 public:
-  RasterImageTileIterator(const RasterImage& Ri);
+  explicit RasterImageTileIterator(const RasterImage& Ri);
   RasterImageTileIterator(const RasterImage& Ri, int Number_tile_line,
                           int Number_tile_sample);
   int istart() const { return istart_; }

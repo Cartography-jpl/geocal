@@ -13,7 +13,7 @@ class Ecr; // Forward declaration.
 class Geodetic : public GroundCoordinate {
 public:
   enum { EARTH_NAIF_CODE = 399 };
-  Geodetic(const GroundCoordinate& Gc);
+  explicit Geodetic(const GroundCoordinate& Gc);
   boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
   void print(std::ostream& Os) const override;
 
@@ -89,7 +89,7 @@ private:
 class Geodetic360 : public GroundCoordinate {
 public:
   enum { EARTH_NAIF_CODE = 399 };
-  Geodetic360(const GroundCoordinate& Gc);
+  explicit Geodetic360(const GroundCoordinate& Gc);
   boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
   void print(std::ostream& Os) const override;
 
@@ -175,7 +175,7 @@ private:
 class Geocentric : public GroundCoordinate {
 public:
   enum { EARTH_NAIF_CODE = 399 };
-  Geocentric(const GroundCoordinate& Gc);
+  explicit Geocentric(const GroundCoordinate& Gc);
   boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
   void print(std::ostream& Os) const override;
 

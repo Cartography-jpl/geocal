@@ -11,9 +11,10 @@ namespace GeoCal {
 
 class RsmDirectCovariance : public Printable<RsmDirectCovariance> {
 public:
-  RsmDirectCovariance(const std::string& Image_identifier = "",
-                      const std::string& Rsm_support_data_edition = "fake-1",
-                      const std::string& Triangulation_id = "")
+  explicit RsmDirectCovariance(
+      const std::string& Image_identifier = "",
+      const std::string& Rsm_support_data_edition = "fake-1",
+      const std::string& Triangulation_id = "")
     : image_identifier_(Image_identifier),
       rsm_support_data_edition_(Rsm_support_data_edition),
       triangulation_id_(Triangulation_id)

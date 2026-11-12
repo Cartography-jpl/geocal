@@ -30,7 +30,7 @@ boost::shared_ptr<RasterImageMultiBand> mb_of(int Nl, int Ns)
 // max_sample fail.
 class ToyIgc : public virtual ImageGroundConnection {
 public:
-  ToyIgc(int Nline = 100, int Nsamp = 200)
+  explicit ToyIgc(int Nline = 100, int Nsamp = 200)
     : ImageGroundConnection(boost::make_shared<SimpleDem>(50.0),
                             boost::make_shared<MemoryRasterImage>(Nline, Nsamp),
                             boost::shared_ptr<RasterImageMultiBand>(), "Toy")

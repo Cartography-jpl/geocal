@@ -13,7 +13,7 @@ class Ecr : public CartesianFixed {
 public:
   enum { EARTH_NAIF_CODE = 399, MOON_NAIF_CODE = 301, SUN_NAIF_CODE = 10 };
 
-  Ecr(const GroundCoordinate& Gc);
+  explicit Ecr(const GroundCoordinate& Gc);
 
   //-----------------------------------------------------------------------
   /// Make an Ecr with the given position, in meters.
@@ -30,7 +30,7 @@ public:
   /// Create an Ecr with the given position in meters.
   //-----------------------------------------------------------------------
 
-  Ecr(const boost::array<double, 3>& Pos) { position = Pos; }
+  explicit Ecr(const boost::array<double, 3>& Pos) { position = Pos; }
 
   //-----------------------------------------------------------------------
   /// Default constructor.

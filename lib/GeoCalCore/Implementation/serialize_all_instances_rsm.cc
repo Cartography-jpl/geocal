@@ -33,7 +33,7 @@ const RsmLowOrderPolynomialFixture& lop_fixture()
 // Fit parameters from the fixture
 struct FitInfo {
   double hmin, hmax, lmin, lmax, smin, smax;
-  FitInfo(const RsmFixture& F)
+  explicit FitInfo(const RsmFixture& F)
   {
     hmin = F.rpc.height_offset - F.rpc.height_scale;
     hmax = F.rpc.height_offset + F.rpc.height_scale;

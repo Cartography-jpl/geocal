@@ -44,13 +44,14 @@ public:
   /// group of the HDF file, the default is "/Orbit"
   //-----------------------------------------------------------------------
 
-  HdfOrbit(const std::string& Fname, const std::string& Base_group = "Orbit",
-           const std::string& Eph_time = "/Ephemeris/Time",
-           const std::string& Eph_pos = "/Ephemeris/Position",
-           const std::string& Eph_vel = "/Ephemeris/Velocity",
-           const std::string& Att_time = "/Attitude/Time",
-           const std::string& Att_quat = "/Attitude/Quaternion",
-           bool Att_from_sc_to_ref_frame = true)
+  explicit HdfOrbit(const std::string& Fname,
+                    const std::string& Base_group = "Orbit",
+                    const std::string& Eph_time = "/Ephemeris/Time",
+                    const std::string& Eph_pos = "/Ephemeris/Position",
+                    const std::string& Eph_vel = "/Ephemeris/Velocity",
+                    const std::string& Att_time = "/Attitude/Time",
+                    const std::string& Att_quat = "/Attitude/Quaternion",
+                    bool Att_from_sc_to_ref_frame = true)
     : fname(Fname), bgroup(Base_group), eph_time(Eph_time), eph_pos(Eph_pos),
       eph_vel(Eph_vel), att_time(Att_time), att_quat(Att_quat)
   {

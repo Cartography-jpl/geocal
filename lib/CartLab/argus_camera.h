@@ -13,8 +13,8 @@ namespace GeoCal {
 
 class ArgusCamera : public QuaternionCamera {
 public:
-  ArgusCamera(double Yaw = 0, double Pitch = 0, double Roll = 0,
-              double Focal_length = 400);
+  explicit ArgusCamera(double Yaw = 0, double Pitch = 0, double Roll = 0,
+                       double Focal_length = 400);
 
   //-----------------------------------------------------------------------
   /// Destructor.

@@ -73,7 +73,7 @@ protected:
   /// set up the streambuf.
   //-----------------------------------------------------------------------
 
-  FilteringIstream(const std::string& Fname)
+  explicit FilteringIstream(const std::string& Fname)
     : std::istream(&sb), f(Fname.c_str())
   {
   }
@@ -147,7 +147,7 @@ public:
   /// we automatically gzip the file. Throws if the file can't be
   /// opened, naming the file and the reason.
   //-----------------------------------------------------------------------
-  OstreamCompress(const std::string& Fname)
+  explicit OstreamCompress(const std::string& Fname)
     : fname(Fname), err(std::make_shared<std::string>())
   {
     errno = 0;
@@ -215,7 +215,7 @@ public:
   /// See all also IfstreamCs which both handles decompression and
   /// stripping out comments.
   //-----------------------------------------------------------------------
-  IstreamCompress(const std::string& Fname) : FilteringIstream(Fname)
+  explicit IstreamCompress(const std::string& Fname) : FilteringIstream(Fname)
   {
     if(Fname.ends_with(".gz"))
       sb.push(boost::iostreams::gzip_decompressor());
@@ -231,7 +231,7 @@ public:
 
 class DirChange {
 public:
-  DirChange(const std::string& newdir)
+  explicit DirChange(const std::string& newdir)
   {
     dirhandle = open(".", O_RDONLY);
     if(dirhandle == -1)

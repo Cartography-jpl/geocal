@@ -16,7 +16,7 @@ namespace {
 // ImageToImageMatch that always fails by throwing
 class ThrowingMatch : public ImageToImageMatch {
 public:
-  ThrowingMatch(bool Gc_failed) : gc_failed(Gc_failed) {}
+  explicit ThrowingMatch(bool Gc_failed) : gc_failed(Gc_failed) {}
   void match([[maybe_unused]] const ImageCoordinate& Ic1,
              [[maybe_unused]] ImageCoordinate& Ic2,
              [[maybe_unused]] double& Line_sigma,
@@ -34,7 +34,7 @@ private:
 };
 
 struct StereoDemSetup {
-  StereoDemSetup(const std::string& Dir)
+  explicit StereoDemSetup(const std::string& Dir)
   {
     dem.reset(new VicarLiteDem(Dir + "nevada_elv_aoi.img", true));
     img1.reset(new VicarLiteRasterImage(Dir + "10MAY21-1.img"));

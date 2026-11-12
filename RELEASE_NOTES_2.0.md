@@ -740,3 +740,9 @@ replaced it long ago.
   - `WorldView2CloudMask`: a read starting on the last line or sample
     covered by the averaged data returned clear instead of the cloud mask
     (triage #42).
+  - `warp_image` (gtwarpxd) now writes the distortion table in the reference
+    image's pixel space, as gtwarpxd expects (it applies the table after
+    mapping with the GeoTIFF labels). It wrote the input image's line and
+    sample, so the output didn't match the input at all, with or without
+    `polyfit`. `img_in` must have a map projection (gtwarpxd needed that
+    already) (triage #43).

@@ -2,6 +2,7 @@
 # function with tie points found by image matching. This test uses tie points
 # computed from the ground truth (igc projection), so we can check the output
 # image independently.
+import shutil
 import subprocess
 
 import numpy as np
@@ -19,15 +20,6 @@ from geocal import (
     VicarLiteRasterImage,
     read_shelve,
     warp_image,
-)
-
-# The grid warp (nah/nav) produces an image that doesn't match the input at
-# the tie point locations (correlation about 0, no simple shift), while the
-# polynomial warp with the same tie points is right. Found 2026-11-09, after
-# gtproj2 was fixed (it used to fail on IbisColumn.data before getting here).
-_grid_warp_xfail = pytest.mark.xfail(
-    reason="grid warp (nah/nav) output doesn't match the input; polyfit is right",
-    strict=True,
 )
 
 
@@ -65,7 +57,6 @@ def _tpcol(inp, ref):
     return tpcol
 
 
-@_grid_warp_xfail
 @require_vicarb
 @require_vicar_gdalplugin
 @require_vicar
@@ -87,7 +78,18 @@ def test_warp_image(isolated_dir, stereo_unit_test_data):
         log_file="warp.log",
         run_dir_name="warp_run",
     )
-    out = VicarLiteRasterImage("warped.img")
+    _check_warp("warped.img", inp, ref)
+    # Grid output is a tie point collection
+    grid = read_shelve("grid.xml")
+    assert len(grid) > 0
+
+
+def _check_warp(fname, inp, ref):
+    """The tie points are exact, so the warp should reproduce the input
+    image at the same ground location, apart from interpolation
+    differences. (Before the distortion table was fixed, the correlation
+    was about 0.)"""
+    out = VicarLiteRasterImage(fname)
     assert out.number_line == ref.number_line
     assert out.number_sample == ref.number_sample
     got = []
@@ -98,15 +100,10 @@ def test_warp_image(isolated_dir, stereo_unit_test_data):
             expect.append(inp.interpolate(inp.coordinate(gp)))
             got.append(float(out.read(line, samp, 1, 1)[0, 0]))
     assert len(got) > 50
-    # The tie points are exact, so the warp should reproduce the input image
-    # at the same ground location, apart from interpolation differences.
     got = np.array(got)
     expect = np.array(expect)
     assert np.corrcoef(got, expect)[0, 1] > 0.95
     assert np.mean(np.abs(got - expect)) < 0.1 * np.std(expect)
-    # Grid output is a tie point collection
-    grid = read_shelve("grid.xml")
-    assert len(grid) > 0
 
 
 @require_vicarb
@@ -125,13 +122,9 @@ def test_warp_image_polyfit(isolated_dir, stereo_unit_test_data):
         nah=10,
         nav=10,
         polyfit="quad",
-        interp="noin",
+        interp="bilin",
     )
-    out = VicarLiteRasterImage("warped2.img")
-    assert out.number_line == ref.number_line
-    assert out.number_sample == ref.number_sample
-    # Not all zero
-    assert out.read_all().max() > 0
+    _check_warp("warped2.img", inp, ref)
 
 
 class _FakeInput:
@@ -158,6 +151,9 @@ def test_warp_setup_without_running(isolated_dir, stereo_unit_test_data, monkeyp
     tpcol = _tpcol(_FakeInput(ref), ref)
     # A tiepoint missing in the image we are warping isn't included
     tpcol[2].image_coordinate(0, None)
+    # The image we warp has the same map projection as the reference, so
+    # the map projection puts its pixel (l, s) at reference (l, s)
+    shutil.copy(d / "aoi.img", "in.img")
 
     captured = {}
 
@@ -196,8 +192,9 @@ def test_warp_setup_without_running(isolated_dir, stereo_unit_test_data, monkeyp
     assert w.tpgrid_out is None
     f = IbisFile("distort.ibis")
     assert f.shape == (len(tpcol) - 1, 4)
-    # Columns: reference line, sample, then input line, sample, VICAR
-    # one based coordinates
+    # Columns: reference line, sample of the ground location, then where
+    # the map projection puts the input image point in the reference image,
+    # VICAR one based coordinates
     ids = [tp.id for tp in tpcol if tp.id != 2]
     for row, tid in enumerate(ids):
         tp = tpcol[tid]

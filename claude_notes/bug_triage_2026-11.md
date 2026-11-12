@@ -1,0 +1,175 @@
+# Triage of Phase T's unfixed bugs (2026-11-12)
+
+The main plan's §5 "Before Phase 2" step 2. Sources: `test_expansion_plan.md` §8 ("Bugs found and not fixed"),
+`test_expansion_notes.md`, the 19 `expected_failures` lines in the C++ tests and the 23 `xfail` lines in the
+python tests. **Every row needs the maintainer's decision**; the proposal column is only a proposal.
+
+**Checked against the tree at `4007b6cc`.** A bug with an expected failure or strict xfail is still there (the
+suites pass, so those still fail). The crashes and binding gaps without a test were checked again with a small
+python script, one process per case (`still there` below means checked today; `not rechecked` means my probe
+was wrong or the case needs data, and the notes are the source).
+
+**Outcomes** (from the plan):
+* **Fix now**, one commit each: the expected failure becomes a normal test, a line in `RELEASE_NOTES_2.0.md`, a
+  line in the log's `maintain_1.28` backport list.
+* **Phase N**: fix with the phase that rewrites that code; the expected failure stays, with the phase named
+  next to it.
+* **Accept**: document the limit in the class comment and turn the expected failure into a test of the
+  documented behavior.
+* **Delete**: remove the code.
+
+**How I proposed:** wrong numbers or crashes in C++ library code → fix now (most are small and already have a
+failing test). Gaps that are in the SWIG wrappers (missing operators, `Vector_X` from python, opaque return
+types, `_v_` methods, pickling python subclasses) → Phase 6, since nanobind replaces every wrapper and a SWIG fix
+would be thrown away; 2.0 isn't released before Phase 6, so no user sees the gap in between. A fix that changes
+results people may have stored (fitted RSM grids, RPCs) is marked **behavior change**: it also needs a release
+note saying what changes, and the golden archives may change.
+
+Effort: S = under an hour, M = a few hours, L = a day or more.
+
+## 1. Orbits and time
+
+| # | Bug | Test | Proposal | Effort | Notes |
+|---|---|---|---|---|---|
+| 1 | `PosCsephb::pos_vel(TimeWithDerivative)` checks `i >= rows()` instead of `rows() - 1`: reads one row past the end at the last point | `orbit_des` (test returns early) | Fix now | S | Out-of-bounds read |
+| 2 | `AttCsattb::att_q(TimeWithDerivative)`, LINEAR: computes the sign-flipped quaternion but interpolates the unflipped one | `orbit_des/att_csattb_sign_change_derivative` (3) | Fix now | S | Wrong attitude when the quaternion sign flips between points. Also check NEAREST_NEIGHBOR (uses floor?) |
+| 3 | `OrbitQuaternionList::position_cf` uses `q1`'s velocity at both ends (273 m off) | `orbit_quaternion_list` (1) | Fix now | S | |
+| 4 | `YprOrbitData(QuaternionOrbitData, order)` always decomposes ZYX and only relabels; invalid Euler characters are ignored | `ypr_orbit_data/round_trip_other_orders` (4) | Fix now | M | Throw on an invalid character too |
+| 5 | Unix toolkit leap second table uses 365-day years (2016-12-31 leap second lands ~12-26) | `geocal_time/unix_leapsecond_table` (1) | Fix now | S | Only builds without SPICE use it |
+| 6 | `IgcCollectionRollingShutter` round trip off 0.08 sample (orbit interpolation in `ground_coordinate`, not `image_coordinate`) | none | Fix now (investigate first) | M | May be accepted if it is the interpolation tolerance |
+| 7 | `SpotOrbit` doesn't check that attitude times are sorted | none | Fix now | S | |
+| 8 | `ArgusOrbit`, `QuickBirdTimeTable` throw `std::ios_failure`, not `Exception`, for a missing file | none | Fix now | S | |
+| 9 | `PiecewiseLinear::value_with_derivative`: null access mixing no-gradient parameters with a gradient time | none | Fix now | S | Crash |
+
+## 2. Image ground connections and cameras
+
+| # | Bug | Test | Proposal | Effort | Notes |
+|---|---|---|---|---|---|
+| 10 | `Ipi::time_with_derivative` ignores the position derivatives; dline/dt by forward difference (camera-parameter gradients 0.15% / 3% accurate) | none | Fix now | M | Affects jacobians through `IpiImageGroundConnection` |
+| 11 | `Ipi::time_with_derivative` skips the `max_frame_extend` filter `time()` applies | none | Fix now | S | With 10 |
+| 12 | `IpiImageGroundConnection::image_coordinate_jac_parm` sample derivative ~10% off for rotations about line-direction axes | `ipi_image_ground_connection/jacobian_sample_time_coupling` (2) | Fix now | M | Probably 10 |
+| 13 | `OrbitDataImageGroundConnection` with `NoVelocityAberration`: `image_coordinate(ground_coordinate(ic))` off 1.5 samples | `glas_gfm_test.py` xfail | Fix now | M | Exact with the other aberration settings, so an inconsistency in the no-aberration path |
+| 14 | `sc_look_vector(Gc, Ref)`: plain version returns the vector to the refraction-corrected point, derivative version to the uncorrected one (lengths differ, directions agree) | none | Fix now | S | Make both the same |
+| 15 | `GroundMspiIgc::image_coordinate` inverts the look vector only to ~2 samples | none | Fix now (or accept for ground MSPI) | M | Your call: is ground MSPI still used? |
+| 16 | `ray_cast_ground_coordinate` (`misc_array_function.cc`) passes 1e6 as resolution, which is also the DEM intersection accuracy: km errors | `misc_array_function/ray_cast_ground_coordinate_accuracy` (3) | Fix now | S | Behavior change |
+| 17 | `QuaternionCamera.principal_point_with_derivative(band)` returns an uninitialized `FrameCoordinate` | `swig_numeric_methods_test.py` xfail | Fix now | S | |
+| 18 | `ArgusCamera`, `QuickBirdCamera`, `MspiCamera` have an empty `parameter_mask_`: the `fit_*` properties segfault, `*_subset` raise | none | Fix now | S | Still there: Argus and QuickBird segfault |
+| 19 | "With derivative" look vectors print the full multi-line `AutoDerivative` | none | Accept | — | Cosmetic |
+
+## 3. RSM
+
+| # | Bug | Test | Proposal | Effort | Notes |
+|---|---|---|---|---|---|
+| 20 | `RsmGrid::max_x/y/z` return `start + delta * number`; the last node is `number - 1` | `rsm_grid/max_is_last_node` (1) | Fix now | S | Behavior change (range checks) |
+| 21 | `RsmGrid::fit` has the same off-by-one: after `set_z_range` the grid doesn't span the range | `rsm_grid/set_z_range_fit` (1) | Fix now | S | Behavior change: newly fitted grids differ; stored grids still read |
+| 22 | `RsmGrid` TRE write/read scales sample values with the row fractional digit count | none | Fix now | S | Check against the NITF RSM spec and a real TRE first |
+| 23 | `RsmMultiSection::fit_start(Data)` doesn't set the low-order polynomial's line/sample range; `fit_section` gets an empty range and GSL aborts the process | `fit_by_section_from_data` disabled | Fix now | S | The abort itself goes with Phase 3 (no GSL) |
+| 24 | `activate_ground_correction` skips parameter 27 in `RsmDirectCovarianceA` and `RsmAdjustableParameterA` while the equations use `p(27)` | characterization test | Fix now | S | Check against the spec |
+| 25 | `RsmBParameterDesc` TRE read/write for G type is "TODO fill this in" | none | Accept (throw a clear "not supported") | S | Implement only if someone needs G type |
+| 26 | `Rsm.polish_intersection`: Boost bracket error when the start is already the exact solution | none | Fix now | S | |
+| 27 | Printing a default-constructed `RsmAdjustableParameterA/B`, `RsmDirectCovarianceA`, `RsmIndirectCovarianceB`, `RsmBParameterDesc` segfaults (null converter) | none | Fix now | S | Still there: all five segfault |
+
+## 4. Raster, matching and geometric models
+
+| # | Bug | Test | Proposal | Effort | Notes |
+|---|---|---|---|---|---|
+| 28 | `ImageMaskImage::area_any_masked` treats an area ending at the image edge as outside | `image_mask_image` (2) | Fix now | S | |
+| 29 | `PyramidImageMatcher` with `only_accept_finest_resolution` and `start_level > 1` fails right after a coarse success | `pyramid_image_matcher/only_finest_with_coarse_start` (1) | Fix now | S | |
+| 30 | `PyramidImageMatcher` loop stops at level 1 (factor 2): full resolution is never matched | none | Fix now | S | Behavior change: different (better) matches |
+| 31 | `RasterAveraged`/`RasterSubSample` RPC: only the line/sample scales are divided, not the offsets (~1700 lines off) | `raster_averaged/rpc_averaged_coordinate` (2) | Fix now | S | Behavior change |
+| 32 | `MagnifyBilinear` (`i/n`) and `MagnifyBilinearImageGroundConnection` (`(i+0.5)/n-0.5`) disagree by 0.25 pixel at n=2 | `magnify_bilinear` (2) | **Your decision:** which convention is right | S | Then fix the other one |
+| 33 | `array_local_median` with `ARRAY_LOCAL_MEDIAN_REPEAT` leaves the left corner pixels unrepeated | `misc_array_function/local_median_repeat_corners` (2) | Fix now | S | |
+| 34 | `QuadraticGeometricModel` stops refitting on tie point updates after serialization | `quadratic_geometric_model/serialize_observer` (1) | Fix now | S | Re-register the observer on load |
+| 35 | `QuadraticGeometricModel` with no tie points aborts in the GSL fit | none | Fix now | S | Throw first |
+| 36 | `TiledFile::read_ptr` block reads miss written but unflushed tiles | `gdal_raster_image/block_read_after_unflushed_write` (1) | Fix now | M | Flush (or read through the cache) first |
+| 37 | `gdal_rpc` writes RPC offsets and scales with `%.4f` | `geocal_gdal/rpc_small_scale_precision` (1) | Fix now | S | Behavior change (more digits in files) |
+| 38 | `Fftw2dForward.data_out` Blitz view uses row stride `Ncol`, FFTW packs `Ncol/2+1`: only the first row is right | none | Fix now | S | FFTW stays until Phase 7 |
+| 39 | `ImageMatcher.match` returns an uninitialized location when the match fails | none | Fix now | S | Set NaN or zero |
+| 40 | `ImagePointDisplay::initialize` is never called (color table never set) | `image_point_display/color_table` (1) | Fix now | S | Kept by your T2 decision |
+| 41 | `LsmMatcher(-21, 21)` gives `bad_alloc` before the range checks | none | Fix now | S | Still there |
+| 42 | `WorldView2CloudMask::calc` `Lstart >= number_line() - 1`, possibly off by one | none | Investigate, then fix or close | S | Unconfirmed |
+| 43 | `warp_image` grid warp (`nah`/`nav`) output doesn't match the input (correlation ~0) | `warp_image_test.py` xfail | Fix now (investigate) | M | The polyfit path is right |
+
+## 5. GDAL, HDF5, VICAR and files
+
+| # | Bug | Test | Proposal | Effort | Notes |
+|---|---|---|---|---|---|
+| 44 | `VicarFile::set_rsm` and `set_igc_glas_gfm` both write `<stem>.xml`; the second clobbers the first, and reading GLAS then loads an `Rsm` and segfaults | none | Fix now | S | Different names |
+| 45 | `VicarFile` read back has no double label type (doubles come back as REAL); a file opened for WRITE doesn't update its label list until reopened | none | Fix now | M | |
+| 46 | `VicarLiteFile` can't read or write byte-swapped REAL/DOUB (throws) | test documents it | Accept | — | Rare format; already throws clearly |
+| 47 | Writing compressed VICAR (BASIC) through `VicarRasterImage` fails with RTL status -82 | none | Investigate on rifle, then fix or accept | M | May be the frenchpeas VICAR build |
+| 48 | AFIDS `gtproj2` (called by `gtwarpxd`) needs `IbisColumn.data`, which the 2.0 wrapper lacks: the real `warp_image` runs fail | `warp_image` non-strict xfail | Phase 6 (expose it) or update AFIDS | S | Your call: which side changes |
+| 49 | `hdf_file` `read_attribute` needs rank-1 attributes (scalars throw); `vector<string>` of a non-string attribute reads garbage and segfaults; `has_attribute("noslash")` throws | none | Fix now | S | |
+| 50 | `GdalMultiBand::close` doesn't release the dataset | none | Fix now | S | |
+| 51 | Writing to a read-only `GdalRasterImage` throws from the destructor's flush (abort) | none | Fix now (check first: Phase 1 removed destructors that could throw) | S | |
+| 52 | `Geodetic360` map info reads back as `Geodetic` (190E → -170); `Geodetic360.longitude` returns -160 for 200 | none | Fix now | S | Longitude still -160 |
+| 53 | `OgrCoordinate(ogr, GroundCoordinate)` overwrites its CF transform result | none | Fix now (cleanup) | S | Harmless |
+| 54 | `operator<<` for `ArrayAd<double, 4>` prints "5D Array is not supported" to stderr | none | Fix now | S | |
+| 55 | `boost_pcall` with garbage output gives `bad_alloc` | none | Accept | — | Internal helper for one test path |
+
+## 6. Serialization
+
+| # | Bug | Test | Proposal | Effort | Notes |
+|---|---|---|---|---|---|
+| 56 | `MemoryDem`, `ImageMaskImage`, `QuickBirdTimeTable`, `MemoryMultiBand`, `HdfOrbit_EciTodBurl_TimeAcs` not registered for serialization | `known_round_trip_failure` (QuickBirdTimeTable), comments in the table | Fix now | S each | Also gives golden archives for them |
+| 57 | `VicarCartLabMultifileSetup` can't be read back (`load` reads the directory, which may not exist) | `known_round_trip_failure` | Fix now or accept | S | Your call: archives of it are tied to a directory anyway |
+| 58 | `SrtmDem` deserialization reads `ELEV_ROOT` (the default constructor does) | none | Fix now | S | |
+| 59 | `AirMspiIgc` pickle fails in `__getstate__` on `title` (SWIG `_v_title` on the python object) | `air_mspi_igc_test.py`, `shelve_airmspi_igc_test.py` xfails | Phase 6 | — | |
+| 60 | `Array_double_N` pickle: `NameError _new_from_set` | none | Phase 6 | — | |
+
+## 7. Crashes from python
+
+| # | Bug | Test | Proposal | Effort | Notes |
+|---|---|---|---|---|---|
+| 61 | `RasterImage.is_geodetic_360` with no `MapInfo` segfaults | none | Fix now | S | Still there. C++ null check |
+| 62 | The `data` property segfaults on rasters that aren't memory rasters (`ScaleImage`, `SmoothImage`, ...); `RasterImageTileIterator.end` segfaults | none | Fix now (find the cause; if it's the SWIG typemap, Phase 6) | M | Still there |
+| 63 | `MemoryDem.elevation_data` heap corruption | none | Fix now (find the cause) | M | Not rechecked |
+| 64 | `IgcRollingShutter` with no image segfaults on print | none | Fix now | S | Not rechecked |
+| 65 | `BoostArrayAutoDerivativeDouble_3[i]` out of range segfaults; `Array_double_N[i]` reads out of bounds | none | Phase 6 | — | Still there. Wrapper code |
+| 66 | `Quaternion_double.from_matrix(to_matrix())` aborts the process (uncaught C++ exception) | none | Phase 6 (the matrix comes back opaque, #73) | — | Still there |
+| 67 | `ImageGroundConnection.initialize` (protected) segfaults with bad arguments | none | Phase 6 | — | |
+| 68 | `Exception("hi").what()` returned `"hiah"` | none | **Fixed** (Phase 1 item 6); add a test | S | Returns `'hi'` now |
+
+## 8. SWIG API gaps (all Phase 6 unless noted)
+
+| # | Bug | Test |
+|---|---|---|
+| 69 | `AutoDerivativeDouble`, `Quaternion_double`, `Quaternion_AutoDerivative_double` define only python 2 `__div__`; no unary minus on `AutoDerivativeDouble` | 4 xfails |
+| 70 | `TimeWithDerivative` has no rich comparison and no `+ float` | 2 xfails |
+| 71 | `QuickBirdOrbit`, `SpotOrbit` are abstract in the wrapper (can't be constructed) | 2 xfails. **Check first** whether a C++ pure virtual is left unimplemented; if so, fix now |
+| 72 | `Vector_X` of shared pointers can't be built or appended from python (so `Combined*Mask.mask_list_set` is unreachable) | xfail (Vector_Camera); still there |
+| 73 | About a dozen opaque return types: `Quaternion_*.to_matrix`, `QuickBirdEphemeris.ephemeris`, `QuickBirdAttitude.attitude`, FFTW output arrays, `MspiConfigFile.value_vector_bool`, `TiledFileBase_2` size/read/write, `ci_to_cf(T, matrix)`, `cf_to_ci_with_vel`, `convert_position_and_velocity` | none |
+| 74 | `GdalBase` `linear_unit_scale`, `linear_unit_name`, `raster_band` raise `AttributeError` | xfail |
+| 75 | `RsmPolynomial.set_rpc_coeff` `SystemError`; coefficient array read-only from python | xfail |
+| 76 | `number_file_read` missing on `Srtm90mData`, `UsgsDemData`, `VicarCartLabMultifileSetup`; `number_tile` on `MagnifyReplicate`, `SmoothImage` | none |
+| 77 | `BlitzArray_*_5..8` constructors take only up to 4 extents | none |
+
+## 9. Python code
+
+| # | Bug | Test | Proposal | Effort |
+|---|---|---|---|---|
+| 78 | `air_mspi_igc.py` `view_azimuth`: bilinear weights swapped | xfail | Fix now | S |
+| 79 | `shape_file.py`: the remove-existing-`.shp` check compares a tuple to `".shp"` (dead code; OGR overwrites) | none | Delete the dead check | S |
+| 80 | `abachd` `import_image_ms` uses `i` after its loop | none | Fix now | S |
+| 81 | `isis_to_igc_test.py:159` `Path + str`, unreachable behind `if True:` | none | Delete the dead branch | S |
+
+## 10. Expected failures and xfails that aren't library bugs
+
+| Test | What it is | Proposal |
+|---|---|---|
+| `auto_derivative/derivative_helper_detects_error` (1) | Checks that the finite difference helper catches a wrong derivative: the failure is the point of the test | Keep; it already says why |
+| `igc_collection_extension_test.py::test_igc_array_with_igc_collection` | `IgcArray` deliberately no longer takes an `IgcCollection` | Replace the xfail with a test that it raises `TypeError` |
+| `geocal_nitf_rsm_test.py::test_modify_rsm_tre` | RSM TREs are regenerated from the `Rsm` on write, so TRE edits are lost (known limitation) | Accept: document it, make it a test of the documented behavior |
+| `geocal_nitf_snip_test.py` (pynitf has no `register_des_class`), `geocal_nitf_rsm_test.py` (MSP "Model needs to be a RasterGM model"; sample file `AttributeError` in pynitf) | Problems in pynitf and MSP, seen on rifle | Check on rifle, then fix in pynitf or report to MSP |
+
+## Summary
+
+* **Fix now:** about 60 rows (#1–18, 20–24, 26–45, 49–54, 56–58, 61–64, 78, 80), nearly all S, a few M. At one
+  commit per bug with its test, that is the bulk of the step: roughly 3–5 working sessions.
+* **Your decision needed:** #15 (ground MSPI still used?), #32 (which magnify convention), #48 (expose
+  `IbisColumn.data` or change AFIDS), #57 (`VicarCartLabMultifileSetup` archives).
+* **Phase 6:** #59, 60, 65–67, 69–77, and #48 if the wrapper side changes.
+* **Accept:** #19, 25, 46, 55, and `test_modify_rsm_tre`.
+* **Delete:** #79, 81.
+* **Fixed already:** #68.
+* **Behavior changes** (release note, maybe golden archives): #16, 20, 21, 30, 31, 37.

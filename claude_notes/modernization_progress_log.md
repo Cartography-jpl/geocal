@@ -1252,3 +1252,11 @@ iterator offsets, `lseek`) were reviewed and had no bugs.
 * Rifle: the MSP and other optional-library code is not compiled here, so the rifle `--enable-werror`
   build may find more.
 * `check_all.sh` can stop using its baseline for `-Wsign-conversion` (Phase 0 step 4).
+
+### 2026-11-12: "Before Phase 2" step 2, triage table
+
+`bug_triage_2026-11.md`: one row per bug Phase T found and didn't fix (81 rows, from `test_expansion_plan.md` §8,
+`test_expansion_notes.md` and the expected failures and xfails), each with a proposed outcome. Status checked
+against `4007b6cc`: the expected failures and strict xfails all still fail; a probe script (one python process per
+case) confirmed 11 of the python segfaults are still there and that `Exception("hi").what()` is fixed (Phase 1
+item 6). Proposed: about 60 fix now, 15 Phase 6, 5 accept, 2 delete, 4 for the maintainer to decide.

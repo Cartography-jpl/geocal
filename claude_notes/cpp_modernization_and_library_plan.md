@@ -1139,6 +1139,7 @@ its natural place.
    * Then the fixes, one commit each, the expected failure becoming a normal test, a line in
      `RELEASE_NOTES_2.0.md`, and a line in the log's backport list.
    * At the end no `expected_failures` or strict `xfail` is left without a phase or a reason next to it.
+   * *Table written 2026-11-12:* `bug_triage_2026-11.md` (81 rows), waiting for the maintainer's decisions.
 3. **The manual builds:** the sanitizer build and the first clang 22 build of geocal (Phase 0 step 4).
 4. **Backport batch 1 to `maintain_1.28`.** Why here: every bug fix known so far exists by now (Phase 0 step
    9, Phase T, Phase 1, the triage), and `develop_2_0`'s library code is as close to 1.28's as it will be

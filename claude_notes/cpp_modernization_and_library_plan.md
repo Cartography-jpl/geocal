@@ -1965,9 +1965,26 @@ in short:
      `VicarTiledFile`/`VicarRasterImage`): reading fills or swaps cached
      tiles without a lock, so they aren't safe to read from several
      threads at once. No `ThreadPool` task reads a `RasterImage` today
-     (`Resampler` reads first). Still to do: the remaining classes with
-     `mutable` caches (`DemMatch`, `LsmMatcher`, `CombineOrbit`,
-     `TleOrbit`, `OrbitCorrection`, the camera classes with caches, ...).
+     (`Resampler` reads first).
+   * *Done 2026-11-12:* every class whose `const` functions change
+     `mutable` state without a lock has a note: `QuaternionOrbitData`
+     (the CI to CF rotation), `OrbitQuaternionList`, `OrbitCorrection`,
+     `TleOrbit`, `CombineOrbit`, `CameraRadialDistortion`, `Ipi`,
+     `IpiImageGroundConnection`, `IgcCollectionOrbitData`,
+     `IgcCollectionRollingShutter`, `AirMspiIgcCollection`,
+     `IgcMapProjectedBase`, the matchers (`LsmMatcher`, `CcorrMatcher`,
+     `PhaseCorrelationMatcher`: scratch arrays, so one per thread),
+     `DemMatch`, `RefractionMsp`, `LocationToFile` (the libsdbx R-tree),
+     `IterativeMorphologicalDilation`, `ArgusOrbitData`, `MspiGimbal`,
+     `AirMspiOrbit`. Not thread safe because of a C library: `SpiceHelper`
+     (CSPICE; the note lists what calls it), `SpicePlanetConstant`,
+     `SpiceKernelList`, `VicarFile`, `IbisFile`. Left without a note:
+     `TiledFile` and `CalcRaster` subclasses (covered by the base class
+     notes), `AutoDerivativeRef::grad` (a reference, not a cache),
+     `SensrbCamera` (its cache isn't used), `GdalBase` and
+     `MemoryMapArray` (their `mutable` isn't needed), `VicarOgr` and the
+     MSP comparison library. Many of these could be made thread safe by
+     turning scratch members into locals; nothing needs that yet.
 11. **Boost's name out of class code** (skeleton E2–E3, 2026-11-09; D21–D23).
    Needs Phase 0 step 5's golden archives first.
    * Take the macros from the skeleton's `generic_object.h.sample` and

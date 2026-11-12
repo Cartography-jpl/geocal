@@ -1226,6 +1226,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * `interpolate_quaternion_rotation` small angle branch (both versions; found with #6)
   * `IgcRollingShutter::image_coordinate` uses the interpolated orbit, like `ground_coordinate` (#6)
   * `principal_point_with_derivative` wrapper return type (#17; only if 1.28's .i has the same declaration)
+  * Camera parameter masks: `ArgusCamera`, `QuickBirdCamera` sized; checked `fit_*` in `QuaternionCamera` (#18)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

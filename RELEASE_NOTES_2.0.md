@@ -617,3 +617,8 @@ replaced it long ago.
     pixel.
   - `QuaternionCamera.principal_point_with_derivative` returned garbage in
     python (the wrapper declared the wrong return type).
+  - The `fit_*` flags of `ArgusCamera` and `QuickBirdCamera` read past the
+    end of an empty parameter mask (a segfault from python); they now have
+    the `QuaternionCamera` parameters. On `MspiCamera`, which has its own
+    parameters (yaw, pitch, roll), the `QuaternionCamera` `fit_*` flags now
+    raise an exception.

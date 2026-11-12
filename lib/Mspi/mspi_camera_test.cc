@@ -160,6 +160,18 @@ BOOST_AUTO_TEST_CASE(basic_test)
   }
 }
 
+// MspiCamera has its own parameters (yaw, pitch, roll), so the
+// QuaternionCamera fit flags don't apply. They used to read past the end of
+// an empty mask (a segfault from python); now they throw.
+BOOST_AUTO_TEST_CASE(fit_flags_not_supported)
+{
+  MspiCamera cam(test_data_dir() + "mspi_camera_test.config");
+  BOOST_CHECK_EQUAL(cam.parameter_mask().rows(), 3);
+  BOOST_CHECK_THROW(cam.fit_epsilon(), Exception);
+  BOOST_CHECK_THROW(cam.fit_focal_length(true), Exception);
+  BOOST_CHECK_THROW(cam.fit_principal_point_line(), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(line_direction_reversed_test)
 {
   // Note that this test data *does* not have the backward and forward

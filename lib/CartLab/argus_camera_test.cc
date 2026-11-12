@@ -80,6 +80,19 @@ BOOST_AUTO_TEST_CASE(pinhole_geometry_and_print)
   BOOST_CHECK(os.str().contains("Yaw:             10 deg"));
 }
 
+// The fit flags are the QuaternionCamera ones. The parameter mask used to be
+// left empty, so these read past the end (a segfault from python).
+BOOST_AUTO_TEST_CASE(fit_flags)
+{
+  ArgusCamera cam;
+  BOOST_CHECK_EQUAL(cam.parameter_mask().rows(), 8);
+  BOOST_CHECK(cam.fit_epsilon());
+  BOOST_CHECK(cam.fit_focal_length());
+  cam.fit_focal_length(false);
+  BOOST_CHECK(!cam.fit_focal_length());
+  BOOST_CHECK_EQUAL(cam.parameter_subset().rows(), 7);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

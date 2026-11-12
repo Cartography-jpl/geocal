@@ -603,3 +603,9 @@ replaced it long ago.
   - `ArgusOrbit`, `QuickBirdTimeTable`, `QuickBirdEphemeris` and
     `QuickBirdAttitude` raise a GeoCal `Exception` naming the file when it
     can't be opened (they gave a `std::ios_failure`).
+  - Interpolating between two nearly equal attitude quaternions (less than
+    1e-8 rad apart, as attitude corrections often start out) gave
+    derivatives several percent off, which affected jacobians through
+    `OrbitOffsetCorrection` and `OrbitPiecewiseCorrection` attitude
+    corrections between time points; the value version ignored the second
+    quaternion.

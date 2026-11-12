@@ -1,6 +1,9 @@
 #include "unit_test_support.h"
+#include "auto_derivative.h"
 #include "geocal_quaternion.h"
 #include "constant.h"
+#include "geocal_autoderivative_quaternion.h"
+#include "derivative_test_support.h"
 using namespace GeoCal;
 using namespace blitz;
 
@@ -207,6 +210,42 @@ BOOST_AUTO_TEST_CASE(array_conversion)
   Array<double, 1> bad(3);
   bad = 1, 2, 3;
   BOOST_CHECK_THROW(array_to_quaternion(bad), Exception);
+}
+
+// Derivative of the AutoDerivative version of
+// interpolate_quaternion_rotation with respect to both quaternions and the
+// time offset, for a small and a large rotation between the two.
+BOOST_AUTO_TEST_CASE(interpolate_quaternion_rotation_derivative)
+{
+  for(double delta : {0.0, 1e-10, 0.004, 0.5}) {
+    for(int comp = 0; comp < 4; ++comp) {
+      ScalarAdFunction f =
+          [comp](const std::vector<AutoDerivative<double>>& x) {
+            boost::math::quaternion<AutoDerivative<double>> q1 =
+                quat_rot("zyx", x[0], x[1], x[2]);
+            boost::math::quaternion<AutoDerivative<double>> q2 =
+                quat_rot("zyx", x[3], x[4], x[5]);
+            boost::math::quaternion<AutoDerivative<double>> q =
+                interpolate_quaternion_rotation(q1, q2, x[6], 3.0);
+            switch(comp) {
+            case 0:
+              return q.R_component_1();
+            case 1:
+              return q.R_component_2();
+            case 2:
+              return q.R_component_3();
+            default:
+              return q.R_component_4();
+            }
+          };
+      check_derivative(
+          f,
+          {0.3, 0.2, 0.1, 0.3 + delta, 0.2 - delta / 2, 0.1 + delta / 3, 1.2},
+          1e-5, 1e-7,
+          "delta " + std::to_string(delta) + " component " +
+              std::to_string(comp));
+    }
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

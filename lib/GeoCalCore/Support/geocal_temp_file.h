@@ -17,6 +17,8 @@ public:
     temp_f = boost::filesystem::temp_directory_path();
     temp_f /= boost::filesystem::unique_path();
   }
+  GeoCalTempFile(const GeoCalTempFile&) = delete;
+  GeoCalTempFile& operator=(const GeoCalTempFile&) = delete;
   ~GeoCalTempFile() override { boost::filesystem::remove(temp_f); }
   const std::string& temp_fname() const { return temp_f.string(); }
 private:

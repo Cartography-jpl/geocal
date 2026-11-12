@@ -128,6 +128,8 @@ public:
   IbisFile(const std::string& Fname, int Number_row,
            const std::vector<std::string>& Format,
            const std::string& Organization = "COLUMN");
+  IbisFile(const IbisFile&) = delete;
+  IbisFile& operator=(const IbisFile&) = delete;
   ~IbisFile() override;
 
   //-----------------------------------------------------------------------

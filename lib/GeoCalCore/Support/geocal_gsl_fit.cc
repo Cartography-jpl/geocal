@@ -15,6 +15,8 @@ public:
   {
     work_space = gsl_multifit_linear_alloc(n, p);
   }
+  GslWorkspace(const GslWorkspace&) = delete;
+  GslWorkspace& operator=(const GslWorkspace&) = delete;
   ~GslWorkspace() { gsl_multifit_linear_free(work_space); }
   gsl_multifit_linear_workspace* work_space;
 };

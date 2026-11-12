@@ -10556,7 +10556,11 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "MapInfo___str__", _wrap_MapInfo___str__, METH_O, "MapInfo___str__(MapInfo self) -> std::string"},
-	 { "delete_MapInfo", _wrap_delete_MapInfo, METH_O, "delete_MapInfo(MapInfo self)"},
+	 { "delete_MapInfo", _wrap_delete_MapInfo, METH_O, "\n"
+		"delete_MapInfo(MapInfo self)\n"
+		"\n"
+		"GeoCal::MapInfo::~MapInfo\n"
+		""},
 	 { "MapInfo_swigregister", MapInfo_swigregister, METH_O, NULL},
 	 { "MapInfo_swiginit", MapInfo_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -10827,7 +10831,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "MapInfo___str__", _wrap_MapInfo___str__, METH_O, "__str__(MapInfo self) -> std::string"},
-	 { "delete_MapInfo", _wrap_delete_MapInfo, METH_O, "delete_MapInfo(MapInfo self)"},
+	 { "delete_MapInfo", _wrap_delete_MapInfo, METH_O, "\n"
+		"delete_MapInfo(MapInfo self)\n"
+		"\n"
+		"GeoCal::MapInfo::~MapInfo\n"
+		""},
 	 { "MapInfo_swigregister", MapInfo_swigregister, METH_O, NULL},
 	 { "MapInfo_swiginit", MapInfo_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

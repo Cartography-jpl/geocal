@@ -17,6 +17,8 @@ class Fftw2dForward : public Printable<Fftw2dForward>,
                       public boost::noncopyable {
 public:
   Fftw2dForward(int Nrow, int Ncol);
+  Fftw2dForward(const Fftw2dForward&) = delete;
+  Fftw2dForward& operator=(const Fftw2dForward&) = delete;
   ~Fftw2dForward() override;
 
   //-----------------------------------------------------------------------
@@ -63,6 +65,8 @@ class Fftw2dBackward : public Printable<Fftw2dBackward>,
                        public boost::noncopyable {
 public:
   Fftw2dBackward(int Nrow, int Ncol);
+  Fftw2dBackward(const Fftw2dBackward&) = delete;
+  Fftw2dBackward& operator=(const Fftw2dBackward&) = delete;
   ~Fftw2dBackward() override;
 
   //-----------------------------------------------------------------------

@@ -64,6 +64,8 @@ public:
     setenv("ELEV_ROOT", (serialize_test_data_dir() + "srtm_synthetic").c_str(),
            1);
   }
+  ScopedElevRoot(const ScopedElevRoot&) = delete;
+  ScopedElevRoot& operator=(const ScopedElevRoot&) = delete;
   ~ScopedElevRoot()
   {
     if(had_old)

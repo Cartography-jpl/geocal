@@ -56,6 +56,7 @@ public:
   MapInfo() : is_point_(false), resolution_x_(-1), resolution_y_(-1), param(6)
   {
   }
+  ~MapInfo() override = default;
   MapInfo(const MapInfo& Mi)
     : conv_(Mi.conv_), is_point_(Mi.is_point_),
       number_x_pixel_(Mi.number_x_pixel_), number_y_pixel_(Mi.number_y_pixel_),

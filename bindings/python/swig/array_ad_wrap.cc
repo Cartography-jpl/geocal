@@ -17392,7 +17392,11 @@ static PyMethodDef SwigMethods[] = {
 		"ArrayAd_double_1_write(ArrayAd_double_1 self, int i1, int i2, int i3, AutoDerivativeDouble V)\n"
 		"ArrayAd_double_1_write(ArrayAd_double_1 self, int i1, int i2, int i3, int i4, AutoDerivativeDouble V)\n"
 		""},
-	 { "delete_ArrayAd_double_1", _wrap_delete_ArrayAd_double_1, METH_O, "delete_ArrayAd_double_1(ArrayAd_double_1 self)"},
+	 { "delete_ArrayAd_double_1", _wrap_delete_ArrayAd_double_1, METH_O, "\n"
+		"delete_ArrayAd_double_1(ArrayAd_double_1 self)\n"
+		"\n"
+		"GeoCal::ArrayAd::~ArrayAd\n"
+		""},
 	 { "ArrayAd_double_1_swigregister", ArrayAd_double_1_swigregister, METH_O, NULL},
 	 { "ArrayAd_double_1_swiginit", ArrayAd_double_1_swiginit, METH_VARARGS, NULL},
 	 { "new_ArrayAd_double_2", _wrap_new_ArrayAd_double_2, METH_VARARGS, "\n"
@@ -17479,7 +17483,11 @@ static PyMethodDef SwigMethods[] = {
 		"ArrayAd_double_2_write(ArrayAd_double_2 self, int i1, int i2, int i3, AutoDerivativeDouble V)\n"
 		"ArrayAd_double_2_write(ArrayAd_double_2 self, int i1, int i2, int i3, int i4, AutoDerivativeDouble V)\n"
 		""},
-	 { "delete_ArrayAd_double_2", _wrap_delete_ArrayAd_double_2, METH_O, "delete_ArrayAd_double_2(ArrayAd_double_2 self)"},
+	 { "delete_ArrayAd_double_2", _wrap_delete_ArrayAd_double_2, METH_O, "\n"
+		"delete_ArrayAd_double_2(ArrayAd_double_2 self)\n"
+		"\n"
+		"GeoCal::ArrayAd::~ArrayAd\n"
+		""},
 	 { "ArrayAd_double_2_swigregister", ArrayAd_double_2_swigregister, METH_O, NULL},
 	 { "ArrayAd_double_2_swiginit", ArrayAd_double_2_swiginit, METH_VARARGS, NULL},
 	 { "new_ArrayAd_double_3", _wrap_new_ArrayAd_double_3, METH_VARARGS, "\n"
@@ -17566,7 +17574,11 @@ static PyMethodDef SwigMethods[] = {
 		"ArrayAd_double_3_write(ArrayAd_double_3 self, int i1, int i2, int i3, AutoDerivativeDouble V)\n"
 		"ArrayAd_double_3_write(ArrayAd_double_3 self, int i1, int i2, int i3, int i4, AutoDerivativeDouble V)\n"
 		""},
-	 { "delete_ArrayAd_double_3", _wrap_delete_ArrayAd_double_3, METH_O, "delete_ArrayAd_double_3(ArrayAd_double_3 self)"},
+	 { "delete_ArrayAd_double_3", _wrap_delete_ArrayAd_double_3, METH_O, "\n"
+		"delete_ArrayAd_double_3(ArrayAd_double_3 self)\n"
+		"\n"
+		"GeoCal::ArrayAd::~ArrayAd\n"
+		""},
 	 { "ArrayAd_double_3_swigregister", ArrayAd_double_3_swigregister, METH_O, NULL},
 	 { "ArrayAd_double_3_swiginit", ArrayAd_double_3_swiginit, METH_VARARGS, NULL},
 	 { "new_ArrayAd_double_4", _wrap_new_ArrayAd_double_4, METH_VARARGS, "\n"
@@ -17653,7 +17665,11 @@ static PyMethodDef SwigMethods[] = {
 		"ArrayAd_double_4_write(ArrayAd_double_4 self, int i1, int i2, int i3, AutoDerivativeDouble V)\n"
 		"ArrayAd_double_4_write(ArrayAd_double_4 self, int i1, int i2, int i3, int i4, AutoDerivativeDouble V)\n"
 		""},
-	 { "delete_ArrayAd_double_4", _wrap_delete_ArrayAd_double_4, METH_O, "delete_ArrayAd_double_4(ArrayAd_double_4 self)"},
+	 { "delete_ArrayAd_double_4", _wrap_delete_ArrayAd_double_4, METH_O, "\n"
+		"delete_ArrayAd_double_4(ArrayAd_double_4 self)\n"
+		"\n"
+		"GeoCal::ArrayAd::~ArrayAd\n"
+		""},
 	 { "ArrayAd_double_4_swigregister", ArrayAd_double_4_swigregister, METH_O, NULL},
 	 { "ArrayAd_double_4_swiginit", ArrayAd_double_4_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -17767,7 +17783,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"write(ArrayAd_double_1 self, int i1, int i2, int i3, AutoDerivativeDouble V)\n"
 		"write(ArrayAd_double_1 self, int i1, int i2, int i3, int i4, AutoDerivativeDouble V)\n"
 		""},
-	 { "delete_ArrayAd_double_1", _wrap_delete_ArrayAd_double_1, METH_O, "delete_ArrayAd_double_1(ArrayAd_double_1 self)"},
+	 { "delete_ArrayAd_double_1", _wrap_delete_ArrayAd_double_1, METH_O, "\n"
+		"delete_ArrayAd_double_1(ArrayAd_double_1 self)\n"
+		"\n"
+		"GeoCal::ArrayAd::~ArrayAd\n"
+		""},
 	 { "ArrayAd_double_1_swigregister", ArrayAd_double_1_swigregister, METH_O, NULL},
 	 { "ArrayAd_double_1_swiginit", ArrayAd_double_1_swiginit, METH_VARARGS, NULL},
 	 { "new_ArrayAd_double_2", _wrap_new_ArrayAd_double_2, METH_VARARGS, "\n"
@@ -17854,7 +17874,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"write(ArrayAd_double_2 self, int i1, int i2, int i3, AutoDerivativeDouble V)\n"
 		"write(ArrayAd_double_2 self, int i1, int i2, int i3, int i4, AutoDerivativeDouble V)\n"
 		""},
-	 { "delete_ArrayAd_double_2", _wrap_delete_ArrayAd_double_2, METH_O, "delete_ArrayAd_double_2(ArrayAd_double_2 self)"},
+	 { "delete_ArrayAd_double_2", _wrap_delete_ArrayAd_double_2, METH_O, "\n"
+		"delete_ArrayAd_double_2(ArrayAd_double_2 self)\n"
+		"\n"
+		"GeoCal::ArrayAd::~ArrayAd\n"
+		""},
 	 { "ArrayAd_double_2_swigregister", ArrayAd_double_2_swigregister, METH_O, NULL},
 	 { "ArrayAd_double_2_swiginit", ArrayAd_double_2_swiginit, METH_VARARGS, NULL},
 	 { "new_ArrayAd_double_3", _wrap_new_ArrayAd_double_3, METH_VARARGS, "\n"
@@ -17941,7 +17965,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"write(ArrayAd_double_3 self, int i1, int i2, int i3, AutoDerivativeDouble V)\n"
 		"write(ArrayAd_double_3 self, int i1, int i2, int i3, int i4, AutoDerivativeDouble V)\n"
 		""},
-	 { "delete_ArrayAd_double_3", _wrap_delete_ArrayAd_double_3, METH_O, "delete_ArrayAd_double_3(ArrayAd_double_3 self)"},
+	 { "delete_ArrayAd_double_3", _wrap_delete_ArrayAd_double_3, METH_O, "\n"
+		"delete_ArrayAd_double_3(ArrayAd_double_3 self)\n"
+		"\n"
+		"GeoCal::ArrayAd::~ArrayAd\n"
+		""},
 	 { "ArrayAd_double_3_swigregister", ArrayAd_double_3_swigregister, METH_O, NULL},
 	 { "ArrayAd_double_3_swiginit", ArrayAd_double_3_swiginit, METH_VARARGS, NULL},
 	 { "new_ArrayAd_double_4", _wrap_new_ArrayAd_double_4, METH_VARARGS, "\n"
@@ -18028,7 +18056,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"write(ArrayAd_double_4 self, int i1, int i2, int i3, AutoDerivativeDouble V)\n"
 		"write(ArrayAd_double_4 self, int i1, int i2, int i3, int i4, AutoDerivativeDouble V)\n"
 		""},
-	 { "delete_ArrayAd_double_4", _wrap_delete_ArrayAd_double_4, METH_O, "delete_ArrayAd_double_4(ArrayAd_double_4 self)"},
+	 { "delete_ArrayAd_double_4", _wrap_delete_ArrayAd_double_4, METH_O, "\n"
+		"delete_ArrayAd_double_4(ArrayAd_double_4 self)\n"
+		"\n"
+		"GeoCal::ArrayAd::~ArrayAd\n"
+		""},
 	 { "ArrayAd_double_4_swigregister", ArrayAd_double_4_swigregister, METH_O, NULL},
 	 { "ArrayAd_double_4_swiginit", ArrayAd_double_4_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

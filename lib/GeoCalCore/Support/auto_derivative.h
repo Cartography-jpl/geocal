@@ -24,6 +24,9 @@ class AutoDerivativeRef : public Printable<AutoDerivativeRef<T>> {
 public:
   AutoDerivativeRef(T& V, const blitz::Array<T, 1>& G) : v(V), grad(G) {}
   AutoDerivativeRef(T& V) : v(V) {}
+  // Copies refer to the same value and gradient.
+  AutoDerivativeRef(const AutoDerivativeRef<T>&) = default;
+  ~AutoDerivativeRef() override = default;
   // This is const because although the values change, the reference doesn't
   const AutoDerivativeRef<T>& operator=(const AutoDerivative<T>& D) const
   {
@@ -247,6 +250,7 @@ public:
   //-----------------------------------------------------------------------
 
   AutoDerivative(const T& Val) : val(Val) {}
+  ~AutoDerivative() override = default;
 
   //-----------------------------------------------------------------------
   /// Copy constructor. This does a deep copy.

@@ -388,6 +388,8 @@ public:
                             Sibling_files);
     initialize(Band_id, Number_tile, Tile_number_line, Tile_number_sample);
   }
+  Gdal(const Gdal&) = delete;
+  Gdal& operator=(const Gdal&) = delete;
 
   //-----------------------------------------------------------------------
   /// Destructor.

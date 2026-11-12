@@ -16206,7 +16206,11 @@ static PyMethodDef SwigMethods[] = {
 	 { "AutoDerivativeDouble___rdiv__", _wrap_AutoDerivativeDouble___rdiv__, METH_VARARGS, "AutoDerivativeDouble___rdiv__(AutoDerivativeDouble self, double const & X) -> AutoDerivativeDouble"},
 	 { "AutoDerivativeDouble___pow__", _wrap_AutoDerivativeDouble___pow__, METH_VARARGS, "AutoDerivativeDouble___pow__(AutoDerivativeDouble self, double const & X) -> AutoDerivativeDouble"},
 	 { "AutoDerivativeDouble___rpow__", _wrap_AutoDerivativeDouble___rpow__, METH_VARARGS, "AutoDerivativeDouble___rpow__(AutoDerivativeDouble self, double const & X) -> AutoDerivativeDouble"},
-	 { "delete_AutoDerivativeDouble", _wrap_delete_AutoDerivativeDouble, METH_O, "delete_AutoDerivativeDouble(AutoDerivativeDouble self)"},
+	 { "delete_AutoDerivativeDouble", _wrap_delete_AutoDerivativeDouble, METH_O, "\n"
+		"delete_AutoDerivativeDouble(AutoDerivativeDouble self)\n"
+		"\n"
+		"GeoCal::AutoDerivative::~AutoDerivative\n"
+		""},
 	 { "AutoDerivativeDouble_swigregister", AutoDerivativeDouble_swigregister, METH_O, NULL},
 	 { "AutoDerivativeDouble_swiginit", AutoDerivativeDouble_swiginit, METH_VARARGS, NULL},
 	 { "new_AutoDerivativeRefDouble", _wrap_new_AutoDerivativeRefDouble, METH_VARARGS, "\n"
@@ -16225,7 +16229,11 @@ static PyMethodDef SwigMethods[] = {
 		"GeoCal::AutoDerivativeRef::gradient\n"
 		""},
 	 { "AutoDerivativeRefDouble___str__", _wrap_AutoDerivativeRefDouble___str__, METH_O, "AutoDerivativeRefDouble___str__(AutoDerivativeRefDouble self) -> std::string"},
-	 { "delete_AutoDerivativeRefDouble", _wrap_delete_AutoDerivativeRefDouble, METH_O, "delete_AutoDerivativeRefDouble(AutoDerivativeRefDouble self)"},
+	 { "delete_AutoDerivativeRefDouble", _wrap_delete_AutoDerivativeRefDouble, METH_O, "\n"
+		"delete_AutoDerivativeRefDouble(AutoDerivativeRefDouble self)\n"
+		"\n"
+		"GeoCal::AutoDerivativeRef::~AutoDerivativeRef\n"
+		""},
 	 { "AutoDerivativeRefDouble_swigregister", AutoDerivativeRefDouble_swigregister, METH_O, NULL},
 	 { "AutoDerivativeRefDouble_swiginit", AutoDerivativeRefDouble_swiginit, METH_VARARGS, NULL},
 	 { "new_ArrayAutoDerivativeDouble_1", _wrap_new_ArrayAutoDerivativeDouble_1, METH_VARARGS, "\n"
@@ -16479,7 +16487,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "AutoDerivativeDouble___rdiv__", _wrap_AutoDerivativeDouble___rdiv__, METH_VARARGS, "__rdiv__(AutoDerivativeDouble self, double const & X) -> AutoDerivativeDouble"},
 	 { "AutoDerivativeDouble___pow__", _wrap_AutoDerivativeDouble___pow__, METH_VARARGS, "__pow__(AutoDerivativeDouble self, double const & X) -> AutoDerivativeDouble"},
 	 { "AutoDerivativeDouble___rpow__", _wrap_AutoDerivativeDouble___rpow__, METH_VARARGS, "__rpow__(AutoDerivativeDouble self, double const & X) -> AutoDerivativeDouble"},
-	 { "delete_AutoDerivativeDouble", _wrap_delete_AutoDerivativeDouble, METH_O, "delete_AutoDerivativeDouble(AutoDerivativeDouble self)"},
+	 { "delete_AutoDerivativeDouble", _wrap_delete_AutoDerivativeDouble, METH_O, "\n"
+		"delete_AutoDerivativeDouble(AutoDerivativeDouble self)\n"
+		"\n"
+		"GeoCal::AutoDerivative::~AutoDerivative\n"
+		""},
 	 { "AutoDerivativeDouble_swigregister", AutoDerivativeDouble_swigregister, METH_O, NULL},
 	 { "AutoDerivativeDouble_swiginit", AutoDerivativeDouble_swiginit, METH_VARARGS, NULL},
 	 { "new_AutoDerivativeRefDouble", _wrap_new_AutoDerivativeRefDouble, METH_VARARGS, "\n"
@@ -16498,7 +16510,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"GeoCal::AutoDerivativeRef::gradient\n"
 		""},
 	 { "AutoDerivativeRefDouble___str__", _wrap_AutoDerivativeRefDouble___str__, METH_O, "__str__(AutoDerivativeRefDouble self) -> std::string"},
-	 { "delete_AutoDerivativeRefDouble", _wrap_delete_AutoDerivativeRefDouble, METH_O, "delete_AutoDerivativeRefDouble(AutoDerivativeRefDouble self)"},
+	 { "delete_AutoDerivativeRefDouble", _wrap_delete_AutoDerivativeRefDouble, METH_O, "\n"
+		"delete_AutoDerivativeRefDouble(AutoDerivativeRefDouble self)\n"
+		"\n"
+		"GeoCal::AutoDerivativeRef::~AutoDerivativeRef\n"
+		""},
 	 { "AutoDerivativeRefDouble_swigregister", AutoDerivativeRefDouble_swigregister, METH_O, NULL},
 	 { "AutoDerivativeRefDouble_swiginit", AutoDerivativeRefDouble_swiginit, METH_VARARGS, NULL},
 	 { "new_ArrayAutoDerivativeDouble_1", _wrap_new_ArrayAutoDerivativeDouble_1, METH_VARARGS, "\n"

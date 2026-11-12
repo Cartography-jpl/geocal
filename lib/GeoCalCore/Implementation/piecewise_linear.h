@@ -21,6 +21,7 @@ public:
   {
   }
   PiecewiseLinear() = default;
+  PiecewiseLinear& operator=(const PiecewiseLinear&) = delete;
   ~PiecewiseLinear() override = default;
   double value(const Time& x) const;
   AutoDerivative<double>

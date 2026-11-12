@@ -18,6 +18,8 @@ public:
   {
     fsolver = gsl_multiroot_fsolver_alloc(gsl_multiroot_fsolver_hybrids, n);
   }
+  GslMultiFsolver(const GslMultiFsolver&) = delete;
+  GslMultiFsolver& operator=(const GslMultiFsolver&) = delete;
   ~GslMultiFsolver() { gsl_multiroot_fsolver_free(fsolver); }
   gsl_multiroot_fsolver* fsolver;
 };
@@ -29,6 +31,8 @@ public:
     fsolver =
         gsl_multiroot_fdfsolver_alloc(gsl_multiroot_fdfsolver_hybridsj, n);
   }
+  GslMultiFdfsolver(const GslMultiFdfsolver&) = delete;
+  GslMultiFdfsolver& operator=(const GslMultiFdfsolver&) = delete;
   ~GslMultiFdfsolver() { gsl_multiroot_fdfsolver_free(fsolver); }
   gsl_multiroot_fdfsolver* fsolver;
 };
@@ -36,6 +40,8 @@ public:
 class GslFsolver {
 public:
   GslFsolver() { fsolver = gsl_root_fsolver_alloc(gsl_root_fsolver_brent); }
+  GslFsolver(const GslFsolver&) = delete;
+  GslFsolver& operator=(const GslFsolver&) = delete;
   ~GslFsolver() { gsl_root_fsolver_free(fsolver); }
   gsl_root_fsolver* fsolver;
 };

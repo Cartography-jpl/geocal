@@ -242,6 +242,8 @@ public:
       throw std::runtime_error("Could not change to directory");
     }
   }
+  DirChange(const DirChange&) = delete;
+  DirChange& operator=(const DirChange&) = delete;
   ~DirChange()
   {
     int status = fchdir(dirhandle);

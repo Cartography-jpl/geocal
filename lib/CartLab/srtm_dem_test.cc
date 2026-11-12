@@ -30,6 +30,8 @@ public:
     else
       setenv("ELEV_ROOT", Value.c_str(), 1);
   }
+  ElevRoot(const ElevRoot&) = delete;
+  ElevRoot& operator=(const ElevRoot&) = delete;
   ~ElevRoot()
   {
     if(had_old)

@@ -50,8 +50,16 @@ Checks: >
   modernize-concat-nested-namespaces,
   misc-use-anonymous-namespace,
   modernize-use-ranges,
-  modernize-use-default-member-init
+  modernize-use-default-member-init,
+  cppcoreguidelines-special-member-functions
 CheckOptions:
+  # A class with only "~X() = default" (often "override") is fine.
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
+  # Copy-only classes are fine. Blitz arrays share data when
+  # copy-constructed but copy elements on assignment, so defaulted move
+  # operations on classes holding them (AutoDerivative, ArrayAd, ...)
+  # would break std::swap.
+  cppcoreguidelines-special-member-functions.AllowMissingMoveFunctions: true
   # GeoCal's swap(Line, Sample) members swap a tile into a cache; they
   # aren't std::swap style functions, which shouldn't throw.
   bugprone-exception-escape.CheckedSwapFunctions: 'iter_swap,iter_move'

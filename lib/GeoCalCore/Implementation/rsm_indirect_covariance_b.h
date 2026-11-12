@@ -121,6 +121,7 @@ public:
                          double H_max, const RsmId& Rsm_id,
                          const std::string& Triangulation_id = "");
   RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V);
+  RsmIndirectCovarianceB& operator=(const RsmIndirectCovarianceB&) = delete;
   ~RsmIndirectCovarianceB() override = default;
 
   std::string tre_string() const;

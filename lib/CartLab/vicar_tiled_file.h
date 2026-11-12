@@ -30,6 +30,8 @@ public:
         {std::min(Number_line_per_tile, F->number_line()), F->number_sample()}};
     TiledFile<T, 2>::initialize(file_size, tile_size, Number_tile);
   }
+  VicarTiledFile(const VicarTiledFile&) = delete;
+  VicarTiledFile& operator=(const VicarTiledFile&) = delete;
 
   //-----------------------------------------------------------------------
   /// Destructor.

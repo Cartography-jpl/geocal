@@ -314,6 +314,7 @@ public:
       const boost::array<AutoDerivative<double>, 3>& vel_inertial,
       const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q);
   QuaternionOrbitData(const QuaternionOrbitData& V);
+  QuaternionOrbitData& operator=(const QuaternionOrbitData&) = delete;
   ~QuaternionOrbitData() override = default;
 
   CartesianInertialLookVector

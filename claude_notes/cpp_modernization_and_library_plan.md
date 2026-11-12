@@ -1727,6 +1727,17 @@ in short:
      operations on classes holding them (`AutoDerivative`, `ArrayAd`, ...)
      would break `std::swap` (the temporary shares the storage that
      the next assignment overwrites). Those classes stay copy-only.
+   * *Done 2026-11-11:* `cppcoreguidelines-special-member-functions`
+     (`AllowSoleDefaultDtor`, `AllowMissingMoveFunctions`). 25 classes
+     owning a resource (VICAR/IBIS units, GDAL/OGR handles, GSL and FFTW
+     objects, temporary files, memory maps, directory handles, scope
+     guards) had a destructor but implicit copy operations, so a copy
+     would release the resource twice; their copies are deleted now
+     (nothing copied them). `PiecewiseLinear`, `RsmIndirectCovarianceB`,
+     `RsmPolynomial`, `LsmMatcher` and `QuaternionOrbitData` had a deep
+     copy constructor but the implicit, shallow (or, for Blitz arrays,
+     same-shape-only) copy assignment; that is deleted (unused).
+     `MapInfo`, `ArrayAd`, `AutoDerivative` declare `~X() = default`.
 6. **`Exception` and `Printable`**, as the skeleton ended up after S1.4–S1.5
    and its review fixes (`lib/skeleton_exception.{h,cc}`, `lib/printable.h`):
    * **The stack trace as the skeleton has it after its E7 (2026-11-09)**,

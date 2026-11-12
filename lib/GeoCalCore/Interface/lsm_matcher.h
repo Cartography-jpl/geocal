@@ -64,6 +64,7 @@ public:
              double Precision_min_geo_goal = 0.15,
              double Precision_min_rad_goal = 1);
   LsmMatcher(const LsmMatcher& M);
+  LsmMatcher& operator=(const LsmMatcher&) = delete;
 
   //-----------------------------------------------------------------------
   /// Destructor.

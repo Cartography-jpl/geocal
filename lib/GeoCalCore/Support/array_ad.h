@@ -46,6 +46,7 @@ public:
       resize(V.shape(), 0);
     val = blitz::value(V);
   }
+  ~ArrayAd() override = default;
   ArrayAd(const ArrayAd<T, D>& V) : val(V.val), jac(V.jac), is_const(V.is_const)
   {
     ARRAY_AD_DIAGNOSTIC_MSG;

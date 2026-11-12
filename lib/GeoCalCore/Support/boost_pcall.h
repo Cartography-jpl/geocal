@@ -39,6 +39,8 @@ public:
     was_pending = sigismember(&pend, SIGPIPE) == 1;
     pthread_sigmask(SIG_BLOCK, &set, &old);
   }
+  BoostPcallBlockSigpipe(const BoostPcallBlockSigpipe&) = delete;
+  BoostPcallBlockSigpipe& operator=(const BoostPcallBlockSigpipe&) = delete;
   ~BoostPcallBlockSigpipe()
   {
     if(!was_pending) {

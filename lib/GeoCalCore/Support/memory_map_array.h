@@ -108,6 +108,8 @@ public:
         reinterpret_cast<T*>(reinterpret_cast<char*>(data_void_) + offset_),
         Extents, So));
   }
+  MemoryMapArray(const MemoryMapArray&) = delete;
+  MemoryMapArray& operator=(const MemoryMapArray&) = delete;
 
   //-----------------------------------------------------------------------
   /// Destructor.

@@ -92,6 +92,8 @@ public:
     for(int i = 0; i < Number_band; ++i)
       image_[i]->raster_band().SetNoDataValue(Fill_value);
   }
+  ErdasBands(const ErdasBands&) = delete;
+  ErdasBands& operator=(const ErdasBands&) = delete;
   virtual ~ErdasBands()
   {
     // A destructor can't throw. Call close() first to get its errors.

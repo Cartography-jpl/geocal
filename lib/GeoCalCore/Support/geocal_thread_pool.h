@@ -136,6 +136,9 @@ template<class F> void parallel_row_blocks(int Number_row, int Number_task, F f)
   struct WaitGuard {
     ThreadPool& tpool;
     bool active = true;
+    explicit WaitGuard(ThreadPool& T) : tpool(T) {}
+    WaitGuard(const WaitGuard&) = delete;
+    WaitGuard& operator=(const WaitGuard&) = delete;
     ~WaitGuard()
     {
       if(active) {

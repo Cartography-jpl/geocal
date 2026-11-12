@@ -136,6 +136,8 @@ public:
             int Number_band = 1, const std::string& Type = "BYTE",
             const std::string& Name = "OUT", const std::string& Org = "BSQ",
             compression C = NONE);
+  VicarFile(const VicarFile&) = delete;
+  VicarFile& operator=(const VicarFile&) = delete;
   ~VicarFile() override;
 
   //-----------------------------------------------------------------------

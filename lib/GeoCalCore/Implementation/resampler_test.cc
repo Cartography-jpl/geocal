@@ -221,6 +221,8 @@ public:
   {
     return blitz::count(Res != Fill_value);
   }
+  ResamplerFixture(const ResamplerFixture&) = delete;
+  ResamplerFixture& operator=(const ResamplerFixture&) = delete;
   // Restore the ThreadPool after the test.
   ~ResamplerFixture() override
   {

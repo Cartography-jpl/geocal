@@ -142,6 +142,8 @@ public:
   {
     init();
   }
+  GeotiffFile(const GeotiffFile&) = delete;
+  GeotiffFile& operator=(const GeotiffFile&) = delete;
   ~GeotiffFile() override;
 
   //-----------------------------------------------------------------------

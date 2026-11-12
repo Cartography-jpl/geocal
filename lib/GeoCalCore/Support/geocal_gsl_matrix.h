@@ -59,6 +59,8 @@ public:
     reset(m2);
   }
 
+  GslMatrix(const GslMatrix&) = delete;
+  GslMatrix& operator=(const GslMatrix&) = delete;
   ~GslMatrix();
   void reset(gsl_matrix* M, bool Owned = true);
   void reset(blitz::Array<double, 2>& M);
@@ -147,6 +149,8 @@ public:
     reset(m2);
   }
 
+  GslVector(const GslVector&) = delete;
+  GslVector& operator=(const GslVector&) = delete;
   ~GslVector();
   void reset(gsl_vector* M, bool Owned = true);
   void reset(blitz::Array<double, 1>& M);

@@ -410,7 +410,7 @@ BOOST_AUTO_TEST_CASE(jacobian_vs_finite_difference)
 }
 
 // A copy of SWIG's SwigValueWrapper, kept as SWIG has it.
-// NOLINTBEGIN(bugprone-unhandled-self-assignment,bugprone-copy-constructor-mutates-argument)
+// NOLINTBEGIN(bugprone-unhandled-self-assignment,bugprone-copy-constructor-mutates-argument,cppcoreguidelines-special-member-functions)
 template<typename T> class SwigValueWrapper {
 public:
   struct SwigSmartPointer {
@@ -457,7 +457,7 @@ public:
   T* operator&() const { return pointer.ptr; }
   static void reset(SwigValueWrapper& t, T* p) { t.pointer.reset(p); }
 };
-// NOLINTEND(bugprone-unhandled-self-assignment,bugprone-copy-constructor-mutates-argument)
+// NOLINTEND(bugprone-unhandled-self-assignment,bugprone-copy-constructor-mutates-argument,cppcoreguidelines-special-member-functions)
 
 BOOST_AUTO_TEST_CASE(move_test)
 {

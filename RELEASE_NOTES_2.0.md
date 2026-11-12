@@ -672,3 +672,6 @@ replaced it long ago.
   - Printing a default constructed `RsmAdjustableParameterA`,
     `RsmAdjustableParameterB`, `RsmDirectCovarianceA`,
     `RsmIndirectCovarianceB` or `RsmBParameterDesc` crashed python.
+  - `ImageMaskImage::area_any_masked` treated an area ending exactly at the
+    last line or sample as outside the image (masked, or an exception with
+    `OUTSIDE_ERROR`) (triage #28).

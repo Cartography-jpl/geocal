@@ -91,17 +91,18 @@ BOOST_AUTO_TEST_CASE(area_any_masked)
   BOOST_CHECK_THROW(err.area_any_masked(8, 18, 5, 5), Exception);
 }
 
-// Expected failure: area_any_masked treats an area that ends exactly at the
-// edge of the image as outside of the image, because it checks
-// Line + Number_line >= number_line() rather than >.
-BOOST_AUTO_TEST_CASE(area_any_masked_at_last_line_and_sample,
-                     *boost::unit_test::expected_failures(2))
+// An area that ends exactly at the edge of the image is inside the image.
+BOOST_AUTO_TEST_CASE(area_any_masked_at_last_line_and_sample)
 {
   ImageMaskImage err(img, 0, ImageMaskImage::OUTSIDE_ERROR);
   // Rows 8 and 9 and samples 18 and 19 are the last 2 of the image, and are
   // not masked
-  BOOST_CHECK_NO_THROW(err.area_any_masked(8, 0, 2, 2));
-  BOOST_CHECK_NO_THROW(err.area_any_masked(0, 18, 2, 2));
+  BOOST_CHECK(!err.area_any_masked(8, 0, 2, 2));
+  BOOST_CHECK(!err.area_any_masked(0, 18, 2, 2));
+  BOOST_CHECK(!err.area_any_masked(8, 18, 2, 2));
+  // One past the edge is still outside
+  BOOST_CHECK_THROW(err.area_any_masked(8, 18, 3, 2), Exception);
+  BOOST_CHECK_THROW(err.area_any_masked(8, 18, 2, 3), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(unmasked_bounding_box)

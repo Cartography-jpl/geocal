@@ -14,6 +14,11 @@ using namespace GeoCal;
 QuickBirdTimeTable::QuickBirdTimeTable(const std::string& Fname) : fname(Fname)
 {
   std::ifstream in(Fname.c_str());
+  if(!in) {
+    Exception e;
+    e << "Can't open file " << Fname;
+    throw e;
+  }
   in.exceptions(std::ifstream::eofbit | std::ifstream::failbit |
                 std::ifstream::badbit);
   std::string buf = "";

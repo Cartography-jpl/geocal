@@ -35,6 +35,8 @@ BOOST_AUTO_TEST_CASE(round_trip_and_errors)
   std::string fname =
       test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001.IMD";
   QuickBirdTimeTable tt(fname);
+  // A missing file is a GeoCal Exception (it was std::ios_failure)
+  BOOST_CHECK_THROW(QuickBirdTimeTable("nonexistent_file.IMD"), Exception);
   // image coordinate -> time -> image coordinate
   for(double line : {0.0, 1.5, 1000.25, 14612.0, 29223.5}) {
     ImageCoordinate ic(line, 250.5);

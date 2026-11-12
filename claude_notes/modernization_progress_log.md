@@ -1222,6 +1222,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * `OrbitQuaternionList::position_cf` end velocity (#3)
   * `YprOrbitData(QuaternionOrbitData, order)` decomposition for orders other than ZYX (#4)
   * Unix toolkit leapsecond dates (#5; only builds without SPICE)
+  * Missing file `Exception` in `ArgusOrbit` and the QuickBird files (#8)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

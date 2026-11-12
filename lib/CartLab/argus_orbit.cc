@@ -234,6 +234,11 @@ void ArgusOrbit::init(const std::string& Fname)
 {
   fname = Fname;
   std::ifstream is(Fname.c_str());
+  if(!is) {
+    Exception e;
+    e << "Can't open file " << Fname;
+    throw e;
+  }
   is.exceptions(std::ifstream::failbit | std::ifstream::badbit);
   std::string ln;
   std::string ln2;

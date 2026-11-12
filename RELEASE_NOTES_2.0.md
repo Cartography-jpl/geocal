@@ -600,3 +600,6 @@ replaced it long ago.
   - Without SPICE or the SDP toolkit, the built-in leapsecond table used
     dates built from 365 day years (the 2016-12-31 leapsecond was placed
     around 2016-12-26), so times near a leapsecond were off by a second.
+  - `ArgusOrbit`, `QuickBirdTimeTable`, `QuickBirdEphemeris` and
+    `QuickBirdAttitude` raise a GeoCal `Exception` naming the file when it
+    can't be opened (they gave a `std::ios_failure`).

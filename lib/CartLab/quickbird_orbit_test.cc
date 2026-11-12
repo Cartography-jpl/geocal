@@ -28,6 +28,8 @@ BOOST_AUTO_TEST_CASE(ephemeris)
       test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001.EPH";
   QuickBirdEphemeris e(fname);
   BOOST_CHECK_EQUAL(e.file_name(), fname);
+  // A missing file is a GeoCal Exception (it was std::ios_failure)
+  BOOST_CHECK_THROW(QuickBirdEphemeris("nonexistent_file.EPH"), Exception);
 
   // All these expected results come from directly looking at the
   // input file. This is in plain text, so it is easy to read by eye.

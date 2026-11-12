@@ -584,3 +584,9 @@ replaced it long ago.
     put back.
 - `CombineOrbit.orbit_list` is always sorted by `min_time`. It was sorted
   only after the first `orbit_data` call.
+- Bug fixes from the triage of Phase T's unfixed bugs (each has a unit test):
+  - `PosCsephb.pos_vel` with a `TimeWithDerivative` read one row past the
+    end of the data at the last time point, and `AttCsattb.att_q` with a
+    `TimeWithDerivative` and LINEAR interpolation gave the wrong attitude
+    when the quaternion sign flips between two points (the orbit DES
+    classes).

@@ -430,15 +430,11 @@ BOOST_AUTO_TEST_CASE(pos_csephb_derivative_version)
   }
 }
 
-// The version of pos_vel taking a TimeWithDerivative checks i >= pos.rows()
-// rather than pos.rows() - 1 (as the Time version does), so at the last time
-// point it reads one row past the end of the data for LINEAR and
-// NEAREST_NEIGHBOR.
-// Disabled: this is a bug (out of bounds read, so undefined behavior), see
-// PosCsephb::pos_vel(const TimeWithDerivative&). Remove the return when fixed.
+// At the last time point, the TimeWithDerivative version of pos_vel used to
+// read one row past the end of the data (it checked i >= pos.rows() rather
+// than pos.rows() - 1, as the Time version does).
 BOOST_AUTO_TEST_CASE(pos_csephb_derivative_version_last_point)
 {
-  return;
   DesTruth d;
   PosCsephb p(d.korb, 2.0, PosCsephb::LINEAR);
   Time t = p.max_time();
@@ -542,11 +538,9 @@ BOOST_AUTO_TEST_CASE(att_csattb_cf_and_options)
 
 // Derivative version of attitude should handle the sign change in the
 // quaternion the way the value version does (q and -q are the same rotation).
-// Expected failure: bug in AttCsattb::att_q(const TimeWithDerivative&) for
-// LINEAR interpolation, it computes the sign flipped quaternion a1 but then
-// interpolates with the unflipped att(i + 1). 3 samples fail.
-BOOST_AUTO_TEST_CASE(att_csattb_sign_change_derivative,
-                     *boost::unit_test::expected_failures(3))
+// LINEAR interpolation used to compute the sign flipped quaternion and then
+// interpolate with the unflipped one.
+BOOST_AUTO_TEST_CASE(att_csattb_sign_change_derivative)
 {
   blitz::Range ra = blitz::Range::all();
   boost::math::quaternion<double> q1(0.0007963267107332633, 0.0, 0.0,

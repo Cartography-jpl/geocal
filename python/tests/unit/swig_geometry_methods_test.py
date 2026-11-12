@@ -140,11 +140,6 @@ def test_velocity_aberration(cls):
     ang = np.arccos(np.clip(np.dot(u, u0), -1, 1))
     assert ang == pytest.approx(7000.0 / 299792458.0, rel=0.1) or ang < 3e-5
     assert ang > 1e-6
-    if cls is VelocityAberrationExact:
-        # Documented as not implemented; see aberration_calc for the reverse
-        with pytest.raises(RuntimeError, match="Not implemented"):
-            va.velocity_aberration_reverse(sat, gc, vel)
-        return
     # reverse takes the point with aberration back to without
     gc_ab = Ecr(sat.position + lv.look_vector)
     lvr = va.velocity_aberration_reverse(sat, gc_ab, vel)
@@ -160,9 +155,11 @@ def test_velocity_aberration_exact_calc():
     assert f.look_vector == pytest.approx(
         va.velocity_aberration_apply(sat, gc, vel).look_vector, abs=1e-12
     )
-    # The reverse calculation is not implemented
-    with pytest.raises(RuntimeError, match="Not implemented"):
-        va.aberration_calc(sat, gc, vel, False)
+    # The reverse calculation (it used to raise "Not implemented")
+    r = va.aberration_calc(sat, gc, vel, False)
+    assert r.look_vector == pytest.approx(
+        va.velocity_aberration_reverse(sat, gc, vel).look_vector, abs=1e-12
+    )
 
 
 def test_refraction_sdp():
@@ -261,14 +258,10 @@ def test_velocity_aberration_base_methods(cls):
     assert lv.look_vector == pytest.approx(
         va.velocity_aberration_apply(sat, gc, vel).look_vector, abs=1e-9
     )
-    if cls is VelocityAberrationExact:
-        with pytest.raises(RuntimeError, match="Not implemented"):
-            geocal.VelocityAberration.velocity_aberration_reverse(va, sat, gc, vel)
-    else:
-        lvr = geocal.VelocityAberration.velocity_aberration_reverse(va, sat, gc, vel)
-        assert lvr.look_vector == pytest.approx(
-            va.velocity_aberration_reverse(sat, gc, vel).look_vector, abs=1e-9
-        )
+    lvr = geocal.VelocityAberration.velocity_aberration_reverse(va, sat, gc, vel)
+    assert lvr.look_vector == pytest.approx(
+        va.velocity_aberration_reverse(sat, gc, vel).look_vector, abs=1e-9
+    )
 
 
 def test_image_matcher_base_methods():

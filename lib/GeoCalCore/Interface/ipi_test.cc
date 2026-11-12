@@ -458,6 +458,59 @@ BOOST_AUTO_TEST_CASE(derivative_variants)
   BOOST_CHECK(success);
 }
 
+// Derivative with respect to the ground point (this used to be ignored).
+BOOST_AUTO_TEST_CASE(ground_point_derivative)
+{
+  Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt);
+  boost::shared_ptr<CartesianFixed> pt =
+      ground_point(t0 + 1000 * dt, FrameCoordinate(0, 30));
+  boost::array<AutoDerivative<double>, 3> pd;
+  for(int i = 0; i < 3; ++i)
+    pd[static_cast<std::size_t>(i)] =
+        AutoDerivative<double>(pt->position[static_cast<std::size_t>(i)], i, 3);
+  ImageCoordinateWithDerivative icd;
+  bool success;
+  ipi.image_coordinate_with_derivative(*pt, pd, icd, success);
+  BOOST_REQUIRE(success);
+  BOOST_REQUIRE_EQUAL(icd.line.number_variable(), 3);
+  ImageCoordinate ic0;
+  ipi.image_coordinate(*pt, ic0, success);
+  const double eps = 10.0;
+  double maxd = 0;
+  for(std::size_t i = 0; i < 3; ++i) {
+    boost::array<double, 3> p = pt->position;
+    p[i] += eps;
+    ImageCoordinate ic;
+    ipi.image_coordinate(*pt->create(p), ic, success);
+    BOOST_REQUIRE(success);
+    double dl = (ic.line - ic0.line) / eps;
+    double ds = (ic.sample - ic0.sample) / eps;
+    BOOST_CHECK_SMALL(icd.line.gradient()(static_cast<int>(i)) - dl, 2e-3);
+    BOOST_CHECK_SMALL(icd.sample.gradient()(static_cast<int>(i)) - ds, 2e-3);
+    maxd = std::max(maxd, std::max(fabs(dl), fabs(ds)));
+  }
+  // Not testing a function that is accidentally flat
+  BOOST_CHECK(maxd > 1e-3);
+}
+
+// time_with_derivative rejects a solution off the side of the camera by
+// more than max_frame_extend, as time does (it used to accept it).
+BOOST_AUTO_TEST_CASE(time_with_derivative_max_frame_extend)
+{
+  Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt);
+  boost::shared_ptr<CartesianFixed> pt = ground_point(
+      t0 + 1000 * dt, FrameCoordinate(0, -ipi.max_frame_extend() - 500));
+  Time tres;
+  FrameCoordinate fres;
+  bool success;
+  ipi.time(*pt, tres, fres, success);
+  BOOST_CHECK(!success);
+  TimeWithDerivative tresd;
+  FrameCoordinateWithDerivative fresd;
+  ipi.time_with_derivative(*pt, tresd, fresd, success);
+  BOOST_CHECK(!success);
+}
+
 BOOST_AUTO_TEST_CASE(derivative_vs_central_difference)
 {
   // Use a tight time tolerance so the finite difference is clean

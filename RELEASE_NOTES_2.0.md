@@ -635,3 +635,7 @@ replaced it long ago.
     DEM intersection used the huge resolution it passes to get one
     subpixel). `IgcRayCaster` has an optional `intersection_resolution`
     argument.
+  - `Ipi` (and `IpiImageGroundConnection`) image coordinates with
+    derivatives ignored the derivatives of the ground point, and
+    `time_with_derivative` accepted solutions off the side of the camera
+    that `time` rejects.

@@ -43,22 +43,24 @@ reference pixi environment at `../geocal-build/build-pixi`.
 Checked against the tree at `bf16da84`. Counts are `git grep` over `lib/*.h` and `lib/*.cc`.
 
 **Next** (§5 "Before Phase 2"): the triage of Phase T's unfixed bugs is done (2026-11-12); the rifle checks
-(item 2), the manual sanitizer build and the first clang 22 build are done (2026-11-13). Left before Phase 2:
-the CI environments' SPICE/Boost clash on rifle (below). Backport batch 1 is done (2026-11-13, 104 commits
-on `maintain_1.28`, not pushed; built only with gcc 15.2, the gcc 11.2 build is still to do; details in the
-log's "Backports to `maintain_1.28`"). Then Phase 2.
+(item 2), the manual sanitizer build and the first clang 22 build are done (2026-11-13). The CI environments'
+SPICE/Boost clash on rifle (below) is **deferred** (maintainer, 2026-11-13: low priority, to do eventually; it
+doesn't block Phase 2). Backport batch 1 is done (2026-11-13, 105 commits
+on `maintain_1.28`, not pushed; built and tested with gcc 15.2 and gcc 11.2; details in the log's "Backports
+to `maintain_1.28`"). Then Phase 2.
 
 **Rifle checks done 2026-11-13** (results in `modernization_progress_log.md`); the only open item is the CI
-environments' SPICE/Boost clash for `script/ci_local.sh` on rifle (see the log). **On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
+environments' SPICE/Boost clash for `script/ci_local.sh` on rifle (see the log), **deferred**: low priority,
+not before Phase 2, but not to be dropped (maintainer, 2026-11-13). **On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
 open steps are being done on frenchpeas at the same time; don't start them on rifle. Pull `develop_2_0`;
 the paths are in `CLAUDE.md` (Machine-Specific Notes). Record each check's result in
 `modernization_progress_log.md` (and the triage rows in `bug_triage_2026-11.md`'s progress table), fix
 what fails with one commit per fix as the triage did (test, `RELEASE_NOTES_2.0.md` line, backport list
 line), commit as you go, and tell the maintainer what was found. Push only when the maintainer says to.
 
-1. **Phase 1, what is left:** `-Wsign-conversion` is done (2026-11-12, item 3). Smaller, with no date: the
-   memory the first stack trace costs in a debug build, and the stacktrace `configure` check in the minimums,
-   canary and `--without-std-stacktrace` builds (item 6).
+1. **Phase 1, what is left:** *Done 2026-11-13.* `-Wsign-conversion` (2026-11-12, item 3), and item 6's
+   debug build stack trace memory and the stacktrace `configure` check in the minimums, canary and
+   `--without-std-stacktrace` builds (log entry of 2026-11-13). Only rifle and Phase 6 rows are left.
 2. **Rifle checks, with MSP and the JPL data** (frenchpeas has neither). *Done 2026-11-13* (log entries of
    that date), except `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash). The list was:
    * a full C++23 build and all tests, including the MSP code (Phase 0 step 3a);
@@ -261,7 +263,7 @@ rule, python subclasses, old XML files); Blitz is frozen but builds clean. Check
 | **`ax_python_devel.m4` fails with python 3.15** (conda-forge's has no libpython); fixed in the skeleton's `config/m4` | Same unfixed file | Phase 0 step 4a (take this m4 file from the skeleton's current tree, not `277b657`) |
 | **Serialization macro layer**: `GEOCAL_SERIALIZABLE()`, `_SPLIT()`, `_WITH_SPLIT()`, `GEOCAL_BASE_OBJECT_NVP`, `GEOCAL_SPLIT_SAVE_LOAD`; converted by `script/serialize_macros.py --prefix GEOCAL` (E2, D21, D23: convert everything) | 185 files with `friend class boost::serialization::access` (276 lines), `BOOST_SERIALIZATION_BASE_OBJECT_NVP` 147 lines in 103 files, `split_member` 23 in 22, 13 direct `base_object`/`make_nvp` uses in 6 files; the observer macro has `split_member` | Phase 1 item 11 |
 | **Guard script** `check_engine_names.py` with geocal's allow-list (E3, D22) | — | Phase 1 item 11 |
-| **`std::stacktrace`** with a Boost.Stacktrace fallback (macOS), `-lstdc++exp` linked with `-Wl,--exclude-libs,libstdc++exp.a`, `--without-std-stacktrace`; `addr2line` gone; first trace costs memory in debug builds (skeleton: +87 MB) (E7, D25–D27) | Vendored `backtrace.hpp` | Phase 1 item 6 (replaces the `addr2line` plan) |
+| **`std::stacktrace`** with a Boost.Stacktrace fallback (macOS), `-lstdc++exp` linked with `-Wl,--exclude-libs,libstdc++exp.a`, `--without-std-stacktrace`; `addr2line` gone; first trace costs memory (GeoCal: +59 MB debug, +25 MB optimized; skeleton: +87 MB) (E7, D25–D27) | Vendored `backtrace.hpp` | Phase 1 item 6 (replaces the `addr2line` plan) |
 | **The last SWIG names** (E8): shelve module `cxx_shelve`, no `all.py` in the `*_cxx` package, no `skelswig`-style aliases; comments reword history and keep facts about data | `sqlite_shelf.py`; `geocal_swig` | Phase 6 rename |
 | **`python-install` reinstalls modules deleted from the source** (E8 finding): pip reuses setuptools' `python/build`; fix `rm -rf python/build` before a normal install | geocal has `python/build` (no stale file found today) | Phase 0 step 9 (`python-install` row) |
 | **Sqlite shelve deprecated** (maintainer, 2026-11-09): `SQLiteShelf` and `file.db:key` names give a `FutureWarning`; only `.xml`/`.bin` from now on; **start removing `.db` uses now** | Programs `abachd`, `airmspi_dem`, `write_image`, `shelve_dir`, `shelve_show` and the usage text of about 10 others, `python/doc/generate_dem.rst`, and about 270 lines of tests (most of them the T6 program tests) | Phase 0 step 10 (new). Tests: being converted (2026-11-09) |
@@ -1130,11 +1132,10 @@ Details of each item (counts, what each check found, what stays off and why) are
 6. **`Exception` and `Printable`** as the skeleton has them: `std::stacktrace` with a Boost.Stacktrace
    fallback (`--without-std-stacktrace`), `std::source_location`, the format-string constructor,
    nothrow copies, the range checks as function templates, a `std::formatter` for `Printable<T>`, its
-   private constructor. *Done 2026-11-11;* the vendored backtrace is deleted. **Left:**
+   private constructor. *Done 2026-11-11;* the vendored backtrace is deleted. The debug build memory
+   (+59 MB, about 200 ms for the first trace) and the `configure` check in the minimums, canary and
+   `--without-std-stacktrace` builds were done 2026-11-13 (log). **Left:**
    * the stack trace test through a python subclass (Phase 6);
-   * measure the memory the first stack trace costs in a debug build (the skeleton: +87 MB) and record
-     it;
-   * the stacktrace `configure` check in the minimums, canary and a `--without-std-stacktrace` build;
    * rifle: the private `Printable` constructor with the MSP classes.
 7. **clang-format** (§8.5). *Done 2026-11-05.* New and changed C++ is formatted with `make format`.
 8. **Configuration header with only project macros.** *Done 2026-11-11:* the installed

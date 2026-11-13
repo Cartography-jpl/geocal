@@ -1207,7 +1207,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 **Pending:** none from before 2026-11-13. Later batches follow each review pass (plan §5); a bug fixed on
 `develop_2_0` from now on gets a line here in the same commit.
 
-**Done: batch 1, 2026-11-13** (frenchpeas; 104 commits on `maintain_1.28` after `e6577fe0`, nothing pushed;
+**Done: batch 1, 2026-11-13** (frenchpeas; 105 commits on `maintain_1.28` after `e6577fe0`, nothing pushed;
 `git log e6577fe0..maintain_1.28` lists them, each naming its `develop_2_0` commits).
 * How it was checked: a separate 1.28 env and build (`/data2/smythdata/geocal-build-1.28/build-pixi`, env run
   with `env -i` so the develop shell's variables don't leak in). Each port has its test (one exception:
@@ -1215,8 +1215,8 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   the unfixed installed library and failed there; that wasn't possible for header-only fixes, or for the last
   batch, whose test program needs new symbols. At the end: the full 1.28 C++ suite passes, and the python
   tests pass (141 passed, 78 skipped).
-* Built and tested only with the 1.28 env's gcc 15.2 in C++17 mode. **Not built with gcc 11.2**, the system
-  that matters; `std::to_chars` for doubles (#37) needs gcc 11, which has it.
+* Built and tested with the 1.28 env's gcc 15.2 in C++17 mode, and with gcc 11.2 (the system that matters;
+  see the 2026-11-13 entry below): both pass.
 * ABI changes (accepted by the maintainer, 2026-11-13): `WithParameter::add_identity_gradient` is virtual,
   `ThreadPool` has new members, `GdalRasterImage` overrides the write functions, and functions were added.
   Code compiled against 1.28 that uses these classes should be rebuilt.
@@ -1421,4 +1421,37 @@ in "Backports to `maintain_1.28`" above. Notes for the next batch:
   symbol.
 * Found while porting: 1.28's `gtproj2` failed on every run (`IbisColumn.data` doesn't exist there either), and
   its `ThreadPool` gave wrong results with more than one task. Both ported.
-* Still to do for batch 1: a build and test with gcc 11.2 (rifle or the JPL system that uses 1.28).
+* **gcc 11.2 build (2026-11-13):** a throwaway pixi env, `/data2/smythdata/geocal-build-1.28-gcc11/build-pixi`
+  (the 1.28 env's `pixi.toml` with `gcc_linux-64`, `gxx_linux-64` and `gfortran_linux-64` pinned to 11.2;
+  conda-forge's gcc 11.2.0 with the env's newer libstdc++ runtime; delete the directory when done with it).
+  `maintain_1.28` builds with no errors and passes the full C++ suite and the python tests (144 passed, 78
+  skipped). Its 8 warnings: 5 in the generated SWIG wrappers and old code (unused variables, a string
+  constant to `char*`), and `DirChange`'s destructor throwing (`-Wterminate`), a bug the earlier
+  "destructors that could throw" port had missed; ported (`033cc4c7`, from `develop_2_0` `a7252a3a`, with a
+  test), and the gcc 11 build then passes again.
+
+### 2026-11-13: Phase 1 item 6 leftovers, stack trace memory and the `configure` check
+
+* **Memory of the first stack trace.** A small program (linked against the build's `libgeocal.so`) times
+  `GeoCal::Exception("test").stacktrace()` three times and prints `ru_maxrss` before and after. gcc 15.2:
+
+  | Build | First `stacktrace()` | Later calls | `libgeocal.so` |
+  |---|---|---|---|
+  | Debug (`build-debug`, `--enable-debug`, `-Og -g`) | +59 MB `ru_maxrss` (62.6 → 121.4 MB); about 200 ms, 815 ms with a cold file cache | 0.03–0.07 ms, no growth | 403 MB |
+  | Optimized (`build-pixi`) | +25 MB; 120–140 ms | 0.025 ms | 32 MB |
+
+  The cost is libbacktrace reading the library's DWARF once; it is paid only when something asks for a
+  trace, and only once per process. The skeleton measured +87 MB. Nothing to change.
+* **Stacktrace `configure` check**, each build `make all` and `make check`:
+
+  | Build | `configure` | `STACKTRACE_LIBS` | `make check` | `__glibcxx_backtrace` exported |
+  |---|---|---|---|---|
+  | `build-gcc14` (minimums) | `std::stacktrace` | `-lstdc++exp -Wl,--exclude-libs,libstdc++exp.a` | 213 pass | 0 |
+  | `build-newest` (canary, gcc 16.2) | `std::stacktrace` | same | 213 pass | 0 |
+  | `build-nostdtrace` (`--without-std-stacktrace`, gcc 15.2) | Boost.Stacktrace | empty | 213 pass | 0 |
+
+  `build-nostdtrace` is new (`/data2/smythdata/geocal-build/build-nostdtrace`, the develop env); it can be
+  deleted. Phase 1 item 6 has only the python subclass test (Phase 6) and the rifle private `Printable`
+  check left.
+* The rifle CI environment issue (`script/ci_local.sh`'s SPICE/Boost clash) is deferred: the maintainer
+  (2026-11-13) says it is low priority, to do eventually, and it doesn't block Phase 2.

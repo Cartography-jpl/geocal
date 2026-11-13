@@ -87,10 +87,10 @@ VicarArgument::arg(const std::string& Keyword)
   if(tp != "STRING")
     throw Exception("Type '" + tp + "' is not STRING");
   std::vector<char> buf(maxlen + 1);
-  int status = zvpw(const_cast<char*>(Keyword.c_str()), &buf[0], &count);
+  int status = zvpw(const_cast<char*>(Keyword.c_str()), buf.data(), &count);
   if(status != 1)
     throw Exception("Call to zvp failed");
-  return std::string(&buf[0]);
+  return std::string(buf.data());
 }
 
 template<> inline double VicarArgument::arg(const std::string& Keyword)
@@ -126,7 +126,7 @@ VicarArgument::arg(const std::string& Keyword)
   if(tp != "INT")
     throw Exception("Type '" + tp + "' is not INT");
   std::vector<int> res(count);
-  int status = zvpw(const_cast<char*>(Keyword.c_str()), &res[0], &count);
+  int status = zvpw(const_cast<char*>(Keyword.c_str()), res.data(), &count);
   if(status != 1)
     throw Exception("Call to zvp failed");
   return res;
@@ -145,7 +145,7 @@ VicarArgument::arg(const std::string& Keyword)
     throw Exception("Type '" + tp + "' is not REAL");
   std::vector<double> res(count);
   int def;
-  int status = zvparmdw(const_cast<char*>(Keyword.c_str()), &res[0], &count, 
+  int status = zvparmdw(const_cast<char*>(Keyword.c_str()), res.data(), &count, 
 		       &def, 0, 0);
   if(status != 1)
     throw Exception("Call to zvparmd failed");
@@ -165,7 +165,7 @@ VicarArgument::arg(const std::string& Keyword)
     throw Exception("Type '" + tp + "' is not STRING");
   std::vector<char> buf((maxlen + 1) * count);
   int def;
-  int status = zvparmw(const_cast<char*>(Keyword.c_str()), &buf[0], &count, 
+  int status = zvparmw(const_cast<char*>(Keyword.c_str()), buf.data(), &count, 
 		       &def, 0, maxlen + 1);
   if(status != 1)
     throw Exception("Call to zvparm failed");

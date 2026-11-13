@@ -1,3 +1,4 @@
+#pragma once
 #include <iostream>
 #include "swig_type_mapper_base.h"
 #include <boost/serialization/shared_ptr_helper.hpp>

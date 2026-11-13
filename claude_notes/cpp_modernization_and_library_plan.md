@@ -42,8 +42,16 @@ reference pixi environment at `../geocal-build/build-pixi`.
 
 Checked against the tree at `bf16da84`. Counts are `git grep` over `lib/*.h` and `lib/*.cc`.
 
-**Next, in order** (§5 "Before Phase 2"): the rifle checks; the triage of Phase T's
-unfixed bugs; the manual sanitizer and clang builds; backport batch 1 (no deadline); then Phase 2.
+**Next** (§5 "Before Phase 2"): the triage of Phase T's unfixed bugs is done (2026-11-12). Left before
+Phase 2: the rifle checks (item 2) on rifle, and on frenchpeas meanwhile the manual sanitizer and clang
+builds, then backport batch 1 (no deadline). Then Phase 2.
+
+**On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
+open steps are being done on frenchpeas at the same time; don't start them on rifle. Pull `develop_2_0`;
+the paths are in `CLAUDE.md` (Machine-Specific Notes). Record each check's result in
+`modernization_progress_log.md` (and the triage rows in `bug_triage_2026-11.md`'s progress table), fix
+what fails with one commit per fix as the triage did (test, `RELEASE_NOTES_2.0.md` line, backport list
+line), commit as you go, and tell the maintainer what was found. Push only when the maintainer says to.
 
 1. **Phase 1, what is left:** `-Wsign-conversion` is done (2026-11-12, item 3). Smaller, with no date: the
    memory the first stack trace costs in a debug build, and the stacktrace `configure` check in the minimums,
@@ -56,10 +64,17 @@ unfixed bugs; the manual sanitizer and clang builds; backport batch 1 (no deadli
    * "Blitz thread safe: yes" in the configure summary with the afids Blitz build (Phase 0 step 9);
    * the first rifle run of `script/ci_local.sh` (Phase 0 step 4);
    * `airmspi_dem`, `abachd` and the `pair_ortho*.pdf` procs after the `.db` removal (Phase 0 step 10).
-3. **Phase T's unfixed bugs: triage before Phase 2** (maintainer, 2026-11-12). `test_expansion_plan.md` (§8)
-   handed them to Phase 0 step 9, but step 9 only fixed the skeleton's bugs (this plan's old header said
-   about 60 were recorded). Still in the tests: 19 `expected_failures` lines in 16 C++ test files, 23 `xfail`
-   lines in 15 python test files.
+   * From the bug triage (`bug_triage_2026-11.md`, end of the file): #47 (writing compressed VICAR through
+     `VicarRasterImage` failed with RTL status -82 on frenchpeas; check, then fix or accept); the pynitf and
+     MSP xfails of §10 there (`geocal_nitf_snip_test.py`, `geocal_nitf_rsm_test.py`: check, then fix in
+     pynitf or report to MSP); `tie_point_collect_picmtch_test.py` (2 tests that need rifle data; they use
+     `warp_image`, fixed by #43, and `picmtch5`, changed by #34); RSM and GLAS/GFM NITF files written
+     through `VicarFile` (need the installed `boost_nitf_rsm`; the C++ test only covers the XML case, #44);
+     the `picmtch5` bintests through `make installcheck` (a frenchpeas-only failure, see `CLAUDE.md`).
+3. **Phase T's unfixed bugs: triage done** (2026-11-12). `bug_triage_2026-11.md` has the table, the
+   maintainer's decisions and a progress table: every "fix now" row is fixed (one commit each, with tests,
+   release notes and backport lines). Left: the rifle rows (item 2) and the Phase 6 rows (#59, 60, 65–67,
+   69–77), which keep their expected failures and xfails as reminders.
 4. **The sanitizer and clang builds stay manual** (maintainer, 2026-11-12), run at the end of each phase and
    before a review pass. No clang 22 build of geocal is recorded yet.
 5. **Backports to `maintain_1.28`: all bug fixes, no deadline** (maintainer, 2026-11-12). The branch was cut
@@ -1139,7 +1154,8 @@ its natural place.
    * Then the fixes, one commit each, the expected failure becoming a normal test, a line in
      `RELEASE_NOTES_2.0.md`, and a line in the log's backport list.
    * At the end no `expected_failures` or strict `xfail` is left without a phase or a reason next to it.
-   * *Table written 2026-11-12:* `bug_triage_2026-11.md` (81 rows), waiting for the maintainer's decisions.
+   * *Table written 2026-11-12:* `bug_triage_2026-11.md` (81 rows). *Fixes done 2026-11-12:* every "fix
+     now" row; its progress table lists the commits and what is left (rifle and Phase 6 rows).
 3. **The manual builds:** the sanitizer build and the first clang 22 build of geocal (Phase 0 step 4).
 4. **Backport batch 1 to `maintain_1.28`.** Why here: every bug fix known so far exists by now (Phase 0 step
    9, Phase T, Phase 1, the triage), and `develop_2_0`'s library code is as close to 1.28's as it will be

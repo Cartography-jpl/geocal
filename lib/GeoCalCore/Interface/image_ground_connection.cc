@@ -200,12 +200,12 @@ void ImageGroundConnection::compare_igc
 			    * j);
       True_line(i,j) = ln;
       True_sample(i,j) = smp;
+      Distance_true_vs_calc(i,j) = std::numeric_limits<double>::quiet_NaN();
       try {
 	ImageCoordinate iccalc;
 	bool success;
 	auto gp_true = Igc_true.ground_coordinate_approx_height(ImageCoordinate(ln,smp), Height);
 	image_coordinate_with_status(*gp_true, iccalc, success);
-	Distance_true_vs_calc(i,j) = std::numeric_limits<double>::quiet_NaN();
 	if(success) {
 	  Calc_line(i,j) = iccalc.line;
 	  Calc_sample(i, j) = iccalc.sample;

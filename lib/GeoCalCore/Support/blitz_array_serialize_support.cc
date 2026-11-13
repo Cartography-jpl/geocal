@@ -5,17 +5,36 @@
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 #include <boost/serialization/array.hpp>
 
+namespace {
+// The data to write, in row-major order. Column-major, reversed and
+// strided arrays used to be written in memory order (or refused, if not
+// contiguous), which read back scrambled. We copy those to a row-major
+// array with the same bounds.
+template<class T, int N>
+blitz::Array<T, N> row_major(const blitz::Array<T, N>& A)
+{
+  bool ok = A.isStorageContiguous();
+  for(int i = 0; i < N; ++i)
+    if(A.ordering(i) != N - 1 - i || !A.isRankStoredAscending(i))
+      ok = false;
+  if(ok)
+    return A;
+  blitz::Array<T, N> res(A.lbound(), A.extent());
+  res = A;
+  return res;
+}
+}
+
 template<class Archive, class T>
 void boost::serialization::save(Archive& ar, const blitz::Array<T, 1>& A, 
 			      const unsigned UNUSED(version)) 
 {
   using boost::serialization::make_array;
-  if(A.size() > 0 && !A.isStorageContiguous())
-    throw GeoCal::Exception("We can only save contiguous matrix data");
+  blitz::Array<T, 1> Ac = row_major(A);
   int size = A.rows();
   ar << GEOCAL_NVP(size);
   if(A.size() > 0)
-    ar << GEOCAL_NVP2("data", make_array(A.data(), A.size()));
+    ar << GEOCAL_NVP2("data", make_array(Ac.data(), Ac.size()));
 }
 
 template<typename Archive, class T>
@@ -25,7 +44,8 @@ void boost::serialization::load(Archive& ar, blitz::Array<T, 1>& A,
   using boost::serialization::make_array;
   int size;
   ar >> GEOCAL_NVP(size);
-  A.resize(size);
+  // A new row-major array (a column-major target was scrambled)
+  A.reference(blitz::Array<T, 1>(size));
   if(A.size() > 0)
     ar >> GEOCAL_NVP2("data", make_array(A.data(), A.size()));
 }
@@ -35,13 +55,12 @@ void boost::serialization::save(Archive& ar, const blitz::Array<T, 2>& A,
 			      const unsigned UNUSED(version)) 
 {
   using boost::serialization::make_array;
-  if(A.size() > 0 && !A.isStorageContiguous())
-    throw GeoCal::Exception("We can only save contiguous matrix data");
+  blitz::Array<T, 2> Ac = row_major(A);
   int rows = A.rows();
   int cols = A.cols();
   ar << GEOCAL_NVP(rows) << GEOCAL_NVP(cols);
   if(A.size() > 0)
-    ar << GEOCAL_NVP2("data", make_array(A.data(), A.size()));
+    ar << GEOCAL_NVP2("data", make_array(Ac.data(), Ac.size()));
 }
 
 template<typename Archive, class T>
@@ -51,7 +70,8 @@ void boost::serialization::load(Archive& ar, blitz::Array<T, 2>& A,
   using boost::serialization::make_array;
   int rows, cols;
   ar >> GEOCAL_NVP(rows) >> GEOCAL_NVP(cols);
-  A.resize(rows, cols);
+  // A new row-major array (a column-major target was scrambled)
+  A.reference(blitz::Array<T, 2>(rows, cols));
   if(A.size() > 0)
     ar >> GEOCAL_NVP2("data", make_array(A.data(), A.size()));
 }
@@ -61,14 +81,13 @@ void boost::serialization::save(Archive& ar, const blitz::Array<T, 3>& A,
 			      const unsigned UNUSED(version)) 
 {
   using boost::serialization::make_array;
-  if(A.size() > 0 && !A.isStorageContiguous())
-    throw GeoCal::Exception("We can only save contiguous matrix data");
+  blitz::Array<T, 3> Ac = row_major(A);
   int rows = A.rows();
   int cols = A.cols();
   int depth = A.depth();
   ar << GEOCAL_NVP(rows) << GEOCAL_NVP(cols) << GEOCAL_NVP(depth);
   if(A.size() > 0)
-    ar << GEOCAL_NVP2("data", make_array(A.data(), A.size()));
+    ar << GEOCAL_NVP2("data", make_array(Ac.data(), Ac.size()));
 }
 
 template<typename Archive, class T>
@@ -78,7 +97,8 @@ void boost::serialization::load(Archive& ar, blitz::Array<T, 3>& A,
   using boost::serialization::make_array;
   int rows, cols, depth;
   ar >> GEOCAL_NVP(rows) >> GEOCAL_NVP(cols) >> GEOCAL_NVP(depth);
-  A.resize(rows, cols, depth);
+  // A new row-major array (a column-major target was scrambled)
+  A.reference(blitz::Array<T, 3>(rows, cols, depth));
   if(A.size() > 0)
     ar >> GEOCAL_NVP2("data", make_array(A.data(), A.size()));
 }
@@ -88,8 +108,7 @@ void boost::serialization::save(Archive& ar, const blitz::Array<T, 4>& A,
 			      const unsigned UNUSED(version)) 
 {
   using boost::serialization::make_array;
-  if(A.size() > 0 && !A.isStorageContiguous())
-    throw GeoCal::Exception("We can only save contiguous matrix data");
+  blitz::Array<T, 4> Ac = row_major(A);
   int shp0 = A.shape()(0);
   int shp1 = A.shape()(1);
   int shp2 = A.shape()(2);
@@ -97,7 +116,7 @@ void boost::serialization::save(Archive& ar, const blitz::Array<T, 4>& A,
   ar << GEOCAL_NVP(shp0) << GEOCAL_NVP(shp1) << GEOCAL_NVP(shp2)
      << GEOCAL_NVP(shp3);
   if(A.size() > 0)
-    ar << GEOCAL_NVP2("data", make_array(A.data(), A.size()));
+    ar << GEOCAL_NVP2("data", make_array(Ac.data(), Ac.size()));
 }
 
 template<typename Archive, class T>
@@ -110,7 +129,8 @@ void boost::serialization::load(Archive& ar, blitz::Array<T, 4>& A,
      >> GEOCAL_NVP2("shp1", shp(1)) 
      >> GEOCAL_NVP2("shp2", shp(2)) 
      >> GEOCAL_NVP2("shp3", shp(3));
-  A.resize(shp);
+  // A new row-major array (a column-major target was scrambled)
+  A.reference(blitz::Array<T, 4>(shp));
   if(A.size() > 0)
     ar >> GEOCAL_NVP2("data", make_array(A.data(), A.size()));
 }
@@ -120,8 +140,7 @@ void boost::serialization::save(Archive& ar, const blitz::Array<T, 5>& A,
 			      const unsigned UNUSED(version)) 
 {
   using boost::serialization::make_array;
-  if(A.size() > 0 && !A.isStorageContiguous())
-    throw GeoCal::Exception("We can only save contiguous matrix data");
+  blitz::Array<T, 5> Ac = row_major(A);
   int shp0 = A.shape()(0);
   int shp1 = A.shape()(1);
   int shp2 = A.shape()(2);
@@ -130,7 +149,7 @@ void boost::serialization::save(Archive& ar, const blitz::Array<T, 5>& A,
   ar << GEOCAL_NVP(shp0) << GEOCAL_NVP(shp1) << GEOCAL_NVP(shp2)
      << GEOCAL_NVP(shp3) << GEOCAL_NVP(shp4);
   if(A.size() > 0)
-    ar << GEOCAL_NVP2("data", make_array(A.data(), A.size()));
+    ar << GEOCAL_NVP2("data", make_array(Ac.data(), Ac.size()));
 }
 
 template<typename Archive, class T>
@@ -144,7 +163,8 @@ void boost::serialization::load(Archive& ar, blitz::Array<T, 5>& A,
      >> GEOCAL_NVP2("shp2", shp(2)) 
      >> GEOCAL_NVP2("shp3", shp(3))
      >> GEOCAL_NVP2("shp4", shp(4));
-  A.resize(shp);
+  // A new row-major array (a column-major target was scrambled)
+  A.reference(blitz::Array<T, 5>(shp));
   if(A.size() > 0)
     ar >> GEOCAL_NVP2("data", make_array(A.data(), A.size()));
 }

@@ -375,7 +375,7 @@ private:
 				    int Tile_number_sample)
   {
     boost::shared_ptr<Gdal<T> > t(new Gdal<T>(Data_set, Band_id, Number_tile, 
-					      Tile_number_sample, 
+					      Tile_number_line, 
 					      Tile_number_sample));
     RasterImageTiledFile::initialize(t);
     gdal_data_base_ = t;
@@ -392,7 +392,7 @@ private:
 				    int Tile_number_sample)
   {
     boost::shared_ptr<Gdal<T> > t(new Gdal<T>(Data_set, Rb, Number_tile, 
-					      Tile_number_sample, 
+					      Tile_number_line, 
 					      Tile_number_sample));
     RasterImageTiledFile::initialize(t);
     gdal_data_base_ = t;

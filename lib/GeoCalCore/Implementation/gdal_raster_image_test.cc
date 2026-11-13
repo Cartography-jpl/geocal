@@ -161,4 +161,18 @@ BOOST_AUTO_TEST_CASE(handle_point_read)
   BOOST_CHECK(f.map_info().is_point());
 }
 
+BOOST_AUTO_TEST_CASE(tile_size)
+{
+  // The requested tile line size was ignored (the sample size was passed
+  // for both). Backport of the develop_2_0 fix.
+  std::string fname = test_data_dir() + "cib_sample.img";
+  GdalRasterImage img(fname, 1, 4, false, 7, 9);
+  BOOST_CHECK_EQUAL(img.number_tile_line(), 7);
+  BOOST_CHECK_EQUAL(img.number_tile_sample(), 9);
+  GdalRasterImage img2("test_out/gdal_tile_size.tif", "GTiff", 20, 30, 1,
+		       GDT_Byte, "", 4, 5, 6);
+  BOOST_CHECK_EQUAL(img2.number_tile_line(), 5);
+  BOOST_CHECK_EQUAL(img2.number_tile_sample(), 6);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

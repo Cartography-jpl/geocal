@@ -76,7 +76,7 @@ void TleOrbit::fill_in_elems() const
 #ifdef HAVE_SPICE
     SpiceHelper::spice_setup();
     double epoch;
-    getelm_c(1957, lineln, (void*) &(*line.begin()), &epoch, elems);
+    getelm_c(1957, lineln, (void*) line.data(), &epoch, elems);
     SpiceHelper::spice_error_check();
     epoch_ = Time::time_et(epoch);
 #else

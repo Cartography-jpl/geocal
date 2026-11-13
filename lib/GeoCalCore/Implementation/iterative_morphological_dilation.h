@@ -24,8 +24,11 @@ public:
 #else
   typedef boost::random::mt19937 RandType;
 #endif
-  enum FrontierFillOrder {C_ORDER=0, RANDOM_ORDER=1, MOST_NEIGHBORS_FIRST=2};
-  enum PredictionType { FLAT_WEIGHTED_AVERAGE=0,
+  // Fixed underlying types, so a bad value (e.g. an integer from python)
+  // can be stored and rejected by the constructor rather than being
+  // undefined behavior.
+  enum FrontierFillOrder : int {C_ORDER=0, RANDOM_ORDER=1, MOST_NEIGHBORS_FIRST=2};
+  enum PredictionType : int { FLAT_WEIGHTED_AVERAGE=0,
 			GAUSSIAN_WEIGHTED_AVERAGE=1,
 			NEIGBORHOOD_MEDIAN=2 };
   struct FrontierPixel {

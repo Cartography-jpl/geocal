@@ -69,7 +69,10 @@ public:
 /// Type of RPC.
 //-----------------------------------------------------------------------
 
-  enum RpcType {RPC_A, RPC_B};
+  // Fixed underlying type, so a bad value (e.g. from a corrupt file) can
+  // be stored and caught by check_valid() rather than being undefined
+  // behavior.
+  enum RpcType : int {RPC_A, RPC_B};
 
 //-----------------------------------------------------------------------
 /// Error- Bias. The one sigma (68%) time-varying error estimate 

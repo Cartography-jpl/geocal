@@ -284,8 +284,8 @@ void GeoCal::copy(const RasterImage& Img_in, RasterImage& Img_out, bool Diagnost
 	Img_out.write(istart, jstart,
 		      Img_in.read_double(istart, jstart, nl, ns));
       else {
-	Img_in.read_ptr(istart, jstart, nl, ns, &(*buf.begin()));
-	Img_out.write_ptr(istart, jstart, nl, ns, &(*buf.begin()));
+	Img_in.read_ptr(istart, jstart, nl, ns, buf.data());
+	Img_out.write_ptr(istart, jstart, nl, ns, buf.data());
       }
     }
 }

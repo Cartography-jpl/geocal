@@ -59,8 +59,10 @@ public:
 
   std::string find(int x, int y) const
   {
-    boost::scoped_ptr<iterator> 
-      i(rtree.FindOverlapping(bounds(x, y, x + 1, y + 1)));
+    // libsdbx's iterator keeps a reference to the box, so it has to
+    // outlive the iterator (a temporary here was a use after scope).
+    box b = bounds(x, y, x + 1, y + 1);
+    boost::scoped_ptr<iterator> i(rtree.FindOverlapping(b));
     return ((i && !i->end()) ? filename[i->current().value] : "");
   }
 
@@ -73,8 +75,9 @@ public:
   std::vector<std::string> find_region(int x, int y, int num_x_pixel,
 				       int num_y_pixel) const
   {
-    boost::scoped_ptr<iterator> 
-      i(rtree.FindOverlapping(bounds(x, y, x + num_x_pixel, y + num_y_pixel)));
+    // The box has to outlive the iterator, see find().
+    box b = bounds(x, y, x + num_x_pixel, y + num_y_pixel);
+    boost::scoped_ptr<iterator> i(rtree.FindOverlapping(b));
     std::vector<std::string> res;
     if(i && ! i->end())
       do

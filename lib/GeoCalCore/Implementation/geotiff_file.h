@@ -46,7 +46,9 @@ public:
   // Note that all of these hard coded values are actually registered in
   // the GeoTIFF standard. This should mean that they are fairly stable
   // and unlikely to change.
-  typedef enum {
+  // Fixed underlying type, so any key number (e.g. one this list doesn't
+  // have) is a valid value.
+  typedef enum : int {
     GTModelTypeGeoKey = 1024,
     GTRasterTypeGeoKey = 1025,
     GTCitationGeoKey = 1026,

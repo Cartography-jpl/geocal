@@ -52,4 +52,16 @@ BOOST_AUTO_TEST_CASE(failure)
 		    Exception);
 }
 
+BOOST_AUTO_TEST_CASE(process_not_reading_input)
+{
+  // A process that exits without reading its input. With SIGPIPE at its
+  // default action this used to kill the whole program; now the exit
+  // status is reported as usual (backport of the develop_2_0 fix).
+  void (*old)(int) = std::signal(SIGPIPE, SIG_DFL);
+  std::string in(1000000, 'x'), out;
+  BOOST_CHECK_THROW(boost_pcall_run("false", &in, &out), Exception);
+  BOOST_CHECK_NO_THROW(boost_pcall_run("true", &in, &out));
+  std::signal(SIGPIPE, old);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

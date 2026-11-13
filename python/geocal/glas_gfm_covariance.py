@@ -105,7 +105,7 @@ class GlasGfmNitfCovWrapper:
         self.size_field = size_field
 
     def __getitem__(self, key):
-        sz = getattr(self.cscsdb, self.size_field)[key]
+        sz = getattr(self.cscsdb, self.size_field)[key[:2]]
         res = np.empty((sz, sz))
         k = 0
         for i in range(sz):
@@ -116,7 +116,7 @@ class GlasGfmNitfCovWrapper:
         return res
 
     def __setitem__(self, key, val):
-        sz = getattr(self.cscsdb, self.size_field)[key]
+        sz = getattr(self.cscsdb, self.size_field)[key[:2]]
         if val.shape[0] != sz or val.shape[1] != sz:
             raise RuntimeError(f"Matrix needs to be {sz} x {sz}")
         k = 0
@@ -553,12 +553,13 @@ class GlasGfmGroup(object):
                 cscsdb.errcov_c2_array[i, j] = self.errcov_c2
             else:
                 if (
-                    self.errcov_c2.shape != 3
+                    len(self.errcov_c2.shape) != 3
                     or self.errcov_c2.shape[0] != self.num_post
                 ):
                     raise RuntimeError("errcov_c2 must have first dim of num_post")
+                cscsdb.common_posts_cov[i, j] = 0
                 for k in range(self.num_post):
-                    cscsdb.errcov_c2_array[i, j, k] = self.errcov_c2[k, :, :]
+                    cscsdb.errcov_c2_1_array[i, j, k] = self.errcov_c2[k, :, :]
 
     def __str__(self):
         res = f"Date of last De-Correlation event: {str(self.corr_ref_t)}\n"

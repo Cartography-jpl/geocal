@@ -97,7 +97,13 @@ RasterAveraged::RasterAveraged(const boost::shared_ptr<RasterImage>& Data,
 						       Number_line_per_pixel)));
   if(Data->has_rpc()) {
     rpc_.reset(new Rpc(Data->rpc()));
+    // Pixel k is centered on the high resolution pixel
+    // (k + 0.5) * Number_x_per_pixel - 0.5, the same as the MapInfo. (This
+    // used to scale only the line and sample scale, not the offsets.)
+    rpc_->line_offset = (rpc_->line_offset + 0.5) / Number_line_per_pixel - 0.5;
     rpc_->line_scale /= Number_line_per_pixel;
+    rpc_->sample_offset =
+      (rpc_->sample_offset + 0.5) / Number_sample_per_pixel - 0.5;
     rpc_->sample_scale /= Number_sample_per_pixel;
   }
   // Just leave RSM off, we don't have a way to reduce size

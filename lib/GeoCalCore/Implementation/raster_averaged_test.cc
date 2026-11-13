@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "raster_averaged.h"
+#include "vicar_lite_file.h"
+#include "geodetic.h"
 #include "memory_raster_image.h"
 #include "orbit_data_image_ground_connection.h"
 #include "simple_dem.h"
@@ -222,6 +224,23 @@ BOOST_AUTO_TEST_CASE(averaged_igc_jacobian)
     BOOST_CHECK_SMALL(jac(0, i) - (icp.line - icm.line) / 2, 1e-5);
     BOOST_CHECK_SMALL(jac(1, i) - (icp.sample - icm.sample) / 2, 1e-5);
   }
+}
+
+// The RPC offsets are scaled too (it used to scale only the line and sample
+// scale), so the RPC gives the averaged image coordinate, pixel k
+// centered on the high resolution (k + 0.5) * n - 0.5.
+BOOST_AUTO_TEST_CASE(rpc_averaged_coordinate)
+{
+  boost::shared_ptr<RasterImage> img
+    (new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
+  RasterAveraged ra(img, 2, 3);
+  const Rpc& r = img->rpc();
+  Geodetic g(r.latitude_offset + 0.3 * r.latitude_scale,
+             r.longitude_offset - 0.2 * r.longitude_scale, r.height_offset);
+  ImageCoordinate ic = r.image_coordinate(g);
+  ImageCoordinate ica = ra.rpc().image_coordinate(g);
+  BOOST_CHECK_SMALL(ica.line - ((ic.line + 0.5) / 2 - 0.5), 1e-3);
+  BOOST_CHECK_SMALL(ica.sample - ((ic.sample + 0.5) / 3 - 0.5), 1e-3);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

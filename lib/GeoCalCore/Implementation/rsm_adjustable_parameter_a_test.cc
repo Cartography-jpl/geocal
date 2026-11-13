@@ -130,4 +130,16 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_MATRIX_CLOSE(adj->parameter(),
 			   radj->parameter());
 }
+// activate_ground_correction includes "Ground X proportional to X index"
+// (full parameter 27; it used to be skipped).
+BOOST_AUTO_TEST_CASE(ground_correction_parameters)
+{
+  Rsm r(rp_from_rpc, cconv);
+  RsmAdjustableParameterA adj(*igc, *r.rsm_id(), "Tri_1", false, false, true);
+  BOOST_CHECK_EQUAL(adj.parameter_name().size(), 12u);
+  BOOST_CHECK_EQUAL(adj.parameter_name()[3], "Ground X proportional to X index");
+  RsmAdjustableParameterA adj2(*igc, *r.rsm_id(), "Tri_1", true, true, true);
+  BOOST_CHECK_EQUAL(adj2.parameter().rows(), 20 + 7 + 9);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

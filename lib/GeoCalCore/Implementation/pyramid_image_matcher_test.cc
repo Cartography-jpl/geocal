@@ -143,7 +143,7 @@ BOOST_AUTO_TEST_CASE(no_match)
   BOOST_CHECK(std::isnan(res.line) && std::isnan(lsig));
   // Each of the underlying matchers does the same, even when the result
   // variable starts out with a value (e.g., it is also the guess)
-  for(boost::shared_ptr<ImageMatcher> im :
+  for(const boost::shared_ptr<ImageMatcher>& im :
       {boost::shared_ptr<ImageMatcher>(new CcorrLsmMatcher),
        boost::shared_ptr<ImageMatcher>(new CcorrMatcher),
        boost::shared_ptr<ImageMatcher>(new LsmMatcher)}) {

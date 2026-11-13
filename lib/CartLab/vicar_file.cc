@@ -649,7 +649,7 @@ void VicarFile::label_set(const std::string& F,
 		   const_cast<char*>(F.c_str()), 
 		   &Val,
 		   const_cast<char*>("PROPERTY"), Property.c_str(),
-		   const_cast<char*>("FORMAT"), const_cast<char*>("REAL"), 
+		   const_cast<char*>("FORMAT"), const_cast<char*>("DOUB"), 
 		   NULL);
     if(status != 1)
       throw VicarException(status,"Call to zladd failed");

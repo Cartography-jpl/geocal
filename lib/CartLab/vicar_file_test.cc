@@ -237,6 +237,21 @@ BOOST_AUTO_TEST_CASE(serialization_vicar_file)
   BOOST_CHECK_EQUAL(fr->file_name(), fname);
 }
 
+BOOST_AUTO_TEST_CASE(label_set_double_property)
+{
+  // A double label stored in a property used to be stored with the format
+  // "REAL", giving a garbage value (backport of the develop_2_0 fix).
+  if(!VicarFile::vicar_available())
+    return;
+  std::string f = "test_out/vicar_labels_pdoub.img";
+  {
+    VicarFile out(f, 4, 5, "HALF");
+    out.label_set("PDOUB", 3.125, "MYPROP");
+  }
+  VicarFile in(f);
+  BOOST_CHECK_CLOSE(in.label<float>("PDOUB", "MYPROP"), 3.125f, 1e-6);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 

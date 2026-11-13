@@ -775,3 +775,6 @@ replaced it long ago.
   - `OgrCoordinate(Ogr, GroundCoordinate)` returns after the Cartesian fixed
     transform instead of redoing the conversion through latitude and
     longitude (same result, covered by the existing tests) (triage #53).
+  - Printing an `ArrayAd<double, 4>` prints the Jacobian one variable at a
+    time (Blitz can't print the 5D Jacobian; it printed "5D Array is not
+    supported" to stderr) (triage #54).

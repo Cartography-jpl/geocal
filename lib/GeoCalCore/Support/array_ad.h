@@ -154,8 +154,18 @@ public:
   {
     Os << "ArrayAd\n"
        << "  Value: " << value() << "\n"
-       << "  Jacobian:\n"
-       << jacobian() << "\n";
+       << "  Jacobian:\n";
+    if constexpr(D + 1 <= 4)
+      Os << jacobian() << "\n";
+    else if constexpr(D == 4) {
+      // Blitz only prints up to 4 dimensions, so print the Jacobian one
+      // variable at a time.
+      blitz::Range a = blitz::Range::all();
+      for(int i = 0; i < jacobian().extent(D); ++i)
+        Os << "  Variable " << i << ":\n" << jacobian()(a, a, a, a, i) << "\n";
+    } else
+      Os << "  (shape " << jacobian().shape() << ", too many dimensions to "
+         << "print)\n";
   }
 
   void resize_number_variable(int nvar)

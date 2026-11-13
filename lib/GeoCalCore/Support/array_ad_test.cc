@@ -198,6 +198,18 @@ BOOST_AUTO_TEST_CASE(resize_and_copy)
   os << g;
   BOOST_CHECK(os.str().contains("ArrayAd"));
   BOOST_CHECK(os.str().contains("Jacobian"));
+  // A 4D ArrayAd has a 5D Jacobian, which Blitz can't print. It is printed
+  // one variable at a time (it used to print "5D Array is not supported"
+  // to stderr).
+  ArrayAd<double, 4> g4(1, 2, 1, 2, 2);
+  g4.value() = 1;
+  g4.jacobian() = 0;
+  g4.jacobian()(0, 1, 0, 1, 1) = 3.5;
+  std::ostringstream os4;
+  os4 << g4;
+  BOOST_CHECK(os4.str().contains("Variable 0"));
+  BOOST_CHECK(os4.str().contains("Variable 1"));
+  BOOST_CHECK(os4.str().contains("3.5"));
 }
 
 BOOST_AUTO_TEST_CASE(element_access)

@@ -7291,7 +7291,7 @@ SWIGINTERN PyObject *_wrap_QuadraticGeometricModel__v_transformation(PyObject *s
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[1], stride[1];
     for(int i = 0; i < 1; ++i) {
@@ -7366,7 +7366,7 @@ SWIGINTERN PyObject *_wrap_QuadraticGeometricModel__v_inverse_transformation(PyO
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[1], stride[1];
     for(int i = 0; i < 1; ++i) {
@@ -8002,7 +8002,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"GeoCal::QuadraticGeometricModel::enough_tie_point_to_fit\n"
 		"True if we 1) have tie_points() and 2) number of tie points >=\n"
-		"min_number_tie_point_to_fit().  \n"
+		"min_number_tie_point_to_fit() and 3) number of tie points >= min_tp_for_fit (the\n"
+		"fewest we can fit).  \n"
 		"\n"
 		""},
 	 { "delete_QuadraticGeometricModel", _wrap_delete_QuadraticGeometricModel, METH_O, "\n"
@@ -8117,7 +8118,8 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::QuadraticGeometricModel::enough_tie_point_to_fit\n"
 		"True if we 1) have tie_points() and 2) number of tie points >=\n"
-		"min_number_tie_point_to_fit().  \n"
+		"min_number_tie_point_to_fit() and 3) number of tie points >= min_tp_for_fit (the\n"
+		"fewest we can fit).  \n"
 		"\n"
 		""},
 	 { "delete_QuadraticGeometricModel", _wrap_delete_QuadraticGeometricModel, METH_O, "\n"

@@ -94,10 +94,18 @@ public:
 
 //-----------------------------------------------------------------------
 /// True if we 1) have tie_points() and 2) number of tie points >=
-/// min_number_tie_point_to_fit().
+/// min_number_tie_point_to_fit() and 3) number of tie points >=
+/// min_tp_for_fit (the fewest we can fit).
 //-----------------------------------------------------------------------
   bool enough_tie_point_to_fit() const
-  { return tp && tp->number_point() >= min_tp_to_fit_; }
+  { return tp && tp->number_point() >= min_tp_to_fit_ &&
+      tp->number_point() >= min_tp_for_fit; }
+
+//-----------------------------------------------------------------------
+/// The fewest tie points we can fit (the linear fit has 3
+/// parameters for each of line and sample).
+//-----------------------------------------------------------------------
+  static constexpr int min_tp_for_fit = 3;
 private:
   static const int min_tp_for_quadratic;
   boost::shared_ptr<GeometricTiePoints> tp;

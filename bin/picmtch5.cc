@@ -367,6 +367,9 @@ try {
    				  QuadraticGeometricModel::QUADRATIC :
    				  QuadraticGeometricModel::LINEAR),
    				 rmagtae[0], rmagtae[1]));
+  // We refit gm2 ourselves (below), at the points the original
+  // picmtch5 did, so don't refit it every time tpset changes.
+  tpset->remove_observer(*gm2);
   GeometricModelImage gimg2(img2, gm2, 
    	    (int) floor(img2->number_line() * gm2->magnify_line() + 0.5),
    	    (int) floor(img2->number_sample() * gm2->magnify_sample() + 0.5));

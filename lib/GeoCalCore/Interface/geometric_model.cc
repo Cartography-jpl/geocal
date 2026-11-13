@@ -23,7 +23,8 @@ GEOCAL_IMPLEMENT(GeometricTiePoints);
 #endif
 
 //-----------------------------------------------------------------------
-/// Add a point
+/// Add a point (or replace one, see start_replacing). Observers are
+/// notified.
 //-----------------------------------------------------------------------
 
 void GeometricTiePoints::add_point
@@ -35,11 +36,13 @@ void GeometricTiePoints::add_point
   if(replace_point_ < 0) {
     x_tie.push_back(X_ic);
     y_tie.push_back(Y_ic);
-    return;
+  } else {
+    x_tie[replace_point_] = X_ic;
+    y_tie[replace_point_] = Y_ic;
+    ++replace_point_;
   }
-  x_tie[replace_point_] = X_ic;
-  y_tie[replace_point_] = Y_ic;
-  ++replace_point_;
+  // Observers are notified either way (this used to only notify when
+  // replacing a point).
   notify_update();
 }
 

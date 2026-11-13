@@ -60,7 +60,8 @@ QuadraticGeometricModel::QuadraticGeometricModel
 
 //-----------------------------------------------------------------------
 /// Constructor. This fits the set of Tp, or creates an identity
-/// transformation if Tp is null.
+/// transformation if Tp is null or has fewer than min_tp_for_fit
+/// points.
 //-----------------------------------------------------------------------
 
 QuadraticGeometricModel::QuadraticGeometricModel
@@ -76,7 +77,8 @@ QuadraticGeometricModel::QuadraticGeometricModel
   inv_trans = 1,0,0,0,0,0,0,1,0,0,0,0;
   if(tp) {
     tp->add_observer(*this);
-    fit_transformation(*tp);
+    if(tp->number_point() >= min_tp_for_fit)
+      fit_transformation(*tp);
   }
 }
 
@@ -115,6 +117,14 @@ ImageCoordinate QuadraticGeometricModel::resampled_image_coordinate
 
 void QuadraticGeometricModel::fit_transformation(const GeometricTiePoints& Tp)
 {
+  // Fewer points can't be fit (this used to abort in the GSL fit)
+  if(Tp.number_point() < min_tp_for_fit) {
+    Exception e;
+    e << "Need at least " << min_tp_for_fit
+      << " tie points to fit a QuadraticGeometricModel, we have "
+      << Tp.number_point();
+    throw e;
+  }
   Array<double, 2> x = Tp.x();
   Array<double, 2> y = Tp.y();
   fit_single(x, y, trans);

@@ -7819,7 +7819,7 @@ SWIGINTERN PyObject *_wrap_GeometricTiePoints__v_x(PyObject *self, PyObject *arg
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -7894,7 +7894,7 @@ SWIGINTERN PyObject *_wrap_GeometricTiePoints__v_y(PyObject *self, PyObject *arg
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -8159,7 +8159,9 @@ static PyMethodDef SwigMethods[] = {
 		"GeometricTiePoints_add_point(GeometricTiePoints self, ImageCoordinate Resampled_ic, ImageCoordinate Original_ic)\n"
 		"\n"
 		"GeoCal::GeometricTiePoints::add_point\n"
-		"Add a point.  \n"
+		"Add a point (or replace one, see start_replacing).  \n"
+		"\n"
+		"Observers are notified.  \n"
 		"\n"
 		""},
 	 { "GeometricTiePoints_start_replacing", _wrap_GeometricTiePoints_start_replacing, METH_O, "\n"
@@ -8288,7 +8290,9 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"add_point(GeometricTiePoints self, ImageCoordinate Resampled_ic, ImageCoordinate Original_ic)\n"
 		"\n"
 		"GeoCal::GeometricTiePoints::add_point\n"
-		"Add a point.  \n"
+		"Add a point (or replace one, see start_replacing).  \n"
+		"\n"
+		"Observers are notified.  \n"
 		"\n"
 		""},
 	 { "GeometricTiePoints_start_replacing", _wrap_GeometricTiePoints_start_replacing, METH_O, "\n"

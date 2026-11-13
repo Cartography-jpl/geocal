@@ -46,20 +46,17 @@ else:
     oy -= 1
     oz -= 1
 
-# We sometimes call this will lots of points (e.g., 1 million). For speed,
-# we directly work with the ibis data. This is a little more obscure than
-# just saying f[r, ix], but it is faster.
-fix = f.column(ix).data
-fiy = f.column(iy).data
+# Work directly with the IbisColumn objects. Setting an element marks the
+# column as updated so it gets written to the file. (This used to use
+# IbisColumn.data, which the wrapper doesn't have, so it failed on every run.)
+fix = f.column(ix)
+fiy = f.column(iy)
 if(iz is not None):
-    fiz = f.column(iz).data
-fox = f.column(ox).data
-f.column(ox).update = True
-foy = f.column(oy).data
-f.column(oy).update = True
+    fiz = f.column(iz)
+fox = f.column(ox)
+foy = f.column(oy)
 if(oz is not None):
-    foz = f.column(oz).data
-    f.column(oz).update = True
+    foz = f.column(oz)
 
 for r in range(f.number_row):
     if(iz is not None):
@@ -67,7 +64,9 @@ for r in range(f.number_row):
     else:
         x,y,z = fix[r],fiy[r],0.0
     if(do_map):
-        fox[r],foy[r],zmaybe = cout.convert_to_coordinate(cin.convert_from_coordinate(x,y,z))
+        xo,yo,zmaybe = cout.convert_to_coordinate(cin.convert_from_coordinate(x,y,z))
+        fox[r] = xo
+        foy[r] = yo
         if(oz is not None):
             foz[r] = zmaybe
     else:

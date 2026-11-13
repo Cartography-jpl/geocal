@@ -297,6 +297,8 @@ public:
 		    int ulen);
   static int zlgetw(int unit, const char* type, const char* key, char* value, 
 		    int ulen, const char* prop);
+  static int zlget_double(int unit, const char* key, double* value,
+			  const char* prop);
   static int zvzinitw(int argc, char *argv[]);
 
   static bool vicar_available();
@@ -325,6 +327,9 @@ private:
 				/// unique for each file.
   void open_unit();
   void set_type(const std::string& Type);
+  void note_label_set(const std::string& F, const std::string& Property,
+		      int Type, int Maxlength = 0);
+  void note_label_delete(const std::string& F, const std::string& Property);
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive & ar, const unsigned int version);
@@ -471,21 +476,17 @@ template<> inline double VicarFile::label<double>(const std::string& K,
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
-  if((*label_type().find(t)).second != VICAR_DOUBLE)
-    throw Exception("Label " + K + " is not double type in file " + fname_);
+  // VICAR reports double labels as REAL. We read REAL labels (float or
+  // double) converted to double, so double labels keep their precision
+  // (this used to check for a VICAR_DOUBLE type, which VICAR never
+  // reports, so it always threw).
+  if((*label_type().find(t)).second != VICAR_REAL)
+    throw Exception("Label " + K + " is not real type in file " + fname_);
   if((*label_nelement().find(t)).second != 1)
     throw Exception("Label " + K + " is not a single value in file " + fname_);
   double res;
-  int status;
-  if(P != "") {
-    status = VicarFile::zlgetw(unit(), "PROPERTY", 
-			       K.c_str(), 
-			       reinterpret_cast<char*>(&res), 
-			       P.c_str());
-  } else {
-    status = VicarFile::zlgetsh(unit(), K.c_str(), 
-				reinterpret_cast<char*>(&res));
-  }
+  int status = VicarFile::zlget_double(unit(), K.c_str(), &res,
+				       (P != "" ? P.c_str() : 0));
   if(status != 1)
     throw VicarException(status,"zlget failed for label " + K + " of file " + fname_);
   return res;
@@ -504,19 +505,15 @@ VicarFile::label<std::vector<double> >(const std::string& K,
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
-  if((*label_type().find(t)).second != VICAR_DOUBLE)
-    throw Exception("Label " + K + " is not double type in file " + fname_);
+  // VICAR reports double labels as REAL. We read REAL labels (float or
+  // double) converted to double, so double labels keep their precision
+  // (this used to check for a VICAR_DOUBLE type, which VICAR never
+  // reports, so it always threw).
+  if((*label_type().find(t)).second != VICAR_REAL)
+    throw Exception("Label " + K + " is not real type in file " + fname_);
   std::vector<double> res((*label_nelement().find(t)).second);
-  int status;
-  if(P != "") {
-    status = VicarFile::zlgetw(unit(), "PROPERTY", 
-			       K.c_str(), 
-			       reinterpret_cast<char*>(res.data()), 
-			       P.c_str());
-  } else {
-    status = VicarFile::zlgetsh(unit(), K.c_str(), 
-				reinterpret_cast<char*>(res.data()));
-  }
+  int status = VicarFile::zlget_double(unit(), K.c_str(), res.data(),
+				       (P != "" ? P.c_str() : 0));
   if(status != 1)
     throw VicarException(status,"zlget failed for label " + K + " of file " + fname_);
   return res;

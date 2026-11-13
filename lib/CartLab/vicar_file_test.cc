@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "vicar_file.h"
 #include "rpc_fixture.h"
+#include "image_ground_connection.h"
 #include "vicar_tiled_file.h"
 #include "vicar_raster_image.h"
 #include "vicar_argument.h"

@@ -45,4 +45,18 @@ BOOST_AUTO_TEST_CASE(range)
   }
 }
 
+BOOST_AUTO_TEST_CASE(copy_and_append)
+{
+  // A copy of an Exception lost its message when more text was appended
+  // (backport of the develop_2_0 fix).
+  Exception e("message");
+  e << " more " << 3.5;
+  Exception e2(e);
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "message more 3.5");
+  // The copy is independent of the original
+  e2 << "!";
+  BOOST_CHECK_EQUAL(std::string(e.what()), "message more 3.5");
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "message more 3.5!");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

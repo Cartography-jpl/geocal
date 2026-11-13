@@ -49,6 +49,9 @@ public:
     try {
       std::string cp(E.s_.str());
       s_.str(cp);
+      // Setting str() leaves the put pointer at the start, so appending
+      // with << would overwrite the message. Move it to the end.
+      s_.seekp(0, std::ios_base::end);
     } catch(...) {		// Ignore all errors.
     }
   }

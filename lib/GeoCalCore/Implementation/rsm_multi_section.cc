@@ -265,6 +265,14 @@ void RsmMultiSection::fit_start(const blitz::Array<double, 2>& Data)
     z.push_back(Data(i,4));
   }
   lp.fit_data(ln, smp, x, y, z);
+  // The line and sample range of the low order polynomial is the whole
+  // image, as in the ImageGroundConnection version (fit_section uses it to
+  // find the section range; this used to be left unset, so the python
+  // parallel fit got empty sections).
+  lp.min_line(0);
+  lp.max_line(static_cast<int>(nline_sec * sec.rows()) - 1);
+  lp.min_sample(0);
+  lp.max_sample(static_cast<int>(nsamp_sec * sec.cols()) - 1);
   // Based on examples, the MSP library seems to prefer that all
   // sections have the same z start and delta. This isn't actually
   // required from the RSM standard, but seems to be one of the those

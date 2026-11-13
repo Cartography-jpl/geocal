@@ -67,4 +67,30 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-2);
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-2);
 }
+// fit_start(Data) sets the line/sample range of the low order polynomial
+// (it used to be left unset, so fit_section(Data), as the python parallel
+// fit uses it, got an empty range and GSL aborted the process).
+BOOST_AUTO_TEST_CASE(fit_by_section_from_data)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  Rsm rs(boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+         cconv);
+  blitz::Array<double, 2> data =
+    rs.generate_data(*igc, hmin, hmax, 12, 12, 4, 6);
+  RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
+  ImageCoordinate ic_expect = rpc.image_coordinate(gp);
+  RsmMultiSection r2(igc->number_line(), igc->number_sample(), 2, 2, rp);
+  r2.fit_start(data);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 2; ++j) {
+      boost::shared_ptr<RsmBase> s = r2.fit_section(i, j, data);
+      BOOST_CHECK(s == r2.section(i, j));
+    }
+  ImageCoordinate ic2 =
+    r2.image_coordinate(gp.longitude(), gp.latitude(), 1017);
+  BOOST_CHECK_SMALL(ic2.line - ic_expect.line, 0.5);
+  BOOST_CHECK_SMALL(ic2.sample - ic_expect.sample, 0.5);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

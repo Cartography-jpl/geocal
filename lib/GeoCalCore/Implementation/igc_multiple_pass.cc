@@ -76,6 +76,7 @@ IgcMultiplePass::subset(const std::vector<int>& Index_set) const
 	s.push_back(i - ioff);
     if(s.size() > 0)
       res->add_igc(igccol->subset(s));
+    ioff += igccol->number_image();
   }
   return res;
 }

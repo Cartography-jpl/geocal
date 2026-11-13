@@ -75,5 +75,23 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_MATRIX_CLOSE(igccol->parameter(), igccolr->parameter());
 }
 
+BOOST_AUTO_TEST_CASE(subset)
+{
+  // subset picked the wrong images for any index past the first
+  // collection (the offset into the collections was never advanced).
+  std::vector<int> idx;
+  idx.push_back(1);
+  idx.push_back(2);
+  boost::shared_ptr<IgcCollection> sub = igccol->subset(idx);
+  BOOST_CHECK_EQUAL(sub->number_image(), 2);
+  BOOST_CHECK_EQUAL(sub->title(0), "Image 2");
+  BOOST_CHECK_EQUAL(sub->title(1), "Image 3");
+  // Only the second collection
+  std::vector<int> idx2(1, 2);
+  boost::shared_ptr<IgcCollection> sub2 = igccol->subset(idx2);
+  BOOST_CHECK_EQUAL(sub2->number_image(), 1);
+  BOOST_CHECK_EQUAL(sub2->title(0), "Image 3");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

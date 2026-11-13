@@ -137,4 +137,21 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_EQUAL(r1.is_denominator(), rr->is_denominator());
   BOOST_CHECK_EQUAL(r1.max_order(), rr->max_order());
 }
+// The zero crossing search includes the last grid point, 1. It used to add
+// up the grid spacing as a double, which can round past 1 and lose it (with
+// a spacing of 0.05 the last point checked was 0.95). 1 - 2 x^21 is only
+// negative for x > 0.967.
+BOOST_AUTO_TEST_CASE(zero_crossing_last_point)
+{
+  RsmPolynomial p(21, 0, 0);
+  blitz::Array<double, 1> fc(p.fitted_coefficent().rows());
+  fc = 0;
+  fc(0) = 1;
+  fc(21) = -2;
+  p.fitted_coefficent(fc);
+  BOOST_CHECK_CLOSE(p(1, 0, 0), -1.0, 1e-8);
+  BOOST_CHECK(p(0.95, 0, 0) > 0);
+  BOOST_CHECK(p.check_zero_crossing(0.05));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -80,10 +80,14 @@ bool RsmPolynomial::check_zero_crossing(double Grid_spacing) const
   if(sum_abs < 1)
     return false;
   int sign = ((*this)(-1,-1,-1) < 0 ? -1 : 1);
-  for(double x = -1.0; x <= 1.0; x += Grid_spacing)
-    for(double y = -1.0; y <= 1.0; y += Grid_spacing)
-      for(double z = -1.0; z <= 1.0; z += Grid_spacing)
-	if(sign * (*this)(x,y,z) < 0)
+  // Points -1, -1 + Grid_spacing, ... up to 1. Computed from an index,
+  // since adding up Grid_spacing can round past 1 and lose the last one.
+  int n = (int)floor(2.0 / Grid_spacing + 1e-8);
+  for(int i = 0; i <= n; ++i)
+    for(int j = 0; j <= n; ++j)
+      for(int k = 0; k <= n; ++k)
+	if(sign * (*this)(-1.0 + i * Grid_spacing, -1.0 + j * Grid_spacing,
+			  -1.0 + k * Grid_spacing) < 0)
 	  return true;
   return false;
 }

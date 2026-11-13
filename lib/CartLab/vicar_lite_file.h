@@ -451,6 +451,8 @@ inline int VicarLiteFile::read_int(int B, int L, int S) const
       return to_int<uint8_t, true>(&(data_raw->data()[B][L][S+number_sample_binary_][0]));
     case VICAR_HALF:
       return to_int<int16_t, true>(&(data_raw->data()[B][L][S+number_sample_binary_][0]));
+    case VICAR_FULL:
+      return to_int<int32_t, true>(&(data_raw->data()[B][L][S+number_sample_binary_][0]));
     default:
       throw Exception("Unrecognized type");
       }

@@ -802,3 +802,5 @@ replaced it long ago.
     pointer); printing an `IgcRollingShutter` with no image works. Test that
     `Exception("hi").what()` is "hi" (fixed in Phase 1) (triage #61, #62,
     #63, #64, #68).
+  - `AirMspiIgc.view_azimuth` interpolates with the right weights; line and
+    sample were swapped (triage #78).

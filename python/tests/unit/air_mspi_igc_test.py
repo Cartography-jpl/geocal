@@ -104,12 +104,7 @@ def test_synthetic_view_angles(synthetic_hdf):
     assert igc.view_azimuth(ImageCoordinate(-2, 4)) == -999
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AirMspiIgc.view_azimuth weights pt[1] (line, sample+1) by the line "
-    "fraction and pt[2] (line+1, sample) by the sample fraction, so line and "
-    "sample are swapped when interpolating",
-)
+# view_azimuth used to swap the line and sample weights when interpolating
 @require_hdf5
 def test_synthetic_view_azimuth_interpolation(synthetic_hdf):
     igc = AirMspiIgc(synthetic_hdf)

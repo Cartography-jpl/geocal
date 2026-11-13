@@ -390,6 +390,7 @@ OgrCoordinate::OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr,
             .Transform(1, &x, &y, &z);
     if(!status)
       throw Exception("Call to OGR Transform failed");
+    return;
   }
   // y really is first, latitude is y
   G.lat_lon_height(y, x, z);

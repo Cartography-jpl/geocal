@@ -772,3 +772,6 @@ replaced it long ago.
     read back as `Geodetic` with x past 180 and those points were far
     outside it. (`Geodetic360.longitude` returning -180 to 180 is
     documented, not a bug: `longitude360` gives 0 to 360.) (triage #51, #52)
+  - `OgrCoordinate(Ogr, GroundCoordinate)` returns after the Cartesian fixed
+    transform instead of redoing the conversion through latitude and
+    longitude (same result, covered by the existing tests) (triage #53).

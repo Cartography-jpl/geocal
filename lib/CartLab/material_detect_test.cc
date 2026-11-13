@@ -3,6 +3,10 @@
 #include "material_detect.h"
 #include "vicar_lite_file.h"
 #include "gdal_multi_band.h"
+#include "ibis_file.h"
+#include "memory_raster_image.h"
+#include "raster_image_multi_band_variable.h"
+#include <cmath>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -45,6 +49,114 @@ BOOST_AUTO_TEST_CASE(shiva)
       }
   BOOST_CHECK_MATRIX_CLOSE(md.read(0, 0, md.number_line(), md.number_sample()),
    md_expect.read(0, 0, md_expect.number_line(), md_expect.number_sample()));
+}
+
+namespace {
+// Gratio is 100 * ((v1 - v2) / (v1 + v2 + 0.0000037) + 1), see the
+// comments in MaterialDetect. This is the same expression.
+double gratio(double v1, double v2)
+{
+  return 100.0 * ((v1 - v2) / (v1 + v2 + 0.0000037) + 1.0);
+}
+
+// Build a small IBIS material file. Columns are band index 1, band index 2
+// (both 1 based), class id, mean, sigma.
+void write_material_file(const std::string& fname, const std::vector<int>& cls,
+                         const std::vector<double>& mean,
+                         const std::vector<double>& sigma)
+{
+  std::vector<std::string> fmt = {"FULL", "FULL", "DOUB", "DOUB", "DOUB"};
+  IbisFile f(fname, static_cast<int>(cls.size()), fmt);
+  for(int i = 0; i < static_cast<int>(cls.size()); ++i) {
+    f.data<VicarFull>(i, 0) = 1;
+    f.data<VicarFull>(i, 1) = 2;
+    f.data<VicarDouble>(i, 2) = cls[static_cast<std::size_t>(i)];
+    f.data<VicarDouble>(i, 3) = mean[static_cast<std::size_t>(i)];
+    f.data<VicarDouble>(i, 4) = sigma[static_cast<std::size_t>(i)];
+  }
+}
+}
+
+// MaterialDetect distance images returned the classification instead of
+// distances, and could return unfilled data (backport of the develop_2_0 fix).
+BOOST_AUTO_TEST_CASE(synthetic)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  // Class 1 is gratio 150, class 2 and 3 are gratio 50. Class 3 has a
+  // lower priority number, which sorts first and wins over class 2.
+  write_material_file("test_out/material_detect.ibis", {1, 2, 3},
+                      {150.0, 50.0, 50.0}, {10.0, 10.0, 10.0});
+  // Five pixels in one line. Two bands (v1, v2) for the multispectral.
+  const double v1[5] = {3, 1, 1, 3, 3};
+  const double v2[5] = {1, 3, 1, 1, 1};
+  boost::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(1, 5));
+  boost::shared_ptr<MemoryRasterImage> b2(new MemoryRasterImage(1, 5));
+  boost::shared_ptr<MemoryRasterImage> pan(new MemoryRasterImage(1, 5));
+  boost::shared_ptr<MemoryRasterImage> pdif(new MemoryRasterImage(1, 5));
+  for(int j = 0; j < 5; ++j) {
+    b1->write(0, j, static_cast<int>(v1[j]));
+    b2->write(0, j, static_cast<int>(v2[j]));
+    pan->write(0, j, j == 3 ? 10 : 100);  // pixel 3 is shadow
+    pdif->write(0, j, j == 4 ? 0 : 2000); // pixel 4 has no pan difference
+  }
+  boost::shared_ptr<RasterImageMultiBandVariable> mul(
+      new RasterImageMultiBandVariable());
+  mul->add_raster_image(b1);
+  mul->add_raster_image(b2);
+  blitz::Array<double, 1> pthresh(3), sthresh(3);
+  blitz::Array<int, 1> prio(3);
+  pthresh = 1000, 1000, 1000;
+  sthresh = 100, 100, 100; // 1 sigma, after the 0.01 factor
+  prio = 2, 1, 0;
+  MaterialDetect md(pan, pdif, mul, pthresh, sthresh, prio,
+                    "test_out/material_detect.ibis", 50.0);
+  BOOST_CHECK_EQUAL(md.number_line(), 1);
+  BOOST_CHECK_EQUAL(md.number_sample(), 5);
+  blitz::Array<int, 2> r = md.read(0, 0, 1, 5);
+  BOOST_CHECK_EQUAL(r(0, 0), 1); // Matches class 1
+  BOOST_CHECK_EQUAL(r(0, 1), 3); // Matches 2 and 3, 3 has priority
+  BOOST_CHECK_EQUAL(r(0, 2), 0); // Too far from anything
+  BOOST_CHECK_EQUAL(r(0, 3), 0); // Shadow
+  BOOST_CHECK_EQUAL(r(0, 4), 0); // Pan difference below threshold
+  // Distance images. These are 100 * mean over bands of |gratio - mean| /
+  // sigma.
+  boost::shared_ptr<RasterImage> closest = md.closest_material_raster_image();
+  blitz::Array<double, 2> cd = closest->read_double(0, 0, 1, 5);
+  boost::shared_ptr<RasterImageMultiBand> all = md.material_raster_image();
+  BOOST_CHECK_EQUAL(all->number_band(), 3);
+  const double mean[3] = {150, 50, 50};
+  for(int j = 0; j < 5; ++j) {
+    double best = 1e20;
+    for(int c = 0; c < 3; ++c) {
+      double expect = 100.0 * fabs(gratio(v1[j], v2[j]) - mean[c]) / 10.0;
+      best = std::min(best, expect);
+      blitz::Array<double, 2> md_c =
+          md.material_raster_image(c + 1)->read_double(0, 0, 1, 5);
+      BOOST_CHECK_SMALL(md_c(0, j) - expect, 1e-6);
+      blitz::Array<double, 3> all_d = all->read_double(0, 0, 1, 5);
+      BOOST_CHECK_SMALL(all_d(c, 0, j) - expect, 1e-6);
+    }
+    BOOST_CHECK_SMALL(cd(0, j) - best, 1e-6);
+  }
+  // Pixel 2 is half way between the two groups
+  BOOST_CHECK_SMALL(cd(0, 2) - 500.0, 1e-6);
+  // The distance images also work when the classification itself has
+  // never been calculated
+  MaterialDetect md2(pan, pdif, mul, pthresh, sthresh, prio,
+                     "test_out/material_detect.ibis", 50.0);
+  blitz::Array<double, 2> cd2 =
+      md2.closest_material_raster_image()->read_double(0, 0, 1, 5);
+  BOOST_CHECK_SMALL(cd2(0, 0) - 0.0004625, 1e-5);
+  BOOST_CHECK_SMALL(cd2(0, 2) - 500.0, 1e-6);
+  blitz::Array<double, 2> cd3 =
+      md2.material_raster_image(1)->read_double(0, 0, 1, 5);
+  BOOST_CHECK_SMALL(cd3(0, 0) - 0.0004625, 1e-5);
+  BOOST_CHECK_SMALL(cd3(0, 1) - 999.9995375, 1e-4);
+  // A class not in the file has no distance
+  blitz::Array<double, 2> none =
+      md.material_raster_image(99)->read_double(0, 0, 1, 5);
+  BOOST_CHECK(blitz::all(none == 0.0));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

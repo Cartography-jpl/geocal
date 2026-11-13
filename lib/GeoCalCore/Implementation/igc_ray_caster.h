@@ -92,6 +92,20 @@ public:
 	       int Start_sample = 0,
 	       int Number_sample = -1,
 	       bool Include_path_distance=false);
+  // Same, with Intersection_resolution the accuracy of the DEM
+  // intersection, separately from the Resolution used for the number of
+  // subpixels (e.g., a large Resolution to get one subpixel, with an
+  // accurate intersection). A value <= 0 uses Resolution for both.
+  IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
+	       int Number_line_framelet,
+	       int Start_line,
+	       int Number_line,
+	       int Number_integration_step, double Resolution,
+	       double Max_height,
+	       int Start_sample,
+	       int Number_sample,
+	       bool Include_path_distance,
+	       double Intersection_resolution);
   virtual ~IgcRayCaster() {}
   virtual int start_position() const { return start_position_;}
   virtual int number_position() const { return npos_;}

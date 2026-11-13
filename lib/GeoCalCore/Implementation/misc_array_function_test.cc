@@ -1,5 +1,12 @@
 #include "unit_test_support.h"
 #include "misc_array_function.h"
+#include "ipi_image_ground_connection.h"
+#include "simple_dem.h"
+#include "camera.h"
+#include "memory_raster_image.h"
+#include "geodetic.h"
+#include "coordinate_converter.h"
+#include "constant.h"
 
 using namespace GeoCal;
 
@@ -82,5 +89,39 @@ BOOST_AUTO_TEST_CASE(linear_gradient_bad_pixel_detection_test)
 //   }
 //   std::cerr << "Hi, done.\n";
 // }
+
+namespace {
+boost::shared_ptr<ImageGroundConnection> small_ray_cast_igc()
+{
+  Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
+  Time tmax = tmin + (50 - 1) * 40.8e-3;
+  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+  boost::shared_ptr<Camera> cam(new SimpleCamera(58 * Constant::deg_to_rad,
+                                                 -2.7 * Constant::deg_to_rad, 0,
+                                                 123.8e-3, 18e-6, 21e-6, 1, 6));
+  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
+  boost::shared_ptr<Dem> dem(new SimpleDem());
+  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(50, 6, 0));
+  return boost::shared_ptr<ImageGroundConnection>
+    (new IpiImageGroundConnection(ipi, dem, img));
+}
+}
+
+// ray_cast_ground_coordinate calls the ray caster with a huge resolution
+// (to force one subpixel). That used to be the accuracy of the surface
+// intersection too, so the ground locations were off by km.
+BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_accuracy)
+{
+  boost::shared_ptr<ImageGroundConnection> igc = small_ray_cast_igc();
+  GeodeticConverter conv;
+  blitz::Array<double, 2> res = ray_cast_ground_coordinate(igc, conv);
+  BOOST_REQUIRE_EQUAL(res.rows(), 50 * 6);
+  int i = 25 * 6 + 3;
+  Geodetic g(*igc->ground_coordinate(ImageCoordinate(res(i, 0), res(i, 1))));
+  BOOST_CHECK_SMALL(res(i, 2) - g.longitude(), 1e-4);
+  BOOST_CHECK_SMALL(res(i, 3) - g.latitude(), 1e-4);
+  BOOST_CHECK_SMALL(res(i, 4) - g.height_reference_surface(), 10.0);
+}
 
 BOOST_AUTO_TEST_SUITE_END()

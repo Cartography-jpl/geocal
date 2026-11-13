@@ -169,9 +169,15 @@ blitz::Array<double, 2> GeoCal::ray_cast_ground_coordinate
 {
   blitz::Array<double, 2> res(Igc->number_line() * Igc->number_sample(),
 			      5);
-  // We use a really large resolution, to force the number of
-  // subpixels to to 1.
-  IgcRayCaster rcast(Igc, 1, 0, -1, 1, 1e6);
+  // We use a really large resolution, to force the number of subpixels to
+  // 1, but intersect with the DEM to a tenth of the pixel size. (This used
+  // to use the large resolution for the intersection too, so the ground
+  // locations were off by km.)
+  double line_res, samp_res;
+  Igc->footprint_resolution(Igc->number_line() / 2, Igc->number_sample() / 2,
+                            line_res, samp_res);
+  IgcRayCaster rcast(Igc, 1, 0, -1, 1, 1e6, 10e3, 0, -1, false,
+                     0.1 * std::min(line_res, samp_res));
   int resind = 0;
   while(!rcast.last_position()) {
     blitz::Array<double, 6> d = rcast.next_position();

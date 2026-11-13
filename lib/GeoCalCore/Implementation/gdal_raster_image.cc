@@ -482,9 +482,12 @@ boost::shared_ptr<MapInfo> GdalRasterImage::map_info_from_nitf_corner(bool Appro
   blitz::Array<double, 1> parm(6);
   int status = GDALGCPsToGeoTransform(ngcp, gcps, parm.data(), 
 				      (Approx_ok ? TRUE : FALSE));
+  // Free before a possible throw. GDALInitGCPs allocated the id and info
+  // strings, which only GDALDeinitGCPs frees.
+  GDALDeinitGCPs(ngcp, gcps);
+  CPLFree(gcps);
   if(!status)
     throw Exception("Call to GDALGCPsToGeoTransform failed");
-  CPLFree(gcps);
   boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
   return boost::shared_ptr<MapInfo>(new MapInfo(conv, parm, number_sample(),
 						number_line()));

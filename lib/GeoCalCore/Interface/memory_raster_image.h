@@ -19,13 +19,14 @@ namespace GeoCal {
 class MemoryRasterImage : public RasterImageVariable {
 public:
 //-----------------------------------------------------------------------
-/// Construct a MemoryRasterImage of the given size.
+/// Construct a MemoryRasterImage of the given size, filled with 0.
 //-----------------------------------------------------------------------
 
   MemoryRasterImage(int Number_line = 0, int Number_sample = 0)
     : RasterImageVariable(Number_line, Number_sample),
       data_(Number_line, Number_sample)
     {
+      data_ = 0;
     }
 
 //-----------------------------------------------------------------------
@@ -45,13 +46,13 @@ public:
 		    int Number_sample_to_read = -1);
 
 //-----------------------------------------------------------------------
-/// Construct a MemoryRasterImage of the given MapInfo.
+/// Construct a MemoryRasterImage of the given MapInfo, filled with 0.
 //-----------------------------------------------------------------------
 
   MemoryRasterImage(const MapInfo& Mi)
     : RasterImageVariable(Mi),
       data_(number_line(), number_sample())
-  { }
+  { data_ = 0; }
 
   virtual ~MemoryRasterImage() {}
 

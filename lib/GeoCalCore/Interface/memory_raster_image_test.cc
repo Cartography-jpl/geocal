@@ -167,5 +167,17 @@ BOOST_AUTO_TEST_CASE(write_non_contiguous)
   BOOST_CHECK_EQUAL(im(1, 5), 6);
 }
 
+BOOST_AUTO_TEST_CASE(filled_with_zero)
+{
+  // These constructors left the pixels uninitialized (backport of the
+  // develop_2_0 fix found by the sanitizer build).
+  MemoryRasterImage im(7, 8);
+  BOOST_CHECK(blitz::all(im.data() == 0));
+  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+	     10, 20, 12, 18, 8, 6);
+  MemoryRasterImage im2(mi);
+  BOOST_CHECK(blitz::all(im2.data() == 0));
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

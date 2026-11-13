@@ -71,15 +71,15 @@ public:
                    const boost::shared_ptr<Datum>& D =
                        boost::shared_ptr<Datum>(new DatumGeoid96()));
 
-  //-----------------------------------------------------------------------
-  /// Only used by serialization, this creates an empty object that
-  /// is then filled in. (The constructor above with its default
-  /// arguments reads ELEV_ROOT and the SRTM data, which we don't want
-  /// when reading an archive.)
-  //-----------------------------------------------------------------------
-
+  // Only used by serialization, this creates an empty object that
+  // is then filled in. (The constructor above with its default
+  // arguments reads ELEV_ROOT and the SRTM data, which we don't want
+  // when reading an archive.) Hidden from Doxygen, so the python
+  // docstring is the one for the constructor above.
+  /// @cond
   struct SerializationTag {};
   explicit SrtmDem(SerializationTag) {}
+  /// @endcond
 
   void change_to_geodetic360() override
   {

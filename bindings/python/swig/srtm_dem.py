@@ -276,6 +276,12 @@ class SrtmDem(geocal_swig.dem_map_info.DemMapInfo):
         __init__(SrtmDem self, std::string const & Dirbase="", bool Outside_dem_is_error=True, boost::shared_ptr< GeoCal::Datum > const & D=boost::shared_ptr< GeoCal::Datum >(new DatumGeoid96())) -> SrtmDem
 
         GeoCal::SrtmDem::SrtmDem
+        Constructor.  
+
+        You can provide the directory where there data can be found. If you leave this
+        as a blank string, we use ${ELEV_ROOT} as the directory and
+        ${ELEV_ROOT}/L2_dem_db.int as the file.  
+
         """
         _srtm_dem.SrtmDem_swiginit(self, _srtm_dem.new_SrtmDem(*args))
     elevation = _swig_new_instance_method(_srtm_dem.SrtmDem_elevation)

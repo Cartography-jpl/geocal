@@ -450,7 +450,8 @@ void RsmGrid::fit
   const int pad = 2;
   x_delta_ = (max_x - min_x) / (number_x(0) - 1);
   y_delta_ = (max_y - min_y) / (number_y(0) - 1);
-  z_delta_ = (max_z - min_z) / (number_z() - 1);
+  // (z_delta_ is set below, unless set_z_range gave it. This used to set
+  // it here, which overwrote the set_z_range value.)
   min_x -= pad * x_delta_;
   max_x += pad * x_delta_;
   min_y -= pad * y_delta_;
@@ -798,7 +799,7 @@ std::string RsmGrid::tre_string() const
   boost::format smpnanform("%|1$" +
        boost::lexical_cast<std::string>(total_number_col_digit_) + "s|");
   double lnscale = pow(10, number_fractional_row_digit_);
-  double smpscale = pow(10, number_fractional_row_digit_);
+  double smpscale = pow(10, number_fractional_col_digit_);
   for(int i = 0; i < number_z(); ++i) {
     // Give a better error message for too large size
     if(number_x(i) > 999 || number_y(i) > 999) {
@@ -908,7 +909,7 @@ RsmGrid::read_tre_string(const std::string& Tre_in)
   int num_x = -1;
   int num_y = -1;
   double lnscale = pow(10, res->number_fractional_row_digit_);
-  double smpscale = pow(10, res->number_fractional_row_digit_);
+  double smpscale = pow(10, res->number_fractional_col_digit_);
   for(int i = 0; i < num_z; ++i) {
     int num_x_new = read_size<int>(in, 3);
     int num_y_new = read_size<int>(in, 3);

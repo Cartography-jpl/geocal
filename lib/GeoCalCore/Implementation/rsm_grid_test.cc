@@ -1,6 +1,8 @@
 #include "unit_test_support.h"
 #include "rsm_grid.h"
 #include "rsm_fixture.h"
+#include "local_rectangular_coordinate.h"
+#include "rsm_rational_polynomial.h"
 using namespace GeoCal;
 using namespace blitz;
 
@@ -77,6 +79,52 @@ BOOST_AUTO_TEST_CASE(problem_case)
   std::cerr << "gc: " << *gc << "\n";
   rsm->image_coordinate(*gc, ic, in_valid_range);
   std::cerr << "ic: " << ic << "\n";
+}
+
+// RsmGrid::max_x/y/z are the last grid node, start + delta * (number - 1)
+// (they used to be start + delta * number).
+BOOST_AUTO_TEST_CASE(max_is_last_node)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  RsmRationalPolynomial rp(1, 1, 1, 0, 0, 0, 1, 0);
+  rp.fit(*igc, *cconv, hmin, hmax, 0, rpc.line_offset * 2, 0,
+         rpc.sample_offset * 2);
+  RsmGrid g(20, 20, 4, false);
+  g.fit_corr(*igc, *cconv, rp);
+  BOOST_CHECK_CLOSE(g.max_z(), rp.max_z(), 1e-6);
+  BOOST_CHECK_CLOSE(g.max_x(), g.x_start() + g.x_delta() * (g.number_x(0) - 1),
+                    1e-8);
+}
+
+// fit used to overwrite the z spacing set_z_range gave
+BOOST_AUTO_TEST_CASE(set_z_range_fit)
+{
+  boost::shared_ptr<LocalRcConverter> lconv =
+    boost::make_shared<LocalRcConverter>
+    (boost::make_shared<LocalRcParameter>(*igc));
+  RsmGrid g(20, 20, 4);
+  g.set_z_range(-500, 500);
+  g.fit(*igc, *lconv, 0, 0, 0, rpc.line_offset * 2, 0, rpc.sample_offset * 2);
+  BOOST_CHECK_CLOSE(g.z_start(), -500, 1e-8);
+  BOOST_CHECK_CLOSE(g.z_delta(), 1000.0 / 3, 1e-8);
+}
+
+// Line and sample have their own number of fractional digits in the TRE
+// (the sample values used to be scaled with the line's count, on write and
+// read).
+BOOST_AUTO_TEST_CASE(tre_sample_digits)
+{
+  RsmGrid& r = *rg_from_rpc;
+  r.total_number_row_digit(6);
+  r.total_number_col_digit(8);
+  r.number_fractional_row_digit(1);
+  r.number_fractional_col_digit(3);
+  boost::shared_ptr<RsmGrid> r4 = RsmGrid::read_tre_string(r.tre_string());
+  BOOST_CHECK_EQUAL(r4->number_fractional_col_digit(), 3);
+  BOOST_CHECK_SMALL(r4->sample_grid()(7, 8, 2) - r.sample_grid()(7, 8, 2),
+                    1e-3);
+  BOOST_CHECK_SMALL(r4->line_grid()(7, 8, 2) - r.line_grid()(7, 8, 2), 0.1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

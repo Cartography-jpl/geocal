@@ -218,11 +218,13 @@ public:
   virtual int min_sample() const {return min_sample_;}
   virtual int max_sample() const {return max_sample_;}
   virtual double min_x() const {return x_start();}
-  virtual double max_x() const {return x_start()+x_delta()*number_x(0);}
+  // The last grid node is at number - 1 (this used to be number, one node
+  // past the end of the grid).
+  virtual double max_x() const {return x_start()+x_delta()*(number_x(0) - 1);}
   virtual double min_y() const {return y_start();}
-  virtual double max_y() const {return y_start()+y_delta()*number_y(0);}
+  virtual double max_y() const {return y_start()+y_delta()*(number_y(0) - 1);}
   virtual double min_z() const {return z_start();}
-  virtual double max_z() const {return z_start()+z_delta()*number_z();}
+  virtual double max_z() const {return z_start()+z_delta()*(number_z() - 1);}
 
 //-----------------------------------------------------------------------
 /// If true, ignore igc errors in fit.

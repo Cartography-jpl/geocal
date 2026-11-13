@@ -969,6 +969,20 @@ QuaternionOrbitData::cf_look_vector
   return CartesianFixedLookVectorWithDerivative(cf);
 }
 
+// The point Gc would be without refraction: the point at the same height
+// on the ray that refraction_reverse gives. This is Gc if Ref is null.
+
+static boost::shared_ptr<CartesianFixed>
+uncorrected_point(const QuaternionOrbitData& Od, const CartesianFixed& Gc,
+                  const boost::shared_ptr<Refraction>& Ref)
+{
+  if(!Ref)
+    return Gc.create(Gc.position);
+  return SimpleDem(Gc.height_reference_surface()).
+    intersect(*Od.position_cf(), Ref->refraction_reverse(*Od.position_cf(), Gc),
+              1);
+}
+
 //-----------------------------------------------------------------------
 /// Find the ScLookVector that sees a given point.
 //-----------------------------------------------------------------------
@@ -979,22 +993,24 @@ QuaternionOrbitData::sc_look_vector
  const boost::shared_ptr<Refraction>& Ref,
  const boost::shared_ptr<VelocityAberration>& Vabb) const
 {
-  // TODO add VelocityAberration
-  CartesianFixedLookVector lv;
-  if(Ref) {
-    lv = Ref->refraction_reverse(*position_cf(), Gc);
-  } else {
-    boost::array<double, 3> p1 = Gc.position;
-    boost::array<double, 3> p2 = position_cf()->position;
-    lv.look_vector[0] = p1[0] - p2[0];
-    lv.look_vector[1] = p1[1] - p2[1];
-    lv.look_vector[2] = p1[2] - p2[2];
-  }
-  return sc_look_vector(lv);
+  // Undo what surface_intersect does, in reverse order: refraction, then
+  // velocity aberration (Vabb, or our own first order correction). This
+  // used to ignore Vabb and always apply the first order correction.
+  boost::shared_ptr<CartesianFixed> gc_uncorr =
+    uncorrected_point(*this, Gc, Ref);
+  if(Vabb)
+    return sc_look_vector(Vabb->velocity_aberration_reverse
+                          (*position_cf(), *gc_uncorr, velocity_cf()),
+                          false);
+  return sc_look_vector(CartesianFixedLookVector(*position_cf(), *gc_uncorr));
 }
 
 //-----------------------------------------------------------------------
-/// Find the ScLookVector that sees a given point.
+/// Find the ScLookVectorWithDerivative that sees a given point.
+///
+/// The derivatives are with respect to our position and attitude. The
+/// refraction and Vabb corrections are applied as constants (they change
+/// slowly with position).
 //-----------------------------------------------------------------------
 
 ScLookVectorWithDerivative
@@ -1003,21 +1019,26 @@ QuaternionOrbitData::sc_look_vector_with_derivative
  const boost::shared_ptr<Refraction>& Ref,
  const boost::shared_ptr<VelocityAberration>& Vabb) const
 {
-  // TODO add refraction and VelocityAberration
-  boost::array<double, 3> p1 = Gc.position;
-  boost::array<AutoDerivative<double>, 3> p2 = position_cf_with_derivative();
-  if(Ref) {
-    auto gc_uncorr =
-      SimpleDem().intersect(*position_cf(),
-			    Ref->refraction_reverse(*position_cf(), Gc),
-			    1);
-    p1 = gc_uncorr->position;
+  boost::shared_ptr<CartesianFixed> gc_uncorr =
+    uncorrected_point(*this, Gc, Ref);
+  boost::array<double, 3> p1 = gc_uncorr->position;
+  bool include_aberration = true;
+  if(Vabb) {
+    // The point that the Vabb corrected look vector sees, at the same
+    // distance as gc_uncorr.
+    CartesianFixedLookVector lv = Vabb->velocity_aberration_reverse
+      (*position_cf(), *gc_uncorr, velocity_cf());
+    double d = distance(*position_cf(), *gc_uncorr) / lv.length();
+    for(int i = 0; i < 3; ++i)
+      p1[i] = position_cf()->position[i] + lv.look_vector[i] * d;
+    include_aberration = false;
   }
+  boost::array<AutoDerivative<double>, 3> p2 = position_cf_with_derivative();
   CartesianFixedLookVectorWithDerivative lv;
   lv.look_vector[0] = p1[0] - p2[0];
   lv.look_vector[1] = p1[1] - p2[1];
   lv.look_vector[2] = p1[2] - p2[2];
-  return sc_look_vector(lv);
+  return sc_look_vector(lv, include_aberration);
 }
 
 //-----------------------------------------------------------------------

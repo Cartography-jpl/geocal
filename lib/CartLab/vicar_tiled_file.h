@@ -92,17 +92,17 @@ protected:
     std::vector<T> buf(this->size()[1]);
 // Line is 1 based for VICAR, so add 1 to our 0 based index.
 
-    int status = vicar_file().zvreadw(&buf[0], Min_index[0] + 1, band_id);
+    int status = vicar_file().zvreadw(buf.data(), Min_index[0] + 1, band_id);
     if(status != 1)
       throw VicarException(status,"zvread failed for " + 
 			   vicar_file().file_name());
-    Res = std::copy(&buf[Min_index[1]], &buf[Max_index[1]], Res);
+    Res = std::copy(buf.data() + Min_index[1], buf.data() + Max_index[1], Res);
     for(int i = Min_index[0] + 1; i < Max_index[0]; ++i) {
-      status = vicar_file().zvreadw(&buf[0], i + 1, band_id);
+      status = vicar_file().zvreadw(buf.data(), i + 1, band_id);
       if(status != 1)
 	throw VicarException(status,"zvread failed for " + 
 			     vicar_file().file_name());
-      Res = std::copy(&buf[Min_index[1]], &buf[Max_index[1]], Res);
+      Res = std::copy(buf.data() + Min_index[1], buf.data() + Max_index[1], Res);
     }
 // Vicar is odd about reading to the end of file, it will give errors
 // if we go back and try to read earlier parts of the file.

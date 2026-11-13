@@ -194,4 +194,35 @@ BOOST_AUTO_TEST_CASE(serialization_pandif)
 		      abs(pandif_imgr->read(ls, ss, nl, ns)))) <= 2);
 }
 
+// With allow_gore false, a pixel used to be 0 if any pixel in the whole tile
+// (padding outside the image included) was 0. Backport of the develop_2_0 fix.
+BOOST_AUTO_TEST_CASE(no_gore_is_window_based)
+{
+  const int n = 40;
+  boost::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
+  for(int i = 20; i < 24; ++i)
+    for(int j = 20; j < 24; ++j)
+      b1->write(i, j, 0);
+  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+      new RasterImageMultiBandVariable());
+  mb->add_raster_image(b1);
+  DoughnutAverage noallow(mb, 11, 5, false);
+  Array<double, 3> na = noallow.read_double(0, 0, n, n);
+  // Window around (35, 35) and (5, 5) has no gore (window is 11 wide)
+  BOOST_CHECK_CLOSE(na(0, 35, 35), 10.0, 1e-8);
+  BOOST_CHECK_CLOSE(na(0, 5, 5), 10.0, 1e-8);
+  // Next to the image edge, the window goes past it. That isn't gore.
+  BOOST_CHECK_CLOSE(na(0, 0, 0), 10.0, 1e-8);
+  BOOST_CHECK_CLOSE(na(0, 39, 2), 10.0, 1e-8);
+  // The window of (14, 14) is 9 to 19, just missing the gore at 20; that
+  // of (15, 15) has it in the corner.
+  BOOST_CHECK_CLOSE(na(0, 14, 14), 10.0, 1e-8);
+  BOOST_CHECK_EQUAL(na(0, 15, 15), 0.0);
+  // The same reading the image in small tiles, where the windows cross
+  // the tile edges.
+  DoughnutAverage noallow_tile(mb, 11, 5, false, 7, 9);
+  Array<double, 3> nat = noallow_tile.read_double(0, 0, n, n);
+  BOOST_CHECK_MATRIX_CLOSE(nat, na);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -32,7 +32,7 @@ public:
 		    int Tile_number_line = -1, int Tile_number_sample = -1)
   : GdalRasterImage(Fname, Driver_name, M, 1, Dt, Options, Number_tile,
 		    Tile_number_line, Tile_number_sample)
-  { }
+  { initialize(); }
 
 //-----------------------------------------------------------------------
 /// Constructor to write a new file.
@@ -46,7 +46,7 @@ public:
     : GdalRasterImage(Fname, Driver_name, Number_line, Number_sample, 1, 
 		      Dt, Options, Number_tile,
 		      Tile_number_line, Tile_number_sample)
-  { }
+  { initialize(); }
 
 //-----------------------------------------------------------------------
 /// Destructor.

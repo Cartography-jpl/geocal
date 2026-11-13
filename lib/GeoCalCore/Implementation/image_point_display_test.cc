@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
-#include "image_point_display.h"    
+#include "image_point_display.h"
+#include "coordinate_converter.h"
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(image_point_display, GlobalFixture)
@@ -60,6 +61,26 @@ BOOST_AUTO_TEST_CASE(first_column)
   id2.image_point(ImageCoordinate(10, 1), 6);
   BOOST_CHECK_EQUAL(id2(10, 0), 6);
   BOOST_CHECK_EQUAL(count_nonzero(id2), 5 + 4 - 1);
+}
+
+// A new file gets the color table (blue to red steps for color index 1 to
+// 10 etc.). The constructors that create a file call initialize(); before,
+// nothing called it.
+BOOST_AUTO_TEST_CASE(color_table)
+{
+  ImagePointDisplay id("", "MEM", 30, 40, GDT_Byte);
+  const GDALColorTable* ct = id.raster_band().GetColorTable();
+  BOOST_REQUIRE(ct != 0);
+  BOOST_CHECK_EQUAL(ct->GetColorEntry(0)->c4, 0);
+  BOOST_CHECK_EQUAL(ct->GetColorEntry(1)->c3, 255);
+  BOOST_CHECK_EQUAL(ct->GetColorEntry(10)->c1, 255);
+  BOOST_CHECK_EQUAL(ct->GetColorEntry(10)->c3, 0);
+  BOOST_CHECK_EQUAL(count_nonzero(id), 0);
+  MapInfo mi(boost::make_shared<GeodeticConverter>(), 50, 60, 60, 50, 10, 10);
+  ImagePointDisplay id2("", "MEM", mi, GDT_Byte);
+  BOOST_REQUIRE(id2.raster_band().GetColorTable() != 0);
+  BOOST_CHECK_EQUAL(id2.raster_band().GetColorTable()->GetColorEntry(1)->c3,
+                    255);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

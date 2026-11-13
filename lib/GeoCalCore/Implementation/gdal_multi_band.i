@@ -49,7 +49,7 @@ public:
   boost::shared_ptr<GdalRasterImage> gdal_raster_image(int band) const;
   const boost::shared_ptr<GDALDataset>& data_set() const;
   void flush() const;
-  void close() const;
+  void close();
   %pickle_init(1, self.gdal_raster_image(0).file_names[0], 
 	       self.gdal_raster_image(0).number_tile, 
 	       self.gdal_raster_image(0).number_tile_line, 

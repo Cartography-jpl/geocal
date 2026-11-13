@@ -52,6 +52,9 @@ BOOST_AUTO_TEST_CASE(create_and_read)
   BOOST_CHECK_EQUAL(all(2, 3, 4), 200 + 5 - 7);
   r.close();
   BOOST_CHECK(r.gdal_raster_image(0)->is_closed());
+  // close releases the dataset (it used to keep its own reference)
+  BOOST_CHECK(!r.data_set());
+  BOOST_CHECK_THROW(r.set_rpc(Rpc()), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(save_with_map_and_rpc)

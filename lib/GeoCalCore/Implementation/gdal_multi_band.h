@@ -30,13 +30,13 @@ public:
                 int Number_line, int Number_sample, int Number_band, int Dt,
                 const std::string& Options = "", int Number_tile = 4,
                 int Tile_number_line = -1, int Tile_number_sample = -1);
-  void set_rpc(const Rpc& R) { gdal_rpc(*gd, R); }
-  void set_map_info(const MapInfo& M) { gdal_map_info(*gd, M); }
+  void set_rpc(const Rpc& R) { gdal_rpc(*open_data_set(), R); }
+  void set_map_info(const MapInfo& M) { gdal_map_info(*open_data_set(), M); }
   static void save(const std::string& Oname, const std::string& Driver,
                    const RasterImageMultiBand& d, bool Log_progress = false,
                    int Dt = GDT_Byte, const std::string& Options = "");
   void flush() const;
-  void close() const;
+  void close();
 
   //-----------------------------------------------------------------------
   /// RasterImage, cast to GdalRasterImage.
@@ -55,5 +55,11 @@ public:
 
 private:
   boost::shared_ptr<GDALDataset> gd;
+  const boost::shared_ptr<GDALDataset>& open_data_set() const
+  {
+    if(!gd)
+      throw Exception("GdalMultiBand file is already closed");
+    return gd;
+  }
 };
 }

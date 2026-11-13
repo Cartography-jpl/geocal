@@ -153,7 +153,7 @@ void GdalMultiBand::flush() const
 /// files automatically does this. But this can be useful in some cases.
 //-----------------------------------------------------------------------
 
-void GdalMultiBand::close() const
+void GdalMultiBand::close()
 {
   BOOST_FOREACH(const boost::shared_ptr<RasterImage>& braw, raster_image_) {
     boost::shared_ptr<GdalRasterImage> b =
@@ -161,6 +161,9 @@ void GdalMultiBand::close() const
     if(b)
       b->close();
   }
+  // Release our reference too, otherwise the dataset (and the file)
+  // stays open.
+  gd.reset();
 }
 
 void GdalMultiBand::print(std::ostream& Os) const

@@ -10824,8 +10824,8 @@ SWIGINTERN PyObject *_wrap_GdalMultiBand_close(PyObject *self, PyObject *args) {
   GeoCal::GdalMultiBand *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  boost::shared_ptr< GeoCal::GdalMultiBand const > tempshared1 ;
-  boost::shared_ptr< GeoCal::GdalMultiBand const > *smartarg1 = 0 ;
+  boost::shared_ptr< GeoCal::GdalMultiBand > tempshared1 ;
+  boost::shared_ptr< GeoCal::GdalMultiBand > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
   
   (void)self;
@@ -10835,20 +10835,20 @@ SWIGINTERN PyObject *_wrap_GdalMultiBand_close(PyObject *self, PyObject *args) {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__GdalMultiBand_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "GdalMultiBand_close" "', argument " "1"" of type '" "GeoCal::GdalMultiBand const *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "GdalMultiBand_close" "', argument " "1"" of type '" "GeoCal::GdalMultiBand *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::GdalMultiBand > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr< const GeoCal::GdalMultiBand > * >(argp1);
+      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::GdalMultiBand > * >(argp1);
+      delete reinterpret_cast< boost::shared_ptr<  GeoCal::GdalMultiBand > * >(argp1);
       arg1 = const_cast< GeoCal::GdalMultiBand * >(tempshared1.get());
     } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr< const GeoCal::GdalMultiBand > * >(argp1);
+      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::GdalMultiBand > * >(argp1);
       arg1 = const_cast< GeoCal::GdalMultiBand * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
   {
     try {
-      ((GeoCal::GdalMultiBand const *)arg1)->close();
+      (arg1)->close();
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {

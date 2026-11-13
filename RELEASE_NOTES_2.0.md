@@ -760,3 +760,6 @@ replaced it long ago.
     length string arrays and throws for a non string attribute (it read
     garbage or segfaulted); an attribute name with no group is an attribute
     of the root group (`has_attribute` threw) (triage #49).
+  - `GdalMultiBand::close` releases the GDAL dataset, so the file is really
+    closed (it kept a reference). It is no longer const; `set_rpc` and
+    `set_map_info` after `close` throw (triage #50).

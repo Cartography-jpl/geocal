@@ -70,5 +70,17 @@ BOOST_AUTO_TEST_CASE(timing)
     ImageCoordinate ic = igc->image_coordinate(*gc);
 }
 
+BOOST_AUTO_TEST_CASE(image_ground_connection)
+{
+  ImageCoordinate ic(100, 200);
+  boost::shared_ptr<GroundCoordinate> gc = igccol->ground_coordinate(3, ic);
+  ImageCoordinate ic2 = igccol->image_coordinate(3, *gc);
+  // image_coordinate solves for the line to about 0.01 (it used to use the
+  // full orbit rather than the interpolated one ground_coordinate uses, so
+  // the round trip was 0.08 sample off).
+  BOOST_CHECK_SMALL(ic2.line - ic.line, 0.01);
+  BOOST_CHECK_SMALL(ic2.sample - ic.sample, 0.01);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

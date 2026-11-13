@@ -233,36 +233,25 @@ public:
     TimeWithDerivative t = TimeWithDerivative::time_pgs(tmin.pgs() + Toffset);
     return tt->image_coordinate_with_derivative(t, cam->frame_coordinate_with_derivative(sc_look_vector_with_derivative(t), band));
   }
+  // Use the same interpolated orbit data as ground_coordinate does, so
+  // image_coordinate is its inverse. (These used to take the attitude, and
+  // for the derivative the position too, from the full orbit, so the round
+  // trip was off by a fraction of a pixel.)
   ScLookVector sc_look_vector(Time T) const
   {
-    return igc.orbit_->sc_look_vector(T, look_vector(T));
+    boost::shared_ptr<QuaternionOrbitData> od = orbit_data(T);
+    return od->sc_look_vector(CartesianFixedLookVector(*od->position_cf(), *p));
   }
   ScLookVectorWithDerivative sc_look_vector_with_derivative
   (const TimeWithDerivative& T) const
   {
-    return igc.orbit_->sc_look_vector(T, look_vector_with_derivative(T));
-  }
-  CartesianFixedLookVector look_vector(Time T) const
-  {
-    boost::array<double, 3> p1 = p->position;
-    boost::array<double, 3> p2;
-    igc.position_cf(T, p2);
-    CartesianFixedLookVector lv;
-    lv.look_vector[0] = p1[0] - p2[0];
-    lv.look_vector[1] = p1[1] - p2[1];
-    lv.look_vector[2] = p1[2] - p2[2];
-    return lv;
-  }
-  CartesianFixedLookVectorWithDerivative 
-  look_vector_with_derivative(const TimeWithDerivative& T) const
-  {
-    boost::array<double, 3> p1 = p->position;
-    boost::array<AutoDerivative<double>, 3> p2 = igc.orbit_->position_cf_with_derivative(T);
+    boost::shared_ptr<QuaternionOrbitData> od = igc.orbit_data(T);
+    boost::array<AutoDerivative<double>, 3> p2 =
+      od->position_cf_with_derivative();
     CartesianFixedLookVectorWithDerivative lv;
-    lv.look_vector[0] = p1[0] - p2[0];
-    lv.look_vector[1] = p1[1] - p2[1];
-    lv.look_vector[2] = p1[2] - p2[2];
-    return lv;
+    for(int i = 0; i < 3; ++i)
+      lv.look_vector[i] = p->position[i] - p2[i];
+    return od->sc_look_vector(lv);
   }
 private:
   const IgcRollingShutter& igc;

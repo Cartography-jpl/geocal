@@ -804,3 +804,6 @@ replaced it long ago.
     #63, #64, #68).
   - `AirMspiIgc.view_azimuth` interpolates with the right weights; line and
     sample were swapped (triage #78).
+  - `abachd` `import_image_ms` names the image from the band count rather
+    than the loop variable left over from its loop (same name, but it failed
+    with no bands) (triage #80).

@@ -10625,14 +10625,14 @@ SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_2(PyObject *self, Py_ssize_
   PyObject *resultobj = 0;
   GeoCal::VicarFile *arg1 = 0 ;
   std::string *arg2 = 0 ;
-  float arg3 ;
+  double arg3 ;
   std::string *arg4 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::VicarFile > tempshared1 ;
   boost::shared_ptr< GeoCal::VicarFile > *smartarg1 = 0 ;
   int res2 = SWIG_OLDOBJ ;
-  float val3 ;
+  double val3 ;
   int ecode3 = 0 ;
   int res4 = SWIG_OLDOBJ ;
   
@@ -10664,11 +10664,11 @@ SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_2(PyObject *self, Py_ssize_
     }
     arg2 = ptr;
   }
-  ecode3 = SWIG_AsVal_float(swig_obj[2], &val3);
+  ecode3 = SWIG_AsVal_double(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "float""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "double""'");
   } 
-  arg3 = static_cast< float >(val3);
+  arg3 = static_cast< double >(val3);
   {
     std::string *ptr = (std::string *)0;
     res4 = SWIG_AsPtr_std_string(swig_obj[3], &ptr);
@@ -10714,13 +10714,13 @@ SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_3(PyObject *self, Py_ssize_
   PyObject *resultobj = 0;
   GeoCal::VicarFile *arg1 = 0 ;
   std::string *arg2 = 0 ;
-  float arg3 ;
+  double arg3 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::VicarFile > tempshared1 ;
   boost::shared_ptr< GeoCal::VicarFile > *smartarg1 = 0 ;
   int res2 = SWIG_OLDOBJ ;
-  float val3 ;
+  double val3 ;
   int ecode3 = 0 ;
   
   (void)self;
@@ -10751,11 +10751,11 @@ SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_3(PyObject *self, Py_ssize_
     }
     arg2 = ptr;
   }
-  ecode3 = SWIG_AsVal_float(swig_obj[2], &val3);
+  ecode3 = SWIG_AsVal_double(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "float""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "double""'");
   } 
-  arg3 = static_cast< float >(val3);
+  arg3 = static_cast< double >(val3);
   {
     try {
       (arg1)->label_set((std::string const &)*arg2,arg3);
@@ -10788,14 +10788,14 @@ SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_4(PyObject *self, Py_ssize_
   PyObject *resultobj = 0;
   GeoCal::VicarFile *arg1 = 0 ;
   std::string *arg2 = 0 ;
-  double arg3 ;
+  float arg3 ;
   std::string *arg4 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::VicarFile > tempshared1 ;
   boost::shared_ptr< GeoCal::VicarFile > *smartarg1 = 0 ;
   int res2 = SWIG_OLDOBJ ;
-  double val3 ;
+  float val3 ;
   int ecode3 = 0 ;
   int res4 = SWIG_OLDOBJ ;
   
@@ -10827,11 +10827,11 @@ SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_4(PyObject *self, Py_ssize_
     }
     arg2 = ptr;
   }
-  ecode3 = SWIG_AsVal_double(swig_obj[2], &val3);
+  ecode3 = SWIG_AsVal_float(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "double""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "float""'");
   } 
-  arg3 = static_cast< double >(val3);
+  arg3 = static_cast< float >(val3);
   {
     std::string *ptr = (std::string *)0;
     res4 = SWIG_AsPtr_std_string(swig_obj[3], &ptr);
@@ -10877,13 +10877,13 @@ SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_5(PyObject *self, Py_ssize_
   PyObject *resultobj = 0;
   GeoCal::VicarFile *arg1 = 0 ;
   std::string *arg2 = 0 ;
-  double arg3 ;
+  float arg3 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::VicarFile > tempshared1 ;
   boost::shared_ptr< GeoCal::VicarFile > *smartarg1 = 0 ;
   int res2 = SWIG_OLDOBJ ;
-  double val3 ;
+  float val3 ;
   int ecode3 = 0 ;
   
   (void)self;
@@ -10914,11 +10914,11 @@ SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_5(PyObject *self, Py_ssize_
     }
     arg2 = ptr;
   }
-  ecode3 = SWIG_AsVal_double(swig_obj[2], &val3);
+  ecode3 = SWIG_AsVal_float(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "double""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "float""'");
   } 
-  arg3 = static_cast< double >(val3);
+  arg3 = static_cast< float >(val3);
   {
     try {
       (arg1)->label_set((std::string const &)*arg2,arg3);
@@ -11154,7 +11154,7 @@ check_1:
       }
     }
     if (!_v) goto check_2;
-    return _wrap_VicarFile_label_set__SWIG_3(self, argc, argv);
+    return _wrap_VicarFile_label_set__SWIG_5(self, argc, argv);
   }
 check_2:
   
@@ -11167,7 +11167,7 @@ check_2:
       }
     }
     if (!_v) goto check_3;
-    return _wrap_VicarFile_label_set__SWIG_5(self, argc, argv);
+    return _wrap_VicarFile_label_set__SWIG_3(self, argc, argv);
   }
 check_3:
   
@@ -11200,7 +11200,7 @@ check_5:
       }
     }
     if (!_v) goto check_6;
-    PyObject *retobj = _wrap_VicarFile_label_set__SWIG_2(self, argc, argv);
+    PyObject *retobj = _wrap_VicarFile_label_set__SWIG_4(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -11215,7 +11215,7 @@ check_6:
       }
     }
     if (!_v) goto check_7;
-    PyObject *retobj = _wrap_VicarFile_label_set__SWIG_4(self, argc, argv);
+    PyObject *retobj = _wrap_VicarFile_label_set__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -11232,10 +11232,10 @@ fail:
     "  Possible C/C++ prototypes are:\n"
     "    GeoCal::VicarFile::label_set(std::string const &,int,std::string const &)\n"
     "    GeoCal::VicarFile::label_set(std::string const &,int)\n"
-    "    GeoCal::VicarFile::label_set(std::string const &,float,std::string const &)\n"
-    "    GeoCal::VicarFile::label_set(std::string const &,float)\n"
     "    GeoCal::VicarFile::label_set(std::string const &,double,std::string const &)\n"
     "    GeoCal::VicarFile::label_set(std::string const &,double)\n"
+    "    GeoCal::VicarFile::label_set(std::string const &,float,std::string const &)\n"
+    "    GeoCal::VicarFile::label_set(std::string const &,float)\n"
     "    GeoCal::VicarFile::label_set(std::string const &,std::string const &,std::string const &)\n"
     "    GeoCal::VicarFile::label_set(std::string const &,std::string const &)\n");
   return 0;
@@ -12335,8 +12335,8 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "VicarFile_label_set", _wrap_VicarFile_label_set, METH_VARARGS, "\n"
 		"VicarFile_label_set(VicarFile self, std::string const & F, int Val, std::string const & Property=\"\")\n"
-		"VicarFile_label_set(VicarFile self, std::string const & F, float Val, std::string const & Property=\"\")\n"
 		"VicarFile_label_set(VicarFile self, std::string const & F, double Val, std::string const & Property=\"\")\n"
+		"VicarFile_label_set(VicarFile self, std::string const & F, float Val, std::string const & Property=\"\")\n"
 		"VicarFile_label_set(VicarFile self, std::string const & F, std::string const & Val, std::string const & Property=\"\")\n"
 		"\n"
 		"GeoCal::VicarFile::label_set\n"
@@ -12563,8 +12563,8 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "VicarFile_label_set", _wrap_VicarFile_label_set, METH_VARARGS, "\n"
 		"label_set(VicarFile self, std::string const & F, int Val, std::string const & Property=\"\")\n"
-		"label_set(VicarFile self, std::string const & F, float Val, std::string const & Property=\"\")\n"
 		"label_set(VicarFile self, std::string const & F, double Val, std::string const & Property=\"\")\n"
+		"label_set(VicarFile self, std::string const & F, float Val, std::string const & Property=\"\")\n"
 		"label_set(VicarFile self, std::string const & F, std::string const & Val, std::string const & Property=\"\")\n"
 		"\n"
 		"GeoCal::VicarFile::label_set\n"

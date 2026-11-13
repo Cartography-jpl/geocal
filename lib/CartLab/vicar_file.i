@@ -67,11 +67,12 @@ def igc_glas_gfm_save_xml(self, value):
   void label_set(const std::string& F, 
 		 int Val,
 		 const std::string& Property = "");
-  void label_set(const std::string& F, 
-		 float Val,
-		 const std::string& Property = "");
+  // double before float, so a python float is written as a double
   void label_set(const std::string& F, 
 		 double Val,
+		 const std::string& Property = "");
+  void label_set(const std::string& F, 
+		 float Val,
 		 const std::string& Property = "");
   void label_set(const std::string& F, 
 		 const std::string& Val,
@@ -111,8 +112,6 @@ def __getitem__(self, key):
       if(tp == VicarFile.VICAR_INT):
          return self.label_int(ky, prop)
       elif(tp == VicarFile.VICAR_REAL):
-         return self.label_float(ky, prop)
-      elif(tp == VicarFile.VICAR_DOUBLE):
          return self.label_double(ky, prop)
       else:
          return self.label_string(ky, prop)
@@ -121,8 +120,6 @@ def __getitem__(self, key):
       if(tp == VicarFile.VICAR_INT):
          return self.label_int(key)
       elif(tp == VicarFile.VICAR_REAL):
-         return self.label_float(key)
-      elif(tp == VicarFile.VICAR_DOUBLE):
          return self.label_double(key)
       else:
          return self.label_string(key)

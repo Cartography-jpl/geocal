@@ -344,8 +344,6 @@ BOOST_AUTO_TEST_CASE(glas_gfm_xml)
     out.set_igc_glas_gfm(small_igc, VicarFile::GLAS_GFM_XML_FILE);
     out.close();
   }
-  // Note that the label list of a file open for writing isn't updated,
-  // so we only see the new label after reopening.
   VicarRasterImage in("test_out/vicar_glas.img");
   BOOST_CHECK(in.has_igc_glas_gfm());
   BOOST_CHECK(!in.has_rsm());
@@ -371,6 +369,29 @@ BOOST_AUTO_TEST_CASE(glas_gfm_xml)
   BOOST_CHECK(s1 && s2);
   BOOST_CHECK_SMALL(ic3.line - ic4.line, 1e-6);
   BOOST_CHECK_SMALL(ic3.sample - ic4.sample, 1e-6);
+  // Both RSM and GLAS/GFM on the same file (GLAS/GFM used to write the same
+  // file name as the RSM, so the second replaced the first)
+  // (XML only, NITF needs the installed boost_nitf_rsm; the file names
+  // are chosen the same way.)
+  {
+    {
+      VicarRasterImage out("test_out/vicar_both.img", "BYTE", 4, 4);
+      out.set_rsm(fix.rsm, VicarFile::RSM_XML_FILE);
+      out.set_igc_glas_gfm(small_igc, VicarFile::GLAS_GFM_XML_FILE);
+      out.close();
+    }
+    VicarRasterImage in3("test_out/vicar_both.img");
+    BOOST_CHECK(in3.has_rsm());
+    BOOST_CHECK(in3.has_igc_glas_gfm());
+    ImageCoordinate ic5, ic6;
+    bool s3;
+    in3.rsm()->image_coordinate(g, ic5, s3);
+    BOOST_CHECK(s3);
+    BOOST_CHECK_SMALL(ic3.line - ic5.line, 1e-6);
+    ic6 = in3.igc_glas_gfm()->image_coordinate(g);
+    BOOST_CHECK_SMALL(ic1.line - ic6.line, 1e-3);
+    BOOST_CHECK_SMALL(ic1.sample - ic6.sample, 1e-3);
+  }
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

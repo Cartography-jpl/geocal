@@ -746,3 +746,12 @@ replaced it long ago.
     sample, so the output didn't match the input at all, with or without
     `polyfit`. `img_in` must have a map projection (gtwarpxd needed that
     already) (triage #43).
+  - `VicarFile`: GLAS/GFM is written to `<stem>_glas_gfm.xml` (or `.ntf`);
+    it used the same name as the RSM, so setting both kept only the second,
+    and reading the other then failed. Double labels can be read
+    (`label<double>` always threw, since VICAR reports them as REAL) at full
+    precision; REAL labels read from python (`f[key]`) are doubles, and
+    python `label_set` with a float writes a double (it wrote a 6 digit
+    float). The label list of a file open for writing is kept up to date by
+    `label_set` and `label_delete` (it was only read when the file was
+    opened) (triage #44, #45).

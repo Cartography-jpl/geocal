@@ -533,6 +533,7 @@ void VicarFile::label_delete(const std::string& F, const std::string& Property)
     if(status != 1 && status != CANNOT_FIND_KEY && status != NO_SUCH_PROPERTY)
       throw VicarException(status, "Call to zldel failed");
   }
+  note_label_delete(F, Property);
 #else
   throw VicarNotAvailableException();
 #endif
@@ -572,6 +573,7 @@ void VicarFile::label_set(const std::string& F, int Val,
     if(status != 1)
       throw VicarException(status, "Call to zladd failed");
   }
+  note_label_set(F, Property, VICAR_INT);
 #else
   throw VicarNotAvailableException();
 #endif
@@ -611,6 +613,7 @@ void VicarFile::label_set(const std::string& F, float Val,
     if(status != 1)
       throw VicarException(status, "Call to zladd failed");
   }
+  note_label_set(F, Property, VICAR_REAL);
 #else
   throw VicarNotAvailableException();
 #endif
@@ -650,6 +653,7 @@ void VicarFile::label_set(const std::string& F, double Val,
     if(status != 1)
       throw VicarException(status, "Call to zladd failed");
   }
+  note_label_set(F, Property, VICAR_REAL);
 #else
   throw VicarNotAvailableException();
 #endif
@@ -691,6 +695,7 @@ void VicarFile::label_set(const std::string& F, const std::string& Val,
     if(status != 1)
       throw VicarException(status, "Call to zladd failed");
   }
+  note_label_set(F, Property, VICAR_STRING, static_cast<int>(Val.size()));
 #else
   throw VicarNotAvailableException();
 #endif
@@ -898,6 +903,7 @@ void VicarFile::rsm(const boost::shared_ptr<Rsm>& V, rsm_file_type File_type)
                        const_cast<char*>("PROPERTY"), "RSM_XML_FILE", NULL);
     if(status != 1 && status != CANNOT_FIND_KEY && status != NO_SUCH_PROPERTY)
       throw VicarException(status, "Call to zldel failed");
+    note_label_delete("RSM_XML_FILE", "GEOTIFF");
 #else
     throw VicarNotAvailableException();
 #endif
@@ -909,6 +915,7 @@ void VicarFile::rsm(const boost::shared_ptr<Rsm>& V, rsm_file_type File_type)
                        const_cast<char*>("PROPERTY"), "RSM_NITF_FILE", NULL);
     if(status != 1 && status != CANNOT_FIND_KEY && status != NO_SUCH_PROPERTY)
       throw VicarException(status, "Call to zldel failed");
+    note_label_delete("RSM_NITF_FILE", "GEOTIFF");
 #else
     throw VicarNotAvailableException();
 #endif
@@ -952,6 +959,7 @@ void VicarFile::igc_glas_gfm(
         const_cast<char*>("PROPERTY"), "GLAS_GFM_XML_FILE", NULL);
     if(status != 1 && status != CANNOT_FIND_KEY && status != NO_SUCH_PROPERTY)
       throw VicarException(status, "Call to zldel failed");
+    note_label_delete("GLAS_GFM_XML_FILE", "GEOTIFF");
 #else
     throw VicarNotAvailableException();
 #endif
@@ -963,6 +971,7 @@ void VicarFile::igc_glas_gfm(
         const_cast<char*>("PROPERTY"), "GLAS_GFM_NITF_FILE", NULL);
     if(status != 1 && status != CANNOT_FIND_KEY && status != NO_SUCH_PROPERTY)
       throw VicarException(status, "Call to zldel failed");
+    note_label_delete("GLAS_GFM_NITF_FILE", "GEOTIFF");
 #else
     throw VicarNotAvailableException();
 #endif
@@ -973,7 +982,8 @@ void VicarFile::igc_glas_gfm(
   if(p.extension().string() == ext)
     ext = ext + "2";
   boost::filesystem::path dir = p.parent_path();
-  std::string fname = p.stem().string() + ext;
+  // A different name than rsm() uses, so a file can have both.
+  std::string fname = p.stem().string() + "_glas_gfm" + ext;
   if(File_type == GLAS_GFM_NITF_FILE) {
     label_set("GLAS_GFM_NITF_FILE", fname, "GEOTIFF");
     if(Igc->naif_code() != CoordinateConverter::EARTH_NAIF_CODE)
@@ -1185,6 +1195,60 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
 /// VICAR library is installed then we just forward to that library,
 /// otherwise we throw an exception saying that it isn't available.
 //-----------------------------------------------------------------------
+
+//-----------------------------------------------------------------------
+/// Read a REAL label converted to double (VICAR reports double labels
+/// as REAL; reading them as float would lose precision). Prop can be
+/// null for a SYSTEM (or HISTORY) label.
+//-----------------------------------------------------------------------
+
+int VicarFile::zlget_double(int unit, const char* key, double* value,
+                            const char* prop)
+{
+#ifdef HAVE_VICAR_RTL
+  if(prop)
+    return zlget(unit, const_cast<char*>("PROPERTY"), const_cast<char*>(key),
+                 reinterpret_cast<char*>(value), "FORMAT", "DOUB", "PROPERTY",
+                 prop, NULL);
+  int status = zlget(unit, const_cast<char*>("SYSTEM"), const_cast<char*>(key),
+                     reinterpret_cast<char*>(value), "FORMAT", "DOUB", NULL);
+  if(status == CANNOT_FIND_KEY)
+    status = zlget(unit, const_cast<char*>("HISTORY"), const_cast<char*>(key),
+                   reinterpret_cast<char*>(value), "FORMAT", "DOUB", NULL);
+  return status;
+#else
+  throw VicarNotAvailableException();
+#endif
+}
+
+//-----------------------------------------------------------------------
+/// Keep the label list up to date when we add a label (it is otherwise
+/// only read when the file is opened).
+//-----------------------------------------------------------------------
+
+void VicarFile::note_label_set(const std::string& F,
+                               const std::string& Property, int Type,
+                               int Maxlength)
+{
+  std::string k = (Property == "" ? F : Property + " " + F);
+  label_type_[k] = Type;
+  label_nelement_[k] = 1;
+  if(Type == VICAR_STRING)
+    label_maxlength_[k] = Maxlength;
+  else
+    label_maxlength_.erase(k);
+  if(Property != "")
+    prop_set_.insert(Property);
+}
+
+void VicarFile::note_label_delete(const std::string& F,
+                                  const std::string& Property)
+{
+  std::string k = (Property == "" ? F : Property + " " + F);
+  label_type_.erase(k);
+  label_nelement_.erase(k);
+  label_maxlength_.erase(k);
+}
 
 int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
                       int ulen, const char* prop)

@@ -1257,6 +1257,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * #41 `LsmMatcher` constructor (`lsm_matcher.cc`)
   * #42 `WorldView2CloudMask::calc` edge (`worldview2_cloudmask.cc`)
   * #43 `warp_image` distortion table (`python/geocal/warp_image.py`)
+  * #44, #45 `VicarFile` GLAS/GFM name, double labels, label list (`vicar_file.{h,cc,i}`)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

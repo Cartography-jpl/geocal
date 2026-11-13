@@ -212,15 +212,26 @@ BOOST_AUTO_TEST_CASE(label_set_get)
     out.label_delete("NOT_THERE");
     out.label_delete("NOT_THERE", "MYPROP");
     out.label_delete("NOT_THERE", "NOT_A_PROPERTY");
-    // Note the label list of a file open for write isn't updated until
-    // the file is reopened.
+    // The label list of a file open for write is kept up to date (it used
+    // to only be updated when the file was reopened)
+    BOOST_CHECK(out.has_label("MYINT"));
+    BOOST_CHECK(out.has_label("PDOUB", "MYPROP"));
+    BOOST_CHECK(!out.has_label("TOBEDELETED"));
+    BOOST_CHECK(!out.has_label("PTOBEDELETED", "MYPROP"));
+    BOOST_CHECK_EQUAL(out.property().count("MYPROP"), 1u);
+    BOOST_CHECK(out.label_type().at("MYDOUB") == VicarFile::VICAR_REAL);
+    BOOST_CHECK(out.label_type().at("MYSTR") == VicarFile::VICAR_STRING);
   }
   VicarFile in(f);
   BOOST_CHECK_EQUAL(in.label<int>("MYINT"), 44);
   BOOST_CHECK_CLOSE(in.label<float>("MYREAL"), 1.5f, 1e-6);
-  // Labels written as double are read back as REAL (single precision),
-  // the label list has no double type.
+  // VICAR reports labels written as double as REAL. They can be read as
+  // float or (at full precision) as double.
   BOOST_CHECK_CLOSE(in.label<float>("MYDOUB"), 2.25f, 1e-6);
+  BOOST_CHECK_EQUAL(in.label<double>("MYDOUB"), 2.25);
+  BOOST_CHECK_EQUAL(in.label<double>("PDOUB", "MYPROP"), 3.125);
+  BOOST_CHECK_EQUAL(in.label<std::vector<double>>("MYDOUB").size(), 1u);
+  BOOST_CHECK_EQUAL(in.label<double>("MYREAL"), 1.5);
   BOOST_CHECK_EQUAL(in.label<std::string>("MYSTR"), "hello world");
   BOOST_CHECK_EQUAL(in.label_string("MYSTR"), "hello world");
   BOOST_CHECK_EQUAL(in.label<int>("PINT", "MYPROP"), 45);
@@ -253,6 +264,25 @@ BOOST_AUTO_TEST_CASE(label_set_get)
   BOOST_CHECK(!in.has_rsm());
   BOOST_CHECK(!in.has_igc_glas_gfm());
   BOOST_CHECK_THROW(in.map_info(), Exception);
+}
+
+// A double label keeps its precision (label<double> used to always throw,
+// since VICAR reports double labels as REAL)
+BOOST_AUTO_TEST_CASE(double_label_precision)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  std::string f = "test_out/vicar_double_label.img";
+  {
+    VicarFile out(f, 3, 4, "BYTE");
+    out.label_set("DLAB", 1.234567890123);
+    out.label_set("DLAB", 1.234567890123, "GEOTIFF");
+  }
+  VicarFile in(f);
+  BOOST_CHECK_CLOSE(in.label<double>("DLAB"), 1.234567890123, 1e-12);
+  BOOST_CHECK_CLOSE(in.label<double>("DLAB", "GEOTIFF"), 1.234567890123, 1e-12);
+  BOOST_CHECK_THROW(in.label<double>("NOT_THERE"), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(label_set_double_property)

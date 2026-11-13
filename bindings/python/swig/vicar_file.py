@@ -358,8 +358,6 @@ class VicarFile(geocal_swig.generic_object.GenericObject):
           if(tp == VicarFile.VICAR_INT):
              return self.label_int(ky, prop)
           elif(tp == VicarFile.VICAR_REAL):
-             return self.label_float(ky, prop)
-          elif(tp == VicarFile.VICAR_DOUBLE):
              return self.label_double(ky, prop)
           else:
              return self.label_string(ky, prop)
@@ -368,8 +366,6 @@ class VicarFile(geocal_swig.generic_object.GenericObject):
           if(tp == VicarFile.VICAR_INT):
              return self.label_int(key)
           elif(tp == VicarFile.VICAR_REAL):
-             return self.label_float(key)
-          elif(tp == VicarFile.VICAR_DOUBLE):
              return self.label_double(key)
           else:
              return self.label_string(key)

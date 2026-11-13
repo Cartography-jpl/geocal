@@ -214,6 +214,23 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 41 | Fixed | `ca0145a2` |
 | 42 | Confirmed and fixed: off by one | `3c43ec90` |
 | 43 | Fixed: the distortion table is in reference image space. The row was wrong that polyfit worked: its test only checked for a nonzero image, and it gave the same wrong output | `667ef984` |
+| 44 | Fixed: GLAS/GFM writes `<stem>_glas_gfm.xml`/`.ntf` (the label holds the name, so older files still read) | `7ae64de9` |
+| 45 | Fixed: VICAR reports a DOUB label as REAL, so `label<double>` (which compared against a data type value) always threw; REAL labels now read through `zlget` FORMAT DOUB; label list kept current on write; python writes doubles (SWIG ranks a `float` overload ahead of `double` whatever the declaration order, so the python `float` overload is gone) | `7ae64de9`, `0267aca3`, `0b9063a8` |
+| 46 | Accepted (no change) | — |
+| 47 | Left for rifle (may be the frenchpeas VICAR build) | — |
+| 49 | Fixed: scalar attributes, fixed length string arrays, non string attribute throws, no group means the root group | `ff2d59be` |
+| 50 | Fixed; `close` is no longer const | `d59dfd8c` |
+| 51 | Fixed: writes check for update access; the `Gdal` destructor reports a failed flush instead of aborting | `864e4e07` |
+| 52 | Half not a bug (`longitude()` is -180 to 180 by contract, `longitude360()` exists). The real problem was a map crossing 180 reading back as `Geodetic`; such a map becomes `Geodetic360` | `864e4e07` |
+| 53 | Fixed (missing `return`) | `bf51b6c4` |
+| 54 | Fixed: the 5D Jacobian prints one variable at a time | `040eb7c6` |
+| 55 | Accepted (no change) | — |
+| 56 | Fixed: all 5; golden archives added | `6ca95a95` |
+| 57 | Accepted; GeoCal `Exception` naming the directory, class comment | `517fb5eb` |
+| 58 | Fixed with `load_construct_data` (the default argument constructor is public API); the round trip registry now unsets `ELEV_ROOT` instead of setting it | `bcb0091c`, `5b7ae6f2` |
 
 Rifle checks from this group: `tie_point_collect_picmtch_test.py` (2 tests use `warp_image` and `picmtch5`; they need
 rifle data), and the `picmtch5` bintests (frenchpeas's known `installcheck` issue; they pass with `pytest`).
+
+Rifle checks from group 5: #47 (compressed VICAR through `VicarRasterImage`); `glas_gfm` and RSM NITF writes through
+`VicarFile` (need the installed `boost_nitf_rsm`, so only the XML case is in the C++ test).

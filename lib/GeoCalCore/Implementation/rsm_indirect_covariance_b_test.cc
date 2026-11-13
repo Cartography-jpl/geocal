@@ -85,4 +85,29 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_EQUAL(cov->triangulation_id(),
 		    rcov->triangulation_id());
 }
+BOOST_AUTO_TEST_CASE(copy)
+{
+  // A copy lost the RsmBParameterDesc part (normalization, powers and
+  // parameters); it was left default constructed. Backport of the
+  // develop_2_0 fix.
+  Rsm r(rp_from_rpc, cconv);
+  auto cov = boost::make_shared<RsmIndirectCovarianceB>
+    (*igc, -100, 100, *r.rsm_id(), "Triangulation_1");
+  blitz::Array<int, 2> row_power(3,3);
+  row_power = 1,0,0,
+              0,1,0,
+              0,0,1;
+  cov->row_power(row_power);
+  RsmIndirectCovarianceB cov3(*cov);
+  BOOST_CHECK_MATRIX_CLOSE(cov3.normalization_scale(),
+			   cov->normalization_scale());
+  BOOST_CHECK_MATRIX_CLOSE(cov3.normalization_offset(),
+			   cov->normalization_offset());
+  BOOST_CHECK(blitz::all(cov3.row_power() == cov->row_power()));
+  BOOST_CHECK(blitz::all(cov3.col_power() == cov->col_power()));
+  BOOST_CHECK_EQUAL(cov3.number_parameter(), cov->number_parameter());
+  BOOST_CHECK(cov3.normalization_scale().data() !=
+	      cov->normalization_scale().data());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -175,11 +175,20 @@ RsmIndirectCovarianceB::RsmIndirectCovarianceB
 }
 
 RsmIndirectCovarianceB::RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V)
-  : RsmIndirectCovariance(V.image_identifier(), V.rsm_support_data_edition(),
+  : RsmBParameterDesc(),
+    RsmIndirectCovariance(V.image_identifier(), V.rsm_support_data_edition(),
 			  V.triangulation_id()),
     cvdate(V.covariance_version_date()),
     m_(V.mapping_matrix().copy())
 {
+  // RsmBParameterDesc is noncopyable, so copy its part here. (It used to
+  // be left default constructed, so a copy lost the normalization, powers
+  // and parameters.)
+  normalization_scale_.reference(V.normalization_scale_.copy());
+  normalization_offset_.reference(V.normalization_offset_.copy());
+  row_power_.reference(V.row_power_.copy());
+  col_power_.reference(V.col_power_.copy());
+  parameter_.reference(V.parameter_.copy());
   for(auto i : V.subgroup())
     add_subgroup(boost::make_shared<RsmBSubgroup>(*i));
   if(V.has_unmodeled_error_covariance())

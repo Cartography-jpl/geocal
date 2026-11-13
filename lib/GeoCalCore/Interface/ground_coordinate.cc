@@ -181,10 +181,12 @@ void GeoCal::convert_position_and_velocity
   Vel_ci[1] = to[4];
   Vel_ci[2] = to[5];
 
+  // Use the matrix with its time derivative (this used to use the plain
+  // matrix, so the rotation had no time derivative).
   AutoDerivative<double> m2[3][3];
   for(int i = 0; i < 3; ++i)
     for(int j = 0; j < 3; ++j)
-      m2[i][j] = m[i][j];
+      m2[i][j] = mder[i][j];
   Cf_to_ci_q = matrix_to_quaternion(m2);
   normalize(Cf_to_ci_q);
 }
@@ -270,10 +272,12 @@ void GeoCal::convert_position_and_velocity
   Vel_cf[1] = to[4];
   Vel_cf[2] = to[5];
 
+  // Use the matrix with its time derivative (this used to use the plain
+  // matrix, so the rotation had no time derivative).
   AutoDerivative<double> m2[3][3];
   for(int i = 0; i < 3; ++i)
     for(int j = 0; j < 3; ++j)
-      m2[i][j] = m[i][j];
+      m2[i][j] = mder[i][j];
   Ci_to_cf_q = matrix_to_quaternion(m2);
   normalize(Ci_to_cf_q);
 }

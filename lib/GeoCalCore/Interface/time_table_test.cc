@@ -128,5 +128,39 @@ BOOST_AUTO_TEST_CASE(serialization_measured_time_table)
   BOOST_CHECK_EQUAL(ttr->max_line(), 100);
 }
 
+// time() at the ends of the allowed range, min_line() - 1 and
+// max_line() + 1, which are the padding times. max_line() + 1 used to read
+// one past the end of the time list (OrbitListCache asks for exactly this
+// line); that aborts in -O0 builds (_GLIBCXX_ASSERTIONS).
+BOOST_AUTO_TEST_CASE(measured_time_table_range_ends)
+{
+  Time t = Time::parse_time("2003-01-01T10:30:00Z");
+  std::vector<Time> tlist;
+  tlist.reserve(5);
+  for(int i = 0; i < 5; ++i)
+    tlist.push_back(t + 2.0 * i);
+  MeasuredTimeTable tt(tlist, 3);
+  Time tres;
+  FrameCoordinate fres;
+  tt.time(ImageCoordinate(tt.max_line() + 1, 4), tres, fres);
+  BOOST_CHECK(fabs(tres - tt.max_time()) < 1e-6);
+  BOOST_CHECK(fabs(tres - (t + 10.0)) < 1e-6);
+  BOOST_CHECK_CLOSE(fres.sample, 4.0, 1e-8);
+  tt.time(ImageCoordinate(tt.min_line() - 1, 4), tres, fres);
+  BOOST_CHECK(fabs(tres - (t - 2.0)) < 1e-6);
+  // Half way into the last padding interval
+  tt.time(ImageCoordinate(tt.max_line() + 0.5, 4), tres, fres);
+  BOOST_CHECK(fabs(tres - (t + 9.0)) < 1e-6);
+  TimeWithDerivative tdres;
+  FrameCoordinateWithDerivative fdres;
+  tt.time_with_derivative(
+      ImageCoordinateWithDerivative(AutoDerivative<double>(tt.max_line() + 1),
+                                    AutoDerivative<double>(4)),
+      tdres, fdres);
+  BOOST_CHECK(fabs(tdres.value() - (t + 10.0)) < 1e-6);
+  BOOST_CHECK_THROW(
+      tt.time(ImageCoordinate(tt.max_line() + 1.5, 4), tres, fres), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

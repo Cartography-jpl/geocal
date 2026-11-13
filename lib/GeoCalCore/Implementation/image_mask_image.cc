@@ -39,8 +39,10 @@ void ImageMaskImage::unmasked_bounding_box(int& Minline, int &Minsample,
 bool ImageMaskImage::area_any_masked
 (int Line, int Sample, int Number_line, int Number_sample) const
 {
-  if(Line < 0 || Line + Number_line >= img->number_line() ||
-     Sample < 0 || Sample + Number_sample >= img->number_sample()) {
+  // An area ending exactly at the edge is inside the image (this used to
+  // check >=, so it was treated as outside).
+  if(Line < 0 || Line + Number_line > img->number_line() ||
+     Sample < 0 || Sample + Number_sample > img->number_sample()) {
     if(oh == OUTSIDE_MASKED)
       return true;
     if(oh == OUTSIDE_NOT_MASKED)

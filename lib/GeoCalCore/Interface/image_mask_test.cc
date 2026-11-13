@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "image_mask.h"
+#include "image_mask_image.h"
+#include "memory_raster_image.h"
 #include "geodetic.h"
 
 using namespace GeoCal;
@@ -82,6 +84,22 @@ BOOST_AUTO_TEST_CASE(offset_image_mask)
   BOOST_CHECK(!omf.mask(7, 8));
   BOOST_CHECK(omf.area_any_masked(7, 9, 1, 1));
   BOOST_CHECK(!omf.area_any_masked(7, 11, 1, 3));
+}
+
+// An area that ends exactly at the edge of the image is inside the image (it
+// used to be treated as outside).
+BOOST_AUTO_TEST_CASE(image_mask_image_area_at_edge)
+{
+  boost::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(10, 20, 1));
+  img->write(2, 3, 0);
+  ImageMaskImage err(img, 0, ImageMaskImage::OUTSIDE_ERROR);
+  BOOST_CHECK(!err.area_any_masked(8, 0, 2, 2));
+  BOOST_CHECK(!err.area_any_masked(0, 18, 2, 2));
+  BOOST_CHECK(!err.area_any_masked(8, 18, 2, 2));
+  BOOST_CHECK(err.area_any_masked(1, 2, 3, 3));
+  // One past the edge is still outside
+  BOOST_CHECK_THROW(err.area_any_masked(8, 18, 3, 2), Exception);
+  BOOST_CHECK_THROW(err.area_any_masked(8, 18, 2, 3), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

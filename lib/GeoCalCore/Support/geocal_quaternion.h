@@ -403,9 +403,16 @@ inline boost::math::quaternion<double> interpolate_quaternion_rotation
     t = -t;
   }
   double delta_ang = 2.0 * std::acos(t);
-  if(delta_ang < 1e-8)	// Handle degenerate case of Q1 and Q2
-    // almost the same.
-    return Q1;
+  if(delta_ang < 1e-8) {
+    // Handle degenerate case of Q1 and Q2 almost the same, with the small
+    // angle approximation (the same as the AutoDerivative version).
+    double sratio = toffset / tspace;
+    double v1 = delta_quat.R_component_2() * sratio;
+    double v2 = delta_quat.R_component_3() * sratio;
+    double v3 = delta_quat.R_component_4() * sratio;
+    return boost::math::quaternion<double>
+      (std::sqrt(1 - (v1 * v1 + v2 * v2 + v3 * v3)), v1, v2, v3) * Q1;
+  }
   double d_ang = delta_ang * toffset / tspace;
   double sratio = std::sin(d_ang / 2.0) / std::sin(delta_ang / 2.0);
   boost::math::quaternion<double> 

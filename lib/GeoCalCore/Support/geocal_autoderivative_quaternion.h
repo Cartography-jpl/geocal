@@ -91,12 +91,17 @@ inline boost::math::quaternion<AutoDerivative<double> > interpolate_quaternion_r
   // because this doesn't have the right derivatives. Instead, we use
   // the small angle approximation to avoid doing a divide by zero.
   if(delta_ang < 1e-8)	{
+    // Small angle approximation: the vector part scales with the time
+    // fraction, and the real part keeps this a unit quaternion. (This used
+    // to use 1 - fraction^2 / 2 for the real part, which isn't a unit
+    // quaternion, so the values and derivatives were off.) The double
+    // version uses the same formula.
     AutoDerivative<double> sratio = toffset / tspace;
+    AutoDerivative<double> v1 = delta_quat.R_component_2() * sratio;
+    AutoDerivative<double> v2 = delta_quat.R_component_3() * sratio;
+    AutoDerivative<double> v3 = delta_quat.R_component_4() * sratio;
     boost::math::quaternion<AutoDerivative<double> >
-      d_quat(1 - (sratio * sratio) / 2.0,
-	     delta_quat.R_component_2() * sratio,
-	     delta_quat.R_component_3() * sratio,
-	     delta_quat.R_component_4() * sratio);
+      d_quat(std::sqrt(1 - (v1 * v1 + v2 * v2 + v3 * v3)), v1, v2, v3);
     return d_quat * Q1;
   }
   AutoDerivative<double> sratio = 

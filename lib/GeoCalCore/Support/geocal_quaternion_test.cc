@@ -1,6 +1,8 @@
 #include "unit_test_support.h"
+#include "auto_derivative.h"
 #include "geocal_quaternion.h"    
 #include "constant.h"
+#include "geocal_autoderivative_quaternion.h"
 using namespace GeoCal;
 using namespace blitz;
 
@@ -94,6 +96,66 @@ BOOST_AUTO_TEST_CASE(sign_change_test)
     std::cerr << q3 << "\n"
 	      << quaternion_delta_angle(q1, q3) << "\n";
   BOOST_CHECK(quaternion_delta_angle(q1, q3) < 0.02);
+}
+
+// Value and derivatives of the AutoDerivative version of
+// interpolate_quaternion_rotation against finite differences, for nearly
+// equal quaternions (the small angle branch, which wasn't a unit quaternion)
+// and larger rotations.
+namespace {
+boost::math::quaternion<AutoDerivative<double> >
+interp_ad(const blitz::Array<double, 1>& X, bool With_grad)
+{
+  std::vector<AutoDerivative<double> > x;
+  for(int i = 0; i < X.rows(); ++i)
+    x.push_back(With_grad ? AutoDerivative<double>(X(i), i, X.rows()) :
+                AutoDerivative<double>(X(i)));
+  boost::math::quaternion<AutoDerivative<double> > q1 =
+    quat_rot("zyx", x[0], x[1], x[2]);
+  boost::math::quaternion<AutoDerivative<double> > q2 =
+    quat_rot("zyx", x[3], x[4], x[5]);
+  return interpolate_quaternion_rotation(q1, q2, x[6], 3.0);
+}
+double comp(const boost::math::quaternion<AutoDerivative<double> >& Q,
+            int C, int Deriv = -1)
+{
+  AutoDerivative<double> v = (C == 0 ? Q.R_component_1() :
+                              C == 1 ? Q.R_component_2() :
+                              C == 2 ? Q.R_component_3() :
+                              Q.R_component_4());
+  return Deriv < 0 ? v.value() : v.gradient()(Deriv);
+}
+}
+
+BOOST_AUTO_TEST_CASE(interpolate_quaternion_rotation_derivative)
+{
+  double deltas[] = {0.0, 1e-10, 0.004, 0.5};
+  for(double delta : deltas) {
+    blitz::Array<double, 1> x(7);
+    x = 0.3, 0.2, 0.1, 0.3 + delta, 0.2 - delta / 2, 0.1 + delta / 3, 1.2;
+    boost::math::quaternion<AutoDerivative<double> > q = interp_ad(x, true);
+    boost::math::quaternion<double> qd =
+      interpolate_quaternion_rotation(quat_rot("zyx", x(0), x(1), x(2)),
+                                      quat_rot("zyx", x(3), x(4), x(5)),
+                                      x(6), 3.0);
+    BOOST_CHECK_SMALL(quaternion_delta_angle(value(q), qd), 1e-10);
+    BOOST_CHECK_CLOSE(norm(value(q)), 1.0, 1e-8);
+    double eps = 1e-5;
+    for(int i = 0; i < 7; ++i) {
+      blitz::Array<double, 1> xp(x.copy()), xm(x.copy());
+      xp(i) += eps;
+      xm(i) -= eps;
+      boost::math::quaternion<AutoDerivative<double> > qp = interp_ad(xp, false);
+      boost::math::quaternion<AutoDerivative<double> > qm = interp_ad(xm, false);
+      for(int c = 0; c < 4; ++c) {
+        double fd = (comp(qp, c) - comp(qm, c)) / (2 * eps);
+        BOOST_CHECK_MESSAGE(fabs(fd - comp(q, c, i)) < 1e-6,
+                            "delta " << delta << " variable " << i
+                            << " component " << c << ": " << comp(q, c, i)
+                            << " vs " << fd);
+      }
+    }
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

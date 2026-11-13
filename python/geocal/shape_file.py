@@ -77,7 +77,9 @@ if have_shape_file:
 
         def close(self):
             """Close the file and write everything to disk"""
-            if self.data_source is not None:
+            # getattr, because __del__ calls this even if __init__ failed
+            # before data_source was set.
+            if getattr(self, "data_source", None) is not None:
                 self.data_source.SyncToDisk()
             self.data_source = None
 

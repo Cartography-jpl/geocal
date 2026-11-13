@@ -82,7 +82,7 @@ gtwarpxd inp=&img_in out=&img_out ref=&ref_img 'coverref interp=&interp +
     def post_run(self) -> None:
         if self.tpgrid_out:
             tpcol = TiePointCollection()
-            f = VicarLiteRasterImage(self.img_out)
+            f = VicarLiteRasterImage(str(self.img_out))
             tpcol.add_ibis_file("gridout1", f, None)
             write_shelve(self.tpgrid_out, tpcol)
 
@@ -92,7 +92,7 @@ gtwarpxd inp=&img_in out=&img_out ref=&ref_img 'coverref interp=&interp +
         )
         data = np.empty((npts, 4))
         i = 0
-        ref = VicarLiteRasterImage(self.ref_img)
+        ref = VicarLiteRasterImage(str(self.ref_img))
         for tp in self.tpcol:
             ic = tp.image_coordinate(self.image_index)
             if ic:

@@ -1,8 +1,8 @@
 import inspect
 import os
-from pathlib import Path
 import time
 import warnings
+from pathlib import Path
 
 import pytest
 from fixtures.require_check import require_serialize
@@ -46,7 +46,12 @@ def test_sqlite_deprecated(isolated_dir):
         # shelve_time_after opens the shelve once for each of its arguments.
         assert len(dep) in (1, 2)
         assert "sqlite shelve" in str(dep[0].message)
-        assert all(x.filename == __file__ and x.lineno == line for x in dep)
+        # installcheck gives pytest a relative path, so compare resolved paths
+        assert all(
+            os.path.realpath(x.filename) == os.path.realpath(__file__)
+            and x.lineno == line
+            for x in dep
+        )
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         ic = ImageCoordinate(1, 2)

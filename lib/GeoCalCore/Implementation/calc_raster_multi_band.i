@@ -14,8 +14,9 @@ namespace GeoCal {
 class CalcRasterMultiBand: public RasterImageMultiBandVariable {
 public:
   virtual boost::shared_ptr<RasterImage> raster_image_ptr(int band);
-protected:
+  // Public, see calc_raster.i
   %python_attribute2_nonconst(data, data_ptr, blitz::Array<double, 3>&)
+protected:
   virtual std::string desc() const;
   virtual void calc(int Lstart, int Sstart) const = 0; 
   CalcRasterMultiBand();

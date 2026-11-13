@@ -84,7 +84,11 @@ public:
 /// special handling for this
 //-----------------------------------------------------------------------
 
-  bool is_geodetic_360() const { return map_info_->is_geodetic_360(); }
+  bool is_geodetic_360() const
+  {
+    // No MapInfo isn't Geodetic360 (this used to dereference null)
+    return map_info_ && map_info_->is_geodetic_360();
+  }
 protected:
 //-----------------------------------------------------------------------
 /// Default constructor, derived classes should fill in protected

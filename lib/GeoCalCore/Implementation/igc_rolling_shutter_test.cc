@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <sstream>
 #include "igc_rolling_shutter.h"
 #include "rolling_shutter_constant_time_table.h"
 #include "quaternion_camera.h"
@@ -301,6 +302,17 @@ BOOST_AUTO_TEST_CASE(expected_points)
     BOOST_CHECK(GeoCal::distance(*igc->ground_coordinate(iclist[i]), 
 				 *gclist[i]) < 0.1);
   }
+}
+
+// Printing an igc with no image (this fixture has none) used to dereference
+// null.
+BOOST_AUTO_TEST_CASE(print_no_image)
+{
+  if(!igc)
+    return;
+  std::ostringstream os;
+  os << *igc;
+  BOOST_CHECK(os.str().find("No image") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

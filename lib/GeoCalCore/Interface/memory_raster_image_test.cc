@@ -179,5 +179,14 @@ BOOST_AUTO_TEST_CASE(filled_with_zero)
   BOOST_CHECK(blitz::all(im2.data() == 0));
 }
 
+// A raster with no MapInfo isn't Geodetic360 (this used to dereference
+// null, a segfault from python).
+BOOST_AUTO_TEST_CASE(is_geodetic_360_no_map_info)
+{
+  MemoryRasterImage img(4, 5);
+  BOOST_CHECK(!img.has_map_info());
+  BOOST_CHECK(!img.is_geodetic_360());
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

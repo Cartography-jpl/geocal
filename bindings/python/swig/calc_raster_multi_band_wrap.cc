@@ -7058,7 +7058,6 @@ SWIGINTERN PyObject *_wrap_CalcRasterMultiBand__v_data(PyObject *self, PyObject 
   boost::shared_ptr< GeoCal::CalcRasterMultiBand > tempshared1 ;
   boost::shared_ptr< GeoCal::CalcRasterMultiBand > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
-  SwigDirector_CalcRasterMultiBand *darg = 0;
   blitz::Array< double,3 > *result = 0 ;
   
   (void)self;
@@ -7079,10 +7078,9 @@ SWIGINTERN PyObject *_wrap_CalcRasterMultiBand__v_data(PyObject *self, PyObject 
       arg1 = const_cast< GeoCal::CalcRasterMultiBand * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  darg = dynamic_cast<SwigDirector_CalcRasterMultiBand *>(arg1);
   {
     try {
-      result = (blitz::Array< double,3 > *) &(darg)->data_ptr();
+      result = (blitz::Array< double,3 > *) &(arg1)->data_ptr();
     } catch (Swig::DirectorException &e) {
       SWIG_fail;
     } catch (const PythonException& e) {
@@ -9981,7 +9979,16 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
 	 { "CalcRasterMultiBand_raster_image", _wrap_CalcRasterMultiBand_raster_image, METH_VARARGS, "CalcRasterMultiBand_raster_image(CalcRasterMultiBand self, int band) -> boost::shared_ptr< GeoCal::RasterImage >"},
-	 { "CalcRasterMultiBand__v_data", _wrap_CalcRasterMultiBand__v_data, METH_O, "CalcRasterMultiBand__v_data(CalcRasterMultiBand self) -> BlitzArray_double_3"},
+	 { "CalcRasterMultiBand__v_data", _wrap_CalcRasterMultiBand__v_data, METH_O, "\n"
+		"CalcRasterMultiBand__v_data(CalcRasterMultiBand self) -> BlitzArray_double_3\n"
+		"\n"
+		"GeoCal::CalcRasterMultiBand::data_ptr\n"
+		"The array that calc fills in.  \n"
+		"\n"
+		"Public so python (\"data\") can use it on any CalcRasterMultiBand, see\n"
+		"CalcRaster::data_ptr.  \n"
+		"\n"
+		""},
 	 { "CalcRasterMultiBand_desc", _wrap_CalcRasterMultiBand_desc, METH_O, "CalcRasterMultiBand_desc(CalcRasterMultiBand self) -> std::string"},
 	 { "CalcRasterMultiBand_calc", _wrap_CalcRasterMultiBand_calc, METH_VARARGS, "CalcRasterMultiBand_calc(CalcRasterMultiBand self, int Lstart, int Sstart)"},
 	 { "new_CalcRasterMultiBand", _wrap_new_CalcRasterMultiBand, METH_VARARGS, "\n"
@@ -10027,7 +10034,16 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
 	 { "CalcRasterMultiBand_raster_image", _wrap_CalcRasterMultiBand_raster_image, METH_VARARGS, "raster_image(CalcRasterMultiBand self, int band) -> boost::shared_ptr< GeoCal::RasterImage >"},
-	 { "CalcRasterMultiBand__v_data", _wrap_CalcRasterMultiBand__v_data, METH_O, "_v_data(CalcRasterMultiBand self) -> BlitzArray_double_3"},
+	 { "CalcRasterMultiBand__v_data", _wrap_CalcRasterMultiBand__v_data, METH_O, "\n"
+		"_v_data(CalcRasterMultiBand self) -> BlitzArray_double_3\n"
+		"\n"
+		"GeoCal::CalcRasterMultiBand::data_ptr\n"
+		"The array that calc fills in.  \n"
+		"\n"
+		"Public so python (\"data\") can use it on any CalcRasterMultiBand, see\n"
+		"CalcRaster::data_ptr.  \n"
+		"\n"
+		""},
 	 { "CalcRasterMultiBand_desc", _wrap_CalcRasterMultiBand_desc, METH_O, "desc(CalcRasterMultiBand self) -> std::string"},
 	 { "CalcRasterMultiBand_calc", _wrap_CalcRasterMultiBand_calc, METH_VARARGS, "calc(CalcRasterMultiBand self, int Lstart, int Sstart)"},
 	 { "new_CalcRasterMultiBand", _wrap_new_CalcRasterMultiBand, METH_VARARGS, "\n"

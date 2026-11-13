@@ -418,7 +418,11 @@ void IgcRollingShutter::print(std::ostream& Os) const
   opad << dem();
   opad.strict_sync();
   Os << "  Image: \n";
-  opad << *image();
+  // An igc with no image used to dereference null here
+  if(!image())
+    opad << "No image\n";
+  else
+    opad << *image();
   opad.strict_sync();
   Os << "  Refraction\n";
   if(!refraction())

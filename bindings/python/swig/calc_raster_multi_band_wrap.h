@@ -27,7 +27,6 @@ public:
       return GeoCal::CalcRasterMultiBand::desc();
     }
     virtual void calc(int Lstart,int Sstart) const;
-    using GeoCal::CalcRasterMultiBand::data_ptr;
     using GeoCal::CalcRasterMultiBand::initialize;
 
 /* Internal director utilities */

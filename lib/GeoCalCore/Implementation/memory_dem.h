@@ -2,6 +2,8 @@
 #define MEMORY_DEM_H
 #include "dem_map_info.h"
 #include <boost/multi_array.hpp>
+#include <blitz/array.h>
+#include <algorithm>
 
 namespace GeoCal {
 /****************************************************************//**
@@ -43,6 +45,40 @@ public:
 //-----------------------------------------------------------------------
 
   boost::multi_array<double, 2> elevation_data;
+
+//-----------------------------------------------------------------------
+/// Copy of elevation_data, as a blitz array (used by python).
+//-----------------------------------------------------------------------
+
+  blitz::Array<double, 2> elevation_data_copy() const
+  {
+    blitz::Array<double, 2> res((int) elevation_data.shape()[0],
+				(int) elevation_data.shape()[1]);
+    std::copy(elevation_data.data(),
+	      elevation_data.data() + elevation_data.num_elements(),
+	      res.dataFirst());
+    return res;
+  }
+
+//-----------------------------------------------------------------------
+/// Set elevation_data. This needs to be the same size as the
+/// MapInfo.
+//-----------------------------------------------------------------------
+
+  void set_elevation_data(const blitz::Array<double, 2>& V)
+  {
+    if(V.rows() != (int) elevation_data.shape()[0] ||
+       V.cols() != (int) elevation_data.shape()[1]) {
+      Exception e;
+      e << "elevation_data needs to be " << elevation_data.shape()[0]
+	<< " x " << elevation_data.shape()[1] << ", got " << V.rows()
+	<< " x " << V.cols();
+      throw e;
+    }
+    for(int i = 0; i < V.rows(); ++i)
+      for(int j = 0; j < V.cols(); ++j)
+	elevation_data[i][j] = V(i, j);
+  }
 
 //-----------------------------------------------------------------------
 /// Jacobian of how height_reference_surface would vary if we varied

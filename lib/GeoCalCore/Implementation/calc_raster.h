@@ -39,8 +39,15 @@ public:
 	      int Number_sample) const;
   virtual void unchecked_write(int Line, int Sample, int Val);
   virtual void unchecked_write(int Line, int Sample, double Val);
-protected:
+//-----------------------------------------------------------------------
+/// The array that calc fills in. This is public so python (which
+/// calls it "data") can use it on any CalcRaster: it was protected,
+/// so SWIG only allowed it on a python derived class, and called it
+/// through a null pointer for a C++ class (e.g., ScaleImage).
+//-----------------------------------------------------------------------
+
   blitz::Array<double, 2>& data_ptr() { return data; }
+protected:
   mutable blitz::Array<double, 2> data;
 
 //-----------------------------------------------------------------------

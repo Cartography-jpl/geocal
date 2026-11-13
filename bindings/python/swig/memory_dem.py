@@ -165,7 +165,17 @@ class MemoryDem(geocal_swig.dem_map_info.DemMapInfo):
         """
         _memory_dem.MemoryDem_swiginit(self, _memory_dem.new_MemoryDem(D, M, Outside_dem_is_error))
     elevation = _swig_new_instance_method(_memory_dem.MemoryDem_elevation)
-    elevation_data = property(_memory_dem.MemoryDem_elevation_data_get, _memory_dem.MemoryDem_elevation_data_set, doc=r"""elevation_data : boost::multi_array<(double,2)>""")
+    elevation_data_copy = _swig_new_instance_method(_memory_dem.MemoryDem_elevation_data_copy)
+    set_elevation_data = _swig_new_instance_method(_memory_dem.MemoryDem_set_elevation_data)
+
+    @property
+    def elevation_data(self):
+        return self.elevation_data_copy()
+
+    @elevation_data.setter
+    def elevation_data(self, value):
+        self.set_elevation_data(value)
+
     __swig_destroy__ = _memory_dem.delete_MemoryDem
 
 # Register MemoryDem in _memory_dem:

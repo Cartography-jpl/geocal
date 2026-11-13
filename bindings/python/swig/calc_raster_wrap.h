@@ -29,7 +29,6 @@ public:
       return GeoCal::CalcRaster::desc();
     }
     virtual void calc(int Lstart,int Sstart) const;
-    using GeoCal::CalcRaster::data_ptr;
 
 /* Internal director utilities */
 public:

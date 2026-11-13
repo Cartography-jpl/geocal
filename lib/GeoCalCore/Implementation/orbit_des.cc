@@ -304,7 +304,7 @@ blitz::Array<AutoDerivative<double>, 1> PosCsephb::pos_vel
   blitz::Range ra = blitz::Range::all();
   range_check_inclusive(T.value(), min_time_, max_time());
   int i = (int) floor((T.value() - min_time_) / tstep_);
-  if(i >= pos.rows())
+  if(i >= pos.rows() - 1)
     --i;
   blitz::Array<AutoDerivative<double>, 1> res(6);
   if(itype_ == NEAREST_NEIGHBOR) {
@@ -368,7 +368,7 @@ boost::math::quaternion<AutoDerivative<double> > AttCsattb::att_q
     // Handle sign change in attitude
     if(need_sign_flip(a0,a1))
       a1 *= -1;
-    res = f * att(i+1, ra) + (1 - f) * att(i, ra);
+    res = f * a1 + (1 - f) * a0;
   }
   if(itype_ == LAGRANGE) {
     int d = (lagrange_order_ - 1) / 2;

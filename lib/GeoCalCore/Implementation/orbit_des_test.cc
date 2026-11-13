@@ -5,6 +5,7 @@
 #include "memory_raster_image.h"
 #include "constant_raster_image.h"
 #include "nitf_support.h"
+#include "geocal_autoderivative_quaternion.h"
 #include <sstream>
 
 using namespace GeoCal;
@@ -240,6 +241,44 @@ BOOST_AUTO_TEST_CASE(snip_example)
     serialize_read<OrbitDes>("/home/smyth/Local/SNIP NITF Example/orb_des.xml");
   Time tm = Time::parse_time("2005-04-07T07:24:10Z");
   std::cerr << *orb_des->orbit_data(tm);
+}
+
+// At the last time point, the TimeWithDerivative version of pos_vel used to
+// read one row past the end of the data.
+BOOST_AUTO_TEST_CASE(pos_csephb_derivative_version_last_point)
+{
+  Time t0 = Time::parse_time("1998-06-30T10:51:28.32Z");
+  KeplerOrbit korb(t0, t0 + 100.0);
+  PosCsephb p(korb, 2.0, PosCsephb::LINEAR);
+  Time t = p.max_time();
+  blitz::Array<double, 1> pv = p.pos_vel(t);
+  blitz::Array<AutoDerivative<double>, 1> pvd =
+    p.pos_vel(TimeWithDerivative(t));
+  for(int i = 0; i < 6; ++i)
+    BOOST_CHECK_SMALL(pvd(i).value() - pv(i), 1e-6);
+}
+
+// LINEAR interpolation with a TimeWithDerivative used to compute the sign
+// flipped quaternion and then interpolate with the unflipped one.
+BOOST_AUTO_TEST_CASE(att_csattb_sign_change_derivative)
+{
+  blitz::Range ra = blitz::Range::all();
+  boost::math::quaternion<double> q1(0.0007963267107332633, 0.0, 0.0,
+                                     0.9999996829318346);
+  boost::math::quaternion<double> q2(0.009203543268808336, 0.0, 0.0,
+                                     -0.9999576464987401);
+  blitz::Array<double, 2> att(10, 4);
+  for(int i = 0; i < 10; ++i)
+    att(i, ra) = quaternion_to_nitf(i < 5 ? q1 : q2);
+  Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
+  AttCsattb a2(att, t, 1.0, true, AttCsattb::LINEAR);
+  double dts[] = {4.25, 4.5, 4.75};
+  for(double dt : dts) {
+    boost::math::quaternion<double> q = a2.att_q(t + dt);
+    boost::math::quaternion<AutoDerivative<double> > qd =
+      a2.att_q(TimeWithDerivative(t + dt));
+    BOOST_CHECK_SMALL(quaternion_delta_angle(value(qd), q), 1e-6);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

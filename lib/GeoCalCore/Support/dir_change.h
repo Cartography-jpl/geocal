@@ -5,6 +5,7 @@
 #include <errno.h>
 #include <string.h>
 #include <fcntl.h>
+#include <iostream>
 #include "geocal_exception.h"
 
 namespace GeoCal {
@@ -26,6 +27,8 @@ public:
     }
     int status = chdir(newdir.c_str());
     if(status != 0) {
+      // Don't leak the handle (this used to be left open)
+      close(dirhandle);
       Exception e;
       e << "Could not change to directory: " << newdir;
       throw e;
@@ -33,14 +36,19 @@ public:
   }
   ~DirChange() 
   {
+    // We can't throw an exception from a destructor (this calls
+    // std::terminate, which is what this used to do), so just report a
+    // failure to change back.
     int status = fchdir(dirhandle);
-    if(status != 0) {
-      close(dirhandle);
-      throw Exception("Call to fchdir failed");
-    }
+    if(status != 0)
+      std::cerr << "DirChange: failed to change back to the original directory: "
+		<< strerror(errno) << "\n";
     close(dirhandle);
   }
 private:
+  // A copy would close the handle twice
+  DirChange(const DirChange&);
+  DirChange& operator=(const DirChange&);
   int dirhandle;
 };
 }

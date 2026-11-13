@@ -1,5 +1,6 @@
 #include "array_ad.h"
 #include "unit_test_support.h"
+#include <sstream>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -103,5 +104,21 @@ BOOST_AUTO_TEST_CASE(move_test)
   BOOST_CHECK_MATRIX_CLOSE(admove->jacobian()(1,Range::all()), grad_expect);
 }
 
+
+// A 4D ArrayAd has a 5D Jacobian, which Blitz can't print. It is printed
+// one variable at a time (it used to print "5D Array is not supported" to
+// stderr).
+BOOST_AUTO_TEST_CASE(print_4d)
+{
+  ArrayAd<double, 4> g4(1, 2, 1, 2, 2);
+  g4.value() = 1;
+  g4.jacobian() = 0;
+  g4.jacobian()(0, 1, 0, 1, 1) = 3.5;
+  std::ostringstream os4;
+  os4 << g4;
+  BOOST_CHECK(os4.str().find("Variable 0") != std::string::npos);
+  BOOST_CHECK(os4.str().find("Variable 1") != std::string::npos);
+  BOOST_CHECK(os4.str().find("3.5") != std::string::npos);
+}
 
 BOOST_AUTO_TEST_SUITE_END()

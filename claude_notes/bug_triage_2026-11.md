@@ -228,9 +228,22 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 56 | Fixed: all 5; golden archives added | `6ca95a95` |
 | 57 | Accepted; GeoCal `Exception` naming the directory, class comment | `517fb5eb` |
 | 58 | Fixed with `load_construct_data` (the default argument constructor is public API); the round trip registry now unsets `ELEV_ROOT` instead of setting it | `bcb0091c`, `5b7ae6f2` |
+| 61 | Fixed: no `MapInfo` is not Geodetic360 | `603e4159` |
+| 62 | Fixed: `data_ptr` was protected, so SWIG called it through the director cast, null for a C++ class; now public (also `CalcRasterMultiBand`). `RasterImageTileIterator.end` no longer crashes (fixed earlier) | `603e4159` |
+| 63 | Fixed: `elevation_data` was an opaque `boost::multi_array` pointer; now a numpy property (read only copy; assign to set) | `603e4159` |
+| 64 | Fixed (the other igc prints already checked) | `603e4159` |
+| 68 | Test added | `603e4159` |
+| 78 | Fixed | `3a593773` |
+| 79, 81 | Deleted | `62857eac` |
+| 80 | Fixed | `8dab829b` |
+| §10 | `test_igc_array_with_igc_collection` is a `TypeError` test; `test_modify_rsm_tre` tests the documented limitation (`RsmImageSegmentHook` docstring) | `e693b256` |
 
 Rifle checks from this group: `tie_point_collect_picmtch_test.py` (2 tests use `warp_image` and `picmtch5`; they need
 rifle data), and the `picmtch5` bintests (frenchpeas's known `installcheck` issue; they pass with `pytest`).
 
 Rifle checks from group 5: #47 (compressed VICAR through `VicarRasterImage`); `glas_gfm` and RSM NITF writes through
 `VicarFile` (need the installed `boost_nitf_rsm`, so only the XML case is in the C++ test).
+
+Status (2026-11-12): every "fix now" row is done. Left: #47 and the §10 pynitf/MSP row (rifle), and the Phase 6 rows
+(#59, 60, 65–67, 69–77). Two ruff findings in files not touched here (`serialize_write_error_test.py` PLW1510,
+`sqlite_shelf_test.py` I001) show with the current ruff.

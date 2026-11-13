@@ -2,6 +2,7 @@
 #include "memory_raster_image.h"
 
 using namespace GeoCal;
+using namespace blitz;
 
 BOOST_FIXTURE_TEST_SUITE(memory_raster, GlobalFixture)
 
@@ -137,6 +138,33 @@ BOOST_AUTO_TEST_CASE(serialization)
   for(int i = 0; i < imgr->number_line(); ++i)
     for(int j = 0; j < imgr->number_sample(); ++j, ++val)
       BOOST_CHECK_EQUAL((*imgr)(i, j), val);
+}
+
+BOOST_AUTO_TEST_CASE(write_non_contiguous)
+{
+  // RasterImage::write of a non contiguous array (e.g. transposed) used
+  // to write the original array's memory order rather than the copy.
+  MemoryRasterImage im(5, 6);
+  Array<int, 2> z(5, 6);
+  z = 0;
+  im.write(0, 0, z);
+  Array<int, 2> b(2, 3);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j)
+      b(i, j) = 200 + 11 * i + j;
+  Array<int, 2> bt(b.transpose(secondDim, firstDim)); // 3 x 2 view
+  im.write(0, 0, bt);
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 2; ++j)
+      BOOST_CHECK_EQUAL(im(i, j), b(j, i));
+  Array<double, 2> ad(2, 2);
+  ad = 3.0, 4.0, 5.0, 6.0;
+  Array<double, 2> adt(ad.transpose(secondDim, firstDim));
+  im.write(0, 4, adt);
+  BOOST_CHECK_EQUAL(im(0, 4), 3);
+  BOOST_CHECK_EQUAL(im(0, 5), 5);
+  BOOST_CHECK_EQUAL(im(1, 4), 4);
+  BOOST_CHECK_EQUAL(im(1, 5), 6);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

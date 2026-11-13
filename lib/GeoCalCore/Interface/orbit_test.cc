@@ -317,4 +317,30 @@ BOOST_AUTO_TEST_CASE(serialization_kepler_orbit)
   BOOST_CHECK_CLOSE(orbr->position_ci(t)->position[1], -6854177.0, 1e-4);
   BOOST_CHECK_CLOSE(orbr->position_ci(t)->position[2], -16811.0, 1e-3);
 }
+BOOST_AUTO_TEST_CASE(offset_from_cartesian_fixed)
+{
+  // The offset constructor crashed (null pos_ci) for a Start built from
+  // cartesian fixed coordinates once Start had its inertial data filled
+  // in (backport of the develop_2_0 fix).
+  Time t = Time::parse_time("2003-01-01T11:00:00Z");
+  boost::shared_ptr<CartesianFixed> p =
+    Geodetic(10, 20, 700e3).convert_to_cf();
+  boost::array<double, 3> vel = {{100, 200, 7000}};
+  QuaternionOrbitData od(t, p, vel, boost::math::quaternion<double>(1,0,0,0));
+  // Fill in the inertial data
+  boost::shared_ptr<CartesianInertial> pci = od.position_ci();
+  boost::array<double, 3> off = {{10, 20, 30}};
+  QuaternionOrbitData od2(od, off, boost::math::quaternion<double>(1,0,0,0));
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(od2.position_cf()->position[i],
+                      p->position[i] + off[i], 1e-10);
+  // The inertial position moves by the same distance
+  boost::shared_ptr<CartesianInertial> pci2 = od2.position_ci();
+  double d = 0;
+  for(int i = 0; i < 3; ++i)
+    d += (pci2->position[i] - pci->position[i]) *
+      (pci2->position[i] - pci->position[i]);
+  BOOST_CHECK_CLOSE(sqrt(d), sqrt(10.0*10 + 20*20 + 30*30), 1e-6);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -644,7 +644,7 @@ QuaternionOrbitData::QuaternionOrbitData
       boost::array<double, 3> p = {{pos_ci_with_der.R_component_2().value(),
 				    pos_ci_with_der.R_component_3().value(),
 				    pos_ci_with_der.R_component_4().value()}};
-      pos_ci = pos_ci->create(p);
+      pos_ci = Start.pos_ci->create(p);
     }
   } else {
     pos_ci = Start.pos_ci->create(Start.pos_ci->position);

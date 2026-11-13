@@ -265,4 +265,82 @@ BOOST_AUTO_TEST_CASE(extended_outside_time_table)
   BOOST_CHECK(ic == ic2);
 }
 
+namespace {
+struct IpiDerSetup {
+  IpiDerSetup()
+    : t0(Time::parse_time("2003-01-01T11:00:00Z")), dt(40.8e-3),
+      orb(new KeplerOrbit), cam(new SimpleCamera),
+      tt(new ConstantSpacingTimeTable(t0, t0 + 2000 * dt, dt))
+  {}
+  boost::shared_ptr<CartesianFixed>
+  ground_point(const Time& T, const FrameCoordinate& Fc) const
+  {
+    CartesianInertialLookVector lv =
+      orb->ci_look_vector(T, cam->sc_look_vector(Fc, 0));
+    return orb->position_ci(T)->reference_surface_intersect_approximate(lv)
+      ->convert_to_cf(T);
+  }
+  Time t0;
+  double dt;
+  boost::shared_ptr<Orbit> orb;
+  boost::shared_ptr<Camera> cam;
+  boost::shared_ptr<TimeTable> tt;
+};
+}
+
+// Derivative with respect to the ground point (this used to be ignored).
+BOOST_AUTO_TEST_CASE(ground_point_derivative)
+{
+  IpiDerSetup s;
+  Ipi ipi(s.orb, s.cam, 0, s.t0, s.t0 + 2000 * s.dt, s.tt);
+  boost::shared_ptr<CartesianFixed> pt =
+    s.ground_point(s.t0 + 1000 * s.dt, FrameCoordinate(0, 30));
+  boost::array<AutoDerivative<double>, 3> pd;
+  for(int i = 0; i < 3; ++i)
+    pd[i] = AutoDerivative<double>(pt->position[i], i, 3);
+  ImageCoordinateWithDerivative icd;
+  bool success;
+  ipi.image_coordinate_with_derivative(*pt, pd, icd, success);
+  BOOST_REQUIRE(success);
+  BOOST_REQUIRE_EQUAL(icd.line.number_variable(), 3);
+  ImageCoordinate ic0;
+  ipi.image_coordinate(*pt, ic0, success);
+  const double eps = 10.0;
+  double maxd = 0;
+  for(int i = 0; i < 3; ++i) {
+    boost::array<double, 3> p = pt->position;
+    p[i] += eps;
+    ImageCoordinate ic;
+    ipi.image_coordinate(*pt->create(p), ic, success);
+    BOOST_REQUIRE(success);
+    double dl = (ic.line - ic0.line) / eps;
+    double ds = (ic.sample - ic0.sample) / eps;
+    BOOST_CHECK_SMALL(icd.line.gradient()(i) - dl, 2e-3);
+    BOOST_CHECK_SMALL(icd.sample.gradient()(i) - ds, 2e-3);
+    maxd = std::max(maxd, std::max(fabs(dl), fabs(ds)));
+  }
+  // Not testing a function that is accidentally flat
+  BOOST_CHECK(maxd > 1e-3);
+}
+
+// time_with_derivative rejects a solution off the side of the camera by
+// more than max_frame_extend, as time does (it used to accept it).
+BOOST_AUTO_TEST_CASE(time_with_derivative_max_frame_extend)
+{
+  IpiDerSetup s;
+  Ipi ipi(s.orb, s.cam, 0, s.t0, s.t0 + 2000 * s.dt, s.tt);
+  boost::shared_ptr<CartesianFixed> pt =
+    s.ground_point(s.t0 + 1000 * s.dt,
+                   FrameCoordinate(0, -ipi.max_frame_extend() - 500));
+  Time tres;
+  FrameCoordinate fres;
+  bool success;
+  ipi.time(*pt, tres, fres, success);
+  BOOST_CHECK(!success);
+  TimeWithDerivative tresd;
+  FrameCoordinateWithDerivative fresd;
+  ipi.time_with_derivative(*pt, tresd, fresd, success);
+  BOOST_CHECK(!success);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

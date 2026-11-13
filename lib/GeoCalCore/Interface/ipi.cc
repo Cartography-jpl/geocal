@@ -453,13 +453,36 @@ void Ipi::time_with_derivative
     }
     virtual AutoDerivative<double> f_with_derivative(double Toffset) const
     {
-      return orb->frame_coordinate_with_derivative
-	(TimeWithDerivative(tmin) + Toffset, *p, *cam, band, ref, vabb).line;
+      return frame_coordinate(Toffset).line;
     }
     FrameCoordinateWithDerivative frame_coordinate(const AutoDerivative<double>& Toffset) const
     {
-      return orb->frame_coordinate_with_derivative
+      FrameCoordinateWithDerivative fc = orb->frame_coordinate_with_derivative
 	(TimeWithDerivative(tmin) + Toffset, *p, *cam, band, ref, vabb);
+      // Add the derivative with respect to the ground point, if it has one
+      // (this used to be ignored). The orbit classes only take a ground
+      // point without derivatives, so use the chain rule with the partial
+      // derivatives of the frame coordinate with respect to the point from
+      // a finite difference.
+      bool have_p_der = false;
+      for(int i = 0; i < 3; ++i)
+	if(!p_with_der[i].is_constant())
+	  have_p_der = true;
+      if(!have_p_der)
+	return fc;
+      Time t = tmin + Toffset.value();
+      FrameCoordinate f0 = orb->frame_coordinate(t, *p, *cam, band, ref, vabb);
+      const double eps = 1.0;	// meters
+      for(int i = 0; i < 3; ++i) {
+	boost::array<double, 3> pos = p->position;
+	pos[i] += eps;
+	FrameCoordinate f1 =
+	  orb->frame_coordinate(t, *p->create(pos), *cam, band, ref, vabb);
+	AutoDerivative<double> dp = p_with_der[i] - p->position[i];
+	fc.line += (f1.line - f0.line) / eps * dp;
+	fc.sample += (f1.sample - f0.sample) / eps * dp;
+      }
+      return fc;
     }
     bool false_root(double Toffset) const
     {
@@ -513,10 +536,17 @@ void Ipi::time_with_derivative
 // Reject false roots, and find out how many good solutions there are.
 //-----------------------------------------------------------------------
 
+  // As in time(), only accept a solution within max_frame_extend of the
+  // camera (this used to be missing here).
+  auto in_frame = [&](const AutoDerivative<double>& X) {
+    double smp = eq.frame_coordinate(X.value()).sample.value();
+    return smp >= -max_frame_extend_ &&
+      smp <= cam->number_sample(band_) + max_frame_extend_;
+  };
   AutoDerivative<double> true_sol = 0;
   int num_sol = 0;
   BOOST_FOREACH(AutoDerivative<double> x, sol) {
-    if(!eq.false_root(x.value())) {
+    if(!eq.false_root(x.value()) && in_frame(x)) {
       num_sol++;
       true_sol = x;
     }
@@ -531,15 +561,14 @@ void Ipi::time_with_derivative
     sol = root_list(eq, min_eq_t, max_eq_t, root_min_separation_,
 		    time_tolerance_);
     BOOST_FOREACH(AutoDerivative<double> x, sol) {
-      if(!eq.false_root(x.value())) {
+      if(!eq.false_root(x.value()) && in_frame(x)) {
 	num_sol++;
 	true_sol = x;
       }
     }
   }
 
-  if(num_sol > 1)
-    throw Exception("Have more than one solution to ipi equations");
+  // As in time(), more than one solution is accepted (we use the last).
   if(num_sol ==1) {
     Success = true;
     Tres = TimeWithDerivative(min_time_) + true_sol;

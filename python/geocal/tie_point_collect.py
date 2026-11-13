@@ -74,7 +74,7 @@ class TiePointWrap(object):
             # go to the next one
             log.debug("Got 0 matches")
             pass
-        for h in logging.getLogger("geoca1-python").handlers:
+        for h in logging.getLogger("geocal-python").handlers:
             h.flush()
         return None, None
 

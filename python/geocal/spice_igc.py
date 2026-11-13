@@ -78,5 +78,7 @@ class SpiceIgc(ImageGroundConnection):
 
         r = scipy.optimize.minimize_scalar(f, bounds=[0, self.time_table.max_line])
         if not r.success or r.fun > 10:
-            raise ImageGroundConnectionFailed()
+            # Same error the C++ ImageGroundConnectionFailed gives in python.
+            # ImageGroundConnectionFailed itself isn't a python exception.
+            raise RuntimeError("ImageGroundConnectionFailed")
         return ImageCoordinate(r.x, min_sample(r.x))

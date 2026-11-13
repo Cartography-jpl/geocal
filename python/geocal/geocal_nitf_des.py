@@ -36,7 +36,7 @@ if have_pynitf:
             and p1.ephemeris_source == p2.ephemeris_source
             and p1.lagrange_order == p2.lagrange_order
             and p1.is_cf == p2.is_cf
-            and p1.min_time == p1.min_time
+            and p1.min_time == p2.min_time
             and abs(p1.time_step - p2.time_step) < 1e-6
             and np.allclose(p1.position_data, p2.position_data)
         )

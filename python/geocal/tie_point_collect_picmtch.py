@@ -42,7 +42,7 @@ class _tpcol(VicarInterface):
     ):
         VicarInterface.__init__(self)
         self.title = "tpcol"
-        self.log_file = Path(log_file)
+        self.log_file = Path(log_file) if log_file is not None else None
         self.run_dir_name = Path(run_dir_name) if run_dir_name is not None else None
         self.input = [Path(img1_fname), Path(img2_fname)]
         self.print_output = not quiet
@@ -295,7 +295,7 @@ class TiePointCollectPicmtch(object):
         self.seed = seed
         self.autofit = autofit
         self.thr_res = thr_res
-        self.log_file = Path(log_file)
+        self.log_file = Path(log_file) if log_file is not None else None
         self.run_dir_name = run_dir_name
         if (self.image_index2 >= 0 and self.ref_image_fname is not None) or (
             self.image_index2 < 0 and self.ref_image_fname is None

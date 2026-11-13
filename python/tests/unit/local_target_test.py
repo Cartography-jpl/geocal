@@ -218,3 +218,15 @@ def test_output_local_target_remove_error(isolated_dir):
     assert os.path.exists("./local_directory" + fname + ".error")
     ft.remove()
     assert not os.path.exists("./local_directory" + fname + ".error")
+
+
+def test_out_temp_local_target_error_exists(isolated_dir):
+    """OutTempLocalTarget.error_exists called the lfname string, raising
+    TypeError (backport of the develop_2_0 fix)."""
+    fname = os.path.abspath("./test_output/temp.txt")
+    ft = OutTempLocalTarget(fname, "./local_directory")
+    assert not ft.error_exists()
+    with open(ft.local_filename(), "w") as fh:
+        print("hi there", file=fh)
+    ft.finish_error()
+    assert ft.error_exists()

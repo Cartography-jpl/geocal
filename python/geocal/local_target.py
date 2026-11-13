@@ -168,7 +168,7 @@ class OutTempLocalTarget(Target):
 
     def error_exists(self):
         """Return true if an error version of the output exists."""
-        return os.path.exists(self.lfname() + ".error")
+        return os.path.exists(self.lfname + ".error")
 
     def filename(self):
         """The real, permanent name of the file. We never actually create

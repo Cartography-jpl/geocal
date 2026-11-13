@@ -250,7 +250,7 @@ class ShapeFeature(collections.abc.Mapping):
             yield k
         return
 
-    def __len__(self, key):
+    def __len__(self):
         return 1 + len(self.layer.field_list)
 
     def __getitem__(self, key):

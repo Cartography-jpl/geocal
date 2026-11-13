@@ -44,7 +44,7 @@ def _adjust_delta_sample(delta_sample, cam_nsamp):
     # Check if we are already ok. delta_sample is chosen to divide the
     # nominal camera sample number, so this is a good first guess
     if cam_nsamp % delta_sample == 0:
-        return delta_sample
+        return int(delta_sample)
     # Note even if cam_nsamp is prime, there will be at least one number
     # in this list because include cam_nsamp in the divisors we try
     ntry = np.arange(2, cam_nsamp + 1)

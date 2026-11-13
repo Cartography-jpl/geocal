@@ -286,3 +286,15 @@ def test_lunar_nac_to_igc2(isolated_dir):
             check_glas=False,
             check_create_nitf=False,
         )
+
+
+def test_adjust_delta_sample():
+    """_adjust_delta_sample returned a float when delta_sample already
+    divided the number of samples, where an integer is expected (backport
+    of the develop_2_0 fix)."""
+    from geocal.isis_to_igc import _adjust_delta_sample
+
+    r = _adjust_delta_sample(20.0, 2000)
+    assert r == 20 and isinstance(r, int)
+    r = _adjust_delta_sample(21.0, 2000)
+    assert r == 20 and isinstance(r, int)

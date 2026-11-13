@@ -42,6 +42,26 @@ public:
       throw ImageGroundConnectionFailed("toy image failure");
     return res;
   }
+  virtual Array<double, 1> parameter() const
+  {
+    Array<double, 1> res(2);
+    res = pl, ps;
+    return res;
+  }
+  virtual void parameter(const Array<double, 1>& P)
+  {
+    if(P.rows() != 2)
+      throw Exception("Wrong size");
+    pl = P(0);
+    ps = P(1);
+  }
+  virtual std::vector<std::string> parameter_name() const
+  {
+    std::vector<std::string> res;
+    res.push_back("pl");
+    res.push_back("ps");
+    return res;
+  }
   double pl = 0, ps = 0;
   double fail_line = -1000;
   double max_sample = 3500;
@@ -95,6 +115,32 @@ BOOST_AUTO_TEST_CASE(compare_igc)
   BOOST_CHECK(!std::isnan(cl(1, 0)));
   BOOST_CHECK(std::isnan(d(1, 0)));
   BOOST_CHECK(!std::isnan(d(2, 0)));
+}
+
+// The finite difference jacobian puts the parameters back, also when it
+// fails after a parameter is changed (it used to leave them changed).
+BOOST_AUTO_TEST_CASE(jacobian_parameter_restored)
+{
+  ToyIgc igc;
+  igc.pl = 1.0;
+  igc.ps = -2.0;
+  Geodetic g(10 - 0.020, 20.030, 50.0);
+  Array<double, 1> eps(2);
+  eps = 0.01, 0.02;
+  Array<double, 2> j = igc.image_coordinate_jac_parm_fd(g, eps);
+  BOOST_CHECK_CLOSE(j(0, 0), 1.0, 1e-5);
+  BOOST_CHECK_CLOSE(j(1, 1), 1.0, 1e-5);
+  Array<double, 1> p = igc.parameter();
+  BOOST_CHECK_EQUAL(p(0), 1.0);
+  BOOST_CHECK_EQUAL(p(1), -2.0);
+  // Failure only after a parameter is changed (sample is 28 at p, and
+  // 28.02 when ps is changed by eps).
+  igc.max_sample = 28.01;
+  BOOST_CHECK_THROW(igc.image_coordinate_jac_parm_fd(g, eps),
+                    ImageGroundConnectionFailed);
+  p = igc.parameter();
+  BOOST_CHECK_EQUAL(p(0), 1.0);
+  BOOST_CHECK_EQUAL(p(1), -2.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

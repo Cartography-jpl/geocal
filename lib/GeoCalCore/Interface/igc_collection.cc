@@ -29,13 +29,20 @@ IgcCollection::image_coordinate_jac_parm_fd
     throw Exception("Pstep needs to be the size of parameter_subset");
   ImageCoordinate ic0 = image_coordinate(Image_index, Gc);
   blitz::Array<double, 2> res(2, Pstep.rows());
-  for(int i = 0; i < Pstep.rows(); ++i) {
-    blitz::Array<double, 1> p(p0.copy());
-    p(i) += Pstep(i);
-    const_cast<IgcCollection*>(this)->parameter_subset(p);
-    ImageCoordinate ic = image_coordinate(Image_index, Gc);
-    res(0, i) = (ic.line - ic0.line) / Pstep(i);
-    res(1, i) = (ic.sample - ic0.sample) / Pstep(i);
+  // We change the parameters, but put them back before returning (or
+  // throwing; this used to leave them changed).
+  try {
+    for(int i = 0; i < Pstep.rows(); ++i) {
+      blitz::Array<double, 1> p(p0.copy());
+      p(i) += Pstep(i);
+      const_cast<IgcCollection*>(this)->parameter_subset(p);
+      ImageCoordinate ic = image_coordinate(Image_index, Gc);
+      res(0, i) = (ic.line - ic0.line) / Pstep(i);
+      res(1, i) = (ic.sample - ic0.sample) / Pstep(i);
+    }
+  } catch(...) {
+    const_cast<IgcCollection*>(this)->parameter_subset(p0);
+    throw;
   }
   const_cast<IgcCollection*>(this)->parameter_subset(p0);
   return res;

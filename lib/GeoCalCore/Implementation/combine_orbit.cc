@@ -14,7 +14,8 @@ void CombineOrbit::serialize(Archive & ar, const unsigned int version)
   if(Archive::is_loading::value) {
     last_used_index_ = -1;
     last_used_orbit_.reset();
-    is_sorted_ = false;  // Will sort on first access
+    is_sorted_ = false;
+    ensure_sorted();
   }
 }
 
@@ -127,8 +128,10 @@ void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)
       max_tm = orb->max_time();
   }
 
-  // Mark as unsorted - will sort on first access
+  // Sort now, so orbit_list() is in order too (it used to be sorted only
+  // on the first orbit_data call).
   is_sorted_ = false;
+  ensure_sorted();
 
   // Invalidate cache
   last_used_index_ = -1;

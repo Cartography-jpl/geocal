@@ -10,6 +10,8 @@ BOOST_AUTO_TEST_CASE(argus_orbit)
   ArgusOrbit f(fname);
   BOOST_CHECK_EQUAL(f.number_row(), 1138);
   BOOST_CHECK_EQUAL(f.nav(100, 1)->file_name(), "00010062.JPG");
+  // A missing file is a GeoCal Exception (it was std::ios_failure)
+  BOOST_CHECK_THROW(ArgusOrbit("nonexistent_file.csv"), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(argus_orbit_focal_length)

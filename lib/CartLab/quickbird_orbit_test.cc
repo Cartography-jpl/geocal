@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "quickbird_time_table.h"
 #include "quickbird_orbit.h"
 #include "quickbird_camera.h"
 #include "ipi.h"
@@ -24,6 +25,10 @@ BOOST_FIXTURE_TEST_SUITE(quickbird_orbit, QuickbirdOrbitFixture)
 
 BOOST_AUTO_TEST_CASE(ephemeris)
 {
+  // A missing file is a GeoCal Exception (it was std::ios_failure)
+  BOOST_CHECK_THROW(QuickBirdEphemeris("nonexistent_file.EPH"), Exception);
+  BOOST_CHECK_THROW(QuickBirdAttitude("nonexistent_file.ATT"), Exception);
+  BOOST_CHECK_THROW(QuickBirdTimeTable("nonexistent_file.IMD"), Exception);
   std::string fname = test_data_dir() + 
     "06JAN06033849-P1BS-005545519120_01_P001.EPH";
   QuickBirdEphemeris e(fname);

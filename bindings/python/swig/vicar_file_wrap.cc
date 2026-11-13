@@ -6064,62 +6064,6 @@ SWIG_From_std_string  (const std::string& s)
   return SWIG_FromCharPtrAndSize(s.data(), s.size());
 }
 
-
-/* Getting isfinite working pre C99 across multiple platforms is non-trivial. Users can provide SWIG_isfinite on older platforms. */
-#ifndef SWIG_isfinite
-/* isfinite() is a macro for C99 */
-# if defined(isfinite)
-#  define SWIG_isfinite(X) (isfinite(X))
-# elif defined(__cplusplus) && __cplusplus >= 201103L
-/* Use a template so that this works whether isfinite() is std::isfinite() or
- * in the global namespace.  The reality seems to vary between compiler
- * versions.
- *
- * Make sure namespace std exists to avoid compiler warnings.
- *
- * extern "C++" is required as this fragment can end up inside an extern "C" { } block
- */
-namespace std { }
-extern "C++" template<typename T>
-inline int SWIG_isfinite_func(T x) {
-  using namespace std;
-  return isfinite(x);
-}
-#  define SWIG_isfinite(X) (SWIG_isfinite_func(X))
-# elif defined(__GNUC__) && (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 2))
-#  define SWIG_isfinite(X) (__builtin_isfinite(X))
-# elif defined(_MSC_VER)
-#  define SWIG_isfinite(X) (_finite(X))
-# elif defined(__sun) && defined(__SVR4)
-#  include <ieeefp.h>
-#  define SWIG_isfinite(X) (finite(X))
-# endif
-#endif
-
-
-/* Accept infinite as a valid float value unless we are unable to check if a value is finite */
-#ifdef SWIG_isfinite
-# define SWIG_Float_Overflow_Check(X) ((X < -FLT_MAX || X > FLT_MAX) && SWIG_isfinite(X))
-#else
-# define SWIG_Float_Overflow_Check(X) ((X < -FLT_MAX || X > FLT_MAX))
-#endif
-
-
-SWIGINTERN int
-SWIG_AsVal_float (PyObject * obj, float *val)
-{
-  double v;
-  int res = SWIG_AsVal_double (obj, &v);
-  if (SWIG_IsOK(res)) {
-    if (SWIG_Float_Overflow_Check(v)) {
-      return SWIG_OverflowError;
-    } else {
-      if (val) *val = static_cast< float >(v);
-    }
-  }  
-  return res;
-}
-
 SWIGINTERN int GeoCal_VicarFile_ltype(GeoCal::VicarFile *self,std::string const &N){return self->label_type().find(N)->second;}
 SWIGINTERN std::vector< int,std::allocator< int > > GeoCal_VicarFile_label_int__SWIG_0(GeoCal::VicarFile *self,std::string const &N,std::string const &Prop=""){return self->label<std::vector<int> >(N, Prop);}
 
@@ -6590,6 +6534,62 @@ namespace swig {
       }
     
 SWIGINTERN std::vector< float,std::allocator< float > > GeoCal_VicarFile_label_float__SWIG_0(GeoCal::VicarFile *self,std::string const &N,std::string const &Prop=""){return self->label<std::vector<float> >(N, Prop);}
+
+/* Getting isfinite working pre C99 across multiple platforms is non-trivial. Users can provide SWIG_isfinite on older platforms. */
+#ifndef SWIG_isfinite
+/* isfinite() is a macro for C99 */
+# if defined(isfinite)
+#  define SWIG_isfinite(X) (isfinite(X))
+# elif defined(__cplusplus) && __cplusplus >= 201103L
+/* Use a template so that this works whether isfinite() is std::isfinite() or
+ * in the global namespace.  The reality seems to vary between compiler
+ * versions.
+ *
+ * Make sure namespace std exists to avoid compiler warnings.
+ *
+ * extern "C++" is required as this fragment can end up inside an extern "C" { } block
+ */
+namespace std { }
+extern "C++" template<typename T>
+inline int SWIG_isfinite_func(T x) {
+  using namespace std;
+  return isfinite(x);
+}
+#  define SWIG_isfinite(X) (SWIG_isfinite_func(X))
+# elif defined(__GNUC__) && (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 2))
+#  define SWIG_isfinite(X) (__builtin_isfinite(X))
+# elif defined(_MSC_VER)
+#  define SWIG_isfinite(X) (_finite(X))
+# elif defined(__sun) && defined(__SVR4)
+#  include <ieeefp.h>
+#  define SWIG_isfinite(X) (finite(X))
+# endif
+#endif
+
+
+/* Accept infinite as a valid float value unless we are unable to check if a value is finite */
+#ifdef SWIG_isfinite
+# define SWIG_Float_Overflow_Check(X) ((X < -FLT_MAX || X > FLT_MAX) && SWIG_isfinite(X))
+#else
+# define SWIG_Float_Overflow_Check(X) ((X < -FLT_MAX || X > FLT_MAX))
+#endif
+
+
+SWIGINTERN int
+SWIG_AsVal_float (PyObject * obj, float *val)
+{
+  double v;
+  int res = SWIG_AsVal_double (obj, &v);
+  if (SWIG_IsOK(res)) {
+    if (SWIG_Float_Overflow_Check(v)) {
+      return SWIG_OverflowError;
+    } else {
+      if (val) *val = static_cast< float >(v);
+    }
+  }  
+  return res;
+}
+
 
   #define SWIG_From_double   PyFloat_FromDouble 
 
@@ -10788,169 +10788,6 @@ SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_4(PyObject *self, Py_ssize_
   PyObject *resultobj = 0;
   GeoCal::VicarFile *arg1 = 0 ;
   std::string *arg2 = 0 ;
-  float arg3 ;
-  std::string *arg4 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  boost::shared_ptr< GeoCal::VicarFile > tempshared1 ;
-  boost::shared_ptr< GeoCal::VicarFile > *smartarg1 = 0 ;
-  int res2 = SWIG_OLDOBJ ;
-  float val3 ;
-  int ecode3 = 0 ;
-  int res4 = SWIG_OLDOBJ ;
-  
-  (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
-  {
-    int newmem = 0;
-    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarFile_t, 0 |  0 , &newmem);
-    if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VicarFile_label_set" "', argument " "1"" of type '" "GeoCal::VicarFile *""'");
-    }
-    if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::VicarFile > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr<  GeoCal::VicarFile > * >(argp1);
-      arg1 = const_cast< GeoCal::VicarFile * >(tempshared1.get());
-    } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::VicarFile > * >(argp1);
-      arg1 = const_cast< GeoCal::VicarFile * >((smartarg1 ? smartarg1->get() : 0));
-    }
-  }
-  {
-    std::string *ptr = (std::string *)0;
-    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
-    if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "VicarFile_label_set" "', argument " "2"" of type '" "std::string const &""'"); 
-    }
-    if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "VicarFile_label_set" "', argument " "2"" of type '" "std::string const &""'"); 
-    }
-    arg2 = ptr;
-  }
-  ecode3 = SWIG_AsVal_float(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "float""'");
-  } 
-  arg3 = static_cast< float >(val3);
-  {
-    std::string *ptr = (std::string *)0;
-    res4 = SWIG_AsPtr_std_string(swig_obj[3], &ptr);
-    if (!SWIG_IsOK(res4)) {
-      SWIG_exception_fail(SWIG_ArgError(res4), "in method '" "VicarFile_label_set" "', argument " "4"" of type '" "std::string const &""'"); 
-    }
-    if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "VicarFile_label_set" "', argument " "4"" of type '" "std::string const &""'"); 
-    }
-    arg4 = ptr;
-  }
-  {
-    try {
-      (arg1)->label_set((std::string const &)*arg2,arg3,(std::string const &)*arg4);
-    } catch(Swig::DirectorException& e) {
-      SWIG_fail;
-    } catch(const PythonException& e) {
-      e.restore_python_exception();
-      SWIG_fail;
-    } catch(const std::exception& e) {
-      SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch(...) {
-      // Anything not derived from std::exception (a raw type, a
-      // third-party exception hierarchy that doesn't inherit
-      // std::exception, etc.) would otherwise propagate across the
-      // extern "C" boundary into CPython -- undefined behavior, in
-      // practice a process abort rather than a clean Python exception.
-      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  if (SWIG_IsNewObj(res2)) delete arg2;
-  if (SWIG_IsNewObj(res4)) delete arg4;
-  return resultobj;
-fail:
-  if (SWIG_IsNewObj(res2)) delete arg2;
-  if (SWIG_IsNewObj(res4)) delete arg4;
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  GeoCal::VicarFile *arg1 = 0 ;
-  std::string *arg2 = 0 ;
-  float arg3 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  boost::shared_ptr< GeoCal::VicarFile > tempshared1 ;
-  boost::shared_ptr< GeoCal::VicarFile > *smartarg1 = 0 ;
-  int res2 = SWIG_OLDOBJ ;
-  float val3 ;
-  int ecode3 = 0 ;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  {
-    int newmem = 0;
-    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarFile_t, 0 |  0 , &newmem);
-    if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VicarFile_label_set" "', argument " "1"" of type '" "GeoCal::VicarFile *""'");
-    }
-    if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::VicarFile > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr<  GeoCal::VicarFile > * >(argp1);
-      arg1 = const_cast< GeoCal::VicarFile * >(tempshared1.get());
-    } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::VicarFile > * >(argp1);
-      arg1 = const_cast< GeoCal::VicarFile * >((smartarg1 ? smartarg1->get() : 0));
-    }
-  }
-  {
-    std::string *ptr = (std::string *)0;
-    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
-    if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "VicarFile_label_set" "', argument " "2"" of type '" "std::string const &""'"); 
-    }
-    if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "VicarFile_label_set" "', argument " "2"" of type '" "std::string const &""'"); 
-    }
-    arg2 = ptr;
-  }
-  ecode3 = SWIG_AsVal_float(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "VicarFile_label_set" "', argument " "3"" of type '" "float""'");
-  } 
-  arg3 = static_cast< float >(val3);
-  {
-    try {
-      (arg1)->label_set((std::string const &)*arg2,arg3);
-    } catch(Swig::DirectorException& e) {
-      SWIG_fail;
-    } catch(const PythonException& e) {
-      e.restore_python_exception();
-      SWIG_fail;
-    } catch(const std::exception& e) {
-      SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch(...) {
-      // Anything not derived from std::exception (a raw type, a
-      // third-party exception hierarchy that doesn't inherit
-      // std::exception, etc.) would otherwise propagate across the
-      // extern "C" boundary into CPython -- undefined behavior, in
-      // practice a process abort rather than a clean Python exception.
-      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  if (SWIG_IsNewObj(res2)) delete arg2;
-  return resultobj;
-fail:
-  if (SWIG_IsNewObj(res2)) delete arg2;
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  GeoCal::VicarFile *arg1 = 0 ;
-  std::string *arg2 = 0 ;
   std::string *arg3 = 0 ;
   std::string *arg4 = 0 ;
   void *argp1 = 0 ;
@@ -11043,7 +10880,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_7(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_VicarFile_label_set__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   GeoCal::VicarFile *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -11149,30 +10986,17 @@ check_1:
     int _v = 0;
     {
       {
-        int res = SWIG_AsVal_float(argv[2], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_2;
-    return _wrap_VicarFile_label_set__SWIG_5(self, argc, argv);
-  }
-check_2:
-  
-  if (argc == 3) {
-    int _v = 0;
-    {
-      {
         int res = SWIG_AsVal_double(argv[2], NULL);
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_3;
+    if (!_v) goto check_2;
     return _wrap_VicarFile_label_set__SWIG_3(self, argc, argv);
   }
-check_3:
+check_2:
   
   if (argc == 3) {
-    PyObject *retobj = _wrap_VicarFile_label_set__SWIG_7(self, argc, argv);
+    PyObject *retobj = _wrap_VicarFile_label_set__SWIG_5(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -11184,27 +11008,12 @@ check_3:
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_5;
+    if (!_v) goto check_4;
     PyObject *retobj = _wrap_VicarFile_label_set__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-check_5:
-  
-  if (argc == 4) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_float(argv[2], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_6;
-    PyObject *retobj = _wrap_VicarFile_label_set__SWIG_4(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-check_6:
+check_4:
   
   if (argc == 4) {
     int _v = 0;
@@ -11214,15 +11023,15 @@ check_6:
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_7;
+    if (!_v) goto check_5;
     PyObject *retobj = _wrap_VicarFile_label_set__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-check_7:
+check_5:
   
   if (argc == 4) {
-    PyObject *retobj = _wrap_VicarFile_label_set__SWIG_6(self, argc, argv);
+    PyObject *retobj = _wrap_VicarFile_label_set__SWIG_4(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -11234,8 +11043,6 @@ fail:
     "    GeoCal::VicarFile::label_set(std::string const &,int)\n"
     "    GeoCal::VicarFile::label_set(std::string const &,double,std::string const &)\n"
     "    GeoCal::VicarFile::label_set(std::string const &,double)\n"
-    "    GeoCal::VicarFile::label_set(std::string const &,float,std::string const &)\n"
-    "    GeoCal::VicarFile::label_set(std::string const &,float)\n"
     "    GeoCal::VicarFile::label_set(std::string const &,std::string const &,std::string const &)\n"
     "    GeoCal::VicarFile::label_set(std::string const &,std::string const &)\n");
   return 0;
@@ -12336,7 +12143,6 @@ static PyMethodDef SwigMethods[] = {
 	 { "VicarFile_label_set", _wrap_VicarFile_label_set, METH_VARARGS, "\n"
 		"VicarFile_label_set(VicarFile self, std::string const & F, int Val, std::string const & Property=\"\")\n"
 		"VicarFile_label_set(VicarFile self, std::string const & F, double Val, std::string const & Property=\"\")\n"
-		"VicarFile_label_set(VicarFile self, std::string const & F, float Val, std::string const & Property=\"\")\n"
 		"VicarFile_label_set(VicarFile self, std::string const & F, std::string const & Val, std::string const & Property=\"\")\n"
 		"\n"
 		"GeoCal::VicarFile::label_set\n"
@@ -12564,7 +12370,6 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "VicarFile_label_set", _wrap_VicarFile_label_set, METH_VARARGS, "\n"
 		"label_set(VicarFile self, std::string const & F, int Val, std::string const & Property=\"\")\n"
 		"label_set(VicarFile self, std::string const & F, double Val, std::string const & Property=\"\")\n"
-		"label_set(VicarFile self, std::string const & F, float Val, std::string const & Property=\"\")\n"
 		"label_set(VicarFile self, std::string const & F, std::string const & Val, std::string const & Property=\"\")\n"
 		"\n"
 		"GeoCal::VicarFile::label_set\n"

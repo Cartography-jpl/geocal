@@ -330,16 +330,16 @@ public:
   virtual blitz::Array<double, 2> image_coordinate_jac_cf(const CartesianFixed& Gc) const
   { 
     blitz::Array<double, 2> res = ig_->image_coordinate_jac_cf(Gc); 
-    res(0) /= number_line_per_pixel_;
-    res(1) /= number_sample_per_pixel_;
+    res(0, blitz::Range::all()) /= number_line_per_pixel_;
+    res(1, blitz::Range::all()) /= number_sample_per_pixel_;
     return res;
   }
   virtual blitz::Array<double, 2> 
   image_coordinate_jac_parm(const GroundCoordinate& Gc) const
   { 
     blitz::Array<double, 2> res = ig_->image_coordinate_jac_parm(Gc); 
-    res(0) /= number_line_per_pixel_;
-    res(1) /= number_sample_per_pixel_;
+    res(0, blitz::Range::all()) /= number_line_per_pixel_;
+    res(1, blitz::Range::all()) /= number_sample_per_pixel_;
     return res;
   }
 protected:

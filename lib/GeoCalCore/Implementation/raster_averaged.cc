@@ -78,10 +78,13 @@ RasterAveraged::RasterAveraged(const boost::shared_ptr<RasterImage>& Data,
 			       int Number_sample_per_pixel,
 			       bool Ignore_zero)
 : CalcRaster
-  (Data->number_line() / Number_line_per_pixel,
-   Data->number_sample() / Number_sample_per_pixel,
-   std::max(Data->number_tile_line() / Number_line_per_pixel, 1),
-   std::max(Data->number_tile_sample() / Number_sample_per_pixel, 1)),
+  // The std::max is so that we get the range_min_check exception below,
+  // rather than an integer divide by zero here, for a bad factor.
+  (Data->number_line() / std::max(Number_line_per_pixel, 1),
+   Data->number_sample() / std::max(Number_sample_per_pixel, 1),
+   std::max(Data->number_tile_line() / std::max(Number_line_per_pixel, 1), 1),
+   std::max(Data->number_tile_sample() / std::max(Number_sample_per_pixel, 1),
+	    1)),
   raw_data_(Data),
   ignore_zero_(Ignore_zero),
   number_line_per_pixel_(Number_line_per_pixel),

@@ -97,13 +97,10 @@ def test_rsm_rp(isolated_dir, rsm):
     print(f2)
 
 
-# This doesn't actually work. I don't think we can easily modify the RSM,
-# this pretty much needs to go through C++. But for now leave this in place
-# in case we need to come back to this.
-@pytest.mark.xfail(
-    strict=True,
-    reason="Known limitation: RSM TREs are regenerated from the Rsm object when writing, so edits to the TRE are lost",
-)
+# Known limitation (accepted 2026-11-12, see geocal_nitf_rsm.py): the RSM TREs
+# are written from the Rsm object, so edits to a TRE, even in a segment hook
+# run after RsmImageSegmentHook, are lost. Change the Rsm instead. This test
+# checks that documented behavior.
 @require_pynitf
 def test_modify_rsm_tre(isolated_dir, rsm):
     """We can modify the format/content of TREs in pynitf in a number
@@ -174,9 +171,10 @@ def test_modify_rsm_tre(isolated_dir, rsm):
     f2 = pynitf.NitfFile("nitf_rsm.ntf")
     t = f2.image_segment[0].find_one_tre("RSMIDA")
     print(t)
-    # Filled in value
+    # The edit is lost: RSMIDA is written from rsm.rsm_id, not the TRE
+    # fields
     print(t.sax)
-    assert t.sax == 10
+    assert t.sax is None
 
 
 @require_msp

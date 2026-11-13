@@ -85,6 +85,17 @@ if have_pynitf and not suppress_rsm:
 if have_pynitf and not suppress_rsm:
 
     class RsmImageSegmentHook(NitfSegmentHook):
+        """Write the RSM TREs of an image segment from seg.rsm, and read
+        them back into seg.rsm.
+
+        Note that when writing, all the RSM TREs are removed and written
+        again from the Rsm object (which TREs are needed depends on the
+        Rsm), with the TRE fields coming from the Rsm (e.g., RSMIDA from
+        rsm.rsm_id). So edits to the RSM TREs themselves are lost, even
+        in a segment hook that runs after this one. To change what is
+        written, change the Rsm (this is a known limitation, see
+        test_modify_rsm_tre)."""
+
         def __init__(self) -> None:
             # Temporarily take out the direct and indirect error covariances
             # self.rsm_tre_tag_list =  ['RSMIDA', 'RSMPIA','RSMPCA', 'RSMDCA',

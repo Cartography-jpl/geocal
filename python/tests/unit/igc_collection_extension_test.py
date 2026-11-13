@@ -1,4 +1,3 @@
-import os
 from multiprocessing import Pool
 
 import geocal_swig
@@ -131,77 +130,23 @@ def test_igc_array(stereo_unit_test_data):
         print(jac)
 
 
-# We don't support this anymore. I don't think we actually need this, but
-# leave the test in place in case we need to come back to this.
-@pytest.mark.xfail(
-    strict=True,
-    raises=TypeError,
-    reason="IgcArray deliberately no longer accepts an IgcCollection as an entry",
-)
+# IgcArray deliberately doesn't accept an IgcCollection as an entry (it used
+# to; nothing needed it).
 def test_igc_array_with_igc_collection(stereo_unit_test_data):
-    """Test a IgcArray when one of the entries is a IgcCollection."""
+    """An IgcArray entry can't be an IgcCollection."""
     demin = VicarLiteDem(str(stereo_unit_test_data / "nevada_elv_aoi.img"), True)
     igc1 = VicarImageGroundConnection(
         str(stereo_unit_test_data / "10MAY21-1.img"), demin
     )
-    t = [False] * 20
-    t[0] = True
-    igc1.rpc.fit_line_numerator = t
-    igc1.rpc.fit_sample_numerator = t
     igc2 = VicarImageGroundConnection(
         str(stereo_unit_test_data / "10MAY21-2.img"), demin
     )
-    igc2.rpc.fit_line_numerator = t
-    igc2.rpc.fit_sample_numerator = t
     igc3 = VicarImageGroundConnection(
         str(stereo_unit_test_data / "10MAY21-3.img"), demin
     )
-    igc3.rpc.fit_line_numerator = t
-    igc3.rpc.fit_sample_numerator = t
     igc_coll_sub = IgcArray([igc2, igc3])
-    igc_coll = IgcArray([igc1, igc_coll_sub])
-    assert igc_coll.number_image == 3
-    npt.assert_almost_equal(igc_coll.parameter_subset[0], igc1.parameter_subset[0], 10)
-    npt.assert_almost_equal(igc_coll.parameter_subset[3], igc2.parameter_subset[1], 10)
-    ic = ImageCoordinate(100, 200)
-    gp = igc3.ground_coordinate(ic)
-    assert abs(igc_coll.image_coordinate(2, gp).line - ic.line) < 0.1
-    assert abs(igc_coll.image_coordinate(2, gp).sample - ic.sample) < 0.1
-    assert (
-        abs(
-            igc_coll.image_coordinate_jac_cf(2, Ecr(gp))
-            - igc3.image_coordinate_jac_cf(Ecr(gp))
-        ).max()
-        < 1e-6
-    )
-    igc_coll.parameter_subset = [1, 2, 3, 4, 5, 6]
-    npt.assert_almost_equal(igc1.parameter_subset[0], 1, 10)
-    npt.assert_almost_equal(igc2.parameter_subset[1], 4, 10)
-    assert igc_coll.title(0) == "10MAY21-1.img"
-    assert igc_coll.title(1) == "10MAY21-2.img"
-    assert igc_coll.title(2) == "10MAY21-3.img"
-    assert os.path.basename(igc_coll.image(0).file.file_name) == "10MAY21-1.img"
-    assert os.path.basename(igc_coll.image(1).file.file_name) == "10MAY21-2.img"
-    assert os.path.basename(igc_coll.image(2).file.file_name) == "10MAY21-3.img"
-    assert (
-        os.path.basename(igc_coll.image_ground_connection(0).image.file.file_name)
-        == "10MAY21-1.img"
-    )
-    assert (
-        os.path.basename(igc_coll.image_ground_connection(1).image.file.file_name)
-        == "10MAY21-2.img"
-    )
-    assert (
-        os.path.basename(igc_coll.image_ground_connection(2).image.file.file_name)
-        == "10MAY21-3.img"
-    )
-    jac = scipy.sparse.lil_matrix(
-        (len(igc_coll.parameter_subset), len(igc_coll.parameter_subset))
-    )
-    igc_coll.image_coordinate_jac_parm_sparse(2, gp, jac, 0, 0)
-    # We got the result we expect from running the igc_array test above
-    npt.assert_almost_equal(jac[0, 4], 15387.7492279, 2)
-    npt.assert_almost_equal(jac[1, 5], 17633.137014, 2)
+    with pytest.raises(TypeError):
+        IgcArray([igc1, igc_coll_sub])
 
 
 def kepler_orbit_over_point(pt, cam, fc):

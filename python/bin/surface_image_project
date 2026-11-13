@@ -86,11 +86,11 @@ class ProjectWrap(object):
     def __call__(self, i):
         print("Doing %d" % i)
         igc = self.igccol.image_ground_connection(i)
-        if(self.scale is not None):
-            igc = geocal.ScaleImageGroundConnection(igc, self.scale)
         mi = self.mi
         if(args.cover_image):
             mi = igc.cover(mi)
+        if(self.scale is not None):
+            igc = geocal.ScaleImageGroundConnection(igc, self.scale)
         t = geocal.IgcMapProjected(mi, igc, self.grid_spacing)
         f = geocal.VicarRasterImage("%s%d.img" % (self.basefname, i), t.map_info, 
                              "HALF")

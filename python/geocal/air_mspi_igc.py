@@ -152,11 +152,13 @@ class AirMspiIgc(ImageGroundConnection):
             for i in range(len(pt)):
                 if pt[i] > 300:
                     pt[i] -= 360
+        # pt is (ln, smp), (ln, smp + 1), (ln + 1, smp), (ln + 1, smp + 1).
+        # (This used to swap the line and sample weights of pt[1] and pt[2].)
         res = (
             pt[0] * (1 - dln) * (1 - dsmp)
-            + pt[1] * dln * (1 - dsmp)
-            + pt[2] * dln * dsmp
-            + pt[3] * (1 - dln) * dsmp
+            + pt[1] * (1 - dln) * dsmp
+            + pt[2] * dln * (1 - dsmp)
+            + pt[3] * dln * dsmp
         )
         if res < 0:
             res += 360

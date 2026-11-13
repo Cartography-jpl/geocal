@@ -98,7 +98,7 @@ def read_shelve(fn: str | os.PathLike[str]) -> Any:
             if os.path.exists("extra_python_init.py"):
                 exec(open("extra_python_init.py").read())
             if have_jsonpickle:
-                return jsonpickle.decode(open(fb).read())
+                return jsonpickle.decode(open(fb).read(), keys=True)
             else:
                 raise RuntimeError(
                     "Use of .json file requires jsonpickle package to be installed"
@@ -161,7 +161,7 @@ def write_shelve(fn: str | os.PathLike[str], val: Any) -> None:
     if os.path.splitext(f)[1] == ".json":
         if have_jsonpickle:
             with open(f, "w") as fh:
-                fh.write(jsonpickle.encode(val))
+                fh.write(jsonpickle.encode(val, keys=True))
             return
         else:
             raise RuntimeError(

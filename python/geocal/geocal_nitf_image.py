@@ -28,6 +28,7 @@ if have_pynitf:
             super().__init__(seg)
             self.data_start = None
             self.fh_in_name = None
+            self.data_size = None
 
         def __str__(self):
             return "Gdal image"
@@ -54,7 +55,8 @@ if have_pynitf:
                 return False
             self.data_start = fh.tell()
             self.fh_in_name = fh.name
-            fh.seek(self._seg().data_size, 1)
+            self.data_size = self._seg().data_size
+            fh.seek(self.data_size, 1)
             return True
 
         def write_to_file(self, fh):

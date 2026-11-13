@@ -175,4 +175,27 @@ BOOST_AUTO_TEST_CASE(tile_size)
   BOOST_CHECK_EQUAL(img2.number_tile_sample(), 6);
 }
 
+// A block read (read, read_double, copy) sees tiles that have been written
+// but not flushed, and a block write is seen by single pixel reads of tiles
+// already in the cache (and isn't overwritten when they are flushed). Before,
+// block reads and writes went to the file without looking at the cache.
+BOOST_AUTO_TEST_CASE(block_read_after_unflushed_write)
+{
+  GdalRasterImage img("test_out/gdal_coherence.tif", "GTiff", 12, 16, 1,
+                      GdalRasterImage::Byte);
+  img.write(3, 4, 99);
+  BOOST_CHECK_EQUAL(img(3, 4), 99);
+  BOOST_CHECK_EQUAL(img.read(0, 0, 12, 16)(3, 4), 99);
+  img.write(5, 6, 10);
+  blitz::Array<int, 2> blk(2, 3);
+  blk = 20;
+  img.write(5, 5, blk);
+  BOOST_CHECK_EQUAL(img(5, 6), 20);
+  BOOST_CHECK_EQUAL(img(5, 5), 20);
+  BOOST_CHECK_EQUAL(img(3, 4), 99);
+  img.flush();
+  BOOST_CHECK_EQUAL(img.read(5, 5, 2, 3)(0, 1), 20);
+  BOOST_CHECK_EQUAL(img.read(3, 4, 1, 1)(0, 0), 99);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

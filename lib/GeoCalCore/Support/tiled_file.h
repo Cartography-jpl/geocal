@@ -377,18 +377,10 @@ public:
 	throw e;
       }
 
-//-----------------------------------------------------------------------
-/// Check first to see if entire requested data is in a single tile.
-/// If not, the we read from disk (rather than trying to stitch
-/// together multiple tiles).
-//-----------------------------------------------------------------------
-
-//     typedef Tile<T, D> Tl;
-//     BOOST_FOREACH(Tl& t, tile_)
-//       if(t.in_tile(Min_index) &&
-// 	 t.in_tile(Max_index)) {
-	
-//       }
+    // We read from disk, so first write out any tiles that have
+    // changed (otherwise we would miss data written but not yet
+    // flushed).
+    flush();
     read_tile(Min_index, Max_index, Res); 
   }
 
@@ -412,7 +404,24 @@ public:
 	throw e;
       }
 
+    // Write out changed tiles first, so they don't later overwrite
+    // what we write here. Then drop the cached tiles we overlap, which
+    // no longer match the file. (Before, block reads and writes went
+    // to the file without looking at the cache.)
+    flush();
     write_tile(Min_index, Max_index, V); 
+    typedef Tile<T, D> Tl;
+    boost::array<index, D> empty;
+    for(std::size_t i = 0; i < D; ++i)
+      empty[i] = 0;
+    BOOST_FOREACH(Tl& t, tile_) {
+      bool overlap = true;
+      for(std::size_t i = 0; i < D; ++i)
+	if(t.min_index()[i] >= Max_index[i] || t.max_index()[i] <= Min_index[i])
+	  overlap = false;
+      if(overlap)
+	t.swap(empty, empty);
+    }
   }
 
 //-----------------------------------------------------------------------

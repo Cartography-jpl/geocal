@@ -274,14 +274,16 @@ BOOST_AUTO_TEST_CASE(print)
 {
   if(!orb)
     return;
-  // print dereferences the image, so we need one (a null image crashes;
-  // reported as a bug).
   boost::shared_ptr<RasterImage> img(new MemoryRasterImage(2, 2));
   IgcRollingShutter igc2(orb, tt, cam, dem, img);
   std::ostringstream os;
   os << igc2;
   BOOST_CHECK(os.str().contains("IgcRollingShutter"));
   BOOST_CHECK(os.str().contains("No refraction model included"));
+  // The fixture's igc has no image (printing it used to crash)
+  std::ostringstream os2;
+  os2 << *igc;
+  BOOST_CHECK(os2.str().contains("No image"));
 }
 
 BOOST_AUTO_TEST_CASE(approx_height)

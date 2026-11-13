@@ -12,8 +12,11 @@ namespace GeoCal {
 %feature("director") CalcRaster;
 
 class CalcRaster : public RasterImageVariable {
-protected:
+public:
+  // Public, so it works on a C++ class too (as protected, SWIG called it
+  // through the director, a null pointer for e.g. ScaleImage).
   %python_attribute2_nonconst(data, data_ptr, blitz::Array<double, 2>&)
+protected:
   virtual std::string desc() const;
   virtual void calc(int Lstart, int Sstart) const = 0; 
   CalcRaster(int Number_tile = 4);

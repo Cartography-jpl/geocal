@@ -793,3 +793,12 @@ replaced it long ago.
   - Reading a serialized `SrtmDem` no longer reads `ELEV_ROOT` and its SRTM
     data first (the constructor with default arguments did that before the
     archive was read; it threw when `ELEV_ROOT` wasn't set) (triage #58).
+  - Python crashes fixed: `is_geodetic_360` on a raster with no `MapInfo` is
+    False (it segfaulted); the `data` property of a `CalcRaster` or
+    `CalcRasterMultiBand` implemented in C++ (e.g. `ScaleImage`) works (it
+    segfaulted; it was only usable from a python derived class);
+    `MemoryDem.elevation_data` is a numpy array, a read only copy that can
+    be assigned back (it was an unusable opaque `boost::multi_array`
+    pointer); printing an `IgcRollingShutter` with no image works. Test that
+    `Exception("hi").what()` is "hi" (fixed in Phase 1) (triage #61, #62,
+    #63, #64, #68).

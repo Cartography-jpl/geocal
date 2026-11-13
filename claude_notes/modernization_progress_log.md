@@ -1266,6 +1266,8 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * #56 serialization for 5 classes (new `memory_dem.cc`; `implementation.am`; golden archives)
   * #57 `CartLabMultifile::init_loc_to_file` directory check (`cart_lab_multifile.{h,cc}`)
   * #58 `SrtmDem` `load_construct_data` (`srtm_dem.h`)
+  * #61-64 (`raster_image_variable.h`, `calc_raster{,_multi_band}.{h,i}`, `memory_dem.{h,i}`,
+    `igc_rolling_shutter.cc`)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

@@ -7020,7 +7020,6 @@ SWIGINTERN PyObject *_wrap_CalcRaster__v_data(PyObject *self, PyObject *args) {
   boost::shared_ptr< GeoCal::CalcRaster > tempshared1 ;
   boost::shared_ptr< GeoCal::CalcRaster > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
-  SwigDirector_CalcRaster *darg = 0;
   blitz::Array< double,2 > *result = 0 ;
   
   (void)self;
@@ -7041,10 +7040,9 @@ SWIGINTERN PyObject *_wrap_CalcRaster__v_data(PyObject *self, PyObject *args) {
       arg1 = const_cast< GeoCal::CalcRaster * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  darg = dynamic_cast<SwigDirector_CalcRaster *>(arg1);
   {
     try {
-      result = (blitz::Array< double,2 > *) &(darg)->data_ptr();
+      result = (blitz::Array< double,2 > *) &(arg1)->data_ptr();
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -8165,7 +8163,17 @@ static PyMethodDef SwigMethods[] = {
 		"SwigPyIterator___sub__(SwigPyIterator self, SwigPyIterator x) -> ptrdiff_t\n"
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
-	 { "CalcRaster__v_data", _wrap_CalcRaster__v_data, METH_O, "CalcRaster__v_data(CalcRaster self) -> BlitzArray_double_2"},
+	 { "CalcRaster__v_data", _wrap_CalcRaster__v_data, METH_O, "\n"
+		"CalcRaster__v_data(CalcRaster self) -> BlitzArray_double_2\n"
+		"\n"
+		"GeoCal::CalcRaster::data_ptr\n"
+		"The array that calc fills in.  \n"
+		"\n"
+		"This is public so python (which calls it \"data\") can use it on any CalcRaster:\n"
+		"it was protected, so SWIG only allowed it on a python derived class, and called\n"
+		"it through a null pointer for a C++ class (e.g., ScaleImage).  \n"
+		"\n"
+		""},
 	 { "CalcRaster_desc", _wrap_CalcRaster_desc, METH_O, "CalcRaster_desc(CalcRaster self) -> std::string"},
 	 { "CalcRaster_calc", _wrap_CalcRaster_calc, METH_VARARGS, "CalcRaster_calc(CalcRaster self, int Lstart, int Sstart)"},
 	 { "new_CalcRaster", _wrap_new_CalcRaster, METH_VARARGS, "\n"
@@ -8206,7 +8214,17 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"__sub__(SwigPyIterator self, SwigPyIterator x) -> ptrdiff_t\n"
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
-	 { "CalcRaster__v_data", _wrap_CalcRaster__v_data, METH_O, "_v_data(CalcRaster self) -> BlitzArray_double_2"},
+	 { "CalcRaster__v_data", _wrap_CalcRaster__v_data, METH_O, "\n"
+		"_v_data(CalcRaster self) -> BlitzArray_double_2\n"
+		"\n"
+		"GeoCal::CalcRaster::data_ptr\n"
+		"The array that calc fills in.  \n"
+		"\n"
+		"This is public so python (which calls it \"data\") can use it on any CalcRaster:\n"
+		"it was protected, so SWIG only allowed it on a python derived class, and called\n"
+		"it through a null pointer for a C++ class (e.g., ScaleImage).  \n"
+		"\n"
+		""},
 	 { "CalcRaster_desc", _wrap_CalcRaster_desc, METH_O, "desc(CalcRaster self) -> std::string"},
 	 { "CalcRaster_calc", _wrap_CalcRaster_calc, METH_VARARGS, "calc(CalcRaster self, int Lstart, int Sstart)"},
 	 { "new_CalcRaster", _wrap_new_CalcRaster, METH_VARARGS, "\n"

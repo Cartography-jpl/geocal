@@ -29,8 +29,13 @@ public:
 
   bool copy_needs_double() const override { return true; }
 
-protected:
+  //-----------------------------------------------------------------------
+  /// The array that calc fills in. Public so python ("data") can use it
+  /// on any CalcRasterMultiBand, see CalcRaster::data_ptr.
+  //-----------------------------------------------------------------------
+
   blitz::Array<double, 3>& data_ptr() { return data; }
+protected:
   mutable blitz::Array<double, 3> data;
 
   //-----------------------------------------------------------------------

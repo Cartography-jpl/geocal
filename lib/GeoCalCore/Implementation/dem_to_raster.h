@@ -21,7 +21,8 @@ protected:
   {
     for(int i = 0; i < data.rows(); ++i)
       for(int j = 0; j < data.cols(); ++j)
-	data(i, j) = dem->height_reference_surface(*ground_coordinate(i, j));
+	data(i, j) = dem->height_reference_surface
+	  (*ground_coordinate(Lstart + i, Sstart + j));
   }
   DemToRaster() {}
 private:

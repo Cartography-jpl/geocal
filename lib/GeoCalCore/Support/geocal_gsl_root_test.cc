@@ -153,4 +153,20 @@ BOOST_AUTO_TEST_CASE(root_list)
   BOOST_CHECK_CLOSE(res[3], 5.0, 1e-4);
 }
 
+// A bracket of zero width at the root is the root (Rsm::polish_intersection
+// gives one when its starting point is the solution; it used to be an
+// exception from boost).
+class LinearRootTest : public DFunctor {
+public:
+  virtual double operator()(const double& x) const { return x - 2.5; }
+};
+
+BOOST_AUTO_TEST_CASE(zero_width_bracket)
+{
+  LinearRootTest f;
+  BOOST_CHECK_EQUAL(root(f, 2.5, 2.5), 2.5);
+  // Not a root: still an error
+  BOOST_CHECK_THROW(root(f, 3.0, 3.0), std::exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

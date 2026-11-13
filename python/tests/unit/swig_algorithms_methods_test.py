@@ -110,17 +110,20 @@ def test_quaternion_double_truediv():
 def test_vicar_file_labels(tmp_path):
     fname = str(tmp_path / "l.img")
     vf = geocal.VicarFile(fname, 4, 5, "BYTE")
-    vf["DBL"] = 2.5
+    vf["DBL"] = 1.234567890123
     vf["FLT"] = 1.5
     vf["INT"] = 7
     vf["STR"] = "abc"
+    # The label list is kept current for a file open for writing
+    assert {"DBL", "FLT", "INT", "STR"} <= set(vf.label_list())
     vf.flush()
     vf.close()
     vf = geocal.VicarFile(fname)
-    # A Python float is stored as a REAL label
-    assert vf.label_float("DBL")[0] == pytest.approx(2.5)
-    with pytest.raises(RuntimeError, match="not double"):
-        vf.label_double("DBL")
+    # A Python float is written as a double. VICAR reports it as a REAL
+    # label, which reads as float or (at full precision) double
+    assert vf.label_float("DBL")[0] == pytest.approx(1.234568, rel=1e-5)
+    assert vf.label_double("DBL")[0] == pytest.approx(1.234567890123, rel=1e-12)
+    assert vf["DBL"][0] == pytest.approx(1.234567890123, rel=1e-12)
     assert vf.label_float("FLT")[0] == pytest.approx(1.5)
     assert vf.label_int("INT")[0] == 7
     assert vf.label_string("STR")[0] == "abc"

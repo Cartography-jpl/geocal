@@ -1381,7 +1381,7 @@ boost::shared_ptr<QuaternionOrbitData>
     boost::array<double, 3> p;
     p[0] = pos_ci[0].value();
     p[1] = pos_ci[1].value();
-    p[2] = pos_cf[2].value();
+    p[2] = pos_ci[2].value();
     res->pos_ci = t1.pos_ci->create(p);
     res->pos_ci_with_der = boost::math::quaternion<AutoDerivative<double> >
       (0,pos_ci[0], pos_ci[1], pos_ci[2]);

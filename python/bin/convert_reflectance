@@ -35,6 +35,6 @@ if(args.wv2_pan):
     wv2 = geocal.WorldView2Reflectance(None, args.wv2_pan)
     out = geocal.ScaleImage(img_in, wv2.dn2TOAReflectance_factor(wv2.pan_band()))
 else:
-    raise RuntimeException("Need to select a image type to convert to reflectance")
+    raise RuntimeError("Need to select a image type to convert to reflectance")
 geocal.write_shelve(args.output_image, out)
 

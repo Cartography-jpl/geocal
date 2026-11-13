@@ -26,6 +26,10 @@ smpcol = ifile.column(smpcolind-1)
 for i in range(ifile.shape[0]):
     ic = rpcorrsm.image_coordinate(geocal.Geodetic(latcol[i],loncol[i],
                                                    elvcol[i]))
+    # Rsm returns a list with the ImageCoordinate and a flag for the point
+    # being in the valid range, Rpc just returns the ImageCoordinate.
+    if(isinstance(ic, (list, tuple))):
+        ic = ic[0]
     # Convert to 1 based VICAR coordinates. Note I'm fairly certain the RPC
     # and RSM use our normal ImageCoordinate convention of (0,0) being the
     # center of the upper left pixel. VICAR calls this (1,1) so we need to

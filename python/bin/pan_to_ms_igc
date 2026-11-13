@@ -38,7 +38,7 @@ else:
 if(args.final_pan_igc):
     pan_final = geocal.read_shelve(args.final_pan_igc)
 else:
-    pan_final = geocal.read_shelve(args.final_pan_igccol).image_ground_connection(args.orignal_index)
+    pan_final = geocal.read_shelve(args.final_pan_igccol).image_ground_connection(args.final_index)
 ms = geocal.read_shelve(args.initial_ms_igc)
 
 # Determine scaling and offset so that it matches the ms, and then apply

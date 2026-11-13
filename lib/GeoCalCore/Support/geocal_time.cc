@@ -50,33 +50,29 @@ public:
     // from CCSDS strings. This is only going forward from 1993, I
     // suppose we could extend this backwards if we ever need that
     // (but at that point we should really just be using SDP or SPICE)
+    //
+    // leapsecond_table maps the time a leapsecond takes effect (seconds
+    // since 1993-01-01, not counting leapseconds, so whole days) to the
+    // number of leapseconds since 1993 from then on. Each date is the last
+    // day before the leapsecond. (These used to be built from 365 day
+    // years, so they drifted from the real dates.)
+    using boost::gregorian::date;
+    const date epoch(1993, 1, 1);
+    const date ldays[] = {
+      date(1993, 6, 30), date(1994, 6, 30), date(1995, 12, 31),
+      date(1997, 6, 30), date(1998, 12, 31), date(2005, 12, 31),
+      date(2008, 12, 31), date(2012, 6, 30), date(2015, 6, 30),
+      date(2016, 12, 31)};
+    int count = 0;
     leapsecond_table[0.0] = 0;
-    double one_yr = 365 * 24 * 60 * 60;
-    // June 30, 1993
-    leapsecond_table[0.5 * one_yr] = 0.0;
-    // June 30, 1994
-    leapsecond_table[1.5 * one_yr] = 1.0;
-    // Dec 31, 1995
-    leapsecond_table[3.0 * one_yr] = 2.0;
-    // June 30, 1997
-    leapsecond_table[4.5 * one_yr] = 3.0;
-    // Dec 31, 1998
-    leapsecond_table[6.0 * one_yr] = 4.0;
-    // Dec 31, 2005
-    leapsecond_table[13.0 * one_yr] = 5.0;
-    // Dec 31, 2008
-    leapsecond_table[16.0 * one_yr] = 6.0;
-    // June 30, 2012
-    leapsecond_table[19.5 * one_yr] = 7.0;
-    // June 30, 2015
-    leapsecond_table[22.5 * one_yr] = 8.0;
-    // Dec 31, 2016
-    leapsecond_table[24.0 * one_yr] = 9.0;
-    // Far in the future, as an easy endpoint
-    leapsecond_table[1e6 * one_yr] = 10.0;
+    for(const date& d : ldays) {
+      double t = ((d - epoch).days() + 1) * 86400.0;
+      leapsecond_table[t] = ++count;
+    }
+    // unleapsecond_table is the same, with the time counting leapseconds.
     typedef std::pair<double, int> ptype;
     BOOST_FOREACH(ptype i, leapsecond_table) {
-      unleapsecond_table[i.first + i.second] = -i.second;
+      unleapsecond_table[i.first + i.second] = i.second;
     }
 
     // Unix epoch in std::time_t.
@@ -85,8 +81,8 @@ public:
     t.tm_min = 0;
     t.tm_hour = 0;
     t.tm_mday = 1;
-    t.tm_mon = 1;
-    t.tm_year = 1970;
+    t.tm_mon = 0;
+    t.tm_year = 70;
     t.tm_wday = 0;
     t.tm_yday = 0;
     t.tm_isdst = 0;
@@ -112,8 +108,9 @@ public:
     t.tm_min = boost::lexical_cast<double>(m[5]);
     t.tm_hour = boost::lexical_cast<double>(m[4]);
     t.tm_mday = boost::lexical_cast<double>(m[3]);
-    t.tm_mon = boost::lexical_cast<double>(m[2]);
-    t.tm_year = boost::lexical_cast<double>(m[1]);
+    // tm_mon is 0 based, and tm_year is years since 1900
+    t.tm_mon = boost::lexical_cast<int>(m[2]) - 1;
+    t.tm_year = boost::lexical_cast<int>(m[1]) - 1900;
     t.tm_wday = 0;
     t.tm_yday = 0;
     t.tm_isdst = 0;
@@ -121,7 +118,7 @@ public:
     Time res = Time::time_unix(r - unix_ep + frac_sec);
     if(res.pgs() < 0)
       throw Exception("We can't handle leapseconds before 1993. If you need earlier dates, install one of the other time toolkits");
-    res += leapsecond_table.lower_bound(res.pgs())->second;
+    res += number_leapsecond(leapsecond_table, res.pgs());
     return res;
   }
   virtual std::string to_string(const Time& T) const
@@ -130,11 +127,12 @@ public:
       throw Exception("We can't handle leapseconds before 1993. If you need earlier dates, install one of the other time toolkits");
     using namespace boost::posix_time;
     Time tadjust = T;
-    tadjust += unleapsecond_table.lower_bound(tadjust.pgs())->second;
+    tadjust -= number_leapsecond(unleapsecond_table, tadjust.pgs());
     // Doesn't handle fractional seconds, so we add that in.
     double frac_sec = tadjust.unix_time_double() - 
       floor(tadjust.unix_time_double());
-    ptime t = from_time_t(tadjust.unix_time() - frac_sec);
+    ptime t = from_time_t(static_cast<std::time_t>
+			  (floor(tadjust.unix_time_double())));
     std::string res = to_iso_extended_string(t);
     std::ostringstream ss;
     ss << std::fixed << std::setprecision(6) << frac_sec;
@@ -147,6 +145,13 @@ public:
     return  res + "Z";
   }
 private:
+  // Number of leapseconds in effect at time T: the value of the last entry
+  // at or before T.
+  static int number_leapsecond(const std::map<double, int>& Table, double T)
+  {
+    std::map<double, int>::const_iterator i = Table.upper_bound(T);
+    return (i == Table.begin() ? 0 : std::prev(i)->second);
+  }
   std::map<double, int> leapsecond_table;
   std::map<double, int> unleapsecond_table;
   // Unix epoch. This accounts for any handling of time zone information.

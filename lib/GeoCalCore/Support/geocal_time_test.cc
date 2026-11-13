@@ -140,5 +140,95 @@ BOOST_AUTO_TEST_CASE(serialization_time_with_derivative)
   BOOST_CHECK_CLOSE(tmr->value().pgs(), 100.0, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(unix_time_interface_errors)
+{
+  ToolkitTimeInterface* original_toolkit = Time::toolkit_time_interface;
+  Time::toolkit_time_interface = Time::_unix_toolkit_time_interface;
+  try {
+    // The unix interface only handles CCSDS format strings.
+    BOOST_CHECK_THROW(Time::parse_time("July 3, 1996"), Exception);
+    BOOST_CHECK_THROW(Time::parse_time("1996-07-03 04:13:57Z"), Exception);
+    // And doesn't know about leapseconds before 1993.
+    BOOST_CHECK_THROW(Time::parse_time("1990-01-01T00:00:00Z"), Exception);
+    BOOST_CHECK_THROW(Time::time_pgs(-1e8).to_string(), Exception);
+    // Whole seconds are printed with a zero fractional part
+    BOOST_CHECK_EQUAL(Time::parse_time("1996-07-03T04:13:57Z").to_string(),
+                      "1996-07-03T04:13:57.000000Z");
+  } catch(...) {
+    Time::toolkit_time_interface = original_toolkit;
+    throw;
+  }
+  Time::toolkit_time_interface = original_toolkit;
+}
+
+BOOST_AUTO_TEST_CASE(unix_vs_default_toolkit)
+{
+  // Two independent implementations should agree. Dates are chosen
+  // away from a leapsecond, see unix_leapsecond_table for that.
+  ToolkitTimeInterface* original_toolkit = Time::toolkit_time_interface;
+  std::vector<std::string> tstr = {
+      "1996-07-03T04:13:57.250000Z", "2005-03-15T12:00:00.000000Z",
+      "2016-12-20T00:00:00.000000Z", "2017-01-01T00:00:00.000000Z",
+      "2021-06-01T01:02:03.123456Z"};
+  std::vector<double> pgs_default;
+  for(const std::string& s : tstr) {
+    Time t = Time::parse_time(s);
+    pgs_default.push_back(t.pgs());
+    BOOST_CHECK_EQUAL(t.to_string(), s);
+  }
+  try {
+    Time::toolkit_time_interface = Time::_unix_toolkit_time_interface;
+    for(std::size_t i = 0; i < tstr.size(); ++i) {
+      Time t = Time::parse_time(tstr[i]);
+      BOOST_CHECK_CLOSE(t.pgs(), pgs_default[i], 1e-12);
+      BOOST_CHECK_EQUAL(t.to_string(), tstr[i]);
+    }
+  } catch(...) {
+    Time::toolkit_time_interface = original_toolkit;
+    throw;
+  }
+  Time::toolkit_time_interface = original_toolkit;
+}
+
+// The UnixToolkitTimeInterface has a hardcoded table of leapseconds. Its
+// times used to be built from 365 day years, so they drifted from the real
+// dates (the 2016-12-31 leapsecond was placed around 2016-12-26).
+BOOST_AUTO_TEST_CASE(unix_leapsecond_table)
+{
+  ToolkitTimeInterface* original_toolkit = Time::toolkit_time_interface;
+  Time::toolkit_time_interface = Time::_unix_toolkit_time_interface;
+  try {
+    // Each of these days ends with a leapsecond (23:59:60), so the last
+    // half second of the day and midnight are 1.5 s apart.
+    for(std::string day :
+        {"1993-06-30", "1994-06-30", "1995-12-31", "1997-06-30", "1998-12-31",
+         "2005-12-31", "2008-12-31", "2012-06-30", "2015-06-30",
+         "2016-12-31"}) {
+      Time t1 = Time::parse_time(day + "T23:59:59.5Z");
+      Time t2 = t1 + 0.5;
+      // Midnight of the next day, found by adding a day and parsing
+      Time tnext = Time::parse_time(day + "T00:00:00Z") + 86401.0;
+      BOOST_CHECK_MESSAGE(fabs(tnext - t1 - 1.5) < 1e-8,
+                          "Leapsecond at the end of " << day);
+      // t2 is in the leapsecond itself, so not at midnight yet
+      BOOST_CHECK(t2 < tnext);
+    }
+    // A day without a leapsecond
+    BOOST_CHECK_CLOSE(Time::parse_time("2016-12-31T00:00:00Z") -
+                          Time::parse_time("2016-12-30T23:59:59.5Z"),
+                      0.5, 1e-8);
+    // 10 leapseconds since 1993 by 2017, and round trip through a string
+    Time t = Time::parse_time("2017-01-01T00:00:00Z");
+    BOOST_CHECK_CLOSE(t.pgs(), 8766.0 * 86400 + 10, 1e-12);
+    BOOST_CHECK_EQUAL(t.to_string(), "2017-01-01T00:00:00.000000Z");
+    BOOST_CHECK_EQUAL(Time::parse_time("2016-12-31T12:34:56.25Z").to_string(),
+                      "2016-12-31T12:34:56.250000Z");
+  } catch(...) {
+    Time::toolkit_time_interface = original_toolkit;
+    throw;
+  }
+  Time::toolkit_time_interface = original_toolkit;
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

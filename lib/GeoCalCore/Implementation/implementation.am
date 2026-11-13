@@ -525,6 +525,7 @@ geocal_test_all_SOURCES+= @srcimplementation@/igc_image_to_image_match_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/surface_image_to_image_match_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/dem_match_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/phase_correlation_matcher_test.cc
+geocal_test_all_SOURCES+= @srcimplementation@/pyramid_image_matcher_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/quadratic_geometric_model_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/geometric_model_image_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/igc_ray_caster_test.cc

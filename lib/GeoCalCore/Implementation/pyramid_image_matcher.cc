@@ -49,19 +49,24 @@ void PyramidImageMatcher::match_mask
     match_->match_mask(refavg, refmaskavg, newavg, newmaskavg,
 		       ref_loc_avg, new_guess_avg, res_avg, lsigma, ssigma,
 		       suc, &diag);
-    if(suc && (lv == 1 || !only_accept_finest_resolution_)) {
-      New_res.line = res_avg.line * fac;
-      New_res.sample = res_avg.sample * fac;
-      guess = New_res;
+    if(!suc) {
+      // Keep the result of a coarser level, if we accept it.
+      if(!Success && Diagnostic)
+	*Diagnostic = diag;
+      return;
+    }
+    // A successful coarse level is the initial guess of the next level.
+    // With only_accept_finest_resolution, it isn't a result (this used to
+    // return right away, with Success false, rather than going on).
+    guess.line = res_avg.line * fac;
+    guess.sample = res_avg.sample * fac;
+    if(lv == 1 || !only_accept_finest_resolution_) {
+      New_res = guess;
       Line_sigma = lsigma * fac;
       Sample_sigma = ssigma * fac;
       Success = true;
       if(Diagnostic)
 	*Diagnostic = diag;
-    } else {
-      if(!Success && Diagnostic)
-	*Diagnostic = diag;
-      return;
     }
   }
 }

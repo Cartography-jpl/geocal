@@ -1357,6 +1357,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcimplementation@/surface_image_to_image_match_test.cc \
 	@srcimplementation@/dem_match_test.cc \
 	@srcimplementation@/phase_correlation_matcher_test.cc \
+	@srcimplementation@/pyramid_image_matcher_test.cc \
 	@srcimplementation@/quadratic_geometric_model_test.cc \
 	@srcimplementation@/geometric_model_image_test.cc \
 	@srcimplementation@/igc_ray_caster_test.cc \
@@ -1538,6 +1539,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcimplementation@/geocal_test_all-surface_image_to_image_match_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-dem_match_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-phase_correlation_matcher_test.$(OBJEXT) \
+	@srcimplementation@/geocal_test_all-pyramid_image_matcher_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-quadratic_geometric_model_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-geometric_model_image_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-igc_ray_caster_test.$(OBJEXT) \
@@ -1764,6 +1766,7 @@ am__depfiles_remade =  \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-phase_correlation_matcher_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-piecewise_linear_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-planet_coordinate_test.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-quadratic_geometric_model_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-quaternion_camera_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-quick_mosaic_test.Po \
@@ -4309,6 +4312,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcimplementation@/surface_image_to_image_match_test.cc \
 	@srcimplementation@/dem_match_test.cc \
 	@srcimplementation@/phase_correlation_matcher_test.cc \
+	@srcimplementation@/pyramid_image_matcher_test.cc \
 	@srcimplementation@/quadratic_geometric_model_test.cc \
 	@srcimplementation@/geometric_model_image_test.cc \
 	@srcimplementation@/igc_ray_caster_test.cc \
@@ -6315,6 +6319,9 @@ libraw.la: $(libraw_la_OBJECTS) $(libraw_la_DEPENDENCIES) $(EXTRA_libraw_la_DEPE
 @srcimplementation@/geocal_test_all-phase_correlation_matcher_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-pyramid_image_matcher_test.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
 @srcimplementation@/geocal_test_all-quadratic_geometric_model_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
@@ -6787,6 +6794,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-phase_correlation_matcher_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-piecewise_linear_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-planet_coordinate_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-quadratic_geometric_model_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-quaternion_camera_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-quick_mosaic_test.Po@am__quote@ # am--include-marker
@@ -12019,6 +12027,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-phase_correlation_matcher_test.obj `if test -f '@srcimplementation@/phase_correlation_matcher_test.cc'; then $(CYGPATH_W) '@srcimplementation@/phase_correlation_matcher_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/phase_correlation_matcher_test.cc'; fi`
 
+@srcimplementation@/geocal_test_all-pyramid_image_matcher_test.o: @srcimplementation@/pyramid_image_matcher_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-pyramid_image_matcher_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Tpo -c -o @srcimplementation@/geocal_test_all-pyramid_image_matcher_test.o `test -f '@srcimplementation@/pyramid_image_matcher_test.cc' || echo '$(srcdir)/'`@srcimplementation@/pyramid_image_matcher_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/pyramid_image_matcher_test.cc' object='@srcimplementation@/geocal_test_all-pyramid_image_matcher_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-pyramid_image_matcher_test.o `test -f '@srcimplementation@/pyramid_image_matcher_test.cc' || echo '$(srcdir)/'`@srcimplementation@/pyramid_image_matcher_test.cc
+
+@srcimplementation@/geocal_test_all-pyramid_image_matcher_test.obj: @srcimplementation@/pyramid_image_matcher_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-pyramid_image_matcher_test.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Tpo -c -o @srcimplementation@/geocal_test_all-pyramid_image_matcher_test.obj `if test -f '@srcimplementation@/pyramid_image_matcher_test.cc'; then $(CYGPATH_W) '@srcimplementation@/pyramid_image_matcher_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/pyramid_image_matcher_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/pyramid_image_matcher_test.cc' object='@srcimplementation@/geocal_test_all-pyramid_image_matcher_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-pyramid_image_matcher_test.obj `if test -f '@srcimplementation@/pyramid_image_matcher_test.cc'; then $(CYGPATH_W) '@srcimplementation@/pyramid_image_matcher_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/pyramid_image_matcher_test.cc'; fi`
+
 @srcimplementation@/geocal_test_all-quadratic_geometric_model_test.o: @srcimplementation@/quadratic_geometric_model_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-quadratic_geometric_model_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-quadratic_geometric_model_test.Tpo -c -o @srcimplementation@/geocal_test_all-quadratic_geometric_model_test.o `test -f '@srcimplementation@/quadratic_geometric_model_test.cc' || echo '$(srcdir)/'`@srcimplementation@/quadratic_geometric_model_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-quadratic_geometric_model_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-quadratic_geometric_model_test.Po
@@ -14161,6 +14183,7 @@ distclean: distclean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-phase_correlation_matcher_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-piecewise_linear_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-planet_coordinate_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-quadratic_geometric_model_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-quaternion_camera_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-quick_mosaic_test.Po
@@ -14859,6 +14882,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-phase_correlation_matcher_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-piecewise_linear_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-planet_coordinate_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-pyramid_image_matcher_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-quadratic_geometric_model_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-quaternion_camera_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-quick_mosaic_test.Po

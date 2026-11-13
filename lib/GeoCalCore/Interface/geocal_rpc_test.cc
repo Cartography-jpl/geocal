@@ -9,6 +9,8 @@
 #include "srtm_dem.h"
 #include "vicar_lite_file.h"
 #include "dem_map_info_offset.h"
+#include <set>
+#include <cmath>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(rpc, RpcFixture)
@@ -283,4 +285,148 @@ BOOST_AUTO_TEST_CASE(serialize)
   boost::shared_ptr<Rpc> rpcr = 
     serialize_read_string<Rpc>(d);
 }
+namespace {
+void rpc_test_points(const Rpc& R,
+                     std::vector<boost::shared_ptr<GroundCoordinate> >& gc,
+                     std::vector<ImageCoordinate>& ic, int n = 7)
+{
+  for(int i = 0; i < n; ++i)
+    for(int j = 0; j < n; ++j)
+      for(int k = 0; k < 5; ++k) {
+        double lat = 35.8399968 + (35.8819 - 35.8399968) * i / (n - 1);
+        double lon = 44.8264539 + (45.0770183 - 44.8264539) * j / (n - 1);
+        double height = 1017 + 300 * (k - 2);
+        gc.push_back(boost::shared_ptr<GroundCoordinate>
+		     (new Geodetic(lat, lon, height)));
+        ic.push_back(R.image_coordinate(*gc.back()));
+      }
+}
+}
+
+// Rpc::fit with blunder detection put the sample observation of a rejected
+// blunder back into the fit (missing braces). (Backport of the develop_2_0
+// fix and test.)
+BOOST_AUTO_TEST_CASE(fit_blunder_detection)
+{
+  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<ImageCoordinate> ic;
+  rpc_test_points(rpc, gc, ic);
+  std::vector<double> sig(gc.size(), 0.1);
+  // Small deterministic "noise" plus 2 gross errors.
+  for(size_t i = 0; i < ic.size(); ++i) {
+    ic[i].line += 0.05 * sin(1.3 * i);
+    ic[i].sample += 0.05 * cos(2.1 * i);
+  }
+  std::set<int> truth = {7, 150};
+  for(int b : truth) {
+    ic[static_cast<std::size_t>(b)].line += 30;
+    ic[static_cast<std::size_t>(b)].sample -= 25;
+  }
+  for(double chisq_thresh : {0.8, 1.0}) {
+    Rpc r2(rpc);
+    for(std::size_t i = 0; i < 20; ++i) {
+      r2.fit_line_numerator[i] = true;
+      r2.fit_sample_numerator[i] = true;
+    }
+    std::set<int> blunder;
+    r2.fit(gc, ic, sig, sig, blunder, 3, chisq_thresh, true);
+    for(int b : truth)
+      BOOST_CHECK_MESSAGE(blunder.count(b) == 1,
+                          "Blunder " << b << " not found, thresh "
+                                     << chisq_thresh);
+    // The blunders are removed, so the fit is close to the truth for
+    // the other points
+    double maxd = 0;
+    for(size_t i = 0; i < gc.size(); ++i)
+      if(!truth.count(static_cast<int>(i))) {
+        ImageCoordinate icr = r2.image_coordinate(*gc[i]);
+        maxd = std::max(maxd, fabs(icr.line - ic[i].line));
+        maxd = std::max(maxd, fabs(icr.sample - ic[i].sample));
+      }
+    BOOST_CHECK(maxd < 0.3);
+  }
+  // Without blunder detection the blunders spoil the solution
+  Rpc r4(rpc);
+  for(std::size_t i = 0; i < 20; ++i) {
+    r4.fit_line_numerator[i] = true;
+    r4.fit_sample_numerator[i] = true;
+  }
+  std::set<int> blunder;
+  r4.fit(gc, ic, sig, sig, blunder, 3, 0.8, false);
+  BOOST_CHECK(blunder.empty());
+  double maxd4 = 0;
+  for(size_t i = 0; i < gc.size(); ++i)
+    if(!truth.count(static_cast<int>(i))) {
+      ImageCoordinate icr = r4.image_coordinate(*gc[i]);
+      maxd4 = std::max(maxd4, fabs(icr.line - ic[i].line));
+      maxd4 = std::max(maxd4, fabs(icr.sample - ic[i].sample));
+    }
+  BOOST_CHECK(maxd4 > 0.3);
+}
+
+// The parameter jacobian for type A RPCs had terms 7-10 in the wrong order.
+BOOST_AUTO_TEST_CASE(jacobians)
+{
+  // image_coordinate_jac against central differences, for both RPC types
+  for(int type = 0; type < 2; ++type) {
+    Rpc r = (type == 0 ? rpc : rpc.rpc_type_a());
+    double lat = gp.latitude(), lon = gp.longitude(), h = 1100;
+    blitz::Array<double, 2> jac = r.image_coordinate_jac(lat, lon, h);
+    double step[3] = {1e-6, 1e-6, 1.0};
+    double base[3] = {lat, lon, h};
+    for(int k = 0; k < 3; ++k) {
+      double p[3] = {base[0], base[1], base[2]};
+      double m[3] = {base[0], base[1], base[2]};
+      p[k] += step[k];
+      m[k] -= step[k];
+      ImageCoordinate ip = r.image_coordinate(p[0], p[1], p[2]);
+      ImageCoordinate im = r.image_coordinate(m[0], m[1], m[2]);
+      double fl = (ip.line - im.line) / (2 * step[k]);
+      double fs = (ip.sample - im.sample) / (2 * step[k]);
+      BOOST_CHECK_SMALL(jac(0, k) - fl, 1e-5 * (1 + fabs(fl)));
+      BOOST_CHECK_SMALL(jac(1, k) - fs, 1e-5 * (1 + fabs(fs)));
+    }
+    // Parameter jacobian with a subset of parameters flagged, in each
+    // of the two types
+    Rpc rr(r);
+    for(int i = 0; i < 20; ++i) {
+      rr.fit_line_numerator[static_cast<std::size_t>(i)] = (i % 3 == 0);
+      rr.fit_sample_numerator[static_cast<std::size_t>(i)] =
+          (i % 4 == 1 || i == 19);
+    }
+    int nl = 7, ns = 6; // i%3==0 for 0..18 is 7; i%4==1 -> 1,5,9,13,17 + 19
+    blitz::Array<double, 2> jp = rr.image_coordinate_jac_parm(lat, lon, h);
+    BOOST_CHECK_EQUAL(jp.rows(), 2);
+    BOOST_CHECK_EQUAL(jp.cols(), nl + ns);
+    ImageCoordinate i0 = rr.image_coordinate(lat, lon, h);
+    int cl = 0, cs = nl;
+    for(std::size_t i = 0; i < 20; ++i) {
+      if(rr.fit_line_numerator[i]) {
+        Rpc r2(rr);
+        double d = 1e-6;
+        r2.line_numerator[i] += d;
+        ImageCoordinate i1 = r2.image_coordinate(lat, lon, h);
+        BOOST_CHECK_SMALL(jp(0, cl) - (i1.line - i0.line) / d, 1e-3);
+        BOOST_CHECK_SMALL(jp(1, cl), 1e-12); // line parm doesn't affect sample
+        ++cl;
+      }
+      if(rr.fit_sample_numerator[i]) {
+        Rpc r2(rr);
+        double d = 1e-6;
+        r2.sample_numerator[i] += d;
+        ImageCoordinate i1 = r2.image_coordinate(lat, lon, h);
+        BOOST_CHECK_SMALL(jp(1, cs) - (i1.sample - i0.sample) / d, 1e-3);
+        BOOST_CHECK_SMALL(jp(0, cs), 1e-12);
+        ++cs;
+      }
+    }
+    BOOST_CHECK_EQUAL(cl, nl);
+    BOOST_CHECK_EQUAL(cs, nl + ns);
+    // Same via the GroundCoordinate overloads
+    Geodetic g(lat, lon, h);
+    blitz::Array<double, 2> jp2 = rr.image_coordinate_jac_parm(g);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(jp2, jp, 1e-9);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

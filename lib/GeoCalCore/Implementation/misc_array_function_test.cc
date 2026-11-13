@@ -148,4 +148,24 @@ BOOST_AUTO_TEST_CASE(local_median_repeat_corners)
                         1e-10);
 }
 
+// The same result with several tasks, twice in a row. The ThreadPool used
+// to refer to add_task's arguments after it returned (so tasks could
+// process the wrong rows), and couldn't be used again after
+// wait_tasks_finish (so the second call silently did nothing).
+BOOST_AUTO_TEST_CASE(local_median_multiple_task)
+{
+  blitz::Array<double, 2> d(57, 31);
+  for(int i = 0; i < d.rows(); ++i)
+    for(int j = 0; j < d.cols(); ++j)
+      d(i, j) = ((i * 37 + j * 11) % 23) * 0.5;
+  blitz::Array<double, 2> e = array_local_median(d, 5, 3,
+						 ARRAY_LOCAL_MEDIAN_TRUNCATE, 1);
+  for(int k = 0; k < 2; ++k) {
+    blitz::Array<double, 2> r = array_local_median(d, 5, 3,
+						   ARRAY_LOCAL_MEDIAN_TRUNCATE,
+						   7);
+    BOOST_CHECK_MATRIX_CLOSE(r, e);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

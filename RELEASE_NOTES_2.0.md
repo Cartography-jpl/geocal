@@ -790,3 +790,6 @@ replaced it long ago.
     be read back from serialization: the directory has to exist, which is
     fundamental to the class (accepted; documented in the class comment)
     (triage #57).
+  - Reading a serialized `SrtmDem` no longer reads `ELEV_ROOT` and its SRTM
+    data first (the constructor with default arguments did that before the
+    archive was read; it threw when `ELEV_ROOT` wasn't set) (triage #58).

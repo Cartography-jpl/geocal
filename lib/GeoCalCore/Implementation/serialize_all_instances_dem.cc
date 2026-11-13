@@ -49,55 +49,52 @@ bool have_srtm()
                                          "srtm_synthetic");
 }
 
-// Reading an archive creates a default SrtmDem() before filling it in, which
-// reads the directory from ELEV_ROOT. So we set ELEV_ROOT while we use the
-// entry, and restore it afterwards (other tests use ELEV_ROOT to find the
-// real SRTM data, and should not find the synthetic data).
-class ScopedElevRoot {
+// Reading an archive used to create a default SrtmDem() before filling it
+// in, which read the directory from ELEV_ROOT. Check that it doesn't any
+// more, by unsetting ELEV_ROOT while we use the entry (restored afterwards,
+// other tests use ELEV_ROOT to find the real SRTM data).
+class ScopedNoElevRoot {
 public:
-  ScopedElevRoot()
+  ScopedNoElevRoot()
   {
     const char* old = getenv("ELEV_ROOT");
     had_old = (old != nullptr);
     if(old)
       old_value = old;
-    setenv("ELEV_ROOT", (serialize_test_data_dir() + "srtm_synthetic").c_str(),
-           1);
+    unsetenv("ELEV_ROOT");
   }
-  ScopedElevRoot(const ScopedElevRoot&) = delete;
-  ScopedElevRoot& operator=(const ScopedElevRoot&) = delete;
-  ~ScopedElevRoot()
+  ScopedNoElevRoot(const ScopedNoElevRoot&) = delete;
+  ScopedNoElevRoot& operator=(const ScopedNoElevRoot&) = delete;
+  ~ScopedNoElevRoot()
   {
     if(had_old)
       setenv("ELEV_ROOT", old_value.c_str(), 1);
-    else
-      unsetenv("ELEV_ROOT");
   }
 private:
   bool had_old;
   std::string old_value;
 };
 
-void use_scoped_elev_root(SerializeInstance& E)
+void use_no_elev_root(SerializeInstance& E)
 {
   auto print = E.print;
   auto write = E.write;
   auto check = E.check;
   E.print = [print]() {
-    ScopedElevRoot er;
+    ScopedNoElevRoot er;
     return print();
   };
   E.write = [write]() {
-    ScopedElevRoot er;
+    ScopedNoElevRoot er;
     return write();
   };
   E.check = [check](const std::string& Xml) {
-    ScopedElevRoot er;
+    ScopedNoElevRoot er;
     check(Xml);
   };
   auto rewrite = E.rewrite;
   E.rewrite = [rewrite](const std::string& Xml) {
-    ScopedElevRoot er;
+    ScopedNoElevRoot er;
     return rewrite(Xml);
   };
 }
@@ -180,7 +177,7 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
             boost::shared_ptr<Datum>(new SimpleDatum(10.0)));
       },
       check_srtm_height, have_srtm);
-  use_scoped_elev_root(t.back());
+  use_no_elev_root(t.back());
   add_object<SrtmDemData>(
       t, "SrtmDemData",
       []() {

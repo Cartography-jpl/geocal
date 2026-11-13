@@ -71,6 +71,16 @@ public:
                    const boost::shared_ptr<Datum>& D =
                        boost::shared_ptr<Datum>(new DatumGeoid96()));
 
+  //-----------------------------------------------------------------------
+  /// Only used by serialization, this creates an empty object that
+  /// is then filled in. (The constructor above with its default
+  /// arguments reads ELEV_ROOT and the SRTM data, which we don't want
+  /// when reading an archive.)
+  //-----------------------------------------------------------------------
+
+  struct SerializationTag {};
+  explicit SrtmDem(SerializationTag) {}
+
   void change_to_geodetic360() override
   {
     f->change_to_geodetic360();
@@ -123,3 +133,17 @@ private:
 GEOCAL_EXPORT_KEY(SrtmDemData);
 GEOCAL_EXPORT_KEY(SrtmLwmData);
 GEOCAL_EXPORT_KEY(SrtmDem);
+
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
+namespace boost::serialization {
+// Construct an empty SrtmDem when reading an archive, see
+// SrtmDem::SerializationTag.
+template<class Archive>
+inline void load_construct_data([[maybe_unused]] Archive& ar,
+                                GeoCal::SrtmDem* t,
+                                [[maybe_unused]] const unsigned int version)
+{
+  ::new(t) GeoCal::SrtmDem(GeoCal::SrtmDem::SerializationTag{});
+}
+}
+#endif

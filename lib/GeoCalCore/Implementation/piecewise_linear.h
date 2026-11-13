@@ -33,6 +33,7 @@ public:
   { return pm_; }
   virtual void parameter_mask(const blitz::Array<bool, 1>& Pm);
 private:
+  int first_not_less(const Time& x) const;
   blitz::Array<Time, 1> x_;
   ArrayAd<double, 1> y_;
   blitz::Array<int, 1> t_;

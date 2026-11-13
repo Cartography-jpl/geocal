@@ -1,3 +1,4 @@
+#include <iostream>
 #include "geocal_config.h"
 #include "vicar_file.h"
 #ifdef HAVE_GDAL
@@ -390,7 +391,13 @@ void VicarFile::open_unit()
 
 VicarFile::~VicarFile()
 {
-  close();
+  // A destructor can't throw. Call close() first to get its errors.
+  try {
+    close();
+  } catch(const std::exception& e) {
+    std::cerr << "Error closing VicarFile in its destructor: " << e.what()
+	      << "\n";
+  }
 }
 
 //-----------------------------------------------------------------------

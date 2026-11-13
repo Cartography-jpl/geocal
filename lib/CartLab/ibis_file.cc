@@ -1,3 +1,4 @@
+#include <iostream>
 #include "geocal_config.h"
 #include "ibis_file.h"
 #include "geocal_serialize_support.h"
@@ -247,7 +248,13 @@ int IbisFile::read_column_size(int I) const
 
 IbisFile::~IbisFile()
 {
-  close();
+  // A destructor can't throw. Call close() first to get its errors.
+  try {
+    close();
+  } catch(const std::exception& e) {
+    std::cerr << "Error closing IbisFile in its destructor: " << e.what()
+	      << "\n";
+  }
 }
 
 //-----------------------------------------------------------------------

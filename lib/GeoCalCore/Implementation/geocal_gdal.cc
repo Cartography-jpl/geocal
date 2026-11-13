@@ -192,7 +192,7 @@ void GeoCal::gdal_map_info(GDALDataset& D, const MapInfo& M)
 			       PlanetConstant::a(conv->naif_code()),
 			       PlanetConstant::flattening(conv->naif_code()),
 			       "Reference_Meridian");
-    if(status ==CE_Failure)
+    if(status != OGRERR_NONE)
       throw Exception("SetGeogCS failed");
     // status = ogr.setProjCs(pcs_name);
     // if(status ==CE_Failure)

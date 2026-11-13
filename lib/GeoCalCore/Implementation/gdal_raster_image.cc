@@ -1,5 +1,6 @@
 #include "gdal_raster_image.h"
 #include "memory_raster_image.h"
+#include <iostream>
 #include "geocal_serialize_support.h"
 
 using namespace GeoCal;
@@ -95,7 +96,16 @@ public:
     for(int i = 0; i < Number_band; ++i)
       image_[i]->raster_band().SetNoDataValue(Fill_value);
   }
-  virtual ~ErdasBands() {close();}
+  virtual ~ErdasBands()
+  {
+    // A destructor can't throw. Call close() first to get its errors.
+    try {
+      close();
+    } catch(const std::exception& e) {
+      std::cerr << "Error closing ErdasBands in its destructor: " << e.what()
+		<< "\n";
+    }
+  }
 
 //-----------------------------------------------------------------------
 /// Close the file. This copies the data from memory and writes it out
@@ -105,9 +115,11 @@ public:
 
   void close()
   {
-    if(!is_closed)
-      gdal_create_erdas(fname, *image(0).data_set());
+    // Mark closed first, so a failure isn't tried again by the destructor.
+    if(is_closed)
+      return;
     is_closed = true;
+    gdal_create_erdas(fname, *image(0).data_set());
   }
 
 //-----------------------------------------------------------------------
@@ -688,6 +700,7 @@ void GdalRasterImage::save_to_erdas(const std::string& Oname,
   if(Mi.has_map_info())
     b.set_map_info(Mi.map_info());
   copy(Mi, b.image(0));
+  b.close();
 }
   
 //-----------------------------------------------------------------------
@@ -710,6 +723,7 @@ void GdalRasterImage::save_to_erdas(const std::string& Oname,
   copy(Mi_r, b.image(0));
   copy(Mi_g, b.image(1));
   copy(Mi_b, b.image(2));
+  b.close();
 }
 
 //-----------------------------------------------------------------------
@@ -734,6 +748,7 @@ void GdalRasterImage::save_to_erdas(const std::string& Oname,
   copy(Mi_g, b.image(1));
   copy(Mi_b, b.image(2));
   copy(Mi_ir, b.image(3));
+  b.close();
 }
 
 //-----------------------------------------------------------------------
@@ -754,6 +769,7 @@ void GdalRasterImage::save_to_erdas(const std::string& Oname,
     b.set_map_info(d[0]->map_info());
   for(int i = 0; i < b.number_band(); ++i)
     copy(*d[i], b.image(i));
+  b.close();
 }
 
 //-----------------------------------------------------------------------
@@ -775,6 +791,7 @@ void GdalRasterImage::save_to_erdas(const std::string& Oname,
     b.set_map_info(d.raster_image(0).map_info());
   for(int i = 0; i < b.number_band(); ++i)
     copy(d.raster_image(i), b.image(i));
+  b.close();
 }
 
 //-----------------------------------------------------------------------

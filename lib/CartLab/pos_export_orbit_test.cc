@@ -41,5 +41,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK(distance(od.position_geodetic(), *orbr->position_cf(t)) < 1);
 }
 
+BOOST_AUTO_TEST_CASE(missing_file)
+{
+  // A missing file used to loop forever (eof is never set on a stream that
+  // failed to open). Backport of the develop_2_0 fix.
+  BOOST_CHECK_THROW(PosExportOrbit("test_out/does_not_exist.txt",
+				   Time::time_pgs(100)), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

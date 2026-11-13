@@ -44,6 +44,10 @@ void PosExportOrbit::init(const std::string& Fname, const Time& Epoch)
   fname = Fname;
   file_epoch_ = Epoch;
   std::ifstream in(Fname.c_str());
+  // Without this a missing file gives an infinite loop below, because eof
+  // is never set on a stream that failed to open.
+  if(!in.good())
+    throw Exception("Trouble opening file " + Fname);
   in.exceptions(std::ios_base::badbit);
   bool first_line = false;
   std::string ln;

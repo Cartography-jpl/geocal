@@ -277,6 +277,11 @@ class VicarCartLabMultifileSetup(CartLabMultifile):
 
     with python). This supports that, it allows everything to be set up.  
 
+    Note that this can't be read back from serialization: like the other
+    CartLabMultifile classes, loading lists the directory to find the files, and
+    this class has no real directory (the files were added with file_add). Loading
+    throws an Exception.  
+
     C++ includes: cart_lab_multifile.h
 
     """

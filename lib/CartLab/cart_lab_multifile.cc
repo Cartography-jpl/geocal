@@ -172,6 +172,13 @@ void CartLabMultifile::change_to_geodetic()
 
 void CartLabMultifile::init_loc_to_file()
 {
+  // We find the files by listing the directory, so it needs to exist
+  // (also when reading a serialized object).
+  if(!boost::filesystem::is_directory(dirbase)) {
+    Exception e;
+    e << "The CartLabMultifile directory '" << dirbase << "' doesn't exist";
+    throw e;
+  }
   if(mi_ref.is_geodetic_360()) {
     init_loc_to_file_360();
     return;

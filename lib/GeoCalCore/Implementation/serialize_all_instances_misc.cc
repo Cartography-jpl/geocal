@@ -180,9 +180,10 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
         BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
         BOOST_CHECK_EQUAL(a.number_sample(), b.number_sample());
       });
-  // load() reads the (fake) directory
+  // load() lists the (fake) directory, so this throws (accepted, see
+  // the class comment)
   t.back().known_round_trip_failure =
-      "CartLabMultifile::load reads the directory, which doesn't exist";
+      "CartLabMultifile::load lists the directory, which doesn't exist";
 
   // CartLab and Mspi classes that work from the small files in unit_test_data
   auto td = []() { return serialize_test_data_dir(); };

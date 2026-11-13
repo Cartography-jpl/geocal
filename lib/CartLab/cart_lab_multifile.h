@@ -228,6 +228,11 @@ private:
   For some one off sort of files sets, it can be useful to just fill
   in the loc_to_file stuff directly (e.g. with python). This supports
   that, it allows everything to be set up.
+
+  Note that this can't be read back from serialization: like the other
+  CartLabMultifile classes, loading lists the directory to find the
+  files, and this class has no real directory (the files were added
+  with file_add). Loading throws an Exception.
 *******************************************************************/
 
 class VicarCartLabMultifileSetup : public VicarCartLabMultifile {

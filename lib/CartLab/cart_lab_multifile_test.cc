@@ -3,6 +3,7 @@
 #include "vicar_raster_image.h"
 #include "vicar_lite_file.h"
 #include "geodetic.h"
+#include "coordinate_converter.h"
 #include "gdal_raster_image.h"
 #include <boost/filesystem.hpp>
 #include <boost/make_shared.hpp>
@@ -271,6 +272,27 @@ BOOST_AUTO_TEST_CASE(create_subset)
                             std::vector<boost::shared_ptr<GroundCoordinate>>(),
                             boost::make_shared<MapInfo>(m360)),
       Exception);
+}
+
+// Reading a serialized VicarCartLabMultifileSetup (or any CartLabMultifile
+// whose directory is gone) throws a GeoCal Exception naming the directory
+// (it used to be a Boost filesystem_error). Accepted limitation: the
+// directory has to exist.
+BOOST_AUTO_TEST_CASE(load_missing_directory)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<CoordinateConverter> cc(new GeodeticConverter());
+  auto mi = boost::make_shared<MapInfo>(cc, -120.0, 35.0, -119.9, 34.9, 10, 12);
+  auto m = boost::make_shared<VicarCartLabMultifileSetup>(mi);
+  m->file_add(0, 0, 9, 11, "fake_file.img");
+  std::string s = serialize_write_string(m);
+  try {
+    serialize_read_string<VicarCartLabMultifileSetup>(s);
+    BOOST_FAIL("Should have thrown");
+  } catch(const Exception& e) {
+    BOOST_CHECK(std::string(e.what()).contains("fake_dir"));
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -783,3 +783,10 @@ replaced it long ago.
     can be serialized; they weren't registered. `QuickBirdTimeTable` and
     `HdfOrbit` save the file name and read the file again when loaded. New
     golden archives (triage #56).
+  - `CartLabMultifile` (and `VicarCartLabMultifileSetup`, `SrtmDem` data and
+    the other multifile classes) throws a GeoCal `Exception` naming the
+    directory when it doesn't exist, also when reading a serialized object
+    (it was a Boost `filesystem_error`). `VicarCartLabMultifileSetup` can't
+    be read back from serialization: the directory has to exist, which is
+    fundamental to the class (accepted; documented in the class comment)
+    (triage #57).

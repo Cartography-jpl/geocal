@@ -82,7 +82,7 @@ line), commit as you go, and tell the maintainer what was found. Push only when 
    release notes and backport lines); the rifle rows were checked 2026-11-13. Left: the Phase 6 rows (#59, 60, 65–67,
    69–77), which keep their expected failures and xfails as reminders.
 4. **The sanitizer and clang builds stay manual** (maintainer, 2026-11-12), run at the end of each phase and
-   before a review pass. No clang 22 build of geocal is recorded yet.
+   before a review pass. The first ones were 2026-11-13 (both pass 213/213).
 5. **Backports to `maintain_1.28`: all bug fixes, no deadline** (maintainer, 2026-11-12). The branch was cut
    on 2026-11-10 and is still at `master`'s commit. Batch 1 has its place after the triage (§5 "Before Phase
    2"), later batches after each review pass; the pending list is in `modernization_progress_log.md`.

@@ -63,4 +63,12 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
   BOOST_CHECK_EQUAL(rarr[0][1], (*data)(1*2,2*3));
 }
 
+BOOST_AUTO_TEST_CASE(bad_factor)
+{
+  // A factor of 0 gave an integer divide by zero rather than an exception.
+  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  BOOST_CHECK_THROW(RasterSubSample(data, 0, 3), Exception);
+  BOOST_CHECK_THROW(RasterSubSample(data, 2, 0), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

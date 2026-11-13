@@ -755,3 +755,8 @@ replaced it long ago.
     float). The label list of a file open for writing is kept up to date by
     `label_set` and `label_delete` (it was only read when the file was
     opened) (triage #44, #45).
+  - `HdfFile`: `read_attribute<T>` reads scalar (rank 0) attributes (it
+    needed rank 1); `read_attribute<std::vector<std::string>>` reads fixed
+    length string arrays and throws for a non string attribute (it read
+    garbage or segfaulted); an attribute name with no group is an attribute
+    of the root group (`has_attribute` threw) (triage #49).

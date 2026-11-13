@@ -151,7 +151,29 @@ HdfFile::read_attribute(const std::string& Aname) const
 template<class T>
 inline T HdfFile::read_attribute(const std::string& Aname) const
 {
-  return read_attribute<T, 1>(Aname)(0);
+  // A scalar attribute, or the first element of a rank 1 attribute.
+  try {
+    H5::Attribute a = open_attribute(Aname);
+    H5::DataSpace ds = a.getSpace();
+    if(ds.getSimpleExtentNdims() == 0) {
+      T res;
+      a.read(pred_arr<T>(), &res);
+      return res;
+    }
+  } catch(const H5::Exception& e) {
+    Exception en;
+    en << "While reading attribute " << Aname << " for the file '" << fname
+       << "' a HDF 5 Exception thrown:\n"
+       << "  " << e.getDetailMsg();
+    throw en;
+  }
+  blitz::Array<T, 1> res = read_attribute<T, 1>(Aname);
+  if(res.rows() < 1) {
+    Exception e;
+    e << "Attribute " << Aname << " is empty";
+    throw e;
+  }
+  return res(0);
 }
 
 //-----------------------------------------------------------------------
@@ -203,13 +225,32 @@ HdfFile::read_attribute<std::vector<std::string>>(
       e << "Attribute " << Aname << " does not have the expected rank of 1";
       throw e;
     }
+    if(a.getTypeClass() != H5T_STRING) {
+      Exception e;
+      e << "Attribute " << Aname << " is not a string";
+      throw e;
+    }
     hsize_t dims[1];
     ds.getSimpleExtentDims(dims, nullptr);
     std::size_t nelem = dims[0];
-    std::vector<char*> ptr(nelem);
     StrType st = a.getStrType();
-    a.read(st, static_cast<void*>(ptr.data()));
     std::vector<std::string> res(nelem);
+    if(!st.isVariableStr()) {
+      // Fixed length strings are stored one after the other, each
+      // padded to the same size (not necessarily null terminated).
+      std::size_t sz = st.getSize();
+      std::vector<char> buf(nelem * sz);
+      a.read(st, static_cast<void*>(buf.data()));
+      for(std::size_t i = 0; i < nelem; ++i) {
+        std::string v(buf.data() + i * sz, sz);
+        v = v.substr(0, v.find('\0'));
+        std::size_t t = v.find_last_not_of(' ');
+        res[i] = (t == std::string::npos ? std::string() : v.substr(0, t + 1));
+      }
+      return res;
+    }
+    std::vector<char*> ptr(nelem);
+    a.read(st, static_cast<void*>(ptr.data()));
     for(std::size_t i = 0; i < nelem; ++i) {
       res[i] = std::string(ptr[i]);
       // Fixed length strings may have trailing spaces. Truncate them.

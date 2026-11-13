@@ -110,6 +110,8 @@ bool HdfFile::has_attribute(const std::string& Aname) const
     open_attribute(Aname);
   } catch(const H5::Exception& E) {
     return false;
+  } catch(const GeoCal::Exception& E) {
+    return false;
   }
   return true;
 }
@@ -121,14 +123,12 @@ bool HdfFile::has_attribute(const std::string& Aname) const
 
 H5::Attribute HdfFile::open_attribute(const std::string& Aname) const
 {
+  // A name with no group ("Foo" or "/Foo") is an attribute of the root
+  // group.
   size_t i = Aname.find_last_of('/');
-  if(i == std::string::npos) {
-    GeoCal::Exception e;
-    e << "The attribute name '" << Aname << "' is not a valid name";
-    throw e;
-  }
-  std::string gname = Aname.substr(0, i);
-  std::string aname = Aname.substr(i + 1);
+  std::string gname = (i == std::string::npos || i == 0 ? std::string("/")
+                                                        : Aname.substr(0, i));
+  std::string aname = (i == std::string::npos ? Aname : Aname.substr(i + 1));
   if(is_group(gname))
     return h->openGroup(gname).openAttribute(aname);
   else

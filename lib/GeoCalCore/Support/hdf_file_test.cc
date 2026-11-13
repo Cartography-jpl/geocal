@@ -127,6 +127,23 @@ void write_small_file(const std::string& fname)
     Attribute a3 = g.createAttribute("n", PredType::NATIVE_INT32, ds3);
     int n = 42;
     a3.write(PredType::NATIVE_INT, &n);
+    // Scalar (rank 0) attribute
+    Attribute a4 = g.createAttribute("sc", PredType::NATIVE_DOUBLE, ds);
+    double sc = 1.75;
+    a4.write(PredType::NATIVE_DOUBLE, &sc);
+    // Fixed length string array attribute, 2 elements of 4 characters
+    StrType fst(PredType::C_S1, 4);
+    Attribute a5 = g.createAttribute("fixnames", fst, ds2);
+    char fv[8] = {'a', 'b', 'c', 'd', 'e', 'f', ' ', '\0'};
+    a5.write(fst, fv);
+  }
+  // Attribute on the root group
+  {
+    DataSpace ds(H5S_SCALAR);
+    Attribute a = f.openGroup("/").createAttribute("rootattr",
+                                                   PredType::NATIVE_DOUBLE, ds);
+    double v = 7.5;
+    a.write(PredType::NATIVE_DOUBLE, &v);
   }
 }
 }
@@ -144,8 +161,11 @@ BOOST_AUTO_TEST_CASE(read_written_file)
   BOOST_CHECK(f.has_attribute("/int1/scale"));
   BOOST_CHECK(f.has_attribute("/Grp/desc"));
   BOOST_CHECK(!f.has_attribute("/Grp/nothing"));
-  // Attribute name without a group is an error
-  BOOST_CHECK_THROW(f.has_attribute("noslash"), Exception);
+  // A name without a group is an attribute of the root group (this used to
+  // throw)
+  BOOST_CHECK(!f.has_attribute("noslash"));
+  BOOST_CHECK(f.has_attribute("rootattr"));
+  BOOST_CHECK(f.has_attribute("/rootattr"));
   std::ostringstream os;
   os << f;
   BOOST_CHECK(os.str().contains(fname));
@@ -205,6 +225,15 @@ BOOST_AUTO_TEST_CASE(read_written_file)
   BOOST_CHECK_EQUAL(names.size(), 2u);
   BOOST_CHECK_EQUAL(names[0], "alpha");
   BOOST_CHECK_EQUAL(names[1], "beta");
+  // Scalar attributes (these used to need rank 1)
+  BOOST_CHECK_CLOSE(f.read_attribute<double>("/Grp/sc"), 1.75, 1e-12);
+  BOOST_CHECK_CLOSE(f.read_attribute<double>("rootattr"), 7.5, 1e-12);
+  // Fixed length string array attribute (this used to read garbage)
+  std::vector<std::string> fnames =
+      f.read_attribute<std::vector<std::string>>("/Grp/fixnames");
+  BOOST_CHECK_EQUAL(fnames.size(), 2u);
+  BOOST_CHECK_EQUAL(fnames[0], "abcd");
+  BOOST_CHECK_EQUAL(fnames[1], "ef");
   f.close();
 }
 
@@ -236,7 +265,10 @@ BOOST_AUTO_TEST_CASE(failure_paths)
   BOOST_CHECK_THROW((f.read_field<double, 2>("/dbl2", TinyVector<int, 2>(2, 2),
                                              TinyVector<int, 2>(5, 5))),
                     Exception);
-  // Bad attribute names
+  // A non string attribute read as strings (this used to segfault)
+  BOOST_CHECK_THROW(f.read_attribute<std::vector<std::string>>("/int1/vals"),
+                    Exception);
+  // Missing attributes
   BOOST_CHECK_THROW(f.read_attribute<double>("noslash"), Exception);
   BOOST_CHECK_THROW(f.read_attribute<double>("/int1/missing"), Exception);
   BOOST_CHECK_THROW(f.read_attribute<std::string>("/Grp/missing"), Exception);

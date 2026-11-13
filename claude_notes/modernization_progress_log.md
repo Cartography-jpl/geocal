@@ -1271,6 +1271,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * #78 `air_mspi_igc.py` `view_azimuth`
   * #80 `python/bin/abachd`
   * #79, #81 dead code (`shape_file.py`, `isis_to_igc_test.py`); test only
+  * #47 `VicarFile` refuses compressed REAL/DOUB (`vicar_file.cc`)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 
@@ -1348,3 +1349,29 @@ item 6). Proposed: about 60 fix now, 15 Phase 6, 5 accept, 2 delete, 4 for the m
 * framework (`fp_exception.h`) and the skeleton (`skeleton_exception.h`) have the same member
   `operator<<`. Both should get the same change (maintainer: the change is small, no reason not to);
   recorded in the plan's §4 framework notes. Not done yet in either.
+
+### 2026-11-13: rifle checks ("Before Phase 2" item 2), first part
+
+Run on rifle (`/ldata/smyth/geocal-build/build-pixi`, MSP, afids Blitz, gcc 15.2) at `08650bd4a`.
+
+* **C++23 build with MSP** (Phase 0 step 3a): `make -j 20 all` 8m50s, no errors. Warnings: only the
+  `-Wdeprecated-enum-enum-conversion` ones from `thirdparty/libsdbx` (18, all one header). The regenerated
+  `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (a swig 4.4 difference in
+  `__all__ = []` whitespace and the wrapper text); not committed, to decide.
+* **"Blitz thread safe: yes"** in `config.log` (configure, afids Blitz): done.
+* **C++ tests** `make -j 20 check`: 2m23s, 212 of 213 suites. The failure was `golden_archive`:
+  `RsmLowOrderPolynomial` (a least squares fit) differs from the golden archive written on frenchpeas.
+  It is now `fresh_write_machine_dependent` like `RsmRpPlusGrid` and `RsmMultiSection`; reads of the golden
+  file still pass.
+* **Python tests** `pytest -n 20 tests` (installed, editable): 1 failure at first, then 2257 passed,
+  275 skipped, 17 xfailed. The failure, `test_rsm_indirect_cov_msp` (needs MSP, never run before), was a
+  test bug: its `IgcArray` holds an `OrbitDataImageGroundConnection` whose parameters live in the separate
+  `IgcParameter`, so it must be made with `Assume_igc_independent=False` (the default `True` asks each igc
+  for its own, empty, jacobian: "Need to have a nonempty jacobian for Igc").
+* **Triage #47**: see `bug_triage_2026-11.md`.
+* **pynitf/MSP xfails** (§10): `test_snip_create` (pynitf has no `register_des_class`),
+  `test_rsm_ms_rp_with_msp` (MSP "Model needs to be a RasterGM model") and `test_rsm_sample_file_e` (pynitf
+  `TreWarning` for RSMGGA with a nonzero offset, then an `AttributeError`) still xfail on rifle, with the
+  reasons the tests give. They are in pynitf and MSP, not geocal.
+* **`tie_point_collect_picmtch_test.py`**: the 2 tests skip on rifle too (the data directories
+  `/home/smyth/Local/MiplMarsTest/run`, `/home/smyth/Local/MarsRsmProblem` and `/raid26` aren't here).

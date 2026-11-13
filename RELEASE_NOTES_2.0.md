@@ -810,6 +810,11 @@ replaced it long ago.
   - `abachd` `import_image_ms` names the image from the band count rather
     than the loop variable left over from its loop (same name, but it failed
     with no bands) (triage #80).
+  - `VicarFile` now throws an `Exception` when asked to write compressed
+    (BASIC or BASIC2) REAL or DOUB data. The VICAR RTL crashes (a
+    segmentation fault) on it. Compressed files must also be written in
+    order (the RTL returns status -82 otherwise); that is the RTL's
+    restriction, tested in `vicar_raster_image_test.cc` (triage #47).
   - Removed dead code: the `ShapeFile` check that removed an existing `.shp`
     file never ran (it compared a tuple to `.shp`; OGR overwrites the file
     anyway) (triage #79, #81).

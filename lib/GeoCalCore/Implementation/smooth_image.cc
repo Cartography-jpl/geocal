@@ -77,6 +77,7 @@ SmoothImage::calc(int Lstart, int Sstart) const
   switch(nhs) {
   case 0:
     res = rawd;			// No smoothing.
+    break;
   case 1:
     applyStencil(smooth1(), res, rawd);
     break;

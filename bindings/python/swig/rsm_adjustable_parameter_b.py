@@ -244,6 +244,10 @@ class RsmAdjustableParameterB(geocal_swig.rsm_adjustable_parameter.RsmAdjustable
 
     This supports RSMAPB.  
 
+    Known limitation: only the image space adjustable parameters are implemented.
+    Reading a TRE with ground space parameters (G type) or the basis option throws
+    an exception.  
+
     C++ includes: rsm_adjustable_parameter_b.h
 
     """

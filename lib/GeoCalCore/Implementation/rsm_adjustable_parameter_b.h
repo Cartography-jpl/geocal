@@ -98,6 +98,10 @@ protected:
 /****************************************************************//**
   This is used to handle the RSM adjustable parameters. This 
   supports RSMAPB.
+
+  Known limitation: only the image space adjustable parameters are
+  implemented. Reading a TRE with ground space parameters (G type) or
+  the basis option throws an exception.
 *******************************************************************/
 
 class RsmAdjustableParameterB : public virtual RsmBParameterDesc,

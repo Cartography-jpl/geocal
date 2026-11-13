@@ -132,11 +132,14 @@ void RsmBParameterDesc::rsm_b_parm_read_tre_string(std::istream& In)
       col_power_(i,2) = read_size<int>(In,1);
     }
   } else {
-    // TODO Fill this in
+    // Not supported. This used to skip the fields, so everything after
+    // them was misread.
+    throw Exception("RsmAdjustableParameterB doesn't support ground space "
+		    "adjustable parameters (APTYP G) yet");
   }
-  if(apbase == "Y") {
-    // TODO Fill this in
-  }
+  if(apbase == "Y")
+    throw Exception("RsmAdjustableParameterB doesn't support the basis "
+		    "option (APBASE Y) yet");
   parameter_.resize(nparm, 0);
   parameter_ = 0;
 }
@@ -313,10 +316,10 @@ void RsmBParameterDesc::delta_x
     zdelta = 0;
     return;
   }
-  // TODO fill this in
-  xdelta = 0;
-  ydelta = 0;
-  zdelta = 0;
+  // Not supported: the ground space adjustable parameters aren't
+  // implemented. This used to return a zero correction silently.
+  throw Exception("RsmAdjustableParameterB doesn't support ground space "
+		  "adjustable parameters yet");
 }
 
 void RsmBParameterDesc::delta_x
@@ -330,10 +333,10 @@ void RsmBParameterDesc::delta_x
     zdelta = 0;
     return;
   }
-  // TODO fill this in
-  xdelta = 0;
-  ydelta = 0;
-  zdelta = 0;
+  // Not supported: the ground space adjustable parameters aren't
+  // implemented. This used to return a zero correction silently.
+  throw Exception("RsmAdjustableParameterB doesn't support ground space "
+		  "adjustable parameters yet");
 }
 
 void RsmBParameterDesc::delta_ls

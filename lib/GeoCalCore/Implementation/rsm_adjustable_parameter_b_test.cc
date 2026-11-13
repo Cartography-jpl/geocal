@@ -131,4 +131,29 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_MATRIX_CLOSE(adj->parameter(),
 			   radj->parameter());
 }
+// Ground space parameters (APTYP G) aren't supported: an exception, rather
+// than skipping their fields and misreading the rest of the TRE.
+BOOST_AUTO_TEST_CASE(ground_space_parameters_not_supported)
+{
+  Rsm r(rp_from_rpc, cconv);
+  boost::shared_ptr<RsmAdjustableParameterB> adj =
+    boost::make_shared<RsmAdjustableParameterB>(*igc, -100, 100, *r.rsm_id(),
+                                                "Tri_B");
+  blitz::Array<int, 2> rp(2, 3), cp(2, 3);
+  rp = 1, 0, 0, 0, 1, 1;
+  cp = 0, 0, 0, 2, 0, 0;
+  adj->row_power(rp);
+  adj->col_power(cp);
+  blitz::Array<double, 1> p(4);
+  p = 2.0, -3.0, 0.5, 4.0;
+  adj->parameter(p);
+  std::string t = adj->tre_string();
+  BOOST_CHECK_NO_THROW(RsmAdjustableParameterB::read_tre_string(t));
+  std::string bad = t;
+  size_t pos = 80 + 40 + 40 + 2;
+  BOOST_CHECK_EQUAL(bad[pos], 'I');
+  bad[pos] = 'G';
+  BOOST_CHECK_THROW(RsmAdjustableParameterB::read_tre_string(bad), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

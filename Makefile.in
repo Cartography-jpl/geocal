@@ -893,6 +893,7 @@ am__libgeocal_la_SOURCES_DIST = @srcsupport@/geocal_thread_pool.cc \
 	@srcimplementation@/smooth_image.cc \
 	@srcimplementation@/raster_image_tiled_file.cc \
 	@srcimplementation@/dem_tiled_file.cc \
+	@srcimplementation@/memory_dem.cc \
 	@srcimplementation@/map_reprojected_image.cc \
 	@srcimplementation@/igc_map_projected.cc \
 	@srcimplementation@/igc_simulated.cc \
@@ -1106,6 +1107,7 @@ am_libgeocal_la_OBJECTS =  \
 	@srcimplementation@/libgeocal_la-smooth_image.lo \
 	@srcimplementation@/libgeocal_la-raster_image_tiled_file.lo \
 	@srcimplementation@/libgeocal_la-dem_tiled_file.lo \
+	@srcimplementation@/libgeocal_la-memory_dem.lo \
 	@srcimplementation@/libgeocal_la-map_reprojected_image.lo \
 	@srcimplementation@/libgeocal_la-igc_map_projected.lo \
 	@srcimplementation@/libgeocal_la-igc_simulated.lo \
@@ -1918,6 +1920,7 @@ am__depfiles_remade =  \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_bilinear.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_replicate.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-map_reprojected_image.Plo \
+	@srcimplementation@/$(DEPDIR)/libgeocal_la-memory_dem.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-memory_multi_band.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-misc_array_function.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-mola_dem_file.Plo \
@@ -3534,6 +3537,7 @@ libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
 	@srcimplementation@/smooth_image.cc \
 	@srcimplementation@/raster_image_tiled_file.cc \
 	@srcimplementation@/dem_tiled_file.cc \
+	@srcimplementation@/memory_dem.cc \
 	@srcimplementation@/map_reprojected_image.cc \
 	@srcimplementation@/igc_map_projected.cc \
 	@srcimplementation@/igc_simulated.cc \
@@ -5918,6 +5922,9 @@ _swig_wrap.la: $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_DEPENDENCIES) $(EXTRA__s
 @srcimplementation@/libgeocal_la-dem_tiled_file.lo:  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/libgeocal_la-memory_dem.lo:  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
 @srcimplementation@/libgeocal_la-map_reprojected_image.lo:  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
@@ -7327,6 +7334,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_bilinear.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_replicate.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-map_reprojected_image.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-memory_dem.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-memory_multi_band.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-misc_array_function.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-mola_dem_file.Plo@am__quote@ # am--include-marker
@@ -9974,6 +9982,13 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/dem_tiled_file.cc' object='@srcimplementation@/libgeocal_la-dem_tiled_file.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/libgeocal_la-dem_tiled_file.lo `test -f '@srcimplementation@/dem_tiled_file.cc' || echo '$(srcdir)/'`@srcimplementation@/dem_tiled_file.cc
+
+@srcimplementation@/libgeocal_la-memory_dem.lo: @srcimplementation@/memory_dem.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/libgeocal_la-memory_dem.lo -MD -MP -MF @srcimplementation@/$(DEPDIR)/libgeocal_la-memory_dem.Tpo -c -o @srcimplementation@/libgeocal_la-memory_dem.lo `test -f '@srcimplementation@/memory_dem.cc' || echo '$(srcdir)/'`@srcimplementation@/memory_dem.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/libgeocal_la-memory_dem.Tpo @srcimplementation@/$(DEPDIR)/libgeocal_la-memory_dem.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/memory_dem.cc' object='@srcimplementation@/libgeocal_la-memory_dem.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/libgeocal_la-memory_dem.lo `test -f '@srcimplementation@/memory_dem.cc' || echo '$(srcdir)/'`@srcimplementation@/memory_dem.cc
 
 @srcimplementation@/libgeocal_la-map_reprojected_image.lo: @srcimplementation@/map_reprojected_image.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/libgeocal_la-map_reprojected_image.lo -MD -MP -MF @srcimplementation@/$(DEPDIR)/libgeocal_la-map_reprojected_image.Tpo -c -o @srcimplementation@/libgeocal_la-map_reprojected_image.lo `test -f '@srcimplementation@/map_reprojected_image.cc' || echo '$(srcdir)/'`@srcimplementation@/map_reprojected_image.cc
@@ -15110,6 +15125,7 @@ distclean: distclean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_bilinear.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_replicate.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-map_reprojected_image.Plo
+	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-memory_dem.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-memory_multi_band.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-misc_array_function.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-mola_dem_file.Plo
@@ -15834,6 +15850,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_bilinear.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_replicate.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-map_reprojected_image.Plo
+	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-memory_dem.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-memory_multi_band.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-misc_array_function.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-mola_dem_file.Plo

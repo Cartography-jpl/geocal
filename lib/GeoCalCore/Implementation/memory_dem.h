@@ -107,5 +107,11 @@ public:
        << datum() << "  Outside Dem is error: " << outside_dem_is_error()
        << "\n";
   }
+protected:
+  MemoryDem() = default;
+private:
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 }
+
+GEOCAL_EXPORT_KEY(MemoryDem);

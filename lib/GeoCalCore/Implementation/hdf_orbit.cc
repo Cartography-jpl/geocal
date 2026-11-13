@@ -68,4 +68,13 @@ HdfOrbit<EciTod, TimeJ2000Creator>::save(polymorphic_oarchive& ar,
 
 template void HdfOrbit<EciTod, TimeJ2000Creator>::load(polymorphic_iarchive& ar,
                                                        const unsigned version);
+GEOCAL_EXPORT_IMPLEMENT(HdfOrbit_EciTodBurl_TimeAcs);
+
+template void
+HdfOrbit<EciTodBurl, TimeAcsCreator>::save(polymorphic_oarchive& ar,
+                                           const unsigned version) const;
+
+template void
+HdfOrbit<EciTodBurl, TimeAcsCreator>::load(polymorphic_iarchive& ar,
+                                           const unsigned version);
 #endif

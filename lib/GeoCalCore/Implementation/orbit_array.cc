@@ -37,4 +37,5 @@ GEOCAL_IMPLEMENT(OrbitArray_EciTod_TimeAcs);
 GEOCAL_IMPLEMENT(OrbitArray_Eci_TimePgs);
 GEOCAL_IMPLEMENT(OrbitArray_Eci_TimeJ2000);
 GEOCAL_IMPLEMENT(OrbitArray_EciTod_TimeJ2000);
+GEOCAL_IMPLEMENT(OrbitArray_EciTodBurl_TimeAcs);
 #endif

@@ -778,3 +778,8 @@ replaced it long ago.
   - Printing an `ArrayAd<double, 4>` prints the Jacobian one variable at a
     time (Blitz can't print the 5D Jacobian; it printed "5D Array is not
     supported" to stderr) (triage #54).
+  - `MemoryDem`, `ImageMaskImage`, `QuickBirdTimeTable`, `MemoryMultiBand`
+    and `HdfOrbit_EciTodBurl_TimeAcs` (with `OrbitArray_EciTodBurl_TimeAcs`)
+    can be serialized; they weren't registered. `QuickBirdTimeTable` and
+    `HdfOrbit` save the file name and read the file again when loaded. New
+    golden archives (triage #56).

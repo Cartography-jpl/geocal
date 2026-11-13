@@ -53,10 +53,15 @@ public:
   bool area_any_masked(int Line, int Sample, int Number_line,
                        int Number_sample) const override;
   void print(std::ostream& Os) const override;
+protected:
+  ImageMaskImage() = default;
 private:
   boost::shared_ptr<RasterImage> img; ///< Underlying image.
-  int maskv;                          ///< Value that indicates
+  int maskv{};                        ///< Value that indicates
                                       ///a masked point.
-  OutsideHandling oh;
+  OutsideHandling oh{OUTSIDE_MASKED};
+  GEOCAL_SERIALIZABLE();
 };
 }
+
+GEOCAL_EXPORT_KEY(ImageMaskImage);

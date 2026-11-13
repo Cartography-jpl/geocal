@@ -9,6 +9,8 @@
 #include "ccorr_matcher.h"
 #include "combine_orbit.h"
 #include "constant_raster_image.h"
+#include "memory_dem.h"
+#include "geocal_datum.h"
 #include "coordinate_converter.h"
 #include "covariance.h"
 #include "ecr.h"
@@ -458,7 +460,24 @@ void GeoCal::add_serialize_instances_basic(SerializeInstanceTable& t)
         BOOST_CHECK_CLOSE(a.height_reference_surface(Geodetic(1, 2)),
                           b.height_reference_surface(Geodetic(1, 2)), 1e-8);
       });
-  // MemoryDem has no serialization (it isn't registered)
+  add_object<MemoryDem>(
+      t, "MemoryDem",
+      []() {
+        boost::shared_ptr<CoordinateConverter> cc(new GeodeticConverter());
+        auto d = boost::make_shared<MemoryDem>(
+            boost::make_shared<SimpleDatum>(10.0),
+            MapInfo(cc, -120.0, 35.0, -119.9, 34.9, 10, 12), true);
+        for(int i = 0; i < 12; ++i)
+          for(int j = 0; j < 10; ++j)
+            d->elevation_data[i][j] = 100 + 3 * i + j;
+        return d;
+      },
+      [](const MemoryDem& a, const MemoryDem& b) {
+        BOOST_CHECK_EQUAL(b.elevation_data.shape()[0], 12u);
+        BOOST_CHECK_EQUAL(b.elevation_data.shape()[1], 10u);
+        BOOST_CHECK_CLOSE(a.elevation(7, 3), b.elevation(7, 3), 1e-12);
+        BOOST_CHECK(b.outside_dem_is_error());
+      });
   add_object<OrbitDataImageGroundConnection>(
       t, "OrbitDataImageGroundConnection",
       []() {

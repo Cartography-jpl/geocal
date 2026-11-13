@@ -1,8 +1,49 @@
 #include "memory_multi_band.h"
 #include "memory_raster_image.h"
+#include "geocal_serialize_support.h"
 
 using namespace GeoCal;
 using namespace blitz;
+
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
+// The bands are references into data_, so we save data_ and recreate
+// the bands (rather than serializing RasterImageMultiBandVariable).
+template<class Archive>
+void MemoryMultiBand::save(Archive& ar,
+                           [[maybe_unused]] const unsigned int version) const
+{
+  GEOCAL_GENERIC_BASE(RasterImageMultiBand);
+  GEOCAL_BASE(RasterImageMultiBandVariable, RasterImageMultiBand);
+  GEOCAL_BASE(MemoryMultiBand, RasterImageMultiBandVariable);
+  ar& GEOCAL_NVP_(data);
+}
+
+template<class Archive>
+void MemoryMultiBand::load(Archive& ar,
+                           [[maybe_unused]] const unsigned int version)
+{
+  GEOCAL_GENERIC_BASE(RasterImageMultiBand);
+  GEOCAL_BASE(RasterImageMultiBandVariable, RasterImageMultiBand);
+  GEOCAL_BASE(MemoryMultiBand, RasterImageMultiBandVariable);
+  ar& GEOCAL_NVP_(data);
+  init_band();
+}
+
+GEOCAL_SPLIT_IMPLEMENT(MemoryMultiBand);
+#endif
+
+//-----------------------------------------------------------------------
+/// Create the bands, which refer to data_.
+//-----------------------------------------------------------------------
+
+void MemoryMultiBand::init_band()
+{
+  raster_image_.clear();
+  for(int i = 0; i < data_.extent(0); ++i)
+    raster_image_.push_back(
+        boost::shared_ptr<RasterImage>(new MemoryRasterImageRef<int>(
+            &data_(i, 0, 0), data_.extent(1), data_.extent(2))));
+}
 
 //-----------------------------------------------------------------------
 /// Read all of the data from the given RasterImageBand into memory,
@@ -24,9 +65,7 @@ MemoryMultiBand::MemoryMultiBand(const RasterImageMultiBand& R)
       throw Exception("MemoryMultiBand requires all raster images passed to it "
                       "to have the same number of lines and samples");
   data_.resize(R.number_band(), nl, ns);
-  for(int i = 0; i < R.number_band(); ++i) {
+  for(int i = 0; i < R.number_band(); ++i)
     R.raster_image(i).read_ptr(0, 0, nl, ns, &data_(i, 0, 0));
-    raster_image_.push_back(boost::shared_ptr<RasterImage>(
-        new MemoryRasterImageRef<int>(&data_(i, 0, 0), nl, ns)));
-  }
+  init_band();
 }

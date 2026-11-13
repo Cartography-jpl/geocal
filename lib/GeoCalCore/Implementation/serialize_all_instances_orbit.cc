@@ -223,5 +223,9 @@ void GeoCal::add_serialize_instances_orbit(SerializeInstanceTable& t)
       t, "HdfOrbit<EciTod,TimeJ2000Creator>",
       []() { return hdf_orbit<EciTod, TimeJ2000Creator>(); },
       check_orbit_array<EciTod, TimeJ2000Creator>, have_hdf_file);
+  add_object<HdfOrbit<EciTodBurl, TimeAcsCreator>>(
+      t, "HdfOrbit<EciTodBurl,TimeAcsCreator>",
+      []() { return hdf_orbit<EciTodBurl, TimeAcsCreator>(); },
+      check_orbit_array<EciTodBurl, TimeAcsCreator>, have_hdf_file);
 #endif
 }

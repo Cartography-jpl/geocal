@@ -1,6 +1,7 @@
 #pragma once
 #include "orbit_quaternion_list.h"
 #include "eci_tod.h"
+#include "eci_tod_burl.h"
 #include <map>
 
 namespace GeoCal {
@@ -183,8 +184,10 @@ using OrbitArray_EciTod_TimeAcs = OrbitArray<EciTod, TimeAcsCreator>;
 using OrbitArray_Eci_TimePgs = OrbitArray<Eci, TimePgsCreator>;
 using OrbitArray_Eci_TimeJ2000 = OrbitArray<Eci, TimeJ2000Creator>;
 using OrbitArray_EciTod_TimeJ2000 = OrbitArray<EciTod, TimeJ2000Creator>;
+using OrbitArray_EciTodBurl_TimeAcs = OrbitArray<EciTodBurl, TimeAcsCreator>;
 }
 GEOCAL_EXPORT_KEY(OrbitArray_EciTod_TimeAcs);
 GEOCAL_EXPORT_KEY(OrbitArray_Eci_TimePgs);
 GEOCAL_EXPORT_KEY(OrbitArray_Eci_TimeJ2000);
 GEOCAL_EXPORT_KEY(OrbitArray_EciTod_TimeJ2000);
+GEOCAL_EXPORT_KEY(OrbitArray_EciTodBurl_TimeAcs);

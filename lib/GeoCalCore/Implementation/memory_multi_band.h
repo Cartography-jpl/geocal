@@ -18,8 +18,14 @@ public:
   const blitz::Array<int, 3>& data() const { return data_; }
 
   void print(std::ostream& Os) const override { Os << "MemoryRasterImageBand"; }
+protected:
+  MemoryMultiBand() = default;
 private:
   blitz::Array<int, 3> data_;
+  void init_band();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 }
+
+GEOCAL_EXPORT_KEY(MemoryMultiBand);

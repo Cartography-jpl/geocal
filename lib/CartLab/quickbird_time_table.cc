@@ -1,4 +1,5 @@
 #include "quickbird_time_table.h"
+#include "geocal_serialize_support.h"
 #include <cmath>
 #include <fstream>
 #include <sstream>
@@ -7,12 +8,41 @@
 
 using namespace GeoCal;
 
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
+// We save the file name, and read the file again when loading (like
+// QuickBirdEphemeris).
+template<class Archive>
+void QuickBirdTimeTable::save(Archive& ar,
+                              [[maybe_unused]] const unsigned int version) const
+{
+  ar& GEOCAL_BASE_OBJECT_NVP(TimeTable) & GEOCAL_NVP(fname);
+}
+
+template<class Archive>
+void QuickBirdTimeTable::load(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
+{
+  ar& GEOCAL_BASE_OBJECT_NVP(TimeTable) & GEOCAL_NVP(fname);
+  init(fname);
+}
+
+GEOCAL_SPLIT_IMPLEMENT(QuickBirdTimeTable);
+#endif
+
 //-----------------------------------------------------------------------
 /// Read the given file.
 //-----------------------------------------------------------------------
 
-QuickBirdTimeTable::QuickBirdTimeTable(const std::string& Fname) : fname(Fname)
+QuickBirdTimeTable::QuickBirdTimeTable(const std::string& Fname)
 {
+  init(Fname);
+}
+
+void QuickBirdTimeTable::init(const std::string& Fname)
+{
+  fname = Fname;
+  line_to_time.clear();
+  time_to_line.clear();
   std::ifstream in(Fname.c_str());
   if(!in) {
     Exception e;

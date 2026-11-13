@@ -6,6 +6,7 @@
 #include "forstner_feature_detector.h"
 #include "geometric_model_image.h"
 #include "ground_mask_image.h"
+#include "image_mask_image.h"
 #include "igc_map_projected.h"
 #include "igc_ray_caster.h"
 #include "igc_rolling_shutter.h"
@@ -193,6 +194,23 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
         return boost::make_shared<OffsetImageMask>(image_mask(), 1.0, 2.0);
       },
       check_image_mask);
+  add_object<ImageMaskImage>(
+      t, "ImageMaskImage",
+      []() {
+        return boost::make_shared<ImageMaskImage>(
+            mem_img(), 5, ImageMaskImage::OUTSIDE_NOT_MASKED);
+      },
+      [](const ImageMaskImage& a, const ImageMaskImage& b) {
+        BOOST_CHECK_EQUAL(a.masked_value(), b.masked_value());
+        BOOST_CHECK(a.outside_handling() == b.outside_handling());
+        BOOST_CHECK(b.mask(0, 5));
+        BOOST_CHECK(!b.mask(0, 4));
+        BOOST_CHECK(!b.mask(-1, 0));
+      });
+  add_object<MemoryMultiBand>(
+      t, "MemoryMultiBand",
+      []() { return boost::make_shared<MemoryMultiBand>(*mem_mb()); },
+      check_mb);
   add_object<AveragedImageGroundConnection>(
       t, "AveragedImageGroundConnection",
       []() {

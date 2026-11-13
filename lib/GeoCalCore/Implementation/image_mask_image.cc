@@ -1,6 +1,20 @@
 #include "image_mask_image.h"
+#include "geocal_serialize_support.h"
 
 using namespace GeoCal;
+
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
+template<class Archive>
+void ImageMaskImage::serialize(Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
+{
+  GEOCAL_GENERIC_BASE(ImageMask);
+  GEOCAL_BASE(ImageMaskImage, ImageMask);
+  ar& GEOCAL_NVP(img) & GEOCAL_NVP(maskv) & GEOCAL_NVP(oh);
+}
+
+GEOCAL_IMPLEMENT(ImageMaskImage);
+#endif
 
 //-----------------------------------------------------------------------
 /// This returns the bounding box of the unmasked area. This can be

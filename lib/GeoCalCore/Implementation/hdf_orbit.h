@@ -118,13 +118,16 @@ using HdfOrbit_EciTod_TimeAcs = HdfOrbit<EciTod, TimeAcsCreator>;
 using HdfOrbit_Eci_TimePgs = HdfOrbit<Eci, TimePgsCreator>;
 using HdfOrbit_Eci_TimeJ2000 = HdfOrbit<Eci, TimeJ2000Creator>;
 using HdfOrbit_EciTod_TimeJ2000 = HdfOrbit<EciTod, TimeJ2000Creator>;
+using HdfOrbit_EciTodBurl_TimeAcs = HdfOrbit<EciTodBurl, TimeAcsCreator>;
 }
 
 GEOCAL_EXPORT_KEY(HdfOrbit_EciTod_TimeAcs);
 GEOCAL_EXPORT_KEY(HdfOrbit_Eci_TimePgs);
 GEOCAL_EXPORT_KEY(HdfOrbit_Eci_TimeJ2000);
 GEOCAL_EXPORT_KEY(HdfOrbit_EciTod_TimeJ2000);
+GEOCAL_EXPORT_KEY(HdfOrbit_EciTodBurl_TimeAcs);
 GEOCAL_CLASS_VERSION(HdfOrbit_EciTod_TimeAcs, 3);
 GEOCAL_CLASS_VERSION(HdfOrbit_Eci_TimePgs, 3);
 GEOCAL_CLASS_VERSION(HdfOrbit_Eci_TimeJ2000, 3);
 GEOCAL_CLASS_VERSION(HdfOrbit_EciTod_TimeJ2000, 3);
+GEOCAL_CLASS_VERSION(HdfOrbit_EciTodBurl_TimeAcs, 3);

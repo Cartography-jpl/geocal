@@ -288,9 +288,6 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
         BOOST_CHECK_CLOSE(a.max_time() - a.min_time(),
                           b.max_time() - b.min_time(), 1e-8);
       });
-  // QuickBirdTimeTable has no serialization support at all
-  t.back().known_round_trip_failure =
-      "QuickBirdTimeTable isn't registered for serialization";
   add_object<ArgusCamera>(t, "ArgusCamera", []() {
     return boost::make_shared<ArgusCamera>(10.0, 20.0, 30.0, 400.0);
   });

@@ -58,8 +58,8 @@ public:
   void print(std::ostream& Os) const override;
 private:
   std::string fname;
-  int minl;
-  int maxl;
+  int minl{};
+  int maxl{};
   Time mint;
   Time maxt;
   struct Interval {
@@ -79,6 +79,13 @@ private:
   // easily.
   std::map<int, Interval> line_to_time;
   std::map<Time, Interval> time_to_line;
+  void init(const std::string& Fname);
+protected:
+  QuickBirdTimeTable() = default;
+private:
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 }
+
+GEOCAL_EXPORT_KEY(QuickBirdTimeTable);

@@ -12,6 +12,13 @@ void ArgusCamera::serialize(Archive & ar, const unsigned int version)
     ar & GEOCAL_NVP_(roll)
       & GEOCAL_NVP_(pitch)
       & GEOCAL_NVP_(yaw);
+  // Archives written before this fix have an empty parameter mask; give
+  // them the QuaternionCamera one, all fitted (as a new camera has).
+  if(Archive::is_loading::value &&
+     parameter_mask_.rows() < 6 + 2 * number_band()) {
+    parameter_mask_.resize(6 + 2 * number_band());
+    parameter_mask_ = true;
+  }
 }
 
 GEOCAL_IMPLEMENT(ArgusCamera);
@@ -47,6 +54,9 @@ ArgusCamera::ArgusCamera(double Yaw, double Pitch, double Roll,
 
   line_pitch_ = 24.0 / number_line(0);
   sample_pitch_ = 36.0 / number_sample(0);
+  // Same parameters as QuaternionCamera, all fitted by default
+  parameter_mask_.resize(6 + 2 * number_band());
+  parameter_mask_ = true;
 
   frame_to_sc(quat_rot("ZYX", Yaw * Constant::deg_to_rad, 
 		       Pitch * Constant::deg_to_rad,

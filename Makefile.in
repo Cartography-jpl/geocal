@@ -3361,7 +3361,9 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/dummy.pdf \
 	@geocalunittestdata@/isis_rnac_cam_samp1.bin \
 	@geocalunittestdata@/isis_lnac_cam_samp2.bin \
 	@geocalunittestdata@/steep_igc_gfm.xml \
-	@geocalunittestdata@/isis_rnac_cam_samp2.bin @docpythonsrc@
+	@geocalunittestdata@/isis_rnac_cam_samp2.bin \
+	@geocalunittestdata@/argus_camera_before_2_0.xml \
+	@docpythonsrc@ $(am__empty)
 pkgconfig_DATA = @libgeocal@/../geocal.pc
 
 # Allow files to be include in other directories

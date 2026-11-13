@@ -10,6 +10,13 @@ template<class Archive>
 void QuickBirdCamera::serialize(Archive & ar, const unsigned int version)
 {
     ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(QuaternionCamera);
+  // Archives written before this fix have an empty parameter mask; give
+  // them the QuaternionCamera one, all fitted (as a new camera has).
+  if(Archive::is_loading::value &&
+     parameter_mask_.rows() < 6 + 2 * number_band()) {
+    parameter_mask_.resize(6 + 2 * number_band());
+    parameter_mask_ = true;
+  }
 }
 
 GEOCAL_IMPLEMENT(QuickBirdCamera);
@@ -46,6 +53,9 @@ QuickBirdCamera::QuickBirdCamera()
   frame_convention_ = QuaternionCamera::LINE_IS_X;
   line_direction_ = QuaternionCamera::INCREASE_IS_POSITIVE;
   sample_direction_ = QuaternionCamera::INCREASE_IS_NEGATIVE;
+  // Same parameters as QuaternionCamera, all fitted by default
+  parameter_mask_.resize(6 + 2 * number_band());
+  parameter_mask_ = true;
 
   // Note that there are a few different conventions about the
   // ordering of the quaternion coefficients. The boost library places

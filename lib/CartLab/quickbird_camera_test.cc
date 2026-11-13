@@ -51,4 +51,16 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_EQUAL(camr->number_band(), 1);
 }
 
+// The fit flags are the QuaternionCamera ones. The parameter mask used to be
+// left empty, so these read past the end (a segfault from python).
+BOOST_AUTO_TEST_CASE(fit_flags)
+{
+  QuickBirdCamera cam;
+  BOOST_CHECK_EQUAL(cam.parameter_mask().rows(), 8);
+  BOOST_CHECK(cam.fit_beta());
+  BOOST_CHECK(cam.fit_principal_point_sample());
+  cam.fit_beta(false);
+  BOOST_CHECK(!cam.fit_beta());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

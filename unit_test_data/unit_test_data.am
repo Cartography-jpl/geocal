@@ -133,6 +133,7 @@ EXTRA_DIST+= @geocalunittestdata@/isis_rnac_cam_samp1.bin
 EXTRA_DIST+= @geocalunittestdata@/isis_lnac_cam_samp2.bin
 EXTRA_DIST+= @geocalunittestdata@/steep_igc_gfm.xml
 EXTRA_DIST+= @geocalunittestdata@/isis_rnac_cam_samp2.bin
+EXTRA_DIST+= @geocalunittestdata@/argus_camera_before_2_0.xml
 
 
 

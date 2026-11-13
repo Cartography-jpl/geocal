@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::ArgusCamera" tracking_level="1" version="0" object_id="_0">
+		<QuaternionCamera class_id="3" tracking_level="1" version="0" object_id="_1">
+			<focal_length class_id="4" tracking_level="0" version="0">
+				<val>4.00000000000000000e+02</val>
+				<grad class_id="5" tracking_level="0" version="0">
+					<size>0</size>
+				</grad>
+			</focal_length>
+			<number_band>1</number_band>
+			<number_line>3744</number_line>
+			<number_sample>5616</number_sample>
+			<line_pitch>
+				<val>6.41025641025641003e-03</val>
+				<grad>
+					<size>0</size>
+				</grad>
+			</line_pitch>
+			<sample_pitch>
+				<val>6.41025641025641003e-03</val>
+				<grad>
+					<size>0</size>
+				</grad>
+			</sample_pitch>
+			<principal_point class_id="6" tracking_level="0" version="0">
+				<count>1</count>
+				<item_version>0</item_version>
+				<item class_id="7" tracking_level="1" version="0" object_id="_2">
+					<line>
+						<val>1.87200000000000000e+03</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</line>
+					<sample>
+						<val>2.80800000000000000e+03</val>
+						<grad>
+							<size>0</size>
+						</grad>
+					</sample>
+				</item>
+			</principal_point>
+			<frame_to_sc class_id="8" tracking_level="0" version="0">
+				<q1>
+					<val>9.51548524643788474e-01</val>
+					<grad>
+						<size>0</size>
+					</grad>
+				</q1>
+				<q2>
+					<val>2.39298337744730305e-01</val>
+					<grad>
+						<size>0</size>
+					</grad>
+				</q2>
+				<q3>
+					<val>1.89307857411999986e-01</val>
+					<grad>
+						<size>0</size>
+					</grad>
+				</q3>
+				<q4>
+					<val>3.81345764748501487e-02</val>
+					<grad>
+						<size>0</size>
+					</grad>
+				</q4>
+			</frame_to_sc>
+			<frame_convention>0</frame_convention>
+			<line_direction>1</line_direction>
+			<sample_direction>0</sample_direction>
+			<parameter_mask class_id="9" tracking_level="0" version="0">
+				<size>0</size>
+			</parameter_mask>
+		</QuaternionCamera>
+		<roll>3.00000000000000000e+01</roll>
+		<pitch>2.00000000000000000e+01</pitch>
+		<yaw>1.00000000000000000e+01</yaw>
+	</px>
+</geocal_object>
+</boost_serialization>
+

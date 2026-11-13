@@ -513,43 +513,43 @@ public:
 /// Indicate if we fit for camera euler epsilon.
 //-----------------------------------------------------------------------
 
-  bool fit_epsilon() const { return parameter_mask_(0); }
-  void fit_epsilon(bool V) {parameter_mask_(0) = V;}
+  bool fit_epsilon() const { return fit_mask(0); }
+  void fit_epsilon(bool V) {fit_mask(0) = V;}
 
 //-----------------------------------------------------------------------
 /// Indicate if we fit for camera euler beta.
 //-----------------------------------------------------------------------
 
-  bool fit_beta() const { return parameter_mask_(1); }
-  void fit_beta(bool V) {parameter_mask_(1) = V;}
+  bool fit_beta() const { return fit_mask(1); }
+  void fit_beta(bool V) {fit_mask(1) = V;}
 
 //-----------------------------------------------------------------------
 /// Indicate if we fit for camera euler delta.
 //-----------------------------------------------------------------------
 
-  bool fit_delta() const { return parameter_mask_(2); }
-  void fit_delta(bool V) {parameter_mask_(2) = V;}
+  bool fit_delta() const { return fit_mask(2); }
+  void fit_delta(bool V) {fit_mask(2) = V;}
 
 //-----------------------------------------------------------------------
 /// Indicate if we fit for camera line pitch.
 //-----------------------------------------------------------------------
 
-  bool fit_line_pitch() const { return parameter_mask_(3); }
-  void fit_line_pitch(bool V) {parameter_mask_(3) = V;}
+  bool fit_line_pitch() const { return fit_mask(3); }
+  void fit_line_pitch(bool V) {fit_mask(3) = V;}
 
 //-----------------------------------------------------------------------
 /// Indicate if we fit for camera sample pitch.
 //-----------------------------------------------------------------------
 
-  bool fit_sample_pitch() const { return parameter_mask_(4); }
-  void fit_sample_pitch(bool V) {parameter_mask_(4) = V;}
+  bool fit_sample_pitch() const { return fit_mask(4); }
+  void fit_sample_pitch(bool V) {fit_mask(4) = V;}
 
 //-----------------------------------------------------------------------
 /// Indicate if we fit for camera focal length.
 //-----------------------------------------------------------------------
 
-  bool fit_focal_length() const { return parameter_mask_(5); }
-  void fit_focal_length(bool V) {parameter_mask_(5) = V;}
+  bool fit_focal_length() const { return fit_mask(5); }
+  void fit_focal_length(bool V) {fit_mask(5) = V;}
 
 //-----------------------------------------------------------------------
 /// Indicate if we fit for camera principal point line.
@@ -557,10 +557,10 @@ public:
 
   bool fit_principal_point_line(int Band = 0) const 
   { range_check(Band,0, number_band());
-    return parameter_mask_(6 + 2 * Band); }
+    return fit_mask(6 + 2 * Band); }
   void fit_principal_point_line(bool V, int Band = 0)
   {range_check(Band,0, number_band());
-    parameter_mask_(6 + 2 * Band) = V;}
+    fit_mask(6 + 2 * Band) = V;}
 
 //-----------------------------------------------------------------------
 /// Indicate if we fit for camera principal point sample.
@@ -568,10 +568,10 @@ public:
 
   bool fit_principal_point_sample(int Band = 0) const 
   { range_check(Band,0, number_band());
-    return parameter_mask_(7 + 2 * Band); }
+    return fit_mask(7 + 2 * Band); }
   void fit_principal_point_sample(bool V, int Band = 0)
   {range_check(Band,0, number_band());
-    parameter_mask_(7 + 2 * Band) = V;}
+    fit_mask(7 + 2 * Band) = V;}
   virtual void dcs_to_focal_plane(int Band,
 				  const boost::math::quaternion<double>& Dcs,
 				  double& Xfp, double& Yfp) const;
@@ -619,6 +619,21 @@ protected:
 				// direction.
   blitz::Array<bool, 1> parameter_mask_;
 				// Mask of parameters we are fitting for.
+  // Entry I of parameter_mask_, for the fit_* functions. A derived class
+  // with its own parameters (e.g. MspiCamera) doesn't use this layout, so
+  // check the index rather than reading past the end.
+  bool& fit_mask(int I)
+  {
+    if(I >= parameter_mask_.rows())
+      throw Exception("This camera doesn't have this parameter");
+    return parameter_mask_(I);
+  }
+  bool fit_mask(int I) const
+  {
+    if(I >= parameter_mask_.rows())
+      throw Exception("This camera doesn't have this parameter");
+    return parameter_mask_(I);
+  }
   int line_dir() const 
   {return (line_direction_ == INCREASE_IS_POSITIVE ? 1 : -1);}
   int samp_dir() const 

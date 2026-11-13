@@ -60,5 +60,31 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_EQUAL(camr->number_band(), 1);
 }
 
+// The fit flags are the QuaternionCamera ones. The parameter mask used to be
+// left empty, so these read past the end (a segfault from python).
+BOOST_AUTO_TEST_CASE(fit_flags)
+{
+  ArgusCamera cam;
+  BOOST_CHECK_EQUAL(cam.parameter_mask().rows(), 8);
+  BOOST_CHECK(cam.fit_epsilon());
+  BOOST_CHECK(cam.fit_focal_length());
+  cam.fit_focal_length(false);
+  BOOST_CHECK(!cam.fit_focal_length());
+  BOOST_CHECK_EQUAL(cam.parameter_subset().rows(), 7);
+}
+
+// An archive written before this fix has an empty parameter mask; loading
+// it gives the QuaternionCamera one.
+BOOST_AUTO_TEST_CASE(fit_flags_old_archive)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<ArgusCamera> cam =
+    serialize_read<ArgusCamera>(test_data_dir() +
+                                "argus_camera_before_2_0.xml");
+  BOOST_CHECK_EQUAL(cam->parameter_mask().rows(), 8);
+  BOOST_CHECK(cam->fit_epsilon());
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

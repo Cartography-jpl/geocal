@@ -44,8 +44,9 @@ Checked against the tree at `bf16da84`. Counts are `git grep` over `lib/*.h` and
 
 **Next** (§5 "Before Phase 2"): the triage of Phase T's unfixed bugs is done (2026-11-12); the rifle checks
 (item 2), the manual sanitizer build and the first clang 22 build are done (2026-11-13). Left before Phase 2:
-backport batch 1 on frenchpeas (in progress 2026-11-13; no deadline), and the CI environments' SPICE/Boost
-clash on rifle (below). Then Phase 2.
+the CI environments' SPICE/Boost clash on rifle (below). Backport batch 1 is done (2026-11-13, 104 commits
+on `maintain_1.28`, not pushed; built only with gcc 15.2, the gcc 11.2 build is still to do; details in the
+log's "Backports to `maintain_1.28`"). Then Phase 2.
 
 **Rifle checks done 2026-11-13** (results in `modernization_progress_log.md`); the only open item is the CI
 environments' SPICE/Boost clash for `script/ci_local.sh` on rifle (see the log). **On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
@@ -1183,7 +1184,8 @@ its natural place.
 3. **The manual builds:** the sanitizer build and the first clang 22 build of geocal (Phase 0 step 4).
    *Done 2026-11-13:* both pass 213/213; the sanitizer build needed `Exception`'s `operator<<` as a free
    function, and clang's extra warnings were fixed (log entries of that date).
-4. **Backport batch 1 to `maintain_1.28`.** Why here: every bug fix known so far exists by now (Phase 0 step
+4. **Backport batch 1 to `maintain_1.28`.** *Done 2026-11-13* (the log's "Backports to `maintain_1.28`" has
+   what was ported, ported in part, and not ported, and why). Why here: every bug fix known so far exists by now (Phase 0 step
    9, Phase T, Phase 1, the triage), and `develop_2_0`'s library code is as close to 1.28's as it will be
    again. Phase 2 starts replacing libraries, so a fix made after it is more likely to touch code 1.28
    doesn't have. It does not block Phase 2; if it waits, the latest sensible point is before Phase 5, which

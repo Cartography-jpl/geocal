@@ -1204,78 +1204,49 @@ All bug fixes go to `maintain_1.28` (maintainer, 2026-11-12; never the behavior 
 batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on `develop_2_0`, add it under
 "Pending" in the same commit.
 
-**Pending** (2026-11-12; nothing has been ported, the branch is at `master`'s commit):
-* Phase 0 step 9: the rows of the plan's Phase 0 step 1 table (archive write errors first).
-* The library bugs fixed in Phase T (about 40; `test_expansion_plan.md` and `RELEASE_NOTES_2.0.md`).
-* The library bugs fixed in Phase 0 and Phase 1, named in the notes above: the empty `Range`s in
-  `Rpc::image_coordinate_jac_parm` and `OrbitDataImageGroundConnection::image_coordinate_jac_parm`,
-  uninitialized `MemoryRasterImage` pixels, the leaks the sanitizer build found, the
-  `RsmIndirectCovarianceB` copy, `SmoothImage` with half size 0, `QuaternionOrbitData::interpolate` with a
-  `TimeWithDerivative`, `OffsetImageMask`, `IgcMapProjected`'s mask check, `DoughnutAverage` without
-  gores, `WithParameter::add_identity_gradient` not virtual, the planetocentric `SetGeogCS` check,
-  destructors that could throw, `PiecewiseLinear`'s search, the shared static `boost::format` objects,
-  the float loop counter and string to number fixes, and the finite difference jacobians restoring their
-  parameters.
-* Bug triage fixes (`bug_triage_2026-11.md`):
-  * `PosCsephb::pos_vel(TimeWithDerivative)` past-the-end read; `AttCsattb::att_q(TimeWithDerivative)` LINEAR
-    sign flip (#1, #2)
-  * `OrbitQuaternionList::position_cf` end velocity (#3)
-  * `YprOrbitData(QuaternionOrbitData, order)` decomposition for orders other than ZYX (#4)
-  * Unix toolkit leapsecond dates (#5; only builds without SPICE)
-  * Missing file `Exception` in `ArgusOrbit` and the QuickBird files (#8)
-  * `interpolate_quaternion_rotation` small angle branch (both versions; found with #6)
-  * `IgcRollingShutter::image_coordinate` uses the interpolated orbit, like `ground_coordinate` (#6)
-  * `principal_point_with_derivative` wrapper return type (#17; only if 1.28's .i has the same declaration)
-  * Camera parameter masks: `ArgusCamera`, `QuickBirdCamera` sized; checked `fit_*` in `QuaternionCamera` (#18)
-  * `QuaternionOrbitData::sc_look_vector(Gc, Ref, Vabb)` honors Vabb; `VelocityAberrationExact` reverse (#13,
-    #14)
-  * `ray_cast_ground_coordinate` intersection accuracy (#16; the `IgcRayCaster` argument is new API, so port as
-    a local fix)
-  * `Ipi::time_with_derivative` ground point derivatives and `max_frame_extend` filter (#10, #11)
-  * Same as #18 (the archive fix-up on load only matters if 1.28 also gets the mask)
-  * `convert_position_and_velocity` (`TimeWithDerivative` versions) rotation time derivative (#12)
-  * `RsmGrid::max_x/y/z` off by one; `fit` overwrote the `set_z_range` spacing (#20, #21)
-  * `RsmGrid` TRE sample scaling uses the column digit count (#22)
-  * `RsmMultiSection::fit_start(Data)` section range (#23)
-  * `activate_ground_correction` includes full parameter 27 (#24)
-  * `RsmAdjustableParameterB` unsupported TRE options throw (#25; port in part: the throw only)
-  * `root()` zero width bracket at the root (#26)
-  * RSM parameter/covariance `print` null converter (#27)
-  * #28 `ImageMaskImage::area_any_masked` edge check (`image_mask_image.cc`)
-  * #29, #30 `PyramidImageMatcher::match_mask` level loop (`pyramid_image_matcher.cc`, behavior change)
-  * #31 `RasterAveraged`/`RasterSubSample` RPC offsets, `RasterSubSample` MapInfo (behavior change)
-  * #32 `MagnifyBilinear` centered (`magnify_bilinear.{h,cc}`, `resampler.cc`; behavior change, `PanSharpen`
-    reference values)
-  * #33 `array_local_median` REPEAT corners (`misc_array_function.cc`)
-  * #34, #35 `GeometricTiePoints::add_point` notify, `QuadraticGeometricModel` 3 point minimum, `picmtch5`
-    observer
-  * #36 `TiledFile::read_ptr`/`write_ptr` cache coherence (`tiled_file.h`)
-  * #37 RPC label precision (`geocal_gdal.cc`, `vicar_file.cc`; behavior change)
-  * #38 `Fftw2dForward`/`Fftw2dBackward` complex array shape (`geocal_fftw.{h,cc}`)
-  * #39 failed match NaN (`ImageMatcher::FailedMatchGuard` in `image_matcher.h` and the 5 matchers)
-  * #40 `ImagePointDisplay` calls `initialize` (`image_point_display.h`)
-  * #41 `LsmMatcher` constructor (`lsm_matcher.cc`)
-  * #42 `WorldView2CloudMask::calc` edge (`worldview2_cloudmask.cc`)
-  * #43 `warp_image` distortion table (`python/geocal/warp_image.py`)
-  * #44, #45 `VicarFile` GLAS/GFM name, double labels, label list (`vicar_file.{h,cc,i}`)
-  * #49 `HdfFile` attributes (`hdf_file.{h,cc}`)
-  * #50 `GdalMultiBand::close` (`gdal_multi_band.{h,cc,i}`)
-  * #51, #52 `GdalRasterImage` read only writes, `Gdal` destructor, `MapInfo::latitude_range_correct`
-  * #53 `OgrCoordinate` constructor (`ogr_coordinate.cc`)
-  * #54 `ArrayAd::print` (`array_ad.h`)
-  * #56 serialization for 5 classes (new `memory_dem.cc`; `implementation.am`; golden archives)
-  * #57 `CartLabMultifile::init_loc_to_file` directory check (`cart_lab_multifile.{h,cc}`)
-  * #58 `SrtmDem` `load_construct_data` (`srtm_dem.h`)
-  * #61-64 (`raster_image_variable.h`, `calc_raster{,_multi_band}.{h,i}`, `memory_dem.{h,i}`,
-    `igc_rolling_shutter.cc`)
-  * #78 `air_mspi_igc.py` `view_azimuth`
-  * #80 `python/bin/abachd`
-  * #79, #81 dead code (`shape_file.py`, `isis_to_igc_test.py`); test only
-  * #47 `VicarFile` refuses compressed REAL/DOUB (`vicar_file.cc`)
-* This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
-  with port / port in part / not applicable for each.
+**Pending:** none from before 2026-11-13. Later batches follow each review pass (plan §5); a bug fixed on
+`develop_2_0` from now on gets a line here in the same commit.
 
-**Done:** (none yet)
+**Done: batch 1, 2026-11-13** (frenchpeas; 104 commits on `maintain_1.28` after `e6577fe0`, nothing pushed;
+`git log e6577fe0..maintain_1.28` lists them, each naming its `develop_2_0` commits).
+* How it was checked: a separate 1.28 env and build (`/data2/smythdata/geocal-build-1.28/build-pixi`, env run
+  with `env -i` so the develop shell's variables don't leak in). Each port has its test (one exception:
+  `abachd`, a one name change in a program that needs rifle data). Most new C++ tests were also run against
+  the unfixed installed library and failed there; that wasn't possible for header-only fixes, or for the last
+  batch, whose test program needs new symbols. At the end: the full 1.28 C++ suite passes, and the python
+  tests pass (141 passed, 78 skipped).
+* Built and tested only with the 1.28 env's gcc 15.2 in C++17 mode. **Not built with gcc 11.2**, the system
+  that matters; `std::to_chars` for doubles (#37) needs gcc 11, which has it.
+* ABI changes (accepted by the maintainer, 2026-11-13): `WithParameter::add_identity_gradient` is virtual,
+  `ThreadPool` has new members, `GdalRasterImage` overrides the write functions, and functions were added.
+  Code compiled against 1.28 that uses these classes should be rebuilt.
+* **Ported:** Phase 0 step 9 (archive write errors, the `"blah"` seed, `RayIntersect` and the include guard,
+  jsonpickle `keys=True`, Blitz serialization storage order, the per-write `weak_ptr` marks); the Phase T
+  library, python and program fixes; the Phase 0 and Phase 1 fixes in the old pending list (`Rpc`/
+  `OrbitDataImageGroundConnection` empty jacobians, `MemoryRasterImage` zero fill, sanitizer leaks,
+  `RsmIndirectCovarianceB` copy, `SmoothImage`, `QuaternionOrbitData::interpolate`, `OffsetImageMask`,
+  `IgcMapProjected` mask, `DoughnutAverage`, `add_identity_gradient`, `SetGeogCS`, throwing destructors,
+  `PiecewiseLinear`, the static `boost::format`s, the `RsmPolynomial` float loop counter, the finite
+  difference jacobians putting their parameters back, `CombineOrbit` sorting); the release notes items
+  `MeasuredTimeTable.time` past the end, `ThreadPool`, `safe_matplotlib_import`, `IbisFile.column`,
+  `VicarInterface` log file, `tiepoint_to_error`, `gtproj2` (it failed on every run in 1.28 too); triage
+  #1-#6, #8, #10-#14, #16-#18, #20-#28, #31, #33-#45, #47, #49-#52, #54, #58, #61-#64, #78, #80.
+* **Ported in part:** `Observer`/`Observable` copies (copies start unregistered rather than being deleted);
+  the static `boost::format`s (`static thread_local`); Blitz serialization (no nonzero-base exception, no
+  generic rank code); #13 (the unrefracted point helper is a static function, `orbit.h` unchanged); #16 (a
+  second `IgcRayCaster` constructor instead of a defaulted argument, the python interface unchanged); #25
+  (the throws and class comment); #29 (without #30's full resolution level); #50 (`close` stays `const`,
+  the dataset pointer is `mutable`); `28c586e0` (the float loop counter only).
+* **Not ported:**
+  * Behavior changes: #30 (`PyramidImageMatcher` full resolution level: different matches, slower); #32
+    (`MagnifyBilinear` centered: it goes with the `Resampler` centering, an API breaking change in 2.0 that
+    1.28 doesn't have); string to number parsing that throws (`parse_double` and friends, `28c586e0`); the
+    `Resampler` `Fill_value_threshold` argument; the other "No" rows of the plan's Phase 0 step 1 table.
+  * Not a 1.28 bug: #56 (those five classes never had serialization in 1.28; it would be a new feature);
+    `MapInfo` assignment (its parameter vector is always 6 elements there); `SubRasterImageMultiBand::write`;
+    configure's check for a python without libpython (1.28's envs have it).
+  * No visible effect: #53 (`OgrCoordinate`: the overwritten result was the same value); #57 (an accepted
+    limitation, only the error message changed); #79, #81 (dead code).
 
 ---
 
@@ -1435,3 +1406,19 @@ Run on rifle (`/ldata/smyth/geocal-build/build-pixi`, MSP, afids Blitz, gcc 15.2
   env). **Open:** the CI environments need working SPICE headers, or `afids_common.m4` shouldn't add
   `/opt/afids_support` when `CONDA_PREFIX` is set. The `newest` environment failed on the same channel
   path. Not fixed here; `default`, `style`, `minimums` and `no-serialization` haven't had a rifle run.
+
+### 2026-11-13: "Before Phase 2" step 4, backport batch 1 done
+
+104 commits on `maintain_1.28` (frenchpeas, not pushed). The list with ported / ported in part / not ported is
+in "Backports to `maintain_1.28`" above. Notes for the next batch:
+* The 1.28 build: `/data2/smythdata/geocal-build-1.28/build-pixi`, configured with the develop env's swig 4.4
+  (`SWIG=`); its pixi env must be run with `env -i` from a develop shell. Regenerated wrappers that differ only
+  in the `@SWIG:` path comments are restored rather than committed.
+* 1.28's doxygen config documents anonymous namespaces (`EXTRACT_ANON_NSPACES`), which put their functions in
+  the SWIG docstrings, which SWIG can't parse: use `static` functions there.
+* The 1.28 test program links the installed library by rpath; `LD_PRELOAD=$PWD/.libs/libgeocal.so.0` tests the
+  build. Running a test program against the old installed library stops working once a test needs a new
+  symbol.
+* Found while porting: 1.28's `gtproj2` failed on every run (`IbisColumn.data` doesn't exist there either), and
+  its `ThreadPool` gave wrong results with more than one task. Both ported.
+* Still to do for batch 1: a build and test with gcc 11.2 (rifle or the JPL system that uses 1.28).

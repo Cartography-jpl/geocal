@@ -25,7 +25,6 @@ except ImportError:
 
 import collections
 import collections.abc
-import os.path
 import weakref
 
 if have_shape_file:
@@ -43,15 +42,6 @@ if have_shape_file:
         ) -> None:
             """Open the given file, with the given mode. If you are writing,
             you can supply the driver name to use."""
-            # Shape files don't like being overwritten, so we remove
-            ext = os.path.splitext(fname)
-            if (
-                mode == "w"
-                and driver_name == "ESRI Shapefile"
-                and ext == ".shp"
-                and os.path.exists(fname)
-            ):
-                os.remove(fname)
             self.layers = {}
             if mode == "r":
                 self.data_source = ogr.Open(fname)

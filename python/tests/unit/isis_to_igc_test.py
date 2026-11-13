@@ -152,12 +152,8 @@ def check_igc(
 @pytest.mark.long_test
 @require_isis
 def test_ctx_to_igc(mars_test_data, isolated_dir):
-    if True:
-        # While developing, skip import by using hard coded path
-        fname = "/home/smyth/Local/geocal-repo/python/ctx.cub"
-    else:
-        pds_to_isis(mars_test_data + "P16_007388_2049_XI_24N020W.IMG", "ctx.cub")
-        fname = "ctx.cub"
+    # Skip the (slow) import by using a hard coded path
+    fname = "/home/smyth/Local/geocal-repo/python/ctx.cub"
     check_igc(fname)
 
 

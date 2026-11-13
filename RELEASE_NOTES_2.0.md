@@ -807,3 +807,6 @@ replaced it long ago.
   - `abachd` `import_image_ms` names the image from the band count rather
     than the loop variable left over from its loop (same name, but it failed
     with no bands) (triage #80).
+  - Removed dead code: the `ShapeFile` check that removed an existing `.shp`
+    file never ran (it compared a tuple to `.shp`; OGR overwrites the file
+    anyway) (triage #79, #81).

@@ -1270,6 +1270,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
     `igc_rolling_shutter.cc`)
   * #78 `air_mspi_igc.py` `view_azimuth`
   * #80 `python/bin/abachd`
+  * #79, #81 dead code (`shape_file.py`, `isis_to_igc_test.py`); test only
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

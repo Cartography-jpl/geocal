@@ -46,7 +46,8 @@ Checked against the tree at `bf16da84`. Counts are `git grep` over `lib/*.h` and
 Phase 2: the rifle checks (item 2) on rifle, and on frenchpeas meanwhile the manual sanitizer and clang
 builds, then backport batch 1 (no deadline). Then Phase 2.
 
-**On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
+**Rifle checks done 2026-11-13** (results in `modernization_progress_log.md`); the only open item is the CI
+environments' SPICE/Boost clash for `script/ci_local.sh` on rifle (see the log). **On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
 open steps are being done on frenchpeas at the same time; don't start them on rifle. Pull `develop_2_0`;
 the paths are in `CLAUDE.md` (Machine-Specific Notes). Record each check's result in
 `modernization_progress_log.md` (and the triage rows in `bug_triage_2026-11.md`'s progress table), fix

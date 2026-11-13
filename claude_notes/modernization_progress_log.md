@@ -1352,3 +1352,30 @@ item 6). Proposed: about 60 fix now, 15 Phase 6, 5 accept, 2 delete, 4 for the m
 * framework (`fp_exception.h`) and the skeleton (`skeleton_exception.h`) have the same member
   `operator<<`. Both should get the same change (maintainer: the change is small, no reason not to);
   recorded in the plan's §4 framework notes. Not done yet in either.
+
+### 2026-11-13: "Before Phase 2" step 3, the first clang 22 build
+
+* `build-clang` (frenchpeas): clang 22.1.8 (conda-forge) with conda gcc 15's libstdc++, configured by
+  `build-clang/configure_clang.sh` (not in the repository). `make all` builds, and `make check` passes 213/213.
+* **Setup problems, for the next clang build (and framework's):**
+  * Pass the compiler flags (`--gcc-install-dir`, `--sysroot`, `-Qunused-arguments`) through small wrapper scripts
+    (`bin/clang`, `bin/clang++`) so `CC` and `CXX` are one word. conda's `x86_64-conda-linux-gnu-pkg-config` runs
+    `basename $CC`, which fails with spaces in `CC`.
+  * That pkg-config wrapper also limits itself to conda's `.pc` files only when `basename $CC` looks like a target
+    triplet; for `clang` it adds the system's `/usr/lib*/pkgconfig`. configure then found Gentoo's `hdf5.pc`
+    (`-L/usr/lib64 -lhdf5`), and the link mixed the system glibc into conda's sysroot (`GLIBC_PRIVATE` and
+    `__libc_csu_init` undefined, `H5::` undefined). Fix: `PKG_CONFIG` set to a wrapper that runs conda's pkg-config
+    with `CC=x86_64-conda-linux-gnu-cc`.
+  * `shim/blitz/llvm/bzconfig.h` forwards to the gnu config (conda's Blitz has only that one).
+* **Warnings (61 in the first build, beyond gcc's):** fixed in our code:
+  * `-Wdeprecated-copy-with-dtor`: the eight derived exception classes declared `~X() noexcept override = default`,
+    which makes their implicit copy deprecated. The declarations are gone (rule of zero; the base's destructor is
+    already `noexcept`).
+  * `-Wshadow`: two `std::smatch m` locals in `spice_helper.cc` shadowed the static `SpiceHelper::m` (renamed `mt`).
+  * `-Wsign-conversion`: `memory_dem.h`, `int * multi_array::shape()[1]` (gcc doesn't report these through the
+    `size_type` operand); the column count is an `int` now.
+  * `-Wmacro-redefined`: `auto_derivative.h` defined `BZ_HAVE_IEEE_MATH` for clang (a Mac workaround) even when
+    Blitz's config already does; now only if it isn't defined.
+  Left: `-Wsometimes-uninitialized` in SWIG's generated director code (`camera_wrap.cc`; the branch raises, which
+  clang can't see), and `-Wdeprecated-anon-enum-enum-conversion` in the vendored libsdbx (Phase 2 replaces it).
+  After the fixes the clang build has only these 4.

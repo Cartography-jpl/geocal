@@ -7584,13 +7584,7 @@ static PyMethodDef SwigMethods[] = {
 		"Can give an optional string describing the error.  \n"
 		"\n"
 		""},
-	 { "delete_ConvergenceFailure", _wrap_delete_ConvergenceFailure, METH_O, "\n"
-		"delete_ConvergenceFailure(ConvergenceFailure self)\n"
-		"\n"
-		"GeoCal::ConvergenceFailure::~ConvergenceFailure\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ConvergenceFailure", _wrap_delete_ConvergenceFailure, METH_O, "delete_ConvergenceFailure(ConvergenceFailure self)"},
 	 { "ConvergenceFailure_swigregister", ConvergenceFailure_swigregister, METH_O, NULL},
 	 { "ConvergenceFailure_swiginit", ConvergenceFailure_swiginit, METH_VARARGS, NULL},
 	 { "new_NoCoverage", _wrap_new_NoCoverage, METH_VARARGS, "\n"
@@ -7602,13 +7596,7 @@ static PyMethodDef SwigMethods[] = {
 		"Can give an optional string describing the error.  \n"
 		"\n"
 		""},
-	 { "delete_NoCoverage", _wrap_delete_NoCoverage, METH_O, "\n"
-		"delete_NoCoverage(NoCoverage self)\n"
-		"\n"
-		"GeoCal::NoCoverage::~NoCoverage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_NoCoverage", _wrap_delete_NoCoverage, METH_O, "delete_NoCoverage(NoCoverage self)"},
 	 { "NoCoverage_swigregister", NoCoverage_swigregister, METH_O, NULL},
 	 { "NoCoverage_swiginit", NoCoverage_swiginit, METH_VARARGS, NULL},
 	 { "new_MetadataMissing", _wrap_new_MetadataMissing, METH_O, "\n"
@@ -7620,13 +7608,7 @@ static PyMethodDef SwigMethods[] = {
 		"Can give an optional string describing the error.  \n"
 		"\n"
 		""},
-	 { "delete_MetadataMissing", _wrap_delete_MetadataMissing, METH_O, "\n"
-		"delete_MetadataMissing(MetadataMissing self)\n"
-		"\n"
-		"GeoCal::MetadataMissing::~MetadataMissing\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MetadataMissing", _wrap_delete_MetadataMissing, METH_O, "delete_MetadataMissing(MetadataMissing self)"},
 	 { "MetadataMissing_swigregister", MetadataMissing_swigregister, METH_O, NULL},
 	 { "MetadataMissing_swiginit", MetadataMissing_swiginit, METH_VARARGS, NULL},
 	 { "new_VicarException", _wrap_new_VicarException, METH_VARARGS, "\n"
@@ -7638,13 +7620,7 @@ static PyMethodDef SwigMethods[] = {
 		"Can give an optional string describing the error.  \n"
 		"\n"
 		""},
-	 { "delete_VicarException", _wrap_delete_VicarException, METH_O, "\n"
-		"delete_VicarException(VicarException self)\n"
-		"\n"
-		"GeoCal::VicarException::~VicarException\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_VicarException", _wrap_delete_VicarException, METH_O, "delete_VicarException(VicarException self)"},
 	 { "VicarException_swigregister", VicarException_swigregister, METH_O, NULL},
 	 { "VicarException_swiginit", VicarException_swiginit, METH_VARARGS, NULL},
 	 { "no_gsl_abort", _wrap_no_gsl_abort, METH_NOARGS, "\n"
@@ -7715,13 +7691,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Can give an optional string describing the error.  \n"
 		"\n"
 		""},
-	 { "delete_ConvergenceFailure", _wrap_delete_ConvergenceFailure, METH_O, "\n"
-		"delete_ConvergenceFailure(ConvergenceFailure self)\n"
-		"\n"
-		"GeoCal::ConvergenceFailure::~ConvergenceFailure\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_ConvergenceFailure", _wrap_delete_ConvergenceFailure, METH_O, "delete_ConvergenceFailure(ConvergenceFailure self)"},
 	 { "ConvergenceFailure_swigregister", ConvergenceFailure_swigregister, METH_O, NULL},
 	 { "ConvergenceFailure_swiginit", ConvergenceFailure_swiginit, METH_VARARGS, NULL},
 	 { "new_NoCoverage", _wrap_new_NoCoverage, METH_VARARGS, "\n"
@@ -7733,13 +7703,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Can give an optional string describing the error.  \n"
 		"\n"
 		""},
-	 { "delete_NoCoverage", _wrap_delete_NoCoverage, METH_O, "\n"
-		"delete_NoCoverage(NoCoverage self)\n"
-		"\n"
-		"GeoCal::NoCoverage::~NoCoverage\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_NoCoverage", _wrap_delete_NoCoverage, METH_O, "delete_NoCoverage(NoCoverage self)"},
 	 { "NoCoverage_swigregister", NoCoverage_swigregister, METH_O, NULL},
 	 { "NoCoverage_swiginit", NoCoverage_swiginit, METH_VARARGS, NULL},
 	 { "new_MetadataMissing", _wrap_new_MetadataMissing, METH_O, "\n"
@@ -7751,13 +7715,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Can give an optional string describing the error.  \n"
 		"\n"
 		""},
-	 { "delete_MetadataMissing", _wrap_delete_MetadataMissing, METH_O, "\n"
-		"delete_MetadataMissing(MetadataMissing self)\n"
-		"\n"
-		"GeoCal::MetadataMissing::~MetadataMissing\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_MetadataMissing", _wrap_delete_MetadataMissing, METH_O, "delete_MetadataMissing(MetadataMissing self)"},
 	 { "MetadataMissing_swigregister", MetadataMissing_swigregister, METH_O, NULL},
 	 { "MetadataMissing_swiginit", MetadataMissing_swiginit, METH_VARARGS, NULL},
 	 { "new_VicarException", _wrap_new_VicarException, METH_VARARGS, "\n"
@@ -7769,13 +7727,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"Can give an optional string describing the error.  \n"
 		"\n"
 		""},
-	 { "delete_VicarException", _wrap_delete_VicarException, METH_O, "\n"
-		"delete_VicarException(VicarException self)\n"
-		"\n"
-		"GeoCal::VicarException::~VicarException\n"
-		"Destructor.  \n"
-		"\n"
-		""},
+	 { "delete_VicarException", _wrap_delete_VicarException, METH_O, "delete_VicarException(VicarException self)"},
 	 { "VicarException_swigregister", VicarException_swigregister, METH_O, NULL},
 	 { "VicarException_swiginit", VicarException_swiginit, METH_VARARGS, NULL},
 	 { "no_gsl_abort", _wrap_no_gsl_abort, METH_NOARGS, "\n"

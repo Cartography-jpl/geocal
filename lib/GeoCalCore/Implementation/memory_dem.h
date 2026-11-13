@@ -110,9 +110,10 @@ public:
     // e3 = elevation(yi + 1, xi);
     // e4 = elevation(yi + 1, xi + 1);
     // This gives:
-    int p1 = yi * elevation_data.shape()[1] + xi + parameter_offset;
+    int ncol = static_cast<int>(elevation_data.shape()[1]);
+    int p1 = yi * ncol + xi + parameter_offset;
     int p2 = p1 + 1;
-    int p3 = p1 + elevation_data.shape()[1];
+    int p3 = p1 + ncol;
     int p4 = p3 + 1;
     // We have the equations:
     // t1 = e1 + (e2 - e1) * (x - xi)

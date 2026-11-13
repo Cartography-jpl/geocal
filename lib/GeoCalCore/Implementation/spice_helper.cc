@@ -223,9 +223,9 @@ std::string SpiceHelper::max_version_find(const std::string& D,
   int maxi = -1;
   std::string res = "";
   while(struct dirent* dp = readdir(dir)) {
-    std::cmatch m;
-    if(std::regex_match(dp->d_name, m, F_reg)) {
-      std::string t = m[1];
+    std::cmatch mt;
+    if(std::regex_match(dp->d_name, mt, F_reg)) {
+      std::string t = mt[1];
       int i = parse_int(t.c_str());
       if(i > maxi) {
         maxi = i;
@@ -276,9 +276,9 @@ Time SpiceHelper::parse_time(const std::string& Time_string)
       "$1 $2 UTC");
   t = std::regex_replace(t, std::regex("\\.\\d+"), "");
   double frac = 0.0;
-  std::smatch m;
-  if(std::regex_search(Time_string, m, std::regex("(\\.\\d+)")))
-    frac = boost::lexical_cast<double>(m[1].str());
+  std::smatch mt;
+  if(std::regex_search(Time_string, mt, std::regex("(\\.\\d+)")))
+    frac = boost::lexical_cast<double>(mt[1].str());
   str2et_c(t.c_str(), &et);
   spice_error_check();
   return Time::time_et(et) + frac;

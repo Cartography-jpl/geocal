@@ -43,8 +43,8 @@ reference pixi environment at `../geocal-build/build-pixi`.
 Checked against the tree at `bf16da84`. Counts are `git grep` over `lib/*.h` and `lib/*.cc`.
 
 **Next** (§5 "Before Phase 2"): the triage of Phase T's unfixed bugs is done (2026-11-12). Left before
-Phase 2: the rifle checks (item 2) on rifle, and on frenchpeas meanwhile the manual sanitizer and clang
-builds, then backport batch 1 (no deadline). Then Phase 2.
+Phase 2: the rifle checks (item 2) on rifle, and on frenchpeas backport batch 1 (in progress 2026-11-13; no
+deadline). The manual sanitizer and clang builds are done (2026-11-13). Then Phase 2.
 
 **On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
 open steps are being done on frenchpeas at the same time; don't start them on rifle. Pull `develop_2_0`;
@@ -1025,7 +1025,7 @@ step below has what it is for and its status; how it was done, the measurements 
    * **The sanitizer and clang builds stay manual** (maintainer, 2026-11-12): they are not
      `ci_local.sh` configurations. Run the sanitizer build (`--enable-sanitizers`, `build-asan`; about
      25 minutes for `make -j12 check`) and a clang 22 build at the end of each phase and before a
-     review pass. The log has no clang 22 build of geocal yet: do the first one before Phase 2.
+     review pass. The first clang 22 build was 2026-11-13 (log entry of that date; its setup is there).
      If a sanitizer compile seems stuck, see the log's 2026-11-13 entry (gcc's `vptr` check and
      long `operator<<` chains on a member operator).
      (`ci_local.sh`'s comment "To add when they exist: asan ... and clang" should say this instead.)
@@ -1178,6 +1178,8 @@ its natural place.
    * *Table written 2026-11-12:* `bug_triage_2026-11.md` (81 rows). *Fixes done 2026-11-12:* every "fix
      now" row; its progress table lists the commits and what is left (rifle and Phase 6 rows).
 3. **The manual builds:** the sanitizer build and the first clang 22 build of geocal (Phase 0 step 4).
+   *Done 2026-11-13:* both pass 213/213; the sanitizer build needed `Exception`'s `operator<<` as a free
+   function, and clang's extra warnings were fixed (log entries of that date).
 4. **Backport batch 1 to `maintain_1.28`.** Why here: every bug fix known so far exists by now (Phase 0 step
    9, Phase T, Phase 1, the triage), and `develop_2_0`'s library code is as close to 1.28's as it will be
    again. Phase 2 starts replacing libraries, so a fix made after it is more likely to touch code 1.28

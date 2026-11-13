@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "usgs_dem.h"
+#include "vicar_file.h"
 #include "gdal_dem.h"
 #include "gdal_raster_image.h"
 #include <boost/filesystem.hpp>
@@ -119,6 +120,16 @@ BOOST_AUTO_TEST_CASE(create_subset_file)
   Geodetic g(38, -108);
   BOOST_CHECK_CLOSE(dtrue.height_reference_surface(g),
 		    dcreated.height_reference_surface(g), 1e-4);
+}
+
+BOOST_AUTO_TEST_CASE(default_datum)
+{
+  // usgs_dem.cc didn't include geocal_config.h, so HAVE_VICAR_RTL was never
+  // defined there and the default datum always threw "DatumGeoid96 wasn't
+  // included in the build" (backport of the develop_2_0 fix).
+  if(!VicarFile::vicar_available())
+    return;
+  BOOST_CHECK_NO_THROW(UsgsDem(test_data_dir() + "usgs_dem", false));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

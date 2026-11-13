@@ -1,3 +1,5 @@
+// Needed so the HAVE_VICAR_RTL test below sees the configured value
+#include "geocal_config.h"
 #include "srtm_90m_dem.h"
 #include "geocal_serialize_support.h"
 #ifdef HAVE_VICAR_RTL

@@ -1,6 +1,9 @@
 #include "unit_test_support.h"
 #include "geocal_fftw.h"
 #include "geocal_config.h"
+#include <complex>
+#include <vector>
+#include <cmath>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -32,11 +35,25 @@ BOOST_AUTO_TEST_CASE(set_of_point)
   // Keep a copy around, because run_fft may destroy data_in.
   Array<double, 2> data_in_copy(fft.data_in.copy());
   fft.run_fft();
-  // Spot check a couple of values
-  BOOST_CHECK_CLOSE(real(fft.data_out(0, 0)), 15, 1e-6);
-  BOOST_CHECK_CLOSE(imag(fft.data_out(0, 0)), 0, 1e-6);
-  BOOST_CHECK_CLOSE(real(fft.data_out(10, 5)), -1.8765187905225584, 1e-6);
-  BOOST_CHECK_CLOSE(imag(fft.data_out(10, 5)), 4.3250076491242302, 1e-6);
+  // Output is 256 x 129 (Ncol / 2 + 1)
+  BOOST_CHECK_EQUAL(fft.data_out.rows(), 256);
+  BOOST_CHECK_EQUAL(fft.data_out.cols(), 129);
+  // Compare with the DFT sum directly, including rows past the first
+  // (data_out used to be a 256 x 256 view of the packed 256 x 129 output,
+  // so only row 0 was right).
+  std::vector<std::pair<int, int> > pts;
+  for(int i = 0; i < 256; ++i)
+    for(int j = 0; j < 256; ++j)
+      if(data_in_copy(i, j) != 0)
+        pts.push_back(std::make_pair(i, j));
+  int kl[][2] = {{0, 0}, {10, 5}, {1, 128}, {255, 0}, {100, 77}, {200, 3}};
+  for(auto& p : kl) {
+    std::complex<double> v = 0;
+    for(auto& ij : pts)
+      v += std::polar(1.0, -2 * M_PI * (double(p[0]) * ij.first / 256.0 +
+                                        double(p[1]) * ij.second / 256.0));
+    BOOST_CHECK_SMALL(std::abs(fft.data_out(p[0], p[1]) - v), 1e-9);
+  }
 
   // Check that going backwards gives the original data. Note that the
   // FFTW is unnormalized, so going forwards and then backwards gives

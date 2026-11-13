@@ -30,7 +30,10 @@ between `<<` calls. The vendored `boost::backtrace` is gone, so
 uses `e.stacktrace()`). `range_check`, `range_check_inclusive`,
 `range_min_check`, `range_max_check` and `gsl_check` are functions now,
 not macros (same calls, still giving the caller's file and line). New
-`TypeError` exception class.
+`TypeError` exception class. `Exception`'s `operator<<` is a free function
+now, calling the new member `append` (`e << x` is unchanged; code that
+called `e.operator<<(x)` uses `e.append(x)`). As a member, long `<<`
+chains took hours to compile with gcc's `-fsanitize=undefined`.
 
 The installed `geocal_config.h` now defines only GeoCal's own macros
 (`GEOCAL_HAVE_BOOST_SERIALIZATION`, `GEOCAL_VERSION`) and those of the

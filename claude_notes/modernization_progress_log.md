@@ -1315,3 +1315,36 @@ iterator offsets, `lseek`) were reviewed and had no bugs.
 against `4007b6cc`: the expected failures and strict xfails all still fail; a probe script (one python process per
 case) confirmed 11 of the python segfaults are still there and that `Exception("hi").what()` is fixed (Phase 1
 item 6). Proposed: about 60 fix now, 15 Phase 6, 5 accept, 2 delete, 4 for the maintainer to decide.
+
+### 2026-11-13: "Before Phase 2" step 3, sanitizer build; `Exception` `operator<<` made a free function
+
+* **The sanitizer build hung.** `make -j12 check` in `build-asan` (`--enable-debug --enable-sanitizers`,
+  gcc 15.2) ran 11 hours with two compiles never finishing: `calc_raster.cc` and
+  `memory_raster_image_float.cc`. Compiling `calc_raster.cc` alone: about 12 s with no sanitizer or with
+  `-fsanitize=address`; more than 10 minutes with `-fsanitize=undefined`. One UBSan check at a time: 16
+  of them about 6 s, **`vptr`** more than 2 minutes. Turning off var-tracking, `-O0`, alignment or the null
+  checks didn't help.
+* **The cause:** long `Exception` message chains, `e << "..." << x << ...`, with `operator<<` a member
+  template returning `Exception&`. `vptr` checks the object of each member call on a polymorphic class;
+  in a chain that object is the whole chain to its left, and the compile time doubles with each `<<`.
+  Measured in `MemoryRasterImageFloat::read_double`: 17 `<<` 8 s, 20 `<<` 25 s, 23 `<<` more than 4 min.
+  The same chain in a file including only `geocal_exception.h` compiled in 3 s even at 26 `<<`, so the
+  constant depends on what else is in scope (blitz here). A gcc bug, not a problem in the code (not
+  reported upstream). `std::ostream` chains aren't affected (non-member `operator<<` for strings).
+  Affected: the four 22-`<<` chains (`calc_raster.cc` one, `memory_raster_image_float.cc` three), and
+  `memory_map_array.h`'s 15-`<<` chain, a template `memory_map_array_test.cc` instantiates three times
+  (over 5 minutes with 12 jobs running). These are geocal's longest chains on an `Exception`.
+* **The fix:** the member is now `Exception::append`, and `operator<<(Exception&, const T&)` is a free
+  template calling it (`geocal_exception.h`, with a comment saying why). With it, the 23-`<<` test file
+  compiles in 4 s and the two real files in 5 s each, with `vptr` on. Same behavior: derived exception
+  classes still work (a derived lvalue binds to `Exception&`), nothing used `<<` on a temporary
+  `Exception`, and SWIG doesn't wrap the operator. Splitting a chain into two statements also works (4 s),
+  but would have to be done for every long chain from now on. New test `geocal_exception/long_chain`.
+* Run that found it, with a wrapper compiler that retried a file without `vptr` after 5 minutes
+  (`build-asan/vptr_cxx.sh`, not kept): 212/213 suites passed, no sanitizer reports. The one failure was
+  a test bug: `geocal_exception/format_constructor` compared two `Exception("inner")` objects made on
+  different lines, and their printed stack traces differ in a debug build (line numbers). It now
+  compares with the same object.
+* framework (`fp_exception.h`) and the skeleton (`skeleton_exception.h`) have the same member
+  `operator<<`. Both should get the same change (maintainer: the change is small, no reason not to);
+  recorded in the plan's §4 framework notes. Not done yet in either.

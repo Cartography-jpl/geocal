@@ -103,6 +103,37 @@ BOOST_AUTO_TEST_CASE(derived_exceptions)
   BOOST_CHECK(std::string(GdalNotAvailableException().what()).contains("GDAL"));
 }
 
+BOOST_AUTO_TEST_CASE(long_chain)
+{
+  // operator<< is a free function so long chains compile quickly with
+  // gcc's -fsanitize=vptr (see geocal_exception.h). A chain like the
+  // range errors in memory_raster_image_float.cc, 22 << long.
+  int lstart = 1, sstart = 2, nline = 3, nsamp = 4, nl = 5, ns = 6;
+  Exception e;
+  e << "Data out of range\n"
+    << "  Lstart: " << lstart << "\n"
+    << "  Sstart: " << sstart << "\n"
+    << "  Nline:  " << nline << "\n"
+    << "  Nsamp:  " << nsamp << "\n"
+    << "  Raster number line: " << nl << "\n"
+    << "  Raster number sample: " << ns << "\n"
+    << "  End\n";
+  BOOST_CHECK_EQUAL(std::string(e.what()),
+                    "Data out of range\n  Lstart: 1\n  Sstart: 2\n"
+                    "  Nline:  3\n  Nsamp:  4\n  Raster number line: 5\n"
+                    "  Raster number sample: 6\n  End\n");
+  // append is the same as <<
+  Exception e2;
+  e2.append("a").append(1);
+  e2 << 2.5;
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "a12.5");
+  // << on a derived class, which then is still thrown as that class.
+  NoCoverage nc("none");
+  nc << " here " << 3;
+  BOOST_CHECK_EQUAL(std::string(nc.what()), "none here 3");
+  BOOST_CHECK_THROW(throw nc, NoCoverage);
+}
+
 BOOST_AUTO_TEST_CASE(range_inclusive_and_nan)
 {
   // Inclusive check allows the upper bound, exclusive doesn't
@@ -192,10 +223,13 @@ BOOST_AUTO_TEST_CASE(format_constructor)
   } catch(const std::exception& ex) {
     BOOST_CHECK_EQUAL(std::string(ex.what()), "Line 10 out of range [0, 5)");
   }
-  // A Printable object as a format argument.
-  Exception e3("{}", Exception("inner"));
-  BOOST_CHECK_EQUAL(std::string(e3.what()),
-                    Exception("inner").print_to_string());
+  // A Printable object as a format argument. Compare with the same
+  // object: its print includes the stack trace, which in a debug build
+  // has line numbers, so a second Exception("inner") on another line
+  // prints differently.
+  Exception inner("inner");
+  Exception e3("{}", inner);
+  BOOST_CHECK_EQUAL(std::string(e3.what()), inner.print_to_string());
 }
 
 BOOST_AUTO_TEST_CASE(manipulators)

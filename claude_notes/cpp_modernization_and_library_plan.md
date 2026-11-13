@@ -880,6 +880,25 @@ once.
   * It has 52 multiple-base SWIG classes and 47 directors, and must first move
     off `python<3.9`, `swig<4` and C++14. (*2026-11-07:* to python ≥ 3.13, the
     minimum of the nanobind rules, skeleton D14.)
+  * **Make `Exception::operator<<` a free function, in framework and in the
+    skeleton** (maintainer, 2026-11-13: the change is small, so do it in both
+    rather than wait for a hang; in framework before its first sanitizer build).
+    Found in geocal 2026-11-13 (log entry of that date). With gcc 15's
+    `-fsanitize=vptr` (in `-fsanitize=undefined`), a chain `e << a << b << ...`
+    on the member `operator<<` takes time doubling with each `<<`: geocal's
+    22-`<<` chains in `calc_raster.cc` and `memory_raster_image_float.cc` ran
+    11 hours without finishing. framework's `fp_exception.h` has the same member
+    `operator<<(const T&)`, and chains of 16 to 20 `<<` (`absco_hdf.cc`,
+    `absco_aer.cc`, `ils_grating.cc`, and `auto_derivative.h`, which many files
+    include). Do what geocal's `geocal_exception.h` does: the member becomes
+    `append`, plus a free `template<class T> Exception& operator<<(Exception&,
+    const T&)`, with the comment saying why. The skeleton's
+    `skeleton_exception.h`, where geocal's exception came from, has the member
+    form too (`lib/skeleton_exception.h`, line 134 on 2026-11-13): change it the
+    same way, so projects started from the skeleton begin with the free
+    function. Not done yet in either; each has a note,
+    `claude_notes/exception_operator_vptr_note.md`, with a pointer in its plan
+    (framework: FT0's sanitizer item and F1 step 6; skeleton: §0 handoff).
 
 ---
 
@@ -1007,6 +1026,8 @@ step below has what it is for and its status; how it was done, the measurements 
      `ci_local.sh` configurations. Run the sanitizer build (`--enable-sanitizers`, `build-asan`; about
      25 minutes for `make -j12 check`) and a clang 22 build at the end of each phase and before a
      review pass. The log has no clang 22 build of geocal yet: do the first one before Phase 2.
+     If a sanitizer compile seems stuck, see the log's 2026-11-13 entry (gcc's `vptr` check and
+     long `operator<<` chains on a member operator).
      (`ci_local.sh`'s comment "To add when they exist: asan ... and clang" should say this instead.)
    * `ci_local.sh` has not had its first rifle run recorded.
    * `eigen` is not in `env/linux/pixi.toml`; add it when Phase 3 starts. `nanobind` and the pinned

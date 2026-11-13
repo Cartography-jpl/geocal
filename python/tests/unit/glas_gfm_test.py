@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import seaborn as sns
-from fixtures.require_check import require_msp, require_pynitf
+from fixtures.require_check import cmd_exists, require_msp, require_pynitf
 from matplotlib.backends.backend_pdf import PdfPages
 
 from geocal import (
@@ -34,6 +34,8 @@ from geocal import (
     ScLookVector,
     SimpleDem,
     VelocityAberrationExact,
+    VicarFile,
+    VicarRasterImage,
     deg_to_rad,
     distance,
     quat_rot_x,
@@ -1250,3 +1252,22 @@ def test_orbit_data_igc_no_velocity_aberration_round_trip(igc_gfm):
     ic2 = g.image_coordinate(g.ground_coordinate(ic))
     assert ic2.line == pytest.approx(ic.line, abs=0.01)
     assert ic2.sample == pytest.approx(ic.sample, abs=0.01)
+
+
+@require_pynitf
+def test_vicar_file_glas_gfm_nitf(isolated_dir, igc_gfm):
+    """VicarFile writes GLAS/GFM as a detached NITF file through the
+    installed boost_nitf_glas_gfm script (the C++ test only covers the XML
+    form), and VicarRasterImage reads it back (checked on rifle, triage
+    group 5)."""
+    if not VicarFile.vicar_available() or not cmd_exists("boost_nitf_glas_gfm"):
+        pytest.skip("need VICAR and the installed boost_nitf_glas_gfm")
+    out = VicarRasterImage("glas.img", "BYTE", 4, 4)
+    out.set_igc_glas_gfm(igc_gfm, VicarFile.GLAS_GFM_NITF_FILE)
+    out.close()
+    r = VicarRasterImage("glas.img")
+    assert r.has_igc_glas_gfm
+    gc = igc_gfm.ground_coordinate(ImageCoordinate(1024, 1024))
+    ic = r.igc_glas_gfm.image_coordinate(gc)
+    assert abs(ic.line - 1024) < 1e-2
+    assert abs(ic.sample - 1024) < 1e-2

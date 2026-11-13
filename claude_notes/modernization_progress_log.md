@@ -1271,6 +1271,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * #78 `air_mspi_igc.py` `view_azimuth`
   * #80 `python/bin/abachd`
   * #79, #81 dead code (`shape_file.py`, `isis_to_igc_test.py`); test only
+  * #47 `VicarFile` refuses compressed REAL/DOUB (`vicar_file.cc`)
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 
@@ -1379,3 +1380,58 @@ item 6). Proposed: about 60 fix now, 15 Phase 6, 5 accept, 2 delete, 4 for the m
   Left: `-Wsometimes-uninitialized` in SWIG's generated director code (`camera_wrap.cc`; the branch raises, which
   clang can't see), and `-Wdeprecated-anon-enum-enum-conversion` in the vendored libsdbx (Phase 2 replaces it).
   After the fixes the clang build has only these 4.
+
+### 2026-11-13: rifle checks ("Before Phase 2" item 2), first part
+
+Run on rifle (`/ldata/smyth/geocal-build/build-pixi`, MSP, afids Blitz, gcc 15.2) at `08650bd4a`.
+
+* **C++23 build with MSP** (Phase 0 step 3a): `make -j 20 all` 8m50s, no errors. Warnings: only the
+  `-Wdeprecated-enum-enum-conversion` ones from `thirdparty/libsdbx` (18, all one header). The regenerated
+  `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (a swig 4.4 difference in
+  `__all__ = []` whitespace and the wrapper text); not committed, to decide.
+* **"Blitz thread safe: yes"** in `config.log` (configure, afids Blitz): done.
+* **C++ tests** `make -j 20 check`: 2m23s, 212 of 213 suites. The failure was `golden_archive`:
+  `RsmLowOrderPolynomial` (a least squares fit) differs from the golden archive written on frenchpeas.
+  It is now `fresh_write_machine_dependent` like `RsmRpPlusGrid` and `RsmMultiSection`; reads of the golden
+  file still pass.
+* **Python tests** `pytest -n 20 tests` (installed, editable): 1 failure at first, then 2257 passed,
+  275 skipped, 17 xfailed. The failure, `test_rsm_indirect_cov_msp` (needs MSP, never run before), was a
+  test bug: its `IgcArray` holds an `OrbitDataImageGroundConnection` whose parameters live in the separate
+  `IgcParameter`, so it must be made with `Assume_igc_independent=False` (the default `True` asks each igc
+  for its own, empty, jacobian: "Need to have a nonempty jacobian for Igc").
+* **Triage #47**: see `bug_triage_2026-11.md`.
+* **pynitf/MSP xfails** (§10): `test_snip_create` (pynitf has no `register_des_class`),
+  `test_rsm_ms_rp_with_msp` (MSP "Model needs to be a RasterGM model") and `test_rsm_sample_file_e` (pynitf
+  `TreWarning` for RSMGGA with a nonzero offset, then an `AttributeError`) still xfail on rifle, with the
+  reasons the tests give. They are in pynitf and MSP, not geocal.
+* **`tie_point_collect_picmtch_test.py`**: the 2 tests skip on rifle too (the data directories
+  `/home/smyth/Local/MiplMarsTest/run`, `/home/smyth/Local/MarsRsmProblem` and `/raid26` aren't here).
+
+### 2026-11-13: rifle checks, second part (done on rifle; item 2 of "Before Phase 2" is finished)
+
+* **`--enable-werror` build with MSP** (`/ldata/smyth/geocal-build/build-werror`, `--enable-werror
+  --with-msp`): builds with no error (unused parameters, old-style casts, `explicit` constructors, the
+  private `Printable` constructor all clean, MSP and optional code included). The same 18 libsdbx
+  warnings are `-isystem`-free third party code.
+* **`make installcheck`**: 2247 passed, 1 failed, 284 skipped, 17 xfailed. The failure,
+  `sqlite_shelf_test.py::test_sqlite_deprecated`, compared `warning.filename` with `__file__`, which are
+  different spellings under installcheck's relative test path. It compares resolved paths now. The 12
+  `picmtch5` bintests pass on rifle (the frenchpeas-only `installcheck` issue doesn't happen here).
+* **Programs after the `.db` removal**: `abachd`, the `pair_ortho*` procs and `pomm_generate_model`
+  (with `--run-long`) pass; `airmspi_dem` still skips (3 AirMSPI files in `/raid3/test_data`, not on rifle).
+* **RSM and GLAS/GFM NITF written through `VicarFile`** with the installed `boost_nitf_rsm` and
+  `boost_nitf_glas_gfm`: the C++ `vicar_raster_image` test covers RSM NITF (it runs on rifle); new test
+  `test_vicar_file_glas_gfm_nitf` covers GLAS/GFM NITF. Both pass.
+* **`script/ci_local.sh`, first rifle run** (`--staged`): needs these on rifle, none are repository bugs:
+  run it from a shell outside the pixi env (`env -i ...`); set `AFIDS_CONDA_CHANNEL=/home/smyth/Local/afids-conda-package/afids-conda-channel`
+  (the default, `../afids-conda-package` next to the repository, doesn't exist on rifle, and a cached env made
+  with a wrong channel needs `--fresh-env`); don't run several configurations that need new pixi envs at once
+  on a cold cache (the shared rattler cache raced: "failed to interact with the package cache layer").
+  With that, `generated` passes. The builds then failed because configure's SPICE check found
+  `/opt/afids_support/lib/pkgconfig/spice.pc` (on `PKG_CONFIG_PATH` through `afids_common.m4`) and put
+  `-I/opt/afids_support/include` in front of the env's Boost; its Boost 1.7x headers and the env's
+  Boost 1.8x `boost/process/v2` clash (`error_code::assign`). `--with-spice=<env>` isn't enough, the env's
+  `SpiceUsr.h` is a dangling link to `../cspice/include` (the conda package's layout, `cspice` isn't in the CI
+  env). **Open:** the CI environments need working SPICE headers, or `afids_common.m4` shouldn't add
+  `/opt/afids_support` when `CONDA_PREFIX` is set. The `newest` environment failed on the same channel
+  path. Not fixed here; `default`, `style`, `minimums` and `no-serialization` haven't had a rifle run.

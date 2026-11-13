@@ -475,6 +475,15 @@ BOOST_AUTO_TEST_CASE(compression_and_errors)
       BOOST_CHECK_EQUAL(rb.label<std::string>("COMPRESS"), c.second);
     }
   }
+  // The RTL crashes writing compressed REAL or DOUB, so we refuse them
+  for(std::string type : {"REAL", "DOUB"}) {
+    BOOST_CHECK_THROW(
+        VicarFile("test_out/vicar_comp_real.img", 6, 7, type, VicarFile::BASIC),
+        Exception);
+    BOOST_CHECK_THROW(VicarFile("test_out/vicar_comp_real.img", 6, 7, 1, type,
+                                "BSQ", VicarFile::BASIC2),
+                      Exception);
+  }
   // Bad compression type
   BOOST_CHECK_THROW(VicarFile("test_out/vicar_comp_bad.img", 6, 7, "HALF",
                               static_cast<VicarFile::compression>(7)),

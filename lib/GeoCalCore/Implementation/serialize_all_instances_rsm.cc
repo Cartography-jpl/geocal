@@ -131,6 +131,8 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         BOOST_CHECK_EQUAL(a.number_line_fit(), b.number_line_fit());
         BOOST_CHECK_EQUAL(a.min_line(), b.min_line());
       });
+  // The polynomial is a least squares fit, so differs between machines
+  t.back().fresh_write_machine_dependent = true;
   add_object<RsmRpPlusGrid>(
       t, "RsmRpPlusGrid",
       []() {

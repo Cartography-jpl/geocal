@@ -375,10 +375,13 @@ def test_rsm_indirect_cov_msp(isolated_dir, rsm_lc, igc_rpc):
     # for it. We could probably put this in place for ImageGroundConnection,
     # be we generally want a collection when we need jacobians so we
     # haven't.
+    # The parameters are in IgcParameter, not the igc, so the igc aren't
+    # independent in parameter space (Assume_igc_independent=False).
     igccol = IgcArray(
         [
             igc,
-        ]
+        ],
+        False,
     )
     # Stash a copy of IgcParameter, just for lifetime issues
     igccol.stash_parm = IgcParameter(orb_corr, igc.camera)

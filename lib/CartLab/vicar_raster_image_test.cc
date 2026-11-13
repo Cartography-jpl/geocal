@@ -309,6 +309,42 @@ BOOST_AUTO_TEST_CASE(multi_band)
   BOOST_CHECK_THROW(VicarRasterImage(fname, 0), Exception);
 }
 
+// Compressed VICAR files can only be written in order (triage #47: the RTL
+// gives status -82 otherwise, it isn't a problem with a particular build).
+BOOST_AUTO_TEST_CASE(compressed_write)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  boost::filesystem::create_directories("test_out");
+  const int nl = 250, ns = 100;
+  blitz::Array<int, 2> d(nl, ns);
+  for(int i = 0; i < nl; ++i)
+    for(int j = 0; j < ns; ++j)
+      d(i, j) = (i * ns + j) % 100;
+  for(auto c : {VicarFile::BASIC, VicarFile::BASIC2}) {
+    std::string fname = "test_out/vicar_compressed_" +
+                        std::to_string(static_cast<int>(c)) + ".img";
+    {
+      VicarRasterImage f(fname, "HALF", nl, ns, 1, "BSQ", 100, c);
+      f.write(0, 0, d(blitz::Range(0, 99), blitz::Range::all()));
+      f.write(100, 0, d(blitz::Range(100, 199), blitz::Range::all()));
+      f.write(200, 0, d(blitz::Range(200, 249), blitz::Range::all()));
+    }
+    VicarRasterImage r(fname);
+    BOOST_CHECK_EQUAL(r.vicar_file().label<std::string>("COMPRESS"),
+                      c == VicarFile::BASIC ? "BASIC" : "BASIC2");
+    for(int i = 0; i < nl; i += 17)
+      for(int j = 0; j < ns; j += 13)
+        BOOST_CHECK_EQUAL(r(i, j), d(i, j));
+  }
+  // Out of order fails with RTL status -82
+  VicarRasterImage f("test_out/vicar_compressed_bad.img", "HALF", nl, ns, 1,
+                     "BSQ", 100, VicarFile::BASIC);
+  BOOST_CHECK_THROW(
+      f.write(200, 0, d(blitz::Range(200, 249), blitz::Range::all())),
+      Exception);
+}
+
 BOOST_AUTO_TEST_CASE(failures)
 {
   if(!VicarFile::vicar_available())

@@ -42,11 +42,13 @@ reference pixi environment at `../geocal-build/build-pixi`.
 
 Checked against the tree at `bf16da84`. Counts are `git grep` over `lib/*.h` and `lib/*.cc`.
 
-**Next** (§5 "Before Phase 2"): the triage of Phase T's unfixed bugs is done (2026-11-12). Left before
-Phase 2: the rifle checks (item 2) on rifle, and on frenchpeas backport batch 1 (in progress 2026-11-13; no
-deadline). The manual sanitizer and clang builds are done (2026-11-13). Then Phase 2.
+**Next** (§5 "Before Phase 2"): the triage of Phase T's unfixed bugs is done (2026-11-12); the rifle checks
+(item 2), the manual sanitizer build and the first clang 22 build are done (2026-11-13). Left before Phase 2:
+backport batch 1 on frenchpeas (in progress 2026-11-13; no deadline), and the CI environments' SPICE/Boost
+clash on rifle (below). Then Phase 2.
 
-**On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
+**Rifle checks done 2026-11-13** (results in `modernization_progress_log.md`); the only open item is the CI
+environments' SPICE/Boost clash for `script/ci_local.sh` on rifle (see the log). **On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
 open steps are being done on frenchpeas at the same time; don't start them on rifle. Pull `develop_2_0`;
 the paths are in `CLAUDE.md` (Machine-Specific Notes). Record each check's result in
 `modernization_progress_log.md` (and the triage rows in `bug_triage_2026-11.md`'s progress table), fix
@@ -56,7 +58,8 @@ line), commit as you go, and tell the maintainer what was found. Push only when 
 1. **Phase 1, what is left:** `-Wsign-conversion` is done (2026-11-12, item 3). Smaller, with no date: the
    memory the first stack trace costs in a debug build, and the stacktrace `configure` check in the minimums,
    canary and `--without-std-stacktrace` builds (item 6).
-2. **Rifle checks, with MSP and the JPL data** (frenchpeas has neither). None is recorded as done:
+2. **Rifle checks, with MSP and the JPL data** (frenchpeas has neither). *Done 2026-11-13* (log entries of
+   that date), except `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash). The list was:
    * a full C++23 build and all tests, including the MSP code (Phase 0 step 3a);
    * an `--enable-werror` build: unused parameters and old-style casts in MSP and optional-library code
      (Phase 1 item 3), the `explicit` constructors (item 5), the private `Printable` constructor (item 6);

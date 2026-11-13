@@ -217,7 +217,7 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 44 | Fixed: GLAS/GFM writes `<stem>_glas_gfm.xml`/`.ntf` (the label holds the name, so older files still read) | `7ae64de9` |
 | 45 | Fixed: VICAR reports a DOUB label as REAL, so `label<double>` (which compared against a data type value) always threw; REAL labels now read through `zlget` FORMAT DOUB; label list kept current on write; python writes doubles (SWIG ranks a `float` overload ahead of `double` whatever the declaration order, so the python `float` overload is gone) | `7ae64de9`, `0267aca3`, `0b9063a8` |
 | 46 | Accepted (no change) | — |
-| 47 | Left for rifle (may be the frenchpeas VICAR build) | — |
+| 47 | Checked on rifle (2026-11-13): not the build. -82 is the RTL refusing compressed writes out of order (in order works for BYTE/HALF/FULL, BASIC and BASIC2); compressed REAL/DOUB segfault in the RTL (`compress_writ_rec`), so `VicarFile` now throws for them. Test `vicar_raster_image/compressed_write` | this commit |
 | 49 | Fixed: scalar attributes, fixed length string arrays, non string attribute throws, no group means the root group | `ff2d59be` |
 | 50 | Fixed; `close` is no longer const | `d59dfd8c` |
 | 51 | Fixed: writes check for update access; the `Gdal` destructor reports a failed flush instead of aborting | `864e4e07` |

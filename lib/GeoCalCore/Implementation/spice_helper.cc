@@ -771,7 +771,9 @@ void SpiceToolkitCoordinateInterface::to_inertial
  const CartesianFixed& From, const boost::array<double, 3>& Vel_cf,
  CartesianInertial& To, boost::array<double, 3>& Vel_ci)
 {
-  SpiceHelper::cartesian_inertial_to_cartesian_fixed(Body_id, T);
+  // Need the 6x6 state transformation (the one with velocity), which is
+  // left in SpiceHelper::m2.
+  SpiceHelper::cartesian_fixed_to_cartesian_inertial2(Body_id, T);
   boost::array<double, 6> from, to;
   from[0] = From.position[0];
   from[1] = From.position[1];
@@ -779,7 +781,7 @@ void SpiceToolkitCoordinateInterface::to_inertial
   from[3] = Vel_cf[0];
   from[4] = Vel_cf[1];
   from[5] = Vel_cf[2];
-  mul_t(SpiceHelper::m2, from, to);
+  mul(SpiceHelper::m2, from, to);
   To.position[0] = to[0];
   To.position[1] = to[1];
   To.position[2] = to[2];
@@ -915,7 +917,9 @@ void SpiceToolkitCoordinateInterface::to_fixed
  const CartesianInertial& From, const boost::array<double, 3>& Vel_ci,
  CartesianFixed& To, boost::array<double, 3>& Vel_cf)
 {
-  SpiceHelper::cartesian_inertial_to_cartesian_fixed(Body_id, T);
+  // Need the 6x6 state transformation (the one with velocity), which is
+  // left in SpiceHelper::m2.
+  SpiceHelper::cartesian_inertial_to_cartesian_fixed2(Body_id, T);
   boost::array<double, 6> from, to;
   from[0] = From.position[0];
   from[1] = From.position[1];

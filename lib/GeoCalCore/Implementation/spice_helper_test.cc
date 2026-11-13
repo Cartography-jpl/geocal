@@ -73,4 +73,37 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(SpiceHelper::kernel_loaded("fk/planets/eci_tod.tf"));
 }
 
+BOOST_AUTO_TEST_CASE(toolkit_coordinate_interface_velocity)
+{
+  // to_inertial/to_fixed with velocity used a stale (or zero) 6x6 state
+  // matrix (backport of the develop_2_0 fix).
+  if(!SpiceHelper::spice_available()) {
+    BOOST_WARN_MESSAGE(false, "Not configured to use SPICE library, so skipping Spice tests.");
+    return;
+  }
+  const double earth_rotation_rate = 7.292115e-5; // rad/s
+  SpiceToolkitCoordinateInterface tk;
+  Time t = SpiceHelper::parse_time("2003-01-01T10:30:00Z");
+  Ecr pos(6378137.0 + 700000, 0, 0);
+  // Point at rest in the Earth fixed frame moves at omega * r_xy in inertial
+  boost::array<double, 3> vcf = {{0, 0, 0}}, vci, vcf2;
+  Eci ci;
+  tk.to_inertial(399, t, pos, vcf, ci, vci);
+  BOOST_CHECK_CLOSE(norm(vci), earth_rotation_rate * (6378137.0 + 700000),
+                    0.1);
+  BOOST_CHECK_CLOSE(norm(ci.position), 6378137.0 + 700000, 1e-8);
+  // Same position as without velocity version
+  Eci ci2;
+  tk.to_inertial(399, t, pos, ci2);
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK_SMALL(ci.position[i] - ci2.position[i], 1e-6);
+  // And back again
+  Ecr pos2;
+  tk.to_fixed(399, t, ci, vci, pos2, vcf2);
+  for(int i = 0; i < 3; ++i) {
+    BOOST_CHECK_SMALL(pos2.position[i] - pos.position[i], 1e-5);
+    BOOST_CHECK_SMALL(vcf2[i], 1e-8);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

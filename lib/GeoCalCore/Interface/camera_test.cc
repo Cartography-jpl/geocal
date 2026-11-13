@@ -107,4 +107,26 @@ BOOST_AUTO_TEST_CASE(serialization2)
   BOOST_CHECK_CLOSE(f2.sample, f1.sample, 1e-4);
 }
 
+namespace {
+class IdentityCount : public virtual WithParameter {
+public:
+  IdentityCount() : count(0) {}
+  virtual ~IdentityCount() {}
+  virtual void add_identity_gradient() { ++count; }
+  virtual void print(std::ostream& Os) const { Os << "IdentityCount"; }
+  int count;
+};
+}
+
+BOOST_AUTO_TEST_CASE(add_identity_gradient_virtual)
+{
+  // add_identity_gradient wasn't virtual, so a derived class's version
+  // (e.g. IgcArray's) was skipped when called through the base class
+  // (backport of the develop_2_0 fix).
+  IdentityCount ic;
+  WithParameter& wp = ic;
+  wp.add_identity_gradient();
+  BOOST_CHECK_EQUAL(ic.count, 1);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

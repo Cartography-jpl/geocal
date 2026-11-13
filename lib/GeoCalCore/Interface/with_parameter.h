@@ -88,7 +88,7 @@ public:
   virtual ArrayAd<double, 1> parameter_with_derivative_subset() const;
   virtual void parameter_with_derivative_subset(const ArrayAd<double, 1>& P);
   virtual std::vector<std::string> parameter_name_subset() const;
-  void add_identity_gradient();
+  virtual void add_identity_gradient();
 private:
   friend class boost::serialization::access;
   template<class Archive>

@@ -6,6 +6,75 @@
 
 using namespace GeoCal;
 
+// Axis index (0 = x, 1 = y, 2 = z) of an Euler order character.
+
+static int euler_axis(char C)
+{
+  switch(C) {
+  case 'X':
+  case 'x':
+  case '1':
+    return 0;
+  case 'Y':
+  case 'y':
+  case '2':
+    return 1;
+  case 'Z':
+  case 'z':
+  case '3':
+    return 2;
+  default:
+    Exception e;
+    e << "Invalid euler order character: " << C;
+    throw e;
+  }
+}
+
+// Inverse of quat_rot(Order, E1, E2, E3) for an Order of three different
+// axes (e.g. "ZYX", "XYZ", "312").
+//
+// quat_to_euler does this for "ZYX". For another order we relabel the
+// axes so the order becomes ZYX, which maps the rotation about axis a to
+// one about the relabeled axis. If the relabeling is a reflection (an odd
+// permutation of x, y, z) the vector part of the quaternion changes sign,
+// so the angles do too.
+
+static void quat_to_euler_order(const boost::math::quaternion<double>& Q,
+                         const std::string& Order, double& E1, double& E2,
+                         double& E3)
+{
+  if(Order.size() != 3)
+    throw Exception("Euler order needs to be 3 characters long");
+  int ax[3] = {euler_axis(Order[0]), euler_axis(Order[1]),
+               euler_axis(Order[2])};
+  if(ax[0] == ax[1] || ax[1] == ax[2] || ax[0] == ax[2]) {
+    Exception e;
+    e << "Euler order needs three different axes, got " << Order;
+    throw e;
+  }
+  // perm[a] is where axis a goes: Order[0] -> z, Order[1] -> y,
+  // Order[2] -> x.
+  int perm[3];
+  perm[ax[0]] = 2;
+  perm[ax[1]] = 1;
+  perm[ax[2]] = 0;
+  int inversions = 0;
+  for(int i = 0; i < 3; ++i)
+    for(int j = i + 1; j < 3; ++j)
+      if(perm[i] > perm[j])
+        ++inversions;
+  double sign = (inversions % 2 == 0 ? 1.0 : -1.0);
+  double v[3] = {Q.R_component_2(), Q.R_component_3(), Q.R_component_4()};
+  double vp[3];
+  for(int a = 0; a < 3; ++a)
+    vp[perm[a]] = sign * v[a];
+  boost::math::quaternion<double> qp(Q.R_component_1(), vp[0], vp[1], vp[2]);
+  quat_to_euler(qp, E1, E2, E3);
+  E1 *= sign;
+  E2 *= sign;
+  E3 *= sign;
+}
+
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void YprOrbitData::serialize(Archive & ar, const unsigned int version)
@@ -90,23 +159,23 @@ YprOrbitData::YprOrbitData(const QuaternionOrbitData& Od,
   // => sc_to_orbital = conj(orbital_to_ci) * sc_to_ci
   boost::math::quaternion<double> sc_to_orbital = conj(orbital_to_ci) * sc_to_ci;
 
-  // Convert quaternion to Euler angles
+  // Convert quaternion to Euler angles, so that
+  // quat_rot(Euler_order, e1, e2, e3) = sc_to_orbital
   double e1, e2, e3;
-  quat_to_euler(sc_to_orbital, e1, e2, e3);
+  quat_to_euler_order(sc_to_orbital, Euler_order, e1, e2, e3);
 
   // Map euler angles to yaw/pitch/roll based on order
   // For "ZYX": e1=yaw(Z), e2=pitch(Y), e3=roll(X)
   // For "XYZ": e1=roll(X), e2=pitch(Y), e3=yaw(Z)
   for(int i = 0; i < 3; ++i) {
     double angle_deg = (i == 0 ? e1 : (i == 1 ? e2 : e3)) * Constant::rad_to_deg;
-    char axis = Euler_order[i];
-    if(axis == 'Z' || axis == 'z' || axis == '3') {
+    int axis = euler_axis(Euler_order[i]);
+    if(axis == 2)
       yaw_ = angle_deg;
-    } else if(axis == 'Y' || axis == 'y' || axis == '2') {
+    else if(axis == 1)
       pitch_ = angle_deg;
-    } else if(axis == 'X' || axis == 'x' || axis == '1') {
+    else
       roll_ = angle_deg;
-    }
   }
 
   // Initialize parent with same state as Od

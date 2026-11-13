@@ -271,4 +271,30 @@ BOOST_AUTO_TEST_CASE(print)
   BOOST_CHECK(output.find("deg") != std::string::npos);
 }
 
+// YprOrbitData(QuaternionOrbitData, Euler_order) used to always decompose
+// the attitude as ZYX and only relabel the angles by Euler_order, so the
+// angles were wrong for any other order. Check all six orders (even and odd
+// permutations of the axes), and the digit forms.
+BOOST_AUTO_TEST_CASE(round_trip_all_orders)
+{
+  const char* orders[] = {"ZYX", "321", "XYZ", "ZXY", "YZX", "XZY", "YXZ",
+                          "123", "312"};
+  for(const char* order : orders) {
+    YprOrbitData ypr(t, pos_ci, vel_ci, yaw, pitch, roll, order);
+    QuaternionOrbitData qod(t, pos_ci, vel_ci, ypr.sc_to_ci());
+    YprOrbitData ypr2(qod, order);
+    BOOST_CHECK_MESSAGE(fabs(ypr2.yaw() - yaw) < 1e-6 &&
+                        fabs(ypr2.pitch() - pitch) < 1e-6 &&
+                        fabs(ypr2.roll() - roll) < 1e-6,
+                        "Order " << order << " gave yaw " << ypr2.yaw()
+                        << " pitch " << ypr2.pitch() << " roll "
+                        << ypr2.roll());
+  }
+  YprOrbitData ypr_temp(t, pos_ci, vel_ci, yaw, pitch, roll);
+  QuaternionOrbitData qod(t, pos_ci, vel_ci, ypr_temp.sc_to_ci());
+  BOOST_CHECK_THROW(YprOrbitData(qod, "ABC"), Exception);
+  BOOST_CHECK_THROW(YprOrbitData(qod, "ZY"), Exception);
+  BOOST_CHECK_THROW(YprOrbitData(qod, "ZYZ"), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

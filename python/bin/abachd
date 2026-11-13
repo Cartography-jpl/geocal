@@ -233,7 +233,7 @@ def import_image_ms(fname, name, subset = None):
         for i in range(1, nband + 1):
             cmd.append("%s_b%d.hlf" % (name, i))
         subprocess.check_call(cmd)
-    shelve_image("%s_b1:%d.hlf" % (name, i), name, multi_band = True)
+    shelve_image("%s_b1:%d.hlf" % (name, nband), name, multi_band = True)
 
 def dem_generate():
     with timing("DEM generation"):

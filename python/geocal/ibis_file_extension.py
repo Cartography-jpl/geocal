@@ -22,7 +22,7 @@ def _column(self, cindex):
     elif t == IbisFile.VICAR_ASCII:
         return self.column_string(cindex)
     else:
-        raise "Unrecognized type %d" % t
+        raise RuntimeError("Unrecognized type %d" % t)
 
 
 if have_ibis_file:

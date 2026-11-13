@@ -43,3 +43,18 @@ def test_ibis_create(isolated_dir):
     IbisFile.create("ibis.img", d)
     f = IbisFile("ibis.img")
     npt.assert_almost_equal(np.array(f[:, :]), d)
+
+
+@require_vicar
+def test_column_unrecognized_type():
+    """An unrecognized column type raises RuntimeError. It used to try to
+    raise a string, which itself failed with a TypeError."""
+    import pytest
+    from geocal.ibis_file_extension import _column
+
+    class FakeIbis:
+        def column_data_type(self, cindex):
+            return 9999
+
+    with pytest.raises(RuntimeError, match="Unrecognized type 9999"):
+        _column(FakeIbis(), 0)

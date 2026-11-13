@@ -1260,6 +1260,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   * #44, #45 `VicarFile` GLAS/GFM name, double labels, label list (`vicar_file.{h,cc,i}`)
   * #49 `HdfFile` attributes (`hdf_file.{h,cc}`)
   * #50 `GdalMultiBand::close` (`gdal_multi_band.{h,cc,i}`)
+  * #51, #52 `GdalRasterImage` read only writes, `Gdal` destructor, `MapInfo::latitude_range_correct`
 * This list is not complete: batch 1 starts by completing it from `git log` and `RELEASE_NOTES_2.0.md`,
   with port / port in part / not applicable for each.
 

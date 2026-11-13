@@ -234,6 +234,37 @@ public:
   }
 
   //-----------------------------------------------------------------------
+  /// Writing checks that the file is open for update. (Otherwise the
+  /// write would only fail later, when the tile is flushed, possibly
+  /// in the destructor.)
+  //-----------------------------------------------------------------------
+
+  void unchecked_write(int Line, int Sample, int Val) override
+  {
+    check_update();
+    RasterImageTiledFile::unchecked_write(Line, Sample, Val);
+  }
+  void unchecked_write(int Line, int Sample, double Val) override
+  {
+    check_update();
+    RasterImageTiledFile::unchecked_write(Line, Sample, Val);
+  }
+  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                 const int* V) override
+  {
+    check_update();
+    RasterImageTiledFile::write_ptr(Lstart, Sstart, Number_line, Number_sample,
+                                    V);
+  }
+  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                 const double* V) override
+  {
+    check_update();
+    RasterImageTiledFile::write_ptr(Lstart, Sstart, Number_line, Number_sample,
+                                    V);
+  }
+
+  //-----------------------------------------------------------------------
   /// Underlying data.
   //-----------------------------------------------------------------------
 
@@ -385,6 +416,13 @@ protected:
 private:
   boost::shared_ptr<GdalBase> gdal_data_base_;
   ///< Underlying data.
+  void check_update() const
+  {
+    if(is_closed())
+      throw Exception("File is already closed");
+    if(!update())
+      throw Exception("GDAL file is opened read only, can't write to it");
+  }
 
   //-----------------------------------------------------------------------
   /// Type dispatched initializization

@@ -289,6 +289,20 @@ BOOST_AUTO_TEST_CASE(change_geodetic360)
   MapInfo mr(rconv, 0.1, 0.2, 0.2, 0.1, 10, 10);
   BOOST_CHECK_THROW(mr.change_to_geodetic360(), Exception);
   BOOST_CHECK_THROW(mr.change_to_geodetic(), Exception);
+  // A Geodetic map that crosses the dateline (as read from a file written
+  // with a Geodetic360 map) becomes Geodetic360, so points east of the
+  // dateline are in the map
+  MapInfo mc(conv, 170, 20, 190, 10, 20, 10);
+  BOOST_CHECK(mc.is_geodetic_360());
+  BOOST_CHECK_CLOSE(mc.ulc_x(), 170, 1e-8);
+  double x, y;
+  mc.coordinate(Geodetic(15, -175), x, y);
+  BOOST_CHECK_CLOSE(x, 14.5, 1e-8);
+  BOOST_CHECK_CLOSE(y, 4.5, 1e-8);
+  // One that starts past 180 is shifted, and stays Geodetic
+  MapInfo ms(conv, 190, 20, 200, 10, 10, 10);
+  BOOST_CHECK(!ms.is_geodetic_360());
+  BOOST_CHECK_CLOSE(ms.ulc_x(), -170, 1e-8);
 }
 
 BOOST_AUTO_TEST_CASE(subset_and_scale)

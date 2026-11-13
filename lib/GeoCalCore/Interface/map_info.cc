@@ -400,10 +400,26 @@ MapInfo MapInfo::scale(double Number_x_per_pixel,
 /// We can read data sets that use longitude out of our convention of
 /// -180.0 to 180.0. This is not an error, it is just different than
 /// our convention. But in this case, we need to change to our convention.
+///
+/// A map that starts at or past 180 is shifted by 360. A map that
+/// crosses 180 (e.g., a Geodetic360 map written to a file, which reads
+/// back as Geodetic) is changed to a Geodetic360Converter, the same
+/// as change_to_geodetic360. Without this, points east of the dateline
+/// (longitude -175) would be far outside the map.
 //-----------------------------------------------------------------------
 
 void MapInfo::latitude_range_correct()
 {
-  if(dynamic_cast<const GeodeticConverter*>(conv_.get()) && param(0) >= 180)
+  if(!dynamic_cast<const GeodeticConverter*>(conv_.get()))
+    return;
+  if(param(0) >= 180) {
     param(0) -= 360;
+    return;
+  }
+  double xmax = param(0);
+  for(double i : {0, number_x_pixel_})
+    for(double j : {0, number_y_pixel_})
+      xmax = std::max(xmax, param(0) + i * param(1) + j * param(2));
+  if(xmax > 180)
+    conv_ = boost::make_shared<Geodetic360Converter>();
 }

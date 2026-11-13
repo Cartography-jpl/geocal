@@ -763,3 +763,12 @@ replaced it long ago.
   - `GdalMultiBand::close` releases the GDAL dataset, so the file is really
     closed (it kept a reference). It is no longer const; `set_rpc` and
     `set_map_info` after `close` throw (triage #50).
+  - Writing to a `GdalRasterImage` opened read only (or closed) throws at
+    the write; it used to fail in the destructor's flush, which aborts the
+    program. A `Gdal` destructor that can't flush reports the error instead
+    of aborting. A geodetic `MapInfo` that crosses 180 degrees (for example
+    a `Geodetic360` map written to a file and read back) becomes
+    `Geodetic360`, so points east of the dateline are in the map; before, it
+    read back as `Geodetic` with x past 180 and those points were far
+    outside it. (`Geodetic360.longitude` returning -180 to 180 is
+    documented, not a bug: `longitude360` gives 0 to 360.) (triage #51, #52)

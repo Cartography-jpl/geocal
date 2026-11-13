@@ -5,6 +5,7 @@
 #include "geocal_rpc.h"
 #include <gdal_priv.h>
 #include <ogr_spatialref.h>
+#include <iostream>
 #include <boost/shared_ptr.hpp>
 #include <boost/scoped_ptr.hpp>
 
@@ -388,7 +389,16 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  ~Gdal() override { flush(); }
+  ~Gdal() override
+  {
+    // A destructor can't throw (that aborts), so report a failed flush.
+    try {
+      flush();
+    } catch(const std::exception& e) {
+      std::cerr << "Error flushing GDAL file in destructor: " << e.what()
+                << "\n";
+    }
+  }
 
   //-----------------------------------------------------------------------
   /// Flush data to disk

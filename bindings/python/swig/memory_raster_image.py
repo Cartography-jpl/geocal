@@ -169,7 +169,7 @@ class MemoryRasterImage(geocal_swig.raster_image_variable.RasterImageVariable):
         __init__(MemoryRasterImage self, MapInfo Mi) -> MemoryRasterImage
 
         GeoCal::MemoryRasterImage::MemoryRasterImage
-        Construct a MemoryRasterImage of the given size.  
+        Construct a MemoryRasterImage of the given size, filled with 0.  
 
         """
         _memory_raster_image.MemoryRasterImage_swiginit(self, _memory_raster_image.new_MemoryRasterImage(*args))

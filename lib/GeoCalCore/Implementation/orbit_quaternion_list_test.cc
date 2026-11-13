@@ -2,6 +2,7 @@
 #include "orbit_quaternion_list.h"
 #include "aircraft_orbit_data.h"
 #include "time_table.h"
+#include "geodetic.h"
 
 using namespace GeoCal;
 using namespace blitz;
@@ -238,6 +239,26 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(orbr->max_time().pgs(), 102.0, 1e-6);
   BOOST_CHECK(distance(*orbr->orbit_data(Time::time_pgs(100.0))->position_cf(),
 		       od1->position_geodetic()) < 10);
+}
+
+// The position_cf override must agree with orbit_data(T)->position_cf(). It
+// used to use the velocity at the first point of the interval for both end
+// points of the interpolation.
+BOOST_AUTO_TEST_CASE(position_cf_consistent_with_orbit_data)
+{
+  Time t1 = Time::time_pgs(100.0);
+  Time t2 = Time::time_pgs(102.0);
+  std::vector<boost::shared_ptr<QuaternionOrbitData> > v;
+  v.push_back(boost::make_shared<AircraftOrbitData>
+              (t1, Geodetic(10, 20, 200), t1 + 1.0, Geodetic(10.001, 20, 200),
+               10, 20, 30));
+  v.push_back(boost::make_shared<AircraftOrbitData>
+              (t2, Geodetic(12, 22, 400), t2 + 1.0, Geodetic(12, 22.01, 400),
+               10, 20, 30));
+  OrbitQuaternionList o(v);
+  Time tm = Time::time_pgs(101.0);
+  BOOST_CHECK_SMALL(distance(*o.position_cf(tm),
+                             *o.orbit_data(tm)->position_cf()), 1e-3);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

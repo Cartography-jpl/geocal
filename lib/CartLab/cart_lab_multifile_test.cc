@@ -288,7 +288,8 @@ BOOST_AUTO_TEST_CASE(load_missing_directory)
   m->file_add(0, 0, 9, 11, "fake_file.img");
   std::string s = serialize_write_string(m);
   try {
-    serialize_read_string<VicarCartLabMultifileSetup>(s);
+    auto r = serialize_read_string<VicarCartLabMultifileSetup>(s);
+    BOOST_CHECK(!r);
     BOOST_FAIL("Should have thrown");
   } catch(const Exception& e) {
     BOOST_CHECK(std::string(e.what()).contains("fake_dir"));

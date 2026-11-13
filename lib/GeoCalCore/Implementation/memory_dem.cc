@@ -1,5 +1,6 @@
 #include "memory_dem.h"
 #include "geocal_serialize_support.h"
+#include <algorithm>
 #include <vector>
 
 using namespace GeoCal;
@@ -26,10 +27,11 @@ void MemoryDem::load(Archive& ar, [[maybe_unused]] const unsigned int version)
   int nrow, ncol;
   std::vector<double> v;
   ar& GEOCAL_NVP(nrow) & GEOCAL_NVP(ncol) & GEOCAL_NVP2("elevation_data", v);
-  if(v.size() != static_cast<std::size_t>(nrow) * static_cast<std::size_t>(ncol))
+  if(v.size() !=
+     static_cast<std::size_t>(nrow) * static_cast<std::size_t>(ncol))
     throw Exception("MemoryDem elevation_data is the wrong size");
   elevation_data.resize(boost::extents[nrow][ncol]);
-  std::copy(v.begin(), v.end(), elevation_data.data());
+  std::ranges::copy(v, elevation_data.data());
 }
 
 GEOCAL_SPLIT_IMPLEMENT(MemoryDem);

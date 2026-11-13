@@ -210,4 +210,59 @@ BOOST_AUTO_TEST_CASE(jac_test)
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_calc2, jac_fd2, 100);
 }
 
+BOOST_AUTO_TEST_CASE(extended_outside_time_table)
+{
+  // image_coordinate_extended was one line off outside the time table: it
+  // extrapolated from the padded min_time/max_time rather than the first
+  // and last line (backport of the develop_2_0 fix).
+  Time t0 = Time::parse_time("2003-01-01T11:00:00Z");
+  double dt = 40.8e-3;
+  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+  boost::shared_ptr<Camera> cam(new SimpleCamera);
+  // Time table covers only the middle half of the time range Ipi searches.
+  boost::shared_ptr<TimeTable> tt(
+      new ConstantSpacingTimeTable(t0 + 500 * dt, t0 + 1500 * dt, dt));
+  Ipi ipi(orb, cam, 0, t0, t0 + 2000 * dt, tt);
+  auto ground_point = [&](const Time& T, const FrameCoordinate& Fc) {
+    CartesianInertialLookVector lv =
+        orb->ci_look_vector(T, cam->sc_look_vector(Fc, 0));
+    return orb->position_ci(T)
+        ->reference_surface_intersect_approximate(lv)
+        ->convert_to_cf(T);
+  };
+  FrameCoordinate fc(0, 30);
+  // Seen 200 lines before the first line of the time table
+  boost::shared_ptr<CartesianFixed> pt = ground_point(t0 + 300 * dt, fc);
+  ImageCoordinate ic;
+  bool success;
+  ipi.image_coordinate(*pt, ic, success);
+  BOOST_CHECK(!success);
+  ipi.image_coordinate_extended(*pt, ic, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(ic.line - (-200.0), 0.1);
+  BOOST_CHECK_SMALL(ic.sample - 30.0, 0.1);
+  // Seen 200 lines after the end of the time table, which has 1000 lines
+  pt = ground_point(t0 + 1700 * dt, fc);
+  ipi.image_coordinate(*pt, ic, success);
+  BOOST_CHECK(!success);
+  ipi.image_coordinate_extended(*pt, ic, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(ic.line - 1200.0, 0.1);
+  BOOST_CHECK_SMALL(ic.sample - 30.0, 0.1);
+  // The derivative version agrees
+  ImageCoordinateWithDerivative icd;
+  ipi.image_coordinate_with_derivative_extended(*pt, icd, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(icd.line.value() - 1200.0, 0.1);
+  // Inside the time table, extended is the same as the normal call
+  pt = ground_point(t0 + 1000 * dt, fc);
+  ImageCoordinate ic2;
+  ipi.image_coordinate(*pt, ic, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK_SMALL(ic.line - 500.0, 0.1);
+  ipi.image_coordinate_extended(*pt, ic2, success);
+  BOOST_CHECK(success);
+  BOOST_CHECK(ic == ic2);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

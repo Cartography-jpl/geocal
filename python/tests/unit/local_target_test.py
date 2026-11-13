@@ -204,3 +204,17 @@ def test_output_temp_dir_local_target_error(isolated_dir):
 #    igc = read_shelve(ft.filename())
 #    ft.prepare()
 #    igc = read_shelve(ft.local_filename())
+
+
+@require_rsync
+def test_output_local_target_remove_error(isolated_dir):
+    """OutLocalTarget.remove left the local .error file behind (backport
+    of the develop_2_0 fix)."""
+    fname = os.path.abspath("./test_output/temp.txt")
+    ft = OutLocalTarget(fname, "./local_directory")
+    with open(ft.local_filename(), "w") as fh:
+        print("hi there", file=fh)
+    ft.finish_error()
+    assert os.path.exists("./local_directory" + fname + ".error")
+    ft.remove()
+    assert not os.path.exists("./local_directory" + fname + ".error")

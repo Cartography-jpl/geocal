@@ -109,6 +109,7 @@ class OutLocalTarget(Target):
         self.silent_remove(self.fname + ".error")
         self.silent_remove(self.local_filename())
         self.silent_remove(self.lfname)
+        self.silent_remove(self.lfname + ".error")
 
     def finish(self):
         """Do any work with the Target needed when we are finished generating

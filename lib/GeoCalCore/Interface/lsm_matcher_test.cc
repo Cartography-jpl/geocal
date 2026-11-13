@@ -84,5 +84,12 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_CLOSE(line_sigma, mr->precision_goal(), 1e-4);
   BOOST_CHECK_CLOSE(sample_sigma, mr->precision_goal(), 1e-4);
 }
+// Negative sizes are range errors (they used to give bad_alloc first)
+BOOST_AUTO_TEST_CASE(negative_size)
+{
+  BOOST_CHECK_THROW(LsmMatcher(-21, 21), Exception);
+  BOOST_CHECK_THROW(LsmMatcher(21, -21), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

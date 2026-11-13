@@ -94,9 +94,7 @@ LsmMatcher::LsmMatcher(int Number_line, int Number_sample, int
   rad_uncertainty_factor_(Rad_uncertainty_factor),
   precision_min_geo_goal_(Precision_min_geo_goal), 
   precision_min_rad_goal_(Precision_min_rad_goal),
-  target_res(Number_line, Number_sample),
-  grad_x(Number_line, Number_sample),
-  grad_y(Number_line, Number_sample), v(8)
+  v(8)
 {
   range_min_check(Number_line, 0);
   range_min_check(Number_sample, 0);
@@ -110,6 +108,11 @@ LsmMatcher::LsmMatcher(int Number_line, int Number_sample, int
   if(Number_line % 2 != 1 ||
      Number_sample % 2 != 1)
     throw Exception("Target and template window size needs to be and odd number of pixels");
+  // Allocate after the checks (a negative size used to throw bad_alloc
+  // before the range check)
+  target_res.resize(Number_line, Number_sample);
+  grad_x.resize(Number_line, Number_sample);
+  grad_y.resize(Number_line, Number_sample);
 
 // Line_offset and sample_offset give index into template with center
 // set at 0, 0.

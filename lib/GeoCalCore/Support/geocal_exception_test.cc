@@ -59,4 +59,32 @@ BOOST_AUTO_TEST_CASE(copy_and_append)
   BOOST_CHECK_EQUAL(std::string(e2.what()), "message more 3.5!");
 }
 
+BOOST_AUTO_TEST_CASE(short_message)
+{
+  // The message stream used to be seeded with "blah" and written over,
+  // so messages shorter than 4 characters kept the tail ("Alah").
+  BOOST_CHECK_EQUAL(std::string(Exception("A").what()), "A");
+  Exception e("A");
+  e << "b";
+  BOOST_CHECK_EQUAL(std::string(e.what()), "Ab");
+  Exception e2(e);
+  e2 << "c";
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "Abc");
+}
+
+namespace {
+class ShortPrint : public Printable<ShortPrint> {
+public:
+  void print(std::ostream& Os) const { Os << "A"; }
+};
+}
+
+BOOST_AUTO_TEST_CASE(short_print_to_string)
+{
+  // print_to_string used to seed its stream with "blah" and write over
+  // it, so output shorter than 4 characters kept the tail ("Alah").
+  ShortPrint t;
+  BOOST_CHECK_EQUAL(t.print_to_string(), "A");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

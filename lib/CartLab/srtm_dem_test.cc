@@ -106,6 +106,36 @@ BOOST_AUTO_TEST_CASE(serialization)
 		    888.656, 1e-4);
 }
 
+// Reading an archive doesn't need ELEV_ROOT. It used to create a default
+// SrtmDem() first, which reads the directory from ELEV_ROOT (and fails
+// without it). Uses the synthetic tiles in unit_test_data/srtm_synthetic
+// (from develop_2_0, see make_tiles.py there).
+BOOST_AUTO_TEST_CASE(serialization_without_elev_root)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  boost::shared_ptr<SrtmDem> d
+    (new SrtmDem(test_data_dir() + "srtm_synthetic", true, datum));
+  Geodetic g(34.5, -118.99985);
+  double h = d->height_reference_surface(g);
+  std::string s = serialize_write_string(d);
+  const char* er = getenv("ELEV_ROOT");
+  std::string er_save = (er ? er : "");
+  unsetenv("ELEV_ROOT");
+  boost::shared_ptr<SrtmDem> dr;
+  try {
+    dr = serialize_read_string<SrtmDem>(s);
+  } catch(...) {
+    if(er)
+      setenv("ELEV_ROOT", er_save.c_str(), 1);
+    throw;
+  }
+  if(er)
+    setenv("ELEV_ROOT", er_save.c_str(), 1);
+  BOOST_CHECK_CLOSE(dr->height_reference_surface(g), h, 1e-8);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 

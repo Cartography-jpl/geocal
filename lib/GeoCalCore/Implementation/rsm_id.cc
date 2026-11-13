@@ -51,14 +51,14 @@ GEOCAL_IMPLEMENT(RsmIdTiming);
 GEOCAL_IMPLEMENT(RsmId);
 #endif
 
-static boost::format f("%|1$-80s|%|2$-40s|%|3$-40|%|4$-40|%|5$-40|");
-static boost::format tac("%|1$4s|%|2$2s|%|3$2s|%|4$2s|%|5$2s|%|6$9s|");
-static boost::format rsm_sz("%|1$08d|%|2$08d|%|3$08d|%|4$08d|%|5$08d|%|6$08d|");
-static boost::format num_missing("%|1$21s|");
-static boost::format num("%|1$+21.14E|");
-static boost::format numint("%|1$08d|");
-static boost::format timingf("%|1$08d|%|2$08d|%|3$+21.14E|%|4$+21.14E|");
-static boost::format timingf_missing("%|1$-58s|");
+static thread_local boost::format f("%|1$-80s|%|2$-40s|%|3$-40|%|4$-40|%|5$-40|");
+static thread_local boost::format tac("%|1$4s|%|2$2s|%|3$2s|%|4$2s|%|5$2s|%|6$9s|");
+static thread_local boost::format rsm_sz("%|1$08d|%|2$08d|%|3$08d|%|4$08d|%|5$08d|%|6$08d|");
+static thread_local boost::format num_missing("%|1$21s|");
+static thread_local boost::format num("%|1$+21.14E|");
+static thread_local boost::format numint("%|1$08d|");
+static thread_local boost::format timingf("%|1$08d|%|2$08d|%|3$+21.14E|%|4$+21.14E|");
+static thread_local boost::format timingf_missing("%|1$-58s|");
 
 
 //-----------------------------------------------------------------------

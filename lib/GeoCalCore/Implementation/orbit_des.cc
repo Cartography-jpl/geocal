@@ -396,12 +396,12 @@ boost::math::quaternion<AutoDerivative<double> > AttCsattb::att_q
   return resq;
 }
 
-static boost::format frontpart("%|1$01d|%|2$01d|");
-static boost::format largangeorder("%|1$01d|");
-static boost::format nextpart("%|1$01d|%|2$01d|%|3$013.9f|%|4$8s|%|5$16s|%|6$05d|");
-static boost::format numformat("%|1$+012.2f|");
-static boost::format attnumformat("%|1$+18.15f|");
-static boost::format resformat("%|1$09d|");
+static thread_local boost::format frontpart("%|1$01d|%|2$01d|");
+static thread_local boost::format largangeorder("%|1$01d|");
+static thread_local boost::format nextpart("%|1$01d|%|2$01d|%|3$013.9f|%|4$8s|%|5$16s|%|6$05d|");
+static thread_local boost::format numformat("%|1$+012.2f|");
+static thread_local boost::format attnumformat("%|1$+18.15f|");
+static thread_local boost::format resformat("%|1$09d|");
 
 //-----------------------------------------------------------------------
 /// Return min_time split into the component pieces the DES requires.

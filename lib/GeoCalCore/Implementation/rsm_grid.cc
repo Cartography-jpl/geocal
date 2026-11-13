@@ -728,10 +728,10 @@ void RsmGrid::print(std::ostream& Os) const
      << ")\n";
 }
 
-static boost::format secformat("%|1$03d|%|2$03d|%|3$21s|%|4$21s|%|5$1s|");
-static boost::format gplaneformat("%|1$03d|%|2$+21.14E|%|3$+21.14E|%|4$+21.14E|%|5$+21.14E|%|6$+21.14E|%|7$+21.14E|%|8$+09d|%|9$+09d|%|10$02d|%|11$02d|%|12$1d|%|13$1d|");
-static boost::format igoffformat("%|1$+04d|%|2$+04d|");
-static boost::format szformat("%|1$03d|%|2$03d|");
+static thread_local boost::format secformat("%|1$03d|%|2$03d|%|3$21s|%|4$21s|%|5$1s|");
+static thread_local boost::format gplaneformat("%|1$03d|%|2$+21.14E|%|3$+21.14E|%|4$+21.14E|%|5$+21.14E|%|6$+21.14E|%|7$+21.14E|%|8$+09d|%|9$+09d|%|10$02d|%|11$02d|%|12$1d|%|13$1d|");
+static thread_local boost::format igoffformat("%|1$+04d|%|2$+04d|");
+static thread_local boost::format szformat("%|1$03d|%|2$03d|");
 
 //-----------------------------------------------------------------------
 /// Write to TRE string.

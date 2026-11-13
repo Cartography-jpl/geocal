@@ -536,9 +536,9 @@ void RsmRationalPolynomial::print(std::ostream& Os) const
      << "  Nsecond pass fit: " << nsecond_pass_fit_ << "\n";
 }
 
-static boost::format secformat("%|1$03d|%|2$03d|");
-static boost::format scaleformat("%|1$+21.14E|%|2$+21.14E|%|3$+21.14E|%|4$+21.14E|%|5$+21.14E|");
-static boost::format numformat("%|1$+21.14E|");
+static thread_local boost::format secformat("%|1$03d|%|2$03d|");
+static thread_local boost::format scaleformat("%|1$+21.14E|%|2$+21.14E|%|3$+21.14E|%|4$+21.14E|%|5$+21.14E|");
+static thread_local boost::format numformat("%|1$+21.14E|");
 
 //-----------------------------------------------------------------------
 /// Write to TRE string.

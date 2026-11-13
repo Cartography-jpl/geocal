@@ -208,7 +208,7 @@ void RsmLowOrderPolynomial::fit
   fit_data(line, sample, x, y, z);
 }
 
-static boost::format coeffformat("%|1$+21.14E|");
+static thread_local boost::format coeffformat("%|1$+21.14E|");
 
 //-----------------------------------------------------------------------
 /// Write out the polynomial data as a TRE string. Note that you don't

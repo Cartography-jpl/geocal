@@ -20,10 +20,10 @@ void RsmIndirectCovariance::serialize(Archive & ar, const unsigned int version)
 GEOCAL_IMPLEMENT(RsmIndirectCovariance);
 #endif
 
-static boost::format f("%|1$-80s|%|2$-40s|%|3$-40s|");
-static boost::format numint("%|1$02d|");
-static boost::format numint_missing("%|1$2s|");
-static boost::format num("%|1$+21.14E|");
+static thread_local boost::format f("%|1$-80s|%|2$-40s|%|3$-40s|");
+static thread_local boost::format numint("%|1$02d|");
+static thread_local boost::format numint_missing("%|1$2s|");
+static thread_local boost::format num("%|1$+21.14E|");
 
 //-----------------------------------------------------------------------
 /// Write the part of the TRE string for the image identification,

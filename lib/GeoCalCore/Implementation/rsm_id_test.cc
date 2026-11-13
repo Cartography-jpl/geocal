@@ -1,6 +1,9 @@
 #include "unit_test_support.h"
 #include "rsm.h"
 #include "rsm_id.h"
+#include <thread>
+#include <atomic>
+#include <vector>
 #include "rsm_fixture.h"
 using namespace GeoCal;
 using namespace blitz;
@@ -90,6 +93,36 @@ BOOST_AUTO_TEST_CASE(serialize)
 		    rid->timing()->time_between_adjacent_row_group(), 1e-4);
   BOOST_CHECK_CLOSE(r.rsm_id()->timing()->time_between_adjacent_col_group(),
 		    rid->timing()->time_between_adjacent_col_group(), 1e-4);
+}
+
+BOOST_AUTO_TEST_CASE(tre_string_concurrent)
+{
+  // Writing TREs from several threads at once gives the same string as
+  // one thread. The writers used to share static boost::format objects,
+  // which formatting changes (backport of the develop_2_0 fix).
+  boost::shared_ptr<RsmId> rid = rsm->rsm_id();
+  rid->full_number_line(1234);
+  rid->full_number_sample(5678);
+  boost::shared_ptr<RsmBase> rbase = rsm->rsm_base();
+  const std::string expect = rid->tre_string();
+  const std::string expect_base = rbase->base_tre_string();
+  std::atomic<int> nbad(0);
+  std::vector<std::thread> threads;
+  threads.reserve(8);
+  for(int t = 0; t < 8; ++t)
+    threads.emplace_back([&]() {
+      try {
+        for(int i = 0; i < 200; ++i)
+          if(rid->tre_string() != expect ||
+             rbase->base_tre_string() != expect_base)
+            ++nbad;
+      } catch(...) {
+        ++nbad;
+      }
+    });
+  for(auto& t : threads)
+    t.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

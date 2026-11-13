@@ -1384,6 +1384,9 @@ Run on rifle (`/ldata/smyth/geocal-build/build-pixi`, MSP, afids Blitz, gcc 15.2
   --with-msp`): builds with no error (unused parameters, old-style casts, `explicit` constructors, the
   private `Printable` constructor all clean, MSP and optional code included). The same 18 libsdbx
   warnings are `-isystem`-free third party code.
+  This also covers "nothing copies an `Observer`" (its copy operations are deleted) and "nothing slices a
+  `GenericObject`" (its copy operations are protected): either would fail to compile in the MSP code
+  (noted 2026-11-13 on frenchpeas).
 * **`make installcheck`**: 2247 passed, 1 failed, 284 skipped, 17 xfailed. The failure,
   `sqlite_shelf_test.py::test_sqlite_deprecated`, compared `warning.filename` with `__file__`, which are
   different spellings under installcheck's relative test path. It compares resolved paths now. The 12
@@ -1451,7 +1454,7 @@ in "Backports to `maintain_1.28`" above. Notes for the next batch:
   | `build-nostdtrace` (`--without-std-stacktrace`, gcc 15.2) | Boost.Stacktrace | empty | 213 pass | 0 |
 
   `build-nostdtrace` is new (`/data2/smythdata/geocal-build/build-nostdtrace`, the develop env); it can be
-  deleted. Phase 1 item 6 has only the python subclass test (Phase 6) and the rifle private `Printable`
-  check left.
+  deleted. Phase 1 item 6 has only the python subclass test (Phase 6) left; the rifle private `Printable`
+  check was done in the rifle `--enable-werror` build.
 * The rifle CI environment issue (`script/ci_local.sh`'s SPICE/Boost clash) is deferred: the maintainer
   (2026-11-13) says it is low priority, to do eventually, and it doesn't block Phase 2.

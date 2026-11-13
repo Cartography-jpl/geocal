@@ -244,6 +244,6 @@ rifle data), and the `picmtch5` bintests (frenchpeas's known `installcheck` issu
 Rifle checks from group 5: #47 (compressed VICAR through `VicarRasterImage`); `glas_gfm` and RSM NITF writes through
 `VicarFile` (need the installed `boost_nitf_rsm`, so only the XML case is in the C++ test).
 
-Status (2026-11-12): every "fix now" row is done. Left: #47 and the §10 pynitf/MSP row (rifle), and the Phase 6 rows
+Status (2026-11-12): every "fix now" row is done. #47 and the §10 pynitf/MSP row were checked on rifle 2026-11-13. Left: the Phase 6 rows
 (#59, 60, 65–67, 69–77). Two ruff findings in files not touched here (`serialize_write_error_test.py` PLW1510,
 `sqlite_shelf_test.py` I001) show with the current ruff.

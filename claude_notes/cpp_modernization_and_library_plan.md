@@ -5,7 +5,7 @@ rehearsal, §0, then from an independent review of this plan, §0.5; updated 202
 and its serialization/Blitz plan, §0.6)
 **Status (2026-11-12):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
-about 40 library bugs fixed). Phase 0 and Phase 1 are done (2026-11-12) except the rifle checks; what is left
+about 40 library bugs fixed). Phase 0 and Phase 1 are done (2026-11-12; the rifle checks 2026-11-13); what is left
 of both, and the "Before Phase 2" step, is in "Current state and open items" below. Phases 2–8 have not started.
 **Where the record is:** `modernization_progress_log.md` has what each finished step did, measured and found.
 This file is the plan: what each step is for, a one-line status, and what is left. When a step is finished, put
@@ -60,7 +60,7 @@ line), commit as you go, and tell the maintainer what was found. Push only when 
 
 1. **Phase 1, what is left:** *Done 2026-11-13.* `-Wsign-conversion` (2026-11-12, item 3), and item 6's
    debug build stack trace memory and the stacktrace `configure` check in the minimums, canary and
-   `--without-std-stacktrace` builds (log entry of 2026-11-13). Only rifle and Phase 6 rows are left.
+   `--without-std-stacktrace` builds (log entry of 2026-11-13). Only Phase 6 rows are left.
 2. **Rifle checks, with MSP and the JPL data** (frenchpeas has neither). *Done 2026-11-13* (log entries of
    that date), except `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash). The list was:
    * a full C++23 build and all tests, including the MSP code (Phase 0 step 3a);
@@ -79,7 +79,7 @@ line), commit as you go, and tell the maintainer what was found. Push only when 
      the `picmtch5` bintests through `make installcheck` (a frenchpeas-only failure, see `CLAUDE.md`).
 3. **Phase T's unfixed bugs: triage done** (2026-11-12). `bug_triage_2026-11.md` has the table, the
    maintainer's decisions and a progress table: every "fix now" row is fixed (one commit each, with tests,
-   release notes and backport lines). Left: the rifle rows (item 2) and the Phase 6 rows (#59, 60, 65–67,
+   release notes and backport lines); the rifle rows were checked 2026-11-13. Left: the Phase 6 rows (#59, 60, 65–67,
    69–77), which keep their expected failures and xfails as reminders.
 4. **The sanitizer and clang builds stay manual** (maintainer, 2026-11-12), run at the end of each phase and
    before a review pass. No clang 22 build of geocal is recorded yet.
@@ -1021,8 +1021,8 @@ step below has what it is for and its status; how it was done, the measurements 
    (`env/newest`, configuration `newest`). *Done 2026-11-10.*
 3a. **C++23, gcc 14 as the minimum** (`AFIDS_COMMON([23], [noext])` in `configure.ac`). *Done
    2026-11-10.* Only library features gcc 14 has: no range formatting (gcc 15), no `std::mdspan`
-   (gcc 16). The SWIG limits on header syntax (§4) apply until Phase 6. *Not recorded:* the full build
-   with the MSP code as C++23 on rifle.
+   (gcc 16). The SWIG limits on header syntax (§4) apply until Phase 6. The full build with the MSP code
+   as C++23 on rifle was done 2026-11-13.
 4. **The checking tools.** *Done 2026-11-10:* `--enable-sanitizers`, `-D_GLIBCXX_ASSERTIONS` in debug
    builds, `script/check_all.sh` (warnings and lint compared with a baseline, failing only on new ones;
    a C++-only mode), `script/api_snapshot.py`, `script/ci_local.sh` (configurations `default`, `style`,
@@ -1035,7 +1035,8 @@ step below has what it is for and its status; how it was done, the measurements 
      If a sanitizer compile seems stuck, see the log's 2026-11-13 entry (gcc's `vptr` check and
      long `operator<<` chains on a member operator).
      (`ci_local.sh`'s comment "To add when they exist: asan ... and clang" should say this instead.)
-   * `ci_local.sh` has not had its first rifle run recorded.
+   * `ci_local.sh` on rifle: first run 2026-11-13 (log); its environments' SPICE/Boost clash is
+     **deferred** (maintainer, 2026-11-13: low priority, to do eventually).
    * `eigen` is not in `env/linux/pixi.toml`; add it when Phase 3 starts. `nanobind` and the pinned
      `mdspan` snapshot come in Phase 6.
    * `check_all.sh` should stop using its baseline for each warning flag and lint check that is clean
@@ -1062,8 +1063,6 @@ step below has what it is for and its status; how it was done, the measurements 
    row, one commit each with the skeleton's test ported (the table and the notes are in the log). The
    fixes were written in C++17 so they can be backported (step 1). **Left:**
    * the backports (step 1);
-   * on rifle, with MSP: repeat the build that showed nothing else copies an `Observer`, and confirm
-     "Blitz thread safe: yes" in the configure summary for the afids Blitz build;
    * `python-install` with a prefix other than the env was not checked;
    * **Phase T's unfixed bugs.** `test_expansion_plan.md` (§8, "Bugs found and not fixed") assigns them
      to this step, but this step's table only ever had the skeleton's bugs. They are triaged in the
@@ -1091,7 +1090,7 @@ step below has what it is for and its status; how it was done, the measurements 
 
 ### Phase 1: Cleanup and hygiene
 
-**Status (2026-11-12): done** except the rifle checks.
+**Status (2026-11-12): done**; the rifle checks were done 2026-11-13.
 Details of each item (counts, what each check found, what stays off and why) are in
 `modernization_progress_log.md`.
 
@@ -1110,8 +1109,6 @@ Details of each item (counts, what each check found, what stays off and why) are
      now.
    * **Check a new warning flag with a clean rebuild** (`make clean` in `build-werror`): changing the
      flags doesn't make `make` recompile what is already built.
-   * Rifle: an `--enable-werror` build with MSP and the other optional libraries (unused parameters
-     and old-style casts in code frenchpeas doesn't compile).
 4. **The real issues the compile check turned up** (§8.2). *Done 2026-11-10* (`MapInfo` copy
    assignment).
 5. **clang-tidy checks** (§8.3). *Done 2026-11-11:* `make lint` is clean for everything in
@@ -1127,7 +1124,6 @@ Details of each item (counts, what each check found, what stays off and why) are
      the `double[3][3]` matrices of the `ci_to_cf`/`cf_to_ci` interfaces and buffers passed to C
      libraries), `performance-unnecessary-value-param`, `modernize-pass-by-value`.
    * `modernize-make-shared` is in the list but doesn't see `boost::shared_ptr` (see Phase 5).
-   * Rifle: the MSP code was not built with the `explicit` constructors.
    * The two repositories can share one `.clang-tidy` again only after Phase 6.
 6. **`Exception` and `Printable`** as the skeleton has them: `std::stacktrace` with a Boost.Stacktrace
    fallback (`--without-std-stacktrace`), `std::source_location`, the format-string constructor,
@@ -1136,7 +1132,6 @@ Details of each item (counts, what each check found, what stays off and why) are
    (+59 MB, about 200 ms for the first trace) and the `configure` check in the minimums, canary and
    `--without-std-stacktrace` builds were done 2026-11-13 (log). **Left:**
    * the stack trace test through a python subclass (Phase 6);
-   * rifle: the private `Printable` constructor with the MSP classes.
 7. **clang-format** (§8.5). *Done 2026-11-05.* New and changed C++ is formatted with `make format`.
 8. **Configuration header with only project macros.** *Done 2026-11-11:* the installed
    `geocal_config.h` is a template with `GEOCAL_*` and the rules library's macros; autoheader's output
@@ -1148,7 +1143,6 @@ Details of each item (counts, what each check found, what stays off and why) are
    the parameters if the calculation throws). **Left:**
    * candidates noted by the review: `GdalBase::data_set_` and `MemoryMapArray::data_` are `mutable`
      without needing to be;
-   * rifle: repeat the trial that nothing slices a `GenericObject`, with MSP.
 10. **Thread safety written down:** a "Thread safety:" paragraph in the class comment. The rule: a
    `const` function that changes `mutable` state without a lock is not safe to call concurrently, and
    the comment says so. *Done 2026-11-12:* every class whose `const` functions change `mutable` state
@@ -1167,8 +1161,8 @@ Details of each item (counts, what each check found, what stays off and why) are
 Decided by the maintainer on 2026-11-12. Steps 1–3 come before Phase 2; step 4 has no deadline, and this is
 its natural place.
 
-1. **The rifle checks** ("Current state and open items"). (Phase 1 item 3, `-Wsign-conversion`, was done
-   2026-11-12.)
+1. **The rifle checks** ("Current state and open items"). *Done 2026-11-13*, except the CI environments
+   (deferred). (Phase 1 item 3, `-Wsign-conversion`, was done 2026-11-12.)
 2. **Triage Phase T's unfixed bugs.** The list is `test_expansion_plan.md` §8 with the details in
    `test_expansion_notes.md`; in the tests they are the `expected_failures` lines (19 in 16 C++ test files on
    2026-11-12) and the `xfail` lines (23 in 15 python test files; some of those are for missing data, not
@@ -1181,7 +1175,7 @@ its natural place.
      `RELEASE_NOTES_2.0.md`, and a line in the log's backport list.
    * At the end no `expected_failures` or strict `xfail` is left without a phase or a reason next to it.
    * *Table written 2026-11-12:* `bug_triage_2026-11.md` (81 rows). *Fixes done 2026-11-12:* every "fix
-     now" row; its progress table lists the commits and what is left (rifle and Phase 6 rows).
+     now" row; its progress table lists the commits and what is left (Phase 6 rows; the rifle rows were checked 2026-11-13).
 3. **The manual builds:** the sanitizer build and the first clang 22 build of geocal (Phase 0 step 4).
    *Done 2026-11-13:* both pass 213/213; the sanitizer build needed `Exception`'s `operator<<` as a free
    function, and clang's extra warnings were fixed (log entries of that date).

@@ -32,6 +32,7 @@ void PyramidImageMatcher::match_mask
  bool& Success,
  int* Diagnostic) const
 {
+  FailedMatchGuard guard(New_res, Line_sigma, Sample_sigma, Success);
   Success = false;
   ImageCoordinate guess = New_guess;
   for(int lv = start_level_; lv > 0; --lv) {

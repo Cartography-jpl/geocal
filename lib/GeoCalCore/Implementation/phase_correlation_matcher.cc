@@ -112,6 +112,7 @@ void PhaseCorrelationMatcher::match_mask
  double& Line_sigma, double& Sample_sigma,
  bool& Success, int* Diagnostic) const
 {
+  FailedMatchGuard guard(New_res, Line_sigma, Sample_sigma, Success);
   Success = false;		// We'll change this once we succeed.
   int ref_line = int(Ref_loc.line) - template_size() / 2;
   int ref_sample = int(Ref_loc.sample) - template_size() / 2;

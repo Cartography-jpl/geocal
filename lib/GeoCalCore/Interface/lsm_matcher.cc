@@ -226,6 +226,7 @@ void LsmMatcher::match_mask
  double& Line_sigma, double& Sample_sigma,
  bool& Success, int* Diagnostic) const
 {
+  FailedMatchGuard guard(New_res, Line_sigma, Sample_sigma, Success);
   Success = false;		   // We'll change this once we
 				   // succeed. .
 // Extra border we need to do low pass kernel.

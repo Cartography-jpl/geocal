@@ -1,6 +1,9 @@
 #include "unit_test_support.h"
 #include "pyramid_image_matcher.h"
 #include "ccorr_lsm_matcher.h"
+#include "ccorr_matcher.h"
+#include "lsm_matcher.h"
+#include <boost/foreach.hpp>
 #include "memory_raster_image.h"
 #include <cmath>
 
@@ -49,6 +52,28 @@ BOOST_AUTO_TEST_CASE(only_finest_with_coarse_start)
   // so
   BOOST_CHECK_SMALL(res.line - expect.line, 1.5);
   BOOST_CHECK_SMALL(res.sample - expect.sample, 1.5);
+}
+
+// A failed match gives NaN location and sigmas, not a stale or
+// uninitialized location, even when the result variable starts out with a
+// value (e.g., it is also the guess).
+BOOST_AUTO_TEST_CASE(failed_match_nan)
+{
+  std::vector<boost::shared_ptr<ImageMatcher> > ml;
+  ml.push_back(boost::shared_ptr<ImageMatcher>(new CcorrLsmMatcher));
+  ml.push_back(boost::shared_ptr<ImageMatcher>(new CcorrMatcher));
+  ml.push_back(boost::shared_ptr<ImageMatcher>(new LsmMatcher));
+  ml.push_back(boost::shared_ptr<ImageMatcher>
+	       (new PyramidImageMatcher(ml[0], 2)));
+  BOOST_FOREACH(boost::shared_ptr<ImageMatcher> im, ml) {
+    ImageCoordinate r2(5, 5);
+    double lsig = 1.0, ssig = 1.0;
+    bool success = true;
+    im->match(ref, nw, ImageCoordinate(5, 5), r2, r2, lsig, ssig, success);
+    BOOST_CHECK(!success);
+    BOOST_CHECK(std::isnan(r2.line) && std::isnan(r2.sample));
+    BOOST_CHECK(std::isnan(lsig) && std::isnan(ssig));
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

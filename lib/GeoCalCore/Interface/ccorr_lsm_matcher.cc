@@ -44,6 +44,7 @@ void CcorrLsmMatcher::match_mask
  double& Line_sigma, double& Sample_sigma,
  bool& Success, int* Diagnostic) const
 {
+  FailedMatchGuard guard(New_res, Line_sigma, Sample_sigma, Success);
   ImageCoordinate t;
   double ls, ss;
   ccorr_matcher().match_mask(Ref, Ref_mask, New, New_mask, Ref_loc, New_guess, 

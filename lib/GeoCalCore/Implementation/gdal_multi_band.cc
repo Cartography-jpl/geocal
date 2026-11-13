@@ -174,6 +174,9 @@ void GdalMultiBand::close() const
     if(b)
       b->close();
   }
+  // Release our reference too, otherwise the dataset (and the file)
+  // stays open.
+  gd.reset();
 }
 
 void GdalMultiBand::print(std::ostream& Os) const 

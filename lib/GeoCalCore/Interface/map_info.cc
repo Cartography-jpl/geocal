@@ -415,9 +415,24 @@ MapInfo MapInfo::scale(double Number_x_per_pixel,
 
 void MapInfo::latitude_range_correct()
 {
-  if(dynamic_cast<const GeodeticConverter*>(conv_.get()) &&
-     param(0) >= 180)
+  if(!dynamic_cast<const GeodeticConverter*>(conv_.get()))
+    return;
+  if(param(0) >= 180) {
     param(0) -= 360;
+    return;
+  }
+  // A map that crosses 180 (e.g., a Geodetic360 map written to a file,
+  // which reads back as Geodetic) is changed to a Geodetic360Converter,
+  // the same as change_to_geodetic360. Without this, points east of the
+  // dateline (longitude -175) would be far outside the map.
+  double xmax = param(0);
+  double xi[] = {0, double(number_x_pixel_)};
+  double yi[] = {0, double(number_y_pixel_)};
+  for(double i : xi)
+    for(double j : yi)
+      xmax = std::max(xmax, param(0) + i * param(1) + j * param(2));
+  if(xmax > 180)
+    conv_ = boost::make_shared<Geodetic360Converter>();
 }
   
 

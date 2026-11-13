@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "map_info.h"
+#include "coordinate_converter.h"
+#include "geodetic.h"
 #include <cmath>
 
 using namespace GeoCal;
@@ -244,6 +246,25 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(mir->ulc_x(), ulc_x, 1e-4);
   BOOST_CHECK_CLOSE(mir->ulc_y(), ulc_y, 1e-4);
   BOOST_CHECK_CLOSE(mir->resolution_meter(), 55302.0924, 1e-4);
+}
+
+// A Geodetic map that crosses the dateline (as read from a file written
+// with a Geodetic360 map) becomes Geodetic360, so points east of the
+// dateline are in the map (they used to be far outside it). One that
+// starts past 180 is shifted, and stays Geodetic.
+BOOST_AUTO_TEST_CASE(latitude_range_correct_dateline)
+{
+  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
+  MapInfo mc(conv, 170, 20, 190, 10, 20, 10);
+  BOOST_CHECK(mc.is_geodetic_360());
+  BOOST_CHECK_CLOSE(mc.ulc_x(), 170, 1e-8);
+  double x, y;
+  mc.coordinate(Geodetic(15, -175), x, y);
+  BOOST_CHECK_CLOSE(x, 14.5, 1e-8);
+  BOOST_CHECK_CLOSE(y, 4.5, 1e-8);
+  MapInfo ms(conv, 190, 20, 200, 10, 10, 10);
+  BOOST_CHECK(!ms.is_geodetic_360());
+  BOOST_CHECK_CLOSE(ms.ulc_x(), -170, 1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

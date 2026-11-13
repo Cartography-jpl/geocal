@@ -1,6 +1,9 @@
 #include "unit_test_support.h"
 #include "gdal_raster_image.h"
 #include "rpc_fixture.h"
+#include "gdal_multi_band.h"
+#include "geodetic.h"
+#include "coordinate_converter.h"
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(gdal_raster_image, GlobalFixture)
@@ -196,6 +199,58 @@ BOOST_AUTO_TEST_CASE(block_read_after_unflushed_write)
   img.flush();
   BOOST_CHECK_EQUAL(img.read(5, 5, 2, 3)(0, 1), 20);
   BOOST_CHECK_EQUAL(img.read(3, 4, 1, 1)(0, 0), 99);
+}
+
+// Writing to a file opened read only throws at the write (it used to throw
+// from the destructor's flush, which aborts). A GdalMultiBand close
+// releases the dataset.
+BOOST_AUTO_TEST_CASE(write_read_only)
+{
+  {
+    GdalRasterImage out("test_out/gdal_readonly.tif", "GTiff", 4, 5, 1,
+                        GdalRasterImage::Byte);
+    out.write(1, 1, 3);
+  }
+  {
+    GdalRasterImage in("test_out/gdal_readonly.tif");
+    BOOST_CHECK(!in.update());
+    BOOST_CHECK_THROW(in.write(1, 2, 5), Exception);
+    blitz::Array<int, 2> blk(2, 2);
+    blk = 7;
+    BOOST_CHECK_THROW(in.write(0, 0, blk), Exception);
+    BOOST_CHECK_EQUAL(in(1, 1), 3);
+  }
+  GdalRasterImage in2("test_out/gdal_readonly.tif");
+  BOOST_CHECK_EQUAL(in2(1, 2), 0);
+  in2.close();
+  BOOST_CHECK_THROW(in2.write(1, 2, 5), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(multi_band_close)
+{
+  GdalMultiBand r("test_out/gdal_mb_close.tif", "GTiff", 4, 5, 2,
+                  GdalRasterImage::Byte);
+  r.close();
+  BOOST_CHECK(!r.data_set());
+  BOOST_CHECK_THROW(r.set_rpc(Rpc()), Exception);
+}
+
+// A Geodetic360 map crossing the dateline written to a file reads back as a
+// map that still covers both sides (it used to read back as a Geodetic map
+// with x past 180, so points east of the dateline were outside it)
+BOOST_AUTO_TEST_CASE(geodetic360_map_round_trip)
+{
+  MapInfo mi(boost::make_shared<Geodetic360Converter>(), 170, 20, 190, 10, 20,
+             10);
+  {
+    GdalRasterImage out("test_out/gdal_g360.tif", "GTiff", mi, 1,
+                        GdalRasterImage::Byte);
+  }
+  GdalRasterImage in("test_out/gdal_g360.tif");
+  BOOST_CHECK(in.map_info().is_geodetic_360());
+  ImageCoordinate ic = in.coordinate(Geodetic(15, -175));
+  BOOST_CHECK_CLOSE(ic.sample, 14.5, 1e-6);
+  BOOST_CHECK_CLOSE(ic.line, 4.5, 1e-6);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

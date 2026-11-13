@@ -157,6 +157,37 @@ public:
   inline bool is_closed() const {return gdal_data_base_->is_closed();}
 
 //-----------------------------------------------------------------------
+/// Writing checks that the file is open for update. (Otherwise the
+/// write would only fail later, when the tile is flushed, possibly
+/// in the destructor.)
+//-----------------------------------------------------------------------
+
+  virtual void unchecked_write(int Line, int Sample, int Val)
+  {
+    check_update();
+    RasterImageTiledFile::unchecked_write(Line, Sample, Val);
+  }
+  virtual void unchecked_write(int Line, int Sample, double Val)
+  {
+    check_update();
+    RasterImageTiledFile::unchecked_write(Line, Sample, Val);
+  }
+  virtual void write_ptr(int Lstart, int Sstart, int Number_line,
+			 int Number_sample, const int* V)
+  {
+    check_update();
+    RasterImageTiledFile::write_ptr(Lstart, Sstart, Number_line,
+				    Number_sample, V);
+  }
+  virtual void write_ptr(int Lstart, int Sstart, int Number_line,
+			 int Number_sample, const double* V)
+  {
+    check_update();
+    RasterImageTiledFile::write_ptr(Lstart, Sstart, Number_line,
+				    Number_sample, V);
+  }
+
+//-----------------------------------------------------------------------
 /// Underlying data.
 //-----------------------------------------------------------------------
 
@@ -358,6 +389,13 @@ public:
 		   bool Require_copy = false,
 		   int Fill_value = -1000);
 protected:
+  void check_update() const
+  {
+    if(is_closed())
+      throw Exception("File is already closed");
+    if(!update())
+      throw Exception("GDAL file is opened read only, can't write to it");
+  }
   GdalRasterImage(const boost::shared_ptr<GDALDataset>&
 		  Data_set, GDALRasterBand* Rb, int Number_tile = 4,
 		  int Tile_number_line = -1, int Tile_number_sample = -1);

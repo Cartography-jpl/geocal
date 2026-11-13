@@ -11,6 +11,7 @@
 #undef PACKAGE_TARNAME
 #undef PACKAGE_VERSION
 #include <gdal_priv.h>
+#include <iostream>
 #include <ogr_spatialref.h>	
 #include <boost/shared_ptr.hpp>
 #include <boost/scoped_ptr.hpp>
@@ -381,7 +382,16 @@ public:
 /// Destructor.
 //-----------------------------------------------------------------------
 
-  virtual ~Gdal() { flush(); }
+  virtual ~Gdal()
+  {
+    // A destructor can't throw (that aborts), so report a failed flush.
+    try {
+      flush();
+    } catch(const std::exception& e) {
+      std::cerr << "Error flushing GDAL file in destructor: " << e.what()
+		<< "\n";
+    }
+  }
 
 //-----------------------------------------------------------------------
 /// Flush data to disk

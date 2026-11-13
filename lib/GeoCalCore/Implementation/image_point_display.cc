@@ -66,9 +66,9 @@ void ImagePointDisplay::image_point(const ImageCoordinate& Ic, int Cindex)
   int l = (int) rint(Ic.line);
   int s = (int) rint(Ic.sample);
   for(int i = l - cross_size / 2; i <= l + cross_size / 2; ++i)
-    if(i >= 0 && i < number_line() && s > 0 && s < number_sample())
+    if(i >= 0 && i < number_line() && s >= 0 && s < number_sample())
       write(i, s, Cindex);
   for(int j = s - cross_size / 2; j <= s + cross_size / 2; ++j)
-    if(l >= 0 && l < number_line() && j > 0 && j < number_sample())
+    if(l >= 0 && l < number_line() && j >= 0 && j < number_sample())
       write(l, j, Cindex);
 }

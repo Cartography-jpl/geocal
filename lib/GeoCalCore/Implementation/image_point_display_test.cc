@@ -31,4 +31,35 @@ BOOST_AUTO_TEST_CASE(basic_test)
   }
 }
 
+namespace {
+int count_nonzero(const RasterImage& Img)
+{
+  int cnt = 0;
+  for(int i = 0; i < Img.number_line(); ++i)
+    for(int j = 0; j < Img.number_sample(); ++j)
+      if(Img(i, j) != 0)
+        ++cnt;
+  return cnt;
+}
+}
+
+BOOST_AUTO_TEST_CASE(first_column)
+{
+  // The first column (sample 0) is a valid pixel, so it should be drawn
+  // (image_point skipped it).
+  ImagePointDisplay id("", "MEM", 30, 40, GDT_Byte);
+  id.image_point(ImageCoordinate(10, 0), 6);
+  // Vertical arm, rows 8 to 12 in column 0, horizontal arm columns 0 to 2
+  BOOST_CHECK_EQUAL(count_nonzero(id), 5 + 3 - 1);
+  for(int i = 8; i <= 12; ++i)
+    BOOST_CHECK_EQUAL(id(i, 0), 6);
+  for(int j = 0; j <= 2; ++j)
+    BOOST_CHECK_EQUAL(id(10, j), 6);
+  // A point in column 1 has its horizontal arm reaching column 0
+  ImagePointDisplay id2("", "MEM", 30, 40, GDT_Byte);
+  id2.image_point(ImageCoordinate(10, 1), 6);
+  BOOST_CHECK_EQUAL(id2(10, 0), 6);
+  BOOST_CHECK_EQUAL(count_nonzero(id2), 5 + 4 - 1);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

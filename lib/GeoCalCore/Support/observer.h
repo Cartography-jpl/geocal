@@ -31,6 +31,22 @@ public:
   Observer() {
     this_obj = to_ptr(*this);
   }
+
+//-----------------------------------------------------------------------
+/// Copy constructor. this_obj points at this object, and the
+/// Observables we are registered with hold weak_ptrs made from it. A
+/// copy of this_obj would point at the original, so registering the
+/// copy would register the original (and the copy would never be
+/// notified). So a copy gets its own this_obj, and isn't registered
+/// with anything. Assignment likewise keeps our own this_obj.
+//-----------------------------------------------------------------------
+
+  Observer(const Observer& UNUSED(O)) 
+    : GenericObject()
+  {
+    this_obj = to_ptr(*this);
+  }
+  Observer& operator=(const Observer& UNUSED(O)) { return *this; }
   virtual ~Observer() {}
 
 //-----------------------------------------------------------------------
@@ -90,6 +106,18 @@ private:
 *******************************************************************/
 template<class T> class Observable : public virtual GenericObject {
 public:
+  Observable() {}
+
+//-----------------------------------------------------------------------
+/// Copy constructor. A copy starts with no observers: copying the list
+/// would notify the observers of the original, which never registered
+/// with the copy and got no notify_add, and would keep the original's
+/// add_observer_and_keep_reference observers alive too. Assignment
+/// likewise keeps our own observers.
+//-----------------------------------------------------------------------
+
+  Observable(const Observable& UNUSED(O)) : GenericObject() {}
+  Observable& operator=(const Observable& UNUSED(O)) { return *this; }
   virtual ~Observable() {}
 
 //-----------------------------------------------------------------------

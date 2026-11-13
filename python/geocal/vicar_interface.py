@@ -1,4 +1,5 @@
 from __future__ import annotations
+import contextlib
 import os
 import shutil
 import tempfile
@@ -194,14 +195,18 @@ end-proc
             self.pre_run()
             self.run_out = None
             try:
-                fh = None
-                if self.log_file:
-                    fh = open(self.log_file, "w")
-                self.run_out = run_tee(
-                    ["vicarb", "tmppdf"],
-                    out_fh=fh,
-                    quiet=(not self.debug and not self.print_output),
-                )
+                # The log file is closed after the run (it used to be left
+                # open).
+                with (
+                    open(self.log_file, "w")
+                    if self.log_file
+                    else contextlib.nullcontext()
+                ) as fh:
+                    self.run_out = run_tee(
+                        ["vicarb", "tmppdf"],
+                        out_fh=fh,
+                        quiet=(not self.debug and not self.print_output),
+                    )
             except subprocess.CalledProcessError:
                 print("Vicar call failed. Log of VICAR:")
                 if self.run_out:

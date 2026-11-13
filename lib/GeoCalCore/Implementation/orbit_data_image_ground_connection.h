@@ -129,8 +129,12 @@ public:
       od->frame_coordinate_with_derivative(Gc, *cam, b, refraction_,
 					   velocity_aberration_);
     blitz::Array<double, 2> res(2, fc.line.gradient().rows());
-    res(0, blitz::Range::all()) = fc.line.gradient();
-    res(1, blitz::Range::all()) = fc.sample.gradient();
+    // Slicing an empty dimension (no parameters) is an error in a Blitz
+    // debug build.
+    if(res.cols() > 0) {
+      res(0, blitz::Range::all()) = fc.line.gradient();
+      res(1, blitz::Range::all()) = fc.sample.gradient();
+    }
     return res;
   }
 

@@ -429,4 +429,20 @@ BOOST_AUTO_TEST_CASE(jacobians)
   }
 }
 
+BOOST_AUTO_TEST_CASE(jac_parm_line_only)
+{
+  // Only line parameters flagged: the sample part of the Jacobian is
+  // empty (an empty Range aborts in a Blitz debug build). Backport of the
+  // develop_2_0 fix.
+  Rpc r4(rpc);
+  for(int i = 0; i < 20; ++i) {
+    r4.fit_line_numerator[i] = (i == 0);
+    r4.fit_sample_numerator[i] = false;
+  }
+  blitz::Array<double, 2> jac = r4.image_coordinate_jac_parm(gp);
+  BOOST_CHECK_EQUAL(jac.rows(), 2);
+  BOOST_CHECK_EQUAL(jac.cols(), 1);
+  BOOST_CHECK(jac(0, 0) != 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

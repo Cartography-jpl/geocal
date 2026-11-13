@@ -142,4 +142,14 @@ BOOST_AUTO_TEST_CASE(ground_correction_parameters)
   BOOST_CHECK_EQUAL(adj2.parameter().rows(), 20 + 7 + 9);
 }
 
+// Printing a default constructed object used to dereference a null
+// coordinate converter.
+BOOST_AUTO_TEST_CASE(print_default_constructed)
+{
+  RsmAdjustableParameterA d;
+  std::ostringstream os;
+  os << d;
+  BOOST_CHECK(os.str().find("(none)") != std::string::npos);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

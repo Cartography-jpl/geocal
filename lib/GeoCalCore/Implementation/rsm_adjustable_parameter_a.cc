@@ -152,7 +152,12 @@ void RsmAdjustableParameterA::print(std::ostream& Os) const
      << "  RSM Edition:      " << rsm_support_data_edition() << "\n"
      << "  Triangulation ID: " << triangulation_id() << "\n"
      << "  Local Coordinate System:\n";
-  opad << *cconv << "\n";
+  // A default constructed object has no converter (printing it used to
+  // dereference null)
+  if(cconv)
+    opad << *cconv << "\n";
+  else
+    opad << "(none)\n";
   opad.strict_sync();
   Os << "  Parameter:\n";
   blitz::Array<double, 1> p = parameter_subset();

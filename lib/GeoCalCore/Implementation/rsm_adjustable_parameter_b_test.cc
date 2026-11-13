@@ -156,4 +156,18 @@ BOOST_AUTO_TEST_CASE(ground_space_parameters_not_supported)
   BOOST_CHECK_THROW(RsmAdjustableParameterB::read_tre_string(bad), Exception);
 }
 
+// Printing a default constructed object used to dereference a null
+// coordinate converter.
+BOOST_AUTO_TEST_CASE(print_default_constructed)
+{
+  RsmBParameterDesc d;
+  std::ostringstream os;
+  os << d;
+  BOOST_CHECK(os.str().find("(none)") != std::string::npos);
+  RsmAdjustableParameterB d2;
+  std::ostringstream os2;
+  d2.print(os2);
+  BOOST_CHECK(os2.str().find("(none)") != std::string::npos);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

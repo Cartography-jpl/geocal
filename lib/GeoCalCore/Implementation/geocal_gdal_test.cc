@@ -181,4 +181,23 @@ BOOST_AUTO_TEST_CASE(gdal_multi_band_print_new_file)
   BOOST_CHECK(os.str().find("GdalMultiBand") != std::string::npos);
 }
 
+// The RPC offsets and scales are written at full precision. They used to be
+// written with only 4 digits after the decimal point, so a scale like
+// 0.0123456 degrees lost precision (0.4%), which is many pixels for a large
+// image.
+BOOST_AUTO_TEST_CASE(rpc_small_scale_precision)
+{
+  Rpc r(rpc);
+  r.latitude_scale = 0.0123456;
+  {
+    GdalRasterImage out("test_out/geocal_gdal_prec.tif", "GTiff", 10, 11, 1,
+                        GdalRasterImage::Byte);
+    out.set_rpc(r);
+  }
+  Rpc r2 = gdal_rpc("test_out/geocal_gdal_prec.tif");
+  BOOST_CHECK_EQUAL(r2.latitude_scale, 0.0123456);
+  BOOST_CHECK_EQUAL(r2.line_offset, r.line_offset);
+  BOOST_CHECK_EQUAL(r2.longitude_offset, r.longitude_offset);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

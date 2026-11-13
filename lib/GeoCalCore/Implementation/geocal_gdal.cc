@@ -1,4 +1,5 @@
 #include "geocal_gdal.h"
+#include <charconv>
 #include "ogr_coordinate.h"
 #include "planet_coordinate.h"
 #include "simple_dem.h"
@@ -711,12 +712,13 @@ Rpc GeoCal::gdal_rpc(const GDALDataset& D)
 
 // Couple of helper routines for formating rpc labels
 
+// Shortest string that reads back as exactly x. (This used to be
+// "%.4f", which lost precision for small scales.)
 inline std::string to_s1(double x)
 {
-  const int bufsize = 1000;
-  char buf[bufsize];
-  snprintf(buf, bufsize, "%.4f", x);
-  return std::string(buf);
+  char buf[64];
+  std::to_chars_result r = std::to_chars(buf, buf + sizeof(buf), x);
+  return std::string(buf, r.ptr);
 }
 
 inline std::string to_s2(double x)

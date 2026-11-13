@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "vicar_file.h"
+#include "rpc_fixture.h"
 #include "vicar_tiled_file.h"
 #include "vicar_raster_image.h"
 #include "vicar_argument.h"
@@ -250,6 +251,25 @@ BOOST_AUTO_TEST_CASE(label_set_double_property)
   }
   VicarFile in(f);
   BOOST_CHECK_CLOSE(in.label<float>("PDOUB", "MYPROP"), 3.125f, 1e-6);
+}
+
+// The RPC offsets and scales are written at full precision (they used to be
+// written with 4 digits after the decimal point).
+BOOST_FIXTURE_TEST_CASE(rpc_full_precision, RpcFixture)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::string f = "test_out/vicar_rpc_prec.img";
+  Rpc rs = rpc;
+  rs.latitude_scale = 0.0123456;
+  {
+    VicarFile out(f, 20, 10, "BYTE");
+    out.rpc(rs);
+  }
+  Rpc r = VicarFile(f).rpc();
+  BOOST_CHECK_EQUAL(r.latitude_scale, 0.0123456);
+  BOOST_CHECK_EQUAL(r.longitude_offset, rpc.longitude_offset);
+  BOOST_CHECK_EQUAL(r.line_offset, rpc.line_offset);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

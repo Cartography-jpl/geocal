@@ -90,6 +90,24 @@ namespace SWIG_MAPPER_NAMESPACE {
     PtrSerializeLock(const PtrSerializeLock&) = delete;
     PtrSerializeLock& operator=(const PtrSerializeLock&) = delete;
   };
+
+  /// The marks are kept per write: each serialize_write* call makes a
+  /// PtrSerializeScope, which starts an empty set of marks for its mark
+  /// pass and its write, and drops it at the end. Scopes nest, so a write
+  /// started in the middle of another one (pickling a python object that
+  /// holds a C++ object, during the write of an archive that holds the
+  /// python object) has its own marks and leaves the outer write's marks
+  /// alone. The marks are per thread, so writes on different threads don't
+  /// interfere and need no lock. Outside any scope (code writing an archive
+  /// directly) the functions above use one set per thread.
+  /// (PtrSerializeLock is no longer used, and kept for compatibility.)
+  class PtrSerializeScope {
+  public:
+    PtrSerializeScope();
+    ~PtrSerializeScope();
+    PtrSerializeScope(const PtrSerializeScope&) = delete;
+    PtrSerializeScope& operator=(const PtrSerializeScope&) = delete;
+  };
 }
 
 namespace boost {

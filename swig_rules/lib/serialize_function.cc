@@ -310,9 +310,11 @@ void SWIG_MAPPER_NAMESPACE::skip_weak_ptr_handling(bool Skip)
 static void mark_pointer(const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
+  // The scope's marks start empty, so skipping the first pass means no
+  // weak_ptr to a GenericObject is kept (this used to leave the marks of
+  // the previous write in place).
   if(skip_weak_ptr_handling())
     return;
-  clear_ptr_serialized_reference();
   std::ostringstream os_first_pass;
   boost::archive::polymorphic_binary_oarchive oa(os_first_pass);
   oa << boost::serialization::make_nvp("geocal_object", Obj);
@@ -360,7 +362,9 @@ void SWIG_MAPPER_NAMESPACE::serialize_write(const std::string& Fname,
 			     const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  PtrSerializeLock lock;
+  // Marks of our own for the mark pass and the write, so a write nested
+  // in this one doesn't disturb them (weak_ptr_serialize_support.h).
+  PtrSerializeScope scope;
   mark_pointer(Obj);
   write_file<boost::archive::polymorphic_xml_oarchive>(Fname, Obj);
 #else
@@ -372,7 +376,9 @@ void SWIG_MAPPER_NAMESPACE::serialize_write_binary(const std::string& Fname,
 			     const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  PtrSerializeLock lock;
+  // Marks of our own for the mark pass and the write, so a write nested
+  // in this one doesn't disturb them (weak_ptr_serialize_support.h).
+  PtrSerializeScope scope;
   mark_pointer(Obj);
   write_file<boost::archive::polymorphic_binary_oarchive>(Fname, Obj);
 #else
@@ -388,7 +394,9 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_string
 (const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  PtrSerializeLock lock;
+  // Marks of our own for the mark pass and the write, so a write nested
+  // in this one doesn't disturb them (weak_ptr_serialize_support.h).
+  PtrSerializeScope scope;
   mark_pointer(Obj);
   std::ostringstream os;
   {
@@ -410,7 +418,9 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_binary
 (const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  PtrSerializeLock lock;
+  // Marks of our own for the mark pass and the write, so a write nested
+  // in this one doesn't disturb them (weak_ptr_serialize_support.h).
+  PtrSerializeScope scope;
   mark_pointer(Obj);
   std::ostringstream os;
   {

@@ -1277,6 +1277,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcsupport@/geocal_gsl_root_test.cc \
 	@srcsupport@/covariance_test.cc @srcsupport@/statistic_test.cc \
 	@srcsupport@/blitz_array_serialize_support_test.cc \
+	@srcsupport@/weak_ptr_serialize_support_test.cc \
 	@srcsupport@/geocal_fftw_test.cc \
 	@srcsupport@/geocal_static_sort_test.cc \
 	@srcsupport@/hdf_file_test.cc \
@@ -1468,6 +1469,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcsupport@/geocal_test_all-covariance_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-statistic_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-blitz_array_serialize_support_test.$(OBJEXT) \
+	@srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-geocal_fftw_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-geocal_static_sort_test.$(OBJEXT) \
 	$(am__objects_14) \
@@ -2051,6 +2053,7 @@ am__depfiles_remade =  \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-tile_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-tiled_file_test.Po \
+	@srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-array_ad.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-auto_derivative.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-blitz_array_serialize_support.Plo \
@@ -4246,6 +4249,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcsupport@/geocal_gsl_root_test.cc \
 	@srcsupport@/covariance_test.cc @srcsupport@/statistic_test.cc \
 	@srcsupport@/blitz_array_serialize_support_test.cc \
+	@srcsupport@/weak_ptr_serialize_support_test.cc \
 	@srcsupport@/geocal_fftw_test.cc \
 	@srcsupport@/geocal_static_sort_test.cc $(am__append_21) \
 	@srcinterface@/constant_raster_image_test.cc \
@@ -6077,6 +6081,9 @@ libraw.la: $(libraw_la_OBJECTS) $(libraw_la_DEPENDENCIES) $(EXTRA_libraw_la_DEPE
 @srcsupport@/geocal_test_all-blitz_array_serialize_support_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
+@srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.$(OBJEXT):  \
+	@srcsupport@/$(am__dirstamp) \
+	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/geocal_test_all-geocal_fftw_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
@@ -7084,6 +7091,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-tile_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-tiled_file_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-array_ad.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-auto_derivative.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-blitz_array_serialize_support.Plo@am__quote@ # am--include-marker
@@ -10887,6 +10895,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-blitz_array_serialize_support_test.obj `if test -f '@srcsupport@/blitz_array_serialize_support_test.cc'; then $(CYGPATH_W) '@srcsupport@/blitz_array_serialize_support_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/blitz_array_serialize_support_test.cc'; fi`
 
+@srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.o: @srcsupport@/weak_ptr_serialize_support_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Tpo -c -o @srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.o `test -f '@srcsupport@/weak_ptr_serialize_support_test.cc' || echo '$(srcdir)/'`@srcsupport@/weak_ptr_serialize_support_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcsupport@/weak_ptr_serialize_support_test.cc' object='@srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.o `test -f '@srcsupport@/weak_ptr_serialize_support_test.cc' || echo '$(srcdir)/'`@srcsupport@/weak_ptr_serialize_support_test.cc
+
+@srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.obj: @srcsupport@/weak_ptr_serialize_support_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.obj -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Tpo -c -o @srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.obj `if test -f '@srcsupport@/weak_ptr_serialize_support_test.cc'; then $(CYGPATH_W) '@srcsupport@/weak_ptr_serialize_support_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/weak_ptr_serialize_support_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcsupport@/weak_ptr_serialize_support_test.cc' object='@srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-weak_ptr_serialize_support_test.obj `if test -f '@srcsupport@/weak_ptr_serialize_support_test.cc'; then $(CYGPATH_W) '@srcsupport@/weak_ptr_serialize_support_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/weak_ptr_serialize_support_test.cc'; fi`
+
 @srcsupport@/geocal_test_all-geocal_fftw_test.o: @srcsupport@/geocal_fftw_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_fftw_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_fftw_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_fftw_test.o `test -f '@srcsupport@/geocal_fftw_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_fftw_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_fftw_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_fftw_test.Po
@@ -14488,6 +14510,7 @@ distclean: distclean-am
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tile_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tiled_file_test.Po
+	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-array_ad.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-auto_derivative.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-blitz_array_serialize_support.Plo
@@ -15188,6 +15211,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tile_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tiled_file_test.Po
+	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-array_ad.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-auto_derivative.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-blitz_array_serialize_support.Plo

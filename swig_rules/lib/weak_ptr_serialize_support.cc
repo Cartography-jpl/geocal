@@ -2,45 +2,57 @@
 #include <set>
 #include <mutex>
 #include <iostream>
+#include <vector>
 
 using namespace SWIG_MAPPER_NAMESPACE;
 
-static std::set<const GenericObject*> ptr_referenced;
+// PtrSerializeLock is kept for compatibility (nothing in GeoCal uses it
+// any more, see PtrSerializeScope).
 static std::recursive_mutex ptr_referenced_mutex;
 static thread_local int ptr_serialize_depth = 0;
 
+namespace {
+// The mark sets of this thread, one per PtrSerializeScope, innermost
+// last. The first one is used outside any scope and is never removed.
+// (These used to be one process wide set, so a write nested in another
+// one, e.g. pickling a python object that holds a C++ object, cleared the
+// enclosing write's marks, and weak_ptrs written after it came back
+// empty.)
+std::vector<std::set<const GenericObject*> >& mark_stack()
+{
+  thread_local std::vector<std::set<const GenericObject*> > s(1);
+  return s;
+}
+
+std::set<const GenericObject*>& marks()
+{
+  return mark_stack().back();
+}
+}
+
 void SWIG_MAPPER_NAMESPACE::clear_ptr_serialized_reference()
 {
-  // Only the outermost PtrSerializeLock for this thread should reset
-  // the mark state -- a nested serialize_write* call (e.g. triggered
-  // while pickling a SWIG director object that itself holds other
-  // framework objects) must not wipe out the still-in-progress outer
-  // mark pass.
-  //if (ptr_serialize_depth <= 1)
-  //  ptr_referenced.clear();
-  //
-  // Not sure about the logic here. clear_ptr_serialized_reference is *only*
-  // called by mark_pointer, which is in turn *only* called by the various serialize_write
-  // functions. In C++, we don't nest the serialize_write functions. However, when we put
-  // python in the mix we might serialize an C++ object that contains a python object, which
-  // in turn contains another C++ object. Currently the serialization of python calls pickle,
-  // and pickle of a C++ object in turn calls serialization. This seems to mean that the
-  // logic above (ptr_referenced cleared only in the outermost call) is what we want. However,
-  // we get null pointer calls when we use that in framework unit tests. Leave in place what
-  // works, we can come back at some point and reason through this. It seems like we
-  // need some better logic here. I think we somehow need to handle pickling different, passing
-  // in an archive or something like that.
-  ptr_referenced.clear();
+  marks().clear();
 }
 
 void SWIG_MAPPER_NAMESPACE::add_ptr_serialized_reference(const GenericObject* P)
 {
-  ptr_referenced.insert(P);
+  marks().insert(P);
 }
 
 bool SWIG_MAPPER_NAMESPACE::is_ptr_serialized(const GenericObject* P)
 {
-  return ptr_referenced.find(P) != ptr_referenced.end();
+  return marks().count(P) > 0;
+}
+
+SWIG_MAPPER_NAMESPACE::PtrSerializeScope::PtrSerializeScope()
+{
+  mark_stack().emplace_back();
+}
+
+SWIG_MAPPER_NAMESPACE::PtrSerializeScope::~PtrSerializeScope()
+{
+  mark_stack().pop_back();
 }
 
 SWIG_MAPPER_NAMESPACE::PtrSerializeLock::PtrSerializeLock()

@@ -119,6 +119,20 @@ VicarFile::VicarFile(const std::string& Fname, access_type Access,
   open_unit();
 }
 
+#ifdef HAVE_VICAR_RTL
+// The VICAR RTL only compresses integer data. Writing compressed REAL or
+// DOUB data crashes the RTL (a segmentation fault in compress_writ_rec),
+// so refuse it up front.
+static void check_compression_type(const std::string& Type,
+				   VicarFile::compression Compress)
+{
+  if(Compress != VicarFile::NONE && (Type == "REAL" || Type == "DOUB"))
+    throw Exception("VICAR can't write compressed " + Type +
+		    " data (the RTL crashes). Use BYTE, HALF or FULL, or no "
+		    "compression");
+}
+#endif
+
 //-----------------------------------------------------------------------
 /// Create a new VICAR file with the given size.
 //-----------------------------------------------------------------------
@@ -131,6 +145,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
     number_sample_(Number_sample), number_band_(1), access_(WRITE)
 {
 #ifdef HAVE_VICAR_RTL
+  check_compression_type(Type, Compress);
   unit_ = file_name_to_unit(Fname);
   int status;
   switch(Compress) {
@@ -176,6 +191,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
 #ifdef HAVE_VICAR_RTL
   if(Org == "BIP")
     throw Exception("Note that BIP doesn't seem to currently work. This hasn't been worth fixing, so we'll need to fix it only if you actually need BIP");
+  check_compression_type(Type, Compress);
   unit_ = file_name_to_unit(Fname);
   int status;
   switch(Compress) {

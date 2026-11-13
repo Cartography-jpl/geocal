@@ -272,6 +272,75 @@ BOOST_FIXTURE_TEST_CASE(rpc_full_precision, RpcFixture)
   BOOST_CHECK_EQUAL(r.line_offset, rpc.line_offset);
 }
 
+// The RTL crashes writing compressed REAL or DOUB, so we refuse them (a
+// segmentation fault in compress_writ_rec before).
+BOOST_AUTO_TEST_CASE(compressed_real_refused)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  const char* types[] = {"REAL", "DOUB"};
+  for(const char* type : types) {
+    BOOST_CHECK_THROW(VicarFile("test_out/vicar_comp_real.img", 6, 7, type,
+				VicarFile::BASIC), Exception);
+    BOOST_CHECK_THROW(VicarFile("test_out/vicar_comp_real.img", 6, 7, 1, type,
+				"BSQ", VicarFile::BASIC2), Exception);
+  }
+}
+
+// The label list of a file open for write is kept up to date (it used to
+// only be updated when the file was reopened), and a double label keeps its
+// precision (label<double> used to always throw, since VICAR reports
+// double labels as REAL).
+BOOST_AUTO_TEST_CASE(label_list_and_double_label)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::string f = "test_out/vicar_label_list.img";
+  {
+    VicarFile out(f, 3, 4, "BYTE");
+    out.label_set("MYINT", 44);
+    out.label_set("DLAB", 1.234567890123);
+    out.label_set("DLAB", 1.234567890123, "GEOTIFF");
+    out.label_set("MYSTR", std::string("hello world"));
+    out.label_set("TOBEDELETED", 1);
+    out.label_delete("TOBEDELETED");
+    BOOST_CHECK(out.has_label("MYINT"));
+    BOOST_CHECK(out.has_label("DLAB", "GEOTIFF"));
+    BOOST_CHECK(!out.has_label("TOBEDELETED"));
+    BOOST_CHECK_EQUAL(out.property().count("GEOTIFF"), 1u);
+    BOOST_CHECK(out.label_type().find("DLAB")->second == VicarFile::VICAR_REAL);
+    BOOST_CHECK(out.label_type().find("MYSTR")->second ==
+		VicarFile::VICAR_STRING);
+  }
+  VicarFile in(f);
+  BOOST_CHECK_CLOSE(in.label<double>("DLAB"), 1.234567890123, 1e-12);
+  BOOST_CHECK_CLOSE(in.label<double>("DLAB", "GEOTIFF"), 1.234567890123,
+		    1e-12);
+  BOOST_CHECK_EQUAL(in.label<std::vector<double> >("DLAB").size(), 1u);
+  BOOST_CHECK_THROW(in.label<double>("NOT_THERE"), Exception);
+}
+
+// The GLAS/GFM file has a different name than the RSM file, so a file can
+// have both (they used to be the same name, so the second replaced the
+// first).
+BOOST_AUTO_TEST_CASE(glas_gfm_file_name)
+{
+  if(!VicarFile::vicar_available() || !have_serialize_supported())
+    return;
+  boost::shared_ptr<ImageGroundConnection> igc =
+    serialize_read<ImageGroundConnection>(test_data_dir() +
+					  "steep_igc_gfm.xml");
+  std::string f = "test_out/vicar_glas_name.img";
+  {
+    VicarFile out(f, 3, 4, "BYTE");
+    out.igc_glas_gfm(igc, VicarFile::GLAS_GFM_XML_FILE);
+  }
+  VicarFile in(f);
+  BOOST_CHECK_EQUAL(in.label<std::string>("GLAS_GFM_XML_FILE", "GEOTIFF"),
+		    "vicar_glas_name_glas_gfm.xml");
+  BOOST_CHECK(in.has_igc_glas_gfm());
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 

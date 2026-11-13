@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "geotiff_file.h"
+#include "geocal_exception.h"
 #include <iostream>
 #include <boost/make_shared.hpp>
 
@@ -51,6 +52,15 @@ BOOST_AUTO_TEST_CASE(serialization)
     serialize_read_string<GeotiffFile>(d);
   BOOST_CHECK_EQUAL(fr->file_name(), fname);
   BOOST_CHECK_EQUAL(fr->mode(), "r");
+}
+
+BOOST_AUTO_TEST_CASE(failures)
+{
+  // A file that couldn't be opened rethrew with no active exception, which
+  // terminated the program (backport of the develop_2_0 fix).
+  BOOST_CHECK_THROW(GeotiffFile("test_out/no_such_geotiff.tif", "r"),
+                    GeoCal::Exception);
+  BOOST_CHECK_THROW(GeotiffFile("test_out/no_such_dir/x.tif", "w"), GeoCal::Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

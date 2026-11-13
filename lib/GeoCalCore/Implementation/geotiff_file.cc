@@ -57,13 +57,13 @@ void GeotiffFile::init()
   if(!tif) {
     Exception e;
     e << "Trouble opening TIFF file " << fname_;
-    throw ;
+    throw e;
   }
   gtif = GTIFNew(tif);
   if(!gtif) {
     Exception e;
     e << "Trouble calling GTIFNew for file " << fname_;
-    throw ;
+    throw e;
   }
 }
 

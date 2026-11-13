@@ -2,6 +2,10 @@
 #include "geocal_gdal.h"
 #include "rpc_fixture.h"
 #include "ogr_coordinate.h"
+#include "gdal_raster_image.h"
+#include "gdal_multi_band.h"
+#include "nitf_support.h"
+#include <sstream>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(geocal_gdal, RpcFixture)
@@ -118,6 +122,63 @@ BOOST_AUTO_TEST_CASE(lunar_test)
   BOOST_CHECK(gdal_has_map_info(fname));
   Gdal<GInt16> f(fname.c_str());
   std::cerr << f.map_info() << "\n";
+}
+
+BOOST_AUTO_TEST_CASE(rpc_error_terms_round_trip)
+{
+  // error_random was never read back from the GDAL metadata (the check
+  // looked for ERR_BAND). Backport of the develop_2_0 fix.
+  Rpc r(rpc);
+  r.error_bias = 1.5;
+  r.error_random = 0.25;
+  {
+    GdalRasterImage out("test_out/geocal_gdal_err.tif", "GTiff", 10, 11, 1,
+                        GdalRasterImage::Byte);
+    out.set_rpc(r);
+  }
+  Rpc r2 = gdal_rpc("test_out/geocal_gdal_err.tif");
+  BOOST_CHECK_CLOSE(r2.error_bias, 1.5, 1e-6);
+  BOOST_CHECK_CLOSE(r2.error_random, 0.25, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(openex_options)
+{
+  // gdal_openex with no allowed drivers passed an empty (non-null) list,
+  // which means no driver is allowed, so it failed to open.
+  std::string fname = test_data_dir() + "cib_sample.img";
+  boost::shared_ptr<GDALDataset> d = gdal_openex(fname);
+  BOOST_CHECK_EQUAL(d->GetRasterXSize(), 100);
+  d = gdal_openex(fname, false, "HFA GTiff");
+  BOOST_CHECK_EQUAL(d->GetRasterYSize(), 200);
+  BOOST_CHECK_THROW(gdal_openex(fname, false, "GTiff PNG"), Exception);
+  BOOST_CHECK_THROW(gdal_openex("test_out/does_not_exist.img"), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(quaternion_to_nitf_2d)
+{
+  // The 2D version of quaternion_to_nitf indexed rows instead of columns.
+  blitz::Array<double, 2> q2(3, 4);
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 4; ++j)
+      q2(i, j) = 0.1 * (i + 1) * (j + 1);
+  blitz::Array<double, 2> n2 = quaternion_to_nitf(q2);
+  for(int i = 0; i < 3; ++i) {
+    blitz::Array<double, 1> row(q2(i, blitz::Range::all()).copy());
+    blitz::Array<double, 1> expect = quaternion_to_nitf(row);
+    for(int j = 0; j < 4; ++j)
+      BOOST_CHECK_CLOSE(n2(i, j), expect(j), 1e-12);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(gdal_multi_band_print_new_file)
+{
+  // Printing a GdalMultiBand for a file we created (no file names
+  // recorded) indexed an empty vector.
+  GdalMultiBand mb("test_out/gdal_mb_print.tif", "GTiff", 5, 6, 2,
+		   GdalRasterImage::Byte);
+  std::ostringstream os;
+  os << mb;
+  BOOST_CHECK(os.str().find("GdalMultiBand") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

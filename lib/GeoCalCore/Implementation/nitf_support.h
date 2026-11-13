@@ -78,10 +78,10 @@ quaternion_to_nitf(const blitz::Array<T, 2>& Q)
     throw GeoCal::Exception("Array must be size 4");
   blitz::Array<T, 2> res(Q.rows(), 4);
   // Move real part
-  res(ra,0) = -Q(1,ra);
-  res(ra,1) = -Q(2,ra);
-  res(ra,2) = -Q(3,ra);
-  res(ra,3) = Q(0,ra);
+  res(ra,0) = -Q(ra,1);
+  res(ra,1) = -Q(ra,2);
+  res(ra,2) = -Q(ra,3);
+  res(ra,3) = Q(ra,0);
   return res;
 }
   

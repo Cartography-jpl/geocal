@@ -331,7 +331,12 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(const std::string& Fname,
     opt3.push_back(const_cast<char*>(opt3_str.back().c_str()));
   }
   opt3.push_back(0);
-  boost::shared_ptr<GDALDataset> data_set((GDALDataset *) GDALOpenEx(Fname.c_str(), (Update ? GA_Update : GA_ReadOnly), &(*opt1.begin()), &(*opt2.begin()), &(*opt3.begin())));
+  boost::shared_ptr<GDALDataset> data_set((GDALDataset *) GDALOpenEx(Fname.c_str(), (Update ? GA_Update : GA_ReadOnly),
+  // An empty (but non-null) list of allowed drivers means no driver is
+  // allowed, so pass null for an empty list.
+       (opt1.size() > 1 ? &(*opt1.begin()) : nullptr),
+       (opt2.size() > 1 ? &(*opt2.begin()) : nullptr),
+       (opt3.size() > 1 ? &(*opt3.begin()) : nullptr)));
   if(!data_set.get())
     throw Exception("Trouble opening file " + Fname);
   return data_set;
@@ -646,7 +651,7 @@ Rpc GeoCal::gdal_rpc(const GDALDataset& D)
 	res.error_bias = gdal_metadata<double>(D, "RPC_ERR_BIAS");
       else
 	res.error_bias = 0.0;
-      if(const_cast<GDALDataset&>(D).GetMetadataItem("RPC_ERR_BAND", ""))
+      if(const_cast<GDALDataset&>(D).GetMetadataItem("RPC_ERR_RAND", ""))
 	res.error_random = gdal_metadata<double>(D, "RPC_ERR_RAND");
       else
 	res.error_random = 0.0;
@@ -674,8 +679,8 @@ Rpc GeoCal::gdal_rpc(const GDALDataset& D)
 	res.error_bias = gdal_metadata<double>(D, "ERR_BIAS", "RPC");
       else
 	res.error_bias = 0.0;
-      if(const_cast<GDALDataset&>(D).GetMetadataItem("ERR_BAND", "RPC"))
-	res.error_random = gdal_metadata<double>(D, "ERR_BIAS", "RPC");
+      if(const_cast<GDALDataset&>(D).GetMetadataItem("ERR_RAND", "RPC"))
+	res.error_random = gdal_metadata<double>(D, "ERR_RAND", "RPC");
       else
 	res.error_random = 0.0;
       res.height_offset = gdal_metadata<double>(D, "HEIGHT_OFF", "RPC");

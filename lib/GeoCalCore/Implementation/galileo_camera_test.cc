@@ -58,5 +58,32 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_EQUAL(camr->number_band(), 1);
 }
 
+BOOST_AUTO_TEST_CASE(frame_coordinate_derivative)
+{
+  // Derivative of the frame coordinate with respect to the look vector,
+  // compared to finite differences. The derivative of the nonlinearity
+  // correction was left out (backport of the develop_2_0 fix).
+  GalileoCamera cam;
+  FrameCoordinate fc(100, 700);
+  ScLookVector sl = cam.sc_look_vector(fc, 0);
+  ScLookVectorWithDerivative sld(AutoDerivative<double>(sl.look_vector[0], 0, 3),
+				 AutoDerivative<double>(sl.look_vector[1], 1, 3),
+				 AutoDerivative<double>(sl.look_vector[2], 2, 3));
+  FrameCoordinateWithDerivative fcd = cam.frame_coordinate_with_derivative(sld, 0);
+  double eps = 1e-5 * sl.length();
+  for(int i = 0; i < 3; ++i) {
+    ScLookVector sl2 = sl;
+    sl2.look_vector[i] += eps;
+    FrameCoordinate fc2 = cam.frame_coordinate(sl2, 0);
+    ScLookVector sl3 = sl;
+    sl3.look_vector[i] -= eps;
+    FrameCoordinate fc3 = cam.frame_coordinate(sl3, 0);
+    double dline = (fc2.line - fc3.line) / (2 * eps);
+    double dsamp = (fc2.sample - fc3.sample) / (2 * eps);
+    BOOST_CHECK_CLOSE(fcd.line.gradient()(i), dline, 1e-3);
+    BOOST_CHECK_CLOSE(fcd.sample.gradient()(i), dsamp, 1e-3);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

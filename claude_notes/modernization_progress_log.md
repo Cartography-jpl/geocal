@@ -1345,6 +1345,10 @@ item 6). Proposed: about 60 fix now, 15 Phase 6, 5 accept, 2 delete, 4 for the m
   a test bug: `geocal_exception/format_constructor` compared two `Exception("inner")` objects made on
   different lines, and their printed stack traces differ in a debug build (line numbers). It now
   compares with the same object.
+* **Sanitizer build result (`08650bd4`, no wrapper):** `make -j12 check` in `build-asan` compiles everything
+  with `vptr` on, and passes 213/213 suites with no ASan, UBSan or LeakSanitizer report. 93 minutes, sharing
+  the machine with `maintain_1.28` builds (about 25 alone). This is "Before Phase 2" step 3's sanitizer
+  build.
 * framework (`fp_exception.h`) and the skeleton (`skeleton_exception.h`) have the same member
   `operator<<`. Both should get the same change (maintainer: the change is small, no reason not to);
   recorded in the plan's §4 framework notes. Not done yet in either.

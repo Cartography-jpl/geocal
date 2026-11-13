@@ -5,13 +5,13 @@
 # may contains fill values). For those GCPs we find the CE90 error to the
 # reference for each of the igcs.
 
-import geocal
 import matplotlib.pyplot as plt
-import matplotlib.mlab as mlab
 import numpy as np
 
+import geocal
+
 version = "February 21, 2013"
-usage = '''Usage:
+usage = """Usage:
   tiepoint_to_error [options] <tpcol_in> <dem_in> <igccol>
   tiepoint_to_error -h | --help
   tiepoint_to_error -v | --version
@@ -31,7 +31,7 @@ Options:
 
   -v --version      
        Print program version
-'''
+"""
 
 args = geocal.docopt_simple(usage, version=version)
 
@@ -40,51 +40,65 @@ dem = geocal.read_shelve(args.dem_in)
 igccol = geocal.read_shelve(args.igccol)
 
 # The calculation here is for the CE90%. The details of how to calculate this
-# can be found in Dr. Charles G. O'Hara "Accuracy Analyst: A Horizontal 
+# can be found in Dr. Charles G. O'Hara "Accuracy Analyst: A Horizontal
 # Accuracy Assessment Tool.
 goodtp = geocal.TiePointCollection()
-diff = [ [ ] for i in range(tpcol[0].number_image)]
+diff = [[] for i in range(tpcol[0].number_image)]
 for tp in tpcol:
-    if(tp.is_gcp):
+    if tp.is_gcp:
         smp, ln = dem.map_info.coordinate(tp.ground_location)
-        if(ln > 0 and ln < dem.map_info.number_y_pixel and
-           smp > 0 and smp < dem.map_info.number_x_pixel):
+        if (
+            ln > 0
+            and ln < dem.map_info.number_y_pixel
+            and smp > 0
+            and smp < dem.map_info.number_x_pixel
+        ):
             h = dem.elevation(int(ln), int(smp))
-            if(h > -9000):
-                gp = dem.map_info.ground_coordinate(smp,ln, geocal.SimpleDem(h))
+            if h > -9000:
+                gp = dem.map_info.ground_coordinate(smp, ln, geocal.SimpleDem(h))
                 for i in range(len(diff)):
-                    iloc = tp.image_location[i]
-                    if(iloc is not None):
+                    iloc = tp.image_coordinate(i)
+                    if iloc is not None:
                         ilocpred = igccol.image_coordinate(i, gp)
                         r = igccol.image_ground_connection(i).resolution_meter(ilocpred)
-                        dist = r * sqrt(((iloc[0].line - ilocpred.line)) ** 2 + (iloc[0].sample - ilocpred.sample) ** 2)
+                        dist = r * np.sqrt(
+                            (iloc.line - ilocpred.line) ** 2
+                            + (iloc.sample - ilocpred.sample) ** 2
+                        )
                         diff[i].append(dist)
                 goodtp.append(tp)
 
-print "%d gcps out of %d had elevation data" % (goodtp.number_gcp, tpcol.number_gcp)
-print
+print(f"{goodtp.number_gcp} gcps out of {tpcol.number_gcp} had elevation data")
+print()
 for i in range(len(diff)):
-    print "Igc %d had %d matches" % ((i + 1), len(diff[i]))
+    print(f"Igc {i + 1} had {len(diff[i])} matches")
     d = np.array(diff[i])
     d.sort()
-    print "90% CE: ", d[len(d) * .9]
-    print
+    print("90% CE: ", d[int(len(d) * 0.9)])
+    print()
     mu = 0
-    sigma = sqrt(((d - mu) ** 2).mean())
-    n, bins, patchs = plt.hist(d, bins=50, facecolor='green', normed=1)
-    y = mlab.normpdf( bins, mu, sigma)
-    l = plt.plot(bins, y, 'r--', linewidth=1)
+    sigma = np.sqrt(((d - mu) ** 2).mean())
+    n, bins, patchs = plt.hist(d, bins=50, facecolor="green", density=True)
+    # Normal pdf (matplotlib.mlab.normpdf was removed from matplotlib)
+    y = np.exp(-(((bins - mu) / sigma) ** 2) / 2) / (sigma * np.sqrt(2 * np.pi))
+    l = plt.plot(bins, y, "r--", linewidth=1)
     plt.xlabel("Difference meters")
     plt.ylabel("Fraction")
     plt.title("Histogram of differences")
     plt.grid(True)
-    plt.text(0.8,0.9, "Difference mean: %f\nDifference sigma: %f" %(mu, sigma),
-             ha='center', va='center', transform = plt.axes().transAxes)
+    plt.text(
+        0.8,
+        0.9,
+        f"Difference mean: {mu:f}\nDifference sigma: {sigma:f}",
+        ha="center",
+        va="center",
+        transform=plt.gca().transAxes,
+    )
     plt.show()
     plt.clf()
-    n, bins, patchs = plt.hist(d, bins=50, facecolor='green', 
-                               normed=1,
-                               cumulative=1, range=(0,2))
+    n, bins, patchs = plt.hist(
+        d, bins=50, facecolor="green", density=True, cumulative=1, range=(0, 2)
+    )
     plt.xlabel("Difference meters")
     plt.ylabel("Cumulative Fraction")
     plt.title("Cumulative Histogram of Differences")

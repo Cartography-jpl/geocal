@@ -124,4 +124,28 @@ BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_accuracy)
   BOOST_CHECK_SMALL(res(i, 4) - g.height_reference_surface(), 10.0);
 }
 
+// ARRAY_LOCAL_MEDIAN_REPEAT gives the border the value of the nearest window
+// that fits entirely in the array, including the corners (the border used to
+// be processed in place, so the left corners picked up a truncated window
+// value). Interior pixels have a full window, so the TRUNCATE result there is
+// the expected value.
+BOOST_AUTO_TEST_CASE(local_median_repeat_corners)
+{
+  blitz::Array<double, 2> d(12, 14);
+  for(int i = 0; i < d.rows(); ++i)
+    for(int j = 0; j < d.cols(); ++j)
+      d(i, j) = ((i * 31 + j * 13) % 17) * 1.5;
+  int hnr = 1, hnc = 2;
+  blitz::Array<double, 2> r = array_local_median(d, 2 * hnr + 1, 2 * hnc + 1,
+                                                 ARRAY_LOCAL_MEDIAN_REPEAT);
+  blitz::Array<double, 2> e = array_local_median(d, 2 * hnr + 1, 2 * hnc + 1,
+                                                 ARRAY_LOCAL_MEDIAN_TRUNCATE);
+  int nr = d.rows(), nc = d.cols();
+  for(int i = 0; i < nr; ++i)
+    for(int j = 0; j < nc; ++j)
+      BOOST_CHECK_SMALL(r(i, j) - e(std::min(std::max(i, hnr), nr - hnr - 1),
+                                    std::min(std::max(j, hnc), nc - hnc - 1)),
+                        1e-10);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

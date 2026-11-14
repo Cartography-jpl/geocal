@@ -8519,6 +8519,10 @@ static PyMethodDef SwigMethods[] = {
 		"new_RsmBParameterDesc(ImageGroundConnection Igc, double H_min, double H_max) -> RsmBParameterDesc\n"
 		"\n"
 		"GeoCal::RsmBParameterDesc::RsmBParameterDesc\n"
+		"Create a RsmBParameterDesc.  \n"
+		"\n"
+		"We create a LocalRcConverter that matches the given Igc.  \n"
+		"\n"
 		""},
 	 { "RsmBParameterDesc__v_number_parameter", _wrap_RsmBParameterDesc__v_number_parameter, METH_O, "\n"
 		"RsmBParameterDesc__v_number_parameter(RsmBParameterDesc self) -> int\n"
@@ -8628,6 +8632,10 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"new_RsmBParameterDesc(ImageGroundConnection Igc, double H_min, double H_max) -> RsmBParameterDesc\n"
 		"\n"
 		"GeoCal::RsmBParameterDesc::RsmBParameterDesc\n"
+		"Create a RsmBParameterDesc.  \n"
+		"\n"
+		"We create a LocalRcConverter that matches the given Igc.  \n"
+		"\n"
 		""},
 	 { "RsmBParameterDesc__v_number_parameter", _wrap_RsmBParameterDesc__v_number_parameter, METH_O, "\n"
 		"_v_number_parameter(RsmBParameterDesc self) -> int\n"

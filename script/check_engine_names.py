@@ -33,6 +33,8 @@ ALLOWED = {
     "geocal_autoderivative_quaternion.h": "serializer for boost::math::quaternion<AutoDerivative>",
     "rsm_multi_section.cc": "serializer for a blitz::Array of RsmBase pointers",
     "gdal_raster_image.cc": "save/load_construct_data (GdalRasterImage has no default constructor)",
+    "gdal_raster_image.h": "declares save/load_construct_data (GdalRasterImage has no default constructor)",
+    "srtm_dem.h": "load_construct_data (SrtmDem has no default constructor)",
     "array_ad.cc": "registers the template ArrayAd<T, D> as a GenericObject (GEOCAL_BASE takes a name, not a template)",
     "blitz_array_serialize_support_test.cc": "test that reads and writes archives directly",
     "image_coordinate_test.cc": "test that reads and writes archives directly",

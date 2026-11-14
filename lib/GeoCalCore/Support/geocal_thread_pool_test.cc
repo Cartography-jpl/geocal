@@ -132,7 +132,7 @@ BOOST_AUTO_TEST_CASE(concurrent_use)
   BOOST_CHECK_EQUAL(tpool.number_thread(), ThreadPool::default_number_thread);
   // Once we have waited, another thread can use the pool.
   bool other_thread_ok = false;
-  std::thread t3([&tpool, &other_thread_ok]() {
+  std::thread t3([&other_thread_ok]() {
     std::vector<int> res(10, -1);
     parallel_row_blocks(10, 5, [&res](int, int istart, int iend) {
       for(int i = istart; i < iend; ++i)

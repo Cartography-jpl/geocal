@@ -147,6 +147,7 @@ BOOST_AUTO_TEST_CASE(timing)
   int count = 0;
   for(RasterImageTileIterator i(ps.raster_image(0)); !i.end(); ++i)
     ++count;
+  BOOST_TEST_MESSAGE("Number of tiles: " << count);
   for(RasterImageTileIterator i(ps.raster_image(0)); !i.end(); ++i) {
     Array<double, 3> d(ps.read_double(i.istart(), i.jstart(), i.number_line(),
                                       i.number_sample()));

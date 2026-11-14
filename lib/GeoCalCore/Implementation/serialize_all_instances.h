@@ -90,7 +90,8 @@ auto serialize_instance_print_os(std::ostream& Os, const T& V, long)
 }
 
 template<class T>
-void serialize_instance_print_os(std::ostream& Os, const T& V, ...)
+void serialize_instance_print_os(std::ostream& Os, [[maybe_unused]] const T& V,
+                                 ...)
 {
   Os << "(class has no print)";
 }

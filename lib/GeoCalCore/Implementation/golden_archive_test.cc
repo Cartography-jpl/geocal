@@ -130,7 +130,6 @@ BOOST_AUTO_TEST_CASE(write_identical)
     BOOST_TEST_MESSAGE("Wrote " << n << " golden archives to " << golden_dir());
     return;
   }
-  int missing = 0;
   for(auto e : entries()) {
     std::string golden;
     if(!read_file(golden_dir() + file_name(e->name), golden)) {
@@ -142,7 +141,6 @@ BOOST_AUTO_TEST_CASE(write_identical)
         BOOST_ERROR("No golden archive for "
                     << e->name << " (" << golden_dir() << file_name(e->name)
                     << "). If this is a new class, run make golden-update.");
-        ++missing;
       }
       continue;
     }

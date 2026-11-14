@@ -420,6 +420,11 @@ class Doxy2SWIG:
                 continue
             if n.attributes['kind'].value in ['variable', 'typedef']:
                 continue
+            # Deleted functions (e.g., a deleted copy constructor) have
+            # no documentation, and their empty entry would replace the
+            # documented overload's.
+            if self.is_deleted(n):
+                continue
             if not self.get_specific_subnodes(n, 'definition'):
                 continue
             name = self.extract_text(self.get_specific_subnodes(n, 'name'))
@@ -432,6 +437,11 @@ class Doxy2SWIG:
                 sig_dict[sig] = [n]
         return sig_dict
     
+    def is_deleted(self, node):
+        """True if the memberdef node is a deleted function (= delete)."""
+        args = self.extract_text(self.get_specific_subnodes(node, 'argsstring'))
+        return args.replace(' ', '').endswith('=delete')
+
     def handle_typical_memberdefs_no_overload(self, signature, memberdef_nodes):
         """Produce standard documentation for memberdef_nodes."""
         for n in memberdef_nodes:
@@ -665,7 +675,7 @@ class Doxy2SWIG:
             if self.with_constructor_list:
                 constructor_nodes = []
                 for n in self.get_specific_subnodes(node, 'memberdef', recursive=2):
-                    if n.attributes['prot'].value == 'public':
+                    if n.attributes['prot'].value == 'public' and not self.is_deleted(n):
                         if self.extract_text(self.get_specific_subnodes(n, 'definition')) == classdefn + '::' + classname:
                             constructor_nodes.append(n)
                 for n in constructor_nodes:

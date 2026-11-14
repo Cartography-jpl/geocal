@@ -1,0 +1,1 @@
+2	bindings/python/swig/camera_wrap.cc: warning: variable 'result' is used uninitialized whenever 'if' condition is true [-Wsometimes-uninitialized]

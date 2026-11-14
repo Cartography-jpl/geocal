@@ -159,6 +159,12 @@ class GeoCalTempFile(geocal_swig.generic_object.GenericObject):
         __init__(GeoCalTempFile self) -> GeoCalTempFile
 
         GeoCal::GeoCalTempFile::GeoCalTempFile
+        Create a new, empty, file with a unique name in the temporary directory.  
+
+        mkstemp creates the file, so another process can't take the same name in between
+        (std::filesystem has nothing like boost::filesystem::unique_path, which this
+        used before).  
+
         """
         _geocal_temp_file.GeoCalTempFile_swiginit(self, _geocal_temp_file.new_GeoCalTempFile())
     _v_temp_fname = _swig_new_instance_method(_geocal_temp_file.GeoCalTempFile__v_temp_fname)

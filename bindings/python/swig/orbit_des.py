@@ -206,6 +206,14 @@ class PosCsephb(geocal_swig.generic_object.GenericObject):
         __init__(PosCsephb self, Orbit Orb, Time Min_time, Time Max_time, double Tstep, GeoCal::PosCsephb::InterpolationType Itype=LINEAR, GeoCal::PosCsephb::LagrangeOrder Lagrange_order=NO_LAGRANGE, GeoCal::PosCsephb::EphemerisDataQuality E_quality=EPHEMERIS_QUALITY_GOOD, GeoCal::PosCsephb::EphemerisSource E_source=ACTUAL, GeoCal::PosCsephb::PositionType P_type=SAME_AS_ORBIT) -> PosCsephb
 
         GeoCal::PosCsephb::PosCsephb
+        Constructor.  
+
+        We sample the position of the given Orbit at fixed spaces times. This version
+        goes from the min_time() of the Orbit, up to max_time() (or more accurately, the
+        largest time min_time()  
+
+        *   i * Tstep that is <= max_time()).  
+
         """
         _orbit_des.PosCsephb_swiginit(self, _orbit_des.new_PosCsephb(*args))
     pos_vel = _swig_new_instance_method(_orbit_des.PosCsephb_pos_vel)

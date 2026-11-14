@@ -1637,3 +1637,26 @@ One commit per library, each with `make check` 213/213, python 2178 passed (as t
   longer has SWIG rules to copy from), now say `boost::archive::`, and `geocal_serialize_support.h`'s global
   `using` declarations are gone (release note). `geocal_quaternion.cc` keeps its own file-level `using`s.
 * Results: 213/213, python 2178 passed.
+
+### 2026-11-13: Phase 2 end of phase checks, fixes found by them
+
+* `check_all.sh` over build-pixi (gcc 15), build-gcc14, build-clang, build-werror and build-noser
+  (`--cxx-only`): every build, `make check`, golden, format and lint passed; the engine-names step failed.
+  * Item 6's `boost::archive::` qualification in `hdf_orbit.cc` named the engine in class code. New macro
+    `GEOCAL_SPLIT_INSTANTIATE(...)` in `geocal_serialize_support.h` (variadic, as a template's name has commas;
+    `GEOCAL_SPLIT_IMPLEMENT` uses it), used for the five `HdfOrbit` instantiations.
+  * `srtm_dem.h` and `gdal_raster_image.h` (from the triage #58 and #51 work, so this step was already failing
+    before Phase 2) have `load_construct_data` and friends for classes without a default constructor: engine
+    code, added to `check_engine_names.py`'s `ALLOWED` like `gdal_raster_image.cc`.
+* clang warned in four of geocal's own files (now zero tolerance): an unused counter in `golden_archive_test.cc`,
+  one in `pan_sharpen_test.cc` (now printed), an unused lambda capture in `geocal_thread_pool_test.cc`, an unused
+  parameter in `serialize_all_instances.h`. Fixed; the baselines in `script/check_all_baseline/` (added to the
+  repository, as `check_all.sh` needs them) only list wrapper (`camera_wrap.cc`, clang) and Boost.Geometry
+  R-tree (`-Wmaybe-uninitialized` in `stl_heap.h`, gcc 14 only) warnings.
+* The API snapshot diff against the Phase 2 baseline found three constructor docstrings (`IgcRayCaster`,
+  `PosCsephb`, `RsmBParameterDesc`) that had lost their text in item 4: doxygen lists the deleted copy
+  constructor that replaced `boost::noncopyable`, `doxy2swig.py` wrote an empty `%feature("docstring")` for it,
+  and SWIG keeps the last one for a name. `swig_rules/doxy2swig.py` now skips deleted functions (as it skips
+  non-public ones). Moving the deletes within the class doesn't help (doxygen orders the members itself).
+  `GeoCalTempFile`'s constructor gained its docstring the same way. The API diff is now only the intended
+  `GeoCalTempFile` and `LocationToFile` doc changes (and `__firstlineno__`).

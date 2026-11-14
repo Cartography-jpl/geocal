@@ -57,8 +57,8 @@ IpiImageGroundConnection::cf_look_vector_arr
 			       nsubpixel_sample, nintegration_step, 2, 3);
   // Much of the time, cf_look_vector_arr is called repeatedly with
   // the same number of subpixels. We fill this in if we don't match.
-  if(nsubpixel_line != (int) sc_look_vector_cache.shape()[1] ||
-     nsubpixel_sample != (int) sc_look_vector_cache.shape()[2]) {
+  if(nsubpixel_line != (int) sc_look_vector_cache.shape()[2] ||
+     nsubpixel_sample != (int) sc_look_vector_cache.shape()[3]) {
     sc_look_vector_cache.resize
       (boost::extents[nline_framelet]
        [ipi_->camera()->number_sample(ipi_->band())]

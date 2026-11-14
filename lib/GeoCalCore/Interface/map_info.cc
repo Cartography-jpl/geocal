@@ -3,6 +3,7 @@
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
 #include <boost/make_shared.hpp>
+#include <format>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -381,6 +382,10 @@ MapInfo MapInfo::subset(double x_index, double y_index, int nx_pixel,
 MapInfo MapInfo::scale(double Number_x_per_pixel,
                        double Number_y_per_pixel) const
 {
+  if(!(Number_x_per_pixel > 0) || !(Number_y_per_pixel > 0))
+    throw Exception(std::format(
+        "MapInfo::scale needs scale factors greater than 0, got {} and {}",
+        Number_x_per_pixel, Number_y_per_pixel));
   int nx_pixel = static_cast<int>(floor(number_x_pixel() / Number_x_per_pixel));
   int ny_pixel = static_cast<int>(floor(number_y_pixel() / Number_y_per_pixel));
   MapInfo res(*this);

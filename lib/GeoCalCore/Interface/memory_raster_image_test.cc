@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "memory_raster_image.h"
+#include "raster_image_multi_band_variable.h"
+#include <boost/make_shared.hpp>
 
 using namespace GeoCal;
 
@@ -114,6 +116,26 @@ BOOST_AUTO_TEST_CASE(memory_map_projected_image)
   //     BOOST_CHECK(distance(*im3.ground_coordinate(ImageCoordinate(i, j)),
   //  	          *im.ground_coordinate(ImageCoordinate(i + 2, j + 3))) < 1e-4);
   //   }
+}
+
+BOOST_AUTO_TEST_CASE(negative_size)
+{
+  // A negative size used to make a blitz array with a negative extent,
+  // which crashed. A size of 0 is fine.
+  MemoryRasterImage m(10, 10);
+  BOOST_CHECK_THROW(m.read(1, 1, -2, -2), Exception);
+  BOOST_CHECK_THROW(m.read(1, 1, 2, -1), Exception);
+  BOOST_CHECK_THROW(m.read_double(1, 1, -2, 2), Exception);
+  BOOST_CHECK_EQUAL(m.read(1, 1, 0, 0).size(), 0);
+  BOOST_CHECK_EQUAL(m.read_double(1, 1, 0, 3).size(), 0);
+  BOOST_CHECK_THROW(MemoryRasterImage(-5, 10), Exception);
+  BOOST_CHECK_THROW(MemoryRasterImage(5, -1, 3), Exception);
+  BOOST_CHECK_EQUAL(MemoryRasterImage(0, 0).number_line(), 0);
+  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+      new RasterImageMultiBandVariable);
+  mb->add_raster_image(boost::make_shared<MemoryRasterImage>(10, 10));
+  BOOST_CHECK_THROW(mb->read(1, 1, -2, 2), Exception);
+  BOOST_CHECK_THROW(mb->read_double(1, 1, 2, -2), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

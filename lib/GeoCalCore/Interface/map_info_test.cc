@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <limits>
 #include "map_info.h"
 #include <cmath>
 
@@ -338,6 +339,18 @@ BOOST_AUTO_TEST_CASE(subset_and_scale)
   BOOST_CHECK_EQUAL(sc2.number_x_pixel(), 33);
   BOOST_CHECK_EQUAL(sc2.number_y_pixel(), 66);
   BOOST_CHECK_CLOSE(sc2.lrc_x(), 50 + 33 * 0.3, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(scale_errors)
+{
+  MapInfo m(boost::make_shared<GeodeticConverter>(), 50, 60, 60, 40, 100, 200);
+  // A scale of 0 used to give a map with INT_MIN pixels.
+  BOOST_CHECK_THROW(m.scale(0, 1), Exception);
+  BOOST_CHECK_THROW(m.scale(1, 0), Exception);
+  BOOST_CHECK_THROW(m.scale(-1, 1), Exception);
+  BOOST_CHECK_THROW(m.scale(std::numeric_limits<double>::quiet_NaN(), 1),
+                    Exception);
+  BOOST_CHECK_EQUAL(m.scale(0.5, 2).number_x_pixel(), 200);
 }
 
 BOOST_AUTO_TEST_CASE(cover_errors)

@@ -196,6 +196,15 @@ BOOST_AUTO_TEST_CASE(copy_and_move)
   BOOST_CHECK_EQUAL(lf2.find(0, 0), "c");
   lf = std::move(lf3);
   BOOST_CHECK_EQUAL(lf.find(5, 5), "a");
+  // A moved from object can also be copied and assigned from (this was
+  // a null pointer dereference).
+  // NOLINTNEXTLINE(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
+  LocationToFile lf4(lf3);
+  BOOST_CHECK_EQUAL(lf4.find(5, 5), "");
+  lf4.add(0, 0, 1, 1, "d");
+  BOOST_CHECK_EQUAL(lf4.find(0, 0), "d");
+  lf4 = lf3;
+  BOOST_CHECK_EQUAL(lf4.find(0, 0), "");
 }
 
 BOOST_AUTO_TEST_CASE(bad_range)

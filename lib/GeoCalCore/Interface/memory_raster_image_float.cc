@@ -24,6 +24,7 @@ blitz::Array<double, 2> MemoryRasterImageFloat::read_double(int Lstart,
                                                             int Nline,
                                                             int Nsamp) const
 {
+  RasterImage::check_read_size(Nline, Nsamp);
   if(Lstart < 0 || Lstart + Nline > number_line() || Sstart < 0 ||
      Sstart + Nsamp > number_sample()) {
     Exception e;

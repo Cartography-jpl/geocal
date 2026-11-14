@@ -38,7 +38,8 @@ LocationToFile::LocationToFile() : impl(std::make_unique<Impl>())
 }
 
 LocationToFile::LocationToFile(const LocationToFile& V)
-  : impl(std::make_unique<Impl>(*V.impl)), filename(V.filename)
+  : impl(V.impl ? std::make_unique<Impl>(*V.impl) : nullptr),
+    filename(V.filename)
 {
 }
 
@@ -51,7 +52,7 @@ LocationToFile::LocationToFile(LocationToFile&& V) noexcept
 LocationToFile& LocationToFile::operator=(const LocationToFile& V)
 {
   if(this != &V) {
-    impl = std::make_unique<Impl>(*V.impl);
+    impl = (V.impl ? std::make_unique<Impl>(*V.impl) : nullptr);
     filename = V.filename;
   }
   return *this;

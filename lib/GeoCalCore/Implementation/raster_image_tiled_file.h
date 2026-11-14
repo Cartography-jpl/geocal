@@ -89,6 +89,7 @@ public:
   blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
                                       int Number_sample) const override
   {
+    RasterImage::check_read_size(Number_line, Number_sample);
     boost::array<index, 2> min_index = {{Lstart, Sstart}};
     boost::array<index, 2> max_index = {
         {Lstart + Number_line, Sstart + Number_sample}};

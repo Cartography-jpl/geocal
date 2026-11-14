@@ -984,6 +984,7 @@ public:
   blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
                                       int Number_sample) const override
   {
+    RasterImage::check_read_size(Number_line, Number_sample);
     blitz::Array<double, 2> res(Number_line, Number_sample);
     f_->read_double(band_, Lstart, Sstart, 1, Number_line, Number_sample,
                     res.data());

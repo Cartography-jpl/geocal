@@ -79,6 +79,7 @@ const blitz::Array<double, 2>& CalcRaster::swap(int Line, int Sample) const
 blitz::Array<double, 2> CalcRaster::read_double(int Lstart, int Sstart,
                                                 int Nline, int Nsamp) const
 {
+  RasterImage::check_read_size(Nline, Nsamp);
   if(Lstart == lstart && Sstart == sstart && data.rows() == Nline &&
      data.cols() == Nsamp)
     return data;

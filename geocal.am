@@ -200,6 +200,10 @@ ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_orbit.o
 ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_image_ground_connection.o
 ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_igc_collection.o
 ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_image_ground_connection_subset.o
+# Not in the archives, but ecostress_igc_collection.o uses its typeinfo.
+# (The gcc builds link without it only because conda's -ffunction-sections
+# and --gc-sections drop the function that does; the clang build doesn't.)
+ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_orbit_offset_correction.o
 # The rest of the ECOSTRESS library. These are only compiled, as a check
 # that a geocal change doesn't break them (the test doesn't use them,
 # and linking them would need the HDF-EOS library).
@@ -207,7 +211,6 @@ ECOSTRESS_COMPILE_OBJ = ecostress_archive/coordinate_convert.o
 ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_band_to_band.o
 ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_memory_raster_image_float.o
 ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_orbit_l0_fix.o
-ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_orbit_offset_correction.o
 ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_rad_apply.o
 ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_rad_average.o
 ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_resampler.o

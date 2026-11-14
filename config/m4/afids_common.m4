@@ -13,12 +13,16 @@ AC_REQUIRE([AC_PROG_CC])
 # but apparently hasn't been fixed. We work around this by checking if
 # the CXX program is actually on the system.
 AC_REQUIRE([AC_PROG_CXX])
+# Only the program, the first word: AC_PROG_CXX may have added a flag
+# (e.g. "-std=gnu++11"), so with CXX given as a full path the file test
+# failed and the configure stopped.
+afids_cxx_prog=${CXX%% *}
 # First check for CXX directly, in case the file path was given
-if test -f "$CXX" && test -x "$CXX"; then
+if test -f "$afids_cxx_prog" && test -x "$afids_cxx_prog"; then
     HAVE_CXX=yes
 else
    # Then check on path
-   AC_CHECK_PROG(HAVE_CXX, $CXX, yes, no)
+   AC_CHECK_PROG(HAVE_CXX, $afids_cxx_prog, yes, no)
 fi
 if test "$HAVE_CXX" = "no"; then
    AC_MSG_ERROR([Could not find a c++ compiler]);

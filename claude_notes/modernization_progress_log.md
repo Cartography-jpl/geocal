@@ -1667,3 +1667,14 @@ One commit per library, each with `make check` 213/213, python 2178 passed (as t
   `min_index()` is then zeros; nothing uses an empty tile's). `tile_layout` also checks an empty range away
   from 0 and refilling the tile. New in Phase 2, so not a backport. Both suites then pass under the sanitizers
   with no report.
+* `make installcheck`: only the 12 known `picmtch5` failures (frenchpeas only). Python tests (`pytest -n 10`):
+  2178 passed, 358 skipped, 14 xfailed, as at the baseline. A full sanitizer rerun after the `Tile` fix:
+  213/213, no report.
+* Coverage (`make coverage`) first failed in gcovr's merge ("Got function `~SwigTypeMapperBase()` on multiple
+  lines"): the coverage build still had the objects and `.gcno` files of `PaintClass` (removed in Phase T2)
+  and an old `boost/backtrace`, compiled against an older header. `script/coverage.sh` now deletes the objects
+  and `.gcno` files whose source is gone after building. Result: C++ tests alone 89.0% (was 88.2% at the
+  2026-11-09 measurement), with Python 90.9% (was 90.1%); one Python failure, the known
+  `rsm_tiepoint_test` timeout at `-O0`.
+* **Phase 2 is done** on frenchpeas. Left for rifle: an MSP build (`msp.cc` changed), the Boost ≥ 1.88 path of
+  `boost_pcall.h`, and the ECOSTRESS archives (in the plan's open items).

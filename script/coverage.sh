@@ -98,6 +98,17 @@ if [ $do_build = yes ]; then
     make -j "$jobs" all > make.log 2>&1
     make install PYTHON_EDITABLE_MODE= > install.log 2>&1
     make -j "$jobs" geocal_test_all > make_test.log 2>&1
+    # Remove the objects and .gcno files of sources that no longer exist
+    # (e.g., a removed class). make leaves them, and gcovr reads them:
+    # one compiled against an older header fails gcovr's merge ("Got
+    # function ... on multiple lines").
+    find . -name '*.gcno' | while read -r f; do
+        d=$(dirname "$f"); b=$(basename "$f" .gcno)
+        s=${b#*-}
+        if ! ls "$srcdir/${d%/.libs}/$s".c* > /dev/null 2>&1; then
+            rm -f "$f" "$d/$b.o" "$d/$b.lo"
+        fi
+    done
 fi
 
 if [ $do_cpp = yes ]; then

@@ -3,10 +3,10 @@
 **Date:** 2026-10-22 (revised the same day after maintainer feedback; updated 2026-11-07 from the finished skeleton
 rehearsal, §0, then from an independent review of this plan, §0.5; updated 2026-11-09 from the skeleton's fresh review
 and its serialization/Blitz plan, §0.6)
-**Status (2026-11-13):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
+**Status (2026-11-14):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
-about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13). Phases 2–8
-have not started. What is still open from the finished phases, and who owns it, is in "Current state and open
+about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
+(2026-11-14). Phases 3–8 have not started. What is still open from the finished phases, and who owns it, is in "Current state and open
 items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7).
 **Where the record is:** `modernization_progress_log.md` has what each finished step did, measured and found.
 This file is the plan: what each step is for, a one-line status, and what is left. When a step is finished, put
@@ -43,12 +43,13 @@ reference pixi environment at `../geocal-build/build-pixi`.
 
 Checked against the tree at `2231b267`.
 
-**Done** (the record of each is in `modernization_progress_log.md`): Phase T; Phase 0; Phase 1; and the
+**Done** (the record of each is in `modernization_progress_log.md`): Phase T; Phase 0; Phase 1; Phase 2
+(library swaps, end of phase checks passed on frenchpeas 2026-11-14); and the
 "Before Phase 2" step: the bug triage (`bug_triage_2026-11.md`, every "fix now" row fixed), the rifle checks
 with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 213/213), and backport batch 1
 (105 commits on `maintain_1.28`, built and tested with gcc 15.2 and gcc 11.2, not pushed).
 
-**Next: Phase 2** (§5): items 1–6 done (2026-11-13); the end of phase checks are next.
+**Next: Phase 3** (GSL removal, §3.4).
 
 **Open from the finished phases, each with its owner:**
 
@@ -58,6 +59,7 @@ with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | `make_shared` (about 840 sites) | Phase 5 |
+| Phase 2 on rifle: an MSP build (`msp.cc`'s day of year now uses `std::chrono`), the Boost ≥ 1.88 path of `boost_pcall.h` (frenchpeas only has Boost < 1.88), and a check of the ECOSTRESS archives | next rifle session |
 | The ECOSTRESS archives embedded in HDF5 files, for the golden tests. The only item that needs something from outside the repository, so start collecting during Phase 2 | Before Phase 4 (§10 open item 1) |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
@@ -1208,7 +1210,8 @@ Phase 2; step 4 has no deadline, and this is its natural place.
 library this phase replaces (`location_to_file`, the `geocal_time` parsing and formatting, the file name
 handling that uses `boost::filesystem`); check that each swap's failure paths are among them before changing
 the code.
-**Status (2026-11-13):** in progress. Baseline recorded; items 1–6 done (log); the end of phase checks are next.
+**Status (2026-11-14): done** on frenchpeas: items 1–6 and the end of phase checks (log). The rifle checks are in
+"Current state and open items" at the top.
 1. **libsdbx → Boost.Geometry R-tree** (§3.6). *Done 2026-11-13* (the R-tree is in
    `location_to_file.cc`, not the header: Blitz's `CT` macro breaks Boost.Geometry's headers). This also removes the only warnings left in the gcc and
    clang builds that come from code in the repository (`-Wdeprecated-enum-enum-conversion`, 18 in one

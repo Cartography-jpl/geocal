@@ -66,7 +66,7 @@ with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13) |
 | Later backport batches to `maintain_1.28`; the branch is not pushed | After each review pass (§5 "Review passes"); pending list in the log |
-| A release step: downstream repositories, conda package, merge to `master` | Not in the plan until 2026-11-13; proposed as Phase 9 (§10 open item 14) |
+| The downstream repositories, the conda package, the merge to `master` | Out of scope (maintainer, 2026-11-13): planned later; advice in §5 "After this plan" |
 
 **Standing rules:** the sanitizer build and a clang 22 build are run by hand at the end of each phase and before
 a review pass (maintainer, 2026-11-12; setup in the log's 2026-11-13 entries). A bug fix on `develop_2_0` gets a
@@ -267,7 +267,8 @@ The plan was read in full against the tree, the log, framework's plan and the sk
   the triage's Phase 6 rows, the python subclass stack trace test and the MSP wrappers; review pass 2 also
   covers what Phases 3–5 change in `lib/`.
 * **A gap:** nothing in the plan released 2.0 or moved the downstream repositories, though §3.4, §9 and §10
-  rely on a "downstream migration". Proposed as Phase 9 (for the maintainer, §10 open item 14).
+  rely on a "downstream migration". The maintainer's answer: out of scope, planned later; §5 "After this plan"
+  says so and keeps a list of things to consider.
 * **Recommendations:** adopt `-Wconversion` in Phase 2 item 5 (the skeleton's flag set has it, and the
   `-Wsign-conversion` method applies; accepted the same day, as were leaving the MSP wrappers until Phase 6
   and removing `SQLiteShelf` with Phase 6's rename, §10); start collecting the ECOSTRESS archives during
@@ -1605,26 +1606,38 @@ comments from Phase 1 item 10, per thread archive base directory instead of
 can do TSan). Until then, avoid adding new non-const statics or unlocked
 `mutable` caches, so the list doesn't grow.
 
-### Phase 9: Release 2.0 and move the downstream repositories (proposed 2026-11-13)
-The plan had no step for this, though §3.4, §9 and §10 count on a
-"downstream migration". Proposed, for the maintainer to confirm or change
-(§10 open item 14); the detailed plan is written when Phase 6 is near, since
-its contents depend on what Phases 5 and 6 turn out to break:
-* **A migration guide** made from `RELEASE_NOTES_2.0.md`: the script
-  (`boost_to_std_ptr.py`), the renamed serialization functions, the `gsl_*`
-  removals, the python API changes, the shelve shim.
-* **The downstream repositories**, in an order the maintainer chooses
-  (`use-geocal-skeleton` first, since new projects start from it; then
-  ECOSTRESS and OCO-3). Each needs its `.i` files converted with the
-  skeleton's converter and the same pinned nanobind version (§4). One of
-  them converted on a branch **before** 2.0 is declared done is the real
-  test of the migration guide and of the per-project type registry key.
-* **The conda package** in `afids-conda-package`: the recipe for 2.0 (Eigen,
-  nanobind, `mdspan`; no GSL, no SWIG), and whether `libgeocal` and the
-  python package are split (§4).
-* **`develop_2_0` → `master`**, the tag, and `maintain_1.28` pushed and
-  announced as the 1.x branch. The GitHub Pages documentation rebuilt.
-* The last review pass (pass 3) comes before this.
+### After this plan: the downstream repositories and the release (out of scope)
+**Out of scope (maintainer, 2026-11-13).** Moving the downstream
+repositories (`use-geocal-skeleton`, ECOSTRESS, OCO-3 and the others) to
+2.0, the conda package and the merge to `master` all have to be done, but
+they are planned and carried out later, each repository with its own
+detailed plan. Until then anything that needs geocal uses an older version
+or `maintain_1.28`. There is no hand-off point: the software is delivered
+to ourselves, so 2.0 isn't frozen when this plan ends, and it is fine to
+come back and change something here once that work starts. Where §3.4, §9
+and §10 say "the downstream migration", they mean that later work.
+
+Things to consider when that planning starts (advice, not steps of this
+plan):
+* **A migration guide** can be made from `RELEASE_NOTES_2.0.md`: the pointer
+  script (`boost_to_std_ptr.py`), the renamed serialization functions, the
+  `gsl_*` removals, the python API changes, the shelve shim.
+* **A second extension module sharing geocal's types** is something
+  geocal's own tests can't exercise: the downstream `.i` files converted
+  with the skeleton's converter, the same pinned nanobind version (the
+  forked caster has a `static_assert` on it, §4), the per-project type
+  registry key, and the guard variable bug the skeleton found between
+  extension modules (its "Notes for geocal", third fix plan row).
+  `use-geocal-skeleton` is the small place to try this first.
+* **Old data is proven only downstream:** ECOSTRESS reading its own
+  archives in HDF5 files and its `.json` shelves through the shim.
+* **`None` passed to C++ from downstream python** is part of Phase 6's
+  `None` audit only as far as geocal's own code shows it.
+* **The conda package** in `afids-conda-package`: Eigen, nanobind and
+  `mdspan` in, GSL and SWIG out; whether `libgeocal` and the python package
+  are split (§4).
+* **`develop_2_0` → `master`**, a tag, `maintain_1.28` pushed, the GitHub
+  Pages documentation rebuilt.
 
 ### Review passes (added 2026-11-07)
 A fresh code review, by someone (or a session) that didn't write the code,
@@ -2100,7 +2113,7 @@ Measured on `lib/` (652 files, 106k lines, generated wrappers and
 | Threaded `PhaseCorrelationMatcher` hitting FFTW's non-thread-safe planner | pocketfft, or the FFTW interim fixes in §3.5, before parallelizing tie-point collection; parallel-vs-serial unit test. |
 | C++20/23 syntax in headers breaks SWIG | Keep `<=>`, `requires`, `consteval`/`constinit`, `using enum` and deducing `this` out of SWIG-parsed headers until nanobind (§4); repeat the SWIG header-syntax test with SWIG 4.4 at the C++23 switch. |
 | Old archives or pickles can no longer be read | Golden archive tests; keep NVP names and layout. |
-| Downstream breakage from `std::shared_ptr` | GeoCal 2.0, migration script, convert reference downstream repos first (Phase 9, proposed 2026-11-13; no phase had this before). |
+| Downstream breakage from `std::shared_ptr` | GeoCal 2.0, migration script, convert reference downstream repos first (later work, out of scope here: §5 "After this plan"). Until then downstream uses an older version or `maintain_1.28`. |
 | Code only one machine builds (MSP on rifle) breaks unseen during work on frenchpeas | A rifle build and test run at the end of each phase, with the manual sanitizer and clang builds; the first (2026-11-13) found two test bugs and a machine dependent golden archive. |
 | Numeric differences after replacing GSL solvers | One solver family at a time; side-by-side comparison; explicit tolerance review. |
 | Changed tile selection when files overlap after the R-tree swap | Edge-adjacency and overlap tests before the switch; deterministic ordering. |
@@ -2236,6 +2249,10 @@ serialization/Blitz plan (§0.6):
   `bindings/python/msp_swig` files stay as they are until nanobind replaces
   them (Phase 6); regenerate them on rifle only when a test needs it.
 * **`SQLiteShelf` and `shelve_dir` go with Phase 6's rename to `cxx_shelve`.**
+* **The downstream repositories and the release are out of scope**: planned
+  and done later, with no hand-off point; downstream uses an older version
+  or `maintain_1.28` meanwhile, and this plan's results may be changed when
+  that work starts (§5 "After this plan").
 
 **Settled in the skeleton, carried over here (2026-11-07)** (these were
 decided by the maintainer for the skeleton, which rehearses geocal; say so if
@@ -2287,9 +2304,8 @@ any should differ for geocal):
 12. ~~**The MSP wrappers.**~~ Decided 2026-11-13: left until Phase 6 (above).
 13. ~~**When `SQLiteShelf` and `shelve_dir` go.**~~ Decided 2026-11-13: with
    Phase 6's rename (above).
-14. **Phase 9, release and downstream** (added 2026-11-13, §5): is the
-   outline right, which downstream repository is converted first, and does
-   one have to be converted before 2.0 is tagged?
+14. ~~**A release and downstream phase.**~~ Decided 2026-11-13: out of scope
+   (above; §5 "After this plan").
 15. ~~**`-Wconversion`.**~~ Decided 2026-11-13: adopt (above).
 
 ---

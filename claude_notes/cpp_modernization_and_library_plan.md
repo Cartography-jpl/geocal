@@ -3,10 +3,11 @@
 **Date:** 2026-10-22 (revised the same day after maintainer feedback; updated 2026-11-07 from the finished skeleton
 rehearsal, §0, then from an independent review of this plan, §0.5; updated 2026-11-09 from the skeleton's fresh review
 and its serialization/Blitz plan, §0.6)
-**Status (2026-11-12):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
+**Status (2026-11-13):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
-about 40 library bugs fixed). Phase 0 and Phase 1 are done (2026-11-12; the rifle checks 2026-11-13); what is left
-of both, and the "Before Phase 2" step, is in "Current state and open items" below. Phases 2–8 have not started.
+about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13). Phases 2–8
+have not started. What is still open from the finished phases, and who owns it, is in "Current state and open
+items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7).
 **Where the record is:** `modernization_progress_log.md` has what each finished step did, measured and found.
 This file is the plan: what each step is for, a one-line status, and what is left. When a step is finished, put
 the details in the log and update the status here.
@@ -21,7 +22,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** the "Before Phase 2" step (§5), then Phase 2.
+**Next:** Phase 2 (§5).
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -38,61 +39,38 @@ documents get some facts wrong, so every number below was measured from the
 current tree (`git ls-files`, generated `*_wrap.cc` excluded) and from the
 reference pixi environment at `../geocal-build/build-pixi`.
 
-## Current state and open items (2026-11-12)
+## Current state and open items (2026-11-13)
 
-Checked against the tree at `bf16da84`. Counts are `git grep` over `lib/*.h` and `lib/*.cc`.
+Checked against the tree at `2231b267`.
 
-**Next** (§5 "Before Phase 2"): the triage of Phase T's unfixed bugs is done (2026-11-12); the rifle checks
-(item 2), the manual sanitizer build and the first clang 22 build are done (2026-11-13). The CI environments'
-SPICE/Boost clash on rifle (below) is **deferred** (maintainer, 2026-11-13: low priority, to do eventually; it
-doesn't block Phase 2). Backport batch 1 is done (2026-11-13, 105 commits
-on `maintain_1.28`, not pushed; built and tested with gcc 15.2 and gcc 11.2; details in the log's "Backports
-to `maintain_1.28`"). Then Phase 2.
+**Done** (the record of each is in `modernization_progress_log.md`): Phase T; Phase 0; Phase 1; and the
+"Before Phase 2" step: the bug triage (`bug_triage_2026-11.md`, every "fix now" row fixed), the rifle checks
+with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 213/213), and backport batch 1
+(105 commits on `maintain_1.28`, built and tested with gcc 15.2 and gcc 11.2, not pushed).
 
-**Rifle checks done 2026-11-13** (results in `modernization_progress_log.md`); the only open item is the CI
-environments' SPICE/Boost clash for `script/ci_local.sh` on rifle (see the log), **deferred**: low priority,
-not before Phase 2, but not to be dropped (maintainer, 2026-11-13). **On rifle (a session there told to "continue"):** do only item 2, the rifle checks, and stop. The other
-open steps are being done on frenchpeas at the same time; don't start them on rifle. Pull `develop_2_0`;
-the paths are in `CLAUDE.md` (Machine-Specific Notes). Record each check's result in
-`modernization_progress_log.md` (and the triage rows in `bug_triage_2026-11.md`'s progress table), fix
-what fails with one commit per fix as the triage did (test, `RELEASE_NOTES_2.0.md` line, backport list
-line), commit as you go, and tell the maintainer what was found. Push only when the maintainer says to.
+**Next: Phase 2** (§5), starting with its baseline ("How each phase runs").
 
-1. **Phase 1, what is left:** *Done 2026-11-13.* `-Wsign-conversion` (2026-11-12, item 3), and item 6's
-   debug build stack trace memory and the stacktrace `configure` check in the minimums, canary and
-   `--without-std-stacktrace` builds (log entry of 2026-11-13). Only Phase 6 rows are left.
-2. **Rifle checks, with MSP and the JPL data** (frenchpeas has neither). *Done 2026-11-13* (log entries of
-   that date), except `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash). The list was:
-   * a full C++23 build and all tests, including the MSP code (Phase 0 step 3a);
-   * an `--enable-werror` build: unused parameters and old-style casts in MSP and optional-library code
-     (Phase 1 item 3), the `explicit` constructors (item 5), the private `Printable` constructor (item 6);
-   * nothing copies an `Observer` (Phase 0 step 9) and nothing slices a `GenericObject` (Phase 1 item 9);
-   * "Blitz thread safe: yes" in the configure summary with the afids Blitz build (Phase 0 step 9);
-   * the first rifle run of `script/ci_local.sh` (Phase 0 step 4);
-   * `airmspi_dem`, `abachd` and the `pair_ortho*.pdf` procs after the `.db` removal (Phase 0 step 10).
-   * From the bug triage (`bug_triage_2026-11.md`, end of the file): #47 (writing compressed VICAR through
-     `VicarRasterImage` failed with RTL status -82 on frenchpeas; check, then fix or accept); the pynitf and
-     MSP xfails of §10 there (`geocal_nitf_snip_test.py`, `geocal_nitf_rsm_test.py`: check, then fix in
-     pynitf or report to MSP); `tie_point_collect_picmtch_test.py` (2 tests that need rifle data; they use
-     `warp_image`, fixed by #43, and `picmtch5`, changed by #34); RSM and GLAS/GFM NITF files written
-     through `VicarFile` (need the installed `boost_nitf_rsm`; the C++ test only covers the XML case, #44);
-     the `picmtch5` bintests through `make installcheck` (a frenchpeas-only failure, see `CLAUDE.md`).
-3. **Phase T's unfixed bugs: triage done** (2026-11-12). `bug_triage_2026-11.md` has the table, the
-   maintainer's decisions and a progress table: every "fix now" row is fixed (one commit each, with tests,
-   release notes and backport lines); the rifle rows were checked 2026-11-13. Left: the Phase 6 rows (#59, 60, 65–67,
-   69–77), which keep their expected failures and xfails as reminders.
-4. **The sanitizer and clang builds stay manual** (maintainer, 2026-11-12), run at the end of each phase and
-   before a review pass. The first ones were 2026-11-13 (both pass 213/213).
-5. **Backports to `maintain_1.28`: all bug fixes, no deadline** (maintainer, 2026-11-12). The branch was cut
-   on 2026-11-10 and is still at `master`'s commit. Batch 1 has its place after the triage (§5 "Before Phase
-   2"), later batches after each review pass; the pending list is in `modernization_progress_log.md`.
-6. **Other tooling:** `check_all.sh` baselines to retire for the warning flags and lint checks that are clean
-   now (Phase 0 step 4).
-7. **Cleanups of §3.2 and §8.3 that no phase had:** `BOOST_FOREACH` (102 uses), `boost::noncopyable` (19),
-   `scoped_ptr` (11), `M_PI` (15), `starts_with`. They are Phase 2 item 4 now. The `make_shared` conversion
-   (about 840 `shared_ptr<X> p(new X)` and `.reset(new X)` sites) is in Phase 5.
-8. **Before Phases 4 and 5:** the ECOSTRESS archives embedded in HDF5 files, for the golden tests (§10 open
-   item 1).
+**Open from the finished phases, each with its owner:**
+
+| Item | Owner |
+|---|---|
+| The triage's Phase 6 rows (#59, 60, 65–67, 69–77): SWIG wrapper bugs and API gaps, kept as expected failures and xfails | Phase 6 |
+| The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
+| clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
+| `BOOST_FOREACH` (102 uses), `boost::noncopyable` (19), `scoped_ptr` (11), `M_PI` (15), `starts_with` | Phase 2 item 4 |
+| `-Wconversion`, `-Wfloat-conversion`, `bugprone-narrowing-conversions` (about 180 sites) | Phase 2 item 5 |
+| Tooling and small leftovers: `check_all.sh` baselines for checks that are clean now, two `mutable` members that needn't be, `DOT_MULTI_TARGETS` in `config/doxygen.cfg` | Phase 2 item 6 |
+| `make_shared` (about 840 sites) | Phase 5 |
+| The ECOSTRESS archives embedded in HDF5 files, for the golden tests. The only item that needs something from outside the repository, so start collecting during Phase 2 | Before Phase 4 (§10 open item 1) |
+| `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
+| The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Maintainer (§10 open item 12) |
+| `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6 at the latest, when the module becomes `cxx_shelve` (§10 open item 13) |
+| Later backport batches to `maintain_1.28`; the branch is not pushed | After each review pass (§5 "Review passes"); pending list in the log |
+| A release step: downstream repositories, conda package, merge to `master` | Not in the plan until 2026-11-13; proposed as Phase 9 (§10 open item 14) |
+
+**Standing rules:** the sanitizer build and a clang 22 build are run by hand at the end of each phase and before
+a review pass (maintainer, 2026-11-12; setup in the log's 2026-11-13 entries). A bug fix on `develop_2_0` gets a
+line in the log's backport list in the same commit.
 
 ## 0. What the skeleton rehearsal found (added 2026-11-07)
 
@@ -277,6 +255,27 @@ rule, python subclasses, old XML files); Blitz is frozen but builds clean. Check
 | **`const_pointer` drops `const`** (review §5.4): check the callers | 8 calls in `lib/` | Phase 5 |
 | **`Observable` defaults** for `add_observer`/`remove_observer` (review §5.2) | Every observable class writes the two overrides | Optional; only as a change to all three projects |
 | **Test code may have less debug information than the library** (E7 finding): a stack trace test checks each frame that has a file | — | Phase 1 item 6 (its tests) |
+
+### 0.7 Review of this plan after Phase 1 (2026-11-13)
+
+The plan was read in full against the tree, the log, framework's plan and the skeleton's notes. Changed:
+
+* **Stale status removed:** the header, "Current state and open items" (rewritten as a table of open items with
+  owners; the instructions for a rifle session are gone, since the rifle checks are done), Phase 0 steps 1, 4
+  and 9, Phase 1 items 6 and 9, §10's "backports are pending".
+* **Items that had no owner now have one:** Phase 2 item 6 (tooling leftovers of Phases 0 and 1); Phase 6 lists
+  the triage's Phase 6 rows, the python subclass stack trace test and the MSP wrappers; review pass 2 also
+  covers what Phases 3–5 change in `lib/`.
+* **A gap:** nothing in the plan released 2.0 or moved the downstream repositories, though §3.4, §9 and §10
+  rely on a "downstream migration". Proposed as Phase 9 (for the maintainer, §10 open item 14).
+* **Recommendations, not decided:** adopt `-Wconversion` in Phase 2 item 5 (the skeleton's flag set has it, and
+  the `-Wsign-conversion` method applies); start collecting the ECOSTRESS archives during Phase 2.
+* **Rehearsal in the skeleton** doesn't apply to most of Phases 2 and 3 (§5 "How each phase runs").
+* **§11 (new):** what framework and the skeleton should take from geocal's work since framework's sync of
+  2026-11-12, with pointers from both of their plans.
+
+The rest of the plan was checked and left: the order of Phases 2–8, the Phase 5–6 window, the review passes,
+§3 and §7. Not re-measured: the counts in §2.3, §7 and §8 (they are dated, and Phase 2 item 2 has current ones).
 
 ## Branch strategy and constraints from the maintainer
 
@@ -905,6 +904,8 @@ once.
     function. Not done yet in either; each has a note,
     `claude_notes/exception_operator_vptr_note.md`, with a pointer in its plan
     (framework: FT0's sanitizer item and F1 step 6; skeleton: §0 handoff).
+  * §11 lists everything else from geocal's work since framework's sync of
+    2026-11-12 that framework and the skeleton should take.
 
 ---
 
@@ -936,7 +937,11 @@ rewrite; all in `RELEASE_NOTES_2.0.md`), and Phase 3 removing
   baseline and fails only on new ones (Phase 0 step 4). During Phases 5–6 it
   runs C++ only (`make geocal-check`, Phase 5).
 * The steps are rehearsed in the skeleton first; copies from it are diffed file
-  by file (skeleton decision 15).
+  by file (skeleton decision 15). *2026-11-13:* this holds for Phases 4–6 and
+  for the `std` swaps of Phase 2 item 2 that the skeleton's S2 did
+  (`filesystem`, `format`, `lexical_cast`). It can't for what the skeleton
+  doesn't have: libsdbx, `multi_array`, `date_time` (Phase 2) and GSL
+  (Phase 3). Those are done in geocal directly, each behind its own tests.
 * A phase doesn't lower the coverage of the C++ library by the C++ tests alone
   (Phase T target 1).
 * Also at the end, by hand (maintainer, 2026-11-12): the sanitizer build and a
@@ -976,15 +981,15 @@ in short:
 
 ### Phase 0: Baseline and safety net
 
-**Status (2026-11-12): done**, except what "Current state and open items" at the top lists (the backports, the
-rifle checks, Phase T's unfixed bugs). Each
+**Status (2026-11-13): done.** What is left has an owner in "Current state and open items" at the top. Each
 step below has what it is for and its status; how it was done, the measurements and what it found are in
 `modernization_progress_log.md`, under the same step number.
 
 1. **The maintenance branch `maintain_1.28`** (`master` → `maintain_1.28`): C++17, the current
    dependencies, bug fixes only; a feature it needs is implemented on 2.0 first and backported.
    *Done 2026-11-10:* the branch exists and the README says which branch serves which systems.
-   **Not done: the backports.** The branch is still at `master`'s commit. Each backport is a re-port by
+   **Backport batch 1: done 2026-11-13** (105 commits, not pushed; the log's "Backports to `maintain_1.28`"
+   says what was ported, ported in part and not ported). Each backport is a re-port by
    hand, not a cherry-pick: `lib/` was reformatted with clang-format only on `develop_2_0`, and 1.28 is
    C++17 for gcc 11.2 (no `ends_with`, no format-string `Exception`). What 1.28 gets from step 9
    (decided 2026-11-07, §10; the full table is in the log):
@@ -1034,13 +1039,12 @@ step below has what it is for and its status; how it was done, the measurements 
      review pass. The first clang 22 build was 2026-11-13 (log entry of that date; its setup is there).
      If a sanitizer compile seems stuck, see the log's 2026-11-13 entry (gcc's `vptr` check and
      long `operator<<` chains on a member operator).
-     (`ci_local.sh`'s comment "To add when they exist: asan ... and clang" should say this instead.)
    * `ci_local.sh` on rifle: first run 2026-11-13 (log); its environments' SPICE/Boost clash is
      **deferred** (maintainer, 2026-11-13: low priority, to do eventually).
    * `eigen` is not in `env/linux/pixi.toml`; add it when Phase 3 starts. `nanobind` and the pinned
      `mdspan` snapshot come in Phase 6.
    * `check_all.sh` should stop using its baseline for each warning flag and lint check that is clean
-     now (Phase 1 items 3 and 5).
+     now (Phase 1 items 3 and 5): Phase 2 item 6.
 4a. **The rules and m4 files copied from the skeleton's last SWIG commit, `277b657`.** *Done
    2026-11-10*, wrappers regenerated with SWIG 4.4. Until Phase 6, anything else copied from the
    skeleton's rules comes from that commit, diffed file by file; its later fixes are ported by hand
@@ -1061,12 +1065,11 @@ step below has what it is for and its status; how it was done, the measurements 
    2.0 branch changes a lot anyway).
 9. **Fix the bugs the skeleton found that geocal has today** (§0.2, §0.4). *Done 2026-11-10*, every
    row, one commit each with the skeleton's test ported (the table and the notes are in the log). The
-   fixes were written in C++17 so they can be backported (step 1). **Left:**
-   * the backports (step 1);
-   * `python-install` with a prefix other than the env was not checked;
-   * **Phase T's unfixed bugs.** `test_expansion_plan.md` (§8, "Bugs found and not fixed") assigns them
-     to this step, but this step's table only ever had the skeleton's bugs. They are triaged in the
-     "Before Phase 2" step (maintainer, 2026-11-12).
+   fixes were written in C++17 so they can be backported (step 1; backported 2026-11-13). Nothing is
+   left: `python-install` with a prefix other than the env is run by every `ci_local.sh` configuration
+   and by the coverage build (`--prefix=$PWD/inst`; `CLAUDE.md` gotcha 9 has what that found), and Phase
+   T's unfixed bugs, which `test_expansion_plan.md` §8 assigned to this step, were triaged in the "Before
+   Phase 2" step.
 
    Not in step 9, and still open:
    * the archive-load `chdir` (Phase 6, unless threads start reading archives sooner);
@@ -1081,16 +1084,18 @@ step below has what it is for and its status; how it was done, the measurements 
    each use). **Left:**
    * still on `.db`: the sqlite shelve itself and its tests, `shelve_dir`, and an external data file
      read by `sba_test.py`. `JobDatabase` is a real sqlite database, not a shelve, and stays;
-   * not testable on frenchpeas: `airmspi_dem` (data), `abachd`, the `pair_ortho*.pdf` procs;
-   * when nothing uses it, remove `SQLiteShelf` and `shelve_dir` (a later decision). Check job files
-     and saved runs outside the repository too (ECOSTRESS uses `.json` shelves, which this doesn't
-     affect);
+   * `abachd`, the `pair_ortho*` procs and `pomm_generate_model` pass on rifle (2026-11-13);
+     `airmspi_dem` has no test data on either machine;
+   * when nothing uses it, remove `SQLiteShelf` and `shelve_dir` (a later decision; Phase 6 renames
+     the module to `cxx_shelve` "by then without the sqlite part", so decide before then, §10 open item
+     13). Check job files and saved runs outside the repository too (ECOSTRESS uses `.json` shelves,
+     which this doesn't affect);
    * with no `.db` shelves left, Phase 6's compatibility shim only has `.json` shelves of C++ objects
      to keep loading (§10).
 
 ### Phase 1: Cleanup and hygiene
 
-**Status (2026-11-12): done**; the rifle checks were done 2026-11-13.
+**Status (2026-11-13): done**, including the rifle checks. Each "Left" below has an owner in a later phase.
 Details of each item (counts, what each check found, what stays off and why) are in
 `modernization_progress_log.md`.
 
@@ -1131,7 +1136,10 @@ Details of each item (counts, what each check found, what stays off and why) are
    private constructor. *Done 2026-11-11;* the vendored backtrace is deleted. The debug build memory
    (+59 MB, about 200 ms for the first trace) and the `configure` check in the minimums, canary and
    `--without-std-stacktrace` builds were done 2026-11-13 (log). **Left:**
-   * the stack trace test through a python subclass (Phase 6);
+   * the stack trace test through a python subclass (Phase 6).
+   * *Since (2026-11-13):* `operator<<` is a free function calling the member `append` (gcc's
+     `-fsanitize=vptr` and long chains; log), and the derived exception classes declare no destructor
+     (clang's `-Wdeprecated-copy-with-dtor`).
 7. **clang-format** (§8.5). *Done 2026-11-05.* New and changed C++ is formatted with `make format`.
 8. **Configuration header with only project macros.** *Done 2026-11-11:* the installed
    `geocal_config.h` is a template with `GEOCAL_*` and the rules library's macros; autoheader's output
@@ -1142,7 +1150,7 @@ Details of each item (counts, what each check found, what stays off and why) are
    and stay; `CombineOrbit` no longer sorts lazily through one; the finite difference jacobians restore
    the parameters if the calculation throws). **Left:**
    * candidates noted by the review: `GdalBase::data_set_` and `MemoryMapArray::data_` are `mutable`
-     without needing to be;
+     without needing to be (Phase 2 item 6; `data_` is one of the `scoped_ptr`s of item 4).
 10. **Thread safety written down:** a "Thread safety:" paragraph in the class comment. The rule: a
    `const` function that changes `mutable` state without a lock is not safe to call concurrently, and
    the comment says so. *Done 2026-11-12:* every class whose `const` functions change `mutable` state
@@ -1158,8 +1166,8 @@ Details of each item (counts, what each check found, what stays off and why) are
 
 ### Before Phase 2: bug triage, manual builds, the first backports (added 2026-11-12)
 
-Decided by the maintainer on 2026-11-12. Steps 1–3 come before Phase 2; step 4 has no deadline, and this is
-its natural place.
+**Status (2026-11-13): done**, all four steps. Decided by the maintainer on 2026-11-12. Steps 1–3 come before
+Phase 2; step 4 has no deadline, and this is its natural place.
 
 1. **The rifle checks** ("Current state and open items"). *Done 2026-11-13*, except the CI environments
    (deferred). (Phase 1 item 3, `-Wsign-conversion`, was done 2026-11-12.)
@@ -1196,7 +1204,13 @@ its natural place.
      come from. A bug fix made in between gets a line in the log's pending list in the same commit.
 
 ### Phase 2: Small library swaps that are not in the API
-1. **libsdbx → Boost.Geometry R-tree** (§3.6).
+**Before starting:** the baseline of "How each phase runs". The triage and Phase T left tests for every
+library this phase replaces (`location_to_file`, the `geocal_time` parsing and formatting, the file name
+handling that uses `boost::filesystem`); check that each swap's failure paths are among them before changing
+the code.
+1. **libsdbx → Boost.Geometry R-tree** (§3.6). This also removes the only warnings left in the gcc and
+   clang builds that come from code in the repository (`-Wdeprecated-enum-enum-conversion`, 18 in one
+   header).
 2. `filesystem`, `format` (→ `std::format`), `lexical_cast`,
    `multi_array`, `date_time` (in `geocal_time`, → chrono calendar types) → `std`.
    `regex` is already `std::regex`. Counts on 2026-11-12, higher than §2.3's
@@ -1219,6 +1233,22 @@ its natural place.
    Either add the casts and adopt the flags once the swaps above have changed
    those lines, or decide to leave the flags out and say why in
    `ac_geocal_warnings.m4` and `.clang-tidy`, as for the other checks left off.
+   **Recommended (2026-11-13): adopt.** The skeleton's flag set already has
+   `-Wconversion` (`config/m4_local/skeleton_common.m4`), so leaving it out
+   keeps the two apart; the maintainer chose to adopt `-Wsign-conversion`
+   (1,317 warnings) on the same grounds; and the method exists (gcc's SARIF
+   ranges and a script, with the pitfalls listed in the log entry of
+   2026-11-12). About 180 sites is a seventh of that job.
+6. **Leftovers of Phases 0 and 1 that had no owner** (added 2026-11-13):
+   * `check_all.sh` stops using its baseline for each warning flag and lint
+     check that is clean now, so a new finding fails outright (Phase 0 step 4);
+   * `GdalBase::data_set_` and `MemoryMapArray::data_`: drop `mutable` if the
+     build agrees (Phase 1 item 9);
+   * `DOT_MULTI_TARGETS` out of `config/doxygen.cfg` (obsolete in doxygen
+     1.18, §0.4);
+   * optional: the files that name `polymorphic_[io]archive` without
+     `boost::archive::` (skeleton T6.6; §0.4 counted five, `hdf_orbit.cc` is
+     one). If it isn't done here, drop it.
 
 ### Phase 3: GSL removal (§3.4)
 First add `eigen` to `env/linux/pixi.toml` (Phase 0 step 4 planned it; it
@@ -1232,7 +1262,11 @@ migration.
 
 ### Phase 4: Types that cross into serialization and SWIG
 **Before starting:** collect the ECOSTRESS archives embedded in HDF5 files
-for the golden tests (Phase 0 step 5).
+for the golden tests (Phase 0 step 5). This needs files from outside the
+repository (the copy of `ecostress-level1` on frenchpeas is too old to use,
+`CLAUDE.md`), so ask for them during Phase 2 rather than when this phase is
+due. A few files of each product type and age are enough; record in the
+golden directory which ECOSTRESS version wrote each.
 `boost::optional` → `std::optional`, then `boost::array` → `std::array`,
 each checked against the golden archives. The typemaps came with the Phase 0
 step 4a copy (skeleton S3: one optional typemap macro for both types, the
@@ -1301,6 +1335,21 @@ the skeleton's current `cxx_python_rules/` (its three fix plans and E0–E9 are 
 `config/m4/ac_nanobind.m4` and the python package files, replacing
 `swig_rules/`. Drop `swig_rules/include` and the SWIG helpers (list in the
 skeleton's S6.6 progress row). Take samples only from generated files (T4).
+
+**Inherited from the finished phases** (added 2026-11-13; each has a test or a
+note waiting):
+* the triage's Phase 6 rows, `bug_triage_2026-11.md` #59, 60, 65–67, 69–77
+  (pickling through SWIG's `_v_` methods, `Array_double_N`, out of range
+  indexing in wrapper code, `Quaternion_double.from_matrix`, the SWIG API
+  gaps of its §8). Their expected failures and xfails become passing tests
+  here, or the row is closed with the reason;
+* the stack trace test through a python subclass (Phase 1 item 6);
+* the MSP bindings (`bindings/python/msp_swig`), which only rifle builds:
+  they are converted with the rest, and the Phase 6 acceptance run has to
+  include a rifle build with MSP;
+* the `SQLiteShelf` decision (Phase 0 step 10) before the module is renamed;
+* the SWIG-only warnings go with the wrappers (`-Wsometimes-uninitialized`
+  in the director code under clang).
 
 **Rename** (skeleton decision 23, "Notes for geocal" rename row): in geocal's own
 files `SWIG_MAPPER_NAMESPACE` → `CXX_PYTHON_RULES_NAMESPACE`,
@@ -1551,6 +1600,27 @@ comments from Phase 1 item 10, per thread archive base directory instead of
 can do TSan). Until then, avoid adding new non-const statics or unlocked
 `mutable` caches, so the list doesn't grow.
 
+### Phase 9: Release 2.0 and move the downstream repositories (proposed 2026-11-13)
+The plan had no step for this, though §3.4, §9 and §10 count on a
+"downstream migration". Proposed, for the maintainer to confirm or change
+(§10 open item 14); the detailed plan is written when Phase 6 is near, since
+its contents depend on what Phases 5 and 6 turn out to break:
+* **A migration guide** made from `RELEASE_NOTES_2.0.md`: the script
+  (`boost_to_std_ptr.py`), the renamed serialization functions, the `gsl_*`
+  removals, the python API changes, the shelve shim.
+* **The downstream repositories**, in an order the maintainer chooses
+  (`use-geocal-skeleton` first, since new projects start from it; then
+  ECOSTRESS and OCO-3). Each needs its `.i` files converted with the
+  skeleton's converter and the same pinned nanobind version (§4). One of
+  them converted on a branch **before** 2.0 is declared done is the real
+  test of the migration guide and of the per-project type registry key.
+* **The conda package** in `afids-conda-package`: the recipe for 2.0 (Eigen,
+  nanobind, `mdspan`; no GSL, no SWIG), and whether `libgeocal` and the
+  python package are split (§4).
+* **`develop_2_0` → `master`**, the tag, and `maintain_1.28` pushed and
+  announced as the 1.x branch. The GitHub Pages documentation rebuilt.
+* The last review pass (pass 3) comes before this.
+
 ### Review passes (added 2026-11-07)
 A fresh code review, by someone (or a session) that didn't write the code,
 then a fix plan, before moving on. The skeleton needed three after its phases
@@ -1560,6 +1630,9 @@ then a fix plan, before moving on. The skeleton needed three after its phases
    first pass did. Before the API break, so its fixes are cheap.
 2. **After Phase 6** (the bindings): the binding files, the rules library,
    the python package and the build, as the skeleton's second pass did.
+   *2026-11-13:* also what Phases 3–5 changed in `lib/` (the GSL
+   replacements, `std::optional`/`std::array`, the pointer conversion), from
+   the diff since pass 1; otherwise no review sees that code.
 3. **A last pass focused on the boundaries**: I/O errors, the environment
    (minimum versions actually built), copied files, star imports, as the
    skeleton's third pass did.
@@ -2022,7 +2095,8 @@ Measured on `lib/` (652 files, 106k lines, generated wrappers and
 | Threaded `PhaseCorrelationMatcher` hitting FFTW's non-thread-safe planner | pocketfft, or the FFTW interim fixes in §3.5, before parallelizing tie-point collection; parallel-vs-serial unit test. |
 | C++20/23 syntax in headers breaks SWIG | Keep `<=>`, `requires`, `consteval`/`constinit`, `using enum` and deducing `this` out of SWIG-parsed headers until nanobind (§4); repeat the SWIG header-syntax test with SWIG 4.4 at the C++23 switch. |
 | Old archives or pickles can no longer be read | Golden archive tests; keep NVP names and layout. |
-| Downstream breakage from `std::shared_ptr` | GeoCal 2.0, migration script, convert reference downstream repos first. |
+| Downstream breakage from `std::shared_ptr` | GeoCal 2.0, migration script, convert reference downstream repos first (Phase 9, proposed 2026-11-13; no phase had this before). |
+| Code only one machine builds (MSP on rifle) breaks unseen during work on frenchpeas | A rifle build and test run at the end of each phase, with the manual sanitizer and clang builds; the first (2026-11-13) found two test bugs and a machine dependent golden archive. |
 | Numeric differences after replacing GSL solvers | One solver family at a time; side-by-side comparison; explicit tolerance review. |
 | Changed tile selection when files overlap after the R-tree swap | Edge-adjacency and overlap tests before the switch; deterministic ordering. |
 | clang-tidy edits breaking SWIG parsing | Only SWIG-compatible checks (§8.4); regenerate wrappers and run the Python tests after each check. |
@@ -2088,7 +2162,7 @@ Measured on `lib/` (652 files, 106k lines, generated wrappers and
   Phase 6 copy.
 * **The Phase 0 step 9 bug fixes are backported to `maintain_1.28`** (the
   archive write fix matters most for production). The branch was cut on 2026-11-10; the
-  backports are pending (Phase 0 step 1; widened 2026-11-12, below).
+  backports were done in batch 1, 2026-11-13 (Phase 0 step 1; widened 2026-11-12, below).
 * **Old `.db`/`.json` shelves keep loading after Phase 6 through a
   compatibility shim**, not a conversion script (§5 Phase 6, "Pickles and
   shelves"). They store pickles that name `geocal_swig.<module>`; the shim (a
@@ -2145,6 +2219,14 @@ serialization/Blitz plan (§0.6):
 * **The record of finished steps is `modernization_progress_log.md`**; this
   file keeps the plan, the status and what is left.
 
+**Decided (maintainer, 2026-11-13):**
+* **The rifle CI environments** (`ci_local.sh`'s SPICE/Boost clash) are
+  deferred: low priority, to do eventually, not blocking Phase 2.
+* **`Exception`'s `operator<<` is a free function in all three projects**
+  (geocal done; framework and the skeleton each have a note).
+* **The ABI changes batch 1 made on `maintain_1.28`** are accepted (a virtual
+  function, new members; code compiled against 1.28 is rebuilt).
+
 **Settled in the skeleton, carried over here (2026-11-07)** (these were
 decided by the maintainer for the skeleton, which rehearses geocal; say so if
 any should differ for geocal):
@@ -2192,3 +2274,66 @@ any should differ for geocal):
 11. ~~**License of the python package.**~~ Decided 2026-11-09: `LICENSE`, BSD
    3-clause, is right; `setup.py` fixed the same day (license `BSD-3-Clause`,
    version `2.0` from `configure.ac`; `1.26.1` was the maintenance branch's).
+12. **The MSP wrappers** (added 2026-11-13). The rifle build regenerated
+   `bindings/python/msp_swig/msp_wrap.*` with SWIG 4.4 and they differ from
+   the committed ones (the `__all__ = []` whitespace and wrapper text). Not
+   committed. Recommended: commit the regenerated files from rifle once, so
+   the committed wrappers match the pinned SWIG until Phase 6 removes them.
+13. **When `SQLiteShelf` and `shelve_dir` go** (added 2026-11-13; Phase 0
+   step 10 left it as "a later decision"). Recommended: with Phase 6's rename
+   to `cxx_shelve`, keeping only the read side of the shim for old `.json`
+   shelves; the external `.db` file `sba_test.py` reads is converted first.
+14. **Phase 9, release and downstream** (added 2026-11-13, §5): is the
+   outline right, which downstream repository is converted first, and does
+   one have to be converted before 2.0 is tagged?
+15. **`-Wconversion`** (Phase 2 item 5): adopt, as recommended there, or
+   leave out with the reason written down?
+
+---
+
+## 11. For framework and the skeleton (added 2026-11-13)
+
+framework's plan was synced with geocal on 2026-11-12 (its §13.1–13.3), and
+the skeleton's `framework_prototype_plan.md` (P1) carries geocal's Phase 1
+findings back. This section lists what geocal found **after** that sync, and
+the few earlier things neither picked up. Details are in
+`modernization_progress_log.md` under the dates given. Both plans point here.
+When a later geocal phase finds something for either, add a row here in the
+same commit.
+
+### 11.1 For framework
+
+| From geocal | Log entry | What framework does with it |
+|---|---|---|
+| gcc's `-fsanitize=vptr` and long `e << ...` chains on a member `operator<<`: compiles that take hours | 2026-11-13, sanitizer build | Already noted there (`exception_operator_vptr_note.md`; FT0 and F1 step 6): make it a free function before the first sanitizer build |
+| **Setting up a clang build against conda's gcc libstdc++:** compiler flags in one-word wrapper scripts (conda's pkg-config wrapper runs `basename $CC`); that wrapper adds the system's `.pc` files when `CC` isn't a target triplet, which mixed the system HDF5 and glibc into the link; a `blitz/llvm/bzconfig.h` shim forwarding to the gnu one | 2026-11-13, clang 22 build | F0 step 5. CMake's `pkg_check_modules` goes through the same wrapper, so check which `hdf5` and `gsl` it found before trusting the build |
+| **What clang reported that gcc didn't:** a defaulted destructor on derived exception classes deprecates their implicit copy (`-Wdeprecated-copy-with-dtor`); locals shadowing a static member; sign conversions through `size_type`; `auto_derivative.h` defining `BZ_HAVE_IEEE_MATH` when Blitz's config already does | same | F1 step 3. framework's `fp_exception.h` has `virtual ~Exception() throw() {}`: when F1 step 6 rewrites it, give the derived classes no destructor. Check its `auto_derivative.h` for the same clang-only define |
+| **A test that compared two exceptions made on different lines** failed only in the debug build, where the printed stack traces have line numbers | 2026-11-13, sanitizer build | F1 step 6's tests: compare an exception with itself, or compare `what()` without the trace |
+| **Golden archives differ between machines** for anything that comes out of a least squares fit or a solver (`RsmLowOrderPolynomial` joined two others as `fresh_write_machine_dependent`): reading the golden file is checked everywhere, the fresh write only where it was made | 2026-11-13, rifle checks | F0 step 6 already expects BLAS dependent entries; expect the same between machines, and give the corpus a way to mark them from the start |
+| **A second machine found what the first couldn't:** code built only there (MSP) had a test that had never run; a test compared `warning.filename` with `__file__`, which differ under an installed-test run with a relative path; the local CI script needed a clean environment (`env -i`), an explicit channel path, and not several new environments at once (the shared package cache raced) | 2026-11-13, rifle checks, both parts | FT and F0 step 4: run the whole suite once on the JPL machine early, not only at the end; the `ci_local.sh` notes apply as they stand |
+| **A bug triage with 81 rows was worked off in one day** once each row had an outcome (fix now, fix with a named phase, accept and document, delete). A fix that needs the old wrappers was not made in SWIG; it waits for the bindings phase with its xfail as the reminder | `bug_triage_2026-11.md`, progress table | F0 step 9a |
+| **Backporting 105 fixes by hand** took a day. Each port was checked by running its new test against the unfixed installed library first (it must fail). It changed the ABI in three places (accepted). It found two bugs in the old release nobody had reported, and one more (`DirChange`'s throwing destructor) only when built with the old compiler. The old branch's doxygen settings put anonymous-namespace functions into SWIG docstrings SWIG then couldn't parse: use `static` functions in ports | 2026-11-13, backport batch 1 | F0 step 9a's backport offer: the cost per fix is small while the code is close, and the old compiler has to be in the check |
+| **`std::stacktrace` costs:** first trace +59 MB and 200 ms in a debug build, +25 MB and about 130 ms optimized, nothing after; the symbol hiding (`--exclude-libs`) checked in three builds | 2026-11-13, Phase 1 item 6 leftovers | F1 step 6: nothing to change; the table is the expected size (framework's library is larger) |
+| **`-Wsign-conversion` by script:** gcc's SARIF ranges, what they get wrong (macros, direct initialization, compound assignment), and the plain `-fsyntax-only` pass after each round | 2026-11-12 | F1 step 3 has this from §13.2; the log entry is the full method |
+| **A plan review after each phase** found stale status in a dozen places, four leftovers with no owner and a missing release phase (§0.7 here) | — | §1 rule 8 covers owners; add the review to the phase-end stop |
+
+### 11.2 For the skeleton
+
+P1 of its `framework_prototype_plan.md` already covers `.clang-tidy`, the
+two serialization macros, the Blitz copy rule and `[[maybe_unused]]`. Not
+yet there:
+
+| From geocal | State in the skeleton (checked 2026-11-13, `4922e97`) | Change |
+|---|---|---|
+| `Exception::operator<<` as a free function | Member form, `lib/skeleton_exception.h` line 134; noted in its §0 | As its note says. It matters there now: the skeleton's `ci_local.sh` has an `asan` configuration |
+| A warning test that compares `x.filename == __file__` fails under `make installcheck` with a relative test path | `python/tests/unit/cxx_shelve_test.py` line 294 does this (and its `.sample`) | Compare resolved paths, as geocal's `sqlite_shelf_test.py` now does; regenerate the sample |
+| `CC`/`CXX` with spaces break conda's pkg-config wrapper, which then also adds the system's `.pc` files | `script/ci_local.sh` `clang` configuration sets `CC="clang-22 $tc"` | Wrapper scripts, and `PKG_CONFIG` pinned to conda's files. The skeleton has fewer pkg-config dependencies, so it may not have failed yet |
+| `afids_common.m4` always adds `/opt/afids_support/lib/pkgconfig`, so on a machine that has it a build in a conda env can take SPICE (and then Boost headers) from there | Same file (`config/m4/afids_common.m4`, line 100) | Don't add it when `CONDA_PREFIX` is set, or put it last. This is geocal's deferred rifle CI item; the fix belongs in the shared m4 and comes back with the next copy |
+| One `TESTS` entry per suite and a run directory per test case (Phase 0 step 7): found four tests that read another test's files; `make check` went from about 55 s to 20 s | Not there (one test program run) | Optional: worth it for the autotools flavor projects start from; framework takes it from geocal directly (prototype plan §2) |
+| `script/coverage.sh` and gcovr | Not there (prototype plan P4 says it comes from geocal) | Copy when P4 is done |
+| A phase-end check on a second machine, and a plan review at each phase end | — | For its `implementation_plan.md` §0 if the skeleton gets another round of phases |
+| Anonymous-namespace functions reach the docstrings when doxygen has `EXTRACT_ANON_NSPACES = YES` | `doxygen_nanobind.cfg` has `NO` | Nothing to do; keep it `NO` |
+
+Still true and not new: until geocal's Phase 6, geocal copies only from the
+skeleton's last SWIG commit `277b657` (Phase 0 step 4a), so none of the
+skeleton changes above come back to geocal before then.

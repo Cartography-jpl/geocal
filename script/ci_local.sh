@@ -71,8 +71,8 @@ fi
 export CI_CONFIGURE_FLAGS CI_PYTEST_EXTRAFLAGS
 
 # Configurations in the order they are listed and started.
-# To add when they exist: asan (--enable-sanitizers) and clang (Phase 0
-# step 4).
+# Not here on purpose: the sanitizer (--enable-sanitizers) and clang builds
+# are run by hand at the end of each phase and before a review pass.
 ALL_CONFIGS="default style generated minimums newest no-serialization"
 OPTIONAL_CONFIGS="distcheck"
 CANARY_CONFIGS="newest"

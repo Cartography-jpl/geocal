@@ -1207,6 +1207,12 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 **Pending:** none from before 2026-11-13. Later batches follow each review pass (plan §5); a bug fixed on
 `develop_2_0` from now on gets a line here in the same commit.
 
+* `1d3f3b7b` (Phase 2 item 2, `date_time`): without SPICE, `Time::time_acs` gave `parse_time` a string with
+  no "Z", which the Unix toolkit rejects. Port: add the "Z" (one line).
+* `1d3f3b7b`: the Unix toolkit's `parse_time` used `mktime`, so the local time zone took part in what is UTC
+  arithmetic (it cancels only if the zone's offset is the same as in January 1970). Port in part: C++17 has no
+  calendar types, so `timegm` (glibc and macOS have it) instead of `mktime` and the `unix_ep` member.
+
 **Done: batch 1, 2026-11-13** (frenchpeas; 105 commits on `maintain_1.28` after `e6577fe0`, nothing pushed;
 `git log e6577fe0..maintain_1.28` lists them, each naming its `develop_2_0` commits).
 * How it was checked: a separate 1.28 env and build (`/data2/smythdata/geocal-build-1.28/build-pixi`, env run

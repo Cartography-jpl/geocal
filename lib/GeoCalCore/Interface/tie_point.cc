@@ -243,7 +243,7 @@ blitz::Array<double, 2> TiePointCollection::data_array(
   int numcol = 5 + numimg * 4;
   if(Ref_image)
     numcol += 2;
-  blitz::Array<double, 2> res(size(), numcol);
+  blitz::Array<double, 2> res(static_cast<int>(size()), numcol);
   for(int i = 0; i < res.rows(); ++i) {
     boost::shared_ptr<TiePoint> tp = (*this)[static_cast<std::size_t>(i)];
     res(i, 0) = tp->id();

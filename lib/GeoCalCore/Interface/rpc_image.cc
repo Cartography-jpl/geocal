@@ -244,7 +244,7 @@ double RpcImage::match(const RasterImage& New_img, const ImageMatcher& Im)
       im_diagnostic.push_back(diagnostic);
     }
   }
-  dist_ave /= ic.size();
+  dist_ave /= static_cast<double>(ic.size());
   return dist_ave;
 }
 
@@ -346,7 +346,7 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
         "----------- ----------\n";
   for(std::vector<boost::shared_ptr<GroundCoordinate>>::size_type i = 0;
       i < reference_image_ground_point().size(); ++i)
-    if(!blunder().contains(i)) {
+    if(!blunder().contains(static_cast<int>(i))) {
       ImageCoordinate icref(
           Ref_img.coordinate(*reference_image_ground_point()[i]));
       ImageCoordinate icnew(Ref_img.coordinate(*new_image_ground_point()[i]));
@@ -488,7 +488,7 @@ double RpcImage::fit_fine(const ImageMatcher& Im, double Blunder_threshold,
       dist_no_blunder.push_back(dist[static_cast<std::size_t>(i)]);
       dist_ave += dist[static_cast<std::size_t>(i)];
     }
-  dist_ave /= dist_no_blunder.size();
+  dist_ave /= static_cast<double>(dist_no_blunder.size());
   std::ranges::sort(dist_no_blunder);
   std::cerr << "Have " << dist_no_blunder.size() << " good points\n";
   std::cerr << "Average diff: " << dist_ave << " m\n";

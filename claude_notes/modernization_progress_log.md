@@ -1215,6 +1215,8 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 * Phase 2 item 2 (`multi_array`): `IpiImageGroundConnection::cf_look_vector_arr` compared extents 1 and 2 of
   its `sc_look_vector_cache` (sample, subpixel line) with the subpixel counts, instead of extents 2 and 3. Port:
   `shape()[2]` and `shape()[3]` (two characters).
+* Phase 2 item 5: `GlasGfmCamera`'s field alignment code cached `delta_sample_pair` (a `double`) in an `int`.
+  Port: make the cache a `double`, `floor` for the index, `double ibase`.
 
 **Done: batch 1, 2026-11-13** (frenchpeas; 105 commits on `maintain_1.28` after `e6577fe0`, nothing pushed;
 `git log e6577fe0..maintain_1.28` lists them, each naming its `develop_2_0` commits).
@@ -1592,3 +1594,30 @@ One commit per library, each with `make check` 213/213, python 2178 passed (as t
   `DiffThreshold: 1e-10` so it flags only exact spellings (at the default, 0.001, it flagged quaternion test data
   near 1/pi, and 3.14159 in a stream precision test).
 * Results: 213/213, python 2178 passed, `make lint` and `make format-check` clean.
+
+### 2026-11-13: Phase 2 item 5, `-Wconversion` adopted
+
+* Measured at `4d366772` (gcc 15.2 SARIF over the compile database, geocal's own files): 149 warnings at 148
+  places in 39 files (83 `-Wconversion`, 66 `-Wfloat-conversion`); Phase 2's swaps had removed some of the 182
+  of 2026-11-10. Each was looked at; most are container sizes and counts to `int` (Blitz shapes, GDAL and
+  `MapInfo` arguments), `floor`/`ceil`/`round` results to `int`, sizes to `double` in averages, and `double`
+  line/sample bounds passed to the RSM `fit` functions' `int` parameters in tests.
+* **Found a bug:** `GlasGfmCamera` cached `delta_sample_pair` (a `double`, the setter only requires > 0) in an
+  `int`, so 2.5 acted as 2 and anything below 1 divided by zero. The cache is a `double` now (`floor` for the
+  pair index); whole numbers give the same results. New test `fractional_delta_sample_pair` (compared with the
+  equivalent `QuaternionCamera`), checked to fail with the old `int` cache (42 errors).
+* Looked at and left as they were (a cast keeps the behavior): `QuaternionCamera` takes `double` line and
+  sample counts (its SWIG signature) into `int` members; `geocal_rpc.cc` calls `mask()` with `double`s that are
+  always whole numbers; `AirMspiIgcCollection` keeps its DEM resolution as a serialized `double` and passes it to
+  an `int`; `PanSharpen` truncates the overlap's size; `median_calc`'s vector is never empty (the window has its
+  own pixel); `LsmMatcher`'s unsigned subtraction is the template size minus 6.
+* How: the SARIF ranges, with a script that wraps a range in `static_cast<target>` when it is a balanced
+  expression (129), and by hand for the rest (ranges that are `)`, `]`, a macro name, or span lines: compound
+  assignments, the GDAL `RasterIO` calls, two `-Wconversion`s inside `BOOST_CHECK`). Warnings measured before
+  a hand edit have stale columns: the script garbled two lines in `glas_gfm_camera.cc` that had been edited
+  after measuring (caught by checking for `static_cast<...>)`).
+* Adopted: `-Wconversion` in `ac_geocal_warnings.m4` (geocal now has all the skeleton's flags), and
+  `bugprone-narrowing-conversions` in `.clang-tidy`, which found 3 more (`boost::array` sizes, a compile time
+  constant that gcc doesn't warn about) and a float loop counter in the new test.
+* Results: a clean rebuild (`make clean` first; the flags don't trigger recompiles) has no warnings;
+  213/213; python 2178 passed; `make lint` and `make format-check` clean.

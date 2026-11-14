@@ -92,7 +92,10 @@ public:
   /// End time of data.
   //-----------------------------------------------------------------------
 
-  Time max_time() const { return stime + time_spacing() * data().size(); }
+  Time max_time() const
+  {
+    return stime + time_spacing() * static_cast<double>(data().size());
+  }
 
   //-----------------------------------------------------------------------
   /// Spacing in seconds between points.

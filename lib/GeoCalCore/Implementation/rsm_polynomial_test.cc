@@ -17,7 +17,7 @@ public:
     z = 4;
     int size_expect1 = 0;
     int size_expect2 = 0;
-    int size_expect3 = cexpect3.size();
+    int size_expect3 = static_cast<int>(cexpect3.size());
     for(int i = 0; i <= 2; ++i)
       for(int j = 0; j <= 3; ++j)
         for(int k = 0; k <= 4; ++k)

@@ -157,7 +157,7 @@ Rsm::generate_data(const ImageGroundConnection& Igc, double Min_height,
           }
         }
   }
-  blitz::Array<double, 2> res(line.size(), 5);
+  blitz::Array<double, 2> res(static_cast<int>(line.size()), 5);
   for(int i = 0; i < res.rows(); ++i) {
     res(i, 0) = line[static_cast<std::size_t>(i)];
     res(i, 1) = sample[static_cast<std::size_t>(i)];

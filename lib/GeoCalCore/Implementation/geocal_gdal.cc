@@ -164,7 +164,8 @@ MapInfo GdalBase::map_info() const
   if(has_metadata("AREA_OR_POINT") &&
      metadata<std::string>("AREA_OR_POINT") == "Point")
     is_point = true;
-  MapInfo res(coor_conv, param, size[1], size[0], is_point);
+  MapInfo res(coor_conv, param, static_cast<int>(size[1]),
+              static_cast<int>(size[0]), is_point);
   return res;
 }
 
@@ -602,8 +603,8 @@ GeoCal::gdal_create_erdas(const std::string& Fname,
   GDALProgressFunc progress = GDALDummyProgress;
   if(Log_progress)
     progress = GDALTermProgress;
-  d->BuildOverviews("NEAREST", olist.size(), olist.data(), 0, nullptr, progress,
-                    nullptr);
+  d->BuildOverviews("NEAREST", static_cast<int>(olist.size()), olist.data(), 0,
+                    nullptr, progress, nullptr);
   return d;
 }
 

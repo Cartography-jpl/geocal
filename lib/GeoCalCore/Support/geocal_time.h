@@ -196,7 +196,7 @@ public:
   static Time time_unix(std::time_t unix_time)
   {
     Time res;
-    res.time_pgs_ = (unix_time - 725846400.0);
+    res.time_pgs_ = (static_cast<double>(unix_time) - 725846400.0);
     return res;
   }
 

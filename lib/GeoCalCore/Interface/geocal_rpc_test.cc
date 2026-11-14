@@ -403,8 +403,8 @@ BOOST_AUTO_TEST_CASE(fit_blunder_detection)
   std::vector<double> sig(gc.size(), 0.1);
   // Small deterministic "noise" plus 2 gross errors.
   for(size_t i = 0; i < ic.size(); ++i) {
-    ic[i].line += 0.05 * sin(1.3 * i);
-    ic[i].sample += 0.05 * cos(2.1 * i);
+    ic[i].line += 0.05 * sin(1.3 * static_cast<double>(i));
+    ic[i].sample += 0.05 * cos(2.1 * static_cast<double>(i));
   }
   std::set<int> truth = {7, 150};
   for(int b : truth) {
@@ -427,7 +427,7 @@ BOOST_AUTO_TEST_CASE(fit_blunder_detection)
     // the other points
     double maxd = 0;
     for(size_t i = 0; i < gc.size(); ++i)
-      if(!truth.contains(i)) {
+      if(!truth.contains(static_cast<int>(i))) {
         ImageCoordinate icr = r2.image_coordinate(*gc[i]);
         maxd = std::max(maxd, fabs(icr.line - ic[i].line));
         maxd = std::max(maxd, fabs(icr.sample - ic[i].sample));
@@ -445,7 +445,7 @@ BOOST_AUTO_TEST_CASE(fit_blunder_detection)
   BOOST_CHECK(blunder.empty());
   double maxd4 = 0;
   for(size_t i = 0; i < gc.size(); ++i)
-    if(!truth.contains(i)) {
+    if(!truth.contains(static_cast<int>(i))) {
       ImageCoordinate icr = r4.image_coordinate(*gc[i]);
       maxd4 = std::max(maxd4, fabs(icr.line - ic[i].line));
       maxd4 = std::max(maxd4, fabs(icr.sample - ic[i].sample));

@@ -178,13 +178,17 @@ public:
           send = std::max(send, j);
         }
       }
-    lstart =
-        std::floor(static_cast<double>(lstart) / Num_sub_pixel) * Num_sub_pixel;
-    lend = std::ceil(static_cast<double>(lend) / Num_sub_pixel) * Num_sub_pixel;
+    lstart = static_cast<int>(
+        std::floor(static_cast<double>(lstart) / Num_sub_pixel) *
+        Num_sub_pixel);
+    lend = static_cast<int>(
+        std::ceil(static_cast<double>(lend) / Num_sub_pixel) * Num_sub_pixel);
     lend = std::min(lend, xindex.rows());
-    sstart =
-        std::floor(static_cast<double>(sstart) / Num_sub_pixel) * Num_sub_pixel;
-    send = std::ceil(static_cast<double>(send) / Num_sub_pixel) * Num_sub_pixel;
+    sstart = static_cast<int>(
+        std::floor(static_cast<double>(sstart) / Num_sub_pixel) *
+        Num_sub_pixel);
+    send = static_cast<int>(
+        std::ceil(static_cast<double>(send) / Num_sub_pixel) * Num_sub_pixel);
     send = std::min(send, xindex.cols());
   }
   // Check that two MapInfo are the same
@@ -1362,7 +1366,8 @@ BOOST_AUTO_TEST_CASE(create_from_lat_lon_matches_reference)
           // The swath pixels are 250 m and the MapInfo 100 m, so with
           // enough subpixels every output pixel gets data.
           if(ns >= 3)
-            BOOST_CHECK(number_with_data(res, -9999.0) > 0.9 * res.size());
+            BOOST_CHECK(number_with_data(res, -9999.0) >
+                        0.9 * static_cast<double>(res.size()));
         }
       }
 }

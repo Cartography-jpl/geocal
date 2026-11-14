@@ -22,7 +22,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 2 (§5), item 5.
+**Next:** Phase 2 (§5), item 6 and the end of phase checks.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -48,7 +48,7 @@ Checked against the tree at `2231b267`.
 with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 213/213), and backport batch 1
 (105 commits on `maintain_1.28`, built and tested with gcc 15.2 and gcc 11.2, not pushed).
 
-**Next: Phase 2** (§5): baseline and items 1–4 done (2026-11-13); item 5 next.
+**Next: Phase 2** (§5): baseline and items 1–5 done (2026-11-13); item 6, then the end of phase checks.
 
 **Open from the finished phases, each with its owner:**
 
@@ -57,7 +57,6 @@ with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 
 | The triage's Phase 6 rows (#59, 60, 65–67, 69–77): SWIG wrapper bugs and API gaps, kept as expected failures and xfails | Phase 6 |
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
-| `-Wconversion`, `-Wfloat-conversion`, `bugprone-narrowing-conversions` (about 180 sites): adopt (maintainer, 2026-11-13) | Phase 2 item 5 |
 | Tooling and small leftovers: `check_all.sh` baselines for checks that are clean now, two `mutable` members that needn't be, `DOT_MULTI_TARGETS` in `config/doxygen.cfg` | Phase 2 item 6 |
 | `make_shared` (about 840 sites) | Phase 5 |
 | The ECOSTRESS archives embedded in HDF5 files, for the golden tests. The only item that needs something from outside the repository, so start collecting during Phase 2 | Before Phase 4 (§10 open item 1) |
@@ -1210,7 +1209,7 @@ Phase 2; step 4 has no deadline, and this is its natural place.
 library this phase replaces (`location_to_file`, the `geocal_time` parsing and formatting, the file name
 handling that uses `boost::filesystem`); check that each swap's failure paths are among them before changing
 the code.
-**Status (2026-11-13):** in progress. Baseline recorded; items 1–4 done (log).
+**Status (2026-11-13):** in progress. Baseline recorded; items 1–5 done (log).
 1. **libsdbx → Boost.Geometry R-tree** (§3.6). *Done 2026-11-13* (the R-tree is in
    `location_to_file.cc`, not the header: Blitz's `CT` macro breaks Boost.Geometry's headers). This also removes the only warnings left in the gcc and
    clang builds that come from code in the repository (`-Wdeprecated-enum-enum-conversion`, 18 in one
@@ -1235,7 +1234,8 @@ the code.
    `boost::noncopyable` → `= delete` (19), `scoped_ptr` → `std::unique_ptr`
    (11), `M_PI` → `std::numbers::pi` (15), `starts_with`/`ends_with`
    (`modernize-use-starts-ends-with`).
-5. **`-Wconversion`, `-Wfloat-conversion` and `bugprone-narrowing-conversions`**
+5. *Done 2026-11-13* (log; found a `GlasGfmCamera` bug).
+   **`-Wconversion`, `-Wfloat-conversion` and `bugprone-narrowing-conversions`**
    (about 180 sites, deferred from Phase 1 item 3 because they are benign size,
    index and pixel conversions; added here 2026-11-12 so they have an owner).
    Either add the casts and adopt the flags once the swaps above have changed

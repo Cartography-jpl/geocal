@@ -503,10 +503,13 @@ protected:
   {
     if(is_closed())
       throw Exception("File is already closed");
+    // GDAL takes int offsets and sizes.
+    int x = static_cast<int>(Min_index[1]);
+    int y = static_cast<int>(Min_index[0]);
+    int nx = static_cast<int>(Max_index[1] - Min_index[1]);
+    int ny = static_cast<int>(Max_index[0] - Min_index[0]);
     CPLErr status = raster_band_->RasterIO(
-        GF_Read, Min_index[1], Min_index[0], Max_index[1] - Min_index[1],
-        Max_index[0] - Min_index[0], static_cast<void*>(Res),
-        Max_index[1] - Min_index[1], Max_index[0] - Min_index[0],
+        GF_Read, x, y, nx, ny, static_cast<void*>(Res), nx, ny,
         static_cast<GDALDataType>(GdalType::gdal_data_type<T>()), 0, 0);
     if(status == CE_Failure)
       throw Exception("Read failed for GDAL");
@@ -522,10 +525,13 @@ protected:
   {
     if(is_closed())
       throw Exception("File is already closed");
+    // GDAL takes int offsets and sizes.
+    int x = static_cast<int>(Min_index[1]);
+    int y = static_cast<int>(Min_index[0]);
+    int nx = static_cast<int>(Max_index[1] - Min_index[1]);
+    int ny = static_cast<int>(Max_index[0] - Min_index[0]);
     CPLErr status = raster_band_->RasterIO(
-        GF_Write, Min_index[1], Min_index[0], Max_index[1] - Min_index[1],
-        Max_index[0] - Min_index[0], const_cast<T*>(V),
-        Max_index[1] - Min_index[1], Max_index[0] - Min_index[0],
+        GF_Write, x, y, nx, ny, const_cast<T*>(V), nx, ny,
         static_cast<GDALDataType>(GdalType::gdal_data_type<T>()), 0, 0);
     if(status == CE_Failure)
       throw Exception("Read failed for GDAL");

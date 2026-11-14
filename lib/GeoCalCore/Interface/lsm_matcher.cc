@@ -308,13 +308,13 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
   //-----------------------------------------------------------------------
 
   double template_mean = mean(templ);
-  double template_var =
-      (sum(sqr(templ)) - templ.size() * template_mean * template_mean) /
-      (templ.size() - 1);
+  double template_var = (sum(sqr(templ)) - static_cast<double>(templ.size()) *
+                                               template_mean * template_mean) /
+                        static_cast<double>(templ.size() - 1);
   double target_mean = mean(target);
-  double target_var =
-      (sum(sqr(target)) - target.size() * target_mean * target_mean) /
-      (target.size() - 1);
+  double target_var = (sum(sqr(target)) - static_cast<double>(target.size()) *
+                                              target_mean * target_mean) /
+                      static_cast<double>(target.size() - 1);
   double min_rad_var = (target_var < template_var ? target_var : template_var);
   double max_rad_var = min_rad_var * min_rad_var * rad_uncertainty_factor();
 
@@ -399,7 +399,7 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
     //-----------------------------------------------------------------------
 
     double diff_var = sum(sqr(templ - (v(0) + v(1) * target_res))) /
-                      (templ.size() - v.size());
+                      static_cast<double>(templ.size() - v.size());
     double a0_var = yside(1, 2) * diff_var;
     double b0_var = yside(2, 5) * diff_var;
     double h0_var = yside(3, 0) * diff_var;

@@ -89,7 +89,9 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
               std::min((Igc.number_line() / Nln) * i, Igc.number_line() - 1);
           double smpv = std::min((Igc.number_sample() / Nsmp) * j,
                                  Igc.number_sample() - 1);
-          if(Skip_masked_point && Igc.image_mask()->mask(lnv, smpv))
+          if(Skip_masked_point &&
+             Igc.image_mask()->mask(static_cast<int>(lnv),
+                                    static_cast<int>(smpv)))
             continue;
           double hdem =
               rpc.height_offset + rpc.height_scale * (ih * 2.0 / Nheight - 1);
@@ -409,10 +411,10 @@ void Rpc::fit_all(const std::vector<double>& Line,
      Line.size() != Longitude.size() || Line.size() != Height.size())
     throw Exception("Line, Sample, Latitude, Longitude and Height all need to "
                     "be the same size");
-  Array<double, 1> ln_lhs(Line.size());
-  Array<double, 1> smp_lhs(Line.size());
-  Array<double, 2> ln_jac(Line.size(), 39);
-  Array<double, 2> smp_jac(Line.size(), 39);
+  Array<double, 1> ln_lhs(static_cast<int>(Line.size()));
+  Array<double, 1> smp_lhs(static_cast<int>(Line.size()));
+  Array<double, 2> ln_jac(static_cast<int>(Line.size()), 39);
+  Array<double, 2> smp_jac(static_cast<int>(Line.size()), 39);
   ln_jac = 0.0;
   smp_jac = 0.0;
   for(int i = 0; i < static_cast<int>(Line.size()); ++i) {
@@ -499,20 +501,20 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
   // solve for y = jac * (parameter updates)
   //-----------------------------------------------------------------------
 
-  Array<double, 1> y(2 * Gc.size());
-  Array<double, 1> w(2 * Gc.size());
+  Array<double, 1> y(static_cast<int>(2 * Gc.size()));
+  Array<double, 1> w(static_cast<int>(2 * Gc.size()));
   std::vector<bool> blund(2 * Gc.size(), false);
-  int nlparm =
-      std::count(fit_line_numerator.begin(), fit_line_numerator.end(), true);
-  int nsparm = std::count(fit_sample_numerator.begin(),
-                          fit_sample_numerator.end(), true);
+  int nlparm = static_cast<int>(
+      std::count(fit_line_numerator.begin(), fit_line_numerator.end(), true));
+  int nsparm = static_cast<int>(std::count(fit_sample_numerator.begin(),
+                                           fit_sample_numerator.end(), true));
   if(nlparm < 1 || nsparm < 1)
     throw Exception(
         "Need to fit at least one of the line and sample numerator parameters");
   int nparm = nlparm + nsparm;
   Range rline(0, nlparm - 1);
   Range rsamp(nlparm, nparm - 1);
-  Array<double, 2> jac(2 * Gc.size(), nparm);
+  Array<double, 2> jac(static_cast<int>(2 * Gc.size()), nparm);
   jac = 0.0;
   for(int i = 0; i < y.extent(0); i += 2) {
     w(i) = 1.0 / Line_sigma[static_cast<std::size_t>(i / 2)];
@@ -852,8 +854,8 @@ void Rpc::fit_coarse(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
     lcorr += (Ic[i].line - iref.line);
     scorr += (Ic[i].sample - iref.sample);
   }
-  lcorr /= Gc.size();
-  scorr /= Gc.size();
+  lcorr /= static_cast<double>(Gc.size());
+  scorr /= static_cast<double>(Gc.size());
   line_offset += lcorr;
   sample_offset += scorr;
 }
@@ -877,7 +879,8 @@ void Rpc::fit_no_blunder(const Array<double, 1>& y, const Array<double, 1>& w,
                          std::vector<int>& Res_index_map, double& Chisq,
                          GslVector& C)
 {
-  int gpoint = std::count(Blunder.begin(), Blunder.end(), false);
+  int gpoint =
+      static_cast<int>(std::count(Blunder.begin(), Blunder.end(), false));
   Array<double, 1> yp(gpoint);
   Array<double, 1> wp(gpoint);
   Array<double, 2> jacp(gpoint, jac.extent(1));
@@ -911,10 +914,10 @@ Array<double, 2> Rpc::image_coordinate_jac_parm(double Latitude,
                                                 double Longitude,
                                                 double Height_ellipsoid) const
 {
-  int nlparm =
-      std::count(fit_line_numerator.begin(), fit_line_numerator.end(), true);
-  int nsparm = std::count(fit_sample_numerator.begin(),
-                          fit_sample_numerator.end(), true);
+  int nlparm = static_cast<int>(
+      std::count(fit_line_numerator.begin(), fit_line_numerator.end(), true));
+  int nsparm = static_cast<int>(std::count(fit_sample_numerator.begin(),
+                                           fit_sample_numerator.end(), true));
   Array<double, 2> res(2, nlparm + nsparm);
   res = 0;
   double x = (Latitude - latitude_offset) / latitude_scale;

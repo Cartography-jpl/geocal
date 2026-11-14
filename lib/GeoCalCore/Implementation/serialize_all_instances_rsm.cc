@@ -143,8 +143,9 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
           auto r = boost::make_shared<RsmRpPlusGrid>(
               boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
               boost::make_shared<RsmGrid>(60, 60, 20));
-          r->fit(*fx.igc, *fx.cconv, f.hmin, f.hmax, f.lmin, f.lmax, f.smin,
-                 f.smax);
+          r->fit(*fx.igc, *fx.cconv, f.hmin, f.hmax, static_cast<int>(f.lmin),
+                 static_cast<int>(f.lmax), static_cast<int>(f.smin),
+                 static_cast<int>(f.smax));
           return r;
         }();
         return cached;

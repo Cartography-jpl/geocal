@@ -123,9 +123,9 @@ void RsmLowOrderPolynomial::fit_data(const std::vector<double>& Line,
   if(Line.size() != Sample.size() || Line.size() != X.size() ||
      Line.size() != Y.size() || Line.size() != Z.size())
     throw Exception("Line, Sample, X, Y and Z all need to be the same size");
-  Array<double, 2> j(X.size(), 10);
-  Array<double, 1> ln(X.size());
-  Array<double, 1> smp(X.size());
+  Array<double, 2> j(static_cast<int>(X.size()), 10);
+  Array<double, 1> ln(static_cast<int>(X.size()));
+  Array<double, 1> smp(static_cast<int>(X.size()));
   for(int i = 0; i < static_cast<int>(X.size()); ++i) {
     ln(i) = Line[static_cast<std::size_t>(i)];
     smp(i) = Sample[static_cast<std::size_t>(i)];

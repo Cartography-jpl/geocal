@@ -284,8 +284,8 @@ std::vector<Time> OrbitOffsetCorrection::position_time_point() const
 // See base class for description
 ArrayAd<double, 1> OrbitOffsetCorrection::parameter_with_derivative() const
 {
-  blitz::Array<AutoDerivative<double>, 1> res(3 * pos_corr.size() +
-                                              3 * att_corr.size());
+  blitz::Array<AutoDerivative<double>, 1> res(
+      static_cast<int>(3 * pos_corr.size() + 3 * att_corr.size()));
   int i = 0;
   for(pos_map_pair_type e : pos_corr) {
     res(i + 0) = e.second[0];
@@ -356,7 +356,8 @@ std::vector<std::string> OrbitOffsetCorrection::parameter_name() const
 // See base class for description
 blitz::Array<bool, 1> OrbitOffsetCorrection::parameter_mask() const
 {
-  blitz::Array<bool, 1> res(3 * pos_corr.size() + 3 * att_corr.size());
+  blitz::Array<bool, 1> res(
+      static_cast<int>(3 * pos_corr.size() + 3 * att_corr.size()));
   int j = 0;
   for(int i = 0; i < static_cast<int>(pos_corr.size()); ++i, j += 3) {
     res(j + 0) = fit_position_x();

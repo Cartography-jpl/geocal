@@ -243,7 +243,7 @@ BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
     BOOST_CHECK_EQUAL(w.tile_size()[1], 16);
     for(int i = 0; i < 40; ++i)
       for(int j = 0; j < 50; ++j)
-        w(i, j) = i * 50 + j;
+        w(i, j) = static_cast<short>(i * 50 + j);
     w.flush();
   }
   Gdal<GInt16> r("test_out/geocal_gdal_tiles.tif", 1, 2, false, 8, 32);

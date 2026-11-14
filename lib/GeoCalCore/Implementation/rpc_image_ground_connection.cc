@@ -19,8 +19,8 @@ GEOCAL_IMPLEMENT(RpcImageGroundConnection);
 // See base class for description
 Array<double, 1> RpcImageGroundConnection::parameter() const
 {
-  Array<double, 1> res(rpc_->line_numerator.size() +
-                       rpc_->sample_numerator.size() + 1);
+  Array<double, 1> res(static_cast<int>(rpc_->line_numerator.size() +
+                                        rpc_->sample_numerator.size() + 1));
   int j = 0;
   for(std::size_t i = 0; i < rpc_->fit_line_numerator.size(); ++i)
     res(j++) = rpc_->line_numerator[i];
@@ -44,8 +44,8 @@ std::vector<std::string> RpcImageGroundConnection::parameter_name() const
 
 blitz::Array<bool, 1> RpcImageGroundConnection::parameter_mask() const
 {
-  Array<bool, 1> res(rpc_->fit_line_numerator.size() +
-                     rpc_->fit_sample_numerator.size() + 1);
+  Array<bool, 1> res(static_cast<int>(rpc_->fit_line_numerator.size() +
+                                      rpc_->fit_sample_numerator.size() + 1));
   int j = 0;
   for(std::size_t i = 0; i < rpc_->fit_line_numerator.size(); ++i)
     res(j++) = rpc_->fit_line_numerator[i];
@@ -73,7 +73,8 @@ void RpcImageGroundConnection::cf_look_vector(
 
 void RpcImageGroundConnection::parameter(const blitz::Array<double, 1>& Parm)
 {
-  int size = rpc_->line_numerator.size() + rpc_->sample_numerator.size() + 1;
+  int size = static_cast<int>(rpc_->line_numerator.size() +
+                              rpc_->sample_numerator.size() + 1);
   if(Parm.rows() != size) {
     Exception e;
     e << "Parm is the wrong size\n"

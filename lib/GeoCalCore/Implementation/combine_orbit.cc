@@ -42,13 +42,13 @@ void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)
     if(orb_list_[i]->min_time() < orb->min_time() &&
        orb_list_[i]->max_time() > orb->min_time()) {
       // Existing orbit overlaps new orbit's min_time
-      min_time_overlaps.push_back(i);
+      min_time_overlaps.push_back(static_cast<int>(i));
     }
 
     if(orb_list_[i]->min_time() >= orb->min_time() &&
        orb_list_[i]->min_time() < orb->max_time()) {
       // Existing orbit overlaps new orbit's max_time
-      max_time_overlaps.push_back(i);
+      max_time_overlaps.push_back(static_cast<int>(i));
     }
   }
 
@@ -200,7 +200,7 @@ boost::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
     if(T >= (*it)->min_time() && T < (*it)->max_time()) {
       // Found orbit containing T with earliest min_time
       last_used_orbit_ = *it;
-      last_used_index_ = std::distance(orb_list_.begin(), it);
+      last_used_index_ = static_cast<int>(std::distance(orb_list_.begin(), it));
       return (*it)->orbit_data(T);
     }
 
@@ -259,7 +259,7 @@ CombineOrbit::orbit_data(const GeoCal::TimeWithDerivative& T) const
     if(T >= (*it)->min_time() && T < (*it)->max_time()) {
       // Found orbit containing T with earliest min_time
       last_used_orbit_ = *it;
-      last_used_index_ = std::distance(orb_list_.begin(), it);
+      last_used_index_ = static_cast<int>(std::distance(orb_list_.begin(), it));
       return (*it)->orbit_data(T);
     }
 

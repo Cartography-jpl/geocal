@@ -22,21 +22,21 @@ inline double median_calc(std::vector<double>& d)
   if(d.size() <= 30) {
     static_sort(d);
     if(d.size() % 2 == 1) {
-      int n = (d.size() - 1) / 2;
+      int n = static_cast<int>((d.size() - 1) / 2);
       return d[static_cast<std::size_t>(n)];
     } else {
-      int n = d.size() / 2 - 1;
+      int n = static_cast<int>(d.size() / 2 - 1);
       return (d[static_cast<std::size_t>(n)] +
               d[static_cast<std::size_t>(n) + 1]) /
              2;
     }
   } else {
     if(d.size() % 2 == 1) {
-      int n = (d.size() - 1) / 2;
+      int n = static_cast<int>((d.size() - 1) / 2);
       std::nth_element(d.begin(), d.begin() + n, d.end());
       return d[static_cast<std::size_t>(n)];
     } else {
-      int n = d.size() / 2 - 1;
+      int n = static_cast<int>(d.size() / 2 - 1);
       std::nth_element(d.begin(), d.begin() + n, d.end());
       double t1 = d[static_cast<std::size_t>(n)];
       // This is the n+1 element. Data is partially sorted, to all

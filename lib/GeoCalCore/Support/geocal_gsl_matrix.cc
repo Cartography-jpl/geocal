@@ -17,8 +17,10 @@ void GslMatrix::reset(gsl_matrix* M, bool Owned)
   if(gsl_matrix_ && owned_)
     gsl_matrix_free(gsl_matrix_);
   gsl_matrix_ = M;
-  blitz::Array<double, 2> a(M->data, blitz::shape(M->size1, M->size2),
-                            blitz::shape(M->tda, 1), blitz::neverDeleteData);
+  blitz::Array<double, 2> a(
+      M->data,
+      blitz::shape(static_cast<int>(M->size1), static_cast<int>(M->size2)),
+      blitz::shape(static_cast<int>(M->tda), 1), blitz::neverDeleteData);
   blitz_array_.reference(a);
   owned_ = Owned;
   block_owned_ = false;
@@ -83,8 +85,9 @@ void GslVector::reset(gsl_vector* M, bool Owned)
   if(gsl_vector_ && owned_)
     gsl_vector_free(gsl_vector_);
   gsl_vector_ = M;
-  blitz::Array<double, 1> a(M->data, blitz::shape(M->size),
-                            blitz::shape(M->stride), blitz::neverDeleteData);
+  blitz::Array<double, 1> a(M->data, blitz::shape(static_cast<int>(M->size)),
+                            blitz::shape(static_cast<int>(M->stride)),
+                            blitz::neverDeleteData);
   blitz_array_.reference(a);
   owned_ = Owned;
   block_owned_ = false;

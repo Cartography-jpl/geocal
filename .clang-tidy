@@ -4,8 +4,6 @@
 # to them. Add a check here only after the code has been cleaned up for it.
 # bugprone-*, with these off (Phase 1 item 5 of
 # claude_notes/cpp_modernization_and_library_plan.md):
-# bugprone-narrowing-conversions has findings still to fix (the same
-# sites as gcc's -Wconversion, left for Phases 2-4).
 # bugprone-integer-division stays off: its findings are all the intended
 # center pixel (number_line() / 2 to an ImageCoordinate).
 # bugprone-throwing-static-initialization stays off: the globals left are
@@ -39,7 +37,6 @@ Checks: >
   modernize-deprecated-headers,
   bugprone-*,
   -bugprone-easily-swappable-parameters,
-  -bugprone-narrowing-conversions,
   -bugprone-throwing-static-initialization,
   -bugprone-integer-division,
   -bugprone-empty-catch,

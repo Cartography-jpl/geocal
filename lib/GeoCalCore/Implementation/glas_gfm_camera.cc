@@ -91,12 +91,12 @@ public:
   void fc_to_xy(const FrameCoordinate& F, double& X, double& Y) const override
   {
     fill_cache();
-    int i = F.sample / dsamp;
+    int i = static_cast<int>(std::floor(F.sample / dsamp));
     if(i < 0)
       i = 0;
     if(i >= fa.rows())
       i = fa.rows() - 1;
-    int ibase = i * dsamp;
+    double ibase = i * dsamp;
     if(line_is_y) {
       X = (F.sample - ibase) * (fa(i, 2) - fa(i, 0)) / dsamp + fa(i, 0);
       // GLAS doesn't actually support line numbers being anything other
@@ -116,12 +116,12 @@ public:
                 AutoDerivative<double>& Y) const override
   {
     fill_cache();
-    int i = F.sample.value() / dsamp;
+    int i = static_cast<int>(std::floor(F.sample.value() / dsamp));
     if(i < 0)
       i = 0;
     if(i >= fa.rows())
       i = fa.rows() - 1;
-    int ibase = i * dsamp;
+    double ibase = i * dsamp;
     if(line_is_y) {
       X = (F.sample - ibase) * (fa(i, 2) - fa(i, 0)) / dsamp + fa(i, 0);
       // GLAS doesn't actually support line numbers being anything other
@@ -141,14 +141,14 @@ public:
     fill_cache();
     if(line_is_y) {
       int i = index_from_x(X);
-      int ibase = i * dsamp;
+      double ibase = i * dsamp;
       F.sample = (X - fa(i, 0)) / ((fa(i, 2) - fa(i, 0)) / dsamp) + ibase;
       F.line =
           ((F.sample - ibase) * (fa(i, 3) - fa(i, 1)) / dsamp + fa(i, 1) - Y) /
           p_space;
     } else {
       int i = index_from_y(Y);
-      int ibase = i * dsamp;
+      double ibase = i * dsamp;
       F.sample = (Y - fa(i, 1)) / ((fa(i, 3) - fa(i, 1)) / dsamp) + ibase;
       F.line =
           ((F.sample - ibase) * (fa(i, 2) - fa(i, 0)) / dsamp + fa(i, 0) - X) /
@@ -162,14 +162,14 @@ public:
     fill_cache();
     if(line_is_y) {
       int i = index_from_x(X.value());
-      int ibase = i * dsamp;
+      double ibase = i * dsamp;
       F.sample = (X - fa(i, 0)) / ((fa(i, 2) - fa(i, 0)) / dsamp) + ibase;
       F.line =
           ((F.sample - ibase) * (fa(i, 3) - fa(i, 1)) / dsamp + fa(i, 1) - Y) /
           p_space;
     } else {
       int i = index_from_y(Y.value());
-      int ibase = i * dsamp;
+      double ibase = i * dsamp;
       F.sample = (Y - fa(i, 1)) / ((fa(i, 3) - fa(i, 1)) / dsamp) + ibase;
       F.line =
           ((F.sample - ibase) * (fa(i, 2) - fa(i, 0)) / dsamp + fa(i, 0) - X) /
@@ -252,7 +252,8 @@ public:
   mutable double x_0{}, x_end{}, p_space{}, y_0{}, y_end{};
   mutable bool line_is_y{};
   mutable int nsamp{};
-  mutable int dsamp{};
+  // delta_sample_pair, which need not be a whole number.
+  mutable double dsamp{};
   mutable blitz::Array<double, 2> fa;
 };
 

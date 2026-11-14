@@ -129,8 +129,9 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
 
   double template_mean = mean(templ);
   double template_var =
-      (sum(sqr(templ)) - templ.size() * template_mean * template_mean) /
-      (templ.size() - 1);
+      (static_cast<double>(sum(sqr(templ))) -
+       static_cast<double>(templ.size()) * template_mean * template_mean) /
+      static_cast<double>(templ.size() - 1);
   if(template_var < min_variance_) {
     if(Diagnostic_code)
       *Diagnostic_code = VARIANCE_TOO_LOW;
@@ -144,13 +145,15 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
       Range r2(j, j + templ.extent(1) - 1);
       Array<int, 2> tsub(target(r1, r2));
       double tmean = mean(tsub);
-      double tvar =
-          (sum(sqr(tsub)) - tsub.size() * tmean * tmean) / (tsub.size() - 1);
+      double tvar = (static_cast<double>(sum(sqr(tsub))) -
+                     static_cast<double>(tsub.size()) * tmean * tmean) /
+                    static_cast<double>(tsub.size() - 1);
       if(tvar < min_variance_)
         continue;
       double ccorr_covariance =
-          (sum(tsub * templ) - tsub.size() * tmean * template_mean) /
-          (tsub.size() - 1);
+          (static_cast<double>(sum(tsub * templ)) -
+           static_cast<double>(tsub.size()) * tmean * template_mean) /
+          static_cast<double>(tsub.size() - 1);
       double correlation =
           fabs(ccorr_covariance) * ccorr_covariance / (tvar * template_var);
       if(correlation > correlation_max) {

@@ -88,7 +88,8 @@ BOOST_AUTO_TEST_CASE(fit)
   double lmax = rpc.line_offset * 2;
   double smax = rpc.sample_offset * 2;
   GeodeticConverter local_cconv;
-  r.fit(*igc, local_cconv, hmin, hmax, lmin, lmax, smin, smax);
+  r.fit(*igc, local_cconv, hmin, hmax, static_cast<int>(lmin),
+        static_cast<int>(lmax), static_cast<int>(smin), static_cast<int>(smax));
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = r.image_coordinate(gp.longitude(), gp.latitude(),
                                           gp.height_reference_surface());

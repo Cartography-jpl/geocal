@@ -192,8 +192,8 @@ void PanSharpen::initialize(
                       std::max(ulc_psmooth.sample, ulc_mag.sample));
   ImageCoordinate lrc(std::min(lrc_psmooth.line, lrc_mag.line),
                       std::min(lrc_psmooth.sample, lrc_mag.sample));
-  nline = lrc.line - ulc.line;
-  nsamp = lrc.sample - ulc.sample;
+  nline = static_cast<int>(lrc.line - ulc.line);
+  nsamp = static_cast<int>(lrc.sample - ulc.sample);
   boost::shared_ptr<GroundCoordinate> ulc_g =
       psmooth_ig->ground_coordinate(ulc);
   boost::shared_ptr<GroundCoordinate> lrc_g =

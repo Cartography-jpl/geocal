@@ -72,9 +72,9 @@ void RayCasterResampler::ray_cast_step(blitz::Array<int, 6> Res)
               ImageCoordinate ic;
               mi_->coordinate(*p, ic.sample, ic.line);
               Res(i + ray_caster_->current_position(), j, k1, k2, k3, 0) =
-                  round(ic.line);
+                  static_cast<int>(round(ic.line));
               Res(i + ray_caster_->current_position(), j, k1, k2, k3, 1) =
-                  round(ic.sample);
+                  static_cast<int>(round(ic.sample));
             }
   }
 }

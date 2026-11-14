@@ -265,11 +265,11 @@ void RsmRationalPolynomial::fit_data(const std::vector<double>& Line,
   if(Line.size() != Sample.size() || Line.size() != X.size() ||
      Line.size() != Y.size() || Line.size() != Z.size())
     throw Exception("Line, Sample, X, Y and Z all need to be the same size");
-  Array<double, 1> ln_lhs(Line.size());
-  Array<double, 1> smp_lhs(Line.size());
-  Array<double, 1> xs(Line.size());
-  Array<double, 1> ys(Line.size());
-  Array<double, 1> zs(Line.size());
+  Array<double, 1> ln_lhs(static_cast<int>(Line.size()));
+  Array<double, 1> smp_lhs(static_cast<int>(Line.size()));
+  Array<double, 1> xs(static_cast<int>(Line.size()));
+  Array<double, 1> ys(static_cast<int>(Line.size()));
+  Array<double, 1> zs(static_cast<int>(Line.size()));
   for(int i = 0; i < static_cast<int>(Line.size()); ++i) {
     xs(i) = (X[static_cast<std::size_t>(i)] - x_offset_) / x_scale_;
     ys(i) = (Y[static_cast<std::size_t>(i)] - y_offset_) / y_scale_;

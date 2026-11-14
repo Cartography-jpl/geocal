@@ -224,7 +224,7 @@ public:
     static const std::regex sep("\\s+");
     std::sregex_token_iterator i(S.begin(), S.end(), sep, -1);
     std::sregex_token_iterator iend;
-    blitz::Array<T, 1> res(std::distance(i, iend));
+    blitz::Array<T, 1> res(static_cast<int>(std::distance(i, iend)));
     if(i == iend || *i == "") // Handle special case of an empty list
       return res;
     typename blitz::Array<T, 1>::iterator rit = res.begin();

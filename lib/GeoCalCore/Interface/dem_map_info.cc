@@ -396,10 +396,10 @@ void DemMapInfo::height_range(const GroundCoordinate& Ulc,
   double x1, y1, x2, y2;
   map_info_.coordinate(Ulc, x1, y1);
   map_info_.coordinate(Lrc, x2, y2);
-  int imin = floor(std::min(y1, y2));
-  int imax = ceil(std::max(y1, y2));
-  int jmin = floor(std::min(x1, x2));
-  int jmax = ceil(std::max(x1, x2));
+  int imin = static_cast<int>(floor(std::min(y1, y2)));
+  int imax = static_cast<int>(ceil(std::max(y1, y2)));
+  int jmin = static_cast<int>(floor(std::min(x1, x2)));
+  int jmax = static_cast<int>(ceil(std::max(x1, x2)));
   Min_h = std::numeric_limits<double>::max();
   Max_h = std::numeric_limits<double>::min();
   bool had_point = false;

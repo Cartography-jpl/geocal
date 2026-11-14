@@ -1002,13 +1002,15 @@ void Resampler::range_in_mi(const blitz::Array<double, 2>& X_coor_interpolated,
     send = std::max(send, r.send);
   }
   // Tweak to make divisible by Num_sub_pixel
-  lstart =
-      std::floor(static_cast<double>(lstart) / Num_sub_pixel) * Num_sub_pixel;
-  lend = std::ceil(static_cast<double>(lend) / Num_sub_pixel) * Num_sub_pixel;
+  lstart = static_cast<int>(
+      std::floor(static_cast<double>(lstart) / Num_sub_pixel) * Num_sub_pixel);
+  lend = static_cast<int>(std::ceil(static_cast<double>(lend) / Num_sub_pixel) *
+                          Num_sub_pixel);
   lend = std::min(lend, nrow);
-  sstart =
-      std::floor(static_cast<double>(sstart) / Num_sub_pixel) * Num_sub_pixel;
-  send = std::ceil(static_cast<double>(send) / Num_sub_pixel) * Num_sub_pixel;
+  sstart = static_cast<int>(
+      std::floor(static_cast<double>(sstart) / Num_sub_pixel) * Num_sub_pixel);
+  send = static_cast<int>(std::ceil(static_cast<double>(send) / Num_sub_pixel) *
+                          Num_sub_pixel);
   send = std::min(send, ncol);
 }
 

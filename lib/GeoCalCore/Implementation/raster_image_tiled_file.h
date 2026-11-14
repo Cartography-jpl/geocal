@@ -168,10 +168,10 @@ protected:
   void initialize(const boost::shared_ptr<TiledFileBase<2>>& D)
   {
     data_ = D;
-    number_line_ = D->size()[0];
-    number_sample_ = D->size()[1];
-    number_tile_line_ = data_->tile_size()[0];
-    number_tile_sample_ = data_->tile_size()[1];
+    number_line_ = static_cast<int>(D->size()[0]);
+    number_sample_ = static_cast<int>(D->size()[1]);
+    number_tile_line_ = static_cast<int>(data_->tile_size()[0]);
+    number_tile_sample_ = static_cast<int>(data_->tile_size()[1]);
   }
   void initialize(const boost::shared_ptr<TiledFileBase<2>>& D,
                   const MapInfo& M)

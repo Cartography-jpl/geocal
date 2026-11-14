@@ -885,3 +885,10 @@ replaced it long ago.
   `boost::noncopyable` now delete their copy operations instead (they no
   longer have `boost::noncopyable` as a base class). `GeoCal::pi` is
   `std::numbers::pi`.
+- `GlasGfmCamera` with a `delta_sample_pair` that isn't a whole number
+  now works: it was truncated to an integer internally, so 2.5 acted as 2,
+  and a value below 1 divided by zero. Whole numbers give the same results
+  as before.
+- GeoCal is now compiled with `-Wconversion` (the build has every warning
+  flag cxx-python-skeleton has). No behavior change apart from the
+  `GlasGfmCamera` fix.

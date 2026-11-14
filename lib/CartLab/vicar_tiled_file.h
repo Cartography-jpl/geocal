@@ -90,12 +90,13 @@ protected:
     std::vector<T> buf(static_cast<std::size_t>(this->size()[1]));
     // Line is 1 based for VICAR, so add 1 to our 0 based index.
 
-    int status = vicar_file().zvreadw(buf.data(), Min_index[0] + 1, band_id);
+    int status = vicar_file().zvreadw(
+        buf.data(), static_cast<int>(Min_index[0] + 1), band_id);
     if(status != 1)
       throw VicarException(status,
                            "zvread failed for " + vicar_file().file_name());
     Res = std::copy(buf.data() + Min_index[1], buf.data() + Max_index[1], Res);
-    for(int i = Min_index[0] + 1; i < Max_index[0]; ++i) {
+    for(int i = static_cast<int>(Min_index[0] + 1); i < Max_index[0]; ++i) {
       status = vicar_file().zvreadw(buf.data(), i + 1, band_id);
       if(status != 1)
         throw VicarException(status,
@@ -129,7 +130,7 @@ protected:
       int status =
           const_cast<VicarFile&>(vicar_file())
               .zvwritw(const_cast<T*>(V) + i * TiledFile<T, 2>::size()[1],
-                       i + Min_index[0] + 1, band_id);
+                       static_cast<int>(i + Min_index[0] + 1), band_id);
       if(status != 1)
         throw VicarException(status,
                              "zvwrite failed for " + vicar_file().file_name());

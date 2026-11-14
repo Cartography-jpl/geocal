@@ -55,7 +55,9 @@ public:
     double smin = 0;
     double lmax = rpc.line_offset * 2;
     double smax = rpc.sample_offset * 2;
-    rp_from_rpc->fit(*igc, *cconv, hmin, hmax, lmin, lmax, smin, smax);
+    rp_from_rpc->fit(*igc, *cconv, hmin, hmax, static_cast<int>(lmin),
+                     static_cast<int>(lmax), static_cast<int>(smin),
+                     static_cast<int>(smax));
     rsm = boost::make_shared<Rsm>(rp_from_rpc, cconv);
     rsm->fill_in_ground_domain_vertex(*igc,
                                       rpc.height_offset - rpc.height_scale,
@@ -74,7 +76,9 @@ public:
     double smin = 0;
     double lmax = rpc.line_offset * 2;
     double smax = rpc.sample_offset * 2;
-    rlop->fit(*igc, *cconv, hmin, hmax, lmin, lmax, smin, smax);
+    rlop->fit(*igc, *cconv, hmin, hmax, static_cast<int>(lmin),
+              static_cast<int>(lmax), static_cast<int>(smin),
+              static_cast<int>(smax));
   }
   boost::shared_ptr<RsmLowOrderPolynomial> rlop;
 };
@@ -90,7 +94,9 @@ public:
     double smin = 0;
     double lmax = rpc.line_offset * 2;
     double smax = rpc.sample_offset * 2;
-    rg_from_rpc->fit(*igc, *cconv, hmin, hmax, lmin, lmax, smin, smax);
+    rg_from_rpc->fit(*igc, *cconv, hmin, hmax, static_cast<int>(lmin),
+                     static_cast<int>(lmax), static_cast<int>(smin),
+                     static_cast<int>(smax));
     rsm = boost::make_shared<Rsm>(rg_from_rpc, cconv);
   }
   boost::shared_ptr<RsmGrid> rg_from_rpc;

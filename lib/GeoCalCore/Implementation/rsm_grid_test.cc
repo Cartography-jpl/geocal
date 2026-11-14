@@ -280,8 +280,8 @@ BOOST_AUTO_TEST_CASE(fit_corr_test)
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
   RsmRationalPolynomial rp(1, 1, 1, 0, 0, 0, 1, 0);
-  rp.fit(*igc, *cconv, hmin, hmax, 0, rpc.line_offset * 2, 0,
-         rpc.sample_offset * 2);
+  rp.fit(*igc, *cconv, hmin, hmax, 0, static_cast<int>(rpc.line_offset * 2), 0,
+         static_cast<int>(rpc.sample_offset * 2));
   RsmGrid g(20, 20, 4, false);
   g.fit_corr(*igc, *cconv, rp);
   BOOST_CHECK_EQUAL(g.min_line(), rp.min_line());
@@ -393,8 +393,8 @@ BOOST_AUTO_TEST_CASE(max_is_last_node)
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
   RsmRationalPolynomial rp(1, 1, 1, 0, 0, 0, 1, 0);
-  rp.fit(*igc, *cconv, hmin, hmax, 0, rpc.line_offset * 2, 0,
-         rpc.sample_offset * 2);
+  rp.fit(*igc, *cconv, hmin, hmax, 0, static_cast<int>(rpc.line_offset * 2), 0,
+         static_cast<int>(rpc.sample_offset * 2));
   RsmGrid g(20, 20, 4, false);
   g.fit_corr(*igc, *cconv, rp);
   BOOST_CHECK_CLOSE(g.max_z(), rp.max_z(), 1e-6);
@@ -410,7 +410,8 @@ BOOST_AUTO_TEST_CASE(set_z_range_fit)
           boost::make_shared<LocalRcParameter>(*igc));
   RsmGrid g(20, 20, 4);
   g.set_z_range(-500, 500);
-  g.fit(*igc, *lconv, 0, 0, 0, rpc.line_offset * 2, 0, rpc.sample_offset * 2);
+  g.fit(*igc, *lconv, 0, 0, 0, static_cast<int>(rpc.line_offset * 2), 0,
+        static_cast<int>(rpc.sample_offset * 2));
   BOOST_CHECK_CLOSE(g.z_start(), -500, 1e-8);
   BOOST_CHECK_CLOSE(g.z_delta(), 1000.0 / 3, 1e-8);
 }

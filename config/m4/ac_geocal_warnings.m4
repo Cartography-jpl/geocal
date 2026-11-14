@@ -6,8 +6,8 @@
 # From cxx-python-skeleton's skeleton_common.m4, taking the skeleton's
 # flags one at a time as GeoCal becomes clean for each
 # (claude_notes/cpp_modernization_and_library_plan.md, Phase 1 item
-# 3). Not here yet: -Wconversion (180 warnings in GeoCal's code; reviewed,
-# the rest benign, see the plan's Phase 2 item 5).
+# 3), and -Wconversion (which includes -Wfloat-conversion) in Phase 2
+# item 5. That has every flag the skeleton has.
 # A parameter a function doesn't use (often a virtual function's, or the
 # version argument of serialize) is marked [[maybe_unused]].
 #
@@ -23,7 +23,8 @@ GEOCAL_WARN_CXXFLAGS=""
 for geocal_flag in -Wall -Wextra -Wpedantic -Wshadow \
     -Wnon-virtual-dtor -Wduplicated-cond -Wduplicated-branches \
     -Wlogical-op -Wcast-qual -Wformat=2 -Wsuggest-override \
-    -Wdeprecated-copy-dtor -Wold-style-cast -Wsign-conversion; do
+    -Wdeprecated-copy-dtor -Wold-style-cast -Wsign-conversion \
+    -Wconversion; do
   AX_CHECK_COMPILE_FLAG([$geocal_flag],
     [GEOCAL_WARN_CXXFLAGS="$GEOCAL_WARN_CXXFLAGS $geocal_flag"], [], [-Werror])
 done

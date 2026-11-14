@@ -466,8 +466,8 @@ double RsmMultiSection::max_z() const
 const boost::shared_ptr<RsmBase>&
 RsmMultiSection::section_ls(double Line, double Sample) const
 {
-  int i = floor(Line / nline_sec);
-  int j = floor(Sample / nsamp_sec);
+  int i = static_cast<int>(floor(Line / nline_sec));
+  int j = static_cast<int>(floor(Sample / nsamp_sec));
   i = std::min(std::max(i, 0), sec.rows() - 1);
   j = std::min(std::max(j, 0), sec.cols() - 1);
   return sec(i, j);

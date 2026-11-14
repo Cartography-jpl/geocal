@@ -16,6 +16,9 @@
 #include <errno.h>
 #include <string.h>
 #include <fcntl.h>
+#include <sys/stat.h>
+#include <atomic>
+#include <cstdio>
 #include <new>
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
 #include <boost/archive/polymorphic_xml_iarchive.hpp>
@@ -146,20 +149,37 @@ public:
 /// This opens a file for writing, possibly with automatic
 /// compression. We look at the File name, and if ends if ".gz" then
 /// we automatically gzip the file.
+///
+/// The data goes to a temporary file in the same directory, which
+/// close() renames to the file name. So a write that fails (a full
+/// disk, an exception part way through) leaves an existing file as it
+/// was, rather than a truncated one, and a reader never sees a file
+/// that is half written. Exceptions: if the name is something other
+/// than a regular file (/dev/stdout, a pipe), or we can't create a
+/// file in the directory, we write to the name directly. A symbolic
+/// link stays, and the file it points to is replaced.
 //-----------------------------------------------------------------------
   OstreamCompress(const std::string& Fname)
-    : fname(Fname), err(std::make_shared<std::string>())
+    : fname(Fname), dest(Fname), err(std::make_shared<std::string>())
   {
+    create_temporary();
     errno = 0;
-    f.open(Fname.c_str());
-    if(!f)
-      throw std::runtime_error("Trouble opening file " + Fname +
-                               " for writing" + errno_text());
+    f.open(tmp.empty() ? Fname.c_str() : tmp.c_str());
+    if(!f) {
+      std::string msg = "Trouble opening file " + Fname + " for writing" +
+	errno_text();
+      remove_temporary();
+      throw std::runtime_error(msg);
+    }
     if(boost::regex_search(Fname, boost::regex("\\.gz$")))
       sb.push(boost::iostreams::gzip_compressor());
     sb.push(CheckedSink(f, err));
   }    
-  virtual ~OstreamCompress() {}
+//-----------------------------------------------------------------------
+/// Without a close() that succeeded, the write failed: remove the
+/// temporary file.
+//-----------------------------------------------------------------------
+  virtual ~OstreamCompress() { remove_temporary(); }
 
 //-----------------------------------------------------------------------
 /// Write the rest of the data and close the file. Throws if any write
@@ -174,6 +194,13 @@ public:
     throw_if_error();
     if(f.fail() || bad())
       throw std::runtime_error("Trouble writing file " + fname + errno_text());
+    if(!tmp.empty()) {
+      errno = 0;
+      if(std::rename(tmp.c_str(), dest.c_str()) != 0)
+	throw std::runtime_error("Trouble writing file " + fname +
+				 errno_text());
+      tmp.clear();
+    }
   }
 
 //-----------------------------------------------------------------------
@@ -192,7 +219,59 @@ private:
       return "";
     return ": " + std::generic_category().message(errno);
   }
+//-----------------------------------------------------------------------
+/// Create the temporary file, setting tmp to its name and dest to the
+/// file it will replace. tmp is left empty if we should write to
+/// fname directly.
+//-----------------------------------------------------------------------
+  void create_temporary()
+  {
+    namespace fs = boost::filesystem;
+    boost::system::error_code ec;
+    fs::path p(fname);
+    fs::file_status st = fs::symlink_status(p, ec);
+    if(!ec && fs::is_symlink(st)) {
+      // Replace what the link points to, not the link.
+      fs::path target = fs::weakly_canonical(p, ec);
+      if(ec)
+	return;
+      p = target;
+      st = fs::status(p, ec);
+    }
+    if(fs::exists(st) && !fs::is_regular_file(st))
+      return;
+    static std::atomic<unsigned> count(0);
+    // The name is unique for this process and call, and O_EXCL makes
+    // sure nothing else has it. open() gives the file the permissions a
+    // new file gets (the umask applies).
+    std::string t = p.string() + ".tmp" + std::to_string(getpid()) + "_" +
+      std::to_string(count++);
+    int fd = open(t.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0666);
+    if(fd == -1)
+      return;
+    ::close(fd);
+    // Keep the permissions of a file we are replacing.
+    struct stat old;
+    if(fs::exists(st) && stat(p.c_str(), &old) == 0)
+      chmod(t.c_str(), old.st_mode & 07777);
+    tmp = t;
+    dest = p.string();
+  }
+  void remove_temporary()
+  {
+    if(tmp.empty())
+      return;
+    if(f.is_open())
+      f.close();
+    unlink(tmp.c_str());
+    tmp.clear();
+  }
+  OstreamCompress(const OstreamCompress&) = delete;
+  OstreamCompress& operator=(const OstreamCompress&) = delete;
   std::string fname;
+  // The temporary file we are writing (empty if we write to fname
+  // directly), and the file it replaces.
+  std::string tmp, dest;
   std::shared_ptr<std::string> err;
 };
 

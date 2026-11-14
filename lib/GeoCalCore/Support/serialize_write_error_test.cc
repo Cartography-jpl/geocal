@@ -1,4 +1,6 @@
 #include "unit_test_support.h"
+#include <sys/resource.h>
+#include <csignal>
 #include "generic_object_map.h"
 #include "geodetic.h"
 #include "ecr.h"
@@ -98,6 +100,67 @@ BOOST_AUTO_TEST_CASE(write_and_read_back)
       BOOST_CHECK_CLOSE(r->height_reference_surface(), 30.0, 1e-8);
     }
   }
+}
+
+BOOST_AUTO_TEST_CASE(write_replaces_file_at_the_end)
+{
+  // The archive is written to a temporary file that replaces the file
+  // only when the write has finished, so a failed write leaves the old
+  // file as it was.
+  if(!have_serialize_supported())
+    return;
+  namespace fs = boost::filesystem;
+  // 1.28's tests share test_out, so start from an empty directory.
+  fs::remove_all("test_out/replace");
+  fs::create_directories("test_out/replace");
+  const std::string f = "test_out/replace/a.xml";
+  boost::shared_ptr<GenericObject> small(new Geodetic(10, 20, 30));
+  serialize_write(f, small);
+  fs::permissions(f, fs::owner_read | fs::owner_write);
+  const auto size_before = fs::file_size(f);
+  auto number_file = [] {
+    return std::distance(fs::directory_iterator("test_out/replace"),
+                         fs::directory_iterator());
+  };
+  BOOST_CHECK_EQUAL(number_file(), 1);
+  // A write that fails part way: no file may grow past 4096 bytes. (The
+  // signal that comes with that is ignored.)
+  boost::shared_ptr<GenericObjectMap> large(new GenericObjectMap);
+  for(int i = 0; i < 20000; ++i)
+    large->set_generic("a" + std::to_string(i),
+                       boost::shared_ptr<Ecr>(new Ecr(i, i, i)));
+  struct rlimit old_limit;
+  getrlimit(RLIMIT_FSIZE, &old_limit);
+  struct rlimit small_limit = old_limit;
+  small_limit.rlim_cur = 4096;
+  auto old_handler = std::signal(SIGXFSZ, SIG_IGN);
+  setrlimit(RLIMIT_FSIZE, &small_limit);
+  BOOST_CHECK_EXCEPTION(serialize_write(f, large), std::runtime_error,
+                        [&](const std::runtime_error& e) {
+                          return std::string(e.what()).find(
+                              "Trouble writing file " + f) !=
+                              std::string::npos;
+                        });
+  setrlimit(RLIMIT_FSIZE, &old_limit);
+  std::signal(SIGXFSZ, old_handler);
+  // The old file is untouched, and the temporary file is gone.
+  BOOST_CHECK_EQUAL(fs::file_size(f), size_before);
+  BOOST_CHECK(serialize_read<Geodetic>(f));
+  BOOST_CHECK_EQUAL(number_file(), 1);
+  // A write that works replaces the file, keeps its permissions, and
+  // leaves no temporary file.
+  serialize_write(f, large);
+  BOOST_CHECK(fs::file_size(f) > size_before);
+  BOOST_CHECK(fs::status(f).permissions() ==
+              (fs::owner_read | fs::owner_write));
+  BOOST_CHECK_EQUAL(number_file(), 1);
+  // A symbolic link stays a link, and the file it points to is written.
+  const std::string lnk = "test_out/replace/link.xml";
+  fs::create_symlink("a.xml", lnk);
+  serialize_write(lnk, small);
+  BOOST_CHECK(fs::is_symlink(lnk));
+  BOOST_CHECK_EQUAL(fs::file_size(f), size_before);
+  BOOST_CHECK_EQUAL(number_file(), 2);
 }
 
 BOOST_AUTO_TEST_CASE(read_errors_name_the_file)

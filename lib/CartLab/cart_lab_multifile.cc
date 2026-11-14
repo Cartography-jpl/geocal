@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <cmath>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/foreach.hpp>
 #include <regex>
 #include <boost/lexical_cast.hpp>
@@ -174,7 +174,7 @@ void CartLabMultifile::init_loc_to_file()
 {
   // We find the files by listing the directory, so it needs to exist
   // (also when reading a serialized object).
-  if(!boost::filesystem::is_directory(dirbase)) {
+  if(!std::filesystem::is_directory(dirbase)) {
     Exception e;
     e << "The CartLabMultifile directory '" << dirbase << "' doesn't exist";
     throw e;
@@ -193,9 +193,8 @@ void CartLabMultifile::init_loc_to_file()
   std::vector<int> loffset;
   std::vector<int> soffset;
   int lmin = 0, lmax = 0, smin = 0, smax = 0;
-  BOOST_FOREACH(boost::filesystem::directory_entry d,
-                std::make_pair(boost::filesystem::directory_iterator(dirbase),
-                               boost::filesystem::directory_iterator())) {
+  for(const std::filesystem::directory_entry& d :
+      std::filesystem::directory_iterator(dirbase)) {
     std::string fname = d.path().filename().string();
     // Ignore files that have names we don't recognize (e.g., a README
     // file or something like that with the data files). This also
@@ -263,9 +262,8 @@ void CartLabMultifile::init_loc_to_file_360()
   std::vector<int> loffset;
   std::vector<int> soffset;
   int lmin = 0, lmax = 0, smin = 0, smax = 0;
-  BOOST_FOREACH(boost::filesystem::directory_entry d,
-                std::make_pair(boost::filesystem::directory_iterator(dirbase),
-                               boost::filesystem::directory_iterator())) {
+  for(const std::filesystem::directory_entry& d :
+      std::filesystem::directory_iterator(dirbase)) {
     std::string fname = d.path().filename().string();
     // Ignore files that have names we don't recognize (e.g., a README
     // file or something like that with the data files). This also

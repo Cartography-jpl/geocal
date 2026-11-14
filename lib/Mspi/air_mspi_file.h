@@ -1,19 +1,18 @@
 #pragma once
 #include <string>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 namespace GeoCal {
 
 //-----------------------------------------------------------------------
-/// Starting in boost 1.61, there is a lexically_normal
-/// function. However we don't want to depend on that
-/// new a version of boost, at least for now (2016). So we've copied
-/// this function from boost 1.61, and massaged it a bit to be a free
-/// function. This can go away in the future when boost 1.61 isn't
-/// so new.
+/// Normalize a path without looking at the file system (it might not
+/// exist, and we don't want symbolic links followed): "." and "name/.."
+/// are removed. This is std::filesystem::path::lexically_normal, except
+/// that a trailing separator is dropped ("a/b/.." gives "a", not "a/"),
+/// as the copy of Boost 1.61's lexically_normal this used to be did.
 //-----------------------------------------------------------------------
 
-boost::filesystem::path lexically_normal(const boost::filesystem::path& p);
+std::filesystem::path lexically_normal(const std::filesystem::path& p);
 std::string air_mspi_permanent_file_name(const std::string& Fname);
 std::string air_mspi_local_file_name(const std::string& Fname);
 }

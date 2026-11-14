@@ -7,7 +7,7 @@
 #include "ecr.h"
 #include "geodetic.h"
 #include <iostream>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 using namespace GeoCal;
 
@@ -68,7 +68,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   CartesianFixed::toolkit_coordinate_interface = keep;
   Time::toolkit_time_interface = keep2;
   std::string bname =
-      boost::filesystem::absolute(std::string(getenv("SPICEDATA"))).string() +
+      std::filesystem::absolute(std::string(getenv("SPICEDATA"))).string() +
       "/";
   BOOST_CHECK(SpiceHelper::kernel_loaded(bname + "geocal.ker"));
   BOOST_CHECK(!SpiceHelper::kernel_loaded(bname + "geocal_fake.ker"));
@@ -363,7 +363,7 @@ BOOST_AUTO_TEST_CASE(kernel_pool_reset)
   // Forcing a reset reloads the default kernel
   SpiceHelper::spice_setup("geocal.ker", true);
   std::string bname =
-      boost::filesystem::absolute(std::string(getenv("SPICEDATA"))).string() +
+      std::filesystem::absolute(std::string(getenv("SPICEDATA"))).string() +
       "/";
   BOOST_CHECK(SpiceHelper::kernel_loaded(bname + "geocal.ker"));
   BOOST_CHECK_EQUAL(SpiceHelper::name_to_body("SUN"), 10);

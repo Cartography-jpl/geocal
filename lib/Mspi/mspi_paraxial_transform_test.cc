@@ -2,7 +2,7 @@
 #include "mspi_paraxial_transform.h"
 #include <iostream>
 #include <fstream>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(mspi_paraxial_transform, GlobalFixture)
@@ -25,7 +25,7 @@ namespace {
 void write_paraxial_config(const std::string& fname, int mode = -1,
                            int number_band = 2)
 {
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   std::ofstream out(fname);
   out << number_band << " : number_band\n";
   out << "5 7 : row_numbers\n";

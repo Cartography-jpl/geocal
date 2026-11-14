@@ -2,7 +2,7 @@
 #include "geocal_serialize_support.h"
 #include "spice_helper.h"
 #include "planet_coordinate.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 using namespace GeoCal;
 

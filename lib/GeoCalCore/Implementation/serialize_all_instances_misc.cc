@@ -17,7 +17,7 @@
 #include "raster_image_multi_band_variable.h"
 #include "map_info.h"
 #include "coordinate_converter.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include "argus_camera.h"
 #include "argus_orbit.h"
 #include "ground_mspi_igc.h"

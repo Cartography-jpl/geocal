@@ -3,7 +3,7 @@
 #include <cmath>
 #include <iostream>
 #include <fstream>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(quickbird_time_table, GlobalFixture)
@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE(round_trip_and_errors)
   // File problems
   BOOST_CHECK_THROW(QuickBirdTimeTable(test_data_dir() + "no_such.IMD"),
                     std::exception);
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   {
     std::ofstream out("test_out/bad_tt.IMD");
     out << "BEGIN_GROUP = IMAGE_1\n  TLCTime = ;\nEND_GROUP\n";

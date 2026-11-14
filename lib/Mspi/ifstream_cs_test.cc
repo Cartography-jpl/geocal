@@ -3,7 +3,7 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 using namespace GeoCal;
 
@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(missing_file)
 BOOST_AUTO_TEST_CASE(comment_char_and_read_all)
 {
   // A different comment character, and reading the whole thing as text
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   {
     std::ofstream out("test_out/ifstream_cs_semi.txt");
     out << "10 ; ignored 11\n12\n;whole line\n13 ;trailing\n";

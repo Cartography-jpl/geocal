@@ -13,7 +13,7 @@
 #include "rsm_nitf.h"
 #include <string>
 #include <boost/foreach.hpp>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
 #include <boost/lexical_cast.hpp>
 #undef EQUAL
@@ -865,8 +865,8 @@ boost::shared_ptr<Rsm> VicarFile::rsm() const
     fname = label<std::string>("RSM_NITF_FILE", "GEOTIFF");
   else
     fname = label<std::string>("RSM_XML_FILE", "GEOTIFF");
-  boost::filesystem::path p(file_name());
-  boost::filesystem::path dir = p.parent_path();
+  std::filesystem::path p(file_name());
+  std::filesystem::path dir = p.parent_path();
   int naif_code = CoordinateConverter::EARTH_NAIF_CODE;
   if(has_label("GEOTIFF NAIF_CODE"))
     naif_code = label<int>("NAIF_CODE", "GEOTIFF");
@@ -891,8 +891,8 @@ boost::shared_ptr<ImageGroundConnection> VicarFile::igc_glas_gfm() const
     fname = label<std::string>("GLAS_GFM_NITF_FILE", "GEOTIFF");
   else
     fname = label<std::string>("GLAS_GFM_XML_FILE", "GEOTIFF");
-  boost::filesystem::path p(file_name());
-  boost::filesystem::path dir = p.parent_path();
+  std::filesystem::path p(file_name());
+  std::filesystem::path dir = p.parent_path();
   int naif_code = CoordinateConverter::EARTH_NAIF_CODE;
   if(has_label("GEOTIFF NAIF_CODE"))
     naif_code = label<int>("NAIF_CODE", "GEOTIFF");
@@ -938,12 +938,12 @@ void VicarFile::rsm(const boost::shared_ptr<Rsm>& V, rsm_file_type File_type)
     throw VicarNotAvailableException();
 #endif
   }
-  boost::filesystem::path p(file_name());
+  std::filesystem::path p(file_name());
   // Don't think VICAR file will every end with ".xml", but handle this
   // since it is at least possible.
   if(p.extension().string() == ext)
     ext = ext + "2";
-  boost::filesystem::path dir = p.parent_path();
+  std::filesystem::path dir = p.parent_path();
   std::string fname = p.stem().string() + ext;
   if(File_type == RSM_NITF_FILE) {
     label_set("RSM_NITF_FILE", fname, "GEOTIFF");
@@ -994,12 +994,12 @@ void VicarFile::igc_glas_gfm(
     throw VicarNotAvailableException();
 #endif
   }
-  boost::filesystem::path p(file_name());
+  std::filesystem::path p(file_name());
   // Don't think VICAR file will every end with ".xml", but handle this
   // since it is at least possible.
   if(p.extension().string() == ext)
     ext = ext + "2";
-  boost::filesystem::path dir = p.parent_path();
+  std::filesystem::path dir = p.parent_path();
   // A different name than rsm() uses, so a file can have both.
   std::string fname = p.stem().string() + "_glas_gfm" + ext;
   if(File_type == GLAS_GFM_NITF_FILE) {

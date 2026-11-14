@@ -2,7 +2,7 @@
 #include "landsat7_global.h"
 #include "vicar_file.h"
 #include "geodetic.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <iostream>
 
 using namespace GeoCal;
@@ -24,7 +24,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
 {
   if(!VicarFile::vicar_available())
     return;
-  if(!boost::filesystem::is_directory("/raid22/band62_VICAR"))
+  if(!std::filesystem::is_directory("/raid22/band62_VICAR"))
     return;
   Landsat7Global f("/raid22", Landsat7Global::BAND62);
   // We just found this value empirical, and check that we get the
@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(create_subset_file)
 {
   if(!VicarFile::vicar_available())
     return;
-  if(!boost::filesystem::is_directory("/raid22/band62_VICAR"))
+  if(!std::filesystem::is_directory("/raid22/band62_VICAR"))
     return;
   Landsat7Global f("/raid22", Landsat7Global::BAND62);
   std::vector<boost::shared_ptr<GroundCoordinate>> pt;
@@ -53,7 +53,7 @@ BOOST_AUTO_TEST_CASE(create_subset_file_dateline)
 {
   if(!VicarFile::vicar_available())
     return;
-  if(!boost::filesystem::is_directory("/raid22/band62_VICAR"))
+  if(!std::filesystem::is_directory("/raid22/band62_VICAR"))
     return;
   Landsat7Global f("/raid22", Landsat7Global::BAND62);
   f.change_to_geodetic360();
@@ -72,7 +72,7 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   if(!have_serialize_supported())
     return;
-  if(!boost::filesystem::is_directory("/raid22/band62_VICAR"))
+  if(!std::filesystem::is_directory("/raid22/band62_VICAR"))
     return;
   boost::shared_ptr<RasterImage> img;
   img.reset(new Landsat7Global("/raid22", Landsat7Global::BAND62));

@@ -2,7 +2,7 @@
 #include "unit_test_support.h"
 #include <iostream>
 #include <fstream>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 using namespace GeoCal;
 
@@ -95,7 +95,7 @@ BOOST_AUTO_TEST_CASE(missing_value)
 
 BOOST_AUTO_TEST_CASE(duplicate_key_and_messages)
 {
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   {
     std::ofstream out("test_out/config_dup.txt");
     out << "1 : alpha\n2 : beta\n3 : alpha\n";

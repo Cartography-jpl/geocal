@@ -14,7 +14,7 @@
 #include <iostream>
 #include <sys/types.h>
 #include <dirent.h>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <unistd.h>
 #ifdef HAVE_SPICE
 extern "C" {
@@ -26,7 +26,7 @@ using namespace GeoCal;
 
 double SpiceHelper::m[3][3];
 double SpiceHelper::m2[6][6];
-std::vector<boost::filesystem::path> SpiceHelper::kernel_list;
+std::vector<std::filesystem::path> SpiceHelper::kernel_list;
 // -1 triggers spice_setup to run the first time.
 pid_t SpiceHelper::pid = -1;
 
@@ -77,7 +77,7 @@ bool SpiceHelper::kernel_loaded(const std::string& Kernel)
   spice_error_check();
   if(!found) {
     // Try using the full path
-    std::string full_path = boost::filesystem::absolute(Kernel).string();
+    std::string full_path = std::filesystem::absolute(Kernel).string();
     kinfo_c(full_path.c_str(), 1000, 1000, filetype, source, &handle, &found);
     spice_error_check();
   }
@@ -104,13 +104,13 @@ void SpiceHelper::add_kernel(const std::string& Kernel, bool Skip_save)
 {
 #ifdef HAVE_SPICE
   //std::cerr << "Adding kernel: " << Kernel << "\n";
-  boost::filesystem::path p(Kernel);
+  std::filesystem::path p(Kernel);
   if(!Skip_save) {
     spice_setup();
-    SpiceHelper::kernel_list.push_back(boost::filesystem::absolute(p));
+    SpiceHelper::kernel_list.push_back(std::filesystem::absolute(p));
   }
   std::string dir = p.parent_path().string();
-  std::string full_path = boost::filesystem::absolute(p).string();
+  std::string full_path = std::filesystem::absolute(p).string();
   if(dir == "")
     dir = ".";
   DirChange d(dir);
@@ -172,7 +172,7 @@ void SpiceHelper::spice_setup(const std::string& Kernel,
       throw Exception(
           "Must have environment variable SPICEDATA set to use SPICE library");
     add_kernel(std::string(getenv("SPICEDATA")) + "/" + Kernel, true);
-    BOOST_FOREACH(boost::filesystem::path& p, kernel_list)
+    BOOST_FOREACH(std::filesystem::path& p, kernel_list)
       add_kernel(p.string(), true);
   }
 #else

@@ -1,6 +1,6 @@
 #include "unit_test_support.h"
 #include "landsat7_panchromatic.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include "geodetic.h"
 #include <iostream>
 
@@ -21,7 +21,7 @@ BOOST_FIXTURE_TEST_SUITE(landsat7_panchromatic, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic_test)
 {
-  if(!boost::filesystem::is_directory(
+  if(!std::filesystem::is_directory(
          "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database"))
     return;
   Landsat7Panchromatic f(
@@ -35,7 +35,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  if(!boost::filesystem::is_directory(
+  if(!std::filesystem::is_directory(
          "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database"))
     return;
   boost::shared_ptr<RasterImage> img;

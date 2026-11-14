@@ -1,7 +1,7 @@
 #include "unit_test_support.h"
 #include "datum_geoid96.h"
 #include "ecr.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/make_shared.hpp>
 using namespace GeoCal;
 
@@ -29,7 +29,7 @@ namespace {
 // at the pixel centers. Longitude in the file runs from 0 to 360.
 std::string make_geoid_file()
 {
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   std::string fname = "test_out/synthetic_geoid.hlf";
   MapInfo mi(boost::make_shared<GeodeticConverter>(), 0, 90, 360, -90, 360,
              180);

@@ -4,7 +4,7 @@
 #include <sstream>
 #include <set>
 #include <boost/foreach.hpp>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include "geocal_serialize_support.h"
 
 using namespace GeoCal;
@@ -163,7 +163,7 @@ void MspiConfigFile::add_file(const std::string& Fname)
   std::map<std::string, std::string> key_to_value_new =
       add_file_skip_base_version(Fname);
   if(key_to_value_new.contains("base_version")) {
-    boost::filesystem::path p(Fname);
+    std::filesystem::path p(Fname);
     p = p.parent_path();
     p /= key_to_value_new["base_version"];
     add_file(p.string());

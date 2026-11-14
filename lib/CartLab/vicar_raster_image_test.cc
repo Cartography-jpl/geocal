@@ -3,7 +3,7 @@
 #include "vicar_lite_file.h"
 #include "rpc_fixture.h"
 #include "rsm_fixture.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 using namespace GeoCal;
 
@@ -65,11 +65,10 @@ BOOST_FIXTURE_TEST_CASE(vicar_label, RpcFixture)
     return;
   // Make our own copy to update, so this test doesn't depend on any other
   // test having created a file.
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   std::string fname = "test_out/vicar_copy.img";
-  boost::filesystem::copy_file(
-      test_data_dir() + "vicar.img", fname,
-      boost::filesystem::copy_options::overwrite_existing);
+  std::filesystem::copy_file(test_data_dir() + "vicar.img", fname,
+                             std::filesystem::copy_options::overwrite_existing);
   double ulc_x = 50;
   double ulc_y = 60;
   double x_pixel_res = 0.25;
@@ -224,7 +223,7 @@ BOOST_AUTO_TEST_CASE(all_types_round_trip)
   // memory mapped VicarLiteRasterImage when it can).
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   const char* types[] = {"BYTE", "HALF", "FULL", "REAL", "DOUB"};
   for(int it = 0; it < 5; ++it)
     for(const char* org : {"BSQ", "BIL"}) {
@@ -283,7 +282,7 @@ BOOST_AUTO_TEST_CASE(multi_band)
   // through the lite class.
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   std::string fname = "test_out/vicar_3band.img";
   boost::shared_ptr<VicarFile> f(new VicarFile(fname, 5, 6, 3, "HALF", "BSQ"));
   for(int b = 1; b <= 3; ++b) {
@@ -315,7 +314,7 @@ BOOST_AUTO_TEST_CASE(compressed_write)
 {
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   const int nl = 250, ns = 100;
   blitz::Array<int, 2> d(nl, ns);
   for(int i = 0; i < nl; ++i)
@@ -366,7 +365,7 @@ BOOST_AUTO_TEST_CASE(glas_gfm_xml)
   // the NITF version needs the python scripts installed.
   if(!VicarFile::vicar_available() || !have_serialize_supported())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   RsmFixture fix;
   // The fixture's igc has an image the size of the whole scene, too big to
   // write out. Use one with a small image.

@@ -11,7 +11,7 @@ BOOST_AUTO_TEST_CASE(basic)
         false, "Not configured to use SPICE library, so skipping Spice tests.");
     return;
   }
-  if(!boost::filesystem::exists(
+  if(!std::filesystem::exists(
          "/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds")) {
     BOOST_WARN_MESSAGE(false,
                        "Don't have CERES BDS file available, so skipping test");
@@ -35,7 +35,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   }
   if(!have_serialize_supported())
     return;
-  if(!boost::filesystem::exists(
+  if(!std::filesystem::exists(
          "/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds")) {
     BOOST_WARN_MESSAGE(false,
                        "Don't have CERES BDS file available, so skipping test");

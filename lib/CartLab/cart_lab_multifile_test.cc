@@ -5,7 +5,7 @@
 #include "geodetic.h"
 #include "coordinate_converter.h"
 #include "gdal_raster_image.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/make_shared.hpp>
 
 using namespace GeoCal;
@@ -58,8 +58,8 @@ MapInfo tile_map_info(double ulc_lon, double ulc_lat)
 // Write the tiles to a directory. Returns the file names
 std::vector<std::string> make_tiles(const std::string& dir)
 {
-  boost::filesystem::remove_all(dir);
-  boost::filesystem::create_directories(dir);
+  std::filesystem::remove_all(dir);
+  std::filesystem::create_directories(dir);
   std::vector<std::string> res;
   for(const TileDesc& t : tiles) {
     std::string fname = dir + "/" + t.name + "_t.img";
@@ -153,8 +153,8 @@ BOOST_AUTO_TEST_CASE(no_coverage_fill)
 
 BOOST_AUTO_TEST_CASE(empty_directory)
 {
-  boost::filesystem::remove_all("test_out/clm_empty");
-  boost::filesystem::create_directories("test_out/clm_empty");
+  std::filesystem::remove_all("test_out/clm_empty");
+  std::filesystem::create_directories("test_out/clm_empty");
   {
     std::ofstream out("test_out/clm_empty/README");
     out << "nothing here\n";
@@ -254,7 +254,7 @@ BOOST_AUTO_TEST_CASE(create_subset)
   // Subset crossing the tile boundary between n20e10 and n20e11.
   // Pixel (l 2..3, s 6..9)
   MapInfo msub = mf.map_info().subset(6, 2, 4, 2);
-  boost::filesystem::remove("test_out/clm_subset.tif");
+  std::filesystem::remove("test_out/clm_subset.tif");
   mf.create_subset_file("test_out/clm_subset.tif", "GTiff",
                         std::vector<boost::shared_ptr<GroundCoordinate>>(),
                         boost::make_shared<MapInfo>(msub));

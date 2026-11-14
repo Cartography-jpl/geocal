@@ -13,7 +13,7 @@
 #include "orbit_offset_correction.h"
 #include "igc_collection.h"
 #include <sstream>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <fstream>
 #include "geocal_serialize_support.h"
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -451,7 +451,7 @@ BOOST_AUTO_TEST_CASE(expected_points)
   if(!have_serialize_supported())
     return;
   // Run only if we have the test data.
-  if(!boost::filesystem::exists(
+  if(!std::filesystem::exists(
          "/data/geocal_test_data/igccol_rolling_shutter.xml"))
     return;
   boost::shared_ptr<IgcCollection> igccol = serialize_read<IgcCollection>(

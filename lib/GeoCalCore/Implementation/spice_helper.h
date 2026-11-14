@@ -7,7 +7,7 @@
 #include <boost/array.hpp>
 #include <boost/math/quaternion.hpp>
 #include <sys/types.h>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 namespace GeoCal {
 class Time; // Forward declaration.
@@ -137,7 +137,7 @@ private:
   static std::string max_version_find(const std::string& D,
                                       const std::regex& F_reg);
   static pid_t pid;
-  static std::vector<boost::filesystem::path> kernel_list;
+  static std::vector<std::filesystem::path> kernel_list;
 };
 
 class SpiceToolkitTimeInterface : public ToolkitTimeInterface {

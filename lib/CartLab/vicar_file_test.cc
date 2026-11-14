@@ -6,7 +6,7 @@
 #include "ibis_file.h"
 #include "vicar_lite_file.h"
 #include "rpc_fixture.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/foreach.hpp>
 #include <iostream>
 
@@ -189,7 +189,7 @@ BOOST_AUTO_TEST_CASE(label_set_get)
   // after closing and reopening the file.
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   std::string f = "test_out/vicar_labels.img";
   {
     VicarFile out(f, 4, 5, "HALF");
@@ -272,7 +272,7 @@ BOOST_AUTO_TEST_CASE(double_label_precision)
 {
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   std::string f = "test_out/vicar_double_label.img";
   {
     VicarFile out(f, 3, 4, "BYTE");
@@ -292,7 +292,7 @@ BOOST_AUTO_TEST_CASE(label_set_double_property)
   // value.
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   std::string f = "test_out/vicar_labels_pdoub.img";
   {
     VicarFile out(f, 4, 5, "HALF");
@@ -307,7 +307,7 @@ BOOST_AUTO_TEST_CASE(update_labels)
   // Open an existing file for update, change a label and reopen
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   std::string f = "test_out/vicar_update_labels.img";
   {
     VicarFile out(f, 4, 5, "BYTE");
@@ -334,7 +334,7 @@ BOOST_AUTO_TEST_CASE(types)
 {
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   const char* t[] = {"BYTE", "HALF", "FULL", "REAL", "DOUB"};
   VicarFile::data_type e[] = {VicarFile::VICAR_BYTE, VicarFile::VICAR_HALF,
                               VicarFile::VICAR_FULL, VicarFile::VICAR_FLOAT,
@@ -359,7 +359,7 @@ BOOST_AUTO_TEST_CASE(map_info_round_trip)
 {
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
              60, 52.5, 55, 10, 20);
   std::string f = "test_out/vicar_mi_rt.img";
@@ -389,7 +389,7 @@ BOOST_AUTO_TEST_CASE(rpc_round_trip)
 {
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   RpcFixture fix;
   std::string f = "test_out/vicar_rpc_rt.img";
   {
@@ -447,7 +447,7 @@ BOOST_AUTO_TEST_CASE(compression_and_errors)
 {
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   // Each of the creation constructors with each compression type. The
   // file doesn't have to be filled in to be reopened.
   const std::pair<VicarFile::compression, std::string> ctypes[] = {

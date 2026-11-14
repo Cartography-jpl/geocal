@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <sstream>
 #include <iomanip>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/foreach.hpp>
 
 using namespace GeoCal;
@@ -412,7 +412,7 @@ ImageCoordinate rsm_ic(const Rsm& R, const Geodetic& G)
 
 void make_test_out()
 {
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
 }
 }
 

@@ -1,7 +1,7 @@
 #include "unit_test_support.h"
 #include "vicar_dem.h"
 #include "vicar_raster_image.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/make_shared.hpp>
 
 using namespace GeoCal;
@@ -24,7 +24,7 @@ BOOST_AUTO_TEST_CASE(all_types)
   // bilinear function of line and sample, so interpolation is exact.
   if(!VicarFile::vicar_available())
     return;
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   // Pixel (line, sample) has center at lon = 10 + 0.5 * (s + 0.5),
   // lat = 20 - 0.5 * (l + 0.5). Height = 3 * l + 2 * s + 10
   MapInfo mi(boost::make_shared<GeodeticConverter>(), 10, 20, 15, 15, 10, 10);

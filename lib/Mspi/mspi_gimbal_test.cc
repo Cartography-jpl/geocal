@@ -4,7 +4,7 @@
 #include "constant.h"
 #include <iostream>
 #include <fstream>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 using namespace GeoCal;
 
@@ -148,7 +148,7 @@ BOOST_AUTO_TEST_CASE(derivative_finite_difference)
 
 BOOST_AUTO_TEST_CASE(config_file_and_print)
 {
-  boost::filesystem::create_directories("test_out");
+  std::filesystem::create_directories("test_out");
   // Config file without gimbal keywords gives zero angles
   {
     std::ofstream out("test_out/gimbal_nokeys.config");

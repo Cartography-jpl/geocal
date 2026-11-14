@@ -28,7 +28,7 @@ void AirMspiIgcCollection::load([[maybe_unused]] Archive& ar,
   // names. This doesn't matter except when using relative paths in
   // the file names.
   base_directory_canonical =
-      lexically_normal(boost::filesystem::absolute(base_directory)).string();
+      lexically_normal(std::filesystem::absolute(base_directory)).string();
 }
 
 template<class Archive>
@@ -65,7 +65,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(
     orbit_(Orb), base_directory(Base_directory), swath_to_use(Swath_to_use)
 {
   base_directory_canonical =
-      lexically_normal(boost::filesystem::absolute(base_directory)).string();
+      lexically_normal(std::filesystem::absolute(base_directory)).string();
   add_object(Cam);
   add_object(Gim);
   add_object(Orb);
@@ -94,7 +94,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(
     orbit_(Orb), base_directory(Base_directory), swath_to_use(Swath_to_use)
 {
   base_directory_canonical =
-      lexically_normal(boost::filesystem::absolute(base_directory)).string();
+      lexically_normal(std::filesystem::absolute(base_directory)).string();
   add_object(Cam);
   add_object(Gim);
   add_object(Orb);
@@ -121,7 +121,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(
   : base_directory(Base_directory), swath_to_use(Swath_to_use)
 {
   base_directory_canonical =
-      lexically_normal(boost::filesystem::absolute(base_directory)).string();
+      lexically_normal(std::filesystem::absolute(base_directory)).string();
   MspiConfigFile c(Master_config_file);
 
   // Get camera set up

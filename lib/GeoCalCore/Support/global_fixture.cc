@@ -1,12 +1,12 @@
 #include "global_fixture.h"
 #include "dir_change.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/test/unit_test.hpp>
 #include <cstdlib>
 #include <ranges>
 #include <vector>
 using namespace GeoCal;
-namespace fs = boost::filesystem;
+namespace fs = std::filesystem;
 namespace but = boost::unit_test;
 
 namespace {

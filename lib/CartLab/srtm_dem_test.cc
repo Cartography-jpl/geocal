@@ -3,7 +3,7 @@
 #include <cstdlib>
 #include "geocal_datum.h"
 #include "geodetic.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 using namespace GeoCal;
 
 namespace {
@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
     // Don't worry if we can't find the data.
-  } catch(const boost::filesystem::filesystem_error&) {
+  } catch(const std::filesystem::filesystem_error&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
     // Don't worry if we can't find the data.
   }
@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_CASE(near_dateline)
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
     // Don't worry if we can't find the data.
-  } catch(const boost::filesystem::filesystem_error&) {
+  } catch(const std::filesystem::filesystem_error&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
     // Don't worry if we can't find the data.
   }
@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE(cache_problem)
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
     // Don't worry if we can't find the data.
-  } catch(const boost::filesystem::filesystem_error&) {
+  } catch(const std::filesystem::filesystem_error&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
     // Don't worry if we can't find the data.
   }
@@ -133,7 +133,7 @@ BOOST_AUTO_TEST_CASE(serialization)
     // Don't worry if we can't find the data, just skip test.
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
     return;
-  } catch(const boost::filesystem::filesystem_error&) {
+  } catch(const std::filesystem::filesystem_error&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
     return;
   }
@@ -303,7 +303,7 @@ BOOST_AUTO_TEST_CASE(synthetic_elev_root)
 
 BOOST_AUTO_TEST_CASE(synthetic_empty_directory)
 {
-  boost::filesystem::create_directories("test_out/srtm_empty");
+  std::filesystem::create_directories("test_out/srtm_empty");
   BOOST_CHECK_THROW(SrtmDemData("test_out/srtm_empty"), Exception);
   BOOST_CHECK_THROW(SrtmLwmData("test_out/srtm_empty"), Exception);
   BOOST_CHECK_THROW(SrtmDem("test_out/srtm_empty", true,

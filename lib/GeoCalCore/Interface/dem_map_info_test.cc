@@ -3,7 +3,7 @@
 #include "gdal_dem.h"
 #include "srtm_dem.h"
 #include "ecr.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <cmath>
 
 using namespace GeoCal;
@@ -112,7 +112,7 @@ BOOST_AUTO_TEST_CASE(slope_aspect)
                         slope, aspect);
     BOOST_CHECK_CLOSE(slope, 48.81526238991841, 1e-4);
     BOOST_CHECK_CLOSE(aspect, 358.99614600730774, 1e-4);
-  } catch(const boost::filesystem::filesystem_error&) {
+  } catch(const std::filesystem::filesystem_error&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");

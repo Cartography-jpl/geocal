@@ -6,7 +6,7 @@
 #include "geocal_serialize_support.h"
 #include "serialize_function.h"
 #include "rsm_nitf.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
 #include <boost/lexical_cast.hpp>
 #ifdef HAVE_VICAR_RTL
@@ -591,8 +591,8 @@ boost::shared_ptr<Rsm> VicarLiteFile::rsm() const
     fname = label<std::string>("RSM_NITF_FILE", "GEOTIFF");
   else
     fname = label<std::string>("RSM_XML_FILE", "GEOTIFF");
-  boost::filesystem::path p(file_name());
-  boost::filesystem::path dir = p.parent_path();
+  std::filesystem::path p(file_name());
+  std::filesystem::path dir = p.parent_path();
   int naif_code = CoordinateConverter::EARTH_NAIF_CODE;
   if(has_label("GEOTIFF NAIF_CODE"))
     naif_code = label<int>("NAIF_CODE", "GEOTIFF");
@@ -617,8 +617,8 @@ boost::shared_ptr<ImageGroundConnection> VicarLiteFile::igc_glas_gfm() const
     fname = label<std::string>("GLAS_GFM_NITF_FILE", "GEOTIFF");
   else
     fname = label<std::string>("GLAS_GFM_XML_FILE", "GEOTIFF");
-  boost::filesystem::path p(file_name());
-  boost::filesystem::path dir = p.parent_path();
+  std::filesystem::path p(file_name());
+  std::filesystem::path dir = p.parent_path();
   int naif_code = CoordinateConverter::EARTH_NAIF_CODE;
   if(has_label("GEOTIFF NAIF_CODE"))
     naif_code = label<int>("NAIF_CODE", "GEOTIFF");

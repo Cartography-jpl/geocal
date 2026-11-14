@@ -16,7 +16,7 @@
 #include "srtm_dem.h"
 #include "trex_dem.h"
 #include "vicar_file.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <cstdlib>
 
 using namespace GeoCal;
@@ -45,8 +45,8 @@ template<class D> void check_dem_height(const D& a, const D& b)
 // SrtmDem uses the small synthetic tile set in unit_test_data/srtm_synthetic.
 bool have_srtm()
 {
-  return boost::filesystem::is_directory(serialize_test_data_dir() +
-                                         "srtm_synthetic");
+  return std::filesystem::is_directory(serialize_test_data_dir() +
+                                       "srtm_synthetic");
 }
 
 // Reading an archive used to create a default SrtmDem() before filling it
@@ -149,9 +149,9 @@ const char* spice_files[] = {
 bool have_spice_dem()
 {
   return SpiceHelper::spice_available() &&
-         boost::filesystem::exists(spice_files[0]) &&
-         boost::filesystem::exists(spice_files[1]) &&
-         boost::filesystem::exists(spice_files[2]);
+         std::filesystem::exists(spice_files[0]) &&
+         std::filesystem::exists(spice_files[1]) &&
+         std::filesystem::exists(spice_files[2]);
 }
 }
 
@@ -221,14 +221,14 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
         BOOST_CHECK_CLOSE(a.height_reference_surface(gp),
                           b.height_reference_surface(gp), 1e-8);
       },
-      []() { return boost::filesystem::exists(mola_file); });
+      []() { return std::filesystem::exists(mola_file); });
   add_object<DidDatum>(
       t, "DidDatum", []() { return boost::make_shared<DidDatum>(did_file); },
       [](const DidDatum& a, const DidDatum& b) {
         BOOST_CHECK_CLOSE(a.undulation(Geodetic(40, -100, 0)),
                           b.undulation(Geodetic(40, -100, 0)), 1e-8);
       },
-      []() { return boost::filesystem::exists(did_file); });
+      []() { return std::filesystem::exists(did_file); });
   add_object<Landsat7Panchromatic>(
       t, "Landsat7Panchromatic",
       []() { return boost::make_shared<Landsat7Panchromatic>(l7_dir()); },
@@ -240,7 +240,7 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
         BOOST_CHECK_CLOSE(a.interpolate(a.coordinate(g)), expect, 1e-8);
         BOOST_CHECK_CLOSE(b.interpolate(b.coordinate(g)), expect, 1e-8);
       },
-      []() { return boost::filesystem::is_directory(l7_dir()); });
+      []() { return std::filesystem::is_directory(l7_dir()); });
   add_object<Landsat7Global>(
       t, "Landsat7Global",
       []() {
@@ -254,7 +254,7 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
         BOOST_CHECK_CLOSE(a.interpolate(a.coordinate(g)), expect, 1e-8);
         BOOST_CHECK_CLOSE(b.interpolate(b.coordinate(g)), expect, 1e-8);
       },
-      []() { return boost::filesystem::is_directory(l7_dir()); });
+      []() { return std::filesystem::is_directory(l7_dir()); });
   add_object<SpiceDem>(
       t, "SpiceDem",
       []() {

@@ -12,7 +12,7 @@
 #include "piecewise_linear.h"
 #include "spice_kepler_orbit.h"
 #include "time_table.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -74,8 +74,7 @@ void check_orbit_array(const OrbitArray<PosType, TimeCreator>& a,
 bool have_hdf_file()
 {
 #ifdef HAVE_HDF5
-  return boost::filesystem::exists(serialize_test_data_dir() +
-                                   "sample_orbit.h5");
+  return std::filesystem::exists(serialize_test_data_dir() + "sample_orbit.h5");
 #else
   return false;
 #endif

@@ -1,7 +1,7 @@
 #include "unit_test_support.h"
 #include "copernicus_dem.h"
 #include <cstdlib>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(copernicus_dem, GlobalFixture)
@@ -18,7 +18,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping CopernicusDem test, data wasn't found");
     // Don't worry if we can't find the data.
-  } catch(const boost::filesystem::filesystem_error&) {
+  } catch(const std::filesystem::filesystem_error&) {
     BOOST_WARN_MESSAGE(false, "Skipping CopernicusDem test, data wasn't found");
     // Don't worry if we can't find the data.
   }
@@ -35,7 +35,7 @@ BOOST_AUTO_TEST_CASE(near_dateline)
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping CopernicusDem test, data wasn't found");
     // Don't worry if we can't find the data.
-  } catch(const boost::filesystem::filesystem_error&) {
+  } catch(const std::filesystem::filesystem_error&) {
     BOOST_WARN_MESSAGE(false, "Skipping CopernicusDem test, data wasn't found");
     // Don't worry if we can't find the data.
   }
@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE(cache_problem)
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping CopernicusDem test, data wasn't found");
     // Don't worry if we can't find the data.
-  } catch(const boost::filesystem::filesystem_error&) {
+  } catch(const std::filesystem::filesystem_error&) {
     BOOST_WARN_MESSAGE(false, "Skipping CopernicusDem test, data wasn't found");
     // Don't worry if we can't find the data.
   }
@@ -91,7 +91,7 @@ BOOST_AUTO_TEST_CASE(serialization)
     // Don't worry if we can't find the data, just skip test.
     BOOST_WARN_MESSAGE(false, "Skipping CopernicusDem test, data wasn't found");
     return;
-  } catch(const boost::filesystem::filesystem_error&) {
+  } catch(const std::filesystem::filesystem_error&) {
     BOOST_WARN_MESSAGE(false, "Skipping CopernicusDem test, data wasn't found");
     return;
   }

@@ -828,3 +828,14 @@ replaced it long ago.
   which use the first file in the list that has the point, now pick the
   file added first where files overlap. The const functions can now be
   called from several threads at once.
+- C++: `boost::filesystem` is replaced by `std::filesystem`. Where it
+  shows in the C++ API: `GeoCal::lexically_normal` takes and returns a
+  `std::filesystem::path` (it is now `std::filesystem::path::lexically_normal`
+  with a trailing separator dropped, so the results are the same, except
+  that `"/.."` gives `"/"`), and `SpiceHelper::kernel_list` holds
+  `std::filesystem::path`. The configure flag `-DBOOST_FILESYSTEM_VERSION=3`
+  is gone.
+- `GeoCalTempFile` now creates the (empty) file when constructed, with
+  `mkstemp`, so no other process can take the name; the name is
+  `geocal_XXXXXX` in the temporary directory. Before, it only picked a name.
+  It throws if the file can't be created.

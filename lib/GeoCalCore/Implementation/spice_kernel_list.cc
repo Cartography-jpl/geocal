@@ -2,7 +2,7 @@
 #include "geocal_serialize_support.h"
 #include "spice_helper.h"
 #include "boost_pcall.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/make_shared.hpp>
 
 using namespace GeoCal;
@@ -29,7 +29,7 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
   bool need_kernel = false;
   std::vector<std::string> missing_kernel;
   for(const auto& f : kernel_list_)
-    if(!boost::filesystem::exists(f)) {
+    if(!std::filesystem::exists(f)) {
       need_kernel = true;
       missing_kernel.push_back(f);
     }

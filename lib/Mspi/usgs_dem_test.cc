@@ -2,7 +2,7 @@
 #include "usgs_dem.h"
 #include "gdal_dem.h"
 #include "gdal_raster_image.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <iostream>
 
 using namespace GeoCal;
@@ -20,7 +20,7 @@ BOOST_AUTO_TEST_CASE(usgs_dem_data_real_database)
 {
   // Old unit test, requires that we have actual database. If we don't
   // then just skip this test.
-  if(boost::filesystem::is_directory("/bigdata/bank/anc/DEM/USA10M/database")) {
+  if(std::filesystem::is_directory("/bigdata/bank/anc/DEM/USA10M/database")) {
     UsgsDemData usgs_data("/bigdata/bank/anc/DEM/USA10M/database", false);
     double latitude = 34.904444;
     double longitude = -119.263411;
@@ -112,7 +112,7 @@ BOOST_AUTO_TEST_CASE(usgs_dem_real_database)
 {
   // Old unit test, requires that we have actual database. If we don't
   // then just skip this test.
-  if(!boost::filesystem::is_directory("/bigdata/bank/anc/DEM/USA10M/database"))
+  if(!std::filesystem::is_directory("/bigdata/bank/anc/DEM/USA10M/database"))
     return;
   // DatumGeoid96 might not be available, so for the test just use a
   // SimpleDatum.
@@ -130,7 +130,7 @@ BOOST_AUTO_TEST_CASE(create_subset_file)
 {
   // Don't normally run this test, it takes a bit of time to run
   return;
-  if(!boost::filesystem::is_directory("/bigdata/bank/anc/DEM/USA10M/database"))
+  if(!std::filesystem::is_directory("/bigdata/bank/anc/DEM/USA10M/database"))
     return;
   UsgsDemData d("/bigdata/bank/anc/DEM/USA10M/database");
   std::vector<boost::shared_ptr<GroundCoordinate>> pt;

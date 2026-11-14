@@ -1,63 +1,24 @@
 #include "air_mspi_file.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/algorithm/string.hpp>
 #include <boost/foreach.hpp>
 #include <cstdlib>
 #include <iostream>
 using namespace GeoCal;
-using namespace boost::filesystem;
+using std::filesystem::absolute;
+using std::filesystem::path;
 
 //-----------------------------------------------------------------------
-/// We can't use canonical_path to normalize paths, because the file
-/// pointed to might not exist, and canonical_path follows symbolic
-/// links which we don't actually want.
-///
-/// Starting in boost 1.61, there is a lexically_normal
-/// function. However we don't want to depend on that
-/// new a version of boost, at least for now (2016). So we've copied
-/// this function from boost 1.61, and massaged it a bit to be a free
-/// function. This can go away in the future when boost 1.61 isn't
-/// so new.
+/// Normalize a path without looking at the file system. See the
+/// header.
 //-----------------------------------------------------------------------
 
-boost::filesystem::path
-GeoCal::lexically_normal(const boost::filesystem::path& p)
+std::filesystem::path GeoCal::lexically_normal(const std::filesystem::path& p)
 {
-  const char dot = '.';
-  const char separator = '/';
-  if(p.empty())
-    return p;
-  path temp;
-  path::iterator start(p.begin());
-  path::iterator last(p.end());
-  path::iterator stop(last--);
-  for(path::iterator itr(start); itr != stop; ++itr) {
-    // ignore "." except at start and last
-    if(itr->native().size() == 1 && (itr->native())[0] == dot && itr != start &&
-       itr != last)
-      continue;
-
-    // ignore a name and following ".."
-    if(!temp.empty() && itr->native().size() == 2 &&
-       (itr->native())[0] == dot && (itr->native())[1] == dot) {
-      std::string lf(temp.filename().native());
-      if(lf.size() > 0 &&
-         (lf.size() != 1 || (lf[0] != dot && lf[0] != separator)) &&
-         (lf.size() != 2 || (lf[0] != dot && lf[1] != dot))) {
-        temp.remove_filename();
-        path::iterator next = std::next(itr);
-        if(temp.empty() && next != stop && next == last && *last == ".")
-          temp /= ".";
-        continue;
-      }
-    }
-
-    temp /= *itr;
-  };
-
-  if(temp.empty())
-    temp /= ".";
-  return temp;
+  path res = p.lexically_normal();
+  if(!res.has_filename() && res.has_relative_path())
+    res = res.parent_path();
+  return res;
 }
 
 //-----------------------------------------------------------------------

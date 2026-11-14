@@ -143,7 +143,9 @@ class GeoCalTempFile(geocal_swig.generic_object.GenericObject):
 
     Simple class for creating a temporary file.  
 
-    The file gets automatically removed when this class goes out of scope.  
+    The constructor creates an empty file with a unique name in the temporary
+    directory (std::filesystem::temp_directory_path, so TMPDIR if set), and the file
+    gets automatically removed when this class goes out of scope.  
 
     C++ includes: geocal_temp_file.h
 

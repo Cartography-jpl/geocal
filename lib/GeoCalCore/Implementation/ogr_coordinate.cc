@@ -251,7 +251,7 @@ void OgrWrapper::init(const boost::shared_ptr<OGRSpatialReference>& Ogr)
   ogr_ = Ogr;
   init_naif();
   std::string gname = geogcs_name();
-  if(gname == "")
+  if(gname.empty())
     gname = geoccs_name();
   boost::algorithm::to_lower(gname);
   naif_code_ = Ecr::EARTH_NAIF_CODE; // Default, if we don't find a

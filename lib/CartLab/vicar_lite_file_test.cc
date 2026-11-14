@@ -50,7 +50,7 @@ public:
     char cb;
     short int sib;
     int ib;
-    from_int<unsigned char, false>(c2, reinterpret_cast<char*>(&cb));
+    from_int<unsigned char, false>(c2, (&cb));
     from_int<short int, false>(si2, reinterpret_cast<char*>(&sib));
     from_int<int, false>(i2, reinterpret_cast<char*>(&ib));
     BOOST_CHECK_EQUAL(cb, c);
@@ -70,7 +70,7 @@ public:
     BOOST_CHECK_EQUAL(c2, static_cast<int>(0x01));
     BOOST_CHECK_EQUAL(si2, static_cast<int>(0x0201));
     BOOST_CHECK_EQUAL(i2, static_cast<int>(0x04030201));
-    from_int<unsigned char, true>(c2, reinterpret_cast<char*>(&cb));
+    from_int<unsigned char, true>(c2, (&cb));
     from_int<short int, true>(si2, reinterpret_cast<char*>(&sib));
     from_int<int, true>(i2, reinterpret_cast<char*>(&ib));
     BOOST_CHECK_EQUAL(cb, c);
@@ -318,8 +318,8 @@ struct SynthVicar {
   std::string org = "BSQ";
   int nl = 4, ns = 7, nb = 1;
   int nlb = 0, nbb = 0;
-  std::string extra = ""; // Extra label text, goes after the standard labels
-  std::string eol_labels = ""; // If not empty, labels after the data
+  std::string extra;      // Extra label text, goes after the standard labels
+  std::string eol_labels; // If not empty, labels after the data
   bool omit_intfmt = false;
   int truncate_bytes = 0; // Chop this many bytes off end of the file
 

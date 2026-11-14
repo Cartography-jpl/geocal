@@ -51,7 +51,7 @@ inline double check_derivative(const ScalarAdFunction& F,
   std::vector<AutoDerivative<double>> xad;
   xad.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
-    xad.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)], i, n));
+    xad.emplace_back(X[static_cast<std::size_t>(i)], i, n);
   AutoDerivative<double> f = F(xad);
   BOOST_REQUIRE_MESSAGE(f.number_variable() == n || f.number_variable() == 0,
                         Msg << ": gradient has wrong number of variables "
@@ -59,7 +59,7 @@ inline double check_derivative(const ScalarAdFunction& F,
   std::vector<AutoDerivative<double>> xconst;
   xconst.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
-    xconst.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)]));
+    xconst.emplace_back(X[static_cast<std::size_t>(i)]);
   double fv = F(xconst).value();
   BOOST_CHECK_MESSAGE(std::abs(f.value() - fv) <= 1e-12 * (1 + std::abs(fv)),
                       Msg << ": value with derivative " << f.value()

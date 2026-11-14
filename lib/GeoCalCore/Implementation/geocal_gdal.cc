@@ -350,7 +350,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
       (opt1.size() > 1 ? opt1.data() : nullptr),
       (opt2.size() > 1 ? opt2.data() : nullptr),
       (opt3.size() > 1 ? opt3.data() : nullptr))));
-  if(!data_set.get())
+  if(!data_set)
     throw Exception("Trouble opening file " + Fname);
   return data_set;
 }
@@ -365,7 +365,7 @@ GDALDataType GeoCal::gdal_band_type(const std::string& Fname, int Band_id)
   GdalRegister::gdal_register();
   std::unique_ptr<GDALDataset> data_set(
       static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
-  if(!data_set.get()) {
+  if(!data_set) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get band type failed";
     throw e;
@@ -384,7 +384,7 @@ std::string GeoCal::gdal_driver_name(const std::string& Fname)
   GdalRegister::gdal_register();
   std::unique_ptr<GDALDataset> data_set(
       static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
-  if(!data_set.get()) {
+  if(!data_set) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get driver type failed";
     throw e;
@@ -403,13 +403,13 @@ bool GeoCal::gdal_has_map_info(const std::string& Fname)
   GdalRegister::gdal_register();
   std::unique_ptr<GDALDataset> data_set(
       static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
-  if(!data_set.get()) {
+  if(!data_set) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get map info failed";
     throw e;
   }
   if(!data_set->GetProjectionRef() ||
-     std::string(data_set->GetProjectionRef()) == "")
+     std::string(data_set->GetProjectionRef()).empty())
     return false;
   double param[6];
   if(data_set->GetGeoTransform(param) == CE_Failure)
@@ -435,7 +435,7 @@ bool GeoCal::gdal_has_map_info(const std::string& Fname)
 bool GdalBase::has_map_info() const
 {
   if(!data_set_->GetProjectionRef() ||
-     std::string(data_set_->GetProjectionRef()) == "")
+     std::string(data_set_->GetProjectionRef()).empty())
     return false;
   double param[6];
   if(data_set_->GetGeoTransform(param) == CE_Failure)
@@ -496,7 +496,7 @@ GeoCal::gdal_create_dataset(const std::string& Fname,
   opt.push_back(nullptr);
   boost::shared_ptr<GDALDataset> data_set(driver->Create(
       Fname.c_str(), Number_sample, Number_line, Number_band, Dt, opt.data()));
-  if(!data_set.get()) {
+  if(!data_set) {
     Exception e;
     e << "Creating GDAL file " << Fname << " failed";
     throw e;
@@ -560,7 +560,7 @@ GeoCal::gdal_create_copy(const std::string& Fname,
   boost::shared_ptr<GDALDataset> data_set(driver->CreateCopy(
       Fname.c_str(), const_cast<GDALDataset*>(&Source_dataset), 0, opt.data(),
       progress, nullptr));
-  if(!data_set.get()) {
+  if(!data_set) {
     Exception e;
     e << "CreatCopy for GDAL file " << Fname << " failed";
     throw e;
@@ -591,7 +591,7 @@ GeoCal::gdal_create_erdas(const std::string& Fname,
                           const GDALDataset& Source_dataset, bool Log_progress)
 {
   boost::shared_ptr<GDALDataset> d =
-      gdal_create_copy(Fname.c_str(), "hfa", Source_dataset,
+      gdal_create_copy(Fname, "hfa", Source_dataset,
                        "STATISTICS=YES COMPRESSED=YES", Log_progress);
   int xblocksize, yblocksize;
   d->GetRasterBand(1)->GetBlockSize(&xblocksize, &yblocksize);
@@ -619,7 +619,7 @@ Rpc GeoCal::gdal_rpc(const std::string& Fname)
   GdalRegister::gdal_register();
   std::unique_ptr<GDALDataset> data_set(
       static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
-  if(!data_set.get()) {
+  if(!data_set) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get RPC failed";
     throw e;
@@ -771,10 +771,10 @@ void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
   D.SetMetadataItem("LINE_SCALE", to_s1(R.line_scale).c_str(), "RPC");
   D.SetMetadataItem("SAMP_OFF", to_s1(R.sample_offset).c_str(), "RPC");
   D.SetMetadataItem("SAMP_SCALE", to_s1(R.sample_scale).c_str(), "RPC");
-  std::string line_num = "";
-  std::string line_den = "";
-  std::string sample_num = "";
-  std::string sample_den = "";
+  std::string line_num;
+  std::string line_den;
+  std::string sample_num;
+  std::string sample_den;
   for(int i = 0; i < 20; ++i) {
     line_num += to_s2(R.line_numerator[static_cast<std::size_t>(i)]);
     line_den += to_s2(R.line_denominator[static_cast<std::size_t>(i)]);

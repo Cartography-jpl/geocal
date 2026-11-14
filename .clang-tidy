@@ -26,6 +26,18 @@
 # assignments ahead of the constructor code they depend on (Fftw2d's plan
 # before its buffers are allocated, QuaternionOrbitData's
 # sc_to_cf_with_der before sc_to_cf_ is set) and out of #ifdef blocks.
+# Added by review pass 1 (claude_notes/code_review_pass1_2026-11-14.md):
+# modernize-use-emplace, modernize-min-max-use-initializer-list,
+# modernize-use-scoped-lock, readability-container-size-empty and
+# readability-redundant-*.
+# readability-redundant-access-specifiers stays off: the headers repeat
+# "public:" and "private:" to group members. readability-redundant-member-init
+# stays off: it removes the explicit base class initializer that gcc's
+# -Wextra asks for in a copy constructor.
+# readability-make-member-function-const stays off: it wants "const" on
+# functions that change the object's state through a pointer (a setter
+# that changes the coordinate converter a member points to, a write to
+# a file). Its findings that were right were applied by hand.
 Checks: >
   -*,
   modernize-use-override,
@@ -56,7 +68,14 @@ Checks: >
   google-explicit-constructor,
   modernize-use-designated-initializers,
   modernize-use-starts-ends-with,
-  modernize-use-std-numbers
+  modernize-use-std-numbers,
+  modernize-use-emplace,
+  modernize-min-max-use-initializer-list,
+  modernize-use-scoped-lock,
+  readability-container-size-empty,
+  readability-redundant-*,
+  -readability-redundant-access-specifiers,
+  -readability-redundant-member-init
 CheckOptions:
   # A class with only "~X() = default" (often "override") is fine.
   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true

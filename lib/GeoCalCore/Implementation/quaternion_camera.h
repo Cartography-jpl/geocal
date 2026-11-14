@@ -75,7 +75,7 @@ public:
       frame_to_sc_nd_(Frame_to_sc_q), frame_convention_(Frame_convention),
       line_direction_(Line_direction), sample_direction_(Sample_direction)
   {
-    principal_point_.push_back(Principal_point);
+    principal_point_.emplace_back(Principal_point);
     parameter_mask_.resize(6 + 2 * number_band());
     parameter_mask_ = true;
   }
@@ -97,7 +97,7 @@ public:
       line_direction_(Line_direction), sample_direction_(Sample_direction),
       parameter_mask_(Parameter_mask.copy())
   {
-    principal_point_.push_back(Principal_point);
+    principal_point_.emplace_back(Principal_point);
     if(parameter_mask_.rows() < 6 + 2 * number_band()) {
       parameter_mask_.resize(6 + 2 * number_band());
       parameter_mask_ = true;

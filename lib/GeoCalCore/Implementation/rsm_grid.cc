@@ -238,42 +238,6 @@ ImageCoordinate RsmGrid::image_coordinate(double X, double Y, double Z,
   // Bunch of diagnostic messages. Leave stubbed out for now, we may
   // want this when we go to the lagrange interpolation to debug
   // problems.
-  if(false) {
-    std::cerr << "Row section number: " << row_section_number() << "\n"
-              << "Col section number: " << col_section_number() << "\n";
-    std::cerr << "X: " << X << "\n"
-              << "Y: " << Y << "\n"
-              << "Z: " << Z << "\n";
-    std::cerr << "i: " << i << "\n"
-              << "j: " << j << "\n"
-              << "k: " << k << "\n";
-    std::cerr << "line shape:   " << line_.shape() << "\n"
-              << "sample shape: " << sample_.shape() << "\n";
-    for(int i1 = 0; i1 < 2; ++i1)
-      for(int i2 = 0; i2 < 2; ++i2)
-        for(int i3 = 0; i3 < 2; ++i3)
-          std::cerr << "line(" << i1 << ", " << i2 << ", " << i3
-                    << "): " << line_(i + i1, j + i2, k + i3) << "\n";
-    for(int i1 = 0; i1 < 2; ++i1)
-      for(int i2 = 0; i2 < 2; ++i2)
-        for(int i3 = 0; i3 < 2; ++i3)
-          std::cerr << "sample(" << i1 << ", " << i2 << ", " << i3
-                    << "): " << sample_(i + i1, j + i2, k + i3) << "\n";
-    for(int i1 = 0; i1 < 2; ++i1)
-      for(int i2 = 0; i2 < 2; ++i2)
-        std::cerr << "xinter_line(" << i1 << ", " << i2
-                  << "): " << xinter_line[i1][i2] << "\n";
-    for(int i1 = 0; i1 < 2; ++i1)
-      for(int i2 = 0; i2 < 2; ++i2)
-        std::cerr << "xinter_sample(" << i1 << ", " << i2
-                  << "): " << xinter_sample[i1][i2] << "\n";
-    for(int i1 = 0; i1 < 2; ++i1)
-      std::cerr << "yinter_line(" << i1 << "): " << yinter_line[i1] << "\n";
-    for(int i1 = 0; i1 < 2; ++i1)
-      std::cerr << "yinter_sample(" << i1 << "): " << yinter_sample[i1] << "\n";
-    std::cerr << "ln: " << ln << "\n"
-              << "smp: " << smp << "\n";
-  }
 
   return ImageCoordinate(ln, smp);
 }
@@ -715,8 +679,8 @@ std::string RsmGrid::tre_string() const
   }
   std::string res = base_tre_string();
   // Don't fill in the row and column fit error
-  std::string row_fit_error = "";
-  std::string col_fit_error = "";
+  std::string row_fit_error;
+  std::string col_fit_error;
   // Linear interpolation
   // Note: Looks like the value needs to be set to one regardless of what
   // the interpolation type is.

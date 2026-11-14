@@ -32,7 +32,7 @@ OrbitOffsetCorrection::pcorr_with_derivative(
     const TimeWithDerivative& Tm, const CartesianFixed& Pos_uncorr) const
 {
   boost::array<AutoDerivative<double>, 3> pcorr;
-  if(pos_corr.size() == 0) {
+  if(pos_corr.empty()) {
     if(outside_is_error_)
       throw Exception("Can interpolate because we have no time points");
     else
@@ -87,7 +87,7 @@ OrbitOffsetCorrection::pcorr(const Time& Tm,
                              const CartesianFixed& Pos_uncorr) const
 {
   boost::array<double, 3> pcorr{};
-  if(pos_corr.size() == 0) {
+  if(pos_corr.empty()) {
     if(outside_is_error_)
       throw Exception("Can interpolate because we have no time points");
     else
@@ -147,7 +147,7 @@ boost::math::quaternion<AutoDerivative<double>>
 OrbitOffsetCorrection::acorr_with_derivative(const TimeWithDerivative& T) const
 {
   boost::math::quaternion<AutoDerivative<double>> res;
-  if(att_corr.size() == 0) {
+  if(att_corr.empty()) {
     if(outside_is_error_)
       throw Exception("Can interpolate because we have no time points");
     else
@@ -190,7 +190,7 @@ boost::math::quaternion<double>
 OrbitOffsetCorrection::acorr(const Time& T) const
 {
   boost::math::quaternion<double> res;
-  if(att_corr.size() == 0) {
+  if(att_corr.empty()) {
     if(outside_is_error_)
       throw Exception("Can interpolate because we have no time points");
     else

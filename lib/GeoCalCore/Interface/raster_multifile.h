@@ -129,7 +129,7 @@ public:
   int unchecked_read(int Line, int Sample) const override
   {
     RasterMultifileTile& mi = swap(Line, Sample);
-    if(mi.data.get())
+    if(mi.data)
       return mi.unchecked_read(Line, Sample);
     if(no_coverage_is_error_) {
       NoCoverage e("Attempt to read data where we don't have a file in "
@@ -143,7 +143,7 @@ public:
   double unchecked_read_double(int Line, int Sample) const override
   {
     RasterMultifileTile& mi = swap(Line, Sample);
-    if(mi.data.get())
+    if(mi.data)
       return mi.unchecked_read_double(Line, Sample);
     if(no_coverage_is_error_) {
       NoCoverage e("Attempt to read data where we don't have a file in "
@@ -168,7 +168,7 @@ public:
   void unchecked_write(int Line, int Sample, int Val) override
   {
     RasterMultifileTile& mi = swap(Line, Sample);
-    if(mi.data.get())
+    if(mi.data)
       mi.unchecked_write(Line, Sample, Val);
     else {
       NoCoverage e("Attempt to write data where we don't have a file in "
@@ -180,7 +180,7 @@ public:
   void unchecked_write(int Line, int Sample, double Val) override
   {
     RasterMultifileTile& mi = swap(Line, Sample);
-    if(mi.data.get())
+    if(mi.data)
       mi.unchecked_write(Line, Sample, Val);
     else {
       NoCoverage e("Attempt to write data where we don't have a file in "

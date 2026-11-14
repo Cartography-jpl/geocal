@@ -41,11 +41,11 @@ public:
     igc3->rpc().fit_sample_numerator[0] = true;
     igc3->rpc().fit_sample_numerator[1] = true;
     std::vector<boost::shared_ptr<ImageGroundConnection>> igcv;
-    igcv.push_back(igc1);
-    igcv.push_back(igc2);
+    igcv.emplace_back(igc1);
+    igcv.emplace_back(igc2);
     igcarr1.reset(new IgcArray(igcv));
     igcv.clear();
-    igcv.push_back(igc3);
+    igcv.emplace_back(igc3);
     igcarr2.reset(new IgcArray(igcv));
     igccol.reset(new IgcMultiplePass());
     igccol->add_igc(igcarr1);
@@ -101,16 +101,16 @@ public:
     }
     // 3 collections, with 2, 3 and 1 images
     std::vector<boost::shared_ptr<ImageGroundConnection>> v;
-    v.push_back(igcs[0]);
-    v.push_back(igcs[1]);
+    v.emplace_back(igcs[0]);
+    v.emplace_back(igcs[1]);
     col1.reset(new IgcArray(v));
     v.clear();
-    v.push_back(igcs[2]);
-    v.push_back(igcs[3]);
-    v.push_back(igcs[4]);
+    v.emplace_back(igcs[2]);
+    v.emplace_back(igcs[3]);
+    v.emplace_back(igcs[4]);
     col2.reset(new IgcArray(v));
     v.clear();
-    v.push_back(igcs[5]);
+    v.emplace_back(igcs[5]);
     col3.reset(new IgcArray(v));
   }
   boost::shared_ptr<SimpleCamera> cam;
@@ -125,8 +125,8 @@ BOOST_FIXTURE_TEST_SUITE(igc_multiple_pass_synthetic,
 BOOST_AUTO_TEST_CASE(stacking_of_images)
 {
   std::vector<boost::shared_ptr<IgcCollection>> cols;
-  cols.push_back(col1);
-  cols.push_back(col2);
+  cols.emplace_back(col1);
+  cols.emplace_back(col2);
   IgcMultiplePass mp(cols);
   mp.add_igc(col3);
   BOOST_CHECK_EQUAL(mp.number_image(), 6);

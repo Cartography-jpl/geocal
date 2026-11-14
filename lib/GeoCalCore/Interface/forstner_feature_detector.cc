@@ -181,9 +181,9 @@ ForstnerFeatureDetector::interest_point_detect(const RasterImage& Img) const
         Range r2(j, j + local_max_win - 1);
         TinyVector<int, 2> m = maxIndex(weight(r1, r2));
         if(m[0] == offset_line && m[1] == offset_sample) {
-          res.push_back(InterestPoint(
+          res.emplace_back(
               ImageCoordinate(iline(line, sample), isample(line, sample)),
-              weight(line, sample) / weight_mean));
+              weight(line, sample) / weight_mean);
         }
       }
     }

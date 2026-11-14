@@ -97,12 +97,11 @@ MaterialDetect::MaterialDetect(
     min_class_id = std::min(
         min_class_id, static_cast<int>(mfile.data<double>(i, class_id_col)));
   // Allowed index range.
-  int max_class_id =
-      min_class_id +
-      (static_cast<int>(std::max(
-          Pan_diff_threshold.size(),
-          std::max(Spectral_diff_threshold.size(), Class_priority.size())))) -
-      1;
+  int max_class_id = min_class_id +
+                     (static_cast<int>(std::max({Pan_diff_threshold.size(),
+                                                 Spectral_diff_threshold.size(),
+                                                 Class_priority.size()}))) -
+                     1;
   for(int i = 0; i < mfile.number_row(); ++i) {
     int bind1 = mfile.data<int>(i, band_index1_col);
     int bind2 = mfile.data<int>(i, band_index2_col);

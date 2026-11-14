@@ -86,8 +86,8 @@ public:
   std::vector<std::string> parameter_name() const override
   {
     std::vector<std::string> res;
-    res.push_back("pl");
-    res.push_back("ps");
+    res.emplace_back("pl");
+    res.emplace_back("ps");
     return res;
   }
   void print(std::ostream& Os) const override { Os << "ToyIgc"; }
@@ -697,7 +697,7 @@ BOOST_AUTO_TEST_CASE(image_coordinate_derivative_orbit_parameters)
   std::vector<AutoDerivative<double>> pv;
   pv.reserve(static_cast<std::size_t>(np));
   for(int i = 0; i < np; ++i)
-    pv.push_back(AutoDerivative<double>(p[static_cast<std::size_t>(i)], i, np));
+    pv.emplace_back(p[static_cast<std::size_t>(i)], i, np);
   setp(pv);
   ImageCoordinateWithDerivative icd = igc.image_coordinate_with_derivative(*gc);
   ImageCoordinate ic2 = igc.image_coordinate(*gc);

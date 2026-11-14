@@ -10,6 +10,7 @@
 #include "orbit_offset_correction.h"
 #include "simple_dem.h"
 #include "geocal_gsl_root.h"
+#include <algorithm>
 #include <cmath>
 
 using namespace GeoCal;
@@ -235,8 +236,8 @@ public:
     tt.reset(new ConstantSpacingTimeTable(t0 + 500 * dt, t0 + 1500 * dt, dt));
   }
   // Ground point seen by the camera at a given time and frame coordinate
-  boost::shared_ptr<CartesianFixed> ground_point(const Time& T,
-                                                 const FrameCoordinate& Fc)
+  boost::shared_ptr<CartesianFixed>
+  ground_point(const Time& T, const FrameCoordinate& Fc) const
   {
     CartesianInertialLookVector lv =
         orb->ci_look_vector(T, qcam->sc_look_vector(Fc, 0));
@@ -487,7 +488,7 @@ BOOST_AUTO_TEST_CASE(ground_point_derivative)
     double ds = (ic.sample - ic0.sample) / eps;
     BOOST_CHECK_SMALL(icd.line.gradient()(static_cast<int>(i)) - dl, 2e-3);
     BOOST_CHECK_SMALL(icd.sample.gradient()(static_cast<int>(i)) - ds, 2e-3);
-    maxd = std::max(maxd, std::max(fabs(dl), fabs(ds)));
+    maxd = std::max({maxd, fabs(dl), fabs(ds)});
   }
   // Not testing a function that is accidentally flat
   BOOST_CHECK(maxd > 1e-3);

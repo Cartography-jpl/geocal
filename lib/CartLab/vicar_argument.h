@@ -170,8 +170,8 @@ inline std::vector<std::string> VicarArgument::arg(const std::string& Keyword)
   std::vector<std::string> res;
   res.reserve(static_cast<std::size_t>(count));
   for(int i = 0; i < count; ++i)
-    res.push_back(std::string(
-        &buf[static_cast<size_t>(i) * static_cast<std::size_t>((maxlen + 1))]));
+    res.emplace_back(
+        &buf[static_cast<size_t>(i) * static_cast<std::size_t>((maxlen + 1))]);
   return res;
 }
 

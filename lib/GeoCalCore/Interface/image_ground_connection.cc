@@ -493,8 +493,8 @@ blitz::Array<bool, 1> OffsetImageGroundConnection::parameter_mask() const
 std::vector<std::string> OffsetImageGroundConnection::parameter_name() const
 {
   std::vector<std::string> res;
-  res.push_back("Line offset");
-  res.push_back("Sample offset");
+  res.emplace_back("Line offset");
+  res.emplace_back("Sample offset");
   std::vector<std::string> rest(ig_->parameter_name());
   res.insert(res.end(), rest.begin(), rest.end());
   return res;

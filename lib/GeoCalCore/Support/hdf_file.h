@@ -393,6 +393,9 @@ public:
           // By our fairly odd convention, this string may contain a
           // trailing '\0'. So we strip that off if we find it.
           std::string s(i1, i1 + dt.getSize());
+          // c_str() on purpose: the fixed size strings are padded with
+          // NUL characters, and this stops at the first one.
+          // NOLINTNEXTLINE(readability-redundant-string-cstr)
           *i2 = std::string(s.c_str());
         }
       }
@@ -454,6 +457,9 @@ public:
           // By our fairly odd convention, this string may contain a
           // trailing '\0'. So we strip that off if we find it.
           std::string s(i1, i1 + dt.getSize());
+          // c_str() on purpose: the fixed size strings are padded with
+          // NUL characters, and this stops at the first one.
+          // NOLINTNEXTLINE(readability-redundant-string-cstr)
           *i2 = std::string(s.c_str());
         }
       }

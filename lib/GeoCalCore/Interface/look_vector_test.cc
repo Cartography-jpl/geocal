@@ -293,7 +293,7 @@ BOOST_AUTO_TEST_CASE(local_north)
   BOOST_CHECK(check_derivative(azi, p, 1e-6, 1e-6, "azimuth") > 1e-6);
   ADV pv;
   for(int i = 0; i < 3; ++i)
-    pv.push_back(AD(p[static_cast<std::size_t>(i)], i, 3));
+    pv.emplace_back(p[static_cast<std::size_t>(i)], i, 3);
   BOOST_CHECK_CLOSE(zen(pv).value(), lnr.view_zenith(), 1e-8);
   BOOST_CHECK_CLOSE(azi(pv).value(), lnr.view_azimuth(), 1e-8);
   // to_cf of the derivative version round trips

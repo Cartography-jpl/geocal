@@ -208,7 +208,8 @@ Time Time::time_sclk([[maybe_unused]] const std::string& Sclk,
 /// Return SCLK (spacecraft clock string) for the given time.
 //-----------------------------------------------------------------------
 
-std::string Time::sclk([[maybe_unused]] const std::string& Spacecraft_name)
+std::string
+Time::sclk([[maybe_unused]] const std::string& Spacecraft_name) const
 {
 #ifdef HAVE_SPICE
   SpiceHelper::spice_setup();

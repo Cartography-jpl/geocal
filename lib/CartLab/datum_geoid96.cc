@@ -37,7 +37,7 @@ GEOCAL_SPLIT_IMPLEMENT(DatumGeoid96);
 DatumGeoid96::DatumGeoid96(const std::string& Fname)
 {
   std::string fname = Fname;
-  if(fname == "") {
+  if(fname.empty()) {
     char* t = getenv("AFIDS_VDEV_DATA");
     if(!t)
       throw Exception("Need to either pass in the EGM96 file name or set the "

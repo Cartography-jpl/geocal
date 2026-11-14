@@ -327,7 +327,7 @@ blitz::Array<double, 7> IgcRollingShutter::cf_look_vector_arr(
       double tint = 0;
       if(k != 0)
         tint = cam->integration_time(b) / (nintegration_step - 1) * k;
-      od.push_back(orbit_data(t + tint));
+      od.emplace_back(orbit_data(t + tint));
       pos.push_back(position_cf(t + tint));
     }
     double fline_space = 1.0 / nsubpixel_line;

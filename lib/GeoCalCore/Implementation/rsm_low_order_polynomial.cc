@@ -196,7 +196,7 @@ void RsmLowOrderPolynomial::fit(const ImageGroundConnection& Igc,
             throw;
         }
       }
-  if(line.size() == 0)
+  if(line.empty())
     throw Exception("Did not get any points for RsmLowOrderPolynomial fit");
   fit_data(line, sample, x, y, z);
 }
@@ -218,7 +218,7 @@ constexpr char coeffformat[] = "{:+21.14E}";
 
 std::string RsmLowOrderPolynomial::tre_string() const
 {
-  std::string res = "";
+  std::string res;
   for(double i : pline)
     res += str_check_size(std::format(coeffformat, i), 21);
   for(double i : psamp)

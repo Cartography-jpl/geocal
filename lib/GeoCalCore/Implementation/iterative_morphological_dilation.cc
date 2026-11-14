@@ -86,7 +86,7 @@ IterativeMorphologicalDilation::frontier_pixel_find(int num) const
     for(int i = 0; i < filled_mask_.rows(); ++i)
       for(int j = 0; j < filled_mask_.cols(); ++j)
         if(filled_mask_(i, j))
-          to_fill.push_back(std::pair<int, int>(i, j));
+          to_fill.emplace_back(i, j);
     need_to_fill = false;
   }
 
@@ -98,8 +98,7 @@ IterativeMorphologicalDilation::frontier_pixel_find(int num) const
     Range r2(std::max(j - num, 0), std::min(j + num, filled_mask_.cols() - 1));
     int cnt = blitz::count(!filled_mask_(r1, r2));
     if(cnt > 0)
-      fp.push_back(
-          IterativeMorphologicalDilation::FrontierPixel(i, j, cnt, it));
+      fp.emplace_back(i, j, cnt, it);
   }
   return fp;
 }

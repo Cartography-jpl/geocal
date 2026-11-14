@@ -48,7 +48,7 @@ std::string golden_dir()
 bool update_mode()
 {
   const char* s = std::getenv("GEOCAL_GOLDEN_UPDATE");
-  return s && std::string(s) != "" && std::string(s) != "0";
+  return s && !std::string(s).empty() && std::string(s) != "0";
 }
 
 // File name for a table entry: characters other than letters, digits,

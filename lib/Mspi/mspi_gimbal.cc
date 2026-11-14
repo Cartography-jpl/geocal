@@ -29,7 +29,7 @@ void MspiGimbal::read_config_file(const std::string& File_name,
                                   const std::string& Extra_config_file)
 {
   MspiConfigFile c(File_name);
-  if(Extra_config_file != "")
+  if(!Extra_config_file.empty())
     c.add_file(Extra_config_file);
   if(c.have_key("gimbal_epsilon")) {
     epsilon_ = c.value<double>("gimbal_epsilon");
@@ -104,9 +104,9 @@ void MspiGimbal::parameter_with_derivative(const ArrayAd<double, 1>& Parm)
 std::vector<std::string> MspiGimbal::parameter_name() const
 {
   std::vector<std::string> res;
-  res.push_back("Gimbal epsilon (degrees)");
-  res.push_back("Gimbal psi (degrees)");
-  res.push_back("Gimbal theta (degrees)");
+  res.emplace_back("Gimbal epsilon (degrees)");
+  res.emplace_back("Gimbal psi (degrees)");
+  res.emplace_back("Gimbal theta (degrees)");
   return res;
 }
 

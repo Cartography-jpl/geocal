@@ -201,7 +201,8 @@ public:
   // Coordinates with some fill values. Includes points where only one
   // of x and y is fill, which the old code treated differently in the
   // range calculation and the marking, and NaN.
-  void coor_with_fill(blitz::Array<double, 2>& Xf, blitz::Array<double, 2>& Yf)
+  void coor_with_fill(blitz::Array<double, 2>& Xf,
+                      blitz::Array<double, 2>& Yf) const
   {
     Xf.reference(x.copy());
     Yf.reference(y.copy());
@@ -245,7 +246,6 @@ BOOST_FIXTURE_TEST_SUITE(resampler, ResamplerFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   // Skip this test, it depends on ECOSTRESS  data. We have tested this over there.
-  return;
 
   // Skip if we don't have landsat data available.
   // if(landsat7_dir() == "")

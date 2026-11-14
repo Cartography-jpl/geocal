@@ -133,7 +133,7 @@ void QuadraticGeometricModel::fit_transformation(const GeometricTiePoints& Tp)
 
 void QuadraticGeometricModel::fit_single(const blitz::Array<double, 2>& x,
                                          const blitz::Array<double, 2>& y,
-                                         blitz::Array<double, 1>& tr)
+                                         blitz::Array<double, 1>& tr) const
 {
   bool do_quadratic = (fit_type() == QUADRATIC);
   // If we have too few points, do a quadratic fit even if we've been

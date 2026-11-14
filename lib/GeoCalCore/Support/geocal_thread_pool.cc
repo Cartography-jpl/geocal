@@ -41,7 +41,7 @@ void ThreadPool::number_thread(int V)
     throw Exception("ThreadPool::number_thread can't be changed from inside a "
                     "ThreadPool task");
   range_min_check(V, 1);
-  std::lock_guard<std::mutex> lock(tpool_mutex);
+  std::scoped_lock lock(tpool_mutex);
   if(owner != std::thread::id())
     throw Exception("ThreadPool::number_thread can't be changed while the "
                     "ThreadPool has tasks that haven't been waited for");
@@ -62,7 +62,7 @@ void ThreadPool::check_caller()
   if(in_task)
     throw Exception(
         "ThreadPool used from inside a ThreadPool task, which isn't supported");
-  std::lock_guard<std::mutex> lock(tpool_mutex);
+  std::scoped_lock lock(tpool_mutex);
   if(owner == std::thread::id())
     owner = std::this_thread::get_id();
   else if(owner != std::this_thread::get_id())
@@ -76,7 +76,7 @@ void ThreadPool::check_caller()
 
 void ThreadPool::save_exception(const std::exception_ptr& E)
 {
-  std::lock_guard<std::mutex> lock(tpool_mutex);
+  std::scoped_lock lock(tpool_mutex);
   if(!task_exception)
     task_exception = E;
 }
@@ -87,7 +87,7 @@ void ThreadPool::save_exception(const std::exception_ptr& E)
 
 boost::asio::thread_pool& ThreadPool::pool()
 {
-  std::lock_guard<std::mutex> lock(tpool_mutex);
+  std::scoped_lock lock(tpool_mutex);
   if(!tpool)
     tpool = boost::make_shared<boost::asio::thread_pool>(number_thread_);
   return *tpool;
@@ -103,14 +103,14 @@ void ThreadPool::wait_tasks_finish()
   check_caller();
   boost::shared_ptr<boost::asio::thread_pool> t;
   {
-    std::lock_guard<std::mutex> lock(tpool_mutex);
+    std::scoped_lock lock(tpool_mutex);
     t.swap(tpool);
   }
   if(t)
     t->join();
   std::exception_ptr e;
   {
-    std::lock_guard<std::mutex> lock(tpool_mutex);
+    std::scoped_lock lock(tpool_mutex);
     e = task_exception;
     task_exception = nullptr;
     owner = std::thread::id();

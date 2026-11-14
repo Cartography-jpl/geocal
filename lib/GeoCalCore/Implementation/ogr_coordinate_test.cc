@@ -229,7 +229,7 @@ BOOST_AUTO_TEST_CASE(wrapper_creation)
   BOOST_CHECK(ep->pretty_wkt().contains("UTM zone 12N"));
   BOOST_CHECK(ep->wkt().contains("UTM zone 12N"));
   BOOST_CHECK(!ep->geogcs_name().empty());
-  BOOST_CHECK(ep->print_to_string() != "");
+  BOOST_CHECK(!ep->print_to_string().empty());
   BOOST_CHECK(ep->transform() && ep->inverse_transform());
   // Authority compliant axis order (lat, lon) for 4326
   boost::shared_ptr<OgrWrapper> ac = OgrWrapper::from_epsg(4326, false);
@@ -291,9 +291,9 @@ BOOST_AUTO_TEST_CASE(planet_conversions)
   BOOST_CHECK_THROW(OgrCoordinate(OgrWrapper::from_epsg(32611), *cf),
                     Exception);
   // Printing
-  BOOST_CHECK(cm.print_to_string() != "");
+  BOOST_CHECK(!cm.print_to_string().empty());
   OgrCoordinateConverter conv(mars);
-  BOOST_CHECK(conv.print_to_string() != "");
+  BOOST_CHECK(!conv.print_to_string().empty());
   // A bad WKT for a new spatial reference is an error
   BOOST_CHECK_THROW(OgrWrapper::add_spatial_reference("bad", 9999, "not wkt"),
                     Exception);

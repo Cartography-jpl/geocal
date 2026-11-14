@@ -321,7 +321,7 @@ void VicarLiteFile::process_label(const std::string& label)
   // is allowed between these two values.
   //-----------------------------------------------------------------------
 
-  std::string prop = "";
+  std::string prop;
   using tok_type = boost::tokenizer<TokenizerFunction>;
   TokenizerFunction tf;
   tok_type tok(label, tf);

@@ -254,7 +254,7 @@ public:
           MspiConfigFilePartialHelper<std::vector<T>>().parse_string(*i);
       // If ln is empty, don't add it. This allows for things like
       // comment lines in the middle of an array.
-      if(ln.size() > 0)
+      if(!ln.empty())
         res.push_back(ln);
     }
     return res;

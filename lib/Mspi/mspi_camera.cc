@@ -34,7 +34,7 @@ void MspiCamera::read_config_file(const std::string& File_name,
 {
   fname = File_name;
   MspiConfigFile config(File_name);
-  if(Extra_config_file != "")
+  if(!Extra_config_file.empty())
     config.add_file(Extra_config_file);
 
   //-------------------------------------------------------
@@ -118,8 +118,7 @@ void MspiCamera::read_config_file(const std::string& File_name,
     AutoDerivative<double> this_line_pitch = line_pitch_per_band_[iband];
     AutoDerivative<double> origin_line = Y0[iband] / this_line_pitch;
     AutoDerivative<double> origin_sample = X0[iband] / sample_pitch_;
-    principal_point_.push_back(
-        FrameCoordinateWithDerivative(origin_line, origin_sample));
+    principal_point_.emplace_back(origin_line, origin_sample);
   }
 
   //--------------------------------------------------------------------------
@@ -189,9 +188,9 @@ void MspiCamera::parameter_with_derivative(const ArrayAd<double, 1>& Parm)
 std::vector<std::string> MspiCamera::parameter_name() const
 {
   std::vector<std::string> res;
-  res.push_back("Yaw (degrees)");
-  res.push_back("Pitch (degrees)");
-  res.push_back("Roll (degrees)");
+  res.emplace_back("Yaw (degrees)");
+  res.emplace_back("Pitch (degrees)");
+  res.emplace_back("Roll (degrees)");
   return res;
 }
 

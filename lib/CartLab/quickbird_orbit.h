@@ -36,7 +36,7 @@ public:
     }
     in.exceptions(std::ifstream::eofbit | std::ifstream::failbit |
                   std::ifstream::badbit);
-    std::string buf = "";
+    std::string buf;
     bool p1 = false, p2 = false, p3 = false;
     while(!buf.contains("List")) {
       std::smatch m;

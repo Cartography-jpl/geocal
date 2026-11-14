@@ -757,7 +757,7 @@ void GdalRasterImage::save_to_erdas(
     const std::vector<boost::shared_ptr<RasterImage>>& d, int Dt,
     int Fill_value)
 {
-  if(d.size() <= 0)
+  if(d.empty())
     return;
   ErdasBands b(Oname, d[0]->number_line(), d[0]->number_sample(),
                static_cast<int>(d.size()), Dt, Fill_value);
@@ -802,7 +802,7 @@ void GdalRasterImage::save(const std::string& Oname, const std::string& Driver,
                            const std::string& Option, bool Require_copy,
                            int Fill_value)
 {
-  if(d.size() < 1)
+  if(d.empty())
     return;
   if(Require_copy) {
     GdalRasterImage mb("", "MEM", d[0]->number_line(), d[0]->number_sample(),

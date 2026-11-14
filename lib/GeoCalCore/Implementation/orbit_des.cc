@@ -208,7 +208,7 @@ boost::math::quaternion<double> AttCsattb::att_q(const Time& T) const
       tm.push_back(min_time_ + j * tstep_);
       blitz::Array<double, 1> av = att(j, ra).copy();
       //  Handle sign flips
-      if(a.size() > 0 && need_sign_flip(a[0], av))
+      if(!a.empty() && need_sign_flip(a[0], av))
         av *= -1;
       a.push_back(av);
     }
@@ -252,15 +252,7 @@ blitz::Array<double, 1> PosCsephb::pos_vel(const Time& T) const
     int iend = std::min(i + d + 2, pos.rows());
     std::vector<Time> tm;
     std::vector<blitz::Array<double, 1>> p;
-    if(false)
-      std::cerr << "i:      " << i << "\n"
-                << "istart: " << istart << "\n"
-                << "iend:   " << iend << "\n"
-                << "Time: " << T << "\n"
-                << "Points: " << "\n";
     for(int j = istart; j < iend; ++j) {
-      if(false)
-        std::cerr << min_time_ + j * tstep_ << "\n";
       tm.push_back(min_time_ + j * tstep_);
       p.push_back(pos(j, ra));
     }
@@ -366,7 +358,7 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
       tm.push_back(min_time_ + j * tstep_);
       blitz::Array<double, 1> av = att(j, ra).copy();
       //  Handle sign flips
-      if(a.size() > 0 && need_sign_flip(a[0], av))
+      if(!a.empty() && need_sign_flip(a[0], av))
         av *= -1;
       a.push_back(av);
     }

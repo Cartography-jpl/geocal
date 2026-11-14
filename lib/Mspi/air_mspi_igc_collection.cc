@@ -127,7 +127,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(
   std::string fname = c.value<std::string>("initial_camera_model");
   if(fname[0] != '/')
     fname = base_directory + "/" + fname;
-  std::string extra_config = "";
+  std::string extra_config;
   if(c.have_key("extra_initial_camera_model")) {
     extra_config = c.value<std::string>("extra_initial_camera_model");
     if(extra_config[0] != '/')
@@ -332,8 +332,8 @@ AirMspiIgcCollection::AirMspiIgcCollection(const AirMspiIgcCollection& Original,
   base_directory_canonical = Original.base_directory_canonical;
   swath_to_use = Original.swath_to_use;
   for(int i : Index_set) {
-    view_config_.push_back(
-        MspiConfigFile(Original.view_config_[static_cast<std::size_t>(i)]));
+    view_config_.emplace_back(
+        Original.view_config_[static_cast<std::size_t>(i)]);
     min_l1b1_line_.push_back(
         Original.min_l1b1_line_[static_cast<std::size_t>(i)]);
     max_l1b1_line_.push_back(

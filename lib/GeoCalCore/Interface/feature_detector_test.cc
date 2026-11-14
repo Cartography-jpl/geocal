@@ -35,7 +35,7 @@ public:
     std::vector<InterestPoint> res;
     for(int i = 0; i < Img.number_line(); ++i)
       for(int j = 0; j < Img.number_sample(); ++j)
-        res.push_back(InterestPoint(ImageCoordinate(i, j), Img(i, j)));
+        res.emplace_back(ImageCoordinate(i, j), Img(i, j));
     return res;
   }
   void print(std::ostream& Os) const override { Os << "AllPixelDetector"; }

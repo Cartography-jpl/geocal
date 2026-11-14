@@ -69,14 +69,14 @@ OrbitData::footprint(const Camera& C, const Dem& D, double Resolution, int Band,
   int ns = C.number_sample(Band) - 1;
   int nl = C.number_line(Band) - 1;
   std::vector<boost::shared_ptr<GroundCoordinate>> res;
-  res.push_back(surface_intersect(C, FrameCoordinate(0, 0), D, Resolution, Band,
-                                  Max_height));
-  res.push_back(surface_intersect(C, FrameCoordinate(0, ns), D, Resolution,
-                                  Band, Max_height));
-  res.push_back(surface_intersect(C, FrameCoordinate(nl, ns), D, Resolution,
-                                  Band, Max_height));
-  res.push_back(surface_intersect(C, FrameCoordinate(nl, 0), D, Resolution,
-                                  Band, Max_height));
+  res.emplace_back(surface_intersect(C, FrameCoordinate(0, 0), D, Resolution,
+                                     Band, Max_height));
+  res.emplace_back(surface_intersect(C, FrameCoordinate(0, ns), D, Resolution,
+                                     Band, Max_height));
+  res.emplace_back(surface_intersect(C, FrameCoordinate(nl, ns), D, Resolution,
+                                     Band, Max_height));
+  res.emplace_back(surface_intersect(C, FrameCoordinate(nl, 0), D, Resolution,
+                                     Band, Max_height));
   return res;
 }
 

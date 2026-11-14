@@ -106,7 +106,7 @@ void OffsetImageMask::print(std::ostream& Os) const
 
 void CombinedImageMask::print(std::ostream& Os) const
 {
-  if(mask_list.size() == 0)
+  if(mask_list.empty())
     Os << "Empty CombinedImageMask\n";
   else {
     Os << "CombinedImageMask: \n";

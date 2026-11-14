@@ -103,7 +103,7 @@ GeoCal::vicar_open(const std::string& Fname, int Band_id,
   } catch(const Exception& E) {
     // Ignore errors, we drop down to using the Vicar routines below.
   }
-  if(!res.get()) {
+  if(!res) {
 #ifdef HAVE_VICAR_RTL
     res.reset(new VicarRasterImage(Fname, Band_id, Access, Number_line_per_tile,
                                    Number_tile, Force_area_pixel));

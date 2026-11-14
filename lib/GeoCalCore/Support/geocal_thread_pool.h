@@ -10,14 +10,10 @@
 
 namespace GeoCal {
 /****************************************************************/ /**
-  The newer C++ 17 has versions of std library functions that
-  automatically handle threading. However there isn't support of this
-  until a much newer version of gcc then we want to depend on (9 or
-  so), and also depends on third party library (Intel TBB).
-
-  For now, we use the boost threadpool class and handle the threading
-  ourselves. We can possibly remove this class at some point as the
-  compiler move on.
+  A pool of threads for running tasks in parallel, on top of the boost
+  thread pool class. (The C++17 parallel algorithms would do some of
+  this, but with libstdc++ they need Intel TBB, which we don't want to
+  depend on.)
 
   There is one global pool, and wait_tasks_finish waits for all the
   tasks in it. So the pool can only be used by one thread at a time,

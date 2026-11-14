@@ -114,7 +114,7 @@ private:
   int min_tp_to_fit_;
   void fit_single(const blitz::Array<double, 2>& x,
                   const blitz::Array<double, 2>& y,
-                  blitz::Array<double, 1>& tr);
+                  blitz::Array<double, 1>& tr) const;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 

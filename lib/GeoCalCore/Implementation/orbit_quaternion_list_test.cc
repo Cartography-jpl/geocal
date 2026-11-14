@@ -45,8 +45,8 @@ public:
     od1.reset(new AircraftOrbitData(t1, p1, t2, p2, 10, 20, 30));
     od2.reset(new AircraftOrbitData(t2, p2, t1, p1, 20, 30, 20));
     std::vector<boost::shared_ptr<QuaternionOrbitData>> v;
-    v.push_back(od2);
-    v.push_back(od1);
+    v.emplace_back(od2);
+    v.emplace_back(od1);
     orb.reset(new OrbitQuaternionList(v));
     t = Time::time_pgs(101);
     orb_lazy.reset(new OrbitQuaternionListLazyTest());
@@ -320,10 +320,10 @@ BOOST_AUTO_TEST_CASE(position_cf_consistent_with_orbit_data)
   Time t1 = Time::time_pgs(100.0);
   Time t2 = Time::time_pgs(102.0);
   std::vector<boost::shared_ptr<QuaternionOrbitData>> v;
-  v.push_back(boost::make_shared<AircraftOrbitData>(
+  v.emplace_back(boost::make_shared<AircraftOrbitData>(
       t1, Geodetic(10, 20, 200), t1 + 1.0, Geodetic(10.001, 20, 200), 10, 20,
       30));
-  v.push_back(boost::make_shared<AircraftOrbitData>(
+  v.emplace_back(boost::make_shared<AircraftOrbitData>(
       t2, Geodetic(12, 22, 400), t2 + 1.0, Geodetic(12, 22.01, 400), 10, 20,
       30));
   OrbitQuaternionList o(v);

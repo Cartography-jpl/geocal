@@ -182,7 +182,7 @@ public:
   //-----------------------------------------------------------------------
   bool has_label(const std::string& Lbl, const std::string& Property = "") const
   {
-    std::string t = (Property == "" ? Lbl : Property + " " + Lbl);
+    std::string t = (Property.empty() ? Lbl : Property + " " + Lbl);
     return label_type_.contains(t);
   }
 
@@ -359,7 +359,7 @@ inline int VicarFile::label<int>(const std::string& K,
                                  const std::string& P) const
 {
   std::string t = K;
-  if(P != "")
+  if(!P.empty())
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -369,7 +369,7 @@ inline int VicarFile::label<int>(const std::string& K,
     throw Exception("Label " + K + " is not a single value in file " + fname_);
   int res;
   int status;
-  if(P != "") {
+  if(!P.empty()) {
     status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
                                reinterpret_cast<char*>(&res), P.c_str());
   } else {
@@ -392,7 +392,7 @@ VicarFile::label<std::vector<int>>(const std::string& K,
                                    const std::string& P) const
 {
   std::string t = K;
-  if(P != "")
+  if(!P.empty())
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -401,7 +401,7 @@ VicarFile::label<std::vector<int>>(const std::string& K,
   std::vector<int> res(
       static_cast<std::size_t>((*label_nelement().find(t)).second));
   int status;
-  if(P != "") {
+  if(!P.empty()) {
     status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
                                reinterpret_cast<char*>(res.data()), P.c_str());
   } else {
@@ -423,7 +423,7 @@ inline float VicarFile::label<float>(const std::string& K,
                                      const std::string& P) const
 {
   std::string t = K;
-  if(P != "")
+  if(!P.empty())
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -433,7 +433,7 @@ inline float VicarFile::label<float>(const std::string& K,
     throw Exception("Label " + K + " is not a single value in file " + fname_);
   float res;
   int status;
-  if(P != "") {
+  if(!P.empty()) {
     status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
                                reinterpret_cast<char*>(&res), P.c_str());
   } else {
@@ -456,7 +456,7 @@ VicarFile::label<std::vector<float>>(const std::string& K,
                                      const std::string& P) const
 {
   std::string t = K;
-  if(P != "")
+  if(!P.empty())
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -465,7 +465,7 @@ VicarFile::label<std::vector<float>>(const std::string& K,
   std::vector<float> res(
       static_cast<std::size_t>((*label_nelement().find(t)).second));
   int status;
-  if(P != "") {
+  if(!P.empty()) {
     status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
                                reinterpret_cast<char*>(res.data()), P.c_str());
   } else {
@@ -487,7 +487,7 @@ inline double VicarFile::label<double>(const std::string& K,
                                        const std::string& P) const
 {
   std::string t = K;
-  if(P != "")
+  if(!P.empty())
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -500,7 +500,7 @@ inline double VicarFile::label<double>(const std::string& K,
   double res;
   int status;
   status = VicarFile::zlget_double(unit(), K.c_str(), &res,
-                                   (P != "" ? P.c_str() : nullptr));
+                                   (!P.empty() ? P.c_str() : nullptr));
   if(status != 1)
     throw VicarException(status,
                          "zlget failed for label " + K + " of file " + fname_);
@@ -517,7 +517,7 @@ VicarFile::label<std::vector<double>>(const std::string& K,
                                       const std::string& P) const
 {
   std::string t = K;
-  if(P != "")
+  if(!P.empty())
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -529,7 +529,7 @@ VicarFile::label<std::vector<double>>(const std::string& K,
       static_cast<std::size_t>((*label_nelement().find(t)).second));
   int status;
   status = VicarFile::zlget_double(unit(), K.c_str(), res.data(),
-                                   (P != "" ? P.c_str() : nullptr));
+                                   (!P.empty() ? P.c_str() : nullptr));
   if(status != 1)
     throw VicarException(status,
                          "zlget failed for label " + K + " of file " + fname_);
@@ -545,7 +545,7 @@ inline std::string VicarFile::label<std::string>(const std::string& K,
                                                  const std::string& P) const
 {
   std::string t = K;
-  if(P != "")
+  if(!P.empty())
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -556,7 +556,7 @@ inline std::string VicarFile::label<std::string>(const std::string& K,
   std::vector<char> buf(
       static_cast<std::size_t>((*label_maxlength_.find(t)).second + 1));
   int status;
-  if(P != "") {
+  if(!P.empty()) {
     status = VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
                                reinterpret_cast<char*>(buf.data()), P.c_str());
   } else {
@@ -575,7 +575,7 @@ VicarFile::label<std::vector<std::string>>(const std::string& K,
                                            const std::string& P) const
 {
   std::string t = K;
-  if(P != "")
+  if(!P.empty())
     t = P + " " + t;
   if(label_type().count(t) != 1)
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -586,7 +586,7 @@ VicarFile::label<std::vector<std::string>>(const std::string& K,
   std::vector<char> buf(static_cast<size_t>(nelem) *
                         static_cast<std::size_t>(ulen));
   int status;
-  if(P != "") {
+  if(!P.empty()) {
     status =
         VicarFile::zlgetw(unit(), "PROPERTY", K.c_str(),
                           reinterpret_cast<char*>(buf.data()), ulen, P.c_str());

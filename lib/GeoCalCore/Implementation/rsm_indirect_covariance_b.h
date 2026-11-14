@@ -133,7 +133,7 @@ public:
   void print(std::ostream& Os) const override;
   const std::string& covariance_version_date() const { return cvdate; }
   void covariance_version_date(const std::string& V) { cvdate = V; }
-  bool has_indirect_error_covariance() const { return subgroup_.size() != 0; }
+  bool has_indirect_error_covariance() const { return !subgroup_.empty(); }
   bool has_unmodeled_error_covariance() const { return bool(ucov_); }
   bool has_ground_coordinate_parameter() const override
   {

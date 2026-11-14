@@ -578,8 +578,8 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
         std::vector<std::pair<double, int>> potential_blunder;
         for(int i = 0; i < std_res.extent(0); ++i)
           if(fabs(std_res(i)) > Blunder_threshold)
-            potential_blunder.push_back(std::pair<double, int>(
-                fabs(std_res(i)), res_index_map[static_cast<std::size_t>(i)]));
+            potential_blunder.emplace_back(
+                fabs(std_res(i)), res_index_map[static_cast<std::size_t>(i)]);
         std::ranges::sort(potential_blunder);
 
         //-----------------------------------------------------------------------

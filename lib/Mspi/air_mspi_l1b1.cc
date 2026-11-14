@@ -119,7 +119,7 @@ int AirMspiL1b1File::row_number_to_row_index(int Row_number) const
 
 void AirMspiL1b1File::fill_in_row_number() const
 {
-  if(row_number_.size() > 0)
+  if(!row_number_.empty())
     return;
 #ifdef HAVE_MSPI_SHARED
   row_number_ = l1b1_reader()->row_numbers();

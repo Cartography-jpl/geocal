@@ -68,7 +68,7 @@ BOOST_AUTO_TEST_CASE(generate_rpc_test)
 
 BOOST_AUTO_TEST_CASE(basic_test)
 {
-  BOOST_CHECK(rpc.print_to_string() != "");
+  BOOST_CHECK(!rpc.print_to_string().empty());
   // String too long to check, so
   // just make sure call returns
   // something.
@@ -326,7 +326,7 @@ void rpc_test_points(const Rpc& R,
         double lat = 35.8399968 + (35.8819 - 35.8399968) * i / (n - 1);
         double lon = 44.8264539 + (45.0770183 - 44.8264539) * j / (n - 1);
         double height = 1017 + 300 * (k - 2);
-        gc.push_back(boost::make_shared<Geodetic>(lat, lon, height));
+        gc.emplace_back(boost::make_shared<Geodetic>(lat, lon, height));
         ic.push_back(R.image_coordinate(*gc.back()));
       }
 }

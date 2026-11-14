@@ -370,7 +370,7 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
             throw;
         }
       }
-  if(line.size() == 0)
+  if(line.empty())
     throw Exception("Did not get any points for RsmRationalPolynomial fit");
   fit_offset_and_scale(
       Min_line, Max_line, Min_sample, Max_sample, *std::ranges::min_element(x),
@@ -411,13 +411,6 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
           }
         }
   }
-  if(false) {
-    std::cerr << "# Line Sample X Y Z\n";
-    std::cerr << std::setprecision(20) << "\n";
-    for(std::size_t i = 0; i < line.size(); ++i)
-      std::cerr << line[i] << " " << sample[i] << " " << x[i] << " " << y[i]
-                << " " << z[i] << "\n";
-  }
   fit_data(line, sample, x, y, z);
 }
 
@@ -438,7 +431,7 @@ void RsmRationalPolynomial::fit_data(const blitz::Array<double, 2>& Data,
       z.push_back(Data(i, 4));
     }
   }
-  if(line.size() == 0)
+  if(line.empty())
     throw Exception("Did not get any points for RsmRationalPolynomial fit");
   fit_offset_and_scale(
       Min_line, Max_line, Min_sample, Max_sample, *std::ranges::min_element(x),

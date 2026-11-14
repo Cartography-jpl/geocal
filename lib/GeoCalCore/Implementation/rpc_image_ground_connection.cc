@@ -38,7 +38,7 @@ std::vector<std::string> RpcImageGroundConnection::parameter_name() const
     res.push_back("RPC Line Numerator Parameter " + std::to_string(i));
   for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)
     res.push_back("RPC Sample Numerator Parameter " + std::to_string(i));
-  res.push_back("RPC Height Offset");
+  res.emplace_back("RPC Height Offset");
   return res;
 }
 

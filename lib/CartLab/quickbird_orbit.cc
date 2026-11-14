@@ -90,7 +90,7 @@ QuickBirdOrbit::QuickBirdOrbit(const std::string& Ephemeris_file,
 {
   eph.reset(new QuickBirdEphemeris(Ephemeris_file));
   std::string atf = Attitude_file;
-  if(atf == "") {
+  if(atf.empty()) {
     atf = Ephemeris_file;
     size_t t = atf.find(".EPH");
     if(t != std::string::npos)

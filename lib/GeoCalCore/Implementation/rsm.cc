@@ -116,7 +116,7 @@ Rsm::generate_data(const ImageGroundConnection& Igc, double Min_height,
             throw;
         }
       }
-  if(line.size() == 0)
+  if(line.empty())
     throw Exception("Did not get any points for Rsm::generate_data");
   double min_x = *std::ranges::min_element(x);
   double max_x = *std::ranges::max_element(x);
@@ -596,10 +596,10 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   // by the constraints on the vertex relationships. So calculate the
   // min and max z values first.
   std::vector<ImageCoordinate> iclist;
-  iclist.push_back(ImageCoordinate(rp->min_line(), rp->min_sample()));
-  iclist.push_back(ImageCoordinate(rp->max_line(), rp->min_sample()));
-  iclist.push_back(ImageCoordinate(rp->max_line(), rp->max_sample()));
-  iclist.push_back(ImageCoordinate(rp->min_line(), rp->max_sample()));
+  iclist.emplace_back(rp->min_line(), rp->min_sample());
+  iclist.emplace_back(rp->max_line(), rp->min_sample());
+  iclist.emplace_back(rp->max_line(), rp->max_sample());
+  iclist.emplace_back(rp->min_line(), rp->max_sample());
   double min_z = 0;
   double max_z = 0;
   for(int hind = 0; hind < 2; ++hind)
@@ -689,10 +689,6 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
         coordinate_converter()->convert_from_coordinate(
             bottom_pt[ptind2[k]][0], bottom_pt[ptind2[k]][1],
             bottom_pt[ptind2[k]][2]);
-    if(false)
-      std::cerr << "(" << bottom_pt[ptind2[k]][0] << ", "
-                << bottom_pt[ptind2[k]][1] << ", " << bottom_pt[ptind2[k]][2]
-                << ")\n";
     rid->ground_domain_vertex()[static_cast<std::size_t>(k) + 4] =
         coordinate_converter()->convert_from_coordinate(
             top_pt[ptind2[k]][0], top_pt[ptind2[k]][1], top_pt[ptind2[k]][2]);
@@ -709,14 +705,10 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   // fall back to the bounding cube.
   //fill_in_ground_domain_vertex();
   std::vector<ImageCoordinate> iclist2;
-  iclist2.push_back(
-      ImageCoordinate(rp->min_line() + 0.5, rp->min_sample() + 0.5));
-  iclist2.push_back(
-      ImageCoordinate(rp->max_line() - 0.5, rp->min_sample() + 0.5));
-  iclist.push_back(
-      ImageCoordinate(rp->max_line() - 0.5, rp->max_sample() - 0.5));
-  iclist.push_back(
-      ImageCoordinate(rp->min_line() + 0.5, rp->max_sample() - 0.5));
+  iclist2.emplace_back(rp->min_line() + 0.5, rp->min_sample() + 0.5);
+  iclist2.emplace_back(rp->max_line() - 0.5, rp->min_sample() + 0.5);
+  iclist.emplace_back(rp->max_line() - 0.5, rp->max_sample() - 0.5);
+  iclist.emplace_back(rp->min_line() + 0.5, rp->max_sample() - 0.5);
   int nstep = 10;
   double h_step = (Max_height - Min_height) / (nstep - 1);
   for(int hi = 0; hi < nstep; ++hi) {
@@ -725,13 +717,6 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
       auto gc = Igc.ground_coordinate_approx_height(
           iclist[static_cast<std::size_t>(k)], h);
       if(!rid->in_ground_domain(*gc)) {
-        if(false)
-          std::cerr << "Point not in ground_domain."
-                    << "k: " << k << "\n"
-                    << "hi: " << hi << "\n"
-                    << "x: " << rp->min_x() << " to " << rp->max_x() << "\n"
-                    << "y: " << rp->min_y() << " to " << rp->max_y() << "\n"
-                    << "z: " << rp->min_z() << " to " << rp->max_z() << "\n";
         fill_in_ground_domain_vertex();
         return;
       }
@@ -955,7 +940,7 @@ blitz::Array<double, 2> Rsm::mapping_matrix(const ImageGroundConnection& Igc,
                                             double Min_height,
                                             double Max_height, int Nline_fit,
                                             int Nsample_fit, int Nheight_fit,
-                                            bool Ignore_igc_error_in_fit)
+                                            bool Ignore_igc_error_in_fit) const
 {
   blitz::Range ra = blitz::Range::all();
   blitz::firstIndex i1;

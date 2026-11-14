@@ -116,8 +116,8 @@ BOOST_FIXTURE_TEST_SUITE(igc_collection, IgcCollectionFixture)
 BOOST_AUTO_TEST_CASE(defaults)
 {
   std::vector<boost::shared_ptr<ImageGroundConnection>> v;
-  v.push_back(igc[0]);
-  v.push_back(igc[1]);
+  v.emplace_back(igc[0]);
+  v.emplace_back(igc[1]);
   MinimalCollection col(v);
   BOOST_CHECK_EQUAL(col.number_image(), 2);
   BOOST_CHECK_EQUAL(col.title(1), "Image 1");
@@ -204,8 +204,8 @@ BOOST_AUTO_TEST_CASE(jacobian_parameter_fd)
   boost::shared_ptr<ShiftIgc> s1 = boost::make_shared<ShiftIgc>(30.0);
   s1->pl = 4.0;
   std::vector<boost::shared_ptr<ImageGroundConnection>> v;
-  v.push_back(s0);
-  v.push_back(s1);
+  v.emplace_back(s0);
+  v.emplace_back(s1);
   IgcArray col(v);
   BOOST_CHECK_EQUAL(col.parameter_subset().rows(), 4);
   Array<double, 1> p0(col.parameter_subset().copy());
@@ -250,8 +250,8 @@ BOOST_AUTO_TEST_CASE(serialize)
     return;
   // Base class serialization is exercised through IgcArray
   std::vector<boost::shared_ptr<ImageGroundConnection>> v;
-  v.push_back(igc[0]);
-  v.push_back(igc[1]);
+  v.emplace_back(igc[0]);
+  v.emplace_back(igc[1]);
   boost::shared_ptr<IgcCollection> col = boost::make_shared<IgcArray>(v);
   std::string d = serialize_write_string(col);
   boost::shared_ptr<IgcCollection> colr =

@@ -120,13 +120,6 @@ void CameraRadialDistortion::dcs_to_focal_plane(
     dr_over_r = dr_over_r_calc_from_x_y(x, y);
   Xfp = x / (1 - dr_over_r);
   Yfp = y / (1 - dr_over_r);
-  if(false)
-    std::cerr << "dcs_to_focal_plane:\n"
-              << "  x: " << x << "\n"
-              << "  y: " << y << "\n"
-              << "  dr_over_r: " << dr_over_r << "\n"
-              << "  Xfp: " << Xfp << "\n"
-              << "  Yfp: " << Yfp << "\n";
 }
 
 void CameraRadialDistortion::dcs_to_focal_plane(
@@ -158,13 +151,6 @@ CameraRadialDistortion::focal_plane_to_dcs(int Band, double Xfp,
     dr_over_r = dr_over_r_calc(rp2);
   double x = Xfp * (1 - dr_over_r);
   double y = Yfp * (1 - dr_over_r);
-  if(false)
-    std::cerr << "focal_plane_to_dcs:\n"
-              << "  Xfp: " << Xfp << "\n"
-              << "  Yfp: " << Yfp << "\n"
-              << "  dr_over_r: " << dr_over_r << "\n"
-              << "  x: " << x << "\n"
-              << "  y: " << y << "\n";
   return QuaternionCamera::focal_plane_to_dcs(Band, x, y);
 }
 

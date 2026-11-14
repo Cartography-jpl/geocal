@@ -121,7 +121,7 @@ boost::shared_ptr<IgcArray> two_image_igc()
     boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin + 10.0 * i);
     boost::shared_ptr<RasterImage> img(new ConstantRasterImage(
         cam->number_line(0), cam->number_sample(0), 10));
-    igcv.push_back(
+    igcv.emplace_back(
         boost::make_shared<OrbitDataImageGroundConnection>(od, cam, dem, img));
   }
   return boost::make_shared<IgcArray>(igcv);
@@ -169,7 +169,7 @@ BOOST_AUTO_TEST_CASE(copy_and_assign)
   // A tie point with no ground location yet can be copied and assigned
   // (this was a null pointer dereference).
   TiePoint tp5(2);
-  TiePoint tp6(tp5);
+  TiePoint tp6(tp5); // NOLINT(performance-unnecessary-copy-initialization)
   BOOST_CHECK(!tp6.ground_location());
   BOOST_CHECK_EQUAL(tp6.number_image(), 2);
   tp4 = tp5;

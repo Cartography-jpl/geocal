@@ -2,6 +2,7 @@
 #include "geocal_serialize_support.h"
 #include "geocal_gsl_root.h"
 #include "ostream_pad.h"
+#include <algorithm>
 #include <cmath>
 #include <boost/make_shared.hpp>
 
@@ -731,12 +732,10 @@ void GlasGfmCamera::compare_camera(const Camera& Cam, double& max_line_diff,
       ScLookVector slv2 = sc_look_vector(fc, 0);
       FrameCoordinate fc1 = frame_coordinate(slv, 0);
       FrameCoordinate fc2 = Cam.frame_coordinate(slv2, Band);
-      max_line_diff =
-          std::max(std::max(max_line_diff, fabs(fc1.line - fc.line)),
-                   fabs(fc2.line - fc.line));
-      max_sample_diff =
-          std::max(std::max(max_sample_diff, fabs(fc1.sample - fc.sample)),
-                   fabs(fc2.sample - fc.sample));
+      max_line_diff = std::max(
+          {max_line_diff, fabs(fc1.line - fc.line), fabs(fc2.line - fc.line)});
+      max_sample_diff = std::max({max_sample_diff, fabs(fc1.sample - fc.sample),
+                                  fabs(fc2.sample - fc.sample)});
     }
 }
 
@@ -875,9 +874,9 @@ ArrayAd<double, 1> GlasGfmCamera::parameter_with_derivative() const
 std::vector<std::string> GlasGfmCamera::parameter_name() const
 {
   std::vector<std::string> res;
-  res.push_back("Camera Euler Epsilon");
-  res.push_back("Camera Euler Beta");
-  res.push_back("Camera Euler Delta");
-  res.push_back("Camera focal length");
+  res.emplace_back("Camera Euler Epsilon");
+  res.emplace_back("Camera Euler Beta");
+  res.emplace_back("Camera Euler Delta");
+  res.emplace_back("Camera focal length");
   return res;
 }

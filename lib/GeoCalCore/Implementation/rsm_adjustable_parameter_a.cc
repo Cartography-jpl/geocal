@@ -174,42 +174,42 @@ const std::vector<std::string>& RsmAdjustableParameterA::full_parameter_name()
   static bool filled_in = false;
   static std::vector<std::string> res;
   if(!filled_in) {
-    res.push_back("Image row constant");
-    res.push_back("Image row X");
-    res.push_back("Image row Y");
-    res.push_back("Image row Z");
-    res.push_back("Image row X*X");
-    res.push_back("Image row X*Y");
-    res.push_back("Image row X*Z");
-    res.push_back("Image row Y*Y");
-    res.push_back("Image row Y*Z");
-    res.push_back("Image row Z*Z");
-    res.push_back("Image col constant");
-    res.push_back("Image col X");
-    res.push_back("Image col Y");
-    res.push_back("Image col Z");
-    res.push_back("Image col X*X");
-    res.push_back("Image col X*Y");
-    res.push_back("Image col X*Z");
-    res.push_back("Image col Y*Y");
-    res.push_back("Image col Y*Z");
-    res.push_back("Image col Z*Z");
-    res.push_back("Ground X constant");
-    res.push_back("Ground Y constant");
-    res.push_back("Ground Z constant");
-    res.push_back("Ground rotation X");
-    res.push_back("Ground rotation Y");
-    res.push_back("Ground rotation Z");
-    res.push_back("Ground scale");
-    res.push_back("Ground X proportional to X index");
-    res.push_back("Ground X proportional to Y index");
-    res.push_back("Ground X proportional to Z index");
-    res.push_back("Ground Y proportional to X index");
-    res.push_back("Ground Y proportional to Y index");
-    res.push_back("Ground Y proportional to Z index");
-    res.push_back("Ground Z proportional to X index");
-    res.push_back("Ground Z proportional to Y index");
-    res.push_back("Ground Z proportional to Z index");
+    res.emplace_back("Image row constant");
+    res.emplace_back("Image row X");
+    res.emplace_back("Image row Y");
+    res.emplace_back("Image row Z");
+    res.emplace_back("Image row X*X");
+    res.emplace_back("Image row X*Y");
+    res.emplace_back("Image row X*Z");
+    res.emplace_back("Image row Y*Y");
+    res.emplace_back("Image row Y*Z");
+    res.emplace_back("Image row Z*Z");
+    res.emplace_back("Image col constant");
+    res.emplace_back("Image col X");
+    res.emplace_back("Image col Y");
+    res.emplace_back("Image col Z");
+    res.emplace_back("Image col X*X");
+    res.emplace_back("Image col X*Y");
+    res.emplace_back("Image col X*Z");
+    res.emplace_back("Image col Y*Y");
+    res.emplace_back("Image col Y*Z");
+    res.emplace_back("Image col Z*Z");
+    res.emplace_back("Ground X constant");
+    res.emplace_back("Ground Y constant");
+    res.emplace_back("Ground Z constant");
+    res.emplace_back("Ground rotation X");
+    res.emplace_back("Ground rotation Y");
+    res.emplace_back("Ground rotation Z");
+    res.emplace_back("Ground scale");
+    res.emplace_back("Ground X proportional to X index");
+    res.emplace_back("Ground X proportional to Y index");
+    res.emplace_back("Ground X proportional to Z index");
+    res.emplace_back("Ground Y proportional to X index");
+    res.emplace_back("Ground Y proportional to Y index");
+    res.emplace_back("Ground Y proportional to Z index");
+    res.emplace_back("Ground Z proportional to X index");
+    res.emplace_back("Ground Z proportional to Y index");
+    res.emplace_back("Ground Z proportional to Z index");
     filled_in = true;
   }
   return res;
@@ -315,7 +315,7 @@ std::vector<std::string> RsmAdjustableParameterA::parameter_name() const
   int nparm = num_parameter();
   res.reserve(static_cast<std::size_t>(nparm));
   for(int i = 0; i < nparm; ++i)
-    res.push_back("");
+    res.emplace_back("");
   for(int i = 0; i < parm_index.rows(); ++i)
     if(parm_index(i) > 0)
       res[static_cast<std::size_t>(parm_index(i) - 1)] =

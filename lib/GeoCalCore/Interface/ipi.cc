@@ -610,13 +610,13 @@ void Ipi::print(std::ostream& Os) const
   Os << "  Camera:\n";
   opad << *cam;
   opad.strict_sync();
-  if(tt.get()) {
+  if(tt) {
     Os << "  Time Table:\n";
     opad << *tt;
     opad.strict_sync();
   } else
     Os << "  Time Table: None\n";
-  if(ref.get()) {
+  if(ref) {
     Os << "  Refraction:\n";
     opad << *ref;
     opad.strict_sync();

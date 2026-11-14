@@ -25,7 +25,7 @@ public:
     had_old = (old != nullptr);
     if(old)
       old_value = old;
-    if(Value == "")
+    if(Value.empty())
       unsetenv("ELEV_ROOT");
     else
       setenv("ELEV_ROOT", Value.c_str(), 1);

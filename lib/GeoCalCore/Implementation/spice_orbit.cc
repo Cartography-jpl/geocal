@@ -20,7 +20,7 @@ void SpiceOrbit::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(body_id) &
       GEOCAL_NVP_(satellite_id) & GEOCAL_NVP_(kernel_name);
-  if(kernel_name_ != "")
+  if(!kernel_name_.empty())
     SpiceHelper::add_kernel(kernel_name_);
 }
 
@@ -68,7 +68,7 @@ SpiceOrbit::SpiceOrbit(int Satellite_id, const std::string& Kernel_name,
                        int Body_id)
   : body_id_(Body_id), satellite_id_(Satellite_id), kernel_name_(Kernel_name)
 {
-  if(kernel_name_ != "")
+  if(!kernel_name_.empty())
     SpiceHelper::add_kernel(kernel_name_);
   // What is time range here?
 }

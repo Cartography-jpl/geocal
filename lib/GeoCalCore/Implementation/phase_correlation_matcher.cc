@@ -306,7 +306,6 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
   for(int i = 0; i < 3; i++)
     for(int j = 0; j < 3; j++)
       corr[j][i] = bfftout[(jxmax + j - 1) * srchdim + ixmax + i - 1].real();
-  return;
 #else
   throw Exception("Need FFTW library to use PhaseCorrelationMatcher");
 #endif
@@ -375,7 +374,6 @@ void PhaseCorrelationMatcher::refine(double corr[3][3], double* vloff,
   }
   *vloff = *vloff + imx;
   *vsoff = *vsoff + jmx;
-  return;
 }
 
 //-----------------------------------------------------------------------
@@ -570,7 +568,6 @@ done:
       return;
     }
   *ierror = -1;
-  return;
 }
 
 //-----------------------------------------------------------------------
@@ -610,9 +607,9 @@ double PhaseCorrelationMatcher::getzvl(const std::vector<double>& a, int n,
   int ilu = ill + nw;
   int jsu = jsl + nw;
   if(ill < 0 || ilu > n)
-    return (0.);
+    return 0.;
   if(jsl < 0 || jsu > n)
-    return (0.);
+    return 0.;
 
   int ire = 0;
   double sum = 0.;
@@ -654,9 +651,9 @@ double PhaseCorrelationMatcher::getzvl(const blitz::Array<double, 2>& a,
   int ilu = ill + nw;
   int jsu = jsl + nw;
   if(ill < 0 || ilu >= a.rows())
-    return (0.);
+    return 0.;
   if(jsl < 0 || jsu >= a.cols())
-    return (0.);
+    return 0.;
 
   int ire = 0;
   double sum = 0.;

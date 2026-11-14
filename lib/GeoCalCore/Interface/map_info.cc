@@ -2,6 +2,7 @@
 #include "geocal_exception.h"
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
+#include <algorithm>
 #include <boost/make_shared.hpp>
 #include <format>
 using namespace GeoCal;
@@ -226,11 +227,11 @@ MapInfo MapInfo::intersection(const MapInfo& Mi) const
   coordinate(*Mi.ground_coordinate(Mi.number_x_pixel(), Mi.number_y_pixel()),
              x3, y3);
   coordinate(*Mi.ground_coordinate(0, Mi.number_y_pixel()), x4, y4);
-  double xmin = std::max(std::min(std::min(std::min(x1, x2), x3), x4), 0.0);
-  double xmax = std::min(std::max(std::max(std::max(x1, x2), x3), x4),
+  double xmin = std::max(std::min({x1, x2, x3, x4}), 0.0);
+  double xmax = std::min(std::max({x1, x2, x3, x4}),
                          static_cast<double>(number_x_pixel()));
-  double ymin = std::max(std::min(std::min(std::min(y1, y2), y3), y4), 0.0);
-  double ymax = std::min(std::max(std::max(std::max(y1, y2), y3), y4),
+  double ymin = std::max(std::min({y1, y2, y3, y4}), 0.0);
+  double ymax = std::min(std::max({y1, y2, y3, y4}),
                          static_cast<double>(number_y_pixel()));
   xmin = std::min(xmin, xmax);
   ymin = std::min(ymin, ymax);
@@ -255,12 +256,12 @@ MapInfo MapInfo::map_union(const MapInfo& Mi) const
   coordinate(*Mi.ground_coordinate(Mi.number_x_pixel(), Mi.number_y_pixel()),
              x3, y3);
   coordinate(*Mi.ground_coordinate(0, Mi.number_y_pixel()), x4, y4);
-  double xmin = std::min(std::min(std::min(std::min(x1, x2), x3), x4), 0.0);
-  double xmax = std::max(std::max(std::max(std::max(x1, x2), x3), x4),
-                         static_cast<double>(number_x_pixel()));
-  double ymin = std::min(std::min(std::min(std::min(y1, y2), y3), y4), 0.0);
-  double ymax = std::max(std::max(std::max(std::max(y1, y2), y3), y4),
-                         static_cast<double>(number_y_pixel()));
+  double xmin = std::min({x1, x2, x3, x4, 0.0});
+  double xmax =
+      std::max({x1, x2, x3, x4, static_cast<double>(number_x_pixel())});
+  double ymin = std::min({y1, y2, y3, y4, 0.0});
+  double ymax =
+      std::max({y1, y2, y3, y4, static_cast<double>(number_y_pixel())});
   xmin = std::min(xmin, xmax);
   ymin = std::min(ymin, ymax);
   int nx = static_cast<int>(round(xmax - xmin));

@@ -354,10 +354,10 @@ void VicarFile::open_unit()
   std::vector<std::string> prop_list;
   prop_list.reserve(static_cast<std::size_t>(nprop));
   for(int i = 0; i < nprop; ++i)
-    prop_list.push_back(std::string(
-        &buf[static_cast<size_t>(i) * static_cast<std::size_t>(ulen)]));
+    prop_list.emplace_back(
+        &buf[static_cast<size_t>(i) * static_cast<std::size_t>(ulen)]);
   prop_set_.insert(prop_list.begin(), prop_list.end());
-  std::string prop = "";
+  std::string prop;
   std::vector<std::string>::const_iterator next_prop = prop_list.begin();
   while(status == 1) {
     char key[MAX_LABEL_KEY_SIZE + 1];
@@ -442,7 +442,7 @@ void VicarFile::close()
 
 bool VicarFile::has_map_info() const
 {
-  if(map_info_.get())
+  if(map_info_)
     return true;
   if(!(has_label("GEOTIFF MODELTRANSFORMATIONTAG") ||
        has_label("GEOTIFF MODELTIEPOINTTAG")))
@@ -452,7 +452,7 @@ bool VicarFile::has_map_info() const
   // and if this fails we'll just say we don't have mapinfo
   try {
 #ifdef HAVE_GDAL
-    if(!map_info_.get())
+    if(!map_info_)
       map_info_.reset(new MapInfo(vogr.from_vicar(*this)));
 #else
     throw Exception(
@@ -504,7 +504,7 @@ bool VicarFile::has_igc_glas_gfm() const
 
 MapInfo VicarFile::map_info() const
 {
-  if(map_info_.get())
+  if(map_info_)
     return *map_info_;
   if(!has_map_info())
     throw Exception(
@@ -538,7 +538,7 @@ void VicarFile::label_delete(const std::string& F, const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
   int status;
-  if(Property == "") {
+  if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
                    const_cast<char*>(F.c_str()), NULL);
     if(status != 1 && status != CANNOT_FIND_KEY)
@@ -567,7 +567,7 @@ void VicarFile::label_set(const std::string& F, int Val,
 {
 #ifdef HAVE_VICAR_RTL
   int status;
-  if(Property == "") {
+  if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
                    const_cast<char*>(F.c_str()), NULL);
     if(status != 1 && status != CANNOT_FIND_KEY)
@@ -607,7 +607,7 @@ void VicarFile::label_set(const std::string& F, float Val,
 {
 #ifdef HAVE_VICAR_RTL
   int status;
-  if(Property == "") {
+  if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
                    const_cast<char*>(F.c_str()), NULL);
     if(status != 1 && status != CANNOT_FIND_KEY)
@@ -647,7 +647,7 @@ void VicarFile::label_set(const std::string& F, double Val,
 {
 #ifdef HAVE_VICAR_RTL
   int status;
-  if(Property == "") {
+  if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
                    const_cast<char*>(F.c_str()), NULL);
     if(status != 1 && status != CANNOT_FIND_KEY)
@@ -687,7 +687,7 @@ void VicarFile::label_set(const std::string& F, const std::string& Val,
 {
 #ifdef HAVE_VICAR_RTL
   int status;
-  if(Property == "") {
+  if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
                    const_cast<char*>(F.c_str()), NULL);
     if(status != 1 && status != CANNOT_FIND_KEY)
@@ -1246,21 +1246,21 @@ void VicarFile::note_label_set(const std::string& F,
                                const std::string& Property, int Type,
                                int Maxlength)
 {
-  std::string k = (Property == "" ? F : Property + " " + F);
+  std::string k = (Property.empty() ? F : Property + " " + F);
   label_type_[k] = Type;
   label_nelement_[k] = 1;
   if(Type == VICAR_STRING)
     label_maxlength_[k] = Maxlength;
   else
     label_maxlength_.erase(k);
-  if(Property != "")
+  if(!Property.empty())
     prop_set_.insert(Property);
 }
 
 void VicarFile::note_label_delete(const std::string& F,
                                   const std::string& Property)
 {
-  std::string k = (Property == "" ? F : Property + " " + F);
+  std::string k = (Property.empty() ? F : Property + " " + F);
   label_type_.erase(k);
   label_nelement_.erase(k);
   label_maxlength_.erase(k);

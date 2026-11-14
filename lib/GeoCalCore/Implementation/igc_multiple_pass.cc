@@ -72,7 +72,7 @@ IgcMultiplePass::subset(const std::vector<int>& Index_set) const
     for(int i : Index_set)
       if(i >= ioff && i < ioff + igccol->number_image())
         s.push_back(i - ioff);
-    if(s.size() > 0)
+    if(!s.empty())
       res->add_igc(igccol->subset(s));
     ioff += igccol->number_image();
   }

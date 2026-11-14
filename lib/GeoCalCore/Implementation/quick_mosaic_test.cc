@@ -33,8 +33,8 @@ BOOST_AUTO_TEST_CASE(basic)
     for(int j = 0; j < img2->number_sample(); ++j)
       img2->write(i, j, ++val);
   std::vector<boost::shared_ptr<RasterImage>> img_list;
-  img_list.push_back(img1);
-  img_list.push_back(img2);
+  img_list.emplace_back(img1);
+  img_list.emplace_back(img2);
   QuickMosaic mos(mi, img_list);
   for(int i = 0; i < mos.number_line(); ++i)
     for(int j = 0; j < mos.number_sample(); ++j) {
@@ -85,8 +85,8 @@ BOOST_AUTO_TEST_CASE(serialization)
     for(int j = 0; j < img2->number_sample(); ++j)
       img2->write(i, j, ++val);
   std::vector<boost::shared_ptr<RasterImage>> img_list;
-  img_list.push_back(img1);
-  img_list.push_back(img2);
+  img_list.emplace_back(img1);
+  img_list.emplace_back(img2);
   boost::shared_ptr<QuickMosaic> img =
       boost::make_shared<QuickMosaic>(mi, img_list);
   std::string d = serialize_write_string(img);
@@ -111,7 +111,7 @@ BOOST_AUTO_TEST_CASE(fill_value_and_tiles)
     for(int j = 0; j < img1->number_sample(); ++j)
       img1->write(i, j, 5 + i + j);
   std::vector<boost::shared_ptr<RasterImage>> img_list;
-  img_list.push_back(img1);
+  img_list.emplace_back(img1);
   // Smaller tiles than the image, and a nonzero fill value
   QuickMosaic mos(mi, img_list, 32, 16, -7.0);
   BOOST_CHECK_EQUAL(mos.number_tile_line(), 32);

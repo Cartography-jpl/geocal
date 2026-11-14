@@ -112,7 +112,7 @@ public:
   //-----------------------------------------------------------------------
   static bool is_python_director(const boost::shared_ptr<GenericObject>& V)
   {
-    GenericObject& t(*V.get());
+    GenericObject& t(*V);
     type_index tid(typeid(t));
     if(swig_type_map.contains(tid))
       return swig_type_map[tid]->is_python_director_check(V);
@@ -135,7 +135,7 @@ public:
   static boost::shared_ptr<GenericObject>
   swig_python_director_setup(const boost::shared_ptr<GenericObject>& V)
   {
-    GenericObject& t(*V.get());
+    GenericObject& t(*V);
     type_index tid(typeid(t));
     if(swig_type_map.contains(tid))
       return swig_type_map[tid]->do_swig_python_director_setup(V);
@@ -149,7 +149,7 @@ public:
 
   static void* map_to_python(const boost::shared_ptr<GenericObject>& V)
   {
-    GenericObject& t(*V.get());
+    GenericObject& t(*V);
     type_index tid(typeid(t));
     if(swig_type_map.contains(tid))
       return swig_type_map[tid]->to_python(V);

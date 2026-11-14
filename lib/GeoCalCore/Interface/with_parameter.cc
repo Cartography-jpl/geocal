@@ -258,14 +258,14 @@ void WithParameterShare::add_object(const boost::shared_ptr<WithParameter>& Obj)
 
 blitz::Array<double, 1> WithParameterShare::parameter() const
 {
-  if(obj_list.size() == 0)
+  if(obj_list.empty())
     throw Exception("Need to have at least one object in WithParameterShare");
   return obj_list[0]->parameter();
 }
 
 void WithParameterShare::parameter(const blitz::Array<double, 1>& Parm)
 {
-  if(obj_list.size() == 0)
+  if(obj_list.empty())
     throw Exception("Need to have at least one object in WithParameterShare");
   for(const auto& obj : obj_list)
     obj->parameter(Parm);
@@ -273,7 +273,7 @@ void WithParameterShare::parameter(const blitz::Array<double, 1>& Parm)
 
 ArrayAd<double, 1> WithParameterShare::parameter_with_derivative() const
 {
-  if(obj_list.size() == 0)
+  if(obj_list.empty())
     throw Exception("Need to have at least one object in WithParameterShare");
   return obj_list[0]->parameter_with_derivative();
 }
@@ -281,7 +281,7 @@ ArrayAd<double, 1> WithParameterShare::parameter_with_derivative() const
 void WithParameterShare::parameter_with_derivative(
     const ArrayAd<double, 1>& Parm)
 {
-  if(obj_list.size() == 0)
+  if(obj_list.empty())
     throw Exception("Need to have at least one object in WithParameterShare");
   for(const auto& obj : obj_list)
     obj->parameter_with_derivative(Parm);
@@ -289,7 +289,7 @@ void WithParameterShare::parameter_with_derivative(
 
 std::vector<std::string> WithParameterShare::parameter_name() const
 {
-  if(obj_list.size() == 0)
+  if(obj_list.empty())
     throw Exception("Need to have at least one object in WithParameterShare");
   return obj_list[0]->parameter_name();
 }

@@ -87,7 +87,7 @@ BOOST_AUTO_TEST_CASE(memory_map_projected_image)
   BOOST_CHECK_CLOSE(
       ind[1], (im.interpolate(2.3, 3.4 + 0.1) - im.interpolate(2.3, 3.4)) / 0.1,
       1e-2);
-  Geodetic ptexpect(ulc_y + (1.5) * y_pixel_res, ulc_x + 2.5 * x_pixel_res, 0);
+  Geodetic ptexpect(ulc_y + 1.5 * y_pixel_res, ulc_x + 2.5 * x_pixel_res, 0);
   ImageCoordinate ic_expect(1, 2);
   BOOST_CHECK_EQUAL(im.coordinate(ptexpect), ic_expect);
   BOOST_CHECK(distance(ptexpect, *im.ground_coordinate(ic_expect)) < 1e-4);

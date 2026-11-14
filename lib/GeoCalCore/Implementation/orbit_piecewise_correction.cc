@@ -102,11 +102,11 @@ std::vector<std::string> OrbitPiecewiseCorrection::parameter_name() const
   std::vector<std::string> res;
   res.reserve(static_cast<std::size_t>(s1));
   for(int i = 0; i < s1; ++i)
-    res.push_back("E correction");
+    res.emplace_back("E correction");
   for(int i = 0; i < s2; ++i)
-    res.push_back("N correction");
+    res.emplace_back("N correction");
   for(int i = 0; i < s3; ++i)
-    res.push_back("U correction");
+    res.emplace_back("U correction");
   return res;
 }
 

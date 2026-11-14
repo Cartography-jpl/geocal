@@ -66,7 +66,7 @@ RasterMultifileTile& RasterMultifile::swap(int Line, int Sample) const
   range_check(Sample, 0, number_sample());
   mt_scratch = get_file(Line, Sample);
   ++number_file_read_;
-  if(mt_scratch.data.get()) {
+  if(mt_scratch.data) {
     *next_swap = mt_scratch;
     ++next_swap;
     if(next_swap == tile.end())

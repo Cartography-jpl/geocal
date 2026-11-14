@@ -192,7 +192,7 @@ void ArgusOrbitData::save_to_file(const std::string& Fname,
 
 boost::shared_ptr<GdalRasterImage> ArgusOrbitData::image(int band) const
 {
-  if(gdal_data_.get())
+  if(gdal_data_)
     return boost::shared_ptr<GdalRasterImage>(
         new GdalRasterImage(gdal_data_, band));
   boost::shared_ptr<GdalRasterImage> g(new GdalRasterImage(file_name(), band));
@@ -343,7 +343,7 @@ void ArgusOrbit::print(std::ostream& Os) const
 double ArgusOrbit::focal_length(int camera_num) const
 {
   for(int i = 0; i < number_row(); ++i)
-    if(nav(i, camera_num).get() && nav(i, camera_num)->file_name() != "")
+    if(nav(i, camera_num).get() && !nav(i, camera_num)->file_name().empty())
       return nav(i, camera_num)->image()->metadata<double>("EXIF_FocalLength");
   return -1;
 }

@@ -110,7 +110,7 @@ void SpiceHelper::add_kernel(const std::string& Kernel, bool Skip_save)
   }
   std::string dir = p.parent_path().string();
   std::string full_path = std::filesystem::absolute(p).string();
-  if(dir == "")
+  if(dir.empty())
     dir = ".";
   DirChange d(dir);
   furnsh_c(full_path.c_str());
@@ -220,7 +220,7 @@ std::string SpiceHelper::max_version_find(const std::string& D,
   if(!dir)
     return "";
   int maxi = -1;
-  std::string res = "";
+  std::string res;
   while(struct dirent* dp = readdir(dir)) {
     std::cmatch mt;
     if(std::regex_match(dp->d_name, mt, F_reg)) {
@@ -437,8 +437,6 @@ void SpiceHelper::state_vector(int Body_id, const std::string& Target_name,
     Pos[static_cast<std::size_t>(i)] = state[i] * 1000.0;
     Vel[static_cast<std::size_t>(i)] = state[i + 3] * 1000.0;
   }
-  if(false)
-    std::cerr << "Lt: " << lt << "\n";
 #else
   throw SpiceNotAvailableException();
 #endif
@@ -831,9 +829,9 @@ void SpiceToolkitCoordinateInterface::sub_solar_point(int Body_id,
                                                       CartesianFixed& P)
 {
   boost::array<double, 3> ign{};
-  SpiceHelper::sub_solar_point_calc(
-      SpiceHelper::body_name(Body_id).c_str(),
-      SpiceHelper::fixed_frame_name(Body_id).c_str(), T, P.position, ign);
+  SpiceHelper::sub_solar_point_calc(SpiceHelper::body_name(Body_id),
+                                    SpiceHelper::fixed_frame_name(Body_id), T,
+                                    P.position, ign);
   // sub_solar_point_calc returns km, *not* meter. Since
   // CartesianFixed expected meter convert this.
   P.position[0] *= 1000.0;
@@ -847,9 +845,8 @@ void SpiceToolkitCoordinateInterface::sub_body_point(int Body_id, int Body2_id,
 {
   boost::array<double, 3> ign{};
   SpiceHelper::sub_body_point_calc(
-      SpiceHelper::body_name(Body_id).c_str(),
-      SpiceHelper::body_name(Body2_id).c_str(),
-      SpiceHelper::fixed_frame_name(Body_id).c_str(), T, P.position, ign);
+      SpiceHelper::body_name(Body_id), SpiceHelper::body_name(Body2_id),
+      SpiceHelper::fixed_frame_name(Body_id), T, P.position, ign);
   // sub_solar_point_calc returns km, *not* meter. Since
   // CartesianFixed expected meter convert this.
   P.position[0] *= 1000.0;
@@ -861,9 +858,9 @@ double SpiceToolkitCoordinateInterface::solar_distance(int Body_id,
                                                        const Time& T)
 {
   boost::array<double, 3> pout1{}, pout2{};
-  SpiceHelper::sub_solar_point_calc(
-      SpiceHelper::body_name(Body_id).c_str(),
-      SpiceHelper::fixed_frame_name(Body_id).c_str(), T, pout1, pout2);
+  SpiceHelper::sub_solar_point_calc(SpiceHelper::body_name(Body_id),
+                                    SpiceHelper::fixed_frame_name(Body_id), T,
+                                    pout1, pout2);
   // pout1 takes us from the center of the body to the subsolar
   // point, and then pout2 takes us to the sun. So together they are
   // the distance from the center of body to the sun. This is in km,
@@ -876,9 +873,8 @@ double SpiceToolkitCoordinateInterface::body_distance(int Body_id, int Body2_id,
 {
   boost::array<double, 3> pout1{}, pout2{};
   SpiceHelper::sub_body_point_calc(
-      SpiceHelper::body_name(Body_id).c_str(),
-      SpiceHelper::body_name(Body2_id).c_str(),
-      SpiceHelper::fixed_frame_name(Body_id).c_str(), T, pout1, pout2);
+      SpiceHelper::body_name(Body_id), SpiceHelper::body_name(Body2_id),
+      SpiceHelper::fixed_frame_name(Body_id), T, pout1, pout2);
   // pout1 takes us from the center of the body to the subsolar
   // point, and then pout2 takes us to the sun. So together they are
   // the distance from the center of body to the sun. This is in km,
@@ -1021,7 +1017,7 @@ SpiceHelper::boresight_and_footprint(const Time& T, int Body_id,
   if(!found)
     throw Exception("Spice did not find a solution");
   std::vector<boost::shared_ptr<GroundCoordinate>> res;
-  res.push_back(boost::make_shared<PlanetFixed>(
+  res.emplace_back(boost::make_shared<PlanetFixed>(
       spoint[0] * 1000.0, spoint[1] * 1000.0, spoint[2] * 1000.0, Body_id));
   for(int i = 0; i < n; ++i) {
     sincpt_c("Ellipsoid", body_name(Body_id).c_str(), T.et(),
@@ -1031,7 +1027,7 @@ SpiceHelper::boresight_and_footprint(const Time& T, int Body_id,
     SpiceHelper::spice_error_check();
     if(!found)
       throw Exception("Spice did not find a solution");
-    res.push_back(boost::make_shared<PlanetFixed>(
+    res.emplace_back(boost::make_shared<PlanetFixed>(
         spoint[0] * 1000.0, spoint[1] * 1000.0, spoint[2] * 1000.0, Body_id));
   }
   return res;

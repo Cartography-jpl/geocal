@@ -356,12 +356,12 @@ ArrayAd<double, 1> QuaternionCamera::parameter_with_derivative() const
 std::vector<std::string> QuaternionCamera::parameter_name() const
 {
   std::vector<std::string> res;
-  res.push_back("Camera Euler Epsilon");
-  res.push_back("Camera Euler Beta");
-  res.push_back("Camera Euler Delta");
-  res.push_back("Camera line pitch");
-  res.push_back("Camera sample pitch");
-  res.push_back("Camera focal length");
+  res.emplace_back("Camera Euler Epsilon");
+  res.emplace_back("Camera Euler Beta");
+  res.emplace_back("Camera Euler Delta");
+  res.emplace_back("Camera line pitch");
+  res.emplace_back("Camera sample pitch");
+  res.emplace_back("Camera focal length");
   for(int b = 0; b < number_band(); ++b) {
     res.push_back("Camera band " + std::to_string(b) + " principal point line");
     res.push_back("Camera band " + std::to_string(b) +

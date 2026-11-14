@@ -334,7 +334,7 @@ void GeoCal::add_serialize_instances_basic(SerializeInstanceTable& t)
         std::vector<boost::shared_ptr<RasterImage>> ilist;
         auto img = boost::make_shared<MemoryRasterImage>(map_info());
         img->data()(1, 1) = 5;
-        ilist.push_back(img);
+        ilist.emplace_back(img);
         return boost::make_shared<QuickMosaic>(map_info(), ilist);
       },
       check_image);

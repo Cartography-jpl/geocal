@@ -253,7 +253,7 @@ private:
       return;
     ::close(fd);
     // Keep the permissions of a file we are replacing.
-    if(struct stat old; fs::exists(st) && stat(p.c_str(), &old) == 0)
+    if(struct stat old {}; fs::exists(st) && stat(p.c_str(), &old) == 0)
       chmod(t.c_str(), old.st_mode & 07777);
     tmp = t;
     dest = p.string();
@@ -466,7 +466,7 @@ boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
     IArchive ia(is);
     std::filesystem::path p(Fname);
     std::string dir = p.parent_path().string();
-    if(dir == "")
+    if(dir.empty())
       dir = ".";
     DirChange d(dir);
     boost::shared_ptr<GenericObject> obj;

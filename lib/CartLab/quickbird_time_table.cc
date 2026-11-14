@@ -51,7 +51,7 @@ void QuickBirdTimeTable::init(const std::string& Fname)
   }
   in.exceptions(std::ifstream::eofbit | std::ifstream::failbit |
                 std::ifstream::badbit);
-  std::string buf = "";
+  std::string buf;
   while(!buf.contains("BEGIN_GROUP = IMAGE_1"))
     getline(in, buf);
   while(!buf.contains("TLCTime"))

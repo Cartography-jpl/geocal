@@ -281,7 +281,7 @@ template<>
 inline int VicarLiteFile::label<int>(const std::string& K,
                                      const std::string& Property) const
 {
-  std::string t = (Property == "" ? K : Property + " " + K);
+  std::string t = (Property.empty() ? K : Property + " " + K);
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -297,7 +297,7 @@ inline std::string
 VicarLiteFile::label<std::string>(const std::string& K,
                                   const std::string& Property) const
 {
-  std::string t = (Property == "" ? K : Property + " " + K);
+  std::string t = (Property.empty() ? K : Property + " " + K);
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
     throw Exception("Label " + K + " is not found in file " + fname_);
@@ -312,7 +312,7 @@ template<>
 inline double VicarLiteFile::label<double>(const std::string& K,
                                            const std::string& Property) const
 {
-  std::string t = (Property == "" ? K : Property + " " + K);
+  std::string t = (Property.empty() ? K : Property + " " + K);
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
     throw Exception("Label " + K + " is not found in file " + fname_);

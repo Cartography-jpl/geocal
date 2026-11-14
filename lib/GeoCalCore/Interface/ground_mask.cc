@@ -59,7 +59,7 @@ bool CombinedGroundMask::region_masked(const GroundCoordinate& Ulc,
 
 void CombinedGroundMask::print(std::ostream& Os) const
 {
-  if(mask_list.size() == 0)
+  if(mask_list.empty())
     Os << "Empty CombinedGroundMask\n";
   else {
     Os << "CombinedGroundMask: \n";

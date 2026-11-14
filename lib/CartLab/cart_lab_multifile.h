@@ -255,7 +255,7 @@ public:
   void file_add(int x1, int y1, int x2, int y2, const std::string& fname)
   {
     loc_to_file.add(x1, y1, x2, y2, fname);
-    if(first_file == "")
+    if(first_file.empty())
       first_file = fname;
   }
 private:

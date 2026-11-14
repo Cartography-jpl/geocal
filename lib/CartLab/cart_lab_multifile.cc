@@ -3,6 +3,7 @@
 #include "constant_raster_image.h"
 #include "geocal_serialize_support.h"
 #include "geocal_temp_file.h"
+#include <algorithm>
 #include <cstdlib>
 #include <cstdio>
 #include <cmath>
@@ -205,7 +206,7 @@ CartLabMultifile::CartLabMultifile(const std::string& Dir,
     number_sample_per_tile(Number_sample_per_tile),
     number_tile_each_file(Number_tile_each_file)
 {
-  if(dirbase == "" && Dir_env_variable != "") {
+  if(dirbase.empty() && !Dir_env_variable.empty()) {
     char* t = getenv(Dir_env_variable.c_str());
     if(!t)
       throw Exception("Need to either pass in the directory of the cart lab "
@@ -291,7 +292,7 @@ void CartLabMultifile::init_loc_to_file()
       smax = std::max(soff, smax);
     }
   }
-  if(flist.size() == 0) {
+  if(flist.empty()) {
     Exception e;
     e << "No data files found at " << dirbase;
     throw e;
@@ -362,7 +363,7 @@ void CartLabMultifile::init_loc_to_file_360()
       smax = std::max(soff, smax);
     }
   }
-  if(flist.size() == 0) {
+  if(flist.empty()) {
     Exception e;
     e << "No data files found at " << dirbase;
     throw e;
@@ -513,7 +514,7 @@ void CartLabMultifile::create_subset_file(
               << ") size (" << numl << ", " << nums << ")\n";
   std::vector<std::string> flist =
       loc_to_file.find_region(lstart, sstart, numl, nums);
-  if(flist.size() == 0) {
+  if(flist.empty()) {
     if(Verbose)
       std::cout << "No files cover that area, creating a file of all zeros\n";
   }
@@ -526,11 +527,9 @@ void CartLabMultifile::create_subset_file(
   Geodetic g4 =
       Geodetic(*msub->ground_coordinate(msub->number_x_pixel() - 0.5, -0.5));
   double lat_min =
-      std::min(g1.latitude(),
-               std::min(g2.latitude(), std::min(g3.latitude(), g4.latitude())));
+      std::min({g1.latitude(), g2.latitude(), g3.latitude(), g4.latitude()});
   double lat_max =
-      std::max(g1.latitude(),
-               std::max(g2.latitude(), std::max(g3.latitude(), g4.latitude())));
+      std::max({g1.latitude(), g2.latitude(), g3.latitude(), g4.latitude()});
   double lon1 = g1.longitude();
   double lon2 = g2.longitude();
   double lon3 = g3.longitude();
@@ -545,8 +544,8 @@ void CartLabMultifile::create_subset_file(
     if(lon4 < 0)
       lon4 += 360;
   }
-  double lon_min = std::min(lon1, std::min(lon2, std::min(lon3, lon4)));
-  double lon_max = std::max(lon1, std::max(lon2, std::max(lon3, lon4)));
+  double lon_min = std::min({lon1, lon2, lon3, lon4});
+  double lon_max = std::max({lon1, lon2, lon3, lon4});
   double tres_lon =
       fabs((msub->ulc_x() - msub->lrc_x()) / msub->number_x_pixel());
   double tres_lat =
@@ -591,7 +590,7 @@ void CartLabMultifile::create_subset_file(
   }
   gdal_build_vrt(f.temp_fname(), src, {});
   gdal_build_vrt(f2.temp_fname(), {f.temp_fname()}, subset_arg);
-  if(Translate_arg != "") {
+  if(!Translate_arg.empty()) {
     std::string t2 = std::string(f2.temp_fname()) + "_2";
     if(Verbose)
       std::cout << "GDAL translate: " << Translate_arg << " " << f2.temp_fname()

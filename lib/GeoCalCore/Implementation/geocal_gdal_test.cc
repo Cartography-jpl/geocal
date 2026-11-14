@@ -21,7 +21,7 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
   // anywhere. But we'll leave this commented out to make it clear
   // that this behavior has been changed.
   // BOOST_CHECK(gdal_has_map_info(fname2));
-  Gdal<GByte> g(fname.c_str());
+  Gdal<GByte> g(fname);
   BOOST_CHECK(g.size()[0] == 200);
   BOOST_CHECK(g.size()[1] == 100);
   BOOST_CHECK(g.tile_size()[0] == 64);
@@ -328,7 +328,7 @@ BOOST_AUTO_TEST_CASE(lunar_test)
     OgrWrapper::add_spatial_reference("moon", 301, wkt);
   }
   BOOST_CHECK(gdal_has_map_info(fname));
-  Gdal<GInt16> f(fname.c_str());
+  Gdal<GInt16> f(fname);
   std::cerr << f.map_info() << "\n";
 }
 

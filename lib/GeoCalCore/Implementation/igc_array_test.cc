@@ -35,9 +35,9 @@ public:
     igc3->rpc().fit_sample_numerator[0] = true;
     igc3->rpc().fit_sample_numerator[1] = true;
     std::vector<boost::shared_ptr<ImageGroundConnection>> igcv;
-    igcv.push_back(igc1);
-    igcv.push_back(igc2);
-    igcv.push_back(igc3);
+    igcv.emplace_back(igc1);
+    igcv.emplace_back(igc2);
+    igcv.emplace_back(igc3);
     igccol.reset(new IgcArray(igcv));
   }
   boost::shared_ptr<IgcArray> igccol;

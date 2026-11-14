@@ -28,7 +28,7 @@ private:
 class ObserverTest : public Observer<ObservableTest> {
 public:
   ObserverTest() = default;
-  int myv() { return myv_; }
+  int myv() const { return myv_; }
   void notify_update(const ObservableTest& T) override { myv_ = T.v(); }
 private:
   int myv_{-1};

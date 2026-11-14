@@ -81,9 +81,9 @@ boost::shared_ptr<OrbitQuaternionList> aircraft_orbit()
   Geodetic p1(10, 20, 200);
   Geodetic p2(12, 22, 400);
   std::vector<boost::shared_ptr<QuaternionOrbitData>> v;
-  v.push_back(
+  v.emplace_back(
       boost::make_shared<AircraftOrbitData>(t1, p1, t2, p2, 10, 20, 30));
-  v.push_back(
+  v.emplace_back(
       boost::make_shared<AircraftOrbitData>(t2, p2, t1, p1, 20, 30, 20));
   return boost::make_shared<OrbitQuaternionList>(v);
 }

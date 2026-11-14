@@ -18,7 +18,7 @@ RasterImageMultiBandVariable make_bands(int nline, int nsamp, int nband)
     for(int i = 0; i < nline; ++i)
       for(int j = 0; j < nsamp; ++j)
         m->data()(i, j) = 1000 * k + i * nsamp + j;
-    b.push_back(m);
+    b.emplace_back(m);
   }
   return RasterImageMultiBandVariable(b);
 }
@@ -70,7 +70,7 @@ BOOST_AUTO_TEST_CASE(save_with_map_and_rpc)
     for(int j = 0; j < 12; ++j)
       b0->write(i, j, i * 12 + j);
   b0->flush(); // block reads for the copy only see flushed data
-  bands.push_back(b0);
+  bands.emplace_back(b0);
   RasterImageMultiBandVariable others = make_bands(9, 12, 4);
   for(int k = 1; k < 4; ++k)
     bands.push_back(others.raster_image_ptr(k));

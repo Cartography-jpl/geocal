@@ -18,9 +18,11 @@ BOOST_AUTO_TEST_CASE(basic)
     return;
   }
   std::vector<std::string> klist;
-  klist.push_back("/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds");
-  klist.push_back("/data/smyth/DawnGpuWork/SPC170222/dawn_ceres_SPC170222.tpc");
-  klist.push_back("/data/smyth/DawnGpuWork/SPC170222/traj_ceres18c.bsp");
+  klist.emplace_back(
+      "/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds");
+  klist.emplace_back(
+      "/data/smyth/DawnGpuWork/SPC170222/dawn_ceres_SPC170222.tpc");
+  klist.emplace_back("/data/smyth/DawnGpuWork/SPC170222/traj_ceres18c.bsp");
   SpiceDem dem(2000001, Time::parse_time("2016-01-01T00:00:00Z"), klist);
   Planetocentric gp(39.3143, -4.11205, 0, dem.naif_code());
   BOOST_CHECK_CLOSE(dem.height_reference_surface(gp), -9513.05, 1e-2);
@@ -42,9 +44,11 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   }
   std::vector<std::string> klist;
-  klist.push_back("/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds");
-  klist.push_back("/data/smyth/DawnGpuWork/SPC170222/dawn_ceres_SPC170222.tpc");
-  klist.push_back("/data/smyth/DawnGpuWork/SPC170222/traj_ceres18c.bsp");
+  klist.emplace_back(
+      "/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds");
+  klist.emplace_back(
+      "/data/smyth/DawnGpuWork/SPC170222/dawn_ceres_SPC170222.tpc");
+  klist.emplace_back("/data/smyth/DawnGpuWork/SPC170222/traj_ceres18c.bsp");
   boost::shared_ptr<SpiceDem> dem(
       new SpiceDem(2000001, Time::parse_time("2016-01-01T00:00:00Z"), klist));
   std::string d = serialize_write_string(dem);

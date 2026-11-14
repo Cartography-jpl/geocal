@@ -17,7 +17,7 @@ using namespace blitz;
 
 namespace boost::serialization {
 template<>
-void save(polymorphic_oarchive& ar,
+void save(boost::archive::polymorphic_oarchive& ar,
           const blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2>& A,
           const unsigned /* version */)
 {
@@ -33,7 +33,7 @@ void save(polymorphic_oarchive& ar,
 }
 
 template<>
-void load(polymorphic_iarchive& ar,
+void load(boost::archive::polymorphic_iarchive& ar,
           blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2>& A,
           const unsigned /* version */)
 {

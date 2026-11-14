@@ -56,13 +56,13 @@ void boost::serialization::load_construct_data(
                            number_tile_line, number_tile_sample);
 }
 
-template void
-boost::serialization::save_construct_data(polymorphic_oarchive& ar,
-                                          const GdalRasterImage* d,
-                                          const unsigned int version);
+template void boost::serialization::save_construct_data(
+    boost::archive::polymorphic_oarchive& ar, const GdalRasterImage* d,
+    const unsigned int version);
 
 template void boost::serialization::load_construct_data(
-    polymorphic_iarchive& ar, GdalRasterImage* d, const unsigned int version);
+    boost::archive::polymorphic_iarchive& ar, GdalRasterImage* d,
+    const unsigned int version);
 
 #endif
 

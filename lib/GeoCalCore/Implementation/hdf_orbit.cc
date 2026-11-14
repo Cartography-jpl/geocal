@@ -37,44 +37,45 @@ void HdfOrbit<PositionType, TimeCreatorType>::load(Archive& ar,
 GEOCAL_EXPORT_IMPLEMENT(HdfOrbit_EciTod_TimeAcs);
 
 template void
-HdfOrbit<EciTod, TimeAcsCreator>::save(polymorphic_oarchive& ar,
+HdfOrbit<EciTod, TimeAcsCreator>::save(boost::archive::polymorphic_oarchive& ar,
                                        const unsigned version) const;
 
-template void HdfOrbit<EciTod, TimeAcsCreator>::load(polymorphic_iarchive& ar,
-                                                     const unsigned version);
+template void
+HdfOrbit<EciTod, TimeAcsCreator>::load(boost::archive::polymorphic_iarchive& ar,
+                                       const unsigned version);
 
 GEOCAL_EXPORT_IMPLEMENT(HdfOrbit_Eci_TimePgs);
 
-template void HdfOrbit<Eci, TimePgsCreator>::save(polymorphic_oarchive& ar,
-                                                  const unsigned version) const;
+template void
+HdfOrbit<Eci, TimePgsCreator>::save(boost::archive::polymorphic_oarchive& ar,
+                                    const unsigned version) const;
 
-template void HdfOrbit<Eci, TimePgsCreator>::load(polymorphic_iarchive& ar,
-                                                  const unsigned version);
+template void
+HdfOrbit<Eci, TimePgsCreator>::load(boost::archive::polymorphic_iarchive& ar,
+                                    const unsigned version);
 
 GEOCAL_EXPORT_IMPLEMENT(HdfOrbit_Eci_TimeJ2000);
 
 template void
-HdfOrbit<Eci, TimeJ2000Creator>::save(polymorphic_oarchive& ar,
+HdfOrbit<Eci, TimeJ2000Creator>::save(boost::archive::polymorphic_oarchive& ar,
                                       const unsigned version) const;
 
-template void HdfOrbit<Eci, TimeJ2000Creator>::load(polymorphic_iarchive& ar,
-                                                    const unsigned version);
+template void
+HdfOrbit<Eci, TimeJ2000Creator>::load(boost::archive::polymorphic_iarchive& ar,
+                                      const unsigned version);
 
 GEOCAL_EXPORT_IMPLEMENT(HdfOrbit_EciTod_TimeJ2000);
 
-template void
-HdfOrbit<EciTod, TimeJ2000Creator>::save(polymorphic_oarchive& ar,
-                                         const unsigned version) const;
+template void HdfOrbit<EciTod, TimeJ2000Creator>::save(
+    boost::archive::polymorphic_oarchive& ar, const unsigned version) const;
 
-template void HdfOrbit<EciTod, TimeJ2000Creator>::load(polymorphic_iarchive& ar,
-                                                       const unsigned version);
+template void HdfOrbit<EciTod, TimeJ2000Creator>::load(
+    boost::archive::polymorphic_iarchive& ar, const unsigned version);
 GEOCAL_EXPORT_IMPLEMENT(HdfOrbit_EciTodBurl_TimeAcs);
 
-template void
-HdfOrbit<EciTodBurl, TimeAcsCreator>::save(polymorphic_oarchive& ar,
-                                           const unsigned version) const;
+template void HdfOrbit<EciTodBurl, TimeAcsCreator>::save(
+    boost::archive::polymorphic_oarchive& ar, const unsigned version) const;
 
-template void
-HdfOrbit<EciTodBurl, TimeAcsCreator>::load(polymorphic_iarchive& ar,
-                                           const unsigned version);
+template void HdfOrbit<EciTodBurl, TimeAcsCreator>::load(
+    boost::archive::polymorphic_iarchive& ar, const unsigned version);
 #endif

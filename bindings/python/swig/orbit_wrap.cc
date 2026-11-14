@@ -7146,9 +7146,9 @@ BOOST_CLASS_EXPORT_IMPLEMENT(SwigDirector_Orbit);
 template void boost::serialization::serialize(boost::archive::polymorphic_oarchive& ar, SwigDirector_Orbit& D, const unsigned int version);
 template void boost::serialization::serialize(boost::archive::polymorphic_iarchive& ar, SwigDirector_Orbit& D, const unsigned int version);
 template void boost::serialization::load_construct_data
-  (polymorphic_iarchive & ar, SwigDirector_Orbit* d, const unsigned int version);
+  (boost::archive::polymorphic_iarchive & ar, SwigDirector_Orbit* d, const unsigned int version);
 template void boost::serialization::save_construct_data
-  (polymorphic_oarchive & ar, const SwigDirector_Orbit* d, const unsigned int version);
+  (boost::archive::polymorphic_oarchive & ar, const SwigDirector_Orbit* d, const unsigned int version);
 
 
 

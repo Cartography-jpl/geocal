@@ -257,7 +257,7 @@ protected:
   /// Underlying dataset.
   //-----------------------------------------------------------------------
 
-  mutable boost::shared_ptr<GDALDataset> data_set_;
+  boost::shared_ptr<GDALDataset> data_set_;
 
   //-----------------------------------------------------------------------
   /// Underlying raster band. Note that although we have a pointer, the

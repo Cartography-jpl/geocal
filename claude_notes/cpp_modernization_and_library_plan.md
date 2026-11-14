@@ -22,7 +22,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 2 (§5), item 6 and the end of phase checks.
+**Next:** Phase 2 (§5), the end of phase checks.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -48,7 +48,7 @@ Checked against the tree at `2231b267`.
 with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 213/213), and backport batch 1
 (105 commits on `maintain_1.28`, built and tested with gcc 15.2 and gcc 11.2, not pushed).
 
-**Next: Phase 2** (§5): baseline and items 1–5 done (2026-11-13); item 6, then the end of phase checks.
+**Next: Phase 2** (§5): items 1–6 done (2026-11-13); the end of phase checks are next.
 
 **Open from the finished phases, each with its owner:**
 
@@ -57,7 +57,6 @@ with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 
 | The triage's Phase 6 rows (#59, 60, 65–67, 69–77): SWIG wrapper bugs and API gaps, kept as expected failures and xfails | Phase 6 |
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
-| Tooling and small leftovers: `check_all.sh` baselines for checks that are clean now, two `mutable` members that needn't be, `DOT_MULTI_TARGETS` in `config/doxygen.cfg` | Phase 2 item 6 |
 | `make_shared` (about 840 sites) | Phase 5 |
 | The ECOSTRESS archives embedded in HDF5 files, for the golden tests. The only item that needs something from outside the repository, so start collecting during Phase 2 | Before Phase 4 (§10 open item 1) |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
@@ -1209,7 +1208,7 @@ Phase 2; step 4 has no deadline, and this is its natural place.
 library this phase replaces (`location_to_file`, the `geocal_time` parsing and formatting, the file name
 handling that uses `boost::filesystem`); check that each swap's failure paths are among them before changing
 the code.
-**Status (2026-11-13):** in progress. Baseline recorded; items 1–5 done (log).
+**Status (2026-11-13):** in progress. Baseline recorded; items 1–6 done (log); the end of phase checks are next.
 1. **libsdbx → Boost.Geometry R-tree** (§3.6). *Done 2026-11-13* (the R-tree is in
    `location_to_file.cc`, not the header: Blitz's `CT` macro breaks Boost.Geometry's headers). This also removes the only warnings left in the gcc and
    clang builds that come from code in the repository (`-Wdeprecated-enum-enum-conversion`, 18 in one
@@ -1247,7 +1246,7 @@ the code.
    (1,317 warnings) on the same grounds; and the method exists (gcc's SARIF
    ranges and a script, with the pitfalls listed in the log entry of
    2026-11-12). About 180 sites is a seventh of that job.
-6. **Leftovers of Phases 0 and 1 that had no owner** (added 2026-11-13):
+6. *Done 2026-11-13* (log). **Leftovers of Phases 0 and 1 that had no owner** (added 2026-11-13):
    * `check_all.sh` stops using its baseline for each warning flag and lint
      check that is clean now, so a new finding fails outright (Phase 0 step 4);
    * `GdalBase::data_set_` and `MemoryMapArray::data_`: drop `mutable` if the

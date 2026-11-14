@@ -11,15 +11,16 @@
 # gcc build, so put a gcc build first). Prints a summary table and exits
 # non-zero if anything failed. Logs are in each DIR, check_all_<step>.log.
 #
-# Warnings and lint findings aren't zero tolerance yet: geocal has about
-# 2,000 clang-tidy findings and some third party header warnings, which
-# Phase 1 of claude_notes/cpp_modernization_and_library_plan.md
-# removes. So each is compared with a baseline in script/check_all_baseline/
-# (<DIR basename>_warnings.txt, lint.txt; see script/compare_findings.py),
-# and only new ones fail. --update-baseline writes the baselines from this
-# run instead. The warning check only sees what is compiled in this run:
-# use --clean ("make clean" first) for a full check, and always when
-# updating the baseline.
+# Lint and warnings in geocal's own code (lib/, swig_rules/lib/) are zero
+# tolerance (geocal is clean for every warning flag and lint check since
+# Phase 2 of claude_notes/cpp_modernization_and_library_plan.md). Warnings
+# in code geocal doesn't write, the generated SWIG wrappers (clang finds a
+# few in SWIG's director code), are compared with a baseline in
+# script/check_all_baseline/<DIR basename>_warnings.txt (see
+# script/compare_findings.py), and only new ones fail. --update-baseline
+# writes the baselines from this run instead. The warning check only sees
+# what is compiled in this run: use --clean ("make clean" first) for a full
+# check, and always when updating the baseline.
 #
 # DIR@MANIFEST runs make in DIR through "pixi run --manifest-path MANIFEST"
 # (for build directories that each have their own pixi environment, e.g.
@@ -157,15 +158,15 @@ else
   add_summary "$name" engine-names "FAILED (see $log)"
   status=1
 fi
-# make lint fails on any finding; what counts here is the comparison with
-# the baseline. A lint run that finds nothing to check is a failure.
+# make lint fails on any finding. A lint run that finds nothing to check is
+# a failure too.
 log=$dir/check_all_lint.log
-run_make "$dir" "$manifest" "$log" -k lint
-if grep -q "no source files found" "$log"; then
+if run_make "$dir" "$manifest" "$log" -k lint &&
+   ! grep -q "no source files found" "$log"; then
+  add_summary "$name" lint "ok"
+else
   add_summary "$name" lint "FAILED (see $log)"
   status=1
-else
-  check_findings "$name" lint "$basedir/lint.txt" "$log"
 fi
 
 echo

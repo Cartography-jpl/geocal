@@ -16,9 +16,13 @@ the logs more often than in BASELINE (a file written by "extract"). It
 exits 1 if there are any, 0 otherwise, and also says how many baseline
 findings are gone (so the baseline can be updated).
 
-Used by script/check_all.sh. Until Phase 1 of
-claude_notes/cpp_modernization_and_library_plan.md has made geocal free
-of warnings and lint findings, check_all.sh fails only on new ones.
+A warning in geocal's own code (lib/ and swig_rules/lib/, the code built
+with -Werror clean flags since Phase 2 of
+claude_notes/cpp_modernization_and_library_plan.md) always counts as new,
+baseline or not. The baseline is only for code geocal doesn't write: the
+generated SWIG wrappers (bindings/) and headers outside the tree.
+
+Used by script/check_all.sh for compiler warnings.
 """
 
 from __future__ import annotations
@@ -32,6 +36,8 @@ FINDING = re.compile(r"^(?P<file>[^\s:][^:]*):\d+:\d+: warning: (?P<msg>.*)$")
 ESC = re.compile(r"\x1b\[[0-9;]*m")
 ENV = re.compile(r"^.*/(?:\.pixi/envs/[^/]+|envs/[^/]+)/")
 SRCDIR = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
+# GeoCal's own code: any warning here fails, whatever the baseline says.
+OWN_CODE = ("lib/", "swig_rules/lib/")
 
 
 def normalize(fname: str) -> str:
@@ -88,7 +94,11 @@ def main(argv: list[str]) -> int:
         return 0
     base = read_baseline(argv[2])
     cur = extract(argv[3:])
-    new = {k: n - base[k] for k, n in cur.items() if n > base[k]}
+    new = {
+        k: (n if k.startswith(OWN_CODE) else n - base[k])
+        for k, n in cur.items()
+        if k.startswith(OWN_CODE) or n > base[k]
+    }
     gone = sum(n - cur[k] for k, n in base.items() if n > cur[k])
     for key in sorted(new):
         print(f"new ({new[key]}): {key}")

@@ -1621,3 +1621,19 @@ One commit per library, each with `make check` 213/213, python 2178 passed (as t
   constant that gcc doesn't warn about) and a float loop counter in the new test.
 * Results: a clean rebuild (`make clean` first; the flags don't trigger recompiles) has no warnings;
   213/213; python 2178 passed; `make lint` and `make format-check` clean.
+
+### 2026-11-13: Phase 2 item 6, leftovers of Phases 0 and 1
+
+* `check_all.sh`: lint is zero tolerance (`make lint` must pass), and so is any compiler warning in geocal's own
+  code (`lib/`, `swig_rules/lib/`): `compare_findings.py compare` reports those as new whatever the baseline
+  says. The warning baseline remains only for code geocal doesn't write, the generated SWIG wrappers (clang
+  reports a few in SWIG's director code). Checked with a fake log. The lint baseline (`lint.txt`) is no longer
+  used.
+* `GdalBase::data_set_` is no longer `mutable` (it builds; nothing const changes it). `MemoryMapArray::data_`
+  lost its `mutable` in item 2's rewrite.
+* `DOT_MULTI_TARGETS` removed from `config/doxygen.cfg` (obsolete in doxygen 1.18).
+* The optional one, done: the four files that named `polymorphic_[io]archive` unqualified, and
+  `swig_rules/include/director_serialization.i` (the generated wrappers used the names too; the skeleton no
+  longer has SWIG rules to copy from), now say `boost::archive::`, and `geocal_serialize_support.h`'s global
+  `using` declarations are gone (release note). `geocal_quaternion.cc` keeps its own file-level `using`s.
+* Results: 213/213, python 2178 passed.

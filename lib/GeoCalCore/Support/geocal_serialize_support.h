@@ -50,9 +50,6 @@
   boost::serialization::void_cast_register<GeoCal::NAME, GeoCal::BASE>();
 #define GEOCAL_GENERIC_BASE(NAME) GEOCAL_BASE(NAME, GenericObject);
 
-using boost::archive::polymorphic_iarchive;
-using boost::archive::polymorphic_oarchive;
-
 #endif
 
 #include "blitz_array_serialize_support.h"

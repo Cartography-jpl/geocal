@@ -892,3 +892,8 @@ replaced it long ago.
 - GeoCal is now compiled with `-Wconversion` (the build has every warning
   flag cxx-python-skeleton has). No behavior change apart from the
   `GlasGfmCamera` fix.
+- C++: `geocal_serialize_support.h` no longer puts
+  `using boost::archive::polymorphic_iarchive;` and
+  `using boost::archive::polymorphic_oarchive;` in the global namespace.
+  Code that named those types unqualified needs `boost::archive::` (or its
+  own `using`).

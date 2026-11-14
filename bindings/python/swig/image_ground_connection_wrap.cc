@@ -7083,9 +7083,9 @@ BOOST_CLASS_EXPORT_IMPLEMENT(SwigDirector_ImageGroundConnection);
 template void boost::serialization::serialize(boost::archive::polymorphic_oarchive& ar, SwigDirector_ImageGroundConnection& D, const unsigned int version);
 template void boost::serialization::serialize(boost::archive::polymorphic_iarchive& ar, SwigDirector_ImageGroundConnection& D, const unsigned int version);
 template void boost::serialization::load_construct_data
-  (polymorphic_iarchive & ar, SwigDirector_ImageGroundConnection* d, const unsigned int version);
+  (boost::archive::polymorphic_iarchive & ar, SwigDirector_ImageGroundConnection* d, const unsigned int version);
 template void boost::serialization::save_construct_data
-  (polymorphic_oarchive & ar, const SwigDirector_ImageGroundConnection* d, const unsigned int version);
+  (boost::archive::polymorphic_oarchive & ar, const SwigDirector_ImageGroundConnection* d, const unsigned int version);
 
 
 

@@ -96,8 +96,8 @@ BOOST_CLASS_EXPORT_IMPLEMENT(SwigDirector_ ## TYPE);
 template void boost::serialization::serialize(boost::archive::polymorphic_oarchive& ar, SwigDirector_ ## TYPE& D, const unsigned int version);
 template void boost::serialization::serialize(boost::archive::polymorphic_iarchive& ar, SwigDirector_ ## TYPE& D, const unsigned int version);
 template void boost::serialization::load_construct_data
-  (polymorphic_iarchive & ar, SwigDirector_ ## TYPE* d, const unsigned int version);
+  (boost::archive::polymorphic_iarchive & ar, SwigDirector_ ## TYPE* d, const unsigned int version);
 template void boost::serialization::save_construct_data
-  (polymorphic_oarchive & ar, const SwigDirector_ ## TYPE* d, const unsigned int version);
+  (boost::archive::polymorphic_oarchive & ar, const SwigDirector_ ## TYPE* d, const unsigned int version);
 %}
 %enddef

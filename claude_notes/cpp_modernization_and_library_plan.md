@@ -51,7 +51,8 @@ and the JPL data, the first manual sanitizer and clang 22 builds, backport batch
 phase checks passed on frenchpeas 2026-11-14, sanitizer and clang builds included).
 
 **Next: review pass 1** (§5 "Review passes": it comes after Phase 2, while SWIG is still in use and before the
-API break), its fix plan, and backport batch 2. **Then Phase 3** (GSL removal, §3.4).
+API break). The review is written (`code_review_pass1_2026-11-14.md`: three confirmed bugs, twelve smaller
+defects, a fix plan with five decisions for the maintainer). Then its fixes and backport batch 2. **Then Phase 3** (GSL removal, §3.4).
 
 **Open from the finished phases, each with its owner:**
 
@@ -1758,7 +1759,9 @@ then a fix plan, before moving on. The skeleton needed three after its phases
 1. **After Phase 2** (the C++ library modernized, SWIG still in use):
    `lib/` and `swig_rules/lib/`, for bugs and old idioms, as the skeleton's
    first pass did. Before the API break, so its fixes are cheap.
-   ***This is the next step (2026-11-14); not started.*** Phase 2's new code
+   ***The review is written (2026-11-14): `code_review_pass1_2026-11-14.md`,
+   with a proposed fix plan (its §7) waiting for the maintainer's decisions;
+   nothing is fixed yet.*** Phase 2's new code
    is part of it (the R-tree `Impl`, `string_to<T>`, the `std::format`
    strings of the TRE and DES writers, `Tile` and `MemoryMapArray` on Blitz,
    the chrono code in `geocal_time.cc`), and so is

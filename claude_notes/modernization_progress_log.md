@@ -1717,3 +1717,21 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * §11 got the rows for framework and the skeleton from Phase 2 and from the ECOSTRESS archive work.
 * `ci_local.sh` builds a clone with no ECOSTRESS source next to it, so its configurations skip the ECOSTRESS
   classes unless `CI_CONFIGURE_FLAGS` has `--with-ecostress-source=DIR`. Noted in Phase 0 step 5, not changed.
+
+### 2026-11-14: review pass 1, the review
+
+`code_review_pass1_2026-11-14.md` has the findings, what was and wasn't covered, and a proposed fix plan.
+
+* Method: a wide clang-tidy run with the static analyzer over all 436 files (863 findings, no memory or logic
+  error in geocal's code); pattern searches with every hit read; `swig_rules/lib` and Phase 2's new code read
+  in full; 65 probes from python with degenerate input, each in its own process; archive reads of bad files;
+  file round trips under a `de_DE` locale built with `localedef` into a scratch directory (`LOCPATH`); every
+  installed header compiled alone.
+* Confirmed: numbers in VICAR labels and GDAL metadata follow the process locale, so RPCs and map projections
+  are silently wrong under a decimal comma; copying a `TiePoint` with no ground location is a segmentation
+  fault; `RasterImage::read` with a negative size is a segmentation fault; archive read errors don't name the
+  file; `MapInfo::scale(0, 0)`.
+* Most of `Implementation/`, `CartLab/` and `Mspi/` was covered by tools and searches, not read.
+* Nothing fixed yet: the fix plan has decisions for the maintainer.
+* Also written: `ecostress_modernization_assessment.md` (ECOSTRESS's C++ library is 6,191 lines and fits in
+  this plan; its bindings, python and PGEs are a separate exercise after Phase 6).

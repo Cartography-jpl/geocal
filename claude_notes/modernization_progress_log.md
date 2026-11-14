@@ -1731,6 +1731,56 @@ Details and reasoning in `ecostress_golden_archives_plan.md`.
 * Open: Phase 5 breaks the ECOSTRESS sources (needs an ECOSTRESS branch); the python path in Phase 6; a run
   on rifle; `geocal.pc` lacks `-pthread` (Blitz needs it; found building against the installed 2.0).
 
+### 2026-11-14: rifle, `ecostress_archive_check`
+
+* ecostress-level1 at `27fabc7` (`/ldata/smyth/ecostress-level1`, linked at `/ssdata/smyth/ecostress-level1`).
+  `make -j 20 all` in `build-pixi` (8.5 min) shows `ECOSTRESS archive test source: yes`; all eight ECOSTRESS
+  sources compile with `ecostress_archive_shim.h` unchanged.
+* `make ecostress-archive-check`: `8 ok, 0 failed, 0 skipped`, so the `igccol` rewrite hash is the same on
+  rifle as on frenchpeas. `make -j 20 check`: 214/214, `ecostress_archive_check` PASS (not SKIP).
+* Needs `LD_LIBRARY_PATH` unset on rifle (see the rifle memory note).
+* The production `l1_osp_dir/camera.xml` (from `/home/smyth/Local/ecostress-test-data/latest`, 2025-06) is in the
+  corpus as `l1_osp_camera.xml` (no paths in it, expect `same`): 9 ok.
+* MSP build (`--with-msp`): compiles, the C++ suites pass in the 214/214, and after `make install` the Python
+  tests pass (`pytest -n 10 tests`: 2258 passed, 275 skipped, 17 xfailed, 0 failed).
+* Boost >= 1.88 path of `boost_pcall.h`: not exercised. rifle has Boost 1.84 (pixi env) and 1.75
+  (`/opt/afids_support`), so it needs a newer Boost than either machine has.
+
+### 2026-11-14: rifle, Boost 1.92 (`build-newest`)
+
+* `/ldata/smyth/geocal-build/build-newest`, from `env/newest` with local edits to its `pixi.toml` (not
+  committed): `libboost-devel = "1.92.*"` and `python = "3.14.*"`, since only the afids channel's py314 builds
+  allow Boost 1.92 (the py313 ones pin 1.84). `afids-development-tools` 1.07 py314 depends on the nonexistent
+  `types-seaborn-stubs` (conda-forge has `types-seaborn`), so its dependency list is in the manifest instead.
+  Solved to Boost 1.92.0, gcc 16.2, python 3.14.7, GDAL 3.13.3, numpy 2.4, swig 4.4.1. Configured
+  `--without-documentation`; run through `run_clean.sh` there (clean environment, `LD_LIBRARY_PATH` unset).
+* **Boost >= 1.88 path of `boost_pcall.h`: done.** configure finds `-lboost_process`, `libgeocal.so` needs
+  `libboost_process.so.1.92.0`, and `rsm_nitf_test` runs the installed `boost_nitf_rsm` (4 s, so it really
+  runs). Build: 4 warnings, all one gcc 16 `-Warray-bounds` in Boost's `shared_ptr_helper` reached from
+  `our_shared_ptr::reset` (`ground_mask.cc`), presumably a false positive.
+* `make -j 20 check`: 212/214 at first; `cart_lab_multifile` and `landsat7_global` failed in `gdalbuildvrt`
+  ("ungeoreferenced image"). Cause in vicar-gdalplugin, not geocal: GDAL 3.12 made
+  `GetGeoTransform(GDALGeoTransform&) const`/`SetGeoTransform(const GDALGeoTransform&)` the virtuals, so the
+  plugin's `double*` versions no longer override and VICAR files lose their geotransform. Fixed in
+  `/home/smyth/Local/vicar-gdalplugin` (both signatures under a GDAL version check, marked `override`; builds
+  against GDAL 3.11 too). The plugin's link also needs `liblzma.so` from `gdal-config --dep-libs` (recipe gets
+  `xz` in host). With the fixed plugin installed in the env: 214/214.
+* Python (`pytest -n 20 tests`): 9 failed, 2215 passed, 311 skipped, 15 xfailed. All 9 are python 3.14, not
+  Boost: `multiprocessing` now defaults to `forkserver` on Linux. `job_handle_test.py` (3) can't pickle local
+  classes and `_weakref`; `rsm_project`, `rsm_tiepoint`, `surface_image_project`, `igc_raycast_project` and
+  `write_image` with `--number-process` (6) fail with "start a new process before the current process has
+  finished its bootstrapping phase" (the `bin/` scripts have no `if __name__ == "__main__"`). Not fixed yet.
+* **New afids packages (later the same day).** Every recipe in afids-conda-package got a build number bump and
+  was rebuilt (`_2`; libblitz `1001`). The recipe fixes: vicar-gdalplugin builds from `0846161e3` (the GDAL
+  ≥ 3.12 geotransform fix) with `xz` in host; afids-development-tools lists `types-seaborn`; libblitz's
+  recipe test includes the headers with `-isystem` (with `-I`, gcc 16 `-Wextra` gives about 280 warnings
+  inside Blitz, conda-forge's unpatched build too, so the package went to `broken/`). Fresh env
+  `/ldata/smyth/geocal-build/build-newpkgs` from `env/newest` with the same local edits as `build-newest`, but
+  the real afids-development-tools, `libblitz` `*_1001`, and the `_2` builds pinned; no workarounds needed.
+  geocal: 4 warnings (the same `-Warray-bounds`), `make -j 20 check` 214/214, and the same 9 python 3.14
+  failures (2215 passed). The `env/linux`, `env/gcc14` and `env/newest` pins moved to `libblitz` `*_1001`; the `linux` and `gcc14` locks were updated for libblitz only (`pixi update libblitz`), and the locked `linux` env installs. Next steps for
+  frenchpeas are in the plan's open items table.
+
 ### 2026-11-14: plan review after Phase 2
 
 The plan was read in full against the tree at `4d2a941e`; what changed is listed in its §0.8.

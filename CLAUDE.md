@@ -240,7 +240,7 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 | cxx-python-skeleton scratch build | `/home/smyth/Local/cxx-python-skeleton-build/build-pixi` | `/data2/smythdata/cxx-python-skeleton-build/build` |
 | framework | `/home/smyth/Local/framework` | `/data2/smythdata/framework` |
 | maia-misc-tools | `/home/smyth/Local/maia-misc-tools` | not on frenchpeas |
-| ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | | `/data2/smythdata/ecostress-level1`, on branch `geocal_2.0` (made 2026-11-14 from `master` `27fabc7`; the branch only exists here until it is pushed) |
+| ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | `/ldata/smyth/ecostress-level1`, linked as `/ssdata/smyth/ecostress-level1` (`master` at `27fabc7` on 2026-11-14; the test needs the `geocal_2.0` branch, which isn't there until it is pushed) | `/data2/smythdata/ecostress-level1`, on branch `geocal_2.0` (made 2026-11-14 from `master` `27fabc7`; the branch only exists here until it is pushed) |
 
 ### frenchpeas (Mike's home machine)
 

@@ -53,6 +53,7 @@ Older archives, Boost archive version 13, as of ecostress-level1 `27fabc7` (2026
 | `repo_unit_camera_v1.xml` | `unit_test_data/camera.xml` | `EcostressCamera`, class version 1 | 2018-07 |
 | `repo_notebook_camera_v0.xml` | `notebooks/camera.xml` | `EcostressCamera`, class version 0 | 2016-12 |
 | `repo_unit_cam_paraxial.xml` | `unit_test_data/cam_paraxial.xml` | `EcostressParaxialTransform` | 2018-03 |
+| `l1_osp_camera.xml` | production `l1_osp_dir/camera.xml` (`ecostress-test-data/latest`) | `EcostressCamera` | 2025-06 |
 
 The camera is class version 2 now, so it is written back differently. The `.rewrite.xml` files are what
 geocal 1.28 (with ecostress-level1 `27fabc7`) wrote after reading them.

@@ -20,3 +20,4 @@ c3_unit_03663_scene_1_time_table.xml.gz Ecostress::EcostressTimeTable ecostress 
 repo_unit_camera_v1.xml Ecostress::EcostressCamera ecostress file:repo_unit_camera_v1.rewrite.xml
 repo_notebook_camera_v0.xml Ecostress::EcostressCamera ecostress file:repo_notebook_camera_v0.rewrite.xml
 repo_unit_cam_paraxial.xml Ecostress::EcostressParaxialTransform ecostress same
+l1_osp_camera.xml Ecostress::EcostressCamera ecostress same

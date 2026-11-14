@@ -1,7 +1,7 @@
 #include "unit_test_support.h"
 #include <cstdlib>
+#include <ctime>
 #include "geocal_time.h"
-#include "boost/date_time/posix_time/posix_time.hpp"
 
 using namespace GeoCal;
 
@@ -126,6 +126,28 @@ BOOST_AUTO_TEST_CASE(unix_time_interface_errors)
     // Whole seconds are printed with a zero fractional part
     BOOST_CHECK_EQUAL(Time::parse_time("1996-07-03T04:13:57Z").to_string(),
                       "1996-07-03T04:13:57.000000Z");
+    // Dates that don't exist are an error.
+    BOOST_CHECK_THROW(Time::parse_time("1996-02-30T00:00:00Z"), Exception);
+    BOOST_CHECK_THROW(Time::parse_time("1996-13-01T00:00:00Z"), Exception);
+    BOOST_CHECK_NO_THROW(Time::parse_time("1996-02-29T00:00:00Z"));
+    // The local time zone doesn't matter (this used mktime, which works
+    // in local time), including across daylight saving time.
+    Time tw = Time::parse_time("2015-01-24T20:43:46.5Z");
+    Time ts = Time::parse_time("2015-07-24T20:43:46.5Z");
+    const char* tz = getenv("TZ");
+    std::string tz_save = tz ? tz : "";
+    setenv("TZ", "America/New_York", 1);
+    tzset();
+    BOOST_CHECK_CLOSE(Time::parse_time("2015-01-24T20:43:46.5Z").pgs(),
+                      tw.pgs(), 1e-12);
+    BOOST_CHECK_CLOSE(Time::parse_time("2015-07-24T20:43:46.5Z").pgs(),
+                      ts.pgs(), 1e-12);
+    BOOST_CHECK_EQUAL(ts.to_string(), "2015-07-24T20:43:46.500000Z");
+    if(tz)
+      setenv("TZ", tz_save.c_str(), 1);
+    else
+      unsetenv("TZ");
+    tzset();
   } catch(...) {
     Time::toolkit_time_interface = original_toolkit;
     throw;

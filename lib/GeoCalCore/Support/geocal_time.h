@@ -39,7 +39,8 @@ namespace GeoCal {
   Time::toolkit_time_interface.
 
   If we don't have either SPICE or SDP, then we default to using unix
-  time (through the boost date_time library). This isn't ideal, but it
+  time (with std::chrono and a built in table of leapseconds since
+  1993). This isn't ideal, but it
   is better than not supporting time at all. For a number of purposes
   the unix time is fine (e.g., indexing data in a orbit file).
 

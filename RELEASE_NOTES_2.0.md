@@ -852,3 +852,11 @@ replaced it long ago.
   byte for byte for every RSM golden archive and the DES test orbits).
   `str_check_size` in `tre_support.h` now takes the formatted string,
   and `write_optional` a `std::format` string.
+- `boost::date_time` is replaced by `std::chrono`. Where it shows: the
+  built in time conversion used when neither SPICE nor SDP is available
+  (`Time.parse_time`, `Time.to_string` and, without SPICE, `Time.acs`
+  and `Time.time_acs`) no longer depends on the local time zone (it used
+  `mktime`), and a date that doesn't exist ("1996-02-30") is now an error
+  instead of being rolled over into the next month. Without SPICE,
+  `Time.time_acs` passed `parse_time` a string with no trailing "Z", which
+  that conversion rejects; fixed.

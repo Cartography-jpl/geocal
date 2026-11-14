@@ -98,11 +98,11 @@ BOOST_AUTO_TEST_CASE(vicar_lite_file)
   for(int i = 0; i < 10; ++i)
     for(int j = 0; j < 10; ++j)
       BOOST_CHECK_EQUAL(f.read_int(0, i, j), i + j);
-  boost::multi_array<int, 2> r(boost::extents[10][10]);
-  f.read_int(0, 0, 0, 1, 10, 10, &r[0][0]);
+  blitz::Array<int, 2> r(blitz::shape(10, 10));
+  f.read_int(0, 0, 0, 1, 10, 10, &r(0, 0));
   for(int i = 0; i < 10; ++i)
     for(int j = 0; j < 10; ++j)
-      BOOST_CHECK_EQUAL(r[i][j], i + j);
+      BOOST_CHECK_EQUAL(r(i, j), i + j);
   Rpc rpc = f.rpc();
   ImageCoordinate ic_expect(5729.22, 27561.36);
   Geodetic g(35.8399968, 45.0770183, 1017);

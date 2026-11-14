@@ -228,7 +228,7 @@ protected:
   /// Data in vicar file, as a memory map. This is the raw data, so it
   /// has not been byte swapped if needed. Regardless of the type of
   /// file, this is always in the order band, line, number,
-  /// byte_in_pixel (so we use boost:multi_array ability to rearrange
+  /// byte_in_pixel (so we use blitz::Array ability to rearrange
   /// the order).
   //-----------------------------------------------------------------------
 
@@ -523,13 +523,13 @@ inline int VicarLiteFile::read_int(int B, int L, int S) const
     switch(type_) {
     case VICAR_BYTE:
       return to_int<uint8_t, true>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_HALF:
       return to_int<int16_t, true>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_FULL:
       return to_int<int32_t, true>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     default:
       throw Exception("Unrecognized type");
     }
@@ -537,19 +537,19 @@ inline int VicarLiteFile::read_int(int B, int L, int S) const
     switch(type_) {
     case VICAR_BYTE:
       return to_int<uint8_t, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_HALF:
       return to_int<int16_t, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_FULL:
       return to_int<int32_t, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_FLOAT:
       return to_int<float, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_DOUBLE:
       return to_int<double, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     default:
       throw Exception("Unrecognized type");
     }
@@ -567,13 +567,13 @@ inline double VicarLiteFile::read_double(int B, int L, int S) const
     switch(type_) {
     case VICAR_BYTE:
       return to_double<uint8_t, true>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_HALF:
       return to_double<int16_t, true>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_FULL:
       return to_double<int32_t, true>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     default:
       throw Exception("Unrecognized type");
     }
@@ -581,19 +581,19 @@ inline double VicarLiteFile::read_double(int B, int L, int S) const
     switch(type_) {
     case VICAR_BYTE:
       return to_double<uint8_t, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_HALF:
       return to_double<int16_t, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_FULL:
       return to_double<int32_t, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_FLOAT:
       return to_double<float, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_DOUBLE:
       return to_double<double, false>(
-          &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     default:
       throw Exception("Unrecognized type");
     }
@@ -615,21 +615,21 @@ inline void VicarLiteFile::read_int(int B, int L, int S, int Nb, int Nl, int Ns,
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_int<uint8_t, true>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_int<uint8_t, true>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_HALF:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_int<int16_t, true>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_int<int16_t, true>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_FULL:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_int<int32_t, true>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_int<int32_t, true>(&(data_raw->data()(i, j, k, 0)));
       break;
     default:
       throw Exception("Unrecognized type");
@@ -641,35 +641,35 @@ inline void VicarLiteFile::read_int(int B, int L, int S, int Nb, int Nl, int Ns,
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_int<uint8_t, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_int<uint8_t, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_HALF:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_int<int16_t, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_int<int16_t, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_FULL:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_int<int32_t, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_int<int32_t, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_FLOAT:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_int<float, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_int<float, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_DOUBLE:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_int<double, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_int<double, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     default:
       throw Exception("Unrecognized type");
@@ -692,21 +692,21 @@ inline void VicarLiteFile::read_double(int B, int L, int S, int Nb, int Nl,
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_double<uint8_t, true>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_double<uint8_t, true>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_HALF:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_double<int16_t, true>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_double<int16_t, true>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_FULL:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_double<int32_t, true>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_double<int32_t, true>(&(data_raw->data()(i, j, k, 0)));
       break;
     default:
       throw Exception("Unrecognized type");
@@ -718,35 +718,35 @@ inline void VicarLiteFile::read_double(int B, int L, int S, int Nb, int Nl,
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_double<uint8_t, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_double<uint8_t, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_HALF:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_double<int16_t, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_double<int16_t, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_FULL:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_double<int32_t, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_double<int32_t, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_FLOAT:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_double<float, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_double<float, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     case VICAR_DOUBLE:
       for(int i = B; i < B + Nb; ++i)
         for(int j = L; j < L + Nl; ++j)
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
-            *Res = to_double<double, false>(&(data_raw->data()[i][j][k][0]));
+            *Res = to_double<double, false>(&(data_raw->data()(i, j, k, 0)));
       break;
     default:
       throw Exception("Unrecognized type");
@@ -772,15 +772,15 @@ inline void VicarLiteFile::write_int(int B, int L, int S, int V) const
     switch(type_) {
     case VICAR_BYTE:
       from_int<uint8_t, true>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_HALF:
       from_int<int16_t, true>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_FULL:
       from_int<int32_t, true>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     default:
       throw Exception("Unrecognized type");
@@ -789,23 +789,23 @@ inline void VicarLiteFile::write_int(int B, int L, int S, int V) const
     switch(type_) {
     case VICAR_BYTE:
       from_int<uint8_t, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_HALF:
       from_int<int16_t, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_FULL:
       from_int<int32_t, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_FLOAT:
       from_int<float, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_DOUBLE:
       from_int<double, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     default:
       throw Exception("Unrecognized type");
@@ -820,15 +820,15 @@ inline void VicarLiteFile::write_double(int B, int L, int S, double V) const
     switch(type_) {
     case VICAR_BYTE:
       from_double<uint8_t, true>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_HALF:
       from_double<int16_t, true>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_FULL:
       from_double<int32_t, true>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     default:
       throw Exception("Unrecognized type");
@@ -837,23 +837,23 @@ inline void VicarLiteFile::write_double(int B, int L, int S, double V) const
     switch(type_) {
     case VICAR_BYTE:
       from_double<uint8_t, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_HALF:
       from_double<int16_t, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_FULL:
       from_double<int32_t, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_FLOAT:
       from_double<float, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     case VICAR_DOUBLE:
       from_double<double, false>(
-          V, &(data_raw->data()[B][L][S + number_sample_binary_][0]));
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     default:
       throw Exception("Unrecognized type");

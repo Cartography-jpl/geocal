@@ -860,3 +860,18 @@ replaced it long ago.
   instead of being rolled over into the next month. Without SPICE,
   `Time.time_acs` passed `parse_time` a string with no trailing "Z", which
   that conversion rejects; fixed.
+- C++: `boost::multi_array` is replaced by `blitz::Array`. Changed C++
+  API: `TiledFile::read` returns and `TiledFile::write` takes a
+  `blitz::Array<T, D>` (any layout; `write` copies a non-contiguous array
+  first); `MemoryMapArray` takes its extents as `blitz::shape(...)` and an
+  optional `blitz::GeneralArrayStorage`, and `data()` is a `blitz::Array`;
+  `MemoryRasterImageRef::data()` and `MemoryDem::elevation_data` are
+  `blitz::Array` (index with `(i, j)`; note that copying a `blitz::Array`
+  shares its data). `RasterImage::read_array` is removed: use the
+  `read(Lstart, Sstart, Number_line, Number_sample)` overload, which
+  returns a `blitz::Array<int, 2>`. The `TiledFile` index type is
+  `std::ptrdiff_t` (the same type as before). The python API is unchanged.
+- `IpiImageGroundConnection.cf_look_vector_arr` compared the wrong
+  dimensions of its look vector cache, so it rebuilt the cache on almost
+  every call (and could reuse a cache built for another subpixel count if
+  the camera's sample count equaled the subpixel line count).

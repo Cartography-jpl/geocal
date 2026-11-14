@@ -113,7 +113,7 @@ public:
 
   MemoryRasterImageRef(T* d, int Number_line, int Number_sample)
     : RasterImageVariable(Number_line, Number_sample),
-      data_(d, boost::extents[Number_line][Number_sample])
+      data_(d, blitz::shape(Number_line, Number_sample), blitz::neverDeleteData)
   {
   }
 
@@ -128,7 +128,8 @@ public:
                        std::vector<T>::size_type Offset, int Number_line,
                        int Number_sample)
     : RasterImageVariable(Number_line, Number_sample),
-      data_(&(*Raw_data)[Offset], boost::extents[Number_line][Number_sample]),
+      data_(&(*Raw_data)[Offset], blitz::shape(Number_line, Number_sample),
+            blitz::neverDeleteData),
       raw_data_(Raw_data)
   {
   }
@@ -137,13 +138,13 @@ public:
   /// Underlying data.
   //-----------------------------------------------------------------------
 
-  boost::multi_array_ref<T, 2>& data() { return data_; }
+  blitz::Array<T, 2>& data() { return data_; }
 
   //-----------------------------------------------------------------------
   /// Underlying data.
   //-----------------------------------------------------------------------
 
-  const boost::multi_array_ref<T, 2>& data() const { return data_; }
+  const blitz::Array<T, 2>& data() const { return data_; }
 
   //-----------------------------------------------------------------------
   /// Return pixel value at given line and sample.
@@ -151,12 +152,12 @@ public:
 
   int unchecked_read(int Line, int Sample) const override
   {
-    return static_cast<int>(data_[Line][Sample]);
+    return static_cast<int>(data_(Line, Sample));
   }
 
   double unchecked_read_double(int Line, int Sample) const override
   {
-    return static_cast<double>(data_[Line][Sample]);
+    return static_cast<double>(data_(Line, Sample));
   }
 
   //-----------------------------------------------------------------------
@@ -170,7 +171,7 @@ public:
     range_check(Sstart, 0, number_sample() - (Number_sample - 1));
     for(int i = Lstart; i < Lstart + Number_line; ++i)
       for(int j = Sstart; j < Sstart + Number_sample; ++j, ++Res)
-        *Res = static_cast<int>(data_[i][j]);
+        *Res = static_cast<int>(data_(i, j));
   }
 
   //-----------------------------------------------------------------------
@@ -179,11 +180,11 @@ public:
 
   void unchecked_write(int Line, int Sample, int Val) override
   {
-    data_[Line][Sample] = static_cast<T>(Val);
+    data_(Line, Sample) = static_cast<T>(Val);
   }
   void unchecked_write(int Line, int Sample, double Val) override
   {
-    data_[Line][Sample] = static_cast<T>(Val);
+    data_(Line, Sample) = static_cast<T>(Val);
   }
 
   //-----------------------------------------------------------------------
@@ -196,7 +197,7 @@ public:
        << number_sample() << " all in memory\n";
   }
 private:
-  boost::multi_array_ref<T, 2> data_; ///< Underlying data.
+  blitz::Array<T, 2> data_; ///< Underlying data.
   boost::shared_ptr<std::vector<T>> raw_data_;
 };
 

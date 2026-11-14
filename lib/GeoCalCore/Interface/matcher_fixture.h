@@ -15,8 +15,8 @@ public:
       new_ic(33.500, 31.880)
   {
     // Size is hard coded.
-    boost::multi_array<char, 2> ref_d(boost::extents[64][64]);
-    boost::multi_array<char, 2> new_d(boost::extents[64][64]);
+    blitz::Array<char, 2> ref_d(blitz::shape(64, 64));
+    blitz::Array<char, 2> new_d(blitz::shape(64, 64));
     std::ifstream ref((test_data_dir() + "matcher_test_refimage.bin").c_str(),
                       std::ios::binary);
     std::ifstream nw((test_data_dir() + "matcher_test_newimage.bin").c_str(),
@@ -25,8 +25,8 @@ public:
     nw.read(static_cast<char*>(new_d.data()), std::streamsize{64} * 64);
     for(int i = 0; i < ref_img.number_line(); ++i)
       for(int j = 0; j < ref_img.number_sample(); ++j) {
-        ref_img.write(i, j, ref_d[i][j]);
-        new_img.write(i, j, new_d[i][j]);
+        ref_img.write(i, j, ref_d(i, j));
+        new_img.write(i, j, new_d(i, j));
       }
   }
   MemoryRasterImage ref_img, new_img;

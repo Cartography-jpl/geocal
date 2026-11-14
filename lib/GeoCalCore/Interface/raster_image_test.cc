@@ -237,8 +237,8 @@ BOOST_AUTO_TEST_CASE(read_double_default)
   for(int i = 0; i < 3; ++i)
     for(int j = 0; j < 4; ++j)
       BOOST_CHECK_CLOSE(d(i, j), 10 * (1 + i) + 2 + j, 1e-8);
-  boost::multi_array<int, 2> ma = im.read_array(1, 2, 3, 4);
-  BOOST_CHECK_EQUAL(ma[2][3], 10 * 3 + 5);
+  blitz::Array<int, 2> ma = im.read(1, 2, 3, 4);
+  BOOST_CHECK_EQUAL(ma(2, 3), 10 * 3 + 5);
   // The default ptr write goes through write(), which is range checked.
   std::vector<int> v(4, 3);
   im.write_ptr(0, 0, 2, 2, &v[0]);

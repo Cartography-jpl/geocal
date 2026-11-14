@@ -104,19 +104,6 @@ blitz::Array<double, 2> RasterImage::interpolate(double Line, double Sample,
 /// Return a subset of the image.
 //-----------------------------------------------------------------------
 
-boost::multi_array<int, 2> RasterImage::read_array(int Lstart, int Sstart,
-                                                   int Number_line,
-                                                   int Number_sample) const
-{
-  boost::multi_array<int, 2> res(boost::extents[Number_line][Number_sample]);
-  read_ptr(Lstart, Sstart, Number_line, Number_sample, res.data());
-  return res;
-}
-
-//-----------------------------------------------------------------------
-/// Return a subset of the image.
-//-----------------------------------------------------------------------
-
 blitz::Array<int, 2> RasterImage::read(int Lstart, int Sstart, int Number_line,
                                        int Number_sample) const
 {

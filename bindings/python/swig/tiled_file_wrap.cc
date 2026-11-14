@@ -4036,7 +4036,7 @@ namespace Swig {
 #define SWIGTYPE_p_blitz__ArrayT_unsigned_short_7_t swig_types[73]
 #define SWIGTYPE_p_blitz__ArrayT_unsigned_short_8_t swig_types[74]
 #define SWIGTYPE_p_blitz__Range swig_types[75]
-#define SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t swig_types[76]
+#define SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t swig_types[76]
 #define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GenericObject_t swig_types[77]
 #define SWIGTYPE_p_boost__shared_ptrT_GeoCal__TiledFileBaseT_2_t_t swig_types[78]
 #define SWIGTYPE_p_char swig_types[79]
@@ -6606,7 +6606,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2__v_size(PyObject *self, PyObject *arg
   boost::shared_ptr< GeoCal::TiledFileBase< 2 > const > tempshared1 ;
   boost::shared_ptr< GeoCal::TiledFileBase< 2 > const > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
-  SwigValueWrapper< boost::array< boost::multi_array_types::index,2 > > result;
+  SwigValueWrapper< boost::array< std::ptrdiff_t,2 > > result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -6645,7 +6645,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2__v_size(PyObject *self, PyObject *arg
       SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
     }
   }
-  resultobj = SWIG_NewPointerObj((new boost::array< GeoCal::TiledFileBase< 2 >::index,2 >(result)), SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t, SWIG_POINTER_OWN |  0 );
+  resultobj = SWIG_NewPointerObj((new boost::array< GeoCal::TiledFileBase< 2 >::index,2 >(result)), SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -6660,7 +6660,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2__v_tile_size(PyObject *self, PyObject
   boost::shared_ptr< GeoCal::TiledFileBase< 2 > const > tempshared1 ;
   boost::shared_ptr< GeoCal::TiledFileBase< 2 > const > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
-  SwigValueWrapper< boost::array< boost::multi_array_types::index,2 > > result;
+  SwigValueWrapper< boost::array< std::ptrdiff_t,2 > > result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -6699,7 +6699,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2__v_tile_size(PyObject *self, PyObject
       SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
     }
   }
-  resultobj = SWIG_NewPointerObj((new boost::array< GeoCal::TiledFileBase< 2 >::index,2 >(result)), SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t, SWIG_POINTER_OWN |  0 );
+  resultobj = SWIG_NewPointerObj((new boost::array< GeoCal::TiledFileBase< 2 >::index,2 >(result)), SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -6736,7 +6736,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2_get_int(PyObject *self, PyObject *arg
       arg1 = const_cast< GeoCal::TiledFileBase< 2 > * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t,  0  | 0);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t,  0  | 0);
   if (!SWIG_IsOK(res2)) {
     SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "TiledFileBase_2_get_int" "', argument " "2"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
@@ -6800,7 +6800,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2_get_double(PyObject *self, PyObject *
       arg1 = const_cast< GeoCal::TiledFileBase< 2 > * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t,  0  | 0);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t,  0  | 0);
   if (!SWIG_IsOK(res2)) {
     SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "TiledFileBase_2_get_double" "', argument " "2"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
@@ -6869,7 +6869,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2_read_int(PyObject *self, PyObject *ar
       arg1 = const_cast< GeoCal::TiledFileBase< 2 > * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t,  0  | 0);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t,  0  | 0);
   if (!SWIG_IsOK(res2)) {
     SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "TiledFileBase_2_read_int" "', argument " "2"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
@@ -6877,7 +6877,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2_read_int(PyObject *self, PyObject *ar
     SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "TiledFileBase_2_read_int" "', argument " "2"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
   arg2 = reinterpret_cast< boost::array< GeoCal::TiledFileBase< 2 >::index,2 > * >(argp2);
-  res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t,  0  | 0);
+  res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t,  0  | 0);
   if (!SWIG_IsOK(res3)) {
     SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "TiledFileBase_2_read_int" "', argument " "3"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
@@ -6951,7 +6951,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2_read_double(PyObject *self, PyObject 
       arg1 = const_cast< GeoCal::TiledFileBase< 2 > * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t,  0  | 0);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t,  0  | 0);
   if (!SWIG_IsOK(res2)) {
     SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "TiledFileBase_2_read_double" "', argument " "2"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
@@ -6959,7 +6959,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2_read_double(PyObject *self, PyObject 
     SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "TiledFileBase_2_read_double" "', argument " "2"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
   arg2 = reinterpret_cast< boost::array< GeoCal::TiledFileBase< 2 >::index,2 > * >(argp2);
-  res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t,  0  | 0);
+  res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t,  0  | 0);
   if (!SWIG_IsOK(res3)) {
     SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "TiledFileBase_2_read_double" "', argument " "3"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
@@ -7030,7 +7030,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2_write_int(PyObject *self, PyObject *a
       arg1 = const_cast< GeoCal::TiledFileBase< 2 > * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t,  0  | 0);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t,  0  | 0);
   if (!SWIG_IsOK(res2)) {
     SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "TiledFileBase_2_write_int" "', argument " "2"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
@@ -7101,7 +7101,7 @@ SWIGINTERN PyObject *_wrap_TiledFileBase_2_write_double(PyObject *self, PyObject
       arg1 = const_cast< GeoCal::TiledFileBase< 2 > * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_boost__multi_array_types__index_2_t,  0  | 0);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_boost__arrayT_std__ptrdiff_t_2_t,  0  | 0);
   if (!SWIG_IsOK(res2)) {
     SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "TiledFileBase_2_write_double" "', argument " "2"" of type '" "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > const &""'"); 
   }
@@ -7499,7 +7499,7 @@ static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_6_t = {"_p_blitz__A
 static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_7_t = {"_p_blitz__ArrayT_unsigned_short_7_t", "blitz::Array< unsigned short,7 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_8_t = {"_p_blitz__ArrayT_unsigned_short_8_t", "blitz::Array< unsigned short,8 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_blitz__Range = {"_p_blitz__Range", "blitz::Range *", 0, 0, (void*)0, 0};
-static swig_type_info _swigt__p_boost__arrayT_boost__multi_array_types__index_2_t = {"_p_boost__arrayT_boost__multi_array_types__index_2_t", "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > *|boost::array< boost::multi_array_types::index,2 > *", 0, 0, (void*)0, 0};
+static swig_type_info _swigt__p_boost__arrayT_std__ptrdiff_t_2_t = {"_p_boost__arrayT_std__ptrdiff_t_2_t", "boost::array< GeoCal::TiledFileBase< 2 >::index,2 > *|boost::array< std::ptrdiff_t,2 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__GenericObject_t = {"_p_boost__shared_ptrT_GeoCal__GenericObject_t", "boost::shared_ptr< GeoCal::GenericObject > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__TiledFileBaseT_2_t_t = {"_p_boost__shared_ptrT_GeoCal__TiledFileBaseT_2_t_t", "boost::shared_ptr< GeoCal::TiledFileBase< 2 > > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_char = {"_p_char", "char *", 0, 0, (void*)0, 0};
@@ -7604,7 +7604,7 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_blitz__ArrayT_unsigned_short_7_t,
   &_swigt__p_blitz__ArrayT_unsigned_short_8_t,
   &_swigt__p_blitz__Range,
-  &_swigt__p_boost__arrayT_boost__multi_array_types__index_2_t,
+  &_swigt__p_boost__arrayT_std__ptrdiff_t_2_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__GenericObject_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__TiledFileBaseT_2_t_t,
   &_swigt__p_char,
@@ -7709,7 +7709,7 @@ static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_6_t[] = {  {&_swigt
 static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_7_t[] = {  {&_swigt__p_blitz__ArrayT_unsigned_short_7_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_8_t[] = {  {&_swigt__p_blitz__ArrayT_unsigned_short_8_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_blitz__Range[] = {  {&_swigt__p_blitz__Range, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_boost__arrayT_boost__multi_array_types__index_2_t[] = {  {&_swigt__p_boost__arrayT_boost__multi_array_types__index_2_t, 0, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_boost__arrayT_std__ptrdiff_t_2_t[] = {  {&_swigt__p_boost__arrayT_std__ptrdiff_t_2_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__GenericObject_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__GenericObject_t, 0, 0, 0},  {&_swigt__p_boost__shared_ptrT_GeoCal__TiledFileBaseT_2_t_t, _p_boost__shared_ptrT_GeoCal__TiledFileBaseT_2_t_tTo_p_boost__shared_ptrT_GeoCal__GenericObject_t, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__TiledFileBaseT_2_t_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__TiledFileBaseT_2_t_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_char[] = {  {&_swigt__p_char, 0, 0, 0},{0, 0, 0, 0}};
@@ -7814,7 +7814,7 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_blitz__ArrayT_unsigned_short_7_t,
   _swigc__p_blitz__ArrayT_unsigned_short_8_t,
   _swigc__p_blitz__Range,
-  _swigc__p_boost__arrayT_boost__multi_array_types__index_2_t,
+  _swigc__p_boost__arrayT_std__ptrdiff_t_2_t,
   _swigc__p_boost__shared_ptrT_GeoCal__GenericObject_t,
   _swigc__p_boost__shared_ptrT_GeoCal__TiledFileBaseT_2_t_t,
   _swigc__p_char,

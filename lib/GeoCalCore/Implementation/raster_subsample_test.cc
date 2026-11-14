@@ -25,8 +25,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(ra.number_line_per_pixel(), 2);
   BOOST_CHECK_EQUAL(ra.number_sample_per_pixel(), 3);
   BOOST_CHECK_EQUAL(ra(1, 2), (*data)(1 * 2, 2 * 3));
-  boost::multi_array<int, 2> rarr = ra.read_array(1, 1, 1, 2);
-  BOOST_CHECK_EQUAL(rarr[0][1], (*data)(1 * 2, 2 * 3));
+  blitz::Array<int, 2> rarr = ra.read(1, 1, 1, 2);
+  BOOST_CHECK_EQUAL(rarr(0, 1), (*data)(1 * 2, 2 * 3));
 }
 
 BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
@@ -72,8 +72,8 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
   BOOST_CHECK_EQUAL(ra.number_line_per_pixel(), 2);
   BOOST_CHECK_EQUAL(ra.number_sample_per_pixel(), 3);
   BOOST_CHECK_EQUAL(ra(1, 2), (*data)(1 * 2, 2 * 3));
-  boost::multi_array<int, 2> rarr = ra.read_array(1, 1, 1, 2);
-  BOOST_CHECK_EQUAL(rarr[0][1], (*data)(1 * 2, 2 * 3));
+  blitz::Array<int, 2> rarr = ra.read(1, 1, 1, 2);
+  BOOST_CHECK_EQUAL(rarr(0, 1), (*data)(1 * 2, 2 * 3));
 }
 
 BOOST_AUTO_TEST_CASE(rpc_subsample_coordinate)

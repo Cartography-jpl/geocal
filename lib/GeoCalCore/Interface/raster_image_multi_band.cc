@@ -1,4 +1,5 @@
 #include "raster_image_multi_band.h"
+#include "blitz_c_order.h"
 #include "raster_image_multi_band_variable.h"
 #include "sub_raster_image.h"
 #include "geocal_serialize_support.h"
@@ -15,22 +16,6 @@ void RasterImageMultiBand::serialize(Archive& UNUSED(ar),
 
 GEOCAL_IMPLEMENT(RasterImageMultiBand);
 #endif
-
-template<class T, int D>
-blitz::Array<T, D> to_c_order_const(const blitz::Array<T, D>& In)
-{
-  bool is_ok = In.isStorageContiguous();
-  for(int i = 0; i < D; ++i)
-    if(In.ordering(i) != D - i - 1 || !In.isRankStoredAscending(i))
-      is_ok = false;
-  if(is_ok)
-    return In;
-  else {
-    blitz::Array<T, D> res(In.shape());
-    res = In;
-    return res;
-  }
-}
 
 //-----------------------------------------------------------------------
 /// Read the data from the same location in each image, and put into

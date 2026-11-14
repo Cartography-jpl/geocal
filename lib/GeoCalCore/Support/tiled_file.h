@@ -1,5 +1,6 @@
 #pragma once
 #include "tile.h"
+#include "blitz_c_order.h"
 #include "map_info.h"
 #include "geocal_exception.h"
 #include "generic_object.h"
@@ -119,7 +120,7 @@ public:
   /// Data type for index (e.g., int).
   //-----------------------------------------------------------------------
 
-  using index = boost::multi_array_types::index;
+  using index = std::ptrdiff_t;
 
   //-----------------------------------------------------------------------
   /// Number of times we have swapped a tile since reset_number_swap called.
@@ -329,7 +330,7 @@ public:
     using Tl = Tile<T, D>;
     BOOST_FOREACH(Tl& t, tile_) {
       if(t.changed) {
-        write_tile(t.min_index(), t.max_index(), &t.data(t.min_index()));
+        write_tile(t.min_index(), t.max_index(), t.data_ptr());
         t.changed = false;
       }
     }
@@ -433,7 +434,7 @@ public:
   reference operator()(const boost::array<index, D>& Index)
   {
     Tile<T, D>& t = swap(Index);
-    return TiledFileReference<T>(t.data(Index), t.changed);
+    return TiledFileReference<T>(t(Index), t.changed);
   }
 
   //-----------------------------------------------------------------------
@@ -442,7 +443,7 @@ public:
 
   const_reference operator()(const boost::array<index, D>& Index) const
   {
-    return swap(Index).data(Index);
+    return swap(Index)(Index);
   }
 
   //-----------------------------------------------------------------------
@@ -512,10 +513,11 @@ public:
   /// Read a subset of the data.
   //-----------------------------------------------------------------------
 
-  boost::multi_array<T, D> read(const boost::array<index, D>& Min_index,
-                                const boost::array<index, D>& Max_index) const
+  blitz::Array<T, static_cast<int>(D)>
+  read(const boost::array<index, D>& Min_index,
+       const boost::array<index, D>& Max_index) const
   {
-    boost::array<index, D> sz{};
+    blitz::TinyVector<int, static_cast<int>(D)> sz;
     for(std::size_t i = 0; i < D; ++i) {
       if(Min_index[i] < 0 || Min_index[i] >= Max_index[i] ||
          Max_index[i] > TiledFileBase<D>::size()[i]) {
@@ -527,9 +529,10 @@ public:
           << "\n";
         throw e;
       }
-      sz[i] = Max_index[i] - Min_index[i];
+      sz(static_cast<unsigned>(i)) =
+          static_cast<int>(Max_index[i] - Min_index[i]);
     }
-    boost::multi_array<T, D> res(sz);
+    blitz::Array<T, static_cast<int>(D)> res(sz);
     read_ptr(Min_index, Max_index, res.data());
     return res;
   }
@@ -539,11 +542,13 @@ public:
   //-----------------------------------------------------------------------
 
   void write(const boost::array<index, D>& Min_index,
-             const boost::multi_array<T, D>& V) const
+             const blitz::Array<T, static_cast<int>(D)>& V) const
   {
+    // write_ptr needs contiguous data in C order.
+    blitz::Array<T, static_cast<int>(D)> vc = to_c_order_const(V);
     boost::array<index, D> max_index{};
     for(std::size_t i = 0; i < D; ++i) {
-      max_index[i] = Min_index[i] + static_cast<index>(V.shape()[i]);
+      max_index[i] = Min_index[i] + vc.extent(static_cast<int>(i));
       if(Min_index[i] < 0 || Min_index[i] >= max_index[i] ||
          max_index[i] > TiledFileBase<D>::size()[i]) {
         Exception e("Min_index or Max_index is out of range\n");
@@ -555,7 +560,7 @@ public:
         throw e;
       }
     }
-    write_ptr(Min_index, max_index, V.data());
+    write_ptr(Min_index, max_index, vc.data());
   }
 
   //-----------------------------------------------------------------------
@@ -590,9 +595,8 @@ public:
                 const boost::array<index, D>& Max_index,
                 int* Res) const override
   {
-    boost::multi_array<T, D> dat = read(Min_index, Max_index);
-    for(const T* i = dat.data(); i != dat.data() + dat.num_elements();
-        ++i, ++Res)
+    blitz::Array<T, static_cast<int>(D)> dat = read(Min_index, Max_index);
+    for(const T* i = dat.data(); i != dat.data() + dat.size(); ++i, ++Res)
       *Res = static_cast<int>(*i);
   }
 
@@ -604,9 +608,8 @@ public:
                    const boost::array<index, D>& Max_index,
                    double* Res) const override
   {
-    boost::multi_array<T, D> dat = read(Min_index, Max_index);
-    for(const T* i = dat.data(); i != dat.data() + dat.num_elements();
-        ++i, ++Res)
+    blitz::Array<T, static_cast<int>(D)> dat = read(Min_index, Max_index);
+    for(const T* i = dat.data(); i != dat.data() + dat.size(); ++i, ++Res)
       *Res = static_cast<double>(*i);
   }
 
@@ -627,11 +630,12 @@ public:
                      const boost::array<index, D>& Max_index,
                      const int* V) override
   {
-    boost::array<index, D> sz{};
+    blitz::TinyVector<int, static_cast<int>(D)> sz;
     for(std::size_t i = 0; i < D; ++i)
-      sz[i] = Max_index[i] - Min_index[i];
-    boost::multi_array<T, D> dat(sz);
-    for(T* i = dat.data(); i != dat.data() + dat.num_elements(); ++i, ++V)
+      sz(static_cast<unsigned>(i)) =
+          static_cast<int>(Max_index[i] - Min_index[i]);
+    blitz::Array<T, static_cast<int>(D)> dat(sz);
+    for(T* i = dat.data(); i != dat.data() + dat.size(); ++i, ++V)
       *i = static_cast<T>(*V);
     write(Min_index, dat);
   }
@@ -653,11 +657,12 @@ public:
                         const boost::array<index, D>& Max_index,
                         const double* V) override
   {
-    boost::array<index, D> sz{};
+    blitz::TinyVector<int, static_cast<int>(D)> sz;
     for(std::size_t i = 0; i < D; ++i)
-      sz[i] = Max_index[i] - Min_index[i];
-    boost::multi_array<T, D> dat(sz);
-    for(T* i = dat.data(); i != dat.data() + dat.num_elements(); ++i, ++V)
+      sz(static_cast<unsigned>(i)) =
+          static_cast<int>(Max_index[i] - Min_index[i]);
+    blitz::Array<T, static_cast<int>(D)> dat(sz);
+    for(T* i = dat.data(); i != dat.data() + dat.size(); ++i, ++V)
       *i = static_cast<T>(*V);
     write(Min_index, dat);
   }
@@ -740,7 +745,7 @@ protected:
 
     if((*next_swap_).changed) {
       write_tile((*next_swap_).min_index(), (*next_swap_).max_index(),
-                 &(*next_swap_).data((*next_swap_).min_index()));
+                 (*next_swap_).data_ptr());
       (*next_swap_).changed = false;
     }
 
@@ -751,7 +756,7 @@ protected:
 
     try {
       (*next_swap_).swap(min_index, max_index);
-      read_tile(min_index, max_index, &(*next_swap_).data(min_index));
+      read_tile(min_index, max_index, (*next_swap_).data_ptr());
     } catch(...) {
       boost::array<index, D> t{};
       for(std::size_t i = 0; i < D; ++i)

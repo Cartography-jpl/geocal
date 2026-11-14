@@ -18,11 +18,11 @@ BOOST_AUTO_TEST_CASE(memory_raster_image)
   for(int i = 0; i < im.number_line(); ++i)
     for(int j = 0; j < im.number_sample(); ++j, ++val)
       BOOST_CHECK_EQUAL(im(i, j), val);
-  boost::multi_array<int, 2> sub = im.read_array(1, 4, 2, 5);
+  blitz::Array<int, 2> sub = im.read(1, 4, 2, 5);
   blitz::Array<int, 2> sub2 = im.read(1, 4, 2, 5);
   for(int i = 1; i < 3; ++i)
     for(int j = 4; j < 9; ++j) {
-      BOOST_CHECK_EQUAL(im(i, j), sub[i - 1][j - 4]);
+      BOOST_CHECK_EQUAL(im(i, j), sub(i - 1, j - 4));
       BOOST_CHECK_EQUAL(im(i, j), sub2(i - 1, j - 4));
     }
   blitz::Array<double, 2> res = im.interpolate(2.3, 3.4, 2, 3);
@@ -67,11 +67,11 @@ BOOST_AUTO_TEST_CASE(memory_map_projected_image)
   for(int i = 0; i < im.number_line(); ++i)
     for(int j = 0; j < im.number_sample(); ++j, ++val)
       BOOST_CHECK_EQUAL(im(i, j), val);
-  boost::multi_array<int, 2> sub = im.read_array(1, 4, 2, 5);
+  blitz::Array<int, 2> sub = im.read(1, 4, 2, 5);
   blitz::Array<int, 2> sub2 = im.read(1, 4, 2, 5);
   for(int i = 1; i < 3; ++i)
     for(int j = 4; j < 9; ++j) {
-      BOOST_CHECK_EQUAL(im(i, j), sub[i - 1][j - 4]);
+      BOOST_CHECK_EQUAL(im(i, j), sub(i - 1, j - 4));
       BOOST_CHECK_EQUAL(im(i, j), sub2(i - 1, j - 4));
     }
   blitz::Array<double, 2> res = im.interpolate(2.3, 3.4, 2, 3);

@@ -66,12 +66,10 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(d.number_line(), 200);
   BOOST_CHECK_EQUAL(d.number_sample(), 100);
   BOOST_CHECK_EQUAL(d(10, 20), 58);
-  boost::multi_array<int, 2> r = d.read_array(10, 20, 30, 40);
-  BOOST_CHECK_EQUAL(r.shape()[0],
-                    (static_cast<boost::multi_array<int, 2>::size_type>(30)));
-  BOOST_CHECK_EQUAL(r.shape()[1],
-                    (static_cast<boost::multi_array<int, 2>::size_type>(40)));
-  BOOST_CHECK_EQUAL(r[0][0], d(10, 20));
+  blitz::Array<int, 2> r = d.read(10, 20, 30, 40);
+  BOOST_CHECK_EQUAL(r.rows(), 30);
+  BOOST_CHECK_EQUAL(r.cols(), 40);
+  BOOST_CHECK_EQUAL(r(0, 0), d(10, 20));
   GdalRasterImage d2(
       "test_out/test.tif", "gtiff", 100, 200, 1, GDT_Byte,
       "TILED=YES BLOCKXSIZE=16 BLOCKYSIZE=32 COMPRESS=JPEG JPEG_QUALITY=90");

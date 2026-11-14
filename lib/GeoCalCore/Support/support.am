@@ -17,6 +17,7 @@ libgeocal_la_SOURCES+= @srcsupport@/generic_object.cc
 geocalinc_HEADERS+= @srcsupport@/generic_object_map.h
 libgeocal_la_SOURCES+= @srcsupport@/generic_object_map.cc
 geocalinc_HEADERS+= @srcsupport@/geocal_temp_file.h
+geocalinc_HEADERS+= @srcsupport@/blitz_c_order.h
 libgeocal_la_SOURCES+= @srcsupport@/geocal_temp_file.cc
 geocalinc_HEADERS+= @srcsupport@/auto_derivative_before_blitz.h
 geocalinc_HEADERS+= @srcsupport@/auto_derivative.h

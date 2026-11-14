@@ -1212,6 +1212,9 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 * `1d3f3b7b`: the Unix toolkit's `parse_time` used `mktime`, so the local time zone took part in what is UTC
   arithmetic (it cancels only if the zone's offset is the same as in January 1970). Port in part: C++17 has no
   calendar types, so `timegm` (glibc and macOS have it) instead of `mktime` and the `unix_ep` member.
+* Phase 2 item 2 (`multi_array`): `IpiImageGroundConnection::cf_look_vector_arr` compared extents 1 and 2 of
+  its `sc_look_vector_cache` (sample, subpixel line) with the subpixel counts, instead of extents 2 and 3. Port:
+  `shape()[2]` and `shape()[3]` (two characters).
 
 **Done: batch 1, 2026-11-13** (frenchpeas; 105 commits on `maintain_1.28` after `e6577fe0`, nothing pushed;
 `git log e6577fe0..maintain_1.28` lists them, each naming its `develop_2_0` commits).

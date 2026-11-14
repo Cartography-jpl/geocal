@@ -2460,7 +2460,7 @@ am__geocalinc_HEADERS_DIST = @srcsupport@/geocal_config.h \
 	@srcsupport@/geocal_thread_pool.h @srcsupport@/constant.h \
 	@srcsupport@/generic_object.h \
 	@srcsupport@/generic_object_map.h \
-	@srcsupport@/geocal_temp_file.h \
+	@srcsupport@/geocal_temp_file.h @srcsupport@/blitz_c_order.h \
 	@srcsupport@/auto_derivative_before_blitz.h \
 	@srcsupport@/auto_derivative.h \
 	@srcsupport@/auto_derivative_quaternion.h \
@@ -3892,7 +3892,7 @@ geocalinc_HEADERS = @srcsupport@/geocal_config.h \
 	@srcsupport@/geocal_thread_pool.h @srcsupport@/constant.h \
 	@srcsupport@/generic_object.h \
 	@srcsupport@/generic_object_map.h \
-	@srcsupport@/geocal_temp_file.h \
+	@srcsupport@/geocal_temp_file.h @srcsupport@/blitz_c_order.h \
 	@srcsupport@/auto_derivative_before_blitz.h \
 	@srcsupport@/auto_derivative.h \
 	@srcsupport@/auto_derivative_quaternion.h \

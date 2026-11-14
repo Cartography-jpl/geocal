@@ -10,37 +10,42 @@ BOOST_FIXTURE_TEST_SUITE(tiled_file, GlobalFixture)
 class TestClass : public TiledFile<int, 3> {
 public:
   using index = TiledFile<int, 3>::index;
-  using atype = boost::multi_array<int, 3>;
-  using range = atype::index_range;
+  using atype = blitz::Array<int, 3>;
 
   TestClass(const boost::array<index, 3>& File_size,
             const boost::array<index, 3>& Tile_size,
             unsigned int Number_tile = 4)
-    : TiledFile<int, 3>(File_size, Tile_size, Number_tile), data(File_size)
+    : TiledFile<int, 3>(File_size, Tile_size, Number_tile),
+      data(blitz::shape(static_cast<int>(File_size[0]),
+                        static_cast<int>(File_size[1]),
+                        static_cast<int>(File_size[2])))
   {
+    data = 0;
   }
   void read_tile(const boost::array<index, 3>& Min_index,
                  const boost::array<index, 3>& Max_index,
                  int* Res) const override
   {
-    for(index i1 = Min_index[0]; i1 < Max_index[0]; ++i1)
-      for(index i2 = Min_index[1]; i2 < Max_index[1]; ++i2)
-        for(index i3 = Min_index[2]; i3 < Max_index[2]; ++i3, ++Res)
-          *Res = data[i1][i2][i3];
+    for(int i1 = static_cast<int>(Min_index[0]); i1 < Max_index[0]; ++i1)
+      for(int i2 = static_cast<int>(Min_index[1]); i2 < Max_index[1]; ++i2)
+        for(int i3 = static_cast<int>(Min_index[2]); i3 < Max_index[2];
+            ++i3, ++Res)
+          *Res = data(i1, i2, i3);
   }
   void write_tile(const boost::array<index, 3>& Min_index,
                   const boost::array<index, 3>& Max_index,
                   const int* V) const override
   {
-    for(index i1 = Min_index[0]; i1 < Max_index[0]; ++i1)
-      for(index i2 = Min_index[1]; i2 < Max_index[1]; ++i2)
-        for(index i3 = Min_index[2]; i3 < Max_index[2]; ++i3, ++V)
-          data[i1][i2][i3] = *V;
+    for(int i1 = static_cast<int>(Min_index[0]); i1 < Max_index[0]; ++i1)
+      for(int i2 = static_cast<int>(Min_index[1]); i2 < Max_index[1]; ++i2)
+        for(int i3 = static_cast<int>(Min_index[2]); i3 < Max_index[2];
+            ++i3, ++V)
+          data(i1, i2, i3) = *V;
   }
   mutable atype data;
 };
 
-using atype = boost::array<boost::multi_array_types::index, 3>;
+using atype = boost::array<std::ptrdiff_t, 3>;
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   atype fsize = {{10, 20, 30}};
@@ -49,26 +54,26 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(tc.number_swap() == 0);
   BOOST_CHECK(tc.size() == fsize);
   BOOST_CHECK(tc.tile_size() == tsize);
-  tc.data[1][2][3] = 0;
+  tc.data(1, 2, 3) = 0;
   tc(1, 2, 3) = 1;
   BOOST_CHECK(tc.number_swap() == 1);
   BOOST_CHECK(tc(1, 2, 3) == 1);
-  BOOST_CHECK(tc.data[1][2][3] == 0);
+  BOOST_CHECK(tc.data(1, 2, 3) == 0);
   tc.flush();
   BOOST_CHECK(tc.number_swap() == 1);
   BOOST_CHECK(tc(1, 2, 3) == 1);
-  BOOST_CHECK(tc.data[1][2][3] == 1);
+  BOOST_CHECK(tc.data(1, 2, 3) == 1);
   int val = 0;
-  for(TestClass::index i1 = 0; i1 < tc.size()[0]; ++i1)
-    for(TestClass::index i2 = 0; i2 < tc.size()[1]; ++i2)
-      for(TestClass::index i3 = 0; i3 < tc.size()[2]; ++i3, ++val)
+  for(int i1 = 0; i1 < tc.size()[0]; ++i1)
+    for(int i2 = 0; i2 < tc.size()[1]; ++i2)
+      for(int i3 = 0; i3 < tc.size()[2]; ++i3, ++val)
         tc(i1, i2, i3) = val;
   val = 0;
   tc.flush();
-  for(TestClass::index i1 = 0; i1 < tc.size()[0]; ++i1)
-    for(TestClass::index i2 = 0; i2 < tc.size()[1]; ++i2)
-      for(TestClass::index i3 = 0; i3 < tc.size()[2]; ++i3, ++val) {
-        BOOST_CHECK(tc.data[i1][i2][i3] == val);
+  for(int i1 = 0; i1 < tc.size()[0]; ++i1)
+    for(int i2 = 0; i2 < tc.size()[1]; ++i2)
+      for(int i3 = 0; i3 < tc.size()[2]; ++i3, ++val) {
+        BOOST_CHECK(tc.data(i1, i2, i3) == val);
         BOOST_CHECK(tc(i1, i2, i3) == val);
       }
   tc(1, 2, 3) = 1;
@@ -87,14 +92,14 @@ BOOST_AUTO_TEST_CASE(basic_test)
 
   atype mini = {{2, 3, 4}};
   atype maxi = {{5, 10, 23}};
-  boost::multi_array<int, 3> r = tc.read(mini, maxi);
+  blitz::Array<int, 3> r = tc.read(mini, maxi);
   BOOST_CHECK(r.shape()[0] == 3);
   BOOST_CHECK(r.shape()[1] == 7);
   BOOST_CHECK(r.shape()[2] == 19);
   for(int i1 = 2; i1 < 5; ++i1)
     for(int i2 = 3; i2 < 10; ++i2)
       for(int i3 = 4; i3 < 23; ++i3)
-        BOOST_CHECK_EQUAL(r[i1 - 2][i2 - 3][i3 - 4], tc(i1, i2, i3));
+        BOOST_CHECK_EQUAL(r(i1 - 2, i2 - 3, i3 - 4), tc(i1, i2, i3));
 }
 
 // 2D version, with access to the protected clear_tile and counters on
@@ -106,35 +111,36 @@ public:
   TestClass2(const arr2& File_size, const arr2& Tile_size,
              unsigned int Number_tile = 2)
     : TiledFile<int, 2>(File_size, Tile_size, Number_tile),
-      data(boost::extents[File_size[0]][File_size[1]])
+      data(blitz::shape(static_cast<int>(File_size[0]),
+                        static_cast<int>(File_size[1])))
   {
-    for(index i = 0; i < File_size[0]; ++i)
-      for(index j = 0; j < File_size[1]; ++j)
-        data[i][j] = 100 * i + j;
+    for(int i = 0; i < File_size[0]; ++i)
+      for(int j = 0; j < File_size[1]; ++j)
+        data(i, j) = 100 * i + j;
   }
   void clear() const { clear_tile(); }
   void read_tile(const arr2& Min_index, const arr2& Max_index,
                  int* Res) const override
   {
     ++nread;
-    for(index i = Min_index[0]; i < Max_index[0]; ++i)
-      for(index j = Min_index[1]; j < Max_index[1]; ++j, ++Res)
-        *Res = data[i][j];
+    for(int i = static_cast<int>(Min_index[0]); i < Max_index[0]; ++i)
+      for(int j = static_cast<int>(Min_index[1]); j < Max_index[1]; ++j, ++Res)
+        *Res = data(i, j);
   }
   void write_tile(const arr2& Min_index, const arr2& Max_index,
                   const int* V) const override
   {
     ++nwrite;
-    for(index i = Min_index[0]; i < Max_index[0]; ++i)
-      for(index j = Min_index[1]; j < Max_index[1]; ++j, ++V)
-        data[i][j] = *V;
+    for(int i = static_cast<int>(Min_index[0]); i < Max_index[0]; ++i)
+      for(int j = static_cast<int>(Min_index[1]); j < Max_index[1]; ++j, ++V)
+        data(i, j) = *V;
   }
-  mutable boost::multi_array<int, 2> data;
+  mutable blitz::Array<int, 2> data;
   mutable int nread{0};
   mutable int nwrite{0};
 };
 
-using atype2 = boost::array<boost::multi_array_types::index, 2>;
+using atype2 = boost::array<std::ptrdiff_t, 2>;
 
 BOOST_AUTO_TEST_CASE(reference_operators)
 {
@@ -164,9 +170,9 @@ BOOST_AUTO_TEST_CASE(reference_operators)
   BOOST_CHECK_EQUAL(old, 15);
   BOOST_CHECK_EQUAL(static_cast<int>(tc(pt)), 14);
   // Not yet written to the underlying data
-  BOOST_CHECK_EQUAL(tc.data[4][5], 405);
+  BOOST_CHECK_EQUAL(tc.data(4, 5), 405);
   tc.flush();
-  BOOST_CHECK_EQUAL(tc.data[4][5], 14);
+  BOOST_CHECK_EQUAL(tc.data(4, 5), 14);
   BOOST_CHECK_EQUAL(tc.nwrite, 1);
   // Flushing again does nothing, since nothing is changed.
   tc.flush();
@@ -194,7 +200,7 @@ BOOST_AUTO_TEST_CASE(tile_swap)
   // Evicts the first tile (which is changed), so it gets written
   BOOST_CHECK_EQUAL(static_cast<int>(tc(p10)), 401);
   BOOST_CHECK_EQUAL(tc.nwrite, 1);
-  BOOST_CHECK_EQUAL(tc.data[0][0], -1);
+  BOOST_CHECK_EQUAL(tc.data(0, 0), -1);
   BOOST_CHECK_EQUAL(static_cast<int>(tc(p11)), 507);
   // Read it back from the file
   BOOST_CHECK_EQUAL(static_cast<int>(tc(p00)), -1);
@@ -226,24 +232,24 @@ BOOST_AUTO_TEST_CASE(read_write_arrays)
   TestClass2 tc(fsize, tsize);
   atype2 mn = {{1, 2}}, mx = {{5, 7}};
   // read goes straight to the file, ignoring the cache.
-  boost::multi_array<int, 2> r = tc.read(mn, mx);
-  BOOST_CHECK_EQUAL(r.shape()[0], 4u);
-  BOOST_CHECK_EQUAL(r.shape()[1], 5u);
+  blitz::Array<int, 2> r = tc.read(mn, mx);
+  BOOST_CHECK_EQUAL(r.rows(), 4);
+  BOOST_CHECK_EQUAL(r.cols(), 5);
   for(int i = 0; i < 4; ++i)
     for(int j = 0; j < 5; ++j)
-      BOOST_CHECK_EQUAL(r[i][j], 100 * (i + 1) + j + 2);
+      BOOST_CHECK_EQUAL(r(i, j), 100 * (i + 1) + j + 2);
   // write a subset, and read it back
-  boost::multi_array<int, 2> w(boost::extents[2][3]);
+  blitz::Array<int, 2> w(blitz::shape(2, 3));
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 3; ++j)
-      w[i][j] = -10 * i - j;
+      w(i, j) = -10 * i - j;
   atype2 wmn = {{2, 4}};
   tc.write(wmn, w);
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 3; ++j)
-      BOOST_CHECK_EQUAL(tc.data[2 + i][4 + j], -10 * i - j);
-  BOOST_CHECK_EQUAL(tc.data[1][4], 104);
-  BOOST_CHECK_EQUAL(tc.data[4][4], 404);
+      BOOST_CHECK_EQUAL(tc.data(2 + i, 4 + j), -10 * i - j);
+  BOOST_CHECK_EQUAL(tc.data(1, 4), 104);
+  BOOST_CHECK_EQUAL(tc.data(4, 4), 404);
   // Raw pointer versions
   int buf[6];
   atype2 wmx = {{4, 7}};
@@ -253,7 +259,25 @@ BOOST_AUTO_TEST_CASE(read_write_arrays)
   for(int i = 0; i < 6; ++i)
     buf[i] = 1000 + i;
   tc.write_ptr(wmn, wmx, buf);
-  BOOST_CHECK_EQUAL(tc.data[3][6], 1005);
+  BOOST_CHECK_EQUAL(tc.data(3, 6), 1005);
+  // write takes any blitz::Array, including one that isn't contiguous
+  // in C order (here a transpose, and a strided slice).
+  blitz::Array<int, 2> wt(3, 2);
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 2; ++j)
+      wt(i, j) = 50 + 10 * j + i;
+  tc.write(wmn, wt.transpose(blitz::secondDim, blitz::firstDim));
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j)
+      BOOST_CHECK_EQUAL(tc.data(2 + i, 4 + j), 50 + 10 * i + j);
+  blitz::Array<int, 2> big(4, 6);
+  for(int i = 0; i < 4; ++i)
+    for(int j = 0; j < 6; ++j)
+      big(i, j) = 70 + 10 * i + j;
+  tc.write(wmn, big(blitz::Range(0, 2, 2), blitz::Range(0, 4, 2)));
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j)
+      BOOST_CHECK_EQUAL(tc.data(2 + i, 4 + j), 70 + 20 * i + 2 * j);
 }
 
 BOOST_AUTO_TEST_CASE(range_errors)
@@ -265,7 +289,7 @@ BOOST_AUTO_TEST_CASE(range_errors)
   atype2 neg = {{-1, 0}};
   atype2 empty_mx = {{1, 3}}; // Max_index == Min_index in first dimension
   atype2 too_big = {{7, 3}};
-  boost::multi_array<int, 2> w(boost::extents[2][2]);
+  blitz::Array<int, 2> w(blitz::shape(2, 2));
   int buf[4] = {0, 0, 0, 0};
   BOOST_CHECK_NO_THROW(tc.read(ok_mn, ok_mx));
   BOOST_CHECK_THROW(tc.read(neg, ok_mx), Exception);
@@ -309,14 +333,14 @@ BOOST_AUTO_TEST_CASE(base_class_interface)
     }
   int wi[6] = {1, 2, 3, 4, 5, 6};
   b.write_int_arr(mn, mx, wi);
-  BOOST_CHECK_EQUAL(tc.data[2][1], 1);
-  BOOST_CHECK_EQUAL(tc.data[3][3], 6);
+  BOOST_CHECK_EQUAL(tc.data(2, 1), 1);
+  BOOST_CHECK_EQUAL(tc.data(3, 3), 6);
   double wd[6] = {-1.9, 2.2, 3.5, 4.9, 5.0, 6.1};
   b.write_double_arr(mn, mx, wd);
-  BOOST_CHECK_EQUAL(tc.data[2][1], -1); // truncation toward zero
-  BOOST_CHECK_EQUAL(tc.data[2][2], 2);
-  BOOST_CHECK_EQUAL(tc.data[3][2], 5);
-  BOOST_CHECK_EQUAL(tc.data[3][3], 6);
+  BOOST_CHECK_EQUAL(tc.data(2, 1), -1); // truncation toward zero
+  BOOST_CHECK_EQUAL(tc.data(2, 2), 2);
+  BOOST_CHECK_EQUAL(tc.data(3, 2), 5);
+  BOOST_CHECK_EQUAL(tc.data(3, 3), 6);
   // Bad ranges
   atype2 neg = {{-1, 0}};
   BOOST_CHECK_THROW(b.read_int(neg, mx, ri), Exception);

@@ -211,30 +211,20 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
   // Memory map data.
   //-----------------------------------------------------------------------
 
-  boost::multi_array<char, 4>::size_type ordering[4];
-  bool ascending[] = {true, true, true, true};
+  // Storage order of the band, line, sample and byte ranks, fastest
+  // varying first (the same convention as blitz's ordering).
+  blitz::GeneralArrayStorage<4> storage;
   std::string ord = "BSQ";
   if(has_label("ORG"))
     ord = (*label_.find("ORG")).second;
-  if(ord == "BSQ") {
-    ordering[0] = 3;
-    ordering[1] = 2;
-    ordering[2] = 1;
-    ordering[3] = 0;
-  } else if(ord == "BIL") {
-    ordering[0] = 3;
-    ordering[1] = 2;
-    ordering[2] = 0;
-    ordering[3] = 1;
-  } else if(ord == "BIP") {
-    ordering[0] = 3;
-    ordering[1] = 0;
-    ordering[2] = 2;
-    ordering[3] = 1;
-  } else {
+  if(ord == "BSQ")
+    storage.ordering() = blitz::TinyVector<int, 4>(3, 2, 1, 0);
+  else if(ord == "BIL")
+    storage.ordering() = blitz::TinyVector<int, 4>(3, 2, 0, 1);
+  else if(ord == "BIP")
+    storage.ordering() = blitz::TinyVector<int, 4>(3, 0, 2, 1);
+  else
     throw Exception("Unrecognized order " + ord + " in file " + file_name());
-  }
-  boost::general_storage_order<4> storage(ordering, ascending);
   // We can't actually read compressed data, although it can be useful
   // to look at the labels. If the data is compressed, punt for now.
   // We might do something more sophisticated in the future.
@@ -242,8 +232,8 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
     is_compressed_ = false;
     data_raw.reset(new MemoryMapArray<char, 4>(
         file_name(),
-        boost::extents[number_band()][number_line()]
-                      [number_sample() + number_sample_binary_][byte_per_pixel],
+        blitz::shape(number_band(), number_line(),
+                     number_sample() + number_sample_binary_, byte_per_pixel),
         (Access == READ ? MemoryMapArray<char, 4>::READ
                         : MemoryMapArray<char, 4>::UPDATE),
         data_offset(), storage));

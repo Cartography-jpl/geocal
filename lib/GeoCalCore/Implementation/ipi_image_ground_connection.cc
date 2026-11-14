@@ -55,24 +55,25 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
                                  nintegration_step, 2, 3);
   // Much of the time, cf_look_vector_arr is called repeatedly with
   // the same number of subpixels. We fill this in if we don't match.
-  if(nsubpixel_line != static_cast<int>(sc_look_vector_cache.shape()[1]) ||
-     nsubpixel_sample != static_cast<int>(sc_look_vector_cache.shape()[2])) {
-    sc_look_vector_cache.resize(
-        boost::extents[nline_framelet][ipi_->camera()->number_sample(
-            ipi_->band())][nsubpixel_line][nsubpixel_sample]);
+  // The cache is framelet line x sample x subpixel line x subpixel
+  // sample. (This compared extents 1 and 2 before, so it was rebuilt on
+  // almost every call.)
+  if(nsubpixel_line != sc_look_vector_cache.extent(2) ||
+     nsubpixel_sample != sc_look_vector_cache.extent(3)) {
+    sc_look_vector_cache.resize(nline_framelet,
+                                ipi_->camera()->number_sample(ipi_->band()),
+                                nsubpixel_line, nsubpixel_sample);
     double fline_space = 1.0 / nsubpixel_line;
     double fsamp_space = 1.0 / nsubpixel_sample;
     double fline_start = fline_space / 2.0 - 0.5;
     double fsamp_start = fsamp_space / 2.0 - 0.5;
-    for(int i = 0; i < static_cast<int>(sc_look_vector_cache.shape()[0]); ++i)
-      for(int j = 0; j < static_cast<int>(sc_look_vector_cache.shape()[1]); ++j)
-        for(int i2 = 0; i2 < static_cast<int>(sc_look_vector_cache.shape()[2]);
-            ++i2)
-          for(int j2 = 0;
-              j2 < static_cast<int>(sc_look_vector_cache.shape()[3]); ++j2) {
+    for(int i = 0; i < sc_look_vector_cache.extent(0); ++i)
+      for(int j = 0; j < sc_look_vector_cache.extent(1); ++j)
+        for(int i2 = 0; i2 < sc_look_vector_cache.extent(2); ++i2)
+          for(int j2 = 0; j2 < sc_look_vector_cache.extent(3); ++j2) {
             FrameCoordinate fc(i + fline_start + i2 * fline_space,
                                j + fsamp_start + j2 * fsamp_space);
-            sc_look_vector_cache[i][j][i2][j2] =
+            sc_look_vector_cache(i, j, i2, j2) =
                 ipi_->camera()->sc_look_vector(fc, ipi_->band());
           }
   }
@@ -95,7 +96,8 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
     for(int j = 0; j < nsamp; ++j)
       for(int i2 = 0; i2 < nsubpixel_line; ++i2)
         for(int j2 = 0; j2 < nsubpixel_sample; ++j2) {
-          auto slv = sc_look_vector_cache[i_ind][j + smp_start][i2][j2];
+          const ScLookVector& slv =
+              sc_look_vector_cache(i_ind, j + smp_start, i2, j2);
           for(int k = 0; k < nintegration_step; ++k) {
             lv = od[static_cast<std::size_t>(k)]->cf_look_vector(slv);
             for(int k2 = 0; k2 < 3; ++k2) {

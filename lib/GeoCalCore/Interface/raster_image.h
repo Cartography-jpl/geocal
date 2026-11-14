@@ -5,7 +5,6 @@
 #include "map_info.h"
 #include "geocal_rpc.h"
 #include "rsm.h"
-#include <boost/multi_array.hpp>
 #include <boost/shared_ptr.hpp>
 #include <blitz/array.h>
 #include <vector>
@@ -205,9 +204,6 @@ public:
   //-----------------------------------------------------------------------
 
   int read(int Line, int Sample) const { return (*this)(Line, Sample); }
-
-  boost::multi_array<int, 2> read_array(int Lstart, int Sstart, int Number_line,
-                                        int Number_sample) const;
 
   //-----------------------------------------------------------------------
   /// Return a subset of the image.

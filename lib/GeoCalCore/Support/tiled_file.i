@@ -9,7 +9,7 @@
 namespace GeoCal {
   template<std::size_t D> class TiledFileBase : public GenericObject {
 public:
-  typedef boost::multi_array_types::index index;
+  typedef std::ptrdiff_t index;
   %python_attribute(number_swap, int)
   void reset_number_swap();
   %python_attribute(size, boost::array<index, D>)

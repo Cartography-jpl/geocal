@@ -2,7 +2,7 @@
 #include "image_ground_connection.h"
 #include "ipi.h"
 #include "ostream_pad.h"
-#include <boost/multi_array.hpp>
+#include <blitz/array.h>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -39,7 +39,7 @@ public:
 
   void notify_update([[maybe_unused]] const Camera& Observed_object) override
   {
-    sc_look_vector_cache.resize(boost::extents[0][0][0][0]);
+    sc_look_vector_cache.free();
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       boost::shared_ptr<CartesianFixed>& P) const override
@@ -217,7 +217,7 @@ protected:
 private:
   boost::shared_ptr<Ipi> ipi_;
   double res{}, max_h{};
-  mutable boost::multi_array<ScLookVector, 4> sc_look_vector_cache;
+  mutable blitz::Array<ScLookVector, 4> sc_look_vector_cache;
   GEOCAL_SERIALIZABLE();
 };
 

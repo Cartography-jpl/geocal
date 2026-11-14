@@ -47,8 +47,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
       expected += (*data)(2 + i, 6 + j);
   expected /= 6;
   BOOST_CHECK_EQUAL(ra(1, 2), expected);
-  boost::multi_array<int, 2> rarr = ra.read_array(1, 1, 1, 2);
-  BOOST_CHECK_EQUAL(rarr[0][1], expected);
+  blitz::Array<int, 2> rarr = ra.read(1, 1, 1, 2);
+  BOOST_CHECK_EQUAL(rarr(0, 1), expected);
 }
 
 BOOST_AUTO_TEST_CASE(basic_mb_test)
@@ -126,8 +126,8 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
       expected += (*data)(2 + i, 6 + j);
   expected /= 6;
   BOOST_CHECK_EQUAL(ra(1, 2), expected);
-  boost::multi_array<int, 2> rarr = ra.read_array(1, 1, 1, 2);
-  BOOST_CHECK_EQUAL(rarr[0][1], expected);
+  blitz::Array<int, 2> rarr = ra.read(1, 1, 1, 2);
+  BOOST_CHECK_EQUAL(rarr(0, 1), expected);
 }
 
 BOOST_AUTO_TEST_CASE(ignore_zero)

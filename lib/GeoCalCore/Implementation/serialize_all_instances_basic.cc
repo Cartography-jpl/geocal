@@ -469,12 +469,12 @@ void GeoCal::add_serialize_instances_basic(SerializeInstanceTable& t)
             MapInfo(cc, -120.0, 35.0, -119.9, 34.9, 10, 12), true);
         for(int i = 0; i < 12; ++i)
           for(int j = 0; j < 10; ++j)
-            d->elevation_data[i][j] = 100 + 3 * i + j;
+            d->elevation_data(i, j) = 100 + 3 * i + j;
         return d;
       },
       [](const MemoryDem& a, const MemoryDem& b) {
-        BOOST_CHECK_EQUAL(b.elevation_data.shape()[0], 12u);
-        BOOST_CHECK_EQUAL(b.elevation_data.shape()[1], 10u);
+        BOOST_CHECK_EQUAL(b.elevation_data.rows(), 12);
+        BOOST_CHECK_EQUAL(b.elevation_data.cols(), 10);
         BOOST_CHECK_CLOSE(a.elevation(7, 3), b.elevation(7, 3), 1e-12);
         BOOST_CHECK(b.outside_dem_is_error());
       });

@@ -624,7 +624,7 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_round_trip)
   MemoryDem dem(boost::make_shared<SimpleDatum>(), mi);
   for(int i = 0; i < 41; ++i)
     for(int j = 0; j < 101; ++j)
-      dem.elevation_data[i][j] = 1000 + 200 * (44.7 + j * 0.005 - 44.9);
+      dem.elevation_data(i, j) = 1000 + 200 * (44.7 + j * 0.005 - 44.9);
   // Constant height, all points
   for(double lat : {35.845, 35.86, 35.878})
     for(double lon : {44.84, 44.95, 45.05})

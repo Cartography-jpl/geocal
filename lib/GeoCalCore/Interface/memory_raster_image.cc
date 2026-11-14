@@ -45,10 +45,8 @@ MemoryRasterImage::MemoryRasterImage(const RasterImage& Img,
       std::cerr << "Memory raster image reading (" << i << ", " << j << ") to ("
                 << i + nline << ", " << j + nsamp << ")\n";
 #endif
-      boost::multi_array<int, 2> d = Img.read_array(i, j, nline, nsamp);
-      for(int ii = 0; ii < nline; ++ii)
-        for(int jj = 0; jj < nsamp; ++jj)
-          data_(i + ii, j + jj) = d[ii][jj];
+      data_(blitz::Range(i, i + nline - 1), blitz::Range(j, j + nsamp - 1)) =
+          Img.read(i, j, nline, nsamp);
     }
   }
 }

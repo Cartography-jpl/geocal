@@ -6,14 +6,15 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <errno.h>
-#include <boost/multi_array.hpp>
-#include <boost/scoped_ptr.hpp>
+#include <blitz/array.h>
+#include <string>
 
 namespace GeoCal {
 
 /****************************************************************/ /**
-  Access a binary file as an array. This memory maps a file and 
-  supplies a boost::multi_array_ref interface to the file. Note 
+  Access a binary file as an array. This memory maps a file and
+  supplies a blitz::Array interface to the file (the array doesn't own
+  the memory, it is unmapped by the destructor). Note
   that in general binary files aren't portable across different machines
   because the endian and/or size of types aren't portable. Never the 
   less, these binary files can be useful.
@@ -27,6 +28,7 @@ public:
     UPDATE, ///< Update existing file
     CREATE  ///< Create a file
   };
+  static constexpr int rank = static_cast<int>(D); ///< Rank, as blitz wants it
 
   //-----------------------------------------------------------------------
   /// Open an existing file for reading or update, or if the mode is
@@ -35,21 +37,18 @@ public:
   /// in bytes (e.g., there is a header that should be skipped).
   //-----------------------------------------------------------------------
 
-  template<class ExtentList>
-  MemoryMapArray(
-      const std::string& Fname, ExtentList const& Extents, Mode M = READ,
-      offset_type Offset = 0,
-      const boost::general_storage_order<D>& So = boost::c_storage_order())
+  MemoryMapArray(const std::string& Fname,
+                 const blitz::TinyVector<int, rank>& Extents, Mode M = READ,
+                 offset_type Offset = 0,
+                 const blitz::GeneralArrayStorage<rank>& So =
+                     blitz::GeneralArrayStorage<rank>())
     : offset_(Offset), fname(Fname)
   {
-    //-----------------------------------------------------------------------
-    // Note that data is actually invalid at this point. We initialize it
-    // so we can query size information from it, rather than parsing the
-    // Extents ourself.
-    //-----------------------------------------------------------------------
-
-    data_.reset(new boost::multi_array_ref<T, D>(nullptr, Extents));
-
+    num_elements_ = 1;
+    for(unsigned i = 0; i < D; ++i) {
+      range_min_check(Extents(i), 0);
+      num_elements_ *= static_cast<std::size_t>(Extents(i));
+    }
     range_min_check(Offset, static_cast<offset_type>(0));
 
     //-----------------------------------------------------------------------
@@ -68,7 +67,7 @@ public:
     //-----------------------------------------------------------------------
     if(M == CREATE) {
       lseek(fd_,
-            static_cast<off_t>(data().num_elements() * sizeof(T) +
+            static_cast<off_t>(num_elements_ * sizeof(T) +
                                static_cast<std::size_t>(Offset) - 1),
             SEEK_SET);
       char zero = 0;
@@ -81,14 +80,14 @@ public:
       //-----------------------------------------------------------------------
 
       off_t file_size = lseek(fd_, 0, SEEK_END);
-      if(data().num_elements() * sizeof(T) + static_cast<std::size_t>(Offset) >
+      if(num_elements_ * sizeof(T) + static_cast<std::size_t>(Offset) >
          static_cast<size_t>(file_size)) {
         Exception e("File to too small to fit requested size\n");
         e << "  File:        " << Fname << "\n"
           << "  Size:        " << file_size << "\n"
           << "  Offset:      " << Offset << "\n"
           << "  Sizeof(T):   " << sizeof(T) << "\n"
-          << "  Request #Ts: " << data().num_elements() << "\n";
+          << "  Request #Ts: " << num_elements_ << "\n";
         throw e;
       }
     }
@@ -100,18 +99,17 @@ public:
     int prot = PROT_READ;
     if(M == UPDATE || M == CREATE)
       prot |= PROT_WRITE;
-    data_void_ = mmap(nullptr,
-                      sizeof(T) * data().num_elements() +
-                          static_cast<std::size_t>(offset_),
-                      prot, MAP_SHARED, fd_, 0);
+    data_void_ = mmap(
+        nullptr, sizeof(T) * num_elements_ + static_cast<std::size_t>(offset_),
+        prot, MAP_SHARED, fd_, 0);
     if(data_void_ == MAP_FAILED) {
       Exception e("Mmap call failed.");
       e << " Error number: " << errno << "\n";
       throw e;
     }
-    data_.reset(new boost::multi_array_ref<T, D>(
+    data_.reference(blitz::Array<T, rank>(
         reinterpret_cast<T*>(reinterpret_cast<char*>(data_void_) + offset_),
-        Extents, So));
+        Extents, blitz::neverDeleteData, So));
   }
   MemoryMapArray(const MemoryMapArray&) = delete;
   MemoryMapArray& operator=(const MemoryMapArray&) = delete;
@@ -122,8 +120,8 @@ public:
 
   virtual ~MemoryMapArray()
   {
-    munmap(data_void_, data().num_elements() * sizeof(T) +
-                           static_cast<std::size_t>(offset_));
+    munmap(data_void_,
+           num_elements_ * sizeof(T) + static_cast<std::size_t>(offset_));
     close(fd_);
   }
 
@@ -133,10 +131,9 @@ public:
 
   void flush() const
   {
-    int status = msync(data_void_,
-                       data_->num_elements() * sizeof(T) +
-                           static_cast<std::size_t>(offset_),
-                       MS_SYNC);
+    int status = msync(
+        data_void_,
+        num_elements_ * sizeof(T) + static_cast<std::size_t>(offset_), MS_SYNC);
     if(status)
       throw Exception("Msync call failed");
   }
@@ -145,21 +142,21 @@ public:
   /// File data that is memory mapped to binary file.
   //-----------------------------------------------------------------------
 
-  const boost::multi_array_ref<T, D>& data() const { return *data_; }
+  const blitz::Array<T, rank>& data() const { return data_; }
 
   //-----------------------------------------------------------------------
   /// File data that is memory mapped to binary file.
   //-----------------------------------------------------------------------
 
-  boost::multi_array_ref<T, D>& data() { return *data_; }
+  blitz::Array<T, rank>& data() { return data_; }
 
   const std::string& file_name() const { return fname; }
 private:
-  int fd_; ///< File descriptor of opened file.
-  mutable boost::scoped_ptr<boost::multi_array_ref<T, D>> data_;
-  ///< Data.
-  offset_type offset_; // Offset from data_void_ to data_.
-  void* data_void_;    // Underlying data.
+  int fd_;                     ///< File descriptor of opened file.
+  blitz::Array<T, rank> data_; ///< Data.
+  std::size_t num_elements_;   ///< Number of elements in data_.
+  offset_type offset_;         // Offset from data_void_ to data_.
+  void* data_void_;            // Underlying data.
   std::string fname;
 };
 }

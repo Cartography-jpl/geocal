@@ -1,6 +1,5 @@
 #pragma once
 #include "dem_map_info.h"
-#include <boost/multi_array.hpp>
 #include <blitz/array.h>
 #include <algorithm>
 
@@ -20,8 +19,9 @@ public:
   MemoryDem(const boost::shared_ptr<Datum>& D, const MapInfo& M,
             bool Outside_dem_is_error = false)
     : DemMapInfo(D, M, Outside_dem_is_error),
-      elevation_data(boost::extents[M.number_y_pixel()][M.number_x_pixel()])
+      elevation_data(M.number_y_pixel(), M.number_x_pixel())
   {
+    elevation_data = 0;
   }
 
   //-----------------------------------------------------------------------
@@ -31,14 +31,16 @@ public:
 
   double elevation(int Y_index, int X_index) const override
   {
-    return elevation_data[Y_index][X_index];
+    return elevation_data(Y_index, X_index);
   }
 
   //-----------------------------------------------------------------------
-  /// Height in meters.
+  /// Height in meters, number_y_pixel x number_x_pixel. Note that
+  /// copying a blitz::Array shares the data; use elevation_data_copy()
+  /// for an independent copy.
   //-----------------------------------------------------------------------
 
-  boost::multi_array<double, 2> elevation_data;
+  blitz::Array<double, 2> elevation_data;
 
   //-----------------------------------------------------------------------
   /// Copy of elevation_data, as a blitz array (used by python).
@@ -46,12 +48,7 @@ public:
 
   blitz::Array<double, 2> elevation_data_copy() const
   {
-    blitz::Array<double, 2> res(static_cast<int>(elevation_data.shape()[0]),
-                                static_cast<int>(elevation_data.shape()[1]));
-    std::ranges::copy(elevation_data.data(),
-                      elevation_data.data() + elevation_data.num_elements(),
-                      res.dataFirst());
-    return res;
+    return elevation_data.copy();
   }
 
   //-----------------------------------------------------------------------
@@ -61,17 +58,13 @@ public:
 
   void set_elevation_data(const blitz::Array<double, 2>& V)
   {
-    if(V.rows() != static_cast<int>(elevation_data.shape()[0]) ||
-       V.cols() != static_cast<int>(elevation_data.shape()[1])) {
+    if(V.rows() != elevation_data.rows() || V.cols() != elevation_data.cols()) {
       Exception e;
-      e << "elevation_data needs to be " << elevation_data.shape()[0] << " x "
-        << elevation_data.shape()[1] << ", got " << V.rows() << " x "
-        << V.cols();
+      e << "elevation_data needs to be " << elevation_data.rows() << " x "
+        << elevation_data.cols() << ", got " << V.rows() << " x " << V.cols();
       throw e;
     }
-    for(int i = 0; i < V.rows(); ++i)
-      for(int j = 0; j < V.cols(); ++j)
-        elevation_data[i][j] = V(i, j);
+    elevation_data = V;
   }
 
   //-----------------------------------------------------------------------
@@ -110,7 +103,7 @@ public:
     // e3 = elevation(yi + 1, xi);
     // e4 = elevation(yi + 1, xi + 1);
     // This gives:
-    int ncol = static_cast<int>(elevation_data.shape()[1]);
+    int ncol = elevation_data.cols();
     int p1 = yi * ncol + xi + parameter_offset;
     int p2 = p1 + 1;
     int p3 = p1 + ncol;

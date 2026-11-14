@@ -1,4 +1,6 @@
 #include "unit_test_support.h"
+#include <limits>
+#include <boost/make_shared.hpp>
 #include "map_info.h"
 #include "coordinate_converter.h"
 #include "geodetic.h"
@@ -265,6 +267,18 @@ BOOST_AUTO_TEST_CASE(latitude_range_correct_dateline)
   MapInfo ms(conv, 190, 20, 200, 10, 10, 10);
   BOOST_CHECK(!ms.is_geodetic_360());
   BOOST_CHECK_CLOSE(ms.ulc_x(), -170, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(scale_errors)
+{
+  MapInfo m(boost::make_shared<GeodeticConverter>(), 50, 60, 60, 40, 100, 200);
+  // A scale of 0 used to give a map with INT_MIN pixels.
+  BOOST_CHECK_THROW(m.scale(0, 1), Exception);
+  BOOST_CHECK_THROW(m.scale(1, 0), Exception);
+  BOOST_CHECK_THROW(m.scale(-1, 1), Exception);
+  BOOST_CHECK_THROW(m.scale(std::numeric_limits<double>::quiet_NaN(), 1),
+                    Exception);
+  BOOST_CHECK_EQUAL(m.scale(0.5, 2).number_x_pixel(), 200);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

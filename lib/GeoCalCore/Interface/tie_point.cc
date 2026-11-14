@@ -35,11 +35,13 @@ GEOCAL_IMPLEMENT(TiePointCollection);
 TiePoint::TiePoint(const TiePoint& Tp)
   : id_(Tp.id_),
     is_gcp_(Tp.is_gcp_),
-    ground_location_(Tp.ground_location_->convert_to_cf()),
     ic_(Tp.ic_.size()),
     line_sigma_(Tp.line_sigma_.copy()),
     sample_sigma_(Tp.sample_sigma_.copy())
 {
+  // A tie point doesn't have a ground location until one is set.
+  if(Tp.ground_location_)
+    ground_location_ = Tp.ground_location_->convert_to_cf();
   for(int i = 0; i < (int) ic_.size(); ++i)
     if(Tp.ic_[i])
       ic_[i] = boost::make_shared<ImageCoordinate>(*Tp.ic_[i]);
@@ -51,15 +53,16 @@ TiePoint::TiePoint(const TiePoint& Tp)
 
 TiePoint& TiePoint::operator=(const TiePoint& Tp)
 {
-  id_ = Tp.id_;
-  is_gcp_ = Tp.is_gcp_;
-  ground_location_ = Tp.ground_location_->convert_to_cf();
-  ic_.resize(Tp.ic_.size());
-  line_sigma_.reference(Tp.line_sigma_.copy());
-  sample_sigma_.reference(Tp.sample_sigma_.copy());
-  for(int i = 0; i < (int) ic_.size(); ++i)
-    if(Tp.ic_[i])
-      ic_[i] = boost::make_shared<ImageCoordinate>(*Tp.ic_[i]);
+  // Copy first, then take over the copy's data. This handles self
+  // assignment, and nothing of the old value is left (an image the
+  // source has no coordinate for used to keep its old one).
+  TiePoint t(Tp);
+  id_ = t.id_;
+  is_gcp_ = t.is_gcp_;
+  ground_location_ = t.ground_location_;
+  ic_.swap(t.ic_);
+  line_sigma_.reference(t.line_sigma_);
+  sample_sigma_.reference(t.sample_sigma_);
   return *this;
 }
 

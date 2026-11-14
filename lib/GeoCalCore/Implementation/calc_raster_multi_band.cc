@@ -95,6 +95,7 @@ GEOCAL_IMPLEMENT(RasterImageWrap);
 Array<double, 3> CalcRasterMultiBand::read_double(int Lstart, int Sstart, 
 						  int Nline, int Nsamp) const
 {
+  RasterImage::check_read_size(Nline, Nsamp);
   if(Lstart == lstart &&
      Sstart == sstart &&
      data.cols() ==Nline &&

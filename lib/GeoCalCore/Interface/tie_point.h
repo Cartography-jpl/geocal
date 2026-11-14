@@ -5,6 +5,7 @@
 #include "ground_coordinate.h"
 #include "geocal_exception.h"
 #include <blitz/array.h>
+#include <algorithm>
 
 namespace GeoCal {
 /****************************************************************//**
@@ -34,10 +35,11 @@ public:
   TiePoint(int Number_image)
     : id_(1),
       is_gcp_(false),
-      ic_(Number_image),
-      line_sigma_(Number_image),
-      sample_sigma_(Number_image)
+      ic_(std::max(Number_image, 0)),
+      line_sigma_(std::max(Number_image, 0)),
+      sample_sigma_(std::max(Number_image, 0))
   {
+    range_min_check(Number_image, 0);
     line_sigma_ = 0.1;
     sample_sigma_ = 0.1;
   }

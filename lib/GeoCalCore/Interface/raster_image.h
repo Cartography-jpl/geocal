@@ -204,6 +204,18 @@ public:
 
   virtual void read_ptr(int Lstart, int Sstart, int Number_line, 
 			int Number_sample, int* Res) const = 0;
+//-----------------------------------------------------------------------
+/// Check the size passed to a read. A size of 0 is fine (the result
+/// is empty), a negative size is an error. Every read that makes an
+/// array of the size asked for calls this first, since an array
+/// with a negative size crashes.
+//-----------------------------------------------------------------------
+
+  static void check_read_size(int Number_line, int Number_sample)
+  {
+    range_min_check(Number_line, 0);
+    range_min_check(Number_sample, 0);
+  }
   blitz::Array<int, 2>
   read(int Lstart, int Sstart, int Number_line, int Number_sample) 
     const;

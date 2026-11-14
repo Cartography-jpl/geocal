@@ -41,6 +41,7 @@ Array<int, 3>
 RasterImageMultiBand::read(int Lstart, int Sstart, int Nline, 
 				 int Nsamp) const
 {
+  RasterImage::check_read_size(Nline, Nsamp);
   Array<int, 3> res(number_band(), Nline, Nsamp);
   int* res_ptr = res.data();
   for(int i = 0; i < number_band(); ++i, res_ptr += Nline * Nsamp)
@@ -57,6 +58,7 @@ Array<double, 3>
 RasterImageMultiBand::read_double(int Lstart, int Sstart, int Nline, 
 				  int Nsamp) const
 {
+  RasterImage::check_read_size(Nline, Nsamp);
   Array<double, 3> res(number_band(), Nline, Nsamp);
   for(int i = 0; i < number_band(); ++i)
     res(i, Range::all(), Range::all()) = 

@@ -28,6 +28,33 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(tp.sample_sigma(1), 0.35, 1e-4);
 }
 
+BOOST_AUTO_TEST_CASE(copy_and_assign)
+{
+  TiePoint tp(3);
+  tp.ground_location(boost::shared_ptr<GroundCoordinate>(new Ecr(1, 2, 3)));
+  tp.image_coordinate(2, boost::make_shared<ImageCoordinate>(5, 6), 0.5, 0.6);
+  // Assignment leaves nothing of the old value: tp4 has a coordinate for
+  // image 0, tp doesn't.
+  TiePoint tp4(3);
+  tp4.image_coordinate(0, boost::make_shared<ImageCoordinate>(8, 9));
+  tp4 = tp;
+  BOOST_CHECK(!tp4.image_coordinate(0));
+  BOOST_CHECK(*tp4.image_coordinate(2) == ImageCoordinate(5, 6));
+  tp4 = *&tp4; // Self assignment
+  BOOST_CHECK(*tp4.image_coordinate(2) == ImageCoordinate(5, 6));
+  BOOST_CHECK_CLOSE(tp4.sample_sigma(2), 0.6, 1e-8);
+  // A tie point with no ground location yet can be copied and assigned
+  // (this was a null pointer dereference).
+  TiePoint tp5(2);
+  TiePoint tp6(tp5);
+  BOOST_CHECK(!tp6.ground_location());
+  BOOST_CHECK_EQUAL(tp6.number_image(), 2);
+  tp4 = tp5;
+  BOOST_CHECK(!tp4.ground_location());
+  BOOST_CHECK_EQUAL(tp4.number_image(), 2);
+  BOOST_CHECK_THROW(TiePoint(-1), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(tiepoint_collection_test)
 {
   TiePointCollection tpcol;

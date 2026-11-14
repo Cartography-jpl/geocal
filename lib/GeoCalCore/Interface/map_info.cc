@@ -393,6 +393,12 @@ MapInfo MapInfo::subset(double x_index, double y_index, int nx_pixel,
 MapInfo MapInfo::scale(double Number_x_per_pixel, 
 		       double Number_y_per_pixel) const
 {
+  if(!(Number_x_per_pixel > 0) || !(Number_y_per_pixel > 0)) {
+    Exception e;
+    e << "MapInfo::scale needs scale factors greater than 0, got "
+      << Number_x_per_pixel << " and " << Number_y_per_pixel;
+    throw e;
+  }
   int nx_pixel = (int) floor(number_x_pixel() / Number_x_per_pixel);
   int ny_pixel = (int) floor(number_y_pixel() / Number_y_per_pixel);
   MapInfo res(*this);

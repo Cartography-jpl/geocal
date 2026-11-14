@@ -1,4 +1,8 @@
 #include "unit_test_support.h"
+#include <sys/resource.h>
+#include <csignal>
+#include <fstream>
+#include <iterator>
 // serialize_shared_ptr.h a second time (geocal_serialize_support.h
 // includes it too): checks its include guard.
 #include "geocal_serialize_support.h"
@@ -134,6 +138,117 @@ BOOST_AUTO_TEST_CASE(write_unopenable_file)
                                             "directory");
                         });
   BOOST_CHECK(!std::filesystem::exists("test_out/no_such_dir"));
+}
+
+BOOST_AUTO_TEST_CASE(write_replaces_file_at_the_end)
+{
+  // The archive is written to a temporary file that replaces the file
+  // only when the write has finished, so a failed write leaves the old
+  // file as it was.
+  if(!have_serialize_supported())
+    return;
+  namespace fs = std::filesystem;
+  fs::create_directories("test_out/replace");
+  const std::string f = "test_out/replace/a.xml";
+  boost::shared_ptr<GenericObject> small(new Geodetic(10, 20, 30));
+  serialize_write(f, small);
+  fs::permissions(f, fs::perms::owner_read | fs::perms::owner_write);
+  const auto size_before = fs::file_size(f);
+  auto number_file = [] {
+    return std::distance(fs::directory_iterator("test_out/replace"),
+                         fs::directory_iterator());
+  };
+  BOOST_CHECK_EQUAL(number_file(), 1);
+  // A write that fails part way: no file may grow past 4096 bytes. (The
+  // signal that comes with that is ignored.)
+  boost::shared_ptr<GenericObjectMap> large(new GenericObjectMap);
+  for(int i = 0; i < 20000; ++i)
+    large->set_generic("a" + std::to_string(i),
+                       boost::shared_ptr<Ecr>(new Ecr(i, i, i)));
+  struct rlimit old_limit{};
+  getrlimit(RLIMIT_FSIZE, &old_limit);
+  struct rlimit small_limit = old_limit;
+  small_limit.rlim_cur = 4096;
+  auto old_handler = std::signal(SIGXFSZ, SIG_IGN);
+  setrlimit(RLIMIT_FSIZE, &small_limit);
+  BOOST_CHECK_EXCEPTION(serialize_write(f, large), std::runtime_error,
+                        [&](const std::runtime_error& e) {
+                          return std::string(e.what()).contains(
+                              "Trouble writing file " + f);
+                        });
+  setrlimit(RLIMIT_FSIZE, &old_limit);
+  std::signal(SIGXFSZ, old_handler);
+  // The old file is untouched, and the temporary file is gone.
+  BOOST_CHECK_EQUAL(fs::file_size(f), size_before);
+  BOOST_CHECK(serialize_read<Geodetic>(f));
+  BOOST_CHECK_EQUAL(number_file(), 1);
+  // A write that works replaces the file, keeps its permissions, and
+  // leaves no temporary file.
+  serialize_write(f, large);
+  BOOST_CHECK(fs::file_size(f) > size_before);
+  BOOST_CHECK(fs::status(f).permissions() ==
+              (fs::perms::owner_read | fs::perms::owner_write));
+  BOOST_CHECK_EQUAL(number_file(), 1);
+  // A symbolic link stays a link, and the file it points to is written.
+  const std::string lnk = "test_out/replace/link.xml";
+  fs::create_symlink("a.xml", lnk);
+  serialize_write(lnk, small);
+  BOOST_CHECK(fs::is_symlink(lnk));
+  BOOST_CHECK_EQUAL(fs::file_size(f), size_before);
+  BOOST_CHECK_EQUAL(number_file(), 2);
+}
+
+BOOST_AUTO_TEST_CASE(read_errors_name_the_file)
+{
+  // A file that is missing, cut short or the wrong kind of archive used
+  // to give "input stream error", or std::bad_alloc.
+  if(!have_serialize_supported())
+    return;
+  namespace fs = std::filesystem;
+  fs::create_directories("test_out");
+  auto names_file = [](const std::string& F, const std::string& Start) {
+    return [=](const std::runtime_error& e) {
+      const std::string w = e.what();
+      return w.starts_with(Start + " " + F);
+    };
+  };
+  const std::string missing = "test_out/not_there.xml";
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic(missing),
+                        std::runtime_error, [&](const std::runtime_error& e) {
+                          const std::string w = e.what();
+                          return w.contains("Trouble opening file " + missing +
+                                            " for reading: No such file or "
+                                            "directory");
+                        });
+  BOOST_CHECK_EXCEPTION((void)serialize_read_binary_generic(missing),
+                        std::runtime_error,
+                        names_file(missing, "Trouble opening file"));
+  boost::shared_ptr<GenericObject> obj(new Geodetic(10, 20, 30));
+  const std::string good = "test_out/good.xml";
+  serialize_write(good, obj);
+  std::string content;
+  {
+    std::ifstream in(good);
+    content.assign(std::istreambuf_iterator<char>(in), {});
+  }
+  const std::string cut = "test_out/cut.xml";
+  std::ofstream(cut) << content.substr(0, content.size() / 2);
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic(cut), std::runtime_error,
+                        names_file(cut, "Trouble reading file"));
+  const std::string empty = "test_out/empty.xml";
+  std::ofstream(empty) << "";
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic(empty), std::runtime_error,
+                        names_file(empty, "Trouble reading file"));
+  // XML read as binary (this was std::bad_alloc), and not gzip as gzip.
+  BOOST_CHECK_EXCEPTION((void)serialize_read_binary_generic(good),
+                        std::runtime_error,
+                        names_file(good, "Trouble reading file"));
+  const std::string notgz = "test_out/notgz.xml.gz";
+  std::ofstream(notgz) << content;
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic(notgz), std::runtime_error,
+                        names_file(notgz, "Trouble reading file"));
+  // The directory we were in is unchanged after a failed read.
+  BOOST_CHECK(fs::exists(good));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

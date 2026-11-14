@@ -486,10 +486,7 @@ RsmMultiSection::section_xyz(double X, double Y, double Z) const
 }
 
 namespace {
-boost::format secformat()
-{
-  return boost::format("%|1$03d|%|2$03d|%|3$03d|%|4$+21.14E|%|5$+21.14E|");
-}
+constexpr char secformat[] = "{:03d}{:03d}{:03d}{:+21.14E}{:+21.14E}";
 } // namespace
 
 //-----------------------------------------------------------------------
@@ -512,8 +509,8 @@ std::string RsmMultiSection::tre_string() const
 {
   std::string res = base_tre_string();
   res += lp.tre_string();
-  res += str_check_size(secformat() % sec.rows() % sec.cols() % sec.size() %
-                            nline_sec % nsamp_sec,
+  res += str_check_size(std::format(secformat, sec.rows(), sec.cols(),
+                                    sec.size(), nline_sec, nsamp_sec),
                         3 * 3 + 2 * 21);
   return res;
 }

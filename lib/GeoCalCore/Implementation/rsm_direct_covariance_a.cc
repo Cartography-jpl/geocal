@@ -34,41 +34,23 @@ GEOCAL_IMPLEMENT(RsmDirectCovarianceA);
 //-----------------------------------------------------------------------
 
 namespace {
-boost::format numint()
-{
-  return boost::format("%|1$02d|");
-}
-boost::format numint3()
-{
-  return boost::format("%|1$03d|");
-}
-boost::format numint5()
-{
-  return boost::format("%|1$05d|");
-}
-boost::format numint_missing()
-{
-  return boost::format("%|1$2s|");
-}
-boost::format num_format()
-{
-  return boost::format("%|1$+21.14E|");
-}
-boost::format str_format()
-{
-  return boost::format("%|1$-80s|");
-}
+constexpr char numint[] = "{:02d}";
+constexpr char numint3[] = "{:03d}";
+constexpr char numint5[] = "{:05d}";
+constexpr char numint_missing[] = "{:>2}";
+constexpr char num_format[] = "{:+21.14E}";
+constexpr char str_format[] = "{:<80}";
 } // namespace
 
 std::string RsmDirectCovarianceA::tre_string() const
 {
   std::string res = base_tre_string();
-  res += str_check_size(numint() % num_parameter(), 2);
-  res += str_check_size(numint3() % number_image(), 3);
-  res += str_check_size(numint5() % total_num_parameter(), 5);
+  res += str_check_size(std::format(numint, num_parameter()), 2);
+  res += str_check_size(std::format(numint3, number_image()), 3);
+  res += str_check_size(std::format(numint5, total_num_parameter()), 5);
   for(int i = 0; i < number_image(); ++i) {
-    res += str_check_size(str_format() % image_identifier_i(i), 80);
-    res += str_check_size(numint() % number_parameter_i(i), 2);
+    res += str_check_size(std::format(str_format, image_identifier_i(i)), 80);
+    res += str_check_size(std::format(numint, number_parameter_i(i)), 2);
   }
   const LocalRcConverter* gconv =
       dynamic_cast<const LocalRcConverter*>(coordinate_converter().get());
@@ -77,20 +59,21 @@ std::string RsmDirectCovarianceA::tre_string() const
         "Writing a RSMDCA TRE only supports LocalRcConverter. This is by "
         "definition of how the RSM adjustable parameters work");
   for(std::size_t i = 0; i < 3; ++i)
-    res += str_check_size(num_format() % gconv->parameter()->cf_offset[i], 21);
+    res += str_check_size(
+        std::format(num_format, gconv->parameter()->cf_offset[i]), 21);
   // This is column major order
   for(int j = 0; j < 3; ++j)
     for(auto& i : gconv->parameter()->cf_to_rc)
-      res += str_check_size(num_format() % i[j], 21);
+      res += str_check_size(std::format(num_format, i[j]), 21);
   for(int i = 0; i < parm_index.rows(); ++i) {
     if(parm_index(i) > 0)
-      res += str_check_size(numint() % parm_index(i), 2);
+      res += str_check_size(std::format(numint, parm_index(i)), 2);
     else
-      res += str_check_size(numint_missing() % "", 2);
+      res += str_check_size(std::format(numint_missing, ""), 2);
   }
   for(int i = 0; i < cov.rows(); ++i)
     for(int j = i; j < cov.cols(); ++j)
-      res += str_check_size(num_format() % cov(i, j), 21);
+      res += str_check_size(std::format(num_format, cov(i, j)), 21);
   return res;
 }
 

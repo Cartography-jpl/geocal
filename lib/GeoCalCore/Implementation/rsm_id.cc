@@ -45,34 +45,13 @@ GEOCAL_IMPLEMENT(RsmId);
 #endif
 
 namespace {
-boost::format f_format()
-{
-  return boost::format("%|1$-80s|%|2$-40s|%|3$-40|%|4$-40|%|5$-40|");
-}
-boost::format tac()
-{
-  return boost::format("%|1$4s|%|2$2s|%|3$2s|%|4$2s|%|5$2s|%|6$9s|");
-}
-boost::format num_missing()
-{
-  return boost::format("%|1$21s|");
-}
-boost::format num_format()
-{
-  return boost::format("%|1$+21.14E|");
-}
-boost::format numint()
-{
-  return boost::format("%|1$08d|");
-}
-boost::format timingf()
-{
-  return boost::format("%|1$08d|%|2$08d|%|3$+21.14E|%|4$+21.14E|");
-}
-boost::format timingf_missing()
-{
-  return boost::format("%|1$-58s|");
-}
+constexpr char f_format[] = "{:<80}{:<40}{:<40}{:<40}{:<40}";
+constexpr char tac[] = "{:>4}{:>2}{:>2}{:>2}{:>2}{:>9}";
+constexpr char num_missing[] = "{:>21}";
+constexpr char num_format[] = "{:+21.14E}";
+constexpr char numint[] = "{:08d}";
+constexpr char timingf[] = "{:08d}{:08d}{:+21.14E}{:+21.14E}";
+constexpr char timingf_missing[] = "{:<58}";
 } // namespace
 
 //-----------------------------------------------------------------------
@@ -87,26 +66,26 @@ std::string RsmId::tre_string() const
 {
   std::string res = "";
   res += str_check_size(
-      f_format() % image_identifier_ % rsm_support_data_edition_ %
-          image_sequence_identifier_ % sensor_identifier_ % sensor_type_,
+      std::format(f_format, image_identifier_, rsm_support_data_edition_,
+                  image_sequence_identifier_, sensor_identifier_, sensor_type_),
       240);
   if(image_acquistion_time_) {
     std::string t(image_acquistion_time_->to_string());
-    res += str_check_size(tac() % t.substr(0, 4) % t.substr(5, 2) %
-                              t.substr(8, 2) % t.substr(11, 2) %
-                              t.substr(14, 2) % t.substr(17, 9),
+    res += str_check_size(std::format(tac, t.substr(0, 4), t.substr(5, 2),
+                                      t.substr(8, 2), t.substr(11, 2),
+                                      t.substr(14, 2), t.substr(17, 9)),
                           21);
   } else
-    res += str_check_size(tac() % "" % "" % "" % "" % "" % "", 21);
+    res += str_check_size(std::format(tac, "", "", "", "", "", ""), 21);
   if(timing_)
-    res += str_check_size(timingf() %
-                              timing_->number_row_acquired_simultaneously() %
-                              timing_->number_col_acquired_simultaneously() %
-                              timing_->time_between_adjacent_row_group() %
-                              timing_->time_between_adjacent_col_group(),
-                          8 + 8 + 21 + 21);
+    res += str_check_size(
+        std::format(timingf, timing_->number_row_acquired_simultaneously(),
+                    timing_->number_col_acquired_simultaneously(),
+                    timing_->time_between_adjacent_row_group(),
+                    timing_->time_between_adjacent_col_group()),
+        8 + 8 + 21 + 21);
   else
-    res += str_check_size(timingf_missing() % "", 8 + 8 + 21 + 21);
+    res += str_check_size(std::format(timingf_missing, ""), 8 + 8 + 21 + 21);
   const GeodeticRadianConverter* gconv =
       dynamic_cast<const GeodeticRadianConverter*>(
           coordinate_converter().get());
@@ -118,20 +97,20 @@ std::string RsmId::tre_string() const
   if(gconv) {
     res += "G";
     for(int i = 0; i < 12; ++i)
-      res += str_check_size(num_missing() % "", 21);
+      res += str_check_size(std::format(num_missing, ""), 21);
   } else if(gconv2) {
     res += "H";
     for(int i = 0; i < 12; ++i)
-      res += str_check_size(num_missing() % "", 21);
+      res += str_check_size(std::format(num_missing, ""), 21);
   } else if(gconv3) {
     res += "R";
     for(std::size_t i = 0; i < 3; ++i)
-      res +=
-          str_check_size(num_format() % gconv3->parameter()->cf_offset[i], 21);
+      res += str_check_size(
+          std::format(num_format, gconv3->parameter()->cf_offset[i]), 21);
     // This is column major order
     for(int j = 0; j < 3; ++j)
       for(auto& i : gconv3->parameter()->cf_to_rc)
-        res += str_check_size(num_format() % i[j], 21);
+        res += str_check_size(std::format(num_format, i[j]), 21);
   } else
     throw Exception(
         "Writing a RSMIDA TRE only supports GeodeticRadianConverter, "
@@ -153,29 +132,29 @@ std::string RsmId::tre_string() const
         "ground_domain_vertex needs to obey the vertex order constraint "
         "V1X<V2X, V1Y<V3Y, and V1Z<V5Z (using 1 based numbering)");
   for(int i = 0; i < 8; ++i) {
-    res += str_check_size(num_format() % x[i], 21);
-    res += str_check_size(num_format() % y[i], 21);
-    res += str_check_size(num_format() % z[i], 21);
+    res += str_check_size(std::format(num_format, x[i]), 21);
+    res += str_check_size(std::format(num_format, y[i]), 21);
+    res += str_check_size(std::format(num_format, z[i]), 21);
   }
   if(ground_reference_point_) {
     double gx, gy, gz;
     cconv->convert_to_coordinate(*ground_reference_point_, gx, gy, gz);
-    res += str_check_size(num_format() % gx, 21);
-    res += str_check_size(num_format() % gy, 21);
-    res += str_check_size(num_format() % gz, 21);
+    res += str_check_size(std::format(num_format, gx), 21);
+    res += str_check_size(std::format(num_format, gy), 21);
+    res += str_check_size(std::format(num_format, gz), 21);
   } else
     for(int i = 0; i < 3; ++i)
-      res += str_check_size(num_missing() % "", 21);
-  res += write_optional(numint(), full_number_line_, 8);
-  res += write_optional(numint(), full_number_sample_, 8);
-  res += str_check_size(numint() % min_line_, 8);
-  res += str_check_size(numint() % max_line_, 8);
-  res += str_check_size(numint() % min_sample_, 8);
-  res += str_check_size(numint() % max_sample_, 8);
+      res += str_check_size(std::format(num_missing, ""), 21);
+  res += write_optional(numint, full_number_line_, 8);
+  res += write_optional(numint, full_number_sample_, 8);
+  res += str_check_size(std::format(numint, min_line_), 8);
+  res += str_check_size(std::format(numint, max_line_), 8);
+  res += str_check_size(std::format(numint, min_sample_), 8);
+  res += str_check_size(std::format(numint, max_sample_), 8);
   // This is the illumination and sensor position. We don't currently
   // have this in place, we'll need to add this in.
   for(int i = 0; i < 21; ++i)
-    res += str_check_size(num_missing() % "", 21);
+    res += str_check_size(std::format(num_missing, ""), 21);
   return res;
 }
 

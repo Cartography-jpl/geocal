@@ -1,9 +1,9 @@
 #pragma once
 #include "geocal_exception.h"
 #include "string_to_number.h"
-#include <boost/format.hpp>
 #include <boost/algorithm/string/trim.hpp>
 #include <boost/optional.hpp>
+#include <format>
 #include <istream>
 #include <limits>
 #include <string>
@@ -20,9 +20,8 @@ namespace GeoCal {
 // Format and check size.
 //-----------------------------------------------------------------------
 
-inline std::string str_check_size(const boost::basic_format<char>& F, int sz)
+inline std::string str_check_size(const std::string& res, int sz)
 {
-  std::string res = boost::str(F);
   if(static_cast<int>(res.size()) != sz) {
     Exception e;
     e << "Formatted string is not the expected size.\n"
@@ -142,15 +141,13 @@ inline void check_end_of_stream(std::istream& in)
   }
 }
 
+// Format V with F if it is set, otherwise Str_length spaces.
 template<class T>
-inline std::string write_optional(boost::format F, const boost::optional<T>& V,
-                                  int Str_length)
+inline std::string write_optional(std::format_string<const T&> F,
+                                  const boost::optional<T>& V, int Str_length)
 {
   if(V)
-    return str_check_size(F % *V, Str_length);
-  std::string res;
-  for(int i = 0; i < Str_length; ++i)
-    res += " ";
-  return res;
+    return str_check_size(std::format(F, *V), Str_length);
+  return std::string(static_cast<std::size_t>(Str_length), ' ');
 }
 }

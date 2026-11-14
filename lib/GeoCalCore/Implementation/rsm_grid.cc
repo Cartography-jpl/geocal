@@ -683,25 +683,12 @@ void RsmGrid::print(std::ostream& Os) const
 }
 
 namespace {
-boost::format secformat()
-{
-  return boost::format("%|1$03d|%|2$03d|%|3$21s|%|4$21s|%|5$1s|");
-}
-boost::format gplaneformat()
-{
-  return boost::format(
-      "%|1$03d|%|2$+21.14E|%|3$+21.14E|%|4$+21.14E|%|5$+21.14E|%|6$+21.14E|%|7$"
-      "+"
-      "21.14E|%|8$+09d|%|9$+09d|%|10$02d|%|11$02d|%|12$1d|%|13$1d|");
-}
-boost::format igoffformat()
-{
-  return boost::format("%|1$+04d|%|2$+04d|");
-}
-boost::format szformat()
-{
-  return boost::format("%|1$03d|%|2$03d|");
-}
+constexpr char secformat[] = "{:03d}{:03d}{:>21}{:>21}{:>1}";
+constexpr char gplaneformat[] =
+    "{:03d}{:+21.14E}{:+21.14E}{:+21.14E}{:+21.14E}{:+21.14E}{:+21.14E}{:+09d}{"
+    ":+09d}{:02d}{:02d}{:1d}{:1d}";
+constexpr char igoffformat[] = "{:+04d}{:+04d}";
+constexpr char szformat[] = "{:03d}{:03d}";
 } // namespace
 
 //-----------------------------------------------------------------------
@@ -735,10 +722,10 @@ std::string RsmGrid::tre_string() const
   // the interpolation type is.
   std::string int_ord = "1";
   // std::string int_ord = "2";
-  res +=
-      str_check_size(secformat() % row_section_number_ % col_section_number_ %
-                         row_fit_error % col_fit_error % int_ord,
-                     3 + 3 + 21 + 21 + 1);
+  res += str_check_size(std::format(secformat, row_section_number_,
+                                    col_section_number_, row_fit_error,
+                                    col_fit_error, int_ord),
+                        3 + 3 + 21 + 21 + 1);
   // This is the value that the line/sample are recorded relative
   // to. The TRE *only* has positive values, so this number needs to
   // be < the minimum value in the array so we don't need negative
@@ -746,28 +733,20 @@ std::string RsmGrid::tre_string() const
   int refrow = min_value_handle_nan(line_);
   int refcol = min_value_handle_nan(sample_);
   res += str_check_size(
-      gplaneformat() % number_z() % z_delta_ % x_delta_ % y_delta_ % z_start_ %
-          x_start_ % y_start_ % refrow % refcol % total_number_row_digit_ %
-          total_number_col_digit_ % number_fractional_row_digit_ %
-          number_fractional_col_digit_,
+      std::format(gplaneformat, number_z(), z_delta_, x_delta_, y_delta_,
+                  z_start_, x_start_, y_start_, refrow, refcol,
+                  total_number_row_digit_, total_number_col_digit_,
+                  number_fractional_row_digit_, number_fractional_col_digit_),
       3 + 6 * 21 + 2 * 9 + 2 * 2 + 2 * 1);
   for(int i = 1; i < number_z(); ++i) {
     // Offset held to 0 for now
     int xoff = 0;
     int yoff = 0;
-    res += str_check_size(igoffformat() % xoff % yoff, 2 * 4);
+    res += str_check_size(std::format(igoffformat, xoff, yoff), 2 * 4);
   }
   // The actual grid value size depends on the total_number_rol_digit_
   // and total_number_col_digit_, so we need to create it here rather
   // than having a static variable defined.
-  boost::format lnform("%|1$0" + std::to_string(total_number_row_digit_) +
-                       "d|");
-  boost::format lnnanform("%|1$" + std::to_string(total_number_row_digit_) +
-                          "s|");
-  boost::format smpform("%|1$0" + std::to_string(total_number_col_digit_) +
-                        "d|");
-  boost::format smpnanform("%|1$" + std::to_string(total_number_col_digit_) +
-                           "s|");
   double lnscale = pow(10, number_fractional_row_digit_);
   double smpscale = pow(10, number_fractional_col_digit_);
   for(int i = 0; i < number_z(); ++i) {
@@ -779,30 +758,40 @@ std::string RsmGrid::tre_string() const
         << "  number_y(" << i << "): " << number_y(i) << "\n";
       throw e;
     }
-    res += str_check_size(szformat() % number_x(i) % number_y(i), 2 * 3);
+    res +=
+        str_check_size(std::format(szformat, number_x(i), number_y(i)), 2 * 3);
     for(int i1 = 0; i1 < number_x(i); ++i1)
       for(int i2 = 0; i2 < number_y(i); ++i2) {
         if(std::isnan(line_(i1, i2, i)))
-          res += str_check_size(lnnanform % "", total_number_row_digit_);
+          res +=
+              str_check_size(std::format("{:>{}}", "", total_number_row_digit_),
+                             total_number_row_digit_);
         else
           res += str_check_size(
-              lnform % static_cast<int>(
-                           floor((line_(i1, i2, i) - refrow) * lnscale + 0.5)),
+              std::format("{:0{}d}",
+                          static_cast<int>(floor(
+                              (line_(i1, i2, i) - refrow) * lnscale + 0.5)),
+                          total_number_row_digit_),
               total_number_row_digit_);
         if(std::isnan(sample_(i1, i2, i)))
-          res += str_check_size(smpnanform % "", total_number_col_digit_);
+          res +=
+              str_check_size(std::format("{:>{}}", "", total_number_col_digit_),
+                             total_number_col_digit_);
         else
           res += str_check_size(
-              smpform % static_cast<int>(floor(
-                            (sample_(i1, i2, i) - refcol) * smpscale + 0.5)),
+              std::format("{:0{}d}",
+                          static_cast<int>(floor(
+                              (sample_(i1, i2, i) - refcol) * smpscale + 0.5)),
+                          total_number_col_digit_),
               total_number_col_digit_);
       }
   }
   // Don't fill in the row and column fit error
   // std::string row_fit_error="";
   // std::string col_fit_error="";
-  // res += str_check_size(secformat() % row_section_number_ % col_section_number_
-  // 			% row_fit_error % col_fit_error,
+  // res += str_check_size(std::format(secformat, row_section_number_,
+  //                                   col_section_number_, row_fit_error,
+  //                                   col_fit_error),
   // 			3 + 3 + 21 + 21);
   // res += str_check_size(scaleformat % line_offset_ % sample_offset_ %
   // 			x_offset_ % y_offset_ % z_offset_, 5 * 21);

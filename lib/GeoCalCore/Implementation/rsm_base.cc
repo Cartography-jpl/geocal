@@ -41,10 +41,7 @@ GEOCAL_IMPLEMENT(RsmBase);
 #endif
 
 namespace {
-boost::format f_format()
-{
-  return boost::format("%|1$-80s|%|2$-40s|");
-}
+constexpr char f_format[] = "{:<80}{:<40}";
 } // namespace
 
 //-----------------------------------------------------------------------
@@ -55,7 +52,7 @@ boost::format f_format()
 std::string RsmBase::base_tre_string() const
 {
   return str_check_size(
-      f_format() % image_identifier_ % rsm_support_data_edition_, 120);
+      std::format(f_format, image_identifier_, rsm_support_data_edition_), 120);
 }
 
 void RsmBase::base_read_tre_string(std::istream& In)

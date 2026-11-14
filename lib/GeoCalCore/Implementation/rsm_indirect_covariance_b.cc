@@ -52,22 +52,10 @@ GEOCAL_IMPLEMENT(RsmIndirectCovarianceB);
 //-----------------------------------------------------------------------
 
 namespace {
-boost::format numint()
-{
-  return boost::format("%|1$02d|");
-}
-boost::format numint1()
-{
-  return boost::format("%|1$01d|");
-}
-boost::format num_format()
-{
-  return boost::format("%|1$+21.14E|");
-}
-boost::format date_format()
-{
-  return boost::format("%|1$-8s|");
-}
+constexpr char numint[] = "{:02d}";
+constexpr char numint1[] = "{:01d}";
+constexpr char num_format[] = "{:+21.14E}";
+constexpr char date_format[] = "{:<8}";
 } // namespace
 
 std::string RsmIndirectCovarianceB::tre_string() const
@@ -77,16 +65,16 @@ std::string RsmIndirectCovarianceB::tre_string() const
   res += (has_indirect_error_covariance() ? "Y" : "N");
   res += (has_unmodeled_error_covariance() ? "Y" : "N");
   if(has_indirect_error_covariance()) {
-    res += str_check_size(numint() % number_original_parameter(), 2);
+    res += str_check_size(std::format(numint, number_original_parameter()), 2);
     int num_subgroup = static_cast<int>(subgroup_.size());
-    res += str_check_size(numint() % num_subgroup, 2);
-    res += str_check_size(date_format() % cvdate, 8);
+    res += str_check_size(std::format(numint, num_subgroup), 2);
+    res += str_check_size(std::format(date_format, cvdate), 8);
     res += rsm_b_parm_tre_string();
     for(int i = 0; i < num_subgroup; ++i)
       res += subgroup_[static_cast<std::size_t>(i)]->tre_string();
     for(int i = 0; i < m_.rows(); ++i)
       for(int j = 0; j < m_.cols(); ++j)
-        res += str_check_size(num_format() % m_(i, j), 21);
+        res += str_check_size(std::format(num_format, m_(i, j)), 21);
   }
   if(has_unmodeled_error_covariance()) {
     res += ucov_->tre_string();
@@ -350,21 +338,24 @@ RsmBUnmodeledCovariance::RsmBUnmodeledCovariance(
 
 std::string RsmBSubgroup::tre_string() const
 {
-  std::string res = str_check_size(numint() % number_parameter(), 2);
+  std::string res = str_check_size(std::format(numint, number_parameter()), 2);
   for(int i = 0; i < number_parameter(); ++i)
     for(int j = i; j < number_parameter(); ++j)
-      res += str_check_size(num_format() % cov_(i, j), 21);
-  res += str_check_size(numint1() % time_correlation_domain_flag_, 1);
+      res += str_check_size(std::format(num_format, cov_(i, j)), 21);
+  res += str_check_size(std::format(numint1, time_correlation_domain_flag_), 1);
   res += (is_csm_correlation() ? "Y" : "N");
   if(!is_csm_correlation()) {
-    res += str_check_size(numint1() % time_correlation_.rows(), 1);
+    res += str_check_size(std::format(numint1, time_correlation_.rows()), 1);
     for(int i = 0; i < time_correlation_.rows(); ++i) {
-      res += str_check_size(num_format() % time_correlation_(i, 0), 21);
-      res += str_check_size(num_format() % time_correlation_(i, 1), 21);
+      res +=
+          str_check_size(std::format(num_format, time_correlation_(i, 0)), 21);
+      res +=
+          str_check_size(std::format(num_format, time_correlation_(i, 1)), 21);
     }
   } else {
     for(int i = 0; i < 4; ++i)
-      res += str_check_size(num_format() % time_correlation_(0, i), 21);
+      res +=
+          str_check_size(std::format(num_format, time_correlation_(0, i)), 21);
   }
   return res;
 }
@@ -399,24 +390,32 @@ std::string RsmBUnmodeledCovariance::tre_string() const
   std::string res;
   for(int i = 0; i < cov_.rows(); ++i)
     for(int j = i; j < cov_.cols(); ++j)
-      res += str_check_size(num_format() % cov_(i, j), 21);
+      res += str_check_size(std::format(num_format, cov_(i, j)), 21);
   res += (is_csm_correlation() ? "Y" : "N");
   if(!is_csm_correlation()) {
-    res += str_check_size(numint1() % row_time_correlation_.rows(), 1);
+    res +=
+        str_check_size(std::format(numint1, row_time_correlation_.rows()), 1);
     for(int i = 0; i < row_time_correlation_.rows(); ++i) {
-      res += str_check_size(num_format() % row_time_correlation_(i, 0), 21);
-      res += str_check_size(num_format() % row_time_correlation_(i, 1), 21);
+      res += str_check_size(
+          std::format(num_format, row_time_correlation_(i, 0)), 21);
+      res += str_check_size(
+          std::format(num_format, row_time_correlation_(i, 1)), 21);
     }
-    res += str_check_size(numint1() % col_time_correlation_.rows(), 1);
+    res +=
+        str_check_size(std::format(numint1, col_time_correlation_.rows()), 1);
     for(int i = 0; i < col_time_correlation_.rows(); ++i) {
-      res += str_check_size(num_format() % col_time_correlation_(i, 0), 21);
-      res += str_check_size(num_format() % col_time_correlation_(i, 1), 21);
+      res += str_check_size(
+          std::format(num_format, col_time_correlation_(i, 0)), 21);
+      res += str_check_size(
+          std::format(num_format, col_time_correlation_(i, 1)), 21);
     }
   } else {
     for(int i = 0; i < 4; ++i)
-      res += str_check_size(num_format() % row_time_correlation_(0, i), 21);
+      res += str_check_size(
+          std::format(num_format, row_time_correlation_(0, i)), 21);
     for(int i = 0; i < 4; ++i)
-      res += str_check_size(num_format() % col_time_correlation_(0, i), 21);
+      res += str_check_size(
+          std::format(num_format, col_time_correlation_(0, i)), 21);
   }
   return res;
 }

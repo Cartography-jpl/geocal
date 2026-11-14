@@ -847,3 +847,8 @@ replaced it long ago.
   instead of `boost::bad_lexical_cast`; in python both are a
   `RuntimeError`, with the new message. TRE fields longer than 1000
   characters no longer overflow a buffer.
+- C++: `boost::format` is replaced by `std::format` (the RSM TRE and the
+  CSEPHB/CSATTB DES writers). The TRE and DES text is unchanged (checked
+  byte for byte for every RSM golden archive and the DES test orbits).
+  `str_check_size` in `tre_support.h` now takes the formatted string,
+  and `write_optional` a `std::format` string.

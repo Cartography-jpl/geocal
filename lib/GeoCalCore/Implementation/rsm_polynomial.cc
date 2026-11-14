@@ -400,14 +400,8 @@ void RsmPolynomial::print(std::ostream& Os) const
 }
 
 namespace {
-boost::format sizeformat()
-{
-  return boost::format("%|1$01d|%|2$01d|%|3$01d|%|4$03d|");
-}
-boost::format coeffformat()
-{
-  return boost::format("%|1$+21.14E|");
-}
+constexpr char sizeformat[] = "{:01d}{:01d}{:01d}{:03d}";
+constexpr char coeffformat[] = "{:+21.14E}";
 } // namespace
 
 //-----------------------------------------------------------------------
@@ -428,8 +422,9 @@ std::string RsmPolynomial::tre_string() const
     throw Exception(
         "The maximum polynomial order supported by the NITF TRE is 5");
   std::string s1 = str_check_size(
-      sizeformat() % (coefficient_.rows() - 1) % (coefficient_.cols() - 1) %
-          (coefficient_.depth() - 1) % coefficient_.size(),
+      std::format(sizeformat, (coefficient_.rows() - 1),
+                  (coefficient_.cols() - 1), (coefficient_.depth() - 1),
+                  coefficient_.size()),
       1 + 1 + 1 + 3);
   // Seems odd, but for whatever reason this is stored in column major
   // form in a TRE rather than row major. So we need to flip the order here to
@@ -437,7 +432,8 @@ std::string RsmPolynomial::tre_string() const
   for(int k = 0; k < coefficient_.depth(); ++k)
     for(int j = 0; j < coefficient_.cols(); ++j)
       for(int i = 0; i < coefficient_.rows(); ++i)
-        s1 += str_check_size(coeffformat() % coefficient_(i, j, k), 21);
+        s1 +=
+            str_check_size(std::format(coeffformat, coefficient_(i, j, k)), 21);
   return s1;
 }
 

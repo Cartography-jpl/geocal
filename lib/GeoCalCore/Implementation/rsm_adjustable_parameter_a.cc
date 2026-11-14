@@ -33,24 +33,15 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameterA);
 //-----------------------------------------------------------------------
 
 namespace {
-boost::format numint()
-{
-  return boost::format("%|1$02d|");
-}
-boost::format numint_missing()
-{
-  return boost::format("%|1$2s|");
-}
-boost::format num_format()
-{
-  return boost::format("%|1$+21.14E|");
-}
+constexpr char numint[] = "{:02d}";
+constexpr char numint_missing[] = "{:>2}";
+constexpr char num_format[] = "{:+21.14E}";
 } // namespace
 
 std::string RsmAdjustableParameterA::tre_string() const
 {
   std::string res = base_tre_string();
-  res += str_check_size(numint() % num_parameter(), 2);
+  res += str_check_size(std::format(numint, num_parameter()), 2);
   const LocalRcConverter* gconv =
       dynamic_cast<const LocalRcConverter*>(coordinate_converter().get());
   if(!gconv)
@@ -58,20 +49,21 @@ std::string RsmAdjustableParameterA::tre_string() const
         "Writing a RSMAPA TRE only supports LocalRcConverter. This is by "
         "definition of how the RSM adjustable parameters work");
   for(std::size_t i = 0; i < 3; ++i)
-    res += str_check_size(num_format() % gconv->parameter()->cf_offset[i], 21);
+    res += str_check_size(
+        std::format(num_format, gconv->parameter()->cf_offset[i]), 21);
   // This is column major order
   for(int j = 0; j < 3; ++j)
     for(auto& i : gconv->parameter()->cf_to_rc)
-      res += str_check_size(num_format() % i[j], 21);
+      res += str_check_size(std::format(num_format, i[j]), 21);
   for(int i = 0; i < parm_index.rows(); ++i) {
     if(parm_index(i) > 0)
-      res += str_check_size(numint() % parm_index(i), 2);
+      res += str_check_size(std::format(numint, parm_index(i)), 2);
     else
-      res += str_check_size(numint_missing() % "", 2);
+      res += str_check_size(std::format(numint_missing, ""), 2);
   }
   blitz::Array<double, 1> parm = parameter();
   for(int i = 0; i < parm.rows(); ++i)
-    res += str_check_size(num_format() % parm(i), 21);
+    res += str_check_size(std::format(num_format, parm(i)), 21);
   return res;
 }
 

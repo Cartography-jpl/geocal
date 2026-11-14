@@ -9,11 +9,11 @@ BOOST_FIXTURE_TEST_SUITE(tre_support, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(str_check_size_test)
 {
-  BOOST_CHECK_EQUAL(str_check_size(boost::format("%05d") % 42, 5), "00042");
-  BOOST_CHECK_EQUAL(str_check_size(boost::format("%+8.3f") % 1.5, 8),
+  BOOST_CHECK_EQUAL(str_check_size(std::format("{:05d}", 42), 5), "00042");
+  BOOST_CHECK_EQUAL(str_check_size(std::format("{:+8.3f}", 1.5), 8),
                     "  +1.500");
-  BOOST_CHECK_THROW(str_check_size(boost::format("%05d") % 42, 4), Exception);
-  BOOST_CHECK_THROW(str_check_size(boost::format("%d") % 123456, 5), Exception);
+  BOOST_CHECK_THROW(str_check_size(std::format("{:05d}", 42), 4), Exception);
+  BOOST_CHECK_THROW(str_check_size(std::format("{:d}", 123456), 5), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(read_size_test)

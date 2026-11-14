@@ -384,30 +384,12 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
 }
 
 namespace {
-boost::format frontpart()
-{
-  return boost::format("%|1$01d|%|2$01d|");
-}
-boost::format largangeorder()
-{
-  return boost::format("%|1$01d|");
-}
-boost::format nextpart()
-{
-  return boost::format("%|1$01d|%|2$01d|%|3$013.9f|%|4$8s|%|5$16s|%|6$05d|");
-}
-boost::format numformat()
-{
-  return boost::format("%|1$+012.2f|");
-}
-boost::format attnumformat()
-{
-  return boost::format("%|1$+18.15f|");
-}
-boost::format resformat()
-{
-  return boost::format("%|1$09d|");
-}
+constexpr char frontpart[] = "{:01d}{:01d}";
+constexpr char largangeorder[] = "{:01d}";
+constexpr char nextpart[] = "{:01d}{:01d}{:013.9f}{:>8}{:>16}{:05d}";
+constexpr char numformat[] = "{:+012.2f}";
+constexpr char attnumformat[] = "{:+18.15f}";
+constexpr char resformat[] = "{:09d}";
 } // namespace
 
 //-----------------------------------------------------------------------
@@ -439,21 +421,25 @@ void PosCsephb::min_time_split(std::string& d_mtime, std::string& t_mtime) const
 
 void PosCsephb::des_write(std::ostream& Os) const
 {
-  Os << str_check_size(frontpart() % e_quality_ % itype_, 2);
+  Os << str_check_size(std::format(frontpart, static_cast<int>(e_quality_),
+                                   static_cast<int>(itype_)),
+                       2);
   if(itype_ == LAGRANGE)
-    Os << str_check_size(largangeorder() % lagrange_order_, 1);
+    Os << str_check_size(
+        std::format(largangeorder, static_cast<int>(lagrange_order_)), 1);
   // Indicate 1 for ECF, 0 for ECI
   int coor_frame = (is_cf_ ? 1 : 0);
   std::string d_mtime, t_mtime;
   min_time_split(d_mtime, t_mtime);
-  Os << str_check_size(nextpart() % e_source_ % coor_frame % tstep_ % d_mtime %
-                           t_mtime % pos.rows(),
+  Os << str_check_size(std::format(nextpart, static_cast<int>(e_source_),
+                                   coor_frame, tstep_, d_mtime, t_mtime,
+                                   pos.rows()),
                        1 + 1 + 13 + 8 + 16 + 5);
   for(int i = 0; i < pos.rows(); ++i)
-    Os << str_check_size(numformat() % pos(i, 0), 12)
-       << str_check_size(numformat() % pos(i, 1), 12)
-       << str_check_size(numformat() % pos(i, 2), 12);
-  Os << str_check_size(resformat() % 0, 9);
+    Os << str_check_size(std::format(numformat, pos(i, 0)), 12)
+       << str_check_size(std::format(numformat, pos(i, 1)), 12)
+       << str_check_size(std::format(numformat, pos(i, 2)), 12);
+  Os << str_check_size(std::format(resformat, 0), 9);
 }
 
 //-----------------------------------------------------------------------
@@ -635,22 +621,26 @@ void AttCsattb::min_time_split(std::string& d_mtime, std::string& t_mtime) const
 
 void AttCsattb::des_write(std::ostream& Os) const
 {
-  Os << str_check_size(frontpart() % a_quality_ % itype_, 2);
+  Os << str_check_size(std::format(frontpart, static_cast<int>(a_quality_),
+                                   static_cast<int>(itype_)),
+                       2);
   if(itype_ == LAGRANGE)
-    Os << str_check_size(largangeorder() % lagrange_order_, 1);
+    Os << str_check_size(
+        std::format(largangeorder, static_cast<int>(lagrange_order_)), 1);
   // Indicate 1 for ECF, 0 for ECI
   int coor_frame = (is_cf_ ? 1 : 0);
   std::string d_mtime, t_mtime;
   min_time_split(d_mtime, t_mtime);
-  Os << str_check_size(nextpart() % a_source_ % coor_frame % tstep_ % d_mtime %
-                           t_mtime % att.rows(),
+  Os << str_check_size(std::format(nextpart, static_cast<int>(a_source_),
+                                   coor_frame, tstep_, d_mtime, t_mtime,
+                                   att.rows()),
                        1 + 1 + 13 + 8 + 16 + 5);
   for(int i = 0; i < att.rows(); ++i)
-    Os << str_check_size(attnumformat() % att(i, 0), 18)
-       << str_check_size(attnumformat() % att(i, 1), 18)
-       << str_check_size(attnumformat() % att(i, 2), 18)
-       << str_check_size(attnumformat() % att(i, 3), 18);
-  Os << str_check_size(resformat() % 0, 9);
+    Os << str_check_size(std::format(attnumformat, att(i, 0)), 18)
+       << str_check_size(std::format(attnumformat, att(i, 1)), 18)
+       << str_check_size(std::format(attnumformat, att(i, 2)), 18)
+       << str_check_size(std::format(attnumformat, att(i, 3)), 18);
+  Os << str_check_size(std::format(resformat, 0), 9);
 }
 
 //-----------------------------------------------------------------------

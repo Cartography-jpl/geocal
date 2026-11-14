@@ -34,10 +34,7 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameter);
 //-----------------------------------------------------------------------
 
 namespace {
-boost::format f_format()
-{
-  return boost::format("%|1$-80s|%|2$-40s|%|3$-40s|");
-}
+constexpr char f_format[] = "{:<80}{:<40}{:<40}";
 } // namespace
 
 //-----------------------------------------------------------------------
@@ -47,8 +44,9 @@ boost::format f_format()
 
 std::string RsmAdjustableParameter::base_tre_string() const
 {
-  return str_check_size(f_format() % image_identifier_ %
-                            rsm_support_data_edition_ % triangulation_id_,
+  return str_check_size(std::format(f_format, image_identifier_,
+                                    rsm_support_data_edition_,
+                                    triangulation_id_),
                         80 + 40 + 40);
 }
 

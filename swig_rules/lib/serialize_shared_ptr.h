@@ -78,10 +78,11 @@ public:
   void reset() BOOST_SP_NOEXCEPT { boost::shared_ptr<T>::reset(); }
   void reset(T* r)
   {
-    // We'll put in a proper deleter shortly.
-    boost::shared_ptr<T> t2(r, null_deleter());
-    boost::shared_ptr<SWIG_MAPPER_NAMESPACE::GenericObject> v2 =
-        boost::dynamic_pointer_cast<SWIG_MAPPER_NAMESPACE::GenericObject>(t2);
+    // A pointer that doesn't own r (an empty owner, so no control block),
+    // only so the director check can look at the object.
+    boost::shared_ptr<SWIG_MAPPER_NAMESPACE::GenericObject> v2(
+        boost::shared_ptr<SWIG_MAPPER_NAMESPACE::GenericObject>(),
+        dynamic_cast<SWIG_MAPPER_NAMESPACE::GenericObject*>(r));
     if(v2 &&
        SWIG_MAPPER_NAMESPACE::SwigTypeMapperBase::is_python_director(v2)) {
       boost::shared_ptr<T> t = boost::dynamic_pointer_cast<T>(

@@ -1858,3 +1858,14 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   `shared_ptr_helper`, reached from `our_shared_ptr::reset` (`swig_rules/lib/serialize_shared_ptr.h`) in
   `ground_mask.cc` (next entry); `make check` 215/215; python 2178 passed, 358 skipped, 14 xfailed (the
   baseline, so the 9 are fixed); `make mypy` clean.
+
+### 2026-11-14: gcc 16 `-Warray-bounds` in `our_shared_ptr::reset`
+
+* The 4 warnings of the new env (rifle's `build-newest` had them too): gcc 16 inlines `our_shared_ptr::reset`
+  (`swig_rules/lib/serialize_shared_ptr.h`) into `ground_mask.cc` and confuses the 32 byte control block of
+  the temporary `shared_ptr(r, null_deleter())` with the `shared_ptr_helper` that Boost's `sp_ms_deleter`
+  destroys. A false positive, but it would fail `build-werror` and the zero warning rule. The temporary
+  only exists so `is_python_director` can look at the object (every caller only uses the pointer), so it is
+  now a non-owning aliasing `shared_ptr` with an empty owner: no control block, no allocation, no warning.
+  Full rebuild: 0 warnings, `make check` 215/215, python 2178 passed (the director serialization tests go
+  through this path).

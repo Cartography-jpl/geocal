@@ -75,10 +75,19 @@ Results on frenchpeas, 2026-11-14: 8 ok with the ECOSTRESS source; 1 ok and 7 sk
 
 ### 0.5 Still open
 
-1. **Phase 5 will break the ECOSTRESS sources** (`boost::shared_ptr` to `std::shared_ptr`), and a shim can't
-   fix that. When it does, either ECOSTRESS gets a branch for geocal 2.0 that `--with-ecostress-source`
-   points at (preferred, it is needed anyway), or the test is configured off for a while. Decide at the start
-   of Phase 5.
+1. **Later phases break the ECOSTRESS sources** (checked against the eight sources, 2026-11-14; the
+   modernization plan's Phases 3–5 have the steps):
+   * Phase 3 (GSL): `ecostress_image_ground_connection.h` includes `geocal_gsl_root.h`, for `root` and
+     `root_with_derivative`. Those functions stay; if the header is renamed, the test's include directory
+     gets a forwarding header.
+   * Phase 4 (`std::array`): `ecostress_orbit.cc` line 113, `boost::array<double, 3> pos_off`, is assigned
+     a look vector. A shim can't fix it; `decltype(CartesianFixedLookVector::look_vector)` in ECOSTRESS
+     `master` compiles against 1.28 and 2.0.
+   * Phase 5 (`boost::shared_ptr` to `std::shared_ptr`): every source. Proposed: a branch of
+     `ecostress-level1` with the eight sources converted by `boost_to_std_ptr.py`, which
+     `--with-ecostress-source` points at, so the archives are checked through the pointer conversion, the
+     phase where they matter most. The alternative is the test reduced to the one geocal archive until
+     ECOSTRESS itself moves. The maintainer decides (modernization plan §10, open item 16).
 2. **Phase 6 (nanobind):** the python path, once ECOSTRESS's wrappers and python are ported:
    `L1bGeoQaFile` reading these QA files (ECOSTRESS has `tests/unit/l1b_geo_qa_file_test.py`). The thing to
    watch is `serialize_read_generic_string` returning the right python class for an object whose class is in
@@ -90,7 +99,8 @@ Results on frenchpeas, 2026-11-14: 8 ok with the ECOSTRESS source; 1 ok and 7 sk
    `GeometricModelImageHandleFill`. ECOSTRESS serializes these only in its unit tests or between its own
    processes, not into products, so synthetic archives (§5 step 3 below) were not made. Add them if one of
    these turns out to be persisted.
-5. `geocal.pc` lacks `-pthread` (§4); not fixed here.
+5. ~~`geocal.pc` lacks `-pthread` (§4).~~ Fixed 2026-11-14: `geocal.pc.in` has `PTHREAD_CFLAGS` and
+   `PTHREAD_LIBS`.
 6. In ECOSTRESS: `L1bGeoQaFile.tpcol()` fails on a collection 3 file, since the pass datasets are empty (§2).
 
 ### 0.6 The rifle check

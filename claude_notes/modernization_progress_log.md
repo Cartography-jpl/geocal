@@ -1700,3 +1700,20 @@ Details and reasoning in `ecostress_golden_archives_plan.md`.
 * Baseline: geocal 1.28 and `develop_2_0` at `10703ee0` write the same bytes for all 8. 8 ok on frenchpeas.
 * Open: Phase 5 breaks the ECOSTRESS sources (needs an ECOSTRESS branch); the python path in Phase 6; a run
   on rifle; `geocal.pc` lacks `-pthread` (Blitz needs it; found building against the installed 2.0).
+
+### 2026-11-14: plan review after Phase 2
+
+The plan was read in full against the tree at `4d2a941e`; what changed is listed in its §0.8.
+
+* The plan's "Next" said Phase 3. Its own §5 puts review pass 1 after Phase 2, with backport batch 2 after
+  the fix plan. Corrected; review pass 1 is the next step.
+* The eight ECOSTRESS sources `ecostress_archive_check` compiles were checked against what Phases 3–5 change:
+  one include (`geocal_gsl_root.h`, Phase 3), one `boost::array` line (`ecostress_orbit.cc`, Phase 4), then
+  every pointer (Phase 5). The phases have the steps; the Phase 5 choice is open item 16 of §10.
+* `geocal.pc.in` now has `PTHREAD_CFLAGS` and `PTHREAD_LIBS`. Reproduced first: a one line program including
+  `geocal/geocal_time.h`, compiled with `-std=c++23` and `pkg-config --cflags geocal`, stopped at Blitz's
+  `#error` about thread support; with the regenerated `geocal.pc` it compiles. The library's own build was
+  never affected (`AX_PTHREAD` adds the flag to `CXXFLAGS`). Not a backport: 1.28's `geocal.pc` has the flag.
+* §11 got the rows for framework and the skeleton from Phase 2 and from the ECOSTRESS archive work.
+* `ci_local.sh` builds a clone with no ECOSTRESS source next to it, so its configurations skip the ECOSTRESS
+  classes unless `CI_CONFIGURE_FLAGS` has `--with-ecostress-source=DIR`. Noted in Phase 0 step 5, not changed.

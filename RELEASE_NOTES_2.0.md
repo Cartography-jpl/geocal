@@ -329,6 +329,10 @@ replaced it long ago.
 - Added `--enable-python-editable-mode` to configure (and
   `PYTHON_EDITABLE_MODE=t` for make) to install the pure python code as an
   editable pip install.
+- `geocal.pc` has `-pthread` in its flags again. Without it a program
+  compiled with `pkg-config --cflags geocal` and `-std=c++23` stopped in
+  Blitz's thread safety check ("Blitz is configured with
+  --enable-threadsafe, but no compiler thread support is found").
 - Added `--with-ecostress-source[=DIR]` to configure, and the test program
   `ecostress_archive_check` (run by `make check`, or alone with
   `make ecostress-archive-check`). It reads serialized objects taken from

@@ -125,14 +125,16 @@ VicarFile::VicarFile(const std::string& Fname, access_type Access,
 // The VICAR RTL only compresses integer data. Writing compressed REAL or
 // DOUB data crashes the RTL (a segmentation fault in compress_writ_rec),
 // so refuse it up front.
-static void check_compression_type(const std::string& Type,
-                                   VicarFile::compression Compress)
+namespace {
+void check_compression_type(const std::string& Type,
+                            VicarFile::compression Compress)
 {
   if(Compress != VicarFile::NONE && (Type == "REAL" || Type == "DOUB"))
     throw Exception("VICAR can't write compressed " + Type +
                     " data (the RTL crashes). Use BYTE, HALF or FULL, or no "
                     "compression");
 }
+} // namespace
 #endif
 
 //-----------------------------------------------------------------------

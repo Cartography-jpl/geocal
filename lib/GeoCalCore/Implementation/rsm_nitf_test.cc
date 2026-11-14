@@ -21,8 +21,10 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // to see if boost_nitf_rsm is in the path, if not then don't run this.
   if(boost::process::v2::environment::find_executable("boost_nitf_rsm").empty())
     return;
-  rsm_write_nitf("test_out/rsm_out.ntf", rsm);
-  boost::shared_ptr<Rsm> rsmr = rsm_read_nitf("test_out/rsm_out.ntf",
+  // A file name with a space in it (the command used to be split at
+  // white space).
+  rsm_write_nitf("test_out/rsm out.ntf", rsm);
+  boost::shared_ptr<Rsm> rsmr = rsm_read_nitf("test_out/rsm out.ntf",
 					      Ecr::EARTH_NAIF_CODE);
   // std::cerr << *rsmr << "\n";
 }

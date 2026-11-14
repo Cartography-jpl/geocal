@@ -4,7 +4,7 @@ from .sqlite_shelf import write_shelve
 from functools import partial
 import numpy as np
 import geocal_swig
-from multiprocessing import Pool
+from multiprocessing import get_context
 import logging
 
 
@@ -93,7 +93,10 @@ def parallel_process_image(
         if number_process == 1:
             _ = list(map(do_parallel_process, process_list))
         else:
-            pool = Pool(number_process)
+            # fork, not python 3.14's default forkserver: the jobs write to
+            # out, a memory mapped file, which only fork shares with the
+            # workers (pickling a np.memmap copies it).
+            pool = get_context("fork").Pool(number_process)
             _ = pool.map(do_parallel_process, process_list)
     return job_index
 

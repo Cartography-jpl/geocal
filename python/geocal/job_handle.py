@@ -1,10 +1,13 @@
 import multiprocessing as mp
+from multiprocessing.context import ForkProcess
 import time
 import os
 
 
-class JobHandle(mp.Process):
-    """This adds some basic handling of a mp.Process. This gives a
+class JobHandle(ForkProcess):
+    """This adds some basic handling of a mp.Process (always started with
+    fork: a job runs a method of an object that may not be picklable, which
+    python 3.14's default start method, forkserver, would need). This gives a
     unix make like dependency, which checks the status of children
     when they finish and trigger an error, and also uses a queue to
     notify other interested classes when a child finishs (to allow for
@@ -16,7 +19,7 @@ class JobHandle(mp.Process):
 
     def __init__(self):
         """Initialize job. This waits if too many jobs are already running"""
-        mp.Process.__init__(self)
+        ForkProcess.__init__(self)
         # We want to kill this if the parent dies
         self.daemon = True
         self.job_id = JobHandle.next_id
@@ -30,12 +33,12 @@ class JobHandle(mp.Process):
         while len(JobHandle.pool) >= JobHandle.maxpool:
             JobHandle.wait()
         JobHandle.pool[self.job_id] = self
-        mp.Process.start(self)
+        ForkProcess.start(self)
 
     # Version of join that checks exit status
     def join(self):
         if not self.is_done:
-            mp.Process.join(self)
+            ForkProcess.join(self)
             self.is_done = True
             if self.exitcode != 0:
                 raise RuntimeError("Child process failed")

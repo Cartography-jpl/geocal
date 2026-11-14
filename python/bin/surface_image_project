@@ -5,7 +5,7 @@
 
 import geocal
 import multiprocessing
-from multiprocessing import Pool
+from multiprocessing import get_context
 
 version = "June 10, 2015"
 usage='''Usage: 
@@ -102,7 +102,7 @@ class ProjectWrap(object):
 
 func = ProjectWrap(args.basefname, igccol, mi, args.scale, args.grid_spacing)
 if(args.number_process > 1):
-    pool = Pool(args.number_process)
+    pool = get_context("fork").Pool(args.number_process)
     res = pool.map(func, range(igccol.number_image))
     pool.close()
 else:

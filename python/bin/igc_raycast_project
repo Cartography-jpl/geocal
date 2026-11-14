@@ -4,7 +4,7 @@
 # a map projected image.
 
 import geocal
-from multiprocessing import Pool
+from multiprocessing import get_context
 import numpy as np
 import math
 import logging
@@ -123,7 +123,7 @@ else:
     mp = None
 
 if(args.number_process > 1):
-    pool = Pool(args.number_process)
+    pool = get_context("fork").Pool(args.number_process)
 else:
     pool = None
 if(args.process_number_line is not None):

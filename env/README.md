@@ -28,7 +28,10 @@ change `linux/pixi.toml`, carry the change over.
 | Directory | Purpose | Locked |
 |---|---|---|
 | `gcc14/` | The minimums: gcc 14, Boost 1.84, python 3.13 | yes |
-| `newest/` | The canary: gcc 16 and the newest packages the afids packages allow. A failure here is a finding to record, not a broken tree. (As of 2026-11-10 the afids packages hold Boost at 1.84 and python at 3.13, so only the compiler is newer.) | no, on purpose |
+| `newest/` | The canary: gcc 16 and the newest packages the afids packages allow. A failure here is a finding to record, not a broken tree. (Since the afids `_2` packages of 2026-11-14, the default environment solves to gcc 16, Boost 1.92 and python 3.14 too, so the canary only differs once conda-forge moves past those.) | no, on purpose |
+
+To move the default environment to newer packages, run `make update-env PIXI_LOCKED=no`
+and then, once the build and tests pass, `make update-lock`.
 
 Create one with `make create-env ENV_NAME=gcc14` (the environment and build directory is
 `../../geocal-build/build-gcc14`), and refresh the canary with `make update-env ENV_NAME=newest`

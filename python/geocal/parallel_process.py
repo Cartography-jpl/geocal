@@ -7,7 +7,7 @@ import os
 import pickle
 from collections.abc import Callable
 from functools import partial
-from multiprocessing import Pool
+from multiprocessing import get_context
 from typing import Any
 
 import geocal_swig
@@ -112,7 +112,10 @@ def parallel_process_image(
         if number_process == 1:
             _ = list(map(do_parallel_process, process_list))
         else:
-            pool = Pool(number_process)
+            # fork, not python 3.14's default forkserver: the jobs write to
+            # out, a memory mapped file, which only fork shares with the
+            # workers (pickling a np.memmap copies it).
+            pool = get_context("fork").Pool(number_process)
             _ = pool.map(do_parallel_process, process_list)
     return job_index
 

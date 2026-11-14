@@ -11,6 +11,10 @@
 # something).
 # ---------------------------------------------------------------------------
 PIXI_LOCKED=yes
+# pixi reads its own PIXI_LOCKED environment variable (true/false), and make
+# exports a variable given on its command line, so "make PIXI_LOCKED=no"
+# would make pixi fail. Keep ours out of pixi's environment.
+unexport PIXI_LOCKED
 
 mkfile_dir := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 # Which environment: empty for the default development environment

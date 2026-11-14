@@ -7,7 +7,7 @@ import numpy as np
 import subprocess
 import os
 import logging
-from multiprocessing import Pool
+from multiprocessing import get_context
 
 version = "July 10, 2020"
 usage='''Usage:
@@ -287,7 +287,7 @@ if(do_raycast):
     mi = igc_map.map_info
     igc_map = None
     if(args.number_process > 1):
-        pool = Pool(args.number_process)
+        pool = get_context("fork").Pool(args.number_process)
     else:
         pool = None
     geocal.ray_caster_project(args.output, igc, mi, pool=pool,

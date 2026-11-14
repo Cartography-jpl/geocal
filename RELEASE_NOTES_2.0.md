@@ -185,6 +185,16 @@ replaced it long ago.
 
 ## Other changes
 
+- GeoCal's parallel code always starts its worker processes with `fork`
+  (`parallel_process_image`, `JobHandle`, and the `--number-process` pools
+  of `rsm_project`, `surface_image_project`, `igc_raycast_project` and
+  `tp_collect`). Python 3.14 changed the Linux default to `forkserver`,
+  with which the programs failed at start ("start a new process before the
+  current process has finished its bootstrapping phase"), `JobHandle` jobs
+  couldn't be pickled, and `parallel_process_image` workers would have
+  written into copies of the output memory map. A `multiprocessing.Pool`
+  you create yourself and pass to GeoCal is used as it is (the tests that
+  do this pass with `forkserver`).
 - Python arguments that can't be converted now raise `TypeError` instead of
   being misread or crashing (the SWIG rules copied from the skeleton):
   passing a non-number for an optional `int`/`float` argument (it became -1

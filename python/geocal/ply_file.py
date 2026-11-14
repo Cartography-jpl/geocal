@@ -28,7 +28,7 @@ class PlyFile:
         self,
         filename: str | os.PathLike[str],
         vertex: np.ndarray | None = None,
-        cmap: mcolors.Colormap = cm.hot,  # type: ignore[attr-defined]
+        cmap: mcolors.Colormap = cm.hot,
         vmin: float = 0.0,
         vmax: float = 1.0,
         binary_format: bool = True,

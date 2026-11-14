@@ -1247,6 +1247,8 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 * Review pass 1, §3.7: `check_end_of_stream` (`tre_support.h`) printed its whole buffer. Port as is.
 * Review pass 1, §3.11: `OgrWrapper::init` deleted its transformations and threw without clearing them. Port
   `clear_transform`.
+* Python 3.14 (`forkserver` default): geocal's parallel code asks for `fork` (`JobHandle`, `parallel_process_image`,
+  the `--number-process` pools of the bin scripts). Port as is; 1.28 has the same code.
 
 **Done: batch 1, 2026-11-13** (frenchpeas; 105 commits on `maintain_1.28` after `e6577fe0`, nothing pushed;
 `git log e6577fe0..maintain_1.28` lists them, each naming its `develop_2_0` commits).
@@ -1832,3 +1834,27 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   is in the corpus (9 ok here too), and the env files pin `libblitz` `*_1001`.
 * **Left for the pass:** the env update to the new afids packages, then P7's end checks on that env, the
   header rerun, backport batch 2.
+
+### 2026-11-14: frenchpeas env updated to the new afids packages (review pass 1, the env step)
+
+* `make -C env update-env PIXI_LOCKED=no` then `make update-lock`: the default env (`env/linux`) now solves to
+  python 3.14.7, Boost 1.92.0, gcc 16.2, GDAL 3.13.3, numpy 2.5.2, OpenCV 5.0, swig 4.4.1, the afids `_2`
+  packages and libblitz `_1001`. `pixi.toml` unchanged; only the lock moved. With that the default env is
+  what rifle's canary was, so `env/newest` only differs once conda-forge moves past it (README updated).
+* `env/Makefile`: `make update-env PIXI_LOCKED=no` failed ("invalid value 'no' for '--locked'"): make exports a
+  variable given on its command line, and pixi 0.83 reads `PIXI_LOCKED` itself. `unexport PIXI_LOCKED`.
+* **`env/gcc14` stays at the minimums** (gcc 14, Boost 1.84, python 3.13), on its old `_0` afids packages with
+  libblitz `_1001`; that is its purpose, and its lock still resolves against the channel.
+* The 9 python 3.14 failures (rifle, `build-newest`): geocal's parallel code depends on `fork`, so it now asks
+  for it. `JobHandle` derives from `multiprocessing.context.ForkProcess`; `parallel_process_image` and the
+  `--number-process` pools of `rsm_project`, `surface_image_project`, `igc_raycast_project` and `tp_collect` use
+  `get_context("fork").Pool`. Under `forkserver` the scripts failed at start (no `__main__` guard), and
+  `parallel_process_image`'s workers would have written into pickled copies of the output `np.memmap`, losing
+  the output silently. Release note; backport line.
+* mypy on the new env (mypy 2.4.1, scipy-stubs 1.16.1, matplotlib now typing `cm.hot`): an unused ignore in
+  `ply_file.py`, and `spice_igc.py`'s two `minimize_scalar` calls now say `method="bounded"` (what scipy picks
+  for `bounds=` anyway) and `args=()` (the stubs' `bounds=` overloads have no default for `args`).
+* Results, `build-pixi` (full rebuild): 4 warnings, all gcc 16 `-Warray-bounds` inside Boost's
+  `shared_ptr_helper`, reached from `our_shared_ptr::reset` (`swig_rules/lib/serialize_shared_ptr.h`) in
+  `ground_mask.cc` (next entry); `make check` 215/215; python 2178 passed, 358 skipped, 14 xfailed (the
+  baseline, so the 9 are fixed); `make mypy` clean.

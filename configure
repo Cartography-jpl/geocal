@@ -663,6 +663,9 @@ isisdata
 isisroot
 WITH_DOCUMENTATION_FALSE
 WITH_DOCUMENTATION_TRUE
+HAVE_ECOSTRESS_SOURCE_FALSE
+HAVE_ECOSTRESS_SOURCE_TRUE
+ecostress_source
 HAVE_BOOST_SERIALIZATION_FALSE
 HAVE_BOOST_SERIALIZATION_TRUE
 GEOCAL_RELEASE_CPPFLAGS
@@ -1032,6 +1035,7 @@ with_python
 with_swig
 with_conda_install_support
 enable_python_editable_mode
+with_ecostress_source
 with_documentation
 with_isis_root
 with_isis_data
@@ -1840,6 +1844,11 @@ Optional Packages:
   --without-boost-serialization
                           Do not include code to support doing boost
                           serialization with GeoCal objects
+  --with-ecostress-source[=DIR]
+                          ecostress-level1 source tree, for the test that
+                          reads real ECOSTRESS archives (default:
+                          ../ecostress-level1 next to the geocal source, if it
+                          is there)
   --without-documentation Bypass running doxygen to update documentation. This
                           is useful for a build environment that is used for
                           development, but you'll want all of your "real"
@@ -30677,6 +30686,65 @@ fi
 
 
 #=================================================================
+# The ECOSTRESS source, if it is there, for the test that reads real
+# ECOSTRESS archives.
+
+
+
+# Check whether --with-ecostress-source was given.
+if test ${with_ecostress_source+y}
+then :
+  withval=$with_ecostress_source;
+else case e in #(
+  e) with_ecostress_source=check ;;
+esac
+fi
+
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for the ecostress-level1 source" >&5
+printf %s "checking for the ecostress-level1 source... " >&6; }
+have_ecostress_source=no
+ecostress_source=
+case "$with_ecostress_source" in
+  no) geocal_ecostress_dir= ;;
+  check|yes) geocal_ecostress_dir="$srcdir/../ecostress-level1" ;;
+  *) geocal_ecostress_dir="$with_ecostress_source" ;;
+esac
+if test "x$geocal_ecostress_dir" != x; then
+  if test -f "$geocal_ecostress_dir/lib/ecostress_time_table.cc"; then
+    ecostress_source=`cd "$geocal_ecostress_dir" && pwd`
+    have_ecostress_source=yes
+  elif test "x$with_ecostress_source" != xcheck; then
+    as_fn_error $? "No ecostress-level1 source in $geocal_ecostress_dir" "$LINENO" 5
+  fi
+fi
+if test "x$with_boost_serialization" != xyes; then
+  have_ecostress_source=no
+fi
+if test "x$have_ecostress_source" = xyes; then
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ecostress_source" >&5
+printf "%s\n" "$ecostress_source" >&6; }
+
+printf "%s\n" "#define HAVE_ECOSTRESS_SOURCE 1" >>confdefs.h
+
+
+printf "%s\n" "#define ECOSTRESS_SOURCE_DIR \"$ecostress_source\"" >>confdefs.h
+
+else
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+fi
+
+ if test "x$have_ecostress_source" = xyes; then
+  HAVE_ECOSTRESS_SOURCE_TRUE=
+  HAVE_ECOSTRESS_SOURCE_FALSE='#'
+else
+  HAVE_ECOSTRESS_SOURCE_TRUE='#'
+  HAVE_ECOSTRESS_SOURCE_FALSE=
+fi
+
+
+
+#=================================================================
 # Option to bypass running doxygen to update documentation. This is useful
 # for a build environment that is used for development, but you'll want all
 # of your "real" build environments to also update the documentation.
@@ -31069,6 +31137,10 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${HAVE_BOOST_SERIALIZATION_TRUE}" && test -z "${HAVE_BOOST_SERIALIZATION_FALSE}"; then
   as_fn_error $? "conditional \"HAVE_BOOST_SERIALIZATION\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${HAVE_ECOSTRESS_SOURCE_TRUE}" && test -z "${HAVE_ECOSTRESS_SOURCE_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_ECOSTRESS_SOURCE\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${WITH_DOCUMENTATION_TRUE}" && test -z "${WITH_DOCUMENTATION_FALSE}"; then
@@ -33570,6 +33642,9 @@ echo "  Conda install support:         ${with_conda_install_support}"
 
 
 echo "  Include boost serialization:   ${with_boost_serialization}"
+
+
+echo "  ECOSTRESS archive test source: ${have_ecostress_source} ${ecostress_source}"
 
 
 echo "  Have AFIDS Data:               ${have_afids_data}"

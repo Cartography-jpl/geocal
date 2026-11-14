@@ -1,0 +1,22 @@
+# Archives that ecostress_archive_check reads
+# (lib/GeoCalCore/Implementation/ecostress_archive_check.cc). See README.md.
+#
+# file  class  needs  expect
+#
+# needs:  geocal          only geocal classes
+#         ecostress       ECOSTRESS classes (configure --with-ecostress-source)
+#         ecostress+data  also names production files, which the test
+#                         replaces by stand-ins (EGM96 datum from AFIDS)
+# expect, what writing the object back gives (archive version in the header
+# aside):
+#         same            the bytes of the archive
+#         file:NAME       the bytes of NAME (what geocal 1.28 wrote)
+#         fnv:HASH:SIZE   64 bit FNV-1a hash and size (what geocal 1.28 wrote)
+c2_38184_tpcol_sba.xml.gz GeoCal::TiePointCollection geocal same
+c2_38184_igccol_sba.xml.gz Ecostress::EcostressIgcCollection ecostress+data fnv:7ad5418b4bfa9d8f:72342107
+c3_11779_scene_1_scan_mirror.xml.gz Ecostress::EcostressScanMirror ecostress same
+c3_11779_scene_1_time_table.xml.gz Ecostress::EcostressTimeTable ecostress same
+c3_unit_03663_scene_1_time_table.xml.gz Ecostress::EcostressTimeTable ecostress same
+repo_unit_camera_v1.xml Ecostress::EcostressCamera ecostress file:repo_unit_camera_v1.rewrite.xml
+repo_notebook_camera_v0.xml Ecostress::EcostressCamera ecostress file:repo_notebook_camera_v0.rewrite.xml
+repo_unit_cam_paraxial.xml Ecostress::EcostressParaxialTransform ecostress same

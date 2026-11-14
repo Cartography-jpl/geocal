@@ -162,6 +162,81 @@ export VICAR_GDALPLUGIN_HOME
 export GDAL_DRIVER_PATH=$(VICAR_GDALPLUGIN_HOME)
 
 #=================================================================
+# ecostress_archive_check reads the real ECOSTRESS archives in
+# unit_test_data/golden/ecostress (claude_notes/ecostress_golden_archives_plan.md).
+# Most of them hold ECOSTRESS classes. With the ecostress-level1 source
+# (configure --with-ecostress-source, found by default next to the geocal
+# source) those classes are compiled from there, unchanged, into
+# ecostress_archive/. Without it the program checks only the archives of
+# pure geocal classes and make check reports it as SKIP.
+
+check_PROGRAMS += ecostress_archive_check
+ecostress_archive_check_SOURCES = @srcimplementation@/ecostress_archive_check.cc
+ecostress_archive_check_LDADD = $(ECOSTRESS_ARCHIVE_OBJ) $(geocal_test_all_LDADD)
+ecostress_archive_check_LDADD += -L$(BOOST_LIBDIR) $(BOOST_IOSTREAMS_LIB)
+ecostress_archive_check_LDADD += $(BOOST_SERIALIZATION_LIB)
+ecostress_archive_check_LDFLAGS = $(geocal_test_all_LDFLAGS)
+ecostress_archive_check_CXXFLAGS = $(geocal_test_all_CXXFLAGS)
+ecostress_archive_check_CPPFLAGS = $(geocal_test_all_CPPFLAGS)
+TESTS+= ecostress_archive_check
+EXTRA_DIST+= @srcimplementation@/ecostress_archive_shim.h
+EXTRA_DIST+= script/extract_ecostress_archives.py
+
+# Just this test (make check runs it too). Exit status 77 is "some archives
+# could not be checked here", which is not a failure; the last line of the
+# output has the counts.
+ecostress-archive-check: ecostress_archive_check
+	$(SANITIZER_CXX_ENV) ./ecostress_archive_check $(abs_top_srcdir) || test $$? -eq 77
+
+.PHONY: ecostress-archive-check
+
+if HAVE_ECOSTRESS_SOURCE
+# The ECOSTRESS sources with the classes found in the archives, and what
+# those need to link.
+ECOSTRESS_ARCHIVE_OBJ = ecostress_archive/ecostress_time_table.o
+ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_scan_mirror.o
+ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_camera.o
+ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_paraxial_transform.o
+ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_orbit.o
+ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_image_ground_connection.o
+ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_igc_collection.o
+ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_image_ground_connection_subset.o
+EXTRA_ecostress_archive_check_DEPENDENCIES = $(ECOSTRESS_ARCHIVE_OBJ)
+
+# ECOSTRESS includes the installed headers, "geocal/time_table.h". Give it
+# that layout with links to the headers in the source tree, so this
+# doesn't depend on an install.
+ecostress_archive/include.stamp: Makefile
+	rm -rf ecostress_archive/include
+	$(MKDIR_P) ecostress_archive/include/geocal
+	for f in $(geocalinc_HEADERS); do \
+	  if test -f $(abs_srcdir)/$$f; then \
+	    $(LN_S) $(abs_srcdir)/$$f ecostress_archive/include/geocal/; \
+	  else \
+	    $(LN_S) $(abs_builddir)/$$f ecostress_archive/include/geocal/; \
+	  fi || exit 1; \
+	done
+	touch $@
+
+# -w: this is not geocal's code. ecostress_archive_shim.h is what ECOSTRESS
+# master needs to compile against geocal 2.0.
+ecostress_archive/%.o: $(ecostress_source)/lib/%.cc ecostress_archive/include.stamp @srcimplementation@/ecostress_archive_shim.h
+	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(ecostress_archive_check_CPPFLAGS) $(CPPFLAGS) \
+	  -Iecostress_archive/include -I$(ecostress_source)/lib \
+	  -include $(srcdir)/@srcimplementation@/ecostress_archive_shim.h \
+	  $(AM_CXXFLAGS) $(CXXFLAGS) -w -MMD -MP -c -o $@ $<
+
+-include $(ECOSTRESS_ARCHIVE_OBJ:.o=.d)
+
+ecostress-archive-clean:
+	rm -rf ecostress_archive
+CLEAN_HOOK+= ecostress-archive-clean
+.PHONY: ecostress-archive-clean
+else
+ECOSTRESS_ARCHIVE_OBJ =
+endif
+
+#=================================================================
 # Normally check builds all the libraries and executables. This
 # version builds just what is needed for unit tests, which is faster
 # to do during development.

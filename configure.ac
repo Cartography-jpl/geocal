@@ -218,6 +218,12 @@ AC_SUBST([GEOCAL_RELEASE_CPPFLAGS])
 AM_CONDITIONAL([HAVE_BOOST_SERIALIZATION], [ test "$with_boost_serialization" = "yes" ])
 
 #=================================================================
+# The ECOSTRESS source, if it is there, for the test that reads real
+# ECOSTRESS archives.
+
+AC_ECOSTRESS_SOURCE
+
+#=================================================================
 # Option to bypass running doxygen to update documentation. This is useful
 # for a build environment that is used for development, but you'll want all
 # of your "real" build environments to also update the documentation.
@@ -298,6 +304,7 @@ LOC_MSG([  Generate SWIG wrappers:        ${generate_swig}])
 LOC_MSG([  Install documentation:         ${with_documentation}])
 LOC_MSG([  Conda install support:         ${with_conda_install_support}])
 LOC_MSG([  Include boost serialization:   ${with_boost_serialization}])
+LOC_MSG([  ECOSTRESS archive test source: ${have_ecostress_source} ${ecostress_source}])
 LOC_MSG([  Have AFIDS Data:               ${have_afids_data}])
 LOC_MSG([  Have AFIDS:                    ${have_afids}])
 LOC_MSG([  Have Carto library:            ${have_carto}])

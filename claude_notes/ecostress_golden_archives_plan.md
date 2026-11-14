@@ -1,10 +1,131 @@
 # ECOSTRESS serialization examples for the golden archive tests
 
-Written 2026-11-13 on frenchpeas. This covers what is left of Phase 0 step 5 of
+Written 2026-11-13 on frenchpeas, updated 2026-11-14. This covers what was left of Phase 0 step 5 of
 `cpp_modernization_and_library_plan.md` ("the real downstream archives, mainly ECOSTRESS, embedded in HDF5
 files", also §10 open item 1 and the "Before starting" note of Phase 4).
 
-Status: investigation and a proof of concept are done; nothing is in the repository yet except this note.
+**Status (2026-11-14): done for Phase 4.** The corpus is in `unit_test_data/golden/ecostress/` and
+`ecostress_archive_check` reads it in `make check`. §0 is what exists now; §1 to §7 are the investigation of
+2026-11-13 it came from, kept for the reasoning (where they differ, §0 is right). What is still open is in
+§0.5.
+
+## 0. What is in the repository
+
+### 0.1 Decisions (maintainer, 2026-11-14)
+
+* Extract the archives and check in only those, not the QA files.
+* The test lives in geocal, and is built from the ECOSTRESS sources.
+* geocal must build without ECOSTRESS; the test is then skipped.
+
+### 0.2 The three QA files
+
+In `/data2/smythdata/geocal-build/` on frenchpeas (not in the repository).
+
+| File | What | `/PythonObject` |
+|---|---|---|
+| `L1B_GEO_QA_03663_20190227T101223_01.h5` | ECOSTRESS end to end unit test, collection 3, PGE 8.03 | `Scene 1/scan_mirror`, `Scene 1/time_table`; the 12 `Pass N/*` datasets are empty |
+| `L1B_GEO_QA_11779_20200803T133421_01.h5` | Collection 3 production sample (`ECOv003`, PGE 8.03, build 0802, written 2026-10-09) | `scan_mirror` and `time_table` for 26 scenes; `Pass N/*` empty as well |
+| `L1B_GEO_QA_38184_20250401T001052_0713_01.h5` | Collection 2 production sample (`ECOv002`, PGE 7.00, build 0713, written 2025-04-01) | `igccol_initial` and `igccol_sba` (`EcostressIgcCollection`, 72 MB of XML each, 7.2 MB gzipped), `tpcol` and `tpcol_sba` (`GeoCal::TiePointCollection`, identical bytes) |
+
+So collection 3 only ever has `EcostressScanMirror` and `EcostressTimeTable` archives (archive version 20),
+and collection 2 has the whole image ground connection collection and the tie points (archive version 18).
+The collection 2 `igccol` is the valuable one: one archive with `EcostressIgcCollection`,
+`EcostressImageGroundConnection`, `EcostressScanMirror`, `EcostressTimeTable`, `EcostressCamera` (with
+`QuaternionCamera` and `EcostressParaxialTransform`), `GeoCal::OrbitOffsetCorrection` over an
+`EcostressOrbit` (`HdfOrbit`, `OrbitArray`), `SrtmDem`, `DatumGeoid96`, `ScaleImage`, `GdalRasterImage` and
+the two combined masks, with the camera, orbit and DEM shared between the 10 scenes through `shared_ptr`
+(the Phase 5 case).
+
+### 0.3 The corpus
+
+`unit_test_data/golden/ecostress/` (7.7 MB, almost all of it the collection 2 `igccol_sba`): five archives
+from the QA files, three older ones from the ECOSTRESS repository, a `MANIFEST` and a `README.md` with where
+each file came from. `script/extract_ecostress_archives.py` extracts archives from a QA file.
+
+The collection 2 `igccol` names production files (the orbit, ten L1B radiance files, the SRTM directory, the
+EGM96 datum) and reading it opens them. The test replaces the names by stand-ins before reading and by
+tokens after writing (table in the README). With those the whole 72 MB archive reads in about 3 s.
+
+### 0.4 The test
+
+`lib/GeoCalCore/Implementation/ecostress_archive_check.cc`, a program of its own (`check_PROGRAMS`, one
+`TESTS` entry; `make ecostress-archive-check` runs just it). For each `MANIFEST` entry: the archive loads, the
+object has the expected class, and writing it back gives the expected bytes (the archive itself, or what
+geocal 1.28 wrote, as a file or a hash). Expected values that are not "the archive itself" were made with
+geocal 1.28 and ecostress-level1 `27fabc7`; `develop_2_0` at `10703ee0` wrote the same bytes for every file.
+
+* `configure --with-ecostress-source[=DIR]` (`config/m4/ac_ecostress_source.m4`). The default looks for
+  `../ecostress-level1` next to the geocal source, so frenchpeas and rifle need no option.
+  `--without-ecostress-source` turns it off.
+* With the source, `geocal.am` compiles eight unchanged ECOSTRESS sources into `ecostress_archive/*.o` (a
+  pattern rule; the `geocal/` include directory ECOSTRESS expects is a directory of links to the source
+  headers, so no install is involved) and links them into the program. No ECOSTRESS build, AFIDS, SWIG or
+  python is needed.
+* `ecostress_archive_shim.h` is included ahead of each ECOSTRESS source. It holds what ECOSTRESS `master`
+  needs to compile against geocal 2.0, today only the `range_check` functions. **It is the list of source
+  changes ECOSTRESS needs**, so keep adding to it rather than working around a break somewhere else.
+* Without the source the program checks the one pure geocal archive (the tie points), reports the others as
+  skipped and exits with 77, which `make check` counts as SKIP. The collection 2 `igccol` is also skipped
+  without the VICAR RTL or the EGM96 file in `$AFIDS_VDEV_DATA`. `script/check_all.sh` puts the counts
+  ("8 ok, 0 failed, 0 skipped") in its summary.
+* It is a separate program rather than a suite of `geocal_test_all` so a skip is visible, and so the
+  ECOSTRESS classes are not registered in the main test program.
+
+Results on frenchpeas, 2026-11-14: 8 ok with the ECOSTRESS source; 1 ok and 7 skipped in a build configured `--without-ecostress-source`.
+
+### 0.5 Still open
+
+1. **Phase 5 will break the ECOSTRESS sources** (`boost::shared_ptr` to `std::shared_ptr`), and a shim can't
+   fix that. When it does, either ECOSTRESS gets a branch for geocal 2.0 that `--with-ecostress-source`
+   points at (preferred, it is needed anyway), or the test is configured off for a while. Decide at the start
+   of Phase 5.
+2. **Phase 6 (nanobind):** the python path, once ECOSTRESS's wrappers and python are ported:
+   `L1bGeoQaFile` reading these QA files (ECOSTRESS has `tests/unit/l1b_geo_qa_file_test.py`). The thing to
+   watch is `serialize_read_generic_string` returning the right python class for an object whose class is in
+   a second extension module.
+3. **rifle:** run the test there once, see §0.6.
+4. **Not covered by any real archive:** `EcostressOrbitL0Fix`, `EcostressOrbitOffsetCorrection`,
+   `EcostressImageGroundConnectionSubset`, `EcostressTimeTableSubset`, `GroundCoordinateArray`,
+   `EcostressRadApply`, `EcostressRadAverage`, `Resampler`, `SimulatedRadiance`,
+   `GeometricModelImageHandleFill`. ECOSTRESS serializes these only in its unit tests or between its own
+   processes, not into products, so synthetic archives (§5 step 3 below) were not made. Add them if one of
+   these turns out to be persisted.
+5. `geocal.pc` lacks `-pthread` (§4); not fixed here.
+6. In ECOSTRESS: `L1bGeoQaFile.tpcol()` fails on a collection 3 file, since the pass datasets are empty (§2).
+
+### 0.6 The rifle check
+
+Part of the "Phase 2 on rifle" row of the modernization plan. Nothing here needs data that only rifle has;
+the point is a second machine (other compiler, BLAS and HDF5 builds) for the `igccol` hash and for compiling
+the ECOSTRESS sources.
+
+1. The test needs the ecostress-level1 source at `27fabc7` or later (`git -C <dir> log -1`). configure looks
+   for it at `../ecostress-level1` next to the geocal source (`/ssdata/smyth/ecostress-level1` on rifle);
+   if the checkout is somewhere else, either link it there or reconfigure with
+   `--with-ecostress-source=<dir>`. Then fill in the rifle cell of the table in `CLAUDE.md`. Only
+   `lib/*.{h,cc}` and `unit_test_data/L1A_RAW_ATT_00049_20180709T214305_0400_01.h5` are used, and nothing
+   in the checkout is built or changed.
+2. In `/ldata/smyth/geocal-build/build-pixi`, inside the pixi env: `make -j 20 all` (maintainer mode reruns
+   configure; the summary should show `ECOSTRESS archive test source: yes` with the directory), then
+   `make ecostress-archive-check`.
+3. Expected: `8 ok, 0 failed, 0 skipped`, and `make -j 20 check` showing `ecostress_archive_check` as PASS,
+   not SKIP. `script/check_all.sh` has the same line in its summary.
+4. If something else comes out:
+   * An ECOSTRESS source doesn't compile: record the error. The fix goes in `ecostress_archive_shim.h`
+     if it is something ECOSTRESS needs for geocal 2.0, not in the ECOSTRESS checkout.
+   * `skipped` for the `ecostress+data` entry: the message says which of the VICAR RTL or
+     `$AFIDS_VDEV_DATA/EGM96_20_x100.HLF` is missing from the build.
+   * `c2_38184_igccol_sba` fails with another hash: don't update the `MANIFEST`. The rewrite is kept in
+     `test_runs/ecostress_archive_check/` when the check fails (the message has the path); diff it
+     against the uncompressed archive. The differences there should be: the archive version in the first
+     line, the three path tokens, the minimum and maximum time of the orbit, and the class version of
+     `VicarCartLabMultifile` (README, "The expected values"). A further difference in the last digit of a double
+     would make this entry machine dependent, like the `fresh_write_machine_dependent` golden archives,
+     and the test then needs a way to say so; anything else is a bug.
+5. While on rifle, worth adding to the corpus (README, "Adding a file"): the production
+   `l1_osp_dir/camera.xml`, which every L1B_GEO run reads (§3). More QA files aren't needed; the collection
+   2 and 3 samples cover what the products hold.
+6. Record the result in the progress log and strike item 3 of §0.5.
 
 ## 1. Summary
 

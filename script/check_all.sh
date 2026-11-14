@@ -5,8 +5,8 @@
 #
 # For each DIR: build ("make all"), "make check" ("make geocal-check" with
 # --cxx-only, which builds and runs only the C++ library and its tests, for
-# the --without-boost-serialization build), and "make golden-check" once
-# the build has that target. Then, once, in the first DIR: "make
+# the --without-boost-serialization build), and "make golden-check" and
+# "make ecostress-archive-check" once the build has those targets. Then, once, in the first DIR: "make
 # format-check" and "make lint" (make lint reads the compile commands of a
 # gcc build, so put a gcc build first). Prints a summary table and exits
 # non-zero if anything failed. Logs are in each DIR, check_all_<step>.log.
@@ -134,6 +134,17 @@ for arg in "$@"; do
       add_summary "$name" golden "ok"
     else
       add_summary "$name" golden "FAILED (see $log)"
+      status=1
+    fi
+  fi
+  # The real ECOSTRESS archives. The summary has the counts, since a
+  # build without the ECOSTRESS source skips most of them.
+  if (cd "$dir" && make -n ecostress-archive-check > /dev/null 2>&1); then
+    log=$dir/check_all_ecostress_archive.log
+    if run_make "$dir" "$manifest" "$log" ecostress-archive-check; then
+      add_summary "$name" ecostress-archive "$(grep ' ok, .* skipped$' "$log" | tail -1)"
+    else
+      add_summary "$name" ecostress-archive "FAILED (see $log)"
       status=1
     fi
   fi

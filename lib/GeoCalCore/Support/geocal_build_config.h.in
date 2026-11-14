@@ -3,6 +3,9 @@
 /* Disable assertions in boost */
 #undef BOOST_DISABLE_ASSERTS
 
+/* Top of the ecostress-level1 source tree */
+#undef ECOSTRESS_SOURCE_DIR
+
 /* Defined if we have boost serialization */
 #undef GEOCAL_HAVE_BOOST_SERIALIZATION
 
@@ -60,6 +63,9 @@
 
 /* Define to 1 if you have the <dlfcn.h> header file. */
 #undef HAVE_DLFCN_H
+
+/* Defined if ecostress_archive_check is built with the ECOSTRESS classes */
+#undef HAVE_ECOSTRESS_SOURCE
 
 /* Defined if we have FFTW */
 #undef HAVE_FFTW

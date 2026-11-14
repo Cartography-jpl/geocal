@@ -59,8 +59,9 @@ with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | `make_shared` (about 840 sites) | Phase 5 |
-| Phase 2 on rifle: an MSP build (`msp.cc`'s day of year now uses `std::chrono`), the Boost ≥ 1.88 path of `boost_pcall.h` (frenchpeas only has Boost < 1.88), and a check of the ECOSTRESS archives | next rifle session |
-| The ECOSTRESS archives embedded in HDF5 files, for the golden tests. The only item that needs something from outside the repository, so start collecting during Phase 2 | Before Phase 4 (§10 open item 1) |
+| Phase 2 on rifle: an MSP build (`msp.cc`'s day of year now uses `std::chrono`), the Boost ≥ 1.88 path of `boost_pcall.h` (frenchpeas only has Boost < 1.88), and `ecostress_archive_check` (the steps are in `ecostress_golden_archives_plan.md` §0.6; it needs an ecostress-level1 checkout at `27fabc7` or later next to the geocal source) | next rifle session |
+| ~~The ECOSTRESS archives embedded in HDF5 files, for the golden tests~~ Done 2026-11-14: `unit_test_data/golden/ecostress/` and `ecostress_archive_check` (Phase 0 step 5; `ecostress_golden_archives_plan.md`) | — |
+| The ECOSTRESS sources that `ecostress_archive_check` compiles stop compiling when `boost::shared_ptr` goes: an ECOSTRESS branch for geocal 2.0, or the test configured off for a while (`ecostress_golden_archives_plan.md` §0.5) | Start of Phase 5 |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13) |
@@ -1055,8 +1056,15 @@ step below has what it is for and its status; how it was done, the measurements 
    Phase T's table of one instance per serializable class), `make golden-check` and `golden-update`, the
    byte-identical rewrite test, and `unit_test_data/golden/python`: shelves holding python subclass
    objects (`director_python_*.xml`/`.bin`) and `.db`/`.json` shelves of C++ objects, all written with
-   the SWIG bindings, for Phase 6. **Left:** the real downstream archives, mainly **ECOSTRESS, embedded
-   in HDF5 files**; collect them before Phases 4 and 5 (§10 open item 1).
+   the SWIG bindings, for Phase 6. **The real downstream archives**
+   (*done 2026-11-14*, `ecostress_golden_archives_plan.md`): `unit_test_data/golden/ecostress` has archives
+   extracted from collection 2 and collection 3 ECOSTRESS `L1B_GEO_QA` files (a whole
+   `EcostressIgcCollection` with its orbit, camera and DEM, a `TiePointCollection`, scan mirrors, time
+   tables) and three older ones from the ECOSTRESS repository. `ecostress_archive_check` (in `make check`,
+   and `make ecostress-archive-check`) reads each and compares what is written back with the archive or
+   with what geocal 1.28 wrote. The ECOSTRESS classes are compiled from the `ecostress-level1` source,
+   which configure finds next to the geocal source (`--with-ecostress-source`); without it geocal still
+   builds, and the test checks the one pure geocal archive and is reported as SKIP.
 6. **A `--without-boost-serialization` build** in the regular builds (C++ only, `make geocal-check`).
    *Done 2026-11-10:* `ci_local.sh` configuration `no-serialization`.
 7. **Parallel C++ tests, each test case in its own directory.** *Done 2026-11-10:* one `TESTS` entry
@@ -1271,12 +1279,14 @@ compatibility wrappers), and fix any downstream callers as part of the 2.0
 migration.
 
 ### Phase 4: Types that cross into serialization and SWIG
-**Before starting:** collect the ECOSTRESS archives embedded in HDF5 files
-for the golden tests (Phase 0 step 5). This needs files from outside the
-repository (the copy of `ecostress-level1` on frenchpeas is too old to use,
-`CLAUDE.md`), so ask for them during Phase 2 rather than when this phase is
-due. A few files of each product type and age are enough; record in the
-golden directory which ECOSTRESS version wrote each.
+**Before starting:** ~~collect the ECOSTRESS archives embedded in HDF5
+files~~ done 2026-11-14 (Phase 0 step 5): `ecostress_archive_check` passes
+on `develop_2_0` at `10703ee0`, which is the baseline. Run it (it is part of
+`make check`) after each item of this phase, with the ECOSTRESS source
+configured, so it is "8 ok, 0 skipped". If an item stops an ECOSTRESS
+source from compiling, add what ECOSTRESS needs to
+`ecostress_archive_shim.h`, which is the record of the source changes
+ECOSTRESS has to make.
 `boost::optional` → `std::optional`, then `boost::array` → `std::array`,
 each checked against the golden archives. The typemaps came with the Phase 0
 step 4a copy (skeleton S3: one optional typemap macro for both types, the
@@ -1636,8 +1646,10 @@ plan):
   registry key, and the guard variable bug the skeleton found between
   extension modules (its "Notes for geocal", third fix plan row).
   `use-geocal-skeleton` is the small place to try this first.
-* **Old data is proven only downstream:** ECOSTRESS reading its own
-  archives in HDF5 files and its `.json` shelves through the shim.
+* **Old data read through python is proven only downstream:** ECOSTRESS
+  reading its own archives in HDF5 files and its `.json` shelves through
+  the shim. (The C++ side of the HDF5 archives is checked in geocal since
+  2026-11-14, `ecostress_archive_check`.)
 * **`None` passed to C++ from downstream python** is part of Phase 6's
   `None` audit only as far as geocal's own code shows it.
 * **The conda package** in `afids-conda-package`: Eigen, nanobind and
@@ -2279,9 +2291,12 @@ any should differ for geocal):
 * Python 3.13 is the minimum from Phase 6 (D14; geocal's envs are 3.13.7).
 
 **Still open:**
-1. **Downstream archive inventory.** ECOSTRESS is probably the only
-   producer of persisted archives, and they are embedded in HDF5 files.
-   Revisit when the serialization work starts (before Phases 4–5).
+1. ~~**Downstream archive inventory.**~~ Done 2026-11-14 for ECOSTRESS
+   (`ecostress_golden_archives_plan.md`): collection 2 `L1B_GEO_QA` files
+   hold an `EcostressIgcCollection` and a `TiePointCollection`, collection 3
+   files a scan mirror and a time table per scene; samples of each are in
+   `unit_test_data/golden/ecostress`. No other producer of persisted
+   archives is known.
 2. ~~**When to cut `maintain_1.28`.**~~ Cut 2026-11-10. The backports:
    decided 2026-11-12 (below).
 3. ~~**clang-format** adoption (§8.5)~~ Decided 2026-11-05: clang-format

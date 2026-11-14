@@ -1678,3 +1678,25 @@ One commit per library, each with `make check` 213/213, python 2178 passed (as t
   `rsm_tiepoint_test` timeout at `-O0`.
 * **Phase 2 is done** on frenchpeas. Left for rifle: an MSP build (`msp.cc` changed), the Boost ≥ 1.88 path of
   `boost_pcall.h`, and the ECOSTRESS archives (in the plan's open items).
+
+### 2026-11-14: the real ECOSTRESS archives (Phase 0 step 5, the part that was left)
+
+Details and reasoning in `ecostress_golden_archives_plan.md`.
+
+* Three `L1B_GEO_QA` files looked at (the ECOSTRESS unit test one, a collection 3 and a collection 2
+  production sample). Archives are gzip compressed XML in opaque datasets under `/PythonObject`. Collection 3
+  has a scan mirror and a time table per scene and empty per pass datasets; collection 2 has the whole
+  `EcostressIgcCollection` (72 MB of XML) and the tie points.
+* `unit_test_data/golden/ecostress/`: 5 archives extracted with the new `script/extract_ecostress_archives.py`
+  and 3 older ones from the ECOSTRESS repository, with `MANIFEST` and `README.md` (7.7 MB).
+* `ecostress_archive_check` (new program, in `make check`; `make ecostress-archive-check`): reads each
+  archive, checks the class, compares the rewrite. `configure --with-ecostress-source` (found by default at
+  `../ecostress-level1`) compiles eight unchanged ECOSTRESS sources for it; `ecostress_archive_shim.h` holds
+  what they need for geocal 2.0 (`range_check` only, so far). Without the source: one archive checked, the
+  rest skipped, exit 77 (SKIP). `check_all.sh` reports the counts.
+* The collection 2 `igccol` names production files. With stand-ins for them the whole archive reads and
+  writes; its rewrite differs from the archive only in the orbit time range (from the stand-in orbit) and a
+  class version, so the expected value is the hash of what geocal 1.28 wrote.
+* Baseline: geocal 1.28 and `develop_2_0` at `10703ee0` write the same bytes for all 8. 8 ok on frenchpeas.
+* Open: Phase 5 breaks the ECOSTRESS sources (needs an ECOSTRESS branch); the python path in Phase 6; a run
+  on rifle; `geocal.pc` lacks `-pthread` (Blitz needs it; found building against the installed 2.0).

@@ -329,6 +329,16 @@ replaced it long ago.
 - Added `--enable-python-editable-mode` to configure (and
   `PYTHON_EDITABLE_MODE=t` for make) to install the pure python code as an
   editable pip install.
+- Added `--with-ecostress-source[=DIR]` to configure, and the test program
+  `ecostress_archive_check` (run by `make check`, or alone with
+  `make ecostress-archive-check`). It reads serialized objects taken from
+  ECOSTRESS collection 2 and collection 3 `L1B_GEO_QA` products
+  (`unit_test_data/golden/ecostress`), to check that data written by
+  released versions still loads. The ECOSTRESS classes are compiled from an
+  ecostress-level1 source tree, by default `../ecostress-level1` next to the
+  GeoCal source. Without it GeoCal builds as before and the test is reported
+  as skipped. `script/extract_ecostress_archives.py` takes the archives out
+  of a QA file.
 - `make install` removes `.py` files in the installed `geocal_swig`
   directory that the build no longer installs (with their `.pyc` files).
   `geocal_swig/__init__.py` imports every `.py` file it finds, so a module

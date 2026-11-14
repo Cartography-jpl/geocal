@@ -1,6 +1,7 @@
 #ifndef GEOCAL_GDAL_H
 #define GEOCAL_GDAL_H
 #include "tiled_file.h"
+#include "locale_number.h"
 #include "map_info.h"
 #include "geocal_rpc.h"
 // These are defined in the build, and result in a warning when they
@@ -50,8 +51,8 @@ namespace GeoCal {
     template<> struct Conv<double> {
       static inline double conv(const char* M) {
 	if(M[0] =='(')		// Skip leading "("
-	  return atof(M + 1);
-	return atof(M);
+	  return c_atof(M + 1);
+	return c_atof(M);
       }
     };
     template<> struct Conv<std::string> {

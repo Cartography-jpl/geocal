@@ -1,6 +1,7 @@
 #ifndef QUICKBIRD_ORBIT_H
 #define QUICKBIRD_ORBIT_H
 #include "printable.h"
+#include "locale_number.h"
 #include "geocal_time.h"
 #include "orbit.h"
 #include <vector>
@@ -57,7 +58,7 @@ public:
       if(boost::regex_match(buf, m, 
 		     boost::regex("timeInterval\\s*=\\s*([\\d\\.]+)\\s*;"))) {
 	p3 = true;
-	tspace = atof(m[1].str().c_str());
+	tspace = c_atof(m[1].str().c_str());
       }
       getline(in, buf);
     }

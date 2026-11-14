@@ -53,6 +53,7 @@ libgeocal_la_SOURCES+= @srcsupport@/dfunctor_with_derivative.cc
 geocalinc_HEADERS+= @srcsupport@/geocal_gsl_root.h
 libgeocal_la_SOURCES+= @srcsupport@/geocal_gsl_root.cc
 geocalinc_HEADERS+= @srcsupport@/geocal_time.h
+geocalinc_HEADERS+= @srcsupport@/locale_number.h
 libgeocal_la_SOURCES+= @srcsupport@/geocal_time.cc
 geocalinc_HEADERS+= @srcsupport@/toolkit_time_interface.h
 libgeocal_la_SOURCES+= @srcsupport@/covariance.cc

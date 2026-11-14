@@ -1,6 +1,7 @@
 #ifndef VICAR_LITE_FILE_H
 #define VICAR_LITE_FILE_H
 #include "geocal_exception.h"
+#include "locale_number.h"
 #include "map_info.h"
 #include "geocal_rpc.h"
 #include "rsm.h"
@@ -313,7 +314,7 @@ VicarLiteFile::label<double>(const std::string& K,
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i ==label_.end())
     throw Exception("Label " + K + " is not found in file " + fname_);
-  return atof((*i).second.c_str());
+  return c_atof((*i).second.c_str());
 }
 
 //-----------------------------------------------------------------------
@@ -871,6 +872,7 @@ public:
   read_double(int Lstart, int Sstart, int Number_line, 
 	      int Number_sample) const
   { 
+    RasterImage::check_read_size(Number_line, Number_sample);
     blitz::Array<double, 2> res(Number_line, Number_sample);
     f_->read_double(band_, Lstart, Sstart, 1, Number_line, Number_sample, 
 		       res.data());

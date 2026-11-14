@@ -53,6 +53,7 @@ if HAVE_GDAL
   geocalinc_HEADERS+= @srccartlab@/vicar_ogr.h
   libgeocal_la_SOURCES+= @srccartlab@/vicar_ogr.cc
   geocal_test_all_SOURCES+= @srccartlab@/vicar_ogr_test.cc
+  geocal_test_all_SOURCES+= @srccartlab@/locale_number_test.cc
 endif # End HAVE_GDAL
 
 SWIG_SRC += @swigsrc@/argus_camera_wrap.cc

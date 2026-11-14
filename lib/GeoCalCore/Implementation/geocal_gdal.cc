@@ -1,4 +1,5 @@
 #include "geocal_gdal.h"
+#include "locale_number.h"
 #include <charconv>
 #include "ogr_coordinate.h"
 #include "planet_coordinate.h"
@@ -723,10 +724,8 @@ inline std::string to_s1(double x)
 
 inline std::string to_s2(double x)
 {
-  const int bufsize = 1000;
-  char buf[bufsize];
-  snprintf(buf, bufsize, "%.16e", x);
-  return std::string(buf);
+  // Not snprintf, which follows the process's locale (a decimal comma).
+  return c_format(x, 'e', 16);
 }
 
 //-----------------------------------------------------------------------

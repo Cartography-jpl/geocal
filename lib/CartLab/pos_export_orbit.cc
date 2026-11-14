@@ -1,4 +1,5 @@
 #include "pos_export_orbit.h"
+#include "locale_number.h"
 #include "aircraft_orbit_data.h"
 #include "geocal_serialize_support.h"
 #include <fstream>
@@ -93,18 +94,19 @@ void PosExportOrbit::process_line(const Time& Epoch, const std::string& ln,
   // in >> tm >> trash >> trash >> trash >> trash >> lat >> lon >> h >> roll 
   //    >> pitch >> heading;
 
-  char* sptr = const_cast<char*>(ln.c_str());
-  tm = strtod(sptr, &sptr);
-  trash = strtod(sptr, &sptr);
-  trash = strtod(sptr, &sptr);
-  trash = strtod(sptr, &sptr);
-  trash = strtod(sptr, &sptr);
-  lat = strtod(sptr, &sptr);
-  lon = strtod(sptr, &sptr);
-  h = strtod(sptr, &sptr);
-  roll = strtod(sptr, &sptr);
-  pitch = strtod(sptr, &sptr);
-  heading = strtod(sptr, &sptr);
+  // c_strtod rather than strtod, which follows the process's locale.
+  const char* sptr = ln.c_str();
+  tm = c_strtod(sptr, &sptr);
+  trash = c_strtod(sptr, &sptr);
+  trash = c_strtod(sptr, &sptr);
+  trash = c_strtod(sptr, &sptr);
+  trash = c_strtod(sptr, &sptr);
+  lat = c_strtod(sptr, &sptr);
+  lon = c_strtod(sptr, &sptr);
+  h = c_strtod(sptr, &sptr);
+  roll = c_strtod(sptr, &sptr);
+  pitch = c_strtod(sptr, &sptr);
+  heading = c_strtod(sptr, &sptr);
   Time t = Epoch + tm;
   if(orbit_data_map.size() == 0) {
     boost::array<double, 3> vel = {{0.0,0.0,0.0}};

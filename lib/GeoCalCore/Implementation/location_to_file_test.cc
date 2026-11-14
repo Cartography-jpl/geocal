@@ -69,16 +69,18 @@ BOOST_AUTO_TEST_CASE(overlapping_regions)
   lf.add(5, 5, 8, 8, "c");
   BOOST_CHECK_EQUAL(lf.find(2, 2), "a");
   BOOST_CHECK_EQUAL(lf.find(12, 12), "b");
-  // Overlap: we get one of the files covering the point.
-  std::string f = lf.find(6, 6);
-  BOOST_CHECK(f == "a" || f == "b" || f == "c");
-  f = lf.find(9, 9);
-  BOOST_CHECK(f == "a" || f == "b");
+  // Overlap: find gives the file added first, find_region all of them in
+  // the order they were added (GdalMultiFile and the CartLab multifiles
+  // use the first one that has the point).
+  BOOST_CHECK_EQUAL(lf.find(6, 6), "a");
+  BOOST_CHECK_EQUAL(lf.find(9, 9), "a");
+  BOOST_CHECK_EQUAL(lf.find(10, 10), "b");
   std::vector<std::string> flist = lf.find_region(6, 6, 1, 1);
-  std::ranges::sort(flist);
   BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 3);
+  BOOST_CHECK_EQUAL(flist[0], "a");
+  BOOST_CHECK_EQUAL(flist[1], "b");
+  BOOST_CHECK_EQUAL(flist[2], "c");
   flist = lf.find_region(9, 9, 1, 1);
-  std::ranges::sort(flist);
   BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 2);
   BOOST_CHECK_EQUAL(flist[0], "a");
   BOOST_CHECK_EQUAL(flist[1], "b");
@@ -86,6 +88,15 @@ BOOST_AUTO_TEST_CASE(overlapping_regions)
   lf.add(100, 100, 110, 110, "dup1");
   lf.add(100, 100, 110, 110, "dup2");
   BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(105, 105, 1, 1).size()), 2);
+  BOOST_CHECK_EQUAL(lf.find(105, 105), "dup1");
+  // Added later but lower in the tree: order is still the order added.
+  for(int i = 0; i < 100; ++i)
+    lf.add(200 + i, 200, 201 + i, 201, "x" + std::to_string(i));
+  lf.add(150, 150, 400, 400, "big");
+  flist = lf.find_region(250, 200, 1, 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 2);
+  BOOST_CHECK_EQUAL(flist[0], "x50");
+  BOOST_CHECK_EQUAL(flist[1], "big");
 }
 
 BOOST_AUTO_TEST_CASE(many_regions)
@@ -117,6 +128,74 @@ BOOST_AUTO_TEST_CASE(many_regions)
   BOOST_CHECK_EQUAL(
       static_cast<int>(lf.find_region(-5, -5, 10000, 10000).size()),
       (ntx - ntx / 4) * nty);
+}
+
+BOOST_AUTO_TEST_CASE(shared_edges)
+{
+  // Tiles that share an edge or a corner don't overlap: each pixel is in
+  // exactly one tile.
+  LocationToFile lf;
+  lf.add(0, 0, 10, 10, "a");
+  lf.add(10, 0, 20, 10, "b");
+  lf.add(0, 10, 10, 20, "c");
+  lf.add(10, 10, 20, 20, "d");
+  BOOST_CHECK_EQUAL(lf.find(9, 9), "a");
+  BOOST_CHECK_EQUAL(lf.find(10, 9), "b");
+  BOOST_CHECK_EQUAL(lf.find(9, 10), "c");
+  BOOST_CHECK_EQUAL(lf.find(10, 10), "d");
+  BOOST_CHECK_EQUAL(lf.find(20, 10), "");
+  BOOST_CHECK_EQUAL(lf.find(10, 20), "");
+  std::vector<std::string> flist = lf.find_region(9, 9, 1, 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 1);
+  BOOST_CHECK_EQUAL(flist[0], "a");
+  flist = lf.find_region(9, 0, 2, 1);
+  std::ranges::sort(flist);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 2);
+  BOOST_CHECK_EQUAL(flist[0], "a");
+  BOOST_CHECK_EQUAL(flist[1], "b");
+  flist = lf.find_region(9, 9, 2, 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(flist.size()), 4);
+  // Region ending exactly at a tile's start doesn't include it.
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(0, 0, 10, 10).size()), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(-5, -5, 5, 30).size()), 0);
+}
+
+BOOST_AUTO_TEST_CASE(empty_region)
+{
+  // A region of size 0 (or negative) finds the tiles with x1 < x + n and
+  // x < x2 (and the same in y), the libsdbx behavior. So a zero size region
+  // inside a tile finds it, and one on its first row or column doesn't.
+  LocationToFile lf;
+  lf.add(0, 0, 10, 10, "a");
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(5, 5, 0, 1).size()), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(5, 5, 1, 0).size()), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(0, 5, 0, 1).size()), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(5, 0, 1, 0).size()), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(5, 5, -4, 1).size()), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(lf.find_region(5, 5, -5, 1).size()), 0);
+}
+
+BOOST_AUTO_TEST_CASE(copy_and_move)
+{
+  LocationToFile lf;
+  lf.add(0, 0, 10, 10, "a");
+  LocationToFile lf2(lf);
+  lf2.add(10, 0, 20, 10, "b");
+  // The copy is independent of the original.
+  BOOST_CHECK_EQUAL(lf.find(15, 5), "");
+  BOOST_CHECK_EQUAL(lf2.find(15, 5), "b");
+  BOOST_CHECK_EQUAL(lf2.find(5, 5), "a");
+  lf2 = lf;
+  BOOST_CHECK_EQUAL(lf2.find(15, 5), "");
+  LocationToFile lf3(std::move(lf2));
+  BOOST_CHECK_EQUAL(lf3.find(5, 5), "a");
+  // A moved from object is empty, and can be used again.
+  // NOLINTNEXTLINE(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
+  BOOST_CHECK_EQUAL(lf2.find(5, 5), "");
+  lf2.add(0, 0, 1, 1, "c");
+  BOOST_CHECK_EQUAL(lf2.find(0, 0), "c");
+  lf = std::move(lf3);
+  BOOST_CHECK_EQUAL(lf.find(5, 5), "a");
 }
 
 BOOST_AUTO_TEST_CASE(bad_range)

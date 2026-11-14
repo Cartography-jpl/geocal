@@ -24,7 +24,7 @@ _msp_wrap_la_CPPFLAGS =
 # standard as of C++17, so this may go away in the future. But for now C++17 is a bit
 # too new to require, so we stick with boost.
 BOOST_CPPFLAGS+= -DBOOST_FILESYSTEM_VERSION=3
-libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS) $(SDBX_ISYSTEM) $(GEOCAL_WARN_CXXFLAGS)
+libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS)
 libgeocal_la_CFLAGS = $(AM_CFLAGS)
 libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS)
 libgeocal_la_CPPFLAGS+= $(SPICE_CFLAGS) $(FFTW_CFLAGS)
@@ -109,7 +109,7 @@ geocal_test_all_LDADD += $(GDAL_LIBS) $(OPENSSL_LIBS) $(GEOTIFF_LIBS)
 # installed one (claude_notes/cpp_modernization_and_library_plan.md
 # §6.1). Only for programs that are never installed.
 geocal_test_all_LDFLAGS = -no-install -Wl,-rpath,$(abs_top_builddir)/.libs $(OPENMP_CFLAGS)
-geocal_test_all_CXXFLAGS = $(AM_CXXFLAGS) $(SDBX_ISYSTEM) $(GEOCAL_WARN_CXXFLAGS)
+geocal_test_all_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS)
 geocal_test_all_CXXFLAGS+= $(GEOCAL_TEST_CXXFLAGS)
 geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS)
 geocal_test_all_CPPFLAGS+= $(OPENMP_CFLAGS) $(GEOTIFF_CFLAGS)

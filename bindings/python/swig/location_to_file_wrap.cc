@@ -6552,7 +6552,11 @@ static PyMethodDef SwigMethods[] = {
 		"SwigPyIterator___sub__(SwigPyIterator self, SwigPyIterator x) -> ptrdiff_t\n"
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
-	 { "delete_LocationToFile", _wrap_delete_LocationToFile, METH_O, "delete_LocationToFile(LocationToFile self)"},
+	 { "delete_LocationToFile", _wrap_delete_LocationToFile, METH_O, "\n"
+		"delete_LocationToFile(LocationToFile self)\n"
+		"\n"
+		"GeoCal::LocationToFile::~LocationToFile\n"
+		""},
 	 { "LocationToFile_swigregister", LocationToFile_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };
@@ -6581,7 +6585,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"__sub__(SwigPyIterator self, SwigPyIterator x) -> ptrdiff_t\n"
 		""},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
-	 { "delete_LocationToFile", _wrap_delete_LocationToFile, METH_O, "delete_LocationToFile(LocationToFile self)"},
+	 { "delete_LocationToFile", _wrap_delete_LocationToFile, METH_O, "\n"
+		"delete_LocationToFile(LocationToFile self)\n"
+		"\n"
+		"GeoCal::LocationToFile::~LocationToFile\n"
+		""},
 	 { "LocationToFile_swigregister", LocationToFile_swigregister, METH_O, NULL},
 	 { NULL, NULL, 0, NULL }
 };

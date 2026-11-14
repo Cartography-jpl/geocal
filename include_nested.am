@@ -9,7 +9,6 @@
 # vice versa.
 
 include geocal/geocal.am
-include geocal/thirdparty/libsdbx/sdbx.am
 include geocal/swig_rules/swig_rules.am
 include geocal/lib/lib.am
 include geocal/lib/test_suites.am

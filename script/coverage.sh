@@ -67,14 +67,13 @@ gcov=$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-gcov
 [ -x "$gcov" ] || gcov=gcov
 pyver=$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
 
-# Options shared by every gcovr call on the C++ library. Tests and vendored
-# code aren't counted.
+# Options shared by every gcovr call on the C++ library. Tests aren't
+# counted.
 gcovr_opts=(-j "$jobs" -r "$srcdir" "$builddir" --gcov-executable "$gcov"
             --gcov-ignore-parse-errors=all)
 lib_filter=(--filter "$srcdir/(lib|swig_rules/lib)/"
             --exclude '.*_test\.cc' --exclude '.*/unit_test_support\..*'
-            --exclude '.*/global_fixture.*' --exclude '.*/test_all\.cc'
-            --exclude '.*/thirdparty/.*')
+            --exclude '.*/global_fixture.*' --exclude '.*/test_all\.cc')
 
 cd "$builddir"
 trap 'echo "coverage.sh failed; see the logs in $builddir and $outdir" >&2' ERR

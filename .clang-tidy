@@ -72,4 +72,4 @@ CheckOptions:
 # Report on our headers too, but not on generated wrappers, vendored code or
 # copies of upstream code.
 HeaderFilterRegex: '.*/(lib|swig_rules/lib)/.*'
-ExcludeHeaderFilterRegex: '.*/(bindings|thirdparty)/.*'
+ExcludeHeaderFilterRegex: '.*/bindings/.*'

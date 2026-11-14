@@ -1,4 +1,2 @@
 # Generated SWIG wrappers
 bindings/**
-# Vendored and patched third party code
-thirdparty/**

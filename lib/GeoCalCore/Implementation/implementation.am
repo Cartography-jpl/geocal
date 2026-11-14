@@ -55,6 +55,7 @@ geocalinc_HEADERS+= @srcimplementation@/surface_image_to_image_match.h
 libgeocal_la_SOURCES+= @srcimplementation@/pyramid_image_matcher.cc
 geocalinc_HEADERS+= @srcimplementation@/pyramid_image_matcher.h
 geocalinc_HEADERS+= @srcimplementation@/location_to_file.h
+libgeocal_la_SOURCES+= @srcimplementation@/location_to_file.cc
 geocalinc_HEADERS+= @srcimplementation@/aircraft_orbit_data.h
 libgeocal_la_SOURCES+= @srcimplementation@/aircraft_orbit_data.cc
 geocalinc_HEADERS+= @srcimplementation@/ypr_orbit_data.h

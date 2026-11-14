@@ -1458,3 +1458,45 @@ in "Backports to `maintain_1.28`" above. Notes for the next batch:
   check was done in the rifle `--enable-werror` build.
 * The rifle CI environment issue (`script/ci_local.sh`'s SPICE/Boost clash) is deferred: the maintainer
   (2026-11-13) says it is low priority, to do eventually, and it doesn't block Phase 2.
+
+### 2026-11-13: Phase 2 baseline
+
+At `976a2d1d`, frenchpeas, `build-pixi` (gcc 15.2, Boost 1.84). Logs and the API snapshot are in
+`/data2/smythdata/geocal-build/phase2_baseline/` (not in the repository; `api.txt` is the snapshot to diff at the
+end of the phase).
+
+* `make check` 213/213 suites (it also ran the two new `location_to_file` test cases of item 1, written before the
+  swap so they ran against libsdbx; both passed). `make golden-check` passes.
+* Python (`pytest -n 10 tests`, installed editable): 2178 passed, 358 skipped, 14 xfailed.
+* `make lint`: one finding, `misc-use-anonymous-namespace` for the `static check_compression_type` that triage #47
+  added to `vicar_file.cc` (on rifle, where `make lint` wasn't run). Moved into an anonymous namespace
+  (`ea21864d`). `make format-check` clean (apart from the new test lines, formatted before committing).
+* Coverage wasn't rerun for the baseline: the last measurement (Phase T's end) stands, and Phase 2's coverage
+  check is run at the end of the phase.
+
+### 2026-11-13: Phase 2 item 1, libsdbx → Boost.Geometry R-tree
+
+* `LocationToFile` now keeps a `boost::geometry::index::rtree<std::pair<box, std::size_t>, rstar<16>>`. The
+  half-open ranges `[x1, x2)` are stored as closed integer boxes `[x1, x2 - 1]`, which gives exactly libsdbx's
+  overlap test (`a1 < b2 && b1 < a2`), also for regions of size 0 or less (Boost's box intersects is a per-axis
+  comparison, so a box with min > max still works). New tests written and passed against libsdbx first:
+  `shared_edges` (tiles sharing an edge or corner) and `empty_region` (zero and negative sizes).
+* **Behavior change:** results are sorted by insertion index, so where files overlap `find` gives the file added
+  first and `find_region` lists files in the order added (libsdbx gave tree walk order). `overlapping_regions`
+  now checks this. `RELEASE_NOTES_2.0.md` has it.
+* **The R-tree is in `location_to_file.cc`, behind a private `Impl` pointer**, not in the header. Two reasons
+  found while building: (1) Blitz's `blitz/tau.h` defines an empty function-like macro `CT(obj)`, and
+  Boost.Geometry uses `CT` as a template parameter name, so any file including Blitz before
+  `boost/geometry/...` fails to compile (the SWIG wrapper did); (2) `rtree.hpp` doesn't include the Cartesian
+  strategies it needs, so it needs most of `boost/geometry.hpp`. `location_to_file.h` is included by the
+  multifile headers and their wrappers, so the header now has only `printable.h`, `geocal_exception.h` and the
+  standard headers. Copy (deep) and move are defined, with a test (`copy_and_move`); a moved-from object is
+  empty and usable. The const functions can now run from several threads at once (the class comment says so).
+* Removed: `thirdparty/libsdbx` (467 files; `thirdparty/` is now gone), `sdbx.am` and its includes,
+  `srcsdbx`, `SDBX_ISYSTEM`, the doxygen `TAGFILES` link and `thirdparty` exclude, the `.clang-format-ignore`,
+  `.clang-tidy` and `coverage.sh` excludes, the README.developer and `geocal_doxygen.h` sections, and the
+  CLAUDE.md mention. The `sdbx/` headers and libsdbx docs are no longer installed.
+* Results: `make check` 213/213, 0 warnings in a full rebuild of the affected files; Python 2178 passed, 358
+  skipped, 14 xfailed (same as the baseline); `make lint` and `make format-check` clean. The 18
+  `-Wdeprecated-enum-enum-conversion` warnings (gcc) and clang's libsdbx warnings had only this code as their
+  source; the clang build at the end of the phase confirms.

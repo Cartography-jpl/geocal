@@ -818,3 +818,13 @@ replaced it long ago.
   - Removed dead code: the `ShapeFile` check that removed an existing `.shp`
     file never ran (it compared a tuple to `.shp`; OGR overwrites the file
     anyway) (triage #79, #81).
+- The vendored libsdbx R*-tree library is gone; `LocationToFile` uses the
+  Boost.Geometry R-tree. The `sdbx/` headers and the libsdbx documentation
+  are no longer installed, and `location_to_file.h` no longer includes
+  them. Behavior change: when several files cover a point,
+  `LocationToFile.find` returns the one added first, and `find_region`
+  returns the files in the order they were added (before, the order was
+  whatever the tree walk gave). `GdalMultiFile` and the CartLab multifiles,
+  which use the first file in the list that has the point, now pick the
+  file added first where files overlap. The const functions can now be
+  called from several threads at once.

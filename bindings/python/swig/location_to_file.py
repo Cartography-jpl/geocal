@@ -144,18 +144,15 @@ class LocationToFile(geocal_swig.generic_object.GenericObject):
     A common implementation of MapProjectedMultifile is to have some sort of a look
     up table that gives the file name for a particular location.  
 
-    This class is a thin wrapper around RTree to give a mapping between location and
-    file name. We do this both because RTree's interface is a bit different than how
-    we want to access this, and because we want to abstract out the use of the
-    libsdbx library since this may go away at some point.  
+    This class is a thin wrapper around an R-tree (the Boost.Geometry one, kept in
+    location_to_file.cc) to give a mapping between location and file name.  
 
-    Note that boost has added a library "geometry" that looks like it also has a
-    R-* tree (as of version 1.47). There is no compelling reason right now to change
-    to using this, but if libsdx ever becomes an issue we can switch to boost.  
+    Each file covers the half open range x1 <= x < x2, y1 <= y < y2, so files that
+    share an edge don't overlap. When several files cover a point, find returns the
+    one added first, and find_region returns the files in the order they were added.  
 
-    Thread safety: not thread safe, even through the const functions: the libsdbx
-    R-tree's queries aren't const and keep error state, so don't search from several
-    threads at once.  
+    Thread safety: the const functions can be called from several threads at once;
+    add can't be called at the same time as anything else.  
 
     C++ includes: location_to_file.h
 

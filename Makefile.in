@@ -329,10 +329,8 @@ DIST_COMMON = $(srcdir)/Makefile.am $(top_srcdir)/configure \
 	$(am__configure_deps) $(am__dist_afidspythonvdev_SCRIPTS_DIST) \
 	$(dist_bin_SCRIPTS) $(am__pkgpythonmspswig_PYTHON_DIST) \
 	$(pkgpythonswig_PYTHON) $(am__dist_afidspythonvdev_DATA_DIST) \
-	$(dist_sdbxdoc_DATA) $(am__geocalinc_HEADERS_DIST) \
-	$(geocalswiginc_HEADERS) $(include_HEADERS) $(sdbx_HEADERS) \
-	$(sdbxbtree_HEADERS) $(sdbxrtree_HEADERS) \
-	$(sdbxsupport_HEADERS) $(swiginc_HEADERS) $(am__DIST_COMMON)
+	$(am__geocalinc_HEADERS_DIST) $(geocalswiginc_HEADERS) \
+	$(include_HEADERS) $(swiginc_HEADERS) $(am__DIST_COMMON)
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 mkinstalldirs = $(install_sh) -d
@@ -354,14 +352,12 @@ am__installdirs = "$(DESTDIR)$(afidspythonvdevdir)" \
 	"$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" \
 	"$(DESTDIR)$(pkgpythonmspswigdir)" \
 	"$(DESTDIR)$(pkgpythonswigdir)" \
-	"$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(sdbxdocdir)" \
+	"$(DESTDIR)$(afidspythonvdevdir)" \
 	"$(DESTDIR)$(etcafidspythondir)" \
 	"$(DESTDIR)$(installafidspythondir)" \
 	"$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(pkgconfigdir)" \
 	"$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(geocalincdir)" \
 	"$(DESTDIR)$(geocalswigincdir)" "$(DESTDIR)$(includedir)" \
-	"$(DESTDIR)$(sdbxdir)" "$(DESTDIR)$(sdbxbtreedir)" \
-	"$(DESTDIR)$(sdbxrtreedir)" "$(DESTDIR)$(sdbxsupportdir)" \
 	"$(DESTDIR)$(swigincdir)"
 PROGRAMS = $(afidspythonvdev_PROGRAMS) $(bin_PROGRAMS)
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
@@ -901,6 +897,7 @@ am__libgeocal_la_SOURCES_DIST = @srcsupport@/geocal_thread_pool.cc \
 	@srcimplementation@/igc_image_to_image_match.cc \
 	@srcimplementation@/surface_image_to_image_match.cc \
 	@srcimplementation@/pyramid_image_matcher.cc \
+	@srcimplementation@/location_to_file.cc \
 	@srcimplementation@/aircraft_orbit_data.cc \
 	@srcimplementation@/ypr_orbit_data.cc \
 	@srcimplementation@/orbit_quaternion_list.cc \
@@ -1115,6 +1112,7 @@ am_libgeocal_la_OBJECTS =  \
 	@srcimplementation@/libgeocal_la-igc_image_to_image_match.lo \
 	@srcimplementation@/libgeocal_la-surface_image_to_image_match.lo \
 	@srcimplementation@/libgeocal_la-pyramid_image_matcher.lo \
+	@srcimplementation@/libgeocal_la-location_to_file.lo \
 	@srcimplementation@/libgeocal_la-aircraft_orbit_data.lo \
 	@srcimplementation@/libgeocal_la-ypr_orbit_data.lo \
 	@srcimplementation@/libgeocal_la-orbit_quaternion_list.lo \
@@ -1917,6 +1915,7 @@ am__depfiles_remade =  \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-ipi_image_ground_connection.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-iterative_morphological_dilation.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-local_rectangular_coordinate.Plo \
+	@srcimplementation@/$(DEPDIR)/libgeocal_la-location_to_file.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_bilinear.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_replicate.Plo \
 	@srcimplementation@/$(DEPDIR)/libgeocal_la-map_reprojected_image.Plo \
@@ -2448,10 +2447,9 @@ am__dist_afidspythonvdev_DATA_DIST =  \
 	$(srcdir)/$(srcpythonbin)/pair_ortho.pdf \
 	$(srcdir)/$(srcpythonbin)/pair_ortho2.pdf \
 	$(srcdir)/$(srcpythonbin)/pan_sharpen.pdf
-DATA = $(dist_afidspythonvdev_DATA) $(dist_sdbxdoc_DATA) \
-	$(etcafidspython_DATA) $(installafidspython_DATA) \
-	$(nodist_pkgpythonswig_DATA) $(pkgconfig_DATA) \
-	$(pkgpythonswig_DATA)
+DATA = $(dist_afidspythonvdev_DATA) $(etcafidspython_DATA) \
+	$(installafidspython_DATA) $(nodist_pkgpythonswig_DATA) \
+	$(pkgconfig_DATA) $(pkgpythonswig_DATA)
 am__geocalinc_HEADERS_DIST = @srcsupport@/geocal_config.h \
 	@srcsupport@/boost_pcall.h \
 	@srcsupport@/geocal_external_config.h \
@@ -2660,8 +2658,7 @@ am__geocalinc_HEADERS_DIST = @srcsupport@/geocal_config.h \
 	@swigrules@/lib/serialize_shared_ptr.h \
 	@swigrules@/lib/weak_ptr_serialize_support.h
 HEADERS = $(geocalinc_HEADERS) $(geocalswiginc_HEADERS) \
-	$(include_HEADERS) $(sdbx_HEADERS) $(sdbxbtree_HEADERS) \
-	$(sdbxrtree_HEADERS) $(sdbxsupport_HEADERS) $(swiginc_HEADERS)
+	$(include_HEADERS) $(swiginc_HEADERS)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
 # Read a list of newline-separated strings from the standard input,
 # and print each of them once, without duplicates.  Input order is
@@ -2876,7 +2873,6 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/bin/bin.am \
 	$(srcdir)/lib/test_suites.am $(srcdir)/python/bin/bin.am \
 	$(srcdir)/python/doc/doc_python.am $(srcdir)/python/python.am \
 	$(srcdir)/script/script.am $(srcdir)/swig_rules/swig_rules.am \
-	$(srcdir)/thirdparty/libsdbx/sdbx.am \
 	$(srcdir)/unit_test_data/unit_test_data.am \
 	$(top_srcdir)/config/compile $(top_srcdir)/config/config.guess \
 	$(top_srcdir)/config/config.sub $(top_srcdir)/config/depcomp \
@@ -3176,7 +3172,6 @@ srcpython = @srcpython@
 srcpythonbin = @srcpythonbin@
 srcpythonlib = @srcpythonlib@
 srcpythonscript = @srcpythonscript@
-srcsdbx = @srcsdbx@
 srcserialize = @srcserialize@
 srcsupport = @srcsupport@
 swigincdir = @swigincdir@
@@ -3258,7 +3253,6 @@ include_HEADERS =
 EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@libgeocal@/check_test_suites.sh @libgeocal@/test_suites.am \
 	script/test_suites.py @libgeocal@/dummy.pdf $(am__append_9) \
-	@srcsdbx@/README @srcsdbx@/StorageConcepts.txt \
 	@swigrules@/doxy2swig.py @swigrules@/create_python_init.py \
 	@swigrules@/doxygen_single.cfg @swigrules@/README.md \
 	@swigrules@/swig_wrap.tmpl \
@@ -3420,12 +3414,11 @@ pkgconfig_DATA = @libgeocal@/../geocal.pc
 # Allow files to be include in other directories
 # To pick up generated geocal_config.h file
 AM_CPPFLAGS = $(GEOCAL_RELEASE_CPPFLAGS) $(GEOCAL_DEBUG_CPPFLAGS) \
-	-I$(srcdir)/@srcsdbx@ -I$(srcdir)/@swigrules@/include \
-	-I$(srcdir)/@swigrules@/lib -I$(srcdir)/@libgeocal@ \
-	-I$(srcdir)/@srcsupport@ -I@srcsupport@ \
-	-I$(srcdir)/@srcinterface@ -I$(srcdir)/@srcimplementation@ \
-	-I$(srcdir)/@srccartlab@ -I$(srcdir)/@srcmspi@ \
-	-I$(srcdir)/@srcoco3@
+	-I$(srcdir)/@swigrules@/include -I$(srcdir)/@swigrules@/lib \
+	-I$(srcdir)/@libgeocal@ -I$(srcdir)/@srcsupport@ \
+	-I@srcsupport@ -I$(srcdir)/@srcinterface@ \
+	-I$(srcdir)/@srcimplementation@ -I$(srcdir)/@srccartlab@ \
+	-I$(srcdir)/@srcmspi@ -I$(srcdir)/@srcoco3@
 
 #=================================================================
 # Sanitizer options for the tests (configure --enable-sanitizers). The
@@ -3545,6 +3538,7 @@ libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
 	@srcimplementation@/igc_image_to_image_match.cc \
 	@srcimplementation@/surface_image_to_image_match.cc \
 	@srcimplementation@/pyramid_image_matcher.cc \
+	@srcimplementation@/location_to_file.cc \
 	@srcimplementation@/aircraft_orbit_data.cc \
 	@srcimplementation@/ypr_orbit_data.cc \
 	@srcimplementation@/orbit_quaternion_list.cc \
@@ -4472,7 +4466,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 _msp_wrap_la_SOURCES = @srcmsp@/msp.cc $(am__append_33)
 MSP_SWIG_SRC = @swigmspsrc@/msp_wrap.cc
 _msp_wrap_la_CPPFLAGS = -I$(abs_srcdir)/@srcmsp@ $(am__append_32)
-libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS) $(SDBX_ISYSTEM) $(GEOCAL_WARN_CXXFLAGS)
+libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS)
 libgeocal_la_CFLAGS = $(AM_CFLAGS)
 libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) \
 	$(BOOST_CPPFLAGS) $(SPICE_CFLAGS) $(FFTW_CFLAGS) \
@@ -4489,8 +4483,8 @@ geocal_test_all_LDADD = libgeocal.la $(CARTO_LIBS) $(VICAR_RTL_LIBS) \
 # installed one (claude_notes/cpp_modernization_and_library_plan.md
 # §6.1). Only for programs that are never installed.
 geocal_test_all_LDFLAGS = -no-install -Wl,-rpath,$(abs_top_builddir)/.libs $(OPENMP_CFLAGS)
-geocal_test_all_CXXFLAGS = $(AM_CXXFLAGS) $(SDBX_ISYSTEM) \
-	$(GEOCAL_WARN_CXXFLAGS) $(GEOCAL_TEST_CXXFLAGS)
+geocal_test_all_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS) \
+	$(GEOCAL_TEST_CXXFLAGS)
 geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS) $(OPENMP_CFLAGS) \
 	$(GEOTIFF_CFLAGS) $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS) \
 	$(SPICE_CFLAGS) $(FFTW_CFLAGS) $(BLITZ_CFLAGS) $(CARTO_CFLAGS) \
@@ -4552,38 +4546,6 @@ COVERAGE_FLAGS =
 # same MSP and MSPI-Shared libraries as this build (MSPI-Shared is found from
 # its -L flag).
 COVERAGE_CONFIGURE_FLAGS = $(am__append_13) $(am__append_14)
-sdbxdocdir = ${datarootdir}/doc/libsdbx
-dist_sdbxdoc_DATA = $(srcdir)/@srcsdbx@/doc/html/*
-sdbxdir = $(includedir)/sdbx
-sdbxbtreedir = $(includedir)/sdbx/BTree
-sdbxrtreedir = $(includedir)/sdbx/RTree
-sdbxsupportdir = $(includedir)/sdbx/support
-sdbxbtree_HEADERS = @srcsdbx@/sdbx/BTree/BTree.h \
-	@srcsdbx@/sdbx/BTree/BTreeNode.h \
-	@srcsdbx@/sdbx/BTree/BTreePrint.h \
-	@srcsdbx@/sdbx/BTree/BTreeTraverser.h \
-	@srcsdbx@/sdbx/BTree/BTreeVerify.h
-sdbxrtree_HEADERS = @srcsdbx@/sdbx/RTree/RTreeBoundingBox.h \
-	@srcsdbx@/sdbx/RTree/RTreeVerify.h \
-	@srcsdbx@/sdbx/RTree/RTree.h \
-	@srcsdbx@/sdbx/RTree/RTreeIterator.h \
-	@srcsdbx@/sdbx/RTree/RTreeNode.h \
-	@srcsdbx@/sdbx/RTree/RTreeVisitor.h
-sdbxsupport_HEADERS = @srcsdbx@/sdbx/support/is_sorted.h \
-	@srcsdbx@/sdbx/support/pstdint.h \
-	@srcsdbx@/sdbx/support/StringKey.h \
-	@srcsdbx@/sdbx/support/TreeItem.h \
-	@srcsdbx@/sdbx/support/TreeNode.h \
-	@srcsdbx@/sdbx/support/UniqueId.h \
-	@srcsdbx@/sdbx/support/utility.h
-sdbx_HEADERS = @srcsdbx@/sdbx/BTree.h @srcsdbx@/sdbx/DiskTreeBackend.h \
-	@srcsdbx@/sdbx/lru.h @srcsdbx@/sdbx/MemoryTreeBackend.h \
-	@srcsdbx@/sdbx/RTree.h @srcsdbx@/sdbx/Serialization.h \
-	@srcsdbx@/sdbx/SerializedFile.h @srcsdbx@/sdbx/StringTable.h
-# The same directory as a system directory for the C++ compiles (gcc then
-# ignores the -I), so the vendored code's warnings aren't shown. Not in
-# AM_CPPFLAGS: swig gets those and doesn't know -isystem.
-SDBX_ISYSTEM = -isystem $(srcdir)/@srcsdbx@
 swiginc_HEADERS = @swigrules@/include/director_serialization.i \
 	@swigrules@/include/my_shared_ptr.i \
 	@swigrules@/include/shared_ptr_type_mapper.i \
@@ -4921,7 +4883,7 @@ all: $(BUILT_SOURCES)
 .SUFFIXES: .cc .cxxtest .cxxtest$(EXEEXT) .lo .log .o .obj .trs
 am--refresh: Makefile
 	@:
-$(srcdir)/Makefile.in: @MAINTAINER_MODE_TRUE@ $(srcdir)/Makefile.am $(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/thirdparty/libsdbx/sdbx.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__configure_deps)
+$(srcdir)/Makefile.in: @MAINTAINER_MODE_TRUE@ $(srcdir)/Makefile.am $(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__configure_deps)
 	@for dep in $?; do \
 	  case '$(am__configure_deps)' in \
 	    *$$dep*) \
@@ -4943,7 +4905,7 @@ Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	    echo ' cd $(top_builddir) && $(SHELL) ./config.status $@ $(am__maybe_remake_depfiles)'; \
 	    cd $(top_builddir) && $(SHELL) ./config.status $@ $(am__maybe_remake_depfiles);; \
 	esac;
-$(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/thirdparty/libsdbx/sdbx.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__empty):
+$(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__empty):
 
 $(top_builddir)/config.status: $(top_srcdir)/configure $(CONFIG_STATUS_DEPENDENCIES)
 	$(SHELL) ./config.status --recheck
@@ -5944,6 +5906,9 @@ _swig_wrap.la: $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_DEPENDENCIES) $(EXTRA__s
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
 @srcimplementation@/libgeocal_la-pyramid_image_matcher.lo:  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/libgeocal_la-location_to_file.lo:  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
 @srcimplementation@/libgeocal_la-aircraft_orbit_data.lo:  \
@@ -7331,6 +7296,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-ipi_image_ground_connection.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-iterative_morphological_dilation.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-local_rectangular_coordinate.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-location_to_file.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_bilinear.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_replicate.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/libgeocal_la-map_reprojected_image.Plo@am__quote@ # am--include-marker
@@ -10038,6 +10004,13 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/pyramid_image_matcher.cc' object='@srcimplementation@/libgeocal_la-pyramid_image_matcher.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/libgeocal_la-pyramid_image_matcher.lo `test -f '@srcimplementation@/pyramid_image_matcher.cc' || echo '$(srcdir)/'`@srcimplementation@/pyramid_image_matcher.cc
+
+@srcimplementation@/libgeocal_la-location_to_file.lo: @srcimplementation@/location_to_file.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/libgeocal_la-location_to_file.lo -MD -MP -MF @srcimplementation@/$(DEPDIR)/libgeocal_la-location_to_file.Tpo -c -o @srcimplementation@/libgeocal_la-location_to_file.lo `test -f '@srcimplementation@/location_to_file.cc' || echo '$(srcdir)/'`@srcimplementation@/location_to_file.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/libgeocal_la-location_to_file.Tpo @srcimplementation@/$(DEPDIR)/libgeocal_la-location_to_file.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcimplementation@/location_to_file.cc' object='@srcimplementation@/libgeocal_la-location_to_file.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/libgeocal_la-location_to_file.lo `test -f '@srcimplementation@/location_to_file.cc' || echo '$(srcdir)/'`@srcimplementation@/location_to_file.cc
 
 @srcimplementation@/libgeocal_la-aircraft_orbit_data.lo: @srcimplementation@/aircraft_orbit_data.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/libgeocal_la-aircraft_orbit_data.lo -MD -MP -MF @srcimplementation@/$(DEPDIR)/libgeocal_la-aircraft_orbit_data.Tpo -c -o @srcimplementation@/libgeocal_la-aircraft_orbit_data.lo `test -f '@srcimplementation@/aircraft_orbit_data.cc' || echo '$(srcdir)/'`@srcimplementation@/aircraft_orbit_data.cc
@@ -14108,27 +14081,6 @@ uninstall-dist_afidspythonvdevDATA:
 	@list='$(dist_afidspythonvdev_DATA)'; test -n "$(afidspythonvdevdir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(afidspythonvdevdir)'; $(am__uninstall_files_from_dir)
-install-dist_sdbxdocDATA: $(dist_sdbxdoc_DATA)
-	@$(NORMAL_INSTALL)
-	@list='$(dist_sdbxdoc_DATA)'; test -n "$(sdbxdocdir)" || list=; \
-	if test -n "$$list"; then \
-	  echo " $(MKDIR_P) '$(DESTDIR)$(sdbxdocdir)'"; \
-	  $(MKDIR_P) "$(DESTDIR)$(sdbxdocdir)" || exit 1; \
-	fi; \
-	for p in $$list; do \
-	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
-	  echo "$$d$$p"; \
-	done | $(am__base_list) | \
-	while read files; do \
-	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(sdbxdocdir)'"; \
-	  $(INSTALL_DATA) $$files "$(DESTDIR)$(sdbxdocdir)" || exit $$?; \
-	done
-
-uninstall-dist_sdbxdocDATA:
-	@$(NORMAL_UNINSTALL)
-	@list='$(dist_sdbxdoc_DATA)'; test -n "$(sdbxdocdir)" || list=; \
-	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
-	dir='$(DESTDIR)$(sdbxdocdir)'; $(am__uninstall_files_from_dir)
 install-etcafidspythonDATA: $(etcafidspython_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(etcafidspython_DATA)'; test -n "$(etcafidspythondir)" || list=; \
@@ -14297,90 +14249,6 @@ uninstall-includeHEADERS:
 	@list='$(include_HEADERS)'; test -n "$(includedir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(includedir)'; $(am__uninstall_files_from_dir)
-install-sdbxHEADERS: $(sdbx_HEADERS)
-	@$(NORMAL_INSTALL)
-	@list='$(sdbx_HEADERS)'; test -n "$(sdbxdir)" || list=; \
-	if test -n "$$list"; then \
-	  echo " $(MKDIR_P) '$(DESTDIR)$(sdbxdir)'"; \
-	  $(MKDIR_P) "$(DESTDIR)$(sdbxdir)" || exit 1; \
-	fi; \
-	for p in $$list; do \
-	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
-	  echo "$$d$$p"; \
-	done | $(am__base_list) | \
-	while read files; do \
-	  echo " $(INSTALL_HEADER) $$files '$(DESTDIR)$(sdbxdir)'"; \
-	  $(INSTALL_HEADER) $$files "$(DESTDIR)$(sdbxdir)" || exit $$?; \
-	done
-
-uninstall-sdbxHEADERS:
-	@$(NORMAL_UNINSTALL)
-	@list='$(sdbx_HEADERS)'; test -n "$(sdbxdir)" || list=; \
-	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
-	dir='$(DESTDIR)$(sdbxdir)'; $(am__uninstall_files_from_dir)
-install-sdbxbtreeHEADERS: $(sdbxbtree_HEADERS)
-	@$(NORMAL_INSTALL)
-	@list='$(sdbxbtree_HEADERS)'; test -n "$(sdbxbtreedir)" || list=; \
-	if test -n "$$list"; then \
-	  echo " $(MKDIR_P) '$(DESTDIR)$(sdbxbtreedir)'"; \
-	  $(MKDIR_P) "$(DESTDIR)$(sdbxbtreedir)" || exit 1; \
-	fi; \
-	for p in $$list; do \
-	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
-	  echo "$$d$$p"; \
-	done | $(am__base_list) | \
-	while read files; do \
-	  echo " $(INSTALL_HEADER) $$files '$(DESTDIR)$(sdbxbtreedir)'"; \
-	  $(INSTALL_HEADER) $$files "$(DESTDIR)$(sdbxbtreedir)" || exit $$?; \
-	done
-
-uninstall-sdbxbtreeHEADERS:
-	@$(NORMAL_UNINSTALL)
-	@list='$(sdbxbtree_HEADERS)'; test -n "$(sdbxbtreedir)" || list=; \
-	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
-	dir='$(DESTDIR)$(sdbxbtreedir)'; $(am__uninstall_files_from_dir)
-install-sdbxrtreeHEADERS: $(sdbxrtree_HEADERS)
-	@$(NORMAL_INSTALL)
-	@list='$(sdbxrtree_HEADERS)'; test -n "$(sdbxrtreedir)" || list=; \
-	if test -n "$$list"; then \
-	  echo " $(MKDIR_P) '$(DESTDIR)$(sdbxrtreedir)'"; \
-	  $(MKDIR_P) "$(DESTDIR)$(sdbxrtreedir)" || exit 1; \
-	fi; \
-	for p in $$list; do \
-	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
-	  echo "$$d$$p"; \
-	done | $(am__base_list) | \
-	while read files; do \
-	  echo " $(INSTALL_HEADER) $$files '$(DESTDIR)$(sdbxrtreedir)'"; \
-	  $(INSTALL_HEADER) $$files "$(DESTDIR)$(sdbxrtreedir)" || exit $$?; \
-	done
-
-uninstall-sdbxrtreeHEADERS:
-	@$(NORMAL_UNINSTALL)
-	@list='$(sdbxrtree_HEADERS)'; test -n "$(sdbxrtreedir)" || list=; \
-	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
-	dir='$(DESTDIR)$(sdbxrtreedir)'; $(am__uninstall_files_from_dir)
-install-sdbxsupportHEADERS: $(sdbxsupport_HEADERS)
-	@$(NORMAL_INSTALL)
-	@list='$(sdbxsupport_HEADERS)'; test -n "$(sdbxsupportdir)" || list=; \
-	if test -n "$$list"; then \
-	  echo " $(MKDIR_P) '$(DESTDIR)$(sdbxsupportdir)'"; \
-	  $(MKDIR_P) "$(DESTDIR)$(sdbxsupportdir)" || exit 1; \
-	fi; \
-	for p in $$list; do \
-	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
-	  echo "$$d$$p"; \
-	done | $(am__base_list) | \
-	while read files; do \
-	  echo " $(INSTALL_HEADER) $$files '$(DESTDIR)$(sdbxsupportdir)'"; \
-	  $(INSTALL_HEADER) $$files "$(DESTDIR)$(sdbxsupportdir)" || exit $$?; \
-	done
-
-uninstall-sdbxsupportHEADERS:
-	@$(NORMAL_UNINSTALL)
-	@list='$(sdbxsupport_HEADERS)'; test -n "$(sdbxsupportdir)" || list=; \
-	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
-	dir='$(DESTDIR)$(sdbxsupportdir)'; $(am__uninstall_files_from_dir)
 install-swigincHEADERS: $(swiginc_HEADERS)
 	@$(NORMAL_INSTALL)
 	@list='$(swiginc_HEADERS)'; test -n "$(swigincdir)" || list=; \
@@ -14842,7 +14710,7 @@ install-pkgpythonmspswigLTLIBRARIES: install-libLTLIBRARIES
 install-pkgpythonswigLTLIBRARIES: install-libLTLIBRARIES
 
 installdirs:
-	for dir in "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgpythonmspswigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(pkgpythonmspswigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(sdbxdocdir)" "$(DESTDIR)$(etcafidspythondir)" "$(DESTDIR)$(installafidspythondir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(geocalincdir)" "$(DESTDIR)$(geocalswigincdir)" "$(DESTDIR)$(includedir)" "$(DESTDIR)$(sdbxdir)" "$(DESTDIR)$(sdbxbtreedir)" "$(DESTDIR)$(sdbxrtreedir)" "$(DESTDIR)$(sdbxsupportdir)" "$(DESTDIR)$(swigincdir)"; do \
+	for dir in "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgpythonmspswigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(pkgpythonmspswigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(etcafidspythondir)" "$(DESTDIR)$(installafidspythondir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(geocalincdir)" "$(DESTDIR)$(geocalswigincdir)" "$(DESTDIR)$(includedir)" "$(DESTDIR)$(swigincdir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: $(BUILT_SOURCES)
@@ -15122,6 +14990,7 @@ distclean: distclean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-ipi_image_ground_connection.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-iterative_morphological_dilation.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-local_rectangular_coordinate.Plo
+	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-location_to_file.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_bilinear.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_replicate.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-map_reprojected_image.Plo
@@ -15598,16 +15467,13 @@ info-am:
 
 install-data-am: install-afidspythonvdevPROGRAMS \
 	install-dist_afidspythonvdevDATA \
-	install-dist_afidspythonvdevSCRIPTS install-dist_sdbxdocDATA \
-	install-etcafidspythonDATA install-geocalincHEADERS \
-	install-geocalswigincHEADERS install-includeHEADERS \
-	install-installafidspythonDATA \
+	install-dist_afidspythonvdevSCRIPTS install-etcafidspythonDATA \
+	install-geocalincHEADERS install-geocalswigincHEADERS \
+	install-includeHEADERS install-installafidspythonDATA \
 	install-nodist_pkgpythonswigDATA install-pkgconfigDATA \
 	install-pkgpythonmspswigLTLIBRARIES \
 	install-pkgpythonmspswigPYTHON install-pkgpythonswigDATA \
 	install-pkgpythonswigLTLIBRARIES install-pkgpythonswigPYTHON \
-	install-sdbxHEADERS install-sdbxbtreeHEADERS \
-	install-sdbxrtreeHEADERS install-sdbxsupportHEADERS \
 	install-swigincHEADERS
 	@$(NORMAL_INSTALL)
 	$(MAKE) $(AM_MAKEFLAGS) install-data-hook
@@ -15847,6 +15713,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-ipi_image_ground_connection.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-iterative_morphological_dilation.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-local_rectangular_coordinate.Plo
+	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-location_to_file.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_bilinear.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-magnify_replicate.Plo
 	-rm -f @srcimplementation@/$(DEPDIR)/libgeocal_la-map_reprojected_image.Plo
@@ -16324,17 +16191,14 @@ ps-am:
 uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	uninstall-binSCRIPTS uninstall-dist_afidspythonvdevDATA \
 	uninstall-dist_afidspythonvdevSCRIPTS \
-	uninstall-dist_binSCRIPTS uninstall-dist_sdbxdocDATA \
-	uninstall-etcafidspythonDATA uninstall-geocalincHEADERS \
-	uninstall-geocalswigincHEADERS uninstall-includeHEADERS \
-	uninstall-installafidspythonDATA uninstall-libLTLIBRARIES \
-	uninstall-nodist_pkgpythonswigDATA uninstall-pkgconfigDATA \
-	uninstall-pkgpythonmspswigLTLIBRARIES \
+	uninstall-dist_binSCRIPTS uninstall-etcafidspythonDATA \
+	uninstall-geocalincHEADERS uninstall-geocalswigincHEADERS \
+	uninstall-includeHEADERS uninstall-installafidspythonDATA \
+	uninstall-libLTLIBRARIES uninstall-nodist_pkgpythonswigDATA \
+	uninstall-pkgconfigDATA uninstall-pkgpythonmspswigLTLIBRARIES \
 	uninstall-pkgpythonmspswigPYTHON uninstall-pkgpythonswigDATA \
 	uninstall-pkgpythonswigLTLIBRARIES \
-	uninstall-pkgpythonswigPYTHON uninstall-sdbxHEADERS \
-	uninstall-sdbxbtreeHEADERS uninstall-sdbxrtreeHEADERS \
-	uninstall-sdbxsupportHEADERS uninstall-swigincHEADERS
+	uninstall-pkgpythonswigPYTHON uninstall-swigincHEADERS
 	@$(NORMAL_INSTALL)
 	$(MAKE) $(AM_MAKEFLAGS) uninstall-hook
 .MAKE: all check check-am install install-am install-data-am \
@@ -16356,40 +16220,34 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	install-data-am install-data-hook \
 	install-dist_afidspythonvdevDATA \
 	install-dist_afidspythonvdevSCRIPTS install-dist_binSCRIPTS \
-	install-dist_sdbxdocDATA install-dvi install-dvi-am \
-	install-etcafidspythonDATA install-exec install-exec-am \
-	install-exec-hook install-geocalincHEADERS \
-	install-geocalswigincHEADERS install-html install-html-am \
-	install-includeHEADERS install-info install-info-am \
-	install-installafidspythonDATA install-libLTLIBRARIES \
-	install-man install-nodist_pkgpythonswigDATA install-pdf \
-	install-pdf-am install-pkgconfigDATA \
-	install-pkgpythonmspswigLTLIBRARIES \
+	install-dvi install-dvi-am install-etcafidspythonDATA \
+	install-exec install-exec-am install-exec-hook \
+	install-geocalincHEADERS install-geocalswigincHEADERS \
+	install-html install-html-am install-includeHEADERS \
+	install-info install-info-am install-installafidspythonDATA \
+	install-libLTLIBRARIES install-man \
+	install-nodist_pkgpythonswigDATA install-pdf install-pdf-am \
+	install-pkgconfigDATA install-pkgpythonmspswigLTLIBRARIES \
 	install-pkgpythonmspswigPYTHON install-pkgpythonswigDATA \
 	install-pkgpythonswigLTLIBRARIES install-pkgpythonswigPYTHON \
-	install-ps install-ps-am install-sdbxHEADERS \
-	install-sdbxbtreeHEADERS install-sdbxrtreeHEADERS \
-	install-sdbxsupportHEADERS install-strip \
-	install-swigincHEADERS installcheck installcheck-am \
-	installcheck-local installdirs maintainer-clean \
-	maintainer-clean-generic mostlyclean mostlyclean-compile \
-	mostlyclean-generic mostlyclean-libtool pdf pdf-am ps ps-am \
-	recheck tags tags-am uninstall \
+	install-ps install-ps-am install-strip install-swigincHEADERS \
+	installcheck installcheck-am installcheck-local installdirs \
+	maintainer-clean maintainer-clean-generic mostlyclean \
+	mostlyclean-compile mostlyclean-generic mostlyclean-libtool \
+	pdf pdf-am ps ps-am recheck tags tags-am uninstall \
 	uninstall-afidspythonvdevPROGRAMS uninstall-am \
 	uninstall-binPROGRAMS uninstall-binSCRIPTS \
 	uninstall-dist_afidspythonvdevDATA \
 	uninstall-dist_afidspythonvdevSCRIPTS \
-	uninstall-dist_binSCRIPTS uninstall-dist_sdbxdocDATA \
-	uninstall-etcafidspythonDATA uninstall-geocalincHEADERS \
-	uninstall-geocalswigincHEADERS uninstall-hook \
-	uninstall-includeHEADERS uninstall-installafidspythonDATA \
-	uninstall-libLTLIBRARIES uninstall-nodist_pkgpythonswigDATA \
-	uninstall-pkgconfigDATA uninstall-pkgpythonmspswigLTLIBRARIES \
+	uninstall-dist_binSCRIPTS uninstall-etcafidspythonDATA \
+	uninstall-geocalincHEADERS uninstall-geocalswigincHEADERS \
+	uninstall-hook uninstall-includeHEADERS \
+	uninstall-installafidspythonDATA uninstall-libLTLIBRARIES \
+	uninstall-nodist_pkgpythonswigDATA uninstall-pkgconfigDATA \
+	uninstall-pkgpythonmspswigLTLIBRARIES \
 	uninstall-pkgpythonmspswigPYTHON uninstall-pkgpythonswigDATA \
 	uninstall-pkgpythonswigLTLIBRARIES \
-	uninstall-pkgpythonswigPYTHON uninstall-sdbxHEADERS \
-	uninstall-sdbxbtreeHEADERS uninstall-sdbxrtreeHEADERS \
-	uninstall-sdbxsupportHEADERS uninstall-swigincHEADERS
+	uninstall-pkgpythonswigPYTHON uninstall-swigincHEADERS
 
 .PRECIOUS: Makefile
 

@@ -695,7 +695,6 @@ geocalpkgpythondir
 swigincdir
 geocalswigincdir
 pythondocdir
-srcsdbx
 srcpythonscript
 srcoco3
 srcmspi
@@ -30168,8 +30167,6 @@ srcmspi=${libgeocal}/Mspi
 srcoco3=${libgeocal}/Oco3
 
 srcpythonscript=${geocal_topdir}/script
-
-srcsdbx=${geocal_topdir}/thirdparty/libsdbx
 
 pythondocdir=\${prefix}/share/doc/geocal/python
 

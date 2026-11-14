@@ -4,6 +4,8 @@
 #include "ecr.h"
 #include <boost/filesystem.hpp>
 #include <stdexcept>
+#include <fstream>
+#include <iterator>
 
 using namespace GeoCal;
 
@@ -96,6 +98,59 @@ BOOST_AUTO_TEST_CASE(write_and_read_back)
       BOOST_CHECK_CLOSE(r->height_reference_surface(), 30.0, 1e-8);
     }
   }
+}
+
+BOOST_AUTO_TEST_CASE(read_errors_name_the_file)
+{
+  // A file that is missing, cut short or the wrong kind of archive used
+  // to give "input stream error", or std::bad_alloc.
+  if(!have_serialize_supported())
+    return;
+  boost::filesystem::create_directories("test_out");
+  auto names_file = [](const std::string& F, const std::string& Start) {
+    return [=](const std::runtime_error& e) {
+      const std::string w = e.what();
+      return w.rfind(Start + " " + F, 0) == 0;
+    };
+  };
+  const std::string missing = "test_out/not_there.xml";
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic(missing),
+                        std::runtime_error, [&](const std::runtime_error& e) {
+                          const std::string w = e.what();
+                          return w.find("Trouble opening file " + missing +
+                                        " for reading: No such file or "
+                                        "directory") != std::string::npos;
+                        });
+  BOOST_CHECK_EXCEPTION((void)serialize_read_binary_generic(missing),
+                        std::runtime_error,
+                        names_file(missing, "Trouble opening file"));
+  boost::shared_ptr<GenericObject> obj(new Geodetic(10, 20, 30));
+  const std::string good = "test_out/good.xml";
+  serialize_write(good, obj);
+  std::string content;
+  {
+    std::ifstream in(good);
+    content.assign(std::istreambuf_iterator<char>(in),
+                   std::istreambuf_iterator<char>());
+  }
+  const std::string cut = "test_out/cut.xml";
+  std::ofstream(cut) << content.substr(0, content.size() / 2);
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic(cut), std::runtime_error,
+                        names_file(cut, "Trouble reading file"));
+  const std::string empty = "test_out/empty.xml";
+  std::ofstream(empty) << "";
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic(empty), std::runtime_error,
+                        names_file(empty, "Trouble reading file"));
+  // XML read as binary (this was std::bad_alloc), and not gzip as gzip.
+  BOOST_CHECK_EXCEPTION((void)serialize_read_binary_generic(good),
+                        std::runtime_error,
+                        names_file(good, "Trouble reading file"));
+  const std::string notgz = "test_out/notgz.xml.gz";
+  std::ofstream(notgz) << content;
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic(notgz), std::runtime_error,
+                        names_file(notgz, "Trouble reading file"));
+  // The directory we were in is unchanged after a failed read.
+  BOOST_CHECK(boost::filesystem::exists(good));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

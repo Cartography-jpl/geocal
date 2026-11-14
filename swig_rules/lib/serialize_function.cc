@@ -16,6 +16,7 @@
 #include <errno.h>
 #include <string.h>
 #include <fcntl.h>
+#include <new>
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
 #include <boost/archive/polymorphic_xml_iarchive.hpp>
 #include <boost/archive/polymorphic_xml_oarchive.hpp>
@@ -217,6 +218,12 @@ public:
   IstreamCompress(const std::string& Fname)
     : FilteringIstream(Fname)
   {
+    // The state of this stream doesn't tell us: it is the filter chain's,
+    // not the file's.
+    if(!f.is_open())
+      throw std::runtime_error("Trouble opening file " + Fname +
+			       " for reading: " +
+			       std::generic_category().message(errno));
     if(boost::regex_search(Fname, boost::regex("\\.gz$")))
       sb.push(boost::iostreams::gzip_decompressor());
     sb.push(f);
@@ -257,6 +264,49 @@ public:
 private:
   int dirhandle;
 };
+
+//-----------------------------------------------------------------------
+/// Read the object in a file with the archive IArchive. A file that
+/// isn't an archive of this kind, or is damaged or cut short, makes
+/// boost (or the gzip filter) throw an error that says nothing about
+/// the file ("input stream error"), or std::bad_alloc for a binary
+/// archive. Throw one that names the file instead. An exception from
+/// the code of the class being loaded is passed on as it is.
+//-----------------------------------------------------------------------
+
+#ifdef SWIG_HAVE_BOOST_SERIALIZATION
+template<class IArchive>
+static boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
+{
+  IstreamCompress is(Fname);
+  struct Fail {
+    static std::runtime_error make(const std::string& Fname,
+				   const std::string& Why)
+    {
+      return std::runtime_error("Trouble reading file " + Fname + ": " + Why +
+	" (the file isn't an archive of the kind its name says, or it is "
+	"damaged or incomplete)");
+    }
+  };
+  try {
+    IArchive ia(is);
+    boost::filesystem::path p(Fname);
+    std::string dir = p.parent_path().string();
+    if(dir == "")
+      dir = ".";
+    DirChange d(dir);
+    boost::shared_ptr<GenericObject> obj;
+    ia >> boost::serialization::make_nvp("geocal_object", obj);
+    return obj;
+  } catch(const boost::archive::archive_exception& e) {
+    throw Fail::make(Fname, e.what());
+  } catch(const std::ios_base::failure& e) {
+    throw Fail::make(Fname, e.what());
+  } catch(const std::bad_alloc&) {
+    throw Fail::make(Fname, "out of memory");
+  }
+}
+#endif
 
 //-----------------------------------------------------------------------
 /// Return true if we were built with serialization support, false
@@ -474,18 +524,7 @@ boost::shared_ptr<GenericObject>
 SWIG_MAPPER_NAMESPACE::serialize_read_generic(const std::string& Fname)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  IstreamCompress is(Fname.c_str());
-  if(!is)
-    throw std::runtime_error("Trouble opening file " + Fname);
-  boost::archive::polymorphic_xml_iarchive ia(is);
-  boost::filesystem::path p(Fname);
-  std::string dir = p.parent_path().string();
-  if(dir == "")
-    dir = ".";
-  DirChange d(dir);
-  boost::shared_ptr<GenericObject> obj;
-  ia >> boost::serialization::make_nvp("geocal_object", obj);
-  return obj;
+  return read_file<boost::archive::polymorphic_xml_iarchive>(Fname);
 #else
   throw std::runtime_error("SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
 #endif
@@ -495,18 +534,7 @@ boost::shared_ptr<GenericObject>
 SWIG_MAPPER_NAMESPACE::serialize_read_binary_generic(const std::string& Fname)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  IstreamCompress is(Fname.c_str());
-  if(!is)
-    throw std::runtime_error("Trouble opening file " + Fname);
-  boost::archive::polymorphic_binary_iarchive ia(is);
-  boost::filesystem::path p(Fname);
-  std::string dir = p.parent_path().string();
-  if(dir == "")
-    dir = ".";
-  DirChange d(dir);
-  boost::shared_ptr<GenericObject> obj;
-  ia >> boost::serialization::make_nvp("geocal_object", obj);
-  return obj;
+  return read_file<boost::archive::polymorphic_binary_iarchive>(Fname);
 #else
   throw std::runtime_error("SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
 #endif

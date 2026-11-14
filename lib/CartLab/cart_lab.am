@@ -123,6 +123,7 @@ geocal_test_all_SOURCES+= @srccartlab@/ibis_file_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/vicar_dem_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/vicar_file_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/vicar_raster_image_test.cc
+geocal_test_all_SOURCES+= @srccartlab@/locale_number_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/vicar_tiled_file_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/datum_geoid96_test.cc
 geocal_test_all_SOURCES+= @srccartlab@/srtm_dem_test.cc

@@ -17,12 +17,25 @@ namespace GeoCal {
 /// 0).
 //-----------------------------------------------------------------------
 
-inline double parse_double(const char* S)
+inline double parse_double(const char* S, const char** End = nullptr)
 {
-  char* end;
-  double res = std::strtod(S, &end);
-  if(end == S)
+  // std::from_chars rather than strtod, which follows the process's
+  // locale: with a decimal comma it reads "1.5" as 1.
+  const char* p = S;
+  while(*p == ' ' || (*p >= '\t' && *p <= '\r'))
+    ++p;
+  // from_chars doesn't take a leading "+".
+  if(*p == '+' && p[1] != '-')
+    ++p;
+  double res = 0;
+  auto [ptr, ec] =
+      std::from_chars(p, p + std::char_traits<char>::length(p), res);
+  if(ec == std::errc::result_out_of_range)
+    throw Exception("Number out of range in \"" + std::string(S) + "\"");
+  if(ec != std::errc())
     throw Exception("Can't read a number from \"" + std::string(S) + "\"");
+  if(End)
+    *End = ptr;
   return res;
 }
 

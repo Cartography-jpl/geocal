@@ -1,4 +1,5 @@
 #include "geocal_build_config.h"
+#include <format>
 #include <array>
 #include <charconv>
 #include "string_to_number.h"
@@ -775,10 +776,9 @@ inline std::string to_s1(double x)
 
 inline std::string to_s2(double x)
 {
-  const int bufsize = 1000;
-  char buf[bufsize];
-  snprintf(buf, bufsize, "%.16e", x);
-  return std::string(buf);
+  // std::format rather than snprintf, which follows the process's
+  // locale (a decimal comma).
+  return std::format("{:.16e}", x);
 }
 
 //-----------------------------------------------------------------------

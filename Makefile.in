@@ -1457,6 +1457,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srccartlab@/ibis_file_test.cc @srccartlab@/vicar_dem_test.cc \
 	@srccartlab@/vicar_file_test.cc \
 	@srccartlab@/vicar_raster_image_test.cc \
+	@srccartlab@/locale_number_test.cc \
 	@srccartlab@/vicar_tiled_file_test.cc \
 	@srccartlab@/datum_geoid96_test.cc \
 	@srccartlab@/srtm_dem_test.cc \
@@ -1673,6 +1674,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srccartlab@/geocal_test_all-vicar_dem_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-vicar_file_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-vicar_raster_image_test.$(OBJEXT) \
+	@srccartlab@/geocal_test_all-locale_number_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-vicar_tiled_file_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-datum_geoid96_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-srtm_dem_test.$(OBJEXT) \
@@ -1748,6 +1750,7 @@ am__depfiles_remade =  \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-ibis_file_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_global_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_panchromatic_test.Po \
+	@srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-pos_export_orbit_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-quickbird_camera_test.Po \
@@ -4483,6 +4486,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srccartlab@/ibis_file_test.cc @srccartlab@/vicar_dem_test.cc \
 	@srccartlab@/vicar_file_test.cc \
 	@srccartlab@/vicar_raster_image_test.cc \
+	@srccartlab@/locale_number_test.cc \
 	@srccartlab@/vicar_tiled_file_test.cc \
 	@srccartlab@/datum_geoid96_test.cc \
 	@srccartlab@/srtm_dem_test.cc \
@@ -6959,6 +6963,9 @@ ecostress_archive_check$(EXEEXT): $(ecostress_archive_check_OBJECTS) $(ecostress
 @srccartlab@/geocal_test_all-vicar_raster_image_test.$(OBJEXT):  \
 	@srccartlab@/$(am__dirstamp) \
 	@srccartlab@/$(DEPDIR)/$(am__dirstamp)
+@srccartlab@/geocal_test_all-locale_number_test.$(OBJEXT):  \
+	@srccartlab@/$(am__dirstamp) \
+	@srccartlab@/$(DEPDIR)/$(am__dirstamp)
 @srccartlab@/geocal_test_all-vicar_tiled_file_test.$(OBJEXT):  \
 	@srccartlab@/$(am__dirstamp) \
 	@srccartlab@/$(DEPDIR)/$(am__dirstamp)
@@ -7167,6 +7174,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-ibis_file_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_global_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_panchromatic_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-pos_export_orbit_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-quickbird_camera_test.Po@am__quote@ # am--include-marker
@@ -13741,6 +13749,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srccartlab@/geocal_test_all-vicar_raster_image_test.obj `if test -f '@srccartlab@/vicar_raster_image_test.cc'; then $(CYGPATH_W) '@srccartlab@/vicar_raster_image_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srccartlab@/vicar_raster_image_test.cc'; fi`
 
+@srccartlab@/geocal_test_all-locale_number_test.o: @srccartlab@/locale_number_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srccartlab@/geocal_test_all-locale_number_test.o -MD -MP -MF @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Tpo -c -o @srccartlab@/geocal_test_all-locale_number_test.o `test -f '@srccartlab@/locale_number_test.cc' || echo '$(srcdir)/'`@srccartlab@/locale_number_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Tpo @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srccartlab@/locale_number_test.cc' object='@srccartlab@/geocal_test_all-locale_number_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srccartlab@/geocal_test_all-locale_number_test.o `test -f '@srccartlab@/locale_number_test.cc' || echo '$(srcdir)/'`@srccartlab@/locale_number_test.cc
+
+@srccartlab@/geocal_test_all-locale_number_test.obj: @srccartlab@/locale_number_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srccartlab@/geocal_test_all-locale_number_test.obj -MD -MP -MF @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Tpo -c -o @srccartlab@/geocal_test_all-locale_number_test.obj `if test -f '@srccartlab@/locale_number_test.cc'; then $(CYGPATH_W) '@srccartlab@/locale_number_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srccartlab@/locale_number_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Tpo @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srccartlab@/locale_number_test.cc' object='@srccartlab@/geocal_test_all-locale_number_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srccartlab@/geocal_test_all-locale_number_test.obj `if test -f '@srccartlab@/locale_number_test.cc'; then $(CYGPATH_W) '@srccartlab@/locale_number_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srccartlab@/locale_number_test.cc'; fi`
+
 @srccartlab@/geocal_test_all-vicar_tiled_file_test.o: @srccartlab@/vicar_tiled_file_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srccartlab@/geocal_test_all-vicar_tiled_file_test.o -MD -MP -MF @srccartlab@/$(DEPDIR)/geocal_test_all-vicar_tiled_file_test.Tpo -c -o @srccartlab@/geocal_test_all-vicar_tiled_file_test.o `test -f '@srccartlab@/vicar_tiled_file_test.cc' || echo '$(srcdir)/'`@srccartlab@/vicar_tiled_file_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srccartlab@/$(DEPDIR)/geocal_test_all-vicar_tiled_file_test.Tpo @srccartlab@/$(DEPDIR)/geocal_test_all-vicar_tiled_file_test.Po
@@ -14891,6 +14913,7 @@ distclean: distclean-am
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-ibis_file_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_global_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_panchromatic_test.Po
+	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-pos_export_orbit_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-quickbird_camera_test.Po
@@ -15616,6 +15639,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-ibis_file_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_global_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_panchromatic_test.Po
+	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-pos_export_orbit_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-quickbird_camera_test.Po

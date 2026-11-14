@@ -1,4 +1,5 @@
 #include "pos_export_orbit.h"
+#include "string_to_number.h"
 #include "aircraft_orbit_data.h"
 #include "geocal_serialize_support.h"
 #include <fstream>
@@ -82,31 +83,19 @@ void PosExportOrbit::process_line(const Time& Epoch, const std::string& ln,
                                   Geodetic& Last_pt, Time& Last_tm)
 {
   double tm, lat, lon, h, roll, pitch, heading;
-  double trash __attribute__((unused));
-  // Nothing wrong with the following code, but on Mac 10.6 code that
-  // uses istringstream or ostringstream fails when called through
-  // Ruby. I have no idea why, I've tried tracking the reason down but
-  // without success. In any case, this is easy enough to rewrite
-  // using C strod.
-
-  // std::istringstream in(ln);
-  // in.exceptions(std::ios_base::badbit|std::ios_base::failbit|
-  // 		std::ios_base::eofbit);
-  // in >> tm >> trash >> trash >> trash >> trash >> lat >> lon >> h >> roll
-  //    >> pitch >> heading;
-
-  char* sptr = const_cast<char*>(ln.c_str());
-  tm = strtod(sptr, &sptr);
-  trash = strtod(sptr, &sptr);
-  trash = strtod(sptr, &sptr);
-  trash = strtod(sptr, &sptr);
-  trash = strtod(sptr, &sptr);
-  lat = strtod(sptr, &sptr);
-  lon = strtod(sptr, &sptr);
-  h = strtod(sptr, &sptr);
-  roll = strtod(sptr, &sptr);
-  pitch = strtod(sptr, &sptr);
-  heading = strtod(sptr, &sptr);
+  // A line that is too short or isn't numbers throws (strtod read
+  // those as 0).
+  // parse_double rather than strtod, which follows the process's locale.
+  const char* sptr = ln.c_str();
+  tm = parse_double(sptr, &sptr);
+  for(int i = 0; i < 4; ++i)
+    parse_double(sptr, &sptr);
+  lat = parse_double(sptr, &sptr);
+  lon = parse_double(sptr, &sptr);
+  h = parse_double(sptr, &sptr);
+  roll = parse_double(sptr, &sptr);
+  pitch = parse_double(sptr, &sptr);
+  heading = parse_double(sptr, &sptr);
   Time t = Epoch + tm;
   if(orbit_data_map.size() == 0) {
     boost::array<double, 3> vel = {{0.0, 0.0, 0.0}};

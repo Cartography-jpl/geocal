@@ -1,4 +1,5 @@
 #include "vicar_ogr.h"
+#include <format>
 #include "string_to_number.h"
 #include "gdal_raster_image.h"
 #include "geocal_temp_file.h"
@@ -219,13 +220,12 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
   // VICAR.
 
   GeotiffFile g(ft.temp_fname(), "r");
-  const int bufsize = 1000;
-  char buf[bufsize];
+  // The numbers are written with std::format rather than snprintf,
+  // which follows the process's locale (a decimal comma).
   for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_short()) {
     if(g.has_key(t)) {
       GeotiffFile::geocode_t v = g.get_key<GeotiffFile::geocode_t>(t);
-      snprintf(buf, bufsize, "%d", v);
-      std::string s(buf);
+      std::string s = std::to_string(v);
       s.append("(").append(GeotiffFile::value_name(t, v)).append(")");
       F.label_set(tag_to_vicar_name[t], s, "GEOTIFF");
     }
@@ -233,8 +233,7 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
   for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_double()) {
     if(g.has_key(t)) {
       double v = g.get_key<double>(t);
-      snprintf(buf, bufsize, "%.12g", v);
-      std::string s(buf);
+      std::string s = std::format("{:.12g}", v);
       F.label_set(tag_to_vicar_name[t], s, "GEOTIFF");
     }
   }
@@ -248,15 +247,15 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
   if(g.has_tiftag(GeotiffFile::TIFFTAG_GEOPIXELSCALE)) {
     blitz::Array<double, 1> scale = g.get_tiftag<blitz::Array<double, 1>>(
         GeotiffFile::TIFFTAG_GEOPIXELSCALE);
+    std::string s;
     if(scale.rows() == 2) // Fill in 0.0 for third entry if
                           // missing
-      snprintf(buf, bufsize, "(%.12g,%.12g,0.0)", scale(0), scale(1));
+      s = std::format("({:.12g},{:.12g},0.0)", scale(0), scale(1));
     else if(scale.rows() == 3)
-      snprintf(buf, bufsize, "(%.12g,%.12g,%.12g)", scale(0), scale(1),
-               scale(2));
+      s = std::format("({:.12g},{:.12g},{:.12g})", scale(0), scale(1),
+                      scale(2));
     else
       throw Exception("Not sure how to interpret TIFFTAG_GEOPIXELSCALE");
-    std::string s(buf);
     F.label_set("MODELPIXELSCALETAG", s, "GEOTIFF");
   }
   if(g.has_tiftag(GeotiffFile::TIFFTAG_GEOTIEPOINTS)) {
@@ -264,9 +263,9 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
         GeotiffFile::TIFFTAG_GEOTIEPOINTS);
     if(tiepoint.rows() != 6)
       throw Exception("Not sure how to interpret TIFFTAG_GEOTIEPOINTS");
-    snprintf(buf, bufsize, "(%.12g,%.12g,%.12g,%.12g,%.12g,%.12g)", tiepoint(0),
-             tiepoint(1), tiepoint(2), tiepoint(3), tiepoint(4), tiepoint(5));
-    std::string s(buf);
+    std::string s = std::format(
+        "({:.12g},{:.12g},{:.12g},{:.12g},{:.12g},{:.12g})", tiepoint(0),
+        tiepoint(1), tiepoint(2), tiepoint(3), tiepoint(4), tiepoint(5));
     F.label_set("MODELTIEPOINTTAG", s, "GEOTIFF");
   }
   if(g.has_tiftag(GeotiffFile::TIFFTAG_GEOTRANSMATRIX)) {
@@ -274,14 +273,13 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
         GeotiffFile::TIFFTAG_GEOTRANSMATRIX);
     if(transform.rows() != 16)
       throw Exception("Not sure how to interpret TIFFTAG_GEOTRANSMATRIX");
-    snprintf(buf, bufsize,
-             "(%.12g,%.12g,%.12g,%.12g,%.12g,%.12g,%12g,%12g,%.12g,%.12g,%.12g,"
-             "%.12g,%.12g,%.12g,%12g,%12g)",
-             transform(0), transform(1), transform(2), transform(3),
-             transform(4), transform(5), transform(6), transform(7),
-             transform(8), transform(9), transform(10), transform(11),
-             transform(12), transform(13), transform(14), transform(15));
-    std::string s(buf);
+    // Every element with 12 significant digits. (Elements 6, 7, 14
+    // and 15 used to be written with "%12g", a width of 12 rather than
+    // a precision, so with 6 digits and padded with spaces.)
+    std::string s = "(";
+    for(int i = 0; i < 16; ++i)
+      s += std::format("{}{:.12g}", (i == 0 ? "" : ","), transform(i));
+    s += ")";
     F.label_set("MODELTRANSFORMATIONTAG", s, "GEOTIFF");
   }
 }

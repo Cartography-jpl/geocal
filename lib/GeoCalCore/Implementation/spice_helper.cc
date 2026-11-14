@@ -171,7 +171,7 @@ void SpiceHelper::spice_setup(const std::string& Kernel,
       throw Exception(
           "Must have environment variable SPICEDATA set to use SPICE library");
     add_kernel(std::string(getenv("SPICEDATA")) + "/" + Kernel, true);
-    BOOST_FOREACH(std::filesystem::path& p, kernel_list)
+    for(std::filesystem::path& p : kernel_list)
       add_kernel(p.string(), true);
   }
 #else

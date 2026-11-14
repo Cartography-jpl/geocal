@@ -5,7 +5,6 @@
 #include "ibisfile.h" // Vicar P1 routines for IBIS access.
 #endif
 #include <algorithm>
-#include <boost/foreach.hpp>
 #include <iostream>
 
 // Prototype is not declared in zvproto.h
@@ -361,7 +360,7 @@ void IbisFile::flush()
   if(access() == READ)
     return; // Nothing to do
   using c_ref = boost::shared_ptr<IbisColumnBase>;
-  BOOST_FOREACH(c_ref& i, col) {
+  for(c_ref& i : col) {
     i->flush();
   }
   if(ibis_fh_ != -1) {

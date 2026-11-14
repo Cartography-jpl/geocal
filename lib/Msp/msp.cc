@@ -2,7 +2,6 @@
 #include <dlfcn.h>
 #include <boost/shared_ptr.hpp>
 #include <boost/make_shared.hpp>
-#include <boost/foreach.hpp>
 #include <chrono>
 #include <format>
 
@@ -32,7 +31,7 @@ Msp::Msp(const std::string& Fname, int Image_index,
       bool can_do = t->canISDBeConvertedToModelState(*isd, model_name_, &msg2);
       if(can_do)
         model_raw.reset(t->constructModelFromISD(*isd, model_name_, &msg2));
-      BOOST_FOREACH(const csm::Warning& w, msg2) {
+      for(const csm::Warning& w : msg2) {
         std::cout << "Warning:\n"
                   << w.getMessage() << "\n"
                   << w.getFunction() << "\n";
@@ -40,7 +39,7 @@ Msp::Msp(const std::string& Fname, int Image_index,
     }
     // We may want to turn this off, but for now it is useful to get all
     // the warning messages when we create the model.
-    BOOST_FOREACH(const MSP::Warning& w, msg) {
+    for(const MSP::Warning& w : msg) {
       std::cout << "Warning:\n"
                 << w.getMessage() << "\n"
                 << w.getFunction() << "\n";
@@ -73,7 +72,7 @@ void Msp::msp_print_plugin_list()
     MSP::SMS::NameList plugin_list;
     sms->getAllRegisteredPlugins(plugin_list);
     std::cout << "MSP Plugin list:\n";
-    BOOST_FOREACH(const std::string& n, plugin_list)
+    for(const std::string& n : plugin_list)
       std::cout << "  " << n << "\n";
   } catch(const csm::Error& error) {
     // Translate MSP error to Geocal error, just so we don't need
@@ -148,7 +147,7 @@ std::vector<std::string> Msp::msp_plugin_list()
     MSP::SMS::NameList plugin_list;
     sms->getAllRegisteredPlugins(plugin_list);
     std::vector<std::string> res;
-    BOOST_FOREACH(const std::string& n, plugin_list)
+    for(const std::string& n : plugin_list)
       res.push_back(n);
     return res;
   } catch(const csm::Error& error) {

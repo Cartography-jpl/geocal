@@ -277,7 +277,7 @@ BOOST_AUTO_TEST_CASE(stacktrace)
   Exception e("x");
   std::string st = e.stacktrace();
   BOOST_CHECK(!st.empty());
-  BOOST_CHECK(st.find(" 0# ") == 0);
+  BOOST_CHECK(st.starts_with(" 0# "));
   // A copy has the same stack trace.
   Exception e2(e); // NOLINT(performance-unnecessary-copy-initialization)
   BOOST_CHECK_EQUAL(e2.stacktrace(), st);

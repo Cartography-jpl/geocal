@@ -184,7 +184,7 @@ std::vector<Time> AirMspiL1b1File::time() const
   std::vector<double> toffset =
       l1read->read_time(row_number_to_use(), min_l1b1_line, size()[0]);
   std::vector<Time> tlist;
-  BOOST_FOREACH(double toff, toffset)
+  for(double toff : toffset)
     tlist.push_back(tepoch + toff);
   return tlist;
 #else

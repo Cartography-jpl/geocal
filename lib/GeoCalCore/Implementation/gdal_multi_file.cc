@@ -1,6 +1,5 @@
 #include "gdal_multi_file.h"
 #include "gdal_map_projected_image.h"
-#include <boost/foreach.hpp>
 #include <sstream>
 using namespace GeoCal;
 
@@ -52,7 +51,7 @@ GdalMultiFile::GdalMultiFile(const std::vector<std::string>& File_list, int b,
   int maxline = gfbase.number_line() - 1;
   int minsample = 0;
   int maxsample = gfbase.number_sample() - 1;
-  BOOST_FOREACH(const std::string& fname, File_list) {
+  for(const std::string& fname : File_list) {
     GdalMapProjectedImage gf(fname, band_);
     MapInfo mi2 = gf.map_info();
     if(!mi.coordinate_converter().is_same(mi2.coordinate_converter())) {
@@ -103,7 +102,7 @@ GdalMultiFile::GdalMultiFile(const std::vector<std::string>& File_list, int b,
     number_sample_ = number_sample_new;
   }
   map_info_ = mi.subset(minsample, minline, number_sample_, number_line_);
-  BOOST_FOREACH(const std::string& fname, File_list) {
+  for(const std::string& fname : File_list) {
     GdalMapProjectedImage gf(fname, band_);
     ImageCoordinate ic =
         coordinate(*(gf.ground_coordinate(ImageCoordinate(0, 0))));

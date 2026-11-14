@@ -57,7 +57,9 @@ Checks: >
   cppcoreguidelines-special-member-functions,
   cppcoreguidelines-pro-type-member-init,
   google-explicit-constructor,
-  modernize-use-designated-initializers
+  modernize-use-designated-initializers,
+  modernize-use-starts-ends-with,
+  modernize-use-std-numbers
 CheckOptions:
   # A class with only "~X() = default" (often "override") is fine.
   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
@@ -69,6 +71,10 @@ CheckOptions:
   # GeoCal's swap(Line, Sample) members swap a tile into a cache; they
   # aren't std::swap style functions, which shouldn't throw.
   bugprone-exception-escape.CheckedSwapFunctions: 'iter_swap,iter_move'
+  # Only flag exact spellings of the constants (M_PI and the like). The
+  # default (0.001) flags test data that happens to be close to 1/pi, e.g.
+  # quaternion components of 0.3183.
+  modernize-use-std-numbers.DiffThreshold: '1e-10'
 # Report on our headers too, but not on generated wrappers, vendored code or
 # copies of upstream code.
 HeaderFilterRegex: '.*/(lib|swig_rules/lib)/.*'

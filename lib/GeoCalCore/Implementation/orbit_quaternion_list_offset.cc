@@ -51,7 +51,7 @@ void OrbitQuaternionListOffset::init()
   bool have_max_time = false;
   min_tm = orbit_underlying()->min_time();
   max_tm = orbit_underlying()->max_time();
-  BOOST_FOREACH(time_map::value_type i, orbit_underlying()->orbit_data_map) {
+  for(const time_map::value_type& i : orbit_underlying()->orbit_data_map) {
     if(i.first <= min_tm && !have_min_time) {
       orbit_data_map[min_tm] = boost::shared_ptr<QuaternionOrbitData>();
       have_min_time = true;

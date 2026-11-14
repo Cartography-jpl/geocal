@@ -1570,3 +1570,25 @@ One commit per library, each with `make check` 213/213, python 2178 passed (as t
 * `geocal.am` and `geocal.pc.in` no longer link `BOOST_REGEX_LIB` and `BOOST_DATETIME_LIB`. The shared
   `config/m4/ac_boost.m4` still looks for them (the skeleton and framework use the same file); not changed.
 * Results: 213/213 (with `boost_nitf_rsm` installed, so `rsm_nitf_test` runs Boost.Process), python 2178 passed.
+
+### 2026-11-13: Phase 2 item 4, small cleanups
+
+* **`BOOST_FOREACH`** → range for (99 uses, script; unused `boost/foreach.hpp` includes removed too). Every
+  range expression was listed and checked for the one case where a range for differs (a reference into a
+  temporary in a chained call, `f().g()`, which dangles before gcc 15's C++23 lifetime extension): the only
+  chained one, `orbit_underlying()->orbit_data_map`, is a copy of a pointer the object owns. Loop variables keep
+  their declared types; gcc's `-Wrange-loop-construct` (4) and clang-tidy's `performance-for-range-copy` (21)
+  then made the copied `shared_ptr`s, strings and map entries `const&` (clang-tidy's own fixes), plus one
+  `reserve`.
+* **`boost::noncopyable`** (16 classes) → deleted copy operations, plus `~X() override = default` where
+  `cppcoreguidelines-special-member-functions` wanted it (the base hid the copy operations from it before).
+  Seven classes already had deleted copies from Phase 1. `RsmPolynomial` derived from `noncopyable` but also
+  defines a copy constructor (a user copy constructor default constructs the base, so it was copyable all along);
+  it keeps it.
+* **`scoped_ptr`** → `std::unique_ptr` (4 left, `geocal_gdal.cc`; the others went with items 1 and 2).
+* **`M_PI`** → `std::numbers::pi` (15, all tests); `constant.h`'s `pi` literal too.
+* **`starts_with`/`ends_with`**: 3 found by grep, 1 more (`ifstream_cs.cc`) by clang-tidy.
+* `.clang-tidy`: `modernize-use-starts-ends-with` and `modernize-use-std-numbers` are on, the latter with
+  `DiffThreshold: 1e-10` so it flags only exact spellings (at the default, 0.001, it flagged quaternion test data
+  near 1/pi, and 3.14159 in a stream precision test).
+* Results: 213/213, python 2178 passed, `make lint` and `make format-check` clean.

@@ -2,7 +2,6 @@
 #include "string_to_number.h"
 #include "vicar_lite_file.h"
 #include <boost/tokenizer.hpp>
-#include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"
 #include "serialize_function.h"
 #include "rsm_nitf.h"
@@ -395,7 +394,7 @@ MapInfo VicarLiteFile::map_info() const
   }
   if(has_label("GEOTIFF MODELTRANSFORMATIONTAG")) {
     string t1 = label<string>("MODELTRANSFORMATIONTAG", "GEOTIFF");
-    BOOST_FOREACH(char& c, t1)
+    for(char& c : t1)
       if(c == '(' || c == ')' || c == ',')
         c = ' ';
     std::istringstream is1(t1);
@@ -414,7 +413,7 @@ MapInfo VicarLiteFile::map_info() const
     return res;
   }
   string t1 = label<string>("MODELTIEPOINTTAG", "GEOTIFF");
-  BOOST_FOREACH(char& c, t1)
+  for(char& c : t1)
     if(c == '(' || c == ')' || c == ',')
       c = ' ';
   std::istringstream is1(t1);
@@ -423,7 +422,7 @@ MapInfo VicarLiteFile::map_info() const
   if(fabs(h1) > 1e-8 || fabs(h2) > 1e-8)
     throw Exception("We don't work with 3-D data for file " + fname_);
   string t2 = label<string>("MODELPIXELSCALETAG", "GEOTIFF");
-  BOOST_FOREACH(char& c, t2)
+  for(char& c : t2)
     if(c == '(' || c == ')' || c == ',')
       c = ' ';
   std::istringstream is2(t2);

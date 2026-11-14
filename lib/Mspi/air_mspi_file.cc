@@ -1,7 +1,6 @@
 #include "air_mspi_file.h"
 #include <filesystem>
 #include <boost/algorithm/string.hpp>
-#include <boost/foreach.hpp>
 #include <cstdlib>
 #include <iostream>
 using namespace GeoCal;

@@ -8,7 +8,6 @@
 #include "nitf_support.h"
 #include <boost/make_shared.hpp>
 #include <boost/algorithm/string.hpp>
-#include <boost/foreach.hpp>
 #include <regex>
 using namespace GeoCal;
 

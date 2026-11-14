@@ -15,11 +15,11 @@ using namespace GeoCal;
 
 VicarOgr::VicarOgr()
 {
-  BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_ascii())
+  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_ascii())
     tag_to_vicar_name[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
-  BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_double())
+  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_double())
     tag_to_vicar_name[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
-  BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_short())
+  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_short())
     tag_to_vicar_name[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
   // Make sure we have registered all the drivers, including geotiff.
   GdalRegister::gdal_register();
@@ -37,7 +37,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
   // Write out all of the keys we find in the VICAR file into the
   // temporary file.
   GeotiffFile g(Fname, "w");
-  BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_short()) {
+  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_short()) {
     if(F.has_label("GEOTIFF " + tag_to_vicar_name[t])) {
       std::string tv = F.label_string(tag_to_vicar_name[t], "GEOTIFF");
       GeotiffFile::geocode_t v =
@@ -51,14 +51,14 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
       g.set_key(t, v);
     }
   }
-  BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_double()) {
+  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_double()) {
     if(F.has_label("GEOTIFF " + tag_to_vicar_name[t])) {
       std::string tv = F.label_string(tag_to_vicar_name[t], "GEOTIFF");
       double v = parse_double(tv.c_str());
       g.set_key(t, v);
     }
   }
-  BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_ascii()) {
+  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_ascii()) {
     if(F.has_label("GEOTIFF " + tag_to_vicar_name[t])) {
       std::string v = F.label_string(tag_to_vicar_name[t], "GEOTIFF");
       g.set_key(t, v);
@@ -66,7 +66,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
   }
   if(F.has_label("GEOTIFF MODELPIXELSCALETAG")) {
     std::string vs = F.label_string("MODELPIXELSCALETAG", "GEOTIFF");
-    BOOST_FOREACH(char& c, vs)
+    for(char& c : vs)
       if(c == '(' || c == ')' || c == ',')
         c = ' ';
     size_t istart = 0;
@@ -81,7 +81,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
   }
   if(F.has_label("GEOTIFF MODELTIEPOINTTAG")) {
     std::string vs = F.label_string("MODELTIEPOINTTAG", "GEOTIFF");
-    BOOST_FOREACH(char& c, vs)
+    for(char& c : vs)
       if(c == '(' || c == ')' || c == ',')
         c = ' ';
     size_t istart = 0;
@@ -96,7 +96,7 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
   }
   if(F.has_label("GEOTIFF MODELTRANSFORMATIONTAG")) {
     std::string vs = F.label_string("MODELTRANSFORMATIONTAG", "GEOTIFF");
-    BOOST_FOREACH(char& c, vs)
+    for(char& c : vs)
       if(c == '(' || c == ')' || c == ',')
         c = ' ';
     size_t istart = 0;
@@ -221,7 +221,7 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
   GeotiffFile g(ft.temp_fname(), "r");
   const int bufsize = 1000;
   char buf[bufsize];
-  BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_short()) {
+  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_short()) {
     if(g.has_key(t)) {
       GeotiffFile::geocode_t v = g.get_key<GeotiffFile::geocode_t>(t);
       snprintf(buf, bufsize, "%d", v);
@@ -230,7 +230,7 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
       F.label_set(tag_to_vicar_name[t], s, "GEOTIFF");
     }
   }
-  BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_double()) {
+  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_double()) {
     if(g.has_key(t)) {
       double v = g.get_key<double>(t);
       snprintf(buf, bufsize, "%.12g", v);
@@ -238,7 +238,7 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
       F.label_set(tag_to_vicar_name[t], s, "GEOTIFF");
     }
   }
-  BOOST_FOREACH(GeotiffFile::geokey_t t, GeotiffFile::geotiff_tag_ascii()) {
+  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_ascii()) {
     if(g.has_key(t)) {
       std::string v = g.get_key<std::string>(t);
       F.label_set(tag_to_vicar_name[t], v, "GEOTIFF");

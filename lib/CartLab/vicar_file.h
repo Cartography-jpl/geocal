@@ -87,7 +87,7 @@ template<> inline std::string vicar_type<VicarDouble>()
   lock.
 *******************************************************************/
 
-class VicarFile : public boost::noncopyable, public Printable<VicarFile> {
+class VicarFile : public Printable<VicarFile> {
 public:
   //-----------------------------------------------------------------------
   /// Type of each label found in the file

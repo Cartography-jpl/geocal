@@ -1,5 +1,4 @@
 #include "raster_multifile.h"
-#include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"
 
 using namespace GeoCal;
@@ -58,7 +57,7 @@ void RasterMultifile::read_ptr(int Lstart, int Sstart, int Number_line,
 
 RasterMultifileTile& RasterMultifile::swap(int Line, int Sample) const
 {
-  BOOST_FOREACH(RasterMultifileTile& mt, tile)
+  for(RasterMultifileTile& mt : tile)
     if(mt.in_tile(Line, Sample))
       return mt;
   // Avoid range check unless we need to get a new file, since in_tile

@@ -1,7 +1,6 @@
 #include "orbit_quaternion_list.h"
 #include "geocal_serialize_support.h"
 #include "ostream_pad.h"
-#include <boost/foreach.hpp>
 #include <boost/make_shared.hpp>
 
 using namespace GeoCal;
@@ -137,7 +136,7 @@ OrbitQuaternionList::quaternion_orbit_data() const
 {
   std::vector<boost::shared_ptr<QuaternionOrbitData>> res;
   res.reserve(orbit_data_map.size());
-  BOOST_FOREACH(time_map::value_type i, orbit_data_map)
+  for(const time_map::value_type& i : orbit_data_map)
     res.push_back(i.second);
   return res;
 }
@@ -151,7 +150,7 @@ OrbitQuaternionList::quaternion_orbit_data_time() const
 {
   std::vector<boost::shared_ptr<Time>> res;
   res.reserve(orbit_data_map.size());
-  BOOST_FOREACH(time_map::value_type i, orbit_data_map)
+  for(const time_map::value_type& i : orbit_data_map)
     res.push_back(boost::make_shared<Time>(i.first));
   return res;
 }
@@ -174,7 +173,7 @@ void OrbitListCache::notify_update()
 {
   boost::shared_ptr<QuaternionOrbitData> null;
   // Throw away all cached values if underlying orbit changes.
-  BOOST_FOREACH(time_map::value_type& i, orbit_data_map)
+  for(time_map::value_type& i : orbit_data_map)
     i.second = null;
 }
 

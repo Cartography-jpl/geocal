@@ -12,8 +12,7 @@ namespace GeoCal {
   a complex results.
 *******************************************************************/
 
-class Fftw2dForward : public Printable<Fftw2dForward>,
-                      public boost::noncopyable {
+class Fftw2dForward : public Printable<Fftw2dForward> {
 public:
   Fftw2dForward(int Nrow, int Ncol);
   Fftw2dForward(const Fftw2dForward&) = delete;
@@ -63,8 +62,7 @@ private:
   data. 
 *******************************************************************/
 
-class Fftw2dBackward : public Printable<Fftw2dBackward>,
-                       public boost::noncopyable {
+class Fftw2dBackward : public Printable<Fftw2dBackward> {
 public:
   Fftw2dBackward(int Nrow, int Ncol);
   Fftw2dBackward(const Fftw2dBackward&) = delete;

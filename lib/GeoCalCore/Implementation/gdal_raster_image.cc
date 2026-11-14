@@ -126,7 +126,7 @@ public:
   //-----------------------------------------------------------------------
   void set_map_info(const MapInfo& Mi)
   {
-    BOOST_FOREACH(boost::shared_ptr<GdalRasterImage>& i, image_)
+    for(boost::shared_ptr<GdalRasterImage>& i : image_)
       i->set_map_info(Mi);
   }
 

@@ -1,7 +1,6 @@
 #include "ipi.h"
 #include "geocal_gsl_root.h"
 #include "ostream_pad.h"
-#include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"
 
 using namespace GeoCal;
@@ -333,7 +332,7 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
   double true_sol = 0;
   FrameCoordinate fc_sol(-1, -1);
   int num_sol = 0;
-  BOOST_FOREACH(double x, sol) {
+  for(double x : sol) {
     if(!eq.false_root(x)) {
       FrameCoordinate fc = eq.frame_coordinate(x);
       if(fc.sample >= -max_frame_extend_ &&
@@ -353,7 +352,7 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
   if(num_sol == 0) {
     sol = root_list(eq, min_eq_t, max_eq_t, root_min_separation_,
                     time_tolerance_);
-    BOOST_FOREACH(double x, sol) {
+    for(double x : sol) {
       if(!eq.false_root(x)) {
         FrameCoordinate fc = eq.frame_coordinate(x);
         if(fc.sample >= -max_frame_extend_ &&
@@ -542,7 +541,7 @@ void Ipi::time_with_derivative(
   };
   AutoDerivative<double> true_sol = 0;
   int num_sol = 0;
-  BOOST_FOREACH(AutoDerivative<double> x, sol) {
+  for(AutoDerivative<double> x : sol) {
     if(!eq.false_root(x.value()) && in_frame(x)) {
       num_sol++;
       true_sol = x;
@@ -557,7 +556,7 @@ void Ipi::time_with_derivative(
   if(num_sol == 0) {
     sol = root_list(eq, min_eq_t, max_eq_t, root_min_separation_,
                     time_tolerance_);
-    BOOST_FOREACH(AutoDerivative<double> x, sol) {
+    for(AutoDerivative<double> x : sol) {
       if(!eq.false_root(x.value()) && in_frame(x)) {
         num_sol++;
         true_sol = x;

@@ -14,7 +14,6 @@ extern "C" {
 #include <regex>
 #include <chrono>
 #include <format>
-#include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 

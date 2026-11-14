@@ -88,7 +88,7 @@ public:
   int number_image_location() const
   {
     int res = 0;
-    BOOST_FOREACH(const boost::shared_ptr<ImageCoordinate>& i, ic_)
+    for(const boost::shared_ptr<ImageCoordinate>& i : ic_)
       if(i)
         ++res;
     return res;

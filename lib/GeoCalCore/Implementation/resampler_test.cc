@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <numbers>
 #include "resampler.h"
 #include "geocal_thread_pool.h"
 #include "memory_raster_image.h"
@@ -25,7 +26,7 @@ public:
     // swath extends past the MapInfo on one side, so with
     // Exactly_match_mi some of the data falls outside.
     int nraw_line = 120, nraw_samp = 150;
-    double th = 20 * M_PI / 180.0;
+    double th = 20 * std::numbers::pi / 180.0;
     x.resize(nraw_line * nsub, nraw_samp * nsub);
     y.resize(x.shape());
     for(int i = 0; i < x.rows(); ++i)
@@ -637,7 +638,7 @@ BOOST_AUTO_TEST_CASE(raster_ctor_center_aligned)
   int nl = 120, ns = 150;
   auto ximg = boost::make_shared<MemoryRasterImageFloat>(nl, ns);
   auto yimg = boost::make_shared<MemoryRasterImageFloat>(nl, ns);
-  double th = 20 * M_PI / 180.0;
+  double th = 20 * std::numbers::pi / 180.0;
   for(int i = 0; i < nl; ++i)
     for(int j = 0; j < ns; ++j) {
       ximg->data()(i, j) =
@@ -790,7 +791,7 @@ BOOST_AUTO_TEST_CASE(determine_range_matches_reference)
   // enough to use the threads.
   int nl = 1200, ns = 1000;
   blitz::Array<double, 2> xl(nl, ns), yl(nl, ns);
-  double th = 20 * M_PI / 180.0;
+  double th = 20 * std::numbers::pi / 180.0;
   for(int i = 0; i < nl; ++i)
     for(int j = 0; j < ns; ++j) {
       double ii = i / 2.0, jj = j / 2.0;
@@ -1270,7 +1271,7 @@ void utm_swath(MapInfo& Mi, blitz::Array<double, 2>& Lat,
   Mi = MapInfo(conv, 380000.0, 3800000.0, 400000.0, 3780000.0, 200, 200);
   Lat.resize(N, N);
   Lon.resize(N, N);
-  double th = 20 * M_PI / 180.0;
+  double th = 20 * std::numbers::pi / 180.0;
   for(int i = 0; i < N; ++i)
     for(int j = 0; j < N; ++j) {
       double u = (j - N / 2.0 + 0.3) * 250, v = (i - N / 2.0 + 0.1) * 250;
@@ -1617,7 +1618,7 @@ BOOST_AUTO_TEST_CASE(timing)
     return;
   int n = 5000;
   blitz::Array<double, 2> xl(n * nsub, n * nsub), yl(xl.shape());
-  double th = 20 * M_PI / 180.0;
+  double th = 20 * std::numbers::pi / 180.0;
   for(int i = 0; i < xl.rows(); ++i)
     for(int j = 0; j < xl.cols(); ++j) {
       double ii = i / static_cast<double>(nsub),

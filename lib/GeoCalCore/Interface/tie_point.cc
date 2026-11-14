@@ -169,7 +169,7 @@ blitz::Array<double, 2> TiePoint::ic_diff(const IgcCollection& Igccol) const
 int TiePointCollection::number_gcp() const
 {
   int res = 0;
-  BOOST_FOREACH(const boost::shared_ptr<TiePoint>& tp, *this)
+  for(const boost::shared_ptr<TiePoint>& tp : *this)
     if(tp->is_gcp())
       ++res;
   return res;

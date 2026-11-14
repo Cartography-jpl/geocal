@@ -5,7 +5,6 @@
 #include "geocal_exception.h"
 #include "generic_object.h"
 #include <boost/shared_ptr.hpp>
-#include <boost/foreach.hpp>
 #include <iostream>
 
 namespace GeoCal {
@@ -289,9 +288,11 @@ protected:
   them.
 *******************************************************************/
 
-template<class T, std::size_t D>
-class TiledFile : public boost::noncopyable, public TiledFileBase<D> {
+template<class T, std::size_t D> class TiledFile : public TiledFileBase<D> {
 public:
+  TiledFile(const TiledFile&) = delete;
+  TiledFile& operator=(const TiledFile&) = delete;
+  ~TiledFile() override = default;
   //-----------------------------------------------------------------------
   /// Data type for index (e.g., int).
   //-----------------------------------------------------------------------
@@ -328,7 +329,7 @@ public:
   void flush() const override
   {
     using Tl = Tile<T, D>;
-    BOOST_FOREACH(Tl& t, tile_) {
+    for(Tl& t : tile_) {
       if(t.changed) {
         write_tile(t.min_index(), t.max_index(), t.data_ptr());
         t.changed = false;
@@ -499,7 +500,7 @@ public:
     write_tile(Min_index, Max_index, V);
     using Tl = Tile<T, D>;
     boost::array<index, D> empty{};
-    BOOST_FOREACH(Tl& t, tile_) {
+    for(Tl& t : tile_) {
       bool overlap = true;
       for(std::size_t i = 0; i < D; ++i)
         if(t.min_index()[i] >= Max_index[i] || t.max_index()[i] <= Min_index[i])
@@ -715,7 +716,7 @@ protected:
     //-----------------------------------------------------------------------
 
     using Tl = Tile<T, D>;
-    BOOST_FOREACH(Tl& t, tile_) {
+    for(Tl& t : tile_) {
       if(t.in_tile(Index))
         return t;
     }
@@ -793,7 +794,7 @@ protected:
     for(std::size_t i = 0; i < D; ++i)
       min_index[i] = 0;
     using Tl = Tile<T, D>;
-    BOOST_FOREACH(Tl& t, tile_)
+    for(Tl& t : tile_)
       t.swap(min_index, min_index);
   }
 

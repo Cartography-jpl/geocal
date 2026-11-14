@@ -170,7 +170,7 @@ RsmIndirectCovarianceB::RsmIndirectCovarianceB(
 {
 }
 
-// RsmBParameterDesc is noncopyable, so its part is copied in the body.
+// RsmBParameterDesc can't be copied, so its part is copied in the body.
 // NOLINTNEXTLINE(bugprone-copy-constructor-init)
 RsmIndirectCovarianceB::RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V)
   : RsmBParameterDesc(),
@@ -178,7 +178,7 @@ RsmIndirectCovarianceB::RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V)
                           V.triangulation_id()),
     cvdate(V.covariance_version_date()), m_(V.mapping_matrix().copy())
 {
-  // RsmBParameterDesc is noncopyable, so copy its part here. (It used to
+  // RsmBParameterDesc can't be copied, so copy its part here. (It used to
   // be left default constructed, so a copy lost the normalization, powers
   // and parameters.)
   normalization_scale_.reference(V.normalization_scale_.copy());

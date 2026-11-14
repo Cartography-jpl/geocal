@@ -81,6 +81,9 @@ BOOST_AUTO_TEST_CASE(tile_copy)
   Tile<int, 2> te;
   Tile<int, 2> te2(te);
   BOOST_CHECK(!te2.in_tile(mini));
+  te2.swap(mini, maxi);
+  BOOST_CHECK(te2.in_tile(mini));
+  BOOST_CHECK(!te.in_tile(mini));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

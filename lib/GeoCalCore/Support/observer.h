@@ -3,7 +3,6 @@
 #include "generic_object.h"
 #include <boost/shared_ptr.hpp>
 #include <boost/weak_ptr.hpp>
-#include <boost/foreach.hpp>
 #include <list>
 #include <vector>
 #include <iostream>
@@ -152,7 +151,7 @@ protected:
   void notify_update_do(const T& Self)
   {
     clean_dead_ptr();
-    BOOST_FOREACH(boost::weak_ptr<Observer<T>>& t, olist) {
+    for(boost::weak_ptr<Observer<T>>& t : olist) {
       boost::shared_ptr<Observer<T>> t2 = t.lock();
       if(t2)
         t2->notify_update(Self);

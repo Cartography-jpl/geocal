@@ -4,7 +4,6 @@
 #include "geocal_serialize_support.h"
 #include <algorithm>
 #include <cmath>
-#include <boost/foreach.hpp>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION

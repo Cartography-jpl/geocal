@@ -7,7 +7,6 @@
 #include <boost/array.hpp>
 #include <fstream>
 #include <regex>
-#include <boost/foreach.hpp>
 #include <boost/math/quaternion.hpp>
 
 namespace GeoCal {
@@ -63,7 +62,7 @@ public:
                       "\" doesn't have all the expected values in it");
     using d_ref = boost::array<double, D>;
     int lnum_expect = 1;
-    BOOST_FOREACH(d_ref& e, d) {
+    for(d_ref& e : d) {
       getline(in, buf);
 
       std::stringstream ins(buf);
@@ -77,7 +76,7 @@ public:
         throw err;
       }
       lnum_expect += 1;
-      BOOST_FOREACH(double& er, e) {
+      for(double& er : e) {
         ins >> er >> ctrash;
       }
     }

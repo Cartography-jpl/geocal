@@ -3,7 +3,6 @@
 #include "feature_detector.h"
 #include "forstner_feature_detector.h"
 #include <algorithm>
-#include <boost/foreach.hpp>
 #include "gdal_raster_image.h"
 #include "memory_raster_image.h"
 #include "geodetic.h"

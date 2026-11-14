@@ -55,9 +55,7 @@ IfstreamCs::IfstreamCs(const std::string& Fname,
   : FilteringIstream(Fname)
 {
   sb.push(IfstreamCsDetail::CommentFilter(Comment_char));
-  const std::string gz = ".gz";
-  if(Fname.size() >= gz.size() &&
-     Fname.compare(Fname.size() - gz.size(), gz.size(), gz) == 0)
+  if(Fname.ends_with(".gz"))
     sb.push(boost::iostreams::gzip_decompressor());
   sb.push(f);
   // Set initial state to whatever underlying file has

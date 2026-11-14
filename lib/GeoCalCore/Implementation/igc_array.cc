@@ -56,7 +56,7 @@ IgcArray::IgcArray(
     bool Assume_igc_independent)
   : igc_list(Igc_list), assume_igc_independent_(Assume_igc_independent)
 {
-  BOOST_FOREACH(boost::shared_ptr<ImageGroundConnection> igc, igc_list)
+  for(const boost::shared_ptr<ImageGroundConnection>& igc : igc_list)
     add_object(igc);
 }
 
@@ -80,7 +80,8 @@ boost::shared_ptr<IgcCollection>
 IgcArray::subset(const std::vector<int>& Index_set) const
 {
   std::vector<boost::shared_ptr<ImageGroundConnection>> igclist;
-  BOOST_FOREACH(int i, Index_set)
+  igclist.reserve(Index_set.size());
+  for(int i : Index_set)
     igclist.push_back(image_ground_connection(i));
   return boost::shared_ptr<IgcCollection>(new IgcArray(igclist));
 }
@@ -123,7 +124,7 @@ void IgcArray::add_identity_gradient()
 {
   if(assume_igc_independent_)
     // For IgcArray, add the identity gradient to all contained classes.
-    BOOST_FOREACH(const boost::shared_ptr<ImageGroundConnection>& igc, igc_list)
+    for(const boost::shared_ptr<ImageGroundConnection>& igc : igc_list)
       igc->add_identity_gradient();
   else
     // Otherwise, to the full calculation we do in WithParameter

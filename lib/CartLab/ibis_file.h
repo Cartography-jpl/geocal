@@ -8,9 +8,11 @@ class IbisFile;
   Base class for all IBIS columns.
 *******************************************************************/
 
-class IbisColumnBase : public boost::noncopyable,
-                       public Printable<IbisColumnBase> {
+class IbisColumnBase : public Printable<IbisColumnBase> {
 public:
+  IbisColumnBase(const IbisColumnBase&) = delete;
+  IbisColumnBase& operator=(const IbisColumnBase&) = delete;
+  ~IbisColumnBase() override = default;
   //-----------------------------------------------------------------------
   /// Flush data to disk.
   //-----------------------------------------------------------------------

@@ -13,12 +13,14 @@ class RsmId; // Forward declaration.
   can get reused.
 *******************************************************************/
 
-class RsmBParameterDesc : public boost::noncopyable,
-                          public virtual WithParameter,
+class RsmBParameterDesc : public virtual WithParameter,
                           public Printable<RsmBParameterDesc> {
   // Could make copyable, we just haven't bothered. But put this in
   // place so we don't accidentally try to copy
 public:
+  RsmBParameterDesc(const RsmBParameterDesc&) = delete;
+  RsmBParameterDesc& operator=(const RsmBParameterDesc&) = delete;
+  ~RsmBParameterDesc() override = default;
   RsmBParameterDesc() : normalization_scale_(3), normalization_offset_(3) {}
   RsmBParameterDesc(const ImageGroundConnection& Igc, double H_min,
                     double H_max);

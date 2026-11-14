@@ -78,10 +78,13 @@ namespace GeoCal {
    orbit. Again, we could relax this if desired and calculate this for
    every line. But we don't do that right now.
 *******************************************************************/
-class IgcRayCaster : public RayCaster, boost::noncopyable {
+class IgcRayCaster : public RayCaster {
   // We can't copy this because of the result_cache. We could create a
   // copy constructor if this becomes an issue.
 public:
+  IgcRayCaster(const IgcRayCaster&) = delete;
+  IgcRayCaster& operator=(const IgcRayCaster&) = delete;
+  ~IgcRayCaster() override = default;
   explicit IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
                         int Number_line_framelet = 1, int Start_line = 0,
                         int Number_line = -1, int Number_integration_step = 2,

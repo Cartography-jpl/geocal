@@ -7,7 +7,6 @@
 #include <ogr_spatialref.h>
 #include <iostream>
 #include <boost/shared_ptr.hpp>
-#include <boost/scoped_ptr.hpp>
 
 namespace GeoCal {
 namespace GdalRegister {

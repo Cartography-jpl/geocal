@@ -7,7 +7,6 @@
 #include "image_ground_connection.h"
 #include "geocal_serialize_support.h"
 #include <algorithm>
-#include <boost/foreach.hpp>
 #include <limits>
 
 using namespace GeoCal;
@@ -185,16 +184,16 @@ void Rpc::print(std::ostream& Os) const
      << "  Height offset:    " << height_offset << " m\n"
      << "  Height scale:     " << height_scale << " m\n";
   Os << "  Line Numerator:   ";
-  BOOST_FOREACH(double i, line_numerator)
+  for(double i : line_numerator)
     Os << i << " ";
   Os << "\n  Line Denominator: ";
-  BOOST_FOREACH(double i, line_denominator)
+  for(double i : line_denominator)
     Os << i << " ";
   Os << "\n  Sample Numerator:   ";
-  BOOST_FOREACH(double i, sample_numerator)
+  for(double i : sample_numerator)
     Os << i << " ";
   Os << "\n  Sample Denominator: ";
-  BOOST_FOREACH(double i, sample_denominator)
+  for(double i : sample_denominator)
     Os << i << " ";
   Os << "\n";
 }

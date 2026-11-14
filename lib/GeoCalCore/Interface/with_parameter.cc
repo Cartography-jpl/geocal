@@ -1,6 +1,5 @@
 #include "with_parameter.h"
 #include "geocal_serialize_support.h"
-#include <boost/foreach.hpp>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -151,7 +150,7 @@ void WithParameter::add_identity_gradient()
 int WithParameterNested::total_size() const
 {
   int res = 0;
-  BOOST_FOREACH(boost::shared_ptr<WithParameter> obj, obj_list)
+  for(const boost::shared_ptr<WithParameter>& obj : obj_list)
     res += obj->parameter().rows();
   return res;
 }
@@ -159,7 +158,7 @@ int WithParameterNested::total_size() const
 int WithParameterNested::max_num_var() const
 {
   int res = 0;
-  BOOST_FOREACH(boost::shared_ptr<WithParameter> obj, obj_list)
+  for(const boost::shared_ptr<WithParameter>& obj : obj_list)
     res = std::max(res, obj->parameter_with_derivative().number_variable());
   return res;
 }
@@ -168,7 +167,7 @@ blitz::Array<double, 1> WithParameterNested::parameter() const
 {
   Array<double, 1> res(total_size());
   int i = 0;
-  BOOST_FOREACH(boost::shared_ptr<WithParameter> obj, obj_list) {
+  for(const boost::shared_ptr<WithParameter>& obj : obj_list) {
     Array<double, 1> p = obj->parameter();
     if(p.rows() > 0) {
       Range r(i, i + p.rows() - 1);
@@ -184,7 +183,7 @@ void WithParameterNested::parameter(const blitz::Array<double, 1>& Parm)
   if(Parm.rows() != total_size())
     throw Exception("Parm is not the right size");
   int i = 0;
-  BOOST_FOREACH(boost::shared_ptr<WithParameter> obj, obj_list) {
+  for(const boost::shared_ptr<WithParameter>& obj : obj_list) {
     Array<double, 1> p = obj->parameter();
     if(p.rows() > 0) {
       Range r(i, i + p.rows() - 1);
@@ -198,7 +197,7 @@ ArrayAd<double, 1> WithParameterNested::parameter_with_derivative() const
 {
   ArrayAd<double, 1> res(total_size(), max_num_var());
   int i = 0;
-  BOOST_FOREACH(boost::shared_ptr<WithParameter> obj, obj_list) {
+  for(const boost::shared_ptr<WithParameter>& obj : obj_list) {
     ArrayAd<double, 1> p = obj->parameter_with_derivative();
     if(p.rows() > 0) {
       Range r(i, i + p.rows() - 1);
@@ -215,7 +214,7 @@ void WithParameterNested::parameter_with_derivative(
   if(Parm.rows() != total_size())
     throw Exception("Parm is not the right size");
   int i = 0;
-  BOOST_FOREACH(boost::shared_ptr<WithParameter> obj, obj_list) {
+  for(const boost::shared_ptr<WithParameter>& obj : obj_list) {
     ArrayAd<double, 1> p = obj->parameter_with_derivative();
     if(p.rows() > 0) {
       Range r(i, i + p.rows() - 1);
@@ -228,7 +227,7 @@ void WithParameterNested::parameter_with_derivative(
 std::vector<std::string> WithParameterNested::parameter_name() const
 {
   std::vector<std::string> res;
-  BOOST_FOREACH(boost::shared_ptr<WithParameter> obj, obj_list) {
+  for(const boost::shared_ptr<WithParameter>& obj : obj_list) {
     std::vector<std::string> t = obj->parameter_name();
     res.insert(res.end(), t.begin(), t.end());
   }
@@ -239,7 +238,7 @@ blitz::Array<bool, 1> WithParameterNested::parameter_mask() const
 {
   Array<bool, 1> res(total_size());
   int i = 0;
-  BOOST_FOREACH(boost::shared_ptr<WithParameter> obj, obj_list) {
+  for(const boost::shared_ptr<WithParameter>& obj : obj_list) {
     Array<bool, 1> p = obj->parameter_mask();
     if(p.rows() > 0) {
       Range r(i, i + p.rows() - 1);

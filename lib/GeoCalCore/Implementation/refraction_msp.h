@@ -12,7 +12,7 @@ namespace GeoCal {
   calculation keeps its intermediate values in mutable members without a
   lock.
 *******************************************************************/
-class RefractionMsp : public Refraction, public boost::noncopyable {
+class RefractionMsp : public Refraction {
 public:
   explicit RefractionMsp(double Wavelength_micrometer = 0.6,
                          double Temperature_kelvin = -1,

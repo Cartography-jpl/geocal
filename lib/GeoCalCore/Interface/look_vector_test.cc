@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <numbers>
 #include "look_vector.h"
 #include "geocal_time.h"
 #include "geodetic.h"
@@ -100,7 +101,7 @@ BOOST_AUTO_TEST_CASE(print_all)
       {.text = "Look vector in Detector Coordinate System coordinates",
        .actual = DcsLookVectorWithDerivative(x, z, z).print_to_string()}};
   for(auto& c : cases) {
-    BOOST_CHECK_MESSAGE(c.actual.find(c.text) == 0, c.actual);
+    BOOST_CHECK_MESSAGE(c.actual.starts_with(c.text), c.actual);
     if(c.actual.contains("AutoDerivative")) {
       // The with derivative versions print the value and gradient
       BOOST_CHECK_MESSAGE(c.actual.contains("Value: 2"), c.actual);
@@ -201,8 +202,10 @@ BOOST_AUTO_TEST_CASE(field_angle)
   // A look vector at an x field angle of 10 degrees and y of -5 degrees
   ScLookVector lv = ScLookVector::create_from_field_angle(10.0, -5.0);
   BOOST_CHECK_CLOSE(lv.look_vector[2], 1.0, 1e-10);
-  BOOST_CHECK_CLOSE(lv.look_vector[0], std::tan(10.0 * M_PI / 180), 1e-8);
-  BOOST_CHECK_CLOSE(lv.look_vector[1], std::tan(-5.0 * M_PI / 180), 1e-8);
+  BOOST_CHECK_CLOSE(lv.look_vector[0], std::tan(10.0 * std::numbers::pi / 180),
+                    1e-8);
+  BOOST_CHECK_CLOSE(lv.look_vector[1], std::tan(-5.0 * std::numbers::pi / 180),
+                    1e-8);
   double fx, fy;
   lv.field_angle(fx, fy);
   BOOST_CHECK_CLOSE(fx, 10.0, 1e-8);

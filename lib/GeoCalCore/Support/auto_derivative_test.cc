@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <numbers>
 #include "auto_derivative.h"
 #include "derivative_test_support.h"
 #include <format>
@@ -322,17 +323,19 @@ BOOST_AUTO_TEST_CASE(math_values)
 {
   // Quadrant handling of atan2, which finite difference doesn't check
   BOOST_CHECK_CLOSE(std::atan2(AD(1.0, 0, 2), AD(-1.0, 1, 2)).value(),
-                    3 * M_PI / 4, 1e-8);
+                    3 * std::numbers::pi / 4, 1e-8);
   BOOST_CHECK_CLOSE(std::atan2(AD(-1.0, 0, 2), AD(-1.0, 1, 2)).value(),
-                    -3 * M_PI / 4, 1e-8);
+                    -3 * std::numbers::pi / 4, 1e-8);
   // Exact values from known identities
   BOOST_CHECK_CLOSE(std::sqrt(AD(2.25, 0, 1)).value(), 1.5, 1e-10);
   BOOST_CHECK_CLOSE(std::exp(AD(1.0, 0, 1)).value(), M_E, 1e-10);
   BOOST_CHECK_CLOSE(std::log(AD(M_E, 0, 1)).value(), 1.0, 1e-10);
   BOOST_CHECK_CLOSE(std::log10(AD(1000.0, 0, 1)).value(), 3.0, 1e-10);
-  BOOST_CHECK_CLOSE(std::asin(AD(1.0, 0, 1)).value(), M_PI / 2, 1e-10);
-  BOOST_CHECK_CLOSE(std::acos(AD(-1.0, 0, 1)).value(), M_PI, 1e-10);
-  BOOST_CHECK_CLOSE(std::atan(AD(1.0, 0, 1)).value(), M_PI / 4, 1e-10);
+  BOOST_CHECK_CLOSE(std::asin(AD(1.0, 0, 1)).value(), std::numbers::pi / 2,
+                    1e-10);
+  BOOST_CHECK_CLOSE(std::acos(AD(-1.0, 0, 1)).value(), std::numbers::pi, 1e-10);
+  BOOST_CHECK_CLOSE(std::atan(AD(1.0, 0, 1)).value(), std::numbers::pi / 4,
+                    1e-10);
   BOOST_CHECK_CLOSE(std::pow(AD(3.0, 0, 1), 3.0).value(), 27.0, 1e-10);
   BOOST_CHECK_CLOSE(std::pow(2.0, AD(10.0, 0, 1)).value(), 1024.0, 1e-10);
   BOOST_CHECK_CLOSE(blitz::pow2(AD(-3.0, 0, 1)).value(), 9.0, 1e-10);

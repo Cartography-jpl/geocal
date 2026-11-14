@@ -68,7 +68,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(
   add_object(Cam);
   add_object(Gim);
   add_object(Orb);
-  BOOST_FOREACH(const std::string& fname, L1b1_file_name) {
+  for(const std::string& fname : L1b1_file_name) {
     MspiConfigFile vc;
     vc.add("l1b1_file", fname);
     view_config_.push_back(vc);
@@ -98,7 +98,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(
   add_object(Gim);
   add_object(Orb);
   MspiConfigFile c(Master_config_file);
-  BOOST_FOREACH(const std::string& fname, L1b1_file_name) {
+  for(const std::string& fname : L1b1_file_name) {
     MspiConfigFile vc(c);
     vc.add("l1b1_file", fname);
     view_config_.push_back(vc);
@@ -315,7 +315,7 @@ void AirMspiIgcCollection::print(std::ostream& Os) const
 AirMspiIgcCollection::AirMspiIgcCollection(const AirMspiIgcCollection& Original,
                                            const std::vector<int>& Index_set)
 {
-  BOOST_FOREACH(int i, Index_set)
+  for(int i : Index_set)
     if(i < 0 || i >= Original.number_image()) {
       Exception e;
       e << "Value " << i << " is outside of allowed index range of 0 to "
@@ -330,7 +330,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(const AirMspiIgcCollection& Original,
   base_directory = Original.base_directory;
   base_directory_canonical = Original.base_directory_canonical;
   swath_to_use = Original.swath_to_use;
-  BOOST_FOREACH(int i, Index_set) {
+  for(int i : Index_set) {
     view_config_.push_back(
         MspiConfigFile(Original.view_config_[static_cast<std::size_t>(i)]));
     min_l1b1_line_.push_back(

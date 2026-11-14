@@ -7,7 +7,6 @@
 #include <cstdio>
 #include <cmath>
 #include <filesystem>
-#include <boost/foreach.hpp>
 #include <regex>
 #include "string_to_number.h"
 #include <boost/make_shared.hpp>
@@ -502,7 +501,7 @@ void CartLabMultifile::create_subset_file(
   command << " " << f.temp_fname();
   GeoCalTempFile f2;
   command2 << " " << f2.temp_fname();
-  BOOST_FOREACH(std::string fl, flist)
+  for(const std::string& fl : flist)
     command << " " << fl;
   // Make sure we have at least one file in the list, even if this
   // doesn't actually cover the area at all. This will force

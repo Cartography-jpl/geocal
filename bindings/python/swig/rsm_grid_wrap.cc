@@ -11524,7 +11524,11 @@ static PyMethodDef SwigMethods[] = {
 		"if we need to).  \n"
 		"\n"
 		""},
-	 { "delete_RsmGrid", _wrap_delete_RsmGrid, METH_O, "delete_RsmGrid(RsmGrid self)"},
+	 { "delete_RsmGrid", _wrap_delete_RsmGrid, METH_O, "\n"
+		"delete_RsmGrid(RsmGrid self)\n"
+		"\n"
+		"GeoCal::RsmGrid::~RsmGrid\n"
+		""},
 	 { "RsmGrid_swigregister", RsmGrid_swigregister, METH_O, NULL},
 	 { "RsmGrid_swiginit", RsmGrid_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
@@ -11776,7 +11780,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"if we need to).  \n"
 		"\n"
 		""},
-	 { "delete_RsmGrid", _wrap_delete_RsmGrid, METH_O, "delete_RsmGrid(RsmGrid self)"},
+	 { "delete_RsmGrid", _wrap_delete_RsmGrid, METH_O, "\n"
+		"delete_RsmGrid(RsmGrid self)\n"
+		"\n"
+		"GeoCal::RsmGrid::~RsmGrid\n"
+		""},
 	 { "RsmGrid_swigregister", RsmGrid_swigregister, METH_O, NULL},
 	 { "RsmGrid_swiginit", RsmGrid_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }

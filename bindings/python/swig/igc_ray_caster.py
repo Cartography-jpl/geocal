@@ -216,36 +216,6 @@ class IgcRayCaster(geocal_swig.ray_caster.RayCaster):
         __init__(IgcRayCaster self, boost::shared_ptr< GeoCal::ImageGroundConnection > const & Igc, int Number_line_framelet=1, int Start_line=0, int Number_line=-1, int Number_integration_step=2, double Resolution=100, double Max_height=10e3, int Start_sample=0, int Number_sample=-1, bool Include_path_distance=False, double Intersection_resolution=-1) -> IgcRayCaster
 
         GeoCal::IgcRayCaster::IgcRayCaster
-        Constructor.  
-
-        You can pass the starting line to use and the number of lines to process, the
-        default is to do the full range covered by the Igc. The resolution is the
-        desired accuracy, we use this both to figure out the number of subpixels to use
-        and the accuracy that we do the intersection with the DEM. The Max_height should
-        be larger than the greatest height we will encounter in the Dem belonging to the
-        Igc.  
-
-        We calculate the number of subpixels to use in the line and sample direction
-        from the Resolution argument. This sometimes leaves holes, in particular if we
-        are working with data where the pixel size varies on the ground. You can reset
-        these values after the fact if desired - just set nsub_line and nsub_sample  
-
-        Note that in some cases you may want to control the exactly number of subpixels.
-        The easiest way to do this is to just first call this constructor and let it
-        figure out what it thinks the number of subpixels should be, and then manually
-        changing this (e.g., call number_sub_line and number_sub_sample to set this).  
-
-        For larger images, it might be more convenient to pass in start sample and
-        number of samples to process, the default is to do the full camera.  
-
-        If you have Include_path_distance set to true, then we return an extra entry in
-        the result array that is the path distance.  
-
-        Intersection_resolution, if positive, is the accuracy of the DEM intersection,
-        separately from the Resolution used for the number of subpixels (e.g., a large
-        Resolution to get one subpixel, with an accurate intersection). The default uses
-        Resolution for both.  
-
         """
         _igc_ray_caster.IgcRayCaster_swiginit(self, _igc_ray_caster.new_IgcRayCaster(Igc, Number_line_framelet, Start_line, Number_line, Number_integration_step, Resolution, Max_height, Start_sample, Number_sample, Include_path_distance, Intersection_resolution))
     _v_number_sub_line = _swig_new_instance_method(_igc_ray_caster.IgcRayCaster__v_number_sub_line)

@@ -3,7 +3,6 @@
 #include "printable.h"
 #include <cmath>
 #include <boost/operators.hpp>
-#include <boost/foreach.hpp>
 
 // Because of the way blitz expands things, we need to declare these
 // functions before including blitz.

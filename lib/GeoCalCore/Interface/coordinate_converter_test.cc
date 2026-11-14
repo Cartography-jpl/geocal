@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <numbers>
 #include "coordinate_converter.h"
 #include "geodetic.h"
 #include "ecr.h"
@@ -37,7 +38,7 @@ BOOST_AUTO_TEST_CASE(all_converters)
   Geodetic360Converter c2;
   GeodeticRadianConverter c3;
   GeodeticRadian2piConverter c4;
-  const double d2r = M_PI / 180.0;
+  const double d2r = std::numbers::pi / 180.0;
   double x, y, h;
   c1.convert_to_coordinate(e, x, y, h);
   BOOST_CHECK_CLOSE(x, -100.0, 1e-6);

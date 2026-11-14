@@ -1,5 +1,4 @@
 #include "ground_mask.h"
-#include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 
@@ -32,7 +31,7 @@ GEOCAL_IMPLEMENT(CombinedGroundMask);
 
 bool CombinedGroundMask::mask(const GroundCoordinate& Gc) const
 {
-  BOOST_FOREACH(boost::shared_ptr<GroundMask> m, mask_list) {
+  for(const boost::shared_ptr<GroundMask>& m : mask_list) {
     if(m->mask(Gc))
       return true;
   }
@@ -47,7 +46,7 @@ bool CombinedGroundMask::mask(const GroundCoordinate& Gc) const
 bool CombinedGroundMask::region_masked(const GroundCoordinate& Ulc,
                                        const GroundCoordinate& Lrc) const
 {
-  BOOST_FOREACH(boost::shared_ptr<GroundMask> m, mask_list) {
+  for(const boost::shared_ptr<GroundMask>& m : mask_list) {
     if(m->region_masked(Ulc, Lrc))
       return true;
   }
@@ -65,7 +64,7 @@ void CombinedGroundMask::print(std::ostream& Os) const
   else {
     Os << "CombinedGroundMask: \n";
     int i = 0;
-    BOOST_FOREACH(boost::shared_ptr<GroundMask> m, mask_list) {
+    for(const boost::shared_ptr<GroundMask>& m : mask_list) {
       Os << "  Mask " << ++i << ":\n" << *m;
     }
   }

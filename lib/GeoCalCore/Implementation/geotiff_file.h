@@ -39,7 +39,7 @@ namespace GeoCal {
   for now just leave in place since we already have that.
 *******************************************************************/
 
-class GeotiffFile : public boost::noncopyable, public Printable<GeotiffFile> {
+class GeotiffFile : public Printable<GeotiffFile> {
 public:
   using geocode_t = unsigned short;
   // Note that all of these hard coded values are actually registered in

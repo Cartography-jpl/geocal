@@ -3,7 +3,6 @@
 #include <cctype>
 #include <sstream>
 #include <set>
-#include <boost/foreach.hpp>
 #include <filesystem>
 #include "geocal_serialize_support.h"
 
@@ -169,7 +168,7 @@ void MspiConfigFile::add_file(const std::string& Fname)
     add_file(p.string());
   }
   using itype = std::map<std::string, std::string>::value_type;
-  BOOST_FOREACH(itype i, key_to_value_new)
+  for(const itype& i : key_to_value_new)
     key_to_value[i.first] = i.second;
   if(!key_to_value.contains("__file_list"))
     key_to_value["__file_list"] = Fname;
@@ -235,7 +234,7 @@ MspiConfigTable::MspiConfigTable(const MspiConfigFile& Config,
   std::vector<std::string> column_name =
       Config.value<std::vector<std::string>>(Table_name + ".columns");
   int index = 0;
-  BOOST_FOREACH(std::string cname, column_name)
+  for(const std::string& cname : column_name)
     column_to_index_[cname] = index++;
 }
 

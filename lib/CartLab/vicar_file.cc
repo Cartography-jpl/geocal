@@ -12,7 +12,6 @@
 #include "simple_dem.h"
 #include "rsm_nitf.h"
 #include <string>
-#include <boost/foreach.hpp>
 #include <filesystem>
 #define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
 #undef EQUAL

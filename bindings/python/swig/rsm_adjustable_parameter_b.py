@@ -163,10 +163,6 @@ class RsmBParameterDesc(geocal_swig.with_parameter.WithParameter):
         __init__(RsmBParameterDesc self, ImageGroundConnection Igc, double H_min, double H_max) -> RsmBParameterDesc
 
         GeoCal::RsmBParameterDesc::RsmBParameterDesc
-        Create a RsmBParameterDesc.  
-
-        We create a LocalRcConverter that matches the given Igc.  
-
         """
         _rsm_adjustable_parameter_b.RsmBParameterDesc_swiginit(self, _rsm_adjustable_parameter_b.new_RsmBParameterDesc(*args))
     _v_number_parameter = _swig_new_instance_method(_rsm_adjustable_parameter_b.RsmBParameterDesc__v_number_parameter)

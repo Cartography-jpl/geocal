@@ -1,4 +1,5 @@
 #pragma once
+#include <numbers>
 
 /****************************************************************/ /**
   Contains useful constants.
@@ -9,7 +10,7 @@ namespace GeoCal::Constant {
 /// Pi
 //-----------------------------------------------------------------------
 
-const double pi = 3.14159265358979323846;
+const double pi = std::numbers::pi;
 
 //-----------------------------------------------------------------------
 /// Constant for converting from degrees to radians.

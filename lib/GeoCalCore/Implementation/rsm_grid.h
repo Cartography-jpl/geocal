@@ -23,10 +23,13 @@ class CoordinateConverter;
   for doing a correction.
 *******************************************************************/
 
-class RsmGrid : public boost::noncopyable, public RsmBase {
+class RsmGrid : public RsmBase {
   // Could make copyable, we just haven't bothered. But put this in
   // place so we don't accidentally try to copy
 public:
+  RsmGrid(const RsmGrid&) = delete;
+  RsmGrid& operator=(const RsmGrid&) = delete;
+  ~RsmGrid() override = default;
   RsmGrid(int N_x, int N_y, int N_z, bool Ignore_igc_error_in_fit = false,
           int Total_number_row_digit = 11, int Total_number_col_digit = 11,
           int Number_fractional_row_digit = 2,

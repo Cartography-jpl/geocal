@@ -880,3 +880,8 @@ replaced it long ago.
   `geocal.pc` no longer lists `boost_regex` and `boost_date_time`. Code
   built against geocal that uses those Boost libraries itself needs to
   link them itself.
+- C++: `BOOST_FOREACH`, `boost::noncopyable`, `boost::scoped_ptr` and
+  `M_PI` are no longer used. Classes that derived from
+  `boost::noncopyable` now delete their copy operations instead (they no
+  longer have `boost::noncopyable` as a base class). `GeoCal::pi` is
+  `std::numbers::pi`.

@@ -11,11 +11,13 @@ class RsmId; // Forward declaration.
   supports RSMAPA.
 *******************************************************************/
 
-class RsmAdjustableParameterA : public boost::noncopyable,
-                                public RsmAdjustableParameter {
+class RsmAdjustableParameterA : public RsmAdjustableParameter {
   // Could make copyable, we just haven't bothered. But put this in
   // place so we don't accidentally try to copy
 public:
+  RsmAdjustableParameterA(const RsmAdjustableParameterA&) = delete;
+  RsmAdjustableParameterA& operator=(const RsmAdjustableParameterA&) = delete;
+  ~RsmAdjustableParameterA() override = default;
   explicit RsmAdjustableParameterA(
       const std::string& Image_identifier = "",
       const std::string& Rsm_support_data_edition = "fake-1",

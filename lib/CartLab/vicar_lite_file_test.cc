@@ -6,7 +6,6 @@
 #include <sstream>
 #include <iomanip>
 #include <filesystem>
-#include <boost/foreach.hpp>
 
 using namespace GeoCal;
 // Initialize before each test

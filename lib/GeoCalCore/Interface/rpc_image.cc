@@ -6,7 +6,6 @@
 #include "simple_dem.h"
 #include <algorithm>
 #include <cmath>
-#include <boost/foreach.hpp>
 #include <fstream>
 #include "image_point_display.h"
 using namespace GeoCal;
@@ -215,7 +214,7 @@ double RpcImage::match(const RasterImage& New_img, const ImageMatcher& Im)
 
   std::cerr << "Starting Matching\n";
   double dist_ave = 0.0;
-  BOOST_FOREACH(ImageCoordinate& ip, ip_grid) {
+  for(ImageCoordinate& ip : ip_grid) {
     boost::shared_ptr<GroundCoordinate> gr =
         ref_img->ground_coordinate(ip, dem());
     ImageCoordinate inew = New_img.coordinate(*gr);

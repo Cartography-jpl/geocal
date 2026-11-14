@@ -7,7 +7,6 @@
 #include "vicar_lite_file.h"
 #include "rpc_fixture.h"
 #include <filesystem>
-#include <boost/foreach.hpp>
 #include <iostream>
 
 using namespace GeoCal;

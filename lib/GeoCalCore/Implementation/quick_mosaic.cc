@@ -46,7 +46,7 @@ void QuickMosaic::print(std::ostream& Os) const
   opad << map_info() << "\n";
   opad.strict_sync();
   Os << "  Image list:\n";
-  BOOST_FOREACH(const boost::shared_ptr<RasterImage>& img, img_list_) {
+  for(const boost::shared_ptr<RasterImage>& img : img_list_) {
     opad << *img << "\n";
     opad.strict_sync();
   }
@@ -58,7 +58,7 @@ void QuickMosaic::calc(int Lstart, int Sstart) const
   MapInfo calc_mi = map_info().subset(Sstart, Lstart, data.cols(), data.rows());
   data = fill_value_;
   std::vector<blitz::Array<double, 2>> img_data;
-  BOOST_FOREACH(const boost::shared_ptr<RasterImage>& img, img_list_) {
+  for(const boost::shared_ptr<RasterImage>& img : img_list_) {
     MapInfo mintersect = img->map_info().intersection(calc_mi);
     if(mintersect.number_x_pixel() > 0 && mintersect.number_y_pixel() > 0) {
       ImageCoordinate ic = img->coordinate(*ground_coordinate(Lstart, Sstart));

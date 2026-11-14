@@ -4,7 +4,6 @@
 #include "geodetic.h"
 #include <ogr_spatialref.h>
 #include <boost/shared_ptr.hpp>
-#include <boost/scoped_ptr.hpp>
 #include <boost/utility.hpp>
 
 namespace GeoCal {
@@ -47,7 +46,7 @@ class Planetocentric;
   OgrCoordinateConverter using it) from several threads at once.
 *******************************************************************/
 
-class OgrWrapper : public boost::noncopyable, public Printable<OgrWrapper> {
+class OgrWrapper : public Printable<OgrWrapper> {
 public:
   explicit OgrWrapper(const std::string& Wkt,
                       bool Use_traditional_gis_order = true);

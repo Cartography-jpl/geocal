@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <numbers>
 #include "geocal_fftw.h"
 #include "geocal_build_config.h"
 #include <complex>
@@ -49,7 +50,7 @@ BOOST_AUTO_TEST_CASE(set_of_point)
           {0, 0}, {10, 5}, {1, 128}, {255, 0}, {100, 77}, {200, 3}}) {
     std::complex<double> v = 0;
     for(auto [i, j] : pts)
-      v += std::polar(1.0, -2 * M_PI *
+      v += std::polar(1.0, -2 * std::numbers::pi *
                                (static_cast<double>(k) * i / 256.0 +
                                 static_cast<double>(l) * j / 256.0));
     BOOST_CHECK_SMALL(std::abs(fft.data_out(k, l) - v), 1e-9);
@@ -78,9 +79,11 @@ BOOST_AUTO_TEST_CASE(analytic_delta)
   fft.data_in(0, c0) = 1.0;
   fft.run_fft();
   for(int k = 0; k <= n / 2; k++) {
-    BOOST_CHECK_SMALL(real(fft.data_out(0, k)) - cos(2 * M_PI * k * c0 / n),
+    BOOST_CHECK_SMALL(real(fft.data_out(0, k)) -
+                          cos(2 * std::numbers::pi * k * c0 / n),
                       1e-12);
-    BOOST_CHECK_SMALL(imag(fft.data_out(0, k)) + sin(2 * M_PI * k * c0 / n),
+    BOOST_CHECK_SMALL(imag(fft.data_out(0, k)) +
+                          sin(2 * std::numbers::pi * k * c0 / n),
                       1e-12);
   }
   // Constant input has all of its energy in the zero frequency.

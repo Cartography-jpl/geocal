@@ -8519,10 +8519,6 @@ static PyMethodDef SwigMethods[] = {
 		"new_RsmBParameterDesc(ImageGroundConnection Igc, double H_min, double H_max) -> RsmBParameterDesc\n"
 		"\n"
 		"GeoCal::RsmBParameterDesc::RsmBParameterDesc\n"
-		"Create a RsmBParameterDesc.  \n"
-		"\n"
-		"We create a LocalRcConverter that matches the given Igc.  \n"
-		"\n"
 		""},
 	 { "RsmBParameterDesc__v_number_parameter", _wrap_RsmBParameterDesc__v_number_parameter, METH_O, "\n"
 		"RsmBParameterDesc__v_number_parameter(RsmBParameterDesc self) -> int\n"
@@ -8563,7 +8559,11 @@ static PyMethodDef SwigMethods[] = {
 		"GeoCal::RsmBParameterDesc::col_power\n"
 		""},
 	 { "RsmBParameterDesc___str__", _wrap_RsmBParameterDesc___str__, METH_O, "RsmBParameterDesc___str__(RsmBParameterDesc self) -> std::string"},
-	 { "delete_RsmBParameterDesc", _wrap_delete_RsmBParameterDesc, METH_O, "delete_RsmBParameterDesc(RsmBParameterDesc self)"},
+	 { "delete_RsmBParameterDesc", _wrap_delete_RsmBParameterDesc, METH_O, "\n"
+		"delete_RsmBParameterDesc(RsmBParameterDesc self)\n"
+		"\n"
+		"GeoCal::RsmBParameterDesc::~RsmBParameterDesc\n"
+		""},
 	 { "RsmBParameterDesc_swigregister", RsmBParameterDesc_swigregister, METH_O, NULL},
 	 { "RsmBParameterDesc_swiginit", RsmBParameterDesc_swiginit, METH_VARARGS, NULL},
 	 { "new_RsmAdjustableParameterB", _wrap_new_RsmAdjustableParameterB, METH_VARARGS, "\n"
@@ -8628,10 +8628,6 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"new_RsmBParameterDesc(ImageGroundConnection Igc, double H_min, double H_max) -> RsmBParameterDesc\n"
 		"\n"
 		"GeoCal::RsmBParameterDesc::RsmBParameterDesc\n"
-		"Create a RsmBParameterDesc.  \n"
-		"\n"
-		"We create a LocalRcConverter that matches the given Igc.  \n"
-		"\n"
 		""},
 	 { "RsmBParameterDesc__v_number_parameter", _wrap_RsmBParameterDesc__v_number_parameter, METH_O, "\n"
 		"_v_number_parameter(RsmBParameterDesc self) -> int\n"
@@ -8672,7 +8668,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"GeoCal::RsmBParameterDesc::col_power\n"
 		""},
 	 { "RsmBParameterDesc___str__", _wrap_RsmBParameterDesc___str__, METH_O, "__str__(RsmBParameterDesc self) -> std::string"},
-	 { "delete_RsmBParameterDesc", _wrap_delete_RsmBParameterDesc, METH_O, "delete_RsmBParameterDesc(RsmBParameterDesc self)"},
+	 { "delete_RsmBParameterDesc", _wrap_delete_RsmBParameterDesc, METH_O, "\n"
+		"delete_RsmBParameterDesc(RsmBParameterDesc self)\n"
+		"\n"
+		"GeoCal::RsmBParameterDesc::~RsmBParameterDesc\n"
+		""},
 	 { "RsmBParameterDesc_swigregister", RsmBParameterDesc_swigregister, METH_O, NULL},
 	 { "RsmBParameterDesc_swiginit", RsmBParameterDesc_swiginit, METH_VARARGS, NULL},
 	 { "new_RsmAdjustableParameterB", _wrap_new_RsmAdjustableParameterB, METH_VARARGS, "\n"

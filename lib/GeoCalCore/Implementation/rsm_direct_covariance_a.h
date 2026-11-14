@@ -11,11 +11,13 @@ class RsmId; // Forward declaration.
   two versions of this, RSMDCA and RSMDCB. This is the A version.
 *******************************************************************/
 
-class RsmDirectCovarianceA : public RsmDirectCovariance,
-                             public boost::noncopyable {
+class RsmDirectCovarianceA : public RsmDirectCovariance {
   // Could make copyable, we just haven't bothered. But put this in
   // place so we don't accidentally try to copy
 public:
+  RsmDirectCovarianceA(const RsmDirectCovarianceA&) = delete;
+  RsmDirectCovarianceA& operator=(const RsmDirectCovarianceA&) = delete;
+  ~RsmDirectCovarianceA() override = default;
   explicit RsmDirectCovarianceA(
       const std::string& Image_identifier = "",
       const std::string& Rsm_support_data_edition = "fake-1",

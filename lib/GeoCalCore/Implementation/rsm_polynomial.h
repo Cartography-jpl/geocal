@@ -1,7 +1,6 @@
 #pragma once
 #include "printable.h"
 #include <boost/array.hpp>
-#include <boost/noncopyable.hpp>
 #include <blitz/array.h>
 namespace GeoCal {
 class RsmRationalPolynomial;
@@ -16,10 +15,7 @@ class RsmRationalPolynomial;
   the performance is like.
 *******************************************************************/
 
-class RsmPolynomial : public boost::noncopyable,
-                      public Printable<RsmPolynomial> {
-  // Could make copyable, we just haven't bothered. But put this in
-  // place so we don't accidentally try to copy
+class RsmPolynomial : public Printable<RsmPolynomial> {
 public:
   RsmPolynomial(int Np_x, int Np_y, int Np_z, bool Is_denominator = false,
                 int Max_order = -1);

@@ -2,7 +2,6 @@
 #include "ibis_file.h"
 #include "raster_image_multi_band_variable.h"
 #include <algorithm>
-#include <boost/foreach.hpp>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -151,7 +150,7 @@ MaterialDetect::MaterialDetect(
   // circuit testing against lower priority materials if we already
   // have a match with a higher priority material.
   using mvaltype = std::map<int, MaterialClass>::value_type;
-  BOOST_FOREACH(const mvaltype& m, mclass)
+  for(const mvaltype& m : mclass)
     material.push_back(m.second);
   std::ranges::sort(material, material_class_sort);
 }
@@ -182,9 +181,9 @@ MaterialDetect::material_raster_image() const
   boost::shared_ptr<RasterImageMultiBandVariable> res(
       new RasterImageMultiBandVariable);
   std::set<int> class_id;
-  BOOST_FOREACH(const MaterialClass& mc, material)
+  for(const MaterialClass& mc : material)
     class_id.insert(mc.class_id);
-  BOOST_FOREACH(int cid, class_id)
+  for(int cid : class_id)
     res->add_raster_image(material_raster_image(cid));
   return res;
 }
@@ -219,7 +218,7 @@ MaterialDetect::closest_material_dif(int Lstart, int Sstart, int Number_line,
       int best_match __attribute__((unused)) = 0;
       int best_priority __attribute__((unused)) = -999;
       double best_sdist = 1e20;
-      BOOST_FOREACH(const MaterialClass& mc, material) {
+      for(const MaterialClass& mc : material) {
         double sdist = 0;
         for(std::size_t i = 0; i < mc.first_ratio_band.size(); ++i) {
           double v1 = msd(mc.first_ratio_band[i], ln, smp);
@@ -257,7 +256,7 @@ blitz::Array<double, 2> MaterialDetect::material_dif(int Lstart, int Sstart,
   for(int ln = 0; ln < Number_line; ++ln)
     for(int smp = 0; smp < Number_sample; ++smp) {
       double sdist = 0;
-      BOOST_FOREACH(const MaterialClass& mc, material) {
+      for(const MaterialClass& mc : material) {
         if(mc.class_id == Class_id) {
           for(std::size_t i = 0; i < mc.first_ratio_band.size(); ++i) {
             double v1 = msd(mc.first_ratio_band[i], ln, smp);
@@ -290,7 +289,7 @@ void MaterialDetect::calc(int Lstart, int Sstart) const
       int best_match = 0;
       int best_priority = -999;
       double best_sdist = 1e20;
-      BOOST_FOREACH(const MaterialClass& mc, material) {
+      for(const MaterialClass& mc : material) {
         // Don't even bother looking at class if we already have a
         // higher priority match, or if we don't pass our pan_diff
         // threshold.

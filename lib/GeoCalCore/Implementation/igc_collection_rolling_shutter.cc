@@ -55,7 +55,7 @@ IgcCollectionRollingShutter::subset(const std::vector<int>& Index_set) const
   std::vector<boost::shared_ptr<RasterImage>> ilist;
   std::vector<boost::shared_ptr<TimeTable>> tlist;
   std::vector<std::string> tllist;
-  BOOST_FOREACH(int i, Index_set) {
+  for(int i : Index_set) {
     range_check(i, 0, number_image());
     ilist.push_back(img_list[static_cast<std::size_t>(i)]);
     tlist.push_back(tt_list[static_cast<std::size_t>(i)]);

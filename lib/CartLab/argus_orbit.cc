@@ -10,7 +10,6 @@
 #include <regex>
 #include <boost/algorithm/string.hpp>
 #include "string_to_number.h"
-#include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"
 #ifdef HAVE_VICAR_RTL
 #include "vicar_raster_image.h"
@@ -295,7 +294,7 @@ void ArgusOrbit::init(const std::string& Fname)
   int rown = -1;
   bool first = true;
   Time t;
-  BOOST_FOREACH(const time_data_map::value_type& vt, time_data) {
+  for(const time_data_map::value_type& vt : time_data) {
     if(first || (vt.first - t > row_time_tolerance)) {
       ++rown;
       t = vt.first;
@@ -380,7 +379,7 @@ void ArgusOrbitData::mosaic(
   std::fill(m1->data().data(), m1->data().data() + m1->data().numElements(), 0);
   std::fill(m2->data().data(), m2->data().data() + m2->data().numElements(), 0);
   std::fill(m3->data().data(), m3->data().data() + m3->data().numElements(), 0);
-  BOOST_FOREACH(const boost::shared_ptr<ArgusOrbitData>& odv, Od) {
+  for(const boost::shared_ptr<ArgusOrbitData>& odv : Od) {
     std::cerr << "  Processing " << odv->file_name() << "\n";
     try {
       odv->add_ortho_to_image(

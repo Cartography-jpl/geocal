@@ -1,6 +1,5 @@
 #pragma once
 #include <boost/iostreams/filtering_stream.hpp>
-#include <boost/foreach.hpp>
 
 namespace GeoCal {
 class OstreamPadFilter : public boost::iostreams::output_filter {
@@ -9,7 +8,7 @@ public:
   template<typename Sink> bool put(Sink& snk, char c)
   {
     if(need_pad) {
-      BOOST_FOREACH(char c2, pad)
+      for(char c2 : pad)
         boost::iostreams::put(snk, c2);
     }
     need_pad = (c == '\n');

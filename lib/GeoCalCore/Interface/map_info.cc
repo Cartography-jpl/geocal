@@ -2,7 +2,6 @@
 #include "geocal_exception.h"
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
-#include <boost/foreach.hpp>
 #include <boost/make_shared.hpp>
 using namespace GeoCal;
 using namespace blitz;
@@ -170,7 +169,7 @@ MapInfo::cover(const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt,
   coordinate(*Pt[0], x, y);
   min_x = max_x = x;
   min_y = max_y = y;
-  BOOST_FOREACH(const boost::shared_ptr<GroundCoordinate>& gp, Pt) {
+  for(const boost::shared_ptr<GroundCoordinate>& gp : Pt) {
     coordinate(*gp, x, y);
     min_x = std::min(min_x, x);
     max_x = std::max(max_x, x);

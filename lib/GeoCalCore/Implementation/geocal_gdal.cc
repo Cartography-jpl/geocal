@@ -1,4 +1,5 @@
 #include "geocal_gdal.h"
+#include <memory>
 #include <array>
 #include <charconv>
 #include "ogr_coordinate.h"
@@ -127,7 +128,7 @@ MapInfo GdalBase::map_info() const
   // Next, look for Planetocentric
   if(!coor_conv && ogr->IsGeographic()) {
     std::string nm = ogr->GetAttrValue("GEOGCS");
-    if(nm.size() > 4 && nm.substr(0, 4) == "GCS_") {
+    if(nm.size() > 4 && nm.starts_with("GCS_")) {
       std::string pname = nm.substr(4);
       try {
         int naif_code = SpiceHelper::name_to_body(pname);
@@ -360,7 +361,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
 GDALDataType GeoCal::gdal_band_type(const std::string& Fname, int Band_id)
 {
   GdalRegister::gdal_register();
-  boost::scoped_ptr<GDALDataset> data_set(
+  std::unique_ptr<GDALDataset> data_set(
       static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set.get()) {
     Exception e;
@@ -379,7 +380,7 @@ GDALDataType GeoCal::gdal_band_type(const std::string& Fname, int Band_id)
 std::string GeoCal::gdal_driver_name(const std::string& Fname)
 {
   GdalRegister::gdal_register();
-  boost::scoped_ptr<GDALDataset> data_set(
+  std::unique_ptr<GDALDataset> data_set(
       static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set.get()) {
     Exception e;
@@ -398,7 +399,7 @@ std::string GeoCal::gdal_driver_name(const std::string& Fname)
 bool GeoCal::gdal_has_map_info(const std::string& Fname)
 {
   GdalRegister::gdal_register();
-  boost::scoped_ptr<GDALDataset> data_set(
+  std::unique_ptr<GDALDataset> data_set(
       static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set.get()) {
     Exception e;
@@ -614,7 +615,7 @@ GeoCal::gdal_create_erdas(const std::string& Fname,
 Rpc GeoCal::gdal_rpc(const std::string& Fname)
 {
   GdalRegister::gdal_register();
-  boost::scoped_ptr<GDALDataset> data_set(
+  std::unique_ptr<GDALDataset> data_set(
       static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set.get()) {
     Exception e;

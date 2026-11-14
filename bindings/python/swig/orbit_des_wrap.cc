@@ -15429,14 +15429,6 @@ static PyMethodDef SwigMethods[] = {
 		"PosCsephb(Orbit Orb, Time Min_time, Time Max_time, double Tstep, GeoCal::PosCsephb::InterpolationType Itype=LINEAR, GeoCal::PosCsephb::LagrangeOrder Lagrange_order=NO_LAGRANGE, GeoCal::PosCsephb::EphemerisDataQuality E_quality=EPHEMERIS_QUALITY_GOOD, GeoCal::PosCsephb::EphemerisSource E_source=ACTUAL, GeoCal::PosCsephb::PositionType P_type=SAME_AS_ORBIT)\n"
 		"\n"
 		"GeoCal::PosCsephb::PosCsephb\n"
-		"Constructor.  \n"
-		"\n"
-		"We sample the position of the given Orbit at fixed spaces times. This version\n"
-		"goes from the min_time() of the Orbit, up to max_time() (or more accurately, the\n"
-		"largest time min_time()  \n"
-		"\n"
-		"*   i * Tstep that is <= max_time()).  \n"
-		"\n"
 		""},
 	 { "PosCsephb_pos_vel", _wrap_PosCsephb_pos_vel, METH_VARARGS, "\n"
 		"PosCsephb_pos_vel(PosCsephb self, Time T) -> BlitzArray_double_1\n"
@@ -15535,7 +15527,11 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "PosCsephb___str__", _wrap_PosCsephb___str__, METH_O, "PosCsephb___str__(PosCsephb self) -> std::string"},
-	 { "delete_PosCsephb", _wrap_delete_PosCsephb, METH_O, "delete_PosCsephb(PosCsephb self)"},
+	 { "delete_PosCsephb", _wrap_delete_PosCsephb, METH_O, "\n"
+		"delete_PosCsephb(PosCsephb self)\n"
+		"\n"
+		"GeoCal::PosCsephb::~PosCsephb\n"
+		""},
 	 { "PosCsephb_swigregister", PosCsephb_swigregister, METH_O, NULL},
 	 { "PosCsephb_swiginit", PosCsephb_swiginit, METH_VARARGS, NULL},
 	 { "new_AttCsattb", _wrap_new_AttCsattb, METH_VARARGS, "\n"
@@ -15650,7 +15646,11 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "AttCsattb___str__", _wrap_AttCsattb___str__, METH_O, "AttCsattb___str__(AttCsattb self) -> std::string"},
-	 { "delete_AttCsattb", _wrap_delete_AttCsattb, METH_O, "delete_AttCsattb(AttCsattb self)"},
+	 { "delete_AttCsattb", _wrap_delete_AttCsattb, METH_O, "\n"
+		"delete_AttCsattb(AttCsattb self)\n"
+		"\n"
+		"GeoCal::AttCsattb::~AttCsattb\n"
+		""},
 	 { "AttCsattb_swigregister", AttCsattb_swigregister, METH_O, NULL},
 	 { "AttCsattb_swiginit", AttCsattb_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitDes", _wrap_new_OrbitDes, METH_VARARGS, "\n"
@@ -15736,14 +15736,6 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"PosCsephb(Orbit Orb, Time Min_time, Time Max_time, double Tstep, GeoCal::PosCsephb::InterpolationType Itype=LINEAR, GeoCal::PosCsephb::LagrangeOrder Lagrange_order=NO_LAGRANGE, GeoCal::PosCsephb::EphemerisDataQuality E_quality=EPHEMERIS_QUALITY_GOOD, GeoCal::PosCsephb::EphemerisSource E_source=ACTUAL, GeoCal::PosCsephb::PositionType P_type=SAME_AS_ORBIT)\n"
 		"\n"
 		"GeoCal::PosCsephb::PosCsephb\n"
-		"Constructor.  \n"
-		"\n"
-		"We sample the position of the given Orbit at fixed spaces times. This version\n"
-		"goes from the min_time() of the Orbit, up to max_time() (or more accurately, the\n"
-		"largest time min_time()  \n"
-		"\n"
-		"*   i * Tstep that is <= max_time()).  \n"
-		"\n"
 		""},
 	 { "PosCsephb_pos_vel", _wrap_PosCsephb_pos_vel, METH_VARARGS, "\n"
 		"pos_vel(PosCsephb self, Time T) -> BlitzArray_double_1\n"
@@ -15842,7 +15834,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "PosCsephb___str__", _wrap_PosCsephb___str__, METH_O, "__str__(PosCsephb self) -> std::string"},
-	 { "delete_PosCsephb", _wrap_delete_PosCsephb, METH_O, "delete_PosCsephb(PosCsephb self)"},
+	 { "delete_PosCsephb", _wrap_delete_PosCsephb, METH_O, "\n"
+		"delete_PosCsephb(PosCsephb self)\n"
+		"\n"
+		"GeoCal::PosCsephb::~PosCsephb\n"
+		""},
 	 { "PosCsephb_swigregister", PosCsephb_swigregister, METH_O, NULL},
 	 { "PosCsephb_swiginit", PosCsephb_swiginit, METH_VARARGS, NULL},
 	 { "new_AttCsattb", _wrap_new_AttCsattb, METH_VARARGS, "\n"
@@ -15957,7 +15953,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		""},
 	 { "AttCsattb___str__", _wrap_AttCsattb___str__, METH_O, "__str__(AttCsattb self) -> std::string"},
-	 { "delete_AttCsattb", _wrap_delete_AttCsattb, METH_O, "delete_AttCsattb(AttCsattb self)"},
+	 { "delete_AttCsattb", _wrap_delete_AttCsattb, METH_O, "\n"
+		"delete_AttCsattb(AttCsattb self)\n"
+		"\n"
+		"GeoCal::AttCsattb::~AttCsattb\n"
+		""},
 	 { "AttCsattb_swigregister", AttCsattb_swigregister, METH_O, NULL},
 	 { "AttCsattb_swiginit", AttCsattb_swiginit, METH_VARARGS, NULL},
 	 { "new_OrbitDes", _wrap_new_OrbitDes, METH_VARARGS, "\n"

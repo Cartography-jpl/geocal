@@ -24,7 +24,7 @@ namespace GeoCal {
   one PhaseCorrelationMatcher per thread.
 *******************************************************************/
 
-class PhaseCorrelationMatcher : public ImageMatcher, public boost::noncopyable {
+class PhaseCorrelationMatcher : public ImageMatcher {
 public:
   enum Diagnostic {
     NO_FAIL = 0,

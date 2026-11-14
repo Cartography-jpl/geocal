@@ -139,7 +139,7 @@ void GdalMultiBand::save(const std::string& Oname, const std::string& Driver,
 
 void GdalMultiBand::flush() const
 {
-  BOOST_FOREACH(const boost::shared_ptr<RasterImage>& braw, raster_image_) {
+  for(const boost::shared_ptr<RasterImage>& braw : raster_image_) {
     boost::shared_ptr<GdalRasterImage> b =
         boost::dynamic_pointer_cast<GdalRasterImage>(braw);
     if(b)
@@ -155,7 +155,7 @@ void GdalMultiBand::flush() const
 
 void GdalMultiBand::close()
 {
-  BOOST_FOREACH(const boost::shared_ptr<RasterImage>& braw, raster_image_) {
+  for(const boost::shared_ptr<RasterImage>& braw : raster_image_) {
     boost::shared_ptr<GdalRasterImage> b =
         boost::dynamic_pointer_cast<GdalRasterImage>(braw);
     if(b)

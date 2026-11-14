@@ -23,8 +23,11 @@ class OrbitDes; // Forward declaration
   we typically do for TREs. On the python side, this can be mapped
   from a io object like FileHandle or BytesIO.
 *******************************************************************/
-class PosCsephb : public Printable<PosCsephb>, boost::noncopyable {
+class PosCsephb : public Printable<PosCsephb> {
 public:
+  PosCsephb(const PosCsephb&) = delete;
+  PosCsephb& operator=(const PosCsephb&) = delete;
+  ~PosCsephb() override = default;
   enum EphemerisDataQuality {
     EPHEMERIS_QUALITY_SUSPECT = 0,
     EPHEMERIS_QUALITY_GOOD = 1
@@ -178,8 +181,11 @@ private:
   and quaternion_to_nitf to map back and forth, look at the
   documentation of those functions to see what the mapping does.
 *******************************************************************/
-class AttCsattb : public Printable<AttCsattb>, boost::noncopyable {
+class AttCsattb : public Printable<AttCsattb> {
 public:
+  AttCsattb(const AttCsattb&) = delete;
+  AttCsattb& operator=(const AttCsattb&) = delete;
+  ~AttCsattb() override = default;
   enum AttitudeDataQuality {
     ATTITUDE_QUALITY_SUSPECT = 0,
     ATTITUDE_QUALITY_GOOD = 1

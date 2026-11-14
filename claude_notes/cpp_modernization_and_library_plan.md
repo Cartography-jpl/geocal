@@ -62,7 +62,7 @@ API break), its fix plan, and backport batch 2. **Then Phase 3** (GSL removal, �
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | `make_shared` (about 840 sites) | Phase 5 |
 | Phase 2 on rifle: an MSP build (`msp.cc`'s day of year now uses `std::chrono`), the Boost ≥ 1.88 path of `boost_pcall.h` (frenchpeas only has Boost < 1.88), and `ecostress_archive_check` (the steps are in `ecostress_golden_archives_plan.md` §0.6; it needs an ecostress-level1 checkout at `27fabc7` or later next to the geocal source) | next rifle session |
-| The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: one include in Phase 3, one line in Phase 4 (both can be fixed in ECOSTRESS `master` in a way geocal 1.28 also builds, or in the test's shim), then every pointer in Phase 5, which needs a converted copy of the eight sources (§5 Phases 3–5; `ecostress_golden_archives_plan.md` §0.5) | Phases 3 and 4 "Before starting"; Phase 5 needs a decision from the maintainer (§10 open item 16) |
+| The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: one include in Phase 3, one line in Phase 4 (both can be fixed in ECOSTRESS `master` in a way geocal 1.28 also builds, or in the test's shim), then every pointer in Phase 5, which needs a converted copy of the eight sources (§5 Phases 3–5; `ecostress_golden_archives_plan.md` §0.5) | Phases 3 and 4 "Before starting"; Phase 5: the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
 | The 4 bug fixes of Phase 2 in the log's pending backport list | Backport batch 2, after review pass 1 |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
@@ -304,7 +304,7 @@ the plan names them. Changed:
   vector to a `boost::array<double, 3>` (Phase 4). Phases 3 and 4 now have a "Before starting" line for it.
   And Phase 5 is the phase where a real archive matters most (the pointer serializer is replaced) and the one
   where the test would be reduced to one archive, so Phase 5 now asks for a converted copy of the eight
-  sources rather than offering "the test configured off" as an equal choice (§10 open item 16).
+  sources rather than offering "the test configured off" as an equal choice (§10: decided, the branch `geocal_2.0`).
 * **§3.4 named functions that already have neutral names:** `root`, `root_with_derivative` and `root_list`
   are not `gsl_*`; only the N-D `gsl_root`, `gsl_fit`, `gsl_invert`, `gsl_check` and the header names are.
   ECOSTRESS calls `root` and `root_with_derivative`. Phase 3 says which names stay.
@@ -1355,11 +1355,11 @@ callers as part of the 2.0 migration.
   ECOSTRESS source configured, so it is "8 ok, 0 skipped".
 * **One ECOSTRESS line breaks here:** `ecostress_orbit.cc` assigns a look
   vector to a `boost::array<double, 3>` (line 113 at `27fabc7`). A shim
-  can't fix a type in the middle of a function. Change the line in ECOSTRESS
-  `master` first, to something both geocal versions compile
-  (`decltype(CartesianFixedLookVector::look_vector)`). If
-  that can't be done in time, the converted copy of the sources that Phase 5
-  needs anyway starts here.
+  can't fix a type in the middle of a function. Create the branch
+  `geocal_2.0` of `ecostress-level1` (decided 2026-11-14, §10) if it doesn't
+  exist yet, and change the line there
+  (`decltype(CartesianFixedLookVector::look_vector)` compiles against both
+  geocal versions).
 * Anything else that stops an ECOSTRESS source from compiling and that a
   header can fix goes in `ecostress_archive_shim.h`, which is the record of
   the source changes ECOSTRESS has to make.
@@ -1397,10 +1397,10 @@ broken until Phase 6. Also in this phase:
   `EcostressIgcCollection` is the one archive with a production object graph
   (shared camera, orbit and DEM, written once and referenced many times). The
   unchanged ECOSTRESS sources can't compile here, so without a converted
-  copy the test checks one archive of eight. Proposed (maintainer to decide,
-  §10 open item 16): run `boost_to_std_ptr.py` over the eight sources and
-  their headers into a branch of `ecostress-level1` (C++ `lib/` only, nothing
-  built there) and point `--with-ecostress-source` at it. It is also the
+  copy the test checks one archive of eight. Decided (maintainer,
+  2026-11-14): run `boost_to_std_ptr.py` over the eight sources and their
+  headers on the branch `geocal_2.0` of `ecostress-level1` (C++ `lib/` only,
+  nothing built there), which `--with-ecostress-source` reads. It is also the
   first run of the migration script on downstream code;
 * optional: observer lists as `std::vector` (skeleton D13; Boost writes a
   `std::list` and a `std::vector` byte for byte the same, checked).
@@ -2379,6 +2379,13 @@ serialization/Blitz plan (§0.6):
   test lives in geocal.
 * **geocal builds without ECOSTRESS**; the test is then skipped (reported as
   SKIP, with the one pure geocal archive still checked).
+* **Review pass 1 is done now**, after Phase 2, as planned.
+* **ECOSTRESS gets a branch `geocal_2.0`** (in `ecostress-level1`; Claude may
+  create it and commit to it on frenchpeas, not push). It is created when a
+  phase first needs a source change: the include for Phase 3 if a forwarding
+  header isn't enough, the `boost::array` line for Phase 4, the pointer
+  conversion for Phase 5. From then on `--with-ecostress-source` reads that
+  branch's checkout, and `master` is left alone.
 
 **Settled in the skeleton, carried over here (2026-11-07)** (these were
 decided by the maintainer for the skeleton, which rehearses geocal; say so if
@@ -2436,14 +2443,8 @@ any should differ for geocal):
 14. ~~**A release and downstream phase.**~~ Decided 2026-11-13: out of scope
    (above; §5 "After this plan").
 15. ~~**`-Wconversion`.**~~ Decided 2026-11-13: adopt (above).
-16. **The ECOSTRESS sources for the archive test in Phases 5–6** (2026-11-14).
-   Proposed: a branch of `ecostress-level1` with the eight sources converted
-   by `boost_to_std_ptr.py` (§5 Phase 5), so the real archives are checked
-   through the pointer conversion. The alternative, the test reduced to one
-   archive until ECOSTRESS itself is moved, gives up the check in the phase
-   that needs it most. Also to decide: whether the two small source changes
-   Phases 3 and 4 need go into ECOSTRESS `master` (both build against 1.28
-   too) or stay on geocal's side.
+16. ~~**The ECOSTRESS sources for the archive test in Phases 5–6.**~~ Decided
+   2026-11-14: a branch `geocal_2.0` of `ecostress-level1` (above).
 
 ---
 

@@ -87,7 +87,7 @@ Results on frenchpeas, 2026-11-14: 8 ok with the ECOSTRESS source; 1 ok and 7 sk
      `ecostress-level1` with the eight sources converted by `boost_to_std_ptr.py`, which
      `--with-ecostress-source` points at, so the archives are checked through the pointer conversion, the
      phase where they matter most. The alternative is the test reduced to the one geocal archive until
-     ECOSTRESS itself moves. The maintainer decides (modernization plan §10, open item 16).
+     ECOSTRESS itself moves. Decided 2026-11-14: the branch, called `geocal_2.0` (modernization plan §10).
 2. **Phase 6 (nanobind):** the python path, once ECOSTRESS's wrappers and python are ported:
    `L1bGeoQaFile` reading these QA files (ECOSTRESS has `tests/unit/l1b_geo_qa_file_test.py`). The thing to
    watch is `serialize_read_generic_string` returning the right python class for an object whose class is in

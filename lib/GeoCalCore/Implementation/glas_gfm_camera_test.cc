@@ -124,6 +124,39 @@ BOOST_AUTO_TEST_CASE(basic_test)
   
 }
 
+BOOST_AUTO_TEST_CASE(fractional_delta_sample_pair)
+{
+  // delta_sample_pair need not be a whole number (it was truncated to an
+  // int before, so 2.5 acted as 2, and anything below 1 divided by zero).
+  // Same as basic_test, with the two pairs 2.5 samples apart (so 5
+  // samples).
+  GlasGfmCamera cam(1, 5);
+  cam.delta_sample_pair(2.5);
+  blitz::Array<double, 2> fa(2, 4);
+  fa = -0.00765, 0, 0, 0, 0, 0, 0.00765, 0;
+  cam.field_alignment(fa);
+  QuaternionCamera qcam(boost::math::quaternion<double>(1, 0, 0, 0), 1, 5,
+                        0.00765 / 2.5, 0.00765 / 2.5, 1.41009182,
+                        FrameCoordinate(0, 2.5), QuaternionCamera::LINE_IS_Y,
+                        QuaternionCamera::INCREASE_IS_NEGATIVE,
+                        QuaternionCamera::INCREASE_IS_POSITIVE);
+  for(int k = 0; k <= 20; ++k) {
+    FrameCoordinate fc1(-0.5, k * 0.25);
+    FrameCoordinate fc2 = qcam.frame_coordinate(cam.sc_look_vector(fc1, 0), 0);
+    BOOST_CHECK_SMALL(fc2.line - fc1.line, 1e-6);
+    BOOST_CHECK_SMALL(fc2.sample - fc1.sample, 1e-6);
+    FrameCoordinate fc3 = cam.frame_coordinate(qcam.sc_look_vector(fc1, 0), 0);
+    BOOST_CHECK_SMALL(fc3.line - fc1.line, 1e-6);
+    BOOST_CHECK_SMALL(fc3.sample - fc1.sample, 1e-6);
+  }
+  // Below 1 works too.
+  cam.delta_sample_pair(0.5);
+  FrameCoordinate fc(-0.5, 0.75);
+  FrameCoordinate fc2 = cam.frame_coordinate(cam.sc_look_vector(fc, 0), 0);
+  BOOST_CHECK_SMALL(fc2.sample - fc.sample, 1e-6);
+  BOOST_CHECK_SMALL(fc2.line - fc.line, 1e-6);
+}
+
 BOOST_AUTO_TEST_CASE(gfm_test)
 {
   blitz::Array<double, 1> k_radial(3);

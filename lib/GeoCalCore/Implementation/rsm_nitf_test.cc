@@ -18,9 +18,11 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // rsm_write_nitf passes the Rsm to the script as a serialized object.
   if(!have_serialize_supported())
     return;
-  rsm_write_nitf("test_out/rsm_out.ntf", rsm);
+  // A file name with a space in it (the command used to be split at
+  // white space).
+  rsm_write_nitf("test_out/rsm out.ntf", rsm);
   boost::shared_ptr<Rsm> rsmr =
-      rsm_read_nitf("test_out/rsm_out.ntf", Ecr::EARTH_NAIF_CODE);
+      rsm_read_nitf("test_out/rsm out.ntf", Ecr::EARTH_NAIF_CODE);
   // The Rsm read back from the NITF file gives the same answers as the
   // original, to the precision of the TRE text.
   BOOST_REQUIRE(rsmr);

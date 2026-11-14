@@ -245,12 +245,10 @@ BOOST_AUTO_TEST_CASE(create_subset)
 {
   if(!VicarFile::vicar_available())
     return;
-  // Needs the gdal command line utilities
-  // NOLINTNEXTLINE(bugprone-command-processor)
-  if(system("gdalbuildvrt --version > /dev/null 2>&1") != 0)
-    return;
-  make_tiles("test_out/clm_dir");
-  TestMultifile mf("test_out/clm_dir", true);
+  // A directory with a space in its name (the file names used to go
+  // through the shell).
+  make_tiles("test_out/clm dir");
+  TestMultifile mf("test_out/clm dir", true);
   // Subset crossing the tile boundary between n20e10 and n20e11.
   // Pixel (l 2..3, s 6..9)
   MapInfo msub = mf.map_info().subset(6, 2, 4, 2);
@@ -264,6 +262,20 @@ BOOST_AUTO_TEST_CASE(create_subset)
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 4; ++j)
       BOOST_CHECK_EQUAL(sub(i, j), tile_value(2 + i, 6 + j));
+  // With gdal_translate arguments: 2 x 2 averaging to Int16.
+  mf.create_subset_file("test_out/clm_subset2.tif", "GTiff",
+                        std::vector<boost::shared_ptr<GroundCoordinate>>(),
+                        boost::make_shared<MapInfo>(msub),
+                        "-ot Int16 -outsize 50% 50% -r average");
+  GdalRasterImage sub2("test_out/clm_subset2.tif");
+  BOOST_CHECK_EQUAL(sub2.number_line(), 1);
+  BOOST_CHECK_EQUAL(sub2.number_sample(), 2);
+  // Bad gdal_translate arguments are an error
+  BOOST_CHECK_THROW(mf.create_subset_file(
+                        "test_out/clm_bad.tif", "GTiff",
+                        std::vector<boost::shared_ptr<GroundCoordinate>>(),
+                        boost::make_shared<MapInfo>(msub), "-not_an_option"),
+                    Exception);
   // Map info in a different coordinate system is an error
   MapInfo m360 = mf.map_info();
   m360.change_to_geodetic360();

@@ -911,3 +911,50 @@ replaced it long ago.
   `using boost::archive::polymorphic_oarchive;` in the global namespace.
   Code that named those types unqualified needs `boost::archive::` (or its
   own `using`).
+- Numbers in VICAR labels and GDAL metadata no longer depend on the
+  process's locale. With a locale that uses a decimal comma (after
+  `locale.setlocale(locale.LC_ALL, "")` on such a system, which GUI
+  toolkits also do), an RPC or a map projection written to or read from
+  a VICAR or GDAL file was silently wrong ("35.8606" read as 35), or the
+  map projection was reported missing. `parse_double` and the label
+  writers now use `std::from_chars` and `std::format`. `parse_double`
+  throws for a number out of the range of a double.
+- The `MODELTRANSFORMATIONTAG` label written to a VICAR file (a rotated
+  map projection) has all 16 numbers with 12 significant digits. Four of
+  them (among them the y offset) were written with 6.
+- `PosExportOrbit` throws for a line that is too short or isn't numbers.
+  Such a line was read as zeros.
+- Copying a `TiePoint` that has no ground location yet no longer crashes
+  (`TiePoint(TiePoint(3))` in python was a segmentation fault). Assigning
+  a `TiePoint` (C++) no longer keeps the target's old image coordinate
+  for an image the source has none for.
+- A negative size is an error (`Exception`), where it used to crash or
+  give an unrelated error: `RasterImage.read` and `read_double`
+  (`read(1, 1, -2, -2)` was a segmentation fault), the same for
+  `RasterImageMultiBand`, the `MemoryRasterImage` constructors,
+  `TiePoint(-1)`. A size of 0 is still fine and gives an empty result.
+- `MapInfo.scale` throws for a scale factor that isn't greater than 0. A
+  factor of 0 gave a map with -2147483648 pixels.
+- `serialize_write` and `serialize_write_binary` write to a temporary file
+  in the same directory and rename it over the file when the write has
+  finished. A write that fails (a full disk, an exception part way) now
+  leaves an existing file as it was, where it used to leave a truncated
+  one, and a reader never sees a half written file. The permissions of a
+  replaced file are kept, a symbolic link stays and its target is
+  replaced, and something that isn't a regular file (`/dev/stdout`) or a
+  directory we can't create a file in is written directly, as before.
+- Errors reading an archive name the file: a missing file is "Trouble
+  opening file X for reading: No such file or directory", and a file
+  that is cut short, empty or not the kind of archive its name says is
+  "Trouble reading file X: ...". These were "input stream error", and
+  `std::bad_alloc` for an XML file read as binary.
+- File names with spaces work in `rsm_write_nitf`, `rsm_read_nitf`,
+  `glas_gfm_write_nitf` and `glas_gfm_read_nitf` (the command was split
+  at white space). C++: `boost_pcall` and its relatives also take the
+  command as a `std::vector<std::string>`.
+- `CartLabMultifile::create_subset_file` (the SRTM, Landsat and other
+  multifile classes) calls GDAL's VRT builder and `gdal_translate` as
+  library functions. It used to run the `gdalbuildvrt` and
+  `gdal_translate` programs through the shell, which needed them on the
+  `PATH` and failed for a directory name with a space. The output file is
+  the same, byte for byte. Bad `Translate_arg` options are an `Exception`.

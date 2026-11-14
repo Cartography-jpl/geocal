@@ -1218,6 +1218,29 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 * Phase 2 item 5: `GlasGfmCamera`'s field alignment code cached `delta_sample_pair` (a `double`) in an `int`.
   Port: make the cache a `double`, `floor` for the index, `double ibase`.
 
+* Review pass 1, §3.1 (locale): `parse_double` used `strtod`, and `to_s2` (`geocal_gdal.cc`, `vicar_file.cc`),
+  `vicar_ogr.cc` and `pos_export_orbit.cc` used `snprintf`/`strtod`, all of which follow `LC_NUMERIC`. Port in
+  part: 1.28 is C++17 with gcc 11.2, which has `std::from_chars` for `double` but no `std::format`; write with
+  `snprintf` into a buffer and replace the locale's decimal point, or `std::to_chars` with
+  `std::chars_format::scientific` and a precision. Check 1.28's `parse_double` call sites (it used `atof`
+  before `28c586e0`'s port).
+* Review pass 1, `vicar_ogr.cc`: `MODELTRANSFORMATIONTAG` wrote elements 6, 7, 14 and 15 with `%12g` instead
+  of `%.12g`. Port: the format string.
+* Review pass 1, §3.2: `TiePoint`'s copy constructor and `operator=` dereferenced a null `ground_location_`;
+  `operator=` kept old image coordinates. Port as is.
+* Review pass 1, §3.3: `RasterImage::read`/`read_double` and their overrides with a negative size made a blitz
+  array with a negative extent (segmentation fault). Port: `check_read_size` and its calls. The
+  `MemoryRasterImage` constructors and `MapInfo::scale` checks are behavior changes for input that was already
+  wrong; port them too (they turn a crash or garbage into an exception).
+
+* Review pass 1, §3.4: archive read errors didn't name the file, and the `if(!is)` check could not fire. Port
+  `read_file` and the `IstreamCompress` check (`swig_rules/lib/serialize_function.cc`).
+* Review pass 1, §3.13: archive writes through a temporary file and a rename. A behavior change the maintainer
+  chose for 2.0; for 1.28 ask first (it is production state there too, which argues for porting).
+* Review pass 1, §3.5: `boost_pcall` split its command at white space, so NITF file names with a space
+  failed. Port the vector overloads and `rsm_nitf.cc`. Not §3.6 (`create_subset_file` on GDAL's library
+  functions): 1.28 keeps running the programs; if anything, quote the names there.
+
 **Done: batch 1, 2026-11-13** (frenchpeas; 105 commits on `maintain_1.28` after `e6577fe0`, nothing pushed;
 `git log e6577fe0..maintain_1.28` lists them, each naming its `develop_2_0` commits).
 * How it was checked: a separate 1.28 env and build (`/data2/smythdata/geocal-build-1.28/build-pixi`, env run

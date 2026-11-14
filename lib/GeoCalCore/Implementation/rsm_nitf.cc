@@ -28,7 +28,9 @@ using namespace GeoCal;
 void GeoCal::rsm_write_nitf(const std::string& Fname,
                             const boost::shared_ptr<Rsm>& R)
 {
-  boost_pcall_noret("boost_nitf_rsm to_nitf " + Fname, R);
+  // The arguments as a list, so a file name with a space in it works.
+  boost_pcall_noret(
+      std::vector<std::string>{"boost_nitf_rsm", "to_nitf", Fname}, R);
 }
 
 //-----------------------------------------------------------------------
@@ -39,7 +41,8 @@ void GeoCal::glas_gfm_write_nitf(
     const std::string& Fname,
     const boost::shared_ptr<ImageGroundConnection>& Igc)
 {
-  boost_pcall_noret("boost_nitf_glas_gfm to_nitf " + Fname, Igc);
+  boost_pcall_noret(
+      std::vector<std::string>{"boost_nitf_glas_gfm", "to_nitf", Fname}, Igc);
 }
 
 //-----------------------------------------------------------------------
@@ -69,8 +72,8 @@ void GeoCal::glas_gfm_write_nitf(
 boost::shared_ptr<Rsm> GeoCal::rsm_read_nitf(const std::string& Fname,
                                              int Naif_code)
 {
-  return boost_pcall<Rsm>("boost_nitf_rsm from_nitf " + Fname + " " +
-                          std::to_string(Naif_code));
+  return boost_pcall<Rsm>(std::vector<std::string>{
+      "boost_nitf_rsm", "from_nitf", Fname, std::to_string(Naif_code)});
 }
 
 //-----------------------------------------------------------------------
@@ -80,7 +83,6 @@ boost::shared_ptr<Rsm> GeoCal::rsm_read_nitf(const std::string& Fname,
 boost::shared_ptr<ImageGroundConnection>
 GeoCal::glas_gfm_read_nitf(const std::string& Fname, int Naif_code)
 {
-  return boost_pcall<ImageGroundConnection>("boost_nitf_glas_gfm from_nitf " +
-                                            Fname + " " +
-                                            std::to_string(Naif_code));
+  return boost_pcall<ImageGroundConnection>(std::vector<std::string>{
+      "boost_nitf_glas_gfm", "from_nitf", Fname, std::to_string(Naif_code)});
 }

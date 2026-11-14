@@ -10,9 +10,76 @@
 #include <regex>
 #include "string_to_number.h"
 #include <boost/make_shared.hpp>
+#include <format>
+#include <gdal_utils.h>
+#include <cpl_string.h>
 #include "vicar_raster_image.h"
 
 using namespace GeoCal;
+
+namespace {
+//-----------------------------------------------------------------------
+/// GDAL's gdalbuildvrt as a library call: write the VRT file Dest for
+/// the files Src, with the gdalbuildvrt arguments Arg.
+//-----------------------------------------------------------------------
+
+void gdal_build_vrt(const std::string& Dest,
+                    const std::vector<std::string>& Src,
+                    const std::vector<std::string>& Arg)
+{
+  GdalRegister::gdal_register();
+  CPLStringList arg, src;
+  for(const std::string& a : Arg)
+    arg.AddString(a.c_str());
+  for(const std::string& f : Src)
+    src.AddString(f.c_str());
+  GDALBuildVRTOptions* opt = GDALBuildVRTOptionsNew(arg.List(), nullptr);
+  if(!opt)
+    throw Exception("Bad arguments to gdalbuildvrt: " +
+                    std::string(CPLGetLastErrorMsg()));
+  int err = 0;
+  GDALDatasetH d =
+      GDALBuildVRT(Dest.c_str(), src.Count(), nullptr, src.List(), opt, &err);
+  GDALBuildVRTOptionsFree(opt);
+  if(!d || err) {
+    if(d)
+      GDALClose(d);
+    throw Exception("CartLabMultifile::create_subset_file: building the VRT "
+                    "file " +
+                    Dest + " failed: " + std::string(CPLGetLastErrorMsg()));
+  }
+  GDALClose(d);
+}
+
+//-----------------------------------------------------------------------
+/// GDAL's gdal_translate as a library call. Arg is the argument string
+/// as you would give it to the program (quotes group words).
+//-----------------------------------------------------------------------
+
+void gdal_translate(const std::string& Dest, const std::string& Src,
+                    const std::string& Arg)
+{
+  GdalRegister::gdal_register();
+  CPLStringList arg(CSLTokenizeString(Arg.c_str()));
+  GDALTranslateOptions* opt = GDALTranslateOptionsNew(arg.List(), nullptr);
+  if(!opt)
+    throw Exception("Bad arguments to gdal_translate (\"" + Arg +
+                    "\"): " + std::string(CPLGetLastErrorMsg()));
+  GDALDatasetH in = GDALOpen(Src.c_str(), GA_ReadOnly);
+  int err = 0;
+  GDALDatasetH d = (in ? GDALTranslate(Dest.c_str(), in, opt, &err) : nullptr);
+  GDALTranslateOptionsFree(opt);
+  if(in)
+    GDALClose(in);
+  if(!d || err) {
+    if(d)
+      GDALClose(d);
+    throw Exception("CartLabMultifile::create_subset_file: gdal_translate " +
+                    Arg + " failed: " + std::string(CPLGetLastErrorMsg()));
+  }
+  GDALClose(d);
+}
+} // namespace
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
@@ -489,59 +556,47 @@ void CartLabMultifile::create_subset_file(
   // the edge of the desired map info). To work around this, do the
   // vrt in two steps - one just joins the files together and the
   // other subsets it.
+  //
+  // These are GDAL's gdalbuildvrt and gdal_translate, called as
+  // library functions with the arguments the programs take. (We used
+  // to run the programs through the shell, which needed them on the
+  // PATH and broke on a file name with a space.)
 
-  std::ostringstream command;
-  std::ostringstream command2;
-  command << "gdalbuildvrt -q";
-  command2 << "gdalbuildvrt -q"
-           << " -te " << std::setprecision(12) << lon_min << " " << lat_min
-           << " " << lon_max << " " << lat_max << " -tr " << tres_lon << " "
-           << tres_lat << " -r average";
-  GeoCalTempFile f;
-  command << " " << f.temp_fname();
-  GeoCalTempFile f2;
-  command2 << " " << f2.temp_fname();
-  for(const std::string& fl : flist)
-    command << " " << fl;
+  std::vector<std::string> src = flist;
   // Make sure we have at least one file in the list, even if this
   // doesn't actually cover the area at all. This will force
   // gdalbuildvrt to make an empty file
-  if(flist.size() == 0)
-    command << " " << first_file;
-  command2 << " " << f.temp_fname();
-  if(Verbose)
-    std::cout << "GDAL command: " << command.str() << "\n"
-              << "GDAL command: " << command2.str() << "\n";
-  int status =
-      system(command.str().c_str()); // NOLINT(bugprone-command-processor)
-  if(status != 0) {
-    Exception e;
-    e << "CartLabMultifile::create_subset_file failed system command.\n"
-      << "  Command: " << command.str() << "\n";
-    throw e;
+  if(src.empty())
+    src.push_back(first_file);
+  std::vector<std::string> subset_arg = {"-te",
+                                         std::format("{:.12g}", lon_min),
+                                         std::format("{:.12g}", lat_min),
+                                         std::format("{:.12g}", lon_max),
+                                         std::format("{:.12g}", lat_max),
+                                         "-tr",
+                                         std::format("{:.12g}", tres_lon),
+                                         std::format("{:.12g}", tres_lat),
+                                         "-r",
+                                         "average"};
+  GeoCalTempFile f;
+  GeoCalTempFile f2;
+  if(Verbose) {
+    std::cout << "GDAL build vrt: " << f.temp_fname();
+    for(const std::string& fl : src)
+      std::cout << " " << fl;
+    std::cout << "\nGDAL build vrt:";
+    for(const std::string& a : subset_arg)
+      std::cout << " " << a;
+    std::cout << " " << f2.temp_fname() << " " << f.temp_fname() << "\n";
   }
-  status = system(command2.str().c_str()); // NOLINT(bugprone-command-processor)
-  if(status != 0) {
-    Exception e;
-    e << "CartLabMultifile::create_subset_file failed system command.\n"
-      << "  Command: " << command2.str() << "\n";
-    throw e;
-  }
+  gdal_build_vrt(f.temp_fname(), src, {});
+  gdal_build_vrt(f2.temp_fname(), {f.temp_fname()}, subset_arg);
   if(Translate_arg != "") {
     std::string t2 = std::string(f2.temp_fname()) + "_2";
-    std::ostringstream command3;
-    command3 << "gdal_translate " << Translate_arg << " " << f2.temp_fname()
-             << " " << t2;
     if(Verbose)
-      std::cout << "GDAL command: " << command3.str() << "\n";
-    status =
-        system(command3.str().c_str()); // NOLINT(bugprone-command-processor)
-    if(status != 0) {
-      Exception e;
-      e << "CartLabMultifile::create_subset_file failed system command.\n"
-        << "  Command: " << command3.str() << "\n";
-      throw e;
-    }
+      std::cout << "GDAL translate: " << Translate_arg << " " << f2.temp_fname()
+                << " " << t2 << "\n";
+    gdal_translate(t2, f2.temp_fname(), Translate_arg);
     GdalRasterImage d(t2);
     gdal_create_copy(Oname, Driver, *d.data_set(), Options);
     unlink(t2.c_str());

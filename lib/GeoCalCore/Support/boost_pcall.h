@@ -79,16 +79,12 @@ private:
 ///
 /// This uses boost process v2 (available in boost 1.80 and later).
 //-----------------------------------------------------------------------
-inline void boost_pcall_run(const std::string& Command, const std::string* In,
-                            std::string* Out)
+inline void boost_pcall_run(const std::vector<std::string>& Command,
+                            const std::string* In, std::string* Out)
 {
   namespace bp = boost::process::v2;
   namespace asio = boost::asio;
-  std::istringstream is(Command);
-  std::vector<std::string> args;
-  std::string a;
-  while(is >> a)
-    args.push_back(a);
+  std::vector<std::string> args = Command;
   if(args.empty())
     throw Exception("Empty command passed to boost_pcall");
   auto exec = bp::environment::find_executable(args[0]);
@@ -146,9 +142,35 @@ inline void boost_pcall_run(const std::string& Command, const std::string* In,
   c.wait();
   if(c.exit_code() != 0) {
     Exception e;
-    e << "Trouble calling " << Command << " in boost_pcall";
+    e << "Trouble calling";
+    for(const std::string& a : Command)
+      e << " " << a;
+    e << " in boost_pcall";
     throw e;
   }
+}
+
+//-----------------------------------------------------------------------
+/// Split a command at white space into the program and its arguments.
+/// This is only for commands we write ourselves. A command with a file
+/// name or anything else that comes from outside should be passed as
+/// a vector, since a name can have a space in it.
+//-----------------------------------------------------------------------
+
+inline std::vector<std::string> boost_pcall_split(const std::string& Command)
+{
+  std::istringstream is(Command);
+  std::vector<std::string> args;
+  std::string a;
+  while(is >> a)
+    args.push_back(a);
+  return args;
+}
+
+inline void boost_pcall_run(const std::string& Command, const std::string* In,
+                            std::string* Out)
+{
+  boost_pcall_run(boost_pcall_split(Command), In, Out);
 }
 
 //-----------------------------------------------------------------------
@@ -160,7 +182,7 @@ inline void boost_pcall_run(const std::string& Command, const std::string* In,
 /// The Command can include arguments (e.g., boost_nitf_rsm to_nitf \<fname\>).
 //-----------------------------------------------------------------------
 template<class In, class Out>
-boost::shared_ptr<Out> boost_pcall(const std::string& Command,
+boost::shared_ptr<Out> boost_pcall(const std::vector<std::string>& Command,
                                    const boost::shared_ptr<In>& Din)
 {
   std::string data = serialize_write_binary(Din);
@@ -170,7 +192,7 @@ boost::shared_ptr<Out> boost_pcall(const std::string& Command,
 }
 
 template<class Out>
-boost::shared_ptr<Out> boost_pcall(const std::string& Command)
+boost::shared_ptr<Out> boost_pcall(const std::vector<std::string>& Command)
 {
   std::string res;
   boost_pcall_run(Command, nullptr, &res);
@@ -178,11 +200,32 @@ boost::shared_ptr<Out> boost_pcall(const std::string& Command)
 }
 
 template<class In>
-void boost_pcall_noret(const std::string& Command,
+void boost_pcall_noret(const std::vector<std::string>& Command,
                        const boost::shared_ptr<In>& Din)
 {
   std::string data = serialize_write_binary(Din);
   boost_pcall_run(Command, &data, nullptr);
 }
 
+// The same, for a command we write ourselves, split at white space.
+
+template<class In, class Out>
+boost::shared_ptr<Out> boost_pcall(const std::string& Command,
+                                   const boost::shared_ptr<In>& Din)
+{
+  return boost_pcall<In, Out>(boost_pcall_split(Command), Din);
+}
+
+template<class Out>
+boost::shared_ptr<Out> boost_pcall(const std::string& Command)
+{
+  return boost_pcall<Out>(boost_pcall_split(Command));
+}
+
+template<class In>
+void boost_pcall_noret(const std::string& Command,
+                       const boost::shared_ptr<In>& Din)
+{
+  boost_pcall_noret(boost_pcall_split(Command), Din);
+}
 }

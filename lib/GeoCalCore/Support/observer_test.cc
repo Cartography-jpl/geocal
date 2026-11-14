@@ -71,13 +71,22 @@ BOOST_AUTO_TEST_CASE(proper_cleanup)
 }
 
 // Observer that records the add and remove hooks.
+//
+// noinline: gcc 16 speculatively devirtualizes the hook calls made on
+// every ObserverTest in this file to these overrides, inlines them in
+// the guarded branch, and then warns that the counters lie past the end
+// of an ObserverTest (a false -Warray-bounds, which fails the -Werror
+// build). Not inlining them leaves nothing to warn about.
 class ObserverHooks : public ObserverTest {
 public:
   ObserverHooks() = default;
-  void notify_add(ObservableTest&) override { ++nadd_obj; }
-  void notify_add() override { ++nadd; }
-  void notify_remove(ObservableTest&) override { ++nremove_obj; }
-  void notify_remove() override { ++nremove; }
+  [[gnu::noinline]] void notify_add(ObservableTest&) override { ++nadd_obj; }
+  [[gnu::noinline]] void notify_add() override { ++nadd; }
+  [[gnu::noinline]] void notify_remove(ObservableTest&) override
+  {
+    ++nremove_obj;
+  }
+  [[gnu::noinline]] void notify_remove() override { ++nremove; }
   int nadd{0}, nremove{0}, nadd_obj{0}, nremove_obj{0};
 };
 

@@ -1204,8 +1204,25 @@ All bug fixes go to `maintain_1.28` (maintainer, 2026-11-12; never the behavior 
 batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on `develop_2_0`, add it under
 "Pending" in the same commit.
 
-**Pending:** none from before 2026-11-13. Later batches follow each review pass (plan §5); a bug fixed on
-`develop_2_0` from now on gets a line here in the same commit.
+**Pending:** none (batch 2 below took everything listed before 2026-11-14 evening). Later batches follow each
+review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the same commit.
+
+**Done: batch 2, 2026-11-14** (frenchpeas; 10 commits on `maintain_1.28` after `033cc4c7`, `7805d264` to
+`f7c43932`, nothing pushed). Every item of the list below, ported:
+* As listed, with these differences: the locale fix is a new `locale_number.h` (`c_strtod`/`c_atof` with
+  strtod's rules, so 0 for no number as before, and `c_format` over `std::to_chars`), used for every `atof`
+  of a double in labels and metadata, `PosExportOrbit` and the writers; the Unix toolkit also rejects dates
+  that don't exist (a `timegm` round trip); §3.13 (the temporary file) after the maintainer said yes
+  (2026-11-14), on `boost::filesystem`; the `fork` fix for the python code.
+* Each port has its test (the Ipi extents fix aside: develop has no test for it either). The §3.13 test was run
+  against the unfixed code and fails there.
+* Found while porting: 1.28's `OgrWrapper` pointers had no initializers (init set them first), so the ported
+  `clear_transform()` at the start of `init` deleted garbage; they now start null. The 1.28 builds use the
+  develop env's swig, now 4.4.1, so the regenerated wrappers differed only in the SWIG version and were
+  restored.
+* Built and tested with gcc 15.2 (`geocal-build-1.28`) and gcc 11.2 (`geocal-build-1.28-gcc11`): full C++
+  suite passes, python 144 passed, 78 skipped, no new warnings (one gcc 11 `-Wformat-truncation` in the port,
+  fixed).
 
 * `1d3f3b7b` (Phase 2 item 2, `date_time`): without SPICE, `Time::time_acs` gave `parse_time` a string with
   no "Z", which the Unix toolkit rejects. Port: add the "Z" (one line).
@@ -1236,7 +1253,7 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 * Review pass 1, §3.4: archive read errors didn't name the file, and the `if(!is)` check could not fire. Port
   `read_file` and the `IstreamCompress` check (`swig_rules/lib/serialize_function.cc`).
 * Review pass 1, §3.13: archive writes through a temporary file and a rename. A behavior change the maintainer
-  chose for 2.0; for 1.28 ask first (it is production state there too, which argues for porting).
+  chose for 2.0; for 1.28 the maintainer said yes (2026-11-14).
 * Review pass 1, §3.5: `boost_pcall` split its command at white space, so NITF file names with a space
   failed. Port the vector overloads and `rsm_nitf.cc`. Not §3.6 (`create_subset_file` on GDAL's library
   functions): 1.28 keeps running the programs; if anything, quote the names there.
@@ -1869,3 +1886,30 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   now a non-owning aliasing `shared_ptr` with an empty owner: no control block, no allocation, no warning.
   Full rebuild: 0 warnings, `make check` 215/215, python 2178 passed (the director serialization tests go
   through this path).
+
+### 2026-11-14: review pass 1 end checks (P7) on the new env, what they found
+
+* **configure stopped in the werror, noser and asan builds** ("Could not find a c++ compiler"):
+  `afids_common.m4` tests `test -f "$CXX"`, and with gcc 16 `AC_PROG_CXX` appends `-std=gnu++11` to `CXX`;
+  with a full path in `CXX` (those three builds) both the file test and the PATH search failed. It now tests
+  the first word, `${CXX%% *}`. `config/m4` is shared with the other AFIDS repositories: §11.2 row.
+* **automake 1.17 → 1.20:** the new env has automake 1.20, and the committed `configure`, `Makefile.in` and
+  `aclocal.m4` were made with 1.17, so maintainer mode couldn't regenerate them (`aclocal-1.17: command not
+  found`). Regenerated once with `./bootstrap` (autoconf 2.72, automake 1.20, libtool 2.5.4; about 3,000 lines,
+  no `config/` aux file changed). The generated files now come from the default env. `env/gcc14` still has
+  automake 1.17: its builds only rerun `config.status` (the generated files are newer than their sources),
+  but a `.am` change built only there would need `aclocal-1.20`.
+* `check_all.sh --clean` over build-pixi, build-gcc14, build-clang, build-werror, and build-noser
+  (`--cxx-only`): builds, golden, format, engine names and lint passed; three findings:
+  * **gcc 16 `-Warray-bounds` in `observer_test.cc`** (build-pixi and build-noser warnings, build-werror's test
+    build): gcc speculatively devirtualizes the hook calls on every `ObserverTest` to `ObserverHooks`' overrides,
+    inlines them in the guarded branch, and warns that the counters lie past an `ObserverTest`. A false
+    positive; moving `ObserverHooks` out from under `ObserverTest` didn't help (gcc speculates over the whole
+    `Observer` hierarchy). The four hooks are `[[gnu::noinline]]`, with a comment.
+  * **`ecostress_archive_check` didn't link in build-clang** (`typeinfo for EcostressOrbitOffsetCorrection`):
+    `ecostress_igc_collection.o` (linked) uses that class, whose source was only compiled. The gcc builds
+    linked because conda's `-ffunction-sections`/`--gc-sections` drop the function that uses it; the clang
+    build has neither. `ecostress_orbit_offset_correction.o` is now linked (it needs nothing from HDF-EOS).
+    First found now because the 21-source change (`2d59dbfb`) came after Phase 2's clang run.
+  * build-noser's ECOSTRESS line was empty: without serialization the program prints "nothing to check" and no
+    counts. `check_all.sh` shows the last line then.

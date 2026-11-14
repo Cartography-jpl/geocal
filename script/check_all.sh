@@ -142,7 +142,10 @@ for arg in "$@"; do
   if (cd "$dir" && make -n ecostress-archive-check > /dev/null 2>&1); then
     log=$dir/check_all_ecostress_archive.log
     if run_make "$dir" "$manifest" "$log" ecostress-archive-check; then
-      add_summary "$name" ecostress-archive "$(grep ' ok, .* skipped$' "$log" | tail -1)"
+      # The counts, or the program's last line if it had none to give
+      # (a build without serialization).
+      counts=$(grep ' ok, .* skipped$' "$log" | tail -1)
+      add_summary "$name" ecostress-archive "${counts:-$(tail -1 "$log")}"
     else
       add_summary "$name" ecostress-archive "FAILED (see $log)"
       status=1

@@ -58,13 +58,13 @@ with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | `BOOST_FOREACH` (102 uses), `boost::noncopyable` (19), `scoped_ptr` (11), `M_PI` (15), `starts_with` | Phase 2 item 4 |
-| `-Wconversion`, `-Wfloat-conversion`, `bugprone-narrowing-conversions` (about 180 sites) | Phase 2 item 5 |
+| `-Wconversion`, `-Wfloat-conversion`, `bugprone-narrowing-conversions` (about 180 sites): adopt (maintainer, 2026-11-13) | Phase 2 item 5 |
 | Tooling and small leftovers: `check_all.sh` baselines for checks that are clean now, two `mutable` members that needn't be, `DOT_MULTI_TARGETS` in `config/doxygen.cfg` | Phase 2 item 6 |
 | `make_shared` (about 840 sites) | Phase 5 |
 | The ECOSTRESS archives embedded in HDF5 files, for the golden tests. The only item that needs something from outside the repository, so start collecting during Phase 2 | Before Phase 4 (§10 open item 1) |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
-| The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Maintainer (§10 open item 12) |
-| `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6 at the latest, when the module becomes `cxx_shelve` (§10 open item 13) |
+| The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
+| `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13) |
 | Later backport batches to `maintain_1.28`; the branch is not pushed | After each review pass (§5 "Review passes"); pending list in the log |
 | A release step: downstream repositories, conda package, merge to `master` | Not in the plan until 2026-11-13; proposed as Phase 9 (§10 open item 14) |
 
@@ -268,8 +268,10 @@ The plan was read in full against the tree, the log, framework's plan and the sk
   covers what Phases 3–5 change in `lib/`.
 * **A gap:** nothing in the plan released 2.0 or moved the downstream repositories, though §3.4, §9 and §10
   rely on a "downstream migration". Proposed as Phase 9 (for the maintainer, §10 open item 14).
-* **Recommendations, not decided:** adopt `-Wconversion` in Phase 2 item 5 (the skeleton's flag set has it, and
-  the `-Wsign-conversion` method applies); start collecting the ECOSTRESS archives during Phase 2.
+* **Recommendations:** adopt `-Wconversion` in Phase 2 item 5 (the skeleton's flag set has it, and the
+  `-Wsign-conversion` method applies; accepted the same day, as were leaving the MSP wrappers until Phase 6
+  and removing `SQLiteShelf` with Phase 6's rename, §10); start collecting the ECOSTRESS archives during
+  Phase 2 (not decided).
 * **Rehearsal in the skeleton** doesn't apply to most of Phases 2 and 3 (§5 "How each phase runs").
 * **§11 (new):** what framework and the skeleton should take from geocal's work since framework's sync of
   2026-11-12, with pointers from both of their plans.
@@ -1087,8 +1089,8 @@ step below has what it is for and its status; how it was done, the measurements 
    * `abachd`, the `pair_ortho*` procs and `pomm_generate_model` pass on rifle (2026-11-13);
      `airmspi_dem` has no test data on either machine;
    * when nothing uses it, remove `SQLiteShelf` and `shelve_dir` (a later decision; Phase 6 renames
-     the module to `cxx_shelve` "by then without the sqlite part", so decide before then, §10 open item
-     13). Check job files and saved runs outside the repository too (ECOSTRESS uses `.json` shelves,
+     the module to `cxx_shelve` "by then without the sqlite part"; decided 2026-11-13: they go with
+     that rename). Check job files and saved runs outside the repository too (ECOSTRESS uses `.json` shelves,
      which this doesn't affect);
    * with no `.db` shelves left, Phase 6's compatibility shim only has `.json` shelves of C++ objects
      to keep loading (§10).
@@ -1233,7 +1235,7 @@ the code.
    Either add the casts and adopt the flags once the swaps above have changed
    those lines, or decide to leave the flags out and say why in
    `ac_geocal_warnings.m4` and `.clang-tidy`, as for the other checks left off.
-   **Recommended (2026-11-13): adopt.** The skeleton's flag set already has
+   **Decided (maintainer, 2026-11-13): adopt.** The skeleton's flag set already has
    `-Wconversion` (`config/m4_local/skeleton_common.m4`), so leaving it out
    keeps the two apart; the maintainer chose to adopt `-Wsign-conversion`
    (1,317 warnings) on the same grounds; and the method exists (gcc's SARIF
@@ -1347,7 +1349,10 @@ note waiting):
 * the MSP bindings (`bindings/python/msp_swig`), which only rifle builds:
   they are converted with the rest, and the Phase 6 acceptance run has to
   include a rifle build with MSP;
-* the `SQLiteShelf` decision (Phase 0 step 10) before the module is renamed;
+* `SQLiteShelf` and `shelve_dir` are removed with the rename to `cxx_shelve`
+  (maintainer, 2026-11-13), keeping only the read side of the shim for old
+  `.json` shelves; the external `.db` file `sba_test.py` reads is converted
+  first;
 * the SWIG-only warnings go with the wrappers (`-Wsometimes-uninitialized`
   in the director code under clang).
 
@@ -2226,6 +2231,11 @@ serialization/Blitz plan (§0.6):
   (geocal done; framework and the skeleton each have a note).
 * **The ABI changes batch 1 made on `maintain_1.28`** are accepted (a virtual
   function, new members; code compiled against 1.28 is rebuilt).
+* **`-Wconversion` and `-Wfloat-conversion` are adopted** (Phase 2 item 5).
+* **The MSP wrappers are not kept up to date.** The committed
+  `bindings/python/msp_swig` files stay as they are until nanobind replaces
+  them (Phase 6); regenerate them on rifle only when a test needs it.
+* **`SQLiteShelf` and `shelve_dir` go with Phase 6's rename to `cxx_shelve`.**
 
 **Settled in the skeleton, carried over here (2026-11-07)** (these were
 decided by the maintainer for the skeleton, which rehearses geocal; say so if
@@ -2274,20 +2284,13 @@ any should differ for geocal):
 11. ~~**License of the python package.**~~ Decided 2026-11-09: `LICENSE`, BSD
    3-clause, is right; `setup.py` fixed the same day (license `BSD-3-Clause`,
    version `2.0` from `configure.ac`; `1.26.1` was the maintenance branch's).
-12. **The MSP wrappers** (added 2026-11-13). The rifle build regenerated
-   `bindings/python/msp_swig/msp_wrap.*` with SWIG 4.4 and they differ from
-   the committed ones (the `__all__ = []` whitespace and wrapper text). Not
-   committed. Recommended: commit the regenerated files from rifle once, so
-   the committed wrappers match the pinned SWIG until Phase 6 removes them.
-13. **When `SQLiteShelf` and `shelve_dir` go** (added 2026-11-13; Phase 0
-   step 10 left it as "a later decision"). Recommended: with Phase 6's rename
-   to `cxx_shelve`, keeping only the read side of the shim for old `.json`
-   shelves; the external `.db` file `sba_test.py` reads is converted first.
+12. ~~**The MSP wrappers.**~~ Decided 2026-11-13: left until Phase 6 (above).
+13. ~~**When `SQLiteShelf` and `shelve_dir` go.**~~ Decided 2026-11-13: with
+   Phase 6's rename (above).
 14. **Phase 9, release and downstream** (added 2026-11-13, §5): is the
    outline right, which downstream repository is converted first, and does
    one have to be converted before 2.0 is tagged?
-15. **`-Wconversion`** (Phase 2 item 5): adopt, as recommended there, or
-   leave out with the reason written down?
+15. ~~**`-Wconversion`.**~~ Decided 2026-11-13: adopt (above).
 
 ---
 

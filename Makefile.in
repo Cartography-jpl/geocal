@@ -3282,11 +3282,9 @@ include_HEADERS =
 # Test files
 EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@libgeocal@/check_test_suites.sh @libgeocal@/test_suites.am \
-	script/test_suites.py \
-	@srcimplementation@/ecostress_archive_shim.h \
-	script/extract_ecostress_archives.py @libgeocal@/dummy.pdf \
-	$(am__append_10) @swigrules@/doxy2swig.py \
-	@swigrules@/create_python_init.py \
+	script/test_suites.py script/extract_ecostress_archives.py \
+	@libgeocal@/dummy.pdf $(am__append_10) \
+	@swigrules@/doxy2swig.py @swigrules@/create_python_init.py \
 	@swigrules@/doxygen_single.cfg @swigrules@/README.md \
 	@swigrules@/swig_wrap.tmpl \
 	@swigrules@/lib/generic_object.cc.sample \
@@ -4559,7 +4557,23 @@ ecostress_archive_check_CPPFLAGS = $(geocal_test_all_CPPFLAGS)
 @HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_image_ground_connection.o \
 @HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_igc_collection.o \
 @HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_image_ground_connection_subset.o
-@HAVE_ECOSTRESS_SOURCE_TRUE@EXTRA_ecostress_archive_check_DEPENDENCIES = $(ECOSTRESS_ARCHIVE_OBJ)
+# The rest of the ECOSTRESS library. These are only compiled, as a check
+# that a geocal change doesn't break them (the test doesn't use them,
+# and linking them would need the HDF-EOS library).
+@HAVE_ECOSTRESS_SOURCE_TRUE@ECOSTRESS_COMPILE_OBJ = ecostress_archive/coordinate_convert.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_band_to_band.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_memory_raster_image_float.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_orbit_l0_fix.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_orbit_offset_correction.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_rad_apply.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_rad_average.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ecostress_resampler.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/geometric_model_image_handle_fill.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/ground_coordinate_array.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/hdfeos_filehandle.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/hdfeos_grid.o \
+@HAVE_ECOSTRESS_SOURCE_TRUE@	ecostress_archive/simulated_radiance.o
+@HAVE_ECOSTRESS_SOURCE_TRUE@EXTRA_ecostress_archive_check_DEPENDENCIES = $(ECOSTRESS_ARCHIVE_OBJ) $(ECOSTRESS_COMPILE_OBJ)
 
 #=================================================================
 # The C++ tests run each test case in test_runs/<suite>/<case>/
@@ -16459,15 +16473,13 @@ ecostress-archive-check: ecostress_archive_check
 @HAVE_ECOSTRESS_SOURCE_TRUE@	done
 @HAVE_ECOSTRESS_SOURCE_TRUE@	touch $@
 
-# -w: this is not geocal's code. ecostress_archive_shim.h is what ECOSTRESS
-# master needs to compile against geocal 2.0.
-@HAVE_ECOSTRESS_SOURCE_TRUE@ecostress_archive/%.o: $(ecostress_source)/lib/%.cc ecostress_archive/include.stamp @srcimplementation@/ecostress_archive_shim.h
+# -w: this is not geocal's code.
+@HAVE_ECOSTRESS_SOURCE_TRUE@ecostress_archive/%.o: $(ecostress_source)/lib/%.cc ecostress_archive/include.stamp
 @HAVE_ECOSTRESS_SOURCE_TRUE@	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(ecostress_archive_check_CPPFLAGS) $(CPPFLAGS) \
 @HAVE_ECOSTRESS_SOURCE_TRUE@	  -Iecostress_archive/include -I$(ecostress_source)/lib \
-@HAVE_ECOSTRESS_SOURCE_TRUE@	  -include $(srcdir)/@srcimplementation@/ecostress_archive_shim.h \
 @HAVE_ECOSTRESS_SOURCE_TRUE@	  $(AM_CXXFLAGS) $(CXXFLAGS) -w -MMD -MP -c -o $@ $<
 
-@HAVE_ECOSTRESS_SOURCE_TRUE@-include $(ECOSTRESS_ARCHIVE_OBJ:.o=.d)
+@HAVE_ECOSTRESS_SOURCE_TRUE@-include $(ECOSTRESS_ARCHIVE_OBJ:.o=.d) $(ECOSTRESS_COMPILE_OBJ:.o=.d)
 
 @HAVE_ECOSTRESS_SOURCE_TRUE@ecostress-archive-clean:
 @HAVE_ECOSTRESS_SOURCE_TRUE@	rm -rf ecostress_archive

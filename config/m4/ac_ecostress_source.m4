@@ -32,8 +32,17 @@ case "$with_ecostress_source" in
 esac
 if test "x$geocal_ecostress_dir" != x; then
   if test -f "$geocal_ecostress_dir/lib/ecostress_time_table.cc"; then
-    ecostress_source=`cd "$geocal_ecostress_dir" && pwd`
-    have_ecostress_source=yes
+    # It has to be the branch for geocal 2.0 (geocal_2.0): the master
+    # branch is for geocal 1.x and doesn't compile against this one.
+    # That branch qualifies the range checks, which were macros in 1.x.
+    if grep "GeoCal::range_check" "$geocal_ecostress_dir/lib/ecostress_time_table.h" > /dev/null 2>&1; then
+      ecostress_source=`cd "$geocal_ecostress_dir" && pwd`
+      have_ecostress_source=yes
+    elif test "x$with_ecostress_source" != xcheck; then
+      AC_MSG_ERROR([The ecostress-level1 source in $geocal_ecostress_dir is not its geocal_2.0 branch])
+    else
+      AC_MSG_WARN([The ecostress-level1 source in $geocal_ecostress_dir is not its geocal_2.0 branch, not using it])
+    fi
   elif test "x$with_ecostress_source" != xcheck; then
     AC_MSG_ERROR([No ecostress-level1 source in $geocal_ecostress_dir])
   fi

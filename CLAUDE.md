@@ -80,9 +80,11 @@ gdb ./geocal_test_all                                      # Debug (it's linked 
   `make update-test-suites` (about a minute; `make check` fails until you do).
 - `ecostress_archive_check` is a separate test program, also run by `make check` (and alone by
   `make ecostress-archive-check`). It reads real ECOSTRESS archives (`unit_test_data/golden/ecostress`, see the
-  README there) and compiles the ECOSTRESS classes from `../ecostress-level1` if configure finds it
-  (`--with-ecostress-source`). Without that source it is reported as SKIP, which is expected. If a geocal change
-  stops an ECOSTRESS source from compiling, add the fix ECOSTRESS needs to `ecostress_archive_shim.h`.
+  README there) and compiles the ECOSTRESS C++ library from `../ecostress-level1` if configure finds it
+  (`--with-ecostress-source`) **and it is on its `geocal_2.0` branch** (the `master` branch is for geocal 1.x).
+  Without that source it is reported as SKIP, which is expected. All 21 ECOSTRESS library sources are compiled,
+  so a geocal API change that breaks one fails the build: fix it in ECOSTRESS, on that branch, in the same
+  session (commit there, don't push; see "The ECOSTRESS C++ library" in the modernization plan).
 - `make geocal-check` builds and runs only the C++ tests, the same way; with `run_test=...` (or `valgrind`, `gdb`,
   `log_test`) set it runs the whole program through `lib/test_all.sh` instead.
 
@@ -238,7 +240,7 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 | cxx-python-skeleton scratch build | `/home/smyth/Local/cxx-python-skeleton-build/build-pixi` | `/data2/smythdata/cxx-python-skeleton-build/build` |
 | framework | `/home/smyth/Local/framework` | `/data2/smythdata/framework` |
 | maia-misc-tools | `/home/smyth/Local/maia-misc-tools` | not on frenchpeas |
-| ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | | `/data2/smythdata/ecostress-level1` (current `master` since 2026-11-13) |
+| ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | | `/data2/smythdata/ecostress-level1`, on branch `geocal_2.0` (made 2026-11-14 from `master` `27fabc7`; the branch only exists here until it is pushed) |
 
 ### frenchpeas (Mike's home machine)
 

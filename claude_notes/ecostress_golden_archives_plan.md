@@ -61,9 +61,11 @@ geocal 1.28 and ecostress-level1 `27fabc7`; `develop_2_0` at `10703ee0` wrote th
   pattern rule; the `geocal/` include directory ECOSTRESS expects is a directory of links to the source
   headers, so no install is involved) and links them into the program. No ECOSTRESS build, AFIDS, SWIG or
   python is needed.
-* `ecostress_archive_shim.h` is included ahead of each ECOSTRESS source. It holds what ECOSTRESS `master`
-  needs to compile against geocal 2.0, today only the `range_check` functions. **It is the list of source
-  changes ECOSTRESS needs**, so keep adding to it rather than working around a break somewhere else.
+* *Until 2026-11-14* a header, `ecostress_archive_shim.h`, was included ahead of each ECOSTRESS source so
+  that the unchanged `master` compiled. *Since:* ECOSTRESS has a branch `geocal_2.0` (modernization plan,
+  "The ECOSTRESS C++ library"), configure only accepts a source tree on that branch, the shim is gone, and
+  all 21 library sources are compiled (13 of them only compiled, as a check). The branch's `git log` is
+  the list of source changes ECOSTRESS needs.
 * Without the source the program checks the one pure geocal archive (the tie points), reports the others as
   skipped and exits with 77, which `make check` counts as SKIP. The collection 2 `igccol` is also skipped
   without the VICAR RTL or the EGM96 file in `$AFIDS_VDEV_DATA`. `script/check_all.sh` puts the counts
@@ -109,7 +111,9 @@ Part of the "Phase 2 on rifle" row of the modernization plan. Nothing here needs
 the point is a second machine (other compiler, BLAS and HDF5 builds) for the `igccol` hash and for compiling
 the ECOSTRESS sources.
 
-1. The test needs the ecostress-level1 source at `27fabc7` or later (`git -C <dir> log -1`). configure looks
+1. **Changed 2026-11-14:** the test needs the ecostress-level1 source on its `geocal_2.0` branch, which
+   exists only on frenchpeas until it is pushed. With `master` checked out configure says so and the test
+   is SKIP. (Before: the source at `27fabc7` or later, `git -C <dir> log -1`.) configure looks
    for it at `../ecostress-level1` next to the geocal source (`/ssdata/smyth/ecostress-level1` on rifle);
    if the checkout is somewhere else, either link it there or reconfigure with
    `--with-ecostress-source=<dir>`. Then fill in the rifle cell of the table in `CLAUDE.md`. Only
@@ -121,8 +125,8 @@ the ECOSTRESS sources.
 3. Expected: `8 ok, 0 failed, 0 skipped`, and `make -j 20 check` showing `ecostress_archive_check` as PASS,
    not SKIP. `script/check_all.sh` has the same line in its summary.
 4. If something else comes out:
-   * An ECOSTRESS source doesn't compile: record the error. The fix goes in `ecostress_archive_shim.h`
-     if it is something ECOSTRESS needs for geocal 2.0, not in the ECOSTRESS checkout.
+   * An ECOSTRESS source doesn't compile: record the error. The fix goes on ECOSTRESS's `geocal_2.0`
+     branch.
    * `skipped` for the `ecostress+data` entry: the message says which of the VICAR RTL or
      `$AFIDS_VDEV_DATA/EGM96_20_x100.HLF` is missing from the build.
    * `c2_38184_igccol_sba` fails with another hash: don't update the `MANIFEST`. The rewrite is kept in

@@ -160,8 +160,8 @@ std::string to_token(const std::string& Xml, const Location& Loc)
 std::string fnv(const std::string& S)
 {
   std::uint64_t h = 14695981039346656037ULL;
-  for(unsigned char c : S) {
-    h ^= c;
+  for(char c : S) {
+    h ^= static_cast<unsigned char>(c);
     h *= 1099511628211ULL;
   }
   std::ostringstream os;

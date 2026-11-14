@@ -91,7 +91,7 @@ replaced, the hash of this entry changes.
 | `needs` in `MANIFEST` | Checked when |
 |---|---|
 | `geocal` | always |
-| `ecostress` | configure found the ecostress-level1 source (`--with-ecostress-source`, by default `../ecostress-level1` next to the geocal source) |
+| `ecostress` | configure found the ecostress-level1 source (`--with-ecostress-source`, by default `../ecostress-level1` next to the geocal source), on its `geocal_2.0` branch |
 | `ecostress+data` | also the VICAR RTL and `EGM96_20_x100.HLF` in `$AFIDS_VDEV_DATA` |
 
 When something can't be checked the program says so and exits with 77, which `make check` shows as SKIP.

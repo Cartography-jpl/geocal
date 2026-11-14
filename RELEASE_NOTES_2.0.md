@@ -340,8 +340,10 @@ replaced it long ago.
   (`unit_test_data/golden/ecostress`), to check that data written by
   released versions still loads. The ECOSTRESS classes are compiled from an
   ecostress-level1 source tree, by default `../ecostress-level1` next to the
-  GeoCal source. Without it GeoCal builds as before and the test is reported
-  as skipped. `script/extract_ecostress_archives.py` takes the archives out
+  GeoCal source, which has to be on its `geocal_2.0` branch (the whole
+  ECOSTRESS C++ library is compiled, as a check that it still builds
+  against GeoCal). Without it GeoCal builds as before and the test is
+  reported as skipped. `script/extract_ecostress_archives.py` takes the archives out
   of a QA file.
 - `make install` removes `.py` files in the installed `geocal_swig`
   directory that the build no longer installs (with their `.pyc` files).

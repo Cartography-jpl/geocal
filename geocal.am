@@ -179,7 +179,6 @@ ecostress_archive_check_LDFLAGS = $(geocal_test_all_LDFLAGS)
 ecostress_archive_check_CXXFLAGS = $(geocal_test_all_CXXFLAGS)
 ecostress_archive_check_CPPFLAGS = $(geocal_test_all_CPPFLAGS)
 TESTS+= ecostress_archive_check
-EXTRA_DIST+= @srcimplementation@/ecostress_archive_shim.h
 EXTRA_DIST+= script/extract_ecostress_archives.py
 
 # Just this test (make check runs it too). Exit status 77 is "some archives
@@ -201,7 +200,23 @@ ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_orbit.o
 ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_image_ground_connection.o
 ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_igc_collection.o
 ECOSTRESS_ARCHIVE_OBJ+= ecostress_archive/ecostress_image_ground_connection_subset.o
-EXTRA_ecostress_archive_check_DEPENDENCIES = $(ECOSTRESS_ARCHIVE_OBJ)
+# The rest of the ECOSTRESS library. These are only compiled, as a check
+# that a geocal change doesn't break them (the test doesn't use them,
+# and linking them would need the HDF-EOS library).
+ECOSTRESS_COMPILE_OBJ = ecostress_archive/coordinate_convert.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_band_to_band.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_memory_raster_image_float.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_orbit_l0_fix.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_orbit_offset_correction.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_rad_apply.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_rad_average.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ecostress_resampler.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/geometric_model_image_handle_fill.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/ground_coordinate_array.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/hdfeos_filehandle.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/hdfeos_grid.o
+ECOSTRESS_COMPILE_OBJ+= ecostress_archive/simulated_radiance.o
+EXTRA_ecostress_archive_check_DEPENDENCIES = $(ECOSTRESS_ARCHIVE_OBJ) $(ECOSTRESS_COMPILE_OBJ)
 
 # ECOSTRESS includes the installed headers, "geocal/time_table.h". Give it
 # that layout with links to the headers in the source tree, so this
@@ -218,15 +233,13 @@ ecostress_archive/include.stamp: Makefile
 	done
 	touch $@
 
-# -w: this is not geocal's code. ecostress_archive_shim.h is what ECOSTRESS
-# master needs to compile against geocal 2.0.
-ecostress_archive/%.o: $(ecostress_source)/lib/%.cc ecostress_archive/include.stamp @srcimplementation@/ecostress_archive_shim.h
+# -w: this is not geocal's code.
+ecostress_archive/%.o: $(ecostress_source)/lib/%.cc ecostress_archive/include.stamp
 	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(ecostress_archive_check_CPPFLAGS) $(CPPFLAGS) \
 	  -Iecostress_archive/include -I$(ecostress_source)/lib \
-	  -include $(srcdir)/@srcimplementation@/ecostress_archive_shim.h \
 	  $(AM_CXXFLAGS) $(CXXFLAGS) -w -MMD -MP -c -o $@ $<
 
--include $(ECOSTRESS_ARCHIVE_OBJ:.o=.d)
+-include $(ECOSTRESS_ARCHIVE_OBJ:.o=.d) $(ECOSTRESS_COMPILE_OBJ:.o=.d)
 
 ecostress-archive-clean:
 	rm -rf ecostress_archive

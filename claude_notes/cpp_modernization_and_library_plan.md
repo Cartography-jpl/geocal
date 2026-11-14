@@ -62,7 +62,7 @@ defects, a fix plan with five decisions for the maintainer). Then its fixes and 
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | `make_shared` (about 840 sites) | Phase 5 |
-| Phase 2 on rifle: an MSP build (`msp.cc`'s day of year now uses `std::chrono`), the Boost ≥ 1.88 path of `boost_pcall.h` (frenchpeas only has Boost < 1.88), and `ecostress_archive_check` (the steps are in `ecostress_golden_archives_plan.md` §0.6; it needs an ecostress-level1 checkout at `27fabc7` or later next to the geocal source) | next rifle session |
+| Phase 2 on rifle: an MSP build (`msp.cc`'s day of year now uses `std::chrono`), the Boost ≥ 1.88 path of `boost_pcall.h` (frenchpeas only has Boost < 1.88), and `ecostress_archive_check` (the steps are in `ecostress_golden_archives_plan.md` §0.6). From the review pass 1 commits on, the test needs ECOSTRESS's `geocal_2.0` branch, which is only on frenchpeas: push it, or expect SKIP on rifle | next rifle session |
 | The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: one include in Phase 3, one line in Phase 4 (both can be fixed in ECOSTRESS `master` in a way geocal 1.28 also builds, or in the test's shim), then every pointer in Phase 5, which needs a converted copy of the eight sources (§5 Phases 3–5; `ecostress_golden_archives_plan.md` §0.5) | Phases 3 and 4 "Before starting"; Phase 5: the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
 | The 4 bug fixes of Phase 2 in the log's pending backport list | Backport batch 2, after review pass 1 |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
@@ -1337,8 +1337,8 @@ framework and the skeleton should take.
 * **ECOSTRESS:** `ecostress_image_ground_connection.h` includes `geocal_gsl_root.h` and calls `root` and
   `root_with_derivative`. Keep those functions (§3.4). If the header is renamed, `ecostress_archive_check`
   stops compiling: give the test's include directory (`ecostress_archive/include/geocal/` in the build) a
-  forwarding `geocal_gsl_root.h`, which needs nothing from ECOSTRESS, and add the include to the list of
-  source changes in `ecostress_archive_shim.h`'s comment.
+  forwarding `geocal_gsl_root.h`, or change the include on ECOSTRESS's `geocal_2.0` branch (step E2 of
+  "The ECOSTRESS C++ library"), which is the simpler of the two now that the branch exists.
 
 Then Gauss–Legendre → LU → least squares → 1-D roots → N-D roots, one commit
 each, with old and new results compared side by side. Then remove GSL from
@@ -1361,9 +1361,8 @@ callers as part of the 2.0 migration.
   exist yet, and change the line there
   (`decltype(CartesianFixedLookVector::look_vector)` compiles against both
   geocal versions).
-* Anything else that stops an ECOSTRESS source from compiling and that a
-  header can fix goes in `ecostress_archive_shim.h`, which is the record of
-  the source changes ECOSTRESS has to make.
+* Anything else that stops an ECOSTRESS source from compiling is fixed on
+  that branch (step E3 of "The ECOSTRESS C++ library").
 
 `boost::optional` → `std::optional`, then `boost::array` → `std::array`,
 each checked against the golden archives.`boost::optional` → `std::optional`, then `boost::array` → `std::array`,
@@ -1712,6 +1711,40 @@ comments from Phase 1 item 10, per thread archive base directory instead of
 sanitizer build that can do TSan). Until then, avoid adding new non-const statics or unlocked
 `mutable` caches, so the list doesn't grow.
 
+### The ECOSTRESS C++ library (added 2026-11-14)
+**In scope (maintainer, 2026-11-14):** `lib/` of `ecostress-level1` (6,191
+lines, 21 sources, 23 classes; `ecostress_modernization_assessment.md`),
+on its branch `geocal_2.0`, which only exists on frenchpeas so far and is
+not pushed. **The aim is narrow:** the library compiles against
+`develop_2_0` at every point, and the real archives read and write the
+same bytes. ECOSTRESS as a whole doesn't have to work (its bindings,
+python and PGEs are for a later ECOSTRESS plan), and `master` there is not
+touched.
+
+Rules:
+* **Only what geocal's phases need.** No reformat, no clang-tidy sweep, no
+  serialization macro layer: `master` keeps getting fixes, and every line
+  the branch changes for style is a merge conflict later. Those belong to
+  the ECOSTRESS plan.
+* **geocal's build is the check:** `ecostress_archive_check` compiles the
+  sources from the branch's checkout. Since E1 it compiles all 21 library
+  sources, not only the 8 the archives need, so an API change that breaks
+  any of them shows in geocal's `make check`.
+* A change goes into ECOSTRESS in the same session as the geocal change
+  that needs it, with the geocal commit named in the ECOSTRESS commit.
+* ECOSTRESS's own C++ unit tests are not built here (they need its
+  build, which needs its SWIG side); the ECOSTRESS plan runs them.
+
+Steps:
+
+| Step | When | What |
+|---|---|---|
+| E1 | Before Phase 3 | The branch; every source compiles against geocal 2.0 without the shim (the range checks qualified, whatever else the compile reports); geocal's test compiles all 21 |
+| E2 | Phase 3 | The `geocal_gsl_root.h` include, if the header is renamed |
+| E3 | Phase 4 | The 2 `boost::array` uses |
+| E4 | Phase 5 | `boost_to_std_ptr.py` over `lib/` (241 `shared_ptr`, 66 `make_shared`, 44 `dynamic_pointer_cast`) |
+| E5 | Phase 6 | Nothing in `lib/` is expected; the `.i` files are the ECOSTRESS plan's |
+
 ### After this plan: the downstream repositories and the release (out of scope)
 **Out of scope (maintainer, 2026-11-13).** Moving the downstream
 repositories (`use-geocal-skeleton`, ECOSTRESS, OCO-3 and the others) to
@@ -1740,8 +1773,9 @@ plan):
   the shim. (The C++ side of the HDF5 archives is checked in geocal since
   2026-11-14, `ecostress_archive_check`.)
 * **ECOSTRESS has a first list of its source changes**:
-  `ecostress_archive_shim.h` and its comment (the range checks, the root
-  finder header, the `boost::array` line, then the pointers). Found on the
+  the `git log` of its `geocal_2.0` branch (the range checks, a function
+  that returned an `Observable` by value, then the root finder header, the
+  `boost::array` lines and the pointers as the phases reach them). Found on the
   way: its `L1bGeoQaFile.tpcol()` fails on collection 3 files, whose tie
   point datasets are empty.
 * **`None` passed to C++ from downstream python** is part of Phase 6's
@@ -2497,6 +2531,9 @@ same commit.
 | **The coverage build kept objects and `.gcno` files of deleted sources**, and gcovr's merge then failed. `script/coverage.sh` deletes them after building | 2026-11-13, end of phase checks | Take `coverage.sh` from geocal at `10703ee0` or later |
 | **A check that was failing before the phase started** (`check_engine_names.py`, from triage work) was only seen at the end of phase run: `check_all.sh` wasn't run at the baseline | same | Run the whole `check_all.sh` at each phase's baseline, not only the tests |
 | **Real downstream archives as a test** (`ecostress_archive_check`, `ecostress_golden_archives_plan.md`): archives taken out of production files, the downstream classes compiled from the downstream source tree if configure finds it (SKIP otherwise), stand-in files for the production paths an archive names, and the expected bytes taken from the old release, not from the current build. The old release and the 2.0 branch wrote identical bytes | 2026-11-14 | F0 step 6: do the same with archives refractor-muses has written, if any are kept; the downstream sources are also an early compile check of every API change |
+| **Review pass 1** (`code_review_pass1_2026-11-14.md`): the analyzer and a wide clang-tidy run found no bug; what did were probes at the boundaries, each in its own process: a `de_DE` locale built with `localedef` into a scratch directory and `LOCPATH` (numbers written with `snprintf` and read with `strtod` were silently wrong), negative sizes (a blitz array with a negative extent is a segmentation fault), copies of half-built objects (null pointer members), archive reads of missing and damaged files | 2026-11-14, review pass 1 | Review pass 1 there: the same probes. `grep -rn "strtod\|atof\|sscanf\|snprintf\|std::stod\|std::to_string" lib` finds the locale dependent conversions; framework writes numbers into HDF5 attributes and Lua configuration the same way if it uses these |
+| **Applying clang-tidy fixes one check at a time from one export garbled two files:** the offsets of the later checks were for the file before the first check's fixes and the reformat. Apply all exported fixes in one `clang-apply-replacements` run, or export again after each | same | F1 step 5 |
+| **`readability-make-member-function-const` is wrong for this kind of code:** it asks for `const` on a setter that changes state through a pointer member, and on a function that writes a file | same | Leave it off; apply its right findings by hand |
 | **The `.pc` file had no `-pthread`**, and a downstream compile with strict `-std=c++23` stopped in Blitz's thread safety check (the library's own build gets the flag from `AX_PTHREAD`) | 2026-11-14 | Check what framework's `.pc` or CMake config exports once it builds as strict C++23 |
 
 ### 11.2 For the skeleton
@@ -2519,6 +2556,8 @@ yet there:
 | `GEOCAL_SPLIT_INSTANTIATE(...)`: the explicit instantiations of a class template's `save`/`load` without naming the engine (variadic, as a template's name has commas) | `skeleton_serialize_support.h` has `SKELETON_SPLIT_IMPLEMENT` only | Add it when a sample has a serialized class template; geocal's `HdfOrbit` needed it |
 | `.clang-tidy`: `modernize-use-starts-ends-with`, and `modernize-use-std-numbers` with `DiffThreshold: 1e-10` (the default flags test data near 1/pi) | Neither is in its `.clang-tidy` | Add both, so the two files can be the same again after geocal's Phase 6 |
 | `script/coverage.sh` deletes objects whose source is gone | Not there yet (P4) | Copy from geocal at `10703ee0` or later |
+| `serialize_function.cc`: read errors name the file (the `if(!is)` check after `IstreamCompress` can't fire: the stream's state is the filter chain's, not the file's), and `serialize_write` goes through a temporary file and a rename (geocal review pass 1, 2026-11-14) | Its `InputFile` already checks that the file opened (checked 2026-11-14). Not there: a damaged, empty or wrong kind of archive still gives Boost's "input stream error" or `std::bad_alloc` without the file name, and `OutputFile` writes the destination directly | Take the `catch` clauses of geocal's `read_file` and `OstreamCompress::create_temporary` (`swig_rules/lib/serialize_function.cc`), with the tests in `generic_object_map_test.cc`; they come back to geocal with the Phase 6 copy |
+| `.clang-tidy`: `modernize-use-emplace`, `modernize-min-max-use-initializer-list`, `modernize-use-scoped-lock`, `readability-container-size-empty`, `readability-redundant-*` | Not in its `.clang-tidy` | Add them, with the two from Phase 2 |
 | An empty `blitz::Array` and `resize`: an offset added to a null pointer (UBSan) | Its `asan` configuration would report it; no known site | Only if a sample resizes an array to an empty range |
 
 Still true and not new: until geocal's Phase 6, geocal copies only from the

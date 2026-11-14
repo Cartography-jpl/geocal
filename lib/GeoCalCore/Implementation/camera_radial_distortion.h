@@ -46,7 +46,7 @@ public:
     : QuaternionCamera(Frame_to_sc_q, Number_line, Number_sample, Line_pitch,
                        Sample_pitch, Focal_length, Principal_point,
                        Frame_convention, Line_direction, Sample_direction),
-      k_distort_(K_distort.copy()), max_r2_filled_in(false)
+      k_distort_(K_distort.copy())
   {
     if(k_distort_.rows() > 4)
       throw Exception("Right now, only support k_distort.rows <= 4");
@@ -65,7 +65,7 @@ public:
                        Sample_pitch, Focal_length, Principal_point,
                        Frame_convention, Line_direction, Sample_direction,
                        Parameter_mask),
-      k_distort_(K_distort.copy()), max_r2_filled_in(false)
+      k_distort_(K_distort.copy())
   {
     if(k_distort_.rows() > 4)
       throw Exception("Right now, only support k_distort.rows <= 4");
@@ -89,7 +89,7 @@ public:
   const blitz::Array<double, 1>& k_distort() const { return k_distort_; }
 
 protected:
-  CameraRadialDistortion() : max_r2_filled_in(false) {}
+  CameraRadialDistortion() = default;
 private:
   blitz::Array<double, 1> k_distort_;
   double dr_over_r_calc(double r2) const
@@ -102,7 +102,6 @@ private:
     throw Exception("Unsupported k_distort_ size");
   }
   double dr_over_r_calc_from_x_y(double x, double y) const;
-  mutable bool max_r2_filled_in;
   mutable double max_rp2{};
   mutable double max_r2{};
   mutable double max_dr_over_r{};

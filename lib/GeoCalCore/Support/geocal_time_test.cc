@@ -83,6 +83,21 @@ BOOST_AUTO_TEST_CASE(unix_time_interface)
     r += 2.0 * 365 * 24 * 60 * 60; // This goes through a leapsecond
     BOOST_CHECK_EQUAL(r.to_string(),
                       std::string("1998-07-03T04:13:56.987654Z"));
+    // A fraction that rounds up to the next second carries into the
+    // seconds (this printed 04:13:30.000000, one second early), and
+    // through the minute and the day.
+    Time r2 = Time::parse_time("1996-07-03T04:13:30Z");
+    BOOST_CHECK_EQUAL((r2 + 0.9999996).to_string(),
+                      "1996-07-03T04:13:31.000000Z");
+    BOOST_CHECK_EQUAL((r2 + 0.9999994).to_string(),
+                      "1996-07-03T04:13:30.999999Z");
+    BOOST_CHECK_EQUAL(
+        (Time::parse_time("1996-07-03T23:59:59Z") + 0.9999996).to_string(),
+        "1996-07-04T00:00:00.000000Z");
+    // A time of day that doesn't exist is an error.
+    BOOST_CHECK_THROW(Time::parse_time("1996-07-03T25:13:30Z"), Exception);
+    BOOST_CHECK_THROW(Time::parse_time("1996-07-03T04:61:30Z"), Exception);
+    BOOST_CHECK_THROW(Time::parse_time("1996-07-03T04:13:61Z"), Exception);
   } catch(...) {
     Time::toolkit_time_interface = original_toolkit;
     throw;

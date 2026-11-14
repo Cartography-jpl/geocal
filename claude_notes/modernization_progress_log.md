@@ -1241,6 +1241,13 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
   failed. Port the vector overloads and `rsm_nitf.cc`. Not §3.6 (`create_subset_file` on GDAL's library
   functions): 1.28 keeps running the programs; if anything, quote the names there.
 
+* Review pass 1, §3.9: the Unix toolkit's `to_string` printed a time one second early when the fraction
+  rounded up to 1.000000, and `parse_time` accepted "T25:61:61". Port: round to microseconds first (no
+  `std::format` in 1.28: `snprintf` with `%06lld`).
+* Review pass 1, §3.7: `check_end_of_stream` (`tre_support.h`) printed its whole buffer. Port as is.
+* Review pass 1, §3.11: `OgrWrapper::init` deleted its transformations and threw without clearing them. Port
+  `clear_transform`.
+
 **Done: batch 1, 2026-11-13** (frenchpeas; 105 commits on `maintain_1.28` after `e6577fe0`, nothing pushed;
 `git log e6577fe0..maintain_1.28` lists them, each naming its `develop_2_0` commits).
 * How it was checked: a separate 1.28 env and build (`/data2/smythdata/geocal-build-1.28/build-pixi`, env run

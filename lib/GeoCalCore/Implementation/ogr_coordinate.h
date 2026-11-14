@@ -135,6 +135,7 @@ protected:
   OgrWrapper() = default;
 private:
   void init(const boost::shared_ptr<OGRSpatialReference>& Ogr);
+  void clear_transform();
   void init(const std::string& Wkt, bool use_traditional_gis_order);
   static void handle_gis_order(OGRSpatialReference& Ogr,
                                bool Use_traditional_gis_order);

@@ -1,4 +1,5 @@
 #include "ogr_coordinate.h"
+#include <utility>
 #include "planet_coordinate.h"
 #include "geocal_serialize_support.h"
 #include "ecr.h"
@@ -265,27 +266,20 @@ void OgrWrapper::init(const boost::shared_ptr<OGRSpatialReference>& Ogr)
   // Create and stash the converts to and from the
   // geodetic/planetocentric and cartesian fixed coordinates. We use
   // this to convert between other coordinate systems.
-  ogr_transform_ = nullptr;
-  ogr_inverse_transform_ = nullptr;
-  ogr_cf_transform_ = nullptr;
-  ogr_cf_inverse_transform_ = nullptr;
+  // Any we already have (init is also called when an object is loaded
+  // from an archive).
+  clear_transform();
 
   if(og) {
     ogr_transform_ = OGRCreateCoordinateTransformation(ogr_.get(), og);
     if(!ogr_transform_) {
-      delete ogr_transform_;
-      delete ogr_inverse_transform_;
-      delete ogr_cf_transform_;
-      delete ogr_cf_inverse_transform_;
+      clear_transform();
       throw Exception(
           "Couldn't create transformation to geodetic coordinate system");
     }
     ogr_inverse_transform_ = OGRCreateCoordinateTransformation(og, ogr_.get());
     if(!ogr_inverse_transform_) {
-      delete ogr_transform_;
-      delete ogr_inverse_transform_;
-      delete ogr_cf_transform_;
-      delete ogr_cf_inverse_transform_;
+      clear_transform();
       throw Exception(
           "Couldn't create transformation from geodetic coordinate system");
     }
@@ -293,20 +287,14 @@ void OgrWrapper::init(const boost::shared_ptr<OGRSpatialReference>& Ogr)
   if(og_cf) {
     ogr_cf_transform_ = OGRCreateCoordinateTransformation(ogr_.get(), og_cf);
     if(!ogr_cf_transform_) {
-      delete ogr_transform_;
-      delete ogr_inverse_transform_;
-      delete ogr_cf_transform_;
-      delete ogr_cf_inverse_transform_;
+      clear_transform();
       throw Exception("Couldn't create transformation to cartesian fixed "
                       "coordinate system");
     }
     ogr_cf_inverse_transform_ =
         OGRCreateCoordinateTransformation(og_cf, ogr_.get());
     if(!ogr_cf_inverse_transform_) {
-      delete ogr_transform_;
-      delete ogr_inverse_transform_;
-      delete ogr_cf_transform_;
-      delete ogr_cf_inverse_transform_;
+      clear_transform();
       throw Exception("Couldn't create transformation to cartesian fixed "
                       "coordinate system");
     }
@@ -477,11 +465,22 @@ bool OgrWrapper::use_traditional_gis_order() const
 
 OgrWrapper::~OgrWrapper()
 {
-  // Note, it is fine of pointers are null, C++ allows deleting null pointers.
-  delete ogr_transform_;
-  delete ogr_inverse_transform_;
-  delete ogr_cf_transform_;
-  delete ogr_cf_inverse_transform_;
+  clear_transform();
+}
+
+//-----------------------------------------------------------------------
+/// Delete the coordinate transformations, leaving the pointers null
+/// (so a failure part way through init, which calls this and throws,
+/// doesn't leave pointers for the destructor to delete a second time).
+//-----------------------------------------------------------------------
+
+void OgrWrapper::clear_transform()
+{
+  // Deleting a null pointer is fine.
+  delete std::exchange(ogr_transform_, nullptr);
+  delete std::exchange(ogr_inverse_transform_, nullptr);
+  delete std::exchange(ogr_cf_transform_, nullptr);
+  delete std::exchange(ogr_cf_inverse_transform_, nullptr);
 }
 
 //-----------------------------------------------------------------------

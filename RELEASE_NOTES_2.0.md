@@ -958,3 +958,13 @@ replaced it long ago.
   `gdal_translate` programs through the shell, which needed them on the
   `PATH` and failed for a directory name with a space. The output file is
   the same, byte for byte. Bad `Translate_arg` options are an `Exception`.
+- The Unix time toolkit (used when GeoCal is built without SPICE and the
+  SDP toolkit) printed a time one second early when the fraction of the
+  second rounded up to 1.000000 ("04:13:30.9999996" printed as
+  "04:13:30.000000"; now "04:13:31.000000"), and accepted a time of day
+  that doesn't exist ("T25:61:61"), which is now an `Exception`.
+- The error for extra characters after a TRE shows only those
+  characters. It could also show the rest of an uninitialized buffer.
+- `OgrWrapper` no longer deletes its coordinate transformations twice
+  when one of them can't be created while an object is loaded from an
+  archive.

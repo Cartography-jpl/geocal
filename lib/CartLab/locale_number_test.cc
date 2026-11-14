@@ -30,8 +30,8 @@ public:
     std::filesystem::create_directories("test_out/locale");
     std::string dir =
         std::filesystem::absolute("test_out/locale").lexically_normal();
-    std::string cmd = "localedef -i de_DE -f UTF-8 " + dir +
-                      "/de_DE.UTF-8 > /dev/null 2>&1";
+    std::string cmd =
+        "localedef -i de_DE -f UTF-8 " + dir + "/de_DE.UTF-8 > /dev/null 2>&1";
     // localedef returns 1 for warnings, with the locale written.
     // NOLINTNEXTLINE(bugprone-command-processor)
     [[maybe_unused]] int status = std::system(cmd.c_str());

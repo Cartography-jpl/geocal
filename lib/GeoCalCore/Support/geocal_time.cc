@@ -74,10 +74,15 @@ bool ccsds_to_unix(const std::string& Time_string, double& Unix_time)
                        std::regex("(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):("
                                   "\\d{2}):(\\d{2}(\\.\\d+)?)Z")))
     return false;
+  int hour = string_to<int>(m[4].str());
+  int minute = string_to<int>(m[5].str());
+  double second = string_to<double>(m[6].str());
+  // A second of 60 is a leap second.
+  if(hour > 23 || minute > 59 || second >= 61)
+    throw Exception("Invalid time of day in \"" + Time_string + "\"");
   Unix_time =
       utc_to_unix(string_to<int>(m[1].str()), string_to<int>(m[2].str()),
-                  string_to<int>(m[3].str()), string_to<int>(m[4].str()),
-                  string_to<int>(m[5].str()), string_to<double>(m[6].str()));
+                  string_to<int>(m[3].str()), hour, minute, second);
   return true;
 }
 
@@ -157,20 +162,17 @@ public:
                       "earlier dates, install one of the other time toolkits");
     Time tadjust = T;
     tadjust -= number_leapsecond(unleapsecond_table, tadjust.pgs());
-    // Whole seconds, then the fractional seconds added on.
-    double frac_sec =
-        tadjust.unix_time_double() - floor(tadjust.unix_time_double());
-    std::string res = unix_to_utc_string(
-        static_cast<long long>(floor(tadjust.unix_time_double())));
-    std::ostringstream ss;
-    ss << std::fixed << std::setprecision(6) << frac_sec;
-    std::smatch m;
-    std::string ssstr = ss.str();
-    if(std::regex_search(ssstr, m, std::regex("(\\.\\d+)")))
-      res += m[1].str();
-    else
-      res += ".000000";
-    return res + "Z";
+    // Round to microseconds first, then split into whole seconds and
+    // the fraction. (Formatting the fraction on its own printed a time
+    // one second early when the fraction rounded up to 1.000000.)
+    long long usec = std::llround(tadjust.unix_time_double() * 1e6);
+    long long sec = usec / 1000000;
+    usec -= sec * 1000000;
+    if(usec < 0) {
+      usec += 1000000;
+      --sec;
+    }
+    return std::format("{}.{:06d}Z", unix_to_utc_string(sec), usec);
   }
 private:
   // Number of leapseconds in effect at time T: the value of the last entry

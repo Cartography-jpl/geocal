@@ -77,12 +77,15 @@ double CameraRadialDistortion::dr_over_r_calc_from_x_y(double x, double y) const
 /// truncate this as the maximum distortion we apply, so values well
 /// outside of the camera don't have extremely large distortions
 /// (the polynomial extracts really pretty badly).
+///
+/// This is calculated on every call. (There used to be a flag to do it
+/// once, which nothing ever set. Keeping the result would need it
+/// thrown away whenever a camera parameter changes; the calculation is
+/// four focal plane conversions.)
 //-----------------------------------------------------------------------
 
 void CameraRadialDistortion::fill_in_max() const
 {
-  if(max_r2_filled_in)
-    return;
   double xfp_max = 0, yfp_max = 0;
   max_rp2 = 0;
   for(int ln_i = 0; ln_i < 2; ++ln_i)

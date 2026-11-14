@@ -71,4 +71,17 @@ BOOST_AUTO_TEST_CASE(read_size_nan_test)
   BOOST_CHECK_THROW(read_size_nan(is2, 5), Exception);
 }
 
+BOOST_AUTO_TEST_CASE(check_end_of_stream_test)
+{
+  std::istringstream at_end("");
+  BOOST_CHECK_NO_THROW(check_end_of_stream(at_end));
+  // The message has what is left in the stream, and only that (it used
+  // to print the rest of a 100 character buffer too).
+  std::istringstream more("XYZ");
+  BOOST_CHECK_EXCEPTION(
+      check_end_of_stream(more), Exception, [](const Exception& e) {
+        return std::string(e.what()).contains("Stuff: 'XYZ'\n");
+      });
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -1,6 +1,14 @@
 #pragma once
 #include <string>
 #include <boost/shared_ptr.hpp>
+#include <boost/version.hpp>
+// Before 1.88, process v2 is header only, and by default uses
+// boost::filesystem, which needs the compiled boost_filesystem library.
+// Have it use std::filesystem instead. From 1.88 on it is a compiled
+// library, and the way it was built decides, so leave it alone.
+#if BOOST_VERSION < 108800 && !defined(BOOST_PROCESS_USE_STD_FS)
+#define BOOST_PROCESS_USE_STD_FS
+#endif
 // Newer boost (1.88 and later) makes process v2 the default and has no
 // separate v2 header, older boost has a separate header. The namespace
 // boost::process::v2 can be used in both.

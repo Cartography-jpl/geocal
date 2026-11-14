@@ -22,7 +22,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 2 (§5), item 3.
+**Next:** Phase 2 (§5), item 4.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -48,7 +48,7 @@ Checked against the tree at `2231b267`.
 with MSP and the JPL data, the first manual sanitizer and clang 22 builds (both 213/213), and backport batch 1
 (105 commits on `maintain_1.28`, built and tested with gcc 15.2 and gcc 11.2, not pushed).
 
-**Next: Phase 2** (§5): baseline and items 1–2 done (2026-11-13); item 3 next.
+**Next: Phase 2** (§5): baseline and items 1–3 done (2026-11-13); item 4 next.
 
 **Open from the finished phases, each with its owner:**
 
@@ -1211,7 +1211,7 @@ Phase 2; step 4 has no deadline, and this is its natural place.
 library this phase replaces (`location_to_file`, the `geocal_time` parsing and formatting, the file name
 handling that uses `boost::filesystem`); check that each swap's failure paths are among them before changing
 the code.
-**Status (2026-11-13):** in progress. Baseline recorded; items 1 and 2 done (log).
+**Status (2026-11-13):** in progress. Baseline recorded; items 1–3 done (log).
 1. **libsdbx → Boost.Geometry R-tree** (§3.6). *Done 2026-11-13* (the R-tree is in
    `location_to_file.cc`, not the header: Blitz's `CT` macro breaks Boost.Geometry's headers). This also removes the only warnings left in the gcc and
    clang builds that come from code in the repository (`-Wdeprecated-enum-enum-conversion`, 18 in one
@@ -1229,6 +1229,8 @@ the code.
    through the saved directory handle also works if the old directory was
    renamed meanwhile.
 3. Remove the corresponding compiled Boost libraries from the build.
+   *Done 2026-11-13:* `libgeocal` needs only `iostreams` and `serialization`
+   (Boost.Process uses `std::filesystem` with Boost < 1.88).
 4. **The small cleanups of §3.2 and §8.3 that no phase had** (added
    2026-11-12): `BOOST_FOREACH` → range-for (102 uses in 38 files, by script),
    `boost::noncopyable` → `= delete` (19), `scoped_ptr` → `std::unique_ptr`

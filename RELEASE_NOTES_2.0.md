@@ -875,3 +875,8 @@ replaced it long ago.
   dimensions of its look vector cache, so it rebuilt the cache on almost
   every call (and could reuse a cache built for another subpixel count if
   the camera's sample count equaled the subpixel line count).
+- `libgeocal` now links only the compiled Boost libraries `iostreams` and
+  `serialization` (plus `process` with Boost 1.88 and later), and
+  `geocal.pc` no longer lists `boost_regex` and `boost_date_time`. Code
+  built against geocal that uses those Boost libraries itself needs to
+  link them itself.

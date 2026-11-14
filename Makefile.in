@@ -3835,6 +3835,13 @@ SWIG_PYI = @srcinterface@/image_coordinate.pyi
 # Include geotiff in builds
 
 # Include boost in builds
+# geocal itself uses only these compiled boost libraries (regex,
+# date_time and filesystem were replaced by std in Phase 2 of
+# claude_notes/cpp_modernization_and_library_plan.md). BOOST_FILESYSTEM_LIB
+# stays: configure adds boost_process to it for boost 1.88 and later,
+# where Boost.Process (boost_pcall.h) is a compiled library that may use
+# boost::filesystem. With boost 1.84 to 1.87 nothing uses it, and the
+# linker's --as-needed leaves it out.
 # std::stacktrace for Exception (libstdc++exp for gcc, configure's
 # AC_GEOCAL_STACKTRACE), with -Wl,--exclude-libs so its symbols aren't
 # exported.
@@ -3846,8 +3853,7 @@ SWIG_PYI = @srcinterface@/image_coordinate.pyi
 
 # Include SDP toolkit
 libgeocal_la_LDFLAGS = $(am__append_1) $(GEOTIFF_LIBS) -R \
-	$(BOOST_LIBDIR) -L$(BOOST_LIBDIR) $(BOOST_REGEX_LIB) \
-	$(BOOST_DATETIME_LIB) $(BOOST_IOSTREAMS_LIB) \
+	$(BOOST_LIBDIR) -L$(BOOST_LIBDIR) $(BOOST_IOSTREAMS_LIB) \
 	$(BOOST_FILESYSTEM_LIB) $(BOOST_SERIALIZATION_LIB) \
 	$(STACKTRACE_LIBS) $(OPENMP_CFLAGS) $(BLITZ_LIBS) \
 	$(am__append_3) $(am__append_5) $(am__append_7) $(GSL_LIBS) \

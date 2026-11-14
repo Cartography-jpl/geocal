@@ -1554,3 +1554,19 @@ One commit per library, each with `make check` 213/213, python 2178 passed (as t
   so it has no test). The one `multi_array` left is in `air_mspi_l1b1.cc`, the type the external MSPI library
   returns (built only with that library).
 * Not done here: `lint` runs at the end of the phase.
+
+### 2026-11-13: Phase 2 item 3, compiled Boost libraries
+
+* `libgeocal.so` `NEEDED`: `libboost_iostreams`, `libboost_serialization` (was also `libboost_filesystem`;
+  `regex` and `date_time` were already dropped by `--as-needed`). `_swig_wrap.so`: `libboost_serialization`.
+* The last `boost::filesystem` references came from Boost.Process v2 (`boost_pcall.h`, used by `rsm_nitf.cc`
+  and `spice_kernel_list.cc`), which uses `boost::filesystem` unless `BOOST_PROCESS_USE_STD_FS` is defined.
+  `boost_pcall.h` defines it for Boost < 1.88, where Process v2 is header only. From 1.88 Process is a compiled
+  library and the way it was built decides (defining the macro against a library built without it would change
+  `path` in function signatures), so it is left alone there. No env here has Boost ≥ 1.88 (the canary has 1.84
+  too), so that case is untested; `BOOST_FILESYSTEM_LIB` stays on the link line because configure adds
+  `boost_process` to it for 1.88 and later. `rsm_nitf_test.cc` includes `boost_pcall.h` rather than Boost.Process
+  directly, so the setting is in one place.
+* `geocal.am` and `geocal.pc.in` no longer link `BOOST_REGEX_LIB` and `BOOST_DATETIME_LIB`. The shared
+  `config/m4/ac_boost.m4` still looks for them (the skeleton and framework use the same file); not changed.
+* Results: 213/213 (with `boost_nitf_rsm` installed, so `rsm_nitf_test` runs Boost.Process), python 2178 passed.

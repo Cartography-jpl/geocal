@@ -54,6 +54,15 @@ BOOST_AUTO_TEST_CASE(tile_layout)
   t.swap(atype{}, atype{});
   BOOST_CHECK(!t.in_tile(atype{}));
   BOOST_CHECK(!t.in_tile(mini));
+  // An empty range away from 0 (blitz would add an offset to its null
+  // data pointer), and then a real tile again.
+  t.swap(mini, mini);
+  BOOST_CHECK(!t.in_tile(mini));
+  t.swap(mini, maxi);
+  BOOST_CHECK(t.in_tile(mini));
+  t(mini) = 5;
+  BOOST_CHECK_EQUAL(t.data_ptr()[0], 5);
+  BOOST_CHECK(t.max_index() == maxi);
 }
 
 BOOST_AUTO_TEST_CASE(tile_copy)

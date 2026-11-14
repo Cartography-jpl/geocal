@@ -1660,3 +1660,10 @@ One commit per library, each with `make check` 213/213, python 2178 passed (as t
   non-public ones). Moving the deletes within the class doesn't help (doxygen orders the members itself).
   `GeoCalTempFile`'s constructor gained its docstring the same way. The API diff is now only the intended
   `GeoCalTempFile` and `LocationToFile` doc changes (and `__firstlineno__`).
+* Sanitizer build (`build-asan`, `make -j12 check`, 76 min): 211/213. UBSan reported "applying non-zero offset
+  to null pointer" in blitz's `resize` (`tile` and `tiled_file` suites): item 2's `Tile::swap` resized to an
+  empty range (`clear_tile`, `TiledFile`'s empty swap), and an empty `blitz::Array` has a null data pointer to
+  which blitz adds the old base's offset. `Tile::swap` now makes a fresh empty array for an empty range (its
+  `min_index()` is then zeros; nothing uses an empty tile's). `tile_layout` also checks an empty range away
+  from 0 and refilling the tile. New in Phase 2, so not a backport. Both suites then pass under the sanitizers
+  with no report.

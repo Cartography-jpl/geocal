@@ -79,19 +79,31 @@ public:
 
   //-----------------------------------------------------------------------
   /// Swap range of data. The contents are left undefined (the caller
-  /// reads the new tile into them).
+  /// reads the new tile into them). An empty range empties the tile,
+  /// whose min_index() is then all zeros.
   //-----------------------------------------------------------------------
 
   void swap(const boost::array<index, D>& Min_index,
             const boost::array<index, D>& Max_index)
   {
     blitz::TinyVector<int, static_cast<int>(D)> sz;
-    for(std::size_t i = 0; i < D; ++i)
+    bool empty = false;
+    for(std::size_t i = 0; i < D; ++i) {
       sz(static_cast<unsigned>(i)) =
           static_cast<int>(Max_index[i] - Min_index[i]);
+      if(sz(static_cast<unsigned>(i)) <= 0)
+        empty = true;
+    }
+    changed = false;
+    // An empty blitz::Array has a null data pointer, and resize or
+    // reindexSelf to a nonzero base would add an offset to it
+    // (undefined behavior, which UBSan reports).
+    if(empty) {
+      data.reference(blitz::Array<T, static_cast<int>(D)>());
+      return;
+    }
     data.resize(sz);
     data.reindexSelf(to_tiny(Min_index));
-    changed = false;
   }
 
   //-----------------------------------------------------------------------

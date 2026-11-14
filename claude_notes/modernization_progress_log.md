@@ -1815,3 +1815,20 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * Nothing fixed yet: the fix plan has decisions for the maintainer.
 * Also written: `ecostress_modernization_assessment.md` (ECOSTRESS's C++ library is 6,191 lines and fits in
   this plan; its bindings, python and PGEs are a separate exercise after Phase 6).
+
+### 2026-11-14: review pass 1, fixes P1–P6; ECOSTRESS branch; rifle merged
+
+* The fixes of `code_review_pass1_2026-11-14.md` §7.3, steps P1–P6, one commit per step (`27fd7910` to
+  `9b9fc66b`); its §8 has what differed from the plan (a check not adopted, two wrong clang-tidy fixes taken
+  back, a sixth number format bug). Results: `make check` 215/215, no warnings, lint and format clean, python
+  2178 passed (the baseline).
+* **The wide clang-tidy run of the review didn't report header findings** (its header filter didn't match the
+  paths in the compile database). To redo for the bug oriented checks.
+* **ECOSTRESS** (`2d59dbfb`; ECOSTRESS `fb87b5d` on its new branch `geocal_2.0`, not pushed): the range checks
+  qualified, `band_to_band_tie_points` returns a `shared_ptr` (an `Observable` can't be copied in 2.0).
+  configure accepts only that branch, the shim header is gone, and all 21 library sources are compiled by
+  geocal's `make check`.
+* **The rifle branch is merged** (`fc292748`): the Phase 2 rifle checks are done, the production camera archive
+  is in the corpus (9 ok here too), and the env files pin `libblitz` `*_1001`.
+* **Left for the pass:** the env update to the new afids packages, then P7's end checks on that env, the
+  header rerun, backport batch 2.

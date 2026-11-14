@@ -3,8 +3,10 @@
 Review pass 1 of `cpp_modernization_and_library_plan.md` (§5 "Review passes"): the C++ library after Phase 2,
 with SWIG still in use. Tree at `4d81796f`, frenchpeas, `build-pixi` (gcc 15.2, Boost 1.84).
 
-**Status: review written; the maintainer accepted every recommendation of §7.1 on 2026-11-14; the fixes are
-in progress (§7.3, and the log).**
+**Status (2026-11-14): steps P1–P6 of §7.3 are done and committed** (the maintainer accepted every
+recommendation of §7.1). **Left:** P7's end checks (`check_all.sh` over the five builds, the sanitizer and
+clang builds, `make installcheck`), which wait for the env update to the new afids packages, backport batch
+2, and a second wide clang-tidy run (see the correction in §2). What differed from this plan is in §8.
 
 ## 1. Summary
 
@@ -44,6 +46,12 @@ every line.
 * **Probes from python**, each in its own process so a crash or hang shows: 65 calls with degenerate input
   (negative and zero sizes, NaN, empty lists, out of range indexes) on the common classes; archive reads of
   missing, truncated, empty and wrong format files; the file round trips under a `de_DE` locale.
+* **Correction (found while fixing):** the wide run's header filter was written with the absolute source
+  path, and the compile database names the headers through `../../geocal-repo/./lib/...`, so **findings in
+  headers were not reported** (a few analyzer reports aside). The counts in §5 are for `.cc` files. `make
+  lint` with the adopted checks then found the header ones (about 60 distinct, in 19 headers), which are
+  fixed. The bug oriented checks (the analyzer, `cert-*`, `misc-*`) still have to be rerun over the headers
+  with the right filter (`.*/(lib|swig_rules/lib)/.*`); a good share of geocal's code is in headers.
 * **Every installed header compiled alone** (255 headers, strict C++23, the `pkg-config` flags).
 
 **Not done:**
@@ -316,3 +324,33 @@ Then backport batch 2: the four fixes of Phase 2 already pending, and §3.1–3.
 the code.
 
 The fix plan itself has not had the independent review the plan asks for (§0.3 item 7).
+
+## 8. What the fixes found (2026-11-14)
+
+* **§3.9 is confirmed, not only by inspection:** the new test ran against the unfixed code and printed
+  `04:13:30.000000Z` for `04:13:30.9999996`.
+* **A sixth number bug:** `MODELTRANSFORMATIONTAG` (VICAR label of a rotated map projection) wrote four of
+  its 16 numbers with `%12g` where `%.12g` was meant, so with 6 significant digits. Fixed with §3.1.
+* **§3.11:** `clear_transform()` (delete and null the four pointers) instead of `std::unique_ptr`: the same
+  effect with a smaller change, and `init` on an object that already has transformations no longer leaks.
+* **§3.6:** the file `create_subset_file` writes is the same byte for byte as with the programs.
+* **Decision 3, five checks adopted, not six.** `readability-make-member-function-const` wanted `const` on
+  `VicarFile::zvwritw` (writes the file) and on the setter `RsmId::naif_code(int)` (changes the converter a
+  member points to). Its right findings are applied by hand and the check stays off. Of
+  `readability-redundant-*`, `access-specifiers` (the headers repeat `public:` to group members) and
+  `member-init` (it removes the base initializer `-Wextra` asks for) are off.
+* **Two of clang-tidy's fixes were wrong and were taken back:** `HdfFile` builds `std::string(s.c_str())`
+  to cut a NUL padded string at the first NUL (`readability-redundant-string-cstr` removed the `c_str()`;
+  the `hdf_file` test caught it), and the copy constructor above.
+* **Applying the fixes one check at a time garbled two files** (the offsets of the later checks were for
+  the files before the earlier fixes). Redone as one `clang-apply-replacements` run; the six commits became
+  one.
+* **`if(false)` blocks:** 16 in library code are removed. The other 200 or so are in tests, where they are
+  the usual switch for printing a value while debugging; left.
+* **`PosExportOrbit`** now throws for a short or non-numeric line (it went with the `strtod` replacement).
+* Not rerun against unfixed code: the C++ tests for the `TiePoint` copy and the negative read size (both
+  were reproduced from python before the fix).
+
+Results after P1–P6, frenchpeas, `build-pixi`: `make check` 215/215, 0 compiler warnings in a full rebuild,
+`make lint` and `make format-check` clean, python 2178 passed, 358 skipped, 14 xfailed (the baseline), and
+the probe scripts of §2 show no crash and the same numbers under `de_DE` as under `C`.

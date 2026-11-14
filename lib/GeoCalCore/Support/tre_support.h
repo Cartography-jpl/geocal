@@ -144,11 +144,13 @@ inline void check_end_of_stream(std::istream& in)
   // Try to read more data. This should actually read 0 bytes, but we
   // can't do the "obvious" thing of in.eof() because eof is only set
   // once we try to read past the end of stream
-  char buf[101];
-  in.read(buf, 100);
+  std::string buf(100, ' ');
+  in.read(&buf[0], 100);
   if(in.gcount() > 0) {
+    // Only what was read (the rest of the buffer isn't part of the
+    // stream).
+    buf.resize(static_cast<std::size_t>(in.gcount()));
     Exception e;
-    buf[100] = '\0'; // Make sure we end somewhere.
     e << "There is unexpected stuff at the end of the TRE string\n"
       << "Stuff: '" << buf << "'\n";
     throw e;

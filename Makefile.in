@@ -249,7 +249,8 @@ check_PROGRAMS = geocal_test_all$(EXEEXT)
 @HAVE_HDF5_TRUE@	@srcimplementation@/orbit_quaternion_list_offset_test.cc
 @HAVE_GDAL_TRUE@am__append_28 = @srccartlab@/vicar_ogr.h
 @HAVE_GDAL_TRUE@am__append_29 = @srccartlab@/vicar_ogr.cc
-@HAVE_GDAL_TRUE@am__append_30 = @srccartlab@/vicar_ogr_test.cc
+@HAVE_GDAL_TRUE@am__append_30 = @srccartlab@/vicar_ogr_test.cc \
+@HAVE_GDAL_TRUE@	@srccartlab@/locale_number_test.cc
 @HAVE_HDF5_TRUE@am__append_31 = $(SWIG_SRC_HDF5)
 @HAVE_GDAL_TRUE@am__append_32 = $(SWIG_SRC_GDAL)
 @HAVE_BOOST_SERIALIZATION_TRUE@am__append_33 = -DSWIG_HAVE_BOOST_SERIALIZATION
@@ -1261,6 +1262,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcsupport@/geocal_exception_test.cc \
 	@srcsupport@/boost_pcall_test.cc \
 	@srcsupport@/serialize_write_error_test.cc \
+	@srcsupport@/tre_support_test.cc \
 	@srcsupport@/geocal_thread_pool_test.cc \
 	@srcsupport@/geocal_temp_file_test.cc \
 	@srcsupport@/auto_derivative_test.cc \
@@ -1397,6 +1399,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcimplementation@/sensrb_camera_test.cc \
 	@srcimplementation@/glas_gfm_camera_test.cc \
 	@srccartlab@/vicar_ogr_test.cc \
+	@srccartlab@/locale_number_test.cc \
 	@srccartlab@/argus_camera_test.cc \
 	@srccartlab@/argus_orbit_test.cc \
 	@srccartlab@/quickbird_camera_test.cc \
@@ -1442,7 +1445,8 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-igc_simulated_ray_caster_test.$(OBJEXT)
 @HAVE_HDF5_TRUE@am__objects_16 = @srcimplementation@/geocal_test_all-hdf_orbit_test.$(OBJEXT) \
 @HAVE_HDF5_TRUE@	@srcimplementation@/geocal_test_all-orbit_quaternion_list_offset_test.$(OBJEXT)
-@HAVE_GDAL_TRUE@am__objects_17 = @srccartlab@/geocal_test_all-vicar_ogr_test.$(OBJEXT)
+@HAVE_GDAL_TRUE@am__objects_17 = @srccartlab@/geocal_test_all-vicar_ogr_test.$(OBJEXT) \
+@HAVE_GDAL_TRUE@	@srccartlab@/geocal_test_all-locale_number_test.$(OBJEXT)
 am_geocal_test_all_OBJECTS =  \
 	@libgeocal@/geocal_test_all-test_all.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-global_fixture.$(OBJEXT) \
@@ -1450,6 +1454,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcsupport@/geocal_test_all-geocal_exception_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-boost_pcall_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-serialize_write_error_test.$(OBJEXT) \
+	@srcsupport@/geocal_test_all-tre_support_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-geocal_thread_pool_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-geocal_temp_file_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-auto_derivative_test.$(OBJEXT) \
@@ -1674,6 +1679,7 @@ am__depfiles_remade =  \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-ibis_file_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_global_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_panchromatic_test.Po \
+	@srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-pos_export_orbit_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-quickbird_camera_test.Po \
@@ -2053,6 +2059,7 @@ am__depfiles_remade =  \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-tile_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-tiled_file_test.Po \
+	@srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-array_ad.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-auto_derivative.Plo \
@@ -2405,6 +2412,7 @@ am__geocalinc_HEADERS_DIST = @srcsupport@/geocal_config.h \
 	@srcsupport@/functor.h @srcsupport@/vfunctor_with_derivative.h \
 	@srcsupport@/dfunctor_with_derivative.h \
 	@srcsupport@/geocal_gsl_root.h @srcsupport@/geocal_time.h \
+	@srcsupport@/locale_number.h \
 	@srcsupport@/toolkit_time_interface.h \
 	@srcsupport@/covariance.h @srcsupport@/statistic.h \
 	@srcsupport@/blitz_array_serialize_support.h \
@@ -3865,6 +3873,7 @@ geocalinc_HEADERS = @srcsupport@/geocal_config.h \
 	@srcsupport@/functor.h @srcsupport@/vfunctor_with_derivative.h \
 	@srcsupport@/dfunctor_with_derivative.h \
 	@srcsupport@/geocal_gsl_root.h @srcsupport@/geocal_time.h \
+	@srcsupport@/locale_number.h \
 	@srcsupport@/toolkit_time_interface.h \
 	@srcsupport@/covariance.h @srcsupport@/statistic.h \
 	@srcsupport@/blitz_array_serialize_support.h \
@@ -4233,6 +4242,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcsupport@/geocal_exception_test.cc \
 	@srcsupport@/boost_pcall_test.cc \
 	@srcsupport@/serialize_write_error_test.cc \
+	@srcsupport@/tre_support_test.cc \
 	@srcsupport@/geocal_thread_pool_test.cc \
 	@srcsupport@/geocal_temp_file_test.cc \
 	@srcsupport@/auto_derivative_test.cc \
@@ -6024,6 +6034,9 @@ libraw.la: $(libraw_la_OBJECTS) $(libraw_la_DEPENDENCIES) $(EXTRA_libraw_la_DEPE
 @srcsupport@/geocal_test_all-serialize_write_error_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
+@srcsupport@/geocal_test_all-tre_support_test.$(OBJEXT):  \
+	@srcsupport@/$(am__dirstamp) \
+	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/geocal_test_all-geocal_thread_pool_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
@@ -6447,6 +6460,9 @@ libraw.la: $(libraw_la_OBJECTS) $(libraw_la_DEPENDENCIES) $(EXTRA_libraw_la_DEPE
 @srccartlab@/geocal_test_all-vicar_ogr_test.$(OBJEXT):  \
 	@srccartlab@/$(am__dirstamp) \
 	@srccartlab@/$(DEPDIR)/$(am__dirstamp)
+@srccartlab@/geocal_test_all-locale_number_test.$(OBJEXT):  \
+	@srccartlab@/$(am__dirstamp) \
+	@srccartlab@/$(DEPDIR)/$(am__dirstamp)
 @srccartlab@/geocal_test_all-argus_camera_test.$(OBJEXT):  \
 	@srccartlab@/$(am__dirstamp) \
 	@srccartlab@/$(DEPDIR)/$(am__dirstamp)
@@ -6712,6 +6728,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-ibis_file_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_global_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_panchromatic_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-pos_export_orbit_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-quickbird_camera_test.Po@am__quote@ # am--include-marker
@@ -7091,6 +7108,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-tile_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-tiled_file_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-array_ad.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-auto_derivative.Plo@am__quote@ # am--include-marker
@@ -10629,6 +10647,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-serialize_write_error_test.obj `if test -f '@srcsupport@/serialize_write_error_test.cc'; then $(CYGPATH_W) '@srcsupport@/serialize_write_error_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/serialize_write_error_test.cc'; fi`
 
+@srcsupport@/geocal_test_all-tre_support_test.o: @srcsupport@/tre_support_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-tre_support_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Tpo -c -o @srcsupport@/geocal_test_all-tre_support_test.o `test -f '@srcsupport@/tre_support_test.cc' || echo '$(srcdir)/'`@srcsupport@/tre_support_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcsupport@/tre_support_test.cc' object='@srcsupport@/geocal_test_all-tre_support_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-tre_support_test.o `test -f '@srcsupport@/tre_support_test.cc' || echo '$(srcdir)/'`@srcsupport@/tre_support_test.cc
+
+@srcsupport@/geocal_test_all-tre_support_test.obj: @srcsupport@/tre_support_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-tre_support_test.obj -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Tpo -c -o @srcsupport@/geocal_test_all-tre_support_test.obj `if test -f '@srcsupport@/tre_support_test.cc'; then $(CYGPATH_W) '@srcsupport@/tre_support_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/tre_support_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srcsupport@/tre_support_test.cc' object='@srcsupport@/geocal_test_all-tre_support_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-tre_support_test.obj `if test -f '@srcsupport@/tre_support_test.cc'; then $(CYGPATH_W) '@srcsupport@/tre_support_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/tre_support_test.cc'; fi`
+
 @srcsupport@/geocal_test_all-geocal_thread_pool_test.o: @srcsupport@/geocal_thread_pool_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_thread_pool_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_thread_pool_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_thread_pool_test.o `test -f '@srcsupport@/geocal_thread_pool_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_thread_pool_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_thread_pool_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_thread_pool_test.Po
@@ -12603,6 +12635,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srccartlab@/geocal_test_all-vicar_ogr_test.obj `if test -f '@srccartlab@/vicar_ogr_test.cc'; then $(CYGPATH_W) '@srccartlab@/vicar_ogr_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srccartlab@/vicar_ogr_test.cc'; fi`
 
+@srccartlab@/geocal_test_all-locale_number_test.o: @srccartlab@/locale_number_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srccartlab@/geocal_test_all-locale_number_test.o -MD -MP -MF @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Tpo -c -o @srccartlab@/geocal_test_all-locale_number_test.o `test -f '@srccartlab@/locale_number_test.cc' || echo '$(srcdir)/'`@srccartlab@/locale_number_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Tpo @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srccartlab@/locale_number_test.cc' object='@srccartlab@/geocal_test_all-locale_number_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srccartlab@/geocal_test_all-locale_number_test.o `test -f '@srccartlab@/locale_number_test.cc' || echo '$(srcdir)/'`@srccartlab@/locale_number_test.cc
+
+@srccartlab@/geocal_test_all-locale_number_test.obj: @srccartlab@/locale_number_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srccartlab@/geocal_test_all-locale_number_test.obj -MD -MP -MF @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Tpo -c -o @srccartlab@/geocal_test_all-locale_number_test.obj `if test -f '@srccartlab@/locale_number_test.cc'; then $(CYGPATH_W) '@srccartlab@/locale_number_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srccartlab@/locale_number_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Tpo @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='@srccartlab@/locale_number_test.cc' object='@srccartlab@/geocal_test_all-locale_number_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o @srccartlab@/geocal_test_all-locale_number_test.obj `if test -f '@srccartlab@/locale_number_test.cc'; then $(CYGPATH_W) '@srccartlab@/locale_number_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srccartlab@/locale_number_test.cc'; fi`
+
 @srccartlab@/geocal_test_all-argus_camera_test.o: @srccartlab@/argus_camera_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT @srccartlab@/geocal_test_all-argus_camera_test.o -MD -MP -MF @srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Tpo -c -o @srccartlab@/geocal_test_all-argus_camera_test.o `test -f '@srccartlab@/argus_camera_test.cc' || echo '$(srcdir)/'`@srccartlab@/argus_camera_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Tpo @srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Po
@@ -14131,6 +14177,7 @@ distclean: distclean-am
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-ibis_file_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_global_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_panchromatic_test.Po
+	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-pos_export_orbit_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-quickbird_camera_test.Po
@@ -14510,6 +14557,7 @@ distclean: distclean-am
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tile_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tiled_file_test.Po
+	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-array_ad.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-auto_derivative.Plo
@@ -14832,6 +14880,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-ibis_file_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_global_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-landsat7_panchromatic_test.Po
+	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-locale_number_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-material_detect_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-pos_export_orbit_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-quickbird_camera_test.Po
@@ -15211,6 +15260,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tile_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tiled_file_test.Po
+	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-tre_support_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-weak_ptr_serialize_support_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-array_ad.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-auto_derivative.Plo

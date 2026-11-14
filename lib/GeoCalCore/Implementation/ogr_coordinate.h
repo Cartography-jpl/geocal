@@ -122,14 +122,15 @@ protected:
   OgrWrapper() {}
 private:
   void init(const boost::shared_ptr<OGRSpatialReference>& Ogr);
+  void clear_transform();
   void init(const std::string& Wkt, bool use_traditional_gis_order);
   static void handle_gis_order(OGRSpatialReference& Ogr,
 			bool Use_traditional_gis_order);
   boost::shared_ptr<OGRSpatialReference> ogr_;
-  OGRCoordinateTransformation* ogr_transform_;
-  OGRCoordinateTransformation* ogr_inverse_transform_;
-  OGRCoordinateTransformation* ogr_cf_transform_;
-  OGRCoordinateTransformation* ogr_cf_inverse_transform_;
+  OGRCoordinateTransformation* ogr_transform_ = 0;
+  OGRCoordinateTransformation* ogr_inverse_transform_ = 0;
+  OGRCoordinateTransformation* ogr_cf_transform_ = 0;
+  OGRCoordinateTransformation* ogr_cf_inverse_transform_ = 0;
   int naif_code_;
   static void init_naif();
   static bool init_naif_done;

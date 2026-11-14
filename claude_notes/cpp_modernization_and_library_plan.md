@@ -2382,7 +2382,18 @@ serialization/Blitz plan (§0.6):
   test lives in geocal.
 * **geocal builds without ECOSTRESS**; the test is then skipped (reported as
   SKIP, with the one pure geocal archive still checked).
-* **Review pass 1 is done now**, after Phase 2, as planned.
+* **Review pass 1 is done now**, after Phase 2, as planned. Its fix plan's
+  five decisions are all as recommended (`code_review_pass1_2026-11-14.md`
+  §7.1): archive writes through a temporary file and a rename; negative
+  sizes and a zero scale throw; six mechanical clang-tidy checks adopted;
+  `create_subset_file` uses GDAL's library functions; the dead cache flag of
+  `CameraRadialDistortion` is removed.
+* **The ECOSTRESS C++ library is part of this plan** (`lib/` of
+  `ecostress-level1`, 6,191 lines; `ecostress_modernization_assessment.md`):
+  on the branch `geocal_2.0`, whatever geocal's phases need of it, so it
+  compiles against geocal 2.0 and the archive test stays whole. Its
+  bindings, python and PGEs are not: a later ECOSTRESS plan covers them, and
+  ECOSTRESS doesn't have to work as a whole until then.
 * **ECOSTRESS gets a branch `geocal_2.0`** (in `ecostress-level1`; Claude may
   create it and commit to it on frenchpeas, not push). It is created when a
   phase first needs a source change: the include for Phase 3 if a forwarding

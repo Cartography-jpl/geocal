@@ -3,8 +3,8 @@
 Review pass 1 of `cpp_modernization_and_library_plan.md` (§5 "Review passes"): the C++ library after Phase 2,
 with SWIG still in use. Tree at `4d81796f`, frenchpeas, `build-pixi` (gcc 15.2, Boost 1.84).
 
-**Status: review written, fix plan proposed (§7), nothing fixed yet.** The decisions in §7.1 are for the
-maintainer.
+**Status: review written; the maintainer accepted every recommendation of §7.1 on 2026-11-14; the fixes are
+in progress (§7.3, and the log).**
 
 ## 1. Summary
 
@@ -267,6 +267,8 @@ Four installed headers don't compile alone (`python_lib_init.h`, `python_ref_ptr
 ## 7. Fix plan (proposed)
 
 ### 7.1 Decisions for the maintainer
+
+**Decided 2026-11-14: all five as recommended.**
 
 1. **Archive writes through a temporary file and a rename** (§3.13), so a failed write leaves the old file.
    The cost: the directory must be writable (not only the file), a symbolic link at the destination is

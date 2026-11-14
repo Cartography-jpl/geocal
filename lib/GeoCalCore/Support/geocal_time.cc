@@ -14,6 +14,9 @@ extern "C" {
 #include <boost/lexical_cast.hpp>
 #include <boost/regex.hpp>
 #include <boost/foreach.hpp>
+#include <cmath>
+#include <cstdio>
+#include <ctime>
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 
@@ -74,19 +77,6 @@ public:
     BOOST_FOREACH(ptype i, leapsecond_table) {
       unleapsecond_table[i.first + i.second] = i.second;
     }
-
-    // Unix epoch in std::time_t.
-    tm t;
-    t.tm_sec = 0;
-    t.tm_min = 0;
-    t.tm_hour = 0;
-    t.tm_mday = 1;
-    t.tm_mon = 0;
-    t.tm_year = 70;
-    t.tm_wday = 0;
-    t.tm_yday = 0;
-    t.tm_isdst = 0;
-    unix_ep = mktime(&t);
   }
   virtual ~UnixToolkitTimeInterface() {}
   virtual Time parse_time(const std::string Time_string) const
@@ -103,10 +93,15 @@ public:
     double sec_d = boost::lexical_cast<double>(m[6]);
     int sec_i = (int) floor(sec_d);
     double frac_sec = sec_d - sec_i;
+    int hour = boost::lexical_cast<int>(m[4]);
+    int minute = boost::lexical_cast<int>(m[5]);
+    // A second of 60 is a leap second.
+    if(hour > 23 || minute > 59 || sec_d >= 61)
+      throw Exception("Invalid time of day in \"" + Time_string + "\"");
     tm t;
     t.tm_sec = sec_i;
-    t.tm_min = boost::lexical_cast<double>(m[5]);
-    t.tm_hour = boost::lexical_cast<double>(m[4]);
+    t.tm_min = minute;
+    t.tm_hour = hour;
     t.tm_mday = boost::lexical_cast<double>(m[3]);
     // tm_mon is 0 based, and tm_year is years since 1900
     t.tm_mon = boost::lexical_cast<int>(m[2]) - 1;
@@ -114,8 +109,16 @@ public:
     t.tm_wday = 0;
     t.tm_yday = 0;
     t.tm_isdst = 0;
-    std::time_t r = mktime(&t);
-    Time res = Time::time_unix(r - unix_ep + frac_sec);
+    // timegm, not mktime: this is UTC, and the local time zone must not
+    // take part.
+    // timegm normalizes a date that doesn't exist (February 30 becomes
+    // March 1), in place; that is an error here.
+    tm requested = t;
+    std::time_t r = timegm(&t);
+    if(requested.tm_mday != t.tm_mday || requested.tm_mon != t.tm_mon ||
+       requested.tm_year != t.tm_year)
+      throw Exception("Invalid date in \"" + Time_string + "\"");
+    Time res = Time::time_unix(r + frac_sec);
     if(res.pgs() < 0)
       throw Exception("We can't handle leapseconds before 1993. If you need earlier dates, install one of the other time toolkits");
     res += number_leapsecond(leapsecond_table, res.pgs());
@@ -128,21 +131,22 @@ public:
     using namespace boost::posix_time;
     Time tadjust = T;
     tadjust -= number_leapsecond(unleapsecond_table, tadjust.pgs());
-    // Doesn't handle fractional seconds, so we add that in.
-    double frac_sec = tadjust.unix_time_double() - 
-      floor(tadjust.unix_time_double());
-    ptime t = from_time_t(static_cast<std::time_t>
-			  (floor(tadjust.unix_time_double())));
-    std::string res = to_iso_extended_string(t);
-    std::ostringstream ss;
-    ss << std::fixed << std::setprecision(6) << frac_sec;
-    boost::smatch m;
-    std::string ssstr = ss.str();
-    if(boost::regex_search(ssstr, m, boost::regex("(\\.\\d+)")))
-      res += m[1];
-    else
-      res += ".000000";
-    return  res + "Z";
+    // Round to microseconds first, then split into whole seconds and
+    // the fraction. (Formatting the fraction on its own printed a time
+    // one second early when the fraction rounded up to 1.000000.)
+    long long usec = std::llround(tadjust.unix_time_double() * 1e6);
+    long long sec = usec / 1000000;
+    usec -= sec * 1000000;
+    if(usec < 0) {
+      usec += 1000000;
+      --sec;
+    }
+    ptime t = from_time_t(static_cast<std::time_t>(sec));
+    // Room for any long long (usec is in [0, 1000000), but the compiler
+    // can't tell).
+    char buf[32];
+    snprintf(buf, sizeof(buf), ".%06lldZ", usec);
+    return to_iso_extended_string(t) + buf;
   }
 private:
   // Number of leapseconds in effect at time T: the value of the last entry
@@ -154,8 +158,6 @@ private:
   }
   std::map<double, int> leapsecond_table;
   std::map<double, int> unleapsecond_table;
-  // Unix epoch. This accounts for any handling of time zone information.
-  std::time_t unix_ep;
 };
 
 //-----------------------------------------------------------------------
@@ -237,7 +239,7 @@ Time Time::time_acs(double acs_time)
   int acs_time_int = (int) floor(acs_time);
   double acs_time_frac = acs_time - acs_time_int;
   ptime epoch(date(2000, Jan, 1), hours(12));
-  return Time::parse_time(to_iso_extended_string(epoch + seconds(acs_time_int)))
+  return Time::parse_time(to_iso_extended_string(epoch + seconds(acs_time_int)) + "Z")
 			  + acs_time_frac;
 #endif
 }

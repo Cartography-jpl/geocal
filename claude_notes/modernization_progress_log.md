@@ -1509,3 +1509,48 @@ end of the phase).
   skipped, 14 xfailed (same as the baseline); `make lint` and `make format-check` clean. The 18
   `-Wdeprecated-enum-enum-conversion` warnings (gcc) and clang's libsdbx warnings had only this code as their
   source; the clang build at the end of the phase confirms.
+
+### 2026-11-13: Phase 2 item 2, Boost → `std` (and Blitz)
+
+One commit per library, each with `make check` 213/213, python 2178 passed (as the baseline) and
+`make format-check`; release notes for each.
+
+* **`filesystem`** (`e26a613c`): mechanical, plus by hand: the CartLab directory loops (a `BOOST_FOREACH` over an
+  iterator pair) are a range for; `GeoCal::lexically_normal`, a 2016 copy of Boost 1.61's, now wraps
+  `std::filesystem::path::lexically_normal` and drops a trailing separator, which keeps its results (only `"/.."`
+  changes, to `"/"`); `GeoCalTempFile` creates its file with `mkstemp` (`std` has no `unique_path`, and `std`'s
+  `path::string()` returns a copy, which the old `const std::string&` getter would have returned dangling).
+  `-DBOOST_FILESYSTEM_VERSION=3` is gone. `libgeocal` still references `boost::filesystem` through Boost.Process
+  (item 3).
+* **`lexical_cast`** (`495297b8`): number to string is `std::to_string` (every use was an integer, checked; one
+  test message uses `std::format`). String to number is the new `GeoCal::string_to<T>` in `string_to_number.h`
+  (`std::from_chars` with `lexical_cast`'s rules: the whole string, optional sign, `inf`/`nan`; throws
+  `Exception`), with tests. `tre_support.h`'s readers are built on one `read_field` (no fixed 1000 character
+  buffer). One python test matched Boost's message text ("bad lexical cast"); it matches the new one.
+* **`format`** (`ef96973e`): the TRE and DES writers. A script turned each format factory into a `constexpr`
+  `std::format` string: printf right justifies strings, so `%Ns` → `{:>N}` (`std::format` left justifies
+  strings by default), `%-Ns` → `{:<N}`; `%|N$...|` positional specs became plain ones in order. Enum arguments
+  needed `static_cast<int>` (the compile errors found them all). Checked that no untyped field gets a double
+  (`boost::format` prints those with 6 significant digits, `std::format` with the shortest round trip). Checked
+  byte for byte with a scratch program (not kept) that writes every TRE of the RSM golden archives (plus each
+  `RsmId` with the TRE writable converters, filled and blank optional fields) and the CSEPHB/CSATTB records of
+  the DES test orbits, before and after: 33 records, 153,106 bytes, identical.
+* **`date_time`** (`1d3f3b7b`): `geocal_time.cc`'s Unix toolkit (used when neither SPICE nor SDP is available)
+  uses `sys_days` and `std::format("{:%FT%T}")` instead of `mktime` (local time) and `boost::posix_time`;
+  invalid dates throw. The non-SPICE `Time::acs` and `Time::time_acs` use the same helpers; they don't compile in
+  a SPICE build, so they were checked by compiling the file with `HAVE_SPICE` undefined (a shim config header
+  first on the include path). That showed `time_acs` gave `parse_time` a string without the "Z" the Unix toolkit
+  needs (fixed), and four unused parameters there (marked `[[maybe_unused]]`). `msp.cc`'s day of year
+  conversion uses `std::chrono`; MSP builds only on rifle, so the snippet was compiled and run on its own
+  (day 60 of 2016 is 2016-02-29). **Rifle:** build with MSP.
+* **`multi_array`** (`a2863712`): replaced by `blitz::Array`, not `std` (§3.2 allowed either; Blitz is already
+  geocal's array type and has arbitrary bases, which `Tile` needs, and external storage with any ordering,
+  which `MemoryMapArray` needs for VICAR's BSQ/BIL/BIP). Things to know: copying a `blitz::Array` shares the
+  data, so `Tile` has deep copies; `multi_array` zero fills and Blitz doesn't, so `MemoryDem` fills with 0 (a
+  python test caught it; a C++ check is added); Blitz indexes with `int` and its `TinyVector` with `unsigned`,
+  so `ptrdiff_t` indexes need casts. `RasterImage::read_array` is removed (`read()` returns a Blitz array).
+  Found a bug: `IpiImageGroundConnection`'s look vector cache compared the wrong extents, so it was rebuilt on
+  almost every call (fixed; the wrong-result case needs a subpixel count equal to the camera's sample count,
+  so it has no test). The one `multi_array` left is in `air_mspi_l1b1.cc`, the type the external MSPI library
+  returns (built only with that library).
+* Not done here: `lint` runs at the end of the phase.

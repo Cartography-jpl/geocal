@@ -839,3 +839,11 @@ replaced it long ago.
   `mkstemp`, so no other process can take the name; the name is
   `geocal_XXXXXX` in the temporary directory. Before, it only picked a name.
   It throws if the file can't be created.
+- C++: `boost::lexical_cast` is gone. String to number conversions that
+  used it (TRE fields, MSPI config values, SPICE body numbers, ARGUS orbit
+  files, ...) use the new `GeoCal::string_to<T>` (`string_to_number.h`),
+  with the same rules (the whole string must be the number). A bad value
+  now throws `GeoCal::Exception` ("Can't convert "..." to an integer")
+  instead of `boost::bad_lexical_cast`; in python both are a
+  `RuntimeError`, with the new message. TRE fields longer than 1000
+  characters no longer overflow a buffer.

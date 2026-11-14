@@ -9,7 +9,7 @@
 #include <filesystem>
 #include <boost/foreach.hpp>
 #include <regex>
-#include <boost/lexical_cast.hpp>
+#include "string_to_number.h"
 #include <boost/make_shared.hpp>
 #include "vicar_raster_image.h"
 
@@ -212,8 +212,8 @@ void CartLabMultifile::init_loc_to_file()
       // border around the file (of 6 pixels). However this border is
       // the same for all the files, so we can determine the relative
       // position of the files by comparing the lat/lon between files.
-      int lat = boost::lexical_cast<int>(m[2].str()) * (m[1] == "n" ? 1 : -1);
-      int lon = boost::lexical_cast<int>(m[4].str()) * (m[3] == "e" ? 1 : -1);
+      int lat = string_to<int>(m[2].str()) * (m[1] == "n" ? 1 : -1);
+      int lon = string_to<int>(m[4].str()) * (m[3] == "e" ? 1 : -1);
       // Calculate the line/sample relative to our initial mapinfo.
       int loff = (lat - lat_ref) * num_per_deg_lat;
       int soff = (lon - lon_ref) * num_per_deg_lon;
@@ -281,8 +281,8 @@ void CartLabMultifile::init_loc_to_file_360()
       // border around the file (of 6 pixels). However this border is
       // the same for all the files, so we can determine the relative
       // position of the files by comparing the lat/lon between files.
-      int lat = boost::lexical_cast<int>(m[2].str()) * (m[1] == "n" ? 1 : -1);
-      int lon = boost::lexical_cast<int>(m[4].str()) * (m[3] == "e" ? 1 : -1);
+      int lat = string_to<int>(m[2].str()) * (m[1] == "n" ? 1 : -1);
+      int lon = string_to<int>(m[4].str()) * (m[3] == "e" ? 1 : -1);
       if(lon < 0)
         lon += 360;
       // Calculate the line/sample relative to our initial mapinfo.

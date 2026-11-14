@@ -760,18 +760,14 @@ std::string RsmGrid::tre_string() const
   // The actual grid value size depends on the total_number_rol_digit_
   // and total_number_col_digit_, so we need to create it here rather
   // than having a static variable defined.
-  boost::format lnform(
-      "%|1$0" + boost::lexical_cast<std::string>(total_number_row_digit_) +
-      "d|");
-  boost::format lnnanform(
-      "%|1$" + boost::lexical_cast<std::string>(total_number_row_digit_) +
-      "s|");
-  boost::format smpform(
-      "%|1$0" + boost::lexical_cast<std::string>(total_number_col_digit_) +
-      "d|");
-  boost::format smpnanform(
-      "%|1$" + boost::lexical_cast<std::string>(total_number_col_digit_) +
-      "s|");
+  boost::format lnform("%|1$0" + std::to_string(total_number_row_digit_) +
+                       "d|");
+  boost::format lnnanform("%|1$" + std::to_string(total_number_row_digit_) +
+                          "s|");
+  boost::format smpform("%|1$0" + std::to_string(total_number_col_digit_) +
+                        "d|");
+  boost::format smpnanform("%|1$" + std::to_string(total_number_col_digit_) +
+                           "s|");
   double lnscale = pow(10, number_fractional_row_digit_);
   double smpscale = pow(10, number_fractional_col_digit_);
   for(int i = 0; i < number_z(); ++i) {

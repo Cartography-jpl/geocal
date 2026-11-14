@@ -8,7 +8,6 @@
 #include "rsm_nitf.h"
 #include <filesystem>
 #define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
-#include <boost/lexical_cast.hpp>
 #ifdef HAVE_VICAR_RTL
 #ifdef HAVE_GDAL
 #define USE_VICAR_OGR /**/
@@ -563,7 +562,7 @@ Rpc VicarLiteFile::rpc() const
   res.error_bias = 0.0;
   res.error_random = 0.0;
   for(int i = 1; i <= 20; ++i) {
-    std::string is = boost::lexical_cast<std::string>(i);
+    std::string is = std::to_string(i);
     res.line_numerator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD14" + is, g).c_str());
     res.line_denominator[static_cast<std::size_t>(i - 1)] =

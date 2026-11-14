@@ -25,7 +25,7 @@ public:
     std::vector<std::string> res;
     res.reserve(static_cast<std::size_t>(p_.rows()));
     for(int i = 0; i < p_.rows(); ++i)
-      res.push_back("toy " + boost::lexical_cast<std::string>(i));
+      res.push_back("toy " + std::to_string(i));
     return res;
   }
   ArrayAd<double, 1> p_;

@@ -1,7 +1,7 @@
 #include "unit_test_support.h"
 #include "auto_derivative.h"
 #include "derivative_test_support.h"
-#include <boost/lexical_cast.hpp>
+#include <format>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -293,9 +293,9 @@ BOOST_AUTO_TEST_CASE(math_vs_finite_difference)
        .x = {-0.8, 0.1, 0.9}}};
   for(auto& c : cases)
     for(double x : c.x) {
-      double scale = check_derivative(c.f, x, 1e-6, 1e-6,
-                                      std::string(c.name) + " at " +
-                                          boost::lexical_cast<std::string>(x));
+      double scale =
+          check_derivative(c.f, x, 1e-6, 1e-6,
+                           std::string(c.name) + " at " + std::format("{}", x));
       // Make sure we aren't testing a function that is flat here (pow2
       // has zero derivative at 0)
       if(x != 0.0)

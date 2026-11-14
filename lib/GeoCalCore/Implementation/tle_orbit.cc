@@ -5,7 +5,7 @@
 #include "geocal_build_config.h"
 #include "spice_helper.h"
 #include <boost/algorithm/string.hpp>
-#include <boost/lexical_cast.hpp>
+#include "string_to_number.h"
 #ifdef HAVE_SPICE
 extern "C" {
 #include "SpiceUsr.h"
@@ -130,7 +130,7 @@ int TleOrbit::revolution_number_at_epoch() const
   size_t i = tle_.find("\n2");
   // These positions are fixed. See
   // https://celestrak.com/columns/v04n03/
-  return boost::lexical_cast<int>(tle_.substr(i + 64, 5));
+  return string_to<int>(tle_.substr(i + 64, 5));
 }
 
 void TleOrbit::print(std::ostream& Os) const

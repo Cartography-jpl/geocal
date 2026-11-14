@@ -6,7 +6,6 @@
 #include "srtm_90m_dem.h"
 #include "simple_dem.h"
 #include "geocal_serialize_support.h"
-#include <boost/lexical_cast.hpp>
 
 using namespace GeoCal;
 
@@ -269,8 +268,7 @@ AirMspiIgcCollection::air_mspi_igc(int Image_index) const
     igc[static_cast<std::size_t>(Image_index)].reset(new AirMspiIgc(
         orbit_, camera_, gimbal_, dem, l1b1_file_name(Image_index),
         min_l1b1_line(Image_index), max_l1b1_line(Image_index), swath_to_use,
-        "Image " + boost::lexical_cast<std::string>(Image_index),
-        dem_resolution));
+        "Image " + std::to_string(Image_index), dem_resolution));
   }
   return igc[static_cast<std::size_t>(Image_index)];
 }

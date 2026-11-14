@@ -97,7 +97,7 @@ public:
       // Each IGC at a different time, so different ground location
       igcs.push_back(boost::make_shared<OrbitDataImageGroundConnection>(
           orb.orbit_data(tmin + 60.0 * i), cam, dem, img,
-          "Image " + boost::lexical_cast<std::string>(i)));
+          "Image " + std::to_string(i)));
     }
     // 3 collections, with 2, 3 and 1 images
     std::vector<boost::shared_ptr<ImageGroundConnection>> v;

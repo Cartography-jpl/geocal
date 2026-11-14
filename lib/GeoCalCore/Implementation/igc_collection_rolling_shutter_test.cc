@@ -3,7 +3,6 @@
 #include "simple_dem.h"
 #include "quaternion_camera.h"
 #include "rolling_shutter_constant_time_table.h"
-#include <boost/lexical_cast.hpp>
 #include <sstream>
 using namespace GeoCal;
 
@@ -25,8 +24,7 @@ public:
       boost::shared_ptr<TimeTable> tt(new RollingShutterConstantTimeTable(
           tstart, tstart + cam->number_line(0) * tspace, tspace));
       boost::shared_ptr<RasterImage> img;
-      igccol->add_image(img, tt,
-                        "Image" + boost::lexical_cast<std::string>(i + 1));
+      igccol->add_image(img, tt, "Image" + std::to_string(i + 1));
     }
   }
   boost::shared_ptr<IgcCollectionRollingShutter> igccol;

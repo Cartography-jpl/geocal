@@ -2,7 +2,6 @@
 #include "igc_collection_orbit_data.h"
 #include "simple_dem.h"
 #include "quaternion_camera.h"
-#include <boost/lexical_cast.hpp>
 #include <sstream>
 using namespace GeoCal;
 
@@ -21,8 +20,7 @@ public:
     for(int i = 0; i < 10; ++i) {
       Time tm = tmin + 20 * i;
       boost::shared_ptr<RasterImage> img;
-      igccol->add_image(img, tm,
-                        "Image" + boost::lexical_cast<std::string>(i + 1));
+      igccol->add_image(img, tm, "Image" + std::to_string(i + 1));
     }
   }
   boost::shared_ptr<IgcCollectionOrbitData> igccol;

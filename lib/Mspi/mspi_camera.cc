@@ -4,7 +4,6 @@
 #include "constant.h"
 #include "geocal_serialize_support.h"
 #include <algorithm>
-#include <boost/lexical_cast.hpp>
 
 using namespace GeoCal;
 using namespace blitz;

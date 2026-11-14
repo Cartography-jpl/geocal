@@ -11,7 +11,7 @@ extern "C" {
 #include "sdp_helper.h"
 #endif
 #include "boost/date_time/posix_time/posix_time.hpp"
-#include <boost/lexical_cast.hpp>
+#include "string_to_number.h"
 #include <regex>
 #include <chrono>
 #include <boost/foreach.hpp>
@@ -103,17 +103,17 @@ public:
            "of the other time toolkits (e.g, SPICE or SDP toolkit";
       throw e;
     }
-    double sec_d = boost::lexical_cast<double>(m[6].str());
+    double sec_d = string_to<double>(m[6].str());
     int sec_i = static_cast<int>(floor(sec_d));
     double frac_sec = sec_d - sec_i;
     tm t{};
     t.tm_sec = sec_i;
-    t.tm_min = boost::lexical_cast<double>(m[5].str());
-    t.tm_hour = boost::lexical_cast<double>(m[4].str());
-    t.tm_mday = boost::lexical_cast<double>(m[3].str());
+    t.tm_min = string_to<double>(m[5].str());
+    t.tm_hour = string_to<double>(m[4].str());
+    t.tm_mday = string_to<double>(m[3].str());
     // tm_mon is 0 based, and tm_year is years since 1900
-    t.tm_mon = boost::lexical_cast<int>(m[2].str()) - 1;
-    t.tm_year = boost::lexical_cast<int>(m[1].str()) - 1900;
+    t.tm_mon = string_to<int>(m[2].str()) - 1;
+    t.tm_year = string_to<int>(m[1].str()) - 1900;
     t.tm_wday = 0;
     t.tm_yday = 0;
     t.tm_isdst = 0;

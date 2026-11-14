@@ -1,6 +1,5 @@
 #include "rsm_nitf.h"
 #include "boost_pcall.h"
-#include <boost/lexical_cast.hpp>
 #include "serialize_function.h"
 #include <cstdio>
 using namespace GeoCal;
@@ -71,7 +70,7 @@ boost::shared_ptr<Rsm> GeoCal::rsm_read_nitf(const std::string& Fname,
                                              int Naif_code)
 {
   return boost_pcall<Rsm>("boost_nitf_rsm from_nitf " + Fname + " " +
-                          boost::lexical_cast<std::string>(Naif_code));
+                          std::to_string(Naif_code));
 }
 
 //-----------------------------------------------------------------------
@@ -81,7 +80,7 @@ boost::shared_ptr<Rsm> GeoCal::rsm_read_nitf(const std::string& Fname,
 boost::shared_ptr<ImageGroundConnection>
 GeoCal::glas_gfm_read_nitf(const std::string& Fname, int Naif_code)
 {
-  return boost_pcall<ImageGroundConnection>(
-      "boost_nitf_glas_gfm from_nitf " + Fname + " " +
-      boost::lexical_cast<std::string>(Naif_code));
+  return boost_pcall<ImageGroundConnection>("boost_nitf_glas_gfm from_nitf " +
+                                            Fname + " " +
+                                            std::to_string(Naif_code));
 }

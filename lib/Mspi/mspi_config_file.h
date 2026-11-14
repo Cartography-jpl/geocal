@@ -7,7 +7,6 @@
                              // that we need.
 #include "printable.h"
 #include <iterator>
-#include <boost/lexical_cast.hpp>
 #include <string>
 #include <map>
 #include <cstdlib>
@@ -116,8 +115,8 @@ template<class T> class MspiConfigFilePartialHelper {
 public:
   T parse_string(const std::string& S) const
   {
-    // Default is to use lexical_cast
-    return boost::lexical_cast<T>(S);
+    // Default: the whole string as a number (or the string itself)
+    return string_to<T>(S);
   }
 };
 

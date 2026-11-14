@@ -16,7 +16,7 @@ def test_config_file_values(cf):
     assert cf.value_double("parameter1") == pytest.approx(1.1)
     assert list(cf.value_vector_double("parameter2")) == pytest.approx([2.1, -3.1])
     # A scalar accessor on a multi-valued keyword is an error
-    with pytest.raises(RuntimeError, match="bad lexical cast"):
+    with pytest.raises(RuntimeError, match="Can.t convert .* to an integer"):
         cf.value_int("parameter3")
     assert list(cf.value_vector_int("parameter3")) == [4, -5, 6]
     assert cf.value_string("parameter7") == "alpha beta gamma"

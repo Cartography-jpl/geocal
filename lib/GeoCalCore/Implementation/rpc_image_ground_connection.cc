@@ -1,6 +1,5 @@
 #include "rpc_image_ground_connection.h"
 #include "simple_dem.h"
-#include <boost/lexical_cast.hpp>
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 using namespace blitz;
@@ -36,11 +35,9 @@ std::vector<std::string> RpcImageGroundConnection::parameter_name() const
   std::vector<std::string> res;
   res.reserve(static_cast<int>(rpc_->fit_line_numerator.size()));
   for(int i = 0; i < static_cast<int>(rpc_->fit_line_numerator.size()); ++i)
-    res.push_back("RPC Line Numerator Parameter " +
-                  boost::lexical_cast<std::string>(i));
+    res.push_back("RPC Line Numerator Parameter " + std::to_string(i));
   for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)
-    res.push_back("RPC Sample Numerator Parameter " +
-                  boost::lexical_cast<std::string>(i));
+    res.push_back("RPC Sample Numerator Parameter " + std::to_string(i));
   res.push_back("RPC Height Offset");
   return res;
 }

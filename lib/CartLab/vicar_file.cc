@@ -15,7 +15,6 @@
 #include <boost/foreach.hpp>
 #include <filesystem>
 #define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
-#include <boost/lexical_cast.hpp>
 #undef EQUAL
 #ifdef HAVE_VICAR_RTL
 #include <zvproto.h>
@@ -265,7 +264,7 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
         "Note that BIP doesn't seem to currently work. This hasn't been worth "
         "fixing, so we'll need to fix it only if you actually need BIP");
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);
-  fname_ = Name + " Instance: " + boost::lexical_cast<std::string>(Instance);
+  fname_ = Name + " Instance: " + std::to_string(Instance);
   if(status != 1)
     throw VicarException(status, "Call to zvunit failed for file " + fname_);
   switch(Compress) {
@@ -309,7 +308,7 @@ VicarFile::VicarFile(int Instance, access_type Access, const std::string& Name)
 {
 #ifdef HAVE_VICAR_RTL
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);
-  fname_ = Name + " Instance: " + boost::lexical_cast<std::string>(Instance);
+  fname_ = Name + " Instance: " + std::to_string(Instance);
   if(status != 1)
     throw VicarException(status, "Call to zvunit failed for file " + fname_);
   open_unit();
@@ -750,7 +749,7 @@ Rpc VicarFile::rpc() const
   res.longitude_scale = parse_double(label<string>("RPC_FIELD12", g).c_str());
   res.height_scale = parse_double(label<string>("RPC_FIELD13", g).c_str());
   for(int i = 1; i <= 20; ++i) {
-    std::string is = boost::lexical_cast<std::string>(i);
+    std::string is = std::to_string(i);
     res.line_numerator[static_cast<std::size_t>(i - 1)] =
         parse_double(label<string>("RPC_FIELD14" + is, g).c_str());
     res.line_denominator[static_cast<std::size_t>(i - 1)] =
@@ -814,7 +813,7 @@ void VicarFile::rpc(const Rpc& V)
   label_set("RPC_FIELD12", to_s1(V.longitude_scale), "GEOTIFF");
   label_set("RPC_FIELD13", to_s1(V.height_scale), "GEOTIFF");
   for(int i = 1; i <= 20; ++i) {
-    std::string is = boost::lexical_cast<std::string>(i);
+    std::string is = std::to_string(i);
     label_set("RPC_FIELD14" + is,
               to_s2(V.line_numerator[static_cast<std::size_t>(i - 1)]),
               "GEOTIFF");

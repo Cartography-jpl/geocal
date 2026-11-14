@@ -1,10 +1,11 @@
 #pragma once
 #include "geocal_exception.h"
+#include "string_to_number.h"
 #include <boost/format.hpp>
-#include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string/trim.hpp>
 #include <boost/optional.hpp>
 #include <istream>
+#include <limits>
 #include <string>
 
 namespace GeoCal {
@@ -34,6 +35,39 @@ inline std::string str_check_size(const boost::basic_format<char>& F, int sz)
 }
 
 //-----------------------------------------------------------------------
+// Read a fixed size field. Throws if the stream doesn't have size
+// characters left.
+//-----------------------------------------------------------------------
+
+inline std::string read_field(std::istream& In, int size)
+{
+  if(size < 0)
+    throw Exception("Field size can't be negative");
+  std::string res(static_cast<std::size_t>(size), ' ');
+  In.read(res.data(), size);
+  if(In.gcount() != size)
+    throw Exception("Not enough characters to read");
+  return res;
+}
+
+// Remove leading and trailing spaces (and other white space) if
+// Trim_space, and convert the field to T.
+template<class T>
+inline T convert_field(const std::string& Field, bool Trim_space)
+{
+  if(!Trim_space)
+    return string_to<T>(Field);
+  std::string t(Field);
+  boost::algorithm::trim(t);
+  return string_to<T>(t);
+}
+
+inline bool all_space(const std::string& Field)
+{
+  return Field.find_first_not_of(' ') == std::string::npos;
+}
+
+//-----------------------------------------------------------------------
 // Read a fixed size string, and convert to given type. It is unclear
 // if having extra spaces if for example a double is valid or not, but
 // we do have some files with this property. If requested, we can trim
@@ -43,100 +77,50 @@ inline std::string str_check_size(const boost::basic_format<char>& F, int sz)
 template<class T>
 inline T read_size(std::istream& In, int size, bool trim_space = false)
 {
-  char buf[1000];
-  In.read(buf, size);
-  if(In.gcount() != size)
-    throw Exception("Not enough characters to read");
-  if(!trim_space)
-    return boost::lexical_cast<T>(buf, static_cast<std::size_t>(size));
-  std::string t(buf, static_cast<std::size_t>(size));
-  boost::algorithm::trim(t);
-  return boost::lexical_cast<T>(t);
+  return convert_field<T>(read_field(In, size), trim_space);
 }
 
 template<>
 inline boost::optional<double>
 read_size<boost::optional<double>>(std::istream& In, int size, bool trim_space)
 {
-  char buf[1000];
-  In.read(buf, size);
-  if(In.gcount() != size)
-    throw Exception("Not enough characters to read");
-  for(int i = 0; i < size; ++i)
-    if(buf[i] != ' ') {
-      if(!trim_space)
-        return boost::lexical_cast<double>(buf, static_cast<std::size_t>(size));
-      else {
-        std::string t(buf, static_cast<std::size_t>(size));
-        boost::algorithm::trim(t);
-        return boost::lexical_cast<double>(t);
-      }
-    }
-  return boost::optional<double>();
+  std::string f = read_field(In, size);
+  if(all_space(f))
+    return boost::optional<double>();
+  return convert_field<double>(f, trim_space);
 }
 
 template<>
 inline boost::optional<int>
 read_size<boost::optional<int>>(std::istream& In, int size, bool trim_space)
 {
-  char buf[1000];
-  In.read(buf, size);
-  if(In.gcount() != size)
-    throw Exception("Not enough characters to read");
-  for(int i = 0; i < size; ++i)
-    if(buf[i] != ' ') {
-      if(!trim_space)
-        return boost::lexical_cast<int>(buf, static_cast<std::size_t>(size));
-      else {
-        std::string t(buf, static_cast<std::size_t>(size));
-        boost::algorithm::trim(t);
-        return boost::lexical_cast<int>(t);
-      }
-    }
-  return boost::optional<int>();
+  std::string f = read_field(In, size);
+  if(all_space(f))
+    return boost::optional<int>();
+  return convert_field<int>(f, trim_space);
 }
 
 // We use the convention that a missing number (so all spaces) is
 // returned as NaN, which we use as a holder for missing data
 inline double read_size_nan(std::istream& In, int size, bool trim_space = false)
 {
-  char buf[1000];
-  In.read(buf, size);
-  if(In.gcount() != size)
-    throw Exception("Not enough characters to read");
-  for(int i = 0; i < size; ++i)
-    if(buf[i] != ' ') {
-      if(!trim_space)
-        return boost::lexical_cast<double>(buf, static_cast<std::size_t>(size));
-      else {
-        std::string t(buf, static_cast<std::size_t>(size));
-        boost::algorithm::trim(t);
-        return boost::lexical_cast<double>(t);
-      }
-    }
-  return std::numeric_limits<double>::quiet_NaN();
+  std::string f = read_field(In, size);
+  if(all_space(f))
+    return std::numeric_limits<double>::quiet_NaN();
+  return convert_field<double>(f, trim_space);
 }
 
 // We use the convention that a missing number (so all spaces) is
-// returned as fill_value, which we use as a holder for missing data
+// returned as fill_value, which we use as a holder for missing data.
+// The field is read as a double and truncated to an int, so "12.0"
+// (or "12.7") gives 12.
 inline int read_size_fill(std::istream& In, int size, int fill_value = -9999,
                           bool trim_space = false)
 {
-  char buf[1000];
-  In.read(buf, size);
-  if(In.gcount() != size)
-    throw Exception("Not enough characters to read");
-  for(int i = 0; i < size; ++i)
-    if(buf[i] != ' ') {
-      if(!trim_space)
-        return boost::lexical_cast<double>(buf, static_cast<std::size_t>(size));
-      else {
-        std::string t(buf, static_cast<std::size_t>(size));
-        boost::algorithm::trim(t);
-        return boost::lexical_cast<double>(t);
-      }
-    }
-  return fill_value;
+  std::string f = read_field(In, size);
+  if(all_space(f))
+    return fill_value;
+  return static_cast<int>(convert_field<double>(f, trim_space));
 }
 
 //-----------------------------------------------------------------------

@@ -21,7 +21,7 @@ BOOST_AUTO_TEST_CASE(read_size_test)
   std::istringstream is("0042 1.25  abc  7  ");
   BOOST_CHECK_EQUAL(read_size<int>(is, 4), 42);
   // The space in front means it isn't a valid number without trimming
-  BOOST_CHECK_THROW(read_size<double>(is, 5), boost::bad_lexical_cast);
+  BOOST_CHECK_THROW(read_size<double>(is, 5), Exception);
   std::istringstream is2(" 1.25  abc");
   BOOST_CHECK_CLOSE(read_size<double>(is2, 5, true), 1.25, 1e-10);
   std::istringstream is3("12");

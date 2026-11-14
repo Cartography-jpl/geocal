@@ -56,8 +56,7 @@ MspiParaxialTransform::MspiParaxialTransform(const std::string& File_name)
   d_.resize(c_.shape());
   Array<double, 1> scratch;
   for(int i = 0; i < a_.rows(); ++i) {
-    std::string lbl = boost::lexical_cast<std::string>(
-        row_numbers[static_cast<std::size_t>(i)]);
+    std::string lbl = std::to_string(row_numbers[static_cast<std::size_t>(i)]);
     scratch.reference(config.value<Array<double, 1>>("a" + lbl));
     if(scratch.rows() != a_.cols())
       throw Exception("Coefficient is the wrong size");

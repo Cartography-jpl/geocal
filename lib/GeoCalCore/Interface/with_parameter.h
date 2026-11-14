@@ -1,7 +1,6 @@
 #pragma once
 #include "array_ad.h"
 #include <vector>
-#include <boost/lexical_cast.hpp>
 #include <boost/shared_ptr.hpp>
 
 namespace GeoCal {
@@ -63,7 +62,7 @@ public:
   {
     std::vector<std::string> res;
     for(int i = 0; i < parameter().rows(); ++i)
-      res.push_back("Parameter " + boost::lexical_cast<std::string>(i));
+      res.push_back("Parameter " + std::to_string(i));
     return res;
   }
 

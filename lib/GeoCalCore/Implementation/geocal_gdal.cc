@@ -5,7 +5,6 @@
 #include "planet_coordinate.h"
 #include "simple_dem.h"
 #include <gdal_priv.h>
-#include <boost/lexical_cast.hpp>
 using namespace GeoCal;
 
 //-----------------------------------------------------------------------
@@ -757,8 +756,7 @@ void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
   if(R.coordinate_converter)
     naif_code = R.coordinate_converter->naif_code();
   if(naif_code != CoordinateConverter::EARTH_NAIF_CODE)
-    D.SetMetadataItem("NAIF_CODE",
-                      boost::lexical_cast<std::string>(naif_code).c_str());
+    D.SetMetadataItem("NAIF_CODE", std::to_string(naif_code).c_str());
   D.SetMetadataItem("ERR_BIAS", to_s1(R.error_bias).c_str(), "RPC");
   D.SetMetadataItem("ERR_RAND", to_s1(R.error_random).c_str(), "RPC");
   D.SetMetadataItem("HEIGHT_OFF", to_s1(R.height_offset).c_str(), "RPC");

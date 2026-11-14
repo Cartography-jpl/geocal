@@ -9,7 +9,6 @@
 #include "dir_change.h"
 #include "planet_coordinate.h"
 #include <regex>
-#include <boost/lexical_cast.hpp>
 #include <boost/make_shared.hpp>
 #include <iostream>
 #include <sys/types.h>
@@ -278,7 +277,7 @@ Time SpiceHelper::parse_time(const std::string& Time_string)
   double frac = 0.0;
   std::smatch mt;
   if(std::regex_search(Time_string, mt, std::regex("(\\.\\d+)")))
-    frac = boost::lexical_cast<double>(mt[1].str());
+    frac = string_to<double>(mt[1].str());
   str2et_c(t.c_str(), &et);
   spice_error_check();
   return Time::time_et(et) + frac;
@@ -549,9 +548,9 @@ int SpiceHelper::name_to_body(const std::string& Name)
   // find the body.
   if(!found) {
     try {
-      res = boost::lexical_cast<int>(Name);
+      res = string_to<int>(Name);
       return res;
-    } catch(const boost::bad_lexical_cast& e) {
+    } catch(const Exception&) {
       // Ignore error, we'll drop through to the next error report
     }
   }
@@ -961,7 +960,7 @@ void SpicePlanetConstant::calc_data() const
     name = std::string(name_buf);
   else
     name = "Unknown";
-  std::string bname = boost::lexical_cast<std::string>(naif_code);
+  std::string bname = std::to_string(naif_code);
   int dim;
   double values[3];
   bodvrd_c(bname.c_str(), "RADII", 3, &dim, values);

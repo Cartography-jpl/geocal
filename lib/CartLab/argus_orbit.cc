@@ -9,7 +9,7 @@
 #include <vector>
 #include <regex>
 #include <boost/algorithm/string.hpp>
-#include <boost/lexical_cast.hpp>
+#include "string_to_number.h"
 #include <boost/foreach.hpp>
 #include "geocal_serialize_support.h"
 #ifdef HAVE_VICAR_RTL
@@ -276,14 +276,13 @@ void ArgusOrbit::init(const std::string& Fname)
         << ln_n << ", trouble parsing camera name";
       throw e;
     }
-    int cam_index = boost::lexical_cast<int>(m[1].str());
-    double toffset = boost::lexical_cast<double>(ln_s[2]);
-    Geodetic pos(boost::lexical_cast<double>(ln_s[3]),
-                 boost::lexical_cast<double>(ln_s[4]),
-                 boost::lexical_cast<double>(ln_s[5]));
-    double roll = boost::lexical_cast<double>(ln_s[6]);
-    double pitch = boost::lexical_cast<double>(ln_s[7]);
-    double heading = boost::lexical_cast<double>(ln_s[8]);
+    int cam_index = string_to<int>(m[1].str());
+    double toffset = string_to<double>(ln_s[2]);
+    Geodetic pos(string_to<double>(ln_s[3]), string_to<double>(ln_s[4]),
+                 string_to<double>(ln_s[5]));
+    double roll = string_to<double>(ln_s[6]);
+    double pitch = string_to<double>(ln_s[7]);
+    double heading = string_to<double>(ln_s[8]);
     boost::shared_ptr<ArgusOrbitData> od(
         new ArgusOrbitData(epoch + toffset, frame_fname, cam_index, pos, vel,
                            roll, pitch, heading));

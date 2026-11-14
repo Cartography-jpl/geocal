@@ -238,7 +238,7 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 | cxx-python-skeleton scratch build | `/home/smyth/Local/cxx-python-skeleton-build/build-pixi` | `/data2/smythdata/cxx-python-skeleton-build/build` |
 | framework | `/home/smyth/Local/framework` | `/data2/smythdata/framework` |
 | maia-misc-tools | `/home/smyth/Local/maia-misc-tools` | not on frenchpeas |
-| ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | | `/data2/smythdata/ecostress-level1` (current `master` since 2026-11-13) |
+| ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | `/ldata/smyth/ecostress-level1` (at `27fabc7`), linked as `/ssdata/smyth/ecostress-level1` | `/data2/smythdata/ecostress-level1` (current `master` since 2026-11-13) |
 
 ### frenchpeas (Mike's home machine)
 

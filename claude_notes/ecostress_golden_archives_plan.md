@@ -83,7 +83,7 @@ Results on frenchpeas, 2026-11-14: 8 ok with the ECOSTRESS source; 1 ok and 7 sk
    `L1bGeoQaFile` reading these QA files (ECOSTRESS has `tests/unit/l1b_geo_qa_file_test.py`). The thing to
    watch is `serialize_read_generic_string` returning the right python class for an object whose class is in
    a second extension module.
-3. **rifle:** run the test there once, see §0.6.
+3. ~~**rifle:** run the test there once, see §0.6.~~ Done 2026-11-14: 8 ok, 0 failed, 0 skipped; `make check` 214/214.
 4. **Not covered by any real archive:** `EcostressOrbitL0Fix`, `EcostressOrbitOffsetCorrection`,
    `EcostressImageGroundConnectionSubset`, `EcostressTimeTableSubset`, `GroundCoordinateArray`,
    `EcostressRadApply`, `EcostressRadAverage`, `Resampler`, `SimulatedRadiance`,

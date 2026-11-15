@@ -241,7 +241,7 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 | framework | `/home/smyth/Local/framework` | `/data2/smythdata/framework` |
 | maia-misc-tools | `/home/smyth/Local/maia-misc-tools` | not on frenchpeas |
 | MSPI-Shared build (the AirMSPI classes in `lib/Mspi`, `--with-mspi-shared`) | `/ldata/smyth/geocal-build/build-mspi-shared` (`--with-msp --with-mspi-shared=/home/smyth/Local/MSPI-Shared/install`, added 2026-11-14) | not built |
-| ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | `/ldata/smyth/ecostress-level1`, linked as `/ssdata/smyth/ecostress-level1` (`master` at `27fabc7` on 2026-11-14; the test needs the `geocal_2.0` branch, which isn't there until it is pushed) | `/data2/smythdata/ecostress-level1`, on branch `geocal_2.0` (made 2026-11-14 from `master` `27fabc7`; the branch only exists here until it is pushed) |
+| ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | `/ldata/smyth/ecostress-level1`, linked as `/ssdata/smyth/ecostress-level1` (the test needs the `geocal_2.0` branch, pulled from frenchpeas on 2026-11-15) | `/data2/smythdata/ecostress-level1`, on branch `geocal_2.0` (made 2026-11-14 from `master` `27fabc7`; rifle pulls it from here) |
 
 ### frenchpeas (Mike's home machine)
 
@@ -252,6 +252,8 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 - All dependencies come from the pixi env, including AFIDS/`vicarb`, the GDAL VICAR plugin and `SPICEDATA`.
 - Not installed (expected skips): MSP, ISIS, MSPI-Shared (so the AirMSPI classes and their tests; the source is in
   `/data2/smythdata/MSPI-Shared`, not built), Mars SPICE kernels, `/raid` and other JPL test data.
+- Work reaches rifle by a `git pull` run on rifle from frenchpeas, not a push from frenchpeas: JPL's firewall
+  allows ssh out, not in.
 - The git remote is `github.com:Cartography-jpl/geocal` (public GitHub), not github.jpl.nasa.gov. `gh` is installed at the system level (`/usr/bin/gh`), not in the pixi env.
 - Every run prints `WARNING: RDRND generated: 0xffffffff ...`. This is harmless: the Ryzen 3000 RDRAND instruction is broken, and the software falls back to another random source.
 - The system `/bin/sh` links against Gentoo's newer libreadline, which is how gotcha 8 was found.

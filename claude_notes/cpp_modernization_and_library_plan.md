@@ -71,7 +71,7 @@ the GFM camera changed, which the MSP and JPL data tests run); then a plan revie
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | `make_shared` (about 840 sites) | Phase 5 |
-| ~~Phase 2 on rifle: an MSP build, the Boost ≥ 1.88 path of `boost_pcall.h`, and `ecostress_archive_check`~~ Done 2026-11-14 on rifle (log): MSP build and `ecostress_archive_check` pass; Boost 1.92 builds and passes the C++ tests 214/214 | —. Since then (review pass 1) the test needs ECOSTRESS's `geocal_2.0` branch, which is only on frenchpeas: push it, or expect SKIP on rifle |
+| ~~Phase 2 on rifle: an MSP build, the Boost ≥ 1.88 path of `boost_pcall.h`, and `ecostress_archive_check`~~ Done 2026-11-14 on rifle (log): MSP build and `ecostress_archive_check` pass; Boost 1.92 builds and passes the C++ tests 214/214 | —. Since then (review pass 1) the test needs ECOSTRESS's `geocal_2.0` branch; rifle pulled it from frenchpeas on 2026-11-15 |
 | ~~New afids packages for frenchpeas~~ Done 2026-11-14 (log): the default env is on the `_2` packages (python 3.14, Boost 1.92, gcc 16, automake 1.20; the generated autotools files regenerated), the python 3.14 `forkserver` failures fixed. `env/gcc14` stays at the minimums (Boost 1.84, python 3.13) on its older packages | — |
 | The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: ~~one include in Phase 3~~ (done 2026-11-14, ECOSTRESS `geocal_2.0` `77f1cf1`), one line in Phase 4 (both can be fixed in ECOSTRESS `master` in a way geocal 1.28 also builds, or in the test's shim), then every pointer in Phase 5, which needs a converted copy of the eight sources (§5 Phases 3–5; `ecostress_golden_archives_plan.md` §0.5) | Phases 3 and 4 "Before starting"; Phase 5: the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
 | ~~The 4 bug fixes of Phase 2~~ Ported in backport batch 2 (2026-11-14) | — |
@@ -83,7 +83,7 @@ the GFM camera changed, which the MSP and JPL data tests run); then a plan revie
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13) |
-| Later backport batches to `maintain_1.28`; the branch is not pushed | After each review pass (§5 "Review passes"); pending list in the log |
+| Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15) | After each review pass (§5 "Review passes"); pending list in the log |
 | ECOSTRESS's own `L1bGeoQaFile.tpcol()` fails on collection 3 files (their tie point datasets are empty); found 2026-11-14, a bug in ECOSTRESS, not geocal | Downstream (§5 "After this plan") |
 | The downstream repositories, the conda package, the merge to `master` | Out of scope (maintainer, 2026-11-13): planned later; advice in §5 "After this plan" |
 
@@ -2605,7 +2605,8 @@ the upstream repository. The maintainer does the push and the copies to
 other repositories.
 
 * **Push the shared m4 changes upstream, then copy them to the other
-  repositories.** `config/m4` is a git subtree of `autoconf-repo`
+  repositories** (maintainer, 2026-11-15: eventually, not now; remind at
+  the end of the plan, together with the next item). `config/m4` is a git subtree of `autoconf-repo`
   (`config/m4/README.md`; this checkout has no `autoconf-repo` remote yet).
   geocal has changed it since the last copy:
   * `afids_common.m4`: the "is CXX on the system" check tests the first
@@ -2622,14 +2623,16 @@ other repositories.
     frenchpeas `cxx-python-skeleton` (and `maintain_1.28`, if the fixes
     are backported); on rifle check framework and the other AFIDS
     repositories.
-* **The afids packages' own `.pc` files have `-R` too**: `carto.pc` and
-  `vicar-rtl.pc` (`Libs: -R${libdir} ...`, from the afids-carto and
-  vicar-rtl sources). geocal's configure converts them for `geocal.pc`, but
-  anything else reading them with gcc or clang fails the same way. Fix in
-  those sources (they likely take it from the same m4) when the packages
-  are next built.
+* **After the m4 push: the carto and vicar-rtl repositories, then the
+  afids channel** (maintainer, 2026-11-15: eventually; remind at the end
+  of the plan). Pull the
+  updated `config/m4` into the afids-carto and vicar-rtl repositories, then
+  rebuild afids-conda-channel. (Their `carto.pc` and `vicar-rtl.pc` are
+  fine as they are; geocal's configure converts their `-R` for `geocal.pc`.)
 * ~~**libblitz build 1002**~~: done 2026-11-15 (in the channel, pinned in
   `env/`). Still to do: the `env/osx` lock, on a Mac (it doesn't pin
   libblitz; macOS Blitz always had the llvm header).
-* **Nothing is pushed**: `develop_2_0`, `maintain_1.28`, ECOSTRESS's
-  `geocal_2.0` (`ecostress_archive_check` is SKIP on rifle until it is).
+* **Branches reach rifle by a pull from rifle**, never a push from
+  frenchpeas (JPL's firewall allows ssh out, not in). On 2026-11-15 rifle
+  pulled `develop_2_0`, `maintain_1.28` and ECOSTRESS's `geocal_2.0`; later
+  commits on frenchpeas need the same pull before the rifle checks.

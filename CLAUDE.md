@@ -138,7 +138,7 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
 **Required:**
 - Boost ≥ 1.84
 - Blitz++ ≥ 0.9
-- GSL
+- Eigen ≥ 3.4 (header only, with its `unsupported/Eigen/NonLinearOptimization`; replaced GSL in 2.0)
 - CSPICE (shared library version)
 - GDAL
 - Python ≥ 3.5

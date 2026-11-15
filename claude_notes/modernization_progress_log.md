@@ -2063,8 +2063,10 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * **Golden archives: unchanged**, including `RsmRationalPolynomial`, whose fresh write is checked byte for byte.
   `make check` 216/216, python 2180 passed, 0 warnings.
 * Found on the way: `geocal.pc`'s `Libs` has `-R${libdir}` (gcc rejects `-R`) and lacks `-lvicar_rtl` and
-  `-lcarto`, so a downstream program linking through `pkg-config --libs geocal` fails. To fix after this phase's
-  steps (a bug: backport line then).
+  `-lcarto`, so a downstream program linking through `pkg-config --libs geocal` fails. Looked at after step 6:
+  the `-R` comes from the m4 macros (`HDF5_LIBS` has it too) and assumes a libtool consumer, and the missing
+  libraries resolve with conda's `LDFLAGS` (`-rpath-link`). Not changed; an open item for the maintainer (see the
+  plan's open items).
 
 ### 2026-11-14: Phase 3 step 4, 1-D roots
 
@@ -2109,3 +2111,19 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   overload, and five docstrings that gained a final period. Those come from regenerated wrappers: every
   wrapper was regenerated (`geocal_exception.i` is imported by all of them) with the env's SWIG 4.4.1 and
   doxygen; the wrappers are in their own commit.
+
+### 2026-11-15: Phase 3 end of phase checks (frenchpeas)
+
+* `check_all.sh --clean` over `build-pixi`, `build-gcc14`, `build-clang`, `build-werror`, and `build-noser`
+  (`--cxx-only`): build, `make check`, warnings (no new ones), golden and `ecostress_archive_check` (9 ok) pass
+  in every build, format and engine names too. Lint found one thing, in new code:
+  `bugprone-implicit-widening-of-multiplication-result` on `maxfev` in `geocal_root.cc`; fixed (`73416e36`).
+* `make install`, `make installcheck`: 2179 passed, 359 skipped, 14 xfailed, no failure.
+* Sanitizer build (`build-asan`, `make -j12 check`): 214/214.
+* Coverage: 89.0% C++ tests alone, 90.9% with Python, the same as the baseline
+  (`phase3_baseline/coverage_summary_before.md`); 158 fewer lines (the GSL wrappers). `geocal_root.cc` 104 of
+  109 lines run, `geocal_linear_algebra.cc` 56 of 58. The coverage build's Python run has one failure,
+  `rsm_tiepoint_test` timing out at `-O0`; the baseline coverage run had it too (with 6 more).
+* Cleanup: the baseline worktree `geocal-p3base` and its coverage build removed; the summary and API snapshot
+  stay in `geocal-build/phase3_baseline`.
+* Still to do: the rifle run (MSP, JPL data, MSPI-Shared), then the plan review.

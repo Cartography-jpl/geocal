@@ -3,10 +3,10 @@
 **Date:** 2026-10-22 (revised the same day after maintainer feedback; updated 2026-11-07 from the finished skeleton
 rehearsal, §0, then from an independent review of this plan, §0.5; updated 2026-11-09 from the skeleton's fresh review
 and its serialization/Blitz plan, §0.6)
-**Status (2026-11-14):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
+**Status (2026-11-15):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
-(2026-11-14). Phases 3–8 have not started. What is still open from the finished phases, and who owns it, is in
+(2026-11-14), review pass 1 and Phase 3 (2026-11-15). Phases 4–8 have not started. What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7) and again
 after Phase 2, on 2026-11-14 (§0.8).
 **Where the record is:** `modernization_progress_log.md` has what each finished step did, measured and found.
@@ -23,7 +23,8 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** review pass 1 (§5 "Review passes"), then Phase 3.
+**Next:** the Phase 3 run on rifle (MSP, the JPL data, the MSPI-Shared build), a plan review (to be §0.9, as §0.8
+was after Phase 2), then Phase 4.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -40,9 +41,9 @@ documents get some facts wrong, so every number below was measured from the
 current tree (`git ls-files`, generated `*_wrap.cc` excluded) and from the
 reference pixi environment at `../geocal-build/build-pixi`.
 
-## Current state and open items (2026-11-14)
+## Current state and open items (2026-11-15)
 
-Checked against the tree at `0934a7dd`.
+Checked against the tree at `73416e36`.
 
 **Done** (the record of each is in `modernization_progress_log.md`): Phase T; Phase 0, including the real
 ECOSTRESS archives (2026-11-14); Phase 1; the "Before Phase 2" step (the bug triage, the rifle checks with MSP
@@ -53,9 +54,12 @@ phase checks passed on frenchpeas 2026-11-14, sanitizer and clang builds include
 afids packages (python 3.14, Boost 1.92, gcc 16), the end checks on that env (`check_all.sh` over the five
 builds, `make installcheck` with no failure, the sanitizer build), the header rerun of the wide clang-tidy run
 (no bug), and backport batch 2 (10 commits on `maintain_1.28`, gcc 15.2 and gcc 11.2, not pushed). rifle's
-MSPI-Shared fixes are merged.
+MSPI-Shared fixes are merged. **Phase 3** (GSL removed, Eigen and Boost instead, §3.4; 2026-11-15): end of
+phase checks passed on frenchpeas (`check_all.sh` over the five builds, `make installcheck`, the sanitizer
+build, coverage unchanged at 89.0% / 90.9%).
 
-**Next: Phase 3** (GSL removal, §3.4), starting with its "Before starting" list.
+**Next:** the Phase 3 checks on rifle (an MSP build, the JPL data tests, the MSPI-Shared build; `rsm.cc`, `geocal_rpc.cc` and
+the GFM camera changed, which the MSP and JPL data tests run); then a plan review (to be §0.9); then Phase 4.
 
 **Open from the finished phases, each with its owner:**
 
@@ -67,9 +71,12 @@ MSPI-Shared fixes are merged.
 | `make_shared` (about 840 sites) | Phase 5 |
 | ~~Phase 2 on rifle: an MSP build, the Boost ≥ 1.88 path of `boost_pcall.h`, and `ecostress_archive_check`~~ Done 2026-11-14 on rifle (log): MSP build and `ecostress_archive_check` pass; Boost 1.92 builds and passes the C++ tests 214/214 | —. Since then (review pass 1) the test needs ECOSTRESS's `geocal_2.0` branch, which is only on frenchpeas: push it, or expect SKIP on rifle |
 | ~~New afids packages for frenchpeas~~ Done 2026-11-14 (log): the default env is on the `_2` packages (python 3.14, Boost 1.92, gcc 16, automake 1.20; the generated autotools files regenerated), the python 3.14 `forkserver` failures fixed. `env/gcc14` stays at the minimums (Boost 1.84, python 3.13) on its older packages | — |
-| The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: one include in Phase 3, one line in Phase 4 (both can be fixed in ECOSTRESS `master` in a way geocal 1.28 also builds, or in the test's shim), then every pointer in Phase 5, which needs a converted copy of the eight sources (§5 Phases 3–5; `ecostress_golden_archives_plan.md` §0.5) | Phases 3 and 4 "Before starting"; Phase 5: the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
+| The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: ~~one include in Phase 3~~ (done 2026-11-14, ECOSTRESS `geocal_2.0` `77f1cf1`), one line in Phase 4 (both can be fixed in ECOSTRESS `master` in a way geocal 1.28 also builds, or in the test's shim), then every pointer in Phase 5, which needs a converted copy of the eight sources (§5 Phases 3–5; `ecostress_golden_archives_plan.md` §0.5) | Phases 3 and 4 "Before starting"; Phase 5: the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
 | ~~The 4 bug fixes of Phase 2~~ Ported in backport batch 2 (2026-11-14) | — |
 | ~~rifle's MSPI-Shared fixes (`7259d360`) for `maintain_1.28`~~ Ported on rifle 2026-11-14 (log): `maintain_1.28` `11acb154` | — |
+| `geocal.pc` assumes a libtool consumer: its `Libs` (and the `HDF5_LIBS`, `HDFEOS5_LIBS` the shared m4 macros give it) use `-R`, which gcc rejects, so `pkg-config --libs geocal` fails in a plain gcc link (found in Phase 3; libtool users such as ECOSTRESS are fine). Options: `Libs: -lgeocal` with the dependencies in `Libs.private` (the shared library already lists them in `NEEDED`), or `-Wl,-rpath,` in the m4 macros | Maintainer decision; with the downstream work (§5 "After this plan") |
+| The `env/osx` lock doesn't have Eigen yet (Phase 3 added it to the manifest; locking needs the afids osx packages) | Next time on a Mac |
+| `make -j` right after an `.am` change sometimes stops with "Makefile.in Error 9" once automake has rewritten `Makefile.in`; rerunning make goes on (seen twice in Phase 3, automake 1.20) | Note; look at it if it gets in the way |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13) |
@@ -683,6 +690,8 @@ pilot, and use it first at the binding and IO boundaries. It is not needed
 for anything before that.
 
 ### 3.4 GSL → Eigen + Boost.Math
+
+*Done in Phase 3 (2026-11-14): see the Phase 3 record in §5. The table below is the plan as it was.*
 
 GSL is required and GPL-3.0, while GeoCal is BSD-3. The usage turned out to
 be **small and easy to map**. There are five areas, about 15 call sites
@@ -1329,30 +1338,34 @@ coverage build.
 framework and the skeleton should take.
 
 ### Phase 3: GSL removal (§3.4)
-**Before starting** (added 2026-11-14):
-* The baseline of "How each phase runs".
-* Add `eigen` to the env files: `env/linux`, `env/gcc14`, `env/newest` and `env/osx` (it is in none; Phase
-  0 step 4 planned it). Check that the package has `unsupported/Eigen/NonLinearOptimization`, which the N-D
-  root row of §3.4 uses, and give Eigen's include directory to the compiler as `-isystem`, like the other
-  third-party headers, or its warnings fail the build.
-* **The golden archives:** an object that comes out of a fit or a solver is written fresh by the golden
-  test and compared with the file (three are already marked `fresh_write_machine_dependent`). Replacing
-  the solver changes those bytes in the last digits. List the entries before starting, compare old and new
-  numerically, and only then `make golden-update` for them, as an intended change. Reading every golden
-  file, and the ECOSTRESS archives, must not change at all.
-* **ECOSTRESS:** `ecostress_image_ground_connection.h` includes `geocal_gsl_root.h` and calls `root` and
-  `root_with_derivative`. Keep those functions (§3.4). If the header is renamed, `ecostress_archive_check`
-  stops compiling: give the test's include directory (`ecostress_archive/include/geocal/` in the build) a
-  forwarding `geocal_gsl_root.h`, or change the include on ECOSTRESS's `geocal_2.0` branch (step E2 of
-  "The ECOSTRESS C++ library"), which is the simpler of the two now that the branch exists.
-
-Then Gauss–Legendre → LU → least squares → 1-D roots → N-D roots, one commit
-each, with old and new results compared side by side. Then remove GSL from
-`configure.ac`, `geocal.am`, `geocal.pc.in` (`GSL_LIBS`) and
-`geocal_exception.h`. Remove `gsl_check`, `gsl_fit`, the N-D `gsl_root` and
-`gsl_invert` from the C++ and Python API (no compatibility wrappers; the
-SWIG wrappers are regenerated in their own commit), and fix any downstream
-callers as part of the 2.0 migration.
+***Done 2026-11-14*** (details in the log, "Phase 3"). GeoCal no longer uses GSL; Eigen (header only,
+`eigen >= 3.4` with its `unsupported/Eigen/NonLinearOptimization`) is required, through
+`config/m4_local/ac_eigen.m4` (`-isystem`, not used by any installed header), in all four env files.
+* **Before starting:** the baseline (`geocal-build/phase3_baseline`, coverage from a worktree at the baseline
+  commit so the phase's edits couldn't leak in); Eigen in the envs; the golden entries a solver change can
+  move listed; `script/golden_numeric_diff.py` written for comparing rewritten archives as numbers (not needed
+  in the end: no archive changed).
+* **One commit per row of §3.4, each compared side by side with GSL** (the installed GSL build against the new
+  `libgeocal` preloaded, plus scratch programs calling GSL and Eigen directly):
+  1. Gauss-Legendre (`RefractionMsp`): Boost's 10 point table; identical in every bit.
+  2. LU: `invert` and `LsmMatcher::solve` on Eigen `PartialPivLU`, with GSL's zero pivot error kept
+     (`geocal_linear_algebra.h`; internal `geocal_eigen.h` converts Blitz and Eigen). Inverses agree to
+     rounding; LSM matches to 4e-14 pixel.
+  3. Least squares: `linear_least_squares` (plain and weighted), with GSL's column balancing and SVD
+     truncation. `Rpc.fit` identical to 4e-14 with the same blunders found; `generate_rpc`'s image
+     coordinates to 3e-11 pixel (its correlated coefficients move more).
+  4. 1-D roots: already Boost's `toms748_solve`; dead GSL code removed.
+  5. N-D roots: `root(VFunctor[WithDerivative], ...)` on Eigen's `HybridNonLinearSolver` (the same MINPACK
+     method), with **GSL's stopping rule** (first point with sum |f| < `Residual`, tested in the functor
+     adapter; the callers ask for 0.1 pixel). `Rpc` and `Rsm` ground coordinates identical in every bit.
+  6. GSL removed: `gsl_fit`, `gsl_invert`, `GslMatrix`/`GslVector`, `gsl_check`, `no_gsl_abort` (C++ and
+     python, no compatibility wrappers); `geocal_gsl_root.h` renamed `geocal_root.h` (ECOSTRESS's include
+     changed on its `geocal_2.0` branch, `77f1cf1`); `AC_GSL(optional)` only for the carto library; GSL not in
+     `libgeocal`'s `NEEDED` or `geocal.pc`. The SWIG wrappers regenerated in their own commit.
+* **Golden archives: none changed.** API snapshot: only the intended removals and the new `root` overload (and
+  five docstrings that gained a period from the regenerated wrappers). Release note: "GSL removed; Eigen
+  required".
+* End of phase checks and coverage: in the log (2026-11-14, "Phase 3 end").
 
 ### Phase 4: Types that cross into serialization and SWIG
 **Before starting:**
@@ -2540,6 +2553,7 @@ same commit.
 | **Applying clang-tidy fixes one check at a time from one export garbled two files:** the offsets of the later checks were for the file before the first check's fixes and the reformat. Apply all exported fixes in one `clang-apply-replacements` run, or export again after each | same | F1 step 5 |
 | **`readability-make-member-function-const` is wrong for this kind of code:** it asks for `const` on a setter that changes state through a pointer member, and on a function that writes a file | same | Leave it off; apply its right findings by hand |
 | **The `.pc` file had no `-pthread`**, and a downstream compile with strict `-std=c++23` stopped in Blitz's thread safety check (the library's own build gets the flag from `AX_PTHREAD`) | 2026-11-14 | Check what framework's `.pc` or CMake config exports once it builds as strict C++23 |
+| **GSL → Eigen and Boost (geocal Phase 3):** to get GSL's answers back, not just a root: least squares with GSL's power of 2 column balancing and SVD truncation at machine epsilon (coefficients then agree to 1e-14); the N-D solver is Eigen's `HybridNonLinearSolver` (the MINPACK method GSL's hybrids use), but GSL stops at the first point with sum \|f\| below the residual while Eigen stops on step size and runs several iterations per `solveOneStep`, so the residual test goes in the functor adapter (returning -1 stops Eigen; the functor must be `const`, with mutable state); with that, ground coordinates were identical in every bit. Side by side meant: the installed old build against the new library preloaded (`LD_PRELOAD`), plus scratch programs calling both libraries; a rank deficient test matrix isn't a fair comparison of two truncated SVDs. `config/m4_local/ac_eigen.m4` gives `-isystem` | 2026-11-14, Phase 3 | If framework uses GSL (its own GPL issue), the same mapping; take `ac_eigen.m4` and `geocal_eigen.h` (Blitz ↔ Eigen) |
 | **The env update to python 3.14, Boost 1.92 and gcc 16:** `multiprocessing` defaults to `forkserver`, so code that relies on `fork` (pools created at a script's top level, workers writing into a shared `np.memmap`, `Process` subclasses with unpicklable state) failed or would silently lose output; gcc 16 gives a false `-Warray-bounds` through a temporary `shared_ptr` with a null deleter (`our_shared_ptr::reset`); the env's automake moved from 1.17 to 1.20, so the committed autotools files had to be regenerated once | 2026-11-14, env update and the two entries after it | framework's python: ask for `get_context("fork")` where it relies on fork. Its own move to python 3.14 and gcc 16 will meet the rest |
 
 ### 11.2 For the skeleton

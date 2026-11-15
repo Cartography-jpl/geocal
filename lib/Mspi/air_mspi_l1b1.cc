@@ -249,7 +249,7 @@ AirMspiL1b1::AirMspiL1b1
  int Tile_number_sample,
  unsigned int Number_tile
 )
-  : l1b1_file_(new AirMspiL1b1File(Fname, Swath_to_use, Tile_number_line, 
+  : l1b1_file_(new AirMspiL1b1File(Fname, Swath_to_use, 0, -1, Tile_number_line,
 				   Tile_number_sample, Number_tile))
 {
   initialize(l1b1_file_);

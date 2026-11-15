@@ -168,20 +168,6 @@ BOOST_AUTO_TEST_CASE(range_inclusive_and_nan)
   }
 }
 
-BOOST_AUTO_TEST_CASE(gsl_check_status)
-{
-  gsl_check(0);
-  BOOST_CHECK_THROW(gsl_check(GSL_EDOM), Exception);
-  try {
-    gsl_check(GSL_EDOM);
-  } catch(const Exception& e) {
-    BOOST_CHECK(std::string(e.what()).contains("GSL error"));
-  }
-  // Turning off the abort handler is safe to call repeatedly
-  no_gsl_abort();
-  no_gsl_abort();
-}
-
 BOOST_AUTO_TEST_CASE(range_check_types)
 {
   // T comes from the value; the limits convert to it.

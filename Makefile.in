@@ -424,8 +424,7 @@ am___swig_wrap_la_SOURCES_DIST = @swigsrc@/swig_quaternion_wrap.cc \
 	@swigsrc@/geocal_exception_wrap.cc @swigsrc@/functor_wrap.cc \
 	@swigsrc@/vfunctor_with_derivative_wrap.cc \
 	@swigsrc@/dfunctor_with_derivative_wrap.cc \
-	@swigsrc@/statistic_wrap.cc @swigsrc@/geocal_gsl_fit_wrap.cc \
-	@swigsrc@/geocal_gsl_root_wrap.cc \
+	@swigsrc@/statistic_wrap.cc @swigsrc@/geocal_root_wrap.cc \
 	@swigsrc@/geocal_time_wrap.cc @swigsrc@/tiled_file_wrap.cc \
 	@swigsrc@/geocal_fftw_wrap.cc \
 	@swigsrc@/image_coordinate_wrap.cc @swigsrc@/tie_point_wrap.cc \
@@ -610,8 +609,7 @@ am__objects_3 = @swigsrc@/_swig_wrap_la-swig_quaternion_wrap.lo \
 	@swigsrc@/_swig_wrap_la-vfunctor_with_derivative_wrap.lo \
 	@swigsrc@/_swig_wrap_la-dfunctor_with_derivative_wrap.lo \
 	@swigsrc@/_swig_wrap_la-statistic_wrap.lo \
-	@swigsrc@/_swig_wrap_la-geocal_gsl_fit_wrap.lo \
-	@swigsrc@/_swig_wrap_la-geocal_gsl_root_wrap.lo \
+	@swigsrc@/_swig_wrap_la-geocal_root_wrap.lo \
 	@swigsrc@/_swig_wrap_la-geocal_time_wrap.lo \
 	@swigsrc@/_swig_wrap_la-tiled_file_wrap.lo \
 	@swigsrc@/_swig_wrap_la-geocal_fftw_wrap.lo \
@@ -833,13 +831,11 @@ am__libgeocal_la_SOURCES_DIST = @srcsupport@/geocal_thread_pool.cc \
 	@srcsupport@/auto_derivative.cc @srcsupport@/array_ad.cc \
 	@srcsupport@/geocal_exception.cc @srcsupport@/tiled_file.cc \
 	@srcsupport@/geocal_quaternion.cc \
-	@srcsupport@/geocal_gsl_matrix.cc \
 	@srcsupport@/geocal_linear_algebra.cc \
-	@srcsupport@/geocal_eigen.h @srcsupport@/geocal_gsl_fit.cc \
-	@srcsupport@/functor.cc \
+	@srcsupport@/geocal_eigen.h @srcsupport@/functor.cc \
 	@srcsupport@/vfunctor_with_derivative.cc \
 	@srcsupport@/dfunctor_with_derivative.cc \
-	@srcsupport@/geocal_gsl_root.cc @srcsupport@/geocal_time.cc \
+	@srcsupport@/geocal_root.cc @srcsupport@/geocal_time.cc \
 	@srcsupport@/covariance.cc @srcsupport@/statistic.cc \
 	@srcsupport@/blitz_array_serialize_support.cc \
 	@srcsupport@/geocal_fftw.cc @srcsupport@/hdf_file.cc \
@@ -1036,13 +1032,11 @@ am_libgeocal_la_OBJECTS =  \
 	@srcsupport@/libgeocal_la-geocal_exception.lo \
 	@srcsupport@/libgeocal_la-tiled_file.lo \
 	@srcsupport@/libgeocal_la-geocal_quaternion.lo \
-	@srcsupport@/libgeocal_la-geocal_gsl_matrix.lo \
 	@srcsupport@/libgeocal_la-geocal_linear_algebra.lo \
-	@srcsupport@/libgeocal_la-geocal_gsl_fit.lo \
 	@srcsupport@/libgeocal_la-functor.lo \
 	@srcsupport@/libgeocal_la-vfunctor_with_derivative.lo \
 	@srcsupport@/libgeocal_la-dfunctor_with_derivative.lo \
-	@srcsupport@/libgeocal_la-geocal_gsl_root.lo \
+	@srcsupport@/libgeocal_la-geocal_root.lo \
 	@srcsupport@/libgeocal_la-geocal_time.lo \
 	@srcsupport@/libgeocal_la-covariance.lo \
 	@srcsupport@/libgeocal_la-statistic.lo \
@@ -1268,11 +1262,9 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcsupport@/ostream_pad_test.cc @srcsupport@/tile_test.cc \
 	@srcsupport@/tiled_file_test.cc \
 	@srcsupport@/memory_map_array_test.cc \
-	@srcsupport@/geocal_gsl_matrix_test.cc \
 	@srcsupport@/geocal_matrix_test.cc \
 	@srcsupport@/geocal_quaternion_test.cc \
-	@srcsupport@/geocal_gsl_fit_test.cc \
-	@srcsupport@/geocal_gsl_root_test.cc \
+	@srcsupport@/geocal_root_test.cc \
 	@srcsupport@/covariance_test.cc @srcsupport@/statistic_test.cc \
 	@srcsupport@/generic_object_map_test.cc \
 	@srcsupport@/weak_ptr_serialize_support_test.cc \
@@ -1494,11 +1486,9 @@ am_geocal_test_all_OBJECTS =  \
 	@srcsupport@/geocal_test_all-tile_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-tiled_file_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-memory_map_array_test.$(OBJEXT) \
-	@srcsupport@/geocal_test_all-geocal_gsl_matrix_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-geocal_matrix_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-geocal_quaternion_test.$(OBJEXT) \
-	@srcsupport@/geocal_test_all-geocal_gsl_fit_test.$(OBJEXT) \
-	@srcsupport@/geocal_test_all-geocal_gsl_root_test.$(OBJEXT) \
+	@srcsupport@/geocal_test_all-geocal_root_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-covariance_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-statistic_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-generic_object_map_test.$(OBJEXT) \
@@ -2142,12 +2132,10 @@ am__depfiles_remade =  \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-generic_object_map_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_exception_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_fftw_test.Po \
-	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Po \
-	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Po \
-	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_linear_algebra_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_matrix_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_quaternion_test.Po \
+	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_static_sort_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_temp_file_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_thread_pool_test.Po \
@@ -2175,11 +2163,9 @@ am__depfiles_remade =  \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-generic_object_map.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_fftw.Plo \
-	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Plo \
-	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Plo \
-	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_root.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_linear_algebra.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_quaternion.Plo \
+	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_root.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_temp_file.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_thread_pool.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_time.Plo \
@@ -2248,9 +2234,8 @@ am__depfiles_remade =  \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_exception_wrap.Plo \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_fftw_wrap.Plo \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gdal_wrap.Plo \
-	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_fit_wrap.Plo \
-	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_root_wrap.Plo \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_quaternion_wrap.Plo \
+	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_root_wrap.Plo \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_rpc_wrap.Plo \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_temp_file_wrap.Plo \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_thread_pool_wrap.Plo \
@@ -2511,14 +2496,12 @@ am__geocalinc_HEADERS_DIST = @srcsupport@/geocal_config.h \
 	@srcsupport@/printable.h @srcsupport@/geocal_exception.h \
 	@srcsupport@/string_to_number.h @srcsupport@/tile.h \
 	@srcsupport@/tiled_file.h @srcsupport@/memory_map_array.h \
-	@srcsupport@/geocal_gsl_matrix.h @srcsupport@/geocal_matrix.h \
-	@srcsupport@/geocal_quaternion.h \
+	@srcsupport@/geocal_matrix.h @srcsupport@/geocal_quaternion.h \
 	@srcsupport@/geocal_autoderivative_quaternion.h \
-	@srcsupport@/geocal_linear_algebra.h \
-	@srcsupport@/geocal_gsl_fit.h @srcsupport@/functor.h \
+	@srcsupport@/geocal_linear_algebra.h @srcsupport@/functor.h \
 	@srcsupport@/vfunctor_with_derivative.h \
 	@srcsupport@/dfunctor_with_derivative.h \
-	@srcsupport@/geocal_gsl_root.h @srcsupport@/geocal_time.h \
+	@srcsupport@/geocal_root.h @srcsupport@/geocal_time.h \
 	@srcsupport@/toolkit_time_interface.h \
 	@srcsupport@/covariance.h @srcsupport@/statistic.h \
 	@srcsupport@/blitz_array_serialize_support.h \
@@ -3531,13 +3514,11 @@ libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
 	@srcsupport@/auto_derivative.cc @srcsupport@/array_ad.cc \
 	@srcsupport@/geocal_exception.cc @srcsupport@/tiled_file.cc \
 	@srcsupport@/geocal_quaternion.cc \
-	@srcsupport@/geocal_gsl_matrix.cc \
 	@srcsupport@/geocal_linear_algebra.cc \
-	@srcsupport@/geocal_eigen.h @srcsupport@/geocal_gsl_fit.cc \
-	@srcsupport@/functor.cc \
+	@srcsupport@/geocal_eigen.h @srcsupport@/functor.cc \
 	@srcsupport@/vfunctor_with_derivative.cc \
 	@srcsupport@/dfunctor_with_derivative.cc \
-	@srcsupport@/geocal_gsl_root.cc @srcsupport@/geocal_time.cc \
+	@srcsupport@/geocal_root.cc @srcsupport@/geocal_time.cc \
 	@srcsupport@/covariance.cc @srcsupport@/statistic.cc \
 	@srcsupport@/blitz_array_serialize_support.cc \
 	@srcsupport@/geocal_fftw.cc $(am__append_20) \
@@ -3726,8 +3707,7 @@ SWIG_SRC = @swigsrc@/swig_quaternion_wrap.cc \
 	@swigsrc@/geocal_exception_wrap.cc @swigsrc@/functor_wrap.cc \
 	@swigsrc@/vfunctor_with_derivative_wrap.cc \
 	@swigsrc@/dfunctor_with_derivative_wrap.cc \
-	@swigsrc@/statistic_wrap.cc @swigsrc@/geocal_gsl_fit_wrap.cc \
-	@swigsrc@/geocal_gsl_root_wrap.cc \
+	@swigsrc@/statistic_wrap.cc @swigsrc@/geocal_root_wrap.cc \
 	@swigsrc@/geocal_time_wrap.cc @swigsrc@/tiled_file_wrap.cc \
 	@swigsrc@/geocal_fftw_wrap.cc \
 	@swigsrc@/image_coordinate_wrap.cc @swigsrc@/tie_point_wrap.cc \
@@ -3909,8 +3889,6 @@ SWIG_PYI = @srcinterface@/image_coordinate.pyi
 # exported.
 # Include blitz in builds
 
-# Include gsl in builds
-
 # Include FFTW in builds
 
 # Include SDP toolkit
@@ -3918,8 +3896,8 @@ libgeocal_la_LDFLAGS = $(am__append_1) $(GEOTIFF_LIBS) -R \
 	$(BOOST_LIBDIR) -L$(BOOST_LIBDIR) $(BOOST_IOSTREAMS_LIB) \
 	$(BOOST_FILESYSTEM_LIB) $(BOOST_SERIALIZATION_LIB) \
 	$(STACKTRACE_LIBS) $(OPENMP_CFLAGS) $(BLITZ_LIBS) \
-	$(am__append_3) $(am__append_5) $(am__append_7) $(GSL_LIBS) \
-	$(FFTW_LIBS) $(SDP_LDFLAGS)
+	$(am__append_3) $(am__append_5) $(am__append_7) $(FFTW_LIBS) \
+	$(SDP_LDFLAGS)
 dist_afidspythonvdev_SCRIPTS =  \
 	$(srcdir)/$(srcpythonbin)/sample_vicar_python \
 	$(srcdir)/$(srcpythonbin)/gtproj2 \
@@ -3970,14 +3948,12 @@ geocalinc_HEADERS = @srcsupport@/geocal_config.h \
 	@srcsupport@/printable.h @srcsupport@/geocal_exception.h \
 	@srcsupport@/string_to_number.h @srcsupport@/tile.h \
 	@srcsupport@/tiled_file.h @srcsupport@/memory_map_array.h \
-	@srcsupport@/geocal_gsl_matrix.h @srcsupport@/geocal_matrix.h \
-	@srcsupport@/geocal_quaternion.h \
+	@srcsupport@/geocal_matrix.h @srcsupport@/geocal_quaternion.h \
 	@srcsupport@/geocal_autoderivative_quaternion.h \
-	@srcsupport@/geocal_linear_algebra.h \
-	@srcsupport@/geocal_gsl_fit.h @srcsupport@/functor.h \
+	@srcsupport@/geocal_linear_algebra.h @srcsupport@/functor.h \
 	@srcsupport@/vfunctor_with_derivative.h \
 	@srcsupport@/dfunctor_with_derivative.h \
-	@srcsupport@/geocal_gsl_root.h @srcsupport@/geocal_time.h \
+	@srcsupport@/geocal_root.h @srcsupport@/geocal_time.h \
 	@srcsupport@/toolkit_time_interface.h \
 	@srcsupport@/covariance.h @srcsupport@/statistic.h \
 	@srcsupport@/blitz_array_serialize_support.h \
@@ -4166,12 +4142,12 @@ geocalswiginc_HEADERS = @libgeocal@/geocal_common.i \
 	@srcsupport@/wgs84_constant.i @srcsupport@/geocal_exception.i \
 	@srcsupport@/functor.i @srcsupport@/vfunctor_with_derivative.i \
 	@srcsupport@/dfunctor_with_derivative.i \
-	@srcsupport@/statistic.i @srcsupport@/geocal_gsl_fit.i \
-	@srcsupport@/geocal_gsl_root.i @srcsupport@/geocal_time.i \
-	@srcsupport@/geocal_time_include.i @srcsupport@/tiled_file.i \
-	@srcsupport@/geocal_fftw.i @srcsupport@/hdf_file.i \
-	@srcinterface@/image_coordinate.i @srcinterface@/tie_point.i \
-	@srcinterface@/with_parameter.i @srcinterface@/look_vector.i \
+	@srcsupport@/statistic.i @srcsupport@/geocal_root.i \
+	@srcsupport@/geocal_time.i @srcsupport@/geocal_time_include.i \
+	@srcsupport@/tiled_file.i @srcsupport@/geocal_fftw.i \
+	@srcsupport@/hdf_file.i @srcinterface@/image_coordinate.i \
+	@srcinterface@/tie_point.i @srcinterface@/with_parameter.i \
+	@srcinterface@/look_vector.i \
 	@srcinterface@/ground_coordinate.i \
 	@srcinterface@/coordinate_converter.i @srcinterface@/ecr.i \
 	@srcinterface@/eci.i @srcinterface@/geodetic.i \
@@ -4354,11 +4330,9 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcsupport@/ostream_pad_test.cc @srcsupport@/tile_test.cc \
 	@srcsupport@/tiled_file_test.cc \
 	@srcsupport@/memory_map_array_test.cc \
-	@srcsupport@/geocal_gsl_matrix_test.cc \
 	@srcsupport@/geocal_matrix_test.cc \
 	@srcsupport@/geocal_quaternion_test.cc \
-	@srcsupport@/geocal_gsl_fit_test.cc \
-	@srcsupport@/geocal_gsl_root_test.cc \
+	@srcsupport@/geocal_root_test.cc \
 	@srcsupport@/covariance_test.cc @srcsupport@/statistic_test.cc \
 	@srcsupport@/generic_object_map_test.cc \
 	@srcsupport@/weak_ptr_serialize_support_test.cc \
@@ -4711,220 +4685,218 @@ _swig_wrap_la_SOURCES = $(COMPILE_SWIG_SRC) $(ADDITONAL_SWIG_SRC) \
 # make check TESTS entry run by lib/run_test_suite.sh. lib/check_test_suites.sh
 # (also run by make check) fails if this is out of date.
 GEOCAL_CXX_TESTS = \
-	cxx_test/rsm_multi_section.cxxtest \
 	cxx_test/resampler.cxxtest \
+	cxx_test/rsm_multi_section.cxxtest \
 	cxx_test/rsm_nitf.cxxtest \
 	cxx_test/locale_number.cxxtest \
-	cxx_test/golden_archive.cxxtest \
 	cxx_test/igc_simulated.cxxtest \
-	cxx_test/serialize_all.cxxtest \
 	cxx_test/igc_simulated_ray_caster.cxxtest \
-	cxx_test/rsm_id.cxxtest \
+	cxx_test/serialize_all.cxxtest \
+	cxx_test/golden_archive.cxxtest \
 	cxx_test/usgs_dem.cxxtest \
 	cxx_test/rsm_polynomial.cxxtest \
 	cxx_test/dem_match.cxxtest \
+	cxx_test/rsm_id.cxxtest \
 	cxx_test/glas_gfm_camera.cxxtest \
 	cxx_test/generic_object_map.cxxtest \
 	cxx_test/geocal_time.cxxtest \
-	cxx_test/rsm_rp_plus_grid.cxxtest \
 	cxx_test/ogr_coordinate.cxxtest \
 	cxx_test/rpc.cxxtest \
-	cxx_test/rsm.cxxtest \
-	cxx_test/dem_map_info.cxxtest \
-	cxx_test/gdal_dem.cxxtest \
+	cxx_test/rsm_rp_plus_grid.cxxtest \
 	cxx_test/cart_lab_multifile.cxxtest \
-	cxx_test/gdal_raster_image.cxxtest \
+	cxx_test/gdal_dem.cxxtest \
+	cxx_test/dem_map_info.cxxtest \
 	cxx_test/argus_orbit.cxxtest \
-	cxx_test/rsm_adjustable_parameter_b.cxxtest \
-	cxx_test/rsm_adjustable_parameter_a.cxxtest \
+	cxx_test/gdal_raster_image.cxxtest \
+	cxx_test/rsm.cxxtest \
 	cxx_test/quickbird_orbit.cxxtest \
+	cxx_test/rsm_adjustable_parameter_b.cxxtest \
 	cxx_test/srtm_90m_dem.cxxtest \
+	cxx_test/rsm_adjustable_parameter_a.cxxtest \
 	cxx_test/vicar_raster_image.cxxtest \
-	cxx_test/rsm_rational_polynomial.cxxtest \
-	cxx_test/galileo.cxxtest \
 	cxx_test/igc_rolling_shutter.cxxtest \
 	cxx_test/doughnut_average.cxxtest \
 	cxx_test/orbit_des.cxxtest \
+	cxx_test/rsm_rational_polynomial.cxxtest \
 	cxx_test/vicar_ogr.cxxtest \
 	cxx_test/geocal_fftw.cxxtest \
-	cxx_test/igc_map_projected.cxxtest \
 	cxx_test/vicar_dem.cxxtest \
 	cxx_test/orbit_offset_correction.cxxtest \
-	cxx_test/ground_coordinate.cxxtest \
-	cxx_test/geocal_exception.cxxtest \
+	cxx_test/igc_map_projected.cxxtest \
 	cxx_test/hdf_orbit.cxxtest \
+	cxx_test/geocal_exception.cxxtest \
 	cxx_test/igc_map_projected_synthetic.cxxtest \
-	cxx_test/statistic.cxxtest \
-	cxx_test/datum_geoid96.cxxtest \
-	cxx_test/ray_caster_resampler.cxxtest \
 	cxx_test/ipi.cxxtest \
-	cxx_test/orbit_piecewise_correction.cxxtest \
+	cxx_test/datum_geoid96.cxxtest \
+	cxx_test/mspi_camera.cxxtest \
+	cxx_test/ray_caster_resampler.cxxtest \
 	cxx_test/rpc_image.cxxtest \
-	cxx_test/rsm_grid.cxxtest \
-	cxx_test/material_detect.cxxtest \
-	cxx_test/spice_orbit.cxxtest \
-	cxx_test/air_mspi_orbit.cxxtest \
+	cxx_test/orbit_piecewise_correction.cxxtest \
 	cxx_test/orbit_time_shift.cxxtest \
 	cxx_test/geocal_gdal.cxxtest \
-	cxx_test/mspi_camera.cxxtest \
-	cxx_test/spice_helper.cxxtest \
-	cxx_test/misc_array_function.cxxtest \
+	cxx_test/rsm_grid.cxxtest \
 	cxx_test/orbit_quaternion_list_offset.cxxtest \
-	cxx_test/landsat7_panchromatic.cxxtest \
-	cxx_test/surface_image_to_image_match.cxxtest \
-	cxx_test/vicar.cxxtest \
-	cxx_test/boost_pcall.cxxtest \
-	cxx_test/camera_rational_polynomial.cxxtest \
-	cxx_test/gdal_datum.cxxtest \
-	cxx_test/pyramid_image_matcher.cxxtest \
+	cxx_test/misc_array_function.cxxtest \
 	cxx_test/srtm_dem.cxxtest \
+	cxx_test/galileo.cxxtest \
+	cxx_test/vicar.cxxtest \
+	cxx_test/camera_rational_polynomial.cxxtest \
+	cxx_test/boost_pcall.cxxtest \
+	cxx_test/material_detect.cxxtest \
+	cxx_test/pyramid_image_matcher.cxxtest \
+	cxx_test/geocal_thread_pool.cxxtest \
 	cxx_test/igc_ray_caster.cxxtest \
-	cxx_test/orbit_sc_coord_offset_general.cxxtest \
 	cxx_test/geotiff_file.cxxtest \
-	cxx_test/tle_orbit.cxxtest \
+	cxx_test/simple_dem.cxxtest \
+	cxx_test/look_vector.cxxtest \
 	cxx_test/orbit_sc_coord_offset.cxxtest \
+	cxx_test/landsat7_global.cxxtest \
+	cxx_test/gdal_multi_band.cxxtest \
 	cxx_test/trex_dem.cxxtest \
 	cxx_test/copernicus_dem.cxxtest \
-	cxx_test/gdal_multi_band.cxxtest \
+	cxx_test/surface_image_to_image_match.cxxtest \
+	cxx_test/landsat7_panchromatic.cxxtest \
 	cxx_test/feature_detector.cxxtest \
-	cxx_test/spice_kepler_orbit.cxxtest \
 	cxx_test/orbit_data_image_ground_connection.cxxtest \
-	cxx_test/landsat7_global.cxxtest \
+	cxx_test/gdal_datum.cxxtest \
+	cxx_test/hdf_file.cxxtest \
 	cxx_test/vicar_lite.cxxtest \
-	cxx_test/raster_averaged.cxxtest \
-	cxx_test/ypr_orbit_data.cxxtest \
-	cxx_test/ipi_image_ground_connection.cxxtest \
+	cxx_test/spice_helper.cxxtest \
 	cxx_test/ipi_more.cxxtest \
 	cxx_test/dem_map_info_offset.cxxtest \
+	cxx_test/ipi_image_ground_connection.cxxtest \
+	cxx_test/air_mspi_orbit.cxxtest \
 	cxx_test/orbit_array.cxxtest \
-	cxx_test/ground_mspi_igc.cxxtest \
-	cxx_test/orbit.cxxtest \
 	cxx_test/image_ground_connection.cxxtest \
-	cxx_test/pos_export_orbit.cxxtest \
-	cxx_test/igc_multiple_pass_synthetic.cxxtest \
-	cxx_test/sensrb_camera.cxxtest \
-	cxx_test/look_vector.cxxtest \
-	cxx_test/phase_correlation_matcher.cxxtest \
-	cxx_test/argus_camera.cxxtest \
+	cxx_test/orbit.cxxtest \
 	cxx_test/velocity_aberration_exact.cxxtest \
-	cxx_test/magnify_bilinear.cxxtest \
-	cxx_test/igc_collection_orbit_data.cxxtest \
-	cxx_test/pan_sharpen.cxxtest \
-	cxx_test/quickbird_time_table.cxxtest \
-	cxx_test/combine_orbit.cxxtest \
-	cxx_test/orbit_quaternion_list.cxxtest \
-	cxx_test/mars_coordinate.cxxtest \
-	cxx_test/time_table.cxxtest \
-	cxx_test/igc_collection_rolling_shutter.cxxtest \
-	cxx_test/ground_mspi_orbit.cxxtest \
+	cxx_test/igc_multiple_pass_synthetic.cxxtest \
 	cxx_test/quaternion_camera.cxxtest \
+	cxx_test/ground_coordinate.cxxtest \
+	cxx_test/piecewise_linear.cxxtest \
+	cxx_test/igc_collection_rolling_shutter.cxxtest \
+	cxx_test/ypr_orbit_data.cxxtest \
+	cxx_test/raster_averaged.cxxtest \
+	cxx_test/time_table.cxxtest \
+	cxx_test/spice_planet_orbit.cxxtest \
+	cxx_test/pos_export_orbit.cxxtest \
+	cxx_test/scale_image.cxxtest \
+	cxx_test/ground_mspi_igc.cxxtest \
 	cxx_test/spot_orbit.cxxtest \
 	cxx_test/tie_point.cxxtest \
-	cxx_test/scale_image.cxxtest \
-	cxx_test/iterative_morphological_dilation.cxxtest \
-	cxx_test/spice_planet_orbit.cxxtest \
-	cxx_test/rsm_image_ground_connection.cxxtest \
-	cxx_test/orbit_list_cache.cxxtest \
-	cxx_test/refraction_sdp.cxxtest \
-	cxx_test/eci_tod.cxxtest \
+	cxx_test/combine_orbit.cxxtest \
+	cxx_test/orbit_quaternion_list.cxxtest \
+	cxx_test/spice_kepler_orbit.cxxtest \
 	cxx_test/igc_collection.cxxtest \
-	cxx_test/geocal_thread_pool.cxxtest \
-	cxx_test/piecewise_linear.cxxtest \
+	cxx_test/mars_coordinate.cxxtest \
+	cxx_test/eci_tod.cxxtest \
+	cxx_test/spice_orbit.cxxtest \
+	cxx_test/sensrb_camera.cxxtest \
+	cxx_test/iterative_morphological_dilation.cxxtest \
+	cxx_test/magnify_bilinear.cxxtest \
+	cxx_test/refraction_sdp.cxxtest \
+	cxx_test/orbit_list_cache.cxxtest \
+	cxx_test/igc_collection_orbit_data.cxxtest \
 	cxx_test/refraction_msp.cxxtest \
+	cxx_test/quickbird_time_table.cxxtest \
+	cxx_test/ground_mspi_orbit.cxxtest \
 	cxx_test/eci_tod_burl.cxxtest \
-	cxx_test/hdf_file.cxxtest \
-	cxx_test/rsm_low_order_polynomial.cxxtest \
+	cxx_test/tle_orbit.cxxtest \
+	cxx_test/orbit_sc_coord_offset_general.cxxtest \
+	cxx_test/rsm_image_ground_connection.cxxtest \
+	cxx_test/pan_sharpen.cxxtest \
 	cxx_test/quick_mosaic.cxxtest \
-	cxx_test/image_coordinate.cxxtest \
+	cxx_test/rsm_low_order_polynomial.cxxtest \
+	cxx_test/covariance.cxxtest \
 	cxx_test/image_point_display.cxxtest \
-	cxx_test/simple_dem.cxxtest \
 	cxx_test/igc_array.cxxtest \
-	cxx_test/raster_multifile.cxxtest \
-	cxx_test/ground_mask.cxxtest \
-	cxx_test/ibis.cxxtest \
-	cxx_test/tiled_file.cxxtest \
-	cxx_test/tre_support.cxxtest \
-	cxx_test/memory_map_array.cxxtest \
-	cxx_test/geocal_quaternion.cxxtest \
+	cxx_test/phase_correlation_matcher.cxxtest \
+	cxx_test/rpc_image_ground_connection.cxxtest \
 	cxx_test/igc_multiple_pass.cxxtest \
-	cxx_test/dir_change.cxxtest \
-	cxx_test/blitz_array_serialize_support.cxxtest \
-	cxx_test/local_rectangular_coordinate.cxxtest \
-	cxx_test/mspi_config_file.cxxtest \
-	cxx_test/geocal_gsl_root.cxxtest \
 	cxx_test/location_to_file.cxxtest \
+	cxx_test/ibis.cxxtest \
 	cxx_test/weak_ptr_serialize_support.cxxtest \
-	cxx_test/auto_derivative.cxxtest \
-	cxx_test/mspi_paraxial_transform.cxxtest \
-	cxx_test/mspi_gimbal.cxxtest \
+	cxx_test/tiled_file.cxxtest \
+	cxx_test/local_rectangular_coordinate.cxxtest \
+	cxx_test/memory_map_array.cxxtest \
+	cxx_test/igc_image_to_image_match.cxxtest \
+	cxx_test/blitz_array_serialize_support.cxxtest \
+	cxx_test/rsm_direct_covariance_a.cxxtest \
+	cxx_test/rsm_indirect_covariance_b.cxxtest \
+	cxx_test/lsm_matcher.cxxtest \
+	cxx_test/image_coordinate.cxxtest \
+	cxx_test/geocal_quaternion.cxxtest \
 	cxx_test/camera_radial_distortion.cxxtest \
-	cxx_test/aircraft_orbit_data.cxxtest \
 	cxx_test/array_ad.cxxtest \
-	cxx_test/quickbird_camera.cxxtest \
-	cxx_test/vicar_tiled_file.cxxtest \
+	cxx_test/mspi_paraxial_transform.cxxtest \
+	cxx_test/simple_camera.cxxtest \
+	cxx_test/raster_image.cxxtest \
+	cxx_test/mspi_gimbal.cxxtest \
+	cxx_test/galileo_camera.cxxtest \
+	cxx_test/auto_derivative.cxxtest \
+	cxx_test/statistic.cxxtest \
+	cxx_test/aircraft_orbit_data.cxxtest \
+	cxx_test/ground_mask_image.cxxtest \
+	cxx_test/geocal_root.cxxtest \
+	cxx_test/mspi_config_file.cxxtest \
+	cxx_test/air_mspi_igc.cxxtest \
+	cxx_test/raster_multifile.cxxtest \
+	cxx_test/worldview2_cloudmask.cxxtest \
+	cxx_test/rsm_indirect_covariance.cxxtest \
 	cxx_test/raster_image_multi_band.cxxtest \
 	cxx_test/sub_raster_image.cxxtest \
-	cxx_test/rpc_image_ground_connection.cxxtest \
-	cxx_test/tile.cxxtest \
-	cxx_test/geocal_temp_file.cxxtest \
-	cxx_test/quadratic_geometric_model.cxxtest \
-	cxx_test/geocal_linear_algebra.cxxtest \
-	cxx_test/geodetic_converter.cxxtest \
-	cxx_test/with_parameter.cxxtest \
-	cxx_test/covariance.cxxtest \
-	cxx_test/rsm_indirect_covariance_b.cxxtest \
-	cxx_test/worldview2_cloudmask.cxxtest \
-	cxx_test/raster_subsample.cxxtest \
-	cxx_test/geocal_gsl_matrix.cxxtest \
-	cxx_test/rsm_direct_covariance_a.cxxtest \
-	cxx_test/printable.cxxtest \
-	cxx_test/air_mspi_file.cxxtest \
-	cxx_test/raster_image.cxxtest \
-	cxx_test/ifstream_cs.cxxtest \
-	cxx_test/mola_dem_file.cxxtest \
-	cxx_test/lsm_matcher.cxxtest \
-	cxx_test/image_mask_image.cxxtest \
-	cxx_test/igc_image_to_image_match.cxxtest \
-	cxx_test/memory_raster.cxxtest \
-	cxx_test/ostream_pad.cxxtest \
 	cxx_test/map_info.cxxtest \
-	cxx_test/simple_camera.cxxtest \
-	cxx_test/galileo_camera.cxxtest \
-	cxx_test/nitf_support.cxxtest \
-	cxx_test/geometric_model_image.cxxtest \
-	cxx_test/memory_raster_image_float.cxxtest \
-	cxx_test/jia_sample.cxxtest \
-	cxx_test/apply_mask.cxxtest \
-	cxx_test/spot_camera.cxxtest \
-	cxx_test/dem_to_raster.cxxtest \
-	cxx_test/air_mspi_igc.cxxtest \
-	cxx_test/constant_raster_image.cxxtest \
-	cxx_test/context_sqrt_decode_image.cxxtest \
-	cxx_test/spice_dem.cxxtest \
-	cxx_test/air_mspi_igc_collection.cxxtest \
-	cxx_test/observer.cxxtest \
-	cxx_test/ccorr_matcher.cxxtest \
-	cxx_test/smooth_image.cxxtest \
-	cxx_test/air_mspi_l1b1.cxxtest \
-	cxx_test/air_mspi_time_table.cxxtest \
-	cxx_test/rsm_direct_covariance.cxxtest \
-	cxx_test/geocal_static_sort.cxxtest \
-	cxx_test/camera_radial_distortion_and_transform.cxxtest \
-	cxx_test/ccorr_lsm_matcher.cxxtest \
 	cxx_test/magnify_replicate.cxxtest \
-	cxx_test/image_mask.cxxtest \
+	cxx_test/camera_radial_distortion_and_transform.cxxtest \
+	cxx_test/context_sqrt_decode_image.cxxtest \
+	cxx_test/map_info_image_ground_connection.cxxtest \
+	cxx_test/apply_mask.cxxtest \
+	cxx_test/geodetic_converter.cxxtest \
+	cxx_test/ccorr_lsm_matcher.cxxtest \
+	cxx_test/argus_camera.cxxtest \
+	cxx_test/geometric_model_image.cxxtest \
+	cxx_test/map_reprojected.cxxtest \
+	cxx_test/spot_camera.cxxtest \
+	cxx_test/string_to_number.cxxtest \
+	cxx_test/vicar_tiled_file.cxxtest \
+	cxx_test/constant_raster_image.cxxtest \
+	cxx_test/quadratic_geometric_model.cxxtest \
+	cxx_test/air_mspi_l1b1.cxxtest \
+	cxx_test/raster_subsample.cxxtest \
+	cxx_test/observer.cxxtest \
+	cxx_test/air_mspi_file.cxxtest \
+	cxx_test/smooth_image.cxxtest \
+	cxx_test/air_mspi_igc_collection.cxxtest \
+	cxx_test/with_parameter.cxxtest \
+	cxx_test/memory_raster.cxxtest \
+	cxx_test/printable.cxxtest \
+	cxx_test/geocal_static_sort.cxxtest \
+	cxx_test/quickbird_camera.cxxtest \
+	cxx_test/ifstream_cs.cxxtest \
+	cxx_test/air_mspi_time_table.cxxtest \
+	cxx_test/tile.cxxtest \
+	cxx_test/memory_dem.cxxtest \
+	cxx_test/spice_dem.cxxtest \
+	cxx_test/sdp_helper.cxxtest \
+	cxx_test/ccorr_matcher.cxxtest \
+	cxx_test/dem_to_raster.cxxtest \
 	cxx_test/did_datum.cxxtest \
 	cxx_test/geocal_matrix.cxxtest \
-	cxx_test/geocal_gsl_fit.cxxtest \
-	cxx_test/memory_dem.cxxtest \
-	cxx_test/string_to_number.cxxtest \
-	cxx_test/map_info_image_ground_connection.cxxtest \
+	cxx_test/image_mask.cxxtest \
+	cxx_test/ground_mask.cxxtest \
+	cxx_test/dir_change.cxxtest \
+	cxx_test/memory_raster_image_float.cxxtest \
+	cxx_test/geocal_linear_algebra.cxxtest \
+	cxx_test/jia_sample.cxxtest \
+	cxx_test/ostream_pad.cxxtest \
+	cxx_test/image_mask_image.cxxtest \
+	cxx_test/mola_dem_file.cxxtest \
+	cxx_test/tre_support.cxxtest \
 	cxx_test/frame_coordinate.cxxtest \
-	cxx_test/rsm_indirect_covariance.cxxtest \
+	cxx_test/rsm_direct_covariance.cxxtest \
 	cxx_test/ray_intersect.cxxtest \
-	cxx_test/ground_mask_image.cxxtest \
-	cxx_test/map_reprojected.cxxtest \
-	cxx_test/sdp_helper.cxxtest
+	cxx_test/geocal_temp_file.cxxtest \
+	cxx_test/nitf_support.cxxtest
 
 
 # Test units marked disabled(). Naming a suite in --run_test runs them
@@ -5326,9 +5298,7 @@ _msp_wrap.la: $(_msp_wrap_la_OBJECTS) $(_msp_wrap_la_DEPENDENCIES) $(EXTRA__msp_
 	@swigsrc@/$(am__dirstamp) @swigsrc@/$(DEPDIR)/$(am__dirstamp)
 @swigsrc@/_swig_wrap_la-statistic_wrap.lo: @swigsrc@/$(am__dirstamp) \
 	@swigsrc@/$(DEPDIR)/$(am__dirstamp)
-@swigsrc@/_swig_wrap_la-geocal_gsl_fit_wrap.lo:  \
-	@swigsrc@/$(am__dirstamp) @swigsrc@/$(DEPDIR)/$(am__dirstamp)
-@swigsrc@/_swig_wrap_la-geocal_gsl_root_wrap.lo:  \
+@swigsrc@/_swig_wrap_la-geocal_root_wrap.lo:  \
 	@swigsrc@/$(am__dirstamp) @swigsrc@/$(DEPDIR)/$(am__dirstamp)
 @swigsrc@/_swig_wrap_la-geocal_time_wrap.lo:  \
 	@swigsrc@/$(am__dirstamp) @swigsrc@/$(DEPDIR)/$(am__dirstamp)
@@ -5774,13 +5744,7 @@ _swig_wrap.la: $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_DEPENDENCIES) $(EXTRA__s
 @srcsupport@/libgeocal_la-geocal_quaternion.lo:  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
-@srcsupport@/libgeocal_la-geocal_gsl_matrix.lo:  \
-	@srcsupport@/$(am__dirstamp) \
-	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/libgeocal_la-geocal_linear_algebra.lo:  \
-	@srcsupport@/$(am__dirstamp) \
-	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
-@srcsupport@/libgeocal_la-geocal_gsl_fit.lo:  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/libgeocal_la-functor.lo: @srcsupport@/$(am__dirstamp) \
@@ -5791,7 +5755,7 @@ _swig_wrap.la: $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_DEPENDENCIES) $(EXTRA__s
 @srcsupport@/libgeocal_la-dfunctor_with_derivative.lo:  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
-@srcsupport@/libgeocal_la-geocal_gsl_root.lo:  \
+@srcsupport@/libgeocal_la-geocal_root.lo:  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/libgeocal_la-geocal_time.lo:  \
@@ -6486,19 +6450,13 @@ ecostress_archive_check$(EXEEXT): $(ecostress_archive_check_OBJECTS) $(ecostress
 @srcsupport@/geocal_test_all-memory_map_array_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
-@srcsupport@/geocal_test_all-geocal_gsl_matrix_test.$(OBJEXT):  \
-	@srcsupport@/$(am__dirstamp) \
-	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/geocal_test_all-geocal_matrix_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/geocal_test_all-geocal_quaternion_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
-@srcsupport@/geocal_test_all-geocal_gsl_fit_test.$(OBJEXT):  \
-	@srcsupport@/$(am__dirstamp) \
-	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
-@srcsupport@/geocal_test_all-geocal_gsl_root_test.$(OBJEXT):  \
+@srcsupport@/geocal_test_all-geocal_root_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/geocal_test_all-covariance_test.$(OBJEXT):  \
@@ -7616,12 +7574,10 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-generic_object_map_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_exception_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_fftw_test.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_linear_algebra_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_matrix_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_quaternion_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_static_sort_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_temp_file_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-geocal_thread_pool_test.Po@am__quote@ # am--include-marker
@@ -7649,11 +7605,9 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-generic_object_map.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_fftw.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_root.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_linear_algebra.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_quaternion.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_root.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_temp_file.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_thread_pool.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-geocal_time.Plo@am__quote@ # am--include-marker
@@ -7722,9 +7676,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_exception_wrap.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_fftw_wrap.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gdal_wrap.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_fit_wrap.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_root_wrap.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_quaternion_wrap.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_root_wrap.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_rpc_wrap.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_temp_file_wrap.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_thread_pool_wrap.Plo@am__quote@ # am--include-marker
@@ -8061,19 +8014,12 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_swig_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) -c -o @swigsrc@/_swig_wrap_la-statistic_wrap.lo `test -f '@swigsrc@/statistic_wrap.cc' || echo '$(srcdir)/'`@swigsrc@/statistic_wrap.cc
 
-@swigsrc@/_swig_wrap_la-geocal_gsl_fit_wrap.lo: @swigsrc@/geocal_gsl_fit_wrap.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_swig_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) -MT @swigsrc@/_swig_wrap_la-geocal_gsl_fit_wrap.lo -MD -MP -MF @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_fit_wrap.Tpo -c -o @swigsrc@/_swig_wrap_la-geocal_gsl_fit_wrap.lo `test -f '@swigsrc@/geocal_gsl_fit_wrap.cc' || echo '$(srcdir)/'`@swigsrc@/geocal_gsl_fit_wrap.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_fit_wrap.Tpo @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_fit_wrap.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@swigsrc@/geocal_gsl_fit_wrap.cc' object='@swigsrc@/_swig_wrap_la-geocal_gsl_fit_wrap.lo' libtool=yes @AMDEPBACKSLASH@
+@swigsrc@/_swig_wrap_la-geocal_root_wrap.lo: @swigsrc@/geocal_root_wrap.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_swig_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) -MT @swigsrc@/_swig_wrap_la-geocal_root_wrap.lo -MD -MP -MF @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_root_wrap.Tpo -c -o @swigsrc@/_swig_wrap_la-geocal_root_wrap.lo `test -f '@swigsrc@/geocal_root_wrap.cc' || echo '$(srcdir)/'`@swigsrc@/geocal_root_wrap.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_root_wrap.Tpo @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_root_wrap.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@swigsrc@/geocal_root_wrap.cc' object='@swigsrc@/_swig_wrap_la-geocal_root_wrap.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_swig_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) -c -o @swigsrc@/_swig_wrap_la-geocal_gsl_fit_wrap.lo `test -f '@swigsrc@/geocal_gsl_fit_wrap.cc' || echo '$(srcdir)/'`@swigsrc@/geocal_gsl_fit_wrap.cc
-
-@swigsrc@/_swig_wrap_la-geocal_gsl_root_wrap.lo: @swigsrc@/geocal_gsl_root_wrap.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_swig_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) -MT @swigsrc@/_swig_wrap_la-geocal_gsl_root_wrap.lo -MD -MP -MF @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_root_wrap.Tpo -c -o @swigsrc@/_swig_wrap_la-geocal_gsl_root_wrap.lo `test -f '@swigsrc@/geocal_gsl_root_wrap.cc' || echo '$(srcdir)/'`@swigsrc@/geocal_gsl_root_wrap.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_root_wrap.Tpo @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_root_wrap.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@swigsrc@/geocal_gsl_root_wrap.cc' object='@swigsrc@/_swig_wrap_la-geocal_gsl_root_wrap.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_swig_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) -c -o @swigsrc@/_swig_wrap_la-geocal_gsl_root_wrap.lo `test -f '@swigsrc@/geocal_gsl_root_wrap.cc' || echo '$(srcdir)/'`@swigsrc@/geocal_gsl_root_wrap.cc
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_swig_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) -c -o @swigsrc@/_swig_wrap_la-geocal_root_wrap.lo `test -f '@swigsrc@/geocal_root_wrap.cc' || echo '$(srcdir)/'`@swigsrc@/geocal_root_wrap.cc
 
 @swigsrc@/_swig_wrap_la-geocal_time_wrap.lo: @swigsrc@/geocal_time_wrap.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_swig_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) -MT @swigsrc@/_swig_wrap_la-geocal_time_wrap.lo -MD -MP -MF @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_time_wrap.Tpo -c -o @swigsrc@/_swig_wrap_la-geocal_time_wrap.lo `test -f '@swigsrc@/geocal_time_wrap.cc' || echo '$(srcdir)/'`@swigsrc@/geocal_time_wrap.cc
@@ -9573,26 +9519,12 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-geocal_quaternion.lo `test -f '@srcsupport@/geocal_quaternion.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_quaternion.cc
 
-@srcsupport@/libgeocal_la-geocal_gsl_matrix.lo: @srcsupport@/geocal_gsl_matrix.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-geocal_gsl_matrix.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Tpo -c -o @srcsupport@/libgeocal_la-geocal_gsl_matrix.lo `test -f '@srcsupport@/geocal_gsl_matrix.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_matrix.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Tpo @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_gsl_matrix.cc' object='@srcsupport@/libgeocal_la-geocal_gsl_matrix.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-geocal_gsl_matrix.lo `test -f '@srcsupport@/geocal_gsl_matrix.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_matrix.cc
-
 @srcsupport@/libgeocal_la-geocal_linear_algebra.lo: @srcsupport@/geocal_linear_algebra.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-geocal_linear_algebra.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_linear_algebra.Tpo -c -o @srcsupport@/libgeocal_la-geocal_linear_algebra.lo `test -f '@srcsupport@/geocal_linear_algebra.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_linear_algebra.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_linear_algebra.Tpo @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_linear_algebra.Plo
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_linear_algebra.cc' object='@srcsupport@/libgeocal_la-geocal_linear_algebra.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-geocal_linear_algebra.lo `test -f '@srcsupport@/geocal_linear_algebra.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_linear_algebra.cc
-
-@srcsupport@/libgeocal_la-geocal_gsl_fit.lo: @srcsupport@/geocal_gsl_fit.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-geocal_gsl_fit.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Tpo -c -o @srcsupport@/libgeocal_la-geocal_gsl_fit.lo `test -f '@srcsupport@/geocal_gsl_fit.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_fit.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Tpo @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_gsl_fit.cc' object='@srcsupport@/libgeocal_la-geocal_gsl_fit.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-geocal_gsl_fit.lo `test -f '@srcsupport@/geocal_gsl_fit.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_fit.cc
 
 @srcsupport@/libgeocal_la-functor.lo: @srcsupport@/functor.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-functor.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-functor.Tpo -c -o @srcsupport@/libgeocal_la-functor.lo `test -f '@srcsupport@/functor.cc' || echo '$(srcdir)/'`@srcsupport@/functor.cc
@@ -9615,12 +9547,12 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-dfunctor_with_derivative.lo `test -f '@srcsupport@/dfunctor_with_derivative.cc' || echo '$(srcdir)/'`@srcsupport@/dfunctor_with_derivative.cc
 
-@srcsupport@/libgeocal_la-geocal_gsl_root.lo: @srcsupport@/geocal_gsl_root.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-geocal_gsl_root.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_root.Tpo -c -o @srcsupport@/libgeocal_la-geocal_gsl_root.lo `test -f '@srcsupport@/geocal_gsl_root.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_root.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_root.Tpo @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_root.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_gsl_root.cc' object='@srcsupport@/libgeocal_la-geocal_gsl_root.lo' libtool=yes @AMDEPBACKSLASH@
+@srcsupport@/libgeocal_la-geocal_root.lo: @srcsupport@/geocal_root.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-geocal_root.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_root.Tpo -c -o @srcsupport@/libgeocal_la-geocal_root.lo `test -f '@srcsupport@/geocal_root.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_root.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_root.Tpo @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_root.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_root.cc' object='@srcsupport@/libgeocal_la-geocal_root.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-geocal_gsl_root.lo `test -f '@srcsupport@/geocal_gsl_root.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_root.cc
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/libgeocal_la-geocal_root.lo `test -f '@srcsupport@/geocal_root.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_root.cc
 
 @srcsupport@/libgeocal_la-geocal_time.lo: @srcsupport@/geocal_time.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-geocal_time.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_time.Tpo -c -o @srcsupport@/libgeocal_la-geocal_time.lo `test -f '@srcsupport@/geocal_time.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_time.cc
@@ -11337,20 +11269,6 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-memory_map_array_test.obj `if test -f '@srcsupport@/memory_map_array_test.cc'; then $(CYGPATH_W) '@srcsupport@/memory_map_array_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/memory_map_array_test.cc'; fi`
 
-@srcsupport@/geocal_test_all-geocal_gsl_matrix_test.o: @srcsupport@/geocal_gsl_matrix_test.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_gsl_matrix_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_gsl_matrix_test.o `test -f '@srcsupport@/geocal_gsl_matrix_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_matrix_test.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_gsl_matrix_test.cc' object='@srcsupport@/geocal_test_all-geocal_gsl_matrix_test.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_gsl_matrix_test.o `test -f '@srcsupport@/geocal_gsl_matrix_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_matrix_test.cc
-
-@srcsupport@/geocal_test_all-geocal_gsl_matrix_test.obj: @srcsupport@/geocal_gsl_matrix_test.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_gsl_matrix_test.obj -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_gsl_matrix_test.obj `if test -f '@srcsupport@/geocal_gsl_matrix_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_gsl_matrix_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_gsl_matrix_test.cc'; fi`
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_gsl_matrix_test.cc' object='@srcsupport@/geocal_test_all-geocal_gsl_matrix_test.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_gsl_matrix_test.obj `if test -f '@srcsupport@/geocal_gsl_matrix_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_gsl_matrix_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_gsl_matrix_test.cc'; fi`
-
 @srcsupport@/geocal_test_all-geocal_matrix_test.o: @srcsupport@/geocal_matrix_test.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_matrix_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_matrix_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_matrix_test.o `test -f '@srcsupport@/geocal_matrix_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_matrix_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_matrix_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_matrix_test.Po
@@ -11379,33 +11297,19 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_quaternion_test.obj `if test -f '@srcsupport@/geocal_quaternion_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_quaternion_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_quaternion_test.cc'; fi`
 
-@srcsupport@/geocal_test_all-geocal_gsl_fit_test.o: @srcsupport@/geocal_gsl_fit_test.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_gsl_fit_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_gsl_fit_test.o `test -f '@srcsupport@/geocal_gsl_fit_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_fit_test.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_gsl_fit_test.cc' object='@srcsupport@/geocal_test_all-geocal_gsl_fit_test.o' libtool=no @AMDEPBACKSLASH@
+@srcsupport@/geocal_test_all-geocal_root_test.o: @srcsupport@/geocal_root_test.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_root_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_root_test.o `test -f '@srcsupport@/geocal_root_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_root_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_root_test.cc' object='@srcsupport@/geocal_test_all-geocal_root_test.o' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_gsl_fit_test.o `test -f '@srcsupport@/geocal_gsl_fit_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_fit_test.cc
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_root_test.o `test -f '@srcsupport@/geocal_root_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_root_test.cc
 
-@srcsupport@/geocal_test_all-geocal_gsl_fit_test.obj: @srcsupport@/geocal_gsl_fit_test.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_gsl_fit_test.obj -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_gsl_fit_test.obj `if test -f '@srcsupport@/geocal_gsl_fit_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_gsl_fit_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_gsl_fit_test.cc'; fi`
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_gsl_fit_test.cc' object='@srcsupport@/geocal_test_all-geocal_gsl_fit_test.obj' libtool=no @AMDEPBACKSLASH@
+@srcsupport@/geocal_test_all-geocal_root_test.obj: @srcsupport@/geocal_root_test.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_root_test.obj -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_root_test.obj `if test -f '@srcsupport@/geocal_root_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_root_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_root_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_root_test.cc' object='@srcsupport@/geocal_test_all-geocal_root_test.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_gsl_fit_test.obj `if test -f '@srcsupport@/geocal_gsl_fit_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_gsl_fit_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_gsl_fit_test.cc'; fi`
-
-@srcsupport@/geocal_test_all-geocal_gsl_root_test.o: @srcsupport@/geocal_gsl_root_test.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_gsl_root_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_gsl_root_test.o `test -f '@srcsupport@/geocal_gsl_root_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_root_test.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_gsl_root_test.cc' object='@srcsupport@/geocal_test_all-geocal_gsl_root_test.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_gsl_root_test.o `test -f '@srcsupport@/geocal_gsl_root_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_gsl_root_test.cc
-
-@srcsupport@/geocal_test_all-geocal_gsl_root_test.obj: @srcsupport@/geocal_gsl_root_test.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_gsl_root_test.obj -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_gsl_root_test.obj `if test -f '@srcsupport@/geocal_gsl_root_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_gsl_root_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_gsl_root_test.cc'; fi`
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Po
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_gsl_root_test.cc' object='@srcsupport@/geocal_test_all-geocal_gsl_root_test.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_gsl_root_test.obj `if test -f '@srcsupport@/geocal_gsl_root_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_gsl_root_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_gsl_root_test.cc'; fi`
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_root_test.obj `if test -f '@srcsupport@/geocal_root_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_root_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_root_test.cc'; fi`
 
 @srcsupport@/geocal_test_all-covariance_test.o: @srcsupport@/covariance_test.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-covariance_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-covariance_test.Tpo -c -o @srcsupport@/geocal_test_all-covariance_test.o `test -f '@srcsupport@/covariance_test.cc' || echo '$(srcdir)/'`@srcsupport@/covariance_test.cc
@@ -15475,12 +15379,10 @@ distclean: distclean-am
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-generic_object_map_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_exception_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_fftw_test.Po
-	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Po
-	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Po
-	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_linear_algebra_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_matrix_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_quaternion_test.Po
+	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_static_sort_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_temp_file_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_thread_pool_test.Po
@@ -15508,11 +15410,9 @@ distclean: distclean-am
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-generic_object_map.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_fftw.Plo
-	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Plo
-	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Plo
-	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_root.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_linear_algebra.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_quaternion.Plo
+	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_root.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_temp_file.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_thread_pool.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_time.Plo
@@ -15581,9 +15481,8 @@ distclean: distclean-am
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_exception_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_fftw_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gdal_wrap.Plo
-	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_fit_wrap.Plo
-	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_root_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_quaternion_wrap.Plo
+	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_root_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_rpc_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_temp_file_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_thread_pool_wrap.Plo
@@ -16203,12 +16102,10 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-generic_object_map_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_exception_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_fftw_test.Po
-	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_fit_test.Po
-	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_matrix_test.Po
-	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_gsl_root_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_linear_algebra_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_matrix_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_quaternion_test.Po
+	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_root_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_static_sort_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_temp_file_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_thread_pool_test.Po
@@ -16236,11 +16133,9 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-generic_object_map.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_exception.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_fftw.Plo
-	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_fit.Plo
-	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_matrix.Plo
-	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_gsl_root.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_linear_algebra.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_quaternion.Plo
+	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_root.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_temp_file.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_thread_pool.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_time.Plo
@@ -16309,9 +16204,8 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_exception_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_fftw_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gdal_wrap.Plo
-	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_fit_wrap.Plo
-	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_gsl_root_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_quaternion_wrap.Plo
+	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_root_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_rpc_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_temp_file_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-geocal_thread_pool_wrap.Plo

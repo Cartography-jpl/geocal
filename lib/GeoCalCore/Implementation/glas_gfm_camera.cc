@@ -1,6 +1,6 @@
 #include "glas_gfm_camera.h"
 #include "geocal_serialize_support.h"
-#include "geocal_gsl_root.h"
+#include "geocal_root.h"
 #include "ostream_pad.h"
 #include <algorithm>
 #include <cmath>

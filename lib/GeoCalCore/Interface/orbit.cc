@@ -1,7 +1,7 @@
 #include "orbit.h"
 #include "eci.h"
 #include "functor.h"
-#include "geocal_gsl_root.h"
+#include "geocal_root.h"
 #include "constant.h"
 #include "geocal_serialize_support.h"
 #include "simple_dem.h"

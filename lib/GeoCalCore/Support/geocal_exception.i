@@ -6,10 +6,6 @@
 
 %base_import(generic_object)
 
-%init {
-  GeoCal::no_gsl_abort();
-}
-
 %geocal_shared_ptr(GeoCal::Exception)
 %geocal_shared_ptr(GeoCal::ConvergenceFailure)
 %geocal_shared_ptr(GeoCal::NoCoverage)
@@ -44,8 +40,7 @@ public:
   VicarException(int status, const std::string& W = "");
 };
 
-void no_gsl_abort();
 }
 
 // List of things "import *" will include
-%python_export("no_gsl_abort","Exception","ConvergenceFailure","NoCoverage","MetadataMissing","VicarException")
+%python_export("Exception","ConvergenceFailure","NoCoverage","MetadataMissing","VicarException")

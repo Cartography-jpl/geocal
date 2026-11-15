@@ -9,7 +9,7 @@
 #include "velocity_aberration_exact.h"
 #include "orbit_offset_correction.h"
 #include "simple_dem.h"
-#include "geocal_gsl_root.h"
+#include "geocal_root.h"
 #include <algorithm>
 #include <cmath>
 

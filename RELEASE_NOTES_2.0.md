@@ -60,6 +60,46 @@ C++17 libraries loaded with GeoCal could have the same kind of problem.
 `IfstreamCs`'s comment start is now plain text, not a regular
 expression.
 
+### GSL removed; Eigen required
+
+GeoCal no longer uses the GNU Scientific Library (GPL-3.0; GeoCal is
+BSD-3). Its linear algebra and the nonlinear solver come from
+[Eigen](https://eigen.tuxfamily.org) (header only, `eigen >= 3.4`,
+including its `unsupported/Eigen/NonLinearOptimization` module), which is
+now **required** (`configure --with-eigen=DIR` if it isn't found in the
+conda env or `/usr/include/eigen3`). The quadrature comes from Boost.Math.
+GSL is no longer linked by GeoCal or listed in `geocal.pc`; configure
+still looks for it only because the optional AFIDS carto library needs it.
+Eigen isn't used by any installed header, so code using GeoCal doesn't
+need it.
+
+Removed (C++ and Python), with what replaces them:
+
+- `gsl_fit(X, [W,] Y, C, Cov, Chisq)` → `linear_least_squares(X, [W,] Y,
+  &Chisq)` in `geocal_linear_algebra.h`, which returns the coefficients
+  (no covariance; nothing used it). C++ only.
+- `gsl_invert(A)` → `invert(A)` (same header). C++ only.
+- `gsl_root(F, Initial, Residual)` (N-D) → `root(F, Initial, Residual)`,
+  an overload of the 1-D `root`. Same stopping rule (the first point
+  with the sum of |f| below `Residual`). The python default `Residual`
+  was 1e-6 and is now 1e-8, as in C++.
+- `GslMatrix`, `GslVector` (`geocal_gsl_matrix.h`), `gsl_check` and
+  `no_gsl_abort` (`geocal_exception.h`). Importing `geocal` no longer
+  turns off GSL's abort-on-error handler, which only mattered to other
+  libraries in the same process that call GSL.
+- The header `geocal_gsl_root.h` is now `geocal_root.h` (`root`,
+  `root_with_derivative` and `root_list` keep their names and
+  signatures), and `geocal_gsl_fit.h` is gone.
+
+The results are the same as with GSL to rounding: the quadrature is the
+same 10 point Gauss-Legendre rule (identical results), the least squares
+fits use the same column balancing and SVD truncation (coefficients
+agree to about 1e-14; `Rpc::generate_rpc`'s individual coefficients,
+which are strongly correlated, can move more, but its image coordinates
+agree to 3e-11 pixel), and the N-D solver is the same MINPACK hybrid
+method (`Rpc` and `Rsm` ground coordinates identical in every bit in
+the comparison). See claude_notes/modernization_progress_log.md, Phase 3.
+
 ### Type check failures raise `TypeError` instead of `RuntimeError`
 
 Python code that rejects an argument because it has the wrong type now

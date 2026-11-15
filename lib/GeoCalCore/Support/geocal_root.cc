@@ -1,4 +1,4 @@
-#include "geocal_gsl_root.h"
+#include "geocal_root.h"
 #include "geocal_eigen.h"
 #include "geocal_exception.h"
 #include <unsupported/Eigen/NonLinearOptimization>
@@ -253,7 +253,6 @@ std::vector<double> GeoCal::root_list(const DFunctor& F, double Xmin,
 }
 
 //-----------------------------------------------------------------------
-/// \ingroup GSL
 /// This will find a (possible empty) list of roots of a function,
 /// where the roots have a seperation of at least the supplied minimum
 /// separation.

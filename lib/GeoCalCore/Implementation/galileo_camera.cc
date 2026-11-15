@@ -1,5 +1,5 @@
 #include "galileo_camera.h"
-#include "geocal_gsl_root.h"
+#include "geocal_root.h"
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 

@@ -1,12 +1,10 @@
 #include "unit_test_support.h"
-#include "geocal_gsl_root.h"
-#include <gsl/gsl_multiroots.h>
-#include "geocal_gsl_matrix.h"
+#include "geocal_root.h"
 
 using namespace GeoCal;
 using namespace blitz;
 
-BOOST_FIXTURE_TEST_SUITE(geocal_gsl_root, GlobalFixture)
+BOOST_FIXTURE_TEST_SUITE(geocal_root, GlobalFixture)
 
 // This example function comes from the GSL documentation. This is the
 // Rosenbrock system of equations
@@ -84,7 +82,7 @@ private:
   AutoDerivative<double> b_;
 };
 
-BOOST_AUTO_TEST_CASE(geocal_gsl_multi_root)
+BOOST_AUTO_TEST_CASE(multi_root)
 {
   RosenbrockTest r(1.0, 10.0);
   blitz::Array<double, 1> xin(2);
@@ -95,7 +93,7 @@ BOOST_AUTO_TEST_CASE(geocal_gsl_multi_root)
   BOOST_CHECK(blitz::all(fabs(res - res_expect) < 1e-8));
 }
 
-BOOST_AUTO_TEST_CASE(geocal_gsl_multi_root_with_der)
+BOOST_AUTO_TEST_CASE(multi_root_with_der)
 {
   RosenbrockTestWDer r(1.0, 10.0);
   blitz::Array<double, 1> xin(2);
@@ -284,7 +282,7 @@ public:
   }
 };
 
-BOOST_AUTO_TEST_CASE(gsl_root_failures)
+BOOST_AUTO_TEST_CASE(multi_root_failures)
 {
   blitz::Array<double, 1> xin(1);
   xin = 3.0;
@@ -294,7 +292,7 @@ BOOST_AUTO_TEST_CASE(gsl_root_failures)
   BOOST_CHECK_THROW(root(nrd, xin, 1e-7), ConvergenceFailure);
 }
 
-BOOST_AUTO_TEST_CASE(gsl_root_initial_unchanged)
+BOOST_AUTO_TEST_CASE(multi_root_initial_unchanged)
 {
   // The initial guess shouldn't be modified, and the two algorithms
   // should agree.

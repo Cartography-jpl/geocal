@@ -73,7 +73,11 @@ AC_BLITZ(required)
 AC_BLITZ_THREADSAFE
 AC_GEOCAL_WARNINGS
 AC_GEOCAL_STACKTRACE
-AC_GSL(required)
+# geocal itself doesn't use GSL (Phase 3 of
+# claude_notes/cpp_modernization_and_library_plan.md replaced it with Eigen
+# and Boost). We still look for it because the optional AFIDS carto library
+# links it, and AC_CARTO only uses carto if GSL was found.
+AC_GSL(optional)
 # Eigen (header only): linear algebra and the nonlinear solver that replace
 # GSL (Phase 3 of claude_notes/cpp_modernization_and_library_plan.md).
 AC_EIGEN(required)

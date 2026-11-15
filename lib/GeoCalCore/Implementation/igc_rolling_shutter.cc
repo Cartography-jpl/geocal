@@ -1,6 +1,6 @@
 #include "igc_rolling_shutter.h"
 #include "ostream_pad.h"
-#include "geocal_gsl_root.h"
+#include "geocal_root.h"
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 using namespace blitz;

@@ -4,7 +4,6 @@
 #include <cmath>
 #include <concepts>
 #include <format>
-#include <gsl/gsl_errno.h>
 #include <ios>
 #include <memory>
 #include <source_location>
@@ -484,31 +483,5 @@ range_max_check(const T& Val, const std::type_identity_t<T>& Max,
     detail::range_error(Val, static_cast<const T*>(nullptr), &Max, Loc);
 }
 
-//-----------------------------------------------------------------------
-/// Turn off gsl errors abort
-//-----------------------------------------------------------------------
-
-inline void no_gsl_abort()
-{
-  gsl_set_error_handler_off();
-}
-
-//-----------------------------------------------------------------------
-/// Check for gsl errors: throws an Exception if Status is nonzero,
-/// giving the caller's file and line.
-//-----------------------------------------------------------------------
-
-inline void
-gsl_check(int Status,
-          std::source_location Loc = std::source_location::current())
-{
-  if(Status != 0) {
-    Exception e("", Loc);
-    e << "GSL error in file " << Loc.file_name() << " at line " << Loc.line()
-      << "\n"
-      << "GSL error: " << gsl_strerror(Status) << "\n";
-    throw e;
-  }
-}
 }
 /*@}*/

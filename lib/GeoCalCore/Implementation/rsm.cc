@@ -2,7 +2,7 @@
 #include "geocal_matrix.h"
 #include "local_rectangular_coordinate.h"
 #include "ostream_pad.h"
-#include "geocal_gsl_root.h"
+#include "geocal_root.h"
 #include "geocal_linear_algebra.h"
 #include "geocal_serialize_support.h"
 #include "simple_dem.h"

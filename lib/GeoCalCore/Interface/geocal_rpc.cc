@@ -2,7 +2,7 @@
 #include "planet_coordinate.h"
 #include "raster_image.h"
 #include "geocal_linear_algebra.h"
-#include "geocal_gsl_root.h"
+#include "geocal_root.h"
 #include "simple_dem.h"
 #include "image_ground_connection.h"
 #include "geocal_serialize_support.h"

@@ -139,10 +139,6 @@ def test_memory_dem_elevation_data():
         d.elevation_data = np.ones((3, 4))
 
 
-def test_no_gsl_abort():
-    geocal.no_gsl_abort()
-
-
 def test_thread_pool():
     tp = geocal.ThreadPool.thread_pool()
     assert tp is not None

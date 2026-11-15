@@ -2091,3 +2091,21 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   Jacobian, the failure cases, the initial guess unchanged) pass, including the one that expects 1e-8 accuracy
   from a 1e-7 residual.
 * Golden archives unchanged. `make check` 216/216, python 2180 passed, 0 warnings.
+
+### 2026-11-14: Phase 3 step 6, GSL removed
+
+* Removed: `geocal_gsl_fit.{h,cc,i}` (`gsl_fit`, `gsl_invert`) and `geocal_gsl_matrix.{h,cc}` (`GslMatrix`,
+  `GslVector`), with their tests (the new `geocal_linear_algebra` tests cover what they checked); `gsl_check`
+  and `no_gsl_abort` from `geocal_exception.h` (and the SWIG module's call of `no_gsl_abort` at import, and
+  the python test of it). `geocal_gsl_root.*` is renamed `geocal_root.*` (suite `geocal_root`); ECOSTRESS's
+  include changed on its `geocal_2.0` branch (`77f1cf1`, not pushed).
+* Build: `AC_GSL(optional)`, only because the shared `ac_carto.m4` uses carto only if GSL was found (carto links
+  GSL itself, through `CARTO_LIBS`); `libgeocal_la_LDFLAGS` and `geocal.pc` no longer have `GSL_LIBS`.
+  `readelf -d libgeocal.so`: no GSL in `NEEDED`. No GSL include or call is left in `lib/` or `swig_rules/lib`.
+* Release notes: "GSL removed; Eigen required" (API breaking changes), with the replacements.
+* Results: `make check` 214/214 (two suites fewer), `ecostress_archive_check` passes (it compiles ECOSTRESS
+  against `geocal_root.h`), golden check unchanged, python 2179 passed (one test fewer), ruff and mypy clean,
+  0 warnings. API snapshot against the baseline: only the removed functions and modules, the new `root`
+  overload, and five docstrings that gained a final period. Those come from regenerated wrappers: every
+  wrapper was regenerated (`geocal_exception.i` is imported by all of them) with the env's SWIG 4.4.1 and
+  doxygen; the wrappers are in their own commit.

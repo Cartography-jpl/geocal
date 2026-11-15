@@ -1,7 +1,7 @@
 %include "geocal_common.i"
 
 %{
-#include "geocal_gsl_root.h"
+#include "geocal_root.h"
 %}
 %import "functor.i"
 %import "dfunctor_with_derivative.i"

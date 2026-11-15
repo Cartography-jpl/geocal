@@ -26756,13 +26756,17 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 fi
 
 
+# geocal itself doesn't use GSL (Phase 3 of
+# claude_notes/cpp_modernization_and_library_plan.md replaced it with Eigen
+# and Boost). We still look for it because the optional AFIDS carto library
+# links it, and AC_CARTO only uses carto if GSL was found.
 
 # Guard against running twice
 if test "x$done_gsl" = "x"; then
 
 have_gsl="no"
 want_gsl="no"
-if test "required" != "do_not_use"; then
+if test "optional" != "do_not_use"; then
 
 # Check whether --with-gsl was given.
 if test ${with_gsl+y}
@@ -26925,7 +26929,7 @@ fi
 
 
 
-if test "required" = "required"; then
+if test "optional" = "required"; then
   if test "$have_gsl" = "no"; then
      as_fn_error $? "
 The GSL library is required by GeoCal. Try specifying

@@ -11,9 +11,9 @@
 #    the "clang-22" conda package (lib/clang/<version>/include); clang-tools
 #    alone doesn't have them. Don't use gcc's builtin headers instead: gcc's
 #    intrinsics headers call gcc-only builtins that clang rejects.
-#  * the conda blitz package only has blitz/gnu/bzconfig.h, and blitz picks
-#    blitz/llvm/bzconfig.h for clang, so supply a shim that forwards to gnu.
-# Extra arguments are passed to clang-tidy. The shim is created in a temp dir.
+#  * blitz picks blitz/llvm/bzconfig.h for clang. The afids libblitz build 1002
+#    (pinned in env/) has it; until then this script supplied a shim.
+# Extra arguments are passed to clang-tidy.
 set -e
 : "${CONDA_PREFIX:?run inside the pixi environment}"
 gccdir=$(ls -d "$CONDA_PREFIX"/lib/gcc/x86_64-conda-linux-gnu/* | tail -1)
@@ -21,14 +21,13 @@ if ! ls "$CONDA_PREFIX"/lib/clang/*/include/stddef.h > /dev/null 2>&1; then
   echo "run_clang_tidy.sh: clang's builtin headers are missing; add the \"clang-22\" package (same version as clang-tools) to the pixi env" >&2
   exit 1
 fi
-shim=$(mktemp -d)
-trap 'rm -rf "$shim"' EXIT
-mkdir -p "$shim/blitz/llvm"
-echo '#include <blitz/gnu/bzconfig.h>' > "$shim/blitz/llvm/bzconfig.h"
+if ! test -e "$CONDA_PREFIX/include/blitz/llvm/bzconfig.h"; then
+  echo "run_clang_tidy.sh: blitz/llvm/bzconfig.h is missing; the env needs the afids libblitz build 1002 or later (see env/)" >&2
+  exit 1
+fi
 # --gcc-install-dir: otherwise clang may pick a newer gcc installed on the
 # host for the C++ standard library headers (seen with gcc 16 on Gentoo),
 # which need a newer glibc than the conda sysroot has.
 exec clang-tidy -p . \
   --extra-arg=--gcc-install-dir="$gccdir" \
-  --extra-arg=--sysroot="$CONDA_PREFIX/x86_64-conda-linux-gnu/sysroot" \
-  --extra-arg=-isystem"$shim" "$@"
+  --extra-arg=--sysroot="$CONDA_PREFIX/x86_64-conda-linux-gnu/sysroot" "$@"

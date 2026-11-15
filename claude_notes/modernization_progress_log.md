@@ -2150,3 +2150,13 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   rattler-build into a scratch directory: tests pass with gcc and clang; the gnu header is build 1001's apart
   from the date and host.
 * The upstream push of `config/m4` and the copies to other repositories: plan §12.
+
+### 2026-11-15: libblitz build 1002 in the envs
+
+* The maintainer built libblitz 1002 into the afids channel. `env/linux`, `env/gcc14` and `env/newest` pin
+  `*_1002`; the linux and gcc14 locks were re-solved from the old locks (`pixi install` without `--frozen`,
+  then `make update-lock`): only the libblitz entry changed. `env/newest` has no lock.
+* The `blitz/llvm/bzconfig.h` shim is gone: `build-clang` (`configure_clang.sh`, `shim/` deleted) and
+  `script/run_clang_tidy.sh` (`make lint`), which now stops with a message if the header is missing. The
+  skeleton's copy of `run_clang_tidy.sh` keeps its shim on purpose: the skeleton builds against conda-forge's
+  libblitz (see afids-conda-package `libblitz/README.md`).

@@ -77,7 +77,7 @@ the GFM camera changed, which the MSP and JPL data tests run); then a plan revie
 | ~~The 4 bug fixes of Phase 2~~ Ported in backport batch 2 (2026-11-14) | — |
 | ~~rifle's MSPI-Shared fixes (`7259d360`) for `maintain_1.28`~~ Ported on rifle 2026-11-14 (log): `maintain_1.28` `11acb154` | — |
 | ~~`geocal.pc` assumes a libtool consumer: `-R` in its `Libs`, which gcc rejects~~ Done 2026-11-15 (maintainer: fix it in the shared m4): `-R` is `-Wl,-rpath,` in the shared macros, `geocal.pc.in` and `geocal.am`, and `geocal.pc` names VICAR RTL and carto (`GEOCAL_PC_EXTRA_LIBS`). `pkg-config --cflags --libs geocal` links with conda's g++, the system g++ and clang++. The m4 change has to go upstream (§12) | §12 |
-| libblitz build 1002 (afids-conda-package, staged there 2026-11-15): installs `blitz/llvm/bzconfig.h` too, and never Blitz's Boost.Serialization | Build it into the channel and update the env locks; then remove `build-clang`'s `shim/blitz/llvm/bzconfig.h` and its `-I` (§12) |
+| ~~libblitz build 1002: installs `blitz/llvm/bzconfig.h` too, and never Blitz's Boost.Serialization~~ Done 2026-11-15: in the channel (maintainer), pinned in `env/linux`, `env/gcc14` and `env/newest` (locks: only libblitz changed); the shim is gone from `build-clang` and `script/run_clang_tidy.sh` | — |
 | The `env/osx` lock doesn't have Eigen yet (Phase 3 added it to the manifest; locking needs the afids osx packages) | Next time on a Mac |
 | `make -j` right after an `.am` change sometimes stops with "Makefile.in Error 9" once automake has rewritten `Makefile.in`; rerunning make goes on (seen twice in Phase 3, automake 1.20) | Note; look at it if it gets in the way |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
@@ -2628,8 +2628,8 @@ other repositories.
   anything else reading them with gcc or clang fails the same way. Fix in
   those sources (they likely take it from the same m4) when the packages
   are next built.
-* **libblitz build 1002** (afids-conda-package, staged, not committed): build
-  it into the channel, update geocal's env locks, and remove the clang
-  shim (open items).
+* ~~**libblitz build 1002**~~: done 2026-11-15 (in the channel, pinned in
+  `env/`). Still to do: the `env/osx` lock, on a Mac (it doesn't pin
+  libblitz; macOS Blitz always had the llvm header).
 * **Nothing is pushed**: `develop_2_0`, `maintain_1.28`, ECOSTRESS's
   `geocal_2.0` (`ecostress_archive_check` is SKIP on rifle until it is).

@@ -27,8 +27,9 @@ python = "3.13.*"
 afids = "*"
 afids-development-tools = "*"
 # Use the afids build of libblitz, which patches the blitz headers to fix
-# GCC compiler warnings (see afids-conda-package/libblitz).
-libblitz = { version = "1.0.2.*", build = "*_1001", channel = "fake-afids-conda-channel" }
+# GCC compiler warnings, also installs blitz/llvm/bzconfig.h (for clang)
+# and never has Blitz's Boost.Serialization (see afids-conda-package/libblitz).
+libblitz = { version = "1.0.2.*", build = "*_1002", channel = "fake-afids-conda-channel" }
 conda = "*"
 pandas-stubs = "*"
 # The committed SWIG wrappers in bindings/python/swig are generated with

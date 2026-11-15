@@ -192,7 +192,17 @@ class LocalRcParameter(geocal_swig.generic_object.GenericObject):
     check_rc_assumption = _swig_new_static_method(_local_rectangular_coordinate.LocalRcParameter_check_rc_assumption)
     __str__ = _swig_new_instance_method(_local_rectangular_coordinate.LocalRcParameter___str__)
     cf_to_rc = property(_local_rectangular_coordinate.LocalRcParameter_cf_to_rc_get, _local_rectangular_coordinate.LocalRcParameter_cf_to_rc_set, doc=r"""cf_to_rc : a(3).a(3).double""")
-    cf_offset = property(_local_rectangular_coordinate.LocalRcParameter_cf_offset_get, _local_rectangular_coordinate.LocalRcParameter_cf_offset_set, doc=r"""cf_offset : boost::array<(double,3)>""")
+    _v_cf_offset = _swig_new_instance_method(_local_rectangular_coordinate.LocalRcParameter__v_cf_offset)
+    _v_cf_offset_set = _swig_new_instance_method(_local_rectangular_coordinate.LocalRcParameter__v_cf_offset_set)
+
+    @property
+    def cf_offset(self):
+        return self._v_cf_offset()
+
+    @cf_offset.setter
+    def cf_offset(self, value):
+      self._v_cf_offset_set(value)
+
 
     def __reduce__(self):
     #Special handling for when we are doing boost serialization, we set
@@ -234,7 +244,17 @@ class LocalRectangularCoordinate(geocal_swig.ground_coordinate.GroundCoordinate)
         """
         _local_rectangular_coordinate.LocalRectangularCoordinate_swiginit(self, _local_rectangular_coordinate.new_LocalRectangularCoordinate(*args))
     parameter = property(_local_rectangular_coordinate.LocalRectangularCoordinate_parameter_get, _local_rectangular_coordinate.LocalRectangularCoordinate_parameter_set, doc=r"""parameter : boost::shared_ptr<(GeoCal::LocalRcParameter)>""")
-    position = property(_local_rectangular_coordinate.LocalRectangularCoordinate_position_get, _local_rectangular_coordinate.LocalRectangularCoordinate_position_set, doc=r"""position : boost::array<(double,3)>""")
+    _v_position = _swig_new_instance_method(_local_rectangular_coordinate.LocalRectangularCoordinate__v_position)
+    _v_position_set = _swig_new_instance_method(_local_rectangular_coordinate.LocalRectangularCoordinate__v_position_set)
+
+    @property
+    def position(self):
+        return self._v_position()
+
+    @position.setter
+    def position(self, value):
+      self._v_position_set(value)
+
 
     def __reduce__(self):
     #Special handling for when we are doing boost serialization, we set

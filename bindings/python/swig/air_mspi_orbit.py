@@ -168,9 +168,39 @@ class AirMspiNavData(geocal_swig.generic_object.GenericObject):
         """
         _air_mspi_orbit.AirMspiNavData_swiginit(self, _air_mspi_orbit.new_AirMspiNavData(*args))
     position = property(_air_mspi_orbit.AirMspiNavData_position_get, _air_mspi_orbit.AirMspiNavData_position_set, doc=r"""position : GeoCal::Geodetic""")
-    velocity = property(_air_mspi_orbit.AirMspiNavData_velocity_get, _air_mspi_orbit.AirMspiNavData_velocity_set, doc=r"""velocity : boost::array<(double,3)>""")
-    ypr = property(_air_mspi_orbit.AirMspiNavData_ypr_get, _air_mspi_orbit.AirMspiNavData_ypr_set, doc=r"""ypr : boost::array<(double,3)>""")
-    ypr_rate = property(_air_mspi_orbit.AirMspiNavData_ypr_rate_get, _air_mspi_orbit.AirMspiNavData_ypr_rate_set, doc=r"""ypr_rate : boost::array<(double,3)>""")
+    _v_velocity = _swig_new_instance_method(_air_mspi_orbit.AirMspiNavData__v_velocity)
+    _v_velocity_set = _swig_new_instance_method(_air_mspi_orbit.AirMspiNavData__v_velocity_set)
+
+    @property
+    def velocity(self):
+        return self._v_velocity()
+
+    @velocity.setter
+    def velocity(self, value):
+      self._v_velocity_set(value)
+
+    _v_ypr = _swig_new_instance_method(_air_mspi_orbit.AirMspiNavData__v_ypr)
+    _v_ypr_set = _swig_new_instance_method(_air_mspi_orbit.AirMspiNavData__v_ypr_set)
+
+    @property
+    def ypr(self):
+        return self._v_ypr()
+
+    @ypr.setter
+    def ypr(self, value):
+      self._v_ypr_set(value)
+
+    _v_ypr_rate = _swig_new_instance_method(_air_mspi_orbit.AirMspiNavData__v_ypr_rate)
+    _v_ypr_rate_set = _swig_new_instance_method(_air_mspi_orbit.AirMspiNavData__v_ypr_rate_set)
+
+    @property
+    def ypr_rate(self):
+        return self._v_ypr_rate()
+
+    @ypr_rate.setter
+    def ypr_rate(self, value):
+      self._v_ypr_rate_set(value)
+
     gimbal_pos = property(_air_mspi_orbit.AirMspiNavData_gimbal_pos_get, _air_mspi_orbit.AirMspiNavData_gimbal_pos_set, doc=r"""gimbal_pos : double""")
     gimbal_vel = property(_air_mspi_orbit.AirMspiNavData_gimbal_vel_get, _air_mspi_orbit.AirMspiNavData_gimbal_vel_set, doc=r"""gimbal_vel : double""")
     interpolate = _swig_new_static_method(_air_mspi_orbit.AirMspiNavData_interpolate)

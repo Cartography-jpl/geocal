@@ -4093,89 +4093,88 @@ namespace Swig {
 #define SWIGTYPE_p_blitz__ArrayT_unsigned_short_7_t swig_types[130]
 #define SWIGTYPE_p_blitz__ArrayT_unsigned_short_8_t swig_types[131]
 #define SWIGTYPE_p_blitz__Range swig_types[132]
-#define SWIGTYPE_p_boost__arrayT_double_3_t swig_types[133]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t swig_types[134]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiOrbit_t swig_types[135]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AircraftOrbitData_t swig_types[136]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t swig_types[137]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t swig_types[138]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t swig_types[139]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_4_t_t swig_types[140]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeRefT_double_t_t swig_types[141]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeT_double_t_t swig_types[142]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Camera_t swig_types[143]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVectorWithDerivative_t swig_types[144]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVector_t swig_types[145]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixed_t swig_types[146]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVectorWithDerivative_t swig_types[147]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVector_t swig_types[148]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertial_t swig_types[149]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Datum_t swig_types[150]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVectorWithDerivative_t swig_types[151]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVector_t swig_types[152]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Dem_t swig_types[153]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__FrameCoordinateWithDerivative_t swig_types[154]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__FrameCoordinate_t swig_types[155]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GenericObject_t swig_types[156]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geocentric_t swig_types[157]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geodetic360_t swig_types[158]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geodetic_t swig_types[159]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundCoordinate_t swig_types[160]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__KeplerOrbit_t swig_types[161]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVectorWithDerivative_t swig_types[162]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVector_t swig_types[163]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_GeoCal__AutoDerivativeT_double_t_t_t swig_types[164]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_double_t_t swig_types[165]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MspiGimbal_t swig_types[166]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__NoVelocityAberration_t swig_types[167]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObservableT_GeoCal__Camera_t_t swig_types[168]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObservableT_GeoCal__MspiGimbal_t_t swig_types[169]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObservableT_GeoCal__Orbit_t_t swig_types[170]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObserverT_GeoCal__Camera_t_t swig_types[171]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObserverT_GeoCal__MspiGimbal_t_t swig_types[172]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObserverT_GeoCal__Orbit_t_t swig_types[173]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OrbitData_t swig_types[174]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Orbit_t swig_types[175]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__QuaternionOrbitData_t swig_types[176]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Refraction_t swig_types[177]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVectorWithDerivative_t swig_types[178]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVector_t swig_types[179]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__SimpleCamera_t swig_types[180]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__SimpleDatum_t swig_types[181]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__SubCamera_t swig_types[182]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__TimeWithDerivative_t swig_types[183]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Time_t swig_types[184]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VelocityAberrationFirstOrder_t swig_types[185]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VelocityAberration_t swig_types[186]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterNested_t swig_types[187]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterShare_t swig_types[188]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameter_t swig_types[189]
-#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_Camera_t swig_types[190]
-#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_Orbit_t swig_types[191]
-#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_WithParameter_t swig_types[192]
-#define SWIGTYPE_p_char swig_types[193]
-#define SWIGTYPE_p_char_type swig_types[194]
-#define SWIGTYPE_p_difference_type swig_types[195]
-#define SWIGTYPE_p_fmtflags swig_types[196]
-#define SWIGTYPE_p_int_type swig_types[197]
-#define SWIGTYPE_p_iostate swig_types[198]
-#define SWIGTYPE_p_off_type swig_types[199]
-#define SWIGTYPE_p_openmode swig_types[200]
-#define SWIGTYPE_p_pos_type swig_types[201]
-#define SWIGTYPE_p_seekdir swig_types[202]
-#define SWIGTYPE_p_size_t swig_types[203]
-#define SWIGTYPE_p_size_type swig_types[204]
-#define SWIGTYPE_p_state_type swig_types[205]
-#define SWIGTYPE_p_std__basic_iosT_char_t swig_types[206]
-#define SWIGTYPE_p_std__basic_iostreamT_char_t swig_types[207]
-#define SWIGTYPE_p_std__basic_istreamT_char_t swig_types[208]
-#define SWIGTYPE_p_std__basic_ostreamT_char_t swig_types[209]
-#define SWIGTYPE_p_std__invalid_argument swig_types[210]
-#define SWIGTYPE_p_swig__SwigPyIterator swig_types[211]
-#define SWIGTYPE_p_traits_type swig_types[212]
-#define SWIGTYPE_p_value_type swig_types[213]
-static swig_type_info *swig_types[215];
-static swig_module_info swig_module = {swig_types, 214, 0, 0, 0, 0};
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t swig_types[133]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiOrbit_t swig_types[134]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AircraftOrbitData_t swig_types[135]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t swig_types[136]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t swig_types[137]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t swig_types[138]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_4_t_t swig_types[139]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeRefT_double_t_t swig_types[140]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeT_double_t_t swig_types[141]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Camera_t swig_types[142]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVectorWithDerivative_t swig_types[143]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVector_t swig_types[144]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixed_t swig_types[145]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVectorWithDerivative_t swig_types[146]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVector_t swig_types[147]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertial_t swig_types[148]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Datum_t swig_types[149]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVectorWithDerivative_t swig_types[150]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVector_t swig_types[151]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Dem_t swig_types[152]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__FrameCoordinateWithDerivative_t swig_types[153]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__FrameCoordinate_t swig_types[154]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GenericObject_t swig_types[155]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geocentric_t swig_types[156]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geodetic360_t swig_types[157]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geodetic_t swig_types[158]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundCoordinate_t swig_types[159]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__KeplerOrbit_t swig_types[160]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVectorWithDerivative_t swig_types[161]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVector_t swig_types[162]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_GeoCal__AutoDerivativeT_double_t_t_t swig_types[163]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_double_t_t swig_types[164]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MspiGimbal_t swig_types[165]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__NoVelocityAberration_t swig_types[166]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObservableT_GeoCal__Camera_t_t swig_types[167]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObservableT_GeoCal__MspiGimbal_t_t swig_types[168]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObservableT_GeoCal__Orbit_t_t swig_types[169]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObserverT_GeoCal__Camera_t_t swig_types[170]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObserverT_GeoCal__MspiGimbal_t_t swig_types[171]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ObserverT_GeoCal__Orbit_t_t swig_types[172]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OrbitData_t swig_types[173]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Orbit_t swig_types[174]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__QuaternionOrbitData_t swig_types[175]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Refraction_t swig_types[176]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVectorWithDerivative_t swig_types[177]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVector_t swig_types[178]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__SimpleCamera_t swig_types[179]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__SimpleDatum_t swig_types[180]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__SubCamera_t swig_types[181]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__TimeWithDerivative_t swig_types[182]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Time_t swig_types[183]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VelocityAberrationFirstOrder_t swig_types[184]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VelocityAberration_t swig_types[185]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterNested_t swig_types[186]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterShare_t swig_types[187]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameter_t swig_types[188]
+#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_Camera_t swig_types[189]
+#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_Orbit_t swig_types[190]
+#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_WithParameter_t swig_types[191]
+#define SWIGTYPE_p_char swig_types[192]
+#define SWIGTYPE_p_char_type swig_types[193]
+#define SWIGTYPE_p_difference_type swig_types[194]
+#define SWIGTYPE_p_fmtflags swig_types[195]
+#define SWIGTYPE_p_int_type swig_types[196]
+#define SWIGTYPE_p_iostate swig_types[197]
+#define SWIGTYPE_p_off_type swig_types[198]
+#define SWIGTYPE_p_openmode swig_types[199]
+#define SWIGTYPE_p_pos_type swig_types[200]
+#define SWIGTYPE_p_seekdir swig_types[201]
+#define SWIGTYPE_p_size_t swig_types[202]
+#define SWIGTYPE_p_size_type swig_types[203]
+#define SWIGTYPE_p_state_type swig_types[204]
+#define SWIGTYPE_p_std__basic_iosT_char_t swig_types[205]
+#define SWIGTYPE_p_std__basic_iostreamT_char_t swig_types[206]
+#define SWIGTYPE_p_std__basic_istreamT_char_t swig_types[207]
+#define SWIGTYPE_p_std__basic_ostreamT_char_t swig_types[208]
+#define SWIGTYPE_p_std__invalid_argument swig_types[209]
+#define SWIGTYPE_p_swig__SwigPyIterator swig_types[210]
+#define SWIGTYPE_p_traits_type swig_types[211]
+#define SWIGTYPE_p_value_type swig_types[212]
+static swig_type_info *swig_types[214];
+static swig_module_info swig_module = {swig_types, 213, 0, 0, 0, 0};
 #define SWIG_TypeQuery(name) SWIG_TypeQueryModule(&swig_module, &swig_module, name)
 #define SWIG_MangledTypeQuery(name) SWIG_MangledTypeQueryModule(&swig_module, &swig_module, name)
 
@@ -5312,6 +5311,7 @@ inline void iter_to_vector_of_arrays(PyObject* sequence, std::vector<blitz::Arra
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <string>
 
 template<class T, int D> inline boost::array<T, D>
   to_boost_array(PyObject* numpy)
@@ -5329,7 +5329,8 @@ template<class T, std::size_t D> inline std::array<T, D>
 {
   blitz::Array<T, 1> b = to_blitz_array<T, 1>(numpy);
   if(b.rows() != (int) D)
-    throw std::runtime_error("Array not expeced size");
+    throw std::runtime_error("Array has size " + std::to_string(b.rows()) +
+                             ", expected " + std::to_string(D));
   std::array<T, D> res;
   std::copy(b.begin(), b.end(), res.begin());
   return res;
@@ -5895,6 +5896,24 @@ SWIG_AsVal_bool (PyObject *obj, bool *val)
   return SWIG_OK;
 }
 
+SWIGINTERN std::array< double,3 > GeoCal_AirMspiNavData__v_velocity(GeoCal::AirMspiNavData const *self){
+      return self->velocity;
+    }
+SWIGINTERN void GeoCal_AirMspiNavData__v_velocity_set(GeoCal::AirMspiNavData *self,std::array< double,3 > const &V){
+      self->velocity = V;
+    }
+SWIGINTERN std::array< double,3 > GeoCal_AirMspiNavData__v_ypr(GeoCal::AirMspiNavData const *self){
+      return self->ypr;
+    }
+SWIGINTERN void GeoCal_AirMspiNavData__v_ypr_set(GeoCal::AirMspiNavData *self,std::array< double,3 > const &V){
+      self->ypr = V;
+    }
+SWIGINTERN std::array< double,3 > GeoCal_AirMspiNavData__v_ypr_rate(GeoCal::AirMspiNavData const *self){
+      return self->ypr_rate;
+    }
+SWIGINTERN void GeoCal_AirMspiNavData__v_ypr_rate_set(GeoCal::AirMspiNavData *self,std::array< double,3 > const &V){
+      self->ypr_rate = V;
+    }
 
   #define SWIG_From_double   PyFloat_FromDouble 
 
@@ -7050,57 +7069,15 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_AirMspiNavData_velocity_set(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  GeoCal::AirMspiNavData *arg1 = 0 ;
-  boost::array< double,3 > *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  boost::shared_ptr< GeoCal::AirMspiNavData > tempshared1 ;
-  boost::shared_ptr< GeoCal::AirMspiNavData > *smartarg1 = 0 ;
-  void *argp2 = 0 ;
-  int res2 = 0 ;
-  PyObject *swig_obj[2] ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "AirMspiNavData_velocity_set", 2, 2, swig_obj)) SWIG_fail;
-  {
-    int newmem = 0;
-    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t, 0 |  0 , &newmem);
-    if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData_velocity_set" "', argument " "1"" of type '" "GeoCal::AirMspiNavData *""'");
-    }
-    if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
-      arg1 = const_cast< GeoCal::AirMspiNavData * >(tempshared1.get());
-    } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
-      arg1 = const_cast< GeoCal::AirMspiNavData * >((smartarg1 ? smartarg1->get() : 0));
-    }
-  }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2,SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
-  if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "AirMspiNavData_velocity_set" "', argument " "2"" of type '" "boost::array< double,3 > *""'"); 
-  }
-  arg2 = reinterpret_cast< boost::array< double,3 > * >(argp2);
-  if (arg1) (arg1)->velocity = *arg2;
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_AirMspiNavData_velocity_get(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_AirMspiNavData__v_velocity(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::AirMspiNavData *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  boost::shared_ptr< GeoCal::AirMspiNavData > tempshared1 ;
-  boost::shared_ptr< GeoCal::AirMspiNavData > *smartarg1 = 0 ;
+  boost::shared_ptr< GeoCal::AirMspiNavData const > tempshared1 ;
+  boost::shared_ptr< GeoCal::AirMspiNavData const > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
-  boost::array< double,3 > *result = 0 ;
+  SwigValueWrapper< std::array< double,3 > > result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -7109,44 +7086,66 @@ SWIGINTERN PyObject *_wrap_AirMspiNavData_velocity_get(PyObject *self, PyObject 
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData_velocity_get" "', argument " "1"" of type '" "GeoCal::AirMspiNavData *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData__v_velocity" "', argument " "1"" of type '" "GeoCal::AirMspiNavData const *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
+      tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::AirMspiNavData > * >(argp1);
+      delete reinterpret_cast< boost::shared_ptr< const GeoCal::AirMspiNavData > * >(argp1);
       arg1 = const_cast< GeoCal::AirMspiNavData * >(tempshared1.get());
     } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
+      smartarg1 = reinterpret_cast< boost::shared_ptr< const GeoCal::AirMspiNavData > * >(argp1);
       arg1 = const_cast< GeoCal::AirMspiNavData * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  result = (boost::array< double,3 > *)& ((arg1)->velocity);
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
+  {
+    try {
+      result = GeoCal_AirMspiNavData__v_velocity((GeoCal::AirMspiNavData const *)arg1);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  {
+    resultobj = std_array_to_numpy<double, 3>(result);
+    if(!resultobj)
+    SWIG_fail;
+  }
   return resultobj;
 fail:
   return NULL;
 }
 
 
-SWIGINTERN PyObject *_wrap_AirMspiNavData_ypr_set(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_AirMspiNavData__v_velocity_set(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::AirMspiNavData *arg1 = 0 ;
-  boost::array< double,3 > *arg2 = 0 ;
+  std::array< double,3 > *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::AirMspiNavData > tempshared1 ;
   boost::shared_ptr< GeoCal::AirMspiNavData > *smartarg1 = 0 ;
-  void *argp2 = 0 ;
-  int res2 = 0 ;
+  std::array< double,3 > a2 ;
+  PythonObject numpy2 ;
   PyObject *swig_obj[2] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "AirMspiNavData_ypr_set", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "AirMspiNavData__v_velocity_set", 2, 2, swig_obj)) SWIG_fail;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData_ypr_set" "', argument " "1"" of type '" "GeoCal::AirMspiNavData *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData__v_velocity_set" "', argument " "1"" of type '" "GeoCal::AirMspiNavData *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
@@ -7157,12 +7156,36 @@ SWIGINTERN PyObject *_wrap_AirMspiNavData_ypr_set(PyObject *self, PyObject *args
       arg1 = const_cast< GeoCal::AirMspiNavData * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2,SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
-  if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "AirMspiNavData_ypr_set" "', argument " "2"" of type '" "boost::array< double,3 > *""'"); 
+  {
+    numpy2.obj = to_numpy<double >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<double, 3>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
+    }
+    arg2 = &a2;
   }
-  arg2 = reinterpret_cast< boost::array< double,3 > * >(argp2);
-  if (arg1) (arg1)->ypr = *arg2;
+  {
+    try {
+      GeoCal_AirMspiNavData__v_velocity_set(arg1,(std::array< double,3 > const &)*arg2);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
   resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
@@ -7170,15 +7193,15 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_AirMspiNavData_ypr_get(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_AirMspiNavData__v_ypr(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::AirMspiNavData *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  boost::shared_ptr< GeoCal::AirMspiNavData > tempshared1 ;
-  boost::shared_ptr< GeoCal::AirMspiNavData > *smartarg1 = 0 ;
+  boost::shared_ptr< GeoCal::AirMspiNavData const > tempshared1 ;
+  boost::shared_ptr< GeoCal::AirMspiNavData const > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
-  boost::array< double,3 > *result = 0 ;
+  SwigValueWrapper< std::array< double,3 > > result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -7187,44 +7210,66 @@ SWIGINTERN PyObject *_wrap_AirMspiNavData_ypr_get(PyObject *self, PyObject *args
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData_ypr_get" "', argument " "1"" of type '" "GeoCal::AirMspiNavData *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData__v_ypr" "', argument " "1"" of type '" "GeoCal::AirMspiNavData const *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
+      tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::AirMspiNavData > * >(argp1);
+      delete reinterpret_cast< boost::shared_ptr< const GeoCal::AirMspiNavData > * >(argp1);
       arg1 = const_cast< GeoCal::AirMspiNavData * >(tempshared1.get());
     } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
+      smartarg1 = reinterpret_cast< boost::shared_ptr< const GeoCal::AirMspiNavData > * >(argp1);
       arg1 = const_cast< GeoCal::AirMspiNavData * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  result = (boost::array< double,3 > *)& ((arg1)->ypr);
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
+  {
+    try {
+      result = GeoCal_AirMspiNavData__v_ypr((GeoCal::AirMspiNavData const *)arg1);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  {
+    resultobj = std_array_to_numpy<double, 3>(result);
+    if(!resultobj)
+    SWIG_fail;
+  }
   return resultobj;
 fail:
   return NULL;
 }
 
 
-SWIGINTERN PyObject *_wrap_AirMspiNavData_ypr_rate_set(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_AirMspiNavData__v_ypr_set(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::AirMspiNavData *arg1 = 0 ;
-  boost::array< double,3 > *arg2 = 0 ;
+  std::array< double,3 > *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::AirMspiNavData > tempshared1 ;
   boost::shared_ptr< GeoCal::AirMspiNavData > *smartarg1 = 0 ;
-  void *argp2 = 0 ;
-  int res2 = 0 ;
+  std::array< double,3 > a2 ;
+  PythonObject numpy2 ;
   PyObject *swig_obj[2] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "AirMspiNavData_ypr_rate_set", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "AirMspiNavData__v_ypr_set", 2, 2, swig_obj)) SWIG_fail;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData_ypr_rate_set" "', argument " "1"" of type '" "GeoCal::AirMspiNavData *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData__v_ypr_set" "', argument " "1"" of type '" "GeoCal::AirMspiNavData *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
@@ -7235,12 +7280,36 @@ SWIGINTERN PyObject *_wrap_AirMspiNavData_ypr_rate_set(PyObject *self, PyObject 
       arg1 = const_cast< GeoCal::AirMspiNavData * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2,SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
-  if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "AirMspiNavData_ypr_rate_set" "', argument " "2"" of type '" "boost::array< double,3 > *""'"); 
+  {
+    numpy2.obj = to_numpy<double >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<double, 3>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
+    }
+    arg2 = &a2;
   }
-  arg2 = reinterpret_cast< boost::array< double,3 > * >(argp2);
-  if (arg1) (arg1)->ypr_rate = *arg2;
+  {
+    try {
+      GeoCal_AirMspiNavData__v_ypr_set(arg1,(std::array< double,3 > const &)*arg2);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
   resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
@@ -7248,15 +7317,15 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_AirMspiNavData_ypr_rate_get(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_AirMspiNavData__v_ypr_rate(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::AirMspiNavData *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  boost::shared_ptr< GeoCal::AirMspiNavData > tempshared1 ;
-  boost::shared_ptr< GeoCal::AirMspiNavData > *smartarg1 = 0 ;
+  boost::shared_ptr< GeoCal::AirMspiNavData const > tempshared1 ;
+  boost::shared_ptr< GeoCal::AirMspiNavData const > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
-  boost::array< double,3 > *result = 0 ;
+  SwigValueWrapper< std::array< double,3 > > result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -7265,7 +7334,66 @@ SWIGINTERN PyObject *_wrap_AirMspiNavData_ypr_rate_get(PyObject *self, PyObject 
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData_ypr_rate_get" "', argument " "1"" of type '" "GeoCal::AirMspiNavData *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData__v_ypr_rate" "', argument " "1"" of type '" "GeoCal::AirMspiNavData const *""'");
+    }
+    if (newmem & SWIG_CAST_NEW_MEMORY) {
+      tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::AirMspiNavData > * >(argp1);
+      delete reinterpret_cast< boost::shared_ptr< const GeoCal::AirMspiNavData > * >(argp1);
+      arg1 = const_cast< GeoCal::AirMspiNavData * >(tempshared1.get());
+    } else {
+      smartarg1 = reinterpret_cast< boost::shared_ptr< const GeoCal::AirMspiNavData > * >(argp1);
+      arg1 = const_cast< GeoCal::AirMspiNavData * >((smartarg1 ? smartarg1->get() : 0));
+    }
+  }
+  {
+    try {
+      result = GeoCal_AirMspiNavData__v_ypr_rate((GeoCal::AirMspiNavData const *)arg1);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  {
+    resultobj = std_array_to_numpy<double, 3>(result);
+    if(!resultobj)
+    SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_AirMspiNavData__v_ypr_rate_set(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  GeoCal::AirMspiNavData *arg1 = 0 ;
+  std::array< double,3 > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  boost::shared_ptr< GeoCal::AirMspiNavData > tempshared1 ;
+  boost::shared_ptr< GeoCal::AirMspiNavData > *smartarg1 = 0 ;
+  std::array< double,3 > a2 ;
+  PythonObject numpy2 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "AirMspiNavData__v_ypr_rate_set", 2, 2, swig_obj)) SWIG_fail;
+  {
+    int newmem = 0;
+    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t, 0 |  0 , &newmem);
+    if (!SWIG_IsOK(res1)) {
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "AirMspiNavData__v_ypr_rate_set" "', argument " "1"" of type '" "GeoCal::AirMspiNavData *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::AirMspiNavData > * >(argp1);
@@ -7276,8 +7404,37 @@ SWIGINTERN PyObject *_wrap_AirMspiNavData_ypr_rate_get(PyObject *self, PyObject 
       arg1 = const_cast< GeoCal::AirMspiNavData * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  result = (boost::array< double,3 > *)& ((arg1)->ypr_rate);
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
+  {
+    numpy2.obj = to_numpy<double >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<double, 3>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
+    }
+    arg2 = &a2;
+  }
+  {
+    try {
+      GeoCal_AirMspiNavData__v_ypr_rate_set(arg1,(std::array< double,3 > const &)*arg2);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
   return NULL;
@@ -8904,12 +9061,12 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "AirMspiNavData_position_set", _wrap_AirMspiNavData_position_set, METH_VARARGS, "AirMspiNavData_position_set(AirMspiNavData self, Geodetic position)"},
 	 { "AirMspiNavData_position_get", _wrap_AirMspiNavData_position_get, METH_O, "AirMspiNavData_position_get(AirMspiNavData self) -> Geodetic"},
-	 { "AirMspiNavData_velocity_set", _wrap_AirMspiNavData_velocity_set, METH_VARARGS, "AirMspiNavData_velocity_set(AirMspiNavData self, Array_double_3 velocity)"},
-	 { "AirMspiNavData_velocity_get", _wrap_AirMspiNavData_velocity_get, METH_O, "AirMspiNavData_velocity_get(AirMspiNavData self) -> Array_double_3"},
-	 { "AirMspiNavData_ypr_set", _wrap_AirMspiNavData_ypr_set, METH_VARARGS, "AirMspiNavData_ypr_set(AirMspiNavData self, Array_double_3 ypr)"},
-	 { "AirMspiNavData_ypr_get", _wrap_AirMspiNavData_ypr_get, METH_O, "AirMspiNavData_ypr_get(AirMspiNavData self) -> Array_double_3"},
-	 { "AirMspiNavData_ypr_rate_set", _wrap_AirMspiNavData_ypr_rate_set, METH_VARARGS, "AirMspiNavData_ypr_rate_set(AirMspiNavData self, Array_double_3 ypr_rate)"},
-	 { "AirMspiNavData_ypr_rate_get", _wrap_AirMspiNavData_ypr_rate_get, METH_O, "AirMspiNavData_ypr_rate_get(AirMspiNavData self) -> Array_double_3"},
+	 { "AirMspiNavData__v_velocity", _wrap_AirMspiNavData__v_velocity, METH_O, "AirMspiNavData__v_velocity(AirMspiNavData self) -> std::array< double,3 >"},
+	 { "AirMspiNavData__v_velocity_set", _wrap_AirMspiNavData__v_velocity_set, METH_VARARGS, "AirMspiNavData__v_velocity_set(AirMspiNavData self, std::array< double,3 > const & V)"},
+	 { "AirMspiNavData__v_ypr", _wrap_AirMspiNavData__v_ypr, METH_O, "AirMspiNavData__v_ypr(AirMspiNavData self) -> std::array< double,3 >"},
+	 { "AirMspiNavData__v_ypr_set", _wrap_AirMspiNavData__v_ypr_set, METH_VARARGS, "AirMspiNavData__v_ypr_set(AirMspiNavData self, std::array< double,3 > const & V)"},
+	 { "AirMspiNavData__v_ypr_rate", _wrap_AirMspiNavData__v_ypr_rate, METH_O, "AirMspiNavData__v_ypr_rate(AirMspiNavData self) -> std::array< double,3 >"},
+	 { "AirMspiNavData__v_ypr_rate_set", _wrap_AirMspiNavData__v_ypr_rate_set, METH_VARARGS, "AirMspiNavData__v_ypr_rate_set(AirMspiNavData self, std::array< double,3 > const & V)"},
 	 { "AirMspiNavData_gimbal_pos_set", _wrap_AirMspiNavData_gimbal_pos_set, METH_VARARGS, "AirMspiNavData_gimbal_pos_set(AirMspiNavData self, double gimbal_pos)"},
 	 { "AirMspiNavData_gimbal_pos_get", _wrap_AirMspiNavData_gimbal_pos_get, METH_O, "AirMspiNavData_gimbal_pos_get(AirMspiNavData self) -> double"},
 	 { "AirMspiNavData_gimbal_vel_set", _wrap_AirMspiNavData_gimbal_vel_set, METH_VARARGS, "AirMspiNavData_gimbal_vel_set(AirMspiNavData self, double gimbal_vel)"},
@@ -9049,12 +9206,12 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "AirMspiNavData_position_set", _wrap_AirMspiNavData_position_set, METH_VARARGS, "AirMspiNavData_position_set(AirMspiNavData self, Geodetic position)"},
 	 { "AirMspiNavData_position_get", _wrap_AirMspiNavData_position_get, METH_O, "AirMspiNavData_position_get(AirMspiNavData self) -> Geodetic"},
-	 { "AirMspiNavData_velocity_set", _wrap_AirMspiNavData_velocity_set, METH_VARARGS, "AirMspiNavData_velocity_set(AirMspiNavData self, Array_double_3 velocity)"},
-	 { "AirMspiNavData_velocity_get", _wrap_AirMspiNavData_velocity_get, METH_O, "AirMspiNavData_velocity_get(AirMspiNavData self) -> Array_double_3"},
-	 { "AirMspiNavData_ypr_set", _wrap_AirMspiNavData_ypr_set, METH_VARARGS, "AirMspiNavData_ypr_set(AirMspiNavData self, Array_double_3 ypr)"},
-	 { "AirMspiNavData_ypr_get", _wrap_AirMspiNavData_ypr_get, METH_O, "AirMspiNavData_ypr_get(AirMspiNavData self) -> Array_double_3"},
-	 { "AirMspiNavData_ypr_rate_set", _wrap_AirMspiNavData_ypr_rate_set, METH_VARARGS, "AirMspiNavData_ypr_rate_set(AirMspiNavData self, Array_double_3 ypr_rate)"},
-	 { "AirMspiNavData_ypr_rate_get", _wrap_AirMspiNavData_ypr_rate_get, METH_O, "AirMspiNavData_ypr_rate_get(AirMspiNavData self) -> Array_double_3"},
+	 { "AirMspiNavData__v_velocity", _wrap_AirMspiNavData__v_velocity, METH_O, "_v_velocity(AirMspiNavData self) -> std::array< double,3 >"},
+	 { "AirMspiNavData__v_velocity_set", _wrap_AirMspiNavData__v_velocity_set, METH_VARARGS, "_v_velocity_set(AirMspiNavData self, std::array< double,3 > const & V)"},
+	 { "AirMspiNavData__v_ypr", _wrap_AirMspiNavData__v_ypr, METH_O, "_v_ypr(AirMspiNavData self) -> std::array< double,3 >"},
+	 { "AirMspiNavData__v_ypr_set", _wrap_AirMspiNavData__v_ypr_set, METH_VARARGS, "_v_ypr_set(AirMspiNavData self, std::array< double,3 > const & V)"},
+	 { "AirMspiNavData__v_ypr_rate", _wrap_AirMspiNavData__v_ypr_rate, METH_O, "_v_ypr_rate(AirMspiNavData self) -> std::array< double,3 >"},
+	 { "AirMspiNavData__v_ypr_rate_set", _wrap_AirMspiNavData__v_ypr_rate_set, METH_VARARGS, "_v_ypr_rate_set(AirMspiNavData self, std::array< double,3 > const & V)"},
 	 { "AirMspiNavData_gimbal_pos_set", _wrap_AirMspiNavData_gimbal_pos_set, METH_VARARGS, "AirMspiNavData_gimbal_pos_set(AirMspiNavData self, double gimbal_pos)"},
 	 { "AirMspiNavData_gimbal_pos_get", _wrap_AirMspiNavData_gimbal_pos_get, METH_O, "AirMspiNavData_gimbal_pos_get(AirMspiNavData self) -> double"},
 	 { "AirMspiNavData_gimbal_vel_set", _wrap_AirMspiNavData_gimbal_vel_set, METH_VARARGS, "AirMspiNavData_gimbal_vel_set(AirMspiNavData self, double gimbal_vel)"},
@@ -9945,7 +10102,6 @@ static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_6_t = {"_p_blitz__A
 static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_7_t = {"_p_blitz__ArrayT_unsigned_short_7_t", "blitz::Array< unsigned short,7 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_8_t = {"_p_blitz__ArrayT_unsigned_short_8_t", "blitz::Array< unsigned short,8 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_blitz__Range = {"_p_blitz__Range", "blitz::Range *", 0, 0, (void*)0, 0};
-static swig_type_info _swigt__p_boost__arrayT_double_3_t = {"_p_boost__arrayT_double_3_t", "boost::array< double,3 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__AirMspiNavData_t = {"_p_boost__shared_ptrT_GeoCal__AirMspiNavData_t", "boost::shared_ptr< GeoCal::AirMspiNavData > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__AirMspiOrbit_t = {"_p_boost__shared_ptrT_GeoCal__AirMspiOrbit_t", "boost::shared_ptr< GeoCal::AirMspiOrbit > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__AircraftOrbitData_t = {"_p_boost__shared_ptrT_GeoCal__AircraftOrbitData_t", "boost::shared_ptr< GeoCal::AircraftOrbitData > *", 0, 0, (void*)0, 0};
@@ -10161,7 +10317,6 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_blitz__ArrayT_unsigned_short_7_t,
   &_swigt__p_blitz__ArrayT_unsigned_short_8_t,
   &_swigt__p_blitz__Range,
-  &_swigt__p_boost__arrayT_double_3_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__AirMspiNavData_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__AirMspiOrbit_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__AircraftOrbitData_t,
@@ -10377,7 +10532,6 @@ static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_6_t[] = {  {&_swigt
 static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_7_t[] = {  {&_swigt__p_blitz__ArrayT_unsigned_short_7_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_8_t[] = {  {&_swigt__p_blitz__ArrayT_unsigned_short_8_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_blitz__Range[] = {  {&_swigt__p_blitz__Range, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_boost__arrayT_double_3_t[] = {  {&_swigt__p_boost__arrayT_double_3_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__AirMspiNavData_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__AirMspiNavData_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__AirMspiOrbit_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__AirMspiOrbit_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__AircraftOrbitData_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__AircraftOrbitData_t, 0, 0, 0},{0, 0, 0, 0}};
@@ -10593,7 +10747,6 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_blitz__ArrayT_unsigned_short_7_t,
   _swigc__p_blitz__ArrayT_unsigned_short_8_t,
   _swigc__p_blitz__Range,
-  _swigc__p_boost__arrayT_double_3_t,
   _swigc__p_boost__shared_ptrT_GeoCal__AirMspiNavData_t,
   _swigc__p_boost__shared_ptrT_GeoCal__AirMspiOrbit_t,
   _swigc__p_boost__shared_ptrT_GeoCal__AircraftOrbitData_t,

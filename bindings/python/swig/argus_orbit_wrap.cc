@@ -5403,6 +5403,7 @@ inline void iter_to_vector_of_arrays(PyObject* sequence, std::vector<blitz::Arra
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <string>
 
 template<class T, int D> inline boost::array<T, D>
   to_boost_array(PyObject* numpy)
@@ -5420,7 +5421,8 @@ template<class T, std::size_t D> inline std::array<T, D>
 {
   blitz::Array<T, 1> b = to_blitz_array<T, 1>(numpy);
   if(b.rows() != (int) D)
-    throw std::runtime_error("Array not expeced size");
+    throw std::runtime_error("Array has size " + std::to_string(b.rows()) +
+                             ", expected " + std::to_string(D));
   std::array<T, D> res;
   std::copy(b.begin(), b.end(), res.begin());
   return res;
@@ -7786,7 +7788,7 @@ SWIGINTERN PyObject *_wrap_new_ArgusOrbitData(PyObject *self, PyObject *args) {
   std::string *arg2 = 0 ;
   int arg3 ;
   GeoCal::Geodetic *arg4 = 0 ;
-  boost::array< double,3 > *arg5 = 0 ;
+  std::array< double,3 > *arg5 = 0 ;
   double arg6 ;
   double arg7 ;
   double arg8 ;
@@ -7799,7 +7801,7 @@ SWIGINTERN PyObject *_wrap_new_ArgusOrbitData(PyObject *self, PyObject *args) {
   void *argp4 = 0 ;
   int res4 = 0 ;
   boost::shared_ptr< GeoCal::Geodetic const > tempshared4 ;
-  boost::array< double,3 > a5 ;
+  std::array< double,3 > a5 ;
   PythonObject numpy5 ;
   double val6 ;
   int ecode6 = 0 ;
@@ -7883,7 +7885,7 @@ SWIGINTERN PyObject *_wrap_new_ArgusOrbitData(PyObject *self, PyObject *args) {
     if(!numpy5.obj)
     return NULL;
     try {
-      a5 = to_boost_array<double, 3>(numpy5);
+      a5 = to_std_array<double, 3>(numpy5);
     } catch(const std::exception& exc) {
       SWIG_exception_fail(SWIG_ValueError, exc.what());
     }
@@ -7906,7 +7908,7 @@ SWIGINTERN PyObject *_wrap_new_ArgusOrbitData(PyObject *self, PyObject *args) {
   arg8 = static_cast< double >(val8);
   {
     try {
-      result = (GeoCal::ArgusOrbitData *)new GeoCal::ArgusOrbitData((GeoCal::Time const &)*arg1,(std::string const &)*arg2,arg3,(GeoCal::Geodetic const &)*arg4,(boost::array< double,3 > const &)*arg5,arg6,arg7,arg8);
+      result = (GeoCal::ArgusOrbitData *)new GeoCal::ArgusOrbitData((GeoCal::Time const &)*arg1,(std::string const &)*arg2,arg3,(GeoCal::Geodetic const &)*arg4,(std::array< double,3 > const &)*arg5,arg6,arg7,arg8);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -12591,7 +12593,7 @@ static PyMethodDef SwigMethods[] = {
 	 { "SwigPyIterator___sub__", _wrap_SwigPyIterator___sub__, METH_VARARGS, NULL},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
 	 { "new_ArgusOrbitData", _wrap_new_ArgusOrbitData, METH_VARARGS, "\n"
-		"new_ArgusOrbitData(Time Tm, std::string const & File_name, int Camera_number, Geodetic Position, Array_double_3 Vel_fixed, double Roll, double Pitch, double Heading) -> ArgusOrbitData\n"
+		"new_ArgusOrbitData(Time Tm, std::string const & File_name, int Camera_number, Geodetic Position, std::array< double,3 > const & Vel_fixed, double Roll, double Pitch, double Heading) -> ArgusOrbitData\n"
 		"\n"
 		"GeoCal::ArgusOrbitData::ArgusOrbitData\n"
 		"Constructor.  \n"
@@ -12798,7 +12800,7 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "SwigPyIterator___sub__", _wrap_SwigPyIterator___sub__, METH_VARARGS, NULL},
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
 	 { "new_ArgusOrbitData", _wrap_new_ArgusOrbitData, METH_VARARGS, "\n"
-		"new_ArgusOrbitData(Time Tm, std::string const & File_name, int Camera_number, Geodetic Position, Array_double_3 Vel_fixed, double Roll, double Pitch, double Heading) -> ArgusOrbitData\n"
+		"new_ArgusOrbitData(Time Tm, std::string const & File_name, int Camera_number, Geodetic Position, std::array< double,3 > const & Vel_fixed, double Roll, double Pitch, double Heading) -> ArgusOrbitData\n"
 		"\n"
 		"GeoCal::ArgusOrbitData::ArgusOrbitData\n"
 		"Constructor.  \n"

@@ -171,7 +171,7 @@ class ArgusOrbitData(geocal_swig.aircraft_orbit_data.AircraftOrbitData):
 
     def __init__(self, Tm, File_name, Camera_number, Position, Vel_fixed, Roll, Pitch, Heading):
         r"""
-        __init__(ArgusOrbitData self, Time Tm, std::string const & File_name, int Camera_number, Geodetic Position, Array_double_3 Vel_fixed, double Roll, double Pitch, double Heading) -> ArgusOrbitData
+        __init__(ArgusOrbitData self, Time Tm, std::string const & File_name, int Camera_number, Geodetic Position, std::array< double,3 > const & Vel_fixed, double Roll, double Pitch, double Heading) -> ArgusOrbitData
 
         GeoCal::ArgusOrbitData::ArgusOrbitData
         Constructor.  

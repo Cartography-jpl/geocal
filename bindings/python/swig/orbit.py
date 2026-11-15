@@ -303,12 +303,12 @@ class QuaternionOrbitData(OrbitData):
 
     def __init__(self, *args):
         r"""
-        __init__(QuaternionOrbitData self, QuaternionOrbitData Start, BoostArrayAutoDerivativeDouble_3 Pos_off, boost::math::quaternion< GeoCal::AutoDerivative< double > > const & Sc_to_sc_corr) -> QuaternionOrbitData
-        __init__(QuaternionOrbitData self, QuaternionOrbitData Start, Array_double_3 Pos_off, Quaternion_double Sc_to_sc_corr) -> QuaternionOrbitData
-        __init__(QuaternionOrbitData self, Time Tm, boost::shared_ptr< GeoCal::CartesianFixed > const & pos_cf, Array_double_3 vel_fixed, Quaternion_double sc_to_cf_q) -> QuaternionOrbitData
-        __init__(QuaternionOrbitData self, TimeWithDerivative Tm, boost::shared_ptr< GeoCal::CartesianFixed > const & pos_cf, BoostArrayAutoDerivativeDouble_3 pos_cf_with_der, BoostArrayAutoDerivativeDouble_3 vel_fixed, boost::math::quaternion< GeoCal::AutoDerivative< double > > const & sc_to_cf_q) -> QuaternionOrbitData
-        __init__(QuaternionOrbitData self, Time Tm, boost::shared_ptr< GeoCal::CartesianInertial > const & pos_ci, Array_double_3 vel_inertial, Quaternion_double sc_to_ci_q) -> QuaternionOrbitData
-        __init__(QuaternionOrbitData self, TimeWithDerivative Tm, boost::shared_ptr< GeoCal::CartesianInertial > const & pos_ci, BoostArrayAutoDerivativeDouble_3 pos_ci_with_der, BoostArrayAutoDerivativeDouble_3 vel_inertial, boost::math::quaternion< GeoCal::AutoDerivative< double > > const & sc_to_ci_q) -> QuaternionOrbitData
+        __init__(QuaternionOrbitData self, QuaternionOrbitData Start, ArrayAutoDerivativeDouble_3 Pos_off, boost::math::quaternion< GeoCal::AutoDerivative< double > > const & Sc_to_sc_corr) -> QuaternionOrbitData
+        __init__(QuaternionOrbitData self, QuaternionOrbitData Start, std::array< double,3 > const & Pos_off, Quaternion_double Sc_to_sc_corr) -> QuaternionOrbitData
+        __init__(QuaternionOrbitData self, Time Tm, boost::shared_ptr< GeoCal::CartesianFixed > const & pos_cf, std::array< double,3 > const & vel_fixed, Quaternion_double sc_to_cf_q) -> QuaternionOrbitData
+        __init__(QuaternionOrbitData self, TimeWithDerivative Tm, boost::shared_ptr< GeoCal::CartesianFixed > const & pos_cf, ArrayAutoDerivativeDouble_3 pos_cf_with_der, ArrayAutoDerivativeDouble_3 vel_fixed, boost::math::quaternion< GeoCal::AutoDerivative< double > > const & sc_to_cf_q) -> QuaternionOrbitData
+        __init__(QuaternionOrbitData self, Time Tm, boost::shared_ptr< GeoCal::CartesianInertial > const & pos_ci, std::array< double,3 > const & vel_inertial, Quaternion_double sc_to_ci_q) -> QuaternionOrbitData
+        __init__(QuaternionOrbitData self, TimeWithDerivative Tm, boost::shared_ptr< GeoCal::CartesianInertial > const & pos_ci, ArrayAutoDerivativeDouble_3 pos_ci_with_der, ArrayAutoDerivativeDouble_3 vel_inertial, boost::math::quaternion< GeoCal::AutoDerivative< double > > const & sc_to_ci_q) -> QuaternionOrbitData
 
         GeoCal::QuaternionOrbitData::QuaternionOrbitData
         Construct QuaternionOrbitData.  

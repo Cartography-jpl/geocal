@@ -5345,6 +5345,7 @@ inline void iter_to_vector_of_arrays(PyObject* sequence, std::vector<blitz::Arra
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <string>
 
 template<class T, int D> inline boost::array<T, D>
   to_boost_array(PyObject* numpy)
@@ -5362,7 +5363,8 @@ template<class T, std::size_t D> inline std::array<T, D>
 {
   blitz::Array<T, 1> b = to_blitz_array<T, 1>(numpy);
   if(b.rows() != (int) D)
-    throw std::runtime_error("Array not expeced size");
+    throw std::runtime_error("Array has size " + std::to_string(b.rows()) +
+                             ", expected " + std::to_string(D));
   std::array<T, D> res;
   std::copy(b.begin(), b.end(), res.begin());
   return res;

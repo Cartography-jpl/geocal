@@ -5326,6 +5326,7 @@ inline void iter_to_vector_of_arrays(PyObject* sequence, std::vector<blitz::Arra
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <string>
 
 template<class T, int D> inline boost::array<T, D>
   to_boost_array(PyObject* numpy)
@@ -5343,7 +5344,8 @@ template<class T, std::size_t D> inline std::array<T, D>
 {
   blitz::Array<T, 1> b = to_blitz_array<T, 1>(numpy);
   if(b.rows() != (int) D)
-    throw std::runtime_error("Array not expeced size");
+    throw std::runtime_error("Array has size " + std::to_string(b.rows()) +
+                             ", expected " + std::to_string(D));
   std::array<T, D> res;
   std::copy(b.begin(), b.end(), res.begin());
   return res;
@@ -5945,65 +5947,41 @@ SWIG_AsVal_int (PyObject * obj, int *val)
 
   #define SWIG_From_double   PyFloat_FromDouble 
 
-SWIGINTERN blitz::Array< double,1 > GeoCal_Rpc__v_line_denominator__SWIG_0(GeoCal::Rpc const *self){
-      blitz::Array<double, 1> res(20);
-      std::copy(self->line_denominator.begin(), self->line_denominator.end(), res.begin());
-      return res;
+SWIGINTERN std::array< double,20 > GeoCal_Rpc__v_line_denominator(GeoCal::Rpc const *self){
+      return self->line_denominator;
     }
-SWIGINTERN void GeoCal_Rpc__v_line_denominator__SWIG_1(GeoCal::Rpc *self,blitz::Array< double,1 > const &V){
-      if(V.rows() != 20)
-        throw std::runtime_error("Array not expeced size");
-      std::copy(V.begin(), V.end(), self->line_denominator.begin());
+SWIGINTERN void GeoCal_Rpc__v_line_denominator_set(GeoCal::Rpc *self,std::array< double,20 > const &V){
+      self->line_denominator = V;
     }
-SWIGINTERN blitz::Array< double,1 > GeoCal_Rpc__v_line_numerator__SWIG_0(GeoCal::Rpc const *self){
-      blitz::Array<double, 1> res(20);
-      std::copy(self->line_numerator.begin(), self->line_numerator.end(), res.begin());
-      return res;
+SWIGINTERN std::array< double,20 > GeoCal_Rpc__v_line_numerator(GeoCal::Rpc const *self){
+      return self->line_numerator;
     }
-SWIGINTERN void GeoCal_Rpc__v_line_numerator__SWIG_1(GeoCal::Rpc *self,blitz::Array< double,1 > const &V){
-      if(V.rows() != 20)
-        throw std::runtime_error("Array not expeced size");
-      std::copy(V.begin(), V.end(), self->line_numerator.begin());
+SWIGINTERN void GeoCal_Rpc__v_line_numerator_set(GeoCal::Rpc *self,std::array< double,20 > const &V){
+      self->line_numerator = V;
     }
-SWIGINTERN blitz::Array< double,1 > GeoCal_Rpc__v_sample_denominator__SWIG_0(GeoCal::Rpc const *self){
-      blitz::Array<double, 1> res(20);
-      std::copy(self->sample_denominator.begin(), self->sample_denominator.end(), res.begin());
-      return res;
+SWIGINTERN std::array< double,20 > GeoCal_Rpc__v_sample_denominator(GeoCal::Rpc const *self){
+      return self->sample_denominator;
     }
-SWIGINTERN void GeoCal_Rpc__v_sample_denominator__SWIG_1(GeoCal::Rpc *self,blitz::Array< double,1 > const &V){
-      if(V.rows() != 20)
-        throw std::runtime_error("Array not expeced size");
-      std::copy(V.begin(), V.end(), self->sample_denominator.begin());
+SWIGINTERN void GeoCal_Rpc__v_sample_denominator_set(GeoCal::Rpc *self,std::array< double,20 > const &V){
+      self->sample_denominator = V;
     }
-SWIGINTERN blitz::Array< double,1 > GeoCal_Rpc__v_sample_numerator__SWIG_0(GeoCal::Rpc const *self){
-      blitz::Array<double, 1> res(20);
-      std::copy(self->sample_numerator.begin(), self->sample_numerator.end(), res.begin());
-      return res;
+SWIGINTERN std::array< double,20 > GeoCal_Rpc__v_sample_numerator(GeoCal::Rpc const *self){
+      return self->sample_numerator;
     }
-SWIGINTERN void GeoCal_Rpc__v_sample_numerator__SWIG_1(GeoCal::Rpc *self,blitz::Array< double,1 > const &V){
-      if(V.rows() != 20)
-        throw std::runtime_error("Array not expeced size");
-      std::copy(V.begin(), V.end(), self->sample_numerator.begin());
+SWIGINTERN void GeoCal_Rpc__v_sample_numerator_set(GeoCal::Rpc *self,std::array< double,20 > const &V){
+      self->sample_numerator = V;
     }
-SWIGINTERN blitz::Array< bool,1 > GeoCal_Rpc__v_fit_line_numerator__SWIG_0(GeoCal::Rpc const *self){
-      blitz::Array<bool, 1> res(20);
-      std::copy(self->fit_line_numerator.begin(), self->fit_line_numerator.end(), res.begin());
-      return res;
+SWIGINTERN std::array< bool,20 > GeoCal_Rpc__v_fit_line_numerator(GeoCal::Rpc const *self){
+      return self->fit_line_numerator;
     }
-SWIGINTERN void GeoCal_Rpc__v_fit_line_numerator__SWIG_1(GeoCal::Rpc *self,blitz::Array< bool,1 > const &V){
-      if(V.rows() != 20)
-        throw std::runtime_error("Array not expeced size");
-      std::copy(V.begin(), V.end(), self->fit_line_numerator.begin());
+SWIGINTERN void GeoCal_Rpc__v_fit_line_numerator_set(GeoCal::Rpc *self,std::array< bool,20 > const &V){
+      self->fit_line_numerator = V;
     }
-SWIGINTERN blitz::Array< bool,1 > GeoCal_Rpc__v_fit_sample_numerator__SWIG_0(GeoCal::Rpc const *self){
-      blitz::Array<bool, 1> res(20);
-      std::copy(self->fit_sample_numerator.begin(), self->fit_sample_numerator.end(), res.begin());
-      return res;
+SWIGINTERN std::array< bool,20 > GeoCal_Rpc__v_fit_sample_numerator(GeoCal::Rpc const *self){
+      return self->fit_sample_numerator;
     }
-SWIGINTERN void GeoCal_Rpc__v_fit_sample_numerator__SWIG_1(GeoCal::Rpc *self,blitz::Array< bool,1 > const &V){
-      if(V.rows() != 20)
-        throw std::runtime_error("Array not expeced size");
-      std::copy(V.begin(), V.end(), self->fit_sample_numerator.begin());
+SWIGINTERN void GeoCal_Rpc__v_fit_sample_numerator_set(GeoCal::Rpc *self,std::array< bool,20 > const &V){
+      self->fit_sample_numerator = V;
     }
 
   namespace swig {
@@ -8356,17 +8334,19 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_Rpc__v_line_denominator__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_Rpc__v_line_denominator(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc const > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc const > *smartarg1 = 0 ;
-  SwigValueWrapper< blitz::Array< double,1 > > result;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< std::array< double,20 > > result;
   
   (void)self;
-  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
@@ -8384,7 +8364,7 @@ SWIGINTERN PyObject *_wrap_Rpc__v_line_denominator__SWIG_0(PyObject *self, Py_ss
   }
   {
     try {
-      result = GeoCal_Rpc__v_line_denominator__SWIG_0((GeoCal::Rpc const *)arg1);
+      result = GeoCal_Rpc__v_line_denominator((GeoCal::Rpc const *)arg1);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -8402,27 +8382,9 @@ SWIGINTERN PyObject *_wrap_Rpc__v_line_denominator__SWIG_0(PyObject *self, Py_ss
     }
   }
   {
-    // Treat as pointer for the purposes of the macro
-    /*@SWIG:../../geocal-repo/./swig_rules/include/swig_array.i,203,%blitz_to_numpy@*/
-    // Copy out dimensions and stride from blitz array
-    npy_intp dims[1], stride[1];
-    for(int i = 0; i < 1; ++i) {
-      dims[i] = (&result)->extent(i);
-      // Note numpy stride is in terms of bytes, while blitz in in terms
-      // of type T.
-      stride[i] = (&result)->stride(i) * sizeof(double);
-    }
-    
-    // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
-      stride, (&result)->data(), 0, 0, 0);
-    blitz::Array<double, 1>* t = new blitz::Array<double, 1>(*(&result));
-    // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj,
-      SWIG_NewPointerObj(SWIG_as_voidptr(t),
-        SWIGTYPE_p_blitz__ArrayT_double_1_t,
-        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
-    /*@SWIG@*/;
+    resultobj = std_array_to_numpy<double, 20>(result);
+    if(!resultobj)
+    SWIG_fail;
   }
   return resultobj;
 fail:
@@ -8430,24 +8392,25 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_Rpc__v_line_denominator__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_Rpc__v_line_denominator_set(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
-  blitz::Array< double,1 > *arg2 = 0 ;
+  std::array< double,20 > *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc > *smartarg1 = 0 ;
-  blitz::Array< double,1 > a2 ;
+  std::array< double,20 > a2 ;
   PythonObject numpy2 ;
+  PyObject *swig_obj[2] ;
   
   (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "Rpc__v_line_denominator_set", 2, 2, swig_obj)) SWIG_fail;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_line_denominator" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_line_denominator_set" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
@@ -8459,198 +8422,19 @@ SWIGINTERN PyObject *_wrap_Rpc__v_line_denominator__SWIG_1(PyObject *self, Py_ss
     }
   }
   {
-    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t,
-      0 );
-    if(!SWIG_IsOK(res)) {
-      numpy2.obj = to_numpy<double >(swig_obj[1]);
-      if(!numpy2.obj) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_line_denominator', expecting type  Array<double,1>");
-        return NULL;
-      }
-      if(PyArray_NDIM((PyArrayObject*)numpy2.obj) !=1) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_line_denominator', expecting type  Array<double,1>");
-        return NULL;
-      }
-      a2.reference(to_blitz_array<double, 1>(numpy2));
-      arg2 = &a2;
+    numpy2.obj = to_numpy<double >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<double, 20>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
     }
+    arg2 = &a2;
   }
   {
     try {
-      GeoCal_Rpc__v_line_denominator__SWIG_1(arg1,(blitz::Array< double,1 > const &)*arg2);
-    } catch(Swig::DirectorException& e) {
-      SWIG_fail;
-    } catch(const PythonException& e) {
-      e.restore_python_exception();
-      SWIG_fail;
-    } catch(const std::exception& e) {
-      SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch(...) {
-      // Anything not derived from std::exception (a raw type, a
-      // third-party exception hierarchy that doesn't inherit
-      // std::exception, etc.) would otherwise propagate across the
-      // extern "C" boundary into CPython -- undefined behavior, in
-      // practice a process abort rather than a clean Python exception.
-      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_Rpc__v_line_denominator(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "Rpc__v_line_denominator", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 1) {
-    PyObject *retobj = _wrap_Rpc__v_line_denominator__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
-    PyObject *retobj = _wrap_Rpc__v_line_denominator__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'Rpc__v_line_denominator'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    GeoCal::Rpc::_v_line_denominator() const\n"
-    "    GeoCal::Rpc::_v_line_denominator(blitz::Array< double,1 > const &)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_Rpc__v_line_numerator__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  GeoCal::Rpc *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  boost::shared_ptr< GeoCal::Rpc const > tempshared1 ;
-  boost::shared_ptr< GeoCal::Rpc const > *smartarg1 = 0 ;
-  SwigValueWrapper< blitz::Array< double,1 > > result;
-  
-  (void)self;
-  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
-  {
-    int newmem = 0;
-    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
-    if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_line_numerator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
-    }
-    if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
-      arg1 = const_cast< GeoCal::Rpc * >(tempshared1.get());
-    } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
-      arg1 = const_cast< GeoCal::Rpc * >((smartarg1 ? smartarg1->get() : 0));
-    }
-  }
-  {
-    try {
-      result = GeoCal_Rpc__v_line_numerator__SWIG_0((GeoCal::Rpc const *)arg1);
-    } catch(Swig::DirectorException& e) {
-      SWIG_fail;
-    } catch(const PythonException& e) {
-      e.restore_python_exception();
-      SWIG_fail;
-    } catch(const std::exception& e) {
-      SWIG_exception(SWIG_RuntimeError, e.what());
-    } catch(...) {
-      // Anything not derived from std::exception (a raw type, a
-      // third-party exception hierarchy that doesn't inherit
-      // std::exception, etc.) would otherwise propagate across the
-      // extern "C" boundary into CPython -- undefined behavior, in
-      // practice a process abort rather than a clean Python exception.
-      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
-    }
-  }
-  {
-    // Treat as pointer for the purposes of the macro
-    /*@SWIG:../../geocal-repo/./swig_rules/include/swig_array.i,203,%blitz_to_numpy@*/
-    // Copy out dimensions and stride from blitz array
-    npy_intp dims[1], stride[1];
-    for(int i = 0; i < 1; ++i) {
-      dims[i] = (&result)->extent(i);
-      // Note numpy stride is in terms of bytes, while blitz in in terms
-      // of type T.
-      stride[i] = (&result)->stride(i) * sizeof(double);
-    }
-    
-    // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
-      stride, (&result)->data(), 0, 0, 0);
-    blitz::Array<double, 1>* t = new blitz::Array<double, 1>(*(&result));
-    // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj,
-      SWIG_NewPointerObj(SWIG_as_voidptr(t),
-        SWIGTYPE_p_blitz__ArrayT_double_1_t,
-        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
-    /*@SWIG@*/;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_Rpc__v_line_numerator__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  GeoCal::Rpc *arg1 = 0 ;
-  blitz::Array< double,1 > *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  boost::shared_ptr< GeoCal::Rpc > tempshared1 ;
-  boost::shared_ptr< GeoCal::Rpc > *smartarg1 = 0 ;
-  blitz::Array< double,1 > a2 ;
-  PythonObject numpy2 ;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  {
-    int newmem = 0;
-    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
-    if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_line_numerator" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
-    }
-    if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
-      arg1 = const_cast< GeoCal::Rpc * >(tempshared1.get());
-    } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
-      arg1 = const_cast< GeoCal::Rpc * >((smartarg1 ? smartarg1->get() : 0));
-    }
-  }
-  {
-    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t,
-      0 );
-    if(!SWIG_IsOK(res)) {
-      numpy2.obj = to_numpy<double >(swig_obj[1]);
-      if(!numpy2.obj) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_line_numerator', expecting type  Array<double,1>");
-        return NULL;
-      }
-      if(PyArray_NDIM((PyArrayObject*)numpy2.obj) !=1) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_line_numerator', expecting type  Array<double,1>");
-        return NULL;
-      }
-      a2.reference(to_blitz_array<double, 1>(numpy2));
-      arg2 = &a2;
-    }
-  }
-  {
-    try {
-      GeoCal_Rpc__v_line_numerator__SWIG_1(arg1,(blitz::Array< double,1 > const &)*arg2);
+      GeoCal_Rpc__v_line_denominator_set(arg1,(std::array< double,20 > const &)*arg2);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -8675,49 +8459,23 @@ fail:
 
 
 SWIGINTERN PyObject *_wrap_Rpc__v_line_numerator(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "Rpc__v_line_numerator", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 1) {
-    PyObject *retobj = _wrap_Rpc__v_line_numerator__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
-    PyObject *retobj = _wrap_Rpc__v_line_numerator__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'Rpc__v_line_numerator'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    GeoCal::Rpc::_v_line_numerator() const\n"
-    "    GeoCal::Rpc::_v_line_numerator(blitz::Array< double,1 > const &)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_Rpc__v_sample_denominator__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc const > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc const > *smartarg1 = 0 ;
-  SwigValueWrapper< blitz::Array< double,1 > > result;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< std::array< double,20 > > result;
   
   (void)self;
-  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_sample_denominator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_line_numerator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
@@ -8730,7 +8488,7 @@ SWIGINTERN PyObject *_wrap_Rpc__v_sample_denominator__SWIG_0(PyObject *self, Py_
   }
   {
     try {
-      result = GeoCal_Rpc__v_sample_denominator__SWIG_0((GeoCal::Rpc const *)arg1);
+      result = GeoCal_Rpc__v_line_numerator((GeoCal::Rpc const *)arg1);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -8748,27 +8506,9 @@ SWIGINTERN PyObject *_wrap_Rpc__v_sample_denominator__SWIG_0(PyObject *self, Py_
     }
   }
   {
-    // Treat as pointer for the purposes of the macro
-    /*@SWIG:../../geocal-repo/./swig_rules/include/swig_array.i,203,%blitz_to_numpy@*/
-    // Copy out dimensions and stride from blitz array
-    npy_intp dims[1], stride[1];
-    for(int i = 0; i < 1; ++i) {
-      dims[i] = (&result)->extent(i);
-      // Note numpy stride is in terms of bytes, while blitz in in terms
-      // of type T.
-      stride[i] = (&result)->stride(i) * sizeof(double);
-    }
-    
-    // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
-      stride, (&result)->data(), 0, 0, 0);
-    blitz::Array<double, 1>* t = new blitz::Array<double, 1>(*(&result));
-    // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj,
-      SWIG_NewPointerObj(SWIG_as_voidptr(t),
-        SWIGTYPE_p_blitz__ArrayT_double_1_t,
-        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
-    /*@SWIG@*/;
+    resultobj = std_array_to_numpy<double, 20>(result);
+    if(!resultobj)
+    SWIG_fail;
   }
   return resultobj;
 fail:
@@ -8776,24 +8516,25 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_Rpc__v_sample_denominator__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_Rpc__v_line_numerator_set(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
-  blitz::Array< double,1 > *arg2 = 0 ;
+  std::array< double,20 > *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc > *smartarg1 = 0 ;
-  blitz::Array< double,1 > a2 ;
+  std::array< double,20 > a2 ;
   PythonObject numpy2 ;
+  PyObject *swig_obj[2] ;
   
   (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "Rpc__v_line_numerator_set", 2, 2, swig_obj)) SWIG_fail;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_sample_denominator" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_line_numerator_set" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
@@ -8805,25 +8546,19 @@ SWIGINTERN PyObject *_wrap_Rpc__v_sample_denominator__SWIG_1(PyObject *self, Py_
     }
   }
   {
-    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t,
-      0 );
-    if(!SWIG_IsOK(res)) {
-      numpy2.obj = to_numpy<double >(swig_obj[1]);
-      if(!numpy2.obj) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_sample_denominator', expecting type  Array<double,1>");
-        return NULL;
-      }
-      if(PyArray_NDIM((PyArrayObject*)numpy2.obj) !=1) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_sample_denominator', expecting type  Array<double,1>");
-        return NULL;
-      }
-      a2.reference(to_blitz_array<double, 1>(numpy2));
-      arg2 = &a2;
+    numpy2.obj = to_numpy<double >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<double, 20>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
     }
+    arg2 = &a2;
   }
   {
     try {
-      GeoCal_Rpc__v_sample_denominator__SWIG_1(arg1,(blitz::Array< double,1 > const &)*arg2);
+      GeoCal_Rpc__v_line_numerator_set(arg1,(std::array< double,20 > const &)*arg2);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -8848,49 +8583,23 @@ fail:
 
 
 SWIGINTERN PyObject *_wrap_Rpc__v_sample_denominator(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "Rpc__v_sample_denominator", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 1) {
-    PyObject *retobj = _wrap_Rpc__v_sample_denominator__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
-    PyObject *retobj = _wrap_Rpc__v_sample_denominator__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'Rpc__v_sample_denominator'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    GeoCal::Rpc::_v_sample_denominator() const\n"
-    "    GeoCal::Rpc::_v_sample_denominator(blitz::Array< double,1 > const &)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_Rpc__v_sample_numerator__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc const > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc const > *smartarg1 = 0 ;
-  SwigValueWrapper< blitz::Array< double,1 > > result;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< std::array< double,20 > > result;
   
   (void)self;
-  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_sample_numerator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_sample_denominator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
@@ -8903,7 +8612,7 @@ SWIGINTERN PyObject *_wrap_Rpc__v_sample_numerator__SWIG_0(PyObject *self, Py_ss
   }
   {
     try {
-      result = GeoCal_Rpc__v_sample_numerator__SWIG_0((GeoCal::Rpc const *)arg1);
+      result = GeoCal_Rpc__v_sample_denominator((GeoCal::Rpc const *)arg1);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -8921,27 +8630,9 @@ SWIGINTERN PyObject *_wrap_Rpc__v_sample_numerator__SWIG_0(PyObject *self, Py_ss
     }
   }
   {
-    // Treat as pointer for the purposes of the macro
-    /*@SWIG:../../geocal-repo/./swig_rules/include/swig_array.i,203,%blitz_to_numpy@*/
-    // Copy out dimensions and stride from blitz array
-    npy_intp dims[1], stride[1];
-    for(int i = 0; i < 1; ++i) {
-      dims[i] = (&result)->extent(i);
-      // Note numpy stride is in terms of bytes, while blitz in in terms
-      // of type T.
-      stride[i] = (&result)->stride(i) * sizeof(double);
-    }
-    
-    // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<double >(),
-      stride, (&result)->data(), 0, 0, 0);
-    blitz::Array<double, 1>* t = new blitz::Array<double, 1>(*(&result));
-    // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj,
-      SWIG_NewPointerObj(SWIG_as_voidptr(t),
-        SWIGTYPE_p_blitz__ArrayT_double_1_t,
-        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
-    /*@SWIG@*/;
+    resultobj = std_array_to_numpy<double, 20>(result);
+    if(!resultobj)
+    SWIG_fail;
   }
   return resultobj;
 fail:
@@ -8949,24 +8640,25 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_Rpc__v_sample_numerator__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_Rpc__v_sample_denominator_set(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
-  blitz::Array< double,1 > *arg2 = 0 ;
+  std::array< double,20 > *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc > *smartarg1 = 0 ;
-  blitz::Array< double,1 > a2 ;
+  std::array< double,20 > a2 ;
   PythonObject numpy2 ;
+  PyObject *swig_obj[2] ;
   
   (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "Rpc__v_sample_denominator_set", 2, 2, swig_obj)) SWIG_fail;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_sample_numerator" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_sample_denominator_set" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
@@ -8978,25 +8670,19 @@ SWIGINTERN PyObject *_wrap_Rpc__v_sample_numerator__SWIG_1(PyObject *self, Py_ss
     }
   }
   {
-    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_double_1_t,
-      0 );
-    if(!SWIG_IsOK(res)) {
-      numpy2.obj = to_numpy<double >(swig_obj[1]);
-      if(!numpy2.obj) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_sample_numerator', expecting type  Array<double,1>");
-        return NULL;
-      }
-      if(PyArray_NDIM((PyArrayObject*)numpy2.obj) !=1) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_sample_numerator', expecting type  Array<double,1>");
-        return NULL;
-      }
-      a2.reference(to_blitz_array<double, 1>(numpy2));
-      arg2 = &a2;
+    numpy2.obj = to_numpy<double >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<double, 20>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
     }
+    arg2 = &a2;
   }
   {
     try {
-      GeoCal_Rpc__v_sample_numerator__SWIG_1(arg1,(blitz::Array< double,1 > const &)*arg2);
+      GeoCal_Rpc__v_sample_denominator_set(arg1,(std::array< double,20 > const &)*arg2);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -9021,49 +8707,23 @@ fail:
 
 
 SWIGINTERN PyObject *_wrap_Rpc__v_sample_numerator(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "Rpc__v_sample_numerator", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 1) {
-    PyObject *retobj = _wrap_Rpc__v_sample_numerator__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
-    PyObject *retobj = _wrap_Rpc__v_sample_numerator__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'Rpc__v_sample_numerator'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    GeoCal::Rpc::_v_sample_numerator() const\n"
-    "    GeoCal::Rpc::_v_sample_numerator(blitz::Array< double,1 > const &)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_Rpc__v_fit_line_numerator__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc const > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc const > *smartarg1 = 0 ;
-  SwigValueWrapper< blitz::Array< bool,1 > > result;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< std::array< double,20 > > result;
   
   (void)self;
-  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_fit_line_numerator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_sample_numerator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
@@ -9076,7 +8736,7 @@ SWIGINTERN PyObject *_wrap_Rpc__v_fit_line_numerator__SWIG_0(PyObject *self, Py_
   }
   {
     try {
-      result = GeoCal_Rpc__v_fit_line_numerator__SWIG_0((GeoCal::Rpc const *)arg1);
+      result = GeoCal_Rpc__v_sample_numerator((GeoCal::Rpc const *)arg1);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -9094,27 +8754,9 @@ SWIGINTERN PyObject *_wrap_Rpc__v_fit_line_numerator__SWIG_0(PyObject *self, Py_
     }
   }
   {
-    // Treat as pointer for the purposes of the macro
-    /*@SWIG:../../geocal-repo/./swig_rules/include/swig_array.i,203,%blitz_to_numpy@*/
-    // Copy out dimensions and stride from blitz array
-    npy_intp dims[1], stride[1];
-    for(int i = 0; i < 1; ++i) {
-      dims[i] = (&result)->extent(i);
-      // Note numpy stride is in terms of bytes, while blitz in in terms
-      // of type T.
-      stride[i] = (&result)->stride(i) * sizeof(bool);
-    }
-    
-    // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<bool >(),
-      stride, (&result)->data(), 0, 0, 0);
-    blitz::Array<bool, 1>* t = new blitz::Array<bool, 1>(*(&result));
-    // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj,
-      SWIG_NewPointerObj(SWIG_as_voidptr(t),
-        SWIGTYPE_p_blitz__ArrayT_bool_1_t,
-        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
-    /*@SWIG@*/;
+    resultobj = std_array_to_numpy<double, 20>(result);
+    if(!resultobj)
+    SWIG_fail;
   }
   return resultobj;
 fail:
@@ -9122,24 +8764,25 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_Rpc__v_fit_line_numerator__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_Rpc__v_sample_numerator_set(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
-  blitz::Array< bool,1 > *arg2 = 0 ;
+  std::array< double,20 > *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc > *smartarg1 = 0 ;
-  blitz::Array< bool,1 > a2 ;
+  std::array< double,20 > a2 ;
   PythonObject numpy2 ;
+  PyObject *swig_obj[2] ;
   
   (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "Rpc__v_sample_numerator_set", 2, 2, swig_obj)) SWIG_fail;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_fit_line_numerator" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_sample_numerator_set" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
@@ -9151,25 +8794,19 @@ SWIGINTERN PyObject *_wrap_Rpc__v_fit_line_numerator__SWIG_1(PyObject *self, Py_
     }
   }
   {
-    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_bool_1_t,
-      0 );
-    if(!SWIG_IsOK(res)) {
-      numpy2.obj = to_numpy<bool >(swig_obj[1]);
-      if(!numpy2.obj) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_fit_line_numerator', expecting type  Array<bool,1>");
-        return NULL;
-      }
-      if(PyArray_NDIM((PyArrayObject*)numpy2.obj) !=1) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_fit_line_numerator', expecting type  Array<bool,1>");
-        return NULL;
-      }
-      a2.reference(to_blitz_array<bool, 1>(numpy2));
-      arg2 = &a2;
+    numpy2.obj = to_numpy<double >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<double, 20>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
     }
+    arg2 = &a2;
   }
   {
     try {
-      GeoCal_Rpc__v_fit_line_numerator__SWIG_1(arg1,(blitz::Array< bool,1 > const &)*arg2);
+      GeoCal_Rpc__v_sample_numerator_set(arg1,(std::array< double,20 > const &)*arg2);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -9194,49 +8831,23 @@ fail:
 
 
 SWIGINTERN PyObject *_wrap_Rpc__v_fit_line_numerator(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "Rpc__v_fit_line_numerator", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 1) {
-    PyObject *retobj = _wrap_Rpc__v_fit_line_numerator__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
-    PyObject *retobj = _wrap_Rpc__v_fit_line_numerator__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'Rpc__v_fit_line_numerator'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    GeoCal::Rpc::_v_fit_line_numerator() const\n"
-    "    GeoCal::Rpc::_v_fit_line_numerator(blitz::Array< bool,1 > const &)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_Rpc__v_fit_sample_numerator__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc const > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc const > *smartarg1 = 0 ;
-  SwigValueWrapper< blitz::Array< bool,1 > > result;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< std::array< bool,20 > > result;
   
   (void)self;
-  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_fit_sample_numerator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_fit_line_numerator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
@@ -9249,7 +8860,7 @@ SWIGINTERN PyObject *_wrap_Rpc__v_fit_sample_numerator__SWIG_0(PyObject *self, P
   }
   {
     try {
-      result = GeoCal_Rpc__v_fit_sample_numerator__SWIG_0((GeoCal::Rpc const *)arg1);
+      result = GeoCal_Rpc__v_fit_line_numerator((GeoCal::Rpc const *)arg1);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -9267,27 +8878,9 @@ SWIGINTERN PyObject *_wrap_Rpc__v_fit_sample_numerator__SWIG_0(PyObject *self, P
     }
   }
   {
-    // Treat as pointer for the purposes of the macro
-    /*@SWIG:../../geocal-repo/./swig_rules/include/swig_array.i,203,%blitz_to_numpy@*/
-    // Copy out dimensions and stride from blitz array
-    npy_intp dims[1], stride[1];
-    for(int i = 0; i < 1; ++i) {
-      dims[i] = (&result)->extent(i);
-      // Note numpy stride is in terms of bytes, while blitz in in terms
-      // of type T.
-      stride[i] = (&result)->stride(i) * sizeof(bool);
-    }
-    
-    // Create new numpy object using Numpy C API
-    resultobj = PyArray_New(&PyArray_Type, 1, dims, type_to_npy<bool >(),
-      stride, (&result)->data(), 0, 0, 0);
-    blitz::Array<bool, 1>* t = new blitz::Array<bool, 1>(*(&result));
-    // Stash pointer to original blitz array as detailed above
-    PyArray_SetBaseObject((PyArrayObject*) resultobj,
-      SWIG_NewPointerObj(SWIG_as_voidptr(t),
-        SWIGTYPE_p_blitz__ArrayT_bool_1_t,
-        SWIG_POINTER_NEW | SWIG_POINTER_OWN));
-    /*@SWIG@*/;
+    resultobj = std_array_to_numpy<bool, 20>(result);
+    if(!resultobj)
+    SWIG_fail;
   }
   return resultobj;
 fail:
@@ -9295,24 +8888,25 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_Rpc__v_fit_sample_numerator__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_Rpc__v_fit_line_numerator_set(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::Rpc *arg1 = 0 ;
-  blitz::Array< bool,1 > *arg2 = 0 ;
+  std::array< bool,20 > *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::Rpc > tempshared1 ;
   boost::shared_ptr< GeoCal::Rpc > *smartarg1 = 0 ;
-  blitz::Array< bool,1 > a2 ;
+  std::array< bool,20 > a2 ;
   PythonObject numpy2 ;
+  PyObject *swig_obj[2] ;
   
   (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "Rpc__v_fit_line_numerator_set", 2, 2, swig_obj)) SWIG_fail;
   {
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_fit_sample_numerator" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_fit_line_numerator_set" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
@@ -9324,25 +8918,19 @@ SWIGINTERN PyObject *_wrap_Rpc__v_fit_sample_numerator__SWIG_1(PyObject *self, P
     }
   }
   {
-    int res = SWIG_ConvertPtr(swig_obj[1], (void**)(&arg2), SWIGTYPE_p_blitz__ArrayT_bool_1_t,
-      0 );
-    if(!SWIG_IsOK(res)) {
-      numpy2.obj = to_numpy<bool >(swig_obj[1]);
-      if(!numpy2.obj) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_fit_sample_numerator', expecting type  Array<bool,1>");
-        return NULL;
-      }
-      if(PyArray_NDIM((PyArrayObject*)numpy2.obj) !=1) {
-        SWIG_Error(SWIG_TypeError, "in method 'Rpc__v_fit_sample_numerator', expecting type  Array<bool,1>");
-        return NULL;
-      }
-      a2.reference(to_blitz_array<bool, 1>(numpy2));
-      arg2 = &a2;
+    numpy2.obj = to_numpy<bool >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<bool, 20>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
     }
+    arg2 = &a2;
   }
   {
     try {
-      GeoCal_Rpc__v_fit_sample_numerator__SWIG_1(arg1,(blitz::Array< bool,1 > const &)*arg2);
+      GeoCal_Rpc__v_fit_line_numerator_set(arg1,(std::array< bool,20 > const &)*arg2);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -9367,30 +8955,126 @@ fail:
 
 
 SWIGINTERN PyObject *_wrap_Rpc__v_fit_sample_numerator(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
+  PyObject *resultobj = 0;
+  GeoCal::Rpc *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  boost::shared_ptr< GeoCal::Rpc const > tempshared1 ;
+  boost::shared_ptr< GeoCal::Rpc const > *smartarg1 = 0 ;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< std::array< bool,20 > > result;
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "Rpc__v_fit_sample_numerator", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 1) {
-    PyObject *retobj = _wrap_Rpc__v_fit_sample_numerator__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  {
+    int newmem = 0;
+    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
+    if (!SWIG_IsOK(res1)) {
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_fit_sample_numerator" "', argument " "1"" of type '" "GeoCal::Rpc const *""'");
+    }
+    if (newmem & SWIG_CAST_NEW_MEMORY) {
+      tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
+      delete reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
+      arg1 = const_cast< GeoCal::Rpc * >(tempshared1.get());
+    } else {
+      smartarg1 = reinterpret_cast< boost::shared_ptr< const GeoCal::Rpc > * >(argp1);
+      arg1 = const_cast< GeoCal::Rpc * >((smartarg1 ? smartarg1->get() : 0));
+    }
+  }
+  {
+    try {
+      result = GeoCal_Rpc__v_fit_sample_numerator((GeoCal::Rpc const *)arg1);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  {
+    resultobj = std_array_to_numpy<bool, 20>(result);
+    if(!resultobj)
     SWIG_fail;
   }
-  if (argc == 2) {
-    PyObject *retobj = _wrap_Rpc__v_fit_sample_numerator__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
+  return resultobj;
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'Rpc__v_fit_sample_numerator'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    GeoCal::Rpc::_v_fit_sample_numerator() const\n"
-    "    GeoCal::Rpc::_v_fit_sample_numerator(blitz::Array< bool,1 > const &)\n");
-  return 0;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_Rpc__v_fit_sample_numerator_set(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  GeoCal::Rpc *arg1 = 0 ;
+  std::array< bool,20 > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  boost::shared_ptr< GeoCal::Rpc > tempshared1 ;
+  boost::shared_ptr< GeoCal::Rpc > *smartarg1 = 0 ;
+  std::array< bool,20 > a2 ;
+  PythonObject numpy2 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "Rpc__v_fit_sample_numerator_set", 2, 2, swig_obj)) SWIG_fail;
+  {
+    int newmem = 0;
+    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rpc_t, 0 |  0 , &newmem);
+    if (!SWIG_IsOK(res1)) {
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Rpc__v_fit_sample_numerator_set" "', argument " "1"" of type '" "GeoCal::Rpc *""'");
+    }
+    if (newmem & SWIG_CAST_NEW_MEMORY) {
+      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
+      delete reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
+      arg1 = const_cast< GeoCal::Rpc * >(tempshared1.get());
+    } else {
+      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::Rpc > * >(argp1);
+      arg1 = const_cast< GeoCal::Rpc * >((smartarg1 ? smartarg1->get() : 0));
+    }
+  }
+  {
+    numpy2.obj = to_numpy<bool >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<bool, 20>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
+    }
+    arg2 = &a2;
+  }
+  {
+    try {
+      GeoCal_Rpc__v_fit_sample_numerator_set(arg1,(std::array< bool,20 > const &)*arg2);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
 }
 
 
@@ -13151,30 +12835,18 @@ static PyMethodDef SwigMethods[] = {
 	 { "Rpc_sample_offset_get", _wrap_Rpc_sample_offset_get, METH_O, "Rpc_sample_offset_get(Rpc self) -> double"},
 	 { "Rpc_sample_scale_set", _wrap_Rpc_sample_scale_set, METH_VARARGS, "Rpc_sample_scale_set(Rpc self, double sample_scale)"},
 	 { "Rpc_sample_scale_get", _wrap_Rpc_sample_scale_get, METH_O, "Rpc_sample_scale_get(Rpc self) -> double"},
-	 { "Rpc__v_line_denominator", _wrap_Rpc__v_line_denominator, METH_VARARGS, "\n"
-		"Rpc__v_line_denominator(Rpc self) -> BlitzArray_double_1\n"
-		"Rpc__v_line_denominator(Rpc self, BlitzArray_double_1 V)\n"
-		""},
-	 { "Rpc__v_line_numerator", _wrap_Rpc__v_line_numerator, METH_VARARGS, "\n"
-		"Rpc__v_line_numerator(Rpc self) -> BlitzArray_double_1\n"
-		"Rpc__v_line_numerator(Rpc self, BlitzArray_double_1 V)\n"
-		""},
-	 { "Rpc__v_sample_denominator", _wrap_Rpc__v_sample_denominator, METH_VARARGS, "\n"
-		"Rpc__v_sample_denominator(Rpc self) -> BlitzArray_double_1\n"
-		"Rpc__v_sample_denominator(Rpc self, BlitzArray_double_1 V)\n"
-		""},
-	 { "Rpc__v_sample_numerator", _wrap_Rpc__v_sample_numerator, METH_VARARGS, "\n"
-		"Rpc__v_sample_numerator(Rpc self) -> BlitzArray_double_1\n"
-		"Rpc__v_sample_numerator(Rpc self, BlitzArray_double_1 V)\n"
-		""},
-	 { "Rpc__v_fit_line_numerator", _wrap_Rpc__v_fit_line_numerator, METH_VARARGS, "\n"
-		"Rpc__v_fit_line_numerator(Rpc self) -> BlitzArray_bool_1\n"
-		"Rpc__v_fit_line_numerator(Rpc self, BlitzArray_bool_1 V)\n"
-		""},
-	 { "Rpc__v_fit_sample_numerator", _wrap_Rpc__v_fit_sample_numerator, METH_VARARGS, "\n"
-		"Rpc__v_fit_sample_numerator(Rpc self) -> BlitzArray_bool_1\n"
-		"Rpc__v_fit_sample_numerator(Rpc self, BlitzArray_bool_1 V)\n"
-		""},
+	 { "Rpc__v_line_denominator", _wrap_Rpc__v_line_denominator, METH_O, "Rpc__v_line_denominator(Rpc self) -> std::array< double,20 >"},
+	 { "Rpc__v_line_denominator_set", _wrap_Rpc__v_line_denominator_set, METH_VARARGS, "Rpc__v_line_denominator_set(Rpc self, std::array< double,20 > const & V)"},
+	 { "Rpc__v_line_numerator", _wrap_Rpc__v_line_numerator, METH_O, "Rpc__v_line_numerator(Rpc self) -> std::array< double,20 >"},
+	 { "Rpc__v_line_numerator_set", _wrap_Rpc__v_line_numerator_set, METH_VARARGS, "Rpc__v_line_numerator_set(Rpc self, std::array< double,20 > const & V)"},
+	 { "Rpc__v_sample_denominator", _wrap_Rpc__v_sample_denominator, METH_O, "Rpc__v_sample_denominator(Rpc self) -> std::array< double,20 >"},
+	 { "Rpc__v_sample_denominator_set", _wrap_Rpc__v_sample_denominator_set, METH_VARARGS, "Rpc__v_sample_denominator_set(Rpc self, std::array< double,20 > const & V)"},
+	 { "Rpc__v_sample_numerator", _wrap_Rpc__v_sample_numerator, METH_O, "Rpc__v_sample_numerator(Rpc self) -> std::array< double,20 >"},
+	 { "Rpc__v_sample_numerator_set", _wrap_Rpc__v_sample_numerator_set, METH_VARARGS, "Rpc__v_sample_numerator_set(Rpc self, std::array< double,20 > const & V)"},
+	 { "Rpc__v_fit_line_numerator", _wrap_Rpc__v_fit_line_numerator, METH_O, "Rpc__v_fit_line_numerator(Rpc self) -> std::array< bool,20 >"},
+	 { "Rpc__v_fit_line_numerator_set", _wrap_Rpc__v_fit_line_numerator_set, METH_VARARGS, "Rpc__v_fit_line_numerator_set(Rpc self, std::array< bool,20 > const & V)"},
+	 { "Rpc__v_fit_sample_numerator", _wrap_Rpc__v_fit_sample_numerator, METH_O, "Rpc__v_fit_sample_numerator(Rpc self) -> std::array< bool,20 >"},
+	 { "Rpc__v_fit_sample_numerator_set", _wrap_Rpc__v_fit_sample_numerator_set, METH_VARARGS, "Rpc__v_fit_sample_numerator_set(Rpc self, std::array< bool,20 > const & V)"},
 	 { "Rpc__v_naif_code", _wrap_Rpc__v_naif_code, METH_VARARGS, "\n"
 		"Rpc__v_naif_code(Rpc self) -> int\n"
 		"Rpc__v_naif_code(Rpc self, int const & V)\n"
@@ -13416,30 +13088,18 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "Rpc_sample_offset_get", _wrap_Rpc_sample_offset_get, METH_O, "Rpc_sample_offset_get(Rpc self) -> double"},
 	 { "Rpc_sample_scale_set", _wrap_Rpc_sample_scale_set, METH_VARARGS, "Rpc_sample_scale_set(Rpc self, double sample_scale)"},
 	 { "Rpc_sample_scale_get", _wrap_Rpc_sample_scale_get, METH_O, "Rpc_sample_scale_get(Rpc self) -> double"},
-	 { "Rpc__v_line_denominator", _wrap_Rpc__v_line_denominator, METH_VARARGS, "\n"
-		"_v_line_denominator(Rpc self) -> BlitzArray_double_1\n"
-		"_v_line_denominator(Rpc self, BlitzArray_double_1 V)\n"
-		""},
-	 { "Rpc__v_line_numerator", _wrap_Rpc__v_line_numerator, METH_VARARGS, "\n"
-		"_v_line_numerator(Rpc self) -> BlitzArray_double_1\n"
-		"_v_line_numerator(Rpc self, BlitzArray_double_1 V)\n"
-		""},
-	 { "Rpc__v_sample_denominator", _wrap_Rpc__v_sample_denominator, METH_VARARGS, "\n"
-		"_v_sample_denominator(Rpc self) -> BlitzArray_double_1\n"
-		"_v_sample_denominator(Rpc self, BlitzArray_double_1 V)\n"
-		""},
-	 { "Rpc__v_sample_numerator", _wrap_Rpc__v_sample_numerator, METH_VARARGS, "\n"
-		"_v_sample_numerator(Rpc self) -> BlitzArray_double_1\n"
-		"_v_sample_numerator(Rpc self, BlitzArray_double_1 V)\n"
-		""},
-	 { "Rpc__v_fit_line_numerator", _wrap_Rpc__v_fit_line_numerator, METH_VARARGS, "\n"
-		"_v_fit_line_numerator(Rpc self) -> BlitzArray_bool_1\n"
-		"_v_fit_line_numerator(Rpc self, BlitzArray_bool_1 V)\n"
-		""},
-	 { "Rpc__v_fit_sample_numerator", _wrap_Rpc__v_fit_sample_numerator, METH_VARARGS, "\n"
-		"_v_fit_sample_numerator(Rpc self) -> BlitzArray_bool_1\n"
-		"_v_fit_sample_numerator(Rpc self, BlitzArray_bool_1 V)\n"
-		""},
+	 { "Rpc__v_line_denominator", _wrap_Rpc__v_line_denominator, METH_O, "_v_line_denominator(Rpc self) -> std::array< double,20 >"},
+	 { "Rpc__v_line_denominator_set", _wrap_Rpc__v_line_denominator_set, METH_VARARGS, "_v_line_denominator_set(Rpc self, std::array< double,20 > const & V)"},
+	 { "Rpc__v_line_numerator", _wrap_Rpc__v_line_numerator, METH_O, "_v_line_numerator(Rpc self) -> std::array< double,20 >"},
+	 { "Rpc__v_line_numerator_set", _wrap_Rpc__v_line_numerator_set, METH_VARARGS, "_v_line_numerator_set(Rpc self, std::array< double,20 > const & V)"},
+	 { "Rpc__v_sample_denominator", _wrap_Rpc__v_sample_denominator, METH_O, "_v_sample_denominator(Rpc self) -> std::array< double,20 >"},
+	 { "Rpc__v_sample_denominator_set", _wrap_Rpc__v_sample_denominator_set, METH_VARARGS, "_v_sample_denominator_set(Rpc self, std::array< double,20 > const & V)"},
+	 { "Rpc__v_sample_numerator", _wrap_Rpc__v_sample_numerator, METH_O, "_v_sample_numerator(Rpc self) -> std::array< double,20 >"},
+	 { "Rpc__v_sample_numerator_set", _wrap_Rpc__v_sample_numerator_set, METH_VARARGS, "_v_sample_numerator_set(Rpc self, std::array< double,20 > const & V)"},
+	 { "Rpc__v_fit_line_numerator", _wrap_Rpc__v_fit_line_numerator, METH_O, "_v_fit_line_numerator(Rpc self) -> std::array< bool,20 >"},
+	 { "Rpc__v_fit_line_numerator_set", _wrap_Rpc__v_fit_line_numerator_set, METH_VARARGS, "_v_fit_line_numerator_set(Rpc self, std::array< bool,20 > const & V)"},
+	 { "Rpc__v_fit_sample_numerator", _wrap_Rpc__v_fit_sample_numerator, METH_O, "_v_fit_sample_numerator(Rpc self) -> std::array< bool,20 >"},
+	 { "Rpc__v_fit_sample_numerator_set", _wrap_Rpc__v_fit_sample_numerator_set, METH_VARARGS, "_v_fit_sample_numerator_set(Rpc self, std::array< bool,20 > const & V)"},
 	 { "Rpc__v_naif_code", _wrap_Rpc__v_naif_code, METH_VARARGS, "\n"
 		"_v_naif_code(Rpc self) -> int\n"
 		"_v_naif_code(Rpc self, int const & V)\n"

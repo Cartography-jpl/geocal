@@ -4104,99 +4104,98 @@ namespace Swig {
 #define SWIGTYPE_p_blitz__ArrayT_unsigned_short_7_t swig_types[141]
 #define SWIGTYPE_p_blitz__ArrayT_unsigned_short_8_t swig_types[142]
 #define SWIGTYPE_p_blitz__Range swig_types[143]
-#define SWIGTYPE_p_boost__arrayT_double_3_t swig_types[144]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t swig_types[145]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t swig_types[146]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t swig_types[147]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_4_t_t swig_types[148]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayRasterImage_t swig_types[149]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeRefT_double_t_t swig_types[150]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeT_double_t_t swig_types[151]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVectorWithDerivative_t swig_types[152]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVector_t swig_types[153]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixed_t swig_types[154]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVectorWithDerivative_t swig_types[155]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVector_t swig_types[156]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertial_t swig_types[157]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CombinedGroundMask_t swig_types[158]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CombinedImageMask_t swig_types[159]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ConvergenceFailure_t swig_types[160]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CoordinateConverter_t swig_types[161]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVectorWithDerivative_t swig_types[162]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVector_t swig_types[163]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Dem_t swig_types[164]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Exception_t swig_types[165]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GenericObject_t swig_types[166]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geodetic360Converter_t swig_types[167]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticConverter_t swig_types[168]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticRadian2piConverter_t swig_types[169]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticRadianConverter_t swig_types[170]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundCoordinate_t swig_types[171]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundMask_t swig_types[172]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageCoordinateWithDerivative_t swig_types[173]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageCoordinate_t swig_types[174]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnectionCopy_t swig_types[175]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnectionFailed_t swig_types[176]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnection_t swig_types[177]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageMask_t swig_types[178]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVectorWithDerivative_t swig_types[179]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVector_t swig_types[180]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRcConverter_t swig_types[181]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRcParameter_t swig_types[182]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRectangularCoordinate_t swig_types[183]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalZDem_t swig_types[184]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_GeoCal__AutoDerivativeT_double_t_t_t swig_types[185]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_double_t_t swig_types[186]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MapInfo_t swig_types[187]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MetadataMissing_t swig_types[188]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__NoCoverage_t swig_types[189]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OffsetImageGroundConnection_t swig_types[190]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OffsetImageMask_t swig_types[191]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageMultiBandVariable_t swig_types[192]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageMultiBand_t swig_types[193]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageTileIterator_t swig_types[194]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImage_t swig_types[195]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmAdjustableParameter_t swig_types[196]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmBase_t swig_types[197]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmDirectCovariance_t swig_types[198]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmIdTiming_t swig_types[199]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmId_t swig_types[200]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmIndirectCovariance_t swig_types[201]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rsm_t swig_types[202]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVectorWithDerivative_t swig_types[203]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVector_t swig_types[204]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__TimeWithDerivative_t swig_types[205]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Time_t swig_types[206]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarException_t swig_types[207]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarImageCoordinate_t swig_types[208]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterNested_t swig_types[209]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterShare_t swig_types[210]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameter_t swig_types[211]
-#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_ImageGroundConnection_t swig_types[212]
-#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_WithParameter_t swig_types[213]
-#define SWIGTYPE_p_char swig_types[214]
-#define SWIGTYPE_p_char_type swig_types[215]
-#define SWIGTYPE_p_difference_type swig_types[216]
-#define SWIGTYPE_p_fmtflags swig_types[217]
-#define SWIGTYPE_p_int_type swig_types[218]
-#define SWIGTYPE_p_iostate swig_types[219]
-#define SWIGTYPE_p_off_type swig_types[220]
-#define SWIGTYPE_p_openmode swig_types[221]
-#define SWIGTYPE_p_pos_type swig_types[222]
-#define SWIGTYPE_p_seekdir swig_types[223]
-#define SWIGTYPE_p_size_t swig_types[224]
-#define SWIGTYPE_p_size_type swig_types[225]
-#define SWIGTYPE_p_state_type swig_types[226]
-#define SWIGTYPE_p_std__basic_iosT_char_t swig_types[227]
-#define SWIGTYPE_p_std__basic_iostreamT_char_t swig_types[228]
-#define SWIGTYPE_p_std__basic_istreamT_char_t swig_types[229]
-#define SWIGTYPE_p_std__basic_ostreamT_char_t swig_types[230]
-#define SWIGTYPE_p_std__invalid_argument swig_types[231]
-#define SWIGTYPE_p_swig__SwigPyIterator swig_types[232]
-#define SWIGTYPE_p_traits_type swig_types[233]
-#define SWIGTYPE_p_value_type swig_types[234]
-static swig_type_info *swig_types[236];
-static swig_module_info swig_module = {swig_types, 235, 0, 0, 0, 0};
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t swig_types[144]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t swig_types[145]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t swig_types[146]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_4_t_t swig_types[147]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayRasterImage_t swig_types[148]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeRefT_double_t_t swig_types[149]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeT_double_t_t swig_types[150]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVectorWithDerivative_t swig_types[151]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVector_t swig_types[152]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixed_t swig_types[153]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVectorWithDerivative_t swig_types[154]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVector_t swig_types[155]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertial_t swig_types[156]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CombinedGroundMask_t swig_types[157]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CombinedImageMask_t swig_types[158]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ConvergenceFailure_t swig_types[159]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CoordinateConverter_t swig_types[160]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVectorWithDerivative_t swig_types[161]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVector_t swig_types[162]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Dem_t swig_types[163]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Exception_t swig_types[164]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GenericObject_t swig_types[165]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geodetic360Converter_t swig_types[166]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticConverter_t swig_types[167]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticRadian2piConverter_t swig_types[168]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticRadianConverter_t swig_types[169]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundCoordinate_t swig_types[170]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundMask_t swig_types[171]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageCoordinateWithDerivative_t swig_types[172]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageCoordinate_t swig_types[173]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnectionCopy_t swig_types[174]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnectionFailed_t swig_types[175]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnection_t swig_types[176]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageMask_t swig_types[177]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVectorWithDerivative_t swig_types[178]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVector_t swig_types[179]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRcConverter_t swig_types[180]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRcParameter_t swig_types[181]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRectangularCoordinate_t swig_types[182]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalZDem_t swig_types[183]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_GeoCal__AutoDerivativeT_double_t_t_t swig_types[184]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_double_t_t swig_types[185]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MapInfo_t swig_types[186]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MetadataMissing_t swig_types[187]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__NoCoverage_t swig_types[188]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OffsetImageGroundConnection_t swig_types[189]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OffsetImageMask_t swig_types[190]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageMultiBandVariable_t swig_types[191]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageMultiBand_t swig_types[192]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageTileIterator_t swig_types[193]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImage_t swig_types[194]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmAdjustableParameter_t swig_types[195]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmBase_t swig_types[196]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmDirectCovariance_t swig_types[197]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmIdTiming_t swig_types[198]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmId_t swig_types[199]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmIndirectCovariance_t swig_types[200]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rsm_t swig_types[201]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVectorWithDerivative_t swig_types[202]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVector_t swig_types[203]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__TimeWithDerivative_t swig_types[204]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Time_t swig_types[205]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarException_t swig_types[206]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarImageCoordinate_t swig_types[207]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterNested_t swig_types[208]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterShare_t swig_types[209]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameter_t swig_types[210]
+#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_ImageGroundConnection_t swig_types[211]
+#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_WithParameter_t swig_types[212]
+#define SWIGTYPE_p_char swig_types[213]
+#define SWIGTYPE_p_char_type swig_types[214]
+#define SWIGTYPE_p_difference_type swig_types[215]
+#define SWIGTYPE_p_fmtflags swig_types[216]
+#define SWIGTYPE_p_int_type swig_types[217]
+#define SWIGTYPE_p_iostate swig_types[218]
+#define SWIGTYPE_p_off_type swig_types[219]
+#define SWIGTYPE_p_openmode swig_types[220]
+#define SWIGTYPE_p_pos_type swig_types[221]
+#define SWIGTYPE_p_seekdir swig_types[222]
+#define SWIGTYPE_p_size_t swig_types[223]
+#define SWIGTYPE_p_size_type swig_types[224]
+#define SWIGTYPE_p_state_type swig_types[225]
+#define SWIGTYPE_p_std__basic_iosT_char_t swig_types[226]
+#define SWIGTYPE_p_std__basic_iostreamT_char_t swig_types[227]
+#define SWIGTYPE_p_std__basic_istreamT_char_t swig_types[228]
+#define SWIGTYPE_p_std__basic_ostreamT_char_t swig_types[229]
+#define SWIGTYPE_p_std__invalid_argument swig_types[230]
+#define SWIGTYPE_p_swig__SwigPyIterator swig_types[231]
+#define SWIGTYPE_p_traits_type swig_types[232]
+#define SWIGTYPE_p_value_type swig_types[233]
+static swig_type_info *swig_types[235];
+static swig_module_info swig_module = {swig_types, 234, 0, 0, 0, 0};
 #define SWIG_TypeQuery(name) SWIG_TypeQueryModule(&swig_module, &swig_module, name)
 #define SWIG_MangledTypeQuery(name) SWIG_MangledTypeQueryModule(&swig_module, &swig_module, name)
 
@@ -5333,6 +5332,7 @@ inline void iter_to_vector_of_arrays(PyObject* sequence, std::vector<blitz::Arra
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <string>
 
 template<class T, int D> inline boost::array<T, D>
   to_boost_array(PyObject* numpy)
@@ -5350,7 +5350,8 @@ template<class T, std::size_t D> inline std::array<T, D>
 {
   blitz::Array<T, 1> b = to_blitz_array<T, 1>(numpy);
   if(b.rows() != (int) D)
-    throw std::runtime_error("Array not expeced size");
+    throw std::runtime_error("Array has size " + std::to_string(b.rows()) +
+                             ", expected " + std::to_string(D));
   std::array<T, D> res;
   std::copy(b.begin(), b.end(), res.begin());
   return res;
@@ -5962,6 +5963,18 @@ SWIG_From_std_string  (const std::string& s)
   return SWIG_FromCharPtrAndSize(s.data(), s.size());
 }
 
+SWIGINTERN std::array< double,3 > GeoCal_LocalRcParameter__v_cf_offset(GeoCal::LocalRcParameter const *self){
+      return self->cf_offset;
+    }
+SWIGINTERN void GeoCal_LocalRcParameter__v_cf_offset_set(GeoCal::LocalRcParameter *self,std::array< double,3 > const &V){
+      self->cf_offset = V;
+    }
+SWIGINTERN std::array< double,3 > GeoCal_LocalRectangularCoordinate__v_position(GeoCal::LocalRectangularCoordinate const *self){
+      return self->position;
+    }
+SWIGINTERN void GeoCal_LocalRectangularCoordinate__v_position_set(GeoCal::LocalRectangularCoordinate *self,std::array< double,3 > const &V){
+      self->position = V;
+    }
 
   #define SWIG_From_double   PyFloat_FromDouble 
 
@@ -7472,57 +7485,15 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LocalRcParameter_cf_offset_set(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  GeoCal::LocalRcParameter *arg1 = 0 ;
-  boost::array< double,3 > *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  boost::shared_ptr< GeoCal::LocalRcParameter > tempshared1 ;
-  boost::shared_ptr< GeoCal::LocalRcParameter > *smartarg1 = 0 ;
-  void *argp2 = 0 ;
-  int res2 = 0 ;
-  PyObject *swig_obj[2] ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "LocalRcParameter_cf_offset_set", 2, 2, swig_obj)) SWIG_fail;
-  {
-    int newmem = 0;
-    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRcParameter_t, 0 |  0 , &newmem);
-    if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LocalRcParameter_cf_offset_set" "', argument " "1"" of type '" "GeoCal::LocalRcParameter *""'");
-    }
-    if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::LocalRcParameter > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr<  GeoCal::LocalRcParameter > * >(argp1);
-      arg1 = const_cast< GeoCal::LocalRcParameter * >(tempshared1.get());
-    } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::LocalRcParameter > * >(argp1);
-      arg1 = const_cast< GeoCal::LocalRcParameter * >((smartarg1 ? smartarg1->get() : 0));
-    }
-  }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2,SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
-  if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "LocalRcParameter_cf_offset_set" "', argument " "2"" of type '" "boost::array< double,3 > *""'"); 
-  }
-  arg2 = reinterpret_cast< boost::array< double,3 > * >(argp2);
-  if (arg1) (arg1)->cf_offset = *arg2;
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_LocalRcParameter_cf_offset_get(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_LocalRcParameter__v_cf_offset(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::LocalRcParameter *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  boost::shared_ptr< GeoCal::LocalRcParameter > tempshared1 ;
-  boost::shared_ptr< GeoCal::LocalRcParameter > *smartarg1 = 0 ;
+  boost::shared_ptr< GeoCal::LocalRcParameter const > tempshared1 ;
+  boost::shared_ptr< GeoCal::LocalRcParameter const > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
-  boost::array< double,3 > *result = 0 ;
+  SwigValueWrapper< std::array< double,3 > > result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -7531,7 +7502,66 @@ SWIGINTERN PyObject *_wrap_LocalRcParameter_cf_offset_get(PyObject *self, PyObje
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRcParameter_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LocalRcParameter_cf_offset_get" "', argument " "1"" of type '" "GeoCal::LocalRcParameter *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LocalRcParameter__v_cf_offset" "', argument " "1"" of type '" "GeoCal::LocalRcParameter const *""'");
+    }
+    if (newmem & SWIG_CAST_NEW_MEMORY) {
+      tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::LocalRcParameter > * >(argp1);
+      delete reinterpret_cast< boost::shared_ptr< const GeoCal::LocalRcParameter > * >(argp1);
+      arg1 = const_cast< GeoCal::LocalRcParameter * >(tempshared1.get());
+    } else {
+      smartarg1 = reinterpret_cast< boost::shared_ptr< const GeoCal::LocalRcParameter > * >(argp1);
+      arg1 = const_cast< GeoCal::LocalRcParameter * >((smartarg1 ? smartarg1->get() : 0));
+    }
+  }
+  {
+    try {
+      result = GeoCal_LocalRcParameter__v_cf_offset((GeoCal::LocalRcParameter const *)arg1);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  {
+    resultobj = std_array_to_numpy<double, 3>(result);
+    if(!resultobj)
+    SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_LocalRcParameter__v_cf_offset_set(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  GeoCal::LocalRcParameter *arg1 = 0 ;
+  std::array< double,3 > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  boost::shared_ptr< GeoCal::LocalRcParameter > tempshared1 ;
+  boost::shared_ptr< GeoCal::LocalRcParameter > *smartarg1 = 0 ;
+  std::array< double,3 > a2 ;
+  PythonObject numpy2 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "LocalRcParameter__v_cf_offset_set", 2, 2, swig_obj)) SWIG_fail;
+  {
+    int newmem = 0;
+    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRcParameter_t, 0 |  0 , &newmem);
+    if (!SWIG_IsOK(res1)) {
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LocalRcParameter__v_cf_offset_set" "', argument " "1"" of type '" "GeoCal::LocalRcParameter *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::LocalRcParameter > * >(argp1);
@@ -7542,8 +7572,37 @@ SWIGINTERN PyObject *_wrap_LocalRcParameter_cf_offset_get(PyObject *self, PyObje
       arg1 = const_cast< GeoCal::LocalRcParameter * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  result = (boost::array< double,3 > *)& ((arg1)->cf_offset);
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
+  {
+    numpy2.obj = to_numpy<double >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<double, 3>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
+    }
+    arg2 = &a2;
+  }
+  {
+    try {
+      GeoCal_LocalRcParameter__v_cf_offset_set(arg1,(std::array< double,3 > const &)*arg2);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
   return NULL;
@@ -7959,57 +8018,15 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LocalRectangularCoordinate_position_set(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  GeoCal::LocalRectangularCoordinate *arg1 = 0 ;
-  boost::array< double,3 > *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  boost::shared_ptr< GeoCal::LocalRectangularCoordinate > tempshared1 ;
-  boost::shared_ptr< GeoCal::LocalRectangularCoordinate > *smartarg1 = 0 ;
-  void *argp2 = 0 ;
-  int res2 = 0 ;
-  PyObject *swig_obj[2] ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "LocalRectangularCoordinate_position_set", 2, 2, swig_obj)) SWIG_fail;
-  {
-    int newmem = 0;
-    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRectangularCoordinate_t, 0 |  0 , &newmem);
-    if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LocalRectangularCoordinate_position_set" "', argument " "1"" of type '" "GeoCal::LocalRectangularCoordinate *""'");
-    }
-    if (newmem & SWIG_CAST_NEW_MEMORY) {
-      tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::LocalRectangularCoordinate > * >(argp1);
-      delete reinterpret_cast< boost::shared_ptr<  GeoCal::LocalRectangularCoordinate > * >(argp1);
-      arg1 = const_cast< GeoCal::LocalRectangularCoordinate * >(tempshared1.get());
-    } else {
-      smartarg1 = reinterpret_cast< boost::shared_ptr<  GeoCal::LocalRectangularCoordinate > * >(argp1);
-      arg1 = const_cast< GeoCal::LocalRectangularCoordinate * >((smartarg1 ? smartarg1->get() : 0));
-    }
-  }
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2,SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
-  if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "LocalRectangularCoordinate_position_set" "', argument " "2"" of type '" "boost::array< double,3 > *""'"); 
-  }
-  arg2 = reinterpret_cast< boost::array< double,3 > * >(argp2);
-  if (arg1) (arg1)->position = *arg2;
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_LocalRectangularCoordinate_position_get(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_LocalRectangularCoordinate__v_position(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   GeoCal::LocalRectangularCoordinate *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  boost::shared_ptr< GeoCal::LocalRectangularCoordinate > tempshared1 ;
-  boost::shared_ptr< GeoCal::LocalRectangularCoordinate > *smartarg1 = 0 ;
+  boost::shared_ptr< GeoCal::LocalRectangularCoordinate const > tempshared1 ;
+  boost::shared_ptr< GeoCal::LocalRectangularCoordinate const > *smartarg1 = 0 ;
   PyObject *swig_obj[1] ;
-  boost::array< double,3 > *result = 0 ;
+  SwigValueWrapper< std::array< double,3 > > result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -8018,7 +8035,66 @@ SWIGINTERN PyObject *_wrap_LocalRectangularCoordinate_position_get(PyObject *sel
     int newmem = 0;
     res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRectangularCoordinate_t, 0 |  0 , &newmem);
     if (!SWIG_IsOK(res1)) {
-      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LocalRectangularCoordinate_position_get" "', argument " "1"" of type '" "GeoCal::LocalRectangularCoordinate *""'");
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LocalRectangularCoordinate__v_position" "', argument " "1"" of type '" "GeoCal::LocalRectangularCoordinate const *""'");
+    }
+    if (newmem & SWIG_CAST_NEW_MEMORY) {
+      tempshared1 = *reinterpret_cast< boost::shared_ptr< const GeoCal::LocalRectangularCoordinate > * >(argp1);
+      delete reinterpret_cast< boost::shared_ptr< const GeoCal::LocalRectangularCoordinate > * >(argp1);
+      arg1 = const_cast< GeoCal::LocalRectangularCoordinate * >(tempshared1.get());
+    } else {
+      smartarg1 = reinterpret_cast< boost::shared_ptr< const GeoCal::LocalRectangularCoordinate > * >(argp1);
+      arg1 = const_cast< GeoCal::LocalRectangularCoordinate * >((smartarg1 ? smartarg1->get() : 0));
+    }
+  }
+  {
+    try {
+      result = GeoCal_LocalRectangularCoordinate__v_position((GeoCal::LocalRectangularCoordinate const *)arg1);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  {
+    resultobj = std_array_to_numpy<double, 3>(result);
+    if(!resultobj)
+    SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_LocalRectangularCoordinate__v_position_set(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  GeoCal::LocalRectangularCoordinate *arg1 = 0 ;
+  std::array< double,3 > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  boost::shared_ptr< GeoCal::LocalRectangularCoordinate > tempshared1 ;
+  boost::shared_ptr< GeoCal::LocalRectangularCoordinate > *smartarg1 = 0 ;
+  std::array< double,3 > a2 ;
+  PythonObject numpy2 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "LocalRectangularCoordinate__v_position_set", 2, 2, swig_obj)) SWIG_fail;
+  {
+    int newmem = 0;
+    res1 = SWIG_ConvertPtrAndOwn(swig_obj[0], &argp1, SWIGTYPE_p_boost__shared_ptrT_GeoCal__LocalRectangularCoordinate_t, 0 |  0 , &newmem);
+    if (!SWIG_IsOK(res1)) {
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LocalRectangularCoordinate__v_position_set" "', argument " "1"" of type '" "GeoCal::LocalRectangularCoordinate *""'");
     }
     if (newmem & SWIG_CAST_NEW_MEMORY) {
       tempshared1 = *reinterpret_cast< boost::shared_ptr<  GeoCal::LocalRectangularCoordinate > * >(argp1);
@@ -8029,8 +8105,37 @@ SWIGINTERN PyObject *_wrap_LocalRectangularCoordinate_position_get(PyObject *sel
       arg1 = const_cast< GeoCal::LocalRectangularCoordinate * >((smartarg1 ? smartarg1->get() : 0));
     }
   }
-  result = (boost::array< double,3 > *)& ((arg1)->position);
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_boost__arrayT_double_3_t, 0 |  0 );
+  {
+    numpy2.obj = to_numpy<double >(swig_obj[1]);
+    if(!numpy2.obj)
+    return NULL;
+    try {
+      a2 = to_std_array<double, 3>(numpy2);
+    } catch(const std::exception& exc) {
+      SWIG_exception_fail(SWIG_ValueError, exc.what());
+    }
+    arg2 = &a2;
+  }
+  {
+    try {
+      GeoCal_LocalRectangularCoordinate__v_position_set(arg1,(std::array< double,3 > const &)*arg2);
+    } catch(Swig::DirectorException& e) {
+      SWIG_fail;
+    } catch(const PythonException& e) {
+      e.restore_python_exception();
+      SWIG_fail;
+    } catch(const std::exception& e) {
+      SWIG_exception(SWIG_RuntimeError, e.what());
+    } catch(...) {
+      // Anything not derived from std::exception (a raw type, a
+      // third-party exception hierarchy that doesn't inherit
+      // std::exception, etc.) would otherwise propagate across the
+      // extern "C" boundary into CPython -- undefined behavior, in
+      // practice a process abort rather than a clean Python exception.
+      SWIG_exception(SWIG_RuntimeError, "unknown C++ exception");
+    }
+  }
+  resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
   return NULL;
@@ -8918,8 +9023,8 @@ static PyMethodDef SwigMethods[] = {
 	 { "LocalRcParameter___str__", _wrap_LocalRcParameter___str__, METH_O, "LocalRcParameter___str__(LocalRcParameter self) -> std::string"},
 	 { "LocalRcParameter_cf_to_rc_set", _wrap_LocalRcParameter_cf_to_rc_set, METH_VARARGS, "LocalRcParameter_cf_to_rc_set(LocalRcParameter self, double [3][3] cf_to_rc)"},
 	 { "LocalRcParameter_cf_to_rc_get", _wrap_LocalRcParameter_cf_to_rc_get, METH_O, "LocalRcParameter_cf_to_rc_get(LocalRcParameter self) -> double [3][3]"},
-	 { "LocalRcParameter_cf_offset_set", _wrap_LocalRcParameter_cf_offset_set, METH_VARARGS, "LocalRcParameter_cf_offset_set(LocalRcParameter self, Array_double_3 cf_offset)"},
-	 { "LocalRcParameter_cf_offset_get", _wrap_LocalRcParameter_cf_offset_get, METH_O, "LocalRcParameter_cf_offset_get(LocalRcParameter self) -> Array_double_3"},
+	 { "LocalRcParameter__v_cf_offset", _wrap_LocalRcParameter__v_cf_offset, METH_O, "LocalRcParameter__v_cf_offset(LocalRcParameter self) -> std::array< double,3 >"},
+	 { "LocalRcParameter__v_cf_offset_set", _wrap_LocalRcParameter__v_cf_offset_set, METH_VARARGS, "LocalRcParameter__v_cf_offset_set(LocalRcParameter self, std::array< double,3 > const & V)"},
 	 { "delete_LocalRcParameter", _wrap_delete_LocalRcParameter, METH_O, "delete_LocalRcParameter(LocalRcParameter self)"},
 	 { "LocalRcParameter_swigregister", LocalRcParameter_swigregister, METH_O, NULL},
 	 { "LocalRcParameter_swiginit", LocalRcParameter_swiginit, METH_VARARGS, NULL},
@@ -8932,8 +9037,8 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LocalRectangularCoordinate_parameter_set", _wrap_LocalRectangularCoordinate_parameter_set, METH_VARARGS, "LocalRectangularCoordinate_parameter_set(LocalRectangularCoordinate self, boost::shared_ptr< GeoCal::LocalRcParameter > const & parameter)"},
 	 { "LocalRectangularCoordinate_parameter_get", _wrap_LocalRectangularCoordinate_parameter_get, METH_O, "LocalRectangularCoordinate_parameter_get(LocalRectangularCoordinate self) -> boost::shared_ptr< GeoCal::LocalRcParameter > const &"},
-	 { "LocalRectangularCoordinate_position_set", _wrap_LocalRectangularCoordinate_position_set, METH_VARARGS, "LocalRectangularCoordinate_position_set(LocalRectangularCoordinate self, Array_double_3 position)"},
-	 { "LocalRectangularCoordinate_position_get", _wrap_LocalRectangularCoordinate_position_get, METH_O, "LocalRectangularCoordinate_position_get(LocalRectangularCoordinate self) -> Array_double_3"},
+	 { "LocalRectangularCoordinate__v_position", _wrap_LocalRectangularCoordinate__v_position, METH_O, "LocalRectangularCoordinate__v_position(LocalRectangularCoordinate self) -> std::array< double,3 >"},
+	 { "LocalRectangularCoordinate__v_position_set", _wrap_LocalRectangularCoordinate__v_position_set, METH_VARARGS, "LocalRectangularCoordinate__v_position_set(LocalRectangularCoordinate self, std::array< double,3 > const & V)"},
 	 { "delete_LocalRectangularCoordinate", _wrap_delete_LocalRectangularCoordinate, METH_O, "delete_LocalRectangularCoordinate(LocalRectangularCoordinate self)"},
 	 { "LocalRectangularCoordinate_swigregister", LocalRectangularCoordinate_swigregister, METH_O, NULL},
 	 { "LocalRectangularCoordinate_swiginit", LocalRectangularCoordinate_swiginit, METH_VARARGS, NULL},
@@ -9055,8 +9160,8 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 	 { "LocalRcParameter___str__", _wrap_LocalRcParameter___str__, METH_O, "__str__(LocalRcParameter self) -> std::string"},
 	 { "LocalRcParameter_cf_to_rc_set", _wrap_LocalRcParameter_cf_to_rc_set, METH_VARARGS, "LocalRcParameter_cf_to_rc_set(LocalRcParameter self, double [3][3] cf_to_rc)"},
 	 { "LocalRcParameter_cf_to_rc_get", _wrap_LocalRcParameter_cf_to_rc_get, METH_O, "LocalRcParameter_cf_to_rc_get(LocalRcParameter self) -> double [3][3]"},
-	 { "LocalRcParameter_cf_offset_set", _wrap_LocalRcParameter_cf_offset_set, METH_VARARGS, "LocalRcParameter_cf_offset_set(LocalRcParameter self, Array_double_3 cf_offset)"},
-	 { "LocalRcParameter_cf_offset_get", _wrap_LocalRcParameter_cf_offset_get, METH_O, "LocalRcParameter_cf_offset_get(LocalRcParameter self) -> Array_double_3"},
+	 { "LocalRcParameter__v_cf_offset", _wrap_LocalRcParameter__v_cf_offset, METH_O, "_v_cf_offset(LocalRcParameter self) -> std::array< double,3 >"},
+	 { "LocalRcParameter__v_cf_offset_set", _wrap_LocalRcParameter__v_cf_offset_set, METH_VARARGS, "_v_cf_offset_set(LocalRcParameter self, std::array< double,3 > const & V)"},
 	 { "delete_LocalRcParameter", _wrap_delete_LocalRcParameter, METH_O, "delete_LocalRcParameter(LocalRcParameter self)"},
 	 { "LocalRcParameter_swigregister", LocalRcParameter_swigregister, METH_O, NULL},
 	 { "LocalRcParameter_swiginit", LocalRcParameter_swiginit, METH_VARARGS, NULL},
@@ -9069,8 +9174,8 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		""},
 	 { "LocalRectangularCoordinate_parameter_set", _wrap_LocalRectangularCoordinate_parameter_set, METH_VARARGS, "LocalRectangularCoordinate_parameter_set(LocalRectangularCoordinate self, boost::shared_ptr< GeoCal::LocalRcParameter > const & parameter)"},
 	 { "LocalRectangularCoordinate_parameter_get", _wrap_LocalRectangularCoordinate_parameter_get, METH_O, "LocalRectangularCoordinate_parameter_get(LocalRectangularCoordinate self) -> boost::shared_ptr< GeoCal::LocalRcParameter > const &"},
-	 { "LocalRectangularCoordinate_position_set", _wrap_LocalRectangularCoordinate_position_set, METH_VARARGS, "LocalRectangularCoordinate_position_set(LocalRectangularCoordinate self, Array_double_3 position)"},
-	 { "LocalRectangularCoordinate_position_get", _wrap_LocalRectangularCoordinate_position_get, METH_O, "LocalRectangularCoordinate_position_get(LocalRectangularCoordinate self) -> Array_double_3"},
+	 { "LocalRectangularCoordinate__v_position", _wrap_LocalRectangularCoordinate__v_position, METH_O, "_v_position(LocalRectangularCoordinate self) -> std::array< double,3 >"},
+	 { "LocalRectangularCoordinate__v_position_set", _wrap_LocalRectangularCoordinate__v_position_set, METH_VARARGS, "_v_position_set(LocalRectangularCoordinate self, std::array< double,3 > const & V)"},
 	 { "delete_LocalRectangularCoordinate", _wrap_delete_LocalRectangularCoordinate, METH_O, "delete_LocalRectangularCoordinate(LocalRectangularCoordinate self)"},
 	 { "LocalRectangularCoordinate_swigregister", LocalRectangularCoordinate_swigregister, METH_O, NULL},
 	 { "LocalRectangularCoordinate_swiginit", LocalRectangularCoordinate_swiginit, METH_VARARGS, NULL},
@@ -9979,7 +10084,6 @@ static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_6_t = {"_p_blitz__A
 static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_7_t = {"_p_blitz__ArrayT_unsigned_short_7_t", "blitz::Array< unsigned short,7 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_8_t = {"_p_blitz__ArrayT_unsigned_short_8_t", "blitz::Array< unsigned short,8 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_blitz__Range = {"_p_blitz__Range", "blitz::Range *", 0, 0, (void*)0, 0};
-static swig_type_info _swigt__p_boost__arrayT_double_3_t = {"_p_boost__arrayT_double_3_t", "boost::array< double,3 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t = {"_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t", "boost::shared_ptr< GeoCal::ArrayAd< double,1 > > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t = {"_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t", "boost::shared_ptr< GeoCal::ArrayAd< double,2 > > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t = {"_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t", "boost::shared_ptr< GeoCal::ArrayAd< double,3 > > *", 0, 0, (void*)0, 0};
@@ -10216,7 +10320,6 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_blitz__ArrayT_unsigned_short_7_t,
   &_swigt__p_blitz__ArrayT_unsigned_short_8_t,
   &_swigt__p_blitz__Range,
-  &_swigt__p_boost__arrayT_double_3_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t,
@@ -10453,7 +10556,6 @@ static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_6_t[] = {  {&_swigt
 static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_7_t[] = {  {&_swigt__p_blitz__ArrayT_unsigned_short_7_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_8_t[] = {  {&_swigt__p_blitz__ArrayT_unsigned_short_8_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_blitz__Range[] = {  {&_swigt__p_blitz__Range, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_boost__arrayT_double_3_t[] = {  {&_swigt__p_boost__arrayT_double_3_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t, 0, 0, 0},{0, 0, 0, 0}};
@@ -10690,7 +10792,6 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_blitz__ArrayT_unsigned_short_7_t,
   _swigc__p_blitz__ArrayT_unsigned_short_8_t,
   _swigc__p_blitz__Range,
-  _swigc__p_boost__arrayT_double_3_t,
   _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t,
   _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t,
   _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t,

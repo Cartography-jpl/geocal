@@ -2071,3 +2071,23 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * Nothing to replace: `root`, `root_with_derivative` and `root_list` already use Boost's `toms748_solve` (an
   earlier change). Removed what was left of GSL there: the unused `GslFsolver` (Brent) class, its C adapter and
   the `gsl_roots.h` include. 216/216, 0 warnings.
+
+### 2026-11-14: Phase 3 step 5, N-D roots
+
+* `root(const VFunctor&, Initial, Residual)` and `root(const VFunctorWithDerivative&, ...)` (overloads of the
+  1-D `root`) replace `gsl_root`, with Eigen's `HybridNonLinearSolver` (MINPACK `hybrd`/`hybrj`, the algorithm
+  GSL's `hybrids`/`hybridsj` implement). **The stopping rule is GSL's**: the first point, after the starting
+  guess, where the sum of |f| is below `Residual`. Eigen's `solveOneStep` runs several iterations per call and
+  stops on step size, so the test is in the functor adapter (it records the point and returns -1, which stops
+  the solver); `xtol` is 0. The callers ask for a coarse residual (0.1 pixel in `Rpc` and `Rsm`), so running
+  Eigen to convergence instead would have moved their answers by up to that much. Exceptions from the
+  function pass through; other failures (no progress, too many evaluations) throw `ConvergenceFailure` as
+  before. Callers: `GlasGfmCamera` (finite differences), `Rsm::ground_coordinate_z`, `Rpc::ground_coordinate`.
+  The SWIG declaration (it had a default residual of 1e-6, the C++ 1e-8) is now `root` with 1e-8.
+* Side by side, the installed GSL build against the new `libgeocal` preloaded: `Rpc::ground_coordinate` and
+  `Rsm::ground_coordinate_z` over 363 points (11 x 11 image points x 3 heights) **identical in every bit** (the
+  two MINPACK ports take the same iterates and the residual stop picks the same point); `GlasGfmCamera`'s
+  frame coordinates over 441 points within 6e-14. The existing tests (Rosenbrock with and without the
+  Jacobian, the failure cases, the initial guess unchanged) pass, including the one that expects 1e-8 accuracy
+  from a 1e-7 residual.
+* Golden archives unchanged. `make check` 216/216, python 2180 passed, 0 warnings.

@@ -1,152 +1,131 @@
 #include "geocal_gsl_root.h"
-#include "geocal_gsl_matrix.h"
+#include "geocal_eigen.h"
 #include "geocal_exception.h"
-#include <gsl/gsl_multiroots.h>
+#include <unsupported/Eigen/NonLinearOptimization>
 #include <boost/math/tools/roots.hpp>
 using namespace GeoCal;
 using namespace blitz;
 
-namespace GeoCal {
+namespace {
 //-----------------------------------------------------------------------
-// Wrapper around fsolver, so make sure it is cleanup properly.
+// Adapter from a VFunctor (with or without a Jacobian) to the functor
+// Eigen's HybridNonLinearSolver wants. It also holds the stopping test:
+// we stop at the first point (other than the starting guess) where the
+// sum of the absolute values of the function is less than Residual.
+// This is the test GSL's gsl_multiroot_test_residual made, which geocal
+// used before. The callers ask for a coarse residual (e.g., 0.1 pixel)
+// and get a point that meets it, as with GSL, rather than one refined
+// to machine precision. Returning -1 tells the Eigen solver to stop.
 //-----------------------------------------------------------------------
-class GslMultiFsolver {
+
+class EigenAdapter {
 public:
-  explicit GslMultiFsolver(size_t n)
+  EigenAdapter(const GeoCal::VFunctor& F, double Residual)
+    : f(F), fd(dynamic_cast<const GeoCal::VFunctorWithDerivative*>(&F)),
+      residual(Residual)
   {
-    fsolver = gsl_multiroot_fsolver_alloc(gsl_multiroot_fsolver_hybrids, n);
   }
-  GslMultiFsolver(const GslMultiFsolver&) = delete;
-  GslMultiFsolver& operator=(const GslMultiFsolver&) = delete;
-  ~GslMultiFsolver() { gsl_multiroot_fsolver_free(fsolver); }
-  gsl_multiroot_fsolver* fsolver;
+  // const, as Eigen's finite difference Jacobian calls it through a const
+  // reference; the stopping state is mutable.
+  int operator()(const Eigen::VectorXd& X, Eigen::VectorXd& Fvec) const
+  {
+    Fvec = to_eigen(f(to_blitz(X)));
+    if(Fvec.size() != X.size())
+      throw GeoCal::Exception(
+          "root needs a function with as many values as variables");
+    ++nevaluation;
+    if(nevaluation > 1 && Fvec.cwiseAbs().sum() < residual) {
+      solution = X;
+      found = true;
+      return -1;
+    }
+    return 0;
+  }
+  int df(const Eigen::VectorXd& X, Eigen::MatrixXd& Jac) const
+  {
+    Jac = to_eigen(fd->df(to_blitz(X)));
+    return 0;
+  }
+  const GeoCal::VFunctor& f;
+  const GeoCal::VFunctorWithDerivative* fd;
+  double residual;
+  mutable int nevaluation = 0;
+  mutable bool found = false;
+  mutable Eigen::VectorXd solution;
 };
 
-class GslMultiFdfsolver {
-public:
-  explicit GslMultiFdfsolver(size_t n)
-  {
-    fsolver =
-        gsl_multiroot_fdfsolver_alloc(gsl_multiroot_fdfsolver_hybridsj, n);
-  }
-  GslMultiFdfsolver(const GslMultiFdfsolver&) = delete;
-  GslMultiFdfsolver& operator=(const GslMultiFdfsolver&) = delete;
-  ~GslMultiFdfsolver() { gsl_multiroot_fdfsolver_free(fsolver); }
-  gsl_multiroot_fdfsolver* fsolver;
-};
+//-----------------------------------------------------------------------
+// Powell's hybrid method (MINPACK hybrd/hybrj, as GSL's hybrids and
+// hybridsj were), with the Jacobian if F has one and finite differences
+// otherwise.
+//-----------------------------------------------------------------------
 
-int vfunctor_adapter(const gsl_vector* x, void* params, gsl_vector* f)
+blitz::Array<double, 1> hybrid_root(const GeoCal::VFunctor& F,
+                                    const blitz::Array<double, 1>& Initial,
+                                    double Residual)
 {
-  VFunctor* vf = static_cast<VFunctor*>(params);
-  GslVector xv(const_cast<gsl_vector*>(x), false);
-  GslVector y(f, false);
-  y.blitz_array() = (*vf)(xv.blitz_array());
-  return GSL_SUCCESS;
+  using namespace Eigen::HybridNonLinearSolverSpace;
+  EigenAdapter adapter(F, Residual);
+  Eigen::HybridNonLinearSolver<EigenAdapter> solver(adapter);
+  // No stop on step size: we stop on the residual (in the adapter).
+  solver.parameters.xtol = 0;
+  // GSL allowed 1000 iterations; this is a bound on function evaluations.
+  solver.parameters.maxfev = 1000 * (Initial.rows() + 1);
+  Eigen::VectorXd x = to_eigen(Initial);
+  Status status =
+      adapter.fd ? solver.solveInit(x) : solver.solveNumericalDiffInit(x);
+  if(status != UserAsked && status != ImproperInputParameters)
+    for(int i = 0; i < 1000 && status == Running; ++i)
+      status = adapter.fd ? solver.solveOneStep(x)
+                          : solver.solveNumericalDiffOneStep(x);
+  if(adapter.found)
+    return to_blitz(adapter.solution);
+  // An exact root (the residual test is strict, so a zero residual at
+  // the starting guess or in the solver's own test ends up here).
+  if(status == RelativeErrorTooSmall && solver.fvec.cwiseAbs().sum() < Residual)
+    return to_blitz(x);
+  GeoCal::ConvergenceFailure e;
+  e << "root didn't find a solution (Eigen HybridNonLinearSolver status "
+    << static_cast<int>(status) << ")";
+  throw e;
 }
-
-int vdffunctor_adapter(const gsl_vector* x, void* params, gsl_matrix* j)
-{
-  VFunctorWithDerivative* vf = static_cast<VFunctorWithDerivative*>(params);
-  GslVector xv(const_cast<gsl_vector*>(x), false);
-  GslMatrix jac(j, false);
-  jac.blitz_array() = vf->df(xv.blitz_array());
-  return GSL_SUCCESS;
-}
-
-int vdffunctor_adapter2(const gsl_vector* x, void* params, gsl_vector* f,
-                        gsl_matrix* j)
-{
-  VFunctorWithDerivative* vf = static_cast<VFunctorWithDerivative*>(params);
-  GslVector xv(const_cast<gsl_vector*>(x), false);
-  Array<double, 1> ft;
-  Array<double, 2> jt;
-  vf->f_and_df(xv.blitz_array(), ft, jt);
-  GslVector y(f, false);
-  GslMatrix jac(j, false);
-  y.blitz_array() = ft;
-  jac.blitz_array() = jt;
-  return GSL_SUCCESS;
-}
-}
+} // namespace
 
 //-----------------------------------------------------------------------
-/// \ingroup GSL
 /// This finds the root of a Vector -> Vector function, without a
-/// Jacobian available. The size of the input and output Vector should
-/// be the same (i.e., same number of equations as we have variables).
+/// Jacobian available (finite differences are used instead). The
+/// size of the input and output Vector should be the same (i.e., same
+/// number of equations as we have variables). We stop at the first
+/// point found where the sum of the absolute values of F is less than
+/// Residual.
 ///
 /// If we can't find a solution, we throw a ConvergenceFailure
 /// exception.
 //-----------------------------------------------------------------------
 
-blitz::Array<double, 1> GeoCal::gsl_root(const VFunctor& F,
-                                         const blitz::Array<double, 1>& Initial,
-                                         double Residual)
+blitz::Array<double, 1> GeoCal::root(const VFunctor& F,
+                                     const blitz::Array<double, 1>& Initial,
+                                     double Residual)
 {
-  GslMultiFsolver w(static_cast<std::size_t>(Initial.extent(0)));
-  GslVector x(const_cast<Array<double, 1>&>(Initial));
-  gsl_multiroot_function gf;
-  gf.f = &vfunctor_adapter;
-  gf.n = static_cast<std::size_t>(Initial.extent(0));
-  gf.params = static_cast<void*>(const_cast<VFunctor*>(&F));
-  int status;
-  status = gsl_multiroot_fsolver_set(w.fsolver, &gf, x.gsl());
-  gsl_check(status);
-  status = GSL_CONTINUE;
-  for(int i = 0; i < 1000 && status == GSL_CONTINUE; ++i) {
-    status = gsl_multiroot_fsolver_iterate(w.fsolver);
-    if(status)
-      throw ConvergenceFailure("gsl_multiroot_fsolver_iterate is stuck");
-    status = gsl_multiroot_test_residual(w.fsolver->f, Residual);
-  }
-  if(status != GSL_SUCCESS)
-    throw ConvergenceFailure(
-        "gsl_root exceeded the maximum number of iterations");
-  Array<double, 1> res(Initial.shape());
-  GslVector resv(w.fsolver->x, false);
-  res = resv.blitz_array();
-  return res;
+  return hybrid_root(F, Initial, Residual);
 }
 
 //-----------------------------------------------------------------------
-/// \ingroup GSL
-/// This finds the root of a Vector -> Vector function, with a
-/// Jacobian available. The size of the input and output Vector should
-/// be the same (i.e., same number of equations as we have variables).
+/// This finds the root of a Vector -> Vector function, using its
+/// Jacobian. The size of the input and output Vector should be the
+/// same (i.e., same number of equations as we have variables). We stop
+/// at the first point found where the sum of the absolute values of F
+/// is less than Residual.
 ///
 /// If we can't find a solution, we throw a ConvergenceFailure
 /// exception.
 //-----------------------------------------------------------------------
 
-blitz::Array<double, 1> GeoCal::gsl_root(const VFunctorWithDerivative& F,
-                                         const blitz::Array<double, 1>& Initial,
-                                         double Residual)
+blitz::Array<double, 1> GeoCal::root(const VFunctorWithDerivative& F,
+                                     const blitz::Array<double, 1>& Initial,
+                                     double Residual)
 {
-  GslMultiFdfsolver w(static_cast<std::size_t>(Initial.extent(0)));
-  GslVector x(const_cast<Array<double, 1>&>(Initial));
-  gsl_multiroot_function_fdf gf;
-  gf.f = &vfunctor_adapter;
-  gf.df = &vdffunctor_adapter;
-  gf.fdf = &vdffunctor_adapter2;
-  gf.n = static_cast<std::size_t>(Initial.extent(0));
-  gf.params = static_cast<void*>(const_cast<VFunctorWithDerivative*>(&F));
-  int status;
-  status = gsl_multiroot_fdfsolver_set(w.fsolver, &gf, x.gsl());
-  gsl_check(status);
-  status = GSL_CONTINUE;
-  for(int i = 0; i < 1000 && status == GSL_CONTINUE; ++i) {
-    status = gsl_multiroot_fdfsolver_iterate(w.fsolver);
-    if(status)
-      throw ConvergenceFailure("gsl_multiroot_fsolver_iterate is stuck");
-    status = gsl_multiroot_test_residual(w.fsolver->f, Residual);
-  }
-  if(status != GSL_SUCCESS)
-    throw ConvergenceFailure(
-        "gsl_root exceeded the maximum number of iterations");
-  Array<double, 1> res(Initial.shape());
-  GslVector resv(w.fsolver->x, false);
-  res = resv.blitz_array();
-  return res;
+  return hybrid_root(F, Initial, Residual);
 }
 
 //-----------------------------------------------------------------------

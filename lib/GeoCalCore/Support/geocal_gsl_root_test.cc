@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(geocal_gsl_multi_root)
   RosenbrockTest r(1.0, 10.0);
   blitz::Array<double, 1> xin(2);
   xin = -10.0, -5.0;
-  blitz::Array<double, 1> res = gsl_root(r, xin, 1e-7);
+  blitz::Array<double, 1> res = root(r, xin, 1e-7);
   blitz::Array<double, 1> res_expect(2);
   res_expect = 1, 1;
   BOOST_CHECK(blitz::all(fabs(res - res_expect) < 1e-8));
@@ -100,7 +100,7 @@ BOOST_AUTO_TEST_CASE(geocal_gsl_multi_root_with_der)
   RosenbrockTestWDer r(1.0, 10.0);
   blitz::Array<double, 1> xin(2);
   xin = -10.0, -5.0;
-  blitz::Array<double, 1> res = gsl_root(r, xin, 1e-7);
+  blitz::Array<double, 1> res = root(r, xin, 1e-7);
   blitz::Array<double, 1> res_expect(2);
   res_expect = 1, 1;
   BOOST_CHECK(blitz::all(fabs(res - res_expect) < 1e-8));
@@ -289,9 +289,9 @@ BOOST_AUTO_TEST_CASE(gsl_root_failures)
   blitz::Array<double, 1> xin(1);
   xin = 3.0;
   NoRoot nr;
-  BOOST_CHECK_THROW(gsl_root(nr, xin, 1e-7), ConvergenceFailure);
+  BOOST_CHECK_THROW(root(nr, xin, 1e-7), ConvergenceFailure);
   NoRootWDer nrd;
-  BOOST_CHECK_THROW(gsl_root(nrd, xin, 1e-7), ConvergenceFailure);
+  BOOST_CHECK_THROW(root(nrd, xin, 1e-7), ConvergenceFailure);
 }
 
 BOOST_AUTO_TEST_CASE(gsl_root_initial_unchanged)
@@ -302,8 +302,8 @@ BOOST_AUTO_TEST_CASE(gsl_root_initial_unchanged)
   RosenbrockTestWDer rd(2.0, 5.0);
   blitz::Array<double, 1> xin(2);
   xin = -3.0, 4.0;
-  blitz::Array<double, 1> res = gsl_root(r, xin, 1e-10);
-  blitz::Array<double, 1> resd = gsl_root(rd, xin, 1e-10);
+  blitz::Array<double, 1> res = root(r, xin, 1e-10);
+  blitz::Array<double, 1> resd = root(rd, xin, 1e-10);
   BOOST_CHECK_CLOSE(xin(0), -3.0, 1e-10);
   BOOST_CHECK_CLOSE(xin(1), 4.0, 1e-10);
   BOOST_CHECK(blitz::all(fabs(res - resd) < 1e-8));

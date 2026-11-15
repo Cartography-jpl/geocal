@@ -369,7 +369,7 @@ Rsm::ground_coordinate_z(const ImageCoordinate& Ic, double Z) const
   // Initial guess comes from lower level class.
   blitz::Array<double, 1> xint(2);
   rp->initial_guess(Ic.line, Ic.sample, Z, xint(0), xint(1));
-  blitz::Array<double, 1> res = gsl_root(eq, xint, 0.1);
+  blitz::Array<double, 1> res = root(eq, xint, 0.1);
   return coordinate_converter()->convert_from_coordinate(res(0), res(1), Z);
 }
 

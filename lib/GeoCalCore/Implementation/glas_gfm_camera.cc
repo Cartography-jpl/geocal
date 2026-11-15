@@ -339,7 +339,7 @@ public:
     GfmFaEqu eq(*this, X, Y);
     blitz::Array<double, 1> initial(2);
     initial = cam.number_line(0) / 2, cam.number_sample(0) / 2;
-    blitz::Array<double, 1> res = gsl_root(eq, initial, root_residual_needed);
+    blitz::Array<double, 1> res = root(eq, initial, root_residual_needed);
     F.line = res(0);
     F.sample = res(1);
   }

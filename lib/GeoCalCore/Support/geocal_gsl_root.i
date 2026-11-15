@@ -8,9 +8,9 @@
 %import "auto_derivative.i"
 
 namespace GeoCal {
-blitz::Array<double, 1> gsl_root(const VFunctor& F, 
-				 const blitz::Array<double, 1>& Initial,
-				 double Residual = 1e-6);
+blitz::Array<double, 1> root(const VFunctor& F,
+			     const blitz::Array<double, 1>& Initial,
+			     double Residual = 1e-8);
 
 double root(const DFunctor& F, 
 	    double Xmin, double Xmax,

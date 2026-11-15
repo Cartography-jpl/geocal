@@ -726,7 +726,7 @@ Rpc::ground_coordinate(const ImageCoordinate& Ic, double Height) const
   blitz::Array<double, 1> xint(2);
   xint = x * latitude_scale + latitude_offset,
   y * longitude_scale + longitude_offset;
-  blitz::Array<double, 1> res = gsl_root(eq, xint, 0.1);
+  blitz::Array<double, 1> res = root(eq, xint, 0.1);
   return coor_conv_or_default()->convert_from_coordinate(res(1), res(0),
                                                          Height);
 }

@@ -2065,3 +2065,9 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * Found on the way: `geocal.pc`'s `Libs` has `-R${libdir}` (gcc rejects `-R`) and lacks `-lvicar_rtl` and
   `-lcarto`, so a downstream program linking through `pkg-config --libs geocal` fails. To fix after this phase's
   steps (a bug: backport line then).
+
+### 2026-11-14: Phase 3 step 4, 1-D roots
+
+* Nothing to replace: `root`, `root_with_derivative` and `root_list` already use Boost's `toms748_solve` (an
+  earlier change). Removed what was left of GSL there: the unused `GslFsolver` (Brent) class, its C adapter and
+  the `gsl_roots.h` include. 216/216, 0 warnings.

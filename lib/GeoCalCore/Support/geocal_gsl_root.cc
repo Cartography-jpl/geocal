@@ -2,8 +2,6 @@
 #include "geocal_gsl_matrix.h"
 #include "geocal_exception.h"
 #include <gsl/gsl_multiroots.h>
-#include <gsl/gsl_roots.h>
-// We will replace with boost tools and rename things
 #include <boost/math/tools/roots.hpp>
 using namespace GeoCal;
 using namespace blitz;
@@ -37,15 +35,6 @@ public:
   gsl_multiroot_fdfsolver* fsolver;
 };
 
-class GslFsolver {
-public:
-  GslFsolver() { fsolver = gsl_root_fsolver_alloc(gsl_root_fsolver_brent); }
-  GslFsolver(const GslFsolver&) = delete;
-  GslFsolver& operator=(const GslFsolver&) = delete;
-  ~GslFsolver() { gsl_root_fsolver_free(fsolver); }
-  gsl_root_fsolver* fsolver;
-};
-
 int vfunctor_adapter(const gsl_vector* x, void* params, gsl_vector* f)
 {
   VFunctor* vf = static_cast<VFunctor*>(params);
@@ -77,12 +66,6 @@ int vdffunctor_adapter2(const gsl_vector* x, void* params, gsl_vector* f,
   y.blitz_array() = ft;
   jac.blitz_array() = jt;
   return GSL_SUCCESS;
-}
-
-double dfunctor_adapter(double x, void* params)
-{
-  DFunctor* df = static_cast<DFunctor*>(params);
-  return (*df)(x);
 }
 }
 

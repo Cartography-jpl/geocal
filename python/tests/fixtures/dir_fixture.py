@@ -97,6 +97,17 @@ def mars_test_data():
     return res
 
 
+# Real AirMSPI Level 2 (GRP) files, Hanford 2013-01-18, all nine views of the
+# ELLIPSOID and TERRAIN products (about 10 GB). Part of the afids data
+# directory, which is too big for the source tree.
+@pytest.fixture(scope="function")
+def airmspi_test_data():
+    res = Path("/bigdata/smyth/afids-data/airmspi")
+    if not res.exists():
+        pytest.skip("Don't have the afids AirMSPI test data")
+    return res
+
+
 # Data is way too big to check into source, so we put it here. This means
 # we have tests that can only be run on pistol. We may fold this into
 # the afids data area at some point.

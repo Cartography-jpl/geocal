@@ -115,7 +115,7 @@ def test_snip_create(isolated_dir):
     # Ok if data isn't available. We can only run test if we have the
     # test data.
     if not os.path.exists(fname):
-        raise pytest.SkipTest
+        pytest.skip("SNIP NITF example data not available")
     f = pynitf.NitfFile(fname)
     tcsexrb = f.image_segment[1].find_exactly_one_tre("CSEXRB")
     f2 = pynitf.NitfFile()

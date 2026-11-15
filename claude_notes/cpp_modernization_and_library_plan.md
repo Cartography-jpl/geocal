@@ -23,8 +23,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** the Phase 3 run on rifle (MSP, the JPL data, the MSPI-Shared build), a plan review (to be §0.9, as §0.8
-was after Phase 2), then Phase 4.
+**Next:** a plan review (to be §0.9, as §0.8 was after Phase 2), then Phase 4. The Phase 3 rifle run is done (2026-11-15).
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -58,8 +57,8 @@ MSPI-Shared fixes are merged. **Phase 3** (GSL removed, Eigen and Boost instead,
 phase checks passed on frenchpeas (`check_all.sh` over the five builds, `make installcheck`, the sanitizer
 build, coverage unchanged at 89.0% / 90.9%).
 
-**Next:** the Phase 3 checks on rifle (an MSP build, the JPL data tests, the MSPI-Shared build; `rsm.cc`, `geocal_rpc.cc` and
-the GFM camera changed, which the MSP and JPL data tests run); then a plan review (to be §0.9); then Phase 4.
+**Next:** a plan review (to be §0.9); then Phase 4. The Phase 3 checks on rifle are done (2026-11-15, log): MSP build and
+MSPI-Shared build pass, ISIS tests are `manual`, and ISIS and MSPI-Shared are tested in separate environments.
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
 

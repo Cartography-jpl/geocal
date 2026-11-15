@@ -554,7 +554,18 @@ def test_rsm_indirect_cov_msp(isolated_dir, rsm_lc, igc_rpc):
     )
     print(gp)
     print(gp_cov)
-    print(igc_msp.ce90_le90(ImageCoordinate(10, 10), 100))
+    # Only check CE90. MSP's LE90 is ~1e-7 m here (the RSM has almost no vertical
+    # error), a degenerate case where its solver fails ("Unable to calculate
+    # LE90") or not depending on rounding level changes in the fit.
+    # So try a few heights and check CE90 from the first that works.
+    ce90 = None
+    for h in (100, 110, 130, 120):
+        try:
+            ce90 = igc_msp.ce90_le90(ImageCoordinate(10, 10), h)[0]
+            break
+        except RuntimeError:
+            pass
+    assert ce90 == pytest.approx(77.14, abs=0.1)
 
 
 @require_pynitf

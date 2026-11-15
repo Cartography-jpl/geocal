@@ -3,38 +3,34 @@ import pickle
 
 import numpy.testing as npt
 import pytest
-from fixtures.require_check import require_hdf5, require_raid
+from fixtures.require_check import require_hdf5
 
 from geocal import AirMspiIgc, ImageCoordinate
 
-test_data = "/raid3/test_data/AirMSPI_ER2_Hanford_GRP_ELLIPSOID_20130118_174900Z_286F_F01_V001.hdf"
+# The nadir view of the same Hanford granule that test_hanford_v005 uses (that
+# one is the 28.6 degree forward view). HDF 5, like all AirMSPI files now (the
+# older HDF 4 files were regenerated). Pickling isn't checked here, see
+# test_synthetic_pickle (it fails on the title, bug triage #59).
+hanford_nadir_name = (
+    "AirMSPI_ER2_GRP_ELLIPSOID_20130118_174953Z_CA-Hanford_000N_F01_V005.hdf"
+)
 
 
-@require_raid
 @require_hdf5
-def test_air_mspi_igc():
-    # We can  only do this if data is available. If it isn't, just skip
-    # the test.
-    if not os.path.exists(test_data):
-        pytest.skip("Don't have test data for air_mspi_igc")
-    igc = AirMspiIgc(test_data)
-    t = pickle.dumps(igc)
-    igc2 = pickle.loads(t)
+def test_air_mspi_igc(airmspi_test_data):
+    igc = AirMspiIgc(str(airmspi_test_data / hanford_nadir_name))
+    assert igc.image.has_map_info
+    assert igc.bounding_box == [1089, 790, 1454, 1355]
     npt.assert_almost_equal(
-        igc.view_zenith(ImageCoordinate(500, 600)), 30.021980285644531, 5
+        igc.view_zenith(ImageCoordinate(500, 600)), 3.77543044090271, 5
     )
     npt.assert_almost_equal(
-        igc2.view_zenith(ImageCoordinate(500, 600)), 30.021980285644531, 5
+        igc.view_azimuth(ImageCoordinate(500, 600)), 266.25732421875, 4
     )
-    npt.assert_almost_equal(
-        igc.view_azimuth(ImageCoordinate(500, 600)), 326.30319213867188, 5
-    )
-    npt.assert_almost_equal(
-        igc.view_azimuth(ImageCoordinate(500, 600)), 326.30319213867188, 5
-    )
-    ic = igc.image_coordinate(igc.ground_coordinate(ImageCoordinate(500, 600)))
-    npt.assert_almost_equal(ic.line, 500, 1)
-    npt.assert_almost_equal(ic.sample, 600, 1)
+    for ln, smp in [(500, 600), (300, 300)]:
+        ic = igc.image_coordinate(igc.ground_coordinate(ImageCoordinate(ln, smp)))
+        npt.assert_almost_equal(ic.line, ln, 1)
+        npt.assert_almost_equal(ic.sample, smp, 1)
 
 
 # Synthetic AirMSPI like HDF 5 file. GDAL doesn't georeference the HDF-EOS 5
@@ -310,20 +306,18 @@ def test_split_struct_metadata(synthetic_split_metadata_hdf):
 
 
 # Real AirMSPI GRP file. Its 8 grids make the StructMetadata longer than
-# 32000 characters, which GDAL can't parse. Only on rifle.
-hanford_v005 = (
-    "/home/smyth/Local/afids-test-data/"
+# 32000 characters, which GDAL can't parse. Only on rifle (the airmspi_test_data
+# fixture skips the test if the afids data isn't there).
+hanford_v005_name = (
     "AirMSPI_ER2_GRP_ELLIPSOID_20130118_174900Z_CA-Hanford_286F_F01_V005.hdf"
 )
 
 
 @require_hdf5
-@pytest.mark.skipif(
-    not os.path.exists(hanford_v005), reason="need the AirMSPI Hanford V005 file"
-)
-def test_hanford_v005():
+def test_hanford_v005(airmspi_test_data):
     from geocal import GdalRasterImage, Geodetic, distance
 
+    hanford_v005 = str(airmspi_test_data / hanford_v005_name)
     igc = AirMspiIgc(hanford_v005)
     assert igc.image.has_map_info
     assert igc.bounding_box == [1050, 745, 1569, 1510]

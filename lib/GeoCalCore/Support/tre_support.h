@@ -2,7 +2,7 @@
 #include "geocal_exception.h"
 #include "string_to_number.h"
 #include <boost/algorithm/string/trim.hpp>
-#include <boost/optional.hpp>
+#include <optional>
 #include <format>
 #include <istream>
 #include <limits>
@@ -80,22 +80,22 @@ inline T read_size(std::istream& In, int size, bool trim_space = false)
 }
 
 template<>
-inline boost::optional<double>
-read_size<boost::optional<double>>(std::istream& In, int size, bool trim_space)
+inline std::optional<double>
+read_size<std::optional<double>>(std::istream& In, int size, bool trim_space)
 {
   std::string f = read_field(In, size);
   if(all_space(f))
-    return boost::optional<double>();
+    return std::optional<double>();
   return convert_field<double>(f, trim_space);
 }
 
 template<>
-inline boost::optional<int>
-read_size<boost::optional<int>>(std::istream& In, int size, bool trim_space)
+inline std::optional<int>
+read_size<std::optional<int>>(std::istream& In, int size, bool trim_space)
 {
   std::string f = read_field(In, size);
   if(all_space(f))
-    return boost::optional<int>();
+    return std::optional<int>();
   return convert_field<int>(f, trim_space);
 }
 
@@ -146,7 +146,7 @@ inline void check_end_of_stream(std::istream& in)
 // Format V with F if it is set, otherwise Str_length spaces.
 template<class T>
 inline std::string write_optional(std::format_string<const T&> F,
-                                  const boost::optional<T>& V, int Str_length)
+                                  const std::optional<T>& V, int Str_length)
 {
   if(V)
     return str_check_size(std::format(F, *V), Str_length);

@@ -558,8 +558,8 @@ RsmRationalPolynomial::read_tre_string(const std::string& Tre_in)
   res->base_read_tre_string(in);
   res->row_section_number_ = read_size<int>(in, 3);
   res->col_section_number_ = read_size<int>(in, 3);
-  res->line_fit_error_ = read_size<boost::optional<double>>(in, 21);
-  res->sample_fit_error_ = read_size<boost::optional<double>>(in, 21);
+  res->line_fit_error_ = read_size<std::optional<double>>(in, 21);
+  res->sample_fit_error_ = read_size<std::optional<double>>(in, 21);
   res->line_offset_ = read_size<double>(in, 21);
   res->sample_offset_ = read_size<double>(in, 21);
   res->x_offset_ = read_size<double>(in, 21);

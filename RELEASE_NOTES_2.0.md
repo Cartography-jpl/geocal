@@ -100,6 +100,17 @@ agree to 3e-11 pixel), and the N-D solver is the same MINPACK hybrid
 method (`Rpc` and `Rsm` ground coordinates identical in every bit in
 the comparison). See claude_notes/modernization_progress_log.md, Phase 3.
 
+### `std::optional` and `std::array` instead of the Boost types
+
+C++: `boost::optional` is now `std::optional` (`RsmId::full_number_line`
+and `full_number_sample`, `RsmRationalPolynomial::line_fit_error` and
+`sample_fit_error`, `read_size<std::optional<T>>` and `write_optional`
+in `tre_support.h`). In python nothing changes: an empty value is still
+`None`, in and out.
+
+Archives are unchanged: old archives load, and an object is written with
+the same bytes as before.
+
 ### Type check failures raise `TypeError` instead of `RuntimeError`
 
 Python code that rejects an argument because it has the wrong type now

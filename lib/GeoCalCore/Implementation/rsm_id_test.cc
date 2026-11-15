@@ -103,8 +103,8 @@ BOOST_AUTO_TEST_CASE(tre_all_fields)
   BOOST_CHECK(boost::dynamic_pointer_cast<GeodeticRadianConverter>(
       r2->coordinate_converter()));
   // Without the optional values
-  rid->full_number_line(boost::optional<int>());
-  rid->full_number_sample(boost::optional<int>());
+  rid->full_number_line(std::optional<int>());
+  rid->full_number_sample(std::optional<int>());
   rid->ground_reference_point(boost::shared_ptr<GroundCoordinate>());
   r2 = RsmId::read_tre_string(rid->tre_string());
   BOOST_CHECK(!r2->full_number_line());

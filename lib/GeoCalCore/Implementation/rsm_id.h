@@ -3,7 +3,7 @@
 #include "geocal_time.h"
 #include "ground_coordinate.h"
 #include "coordinate_converter.h"
-#include <boost/optional.hpp>
+#include <optional>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -207,19 +207,19 @@ public:
   /// Size of the full image
   //-----------------------------------------------------------------------
 
-  const boost::optional<int>& full_number_line() const
+  const std::optional<int>& full_number_line() const
   {
     return full_number_line_;
   }
-  void full_number_line(const boost::optional<int>& V)
+  void full_number_line(const std::optional<int>& V)
   {
     full_number_line_ = V;
   }
-  const boost::optional<int>& full_number_sample() const
+  const std::optional<int>& full_number_sample() const
   {
     return full_number_sample_;
   }
-  void full_number_sample(const boost::optional<int>& V)
+  void full_number_sample(const std::optional<int>& V)
   {
     full_number_sample_ = V;
   }
@@ -253,7 +253,7 @@ private:
   boost::shared_ptr<RsmIdTiming> timing_;
   std::vector<boost::shared_ptr<GroundCoordinate>> ground_domain_vertex_;
   boost::shared_ptr<GroundCoordinate> ground_reference_point_;
-  boost::optional<int> full_number_line_, full_number_sample_;
+  std::optional<int> full_number_line_, full_number_sample_;
   int min_line_{}, max_line_{}, min_sample_{}, max_sample_{};
   GEOCAL_SERIALIZABLE();
 };

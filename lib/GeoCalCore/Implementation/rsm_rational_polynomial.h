@@ -2,7 +2,7 @@
 #include "rsm_polynomial.h"
 #include "rsm_base.h"
 #include "image_coordinate.h"
-#include <boost/optional.hpp>
+#include <optional>
 
 namespace GeoCal {
 class Rpc;
@@ -67,26 +67,26 @@ public:
            int Min_sample, int Max_sample) override;
 
   //-----------------------------------------------------------------------
-  /// Line fit error. This is a boost::optional, it may or may not be
+  /// Line fit error. This is a std::optional, it may or may not be
   /// available
   //-----------------------------------------------------------------------
 
-  const boost::optional<double>& line_fit_error() const
+  const std::optional<double>& line_fit_error() const
   {
     return line_fit_error_;
   }
-  void line_fit_error(const boost::optional<double>& V) { line_fit_error_ = V; }
+  void line_fit_error(const std::optional<double>& V) { line_fit_error_ = V; }
 
   //-----------------------------------------------------------------------
-  /// Sample fit error. This is a boost::optional, it may or may not be
+  /// Sample fit error. This is a std::optional, it may or may not be
   /// available
   //-----------------------------------------------------------------------
 
-  const boost::optional<double>& sample_fit_error() const
+  const std::optional<double>& sample_fit_error() const
   {
     return sample_fit_error_;
   }
-  void sample_fit_error(const boost::optional<double>& V)
+  void sample_fit_error(const std::optional<double>& V)
   {
     sample_fit_error_ = V;
   }
@@ -242,7 +242,7 @@ private:
       x_offset_{}, x_scale_{}, y_offset_{}, y_scale_{}, z_offset_{}, z_scale_{};
   int nline_fit_{}, nsample_fit_{}, nheight_fit_{}, nsecond_pass_fit_{};
   bool ignore_igc_error_in_fit_{};
-  boost::optional<double> line_fit_error_, sample_fit_error_;
+  std::optional<double> line_fit_error_, sample_fit_error_;
   RsmPolynomial line_num_, line_den_, sample_num_, sample_den_;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };

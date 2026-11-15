@@ -127,7 +127,7 @@ RsmAdjustableParameterA::read_tre_string(const std::string& Tre_in)
       i[j] = read_size<double>(in, 21);
   res->cconv = boost::make_shared<LocalRcConverter>(lp);
   for(int i = 0; i < res->parm_index.rows(); ++i) {
-    boost::optional<int> ind = read_size<boost::optional<int>>(in, 2);
+    std::optional<int> ind = read_size<std::optional<int>>(in, 2);
     if(ind)
       res->parm_index(i) = *ind;
     else

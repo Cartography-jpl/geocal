@@ -185,3 +185,32 @@ def test_rsm_default_constructed_print(cls):
     """Printing a default constructed object used to segfault (null
     coordinate converter)."""
     assert "(none)" in str(cls())
+
+
+# ---------------------------------------------------------------------
+# std::optional members (RsmId, RsmRationalPolynomial): None for empty, in
+# and out, also through pickle; a value of the wrong type raises
+# ---------------------------------------------------------------------
+def test_rsm_optional_members(rsm):
+    import pickle
+
+    rid = rsm.rsm_id
+    rid.full_number_line = 100
+    rid.full_number_sample = None
+    assert rid.full_number_line == 100
+    assert rid.full_number_sample is None
+    r2 = pickle.loads(pickle.dumps(rid))
+    assert r2.full_number_line == 100
+    assert r2.full_number_sample is None
+    rid.full_number_line = None
+    assert pickle.loads(pickle.dumps(rid)).full_number_line is None
+    with pytest.raises(TypeError):
+        rid.full_number_line = "abc"
+    rp = geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3)
+    assert rp.line_fit_error is None
+    rp.line_fit_error = 1.5
+    rp2 = pickle.loads(pickle.dumps(rp))
+    assert rp2.line_fit_error == 1.5
+    assert rp2.sample_fit_error is None
+    with pytest.raises(TypeError):
+        rp.sample_fit_error = "abc"

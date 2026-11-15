@@ -193,21 +193,21 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
   // We have input data (the sample SNIP file) where there is trailing
   // space for the double. Not clear if this is actually valid or not,
   // but we do want to be able to read this.
-  boost::optional<int> t1 = read_size<boost::optional<int>>(in, 8, true);
-  boost::optional<int> t2 = read_size<boost::optional<int>>(in, 8, true);
-  boost::optional<double> t3 = read_size<boost::optional<double>>(in, 21, true);
-  boost::optional<double> t4 = read_size<boost::optional<double>>(in, 21, true);
+  std::optional<int> t1 = read_size<std::optional<int>>(in, 8, true);
+  std::optional<int> t2 = read_size<std::optional<int>>(in, 8, true);
+  std::optional<double> t3 = read_size<std::optional<double>>(in, 21, true);
+  std::optional<double> t4 = read_size<std::optional<double>>(in, 21, true);
   if(t1)
     res->timing_ = boost::make_shared<RsmIdTiming>(*t1, *t2, *t3, *t4);
   std::string conv_type = read_size<std::string>(in, 1);
   if(conv_type == "G") {
     res->cconv = boost::make_shared<GeodeticRadianConverter>();
     for(int i = 0; i < 12; ++i)
-      read_size<boost::optional<double>>(in, 21, true);
+      read_size<std::optional<double>>(in, 21, true);
   } else if(conv_type == "H") {
     res->cconv = boost::make_shared<GeodeticRadian2piConverter>();
     for(int i = 0; i < 12; ++i)
-      read_size<boost::optional<double>>(in, 21, true);
+      read_size<std::optional<double>>(in, 21, true);
   } else if(conv_type == "R") {
     boost::shared_ptr<LocalRcParameter> lp =
         boost::make_shared<LocalRcParameter>();
@@ -233,14 +233,14 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
     res->ground_domain_vertex_[i] =
         res->cconv->convert_from_coordinate(x, y, z);
   }
-  boost::optional<double> x = read_size<boost::optional<double>>(in, 21, true);
-  boost::optional<double> y = read_size<boost::optional<double>>(in, 21, true);
-  boost::optional<double> z = read_size<boost::optional<double>>(in, 21, true);
+  std::optional<double> x = read_size<std::optional<double>>(in, 21, true);
+  std::optional<double> y = read_size<std::optional<double>>(in, 21, true);
+  std::optional<double> z = read_size<std::optional<double>>(in, 21, true);
   if(x)
     res->ground_reference_point_ =
         res->cconv->convert_from_coordinate(*x, *y, *z);
-  res->full_number_line_ = read_size<boost::optional<int>>(in, 8, true);
-  res->full_number_sample_ = read_size<boost::optional<int>>(in, 8, true);
+  res->full_number_line_ = read_size<std::optional<int>>(in, 8, true);
+  res->full_number_sample_ = read_size<std::optional<int>>(in, 8, true);
   res->min_line_ = read_size<int>(in, 8, true);
   res->max_line_ = read_size<int>(in, 8, true);
   res->min_sample_ = read_size<int>(in, 8, true);
@@ -249,8 +249,8 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
   // This is the illumination and sensor position. We don't currently
   // have this in place, we'll need to add this in.
   for(int i = 0; i < 21; ++i) {
-    boost::optional<double> v =
-        read_size<boost::optional<double>>(in, 21, true);
+    std::optional<double> v =
+        read_size<std::optional<double>>(in, 21, true);
     (void)v; // Suppress unused variable warning
   }
   check_end_of_stream(in);

@@ -75,7 +75,7 @@ files = ["geocal"]
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
-# pynitf and the GDAL python bindings (osgeo) have no type information,
-# and ipywidgets is only used for optional notebook support.
-module = ["pynitf", "pynitf.*", "osgeo", "osgeo.*", "ipywidgets"]
+# pynitf, h5py and the GDAL python bindings (osgeo) have no type
+# information, and ipywidgets is only used for optional notebook support.
+module = ["pynitf", "pynitf.*", "osgeo", "osgeo.*", "h5py", "h5py.*", "ipywidgets"]
 ignore_missing_imports = true

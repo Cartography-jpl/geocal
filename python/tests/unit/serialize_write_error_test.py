@@ -45,6 +45,8 @@ def _run(fname: Path, size: str, fmt: str) -> subprocess.CompletedProcess:
     try:
         return subprocess.run(
             [sys.executable, "-c", _script, str(fname), size, fmt],
+            # The tests check the exit status themselves.
+            check=False,
             capture_output=True,
             text=True,
             timeout=60,

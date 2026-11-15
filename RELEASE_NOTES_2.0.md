@@ -840,6 +840,25 @@ replaced it long ago.
     #63, #64, #68).
   - `AirMspiIgc.view_azimuth` interpolates with the right weights; line and
     sample were swapped (triage #78).
+  - The python `AirMspiIgc` georeferences HDF-EOS 5 (GRP) files whose
+    structure metadata continues past `StructMetadata.0` (files with many
+    grids, e.g. the 8 grid AirMSPI GRP files). GDAL only reads
+    `StructMetadata.0`, so it couldn't parse these, the image had no
+    `MapInfo`, and `ground_coordinate` failed. `AirMspiIgc` now reads the
+    UTM grid itself and assigns it through a `vrt://` connection string.
+  - `AirMspiL1b1(Fname, Swath, ...)` passed its tile size arguments to the
+    `AirMspiL1b1File` constructor as the first and last L1B1 line, so the
+    image started one line late, reported one line too many, and reading
+    its first line failed. (Only with MSPI-Shared.)
+  - The AirMSPI chain test camera model in `unit_test_data/mspi` was only
+    partly converted to the new principal point (`X0`/`Y0`) format: its
+    real to paraxial `b0` coefficients still had the principal point taken
+    out, and `Y0` for row 32 was -0.08 rather than -0.008 mm. The forward
+    and inverse camera models disagreed by up to 50 lines, and
+    `AirMspiIgc` ground to image round trips were off by about 0.4 line.
+    The coefficients are now those of `AIRMSPI_CONFIG_CAMERA_MODEL_0003`.
+    Golden serialization archives for the AirMSPI classes (built only with
+    MSPI-Shared) are added.
   - `abachd` `import_image_ms` names the image from the band count rather
     than the loop variable left over from its loop (same name, but it failed
     with no bands) (triage #80).

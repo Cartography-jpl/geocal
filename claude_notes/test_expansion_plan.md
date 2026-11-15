@@ -397,6 +397,18 @@ HDF5) is V005 of the Hanford granule that `air_mspi_igc_test` expects at `/raid3
 used as is: `AirMspiIgc` opens it and the view angles are close (zenith 30.008 vs 30.022, azimuth 326.76 vs 326.30),
 but GDAL can't parse its HDF-EOS `StructMetadata`, so there is no `MapInfo` and `ground_coordinate` fails.
 
+**Resolved (2026-11-14, rifle).** Cause: its 8 grids make the HDF-EOS 5 structure metadata 37,003 characters, so it
+continues from `StructMetadata.0` (32,000, cut mid line) into `StructMetadata.1`. GDAL's HDF5 driver
+(`frmts/hdf5/hdf5eosparser.cpp`, 3.11.4 and master) only reads `.0`. `AirMspiIgc` now joins the pieces with h5py and
+georeferences UTM grids through `vrt://...?a_srs=...&a_ullr=...` (read only; setting a `MapInfo` on the GDAL dataset
+would write a `.aux.xml` next to the data). Checked against GDAL's lat/lon GCPs: within 0.4 m over the whole grid.
+`test_hanford_v005` in `air_mspi_igc_test.py` runs on rifle. Same session, in a separate MSPI-Shared build
+(`/ldata/smyth/geocal-build/build-mspi-shared`, `--with-msp --with-mspi-shared=/home/smyth/Local/MSPI-Shared/install`,
+RUNPATH): `AirMspiL1b1` was off by one line (tile size passed as the first L1B1 line), and the chain test camera
+`unit_test_data/mspi/3.mspi_camera_model.config` was half converted to the `X0`/`Y0` format (2024-06, `4de6fa36e`),
+which put `AirMspiIgc` round trips 0.4 line off. Both fixed; AirMSPI tests now check values and full image round trips,
+and the 5 AirMSPI golden archives are written (`no_orphan_files` allows them in builds without MSPI-Shared).
+
 ## 4. Targets (Phase T exit criteria)
 
 Measured on rifle with the coverage build (it has MSP, ISIS and the JPL data). Frenchpeas numbers are recorded too;

@@ -78,7 +78,8 @@ backport batch 2. **Then Phase 3** (GSL removal, §3.4).
 
 **Standing rules:** the sanitizer build and a clang 22 build are run by hand at the end of each phase and before
 a review pass (maintainer, 2026-11-12; setup in the log's 2026-11-13 entries). A bug fix on `develop_2_0` gets a
-line in the log's backport list in the same commit. A phase ends with a run on rifle (MSP, the JPL data) and a
+line in the log's backport list in the same commit. A phase ends with a run on rifle (MSP, the JPL data, and the MSPI-Shared build `build-mspi-shared` for the
+AirMSPI classes, added 2026-11-14) and a
 review of this plan (§0.7, §0.8). What a phase finds that framework or the skeleton should take gets a row in §11
 in the same commit.
 

@@ -240,6 +240,7 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 | cxx-python-skeleton scratch build | `/home/smyth/Local/cxx-python-skeleton-build/build-pixi` | `/data2/smythdata/cxx-python-skeleton-build/build` |
 | framework | `/home/smyth/Local/framework` | `/data2/smythdata/framework` |
 | maia-misc-tools | `/home/smyth/Local/maia-misc-tools` | not on frenchpeas |
+| MSPI-Shared build (the AirMSPI classes in `lib/Mspi`, `--with-mspi-shared`) | `/ldata/smyth/geocal-build/build-mspi-shared` (`--with-msp --with-mspi-shared=/home/smyth/Local/MSPI-Shared/install`, added 2026-11-14) | not built |
 | ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | `/ldata/smyth/ecostress-level1`, linked as `/ssdata/smyth/ecostress-level1` (`master` at `27fabc7` on 2026-11-14; the test needs the `geocal_2.0` branch, which isn't there until it is pushed) | `/data2/smythdata/ecostress-level1`, on branch `geocal_2.0` (made 2026-11-14 from `master` `27fabc7`; the branch only exists here until it is pushed) |
 
 ### frenchpeas (Mike's home machine)
@@ -249,7 +250,8 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 - Build directory and pixi env: `/data2/smythdata/geocal-build/build-pixi`, created with `env/Makefile` (default `ENV_DIR`). The install prefix is the pixi env itself (`$CONDA_PREFIX`), configured with `--enable-maintainer-mode --enable-python-editable-mode` (see `../build_pixi.sh` in the build directory). Work inside `pixi shell` from that directory.
 - C++ tests: `make -j 12 check` in the build directory (about 20 s; `./geocal_test_all` alone, serially, about 55 s). Python tests: `cd python; pytest -n 10 tests`.
 - All dependencies come from the pixi env, including AFIDS/`vicarb`, the GDAL VICAR plugin and `SPICEDATA`.
-- Not installed (expected skips): MSP, ISIS, Mars SPICE kernels, `/raid` and other JPL test data.
+- Not installed (expected skips): MSP, ISIS, MSPI-Shared (so the AirMSPI classes and their tests; the source is in
+  `/data2/smythdata/MSPI-Shared`, not built), Mars SPICE kernels, `/raid` and other JPL test data.
 - The git remote is `github.com:Cartography-jpl/geocal` (public GitHub), not github.jpl.nasa.gov. `gh` is installed at the system level (`/usr/bin/gh`), not in the pixi env.
 - Every run prints `WARNING: RDRND generated: 0xffffffff ...`. This is harmless: the Ryzen 3000 RDRAND instruction is broken, and the software falls back to another random source.
 - The system `/bin/sh` links against Gentoo's newer libreadline, which is how gotcha 8 was found.

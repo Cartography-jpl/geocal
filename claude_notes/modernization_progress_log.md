@@ -1207,6 +1207,12 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 **Pending:** none (batch 2 below took everything listed before 2026-11-14 evening). Later batches follow each
 review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the same commit.
 
+* rifle's MSPI-Shared fixes (`7259d360`, merged 2026-11-14): `AirMspiL1b1(Fname, Swath, ...)` passed the tile size
+  as the first and last L1B1 line (1.28 has the same code, `air_mspi_l1b1.cc` line 252); the half converted chain
+  test camera `unit_test_data/mspi/3.mspi_camera_model.config`; the python `AirMspiIgc` for HDF-EOS 5 GRP files
+  whose structure metadata continues past `StructMetadata.0`. Port on rifle: only a build with MSPI-Shared runs
+  these classes and their tests.
+
 **Done: batch 2, 2026-11-14** (frenchpeas; 10 commits on `maintain_1.28` after `033cc4c7`, `7805d264` to
 `f7c43932`, nothing pushed). Every item of the list below, ported:
 * As listed, with these differences: the locale fix is a new `locale_number.h` (`c_strtod`/`c_atof` with
@@ -1945,3 +1951,20 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   `read_errors_name_the_file` (review pass 1) reads an XML archive as binary, which makes Boost ask for a huge
   allocation; ASan stops the program there instead of throwing `std::bad_alloc`. That one check is skipped
   under `__SANITIZE_ADDRESS__` (as `boost_pcall_test.cc` does). Not a bug.
+
+### 2026-11-14: rifle's MSPI-Shared fixes merged
+
+* `rifle` at `7259d360` ("Fixes for MSPI-Shared only code", on top of the earlier rifle merge `b2162d30`), merged
+  into `develop_2_0` with no conflicts. From a new MSPI-Shared build on rifle (`build-mspi-shared`): the
+  `AirMspiL1b1` off by one line, the chain test camera model, the python `AirMspiIgc` for 8 grid GRP files
+  (GDAL reads only `StructMetadata.0`; details in `test_expansion_plan.md`), value checks and image round trips
+  in the AirMSPI tests, and the 5 AirMSPI golden archives (`no_orphan_files` allows them without MSPI-Shared).
+  Release notes came with it.
+* Checked here on the new env (no MSPI-Shared, so the AirMSPI tests skip): build, `make check`, golden check,
+  ruff, mypy and the python tests: 0 warnings, `make check` 215/215, golden check ok, mypy clean, python 2180
+  passed, 359 skipped, 14 xfailed (2 tests more than before the merge, 1 more skip: the GRP test needs rifle's
+  data). ruff 0.x of the new env flagged `subprocess.run` without `check` in `serialize_write_error_test.py`
+  (older code, not the merge): `check=False`, since the tests look at the exit status.
+* Docs: CLAUDE.md's machine table has the MSPI-Shared build, the plan's phase-end rifle run includes it, and the
+  backport list has the three fixes (to port on rifle). The mistakenly pushed `rifle_fix` (at the old `master`,
+  `e6577fe0`, nothing new) is deleted.

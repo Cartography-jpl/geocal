@@ -1951,6 +1951,8 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   `read_errors_name_the_file` (review pass 1) reads an XML archive as binary, which makes Boost ask for a huge
   allocation; ASan stops the program there instead of throwing `std::bad_alloc`. That one check is skipped
   under `__SANITIZE_ADDRESS__` (as `boost_pcall_test.cc` does). Not a bug.
+  Rerun of that suite after the change (and the parameter renames and the rifle merge): passes, no sanitizer
+  report. **Review pass 1 is done**; next is Phase 3.
 
 ### 2026-11-14: rifle's MSPI-Shared fixes merged
 

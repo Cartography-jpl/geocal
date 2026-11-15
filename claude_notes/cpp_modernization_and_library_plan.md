@@ -42,20 +42,20 @@ reference pixi environment at `../geocal-build/build-pixi`.
 
 ## Current state and open items (2026-11-14)
 
-Checked against the tree at `4d2a941e`.
+Checked against the tree at `0934a7dd`.
 
 **Done** (the record of each is in `modernization_progress_log.md`): Phase T; Phase 0, including the real
 ECOSTRESS archives (2026-11-14); Phase 1; the "Before Phase 2" step (the bug triage, the rifle checks with MSP
 and the JPL data, the first manual sanitizer and clang 22 builds, backport batch 1: 105 commits on
-`maintain_1.28`, built and tested with gcc 15.2 and gcc 11.2, not pushed); and Phase 2 (library swaps; end of
-phase checks passed on frenchpeas 2026-11-14, sanitizer and clang builds included).
+`maintain_1.28`, built and tested with gcc 15.2 and gcc 11.2, not pushed); Phase 2 (library swaps; end of
+phase checks passed on frenchpeas 2026-11-14, sanitizer and clang builds included); and **review pass 1**
+(2026-11-14): the review and its fixes P1–P6 (`code_review_pass1_2026-11-14.md`), the env update to the new
+afids packages (python 3.14, Boost 1.92, gcc 16), the end checks on that env (`check_all.sh` over the five
+builds, `make installcheck` with no failure, the sanitizer build), the header rerun of the wide clang-tidy run
+(no bug), and backport batch 2 (10 commits on `maintain_1.28`, gcc 15.2 and gcc 11.2, not pushed). rifle's
+MSPI-Shared fixes are merged.
 
-**Next: review pass 1** (§5 "Review passes": it comes after Phase 2, while SWIG is still in use and before the
-API break). The review is written and its fixes P1–P6 are done (`code_review_pass1_2026-11-14.md`, §8 for
-what they found). **Left, in this order:** update the envs to the new afids packages (the row below); the
-pass's end checks on the new env (`check_all.sh` over the five builds, sanitizer, clang, `make
-installcheck`); the wide clang-tidy run again for the headers (the first one's header filter didn't match);
-backport batch 2. **Then Phase 3** (GSL removal, §3.4).
+**Next: Phase 3** (GSL removal, §3.4), starting with its "Before starting" list.
 
 **Open from the finished phases, each with its owner:**
 
@@ -66,9 +66,10 @@ backport batch 2. **Then Phase 3** (GSL removal, §3.4).
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | `make_shared` (about 840 sites) | Phase 5 |
 | ~~Phase 2 on rifle: an MSP build, the Boost ≥ 1.88 path of `boost_pcall.h`, and `ecostress_archive_check`~~ Done 2026-11-14 on rifle (log): MSP build and `ecostress_archive_check` pass; Boost 1.92 builds and passes the C++ tests 214/214 | —. Since then (review pass 1) the test needs ECOSTRESS's `geocal_2.0` branch, which is only on frenchpeas: push it, or expect SKIP on rifle |
-| **New afids packages (rifle, 2026-11-14), for frenchpeas:** every recipe in afids-conda-package got a new build number and was rebuilt for Boost 1.92, gcc 16 and python 3.14 (afids, afids-development-tools, vicar-gdalplugin and the rest `_2`, libblitz `1001`). vicar-gdalplugin `0846161e3` fixes VICAR files losing their geotransform with GDAL ≥ 3.12; afids-development-tools now installs (`types-seaborn`). geocal builds and passes the C++ tests against them (log). To do on frenchpeas: get the packages; the env files already pin `libblitz` `*_1001` (rifle, 2026-11-14; the `linux` and `gcc14` locks changed in libblitz only); update the default env (python 3.13 → 3.14 and Boost 1.84 → 1.92 come with it); and fix the 9 python 3.14 `multiprocessing` failures (`forkserver` default; log). Decide whether `env/gcc14` stays at Boost 1.84 and python 3.13 (it needs the older `_1` packages) | frenchpeas, next |
+| ~~New afids packages for frenchpeas~~ Done 2026-11-14 (log): the default env is on the `_2` packages (python 3.14, Boost 1.92, gcc 16, automake 1.20; the generated autotools files regenerated), the python 3.14 `forkserver` failures fixed. `env/gcc14` stays at the minimums (Boost 1.84, python 3.13) on its older packages | — |
 | The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: one include in Phase 3, one line in Phase 4 (both can be fixed in ECOSTRESS `master` in a way geocal 1.28 also builds, or in the test's shim), then every pointer in Phase 5, which needs a converted copy of the eight sources (§5 Phases 3–5; `ecostress_golden_archives_plan.md` §0.5) | Phases 3 and 4 "Before starting"; Phase 5: the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
-| The 4 bug fixes of Phase 2 in the log's pending backport list | Backport batch 2, after review pass 1 |
+| ~~The 4 bug fixes of Phase 2~~ Ported in backport batch 2 (2026-11-14) | — |
+| rifle's MSPI-Shared fixes (`7259d360`: `AirMspiL1b1`'s line offset, the chain test camera model, GRP files in the python `AirMspiIgc`) for `maintain_1.28` | Backport, on rifle (only a build with MSPI-Shared runs them) |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13) |
@@ -1798,10 +1799,8 @@ then a fix plan, before moving on. The skeleton needed three after its phases
 1. **After Phase 2** (the C++ library modernized, SWIG still in use):
    `lib/` and `swig_rules/lib/`, for bugs and old idioms, as the skeleton's
    first pass did. Before the API break, so its fixes are cheap.
-   ***The review is written and fixes P1–P6 are done (2026-11-14,
-   `code_review_pass1_2026-11-14.md`); the end checks, a rerun of the wide
-   clang-tidy run for the headers and backport batch 2 are left ("Current
-   state").*** Phase 2's new code
+   ***Done 2026-11-14 (`code_review_pass1_2026-11-14.md`, fixes P1–P6, the
+   end checks on the new env, the header rerun, backport batch 2).*** Phase 2's new code
    is part of it (the R-tree `Impl`, `string_to<T>`, the `std::format`
    strings of the TRE and DES writers, `Tile` and `MemoryMapArray` on Blitz,
    the chrono code in `geocal_time.cc`), and so is

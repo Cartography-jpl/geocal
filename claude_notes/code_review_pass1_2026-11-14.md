@@ -354,3 +354,17 @@ The fix plan itself has not had the independent review the plan asks for (§0.3 
 Results after P1–P6, frenchpeas, `build-pixi`: `make check` 215/215, 0 compiler warnings in a full rebuild,
 `make lint` and `make format-check` clean, python 2178 passed, 358 skipped, 14 xfailed (the baseline), and
 the probe scripts of §2 show no crash and the same numbers under `de_DE` as under `C`.
+
+## 9. The pass is done (2026-11-14)
+
+* **P7, the end checks**, on the env of the new afids packages (python 3.14, Boost 1.92, gcc 16): `check_all.sh`
+  over build-pixi, build-gcc14, build-clang, build-werror and build-noser passes (builds, tests, zero warnings,
+  golden, ECOSTRESS archives 9/9, format, engine names, lint); `make installcheck` passes with no failure; the
+  sanitizer build passes (one check that ASan can't run, skipped under it). What these found (a configure bug
+  with gcc 16, two gcc 16 false `-Warray-bounds`, an ECOSTRESS link that only gcc's `--gc-sections` hid) is in
+  the log.
+* **The header rerun of §5's wide run** (filter `.*/(lib|swig_rules/lib)/.*`): 519 findings in headers, no bug;
+  the parameter names were made consistent by hand (three python keyword names changed, release note), except
+  the `VicarFile`/`VicarLiteFile` `label<>` specializations.
+* **Backport batch 2**: everything on the list, §3.13 included (the maintainer said yes for 1.28), 10 commits on
+  `maintain_1.28`, gcc 15.2 and gcc 11.2.

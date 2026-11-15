@@ -1,7 +1,7 @@
 #include "geocal_rpc.h"
 #include "planet_coordinate.h"
 #include "raster_image.h"
-#include "geocal_gsl_fit.h"
+#include "geocal_linear_algebra.h"
 #include "geocal_gsl_root.h"
 #include "simple_dem.h"
 #include "image_ground_connection.h"
@@ -438,23 +438,17 @@ void Rpc::fit_all(const std::vector<double>& Line,
       smp_jac(i, j + 20) = -smp_lhs(i) * pjac[static_cast<std::size_t>(j) + 1];
     }
   }
-  GslMatrix cov;
-  GslVector ln_c;
-  GslVector smp_c;
-  double chisq;
-  gsl_fit(ln_jac, ln_lhs, ln_c, cov, chisq);
-  gsl_fit(smp_jac, smp_lhs, smp_c, cov, chisq);
+  Array<double, 1> ln_c = linear_least_squares(ln_jac, ln_lhs);
+  Array<double, 1> smp_c = linear_least_squares(smp_jac, smp_lhs);
   for(int i = 0; i < 20; ++i) {
-    line_numerator[static_cast<std::size_t>(i)] = ln_c.blitz_array()(i);
-    sample_numerator[static_cast<std::size_t>(i)] = smp_c.blitz_array()(i);
+    line_numerator[static_cast<std::size_t>(i)] = ln_c(i);
+    sample_numerator[static_cast<std::size_t>(i)] = smp_c(i);
   }
   line_denominator[0] = 1.0;
   sample_denominator[0] = 1.0;
   for(int i = 0; i < 19; ++i) {
-    line_denominator[static_cast<std::size_t>(i) + 1] =
-        ln_c.blitz_array()(i + 20);
-    sample_denominator[static_cast<std::size_t>(i) + 1] =
-        smp_c.blitz_array()(i + 20);
+    line_denominator[static_cast<std::size_t>(i) + 1] = ln_c(i + 20);
+    sample_denominator[static_cast<std::size_t>(i) + 1] = smp_c(i + 20);
   }
 }
 
@@ -543,7 +537,7 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
   // Solve equations, and update parameters.
   //-----------------------------------------------------------------------
 
-  GslVector c;
+  Array<double, 1> c;
   double chisq;
   Array<double, 1> std_res;
   std::vector<int> res_index_map;
@@ -598,12 +592,12 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
                 static_cast<std::size_t>(trial_blunder)] = true;
           blund[2 * static_cast<std::size_t>(trial_blunder) + 1] = true;
           double chisq_new;
-          GslVector c_new;
+          Array<double, 1> c_new;
           fit_no_blunder(y, w, jac, blund, std_res, res_index_map, chisq_new,
                          c_new);
           if(chisq_new / chisq < Chisq_threshold) {
             chisq = chisq_new;
-            c.blitz_array() = c_new.blitz_array();
+            c.reference(c_new);
             blunder_found = true;
           } else {
             blund[static_cast<size_t>(2) *
@@ -618,13 +612,13 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
   for(boost::array<bool, 20>::size_type i = 0; i < fit_line_numerator.size();
       ++i)
     if(fit_line_numerator[i]) {
-      line_numerator[i] += c.blitz_array()(cindex);
+      line_numerator[i] += c(cindex);
       ++cindex;
     }
   for(boost::array<bool, 20>::size_type i = 0; i < fit_sample_numerator.size();
       ++i)
     if(fit_sample_numerator[i]) {
-      sample_numerator[i] += c.blitz_array()(cindex);
+      sample_numerator[i] += c(cindex);
       ++cindex;
     }
   Blunder.clear();
@@ -877,7 +871,7 @@ void Rpc::fit_no_blunder(const Array<double, 1>& y, const Array<double, 1>& w,
                          const std::vector<bool>& Blunder,
                          Array<double, 1>& Standard_residual,
                          std::vector<int>& Res_index_map, double& Chisq,
-                         GslVector& C)
+                         Array<double, 1>& C)
 {
   int gpoint =
       static_cast<int>(std::count(Blunder.begin(), Blunder.end(), false));
@@ -895,11 +889,10 @@ void Rpc::fit_no_blunder(const Array<double, 1>& y, const Array<double, 1>& w,
       Res_index_map[static_cast<std::size_t>(j)] = i / 2;
       ++j;
     }
-  GslMatrix cov;
-  gsl_fit(jacp, wp, yp, C, cov, Chisq);
+  C.reference(linear_least_squares(jacp, wp, yp, &Chisq));
   firstIndex i1;
   secondIndex i2;
-  Standard_residual = (yp - sum(jacp(i1, i2) * C.blitz_array()(i2), i2)) * wp;
+  Standard_residual = (yp - sum(jacp(i1, i2) * C(i2), i2)) * wp;
   Standard_residual /= mean(fabs(Standard_residual));
 }
 

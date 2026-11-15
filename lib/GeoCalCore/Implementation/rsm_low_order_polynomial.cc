@@ -1,7 +1,7 @@
 #include "rsm_low_order_polynomial.h"
 #include "image_ground_connection.h"
 #include "coordinate_converter.h"
-#include "geocal_gsl_fit.h"
+#include "geocal_linear_algebra.h"
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 
@@ -140,15 +140,11 @@ void RsmLowOrderPolynomial::fit_data(const std::vector<double>& Line,
     j(i, 8) = Y[static_cast<std::size_t>(i)] * Z[static_cast<std::size_t>(i)];
     j(i, 9) = Z[static_cast<std::size_t>(i)] * Z[static_cast<std::size_t>(i)];
   }
-  GslMatrix cov;
-  GslVector ln_c;
-  GslVector smp_c;
-  double chisq;
-  gsl_fit(j, ln, ln_c, cov, chisq);
-  gsl_fit(j, smp, smp_c, cov, chisq);
+  Array<double, 1> ln_c = linear_least_squares(j, ln);
+  Array<double, 1> smp_c = linear_least_squares(j, smp);
   for(int i = 0; i < 10; ++i) {
-    pline[i] = ln_c.blitz_array()(i);
-    psamp[i] = smp_c.blitz_array()(i);
+    pline[i] = ln_c(i);
+    psamp[i] = smp_c(i);
   }
 }
 

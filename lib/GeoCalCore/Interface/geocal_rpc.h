@@ -5,7 +5,6 @@
 #include "coordinate_converter.h"
 #include "geocal_exception.h"
 #include "dem.h"
-#include "geocal_gsl_matrix.h"
 #include <boost/array.hpp>
 #include <boost/shared_ptr.hpp>
 #include <blitz/array.h>
@@ -519,7 +518,7 @@ private:
                       const std::vector<bool>& Blunder,
                       blitz::Array<double, 1>& Standard_residual,
                       std::vector<int>& Res_index_map, double& Chisq,
-                      GslVector& C);
+                      blitz::Array<double, 1>& C);
 
   void polynomial_jac(double x, double y, double z,
                       boost::array<double, 20>& jac) const;

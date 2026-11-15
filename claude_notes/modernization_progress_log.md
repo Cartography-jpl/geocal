@@ -2035,3 +2035,33 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * Seen twice: `make -j` right after an `.am` change stops with "Makefile.in Error 9" once automake has
   rewritten `Makefile.in`; rerunning make goes on. Not reproduced on purpose (a `-j8` run after `touch`ing an
   `.am` worked). Automake 1.20 is new with the env update; left as a note.
+
+### 2026-11-14: Phase 3 step 3, linear least squares
+
+* `linear_least_squares(X, Y, &chisq)` and the weighted `linear_least_squares(X, W, Y, &chisq)` in
+  `geocal_linear_algebra.h`, returning the coefficients. They do what GSL's `gsl_multifit_linear`/`wlinear` did:
+  rows scaled by sqrt(W), columns scaled by powers of 2 to norms near 1, a (Jacobi) SVD with singular values below
+  machine epsilon times the largest dropped, so a rank deficient system gives the minimum norm solution; chi
+  squared is the (weighted) sum of squared residuals. New: an exception for mismatched sizes and negative
+  weights. No caller used the covariance GSL returned, so there is none. Callers: `QuadraticGeometricModel`,
+  `RsmLowOrderPolynomial`, `RsmRationalPolynomial`, `Rpc::generate_rpc` and `Rpc::fit` (its private
+  `fit_no_blunder` takes a `blitz::Array` instead of a `GslVector`, and `geocal_rpc.h` no longer includes
+  `geocal_gsl_matrix.h`). Tests: exact fit, chi squared of both forms, the effect of a weight, a rank deficient
+  system, the error cases.
+* Side by side: (1) a scratch program, GSL against the new code on 200 polynomial design matrices like the RPC
+  and RSM fits (up to 35 distinct monomials, n up to 440, half weighted): coefficients within 1.4e-14 relative,
+  chi squared within 8e-13; GSL also accepts fewer rows than columns, and a rank deficient system gives the same
+  minimum norm solution (2, 1.5, 1.5) in both. (An earlier try with repeated design columns, condition number
+  1e35, isn't a fair comparison: which numerically zero singular values fall under the threshold is noise.)
+  (2) A program built against the installed GSL build and run again with the new `libgeocal` preloaded: `Rpc.fit`
+  with and without blunder detection (the test's 245 points with noise and 2 gross errors) gives the same
+  coefficients to 4e-14 relative and the **same blunders** (7 and 150 at threshold 0.8; 3, 7, 8, 150 at 1.0);
+  `QuadraticGeometricModel` (linear and quadratic) within 1.3e-13 absolute; `Rpc::generate_rpc`'s individual
+  coefficients move by up to 1.4e-7 (16% of a tiny coefficient: the 39 term rational fit's coefficients are
+  strongly correlated), but its image coordinates over the footprint and height range agree to **3e-11 pixel**
+  (363 points).
+* **Golden archives: unchanged**, including `RsmRationalPolynomial`, whose fresh write is checked byte for byte.
+  `make check` 216/216, python 2180 passed, 0 warnings.
+* Found on the way: `geocal.pc`'s `Libs` has `-R${libdir}` (gcc rejects `-R`) and lacks `-lvicar_rtl` and
+  `-lcarto`, so a downstream program linking through `pkg-config --libs geocal` fails. To fix after this phase's
+  steps (a bug: backport line then).

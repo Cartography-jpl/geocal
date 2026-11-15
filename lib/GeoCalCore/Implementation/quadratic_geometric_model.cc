@@ -1,6 +1,6 @@
 #include "quadratic_geometric_model.h"
 #include "geocal_exception.h"
-#include "geocal_gsl_fit.h"
+#include "geocal_linear_algebra.h"
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
@@ -152,24 +152,18 @@ void QuadraticGeometricModel::fit_single(const blitz::Array<double, 2>& x,
     mat(ra, 4) = py * py;
     mat(ra, 5) = py * px;
   }
-  GslVector gsl_ln(y(ra, 0));
-  GslVector gsl_smp(y(ra, 1));
-  GslMatrix gsl_mat(mat);
-  GslVector coeff;
-  double chisq;
-  GslMatrix cov;
-  gsl_fit(gsl_mat, gsl_ln, coeff, cov, chisq);
+  Array<double, 1> coeff = linear_least_squares(mat, y(ra, 0));
   if(do_quadratic)
-    tr(Range(0, 5)) = coeff.blitz_array();
+    tr(Range(0, 5)) = coeff;
   else {
-    tr(Range(0, 2)) = coeff.blitz_array();
+    tr(Range(0, 2)) = coeff;
     tr(Range(3, 5)) = 0;
   }
-  gsl_fit(gsl_mat, gsl_smp, coeff, cov, chisq);
+  coeff.reference(linear_least_squares(mat, y(ra, 1)));
   if(do_quadratic)
-    tr(Range(6, 11)) = coeff.blitz_array();
+    tr(Range(6, 11)) = coeff;
   else {
-    tr(Range(6, 8)) = coeff.blitz_array();
+    tr(Range(6, 8)) = coeff;
     tr(Range(9, 11)) = 0;
   }
 }

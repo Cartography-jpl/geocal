@@ -2,7 +2,7 @@
 #include "image_ground_connection.h"
 #include "coordinate_converter.h"
 #include "geocal_rpc.h"
-#include "geocal_gsl_fit.h"
+#include "geocal_linear_algebra.h"
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 #include <algorithm>
@@ -299,31 +299,23 @@ void RsmRationalPolynomial::fit_data(const std::vector<double>& Line,
     smp_jac(ra, Range(0, smp_num_jac.cols() - 1)) = smp_num_jac;
   if(smp_den_jac.cols() > 0)
     smp_jac(ra, Range(smp_num_jac.cols(), toEnd)) = -smp_lhs(i1) * smp_den_jac;
-  GslMatrix cov;
-  GslVector ln_c;
-  GslVector smp_c;
-  double chisq;
-  gsl_fit(ln_jac, ln_lhs, ln_c, cov, chisq);
-  gsl_fit(smp_jac, smp_lhs, smp_c, cov, chisq);
+  blitz::Array<double, 1> ln_c = linear_least_squares(ln_jac, ln_lhs);
+  blitz::Array<double, 1> smp_c = linear_least_squares(smp_jac, smp_lhs);
   blitz::Array<double, 1> empty_coeff;
   if(ln_num_jac.cols() > 0)
-    line_num_.fitted_coefficent(
-        ln_c.blitz_array()(Range(0, ln_num_jac.cols() - 1)));
+    line_num_.fitted_coefficent(ln_c(Range(0, ln_num_jac.cols() - 1)));
   else
     line_num_.fitted_coefficent(empty_coeff);
   if(ln_den_jac.cols() > 0)
-    line_den_.fitted_coefficent(
-        ln_c.blitz_array()(Range(ln_num_jac.cols(), toEnd)));
+    line_den_.fitted_coefficent(ln_c(Range(ln_num_jac.cols(), toEnd)));
   else
     line_den_.fitted_coefficent(empty_coeff);
   if(smp_num_jac.cols() > 0)
-    sample_num_.fitted_coefficent(
-        smp_c.blitz_array()(Range(0, smp_num_jac.cols() - 1)));
+    sample_num_.fitted_coefficent(smp_c(Range(0, smp_num_jac.cols() - 1)));
   else
     sample_num_.fitted_coefficent(empty_coeff);
   if(smp_den_jac.cols() > 0)
-    sample_den_.fitted_coefficent(
-        smp_c.blitz_array()(Range(smp_num_jac.cols(), toEnd)));
+    sample_den_.fitted_coefficent(smp_c(Range(smp_num_jac.cols(), toEnd)));
   else
     sample_den_.fitted_coefficent(empty_coeff);
 }

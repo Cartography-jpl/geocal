@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import re
 import typing
 from typing import Any
 
@@ -30,6 +31,58 @@ try:
     have_hdf = True
 except NameError:
     have_hdf = False
+
+
+def _hdfeos5_grid_vrt_options(fname: str, grid_name: str) -> str:
+    """vrt:// options (a_srs and a_ullr) that georeference the given grid
+    of a HDF-EOS 5 file, or an empty string if we can't.
+
+    HDF-EOS 5 stores the structure metadata in strings of at most 32000
+    characters, continuing in StructMetadata.1, StructMetadata.2 and so on.
+    GDAL only reads StructMetadata.0, so it fails to parse the metadata of
+    files with many grids (e.g., AirMSPI GRP files with 8 grids). We join
+    all the pieces. Only UTM grids are handled, which is what AirMSPI uses."""
+    import h5py
+    from osgeo import osr
+
+    with h5py.File(fname, "r") as f:
+        if "HDFEOS INFORMATION" not in f:
+            return ""
+        g = f["HDFEOS INFORMATION"]
+        pieces = sorted(
+            (k for k in g if re.fullmatch(r"StructMetadata\.\d+", k)),
+            key=lambda k: int(k.split(".")[1]),
+        )
+        meta = b"".join(bytes(g[k][()]).rstrip(b"\0") for k in pieces).decode(
+            "ascii", "replace"
+        )
+    for grp in re.findall(r"GROUP=GRID_\d+(.*?)END_GROUP=GRID_\d+", meta, re.DOTALL):
+        if not re.search(rf'GridName="{re.escape(grid_name)}"', grp):
+            continue
+        v = dict(re.findall(r"^\s*(\w+)=(.*?)\s*$", grp, re.MULTILINE))
+        ulc = v.get("UpperLeftPointMtrs")
+        lrc = v.get("LowerRightMtrs")
+        zone = v.get("ZoneCode")
+        if (
+            v.get("Projection") != "HE5_GCTP_UTM"
+            or v.get("GridOrigin", "HE5_HDFE_GD_UL") != "HE5_HDFE_GD_UL"
+            or ulc is None
+            or lrc is None
+            or zone is None
+        ):
+            return ""
+        ulc_x, ulc_y = (float(x) for x in ulc.strip("()").split(","))
+        lrc_x, lrc_y = (float(x) for x in lrc.strip("()").split(","))
+        srs = osr.SpatialReference()
+        # The GCTP projection code for UTM is 1. A missing SphereCode is
+        # Clarke 1866 (0), the GCTP default.
+        srs.ImportFromUSGS(1, int(zone), [0.0] * 15, int(v.get("SphereCode", 0)))
+        # The corners are the outside edges of the corner pixels.
+        return (
+            f"a_srs={srs.ExportToProj4().strip()}"
+            f"&a_ullr={ulc_x!r},{ulc_y!r},{lrc_x!r},{lrc_y!r}"
+        )
+    return ""
 
 
 class AirMspiIgc(ImageGroundConnection):
@@ -68,7 +121,17 @@ class AirMspiIgc(ImageGroundConnection):
             self.gdal_base = f'HDF5:"{fname}"://HDFEOS/GRIDS/{group_name}/Data_Fields/'
         else:
             self.gdal_base = f"HDF4_EOS:EOS_GRID:{fname}:{group_name}:"
-        im = ImageMaskImage(GdalRasterImage(self.gdal_base + "I.mask"))
+        # GDAL only reads StructMetadata.0, so when the HDF-EOS 5 structure
+        # metadata continues in StructMetadata.1 it can't georeference the
+        # grid. In that case we read the grid ourselves, and assign the
+        # projection through a vrt:// connection string.
+        self.vrt_options = ""
+        mask = GdalRasterImage(self.gdal_base + "I.mask")
+        if HdfFile.is_hdf(fname) and not mask.has_map_info:
+            self.vrt_options = _hdfeos5_grid_vrt_options(fname, group_name)
+            if self.vrt_options:
+                mask = GdalRasterImage(self.__gdal_name("I.mask"))
+        im = ImageMaskImage(mask)
         self.bounding_box = im.unmasked_bounding_box()
         # Now read in the reset of the data
         self.image = ScaleImage(self.__gdal_data(self.data_field), self.data_scale)
@@ -81,9 +144,15 @@ class AirMspiIgc(ImageGroundConnection):
         self.dem = SimpleDem(ellipsoid_height)  # type: ignore[misc]
         self.title = title
 
+    def __gdal_name(self, name: str) -> str:
+        """GDAL name for the given data field"""
+        if self.vrt_options:
+            return f"vrt://{self.gdal_base}{name}?{self.vrt_options}"
+        return self.gdal_base + name
+
     def __gdal_data(self, name: str) -> RasterImage:
         """Short cut for reading data with GDAL, and subsetting"""
-        t = GdalRasterImage(self.gdal_base + name)
+        t = GdalRasterImage(self.__gdal_name(name))
         return SubRasterImage(t, *self.bounding_box)
 
     def __getstate__(self) -> dict[str, Any]:

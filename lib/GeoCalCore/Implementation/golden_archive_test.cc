@@ -197,6 +197,10 @@ BOOST_AUTO_TEST_CASE(rewrite_identical)
 }
 
 // Golden files with no entry in the table (a class was removed or renamed).
+// Classes that are only in the table when geocal is built with an optional
+// library (the AirMSPI classes need MSPI-Shared) are written on a machine
+// that has it, so a build without that library has golden files for them
+// but no entries.
 BOOST_AUTO_TEST_CASE(no_orphan_files)
 {
   if(!std::filesystem::exists(golden_dir()))
@@ -204,6 +208,11 @@ BOOST_AUTO_TEST_CASE(no_orphan_files)
   std::set<std::string> names;
   for(const auto& e : serialize_instances())
     names.insert(file_name(e.name));
+#ifndef HAVE_MSPI_SHARED
+  for(const char* n : {"AirMspiTimeTable", "AirMspiL1b1File", "AirMspiL1b1",
+                       "AirMspiIgc", "AirMspiIgcCollection"})
+    names.insert(file_name(n));
+#endif
   for(const auto& f : std::filesystem::directory_iterator(golden_dir())) {
     std::string n = f.path().filename().string();
     BOOST_CHECK_MESSAGE(names.count(n) == 1,

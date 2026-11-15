@@ -16,6 +16,24 @@ BOOST_AUTO_TEST_CASE(chain_test)
                              test_data_dir() + "mspi");
   BOOST_CHECK_EQUAL(igcol.number_image(), 2);
   BOOST_CHECK_EQUAL(igcol.number_band(0), 14);
+  BOOST_CHECK_EQUAL(igcol.band(0), 6);
+  BOOST_CHECK_EQUAL(igcol.min_l1b1_line(0), 0);
+  BOOST_CHECK_EQUAL(igcol.max_l1b1_line(0), 7);
+  BOOST_CHECK(std::filesystem::equivalent(
+      igcol.l1b1_file_name(1), test_data_dir() + "mspi/3.l1b1.hdf5"));
+  BOOST_CHECK_EQUAL(igcol.parameter().rows(), 6);
+  for(int i = 0; i < igcol.number_image(); ++i) {
+    BOOST_CHECK_EQUAL(igcol.image_ground_connection(i)->number_line(), 6);
+    for(int ln = 0; ln < 6; ++ln)
+      for(int smp = 0; smp < 1536; smp += 128) {
+        ImageCoordinate ic(ln, smp);
+        ImageCoordinate ic2 =
+            igcol.image_coordinate(i, *igcol.ground_coordinate(i, ic));
+        BOOST_CHECK_MESSAGE(fabs(ic2.line - ln) < 0.01 &&
+                                fabs(ic2.sample - smp) < 0.01,
+                            "Round trip " << ic << " gave " << ic2);
+      }
+  }
 #else
   BOOST_WARN_MESSAGE(false, "Skipping AirMspiIgcCollection test, because we "
                             "haven't build with MSPI_SHARED support");

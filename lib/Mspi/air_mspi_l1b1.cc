@@ -238,9 +238,8 @@ std::string AirMspiL1b1File::swath_name([[maybe_unused]] int Row_index) const
 AirMspiL1b1::AirMspiL1b1(const std::string& Fname,
                          const std::string& Swath_to_use, int Tile_number_line,
                          int Tile_number_sample, unsigned int Number_tile)
-  : l1b1_file_(new AirMspiL1b1File(Fname, Swath_to_use, Tile_number_line,
-                                   Tile_number_sample,
-                                   static_cast<int>(Number_tile)))
+  : l1b1_file_(new AirMspiL1b1File(Fname, Swath_to_use, 0, -1, Tile_number_line,
+                                   Tile_number_sample, Number_tile))
 {
   initialize(l1b1_file_);
 }

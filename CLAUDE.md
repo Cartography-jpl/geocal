@@ -240,8 +240,23 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 | cxx-python-skeleton scratch build | `/home/smyth/Local/cxx-python-skeleton-build/build-pixi` | `/data2/smythdata/cxx-python-skeleton-build/build` |
 | framework | `/home/smyth/Local/framework` | `/data2/smythdata/framework` |
 | maia-misc-tools | `/home/smyth/Local/maia-misc-tools` | not on frenchpeas |
-| MSPI-Shared build (the AirMSPI classes in `lib/Mspi`, `--with-mspi-shared`) | `/ldata/smyth/geocal-build/build-mspi-shared` (`--with-msp --with-mspi-shared=/home/smyth/Local/MSPI-Shared/install`, added 2026-11-14) | not built |
+| MSPI-Shared build (the AirMSPI classes in `lib/Mspi`, `--with-mspi-shared`) | `/ldata/smyth/geocal-build/build-mspi-shared` (`--with-msp --with-mspi-shared=/home/smyth/Local/MSPI-Shared/install`, added 2026-11-14; installed in its own `inst/`, so run Python tests there with `PYTHONPATH=$PWD/inst/lib/python3.14/site-packages LD_PRELOAD=$PWD/inst/lib/libgeocal.so.0`; ISIS does not work in this one, see below) | not built |
 | ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | `/ldata/smyth/ecostress-level1`, linked as `/ssdata/smyth/ecostress-level1` (`master` at `27fabc7` on 2026-11-14; the test needs the `geocal_2.0` branch, which isn't there until it is pushed) | `/data2/smythdata/ecostress-level1`, on branch `geocal_2.0` (made 2026-11-14 from `master` `27fabc7`; the branch only exists here until it is pushed) |
+
+### Two test environments on rifle (ISIS and MSPI-Shared)
+
+ISIS (`/opt/isis`, its own older frozen conda environment) and MSPI-Shared are not tested in the same environment, and
+don't need to be:
+
+- **`build-pixi`**: MSP, ISIS and the JPL data, no MSPI-Shared, no `LD_PRELOAD`. This is where the ISIS tests (marked
+  `manual`: they need large cubes, so they only run with `--run-manual`), `pomm_generate_model` and the rest of the
+  subprocess tests run.
+- **`build-mspi-shared`**: the AirMSPI classes. It is installed into its own prefix, so the Python tests need
+  `LD_PRELOAD` of its `libgeocal` (otherwise the env's installed one, built without MSPI-Shared, is loaded). The
+  preload is inherited by child processes, so the ones that start ISIS tools or `/bin/sh` fail there (a `libtinfo`
+  message on stderr, `mroctx2isis` exit 1). That is how the test is run, not a bug. Run those tests in `build-pixi`.
+
+Both environments need `liblzma-devel` (in `env/linux/pixi.toml`) to link against GDAL.
 
 ### frenchpeas (Mike's home machine)
 

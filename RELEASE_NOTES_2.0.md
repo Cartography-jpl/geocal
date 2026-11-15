@@ -223,6 +223,20 @@ The old C++ `IgcMsp` (`lib/Msp/igc_msp.{h,cc}`), which wasn't built, was
 removed; the Python `geocal.IgcMsp` (on top of the `msp_swig` wrapper)
 replaced it long ago.
 
+## Build notes
+
+### ISIS and MSPI-Shared are tested in separate environments
+
+GeoCal's test environments don't combine ISIS and MSPI-Shared: ISIS (`/opt/isis`) is a separate, older, frozen conda
+environment, and MSPI-Shared is a separate library installed outside the GeoCal environment. GeoCal's own code has no
+conflict between them. Running both in one process fails only because MSPI-Shared's `libgeocal` has to be
+loaded with `LD_PRELOAD` (when it is not installed in the environment), and children inherit it, so they pick up the wrong
+libraries. If both are needed in the future, the right way is to install GeoCal built with MSPI-Shared into the
+environment (so `LD_PRELOAD` is not needed), and to run ISIS commands with their own environment, cleared of
+`LD_PRELOAD`, `LD_LIBRARY_PATH` and `PYTHONPATH` (for instance a wrapper around the `/opt/isis/bin` calls in
+`isis_support.py`). Until then the ISIS tests (marked `manual`, they need large cubes) run in the MSP/ISIS build and the
+AirMSPI tests in the MSPI-Shared build.
+
 ## Other changes
 
 - Three keyword argument names changed to match the C++ definitions:

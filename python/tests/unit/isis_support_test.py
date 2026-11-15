@@ -6,6 +6,10 @@ from fixtures.require_check import require_isis
 
 from geocal import find_isis_kernel_file, pds_to_isis, read_kernel_from_isis
 
+# The tests marked manual need large ISIS cubes or PDS images that are only on
+# a few machines (hard coded paths, /raid*, /bigdata). They are kept for when we
+# pick up ISIS again, but don't run regularly. Use --run-manual to run them.
+
 
 @require_isis
 def test_find_isis_kernel(isolated_dir):
@@ -32,6 +36,7 @@ def test_find_isis_kernel(isolated_dir):
             os.environ["SPICECACHE"] = original_cache
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_import_ctx(mars_test_data, isolated_dir):
@@ -45,6 +50,7 @@ def test_import_ctx(mars_test_data, isolated_dir):
     pds_to_isis("ctx2.cub", "ctx2.cub")
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_import_hirise(mars_test_data, isolated_dir):
@@ -57,19 +63,21 @@ def test_import_hirise(mars_test_data, isolated_dir):
     klist.load_kernel()
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_import_hrsc(mars_test_data, isolated_dir):
     print(
         "This test currently fails with the spiceinit. Not clear if this is a problem with our code, with ISIS, or just with this particular dataset. We can come back this this"
     )
-    raise pytest.SkipTest
+    pytest.skip("spiceinit fails on this dataset")
     pds_to_isis(mars_test_data / "h1326_0000_nd2.img", "hrsc.cub")
     # Test handling the kernels and downloading from the web.
     klist = read_kernel_from_isis("hrsc.cub")
     klist.load_kernel()
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_import_lro_wac(isolated_dir):
@@ -80,6 +88,7 @@ def test_import_lro_wac(isolated_dir):
     klist.load_kernel()
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_import_lro_nac_edr(isolated_dir):
@@ -95,6 +104,7 @@ def test_import_lro_nac_edr(isolated_dir):
 @pytest.mark.skip(
     reason="Believed not to work (unsure ISIS supports importing a CDR), see comment. Also needs /raid28 data"
 )
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_import_lro_nac_cdr(isolated_dir):

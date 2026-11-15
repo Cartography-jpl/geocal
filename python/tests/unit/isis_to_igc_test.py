@@ -17,6 +17,10 @@ from geocal import (
     write_shelve,
 )
 
+# The tests marked manual need large ISIS cubes or PDS images that are only on
+# a few machines (hard coded paths, /raid*, /bigdata). They are kept for when we
+# pick up ISIS again, but don't run regularly. Use --run-manual to run them.
+
 
 def check_igc(
     fname,
@@ -149,6 +153,7 @@ def check_igc(
         print(f2.image_segment[0].glas_gfm)
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_ctx_to_igc(mars_test_data, isolated_dir):
@@ -157,6 +162,7 @@ def test_ctx_to_igc(mars_test_data, isolated_dir):
     check_igc(fname)
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_hrsc_to_igc(mars_test_data, isolated_dir):
@@ -174,6 +180,7 @@ def test_hrsc_to_igc(mars_test_data, isolated_dir):
     check_igc(fname)
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_ctx_sample_first_to_igc(mars_test_data, isolated_dir):
@@ -182,6 +189,7 @@ def test_ctx_sample_first_to_igc(mars_test_data, isolated_dir):
     check_igc(fname)
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_hirise_to_igc(mars_test_data, isolated_dir):
@@ -196,6 +204,7 @@ def test_hirise_to_igc(mars_test_data, isolated_dir):
     check_igc(fname)
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_lunar_wac_to_igc(isolated_dir):
@@ -228,6 +237,7 @@ def test_lunar_wac_to_igc(isolated_dir):
     )
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_lunar_nac_to_igc(isolated_dir):
@@ -259,6 +269,7 @@ def test_lunar_nac_to_igc(isolated_dir):
         )
 
 
+@pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
 def test_lunar_nac_to_igc2(isolated_dir):

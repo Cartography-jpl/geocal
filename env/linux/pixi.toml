@@ -12,6 +12,9 @@ version = "0.1.0"
 # (unsupported/Eigen/NonLinearOptimization) that replaced GSL in Phase 3 of
 # claude_notes/cpp_modernization_and_library_plan.md.
 eigen = ">=3.4"
+# The liblzma.so link symlink: gdal-config --dep-libs asks for -llzma, so
+# anything that links against GDAL (MSPI-Shared, geocal with it) needs this.
+liblzma-devel = "*"
 afids = "*"
 afids-development-tools = "*"
 # Use the afids build of libblitz, which patches the blitz headers to fix

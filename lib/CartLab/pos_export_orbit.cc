@@ -80,7 +80,7 @@ void PosExportOrbit::init(const std::string& Fname, const Time& Epoch)
 //-----------------------------------------------------------------------
 
 void PosExportOrbit::process_line(const Time& Epoch, const std::string& ln,
-                                  Geodetic& Last_pt, Time& Last_tm)
+                                  Geodetic& Last_point, Time& Last_tm)
 {
   double tm, lat, lon, h, roll, pitch, heading;
   // A line that is too short or isn't numbers throws (strtod read
@@ -103,11 +103,11 @@ void PosExportOrbit::process_line(const Time& Epoch, const std::string& ln,
         boost::shared_ptr<QuaternionOrbitData>(new AircraftOrbitData(
             t, Geodetic(lat, lon, h), vel, roll, pitch, heading));
   } else
-    orbit_data_map[t] =
-        boost::shared_ptr<QuaternionOrbitData>(new AircraftOrbitData(
-            t, Geodetic(lat, lon, h), Last_tm, Last_pt, roll, pitch, heading));
+    orbit_data_map[t] = boost::shared_ptr<QuaternionOrbitData>(
+        new AircraftOrbitData(t, Geodetic(lat, lon, h), Last_tm, Last_point,
+                              roll, pitch, heading));
   Last_tm = t;
-  Last_pt = Geodetic(lat, lon, h);
+  Last_point = Geodetic(lat, lon, h);
 }
 
 //-----------------------------------------------------------------------

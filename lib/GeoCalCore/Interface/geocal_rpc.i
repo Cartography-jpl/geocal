@@ -63,7 +63,7 @@ namespace GeoCal {
 	       const std::vector<double>& Height);
     static Rpc generate_rpc(const ImageGroundConnection& Igc,
 			    double Min_height, double Max_height,
-			    int Nlat = 20, int Nlon = 20, int Nheight = 20,
+			    int Nln = 20, int Nsmp = 20, int Nheight = 20,
 			    bool Skip_masked_point = false,
 			    bool Ignore_error = false
 			    );

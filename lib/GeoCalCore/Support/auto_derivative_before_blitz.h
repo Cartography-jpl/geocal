@@ -26,12 +26,12 @@ GeoCal::AutoDerivative<double> tan(const GeoCal::AutoDerivative<double>& x);
 GeoCal::AutoDerivative<double> atan(const GeoCal::AutoDerivative<double>& x);
 GeoCal::AutoDerivative<double> atan2(const GeoCal::AutoDerivative<double>& y,
                                      const GeoCal::AutoDerivative<double>& x);
-GeoCal::AutoDerivative<double> pow(const GeoCal::AutoDerivative<double>& x,
-                                   const double y);
-GeoCal::AutoDerivative<double> pow(const double x,
-                                   const GeoCal::AutoDerivative<double>& y);
+GeoCal::AutoDerivative<double> pow(const GeoCal::AutoDerivative<double>& base,
+                                   const double exponent);
+GeoCal::AutoDerivative<double>
+pow(const double base, const GeoCal::AutoDerivative<double>& exponent);
 }
 // NOLINTEND(bugprone-std-namespace-modification)
 namespace blitz {
-GeoCal::AutoDerivative<double> pow2(const GeoCal::AutoDerivative<double>& x);
+GeoCal::AutoDerivative<double> pow2(const GeoCal::AutoDerivative<double>& base);
 }

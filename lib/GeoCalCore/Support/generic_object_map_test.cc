@@ -240,9 +240,14 @@ BOOST_AUTO_TEST_CASE(read_errors_name_the_file)
   BOOST_CHECK_EXCEPTION((void)serialize_read_generic(empty), std::runtime_error,
                         names_file(empty, "Trouble reading file"));
   // XML read as binary (this was std::bad_alloc), and not gzip as gzip.
+  // AddressSanitizer stops the program at the huge allocation the binary
+  // archive asks for, rather than throwing std::bad_alloc, so that case
+  // can't run there.
+#ifndef __SANITIZE_ADDRESS__
   BOOST_CHECK_EXCEPTION((void)serialize_read_binary_generic(good),
                         std::runtime_error,
                         names_file(good, "Trouble reading file"));
+#endif
   const std::string notgz = "test_out/notgz.xml.gz";
   std::ofstream(notgz) << content;
   BOOST_CHECK_EXCEPTION((void)serialize_read_generic(notgz), std::runtime_error,

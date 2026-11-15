@@ -185,6 +185,13 @@ replaced it long ago.
 
 ## Other changes
 
+- Three keyword argument names changed to match the C++ definitions:
+  `Rpc.generate_rpc(..., Nln=20, Nsmp=20, ...)` (was `Nlat`, `Nlon`; they
+  are the number of grid divisions in line and sample, not latitude and
+  longitude), `RsmBUnmodeledCovariance(..., Col_time_correlation)` (was
+  the typo `Cow_time_correlation`), and
+  `OgrWrapper.add_spatial_reference(..., Wkt_planetocentric)` (was
+  `Wkt_planet_centric`). Positional calls are unchanged.
 - GeoCal's parallel code always starts its worker processes with `fork`
   (`parallel_process_image`, `JobHandle`, and the `--number-process` pools
   of `rsm_project`, `surface_image_project`, `igc_raycast_project` and

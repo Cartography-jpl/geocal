@@ -253,7 +253,10 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 - The git remote is `github.com:Cartography-jpl/geocal` (public GitHub), not github.jpl.nasa.gov. `gh` is installed at the system level (`/usr/bin/gh`), not in the pixi env.
 - Every run prints `WARNING: RDRND generated: 0xffffffff ...`. This is harmless: the Ryzen 3000 RDRAND instruction is broken, and the software falls back to another random source.
 - The system `/bin/sh` links against Gentoo's newer libreadline, which is how gotcha 8 was found.
-- Known failure: `make installcheck` fails the 12 `tests/bintest/picmtch5_test.py` tests. `vicarb_env` puts the directory pytest started in (the build directory, for installcheck) at the front of `TAE_PATH`, so TAE runs the build-dir libtool wrapper `picmtch5` (a shell script). AFIDS's `vicset1.csh` has put the conda lib on `LD_LIBRARY_PATH`, so `/bin/sh` dies the same way as in gotcha 8. Running `cd python; pytest -n 10 tests` uses the installed binary, and everything passes. This is accepted as a frenchpeas-only issue (decided 2026-10-25); don't treat these 12 failures as a regression or try to fix them.
+- `make installcheck` used to fail the 12 `tests/bintest/picmtch5_test.py` tests here (the build-dir libtool
+  wrapper `picmtch5` run by `/bin/sh` with the conda lib on `LD_LIBRARY_PATH`, as in gotcha 8; accepted as
+  frenchpeas-only on 2026-10-25). Since the env update of 2026-11-14 (python 3.14, the afids `_2` packages)
+  they pass. If they come back, it is that issue, not a regression.
 
 ## Development Workflow
 

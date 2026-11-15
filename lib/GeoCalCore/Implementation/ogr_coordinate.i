@@ -24,7 +24,7 @@ public:
 				    boost::shared_ptr<OGRSpatialReference>& Cf);
   static void add_spatial_reference(const std::string& Name,
 				    int Naif_code,
-				    const std::string& Wkt_planet_centric);
+				    const std::string& Wkt_planetocentric);
   static boost::shared_ptr<OgrWrapper> from_epsg(int Epsg_id,
 			 bool Use_traditional_gis_order = true);
   static boost::shared_ptr<OgrWrapper> 

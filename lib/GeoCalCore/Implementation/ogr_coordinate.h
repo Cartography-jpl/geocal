@@ -61,7 +61,7 @@ public:
       boost::shared_ptr<OGRSpatialReference>& Geodetic_or_planetocentric,
       boost::shared_ptr<OGRSpatialReference>& Cf);
   static void add_spatial_reference(const std::string& Name, int Naif_code,
-                                    const std::string& Wkt_planet_centric);
+                                    const std::string& Wkt_planetocentric);
   OgrWrapper(const OgrWrapper&) = delete;
   OgrWrapper& operator=(const OgrWrapper&) = delete;
   ~OgrWrapper() override;

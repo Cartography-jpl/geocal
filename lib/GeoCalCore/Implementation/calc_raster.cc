@@ -77,29 +77,30 @@ const blitz::Array<double, 2>& CalcRaster::swap(int Line, int Sample) const
 }
 
 blitz::Array<double, 2> CalcRaster::read_double(int Lstart, int Sstart,
-                                                int Nline, int Nsamp) const
+                                                int Number_line,
+                                                int Number_sample) const
 {
-  RasterImage::check_read_size(Nline, Nsamp);
-  if(Lstart == lstart && Sstart == sstart && data.rows() == Nline &&
-     data.cols() == Nsamp)
+  RasterImage::check_read_size(Number_line, Number_sample);
+  if(Lstart == lstart && Sstart == sstart && data.rows() == Number_line &&
+     data.cols() == Number_sample)
     return data;
   lstart = Lstart;
   sstart = Sstart;
-  if(Lstart < 0 || Lstart + Nline > number_line() || Sstart < 0 ||
-     Sstart + Nsamp > number_sample()) {
+  if(Lstart < 0 || Lstart + Number_line > number_line() || Sstart < 0 ||
+     Sstart + Number_sample > number_sample()) {
     Exception e;
     e << "Data out of range in CalcRaster::read_double\n"
       << "  Lstart: " << Lstart << "\n"
       << "  Sstart: " << Sstart << "\n"
-      << "  Nline:  " << Nline << "\n"
-      << "  Nsamp:  " << Nsamp << "\n"
+      << "  Number_line:  " << Number_line << "\n"
+      << "  Number_sample:  " << Number_sample << "\n"
       << "  Raster number line: " << number_line() << "\n"
       << "  Raster number sample: " << number_sample() << "\n"
       << "  Underlying raster image: \n"
       << *this << "\n";
     throw e;
   }
-  data.resize(Nline, Nsamp);
+  data.resize(Number_line, Number_sample);
   calc(Lstart, Sstart);
   return data.copy();
 }

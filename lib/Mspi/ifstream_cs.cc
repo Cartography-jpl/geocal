@@ -51,10 +51,10 @@ private:
 //-----------------------------------------------------------------------
 
 IfstreamCs::IfstreamCs(const std::string& Fname,
-                       const std::string& Comment_char)
+                       const std::string& Comment_start)
   : FilteringIstream(Fname)
 {
-  sb.push(IfstreamCsDetail::CommentFilter(Comment_char));
+  sb.push(IfstreamCsDetail::CommentFilter(Comment_start));
   if(Fname.ends_with(".gz"))
     sb.push(boost::iostreams::gzip_decompressor());
   sb.push(f);

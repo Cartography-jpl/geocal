@@ -1913,3 +1913,35 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
     First found now because the 21-source change (`2d59dbfb`) came after Phase 2's clang run.
   * build-noser's ECOSTRESS line was empty: without serialization the program prints "nothing to check" and no
     counts. `check_all.sh` shows the last line then.
+
+### 2026-11-14: review pass 1, the header rerun of the wide clang-tidy run; installcheck and sanitizer
+
+* **Headers:** the review's wide run again (`review1/wide.sh`'s checks), over the 438 library and test `.cc` files,
+  with the header filter `.*/(lib|swig_rules/lib)/.*` that matches the compile database's
+  `../../geocal-repo/./lib/...` paths (52 min, 6 jobs). 519 distinct findings in geocal's headers
+  (`review1/hdrrun/hdr_findings.txt`, not in the repository). **No bug.** By check: `portability-avoid-pragma-once`
+  255, the `Exception e; throw e` idiom 58, `misc-multiple-inheritance` 49 (by design), `cert-dcl58-cpp` 27
+  (the `std::` overloads for `AutoDerivative`, long-standing; `printable.h`'s `std::formatter` specialization is
+  allowed), `portability-template-virtual-member-function` 26, parameter names 23, `owning-memory` 19 (Phase 5),
+  and small counts of the rest. Looked at one by one: the self-assignment and unconventional `operator=` reports
+  (`RsmBSubgroup`, `RsmBUnmodeledCovariance`, `ArrayAd`, `AutoDerivative`, `AutoDerivativeRef`) are all safe
+  (copy before reference, or an array copied onto itself; `AutoDerivativeRef`'s `const` assignment is
+  intended); `TleOrbit`'s "uninitialized field" is `epoch_`, filled lazily and only read through the accessor
+  that fills it, and not serialized; the 10 virtual calls in constructors mean the class's own function (as
+  in §5 of the review); `make-member-function-const` stays off.
+* **Parameter names (the review's "fix by hand", not done in P1–P6):** clang-tidy's own fix renames the
+  declaration to match the definition, which went the wrong way in half the cases (`Number_line` → `Nline`,
+  `Raw_data` → `d`), so by hand, keeping the clearer name: the definitions of `PosExportOrbit::process_line`,
+  `CalcRaster::read_double`, `AirMspiNavData`, `IfstreamCs`; the headers (and `.i` files, so python keyword
+  names, release note) of `Rpc::generate_rpc` (`Nln`/`Nsmp`: grid divisions, not latitude and longitude),
+  `RsmBUnmodeledCovariance` (the typo `Cow_`) and `OgrWrapper::add_spatial_reference`; `VicarFile::rpc`/`rsm`'s
+  header takes the definition's `V`, since VICAR RTL's `defines.h` defines a macro `R`; the forward
+  declarations of `pow`/`pow2`. Left: the 9 `VicarFile`/`VicarLiteFile` `label<>` specializations, whose
+  `(K, P)` differ from the primary template's `(F, Property)` (11 small bodies to rename for a style check
+  that isn't adopted). The regenerated wrappers are SWIG 4.4.1 (the new env's).
+* **`make installcheck`** (build-pixi, the new env): 2178 passed, 358 skipped, 14 xfailed, **no failure**. The 12
+  `picmtch5` failures accepted as frenchpeas-only (CLAUDE.md) are gone with the new env.
+* **Sanitizer build** (`build-asan`, `make -j12 check`): 214/215. `generic_object_map`'s new
+  `read_errors_name_the_file` (review pass 1) reads an XML archive as binary, which makes Boost ask for a huge
+  allocation; ASan stops the program there instead of throwing `std::bad_alloc`. That one check is skipped
+  under `__SANITIZE_ADDRESS__` (as `boost_pcall_test.cc` does). Not a bug.

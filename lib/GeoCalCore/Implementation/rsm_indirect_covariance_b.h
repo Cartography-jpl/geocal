@@ -62,7 +62,7 @@ class RsmBUnmodeledCovariance : public Printable<RsmBUnmodeledCovariance> {
 public:
   RsmBUnmodeledCovariance(const blitz::Array<double, 2> Cov,
                           const blitz::Array<double, 2> Row_time_correlation,
-                          const blitz::Array<double, 2> Cow_time_correlation);
+                          const blitz::Array<double, 2> Col_time_correlation);
   RsmBUnmodeledCovariance(const blitz::Array<double, 2> Cov, double Row_A,
                           double Row_alpha, double Row_beta, double Row_T,
                           double Col_A, double Col_alpha, double Col_beta,

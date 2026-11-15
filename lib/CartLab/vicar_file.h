@@ -279,9 +279,9 @@ public:
   MapInfo map_info() const;
   void map_info(const MapInfo& M);
   Rpc rpc() const;
-  void rpc(const Rpc& R);
+  void rpc(const Rpc& V);
   boost::shared_ptr<Rsm> rsm() const;
-  void rsm(const boost::shared_ptr<Rsm>& R,
+  void rsm(const boost::shared_ptr<Rsm>& V,
            rsm_file_type File_type = RSM_NITF_FILE);
   boost::shared_ptr<ImageGroundConnection> igc_glas_gfm() const;
   void igc_glas_gfm(const boost::shared_ptr<ImageGroundConnection>& Igc,

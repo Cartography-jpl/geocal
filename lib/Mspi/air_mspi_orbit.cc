@@ -47,27 +47,27 @@ AirMspiOrbit::AirMspiOrbit()
 /// relative to WGS-84 already. I'll check with Mike Bull.
 //-----------------------------------------------------------------------
 
-AirMspiNavData::AirMspiNavData(const blitz::Array<double, 1>& d,
+AirMspiNavData::AirMspiNavData(const blitz::Array<double, 1>& Raw_data,
                                const Datum& datum, bool Old_format)
 {
-  double u = datum.undulation(
-      Geodetic(Constant::rad_to_deg * d(1), Constant::rad_to_deg * d(2)));
-  position = Geodetic(Constant::rad_to_deg * d(1), Constant::rad_to_deg * d(2),
-                      d(0) + u);
-  velocity[0] = d(5);
-  velocity[1] = d(4);
-  velocity[2] = d(3);
-  ypr[0] = d(11);
-  ypr[1] = d(6);
-  ypr[2] = d(7);
-  ypr_rate[0] = d(10);
-  ypr_rate[1] = d(8);
-  ypr_rate[2] = d(9);
-  gimbal_pos = d(12);
-  gimbal_vel = d(13);
+  double u = datum.undulation(Geodetic(Constant::rad_to_deg * Raw_data(1),
+                                       Constant::rad_to_deg * Raw_data(2)));
+  position = Geodetic(Constant::rad_to_deg * Raw_data(1),
+                      Constant::rad_to_deg * Raw_data(2), Raw_data(0) + u);
+  velocity[0] = Raw_data(5);
+  velocity[1] = Raw_data(4);
+  velocity[2] = Raw_data(3);
+  ypr[0] = Raw_data(11);
+  ypr[1] = Raw_data(6);
+  ypr[2] = Raw_data(7);
+  ypr_rate[0] = Raw_data(10);
+  ypr_rate[1] = Raw_data(8);
+  ypr_rate[2] = Raw_data(9);
+  gimbal_pos = Raw_data(12);
+  gimbal_vel = Raw_data(13);
   if(Old_format) {
-    ypr_rate[0] = -d(10);
-    double drift_angle = d(11);
+    ypr_rate[0] = -Raw_data(10);
+    double drift_angle = Raw_data(11);
     double track_made_good_angle = atan2(velocity[0], velocity[1]);
     double true_heading = track_made_good_angle - drift_angle;
     ypr[0] = true_heading;

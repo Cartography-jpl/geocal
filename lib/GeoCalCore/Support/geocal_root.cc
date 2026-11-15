@@ -70,7 +70,7 @@ blitz::Array<double, 1> hybrid_root(const GeoCal::VFunctor& F,
   // No stop on step size: we stop on the residual (in the adapter).
   solver.parameters.xtol = 0;
   // GSL allowed 1000 iterations; this is a bound on function evaluations.
-  solver.parameters.maxfev = 1000 * (Initial.rows() + 1);
+  solver.parameters.maxfev = Eigen::Index(1000) * (Initial.rows() + 1);
   Eigen::VectorXd x = to_eigen(Initial);
   Status status =
       adapter.fd ? solver.solveInit(x) : solver.solveNumericalDiffInit(x);

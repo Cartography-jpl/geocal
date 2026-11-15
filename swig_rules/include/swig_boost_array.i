@@ -138,11 +138,10 @@ def NAME(self, value):
 
 #endif
 }
-%boost_array_template(Array_double_20, double, 20, 1241)
-%boost_array_template(Array_double_12, double, 12, 1242)
-%boost_array_template(Array_double_14, double, 14, 1243)
-%boost_array_template(Array_double_3, double, 3, 1244)
-%boost_array_template(Array_bool_20, bool, 20, 1245)
+// geocal uses std::array (modernization plan Phase 4), so the boost::array
+// classes (Array_double_3, ..., Array_bool_20) are no longer instantiated.
+// The class and the %boost_array_template macro stay until the nanobind
+// bindings replace SWIG.
 
 #ifdef SWIGPYTHON
 //--------------------------------------------------------------

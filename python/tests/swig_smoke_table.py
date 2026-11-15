@@ -146,9 +146,6 @@ for _t in (
 
 for _n in (1, 2, 3, 4):
     reg_simple(f"ArrayAd_double_{_n}", *([2] * _n), 2, pickle=False)
-for _n in (3, 12, 14, 20):
-    reg_simple(f"Array_double_{_n}", pickle=False)
-reg_simple("Array_bool_20", pickle=False)
 reg_simple("ArrayAutoDerivativeDouble_1", 3, pickle=False)
 reg_simple("ArrayAutoDerivativeDouble_3", pickle=False)
 

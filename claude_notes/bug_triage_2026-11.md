@@ -115,7 +115,7 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 57 | `VicarCartLabMultifileSetup` can't be read back (`load` reads the directory, which may not exist) | `known_round_trip_failure` | **Accepted** (maintainer, 2026-11-12): fundamental to the class, the directory must still exist | S | It throws today (Boost `filesystem_error`). With the fixes: check the directory first and throw a GeoCal `Exception` naming it; say so in the class comment |
 | 58 | `SrtmDem` deserialization reads `ELEV_ROOT` (the default constructor does) | none | Fix now | S | |
 | 59 | `AirMspiIgc` pickle fails in `__getstate__` on `title` (SWIG `_v_title` on the python object) | `air_mspi_igc_test.py`, `shelve_airmspi_igc_test.py` xfails | Phase 6 | — | |
-| 60 | `Array_double_N` pickle: `NameError _new_from_set` | none | Phase 6 | — | |
+| 60 | `Array_double_N` pickle: `NameError _new_from_set` | none | ~~Phase 6~~ **Gone** (Phase 4, 2026-11-15: the class is removed; a `std::array` is a numpy array in python) | — | |
 
 ## 7. Crashes from python
 
@@ -125,7 +125,7 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 62 | The `data` property segfaults on rasters that aren't memory rasters (`ScaleImage`, `SmoothImage`, ...); `RasterImageTileIterator.end` segfaults | none | Fix now (find the cause; if it's the SWIG typemap, Phase 6) | M | Still there |
 | 63 | `MemoryDem.elevation_data` heap corruption | none | Fix now (find the cause) | M | Not rechecked |
 | 64 | `IgcRollingShutter` with no image segfaults on print | none | Fix now | S | Not rechecked |
-| 65 | `BoostArrayAutoDerivativeDouble_3[i]` out of range segfaults; `Array_double_N[i]` reads out of bounds | none | Phase 6 | — | Still there. Wrapper code |
+| 65 | `BoostArrayAutoDerivativeDouble_3[i]` out of range segfaults; `Array_double_N[i]` reads out of bounds | `swig_auto_derivative_test.py` | ~~Phase 6~~ **Fixed** (Phase 4, 2026-11-15): `Array_double_N` is gone; the `AutoDerivative` array is SWIG's `std::array` class, `ArrayAutoDerivativeDouble_3`, which raises `IndexError` | — | |
 | 66 | `Quaternion_double.from_matrix(to_matrix())` aborts the process (uncaught C++ exception) | none | Phase 6 (the matrix comes back opaque, #73) | — | Still there |
 | 67 | `ImageGroundConnection.initialize` (protected) segfaults with bad arguments | none | Phase 6 | — | |
 | 68 | `Exception("hi").what()` returned `"hiah"` | none | **Fixed** (Phase 1 item 6); add a test | S | Returns `'hi'` now |
@@ -138,9 +138,9 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 70 | `TimeWithDerivative` has no rich comparison and no `+ float` | 2 xfails |
 | 71 | `QuickBirdOrbit`, `SpotOrbit` are abstract in the wrapper (can't be constructed) | 2 xfails. **Check first** whether a C++ pure virtual is left unimplemented; if so, fix now |
 | 72 | `Vector_X` of shared pointers can't be built or appended from python (so `Combined*Mask.mask_list_set` is unreachable) | xfail (Vector_Camera); still there |
-| 73 | About a dozen opaque return types: `Quaternion_*.to_matrix`, `QuickBirdEphemeris.ephemeris`, `QuickBirdAttitude.attitude`, FFTW output arrays, `MspiConfigFile.value_vector_bool`, `TiledFileBase_2` size/read/write, `ci_to_cf(T, matrix)`, `cf_to_ci_with_vel`, `convert_position_and_velocity` | none |
+| 73 | About a dozen opaque return types: `Quaternion_*.to_matrix`, `QuickBirdEphemeris.ephemeris`, `QuickBirdAttitude.attitude`, FFTW output arrays, `MspiConfigFile.value_vector_bool`, `TiledFileBase_2` size/read/write, `ci_to_cf(T, matrix)`, `cf_to_ci_with_vel`, `convert_position_and_velocity` | none. Phase 4 (2026-11-15) fixed `TiledFileBase_2` `size`, `tile_size` and the index arguments (numpy and sequences; `read_*`/`write_*` still take raw pointers) and the `double` `convert_position_and_velocity` (returns its outputs) |
 | 74 | `GdalBase` `linear_unit_scale`, `linear_unit_name`, `raster_band` raise `AttributeError` | xfail |
-| 75 | `RsmPolynomial.set_rpc_coeff` `SystemError`; coefficient array read-only from python | xfail |
+| 75 | `RsmPolynomial.set_rpc_coeff` `SystemError`; coefficient array read-only from python | `set_rpc_coeff`: **fixed** in Phase 4 (2026-11-15; takes a list or numpy array, test no longer an xfail). The read-only coefficient array is still open |
 | 76 | `number_file_read` missing on `Srtm90mData`, `UsgsDemData`, `VicarCartLabMultifileSetup`; `number_tile` on `MagnifyReplicate`, `SmoothImage` | none |
 | 77 | `BlitzArray_*_5..8` constructors take only up to 4 extents | none |
 

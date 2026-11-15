@@ -1211,6 +1211,9 @@ review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the sam
   lines are on `maintain_1.28`).
 * Look at for 1.28 (tests, not library bugs, same commit): the ISIS tests' hard coded `.cub` paths (marked
   `manual` on 2.0), and the AirMSPI tests' data paths (`airmspi_test_data` fixture).
+* Look at for 1.28: `RsmPolynomial.set_rpc_coeff` raises `SystemError` (triage #75). On 2.0 it was fixed by
+  the `std::array` typemaps (Phase 4 steps 2-4, `21bb3ae3`), not by a library change, so there is nothing to
+  cherry-pick; find out why 1.28's `boost::array<double, 20>` argument typemap fails before porting anything.
 
 **Done: MSPI-Shared fixes (`7259d360`), 2026-11-14, on rifle**, `maintain_1.28` `11acb154` (made in the rifle
 worktree `/ldata/smyth/geocal-1.28-wt`, pushed as `rifle_maintain_1.28`, fast-forwarded into `maintain_1.28` on

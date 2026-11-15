@@ -58,25 +58,11 @@ def test_array_ad_other_ranks(rank):
     assert a.number_variable == 4
 
 
-@pytest.mark.parametrize("n", [3, 12, 14, 20])
-def test_boost_array_double(n):
-    a = getattr(geocal, f"Array_double_{n}")()
-    for i in range(n):
-        a[i] = i * 1.5
-    assert [a[i] for i in range(n)] == [i * 1.5 for i in range(n)]
-    # The printed form is returned as an opaque string pointer by the wrapper
-    assert a.print_to_string() is not None
-
-
-def test_boost_array_bool():
-    a = geocal.Array_bool_20()
-    a[3] = True
-    assert a[3] is True and a[4] is False
-    assert a.print_to_string() is not None
-
-
-# Bug: Array_double_N[i] and a[i] = v have no bounds check, so an index past
-# the end reads and writes outside the array (undefined behavior). Not tested.
+# The boost::array classes (Array_double_N, Array_bool_20) are gone: geocal
+# uses std::array, which is a numpy array in python (Phase 4)
+def test_no_boost_array_classes():
+    for n in ("Array_double_3", "Array_double_20", "Array_bool_20"):
+        assert not hasattr(geocal, n)
 
 
 # ---------------------------------------------------------------------

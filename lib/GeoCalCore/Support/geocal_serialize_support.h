@@ -11,8 +11,7 @@
 #include <boost/serialization/string.hpp>
 #include <boost/serialization/vector.hpp>
 #include <boost/serialization/map.hpp>
-// boost::array (boost_array.hpp, since Boost 1.64) and std::array
-#include <boost/serialization/boost_array.hpp>
+// std::array
 #include <boost/serialization/array.hpp>
 #include <boost/archive/polymorphic_iarchive.hpp>
 #include <boost/archive/polymorphic_oarchive.hpp>

@@ -77,13 +77,13 @@ def test_rsm_polynomial_misc(rsm_rational_polynomial):
     )
 
 
-# Bug: set_rpc_coeff fails with a SystemError ("returned NULL without
-# setting an exception"), whatever the argument is
-@pytest.mark.xfail(strict=True, raises=SystemError, reason="set_rpc_coeff SystemError")
+# set_rpc_coeff raised SystemError whatever it was given (triage #75); it
+# takes a std::array<double, 20> since Phase 4: a list or numpy array
 def test_rsm_polynomial_set_rpc_coeff():
-    v = geocal.Array_double_20()
-    for i in range(20):
-        v[i] = float(i + 1)
     p3 = geocal.RsmPolynomial(3, 3, 3, False, 3)
-    p3.set_rpc_coeff(v)
+    p3.set_rpc_coeff([float(i + 1) for i in range(20)])
     assert p3(0.0, 0.0, 0.0) == pytest.approx(1.0)
+    p3.set_rpc_coeff(np.arange(2.0, 22.0))
+    assert p3(0.0, 0.0, 0.0) == pytest.approx(2.0)
+    with pytest.raises(ValueError):
+        p3.set_rpc_coeff([1.0, 2.0])

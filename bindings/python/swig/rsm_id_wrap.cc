@@ -4099,90 +4099,90 @@ namespace Swig {
 #define SWIGTYPE_p_blitz__ArrayT_unsigned_short_7_t swig_types[136]
 #define SWIGTYPE_p_blitz__ArrayT_unsigned_short_8_t swig_types[137]
 #define SWIGTYPE_p_blitz__Range swig_types[138]
-#define SWIGTYPE_p_boost__optionalT_int_t swig_types[139]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t swig_types[140]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t swig_types[141]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t swig_types[142]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_4_t_t swig_types[143]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayRasterImage_t swig_types[144]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeRefT_double_t_t swig_types[145]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeT_double_t_t swig_types[146]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVectorWithDerivative_t swig_types[147]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVector_t swig_types[148]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixed_t swig_types[149]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVectorWithDerivative_t swig_types[150]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVector_t swig_types[151]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertial_t swig_types[152]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CombinedGroundMask_t swig_types[153]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CombinedImageMask_t swig_types[154]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ConvergenceFailure_t swig_types[155]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CoordinateConverter_t swig_types[156]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVectorWithDerivative_t swig_types[157]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVector_t swig_types[158]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Dem_t swig_types[159]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Exception_t swig_types[160]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GenericObject_t swig_types[161]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geodetic360Converter_t swig_types[162]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticConverter_t swig_types[163]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticRadian2piConverter_t swig_types[164]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticRadianConverter_t swig_types[165]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundCoordinate_t swig_types[166]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundMask_t swig_types[167]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageCoordinateWithDerivative_t swig_types[168]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageCoordinate_t swig_types[169]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnectionCopy_t swig_types[170]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnectionFailed_t swig_types[171]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnection_t swig_types[172]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageMask_t swig_types[173]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVectorWithDerivative_t swig_types[174]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVector_t swig_types[175]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_GeoCal__AutoDerivativeT_double_t_t_t swig_types[176]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_double_t_t swig_types[177]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MapInfo_t swig_types[178]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MetadataMissing_t swig_types[179]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__NoCoverage_t swig_types[180]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OffsetImageGroundConnection_t swig_types[181]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OffsetImageMask_t swig_types[182]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageMultiBandVariable_t swig_types[183]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageMultiBand_t swig_types[184]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageTileIterator_t swig_types[185]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImage_t swig_types[186]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmAdjustableParameter_t swig_types[187]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmBase_t swig_types[188]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmDirectCovariance_t swig_types[189]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmIdTiming_t swig_types[190]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmId_t swig_types[191]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmIndirectCovariance_t swig_types[192]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rsm_t swig_types[193]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVectorWithDerivative_t swig_types[194]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVector_t swig_types[195]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__TimeWithDerivative_t swig_types[196]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Time_t swig_types[197]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarException_t swig_types[198]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarImageCoordinate_t swig_types[199]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterNested_t swig_types[200]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterShare_t swig_types[201]
-#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameter_t swig_types[202]
-#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_ImageGroundConnection_t swig_types[203]
-#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_WithParameter_t swig_types[204]
-#define SWIGTYPE_p_char swig_types[205]
-#define SWIGTYPE_p_char_type swig_types[206]
-#define SWIGTYPE_p_difference_type swig_types[207]
-#define SWIGTYPE_p_fmtflags swig_types[208]
-#define SWIGTYPE_p_int_type swig_types[209]
-#define SWIGTYPE_p_iostate swig_types[210]
-#define SWIGTYPE_p_off_type swig_types[211]
-#define SWIGTYPE_p_openmode swig_types[212]
-#define SWIGTYPE_p_pos_type swig_types[213]
-#define SWIGTYPE_p_seekdir swig_types[214]
-#define SWIGTYPE_p_size_t swig_types[215]
-#define SWIGTYPE_p_size_type swig_types[216]
-#define SWIGTYPE_p_state_type swig_types[217]
-#define SWIGTYPE_p_std__basic_iosT_char_t swig_types[218]
-#define SWIGTYPE_p_std__basic_iostreamT_char_t swig_types[219]
-#define SWIGTYPE_p_std__basic_istreamT_char_t swig_types[220]
-#define SWIGTYPE_p_std__basic_ostreamT_char_t swig_types[221]
-#define SWIGTYPE_p_std__invalid_argument swig_types[222]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t swig_types[139]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t swig_types[140]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t swig_types[141]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_4_t_t swig_types[142]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ArrayRasterImage_t swig_types[143]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeRefT_double_t_t swig_types[144]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__AutoDerivativeT_double_t_t swig_types[145]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVectorWithDerivative_t swig_types[146]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixedLookVector_t swig_types[147]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianFixed_t swig_types[148]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVectorWithDerivative_t swig_types[149]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertialLookVector_t swig_types[150]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CartesianInertial_t swig_types[151]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CombinedGroundMask_t swig_types[152]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CombinedImageMask_t swig_types[153]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ConvergenceFailure_t swig_types[154]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__CoordinateConverter_t swig_types[155]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVectorWithDerivative_t swig_types[156]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__DcsLookVector_t swig_types[157]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Dem_t swig_types[158]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Exception_t swig_types[159]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GenericObject_t swig_types[160]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Geodetic360Converter_t swig_types[161]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticConverter_t swig_types[162]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticRadian2piConverter_t swig_types[163]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GeodeticRadianConverter_t swig_types[164]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundCoordinate_t swig_types[165]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__GroundMask_t swig_types[166]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageCoordinateWithDerivative_t swig_types[167]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageCoordinate_t swig_types[168]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnectionCopy_t swig_types[169]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnectionFailed_t swig_types[170]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageGroundConnection_t swig_types[171]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ImageMask_t swig_types[172]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVectorWithDerivative_t swig_types[173]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LnLookVector_t swig_types[174]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_GeoCal__AutoDerivativeT_double_t_t_t swig_types[175]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__LookVectorT_double_t_t swig_types[176]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MapInfo_t swig_types[177]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__MetadataMissing_t swig_types[178]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__NoCoverage_t swig_types[179]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OffsetImageGroundConnection_t swig_types[180]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__OffsetImageMask_t swig_types[181]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageMultiBandVariable_t swig_types[182]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageMultiBand_t swig_types[183]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImageTileIterator_t swig_types[184]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RasterImage_t swig_types[185]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmAdjustableParameter_t swig_types[186]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmBase_t swig_types[187]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmDirectCovariance_t swig_types[188]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmIdTiming_t swig_types[189]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmId_t swig_types[190]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__RsmIndirectCovariance_t swig_types[191]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Rsm_t swig_types[192]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVectorWithDerivative_t swig_types[193]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__ScLookVector_t swig_types[194]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__TimeWithDerivative_t swig_types[195]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__Time_t swig_types[196]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarException_t swig_types[197]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__VicarImageCoordinate_t swig_types[198]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterNested_t swig_types[199]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameterShare_t swig_types[200]
+#define SWIGTYPE_p_boost__shared_ptrT_GeoCal__WithParameter_t swig_types[201]
+#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_ImageGroundConnection_t swig_types[202]
+#define SWIGTYPE_p_boost__shared_ptrT_SwigDirector_WithParameter_t swig_types[203]
+#define SWIGTYPE_p_char swig_types[204]
+#define SWIGTYPE_p_char_type swig_types[205]
+#define SWIGTYPE_p_difference_type swig_types[206]
+#define SWIGTYPE_p_fmtflags swig_types[207]
+#define SWIGTYPE_p_int_type swig_types[208]
+#define SWIGTYPE_p_iostate swig_types[209]
+#define SWIGTYPE_p_off_type swig_types[210]
+#define SWIGTYPE_p_openmode swig_types[211]
+#define SWIGTYPE_p_pos_type swig_types[212]
+#define SWIGTYPE_p_seekdir swig_types[213]
+#define SWIGTYPE_p_size_t swig_types[214]
+#define SWIGTYPE_p_size_type swig_types[215]
+#define SWIGTYPE_p_state_type swig_types[216]
+#define SWIGTYPE_p_std__basic_iosT_char_t swig_types[217]
+#define SWIGTYPE_p_std__basic_iostreamT_char_t swig_types[218]
+#define SWIGTYPE_p_std__basic_istreamT_char_t swig_types[219]
+#define SWIGTYPE_p_std__basic_ostreamT_char_t swig_types[220]
+#define SWIGTYPE_p_std__invalid_argument swig_types[221]
+#define SWIGTYPE_p_std__optionalT_int_t swig_types[222]
 #define SWIGTYPE_p_swig__SwigPyIterator swig_types[223]
 #define SWIGTYPE_p_traits_type swig_types[224]
 #define SWIGTYPE_p_value_type swig_types[225]
@@ -9747,7 +9747,7 @@ SWIGINTERN PyObject *_wrap_RsmId__v_full_number_line__SWIG_0(PyObject *self, Py_
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::RsmId const > tempshared1 ;
   boost::shared_ptr< GeoCal::RsmId const > *smartarg1 = 0 ;
-  boost::optional< int > result;
+  std::optional< int > result;
   
   (void)self;
   if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
@@ -9803,12 +9803,12 @@ fail:
 SWIGINTERN PyObject *_wrap_RsmId__v_full_number_line__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   GeoCal::RsmId *arg1 = 0 ;
-  boost::optional< int > *arg2 = 0 ;
+  std::optional< int > *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::RsmId > tempshared1 ;
   boost::shared_ptr< GeoCal::RsmId > *smartarg1 = 0 ;
-  boost::optional< int > v2 ;
+  std::optional< int > v2 ;
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
@@ -9829,18 +9829,18 @@ SWIGINTERN PyObject *_wrap_RsmId__v_full_number_line__SWIG_1(PyObject *self, Py_
   }
   
   if(swig_obj[1] == Py_None)
-  v2 = boost::optional<int>();
+  v2 = std::optional<int>();
   else {
     long t = PyLong_AsLong(swig_obj[1]);
     if(t == -1 && PyErr_Occurred())
     SWIG_exception_fail(SWIG_TypeError, "in method 'RsmId__v_full_number_line', expecting int or None");
-    v2 = boost::optional<int>((int) t);
+    v2 = std::optional<int>((int) t);
   }
   arg2 = &v2;
   
   {
     try {
-      (arg1)->full_number_line((boost::optional< int > const &)*arg2);
+      (arg1)->full_number_line((std::optional< int > const &)*arg2);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -9887,7 +9887,7 @@ fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'RsmId__v_full_number_line'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    GeoCal::RsmId::full_number_line() const\n"
-    "    GeoCal::RsmId::full_number_line(boost::optional< int > const &)\n");
+    "    GeoCal::RsmId::full_number_line(std::optional< int > const &)\n");
   return 0;
 }
 
@@ -9899,7 +9899,7 @@ SWIGINTERN PyObject *_wrap_RsmId__v_full_number_sample__SWIG_0(PyObject *self, P
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::RsmId const > tempshared1 ;
   boost::shared_ptr< GeoCal::RsmId const > *smartarg1 = 0 ;
-  boost::optional< int > result;
+  std::optional< int > result;
   
   (void)self;
   if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
@@ -9955,12 +9955,12 @@ fail:
 SWIGINTERN PyObject *_wrap_RsmId__v_full_number_sample__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   GeoCal::RsmId *arg1 = 0 ;
-  boost::optional< int > *arg2 = 0 ;
+  std::optional< int > *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   boost::shared_ptr< GeoCal::RsmId > tempshared1 ;
   boost::shared_ptr< GeoCal::RsmId > *smartarg1 = 0 ;
-  boost::optional< int > v2 ;
+  std::optional< int > v2 ;
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
@@ -9981,18 +9981,18 @@ SWIGINTERN PyObject *_wrap_RsmId__v_full_number_sample__SWIG_1(PyObject *self, P
   }
   
   if(swig_obj[1] == Py_None)
-  v2 = boost::optional<int>();
+  v2 = std::optional<int>();
   else {
     long t = PyLong_AsLong(swig_obj[1]);
     if(t == -1 && PyErr_Occurred())
     SWIG_exception_fail(SWIG_TypeError, "in method 'RsmId__v_full_number_sample', expecting int or None");
-    v2 = boost::optional<int>((int) t);
+    v2 = std::optional<int>((int) t);
   }
   arg2 = &v2;
   
   {
     try {
-      (arg1)->full_number_sample((boost::optional< int > const &)*arg2);
+      (arg1)->full_number_sample((std::optional< int > const &)*arg2);
     } catch(Swig::DirectorException& e) {
       SWIG_fail;
     } catch(const PythonException& e) {
@@ -10039,7 +10039,7 @@ fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'RsmId__v_full_number_sample'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    GeoCal::RsmId::full_number_sample() const\n"
-    "    GeoCal::RsmId::full_number_sample(boost::optional< int > const &)\n");
+    "    GeoCal::RsmId::full_number_sample(std::optional< int > const &)\n");
   return 0;
 }
 
@@ -11060,14 +11060,14 @@ static PyMethodDef SwigMethods[] = {
 		"GeoCal::RsmId::ground_reference_point\n"
 		""},
 	 { "RsmId__v_full_number_line", _wrap_RsmId__v_full_number_line, METH_VARARGS, "\n"
-		"RsmId__v_full_number_line(RsmId self) -> boost::optional< int >\n"
-		"RsmId__v_full_number_line(RsmId self, boost::optional< int > const & V)\n"
+		"RsmId__v_full_number_line(RsmId self) -> std::optional< int >\n"
+		"RsmId__v_full_number_line(RsmId self, std::optional< int > const & V)\n"
 		"\n"
 		"GeoCal::RsmId::full_number_line\n"
 		""},
 	 { "RsmId__v_full_number_sample", _wrap_RsmId__v_full_number_sample, METH_VARARGS, "\n"
-		"RsmId__v_full_number_sample(RsmId self) -> boost::optional< int >\n"
-		"RsmId__v_full_number_sample(RsmId self, boost::optional< int > const & V)\n"
+		"RsmId__v_full_number_sample(RsmId self) -> std::optional< int >\n"
+		"RsmId__v_full_number_sample(RsmId self, std::optional< int > const & V)\n"
 		"\n"
 		"GeoCal::RsmId::full_number_sample\n"
 		""},
@@ -11281,14 +11281,14 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"GeoCal::RsmId::ground_reference_point\n"
 		""},
 	 { "RsmId__v_full_number_line", _wrap_RsmId__v_full_number_line, METH_VARARGS, "\n"
-		"_v_full_number_line(RsmId self) -> boost::optional< int >\n"
-		"_v_full_number_line(RsmId self, boost::optional< int > const & V)\n"
+		"_v_full_number_line(RsmId self) -> std::optional< int >\n"
+		"_v_full_number_line(RsmId self, std::optional< int > const & V)\n"
 		"\n"
 		"GeoCal::RsmId::full_number_line\n"
 		""},
 	 { "RsmId__v_full_number_sample", _wrap_RsmId__v_full_number_sample, METH_VARARGS, "\n"
-		"_v_full_number_sample(RsmId self) -> boost::optional< int >\n"
-		"_v_full_number_sample(RsmId self, boost::optional< int > const & V)\n"
+		"_v_full_number_sample(RsmId self) -> std::optional< int >\n"
+		"_v_full_number_sample(RsmId self, std::optional< int > const & V)\n"
 		"\n"
 		"GeoCal::RsmId::full_number_sample\n"
 		""},
@@ -12161,7 +12161,6 @@ static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_6_t = {"_p_blitz__A
 static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_7_t = {"_p_blitz__ArrayT_unsigned_short_7_t", "blitz::Array< unsigned short,7 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_blitz__ArrayT_unsigned_short_8_t = {"_p_blitz__ArrayT_unsigned_short_8_t", "blitz::Array< unsigned short,8 > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_blitz__Range = {"_p_blitz__Range", "blitz::Range *", 0, 0, (void*)0, 0};
-static swig_type_info _swigt__p_boost__optionalT_int_t = {"_p_boost__optionalT_int_t", "boost::optional< int > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t = {"_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t", "boost::shared_ptr< GeoCal::ArrayAd< double,1 > > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t = {"_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t", "boost::shared_ptr< GeoCal::ArrayAd< double,2 > > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t = {"_p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t", "boost::shared_ptr< GeoCal::ArrayAd< double,3 > > *", 0, 0, (void*)0, 0};
@@ -12245,6 +12244,7 @@ static swig_type_info _swigt__p_std__basic_iostreamT_char_t = {"_p_std__basic_io
 static swig_type_info _swigt__p_std__basic_istreamT_char_t = {"_p_std__basic_istreamT_char_t", "std::istream *|std::basic_istream< char,std::char_traits< char > > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_std__basic_ostreamT_char_t = {"_p_std__basic_ostreamT_char_t", "std::ostream *|std::basic_ostream< char,std::char_traits< char > > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_std__invalid_argument = {"_p_std__invalid_argument", "std::invalid_argument *", 0, 0, (void*)0, 0};
+static swig_type_info _swigt__p_std__optionalT_int_t = {"_p_std__optionalT_int_t", "std::optional< int > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_swig__SwigPyIterator = {"_p_swig__SwigPyIterator", "swig::SwigPyIterator *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_traits_type = {"_p_traits_type", "traits_type *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_value_type = {"_p_value_type", "value_type *", 0, 0, (void*)0, 0};
@@ -12389,7 +12389,6 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_blitz__ArrayT_unsigned_short_7_t,
   &_swigt__p_blitz__ArrayT_unsigned_short_8_t,
   &_swigt__p_blitz__Range,
-  &_swigt__p_boost__optionalT_int_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t,
   &_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t,
@@ -12473,6 +12472,7 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_std__basic_istreamT_char_t,
   &_swigt__p_std__basic_ostreamT_char_t,
   &_swigt__p_std__invalid_argument,
+  &_swigt__p_std__optionalT_int_t,
   &_swigt__p_swig__SwigPyIterator,
   &_swigt__p_traits_type,
   &_swigt__p_value_type,
@@ -12617,7 +12617,6 @@ static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_6_t[] = {  {&_swigt
 static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_7_t[] = {  {&_swigt__p_blitz__ArrayT_unsigned_short_7_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_blitz__ArrayT_unsigned_short_8_t[] = {  {&_swigt__p_blitz__ArrayT_unsigned_short_8_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_blitz__Range[] = {  {&_swigt__p_blitz__Range, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_boost__optionalT_int_t[] = {  {&_swigt__p_boost__optionalT_int_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t[] = {  {&_swigt__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t, 0, 0, 0},{0, 0, 0, 0}};
@@ -12701,6 +12700,7 @@ static swig_cast_info _swigc__p_std__basic_iostreamT_char_t[] = {  {&_swigt__p_s
 static swig_cast_info _swigc__p_std__basic_istreamT_char_t[] = {  {&_swigt__p_std__basic_istreamT_char_t, 0, 0, 0},  {&_swigt__p_std__basic_iostreamT_char_t, _p_std__basic_iostreamT_char_tTo_p_std__basic_istreamT_char_t, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_std__basic_ostreamT_char_t[] = {  {&_swigt__p_std__basic_ostreamT_char_t, 0, 0, 0},  {&_swigt__p_std__basic_iostreamT_char_t, _p_std__basic_iostreamT_char_tTo_p_std__basic_ostreamT_char_t, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_std__invalid_argument[] = {  {&_swigt__p_std__invalid_argument, 0, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_std__optionalT_int_t[] = {  {&_swigt__p_std__optionalT_int_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_swig__SwigPyIterator[] = {  {&_swigt__p_swig__SwigPyIterator, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_traits_type[] = {  {&_swigt__p_traits_type, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_value_type[] = {  {&_swigt__p_value_type, 0, 0, 0},{0, 0, 0, 0}};
@@ -12845,7 +12845,6 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_blitz__ArrayT_unsigned_short_7_t,
   _swigc__p_blitz__ArrayT_unsigned_short_8_t,
   _swigc__p_blitz__Range,
-  _swigc__p_boost__optionalT_int_t,
   _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_1_t_t,
   _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_2_t_t,
   _swigc__p_boost__shared_ptrT_GeoCal__ArrayAdT_double_3_t_t,
@@ -12929,6 +12928,7 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_std__basic_istreamT_char_t,
   _swigc__p_std__basic_ostreamT_char_t,
   _swigc__p_std__invalid_argument,
+  _swigc__p_std__optionalT_int_t,
   _swigc__p_swig__SwigPyIterator,
   _swigc__p_traits_type,
   _swigc__p_value_type,

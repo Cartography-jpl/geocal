@@ -6,6 +6,8 @@
 #include "rsm_fixture.h"
 #include "rsm_image_ground_connection.h"
 #include "rsm_indirect_covariance_b.h"
+#include "ecr.h"
+#include "local_rectangular_coordinate.h"
 #include "rsm_multi_section.h"
 #include "rsm_polynomial.h"
 #include "rsm_rp_plus_grid.h"
@@ -56,6 +58,32 @@ void check_rsm_base(const RsmBase& a, const RsmBase& b)
                             .line +
                         1,
                     1e-8);
+}
+
+// A LocalRcParameter with fixed numbers (not computed from an
+// ImageGroundConnection), so its archive is the same on every machine.
+boost::shared_ptr<LocalRcParameter> local_rc_parameter()
+{
+  auto p = boost::make_shared<LocalRcParameter>();
+  // A rotation about z by 30 degrees
+  double c = 0.86602540378443865, s = 0.5;
+  double r[3][3] = {{c, -s, 0}, {s, c, 0}, {0, 0, 1}};
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 3; ++j)
+      p->cf_to_rc[i][j] = r[i][j];
+  p->cf_offset[0] = -2.5e6;
+  p->cf_offset[1] = 4.75e6;
+  p->cf_offset[2] = 3.25e6;
+  p->cf_prototype = boost::make_shared<Ecr>(6.4e6, 1.0e5, -2.0e5);
+  return p;
+}
+
+void check_local_rc_parameter(const LocalRcParameter& a,
+                              const LocalRcParameter& b)
+{
+  BOOST_CHECK_MATRIX_CLOSE(a.cf_to_rc_arr(), b.cf_to_rc_arr());
+  BOOST_CHECK_MATRIX_CLOSE(a.cf_offset_arr(), b.cf_offset_arr());
+  BOOST_CHECK_EQUAL(a.cf_prototype->naif_code(), b.cf_prototype->naif_code());
 }
 }
 
@@ -245,5 +273,74 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         ImageCoordinate icb = b.image_coordinate(fx.gp);
         BOOST_CHECK_CLOSE(ica.line, icb.line, 1e-8);
         BOOST_CHECK_CLOSE(ica.sample, icb.sample, 1e-8);
+      });
+
+  // The optional members: RsmId with them empty (the entry above has them
+  // set), RsmRationalPolynomial with them set (the entry above has them
+  // empty).
+  add_object<RsmId>(
+      t, "RsmId_optional_empty",
+      []() {
+        auto r = boost::make_shared<RsmId>(*fixture().rsm->rsm_id());
+        r->full_number_line({});
+        r->full_number_sample({});
+        return r;
+      },
+      [](const RsmId& a, const RsmId& b) {
+        BOOST_CHECK(!a.full_number_line());
+        BOOST_CHECK(!b.full_number_line());
+        BOOST_CHECK(!b.full_number_sample());
+        BOOST_CHECK_EQUAL(a.min_line(), b.min_line());
+      });
+  add_object<RsmRationalPolynomial>(
+      t, "RsmRationalPolynomial_fit_error",
+      []() {
+        auto r =
+            boost::make_shared<RsmRationalPolynomial>(*fixture().rp_from_rpc);
+        r->line_fit_error(1.5);
+        r->sample_fit_error(2.5);
+        return r;
+      },
+      [](const RsmRationalPolynomial& a, const RsmRationalPolynomial& b) {
+        check_rsm_base(a, b);
+        BOOST_REQUIRE(b.line_fit_error());
+        BOOST_REQUIRE(b.sample_fit_error());
+        BOOST_CHECK_EQUAL(*a.line_fit_error(), *b.line_fit_error());
+        BOOST_CHECK_EQUAL(*a.sample_fit_error(), *b.sample_fit_error());
+      });
+  // The local rectangular coordinate classes (LocalRcParameter has a
+  // serialized std::array, cf_offset)
+  add_object<LocalRcParameter>(t, "LocalRcParameter", local_rc_parameter,
+                               check_local_rc_parameter);
+  add_object<LocalRcConverter>(
+      t, "LocalRcConverter",
+      []() {
+        return boost::make_shared<LocalRcConverter>(local_rc_parameter());
+      },
+      [](const LocalRcConverter& a, const LocalRcConverter& b) {
+        check_local_rc_parameter(*a.parameter(), *b.parameter());
+      });
+  add_object<LocalRectangularCoordinate>(
+      t, "LocalRectangularCoordinate",
+      []() {
+        return boost::make_shared<LocalRectangularCoordinate>(
+            local_rc_parameter(), 10.5, -20.25, 30.125);
+      },
+      [](const LocalRectangularCoordinate& a,
+         const LocalRectangularCoordinate& b) {
+        for(std::size_t i = 0; i < 3; ++i)
+          BOOST_CHECK_EQUAL(a.position[i], b.position[i]);
+        check_local_rc_parameter(*a.parameter, *b.parameter);
+      });
+  add_object<LocalZDem>(
+      t, "LocalZDem",
+      []() {
+        return boost::make_shared<LocalZDem>(
+            boost::make_shared<LocalRcConverter>(local_rc_parameter()), 100);
+      },
+      [](const LocalZDem& a, const LocalZDem& b) {
+        BOOST_CHECK_EQUAL(a.z(), b.z());
+        check_local_rc_parameter(*a.coordinate_converter()->parameter(),
+                                 *b.coordinate_converter()->parameter());
       });
 }

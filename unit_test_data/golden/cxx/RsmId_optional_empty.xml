@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<!DOCTYPE boost_serialization>
+<boost_serialization signature="serialization::archive" version="20">
+<geocal_object class_id="0" tracking_level="0" version="1">
+	<px class_id="2" class_name="GeoCal::RsmId" tracking_level="1" version="0" object_id="_0">
+		<cconv class_id="3" tracking_level="0" version="1">
+			<px class_id="4" class_name="GeoCal::GeodeticConverter" tracking_level="1" version="0" object_id="_1"></px>
+		</cconv>
+		<image_identifier></image_identifier>
+		<rsm_support_data_edition>fake-1</rsm_support_data_edition>
+		<image_sequence_identifier></image_sequence_identifier>
+		<sensor_identifier></sensor_identifier>
+		<sensor_type></sensor_type>
+		<image_acquistion_time class_id="5" tracking_level="0" version="1">
+			<px class_id="-1"></px>
+		</image_acquistion_time>
+		<timing class_id="7" tracking_level="0" version="1">
+			<px class_id="-1"></px>
+		</timing>
+		<ground_domain_vertex class_id="9" tracking_level="0" version="0">
+			<count>8</count>
+			<item_version>1</item_version>
+			<item class_id="10" tracking_level="0" version="1">
+				<px class_id="11" class_name="GeoCal::Geodetic" tracking_level="1" version="0" object_id="_2">
+					<latitude>3.58397000000000006e+01</latitude>
+					<longitude>4.48295000000000030e+01</longitude>
+					<height_ellipsoid>3.83000000000000000e+02</height_ellipsoid>
+				</px>
+			</item>
+			<item>
+				<px class_id_reference="11" object_id="_3">
+					<latitude>3.58397000000000006e+01</latitude>
+					<longitude>4.50773000000000010e+01</longitude>
+					<height_ellipsoid>3.83000000000000000e+02</height_ellipsoid>
+				</px>
+			</item>
+			<item>
+				<px class_id_reference="11" object_id="_4">
+					<latitude>3.58814999999999955e+01</latitude>
+					<longitude>4.48295000000000030e+01</longitude>
+					<height_ellipsoid>3.83000000000000000e+02</height_ellipsoid>
+				</px>
+			</item>
+			<item>
+				<px class_id_reference="11" object_id="_5">
+					<latitude>3.58814999999999955e+01</latitude>
+					<longitude>4.50773000000000010e+01</longitude>
+					<height_ellipsoid>3.83000000000000000e+02</height_ellipsoid>
+				</px>
+			</item>
+			<item>
+				<px class_id_reference="11" object_id="_6">
+					<latitude>3.58397000000000006e+01</latitude>
+					<longitude>4.48295000000000030e+01</longitude>
+					<height_ellipsoid>1.65100000000000000e+03</height_ellipsoid>
+				</px>
+			</item>
+			<item>
+				<px class_id_reference="11" object_id="_7">
+					<latitude>3.58397000000000006e+01</latitude>
+					<longitude>4.50773000000000010e+01</longitude>
+					<height_ellipsoid>1.65100000000000000e+03</height_ellipsoid>
+				</px>
+			</item>
+			<item>
+				<px class_id_reference="11" object_id="_8">
+					<latitude>3.58814999999999955e+01</latitude>
+					<longitude>4.48295000000000030e+01</longitude>
+					<height_ellipsoid>1.65100000000000000e+03</height_ellipsoid>
+				</px>
+			</item>
+			<item>
+				<px class_id_reference="11" object_id="_9">
+					<latitude>3.58814999999999955e+01</latitude>
+					<longitude>4.50773000000000010e+01</longitude>
+					<height_ellipsoid>1.65100000000000000e+03</height_ellipsoid>
+				</px>
+			</item>
+		</ground_domain_vertex>
+		<ground_reference_point>
+			<px class_id="-1"></px>
+		</ground_reference_point>
+		<full_number_line class_id="12" tracking_level="0" version="1">
+			<initialized>0</initialized>
+		</full_number_line>
+		<full_number_sample>
+			<initialized>0</initialized>
+		</full_number_sample>
+		<min_line>-40</min_line>
+		<min_sample>-475</min_sample>
+		<max_line>5802</max_line>
+		<max_sample>28001</max_sample>
+	</px>
+</geocal_object>
+</boost_serialization>
+

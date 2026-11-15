@@ -2016,3 +2016,22 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * Side by side: the corrected ground distance for 27 cases (3 wavelength/temperature/pressure settings, 3 orbit
   times, 3 samples), through the installed GSL build and then the new one: **identical in every bit**.
   `refraction_msp` and the golden check pass, 0 warnings.
+
+### 2026-11-14: Phase 3 step 2, LU
+
+* New `geocal_linear_algebra.{h,cc}` (installed header, no Eigen in it): `invert`, an LU decomposition with
+  partial pivoting (Eigen `PartialPivLU`), throwing for a matrix that isn't square or is singular. New internal
+  header `geocal_eigen.h` (not installed): copies between Blitz (any strides and base) and Eigen, and
+  `lu_singular` (a zero pivot, the check GSL's LU made, which geocal reported as an error). `LsmMatcher::solve`
+  and `Rsm::mapping_matrix` (the old `gsl_invert`) use them. New suite `geocal_linear_algebra`, with the error
+  cases and a strided view with a nonzero base.
+* Side by side: a scratch program, GSL's `LU_decomp`/`LU_invert` against Eigen on 300 random and normal
+  equation matrices (n = 2 to 31, condition numbers to 1e4): the inverses differ by at most 0.5 of
+  condition number times machine epsilon; on an exactly singular matrix GSL returns an error and Eigen a zero
+  pivot. `LsmMatcher.match` on synthetic shifted images, 108 matches through the installed GSL build and the
+  new one: image coordinates differ by at most 4e-14 pixel, sigmas and success flags identical.
+* `make check` 216/216 (the new suite), golden check unchanged, 0 warnings. Step 1's `refraction_msp.cc`
+  wasn't clang-formatted (a blank line left by the removed adapter); fixed here.
+* Seen twice: `make -j` right after an `.am` change stops with "Makefile.in Error 9" once automake has
+  rewritten `Makefile.in`; rerunning make goes on. Not reproduced on purpose (a `-j8` run after `touch`ing an
+  `.am` worked). Automake 1.20 is new with the env update; left as a note.

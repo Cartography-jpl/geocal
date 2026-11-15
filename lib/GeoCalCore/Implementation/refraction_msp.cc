@@ -59,7 +59,6 @@ inline double sqr(double x)
   return x * x;
 }
 
-
 //-----------------------------------------------------------------------
 /// Constructor. You can supply the wavelength, temperature, and
 /// pressure of the ground point if you have that information. Otherwise

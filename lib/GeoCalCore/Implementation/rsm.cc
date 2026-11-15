@@ -3,7 +3,7 @@
 #include "local_rectangular_coordinate.h"
 #include "ostream_pad.h"
 #include "geocal_gsl_root.h"
-#include "geocal_gsl_fit.h"
+#include "geocal_linear_algebra.h"
 #include "geocal_serialize_support.h"
 #include "simple_dem.h"
 #include "planet_coordinate.h"
@@ -995,7 +995,7 @@ blitz::Array<double, 2> Rsm::mapping_matrix(const ImageGroundConnection& Igc,
   }
   blitz::Array<double, 2> t(rsm_jac.cols(), rsm_jac.cols());
   t = blitz::sum(rsm_jac(i3, i1) * rsm_jac(i3, i2), i3);
-  blitz::Array<double, 2> tinv = gsl_invert(t);
+  blitz::Array<double, 2> tinv = invert(t);
   blitz::Array<double, 2> res(rsm_jac.cols(), igc_jac.cols());
   res = sum(sum(tinv(i1, i3) * rsm_jac(i4, i3) * igc_jac(i4, i2), i4), i3);
   return res;

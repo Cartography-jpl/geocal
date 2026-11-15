@@ -2,8 +2,7 @@
 #include "geocal_serialize_support.h"
 #include <blitz/array.h>
 #include <iostream>
-#include "gsl/gsl_linalg.h"
-#include "geocal_gsl_matrix.h"
+#include "geocal_eigen.h"
 using namespace GeoCal;
 using namespace blitz;
 
@@ -44,26 +43,22 @@ GEOCAL_SPLIT_IMPLEMENT(LsmMatcher);
 #endif
 
 //-----------------------------------------------------------------------
-/// Wrapper around DGESV, which solves the linear system y = A * x. On
-/// exit, y has been filled in with the solution x, and A has been
-/// destroyed.
+/// Solve the linear system A * x = b for each row b of y (an LU
+/// decomposition with partial pivoting). On exit, each row of y has been
+/// replaced with its solution x. Throws an Exception if A is singular.
 //-----------------------------------------------------------------------
 
 void LsmMatcher::solve(Array<double, 2>& A, Array<double, 2>& y) const
 {
-  GslMatrix am(A);
-  gsl_permutation* p =
-      gsl_permutation_alloc(static_cast<std::size_t>(A.extent(0)));
-  int s;
-  int status = gsl_linalg_LU_decomp(am.gsl(), p, &s);
-  gsl_check(status);
+  Eigen::PartialPivLU<Eigen::MatrixXd> lu(to_eigen(A));
+  if(lu_singular(lu))
+    throw Exception("Singular matrix in LsmMatcher::solve");
   for(int i = 0; i < y.extent(0); ++i) {
     Array<double, 1> yr(y(i, Range::all()));
-    GslVector yrv(yr);
-    status = gsl_linalg_LU_svx(am.gsl(), p, yrv.gsl());
-    gsl_check(status);
+    Eigen::VectorXd x = lu.solve(to_eigen(yr));
+    for(int j = 0; j < yr.rows(); ++j)
+      yr(j) = x(j);
   }
-  gsl_permutation_free(p);
 }
 
 //-----------------------------------------------------------------------

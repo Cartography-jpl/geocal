@@ -154,7 +154,7 @@ MapInfo GdalBase::map_info() const
   status = data_set_->GetGeoTransform(param.data());
   if(status == CE_Failure)
     throw Exception("Call to GetGeoTransform failed");
-  boost::array<index, 2> size = {
+  std::array<index, 2> size = {
       {const_cast<GDALRasterBand&>(raster_band()).GetYSize(),
        const_cast<GDALRasterBand&>(raster_band()).GetXSize()}};
   // Now, read if the data is point or area. Note that other than the
@@ -682,13 +682,13 @@ Rpc GeoCal::gdal_rpc(const GDALDataset& D)
     res.sample_offset = gdal_metadata<double>(D, "RPC_SAMP_OFF");
     res.sample_scale = gdal_metadata<double>(D, "RPC_SAMP_SCALE");
     res.line_numerator =
-        gdal_metadata<boost::array<double, 20>>(D, "RPC_LINE_NUM_COEFF");
+        gdal_metadata<std::array<double, 20>>(D, "RPC_LINE_NUM_COEFF");
     res.line_denominator =
-        gdal_metadata<boost::array<double, 20>>(D, "RPC_LINE_DEN_COEFF");
+        gdal_metadata<std::array<double, 20>>(D, "RPC_LINE_DEN_COEFF");
     res.sample_numerator =
-        gdal_metadata<boost::array<double, 20>>(D, "RPC_SAMP_NUM_COEFF");
+        gdal_metadata<std::array<double, 20>>(D, "RPC_SAMP_NUM_COEFF");
     res.sample_denominator =
-        gdal_metadata<boost::array<double, 20>>(D, "RPC_SAMP_DEN_COEFF");
+        gdal_metadata<std::array<double, 20>>(D, "RPC_SAMP_DEN_COEFF");
   } else if(const_cast<GDALDataset&>(D).GetMetadataItem("HEIGHT_OFF", "RPC")) {
     if(const_cast<GDALDataset&>(D).GetMetadataItem("ERR_BIAS", "RPC"))
       res.error_bias = gdal_metadata<double>(D, "ERR_BIAS", "RPC");
@@ -709,13 +709,13 @@ Rpc GeoCal::gdal_rpc(const GDALDataset& D)
     res.sample_offset = gdal_metadata<double>(D, "SAMP_OFF", "RPC");
     res.sample_scale = gdal_metadata<double>(D, "SAMP_SCALE", "RPC");
     res.line_numerator =
-        gdal_metadata<boost::array<double, 20>>(D, "LINE_NUM_COEFF", "RPC");
+        gdal_metadata<std::array<double, 20>>(D, "LINE_NUM_COEFF", "RPC");
     res.line_denominator =
-        gdal_metadata<boost::array<double, 20>>(D, "LINE_DEN_COEFF", "RPC");
+        gdal_metadata<std::array<double, 20>>(D, "LINE_DEN_COEFF", "RPC");
     res.sample_numerator =
-        gdal_metadata<boost::array<double, 20>>(D, "SAMP_NUM_COEFF", "RPC");
+        gdal_metadata<std::array<double, 20>>(D, "SAMP_NUM_COEFF", "RPC");
     res.sample_denominator =
-        gdal_metadata<boost::array<double, 20>>(D, "SAMP_DEN_COEFF", "RPC");
+        gdal_metadata<std::array<double, 20>>(D, "SAMP_DEN_COEFF", "RPC");
     if(const_cast<GDALDataset&>(D).GetMetadataItem("NAIF_CODE", ""))
       res.naif_code(gdal_metadata<int>(D, "NAIF_CODE"));
   } else {

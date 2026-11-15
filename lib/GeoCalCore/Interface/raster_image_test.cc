@@ -125,7 +125,7 @@ BOOST_AUTO_TEST_CASE(interpolate)
   BOOST_CHECK_THROW(im.interpolate(-0.1, 3.0), Exception);
   BOOST_CHECK_THROW(im.interpolate(2.0, 10.0), Exception);
   // derivative: d/dline = 10, d/dsample = 1
-  boost::array<double, 2> d = im.interpolate_derivative(2.25, 3.5);
+  std::array<double, 2> d = im.interpolate_derivative(2.25, 3.5);
   BOOST_CHECK_CLOSE(d[0], 10.0, 1e-8);
   BOOST_CHECK_CLOSE(d[1], 1.0, 1e-8);
   BOOST_CHECK_THROW(im.interpolate_derivative(-1.0, 3.0), Exception);

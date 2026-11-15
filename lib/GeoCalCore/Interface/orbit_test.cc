@@ -46,10 +46,10 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_data)
   } catch(const Exception& e) {
     BOOST_CHECK(true);
   }
-  boost::array<double, 3> velci = orb.velocity_ci(t);
+  std::array<double, 3> velci = orb.velocity_ci(t);
   double tspace = 0.1;
-  boost::array<double, 3> p1 = orb.position_ci(t + tspace)->position;
-  boost::array<double, 3> p2 = orb.position_ci(t)->position;
+  std::array<double, 3> p1 = orb.position_ci(t + tspace)->position;
+  std::array<double, 3> p2 = orb.position_ci(t)->position;
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE((p1[i] - p2[i]) / tspace, velci[i], 1.0);
 }
@@ -68,7 +68,7 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_data_derivative_ci)
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
   jac_fd(2, 0) = (p1->position[2] - p0->position[2]) / eps;
   Array<double, 2> jac_calc(3, 1);
-  boost::array<AutoDerivative<double>, 3> p2 =
+  std::array<AutoDerivative<double>, 3> p2 =
       orb.position_ci_with_derivative(t2);
   jac_calc(0, Range::all()) = p2[0].gradient();
   jac_calc(1, Range::all()) = p2[1].gradient();
@@ -192,7 +192,7 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_data_derivative_cf)
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
   jac_fd(2, 0) = (p1->position[2] - p0->position[2]) / eps;
   Array<double, 2> jac_calc(3, 1);
-  boost::array<AutoDerivative<double>, 3> p2 =
+  std::array<AutoDerivative<double>, 3> p2 =
       orb.position_cf_with_derivative(t2);
   jac_calc(0, Range::all()) = p2[0].gradient();
   jac_calc(1, Range::all()) = p2[1].gradient();
@@ -202,12 +202,12 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_data_derivative_cf)
 
 class OrbitTest : public KeplerOrbit {
 public:
-  void interpolate_t(const boost::array<double, 3>& P1,
-                     const boost::array<double, 3>& V1,
-                     const boost::array<double, 3>& P2,
-                     const boost::array<double, 3>& V2, double toffset,
-                     double tspace, boost::array<double, 3>& Pres,
-                     boost::array<double, 3>& Vres) const
+  void interpolate_t(const std::array<double, 3>& P1,
+                     const std::array<double, 3>& V1,
+                     const std::array<double, 3>& P2,
+                     const std::array<double, 3>& V2, double toffset,
+                     double tspace, std::array<double, 3>& Pres,
+                     std::array<double, 3>& Vres) const
   {
     interpolate(P1, V1, P2, V2, toffset, tspace, Pres, Vres);
   }
@@ -223,11 +223,11 @@ public:
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   OrbitTest ot;
-  boost::array<double, 3> p1 = {{1, 2, 3}};
-  boost::array<double, 3> v1 = {{4, 5, 6}};
-  boost::array<double, 3> p2 = {{7, 8, 9}};
-  boost::array<double, 3> v2 = {{10, 11, 12}};
-  boost::array<double, 3> pres{}, vres{};
+  std::array<double, 3> p1 = {{1, 2, 3}};
+  std::array<double, 3> v1 = {{4, 5, 6}};
+  std::array<double, 3> p2 = {{7, 8, 9}};
+  std::array<double, 3> v2 = {{10, 11, 12}};
+  std::array<double, 3> pres{}, vres{};
   ot.interpolate_t(p1, v1, p2, v2, 0, 2, pres, vres);
   BOOST_CHECK_CLOSE(pres[0], 1.0, 1e-4);
   BOOST_CHECK_CLOSE(pres[1], 2.0, 1e-4);
@@ -258,7 +258,7 @@ BOOST_AUTO_TEST_CASE(orbit_data_offset)
   KeplerOrbit orb(t, t + 100.0);
   boost::shared_ptr<QuaternionOrbitData> od =
       boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t + 50));
-  boost::array<AutoDerivative<double>, 3> poff = {
+  std::array<AutoDerivative<double>, 3> poff = {
       {AutoDerivative<double>(10, 0, 6), AutoDerivative<double>(20, 1, 6),
        AutoDerivative<double>(30, 2, 6)}};
   boost::math::quaternion<AutoDerivative<double>> sc_corr = quat_rot(
@@ -321,7 +321,7 @@ BOOST_AUTO_TEST_CASE(serialization_kepler_orbit)
 }
 
 namespace {
-double vec_length(const boost::array<double, 3>& v)
+double vec_length(const std::array<double, 3>& v)
 {
   return std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
@@ -373,16 +373,16 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
     // The position offset is applied in the frame that Start was
     // created in (inertial for od_ci, fixed for od_cf).
     bool native_cf = (od == &od_cf);
-    boost::array<double, 3> poff = {{10.0, -20.0, 30.0}};
+    std::array<double, 3> poff = {{10.0, -20.0, 30.0}};
     QuaternionOrbitData odo(*od, poff,
                             boost::math::quaternion<double>(1, 0, 0, 0));
-    boost::array<double, 3> pcf1 = od->position_cf()->position;
-    boost::array<double, 3> pcf2 = odo.position_cf()->position;
-    boost::array<double, 3> pci1 = od->position_ci()->position;
-    boost::array<double, 3> pci2 = odo.position_ci()->position;
-    boost::array<double, 3> dcf = {
+    std::array<double, 3> pcf1 = od->position_cf()->position;
+    std::array<double, 3> pcf2 = odo.position_cf()->position;
+    std::array<double, 3> pci1 = od->position_ci()->position;
+    std::array<double, 3> pci2 = odo.position_ci()->position;
+    std::array<double, 3> dcf = {
         {pcf2[0] - pcf1[0], pcf2[1] - pcf1[1], pcf2[2] - pcf1[2]}};
-    boost::array<double, 3> dci = {
+    std::array<double, 3> dci = {
         {pci2[0] - pci1[0], pci2[1] - pci1[1], pci2[2] - pci1[2]}};
     // In the other frame it is rotated, so the length is the same
     BOOST_CHECK_CLOSE(vec_length(dcf), vec_length(poff), 1e-4);
@@ -398,7 +398,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
     // depending on convention, but in either case the angle between
     // the look vector in cf with and without the correction is 0.01.
     boost::math::quaternion<double> q = quat_rot_z(0.01);
-    QuaternionOrbitData odq(*od, boost::array<double, 3>{{0, 0, 0}}, q);
+    QuaternionOrbitData odq(*od, std::array<double, 3>{{0, 0, 0}}, q);
     ScLookVector sl(1.0, 0.0, 0.0);
     CartesianFixedLookVector l1 = od->cf_look_vector(sl, false);
     CartesianFixedLookVector l2 = odq.cf_look_vector(sl, false);
@@ -417,7 +417,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
     BOOST_CHECK(distance(*odc.position_cf(), *odq.position_cf()) < 1e-8);
     // Versions with derivative give same values, and the derivative of
     // the position is the identity for the offset variables
-    boost::array<AutoDerivative<double>, 3> poffd;
+    std::array<AutoDerivative<double>, 3> poffd;
     poffd[0] = AutoDerivative<double>(10.0, 0, 3);
     poffd[1] = AutoDerivative<double>(-20.0, 1, 3);
     poffd[2] = AutoDerivative<double>(30.0, 2, 3);
@@ -430,10 +430,10 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
             AutoDerivative<double>(1.0, 0, 3), AutoDerivative<double>(0.0),
             AutoDerivative<double>(0.0), AutoDerivative<double>(0.0)));
     // Gradient of the position, in the native frame, is the identity
-    boost::array<AutoDerivative<double>, 3> pd =
+    std::array<AutoDerivative<double>, 3> pd =
         native_cf ? odd.position_cf_with_derivative()
                   : odd.position_ci_with_derivative();
-    boost::array<double, 3> pnative =
+    std::array<double, 3> pnative =
         native_cf ? odo.position_cf()->position : odo.position_ci()->position;
     for(int i = 0; i < 3; ++i) {
       BOOST_CHECK_SMALL(pd[static_cast<std::size_t>(i)].value() -
@@ -540,13 +540,13 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_look_vectors)
             slg.look_vector[0], slg.look_vector[1], slg.look_vector[2]);
   BOOST_CHECK(a_ref < 1.4e-4);
   // Velocities
-  boost::array<double, 3> vci = od->velocity_ci();
-  boost::array<double, 3> vcf = od->velocity_cf();
+  std::array<double, 3> vci = od->velocity_ci();
+  std::array<double, 3> vcf = od->velocity_cf();
   // Kepler orbit of a ~700 km orbit has speed about 7.5 km/s in inertial
   BOOST_CHECK(vec_length(vci) > 7000 && vec_length(vci) < 8000);
-  boost::array<AutoDerivative<double>, 3> vcid =
+  std::array<AutoDerivative<double>, 3> vcid =
       od->velocity_ci_with_derivative();
-  boost::array<AutoDerivative<double>, 3> vcfd =
+  std::array<AutoDerivative<double>, 3> vcfd =
       od->velocity_cf_with_derivative();
   for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_SMALL(vcid[i].value() - vci[i], 1e-9);
@@ -576,7 +576,7 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_physics)
     rmin = std::min(rmin, r);
     rmax = std::max(rmax, r);
     r0 += r / 20;
-    boost::array<double, 3> v = orb.velocity_ci(t + 400.0 * i);
+    std::array<double, 3> v = orb.velocity_ci(t + 400.0 * i);
     // vis-viva with a = r0
     BOOST_CHECK_CLOSE(vec_length(v), std::sqrt(GM / r), 2.0);
   }
@@ -601,9 +601,9 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_physics)
     BOOST_CHECK_SMALL(odd->velocity_cf()[i] - od->velocity_cf()[i], 1e-6);
   }
   // Derivative of position with respect to time is the velocity
-  boost::array<AutoDerivative<double>, 3> pcid =
+  std::array<AutoDerivative<double>, 3> pcid =
       odd->position_ci_with_derivative();
-  boost::array<double, 3> vci = od->velocity_ci();
+  std::array<double, 3> vci = od->velocity_ci();
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(pcid[i].gradient()(0) - vci[i], 1e-3);
 }

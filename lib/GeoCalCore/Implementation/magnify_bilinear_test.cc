@@ -197,7 +197,7 @@ BOOST_AUTO_TEST_CASE(igc_jacobian)
   blitz::Array<double, 2> jac = t.mag->image_coordinate_jac_cf(*cf);
   BOOST_REQUIRE_EQUAL(jac.cols(), 3);
   for(int i = 0; i < 3; ++i) {
-    boost::array<double, 3> pp = cf->position, pm = cf->position;
+    std::array<double, 3> pp = cf->position, pm = cf->position;
     pp[static_cast<std::size_t>(i)] += 1.0;
     pm[static_cast<std::size_t>(i)] -= 1.0;
     ImageCoordinate icp = t.mag->image_coordinate(Ecr(pp[0], pp[1], pp[2]));

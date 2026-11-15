@@ -31,7 +31,7 @@ public:
 
   ArgusOrbitData(const Time& Tm, const std::string& File_name,
                  int Camera_number, const Geodetic& Position,
-                 const boost::array<double, 3>& Vel_fixed, double Roll,
+                 const std::array<double, 3>& Vel_fixed, double Roll,
                  double Pitch, double Heading)
     : AircraftOrbitData(Tm, Position, Vel_fixed, Roll, Pitch, Heading),
       camera_number_(Camera_number), file_name_(File_name)

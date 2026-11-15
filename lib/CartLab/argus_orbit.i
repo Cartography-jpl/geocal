@@ -19,7 +19,7 @@ public:
   ArgusOrbitData(const Time& Tm,
 		 const std::string& File_name, int Camera_number,
 		 const Geodetic& Position, 
-		 const boost::array<double, 3>& Vel_fixed,
+		 const std::array<double, 3>& Vel_fixed,
 		 double Roll, double Pitch,
 		 double Heading);
   void save_ortho(const MapInfo& Mi, const Camera& Cam, const Dem& D,

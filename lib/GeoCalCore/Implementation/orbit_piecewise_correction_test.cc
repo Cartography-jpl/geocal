@@ -123,7 +123,7 @@ BOOST_AUTO_TEST_CASE(agrees_with_offset_correction)
     for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(p1->position[i] - p2->position[i], 1e-6);
     // With derivative agrees with the value
-    boost::array<AutoDerivative<double>, 3> pd =
+    std::array<AutoDerivative<double>, 3> pd =
         opw.position_cf_with_derivative(TimeWithDerivative(tm));
     for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(pd[i].value() - p1->position[i], 1e-6);
@@ -196,7 +196,7 @@ BOOST_AUTO_TEST_CASE(position_derivative_finite_difference)
   OrbitPiecewiseCorrection opw(oa, pw(10, 30), pw(-5, 15), pw(2, 4));
   opw.add_identity_gradient();
   Time tm = Time::time_pgs(100.5);
-  boost::array<AutoDerivative<double>, 3> pd =
+  std::array<AutoDerivative<double>, 3> pd =
       opw.position_cf_with_derivative(TimeWithDerivative(tm));
   blitz::Array<double, 1> parm(opw.parameter().copy());
   double h = 1.0;

@@ -20,8 +20,8 @@
 namespace GeoCal {
 template<class T> class LookVector : public GenericObject {
 public:
-  %python_attribute_boost_array(look_vector, T, 3);
-  %python_attribute(direction, boost::array<T, 3>)
+  %python_attribute_std_array(look_vector, T, 3);
+  %python_attribute(direction, std::array<T, 3>)
   %python_attribute_with_set(look_quaternion, boost::math::quaternion<T>)
   %python_attribute(length, T)
   std::string print_to_string() const = 0;
@@ -39,7 +39,7 @@ class ScLookVector : public LookVector<double> {
 public:
   ScLookVector();
   ScLookVector(double x, double y, double z);
-  ScLookVector(const boost::array<double, 3>& Lv);
+  ScLookVector(const std::array<double, 3>& Lv);
   std::string print_to_string() const;
   void field_angle(double& OUTPUT, double& OUTPUT) const;
   static ScLookVector create_from_field_angle(double Fa_x_deg, double Fa_y_deg);
@@ -52,7 +52,7 @@ public:
   ScLookVectorWithDerivative(const AutoDerivative<double>& x, 
 			     const AutoDerivative<double>&  y,
 			     const AutoDerivative<double>&  z);
-  ScLookVectorWithDerivative(const boost::array<AutoDerivative<double> , 3>& Lv);
+  ScLookVectorWithDerivative(const std::array<AutoDerivative<double> , 3>& Lv);
   ScLookVectorWithDerivative(const ScLookVector& Slv);
   std::string print_to_string() const;
   %pickle_serialization();
@@ -61,7 +61,7 @@ public:
 class CartesianInertialLookVector : public LookVector<double> {
 public:
   CartesianInertialLookVector();
-  CartesianInertialLookVector(const boost::array<double, 3>& Lv);
+  CartesianInertialLookVector(const std::array<double, 3>& Lv);
   CartesianInertialLookVector(double x, double y, double z);
   CartesianInertialLookVector(const boost::math::quaternion<double>& V);
   std::string print_to_string() const;
@@ -71,7 +71,7 @@ public:
 class CartesianInertialLookVectorWithDerivative : public LookVector<AutoDerivative<double> > {
 public:
   CartesianInertialLookVectorWithDerivative();
-  CartesianInertialLookVectorWithDerivative(const boost::array<AutoDerivative<double>, 3>& Lv);
+  CartesianInertialLookVectorWithDerivative(const std::array<AutoDerivative<double>, 3>& Lv);
   CartesianInertialLookVectorWithDerivative(const AutoDerivative<double>& x, 
 					    const AutoDerivative<double>& y, 
 					    const AutoDerivative<double>& z);
@@ -90,7 +90,7 @@ class DcsLookVector : public LookVector<double> {
 public:
   DcsLookVector();
   DcsLookVector(double x, double y, double z);
-  DcsLookVector(const boost::array<double, 3>& Lv);
+  DcsLookVector(const std::array<double, 3>& Lv);
   std::string print_to_string() const;
   %pickle_serialization();
 };
@@ -101,7 +101,7 @@ public:
   DcsLookVectorWithDerivative(const AutoDerivative<double>& x, 
 			     const AutoDerivative<double>&  y,
 			     const AutoDerivative<double>&  z);
-  DcsLookVectorWithDerivative(const boost::array<AutoDerivative<double> , 3>& Lv);
+  DcsLookVectorWithDerivative(const std::array<AutoDerivative<double> , 3>& Lv);
   std::string print_to_string() const;
   %pickle_serialization();
 };
@@ -110,7 +110,7 @@ public:
 class CartesianFixedLookVectorWithDerivative : public LookVector<AutoDerivative<double> > {
 public:
   CartesianFixedLookVectorWithDerivative();
-  CartesianFixedLookVectorWithDerivative(const boost::array<AutoDerivative<double>, 3>& Lv);
+  CartesianFixedLookVectorWithDerivative(const std::array<AutoDerivative<double>, 3>& Lv);
   CartesianFixedLookVectorWithDerivative(const AutoDerivative<double>& x, 
 					 const AutoDerivative<double>& y, 
 					 const AutoDerivative<double>& z);

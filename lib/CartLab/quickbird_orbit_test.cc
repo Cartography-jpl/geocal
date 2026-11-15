@@ -141,7 +141,7 @@ BOOST_AUTO_TEST_CASE(derivative_ci)
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
   jac_fd(2, 0) = (p1->position[2] - p0->position[2]) / eps;
   Array<double, 2> jac_calc(3, 1);
-  boost::array<AutoDerivative<double>, 3> p2 =
+  std::array<AutoDerivative<double>, 3> p2 =
       orb->position_ci_with_derivative(t2);
   jac_calc(0, Range::all()) = p2[0].gradient();
   jac_calc(1, Range::all()) = p2[1].gradient();
@@ -161,7 +161,7 @@ BOOST_AUTO_TEST_CASE(derivative_cf)
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
   jac_fd(2, 0) = (p1->position[2] - p0->position[2]) / eps;
   Array<double, 2> jac_calc(3, 1);
-  boost::array<AutoDerivative<double>, 3> p2 =
+  std::array<AutoDerivative<double>, 3> p2 =
       orb->position_cf_with_derivative(t2);
   jac_calc(0, Range::all()) = p2[0].gradient();
   jac_calc(1, Range::all()) = p2[1].gradient();
@@ -279,7 +279,7 @@ BOOST_AUTO_TEST_CASE(position_at_node_and_print)
         p->position[1] - e.ephemeris()[static_cast<std::size_t>(k)][1], 1e-2);
     BOOST_CHECK_SMALL(
         p->position[2] - e.ephemeris()[static_cast<std::size_t>(k)][2], 1e-2);
-    boost::array<double, 3> v = orb->orbit_data(tk)->velocity_cf();
+    std::array<double, 3> v = orb->orbit_data(tk)->velocity_cf();
     BOOST_CHECK_SMALL(v[0] - e.ephemeris()[static_cast<std::size_t>(k)][3],
                       1e-3);
     BOOST_CHECK_SMALL(v[1] - e.ephemeris()[static_cast<std::size_t>(k)][4],

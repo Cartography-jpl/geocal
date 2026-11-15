@@ -19,11 +19,11 @@ GEOCAL_IMPLEMENT(OrbitPiecewiseCorrection);
 /// Position correction with derivative.
 //-----------------------------------------------------------------------
 
-boost::array<AutoDerivative<double>, 3>
+std::array<AutoDerivative<double>, 3>
 OrbitPiecewiseCorrection::pcorr_with_derivative(
     const TimeWithDerivative& Tm, const CartesianFixed& Pos_uncorr) const
 {
-  boost::array<AutoDerivative<double>, 3> pcorr;
+  std::array<AutoDerivative<double>, 3> pcorr;
   pcorr[0] = e_corr_->value_with_derivative(Tm);
   pcorr[1] = n_corr_->value_with_derivative(Tm);
   pcorr[2] = u_corr_->value_with_derivative(Tm);
@@ -40,11 +40,11 @@ OrbitPiecewiseCorrection::pcorr_with_derivative(
 /// Position correction.
 //-----------------------------------------------------------------------
 
-boost::array<double, 3>
+std::array<double, 3>
 OrbitPiecewiseCorrection::pcorr(const Time& Tm,
                                 const CartesianFixed& Pos_uncorr) const
 {
-  boost::array<double, 3> pcorr{};
+  std::array<double, 3> pcorr{};
   pcorr[0] = e_corr_->value(Tm);
   pcorr[1] = n_corr_->value(Tm);
   pcorr[2] = u_corr_->value(Tm);

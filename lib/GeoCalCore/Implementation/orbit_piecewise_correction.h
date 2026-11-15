@@ -47,11 +47,11 @@ public:
 
   const boost::shared_ptr<PiecewiseLinear>& u_corr() const { return u_corr_; }
 
-  boost::array<AutoDerivative<double>, 3>
+  std::array<AutoDerivative<double>, 3>
   pcorr_with_derivative(const TimeWithDerivative& Tm,
                         const CartesianFixed& Pos_uncorr) const override;
-  boost::array<double, 3>
-  pcorr(const Time& Tm, const CartesianFixed& Pos_uncorr) const override;
+  std::array<double, 3> pcorr(const Time& Tm,
+                              const CartesianFixed& Pos_uncorr) const override;
   boost::math::quaternion<AutoDerivative<double>> acorr_with_derivative(
       [[maybe_unused]] const TimeWithDerivative& T) const override
   {

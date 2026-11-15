@@ -12,7 +12,7 @@ public:
   enum VerticalDefinition { GEODETIC_VERTICAL, GEOCENTRIC_VERTICAL };
   AircraftOrbitData(const Time& Tm,
 		    const GroundCoordinate& Position, 
-		    const boost::array<double, 3>& Vel_fixed,
+		    const std::array<double, 3>& Vel_fixed,
 		    double Roll, double Pitch,
 		    double Heading,
 		    VerticalDefinition V = GEODETIC_VERTICAL);

@@ -5,7 +5,7 @@
 #include "coordinate_converter.h"
 #include "geocal_exception.h"
 #include "dem.h"
-#include <boost/array.hpp>
+#include <array>
 #include <boost/shared_ptr.hpp>
 #include <blitz/array.h>
 #include <limits>
@@ -156,25 +156,25 @@ public:
   /// Line denominator coefficient
   //-----------------------------------------------------------------------
 
-  boost::array<double, 20> line_denominator{};
+  std::array<double, 20> line_denominator{};
 
   //-----------------------------------------------------------------------
   /// Line numerator coefficient
   //-----------------------------------------------------------------------
 
-  boost::array<double, 20> line_numerator{};
+  std::array<double, 20> line_numerator{};
 
   //-----------------------------------------------------------------------
   /// Sample denominator coefficient
   //-----------------------------------------------------------------------
 
-  boost::array<double, 20> sample_denominator{};
+  std::array<double, 20> sample_denominator{};
 
   //-----------------------------------------------------------------------
   /// Sample numerator coefficient
   //-----------------------------------------------------------------------
 
-  boost::array<double, 20> sample_numerator{};
+  std::array<double, 20> sample_numerator{};
 
   //-----------------------------------------------------------------------
   /// Line numerator parameters to fit for in fit(). If true, the
@@ -182,7 +182,7 @@ public:
   /// construction of the RPC, this is initialized to all false.
   //-----------------------------------------------------------------------
 
-  boost::array<bool, 20> fit_line_numerator{};
+  std::array<bool, 20> fit_line_numerator{};
 
   //-----------------------------------------------------------------------
   /// Sample numerator parameters to fit for in fit(). If true, the
@@ -190,7 +190,7 @@ public:
   /// construction of the RPC, this is initialized to all false.
   //-----------------------------------------------------------------------
 
-  boost::array<bool, 20> fit_sample_numerator{};
+  std::array<bool, 20> fit_sample_numerator{};
 
   //-----------------------------------------------------------------------
   /// Type of coordinate we are generating (e.g., support
@@ -406,8 +406,8 @@ private:
   //-----------------------------------------------------------------------
 
   template<class T>
-  T evaluate_polynomial(const boost::array<double, 20>& c, const T& x,
-                        const T& y, const T& z) const
+  T evaluate_polynomial(const std::array<double, 20>& c, const T& x, const T& y,
+                        const T& z) const
   {
     if(rpc_type == RPC_B) {
       // Rewrite this to be more efficient to calculate
@@ -454,7 +454,7 @@ private:
   /// Derivative of polynomial with respect to z.
   //-----------------------------------------------------------------------
   template<class T>
-  T evaluate_polynomial_dz(const boost::array<double, 20>& c, const T& x,
+  T evaluate_polynomial_dz(const std::array<double, 20>& c, const T& x,
                            const T& y, const T& z) const
   {
     if(rpc_type == RPC_B) {
@@ -475,7 +475,7 @@ private:
   //-----------------------------------------------------------------------
 
   template<class T>
-  T evaluate_polynomial_dx(const boost::array<double, 20>& c, const T& x,
+  T evaluate_polynomial_dx(const std::array<double, 20>& c, const T& x,
                            const T& y, const T& z) const
   {
     if(rpc_type == RPC_B) {
@@ -496,7 +496,7 @@ private:
   //-----------------------------------------------------------------------
 
   template<class T>
-  T evaluate_polynomial_dy(const boost::array<double, 20>& c, const T& x,
+  T evaluate_polynomial_dy(const std::array<double, 20>& c, const T& x,
                            const T& y, const T& z) const
   {
     if(rpc_type == RPC_B) {
@@ -521,7 +521,7 @@ private:
                       blitz::Array<double, 1>& C);
 
   void polynomial_jac(double x, double y, double z,
-                      boost::array<double, 20>& jac) const;
+                      std::array<double, 20>& jac) const;
   void jac_line(double x, double y, double z,
                 blitz::Array<double, 1> jac) const;
   void jac_sample(double x, double y, double z,

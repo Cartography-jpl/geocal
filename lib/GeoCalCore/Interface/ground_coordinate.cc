@@ -61,9 +61,9 @@ public:
   }
   void to_inertial(int UNUSED(Body_id), const Time& UNUSED(T),
                    const CartesianFixed& UNUSED(From),
-                   const boost::array<double, 3>& UNUSED(Vel_c),
+                   const std::array<double, 3>& UNUSED(Vel_c),
                    CartesianInertial& UNUSED(To),
-                   boost::array<double, 3>& UNUSED(Vel_ci)) override
+                   std::array<double, 3>& UNUSED(Vel_ci)) override
   {
     throw Exception("Need to have either SPICE or SDP toolkit available to "
                     "convert from CartesianFixed to CartesianInertial.");
@@ -113,8 +113,8 @@ double GeoCal::distance(const GroundCoordinate& G1, const GroundCoordinate& G2)
       << "  G2 NAIF code: " << G2.naif_code() << "\n";
     throw e;
   }
-  boost::array<double, 3> t1 = G1.convert_to_cf()->position;
-  boost::array<double, 3> t2 = G2.convert_to_cf()->position;
+  std::array<double, 3> t1 = G1.convert_to_cf()->position;
+  std::array<double, 3> t2 = G2.convert_to_cf()->position;
   return sqrt(sqr(t1[0] - t2[0]) + sqr(t1[1] - t2[1]) + sqr(t1[2] - t2[2]));
 }
 
@@ -125,13 +125,13 @@ double GeoCal::distance(const GroundCoordinate& G1, const GroundCoordinate& G2)
 
 void GeoCal::convert_position_and_velocity(
     const Time& T, const CartesianFixed& Cf,
-    const boost::array<double, 3>& Vel_cf,
-    boost::shared_ptr<CartesianInertial>& Ci, boost::array<double, 3>& Vel_ci)
+    const std::array<double, 3>& Vel_cf,
+    boost::shared_ptr<CartesianInertial>& Ci, std::array<double, 3>& Vel_ci)
 {
   Ci = Cf.convert_to_ci(T);
   double m[6][6];
   Cf.cf_to_ci_with_vel(T, m);
-  boost::array<double, 6> from{}, to{};
+  std::array<double, 6> from{}, to{};
   from[0] = Cf.position[0];
   from[1] = Cf.position[1];
   from[2] = Cf.position[2];
@@ -151,11 +151,11 @@ void GeoCal::convert_position_and_velocity(
 
 void GeoCal::convert_position_and_velocity(
     const TimeWithDerivative& T, const CartesianFixed& Cf,
-    const boost::array<AutoDerivative<double>, 3>& Cf_with_der,
-    const boost::array<AutoDerivative<double>, 3>& Vel_cf,
+    const std::array<AutoDerivative<double>, 3>& Cf_with_der,
+    const std::array<AutoDerivative<double>, 3>& Vel_cf,
     boost::shared_ptr<CartesianInertial>& Ci,
-    boost::array<AutoDerivative<double>, 3>& Ci_with_der,
-    boost::array<AutoDerivative<double>, 3>& Vel_ci,
+    std::array<AutoDerivative<double>, 3>& Ci_with_der,
+    std::array<AutoDerivative<double>, 3>& Vel_ci,
     boost::math::quaternion<AutoDerivative<double>>& Cf_to_ci_q)
 {
   Ci = Cf.convert_to_ci(T.value());
@@ -172,7 +172,7 @@ void GeoCal::convert_position_and_velocity(
       blitz::Array<double, 1> g((meps[i][j] - m[i][j]) / eps * tmg);
       mder[i][j] = AutoDerivative<double>(m[i][j], g);
     }
-  boost::array<AutoDerivative<double>, 6> from, to;
+  std::array<AutoDerivative<double>, 6> from, to;
   from[0] = Cf_with_der[0];
   from[1] = Cf_with_der[1];
   from[2] = Cf_with_der[2];
@@ -204,14 +204,13 @@ void GeoCal::convert_position_and_velocity(
 
 void GeoCal::convert_position_and_velocity(
     const Time& T, const CartesianInertial& Ci,
-    const boost::array<double, 3>& Vel_ci,
-    boost::shared_ptr<CartesianFixed>& Cf, boost::array<double, 3>& Vel_cf,
-    boost::math::quaternion<double>& Ci_to_cf_q)
+    const std::array<double, 3>& Vel_ci, boost::shared_ptr<CartesianFixed>& Cf,
+    std::array<double, 3>& Vel_cf, boost::math::quaternion<double>& Ci_to_cf_q)
 {
   Cf = Ci.convert_to_cf(T);
   double m[6][6];
   Ci.ci_to_cf_with_vel(T, m);
-  boost::array<double, 6> from{}, to{};
+  std::array<double, 6> from{}, to{};
   from[0] = Ci.position[0];
   from[1] = Ci.position[1];
   from[2] = Ci.position[2];
@@ -237,11 +236,11 @@ void GeoCal::convert_position_and_velocity(
 
 void GeoCal::convert_position_and_velocity(
     const TimeWithDerivative& T, const CartesianInertial& Ci,
-    const boost::array<AutoDerivative<double>, 3>& Ci_with_der,
-    const boost::array<AutoDerivative<double>, 3>& Vel_ci,
+    const std::array<AutoDerivative<double>, 3>& Ci_with_der,
+    const std::array<AutoDerivative<double>, 3>& Vel_ci,
     boost::shared_ptr<CartesianFixed>& Cf,
-    boost::array<AutoDerivative<double>, 3>& Cf_with_der,
-    boost::array<AutoDerivative<double>, 3>& Vel_cf,
+    std::array<AutoDerivative<double>, 3>& Cf_with_der,
+    std::array<AutoDerivative<double>, 3>& Vel_cf,
     boost::math::quaternion<AutoDerivative<double>>& Ci_to_cf_q)
 {
   Cf = Ci.convert_to_cf(T.value());
@@ -258,7 +257,7 @@ void GeoCal::convert_position_and_velocity(
       blitz::Array<double, 1> g((meps[i][j] - m[i][j]) / eps * tmg);
       mder[i][j] = AutoDerivative<double>(m[i][j], g);
     }
-  boost::array<AutoDerivative<double>, 6> from, to;
+  std::array<AutoDerivative<double>, 6> from, to;
   from[0] = Ci_with_der[0];
   from[1] = Ci_with_der[1];
   from[2] = Ci_with_der[2];

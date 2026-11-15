@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE(memory_map_projected_image)
   for(int i = 0; i < res.extent(0); ++i)
     for(int j = 0; j < res.extent(1); ++j)
       BOOST_CHECK_CLOSE(res(i, j), im.interpolate(2.3 + i, 3.4 + j), 1e-4);
-  boost::array<double, 2> ind = im.interpolate_derivative(2.3, 3.4);
+  std::array<double, 2> ind = im.interpolate_derivative(2.3, 3.4);
   BOOST_CHECK_CLOSE(
       ind[0], (im.interpolate(2.3 + 0.1, 3.4) - im.interpolate(2.3, 3.4)) / 0.1,
       1e-2);

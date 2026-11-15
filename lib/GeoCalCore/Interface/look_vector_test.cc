@@ -12,7 +12,7 @@ BOOST_FIXTURE_TEST_SUITE(look_vector, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(sc_look_vector)
 {
-  boost::array<double, 3> d = {{10.0, 0.0, 0.0}};
+  std::array<double, 3> d = {{10.0, 0.0, 0.0}};
   ScLookVector lv(d);
   BOOST_CHECK_CLOSE(lv.length(), 10.0, 1e-4);
   BOOST_CHECK_CLOSE(lv.direction()[0], 1.0, 1e-4);
@@ -39,7 +39,7 @@ BOOST_AUTO_TEST_CASE(solar_angle)
 
 BOOST_AUTO_TEST_CASE(cartesian_inertial_look_vector)
 {
-  boost::array<double, 3> d = {{10.0, 0.0, 0.0}};
+  std::array<double, 3> d = {{10.0, 0.0, 0.0}};
   CartesianInertialLookVector lv(d);
   BOOST_CHECK_CLOSE(lv.length(), 10.0, 1e-4);
   BOOST_CHECK_CLOSE(lv.direction()[0], 1.0, 1e-4);
@@ -52,7 +52,7 @@ BOOST_AUTO_TEST_CASE(cartesian_inertial_look_vector)
 
 BOOST_AUTO_TEST_CASE(cartesian_fixed_look_vector)
 {
-  boost::array<double, 3> d = {{10.0, 0.0, 0.0}};
+  std::array<double, 3> d = {{10.0, 0.0, 0.0}};
   CartesianFixedLookVector lv(d);
   BOOST_CHECK_CLOSE(lv.length(), 10.0, 1e-4);
   BOOST_CHECK_CLOSE(lv.direction()[0], 1.0, 1e-4);
@@ -169,7 +169,7 @@ BOOST_AUTO_TEST_CASE(look_vector_derivative)
   BOOST_CHECK(lv3.look_vector[1].is_constant());
   BOOST_CHECK_EQUAL(lv3.look_vector[1].value(), 2.0);
   // Array constructors
-  boost::array<AD, 3> arr = {{AD(1.0), AD(2.0), AD(2.0)}};
+  std::array<AD, 3> arr = {{AD(1.0), AD(2.0), AD(2.0)}};
   BOOST_CHECK_CLOSE(
       CartesianFixedLookVectorWithDerivative(arr).length().value(), 3.0, 1e-10);
   BOOST_CHECK_CLOSE(
@@ -337,7 +337,7 @@ BOOST_AUTO_TEST_CASE(serialization_sclv)
   if(!have_serialize_supported())
     return;
 
-  boost::array<double, 3> dv = {{10.0, 0.0, 0.0}};
+  std::array<double, 3> dv = {{10.0, 0.0, 0.0}};
   boost::shared_ptr<ScLookVector> lv(new ScLookVector(dv));
   std::string d = serialize_write_string(lv);
   if(false)
@@ -354,7 +354,7 @@ BOOST_AUTO_TEST_CASE(serialization_cilv)
   if(!have_serialize_supported())
     return;
 
-  boost::array<double, 3> dv = {{10.0, 0.0, 0.0}};
+  std::array<double, 3> dv = {{10.0, 0.0, 0.0}};
   boost::shared_ptr<CartesianInertialLookVector> lv(
       new CartesianInertialLookVector(dv));
   std::string d = serialize_write_string(lv);
@@ -373,7 +373,7 @@ BOOST_AUTO_TEST_CASE(serialization_cflv)
   if(!have_serialize_supported())
     return;
 
-  boost::array<double, 3> dv = {{10.0, 0.0, 0.0}};
+  std::array<double, 3> dv = {{10.0, 0.0, 0.0}};
   boost::shared_ptr<CartesianFixedLookVector> lv(
       new CartesianFixedLookVector(dv));
   std::string d = serialize_write_string(lv);

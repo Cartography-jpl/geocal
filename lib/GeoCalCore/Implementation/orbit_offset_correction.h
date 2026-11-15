@@ -146,7 +146,7 @@ public:
   //-----------------------------------------------------------------------
   void insert_position_time_point(Time T_pt)
   {
-    boost::array<AutoDerivative<double>, 3> pc;
+    std::array<AutoDerivative<double>, 3> pc;
     pc[0] = 0;
     pc[1] = 0;
     pc[2] = 0;
@@ -159,11 +159,11 @@ public:
   std::vector<std::string> parameter_name() const override;
   blitz::Array<bool, 1> parameter_mask() const override;
   void print(std::ostream& Os) const override;
-  boost::array<AutoDerivative<double>, 3>
+  std::array<AutoDerivative<double>, 3>
   pcorr_with_derivative(const TimeWithDerivative& Tm,
                         const CartesianFixed& Pos_uncorr) const override;
-  boost::array<double, 3>
-  pcorr(const Time& Tm, const CartesianFixed& Pos_uncorr) const override;
+  std::array<double, 3> pcorr(const Time& Tm,
+                              const CartesianFixed& Pos_uncorr) const override;
   boost::math::quaternion<AutoDerivative<double>>
   acorr_with_derivative(const TimeWithDerivative& T) const override;
   boost::math::quaternion<double> acorr(const Time& T) const override;
@@ -174,9 +174,9 @@ private:
       std::map<Time, boost::math::quaternion<AutoDerivative<double>>>;
   using att_map_pair_type =
       std::pair<Time, boost::math::quaternion<AutoDerivative<double>>>;
-  using pos_map_type = std::map<Time, boost::array<AutoDerivative<double>, 3>>;
+  using pos_map_type = std::map<Time, std::array<AutoDerivative<double>, 3>>;
   using pos_map_pair_type =
-      std::pair<Time, boost::array<AutoDerivative<double>, 3>>;
+      std::pair<Time, std::array<AutoDerivative<double>, 3>>;
   att_map_type att_corr;
   pos_map_type pos_corr;
   bool outside_is_error_{};

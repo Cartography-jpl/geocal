@@ -688,7 +688,7 @@ boost::shared_ptr<OrbitData> OrbitDes::orbit_data(Time T) const
 {
   boost::math::quaternion<double> att_q = att_->att_q(T);
   blitz::Array<double, 1> posvel = pos_->pos_vel(T);
-  boost::array<double, 3> vel{};
+  std::array<double, 3> vel{};
   vel[0] = posvel(3);
   vel[1] = posvel(4);
   vel[2] = posvel(5);
@@ -721,8 +721,8 @@ OrbitDes::orbit_data(const TimeWithDerivative& T) const
 {
   boost::math::quaternion<AutoDerivative<double>> att_q = att_->att_q(T);
   blitz::Array<AutoDerivative<double>, 1> posvel = pos_->pos_vel(T);
-  boost::array<AutoDerivative<double>, 3> pos;
-  boost::array<AutoDerivative<double>, 3> vel;
+  std::array<AutoDerivative<double>, 3> pos;
+  std::array<AutoDerivative<double>, 3> vel;
   pos[0] = posvel(0);
   pos[1] = posvel(1);
   pos[2] = posvel(2);
@@ -812,7 +812,7 @@ void PosCsephb::convert_cf_and_ci(const OrbitDes& orb)
     Time t = min_time_ + tstep_ * i;
     boost::shared_ptr<QuaternionOrbitData> od =
         boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
-    boost::array<double, 3> p{};
+    std::array<double, 3> p{};
     p[0] = pos(i, 0);
     p[1] = pos(i, 1);
     p[2] = pos(i, 2);

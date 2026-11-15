@@ -258,7 +258,7 @@ BOOST_AUTO_TEST_CASE(time_with_derivative)
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
   jac_fd(2, 0) = (p1->position[2] - p0->position[2]) / eps;
   Array<double, 2> jac_calc(3, 1);
-  boost::array<AutoDerivative<double>, 3> p2 =
+  std::array<AutoDerivative<double>, 3> p2 =
       corb->position_ci_with_derivative(td);
   jac_calc(0, Range::all()) = p2[0].gradient();
   jac_calc(1, Range::all()) = p2[1].gradient();

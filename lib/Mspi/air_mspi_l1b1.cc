@@ -69,8 +69,8 @@ AirMspiL1b1File::AirMspiL1b1File(
     throw e;
   }
   typedef TiledFile<float, 2>::index index;
-  boost::array<index, 2> file_size;
-  boost::array<index, 2> tile_size;
+  std::array<index, 2> file_size;
+  std::array<index, 2> tile_size;
   file_size[0] = l1read->number_frame(row_number_to_use()) - min_l1b1_line;
   if(Max_l1b1_line > -1 && file_size[0] > Max_l1b1_line - min_l1b1_line + 1)
     file_size[0] = Max_l1b1_line - min_l1b1_line + 1;
@@ -156,8 +156,8 @@ std::string AirMspiL1b1File::granule_id() const
 }
 
 void AirMspiL1b1File::read_tile(
-    [[maybe_unused]] const boost::array<index, 2>& Min_index,
-    [[maybe_unused]] const boost::array<index, 2>& Max_index,
+    [[maybe_unused]] const std::array<index, 2>& Min_index,
+    [[maybe_unused]] const std::array<index, 2>& Max_index,
     [[maybe_unused]] float* Res) const
 {
 #ifdef HAVE_MSPI_SHARED

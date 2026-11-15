@@ -25,8 +25,8 @@ public:
                           int Number_tile = 4)
     : vicar_file_(F), band_id(Band_id)
   {
-    boost::array<index, 2> file_size = {{F->number_line(), F->number_sample()}};
-    boost::array<index, 2> tile_size = {
+    std::array<index, 2> file_size = {{F->number_line(), F->number_sample()}};
+    std::array<index, 2> tile_size = {
         {std::min(Number_line_per_tile, F->number_line()), F->number_sample()}};
     TiledFile<T, 2>::initialize(file_size, tile_size,
                                 static_cast<unsigned int>(Number_tile));
@@ -81,8 +81,8 @@ protected:
   /// Read a tile from disk. Derived classes need to supply this function.
   //-----------------------------------------------------------------------
 
-  void read_tile(const boost::array<index, 2>& Min_index,
-                 const boost::array<index, 2>& Max_index, T* Res) const override
+  void read_tile(const std::array<index, 2>& Min_index,
+                 const std::array<index, 2>& Max_index, T* Res) const override
   {
     // If we have write access, then reopen to get update access instead.
     if(vicar_file().access() == VicarFile::WRITE)
@@ -115,8 +115,8 @@ protected:
   /// Write a tile to disk. Derived classes need to supply this function.
   //-----------------------------------------------------------------------
 
-  void write_tile(const boost::array<index, 2>& Min_index,
-                  const boost::array<index, 2>& Max_index,
+  void write_tile(const std::array<index, 2>& Min_index,
+                  const std::array<index, 2>& Max_index,
                   const T* V) const override
   {
     if(vicar_file().access() != VicarFile::WRITE)

@@ -15,7 +15,7 @@ BOOST_FIXTURE_TEST_SUITE(eci_tod, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::array<double, 3> p = {{10, 20, 30}};
+  std::array<double, 3> p = {{10, 20, 30}};
   EciTod e1(p);
   EciTod e2(10, 20, 30);
   BOOST_CHECK(e1.position == p);
@@ -24,7 +24,7 @@ BOOST_AUTO_TEST_CASE(basic)
   Geodetic g(10, 20, 10000);
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   boost::shared_ptr<CartesianInertial> e3 = g.convert_to_cf()->convert_to_ci(t);
-  boost::array<double, 3> d = {{10.0, 11.0, 12.0}};
+  std::array<double, 3> d = {{10.0, 11.0, 12.0}};
   CartesianInertialLookVector lv(d);
   boost::shared_ptr<CartesianInertial> e4 =
       e3->reference_surface_intersect_approximate(lv, 100);
@@ -155,7 +155,7 @@ BOOST_AUTO_TEST_CASE(surface_intersect_hand_calculation)
   // Looking straight down the z axis from above the pole hits the pole
   // height above the ellipsoid.
   EciTod above(0, 0, Constant::wgs84_b + 1e6);
-  boost::array<double, 3> d = {{0, 0, -1}};
+  std::array<double, 3> d = {{0, 0, -1}};
   boost::shared_ptr<CartesianInertial> p =
       above.reference_surface_intersect_approximate(
           CartesianInertialLookVector(d), 0);

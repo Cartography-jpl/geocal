@@ -104,7 +104,7 @@ GEOCAL_IMPLEMENT(DcsLookVectorWithDerivative);
 
 void ScLookVector::print(std::ostream& Os) const
 {
-  boost::array<double, 3> d = direction();
+  std::array<double, 3> d = direction();
   Os << "Look vector in spacecraft coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";
@@ -116,7 +116,7 @@ void ScLookVector::print(std::ostream& Os) const
 
 void ScLookVectorWithDerivative::print(std::ostream& Os) const
 {
-  boost::array<AutoDerivative<double>, 3> d = direction();
+  std::array<AutoDerivative<double>, 3> d = direction();
   Os << "Look vector in spacecraft coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";
@@ -128,7 +128,7 @@ void ScLookVectorWithDerivative::print(std::ostream& Os) const
 
 void CartesianInertialLookVector::print(std::ostream& Os) const
 {
-  boost::array<double, 3> d = direction();
+  std::array<double, 3> d = direction();
   Os << "Look vector in Cartesian inertial coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";
@@ -140,7 +140,7 @@ void CartesianInertialLookVector::print(std::ostream& Os) const
 
 void CartesianInertialLookVectorWithDerivative::print(std::ostream& Os) const
 {
-  boost::array<AutoDerivative<double>, 3> d = direction();
+  std::array<AutoDerivative<double>, 3> d = direction();
   Os << "Look vector in Cartesian inertial coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";
@@ -152,7 +152,7 @@ void CartesianInertialLookVectorWithDerivative::print(std::ostream& Os) const
 
 void CartesianFixedLookVector::print(std::ostream& Os) const
 {
-  boost::array<double, 3> d = direction();
+  std::array<double, 3> d = direction();
   Os << "Look vector in Cartesian fixed coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";
@@ -164,7 +164,7 @@ void CartesianFixedLookVector::print(std::ostream& Os) const
 
 void CartesianFixedLookVectorWithDerivative::print(std::ostream& Os) const
 {
-  boost::array<AutoDerivative<double>, 3> d = direction();
+  std::array<AutoDerivative<double>, 3> d = direction();
   Os << "Look vector in Cartesian fixed coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";
@@ -176,7 +176,7 @@ void CartesianFixedLookVectorWithDerivative::print(std::ostream& Os) const
 
 void LnLookVector::print(std::ostream& Os) const
 {
-  boost::array<double, 3> d = direction();
+  std::array<double, 3> d = direction();
   Os << "Look vector in local north coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";
@@ -188,7 +188,7 @@ void LnLookVector::print(std::ostream& Os) const
 
 void LnLookVectorWithDerivative::print(std::ostream& Os) const
 {
-  boost::array<AutoDerivative<double>, 3> d = direction();
+  std::array<AutoDerivative<double>, 3> d = direction();
   Os << "Look vector in local north coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";
@@ -274,7 +274,7 @@ LnLookVector LnLookVector::body_look_vector(int Body_id, const Time& T,
 
 void DcsLookVector::print(std::ostream& Os) const
 {
-  boost::array<double, 3> d = direction();
+  std::array<double, 3> d = direction();
   Os << "Look vector in Detector Coordinate System coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";
@@ -286,7 +286,7 @@ void DcsLookVector::print(std::ostream& Os) const
 
 void DcsLookVectorWithDerivative::print(std::ostream& Os) const
 {
-  boost::array<AutoDerivative<double>, 3> d = direction();
+  std::array<AutoDerivative<double>, 3> d = direction();
   Os << "Look vector in Detector Coordinate System coordinates: \n"
      << "  dir:    (" << d[0] << ", " << d[1] << ", " << d[2] << ")\n"
      << "  length: " << length() << " m\n";

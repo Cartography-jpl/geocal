@@ -29,7 +29,7 @@ boost::shared_ptr<OrbitData> GroundMspiOrbit::orbit_data(Time T) const
                -zenith * Constant::deg_to_rad);
   boost::math::quaternion<double> ln_to_cf = LnLookVector::enu_to_cf(*pos);
   boost::math::quaternion<double> sc_to_cf = ln_to_cf * sc_to_ln;
-  boost::array<double, 3> vel = {{0, 0, 0}};
+  std::array<double, 3> vel = {{0, 0, 0}};
   return boost::shared_ptr<OrbitData>(
       new QuaternionOrbitData(T, pos->convert_to_cf(), vel, sc_to_cf));
 }
@@ -46,11 +46,11 @@ GroundMspiOrbit::orbit_data(const TimeWithDerivative& T) const
   boost::math::quaternion<double> ln_to_cf = LnLookVector::enu_to_cf(*pos);
   boost::math::quaternion<AutoDerivative<double>> sc_to_cf =
       ln_to_cf * sc_to_ln;
-  boost::array<AutoDerivative<double>, 3> vel = {{AutoDerivative<double>(0),
-                                                  AutoDerivative<double>(0),
-                                                  AutoDerivative<double>(0)}};
+  std::array<AutoDerivative<double>, 3> vel = {{AutoDerivative<double>(0),
+                                                AutoDerivative<double>(0),
+                                                AutoDerivative<double>(0)}};
   boost::shared_ptr<CartesianFixed> p = pos->convert_to_cf();
-  boost::array<AutoDerivative<double>, 3> pos_der = {
+  std::array<AutoDerivative<double>, 3> pos_der = {
       {AutoDerivative<double>(p->position[0]),
        AutoDerivative<double>(p->position[1]),
        AutoDerivative<double>(p->position[2])}};

@@ -325,3 +325,22 @@ def test_calc_raster_protected_members():
         s.desc()
     with pytest.raises(RuntimeError, match="protected"):
         s.calc(0, 0)
+
+
+# ---------------------------------------------------------------------
+# convert_position_and_velocity (double): returns the converted position
+# and velocity; a round trip gives back what we started with
+# ---------------------------------------------------------------------
+def test_convert_position_and_velocity():
+    t = geocal.Time.parse_time("2003-01-01T11:11:00Z")
+    cf = Ecr(-1788014.0, -5000000.0, 4300000.0)
+    vel_cf = np.array([1000.0, -2000.0, 3000.0])
+    ci, vel_ci = geocal.convert_position_and_velocity(t, cf, vel_cf)
+    assert isinstance(ci, geocal.CartesianInertial)
+    assert isinstance(vel_ci, np.ndarray) and vel_ci.shape == (3,)
+    cf2, vel_cf2 = geocal.convert_position_and_velocity(t, ci, vel_ci)
+    assert cf2.position == pytest.approx(cf.position, abs=1e-3)
+    assert vel_cf2 == pytest.approx(vel_cf, abs=1e-6)
+    # The overload dispatch rejects the wrong length as a wrong type
+    with pytest.raises((TypeError, ValueError)):
+        geocal.convert_position_and_velocity(t, cf, [1.0, 2.0])

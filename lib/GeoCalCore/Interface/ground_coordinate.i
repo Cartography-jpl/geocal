@@ -15,6 +15,18 @@
 %geocal_shared_ptr(GeoCal::LnLookVectorWithDerivative);
 %geocal_shared_ptr(GeoCal::CartesianFixedLookVector);
 
+// An output std::array<double, 3> (convert_position_and_velocity,
+// SpiceHelper::state_vector) is returned as a numpy array.
+%typemap(in, numinputs=0) std::array<double, 3>& OUTPUT (std::array<double, 3> temp) {
+  $1 = &temp;
+}
+%typemap(argout) std::array<double, 3>& OUTPUT {
+  PyObject* r = std_array_to_numpy<double, 3>(*$1);
+  if(!r)
+    SWIG_fail;
+  $result = SWIG_AppendOutput($result, r);
+}
+
 namespace GeoCal {
 class CartesianFixed;
 class CartesianFixedLookVector;
@@ -38,13 +50,13 @@ public:
   virtual int naif_code() const = 0;
   boost::math::quaternion<double> ci_to_cf_quat(const Time& T) const;
   virtual boost::shared_ptr<CartesianInertial> 
-    create(boost::array<double, 3> P) const = 0;
+    create(std::array<double, 3> P) const = 0;
   virtual boost::shared_ptr<CartesianInertial>
   reference_surface_intersect_approximate(
   const CartesianInertialLookVector& Cl, double Height_reference_surface = 0) 
   const = 0;
   std::string print_to_string() const;
-  %python_attribute_boost_array(position, double, 3)
+  %python_attribute_std_array(position, double, 3)
 };
 
 class CartesianFixed : public GroundCoordinate {
@@ -54,7 +66,7 @@ public:
   virtual int naif_code() const = 0;
   virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const;
   virtual boost::shared_ptr<CartesianFixed> 
-    create(boost::array<double, 3> P) const = 0;
+    create(std::array<double, 3> P) const = 0;
   virtual void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const = 0;
   virtual void cf_to_ci_with_vel(const Time& T, double Cf_to_ci[6][6]) 
     const = 0;
@@ -64,7 +76,7 @@ public:
   const CartesianFixedLookVector& Cl, double Height_reference_surface = 0) 
   const = 0;
   %python_attribute(min_radius_reference_surface, virtual double)
-  %python_attribute_boost_array(position, double, 3)
+  %python_attribute_std_array(position, double, 3)
 };
 
   // Note this is from look_vector.h, but it is placed here to break
@@ -75,7 +87,7 @@ public:
   LnLookVector(const CartesianFixedLookVector& Lv, 
 	       const GroundCoordinate& Ref_pt);
   LnLookVector(double x, double y, double z);
-  LnLookVector(const boost::array<double, 3>& Lv);
+  LnLookVector(const std::array<double, 3>& Lv);
   CartesianFixedLookVector to_cf(const GroundCoordinate& Ref_pt) const;
   std::string print_to_string() const;
   static boost::math::quaternion<double> 
@@ -101,7 +113,7 @@ public:
   LnLookVectorWithDerivative(const AutoDerivative<double>& x, 
 			     const AutoDerivative<double>& y, 
 			     const AutoDerivative<double>& z);
-  LnLookVectorWithDerivative(const boost::array<AutoDerivative<double>, 3>& Lv);
+  LnLookVectorWithDerivative(const std::array<AutoDerivative<double>, 3>& Lv);
   CartesianFixedLookVectorWithDerivative 
   to_cf(const GroundCoordinate& Ref_pt) const;
   std::string print_to_string() const;
@@ -135,7 +147,7 @@ public:
 class CartesianFixedLookVector : public LookVector<double> {
 public:
   CartesianFixedLookVector();
-  CartesianFixedLookVector(const boost::array<double, 3>& Lv);
+  CartesianFixedLookVector(const std::array<double, 3>& Lv);
   CartesianFixedLookVector(double x, double y, double z);
   CartesianFixedLookVector(const GroundCoordinate& From,
 			   const GroundCoordinate& To);
@@ -154,37 +166,37 @@ double distance(const GroundCoordinate& G1, const GroundCoordinate& G2);
 void convert_position_and_velocity
 (const Time& T,
  const CartesianFixed& Cf,
- const boost::array<double, 3>& Vel_cf,
- boost::shared_ptr<CartesianInertial>& Ci,
- boost::array<double, 3>& Vel_ci
+ const std::array<double, 3>& Vel_cf,
+ boost::shared_ptr<CartesianInertial>& OUTPUT,
+ std::array<double, 3>& OUTPUT
  );
 
 void convert_position_and_velocity
 (const TimeWithDerivative& T,
  const CartesianFixed& Cf,
- const boost::array<AutoDerivative<double>, 3>& Cf_with_der,
- const boost::array<AutoDerivative<double>, 3>& Vel_cf,
+ const std::array<AutoDerivative<double>, 3>& Cf_with_der,
+ const std::array<AutoDerivative<double>, 3>& Vel_cf,
  boost::shared_ptr<CartesianInertial>& Ci,
- boost::array<AutoDerivative<double>, 3>& Ci_with_der,
- boost::array<AutoDerivative<double>, 3>& Vel_ci
+ std::array<AutoDerivative<double>, 3>& Ci_with_der,
+ std::array<AutoDerivative<double>, 3>& Vel_ci
  );
 
 void convert_position_and_velocity
 (const Time& T,
  const CartesianInertial& Ci,
- const boost::array<double, 3>& Vel_ci,
- boost::shared_ptr<CartesianFixed>& Cf,
- boost::array<double, 3>& Vel_cf
+ const std::array<double, 3>& Vel_ci,
+ boost::shared_ptr<CartesianFixed>& OUTPUT,
+ std::array<double, 3>& OUTPUT
  );
 
 void convert_position_and_velocity
 (const TimeWithDerivative& T,
  const CartesianInertial& Ci,
- const boost::array<AutoDerivative<double>, 3>& Ci_with_der,
- const boost::array<AutoDerivative<double>, 3>& Vel_ci,
+ const std::array<AutoDerivative<double>, 3>& Ci_with_der,
+ const std::array<AutoDerivative<double>, 3>& Vel_ci,
  boost::shared_ptr<CartesianFixed>& Cf,
- boost::array<AutoDerivative<double>, 3>& Cf_with_der,
- boost::array<AutoDerivative<double>, 3>& Vel_cf
+ std::array<AutoDerivative<double>, 3>& Cf_with_der,
+ std::array<AutoDerivative<double>, 3>& Vel_cf
  );
 }
 

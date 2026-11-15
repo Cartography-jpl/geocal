@@ -33,7 +33,8 @@ Array<double, 1> RpcImageGroundConnection::parameter() const
 std::vector<std::string> RpcImageGroundConnection::parameter_name() const
 {
   std::vector<std::string> res;
-  res.reserve(static_cast<int>(rpc_->fit_line_numerator.size()));
+  res.reserve(rpc_->fit_line_numerator.size() +
+              rpc_->fit_sample_numerator.size() + 1);
   for(int i = 0; i < static_cast<int>(rpc_->fit_line_numerator.size()); ++i)
     res.push_back("RPC Line Numerator Parameter " + std::to_string(i));
   for(int i = 0; i < static_cast<int>(rpc_->fit_sample_numerator.size()); ++i)

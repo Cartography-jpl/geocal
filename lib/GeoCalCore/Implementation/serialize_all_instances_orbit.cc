@@ -124,7 +124,7 @@ void GeoCal::add_serialize_instances_orbit(SerializeInstanceTable& t)
   add_object<QuaternionOrbitData>(
       t, "QuaternionOrbitData",
       []() {
-        boost::array<double, 3> vel = {{0, 7000, 0}};
+        std::array<double, 3> vel = {{0, 7000, 0}};
         boost::shared_ptr<CartesianFixed> pos(new Ecr(7.0e6, 0, 0));
         return boost::make_shared<QuaternionOrbitData>(
             t0(), pos, vel, boost::math::quaternion<double>(1, 0, 0, 0));

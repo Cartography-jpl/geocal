@@ -3,7 +3,7 @@
 #include "auto_derivative.h"
 #include "auto_derivative_quaternion.h"
 #include "constant.h"
-#include <boost/array.hpp>
+#include <array>
 #include <boost/math/quaternion.hpp>
 namespace GeoCal {
 class GroundCoordinate; // Forward declaration.
@@ -21,7 +21,7 @@ public:
   /// and length.
   //-----------------------------------------------------------------------
 
-  boost::array<T, 3> look_vector{};
+  std::array<T, 3> look_vector{};
 
   //-----------------------------------------------------------------------
   /// Look vector as a quaternion.
@@ -48,9 +48,9 @@ public:
   /// This is the direction, as a unit vector.
   //-----------------------------------------------------------------------
 
-  boost::array<T, 3> direction() const
+  std::array<T, 3> direction() const
   {
-    boost::array<T, 3> res{};
+    std::array<T, 3> res{};
     T l = length();
     res[0] = look_vector[0] / l;
     res[1] = look_vector[1] / l;
@@ -77,7 +77,7 @@ protected:
 
   LookVector() = default;
 
-  explicit LookVector(const boost::array<T, 3>& Lv) { look_vector = Lv; }
+  explicit LookVector(const std::array<T, 3>& Lv) { look_vector = Lv; }
 
   LookVector(const T& x, const T& y, const T& z)
   {
@@ -122,7 +122,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit ScLookVector(const boost::array<double, 3>& Lv)
+  explicit ScLookVector(const std::array<double, 3>& Lv)
     : LookVector<double>(Lv)
   {
   }
@@ -168,7 +168,7 @@ public:
   //-----------------------------------------------------------------------
 
   explicit ScLookVectorWithDerivative(
-      const boost::array<AutoDerivative<double>, 3>& Lv)
+      const std::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
   }
@@ -221,7 +221,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit CartesianInertialLookVector(const boost::array<double, 3>& Lv)
+  explicit CartesianInertialLookVector(const std::array<double, 3>& Lv)
     : LookVector<double>(Lv)
   {
   }
@@ -266,7 +266,7 @@ public:
   //-----------------------------------------------------------------------
 
   explicit CartesianInertialLookVectorWithDerivative(
-      const boost::array<AutoDerivative<double>, 3>& Lv)
+      const std::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
   }
@@ -312,7 +312,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit CartesianFixedLookVector(const boost::array<double, 3>& Lv)
+  explicit CartesianFixedLookVector(const std::array<double, 3>& Lv)
     : LookVector<double>(Lv)
   {
   }
@@ -363,7 +363,7 @@ public:
   //-----------------------------------------------------------------------
 
   explicit CartesianFixedLookVectorWithDerivative(
-      const boost::array<AutoDerivative<double>, 3>& Lv)
+      const std::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
   }
@@ -438,7 +438,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit LnLookVector(const boost::array<double, 3>& Lv)
+  explicit LnLookVector(const std::array<double, 3>& Lv)
     : LookVector<double>(Lv)
   {
   }
@@ -548,7 +548,7 @@ public:
   //-----------------------------------------------------------------------
 
   explicit LnLookVectorWithDerivative(
-      const boost::array<AutoDerivative<double>, 3>& Lv)
+      const std::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
   }
@@ -614,7 +614,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit DcsLookVector(const boost::array<double, 3>& Lv)
+  explicit DcsLookVector(const std::array<double, 3>& Lv)
     : LookVector<double>(Lv)
   {
   }
@@ -657,7 +657,7 @@ public:
   //-----------------------------------------------------------------------
 
   explicit DcsLookVectorWithDerivative(
-      const boost::array<AutoDerivative<double>, 3>& Lv)
+      const std::array<AutoDerivative<double>, 3>& Lv)
     : LookVector<AutoDerivative<double>>(Lv)
   {
   }

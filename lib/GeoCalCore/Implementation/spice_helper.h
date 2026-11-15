@@ -4,7 +4,7 @@
 #include "ground_coordinate.h"
 #include <string>
 #include <regex>
-#include <boost/array.hpp>
+#include <array>
 #include <boost/math/quaternion.hpp>
 #include <sys/types.h>
 #include <filesystem>
@@ -102,23 +102,23 @@ public:
   static void conversion_matrix2(const std::string& From, const std::string& To,
                                  const Time& T);
   static void conversion(const std::string& From, const std::string& To,
-                         const Time& T, const boost::array<double, 3>& pin,
-                         boost::array<double, 3>& pout);
+                         const Time& T, const std::array<double, 3>& pin,
+                         std::array<double, 3>& pout);
   static void conversion(const std::string& From, const std::string& To,
-                         const Time& T, const boost::array<double, 6>& pin,
-                         boost::array<double, 6>& pout);
+                         const Time& T, const std::array<double, 6>& pin,
+                         std::array<double, 6>& pout);
   static void sub_solar_point_calc(const std::string& Body,
                                    const std::string& Ref_frame, const Time& T,
-                                   boost::array<double, 3>& pout,
-                                   boost::array<double, 3>& pout2);
+                                   std::array<double, 3>& pout,
+                                   std::array<double, 3>& pout2);
   static void sub_body_point_calc(const std::string& Body,
                                   const std::string& Body2,
                                   const std::string& Ref_frame, const Time& T,
-                                  boost::array<double, 3>& pout,
-                                  boost::array<double, 3>& pout2);
+                                  std::array<double, 3>& pout,
+                                  std::array<double, 3>& pout2);
   static void state_vector(int Body_id, const std::string& Target_name,
-                           const Time& T, boost::array<double, 3>& Pos,
-                           boost::array<double, 3>& Vel,
+                           const Time& T, std::array<double, 3>& Pos,
+                           std::array<double, 3>& Vel,
                            const std::string& Abcorr = "NONE");
   static std::vector<boost::shared_ptr<GroundCoordinate>>
   boresight_and_footprint(const Time& T, int Body_id,
@@ -151,8 +151,8 @@ public:
   void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
                    CartesianInertial& To) override;
   void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
-                   const boost::array<double, 3>& Vel_cf, CartesianInertial& To,
-                   boost::array<double, 3>& Vel_ci) override;
+                   const std::array<double, 3>& Vel_cf, CartesianInertial& To,
+                   std::array<double, 3>& Vel_ci) override;
   void to_fixed(int Body_id, const Time& T, double Ci_to_cf[3][3]) override;
   void to_fixed_with_vel(int Body_id, const Time& T,
                          double Ci_to_cf[6][6]) override;
@@ -161,8 +161,8 @@ public:
   void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,
                 CartesianFixed& To) override;
   void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,
-                const boost::array<double, 3>& Vel_ci, CartesianFixed& To,
-                boost::array<double, 3>& Vel_cf) override;
+                const std::array<double, 3>& Vel_ci, CartesianFixed& To,
+                std::array<double, 3>& Vel_cf) override;
   void sub_solar_point(int Body_id, const Time& T, CartesianFixed& P) override;
   double solar_distance(int Body_id, const Time& T) override;
   void sub_body_point(int Body_id, int Body2_id, const Time& T,

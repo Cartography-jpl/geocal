@@ -53,7 +53,7 @@ public:
 
   int unchecked_read(int Line, int Sample) const override
   {
-    boost::array<index, 2> i = {{Line, Sample}};
+    std::array<index, 2> i = {{Line, Sample}};
     return data_->get_int(i);
   }
 
@@ -63,7 +63,7 @@ public:
 
   double unchecked_read_double(int Line, int Sample) const override
   {
-    boost::array<index, 2> i = {{Line, Sample}};
+    std::array<index, 2> i = {{Line, Sample}};
     return data_->get_double(i);
   }
 
@@ -80,8 +80,8 @@ public:
   void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
                 int* Res) const override
   {
-    boost::array<index, 2> min_index = {{Lstart, Sstart}};
-    boost::array<index, 2> max_index = {
+    std::array<index, 2> min_index = {{Lstart, Sstart}};
+    std::array<index, 2> max_index = {
         {Lstart + Number_line, Sstart + Number_sample}};
     data_->read_int(min_index, max_index, Res);
   }
@@ -90,8 +90,8 @@ public:
                                       int Number_sample) const override
   {
     RasterImage::check_read_size(Number_line, Number_sample);
-    boost::array<index, 2> min_index = {{Lstart, Sstart}};
-    boost::array<index, 2> max_index = {
+    std::array<index, 2> min_index = {{Lstart, Sstart}};
+    std::array<index, 2> max_index = {
         {Lstart + Number_line, Sstart + Number_sample}};
     blitz::Array<double, 2> res(Number_line, Number_sample);
     data_->read_double(min_index, max_index, res.data());
@@ -104,13 +104,13 @@ public:
 
   void unchecked_write(int Line, int Sample, int Val) override
   {
-    boost::array<index, 2> i = {{Line, Sample}};
+    std::array<index, 2> i = {{Line, Sample}};
     data_->write_int(i, Val);
   }
 
   void unchecked_write(int Line, int Sample, double Val) override
   {
-    boost::array<index, 2> i = {{Line, Sample}};
+    std::array<index, 2> i = {{Line, Sample}};
     data_->write_double(i, Val);
   }
 
@@ -121,8 +121,8 @@ public:
   void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
                  const int* V) override
   {
-    boost::array<index, 2> min_index = {{Lstart, Sstart}};
-    boost::array<index, 2> max_index = {
+    std::array<index, 2> min_index = {{Lstart, Sstart}};
+    std::array<index, 2> max_index = {
         {Lstart + Number_line, Sstart + Number_sample}};
     data_->write_int_arr(min_index, max_index, V);
   }
@@ -130,8 +130,8 @@ public:
   void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
                  const double* V) override
   {
-    boost::array<index, 2> min_index = {{Lstart, Sstart}};
-    boost::array<index, 2> max_index = {
+    std::array<index, 2> min_index = {{Lstart, Sstart}};
+    std::array<index, 2> max_index = {
         {Lstart + Number_line, Sstart + Number_sample}};
     data_->write_double_arr(min_index, max_index, V);
   }

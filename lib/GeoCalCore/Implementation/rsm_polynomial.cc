@@ -356,7 +356,7 @@ void RsmPolynomial::fitted_coefficent(const blitz::Array<double, 1>& Fc)
 /// This is really only useful for testing, comparing against our RPC code
 //-----------------------------------------------------------------------
 
-void RsmPolynomial::set_rpc_coeff(const boost::array<double, 20>& V)
+void RsmPolynomial::set_rpc_coeff(const std::array<double, 20>& V)
 {
   if(coefficient_.rows() < 4 || coefficient_.cols() < 4 ||
      coefficient_.depth() < 4)

@@ -41,8 +41,8 @@ public:
   double interpolate(double Line, double Sample) const;
   boost::shared_ptr<RasterImage> overview(int Min_number_sample) const;
   // Don't bother with this, since we need to convert from
-  //boost::array. Revisit if we actually need this
-  //boost::array<double, 2> interpolate_derivative(double Line, double Sample) 
+  //std::array. Revisit if we actually need this
+  //std::array<double, 2> interpolate_derivative(double Line, double Sample) 
   //  const;
   double interpolate(const ImageCoordinate& Ic) const;
   %python_attribute(copy_needs_double, bool)

@@ -34,7 +34,7 @@ Dem::intersect(const CartesianFixed& Cf, const CartesianFixedLookVector& Lv,
   // Find the starting length for the ray.
   boost::shared_ptr<CartesianFixed> cf2 =
       Cf.reference_surface_intersect_approximate(Lv, Max_height);
-  boost::array<double, 3> t(cf2->position);
+  std::array<double, 3> t(cf2->position);
   for(std::size_t i = 0; i < 3; ++i)
     t[i] -= Cf.position[i];
   double start_length = norm(t);
@@ -58,12 +58,12 @@ Dem::intersect_start_length(const CartesianFixed& Cf,
                             const CartesianFixedLookVector& Lv,
                             double Resolution, double Start_length) const
 {
-  boost::array<double, 3> ldir(Lv.direction());
+  std::array<double, 3> ldir(Lv.direction());
   boost::shared_ptr<CartesianFixed> cf2 = Cf.create(Cf.position);
   for(std::size_t i = 0; i < 3; ++i)
     cf2->position[i] += Start_length * ldir[i];
   // Determine how far a unit move in Lv direction step along the earth.
-  boost::array<double, 3> t = cf2->position;
+  std::array<double, 3> t = cf2->position;
   for(std::size_t i = 0; i < 3; ++i)
     t[i] += ldir[i];
   double d = distance(*cf2, *cf2->create(t));

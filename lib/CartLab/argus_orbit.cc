@@ -246,7 +246,7 @@ void ArgusOrbit::init(const std::string& Fname)
   is >> ln >> ln2 >> std::ws; // Epoch
   Time epoch = Time::parse_time(ln + " " + ln2);
   ln_n += 1;
-  boost::array<double, 3> vel = {{0.0, 0.0, 0.0}};
+  std::array<double, 3> vel = {{0.0, 0.0, 0.0}};
   using time_data_map = std::multimap<Time, boost::shared_ptr<ArgusOrbitData>>;
 
   /// Orbit data, indexed by the Time. This is a multimap because it

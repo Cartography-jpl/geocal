@@ -5,7 +5,7 @@ import shutil
 
 import numpy as np
 import pytest
-from fixtures.require_check import require_pynitf, require_vicar
+from fixtures.require_check import require_pynitf, require_spice, require_vicar
 from swig_smoke_table import (
     mk_igc,
     mk_mapinfo,
@@ -216,7 +216,16 @@ def test_igc_multiple_pass():
 def test_tiled_file_base(unit_test_data):
     img = GdalRasterImage(str(unit_test_data / "dem_foot.tif"))
     tf = img.tile_file_base
-    assert tf.size is not None and tf.tile_size is not None
+    # The index arrays (std::array<std::ptrdiff_t, 2>) are numpy arrays
+    assert list(tf.size) == [img.number_line, img.number_sample]
+    assert len(tf.tile_size) == 2
+    # Arguments take any sequence of 2 integers
+    assert tf.get_double([0, 0]) == img.read_double(0, 0, 1, 1)[0, 0]
+    assert tf.get_int(np.array([1, 2])) == img.read(1, 2, 1, 1)[0, 0]
+    with pytest.raises(ValueError):
+        tf.get_double([0, 0, 0])
+    with pytest.raises(TypeError):
+        tf.get_double([0.5, 0])
     tf.reset_number_swap()
     assert tf.number_swap == 0
     img.read(0, 0, 5, 5)
@@ -381,3 +390,17 @@ def test_mspi_gimbal(unit_test_data):
         + q2.R_component_4**2
     )
     assert n2 == pytest.approx(1.0)
+
+
+# ---------------------------------------------------------------------
+# SpiceHelper.state_vector returns the position and velocity
+# ---------------------------------------------------------------------
+@require_spice
+def test_spice_state_vector():
+    t = geocal.Time.parse_time("2003-01-04T05:00:00Z")
+    pos, vel = geocal.SpiceHelper.state_vector(399, "MOON", t)
+    assert isinstance(pos, np.ndarray) and pos.shape == (3,)
+    assert isinstance(vel, np.ndarray) and vel.shape == (3,)
+    assert 3.56e8 < np.linalg.norm(pos) < 4.07e8
+    with pytest.raises(RuntimeError):
+        geocal.SpiceHelper.state_vector(399, "NO_SUCH_TARGET", t)

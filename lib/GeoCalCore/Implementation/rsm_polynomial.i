@@ -24,7 +24,7 @@ public:
   (const blitz::Array<double, 1>& X,
    const blitz::Array<double, 1>& Y, const blitz::Array<double, 1>& Z) const;
   blitz::Array<double, 1> jacobian(double X, double Y, double Z) const;
-  void set_rpc_coeff(const boost::array<double, 20>& V);
+  void set_rpc_coeff(const std::array<double, 20>& V);
   %python_attribute(coefficient, blitz::Array<double, 3>);
   %python_attribute_with_set(fitted_coefficent, blitz::Array<double, 1>);
   %python_attribute(is_denominator, bool);

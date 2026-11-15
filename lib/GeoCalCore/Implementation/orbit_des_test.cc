@@ -259,7 +259,7 @@ struct DesTruth {
   {
     blitz::Array<double, 1> pv = p.pos_vel(t);
     boost::shared_ptr<OrbitData> od = korb.orbit_data(t);
-    boost::array<double, 3> e{};
+    std::array<double, 3> e{};
     if(p.is_cf())
       e = od->position_cf()->position;
     else
@@ -272,7 +272,7 @@ struct DesTruth {
   {
     blitz::Array<double, 1> pv = p.pos_vel(t);
     boost::shared_ptr<OrbitData> od = korb.orbit_data(t);
-    boost::array<double, 3> e{};
+    std::array<double, 3> e{};
     if(p.is_cf())
       e = od->velocity_cf();
     else

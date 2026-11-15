@@ -44,7 +44,7 @@ public:
     return res;
   }
   double cf_to_rc[3][3]{};
-  boost::array<double, 3> cf_offset{};
+  std::array<double, 3> cf_offset{};
   boost::shared_ptr<CartesianFixed> cf_prototype;
 private:
   GEOCAL_SERIALIZABLE();
@@ -94,7 +94,7 @@ public:
   /// Position
   //-----------------------------------------------------------------------
 
-  boost::array<double, 3> position{};
+  std::array<double, 3> position{};
 private:
   GEOCAL_SERIALIZABLE();
 };

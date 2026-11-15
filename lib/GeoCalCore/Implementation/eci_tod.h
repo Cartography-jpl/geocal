@@ -36,7 +36,7 @@ public:
   /// Create an Eci with the given position in meters.
   //-----------------------------------------------------------------------
 
-  explicit EciTod(const boost::array<double, 3>& Pos) { position = Pos; }
+  explicit EciTod(const std::array<double, 3>& Pos) { position = Pos; }
   boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
   void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override;
   void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const override;
@@ -46,7 +46,7 @@ public:
   //-----------------------------------------------------------------------
 
   boost::shared_ptr<CartesianInertial>
-  create(boost::array<double, 3> P) const override
+  create(std::array<double, 3> P) const override
   {
     return boost::shared_ptr<CartesianInertial>(new EciTod(P));
   }

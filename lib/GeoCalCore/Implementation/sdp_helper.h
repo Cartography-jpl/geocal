@@ -41,8 +41,8 @@ public:
   void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
                    CartesianInertial& To) override;
   void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
-                   const boost::array<double, 3>& Vel_cf, CartesianInertial& To,
-                   boost::array<double, 3>& Vel_ci) override;
+                   const std::array<double, 3>& Vel_cf, CartesianInertial& To,
+                   std::array<double, 3>& Vel_ci) override;
   void to_fixed(int Body_id, const Time& T, double Ci_to_cf[3][3]) override;
   void to_fixed_with_vel(int Body_id, const Time& T,
                          double Ci_to_cf[6][6]) override;
@@ -51,8 +51,8 @@ public:
   void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,
                 CartesianFixed& To) override;
   void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,
-                const boost::array<double, 3>& Vel_ci, CartesianFixed& To,
-                boost::array<double, 3>& Vel_cf) override;
+                const std::array<double, 3>& Vel_ci, CartesianFixed& To,
+                std::array<double, 3>& Vel_cf) override;
   void sub_solar_point(int Body_id, const Time& T, CartesianFixed& P) override;
   double solar_distance(int Body_id, const Time& T) override;
   void sub_body_point([[maybe_unused]] int Body_id,

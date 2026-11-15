@@ -65,7 +65,7 @@ public:
   /// Create an PlanetFixed with the given position in meters.
   //-----------------------------------------------------------------------
 
-  PlanetFixed(const boost::array<double, 3>& Pos, int Naif_code)
+  PlanetFixed(const std::array<double, 3>& Pos, int Naif_code)
     : naif_code_(Naif_code)
   {
     position = Pos;
@@ -85,7 +85,7 @@ public:
   //-----------------------------------------------------------------------
 
   boost::shared_ptr<CartesianFixed>
-  create(boost::array<double, 3> P) const override
+  create(std::array<double, 3> P) const override
   {
     return boost::shared_ptr<CartesianFixed>(new PlanetFixed(P, naif_code_));
   }
@@ -211,7 +211,7 @@ public:
   /// Create an PlanetInertial with the given position in meters.
   //-----------------------------------------------------------------------
 
-  PlanetInertial(const boost::array<double, 3>& Pos, int Naif_code)
+  PlanetInertial(const std::array<double, 3>& Pos, int Naif_code)
     : naif_code_(Naif_code)
   {
     position = Pos;
@@ -247,7 +247,7 @@ public:
   //-----------------------------------------------------------------------
 
   boost::shared_ptr<CartesianInertial>
-  create(boost::array<double, 3> P) const override
+  create(std::array<double, 3> P) const override
   {
     return boost::shared_ptr<CartesianInertial>(
         new PlanetInertial(P, naif_code_));

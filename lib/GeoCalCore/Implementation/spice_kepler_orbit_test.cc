@@ -28,7 +28,7 @@ public:
 };
 
 namespace {
-double norm3(const boost::array<double, 3>& v)
+double norm3(const std::array<double, 3>& v)
 {
   return sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
@@ -49,8 +49,8 @@ BOOST_AUTO_TEST_CASE(conserved_quantities)
   double am = a * 1000;
   for(double dt : {0.0, 100.0, 1234.5, 3000.0, -2500.0}) {
     boost::shared_ptr<OrbitData> od = orb->orbit_data(t0 + dt);
-    boost::array<double, 3> p = od->position_ci()->position;
-    boost::array<double, 3> v = od->velocity_ci();
+    std::array<double, 3> p = od->position_ci()->position;
+    std::array<double, 3> v = od->velocity_ci();
     double r = norm3(p);
     // Distance is between perigee and apogee
     BOOST_CHECK(r >= am * (1 - ecc) * (1 - 1e-9));
@@ -59,17 +59,17 @@ BOOST_AUTO_TEST_CASE(conserved_quantities)
     BOOST_CHECK_CLOSE(norm3(v) * norm3(v), mu_m * (2 / r - 1 / am), 1e-8);
     // Angular momentum: size sqrt(mu a (1 - e^2)), and the z component gives
     // the inclination
-    boost::array<double, 3> h = {{p[1] * v[2] - p[2] * v[1],
-                                  p[2] * v[0] - p[0] * v[2],
-                                  p[0] * v[1] - p[1] * v[0]}};
+    std::array<double, 3> h = {{p[1] * v[2] - p[2] * v[1],
+                                p[2] * v[0] - p[0] * v[2],
+                                p[0] * v[1] - p[1] * v[0]}};
     BOOST_CHECK_CLOSE(norm3(h), sqrt(mu_m * am * (1 - ecc * ecc)), 1e-8);
     BOOST_CHECK_CLOSE(h[2] / norm3(h), cos(inc), 1e-6);
   }
   // At the epoch with mean anomaly 0.3 we haven't reached perigee yet: check
   // the radial velocity sign. Mean anomaly increases from 0.3, perigee is at
   // 2 pi, so r increases from epoch until apogee at pi.
-  boost::array<double, 3> p0 = orb->orbit_data(t0)->position_ci()->position;
-  boost::array<double, 3> v0 = orb->orbit_data(t0)->velocity_ci();
+  std::array<double, 3> p0 = orb->orbit_data(t0)->position_ci()->position;
+  std::array<double, 3> v0 = orb->orbit_data(t0)->velocity_ci();
   BOOST_CHECK(p0[0] * v0[0] + p0[1] * v0[1] + p0[2] * v0[2] > 0);
 }
 
@@ -80,18 +80,18 @@ BOOST_AUTO_TEST_CASE(period)
   boost::shared_ptr<SpiceKeplerOrbit> orb = orbit();
   double local_period = 2 * Constant::pi * sqrt(a * a * a / mu); // seconds
   Time t = t0 + 321.0;
-  boost::array<double, 3> p1 = orb->orbit_data(t)->position_ci()->position;
-  boost::array<double, 3> p2 =
+  std::array<double, 3> p1 = orb->orbit_data(t)->position_ci()->position;
+  std::array<double, 3> p2 =
       orb->orbit_data(t + local_period)->position_ci()->position;
-  boost::array<double, 3> v1 = orb->orbit_data(t)->velocity_ci();
-  boost::array<double, 3> v2 = orb->orbit_data(t + local_period)->velocity_ci();
+  std::array<double, 3> v1 = orb->orbit_data(t)->velocity_ci();
+  std::array<double, 3> v2 = orb->orbit_data(t + local_period)->velocity_ci();
   for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_SMALL(p1[i] - p2[i], 0.1);
     BOOST_CHECK_SMALL(v1[i] - v2[i], 1e-4);
   }
   // Half way through the period we are on the opposite side, and the
   // radial velocity has flipped sign
-  boost::array<double, 3> p3 =
+  std::array<double, 3> p3 =
       orb->orbit_data(t + local_period / 2)->position_ci()->position;
   BOOST_CHECK(p1[0] * p3[0] + p1[1] * p3[1] + p1[2] * p3[2] < 0);
 }
@@ -105,22 +105,22 @@ BOOST_AUTO_TEST_CASE(attitude)
   const double tol = 1e-4;
   Time t = t0 + 456.0;
   boost::shared_ptr<OrbitData> od = orb->orbit_data(t);
-  boost::array<double, 3> p = od->position_ci()->position;
-  boost::array<double, 3> v = od->velocity_ci();
+  std::array<double, 3> p = od->position_ci()->position;
+  std::array<double, 3> v = od->velocity_ci();
   // z axis of spacecraft points to nadir
-  boost::array<double, 3> z =
+  std::array<double, 3> z =
       od->ci_look_vector(ScLookVector(0, 0, 1)).look_vector;
   double r = norm3(p);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(z[i] + p[i] / r, tol);
   // x axis is in direction of velocity (to the extent it is perpendicular to z)
-  boost::array<double, 3> x =
+  std::array<double, 3> x =
       od->ci_look_vector(ScLookVector(1, 0, 0)).look_vector;
   BOOST_CHECK_CLOSE(norm3(x), 1.0, 1e-2);
   BOOST_CHECK_SMALL(x[0] * z[0] + x[1] * z[1] + x[2] * z[2], tol);
   BOOST_CHECK(x[0] * v[0] + x[1] * v[1] + x[2] * v[2] > 0.99 * norm3(v));
   // Right handed
-  boost::array<double, 3> y =
+  std::array<double, 3> y =
       od->ci_look_vector(ScLookVector(0, 1, 0)).look_vector;
   BOOST_CHECK_SMALL(y[0] - (z[1] * x[2] - z[2] * x[1]), tol);
   BOOST_CHECK_SMALL(y[1] - (z[2] * x[0] - z[0] * x[2]), tol);

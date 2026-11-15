@@ -170,7 +170,7 @@ public:
   /// Return position as a pointer.
   //-----------------------------------------------------------------------
 
-  virtual boost::array<AutoDerivative<double>, 3>
+  virtual std::array<AutoDerivative<double>, 3>
   position_ci_with_derivative() const = 0;
 
   //-----------------------------------------------------------------------
@@ -183,7 +183,7 @@ public:
   /// Return position as a pointer.
   //-----------------------------------------------------------------------
 
-  virtual boost::array<AutoDerivative<double>, 3>
+  virtual std::array<AutoDerivative<double>, 3>
   position_cf_with_derivative() const = 0;
 
   //-----------------------------------------------------------------------
@@ -191,14 +191,14 @@ public:
   /// CartesianInertial coordinate system as position (e.g., ECI).
   //-----------------------------------------------------------------------
 
-  virtual boost::array<double, 3> velocity_ci() const = 0;
+  virtual std::array<double, 3> velocity_ci() const = 0;
 
   //-----------------------------------------------------------------------
   /// Return velocity. This is in meters per second, in same
   /// CartesianInertial coordinate system as position (e.g., ECI).
   //-----------------------------------------------------------------------
 
-  virtual boost::array<AutoDerivative<double>, 3>
+  virtual std::array<AutoDerivative<double>, 3>
   velocity_ci_with_derivative() const = 0;
 
   //-----------------------------------------------------------------------
@@ -206,14 +206,14 @@ public:
   /// CartesianFixed coordinate system as position (e.g., ECR).
   //-----------------------------------------------------------------------
 
-  virtual boost::array<double, 3> velocity_cf() const = 0;
+  virtual std::array<double, 3> velocity_cf() const = 0;
 
   //-----------------------------------------------------------------------
   /// Return velocity. This is in meters per second, in same
   /// CartesianFixed coordinate system as position (e.g., ECI).
   //-----------------------------------------------------------------------
 
-  virtual boost::array<AutoDerivative<double>, 3>
+  virtual std::array<AutoDerivative<double>, 3>
   velocity_cf_with_derivative() const = 0;
 
   //-----------------------------------------------------------------------
@@ -290,31 +290,31 @@ class QuaternionOrbitData : public OrbitData {
 public:
   QuaternionOrbitData(
       const QuaternionOrbitData& Start,
-      const boost::array<AutoDerivative<double>, 3>& Pos_off,
+      const std::array<AutoDerivative<double>, 3>& Pos_off,
       const boost::math::quaternion<AutoDerivative<double>>& Sc_to_sc_corr);
 
   ~QuaternionOrbitData() override = default;
   QuaternionOrbitData(const QuaternionOrbitData& Start,
-                      const boost::array<double, 3>& Pos_off,
+                      const std::array<double, 3>& Pos_off,
                       const boost::math::quaternion<double>& Sc_to_sc_corr);
   QuaternionOrbitData(Time Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
-                      const boost::array<double, 3>& vel_fixed,
+                      const std::array<double, 3>& vel_fixed,
                       const boost::math::quaternion<double>& sc_to_cf_q);
   QuaternionOrbitData(
       const TimeWithDerivative& Tm,
       const boost::shared_ptr<CartesianFixed>& pos_cf,
-      const boost::array<AutoDerivative<double>, 3>& pos_cf_with_der,
-      const boost::array<AutoDerivative<double>, 3>& vel_fixed,
+      const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
+      const std::array<AutoDerivative<double>, 3>& vel_fixed,
       const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q);
   QuaternionOrbitData(Time Tm,
                       const boost::shared_ptr<CartesianInertial>& pos_ci,
-                      const boost::array<double, 3>& vel_inertial,
+                      const std::array<double, 3>& vel_inertial,
                       const boost::math::quaternion<double>& sc_to_ci_q);
   QuaternionOrbitData(
       const TimeWithDerivative& Tm,
       const boost::shared_ptr<CartesianInertial>& pos_ci,
-      const boost::array<AutoDerivative<double>, 3>& pos_ci_with_der,
-      const boost::array<AutoDerivative<double>, 3>& vel_inertial,
+      const std::array<AutoDerivative<double>, 3>& pos_ci_with_der,
+      const std::array<AutoDerivative<double>, 3>& vel_inertial,
       const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q);
   QuaternionOrbitData(const QuaternionOrbitData& V);
   QuaternionOrbitData& operator=(const QuaternionOrbitData&) = delete;
@@ -373,11 +373,11 @@ public:
   /// Return position as a pointer.
   //-----------------------------------------------------------------------
 
-  boost::array<AutoDerivative<double>, 3>
+  std::array<AutoDerivative<double>, 3>
   position_ci_with_derivative() const override
   {
     fill_in_ci_to_cf();
-    boost::array<AutoDerivative<double>, 3> res = {
+    std::array<AutoDerivative<double>, 3> res = {
         {pos_ci_with_der.R_component_2(), pos_ci_with_der.R_component_3(),
          pos_ci_with_der.R_component_4()}};
     return res;
@@ -393,20 +393,20 @@ public:
   /// Return position as a ptr.
   //-----------------------------------------------------------------------
 
-  boost::array<AutoDerivative<double>, 3>
+  std::array<AutoDerivative<double>, 3>
   position_cf_with_derivative() const override
   {
-    boost::array<AutoDerivative<double>, 3> res = {
+    std::array<AutoDerivative<double>, 3> res = {
         {pos_with_der.R_component_2(), pos_with_der.R_component_3(),
          pos_with_der.R_component_4()}};
     return res;
   }
 
-  boost::array<double, 3> velocity_ci() const override;
-  boost::array<AutoDerivative<double>, 3>
+  std::array<double, 3> velocity_ci() const override;
+  std::array<AutoDerivative<double>, 3>
   velocity_ci_with_derivative() const override;
-  boost::array<double, 3> velocity_cf() const override;
-  boost::array<AutoDerivative<double>, 3>
+  std::array<double, 3> velocity_cf() const override;
+  std::array<AutoDerivative<double>, 3>
   velocity_cf_with_derivative() const override;
 
   //-----------------------------------------------------------------------
@@ -496,22 +496,22 @@ protected:
   QuaternionOrbitData() : have_ci_to_cf(false) {}
 
   void initialize(Time Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
-                  const boost::array<double, 3>& vel_fixed,
+                  const std::array<double, 3>& vel_fixed,
                   const boost::math::quaternion<double>& sc_to_cf_q);
   void
   initialize(const TimeWithDerivative& Tm,
              const boost::shared_ptr<CartesianFixed>& pos_cf,
-             const boost::array<AutoDerivative<double>, 3>& pos_cf_with_der,
-             const boost::array<AutoDerivative<double>, 3>& vel_fixed,
+             const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
+             const std::array<AutoDerivative<double>, 3>& vel_fixed,
              const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q);
   void initialize(Time Tm, const boost::shared_ptr<CartesianInertial>& pos_ci,
-                  const boost::array<double, 3>& vel_inertial,
+                  const std::array<double, 3>& vel_inertial,
                   const boost::math::quaternion<double>& sc_to_ci_q);
   void
   initialize(const TimeWithDerivative& Tm,
              const boost::shared_ptr<CartesianInertial>& pos_ci,
-             const boost::array<AutoDerivative<double>, 3>& pos_ci_with_der,
-             const boost::array<AutoDerivative<double>, 3>& vel_inertial,
+             const std::array<AutoDerivative<double>, 3>& pos_ci_with_der,
+             const std::array<AutoDerivative<double>, 3>& vel_inertial,
              const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q);
 
 
@@ -753,7 +753,7 @@ public:
     return orbit_data(T)->position_ci();
   }
 
-  virtual boost::array<AutoDerivative<double>, 3>
+  virtual std::array<AutoDerivative<double>, 3>
   position_ci_with_derivative(const TimeWithDerivative& T) const
   {
     return orbit_data(T)->position_ci_with_derivative();
@@ -769,7 +769,7 @@ public:
     return orbit_data(T)->position_cf();
   }
 
-  virtual boost::array<AutoDerivative<double>, 3>
+  virtual std::array<AutoDerivative<double>, 3>
   position_cf_with_derivative(const TimeWithDerivative& T) const
   {
     return orbit_data(T)->position_cf_with_derivative();
@@ -780,7 +780,7 @@ public:
   /// system as position.
   //-----------------------------------------------------------------------
 
-  virtual boost::array<double, 3> velocity_ci(Time T) const
+  virtual std::array<double, 3> velocity_ci(Time T) const
   {
     return orbit_data(T)->velocity_ci();
   }
@@ -816,19 +816,19 @@ public:
   virtual boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const = 0;
   virtual void print(std::ostream& Os) const { Os << "Orbit"; }
-  static void interpolate(const boost::array<double, 3>& P1,
-                          const boost::array<double, 3>& V1,
-                          const boost::array<double, 3>& P2,
-                          const boost::array<double, 3>& V2, double toffset,
-                          double tspace, boost::array<double, 3>& Pres,
-                          boost::array<double, 3>& Vres);
-  static void interpolate(const boost::array<AutoDerivative<double>, 3>& P1,
-                          const boost::array<AutoDerivative<double>, 3>& V1,
-                          const boost::array<AutoDerivative<double>, 3>& P2,
-                          const boost::array<AutoDerivative<double>, 3>& V2,
+  static void interpolate(const std::array<double, 3>& P1,
+                          const std::array<double, 3>& V1,
+                          const std::array<double, 3>& P2,
+                          const std::array<double, 3>& V2, double toffset,
+                          double tspace, std::array<double, 3>& Pres,
+                          std::array<double, 3>& Vres);
+  static void interpolate(const std::array<AutoDerivative<double>, 3>& P1,
+                          const std::array<AutoDerivative<double>, 3>& V1,
+                          const std::array<AutoDerivative<double>, 3>& P2,
+                          const std::array<AutoDerivative<double>, 3>& V2,
                           const AutoDerivative<double>& toffset, double tspace,
-                          boost::array<AutoDerivative<double>, 3>& Pres,
-                          boost::array<AutoDerivative<double>, 3>& Vres);
+                          std::array<AutoDerivative<double>, 3>& Pres,
+                          std::array<AutoDerivative<double>, 3>& Vres);
   static boost::math::quaternion<double>
   interpolate(const boost::math::quaternion<double>& Q1,
               const boost::math::quaternion<double>& Q2, double toffset,

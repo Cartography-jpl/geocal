@@ -122,15 +122,35 @@ def test_array_autoderivative_1():
     assert a.data() is not None and a.datav() is not None
 
 
-def test_boost_array_autoderivative_3():
-    a = geocal.BoostArrayAutoDerivativeDouble_3()
-    assert a.size == 3
-    a.set([var(1.0, 0), var(2.0, 1), var(3.0, 0)])
-    assert [a[i].value for i in range(3)] == [1.0, 2.0, 3.0]
+def test_array_autoderivative_3():
+    # std::array<AutoDerivative<double>, 3>, SWIG's own std::array wrapper
+    a = geocal.ArrayAutoDerivativeDouble_3()
+    assert len(a) == 3
+    for i, v in enumerate([var(1.0, 0), var(2.0, 1), var(3.0, 0)]):
+        a[i] = v
+    assert [t.value for t in a] == [1.0, 2.0, 3.0]
     a[1] = var(9.0, 0)
     assert a[1].value == 9.0
     assert list(a[1].gradient) == [1.0, 0.0]
-    # Bug: no bounds check, a[5] segfaults. Not tested.
+    with pytest.raises(IndexError):
+        a[3]
+    # A list or tuple of 3 AutoDerivativeDouble works as an argument, and a
+    # returned array is a tuple
+    lv = geocal.CartesianFixedLookVectorWithDerivative(
+        [var(1.0, 0), var(2.0, 1), var(3.0, 0)]
+    )
+    assert isinstance(lv.look_vector, tuple)
+    assert [t.value for t in lv.look_vector] == [1.0, 2.0, 3.0]
+    assert list(lv.look_vector[1].gradient) == [0.0, 1.0]
+    lv2 = geocal.CartesianFixedLookVectorWithDerivative(a)
+    assert lv2.look_vector[1].value == 9.0
+    # The wrong length or type is an error
+    with pytest.raises((TypeError, ValueError)):
+        geocal.CartesianFixedLookVectorWithDerivative([var(1.0, 0), var(2.0, 1)])
+    with pytest.raises((TypeError, ValueError)):
+        lv.look_vector = [var(1.0, 0)]
+    lv.look_vector = (var(4.0, 0), var(5.0, 1), var(6.0, 0))
+    assert [t.value for t in lv.look_vector] == [4.0, 5.0, 6.0]
 
 
 def test_array_ad_element_assign():

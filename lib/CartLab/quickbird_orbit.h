@@ -4,7 +4,7 @@
 #include "geocal_time.h"
 #include "orbit.h"
 #include <vector>
-#include <boost/array.hpp>
+#include <array>
 #include <fstream>
 #include <regex>
 #include <boost/math/quaternion.hpp>
@@ -60,7 +60,7 @@ public:
     if(!(p1 && p2 && p3))
       throw Exception("File \"" + file_name() +
                       "\" doesn't have all the expected values in it");
-    using d_ref = boost::array<double, D>;
+    using d_ref = std::array<double, D>;
     int lnum_expect = 1;
     for(d_ref& e : d) {
       getline(in, buf);
@@ -107,7 +107,7 @@ public:
   /// Data in the file.
   //-----------------------------------------------------------------------
 
-  const std::vector<boost::array<double, D>>& data() const { return d; }
+  const std::vector<std::array<double, D>>& data() const { return d; }
 
   //-----------------------------------------------------------------------
   /// File name we are reading.
@@ -117,7 +117,7 @@ public:
 protected:
   std::string fname;
 private:
-  std::vector<boost::array<double, D>> d;
+  std::vector<std::array<double, D>> d;
   double tspace{};
   Time stime;
 };
@@ -145,7 +145,7 @@ public:
   /// order is (1, 1), (1, 2), (1, 3), (2, 2), (2,3), (3, 3)).
   //-----------------------------------------------------------------------
 
-  const std::vector<boost::array<double, 12>>& ephemeris() const
+  const std::vector<std::array<double, 12>>& ephemeris() const
   {
     return data();
   }
@@ -199,10 +199,7 @@ public:
   /// quaternion conventions.
   //-----------------------------------------------------------------------
 
-  const std::vector<boost::array<double, 14>>& attitude() const
-  {
-    return data();
-  }
+  const std::vector<std::array<double, 14>>& attitude() const { return data(); }
 
   //-----------------------------------------------------------------------
   /// Print to a stream.

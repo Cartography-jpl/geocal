@@ -651,8 +651,8 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
                                                   top_pt[i][1], top_pt[i][2]);
   }
   // Check if linear ring is in a clockwise direction
-  boost::array<double, 3> t{};
-  boost::array<double, 3> x1{}, x2{};
+  std::array<double, 3> t{};
+  std::array<double, 3> x1{}, x2{};
   for(int i = 0; i < 3; ++i) {
     x1[static_cast<std::size_t>(i)] = bottom_pt[1][i] - bottom_pt[0][i];
     x2[static_cast<std::size_t>(i)] = bottom_pt[3][i] - bottom_pt[0][i];

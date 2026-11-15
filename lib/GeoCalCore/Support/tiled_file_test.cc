@@ -12,9 +12,8 @@ public:
   using index = TiledFile<int, 3>::index;
   using atype = blitz::Array<int, 3>;
 
-  TestClass(const boost::array<index, 3>& File_size,
-            const boost::array<index, 3>& Tile_size,
-            unsigned int Number_tile = 4)
+  TestClass(const std::array<index, 3>& File_size,
+            const std::array<index, 3>& Tile_size, unsigned int Number_tile = 4)
     : TiledFile<int, 3>(File_size, Tile_size, Number_tile),
       data(blitz::shape(static_cast<int>(File_size[0]),
                         static_cast<int>(File_size[1]),
@@ -22,9 +21,8 @@ public:
   {
     data = 0;
   }
-  void read_tile(const boost::array<index, 3>& Min_index,
-                 const boost::array<index, 3>& Max_index,
-                 int* Res) const override
+  void read_tile(const std::array<index, 3>& Min_index,
+                 const std::array<index, 3>& Max_index, int* Res) const override
   {
     for(int i1 = static_cast<int>(Min_index[0]); i1 < Max_index[0]; ++i1)
       for(int i2 = static_cast<int>(Min_index[1]); i2 < Max_index[1]; ++i2)
@@ -32,8 +30,8 @@ public:
             ++i3, ++Res)
           *Res = data(i1, i2, i3);
   }
-  void write_tile(const boost::array<index, 3>& Min_index,
-                  const boost::array<index, 3>& Max_index,
+  void write_tile(const std::array<index, 3>& Min_index,
+                  const std::array<index, 3>& Max_index,
                   const int* V) const override
   {
     for(int i1 = static_cast<int>(Min_index[0]); i1 < Max_index[0]; ++i1)
@@ -45,7 +43,7 @@ public:
   mutable atype data;
 };
 
-using atype = boost::array<std::ptrdiff_t, 3>;
+using atype = std::array<std::ptrdiff_t, 3>;
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   atype fsize = {{10, 20, 30}};
@@ -107,7 +105,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
 class TestClass2 : public TiledFile<int, 2> {
 public:
   using index = TiledFile<int, 2>::index;
-  using arr2 = boost::array<index, 2>;
+  using arr2 = std::array<index, 2>;
   TestClass2(const arr2& File_size, const arr2& Tile_size,
              unsigned int Number_tile = 2)
     : TiledFile<int, 2>(File_size, Tile_size, Number_tile),
@@ -140,7 +138,7 @@ public:
   mutable int nwrite{0};
 };
 
-using atype2 = boost::array<std::ptrdiff_t, 2>;
+using atype2 = std::array<std::ptrdiff_t, 2>;
 
 BOOST_AUTO_TEST_CASE(reference_operators)
 {

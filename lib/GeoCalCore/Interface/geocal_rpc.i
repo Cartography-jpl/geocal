@@ -39,12 +39,12 @@ namespace GeoCal {
     double line_scale;
     double sample_offset;
     double sample_scale;
-    %python_attribute_boost_array(line_denominator, double, 20);
-    %python_attribute_boost_array(line_numerator, double, 20);
-    %python_attribute_boost_array(sample_denominator, double, 20);
-    %python_attribute_boost_array(sample_numerator, double, 20);
-    %python_attribute_boost_array(fit_line_numerator, bool, 20);
-    %python_attribute_boost_array(fit_sample_numerator, bool, 20);
+    %python_attribute_std_array(line_denominator, double, 20);
+    %python_attribute_std_array(line_numerator, double, 20);
+    %python_attribute_std_array(sample_denominator, double, 20);
+    %python_attribute_std_array(sample_numerator, double, 20);
+    %python_attribute_std_array(fit_line_numerator, bool, 20);
+    %python_attribute_std_array(fit_sample_numerator, bool, 20);
     %python_attribute_with_set(naif_code, int);
     boost::shared_ptr<CoordinateConverter> coordinate_converter;
     double resolution_meter(const Dem& D) const;

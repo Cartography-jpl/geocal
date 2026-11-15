@@ -37,7 +37,7 @@ inline void cross2(const double x[], const double y[], double res[])
 CartesianFixedLookVector VelocityAberrationExact::aberration_calc(
     const GroundCoordinate& Spacecraft_pos,
     const GroundCoordinate& Gc_uncorrected,
-    const boost::array<double, 3>& Velocity_cf, bool Forward_calc) const
+    const std::array<double, 3>& Velocity_cf, bool Forward_calc) const
 {
   if(Spacecraft_pos.naif_code() != Ecr::EARTH_NAIF_CODE)
     throw Exception("VelocityAberrationExact only works with Earth data");

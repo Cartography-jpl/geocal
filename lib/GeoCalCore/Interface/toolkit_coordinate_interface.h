@@ -1,5 +1,5 @@
 #pragma once
-#include <boost/array.hpp> // Definition of boost::array
+#include <array>
 
 namespace GeoCal {
 class CartesianInertial;
@@ -34,9 +34,9 @@ public:
 
   virtual void to_inertial(int Body_id, const Time& T,
                            const CartesianFixed& From,
-                           const boost::array<double, 3>& Vel_cf,
+                           const std::array<double, 3>& Vel_cf,
                            CartesianInertial& To,
-                           boost::array<double, 3>& Vel_ci) = 0;
+                           std::array<double, 3>& Vel_ci) = 0;
 
   //-----------------------------------------------------------------------
   /// This converts from CartesianInertial to CartesianFixed for the
@@ -58,9 +58,8 @@ public:
 
   virtual void to_fixed(int Body_id, const Time& T,
                         const CartesianInertial& From,
-                        const boost::array<double, 3>& Vel_ci,
-                        CartesianFixed& To,
-                        boost::array<double, 3>& Vel_cf) = 0;
+                        const std::array<double, 3>& Vel_ci, CartesianFixed& To,
+                        std::array<double, 3>& Vel_cf) = 0;
 
   //-----------------------------------------------------------------------
   /// Return a matrix for converting from CartesianInertial to

@@ -229,7 +229,7 @@ public:
   sc_look_vector_with_derivative(const TimeWithDerivative& T) const
   {
     boost::shared_ptr<QuaternionOrbitData> od = igc.orbit_data(T);
-    boost::array<AutoDerivative<double>, 3> p2 =
+    std::array<AutoDerivative<double>, 3> p2 =
         od->position_cf_with_derivative();
     CartesianFixedLookVectorWithDerivative lv;
     for(std::size_t i = 0; i < 3; ++i)

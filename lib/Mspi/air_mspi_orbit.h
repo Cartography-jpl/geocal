@@ -18,11 +18,11 @@ public:
                  bool Old_format);
   Geodetic position;
   /// Velocity in m/s
-  boost::array<double, 3> velocity{};
+  std::array<double, 3> velocity{};
   /// YPR in radians
-  boost::array<double, 3> ypr{};
+  std::array<double, 3> ypr{};
   /// YPR rate in radians/second
-  boost::array<double, 3> ypr_rate{};
+  std::array<double, 3> ypr_rate{};
   // Gimbal position in radians;
   double gimbal_pos{};
   // Gimbal velocity in radians/second

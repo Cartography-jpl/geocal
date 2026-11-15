@@ -1,4 +1,5 @@
 %include "std_vector.i"
+%include "std_array.i"
 %include "geocal_common.i"
 
 %{
@@ -104,7 +105,10 @@ def gradient(self,val):
 %template(AutoDerivativeDouble) GeoCal::AutoDerivative<double>;
 %template(AutoDerivativeRefDouble) GeoCal::AutoDerivativeRef<double>;
 %template(ArrayAutoDerivativeDouble_1) blitz::Array<GeoCal::AutoDerivative<double>, 1>;
-%template(BoostArrayAutoDerivativeDouble_3) boost::array<GeoCal::AutoDerivative<double>, 3>;
+// numpy can't hold an AutoDerivative, so this is SWIG's own std::array
+// wrapper (a sequence class; a python list or tuple of AutoDerivativeDouble
+// of length 3 works as an argument too). Until the nanobind bindings.
+%template(ArrayAutoDerivativeDouble_3) std::array<GeoCal::AutoDerivative<double>, 3>;
 
 namespace std {
 GeoCal::AutoDerivative<double> sqrt(const GeoCal::AutoDerivative<double>& x);
@@ -122,7 +126,7 @@ GeoCal::AutoDerivative<double> atan(const GeoCal::AutoDerivative<double>& x);
 %template(vector_auto_derivative) std::vector<GeoCal::AutoDerivative<double> >;
 
 // List of things "import *" will include
-%python_export("AutoDerivativeDouble","AutoDerivativeRefDouble","ArrayAutoDerivativeDouble_1","BoostArrayAutoDerivativeDouble_3","sqrt","log","log10","exp","sin","asin","cos","acos","tan","atan")
+%python_export("AutoDerivativeDouble","AutoDerivativeRefDouble","ArrayAutoDerivativeDouble_1","ArrayAutoDerivativeDouble_3","sqrt","log","log10","exp","sin","asin","cos","acos","tan","atan")
 
 
 

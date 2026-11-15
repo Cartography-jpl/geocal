@@ -72,7 +72,7 @@ protected:
 private:
   using time_attmap = std::map<Time, boost::math::quaternion<double>>;
   time_attmap att_map;
-  using posvel = std::pair<PositionType, boost::array<double, 3>>;
+  using posvel = std::pair<PositionType, std::array<double, 3>>;
   using time_posmap = std::map<Time, posvel>;
   time_posmap pos_map;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
@@ -103,7 +103,7 @@ inline void OrbitArray<PositionType, TimeCreatorType>::init(
   for(int i = 0; i < Eph_time.rows(); ++i) {
     Time t = tc(Eph_time(i));
     PositionType p(Eph_pos(i, 0), Eph_pos(i, 1), Eph_pos(i, 2));
-    boost::array<double, 3> v = {{Eph_vel(i, 0), Eph_vel(i, 1), Eph_vel(i, 2)}};
+    std::array<double, 3> v = {{Eph_vel(i, 0), Eph_vel(i, 1), Eph_vel(i, 2)}};
     pos_map[t] = posvel(p, v);
   }
   if(Att_time.rows() != Att_quat.rows())
@@ -159,19 +159,19 @@ OrbitArray<PositionType, TimeCreatorType>::orbit_data_create(Time T) const
     Time t1 = i->first;
     att = interpolate(a1, a2, T - t1, t2 - t1);
   }
-  boost::array<double, 3> pos{};
-  boost::array<double, 3> vel{};
+  std::array<double, 3> pos{};
+  std::array<double, 3> vel{};
   typename time_posmap::const_iterator i2 = pos_map.lower_bound(T);
   if(i2->first - T == 0.0) {
     pos = i2->second.first.position;
     vel = i2->second.second;
   } else {
-    boost::array<double, 3> p2 = i2->second.first.position;
-    boost::array<double, 3> v2 = i2->second.second;
+    std::array<double, 3> p2 = i2->second.first.position;
+    std::array<double, 3> v2 = i2->second.second;
     Time t2 = i2->first;
     --i2;
-    boost::array<double, 3> p1 = i2->second.first.position;
-    boost::array<double, 3> v1 = i2->second.second;
+    std::array<double, 3> p1 = i2->second.first.position;
+    std::array<double, 3> v1 = i2->second.second;
     Time t1 = i2->first;
     interpolate(p1, v1, p2, v2, T - t1, t2 - t1, pos, vel);
   }

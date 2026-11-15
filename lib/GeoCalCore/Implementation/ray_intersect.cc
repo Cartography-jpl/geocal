@@ -29,23 +29,23 @@ void RayIntersect::two_look_vector_intersect(
   // If we want the point closest to both lines, then we can average
   // q1 and q2 (this gives the point half way between each).
 
-  boost::array<double, 3> u1(L1.direction());
-  boost::array<double, 3> u2(L2.direction());
-  boost::array<double, 3> m{};
+  std::array<double, 3> u1(L1.direction());
+  std::array<double, 3> u2(L2.direction());
+  std::array<double, 3> m{};
   cross(u2, u1, m);
   double m2 = dot(m, m);
-  boost::array<double, 3> p21{};
+  std::array<double, 3> p21{};
   p21[0] = P2.position[0] - P1.position[0];
   p21[1] = P2.position[1] - P1.position[1];
   p21[2] = P2.position[2] - P1.position[2];
-  boost::array<double, 3> r{};
+  std::array<double, 3> r{};
   cross(p21, m, r);
   r[0] /= m2;
   r[1] /= m2;
   r[2] /= m2;
   double t1 = dot(r, u2);
   double t2 = dot(r, u1);
-  boost::array<double, 3> qavg{};
+  std::array<double, 3> qavg{};
   qavg[0] = ((P1.position[0] + t1 * u1[0]) + (P2.position[0] + t2 * u2[0])) / 2;
   qavg[1] = ((P1.position[1] + t1 * u1[1]) + (P2.position[1] + t2 * u2[1])) / 2;
   qavg[2] = ((P1.position[2] + t1 * u1[2]) + (P2.position[2] + t2 * u2[2])) / 2;

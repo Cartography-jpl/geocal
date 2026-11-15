@@ -390,7 +390,7 @@ boost::shared_ptr<OrbitData> KeplerOrbit::orbit_data(Time T) const
   double sc_to_ci[3][3] = {
       {x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}};
   boost::shared_ptr<CartesianInertial> pci(new Eci(p(0), p(1), p(2)));
-  boost::array<double, 3> v2 = {{v(0), v(1), v(2)}};
+  std::array<double, 3> v2 = {{v(0), v(1), v(2)}};
   return boost::shared_ptr<OrbitData>(
       new QuaternionOrbitData(T, pci, v2, matrix_to_quaternion(sc_to_ci)));
 }
@@ -457,8 +457,8 @@ KeplerOrbit::orbit_data(const TimeWithDerivative& T) const
       {x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}};
   boost::shared_ptr<CartesianInertial> pci(
       new Eci(p(0).value(), p(1).value(), p(2).value()));
-  boost::array<AutoDerivative<double>, 3> pci_der = {{p(0), p(1), p(2)}};
-  boost::array<AutoDerivative<double>, 3> v2 = {{v(0), v(1), v(2)}};
+  std::array<AutoDerivative<double>, 3> pci_der = {{p(0), p(1), p(2)}};
+  std::array<AutoDerivative<double>, 3> v2 = {{v(0), v(1), v(2)}};
   return boost::shared_ptr<OrbitData>(new QuaternionOrbitData(
       T, pci, pci_der, v2, matrix_to_quaternion(sc_to_ci)));
 }
@@ -497,7 +497,7 @@ void KeplerOrbit::print(std::ostream& Os) const
 
 QuaternionOrbitData::QuaternionOrbitData(
     const QuaternionOrbitData& Start,
-    const boost::array<AutoDerivative<double>, 3>& Pos_off,
+    const std::array<AutoDerivative<double>, 3>& Pos_off,
     const boost::math::quaternion<AutoDerivative<double>>& Sc_to_sc_corr)
 {
   tm = Start.tm;
@@ -529,9 +529,9 @@ QuaternionOrbitData::QuaternionOrbitData(
     if(have_ci_to_cf) {
       pos_ci_with_der = conj(ci_to_cf_with_derivative()) * pos_with_der *
                         ci_to_cf_with_derivative();
-      boost::array<double, 3> p = {{pos_ci_with_der.R_component_2().value(),
-                                    pos_ci_with_der.R_component_3().value(),
-                                    pos_ci_with_der.R_component_4().value()}};
+      std::array<double, 3> p = {{pos_ci_with_der.R_component_2().value(),
+                                  pos_ci_with_der.R_component_3().value(),
+                                  pos_ci_with_der.R_component_4().value()}};
       pos_ci = pos_ci->create(p);
     }
   } else {
@@ -544,9 +544,9 @@ QuaternionOrbitData::QuaternionOrbitData(
         pos_ci_with_der.R_component_4() + Pos_off[2]);
     pos_with_der = ci_to_cf_with_derivative() * pos_ci_with_der *
                    conj(ci_to_cf_with_derivative());
-    boost::array<double, 3> p = {{pos_with_der.R_component_2().value(),
-                                  pos_with_der.R_component_3().value(),
-                                  pos_with_der.R_component_4().value()}};
+    std::array<double, 3> p = {{pos_with_der.R_component_2().value(),
+                                pos_with_der.R_component_3().value(),
+                                pos_with_der.R_component_4().value()}};
     pos = pos->create(p);
   }
 }
@@ -591,7 +591,7 @@ QuaternionOrbitData::QuaternionOrbitData(const QuaternionOrbitData& V)
 //-----------------------------------------------------------------------
 
 QuaternionOrbitData::QuaternionOrbitData(
-    const QuaternionOrbitData& Start, const boost::array<double, 3>& Pos_off,
+    const QuaternionOrbitData& Start, const std::array<double, 3>& Pos_off,
     const boost::math::quaternion<double>& Sc_to_sc_corr)
 {
   tm = Start.tm;
@@ -617,9 +617,9 @@ QuaternionOrbitData::QuaternionOrbitData(
         0, pos->position[0], pos->position[1], pos->position[2]);
     if(have_ci_to_cf) {
       pos_ci_with_der = conj(ci_to_cf()) * pos_with_der * ci_to_cf();
-      boost::array<double, 3> p = {{pos_ci_with_der.R_component_2().value(),
-                                    pos_ci_with_der.R_component_3().value(),
-                                    pos_ci_with_der.R_component_4().value()}};
+      std::array<double, 3> p = {{pos_ci_with_der.R_component_2().value(),
+                                  pos_ci_with_der.R_component_3().value(),
+                                  pos_ci_with_der.R_component_4().value()}};
       pos_ci = Start.pos_ci->create(p);
     }
   } else {
@@ -630,9 +630,9 @@ QuaternionOrbitData::QuaternionOrbitData(
     pos_ci_with_der = boost::math::quaternion<AutoDerivative<double>>(
         0, pos_ci->position[0], pos_ci->position[1], pos_ci->position[2]);
     pos_with_der = ci_to_cf() * pos_ci_with_der * conj(ci_to_cf());
-    boost::array<double, 3> p = {{pos_with_der.R_component_2().value(),
-                                  pos_with_der.R_component_3().value(),
-                                  pos_with_der.R_component_4().value()}};
+    std::array<double, 3> p = {{pos_with_der.R_component_2().value(),
+                                pos_with_der.R_component_3().value(),
+                                pos_with_der.R_component_4().value()}};
     pos = pos->create(p);
   }
 }
@@ -644,7 +644,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 
 QuaternionOrbitData::QuaternionOrbitData(
     Time Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
-    const boost::array<double, 3>& vel_fixed,
+    const std::array<double, 3>& vel_fixed,
     const boost::math::quaternion<double>& sc_to_cf_q)
   : tm(Tm), pos(pos_cf), pos_with_der(0, pos_cf->position[0],
                                       pos_cf->position[1], pos_cf->position[2]),
@@ -665,8 +665,8 @@ QuaternionOrbitData::QuaternionOrbitData(
 QuaternionOrbitData::QuaternionOrbitData(
     const TimeWithDerivative& Tm,
     const boost::shared_ptr<CartesianFixed>& pos_cf,
-    const boost::array<AutoDerivative<double>, 3>& pos_cf_with_der,
-    const boost::array<AutoDerivative<double>, 3>& vel_fixed,
+    const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
+    const std::array<AutoDerivative<double>, 3>& vel_fixed,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q)
   : tm(Tm), pos(pos_cf),
     pos_with_der(0, pos_cf_with_der[0], pos_cf_with_der[1], pos_cf_with_der[2]),
@@ -686,7 +686,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 
 void QuaternionOrbitData::initialize(
     Time Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
-    const boost::array<double, 3>& vel_fixed,
+    const std::array<double, 3>& vel_fixed,
     const boost::math::quaternion<double>& sc_to_cf_q)
 {
   from_cf_ = true;
@@ -712,8 +712,8 @@ void QuaternionOrbitData::initialize(
 void QuaternionOrbitData::initialize(
     const TimeWithDerivative& Tm,
     const boost::shared_ptr<CartesianFixed>& pos_cf,
-    const boost::array<AutoDerivative<double>, 3>& pos_cf_with_der,
-    const boost::array<AutoDerivative<double>, 3>& vel_fixed,
+    const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
+    const std::array<AutoDerivative<double>, 3>& vel_fixed,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q)
 {
   from_cf_ = true;
@@ -738,7 +738,7 @@ void QuaternionOrbitData::initialize(
 
 QuaternionOrbitData::QuaternionOrbitData(
     Time Tm, const boost::shared_ptr<CartesianInertial>& Pos_ci,
-    const boost::array<double, 3>& vel_inertial,
+    const std::array<double, 3>& vel_inertial,
     const boost::math::quaternion<double>& sc_to_ci_q)
   : have_ci_to_cf(false)
 {
@@ -753,8 +753,8 @@ QuaternionOrbitData::QuaternionOrbitData(
 QuaternionOrbitData::QuaternionOrbitData(
     const TimeWithDerivative& Tm,
     const boost::shared_ptr<CartesianInertial>& Pos_ci,
-    const boost::array<AutoDerivative<double>, 3>& Pos_ci_with_der,
-    const boost::array<AutoDerivative<double>, 3>& vel_inertial,
+    const std::array<AutoDerivative<double>, 3>& Pos_ci_with_der,
+    const std::array<AutoDerivative<double>, 3>& vel_inertial,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q)
   : have_ci_to_cf(false)
 {
@@ -768,7 +768,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 
 void QuaternionOrbitData::initialize(
     Time Tm, const boost::shared_ptr<CartesianInertial>& Pos_ci,
-    const boost::array<double, 3>& vel_inertial,
+    const std::array<double, 3>& vel_inertial,
     const boost::math::quaternion<double>& sc_to_ci_q)
 {
   from_cf_ = false;
@@ -779,7 +779,7 @@ void QuaternionOrbitData::initialize(
   vel_ci = boost::math::quaternion<double>(0, vel_inertial[0], vel_inertial[1],
                                            vel_inertial[2]);
   vel_ci_with_der = vel_ci;
-  boost::array<double, 3> vcf{};
+  std::array<double, 3> vcf{};
   convert_position_and_velocity(Tm, *Pos_ci, vel_inertial, pos, vcf, ci_to_cf_);
   ci_to_cf_der_ = ci_to_cf_;
   have_ci_to_cf = true;
@@ -827,8 +827,8 @@ void QuaternionOrbitData::sc_to_ci_with_derivative(
 void QuaternionOrbitData::initialize(
     const TimeWithDerivative& Tm,
     const boost::shared_ptr<CartesianInertial>& Pos_ci,
-    const boost::array<AutoDerivative<double>, 3>& Pos_ci_with_der,
-    const boost::array<AutoDerivative<double>, 3>& vel_inertial,
+    const std::array<AutoDerivative<double>, 3>& Pos_ci_with_der,
+    const std::array<AutoDerivative<double>, 3>& vel_inertial,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q)
 {
   from_cf_ = false;
@@ -840,7 +840,7 @@ void QuaternionOrbitData::initialize(
       0, vel_inertial[0], vel_inertial[1], vel_inertial[2]);
   vel_ci = value(vel_ci_with_der);
 
-  boost::array<AutoDerivative<double>, 3> pder, vcf;
+  std::array<AutoDerivative<double>, 3> pder, vcf;
   convert_position_and_velocity(tm, *Pos_ci, Pos_ci_with_der, vel_inertial, pos,
                                 pder, vcf, ci_to_cf_der_);
   ci_to_cf_ = value(ci_to_cf_der_);
@@ -968,7 +968,7 @@ ScLookVectorWithDerivative QuaternionOrbitData::sc_look_vector_with_derivative(
     const boost::shared_ptr<VelocityAberration>& Vabb) const
 {
   boost::shared_ptr<CartesianFixed> gc_uncorr = uncorrected_point(Gc, Ref);
-  boost::array<double, 3> p1 = gc_uncorr->position;
+  std::array<double, 3> p1 = gc_uncorr->position;
   bool include_aberration = true;
   if(Vabb) {
     // The point that the Vabb corrected look vector sees, at the same
@@ -980,7 +980,7 @@ ScLookVectorWithDerivative QuaternionOrbitData::sc_look_vector_with_derivative(
       p1[i] = position_cf()->position[i] + lv.look_vector[i] * d;
     include_aberration = false;
   }
-  boost::array<AutoDerivative<double>, 3> p2 = position_cf_with_derivative();
+  std::array<AutoDerivative<double>, 3> p2 = position_cf_with_derivative();
   CartesianFixedLookVectorWithDerivative lv;
   lv.look_vector[0] = p1[0] - p2[0];
   lv.look_vector[1] = p1[1] - p2[1];
@@ -1100,10 +1100,10 @@ ScLookVectorWithDerivative QuaternionOrbitData::sc_look_vector(
 /// Return velocity.
 //-----------------------------------------------------------------------
 
-boost::array<double, 3> QuaternionOrbitData::velocity_ci() const
+std::array<double, 3> QuaternionOrbitData::velocity_ci() const
 {
   fill_in_ci_to_cf();
-  boost::array<double, 3> res = {
+  std::array<double, 3> res = {
       {vel_ci.R_component_2(), vel_ci.R_component_3(), vel_ci.R_component_4()}};
   return res;
 }
@@ -1112,11 +1112,11 @@ boost::array<double, 3> QuaternionOrbitData::velocity_ci() const
 /// Return velocity.
 //-----------------------------------------------------------------------
 
-boost::array<AutoDerivative<double>, 3>
+std::array<AutoDerivative<double>, 3>
 QuaternionOrbitData::velocity_ci_with_derivative() const
 {
   fill_in_ci_to_cf();
-  boost::array<AutoDerivative<double>, 3> res = {
+  std::array<AutoDerivative<double>, 3> res = {
       {vel_ci_with_der.R_component_2(), vel_ci_with_der.R_component_3(),
        vel_ci_with_der.R_component_4()}};
   return res;
@@ -1148,14 +1148,13 @@ void QuaternionOrbitData::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 
 template<class T>
-inline void
-interpolate(const boost::array<T, 3>& P1, const boost::array<T, 3>& V1,
-            const boost::array<T, 3>& P2, const boost::array<T, 3>& V2,
-            const T& toffset, double tspace, boost::array<T, 3>& Pres,
-            boost::array<T, 3>& Vres)
+inline void interpolate(const std::array<T, 3>& P1, const std::array<T, 3>& V1,
+                        const std::array<T, 3>& P2, const std::array<T, 3>& V2,
+                        const T& toffset, double tspace, std::array<T, 3>& Pres,
+                        std::array<T, 3>& Vres)
 {
-  const boost::array<T, 3>& c0 = P1;
-  boost::array<T, 3> c1{}, c2{}, c3{};
+  const std::array<T, 3>& c0 = P1;
+  std::array<T, 3> c1{}, c2{}, c3{};
   for(std::size_t i = 0; i < 3; ++i) {
     c1[i] = V1[i] * tspace;
     c2[i] = (P2[i] - P1[i]) * 3 - (V2[i] + V1[i] * 2) * tspace;
@@ -1190,23 +1189,23 @@ interpolate(const boost::array<T, 3>& P1, const boost::array<T, 3>& V1,
 /// t1. This function then returns Pres and Vres.
 //-----------------------------------------------------------------------
 
-void Orbit::interpolate(const boost::array<double, 3>& P1,
-                        const boost::array<double, 3>& V1,
-                        const boost::array<double, 3>& P2,
-                        const boost::array<double, 3>& V2, double toffset,
-                        double tspace, boost::array<double, 3>& Pres,
-                        boost::array<double, 3>& Vres)
+void Orbit::interpolate(const std::array<double, 3>& P1,
+                        const std::array<double, 3>& V1,
+                        const std::array<double, 3>& P2,
+                        const std::array<double, 3>& V2, double toffset,
+                        double tspace, std::array<double, 3>& Pres,
+                        std::array<double, 3>& Vres)
 {
   ::interpolate(P1, V1, P2, V2, toffset, tspace, Pres, Vres);
 }
 
-void Orbit::interpolate(const boost::array<AutoDerivative<double>, 3>& P1,
-                        const boost::array<AutoDerivative<double>, 3>& V1,
-                        const boost::array<AutoDerivative<double>, 3>& P2,
-                        const boost::array<AutoDerivative<double>, 3>& V2,
+void Orbit::interpolate(const std::array<AutoDerivative<double>, 3>& P1,
+                        const std::array<AutoDerivative<double>, 3>& V1,
+                        const std::array<AutoDerivative<double>, 3>& P2,
+                        const std::array<AutoDerivative<double>, 3>& V2,
                         const AutoDerivative<double>& toffset, double tspace,
-                        boost::array<AutoDerivative<double>, 3>& Pres,
-                        boost::array<AutoDerivative<double>, 3>& Vres)
+                        std::array<AutoDerivative<double>, 3>& Pres,
+                        std::array<AutoDerivative<double>, 3>& Vres)
 {
   ::interpolate(P1, V1, P2, V2, toffset, tspace, Pres, Vres);
 }
@@ -1242,9 +1241,9 @@ Orbit::interpolate(const boost::math::quaternion<AutoDerivative<double>>& Q1,
 /// Velocity in CartisianFixed coordinates.
 //-----------------------------------------------------------------------
 
-boost::array<double, 3> QuaternionOrbitData::velocity_cf() const
+std::array<double, 3> QuaternionOrbitData::velocity_cf() const
 {
-  boost::array<double, 3> res = {
+  std::array<double, 3> res = {
       {vel_cf.R_component_2(), vel_cf.R_component_3(), vel_cf.R_component_4()}};
   return res;
 }
@@ -1253,10 +1252,10 @@ boost::array<double, 3> QuaternionOrbitData::velocity_cf() const
 /// Velocity in CartisianFixed coordinates.
 //-----------------------------------------------------------------------
 
-boost::array<AutoDerivative<double>, 3>
+std::array<AutoDerivative<double>, 3>
 QuaternionOrbitData::velocity_cf_with_derivative() const
 {
-  boost::array<AutoDerivative<double>, 3> res = {
+  std::array<AutoDerivative<double>, 3> res = {
       {vel_cf_with_der.R_component_2(), vel_cf_with_der.R_component_3(),
        vel_cf_with_der.R_component_4()}};
   return res;
@@ -1269,12 +1268,12 @@ QuaternionOrbitData::velocity_cf_with_derivative() const
 void QuaternionOrbitData::fill_in_ci_to_cf() const
 {
   if(!have_ci_to_cf) {
-    boost::array<AutoDerivative<double>, 3> vci, cider;
+    std::array<AutoDerivative<double>, 3> vci, cider;
     boost::math::quaternion<AutoDerivative<double>> cf_to_ci_der;
-    boost::array<AutoDerivative<double>, 3> pder = {
+    std::array<AutoDerivative<double>, 3> pder = {
         {pos_with_der.R_component_2(), pos_with_der.R_component_3(),
          pos_with_der.R_component_4()}};
-    boost::array<AutoDerivative<double>, 3> vcf = {
+    std::array<AutoDerivative<double>, 3> vcf = {
         {vel_cf_with_der.R_component_2(), vel_cf_with_der.R_component_3(),
          vel_cf_with_der.R_component_4()}};
     convert_position_and_velocity(tm, *pos, pder, vcf, pos_ci, cider, vci,
@@ -1307,8 +1306,7 @@ boost::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
       interpolate_quaternion_rotation(t1.sc_to_cf_with_derivative(),
                                       t2.sc_to_cf_with_derivative(), toffset,
                                       tspace);
-  boost::array<AutoDerivative<double>, 3> pos1, pos2, vel1, vel2, vel_cf,
-      pos_cf;
+  std::array<AutoDerivative<double>, 3> pos1, pos2, vel1, vel2, vel_cf, pos_cf;
   pos1[0] = t1.pos_with_der.R_component_2();
   pos1[1] = t1.pos_with_der.R_component_3();
   pos1[2] = t1.pos_with_der.R_component_4();
@@ -1322,7 +1320,7 @@ boost::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
   vel2[1] = t2.vel_cf_with_der.R_component_3();
   vel2[2] = t2.vel_cf_with_der.R_component_4();
   ::interpolate(pos1, vel1, pos2, vel2, toffset, tspace, pos_cf, vel_cf);
-  boost::array<double, 3> p{};
+  std::array<double, 3> p{};
   p[0] = pos_cf[0].value();
   p[1] = pos_cf[1].value();
   p[2] = pos_cf[2].value();
@@ -1336,7 +1334,7 @@ boost::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
         t1.ci_to_cf_der_, t2.ci_to_cf_der_, toffset, tspace);
     res->ci_to_cf_ = value(res->ci_to_cf_der_);
 
-    boost::array<AutoDerivative<double>, 3> pos1_ci, pos2_ci, vel1_ci, vel2_ci,
+    std::array<AutoDerivative<double>, 3> pos1_ci, pos2_ci, vel1_ci, vel2_ci,
         vel_ci, pos_ci;
     pos1_ci[0] = t1.pos_ci_with_der.R_component_2();
     pos1_ci[1] = t1.pos_ci_with_der.R_component_3();
@@ -1352,7 +1350,7 @@ boost::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
     vel2_ci[2] = t2.vel_ci_with_der.R_component_4();
     ::interpolate(pos1_ci, vel1_ci, pos2_ci, vel2_ci, toffset, tspace, pos_ci,
                   vel_ci);
-    boost::array<double, 3> p_ci{};
+    std::array<double, 3> p_ci{};
     p_ci[0] = pos_ci[0].value();
     p_ci[1] = pos_ci[1].value();
     p_ci[2] = pos_ci[2].value();
@@ -1383,7 +1381,7 @@ QuaternionOrbitData::interpolate(const QuaternionOrbitData& t1,
   double toffset = tm - t1.time();
   boost::math::quaternion<double> sc_to_cf_ = interpolate_quaternion_rotation(
       t1.sc_to_cf(), t2.sc_to_cf(), toffset, tspace);
-  boost::array<double, 3> pos1{}, pos2{}, vel1{}, vel2{}, vel_cf{}, pos_cf{};
+  std::array<double, 3> pos1{}, pos2{}, vel1{}, vel2{}, vel_cf{}, pos_cf{};
   pos1[0] = t1.pos->position[0];
   pos1[1] = t1.pos->position[1];
   pos1[2] = t1.pos->position[2];
@@ -1407,8 +1405,8 @@ QuaternionOrbitData::interpolate(const QuaternionOrbitData& t1,
         t1.ci_to_cf_der_, t2.ci_to_cf_der_, toffset, tspace);
     res->ci_to_cf_ = value(res->ci_to_cf_der_);
 
-    boost::array<double, 3> pos1_ci{}, pos2_ci{}, vel1_ci{}, vel2_ci{},
-        vel_ci{}, pos_ci{};
+    std::array<double, 3> pos1_ci{}, pos2_ci{}, vel1_ci{}, vel2_ci{}, vel_ci{},
+        pos_ci{};
     pos1_ci[0] = t1.pos_ci->position[0];
     pos1_ci[1] = t1.pos_ci->position[1];
     pos1_ci[2] = t1.pos_ci->position[2];

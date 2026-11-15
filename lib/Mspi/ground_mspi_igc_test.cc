@@ -86,7 +86,7 @@ BOOST_AUTO_TEST_CASE(look_vectors)
   CartesianFixedLookVector lv3;
   boost::shared_ptr<CartesianFixed> p3;
   igc.cf_look_vector(ic, lv3, p3);
-  boost::array<double, 3> dir = lv3.direction();
+  std::array<double, 3> dir = lv3.direction();
   Ecr pt(p3->position[0] + 100 * dir[0], p3->position[1] + 100 * dir[1],
          p3->position[2] + 100 * dir[2]);
   ImageCoordinate ic2 = igc.image_coordinate(pt);

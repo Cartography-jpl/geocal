@@ -109,7 +109,7 @@ PlanetFixed::reference_surface_intersect_approximate(
 {
   double aph = PlanetConstant::a(naif_code_) + Height_reference_surface;
   double bph = PlanetConstant::b(naif_code_) + Height_reference_surface;
-  boost::array<double, 3> dirci{};
+  std::array<double, 3> dirci{};
   dirci[0] = Cl.look_vector[0] / aph;
   dirci[1] = Cl.look_vector[1] / aph;
   dirci[2] = Cl.look_vector[2] / bph;
@@ -117,13 +117,13 @@ PlanetFixed::reference_surface_intersect_approximate(
   dirci[0] /= t;
   dirci[1] /= t;
   dirci[2] /= t;
-  boost::array<double, 3> pci{};
+  std::array<double, 3> pci{};
   pci[0] = position[0] / aph;
   pci[1] = position[1] / aph;
   pci[2] = position[2] / bph;
   double ddotp = dot(dirci, pci);
   double dl = -ddotp - sqrt(ddotp * ddotp + (1 - dot(pci, pci)));
-  boost::array<double, 3> res{};
+  std::array<double, 3> res{};
   res[0] = (pci[0] + dirci[0] * dl) * aph;
   res[1] = (pci[1] + dirci[1] * dl) * aph;
   res[2] = (pci[2] + dirci[2] * dl) * bph;
@@ -145,7 +145,7 @@ PlanetFixed PlanetFixed::target_position(const std::string& Target_name,
                                          const Time& T, int Naif_code)
 {
   PlanetFixed res(Naif_code);
-  boost::array<double, 3> vel{};
+  std::array<double, 3> vel{};
   SpiceHelper::state_vector(Naif_code, Target_name, T, res.position, vel);
   return res;
 }
@@ -190,7 +190,7 @@ PlanetFixed::orbit_data(const std::string& Target_name,
                         const Time& T, int Naif_code, const std::string& Abcorr)
 {
   boost::shared_ptr<PlanetFixed> pos(new PlanetFixed(Naif_code));
-  boost::array<double, 3> vel{};
+  std::array<double, 3> vel{};
   SpiceHelper::state_vector(Naif_code, Target_name, T, pos->position, vel,
                             Abcorr);
   return boost::shared_ptr<QuaternionOrbitData>(new QuaternionOrbitData(
@@ -228,7 +228,7 @@ PlanetInertial::reference_surface_intersect_approximate(
 {
   double aph = PlanetConstant::a(naif_code_) + Height_reference_surface;
   double bph = PlanetConstant::b(naif_code_) + Height_reference_surface;
-  boost::array<double, 3> dirci{};
+  std::array<double, 3> dirci{};
   dirci[0] = Cl.look_vector[0] / aph;
   dirci[1] = Cl.look_vector[1] / aph;
   dirci[2] = Cl.look_vector[2] / bph;
@@ -236,13 +236,13 @@ PlanetInertial::reference_surface_intersect_approximate(
   dirci[0] /= t;
   dirci[1] /= t;
   dirci[2] /= t;
-  boost::array<double, 3> pci{};
+  std::array<double, 3> pci{};
   pci[0] = position[0] / aph;
   pci[1] = position[1] / aph;
   pci[2] = position[2] / bph;
   double ddotp = dot(dirci, pci);
   double dl = -ddotp - sqrt(ddotp * ddotp + (1 - dot(pci, pci)));
-  boost::array<double, 3> res{};
+  std::array<double, 3> res{};
   res[0] = (pci[0] + dirci[0] * dl) * aph;
   res[1] = (pci[1] + dirci[1] * dl) * aph;
   res[2] = (pci[2] + dirci[2] * dl) * bph;

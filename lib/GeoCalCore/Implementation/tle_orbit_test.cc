@@ -48,7 +48,7 @@ BOOST_AUTO_TEST_CASE(derivative_and_print)
   BOOST_CHECK(g.height_reference_surface() > 300e3 &&
               g.height_reference_surface() < 500e3);
   // Orbital speed is about 7.7 km/s in inertial frame
-  boost::array<double, 3> v = od1->velocity_ci();
+  std::array<double, 3> v = od1->velocity_ci();
   double sp = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
   BOOST_CHECK(sp > 7.5e3 && sp < 7.9e3);
   std::ostringstream os;

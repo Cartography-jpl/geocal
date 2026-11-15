@@ -159,7 +159,7 @@ BOOST_AUTO_TEST_CASE(surface_intersect_hand_calculation)
   double b = PlanetConstant::b(nc);
   // Look straight down at the pole from above, and along the equator
   PlanetFixed above(0, 0, b + 2e5, nc);
-  boost::array<double, 3> d = {{0, 0, -1}};
+  std::array<double, 3> d = {{0, 0, -1}};
   boost::shared_ptr<CartesianFixed> p =
       above.reference_surface_intersect_approximate(CartesianFixedLookVector(d),
                                                     1000.0);

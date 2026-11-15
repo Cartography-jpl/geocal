@@ -12,10 +12,10 @@ public:
   /// aberration.
   //-----------------------------------------------------------------------
 
-  virtual CartesianFixedLookVector velocity_aberration_apply(
-      const GroundCoordinate& Spacecraft_pos,
-      const GroundCoordinate& Gc_no_aberration,
-      const boost::array<double, 3>& Velocity_cf) const = 0;
+  virtual CartesianFixedLookVector
+  velocity_aberration_apply(const GroundCoordinate& Spacecraft_pos,
+                            const GroundCoordinate& Gc_no_aberration,
+                            const std::array<double, 3>& Velocity_cf) const = 0;
 
   //-----------------------------------------------------------------------
   /// Reverse of velocity_aberration_apply.
@@ -24,7 +24,7 @@ public:
   virtual CartesianFixedLookVector velocity_aberration_reverse(
       const GroundCoordinate& Spacecraft_pos,
       const GroundCoordinate& Gc_with_aberration,
-      const boost::array<double, 3>& Velocity_cf) const = 0;
+      const std::array<double, 3>& Velocity_cf) const = 0;
 
   //-----------------------------------------------------------------------
   /// Print to a stream.
@@ -46,11 +46,10 @@ private:
 class NoVelocityAberration : public VelocityAberration {
 public:
   NoVelocityAberration() = default;
-  CartesianFixedLookVector
-  velocity_aberration_apply(const GroundCoordinate& Spacecraft_pos,
-                            const GroundCoordinate& Gc_no_aberration,
-                            [[maybe_unused]] const boost::array<double, 3>&
-                                Velocity_cf) const override
+  CartesianFixedLookVector velocity_aberration_apply(
+      const GroundCoordinate& Spacecraft_pos,
+      const GroundCoordinate& Gc_no_aberration,
+      [[maybe_unused]] const std::array<double, 3>& Velocity_cf) const override
   {
     return CartesianFixedLookVector(Spacecraft_pos, Gc_no_aberration);
   }
@@ -59,11 +58,10 @@ public:
   /// Reverse of velocity_aberration_apply.
   //-----------------------------------------------------------------------
 
-  CartesianFixedLookVector
-  velocity_aberration_reverse(const GroundCoordinate& Spacecraft_pos,
-                              const GroundCoordinate& Gc_with_aberration,
-                              [[maybe_unused]] const boost::array<double, 3>&
-                                  Velocity_cf) const override
+  CartesianFixedLookVector velocity_aberration_reverse(
+      const GroundCoordinate& Spacecraft_pos,
+      const GroundCoordinate& Gc_with_aberration,
+      [[maybe_unused]] const std::array<double, 3>& Velocity_cf) const override
   {
     return CartesianFixedLookVector(Spacecraft_pos, Gc_with_aberration);
   }
@@ -92,7 +90,7 @@ public:
   CartesianFixedLookVector velocity_aberration_apply(
       const GroundCoordinate& Spacecraft_pos,
       const GroundCoordinate& Gc_no_aberration,
-      const boost::array<double, 3>& Velocity_cf) const override
+      const std::array<double, 3>& Velocity_cf) const override
   {
     boost::math::quaternion<double> vel_cf(0, Velocity_cf[0], Velocity_cf[1],
                                            Velocity_cf[2]);
@@ -110,7 +108,7 @@ public:
   CartesianFixedLookVector velocity_aberration_reverse(
       const GroundCoordinate& Spacecraft_pos,
       const GroundCoordinate& Gc_with_aberration,
-      const boost::array<double, 3>& Velocity_cf) const override
+      const std::array<double, 3>& Velocity_cf) const override
   {
     boost::math::quaternion<double> vel_cf(0, Velocity_cf[0], Velocity_cf[1],
                                            Velocity_cf[2]);

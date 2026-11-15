@@ -145,7 +145,7 @@ void Ipi::image_coordinate_with_derivative_extended(
 
 void Ipi::image_coordinate_with_derivative_extended(
     const GroundCoordinate& Gp,
-    const boost::array<AutoDerivative<double>, 3>& Gp_with_der,
+    const std::array<AutoDerivative<double>, 3>& Gp_with_der,
     ImageCoordinateWithDerivative& Ic, bool& Success) const
 {
   TimeWithDerivative tres;
@@ -223,7 +223,7 @@ void Ipi::image_coordinate_with_derivative(const GroundCoordinate& Gp,
 
 void Ipi::image_coordinate_with_derivative(
     const GroundCoordinate& Gp,
-    const boost::array<AutoDerivative<double>, 3>& Gp_with_der,
+    const std::array<AutoDerivative<double>, 3>& Gp_with_der,
     ImageCoordinateWithDerivative& Ic, bool& Success) const
 {
   TimeWithDerivative tres;
@@ -286,8 +286,8 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
       // a false root
 
       boost::shared_ptr<CartesianFixed> p2 = orb->position_cf(tmin + Toffset);
-      boost::array<double, 3> p1 = p->position;
-      boost::array<double, 3> p3 = p2->position;
+      std::array<double, 3> p1 = p->position;
+      std::array<double, 3> p3 = p2->position;
       CartesianFixedLookVector lv;
       lv.look_vector[0] = p1[0] - p3[0];
       lv.look_vector[1] = p1[1] - p3[1];
@@ -402,7 +402,7 @@ void Ipi::time_with_derivative(const GroundCoordinate& Gp,
                                bool& Success) const
 {
   boost::shared_ptr<CartesianFixed> p = Gp.convert_to_cf();
-  boost::array<AutoDerivative<double>, 3> pd;
+  std::array<AutoDerivative<double>, 3> pd;
   pd[0] = p->position[0];
   pd[1] = p->position[1];
   pd[2] = p->position[2];
@@ -411,7 +411,7 @@ void Ipi::time_with_derivative(const GroundCoordinate& Gp,
 
 void Ipi::time_with_derivative(
     const GroundCoordinate& Gp,
-    const boost::array<AutoDerivative<double>, 3>& Gp_with_der,
+    const std::array<AutoDerivative<double>, 3>& Gp_with_der,
     TimeWithDerivative& Tres, FrameCoordinateWithDerivative& Fres,
     bool& Success) const
 {
@@ -420,7 +420,7 @@ void Ipi::time_with_derivative(
     IpiEq(const boost::shared_ptr<Camera>& Cam,
           const boost::shared_ptr<Orbit>& Orb,
           const boost::shared_ptr<CartesianFixed> P,
-          const boost::array<AutoDerivative<double>, 3>& P_with_der,
+          const std::array<AutoDerivative<double>, 3>& P_with_der,
           const boost::shared_ptr<Refraction>& Ref,
           const boost::shared_ptr<VelocityAberration>& Vabb, Time Tmin,
           int Band)
@@ -470,7 +470,7 @@ void Ipi::time_with_derivative(
       FrameCoordinate f0 = orb->frame_coordinate(t, *p, *cam, band, ref, vabb);
       const double eps = 1.0; // meters
       for(std::size_t i = 0; i < 3; ++i) {
-        boost::array<double, 3> pos = p->position;
+        std::array<double, 3> pos = p->position;
         pos[i] += eps;
         FrameCoordinate f1 =
             orb->frame_coordinate(t, *p->create(pos), *cam, band, ref, vabb);
@@ -486,8 +486,8 @@ void Ipi::time_with_derivative(
       // velocity_aberration here, this can be pretty rough to find
       // a false root
       boost::shared_ptr<CartesianFixed> p2 = orb->position_cf(tmin + Toffset);
-      boost::array<double, 3> p1 = p->position;
-      boost::array<double, 3> p3 = p2->position;
+      std::array<double, 3> p1 = p->position;
+      std::array<double, 3> p3 = p2->position;
       CartesianFixedLookVector lv;
       lv.look_vector[0] = p1[0] - p3[0];
       lv.look_vector[1] = p1[1] - p3[1];
@@ -506,7 +506,7 @@ void Ipi::time_with_derivative(
     boost::shared_ptr<Camera> cam;
     boost::shared_ptr<Orbit> orb;
     boost::shared_ptr<CartesianFixed> p;
-    boost::array<AutoDerivative<double>, 3> p_with_der;
+    std::array<AutoDerivative<double>, 3> p_with_der;
     boost::shared_ptr<Refraction> ref;
     boost::shared_ptr<VelocityAberration> vabb;
     int band;

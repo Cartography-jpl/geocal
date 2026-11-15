@@ -113,8 +113,8 @@ LocalRcParameter::LocalRcParameter(const ImageGroundConnection& Igc,
   }
   cf_prototype =
       Igc.ground_coordinate_approx_height(ic, Height)->convert_to_cf();
-  boost::array<double, 3> p1 = cf_prototype->position;
-  boost::array<double, 3> p2 =
+  std::array<double, 3> p1 = cf_prototype->position;
+  std::array<double, 3> p2 =
       Igc.ground_coordinate_approx_height(ic, Height + 100)
           ->convert_to_cf()
           ->position;
@@ -172,21 +172,19 @@ void LocalRcParameter::check_rc_assumption(const ImageGroundConnection& Igc,
   ImageCoordinate ic_p1s(ic.line, ic.sample + 1);
   ImageCoordinate ic_p1l(ic.line + 1, ic.sample);
 
-  boost::array<double, 3> p1 = Igc.ground_coordinate_approx_height(ic, Height)
-                                   ->convert_to_cf()
-                                   ->position;
-  boost::array<double, 3> p2 =
+  std::array<double, 3> p1 = Igc.ground_coordinate_approx_height(ic, Height)
+                                 ->convert_to_cf()
+                                 ->position;
+  std::array<double, 3> p2 =
       Igc.ground_coordinate_approx_height(ic, Height + 100)
           ->convert_to_cf()
           ->position;
-  boost::array<double, 3> p3 =
-      Igc.ground_coordinate_approx_height(ic_p1s, Height)
-          ->convert_to_cf()
-          ->position;
-  boost::array<double, 3> p4 =
-      Igc.ground_coordinate_approx_height(ic_p1l, Height)
-          ->convert_to_cf()
-          ->position;
+  std::array<double, 3> p3 = Igc.ground_coordinate_approx_height(ic_p1s, Height)
+                                 ->convert_to_cf()
+                                 ->position;
+  std::array<double, 3> p4 = Igc.ground_coordinate_approx_height(ic_p1l, Height)
+                                 ->convert_to_cf()
+                                 ->position;
   blitz::Array<double, 1> lk_dir(3), smp_dir(3), ln_dir(3);
   lk_dir = p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2];
   lk_dir /= normb(lk_dir);
@@ -217,7 +215,7 @@ LocalRectangularCoordinate::LocalRectangularCoordinate(
   if(cf->naif_code() != naif_code())
     throw Exception(
         "Naif code of Gc doesn't match that of the LocalRcParameter");
-  boost::array<double, 3> t{};
+  std::array<double, 3> t{};
   t[0] = cf->position[0] - parameter->cf_offset[0];
   t[1] = cf->position[1] - parameter->cf_offset[1];
   t[2] = cf->position[2] - parameter->cf_offset[2];
@@ -227,7 +225,7 @@ LocalRectangularCoordinate::LocalRectangularCoordinate(
 boost::shared_ptr<CartesianFixed>
 LocalRectangularCoordinate::convert_to_cf() const
 {
-  boost::array<double, 3> t{};
+  std::array<double, 3> t{};
   mul_t(parameter->cf_to_rc, position, t);
   t[0] += parameter->cf_offset[0];
   t[1] += parameter->cf_offset[1];

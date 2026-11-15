@@ -108,6 +108,48 @@ and `full_number_sample`, `RsmRationalPolynomial::line_fit_error` and
 in `tre_support.h`). In python nothing changes: an empty value is still
 `None`, in and out.
 
+C++: `boost::array` is now `std::array` everywhere in the API (positions,
+velocities, look vectors, the `Rpc` coefficients, the `TiledFile` index
+arrays, ...). `std::array` has no `assign()` (use `fill()`) and no
+`c_array()` (use `data()`).
+
+Python:
+
+- The `Array_double_3`, `Array_double_12`, `Array_double_14`,
+  `Array_double_20` and `Array_bool_20` classes are gone. An argument
+  that took one takes anything numpy converts to a 1-d array of the right
+  length (a list, a tuple, a numpy array), and a value of the wrong
+  length raises `ValueError` (`TypeError` where the function is
+  overloaded and no overload matches).
+- A returned array is a new numpy array (a copy), no longer an
+  `Array_double_N` object: `direction` of the look vectors, `pcorr` of the
+  orbit corrections, and `size` and `tile_size` of `TiledFileBase_2` (an
+  `intp` array; this was an opaque object before).
+- The array members that were plain SWIG members, `LocalRcParameter.cf_offset`,
+  `LocalRectangularCoordinate.position` and `AirMspiNavData.velocity`,
+  `ypr` and `ypr_rate`, are properties like the others (`position` of
+  `Ecr`, `look_vector`, the `Rpc` coefficients): reading one gives a
+  numpy copy, so `lrc.position[0] = 5` changes the copy, not the object;
+  assign the whole array (`lrc.position = [5, y, z]`).
+- Setting an array property with a value of the wrong length raises
+  `ValueError` (it was a `RuntimeError`) and leaves the property as it was.
+- `BoostArrayAutoDerivativeDouble_3` is now `ArrayAutoDerivativeDouble_3`
+  (SWIG's `std::array` wrapper: `len()`, iteration, `a[i]`, `a[i] = v`,
+  `IndexError` past the end). A list or tuple of three
+  `AutoDerivativeDouble` works wherever one is taken, and a returned one
+  is a tuple of `AutoDerivativeDouble`: `direction` and `look_vector` of
+  the `...WithDerivative` look vectors (`look_vector` was an
+  `ArrayAutoDerivativeDouble_1`) and `pcorr_with_derivative`. This lasts
+  until the nanobind bindings.
+- `SpiceHelper.state_vector(Body_id, Target_name, T, Abcorr="NONE")`
+  returns `(position, velocity)`, two numpy arrays; it used to fill two
+  `Array_double_3` arguments. Likewise the `double` versions of
+  `convert_position_and_velocity(T, Cf, Vel_cf)` and
+  `convert_position_and_velocity(T, Ci, Vel_ci)` return the converted
+  coordinate and velocity (they could not be called from python before).
+- `RsmPolynomial.set_rpc_coeff` works (it raised `SystemError` whatever
+  it was given).
+
 Archives are unchanged: old archives load, and an object is written with
 the same bytes as before.
 

@@ -5,7 +5,7 @@ using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(tile, GlobalFixture)
 
-using atype = boost::array<std::ptrdiff_t, 3>;
+using atype = std::array<std::ptrdiff_t, 3>;
 BOOST_AUTO_TEST_CASE(tile_constructor)
 {
   Tile<int, 3> t;
@@ -69,8 +69,8 @@ BOOST_AUTO_TEST_CASE(tile_copy)
 {
   // Copies don't share data (copying a blitz::Array would).
   Tile<int, 2> t;
-  boost::array<std::ptrdiff_t, 2> mini = {{5, 6}};
-  boost::array<std::ptrdiff_t, 2> maxi = {{7, 9}};
+  std::array<std::ptrdiff_t, 2> mini = {{5, 6}};
+  std::array<std::ptrdiff_t, 2> maxi = {{7, 9}};
   t.swap(mini, maxi);
   t(mini) = 1;
   t.changed = true;

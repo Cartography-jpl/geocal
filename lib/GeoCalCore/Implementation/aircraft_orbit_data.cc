@@ -30,9 +30,9 @@ AircraftOrbitData::AircraftOrbitData(const Time& Tm,
                                      double Roll, double Pitch, double Heading,
                                      VerticalDefinition V)
 {
-  boost::array<double, 3> p1 = Position.convert_to_cf()->position;
-  boost::array<double, 3> p2 = Position2.convert_to_cf()->position;
-  boost::array<double, 3> vel{};
+  std::array<double, 3> p1 = Position.convert_to_cf()->position;
+  std::array<double, 3> p2 = Position2.convert_to_cf()->position;
+  std::array<double, 3> vel{};
   for(std::size_t i = 0; i < 3; ++i)
     vel[i] = (p2[i] - p1[i]) / (Tm2 - Tm);
   initialize(Tm, Geodetic(Position), vel, Roll, Pitch, Heading, V);
@@ -43,7 +43,7 @@ AircraftOrbitData::AircraftOrbitData(const Time& Tm,
 //-----------------------------------------------------------------------
 
 void AircraftOrbitData::initialize(const Time& Tm, const Geodetic& Position,
-                                   const boost::array<double, 3>& Vel_fixed,
+                                   const std::array<double, 3>& Vel_fixed,
                                    double Roll, double Pitch, double Heading,
                                    VerticalDefinition V)
 {

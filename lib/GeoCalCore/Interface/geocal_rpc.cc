@@ -427,7 +427,7 @@ void Rpc::fit_all(const std::vector<double>& Line,
     ln_lhs(i) = (Line[static_cast<std::size_t>(i)] - line_offset) / line_scale;
     smp_lhs(i) =
         (Sample[static_cast<std::size_t>(i)] - sample_offset) / sample_scale;
-    boost::array<double, 20> pjac{};
+    std::array<double, 20> pjac{};
     polynomial_jac(x, y, z, pjac);
     for(int j = 0; j < 20; ++j) {
       ln_jac(i, j) = pjac[static_cast<std::size_t>(j)];
@@ -609,13 +609,12 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
     }
   }
   int cindex = 0;
-  for(boost::array<bool, 20>::size_type i = 0; i < fit_line_numerator.size();
-      ++i)
+  for(std::array<bool, 20>::size_type i = 0; i < fit_line_numerator.size(); ++i)
     if(fit_line_numerator[i]) {
       line_numerator[i] += c(cindex);
       ++cindex;
     }
-  for(boost::array<bool, 20>::size_type i = 0; i < fit_sample_numerator.size();
+  for(std::array<bool, 20>::size_type i = 0; i < fit_sample_numerator.size();
       ++i)
     if(fit_sample_numerator[i]) {
       sample_numerator[i] += c(cindex);
@@ -738,7 +737,7 @@ Rpc::ground_coordinate(const ImageCoordinate& Ic, double Height) const
 //-----------------------------------------------------------------------
 
 void Rpc::polynomial_jac(double x, double y, double z,
-                         boost::array<double, 20>& jac) const
+                         std::array<double, 20>& jac) const
 {
   if(rpc_type == RPC_B) {
     jac[0] = 1;
@@ -793,12 +792,11 @@ void Rpc::polynomial_jac(double x, double y, double z,
 void Rpc::jac_line(double x, double y, double z,
                    blitz::Array<double, 1> jac) const
 {
-  boost::array<double, 20> pjac{};
+  std::array<double, 20> pjac{};
   polynomial_jac(x, y, z, pjac);
   double f2 = evaluate_polynomial(line_denominator, x, y, z);
   int jind = 0;
-  for(boost::array<bool, 20>::size_type i = 0; i < fit_line_numerator.size();
-      ++i)
+  for(std::array<bool, 20>::size_type i = 0; i < fit_line_numerator.size(); ++i)
     if(fit_line_numerator[i]) {
       jac(jind) = pjac[i] / f2 * line_scale;
       ++jind;
@@ -813,11 +811,11 @@ void Rpc::jac_line(double x, double y, double z,
 void Rpc::jac_sample(double x, double y, double z,
                      blitz::Array<double, 1> jac) const
 {
-  boost::array<double, 20> pjac{};
+  std::array<double, 20> pjac{};
   polynomial_jac(x, y, z, pjac);
   double f3 = evaluate_polynomial(sample_denominator, x, y, z);
   int jind = 0;
-  for(boost::array<bool, 20>::size_type i = 0; i < fit_sample_numerator.size();
+  for(std::array<bool, 20>::size_type i = 0; i < fit_sample_numerator.size();
       ++i)
     if(fit_sample_numerator[i]) {
       jac(jind) = pjac[i] / f3 * sample_scale;

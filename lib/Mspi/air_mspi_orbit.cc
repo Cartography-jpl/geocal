@@ -292,17 +292,15 @@ boost::shared_ptr<CartesianFixed> AirMspiOrbit::position_cf(Time T) const
   range_check(T, min_time(), max_time());
   int i = static_cast<int>(floor((T - min_time()) / time_spacing()));
   double t = (T - min_time()) - i * time_spacing();
-  boost::array<double, 3> p1 = nav_data(i).position.convert_to_cf()->position;
-  boost::array<double, 3> p2 =
-      nav_data(i + 1).position.convert_to_cf()->position;
-  boost::array<double, 3> p3 =
-      nav_data(i + 2).position.convert_to_cf()->position;
-  boost::array<double, 3> vel1{}, vel2{};
+  std::array<double, 3> p1 = nav_data(i).position.convert_to_cf()->position;
+  std::array<double, 3> p2 = nav_data(i + 1).position.convert_to_cf()->position;
+  std::array<double, 3> p3 = nav_data(i + 2).position.convert_to_cf()->position;
+  std::array<double, 3> vel1{}, vel2{};
   for(std::size_t k = 0; k < 3; ++k) {
     vel1[k] = (p2[k] - p1[k]) / time_spacing();
     vel2[k] = (p3[k] - p2[k]) / time_spacing();
   }
-  boost::array<double, 3> pres{}, vres{};
+  std::array<double, 3> pres{}, vres{};
   interpolate(p1, vel1, p2, vel2, t, time_spacing(), pres, vres);
   return boost::shared_ptr<CartesianFixed>(new Ecr(pres));
 }

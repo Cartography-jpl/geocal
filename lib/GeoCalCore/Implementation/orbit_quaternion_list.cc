@@ -95,7 +95,7 @@ boost::shared_ptr<CartesianFixed> OrbitQuaternionList::position_cf(Time T) const
   interpolate_or_extrapolate_data(T, q1, q2);
   double tspace = q2->time() - q1->time();
   double toffset = T - q1->time();
-  boost::array<double, 3> pos1{}, pos2{}, vel_cf{}, pos_cf{};
+  std::array<double, 3> pos1{}, pos2{}, vel_cf{}, pos_cf{};
   pos1[0] = q1->position_cf()->position[0];
   pos1[1] = q1->position_cf()->position[1];
   pos1[2] = q1->position_cf()->position[2];

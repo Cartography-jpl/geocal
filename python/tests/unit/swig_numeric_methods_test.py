@@ -194,17 +194,25 @@ def test_local_rectangular_coordinate_setters():
     p = geocal.LocalRcParameter(igc)
     lrc = geocal.LocalRectangularCoordinate(p, 1.0, 2.0, 3.0)
     assert [lrc.position[i] for i in range(3)] == [1.0, 2.0, 3.0]
-    new = geocal.Array_double_3()
-    for i in range(3):
-        new[i] = 4.0 + i
-    lrc.position = new
-    assert [lrc.position[i] for i in range(3)] == [4.0, 5.0, 6.0]
+    # A std::array member: a numpy copy out, anything numpy converts in
+    lrc.position = [4.0, 5.0, 6.0]
+    assert isinstance(lrc.position, np.ndarray)
+    assert list(lrc.position) == [4.0, 5.0, 6.0]
+    lrc.position = np.array([7.0, 8.0, 9.0])
+    assert list(lrc.position) == [7.0, 8.0, 9.0]
+    lrc.position = [4.0, 5.0, 6.0]
+    # The wrong length raises ValueError, and leaves the value alone
+    with pytest.raises(ValueError):
+        lrc.position = [1.0, 2.0]
+    assert list(lrc.position) == [4.0, 5.0, 6.0]
     # The parameter can be replaced by another one
     p2 = geocal.LocalRcParameter(mk_igc())
     lrc.parameter = p2
     assert [lrc.position[i] for i in range(3)] == [4.0, 5.0, 6.0]
     off = p.cf_offset
     assert np.linalg.norm([off[i] for i in range(3)]) > 6.3e6
+    p.cf_offset = off + 1.0
+    assert p.cf_offset == pytest.approx(off + 1.0)
 
 
 def test_ogr_coordinate():

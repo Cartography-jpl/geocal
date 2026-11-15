@@ -6,7 +6,7 @@
 #include "rsm_adjustable_parameter.h"
 #include "coordinate_converter.h"
 #include <deque>
-#include <boost/array.hpp>
+#include <array>
 
 namespace GeoCal {
 class ImageGroundConnection; // Forward declaration.

@@ -199,9 +199,33 @@ def NAME(self, value):
 }
 %enddef
 
-// The member property is the same as for boost::array.
+// A std::array member as a python property: reading it gives a numpy
+// copy, and setting it takes anything numpy converts. The value goes
+// through the std::array argument typemap above, so a value of the wrong
+// length raises ValueError (the boost::array property raised
+// RuntimeError). The setter has its own name, not an overload of the
+// getter: SWIG's overload dispatch would turn a wrong length into a
+// TypeError.
 %define %python_attribute_std_array(NAME, TYPE, LEN)
-%python_attribute_boost_array(NAME, TYPE, LEN)
+   %extend {
+    std::array<TYPE, LEN> _v_ ## NAME() const
+    {
+      return $self->NAME;
+    }
+    void _v_ ## NAME ## _set(const std::array<TYPE, LEN>& V)
+    {
+      $self->NAME = V;
+    }
+    }
+%pythoncode {
+@property
+def NAME(self):
+    return self._v_ ## NAME()
+
+@NAME.setter
+def NAME(self, value):
+  self._v_ ## NAME ## _set(value)
+}
 %enddef
 
 %std_array_template(double, 20, 1251)

@@ -21,11 +21,11 @@ public:
 		 bool Old_format);
   Geodetic position;
   /// Velocity in m/s
-  boost::array<double, 3> velocity;
+  %python_attribute_std_array(velocity, double, 3);
   /// YPR in radians
-  boost::array<double, 3> ypr;
+  %python_attribute_std_array(ypr, double, 3);
   /// YPR rate in radians/second
-  boost::array<double, 3> ypr_rate;
+  %python_attribute_std_array(ypr_rate, double, 3);
   // Gimbal position in radians;
   double gimbal_pos;
   // Gimbal velocity in radians/second

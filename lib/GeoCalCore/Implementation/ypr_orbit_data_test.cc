@@ -13,7 +13,7 @@ public:
     t = Time::time_pgs(100.0);
 
     // Position on X-axis at ~7000 km altitude
-    boost::array<double, 3> pos = {{7000e3, 0, 0}};
+    std::array<double, 3> pos = {{7000e3, 0, 0}};
     pos_cf.reset(new Ecr(pos[0], pos[1], pos[2]));
 
     // Convert to CI for alternate constructor
@@ -43,7 +43,7 @@ public:
   Time t;
   boost::shared_ptr<CartesianFixed> pos_cf;
   boost::shared_ptr<CartesianInertial> pos_ci;
-  boost::array<double, 3> vel_cf{}, vel_ci{};
+  std::array<double, 3> vel_cf{}, vel_ci{};
   double yaw, pitch, roll;
   boost::math::quaternion<double> quat_sc_to_orb;
 };

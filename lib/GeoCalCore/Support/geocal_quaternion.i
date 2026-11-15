@@ -49,8 +49,8 @@ namespace GeoCal {
   void quat_to_euler(const boost::math::quaternion<double>& qin, 
 		     double& OUTPUT, double& OUTPUT, double& OUTPUT);
   boost::math::quaternion<double> 
-  determine_quat_rot(const boost::array<double, 3>& V1, 
-		     const boost::array<double, 3>& V2);
+  determine_quat_rot(const std::array<double, 3>& V1, 
+		     const std::array<double, 3>& V2);
 
   %rename(quat_normalize) normalize(boost::math::quaternion<double>& Q);
   void normalize(boost::math::quaternion<double>& Q);

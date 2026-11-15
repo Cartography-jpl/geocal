@@ -13,7 +13,7 @@ BOOST_FIXTURE_TEST_SUITE(ground_coordinate, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(eci)
 {
-  boost::array<double, 3> p = {{10, 20, 30}};
+  std::array<double, 3> p = {{10, 20, 30}};
   Eci e1(p);
   Eci e2(10, 20, 30);
   BOOST_CHECK(e1.position == p);
@@ -22,7 +22,7 @@ BOOST_AUTO_TEST_CASE(eci)
   Geodetic g(10, 20, 10000);
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   boost::shared_ptr<CartesianInertial> e3 = g.convert_to_cf()->convert_to_ci(t);
-  boost::array<double, 3> d = {{10.0, 11.0, 12.0}};
+  std::array<double, 3> d = {{10.0, 11.0, 12.0}};
   CartesianInertialLookVector lv(d);
   boost::shared_ptr<CartesianInertial> e4 =
       e3->reference_surface_intersect_approximate(lv, 100);
@@ -44,7 +44,7 @@ BOOST_AUTO_TEST_CASE(eci)
 
 BOOST_AUTO_TEST_CASE(ecr)
 {
-  boost::array<double, 3> p = {{10, 20, 30}};
+  std::array<double, 3> p = {{10, 20, 30}};
   Ecr e1(p);
   Ecr e2(10, 20, 30);
   BOOST_CHECK(e1.position == p);
@@ -193,8 +193,8 @@ BOOST_AUTO_TEST_CASE(pos_and_vel)
   Geodetic g(10, 20, 30);
   Ecr e(g);
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
-  boost::array<double, 3> vel_cf = {{100, 200, 300}};
-  boost::array<double, 3> vel_ci{};
+  std::array<double, 3> vel_cf = {{100, 200, 300}};
+  std::array<double, 3> vel_ci{};
   boost::shared_ptr<CartesianInertial> ci;
   convert_position_and_velocity(t, e, vel_cf, ci, vel_ci);
   BOOST_CHECK_CLOSE(ci->position[0], 888551.27707691176, 1e-4);
@@ -228,14 +228,14 @@ BOOST_AUTO_TEST_CASE(pos_and_vel_with_der)
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   TimeWithDerivative tder =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 7));
-  boost::array<AutoDerivative<double>, 3> cf_der = {
+  std::array<AutoDerivative<double>, 3> cf_der = {
       {AutoDerivative<double>(cf.position[0], 1, 7),
        AutoDerivative<double>(cf.position[1], 2, 7),
        AutoDerivative<double>(cf.position[2], 3, 7)}};
-  boost::array<AutoDerivative<double>, 3> vel_cf = {
+  std::array<AutoDerivative<double>, 3> vel_cf = {
       {AutoDerivative<double>(100.0, 4, 7), AutoDerivative<double>(200.0, 5, 7),
        AutoDerivative<double>(300, 6, 7)}};
-  boost::array<AutoDerivative<double>, 3> vel_ci, ci_der;
+  std::array<AutoDerivative<double>, 3> vel_ci, ci_der;
   boost::shared_ptr<CartesianInertial> ci;
   convert_position_and_velocity(tder, cf, cf_der, vel_cf, ci, ci_der, vel_ci);
   BOOST_CHECK_CLOSE(ci->position[0], 888551.27707691176, 1e-4);
@@ -259,19 +259,19 @@ BOOST_AUTO_TEST_CASE(pos_and_vel_with_der_check_grad)
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   TimeWithDerivative tder =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 7));
-  boost::array<AutoDerivative<double>, 3> cf_der = {
+  std::array<AutoDerivative<double>, 3> cf_der = {
       {AutoDerivative<double>(cf.position[0], 1, 7),
        AutoDerivative<double>(cf.position[1], 2, 7),
        AutoDerivative<double>(cf.position[2], 3, 7)}};
-  boost::array<AutoDerivative<double>, 3> vel_cf = {
+  std::array<AutoDerivative<double>, 3> vel_cf = {
       {AutoDerivative<double>(100.0, 4, 7), AutoDerivative<double>(200.0, 5, 7),
        AutoDerivative<double>(300, 6, 7)}};
-  boost::array<AutoDerivative<double>, 3> vel_ci, ci_der;
+  std::array<AutoDerivative<double>, 3> vel_ci, ci_der;
   boost::shared_ptr<CartesianInertial> ci;
   convert_position_and_velocity(tder, cf, cf_der, vel_cf, ci, ci_der, vel_ci);
 
-  boost::array<double, 3> vel_cf2 = {{100, 200, 300}};
-  boost::array<double, 3> vel_ci2{};
+  std::array<double, 3> vel_cf2 = {{100, 200, 300}};
+  std::array<double, 3> vel_ci2{};
   boost::shared_ptr<CartesianInertial> cieps;
   double eps = 1e-3;
   blitz::Array<double, 2> jac_fd(3, 7);
@@ -388,18 +388,18 @@ BOOST_AUTO_TEST_CASE(convert_position_and_velocity_rotation_derivative)
   TimeWithDerivative tw =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t0.pgs(), 0, 1));
   const double eps = 1e-3;
-  boost::array<double, 3> v0 = {{0, 7e3, 0}};
-  boost::array<AutoDerivative<double>, 3> vd = {{0, 7e3, 0}};
+  std::array<double, 3> v0 = {{0, 7e3, 0}};
+  std::array<AutoDerivative<double>, 3> vd = {{0, 7e3, 0}};
   // CI to CF
   Eci e(7000e3, 100e3, 50e3);
-  boost::array<AutoDerivative<double>, 3> ed = {{7000e3, 100e3, 50e3}};
+  std::array<AutoDerivative<double>, 3> ed = {{7000e3, 100e3, 50e3}};
   boost::shared_ptr<CartesianFixed> cf;
-  boost::array<AutoDerivative<double>, 3> cfd, vcf;
+  std::array<AutoDerivative<double>, 3> cfd, vcf;
   boost::math::quaternion<AutoDerivative<double>> q;
   convert_position_and_velocity(tw, e, ed, vd, cf, cfd, vcf, q);
   boost::math::quaternion<double> qa, qb;
   boost::shared_ptr<CartesianFixed> cfa, cfb;
-  boost::array<double, 3> va{}, vb{};
+  std::array<double, 3> va{}, vb{};
   convert_position_and_velocity(t0, e, v0, cfa, va, qa);
   convert_position_and_velocity(t0 + eps, e, v0, cfb, vb, qb);
   BOOST_REQUIRE(!q.R_component_4().is_constant());
@@ -408,7 +408,7 @@ BOOST_AUTO_TEST_CASE(convert_position_and_velocity_rotation_derivative)
   // CF to CI
   Ecr r(7000e3, 100e3, 50e3);
   boost::shared_ptr<CartesianInertial> ci;
-  boost::array<AutoDerivative<double>, 3> cid, vci;
+  std::array<AutoDerivative<double>, 3> cid, vci;
   convert_position_and_velocity(tw, r, ed, vd, ci, cid, vci, q);
   // Values at two times, from the same function with no gradient
   boost::math::quaternion<AutoDerivative<double>> q2a, q2b;

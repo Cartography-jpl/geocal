@@ -197,9 +197,9 @@ void SdpToolkitCoordinateInterface::to_inertial(int Body_id, const Time& T,
 void SdpToolkitCoordinateInterface::to_inertial(
     [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T,
     [[maybe_unused]] const CartesianFixed& From,
-    [[maybe_unused]] const boost::array<double, 3>& Vel_cf,
+    [[maybe_unused]] const std::array<double, 3>& Vel_cf,
     [[maybe_unused]] CartesianInertial& To,
-    [[maybe_unused]] boost::array<double, 3>& Vel_ci)
+    [[maybe_unused]] std::array<double, 3>& Vel_ci)
 {
   throw Exception("Not implemented for SDP toolkit");
 }
@@ -263,9 +263,9 @@ void SdpToolkitCoordinateInterface::to_fixed(int Body_id, const Time& T,
 void SdpToolkitCoordinateInterface::to_fixed(
     [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T,
     [[maybe_unused]] const CartesianInertial& From,
-    [[maybe_unused]] const boost::array<double, 3>& Vel_ci,
+    [[maybe_unused]] const std::array<double, 3>& Vel_ci,
     [[maybe_unused]] CartesianFixed& To,
-    [[maybe_unused]] boost::array<double, 3>& Vel_cf)
+    [[maybe_unused]] std::array<double, 3>& Vel_cf)
 {
   throw Exception("Not implemented for SDP toolkit");
 }

@@ -42,10 +42,10 @@ public:
   (std::vector<boost::shared_ptr<Time> >& OUTPUT,
    blitz::Array<double, 2>& OUTPUT) const;
   %pickle_serialization();
-  virtual boost::array<AutoDerivative<double>, 3 > 
+  virtual std::array<AutoDerivative<double>, 3 > 
   pcorr_with_derivative(const TimeWithDerivative& Tm, 
 			const CartesianFixed& Pos_uncorr) const;
-  virtual boost::array<double, 3 > 
+  virtual std::array<double, 3 > 
   pcorr(const Time& Tm,
 	const CartesianFixed& Pos_uncorr) const;
   virtual boost::math::quaternion<AutoDerivative<double> > 

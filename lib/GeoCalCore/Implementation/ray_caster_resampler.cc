@@ -58,7 +58,7 @@ void RayCasterResampler::ray_cast_step(blitz::Array<int, 6> Res)
     throw Exception("Res isn't the size needed by ray_cast_step");
   while(!ray_caster_->last_position()) {
     blitz::Array<double, 6> t = ray_caster_->next_position();
-    boost::array<double, 3> pv{};
+    std::array<double, 3> pv{};
     for(int i = 0; i < t.shape()[0]; ++i)
       for(int j = 0; j < t.shape()[1]; ++j)
         for(int k1 = 0; k1 < t.shape()[2]; ++k1)

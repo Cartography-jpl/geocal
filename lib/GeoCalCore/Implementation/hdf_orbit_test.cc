@@ -43,12 +43,12 @@ BOOST_AUTO_TEST_CASE(basic)
 {
   Geodetic gexpect(-59.6722, 45.2541, 661831);
   BOOST_CHECK(distance(*orb->position_cf(t), gexpect) < 10);
-  boost::array<double, 3> p1 = orb->position_cf(t)->position;
+  std::array<double, 3> p1 = orb->position_cf(t)->position;
   double tdelta = 1.0;
-  boost::array<double, 3> p2 = orb->position_cf(t + tdelta)->position;
+  std::array<double, 3> p2 = orb->position_cf(t + tdelta)->position;
   boost::shared_ptr<QuaternionOrbitData> od =
       boost::dynamic_pointer_cast<QuaternionOrbitData>(orb->orbit_data(t));
-  boost::array<double, 3> v = od->velocity_cf();
+  std::array<double, 3> v = od->velocity_cf();
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK(fabs((p2[i] - p1[i]) / tdelta - v[i]) < 1.0);
 }
@@ -65,7 +65,7 @@ BOOST_AUTO_TEST_CASE(derivative_ci)
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
   jac_fd(2, 0) = (p1->position[2] - p0->position[2]) / eps;
   Array<double, 2> jac_calc(3, 1);
-  boost::array<AutoDerivative<double>, 3> p2 =
+  std::array<AutoDerivative<double>, 3> p2 =
       orb->position_ci_with_derivative(t2);
   jac_calc(0, Range::all()) = p2[0].gradient();
   jac_calc(1, Range::all()) = p2[1].gradient();
@@ -85,7 +85,7 @@ BOOST_AUTO_TEST_CASE(derivative_cf)
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
   jac_fd(2, 0) = (p1->position[2] - p0->position[2]) / eps;
   Array<double, 2> jac_calc(3, 1);
-  boost::array<AutoDerivative<double>, 3> p2 =
+  std::array<AutoDerivative<double>, 3> p2 =
       orb->position_cf_with_derivative(t2);
   jac_calc(0, Range::all()) = p2[0].gradient();
   jac_calc(1, Range::all()) = p2[1].gradient();

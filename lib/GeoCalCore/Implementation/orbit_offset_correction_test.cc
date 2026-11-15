@@ -362,15 +362,14 @@ BOOST_AUTO_TEST_CASE(position_offset_eci)
                         1e-5);
     // With derivative version agrees.
     TimeWithDerivative td(tk + c.dt);
-    boost::array<AutoDerivative<double>, 3> pd =
+    std::array<AutoDerivative<double>, 3> pd =
         oc.position_ci_with_derivative(td);
     for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(pd[i].value() - p1->position[i], 1e-5);
   }
   // Gradient at the midpoint: weights 0.5 on each time point
   TimeWithDerivative td(tk + 10);
-  boost::array<AutoDerivative<double>, 3> pd =
-      oc.position_ci_with_derivative(td);
+  std::array<AutoDerivative<double>, 3> pd = oc.position_ci_with_derivative(td);
   for(int i = 0; i < 3; ++i) {
     blitz::Array<double, 1> gexp(6);
     gexp = 0;
@@ -471,7 +470,7 @@ BOOST_AUTO_TEST_CASE(local_north_coordinate)
                     1e-3);
   // Derivative version agrees with value version
   oc.add_identity_gradient();
-  boost::array<AutoDerivative<double>, 3> pd =
+  std::array<AutoDerivative<double>, 3> pd =
       oc.position_cf_with_derivative(TimeWithDerivative(tm));
   boost::shared_ptr<CartesianFixed> pv = oc.position_cf(tm);
   for(std::size_t i = 0; i < 3; ++i)

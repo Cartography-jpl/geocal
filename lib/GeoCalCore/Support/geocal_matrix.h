@@ -1,6 +1,6 @@
 #pragma once
 #include "geocal_exception.h"
-#include <boost/array.hpp>
+#include <array>
 #include <boost/math/quaternion.hpp>
 #include <cmath>
 
@@ -24,8 +24,8 @@ namespace GeoCal {
 //-----------------------------------------------------------------------
 
 template<class T, std::size_t D>
-inline void mul(const T m[D][D], const boost::array<T, D>& x,
-                boost::array<T, D>& res)
+inline void mul(const T m[D][D], const std::array<T, D>& x,
+                std::array<T, D>& res)
 {
   for(std::size_t i = 0; i < D; ++i) {
     res[i] = 0;
@@ -39,8 +39,8 @@ inline void mul(const T m[D][D], const boost::array<T, D>& x,
 //-----------------------------------------------------------------------
 
 template<class T>
-inline void cross(const boost::array<T, 3>& x, const boost::array<T, 3>& y,
-                  boost::array<T, 3>& res)
+inline void cross(const std::array<T, 3>& x, const std::array<T, 3>& y,
+                  std::array<T, 3>& res)
 {
   res[0] = x[1] * y[2] - x[2] * y[1];
   res[1] = x[2] * y[0] - x[0] * y[2];
@@ -77,8 +77,8 @@ inline void mat_t_copy(const T m[D][D], T mcopy[D][D])
 //-----------------------------------------------------------------------
 
 template<class T, std::size_t D>
-inline void mul_t(const T m[D][D], const boost::array<T, D>& x,
-                  boost::array<T, D>& res)
+inline void mul_t(const T m[D][D], const std::array<T, D>& x,
+                  std::array<T, D>& res)
 {
   for(std::size_t i = 0; i < D; ++i) {
     res[i] = 0;
@@ -92,7 +92,7 @@ inline void mul_t(const T m[D][D], const boost::array<T, D>& x,
 //-----------------------------------------------------------------------
 
 template<class T, std::size_t D>
-inline T dot(const boost::array<T, D>& A, const boost::array<T, D>& B)
+inline T dot(const std::array<T, D>& A, const std::array<T, D>& B)
 {
   T res = 0;
   for(std::size_t i = 0; i < D; ++i)
@@ -104,7 +104,7 @@ inline T dot(const boost::array<T, D>& A, const boost::array<T, D>& B)
 /// Norm of a array.
 //-----------------------------------------------------------------------
 
-template<class T, std::size_t D> inline T norm(const boost::array<T, D>& A)
+template<class T, std::size_t D> inline T norm(const std::array<T, D>& A)
 {
   return sqrt(dot(A, A));
 }
@@ -113,7 +113,7 @@ template<class T, std::size_t D> inline T norm(const boost::array<T, D>& A)
 /// Normalize a vector so it has length of 1.
 //-----------------------------------------------------------------------
 
-template<class T, std::size_t D> inline void normalize(boost::array<T, D>& A)
+template<class T, std::size_t D> inline void normalize(std::array<T, D>& A)
 {
   T u = norm(A);
   for(std::size_t i = 0; i < D; ++i)

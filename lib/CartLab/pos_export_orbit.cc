@@ -98,7 +98,7 @@ void PosExportOrbit::process_line(const Time& Epoch, const std::string& ln,
   heading = parse_double(sptr, &sptr);
   Time t = Epoch + tm;
   if(orbit_data_map.empty()) {
-    boost::array<double, 3> vel = {{0.0, 0.0, 0.0}};
+    std::array<double, 3> vel = {{0.0, 0.0, 0.0}};
     orbit_data_map[t] =
         boost::shared_ptr<QuaternionOrbitData>(new AircraftOrbitData(
             t, Geodetic(lat, lon, h), vel, roll, pitch, heading));

@@ -30,7 +30,7 @@ public:
   //-----------------------------------------------------------------------
 
   AircraftOrbitData(const Time& Tm, const GroundCoordinate& Position,
-                    const boost::array<double, 3>& Vel_fixed, double Roll,
+                    const std::array<double, 3>& Vel_fixed, double Roll,
                     double Pitch, double Heading,
                     VerticalDefinition V = GEODETIC_VERTICAL)
   {
@@ -85,7 +85,7 @@ public:
 protected:
   AircraftOrbitData() = default;
   void initialize(const Time& Tm, const Geodetic& Position,
-                  const boost::array<double, 3>& Vel_fixed, double Roll,
+                  const std::array<double, 3>& Vel_fixed, double Roll,
                   double Pitch, double Heading, VerticalDefinition V);
 private:
   double roll_{}, pitch_{}, heading_{};

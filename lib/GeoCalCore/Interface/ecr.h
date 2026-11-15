@@ -29,7 +29,7 @@ public:
   /// Create an Ecr with the given position in meters.
   //-----------------------------------------------------------------------
 
-  explicit Ecr(const boost::array<double, 3>& Pos) { position = Pos; }
+  explicit Ecr(const std::array<double, 3>& Pos) { position = Pos; }
 
   //-----------------------------------------------------------------------
   /// Default constructor.
@@ -45,7 +45,7 @@ public:
   //-----------------------------------------------------------------------
 
   boost::shared_ptr<CartesianFixed>
-  create(boost::array<double, 3> P) const override
+  create(std::array<double, 3> P) const override
   {
     return boost::shared_ptr<CartesianFixed>(new Ecr(P));
   }

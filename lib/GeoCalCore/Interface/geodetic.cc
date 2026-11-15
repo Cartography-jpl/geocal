@@ -79,7 +79,7 @@ boost::shared_ptr<CartesianFixed> Geodetic::convert_to_cf() const
 #endif
   double r1 = 1.0 / sqrt(1 - (2 * f - f * f) * slat * slat);
   double r2 = (Constant::wgs84_a * r1 + height_reference_surface()) * clat;
-  boost::array<double, 3> pos{};
+  std::array<double, 3> pos{};
   pos[0] = r2 * clon;
   pos[1] = r2 * slon;
   pos[2] = (Constant::wgs84_a * (1 - f) * (1 - f) * r1 +
@@ -137,7 +137,7 @@ boost::shared_ptr<CartesianFixed> Geodetic360::convert_to_cf() const
 #endif
   double r1 = 1.0 / sqrt(1 - (2 * f - f * f) * slat * slat);
   double r2 = (Constant::wgs84_a * r1 + height_reference_surface()) * clat;
-  boost::array<double, 3> pos{};
+  std::array<double, 3> pos{};
   pos[0] = r2 * clon;
   pos[1] = r2 * slon;
   pos[2] = (Constant::wgs84_a * (1 - f) * (1 - f) * r1 +

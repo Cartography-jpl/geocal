@@ -17,11 +17,10 @@ class IcEq; // Internally used class. We need to
 class PositionInterpolate {
 public:
   PositionInterpolate() = default;
-  PositionInterpolate(const boost::array<double, 3>& P1,
-                      const boost::array<double, 3>& V1,
-                      const boost::array<double, 3>& P2,
-                      const boost::array<double, 3>& V2, Time Tmin,
-                      double Tspace)
+  PositionInterpolate(const std::array<double, 3>& P1,
+                      const std::array<double, 3>& V1,
+                      const std::array<double, 3>& P2,
+                      const std::array<double, 3>& V2, Time Tmin, double Tspace)
     : tmin(Tmin), tspace(Tspace)
   {
     for(std::size_t i = 0; i < 3; ++i) {
@@ -31,20 +30,20 @@ public:
       c3[i] = (P2[i] - P1[i]) * (-2) + (V2[i] + V1[i]) * tspace;
     }
   }
-  void position(Time T, boost::array<double, 3>& Pres) const
+  void position(Time T, std::array<double, 3>& Pres) const
   {
     double t = (T - tmin) / tspace;
     for(std::size_t i = 0; i < 3; ++i)
       Pres[i] = c0[i] + (c1[i] + (c2[i] + c3[i] * t) * t) * t;
   }
-  void velocity(Time T, boost::array<double, 3>& Vres) const
+  void velocity(Time T, std::array<double, 3>& Vres) const
   {
     double t = (T - tmin) / tspace;
     for(std::size_t i = 0; i < 3; ++i)
       Vres[i] = (c1[i] + (c2[i] * 2 + c3[i] * (3 * t)) * t) / tspace;
   }
 private:
-  boost::array<double, 3> c0{}, c1{}, c2{}, c3{};
+  std::array<double, 3> c0{}, c1{}, c2{}, c3{};
   Time tmin;
   double tspace{};
 };
@@ -308,19 +307,19 @@ private:
   boost::shared_ptr<QuaternionOrbitData> od2;
   IgcRollingShutterHelper::PositionInterpolate pinterp;
   IgcRollingShutterHelper::QuaternionInterpolate qinterp;
-  void position_cf(const Time& Tm, boost::array<double, 3>& Pres) const
+  void position_cf(const Time& Tm, std::array<double, 3>& Pres) const
   {
     pinterp.position(Tm, Pres);
   }
   boost::shared_ptr<CartesianFixed> position_cf(const Time& Tm) const
   {
-    boost::array<double, 3> p{};
+    std::array<double, 3> p{};
     position_cf(Tm, p);
     return od1->position_cf()->create(p);
   }
   boost::math::quaternion<double> velocity_cf(const Time& Tm) const
   {
-    boost::array<double, 3> v{};
+    std::array<double, 3> v{};
     pinterp.velocity(Tm, v);
     return boost::math::quaternion<double>(0, v[0], v[1], v[2]);
   }

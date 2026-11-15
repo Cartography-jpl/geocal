@@ -222,8 +222,8 @@ BOOST_AUTO_TEST_CASE(kepler_orbit)
   boost::shared_ptr<QuaternionOrbitData> d2 =
       boost::dynamic_pointer_cast<QuaternionOrbitData>(ko->orbit_data(t));
   BOOST_REQUIRE(d1 && d2);
-  boost::array<double, 3> p1 = d1->position_ci()->position;
-  boost::array<double, 3> p2 = d2->position_ci()->position;
+  std::array<double, 3> p1 = d1->position_ci()->position;
+  std::array<double, 3> p2 = d2->position_ci()->position;
   double dist = sqrt((p1[0] - p2[0]) * (p1[0] - p2[0]) +
                      (p1[1] - p2[1]) * (p1[1] - p2[1]) +
                      (p1[2] - p2[2]) * (p1[2] - p2[2]));

@@ -1,6 +1,6 @@
 #pragma once
 #include <blitz/array.h>
-#include <boost/array.hpp>
+#include <array>
 #include <cstddef>
 
 namespace GeoCal {
@@ -47,11 +47,11 @@ public:
   /// Element at the given (file) index, which must be in the tile.
   //-----------------------------------------------------------------------
 
-  T& operator()(const boost::array<index, D>& Index)
+  T& operator()(const std::array<index, D>& Index)
   {
     return data(to_tiny(Index));
   }
-  const T& operator()(const boost::array<index, D>& Index) const
+  const T& operator()(const std::array<index, D>& Index) const
   {
     return data(to_tiny(Index));
   }
@@ -66,7 +66,7 @@ public:
   /// Test the given index to see if it is in this tile or not.
   //-----------------------------------------------------------------------
 
-  bool in_tile(const boost::array<index, D>& Index) const
+  bool in_tile(const std::array<index, D>& Index) const
   {
     for(std::size_t i = 0; i < D; ++i) {
       int r = static_cast<int>(i);
@@ -83,8 +83,8 @@ public:
   /// whose min_index() is then all zeros.
   //-----------------------------------------------------------------------
 
-  void swap(const boost::array<index, D>& Min_index,
-            const boost::array<index, D>& Max_index)
+  void swap(const std::array<index, D>& Min_index,
+            const std::array<index, D>& Max_index)
   {
     blitz::TinyVector<int, static_cast<int>(D)> sz;
     bool empty = false;
@@ -110,9 +110,9 @@ public:
   /// Return minimum index.
   //-----------------------------------------------------------------------
 
-  boost::array<index, D> min_index() const
+  std::array<index, D> min_index() const
   {
-    boost::array<index, D> res{};
+    std::array<index, D> res{};
     for(std::size_t i = 0; i < D; ++i)
       res[i] = data.lbound(static_cast<int>(i));
     return res;
@@ -122,9 +122,9 @@ public:
   /// Return maximum index.
   //-----------------------------------------------------------------------
 
-  boost::array<index, D> max_index() const
+  std::array<index, D> max_index() const
   {
-    boost::array<index, D> res{};
+    std::array<index, D> res{};
     for(std::size_t i = 0; i < D; ++i) {
       int r = static_cast<int>(i);
       res[i] = static_cast<index>(data.lbound(r)) + data.extent(r);
@@ -156,7 +156,7 @@ public:
   ~Tile() = default;
 private:
   static blitz::TinyVector<int, static_cast<int>(D)>
-  to_tiny(const boost::array<index, D>& Index)
+  to_tiny(const std::array<index, D>& Index)
   {
     blitz::TinyVector<int, static_cast<int>(D)> res;
     for(std::size_t i = 0; i < D; ++i)

@@ -30,7 +30,7 @@ public:
   (const ImageGroundConnection& Igc, double Height = 0);
   std::string print_to_string() const;
   double cf_to_rc[3][3];
-  boost::array<double, 3> cf_offset;
+  %python_attribute_std_array(cf_offset, double, 3);
   %pickle_serialization();
 };
 
@@ -44,7 +44,7 @@ public:
   virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const;
   virtual int naif_code() const;
   boost::shared_ptr<LocalRcParameter> parameter;
-  boost::array<double, 3> position;
+  %python_attribute_std_array(position, double, 3);
   %pickle_serialization();
 };
 

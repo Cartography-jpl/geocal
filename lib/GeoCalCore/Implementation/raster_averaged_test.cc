@@ -290,7 +290,7 @@ BOOST_AUTO_TEST_CASE(averaged_igc)
         aigc.image_coordinate_jac_cf(*gc->convert_to_cf());
     boost::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
     for(int i = 0; i < 3; ++i) {
-      boost::array<double, 3> pp = cf->position, pm = cf->position;
+      std::array<double, 3> pp = cf->position, pm = cf->position;
       pp[static_cast<std::size_t>(i)] += 1.0;
       pm[static_cast<std::size_t>(i)] -= 1.0;
       ImageCoordinate icp = aigc.image_coordinate(Ecr(pp[0], pp[1], pp[2]));

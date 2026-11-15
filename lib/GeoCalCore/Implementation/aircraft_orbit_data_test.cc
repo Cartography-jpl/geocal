@@ -13,7 +13,7 @@ BOOST_AUTO_TEST_CASE(aircraft_orbit_data)
   // At latitude 0, longitude 0 body z points in -x direction, body, x
   // points in +z direction, y in +y direction.
 
-  boost::array<double, 3> vel_fixed = {{0.0, 0.0, 0.0}};
+  std::array<double, 3> vel_fixed = {{0.0, 0.0, 0.0}};
   AircraftOrbitData r(Time::time_pgs(100.0), Geodetic(0, 0, 100), vel_fixed,
                       0.0, 0.0, 0.0);
   using quat = boost::math::quaternion<double>;
@@ -71,7 +71,7 @@ BOOST_AUTO_TEST_CASE(aircraft_orbit_data)
 
 BOOST_AUTO_TEST_CASE(aircraft_orbit_data_conversion)
 {
-  boost::array<double, 3> vel_fixed = {{100.0, 200.0, 300.0}};
+  std::array<double, 3> vel_fixed = {{100.0, 200.0, 300.0}};
   boost::shared_ptr<QuaternionOrbitData> od1(
       new AircraftOrbitData(Time::time_pgs(100.0), Geodetic(30, 40, 100),
                             vel_fixed, 5.0, 10.0, 20.0));
@@ -85,7 +85,7 @@ BOOST_AUTO_TEST_CASE(aircraft_orbit_data_conversion)
 BOOST_AUTO_TEST_CASE(aircraft_orbit_data_conversion2)
 {
   double hpr[3] = {-1.4639910e+02, 1.6479492e-02, -6.2622070e-01};
-  boost::array<double, 3> vel_fixed = {{100.0, 200.0, 300.0}};
+  std::array<double, 3> vel_fixed = {{100.0, 200.0, 300.0}};
   boost::shared_ptr<QuaternionOrbitData> od1(
       new AircraftOrbitData(Time::time_pgs(100.0), Geodetic(30, 40, 100),
                             vel_fixed, hpr[2], hpr[1], hpr[0]));
@@ -102,7 +102,7 @@ BOOST_AUTO_TEST_CASE(vertical_definition)
   // vertical direction, which is the geodetic normal or the geocentric
   // radial direction depending on VerticalDefinition. At 45 degrees
   // latitude these differ by about 0.19 degrees.
-  boost::array<double, 3> vel_fixed = {{0.0, 0.0, 0.0}};
+  std::array<double, 3> vel_fixed = {{0.0, 0.0, 0.0}};
   Geodetic pos(45, 20, 100);
   AircraftOrbitData geodetic(Time::time_pgs(100.0), pos, vel_fixed, 0.0, 0.0,
                              0.0, AircraftOrbitData::GEODETIC_VERTICAL);
@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
 
-  boost::array<double, 3> vel_fixed = {{0.0, 0.0, 0.0}};
+  std::array<double, 3> vel_fixed = {{0.0, 0.0, 0.0}};
   boost::shared_ptr<AircraftOrbitData> od(new AircraftOrbitData(
       Time::time_pgs(100.0), Geodetic(0, 0, 100), vel_fixed, 0.0, 0.0, 0.0));
   std::string d = serialize_write_string(od);

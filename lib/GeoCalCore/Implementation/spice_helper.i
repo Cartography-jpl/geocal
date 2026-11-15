@@ -13,6 +13,7 @@
 %import "geocal_time.i"
 %import "ground_coordinate.i"
 %include "geocal_time_include.i"
+
 namespace GeoCal {
 class SpiceHelper  {
 public:
@@ -35,8 +36,8 @@ public:
   conversion_quaternion(const std::string& From,
 			const std::string& To, const Time& T);
   static void state_vector(int Body_id, const std::string& Target_name,
-			   const Time& T, boost::array<double, 3>& OUTPUT,
-			   boost::array<double, 3>& OUTPUT,
+			   const Time& T, std::array<double, 3>& OUTPUT,
+			   std::array<double, 3>& OUTPUT,
 			   const std::string& Abcorr="NONE");
   static std::vector<boost::shared_ptr<GroundCoordinate> >
   boresight_and_footprint(const Time& T, int Body_id,

@@ -150,7 +150,7 @@ for _n in (3, 12, 14, 20):
     reg_simple(f"Array_double_{_n}", pickle=False)
 reg_simple("Array_bool_20", pickle=False)
 reg_simple("ArrayAutoDerivativeDouble_1", 3, pickle=False)
-reg_simple("BoostArrayAutoDerivativeDouble_3", pickle=False)
+reg_simple("ArrayAutoDerivativeDouble_3", pickle=False)
 
 
 def _ad():

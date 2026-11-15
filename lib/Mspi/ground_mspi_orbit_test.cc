@@ -45,7 +45,7 @@ BOOST_AUTO_TEST_CASE(geometry)
     boost::shared_ptr<OrbitData> od = orb.orbit_data(t + dt);
     // Position is the ground location, velocity zero
     BOOST_CHECK(distance(*od->position_cf(), *p) < 1e-6);
-    boost::array<double, 3> vel = od->velocity_cf();
+    std::array<double, 3> vel = od->velocity_cf();
     for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(vel[i], 1e-12);
     CartesianFixedLookVector lv =

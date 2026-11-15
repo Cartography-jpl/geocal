@@ -80,10 +80,10 @@ public:
   %pickle_serialization();
   OrbitCorrection(const boost::shared_ptr<Orbit> Orb_uncorr);
   OrbitCorrection();
-  virtual boost::array<AutoDerivative<double>, 3 > 
+  virtual std::array<AutoDerivative<double>, 3 > 
   pcorr_with_derivative(const TimeWithDerivative& Tm, 
 			const CartesianFixed& Pos_uncorr) const = 0;
-  virtual boost::array<double, 3 > 
+  virtual std::array<double, 3 > 
   pcorr(const Time& Tm,
 	const CartesianFixed& Pos_uncorr) const = 0;
   virtual boost::math::quaternion<AutoDerivative<double> > 

@@ -16,11 +16,11 @@ public:
   virtual CartesianFixedLookVector
   velocity_aberration_apply(const GroundCoordinate& Spacecraft_pos,
 		    const GroundCoordinate& Gc_no_aberration,
-		    const boost::array<double, 3> &Velocity_cf) const = 0;
+		    const std::array<double, 3> &Velocity_cf) const = 0;
   virtual CartesianFixedLookVector
   velocity_aberration_reverse(const GroundCoordinate& Spacecraft_pos,
 		      const GroundCoordinate& Gc_with_aberration,
-		      const boost::array<double, 3> &Velocity_cf) const;
+		      const std::array<double, 3> &Velocity_cf) const;
   std::string print_to_string() const;
   %pickle_serialization()
 };
@@ -31,7 +31,7 @@ public:
   virtual CartesianFixedLookVector
   velocity_aberration_apply(const GroundCoordinate& Spacecraft_pos,
 			    const GroundCoordinate& Gc_no_aberration,
-			    const boost::array<double, 3> &Velocity_cf) const;
+			    const std::array<double, 3> &Velocity_cf) const;
   %pickle_serialization()
 };
 
@@ -41,7 +41,7 @@ public:
   virtual CartesianFixedLookVector
   velocity_aberration_apply(const GroundCoordinate& Spacecraft_pos,
 			    const GroundCoordinate& Gc_no_aberration,
-			    const boost::array<double, 3> &Velocity_cf) const;
+			    const std::array<double, 3> &Velocity_cf) const;
   %pickle_serialization()
 };
 }

@@ -38,12 +38,12 @@ public:
   void image_coordinate_with_derivative(const GroundCoordinate& Gp, ImageCoordinateWithDerivative &OUTPUT,
 			bool &OUTPUT) const;
   void image_coordinate_with_derivative(const GroundCoordinate& Gp, 
-				const boost::array<AutoDerivative<double>, 3>&
+				const std::array<AutoDerivative<double>, 3>&
 				Gp_with_der,
 				ImageCoordinateWithDerivative& OUTPUT,
 				bool& OUTPUT) const;
   void image_coordinate_with_derivative_extended(const GroundCoordinate& Gp, 
-				const boost::array<AutoDerivative<double>, 3>&
+				const std::array<AutoDerivative<double>, 3>&
 				Gp_with_der,
 				 ImageCoordinateWithDerivative &OUTPUT,
 				 bool &OUTPUT) const;
@@ -57,7 +57,7 @@ public:
 			    FrameCoordinateWithDerivative& OUTPUT,
 			    bool& OUTPUT) const;
   void time_with_derivative(const GroundCoordinate& Gp, 
-			    const boost::array<AutoDerivative<double>, 3>&
+			    const std::array<AutoDerivative<double>, 3>&
 			    Gp_with_der,
 			    TimeWithDerivative& OUTPUT, 
 			    FrameCoordinateWithDerivative& OUTPUT,

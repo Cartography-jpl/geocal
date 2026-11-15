@@ -30,14 +30,14 @@ public:
   enum { EARTH_NAIF_CODE = 399, MOON_NAIF_CODE = 301, SUN_NAIF_CODE = 10 };
   Ecr(const GroundCoordinate& Gc);
   Ecr(double X, double Y, double Z);
-  Ecr(const boost::array<double, 3>& Pos);
+  Ecr(const std::array<double, 3>& Pos);
   Ecr();
   virtual void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const;
   virtual void cf_to_ci_with_vel(const Time& T, double Cf_to_ci[6][6]) const;
   virtual boost::shared_ptr<CartesianInertial> convert_to_ci(const Time& T) 
   const;
   virtual boost::shared_ptr<CartesianFixed> 
-  create(boost::array<double, 3> P) const;
+  create(std::array<double, 3> P) const;
   %extend {
     boost::shared_ptr<GeoCal::Geodetic> convert_to_geodetic() const
     { return boost::shared_ptr<GeoCal::Geodetic>(new GeoCal::Geodetic($self->convert_to_geodetic())); }

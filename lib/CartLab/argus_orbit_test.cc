@@ -82,7 +82,7 @@ BOOST_AUTO_TEST_CASE(orbit_data_image)
 {
   // Image of the orbit data: there is a test JPEG in unit_test_data, use it
   // by making an ArgusOrbitData that refers to it.
-  boost::array<double, 3> vel = {{0, 0, 0}};
+  std::array<double, 3> vel = {{0, 0, 0}};
   ArgusOrbitData od(Time::parse_time("2009-05-31T00:00:00Z"),
                     test_data_dir() + "argus_camera6.jpg", 6,
                     Geodetic(12.5, -7.9, 9000), vel, 1.0, 2.0, 3.0);

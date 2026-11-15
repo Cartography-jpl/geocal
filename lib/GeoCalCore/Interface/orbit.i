@@ -108,7 +108,7 @@ public:
   %extend {
     blitz::Array<double, 1> _velocity_ci() const {
       blitz::Array<double, 1> res(3);
-      boost::array<double, 3> v = $self->velocity_ci();
+      std::array<double, 3> v = $self->velocity_ci();
       for(int i = 0; i < 3; ++i)
 	res(i) = v[i];
       return res;
@@ -117,21 +117,21 @@ public:
   %extend {
     GeoCal::ArrayAd<double, 1> _velocity_ci_with_derivative() const {
       blitz::Array<GeoCal::AutoDerivative<double>, 1> res(3);
-      boost::array<GeoCal::AutoDerivative<double>, 3> v = $self->velocity_ci_with_derivative();
+      std::array<GeoCal::AutoDerivative<double>, 3> v = $self->velocity_ci_with_derivative();
       for(int i = 0; i < 3; ++i)
 	res(i) = v[i];
       return GeoCal::ArrayAd<double, 1>(res);
     }
     GeoCal::ArrayAd<double, 1> _position_ci_with_derivative() const {
       blitz::Array<GeoCal::AutoDerivative<double>, 1> res(3);
-      boost::array<GeoCal::AutoDerivative<double>, 3> v = $self->position_ci_with_derivative();
+      std::array<GeoCal::AutoDerivative<double>, 3> v = $self->position_ci_with_derivative();
       for(int i = 0; i < 3; ++i)
 	res(i) = v[i];
       return GeoCal::ArrayAd<double, 1>(res);
     }
     GeoCal::ArrayAd<double, 1> _position_cf_with_derivative() const {
       blitz::Array<GeoCal::AutoDerivative<double>, 1> res(3);
-      boost::array<GeoCal::AutoDerivative<double>, 3> v = $self->position_cf_with_derivative();
+      std::array<GeoCal::AutoDerivative<double>, 3> v = $self->position_cf_with_derivative();
       for(int i = 0; i < 3; ++i)
 	res(i) = v[i];
       return GeoCal::ArrayAd<double, 1>(res);
@@ -157,14 +157,14 @@ def position_cf_with_derivative(self):
   %extend {
     blitz::Array<double, 1> _velocity_cf() const {
       blitz::Array<double, 1> res(3);
-      boost::array<double, 3> v = $self->velocity_cf();
+      std::array<double, 3> v = $self->velocity_cf();
       for(int i = 0; i < 3; ++i)
 	res(i) = v[i];
       return res;
     }
     GeoCal::ArrayAd<double, 1> _velocity_cf_with_derivative() const {
       blitz::Array<GeoCal::AutoDerivative<double>, 1> res(3);
-      boost::array<GeoCal::AutoDerivative<double>, 3> v = $self->velocity_cf_with_derivative();
+      std::array<GeoCal::AutoDerivative<double>, 3> v = $self->velocity_cf_with_derivative();
       for(int i = 0; i < 3; ++i)
 	res(i) = v[i];
       return GeoCal::ArrayAd<double, 1>(res);
@@ -188,32 +188,32 @@ def velocity_cf_with_derivative(self):
 class QuaternionOrbitData : public OrbitData {
 public:
   QuaternionOrbitData(const QuaternionOrbitData& Start,
-		      const boost::array<AutoDerivative<double>, 3>& Pos_off,
+		      const std::array<AutoDerivative<double>, 3>& Pos_off,
 		      const boost::math::quaternion<AutoDerivative<double> >&
 		      Sc_to_sc_corr);
   QuaternionOrbitData(const QuaternionOrbitData& Start,
-		      const boost::array<double, 3>& Pos_off,
+		      const std::array<double, 3>& Pos_off,
 		      const boost::math::quaternion<double>&
 		      Sc_to_sc_corr);
   QuaternionOrbitData(Time Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
-		      const boost::array<double, 3>& vel_fixed,
+		      const std::array<double, 3>& vel_fixed,
 		      const boost::math::quaternion<double>& sc_to_cf_q);
   QuaternionOrbitData(const TimeWithDerivative& Tm, 
 		      const boost::shared_ptr<CartesianFixed>& pos_cf,
-		      const boost::array<AutoDerivative<double>, 3>&
+		      const std::array<AutoDerivative<double>, 3>&
 		      pos_cf_with_der,
-		      const boost::array<AutoDerivative<double>, 3>& vel_fixed,
+		      const std::array<AutoDerivative<double>, 3>& vel_fixed,
 		      const boost::math::quaternion<AutoDerivative<double> >& 
 		      sc_to_cf_q);
   QuaternionOrbitData(Time Tm, 
 		      const boost::shared_ptr<CartesianInertial>& pos_ci,
-		      const boost::array<double, 3>& vel_inertial,
+		      const std::array<double, 3>& vel_inertial,
 		      const boost::math::quaternion<double>& sc_to_ci_q);
   QuaternionOrbitData(const TimeWithDerivative& Tm, 
 		      const boost::shared_ptr<CartesianInertial>& pos_ci,
-		      const boost::array<AutoDerivative<double>, 3>&
+		      const std::array<AutoDerivative<double>, 3>&
 		      pos_ci_with_der,
-		      const boost::array<AutoDerivative<double>, 3>& 
+		      const std::array<AutoDerivative<double>, 3>& 
 		      vel_inertial,
 		      const boost::math::quaternion<AutoDerivative<double> >& 
 		      sc_to_ci_q);
@@ -330,7 +330,7 @@ public:
 			     ArrayAd<double, 1>);
   %python_attribute(parameter_name_subset, virtual std::vector<std::string>);
   %python_attribute(parameter_mask, virtual blitz::Array<bool, 1>);
-  // boost::array is kind of a pain to work with for python, so
+  // std::array is kind of a pain to work with for python, so
   // rewrite this for blitz array.
   %extend {
     static void interpolate(const blitz::Array<double, 1>& P1,
@@ -342,7 +342,7 @@ public:
 			    blitz::Array<double, 1>& OUTPUT2)
     { if(P1.rows() != 3 || V1.rows() !=3 || P2.rows() != 3 || V2.rows() !=3)
 	throw GeoCal::Exception("Array size must be exactly 3");
-      boost::array<double, 3> p1, v1, p2, v2, p, v;
+      std::array<double, 3> p1, v1, p2, v2, p, v;
       for(int i = 0; i < 3; ++i) {
 	p1[i] = P1(i);
 	p2[i] = P2(i);
@@ -366,7 +366,7 @@ public:
 			    blitz::Array<GeoCal::AutoDerivative<double>, 1>& OUTPUT2)
     { if(P1.rows() != 3 || V1.rows() !=3 || P2.rows() != 3 || V2.rows() !=3)
 	throw GeoCal::Exception("Array size must be exactly 3");
-      boost::array<GeoCal::AutoDerivative<double>, 3> p1, v1, p2, v2, p, v;
+      std::array<GeoCal::AutoDerivative<double>, 3> p1, v1, p2, v2, p, v;
       for(int i = 0; i < 3; ++i) {
 	p1[i] = P1(i);
 	p2[i] = P2(i);

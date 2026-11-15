@@ -370,7 +370,7 @@ BOOST_AUTO_TEST_CASE(collinearity_residual_jacobian)
   // Finite difference for the cf position part (last 3 columns).
   boost::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
   for(int i = 0; i < 3; ++i) {
-    boost::array<double, 3> p = cf->position;
+    std::array<double, 3> p = cf->position;
     double eps = 0.1;
     p[static_cast<std::size_t>(i)] += eps;
     Ecr gc2(p[0], p[1], p[2]);

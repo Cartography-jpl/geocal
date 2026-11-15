@@ -72,11 +72,11 @@ template<> struct Conv<double> {
 template<> struct Conv<std::string> {
   static std::string conv(const char* M) { return M; }
 };
-template<class T, std::size_t D> struct Conv<boost::array<T, D>> {
-  static boost::array<T, D> conv(const char* M)
+template<class T, std::size_t D> struct Conv<std::array<T, D>> {
+  static std::array<T, D> conv(const char* M)
   {
     std::istringstream is(M);
-    boost::array<T, D> res{};
+    std::array<T, D> res{};
     for(std::size_t i = 0; i < D; ++i)
       is >> res[i];
     return res;
@@ -463,9 +463,9 @@ protected:
       throw Exception("GetRasterDataType doesn't match type T");
     int block_x, block_y;
     raster_band().GetBlockSize(&block_x, &block_y);
-    boost::array<index, 2> size = {
+    std::array<index, 2> size = {
         {raster_band().GetYSize(), raster_band().GetXSize()}};
-    boost::array<index, 2> tile_size = {{block_y, block_x}};
+    std::array<index, 2> tile_size = {{block_y, block_x}};
     if(Tile_number_line > 0)
       tile_size[0] = Tile_number_line;
     if(Tile_number_sample > 0)
@@ -483,9 +483,9 @@ protected:
       throw Exception("GetRasterDataType doesn't match type T");
     int block_x, block_y;
     raster_band().GetBlockSize(&block_x, &block_y);
-    boost::array<index, 2> size = {
+    std::array<index, 2> size = {
         {raster_band().GetYSize(), raster_band().GetXSize()}};
-    boost::array<index, 2> tile_size = {{block_y, block_x}};
+    std::array<index, 2> tile_size = {{block_y, block_x}};
     if(Tile_number_line > 0)
       tile_size[0] = Tile_number_line;
     if(Tile_number_sample > 0)
@@ -498,8 +498,8 @@ protected:
   /// Read a tile of data.
   //-----------------------------------------------------------------------
 
-  void read_tile(const boost::array<index, 2>& Min_index,
-                 const boost::array<index, 2>& Max_index, T* Res) const override
+  void read_tile(const std::array<index, 2>& Min_index,
+                 const std::array<index, 2>& Max_index, T* Res) const override
   {
     if(is_closed())
       throw Exception("File is already closed");
@@ -519,8 +519,8 @@ protected:
   /// Write a tile of data.
   //-----------------------------------------------------------------------
 
-  void write_tile(const boost::array<index, 2>& Min_index,
-                  const boost::array<index, 2>& Max_index,
+  void write_tile(const std::array<index, 2>& Min_index,
+                  const std::array<index, 2>& Max_index,
                   const T* V) const override
   {
     if(is_closed())

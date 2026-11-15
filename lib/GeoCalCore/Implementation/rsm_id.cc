@@ -249,8 +249,7 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
   // This is the illumination and sensor position. We don't currently
   // have this in place, we'll need to add this in.
   for(int i = 0; i < 21; ++i) {
-    std::optional<double> v =
-        read_size<std::optional<double>>(in, 21, true);
+    std::optional<double> v = read_size<std::optional<double>>(in, 21, true);
     (void)v; // Suppress unused variable warning
   }
   check_end_of_stream(in);
@@ -347,13 +346,13 @@ void RsmId::naif_code(int Naif_code)
   throw Exception("Unsupported coordinate converter in naif_code");
 }
 
-inline bool ground_domain_test(const boost::array<double, 3>& x,
-                               const boost::array<double, 3>& t1,
-                               const boost::array<double, 3>& t2,
-                               const boost::array<double, 3>& t3)
+inline bool ground_domain_test(const std::array<double, 3>& x,
+                               const std::array<double, 3>& t1,
+                               const std::array<double, 3>& t2,
+                               const std::array<double, 3>& t3)
 {
   // This is (x-t1)^T((t2-t1) x (t3-t1)) >=0
-  boost::array<double, 3> t4{}, t5{}, t6{}, t7{};
+  std::array<double, 3> t4{}, t5{}, t6{}, t7{};
   for(std::size_t i = 0; i < 3; ++i) {
     t4[i] = x[i] - t1[i];
     t5[i] = t2[i] - t1[i];
@@ -371,24 +370,24 @@ inline bool ground_domain_test(const boost::array<double, 3>& x,
 
 bool RsmId::in_ground_domain(const GroundCoordinate& Gc) const
 {
-  boost::array<double, 3> x{};
+  std::array<double, 3> x{};
   coordinate_converter()->convert_to_coordinate(Gc, x[0], x[1], x[2]);
-  std::vector<boost::array<double, 3>> v;
+  std::vector<std::array<double, 3>> v;
   for(std::size_t i = 0; i < 8; ++i) {
-    boost::array<double, 3> t{};
+    std::array<double, 3> t{};
     coordinate_converter()->convert_to_coordinate(*ground_domain_vertex_[i],
                                                   t[0], t[1], t[2]);
     v.push_back(t);
   }
-  boost::array<double, 3> v1 = v[0];
-  boost::array<double, 3> v2 = v[1];
-  boost::array<double, 3> v3 = v[2];
-  boost::array<double, 3> v4 = v[3];
-  boost::array<double, 3> v5 = v[4];
-  boost::array<double, 3> v6 = v[5];
+  std::array<double, 3> v1 = v[0];
+  std::array<double, 3> v2 = v[1];
+  std::array<double, 3> v3 = v[2];
+  std::array<double, 3> v4 = v[3];
+  std::array<double, 3> v5 = v[4];
+  std::array<double, 3> v6 = v[5];
   // Not actually used below, comment out so we don't get a warning
-  // boost::array<double, 3> v7 = v[6];
-  boost::array<double, 3> v8 = v[7];
+  // std::array<double, 3> v7 = v[6];
+  std::array<double, 3> v8 = v[7];
   // Equation 1
   if(!ground_domain_test(x, v2, v4, v1)) {
     return false;

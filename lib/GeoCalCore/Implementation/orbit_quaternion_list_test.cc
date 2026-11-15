@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE(derivative_ci)
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
   jac_fd(2, 0) = (p1->position[2] - p0->position[2]) / eps;
   Array<double, 2> jac_calc(3, 1);
-  boost::array<AutoDerivative<double>, 3> p2 =
+  std::array<AutoDerivative<double>, 3> p2 =
       orb->position_ci_with_derivative(t2);
   jac_calc(0, Range::all()) = p2[0].gradient();
   jac_calc(1, Range::all()) = p2[1].gradient();
@@ -127,7 +127,7 @@ BOOST_AUTO_TEST_CASE(derivative_cf)
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
   jac_fd(2, 0) = (p1->position[2] - p0->position[2]) / eps;
   Array<double, 2> jac_calc(3, 1);
-  boost::array<AutoDerivative<double>, 3> p2 =
+  std::array<AutoDerivative<double>, 3> p2 =
       orb->position_cf_with_derivative(t2);
   jac_calc(0, Range::all()) = p2[0].gradient();
   jac_calc(1, Range::all()) = p2[1].gradient();
@@ -416,17 +416,17 @@ BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
   // Hermite interpolation using position and velocity is accurate to well
   // under a millimeter for such a smooth orbit.
   for(double dt : {10.0, 10.3, 33.77, 80.5}) {
-    boost::array<double, 3> p1 = orb.position_ci(t + dt)->position;
-    boost::array<double, 3> p2 = korb->position_ci(t + dt)->position;
+    std::array<double, 3> p1 = orb.position_ci(t + dt)->position;
+    std::array<double, 3> p2 = korb->position_ci(t + dt)->position;
     for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(p1[i] - p2[i], 1e-3);
   }
   // The samples are calculated on demand, and thrown away if told the
   // underlying orbit changed. We should get the same answer after
   // a notify_update, calculated again.
-  boost::array<double, 3> pbefore = orb.position_ci(t + 10.3)->position;
+  std::array<double, 3> pbefore = orb.position_ci(t + 10.3)->position;
   orb.notify_update();
-  boost::array<double, 3> pafter = orb.position_ci(t + 10.3)->position;
+  std::array<double, 3> pafter = orb.position_ci(t + 10.3)->position;
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(pbefore[i] - pafter[i], 1e-9);
   // Change the underlying orbit, and tell the cache. Now the cache should
@@ -434,11 +434,11 @@ BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
   boost::shared_ptr<KeplerOrbit> k2 =
       boost::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
   OrbitListCache orb2(k2, tt);
-  boost::array<double, 3> p0 = orb2.position_ci(t + 10.3)->position;
+  std::array<double, 3> p0 = orb2.position_ci(t + 10.3)->position;
   k2->semimajor_axis(k2->semimajor_axis() + 1000.0);
   orb2.notify_update();
-  boost::array<double, 3> p1 = orb2.position_ci(t + 10.3)->position;
-  boost::array<double, 3> p2 = k2->position_ci(t + 10.3)->position;
+  std::array<double, 3> p1 = orb2.position_ci(t + 10.3)->position;
+  std::array<double, 3> p2 = k2->position_ci(t + 10.3)->position;
   BOOST_CHECK(fabs(p1[0] - p0[0]) + fabs(p1[1] - p0[1]) > 100.0);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(p1[i] - p2[i], 1e-3);

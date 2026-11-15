@@ -27,11 +27,11 @@ GEOCAL_IMPLEMENT(OrbitOffsetCorrection);
 /// Position correction with derivative.
 //-----------------------------------------------------------------------
 
-boost::array<AutoDerivative<double>, 3>
+std::array<AutoDerivative<double>, 3>
 OrbitOffsetCorrection::pcorr_with_derivative(
     const TimeWithDerivative& Tm, const CartesianFixed& Pos_uncorr) const
 {
-  boost::array<AutoDerivative<double>, 3> pcorr;
+  std::array<AutoDerivative<double>, 3> pcorr;
   if(pos_corr.empty()) {
     if(outside_is_error_)
       throw Exception("Can interpolate because we have no time points");
@@ -57,10 +57,10 @@ OrbitOffsetCorrection::pcorr_with_derivative(
         pcorr = i->second;
       }
     } else {
-      boost::array<AutoDerivative<double>, 3> p2 = i->second;
+      std::array<AutoDerivative<double>, 3> p2 = i->second;
       Time t2 = i->first;
       --i;
-      boost::array<AutoDerivative<double>, 3> p1 = i->second;
+      std::array<AutoDerivative<double>, 3> p1 = i->second;
       Time t1 = i->first;
       AutoDerivative<double> tspace = (Tm - t1) / (t2 - t1);
       for(std::size_t j = 0; j < 3; ++j)
@@ -82,11 +82,11 @@ OrbitOffsetCorrection::pcorr_with_derivative(
 /// Position correction.
 //-----------------------------------------------------------------------
 
-boost::array<double, 3>
+std::array<double, 3>
 OrbitOffsetCorrection::pcorr(const Time& Tm,
                              const CartesianFixed& Pos_uncorr) const
 {
-  boost::array<double, 3> pcorr{};
+  std::array<double, 3> pcorr{};
   if(pos_corr.empty()) {
     if(outside_is_error_)
       throw Exception("Can interpolate because we have no time points");
@@ -114,12 +114,12 @@ OrbitOffsetCorrection::pcorr(const Time& Tm,
           pcorr[j] = i->second[j].value();
       }
     } else {
-      boost::array<double, 3> p2{};
+      std::array<double, 3> p2{};
       for(std::size_t j = 0; j < 3; ++j)
         p2[j] = i->second[j].value();
       Time t2 = i->first;
       --i;
-      boost::array<double, 3> p1{};
+      std::array<double, 3> p1{};
       for(std::size_t j = 0; j < 3; ++j)
         p1[j] = i->second[j].value();
       Time t1 = i->first;

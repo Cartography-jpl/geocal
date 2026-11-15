@@ -23,10 +23,10 @@ public:
   boost::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
   boost::shared_ptr<CartesianInertial> position_ci(Time T) const override;
-  boost::array<AutoDerivative<double>, 3>
+  std::array<AutoDerivative<double>, 3>
   position_ci_with_derivative(const TimeWithDerivative& T) const override;
   boost::shared_ptr<CartesianFixed> position_cf(Time T) const override;
-  boost::array<AutoDerivative<double>, 3>
+  std::array<AutoDerivative<double>, 3>
   position_cf_with_derivative(const TimeWithDerivative& T) const override;
   explicit OrbitCorrection(const boost::shared_ptr<Orbit> Orb_uncorr)
     : Orbit(Orb_uncorr->min_time(), Orb_uncorr->max_time()),
@@ -35,10 +35,10 @@ public:
   }
   OrbitCorrection() : pos_corr_is_cf_cache_valid_(false) {};
   boost::shared_ptr<Orbit> orb_uncorr;
-  virtual boost::array<AutoDerivative<double>, 3>
+  virtual std::array<AutoDerivative<double>, 3>
   pcorr_with_derivative(const TimeWithDerivative& Tm,
                         const CartesianFixed& Pos_uncorr) const = 0;
-  virtual boost::array<double, 3>
+  virtual std::array<double, 3>
   pcorr(const Time& Tm, const CartesianFixed& Pos_uncorr) const = 0;
   virtual boost::math::quaternion<AutoDerivative<double>>
   acorr_with_derivative(const TimeWithDerivative& T) const = 0;

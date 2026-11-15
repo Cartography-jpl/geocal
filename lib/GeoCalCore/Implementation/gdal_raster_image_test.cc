@@ -537,7 +537,7 @@ BOOST_AUTO_TEST_CASE(metadata_handling)
   BOOST_CHECK_EQUAL(img.metadata<std::string>("MY_KEY"), "12.5");
   BOOST_CHECK_CLOSE(img.metadata<double>("MY_KEY"), 12.5, 1e-8);
   BOOST_CHECK_EQUAL(img.metadata<int>("MY_KEY"), 12);
-  boost::array<int, 3> a = img.metadata<boost::array<int, 3>>("MY_ARR");
+  std::array<int, 3> a = img.metadata<std::array<int, 3>>("MY_ARR");
   BOOST_CHECK_EQUAL(a[0], 1);
   BOOST_CHECK_EQUAL(a[2], 3);
   BOOST_CHECK_EQUAL(img.metadata<std::string>("OTHER", "MYDOMAIN"), "abc");

@@ -53,9 +53,8 @@ public:
   /// @param Euler_order - String specifying rotation order (default "ZYX")
   //-----------------------------------------------------------------------
   YprOrbitData(const Time& Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
-               const boost::array<double, 3>& vel_fixed, double Yaw,
-               double Pitch, double Roll,
-               const std::string& Euler_order = "ZYX");
+               const std::array<double, 3>& vel_fixed, double Yaw, double Pitch,
+               double Roll, const std::string& Euler_order = "ZYX");
 
   //-----------------------------------------------------------------------
   /// Constructor with yaw, pitch, roll and CartesianInertial position
@@ -70,7 +69,7 @@ public:
   //-----------------------------------------------------------------------
   YprOrbitData(const Time& Tm,
                const boost::shared_ptr<CartesianInertial>& pos_ci,
-               const boost::array<double, 3>& vel_inertial, double Yaw,
+               const std::array<double, 3>& vel_inertial, double Yaw,
                double Pitch, double Roll,
                const std::string& Euler_order = "ZYX");
 
@@ -124,19 +123,19 @@ protected:
 
   void initialize_from_ypr(const Time& Tm,
                            const boost::shared_ptr<CartesianFixed>& pos_cf,
-                           const boost::array<double, 3>& vel_fixed, double Yaw,
+                           const std::array<double, 3>& vel_fixed, double Yaw,
                            double Pitch, double Roll,
                            const std::string& Euler_order);
 
   void initialize_from_ypr(const Time& Tm,
                            const boost::shared_ptr<CartesianInertial>& pos_ci,
-                           const boost::array<double, 3>& vel_inertial,
+                           const std::array<double, 3>& vel_inertial,
                            double Yaw, double Pitch, double Roll,
                            const std::string& Euler_order);
 
   static boost::math::quaternion<double>
-  calc_orbital_to_ci(const boost::array<double, 3>& pos_ci,
-                     const boost::array<double, 3>& vel_ci);
+  calc_orbital_to_ci(const std::array<double, 3>& pos_ci,
+                     const std::array<double, 3>& vel_ci);
 
 private:
   double yaw_{};            // Rotation about Z-axis in degrees

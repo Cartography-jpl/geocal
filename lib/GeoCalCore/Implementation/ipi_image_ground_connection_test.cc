@@ -288,7 +288,7 @@ BOOST_AUTO_TEST_CASE(jacobians)
   }
   boost::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
   for(int i = 0; i < 3; ++i) {
-    boost::array<double, 3> pp = cf->position, pm = cf->position;
+    std::array<double, 3> pp = cf->position, pm = cf->position;
     double h = 1.0;
     pp[static_cast<std::size_t>(i)] += h;
     pm[static_cast<std::size_t>(i)] -= h;

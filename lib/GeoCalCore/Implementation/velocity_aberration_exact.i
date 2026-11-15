@@ -15,12 +15,12 @@ public:
   CartesianFixedLookVector aberration_calc
   (const GroundCoordinate& Spacecraft_pos,
    const GroundCoordinate& Gc_uncorrected,
-   const boost::array<double, 3> &Velocity_cf,
+   const std::array<double, 3> &Velocity_cf,
    bool Forward_calc = true) const;
   virtual CartesianFixedLookVector
   velocity_aberration_apply(const GroundCoordinate& Spacecraft_pos,
 			    const GroundCoordinate& Gc_no_aberration,
-			    const boost::array<double, 3> &Velocity_cf) const;
+			    const std::array<double, 3> &Velocity_cf) const;
   %pickle_serialization()
 };
 }

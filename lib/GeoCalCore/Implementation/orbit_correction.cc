@@ -71,21 +71,21 @@ boost::shared_ptr<CartesianInertial> OrbitCorrection::position_ci(Time T) const
   if(pos_corr_is_cf())
     return orbit_data(T)->position_ci();
   boost::shared_ptr<CartesianInertial> ci = orb_uncorr->position_ci(T);
-  boost::array<double, 3> pcr = pcorr(T, Ecr(0, 0, 0));
+  std::array<double, 3> pcr = pcorr(T, Ecr(0, 0, 0));
   for(std::size_t j = 0; j < 3; ++j)
     ci->position[j] += pcr[j];
   return ci;
 }
 
 // See base class for description.
-boost::array<AutoDerivative<double>, 3>
+std::array<AutoDerivative<double>, 3>
 OrbitCorrection::position_ci_with_derivative(const TimeWithDerivative& T) const
 {
   if(pos_corr_is_cf())
     return orbit_data(T)->position_ci_with_derivative();
-  boost::array<AutoDerivative<double>, 3> ci =
+  std::array<AutoDerivative<double>, 3> ci =
       orb_uncorr->position_ci_with_derivative(T);
-  boost::array<AutoDerivative<double>, 3> pcr =
+  std::array<AutoDerivative<double>, 3> pcr =
       pcorr_with_derivative(T, Ecr(0, 0, 0));
   for(std::size_t j = 0; j < 3; ++j)
     ci[j] += pcr[j];
@@ -98,21 +98,21 @@ boost::shared_ptr<CartesianFixed> OrbitCorrection::position_cf(Time T) const
   if(!pos_corr_is_cf())
     return orbit_data(T)->position_cf();
   boost::shared_ptr<CartesianFixed> cf = orb_uncorr->position_cf(T);
-  boost::array<double, 3> pcr = pcorr(T, *cf);
+  std::array<double, 3> pcr = pcorr(T, *cf);
   for(std::size_t j = 0; j < 3; ++j)
     cf->position[j] += pcr[j];
   return cf;
 }
 
 // See base class for description.
-boost::array<AutoDerivative<double>, 3>
+std::array<AutoDerivative<double>, 3>
 OrbitCorrection::position_cf_with_derivative(const TimeWithDerivative& T) const
 {
   if(!pos_corr_is_cf())
     return orbit_data(T)->position_cf_with_derivative();
-  boost::array<AutoDerivative<double>, 3> cf =
+  std::array<AutoDerivative<double>, 3> cf =
       orb_uncorr->position_cf_with_derivative(T);
-  boost::array<AutoDerivative<double>, 3> pcr =
+  std::array<AutoDerivative<double>, 3> pcr =
       pcorr_with_derivative(T, *orb_uncorr->position_cf(T.value()));
   for(std::size_t j = 0; j < 3; ++j)
     cf[j] += pcr[j];

@@ -427,7 +427,7 @@ void GeoCal::add_serialize_instances_basic(SerializeInstanceTable& t)
   add_object<YprOrbitData>(
       t, "YprOrbitData",
       []() {
-        boost::array<double, 3> vel = {{0, 7000, 0}};
+        std::array<double, 3> vel = {{0, 7000, 0}};
         boost::shared_ptr<CartesianFixed> pos(new Ecr(7.0e6, 0, 0));
         return boost::make_shared<YprOrbitData>(t0(), pos, vel, 0.1, 0.2, 0.3);
       },
@@ -438,7 +438,7 @@ void GeoCal::add_serialize_instances_basic(SerializeInstanceTable& t)
   add_object<AircraftOrbitData>(
       t, "AircraftOrbitData",
       []() {
-        boost::array<double, 3> vel = {{100, 0, 0}};
+        std::array<double, 3> vel = {{100, 0, 0}};
         return boost::make_shared<AircraftOrbitData>(
             t0(), Geodetic(34.2, -118.0, 5000.0), vel, 0.1, 0.2, 0.3);
       },

@@ -26,7 +26,7 @@ GEOCAL_IMPLEMENT(DemTiledFile);
 
 double DemTiledFile::elevation(int Y_index, int X_index) const
 {
-  boost::array<index, 2> i = {{Y_index, X_index}};
+  std::array<index, 2> i = {{Y_index, X_index}};
   double t = data_->get_double(i);
   // I'm pretty sure we really do want == here. This is a specific
   // flag value, and is the bit pattern that will be in the value

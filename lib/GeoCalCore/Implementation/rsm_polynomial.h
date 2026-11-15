@@ -1,6 +1,6 @@
 #pragma once
 #include "printable.h"
-#include <boost/array.hpp>
+#include <array>
 #include <blitz/array.h>
 namespace GeoCal {
 class RsmRationalPolynomial;
@@ -62,7 +62,7 @@ public:
 
   int max_order() const { return max_order_; }
 
-  void set_rpc_coeff(const boost::array<double, 20>& V);
+  void set_rpc_coeff(const std::array<double, 20>& V);
   void print(std::ostream& Os) const;
   std::string tre_string() const;
   void read_tre_string(std::istream& In);

@@ -104,29 +104,29 @@ GEOCAL_IMPLEMENT(YprOrbitData);
 //-----------------------------------------------------------------------
 
 boost::math::quaternion<double>
-YprOrbitData::calc_orbital_to_ci(const boost::array<double, 3>& pos_ci,
-                                 const boost::array<double, 3>& vel_ci)
+YprOrbitData::calc_orbital_to_ci(const std::array<double, 3>& pos_ci,
+                                 const std::array<double, 3>& vel_ci)
 {
   // Calculate z-axis (nadir)
   double pos_norm = std::sqrt(pos_ci[0] * pos_ci[0] + pos_ci[1] * pos_ci[1] +
                               pos_ci[2] * pos_ci[2]);
-  boost::array<double, 3> z = {
+  std::array<double, 3> z = {
       {-pos_ci[0] / pos_norm, -pos_ci[1] / pos_norm, -pos_ci[2] / pos_norm}};
 
   // Calculate x-axis (velocity direction, orthogonalized to z)
   double v_dot_z = vel_ci[0] * z[0] + vel_ci[1] * z[1] + vel_ci[2] * z[2];
-  boost::array<double, 3> x = {{vel_ci[0] - z[0] * v_dot_z,
-                                vel_ci[1] - z[1] * v_dot_z,
-                                vel_ci[2] - z[2] * v_dot_z}};
+  std::array<double, 3> x = {{vel_ci[0] - z[0] * v_dot_z,
+                              vel_ci[1] - z[1] * v_dot_z,
+                              vel_ci[2] - z[2] * v_dot_z}};
   double x_norm = std::sqrt(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
   x[0] /= x_norm;
   x[1] /= x_norm;
   x[2] /= x_norm;
 
   // Calculate y-axis (cross product: y = cross(z, x))
-  boost::array<double, 3> y = {{z[1] * x[2] - z[2] * x[1],
-                                z[2] * x[0] - z[0] * x[2],
-                                z[0] * x[1] - z[1] * x[0]}};
+  std::array<double, 3> y = {{z[1] * x[2] - z[2] * x[1],
+                              z[2] * x[0] - z[0] * x[2],
+                              z[0] * x[1] - z[1] * x[0]}};
 
   // Create rotation matrix with orbital frame axes as columns
   double m[3][3];
@@ -153,10 +153,10 @@ YprOrbitData::YprOrbitData(const QuaternionOrbitData& Od,
   : euler_order_(Euler_order)
 {
   // Get position and velocity in CI frame (always use CI for orbital frame calc)
-  boost::array<double, 3> pci = {{Od.position_ci()->position[0],
-                                  Od.position_ci()->position[1],
-                                  Od.position_ci()->position[2]}};
-  boost::array<double, 3> vci = Od.velocity_ci();
+  std::array<double, 3> pci = {{Od.position_ci()->position[0],
+                                Od.position_ci()->position[1],
+                                Od.position_ci()->position[2]}};
+  std::array<double, 3> vci = Od.velocity_ci();
 
   // Calculate orbital-to-ci transformation
   boost::math::quaternion<double> orbital_to_ci = calc_orbital_to_ci(pci, vci);
@@ -207,7 +207,7 @@ YprOrbitData::YprOrbitData(const QuaternionOrbitData& Od,
 
 YprOrbitData::YprOrbitData(const Time& Tm,
                            const boost::shared_ptr<CartesianFixed>& pos_cf,
-                           const boost::array<double, 3>& vel_fixed, double Yaw,
+                           const std::array<double, 3>& vel_fixed, double Yaw,
                            double Pitch, double Roll,
                            const std::string& Euler_order)
 {
@@ -220,7 +220,7 @@ YprOrbitData::YprOrbitData(const Time& Tm,
 
 YprOrbitData::YprOrbitData(const Time& Tm,
                            const boost::shared_ptr<CartesianInertial>& Pos_ci,
-                           const boost::array<double, 3>& vel_inertial,
+                           const std::array<double, 3>& vel_inertial,
                            double Yaw, double Pitch, double Roll,
                            const std::string& Euler_order)
 {
@@ -233,7 +233,7 @@ YprOrbitData::YprOrbitData(const Time& Tm,
 
 void YprOrbitData::initialize_from_ypr(
     const Time& Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
-    const boost::array<double, 3>& vel_fixed, double Yaw, double Pitch,
+    const std::array<double, 3>& vel_fixed, double Yaw, double Pitch,
     double Roll, const std::string& Euler_order)
 {
   yaw_ = Yaw;
@@ -243,10 +243,10 @@ void YprOrbitData::initialize_from_ypr(
 
   // Convert position and velocity to CI for orbital frame calculation
   boost::shared_ptr<CartesianInertial> pci;
-  boost::array<double, 3> vci{};
+  std::array<double, 3> vci{};
   convert_position_and_velocity(Tm, *pos_cf, vel_fixed, pci, vci);
 
-  boost::array<double, 3> pos_ci_arr = {
+  std::array<double, 3> pos_ci_arr = {
       {pci->position[0], pci->position[1], pci->position[2]}};
 
   // Calculate orbital-to-ci transformation
@@ -287,7 +287,7 @@ void YprOrbitData::initialize_from_ypr(
 
   // Convert back to CF frame for the final quaternion
   boost::shared_ptr<CartesianFixed> pos_cf_result;
-  boost::array<double, 3> vel_cf_result{};
+  std::array<double, 3> vel_cf_result{};
   boost::math::quaternion<double> ci_to_cf_q;
   convert_position_and_velocity(Tm, *pci, vci, pos_cf_result, vel_cf_result,
                                 ci_to_cf_q);
@@ -305,7 +305,7 @@ void YprOrbitData::initialize_from_ypr(
 
 void YprOrbitData::initialize_from_ypr(
     const Time& Tm, const boost::shared_ptr<CartesianInertial>& Pos_ci,
-    const boost::array<double, 3>& vel_inertial, double Yaw, double Pitch,
+    const std::array<double, 3>& vel_inertial, double Yaw, double Pitch,
     double Roll, const std::string& Euler_order)
 {
   yaw_ = Yaw;
@@ -314,7 +314,7 @@ void YprOrbitData::initialize_from_ypr(
   euler_order_ = Euler_order;
 
   // Get position and velocity arrays
-  boost::array<double, 3> pos_ci_arr = {
+  std::array<double, 3> pos_ci_arr = {
       {Pos_ci->position[0], Pos_ci->position[1], Pos_ci->position[2]}};
 
   // Calculate orbital-to-ci transformation
@@ -363,10 +363,10 @@ void YprOrbitData::initialize_from_ypr(
 
 boost::math::quaternion<double> YprOrbitData::orbital_to_ci() const
 {
-  boost::array<double, 3> pci = {{position_ci()->position[0],
-                                  position_ci()->position[1],
-                                  position_ci()->position[2]}};
-  boost::array<double, 3> vci = velocity_ci();
+  std::array<double, 3> pci = {{position_ci()->position[0],
+                                position_ci()->position[1],
+                                position_ci()->position[2]}};
+  std::array<double, 3> vci = velocity_ci();
   return calc_orbital_to_ci(pci, vci);
 }
 

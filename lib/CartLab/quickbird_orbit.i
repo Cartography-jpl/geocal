@@ -17,7 +17,7 @@ public:
   %python_attribute(min_time, Time)
   %python_attribute(max_time, Time)
   %python_attribute(time_spacing, double)
-  %python_attribute(ephemeris, std::vector<boost::array<double, 12> >)
+  %python_attribute(ephemeris, std::vector<std::array<double, 12> >)
   %python_attribute(file_name, std::string)
   std::string print_to_string() const;
   %pickle_serialization();
@@ -29,7 +29,7 @@ public:
   %python_attribute(min_time, Time)
   %python_attribute(max_time, Time)
   %python_attribute(time_spacing, double)
-  %python_attribute(attitude, std::vector<boost::array<double, 14> >)
+  %python_attribute(attitude, std::vector<std::array<double, 14> >)
   %python_attribute(file_name, std::string)
   std::string print_to_string() const;
   %pickle_serialization();

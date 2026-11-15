@@ -70,8 +70,8 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
   BOOST_CHECK_CLOSE(qbird.metadata<double>("LONG_OFF", "Rpc"),
                     rpc.longitude_offset, 1e-4);
   BOOST_CHECK_EQUAL(qbird.metadata<std::string>("LINE_OFF", "Rpc"), "2881");
-  boost::array<double, 20> t =
-      qbird.metadata<boost::array<double, 20>>("LINE_NUM_COEFF", "Rpc");
+  std::array<double, 20> t =
+      qbird.metadata<std::array<double, 20>>("LINE_NUM_COEFF", "Rpc");
   for(std::size_t i = 0; i < 20; ++i)
     BOOST_CHECK_CLOSE(rpc.line_numerator[i], t[i], 1e-4);
 
@@ -161,7 +161,7 @@ BOOST_AUTO_TEST_CASE(gdal_rpc_failures)
   g2.set_metadata("RPC_LINE_SCALE", "2921");
   g2.set_metadata("RPC_SAMP_OFF", "13763");
   g2.set_metadata("RPC_SAMP_SCALE", "14238");
-  auto arr = [](const boost::array<double, 20>& a) {
+  auto arr = [](const std::array<double, 20>& a) {
     std::ostringstream os;
     os.precision(16);
     for(double v : a)

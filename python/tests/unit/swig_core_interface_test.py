@@ -31,7 +31,7 @@ def quat_rotate(q, v):
 
 def lvwd_value(lv):
     """Value of a look vector with derivative as a numpy array"""
-    return np.array([lv.look_vector.read(i).value for i in range(3)])
+    return np.array([v.value for v in lv.look_vector])
 
 
 @pytest.fixture

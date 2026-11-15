@@ -14,13 +14,13 @@ public:
 
   YprOrbitData(const Time& Tm,
                const boost::shared_ptr<CartesianFixed>& pos_cf,
-               const boost::array<double, 3>& vel_fixed,
+               const std::array<double, 3>& vel_fixed,
                double Yaw, double Pitch, double Roll,
                const std::string& Euler_order = "ZYX");
 
   YprOrbitData(const Time& Tm,
                const boost::shared_ptr<CartesianInertial>& pos_ci,
-               const boost::array<double, 3>& vel_inertial,
+               const std::array<double, 3>& vel_inertial,
                double Yaw, double Pitch, double Roll,
                const std::string& Euler_order = "ZYX");
 

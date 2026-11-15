@@ -18,7 +18,7 @@ BOOST_AUTO_TEST_CASE(basic)
 #ifndef HAVE_CARTO
   return;
 #endif
-  boost::array<double, 3> p = {{10, 20, 30}};
+  std::array<double, 3> p = {{10, 20, 30}};
   EciTodBurl e1(p);
   EciTodBurl e2(10, 20, 30);
   BOOST_CHECK(e1.position == p);
@@ -55,7 +55,7 @@ BOOST_AUTO_TEST_CASE(surface_intersect_and_print)
 {
   // Doesn't need the conversion to fixed frame.
   EciTodBurl above(0, 0, Constant::wgs84_b + 1e6);
-  boost::array<double, 3> d = {{0, 0, -1}};
+  std::array<double, 3> d = {{0, 0, -1}};
   boost::shared_ptr<CartesianInertial> p =
       above.reference_surface_intersect_approximate(
           CartesianInertialLookVector(d), 0);

@@ -211,10 +211,7 @@ public:
   {
     return full_number_line_;
   }
-  void full_number_line(const std::optional<int>& V)
-  {
-    full_number_line_ = V;
-  }
+  void full_number_line(const std::optional<int>& V) { full_number_line_ = V; }
   const std::optional<int>& full_number_sample() const
   {
     return full_number_sample_;

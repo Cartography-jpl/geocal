@@ -38,7 +38,7 @@ endif
 libgeocal_la_LDFLAGS+= $(GEOTIFF_LIBS)
 
 # Include boost in builds
-libgeocal_la_LDFLAGS+= -R $(BOOST_LIBDIR) -L$(BOOST_LIBDIR)
+libgeocal_la_LDFLAGS+= -Wl,-rpath,$(BOOST_LIBDIR) -L$(BOOST_LIBDIR)
 # geocal itself uses only these compiled boost libraries (regex,
 # date_time and filesystem were replaced by std in Phase 2 of
 # claude_notes/cpp_modernization_and_library_plan.md). BOOST_FILESYSTEM_LIB

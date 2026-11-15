@@ -23,17 +23,17 @@ if test "x$want_spice" = "xyes"; then
         AC_MSG_CHECKING([for SPICE library])
         succeeded=no
         if test "$ac_spice_path" != ""; then
-            SPICE_LIBS="-R$ac_spice_path/lib -L$ac_spice_path/lib -lcspice"
+            SPICE_LIBS="-Wl,-rpath,$ac_spice_path/lib -L$ac_spice_path/lib -lcspice"
             SPICE_CFLAGS="-I$ac_spice_path/include"
             succeeded=yes
         else
   	    if test "x$CONDA_PREFIX" != x; then
 	       if test -e "$CONDA_PREFIX/include/SpiceCK.h"; then
-                  SPICE_LIBS="-R$CONDA_PREFIX/lib -L$CONDA_PREFIX/lib -lcspice"
+                  SPICE_LIBS="-Wl,-rpath,$CONDA_PREFIX/lib -L$CONDA_PREFIX/lib -lcspice"
                   SPICE_CFLAGS="-I$CONDA_PREFIX/include"
                   succeeded=yes
 	       elif test -e "$prefix/include/SpiceCK.h"; then
-                  SPICE_LIBS="-R$prefix/lib -L$prefix/lib -lcspice"
+                  SPICE_LIBS="-Wl,-rpath,$prefix/lib -L$prefix/lib -lcspice"
                   SPICE_CFLAGS="-I$prefix/include"
                   succeeded=yes
 	       fi

@@ -23,7 +23,7 @@ if test "x$want_hdfeos5" = "xyes"; then
         AC_MSG_CHECKING([for Hdfeos5 library])
         succeeded=no
         if test "$ac_hdfeos5_path" != ""; then
-            HDFEOS5_LIBS="-R$ac_hdfeos5_path/lib -L$ac_hdfeos5_path/lib -lhe5_hdfeos -lGctp"
+            HDFEOS5_LIBS="-Wl,-rpath,$ac_hdfeos5_path/lib -L$ac_hdfeos5_path/lib -lhe5_hdfeos -lGctp"
             HDFEOS5_CFLAGS="-I$ac_hdfeos5_path/include/hdfeos5"
             succeeded=yes
         else
@@ -34,7 +34,7 @@ if test "x$want_hdfeos5" = "xyes"; then
 	       if test -e "$CONDA_PREFIX/include/HE5_HdfEosDef.h"; then
 	           HDFEOS5_PREFIX="$CONDA_PREFIX"
 		   HDFEOS5_CFLAGS="-I$CONDA_PREFIX/include"
-		   HDFEOS5_LIBS="-R$CONDA_PREFIX/lib -L$CONDA_PREFIX/lib -lhe5_hdfeos -lGctp"
+		   HDFEOS5_LIBS="-Wl,-rpath,$CONDA_PREFIX/lib -L$CONDA_PREFIX/lib -lhe5_hdfeos -lGctp"
 		   succeeded=yes
 	       fi
 	    fi

@@ -2127,3 +2127,26 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * Cleanup: the baseline worktree `geocal-p3base` and its coverage build removed; the summary and API snapshot
   stay in `geocal-build/phase3_baseline`.
 * Still to do: the rifle run (MSP, JPL data, MSPI-Shared), then the plan review.
+
+### 2026-11-15: `geocal.pc` and `-R` (maintainer: fix it in the shared m4)
+
+* `-R<dir>` (libtool's flag; gcc and clang stop with "unrecognized command-line option '-R'") replaced by
+  `-Wl,-rpath,<dir>` in the shared macros (`ac_carto`, `ac_hdfeos5`, `ac_msp`, `ac_mspi_shared`,
+  `ac_search_lib`, `ac_spice`, `ac_vicar_rtl`), in `geocal.pc.in` and in `geocal.am`. `libgeocal.so`'s RPATH
+  is the same as before (`readelf -d`).
+* With `-R` gone, a link through `pkg-config` still failed with conda's linker: it looks for `libgeocal`'s
+  `NEEDED` `libcarto.so.1` and `libvicar_rtl.so.1` under its sysroot, so it doesn't find them through the
+  RPATH (native linkers do; conda's `LDFLAGS` have `-rpath-link` for this). `configure.ac` now puts their link
+  flags in `geocal.pc` (`GEOCAL_PC_EXTRA_LIBS`: `VICAR_RTL_LIBS` and `CARTO_LIBS` without their `$(...)` make
+  references, and with the `-R` the afids `carto.pc` and `vicar-rtl.pc` give converted).
+* Checked: a small program (`Geodetic`, `invert`) built with only `pkg-config --cflags --libs geocal`, no conda
+  `LDFLAGS`, links and runs with conda's g++ 16, the system g++ 16 and clang++ 22. With the old `geocal.pc`,
+  g++ fails on `-R`.
+* clang needed the `build-clang` shim for `blitz/llvm/bzconfig.h`. Fixed in our libblitz package instead
+  (afids-conda-package `libblitz`, build 1002, staged there): `build.sh` runs configure a second time with
+  clang++ and installs the llvm header. Building it on frenchpeas also showed that configure took Gentoo's
+  system Boost (`/usr/include`, `/usr/lib64/libboost_serialization.so`) and turned on Blitz's serialization;
+  `--with-boost=no --with-boost-serialization=no` now, and `blitz_test.cc` fails if it comes back. Built with
+  rattler-build into a scratch directory: tests pass with gcc and clang; the gnu header is build 1001's apart
+  from the date and host.
+* The upstream push of `config/m4` and the copies to other repositories: plan §12.

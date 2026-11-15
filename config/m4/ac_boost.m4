@@ -105,7 +105,7 @@ if test "$have_boost" = "yes"; then
     LDFLAGS="$LDFLAGS_SAVED"
     BOOST_DATETIME_LIB="$BOOST_DATE_TIME_LIB"
 
-    # The library directory, used in the pkg-config file and for -R
+    # The library directory, used in the pkg-config file and for the rpath
     BOOST_LIBDIR=`echo "$BOOST_LDFLAGS" | sed -n 's/^-L\([[^ ]]*\).*/\1/p'`
     if test "x$BOOST_LIBDIR" = "x"; then
         # Boost is in a standard location, so ask the compiler where

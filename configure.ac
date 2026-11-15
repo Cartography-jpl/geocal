@@ -112,6 +112,16 @@ AC_AFIDS(optional)
 AC_CARTO(optional)
 
 #=================================================================
+# Link flags for VICAR RTL and carto in geocal.pc. libgeocal.so lists them
+# in NEEDED, but a linker that doesn't follow libgeocal's rpath (conda's,
+# which looks for it under its sysroot) can only find them if they are
+# named. The make variables these hold ($(CURSES_LIB) and the like) mean
+# nothing to pkg-config, so drop them, and turn -R (from the afids .pc
+# files) into -Wl,-rpath, which gcc and clang accept.
+GEOCAL_PC_EXTRA_LIBS=`echo " $VICAR_RTL_LIBS $CARTO_LIBS" | sed -e 's/\$([[A-Za-z0-9_]]*)//g' -e 's/ -R\([[^ ]]\)/ -Wl,-rpath,\1/g' -e 's/  */ /g' -e 's/^ //'`
+AC_SUBST([GEOCAL_PC_EXTRA_LIBS])
+
+#=================================================================
 # Build or find python
 
 AFIDS_PYTHON(required)

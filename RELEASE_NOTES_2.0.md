@@ -225,6 +225,10 @@ replaced it long ago.
 
 ## Other changes
 
+- `pkg-config --libs geocal` now works for a plain gcc or clang link, not
+  only through libtool: `geocal.pc` uses `-Wl,-rpath,<dir>` where it had
+  libtool's `-R<dir>` (which gcc and clang reject), and also names VICAR RTL
+  and carto, which conda's linker otherwise can't find.
 - Three keyword argument names changed to match the C++ definitions:
   `Rpc.generate_rpc(..., Nln=20, Nsmp=20, ...)` (was `Nlat`, `Nlon`; they
   are the number of grid divisions in line and sample, not latitude and

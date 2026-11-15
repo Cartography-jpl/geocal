@@ -61,6 +61,8 @@ build, coverage unchanged at 89.0% / 90.9%).
 **Next:** the Phase 3 checks on rifle (an MSP build, the JPL data tests, the MSPI-Shared build; `rsm.cc`, `geocal_rpc.cc` and
 the GFM camera changed, which the MSP and JPL data tests run); then a plan review (to be §0.9); then Phase 4.
 
+**Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
+
 **Open from the finished phases, each with its owner:**
 
 | Item | Owner |
@@ -74,7 +76,8 @@ the GFM camera changed, which the MSP and JPL data tests run); then a plan revie
 | The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: ~~one include in Phase 3~~ (done 2026-11-14, ECOSTRESS `geocal_2.0` `77f1cf1`), one line in Phase 4 (both can be fixed in ECOSTRESS `master` in a way geocal 1.28 also builds, or in the test's shim), then every pointer in Phase 5, which needs a converted copy of the eight sources (§5 Phases 3–5; `ecostress_golden_archives_plan.md` §0.5) | Phases 3 and 4 "Before starting"; Phase 5: the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
 | ~~The 4 bug fixes of Phase 2~~ Ported in backport batch 2 (2026-11-14) | — |
 | ~~rifle's MSPI-Shared fixes (`7259d360`) for `maintain_1.28`~~ Ported on rifle 2026-11-14 (log): `maintain_1.28` `11acb154` | — |
-| `geocal.pc` assumes a libtool consumer: its `Libs` (and the `HDF5_LIBS`, `HDFEOS5_LIBS` the shared m4 macros give it) use `-R`, which gcc rejects, so `pkg-config --libs geocal` fails in a plain gcc link (found in Phase 3; libtool users such as ECOSTRESS are fine). Options: `Libs: -lgeocal` with the dependencies in `Libs.private` (the shared library already lists them in `NEEDED`), or `-Wl,-rpath,` in the m4 macros | Maintainer decision; with the downstream work (§5 "After this plan") |
+| ~~`geocal.pc` assumes a libtool consumer: `-R` in its `Libs`, which gcc rejects~~ Done 2026-11-15 (maintainer: fix it in the shared m4): `-R` is `-Wl,-rpath,` in the shared macros, `geocal.pc.in` and `geocal.am`, and `geocal.pc` names VICAR RTL and carto (`GEOCAL_PC_EXTRA_LIBS`). `pkg-config --cflags --libs geocal` links with conda's g++, the system g++ and clang++. The m4 change has to go upstream (§12) | §12 |
+| libblitz build 1002 (afids-conda-package, staged there 2026-11-15): installs `blitz/llvm/bzconfig.h` too, and never Blitz's Boost.Serialization | Build it into the channel and update the env locks; then remove `build-clang`'s `shim/blitz/llvm/bzconfig.h` and its `-I` (§12) |
 | The `env/osx` lock doesn't have Eigen yet (Phase 3 added it to the manifest; locking needs the afids osx packages) | Next time on a Mac |
 | `make -j` right after an `.am` change sometimes stops with "Makefile.in Error 9" once automake has rewritten `Makefile.in`; rerunning make goes on (seen twice in Phase 3, automake 1.20) | Note; look at it if it gets in the way |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
@@ -2586,3 +2589,47 @@ yet there:
 Still true and not new: until geocal's Phase 6, geocal copies only from the
 skeleton's last SWIG commit `277b657` (Phase 0 step 4a), so none of the
 skeleton changes above come back to geocal before then.
+
+## 12. Reminders for the maintainer (added 2026-11-15)
+
+Things only the maintainer can do, kept here so they aren't lost. Remind
+the maintainer of these at each phase end until they are done.
+
+**Upstream code may be changed in place (maintainer, 2026-11-15).** While
+working this plan, fix code that belongs to an upstream repository where
+geocal has a copy, as needed: the shared autoconf m4 (`config/m4`,
+`autoconf-repo`), the rules library (`swig_rules`, from cxx-python-rules /
+the skeleton), and anything else shared or vendored. Each time: say so in
+the report to the maintainer, and add an item below naming the files and
+the upstream repository. The maintainer does the push and the copies to
+other repositories.
+
+* **Push the shared m4 changes upstream, then copy them to the other
+  repositories.** `config/m4` is a git subtree of `autoconf-repo`
+  (`config/m4/README.md`; this checkout has no `autoconf-repo` remote yet).
+  geocal has changed it since the last copy:
+  * `afids_common.m4`: the "is CXX on the system" check tests the first
+    word of `$CXX` (2026-11-14, `89ba560f`).
+  * `-R<dir>` replaced by `-Wl,-rpath,<dir>` (2026-11-15) in `ac_carto.m4`,
+    `ac_hdfeos5.m4`, `ac_msp.m4`, `ac_mspi_shared.m4`, `ac_search_lib.m4`,
+    `ac_spice.m4` and `ac_vicar_rtl.m4` (and a comment in `ac_boost.m4`).
+    `-R` is libtool's flag, so a `.pc` file or a plain gcc or clang link
+    that gets these variables fails ("unrecognized command-line option
+    '-R'"); `-Wl,-rpath,` works with libtool, gcc and clang, and gives the
+    same RPATH (checked with `readelf -d libgeocal.so`).
+  * Push with `git subtree push --prefix config/m4 autoconf-repo master`,
+    then `git subtree pull` in each repository that has the subtree: on
+    frenchpeas `cxx-python-skeleton` (and `maintain_1.28`, if the fixes
+    are backported); on rifle check framework and the other AFIDS
+    repositories.
+* **The afids packages' own `.pc` files have `-R` too**: `carto.pc` and
+  `vicar-rtl.pc` (`Libs: -R${libdir} ...`, from the afids-carto and
+  vicar-rtl sources). geocal's configure converts them for `geocal.pc`, but
+  anything else reading them with gcc or clang fails the same way. Fix in
+  those sources (they likely take it from the same m4) when the packages
+  are next built.
+* **libblitz build 1002** (afids-conda-package, staged, not committed): build
+  it into the channel, update geocal's env locks, and remove the clang
+  shim (open items).
+* **Nothing is pushed**: `develop_2_0`, `maintain_1.28`, ECOSTRESS's
+  `geocal_2.0` (`ecostress_archive_check` is SKIP on rifle until it is).

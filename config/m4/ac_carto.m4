@@ -23,7 +23,7 @@ if test "x$want_carto" = "xyes"; then
         AC_MSG_CHECKING([for Carto library])
         succeeded=no
         if test "$ac_carto_path" != ""; then
-            CARTO_LIBS="-R$ac_carto_path/lib -L$ac_carto_path/lib -lcarto \$(VICAR_RTL_LIBS) \$(GSL_LIBS)"
+            CARTO_LIBS="-Wl,-rpath,$ac_carto_path/lib -L$ac_carto_path/lib -lcarto \$(VICAR_RTL_LIBS) \$(GSL_LIBS)"
             CARTO_CFLAGS="-I$ac_carto_path/include/carto -I$ac_carto_path/include \$(VICAR_RTL_CFLAGS) \$(GSL_CFLAGS)"
             succeeded=yes
         else

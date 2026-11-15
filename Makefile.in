@@ -3021,6 +3021,7 @@ GDAL_CFLAGS = @GDAL_CFLAGS@
 GDAL_LIBS = @GDAL_LIBS@
 GDAL_PREFIX = @GDAL_PREFIX@
 GEOCAL_DEBUG_CPPFLAGS = @GEOCAL_DEBUG_CPPFLAGS@
+GEOCAL_PC_EXTRA_LIBS = @GEOCAL_PC_EXTRA_LIBS@
 GEOCAL_RELEASE_CPPFLAGS = @GEOCAL_RELEASE_CPPFLAGS@
 GEOCAL_SANITIZER_PRELOAD = @GEOCAL_SANITIZER_PRELOAD@
 GEOCAL_TEST_CXXFLAGS = @GEOCAL_TEST_CXXFLAGS@
@@ -3892,12 +3893,12 @@ SWIG_PYI = @srcinterface@/image_coordinate.pyi
 # Include FFTW in builds
 
 # Include SDP toolkit
-libgeocal_la_LDFLAGS = $(am__append_1) $(GEOTIFF_LIBS) -R \
-	$(BOOST_LIBDIR) -L$(BOOST_LIBDIR) $(BOOST_IOSTREAMS_LIB) \
-	$(BOOST_FILESYSTEM_LIB) $(BOOST_SERIALIZATION_LIB) \
-	$(STACKTRACE_LIBS) $(OPENMP_CFLAGS) $(BLITZ_LIBS) \
-	$(am__append_3) $(am__append_5) $(am__append_7) $(FFTW_LIBS) \
-	$(SDP_LDFLAGS)
+libgeocal_la_LDFLAGS = $(am__append_1) $(GEOTIFF_LIBS) \
+	-Wl,-rpath,$(BOOST_LIBDIR) -L$(BOOST_LIBDIR) \
+	$(BOOST_IOSTREAMS_LIB) $(BOOST_FILESYSTEM_LIB) \
+	$(BOOST_SERIALIZATION_LIB) $(STACKTRACE_LIBS) $(OPENMP_CFLAGS) \
+	$(BLITZ_LIBS) $(am__append_3) $(am__append_5) $(am__append_7) \
+	$(FFTW_LIBS) $(SDP_LDFLAGS)
 dist_afidspythonvdev_SCRIPTS =  \
 	$(srcdir)/$(srcpythonbin)/sample_vicar_python \
 	$(srcdir)/$(srcpythonbin)/gtproj2 \

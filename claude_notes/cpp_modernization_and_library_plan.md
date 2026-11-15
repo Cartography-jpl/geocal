@@ -80,8 +80,8 @@ environments, `CLAUDE.md`) and the plan review after it (§0.9).
 | ~~`geocal.pc` assumes a libtool consumer: `-R` in its `Libs`, which gcc rejects~~ Done 2026-11-15 (maintainer: fix it in the shared m4): `-R` is `-Wl,-rpath,` in the shared macros, `geocal.pc.in` and `geocal.am`, and `geocal.pc` names VICAR RTL and carto (`GEOCAL_PC_EXTRA_LIBS`). `pkg-config --cflags --libs geocal` links with conda's g++, the system g++ and clang++. The m4 change has to go upstream (§12) | §12 |
 | ~~libblitz build 1002: installs `blitz/llvm/bzconfig.h` too, and never Blitz's Boost.Serialization~~ Done 2026-11-15: in the channel (maintainer), pinned in `env/linux`, `env/gcc14` and `env/newest` (locks: only libblitz changed); the shim is gone from `build-clang` and `script/run_clang_tidy.sh` | — |
 | The `env/osx` lock doesn't have Eigen yet (Phase 3 added it to the manifest; locking needs the afids osx packages) | Next time on a Mac |
-| rifle's edits to MSPI-Shared (`~/Local/MSPI-Shared`, its own repository): no `libboost_system` (Boost 1.92), GEOS 3.15's `CascadedPolygonUnion`, gcc 16 paths in `libtool.local`. Not committed there (log, Phase 3 rifle run) | Maintainer (§12) |
-| The AirMSPI tests read HDF5 files now (the V001 HDF4 file was regenerated), so the HDF4 path of the AirMSPI readers has no test; `airmspi_dem` has never run past its first step (it stops on #59, a non-strict xfail) | HDF4: the maintainer says if the path is still wanted (§10 "Still open" 17); `airmspi_dem`: Phase 6, with #59 |
+| rifle's edits to MSPI-Shared (`~/Local/MSPI-Shared`, its own repository): no `libboost_system` (Boost 1.92), GEOS 3.15's `CascadedPolygonUnion`, gcc 16 paths in `libtool.local`. ~~Not committed there~~ Committed by the maintainer 2026-11-15 | — |
+| The AirMSPI tests read HDF5 files now (the V001 HDF4 file was regenerated), so the HDF4 path of the AirMSPI readers has no test; `airmspi_dem` has never run past its first step (it stops on #59, a non-strict xfail) | HDF4: the path stays (maintainer, 2026-11-15, §10 "Still open" 17); a small HDF4 test file and a test for it, made on rifle at the Phase 4 rifle run. `airmspi_dem`: Phase 6, with #59 |
 | The 14 ISIS tests are `manual` (they need large `.cub` files that only exist in a development checkout), so no regular run has them | Note. A run with `--run-manual` in rifle's `build-pixi`, with the cubes in place, before the Phase 6 acceptance |
 | `pytest.SkipTest` (doesn't exist; `pytest.skip`) in two tests, also on `maintain_1.28` | Backport batch 3 (log's pending list) |
 | `make -j` right after an `.am` change sometimes stops with "Makefile.in Error 9" once automake has rewritten `Makefile.in`; rerunning make goes on (seen twice in Phase 3, automake 1.20) | Note; look at it if it gets in the way |
@@ -1523,8 +1523,8 @@ commits:
    is an in/out typemap pair through the existing
    `blitz::Array<AutoDerivative<double>, 1>` wrapper
    (`ArrayAutoDerivativeDouble_1`), which is what the member property
-   already uses. Try it on one `.i` file before step 2 (§10 "Still open"
-   18).
+   already uses. Try it on one `.i` file before step 2 (decided
+   2026-11-15, §10 "Still open" 18).
 5. **Remove the `boost::` side:** `boost_array.hpp` from
    `geocal_serialize_support.h`, the `boost/array.hpp` and
    `boost/optional.hpp` includes, the `Array_double_N` and `Array_bool_20`
@@ -2657,15 +2657,17 @@ any should differ for geocal):
 15. ~~**`-Wconversion`.**~~ Decided 2026-11-13: adopt (above).
 16. ~~**The ECOSTRESS sources for the archive test in Phases 5–6.**~~ Decided
    2026-11-14: a branch `geocal_2.0` of `ecostress-level1` (above).
-17. **The HDF4 path of the AirMSPI readers** (2026-11-15, Phase 3 rifle
-   run): the test data was regenerated as HDF5, so nothing tests HDF4 input
-   any more. Keep the path (then it needs a small HDF4 test file) or remove
-   it in 2.0? Blocks nothing.
-18. **`array<AutoDerivative<double>, 3>` in python during Phase 4**
-   (2026-11-15, §0.9): SWIG's `std_array.i` class under a new name
-   (recommended), or typemaps through `ArrayAutoDerivativeDouble_1`. Phase
-   4 step 4 tries the first and falls back to the second; say so if another
-   answer is wanted. Either way it lasts only until Phase 6.
+17. ~~**The HDF4 path of the AirMSPI readers**~~ (2026-11-15, Phase 3 rifle
+   run: the test data was regenerated as HDF5, so nothing tests HDF4 input
+   any more). Decided 2026-11-15 (maintainer): keep the path. It probably
+   won't be used again, but old historical data may still need it. A small
+   HDF4 test file may be made for it; that has to happen on rifle, the only
+   machine that builds the AirMSPI classes (open items table).
+18. ~~**`array<AutoDerivative<double>, 3>` in python during Phase 4**~~
+   (2026-11-15, §0.9). Decided 2026-11-15 (maintainer): as recommended,
+   SWIG's `std_array.i` class under a new name, with typemaps through
+   `ArrayAutoDerivativeDouble_1` as the fallback (Phase 4 step 4). It lasts
+   only until Phase 6.
 
 ---
 
@@ -2784,16 +2786,18 @@ other repositories.
 * ~~**libblitz build 1002**~~: done 2026-11-15 (in the channel, pinned in
   `env/`). Still to do: the `env/osx` lock, on a Mac (it doesn't pin
   libblitz; macOS Blitz always had the llvm header).
-* **rifle's MSPI-Shared edits are not committed** (2026-11-15, Phase 3
+* ~~**rifle's MSPI-Shared edits are not committed**~~ Done 2026-11-15
+  (committed by the maintainer). (2026-11-15, Phase 3
   rifle run; `~/Local/MSPI-Shared` on rifle, its own repository):
   `libboost_system` removed from its `Makefile` (Boost 1.92 has none),
   `cleanup_polygon` in `Support/src/simplify_polygon.cc` for GEOS 3.15,
   gcc 16.2 paths in `libtool.local` (backups `*.bak_p3`). Review and commit
-  them there; `build-mspi-shared` depends on them.
-* **rifle needs a pull after this merge** (2026-11-15): `develop_2_0` on
+  them there; `build-mspi-shared` depends on them.)
+* ~~**rifle needs a pull after this merge**~~ Done 2026-11-15 (pulled,
+  env updated). (2026-11-15: `develop_2_0` on
   frenchpeas now has the rifle run merged with the `geocal.pc` and libblitz
   1002 commits, so rifle's `develop_2_0` should fast-forward to it before
-  the next rifle work (then `make update-env`: libblitz 1002).
+  the next rifle work (then `make update-env`: libblitz 1002).)
 * **Branches reach rifle by a pull from rifle**, never a push from
   frenchpeas (JPL's firewall allows ssh out, not in). On 2026-11-15 rifle
   pulled `develop_2_0`, `maintain_1.28` and ECOSTRESS's `geocal_2.0`; later

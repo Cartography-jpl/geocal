@@ -1207,11 +1207,15 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 **Pending:** none (batch 2 below took everything listed before 2026-11-14 evening). Later batches follow each
 review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the same commit.
 
-* rifle's MSPI-Shared fixes (`7259d360`, merged 2026-11-14): `AirMspiL1b1(Fname, Swath, ...)` passed the tile size
-  as the first and last L1B1 line (1.28 has the same code, `air_mspi_l1b1.cc` line 252); the half converted chain
-  test camera `unit_test_data/mspi/3.mspi_camera_model.config`; the python `AirMspiIgc` for HDF-EOS 5 GRP files
-  whose structure metadata continues past `StructMetadata.0`. Port on rifle: only a build with MSPI-Shared runs
-  these classes and their tests.
+**Done: MSPI-Shared fixes (`7259d360`), 2026-11-14, on rifle**, staged (not committed) in the worktree
+`/ldata/smyth/geocal-1.28-wt` on `maintain_1.28`: `AirMspiL1b1`'s first/last line arguments, the chain test camera
+model, and the python `AirMspiIgc` GRP support (`_hdfeos5_grid_vrt_options`) with the C++ and python tests. 1.28
+isn't ruff formatted, so it is a hand port, not a cherry-pick. Built with MSPI-Shared in
+`/ldata/smyth/geocal-build/build-1.28-mspi` (the develop pixi env, `env -u LD_LIBRARY_PATH`, `SWIG=` from the env,
+`LD_PRELOAD=.libs/libgeocal.so.0`): the AirMSPI C++ suites pass; the full C++ run's one failure is `rsm_nitf`
+(needs an installed python `geocal`, gotcha 3); `air_mspi_igc_test.py` 4 passed, 1 skipped (the Hanford V005 file
+test ran against the real data). The 1.28 harness runs `lib/test_all.sh`, which a build dir doesn't have, so run
+`geocal_test_all` directly. Not skipped: the golden archives (new in 2.0, no 1.28 counterpart).
 
 **Done: batch 2, 2026-11-14** (frenchpeas; 10 commits on `maintain_1.28` after `033cc4c7`, `7805d264` to
 `f7c43932`, nothing pushed). Every item of the list below, ported:

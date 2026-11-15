@@ -1204,8 +1204,13 @@ All bug fixes go to `maintain_1.28` (maintainer, 2026-11-12; never the behavior 
 batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on `develop_2_0`, add it under
 "Pending" in the same commit.
 
-**Pending:** none (batch 2 below took everything listed before 2026-11-14 evening). Later batches follow each
+**Pending** (batch 2 below took everything listed before 2026-11-14 evening). Later batches follow each
 review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the same commit.
+* `pytest.SkipTest` doesn't exist (an `AttributeError` instead of a skip): `pytest.skip(...)` in
+  `python/tests/unit/isis_support_test.py` and `geocal_nitf_snip_test.py` (`29284010`, Phase 3 rifle run; both
+  lines are on `maintain_1.28`).
+* Look at for 1.28 (tests, not library bugs, same commit): the ISIS tests' hard coded `.cub` paths (marked
+  `manual` on 2.0), and the AirMSPI tests' data paths (`airmspi_test_data` fixture).
 
 **Done: MSPI-Shared fixes (`7259d360`), 2026-11-14, on rifle**, `maintain_1.28` `11acb154` (made in the rifle
 worktree `/ldata/smyth/geocal-1.28-wt`, pushed as `rifle_maintain_1.28`, fast-forwarded into `maintain_1.28` on
@@ -2166,7 +2171,8 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * **Env:** rifle's `build-pixi` predated Eigen, so configure failed. `make update-env` (locked) fixed it. Both
   builds also need `liblzma-devel` to link against GDAL (`gdal-config --dep-libs` asks for `-llzma`), so it is now
   in `env/linux/pixi.toml` and `env/newest/pixi.toml`, and `env/linux/pixi.lock` has that one package more
-  (`gcc14` not changed: not built, can't re-lock it here; `osx` not tested).
+  (`osx` not tested). *Corrected at the merge:* the commit changes `env/gcc14` too (its manifest and lock have
+  `liblzma-devel`, and liblzma 5.8.3).
 * **MSP build (`build-pixi`):** 0 warnings, `make check` 214/214, `ecostress_archive_check` PASS. Python
   (`--run-long`, installed): 11 failed at first, then none (below).
 * **`test_rsm_indirect_cov_msp`:** MSP "Unable to calculate LE90". Bisected in a scratch build on the new env:
@@ -2203,3 +2209,23 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   nothing past that step has run. `test_air_mspi_igc` now uses the HDF5 nadir view (`000N`) instead of the old V001 HDF4 file in `/raid3/test_data` (the HDF4 files were regenerated as HDF5, so the HDF4 path isn't tested); it no longer checks the pickle round trip, which is #59.
 * Not run: the rest of `airmspi_dem` (blocked by #59), the coverage build.
 * Plan: the rifle run for Phase 3 is done. Next: the plan review (§0.9), then Phase 4.
+
+### 2026-11-15: Phase 3 rifle run merged; plan review after Phase 3 (plan §0.9)
+
+* **Merge:** `rifle` (`29284010`) into `develop_2_0` as `039259a7`. Two conflicts, both kept from each side:
+  this log (the `geocal.pc` and libblitz entries, and the rifle run entry), and the machine table of
+  `CLAUDE.md` (rifle's MSPI-Shared row, frenchpeas's ECOSTRESS row, since rifle has pulled the `geocal_2.0`
+  branch).
+* **Checked on frenchpeas after the merge:** `make update-env` for `build-pixi` and `build-gcc14`, then
+  `pixi install --locked` in both (the merged locks match their manifests: libblitz 1002 from one side,
+  `liblzma-devel` from the other). In `build-pixi`: `make -j 12 all` with 0 warnings, `make install`,
+  `make -j 12 check` 214/214, `make -j 12 installcheck` 2179 passed, 359 skipped, 14 xfailed, no failure.
+  The rifle commit changes only tests, env files and notes, so the other builds weren't rerun.
+* **Plan review (§0.9):** stale status removed; Phase 4 rewritten from a measurement of the tree
+  (`boost::array` 893 uses in 153 files of `lib/`, `boost::optional` 65 in 11) as a "Before starting" list
+  and six steps. Found for Phase 4: the SWIG class for `array<AutoDerivative<double>, 3>` has no numpy
+  equivalent (step 4, §10 question 18); `std::array` typemaps are missing for the `TiledFile` index arrays;
+  the golden corpus lacks an empty `optional<int>`, a set `optional<double>` and `LocalRcParameter`;
+  ECOSTRESS has two `boost::array` lines, not one. The rifle run's loose ends got owners (open items table,
+  §12, §10 question 17, the backport list above).
+* **Next:** Phase 4 "Before starting".

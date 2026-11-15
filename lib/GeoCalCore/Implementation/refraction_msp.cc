@@ -7,6 +7,7 @@
 #include "geocal_matrix.h"
 #include "wgs84_constant.h"
 #include <blitz/array.h>
+#include <boost/math/quadrature/gauss.hpp>
 #include <cmath>
 using namespace GeoCal;
 using namespace blitz;
@@ -58,15 +59,6 @@ inline double sqr(double x)
   return x * x;
 }
 
-namespace GeoCal {
-
-double refraction_adapter(double x, void* params)
-{
-  RefractionMsp* rmsp = static_cast<RefractionMsp*>(params);
-  return rmsp->f_r(x);
-}
-
-}
 
 //-----------------------------------------------------------------------
 /// Constructor. You can supply the wavelength, temperature, and
@@ -80,20 +72,9 @@ RefractionMsp::RefractionMsp(double Wavelength_micrometer,
   : wavelength_(Wavelength_micrometer), temperature_(Temperature_kelvin),
     pressure_(Pressure_millibar)
 {
-  // The MSP library uses a fixed 10 point gaussian quadrature for
-  // its integrals. Not sure how important it is to use the fixed
-  // versus a more generic integration, but no reason not to match
-  // what it expects. There is a performance advantage to knowing the
-  // number of quadrature points ahead of time.
-  quad_table = gsl_integration_glfixed_table_alloc(10);
 }
 
-RefractionMsp::~RefractionMsp()
-{
-  if(quad_table)
-    gsl_integration_glfixed_table_free(quad_table);
-  quad_table = nullptr;
-}
+RefractionMsp::~RefractionMsp() = default;
 
 //-----------------------------------------------------------------------
 /// Calculate a look vector, corrected for refraction. The calculation
@@ -153,14 +134,14 @@ RefractionMsp::refraction_calc(const GroundCoordinate& Spacecraft_pos,
   d_r1 = d_rp * d_scale_factor_tropopause(r1, rp, t_rp);
   t_r1 = temperature_r(r1);
 
-  // Wrap f_r up so we can pass it to GSL library.
-  gsl_function gf;
-  gf.function = &refraction_adapter;
-  gf.params = static_cast<void*>(const_cast<RefractionMsp*>(this));
-
-  // Integration is divided up into 3 pieces
-  double w1 = s * gsl_integration_glfixed(&gf, rp, r1, quad_table);
-  double w2 = s * gsl_integration_glfixed(&gf, r1, r2, quad_table);
+  // Integration is divided up into 3 pieces. The MSP library uses a
+  // fixed 10 point Gauss-Legendre quadrature for its integrals, so we do
+  // too (boost's table has the same nodes and weights as the GSL one
+  // used before).
+  using quadrature = boost::math::quadrature::gauss<double, 10>;
+  auto f = [this](double r) { return f_r(r); };
+  double w1 = s * quadrature::integrate(f, rp, r1);
+  double w2 = s * quadrature::integrate(f, r1, r2);
   double w3 = asin(s / r2) - asin(s / ro);
   double w = w1 + w2 + w3;
   // Geometric zenith of the primary mirror vertex at the ground point P

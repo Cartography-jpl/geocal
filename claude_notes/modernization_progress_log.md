@@ -2008,3 +2008,11 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   the golden check; an entry that changes is compared with `script/golden_numeric_diff.py` (new: numbers
   compared as numbers, any other difference is structural) after `make golden-update`, and only then
   committed. Reading the golden files and the ECOSTRESS archives must not change.
+
+### 2026-11-14: Phase 3 step 1, Gauss-Legendre
+
+* `RefractionMsp`'s fixed 10 point Gauss-Legendre quadrature: `boost::math::quadrature::gauss<double, 10>` in place
+  of `gsl_integration_glfixed`. The table pointer member, its destructor code and the C adapter are gone.
+* Side by side: the corrected ground distance for 27 cases (3 wavelength/temperature/pressure settings, 3 orbit
+  times, 3 samples), through the installed GSL build and then the new one: **identical in every bit**.
+  `refraction_msp` and the golden check pass, 0 warnings.

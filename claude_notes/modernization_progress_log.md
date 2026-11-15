@@ -1976,3 +1976,35 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
 * Docs: CLAUDE.md's machine table has the MSPI-Shared build, the plan's phase-end rifle run includes it, and the
   backport list has the three fixes (to port on rifle). The mistakenly pushed `rifle_fix` (at the old `master`,
   `e6577fe0`, nothing new) is deleted.
+
+### 2026-11-14: Phase 3 (GSL removal), before starting
+
+* **Baseline** at `23f47840` (`geocal-build/phase3_baseline`, its `run.sh`): `make check` 215/215, golden check ok,
+  python 2180 passed, 359 skipped, 14 xfailed, format and lint clean, `api.txt` (the API snapshot). Plus the
+  `check_all.sh` runs and the sanitizer build of review pass 1, on the same tree less the rifle merge. Coverage:
+  `script/coverage.sh` run from a worktree at the baseline commit (`/data2/smythdata/geocal-p3base`, build
+  `geocal-build/build-coverage-p3base`), so the source edits of the phase can't leak into it.
+* **Eigen** (`eigen >=3.4`, conda-forge has 5.0.1) in `env/linux`, `env/gcc14`, `env/newest` and `env/osx`; the
+  `linux` and `gcc14` locks only gained eigen (`pixi install` on the edited manifest, then `make update-lock`).
+  The `osx` lock isn't updated (needs the afids osx packages; do it on a Mac). Eigen 5.0.1 still has
+  `unsupported/Eigen/NonLinearOptimization` (`HybridNonLinearSolver`). `config/m4_local/ac_eigen.m4`:
+  `--with-eigen=DIR`, else `$CONDA_PREFIX/include/eigen3`, `/usr/include/eigen3`, `/usr/local/include/eigen3`;
+  checks for the NonLinearOptimization module and compiles a test; `EIGEN_CFLAGS` is `-isystem DIR`. Required;
+  in the configure summary. Used by the library and the tests, not by the installed headers (so not in
+  `geocal.pc`).
+* **What is GSL now** (call sites): N-D `gsl_root` (`glas_gfm_camera.cc`, `rsm.cc`, `geocal_rpc.cc`), `gsl_fit`
+  (`quadratic_geometric_model.cc`, `rsm_low_order_polynomial.cc`, `rsm_rational_polynomial.cc`, `geocal_rpc.cc`,
+  weighted in `Rpc::fit_no_blunder`, whose chi squared drives its blunder detection), LU (`lsm_matcher.cc`,
+  `gsl_invert` in `rsm.cc`), the 10 point Gauss-Legendre table (`refraction_msp.{h,cc}`), `gsl_check` and
+  `no_gsl_abort` (`geocal_exception.h`, public, and python), `GslVector` in `Rpc::fit_no_blunder`'s signature
+  (`geocal_rpc.h`). **The 1-D roots are already Boost's `toms748_solve`**; only an unused Brent solver class is
+  left of GSL there. No caller uses the covariance `gsl_fit` returns. ECOSTRESS includes `geocal_gsl_root.h`
+  and nothing else of it. `libcarto` links GSL itself, and `ac_carto.m4` needs `have_gsl`, so GSL stays in
+  the AFIDS env (as §3.4 expected).
+* **Golden archives a solver change can move** (fresh writes): the fits `RsmRationalPolynomial` (not marked
+  machine dependent, so its fresh write is checked byte for byte now), `RsmLowOrderPolynomial`,
+  `RsmRpPlusGrid`, `RsmMultiSection` (marked), `RsmGrid`; and what is built from the fitted
+  `rp_from_rpc`: `RsmAdjustableParameterA`, `RsmAdjustableParameterB`, `RsmIndirectCovarianceB`. Each step runs
+  the golden check; an entry that changes is compared with `script/golden_numeric_diff.py` (new: numbers
+  compared as numbers, any other difference is structural) after `make golden-update`, and only then
+  committed. Reading the golden files and the ECOSTRESS archives must not change.

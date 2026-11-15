@@ -24,6 +24,7 @@ libgeocal_la_CFLAGS = $(AM_CFLAGS)
 libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS)
 libgeocal_la_CPPFLAGS+= $(SPICE_CFLAGS) $(FFTW_CFLAGS)
 libgeocal_la_CPPFLAGS+= $(BLITZ_CFLAGS) $(CARTO_CFLAGS)
+libgeocal_la_CPPFLAGS+= $(EIGEN_CFLAGS)
 libgeocal_la_CPPFLAGS+= $(OPENMP_CFLAGS) $(GEOTIFF_CFLAGS)
 
 
@@ -118,6 +119,7 @@ geocal_test_all_CPPFLAGS+= $(VICAR_RTL_CFLAGS)
 geocal_test_all_CPPFLAGS+= $(BOOST_CPPFLAGS) $(SPICE_CFLAGS) 
 geocal_test_all_CPPFLAGS+= $(FFTW_CFLAGS)
 geocal_test_all_CPPFLAGS+= $(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(GDAL_CFLAGS) $(HDF5_CFLAGS)
+geocal_test_all_CPPFLAGS+= $(EIGEN_CFLAGS)
 # make check runs each top-level Boost test suite as its own TESTS entry
 # (the list is lib/test_suites.am), so make -jN check runs them in
 # parallel, with a log per suite (cxx_test/<suite>.log), make recheck, and

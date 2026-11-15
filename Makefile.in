@@ -268,7 +268,8 @@ check_PROGRAMS = geocal_test_all$(EXEEXT) \
 @WITH_DOCUMENTATION_TRUE@am__append_40 = install_python_doc
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
-am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/geocal_checks.m4 \
+am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/ac_eigen.m4 \
+	$(top_srcdir)/config/m4_local/geocal_checks.m4 \
 	$(top_srcdir)/config/m4_local/geocal_source_directory.m4 \
 	$(top_srcdir)/config/m4/ac_afids.m4 \
 	$(top_srcdir)/config/m4/ac_afids_data.m4 \
@@ -3018,6 +3019,7 @@ ECHO_C = @ECHO_C@
 ECHO_N = @ECHO_N@
 ECHO_T = @ECHO_T@
 EGREP = @EGREP@
+EIGEN_CFLAGS = @EIGEN_CFLAGS@
 ETAGS = @ETAGS@
 EXEEXT = @EXEEXT@
 FFTW_CFLAGS = @FFTW_CFLAGS@
@@ -4525,9 +4527,9 @@ libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS)
 libgeocal_la_CFLAGS = $(AM_CFLAGS)
 libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) \
 	$(BOOST_CPPFLAGS) $(SPICE_CFLAGS) $(FFTW_CFLAGS) \
-	$(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(OPENMP_CFLAGS) \
-	$(GEOTIFF_CFLAGS) $(am__append_2) $(am__append_4) \
-	$(am__append_6) $(am__append_8)
+	$(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(EIGEN_CFLAGS) \
+	$(OPENMP_CFLAGS) $(GEOTIFF_CFLAGS) $(am__append_2) \
+	$(am__append_4) $(am__append_6) $(am__append_8)
 libgeocal_la_LIBADD = $(CARTO_LIBS) $(VICAR_RTL_LIBS) $(FLIBS) \
 	$(SPICE_LIBS) $(MSPI_SHARED_LIBS)
 geocal_test_all_LDADD = libgeocal.la $(CARTO_LIBS) $(VICAR_RTL_LIBS) \
@@ -4543,7 +4545,7 @@ geocal_test_all_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS) \
 geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS) $(OPENMP_CFLAGS) \
 	$(GEOTIFF_CFLAGS) $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS) \
 	$(SPICE_CFLAGS) $(FFTW_CFLAGS) $(BLITZ_CFLAGS) $(CARTO_CFLAGS) \
-	$(GDAL_CFLAGS) $(HDF5_CFLAGS)
+	$(GDAL_CFLAGS) $(HDF5_CFLAGS) $(EIGEN_CFLAGS)
 # make check runs each top-level Boost test suite as its own TESTS entry
 # (the list is lib/test_suites.am), so make -jN check runs them in
 # parallel, with a log per suite (cxx_test/<suite>.log), make recheck, and

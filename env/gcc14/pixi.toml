@@ -12,6 +12,10 @@ version = "0.1.0"
 [tasks]
 
 [dependencies]
+# Eigen (header only): linear algebra and the nonlinear solver
+# (unsupported/Eigen/NonLinearOptimization) that replaced GSL in Phase 3 of
+# claude_notes/cpp_modernization_and_library_plan.md.
+eigen = ">=3.4"
 # CHANGED: the minimums, gcc 14, Boost 1.84 and python 3.13 (the
 # conda-forge "compilers" metapackage isn't pinned, so pin the compiler
 # packages themselves).

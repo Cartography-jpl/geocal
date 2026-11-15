@@ -74,6 +74,9 @@ AC_BLITZ_THREADSAFE
 AC_GEOCAL_WARNINGS
 AC_GEOCAL_STACKTRACE
 AC_GSL(required)
+# Eigen (header only): linear algebra and the nonlinear solver that replace
+# GSL (Phase 3 of claude_notes/cpp_modernization_and_library_plan.md).
+AC_EIGEN(required)
 # We'll make this optional at some point, but for now this is still required
 AC_SPICE(required)
 AC_HDF5(optional)
@@ -293,6 +296,7 @@ LOC_MSG([GeoCal is now configured])
 LOC_MSG()
 LOC_MSG([  Installation directory:        ${prefix}])
 LOC_MSG([  Build debug version:           ${enable_debug}])
+LOC_MSG([  Eigen:                         ${EIGEN_CFLAGS}])
 LOC_MSG([  Blitz thread safe:             ${geocal_blitz_threadsafe}])
 LOC_MSG([  Warnings are errors:           ${enable_werror}])
 LOC_MSG([  Exception stack trace:         ${geocal_stacktrace}])

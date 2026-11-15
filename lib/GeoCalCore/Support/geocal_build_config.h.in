@@ -67,6 +67,9 @@
 /* Defined if ecostress_archive_check is built with the ECOSTRESS classes */
 #undef HAVE_ECOSTRESS_SOURCE
 
+/* Defined if we have Eigen */
+#undef HAVE_EIGEN
+
 /* Defined if we have FFTW */
 #undef HAVE_FFTW
 

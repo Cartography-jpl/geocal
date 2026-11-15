@@ -9,5 +9,9 @@ version = "0.1.0"
 configure = "/Users/smyth/Afids/geocal/env//../configure --prefix=$CONDA_PREFIX"
 
 [dependencies]
+# Eigen (header only): linear algebra and the nonlinear solver
+# (unsupported/Eigen/NonLinearOptimization) that replaced GSL in Phase 3 of
+# claude_notes/cpp_modernization_and_library_plan.md.
+eigen = ">=3.4"
 afids = "*"
 afids-development-tools = "*"

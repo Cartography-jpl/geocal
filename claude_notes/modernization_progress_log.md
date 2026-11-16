@@ -2621,3 +2621,57 @@ Run at `b60e7df9` (python/ and the library unchanged since `swig-final`), agains
   LD_PRELOAD=$PWD/inst/lib/libgeocal.so.0` inside `pixi run` in `build-pixi`, `LD_LIBRARY_PATH` unset. Checked:
   `--names` snapshots of `geocal` and `msp_swig` are identical to the installed package's, and
   `swig_smoke_test.py` gives 1304 passed, 196 skipped (run from the install dir, so it imports that package).
+
+### 2026-11-16: Phase 6 "Before starting" 3, in the skeleton
+
+Skeleton `modernize`, commits `cc41fb7`, `70d612f`, `a8b7ebe`, `11b4d01`, `0df7688` (not pushed). Each part
+was checked with the skeleton's `check_all.sh` (build, check, golden, format, lint, samples, engine names).
+
+* **geocal's fixes to the files Phase 6 copies** (`cc41fb7`): the archive write through a temporary file and
+  a rename, read errors that name the file (its two tests fail on the old code, pass on the new), the gcc 16
+  `our_shared_ptr::reset` (the director hook only reads `get()`), `*_SPLIT_INSTANTIATE`,
+  `boost_to_std_ptr.py`, `make_compile_commands.py -o Makefile`. The skeleton's `serialize_function.cc` has
+  its own design since 2026-11-09 (`OutputFile`/`InputFile`, the archive base directory), so this was a
+  port, not a copy.
+* **The converter** (`70d612f`, `11b4d01`): over geocal's 227 `.i` files, no error (5 failed before), 341
+  `nb::class_`, 77 `HAND CONVERT` in 34 files (604 in 214 before): `%pythoncode` 35, `%extend` 29, the bytes
+  and `std::ptrdiff_t` array typemaps 7, three `%template`s of library types (`blitz::Array`, `std::array`,
+  `boost::math::quaternion` of `AutoDerivative`) and `abs<double>`, msp's `%exception`, the 2-D C array
+  member `cf_to_rc`. What it learned, each with a test (`python/tests/unit/i_to_nanobind_test.py`, 18
+  tests): templates with several and non-type parameters, explicit specializations (the `%define` of
+  `ArrayAd`), `%define` expansion (except the macros it handles itself), `#if`/`#ifdef` as SWIG decides them
+  for python, `%pythoncode %{ %}` (was taken for an include block), enums (`nb::enum_`, values also class
+  attributes; anonymous ones int constants; bound before the constructor whose default uses one),
+  `%rename` in all four forms, operators (`nb::is_operator()` for binary ones; in-place ones return the
+  object), public data members (`def_rw`/`def_ro(_static)`, e.g. `ImageCoordinate.line`),
+  `%feature("notabstract")`, `%copyctor`, `.none()` for a null pointer default, `boost::shared_ptr` in
+  defaults, import cycles. Left out with a note: OUTPUT typemaps, out typemaps for `GenericObject`,
+  `%feature("autodoc")`, `#define`s for SWIG. New in `cxx_python_rules_nb.h`:
+  `CXX_PYTHON_RULES_NB_OVERRIDE_REFS` and `_PURE_REFS` (46 overrides in geocal take a reference to a bound
+  class among other arguments; `NB_OVERRIDE` would pass a copy), tested with `DirectorExample::combine` and a
+  new `DirectorPureExample`. Seen but not the converter's to decide: `ImageGroundConnectionFailed` comes out
+  as a class with `Exception` as its nanobind base (geocal's exceptions are registered, not bound); the
+  compile in Phase 6 step 3 will find such things.
+* **The shim** (`a8b7ebe`): a SWIG pickle names `<package>_swig.<module>._new_from_serialization` (also
+  `_dir`, `_new_from_init` with the class, `_new_vector`); jsonpickle imports that name itself, without an
+  `Unpickler`, so a `find_class` override wouldn't reach the `.json` shelves. Instead a stub package
+  (`python/skeleton_swig`) calls `install_swig_names` (`_nanobind_support.py`), a meta path finder that
+  resolves `skeleton_swig.<anything>.<name>` onto `skeleton_cxx`. The SWIG-era files
+  (`unit_test_data/golden/swig_era`: `.json`, `.db`, `.pkl`) were written in that form by a script, with
+  the golden `.bin` archives (written by the SWIG-era code) as the data, not by a build of `277b657`: its
+  `swig_pickle.i` and geocal's golden SWIG shelves show the form. They load through `read_shelve`, plain
+  `pickle.load`, and in a fresh process. For geocal: a `geocal_swig` stub package, installed with
+  `geocal`, also covers `rpc_example.pkl` ("Before starting" 7).
+* **Samples** (`11b4d01`): `binding_patterns_sample.h` (`OperatorEnumSample`: named and anonymous enums,
+  `push_back` as `append`, `==`, `<`, `+=`, unary `-`, `()`; `PairSample<A, B>` twice), with python tests.
+  clang-tidy's `performance-enum-size` asked for `std::uint8_t` enums.
+* **The skeleton in geocal's env**: a copy of `build-pixi`'s `pixi.toml` and lock plus `nanobind 3.1.*`
+  and `mdspan ==0.6.1.dev20260223` (`cxx-python-skeleton-build/build-geocal-env`, `run.sh`). The lock
+  only gained those two (and the pip packages `mkinit`, `ubelt`): item 4's env change touches nothing else.
+  python 3.14.7, gcc 16.2, Boost 1.92, nanobind 3.1.0: 0 warnings, C++ tests, golden, and 278 python tests
+  passed in the build tree and installed. It needed `AFIDSTOP` unset (geocal's env activates AFIDS, which
+  the skeleton's `complain_if_afids` refuses; the env's `sort` is the system one) and `filelock` (the
+  skeleton's test fixture).
+* Also found: running `pixi run make` for the skeleton from this session's shell (geocal's env active)
+  re-ran its maintainer mode configure with geocal's flags; fixed with `config.status --recheck` in a clean
+  env and `make clean`. Use `env -i` for other repositories' builds.

@@ -251,7 +251,7 @@ BOOST_AUTO_TEST_CASE(tre_roundtrip_values)
   BOOST_CHECK_EQUAL(r2->row_section_number(), 2);
   BOOST_CHECK_EQUAL(r2->col_section_number(), 4);
   BOOST_CHECK(r2->line_fit_error());
-  BOOST_CHECK_CLOSE(*r2->line_fit_error(), 1.5, 1e-8);
+  BOOST_CHECK_CLOSE(r2->line_fit_error().value_or(-1), 1.5, 1e-8);
   BOOST_CHECK(!r2->sample_fit_error());
   BOOST_CHECK_CLOSE(r2->line_offset(), r.line_offset(), 1e-8);
   BOOST_CHECK_CLOSE(r2->z_scale(), r.z_scale(), 1e-8);
@@ -284,7 +284,7 @@ BOOST_AUTO_TEST_CASE(misc_accessors)
   BOOST_CHECK_EQUAL(r.number_second_pass_fit(), 14);
   BOOST_CHECK(r.ignore_igc_error_in_fit());
   r.sample_fit_error(2.5);
-  BOOST_CHECK_CLOSE(*r.sample_fit_error(), 2.5, 1e-8);
+  BOOST_CHECK_CLOSE(r.sample_fit_error().value_or(-1), 2.5, 1e-8);
   double xg, yg;
   r.initial_guess(0, 0, 0, xg, yg);
   BOOST_CHECK_CLOSE(xg, r.x_offset(), 1e-8);

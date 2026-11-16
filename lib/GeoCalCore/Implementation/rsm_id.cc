@@ -197,8 +197,13 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
   std::optional<int> t2 = read_size<std::optional<int>>(in, 8, true);
   std::optional<double> t3 = read_size<std::optional<double>>(in, 21, true);
   std::optional<double> t4 = read_size<std::optional<double>>(in, 21, true);
-  if(t1)
+  // The four timing fields are all given or all blank
+  if(t1 || t2 || t3 || t4) {
+    if(!(t1 && t2 && t3 && t4))
+      throw Exception("RSMIDA TRE has some, but not all, of the timing "
+                      "fields (NRG, NCG, TRG, TCG) blank");
     res->timing_ = boost::make_shared<RsmIdTiming>(*t1, *t2, *t3, *t4);
+  }
   std::string conv_type = read_size<std::string>(in, 1);
   if(conv_type == "G") {
     res->cconv = boost::make_shared<GeodeticRadianConverter>();
@@ -236,9 +241,14 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
   std::optional<double> x = read_size<std::optional<double>>(in, 21, true);
   std::optional<double> y = read_size<std::optional<double>>(in, 21, true);
   std::optional<double> z = read_size<std::optional<double>>(in, 21, true);
-  if(x)
+  // The ground reference point is all given or all blank
+  if(x || y || z) {
+    if(!(x && y && z))
+      throw Exception("RSMIDA TRE has some, but not all, of the ground "
+                      "reference point fields (GRPX, GRPY, GRPZ) blank");
     res->ground_reference_point_ =
         res->cconv->convert_from_coordinate(*x, *y, *z);
+  }
   res->full_number_line_ = read_size<std::optional<int>>(in, 8, true);
   res->full_number_sample_ = read_size<std::optional<int>>(in, 8, true);
   res->min_line_ = read_size<int>(in, 8, true);

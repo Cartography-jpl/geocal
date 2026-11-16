@@ -1114,6 +1114,10 @@ AirMSPI tests in the MSPI-Shared build.
   that doesn't exist ("T25:61:61"), which is now an `Exception`.
 - The error for extra characters after a TRE shows only those
   characters. It could also show the rest of an uninitialized buffer.
+- Reading an RSMIDA TRE with some, but not all, of the four timing fields
+  (NRG, NCG, TRG, TCG) or of the three ground reference point fields
+  blank is an `Exception`. It used the blank fields' (missing) values,
+  which is undefined behavior.
 - `OgrWrapper` no longer deletes its coordinate transformations twice
   when one of them can't be created while an object is loaded from an
   archive.

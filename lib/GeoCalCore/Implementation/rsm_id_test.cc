@@ -88,8 +88,8 @@ BOOST_AUTO_TEST_CASE(tre_all_fields)
                                      rsm->rsm_base()->min_y() + 1e-3, 1000.0));
   boost::shared_ptr<RsmId> r2 = RsmId::read_tre_string(rid->tre_string());
   BOOST_REQUIRE(r2->full_number_line());
-  BOOST_CHECK_EQUAL(*r2->full_number_line(), 1234);
-  BOOST_CHECK_EQUAL(*r2->full_number_sample(), 5678);
+  BOOST_CHECK_EQUAL(r2->full_number_line().value_or(-1), 1234);
+  BOOST_CHECK_EQUAL(r2->full_number_sample().value_or(-1), 5678);
   BOOST_CHECK_EQUAL(r2->min_line(), rid->min_line());
   BOOST_CHECK_EQUAL(r2->max_line(), rid->max_line());
   BOOST_CHECK_EQUAL(r2->min_sample(), rid->min_sample());
@@ -174,6 +174,26 @@ BOOST_AUTO_TEST_CASE(failures)
   std::string bad = t;
   bad[pos] = 'Q';
   BOOST_CHECK_THROW(RsmId::read_tre_string(bad), Exception);
+  // The four timing fields (NRG, NCG 8 characters, TRG, TCG 21, just before
+  // the converter type) partly blank
+  std::size_t tpos = pos - (8 + 8 + 21 * 2);
+  std::string part = t;
+  if(part.substr(tpos, 8) == std::string(8, ' '))
+    part.replace(tpos, 8, "       5");
+  else
+    part.replace(pos - 21, 21, std::string(21, ' '));
+  BOOST_CHECK_THROW(RsmId::read_tre_string(part), Exception);
+  // The ground reference point (GRPX, GRPY, GRPZ, 21 characters each, after
+  // the 12 converter numbers and the 8 vertices) partly blank
+  boost::shared_ptr<RsmId> rid2 = rsm->rsm_id();
+  rid2->ground_reference_point(
+      cconv->convert_from_coordinate(rsm->rsm_base()->min_x() + 1e-3,
+                                     rsm->rsm_base()->min_y() + 1e-3, 1000.0));
+  std::string t2 = rid2->tre_string();
+  BOOST_CHECK_NO_THROW(RsmId::read_tre_string(t2));
+  std::size_t gpos = pos + 1 + 12UL * 21 + 8UL * 3 * 21;
+  t2.replace(gpos + 2UL * 21, 21, std::string(21, ' '));
+  BOOST_CHECK_THROW(RsmId::read_tre_string(t2), Exception);
   // Wrong number of vertices
   std::vector<boost::shared_ptr<GroundCoordinate>> v3(3);
   BOOST_CHECK_THROW(rid->ground_domain_vertex(v3), Exception);

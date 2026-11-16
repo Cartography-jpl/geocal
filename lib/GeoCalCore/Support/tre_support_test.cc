@@ -36,24 +36,24 @@ BOOST_AUTO_TEST_CASE(read_size_optional)
   std::istringstream is("1.5       12  ");
   std::optional<double> d = read_size<std::optional<double>>(is, 3);
   BOOST_REQUIRE(d);
-  BOOST_CHECK_CLOSE(*d, 1.5, 1e-10);
+  BOOST_CHECK_CLOSE(d.value_or(-1), 1.5, 1e-10);
   // All spaces is missing
   std::optional<double> d2 = read_size<std::optional<double>>(is, 7);
   BOOST_CHECK(!d2);
   std::optional<int> i = read_size<std::optional<int>>(is, 2);
   BOOST_REQUIRE(i);
-  BOOST_CHECK_EQUAL(*i, 12);
+  BOOST_CHECK_EQUAL(i.value_or(-1), 12);
   std::optional<int> i2 = read_size<std::optional<int>>(is, 2);
   BOOST_CHECK(!i2);
   // Trim version
   std::istringstream is2(" 3.5 ");
   std::optional<double> d3 = read_size<std::optional<double>>(is2, 5, true);
   BOOST_REQUIRE(d3);
-  BOOST_CHECK_CLOSE(*d3, 3.5, 1e-10);
+  BOOST_CHECK_CLOSE(d3.value_or(-1), 3.5, 1e-10);
   std::istringstream is3("  7  ");
   std::optional<int> i3 = read_size<std::optional<int>>(is3, 5, true);
   BOOST_REQUIRE(i3);
-  BOOST_CHECK_EQUAL(*i3, 7);
+  BOOST_CHECK_EQUAL(i3.value_or(-1), 7);
   std::istringstream is4(" 1");
   BOOST_CHECK_THROW(read_size<std::optional<int>>(is4, 5), Exception);
   BOOST_CHECK_THROW(read_size<std::optional<double>>(is4, 5), Exception);

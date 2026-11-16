@@ -15,7 +15,7 @@ public:
   //-----------------------------------------------------------------------
 
   GroundMspiOrbit(const Time& Start_time,
-                  boost::shared_ptr<GroundCoordinate>& Pos, double Azimuth,
+                  std::shared_ptr<GroundCoordinate>& Pos, double Azimuth,
                   double Start_elevation_angle, double Rotation_rate)
     : tstart(Start_time), pos(Pos), azimuth_(Azimuth),
       start_elevation_angle_(Start_elevation_angle),
@@ -33,7 +33,7 @@ public:
   /// Position
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<GroundCoordinate>& position() const { return pos; }
+  const std::shared_ptr<GroundCoordinate>& position() const { return pos; }
 
   //-----------------------------------------------------------------------
   /// Azimuth angle, in degrees
@@ -53,13 +53,13 @@ public:
 
   double rotation_rate() const { return rotation_rate_; }
 
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
   void print(std::ostream& Os) const override;
 private:
   Time tstart;
-  boost::shared_ptr<GroundCoordinate> pos;
+  std::shared_ptr<GroundCoordinate> pos;
   double azimuth_{}, start_elevation_angle_{}, rotation_rate_{};
   GroundMspiOrbit() = default;
   GEOCAL_SERIALIZABLE();

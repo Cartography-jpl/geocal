@@ -107,7 +107,7 @@ QuickBirdOrbit::QuickBirdOrbit(const std::string& Ephemeris_file,
 /// T < max_time().
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<OrbitData> QuickBirdOrbit::orbit_data(Time T) const
+std::shared_ptr<OrbitData> QuickBirdOrbit::orbit_data(Time T) const
 {
   range_check(T, min_time(), max_time());
 
@@ -157,11 +157,11 @@ boost::shared_ptr<OrbitData> QuickBirdOrbit::orbit_data(Time T) const
   boost::math::quaternion<double> q2(a2[3], a2[0], a2[1], a2[2]);
   boost::math::quaternion<double> sc_to_cf =
       interpolate(q1, q2, toffset, att->time_spacing());
-  return boost::shared_ptr<OrbitData>(
+  return std::shared_ptr<OrbitData>(
       new QuaternionOrbitData(T, e.convert_to_cf(), vel, sc_to_cf));
 }
 
-boost::shared_ptr<OrbitData>
+std::shared_ptr<OrbitData>
 QuickBirdOrbit::orbit_data(const TimeWithDerivative& T) const
 {
   range_check(T.value(), min_time(), max_time());
@@ -217,7 +217,7 @@ QuickBirdOrbit::orbit_data(const TimeWithDerivative& T) const
                                                      a2[2]);
   boost::math::quaternion<AutoDerivative<double>> sc_to_cf =
       interpolate(q1, q2, toffset, att->time_spacing());
-  return boost::shared_ptr<OrbitData>(
+  return std::shared_ptr<OrbitData>(
       new QuaternionOrbitData(T, e.convert_to_cf(), pres, vel, sc_to_cf));
 }
 

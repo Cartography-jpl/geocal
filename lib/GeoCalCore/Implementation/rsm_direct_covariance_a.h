@@ -1,7 +1,7 @@
 #pragma once
 #include "rsm_direct_covariance.h"
 #include "local_rectangular_coordinate.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 class RsmId; // Forward declaration.
@@ -36,11 +36,11 @@ public:
                        bool Activate_ground_rotation = false,
                        bool Activate_ground_correction = false);
 
-  const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
+  const std::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
     return cconv;
   }
-  void coordinate_converter(const boost::shared_ptr<LocalRcConverter>& V)
+  void coordinate_converter(const std::shared_ptr<LocalRcConverter>& V)
   {
     cconv = V;
   }
@@ -93,13 +93,13 @@ public:
   virtual std::vector<std::string> parameter_name() const;
 
   std::string tre_string() const;
-  static boost::shared_ptr<RsmDirectCovarianceA>
+  static std::shared_ptr<RsmDirectCovarianceA>
   read_tre_string(const std::string& Tre_in);
   void print(std::ostream& Os) const override;
   int naif_code() const override { return cconv->naif_code(); }
   void naif_code(int Naif_code) override;
 private:
-  boost::shared_ptr<LocalRcConverter> cconv;
+  std::shared_ptr<LocalRcConverter> cconv;
   // The TRE will in general reorder the parameters
   blitz::Array<int, 1> parm_index;
   std::vector<std::string> iidi;

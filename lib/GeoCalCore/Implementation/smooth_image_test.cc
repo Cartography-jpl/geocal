@@ -11,12 +11,12 @@ BOOST_FIXTURE_TEST_SUITE(smooth_image, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
       data->write(i, j, val);
-  boost::shared_ptr<RasterImage> ra(new SmoothImage(data));
+  std::shared_ptr<RasterImage> ra(new SmoothImage(data));
   BOOST_CHECK_EQUAL(ra->number_line(), 11 - 6);
   BOOST_CHECK_EQUAL(ra->number_sample(), 10 - 6);
   for(int i = 0; i < ra->number_line(); ++i)
@@ -55,12 +55,12 @@ BOOST_AUTO_TEST_CASE(no_smoothing)
 {
   // Number half size 0 is no smoothing. It used to fall through to the 3x3
   // smoothing.
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(5, 6));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(5, 6));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
       data->write(i, j, val * val);
-  boost::shared_ptr<RasterImage> ra(new SmoothImage(data, 0));
+  std::shared_ptr<RasterImage> ra(new SmoothImage(data, 0));
   BOOST_CHECK_EQUAL(ra->number_line(), 5);
   BOOST_CHECK_EQUAL(ra->number_sample(), 6);
   for(int i = 0; i < ra->number_line(); ++i)
@@ -70,7 +70,7 @@ BOOST_AUTO_TEST_CASE(no_smoothing)
 
 BOOST_AUTO_TEST_CASE(accessors_and_print)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(20, 21, 4));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(20, 21, 4));
   data->write(10, 10, 53);
   SmoothImage s(data, 2);
   BOOST_CHECK_EQUAL(s.number_half_size(), 2);

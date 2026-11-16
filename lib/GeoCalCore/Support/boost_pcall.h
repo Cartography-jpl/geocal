@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <boost/version.hpp>
 // Before 1.88, process v2 is header only, and by default uses
 // boost::filesystem, which needs the compiled boost_filesystem library.
@@ -182,8 +182,8 @@ inline void boost_pcall_run(const std::string& Command, const std::string* In,
 /// The Command can include arguments (e.g., boost_nitf_rsm to_nitf \<fname\>).
 //-----------------------------------------------------------------------
 template<class In, class Out>
-boost::shared_ptr<Out> boost_pcall(const std::vector<std::string>& Command,
-                                   const boost::shared_ptr<In>& Din)
+std::shared_ptr<Out> boost_pcall(const std::vector<std::string>& Command,
+                                 const std::shared_ptr<In>& Din)
 {
   std::string data = serialize_write_binary(Din);
   std::string res;
@@ -192,7 +192,7 @@ boost::shared_ptr<Out> boost_pcall(const std::vector<std::string>& Command,
 }
 
 template<class Out>
-boost::shared_ptr<Out> boost_pcall(const std::vector<std::string>& Command)
+std::shared_ptr<Out> boost_pcall(const std::vector<std::string>& Command)
 {
   std::string res;
   boost_pcall_run(Command, nullptr, &res);
@@ -201,7 +201,7 @@ boost::shared_ptr<Out> boost_pcall(const std::vector<std::string>& Command)
 
 template<class In>
 void boost_pcall_noret(const std::vector<std::string>& Command,
-                       const boost::shared_ptr<In>& Din)
+                       const std::shared_ptr<In>& Din)
 {
   std::string data = serialize_write_binary(Din);
   boost_pcall_run(Command, &data, nullptr);
@@ -210,21 +210,20 @@ void boost_pcall_noret(const std::vector<std::string>& Command,
 // The same, for a command we write ourselves, split at white space.
 
 template<class In, class Out>
-boost::shared_ptr<Out> boost_pcall(const std::string& Command,
-                                   const boost::shared_ptr<In>& Din)
+std::shared_ptr<Out> boost_pcall(const std::string& Command,
+                                 const std::shared_ptr<In>& Din)
 {
   return boost_pcall<In, Out>(boost_pcall_split(Command), Din);
 }
 
-template<class Out>
-boost::shared_ptr<Out> boost_pcall(const std::string& Command)
+template<class Out> std::shared_ptr<Out> boost_pcall(const std::string& Command)
 {
   return boost_pcall<Out>(boost_pcall_split(Command));
 }
 
 template<class In>
 void boost_pcall_noret(const std::string& Command,
-                       const boost::shared_ptr<In>& Din)
+                       const std::shared_ptr<In>& Din)
 {
   boost_pcall_noret(boost_pcall_split(Command), Din);
 }

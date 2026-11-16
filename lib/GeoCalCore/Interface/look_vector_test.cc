@@ -338,11 +338,11 @@ BOOST_AUTO_TEST_CASE(serialization_sclv)
     return;
 
   std::array<double, 3> dv = {{10.0, 0.0, 0.0}};
-  boost::shared_ptr<ScLookVector> lv(new ScLookVector(dv));
+  std::shared_ptr<ScLookVector> lv(new ScLookVector(dv));
   std::string d = serialize_write_string(lv);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<ScLookVector> lvr = serialize_read_string<ScLookVector>(d);
+  std::shared_ptr<ScLookVector> lvr = serialize_read_string<ScLookVector>(d);
   BOOST_CHECK_CLOSE(lvr->length(), 10.0, 1e-4);
   BOOST_CHECK_CLOSE(lvr->direction()[0], 1.0, 1e-4);
   BOOST_CHECK_CLOSE(lvr->direction()[1], 0.0, 1e-4);
@@ -355,12 +355,12 @@ BOOST_AUTO_TEST_CASE(serialization_cilv)
     return;
 
   std::array<double, 3> dv = {{10.0, 0.0, 0.0}};
-  boost::shared_ptr<CartesianInertialLookVector> lv(
+  std::shared_ptr<CartesianInertialLookVector> lv(
       new CartesianInertialLookVector(dv));
   std::string d = serialize_write_string(lv);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<CartesianInertialLookVector> lvr =
+  std::shared_ptr<CartesianInertialLookVector> lvr =
       serialize_read_string<CartesianInertialLookVector>(d);
   BOOST_CHECK_CLOSE(lvr->length(), 10.0, 1e-4);
   BOOST_CHECK_CLOSE(lvr->direction()[0], 1.0, 1e-4);
@@ -374,12 +374,12 @@ BOOST_AUTO_TEST_CASE(serialization_cflv)
     return;
 
   std::array<double, 3> dv = {{10.0, 0.0, 0.0}};
-  boost::shared_ptr<CartesianFixedLookVector> lv(
+  std::shared_ptr<CartesianFixedLookVector> lv(
       new CartesianFixedLookVector(dv));
   std::string d = serialize_write_string(lv);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<CartesianFixedLookVector> lvr =
+  std::shared_ptr<CartesianFixedLookVector> lvr =
       serialize_read_string<CartesianFixedLookVector>(d);
   BOOST_CHECK_CLOSE(lvr->length(), 10.0, 1e-4);
   BOOST_CHECK_CLOSE(lvr->direction()[0], 1.0, 1e-4);

@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_CASE(velocity_aberration_exact)
     std::cerr << "Initial distance: " << initial_distance << "\n";
   BOOST_CHECK(initial_distance > 0.43);
 
-  igc->velocity_aberration(boost::make_shared<VelocityAberrationExact>());
+  igc->velocity_aberration(std::make_shared<VelocityAberrationExact>());
   double corrected_distance = distance(*igc->ground_coordinate(ic), pt_msp);
   if(false)
     std::cerr << "corrected distance: " << corrected_distance << "\n";
@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(igc_round_trip)
     return;
   auto igc = serialize_read<OrbitDataImageGroundConnection>(
       test_data_dir() + "steep_igc_gfm.xml");
-  igc->velocity_aberration(boost::make_shared<VelocityAberrationExact>());
+  igc->velocity_aberration(std::make_shared<VelocityAberrationExact>());
   ImageCoordinate ic(100, 50);
   ImageCoordinate ic2 = igc->image_coordinate(*igc->ground_coordinate(ic));
   BOOST_CHECK_SMALL(ic2.line - ic.line, 1e-3);
@@ -92,12 +92,12 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<VelocityAberrationExact> a =
-      boost::make_shared<VelocityAberrationExact>();
+  std::shared_ptr<VelocityAberrationExact> a =
+      std::make_shared<VelocityAberrationExact>();
   std::string d = serialize_write_string(a);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<VelocityAberrationExact> ar =
+  std::shared_ptr<VelocityAberrationExact> ar =
       serialize_read_string<VelocityAberrationExact>(d);
 }
 

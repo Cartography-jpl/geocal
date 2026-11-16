@@ -63,7 +63,7 @@ Geodetic::Geodetic(const GroundCoordinate& Gc)
 /// Convert to CartesianFixed.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed> Geodetic::convert_to_cf() const
+std::shared_ptr<CartesianFixed> Geodetic::convert_to_cf() const
 {
   const double f = (Constant::wgs84_a - Constant::wgs84_b) / Constant::wgs84_a;
 
@@ -85,7 +85,7 @@ boost::shared_ptr<CartesianFixed> Geodetic::convert_to_cf() const
   pos[2] = (Constant::wgs84_a * (1 - f) * (1 - f) * r1 +
             height_reference_surface()) *
            slat;
-  return boost::shared_ptr<CartesianFixed>(new Ecr(pos));
+  return std::shared_ptr<CartesianFixed>(new Ecr(pos));
 }
 
 //-----------------------------------------------------------------------
@@ -121,7 +121,7 @@ Geodetic360::Geodetic360(const GroundCoordinate& Gc)
 /// Convert to CartesianFixed.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed> Geodetic360::convert_to_cf() const
+std::shared_ptr<CartesianFixed> Geodetic360::convert_to_cf() const
 {
   const double f = (Constant::wgs84_a - Constant::wgs84_b) / Constant::wgs84_a;
 
@@ -143,7 +143,7 @@ boost::shared_ptr<CartesianFixed> Geodetic360::convert_to_cf() const
   pos[2] = (Constant::wgs84_a * (1 - f) * (1 - f) * r1 +
             height_reference_surface()) *
            slat;
-  return boost::shared_ptr<CartesianFixed>(new Ecr(pos));
+  return std::shared_ptr<CartesianFixed>(new Ecr(pos));
 }
 
 //-----------------------------------------------------------------------
@@ -198,12 +198,12 @@ Geocentric::earth_radius(double Latitude // Geocentric latitude, in degrees.
 /// Convert to CartesianFixed.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed> Geocentric::convert_to_cf() const
+std::shared_ptr<CartesianFixed> Geocentric::convert_to_cf() const
 {
   double r = earth_radius(lat_) + height_ellipsoid_;
   double lat = lat_ * Constant::deg_to_rad;
   double lon = lon_ * Constant::deg_to_rad;
-  return boost::shared_ptr<CartesianFixed>(
+  return std::shared_ptr<CartesianFixed>(
       new Ecr(r * cos(lat) * cos(lon), r * cos(lat) * sin(lon), r * sin(lat)));
 }
 

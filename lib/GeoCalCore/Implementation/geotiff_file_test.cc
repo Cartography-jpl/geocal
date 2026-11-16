@@ -2,7 +2,7 @@
 #include "geotiff_file.h"
 #include "gdal_raster_image.h"
 #include <iostream>
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 
@@ -24,13 +24,12 @@ BOOST_AUTO_TEST_CASE(basic)
 BOOST_AUTO_TEST_CASE(write_file)
 {
   std::string fname = "test_out/geotiff_write_file_test.tif";
-  boost::shared_ptr<GeotiffFile> f =
-      boost::make_shared<GeotiffFile>(fname, "w");
+  std::shared_ptr<GeotiffFile> f = std::make_shared<GeotiffFile>(fname, "w");
   BOOST_CHECK_EQUAL(f->file_name(), fname);
   BOOST_CHECK_EQUAL(f->mode(), "w");
   f->write_1x1_file();
   f.reset();
-  f = boost::make_shared<GeotiffFile>(fname, "r");
+  f = std::make_shared<GeotiffFile>(fname, "r");
   BOOST_CHECK_EQUAL(f->file_name(), fname);
   BOOST_CHECK_EQUAL(f->mode(), "r");
   BOOST_CHECK(f->has_tiftag(GeotiffFile::TIFFTAG_IMAGEWIDTH));
@@ -135,12 +134,12 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   const std::string fname = test_data_dir() + "usgs_dem/n44w069_10m.tif";
-  boost::shared_ptr<GeotiffFile> f(new GeotiffFile(fname, "r"));
+  std::shared_ptr<GeotiffFile> f(new GeotiffFile(fname, "r"));
   std::string d = serialize_write_string(f);
   if(false)
     // Can dump to screen, if we want to see the text
     std::cerr << d;
-  boost::shared_ptr<GeotiffFile> fr = serialize_read_string<GeotiffFile>(d);
+  std::shared_ptr<GeotiffFile> fr = serialize_read_string<GeotiffFile>(d);
   BOOST_CHECK_EQUAL(fr->file_name(), fname);
   BOOST_CHECK_EQUAL(fr->mode(), "r");
 }

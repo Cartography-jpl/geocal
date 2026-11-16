@@ -10,7 +10,7 @@
 #include "ogr_coordinate.h"
 #endif
 #include <algorithm>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -161,8 +161,8 @@ private:
 /// See resample_field for a description of Number_task.
 //-------------------------------------------------------------------------
 
-Resampler::Resampler(const boost::shared_ptr<RasterImage>& X_coor,
-                     const boost::shared_ptr<RasterImage>& Y_coor,
+Resampler::Resampler(const std::shared_ptr<RasterImage>& X_coor,
+                     const std::shared_ptr<RasterImage>& Y_coor,
                      const MapInfo& Mi, int Num_sub_pixel,
                      bool Exactly_match_mi, double Fill_value_threshold,
                      int Number_task)
@@ -282,7 +282,7 @@ Resampler::Resampler(const blitz::Array<double, 2>& X_coor_interpolated,
 /// See resample_field for a description of Number_task.
 //-------------------------------------------------------------------------
 
-boost::shared_ptr<Resampler>
+std::shared_ptr<Resampler>
 Resampler::create_from_lat_lon(const blitz::Array<double, 2>& Latitude,
                                const blitz::Array<double, 2>& Longitude,
                                const MapInfo& Mi, int Num_sub_pixel,
@@ -428,7 +428,7 @@ Resampler::create_from_lat_lon(const blitz::Array<double, 2>& Latitude,
   int c0 = rt.sstart / nsub, c1 = rt.send / nsub;
   ioff = r0 * nsub;
   joff = c0 * nsub;
-  boost::shared_ptr<Resampler> res(new Resampler());
+  std::shared_ptr<Resampler> res(new Resampler());
   res->nsub = nsub;
   res->init((r1 - r0 + 1) * nsub, (c1 - c0 + 1) * nsub, coor, Mi, true,
             std::numeric_limits<double>::lowest(), Number_task);
@@ -1041,7 +1041,7 @@ bool Resampler::empty_resample() const
 /// no fill data.
 //-------------------------------------------------------------------------
 
-bool Resampler::empty_resample(const boost::shared_ptr<RasterImage>& Data,
+bool Resampler::empty_resample(const std::shared_ptr<RasterImage>& Data,
                                double Fill_value_threshold) const
 {
   return empty_resample(
@@ -1134,7 +1134,7 @@ void Resampler::check_data_size(int Number_line, int Number_sample) const
 //-------------------------------------------------------------------------
 
 blitz::Array<double, 2>
-Resampler::resample_field(const boost::shared_ptr<RasterImage>& Data,
+Resampler::resample_field(const std::shared_ptr<RasterImage>& Data,
                           double Scale_data, bool Negative_to_zero,
                           double Fill_value, bool Use_smallest_ic,
                           double Fill_value_threshold, int Number_task) const
@@ -1369,7 +1369,7 @@ Resampler::resample_field(const blitz::Array<double, 2>& Data,
 //-------------------------------------------------------------------------
 
 void Resampler::resample_field(const std::string& Fname,
-                               const boost::shared_ptr<RasterImage>& Data,
+                               const std::shared_ptr<RasterImage>& Data,
                                double Scale_data, const std::string& File_type,
                                bool Negative_to_zero, double Fill_value,
                                double Fill_value_threshold) const
@@ -1395,7 +1395,7 @@ void Resampler::map_values(const Dem& d, blitz::Array<double, 2>& Lat,
   Height.resize(Lat.shape());
   for(int i = 0; i < Lat.rows(); ++i)
     for(int j = 0; j < Lat.cols(); ++j) {
-      boost::shared_ptr<GroundCoordinate> gp = mi.ground_coordinate(j, i, d);
+      std::shared_ptr<GroundCoordinate> gp = mi.ground_coordinate(j, i, d);
       gp->lat_lon_height(Lat(i, j), Lon(i, j), Height(i, j));
     }
 }

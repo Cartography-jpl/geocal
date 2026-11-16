@@ -10,7 +10,7 @@ BOOST_FIXTURE_TEST_SUITE(ground_mspi_orbit, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   Time t = Time::parse_time("1996-07-03T04:13:57.987654Z") + 10;
-  boost::shared_ptr<GroundCoordinate> p(new Geodetic(10, 20, 30));
+  std::shared_ptr<GroundCoordinate> p(new Geodetic(10, 20, 30));
   GroundMspiOrbit orb(t, p, 40, 50, 1.7);
   CartesianInertialLookVector lv =
       orb.ci_look_vector(t, ScLookVector(0.1, 0.2, 0.3));
@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE(geometry)
   // the implementation.
   Time t = Time::parse_time("1996-07-03T04:13:57.987654Z");
   double lat = 10, lon = 20, az = 40, elev0 = 50, rate = 1.7;
-  boost::shared_ptr<GroundCoordinate> p(new Geodetic(lat, lon, 30));
+  std::shared_ptr<GroundCoordinate> p(new Geodetic(lat, lon, 30));
   GroundMspiOrbit orb(t, p, az, elev0, rate);
   double dr = Constant::deg_to_rad;
   double up[3] = {cos(lat * dr) * cos(lon * dr), cos(lat * dr) * sin(lon * dr),
@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_CASE(geometry)
   double north[3] = {-sin(lat * dr) * cos(lon * dr),
                      -sin(lat * dr) * sin(lon * dr), cos(lat * dr)};
   for(double dt : {0.0, 10.0, 25.0}) {
-    boost::shared_ptr<OrbitData> od = orb.orbit_data(t + dt);
+    std::shared_ptr<OrbitData> od = orb.orbit_data(t + dt);
     // Position is the ground location, velocity zero
     BOOST_CHECK(distance(*od->position_cf(), *p) < 1e-6);
     std::array<double, 3> vel = od->velocity_cf();
@@ -70,11 +70,11 @@ BOOST_AUTO_TEST_CASE(derivative_version)
   // The version with derivatives has the same value, and a derivative
   // with respect to time of the rotation.
   Time t = Time::parse_time("1996-07-03T04:13:57.987654Z");
-  boost::shared_ptr<GroundCoordinate> p(new Geodetic(10, 20, 30));
+  std::shared_ptr<GroundCoordinate> p(new Geodetic(10, 20, 30));
   GroundMspiOrbit orb(t, p, 40, 50, 1.7);
   TimeWithDerivative tad(t + 12);
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tad);
-  boost::shared_ptr<OrbitData> od2 = orb.orbit_data(t + 12);
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tad);
+  std::shared_ptr<OrbitData> od2 = orb.orbit_data(t + 12);
   CartesianFixedLookVector lv1 =
       od->cf_look_vector(ScLookVector(0.1, 0.2, 0.3));
   CartesianFixedLookVector lv2 =
@@ -83,7 +83,7 @@ BOOST_AUTO_TEST_CASE(derivative_version)
     BOOST_CHECK_CLOSE(lv1.look_vector[i], lv2.look_vector[i], 1e-8);
   BOOST_CHECK(distance(*od->position_cf(), *od2->position_cf()) < 1e-6);
   // Orbit lookups work through the Orbit interface too
-  boost::shared_ptr<CartesianFixed> pos = orb.position_cf(t + 5);
+  std::shared_ptr<CartesianFixed> pos = orb.position_cf(t + 5);
   BOOST_CHECK(distance(*pos, *p) < 1e-6);
   std::ostringstream os;
   os << orb;
@@ -97,14 +97,14 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   Time t = Time::parse_time("1996-07-03T04:13:57.987654Z") + 10;
-  boost::shared_ptr<GroundCoordinate> p(new Geodetic(10, 20, 30));
-  boost::shared_ptr<Orbit> orb(new GroundMspiOrbit(t, p, 40, 50, 1.7));
+  std::shared_ptr<GroundCoordinate> p(new Geodetic(10, 20, 30));
+  std::shared_ptr<Orbit> orb(new GroundMspiOrbit(t, p, 40, 50, 1.7));
   CartesianInertialLookVector lv =
       orb->ci_look_vector(t, ScLookVector(0.1, 0.2, 0.3));
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<GroundMspiOrbit> orbr =
+  std::shared_ptr<GroundMspiOrbit> orbr =
       serialize_read_string<GroundMspiOrbit>(d);
   CartesianInertialLookVector lv2 =
       orb->ci_look_vector(t, ScLookVector(0.1, 0.2, 0.3));

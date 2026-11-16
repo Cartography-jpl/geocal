@@ -18,9 +18,9 @@ BOOST_AUTO_TEST_CASE(picmtch4_test)
 #endif
   // This test matches the picmtch4 tests. The data used here was
   // extracted for that test.
-  boost::shared_ptr<RasterImage> img1(
+  std::shared_ptr<RasterImage> img1(
       new VicarLiteRasterImage(test_data_dir() + "phase_correlation/xxim1"));
-  boost::shared_ptr<RasterImage> img2(
+  std::shared_ptr<RasterImage> img2(
       new VicarLiteRasterImage(test_data_dir() + "phase_correlation/xxim2"));
   ImageCoordinate ref_ic(150.0, 150.0);
   PhaseCorrelationMatcher m(32, 32);
@@ -54,7 +54,7 @@ BOOST_AUTO_TEST_CASE(picmtch4_test)
 
   // Now, start doing geometric resampling of the second image to
   // match what picmtch4 is doing.
-  boost::shared_ptr<QuadraticGeometricModel> geom_model(
+  std::shared_ptr<QuadraticGeometricModel> geom_model(
       new QuadraticGeometricModel());
   GeometricModelImage gimg2(img2, geom_model, img1->number_line(),
                             img1->number_sample());
@@ -74,18 +74,18 @@ BOOST_AUTO_TEST_CASE(picmtch4_test)
 // phase correlation), so use the real image from the picmtch4 test and
 // make a copy shifted by a known amount with bilinear interpolation.
 namespace {
-boost::shared_ptr<MemoryRasterImage> shifted_image(const std::string& dir,
-                                                   double dl, double ds)
+std::shared_ptr<MemoryRasterImage> shifted_image(const std::string& dir,
+                                                 double dl, double ds)
 {
   // Feature at (l, s) in the reference is at (l + dl, s + ds) in the new image.
-  static boost::shared_ptr<RasterImage> src;
+  static std::shared_ptr<RasterImage> src;
   if(!src)
     src.reset(new VicarLiteRasterImage(dir + "phase_correlation/xxim1"));
   // The border has to be wider than the largest shift (plus one for the
   // interpolation); the tests shift by up to 6 pixels.
   const int n = 100, l0 = 100, s0 = 100, pad = 8;
   BOOST_REQUIRE(std::abs(dl) + 1 < pad && std::abs(ds) + 1 < pad);
-  boost::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(n, n));
+  std::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(n, n));
   blitz::Array<double, 2> d =
       src->read_double(l0 - pad, s0 - pad, n + 2 * pad, n + 2 * pad);
   for(int i = 0; i < n; i++)
@@ -106,15 +106,14 @@ BOOST_AUTO_TEST_CASE(known_shift)
 #ifndef HAVE_FFTW
   return;
 #endif
-  boost::shared_ptr<MemoryRasterImage> ref =
-      shifted_image(test_data_dir(), 0, 0);
+  std::shared_ptr<MemoryRasterImage> ref = shifted_image(test_data_dir(), 0, 0);
   PhaseCorrelationMatcher m(32, 48);
   ImageCoordinate ref_loc(50, 50);
   // Integer shifts are recovered to a small fraction of a pixel, even
   // when our initial guess is wrong
   double shifts[][2] = {{0, 0}, {3, -2}, {-4, 5}, {6, 6}};
   for(auto& sh : shifts) {
-    boost::shared_ptr<MemoryRasterImage> nimg =
+    std::shared_ptr<MemoryRasterImage> nimg =
         shifted_image(test_data_dir(), sh[0], sh[1]);
     ImageCoordinate res;
     double ls, ss;
@@ -132,7 +131,7 @@ BOOST_AUTO_TEST_CASE(known_shift)
   // Sub pixel shifts
   double sub[][2] = {{0.5, 0.0}, {-1.3, 2.7}, {2.25, -0.75}};
   for(auto& sh : sub) {
-    boost::shared_ptr<MemoryRasterImage> nimg =
+    std::shared_ptr<MemoryRasterImage> nimg =
         shifted_image(test_data_dir(), sh[0], sh[1]);
     ImageCoordinate res;
     double ls, ss;
@@ -158,9 +157,8 @@ BOOST_AUTO_TEST_CASE(parameters)
   BOOST_CHECK(os.str().contains("Template size: 16"));
   BOOST_CHECK(os.str().contains("Search size:   32"));
   // Without subpixel refinement we get whole pixels and a bigger sigma.
-  boost::shared_ptr<MemoryRasterImage> ref =
-      shifted_image(test_data_dir(), 0, 0);
-  boost::shared_ptr<MemoryRasterImage> nimg =
+  std::shared_ptr<MemoryRasterImage> ref = shifted_image(test_data_dir(), 0, 0);
+  std::shared_ptr<MemoryRasterImage> nimg =
       shifted_image(test_data_dir(), 2, -3);
   ImageCoordinate res;
   double ls, ss;
@@ -194,8 +192,7 @@ BOOST_AUTO_TEST_CASE(failure_cases)
   return;
 #endif
   PhaseCorrelationMatcher m(32, 32);
-  boost::shared_ptr<MemoryRasterImage> ref =
-      shifted_image(test_data_dir(), 0, 0);
+  std::shared_ptr<MemoryRasterImage> ref = shifted_image(test_data_dir(), 0, 0);
   ImageCoordinate res;
   double ls, ss;
   bool success = true;
@@ -214,7 +211,7 @@ BOOST_AUTO_TEST_CASE(failure_cases)
       diag, static_cast<int>(PhaseCorrelationMatcher::TOO_CLOSE_TO_IMAGE_EDGE));
   // Masked data. Mask value 0 is masked, so zero one pixel in the
   // template area.
-  boost::shared_ptr<MemoryRasterImage> mimg(new MemoryRasterImage(100, 100, 1));
+  std::shared_ptr<MemoryRasterImage> mimg(new MemoryRasterImage(100, 100, 1));
   ImageMaskImage mask(mimg);
   m.match_mask(*ref, mask, *ref, mask, ImageCoordinate(50, 50),
                ImageCoordinate(50, 50), res, ls, ss, success, &diag);
@@ -320,16 +317,16 @@ BOOST_AUTO_TEST_CASE(serialization)
 #endif
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<ImageMatcher> m(new PhaseCorrelationMatcher(32, 96));
+  std::shared_ptr<ImageMatcher> m(new PhaseCorrelationMatcher(32, 96));
   std::string d = serialize_write_string(m);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<PhaseCorrelationMatcher> mr =
+  std::shared_ptr<PhaseCorrelationMatcher> mr =
       serialize_read_string<PhaseCorrelationMatcher>(d);
 
-  boost::shared_ptr<RasterImage> img1(
+  std::shared_ptr<RasterImage> img1(
       new VicarLiteRasterImage(test_data_dir() + "phase_correlation/xxim1"));
-  boost::shared_ptr<RasterImage> img2(
+  std::shared_ptr<RasterImage> img2(
       new VicarLiteRasterImage(test_data_dir() + "phase_correlation/xxim2"));
   ImageCoordinate ref_ic(150.0, 150.0);
   ImageCoordinate new_ic;

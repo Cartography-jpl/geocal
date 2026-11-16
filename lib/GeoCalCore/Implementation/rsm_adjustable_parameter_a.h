@@ -1,7 +1,7 @@
 #pragma once
 #include "rsm_adjustable_parameter.h"
 #include "local_rectangular_coordinate.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 class RsmId; // Forward declaration.
@@ -37,17 +37,17 @@ public:
                           bool Activate_ground_rotation = false,
                           bool Activate_ground_correction = false);
 
-  const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
+  const std::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
     return cconv;
   }
-  void coordinate_converter(const boost::shared_ptr<LocalRcConverter>& V)
+  void coordinate_converter(const std::shared_ptr<LocalRcConverter>& V)
   {
     cconv = V;
   }
 
   void adjustment(const GroundCoordinate& Gc,
-                  boost::shared_ptr<GroundCoordinate>& Gc_adjusted,
+                  std::shared_ptr<GroundCoordinate>& Gc_adjusted,
                   double& Lndelta, double& Smpdelta) const override;
   void
   adjustment_with_derivative(const GroundCoordinate& Gc,
@@ -63,13 +63,13 @@ public:
 
   bool has_ground_coordinate_parameter() const override;
   std::string tre_string() const;
-  static boost::shared_ptr<RsmAdjustableParameterA>
+  static std::shared_ptr<RsmAdjustableParameterA>
   read_tre_string(const std::string& Tre_in);
   void print(std::ostream& Os) const override;
   int naif_code() const override { return cconv->naif_code(); }
   void naif_code(int Naif_code) override;
 private:
-  boost::shared_ptr<LocalRcConverter> cconv;
+  std::shared_ptr<LocalRcConverter> cconv;
   // The TRE will in general reorder the parameters
   blitz::Array<int, 1> parm_index;
   int num_parameter() const;

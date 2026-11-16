@@ -35,7 +35,7 @@ Landsat7Panchromatic::Landsat7Panchromatic(const std::string& Dir)
   int size_tile_deg = 5;
   int num_pix = 37900;
   mi_ref =
-      MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter()),
+      MapInfo(std::shared_ptr<CoordinateConverter>(new GeodeticConverter()),
               lon_ref, lat_ref + size_tile_deg, lon_ref + size_tile_deg,
               lat_ref, num_pix, num_pix);
   mi_ref = mi_ref.subset(0.5, 0.5, num_pix + 1, num_pix + 1);

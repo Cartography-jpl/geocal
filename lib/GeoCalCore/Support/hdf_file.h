@@ -1,7 +1,7 @@
 #pragma once
 #include "printable.h"
 #include "geocal_exception.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <blitz/array.h>
 #include <H5Cpp.h>
 #include <vector>
@@ -81,9 +81,9 @@ public:
   template<class T> H5::PredType pred_data() const;
   void print(std::ostream& Os) const;
 
-  const boost::shared_ptr<H5::H5File>& h5_handle() const { return h; }
+  const std::shared_ptr<H5::H5File>& h5_handle() const { return h; }
 private:
-  boost::shared_ptr<H5::H5File> h;
+  std::shared_ptr<H5::H5File> h;
   unsigned int flag{};
   std::string fname;
   H5::Attribute open_attribute(const std::string& Aname) const;

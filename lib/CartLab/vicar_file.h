@@ -280,11 +280,11 @@ public:
   void map_info(const MapInfo& M);
   Rpc rpc() const;
   void rpc(const Rpc& V);
-  boost::shared_ptr<Rsm> rsm() const;
-  void rsm(const boost::shared_ptr<Rsm>& V,
+  std::shared_ptr<Rsm> rsm() const;
+  void rsm(const std::shared_ptr<Rsm>& V,
            rsm_file_type File_type = RSM_NITF_FILE);
-  boost::shared_ptr<ImageGroundConnection> igc_glas_gfm() const;
-  void igc_glas_gfm(const boost::shared_ptr<ImageGroundConnection>& Igc,
+  std::shared_ptr<ImageGroundConnection> igc_glas_gfm() const;
+  void igc_glas_gfm(const std::shared_ptr<ImageGroundConnection>& Igc,
                     glas_gfm_file_type File_type = GLAS_GFM_NITF_FILE);
 
   static int file_name_to_unit(const std::string& Fname);
@@ -322,7 +322,7 @@ public:
 protected:
   VicarFile() = default;
 private:
-  mutable boost::shared_ptr<MapInfo> map_info_;
+  mutable std::shared_ptr<MapInfo> map_info_;
   ///< Cache of MapInfo information.
   std::set<std::string> prop_set_; ///<List of properties.
   std::string fname_;

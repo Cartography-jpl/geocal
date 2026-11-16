@@ -39,8 +39,8 @@ public:
 
 BOOST_AUTO_TEST_CASE(combine_ground_mask)
 {
-  boost::shared_ptr<GroundMask> empty(new EmptyMask);
-  boost::shared_ptr<GroundMask> always(new AlwaysMask);
+  std::shared_ptr<GroundMask> empty(new EmptyMask);
+  std::shared_ptr<GroundMask> always(new AlwaysMask);
   Geodetic g1(10, 20);
   Geodetic g2(11, 21);
   CombinedGroundMask cmask;

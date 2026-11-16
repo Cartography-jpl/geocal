@@ -12,9 +12,9 @@ namespace GeoCal {
 
 class IgcImageToImageMatch : public ImageToImageMatch {
 public:
-  IgcImageToImageMatch(const boost::shared_ptr<ImageGroundConnection>& Igc1,
-                       const boost::shared_ptr<ImageGroundConnection>& Igc2,
-                       const boost::shared_ptr<ImageMatcher>& Matcher)
+  IgcImageToImageMatch(const std::shared_ptr<ImageGroundConnection>& Igc1,
+                       const std::shared_ptr<ImageGroundConnection>& Igc2,
+                       const std::shared_ptr<ImageMatcher>& Matcher)
     : igc1(Igc1), igc2(Igc2), matcher_(Matcher)
   {
   }
@@ -31,8 +31,7 @@ public:
   /// ImageGroundConnection for image 1.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<ImageGroundConnection>&
-  image_ground_connection1() const
+  const std::shared_ptr<ImageGroundConnection>& image_ground_connection1() const
   {
     return igc1;
   }
@@ -41,8 +40,7 @@ public:
   /// ImageGroundConnection for image 2.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<ImageGroundConnection>&
-  image_ground_connection2() const
+  const std::shared_ptr<ImageGroundConnection>& image_ground_connection2() const
   {
     return igc2;
   }
@@ -51,9 +49,9 @@ public:
   /// Matcher we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<ImageMatcher>& matcher() const { return matcher_; }
+  const std::shared_ptr<ImageMatcher>& matcher() const { return matcher_; }
 private:
-  boost::shared_ptr<ImageGroundConnection> igc1, igc2;
-  boost::shared_ptr<ImageMatcher> matcher_;
+  std::shared_ptr<ImageGroundConnection> igc1, igc2;
+  std::shared_ptr<ImageMatcher> matcher_;
 };
 }

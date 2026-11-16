@@ -13,33 +13,33 @@
 #include "image_mask_image.h"
 #include "planet_coordinate.h"
 #include "geodetic.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(rpc, RpcFixture)
 BOOST_AUTO_TEST_CASE(generate_rpc_test)
 {
-  boost::shared_ptr<Camera> c(new ArgusCamera(0, 10, 0));
+  std::shared_ptr<Camera> c(new ArgusCamera(0, 10, 0));
   Time t = Time::time_pgs(100);
   // We directly set up the OrbitData. This allows us to run this test
   // on systems without SPICE or the SDP toolkit, since orb.orbit_data
   // requires conversion from ECI to ECR. This just comes from the
   // commands:
   //   KeplerOrbit orb(t, t + 100.0);
-  //   boost::shared_ptr<OrbitData> od = orb.orbit_data(t + 50.0);
-  const boost::shared_ptr<CartesianFixed> pos(
+  //   std::shared_ptr<OrbitData> od = orb.orbit_data(t + 50.0);
+  const std::shared_ptr<CartesianFixed> pos(
       new Ecr(6340038.96377099, -3153209.32145001, -371293.463374568));
   std::array<double, 3> vel = {{-7414.2, 1101.67, -7485.97}};
   boost::math::quaternion<double> qt(0.167454, 0.528917, -0.440527, -0.705791);
-  boost::shared_ptr<OrbitData> od(
+  std::shared_ptr<OrbitData> od(
       new QuaternionOrbitData(t + 50.0, pos, vel, qt));
-  boost::shared_ptr<CartesianFixed> t1 =
+  std::shared_ptr<CartesianFixed> t1 =
       od->reference_surface_intersect_approximate(*c, FrameCoordinate(0, 0));
-  boost::shared_ptr<CartesianFixed> t2 =
+  std::shared_ptr<CartesianFixed> t2 =
       od->reference_surface_intersect_approximate(
           *c, FrameCoordinate(c->number_line(0), c->number_sample(0)));
-  boost::shared_ptr<Dem> d(new SimpleDem());
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<Dem> d(new SimpleDem());
+  std::shared_ptr<RasterImage> img(
       new MemoryRasterImage(c->number_line(0), c->number_sample(0)));
   OrbitDataImageGroundConnection igc(od, c, d, img);
   Rpc local_rpc = Rpc::generate_rpc(igc, -100, 100);
@@ -98,11 +98,11 @@ BOOST_AUTO_TEST_CASE(basic_test)
   blitz::Array<double, 2> r = rpc.image_coordinate(lat, lon, height);
   BOOST_CHECK_CLOSE(r(0, 0), ic_expect.line, 1e-4);
   BOOST_CHECK_CLOSE(r(1, 0), ic_expect.sample, 2e-3);
-  boost::shared_ptr<GroundCoordinate> gcalc =
+  std::shared_ptr<GroundCoordinate> gcalc =
       rpc.ground_coordinate(ic_expect, 1017);
   BOOST_CHECK(distance(*gcalc, gp) < 0.1);
   SimpleDem dem(1017);
-  boost::shared_ptr<GroundCoordinate> gcalc2 =
+  std::shared_ptr<GroundCoordinate> gcalc2 =
       rpc.ground_coordinate(ic_expect, dem);
   BOOST_CHECK(distance(*gcalc2, gp) < 0.1);
 
@@ -110,7 +110,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // Test fit function.
   //-----------------------------------------------------------------------
 
-  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<std::shared_ptr<GroundCoordinate>> gc;
   std::vector<ImageCoordinate> ic;
   std::vector<double> line_sigma;
   std::vector<double> sample_sigma;
@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
       double lat_f = 35.8399968 + i * (35.8819 - 35.8399968) / 20;
       double lon_f = 44.8264539 + j * (45.0770183 - 44.8264539) / 20;
       double height_f = 1017 + (lon_f - 45.0770183) * 1000;
-      gc.push_back(boost::shared_ptr<GroundCoordinate>(
+      gc.push_back(std::shared_ptr<GroundCoordinate>(
           new Geodetic(lat_f, lon_f, height_f)));
       ic.push_back(rpc.image_coordinate(*gc.back()));
       line_sigma.push_back(0.1);
@@ -286,9 +286,8 @@ BOOST_AUTO_TEST_CASE(inverse_fails)
   SrtmDem dem;
   SimpleDem dem2;
   ImageCoordinate ic(12300.07480763955, 11274.740393180751);
-  boost::shared_ptr<GroundCoordinate> g2 =
-      local_rpc.ground_coordinate(ic, dem2);
-  boost::shared_ptr<GroundCoordinate> g = local_rpc.ground_coordinate(ic, dem);
+  std::shared_ptr<GroundCoordinate> g2 = local_rpc.ground_coordinate(ic, dem2);
+  std::shared_ptr<GroundCoordinate> g = local_rpc.ground_coordinate(ic, dem);
 }
 
 BOOST_AUTO_TEST_CASE(inverse_fails2)
@@ -303,11 +302,11 @@ BOOST_AUTO_TEST_CASE(inverse_fails2)
 
   VicarLiteRasterImage f("/home/smyth/Local/ShivaEndToEnd/syria1/pre_pan.img");
   Rpc local_rpc = f.rpc();
-  boost::shared_ptr<DemMapInfo> dem1(
+  std::shared_ptr<DemMapInfo> dem1(
       new VicarLiteDem("/raid10/sba_gold/syria1/syria1_dem.hlf"));
   DemMapInfoOffset dem(dem1, 20.5801);
   ImageCoordinate ic(8862, 14383);
-  boost::shared_ptr<GroundCoordinate> g = local_rpc.ground_coordinate(ic, dem);
+  std::shared_ptr<GroundCoordinate> g = local_rpc.ground_coordinate(ic, dem);
   ImageCoordinate ic2 = local_rpc.image_coordinate(*g);
   BOOST_CHECK_CLOSE(ic.line, ic2.line, 1e-4);
   BOOST_CHECK_CLOSE(ic.sample, ic2.sample, 1e-4);
@@ -317,7 +316,7 @@ BOOST_AUTO_TEST_CASE(inverse_fails2)
 // height that varies with position.
 namespace {
 void rpc_test_points(const Rpc& R,
-                     std::vector<boost::shared_ptr<GroundCoordinate>>& gc,
+                     std::vector<std::shared_ptr<GroundCoordinate>>& gc,
                      std::vector<ImageCoordinate>& ic, int n = 7)
 {
   for(int i = 0; i < n; ++i)
@@ -326,7 +325,7 @@ void rpc_test_points(const Rpc& R,
         double lat = 35.8399968 + (35.8819 - 35.8399968) * i / (n - 1);
         double lon = 44.8264539 + (45.0770183 - 44.8264539) * j / (n - 1);
         double height = 1017 + 300 * (k - 2);
-        gc.emplace_back(boost::make_shared<Geodetic>(lat, lon, height));
+        gc.emplace_back(std::make_shared<Geodetic>(lat, lon, height));
         ic.push_back(R.image_coordinate(*gc.back()));
       }
 }
@@ -334,7 +333,7 @@ void rpc_test_points(const Rpc& R,
 
 BOOST_AUTO_TEST_CASE(fit_recovers_known_rpc)
 {
-  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<std::shared_ptr<GroundCoordinate>> gc;
   std::vector<ImageCoordinate> ic;
   rpc_test_points(rpc, gc, ic);
   std::vector<double> sig(gc.size(), 0.1);
@@ -397,7 +396,7 @@ BOOST_AUTO_TEST_CASE(fit_recovers_known_rpc)
 
 BOOST_AUTO_TEST_CASE(fit_blunder_detection)
 {
-  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<std::shared_ptr<GroundCoordinate>> gc;
   std::vector<ImageCoordinate> ic;
   rpc_test_points(rpc, gc, ic);
   std::vector<double> sig(gc.size(), 0.1);
@@ -455,7 +454,7 @@ BOOST_AUTO_TEST_CASE(fit_blunder_detection)
 
 BOOST_AUTO_TEST_CASE(fit_failures)
 {
-  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<std::shared_ptr<GroundCoordinate>> gc;
   std::vector<ImageCoordinate> ic;
   rpc_test_points(rpc, gc, ic, 2);
   std::vector<double> sig(gc.size(), 0.1);
@@ -486,7 +485,7 @@ BOOST_AUTO_TEST_CASE(fit_failures)
 
 BOOST_AUTO_TEST_CASE(fit_coarse_test)
 {
-  std::vector<boost::shared_ptr<GroundCoordinate>> gc;
+  std::vector<std::shared_ptr<GroundCoordinate>> gc;
   std::vector<ImageCoordinate> ic;
   rpc_test_points(rpc, gc, ic, 3);
   Rpc r2(rpc);
@@ -587,7 +586,7 @@ BOOST_AUTO_TEST_CASE(type_a_b_equivalence)
         BOOST_CHECK_SMALL(i1.sample - i2.sample, 1e-8);
       }
   // Type A ground_coordinate round trip
-  boost::shared_ptr<GroundCoordinate> g =
+  std::shared_ptr<GroundCoordinate> g =
       ra.ground_coordinate(ImageCoordinate(1000, 1000), 1017);
   BOOST_CHECK(distance(*g, gp) < 0.1);
 }
@@ -619,9 +618,9 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_round_trip)
   // Dem that isn't a SimpleDem, so we use the general intersection.
   // Height varies with longitude at 200 m per degree.
   GeodeticConverter conv;
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.7, 35.95, 45.2, 35.75,
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 44.7, 35.95, 45.2, 35.75,
              101, 41);
-  MemoryDem dem(boost::make_shared<SimpleDatum>(), mi);
+  MemoryDem dem(std::make_shared<SimpleDatum>(), mi);
   for(int i = 0; i < 41; ++i)
     for(int j = 0; j < 101; ++j)
       dem.elevation_data(i, j) = 1000 + 200 * (44.7 + j * 0.005 - 44.9);
@@ -630,7 +629,7 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_round_trip)
     for(double lon : {44.84, 44.95, 45.05})
       for(double h : {900.0, 1017.0, 1300.0}) {
         ImageCoordinate ic = rpc.image_coordinate(lat, lon, h);
-        boost::shared_ptr<GroundCoordinate> g = rpc.ground_coordinate(ic, h);
+        std::shared_ptr<GroundCoordinate> g = rpc.ground_coordinate(ic, h);
         BOOST_CHECK_SMALL(g->latitude() - lat, 1e-4);
         BOOST_CHECK_SMALL(g->longitude() - lon, 1e-4);
         BOOST_CHECK_SMALL(g->height_reference_surface() - h, 1e-6);
@@ -643,7 +642,7 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_round_trip)
     for(double lon : {44.84, 44.95, 45.05}) {
       double h = 1000 + 200 * (lon - 44.9);
       ImageCoordinate ic = rpc.image_coordinate(lat, lon, h);
-      boost::shared_ptr<GroundCoordinate> g = rpc.ground_coordinate(ic, dem);
+      std::shared_ptr<GroundCoordinate> g = rpc.ground_coordinate(ic, dem);
       BOOST_CHECK_SMALL(g->latitude() - lat, 2e-5);
       BOOST_CHECK_SMALL(g->longitude() - lon, 2e-5);
       BOOST_CHECK_SMALL(g->height_reference_surface() - h, 1.0);
@@ -658,11 +657,11 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_round_trip)
   double res = rpc.resolution_meter(sdem);
   BOOST_CHECK(res > 0.2 && res < 5);
   GeodeticConverter c2;
-  boost::shared_ptr<GroundCoordinate> g1 = rpc.ground_coordinate(
+  std::shared_ptr<GroundCoordinate> g1 = rpc.ground_coordinate(
       ImageCoordinate(rpc.line_offset, rpc.sample_offset), 1017.0);
-  boost::shared_ptr<GroundCoordinate> g2 = rpc.ground_coordinate(
+  std::shared_ptr<GroundCoordinate> g2 = rpc.ground_coordinate(
       ImageCoordinate(rpc.line_offset + 1, rpc.sample_offset), 1017.0);
-  boost::shared_ptr<GroundCoordinate> g3 = rpc.ground_coordinate(
+  std::shared_ptr<GroundCoordinate> g3 = rpc.ground_coordinate(
       ImageCoordinate(rpc.line_offset, rpc.sample_offset + 1), 1017.0);
   BOOST_CHECK_CLOSE(res, std::max(distance(*g1, *g2), distance(*g1, *g3)), 0.1);
 }
@@ -697,7 +696,7 @@ BOOST_AUTO_TEST_CASE(rpc_project_test)
   for(int i = 0; i < 3000; ++i)
     for(int j = 0; j < 15000; ++j)
       img.data()(i, j) = (i + 1) * 3 + j / 10;
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.9, 35.88, 44.95, 35.84,
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 44.9, 35.88, 44.95, 35.84,
              5, 4);
   MemoryRasterImage res(mi);
   res.data() = -1;
@@ -706,7 +705,7 @@ BOOST_AUTO_TEST_CASE(rpc_project_test)
   int nvalid = 0;
   for(int i = 0; i < 4; ++i)
     for(int j = 0; j < 5; ++j) {
-      boost::shared_ptr<GroundCoordinate> g = mi.ground_coordinate(j, i);
+      std::shared_ptr<GroundCoordinate> g = mi.ground_coordinate(j, i);
       ImageCoordinate ic =
           rpc.image_coordinate(g->latitude(), g->longitude(), 1017);
       if(ic.line > 0 && ic.line < 2999 && ic.sample > 0 && ic.sample < 14999) {
@@ -744,7 +743,7 @@ BOOST_AUTO_TEST_CASE(planet_rpc)
   BOOST_CHECK_EQUAL(r.naif_code(), Geodetic::EARTH_NAIF_CODE);
   // Using the planet code we get planet coordinates out.
   r.naif_code(499);
-  boost::shared_ptr<GroundCoordinate> g =
+  std::shared_ptr<GroundCoordinate> g =
       r.ground_coordinate(ImageCoordinate(1000, 1000), 1017.0);
   BOOST_CHECK(!dynamic_cast<Geodetic*>(g.get()));
   BOOST_CHECK_SMALL(g->latitude() - gp.latitude(), 1e-3);
@@ -755,22 +754,22 @@ BOOST_AUTO_TEST_CASE(planet_rpc)
 
 BOOST_AUTO_TEST_CASE(generate_rpc_masked)
 {
-  boost::shared_ptr<Camera> c(new ArgusCamera(0, 10, 0));
+  std::shared_ptr<Camera> c(new ArgusCamera(0, 10, 0));
   Time t = Time::time_pgs(100);
-  const boost::shared_ptr<CartesianFixed> pos(
+  const std::shared_ptr<CartesianFixed> pos(
       new Ecr(6340038.96377099, -3153209.32145001, -371293.463374568));
   std::array<double, 3> vel = {{-7414.2, 1101.67, -7485.97}};
   boost::math::quaternion<double> qt(0.167454, 0.528917, -0.440527, -0.705791);
-  boost::shared_ptr<OrbitData> od(
+  std::shared_ptr<OrbitData> od(
       new QuaternionOrbitData(t + 50.0, pos, vel, qt));
-  boost::shared_ptr<Dem> d(new SimpleDem());
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<Dem> d(new SimpleDem());
+  std::shared_ptr<RasterImage> img(
       new MemoryRasterImage(c->number_line(0), c->number_sample(0)));
   OrbitDataImageGroundConnection igc(od, c, d, img);
   // Everything masked: nothing to fit
-  boost::shared_ptr<RasterImage> mimg(
+  std::shared_ptr<RasterImage> mimg(
       new MemoryRasterImage(c->number_line(0), c->number_sample(0), 0));
-  igc.image_mask(boost::make_shared<ImageMaskImage>(mimg, 0));
+  igc.image_mask(std::make_shared<ImageMaskImage>(mimg, 0));
   BOOST_CHECK_THROW(Rpc::generate_rpc(igc, -100, 100, 5, 5, 3, true),
                     Exception);
   // Not skipping masked points the mask is ignored
@@ -788,7 +787,7 @@ BOOST_AUTO_TEST_CASE(generate_rpc_masked)
       mimg->write(i, j, j < mimg->number_sample() / 2 ? 0 : 1);
   Rpc r2 = Rpc::generate_rpc(igc, -100, 100, 12, 12, 6, true);
   ImageCoordinate ic(c->number_line(0) / 2, c->number_sample(0) * 3 / 4);
-  boost::shared_ptr<GroundCoordinate> g = igc.ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> g = igc.ground_coordinate(ic);
   ImageCoordinate icr = r2.image_coordinate(*g);
   BOOST_CHECK_SMALL(icr.line - ic.line, 0.1);
   BOOST_CHECK_SMALL(icr.sample - ic.sample, 0.1);
@@ -798,11 +797,11 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Rpc> rpc2(new Rpc(rpc));
+  std::shared_ptr<Rpc> rpc2(new Rpc(rpc));
   std::string d = serialize_write_string(rpc2);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Rpc> rpcr = serialize_read_string<Rpc>(d);
+  std::shared_ptr<Rpc> rpcr = serialize_read_string<Rpc>(d);
   BOOST_CHECK_EQUAL(rpcr->print_to_string(), rpc.print_to_string());
   BOOST_CHECK(rpcr->rpc_type == rpc.rpc_type);
   BOOST_CHECK_EQUAL(rpcr->height_scale, rpc.height_scale);
@@ -816,8 +815,8 @@ BOOST_AUTO_TEST_CASE(serialize)
   Rpc mars(rpc);
   mars.naif_code(499);
   mars.fit_sample_numerator[4] = true;
-  boost::shared_ptr<Rpc> rm(new Rpc(mars));
-  boost::shared_ptr<Rpc> rmr =
+  std::shared_ptr<Rpc> rm(new Rpc(mars));
+  std::shared_ptr<Rpc> rmr =
       serialize_read_string<Rpc>(serialize_write_string(rm));
   BOOST_CHECK_EQUAL(rmr->naif_code(), 499);
   BOOST_CHECK(rmr->fit_sample_numerator[4]);

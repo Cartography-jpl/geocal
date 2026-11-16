@@ -102,7 +102,7 @@ BOOST_AUTO_TEST_CASE(vicar_rpc_and_map_info)
     return;
   }
   std::string fname = "test_out/locale_vicar.img";
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 50.5, 60.25, 53.0, 55.25,
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 50.5, 60.25, 53.0, 55.25,
              10, 10);
   {
     VicarRasterImage f(fname, mi, "BYTE");

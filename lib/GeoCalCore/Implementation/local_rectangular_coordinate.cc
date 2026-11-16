@@ -201,7 +201,7 @@ void LocalRcParameter::check_rc_assumption(const ImageGroundConnection& Igc,
 }
 
 LocalRectangularCoordinate::LocalRectangularCoordinate(
-    const boost::shared_ptr<LocalRcParameter>& P, const GroundCoordinate& Gc)
+    const std::shared_ptr<LocalRcParameter>& P, const GroundCoordinate& Gc)
   : parameter(P)
 {
   // Special case worth checking
@@ -211,7 +211,7 @@ LocalRectangularCoordinate::LocalRectangularCoordinate(
     position = lrc->position;
     return;
   }
-  boost::shared_ptr<CartesianFixed> cf = Gc.convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = Gc.convert_to_cf();
   if(cf->naif_code() != naif_code())
     throw Exception(
         "Naif code of Gc doesn't match that of the LocalRcParameter");
@@ -222,7 +222,7 @@ LocalRectangularCoordinate::LocalRectangularCoordinate(
   mul(parameter->cf_to_rc, t, position);
 }
 
-boost::shared_ptr<CartesianFixed>
+std::shared_ptr<CartesianFixed>
 LocalRectangularCoordinate::convert_to_cf() const
 {
   std::array<double, 3> t{};

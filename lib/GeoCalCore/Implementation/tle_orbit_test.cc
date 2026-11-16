@@ -40,8 +40,8 @@ BOOST_AUTO_TEST_CASE(derivative_and_print)
   BOOST_CHECK_EQUAL(orb.tle(), test_tle);
   Time t = Time::parse_time("2015-10-27T00:05:10Z");
   // The derivative version just ignores the derivative
-  boost::shared_ptr<OrbitData> od1 = orb.orbit_data(t);
-  boost::shared_ptr<OrbitData> od2 = orb.orbit_data(TimeWithDerivative(t));
+  std::shared_ptr<OrbitData> od1 = orb.orbit_data(t);
+  std::shared_ptr<OrbitData> od2 = orb.orbit_data(TimeWithDerivative(t));
   BOOST_CHECK(distance(*od1->position_cf(), *od2->position_cf()) < 1e-6);
   // Position is a low earth orbit
   Geodetic g(*od1->position_cf());
@@ -66,11 +66,11 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
-  boost::shared_ptr<Orbit> orb(new TleOrbit(test_tle));
+  std::shared_ptr<Orbit> orb(new TleOrbit(test_tle));
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<TleOrbit> orbr = serialize_read_string<TleOrbit>(d);
+  std::shared_ptr<TleOrbit> orbr = serialize_read_string<TleOrbit>(d);
   BOOST_CHECK_EQUAL(orbr->tle(), test_tle);
 }
 

@@ -68,7 +68,7 @@ BOOST_AUTO_TEST_CASE(interest_point_grid_synthetic)
 {
   // 40 lines x 60 samples. 1 degree pixels, so the ground coordinate of
   // pixel (i, j) is latitude 50 - i - 0.5, longitude 10 + j + 0.5
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
              50, 70, 10, 60, 40);
   MemoryRasterImage img(mi);
   for(int i = 0; i < 40; ++i)
@@ -106,7 +106,7 @@ BOOST_AUTO_TEST_CASE(interest_point_grid_synthetic)
   // Mask only the best point in cell (0, 0). We should get the next best
   // one, which is the previous pixel in the same line (weight 100 * 19 +
   // 18).
-  boost::shared_ptr<GroundCoordinate> best =
+  std::shared_ptr<GroundCoordinate> best =
       img.ground_coordinate(ImageCoordinate(19, 19));
   TestMask m2(1000.0, Geodetic(*best));
   std::vector<ImageCoordinate> gm2 = fd.interest_point_grid(img, m2, 2, 3);
@@ -117,15 +117,15 @@ BOOST_AUTO_TEST_CASE(interest_point_grid_synthetic)
   TestMask m3(0.0, Geodetic(0, 0, 0));
   BOOST_CHECK_EQUAL(fd.interest_point_grid(img, m3, 2, 3).size(), 0u);
   // Pointer versions give one cell at a time
-  boost::shared_ptr<ImageCoordinate> p =
+  std::shared_ptr<ImageCoordinate> p =
       fd.interest_point_grid_ptr(img, 1, 2, 2, 3);
   BOOST_REQUIRE(p);
   BOOST_CHECK_EQUAL(*p, ImageCoordinate(39, 59));
-  boost::shared_ptr<ImageCoordinate> p2 =
+  std::shared_ptr<ImageCoordinate> p2 =
       fd.interest_point_grid_ptr(img, m, 0, 1, 2, 3);
   BOOST_REQUIRE(p2);
   BOOST_CHECK_EQUAL(*p2, ImageCoordinate(19, 39));
-  boost::shared_ptr<ImageCoordinate> p3 =
+  std::shared_ptr<ImageCoordinate> p3 =
       fd.interest_point_grid_ptr(img, m, 0, 2, 2, 3);
   BOOST_CHECK(!p3);
   BOOST_CHECK_THROW(fd.interest_point_grid_ptr(img, 2, 0, 2, 3), Exception);
@@ -158,11 +158,11 @@ BOOST_AUTO_TEST_CASE(serialization_fd)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<FeatureDetector> fd(new ForstnerFeatureDetector());
+  std::shared_ptr<FeatureDetector> fd(new ForstnerFeatureDetector());
   std::string d = serialize_write_string(fd);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<ForstnerFeatureDetector> fdr =
+  std::shared_ptr<ForstnerFeatureDetector> fdr =
       serialize_read_string<ForstnerFeatureDetector>(d);
 
   std::string fname = test_data_dir() + "cib_sample.img";
@@ -187,13 +187,12 @@ BOOST_AUTO_TEST_CASE(serialization_ip)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<InterestPoint> ip(
+  std::shared_ptr<InterestPoint> ip(
       new InterestPoint(ImageCoordinate(1, 2), 3));
   std::string d = serialize_write_string(ip);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<InterestPoint> ipr =
-      serialize_read_string<InterestPoint>(d);
+  std::shared_ptr<InterestPoint> ipr = serialize_read_string<InterestPoint>(d);
   BOOST_CHECK_EQUAL(ipr->image_coordinate, ImageCoordinate(1, 2));
   BOOST_CHECK_CLOSE(ip->weight, 3.0, 1e-4);
 }

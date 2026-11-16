@@ -12,16 +12,16 @@ class CoordinateConverter;
 
 class RsmRpPlusGrid : public RsmBase {
 public:
-  RsmRpPlusGrid(const boost::shared_ptr<RsmBase>& Rp,
-                const boost::shared_ptr<RsmGrid>& Rgrid)
+  RsmRpPlusGrid(const std::shared_ptr<RsmBase>& Rp,
+                const std::shared_ptr<RsmGrid>& Rgrid)
     : rp(Rp), rgrid(Rgrid)
   {
   }
   void print(std::ostream& Os) const override;
-  boost::shared_ptr<RsmBase> clone() const override
+  std::shared_ptr<RsmBase> clone() const override
   {
-    return boost::shared_ptr<RsmBase>(new RsmRpPlusGrid(
-        rp->clone(), boost::dynamic_pointer_cast<RsmGrid>(rgrid->clone())));
+    return std::shared_ptr<RsmBase>(new RsmRpPlusGrid(
+        rp->clone(), std::dynamic_pointer_cast<RsmGrid>(rgrid->clone())));
   }
   ImageCoordinate image_coordinate(double X, double Y, double Z) const override;
   blitz::Array<double, 2>
@@ -63,13 +63,13 @@ public:
   /// RsmRationalPolynomial we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RsmBase>& rational_polynomial() const { return rp; }
+  const std::shared_ptr<RsmBase>& rational_polynomial() const { return rp; }
 
   //-----------------------------------------------------------------------
   /// RsmGrid we are using to correction rational_polynomial.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RsmGrid>& correction_grid() const { return rgrid; }
+  const std::shared_ptr<RsmGrid>& correction_grid() const { return rgrid; }
 
   const std::string& image_identifier() const override
   {
@@ -109,8 +109,8 @@ public:
 protected:
   RsmRpPlusGrid() = default;
 private:
-  boost::shared_ptr<RsmBase> rp;
-  boost::shared_ptr<RsmGrid> rgrid;
+  std::shared_ptr<RsmBase> rp;
+  std::shared_ptr<RsmGrid> rgrid;
   GEOCAL_SERIALIZABLE();
 };
 }

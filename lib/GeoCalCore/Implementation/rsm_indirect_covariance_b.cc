@@ -4,7 +4,7 @@
 #include "tre_support.h"
 #include "ostream_pad.h"
 #include <boost/algorithm/string.hpp>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -94,11 +94,11 @@ std::string RsmIndirectCovarianceB::tre_string() const
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RsmIndirectCovarianceB>
+std::shared_ptr<RsmIndirectCovarianceB>
 RsmIndirectCovarianceB::read_tre_string(const std::string& Tre_in)
 {
   std::stringstream in(Tre_in);
-  boost::shared_ptr<RsmIndirectCovarianceB> res(new RsmIndirectCovarianceB);
+  std::shared_ptr<RsmIndirectCovarianceB> res(new RsmIndirectCovarianceB);
   res->base_read_tre_string(in);
   std::string inclic = read_size<std::string>(in, 1);
   std::string incluc = read_size<std::string>(in, 1);
@@ -109,7 +109,7 @@ RsmIndirectCovarianceB::read_tre_string(const std::string& Tre_in)
     boost::trim(res->cvdate);
     res->rsm_b_parm_read_tre_string(in);
     for(int i = 0; i < num_subgroup; ++i) {
-      auto subgrp = boost::make_shared<RsmBSubgroup>();
+      auto subgrp = std::make_shared<RsmBSubgroup>();
       subgrp->read_tre_string(in);
       res->add_subgroup(subgrp);
     }
@@ -119,7 +119,7 @@ RsmIndirectCovarianceB::read_tre_string(const std::string& Tre_in)
         res->m_(i, j) = read_size<double>(in, 21);
   }
   if(incluc == "Y") {
-    res->ucov_ = boost::make_shared<RsmBUnmodeledCovariance>();
+    res->ucov_ = std::make_shared<RsmBUnmodeledCovariance>();
     res->ucov_->read_tre_string(in);
   }
   res->check_consistent();
@@ -187,10 +187,10 @@ RsmIndirectCovarianceB::RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V)
   col_power_.reference(V.col_power_.copy());
   parameter_.reference(V.parameter_.copy());
   for(const auto& i : V.subgroup())
-    add_subgroup(boost::make_shared<RsmBSubgroup>(*i));
+    add_subgroup(std::make_shared<RsmBSubgroup>(*i));
   if(V.has_unmodeled_error_covariance())
     ucov_ =
-        boost::make_shared<RsmBUnmodeledCovariance>(*V.unmodeled_covariance());
+        std::make_shared<RsmBUnmodeledCovariance>(*V.unmodeled_covariance());
 }
 
 int RsmIndirectCovarianceB::number_original_parameter() const

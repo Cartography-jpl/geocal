@@ -15,15 +15,14 @@ public:
   // Constructor.
   //-----------------------------------------------------------------------
 
-  RsmImageGroundConnection(const boost::shared_ptr<Rsm>& R,
-                           const boost::shared_ptr<Dem>& D,
-                           const boost::shared_ptr<RasterImage>& Img,
-                           const std::string& Title = "Image",
-                           const boost::shared_ptr<ImageMask>& Img_mask =
-                               boost::shared_ptr<ImageMask>(),
-                           const boost::shared_ptr<GroundMask>& Ground_mask =
-                               boost::shared_ptr<GroundMask>())
-    : ImageGroundConnection(D, Img, boost::shared_ptr<RasterImageMultiBand>(),
+  RsmImageGroundConnection(
+      const std::shared_ptr<Rsm>& R, const std::shared_ptr<Dem>& D,
+      const std::shared_ptr<RasterImage>& Img,
+      const std::string& Title = "Image",
+      const std::shared_ptr<ImageMask>& Img_mask = std::shared_ptr<ImageMask>(),
+      const std::shared_ptr<GroundMask>& Ground_mask =
+          std::shared_ptr<GroundMask>())
+    : ImageGroundConnection(D, Img, std::shared_ptr<RasterImageMultiBand>(),
                             Title, Img_mask, Ground_mask),
       rsm_(R)
   {
@@ -35,14 +34,13 @@ public:
   //-----------------------------------------------------------------------
 
   RsmImageGroundConnection(
-      const boost::shared_ptr<Rsm>& R, const boost::shared_ptr<Dem>& D,
-      const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
+      const std::shared_ptr<Rsm>& R, const std::shared_ptr<Dem>& D,
+      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
       const std::string& Title = "Image",
-      const boost::shared_ptr<ImageMask>& Img_mask =
-          boost::shared_ptr<ImageMask>(),
-      const boost::shared_ptr<GroundMask>& Ground_mask =
-          boost::shared_ptr<GroundMask>())
-    : ImageGroundConnection(D, boost::shared_ptr<RasterImage>(), Img_mb, Title,
+      const std::shared_ptr<ImageMask>& Img_mask = std::shared_ptr<ImageMask>(),
+      const std::shared_ptr<GroundMask>& Ground_mask =
+          std::shared_ptr<GroundMask>())
+    : ImageGroundConnection(D, std::shared_ptr<RasterImage>(), Img_mb, Title,
                             Img_mask, Ground_mask),
       rsm_(R)
   {
@@ -54,14 +52,13 @@ public:
   //-----------------------------------------------------------------------
 
   RsmImageGroundConnection(
-      const boost::shared_ptr<Rsm>& R, const boost::shared_ptr<Dem>& D,
-      const boost::shared_ptr<RasterImage>& Img,
-      const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
+      const std::shared_ptr<Rsm>& R, const std::shared_ptr<Dem>& D,
+      const std::shared_ptr<RasterImage>& Img,
+      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
       const std::string& Title = "Image",
-      const boost::shared_ptr<ImageMask>& Img_mask =
-          boost::shared_ptr<ImageMask>(),
-      const boost::shared_ptr<GroundMask>& Ground_mask =
-          boost::shared_ptr<GroundMask>(),
+      const std::shared_ptr<ImageMask>& Img_mask = std::shared_ptr<ImageMask>(),
+      const std::shared_ptr<GroundMask>& Ground_mask =
+          std::shared_ptr<GroundMask>(),
       [[maybe_unused]] bool Fit_height_offset = false)
     : ImageGroundConnection(D, Img, Img_mb, Title, Img_mask, Ground_mask),
       rsm_(R)
@@ -69,10 +66,10 @@ public:
     add_object(rsm_);
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override;
-  boost::shared_ptr<GroundCoordinate>
+                      std::shared_ptr<CartesianFixed>& P) const override;
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override;
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                   double H) const override;
   void image_coordinate_extended(const GroundCoordinate& Gc,
@@ -96,7 +93,7 @@ public:
   /// RSM that we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Rsm>& rsm() const { return rsm_; }
+  const std::shared_ptr<Rsm>& rsm() const { return rsm_; }
 
   blitz::Array<double, 1> parameter() const override
   {
@@ -117,7 +114,7 @@ public:
 protected:
   RsmImageGroundConnection() = default;
 private:
-  boost::shared_ptr<Rsm> rsm_;
+  std::shared_ptr<Rsm> rsm_;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 

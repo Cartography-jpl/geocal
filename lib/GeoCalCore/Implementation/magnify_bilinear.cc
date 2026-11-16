@@ -7,7 +7,7 @@ using namespace blitz;
 /// Constructor.
 //-----------------------------------------------------------------------
 
-MagnifyBilinear::MagnifyBilinear(const boost::shared_ptr<RasterImage>& Data,
+MagnifyBilinear::MagnifyBilinear(const std::shared_ptr<RasterImage>& Data,
                                  int Magfactor, int Number_tile)
   : CalcRaster(Data->number_line() * Magfactor,
                Data->number_sample() * Magfactor,

@@ -28,16 +28,16 @@ void IpiImageGroundConnection::footprint_resolution(
   // Go to edge of pixel
   f.line -= 0.5;
   f.sample -= 0.5;
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       ipi_->orbit()->orbit_data(t)->reference_surface_intersect_approximate(
           *ipi_->camera(), f, ipi_->band());
   f.line += 1;
-  boost::shared_ptr<GroundCoordinate> gc1 =
+  std::shared_ptr<GroundCoordinate> gc1 =
       ipi_->orbit()->orbit_data(t)->reference_surface_intersect_approximate(
           *ipi_->camera(), f, ipi_->band());
   f.line -= 1;
   f.sample += 1;
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       ipi_->orbit()->orbit_data(t)->reference_surface_intersect_approximate(
           *ipi_->camera(), f, ipi_->band());
   Line_resolution_meter = distance(*gc, *gc1);
@@ -82,8 +82,8 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
     Time t;
     FrameCoordinate f;
     ipi_->time_table()->time(ImageCoordinate(i + ln_start, 0), t, f);
-    std::vector<boost::shared_ptr<OrbitData>> od;
-    std::vector<boost::shared_ptr<CartesianFixed>> pos;
+    std::vector<std::shared_ptr<OrbitData>> od;
+    std::vector<std::shared_ptr<CartesianFixed>> pos;
     for(int k = 0; k < nintegration_step; ++k) {
       double tint = 0;
       if(k != 0)
@@ -170,9 +170,9 @@ IpiImageGroundConnection::collinearity_residual_jacobian(
       (fc_predict.sample - fc_actual.sample).gradient();
 
   // Part of jacobian for cf coordinates.
-  boost::shared_ptr<OrbitData> od = ipi_->orbit()->orbit_data(t.value());
-  boost::shared_ptr<CartesianFixed> p1 = od->position_cf();
-  boost::shared_ptr<CartesianFixed> p2 = Gc.convert_to_cf();
+  std::shared_ptr<OrbitData> od = ipi_->orbit()->orbit_data(t.value());
+  std::shared_ptr<CartesianFixed> p1 = od->position_cf();
+  std::shared_ptr<CartesianFixed> p2 = Gc.convert_to_cf();
   CartesianFixedLookVectorWithDerivative lv;
   for(int i = 0; i < 3; ++i) {
     AutoDerivative<double> p(p2->position[static_cast<std::size_t>(i)], i, 3);
@@ -180,7 +180,7 @@ IpiImageGroundConnection::collinearity_residual_jacobian(
         p - p1->position[static_cast<std::size_t>(i)];
   }
   ScLookVectorWithDerivative sl = od->sc_look_vector(lv);
-  boost::shared_ptr<Camera> c = ipi_->camera();
+  std::shared_ptr<Camera> c = ipi_->camera();
   ArrayAd<double, 1> poriginal = c->parameter_with_derivative();
   c->parameter_with_derivative(c->parameter());
   FrameCoordinateWithDerivative fc_gc =

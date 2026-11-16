@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_CASE(mars_fixed)
   BOOST_CHECK_CLOSE(mf.position[0], 10.0, 1e-8);
   BOOST_CHECK_CLOSE(mf.position[1], 20.0, 1e-8);
   BOOST_CHECK_CLOSE(mf.position[2], 30.0, 1e-8);
-  boost::shared_ptr<GroundCoordinate> gc = mf.convert_to_cf();
+  std::shared_ptr<GroundCoordinate> gc = mf.convert_to_cf();
   PlanetFixed mf2(*gc);
   BOOST_CHECK_CLOSE(mf2.position[0], 10.0, 1e-8);
   BOOST_CHECK_CLOSE(mf2.position[1], 20.0, 1e-8);
@@ -52,8 +52,8 @@ BOOST_AUTO_TEST_CASE(mars_fixed)
   // Results from an old unit test in the old version of GeoCal.
   PlanetFixed e3mf(0.5, 0.75, 0.90, PlanetConstant::MARS_NAIF_CODE);
   Time t = Time::parse_time("1991-01-01T11:29:30.123211Z") + 3600.0;
-  boost::shared_ptr<CartesianInertial> m3mi = e3mf.convert_to_ci(t);
-  BOOST_CHECK(boost::dynamic_pointer_cast<PlanetInertial>(m3mi));
+  std::shared_ptr<CartesianInertial> m3mi = e3mf.convert_to_ci(t);
+  BOOST_CHECK(std::dynamic_pointer_cast<PlanetInertial>(m3mi));
   BOOST_CHECK_CLOSE(m3mi->position[0], 1.1578655, 1e-4);
   BOOST_CHECK_CLOSE(m3mi->position[1], -0.4738199, 1e-4);
   BOOST_CHECK_CLOSE(m3mi->position[2], 0.23946256, 1e-4);
@@ -81,8 +81,8 @@ BOOST_AUTO_TEST_CASE(mars_inertial)
   // Results from an old unit test in the old version of GeoCal.
   PlanetInertial m3mi(0.5, 0.75, 0.90, PlanetConstant::MARS_NAIF_CODE);
   Time t = Time::parse_time("1991-01-01T11:29:30.123211Z") + 3600.0;
-  boost::shared_ptr<CartesianFixed> m3mf = m3mi.convert_to_cf(t);
-  BOOST_CHECK(boost::dynamic_pointer_cast<PlanetFixed>(m3mf));
+  std::shared_ptr<CartesianFixed> m3mf = m3mi.convert_to_cf(t);
+  BOOST_CHECK(std::dynamic_pointer_cast<PlanetFixed>(m3mf));
   BOOST_CHECK_CLOSE(m3mf->position[0], -0.992024, 1e-4);
   BOOST_CHECK_CLOSE(m3mf->position[1], 0.48329419, 1e-4);
   BOOST_CHECK_CLOSE(m3mf->position[2], 0.636251, 1e-4);
@@ -160,7 +160,7 @@ BOOST_AUTO_TEST_CASE(surface_intersect_hand_calculation)
   // Look straight down at the pole from above, and along the equator
   PlanetFixed above(0, 0, b + 2e5, nc);
   std::array<double, 3> d = {{0, 0, -1}};
-  boost::shared_ptr<CartesianFixed> p =
+  std::shared_ptr<CartesianFixed> p =
       above.reference_surface_intersect_approximate(CartesianFixedLookVector(d),
                                                     1000.0);
   BOOST_CHECK_SMALL(p->position[0], 1e-6);
@@ -175,7 +175,7 @@ BOOST_AUTO_TEST_CASE(surface_intersect_hand_calculation)
   PlanetInertial ai(0, 0, b + 2e5, nc);
   d[0] = 0;
   d[2] = -1;
-  boost::shared_ptr<CartesianInertial> pi =
+  std::shared_ptr<CartesianInertial> pi =
       ai.reference_surface_intersect_approximate(CartesianInertialLookVector(d),
                                                  1000.0);
   BOOST_CHECK_CLOSE(pi->position[2], b + 1000.0, 1e-9);
@@ -197,7 +197,7 @@ BOOST_AUTO_TEST_CASE(planetocentric_checks)
   BOOST_CHECK_THROW(Planetocentric(0, -181, 0, nc), Exception);
   // By hand, a point on the equator and the pole is at the radius a and b
   Planetocentric e(0, 0, 100, nc);
-  boost::shared_ptr<CartesianFixed> cf = e.convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = e.convert_to_cf();
   BOOST_CHECK_CLOSE(cf->position[0], PlanetConstant::a(nc) + 100, 1e-9);
   Planetocentric pole(90, 0, 100, nc);
   BOOST_CHECK_CLOSE(pole.convert_to_cf()->position[2],
@@ -225,7 +225,7 @@ BOOST_AUTO_TEST_CASE(planetocentric_converter)
   int nc = PlanetConstant::MARS_NAIF_CODE;
   PlanetocentricConverter conv(nc);
   BOOST_CHECK_EQUAL(conv.naif_code(), nc);
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       conv.convert_from_coordinate(20, 10, 30);
   double x, y, h;
   conv.convert_to_coordinate(*gc, x, y, h);
@@ -257,7 +257,7 @@ BOOST_AUTO_TEST_CASE(planet_simple_dem)
   Planetocentric p(10, 20, 400, nc);
   BOOST_CHECK_CLOSE(dem.height_reference_surface(p), 150.0, 1e-9);
   BOOST_CHECK_CLOSE(dem.distance_to_surface(p), 250.0, 1e-9);
-  boost::shared_ptr<GroundCoordinate> sp = dem.surface_point(p);
+  std::shared_ptr<GroundCoordinate> sp = dem.surface_point(p);
   BOOST_CHECK_CLOSE(sp->height_reference_surface(), 150.0, 1e-9);
   BOOST_CHECK_CLOSE(sp->latitude(), 10.0, 1e-9);
   BOOST_CHECK_CLOSE(sp->longitude(), 20.0, 1e-9);
@@ -290,12 +290,12 @@ BOOST_AUTO_TEST_CASE(serialization_mars_fixed)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<PlanetFixed> mf(
+  std::shared_ptr<PlanetFixed> mf(
       new PlanetFixed(100, 200, 300, PlanetConstant::MARS_NAIF_CODE));
   std::string d = serialize_write_string(mf);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<PlanetFixed> mfr = serialize_read_string<PlanetFixed>(d);
+  std::shared_ptr<PlanetFixed> mfr = serialize_read_string<PlanetFixed>(d);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(mf->position[i], mfr->position[i], 1e-4);
   BOOST_CHECK_EQUAL(mfr->naif_code(),
@@ -306,12 +306,12 @@ BOOST_AUTO_TEST_CASE(serialization_mars_inertial)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<PlanetInertial> mi(
+  std::shared_ptr<PlanetInertial> mi(
       new PlanetInertial(100, 200, 300, PlanetConstant::MARS_NAIF_CODE));
   std::string d = serialize_write_string(mi);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<PlanetInertial> mir =
+  std::shared_ptr<PlanetInertial> mir =
       serialize_read_string<PlanetInertial>(d);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(mi->position[i], mir->position[i], 1e-4);
@@ -323,12 +323,12 @@ BOOST_AUTO_TEST_CASE(serialization_mars_planetocentric)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Planetocentric> gp(
+  std::shared_ptr<Planetocentric> gp(
       new Planetocentric(10, 20, 100, PlanetConstant::MARS_NAIF_CODE));
   std::string d = serialize_write_string(gp);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Planetocentric> gpr =
+  std::shared_ptr<Planetocentric> gpr =
       serialize_read_string<Planetocentric>(d);
   BOOST_CHECK_CLOSE(gp->latitude(), gpr->latitude(), 1e-4);
   BOOST_CHECK_CLOSE(gp->longitude(), gpr->longitude(), 1e-4);
@@ -342,12 +342,12 @@ BOOST_AUTO_TEST_CASE(serialization_planetocentric_converter)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<PlanetocentricConverter> conv(
+  std::shared_ptr<PlanetocentricConverter> conv(
       new PlanetocentricConverter(PlanetConstant::MARS_NAIF_CODE));
   std::string d = serialize_write_string(conv);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<PlanetocentricConverter> convr =
+  std::shared_ptr<PlanetocentricConverter> convr =
       serialize_read_string<PlanetocentricConverter>(d);
   BOOST_CHECK(convr->is_same(*conv));
 }
@@ -403,13 +403,13 @@ BOOST_AUTO_TEST_CASE(target_position)
 
 BOOST_AUTO_TEST_CASE(orbit_data)
 {
-  boost::shared_ptr<QuaternionOrbitData> od = PlanetFixed::orbit_data(
+  std::shared_ptr<QuaternionOrbitData> od = PlanetFixed::orbit_data(
       galileo_name, sc_frame_name, tm3800, PlanetConstant::EUROPA_NAIF_CODE);
   BOOST_CHECK_CLOSE(od->position_cf()->latitude(), -2.61439, 5e-4);
   BOOST_CHECK_CLOSE(od->position_cf()->longitude(), -152.651, 5e-4);
-  boost::shared_ptr<Dem> dem(
+  std::shared_ptr<Dem> dem(
       new PlanetSimpleDem(PlanetConstant::EUROPA_NAIF_CODE));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(test_data_dir() + "3800r.img"));
   // We include rotation about the z axis, called "twist" angle. This
   // is -0.0022797905 radians (from gll360001.ti). We have an extra
@@ -426,12 +426,12 @@ BOOST_AUTO_TEST_CASE(orbit_data)
   //
   // Note that the camera definition file uses 1 based indexing, where we
   // use 0 based. So things are off by a pixel
-  // boost::shared_ptr<Camera> cam(
+  // std::shared_ptr<Camera> cam(
   //   cam(new QuaternionCamera(quat_rot("z", -(-0.0022797905)),
   // 			     800, 800, 15.24e-3, 15.24e-3, 1501.039,
   // 			     FrameCoordinate(399,399),
   // 			     QuaternionCamera::LINE_IS_Y));
-  boost::shared_ptr<Camera> cam(new GalileoCamera());
+  std::shared_ptr<Camera> cam(new GalileoCamera());
   OrbitDataImageGroundConnection igc(od, cam, dem, img);
   Planetocentric gp(*igc.ground_coordinate(ImageCoordinate(399, 399)));
   BOOST_CHECK_CLOSE(gp.latitude(), -15.8989, 1e-3);

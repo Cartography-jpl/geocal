@@ -25,7 +25,7 @@ public:
     vel_cf[2] = 0;
 
     // Convert velocity to CI
-    boost::shared_ptr<CartesianInertial> pos_ci_tmp;
+    std::shared_ptr<CartesianInertial> pos_ci_tmp;
     convert_position_and_velocity(t, *pos_cf, vel_cf, pos_ci_tmp, vel_ci);
 
     // Test Euler angles in degrees (use distinct values to catch index errors)
@@ -41,8 +41,8 @@ public:
   }
 
   Time t;
-  boost::shared_ptr<CartesianFixed> pos_cf;
-  boost::shared_ptr<CartesianInertial> pos_ci;
+  std::shared_ptr<CartesianFixed> pos_cf;
+  std::shared_ptr<CartesianInertial> pos_ci;
   std::array<double, 3> vel_cf{}, vel_ci{};
   double yaw, pitch, roll;
   boost::math::quaternion<double> quat_sc_to_orb;
@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE(basic_construction_cf)
   BOOST_CHECK_EQUAL(ypr.euler_order(), "ZYX");
 
   // Check position is preserved
-  boost::shared_ptr<CartesianFixed> pos_result = ypr.position_cf();
+  std::shared_ptr<CartesianFixed> pos_result = ypr.position_cf();
   BOOST_CHECK_CLOSE(pos_result->position[0], pos_cf->position[0], 1e-6);
   BOOST_CHECK_CLOSE(pos_result->position[1], pos_cf->position[1], 1e-6);
   BOOST_CHECK_CLOSE(pos_result->position[2], pos_cf->position[2], 1e-6);
@@ -94,7 +94,7 @@ BOOST_AUTO_TEST_CASE(basic_construction_ci)
   BOOST_CHECK_CLOSE(ypr.roll(), roll, 1e-6);
 
   // Check position
-  boost::shared_ptr<CartesianInertial> pos_result = ypr.position_ci();
+  std::shared_ptr<CartesianInertial> pos_result = ypr.position_ci();
   BOOST_CHECK_CLOSE(pos_result->position[0], pos_ci->position[0], 1e-6);
   BOOST_CHECK_CLOSE(pos_result->position[1], pos_ci->position[1], 1e-6);
   BOOST_CHECK_CLOSE(pos_result->position[2], pos_ci->position[2], 1e-6);
@@ -124,7 +124,7 @@ BOOST_AUTO_TEST_CASE(conversion_from_quaternion_cf)
   BOOST_CHECK_CLOSE(ypr.roll(), roll, 1e-4);
 
   // Check position is preserved
-  boost::shared_ptr<CartesianInertial> pos_result = ypr.position_ci();
+  std::shared_ptr<CartesianInertial> pos_result = ypr.position_ci();
   BOOST_CHECK_CLOSE(pos_result->position[0], pos_ci->position[0], 1e-6);
   BOOST_CHECK_CLOSE(pos_result->position[1], pos_ci->position[1], 1e-6);
   BOOST_CHECK_CLOSE(pos_result->position[2], pos_ci->position[2], 1e-6);
@@ -290,14 +290,14 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
 
-  boost::shared_ptr<YprOrbitData> ypr(
+  std::shared_ptr<YprOrbitData> ypr(
       new YprOrbitData(t, pos_cf, vel_cf, yaw, pitch, roll));
 
   std::string d = serialize_write_string(ypr);
   if(false)
     std::cerr << d;
 
-  boost::shared_ptr<YprOrbitData> ypr_restored =
+  std::shared_ptr<YprOrbitData> ypr_restored =
       serialize_read_string<YprOrbitData>(d);
 
   // Check all values are preserved
@@ -306,7 +306,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(ypr_restored->roll(), roll, 1e-6);
   BOOST_CHECK_EQUAL(ypr_restored->euler_order(), "ZYX");
 
-  boost::shared_ptr<CartesianFixed> pos_result = ypr_restored->position_cf();
+  std::shared_ptr<CartesianFixed> pos_result = ypr_restored->position_cf();
   BOOST_CHECK_CLOSE(pos_result->position[0], pos_cf->position[0], 1e-6);
   BOOST_CHECK_CLOSE(pos_result->position[1], pos_cf->position[1], 1e-6);
   BOOST_CHECK_CLOSE(pos_result->position[2], pos_cf->position[2], 1e-6);

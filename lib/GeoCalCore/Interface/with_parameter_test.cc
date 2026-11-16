@@ -35,14 +35,14 @@ public:
 // No parameters at all
 class NoParm : public virtual WithParameter {};
 
-boost::shared_ptr<ToyParm> toy(double a, double b, double c, bool m0, bool m1,
-                               bool m2)
+std::shared_ptr<ToyParm> toy(double a, double b, double c, bool m0, bool m1,
+                             bool m2)
 {
   Array<double, 1> p(3);
   p = a, b, c;
   Array<bool, 1> m(3);
   m = m0, m1, m2;
-  return boost::make_shared<ToyParm>(p, m);
+  return std::make_shared<ToyParm>(p, m);
 }
 }
 
@@ -122,7 +122,7 @@ BOOST_AUTO_TEST_CASE(nested)
   BOOST_CHECK_EQUAL(n.parameter().rows(), 0);
   auto t1 = toy(1.0, 2.0, 3.0, true, true, false);
   auto t2 = toy(4.0, 5.0, 6.0, false, true, true);
-  boost::shared_ptr<WithParameter> np = boost::make_shared<NoParm>();
+  std::shared_ptr<WithParameter> np = std::make_shared<NoParm>();
   n.add_object(t1);
   n.add_object(np);
   n.add_object(t2);
@@ -210,18 +210,18 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<WithParameterNested> n =
-      boost::make_shared<WithParameterNested>();
-  n->add_object(boost::make_shared<WithParameter>());
+  std::shared_ptr<WithParameterNested> n =
+      std::make_shared<WithParameterNested>();
+  n->add_object(std::make_shared<WithParameter>());
   std::string d = serialize_write_string(n);
-  boost::shared_ptr<WithParameterNested> nr =
+  std::shared_ptr<WithParameterNested> nr =
       serialize_read_string<WithParameterNested>(d);
   BOOST_CHECK_EQUAL(nr->parameter().rows(), 0);
-  boost::shared_ptr<WithParameterShare> s =
-      boost::make_shared<WithParameterShare>();
-  s->add_object(boost::make_shared<WithParameter>());
+  std::shared_ptr<WithParameterShare> s =
+      std::make_shared<WithParameterShare>();
+  s->add_object(std::make_shared<WithParameter>());
   std::string d2 = serialize_write_string(s);
-  boost::shared_ptr<WithParameterShare> sr =
+  std::shared_ptr<WithParameterShare> sr =
       serialize_read_string<WithParameterShare>(d2);
   BOOST_CHECK_EQUAL(sr->parameter().rows(), 0);
   BOOST_CHECK_EQUAL(sr->parameter_mask().rows(), 0);

@@ -30,12 +30,12 @@ public:
   /// Underlying L1b1File.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<AirMspiL1b1File>& l1b1_file() const
+  const std::shared_ptr<AirMspiL1b1File>& l1b1_file() const
   {
     return l1b1_file_;
   }
 private:
-  boost::shared_ptr<AirMspiL1b1File> l1b1_file_;
+  std::shared_ptr<AirMspiL1b1File> l1b1_file_;
   void read_data();
   AirMspiTimeTable() = default;
   GEOCAL_SERIALIZABLE_SPLIT();

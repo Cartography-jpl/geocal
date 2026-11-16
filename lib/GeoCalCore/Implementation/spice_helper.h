@@ -76,7 +76,7 @@ public:
   static double kernel_data_double(const std::string& Dname);
   static blitz::Array<double, 1>
   kernel_data_array_double(const std::string& Dname);
-  static boost::shared_ptr<GroundCoordinate>
+  static std::shared_ptr<GroundCoordinate>
   latsrf(int Body_id, const Time& Tm, double Lat_deg, double Lon_deg);
   static std::string fixed_frame_name(int Body_id);
   static void cartesian_inertial_to_cartesian_fixed(int Body_id, const Time& T);
@@ -120,16 +120,14 @@ public:
                            const Time& T, std::array<double, 3>& Pos,
                            std::array<double, 3>& Vel,
                            const std::string& Abcorr = "NONE");
-  static std::vector<boost::shared_ptr<GroundCoordinate>>
-  boresight_and_footprint(const Time& T, int Body_id,
-                          const std::string& Satellite_name,
-                          const std::string& Camera_name,
-                          const std::string& Corr_type = "CN+S");
+  static std::vector<std::shared_ptr<GroundCoordinate>> boresight_and_footprint(
+      const Time& T, int Body_id, const std::string& Satellite_name,
+      const std::string& Camera_name, const std::string& Corr_type = "CN+S");
   static void surface_intersect(const Time& T, int Body_id,
                                 const std::string& Satellite_name,
                                 const std::string& Camera_name,
                                 const ScLookVector& Slv,
-                                boost::shared_ptr<GroundCoordinate>& Gc,
+                                std::shared_ptr<GroundCoordinate>& Gc,
                                 double& Light_time,
                                 const std::string& Corr_type = "CN+S",
                                 const std::string& Method = "Ellipsoid");

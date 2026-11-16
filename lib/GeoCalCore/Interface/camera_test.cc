@@ -53,10 +53,10 @@ namespace {
 using AD = AutoDerivative<double>;
 using ADV = std::vector<AD>;
 
-boost::shared_ptr<QuaternionCamera> make_qcam()
+std::shared_ptr<QuaternionCamera> make_qcam()
 {
   SimpleCamera cam1;
-  return boost::make_shared<QuaternionCamera>(
+  return std::make_shared<QuaternionCamera>(
       quat_rot_z(cam1.epsilon()) * quat_rot_y(cam1.beta()) *
           quat_rot_x(cam1.delta()),
       cam1.number_line(0), cam1.number_sample(0), cam1.line_pitch() / 1e-3,
@@ -71,7 +71,7 @@ BOOST_AUTO_TEST_CASE(camera_derivative_wrt_look_vector)
   // against finite difference, and the reverse. These are the 2x3 and 3x2
   // Jacobians that the IPI and other classes depend on.
   SimpleCamera simple;
-  boost::shared_ptr<QuaternionCamera> qcam = make_qcam();
+  std::shared_ptr<QuaternionCamera> qcam = make_qcam();
   std::vector<Camera*> cams;
   cams.push_back(&simple);
   cams.push_back(qcam.get());
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(camera_derivative_wrt_parameter)
   // Derivatives with respect to the camera parameters. Parameters are
   // epsilon, beta and delta, which are angles in radians (and we apply
   // the finite difference on the same).
-  boost::shared_ptr<QuaternionCamera> qcam = make_qcam();
+  std::shared_ptr<QuaternionCamera> qcam = make_qcam();
   qcam->fit_epsilon(true);
   qcam->fit_beta(true);
   qcam->fit_delta(true);
@@ -180,7 +180,7 @@ BOOST_AUTO_TEST_CASE(camera_derivative_wrt_parameter)
 
 BOOST_AUTO_TEST_CASE(sub_camera_test)
 {
-  SubCamera c(boost::make_shared<SimpleCamera>(), 0, 100, 1, 1000);
+  SubCamera c(std::make_shared<SimpleCamera>(), 0, 100, 1, 1000);
   FrameCoordinate f1(1, 2);
   ScLookVector sl = c.sc_look_vector(f1, 0);
   FrameCoordinate f2 = c.frame_coordinate(sl, 0);
@@ -204,11 +204,11 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Camera> cam(new SimpleCamera());
+  std::shared_ptr<Camera> cam(new SimpleCamera());
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
+  std::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
   FrameCoordinate f1(1, 2);
   ScLookVector sl = cam->sc_look_vector(f1, 0);
   BOOST_CHECK_EQUAL(camr->number_band(), 1);
@@ -223,12 +223,12 @@ BOOST_AUTO_TEST_CASE(serialization2)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Camera> cam = boost::make_shared<SubCamera>(
-      boost::make_shared<SimpleCamera>(), 0, 100, 1, 1000);
+  std::shared_ptr<Camera> cam = std::make_shared<SubCamera>(
+      std::make_shared<SimpleCamera>(), 0, 100, 1, 1000);
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
+  std::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
   FrameCoordinate f1(1, 2);
   ScLookVector sl = cam->sc_look_vector(f1, 0);
   BOOST_CHECK_EQUAL(camr->number_band(), 1);

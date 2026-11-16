@@ -475,7 +475,7 @@ public:
     notify_update();
   }
 private:
-  boost::shared_ptr<GlasGfmCameraModelImp> model_;
+  std::shared_ptr<GlasGfmCameraModelImp> model_;
   void init_model();
   AutoDerivative<double> focal_length_;
   // Focal length, in mm.

@@ -176,7 +176,7 @@ void RsmLowOrderPolynomial::fit(const ImageGroundConnection& Igc,
               Min_sample + (Max_sample - Min_sample) / (nsample_fit_ - 1.0) * j;
           double h =
               Min_height + (Max_height - Min_height) / (nheight_fit_ - 1.0) * k;
-          boost::shared_ptr<GroundCoordinate> gc =
+          std::shared_ptr<GroundCoordinate> gc =
               Igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h);
           line.push_back(ln);
           sample.push_back(smp);

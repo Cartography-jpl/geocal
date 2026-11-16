@@ -1,5 +1,5 @@
 #pragma once
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -17,9 +17,9 @@ struct null_deleter {
 /// is not deleted when the shared_ptr is.
 //-----------------------------------------------------------------------
 
-template<class T> boost::shared_ptr<T> const_pointer(const T& t)
+template<class T> std::shared_ptr<T> const_pointer(const T& t)
 {
-  return boost::shared_ptr<T>(const_cast<T*>(&t), null_deleter());
+  return std::shared_ptr<T>(const_cast<T*>(&t), null_deleter());
 }
 
 //-----------------------------------------------------------------------
@@ -27,9 +27,9 @@ template<class T> boost::shared_ptr<T> const_pointer(const T& t)
 /// is not deleted when the shared_ptr is.
 //-----------------------------------------------------------------------
 
-template<class T> boost::shared_ptr<T> to_ptr(T& t)
+template<class T> std::shared_ptr<T> to_ptr(T& t)
 {
-  return boost::shared_ptr<T>(&t, null_deleter());
+  return std::shared_ptr<T>(&t, null_deleter());
 }
 
 }

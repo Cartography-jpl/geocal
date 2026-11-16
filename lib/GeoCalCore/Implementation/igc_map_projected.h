@@ -16,7 +16,7 @@ namespace GeoCal {
 
 class IgcMapProjectedBase : public Printable<IgcMapProjectedBase> {
 public:
-  const boost::shared_ptr<ImageGroundConnection>& igc_original() const
+  const std::shared_ptr<ImageGroundConnection>& igc_original() const
   {
     return igc_original_;
   }
@@ -32,11 +32,11 @@ public:
   virtual void print(std::ostream& Os) const { Os << "IgcMapProjectedBase"; }
 protected:
   IgcMapProjectedBase(const MapInfo& Mi,
-                      const boost::shared_ptr<ImageGroundConnection>& Igc,
+                      const std::shared_ptr<ImageGroundConnection>& Igc,
                       int Grid_spacing, int Avg_fact, bool Read_into_memory,
                       double Fill_value);
-  boost::shared_ptr<ImageGroundConnection> igc_original_;
-  boost::shared_ptr<ImageGroundConnection> igc_;
+  std::shared_ptr<ImageGroundConnection> igc_original_;
+  std::shared_ptr<ImageGroundConnection> igc_;
   int avg_factor_{};
   int grid_spacing_{};
   double fill_value_{};
@@ -81,7 +81,7 @@ protected:
 class IgcMapProjected : public CalcRaster, public IgcMapProjectedBase {
 public:
   IgcMapProjected(const MapInfo& Mi,
-                  const boost::shared_ptr<ImageGroundConnection>& Igc,
+                  const std::shared_ptr<ImageGroundConnection>& Igc,
                   int Grid_spacing = 1, int Avg_fact = -1,
                   bool Read_into_memory = true, int Number_tile_line = -1,
                   int Number_tile_sample = -1, double Fill_value = 0.0);
@@ -129,7 +129,7 @@ class IgcMapProjectedMultiBand : public CalcRasterMultiBand,
                                  public IgcMapProjectedBase {
 public:
   IgcMapProjectedMultiBand(const MapInfo& Mi,
-                           const boost::shared_ptr<ImageGroundConnection>& Igc,
+                           const std::shared_ptr<ImageGroundConnection>& Igc,
                            int Grid_spacing = 1, int Avg_fact = -1,
                            bool Read_into_memory = true,
                            int Number_tile_line = -1,

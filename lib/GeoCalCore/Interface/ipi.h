@@ -74,13 +74,12 @@ namespace GeoCal {
 
 class Ipi : public Printable<Ipi> {
 public:
-  Ipi(const boost::shared_ptr<Orbit>& Orb, const boost::shared_ptr<Camera>& Cam,
+  Ipi(const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<Camera>& Cam,
       int Band, Time Tmin, Time Tmax,
-      const boost::shared_ptr<TimeTable>& Tt = boost::shared_ptr<TimeTable>(),
-      const boost::shared_ptr<Refraction>& Ref =
-          boost::shared_ptr<Refraction>(),
-      const boost::shared_ptr<VelocityAberration>& Vabb =
-          boost::shared_ptr<VelocityAberration>(),
+      const std::shared_ptr<TimeTable>& Tt = std::shared_ptr<TimeTable>(),
+      const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
+      const std::shared_ptr<VelocityAberration>& Vabb =
+          std::shared_ptr<VelocityAberration>(),
       double Local_time_window_size = 5.0, double Root_min_separation = 30.0,
       double Time_tolerance = 1e-6, double Max_frame_extend = 1000);
   void image_coordinate(const GroundCoordinate& Gp, ImageCoordinate& Ic,
@@ -116,8 +115,7 @@ public:
                        FrameCoordinateWithDerivative& Fres,
                        bool& Success) const;
   void print(std::ostream& Os) const;
-  std::vector<boost::shared_ptr<GroundCoordinate>>
-  footprint(const Dem& D) const;
+  std::vector<std::shared_ptr<GroundCoordinate>> footprint(const Dem& D) const;
 
   //-----------------------------------------------------------------------
   /// Indicates if we adjust the times to match when we actually have
@@ -134,49 +132,49 @@ public:
   /// Orbit that we are using.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Orbit>& orbit() const { return orb; }
-  void orbit(const boost::shared_ptr<Orbit>& Orb) { orb = Orb; }
+  const std::shared_ptr<Orbit>& orbit() const { return orb; }
+  void orbit(const std::shared_ptr<Orbit>& Orb) { orb = Orb; }
 
   //-----------------------------------------------------------------------
   /// Camera that we are using.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Camera>& camera() const { return cam; }
-  void camera(const boost::shared_ptr<Camera>& Cam) { cam = Cam; }
+  const std::shared_ptr<Camera>& camera() const { return cam; }
+  void camera(const std::shared_ptr<Camera>& Cam) { cam = Cam; }
 
   //-----------------------------------------------------------------------
   /// TimeTable that we are using.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<TimeTable>& time_table() const { return tt; }
-  void time_table(const boost::shared_ptr<TimeTable>& Tt) { tt = Tt; }
+  const std::shared_ptr<TimeTable>& time_table() const { return tt; }
+  void time_table(const std::shared_ptr<TimeTable>& Tt) { tt = Tt; }
 
   //-----------------------------------------------------------------------
   /// Synonym of orbit, for backwards compatibility. This is deprecated,
   /// you should use the new orbit() name.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Orbit>& orbit_ptr() const { return orb; }
-  const boost::shared_ptr<TimeTable>& time_table_ptr() const { return tt; }
-  const boost::shared_ptr<Camera>& camera_ptr() const { return cam; }
+  const std::shared_ptr<Orbit>& orbit_ptr() const { return orb; }
+  const std::shared_ptr<TimeTable>& time_table_ptr() const { return tt; }
+  const std::shared_ptr<Camera>& camera_ptr() const { return cam; }
 
   //-----------------------------------------------------------------------
   /// Refraction that we are using.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Refraction>& refraction() const { return ref; }
-  void refraction(const boost::shared_ptr<Refraction>& Ref) { ref = Ref; }
+  const std::shared_ptr<Refraction>& refraction() const { return ref; }
+  void refraction(const std::shared_ptr<Refraction>& Ref) { ref = Ref; }
 
   //-----------------------------------------------------------------------
   /// VelocityAberration object we are using. May be null if we are using
   /// the default first order approximation.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<VelocityAberration>& velocity_aberration() const
+  const std::shared_ptr<VelocityAberration>& velocity_aberration() const
   {
     return velocity_aberration_;
   }
-  void velocity_aberration(const boost::shared_ptr<VelocityAberration>& V)
+  void velocity_aberration(const std::shared_ptr<VelocityAberration>& V)
   {
     velocity_aberration_ = V;
   }
@@ -231,12 +229,12 @@ public:
 
   double max_frame_extend() const { return max_frame_extend_; }
 private:
-  boost::shared_ptr<Orbit> orb;
-  boost::shared_ptr<Camera> cam;
+  std::shared_ptr<Orbit> orb;
+  std::shared_ptr<Camera> cam;
   int band_{}; ///< Camera band to use.
-  boost::shared_ptr<TimeTable> tt;
-  boost::shared_ptr<Refraction> ref;
-  boost::shared_ptr<VelocityAberration> velocity_aberration_;
+  std::shared_ptr<TimeTable> tt;
+  std::shared_ptr<Refraction> ref;
+  std::shared_ptr<VelocityAberration> velocity_aberration_;
   Time min_time_;                   ///< Minimum time we search around
   Time max_time_;                   ///< Maximum time we search around
   mutable Time last_time;           ///< Time from last point we did IPI

@@ -84,7 +84,7 @@ void TleOrbit::fill_in_elems() const
 }
 
 // See base class for description
-boost::shared_ptr<OrbitData> TleOrbit::orbit_data(Time T) const
+std::shared_ptr<OrbitData> TleOrbit::orbit_data(Time T) const
 {
   range_check(T, min_time(), max_time());
   fill_in_elems();
@@ -114,9 +114,9 @@ boost::shared_ptr<OrbitData> TleOrbit::orbit_data(Time T) const
   double sc_to_ci[3][3] = {
       {x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}};
 
-  boost::shared_ptr<CartesianInertial> pci(new Eci(p(0), p(1), p(2)));
+  std::shared_ptr<CartesianInertial> pci(new Eci(p(0), p(1), p(2)));
   std::array<double, 3> v2 = {{v(0), v(1), v(2)}};
-  return boost::shared_ptr<OrbitData>(
+  return std::shared_ptr<OrbitData>(
       new QuaternionOrbitData(T, pci, v2, matrix_to_quaternion(sc_to_ci)));
 }
 

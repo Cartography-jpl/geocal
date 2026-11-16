@@ -37,17 +37,16 @@ public:
 
   Ecr() = default;
 
-  boost::shared_ptr<CartesianInertial>
+  std::shared_ptr<CartesianInertial>
   convert_to_ci(const Time& T) const override;
 
   //-----------------------------------------------------------------------
   /// Create an instance of Ecr.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<CartesianFixed>
-  create(std::array<double, 3> P) const override
+  std::shared_ptr<CartesianFixed> create(std::array<double, 3> P) const override
   {
-    return boost::shared_ptr<CartesianFixed>(new Ecr(P));
+    return std::shared_ptr<CartesianFixed>(new Ecr(P));
   }
 
   //-----------------------------------------------------------------------
@@ -79,7 +78,7 @@ public:
   double min_radius_reference_surface() const override;
   double latitude() const override;
   double longitude() const override;
-  boost::shared_ptr<CartesianFixed> reference_surface_intersect_approximate(
+  std::shared_ptr<CartesianFixed> reference_surface_intersect_approximate(
       const CartesianFixedLookVector& Cl,
       double Height_reference_surface = 0) const override;
   void print(std::ostream& Os) const override;

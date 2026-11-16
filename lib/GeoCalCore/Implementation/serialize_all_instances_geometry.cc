@@ -37,7 +37,7 @@ template<class T> void check_lv_ad(const T& a, const T& b)
 template<class T> void add_lv(SerializeInstanceTable& t, const char* name)
 {
   add_object<T>(
-      t, name, []() { return boost::make_shared<T>(1.5, -2.25, 3.125); },
+      t, name, []() { return std::make_shared<T>(1.5, -2.25, 3.125); },
       check_lv<T>);
 }
 
@@ -46,8 +46,8 @@ template<class T> void add_lv_ad(SerializeInstanceTable& t, const char* name)
   add_object<T>(
       t, name,
       []() {
-        return boost::make_shared<T>(ad(1.5, 1, 2), ad(-2.25, 3, 4),
-                                     ad(3.125, 5, 6));
+        return std::make_shared<T>(ad(1.5, 1, 2), ad(-2.25, 3, 4),
+                                   ad(3.125, 5, 6));
       },
       check_lv_ad<T>);
 }
@@ -79,21 +79,21 @@ void GeoCal::add_serialize_instances_geometry(SerializeInstanceTable& t)
 
   add_object<FrameCoordinate>(
       t, "FrameCoordinate",
-      []() { return boost::make_shared<FrameCoordinate>(1.5, 2.5); },
+      []() { return std::make_shared<FrameCoordinate>(1.5, 2.5); },
       [](const FrameCoordinate& a, const FrameCoordinate& b) {
         BOOST_CHECK_CLOSE(a.line, b.line, 1e-8);
         BOOST_CHECK_CLOSE(a.sample, b.sample, 1e-8);
       });
   add_object<FrameCoordinateWithDerivative>(
       t, "FrameCoordinateWithDerivative", []() {
-        auto f = boost::make_shared<FrameCoordinateWithDerivative>();
+        auto f = std::make_shared<FrameCoordinateWithDerivative>();
         f->line = ad(1.5, 1, 2);
         f->sample = ad(2.5, 3, 4);
         return f;
       });
   add_object<VicarImageCoordinate>(
       t, "VicarImageCoordinate",
-      []() { return boost::make_shared<VicarImageCoordinate>(1.5, 2.5); },
+      []() { return std::make_shared<VicarImageCoordinate>(1.5, 2.5); },
       [](const VicarImageCoordinate& a, const VicarImageCoordinate& b) {
         BOOST_CHECK_CLOSE(a.line, b.line, 1e-8);
         BOOST_CHECK_CLOSE(a.sample, b.sample, 1e-8);
@@ -101,8 +101,8 @@ void GeoCal::add_serialize_instances_geometry(SerializeInstanceTable& t)
   add_object<ImageCoordinateWithDerivative>(
       t, "ImageCoordinateWithDerivative",
       []() {
-        return boost::make_shared<ImageCoordinateWithDerivative>(ad(1.5, 1, 2),
-                                                                 ad(2.5, 3, 4));
+        return std::make_shared<ImageCoordinateWithDerivative>(ad(1.5, 1, 2),
+                                                               ad(2.5, 3, 4));
       },
       [](const ImageCoordinateWithDerivative& a,
          const ImageCoordinateWithDerivative& b) {
@@ -111,7 +111,7 @@ void GeoCal::add_serialize_instances_geometry(SerializeInstanceTable& t)
       });
   add_object<Geodetic360>(
       t, "Geodetic360",
-      []() { return boost::make_shared<Geodetic360>(10.5, 200.25, 30.0); },
+      []() { return std::make_shared<Geodetic360>(10.5, 200.25, 30.0); },
       [](const Geodetic360& a, const Geodetic360& b) {
         BOOST_CHECK_CLOSE(a.latitude(), b.latitude(), 1e-8);
         BOOST_CHECK_CLOSE(a.longitude(), b.longitude(), 1e-8);
@@ -120,21 +120,21 @@ void GeoCal::add_serialize_instances_geometry(SerializeInstanceTable& t)
       });
   add_object<Geodetic360Converter>(
       t, "Geodetic360Converter",
-      []() { return boost::make_shared<Geodetic360Converter>(); },
+      []() { return std::make_shared<Geodetic360Converter>(); },
       [](const Geodetic360Converter& a, const Geodetic360Converter& b) {
         BOOST_CHECK(a.is_same(b));
       });
   add_object<GeodeticRadian2piConverter>(
       t, "GeodeticRadian2piConverter",
-      []() { return boost::make_shared<GeodeticRadian2piConverter>(); },
+      []() { return std::make_shared<GeodeticRadian2piConverter>(); },
       [](const GeodeticRadian2piConverter& a,
          const GeodeticRadian2piConverter& b) { BOOST_CHECK(a.is_same(b)); });
   add_object<NoVelocityAberration>(t, "NoVelocityAberration", []() {
-    return boost::make_shared<NoVelocityAberration>();
+    return std::make_shared<NoVelocityAberration>();
   });
   add_object<VelocityAberrationFirstOrder>(
       t, "VelocityAberrationFirstOrder",
-      []() { return boost::make_shared<VelocityAberrationFirstOrder>(); });
+      []() { return std::make_shared<VelocityAberrationFirstOrder>(); });
 
   add_object<ArrayAd<double, 1>>(
       t, "ArrayAd<double,1>",
@@ -143,7 +143,7 @@ void GeoCal::add_serialize_instances_geometry(SerializeInstanceTable& t)
         Array<double, 2> j(3, 2);
         v = 1, 2, 3;
         j = 1, 2, 3, 4, 5, 6;
-        return boost::make_shared<ArrayAd<double, 1>>(v, j);
+        return std::make_shared<ArrayAd<double, 1>>(v, j);
       },
       check_array_ad<1>);
   add_object<ArrayAd<double, 2>>(
@@ -153,7 +153,7 @@ void GeoCal::add_serialize_instances_geometry(SerializeInstanceTable& t)
         Array<double, 3> j(2, 2, 2);
         v = 1, 2, 3, 4;
         j = 1, 2, 3, 4, 5, 6, 7, 8;
-        return boost::make_shared<ArrayAd<double, 2>>(v, j);
+        return std::make_shared<ArrayAd<double, 2>>(v, j);
       },
       check_array_ad<2>);
   add_object<ArrayAd<double, 3>>(
@@ -163,7 +163,7 @@ void GeoCal::add_serialize_instances_geometry(SerializeInstanceTable& t)
         Array<double, 4> j(2, 1, 2, 2);
         v = 1, 2, 3, 4;
         j = 1, 2, 3, 4, 5, 6, 7, 8;
-        return boost::make_shared<ArrayAd<double, 3>>(v, j);
+        return std::make_shared<ArrayAd<double, 3>>(v, j);
       },
       check_array_ad<3>);
   add_object<ArrayAd<double, 4>>(
@@ -173,7 +173,7 @@ void GeoCal::add_serialize_instances_geometry(SerializeInstanceTable& t)
         Array<double, 5> j(1, 2, 1, 2, 2);
         v = 1, 2, 3, 4;
         j = 1, 2, 3, 4, 5, 6, 7, 8;
-        return boost::make_shared<ArrayAd<double, 4>>(v, j);
+        return std::make_shared<ArrayAd<double, 4>>(v, j);
       },
       check_array_ad<4>);
 }

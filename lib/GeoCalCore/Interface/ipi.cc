@@ -45,11 +45,10 @@ GEOCAL_IMPLEMENT(Ipi);
 /// time with a accuracy given by Time_tolerance.
 //-----------------------------------------------------------------------
 
-Ipi::Ipi(const boost::shared_ptr<Orbit>& Orb,
-         const boost::shared_ptr<Camera>& Cam, int Band, Time Tmin, Time Tmax,
-         const boost::shared_ptr<TimeTable>& Tt,
-         const boost::shared_ptr<Refraction>& Ref,
-         const boost::shared_ptr<VelocityAberration>& Vabb,
+Ipi::Ipi(const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<Camera>& Cam,
+         int Band, Time Tmin, Time Tmax, const std::shared_ptr<TimeTable>& Tt,
+         const std::shared_ptr<Refraction>& Ref,
+         const std::shared_ptr<VelocityAberration>& Vabb,
          double Local_time_window_size, double Root_min_separation,
          double Time_tolerance, double Max_frame_extend)
   : orb(Orb), cam(Cam), band_(Band), tt(Tt), ref(Ref),
@@ -260,12 +259,10 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
 {
   class IpiEq : public DFunctor {
   public:
-    IpiEq(const boost::shared_ptr<Camera>& Cam,
-          const boost::shared_ptr<Orbit>& Orb,
-          const boost::shared_ptr<CartesianFixed>& P,
-          const boost::shared_ptr<Refraction>& Ref,
-          const boost::shared_ptr<VelocityAberration>& Vabb, Time Tmin,
-          int Band)
+    IpiEq(const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Orbit>& Orb,
+          const std::shared_ptr<CartesianFixed>& P,
+          const std::shared_ptr<Refraction>& Ref,
+          const std::shared_ptr<VelocityAberration>& Vabb, Time Tmin, int Band)
       : cam(Cam), orb(Orb), p(P), ref(Ref), vabb(Vabb), band(Band), tmin(Tmin)
     {
       height = p->height_reference_surface();
@@ -285,7 +282,7 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
       // velocity_aberration here, this can be pretty rough to find
       // a false root
 
-      boost::shared_ptr<CartesianFixed> p2 = orb->position_cf(tmin + Toffset);
+      std::shared_ptr<CartesianFixed> p2 = orb->position_cf(tmin + Toffset);
       std::array<double, 3> p1 = p->position;
       std::array<double, 3> p3 = p2->position;
       CartesianFixedLookVector lv;
@@ -301,11 +298,11 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
                    *p) > allowed_intersection_error);
     }
   private:
-    boost::shared_ptr<Camera> cam;
-    boost::shared_ptr<Orbit> orb;
-    boost::shared_ptr<CartesianFixed> p;
-    boost::shared_ptr<Refraction> ref;
-    boost::shared_ptr<VelocityAberration> vabb;
+    std::shared_ptr<Camera> cam;
+    std::shared_ptr<Orbit> orb;
+    std::shared_ptr<CartesianFixed> p;
+    std::shared_ptr<Refraction> ref;
+    std::shared_ptr<VelocityAberration> vabb;
     int band;
     Time tmin;
     double height;
@@ -401,7 +398,7 @@ void Ipi::time_with_derivative(const GroundCoordinate& Gp,
                                FrameCoordinateWithDerivative& Fres,
                                bool& Success) const
 {
-  boost::shared_ptr<CartesianFixed> p = Gp.convert_to_cf();
+  std::shared_ptr<CartesianFixed> p = Gp.convert_to_cf();
   std::array<AutoDerivative<double>, 3> pd;
   pd[0] = p->position[0];
   pd[1] = p->position[1];
@@ -417,13 +414,11 @@ void Ipi::time_with_derivative(
 {
   class IpiEq : public DFunctorWithDerivative {
   public:
-    IpiEq(const boost::shared_ptr<Camera>& Cam,
-          const boost::shared_ptr<Orbit>& Orb,
-          const boost::shared_ptr<CartesianFixed> P,
+    IpiEq(const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Orbit>& Orb,
+          const std::shared_ptr<CartesianFixed> P,
           const std::array<AutoDerivative<double>, 3>& P_with_der,
-          const boost::shared_ptr<Refraction>& Ref,
-          const boost::shared_ptr<VelocityAberration>& Vabb, Time Tmin,
-          int Band)
+          const std::shared_ptr<Refraction>& Ref,
+          const std::shared_ptr<VelocityAberration>& Vabb, Time Tmin, int Band)
       : cam(Cam), orb(Orb), p(P), p_with_der(P_with_der), ref(Ref), vabb(Vabb),
         band(Band), tmin(Tmin)
     {
@@ -485,14 +480,14 @@ void Ipi::time_with_derivative(
       // Note we don't need to worry about refraction or
       // velocity_aberration here, this can be pretty rough to find
       // a false root
-      boost::shared_ptr<CartesianFixed> p2 = orb->position_cf(tmin + Toffset);
+      std::shared_ptr<CartesianFixed> p2 = orb->position_cf(tmin + Toffset);
       std::array<double, 3> p1 = p->position;
       std::array<double, 3> p3 = p2->position;
       CartesianFixedLookVector lv;
       lv.look_vector[0] = p1[0] - p3[0];
       lv.look_vector[1] = p1[1] - p3[1];
       lv.look_vector[2] = p1[2] - p3[2];
-      boost::shared_ptr<OrbitData> od = orb->orbit_data(tmin + Toffset);
+      std::shared_ptr<OrbitData> od = orb->orbit_data(tmin + Toffset);
       const double allowed_intersection_error = 50000;
       // How far off we can be from actual position
       // of point and still call it a true
@@ -503,12 +498,12 @@ void Ipi::time_with_derivative(
                    *p) > allowed_intersection_error);
     }
   private:
-    boost::shared_ptr<Camera> cam;
-    boost::shared_ptr<Orbit> orb;
-    boost::shared_ptr<CartesianFixed> p;
+    std::shared_ptr<Camera> cam;
+    std::shared_ptr<Orbit> orb;
+    std::shared_ptr<CartesianFixed> p;
     std::array<AutoDerivative<double>, 3> p_with_der;
-    boost::shared_ptr<Refraction> ref;
-    boost::shared_ptr<VelocityAberration> vabb;
+    std::shared_ptr<Refraction> ref;
+    std::shared_ptr<VelocityAberration> vabb;
     int band;
     Time tmin;
     double height;
@@ -641,13 +636,13 @@ double Ipi::resolution_meter() const
 /// footprint of the orbit data at the start and end of the time range.
 //-----------------------------------------------------------------------
 
-std::vector<boost::shared_ptr<GroundCoordinate>>
+std::vector<std::shared_ptr<GroundCoordinate>>
 Ipi::footprint(const Dem& D) const
 {
   // TODO Include refraction and velocity_aberration
-  std::vector<boost::shared_ptr<GroundCoordinate>> fp =
+  std::vector<std::shared_ptr<GroundCoordinate>> fp =
       orbit()->orbit_data(min_time())->footprint(*camera(), D, 30, band());
-  std::vector<boost::shared_ptr<GroundCoordinate>> fp2 =
+  std::vector<std::shared_ptr<GroundCoordinate>> fp2 =
       orbit()
           ->orbit_data(max_time() - time_tolerance_)
           ->footprint(*camera(), D, 30, band());

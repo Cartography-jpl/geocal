@@ -210,12 +210,12 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<MspiParaxialTransform> p(
+  std::shared_ptr<MspiParaxialTransform> p(
       new MspiParaxialTransform(test_data_dir() + "mspi_camera_test.config"));
   std::string d = serialize_write_string(p);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<MspiParaxialTransform> pr =
+  std::shared_ptr<MspiParaxialTransform> pr =
       serialize_read_string<MspiParaxialTransform>(d);
   double real_x, real_y;
   pr->paraxial_to_real(32, 0.1, -0.2, real_x, real_y);

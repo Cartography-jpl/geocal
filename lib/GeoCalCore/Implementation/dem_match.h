@@ -33,8 +33,8 @@ public:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  DemMatch(const boost::shared_ptr<ImageToImageMatch>& Match,
-           const boost::shared_ptr<RayIntersect>& Ray_intersect,
+  DemMatch(const std::shared_ptr<ImageToImageMatch>& Match,
+           const std::shared_ptr<RayIntersect>& Ray_intersect,
            double Max_dist_good_point)
     : all_stat(new Statistic), good_stat(new Statistic),
       diagnostic_value(MAX_DIAGNOSTIC_VALUE + 2), match_(Match),
@@ -54,8 +54,8 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "DemMatch\n"; }
 
-  boost::shared_ptr<ImageToImageMatch> match() const { return match_; }
-  boost::shared_ptr<RayIntersect> ray_intersect() const { return ri; }
+  std::shared_ptr<ImageToImageMatch> match() const { return match_; }
+  std::shared_ptr<RayIntersect> ray_intersect() const { return ri; }
   double max_distance() const { return max_dist; }
 
   //-----------------------------------------------------------------------
@@ -90,7 +90,7 @@ public:
   /// all matches (including those later rejected).
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Statistic>& all_distance_stat() const
+  const std::shared_ptr<Statistic>& all_distance_stat() const
   {
     return all_stat;
   }
@@ -100,16 +100,16 @@ public:
   /// including matches that are accepted as good points.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Statistic>& good_distance_stat() const
+  const std::shared_ptr<Statistic>& good_distance_stat() const
   {
     return good_stat;
   }
 private:
   mutable int npoint{0};
-  mutable boost::shared_ptr<Statistic> all_stat, good_stat;
+  mutable std::shared_ptr<Statistic> all_stat, good_stat;
   mutable blitz::Array<int, 1> diagnostic_value;
-  boost::shared_ptr<ImageToImageMatch> match_;
-  boost::shared_ptr<RayIntersect> ri;
+  std::shared_ptr<ImageToImageMatch> match_;
+  std::shared_ptr<RayIntersect> ri;
   double max_dist;
 
   // Scratch variables used between functions.
@@ -119,7 +119,7 @@ private:
   mutable std::vector<ImageCoordinate> ic1v, ic2v;
   mutable ImageCoordinate ic1, ic2;
   mutable double line_sigma{}, sample_sigma{}, dist{};
-  mutable boost::shared_ptr<CartesianFixed> p;
+  mutable std::shared_ptr<CartesianFixed> p;
   mutable bool success{}, include_ic{};
   mutable int diagnosticv{};
   void process_setup() const;

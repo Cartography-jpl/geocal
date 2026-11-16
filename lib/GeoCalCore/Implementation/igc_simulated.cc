@@ -11,8 +11,8 @@ using namespace blitz;
 //-----------------------------------------------------------------------
 
 IgcSimulated::IgcSimulated(
-    const boost::shared_ptr<ImageGroundConnection>& Igc,
-    const boost::shared_ptr<RasterImage>& Map_projected_image, int Avg_fact,
+    const std::shared_ptr<ImageGroundConnection>& Igc,
+    const std::shared_ptr<RasterImage>& Map_projected_image, int Avg_fact,
     bool Read_into_memory, int Number_tile_line, int Number_tile_sample,
     double Fill_value)
   : CalcRaster(Igc->number_line(), Igc->number_sample()), igc_(Igc),
@@ -44,7 +44,7 @@ void IgcSimulated::calc(int Lstart, int Sstart) const
 {
   for(int i = 0; i < data.rows(); ++i)
     for(int j = 0; j < data.cols(); ++j) {
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           igc_->ground_coordinate(ImageCoordinate(Lstart + i, Sstart + j));
       ImageCoordinate ic = img_avg_->coordinate(*gc);
       if(ic.line < 0 || ic.line > img_avg_->number_line() - 1 ||

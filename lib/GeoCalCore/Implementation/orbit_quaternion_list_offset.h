@@ -32,7 +32,7 @@ public:
   //-----------------------------------------------------------------------
 
   OrbitQuaternionListOffset(
-      const boost::shared_ptr<OrbitQuaternionList>& Orbit_underlying,
+      const std::shared_ptr<OrbitQuaternionList>& Orbit_underlying,
       const blitz::Array<double, 1>& Position_offset_sc_coordinate)
     : orbit_underlying_(Orbit_underlying),
       pos_off_(Position_offset_sc_coordinate)
@@ -44,9 +44,9 @@ public:
   /// Return the base orbit we are applying the offset to.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<OrbitQuaternionList> orbit_underlying() const
+  std::shared_ptr<OrbitQuaternionList> orbit_underlying() const
   {
-    return boost::dynamic_pointer_cast<OrbitQuaternionList>(orbit_underlying_);
+    return std::dynamic_pointer_cast<OrbitQuaternionList>(orbit_underlying_);
   }
 
   //-----------------------------------------------------------------------
@@ -61,13 +61,12 @@ public:
 
   void print(std::ostream& Os) const override;
 protected:
-  boost::shared_ptr<QuaternionOrbitData>
-  orbit_data_create(Time T) const override;
+  std::shared_ptr<QuaternionOrbitData> orbit_data_create(Time T) const override;
   OrbitQuaternionListOffset() = default;
 private:
   // These needs to be a Orbit for boost serialization, however it is
   // is actually of the type OrbitQuaternionList.
-  boost::shared_ptr<Orbit> orbit_underlying_;
+  std::shared_ptr<Orbit> orbit_underlying_;
   blitz::Array<double, 1> pos_off_;
   void init();
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
@@ -85,7 +84,7 @@ public:
   //-----------------------------------------------------------------------
 
   OrbitScCoorOffset(
-      const boost::shared_ptr<Orbit>& Orbit_underlying,
+      const std::shared_ptr<Orbit>& Orbit_underlying,
       const blitz::Array<double, 1>& Position_offset_sc_coordinate)
     : Orbit(Orbit_underlying->min_time(), Orbit_underlying->max_time()),
       orbit_underlying_(Orbit_underlying),
@@ -97,10 +96,7 @@ public:
   /// Return the base orbit we are applying the offset to.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<Orbit> orbit_underlying() const
-  {
-    return orbit_underlying_;
-  }
+  std::shared_ptr<Orbit> orbit_underlying() const { return orbit_underlying_; }
 
   //-----------------------------------------------------------------------
   /// Return the position offset, in the spacecraft coordinate system,
@@ -114,8 +110,8 @@ public:
 
   void print(std::ostream& Os) const override;
 
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if
@@ -127,7 +123,7 @@ protected:
 private:
   // These needs to be a Orbit for boost serialization, however it is
   // is actually of the type OrbitQuaternionList.
-  boost::shared_ptr<Orbit> orbit_underlying_;
+  std::shared_ptr<Orbit> orbit_underlying_;
   blitz::Array<double, 1> pos_off_;
   GEOCAL_SERIALIZABLE();
 };

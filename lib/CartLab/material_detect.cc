@@ -74,9 +74,9 @@ bool material_class_sort(const MaterialDetect::MaterialClass& M1,
 //-----------------------------------------------------------------------
 
 MaterialDetect::MaterialDetect(
-    const boost::shared_ptr<RasterImage>& Pan_data,
-    const boost::shared_ptr<RasterImage>& Pan_diff,
-    const boost::shared_ptr<RasterImageMultiBand>& Mulspect,
+    const std::shared_ptr<RasterImage>& Pan_data,
+    const std::shared_ptr<RasterImage>& Pan_diff,
+    const std::shared_ptr<RasterImageMultiBand>& Mulspect,
     const blitz::Array<double, 1>& Pan_diff_threshold,
     const blitz::Array<double, 1>& Spectral_diff_threshold,
     const blitz::Array<int, 1>& Class_priority, const std::string& Ibis_fname,
@@ -161,10 +161,10 @@ MaterialDetect::MaterialDetect(
 /// more easily in xvd (which prefers integers).
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RasterImage>
+std::shared_ptr<RasterImage>
 MaterialDetect::closest_material_raster_image() const
 {
-  return boost::shared_ptr<RasterImage>(new RasterImageWrapClosest(*this));
+  return std::shared_ptr<RasterImage>(new RasterImageWrapClosest(*this));
 }
 
 //-----------------------------------------------------------------------
@@ -174,10 +174,10 @@ MaterialDetect::closest_material_raster_image() const
 /// more easily in xvd (which prefers integers).
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RasterImageMultiBand>
+std::shared_ptr<RasterImageMultiBand>
 MaterialDetect::material_raster_image() const
 {
-  boost::shared_ptr<RasterImageMultiBandVariable> res(
+  std::shared_ptr<RasterImageMultiBandVariable> res(
       new RasterImageMultiBandVariable);
   std::set<int> class_id;
   for(const MaterialClass& mc : material)
@@ -193,10 +193,10 @@ MaterialDetect::material_raster_image() const
 /// more easily in xvd (which prefers integers).
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RasterImage>
+std::shared_ptr<RasterImage>
 MaterialDetect::material_raster_image(int Class_id) const
 {
-  return boost::shared_ptr<RasterImage>(
+  return std::shared_ptr<RasterImage>(
       new RasterImageWrapMaterial(*this, Class_id));
 }
 

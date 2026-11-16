@@ -61,8 +61,8 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_data_derivative_ci)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianInertial> p0 = orb.position_ci(t2.value());
-  boost::shared_ptr<CartesianInertial> p1 = orb.position_ci(t2.value() + eps);
+  std::shared_ptr<CartesianInertial> p0 = orb.position_ci(t2.value());
+  std::shared_ptr<CartesianInertial> p1 = orb.position_ci(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
@@ -185,8 +185,8 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_data_derivative_cf)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianFixed> p0 = orb.position_cf(t2.value());
-  boost::shared_ptr<CartesianFixed> p1 = orb.position_cf(t2.value() + eps);
+  std::shared_ptr<CartesianFixed> p0 = orb.position_cf(t2.value());
+  std::shared_ptr<CartesianFixed> p1 = orb.position_cf(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
@@ -256,8 +256,8 @@ BOOST_AUTO_TEST_CASE(orbit_data_offset)
 {
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
   KeplerOrbit orb(t, t + 100.0);
-  boost::shared_ptr<QuaternionOrbitData> od =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t + 50));
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t + 50));
   std::array<AutoDerivative<double>, 3> poff = {
       {AutoDerivative<double>(10, 0, 6), AutoDerivative<double>(20, 1, 6),
        AutoDerivative<double>(30, 2, 6)}};
@@ -294,12 +294,12 @@ BOOST_AUTO_TEST_CASE(serialization_quaternion_orbit_data)
     return;
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
   KeplerOrbit orb(t, t + 100.0);
-  boost::shared_ptr<QuaternionOrbitData> od =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t + 50));
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t + 50));
   std::string d = serialize_write_string(od);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<QuaternionOrbitData> odr =
+  std::shared_ptr<QuaternionOrbitData> odr =
       serialize_read_string<QuaternionOrbitData>(d);
 }
 
@@ -308,11 +308,11 @@ BOOST_AUTO_TEST_CASE(serialization_kepler_orbit)
   if(!have_serialize_supported())
     return;
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit(t, t + 100.0));
+  std::shared_ptr<Orbit> orb(new KeplerOrbit(t, t + 100.0));
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<KeplerOrbit> orbr = serialize_read_string<KeplerOrbit>(d);
+  std::shared_ptr<KeplerOrbit> orbr = serialize_read_string<KeplerOrbit>(d);
   BOOST_CHECK_CLOSE(orbr->min_time() - t, 0.0, 1e-4);
   BOOST_CHECK_CLOSE(orbr->max_time() - t, 100.0, 1e-4);
   BOOST_CHECK_CLOSE(orbr->position_ci(t)->position[0], -1788501.0, 1e-4);
@@ -334,16 +334,15 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_interpolate)
   // the fixed position.
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
   KeplerOrbit orb(t, t + 100.0);
-  boost::shared_ptr<QuaternionOrbitData> od1 =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
-  boost::shared_ptr<QuaternionOrbitData> od2 =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
-          orb.orbit_data(t + 10.0));
+  std::shared_ptr<QuaternionOrbitData> od1 =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+  std::shared_ptr<QuaternionOrbitData> od2 =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t + 10.0));
   BOOST_REQUIRE(od1 && od2);
   Time tm = t + 4.0;
-  boost::shared_ptr<QuaternionOrbitData> r1 =
+  std::shared_ptr<QuaternionOrbitData> r1 =
       QuaternionOrbitData::interpolate(*od1, *od2, tm);
-  boost::shared_ptr<QuaternionOrbitData> r2 =
+  std::shared_ptr<QuaternionOrbitData> r2 =
       QuaternionOrbitData::interpolate(*od1, *od2, TimeWithDerivative(tm));
   for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_CLOSE(r2->position_cf()->position[i],
@@ -352,7 +351,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_interpolate)
                       r1->position_ci()->position[i], 1e-8);
   }
   // And both agree with the orbit itself, to the interpolation error
-  boost::shared_ptr<CartesianInertial> pci = orb.position_ci(tm);
+  std::shared_ptr<CartesianInertial> pci = orb.position_ci(tm);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK(fabs(r2->position_ci()->position[i] - pci->position[i]) < 1.0);
 }
@@ -362,8 +361,8 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_offset)
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
   KeplerOrbit orb(t, t + 100.0);
   // Orbit data from the Kepler orbit is built from inertial coordinates.
-  boost::shared_ptr<QuaternionOrbitData> od_ci =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+  std::shared_ptr<QuaternionOrbitData> od_ci =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
   BOOST_REQUIRE(od_ci);
   // And the same data, but built from cartesian fixed.
   QuaternionOrbitData od_cf(t, od_ci->position_cf(), od_ci->velocity_cf(),
@@ -451,7 +450,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_look_vectors)
 {
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
   KeplerOrbit orb(t, t + 100.0);
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(t);
+  std::shared_ptr<OrbitData> od = orb.orbit_data(t);
   ScLookVector sl(0.01, -0.02, 1.0);
   for(bool aberration : {false, true}) {
     // Round trips between spacecraft, cartesian fixed and inertial. With
@@ -502,7 +501,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_look_vectors)
   // Look vector to a ground point is the difference of positions, in
   // spacecraft coordinates. Includes refraction, which bends the ray
   // a small amount, and a version with derivative.
-  boost::shared_ptr<CartesianFixed> gp =
+  std::shared_ptr<CartesianFixed> gp =
       od->reference_surface_intersect_approximate(SimpleCamera(),
                                                   FrameCoordinate(0, 700));
   // Default includes first order velocity aberration
@@ -518,7 +517,7 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_look_vectors)
   // With refraction the look direction changes slightly, much less than
   // a pixel (about 1.4e-4 radian). The length of the vector is only
   // meaningful as a direction in the refraction case, so compare angles.
-  boost::shared_ptr<Refraction> ref = boost::make_shared<RefractionMsp>();
+  std::shared_ptr<Refraction> ref = std::make_shared<RefractionMsp>();
   ScLookVector slr = od->sc_look_vector(*gp, ref);
   ScLookVectorWithDerivative slrd =
       od->sc_look_vector_with_derivative(*gp, ref);
@@ -569,7 +568,7 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_physics)
   const double GM = 3.986004418e14;
   double r0 = 0, rmin = 1e20, rmax = 0;
   for(int i = 0; i < 20; ++i) {
-    boost::shared_ptr<CartesianInertial> p = orb.position_ci(t + 400.0 * i);
+    std::shared_ptr<CartesianInertial> p = orb.position_ci(t + 400.0 * i);
     double r = std::sqrt(p->position[0] * p->position[0] +
                          p->position[1] * p->position[1] +
                          p->position[2] * p->position[2]);
@@ -593,8 +592,8 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_physics)
   // Orbit data with derivative agrees with plain
   TimeWithDerivative td = TimeWithDerivative::time_pgs(
       AutoDerivative<double>(t.pgs() + 500.0, 0, 1));
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(t + 500.0);
-  boost::shared_ptr<OrbitData> odd = orb.orbit_data(td);
+  std::shared_ptr<OrbitData> od = orb.orbit_data(t + 500.0);
+  std::shared_ptr<OrbitData> odd = orb.orbit_data(td);
   for(std::size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_SMALL(
         odd->position_cf()->position[i] - od->position_cf()->position[i], 1e-3);

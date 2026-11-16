@@ -27,12 +27,12 @@ GEOCAL_IMPLEMENT(Dem);
 /// is higher than the highest point in the world.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed>
+std::shared_ptr<CartesianFixed>
 Dem::intersect(const CartesianFixed& Cf, const CartesianFixedLookVector& Lv,
                double Resolution, double Max_height) const
 {
   // Find the starting length for the ray.
-  boost::shared_ptr<CartesianFixed> cf2 =
+  std::shared_ptr<CartesianFixed> cf2 =
       Cf.reference_surface_intersect_approximate(Lv, Max_height);
   std::array<double, 3> t(cf2->position);
   for(std::size_t i = 0; i < 3; ++i)
@@ -53,13 +53,13 @@ Dem::intersect(const CartesianFixed& Cf, const CartesianFixedLookVector& Lv,
 /// function of this class.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed>
+std::shared_ptr<CartesianFixed>
 Dem::intersect_start_length(const CartesianFixed& Cf,
                             const CartesianFixedLookVector& Lv,
                             double Resolution, double Start_length) const
 {
   std::array<double, 3> ldir(Lv.direction());
-  boost::shared_ptr<CartesianFixed> cf2 = Cf.create(Cf.position);
+  std::shared_ptr<CartesianFixed> cf2 = Cf.create(Cf.position);
   for(std::size_t i = 0; i < 3; ++i)
     cf2->position[i] += Start_length * ldir[i];
   // Determine how far a unit move in Lv direction step along the earth.

@@ -53,7 +53,7 @@ AirMspiIgc::AirMspiIgc(const std::string& Master_config_file,
     if(extra_config[0] != '/')
       extra_config = Base_directory + "/" + extra_config;
   }
-  boost::shared_ptr<MspiCamera> cam(new MspiCamera(fname, extra_config));
+  std::shared_ptr<MspiCamera> cam(new MspiCamera(fname, extra_config));
   gimbal_.reset(new MspiGimbal(fname, extra_config));
 
   // Get orbit set up
@@ -62,19 +62,18 @@ AirMspiIgc::AirMspiIgc(const std::string& Master_config_file,
   // requested. We can modify the code to support this if needed.
   if(c.value<bool>("use_static_gimbal"))
     throw Exception("We don't currently support static gimbals");
-  boost::shared_ptr<AirMspiOrbit> orb(
-      new AirMspiOrbit(Orbit_file_name, gimbal_));
+  std::shared_ptr<AirMspiOrbit> orb(new AirMspiOrbit(Orbit_file_name, gimbal_));
 
   // Get DEM set up
-  boost::shared_ptr<Dem> dem;
+  std::shared_ptr<Dem> dem;
   double dem_resolution;
   if(c.value<std::string>("terrain_dem_type") == "usgs") {
-    boost::shared_ptr<Datum> datum(
+    std::shared_ptr<Datum> datum(
         new DidDatum(c.value<std::string>("MSL_DATA")));
     dem.reset(new UsgsDem(c.value<std::string>("USGSDATA"), true, datum));
     dem_resolution = 10.0;
   } else if(c.value<std::string>("terrain_dem_type") == "srtm_90m") {
-    boost::shared_ptr<Datum> datum(
+    std::shared_ptr<Datum> datum(
         new DidDatum(c.value<std::string>("MSL_DATA")));
     dem.reset(new Srtm90mDem(c.value<std::string>("USGSDATA"), true, datum));
     dem_resolution = 90.0;
@@ -87,17 +86,17 @@ AirMspiIgc::AirMspiIgc(const std::string& Master_config_file,
   }
 
   // Get the time table and L1B1 data.
-  boost::shared_ptr<AirMspiTimeTable> tt(
+  std::shared_ptr<AirMspiTimeTable> tt(
       new AirMspiTimeTable(L1b1_file_name, Swath_to_use));
   Time tmin = std::max(orb->min_time(), tt->min_time());
   Time tmax = std::min(orb->max_time(), tt->max_time());
   int band = cam->band_number(tt->l1b1_file()->row_number_to_use());
 
-  boost::shared_ptr<RasterImage> img(new AirMspiL1b1(
+  std::shared_ptr<RasterImage> img(new AirMspiL1b1(
       tt->l1b1_file(), Tile_number_line, Tile_number_sample, Number_tile));
 
   // Ready now to initialize ipi and Igc
-  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
+  std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
   initialize(ipi, dem, img, Title, dem_resolution);
   add_object(cam);
   add_object(gimbal_);
@@ -110,10 +109,10 @@ AirMspiIgc::AirMspiIgc(const std::string& Master_config_file,
 /// this from the master configuration file.
 //-----------------------------------------------------------------------
 
-AirMspiIgc::AirMspiIgc(const boost::shared_ptr<Orbit>& Orb,
-                       const boost::shared_ptr<MspiCamera>& Cam,
-                       const boost::shared_ptr<MspiGimbal>& Gim,
-                       const boost::shared_ptr<Dem>& Dem,
+AirMspiIgc::AirMspiIgc(const std::shared_ptr<Orbit>& Orb,
+                       const std::shared_ptr<MspiCamera>& Cam,
+                       const std::shared_ptr<MspiGimbal>& Gim,
+                       const std::shared_ptr<Dem>& Dem,
                        const std::string& L1b1_file_name, int Min_l1b1_line,
                        int Max_l1b1_line, const std::string& Swath_to_use,
                        const std::string& Title, int Dem_resolution,
@@ -121,14 +120,14 @@ AirMspiIgc::AirMspiIgc(const boost::shared_ptr<Orbit>& Orb,
                        unsigned int Number_tile)
   : gimbal_(Gim)
 {
-  boost::shared_ptr<AirMspiTimeTable> tt(new AirMspiTimeTable(
+  std::shared_ptr<AirMspiTimeTable> tt(new AirMspiTimeTable(
       L1b1_file_name, Swath_to_use, Min_l1b1_line, Max_l1b1_line));
-  boost::shared_ptr<RasterImage> img(new AirMspiL1b1(
+  std::shared_ptr<RasterImage> img(new AirMspiL1b1(
       tt->l1b1_file(), Tile_number_line, Tile_number_sample, Number_tile));
   Time tmin = std::max(Orb->min_time(), tt->min_time());
   Time tmax = std::min(Orb->max_time(), tt->max_time());
   int bandn = Cam->band_number(tt->l1b1_file()->row_number_to_use());
-  boost::shared_ptr<Ipi> ipi(new Ipi(Orb, Cam, bandn, tmin, tmax, tt));
+  std::shared_ptr<Ipi> ipi(new Ipi(Orb, Cam, bandn, tmin, tmax, tt));
   initialize(ipi, Dem, img, Title, Dem_resolution);
   add_object(Cam);
   add_object(gimbal_);

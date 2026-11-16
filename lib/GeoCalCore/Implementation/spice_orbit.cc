@@ -74,12 +74,12 @@ SpiceOrbit::SpiceOrbit(int Satellite_id, const std::string& Kernel_name,
 }
 
 // See base class for description
-boost::shared_ptr<OrbitData> SpiceOrbit::orbit_data(Time T) const
+std::shared_ptr<OrbitData> SpiceOrbit::orbit_data(Time T) const
 {
   std::array<double, 3> p{}, v{};
   SpiceHelper::state_vector(body_id_, std::to_string(satellite_spice_id()), T,
                             p, v);
-  boost::shared_ptr<CartesianFixed> pf;
+  std::shared_ptr<CartesianFixed> pf;
   if(body_id_ == Ecr::EARTH_NAIF_CODE)
     pf.reset(new Ecr(p));
   else
@@ -97,7 +97,7 @@ boost::shared_ptr<OrbitData> SpiceOrbit::orbit_data(Time T) const
   y = cross2(z, x);
   double sc_to_cf[3][3] = {
       {x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}};
-  return boost::shared_ptr<OrbitData>(
+  return std::shared_ptr<OrbitData>(
       new QuaternionOrbitData(T, pf, v, matrix_to_quaternion(sc_to_cf)));
 }
 

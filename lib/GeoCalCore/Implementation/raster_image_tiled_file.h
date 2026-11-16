@@ -15,12 +15,12 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit RasterImageTiledFile(const boost::shared_ptr<TiledFileBase<2>>& D)
+  explicit RasterImageTiledFile(const std::shared_ptr<TiledFileBase<2>>& D)
   {
     initialize(D);
   }
 
-  RasterImageTiledFile(const boost::shared_ptr<TiledFileBase<2>>& D,
+  RasterImageTiledFile(const std::shared_ptr<TiledFileBase<2>>& D,
                        const MapInfo& M)
   {
     initialize(D, M);
@@ -42,7 +42,7 @@ public:
   /// Underlying data.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<TiledFileBase<2>>& tile_file_base_ptr() const
+  const std::shared_ptr<TiledFileBase<2>>& tile_file_base_ptr() const
   {
     return data_;
   }
@@ -166,7 +166,7 @@ protected:
   /// Initialize class.
   //-----------------------------------------------------------------------
 
-  void initialize(const boost::shared_ptr<TiledFileBase<2>>& D)
+  void initialize(const std::shared_ptr<TiledFileBase<2>>& D)
   {
     data_ = D;
     number_line_ = static_cast<int>(D->size()[0]);
@@ -174,14 +174,13 @@ protected:
     number_tile_line_ = static_cast<int>(data_->tile_size()[0]);
     number_tile_sample_ = static_cast<int>(data_->tile_size()[1]);
   }
-  void initialize(const boost::shared_ptr<TiledFileBase<2>>& D,
-                  const MapInfo& M)
+  void initialize(const std::shared_ptr<TiledFileBase<2>>& D, const MapInfo& M)
   {
     initialize(D);
     map_info_.reset(new MapInfo(M));
   }
 
-  boost::shared_ptr<TiledFileBase<2>> data_; ///< Underlying data.
+  std::shared_ptr<TiledFileBase<2>> data_; ///< Underlying data.
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 

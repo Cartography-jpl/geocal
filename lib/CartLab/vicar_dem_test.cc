@@ -2,7 +2,7 @@
 #include "vicar_dem.h"
 #include "vicar_raster_image.h"
 #include <filesystem>
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 
@@ -27,7 +27,7 @@ BOOST_AUTO_TEST_CASE(all_types)
   std::filesystem::create_directories("test_out");
   // Pixel (line, sample) has center at lon = 10 + 0.5 * (s + 0.5),
   // lat = 20 - 0.5 * (l + 0.5). Height = 3 * l + 2 * s + 10
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 10, 20, 15, 15, 10, 10);
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 10, 20, 15, 15, 10, 10);
   for(const char* t : {"BYTE", "HALF", "FULL", "REAL", "DOUB"}) {
     std::string fname = std::string("test_out/vicar_dem_") + t + ".img";
     {
@@ -73,12 +73,12 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!VicarFile::vicar_available())
     return;
   std::string fname = test_data_dir() + "vicar.img";
-  boost::shared_ptr<VicarDem> f(new VicarDem(fname));
+  std::shared_ptr<VicarDem> f(new VicarDem(fname));
   std::string d = serialize_write_string(f);
   if(false)
     // Can dump to screen, if we want to see the text
     std::cerr << d;
-  boost::shared_ptr<VicarDem> fr = serialize_read_string<VicarDem>(d);
+  std::shared_ptr<VicarDem> fr = serialize_read_string<VicarDem>(d);
   Geodetic g1(35.9, 44.800, 100);
   BOOST_CHECK_CLOSE(fr->height_reference_surface(g1), 1.0, 1e-4);
 }

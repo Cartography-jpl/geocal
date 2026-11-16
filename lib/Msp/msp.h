@@ -25,7 +25,7 @@
 #include "RGSConfig.h"
 
 #include <sstream> // Definition of ostringstream.
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <blitz/array.h>
 
 /****************************************************************/ /**
@@ -178,11 +178,11 @@ public:
 private:
   static void msp_init();
   static void* lib_ptr;
-  static boost::shared_ptr<MSP::SDS::SupportDataService> sds;
-  static boost::shared_ptr<MSP::SMS::SensorModelService> sms;
-  static boost::shared_ptr<MSP::CS::CovarianceService> cs;
+  static std::shared_ptr<MSP::SDS::SupportDataService> sds;
+  static std::shared_ptr<MSP::SMS::SensorModelService> sms;
+  static std::shared_ptr<MSP::CS::CovarianceService> cs;
   std::string fname_, plugin_name_, model_name_;
   int image_index_;
-  boost::shared_ptr<csm::RasterGM> model;
+  std::shared_ptr<csm::RasterGM> model;
   mutable MSP::PES::PointExtractionService pes;
 };

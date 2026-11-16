@@ -2,7 +2,7 @@
 #include "unit_test_support.h"
 #include "geocal_rpc.h"
 #include "geodetic.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 
 // This is a fixture that sets up a reasonable rpc.
 

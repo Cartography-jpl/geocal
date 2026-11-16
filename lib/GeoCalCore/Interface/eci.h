@@ -55,7 +55,7 @@ public:
   //-----------------------------------------------------------------------
 
   explicit Eci(const std::array<double, 3>& Pos) { position = Pos; }
-  boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
+  std::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
 
   //-----------------------------------------------------------------------
   /// Matrix to convert Eci to Ecr. The transpose of this will convert
@@ -83,13 +83,13 @@ public:
   /// Create an instance of whatever type of CartesianInertial this is.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<CartesianInertial>
+  std::shared_ptr<CartesianInertial>
   create(std::array<double, 3> P) const override
   {
-    return boost::shared_ptr<CartesianInertial>(new Eci(P));
+    return std::shared_ptr<CartesianInertial>(new Eci(P));
   }
 
-  boost::shared_ptr<CartesianInertial> reference_surface_intersect_approximate(
+  std::shared_ptr<CartesianInertial> reference_surface_intersect_approximate(
       const CartesianInertialLookVector& Cl,
       double Height_reference_surface = 0) const override;
 

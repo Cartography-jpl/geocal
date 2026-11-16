@@ -13,21 +13,19 @@ using namespace GeoCal;
 BOOST_FIXTURE_TEST_SUITE(rsm_image_ground_connection, RsmFixture)
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<Dem> dem = boost::make_shared<SimpleDem>(1017);
-  boost::shared_ptr<RasterImage> img =
-      boost::make_shared<MemoryRasterImage>(100, 300, 0);
-  boost::shared_ptr<Rsm> local_rsm =
-      boost::make_shared<Rsm>(rp_from_rpc, cconv);
+  std::shared_ptr<Dem> dem = std::make_shared<SimpleDem>(1017);
+  std::shared_ptr<RasterImage> img =
+      std::make_shared<MemoryRasterImage>(100, 300, 0);
+  std::shared_ptr<Rsm> local_rsm = std::make_shared<Rsm>(rp_from_rpc, cconv);
   RsmImageGroundConnection ig(local_rsm, dem, img);
   ImageCoordinate ic_expect(5729.22, 27561.36);
   Geodetic g(35.8399968, 45.0770183, 1017);
   BOOST_CHECK_EQUAL(ig.image_coordinate(g), ic_expect);
   BOOST_CHECK_CLOSE(ig.resolution_meter(ic_expect), 0.79234757774130682, 1e-4);
-  boost::shared_ptr<GroundCoordinate> gcalc = ig.ground_coordinate(ic_expect);
+  std::shared_ptr<GroundCoordinate> gcalc = ig.ground_coordinate(ic_expect);
   BOOST_CHECK(distance(*gcalc, g) < 0.1);
-  boost::shared_ptr<GroundCoordinate> gcalc2 =
-      ig.ground_coordinate_approx_height(ic_expect,
-                                         g.height_reference_surface());
+  std::shared_ptr<GroundCoordinate> gcalc2 = ig.ground_coordinate_approx_height(
+      ic_expect, g.height_reference_surface());
   BOOST_CHECK(distance(*gcalc2, g) < 0.1);
   Ecr ecr(g);
   blitz::Array<double, 2> jac = ig.image_coordinate_jac_cf(ecr);
@@ -45,9 +43,9 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(consistency_with_rpc)
 {
-  boost::shared_ptr<RasterImage> img =
-      boost::make_shared<MemoryRasterImage>(100, 300, 0);
-  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
+  std::shared_ptr<RasterImage> img =
+      std::make_shared<MemoryRasterImage>(100, 300, 0);
+  RsmImageGroundConnection ig(this->rsm, std::make_shared<SimpleDem>(1017),
                               img);
   for(double dlat : {-0.02, -0.01, 0.0})
     for(double dlon : {0.0, 0.04, 0.08}) {
@@ -65,9 +63,9 @@ BOOST_AUTO_TEST_CASE(consistency_with_rpc)
       BOOST_CHECK(success);
       BOOST_CHECK_EQUAL(ic3, ic);
       // Round trip through the Dem version
-      boost::shared_ptr<GroundCoordinate> g2 = ig.ground_coordinate(ic);
+      std::shared_ptr<GroundCoordinate> g2 = ig.ground_coordinate(ic);
       BOOST_CHECK(distance(g, *g2) < 0.1);
-      boost::shared_ptr<GroundCoordinate> g3 =
+      std::shared_ptr<GroundCoordinate> g3 =
           ig.ground_coordinate_dem(ic, SimpleDem(1017));
       BOOST_CHECK(distance(g, *g3) < 0.1);
     }
@@ -75,9 +73,9 @@ BOOST_AUTO_TEST_CASE(consistency_with_rpc)
 
 BOOST_AUTO_TEST_CASE(outside_valid_range)
 {
-  boost::shared_ptr<RasterImage> img =
-      boost::make_shared<MemoryRasterImage>(100, 300, 0);
-  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
+  std::shared_ptr<RasterImage> img =
+      std::make_shared<MemoryRasterImage>(100, 300, 0);
+  RsmImageGroundConnection ig(this->rsm, std::make_shared<SimpleDem>(1017),
                               img);
   // Well outside of the image / RSM valid range
   Geodetic far(gp.latitude() + 1.0, gp.longitude(), 1017);
@@ -94,14 +92,14 @@ BOOST_AUTO_TEST_CASE(outside_valid_range)
 
 BOOST_AUTO_TEST_CASE(look_vector)
 {
-  boost::shared_ptr<RasterImage> img =
-      boost::make_shared<MemoryRasterImage>(100, 300, 0);
-  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
+  std::shared_ptr<RasterImage> img =
+      std::make_shared<MemoryRasterImage>(100, 300, 0);
+  RsmImageGroundConnection ig(this->rsm, std::make_shared<SimpleDem>(1017),
                               img);
   Geodetic g(gp.latitude() - 0.01, gp.longitude() + 0.04, 1017);
   ImageCoordinate ic = ig.image_coordinate(g);
   CartesianFixedLookVector lv;
-  boost::shared_ptr<CartesianFixed> p;
+  std::shared_ptr<CartesianFixed> p;
   ig.cf_look_vector(ic, lv, p);
   BOOST_CHECK(lv.length() > 0);
   // Points along the look vector from the start point are all in the same
@@ -122,9 +120,9 @@ BOOST_AUTO_TEST_CASE(look_vector)
 
 BOOST_AUTO_TEST_CASE(print_and_accessors)
 {
-  boost::shared_ptr<RasterImage> img =
-      boost::make_shared<MemoryRasterImage>(100, 300, 0);
-  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
+  std::shared_ptr<RasterImage> img =
+      std::make_shared<MemoryRasterImage>(100, 300, 0);
+  RsmImageGroundConnection ig(this->rsm, std::make_shared<SimpleDem>(1017),
                               img);
   BOOST_CHECK(ig.rsm() == this->rsm);
   std::ostringstream os;
@@ -138,12 +136,12 @@ BOOST_AUTO_TEST_CASE(print_and_accessors)
 BOOST_AUTO_TEST_CASE(multi_band_constructor)
 {
   // The constructor taking a multi band image
-  boost::shared_ptr<RasterImageMultiBand> mb =
-      boost::make_shared<RasterImageMultiBandVariable>(
-          std::vector<boost::shared_ptr<RasterImage>>(
-              1, boost::make_shared<MemoryRasterImage>(100, 300, 0)));
-  RsmImageGroundConnection ig(this->rsm, boost::make_shared<SimpleDem>(1017),
-                              mb, "multi band title");
+  std::shared_ptr<RasterImageMultiBand> mb =
+      std::make_shared<RasterImageMultiBandVariable>(
+          std::vector<std::shared_ptr<RasterImage>>(
+              1, std::make_shared<MemoryRasterImage>(100, 300, 0)));
+  RsmImageGroundConnection ig(this->rsm, std::make_shared<SimpleDem>(1017), mb,
+                              "multi band title");
   BOOST_CHECK_EQUAL(ig.title(), "multi band title");
   BOOST_CHECK(ig.image_multi_band());
   ImageCoordinate ic = ig.image_coordinate(gp);
@@ -152,11 +150,11 @@ BOOST_AUTO_TEST_CASE(multi_band_constructor)
 
 BOOST_AUTO_TEST_CASE(adjustable_parameters_nested)
 {
-  boost::shared_ptr<RasterImage> img =
-      boost::make_shared<MemoryRasterImage>(100, 300, 0);
-  boost::shared_ptr<Rsm> r = boost::make_shared<Rsm>(rp_from_rpc, cconv);
-  RsmImageGroundConnection ig(r, boost::make_shared<SimpleDem>(1017), img);
-  auto adj = boost::make_shared<RsmAdjustableParameterA>(
+  std::shared_ptr<RasterImage> img =
+      std::make_shared<MemoryRasterImage>(100, 300, 0);
+  std::shared_ptr<Rsm> r = std::make_shared<Rsm>(rp_from_rpc, cconv);
+  RsmImageGroundConnection ig(r, std::make_shared<SimpleDem>(1017), img);
+  auto adj = std::make_shared<RsmAdjustableParameterA>(
       *igc, *r->rsm_id(), "Tri", true, false, false);
   r->rsm_adjustable_parameter(adj);
   BOOST_CHECK_EQUAL(ig.parameter().rows(), 20);
@@ -185,17 +183,16 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Dem> dem = boost::make_shared<SimpleDem>(1017);
-  boost::shared_ptr<RasterImage> img =
-      boost::make_shared<MemoryRasterImage>(100, 300, 0);
-  boost::shared_ptr<Rsm> local_rsm =
-      boost::make_shared<Rsm>(rp_from_rpc, cconv);
-  boost::shared_ptr<RsmImageGroundConnection> ig =
-      boost::make_shared<RsmImageGroundConnection>(local_rsm, dem, img);
+  std::shared_ptr<Dem> dem = std::make_shared<SimpleDem>(1017);
+  std::shared_ptr<RasterImage> img =
+      std::make_shared<MemoryRasterImage>(100, 300, 0);
+  std::shared_ptr<Rsm> local_rsm = std::make_shared<Rsm>(rp_from_rpc, cconv);
+  std::shared_ptr<RsmImageGroundConnection> ig =
+      std::make_shared<RsmImageGroundConnection>(local_rsm, dem, img);
   std::string d = serialize_write_string(ig);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RsmImageGroundConnection> igr =
+  std::shared_ptr<RsmImageGroundConnection> igr =
       serialize_read_string<RsmImageGroundConnection>(d);
   ImageCoordinate ic_expect(5729.22, 27561.36);
   Geodetic g(35.8399968, 45.0770183, 1017);

@@ -214,13 +214,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   blitz::Array<double, 2> kappa(3, 3);
   kappa = 1, 0, 0, 0, 1, 0, 0, 0, 1;
   blitz::Array<double, 2> kappa_inv(kappa);
-  boost::shared_ptr<Camera> cam(new CameraRationalPolyomial(
+  std::shared_ptr<Camera> cam(new CameraRationalPolyomial(
       2048, 1024, 2e-06, (2048 - 1) / 2.0, (1024 - 1) / 2.0,
       boost::math::quaternion<double>(1, 0, 0, 0), kappa, kappa_inv));
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
+  std::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
   BOOST_CHECK_EQUAL(cam->number_band(), camr->number_band());
   for(int b = 0; b < cam->number_band(); ++b) {
     BOOST_CHECK_EQUAL(cam->number_sample(b), camr->number_sample(b));

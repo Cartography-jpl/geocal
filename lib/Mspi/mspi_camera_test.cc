@@ -327,12 +327,12 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Camera> cam(new MspiCamera(
+  std::shared_ptr<Camera> cam(new MspiCamera(
       test_data_dir() + "AIRMSPI_CONFIG_CAMERA_MODEL_0003.config"));
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
+  std::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
   BOOST_CHECK_EQUAL(cam->number_band(), camr->number_band());
   for(int b = 0; b < cam->number_band(); ++b) {
     BOOST_CHECK_EQUAL(cam->number_sample(b), camr->number_sample(b));

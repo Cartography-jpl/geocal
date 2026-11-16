@@ -41,7 +41,7 @@ void MemoryMultiBand::init_band()
   raster_image_.clear();
   for(int i = 0; i < data_.extent(0); ++i)
     raster_image_.push_back(
-        boost::shared_ptr<RasterImage>(new MemoryRasterImageRef<int>(
+        std::shared_ptr<RasterImage>(new MemoryRasterImageRef<int>(
             &data_(i, 0, 0), data_.extent(1), data_.extent(2))));
 }
 

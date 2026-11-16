@@ -76,7 +76,7 @@ inline double sqr(double x)
 /// accurate intersection). The default uses Resolution for both.
 //-----------------------------------------------------------------------
 
-IgcRayCaster::IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
+IgcRayCaster::IgcRayCaster(const std::shared_ptr<ImageGroundConnection>& Igc,
                            int Number_line_framelet, int Start_line,
                            int Number_line, int Number_integration_step,
                            double Resolution, double Max_height,
@@ -104,16 +104,16 @@ IgcRayCaster::IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
     throw Exception(
         "npos needs to be an even multiple of number_line_framelet");
   // Determine if we are using a forward or aftward direction
-  boost::shared_ptr<Dem> d;
+  std::shared_ptr<Dem> d;
   if(igc->naif_code() == Ecr::EARTH_NAIF_CODE)
-    d = boost::make_shared<SimpleDem>();
+    d = std::make_shared<SimpleDem>();
   else
-    d = boost::make_shared<PlanetSimpleDem>(0, igc->naif_code());
-  boost::shared_ptr<GroundCoordinate> gc1 =
+    d = std::make_shared<PlanetSimpleDem>(0, igc->naif_code());
+  std::shared_ptr<GroundCoordinate> gc1 =
       igc->ground_coordinate_dem(ImageCoordinate(0, 0), *d);
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       igc->ground_coordinate_dem(ImageCoordinate(1, 0), *d);
-  boost::shared_ptr<CartesianFixed> p1 =
+  std::shared_ptr<CartesianFixed> p1 =
       igc->cf_look_vector_pos(ImageCoordinate(0, 0));
   is_forward = (distance(*p1, *gc2) > distance(*p1, *gc1));
 
@@ -181,11 +181,11 @@ blitz::Array<double, 6> IgcRayCaster::next_position()
             pv[0] = cf_lv(i0, i1, i2, i3, i4, 0, 0);
             pv[1] = cf_lv(i0, i1, i2, i3, i4, 0, 1);
             pv[2] = cf_lv(i0, i1, i2, i3, i4, 0, 2);
-            boost::shared_ptr<CartesianFixed> cf_p = cf->create(pv);
+            std::shared_ptr<CartesianFixed> cf_p = cf->create(pv);
             CartesianFixedLookVector lv(cf_lv(i0, i1, i2, i3, i4, 1, 0),
                                         cf_lv(i0, i1, i2, i3, i4, 1, 1),
                                         cf_lv(i0, i1, i2, i3, i4, 1, 2));
-            boost::shared_ptr<CartesianFixed> pt;
+            std::shared_ptr<CartesianFixed> pt;
             if(ind != 0) {
               double start_dist = dist(i0, i1, i2, i3, i4);
               if(i1 - 1 >= 0)

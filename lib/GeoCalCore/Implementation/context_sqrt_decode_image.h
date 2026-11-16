@@ -13,14 +13,13 @@ namespace GeoCal {
 *******************************************************************/
 class ContextSqrtDecodeImage : public CalcRaster {
 public:
-  explicit ContextSqrtDecodeImage(
-      const boost::shared_ptr<RasterImage>& Raw_data)
+  explicit ContextSqrtDecodeImage(const std::shared_ptr<RasterImage>& Raw_data)
     : CalcRaster(Raw_data->number_line(), Raw_data->number_sample(),
                  Raw_data->number_tile_line(), Raw_data->number_tile_sample()),
       raw_data_(Raw_data)
   {
   }
-  const boost::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
+  const std::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
   void print(std::ostream& Os) const override
   {
     Os << "ContextSqrtDecodeImage";
@@ -29,7 +28,7 @@ protected:
   void calc(int Lstart, int Sstart) const override;
   ContextSqrtDecodeImage() = default;
 private:
-  boost::shared_ptr<RasterImage> raw_data_;
+  std::shared_ptr<RasterImage> raw_data_;
   GEOCAL_SERIALIZABLE();
   static int data_value[256];
 };

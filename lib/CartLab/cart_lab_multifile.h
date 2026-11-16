@@ -46,9 +46,9 @@ public:
   const std::string& directory_base() const { return dirbase; }
   void
   create_subset_file(const std::string& Oname, const std::string& Driver,
-                     const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt,
-                     const boost::shared_ptr<MapInfo>& Desired_map_info =
-                         boost::shared_ptr<MapInfo>(),
+                     const std::vector<std::shared_ptr<GroundCoordinate>>& Pt,
+                     const std::shared_ptr<MapInfo>& Desired_map_info =
+                         std::shared_ptr<MapInfo>(),
                      const std::string& Translate_arg = "",
                      const std::string& Options = "", int boundary = 0,
                      bool Verbose = false) const;
@@ -238,7 +238,7 @@ private:
 class VicarCartLabMultifileSetup : public VicarCartLabMultifile {
 public:
   explicit VicarCartLabMultifileSetup(
-      const boost::shared_ptr<MapInfo> Minfo, int Number_line_per_tile = 100,
+      const std::shared_ptr<MapInfo> Minfo, int Number_line_per_tile = 100,
       int Number_sample_per_tile = -1, int Number_tile_each_file = 4,
       int Number_tile = 4, bool Favor_memory_mapped = true,
       bool No_coverage_is_error = true, int No_coverage_fill_value = -1,

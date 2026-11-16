@@ -201,8 +201,8 @@ void LnLookVectorWithDerivative::print(std::ostream& Os) const
 CartesianFixedLookVector::CartesianFixedLookVector(const GroundCoordinate& From,
                                                    const GroundCoordinate& To)
 {
-  boost::shared_ptr<CartesianFixed> from_cf = From.convert_to_cf();
-  boost::shared_ptr<CartesianFixed> to_cf = To.convert_to_cf();
+  std::shared_ptr<CartesianFixed> from_cf = From.convert_to_cf();
+  std::shared_ptr<CartesianFixed> to_cf = To.convert_to_cf();
   for(std::size_t i = 0; i < 3; ++i)
     look_vector[i] = to_cf->position[i] - from_cf->position[i];
 }

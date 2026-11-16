@@ -4,7 +4,7 @@
 #include "ostream_pad.h"
 #include <algorithm>
 #include <cmath>
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -409,9 +409,9 @@ GfmFaEqu::operator()(const blitz::Array<double, 1>& X) const
 void GlasGfmCamera::init_model()
 {
   if(sensor_type() == "S")
-    model_ = boost::make_shared<GlasFa>(*this);
+    model_ = std::make_shared<GlasFa>(*this);
   else if(field_angle_type() == 0)
-    model_ = boost::make_shared<GfmFa>(*this);
+    model_ = std::make_shared<GfmFa>(*this);
   else
     throw Exception("Don't support GFM with calibration parameters yet");
 }

@@ -29,7 +29,7 @@ BOOST_FIXTURE_TEST_SUITE(raster_averaged, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic_test)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
@@ -53,16 +53,16 @@ BOOST_AUTO_TEST_CASE(basic_test)
 
 BOOST_AUTO_TEST_CASE(basic_mb_test)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
       data->write(i, j, val);
-  boost::shared_ptr<RasterImage> data2(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data2(new MemoryRasterImage(11, 10));
   for(int i = 0; i < data2->number_line(); ++i)
     for(int j = 0; j < data2->number_sample(); ++j, ++val)
       data2->write(i, j, val);
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(data);
   mb->add_raster_image(data2);
@@ -98,11 +98,11 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
   double y_pixel_res = -0.50;
   int number_x_pixel = 10;
   int number_y_pixel = 11;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
@@ -132,7 +132,7 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
 
 BOOST_AUTO_TEST_CASE(ignore_zero)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(4, 6, 0));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(4, 6, 0));
   // First 2x3 block: values 3, 6 and zeros
   data->write(0, 0, 3);
   data->write(1, 2, 6);
@@ -162,11 +162,11 @@ BOOST_AUTO_TEST_CASE(ignore_zero)
 
 BOOST_AUTO_TEST_CASE(multiband_ignore_zero_and_failure)
 {
-  boost::shared_ptr<RasterImage> d1(new MemoryRasterImage(4, 6, 0));
-  boost::shared_ptr<RasterImage> d2(new MemoryRasterImage(4, 6, 8));
+  std::shared_ptr<RasterImage> d1(new MemoryRasterImage(4, 6, 0));
+  std::shared_ptr<RasterImage> d2(new MemoryRasterImage(4, 6, 8));
   d1->write(0, 0, 3);
   d1->write(1, 2, 6);
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(d1);
   mb->add_raster_image(d2);
@@ -187,7 +187,7 @@ BOOST_AUTO_TEST_CASE(multiband_ignore_zero_and_failure)
 // rpc_averaged_coordinate).
 BOOST_AUTO_TEST_CASE(rpc_scale)
 {
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
   RasterAveraged ra(img, 2, 3);
   BOOST_REQUIRE(ra.has_rpc());
@@ -197,7 +197,7 @@ BOOST_AUTO_TEST_CASE(rpc_scale)
 
 BOOST_AUTO_TEST_CASE(rpc_averaged_coordinate)
 {
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
   RasterAveraged ra(img, 2, 3);
   const Rpc& r = img->rpc();
@@ -211,7 +211,7 @@ BOOST_AUTO_TEST_CASE(rpc_averaged_coordinate)
 
 BOOST_AUTO_TEST_CASE(image_mask_averaged)
 {
-  boost::shared_ptr<ImageMask> m(new RectMask(4, 6, 5, 7));
+  std::shared_ptr<ImageMask> m(new RectMask(4, 6, 5, 7));
   ImageMaskAveraged ma(m, 2, 3);
   BOOST_CHECK_EQUAL(ma.number_line_per_pixel(), 2);
   BOOST_CHECK_EQUAL(ma.number_sample_per_pixel(), 3);
@@ -238,13 +238,13 @@ BOOST_AUTO_TEST_CASE(averaged_igc)
 {
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
   KeplerOrbit orb;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(30, 1504, 7));
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(30, 1504, 7));
+  std::shared_ptr<ImageGroundConnection> igc(
       new OrbitDataImageGroundConnection(od, cam, dem, img, "Orig"));
-  igc->image_mask(boost::make_shared<RectMask>(10, 0, 12, 1504));
+  igc->image_mask(std::make_shared<RectMask>(10, 0, 12, 1504));
   for(int in_mem = 0; in_mem < 2; ++in_mem) {
     AveragedImageGroundConnection aigc(igc, 2, 4, in_mem == 1, true);
     BOOST_CHECK_EQUAL(aigc.number_line_per_pixel(), 2);
@@ -268,13 +268,13 @@ BOOST_AUTO_TEST_CASE(averaged_igc)
                          *igc->ground_coordinate_approx_height(ic_orig, 50.0)) <
         1e-6);
     CartesianFixedLookVector lv, lv2;
-    boost::shared_ptr<CartesianFixed> p, p2;
+    std::shared_ptr<CartesianFixed> p, p2;
     aigc.cf_look_vector(ic, lv, p);
     igc->cf_look_vector(ic_orig, lv2, p2);
     for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_CLOSE(lv.look_vector[i], lv2.look_vector[i], 1e-8);
     // Round trip
-    boost::shared_ptr<GroundCoordinate> gc = aigc.ground_coordinate(ic);
+    std::shared_ptr<GroundCoordinate> gc = aigc.ground_coordinate(ic);
     ImageCoordinate ic2 = aigc.image_coordinate(*gc);
     BOOST_CHECK_SMALL(ic2.line - ic.line, 1e-6);
     BOOST_CHECK_SMALL(ic2.sample - ic.sample, 1e-6);
@@ -288,7 +288,7 @@ BOOST_AUTO_TEST_CASE(averaged_igc)
     // with finite difference in the averaged image coordinates.
     blitz::Array<double, 2> jac =
         aigc.image_coordinate_jac_cf(*gc->convert_to_cf());
-    boost::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
+    std::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
     for(int i = 0; i < 3; ++i) {
       std::array<double, 3> pp = cf->position, pm = cf->position;
       pp[static_cast<std::size_t>(i)] += 1.0;
@@ -312,16 +312,16 @@ BOOST_AUTO_TEST_CASE(serialization_raster_averaged)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
       data->write(i, j, val);
-  boost::shared_ptr<RasterImage> img(new RasterAveraged(data, 2, 3));
+  std::shared_ptr<RasterImage> img(new RasterAveraged(data, 2, 3));
   std::string d = serialize_write_string(img);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RasterAveraged> imgr =
+  std::shared_ptr<RasterAveraged> imgr =
       serialize_read_string<RasterAveraged>(d);
   BOOST_CHECK_EQUAL(imgr->number_line(), 5);
   BOOST_CHECK_EQUAL(imgr->number_sample(), 3);
@@ -341,25 +341,25 @@ BOOST_AUTO_TEST_CASE(serialization_raster_averaged_mb)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
       data->write(i, j, val);
-  boost::shared_ptr<RasterImage> data2(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data2(new MemoryRasterImage(11, 10));
   for(int i = 0; i < data2->number_line(); ++i)
     for(int j = 0; j < data2->number_sample(); ++j, ++val)
       data2->write(i, j, val);
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(data);
   mb->add_raster_image(data2);
-  boost::shared_ptr<RasterImageMultiBand> img(
+  std::shared_ptr<RasterImageMultiBand> img(
       new RasterAveragedMultiBand(mb, 2, 3));
   std::string d = serialize_write_string(img);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RasterAveragedMultiBand> imgr =
+  std::shared_ptr<RasterAveragedMultiBand> imgr =
       serialize_read_string<RasterAveragedMultiBand>(d);
   BOOST_CHECK_EQUAL(imgr->raster_image(0).number_line(), 5);
   BOOST_CHECK_EQUAL(imgr->raster_image(0).number_sample(), 3);

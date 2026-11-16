@@ -1,6 +1,6 @@
 #include "geocal_thread_pool.h"
 #include "geocal_exception.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 
@@ -89,7 +89,7 @@ boost::asio::thread_pool& ThreadPool::pool()
 {
   std::scoped_lock lock(tpool_mutex);
   if(!tpool)
-    tpool = boost::make_shared<boost::asio::thread_pool>(number_thread_);
+    tpool = std::make_shared<boost::asio::thread_pool>(number_thread_);
   return *tpool;
 }
 
@@ -101,7 +101,7 @@ boost::asio::thread_pool& ThreadPool::pool()
 void ThreadPool::wait_tasks_finish()
 {
   check_caller();
-  boost::shared_ptr<boost::asio::thread_pool> t;
+  std::shared_ptr<boost::asio::thread_pool> t;
   {
     std::scoped_lock lock(tpool_mutex);
     t.swap(tpool);

@@ -23,8 +23,8 @@ public:
       orb.reset(new OrbitTimeShift(orb_orig, tshift));
     }
   }
-  boost::shared_ptr<Orbit> orb_orig;
-  boost::shared_ptr<OrbitTimeShift> orb;
+  std::shared_ptr<Orbit> orb_orig;
+  std::shared_ptr<OrbitTimeShift> orb;
   double tshift;
   Time t;
 };
@@ -49,7 +49,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Orbit> orbr = serialize_read_string<OrbitTimeShift>(d);
+  std::shared_ptr<Orbit> orbr = serialize_read_string<OrbitTimeShift>(d);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(orbr->position_cf(t)->position[i],
                       orb_orig->position_cf(t - tshift)->position[i], 1e-4);
@@ -60,16 +60,16 @@ Time kepler_time()
 {
   return Time::time_pgs(173357492.32 + 3600);
 }
-boost::shared_ptr<Orbit> kepler_orbit()
+std::shared_ptr<Orbit> kepler_orbit()
 {
-  return boost::make_shared<KeplerOrbit>(kepler_time() - 1000,
-                                         kepler_time() + 1000);
+  return std::make_shared<KeplerOrbit>(kepler_time() - 1000,
+                                       kepler_time() + 1000);
 }
 }
 
 BOOST_AUTO_TEST_CASE(shift_equals_evaluating_at_shifted_time)
 {
-  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  std::shared_ptr<Orbit> ok = kepler_orbit();
   Time tk = kepler_time();
   double dt = 3600.5;
   OrbitTimeShift os(ok, dt);
@@ -80,12 +80,10 @@ BOOST_AUTO_TEST_CASE(shift_equals_evaluating_at_shifted_time)
   BOOST_CHECK_SMALL(os.max_time() - (ok->max_time() + dt), 1e-6);
   for(double d : {-900.0, 0.0, 123.456, 900.0}) {
     Time local_t = tk + dt + d;
-    boost::shared_ptr<QuaternionOrbitData> o1 =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(
-            os.orbit_data(local_t));
-    boost::shared_ptr<QuaternionOrbitData> o2 =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(
-            ok->orbit_data(tk + d));
+    std::shared_ptr<QuaternionOrbitData> o1 =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(os.orbit_data(local_t));
+    std::shared_ptr<QuaternionOrbitData> o2 =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(ok->orbit_data(tk + d));
     BOOST_REQUIRE(o1 && o2);
     // The orbit data is at the shifted time, but otherwise the same as
     // the underlying orbit data
@@ -102,8 +100,8 @@ BOOST_AUTO_TEST_CASE(shift_equals_evaluating_at_shifted_time)
         distance(*os.position_cf(local_t), *ok->position_cf(tk + d)), 1e-6);
     // The version with derivative doesn't carry time derivative, but it
     // gives the same values
-    boost::shared_ptr<QuaternionOrbitData> o3 =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+    std::shared_ptr<QuaternionOrbitData> o3 =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(
             os.orbit_data(TimeWithDerivative(local_t)));
     BOOST_CHECK_SMALL(o3->time() - local_t, 1e-6);
     BOOST_CHECK_SMALL(boost::math::abs(o3->sc_to_cf() - o2->sc_to_cf()), 1e-12);
@@ -116,7 +114,7 @@ BOOST_AUTO_TEST_CASE(shift_equals_evaluating_at_shifted_time)
 
 BOOST_AUTO_TEST_CASE(zero_shift_is_identity)
 {
-  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  std::shared_ptr<Orbit> ok = kepler_orbit();
   Time tk = kepler_time();
   OrbitTimeShift os(ok, 0.0);
   BOOST_CHECK_SMALL(
@@ -125,7 +123,7 @@ BOOST_AUTO_TEST_CASE(zero_shift_is_identity)
 
 BOOST_AUTO_TEST_CASE(out_of_range)
 {
-  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  std::shared_ptr<Orbit> ok = kepler_orbit();
   Time tk = kepler_time();
   OrbitTimeShift os(ok, 50.0);
   // Underlying orbit only goes to tk + 1000, so shifted orbit stops at
@@ -137,9 +135,9 @@ BOOST_AUTO_TEST_CASE(out_of_range)
 
 BOOST_AUTO_TEST_CASE(print_and_serialization_kepler)
 {
-  boost::shared_ptr<Orbit> ok = kepler_orbit();
+  std::shared_ptr<Orbit> ok = kepler_orbit();
   Time tk = kepler_time();
-  boost::shared_ptr<OrbitTimeShift> os(new OrbitTimeShift(ok, 77.0));
+  std::shared_ptr<OrbitTimeShift> os(new OrbitTimeShift(ok, 77.0));
   std::ostringstream oss;
   oss << *os;
   BOOST_CHECK(oss.str().contains("OrbitTimeShift"));
@@ -147,7 +145,7 @@ BOOST_AUTO_TEST_CASE(print_and_serialization_kepler)
   if(!have_serialize_supported())
     return;
   std::string d = serialize_write_string(os);
-  boost::shared_ptr<OrbitTimeShift> osr =
+  std::shared_ptr<OrbitTimeShift> osr =
       serialize_read_string<OrbitTimeShift>(d);
   BOOST_CHECK_CLOSE(osr->time_shift(), 77.0, 1e-10);
   BOOST_CHECK_SMALL(osr->min_time() - os->min_time(), 1e-6);

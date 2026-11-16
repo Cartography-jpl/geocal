@@ -4,7 +4,7 @@
 #include "constant.h"
 #include "ecr.h"
 #include "ypr_orbit_data.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -232,7 +232,7 @@ OrbitOffsetCorrection::acorr(const Time& T) const
 //-----------------------------------------------------------------------
 
 OrbitOffsetCorrection::OrbitOffsetCorrection(
-    const boost::shared_ptr<Orbit> Orb_uncorr, bool Outside_is_error,
+    const std::shared_ptr<Orbit> Orb_uncorr, bool Outside_is_error,
     bool Use_local_north_coordinate, bool Fit_position_x, bool Fit_position_y,
     bool Fit_position_z, bool Fit_yaw, bool Fit_pitch, bool Fit_roll)
   : OrbitCorrection(Orb_uncorr), outside_is_error_(Outside_is_error),
@@ -415,17 +415,17 @@ void OrbitOffsetCorrection::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 
 void OrbitOffsetCorrection::orbit_correction_parameter(
-    std::vector<boost::shared_ptr<Time>>& Attitude_time_point,
+    std::vector<std::shared_ptr<Time>>& Attitude_time_point,
     blitz::Array<double, 2>& Attitude_corr,
-    std::vector<boost::shared_ptr<Time>>& Position_time_point,
+    std::vector<std::shared_ptr<Time>>& Position_time_point,
     blitz::Array<double, 2>& Position_corr) const
 {
   Attitude_time_point.clear();
   Position_time_point.clear();
   for(att_map_pair_type e : att_corr)
-    Attitude_time_point.push_back(boost::make_shared<Time>(e.first));
+    Attitude_time_point.push_back(std::make_shared<Time>(e.first));
   for(pos_map_pair_type e : pos_corr)
-    Position_time_point.push_back(boost::make_shared<Time>(e.first));
+    Position_time_point.push_back(std::make_shared<Time>(e.first));
   Attitude_corr.resize(static_cast<int>(Attitude_time_point.size()), 3);
   Position_corr.resize(static_cast<int>(Position_time_point.size()), 3);
   int i = 0;
@@ -459,19 +459,19 @@ void OrbitOffsetCorrection::orbit_correction_parameter(
 //-----------------------------------------------------------------------
 
 void OrbitOffsetCorrection::orbit_correction_yprt(
-    std::vector<boost::shared_ptr<Time>>& Attitude_time_point,
+    std::vector<std::shared_ptr<Time>>& Attitude_time_point,
     blitz::Array<double, 2>& Delta_yprt_corr) const
 {
   Attitude_time_point.clear();
   for(att_map_pair_type e : att_corr)
-    Attitude_time_point.push_back(boost::make_shared<Time>(e.first));
+    Attitude_time_point.push_back(std::make_shared<Time>(e.first));
   Delta_yprt_corr.resize(static_cast<int>(Attitude_time_point.size()), 4);
   int i = 0;
   for(att_map_pair_type e : att_corr) {
-    auto oduncorrv = boost::dynamic_pointer_cast<QuaternionOrbitData>(
+    auto oduncorrv = std::dynamic_pointer_cast<QuaternionOrbitData>(
         orbit_uncorrected()->orbit_data(e.first));
     auto odcorrv =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(orbit_data(e.first));
+        std::dynamic_pointer_cast<QuaternionOrbitData>(orbit_data(e.first));
     if(!oduncorrv || !odcorrv)
       throw Exception(
           "orbit_correction_yprt only works with QuaternionOrbitData");

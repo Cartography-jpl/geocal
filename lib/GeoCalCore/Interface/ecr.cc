@@ -88,7 +88,7 @@ void latlon(double x, double y, double z, double& lat, double& lon, double& ht)
 
 Ecr::Ecr(const GroundCoordinate& Gc)
 {
-  boost::shared_ptr<CartesianFixed> cf = Gc.convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = Gc.convert_to_cf();
   Ecr* ecr = dynamic_cast<Ecr*>(cf.get());
   if(!ecr)
     throw Exception("Ground coordinate cannot be converted to an Ecr");
@@ -104,9 +104,9 @@ inline double sqr(double x)
 /// Convert to CartesianInertial.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianInertial> Ecr::convert_to_ci(const Time& T) const
+std::shared_ptr<CartesianInertial> Ecr::convert_to_ci(const Time& T) const
 {
-  boost::shared_ptr<CartesianInertial> res(new Eci);
+  std::shared_ptr<CartesianInertial> res(new Eci);
   CartesianFixed::toolkit_coordinate_interface->to_inertial(
       static_cast<int>(EARTH_NAIF_CODE), T, *this, *res);
   return res;
@@ -201,7 +201,7 @@ void Ecr::print(std::ostream& Os) const
 /// isn't an ellipsoid), but for many purposes this is close enough.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed> Ecr::reference_surface_intersect_approximate(
+std::shared_ptr<CartesianFixed> Ecr::reference_surface_intersect_approximate(
     const CartesianFixedLookVector& Cl, double Height_reference_surface) const
 {
   double aph = Constant::wgs84_a + Height_reference_surface;

@@ -10,7 +10,7 @@
 #include "dem_map_info.h"
 #include "ostream_pad.h"
 #include "printable.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <map>
 #include <set>
 #include <vector>
@@ -189,12 +189,12 @@ public:
   void map_info(const MapInfo& M);
   Rpc rpc() const;
   void rpc(const Rpc& UNUSED(R)) { throw Exception("Not yet implemented"); }
-  boost::shared_ptr<Rsm> rsm() const;
-  void rsm(const boost::shared_ptr<Rsm>& UNUSED(R))
+  std::shared_ptr<Rsm> rsm() const;
+  void rsm(const std::shared_ptr<Rsm>& UNUSED(R))
   {
     throw Exception("Not yet implemented");
   }
-  boost::shared_ptr<ImageGroundConnection> igc_glas_gfm() const;
+  std::shared_ptr<ImageGroundConnection> igc_glas_gfm() const;
   int read_int(int B, int L, int S) const;
   double read_double(int B, int L, int S) const;
   void read_int(int B, int L, int S, int Nb, int Nl, int Ns, int* Res) const;
@@ -232,7 +232,7 @@ protected:
   /// the order).
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<MemoryMapArray<char, 4>> data_raw;
+  std::shared_ptr<MemoryMapArray<char, 4>> data_raw;
 
   template<class C, bool Swap_needed> int to_int(const char* c) const;
   template<class C, bool Swap_needed> void from_int(const int&, char* c) const;
@@ -264,7 +264,7 @@ private:
   int number_sample_binary_{};
   bool swap_needed_{};
   data_type type_ = VICAR_BYTE;
-  boost::shared_ptr<std::fstream> f_;
+  std::shared_ptr<std::fstream> f_;
   std::map<std::string, std::string> label_;
   std::string read_label(int& lblsize);
   void process_label(const std::string& label);
@@ -926,7 +926,7 @@ public:
   }
 
   bool has_igc_glas_gfm() const { return f_->has_igc_glas_gfm(); }
-  boost::shared_ptr<ImageGroundConnection> igc_glas_gfm() const
+  std::shared_ptr<ImageGroundConnection> igc_glas_gfm() const
   {
     return f_->igc_glas_gfm();
   }
@@ -949,7 +949,7 @@ public:
 
   VicarLiteFile& file() { return *f_; }
 
-  boost::shared_ptr<VicarLiteFile> file_ptr() const { return f_; }
+  std::shared_ptr<VicarLiteFile> file_ptr() const { return f_; }
 
   //-----------------------------------------------------------------------
   /// Marker to force a map_info in python pickle. This is a work around
@@ -1074,7 +1074,7 @@ private:
   }
 
   int band_{};
-  boost::shared_ptr<VicarLiteFile> f_;
+  std::shared_ptr<VicarLiteFile> f_;
   bool force_map_info_{};
   GEOCAL_SERIALIZABLE_SPLIT();
 };
@@ -1096,11 +1096,10 @@ public:
   /// but for now we just explicitly pass this in.
   //-----------------------------------------------------------------------
 
-  explicit VicarLiteDem(const std::string& Fname,
-                        bool Outside_dem_is_error = false,
-                        const boost::shared_ptr<Datum>& D =
-                            boost::shared_ptr<Datum>(new NoDatum()),
-                        int Band_id = 1)
+  explicit VicarLiteDem(
+      const std::string& Fname, bool Outside_dem_is_error = false,
+      const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>(new NoDatum()),
+      int Band_id = 1)
     : band_(Band_id - 1), f_(new VicarLiteFile(Fname))
   {
     initialize(D, f_->map_info(), Outside_dem_is_error);
@@ -1119,7 +1118,7 @@ public:
 
   VicarLiteFile& file() { return *f_; }
 
-  boost::shared_ptr<VicarLiteFile> file_ptr() const { return f_; }
+  std::shared_ptr<VicarLiteFile> file_ptr() const { return f_; }
 
   //-----------------------------------------------------------------------
   /// Return height in meters relative to datum().
@@ -1157,7 +1156,7 @@ protected:
   VicarLiteDem() = default;
 private:
   int band_{};
-  boost::shared_ptr<VicarLiteFile> f_;
+  std::shared_ptr<VicarLiteFile> f_;
   GEOCAL_SERIALIZABLE();
 };
 

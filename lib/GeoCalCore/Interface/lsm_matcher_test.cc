@@ -182,12 +182,12 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<ImageMatcher> m(
+  std::shared_ptr<ImageMatcher> m(
       new LsmMatcher(21, 19, 3, 0.06, 0.2, 0.5, 2.0, 0.125, 0.1));
   std::string d = serialize_write_string(m);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<LsmMatcher> mr = serialize_read_string<LsmMatcher>(d);
+  std::shared_ptr<LsmMatcher> mr = serialize_read_string<LsmMatcher>(d);
 
   BOOST_CHECK_EQUAL(mr->number_line(), 21);
   BOOST_CHECK_EQUAL(mr->number_sample(), 19);

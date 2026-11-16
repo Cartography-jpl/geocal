@@ -17,18 +17,18 @@ BOOST_AUTO_TEST_CASE(aftward_camera)
 {
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + (10000 - 1) * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
   // Have camera only 10 samples, just so unit test runs faster
-  boost::shared_ptr<Camera> cam(
-      new SimpleCamera(-58 * Constant::deg_to_rad, -2.7 * Constant::deg_to_rad,
-                       0, 123.8e-3, 18e-6, 21e-6, 1, 10));
-  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  std::shared_ptr<Camera> cam(new SimpleCamera(-58 * Constant::deg_to_rad,
+                                               -2.7 * Constant::deg_to_rad, 0,
+                                               123.8e-3, 18e-6, 21e-6, 1, 10));
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
   int band = 0;
-  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
-  boost::shared_ptr<Dem> dem(new SimpleDem());
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
+  std::shared_ptr<Dem> dem(new SimpleDem());
+  std::shared_ptr<RasterImage> img(
       new MemoryRasterImage(100, cam->number_sample(0)));
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new IpiImageGroundConnection(ipi, dem, img));
   IgcRayCaster rcast(igc);
   BOOST_CHECK(rcast.start_position() == 0);
@@ -46,27 +46,26 @@ BOOST_AUTO_TEST_CASE(serialize)
     return;
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + (10000 - 1) * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
   // Have camera only 10 samples, just so unit test runs faster
-  boost::shared_ptr<Camera> cam(
-      new SimpleCamera(-58 * Constant::deg_to_rad, -2.7 * Constant::deg_to_rad,
-                       0, 123.8e-3, 18e-6, 21e-6, 1, 10));
-  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  std::shared_ptr<Camera> cam(new SimpleCamera(-58 * Constant::deg_to_rad,
+                                               -2.7 * Constant::deg_to_rad, 0,
+                                               123.8e-3, 18e-6, 21e-6, 1, 10));
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
   int band = 0;
-  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
-  boost::shared_ptr<Dem> dem(new SimpleDem());
+  std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
+  std::shared_ptr<Dem> dem(new SimpleDem());
   // Use ConstantRasterImage rather than RasterImage here because
   // otherwise we get a valgrind error about using uninitialized memory.
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new ConstantRasterImage(100, cam->number_sample(0), 10));
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new IpiImageGroundConnection(ipi, dem, img));
-  boost::shared_ptr<RayCaster> rcast(new IgcRayCaster(igc));
+  std::shared_ptr<RayCaster> rcast(new IgcRayCaster(igc));
   std::string d = serialize_write_string(rcast);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<IgcRayCaster> rcastr =
-      serialize_read_string<IgcRayCaster>(d);
+  std::shared_ptr<IgcRayCaster> rcastr = serialize_read_string<IgcRayCaster>(d);
   BOOST_CHECK(rcastr->start_position() == 0);
   BOOST_CHECK(!rcastr->last_position());
   BOOST_CHECK(rcastr->number_position() == 10000);
@@ -77,19 +76,19 @@ BOOST_AUTO_TEST_CASE(serialize)
 }
 
 namespace {
-boost::shared_ptr<ImageGroundConnection> small_igc(double Pointing)
+std::shared_ptr<ImageGroundConnection> small_igc(double Pointing)
 {
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + (1000 - 1) * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
-  boost::shared_ptr<Camera> cam(new SimpleCamera(
-      Pointing * Constant::deg_to_rad, -2.7 * Constant::deg_to_rad, 0, 123.8e-3,
-      18e-6, 21e-6, 1, 10));
-  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
-  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
-  boost::shared_ptr<Dem> dem(new SimpleDem());
-  boost::shared_ptr<RasterImage> img(new ConstantRasterImage(100, 10, 10));
-  return boost::shared_ptr<ImageGroundConnection>(
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Camera> cam(new SimpleCamera(Pointing * Constant::deg_to_rad,
+                                               -2.7 * Constant::deg_to_rad, 0,
+                                               123.8e-3, 18e-6, 21e-6, 1, 10));
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
+  std::shared_ptr<Dem> dem(new SimpleDem());
+  std::shared_ptr<RasterImage> img(new ConstantRasterImage(100, 10, 10));
+  return std::shared_ptr<ImageGroundConnection>(
       new IpiImageGroundConnection(ipi, dem, img));
 }
 }
@@ -99,7 +98,7 @@ BOOST_AUTO_TEST_CASE(compare_with_igc)
   // With 1 subpixel the ray cast result is the ground location of the pixel
   // center, which the Igc gives directly.
   for(double pointing : {58.0, -58.0}) {
-    boost::shared_ptr<ImageGroundConnection> igc = small_igc(pointing);
+    std::shared_ptr<ImageGroundConnection> igc = small_igc(pointing);
     IgcRayCaster rcast(igc, 1, 100, 20, 1, 30, 10e3, 2, 6, true);
     BOOST_CHECK_EQUAL(rcast.start_position(), 100);
     BOOST_CHECK_EQUAL(rcast.number_position(), 20);
@@ -134,7 +133,7 @@ BOOST_AUTO_TEST_CASE(compare_with_igc)
         Ecr got(r(0, j, 0, 0, 0, 0), r(0, j, 0, 0, 0, 1), r(0, j, 0, 0, 0, 2));
         BOOST_CHECK_SMALL(GeoCal::distance(expect, got), 1.0);
         // Path distance is from the camera position to the ground point
-        boost::shared_ptr<CartesianFixed> pos = igc->cf_look_vector_pos(ic);
+        std::shared_ptr<CartesianFixed> pos = igc->cf_look_vector_pos(ic);
         BOOST_CHECK_CLOSE(r(0, j, 0, 0, 0, 3), GeoCal::distance(*pos, got),
                           1e-4);
       }
@@ -147,7 +146,7 @@ BOOST_AUTO_TEST_CASE(compare_with_igc)
 
 BOOST_AUTO_TEST_CASE(subpixels_and_integration_steps)
 {
-  boost::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);
+  std::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);
   IgcRayCaster rcast(igc, 1, 100, 5, 2, 30, 10e3);
   BOOST_CHECK(!rcast.include_path_distance());
   rcast.number_sub_line(3);
@@ -175,7 +174,7 @@ BOOST_AUTO_TEST_CASE(subpixels_and_integration_steps)
 
 BOOST_AUTO_TEST_CASE(failure_and_print)
 {
-  boost::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);
+  std::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);
   // Start line and number of lines need to be multiples of the framelet size
   BOOST_CHECK_THROW(IgcRayCaster(igc, 10, 5, 20), Exception);
   BOOST_CHECK_THROW(IgcRayCaster(igc, 10, 0, 25), Exception);
@@ -191,18 +190,18 @@ BOOST_AUTO_TEST_CASE(forward_camera)
 {
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + (10000 - 1) * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
   // Have camera only 10 samples, just so unit test runs faster
-  boost::shared_ptr<Camera> cam(
-      new SimpleCamera(58 * Constant::deg_to_rad, -2.7 * Constant::deg_to_rad,
-                       0, 123.8e-3, 18e-6, 21e-6, 1, 10));
-  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  std::shared_ptr<Camera> cam(new SimpleCamera(58 * Constant::deg_to_rad,
+                                               -2.7 * Constant::deg_to_rad, 0,
+                                               123.8e-3, 18e-6, 21e-6, 1, 10));
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
   int band = 0;
-  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
-  boost::shared_ptr<Dem> dem(new SimpleDem());
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
+  std::shared_ptr<Dem> dem(new SimpleDem());
+  std::shared_ptr<RasterImage> img(
       new MemoryRasterImage(100, cam->number_sample(0)));
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new IpiImageGroundConnection(ipi, dem, img));
   IgcRayCaster rcast(igc);
   BOOST_CHECK(rcast.start_position() == 0);

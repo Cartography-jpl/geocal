@@ -63,12 +63,12 @@ BOOST_AUTO_TEST_CASE(serialization)
 #ifdef HAVE_MSPI_SHARED
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<AirMspiL1b1> l1b1(
+  std::shared_ptr<AirMspiL1b1> l1b1(
       new AirMspiL1b1(mspi_test_data_dir() + "3.l1b1.hdf5"));
   std::string d = serialize_write_string(l1b1);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<AirMspiL1b1> l1b1r = serialize_read_string<AirMspiL1b1>(d);
+  std::shared_ptr<AirMspiL1b1> l1b1r = serialize_read_string<AirMspiL1b1>(d);
   BOOST_CHECK_EQUAL(l1b1r->number_line(), l1b1->number_line());
   BOOST_CHECK_EQUAL(l1b1r->number_sample(), l1b1->number_sample());
   BOOST_CHECK_EQUAL(l1b1r->l1b1_file()->swath_to_use(), "660-I");

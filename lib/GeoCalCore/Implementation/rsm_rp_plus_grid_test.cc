@@ -8,8 +8,8 @@ BOOST_FIXTURE_TEST_SUITE(rsm_rp_plus_grid, RsmFixture)
 BOOST_AUTO_TEST_CASE(basic)
 {
   RsmRpPlusGrid r(
-      boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
-      boost::make_shared<RsmGrid>(60, 60, 20));
+      std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+      std::make_shared<RsmGrid>(60, 60, 20));
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
   double lmin = 0;
@@ -46,12 +46,12 @@ BOOST_AUTO_TEST_CASE(basic)
 }
 
 namespace {
-boost::shared_ptr<RsmRpPlusGrid> make_fit(const RsmFixture& f)
+std::shared_ptr<RsmRpPlusGrid> make_fit(const RsmFixture& f)
 {
   // Low order rational polynomial, so the grid correction is doing real work
-  boost::shared_ptr<RsmRpPlusGrid> r = boost::make_shared<RsmRpPlusGrid>(
-      boost::make_shared<RsmRationalPolynomial>(1, 1, 1, 0, 0, 0, 1, 0),
-      boost::make_shared<RsmGrid>(30, 30, 6));
+  std::shared_ptr<RsmRpPlusGrid> r = std::make_shared<RsmRpPlusGrid>(
+      std::make_shared<RsmRationalPolynomial>(1, 1, 1, 0, 0, 0, 1, 0),
+      std::make_shared<RsmGrid>(30, 30, 6));
   double hmin = f.rpc.height_offset - f.rpc.height_scale;
   double hmax = f.rpc.height_offset + f.rpc.height_scale;
   GeodeticConverter cconv;
@@ -63,14 +63,14 @@ boost::shared_ptr<RsmRpPlusGrid> make_fit(const RsmFixture& f)
 
 BOOST_AUTO_TEST_CASE(grid_improves_on_rp)
 {
-  boost::shared_ptr<RsmRpPlusGrid> r = make_fit(*this);
+  std::shared_ptr<RsmRpPlusGrid> r = make_fit(*this);
   RsmRationalPolynomial& rp =
       dynamic_cast<RsmRationalPolynomial&>(*r->rational_polynomial());
   double worst_rp = 0, worst_both = 0;
   for(double fl : {0.2, 0.5, 0.8})
     for(double fs : {0.2, 0.5, 0.8})
       for(double h : {500.0, 1017.0, 1500.0}) {
-        boost::shared_ptr<GroundCoordinate> g =
+        std::shared_ptr<GroundCoordinate> g =
             igc->ground_coordinate_approx_height(
                 ImageCoordinate(fl * igc->number_line(),
                                 fs * igc->number_sample()),
@@ -111,7 +111,7 @@ BOOST_AUTO_TEST_CASE(grid_improves_on_rp)
 
 BOOST_AUTO_TEST_CASE(array_image_coordinate)
 {
-  boost::shared_ptr<RsmRpPlusGrid> r = make_fit(*this);
+  std::shared_ptr<RsmRpPlusGrid> r = make_fit(*this);
   Array<double, 1> x1(3), y1(3), z1(3);
   for(int i = 0; i < 3; ++i) {
     x1(i) = gp.longitude() + 0.03 * i;
@@ -163,7 +163,7 @@ BOOST_AUTO_TEST_CASE(array_image_coordinate)
 
 BOOST_AUTO_TEST_CASE(identifiers_clone_print_failures)
 {
-  boost::shared_ptr<RsmRpPlusGrid> r = make_fit(*this);
+  std::shared_ptr<RsmRpPlusGrid> r = make_fit(*this);
   r->image_identifier("rpg_id");
   r->rsm_support_data_edition("rpg_ed");
   BOOST_CHECK_EQUAL(r->image_identifier(), "rpg_id");
@@ -173,8 +173,8 @@ BOOST_AUTO_TEST_CASE(identifiers_clone_print_failures)
   BOOST_CHECK_EQUAL(r->rational_polynomial()->rsm_support_data_edition(),
                     "rpg_ed");
   BOOST_CHECK_EQUAL(r->correction_grid()->rsm_support_data_edition(), "rpg_ed");
-  boost::shared_ptr<RsmBase> c = r->clone();
-  BOOST_CHECK(boost::dynamic_pointer_cast<RsmRpPlusGrid>(c));
+  std::shared_ptr<RsmBase> c = r->clone();
+  BOOST_CHECK(std::dynamic_pointer_cast<RsmRpPlusGrid>(c));
   BOOST_CHECK(c.get() != r.get());
   std::ostringstream os;
   os << *r;
@@ -197,9 +197,9 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RsmRpPlusGrid> r = boost::make_shared<RsmRpPlusGrid>(
-      boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
-      boost::make_shared<RsmGrid>(60, 60, 20));
+  std::shared_ptr<RsmRpPlusGrid> r = std::make_shared<RsmRpPlusGrid>(
+      std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+      std::make_shared<RsmGrid>(60, 60, 20));
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
   double lmin = 0;
@@ -213,7 +213,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   std::string d = serialize_write_string(r);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RsmRpPlusGrid> rr = serialize_read_string<RsmRpPlusGrid>(d);
+  std::shared_ptr<RsmRpPlusGrid> rr = serialize_read_string<RsmRpPlusGrid>(d);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = rr->image_coordinate(gp.longitude(), gp.latitude(),
                                             gp.height_reference_surface());

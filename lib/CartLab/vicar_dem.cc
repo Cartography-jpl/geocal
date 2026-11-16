@@ -38,7 +38,7 @@ GEOCAL_IMPLEMENT(VicarDem);
 //-----------------------------------------------------------------------
 
 void VicarDem::initialize(int Number_line_per_tile, int Number_tile,
-                          const boost::shared_ptr<Datum>& D,
+                          const std::shared_ptr<Datum>& D,
                           bool Outside_dem_is_error)
 {
   switch(vicar_file_->type()) {

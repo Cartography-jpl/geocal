@@ -5,7 +5,7 @@
 #include "srtm_dem.h"
 #include "planet_coordinate.h"
 #include "derivative_test_support.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <sstream>
 using namespace GeoCal;
 using namespace blitz;
@@ -13,9 +13,9 @@ using namespace blitz;
 BOOST_FIXTURE_TEST_SUITE(local_rectangular_coordinate, RsmFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
-  auto lp = boost::make_shared<LocalRcParameter>(*igc);
-  auto local_cconv = boost::make_shared<LocalRcConverter>(lp);
-  auto lp_dem = boost::make_shared<LocalZDem>(local_cconv, 100);
+  auto lp = std::make_shared<LocalRcParameter>(*igc);
+  auto local_cconv = std::make_shared<LocalRcConverter>(lp);
+  auto lp_dem = std::make_shared<LocalZDem>(local_cconv, 100);
   ImageCoordinate ic_center(igc->number_line() / 2, igc->number_sample() / 2);
   ImageCoordinate ic_p1s(igc->number_line() / 2, igc->number_sample() / 2 + 1);
   ImageCoordinate ic_p1l(igc->number_line() / 2 + 1, igc->number_sample() / 2);
@@ -63,9 +63,9 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
       LP::FOLLOW_SAMPLE_LOCAL, LP::FOLLOW_LINE_LOCAL, LP::FOLLOW_SAMPLE_FULL,
       LP::FOLLOW_LINE_FULL};
   ImageCoordinate ic(igc->number_line() / 2, igc->number_sample() / 2);
-  boost::shared_ptr<GroundCoordinate> g0 =
+  std::shared_ptr<GroundCoordinate> g0 =
       igc->ground_coordinate_approx_height(ic, 5.0);
-  boost::shared_ptr<GroundCoordinate> g1 =
+  std::shared_ptr<GroundCoordinate> g1 =
       igc->ground_coordinate_approx_height(ic, 105.0);
   std::array<double, 3> look{};
   for(std::size_t i = 0; i < 3; ++i)
@@ -89,15 +89,15 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
     BOOST_CHECK_SMALL(x[2] * y[0] - x[0] * y[2] - lp.cf_to_rc[2][1], 1e-10);
     BOOST_CHECK_SMALL(x[0] * y[1] - x[1] * y[0] - lp.cf_to_rc[2][2], 1e-10);
     // origin is the point at height 5
-    LocalRectangularCoordinate lc(boost::make_shared<LP>(lp), *g0);
+    LocalRectangularCoordinate lc(std::make_shared<LP>(lp), *g0);
     BOOST_CHECK_SMALL(lc.position[0], 1e-4);
     BOOST_CHECK_SMALL(lc.position[1], 1e-4);
     BOOST_CHECK_SMALL(lc.position[2], 1e-4);
   }
   // Following the line direction puts the next line along y (x about 0),
   // while following the sample direction puts the next sample along x.
-  auto lps = boost::make_shared<LP>(*igc, 0, -1, -1, LP::FOLLOW_SAMPLE_LOCAL);
-  auto lpl = boost::make_shared<LP>(*igc, 0, -1, -1, LP::FOLLOW_LINE_LOCAL);
+  auto lps = std::make_shared<LP>(*igc, 0, -1, -1, LP::FOLLOW_SAMPLE_LOCAL);
+  auto lpl = std::make_shared<LP>(*igc, 0, -1, -1, LP::FOLLOW_LINE_LOCAL);
   ImageCoordinate ics(ic.line, ic.sample + 1);
   ImageCoordinate icl(ic.line + 1, ic.sample);
   LocalRectangularCoordinate a(lps,
@@ -111,7 +111,7 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
   // Optional line and sample for the origin
   LP lp2(*igc, 0, 100, 200);
   LocalRectangularCoordinate o(
-      boost::make_shared<LP>(lp2),
+      std::make_shared<LP>(lp2),
       *igc->ground_coordinate_approx_height(ImageCoordinate(100, 200), 0));
   BOOST_CHECK_SMALL(o.position[0], 1e-4);
   BOOST_CHECK_SMALL(o.position[2], 1e-4);
@@ -128,10 +128,10 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
 
 BOOST_AUTO_TEST_CASE(coordinate_conversions)
 {
-  auto lp = boost::make_shared<LocalRcParameter>(*igc);
+  auto lp = std::make_shared<LocalRcParameter>(*igc);
   LocalRectangularCoordinate lc(lp, 12.0, -7.0, 3.0);
   // To cf and back
-  boost::shared_ptr<CartesianFixed> cf = lc.convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = lc.convert_to_cf();
   LocalRectangularCoordinate lc2(lp, *cf);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(lc2.position[i] - lc.position[i], 1e-6);
@@ -144,7 +144,7 @@ BOOST_AUTO_TEST_CASE(coordinate_conversions)
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(lc3.position[i] - lc.position[i], 1e-12);
   // Different parameter with the same Gc is converted through cf
-  auto lp2 = boost::make_shared<LocalRcParameter>(*igc, 0, 100, 200);
+  auto lp2 = std::make_shared<LocalRcParameter>(*igc, 0, 100, 200);
   LocalRectangularCoordinate lc4(lp2, lc);
   BOOST_CHECK(GeoCal::distance(lc4, lc) < 1e-6);
   // A coordinate from another planet is an error
@@ -158,13 +158,12 @@ BOOST_AUTO_TEST_CASE(coordinate_conversions)
 
 BOOST_AUTO_TEST_CASE(converter)
 {
-  auto lp = boost::make_shared<LocalRcParameter>(*igc);
+  auto lp = std::make_shared<LocalRcParameter>(*igc);
   LocalRcConverter conv(lp);
   BOOST_CHECK(conv.parameter() == lp);
   BOOST_CHECK_EQUAL(conv.naif_code(), 399);
   // The plain double functions
-  boost::shared_ptr<GroundCoordinate> gc =
-      conv.convert_from_coordinate(5, 6, 7);
+  std::shared_ptr<GroundCoordinate> gc = conv.convert_from_coordinate(5, 6, 7);
   double x, y, z;
   conv.convert_to_coordinate(*gc, x, y, z);
   BOOST_CHECK_SMALL(x - 5, 1e-6);
@@ -174,14 +173,14 @@ BOOST_AUTO_TEST_CASE(converter)
   conv.convert_to_coordinate(g, x, y, z);
   BOOST_CHECK_SMALL(x - 5, 1e-5);
   BOOST_CHECK_SMALL(z - 7, 1e-5);
-  boost::shared_ptr<GroundCoordinate> gc2 = conv.create(g);
+  std::shared_ptr<GroundCoordinate> gc2 = conv.create(g);
   BOOST_CHECK(GeoCal::distance(*gc, *gc2) < 1e-5);
   // With derivatives, the cf coordinate is rotation * x + offset, and the
   // Jacobian is the transpose of the rotation. Compare value with plain
   // version and derivative with finite difference.
   Array<double, 1> cf_plain(3);
   {
-    boost::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
+    std::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
     cf_plain = cf->position[0], cf->position[1], cf->position[2];
   }
   ArrayAd<double, 1> cfad = conv.convert_to_cf(AutoDerivative<double>(5, 0, 3),
@@ -213,9 +212,9 @@ BOOST_AUTO_TEST_CASE(converter)
 
 BOOST_AUTO_TEST_CASE(is_same)
 {
-  auto lp = boost::make_shared<LocalRcParameter>(*igc);
-  auto lp_same = boost::make_shared<LocalRcParameter>(*igc);
-  auto lp_other = boost::make_shared<LocalRcParameter>(*igc, 0, 100, 200);
+  auto lp = std::make_shared<LocalRcParameter>(*igc);
+  auto lp_same = std::make_shared<LocalRcParameter>(*igc);
+  auto lp_other = std::make_shared<LocalRcParameter>(*igc, 0, 100, 200);
   LocalRcConverter c1(lp), c2(lp_same), c3(lp_other);
   BOOST_CHECK(c1.is_same(c1));
   BOOST_CHECK(c1.is_same(c2));
@@ -226,15 +225,15 @@ BOOST_AUTO_TEST_CASE(is_same)
 
 BOOST_AUTO_TEST_CASE(local_z_dem)
 {
-  auto lp = boost::make_shared<LocalRcParameter>(*igc);
-  auto local_cconv = boost::make_shared<LocalRcConverter>(lp);
+  auto lp = std::make_shared<LocalRcParameter>(*igc);
+  auto local_cconv = std::make_shared<LocalRcConverter>(lp);
   LocalZDem dem(local_cconv, 50);
   BOOST_CHECK_EQUAL(dem.z(), 50);
   BOOST_CHECK(dem.coordinate_converter() == local_cconv);
   // A point 8 m above the plane z = 50 is a distance 8 from the surface
   LocalRectangularCoordinate p(lp, 3, 4, 58);
   BOOST_CHECK_CLOSE(dem.distance_to_surface(p), 8.0, 1e-6);
-  boost::shared_ptr<GroundCoordinate> sp = dem.surface_point(p);
+  std::shared_ptr<GroundCoordinate> sp = dem.surface_point(p);
   LocalRectangularCoordinate spl(lp, *sp);
   BOOST_CHECK_SMALL(spl.position[0] - 3, 1e-6);
   BOOST_CHECK_SMALL(spl.position[1] - 4, 1e-6);
@@ -252,8 +251,8 @@ BOOST_AUTO_TEST_CASE(serialize_coordinate)
 {
   if(!have_serialize_supported())
     return;
-  auto lp = boost::make_shared<LocalRcParameter>(*igc);
-  auto lc = boost::make_shared<LocalRectangularCoordinate>(lp, 0, 1, 2);
+  auto lp = std::make_shared<LocalRcParameter>(*igc);
+  auto lc = std::make_shared<LocalRectangularCoordinate>(lp, 0, 1, 2);
   std::string d = serialize_write_string(lc);
   if(false)
     std::cerr << d;
@@ -265,8 +264,8 @@ BOOST_AUTO_TEST_CASE(serialize_cconv)
 {
   if(!have_serialize_supported())
     return;
-  auto lp = boost::make_shared<LocalRcParameter>(*igc);
-  auto local_cconv = boost::make_shared<LocalRcConverter>(lp);
+  auto lp = std::make_shared<LocalRcParameter>(*igc);
+  auto local_cconv = std::make_shared<LocalRcConverter>(lp);
   std::string d = serialize_write_string(local_cconv);
   if(false)
     std::cerr << d;
@@ -280,9 +279,9 @@ BOOST_AUTO_TEST_CASE(serialize_dem)
 {
   if(!have_serialize_supported())
     return;
-  auto lp = boost::make_shared<LocalRcParameter>(*igc);
-  auto local_cconv = boost::make_shared<LocalRcConverter>(lp);
-  auto lp_dem = boost::make_shared<LocalZDem>(local_cconv, 100);
+  auto lp = std::make_shared<LocalRcParameter>(*igc);
+  auto local_cconv = std::make_shared<LocalRcConverter>(lp);
+  auto lp_dem = std::make_shared<LocalZDem>(local_cconv, 100);
   std::string d = serialize_write_string(lp_dem);
   if(false)
     std::cerr << d;

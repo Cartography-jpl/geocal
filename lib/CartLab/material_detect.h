@@ -36,16 +36,16 @@ namespace GeoCal {
 
 class MaterialDetect : public CalcRaster {
 public:
-  MaterialDetect(const boost::shared_ptr<RasterImage>& Pan_data,
-                 const boost::shared_ptr<RasterImage>& Pan_diff,
-                 const boost::shared_ptr<RasterImageMultiBand>& Mulspect,
+  MaterialDetect(const std::shared_ptr<RasterImage>& Pan_data,
+                 const std::shared_ptr<RasterImage>& Pan_diff,
+                 const std::shared_ptr<RasterImageMultiBand>& Mulspect,
                  const blitz::Array<double, 1>& Pan_diff_threshold,
                  const blitz::Array<double, 1>& Spectral_diff_threshold,
                  const blitz::Array<int, 1>& Class_priority,
                  const std::string& Ibis_fname, double Pan_shadow_threshold);
-  boost::shared_ptr<RasterImage> closest_material_raster_image() const;
-  boost::shared_ptr<RasterImageMultiBand> material_raster_image() const;
-  boost::shared_ptr<RasterImage> material_raster_image(int Class_id) const;
+  std::shared_ptr<RasterImage> closest_material_raster_image() const;
+  std::shared_ptr<RasterImageMultiBand> material_raster_image() const;
+  std::shared_ptr<RasterImage> material_raster_image(int Class_id) const;
   blitz::Array<double, 2> closest_material_dif(int Lstart, int Sstart,
                                                int Number_line,
                                                int Number_sample) const;
@@ -64,9 +64,9 @@ public:
 protected:
   void calc(int Lstart, int Sstart) const override;
 private:
-  boost::shared_ptr<RasterImage> pan_data;
-  boost::shared_ptr<RasterImage> pan_diff;
-  boost::shared_ptr<RasterImageMultiBand> mulspect;
+  std::shared_ptr<RasterImage> pan_data;
+  std::shared_ptr<RasterImage> pan_diff;
+  std::shared_ptr<RasterImageMultiBand> mulspect;
   double pshadow_thresh;
   // Note materials are sorted by class priority and then by id (so
   // higher priority with a lower class priority number come first).

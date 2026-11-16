@@ -148,13 +148,13 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<AutoDerivative<double>> x(
+  std::shared_ptr<AutoDerivative<double>> x(
       new AutoDerivative<double>(3, 0, 2));
   std::string d = serialize_write_string(x);
   if(false)
     // Can dump to screen, if we want to see the text
     std::cerr << d;
-  boost::shared_ptr<AutoDerivative<double>> xr =
+  std::shared_ptr<AutoDerivative<double>> xr =
       serialize_read_string<AutoDerivative<double>>(d);
   BOOST_CHECK_CLOSE(xr->value(), x->value(), 1e-8);
   BOOST_CHECK_EQUAL(xr->number_variable(), x->number_variable());

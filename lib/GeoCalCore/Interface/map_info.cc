@@ -3,7 +3,7 @@
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
 #include <algorithm>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <format>
 using namespace GeoCal;
 using namespace blitz;
@@ -35,9 +35,9 @@ GEOCAL_IMPLEMENT(MapInfo);
 /// that don't actually intersect).
 //-----------------------------------------------------------------------
 
-MapInfo::MapInfo(const boost::shared_ptr<CoordinateConverter>& Conv,
-                 double Ulc_x, double Ulc_y, double Lrc_x, double Lrc_y,
-                 int Number_x_pixel, int Number_y_pixel, bool Is_point)
+MapInfo::MapInfo(const std::shared_ptr<CoordinateConverter>& Conv, double Ulc_x,
+                 double Ulc_y, double Lrc_x, double Lrc_y, int Number_x_pixel,
+                 int Number_y_pixel, bool Is_point)
   : conv_(Conv), is_point_(Is_point), number_x_pixel_(Number_x_pixel),
     number_y_pixel_(Number_y_pixel), resolution_x_(-1), resolution_y_(-1),
     param(6)
@@ -62,7 +62,7 @@ MapInfo::MapInfo(const boost::shared_ptr<CoordinateConverter>& Conv,
 /// This is the same as "area based pixels", if you are using Geotiff.
 //-----------------------------------------------------------------------
 
-MapInfo::MapInfo(const boost::shared_ptr<CoordinateConverter>& Conv,
+MapInfo::MapInfo(const std::shared_ptr<CoordinateConverter>& Conv,
                  const blitz::Array<double, 1>& Param, int Number_x_pixel,
                  int Number_y_pixel, bool Is_point)
   : conv_(Conv), is_point_(Is_point), number_x_pixel_(Number_x_pixel),
@@ -98,7 +98,7 @@ MapInfo::MapInfo(const boost::shared_ptr<CoordinateConverter>& Conv,
 
 void MapInfo::change_to_geodetic360()
 {
-  auto cconv = boost::make_shared<Geodetic360Converter>();
+  auto cconv = std::make_shared<Geodetic360Converter>();
   if(coordinate_converter().is_same(*cconv))
     return;
   GeodeticConverter gconv;
@@ -117,7 +117,7 @@ void MapInfo::change_to_geodetic360()
 
 void MapInfo::change_to_geodetic()
 {
-  auto cconv = boost::make_shared<GeodeticConverter>();
+  auto cconv = std::make_shared<GeodeticConverter>();
   if(coordinate_converter().is_same(*cconv))
     return;
   Geodetic360Converter gconv;
@@ -160,9 +160,8 @@ void MapInfo::coordinate(const Geodetic& Gc, double& Pixel_x_index,
 /// number of pixels on each edge of the resulting MapInfo.
 //-----------------------------------------------------------------------
 
-MapInfo
-MapInfo::cover(const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt,
-               int boundary) const
+MapInfo MapInfo::cover(const std::vector<std::shared_ptr<GroundCoordinate>>& Pt,
+                       int boundary) const
 {
   if(Pt.size() < 2)
     throw Exception("Need at least 2 points in MapInfo::cover");
@@ -171,7 +170,7 @@ MapInfo::cover(const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt,
   coordinate(*Pt[0], x, y);
   min_x = max_x = x;
   min_y = max_y = y;
-  for(const boost::shared_ptr<GroundCoordinate>& gp : Pt) {
+  for(const std::shared_ptr<GroundCoordinate>& gp : Pt) {
     coordinate(*gp, x, y);
     min_x = std::min(min_x, x);
     max_x = std::max(max_x, x);
@@ -194,7 +193,7 @@ MapInfo::cover(const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt,
 /// surface using DEM.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 MapInfo::ground_coordinate(double Pixel_x_index, double Pixel_y_index,
                            const Dem& D) const
 {
@@ -205,7 +204,7 @@ MapInfo::ground_coordinate(double Pixel_x_index, double Pixel_y_index,
 /// Convert pixel coordinates to ground coordinates.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 MapInfo::ground_coordinate(double Pixel_x_index, double Pixel_y_index) const
 {
   double x, y;
@@ -291,9 +290,9 @@ double MapInfo::resolution_meter() const
 double MapInfo::resolution_x() const
 {
   if(resolution_x_ < 0) {
-    boost::shared_ptr<GroundCoordinate> gc1 =
+    std::shared_ptr<GroundCoordinate> gc1 =
         ground_coordinate(number_x_pixel() / 2, number_y_pixel() / 2);
-    boost::shared_ptr<GroundCoordinate> gc2 =
+    std::shared_ptr<GroundCoordinate> gc2 =
         ground_coordinate(number_x_pixel() / 2 + 1, number_y_pixel() / 2);
     resolution_x_ = distance(*gc1, *gc2);
   }
@@ -309,9 +308,9 @@ double MapInfo::resolution_x() const
 double MapInfo::resolution_y() const
 {
   if(resolution_y_ < 0) {
-    boost::shared_ptr<GroundCoordinate> gc1 =
+    std::shared_ptr<GroundCoordinate> gc1 =
         ground_coordinate(number_x_pixel() / 2, number_y_pixel() / 2);
-    boost::shared_ptr<GroundCoordinate> gc2 =
+    std::shared_ptr<GroundCoordinate> gc2 =
         ground_coordinate(number_x_pixel() / 2, number_y_pixel() / 2 + 1);
     resolution_y_ = distance(*gc1, *gc2);
   }
@@ -426,5 +425,5 @@ void MapInfo::latitude_range_correct()
     for(double j : {0, number_y_pixel_})
       xmax = std::max(xmax, param(0) + i * param(1) + j * param(2));
   if(xmax > 180)
-    conv_ = boost::make_shared<Geodetic360Converter>();
+    conv_ = std::make_shared<Geodetic360Converter>();
 }

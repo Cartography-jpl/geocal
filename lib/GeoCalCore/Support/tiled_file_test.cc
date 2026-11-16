@@ -355,8 +355,8 @@ BOOST_AUTO_TEST_CASE(map_info_default)
   BOOST_CHECK(!b.has_map_info());
   BOOST_CHECK(!b.can_set_map_info());
   BOOST_CHECK_THROW(b.map_info(), Exception);
-  BOOST_CHECK_THROW(b.map_info(MapInfo(boost::make_shared<GeodeticConverter>(),
-                                       0, 0, 1, 1, 10, 10)),
+  BOOST_CHECK_THROW(b.map_info(MapInfo(std::make_shared<GeodeticConverter>(), 0,
+                                       0, 1, 1, 10, 10)),
                     Exception);
 }
 

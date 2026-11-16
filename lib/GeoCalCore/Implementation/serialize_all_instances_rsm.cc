@@ -62,9 +62,9 @@ void check_rsm_base(const RsmBase& a, const RsmBase& b)
 
 // A LocalRcParameter with fixed numbers (not computed from an
 // ImageGroundConnection), so its archive is the same on every machine.
-boost::shared_ptr<LocalRcParameter> local_rc_parameter()
+std::shared_ptr<LocalRcParameter> local_rc_parameter()
 {
-  auto p = boost::make_shared<LocalRcParameter>();
+  auto p = std::make_shared<LocalRcParameter>();
   // A rotation about z by 30 degrees
   double c = 0.86602540378443865, s = 0.5;
   double r[3][3] = {{c, -s, 0}, {s, c, 0}, {0, 0, 1}};
@@ -74,7 +74,7 @@ boost::shared_ptr<LocalRcParameter> local_rc_parameter()
   p->cf_offset[0] = -2.5e6;
   p->cf_offset[1] = 4.75e6;
   p->cf_offset[2] = 3.25e6;
-  p->cf_prototype = boost::make_shared<Ecr>(6.4e6, 1.0e5, -2.0e5);
+  p->cf_prototype = std::make_shared<Ecr>(6.4e6, 1.0e5, -2.0e5);
   return p;
 }
 
@@ -93,9 +93,9 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
       t, "RpcImageGroundConnection",
       []() {
         // The fixture's igc has a huge image, use a small one
-        return boost::make_shared<RpcImageGroundConnection>(
-            fixture().rpc, boost::make_shared<SimpleDem>(),
-            boost::make_shared<MemoryRasterImage>(10, 10, 0));
+        return std::make_shared<RpcImageGroundConnection>(
+            fixture().rpc, std::make_shared<SimpleDem>(),
+            std::make_shared<MemoryRasterImage>(10, 10, 0));
       },
       [](const RpcImageGroundConnection& a, const RpcImageGroundConnection& b) {
         const RsmFixture& fx = fixture();
@@ -105,7 +105,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         BOOST_CHECK_CLOSE(ica.sample, icb.sample, 1e-8);
       });
   add_object<Rpc>(
-      t, "Rpc", []() { return boost::make_shared<Rpc>(fixture().rpc); },
+      t, "Rpc", []() { return std::make_shared<Rpc>(fixture().rpc); },
       [](const Rpc& a, const Rpc& b) {
         const RsmFixture& fx = fixture();
         ImageCoordinate ica = a.image_coordinate(fx.gp);
@@ -120,7 +120,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
   add_object<RsmPolynomial>(
       t, "RsmPolynomial",
       []() {
-        auto p = boost::make_shared<RsmPolynomial>(2, 2, 1, false);
+        auto p = std::make_shared<RsmPolynomial>(2, 2, 1, false);
         Array<double, 1> c(p->fitted_coefficent().copy());
         for(int i = 0; i < c.rows(); ++i)
           c(i) = 0.5 + 0.25 * i;
@@ -168,9 +168,9 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         static auto cached = []() {
           const RsmFixture& fx = fixture();
           FitInfo f(fx);
-          auto r = boost::make_shared<RsmRpPlusGrid>(
-              boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
-              boost::make_shared<RsmGrid>(60, 60, 20));
+          auto r = std::make_shared<RsmRpPlusGrid>(
+              std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+              std::make_shared<RsmGrid>(60, 60, 20));
           r->fit(*fx.igc, *fx.cconv, f.hmin, f.hmax, static_cast<int>(f.lmin),
                  static_cast<int>(f.lmax), static_cast<int>(f.smin),
                  static_cast<int>(f.smax));
@@ -188,7 +188,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
           const RsmFixture& fx = fixture();
           FitInfo f(fx);
           RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
-          auto r = boost::make_shared<RsmMultiSection>(
+          auto r = std::make_shared<RsmMultiSection>(
               fx.igc->number_line(), fx.igc->number_sample(), 3, 2, rp);
           r->fit(*fx.igc, *fx.cconv, f.hmin, f.hmax, 0,
                  fx.igc->number_line() - 1, 0, fx.igc->number_sample() - 1);
@@ -207,7 +207,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
       []() {
         const RsmFixture& fx = fixture();
         Rsm r(fx.rp_from_rpc, fx.cconv);
-        return boost::make_shared<RsmAdjustableParameterA>(
+        return std::make_shared<RsmAdjustableParameterA>(
             *fx.igc, *r.rsm_id(), "Triangulation_1", true, false, false);
       },
       [](const RsmAdjustableParameterA& a, const RsmAdjustableParameterA& b) {
@@ -220,7 +220,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         const RsmFixture& fx = fixture();
         FitInfo f(fx);
         Rsm r(fx.rp_from_rpc, fx.cconv);
-        return boost::make_shared<RsmAdjustableParameterB>(
+        return std::make_shared<RsmAdjustableParameterB>(
             *fx.igc, f.hmin, f.hmax, *r.rsm_id(), "Triangulation_1");
       },
       [](const RsmAdjustableParameterB& a, const RsmAdjustableParameterB& b) {
@@ -233,7 +233,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         // Same setup as in rsm_indirect_covariance_b_test.cc
         const RsmFixture& fx = fixture();
         Rsm r(fx.rp_from_rpc, fx.cconv);
-        auto cov = boost::make_shared<RsmIndirectCovarianceB>(
+        auto cov = std::make_shared<RsmIndirectCovarianceB>(
             *fx.igc, -100, 100, *r.rsm_id(), "Triangulation_1");
         blitz::Array<int, 2> row_power(3, 3);
         row_power = 1, 0, 0, 0, 1, 0, 0, 0, 1;
@@ -243,15 +243,15 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         blitz::Array<double, 2> cov_sub2(1, 1);
         cov_sub2 = 4;
         cov->add_subgroup(
-            boost::make_shared<RsmBSubgroup>(cov_sub1, 1, 1, 0, 0, 10));
+            std::make_shared<RsmBSubgroup>(cov_sub1, 1, 1, 0, 0, 10));
         cov->add_subgroup(
-            boost::make_shared<RsmBSubgroup>(cov_sub2, 1, 1, 0, 0, 10));
+            std::make_shared<RsmBSubgroup>(cov_sub2, 1, 1, 0, 0, 10));
         blitz::Array<double, 2> mapping_matrix(3, 3);
         mapping_matrix = 1, 0, 0, 0, 2, 0, 0, 0, 3;
         cov->mapping_matrix(mapping_matrix);
         blitz::Array<double, 2> cov_u(2, 2);
         cov_u = 0.25, 0, 0, 0.25;
-        cov->unmodeled_covariance(boost::make_shared<RsmBUnmodeledCovariance>(
+        cov->unmodeled_covariance(std::make_shared<RsmBUnmodeledCovariance>(
             cov_u, 1, 0, 0, 10, 1, 0, 0, 10));
         return cov;
       },
@@ -263,9 +263,9 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
       t, "RsmImageGroundConnection",
       []() {
         const RsmFixture& fx = fixture();
-        return boost::make_shared<RsmImageGroundConnection>(
-            fx.rsm, boost::make_shared<SimpleDem>(),
-            boost::make_shared<MemoryRasterImage>(10, 10, 0));
+        return std::make_shared<RsmImageGroundConnection>(
+            fx.rsm, std::make_shared<SimpleDem>(),
+            std::make_shared<MemoryRasterImage>(10, 10, 0));
       },
       [](const RsmImageGroundConnection& a, const RsmImageGroundConnection& b) {
         const RsmFixture& fx = fixture();
@@ -281,7 +281,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
   add_object<RsmId>(
       t, "RsmId_optional_empty",
       []() {
-        auto r = boost::make_shared<RsmId>(*fixture().rsm->rsm_id());
+        auto r = std::make_shared<RsmId>(*fixture().rsm->rsm_id());
         r->full_number_line({});
         r->full_number_sample({});
         return r;
@@ -296,7 +296,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
       t, "RsmRationalPolynomial_fit_error",
       []() {
         auto r =
-            boost::make_shared<RsmRationalPolynomial>(*fixture().rp_from_rpc);
+            std::make_shared<RsmRationalPolynomial>(*fixture().rp_from_rpc);
         r->line_fit_error(1.5);
         r->sample_fit_error(2.5);
         return r;
@@ -314,16 +314,14 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
                                check_local_rc_parameter);
   add_object<LocalRcConverter>(
       t, "LocalRcConverter",
-      []() {
-        return boost::make_shared<LocalRcConverter>(local_rc_parameter());
-      },
+      []() { return std::make_shared<LocalRcConverter>(local_rc_parameter()); },
       [](const LocalRcConverter& a, const LocalRcConverter& b) {
         check_local_rc_parameter(*a.parameter(), *b.parameter());
       });
   add_object<LocalRectangularCoordinate>(
       t, "LocalRectangularCoordinate",
       []() {
-        return boost::make_shared<LocalRectangularCoordinate>(
+        return std::make_shared<LocalRectangularCoordinate>(
             local_rc_parameter(), 10.5, -20.25, 30.125);
       },
       [](const LocalRectangularCoordinate& a,
@@ -335,8 +333,8 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
   add_object<LocalZDem>(
       t, "LocalZDem",
       []() {
-        return boost::make_shared<LocalZDem>(
-            boost::make_shared<LocalRcConverter>(local_rc_parameter()), 100);
+        return std::make_shared<LocalZDem>(
+            std::make_shared<LocalRcConverter>(local_rc_parameter()), 100);
       },
       [](const LocalZDem& a, const LocalZDem& b) {
         BOOST_CHECK_EQUAL(a.z(), b.z());

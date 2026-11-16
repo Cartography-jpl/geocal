@@ -19,8 +19,8 @@ GEOCAL_IMPLEMENT(RayCasterResampler);
 //-----------------------------------------------------------------------
 
 RayCasterResampler::RayCasterResampler(
-    const boost::shared_ptr<RayCaster>& Ray_caster,
-    const boost::shared_ptr<MapInfo>& Map_info)
+    const std::shared_ptr<RayCaster>& Ray_caster,
+    const std::shared_ptr<MapInfo>& Map_info)
   : ray_caster_(Ray_caster), mi_(Map_info)
 {
 }
@@ -67,7 +67,7 @@ void RayCasterResampler::ray_cast_step(blitz::Array<int, 6> Res)
               pv[0] = t(i, j, k1, k2, k3, 0);
               pv[1] = t(i, j, k1, k2, k3, 1);
               pv[2] = t(i, j, k1, k2, k3, 2);
-              boost::shared_ptr<CartesianFixed> p =
+              std::shared_ptr<CartesianFixed> p =
                   ray_caster_->cartesian_fixed()->create(pv);
               ImageCoordinate ic;
               mi_->coordinate(*p, ic.sample, ic.line);

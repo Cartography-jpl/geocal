@@ -49,12 +49,12 @@ BOOST_AUTO_TEST_CASE(serialization)
   klist.emplace_back(
       "/data/smyth/DawnGpuWork/SPC170222/dawn_ceres_SPC170222.tpc");
   klist.emplace_back("/data/smyth/DawnGpuWork/SPC170222/traj_ceres18c.bsp");
-  boost::shared_ptr<SpiceDem> dem(
+  std::shared_ptr<SpiceDem> dem(
       new SpiceDem(2000001, Time::parse_time("2016-01-01T00:00:00Z"), klist));
   std::string d = serialize_write_string(dem);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<SpiceDem> demr = serialize_read_string<SpiceDem>(d);
+  std::shared_ptr<SpiceDem> demr = serialize_read_string<SpiceDem>(d);
   BOOST_CHECK_EQUAL(demr->naif_code(), dem->naif_code());
   BOOST_CHECK_EQUAL(demr->kernel_list().kernel_list()[0], klist[0]);
 }

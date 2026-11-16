@@ -218,7 +218,7 @@ std::string check(const Entry& E, const Location& Loc, bool Update)
   if(!read_file(Loc.corpus + E.file, orig))
     return "can't read the file";
   bool stand_in = (E.needs == "ecostress+data");
-  boost::shared_ptr<GenericObject> obj =
+  std::shared_ptr<GenericObject> obj =
       serialize_read_generic_string(stand_in ? to_stand_in(orig, Loc) : orig);
   if(!obj)
     return "read a null object";

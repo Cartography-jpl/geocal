@@ -234,12 +234,12 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<IterativeMorphologicalDilation> m =
-      boost::make_shared<IterativeMorphologicalDilation>(data, mask);
+  std::shared_ptr<IterativeMorphologicalDilation> m =
+      std::make_shared<IterativeMorphologicalDilation>(data, mask);
   std::string d = serialize_write_string(m);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<IterativeMorphologicalDilation> mr =
+  std::shared_ptr<IterativeMorphologicalDilation> mr =
       serialize_read_string<IterativeMorphologicalDilation>(d);
 }
 

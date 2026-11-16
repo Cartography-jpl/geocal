@@ -11,7 +11,7 @@
 #include "ground_mask.h"
 #include "image_mask.h"
 #include "with_parameter.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <blitz/array.h>
 
 namespace GeoCal {
@@ -129,7 +129,7 @@ public:
 
   virtual void cf_look_vector(const ImageCoordinate& Ic,
                               CartesianFixedLookVector& Lv,
-                              boost::shared_ptr<CartesianFixed>& P) const
+                              std::shared_ptr<CartesianFixed>& P) const
   {
     Lv = *cf_look_vector_lv(Ic);
     P = cf_look_vector_pos(Ic);
@@ -142,20 +142,20 @@ public:
   /// could do these 2 if useful for some reason.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixedLookVector>
+  virtual std::shared_ptr<CartesianFixedLookVector>
   cf_look_vector_lv(const ImageCoordinate& Ic) const
   {
     CartesianFixedLookVector lv;
-    boost::shared_ptr<CartesianFixed> p;
+    std::shared_ptr<CartesianFixed> p;
     cf_look_vector(Ic, lv, p);
-    return boost::shared_ptr<CartesianFixedLookVector>(
+    return std::shared_ptr<CartesianFixedLookVector>(
         new CartesianFixedLookVector(lv));
   }
-  virtual boost::shared_ptr<CartesianFixed>
+  virtual std::shared_ptr<CartesianFixed>
   cf_look_vector_pos(const ImageCoordinate& Ic) const
   {
     CartesianFixedLookVector lv;
-    boost::shared_ptr<CartesianFixed> p;
+    std::shared_ptr<CartesianFixed> p;
     cf_look_vector(Ic, lv, p);
     return p;
   }
@@ -178,7 +178,7 @@ public:
   /// coordinate.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
+  virtual std::shared_ptr<GroundCoordinate>
   ground_coordinate(const ImageCoordinate& Ic) const
   {
     return ground_coordinate_dem(Ic, dem());
@@ -189,10 +189,10 @@ public:
   /// coordinate. This version supplies a Dem to use.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
+  virtual std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const = 0;
 
-  virtual boost::shared_ptr<GroundCoordinate>
+  virtual std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const;
 
   //-----------------------------------------------------------------------
@@ -209,7 +209,7 @@ public:
   /// planet this is this for).
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixed> cartesian_fixed() const
+  virtual std::shared_ptr<CartesianFixed> cartesian_fixed() const
   {
     return ground_coordinate_approx_height(ImageCoordinate(0, 0), 0)
         ->convert_to_cf();
@@ -219,22 +219,19 @@ public:
   /// Underlying image (if present)
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<RasterImage> image() const { return image_; }
-  virtual void image(const boost::shared_ptr<RasterImage>& Img)
-  {
-    image_ = Img;
-  }
+  virtual std::shared_ptr<RasterImage> image() const { return image_; }
+  virtual void image(const std::shared_ptr<RasterImage>& Img) { image_ = Img; }
 
   //-----------------------------------------------------------------------
   /// Underlying RasterImageMultiBand (if present)
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<RasterImageMultiBand> image_multi_band() const
+  virtual std::shared_ptr<RasterImageMultiBand> image_multi_band() const
   {
     return image_mb_;
   }
   virtual void
-  image_multi_band(const boost::shared_ptr<RasterImageMultiBand>& Img_mb)
+  image_multi_band(const std::shared_ptr<RasterImageMultiBand>& Img_mb)
   {
     image_mb_ = Img_mb;
   }
@@ -243,11 +240,8 @@ public:
   /// Mask to apply to image.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<ImageMask> image_mask() const
-  {
-    return image_mask_;
-  }
-  virtual void image_mask(const boost::shared_ptr<ImageMask>& Image_mask)
+  virtual std::shared_ptr<ImageMask> image_mask() const { return image_mask_; }
+  virtual void image_mask(const std::shared_ptr<ImageMask>& Image_mask)
   {
     image_mask_ = Image_mask;
   }
@@ -256,11 +250,11 @@ public:
   /// Mask to apply to ground.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundMask> ground_mask() const
+  virtual std::shared_ptr<GroundMask> ground_mask() const
   {
     return ground_mask_;
   }
-  virtual void ground_mask(const boost::shared_ptr<GroundMask>& Ground_mask)
+  virtual void ground_mask(const std::shared_ptr<GroundMask>& Ground_mask)
   {
     ground_mask_ = Ground_mask;
   }
@@ -455,13 +449,13 @@ public:
   /// DEM used by ground_coordinate.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Dem>& dem_ptr() const { return dem_; }
+  const std::shared_ptr<Dem>& dem_ptr() const { return dem_; }
 
   //-----------------------------------------------------------------------
   /// Set the DEM to use in ground_coordinate.
   //-----------------------------------------------------------------------
 
-  void dem(const boost::shared_ptr<Dem>& D) { dem_ = D; }
+  void dem(const std::shared_ptr<Dem>& D) { dem_ = D; }
 
   //-----------------------------------------------------------------------
   /// Dem used by ground_coordinate
@@ -506,42 +500,40 @@ protected:
   /// CombinedGroundMask.
   //-----------------------------------------------------------------------
 
-  ImageGroundConnection(const boost::shared_ptr<Dem>& d,
-                        const boost::shared_ptr<RasterImage>& Img,
-                        const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
-                        const std::string& Title,
-                        const boost::shared_ptr<ImageMask>& Img_mask =
-                            boost::shared_ptr<ImageMask>(),
-                        const boost::shared_ptr<GroundMask>& Ground_mask =
-                            boost::shared_ptr<GroundMask>())
+  ImageGroundConnection(
+      const std::shared_ptr<Dem>& d, const std::shared_ptr<RasterImage>& Img,
+      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+      const std::string& Title,
+      const std::shared_ptr<ImageMask>& Img_mask = std::shared_ptr<ImageMask>(),
+      const std::shared_ptr<GroundMask>& Ground_mask =
+          std::shared_ptr<GroundMask>())
   {
     initialize(d, Img, Img_mb, Title, Img_mask, Ground_mask);
   }
   ImageGroundConnection() = default;
-  void initialize(const boost::shared_ptr<Dem>& d,
-                  const boost::shared_ptr<RasterImage>& Img,
-                  const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
-                  const std::string& Title,
-                  const boost::shared_ptr<ImageMask>& Img_mask =
-                      boost::shared_ptr<ImageMask>(),
-                  const boost::shared_ptr<GroundMask>& Ground_mask =
-                      boost::shared_ptr<GroundMask>());
+  void initialize(
+      const std::shared_ptr<Dem>& d, const std::shared_ptr<RasterImage>& Img,
+      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+      const std::string& Title,
+      const std::shared_ptr<ImageMask>& Img_mask = std::shared_ptr<ImageMask>(),
+      const std::shared_ptr<GroundMask>& Ground_mask =
+          std::shared_ptr<GroundMask>());
   /// DEM to use, should be set by constructor.
-  boost::shared_ptr<Dem> dem_;
+  std::shared_ptr<Dem> dem_;
   /// Raster image to use, should be set by constructor. This might be
   /// null, indicating we have no image.
-  boost::shared_ptr<RasterImage> image_;
+  std::shared_ptr<RasterImage> image_;
   /// Raster image multiband to use, should be set by constructor.
   /// This might be null, indicating we have no image.
-  boost::shared_ptr<RasterImageMultiBand> image_mb_;
+  std::shared_ptr<RasterImageMultiBand> image_mb_;
   /// Title of image to use, should be set by constructor.
   std::string title_;
   /// Image mask to use, should be set by constructor (can set to
   /// empty CombinedImageMask if there is no mask).
-  boost::shared_ptr<ImageMask> image_mask_;
+  std::shared_ptr<ImageMask> image_mask_;
   /// Ground mask to use, should be set by constructor (can set to
   /// empty CombinedGroundMask if there is no mask).
-  boost::shared_ptr<GroundMask> ground_mask_;
+  std::shared_ptr<GroundMask> ground_mask_;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -560,7 +552,7 @@ public:
   //-----------------------------------------------------------------------
 
   OffsetImageGroundConnection(
-      const boost::shared_ptr<ImageGroundConnection>& Ig_original,
+      const std::shared_ptr<ImageGroundConnection>& Ig_original,
       double Line_offset, double Sample_offset)
     : ImageGroundConnection(Ig_original->dem_ptr(), Ig_original->image(),
                             Ig_original->image_multi_band(),
@@ -569,7 +561,7 @@ public:
       ig_(Ig_original), line_offset_(Line_offset), sample_offset_(Sample_offset)
   {
     if(image_mask_)
-      image_mask_ = boost::make_shared<OffsetImageMask>(
+      image_mask_ = std::make_shared<OffsetImageMask>(
           image_mask_, line_offset_.value(), sample_offset_.value());
   }
 
@@ -578,7 +570,7 @@ public:
   //-----------------------------------------------------------------------
 
   OffsetImageGroundConnection(
-      const boost::shared_ptr<ImageGroundConnection>& Ig_original, int Lstart,
+      const std::shared_ptr<ImageGroundConnection>& Ig_original, int Lstart,
       int Sstart, int Number_line, int Number_sample)
     : ImageGroundConnection(Ig_original->dem_ptr(), Ig_original->image(),
                             Ig_original->image_multi_band(),
@@ -587,18 +579,18 @@ public:
       ig_(Ig_original), line_offset_(-Lstart), sample_offset_(-Sstart)
   {
     if(image_mask_)
-      image_mask_ = boost::make_shared<OffsetImageMask>(
+      image_mask_ = std::make_shared<OffsetImageMask>(
           image_mask_, line_offset_.value(), sample_offset_.value());
     if(image_)
-      image_ = boost::make_shared<SubRasterImage>(image_, Lstart, Sstart,
-                                                  Number_line, Number_sample);
+      image_ = std::make_shared<SubRasterImage>(image_, Lstart, Sstart,
+                                                Number_line, Number_sample);
     if(image_mb_)
-      image_mb_ = boost::make_shared<SubRasterImageMultiBand>(
+      image_mb_ = std::make_shared<SubRasterImageMultiBand>(
           image_mb_, Lstart, Sstart, Number_line, Number_sample);
   }
 
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override
+                      std::shared_ptr<CartesianFixed>& P) const override
   {
     ImageCoordinate ic2(Ic.line - line_offset_.value(),
                         Ic.sample - sample_offset_.value());
@@ -609,7 +601,7 @@ public:
   /// Return ground coordinate that goes with a particular image coordinate.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     ImageCoordinate ic2(Ic.line - line_offset_.value(),
@@ -617,7 +609,7 @@ public:
     return ig_->ground_coordinate_dem(ic2, D);
   }
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                   double H) const override
   {
@@ -679,7 +671,7 @@ public:
   /// Underlying ImageGroundConnection.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<ImageGroundConnection>
+  std::shared_ptr<ImageGroundConnection>
   original_image_ground_connection() const
   {
     return ig_;
@@ -699,7 +691,7 @@ public:
 protected:
   OffsetImageGroundConnection() = default;
 private:
-  boost::shared_ptr<ImageGroundConnection> ig_;
+  std::shared_ptr<ImageGroundConnection> ig_;
   AutoDerivative<double> line_offset_;
   AutoDerivative<double> sample_offset_;
   GEOCAL_SERIALIZABLE();
@@ -716,50 +708,50 @@ private:
 class ImageGroundConnectionCopy : public virtual ImageGroundConnection {
 public:
   explicit ImageGroundConnectionCopy(
-      const boost::shared_ptr<ImageGroundConnection>& Igc)
+      const std::shared_ptr<ImageGroundConnection>& Igc)
     : igc(Igc)
   {
     initialize(Igc->dem_ptr(), Igc->image(), Igc->image_multi_band(),
                Igc->title(), Igc->image_mask(), Igc->ground_mask());
   }
-  ImageGroundConnectionCopy(
-      const boost::shared_ptr<ImageGroundConnection>& Igc,
-      const boost::shared_ptr<Dem>& d,
-      const boost::shared_ptr<RasterImage>& Img,
-      const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
-      const std::string& Title, const boost::shared_ptr<ImageMask>& Img_mask,
-      const boost::shared_ptr<GroundMask>& Ground_mask)
+  ImageGroundConnectionCopy(const std::shared_ptr<ImageGroundConnection>& Igc,
+                            const std::shared_ptr<Dem>& d,
+                            const std::shared_ptr<RasterImage>& Img,
+                            const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+                            const std::string& Title,
+                            const std::shared_ptr<ImageMask>& Img_mask,
+                            const std::shared_ptr<GroundMask>& Ground_mask)
     : igc(Igc)
   {
     initialize(d, Img, Img_mb, Title, Img_mask, Ground_mask);
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override
+                      std::shared_ptr<CartesianFixed>& P) const override
   {
     igc->cf_look_vector(Ic, Lv, P);
   }
-  boost::shared_ptr<CartesianFixedLookVector>
+  std::shared_ptr<CartesianFixedLookVector>
   cf_look_vector_lv(const ImageCoordinate& Ic) const override
   {
     return igc->cf_look_vector_lv(Ic);
   }
-  boost::shared_ptr<CartesianFixed>
+  std::shared_ptr<CartesianFixed>
   cf_look_vector_pos(const ImageCoordinate& Ic) const override
   {
     return igc->cf_look_vector_pos(Ic);
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return igc->ground_coordinate_dem(Ic, D);
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                   double H) const override
   {
     return igc->ground_coordinate_approx_height(Ic, H);
   }
-  const boost::shared_ptr<ImageGroundConnection>& igc_original() const
+  const std::shared_ptr<ImageGroundConnection>& igc_original() const
   {
     return igc;
   }
@@ -815,7 +807,7 @@ public:
   void print(std::ostream& Os) const override;
 protected:
   ImageGroundConnectionCopy() = default;
-  boost::shared_ptr<ImageGroundConnection> igc;
+  std::shared_ptr<ImageGroundConnection> igc;
 private:
   GEOCAL_SERIALIZABLE();
 };

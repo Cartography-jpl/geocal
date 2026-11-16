@@ -36,18 +36,18 @@ using namespace GeoCal;
 using namespace blitz;
 
 namespace {
-boost::shared_ptr<RasterImage> mem_img(int nl = 12, int ns = 10, int off = 0)
+std::shared_ptr<RasterImage> mem_img(int nl = 12, int ns = 10, int off = 0)
 {
-  auto img = boost::make_shared<MemoryRasterImage>(nl, ns);
+  auto img = std::make_shared<MemoryRasterImage>(nl, ns);
   for(int i = 0; i < nl; ++i)
     for(int j = 0; j < ns; ++j)
       img->write(i, j, off + i * ns + j);
   return img;
 }
 
-boost::shared_ptr<RasterImageMultiBandVariable> mem_mb()
+std::shared_ptr<RasterImageMultiBandVariable> mem_mb()
 {
-  auto mb = boost::make_shared<RasterImageMultiBandVariable>();
+  auto mb = std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(mem_img(12, 10, 0));
   mb->add_raster_image(mem_img(12, 10, 5));
   return mb;
@@ -55,26 +55,26 @@ boost::shared_ptr<RasterImageMultiBandVariable> mem_mb()
 
 MapInfo map_info()
 {
-  boost::shared_ptr<CoordinateConverter> cc(new GeodeticConverter());
+  std::shared_ptr<CoordinateConverter> cc(new GeodeticConverter());
   return MapInfo(cc, -120.0, 35.0, -119.9, 34.9, 10, 12);
 }
 
-boost::shared_ptr<ImageGroundConnection> igc()
+std::shared_ptr<ImageGroundConnection> igc()
 {
   KeplerOrbit orb;
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img(
       new ConstantRasterImage(cam->number_line(0), cam->number_sample(0), 10));
-  return boost::make_shared<OrbitDataImageGroundConnection>(od, cam, dem, img);
+  return std::make_shared<OrbitDataImageGroundConnection>(od, cam, dem, img);
 }
 
-boost::shared_ptr<ImageMask> image_mask()
+std::shared_ptr<ImageMask> image_mask()
 {
   // ImageMaskImage has no serialization, so use an (empty) CombinedImageMask
-  return boost::make_shared<CombinedImageMask>();
+  return std::make_shared<CombinedImageMask>();
 }
 
 void check_image(const RasterImage& a, const RasterImage& b)
@@ -117,7 +117,7 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
   add_object<ArrayRasterImage>(
       t, "ArrayRasterImage",
       []() {
-        auto a = boost::make_shared<ArrayRasterImage>();
+        auto a = std::make_shared<ArrayRasterImage>();
         a->push_back(mem_img());
         a->push_back(mem_img(5, 6, 3));
         return a;
@@ -129,7 +129,7 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
   add_object<MemoryRasterImageFloat>(
       t, "MemoryRasterImageFloat",
       []() {
-        auto img = boost::make_shared<MemoryRasterImageFloat>(5, 6, 1.5);
+        auto img = std::make_shared<MemoryRasterImageFloat>(5, 6, 1.5);
         img->data()(1, 2) = 7.25;
         return img;
       },
@@ -140,9 +140,7 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
       });
   add_object<SubRasterImage>(
       t, "SubRasterImage",
-      []() {
-        return boost::make_shared<SubRasterImage>(mem_img(), 2, 3, 5, 4);
-      },
+      []() { return std::make_shared<SubRasterImage>(mem_img(), 2, 3, 5, 4); },
       [](const SubRasterImage& a, const SubRasterImage& b) {
         check_image(a, b);
         BOOST_CHECK_EQUAL(a(1, 1), mem_img()->operator()(3, 4));
@@ -150,33 +148,30 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
   add_object<SubRasterImageMultiBand>(
       t, "SubRasterImageMultiBand",
       []() {
-        return boost::make_shared<SubRasterImageMultiBand>(mem_mb(), 2, 3, 5,
-                                                           4);
+        return std::make_shared<SubRasterImageMultiBand>(mem_mb(), 2, 3, 5, 4);
       },
       [](const SubRasterImageMultiBand& a, const SubRasterImageMultiBand& b) {
         check_mb(a, b);
       });
   add_object<ScaleImage>(
       t, "ScaleImage",
-      []() { return boost::make_shared<ScaleImage>(mem_img(), 2.0); },
+      []() { return std::make_shared<ScaleImage>(mem_img(), 2.0); },
       check_image);
   add_object<ScaleImageMultiBand>(
       t, "ScaleImageMultiBand",
-      []() { return boost::make_shared<ScaleImageMultiBand>(mem_mb(), 2.0); },
+      []() { return std::make_shared<ScaleImageMultiBand>(mem_mb(), 2.0); },
       [](const ScaleImageMultiBand& a, const ScaleImageMultiBand& b) {
         check_mb(a, b);
       });
   add_object<ScaleImageGroundConnection>(
       t, "ScaleImageGroundConnection",
-      []() {
-        return boost::make_shared<ScaleImageGroundConnection>(igc(), 2.0);
-      },
+      []() { return std::make_shared<ScaleImageGroundConnection>(igc(), 2.0); },
       check_igc);
   add_object<GroundMaskImage>(
       t, "GroundMaskImage",
       []() {
-        boost::shared_ptr<RasterImage> img(new MemoryRasterImage(map_info()));
-        return boost::make_shared<GroundMaskImage>(img, 3, true);
+        std::shared_ptr<RasterImage> img(new MemoryRasterImage(map_info()));
+        return std::make_shared<GroundMaskImage>(img, 3, true);
       },
       [](const GroundMaskImage& a, const GroundMaskImage& b) {
         Geodetic g(1, 2);
@@ -184,20 +179,18 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
       });
   add_object<ImageMaskAveraged>(
       t, "ImageMaskAveraged",
-      []() {
-        return boost::make_shared<ImageMaskAveraged>(image_mask(), 2, 2);
-      },
+      []() { return std::make_shared<ImageMaskAveraged>(image_mask(), 2, 2); },
       check_image_mask);
   add_object<OffsetImageMask>(
       t, "OffsetImageMask",
       []() {
-        return boost::make_shared<OffsetImageMask>(image_mask(), 1.0, 2.0);
+        return std::make_shared<OffsetImageMask>(image_mask(), 1.0, 2.0);
       },
       check_image_mask);
   add_object<ImageMaskImage>(
       t, "ImageMaskImage",
       []() {
-        return boost::make_shared<ImageMaskImage>(
+        return std::make_shared<ImageMaskImage>(
             mem_img(), 5, ImageMaskImage::OUTSIDE_NOT_MASKED);
       },
       [](const ImageMaskImage& a, const ImageMaskImage& b) {
@@ -209,29 +202,28 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
       });
   add_object<MemoryMultiBand>(
       t, "MemoryMultiBand",
-      []() { return boost::make_shared<MemoryMultiBand>(*mem_mb()); },
-      check_mb);
+      []() { return std::make_shared<MemoryMultiBand>(*mem_mb()); }, check_mb);
   add_object<AveragedImageGroundConnection>(
       t, "AveragedImageGroundConnection",
       []() {
-        return boost::make_shared<AveragedImageGroundConnection>(igc(), 2, 3);
+        return std::make_shared<AveragedImageGroundConnection>(igc(), 2, 3);
       },
       check_igc);
   add_object<OffsetImageGroundConnection>(
       t, "OffsetImageGroundConnection",
       []() {
-        return boost::make_shared<OffsetImageGroundConnection>(igc(), 1.0, 2.0);
+        return std::make_shared<OffsetImageGroundConnection>(igc(), 1.0, 2.0);
       },
       check_igc);
   add_object<ImageGroundConnectionCopy>(
       t, "ImageGroundConnectionCopy",
-      []() { return boost::make_shared<ImageGroundConnectionCopy>(igc()); },
+      []() { return std::make_shared<ImageGroundConnectionCopy>(igc()); },
       check_igc);
   add_object<GeometricModelImage>(
       t, "GeometricModelImage",
       []() {
-        boost::shared_ptr<GeometricModel> gm(new QuadraticGeometricModel());
-        return boost::make_shared<GeometricModelImage>(mem_img(), gm, 12, 10);
+        std::shared_ptr<GeometricModel> gm(new QuadraticGeometricModel());
+        return std::make_shared<GeometricModelImage>(mem_img(), gm, 12, 10);
       },
       [](const GeometricModelImage& a, const GeometricModelImage& b) {
         BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
@@ -240,30 +232,30 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
   add_object<DemToRaster>(
       t, "DemToRaster",
       []() {
-        boost::shared_ptr<Dem> dem(new SimpleDem(100));
-        return boost::make_shared<DemToRaster>(dem, map_info());
+        std::shared_ptr<Dem> dem(new SimpleDem(100));
+        return std::make_shared<DemToRaster>(dem, map_info());
       },
       [](const DemToRaster& a, const DemToRaster& b) {
         BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
         BOOST_CHECK_EQUAL(a(1, 1), b(1, 1));
       });
   add_object<ForstnerFeatureDetector>(t, "ForstnerFeatureDetector", []() {
-    return boost::make_shared<ForstnerFeatureDetector>(500);
+    return std::make_shared<ForstnerFeatureDetector>(500);
   });
   add_object<PyramidImageMatcher>(t, "PyramidImageMatcher", []() {
-    boost::shared_ptr<ImageMatcher> m(new CcorrMatcher());
-    return boost::make_shared<PyramidImageMatcher>(m, 2, true);
+    std::shared_ptr<ImageMatcher> m(new CcorrMatcher());
+    return std::make_shared<PyramidImageMatcher>(m, 2, true);
   });
   add_object<SurfaceImageToImageMatch>(t, "SurfaceImageToImageMatch", []() {
-    boost::shared_ptr<ImageMatcher> m(new CcorrMatcher());
-    return boost::make_shared<SurfaceImageToImageMatch>(igc(), igc(),
-                                                        map_info(), m);
+    std::shared_ptr<ImageMatcher> m(new CcorrMatcher());
+    return std::make_shared<SurfaceImageToImageMatch>(igc(), igc(), map_info(),
+                                                      m);
   });
   add_object<IgcMapProjected>(
       t, "IgcMapProjected",
       []() {
-        return boost::make_shared<IgcMapProjected>(map_info(), igc(), 1, -1,
-                                                   false);
+        return std::make_shared<IgcMapProjected>(map_info(), igc(), 1, -1,
+                                                 false);
       },
       [](const IgcMapProjected& a, const IgcMapProjected& b) {
         BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
@@ -274,12 +266,12 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
       []() {
         // Need an igc with a multi band image
         auto ig = igc();
-        boost::shared_ptr<ImageGroundConnection> igmb(
+        std::shared_ptr<ImageGroundConnection> igmb(
             new ImageGroundConnectionCopy(ig, ig->dem_ptr(), ig->image(),
                                           mem_mb(), "", ig->image_mask(),
                                           ig->ground_mask()));
-        return boost::make_shared<IgcMapProjectedMultiBand>(map_info(), igmb, 1,
-                                                            -1, false);
+        return std::make_shared<IgcMapProjectedMultiBand>(map_info(), igmb, 1,
+                                                          -1, false);
       },
       [](const IgcMapProjectedMultiBand& a, const IgcMapProjectedMultiBand& b) {
         BOOST_CHECK_EQUAL(a.number_band(), b.number_band());
@@ -287,9 +279,9 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
                           b.raster_image(0).number_line());
       });
   add_object<RayCasterResampler>(t, "RayCasterResampler", []() {
-    boost::shared_ptr<RayCaster> rc(new IgcRayCaster(igc()));
-    return boost::make_shared<RayCasterResampler>(
-        rc, boost::make_shared<MapInfo>(map_info()));
+    std::shared_ptr<RayCaster> rc(new IgcRayCaster(igc()));
+    return std::make_shared<RayCasterResampler>(
+        rc, std::make_shared<MapInfo>(map_info()));
   });
   add_object<RsmDirectCovarianceA>(
       t, "RsmDirectCovarianceA",

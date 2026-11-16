@@ -99,7 +99,7 @@ BOOST_AUTO_TEST_CASE(fit_flags_old_archive)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<ArgusCamera> cam = serialize_read<ArgusCamera>(
+  std::shared_ptr<ArgusCamera> cam = serialize_read<ArgusCamera>(
       test_data_dir() + "argus_camera_before_2_0.xml");
   BOOST_CHECK_EQUAL(cam->parameter_mask().rows(), 8);
   BOOST_CHECK(cam->fit_epsilon());
@@ -110,13 +110,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
 
-  boost::shared_ptr<Camera> cam(new ArgusCamera(10));
+  std::shared_ptr<Camera> cam(new ArgusCamera(10));
   FrameCoordinate f1(1, 2);
   ScLookVector sl = cam->sc_look_vector(f1, 0);
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<ArgusCamera> camr = serialize_read_string<ArgusCamera>(d);
+  std::shared_ptr<ArgusCamera> camr = serialize_read_string<ArgusCamera>(d);
   FrameCoordinate f2 = camr->frame_coordinate(sl, 0);
   FrameCoordinate f3 = cam->frame_coordinate(sl, 0);
   BOOST_CHECK_CLOSE(f2.line, f1.line, 1e-4);

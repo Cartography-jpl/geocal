@@ -11,7 +11,7 @@ BOOST_FIXTURE_TEST_SUITE(rsm_adjustable_parameter_b, RsmFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   Rsm r(rp_from_rpc, cconv);
-  auto adj = boost::make_shared<RsmAdjustableParameterB>(
+  auto adj = std::make_shared<RsmAdjustableParameterB>(
       *igc, -100, 100, *r.rsm_id(), "Triangulation_1");
   r.rsm_adjustable_parameter(adj);
   if(false)
@@ -23,18 +23,18 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(in_valid_range);
   BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-4);
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-4);
-  boost::shared_ptr<GroundCoordinate> gpcalc =
+  std::shared_ptr<GroundCoordinate> gpcalc =
       r.ground_coordinate_z(ic_expect, gp.height_reference_surface());
   BOOST_CHECK(distance(gp, *gpcalc) < 1.0);
 }
 
 BOOST_AUTO_TEST_CASE(image_correction_jac_test)
 {
-  auto r = boost::make_shared<Rsm>(rp_from_rpc, cconv);
+  auto r = std::make_shared<Rsm>(rp_from_rpc, cconv);
   RsmImageGroundConnection rigc(
-      r, boost::make_shared<SimpleDem>(),
-      boost::make_shared<MemoryRasterImage>(100, 300, 0));
-  auto adj = boost::make_shared<RsmAdjustableParameterB>(
+      r, std::make_shared<SimpleDem>(),
+      std::make_shared<MemoryRasterImage>(100, 300, 0));
+  auto adj = std::make_shared<RsmAdjustableParameterB>(
       *igc, -100, 100, *r->rsm_id(), "Triangulation_1");
   r->rsm_adjustable_parameter(adj);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
@@ -54,10 +54,10 @@ BOOST_AUTO_TEST_CASE(ground_rotation_jac_test)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
-  auto r = boost::make_shared<Rsm>(
-      boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
-      boost::make_shared<LocalRcConverter>(
-          boost::make_shared<LocalRcParameter>(*igc)));
+  auto r = std::make_shared<Rsm>(
+      std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+      std::make_shared<LocalRcConverter>(
+          std::make_shared<LocalRcParameter>(*igc)));
   r->fit(*igc, hmin, hmax);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic;
@@ -67,9 +67,9 @@ BOOST_AUTO_TEST_CASE(ground_rotation_jac_test)
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-2);
 
   RsmImageGroundConnection rigc(
-      r, boost::make_shared<SimpleDem>(),
-      boost::make_shared<MemoryRasterImage>(100, 300, 0));
-  auto adj = boost::make_shared<RsmAdjustableParameterB>(
+      r, std::make_shared<SimpleDem>(),
+      std::make_shared<MemoryRasterImage>(100, 300, 0));
+  auto adj = std::make_shared<RsmAdjustableParameterB>(
       *igc, -100, 100, *r->rsm_id(), "Triangulation_1");
   r->rsm_adjustable_parameter(adj);
   blitz::Array<double, 1> eps(rigc.parameter_subset().rows());
@@ -85,10 +85,10 @@ BOOST_AUTO_TEST_CASE(ground_correction_jac_test)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
-  auto r = boost::make_shared<Rsm>(
-      boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
-      boost::make_shared<LocalRcConverter>(
-          boost::make_shared<LocalRcParameter>(*igc)));
+  auto r = std::make_shared<Rsm>(
+      std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+      std::make_shared<LocalRcConverter>(
+          std::make_shared<LocalRcParameter>(*igc)));
   r->fit(*igc, hmin, hmax);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic;
@@ -98,9 +98,9 @@ BOOST_AUTO_TEST_CASE(ground_correction_jac_test)
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-2);
 
   RsmImageGroundConnection rigc(
-      r, boost::make_shared<SimpleDem>(),
-      boost::make_shared<MemoryRasterImage>(100, 300, 0));
-  auto adj = boost::make_shared<RsmAdjustableParameterB>(
+      r, std::make_shared<SimpleDem>(),
+      std::make_shared<MemoryRasterImage>(100, 300, 0));
+  auto adj = std::make_shared<RsmAdjustableParameterB>(
       *igc, -100, 100, *r->rsm_id(), "Triangulation_1");
   r->rsm_adjustable_parameter(adj);
   blitz::Array<double, 1> eps(rigc.parameter_subset().rows());
@@ -113,10 +113,10 @@ BOOST_AUTO_TEST_CASE(ground_correction_jac_test)
 }
 
 namespace {
-boost::shared_ptr<RsmAdjustableParameterB> make_adj(const RsmFixture& f, Rsm& r)
+std::shared_ptr<RsmAdjustableParameterB> make_adj(const RsmFixture& f, Rsm& r)
 {
-  auto adj = boost::make_shared<RsmAdjustableParameterB>(*f.igc, -100, 100,
-                                                         *r.rsm_id(), "Tri_B");
+  auto adj = std::make_shared<RsmAdjustableParameterB>(*f.igc, -100, 100,
+                                                       *r.rsm_id(), "Tri_B");
   blitz::Array<int, 2> rp(2, 3), cp(2, 3);
   rp = 1, 0, 0, 0, 1, 1;
   cp = 0, 0, 0, 2, 0, 0;
@@ -173,7 +173,7 @@ BOOST_AUTO_TEST_CASE(polynomial_values)
   BOOST_CHECK_SMALL(sd.gradient()(2) - 1.0, 1e-8);
   BOOST_CHECK_SMALL(sd.gradient()(3) - xn * xn, 1e-8);
   // No ground adjustment for the B version image only type
-  boost::shared_ptr<GroundCoordinate> gadj;
+  std::shared_ptr<GroundCoordinate> gadj;
   double dl, ds;
   adj->adjustment(gp, gadj, dl, ds);
   BOOST_CHECK(distance(*gadj, gp) < 1e-6);
@@ -242,12 +242,12 @@ BOOST_AUTO_TEST_CASE(serialize)
   if(!have_serialize_supported())
     return;
   Rsm r(rp_from_rpc, cconv);
-  auto adj = boost::make_shared<RsmAdjustableParameterB>(
+  auto adj = std::make_shared<RsmAdjustableParameterB>(
       *igc, -100, 100, *r.rsm_id(), "Triangulation_1");
   std::string d = serialize_write_string(adj);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RsmAdjustableParameterB> radj =
+  std::shared_ptr<RsmAdjustableParameterB> radj =
       serialize_read_string<RsmAdjustableParameterB>(d);
   BOOST_CHECK_EQUAL(adj->image_identifier(), radj->image_identifier());
   BOOST_CHECK_EQUAL(adj->rsm_support_data_edition(),

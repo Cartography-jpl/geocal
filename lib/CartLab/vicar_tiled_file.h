@@ -20,9 +20,8 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit VicarTiledFile(const boost::shared_ptr<VicarFile>& F,
-                          int Band_id = 1, int Number_line_per_tile = 100,
-                          int Number_tile = 4)
+  explicit VicarTiledFile(const std::shared_ptr<VicarFile>& F, int Band_id = 1,
+                          int Number_line_per_tile = 100, int Number_tile = 4)
     : vicar_file_(F), band_id(Band_id)
   {
     std::array<index, 2> file_size = {{F->number_line(), F->number_sample()}};
@@ -137,7 +136,7 @@ protected:
     }
   }
 private:
-  boost::shared_ptr<VicarFile> vicar_file_;
+  std::shared_ptr<VicarFile> vicar_file_;
   int band_id;
   mutable int last_max_index{0};
 };

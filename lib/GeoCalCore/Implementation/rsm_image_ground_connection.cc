@@ -36,15 +36,15 @@ GEOCAL_IMPLEMENT(RsmImageGroundConnection);
 
 void RsmImageGroundConnection::cf_look_vector(
     const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-    boost::shared_ptr<CartesianFixed>& P) const
+    std::shared_ptr<CartesianFixed>& P) const
 {
   double z = rsm_->rsm_base()->initial_guess_z(Ic.line, Ic.sample);
-  boost::shared_ptr<GroundCoordinate> gc1 = rsm_->ground_coordinate_z(Ic, z);
+  std::shared_ptr<GroundCoordinate> gc1 = rsm_->ground_coordinate_z(Ic, z);
   double delta_h = 10;
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       rsm_->ground_coordinate_z(Ic, z + delta_h);
   P = gc1->convert_to_cf();
-  boost::shared_ptr<CartesianFixed> ec2 = gc2->convert_to_cf();
+  std::shared_ptr<CartesianFixed> ec2 = gc2->convert_to_cf();
   Lv.look_vector[0] = ec2->position[0] - P->position[0];
   Lv.look_vector[1] = ec2->position[1] - P->position[1];
   Lv.look_vector[2] = ec2->position[2] - P->position[2];
@@ -93,7 +93,7 @@ Array<double, 2> RsmImageGroundConnection::image_coordinate_jac_cf(
   double x, y, z;
   rsm_->coordinate_converter()->convert_to_coordinate(Gc, x, y, z);
   Array<double, 2> dxyz_dcf(3, 3);
-  boost::shared_ptr<CartesianFixed> gc2 = Gc.convert_to_cf();
+  std::shared_ptr<CartesianFixed> gc2 = Gc.convert_to_cf();
   const double eps = 10;
   for(int i = 0; i < 3; ++i) {
     gc2->position[static_cast<std::size_t>(i)] += eps;
@@ -109,7 +109,7 @@ Array<double, 2> RsmImageGroundConnection::image_coordinate_jac_cf(
   return res;
 }
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 RsmImageGroundConnection::ground_coordinate_dem(const ImageCoordinate& Ic,
                                                 const Dem& D) const
 {
@@ -120,7 +120,7 @@ RsmImageGroundConnection::ground_coordinate_dem(const ImageCoordinate& Ic,
   }
 }
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 RsmImageGroundConnection::ground_coordinate_approx_height(
     const ImageCoordinate& Ic, double H) const
 {

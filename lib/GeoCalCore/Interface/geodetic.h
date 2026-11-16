@@ -13,7 +13,7 @@ class Geodetic : public GroundCoordinate {
 public:
   enum { EARTH_NAIF_CODE = 399 };
   explicit Geodetic(const GroundCoordinate& Gc);
-  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  std::shared_ptr<CartesianFixed> convert_to_cf() const override;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -83,7 +83,7 @@ class Geodetic360 : public GroundCoordinate {
 public:
   enum { EARTH_NAIF_CODE = 399 };
   explicit Geodetic360(const GroundCoordinate& Gc);
-  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  std::shared_ptr<CartesianFixed> convert_to_cf() const override;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -163,7 +163,7 @@ class Geocentric : public GroundCoordinate {
 public:
   enum { EARTH_NAIF_CODE = 399 };
   explicit Geocentric(const GroundCoordinate& Gc);
-  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  std::shared_ptr<CartesianFixed> convert_to_cf() const override;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------

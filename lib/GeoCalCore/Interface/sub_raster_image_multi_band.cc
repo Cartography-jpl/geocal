@@ -18,7 +18,7 @@ GEOCAL_IMPLEMENT(SubRasterImageMultiBand);
 #endif
 
 SubRasterImageMultiBand::SubRasterImageMultiBand(
-    const boost::shared_ptr<RasterImageMultiBand>& Rmb, int Start_line,
+    const std::shared_ptr<RasterImageMultiBand>& Rmb, int Start_line,
     int Start_sample, int Number_line, int Number_sample)
   : rmb(Rmb), sl(Start_line), ss(Start_sample), nl(Number_line),
     ns(Number_sample)
@@ -28,7 +28,7 @@ SubRasterImageMultiBand::SubRasterImageMultiBand(
   range_check(Start_sample, 0,
               rmb->raster_image(0).number_sample() - Number_sample + 1);
   for(int i = 0; i < rmb->number_band(); ++i)
-    add_raster_image(boost::shared_ptr<RasterImage>(
+    add_raster_image(std::shared_ptr<RasterImage>(
         new SubRasterImage(rmb->raster_image_ptr(i), sl, ss, nl, ns)));
 }
 

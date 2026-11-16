@@ -32,7 +32,7 @@ namespace GeoCal {
 
 class MapReprojectedImage : public RasterImageVariable {
 public:
-  MapReprojectedImage(const boost::shared_ptr<RasterImage> Img_in,
+  MapReprojectedImage(const std::shared_ptr<RasterImage> Img_in,
                       const MapInfo& Mi, int Line_avg = -1,
                       int Sample_avg = -1);
 
@@ -47,9 +47,9 @@ public:
   void unchecked_write(int Line, int Sample, double Val) override;
 
   void print(std::ostream& Os) const override;
-  boost::shared_ptr<RasterImage> raw_image_ptr() const { return img; }
+  std::shared_ptr<RasterImage> raw_image_ptr() const { return img; }
 private:
-  boost::shared_ptr<RasterImage> img;
+  std::shared_ptr<RasterImage> img;
   ///< Underlying data, possibly averaged
   ///using RasterAveraged.
 };

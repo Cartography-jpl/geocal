@@ -3,7 +3,7 @@
 #include "spice_helper.h"
 #include "boost_pcall.h"
 #include <filesystem>
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 
@@ -42,10 +42,10 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
         e << "   " << f << "\n";
       throw e;
     }
-    boost::shared_ptr<SpiceKernelList> klist2 =
+    std::shared_ptr<SpiceKernelList> klist2 =
         boost_pcall<SpiceKernelList, SpiceKernelList>(
             "boost_spice_kernel_list",
-            boost::make_shared<SpiceKernelList>(*this));
+            std::make_shared<SpiceKernelList>(*this));
     klist2->load_kernel(false);
     loaded_ = true;
     return;

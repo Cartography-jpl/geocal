@@ -12,9 +12,9 @@ namespace GeoCal {
   into the parameter list. The normal case is you would create the
   IgcMultiplePass, and then add in the objects you want. For example:
   
-      boost::shared_ptr<IgcCollection> igc_pass1(new AirMspiIgcCollection
+      std::shared_ptr<IgcCollection> igc_pass1(new AirMspiIgcCollection
        (orb1, cam, gim, Dem, l1b1_file_name1));
-      boost::shared_ptr<IgcCollection> igc_pass2(new AirMspiIgcCollection
+      std::shared_ptr<IgcCollection> igc_pass2(new AirMspiIgcCollection
        (orb2, cam, gim, Dem, l1b1_file_name2));
       IgcMultiplePass igc;
       igc.add_igc(igc_pass1);
@@ -43,20 +43,20 @@ public:
   //-----------------------------------------------------------------------
 
   explicit IgcMultiplePass(
-      const std::vector<boost::shared_ptr<IgcCollection>>& Igc_list)
+      const std::vector<std::shared_ptr<IgcCollection>>& Igc_list)
     : igc_list(Igc_list)
   {
   }
 
-  void add_igc(const boost::shared_ptr<IgcCollection> Igccol)
+  void add_igc(const std::shared_ptr<IgcCollection> Igccol)
   {
     igc_list.push_back(Igccol);
   }
   int number_image() const override;
-  boost::shared_ptr<ImageGroundConnection>
+  std::shared_ptr<ImageGroundConnection>
   image_ground_connection(int Image_index) const override;
   void print(std::ostream& Os) const override;
-  boost::shared_ptr<IgcCollection>
+  std::shared_ptr<IgcCollection>
   subset(const std::vector<int>& Index_set) const override;
 
   blitz::Array<double, 1> parameter() const override
@@ -76,7 +76,7 @@ public:
     WithParameterNested::parameter_with_derivative(Parm);
   }
 private:
-  std::vector<boost::shared_ptr<IgcCollection>> igc_list;
+  std::vector<std::shared_ptr<IgcCollection>> igc_list;
   GEOCAL_SERIALIZABLE();
 };
 }

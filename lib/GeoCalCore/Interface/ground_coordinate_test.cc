@@ -21,10 +21,10 @@ BOOST_AUTO_TEST_CASE(eci)
 
   Geodetic g(10, 20, 10000);
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
-  boost::shared_ptr<CartesianInertial> e3 = g.convert_to_cf()->convert_to_ci(t);
+  std::shared_ptr<CartesianInertial> e3 = g.convert_to_cf()->convert_to_ci(t);
   std::array<double, 3> d = {{10.0, 11.0, 12.0}};
   CartesianInertialLookVector lv(d);
-  boost::shared_ptr<CartesianInertial> e4 =
+  std::shared_ptr<CartesianInertial> e4 =
       e3->reference_surface_intersect_approximate(lv, 100);
 
   // Check that surface point is in the direction of the lv.
@@ -55,19 +55,19 @@ BOOST_AUTO_TEST_CASE(ecr)
   BOOST_CHECK_CLOSE(e3.longitude(), 20.0, 1e-4);
   BOOST_CHECK_CLOSE(e3.height_reference_surface(), 50.0, 1e-4);
   BOOST_CHECK_CLOSE(e3.min_radius_reference_surface(), Constant::wgs84_a, 1e-4);
-  boost::shared_ptr<CartesianFixed> cf = e3.convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = e3.convert_to_cf();
   BOOST_CHECK(dynamic_cast<Ecr*>(cf.get()) != nullptr);
   BOOST_CHECK(e3.position == cf->position);
   BOOST_CHECK_EQUAL(e1.print_to_string(), "Ecr: (10 m, 20 m, 30 m)");
 
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
-  boost::shared_ptr<CartesianFixed> e_ecr_start =
+  std::shared_ptr<CartesianFixed> e_ecr_start =
       Geodetic(10, 20, 30).convert_to_cf();
-  boost::shared_ptr<CartesianInertial> e_eci = e_ecr_start->convert_to_ci(t);
+  std::shared_ptr<CartesianInertial> e_eci = e_ecr_start->convert_to_ci(t);
   BOOST_CHECK_CLOSE(e_eci->position[0], 888551.27707691176, 1e-4);
   BOOST_CHECK_CLOSE(e_eci->position[1], -6218769.7591331499, 1e-4);
   BOOST_CHECK_CLOSE(e_eci->position[2], 1100106.8473076127, 1e-4);
-  boost::shared_ptr<CartesianFixed> e_ecr = e_eci->convert_to_cf(t);
+  std::shared_ptr<CartesianFixed> e_ecr = e_eci->convert_to_cf(t);
   BOOST_CHECK_CLOSE(e_ecr->position[0], e_ecr_start->position[0], 1e-4);
   BOOST_CHECK_CLOSE(e_ecr->position[1], e_ecr_start->position[1], 1e-4);
   BOOST_CHECK_CLOSE(e_ecr->position[2], e_ecr_start->position[2], 1e-4);
@@ -195,7 +195,7 @@ BOOST_AUTO_TEST_CASE(pos_and_vel)
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   std::array<double, 3> vel_cf = {{100, 200, 300}};
   std::array<double, 3> vel_ci{};
-  boost::shared_ptr<CartesianInertial> ci;
+  std::shared_ptr<CartesianInertial> ci;
   convert_position_and_velocity(t, e, vel_cf, ci, vel_ci);
   BOOST_CHECK_CLOSE(ci->position[0], 888551.27707691176, 1e-4);
   BOOST_CHECK_CLOSE(ci->position[1], -6218769.7591331499, 1e-4);
@@ -203,7 +203,7 @@ BOOST_AUTO_TEST_CASE(pos_and_vel)
   BOOST_CHECK_CLOSE(vel_ci[0], 628.71130860798417, 1e-4);
   BOOST_CHECK_CLOSE(vel_ci[1], -74.22614700738886, 1e-4);
   BOOST_CHECK_CLOSE(vel_ci[2], 299.83611083221604, 1e-4);
-  boost::shared_ptr<CartesianFixed> cf;
+  std::shared_ptr<CartesianFixed> cf;
   convert_position_and_velocity(t, *ci, vel_ci, cf, vel_cf);
   BOOST_CHECK(distance(e, *cf) < 1e-4);
   BOOST_CHECK_CLOSE(vel_cf[0], 100, 1e-4);
@@ -236,7 +236,7 @@ BOOST_AUTO_TEST_CASE(pos_and_vel_with_der)
       {AutoDerivative<double>(100.0, 4, 7), AutoDerivative<double>(200.0, 5, 7),
        AutoDerivative<double>(300, 6, 7)}};
   std::array<AutoDerivative<double>, 3> vel_ci, ci_der;
-  boost::shared_ptr<CartesianInertial> ci;
+  std::shared_ptr<CartesianInertial> ci;
   convert_position_and_velocity(tder, cf, cf_der, vel_cf, ci, ci_der, vel_ci);
   BOOST_CHECK_CLOSE(ci->position[0], 888551.27707691176, 1e-4);
   BOOST_CHECK_CLOSE(ci->position[1], -6218769.7591331499, 1e-4);
@@ -244,7 +244,7 @@ BOOST_AUTO_TEST_CASE(pos_and_vel_with_der)
   BOOST_CHECK_CLOSE(vel_ci[0].value(), 628.71130860798417, 1e-4);
   BOOST_CHECK_CLOSE(vel_ci[1].value(), -74.22614700738886, 1e-4);
   BOOST_CHECK_CLOSE(vel_ci[2].value(), 299.83611083221604, 1e-4);
-  boost::shared_ptr<CartesianFixed> cf2;
+  std::shared_ptr<CartesianFixed> cf2;
   convert_position_and_velocity(tder, *ci, ci_der, vel_ci, cf2, cf_der, vel_cf);
   BOOST_CHECK(distance(g, *cf2) < 1e-4);
   BOOST_CHECK_CLOSE(vel_cf[0].value(), 100, 1e-4);
@@ -267,12 +267,12 @@ BOOST_AUTO_TEST_CASE(pos_and_vel_with_der_check_grad)
       {AutoDerivative<double>(100.0, 4, 7), AutoDerivative<double>(200.0, 5, 7),
        AutoDerivative<double>(300, 6, 7)}};
   std::array<AutoDerivative<double>, 3> vel_ci, ci_der;
-  boost::shared_ptr<CartesianInertial> ci;
+  std::shared_ptr<CartesianInertial> ci;
   convert_position_and_velocity(tder, cf, cf_der, vel_cf, ci, ci_der, vel_ci);
 
   std::array<double, 3> vel_cf2 = {{100, 200, 300}};
   std::array<double, 3> vel_ci2{};
-  boost::shared_ptr<CartesianInertial> cieps;
+  std::shared_ptr<CartesianInertial> cieps;
   double eps = 1e-3;
   blitz::Array<double, 2> jac_fd(3, 7);
   blitz::Array<double, 2> jac2_fd(3, 7);
@@ -329,11 +329,11 @@ BOOST_AUTO_TEST_CASE(serialization_eci)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Eci> eci(new Eci(100, 200, 300));
+  std::shared_ptr<Eci> eci(new Eci(100, 200, 300));
   std::string d = serialize_write_string(eci);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Eci> ecir = serialize_read_string<Eci>(d);
+  std::shared_ptr<Eci> ecir = serialize_read_string<Eci>(d);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(eci->position[i], ecir->position[i], 1e-4);
 }
@@ -342,11 +342,11 @@ BOOST_AUTO_TEST_CASE(serialization_ecr)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Ecr> ecr(new Ecr(100, 200, 300));
+  std::shared_ptr<Ecr> ecr(new Ecr(100, 200, 300));
   std::string d = serialize_write_string(ecr);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Ecr> ecrr = serialize_read_string<Ecr>(d);
+  std::shared_ptr<Ecr> ecrr = serialize_read_string<Ecr>(d);
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(ecr->position[i], ecrr->position[i], 1e-4);
 }
@@ -355,11 +355,11 @@ BOOST_AUTO_TEST_CASE(serialization_geodetic)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<GroundCoordinate> gp(new Geodetic(30, 40, 50));
+  std::shared_ptr<GroundCoordinate> gp(new Geodetic(30, 40, 50));
   std::string d = serialize_write_string(gp);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<GroundCoordinate> gpr =
+  std::shared_ptr<GroundCoordinate> gpr =
       serialize_read_string<GroundCoordinate>(d);
   BOOST_CHECK(distance(*gp, *gpr) < 1e-2);
 }
@@ -368,11 +368,11 @@ BOOST_AUTO_TEST_CASE(serialization_geocentric)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<GroundCoordinate> gp(new Geocentric(30, 40, 50));
+  std::shared_ptr<GroundCoordinate> gp(new Geocentric(30, 40, 50));
   std::string d = serialize_write_string(gp);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<GroundCoordinate> gpr =
+  std::shared_ptr<GroundCoordinate> gpr =
       serialize_read_string<GroundCoordinate>(d);
   BOOST_CHECK(distance(*gp, *gpr) < 1e-2);
 }
@@ -393,12 +393,12 @@ BOOST_AUTO_TEST_CASE(convert_position_and_velocity_rotation_derivative)
   // CI to CF
   Eci e(7000e3, 100e3, 50e3);
   std::array<AutoDerivative<double>, 3> ed = {{7000e3, 100e3, 50e3}};
-  boost::shared_ptr<CartesianFixed> cf;
+  std::shared_ptr<CartesianFixed> cf;
   std::array<AutoDerivative<double>, 3> cfd, vcf;
   boost::math::quaternion<AutoDerivative<double>> q;
   convert_position_and_velocity(tw, e, ed, vd, cf, cfd, vcf, q);
   boost::math::quaternion<double> qa, qb;
-  boost::shared_ptr<CartesianFixed> cfa, cfb;
+  std::shared_ptr<CartesianFixed> cfa, cfb;
   std::array<double, 3> va{}, vb{};
   convert_position_and_velocity(t0, e, v0, cfa, va, qa);
   convert_position_and_velocity(t0 + eps, e, v0, cfb, vb, qb);
@@ -407,7 +407,7 @@ BOOST_AUTO_TEST_CASE(convert_position_and_velocity_rotation_derivative)
                     (qb.R_component_4() - qa.R_component_4()) / eps, 1e-3);
   // CF to CI
   Ecr r(7000e3, 100e3, 50e3);
-  boost::shared_ptr<CartesianInertial> ci;
+  std::shared_ptr<CartesianInertial> ci;
   std::array<AutoDerivative<double>, 3> cid, vci;
   convert_position_and_velocity(tw, r, ed, vd, ci, cid, vci, q);
   // Values at two times, from the same function with no gradient

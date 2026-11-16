@@ -37,7 +37,7 @@ public:
   //-----------------------------------------------------------------------
 
   explicit EciTod(const std::array<double, 3>& Pos) { position = Pos; }
-  boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
+  std::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
   void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override;
   void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const override;
 
@@ -45,14 +45,14 @@ public:
   /// Create an instance of whatever type of CartesianInertial this is.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<CartesianInertial>
+  std::shared_ptr<CartesianInertial>
   create(std::array<double, 3> P) const override
   {
-    return boost::shared_ptr<CartesianInertial>(new EciTod(P));
+    return std::shared_ptr<CartesianInertial>(new EciTod(P));
   }
   Eci to_eci(const Time& T);
 
-  boost::shared_ptr<CartesianInertial> reference_surface_intersect_approximate(
+  std::shared_ptr<CartesianInertial> reference_surface_intersect_approximate(
       const CartesianInertialLookVector& Cl,
       double Height_reference_surface = 0) const override;
 

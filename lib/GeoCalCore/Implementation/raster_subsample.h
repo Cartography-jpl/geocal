@@ -15,7 +15,7 @@ namespace GeoCal {
 
 class RasterSubSample : public RasterImageVariable {
 public:
-  RasterSubSample(const boost::shared_ptr<RasterImage>& Data,
+  RasterSubSample(const std::shared_ptr<RasterImage>& Data,
                   int Number_line_per_pixel, int Number_sample_per_pixel);
 
   //-----------------------------------------------------------------------
@@ -28,7 +28,7 @@ public:
   /// Pointer to high resolution image that this object is based on.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RasterImage>& high_resolution_image_ptr() const
+  const std::shared_ptr<RasterImage>& high_resolution_image_ptr() const
   {
     return data_;
   }
@@ -68,7 +68,7 @@ public:
   bool copy_needs_double() const override { return data_->copy_needs_double(); }
   void print(std::ostream& Os) const override;
 private:
-  boost::shared_ptr<RasterImage> data_;
+  std::shared_ptr<RasterImage> data_;
   int number_line_per_pixel_;
   int number_sample_per_pixel_;
 };

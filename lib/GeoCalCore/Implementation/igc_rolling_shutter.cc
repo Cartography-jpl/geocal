@@ -37,15 +37,15 @@ GEOCAL_IMPLEMENT(IgcRollingShutter);
 //-----------------------------------------------------------------------
 
 void IgcRollingShutter::initialize(
-    const boost::shared_ptr<Orbit>& Orb,
-    const boost::shared_ptr<TimeTable>& Time_table,
-    const boost::shared_ptr<Camera>& Cam, const boost::shared_ptr<Dem>& D,
-    const boost::shared_ptr<RasterImage>& Img, RollDirection Roll_direction,
-    const std::string Title, const boost::shared_ptr<Refraction>& Ref,
+    const std::shared_ptr<Orbit>& Orb,
+    const std::shared_ptr<TimeTable>& Time_table,
+    const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Dem>& D,
+    const std::shared_ptr<RasterImage>& Img, RollDirection Roll_direction,
+    const std::string Title, const std::shared_ptr<Refraction>& Ref,
     double Resolution, int Band, double Max_height)
 {
   ImageGroundConnection::initialize(
-      D, Img, boost::shared_ptr<RasterImageMultiBand>(), Title);
+      D, Img, std::shared_ptr<RasterImageMultiBand>(), Title);
   time_table_ = Time_table;
   cam = Cam;
   refraction_ = Ref;
@@ -74,21 +74,21 @@ void IgcRollingShutter::initialize(
 
 // See base class for description
 
-void IgcRollingShutter::cf_look_vector(
-    const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-    boost::shared_ptr<CartesianFixed>& P) const
+void IgcRollingShutter::cf_look_vector(const ImageCoordinate& Ic,
+                                       CartesianFixedLookVector& Lv,
+                                       std::shared_ptr<CartesianFixed>& P) const
 {
   Time t;
   FrameCoordinate f;
   time_table_->time(Ic, t, f);
-  boost::shared_ptr<QuaternionOrbitData> od = orbit_data(t);
+  std::shared_ptr<QuaternionOrbitData> od = orbit_data(t);
   Lv = od->cf_look_vector(cam->sc_look_vector(f, b));
   P = position_cf(t);
 }
 
 // See base class for description
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 IgcRollingShutter::ground_coordinate_dem(const ImageCoordinate& Ic,
                                          const Dem& D) const
 {
@@ -132,9 +132,9 @@ blitz::Array<double, 2> IgcRollingShutter::collinearity_residual_jacobian(
       (fc_predict.sample - fc_actual.sample).gradient();
 
   // Part of jacobian for cf coordinates.
-  boost::shared_ptr<OrbitData> od = orbit_data(t.value());
-  boost::shared_ptr<CartesianFixed> p1 = od->position_cf();
-  boost::shared_ptr<CartesianFixed> p2 = Gc.convert_to_cf();
+  std::shared_ptr<OrbitData> od = orbit_data(t.value());
+  std::shared_ptr<CartesianFixed> p1 = od->position_cf();
+  std::shared_ptr<CartesianFixed> p2 = Gc.convert_to_cf();
   CartesianFixedLookVectorWithDerivative lv;
   for(int i = 0; i < 3; ++i) {
     AutoDerivative<double> p(p2->position[static_cast<std::size_t>(i)], i, 3);
@@ -142,7 +142,7 @@ blitz::Array<double, 2> IgcRollingShutter::collinearity_residual_jacobian(
         p - p1->position[static_cast<std::size_t>(i)];
   }
   ScLookVectorWithDerivative sl = od->sc_look_vector(lv);
-  boost::shared_ptr<Camera> c = cam;
+  std::shared_ptr<Camera> c = cam;
   ArrayAd<double, 1> poriginal = c->parameter_with_derivative();
   c->parameter_with_derivative(c->parameter());
   FrameCoordinateWithDerivative fc_gc =
@@ -155,7 +155,7 @@ blitz::Array<double, 2> IgcRollingShutter::collinearity_residual_jacobian(
 
 // See base class for description
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 IgcRollingShutter::ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                                    double H) const
 {
@@ -168,9 +168,9 @@ IgcRollingShutter::ground_coordinate_approx_height(const ImageCoordinate& Ic,
 namespace GeoCal::IgcRollingShutterHelper {
 class IcEq : public GeoCal::DFunctorWithDerivative {
 public:
-  IcEq(const IgcRollingShutter& Igc, const boost::shared_ptr<TimeTable>& Tt,
-       const boost::shared_ptr<Camera>& Cam,
-       const boost::shared_ptr<CartesianFixed>& P, Time Tmin, int Band)
+  IcEq(const IgcRollingShutter& Igc, const std::shared_ptr<TimeTable>& Tt,
+       const std::shared_ptr<Camera>& Cam,
+       const std::shared_ptr<CartesianFixed>& P, Time Tmin, int Band)
     : igc(Igc), tt(Tt), cam(Cam), p(P), band(Band), tmin(Tmin)
   {
   }
@@ -222,13 +222,13 @@ public:
   // trip was off by a fraction of a pixel.)
   ScLookVector sc_look_vector(Time T) const
   {
-    boost::shared_ptr<QuaternionOrbitData> od = orbit_data(T);
+    std::shared_ptr<QuaternionOrbitData> od = orbit_data(T);
     return od->sc_look_vector(CartesianFixedLookVector(*od->position_cf(), *p));
   }
   ScLookVectorWithDerivative
   sc_look_vector_with_derivative(const TimeWithDerivative& T) const
   {
-    boost::shared_ptr<QuaternionOrbitData> od = igc.orbit_data(T);
+    std::shared_ptr<QuaternionOrbitData> od = igc.orbit_data(T);
     std::array<AutoDerivative<double>, 3> p2 =
         od->position_cf_with_derivative();
     CartesianFixedLookVectorWithDerivative lv;
@@ -238,13 +238,13 @@ public:
   }
 private:
   const IgcRollingShutter& igc;
-  boost::shared_ptr<QuaternionOrbitData> orbit_data(const Time& Tm) const
+  std::shared_ptr<QuaternionOrbitData> orbit_data(const Time& Tm) const
   {
     return igc.orbit_data(Tm);
   }
-  boost::shared_ptr<TimeTable> tt;
-  boost::shared_ptr<Camera> cam;
-  boost::shared_ptr<CartesianFixed> p;
+  std::shared_ptr<TimeTable> tt;
+  std::shared_ptr<Camera> cam;
+  std::shared_ptr<CartesianFixed> p;
   int band;
   Time tmin;
 };
@@ -321,8 +321,8 @@ blitz::Array<double, 7> IgcRollingShutter::cf_look_vector_arr(
     Time t;
     FrameCoordinate f;
     time_table_->time(ImageCoordinate(i + ln_start, 0), t, f);
-    std::vector<boost::shared_ptr<OrbitData>> od;
-    std::vector<boost::shared_ptr<CartesianFixed>> pos;
+    std::vector<std::shared_ptr<OrbitData>> od;
+    std::vector<std::shared_ptr<CartesianFixed>> pos;
     for(int k = 0; k < nintegration_step; ++k) {
       double tint = 0;
       if(k != 0)
@@ -367,14 +367,14 @@ void IgcRollingShutter::footprint_resolution(
   // Go to edge of pixel
   f.line -= 0.5;
   f.sample -= 0.5;
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       orbit_data(t)->reference_surface_intersect_approximate(*cam, f, b);
   f.line += 1;
-  boost::shared_ptr<GroundCoordinate> gc1 =
+  std::shared_ptr<GroundCoordinate> gc1 =
       orbit_data(t)->reference_surface_intersect_approximate(*cam, f, b);
   f.line -= 1;
   f.sample += 1;
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       orbit_data(t)->reference_surface_intersect_approximate(*cam, f, b);
   Line_resolution_meter = distance(*gc, *gc1);
   Sample_resolution_meter = distance(*gc, *gc2);
@@ -419,7 +419,7 @@ void IgcRollingShutter::print(std::ostream& Os) const
 /// Set Camera that we are using
 //-----------------------------------------------------------------------
 
-void IgcRollingShutter::camera(const boost::shared_ptr<Camera>& C)
+void IgcRollingShutter::camera(const std::shared_ptr<Camera>& C)
 {
   cam = C;
   clear_object();
@@ -431,7 +431,7 @@ void IgcRollingShutter::camera(const boost::shared_ptr<Camera>& C)
 /// Set orbit.
 //-----------------------------------------------------------------------
 
-void IgcRollingShutter::orbit(const boost::shared_ptr<Orbit>& Orb)
+void IgcRollingShutter::orbit(const std::shared_ptr<Orbit>& Orb)
 {
   if(orbit_)
     orbit_->remove_observer(*this);
@@ -446,9 +446,9 @@ void IgcRollingShutter::orbit(const boost::shared_ptr<Orbit>& Orb)
 // Called when orbit has changed.
 void IgcRollingShutter::notify_update([[maybe_unused]] const Orbit& Orb)
 {
-  od1 = boost::dynamic_pointer_cast<QuaternionOrbitData>(
+  od1 = std::dynamic_pointer_cast<QuaternionOrbitData>(
       orbit_->orbit_data(TimeWithDerivative(time_table_->min_time())));
-  od2 = boost::dynamic_pointer_cast<QuaternionOrbitData>(
+  od2 = std::dynamic_pointer_cast<QuaternionOrbitData>(
       orbit_->orbit_data(TimeWithDerivative(time_table_->max_time())));
   if(!od1 || !od2)
     throw Exception("This class only works with QuaternionOrbitData");

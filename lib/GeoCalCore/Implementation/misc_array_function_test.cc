@@ -233,26 +233,26 @@ BOOST_AUTO_TEST_CASE(failure_paths)
 }
 
 namespace {
-boost::shared_ptr<ImageGroundConnection> small_ray_cast_igc()
+std::shared_ptr<ImageGroundConnection> small_ray_cast_igc()
 {
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + (50 - 1) * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
-  boost::shared_ptr<Camera> cam(new SimpleCamera(58 * Constant::deg_to_rad,
-                                                 -2.7 * Constant::deg_to_rad, 0,
-                                                 123.8e-3, 18e-6, 21e-6, 1, 6));
-  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
-  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
-  boost::shared_ptr<Dem> dem(new SimpleDem());
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(50, 6, 0));
-  return boost::shared_ptr<ImageGroundConnection>(
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Camera> cam(new SimpleCamera(58 * Constant::deg_to_rad,
+                                               -2.7 * Constant::deg_to_rad, 0,
+                                               123.8e-3, 18e-6, 21e-6, 1, 6));
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
+  std::shared_ptr<Dem> dem(new SimpleDem());
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(50, 6, 0));
+  return std::shared_ptr<ImageGroundConnection>(
       new IpiImageGroundConnection(ipi, dem, img));
 }
 }
 
 BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_test)
 {
-  boost::shared_ptr<ImageGroundConnection> igc = small_ray_cast_igc();
+  std::shared_ptr<ImageGroundConnection> igc = small_ray_cast_igc();
   GeodeticConverter conv;
   blitz::Array<double, 2> res = ray_cast_ground_coordinate(igc, conv);
   BOOST_REQUIRE_EQUAL(res.rows(), 50 * 6);
@@ -277,7 +277,7 @@ BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_test)
 // ground locations were off by km.
 BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_accuracy)
 {
-  boost::shared_ptr<ImageGroundConnection> igc = small_ray_cast_igc();
+  std::shared_ptr<ImageGroundConnection> igc = small_ray_cast_igc();
   GeodeticConverter conv;
   blitz::Array<double, 2> res = ray_cast_ground_coordinate(igc, conv);
   int i = 25 * 6 + 3;

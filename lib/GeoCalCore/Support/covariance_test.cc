@@ -51,7 +51,7 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Covariance> c(new Covariance());
+  std::shared_ptr<Covariance> c(new Covariance());
   c->add(1.0, 2.05);
   c->add(1.1, 2.2);
   c->add(1.2, 1.9);
@@ -65,7 +65,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   if(false)
     // Can dump to screen, if we want to see the text
     std::cerr << d;
-  boost::shared_ptr<Covariance> cr = serialize_read_string<Covariance>(d);
+  std::shared_ptr<Covariance> cr = serialize_read_string<Covariance>(d);
   BOOST_CHECK_EQUAL(cr->count(), 5);
   BOOST_CHECK_CLOSE(cr->mean1(), 1.1, 1e-8);
   BOOST_CHECK_CLOSE(cr->mean2(), 2.01, 1e-8);

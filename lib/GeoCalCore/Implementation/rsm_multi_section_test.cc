@@ -28,7 +28,7 @@ BOOST_AUTO_TEST_CASE(tre)
   double hmax = rpc.height_offset + rpc.height_scale;
   r.fit(*igc, *cconv, hmin, hmax, 0, igc->number_line() - 1, 0,
         igc->number_sample() - 1);
-  boost::shared_ptr<RsmMultiSection> r2 =
+  std::shared_ptr<RsmMultiSection> r2 =
       RsmMultiSection::read_tre_string(r.tre_string());
   BOOST_CHECK_EQUAL(r.number_row_section(), r2->number_row_section());
   BOOST_CHECK_EQUAL(r.number_col_section(), r2->number_col_section());
@@ -44,11 +44,11 @@ BOOST_AUTO_TEST_CASE(tre)
 
 namespace {
 // Common set up: a multi-section RSM fit to the fixture Igc.
-boost::shared_ptr<RsmMultiSection> fit_multi(const RsmFixture& f, int nrow = 3,
-                                             int ncol = 2)
+std::shared_ptr<RsmMultiSection> fit_multi(const RsmFixture& f, int nrow = 3,
+                                           int ncol = 2)
 {
   RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
-  boost::shared_ptr<RsmMultiSection> r = boost::make_shared<RsmMultiSection>(
+  std::shared_ptr<RsmMultiSection> r = std::make_shared<RsmMultiSection>(
       f.igc->number_line(), f.igc->number_sample(), nrow, ncol, rp);
   double hmin = f.rpc.height_offset - f.rpc.height_scale;
   double hmax = f.rpc.height_offset + f.rpc.height_scale;
@@ -60,7 +60,7 @@ boost::shared_ptr<RsmMultiSection> fit_multi(const RsmFixture& f, int nrow = 3,
 
 BOOST_AUTO_TEST_CASE(sections)
 {
-  boost::shared_ptr<RsmMultiSection> r = fit_multi(*this);
+  std::shared_ptr<RsmMultiSection> r = fit_multi(*this);
   BOOST_CHECK_EQUAL(r->number_row_section(), 3);
   BOOST_CHECK_EQUAL(r->number_col_section(), 2);
   BOOST_CHECK_CLOSE(r->number_line_per_section(), igc->number_line() / 3.0,
@@ -88,7 +88,7 @@ BOOST_AUTO_TEST_CASE(sections)
   BOOST_CHECK_THROW(r->section(-1, 0), Exception);
   BOOST_CHECK_THROW(r->section(0, -1), Exception);
   // Replace a section
-  boost::shared_ptr<RsmBase> orig = r->section(1, 1);
+  std::shared_ptr<RsmBase> orig = r->section(1, 1);
   r->section(1, 1, r->section(0, 0));
   BOOST_CHECK(r->section(1, 1) == r->section(0, 0));
   BOOST_CHECK_THROW(r->section(1, 2, orig), Exception);
@@ -97,10 +97,10 @@ BOOST_AUTO_TEST_CASE(sections)
 BOOST_AUTO_TEST_CASE(accuracy_over_image)
 {
   // Each section is accurate for points in its part of the image
-  boost::shared_ptr<RsmMultiSection> r = fit_multi(*this);
+  std::shared_ptr<RsmMultiSection> r = fit_multi(*this);
   for(double ln : {50.0, 1500.0, 2900.0, 5000.0})
     for(double smp : {100.0, 7000.0, 13000.0, 20000.0, 27000.0}) {
-      boost::shared_ptr<GroundCoordinate> g =
+      std::shared_ptr<GroundCoordinate> g =
           igc->ground_coordinate_approx_height(ImageCoordinate(ln, smp), 1017);
       ImageCoordinate ic =
           r->image_coordinate(g->longitude(), g->latitude(), 1017);
@@ -131,7 +131,7 @@ BOOST_AUTO_TEST_CASE(accuracy_over_image)
 
 BOOST_AUTO_TEST_CASE(array_image_coordinate)
 {
-  boost::shared_ptr<RsmMultiSection> r = fit_multi(*this);
+  std::shared_ptr<RsmMultiSection> r = fit_multi(*this);
   Array<double, 1> x1(3), y1(3), z1(3);
   for(int i = 0; i < 3; ++i) {
     x1(i) = gp.longitude() + 0.03 * i;
@@ -186,7 +186,7 @@ BOOST_AUTO_TEST_CASE(fit_from_data_and_by_section)
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
   // Data from the single section Rsm, fit by RsmMultiSection::fit_data
-  Rsm rs(boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+  Rsm rs(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
          cconv);
   Array<double, 2> data = rs.generate_data(*igc, hmin, hmax, 12, 12, 4, 6);
   RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
@@ -199,7 +199,7 @@ BOOST_AUTO_TEST_CASE(fit_from_data_and_by_section)
   // Igc version
   RsmMultiSection r3(igc->number_line(), igc->number_sample(), 2, 2, rp);
   r3.fit_start(*igc, *cconv, hmin, hmax);
-  boost::shared_ptr<RsmBase> s = r3.fit_section(1, 1, *igc, *cconv, hmin, hmax);
+  std::shared_ptr<RsmBase> s = r3.fit_section(1, 1, *igc, *cconv, hmin, hmax);
   BOOST_CHECK(s == r3.section(1, 1));
   BOOST_CHECK_THROW(r3.fit_section(-1, 1, *igc, *cconv, hmin, hmax), Exception);
   BOOST_CHECK_THROW(r3.fit_section(1, 5, *igc, *cconv, hmin, hmax), Exception);
@@ -212,7 +212,7 @@ BOOST_AUTO_TEST_CASE(fit_by_section_from_data)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
-  Rsm rs(boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
+  Rsm rs(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
          cconv);
   Array<double, 2> data = rs.generate_data(*igc, hmin, hmax, 12, 12, 4, 6);
   RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
@@ -222,7 +222,7 @@ BOOST_AUTO_TEST_CASE(fit_by_section_from_data)
   r2.fit_start(data);
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 2; ++j) {
-      boost::shared_ptr<RsmBase> s = r2.fit_section(i, j, data);
+      std::shared_ptr<RsmBase> s = r2.fit_section(i, j, data);
       BOOST_CHECK(s == r2.section(i, j));
     }
   ImageCoordinate ic2 =
@@ -235,7 +235,7 @@ BOOST_AUTO_TEST_CASE(fit_by_section_from_data)
 
 BOOST_AUTO_TEST_CASE(identifiers_clone_print_tre)
 {
-  boost::shared_ptr<RsmMultiSection> r = fit_multi(*this, 2, 2);
+  std::shared_ptr<RsmMultiSection> r = fit_multi(*this, 2, 2);
   r->image_identifier("multi_id");
   r->rsm_support_data_edition("ed_multi");
   BOOST_CHECK_EQUAL(r->image_identifier(), "multi_id");
@@ -246,9 +246,9 @@ BOOST_AUTO_TEST_CASE(identifiers_clone_print_tre)
       BOOST_CHECK_EQUAL(r->section(i, j)->rsm_support_data_edition(),
                         "ed_multi");
     }
-  boost::shared_ptr<RsmBase> c = r->clone();
-  boost::shared_ptr<RsmMultiSection> cm =
-      boost::dynamic_pointer_cast<RsmMultiSection>(c);
+  std::shared_ptr<RsmBase> c = r->clone();
+  std::shared_ptr<RsmMultiSection> cm =
+      std::dynamic_pointer_cast<RsmMultiSection>(c);
   BOOST_REQUIRE(cm);
   BOOST_CHECK_EQUAL(cm->number_row_section(), 2);
   BOOST_CHECK_EQUAL(cm->number_col_section(), 2);
@@ -258,7 +258,7 @@ BOOST_AUTO_TEST_CASE(identifiers_clone_print_tre)
   os << *r;
   BOOST_CHECK(os.str().contains("Number rows: 2"));
   std::string t = r->tre_string();
-  boost::shared_ptr<RsmMultiSection> r2 = RsmMultiSection::read_tre_string(t);
+  std::shared_ptr<RsmMultiSection> r2 = RsmMultiSection::read_tre_string(t);
   BOOST_CHECK_EQUAL(r2->image_identifier(), "multi_id");
   BOOST_CHECK(!r2->section(0, 0));
   // Total section count that isn't nrow * ncol
@@ -275,7 +275,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   if(!have_serialize_supported())
     return;
   RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
-  boost::shared_ptr<RsmMultiSection> r = boost::make_shared<RsmMultiSection>(
+  std::shared_ptr<RsmMultiSection> r = std::make_shared<RsmMultiSection>(
       igc->number_line(), igc->number_sample(), 3, 2, rp);
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
@@ -284,7 +284,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   std::string d = serialize_write_string(r);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RsmMultiSection> rr =
+  std::shared_ptr<RsmMultiSection> rr =
       serialize_read_string<RsmMultiSection>(d);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = rr->image_coordinate(gp.longitude(), gp.latitude(),

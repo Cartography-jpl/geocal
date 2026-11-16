@@ -15,10 +15,10 @@ namespace GeoCal {
 *******************************************************************/
 class OrbitPiecewiseCorrection : public OrbitCorrection {
 public:
-  OrbitPiecewiseCorrection(const boost::shared_ptr<Orbit> Orb_uncorr,
-                           const boost::shared_ptr<PiecewiseLinear>& E_corr,
-                           const boost::shared_ptr<PiecewiseLinear>& N_corr,
-                           const boost::shared_ptr<PiecewiseLinear>& U_corr)
+  OrbitPiecewiseCorrection(const std::shared_ptr<Orbit> Orb_uncorr,
+                           const std::shared_ptr<PiecewiseLinear>& E_corr,
+                           const std::shared_ptr<PiecewiseLinear>& N_corr,
+                           const std::shared_ptr<PiecewiseLinear>& U_corr)
     : OrbitCorrection(Orb_uncorr), e_corr_(E_corr), n_corr_(N_corr),
       u_corr_(U_corr)
   {
@@ -33,19 +33,19 @@ public:
   /// Correction in local east direction.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<PiecewiseLinear>& e_corr() const { return e_corr_; }
+  const std::shared_ptr<PiecewiseLinear>& e_corr() const { return e_corr_; }
 
   //-----------------------------------------------------------------------
   /// Correction in local north direction.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<PiecewiseLinear>& n_corr() const { return n_corr_; }
+  const std::shared_ptr<PiecewiseLinear>& n_corr() const { return n_corr_; }
 
   //-----------------------------------------------------------------------
   /// Correction in local up direction.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<PiecewiseLinear>& u_corr() const { return u_corr_; }
+  const std::shared_ptr<PiecewiseLinear>& u_corr() const { return u_corr_; }
 
   std::array<AutoDerivative<double>, 3>
   pcorr_with_derivative(const TimeWithDerivative& Tm,
@@ -66,7 +66,7 @@ public:
 protected:
   void notify_update() override { notify_update_do(*this); }
 private:
-  boost::shared_ptr<PiecewiseLinear> e_corr_, n_corr_, u_corr_;
+  std::shared_ptr<PiecewiseLinear> e_corr_, n_corr_, u_corr_;
   GEOCAL_SERIALIZABLE();
 };
 }

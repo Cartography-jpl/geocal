@@ -4,7 +4,7 @@
 #include "ogr_coordinate.h"
 #include "planet_coordinate.h"
 #include "gdal_raster_image.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(geocal_gdal, RpcFixture)
@@ -35,10 +35,10 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
   BOOST_CHECK(m.number_y_pixel() == g.size()[0]);
   GDALDriver* driver = static_cast<GDALDriver*>(GDALGetDriverByName("hfa"));
   BOOST_REQUIRE(driver != nullptr);
-  boost::shared_ptr<GDALDataset> gd(
+  std::shared_ptr<GDALDataset> gd(
       driver->Create("test_out/cib_sample.img", 30, 20, 1, GDT_Int16, nullptr));
-  boost::shared_ptr<Gdal<GInt16>> g2(new Gdal<GInt16>(gd));
-  MapInfo m2(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
+  std::shared_ptr<Gdal<GInt16>> g2(new Gdal<GInt16>(gd));
+  MapInfo m2(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
              60, 40, 20, 30, 20);
   g2->map_info(m2);
   gd.reset();
@@ -184,7 +184,7 @@ BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
 {
   // Geodetic with 0 to 360 longitude is written as WGS84
   {
-    MapInfo mi(boost::make_shared<Geodetic360Converter>(), 190.0, 10.0, 200.0,
+    MapInfo mi(std::make_shared<Geodetic360Converter>(), 190.0, 10.0, 200.0,
                0.0, 20, 10);
     GdalRasterImage out("test_out/geocal_gdal_g360.tif", "GTiff", mi, 1,
                         GdalRasterImage::Byte);
@@ -197,8 +197,8 @@ BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
   // Planetocentric Mars map info: the coordinate system written has
   // the Mars radius.
   {
-    MapInfo mi(boost::make_shared<PlanetocentricConverter>(499), 10.0, 20.0,
-               20.0, 10.0, 10, 10);
+    MapInfo mi(std::make_shared<PlanetocentricConverter>(499), 10.0, 20.0, 20.0,
+               10.0, 10, 10);
     GdalRasterImage mem("", "MEM", 10, 10, 1, GdalRasterImage::Byte);
     gdal_map_info(*mem.data_set(), mi);
     std::string wkt = mem.data_set()->GetProjectionRef();
@@ -211,14 +211,14 @@ BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
     BOOST_CHECK_EQUAL(gt[3], 20.0);
   }
   // Coordinate converter that is not supported
-  MapInfo mi_ok(boost::make_shared<GeodeticConverter>(), 0, 1, 1, 0, 4, 4);
+  MapInfo mi_ok(std::make_shared<GeodeticConverter>(), 0, 1, 1, 0, 4, 4);
   {
     GdalRasterImage out2("test_out/geocal_gdal_cc.tif", "GTiff", 4, 4, 1,
                          GdalRasterImage::Byte);
     gdal_map_info(*out2.data_set(), mi_ok);
     BOOST_CHECK(out2.gdal_data_base().has_map_info());
     // Point MapInfo sets the metadata
-    MapInfo mi_pt(boost::make_shared<GeodeticConverter>(), 0, 1, 1, 0, 4, 4,
+    MapInfo mi_pt(std::make_shared<GeodeticConverter>(), 0, 1, 1, 0, 4, 4,
                   true);
     gdal_map_info(*out2.data_set(), mi_pt);
     BOOST_CHECK_EQUAL(out2.metadata<std::string>("AREA_OR_POINT"), "Point");
@@ -257,7 +257,7 @@ BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
 BOOST_AUTO_TEST_CASE(openex_options)
 {
   std::string fname = test_data_dir() + "cib_sample.img";
-  boost::shared_ptr<GDALDataset> d = gdal_openex(fname);
+  std::shared_ptr<GDALDataset> d = gdal_openex(fname);
   BOOST_CHECK_EQUAL(d->GetRasterXSize(), 100);
   d = gdal_openex(fname, false, "HFA GTiff");
   BOOST_CHECK_EQUAL(d->GetRasterYSize(), 200);
@@ -272,7 +272,7 @@ BOOST_AUTO_TEST_CASE(create_options_and_erdas)
 {
   // Create with several options. Short options exercised the old pointer
   // lifetime bug in parsing.
-  boost::shared_ptr<GDALDataset> d = gdal_create_dataset(
+  std::shared_ptr<GDALDataset> d = gdal_create_dataset(
       "test_out/geocal_gdal_opts.tif", "GTiff", 64, 80, 1, GDT_Byte,
       "TILED=YES BLOCKXSIZE=32 BLOCKYSIZE=16 COMPRESS=DEFLATE");
   int bx, by;
@@ -289,7 +289,7 @@ BOOST_AUTO_TEST_CASE(create_options_and_erdas)
       Exception);
   // Copy with options and to erdas
   GdalRasterImage src(test_data_dir() + "cib_sample.img");
-  boost::shared_ptr<GDALDataset> c =
+  std::shared_ptr<GDALDataset> c =
       gdal_create_copy("test_out/geocal_gdal_copy.tif", "GTiff",
                        *src.data_set(), "COMPRESS=LZW", true);
   BOOST_CHECK_EQUAL(c->GetRasterXSize(), 100);
@@ -301,7 +301,7 @@ BOOST_AUTO_TEST_CASE(create_options_and_erdas)
   BOOST_CHECK_THROW(
       gdal_create_copy("test_out/x.tif", "NoDriver", *src.data_set(), ""),
       Exception);
-  boost::shared_ptr<GDALDataset> e =
+  std::shared_ptr<GDALDataset> e =
       gdal_create_erdas("test_out/geocal_gdal_erdas.img", *src.data_set());
   BOOST_CHECK_EQUAL(std::string(GDALGetDriverShortName(e->GetDriver())), "HFA");
   e.reset();

@@ -9,7 +9,7 @@
 #include "dir_change.h"
 #include "planet_coordinate.h"
 #include <regex>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <iostream>
 #include <sys/types.h>
 #include <dirent.h>
@@ -448,7 +448,7 @@ void SpiceHelper::state_vector(int Body_id, const std::string& Target_name,
 /// can add something taking an array in the future if needed.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 SpiceHelper::latsrf(int Body_id, const Time& T, double Lat_deg, double Lon_deg)
 {
 #ifdef HAVE_SPICE
@@ -462,8 +462,8 @@ SpiceHelper::latsrf(int Body_id, const Time& T, double Lat_deg, double Lon_deg)
   latsrf_c("DSK/UNPRIORITIZED", const_cast<char*>(body_name.c_str()), T.et(),
            const_cast<char*>(fixed_frame_name.c_str()), 1, &lonlat, &res);
   spice_error_check();
-  return boost::make_shared<PlanetFixed>(res[0] * 1000.0, res[1] * 1000.0,
-                                         res[2] * 1000.0, Body_id);
+  return std::make_shared<PlanetFixed>(res[0] * 1000.0, res[1] * 1000.0,
+                                       res[2] * 1000.0, Body_id);
 #else
   throw SpiceNotAvailableException();
 #endif
@@ -992,7 +992,7 @@ void SpicePlanetConstant::calc_data() const
 /// than spice returns them.
 //-----------------------------------------------------------------------
 
-std::vector<boost::shared_ptr<GroundCoordinate>>
+std::vector<std::shared_ptr<GroundCoordinate>>
 SpiceHelper::boresight_and_footprint(const Time& T, int Body_id,
                                      const std::string& Satellite_name,
                                      const std::string& Camera_name,
@@ -1016,8 +1016,8 @@ SpiceHelper::boresight_and_footprint(const Time& T, int Body_id,
   SpiceHelper::spice_error_check();
   if(!found)
     throw Exception("Spice did not find a solution");
-  std::vector<boost::shared_ptr<GroundCoordinate>> res;
-  res.emplace_back(boost::make_shared<PlanetFixed>(
+  std::vector<std::shared_ptr<GroundCoordinate>> res;
+  res.emplace_back(std::make_shared<PlanetFixed>(
       spoint[0] * 1000.0, spoint[1] * 1000.0, spoint[2] * 1000.0, Body_id));
   for(int i = 0; i < n; ++i) {
     sincpt_c("Ellipsoid", body_name(Body_id).c_str(), T.et(),
@@ -1027,7 +1027,7 @@ SpiceHelper::boresight_and_footprint(const Time& T, int Body_id,
     SpiceHelper::spice_error_check();
     if(!found)
       throw Exception("Spice did not find a solution");
-    res.emplace_back(boost::make_shared<PlanetFixed>(
+    res.emplace_back(std::make_shared<PlanetFixed>(
         spoint[0] * 1000.0, spoint[1] * 1000.0, spoint[2] * 1000.0, Body_id));
   }
   return res;
@@ -1053,7 +1053,7 @@ SpiceHelper::boresight_and_footprint(const Time& T, int Body_id,
 void SpiceHelper::surface_intersect(
     const Time& T, int Body_id, const std::string& Satellite_name,
     const std::string& Camera_name, const ScLookVector& Slv,
-    boost::shared_ptr<GroundCoordinate>& Gc, double& Light_time,
+    std::shared_ptr<GroundCoordinate>& Gc, double& Light_time,
     const std::string& Corr_type, const std::string& Method)
 {
 #ifdef HAVE_SPICE
@@ -1071,8 +1071,8 @@ void SpiceHelper::surface_intersect(
   SpiceHelper::spice_error_check();
   if(!found)
     throw Exception("Spice did not find a solution");
-  Gc = boost::make_shared<PlanetFixed>(spoint[0] * 1000.0, spoint[1] * 1000.0,
-                                       spoint[2] * 1000.0, Body_id);
+  Gc = std::make_shared<PlanetFixed>(spoint[0] * 1000.0, spoint[1] * 1000.0,
+                                     spoint[2] * 1000.0, Body_id);
   Light_time = T.et() - trgepc;
 #else
   throw SpiceNotAvailableException();

@@ -5,7 +5,7 @@
 #include "map_info.h"
 #include "geocal_rpc.h"
 #include "rsm.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <blitz/array.h>
 #include <vector>
 #include <cmath>
@@ -135,10 +135,10 @@ public:
   /// the calling routine needs to be ready to handle.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<RasterImage>
+  virtual std::shared_ptr<RasterImage>
   overview(int UNUSED(Min_number_sample)) const
   {
-    return boost::shared_ptr<RasterImage>();
+    return std::shared_ptr<RasterImage>();
   }
 
   //-----------------------------------------------------------------------
@@ -320,7 +320,7 @@ public:
   /// Shortcut to calling mapinfo().ground_coordinate.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate(const ImageCoordinate& Ic) const
   {
     return map_info().ground_coordinate(Ic.sample, Ic.line);
@@ -330,8 +330,8 @@ public:
   /// Shortcut to calling mapinfo().ground_coordinate.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
-  ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const
+  std::shared_ptr<GroundCoordinate> ground_coordinate(const ImageCoordinate& Ic,
+                                                      const Dem& D) const
   {
     return map_info().ground_coordinate(Ic.sample, Ic.line, D);
   }
@@ -340,8 +340,8 @@ public:
   /// Shortcut to calling mapinfo().ground_coordinate.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate> ground_coordinate(double Line,
-                                                        double Sample) const
+  std::shared_ptr<GroundCoordinate> ground_coordinate(double Line,
+                                                      double Sample) const
   {
     return map_info().ground_coordinate(Sample, Line);
   }
@@ -350,7 +350,7 @@ public:
   /// Shortcut to calling mapinfo().ground_coordinate.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate(double Line, double Sample, const Dem& D) const
   {
     return map_info().ground_coordinate(Sample, Line, D);
@@ -402,9 +402,9 @@ public:
   /// Pointer version of rpc(). This makes python happier.
   ///-----------------------------------------------------------------------
 
-  boost::shared_ptr<Rpc> rpc_ptr() const
+  std::shared_ptr<Rpc> rpc_ptr() const
   {
-    return boost::shared_ptr<Rpc>(new Rpc(rpc()));
+    return std::shared_ptr<Rpc>(new Rpc(rpc()));
   }
 
   /// *********************************************************************
@@ -422,7 +422,7 @@ public:
   /// Rsm for image.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<Rsm> rsm() const
+  virtual std::shared_ptr<Rsm> rsm() const
   {
     throw Exception("Do not have RSM for this RasterImage");
   }
@@ -447,7 +447,7 @@ public:
   //-----------------------------------------------------------------------
   /// Add to the array.
   //-----------------------------------------------------------------------
-  void push_back(const boost::shared_ptr<RasterImage>& Img)
+  void push_back(const std::shared_ptr<RasterImage>& Img)
   {
     img_.push_back(Img);
   }
@@ -460,13 +460,13 @@ public:
   //-----------------------------------------------------------------------
   /// Return value at given index
   //-----------------------------------------------------------------------
-  const boost::shared_ptr<RasterImage>& operator()(int I) const
+  const std::shared_ptr<RasterImage>& operator()(int I) const
   {
     range_check(I, 0, size());
     return img_[static_cast<std::size_t>(I)];
   }
 
-  boost::shared_ptr<RasterImage>& operator()(int I)
+  std::shared_ptr<RasterImage>& operator()(int I)
   {
     range_check(I, 0, size());
     return img_[static_cast<std::size_t>(I)];
@@ -477,7 +477,7 @@ public:
     Os << "ArrayRasterImage of " << size() << " images";
   }
 private:
-  std::vector<boost::shared_ptr<RasterImage>> img_;
+  std::vector<std::shared_ptr<RasterImage>> img_;
   GEOCAL_SERIALIZABLE();
 };
 

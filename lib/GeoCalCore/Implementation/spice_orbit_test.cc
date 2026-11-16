@@ -36,13 +36,13 @@ BOOST_AUTO_TEST_CASE(orbit_properties)
   SpiceOrbit orb(SpiceOrbit::ISS_ID, test_data_dir() + "iss_kernel/iss.ker");
   BOOST_CHECK_EQUAL(orb.satellite_id(), static_cast<int>(SpiceOrbit::ISS_ID));
   Time t = Time::parse_time("2015-10-27T00:05:09Z");
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(t);
+  std::shared_ptr<OrbitData> od = orb.orbit_data(t);
   // (Tolerance: the look vector goes via the inertial frame.)
   // The attitude is built so spacecraft z points at the center of the
   // earth and x is along the velocity (to the extent perpendicular to z).
   ScLookVector z(0, 0, 1);
   CartesianFixedLookVector zcf = od->cf_look_vector(z);
-  boost::shared_ptr<CartesianFixed> p = od->position_cf();
+  std::shared_ptr<CartesianFixed> p = od->position_cf();
   double r =
       sqrt(p->position[0] * p->position[0] + p->position[1] * p->position[1] +
            p->position[2] * p->position[2]);
@@ -66,12 +66,12 @@ BOOST_AUTO_TEST_CASE(serialization)
   }
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Orbit> orb(new SpiceOrbit(
+  std::shared_ptr<Orbit> orb(new SpiceOrbit(
       SpiceOrbit::ISS_ID, test_data_dir() + "iss_kernel/iss.ker"));
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<SpiceOrbit> orbr = serialize_read_string<SpiceOrbit>(d);
+  std::shared_ptr<SpiceOrbit> orbr = serialize_read_string<SpiceOrbit>(d);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

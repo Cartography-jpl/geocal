@@ -4,7 +4,7 @@
 #include "map_info.h"
 #include "geocal_exception.h"
 #include "generic_object.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <iostream>
 
 namespace GeoCal {

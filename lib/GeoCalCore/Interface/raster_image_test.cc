@@ -268,28 +268,27 @@ BOOST_AUTO_TEST_CASE(no_metadata)
 
 BOOST_AUTO_TEST_CASE(map_info_functions)
 {
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
              60, 52.5, 57.5, 10, 5);
   MemoryRasterImage im(mi);
   BOOST_CHECK(im.has_map_info());
   // pixel is 0.25 degree in sample, 0.5 degree in line. The center of
   // pixel (0,0) is half a pixel in from the upper left corner (MapInfo
   // documents this convention).
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       im.ground_coordinate(ImageCoordinate(1.5, 3.5));
   Geodetic g(*gc);
   BOOST_CHECK_CLOSE(g.longitude(), 51.0, 1e-8);
   BOOST_CHECK_CLOSE(g.latitude(), 59.0, 1e-8);
   // With a height
   SimpleDem dem(100.0);
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       im.ground_coordinate(ImageCoordinate(1.5, 3.5), dem);
   BOOST_CHECK_CLOSE(Geodetic(*gc2).height_reference_surface(), 100.0, 1e-8);
-  boost::shared_ptr<GroundCoordinate> gc2b =
-      im.ground_coordinate(1.5, 3.5, dem);
+  std::shared_ptr<GroundCoordinate> gc2b = im.ground_coordinate(1.5, 3.5, dem);
   BOOST_CHECK(distance(*gc2, *gc2b) < 1e-6);
   // double line, sample versions
-  boost::shared_ptr<GroundCoordinate> gc3 = im.ground_coordinate(1.5, 3.5);
+  std::shared_ptr<GroundCoordinate> gc3 = im.ground_coordinate(1.5, 3.5);
   BOOST_CHECK(distance(*gc3, *gc) < 1e-6);
   // Round trip
   ImageCoordinate ic = im.coordinate(*gc);
@@ -409,8 +408,8 @@ BOOST_AUTO_TEST_CASE(array_raster_image)
 {
   ArrayRasterImage a;
   BOOST_CHECK_EQUAL(a.size(), 0);
-  boost::shared_ptr<RasterImage> i1(new MemoryRasterImage(2, 2, 1));
-  boost::shared_ptr<RasterImage> i2(new MemoryRasterImage(3, 3, 2));
+  std::shared_ptr<RasterImage> i1(new MemoryRasterImage(2, 2, 1));
+  std::shared_ptr<RasterImage> i2(new MemoryRasterImage(3, 3, 2));
   a.push_back(i1);
   a.push_back(i2);
   BOOST_CHECK_EQUAL(a.size(), 2);

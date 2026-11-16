@@ -11,7 +11,7 @@ class OrbitQuaternionListLazyTest : public OrbitQuaternionList {
 public:
   OrbitQuaternionListLazyTest()
   {
-    boost::shared_ptr<QuaternionOrbitData> null;
+    std::shared_ptr<QuaternionOrbitData> null;
     Time t1 = Time::time_pgs(100.0);
     Time t2 = Time::time_pgs(102.0);
     Geodetic p1(10, 20, 200);
@@ -22,8 +22,7 @@ public:
     orbit_data_map[t2] = null;
     initialize();
   }
-  boost::shared_ptr<QuaternionOrbitData>
-  orbit_data_create(Time T) const override
+  std::shared_ptr<QuaternionOrbitData> orbit_data_create(Time T) const override
   {
     if(fabs(T - od1->time()) < 1e-4)
       return od1;
@@ -31,7 +30,7 @@ public:
       return od2;
   }
 private:
-  boost::shared_ptr<QuaternionOrbitData> od1, od2;
+  std::shared_ptr<QuaternionOrbitData> od1, od2;
 };
 
 class OrbitQuaternionListFixture : public GlobalFixture {
@@ -44,16 +43,16 @@ public:
     Geodetic p2(12, 22, 400);
     od1.reset(new AircraftOrbitData(t1, p1, t2, p2, 10, 20, 30));
     od2.reset(new AircraftOrbitData(t2, p2, t1, p1, 20, 30, 20));
-    std::vector<boost::shared_ptr<QuaternionOrbitData>> v;
+    std::vector<std::shared_ptr<QuaternionOrbitData>> v;
     v.emplace_back(od2);
     v.emplace_back(od1);
     orb.reset(new OrbitQuaternionList(v));
     t = Time::time_pgs(101);
     orb_lazy.reset(new OrbitQuaternionListLazyTest());
   }
-  boost::shared_ptr<OrbitQuaternionList> orb;
-  boost::shared_ptr<OrbitQuaternionList> orb_lazy;
-  boost::shared_ptr<AircraftOrbitData> od1, od2;
+  std::shared_ptr<OrbitQuaternionList> orb;
+  std::shared_ptr<OrbitQuaternionList> orb_lazy;
+  std::shared_ptr<AircraftOrbitData> od1, od2;
   Time t;
 };
 
@@ -100,8 +99,8 @@ BOOST_AUTO_TEST_CASE(derivative_ci)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianInertial> p0 = orb->position_ci(t2.value());
-  boost::shared_ptr<CartesianInertial> p1 = orb->position_ci(t2.value() + eps);
+  std::shared_ptr<CartesianInertial> p0 = orb->position_ci(t2.value());
+  std::shared_ptr<CartesianInertial> p1 = orb->position_ci(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
@@ -120,8 +119,8 @@ BOOST_AUTO_TEST_CASE(derivative_cf)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianFixed> p0 = orb->position_cf(t2.value());
-  boost::shared_ptr<CartesianFixed> p1 = orb->position_cf(t2.value() + eps);
+  std::shared_ptr<CartesianFixed> p0 = orb->position_cf(t2.value());
+  std::shared_ptr<CartesianFixed> p1 = orb->position_cf(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
@@ -236,7 +235,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<OrbitQuaternionList> orbr =
+  std::shared_ptr<OrbitQuaternionList> orbr =
       serialize_read_string<OrbitQuaternionList>(d);
   BOOST_CHECK_CLOSE(orbr->min_time().pgs(), 100.0, 1e-6);
   BOOST_CHECK_CLOSE(orbr->max_time().pgs(), 102.0, 1e-6);
@@ -247,7 +246,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 BOOST_AUTO_TEST_CASE(list_accessors)
 {
   BOOST_CHECK_EQUAL(orb->quaternion_orbit_data_size(), 2);
-  std::vector<boost::shared_ptr<QuaternionOrbitData>> v =
+  std::vector<std::shared_ptr<QuaternionOrbitData>> v =
       orb->quaternion_orbit_data();
   BOOST_REQUIRE_EQUAL(static_cast<int>(v.size()), 2);
   // Sorted by time, even though we passed them in reverse order
@@ -257,7 +256,7 @@ BOOST_AUTO_TEST_CASE(list_accessors)
   BOOST_CHECK(orb->quaternion_orbit_data_i(1) == od2);
   BOOST_CHECK_THROW(orb->quaternion_orbit_data_i(2), Exception);
   BOOST_CHECK_THROW(orb->quaternion_orbit_data_i(-1), Exception);
-  std::vector<boost::shared_ptr<Time>> tv = orb->quaternion_orbit_data_time();
+  std::vector<std::shared_ptr<Time>> tv = orb->quaternion_orbit_data_time();
   BOOST_REQUIRE_EQUAL(static_cast<int>(tv.size()), 2);
   BOOST_CHECK_SMALL(*tv[0] - Time::time_pgs(100.0), 1e-8);
   BOOST_CHECK_SMALL(*tv[1] - Time::time_pgs(102.0), 1e-8);
@@ -266,7 +265,7 @@ BOOST_AUTO_TEST_CASE(list_accessors)
   BOOST_CHECK(os.str().contains("OrbitQuaternionList"));
   BOOST_CHECK(os.str().contains("Number points: 2"));
   // Lazy orbit, accessing a point calculates it
-  boost::shared_ptr<QuaternionOrbitData> lz =
+  std::shared_ptr<QuaternionOrbitData> lz =
       orb_lazy->quaternion_orbit_data_i(1);
   BOOST_REQUIRE(lz);
   BOOST_CHECK_SMALL(lz->time() - Time::time_pgs(102.0), 1e-8);
@@ -276,14 +275,14 @@ BOOST_AUTO_TEST_CASE(interpolation_at_points_and_range)
 {
   // At the points we get the data back
   for(int i = 0; i < 3; ++i) {
-    boost::shared_ptr<QuaternionOrbitData> o1 =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+    std::shared_ptr<QuaternionOrbitData> o1 =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(
             orb->orbit_data(Time::time_pgs(100.0)));
     BOOST_CHECK_SMALL(distance(*o1->position_cf(), *od1->position_cf()), 1e-4);
     BOOST_CHECK_SMALL(boost::math::abs(o1->sc_to_cf() - od1->sc_to_cf()), 1e-9);
   }
-  boost::shared_ptr<QuaternionOrbitData> o2 =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+  std::shared_ptr<QuaternionOrbitData> o2 =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(
           orb->orbit_data(Time::time_pgs(102.0)));
   BOOST_CHECK_SMALL(distance(*o2->position_cf(), *od2->position_cf()), 1e-4);
   // Outside of the range we have no data
@@ -297,9 +296,9 @@ BOOST_AUTO_TEST_CASE(interpolation_at_points_and_range)
   orb->set_min_time(Time::time_pgs(99.5));
   BOOST_CHECK_SMALL(orb->max_time() - Time::time_pgs(102.5), 1e-8);
   BOOST_CHECK_SMALL(orb->min_time() - Time::time_pgs(99.5), 1e-8);
-  boost::shared_ptr<OrbitData> oe = orb->orbit_data(Time::time_pgs(102.4));
+  std::shared_ptr<OrbitData> oe = orb->orbit_data(Time::time_pgs(102.4));
   BOOST_CHECK_SMALL(oe->time() - Time::time_pgs(102.4), 1e-8);
-  boost::shared_ptr<OrbitData> oe2 = orb->orbit_data(Time::time_pgs(99.6));
+  std::shared_ptr<OrbitData> oe2 = orb->orbit_data(Time::time_pgs(99.6));
   BOOST_CHECK_SMALL(oe2->time() - Time::time_pgs(99.6), 1e-8);
   // The extrapolation continues the trend of the closest two points: the
   // time is just beyond the end, so the position should be near the last
@@ -319,11 +318,11 @@ BOOST_AUTO_TEST_CASE(position_cf_consistent_with_orbit_data)
   // sensitive to the problem.
   Time t1 = Time::time_pgs(100.0);
   Time t2 = Time::time_pgs(102.0);
-  std::vector<boost::shared_ptr<QuaternionOrbitData>> v;
-  v.emplace_back(boost::make_shared<AircraftOrbitData>(
+  std::vector<std::shared_ptr<QuaternionOrbitData>> v;
+  v.emplace_back(std::make_shared<AircraftOrbitData>(
       t1, Geodetic(10, 20, 200), t1 + 1.0, Geodetic(10.001, 20, 200), 10, 20,
       30));
-  v.emplace_back(boost::make_shared<AircraftOrbitData>(
+  v.emplace_back(std::make_shared<AircraftOrbitData>(
       t2, Geodetic(12, 22, 400), t2 + 1.0, Geodetic(12, 22.01, 400), 10, 20,
       30));
   OrbitQuaternionList o(v);
@@ -336,14 +335,14 @@ BOOST_AUTO_TEST_CASE(sc_look_vector_consistent)
 {
   // The sc_look_vector override should agree with using the orbit data
   Time tm = Time::time_pgs(100.7);
-  boost::shared_ptr<OrbitData> od = orb->orbit_data(tm);
+  std::shared_ptr<OrbitData> od = orb->orbit_data(tm);
   Geodetic target(od->position_cf()->latitude() - 0.5,
                   od->position_cf()->longitude() + 0.2, 0.0);
   // Pointer to member, to pick the override (the base class version has
   // extra default arguments, which makes the plain call ambiguous)
   ScLookVector (OrbitQuaternionList::*slv_func)(Time, const CartesianFixed&)
       const = &OrbitQuaternionList::sc_look_vector;
-  boost::shared_ptr<CartesianFixed> tcf = target.convert_to_cf();
+  std::shared_ptr<CartesianFixed> tcf = target.convert_to_cf();
   ScLookVector slv1 = (orb.get()->*slv_func)(tm, *tcf);
   CartesianFixedLookVector lv(*od->position_cf(), *tcf);
   ScLookVector slv2 = od->sc_look_vector(lv);
@@ -362,10 +361,10 @@ BOOST_FIXTURE_TEST_SUITE(orbit_list_cache, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic)
 {
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
-  boost::shared_ptr<TimeTable> tt =
-      boost::make_shared<ConstantSpacingTimeTable>(t, t + 100.0);
-  boost::shared_ptr<Orbit> orb_underlying =
-      boost::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
+  std::shared_ptr<TimeTable> tt =
+      std::make_shared<ConstantSpacingTimeTable>(t, t + 100.0);
+  std::shared_ptr<Orbit> orb_underlying =
+      std::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
   OrbitListCache orb(orb_underlying, tt);
   BOOST_CHECK_CLOSE(orb.min_time().pgs(), orb_underlying->min_time().pgs(),
                     1e-6);
@@ -381,15 +380,15 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
-  boost::shared_ptr<TimeTable> tt =
-      boost::make_shared<ConstantSpacingTimeTable>(t, t + 100.0);
-  boost::shared_ptr<Orbit> orb_underlying =
-      boost::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
-  boost::shared_ptr<Orbit> orb(new OrbitListCache(orb_underlying, tt));
+  std::shared_ptr<TimeTable> tt =
+      std::make_shared<ConstantSpacingTimeTable>(t, t + 100.0);
+  std::shared_ptr<Orbit> orb_underlying =
+      std::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
+  std::shared_ptr<Orbit> orb(new OrbitListCache(orb_underlying, tt));
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<OrbitListCache> orbr =
+  std::shared_ptr<OrbitListCache> orbr =
       serialize_read_string<OrbitListCache>(d);
 
   BOOST_CHECK_CLOSE(orbr->min_time().pgs(), orb_underlying->min_time().pgs(),
@@ -404,10 +403,10 @@ BOOST_AUTO_TEST_CASE(serialization)
 BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
 {
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
-  boost::shared_ptr<TimeTable> tt =
-      boost::make_shared<ConstantSpacingTimeTable>(t, t + 100.0, 1.0);
-  boost::shared_ptr<Orbit> korb =
-      boost::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
+  std::shared_ptr<TimeTable> tt =
+      std::make_shared<ConstantSpacingTimeTable>(t, t + 100.0, 1.0);
+  std::shared_ptr<Orbit> korb =
+      std::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
   OrbitListCache orb(korb, tt);
   BOOST_CHECK(orb.orbit_underlying() == korb);
   BOOST_CHECK(orb.time_table() == tt);
@@ -431,8 +430,8 @@ BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
     BOOST_CHECK_SMALL(pbefore[i] - pafter[i], 1e-9);
   // Change the underlying orbit, and tell the cache. Now the cache should
   // match the changed orbit.
-  boost::shared_ptr<KeplerOrbit> k2 =
-      boost::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
+  std::shared_ptr<KeplerOrbit> k2 =
+      std::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
   OrbitListCache orb2(k2, tt);
   std::array<double, 3> p0 = orb2.position_ci(t + 10.3)->position;
   k2->semimajor_axis(k2->semimajor_axis() + 1000.0);

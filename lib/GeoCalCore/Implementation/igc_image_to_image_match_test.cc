@@ -25,8 +25,8 @@ private:
 // Igc where the ground to image calculation always fails
 class FailingIgc : public RpcImageGroundConnection {
 public:
-  FailingIgc(const Rpc& R, const boost::shared_ptr<Dem>& D,
-             const boost::shared_ptr<RasterImage>& I)
+  FailingIgc(const Rpc& R, const std::shared_ptr<Dem>& D,
+             const std::shared_ptr<RasterImage>& I)
     : RpcImageGroundConnection(R, D, I)
   {
   }
@@ -47,10 +47,10 @@ struct StereoSetup {
     igc2.reset(new RpcImageGroundConnection(img2->rpc(), dem, img2));
     im.reset(new CcorrLsmMatcher());
   }
-  boost::shared_ptr<Dem> dem;
-  boost::shared_ptr<RasterImage> img1, img2;
-  boost::shared_ptr<ImageGroundConnection> igc1, igc2;
-  boost::shared_ptr<ImageMatcher> im;
+  std::shared_ptr<Dem> dem;
+  std::shared_ptr<RasterImage> img1, img2;
+  std::shared_ptr<ImageGroundConnection> igc1, igc2;
+  std::shared_ptr<ImageMatcher> im;
 };
 }
 
@@ -58,16 +58,16 @@ BOOST_FIXTURE_TEST_SUITE(igc_image_to_image_match, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic)
 {
   double initial_height = 1291;
-  boost::shared_ptr<Dem> dem(new SimpleDem(initial_height));
-  boost::shared_ptr<RasterImage> img1(
+  std::shared_ptr<Dem> dem(new SimpleDem(initial_height));
+  std::shared_ptr<RasterImage> img1(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
-  boost::shared_ptr<RasterImage> img2(
+  std::shared_ptr<RasterImage> img2(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-2.img"));
-  boost::shared_ptr<ImageGroundConnection> igc1(
+  std::shared_ptr<ImageGroundConnection> igc1(
       new RpcImageGroundConnection(img1->rpc(), dem, img1));
-  boost::shared_ptr<ImageGroundConnection> igc2(
+  std::shared_ptr<ImageGroundConnection> igc2(
       new RpcImageGroundConnection(img2->rpc(), dem, img2));
-  boost::shared_ptr<ImageMatcher> im(new CcorrLsmMatcher());
+  std::shared_ptr<ImageMatcher> im(new CcorrLsmMatcher());
   IgcImageToImageMatch imgtoimg(igc1, igc2, im);
   ImageCoordinate ic2;
   double line_sigma, sample_sigma;
@@ -109,7 +109,7 @@ BOOST_AUTO_TEST_CASE(failure_diagnostics)
   bool success = true;
   int diag = 0;
   // Point masked in the first image
-  t.igc1->image_mask(boost::make_shared<RectMask>(900, 900, 1100, 1100));
+  t.igc1->image_mask(std::make_shared<RectMask>(900, 900, 1100, 1100));
   IgcImageToImageMatch m(t.igc1, t.igc2, t.im);
   m.match(ImageCoordinate(1000, 1000), ic2, ls, ss, success, &diag);
   BOOST_CHECK(!success);
@@ -120,15 +120,15 @@ BOOST_AUTO_TEST_CASE(failure_diagnostics)
   BOOST_CHECK(!success);
   // Predicted point masked in the second image. Image 2 is offset from
   // image 1 by about (32, 22) pixels at this point.
-  t.igc1->image_mask(boost::make_shared<RectMask>(0, 0, 0, 0));
-  t.igc2->image_mask(boost::make_shared<RectMask>(1000, 1000, 1100, 1100));
+  t.igc1->image_mask(std::make_shared<RectMask>(0, 0, 0, 0));
+  t.igc2->image_mask(std::make_shared<RectMask>(1000, 1000, 1100, 1100));
   success = true;
   diag = 0;
   m.match(ImageCoordinate(1000, 1000), ic2, ls, ss, success, &diag);
   BOOST_CHECK(!success);
   BOOST_CHECK_EQUAL(diag, IgcImageToImageMatch::IMAGE_MASKED);
   // The ground to image calculation fails for the second image
-  boost::shared_ptr<ImageGroundConnection> igc_fail(
+  std::shared_ptr<ImageGroundConnection> igc_fail(
       new FailingIgc(t.img2->rpc(), t.dem, t.img2));
   IgcImageToImageMatch m2(t.igc1, igc_fail, t.im);
   success = true;

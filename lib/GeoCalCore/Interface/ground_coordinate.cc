@@ -125,8 +125,8 @@ double GeoCal::distance(const GroundCoordinate& G1, const GroundCoordinate& G2)
 
 void GeoCal::convert_position_and_velocity(
     const Time& T, const CartesianFixed& Cf,
-    const std::array<double, 3>& Vel_cf,
-    boost::shared_ptr<CartesianInertial>& Ci, std::array<double, 3>& Vel_ci)
+    const std::array<double, 3>& Vel_cf, std::shared_ptr<CartesianInertial>& Ci,
+    std::array<double, 3>& Vel_ci)
 {
   Ci = Cf.convert_to_ci(T);
   double m[6][6];
@@ -153,7 +153,7 @@ void GeoCal::convert_position_and_velocity(
     const TimeWithDerivative& T, const CartesianFixed& Cf,
     const std::array<AutoDerivative<double>, 3>& Cf_with_der,
     const std::array<AutoDerivative<double>, 3>& Vel_cf,
-    boost::shared_ptr<CartesianInertial>& Ci,
+    std::shared_ptr<CartesianInertial>& Ci,
     std::array<AutoDerivative<double>, 3>& Ci_with_der,
     std::array<AutoDerivative<double>, 3>& Vel_ci,
     boost::math::quaternion<AutoDerivative<double>>& Cf_to_ci_q)
@@ -204,7 +204,7 @@ void GeoCal::convert_position_and_velocity(
 
 void GeoCal::convert_position_and_velocity(
     const Time& T, const CartesianInertial& Ci,
-    const std::array<double, 3>& Vel_ci, boost::shared_ptr<CartesianFixed>& Cf,
+    const std::array<double, 3>& Vel_ci, std::shared_ptr<CartesianFixed>& Cf,
     std::array<double, 3>& Vel_cf, boost::math::quaternion<double>& Ci_to_cf_q)
 {
   Cf = Ci.convert_to_cf(T);
@@ -238,7 +238,7 @@ void GeoCal::convert_position_and_velocity(
     const TimeWithDerivative& T, const CartesianInertial& Ci,
     const std::array<AutoDerivative<double>, 3>& Ci_with_der,
     const std::array<AutoDerivative<double>, 3>& Vel_ci,
-    boost::shared_ptr<CartesianFixed>& Cf,
+    std::shared_ptr<CartesianFixed>& Cf,
     std::array<AutoDerivative<double>, 3>& Cf_with_der,
     std::array<AutoDerivative<double>, 3>& Vel_cf,
     boost::math::quaternion<AutoDerivative<double>>& Ci_to_cf_q)

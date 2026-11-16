@@ -30,13 +30,13 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(SdpHelper::to_string(r),
                     std::string("1998-07-03T04:13:56.987654Z"));
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
-  boost::shared_ptr<CartesianFixed> e_ecr_start =
+  std::shared_ptr<CartesianFixed> e_ecr_start =
       Geodetic(10, 20, 30).convert_to_cf();
-  boost::shared_ptr<CartesianInertial> e_eci = e_ecr_start->convert_to_ci(t);
+  std::shared_ptr<CartesianInertial> e_eci = e_ecr_start->convert_to_ci(t);
   BOOST_CHECK_CLOSE(e_eci->position[0], 888551.27707691176, 1e-4);
   BOOST_CHECK_CLOSE(e_eci->position[1], -6218769.7591331499, 1e-4);
   BOOST_CHECK_CLOSE(e_eci->position[2], 1100106.8473076127, 1e-4);
-  boost::shared_ptr<CartesianFixed> e_ecr = e_eci->convert_to_cf(t);
+  std::shared_ptr<CartesianFixed> e_ecr = e_eci->convert_to_cf(t);
   BOOST_CHECK_CLOSE(e_ecr->position[0], e_ecr_start->position[0], 1e-4);
   BOOST_CHECK_CLOSE(e_ecr->position[1], e_ecr_start->position[1], 1e-4);
   BOOST_CHECK_CLOSE(e_ecr->position[2], e_ecr_start->position[2], 1e-4);

@@ -255,11 +255,11 @@ BOOST_AUTO_TEST_CASE(serialization)
   PiecewiseLinear::LINEAR_TO_ZERO;
   Array<double, 1> p(3);
   p = 1, 2, 3;
-  boost::shared_ptr<PiecewiseLinear> pl(new PiecewiseLinear(x, p, t));
+  std::shared_ptr<PiecewiseLinear> pl(new PiecewiseLinear(x, p, t));
   std::string d = serialize_write_string(pl);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<PiecewiseLinear> plr =
+  std::shared_ptr<PiecewiseLinear> plr =
       serialize_read_string<PiecewiseLinear>(d);
 }
 

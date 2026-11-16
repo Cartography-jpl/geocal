@@ -1,7 +1,7 @@
 #include "unit_test_support.h"
 #include "memory_raster_image.h"
 #include "raster_image_multi_band_variable.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 
@@ -54,8 +54,8 @@ BOOST_AUTO_TEST_CASE(memory_map_projected_image)
   double y_pixel_res = -0.50;
   int number_x_pixel = 10;
   int number_y_pixel = 5;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
   MemoryRasterImage im(mi);
@@ -104,7 +104,7 @@ BOOST_AUTO_TEST_CASE(memory_map_projected_image)
   BOOST_CHECK_EQUAL(im2.coordinate(ptexpect), ic_expect);
   BOOST_CHECK(distance(ptexpect, *im2.ground_coordinate(ic_expect)) < 1e-4);
 
-  std::vector<boost::shared_ptr<GroundCoordinate>> gp;
+  std::vector<std::shared_ptr<GroundCoordinate>> gp;
   gp.push_back(im.ground_coordinate(ImageCoordinate(2.1, 3.1)));
   gp.push_back(im.ground_coordinate(ImageCoordinate(2 + 1.9, 3 + 3.9)));
   // SubMapProjectedImage im3 = im.cover(gp);
@@ -131,9 +131,9 @@ BOOST_AUTO_TEST_CASE(negative_size)
   BOOST_CHECK_THROW(MemoryRasterImage(-5, 10), Exception);
   BOOST_CHECK_THROW(MemoryRasterImage(5, -1, 3), Exception);
   BOOST_CHECK_EQUAL(MemoryRasterImage(0, 0).number_line(), 0);
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable);
-  mb->add_raster_image(boost::make_shared<MemoryRasterImage>(10, 10));
+  mb->add_raster_image(std::make_shared<MemoryRasterImage>(10, 10));
   BOOST_CHECK_THROW(mb->read(1, 1, -2, 2), Exception);
   BOOST_CHECK_THROW(mb->read_double(1, 1, 2, -2), Exception);
 }
@@ -142,7 +142,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(5, 10));
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(5, 10));
   int val = 0;
   for(int i = 0; i < img->number_line(); ++i)
     for(int j = 0; j < img->number_sample(); ++j, ++val)
@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(img);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RasterImage> imgr = serialize_read_string<RasterImage>(d);
+  std::shared_ptr<RasterImage> imgr = serialize_read_string<RasterImage>(d);
   BOOST_CHECK_EQUAL(imgr->number_line(), 5);
   BOOST_CHECK_EQUAL(imgr->number_sample(), 10);
   val = 0;

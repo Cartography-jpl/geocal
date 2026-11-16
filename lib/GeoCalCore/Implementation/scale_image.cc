@@ -38,14 +38,14 @@ GEOCAL_IMPLEMENT(ScaleImageGroundConnection);
 //-----------------------------------------------------------------------
 
 ScaleImageGroundConnection::ScaleImageGroundConnection(
-    const boost::shared_ptr<ImageGroundConnection>& Igc, double Scale_factor)
+    const std::shared_ptr<ImageGroundConnection>& Igc, double Scale_factor)
   : ImageGroundConnectionCopy(Igc)
 {
   if(Igc->image())
-    image(boost::shared_ptr<RasterImage>(
+    image(std::shared_ptr<RasterImage>(
         new ScaleImage(Igc->image(), Scale_factor)));
   if(Igc->image_multi_band())
-    image_multi_band(boost::shared_ptr<RasterImageMultiBand>(
+    image_multi_band(std::shared_ptr<RasterImageMultiBand>(
         new ScaleImageMultiBand(Igc->image_multi_band(), Scale_factor)));
 }
 

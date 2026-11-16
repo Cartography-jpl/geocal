@@ -49,14 +49,14 @@ BOOST_AUTO_TEST_CASE(serialization)
   double focal_length = 352.9271664;
   double pitch = 7e-3;
   int left_masked = 38;
-  boost::shared_ptr<Camera> cam = boost::make_shared<CameraRadialDistortion>(
+  std::shared_ptr<Camera> cam = std::make_shared<CameraRadialDistortion>(
       boost::math::quaternion<double>(1, 0, 0, 0), k_radial, 1, 5000, pitch,
       pitch, focal_length,
       FrameCoordinate(0.430442527 - 0.5, 2543.46099 - 0.5 + left_masked));
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
+  std::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
   BOOST_CHECK_EQUAL(cam->number_band(), camr->number_band());
   for(int b = 0; b < cam->number_band(); ++b) {
     BOOST_CHECK_EQUAL(cam->number_sample(b), camr->number_sample(b));

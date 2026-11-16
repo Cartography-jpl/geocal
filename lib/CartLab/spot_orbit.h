@@ -48,8 +48,8 @@ public:
             const blitz::Array<double, 2>& Ephemeris,
             const std::vector<Time>& Attitude_time,
             const blitz::Array<double, 2>& Ypr);
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
   void print(std::ostream& Os) const override;
 private:

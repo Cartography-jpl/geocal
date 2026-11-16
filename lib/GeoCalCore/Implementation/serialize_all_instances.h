@@ -21,7 +21,7 @@
 #include "geocal_build_config.h"
 #include "geocal_serialize_support.h"
 #include "unit_test_support.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <functional>
 #include <sstream>
 #include <string>
@@ -105,7 +105,7 @@ template<class T> std::string serialize_instance_print(const T& V)
 
 //-----------------------------------------------------------------------
 /// Add class T. Factory creates a new instance (returns a shared_ptr
-/// convertible to boost::shared_ptr<T>). Compare is optional, it is called
+/// convertible to std::shared_ptr<T>). Compare is optional, it is called
 /// with the fresh instance and the one read back (both const T&) and does
 /// a few BOOST_CHECKs. Available is optional.
 //-----------------------------------------------------------------------
@@ -116,15 +116,15 @@ void add_object(SerializeInstanceTable& Tab, const std::string& Name, Factory F,
 {
   SerializeInstance s;
   s.name = Name;
-  auto make = [F]() -> boost::shared_ptr<T> { return F(); };
+  auto make = [F]() -> std::shared_ptr<T> { return F(); };
   s.print = [make]() { return serialize_instance_print(*make()); };
   s.write = [make]() {
     return serialize_write_string(
-        boost::dynamic_pointer_cast<GenericObject>(make()));
+        std::dynamic_pointer_cast<GenericObject>(make()));
   };
   s.check = [Name, make, Cmp](const std::string& Xml) {
-    boost::shared_ptr<T> orig = make();
-    boost::shared_ptr<T> rt = serialize_read_string<T>(Xml);
+    std::shared_ptr<T> orig = make();
+    std::shared_ptr<T> rt = serialize_read_string<T>(Xml);
     BOOST_REQUIRE_MESSAGE(rt, "Read back of " << Name << " failed");
     BOOST_CHECK_MESSAGE(serialize_instance_print(*orig) ==
                             serialize_instance_print(*rt),
@@ -132,7 +132,7 @@ void add_object(SerializeInstanceTable& Tab, const std::string& Name, Factory F,
     Cmp(*orig, *rt);
   };
   s.rewrite = [](const std::string& Xml) {
-    return serialize_write_string(boost::dynamic_pointer_cast<GenericObject>(
+    return serialize_write_string(std::dynamic_pointer_cast<GenericObject>(
         serialize_read_string<T>(Xml)));
   };
   s.available = Avail;

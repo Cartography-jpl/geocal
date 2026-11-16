@@ -75,8 +75,8 @@ BOOST_FIXTURE_TEST_CASE(vicar_label, RpcFixture)
   double y_pixel_res = -0.50;
   int number_x_pixel = 10;
   int number_y_pixel = 10;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
   {
@@ -196,8 +196,8 @@ BOOST_AUTO_TEST_CASE(write_pixel_is_point)
   double y_pixel_res = -0.50;
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel, true);
   VicarRasterImage d("test_out/vicar_point.img", mi, "HALF");
@@ -251,11 +251,11 @@ BOOST_AUTO_TEST_CASE(all_types_round_trip)
         BOOST_CHECK_EQUAL(in.number_tile_line(), 3);
         BOOST_CHECK_EQUAL(in.band_id(), 1);
         for(int favor = 0; favor < 2; ++favor) {
-          boost::shared_ptr<RasterImage> in2 =
+          std::shared_ptr<RasterImage> in2 =
               vicar_open(fname, 1, VicarFile::READ, favor, 3, 2);
           // Memory mapped version is the lite class
           BOOST_CHECK_EQUAL(
-              boost::dynamic_pointer_cast<VicarLiteRasterImage>(in2) != nullptr,
+              std::dynamic_pointer_cast<VicarLiteRasterImage>(in2) != nullptr,
               favor == 1);
           BOOST_CHECK_EQUAL(in2->number_line(), 7);
           for(int i = 0; i < 7; ++i)
@@ -284,7 +284,7 @@ BOOST_AUTO_TEST_CASE(multi_band)
     return;
   std::filesystem::create_directories("test_out");
   std::string fname = "test_out/vicar_3band.img";
-  boost::shared_ptr<VicarFile> f(new VicarFile(fname, 5, 6, 3, "HALF", "BSQ"));
+  std::shared_ptr<VicarFile> f(new VicarFile(fname, 5, 6, 3, "HALF", "BSQ"));
   for(int b = 1; b <= 3; ++b) {
     VicarRasterImage out(f, b, 100, 1);
     for(int i = 0; i < 5; ++i)
@@ -369,10 +369,10 @@ BOOST_AUTO_TEST_CASE(glas_gfm_xml)
   RsmFixture fix;
   // The fixture's igc has an image the size of the whole scene, too big to
   // write out. Use one with a small image.
-  boost::shared_ptr<ImageGroundConnection> small_igc =
-      boost::make_shared<RpcImageGroundConnection>(
-          fix.rpc, boost::make_shared<SimpleDem>(),
-          boost::make_shared<MemoryRasterImage>(10, 10, 0));
+  std::shared_ptr<ImageGroundConnection> small_igc =
+      std::make_shared<RpcImageGroundConnection>(
+          fix.rpc, std::make_shared<SimpleDem>(),
+          std::make_shared<MemoryRasterImage>(10, 10, 0));
   {
     VicarRasterImage out("test_out/vicar_glas.img", "BYTE", 4, 4);
     BOOST_CHECK(!out.has_igc_glas_gfm());
@@ -436,12 +436,12 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!VicarFile::vicar_available())
     return;
   std::string fname = test_data_dir() + "vicar.img";
-  boost::shared_ptr<VicarRasterImage> f(new VicarRasterImage(fname));
+  std::shared_ptr<VicarRasterImage> f(new VicarRasterImage(fname));
   std::string d = serialize_write_string(f);
   if(false)
     // Can dump to screen, if we want to see the text
     std::cerr << d;
-  boost::shared_ptr<VicarRasterImage> fr =
+  std::shared_ptr<VicarRasterImage> fr =
       serialize_read_string<VicarRasterImage>(d);
   BOOST_CHECK_EQUAL(fr->number_line(), 10);
   BOOST_CHECK_EQUAL(fr->number_sample(), 10);

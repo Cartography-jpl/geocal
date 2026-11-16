@@ -2,7 +2,7 @@
 #include "worldview2_cloudmask.h"
 #include "memory_raster_image.h"
 #include "raster_image_multi_band_variable.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 
 namespace {
@@ -78,9 +78,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
   std::vector<Case> cs = cases();
   // Cloud threshold 50, shadow threshold 0.1
   RasterImageMultiBandVariable mb;
-  std::vector<boost::shared_ptr<MemoryRasterImage>> band;
+  std::vector<std::shared_ptr<MemoryRasterImage>> band;
   for(int b = 0; b < 8; ++b) {
-    band.push_back(boost::make_shared<MemoryRasterImage>(8, 8, 1000));
+    band.push_back(std::make_shared<MemoryRasterImage>(8, 8, 1000));
     mb.add_raster_image(band.back());
   }
   for(int k = 0; k < 16; ++k) {
@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE(odd_size)
   // is clear even though the data is bright.
   RasterImageMultiBandVariable mb;
   for(int b = 0; b < 8; ++b)
-    mb.add_raster_image(boost::make_shared<MemoryRasterImage>(7, 9, 100));
+    mb.add_raster_image(std::make_shared<MemoryRasterImage>(7, 9, 100));
   WorldView2CloudMask m(mb, 2, 50.0, 0.1);
   BOOST_CHECK_EQUAL(m.number_line(), 7);
   BOOST_CHECK_EQUAL(m.number_sample(), 9);
@@ -144,11 +144,11 @@ BOOST_AUTO_TEST_CASE(min_cloud_size)
   // With a larger minimum size, a single bright pixel of 4 by 4 is averaged
   // down and isn't cloud, but all bright pixels are.
   RasterImageMultiBandVariable mb;
-  auto b1 = boost::make_shared<MemoryRasterImage>(8, 8, 10);
+  auto b1 = std::make_shared<MemoryRasterImage>(8, 8, 10);
   b1->write(1, 1, 400);
   for(int b = 0; b < 8; ++b)
     mb.add_raster_image(
-        b == 0 ? b1 : boost::make_shared<MemoryRasterImage>(8, 8, 100));
+        b == 0 ? b1 : std::make_shared<MemoryRasterImage>(8, 8, 100));
   // Average of the first 4x4 block is (15 * 10 + 400) / 16 = 34.4
   WorldView2CloudMask m4(mb, 4, 30.0, 0.1);
   BOOST_CHECK_EQUAL(m4(0, 0), WorldView2CloudMask::CLOUDY);
@@ -168,11 +168,11 @@ BOOST_AUTO_TEST_CASE(bad_arguments)
   // Needs 8 bands
   RasterImageMultiBandVariable mb;
   for(int b = 0; b < 7; ++b)
-    mb.add_raster_image(boost::make_shared<MemoryRasterImage>(8, 8, 1));
+    mb.add_raster_image(std::make_shared<MemoryRasterImage>(8, 8, 1));
   BOOST_CHECK_THROW(WorldView2CloudMask(mb, 2, 50.0, 0.1), Exception);
   RasterImageMultiBandVariable mb8;
   for(int b = 0; b < 8; ++b)
-    mb8.add_raster_image(boost::make_shared<MemoryRasterImage>(8, 8, 1));
+    mb8.add_raster_image(std::make_shared<MemoryRasterImage>(8, 8, 1));
   BOOST_CHECK_THROW(WorldView2CloudMask(mb8, 0, 50.0, 0.1), Exception);
 }
 
@@ -181,14 +181,14 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   RasterImageMultiBandVariable mb;
-  auto b1 = boost::make_shared<MemoryRasterImage>(8, 8, 10);
+  auto b1 = std::make_shared<MemoryRasterImage>(8, 8, 10);
   b1->write(1, 1, 400);
   for(int b = 0; b < 8; ++b)
     mb.add_raster_image(
-        b == 0 ? b1 : boost::make_shared<MemoryRasterImage>(8, 8, 100));
-  boost::shared_ptr<RasterImage> m(new WorldView2CloudMask(mb, 2, 30.0, 0.1));
+        b == 0 ? b1 : std::make_shared<MemoryRasterImage>(8, 8, 100));
+  std::shared_ptr<RasterImage> m(new WorldView2CloudMask(mb, 2, 30.0, 0.1));
   std::string d = serialize_write_string(m);
-  boost::shared_ptr<RasterImage> mr = serialize_read_string<RasterImage>(d);
+  std::shared_ptr<RasterImage> mr = serialize_read_string<RasterImage>(d);
   BOOST_CHECK_EQUAL(mr->number_line(), 8);
   BOOST_CHECK_EQUAL(mr->number_sample(), 8);
   for(int i = 0; i < 8; ++i)

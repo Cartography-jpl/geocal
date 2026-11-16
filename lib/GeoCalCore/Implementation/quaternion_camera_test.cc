@@ -91,7 +91,7 @@ BOOST_AUTO_TEST_CASE(jac_test)
 BOOST_AUTO_TEST_CASE(sc2rpc)
 {
   Time t = Time::time_acs(215077459.472);
-  boost::shared_ptr<EciTod> eci_tod(
+  std::shared_ptr<EciTod> eci_tod(
       new EciTod(3435100.496, 945571.538, -6053387.573));
   std::array<double, 3> vel = {{0, 0, 0}};
   boost::math::quaternion<double> sc_to_ci(0.946366, 0.0, -0.323096813, 0.0);
@@ -100,7 +100,7 @@ BOOST_AUTO_TEST_CASE(sc2rpc)
                        1.0 / 2500000, 1.0 / 2500000, 1.0,
                        FrameCoordinate(1688.0, 1824.5),
                        QuaternionCamera::LINE_IS_Y);
-  boost::shared_ptr<CartesianFixed> pt =
+  std::shared_ptr<CartesianFixed> pt =
       od.reference_surface_intersect_approximate(cam,
                                                  FrameCoordinate(3375, 3648));
   Ecr pt_ecr(*pt);
@@ -189,14 +189,14 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Camera> cam(new QuaternionCamera(
+  std::shared_ptr<Camera> cam(new QuaternionCamera(
       boost::math::quaternion<double>(1, 0, 0, 0), 3375, 3648, 1.0 / 2500000,
       1.0 / 2500000, 1.0, FrameCoordinate(1688.0, 1824.5),
       QuaternionCamera::LINE_IS_Y));
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<QuaternionCamera> camr =
+  std::shared_ptr<QuaternionCamera> camr =
       serialize_read_string<QuaternionCamera>(d);
   FrameCoordinate f1(1, 2);
   ScLookVector sl = cam->sc_look_vector(f1, 0);

@@ -51,12 +51,11 @@ private:
 
 class AirMspiOrbit : public Orbit, public Observer<MspiGimbal> {
 public:
-  AirMspiOrbit(const std::string& Fname,
-               const boost::shared_ptr<MspiGimbal>& Gim,
-               const boost::shared_ptr<Datum>& D =
-                   boost::shared_ptr<Datum>(new NoDatum()),
-               AircraftOrbitData::VerticalDefinition Def =
-                   AircraftOrbitData::GEODETIC_VERTICAL);
+  AirMspiOrbit(
+      const std::string& Fname, const std::shared_ptr<MspiGimbal>& Gim,
+      const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>(new NoDatum()),
+      AircraftOrbitData::VerticalDefinition Def =
+          AircraftOrbitData::GEODETIC_VERTICAL);
 
   //-----------------------------------------------------------------------
   /// The data version.
@@ -77,7 +76,7 @@ public:
   /// Datum the raw height is relative to.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Datum>& datum() const { return datum_; }
+  const std::shared_ptr<Datum>& datum() const { return datum_; }
 
   //-----------------------------------------------------------------------
   /// Flight description.
@@ -100,10 +99,10 @@ public:
     return nav_data(T).gimbal_pos * GeoCal::Constant::rad_to_deg;
   }
 
-  boost::shared_ptr<QuaternionOrbitData> orbit_data_index(int Index) const;
-  boost::shared_ptr<QuaternionOrbitData>
+  std::shared_ptr<QuaternionOrbitData> orbit_data_index(int Index) const;
+  std::shared_ptr<QuaternionOrbitData>
   orbit_data_index_with_derivative(int Index) const;
-  boost::shared_ptr<CartesianFixed> position_cf(Time T) const override;
+  std::shared_ptr<CartesianFixed> position_cf(Time T) const override;
 
   //-----------------------------------------------------------------------
   /// Spacing in time between measurements. This is in seconds.
@@ -119,8 +118,8 @@ public:
 
   AircraftOrbitData::VerticalDefinition vertical_def() const { return vdef_; }
 
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
 
   void print(std::ostream& Os) const override;
@@ -132,18 +131,18 @@ public:
   void notify_update() override { empty_cache(); };
 private:
   blitz::Array<double, 1> raw_data(int Index) const;
-  boost::shared_ptr<GdalRasterImage> data;
+  std::shared_ptr<GdalRasterImage> data;
   std::string file_name_;
-  mutable std::vector<boost::shared_ptr<QuaternionOrbitData>> cache_;
+  mutable std::vector<std::shared_ptr<QuaternionOrbitData>> cache_;
   mutable std::vector<blitz::Array<double, 2>> data_cache_;
   mutable std::vector<blitz::Array<double, 2>>::iterator next_swap_;
   int tile_number_line{};
-  boost::shared_ptr<Datum> datum_;
+  std::shared_ptr<Datum> datum_;
   AircraftOrbitData::VerticalDefinition vdef_ =
       AircraftOrbitData::GEODETIC_VERTICAL;
   double tspace_{};
   bool old_format{};
-  boost::shared_ptr<MspiGimbal> gimbal;
+  std::shared_ptr<MspiGimbal> gimbal;
   void empty_cache();
   AirMspiOrbit();
   GEOCAL_SERIALIZABLE_SPLIT();

@@ -96,7 +96,7 @@ public:
   //-----------------------------------------------------------------------
 
   explicit CombinedGroundMask(
-      const std::vector<boost::shared_ptr<GroundMask>>& Ml)
+      const std::vector<std::shared_ptr<GroundMask>>& Ml)
     : mask_list(Ml)
   {
   }
@@ -125,7 +125,7 @@ public:
   /// Possibly empty set of masks to use.
   //-----------------------------------------------------------------------
 
-  std::vector<boost::shared_ptr<GroundMask>> mask_list;
+  std::vector<std::shared_ptr<GroundMask>> mask_list;
 private:
   GEOCAL_SERIALIZABLE();
 };

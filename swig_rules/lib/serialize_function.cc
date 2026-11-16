@@ -364,11 +364,11 @@ bool skip_weak_ptr_handling_val = false;
 
 //-----------------------------------------------------------------------
 /// As described in weak_ptr_serialize_support, we can optionally
-/// handle boost::weak_ptr for transversing the serialization twice -
+/// handle std::weak_ptr for transversing the serialization twice -
 /// once to mark pointer we encounter and once to serialize all
 /// weak_ptr pointing to objects we encountered.
 ///
-/// If you don't actually need this support for boost::weak_ptr, you
+/// If you don't actually need this support for std::weak_ptr, you
 /// can turn this off and avoid the cost of navigating twice through
 /// the serialization.
 //-----------------------------------------------------------------------
@@ -380,11 +380,11 @@ bool SWIG_MAPPER_NAMESPACE::skip_weak_ptr_handling()
 
 //-----------------------------------------------------------------------
 /// As described in weak_ptr_serialize_support, we can optionally
-/// handle boost::weak_ptr for transversing the serialization twice -
+/// handle std::weak_ptr for transversing the serialization twice -
 /// once to mark pointer we encounter and once to serialize all
 /// weak_ptr pointing to objects we encountered.
 ///
-/// If you don't actually need this support for boost::weak_ptr, you
+/// If you don't actually need this support for std::weak_ptr, you
 /// can turn this off and avoid the cost of navigating twice through
 /// the serialization.
 //-----------------------------------------------------------------------
@@ -401,7 +401,7 @@ void SWIG_MAPPER_NAMESPACE::skip_weak_ptr_handling(bool Skip)
 
 namespace {
 [[maybe_unused]] void
-mark_pointer([[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
+mark_pointer([[maybe_unused]] const std::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   // The scope's marks start empty, so skipping the first pass means no
@@ -430,7 +430,7 @@ mark_pointer([[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 namespace {
 template<class OArchive>
 void write_file(const std::string& Fname,
-                const boost::shared_ptr<GenericObject>& Obj)
+                const std::shared_ptr<GenericObject>& Obj)
 {
   OstreamCompress os(Fname);
   try {
@@ -453,7 +453,7 @@ void write_file(const std::string& Fname,
 //-----------------------------------------------------------------------
 
 template<class IArchive>
-boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
+std::shared_ptr<GenericObject> read_file(const std::string& Fname)
 {
   IstreamCompress is(Fname);
   auto fail = [&](const std::string& Why) {
@@ -469,7 +469,7 @@ boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
     if(dir.empty())
       dir = ".";
     DirChange d(dir);
-    boost::shared_ptr<GenericObject> obj;
+    std::shared_ptr<GenericObject> obj;
     ia >> boost::serialization::make_nvp("geocal_object", obj);
     return obj;
   } catch(const boost::archive::archive_exception& e) {
@@ -496,7 +496,7 @@ boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
 
 void SWIG_MAPPER_NAMESPACE::serialize_write(
     [[maybe_unused]] const std::string& Fname,
-    [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
+    [[maybe_unused]] const std::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   // Marks of our own for the mark pass and the write, so a write nested
@@ -513,7 +513,7 @@ void SWIG_MAPPER_NAMESPACE::serialize_write(
 
 void SWIG_MAPPER_NAMESPACE::serialize_write_binary(
     [[maybe_unused]] const std::string& Fname,
-    [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
+    [[maybe_unused]] const std::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   // Marks of our own for the mark pass and the write, so a write nested
@@ -533,7 +533,7 @@ void SWIG_MAPPER_NAMESPACE::serialize_write_binary(
 //-----------------------------------------------------------------------
 
 std::string SWIG_MAPPER_NAMESPACE::serialize_write_string(
-    [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
+    [[maybe_unused]] const std::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   // Marks of our own for the mark pass and the write, so a write nested
@@ -559,7 +559,7 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_string(
 //-----------------------------------------------------------------------
 
 std::string SWIG_MAPPER_NAMESPACE::serialize_write_binary(
-    [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
+    [[maybe_unused]] const std::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   // Marks of our own for the mark pass and the write, so a write nested
@@ -584,13 +584,13 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_binary(
 /// than xml
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_binary(
+std::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_binary(
     [[maybe_unused]] const std::string& Data)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   std::istringstream is(Data);
   boost::archive::polymorphic_binary_iarchive ia(is);
-  boost::shared_ptr<GenericObject> obj;
+  std::shared_ptr<GenericObject> obj;
   ia >> boost::serialization::make_nvp("geocal_object", obj);
   return obj;
 #else
@@ -618,7 +618,7 @@ boost::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_binary(
 /// current directory.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_generic(
+std::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_generic(
     [[maybe_unused]] const std::string& Fname)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
@@ -630,7 +630,7 @@ boost::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_generic(
 #endif
 }
 
-boost::shared_ptr<GenericObject>
+std::shared_ptr<GenericObject>
 SWIG_MAPPER_NAMESPACE::serialize_read_binary_generic(
     [[maybe_unused]] const std::string& Fname)
 {
@@ -648,14 +648,14 @@ SWIG_MAPPER_NAMESPACE::serialize_read_binary_generic(
 /// than reading a file.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GenericObject>
+std::shared_ptr<GenericObject>
 SWIG_MAPPER_NAMESPACE::serialize_read_generic_string(
     [[maybe_unused]] const std::string& Data)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   std::istringstream is(Data);
   boost::archive::polymorphic_xml_iarchive ia(is);
-  boost::shared_ptr<GenericObject> obj;
+  std::shared_ptr<GenericObject> obj;
   ia >> boost::serialization::make_nvp("geocal_object", obj);
   return obj;
 #else

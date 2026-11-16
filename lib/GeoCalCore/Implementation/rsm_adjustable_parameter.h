@@ -55,7 +55,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual void adjustment(const GroundCoordinate& Gc,
-                          boost::shared_ptr<GroundCoordinate>& Gc_adjusted,
+                          std::shared_ptr<GroundCoordinate>& Gc_adjusted,
                           double& Lndelta, double& Smpdelta) const = 0;
 
   //-----------------------------------------------------------------------

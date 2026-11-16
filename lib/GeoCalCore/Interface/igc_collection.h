@@ -47,7 +47,7 @@ public:
   /// coordinate.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
+  virtual std::shared_ptr<GroundCoordinate>
   ground_coordinate(int Image_index, const ImageCoordinate& Ic) const
   {
     return ground_coordinate_dem(Image_index, Ic, *dem(Image_index));
@@ -58,7 +58,7 @@ public:
   /// coordinate. This version supplies a Dem to use.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
+  virtual std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(int Image_index, const ImageCoordinate& Ic,
                         const Dem& D) const
   {
@@ -69,7 +69,7 @@ public:
   /// Dem used by ground_coordinate
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<Dem> dem(int Image_index) const
+  virtual std::shared_ptr<Dem> dem(int Image_index) const
   {
     return image_ground_connection(Image_index)->dem_ptr();
   }
@@ -147,7 +147,7 @@ public:
   /// Underlying image (if present)
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<RasterImage> image(int Image_index) const
+  virtual std::shared_ptr<RasterImage> image(int Image_index) const
   {
     return image_ground_connection(Image_index)->image();
   }
@@ -156,14 +156,14 @@ public:
   /// Image ground connection for given image index.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<ImageGroundConnection>
+  virtual std::shared_ptr<ImageGroundConnection>
   image_ground_connection(int Image_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Return IgcCollection for a subset of the data.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<IgcCollection>
+  virtual std::shared_ptr<IgcCollection>
   subset(const std::vector<int>& Index_set) const = 0;
 
   //-----------------------------------------------------------------------

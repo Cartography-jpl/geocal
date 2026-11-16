@@ -29,7 +29,7 @@ public:
   {
     return Planetocentric(*surface_point(Gp)).height_reference_surface();
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   surface_point(const GroundCoordinate& Gp) const override;
   void height_range([[maybe_unused]] const GroundCoordinate& Ulc,
                     [[maybe_unused]] const GroundCoordinate& Lrc,

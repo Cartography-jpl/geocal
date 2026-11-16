@@ -11,9 +11,9 @@ BOOST_FIXTURE_TEST_SUITE(geometric_model_image, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   // This matches some data that appears in the old picmtch4 tests.
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(test_data_dir() + "phase_correlation/xxim2"));
-  boost::shared_ptr<QuadraticGeometricModel> geom_model(
+  std::shared_ptr<QuadraticGeometricModel> geom_model(
       new QuadraticGeometricModel());
   GeometricModelImage gimg(img, geom_model, 300, 300);
   GeometricTiePoints tp;
@@ -32,17 +32,17 @@ double rd(const GeometricModelImage& g, int i, int j)
   return g.read_double(i, j, 1, 1)(0, 0);
 }
 // Image where value is 10 * line + sample, so interpolation is exact.
-boost::shared_ptr<MemoryRasterImage> ramp()
+std::shared_ptr<MemoryRasterImage> ramp()
 {
-  auto img = boost::make_shared<MemoryRasterImage>(20, 30, 0.0);
+  auto img = std::make_shared<MemoryRasterImage>(20, 30, 0.0);
   for(int i = 0; i < 20; ++i)
     for(int j = 0; j < 30; ++j)
       img->write(i, j, 10 * i + j);
   return img;
 }
-boost::shared_ptr<QuadraticGeometricModel> shift_model(double dl, double ds)
+std::shared_ptr<QuadraticGeometricModel> shift_model(double dl, double ds)
 {
-  auto m = boost::make_shared<QuadraticGeometricModel>();
+  auto m = std::make_shared<QuadraticGeometricModel>();
   m->transformation() = 1, 0, dl, 0, 0, 0, 0, 1, ds, 0, 0, 0;
   return m;
 }
@@ -107,9 +107,9 @@ BOOST_AUTO_TEST_CASE(serialize_values)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<GeometricModelImage> gimg =
-      boost::make_shared<GeometricModelImage>(ramp(), shift_model(2.5, 3.25),
-                                              10, 12, -1.0);
+  std::shared_ptr<GeometricModelImage> gimg =
+      std::make_shared<GeometricModelImage>(ramp(), shift_model(2.5, 3.25), 10,
+                                            12, -1.0);
   std::string d = serialize_write_string(gimg);
   auto g2 = serialize_read_string<GeometricModelImage>(d);
   BOOST_CHECK_EQUAL(g2->number_line(), 10);

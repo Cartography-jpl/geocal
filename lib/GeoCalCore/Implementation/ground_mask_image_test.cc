@@ -18,7 +18,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // rather large water mask file in the unit tests. But we do want to
   // test out this functionality at least the first time
 #ifdef FALSE
-  boost::shared_ptr<RasterImage> lw(new VicarLiteMapProjectedImage(
+  std::shared_ptr<RasterImage> lw(new VicarLiteMapProjectedImage(
       "/Users/smyth/AlStuff/world_30as_lwm.img"));
   GroundMaskImage mi(lw);
   // Looking through the data, we find 1000, 10573 is land, with
@@ -33,11 +33,11 @@ BOOST_AUTO_TEST_CASE(basic_test)
 namespace {
 // 20 x 20 map projected image, 0.1 degree pixels, upper left at longitude 10,
 // latitude 50. All 1 except for one masked pixel (value 0) at line 5, sample 5.
-boost::shared_ptr<MemoryRasterImage> make_img()
+std::shared_ptr<MemoryRasterImage> make_img()
 {
-  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
+  std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
   MapInfo mi(conv, 10, 50, 12, 48, 20, 20);
-  boost::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(mi));
+  std::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(mi));
   for(int i = 0; i < 20; ++i)
     for(int j = 0; j < 20; ++j)
       img->write(i, j, 1);
@@ -54,7 +54,7 @@ Geodetic pt(const MemoryRasterImage& img, double line, double sample)
 
 BOOST_AUTO_TEST_CASE(mask_and_region)
 {
-  boost::shared_ptr<MemoryRasterImage> img = make_img();
+  std::shared_ptr<MemoryRasterImage> img = make_img();
   GroundMaskImage gm(img);
   BOOST_CHECK_EQUAL(gm.masked_value(), 0);
   BOOST_CHECK(!gm.outside_is_masked());
@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(mask_and_region)
 
 BOOST_AUTO_TEST_CASE(outside_image)
 {
-  boost::shared_ptr<MemoryRasterImage> img = make_img();
+  std::shared_ptr<MemoryRasterImage> img = make_img();
   GroundMaskImage not_masked(img, 0, false);
   GroundMaskImage masked(img, 0, true);
   BOOST_CHECK(masked.outside_is_masked());
@@ -115,8 +115,8 @@ BOOST_AUTO_TEST_CASE(outside_image)
 
 BOOST_AUTO_TEST_CASE(print_and_serialization)
 {
-  boost::shared_ptr<MemoryRasterImage> img = make_img();
-  boost::shared_ptr<GroundMaskImage> gm(new GroundMaskImage(img, 0, true));
+  std::shared_ptr<MemoryRasterImage> img = make_img();
+  std::shared_ptr<GroundMaskImage> gm(new GroundMaskImage(img, 0, true));
   std::ostringstream os;
   os << *gm;
   BOOST_CHECK(os.str().contains("Ground Mask image"));
@@ -124,7 +124,7 @@ BOOST_AUTO_TEST_CASE(print_and_serialization)
   if(!have_serialize_supported())
     return;
   std::string d = serialize_write_string(gm);
-  boost::shared_ptr<GroundMaskImage> gmr =
+  std::shared_ptr<GroundMaskImage> gmr =
       serialize_read_string<GroundMaskImage>(d);
   BOOST_CHECK(gmr->outside_is_masked());
   BOOST_CHECK_EQUAL(gmr->masked_value(), 0);

@@ -2,7 +2,7 @@
 #include "datum_geoid96.h"
 #include "ecr.h"
 #include <filesystem>
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(datum_geoid96, GlobalFixture)
@@ -31,8 +31,7 @@ std::string make_geoid_file()
 {
   std::filesystem::create_directories("test_out");
   std::string fname = "test_out/synthetic_geoid.hlf";
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 0, 90, 360, -90, 360,
-             180);
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 0, 90, 360, -90, 360, 180);
   VicarRasterImage out(fname, mi, "HALF");
   for(int i = 0; i < 180; ++i)
     for(int j = 0; j < 360; ++j) {
@@ -77,8 +76,8 @@ BOOST_AUTO_TEST_CASE(synthetic_file)
   if(old)
     setenv("AFIDS_VDEV_DATA", saved.c_str(), 1);
   if(have_serialize_supported()) {
-    boost::shared_ptr<Datum> dp(new DatumGeoid96(fname));
-    boost::shared_ptr<Datum> dr =
+    std::shared_ptr<Datum> dp(new DatumGeoid96(fname));
+    std::shared_ptr<Datum> dr =
         serialize_read_string<Datum>(serialize_write_string(dp));
     BOOST_CHECK_CLOSE(dr->undulation(Geodetic(30.25, 100.75)), 0.01 * 463.5,
                       1e-6);
@@ -105,7 +104,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
 
-  boost::shared_ptr<Datum> datum;
+  std::shared_ptr<Datum> datum;
   try {
     datum.reset(new DatumGeoid96());
   } catch(const Exception&) {
@@ -116,7 +115,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(datum);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Datum> datumr = serialize_read_string<Datum>(d);
+  std::shared_ptr<Datum> datumr = serialize_read_string<Datum>(d);
 
   BOOST_CHECK_CLOSE(datumr->undulation(Geodetic(34.2, -118.03)), -33.3435,
                     1e-4);

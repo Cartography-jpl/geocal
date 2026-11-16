@@ -48,9 +48,9 @@ public:
   {
   }
   void print(std::ostream& Os) const override;
-  boost::shared_ptr<RsmBase> clone() const override
+  std::shared_ptr<RsmBase> clone() const override
   {
-    return boost::shared_ptr<RsmBase>(new RsmGrid(
+    return std::shared_ptr<RsmBase>(new RsmGrid(
         line_.rows(), line_.cols(), line_.depth(), ignore_igc_error_in_fit_,
         total_number_row_digit_, total_number_col_digit_,
         number_fractional_row_digit_, number_fractional_col_digit_));
@@ -289,7 +289,7 @@ public:
   void number_fractional_col_digit(int v) { number_fractional_col_digit_ = v; }
 
   std::string tre_string() const;
-  static boost::shared_ptr<RsmGrid> read_tre_string(const std::string& Tre_in);
+  static std::shared_ptr<RsmGrid> read_tre_string(const std::string& Tre_in);
 
   //-----------------------------------------------------------------------
   /// Calculate the TRE size that we will try to write, so we can check

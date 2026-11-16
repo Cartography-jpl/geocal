@@ -10,13 +10,13 @@ using namespace GeoCal;
 //-----------------------------------------------------------------------
 
 MapReprojectedImage::MapReprojectedImage(
-    const boost::shared_ptr<RasterImage> Img_in, const MapInfo& Mi,
-    int Line_avg, int Sample_avg)
+    const std::shared_ptr<RasterImage> Img_in, const MapInfo& Mi, int Line_avg,
+    int Sample_avg)
   : RasterImageVariable(Mi)
 {
-  boost::shared_ptr<GroundCoordinate> gc1 = Img_in->ground_coordinate(
+  std::shared_ptr<GroundCoordinate> gc1 = Img_in->ground_coordinate(
       ImageCoordinate(Img_in->number_line() / 2, Img_in->number_sample() / 2));
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       Img_in->ground_coordinate(ImageCoordinate(
           Img_in->number_line() / 2 + 1, Img_in->number_sample() / 2 + 1));
   ImageCoordinate ic1 = coordinate(*gc1);
@@ -43,7 +43,7 @@ MapReprojectedImage::MapReprojectedImage(
 
 double MapReprojectedImage::unchecked_read_double(int Line, int Sample) const
 {
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       ground_coordinate(ImageCoordinate(Line, Sample));
   ImageCoordinate ic = img->coordinate(*gc);
   if(ic.line < 0 || ic.line >= img->number_line() - 1 || ic.sample < 0 ||

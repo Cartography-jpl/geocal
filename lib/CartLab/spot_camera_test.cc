@@ -126,13 +126,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   psi_y[0] = 0.067955961852;
   psi_y[1] = 0.067967964881;
   psi_y[2] = 0.067979966909;
-  boost::shared_ptr<Camera> cam(new SpotCamera(psi_x, psi_y));
+  std::shared_ptr<Camera> cam(new SpotCamera(psi_x, psi_y));
   FrameCoordinate f1(1, 1.5);
   ScLookVector sl = cam->sc_look_vector(f1, 0);
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<SpotCamera> camr = serialize_read_string<SpotCamera>(d);
+  std::shared_ptr<SpotCamera> camr = serialize_read_string<SpotCamera>(d);
 
   BOOST_CHECK_EQUAL(camr->number_band(), 1);
   BOOST_CHECK_EQUAL(camr->number_line(0), 1);

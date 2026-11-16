@@ -22,16 +22,14 @@ namespace GeoCal {
 
 class GroundMspiIgc : public virtual IpiImageGroundConnection {
 public:
-  GroundMspiIgc(const Time& Start_time,
-                boost::shared_ptr<GroundCoordinate>& Pos, double Azimuth,
-                double Start_elevation_angle, double Rotation_rate,
-                const std::vector<Time>& Time_tag,
+  GroundMspiIgc(const Time& Start_time, std::shared_ptr<GroundCoordinate>& Pos,
+                double Azimuth, double Start_elevation_angle,
+                double Rotation_rate, const std::vector<Time>& Time_tag,
                 const std::string& Camera_config, int Band);
-  GroundMspiIgc(const Time& Start_time,
-                boost::shared_ptr<GroundCoordinate>& Pos, double Azimuth,
-                double Start_elevation_angle, double Rotation_rate,
-                const std::vector<Time>& Time_tag,
-                const boost::shared_ptr<QuaternionCamera>& Cam, int Band);
+  GroundMspiIgc(const Time& Start_time, std::shared_ptr<GroundCoordinate>& Pos,
+                double Azimuth, double Start_elevation_angle,
+                double Rotation_rate, const std::vector<Time>& Time_tag,
+                const std::shared_ptr<QuaternionCamera>& Cam, int Band);
   DcsLookVector solar_look(int Line_number) const;
   DcsLookVector normal_look(int Line_number) const;
   DcsLookVector pixel_look(int Sample_number) const;
@@ -54,7 +52,7 @@ private:
   // a copy here because some things we do with this class requires a
   // QuaternionCamera (which can convert to and from DcsLookVector,
   // that a general camera can't.
-  boost::shared_ptr<QuaternionCamera> mspi_cam;
+  std::shared_ptr<QuaternionCamera> mspi_cam;
 
   GroundMspiIgc() = default;
   GEOCAL_SERIALIZABLE();

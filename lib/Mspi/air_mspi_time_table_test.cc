@@ -40,12 +40,12 @@ BOOST_AUTO_TEST_CASE(serialization)
 #ifdef HAVE_MSPI_SHARED
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<TimeTable> tt(
+  std::shared_ptr<TimeTable> tt(
       new AirMspiTimeTable(test_data_dir() + "/mspi/3.l1b1.hdf5"));
   std::string d = serialize_write_string(tt);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<TimeTable> ttr = serialize_read_string<TimeTable>(d);
+  std::shared_ptr<TimeTable> ttr = serialize_read_string<TimeTable>(d);
   Time t, t2;
   FrameCoordinate fc, fc2;
   tt->time(ImageCoordinate(0, 100), t, fc);

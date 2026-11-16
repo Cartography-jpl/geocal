@@ -18,8 +18,8 @@ public:
   //    Data pixel to pass through. Otherwise pixel is set to 0.
   //-----------------------------------------------------------------------
 
-  ApplyMask(const boost::shared_ptr<RasterImage>& Data,
-            const boost::shared_ptr<RasterImage>& M, int Good_value = 0)
+  ApplyMask(const std::shared_ptr<RasterImage>& Data,
+            const std::shared_ptr<RasterImage>& M, int Good_value = 0)
     : CalcRaster(*Data), raw_data_(Data), mask_(M), good_value_(Good_value)
   {
     if(M->number_line() != number_line() ||
@@ -36,8 +36,8 @@ public:
        << *mask_ << "\n";
   }
   int good_value() const { return good_value_; }
-  boost::shared_ptr<RasterImage> raw_data() const { return raw_data_; }
-  boost::shared_ptr<RasterImage> mask() const { return mask_; }
+  std::shared_ptr<RasterImage> raw_data() const { return raw_data_; }
+  std::shared_ptr<RasterImage> mask() const { return mask_; }
 protected:
   void calc(int Lstart, int Sstart) const override
   {
@@ -47,7 +47,7 @@ protected:
                         data, 0.0);
   }
 private:
-  boost::shared_ptr<RasterImage> raw_data_, mask_;
+  std::shared_ptr<RasterImage> raw_data_, mask_;
   int good_value_;
 };
 }

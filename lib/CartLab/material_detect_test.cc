@@ -21,11 +21,11 @@ BOOST_AUTO_TEST_CASE(shiva)
 #ifndef HAVE_VICAR_RTL
   return;
 #endif
-  boost::shared_ptr<GdalMultiBand> mul(
+  std::shared_ptr<GdalMultiBand> mul(
       new GdalMultiBand(shiva_test_data_dir() + "post_b1:8.img"));
-  boost::shared_ptr<VicarLiteRasterImage> pandata(
+  std::shared_ptr<VicarLiteRasterImage> pandata(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pre_pan_sub.img"));
-  boost::shared_ptr<VicarLiteRasterImage> pandif(
+  std::shared_ptr<VicarLiteRasterImage> pandif(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pandif_sub.img"));
   blitz::Array<double, 1> pdiff_thresh(11), sdiff_thresh(11);
   blitz::Array<int, 1> priority(11);
@@ -89,17 +89,17 @@ BOOST_AUTO_TEST_CASE(synthetic)
   // Five pixels in one line. Two bands (v1, v2) for the multispectral.
   const double v1[5] = {3, 1, 1, 3, 3};
   const double v2[5] = {1, 3, 1, 1, 1};
-  boost::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(1, 5));
-  boost::shared_ptr<MemoryRasterImage> b2(new MemoryRasterImage(1, 5));
-  boost::shared_ptr<MemoryRasterImage> pan(new MemoryRasterImage(1, 5));
-  boost::shared_ptr<MemoryRasterImage> pdif(new MemoryRasterImage(1, 5));
+  std::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(1, 5));
+  std::shared_ptr<MemoryRasterImage> b2(new MemoryRasterImage(1, 5));
+  std::shared_ptr<MemoryRasterImage> pan(new MemoryRasterImage(1, 5));
+  std::shared_ptr<MemoryRasterImage> pdif(new MemoryRasterImage(1, 5));
   for(int j = 0; j < 5; ++j) {
     b1->write(0, j, static_cast<int>(v1[j]));
     b2->write(0, j, static_cast<int>(v2[j]));
     pan->write(0, j, j == 3 ? 10 : 100);  // pixel 3 is shadow
     pdif->write(0, j, j == 4 ? 0 : 2000); // pixel 4 has no pan difference
   }
-  boost::shared_ptr<RasterImageMultiBandVariable> mul(
+  std::shared_ptr<RasterImageMultiBandVariable> mul(
       new RasterImageMultiBandVariable());
   mul->add_raster_image(b1);
   mul->add_raster_image(b2);
@@ -120,9 +120,9 @@ BOOST_AUTO_TEST_CASE(synthetic)
   BOOST_CHECK_EQUAL(r(0, 4), 0); // Pan difference below threshold
   // Distance images. These are 100 * mean over bands of |gratio - mean| /
   // sigma.
-  boost::shared_ptr<RasterImage> closest = md.closest_material_raster_image();
+  std::shared_ptr<RasterImage> closest = md.closest_material_raster_image();
   blitz::Array<double, 2> cd = closest->read_double(0, 0, 1, 5);
-  boost::shared_ptr<RasterImageMultiBand> all = md.material_raster_image();
+  std::shared_ptr<RasterImageMultiBand> all = md.material_raster_image();
   BOOST_CHECK_EQUAL(all->number_band(), 3);
   const double mean[3] = {150, 50, 50};
   for(int j = 0; j < 5; ++j) {

@@ -25,11 +25,11 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   std::string fname = test_data_dir() + "sample_orbit.h5";
-  boost::shared_ptr<HdfFile> f(new HdfFile(fname));
+  std::shared_ptr<HdfFile> f(new HdfFile(fname));
   std::string d = serialize_write_string(f);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<HdfFile> fr = serialize_read_string<HdfFile>(d);
+  std::shared_ptr<HdfFile> fr = serialize_read_string<HdfFile>(d);
   std::string desc =
       fr->read_attribute<std::string>("/Orbit/Ephemeris/Position/Description");
   BOOST_CHECK_EQUAL(desc, "This is ECI True of Date Position, in meters");
@@ -301,11 +301,11 @@ BOOST_AUTO_TEST_CASE(serialization_missing_file)
     return;
   std::string fname = "test_out/hdf_file_ser.h5";
   write_small_file(fname);
-  boost::shared_ptr<HdfFile> f(new HdfFile(fname));
+  std::shared_ptr<HdfFile> f(new HdfFile(fname));
   std::string d = serialize_write_string(f);
   f.reset();
   BOOST_CHECK_EQUAL(HdfFile::is_hdf(fname), true);
-  boost::shared_ptr<HdfFile> fr = serialize_read_string<HdfFile>(d);
+  std::shared_ptr<HdfFile> fr = serialize_read_string<HdfFile>(d);
   BOOST_CHECK_CLOSE(fr->read_field<double>("/scalar_dbl"), 3.25, 1e-8);
   fr.reset();
   // If the file disappears, reading the serialized object fails

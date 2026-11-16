@@ -24,7 +24,7 @@ GEOCAL_IMPLEMENT(CombineOrbit);
 #endif
 
 /// Add an orbit to the list - see header for full documentation
-void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)
+void CombineOrbit::add_orbit(const std::shared_ptr<GeoCal::Orbit>& orb)
 {
   // Step 1: Find and classify overlaps with the new orbit
   std::vector<int>
@@ -146,8 +146,8 @@ void CombineOrbit::add_orbit(const boost::shared_ptr<GeoCal::Orbit>& orb)
 /// Sort orbit list by min_time
 void CombineOrbit::sort_orbit_list()
 {
-  std::ranges::sort(orb_list_, [](const boost::shared_ptr<Orbit>& a,
-                                  const boost::shared_ptr<Orbit>& b) {
+  std::ranges::sort(orb_list_, [](const std::shared_ptr<Orbit>& a,
+                                  const std::shared_ptr<Orbit>& b) {
     return a->min_time() < b->min_time();
   });
 }
@@ -162,7 +162,7 @@ void CombineOrbit::print(std::ostream& Os) const
 }
 
 /// See base class for description
-boost::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
+std::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
 {
   // Check empty list
   if(orb_list_.empty()) {
@@ -178,11 +178,10 @@ boost::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
 
   // Binary search: find first orbit with min_time > T
   // NOLINTBEGIN(modernize-use-ranges): comparator mixes types
-  auto upper =
-      std::upper_bound(orb_list_.begin(), orb_list_.end(), T,
-                       [](Time t, const boost::shared_ptr<Orbit>& orb) {
-                         return t < orb->min_time();
-                       });
+  auto upper = std::upper_bound(orb_list_.begin(), orb_list_.end(), T,
+                                [](Time t, const std::shared_ptr<Orbit>& orb) {
+                                  return t < orb->min_time();
+                                });
   // NOLINTEND(modernize-use-ranges)
 
   // Candidate is the orbit just before upper
@@ -220,7 +219,7 @@ boost::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
   throw e;
 }
 
-boost::shared_ptr<GeoCal::OrbitData>
+std::shared_ptr<GeoCal::OrbitData>
 CombineOrbit::orbit_data(const GeoCal::TimeWithDerivative& T) const
 {
   // Check empty list
@@ -239,7 +238,7 @@ CombineOrbit::orbit_data(const GeoCal::TimeWithDerivative& T) const
   // NOLINTBEGIN(modernize-use-ranges): comparator mixes types
   auto upper = std::upper_bound(
       orb_list_.begin(), orb_list_.end(), T,
-      [](const TimeWithDerivative& t, const boost::shared_ptr<Orbit>& orb) {
+      [](const TimeWithDerivative& t, const std::shared_ptr<Orbit>& orb) {
         return t < orb->min_time();
       });
   // NOLINTEND(modernize-use-ranges)

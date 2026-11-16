@@ -9,7 +9,7 @@ BOOST_AUTO_TEST_CASE(basic)
   if(!VicarFile::vicar_available())
     return;
   VicarOgr v;
-  boost::shared_ptr<OgrCoordinateConverter> cv(
+  std::shared_ptr<OgrCoordinateConverter> cv(
       new OgrCoordinateConverter(OgrWrapper::from_epsg(32612)));
   MapInfo mi(cv, 10000, 20000, 10000 + 100 * 20, 20000 + 200 * 30, 100, 200);
   {
@@ -35,7 +35,7 @@ BOOST_AUTO_TEST_CASE(vicar_to_gtiff)
   // Convert the geotiff labels of a VICAR file to a (1 pixel) geotiff
   // file, and make sure GDAL sees the same map projection.
   VicarOgr v;
-  boost::shared_ptr<OgrCoordinateConverter> cv(
+  std::shared_ptr<OgrCoordinateConverter> cv(
       new OgrCoordinateConverter(OgrWrapper::from_epsg(32612)));
   MapInfo mi(cv, 10000, 20000, 10000 + 100 * 20, 20000 + 200 * 30, 100, 200);
   {

@@ -36,11 +36,11 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<ImageMatcher> m(new CcorrMatcher(25, 23, 9, 11, 0.7));
+  std::shared_ptr<ImageMatcher> m(new CcorrMatcher(25, 23, 9, 11, 0.7));
   std::string d = serialize_write_string(m);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<CcorrMatcher> mr = serialize_read_string<CcorrMatcher>(d);
+  std::shared_ptr<CcorrMatcher> mr = serialize_read_string<CcorrMatcher>(d);
   BOOST_CHECK_CLOSE(mr->min_correlation(), 0.7, 1e-4);
   BOOST_CHECK_EQUAL(mr->target_number_line(), 25);
   BOOST_CHECK_EQUAL(mr->target_number_sample(), 23);

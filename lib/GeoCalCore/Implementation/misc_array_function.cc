@@ -147,7 +147,7 @@ GeoCal::array_local_median(const blitz::Array<double, 2>& In, int Window_nrow,
 //-----------------------------------------------------------------------
 
 blitz::Array<double, 2> GeoCal::ray_cast_ground_coordinate(
-    const boost::shared_ptr<ImageGroundConnection>& Igc,
+    const std::shared_ptr<ImageGroundConnection>& Igc,
     const CoordinateConverter& Cconv)
 {
   blitz::Array<double, 2> res(Igc->number_line() * Igc->number_sample(), 5);

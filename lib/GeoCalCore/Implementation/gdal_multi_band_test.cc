@@ -3,7 +3,7 @@
 #include "memory_raster_image.h"
 #include "raster_image_multi_band_variable.h"
 #include "rpc_fixture.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 
@@ -12,9 +12,9 @@ BOOST_FIXTURE_TEST_SUITE(gdal_multi_band, RpcFixture)
 namespace {
 RasterImageMultiBandVariable make_bands(int nline, int nsamp, int nband)
 {
-  std::vector<boost::shared_ptr<RasterImage>> b;
+  std::vector<std::shared_ptr<RasterImage>> b;
   for(int k = 0; k < nband; ++k) {
-    boost::shared_ptr<MemoryRasterImage> m(new MemoryRasterImage(nline, nsamp));
+    std::shared_ptr<MemoryRasterImage> m(new MemoryRasterImage(nline, nsamp));
     for(int i = 0; i < nline; ++i)
       for(int j = 0; j < nsamp; ++j)
         m->data()(i, j) = 1000 * k + i * nsamp + j;
@@ -59,10 +59,10 @@ BOOST_AUTO_TEST_CASE(create_and_read)
 
 BOOST_AUTO_TEST_CASE(save_with_map_and_rpc)
 {
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.6, 36.15,
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.6, 36.15,
              12, 9);
-  std::vector<boost::shared_ptr<RasterImage>> bands;
-  boost::shared_ptr<GdalRasterImage> b0(
+  std::vector<std::shared_ptr<RasterImage>> bands;
+  std::shared_ptr<GdalRasterImage> b0(
       new GdalRasterImage("", "MEM", 9, 12, 1, GdalRasterImage::Int32));
   b0->set_map_info(mi);
   b0->set_rpc(rpc);
@@ -96,8 +96,7 @@ BOOST_AUTO_TEST_CASE(save_with_map_and_rpc)
 
 BOOST_AUTO_TEST_CASE(set_map_and_rpc_after_creation)
 {
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 1.0, 2.0, 1.5, 1.5, 10,
-             10);
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 1.0, 2.0, 1.5, 1.5, 10, 10);
   {
     GdalMultiBand m("test_out/gdal_mb_set.tif", "GTiff", 10, 10, 2,
                     GdalRasterImage::Byte);

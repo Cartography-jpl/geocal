@@ -2,7 +2,7 @@
 #include "printable.h"
 #include <boost/asio/thread_pool.hpp>
 #include <boost/asio/post.hpp>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <exception>
 #include <mutex>
 #include <thread>
@@ -86,7 +86,7 @@ private:
   // use them (e.g., this matters if python later forks the process).
   // A boost::asio::thread_pool can't be reused after join, so
   // wait_tasks_finish releases it and we create a new one as needed.
-  boost::shared_ptr<boost::asio::thread_pool> tpool;
+  std::shared_ptr<boost::asio::thread_pool> tpool;
   // First exception thrown by a task, rethrown by wait_tasks_finish.
   std::exception_ptr task_exception;
   // Thread that added the tasks we are waiting for, or the default id

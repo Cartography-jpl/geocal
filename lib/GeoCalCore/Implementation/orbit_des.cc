@@ -6,7 +6,7 @@
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 #include "nitf_support.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <boost/algorithm/string.hpp>
 #include <regex>
 using namespace GeoCal;
@@ -86,11 +86,11 @@ PosCsephb::PosCsephb(const Orbit& Orb, double Tstep, InterpolationType Itype,
   for(int i = 0; i < sz; ++i) {
     Time t = min_time_ + i * tstep_;
     if(is_cf_) {
-      boost::shared_ptr<CartesianFixed> cf = Orb.position_cf(t);
+      std::shared_ptr<CartesianFixed> cf = Orb.position_cf(t);
       pos(i, blitz::Range::all()) = cf->position[0], cf->position[1],
              cf->position[2];
     } else {
-      boost::shared_ptr<CartesianInertial> ci = Orb.position_ci(t);
+      std::shared_ptr<CartesianInertial> ci = Orb.position_ci(t);
       pos(i, blitz::Range::all()) = ci->position[0], ci->position[1],
              ci->position[2];
     }
@@ -125,11 +125,11 @@ PosCsephb::PosCsephb(const Orbit& Orb, const Time& Min_time,
   for(int i = 0; i < sz; ++i) {
     Time t = min_time_ + i * tstep_;
     if(is_cf_) {
-      boost::shared_ptr<CartesianFixed> cf = Orb.position_cf(t);
+      std::shared_ptr<CartesianFixed> cf = Orb.position_cf(t);
       pos(i, blitz::Range::all()) = cf->position[0], cf->position[1],
              cf->position[2];
     } else {
-      boost::shared_ptr<CartesianInertial> ci = Orb.position_ci(t);
+      std::shared_ptr<CartesianInertial> ci = Orb.position_ci(t);
       pos(i, blitz::Range::all()) = ci->position[0], ci->position[1],
              ci->position[2];
     }
@@ -437,9 +437,9 @@ void PosCsephb::des_write(std::ostream& Os) const
 /// Read the DES data  the given stream.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<PosCsephb> PosCsephb::des_read(std::istream& In)
+std::shared_ptr<PosCsephb> PosCsephb::des_read(std::istream& In)
 {
-  boost::shared_ptr<PosCsephb> res(new PosCsephb());
+  std::shared_ptr<PosCsephb> res(new PosCsephb());
   res->e_quality_ = EphemerisDataQuality(read_size<int>(In, 1));
   res->itype_ = InterpolationType(read_size<int>(In, 1));
   res->lagrange_order_ = NO_LAGRANGE;
@@ -510,8 +510,8 @@ AttCsattb::AttCsattb(const Orbit& Orb, double Tstep, InterpolationType Itype,
   att.resize(sz, 4);
   for(int i = 0; i < sz; ++i) {
     Time t = min_time_ + i * tstep_;
-    boost::shared_ptr<QuaternionOrbitData> od =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(Orb.orbit_data(t));
+    std::shared_ptr<QuaternionOrbitData> od =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(Orb.orbit_data(t));
     if(!od)
       throw Exception(
           "AttCsattb only works with orbits that return a QuaternionOrbitData");
@@ -549,8 +549,8 @@ AttCsattb::AttCsattb(const Orbit& Orb, const Time& Min_time,
   att.resize(sz, 4);
   for(int i = 0; i < sz; ++i) {
     Time t = min_time_ + i * tstep_;
-    boost::shared_ptr<QuaternionOrbitData> od =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(Orb.orbit_data(t));
+    std::shared_ptr<QuaternionOrbitData> od =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(Orb.orbit_data(t));
     if(!od)
       throw Exception(
           "AttCsattb only works with orbits that return a QuaternionOrbitData");
@@ -638,9 +638,9 @@ void AttCsattb::des_write(std::ostream& Os) const
 /// Read the DES data  the given stream.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<AttCsattb> AttCsattb::des_read(std::istream& In)
+std::shared_ptr<AttCsattb> AttCsattb::des_read(std::istream& In)
 {
-  boost::shared_ptr<AttCsattb> res(new AttCsattb());
+  std::shared_ptr<AttCsattb> res(new AttCsattb());
   res->a_quality_ = AttitudeDataQuality(read_size<int>(In, 1));
   res->itype_ = InterpolationType(read_size<int>(In, 1));
   res->lagrange_order_ = NO_LAGRANGE;
@@ -676,15 +676,15 @@ boost::shared_ptr<AttCsattb> AttCsattb::des_read(std::istream& In)
 /// Constructor.
 //-----------------------------------------------------------------------
 
-OrbitDes::OrbitDes(const boost::shared_ptr<PosCsephb>& Pos,
-                   const boost::shared_ptr<AttCsattb>& Att, int Naif_code)
+OrbitDes::OrbitDes(const std::shared_ptr<PosCsephb>& Pos,
+                   const std::shared_ptr<AttCsattb>& Att, int Naif_code)
   : Orbit(std::max(Pos->min_time(), Att->min_time()),
           std::min(Pos->max_time(), Att->max_time())),
     pos_(Pos), att_(Att), naif_code_(Naif_code)
 {
 }
 
-boost::shared_ptr<OrbitData> OrbitDes::orbit_data(Time T) const
+std::shared_ptr<OrbitData> OrbitDes::orbit_data(Time T) const
 {
   boost::math::quaternion<double> att_q = att_->att_q(T);
   blitz::Array<double, 1> posvel = pos_->pos_vel(T);
@@ -695,28 +695,28 @@ boost::shared_ptr<OrbitData> OrbitDes::orbit_data(Time T) const
   if(!(pos_->is_cf() && att_->is_cf()) && !(!pos_->is_cf() && !att_->is_cf()))
     throw Exception("pos_ and att_ need to either both be for cartesian fixed "
                     "or both for cartesian inertial");
-  boost::shared_ptr<QuaternionOrbitData> od;
+  std::shared_ptr<QuaternionOrbitData> od;
   if(pos_->is_cf()) {
-    boost::shared_ptr<CartesianFixed> cf;
+    std::shared_ptr<CartesianFixed> cf;
     if(naif_code_ == Ecr::EARTH_NAIF_CODE)
-      cf = boost::make_shared<Ecr>(posvel(0), posvel(1), posvel(2));
+      cf = std::make_shared<Ecr>(posvel(0), posvel(1), posvel(2));
     else
-      cf = boost::make_shared<PlanetFixed>(posvel(0), posvel(1), posvel(2),
-                                           naif_code_);
-    od = boost::make_shared<QuaternionOrbitData>(T, cf, vel, att_q);
+      cf = std::make_shared<PlanetFixed>(posvel(0), posvel(1), posvel(2),
+                                         naif_code_);
+    od = std::make_shared<QuaternionOrbitData>(T, cf, vel, att_q);
   } else {
-    boost::shared_ptr<CartesianInertial> ci;
+    std::shared_ptr<CartesianInertial> ci;
     if(naif_code_ == Ecr::EARTH_NAIF_CODE)
-      ci = boost::make_shared<Eci>(posvel(0), posvel(1), posvel(2));
+      ci = std::make_shared<Eci>(posvel(0), posvel(1), posvel(2));
     else
-      ci = boost::make_shared<PlanetInertial>(posvel(0), posvel(1), posvel(2),
-                                              naif_code_);
-    od = boost::make_shared<QuaternionOrbitData>(T, ci, vel, att_q);
+      ci = std::make_shared<PlanetInertial>(posvel(0), posvel(1), posvel(2),
+                                            naif_code_);
+    od = std::make_shared<QuaternionOrbitData>(T, ci, vel, att_q);
   }
   return od;
 }
 
-boost::shared_ptr<OrbitData>
+std::shared_ptr<OrbitData>
 OrbitDes::orbit_data(const TimeWithDerivative& T) const
 {
   boost::math::quaternion<AutoDerivative<double>> att_q = att_->att_q(T);
@@ -732,25 +732,25 @@ OrbitDes::orbit_data(const TimeWithDerivative& T) const
   if(!(pos_->is_cf() && att_->is_cf()) && !(!pos_->is_cf() && !att_->is_cf()))
     throw Exception("pos_ and att_ need to either both be for cartesian fixed "
                     "or both for cartesian inertial");
-  boost::shared_ptr<QuaternionOrbitData> od;
+  std::shared_ptr<QuaternionOrbitData> od;
   if(pos_->is_cf()) {
-    boost::shared_ptr<CartesianFixed> cf;
+    std::shared_ptr<CartesianFixed> cf;
     if(naif_code_ == Ecr::EARTH_NAIF_CODE)
-      cf = boost::make_shared<Ecr>(posvel(0).value(), posvel(1).value(),
-                                   posvel(2).value());
+      cf = std::make_shared<Ecr>(posvel(0).value(), posvel(1).value(),
+                                 posvel(2).value());
     else
-      cf = boost::make_shared<PlanetFixed>(posvel(0).value(), posvel(1).value(),
-                                           posvel(2).value(), naif_code_);
-    od = boost::make_shared<QuaternionOrbitData>(T, cf, pos, vel, att_q);
+      cf = std::make_shared<PlanetFixed>(posvel(0).value(), posvel(1).value(),
+                                         posvel(2).value(), naif_code_);
+    od = std::make_shared<QuaternionOrbitData>(T, cf, pos, vel, att_q);
   } else {
-    boost::shared_ptr<CartesianInertial> ci;
+    std::shared_ptr<CartesianInertial> ci;
     if(naif_code_ == Ecr::EARTH_NAIF_CODE)
-      ci = boost::make_shared<Eci>(posvel(0).value(), posvel(1).value(),
-                                   posvel(2).value());
+      ci = std::make_shared<Eci>(posvel(0).value(), posvel(1).value(),
+                                 posvel(2).value());
     else
-      ci = boost::make_shared<PlanetInertial>(
+      ci = std::make_shared<PlanetInertial>(
           posvel(0).value(), posvel(1).value(), posvel(2).value(), naif_code_);
-    od = boost::make_shared<QuaternionOrbitData>(T, ci, pos, vel, att_q);
+    od = std::make_shared<QuaternionOrbitData>(T, ci, pos, vel, att_q);
   }
   return od;
 }
@@ -778,8 +778,8 @@ void AttCsattb::convert_cf_and_ci(const OrbitDes& orb)
   blitz::Array<double, 2> att_new(att.shape());
   for(int i = 0; i < att.rows(); ++i) {
     Time t = min_time_ + tstep_ * i;
-    boost::shared_ptr<QuaternionOrbitData> od =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+    std::shared_ptr<QuaternionOrbitData> od =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
     boost::math::quaternion<double> attq = nitf_to_quaternion(att(i, ra));
     normalize(attq);
     if(is_cf_) {
@@ -810,8 +810,8 @@ void PosCsephb::convert_cf_and_ci(const OrbitDes& orb)
   blitz::Array<double, 2> pos_new(pos.shape());
   for(int i = 0; i < pos.rows(); ++i) {
     Time t = min_time_ + tstep_ * i;
-    boost::shared_ptr<QuaternionOrbitData> od =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+    std::shared_ptr<QuaternionOrbitData> od =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
     std::array<double, 3> p{};
     p[0] = pos(i, 0);
     p[1] = pos(i, 1);

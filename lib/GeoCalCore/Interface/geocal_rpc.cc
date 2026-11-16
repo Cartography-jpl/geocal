@@ -36,7 +36,7 @@ void Rpc::serialize(Archive& ar, const unsigned int version)
 GEOCAL_IMPLEMENT(Rpc);
 #endif
 
-boost::shared_ptr<CoordinateConverter>
+std::shared_ptr<CoordinateConverter>
     Rpc::default_coordinate_converter(new GeodeticConverter);
 
 //-----------------------------------------------------------------------
@@ -96,7 +96,7 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
           double hdem =
               rpc.height_offset + rpc.height_scale * (ih * 2.0 / Nheight - 1);
           ImageCoordinate ic(lnv, smpv);
-          boost::shared_ptr<GroundCoordinate> pt(
+          std::shared_ptr<GroundCoordinate> pt(
               Igc.ground_coordinate_approx_height(ic, hdem));
           lat.push_back(pt->latitude());
           lon.push_back(pt->longitude());
@@ -221,7 +221,7 @@ void Rpc::rpc_project(RasterImage& Res, const RasterImage& Img, const Dem& D,
   blitz::Array<double, 2> height(Res.number_line(), Res.number_sample());
   for(int i = 0; i < Res.number_line(); ++i)
     for(int j = 0; j < Res.number_sample(); ++j) {
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           Res.map_info().ground_coordinate(j, i);
       lat(i, j) = gc->latitude();
       lon(i, j) = gc->longitude();
@@ -309,11 +309,11 @@ Rpc Rpc::rpc_type_a() const
 
 double Rpc::resolution_meter(const Dem& D) const
 {
-  boost::shared_ptr<GroundCoordinate> g1 =
+  std::shared_ptr<GroundCoordinate> g1 =
       ground_coordinate(ImageCoordinate(line_offset, sample_offset), D);
-  boost::shared_ptr<GroundCoordinate> g2 =
+  std::shared_ptr<GroundCoordinate> g2 =
       ground_coordinate(ImageCoordinate(line_offset + 1, sample_offset), D);
-  boost::shared_ptr<GroundCoordinate> g3 =
+  std::shared_ptr<GroundCoordinate> g3 =
       ground_coordinate(ImageCoordinate(line_offset, sample_offset + 1), D);
   double d1 = distance(*g1, *g2);
   double d2 = distance(*g1, *g3);
@@ -477,7 +477,7 @@ void Rpc::fit_all(const std::vector<double>& Line,
 /// points outside of the Blunder_threshold.
 //-----------------------------------------------------------------------
 
-void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
+void Rpc::fit(const std::vector<std::shared_ptr<GroundCoordinate>>& Gc,
               const std::vector<ImageCoordinate>& Ic,
               const std::vector<double>& Line_sigma,
               const std::vector<double>& Sample_sigma, std::set<int>& Blunder,
@@ -634,26 +634,25 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
 /// ConvergenceFailure exception will be thrown.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 Rpc::ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const
 {
   // This is a common enough special case to treat specially:
   const SimpleDem* sdem = dynamic_cast<const SimpleDem*>(&D);
   if(sdem)
     return ground_coordinate(Ic, sdem->h());
-  boost::shared_ptr<GroundCoordinate> gc1 =
-      ground_coordinate(Ic, height_offset);
+  std::shared_ptr<GroundCoordinate> gc1 = ground_coordinate(Ic, height_offset);
   double delta_h = 10;
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       ground_coordinate(Ic, height_offset + delta_h);
-  boost::shared_ptr<CartesianFixed> p = gc1->convert_to_cf();
-  boost::shared_ptr<CartesianFixed> p2 = gc2->convert_to_cf();
+  std::shared_ptr<CartesianFixed> p = gc1->convert_to_cf();
+  std::shared_ptr<CartesianFixed> p2 = gc2->convert_to_cf();
   CartesianFixedLookVector lv;
   lv.look_vector[0] = p->position[0] - p2->position[0];
   lv.look_vector[1] = p->position[1] - p2->position[1];
   lv.look_vector[2] = p->position[2] - p2->position[2];
   double resolution = 1.0;
-  boost::shared_ptr<CartesianFixed> surfp = D.intersect(*p, lv, resolution);
+  std::shared_ptr<CartesianFixed> surfp = D.intersect(*p, lv, resolution);
   return coor_conv_or_default()->create(*surfp);
 }
 
@@ -665,7 +664,7 @@ Rpc::ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const
 /// ConvergenceFailure exception will be thrown.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 Rpc::ground_coordinate(const ImageCoordinate& Ic, double Height) const
 {
   //-----------------------------------------------------------------------
@@ -833,14 +832,14 @@ void Rpc::jac_sample(double x, double y, double z,
 /// a more careful fit using fit().
 //-----------------------------------------------------------------------
 
-void Rpc::fit_coarse(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
+void Rpc::fit_coarse(const std::vector<std::shared_ptr<GroundCoordinate>>& Gc,
                      const std::vector<ImageCoordinate>& Ic)
 {
   if(Gc.size() != Ic.size())
     throw Exception("Gc and Ic need to be the same length");
   double lcorr = 0;
   double scorr = 0;
-  for(std::vector<boost::shared_ptr<GroundCoordinate>>::size_type i = 0;
+  for(std::vector<std::shared_ptr<GroundCoordinate>>::size_type i = 0;
       i < Gc.size(); ++i) {
     ImageCoordinate iref = image_coordinate(*(Gc[i]));
     lcorr += (Ic[i].line - iref.line);

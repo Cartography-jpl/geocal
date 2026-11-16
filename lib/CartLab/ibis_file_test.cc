@@ -218,12 +218,12 @@ BOOST_AUTO_TEST_CASE(serialization)
   f.column<std::string>(5).data[0] = "aaa";
   f.column<std::string>(5).data[1] = "abcdefghijxxx"; // Test too long string.
   f.close();
-  boost::shared_ptr<IbisFile> f2(new IbisFile("test_out/ibis.img"));
+  std::shared_ptr<IbisFile> f2(new IbisFile("test_out/ibis.img"));
 
   std::string d = serialize_write_string(f2);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<IbisFile> f2r = serialize_read_string<IbisFile>(d);
+  std::shared_ptr<IbisFile> f2r = serialize_read_string<IbisFile>(d);
 
   BOOST_CHECK_EQUAL(f2r->number_row(), 10);
   BOOST_CHECK_EQUAL(f2r->number_col(), 6);

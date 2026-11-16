@@ -1,6 +1,6 @@
 #pragma once
 #include "ground_coordinate.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include "printable.h"
 
 namespace GeoCal {
@@ -49,11 +49,11 @@ public:
 
   virtual double height_reference_surface(const GroundCoordinate& Gp) const = 0;
 
-  virtual boost::shared_ptr<CartesianFixed>
+  virtual std::shared_ptr<CartesianFixed>
   intersect(const CartesianFixed& Cf, const CartesianFixedLookVector& Lv,
             double Resolution, double Max_height = 9000) const;
 
-  virtual boost::shared_ptr<CartesianFixed>
+  virtual std::shared_ptr<CartesianFixed>
   intersect_start_length(const CartesianFixed& Cf,
                          const CartesianFixedLookVector& Lv, double Resolution,
                          double Start_length) const;
@@ -63,7 +63,7 @@ public:
   /// the given point.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
+  virtual std::shared_ptr<GroundCoordinate>
   surface_point(const GroundCoordinate& Gp) const = 0;
 
   //-----------------------------------------------------------------------

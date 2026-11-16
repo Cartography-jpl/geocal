@@ -341,18 +341,18 @@ void RsmGrid::fit(const ImageGroundConnection& Igc,
       for(int k = 0; k < 2; ++k) {
         double ln = (i == 0 ? Min_line : Max_line);
         double smp = (j == 0 ? Min_sample : Max_sample);
-        boost::shared_ptr<Dem> dem;
+        std::shared_ptr<Dem> dem;
         if(have_z_range_) {
           double z = (k == 0 ? z_start_ : z_start_ + number_z() * z_delta_);
-          auto lc_cconv = boost::make_shared<LocalRcConverter>(
+          auto lc_cconv = std::make_shared<LocalRcConverter>(
               dynamic_cast<const LocalRcConverter&>(Cconv).parameter());
-          dem = boost::make_shared<LocalZDem>(lc_cconv, z);
+          dem = std::make_shared<LocalZDem>(lc_cconv, z);
         } else {
           double h = (k == 0 ? Min_height : Max_height);
-          dem = boost::make_shared<SimpleDem>(h);
+          dem = std::make_shared<SimpleDem>(h);
         }
         try {
-          boost::shared_ptr<GroundCoordinate> gc =
+          std::shared_ptr<GroundCoordinate> gc =
               Igc.ground_coordinate_dem(ImageCoordinate(ln, smp), *dem);
           double xv, yv, zv;
           Cconv.convert_to_coordinate(*gc, xv, yv, zv);
@@ -402,7 +402,7 @@ void RsmGrid::fit(const ImageGroundConnection& Igc,
         double x = x_start_ + x_delta_ * i;
         double y = y_start_ + y_delta_ * j;
         double z = z_start_ + z_delta_ * k;
-        boost::shared_ptr<GroundCoordinate> gc =
+        std::shared_ptr<GroundCoordinate> gc =
             Cconv.convert_from_coordinate(x, y, z);
         ImageCoordinate ic;
         bool success;
@@ -451,7 +451,7 @@ void RsmGrid::fit_corr(const ImageGroundConnection& Igc,
         double x = x_start_ + x_delta_ * i;
         double y = y_start_ + y_delta_ * j;
         double z = z_start_ + z_delta_ * k;
-        boost::shared_ptr<GroundCoordinate> gc =
+        std::shared_ptr<GroundCoordinate> gc =
             Cconv.convert_from_coordinate(x, y, z);
         ImageCoordinate ic;
         bool success;
@@ -776,7 +776,7 @@ std::string RsmGrid::tre_string() const
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
+std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
 {
   // Have check in place for xoffset or number of pixels being
   // different from one grid level to the next. We don't currently
@@ -791,7 +791,7 @@ boost::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
   // grid).
 
   std::stringstream in(Tre_in);
-  boost::shared_ptr<RsmGrid> res(new RsmGrid);
+  std::shared_ptr<RsmGrid> res(new RsmGrid);
   res->base_read_tre_string(in);
   res->row_section_number_ = read_size<int>(in, 3);
   res->col_section_number_ = read_size<int>(in, 3);

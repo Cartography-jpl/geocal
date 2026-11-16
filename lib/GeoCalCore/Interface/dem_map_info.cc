@@ -301,7 +301,7 @@ double DemMapInfo::height_reference_surface(const Geodetic& Gp) const
 }
 
 // See base class for description
-boost::shared_ptr<CartesianFixed>
+std::shared_ptr<CartesianFixed>
 DemMapInfo::intersect(const CartesianFixed& Cf,
                       const CartesianFixedLookVector& Lv, double Resolution,
                       double Max_height) const
@@ -311,7 +311,7 @@ DemMapInfo::intersect(const CartesianFixed& Cf,
   // solution found must satisfy the constraint imposed by
   // outside_dem_is_error_.
   bool outside_dem_is_error_save = outside_dem_is_error_;
-  boost::shared_ptr<CartesianFixed> res;
+  std::shared_ptr<CartesianFixed> res;
   try {
     outside_dem_is_error_ = false;
     res = Dem::intersect(Cf, Lv, Resolution, Max_height);
@@ -331,16 +331,16 @@ DemMapInfo::intersect(const CartesianFixed& Cf,
 /// the given point.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 DemMapInfo::surface_point(const GroundCoordinate& Gp) const
 {
   if(naif_code_ == Geodetic::EARTH_NAIF_CODE) {
     Geodetic g(Gp);
-    return boost::shared_ptr<GroundCoordinate>(
+    return std::shared_ptr<GroundCoordinate>(
         new Geodetic(g.latitude(), g.longitude(), height_reference_surface(g)));
   }
   Planetocentric g(Gp);
-  return boost::shared_ptr<GroundCoordinate>(new Planetocentric(
+  return std::shared_ptr<GroundCoordinate>(new Planetocentric(
       g.latitude(), g.longitude(), height_reference_surface(g), g.naif_code()));
 }
 
@@ -351,7 +351,7 @@ DemMapInfo::surface_point(const GroundCoordinate& Gp) const
 /// height of 0.
 //-----------------------------------------------------------------------
 
-void DemMapInfo::initialize(const boost::shared_ptr<Datum>& D, const MapInfo& M,
+void DemMapInfo::initialize(const std::shared_ptr<Datum>& D, const MapInfo& M,
                             bool Outside_dem_is_error)
 {
   datum_ = D;

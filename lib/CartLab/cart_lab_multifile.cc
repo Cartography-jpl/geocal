@@ -10,7 +10,7 @@
 #include <filesystem>
 #include <regex>
 #include "string_to_number.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <format>
 #include <gdal_utils.h>
 #include <cpl_string.h>
@@ -389,7 +389,7 @@ RasterMultifileTile GdalCartLabMultifile::get_file(int Line, int Sample) const
 {
   auto fname_list = loc_to_file.find_region(Line, Sample, 1, 1);
   for(auto& fname : fname_list) {
-    boost::shared_ptr<GdalRasterImage> f = boost::make_shared<GdalRasterImage>(
+    std::shared_ptr<GdalRasterImage> f = std::make_shared<GdalRasterImage>(
         fname, 1, number_tile_each_file, false, number_line_per_tile,
         number_sample_per_tile);
     ImageCoordinate ic =
@@ -404,7 +404,7 @@ RasterMultifileTile GdalCartLabMultifile::get_file(int Line, int Sample) const
     // Note that this ConstantRasterImage *doesn't* have the 1 pixel overlap we often
     // have with multifile. We don't know that the edge of the next tile doesn't
     // have data.
-    boost::shared_ptr<RasterImage> cf(new ConstantRasterImage(
+    std::shared_ptr<RasterImage> cf(new ConstantRasterImage(
         file_spacing_number_line, file_spacing_number_sample,
         no_coverage_fill_value_));
     int ln = (Line / cf->number_line()) * cf->number_line();
@@ -424,7 +424,7 @@ RasterMultifileTile VicarCartLabMultifile::get_file(int Line, int Sample) const
     // We allow this to fail, the file might be too large to do memory
     // mapped io (particular on the mac, which is limited to 2G).
     //-----------------------------------------------------------------------
-    boost::shared_ptr<RasterImage> f = vicar_open(
+    std::shared_ptr<RasterImage> f = vicar_open(
         fname, 1, VicarFile::READ, favor_memory_mapped, number_line_per_tile,
         number_tile_each_file, force_area_pixel);
     ImageCoordinate ic =
@@ -439,7 +439,7 @@ RasterMultifileTile VicarCartLabMultifile::get_file(int Line, int Sample) const
     // Note that this ConstantRasterImage *doesn't* have the 1 pixel overlap we often
     // have with multifile. We don't know that the edge of the next tile doesn't
     // have data.
-    boost::shared_ptr<RasterImage> cf(new ConstantRasterImage(
+    std::shared_ptr<RasterImage> cf(new ConstantRasterImage(
         file_spacing_number_line, file_spacing_number_sample,
         no_coverage_fill_value_));
     int ln = (Line / cf->number_line()) * cf->number_line();
@@ -487,16 +487,16 @@ RasterMultifileTile VicarCartLabMultifile::get_file(int Line, int Sample) const
 
 void CartLabMultifile::create_subset_file(
     const std::string& Oname, const std::string& Driver,
-    const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt,
-    const boost::shared_ptr<MapInfo>& Desired_map_info,
+    const std::vector<std::shared_ptr<GroundCoordinate>>& Pt,
+    const std::shared_ptr<MapInfo>& Desired_map_info,
     const std::string& Translate_arg, const std::string& Options, int Boundary,
     bool Verbose) const
 {
-  boost::shared_ptr<MapInfo> msub;
+  std::shared_ptr<MapInfo> msub;
   if(Desired_map_info)
     msub = Desired_map_info;
   else
-    msub = boost::make_shared<MapInfo>(map_info().cover(Pt, Boundary));
+    msub = std::make_shared<MapInfo>(map_info().cover(Pt, Boundary));
   // Check that map projection uses the same coordinates, we don't
   // handle with this function doing something like converting to UTM.
   if(!map_info().coordinate_converter().is_same(msub->coordinate_converter()))

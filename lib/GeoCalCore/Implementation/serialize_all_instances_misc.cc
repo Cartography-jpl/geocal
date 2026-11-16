@@ -54,9 +54,9 @@ Time t0()
   return Time::time_pgs(215077459.472);
 }
 
-boost::shared_ptr<RasterImage> mem_img(int nl = 12, int ns = 10, int off = 0)
+std::shared_ptr<RasterImage> mem_img(int nl = 12, int ns = 10, int off = 0)
 {
-  auto img = boost::make_shared<MemoryRasterImage>(nl, ns);
+  auto img = std::make_shared<MemoryRasterImage>(nl, ns);
   for(int i = 0; i < nl; ++i)
     for(int j = 0; j < ns; ++j)
       img->write(i, j, off + i * ns + j);
@@ -70,10 +70,10 @@ void check_raster(const RasterImage& a, const RasterImage& b)
   BOOST_CHECK_EQUAL(a(1, 2), b(1, 2));
 }
 
-boost::shared_ptr<MapInfo> map_info()
+std::shared_ptr<MapInfo> map_info()
 {
-  boost::shared_ptr<CoordinateConverter> cc(new GeodeticConverter());
-  return boost::make_shared<MapInfo>(cc, -120.0, 35.0, -119.9, 34.9, 10, 12);
+  std::shared_ptr<CoordinateConverter> cc(new GeodeticConverter());
+  return std::make_shared<MapInfo>(cc, -120.0, 35.0, -119.9, 34.9, 10, 12);
 }
 
 #ifdef HAVE_MSPI_SHARED
@@ -100,7 +100,7 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
         tinv_off = -1.0, -2.0;
         t_m = 1.0, 0.01, -0.01, 1.0;
         tinv_m = 1.0, -0.01, 0.01, 1.0;
-        return boost::make_shared<CameraRadialDistortionAndTransform>(
+        return std::make_shared<CameraRadialDistortionAndTransform>(
             boost::math::quaternion<double>(1, 0, 0, 0), k, 1, 5000, 7e-3, 7e-3,
             352.9271664, 1, ccd_off, ccd_cen, t_off, t_m, tinv_off, tinv_m);
       },
@@ -116,13 +116,13 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   add_object<GenericObjectMap>(
       t, "GenericObjectMap",
       []() {
-        auto m = boost::make_shared<GenericObjectMap>();
-        boost::shared_ptr<GenericObject> g(new Geodetic(10.5, 20.5, 30.0));
+        auto m = std::make_shared<GenericObjectMap>();
+        std::shared_ptr<GenericObject> g(new Geodetic(10.5, 20.5, 30.0));
         m->set_generic("g1", g);
         // Same object under two keys, should still be one object after
         // reading
         m->set_generic("g2", g);
-        m->set_generic("fc", boost::make_shared<FrameCoordinate>(1.5, 2.5));
+        m->set_generic("fc", std::make_shared<FrameCoordinate>(1.5, 2.5));
         return m;
       },
       [](const GenericObjectMap& a, const GenericObjectMap& b) {
@@ -132,23 +132,22 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   add_object<IgcRollingShutter>(
       t, "IgcRollingShutter",
       []() {
-        boost::shared_ptr<Orbit> orb(new KeplerOrbit(t0(), t0() + 1000));
-        auto orb_corr = boost::make_shared<OrbitOffsetCorrection>(orb);
+        std::shared_ptr<Orbit> orb(new KeplerOrbit(t0(), t0() + 1000));
+        auto orb_corr = std::make_shared<OrbitOffsetCorrection>(orb);
         orb_corr->insert_position_time_point(t0());
         orb_corr->insert_attitude_time_point(t0());
         orb_corr->insert_attitude_time_point(t0() + 10);
-        boost::shared_ptr<Camera> cam(new QuaternionCamera(
+        std::shared_ptr<Camera> cam(new QuaternionCamera(
             quat_rot("zyx", 0.1, 0.2, 0.3), 3375, 3648, 1.0 / 2500000,
             1.0 / 2500000, 1.0, FrameCoordinate(1688.0, 1824.5),
             QuaternionCamera::LINE_IS_Y));
-        boost::shared_ptr<Dem> dem(new SimpleDem(100));
+        std::shared_ptr<Dem> dem(new SimpleDem(100));
         // Printing an IgcRollingShutter without an image segfaults
-        boost::shared_ptr<RasterImage> img = mem_img();
+        std::shared_ptr<RasterImage> img = mem_img();
         double tspace = 1e-3;
-        boost::shared_ptr<TimeTable> tt(new RollingShutterConstantTimeTable(
+        std::shared_ptr<TimeTable> tt(new RollingShutterConstantTimeTable(
             t0(), t0() + cam->number_line(0) * tspace, tspace));
-        return boost::make_shared<IgcRollingShutter>(orb_corr, tt, cam, dem,
-                                                     img);
+        return std::make_shared<IgcRollingShutter>(orb_corr, tt, cam, dem, img);
       },
       [](const IgcRollingShutter& a, const IgcRollingShutter& b) {
         BOOST_CHECK_MATRIX_CLOSE(a.parameter(), b.parameter());
@@ -165,13 +164,13 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
         RasterImageMultiBandVariable mb;
         for(int i = 0; i < 8; ++i)
           mb.add_raster_image(mem_img(12, 10, i * 5));
-        return boost::make_shared<WorldView2CloudMask>(mb, 2, 50.0, 0.1);
+        return std::make_shared<WorldView2CloudMask>(mb, 2, 50.0, 0.1);
       },
       check_raster);
   add_object<VicarCartLabMultifileSetup>(
       t, "VicarCartLabMultifileSetup",
       []() {
-        auto m = boost::make_shared<VicarCartLabMultifileSetup>(map_info());
+        auto m = std::make_shared<VicarCartLabMultifileSetup>(map_info());
         m->file_add(0, 0, 9, 11, "fake_file.img");
         return m;
       },
@@ -189,7 +188,7 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   auto td = []() { return serialize_test_data_dir(); };
   add_object<MspiGimbal>(
       t, "MspiGimbal",
-      []() { return boost::make_shared<MspiGimbal>(1.25, 0.5, 0.059); },
+      []() { return std::make_shared<MspiGimbal>(1.25, 0.5, 0.059); },
       [](const MspiGimbal& a, const MspiGimbal& b) {
         BOOST_CHECK_CLOSE(a.epsilon(), b.epsilon(), 1e-10);
         BOOST_CHECK_CLOSE(a.theta(), b.theta(), 1e-10);
@@ -199,8 +198,8 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   add_object<MspiConfigFile>(
       t, "MspiConfigFile",
       [td]() {
-        return boost::make_shared<MspiConfigFile>(td() +
-                                                  "mspi_config_file_test.txt");
+        return std::make_shared<MspiConfigFile>(td() +
+                                                "mspi_config_file_test.txt");
       },
       [](const MspiConfigFile& a, const MspiConfigFile& b) {
         BOOST_CHECK_CLOSE(a.value<double>("parameter1"),
@@ -209,7 +208,7 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   add_object<MspiParaxialTransform>(
       t, "MspiParaxialTransform",
       [td]() {
-        return boost::make_shared<MspiParaxialTransform>(
+        return std::make_shared<MspiParaxialTransform>(
             td() + "mspi_camera_test.config");
       },
       [](const MspiParaxialTransform& a, const MspiParaxialTransform& b) {
@@ -222,7 +221,7 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   add_object<MspiCamera>(
       t, "MspiCamera",
       [td]() {
-        return boost::make_shared<MspiCamera>(td() + "mspi_camera_test.config");
+        return std::make_shared<MspiCamera>(td() + "mspi_camera_test.config");
       },
       [](const MspiCamera& a, const MspiCamera& b) {
         BOOST_CHECK_EQUAL(a.number_band(), b.number_band());
@@ -233,18 +232,18 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
           BOOST_CHECK_CLOSE(la.look_vector[i], lb.look_vector[i], 1e-8);
       });
   add_object<GroundMspiOrbit>(t, "GroundMspiOrbit", []() {
-    boost::shared_ptr<GroundCoordinate> p(new Geodetic(10, 20, 30));
-    return boost::make_shared<GroundMspiOrbit>(
+    std::shared_ptr<GroundCoordinate> p(new Geodetic(10, 20, 30));
+    return std::make_shared<GroundMspiOrbit>(
         Time::parse_time("1996-07-03T04:13:57.987654Z") + 10, p, 40, 50, 1.7);
   });
   add_object<GroundMspiIgc>(t, "GroundMspiIgc", [td]() {
     Time tstart = Time::parse_time("1996-07-03T04:13:47.987654Z") + 10;
-    boost::shared_ptr<GroundCoordinate> p(new Geodetic(50, 60, 1));
+    std::shared_ptr<GroundCoordinate> p(new Geodetic(50, 60, 1));
     std::vector<Time> time_tag;
     time_tag.reserve(3);
     for(int i = 0; i < 3; ++i)
       time_tag.push_back(tstart + i * 5.1);
-    return boost::make_shared<GroundMspiIgc>(
+    return std::make_shared<GroundMspiIgc>(
         tstart, p, 45.0, -10.0, 1.7, time_tag,
         td() + "ground_mspi_camera_test.config", 2);
   });
@@ -256,7 +255,7 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
     psi_y[0] = 0.067955961852;
     psi_y[1] = 0.067967964881;
     psi_y[2] = 0.067979966909;
-    return boost::make_shared<SpotCamera>(psi_x, psi_y);
+    return std::make_shared<SpotCamera>(psi_x, psi_y);
   });
   add_object<SpotOrbit>(t, "SpotOrbit", []() {
     blitz::Array<double, 2> eph(2, 6);
@@ -269,19 +268,19 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
     -3862.554142, -3724.717958, -5283.635313;
     ypr = 8.3039658465e-04, -4.3067777528e-04, 2.7552616219e-04,
     8.3045120787e-04, -4.3021004885e-04, 2.7427261489e-04;
-    return boost::make_shared<SpotOrbit>(tr, eph, tr, ypr);
+    return std::make_shared<SpotOrbit>(tr, eph, tr, ypr);
   });
   add_object<QuickBirdCamera>(t, "QuickBirdCamera", []() {
-    return boost::make_shared<QuickBirdCamera>();
+    return std::make_shared<QuickBirdCamera>();
   });
   add_object<QuickBirdOrbit>(t, "QuickBirdOrbit", [td]() {
-    return boost::make_shared<QuickBirdOrbit>(
+    return std::make_shared<QuickBirdOrbit>(
         td() + "06JAN06033849-P1BS-005545519120_01_P001.EPH");
   });
   add_object<QuickBirdTimeTable>(
       t, "QuickBirdTimeTable",
       [td]() {
-        return boost::make_shared<QuickBirdTimeTable>(
+        return std::make_shared<QuickBirdTimeTable>(
             td() + "06JAN06033849-P1BS-005545519120_01_P001.IMD");
       },
       [](const QuickBirdTimeTable& a, const QuickBirdTimeTable& b) {
@@ -290,26 +289,26 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
                           b.max_time() - b.min_time(), 1e-8);
       });
   add_object<ArgusCamera>(t, "ArgusCamera", []() {
-    return boost::make_shared<ArgusCamera>(10.0, 20.0, 30.0, 400.0);
+    return std::make_shared<ArgusCamera>(10.0, 20.0, 30.0, 400.0);
   });
   add_object<ArgusOrbit>(
       t, "ArgusOrbit",
-      [td]() { return boost::make_shared<ArgusOrbit>(td() + "argus.csv"); },
+      [td]() { return std::make_shared<ArgusOrbit>(td() + "argus.csv"); },
       [](const ArgusOrbit& a, const ArgusOrbit& b) {
         BOOST_CHECK_EQUAL(a.number_row(), b.number_row());
       });
   add_object<PosExportOrbit>(
       t, "PosExportOrbit",
       [td]() {
-        return boost::make_shared<PosExportOrbit>(td() + "s251_sbet_subset.txt",
-                                                  Time::time_pgs(100));
+        return std::make_shared<PosExportOrbit>(td() + "s251_sbet_subset.txt",
+                                                Time::time_pgs(100));
       },
       [](const PosExportOrbit& a, const PosExportOrbit& b) {
         BOOST_CHECK_CLOSE(a.min_time() - b.min_time() + 1, 1.0, 1e-8);
       });
   add_object<VicarLiteFile>(
       t, "VicarLiteFile",
-      [td]() { return boost::make_shared<VicarLiteFile>(td() + "vicar.img"); },
+      [td]() { return std::make_shared<VicarLiteFile>(td() + "vicar.img"); },
       [](const VicarLiteFile& a, const VicarLiteFile& b) {
         BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
         BOOST_CHECK_EQUAL(a.read_int(0, 3, 4), b.read_int(0, 3, 4));
@@ -317,12 +316,12 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   add_object<VicarLiteRasterImage>(
       t, "VicarLiteRasterImage",
       [td]() {
-        return boost::make_shared<VicarLiteRasterImage>(td() + "vicar.img");
+        return std::make_shared<VicarLiteRasterImage>(td() + "vicar.img");
       },
       check_raster);
   add_object<VicarLiteDem>(
       t, "VicarLiteDem",
-      [td]() { return boost::make_shared<VicarLiteDem>(td() + "vicar.img"); },
+      [td]() { return std::make_shared<VicarLiteDem>(td() + "vicar.img"); },
       [](const VicarLiteDem& a, const VicarLiteDem& b) {
         Geodetic g(35.9, 44.800, 100);
         BOOST_CHECK_CLOSE(a.height_reference_surface(g),
@@ -331,20 +330,18 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   // The following need the VICAR RTL
   add_object<VicarFile>(
       t, "VicarFile",
-      [td]() { return boost::make_shared<VicarFile>(td() + "vicar.img"); },
+      [td]() { return std::make_shared<VicarFile>(td() + "vicar.img"); },
       [](const VicarFile& a, const VicarFile& b) {
         BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
       },
       []() { return VicarFile::vicar_available(); });
   add_object<VicarRasterImage>(
       t, "VicarRasterImage",
-      [td]() {
-        return boost::make_shared<VicarRasterImage>(td() + "vicar.img");
-      },
+      [td]() { return std::make_shared<VicarRasterImage>(td() + "vicar.img"); },
       check_raster, []() { return VicarFile::vicar_available(); });
   add_object<VicarDem>(
       t, "VicarDem",
-      [td]() { return boost::make_shared<VicarDem>(td() + "vicar.img"); },
+      [td]() { return std::make_shared<VicarDem>(td() + "vicar.img"); },
       [](const VicarDem& a, const VicarDem& b) {
         Geodetic g(35.9, 44.800, 100);
         BOOST_CHECK_CLOSE(a.height_reference_surface(g),
@@ -354,8 +351,8 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   add_object<UsgsDem>(
       t, "UsgsDem",
       [td]() {
-        boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
-        return boost::make_shared<UsgsDem>(td() + "usgs_dem", false, datum);
+        std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+        return std::make_shared<UsgsDem>(td() + "usgs_dem", false, datum);
       },
       [](const UsgsDem& a, const UsgsDem& b) {
         Geodetic g(43.5, -68.5);
@@ -365,9 +362,9 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   add_object<Srtm90mDem>(
       t, "Srtm90mDem",
       [td]() {
-        boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
-        return boost::make_shared<Srtm90mDem>(td() + "srtm_90m_dem", false,
-                                              datum);
+        std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+        return std::make_shared<Srtm90mDem>(td() + "srtm_90m_dem", false,
+                                            datum);
       },
       [](const Srtm90mDem& a, const Srtm90mDem& b) {
         Geodetic g(43.5, -68.5);
@@ -379,30 +376,28 @@ void GeoCal::add_serialize_instances_misc(SerializeInstanceTable& t)
   // unit_test_data/mspi.
   add_object<AirMspiTimeTable>(
       t, "AirMspiTimeTable",
-      []() {
-        return boost::make_shared<AirMspiTimeTable>(mspi("3.l1b1.hdf5"));
-      },
+      []() { return std::make_shared<AirMspiTimeTable>(mspi("3.l1b1.hdf5")); },
       [](const AirMspiTimeTable& a, const AirMspiTimeTable& b) {
         BOOST_CHECK_EQUAL(a.max_line(), b.max_line());
       });
   add_object<AirMspiL1b1File>(
       t, "AirMspiL1b1File",
-      []() { return boost::make_shared<AirMspiL1b1File>(mspi("3.l1b1.hdf5")); },
+      []() { return std::make_shared<AirMspiL1b1File>(mspi("3.l1b1.hdf5")); },
       [](const AirMspiL1b1File& a, const AirMspiL1b1File& b) {
         BOOST_CHECK_EQUAL(a.size()[0], b.size()[0]);
         BOOST_CHECK_EQUAL(a.size()[1], b.size()[1]);
         BOOST_CHECK_EQUAL(a.swath_to_use(), b.swath_to_use());
       });
   add_object<AirMspiL1b1>(t, "AirMspiL1b1", []() {
-    return boost::make_shared<AirMspiL1b1>(mspi("3.l1b1.hdf5"));
+    return std::make_shared<AirMspiL1b1>(mspi("3.l1b1.hdf5"));
   });
   add_object<AirMspiIgc>(t, "AirMspiIgc", []() {
-    return boost::make_shared<AirMspiIgc>(
+    return std::make_shared<AirMspiIgc>(
         mspi("3.master.config"), mspi("3.nav_gimbal.hdf4"), mspi("3.l1b1.hdf5"),
         "660-I", serialize_test_data_dir() + "mspi");
   });
   add_object<AirMspiIgcCollection>(t, "AirMspiIgcCollection", []() {
-    return boost::make_shared<AirMspiIgcCollection>(
+    return std::make_shared<AirMspiIgcCollection>(
         mspi("3.master.config"), mspi("3.nav_gimbal.hdf4"),
         mspi("3.l1b1_table"), "660-I", serialize_test_data_dir() + "mspi");
   });

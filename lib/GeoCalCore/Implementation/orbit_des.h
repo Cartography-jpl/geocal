@@ -136,7 +136,7 @@ public:
   const blitz::Array<double, 2>& position_data() const { return pos; }
 
   void des_write(std::ostream& Os) const;
-  static boost::shared_ptr<PosCsephb> des_read(std::istream& In);
+  static std::shared_ptr<PosCsephb> des_read(std::istream& In);
 
   //-----------------------------------------------------------------------
   /// The UUID for the DES that contains this object, if any. This is an
@@ -293,7 +293,7 @@ public:
   const blitz::Array<double, 2>& attitude_data() const { return att; }
 
   void des_write(std::ostream& Os) const;
-  static boost::shared_ptr<AttCsattb> des_read(std::istream& In);
+  static std::shared_ptr<AttCsattb> des_read(std::istream& In);
 
   //-----------------------------------------------------------------------
   /// The UUID for the DES that contains this object, if any. This is an
@@ -335,15 +335,15 @@ private:
 
 class OrbitDes : public Orbit {
 public:
-  OrbitDes(const boost::shared_ptr<PosCsephb>& Pos,
-           const boost::shared_ptr<AttCsattb>& Att,
+  OrbitDes(const std::shared_ptr<PosCsephb>& Pos,
+           const std::shared_ptr<AttCsattb>& Att,
            int Naif_code = Ecr::EARTH_NAIF_CODE);
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
   void print(std::ostream& Os) const override;
-  const boost::shared_ptr<PosCsephb>& pos_csephb() const { return pos_; }
-  const boost::shared_ptr<AttCsattb>& att_csattb() const { return att_; }
+  const std::shared_ptr<PosCsephb>& pos_csephb() const { return pos_; }
+  const std::shared_ptr<AttCsattb>& att_csattb() const { return att_; }
   int naif_code() const { return naif_code_; }
   void naif_code(int V) { naif_code_ = V; }
 
@@ -376,8 +376,8 @@ public:
   }
 
 private:
-  boost::shared_ptr<PosCsephb> pos_;
-  boost::shared_ptr<AttCsattb> att_;
+  std::shared_ptr<PosCsephb> pos_;
+  std::shared_ptr<AttCsattb> att_;
   int naif_code_{};
   OrbitDes() = default;
   GEOCAL_SERIALIZABLE();

@@ -40,7 +40,7 @@ public:
   //-----------------------------------------------------------------------
   void remove_rsm() { rsm_.reset(); }
 
-  boost::shared_ptr<Rsm> rsm() const override
+  std::shared_ptr<Rsm> rsm() const override
   {
     if(!has_rsm())
       throw Exception("Do not have RSM for this RasterImage");
@@ -147,9 +147,9 @@ protected:
 
   int number_line_{}, number_sample_{}, number_tile_line_{},
       number_tile_sample_{};
-  boost::shared_ptr<MapInfo> map_info_;
-  boost::shared_ptr<Rpc> rpc_;
-  boost::shared_ptr<Rsm> rsm_;
+  std::shared_ptr<MapInfo> map_info_;
+  std::shared_ptr<Rpc> rpc_;
+  std::shared_ptr<Rsm> rsm_;
 private:
   GEOCAL_SERIALIZABLE();
 };

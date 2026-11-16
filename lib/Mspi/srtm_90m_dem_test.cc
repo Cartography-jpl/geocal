@@ -15,7 +15,7 @@ BOOST_AUTO_TEST_CASE(srtm_90m_dem_vs_gdaldem)
     return;
   // DatumGeoid96 might not be available, so for the test just use a
   // SimpleDatum.
-  boost::shared_ptr<Datum> datum(new SimpleDatum(0.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(0.0));
   Srtm90mDem d("/data/bank/anc/DEM/srtm_v3_dem_L1", false, datum);
   GdalDem dGdal(test_data_dir() + "srtm_90m_dem/n34w120_L2.tif");
 
@@ -32,7 +32,7 @@ BOOST_AUTO_TEST_CASE(srtm_90m_dem_vs_gdaldem_unit_test_data)
 {
   // Compare Srtm90mDem to GdalDem reading the same tile directly, using
   // the tile in unit_test_data (the other comparison needs the full data).
-  boost::shared_ptr<Datum> datum(new SimpleDatum(0.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(0.0));
   Srtm90mDem d(test_data_dir() + "srtm_90m_dem", false, datum);
   GdalDem dGdal(test_data_dir() + "srtm_90m_dem/n34w120_L1.tif", datum);
   // Points inside tile n34w120, including near its edges
@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE(srtm_90m_dem_data_real_database)
     double longitude = -119.263411;
     double lat = (latitude + (1.0 / 10800.0));
     double lon = (longitude + (.5 / 10800.0));
-    boost::shared_ptr<GroundCoordinate> gc(
+    std::shared_ptr<GroundCoordinate> gc(
         srtm_90m_data.map_info().coordinate_converter().convert_from_coordinate(
             lon, lat));
 
@@ -82,7 +82,7 @@ BOOST_AUTO_TEST_CASE(srtm_90m_dem)
 {
   // DatumGeoid96 might not be available, so for the test just use a
   // SimpleDatum.
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   Srtm90mDem d(test_data_dir() + "srtm_90m_dem", false, datum);
   BOOST_CHECK_CLOSE(d.height_reference_surface(Geodetic(43.5, -68.5)), 10,
                     1e-4);
@@ -90,7 +90,7 @@ BOOST_AUTO_TEST_CASE(srtm_90m_dem)
 
 BOOST_AUTO_TEST_CASE(srtm_90m_dem_print_and_outside)
 {
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   Srtm90mDem d(test_data_dir() + "srtm_90m_dem", false, datum);
   std::ostringstream os;
   os << d;
@@ -118,12 +118,12 @@ BOOST_AUTO_TEST_CASE(serialization_srtm_90m_dem_data)
   if(!have_serialize_supported())
     return;
 
-  boost::shared_ptr<Srtm90mData> srtm_90m_data(
+  std::shared_ptr<Srtm90mData> srtm_90m_data(
       new Srtm90mData(test_data_dir() + "srtm_90m_dem", false));
   std::string d = serialize_write_string(srtm_90m_data);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Srtm90mData> srtm_90m_datar =
+  std::shared_ptr<Srtm90mData> srtm_90m_datar =
       serialize_read_string<Srtm90mData>(d);
   double val = srtm_90m_datar->interpolate(
       srtm_90m_datar->coordinate(Geodetic(43.5, -68.5)));
@@ -136,13 +136,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
 
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
-  boost::shared_ptr<Dem> dem(
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Dem> dem(
       new Srtm90mDem(test_data_dir() + "srtm_90m_dem", false, datum));
   std::string d = serialize_write_string(dem);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Dem> demr = serialize_read_string<Dem>(d);
+  std::shared_ptr<Dem> demr = serialize_read_string<Dem>(d);
   BOOST_CHECK_CLOSE(demr->height_reference_surface(Geodetic(43.5, -68.5)), 10,
                     1e-4);
 }
@@ -155,7 +155,7 @@ BOOST_AUTO_TEST_CASE(srtm_90m_dem_real_database)
     return;
   // DatumGeoid96 might not be available, so for the test just use a
   // SimpleDatum.
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   Srtm90mDem d("/data/bank/anc/DEM/srtm_v3_dem_L1", false, datum);
   double latitude = 34.904444;
   double longitude = -119.263411;
@@ -174,12 +174,12 @@ BOOST_AUTO_TEST_CASE(create_subset_file)
   if(!std::filesystem::is_directory("/data/bank/anc/DEM/srtm_v3_dem_L1"))
     return;
   Srtm90mData d("/data/bank/anc/DEM/srtm_v3_dem_L1");
-  std::vector<boost::shared_ptr<GroundCoordinate>> pt;
-  pt.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(40.5, -110.5)));
-  pt.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(37.5, -106.7)));
+  std::vector<std::shared_ptr<GroundCoordinate>> pt;
+  pt.push_back(std::shared_ptr<GroundCoordinate>(new Geodetic(40.5, -110.5)));
+  pt.push_back(std::shared_ptr<GroundCoordinate>(new Geodetic(37.5, -106.7)));
   d.create_subset_file("test_srtm_90m_dem.tif", "gtiff", pt);
 
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   Srtm90mDem dtrue("/data/bank/anc/DEM/srtm_v3_dem_L1", false, datum);
   GdalRasterImage d2("test_srtm_90m_dem.tif");
   GdalDem dcreated("test_srtm_90m_dem.tif", datum);

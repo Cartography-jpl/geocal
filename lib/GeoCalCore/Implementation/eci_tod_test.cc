@@ -23,10 +23,10 @@ BOOST_AUTO_TEST_CASE(basic)
 
   Geodetic g(10, 20, 10000);
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
-  boost::shared_ptr<CartesianInertial> e3 = g.convert_to_cf()->convert_to_ci(t);
+  std::shared_ptr<CartesianInertial> e3 = g.convert_to_cf()->convert_to_ci(t);
   std::array<double, 3> d = {{10.0, 11.0, 12.0}};
   CartesianInertialLookVector lv(d);
-  boost::shared_ptr<CartesianInertial> e4 =
+  std::shared_ptr<CartesianInertial> e4 =
       e3->reference_surface_intersect_approximate(lv, 100);
 
   // Check that surface point is in the direction of the lv.
@@ -53,7 +53,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
   t = Time::time_acs(215077459.472);
   EciTod eci_tod(3435100.496, 945571.538, -6053387.573);
-  boost::shared_ptr<GroundCoordinate> gc(eci_tod.convert_to_cf(t));
+  std::shared_ptr<GroundCoordinate> gc(eci_tod.convert_to_cf(t));
   Ecr ecr_exp(2508132.035257665440440, 2530473.205708642024547,
               -6053387.572999999858439);
   BOOST_CHECK(distance(ecr_exp, *gc) < 10);
@@ -64,7 +64,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
   Eci eci(eci_tod.to_eci(t));
   EciTod eci_tod2(eci, t);
-  boost::shared_ptr<GroundCoordinate> gc2(eci_tod2.convert_to_cf(t));
+  std::shared_ptr<GroundCoordinate> gc2(eci_tod2.convert_to_cf(t));
   BOOST_CHECK(distance(*gc, *gc2) < 0.01);
 }
 
@@ -87,7 +87,7 @@ BOOST_AUTO_TEST_CASE(rotation_matrix)
                m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
   BOOST_CHECK_CLOSE(det, 1.0, 1e-10);
   // convert_to_cf is that matrix times the position
-  boost::shared_ptr<CartesianFixed> cf = e.convert_to_cf(t);
+  std::shared_ptr<CartesianFixed> cf = e.convert_to_cf(t);
   for(int i = 0; i < 3; ++i) {
     double v = 0;
     for(int j = 0; j < 3; ++j)
@@ -156,7 +156,7 @@ BOOST_AUTO_TEST_CASE(surface_intersect_hand_calculation)
   // height above the ellipsoid.
   EciTod above(0, 0, Constant::wgs84_b + 1e6);
   std::array<double, 3> d = {{0, 0, -1}};
-  boost::shared_ptr<CartesianInertial> p =
+  std::shared_ptr<CartesianInertial> p =
       above.reference_surface_intersect_approximate(
           CartesianInertialLookVector(d), 0);
   BOOST_CHECK_SMALL(p->position[0], 1e-6);

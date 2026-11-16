@@ -16,9 +16,9 @@ public:
                   const std::string& Image_identifier = "",
                   const std::string& Rsm_support_data_edition = "fake-1");
   void print(std::ostream& Os) const override;
-  boost::shared_ptr<RsmBase> clone() const override
+  std::shared_ptr<RsmBase> clone() const override
   {
-    return boost::shared_ptr<RsmBase>(
+    return std::shared_ptr<RsmBase>(
         new RsmMultiSection(static_cast<int>(nline_sec * sec.rows()),
                             static_cast<int>(nsamp_sec * sec.cols()),
                             sec.rows(), sec.cols(), *sec(0, 0), border_));
@@ -99,11 +99,12 @@ public:
                  const CoordinateConverter& Cconv, double Min_height,
                  double Max_height);
   void fit_start(const blitz::Array<double, 2>& Data);
-  const boost::shared_ptr<RsmBase>&
-  fit_section(int i, int j, const ImageGroundConnection& Igc,
-              const CoordinateConverter& Cconv, double Min_height,
-              double Max_height);
-  const boost::shared_ptr<RsmBase>&
+  const std::shared_ptr<RsmBase>& fit_section(int i, int j,
+                                              const ImageGroundConnection& Igc,
+                                              const CoordinateConverter& Cconv,
+                                              double Min_height,
+                                              double Max_height);
+  const std::shared_ptr<RsmBase>&
   fit_section(int i, int j, const blitz::Array<double, 2>& Data);
   int min_line() const override { return lp.min_line(); }
   int max_line() const override { return lp.max_line(); }
@@ -116,7 +117,7 @@ public:
   double min_z() const override;
   double max_z() const override;
   std::string tre_string() const;
-  static boost::shared_ptr<RsmMultiSection>
+  static std::shared_ptr<RsmMultiSection>
   read_tre_string(const std::string& Tre_in);
 
   double number_line_per_section() const { return nline_sec; }
@@ -128,13 +129,13 @@ public:
   /// do, but is needed by the python Rsm TRE code because the
   /// individual sections are separate TREs.
   //-----------------------------------------------------------------------
-  boost::shared_ptr<RsmBase> section(int i, int j) const
+  std::shared_ptr<RsmBase> section(int i, int j) const
   {
     range_check(i, 0, sec.rows());
     range_check(j, 0, sec.cols());
     return sec(i, j);
   }
-  void section(int i, int j, const boost::shared_ptr<RsmBase>& V)
+  void section(int i, int j, const std::shared_ptr<RsmBase>& V)
   {
     range_check(i, 0, sec.rows());
     range_check(j, 0, sec.cols());
@@ -171,16 +172,15 @@ public:
           return true;
     return false;
   }
-  const boost::shared_ptr<RsmBase>& section_ls(double Line,
-                                               double Sample) const;
-  const boost::shared_ptr<RsmBase>& section_xyz(double X, double Y,
-                                                double Z) const;
+  const std::shared_ptr<RsmBase>& section_ls(double Line, double Sample) const;
+  const std::shared_ptr<RsmBase>& section_xyz(double X, double Y,
+                                              double Z) const;
 protected:
   RsmMultiSection() = default;
 private:
   int border_{};
   double nline_sec{}, nsamp_sec{};
-  blitz::Array<boost::shared_ptr<RsmBase>, 2> sec;
+  blitz::Array<std::shared_ptr<RsmBase>, 2> sec;
   RsmLowOrderPolynomial lp;
   GEOCAL_SERIALIZABLE();
 };

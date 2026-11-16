@@ -2,10 +2,12 @@
 #include "geocal_matrix.h"
 using namespace GeoCal;
 
-void RayIntersect::two_look_vector_intersect(
-    const CartesianFixed& P1, const CartesianFixedLookVector& L1,
-    const CartesianFixed& P2, const CartesianFixedLookVector& L2,
-    boost::shared_ptr<CartesianFixed>& P, double& Dist)
+void RayIntersect::two_look_vector_intersect(const CartesianFixed& P1,
+                                             const CartesianFixedLookVector& L1,
+                                             const CartesianFixed& P2,
+                                             const CartesianFixedLookVector& L2,
+                                             std::shared_ptr<CartesianFixed>& P,
+                                             double& Dist)
 {
   // Given a line 1 as P1 + t1 * u1 for scalar t1 and a second line
   // 2 as P2 + t2 * u2, then the distance between the closest points

@@ -73,8 +73,8 @@ private:
 
 class RsmId : public Printable<RsmId> {
 public:
-  RsmId(const boost::shared_ptr<RsmBase>& Base,
-        const boost::shared_ptr<CoordinateConverter>& Cconv)
+  RsmId(const std::shared_ptr<RsmBase>& Base,
+        const std::shared_ptr<CoordinateConverter>& Cconv)
     : cconv(Cconv), image_identifier_(Base->image_identifier()),
       rsm_support_data_edition_(Base->rsm_support_data_edition()),
       ground_domain_vertex_(8), min_line_(-1), max_line_(-1), min_sample_(-1),
@@ -82,11 +82,11 @@ public:
   {
   }
 
-  const boost::shared_ptr<CoordinateConverter>& coordinate_converter() const
+  const std::shared_ptr<CoordinateConverter>& coordinate_converter() const
   {
     return cconv;
   }
-  void coordinate_converter(const boost::shared_ptr<CoordinateConverter>& V)
+  void coordinate_converter(const std::shared_ptr<CoordinateConverter>& V)
   {
     cconv = V;
   }
@@ -141,11 +141,11 @@ public:
   /// it isn't then the pointer is null.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Time>& image_acquistion_time() const
+  const std::shared_ptr<Time>& image_acquistion_time() const
   {
     return image_acquistion_time_;
   }
-  void image_acquistion_time(const boost::shared_ptr<Time>& V)
+  void image_acquistion_time(const std::shared_ptr<Time>& V)
   {
     image_acquistion_time_ = V;
   }
@@ -153,19 +153,19 @@ public:
   //-----------------------------------------------------------------------
   /// Timing information
   //-----------------------------------------------------------------------
-  const boost::shared_ptr<RsmIdTiming> timing() const { return timing_; }
-  void timing(const boost::shared_ptr<RsmIdTiming>& V) { timing_ = V; }
+  const std::shared_ptr<RsmIdTiming> timing() const { return timing_; }
+  void timing(const std::shared_ptr<RsmIdTiming>& V) { timing_ = V; }
 
   //-----------------------------------------------------------------------
   /// Ground domain vertex
   //-----------------------------------------------------------------------
 
-  const std::vector<boost::shared_ptr<GroundCoordinate>>&
+  const std::vector<std::shared_ptr<GroundCoordinate>>&
   ground_domain_vertex() const
   {
     return ground_domain_vertex_;
   }
-  std::vector<boost::shared_ptr<GroundCoordinate>>& ground_domain_vertex()
+  std::vector<std::shared_ptr<GroundCoordinate>>& ground_domain_vertex()
   {
     return ground_domain_vertex_;
   }
@@ -181,8 +181,8 @@ public:
   /// numbering).
   //-----------------------------------------------------------------------
 
-  void ground_domain_vertex(
-      const std::vector<boost::shared_ptr<GroundCoordinate>>& V)
+  void
+  ground_domain_vertex(const std::vector<std::shared_ptr<GroundCoordinate>>& V)
   {
     if(V.size() != 8)
       throw Exception("Ground domain vertex needs to be exactly 8 points");
@@ -194,11 +194,11 @@ public:
   //-----------------------------------------------------------------------
   /// Ground reference point.
   //-----------------------------------------------------------------------
-  const boost::shared_ptr<GroundCoordinate>& ground_reference_point() const
+  const std::shared_ptr<GroundCoordinate>& ground_reference_point() const
   {
     return ground_reference_point_;
   }
-  void ground_reference_point(const boost::shared_ptr<GroundCoordinate>& V)
+  void ground_reference_point(const std::shared_ptr<GroundCoordinate>& V)
   {
     ground_reference_point_ = V;
   }
@@ -238,18 +238,18 @@ public:
   void naif_code(int Naif_code);
 
   std::string tre_string() const;
-  static boost::shared_ptr<RsmId> read_tre_string(const std::string& Tre_in);
+  static std::shared_ptr<RsmId> read_tre_string(const std::string& Tre_in);
   virtual void print(std::ostream& Os) const;
 protected:
   RsmId() = default;
 private:
-  boost::shared_ptr<CoordinateConverter> cconv;
+  std::shared_ptr<CoordinateConverter> cconv;
   std::string image_identifier_, rsm_support_data_edition_,
       image_sequence_identifier_, sensor_identifier_, sensor_type_;
-  boost::shared_ptr<Time> image_acquistion_time_;
-  boost::shared_ptr<RsmIdTiming> timing_;
-  std::vector<boost::shared_ptr<GroundCoordinate>> ground_domain_vertex_;
-  boost::shared_ptr<GroundCoordinate> ground_reference_point_;
+  std::shared_ptr<Time> image_acquistion_time_;
+  std::shared_ptr<RsmIdTiming> timing_;
+  std::vector<std::shared_ptr<GroundCoordinate>> ground_domain_vertex_;
+  std::shared_ptr<GroundCoordinate> ground_reference_point_;
   std::optional<int> full_number_line_, full_number_sample_;
   int min_line_{}, max_line_{}, min_sample_{}, max_sample_{};
   GEOCAL_SERIALIZABLE();

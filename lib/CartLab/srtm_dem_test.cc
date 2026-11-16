@@ -125,7 +125,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported() || !VicarFile::vicar_available())
     return;
-  boost::shared_ptr<Dem> dem;
+  std::shared_ptr<Dem> dem;
   try {
     dem.reset(new SrtmDem());
     dem->height_reference_surface(Geodetic(34.2, -118.03));
@@ -140,7 +140,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(dem);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<SrtmDem> demr = serialize_read_string<SrtmDem>(d);
+  std::shared_ptr<SrtmDem> demr = serialize_read_string<SrtmDem>(d);
 
   BOOST_CHECK_CLOSE(demr->height_reference_surface(Geodetic(34.2, -118.03)),
                     888.656, 1e-4);
@@ -153,7 +153,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 
 BOOST_AUTO_TEST_CASE(synthetic_heights)
 {
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   SrtmDem d(test_data_dir() + "srtm_synthetic", true, datum);
   BOOST_CHECK_EQUAL(d.directory_base(), test_data_dir() + "srtm_synthetic");
   BOOST_CHECK_EQUAL(d.datum().undulation(Geodetic(34.5, -118.9998)), 10.0);
@@ -177,7 +177,7 @@ BOOST_AUTO_TEST_CASE(synthetic_heights)
 
 BOOST_AUTO_TEST_CASE(synthetic_cross_latitude_boundary)
 {
-  boost::shared_ptr<Datum> datum(new SimpleDatum(0.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(0.0));
   SrtmDem d(test_data_dir() + "srtm_synthetic", true, datum);
   // The tile boundary between n34 and n35 is at lat 35. Step through it
   // in sub pixel steps (a pixel is 1/3600 degree).
@@ -191,7 +191,7 @@ BOOST_AUTO_TEST_CASE(synthetic_cross_latitude_boundary)
 
 BOOST_AUTO_TEST_CASE(synthetic_cross_longitude_boundary)
 {
-  boost::shared_ptr<Datum> datum(new SimpleDatum(0.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(0.0));
   SrtmDem d(test_data_dir() + "srtm_synthetic", true, datum);
   // The tile boundary between w119 and w118 is at lon -118. The n36 tiles
   // are wide enough to test this.
@@ -226,7 +226,7 @@ BOOST_AUTO_TEST_CASE(synthetic_pixel_values)
 
 BOOST_AUTO_TEST_CASE(synthetic_no_coverage)
 {
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   // Inside the overall DEM area, but with no tile covering it (the narrow
   // tile has no data at the larger longitudes)
   Geodetic no_tile(34.5, -118.5);
@@ -266,7 +266,7 @@ BOOST_AUTO_TEST_CASE(synthetic_no_coverage)
 
 BOOST_AUTO_TEST_CASE(synthetic_geodetic360)
 {
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   SrtmDem d(test_data_dir() + "srtm_synthetic", true, datum);
   BOOST_CHECK(!d.is_geodetic_360());
   d.change_to_geodetic360();
@@ -289,7 +289,7 @@ BOOST_AUTO_TEST_CASE(synthetic_elev_root)
   // Empty directory uses the environment variable ELEV_ROOT
   {
     ElevRoot er(test_data_dir() + "srtm_synthetic");
-    SrtmDem d("", true, boost::shared_ptr<Datum>(new SimpleDatum(0.0)));
+    SrtmDem d("", true, std::shared_ptr<Datum>(new SimpleDatum(0.0)));
     BOOST_CHECK_EQUAL(d.directory_base(), test_data_dir() + "srtm_synthetic");
     BOOST_CHECK_CLOSE(d.height_datum(Geodetic(34.5, -118.99985)),
                       synthetic_height(34.5, -118.99985), 1e-8);
@@ -307,7 +307,7 @@ BOOST_AUTO_TEST_CASE(synthetic_empty_directory)
   BOOST_CHECK_THROW(SrtmDemData("test_out/srtm_empty"), Exception);
   BOOST_CHECK_THROW(SrtmLwmData("test_out/srtm_empty"), Exception);
   BOOST_CHECK_THROW(SrtmDem("test_out/srtm_empty", true,
-                            boost::shared_ptr<Datum>(new SimpleDatum(0.0))),
+                            std::shared_ptr<Datum>(new SimpleDatum(0.0))),
                     Exception);
   // Directory that doesn't exist
   BOOST_CHECK_THROW(SrtmDemData("test_out/srtm_does_not_exist"),
@@ -317,7 +317,7 @@ BOOST_AUTO_TEST_CASE(synthetic_empty_directory)
 BOOST_AUTO_TEST_CASE(synthetic_print)
 {
   SrtmDem d(test_data_dir() + "srtm_synthetic", true,
-            boost::shared_ptr<Datum>(new SimpleDatum(10.0)));
+            std::shared_ptr<Datum>(new SimpleDatum(10.0)));
   std::ostringstream os;
   os << d;
   BOOST_CHECK(os.str().contains("SRTM DEM:"));
@@ -331,11 +331,11 @@ BOOST_AUTO_TEST_CASE(synthetic_serialization)
   // Reading a SrtmDem creates a default SrtmDem() first, which looks for
   // the directory in ELEV_ROOT.
   ElevRoot er(test_data_dir() + "srtm_synthetic");
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
-  boost::shared_ptr<Dem> dem(
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Dem> dem(
       new SrtmDem(test_data_dir() + "srtm_synthetic", false, datum));
   std::string d = serialize_write_string(dem);
-  boost::shared_ptr<SrtmDem> demr = serialize_read_string<SrtmDem>(d);
+  std::shared_ptr<SrtmDem> demr = serialize_read_string<SrtmDem>(d);
   BOOST_CHECK_EQUAL(demr->directory_base(), test_data_dir() + "srtm_synthetic");
   BOOST_CHECK(!demr->outside_dem_is_error());
   BOOST_CHECK_CLOSE(demr->height_reference_surface(Geodetic(34.5, -118.99985)),
@@ -343,15 +343,15 @@ BOOST_AUTO_TEST_CASE(synthetic_serialization)
   BOOST_CHECK_CLOSE(demr->height_reference_surface(Geodetic(36.9998, -118.0)),
                     synthetic_height(36.9998, -118.0) + 10.0, 1e-8);
   // The data and LWM classes too
-  boost::shared_ptr<SrtmDemData> dd(
+  std::shared_ptr<SrtmDemData> dd(
       new SrtmDemData(test_data_dir() + "srtm_synthetic"));
-  boost::shared_ptr<SrtmDemData> ddr =
+  std::shared_ptr<SrtmDemData> ddr =
       serialize_read_string<SrtmDemData>(serialize_write_string(dd));
   BOOST_CHECK_EQUAL(ddr->number_line(), dd->number_line());
   BOOST_CHECK_EQUAL((*ddr)(2, 3), (*dd)(2, 3));
-  boost::shared_ptr<SrtmLwmData> lw(
+  std::shared_ptr<SrtmLwmData> lw(
       new SrtmLwmData(test_data_dir() + "srtm_synthetic"));
-  boost::shared_ptr<SrtmLwmData> lwr =
+  std::shared_ptr<SrtmLwmData> lwr =
       serialize_read_string<SrtmLwmData>(serialize_write_string(lw));
   BOOST_CHECK_EQUAL(lwr->number_line(), lw->number_line());
   BOOST_CHECK_EQUAL((*lwr)(100, 3), (*lw)(100, 3));

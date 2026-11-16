@@ -29,9 +29,9 @@ public:
     tinv_off(0) = -(tinv_m(0, 0) * t_off(0) + tinv_m(0, 1) * t_off(1));
     tinv_off(1) = -(tinv_m(1, 0) * t_off(0) + tinv_m(1, 1) * t_off(1));
   }
-  boost::shared_ptr<CameraRadialDistortionAndTransform> camera(int bin) const
+  std::shared_ptr<CameraRadialDistortionAndTransform> camera(int bin) const
   {
-    return boost::make_shared<CameraRadialDistortionAndTransform>(
+    return std::make_shared<CameraRadialDistortionAndTransform>(
         boost::math::quaternion<double>(1, 0, 0, 0), k, 1000, 2000, 0.01, 0.01,
         100.0, bin, ccd_off, ccd_cen, t_off, t_m, tinv_off, tinv_m);
   }
@@ -47,7 +47,7 @@ BOOST_AUTO_TEST_CASE(hand_calculation)
   // Binning of 1. Frame coordinate -> ccd line, sample:
   //   ccd_line = line + ccd_off(1) - ccd_cen(1) - (bin / 2 - 0.5)
   //   ccd_sample = sample * bin + ccd_off(0) - ccd_cen(0)
-  boost::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(1);
+  std::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(1);
   FrameCoordinate fc(50.0, 80.0);
   double ccd_line = 50.0 + 200 - 20 - 0.0;
   double ccd_sample = 80.0 + 100 - 10;
@@ -59,7 +59,7 @@ BOOST_AUTO_TEST_CASE(hand_calculation)
   BOOST_CHECK_SMALL(fcr.line - fc.line, 1e-8);
   BOOST_CHECK_SMALL(fcr.sample - fc.sample, 1e-8);
   // Bin mode 2, (bin / 2 - 0.5) is 0.5, and sample is multiplied by 2
-  boost::shared_ptr<CameraRadialDistortionAndTransform> cam2 = camera(2);
+  std::shared_ptr<CameraRadialDistortionAndTransform> cam2 = camera(2);
   double ccd_line2 = 50.0 + 200 - 20 - 0.5;
   double ccd_sample2 = 80.0 * 2 + 100 - 10;
   cam2->fc_to_focal_plane(fc, 0, xfp, yfp);
@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE(hand_calculation)
 BOOST_AUTO_TEST_CASE(round_trips)
 {
   for(int bin : {1, 2, 4}) {
-    boost::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(bin);
+    std::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(bin);
     for(double line : {0.0, 10.0, 500.0, 999.0})
       for(double samp : {0.0, 33.0, 1000.0, 1999.0}) {
         FrameCoordinate fc(line, samp);
@@ -99,7 +99,7 @@ BOOST_AUTO_TEST_CASE(round_trips)
         BOOST_CHECK_SMALL(fcl.sample - samp, 1e-3);
       }
   }
-  boost::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(1);
+  std::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(1);
   BOOST_CHECK_THROW(cam->focal_plane_to_fc(1, 0.0, 0.0), Exception);
   double x, y;
   BOOST_CHECK_THROW(cam->fc_to_focal_plane(FrameCoordinate(0, 0), 1, x, y),
@@ -113,7 +113,7 @@ BOOST_AUTO_TEST_CASE(round_trips)
 
 BOOST_AUTO_TEST_CASE(accessors_and_print)
 {
-  boost::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(2);
+  std::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(2);
   BOOST_CHECK_EQUAL(cam->bin_mode(), 2);
   cam->bin_mode(4);
   BOOST_CHECK_EQUAL(cam->bin_mode(), 4);
@@ -150,9 +150,9 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(2);
+  std::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(2);
   std::string d = serialize_write_string(cam);
-  boost::shared_ptr<CameraRadialDistortionAndTransform> camr =
+  std::shared_ptr<CameraRadialDistortionAndTransform> camr =
       serialize_read_string<CameraRadialDistortionAndTransform>(d);
   BOOST_CHECK_EQUAL(camr->bin_mode(), 2);
   BOOST_CHECK_MATRIX_CLOSE_TOL(camr->t_m(), t_m, 1e-12);

@@ -3,7 +3,7 @@
 #include "camera_radial_distortion.h"
 #include "quaternion_camera.h"
 #include <iostream>
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(glas_gfm_camera, GlobalFixture)
@@ -305,7 +305,7 @@ BOOST_AUTO_TEST_CASE(glas_test2)
   // were assuming line_is_y, which isn't the case this camera), but
   // leave test stubbed out here.
   return;
-  boost::shared_ptr<CameraRadialDistortion> cam =
+  std::shared_ptr<CameraRadialDistortion> cam =
       serialize_read<CameraRadialDistortion>(
           "/bigdata/smyth/MiplMarsTest/test_cam.xml");
   GlasGfmCamera gcam(*cam, 0, 100);
@@ -515,11 +515,11 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Camera> cam(new GlasGfmCamera());
+  std::shared_ptr<Camera> cam(new GlasGfmCamera());
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
+  std::shared_ptr<Camera> camr = serialize_read_string<Camera>(d);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

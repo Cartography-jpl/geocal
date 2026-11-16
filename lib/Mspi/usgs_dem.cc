@@ -74,7 +74,7 @@ UsgsDemData::UsgsDemData(const std::string& Dir, bool No_coverage_is_error,
   int num_per_deg_lat = -10800, num_per_deg_lon = 10800;
   int border = 6;
   mi_ref = MapInfo(
-      boost::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
+      std::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
       lat_ref, lon_ref + 1, lat_ref - 1, num_per_deg_lon, -num_per_deg_lat);
   mi_ref = mi_ref.subset(-border, -border, num_per_deg_lon + 2 * border,
                          -num_per_deg_lat + 2 * border);
@@ -110,10 +110,10 @@ void UsgsDem::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 
 UsgsDem::UsgsDem(const std::string& Dir, bool Outside_dem_is_error,
-                 const boost::shared_ptr<Datum>& D)
+                 const std::shared_ptr<Datum>& D)
   : f(new UsgsDemData(Dir, Outside_dem_is_error, 10812, 10812))
 {
-  boost::shared_ptr<Datum> d(D);
+  std::shared_ptr<Datum> d(D);
   if(!d) {
 #ifdef HAVE_VICAR_RTL
     d.reset(new DatumGeoid96());

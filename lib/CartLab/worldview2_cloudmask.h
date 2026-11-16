@@ -29,7 +29,7 @@ protected:
   void calc(int Lstart, int Sstart) const override;
   WorldView2CloudMask() = default;
 private:
-  boost::shared_ptr<RasterImage> cloud_data;
+  std::shared_ptr<RasterImage> cloud_data;
   GEOCAL_SERIALIZABLE();
 };
 }

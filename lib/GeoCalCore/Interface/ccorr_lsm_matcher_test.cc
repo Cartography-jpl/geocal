@@ -16,8 +16,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   m.match(ref_img, new_img, ref_ic,
           ImageCoordinate(new_ic.line + 5.8, new_ic.sample - 4.5), new_res,
           line_sigma, sample_sigma, success);
-  boost::shared_ptr<LsmMatcher> lm =
-      boost::dynamic_pointer_cast<LsmMatcher>(m.lsm_matcher_ptr());
+  std::shared_ptr<LsmMatcher> lm =
+      std::dynamic_pointer_cast<LsmMatcher>(m.lsm_matcher_ptr());
   BOOST_CHECK(fabs(new_res.line - new_ic.line) < lm->precision_requirement());
   BOOST_CHECK(fabs(new_res.sample - new_ic.sample) <
               lm->precision_requirement());
@@ -34,11 +34,11 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<ImageMatcher> m(new CcorrLsmMatcher());
+  std::shared_ptr<ImageMatcher> m(new CcorrLsmMatcher());
   std::string d = serialize_write_string(m);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<CcorrLsmMatcher> mr =
+  std::shared_ptr<CcorrLsmMatcher> mr =
       serialize_read_string<CcorrLsmMatcher>(d);
   ImageCoordinate new_res;
   double line_sigma, sample_sigma;
@@ -46,8 +46,8 @@ BOOST_AUTO_TEST_CASE(serialization)
   mr->match(ref_img, new_img, ref_ic,
             ImageCoordinate(new_ic.line + 5.8, new_ic.sample - 4.5), new_res,
             line_sigma, sample_sigma, success);
-  boost::shared_ptr<LsmMatcher> lm =
-      boost::dynamic_pointer_cast<LsmMatcher>(mr->lsm_matcher_ptr());
+  std::shared_ptr<LsmMatcher> lm =
+      std::dynamic_pointer_cast<LsmMatcher>(mr->lsm_matcher_ptr());
   BOOST_CHECK(fabs(new_res.line - new_ic.line) < lm->precision_requirement());
   BOOST_CHECK(fabs(new_res.sample - new_ic.sample) <
               lm->precision_requirement());

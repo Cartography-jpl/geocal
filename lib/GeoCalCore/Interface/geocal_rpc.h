@@ -6,7 +6,7 @@
 #include "geocal_exception.h"
 #include "dem.h"
 #include <array>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <blitz/array.h>
 #include <limits>
 #include <cmath>
@@ -198,8 +198,8 @@ public:
   /// Geodetic coordinates.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<CoordinateConverter> coordinate_converter;
-  static boost::shared_ptr<CoordinateConverter> default_coordinate_converter;
+  std::shared_ptr<CoordinateConverter> coordinate_converter;
+  static std::shared_ptr<CoordinateConverter> default_coordinate_converter;
 
   //-----------------------------------------------------------------------
   /// Return NAIF code for planet RPC is for.
@@ -215,9 +215,9 @@ public:
 
   void print(std::ostream& Os) const;
 
-  void fit_coarse(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
+  void fit_coarse(const std::vector<std::shared_ptr<GroundCoordinate>>& Gc,
                   const std::vector<ImageCoordinate>& Ic);
-  void fit(const std::vector<boost::shared_ptr<GroundCoordinate>>& Gc,
+  void fit(const std::vector<std::shared_ptr<GroundCoordinate>>& Gc,
            const std::vector<ImageCoordinate>& Ic,
            const std::vector<double>& Line_sigma,
            const std::vector<double>& Sample_sigma, std::set<int>& Blunder,
@@ -228,10 +228,10 @@ public:
                const std::vector<double>& Latitude,
                const std::vector<double>& Longitude,
                const std::vector<double>& Height);
-  boost::shared_ptr<GroundCoordinate>
-  ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const;
-  boost::shared_ptr<GroundCoordinate>
-  ground_coordinate(const ImageCoordinate& Ic, double Height) const;
+  std::shared_ptr<GroundCoordinate> ground_coordinate(const ImageCoordinate& Ic,
+                                                      const Dem& D) const;
+  std::shared_ptr<GroundCoordinate> ground_coordinate(const ImageCoordinate& Ic,
+                                                      double Height) const;
   static Rpc generate_rpc(const ImageGroundConnection& Igc, double Min_height,
                           double Max_height, int Nln = 20, int Nsmp = 20,
                           int Nheight = 20, bool Skip_masked_point = false,
@@ -380,7 +380,7 @@ private:
   //-----------------------------------------------------------------------
   /// Return coordinate_converter or default
   //-----------------------------------------------------------------------
-  boost::shared_ptr<CoordinateConverter> coor_conv_or_default() const
+  std::shared_ptr<CoordinateConverter> coor_conv_or_default() const
   {
     return (coordinate_converter ? coordinate_converter
                                  : default_coordinate_converter);

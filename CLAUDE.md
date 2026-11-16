@@ -201,7 +201,7 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
   `.i` files aren't formatted by clang-format.
 - Boost Test framework for unit tests
 - Use `operator<<` for printing (automatically wrapped to Python `__str__`)
-- Prefer Boost smart pointers (mapped to Python through SWIG)
+- Use `std::shared_ptr` (`boost::shared_ptr` until Phase 5 of the modernization plan; `script/boost_to_std_ptr.py` converts code that still uses it)
 
 ## Documentation
 
@@ -326,14 +326,14 @@ public:
   }
   
   Time t0, t1;
-  boost::shared_ptr<KeplerOrbit> test_orbit;
+  std::shared_ptr<KeplerOrbit> test_orbit;
 };
 
 BOOST_FIXTURE_TEST_SUITE(my_class, MyClassFixture)
 
 BOOST_AUTO_TEST_CASE(basic_functionality)
 {
-  boost::shared_ptr<MyClass> obj(new MyClass(test_orbit));
+  auto obj = std::make_shared<MyClass>(test_orbit);
   BOOST_CHECK(obj);
   BOOST_CHECK_CLOSE(obj->value(), 42.0, 1e-6);
 }

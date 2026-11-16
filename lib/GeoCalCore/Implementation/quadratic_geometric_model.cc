@@ -62,7 +62,7 @@ QuadraticGeometricModel::QuadraticGeometricModel(FitType Ft,
 //-----------------------------------------------------------------------
 
 QuadraticGeometricModel::QuadraticGeometricModel(
-    const boost::shared_ptr<GeometricTiePoints>& Tp, int Min_tp_to_fit,
+    const std::shared_ptr<GeometricTiePoints>& Tp, int Min_tp_to_fit,
     FitType Ft, double Magnify_line, double Magnify_sample)
   : tp(Tp), trans(12), inv_trans(12), mag_ln(Magnify_line),
     mag_smp(Magnify_sample), ft(Ft), min_tp_to_fit_(Min_tp_to_fit)

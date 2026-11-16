@@ -14,16 +14,16 @@ BOOST_AUTO_TEST_CASE(basic)
   double y_pixel_res = -0.50;
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
   MapInfo mi1 = mi.subset(10, 20, 50, 60);
   MapInfo mi2 = mi.subset(40, 50, 30, 20);
-  boost::shared_ptr<MemoryRasterImage> img1 =
-      boost::make_shared<MemoryRasterImage>(mi1);
-  boost::shared_ptr<MemoryRasterImage> img2 =
-      boost::make_shared<MemoryRasterImage>(mi2);
+  std::shared_ptr<MemoryRasterImage> img1 =
+      std::make_shared<MemoryRasterImage>(mi1);
+  std::shared_ptr<MemoryRasterImage> img2 =
+      std::make_shared<MemoryRasterImage>(mi2);
   int val = 0;
   for(int i = 0; i < img1->number_line(); ++i)
     for(int j = 0; j < img1->number_sample(); ++j)
@@ -32,7 +32,7 @@ BOOST_AUTO_TEST_CASE(basic)
   for(int i = 0; i < img2->number_line(); ++i)
     for(int j = 0; j < img2->number_sample(); ++j)
       img2->write(i, j, ++val);
-  std::vector<boost::shared_ptr<RasterImage>> img_list;
+  std::vector<std::shared_ptr<RasterImage>> img_list;
   img_list.emplace_back(img1);
   img_list.emplace_back(img2);
   QuickMosaic mos(mi, img_list);
@@ -66,16 +66,16 @@ BOOST_AUTO_TEST_CASE(serialization)
   double y_pixel_res = -0.50;
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
   MapInfo mi1 = mi.subset(10, 20, 50, 60);
   MapInfo mi2 = mi.subset(40, 50, 30, 20);
-  boost::shared_ptr<MemoryRasterImage> img1 =
-      boost::make_shared<MemoryRasterImage>(mi1);
-  boost::shared_ptr<MemoryRasterImage> img2 =
-      boost::make_shared<MemoryRasterImage>(mi2);
+  std::shared_ptr<MemoryRasterImage> img1 =
+      std::make_shared<MemoryRasterImage>(mi1);
+  std::shared_ptr<MemoryRasterImage> img2 =
+      std::make_shared<MemoryRasterImage>(mi2);
   int val = 0;
   for(int i = 0; i < img1->number_line(); ++i)
     for(int j = 0; j < img1->number_sample(); ++j)
@@ -84,15 +84,15 @@ BOOST_AUTO_TEST_CASE(serialization)
   for(int i = 0; i < img2->number_line(); ++i)
     for(int j = 0; j < img2->number_sample(); ++j)
       img2->write(i, j, ++val);
-  std::vector<boost::shared_ptr<RasterImage>> img_list;
+  std::vector<std::shared_ptr<RasterImage>> img_list;
   img_list.emplace_back(img1);
   img_list.emplace_back(img2);
-  boost::shared_ptr<QuickMosaic> img =
-      boost::make_shared<QuickMosaic>(mi, img_list);
+  std::shared_ptr<QuickMosaic> img =
+      std::make_shared<QuickMosaic>(mi, img_list);
   std::string d = serialize_write_string(img);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RasterImage> imr = serialize_read_string<RasterImage>(d);
+  std::shared_ptr<RasterImage> imr = serialize_read_string<RasterImage>(d);
   BOOST_CHECK_EQUAL(imr->number_line(), img->number_line());
   BOOST_CHECK_EQUAL(imr->number_sample(), img->number_sample());
   for(int i = 0; i < imr->number_line(); ++i)
@@ -102,15 +102,15 @@ BOOST_AUTO_TEST_CASE(serialization)
 
 BOOST_AUTO_TEST_CASE(fill_value_and_tiles)
 {
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
              60, 75, -40, 100, 200);
   MapInfo mi1 = mi.subset(10, 20, 50, 60);
-  boost::shared_ptr<MemoryRasterImage> img1 =
-      boost::make_shared<MemoryRasterImage>(mi1);
+  std::shared_ptr<MemoryRasterImage> img1 =
+      std::make_shared<MemoryRasterImage>(mi1);
   for(int i = 0; i < img1->number_line(); ++i)
     for(int j = 0; j < img1->number_sample(); ++j)
       img1->write(i, j, 5 + i + j);
-  std::vector<boost::shared_ptr<RasterImage>> img_list;
+  std::vector<std::shared_ptr<RasterImage>> img_list;
   img_list.emplace_back(img1);
   // Smaller tiles than the image, and a nonzero fill value
   QuickMosaic mos(mi, img_list, 32, 16, -7.0);

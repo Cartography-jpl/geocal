@@ -1,6 +1,6 @@
 #include "unit_test_support.h"
 #include "image_point_display.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(image_point_display, GlobalFixture)
@@ -14,14 +14,14 @@ BOOST_AUTO_TEST_CASE(basic_test)
   double y_pixel_res = -0.50;
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
   GDALDriver* driver = static_cast<GDALDriver*>(GDALGetDriverByName("hfa"));
   if(driver) { // Skip test if we are on a system
     // with ERDAS support in GDAL
-    boost::shared_ptr<GDALDataset> gd(
+    std::shared_ptr<GDALDataset> gd(
         driver->Create(fname.c_str(), mi.number_x_pixel(), mi.number_y_pixel(),
                        1, GDT_Byte, nullptr));
     ImagePointDisplay id(gd);
@@ -138,7 +138,7 @@ BOOST_AUTO_TEST_CASE(first_column)
 BOOST_AUTO_TEST_CASE(ground_coordinate)
 {
   // Use map info, and put the point in with a GroundCoordinate
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 50, 60, 60, 50, 100, 100);
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 50, 60, 60, 50, 100, 100);
   ImagePointDisplay id(mem_name(), "MEM", mi, GDT_Byte);
   Geodetic g(55, 55);
   ImageCoordinate ic = id.coordinate(g);
@@ -168,7 +168,7 @@ BOOST_AUTO_TEST_CASE(color_table)
   BOOST_CHECK_EQUAL(ct->GetColorEntry(10)->c3, 0);
   BOOST_CHECK_EQUAL(ct->GetColorEntry(17)->c2, 0x99);
   BOOST_CHECK_EQUAL(count_nonzero(id), 0);
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 50, 60, 60, 50, 10, 10);
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 50, 60, 60, 50, 10, 10);
   ImagePointDisplay id2(mem_name(), "MEM", mi, GDT_Byte);
   BOOST_REQUIRE(id2.raster_band().GetColorTable() != nullptr);
   BOOST_CHECK_EQUAL(id2.raster_band().GetColorTable()->GetColorEntry(1)->c3,

@@ -22,7 +22,7 @@ public:
 
   virtual const RasterImage& raster_image(int band) const = 0;
   virtual RasterImage& raster_image(int band) = 0;
-  virtual boost::shared_ptr<RasterImage> raster_image_ptr(int band) const = 0;
+  virtual std::shared_ptr<RasterImage> raster_image_ptr(int band) const = 0;
 
   //-----------------------------------------------------------------------
   /// As an optimization, we assume when copying that data can be

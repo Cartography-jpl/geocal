@@ -38,13 +38,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!std::filesystem::is_directory(
          "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database"))
     return;
-  boost::shared_ptr<RasterImage> img;
+  std::shared_ptr<RasterImage> img;
   img.reset(new Landsat7Panchromatic(
       "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database"));
   std::string d = serialize_write_string(img);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RasterImage> imgr = serialize_read_string<RasterImage>(d);
+  std::shared_ptr<RasterImage> imgr = serialize_read_string<RasterImage>(d);
   BOOST_CHECK_CLOSE(imgr->interpolate(imgr->coordinate(Geodetic(42, -77))),
                     70.0, 1e-4);
 }
@@ -102,10 +102,10 @@ BOOST_AUTO_TEST_CASE(synthetic_serialization)
   if(!have_serialize_supported())
     return;
   const double n = 7580;
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new Landsat7Panchromatic(test_data_dir() + "landsat7_synthetic"));
   std::string d = serialize_write_string(img);
-  boost::shared_ptr<Landsat7Panchromatic> imgr =
+  std::shared_ptr<Landsat7Panchromatic> imgr =
       serialize_read_string<Landsat7Panchromatic>(d);
   BOOST_CHECK_EQUAL(imgr->directory_base(),
                     test_data_dir() + "landsat7_synthetic");

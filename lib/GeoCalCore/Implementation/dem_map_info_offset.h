@@ -13,7 +13,7 @@ public:
   /// the underlying DEM.
   //-----------------------------------------------------------------------
 
-  DemMapInfoOffset(const boost::shared_ptr<DemMapInfo>& Dem_underlying,
+  DemMapInfoOffset(const std::shared_ptr<DemMapInfo>& Dem_underlying,
                    double Height_offset)
   {
     initialize(Dem_underlying, Height_offset);
@@ -35,7 +35,7 @@ public:
   /// Underlying DEM.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<DemMapInfo>& dem_underlying() const { return dem_; }
+  const std::shared_ptr<DemMapInfo>& dem_underlying() const { return dem_; }
 
   //-----------------------------------------------------------------------
   /// Height offset in meters added to underlying DEM.
@@ -57,7 +57,7 @@ protected:
   }
   DemMapInfoOffset() = default;
 private:
-  void initialize(const boost::shared_ptr<DemMapInfo>& Dem_underlying,
+  void initialize(const std::shared_ptr<DemMapInfo>& Dem_underlying,
                   double Height_offset)
   {
     DemMapInfo::initialize(Dem_underlying->datum_ptr(),
@@ -66,7 +66,7 @@ private:
     dem_ = Dem_underlying;
     height_offset_ = Height_offset;
   }
-  boost::shared_ptr<DemMapInfo> dem_;
+  std::shared_ptr<DemMapInfo> dem_;
   double height_offset_{};
   GEOCAL_SERIALIZABLE();
 };

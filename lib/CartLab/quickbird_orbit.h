@@ -234,8 +234,8 @@ class QuickBirdOrbit : public Orbit {
 public:
   explicit QuickBirdOrbit(const std::string& Ephemeris_file,
                           const std::string& Attitude_file = "");
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
   void print(std::ostream& Os) const override;
   std::string ephemeris_file_name() const { return eph->file_name(); }
@@ -243,8 +243,8 @@ public:
 protected:
   QuickBirdOrbit() = default;
 private:
-  boost::shared_ptr<QuickBirdEphemeris> eph;
-  boost::shared_ptr<QuickBirdAttitude> att;
+  std::shared_ptr<QuickBirdEphemeris> eph;
+  std::shared_ptr<QuickBirdAttitude> att;
   GEOCAL_SERIALIZABLE();
 };
 }

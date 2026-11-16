@@ -11,8 +11,8 @@ BOOST_FIXTURE_TEST_SUITE(dem_to_raster, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(constant_dem)
 {
-  boost::shared_ptr<Dem> dem(new SimpleDem(123.0));
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
+  std::shared_ptr<Dem> dem(new SimpleDem(123.0));
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
              20, 12, 18, 8, 6);
   DemToRaster r(dem, mi);
   BOOST_CHECK_EQUAL(r.number_line(), 6);
@@ -36,11 +36,11 @@ public:
     Geodetic g(Gp);
     return 100.0 + 3.0 * g.latitude() - 2.0 * g.longitude();
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   surface_point(const GroundCoordinate& Gp) const override
   {
     Geodetic g(Gp);
-    return boost::shared_ptr<GroundCoordinate>(new Geodetic(
+    return std::shared_ptr<GroundCoordinate>(new Geodetic(
         g.latitude(), g.longitude(), height_reference_surface(Gp)));
   }
   double distance_to_surface(const GroundCoordinate& Gp) const override
@@ -65,8 +65,8 @@ BOOST_AUTO_TEST_CASE(varying_dem)
 {
   // Each pixel is the height of the Dem at that pixel's ground location, which
   // we check independently using the lat/lon of the pixel.
-  boost::shared_ptr<Dem> dem(new LinearDem);
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
+  std::shared_ptr<Dem> dem(new LinearDem);
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
              20, 12, 18, 8, 6);
   DemToRaster r(dem, mi);
   blitz::Array<double, 2> v = r.read_double(1, 2, 4, 5);
@@ -87,12 +87,12 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Dem> dem(new SimpleDem(77.0));
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
+  std::shared_ptr<Dem> dem(new SimpleDem(77.0));
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
              20, 12, 18, 8, 6);
-  boost::shared_ptr<RasterImage> r(new DemToRaster(dem, mi));
+  std::shared_ptr<RasterImage> r(new DemToRaster(dem, mi));
   std::string d = serialize_write_string(r);
-  boost::shared_ptr<RasterImage> rr = serialize_read_string<RasterImage>(d);
+  std::shared_ptr<RasterImage> rr = serialize_read_string<RasterImage>(d);
   BOOST_CHECK_EQUAL(rr->number_line(), 6);
   BOOST_CHECK_CLOSE(rr->read_double(2, 3, 1, 1)(0, 0), 77.0, 1e-8);
 }

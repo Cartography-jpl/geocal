@@ -128,7 +128,7 @@ public:
   RsmIndirectCovarianceB& operator=(const RsmIndirectCovarianceB&) = delete;
 
   std::string tre_string() const;
-  static boost::shared_ptr<RsmIndirectCovarianceB>
+  static std::shared_ptr<RsmIndirectCovarianceB>
   read_tre_string(const std::string& Tre_in);
   void print(std::ostream& Os) const override;
   const std::string& covariance_version_date() const { return cvdate; }
@@ -145,11 +145,11 @@ public:
     RsmBParameterDesc::naif_code(Naif_code);
   }
 
-  const std::vector<boost::shared_ptr<RsmBSubgroup>>& subgroup() const
+  const std::vector<std::shared_ptr<RsmBSubgroup>>& subgroup() const
   {
     return subgroup_;
   }
-  void subgroup(const std::vector<boost::shared_ptr<RsmBSubgroup>>& V)
+  void subgroup(const std::vector<std::shared_ptr<RsmBSubgroup>>& V)
   {
     subgroup_ = V;
   }
@@ -158,15 +158,15 @@ public:
     range_check(I, 0, static_cast<int>(subgroup_.size()));
     return *subgroup_[static_cast<std::size_t>(I)];
   }
-  void add_subgroup(const boost::shared_ptr<RsmBSubgroup>& V)
+  void add_subgroup(const std::shared_ptr<RsmBSubgroup>& V)
   {
     subgroup_.push_back(V);
   }
-  const boost::shared_ptr<RsmBUnmodeledCovariance>& unmodeled_covariance() const
+  const std::shared_ptr<RsmBUnmodeledCovariance>& unmodeled_covariance() const
   {
     return ucov_;
   }
-  void unmodeled_covariance(const boost::shared_ptr<RsmBUnmodeledCovariance>& V)
+  void unmodeled_covariance(const std::shared_ptr<RsmBUnmodeledCovariance>& V)
   {
     ucov_ = V;
   }
@@ -179,9 +179,9 @@ public:
   void check_consistent() const;
 private:
   std::string cvdate;
-  std::vector<boost::shared_ptr<RsmBSubgroup>> subgroup_;
+  std::vector<std::shared_ptr<RsmBSubgroup>> subgroup_;
   blitz::Array<double, 2> m_;
-  boost::shared_ptr<RsmBUnmodeledCovariance> ucov_;
+  std::shared_ptr<RsmBUnmodeledCovariance> ucov_;
   GEOCAL_SERIALIZABLE();
 };
 }

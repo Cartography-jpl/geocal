@@ -1,5 +1,6 @@
 #pragma once
 #include "swig_type_mapper_base.h"
+#include <memory>
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
 // Workaround for a Boost.Serialization bug (boostorg/serialization issue
 // #319, still in Boost 1.90): shared_ptr_helper.hpp declares, at namespace
@@ -33,13 +34,13 @@
 //-----------------------------------------------------------------------
 
 namespace boost::serialization {
-template<class T> struct version<::boost::shared_ptr<T>> {
+template<class T> struct version<::std::shared_ptr<T>> {
   using tag = mpl::integral_c_tag;
   using type = mpl::int_<1>;
   static const int value = type::value;
 };
 // don't track shared pointers
-template<class T> struct tracking_level<::boost::shared_ptr<T>> {
+template<class T> struct tracking_level<::std::shared_ptr<T>> {
   using tag = mpl::integral_c_tag;
   using type = mpl::int_<::boost::serialization::track_never>;
   static const int value = type::value;
@@ -61,42 +62,42 @@ struct null_deleter {
 /// but adds special handling for the pointer passed to reset.
 //-----------------------------------------------------------------------
 
-template<class T> class our_shared_ptr : public boost::shared_ptr<T> {
+template<class T> class our_shared_ptr : public std::shared_ptr<T> {
 public:
-  using element_type = boost::shared_ptr<T>::element_type;
+  using element_type = std::shared_ptr<T>::element_type;
   template<class Y>
   our_shared_ptr(our_shared_ptr<Y> const& r, element_type* p)
-    : boost::shared_ptr<T>(r, p)
+    : std::shared_ptr<T>(r, p)
   {
   }
   template<class Y>
-  // NOLINTNEXTLINE(google-explicit-constructor): converts like boost::shared_ptr
-  our_shared_ptr(our_shared_ptr<Y> const& r) : boost::shared_ptr<T>(r)
+  // NOLINTNEXTLINE(google-explicit-constructor): converts like std::shared_ptr
+  our_shared_ptr(our_shared_ptr<Y> const& r) : std::shared_ptr<T>(r)
   {
   }
   our_shared_ptr() = default;
-  void reset() BOOST_SP_NOEXCEPT { boost::shared_ptr<T>::reset(); }
+  void reset() noexcept { std::shared_ptr<T>::reset(); }
   void reset(T* r)
   {
     // A pointer that doesn't own r (an empty owner, so no control block),
     // only so the director check can look at the object.
-    boost::shared_ptr<SWIG_MAPPER_NAMESPACE::GenericObject> v2(
-        boost::shared_ptr<SWIG_MAPPER_NAMESPACE::GenericObject>(),
+    std::shared_ptr<SWIG_MAPPER_NAMESPACE::GenericObject> v2(
+        std::shared_ptr<SWIG_MAPPER_NAMESPACE::GenericObject>(),
         dynamic_cast<SWIG_MAPPER_NAMESPACE::GenericObject*>(r));
     if(v2 &&
        SWIG_MAPPER_NAMESPACE::SwigTypeMapperBase::is_python_director(v2)) {
-      boost::shared_ptr<T> t = boost::dynamic_pointer_cast<T>(
+      std::shared_ptr<T> t = std::dynamic_pointer_cast<T>(
           SWIG_MAPPER_NAMESPACE::SwigTypeMapperBase::swig_python_director_setup(
               v2));
-      boost::shared_ptr<T>::operator=(t);
+      std::shared_ptr<T>::operator=(t);
     } else {
-      boost::shared_ptr<T>::reset(r);
+      std::shared_ptr<T>::reset(r);
     }
   }
 };
 
 template<class Archive, class T>
-inline void save(Archive& ar, const boost::shared_ptr<T>& t,
+inline void save(Archive& ar, const std::shared_ptr<T>& t,
                  const unsigned int /* file_version */
 )
 {
@@ -109,7 +110,7 @@ inline void save(Archive& ar, const boost::shared_ptr<T>& t,
 }
 
 template<class Archive, class T>
-inline void load(Archive& ar, boost::shared_ptr<T>& t,
+inline void load(Archive& ar, std::shared_ptr<T>& t,
                  const unsigned int /*file_version*/
 )
 {
@@ -130,7 +131,7 @@ inline void load(Archive& ar, boost::shared_ptr<T>& t,
 }
 
 template<class Archive, class T>
-inline void serialize(Archive& ar, boost::shared_ptr<T>& t,
+inline void serialize(Archive& ar, std::shared_ptr<T>& t,
                       const unsigned int file_version)
 {
   // correct shared_ptr serialization depends upon object tracking

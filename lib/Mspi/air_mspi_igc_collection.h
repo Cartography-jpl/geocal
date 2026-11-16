@@ -21,18 +21,18 @@ public:
                        const std::string& L1b1_table,
                        const std::string& Swath_to_use = "660-I",
                        const std::string& Base_directory = ".");
-  AirMspiIgcCollection(const boost::shared_ptr<Orbit>& Orb,
-                       const boost::shared_ptr<MspiCamera>& Cam,
-                       const boost::shared_ptr<MspiGimbal>& Gim,
-                       const boost::shared_ptr<Dem>& D,
+  AirMspiIgcCollection(const std::shared_ptr<Orbit>& Orb,
+                       const std::shared_ptr<MspiCamera>& Cam,
+                       const std::shared_ptr<MspiGimbal>& Gim,
+                       const std::shared_ptr<Dem>& D,
                        const std::vector<std::string>& L1b1_file_name,
                        const std::string& Swath_to_use = "660-I",
                        int Dem_resolution = 10,
                        const std::string& Base_directory = ".");
-  AirMspiIgcCollection(const boost::shared_ptr<Orbit>& Orb,
-                       const boost::shared_ptr<MspiCamera>& Cam,
-                       const boost::shared_ptr<MspiGimbal>& Gim,
-                       const boost::shared_ptr<Dem>& D,
+  AirMspiIgcCollection(const std::shared_ptr<Orbit>& Orb,
+                       const std::shared_ptr<MspiCamera>& Cam,
+                       const std::shared_ptr<MspiGimbal>& Gim,
+                       const std::shared_ptr<Dem>& D,
                        const std::string& Master_config_file,
                        const std::vector<std::string>& L1b1_file_name,
                        const std::string& Swath_to_use = "660-I",
@@ -45,19 +45,19 @@ public:
   {
     return static_cast<int>(view_config_.size());
   }
-  boost::shared_ptr<ImageGroundConnection>
+  std::shared_ptr<ImageGroundConnection>
   image_ground_connection(int Image_index) const override
   {
     return air_mspi_igc(Image_index);
   }
-  boost::shared_ptr<IgcCollection>
+  std::shared_ptr<IgcCollection>
   subset(const std::vector<int>& Index_set) const override;
 
   //-----------------------------------------------------------------------
   /// Return specific orbit we are using.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<Orbit> orbit(int Index) const
+  std::shared_ptr<Orbit> orbit(int Index) const
   {
     return air_mspi_igc(Index)->orbit();
   }
@@ -67,7 +67,7 @@ public:
   /// depend on the details of MspiCamera.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<MspiCamera> camera(int Index) const
+  std::shared_ptr<MspiCamera> camera(int Index) const
   {
     return air_mspi_igc(Index)->camera();
   }
@@ -76,7 +76,7 @@ public:
   /// Change the orbit we are using.
   //-----------------------------------------------------------------------
 
-  void set_orbit(const boost::shared_ptr<Orbit>& Orb)
+  void set_orbit(const std::shared_ptr<Orbit>& Orb)
   {
     igc.clear();
     orbit_ = Orb;
@@ -90,7 +90,7 @@ public:
   /// Change the camera we are using.
   //-----------------------------------------------------------------------
 
-  void set_camera(const boost::shared_ptr<MspiCamera>& Cam)
+  void set_camera(const std::shared_ptr<MspiCamera>& Cam)
   {
     igc.clear();
     camera_ = Cam;
@@ -104,7 +104,7 @@ public:
   /// Change the gimbal we are using.
   //-----------------------------------------------------------------------
 
-  void set_gimbal(const boost::shared_ptr<MspiGimbal>& Gim)
+  void set_gimbal(const std::shared_ptr<MspiGimbal>& Gim)
   {
     igc.clear();
     gimbal_ = Gim;
@@ -119,7 +119,7 @@ public:
   /// depend on the details of MspiGimbal.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<MspiGimbal> gimbal(int Index) const
+  std::shared_ptr<MspiGimbal> gimbal(int Index) const
   {
     return air_mspi_igc(Index)->gimbal();
   }
@@ -129,7 +129,7 @@ public:
   /// depend on the details of the time table.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<TimeTable> time_table(int Index) const
+  std::shared_ptr<TimeTable> time_table(int Index) const
   {
     return air_mspi_igc(Index)->time_table();
   }
@@ -244,11 +244,11 @@ public:
     WithParameterNested::parameter_with_derivative(Parm);
   }
 private:
-  boost::shared_ptr<Dem> dem;
+  std::shared_ptr<Dem> dem;
   double dem_resolution{};
-  boost::shared_ptr<MspiCamera> camera_;
-  boost::shared_ptr<MspiGimbal> gimbal_;
-  boost::shared_ptr<Orbit> orbit_;
+  std::shared_ptr<MspiCamera> camera_;
+  std::shared_ptr<MspiGimbal> gimbal_;
+  std::shared_ptr<Orbit> orbit_;
   std::vector<MspiConfigFile> view_config_;
   std::string base_directory;
   std::string base_directory_canonical;
@@ -257,8 +257,8 @@ private:
 
   // We do lazy evaluation, so allow this to be changed by
   // image_ground_connection const function.
-  mutable std::vector<boost::shared_ptr<AirMspiIgc>> igc;
-  boost::shared_ptr<AirMspiIgc> air_mspi_igc(int Index) const;
+  mutable std::vector<std::shared_ptr<AirMspiIgc>> igc;
+  std::shared_ptr<AirMspiIgc> air_mspi_igc(int Index) const;
 
   void calc_min_max_l1b1_line();
 

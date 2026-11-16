@@ -6,7 +6,7 @@
 #include "coordinate_converter.h"
 #include "gdal_raster_image.h"
 #include <filesystem>
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 
@@ -51,7 +51,7 @@ int tile_value(int l, int s)
 
 MapInfo tile_map_info(double ulc_lon, double ulc_lat)
 {
-  return MapInfo(boost::make_shared<GeodeticConverter>(), ulc_lon, ulc_lat,
+  return MapInfo(std::make_shared<GeodeticConverter>(), ulc_lon, ulc_lat,
                  ulc_lon + 1, ulc_lat - 1, 8, 6);
 }
 
@@ -207,8 +207,8 @@ BOOST_AUTO_TEST_CASE(setup_class)
   if(!VicarFile::vicar_available())
     return;
   std::vector<std::string> f = make_tiles("test_out/clm_setup");
-  boost::shared_ptr<MapInfo> mi(new MapInfo(
-      boost::make_shared<GeodeticConverter>(), 10, 20, 12, 18, 16, 12));
+  std::shared_ptr<MapInfo> mi(new MapInfo(std::make_shared<GeodeticConverter>(),
+                                          10, 20, 12, 18, 16, 12));
   // Setup takes (line, sample) bounding boxes of each file.
   VicarCartLabMultifileSetup mf(mi, 100, -1, 4, 4, true, true);
   mf.file_add(0, 0, 6, 8, f[0]);
@@ -254,8 +254,8 @@ BOOST_AUTO_TEST_CASE(create_subset)
   MapInfo msub = mf.map_info().subset(6, 2, 4, 2);
   std::filesystem::remove("test_out/clm_subset.tif");
   mf.create_subset_file("test_out/clm_subset.tif", "GTiff",
-                        std::vector<boost::shared_ptr<GroundCoordinate>>(),
-                        boost::make_shared<MapInfo>(msub));
+                        std::vector<std::shared_ptr<GroundCoordinate>>(),
+                        std::make_shared<MapInfo>(msub));
   GdalRasterImage sub("test_out/clm_subset.tif");
   BOOST_CHECK_EQUAL(sub.number_line(), 2);
   BOOST_CHECK_EQUAL(sub.number_sample(), 4);
@@ -264,25 +264,25 @@ BOOST_AUTO_TEST_CASE(create_subset)
       BOOST_CHECK_EQUAL(sub(i, j), tile_value(2 + i, 6 + j));
   // With gdal_translate arguments: 2 x 2 averaging to Int16.
   mf.create_subset_file("test_out/clm_subset2.tif", "GTiff",
-                        std::vector<boost::shared_ptr<GroundCoordinate>>(),
-                        boost::make_shared<MapInfo>(msub),
+                        std::vector<std::shared_ptr<GroundCoordinate>>(),
+                        std::make_shared<MapInfo>(msub),
                         "-ot Int16 -outsize 50% 50% -r average");
   GdalRasterImage sub2("test_out/clm_subset2.tif");
   BOOST_CHECK_EQUAL(sub2.number_line(), 1);
   BOOST_CHECK_EQUAL(sub2.number_sample(), 2);
   // Bad gdal_translate arguments are an error
-  BOOST_CHECK_THROW(mf.create_subset_file(
-                        "test_out/clm_bad.tif", "GTiff",
-                        std::vector<boost::shared_ptr<GroundCoordinate>>(),
-                        boost::make_shared<MapInfo>(msub), "-not_an_option"),
-                    Exception);
+  BOOST_CHECK_THROW(
+      mf.create_subset_file("test_out/clm_bad.tif", "GTiff",
+                            std::vector<std::shared_ptr<GroundCoordinate>>(),
+                            std::make_shared<MapInfo>(msub), "-not_an_option"),
+      Exception);
   // Map info in a different coordinate system is an error
   MapInfo m360 = mf.map_info();
   m360.change_to_geodetic360();
   BOOST_CHECK_THROW(
       mf.create_subset_file("test_out/clm_bad.tif", "GTiff",
-                            std::vector<boost::shared_ptr<GroundCoordinate>>(),
-                            boost::make_shared<MapInfo>(m360)),
+                            std::vector<std::shared_ptr<GroundCoordinate>>(),
+                            std::make_shared<MapInfo>(m360)),
       Exception);
 }
 
@@ -294,9 +294,9 @@ BOOST_AUTO_TEST_CASE(load_missing_directory)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<CoordinateConverter> cc(new GeodeticConverter());
-  auto mi = boost::make_shared<MapInfo>(cc, -120.0, 35.0, -119.9, 34.9, 10, 12);
-  auto m = boost::make_shared<VicarCartLabMultifileSetup>(mi);
+  std::shared_ptr<CoordinateConverter> cc(new GeodeticConverter());
+  auto mi = std::make_shared<MapInfo>(cc, -120.0, 35.0, -119.9, 34.9, 10, 12);
+  auto m = std::make_shared<VicarCartLabMultifileSetup>(mi);
   m->file_add(0, 0, 9, 11, "fake_file.img");
   std::string s = serialize_write_string(m);
   try {

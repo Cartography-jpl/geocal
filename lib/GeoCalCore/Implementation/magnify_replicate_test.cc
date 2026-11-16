@@ -11,12 +11,12 @@ BOOST_FIXTURE_TEST_SUITE(magnify_replicate, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
       data->write(i, j, val);
-  boost::shared_ptr<RasterImage> ra(new MagnifyReplicate(data, 2));
+  std::shared_ptr<RasterImage> ra(new MagnifyReplicate(data, 2));
   BOOST_CHECK_EQUAL(ra->number_line(), 22);
   BOOST_CHECK_EQUAL(ra->number_sample(), 20);
   for(int i = 0; i < ra->number_line(); ++i)
@@ -55,7 +55,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(accessors_and_print)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(4, 5, 3));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(4, 5, 3));
   MagnifyReplicate m(data, 3);
   BOOST_CHECK_EQUAL(m.magfactor(), 3);
   BOOST_CHECK(m.raw_data_ptr() == data);

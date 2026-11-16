@@ -21,12 +21,12 @@ public:
   // Constructor.
   //-----------------------------------------------------------------------
 
-  IpiImageGroundConnection(const boost::shared_ptr<Ipi>& I,
-                           const boost::shared_ptr<Dem>& D,
-                           const boost::shared_ptr<RasterImage>& Img,
+  IpiImageGroundConnection(const std::shared_ptr<Ipi>& I,
+                           const std::shared_ptr<Dem>& D,
+                           const std::shared_ptr<RasterImage>& Img,
                            const std::string& Title = "Image",
                            double Resolution = 30, double Max_height = 9000)
-    : ImageGroundConnection(D, Img, boost::shared_ptr<RasterImageMultiBand>(),
+    : ImageGroundConnection(D, Img, std::shared_ptr<RasterImageMultiBand>(),
                             Title),
       ipi_(I), res(Resolution), max_h(Max_height)
   {
@@ -42,7 +42,7 @@ public:
     sc_look_vector_cache.free();
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override
+                      std::shared_ptr<CartesianFixed>& P) const override
   {
     // We don't include refraction here. Not sure if this is important
     // or not, we may need to revisit this
@@ -63,7 +63,7 @@ public:
   blitz::Array<double, 2> collinearity_residual_jacobian(
       const GroundCoordinate& Gc,
       const ImageCoordinate& Ic_actual) const override;
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     Time t;
@@ -75,7 +75,7 @@ public:
         *ipi_->camera(), f, D, res, ipi_->band(), max_h, ipi_->refraction(),
         ipi_->velocity_aberration());
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                   double H) const override
   {
@@ -130,11 +130,11 @@ public:
   /// differently then e.g., OrbitDataImageGroundConnection
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<VelocityAberration>& velocity_aberration() const
+  const std::shared_ptr<VelocityAberration>& velocity_aberration() const
   {
     return ipi_->velocity_aberration();
   }
-  void velocity_aberration(const boost::shared_ptr<VelocityAberration>& V)
+  void velocity_aberration(const std::shared_ptr<VelocityAberration>& V)
   {
     ipi_->velocity_aberration(V);
   }
@@ -146,11 +146,11 @@ public:
   /// differently then e.g., OrbitDataImageGroundConnection.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Refraction>& refraction() const
+  const std::shared_ptr<Refraction>& refraction() const
   {
     return ipi_->refraction();
   }
-  void refraction(const boost::shared_ptr<Refraction>& Ref)
+  void refraction(const std::shared_ptr<Refraction>& Ref)
   {
     ipi_->refraction(Ref);
   }
@@ -159,14 +159,14 @@ public:
   /// IPI that we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Ipi>& ipi() const { return ipi_; }
+  const std::shared_ptr<Ipi>& ipi() const { return ipi_; }
 
   //-----------------------------------------------------------------------
   /// Synonym of ipi, for backwards compatibility. This is deprecated,
   /// you should use the new ipi() name.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Ipi>& ipi_ptr() const { return ipi_; }
+  const std::shared_ptr<Ipi>& ipi_ptr() const { return ipi_; }
 
   //-----------------------------------------------------------------------
   /// Resolution we step through Dem at, in meters.
@@ -201,21 +201,20 @@ public:
   }
 protected:
   IpiImageGroundConnection() = default;
-  void initialize(const boost::shared_ptr<Ipi>& I,
-                  const boost::shared_ptr<Dem>& D,
-                  const boost::shared_ptr<RasterImage>& Img,
+  void initialize(const std::shared_ptr<Ipi>& I, const std::shared_ptr<Dem>& D,
+                  const std::shared_ptr<RasterImage>& Img,
                   const std::string& Title = "Image", double Resolution = 30,
                   double Max_height = 9000)
   {
     ImageGroundConnection::initialize(
-        D, Img, boost::shared_ptr<RasterImageMultiBand>(), Title);
+        D, Img, std::shared_ptr<RasterImageMultiBand>(), Title);
     ipi_ = I;
     res = Resolution;
     max_h = Max_height;
     ipi_->camera()->add_observer(*this);
   }
 private:
-  boost::shared_ptr<Ipi> ipi_;
+  std::shared_ptr<Ipi> ipi_;
   double res{}, max_h{};
   mutable blitz::Array<ScLookVector, 4> sc_look_vector_cache;
   GEOCAL_SERIALIZABLE();

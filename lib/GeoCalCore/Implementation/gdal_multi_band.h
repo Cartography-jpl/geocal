@@ -41,21 +41,21 @@ public:
   //-----------------------------------------------------------------------
   /// RasterImage, cast to GdalRasterImage.
   //-----------------------------------------------------------------------
-  boost::shared_ptr<GdalRasterImage> gdal_raster_image(int band) const
+  std::shared_ptr<GdalRasterImage> gdal_raster_image(int band) const
   {
-    return boost::dynamic_pointer_cast<GdalRasterImage>(raster_image_ptr(band));
+    return std::dynamic_pointer_cast<GdalRasterImage>(raster_image_ptr(band));
   }
 
   //-----------------------------------------------------------------------
   /// The underlying dataset object.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<GDALDataset>& data_set() const { return gd; }
+  const std::shared_ptr<GDALDataset>& data_set() const { return gd; }
   void print(std::ostream& Os) const override;
 
 private:
-  boost::shared_ptr<GDALDataset> gd;
-  const boost::shared_ptr<GDALDataset>& open_data_set() const
+  std::shared_ptr<GDALDataset> gd;
+  const std::shared_ptr<GDALDataset>& open_data_set() const
   {
     if(!gd)
       throw Exception("GdalMultiBand file is already closed");

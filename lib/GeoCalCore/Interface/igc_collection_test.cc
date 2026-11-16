@@ -16,40 +16,40 @@ namespace {
 class MinimalCollection : public IgcCollection {
 public:
   explicit MinimalCollection(
-      const std::vector<boost::shared_ptr<ImageGroundConnection>>& V)
+      const std::vector<std::shared_ptr<ImageGroundConnection>>& V)
     : v(V)
   {
   }
   int number_image() const override { return static_cast<int>(v.size()); }
-  boost::shared_ptr<ImageGroundConnection>
+  std::shared_ptr<ImageGroundConnection>
   image_ground_connection(int I) const override
   {
     range_check(I, 0, number_image());
     return v[static_cast<std::size_t>(I)];
   }
-  boost::shared_ptr<IgcCollection>
+  std::shared_ptr<IgcCollection>
   subset(const std::vector<int>& Index_set) const override
   {
-    std::vector<boost::shared_ptr<ImageGroundConnection>> r;
+    std::vector<std::shared_ptr<ImageGroundConnection>> r;
     r.reserve(Index_set.size());
     for(int i : Index_set)
       r.push_back(v[static_cast<std::size_t>(i)]);
-    return boost::make_shared<MinimalCollection>(r);
+    return std::make_shared<MinimalCollection>(r);
   }
-  std::vector<boost::shared_ptr<ImageGroundConnection>> v;
+  std::vector<std::shared_ptr<ImageGroundConnection>> v;
 };
 
 // ImageGroundConnection with two parameters, a line and sample shift.
 class ShiftIgc : public virtual ImageGroundConnection {
 public:
   explicit ShiftIgc(double Lat0)
-    : ImageGroundConnection(boost::make_shared<SimpleDem>(0.0),
-                            boost::shared_ptr<RasterImage>(),
-                            boost::shared_ptr<RasterImageMultiBand>(), "Shift"),
+    : ImageGroundConnection(std::make_shared<SimpleDem>(0.0),
+                            std::shared_ptr<RasterImage>(),
+                            std::shared_ptr<RasterImageMultiBand>(), "Shift"),
       lat0(Lat0)
   {
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return D.surface_point(
@@ -91,23 +91,23 @@ public:
     cam.reset(new SimpleCamera);
     dem.reset(new SimpleDem(100));
     for(int i = 0; i < 2; ++i) {
-      orb[i] = boost::make_shared<OrbitOffsetCorrection>(
-          boost::make_shared<KeplerOrbit>());
+      orb[i] = std::make_shared<OrbitOffsetCorrection>(
+          std::make_shared<KeplerOrbit>());
       Time t = tmin + 10.0 * i;
       orb[i]->insert_attitude_time_point(t);
       orb[i]->insert_position_time_point(t);
       img[i].reset(new ConstantRasterImage(cam->number_line(0),
                                            cam->number_sample(0), 10 + i));
-      igc[i] = boost::make_shared<OrbitDataImageGroundConnection>(
+      igc[i] = std::make_shared<OrbitDataImageGroundConnection>(
           orb[i], t, cam, dem, img[i], "Image " + std::to_string(i));
     }
   }
   Time tmin;
-  boost::shared_ptr<Camera> cam;
-  boost::shared_ptr<Dem> dem;
-  boost::shared_ptr<OrbitOffsetCorrection> orb[2];
-  boost::shared_ptr<RasterImage> img[2];
-  boost::shared_ptr<OrbitDataImageGroundConnection> igc[2];
+  std::shared_ptr<Camera> cam;
+  std::shared_ptr<Dem> dem;
+  std::shared_ptr<OrbitOffsetCorrection> orb[2];
+  std::shared_ptr<RasterImage> img[2];
+  std::shared_ptr<OrbitDataImageGroundConnection> igc[2];
 };
 }
 
@@ -115,7 +115,7 @@ BOOST_FIXTURE_TEST_SUITE(igc_collection, IgcCollectionFixture)
 
 BOOST_AUTO_TEST_CASE(defaults)
 {
-  std::vector<boost::shared_ptr<ImageGroundConnection>> v;
+  std::vector<std::shared_ptr<ImageGroundConnection>> v;
   v.emplace_back(igc[0]);
   v.emplace_back(igc[1]);
   MinimalCollection col(v);
@@ -179,17 +179,17 @@ BOOST_AUTO_TEST_CASE(defaults)
   os << col;
   BOOST_CHECK_EQUAL(os.str(), "IgcCollection");
   // Subset
-  boost::shared_ptr<IgcCollection> sub = col.subset(std::vector<int>(1, 1));
+  std::shared_ptr<IgcCollection> sub = col.subset(std::vector<int>(1, 1));
   BOOST_CHECK_EQUAL(sub->number_image(), 1);
   BOOST_CHECK(sub->image_ground_connection(0) == igc[1]);
   // The base class has no images
   struct Empty : public IgcCollection {
-    boost::shared_ptr<ImageGroundConnection>
+    std::shared_ptr<ImageGroundConnection>
     image_ground_connection(int) const override
     {
       throw Exception("none");
     }
-    boost::shared_ptr<IgcCollection>
+    std::shared_ptr<IgcCollection>
     subset(const std::vector<int>&) const override
     {
       throw Exception("none");
@@ -200,10 +200,10 @@ BOOST_AUTO_TEST_CASE(defaults)
 
 BOOST_AUTO_TEST_CASE(jacobian_parameter_fd)
 {
-  boost::shared_ptr<ShiftIgc> s0 = boost::make_shared<ShiftIgc>(10.0);
-  boost::shared_ptr<ShiftIgc> s1 = boost::make_shared<ShiftIgc>(30.0);
+  std::shared_ptr<ShiftIgc> s0 = std::make_shared<ShiftIgc>(10.0);
+  std::shared_ptr<ShiftIgc> s1 = std::make_shared<ShiftIgc>(30.0);
   s1->pl = 4.0;
-  std::vector<boost::shared_ptr<ImageGroundConnection>> v;
+  std::vector<std::shared_ptr<ImageGroundConnection>> v;
   v.emplace_back(s0);
   v.emplace_back(s1);
   IgcArray col(v);
@@ -249,13 +249,12 @@ BOOST_AUTO_TEST_CASE(serialize)
   if(!have_serialize_supported())
     return;
   // Base class serialization is exercised through IgcArray
-  std::vector<boost::shared_ptr<ImageGroundConnection>> v;
+  std::vector<std::shared_ptr<ImageGroundConnection>> v;
   v.emplace_back(igc[0]);
   v.emplace_back(igc[1]);
-  boost::shared_ptr<IgcCollection> col = boost::make_shared<IgcArray>(v);
+  std::shared_ptr<IgcCollection> col = std::make_shared<IgcArray>(v);
   std::string d = serialize_write_string(col);
-  boost::shared_ptr<IgcCollection> colr =
-      serialize_read_string<IgcCollection>(d);
+  std::shared_ptr<IgcCollection> colr = serialize_read_string<IgcCollection>(d);
   BOOST_CHECK_EQUAL(colr->number_image(), 2);
   BOOST_CHECK_EQUAL(colr->title(1), "Image 1");
   BOOST_CHECK_EQUAL(colr->parameter().rows(), col->parameter().rows());

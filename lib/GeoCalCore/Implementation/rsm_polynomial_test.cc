@@ -1,7 +1,7 @@
 #include "unit_test_support.h"
 #include "rsm_polynomial.h"
 #include "geocal_exception.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <sstream>
 using namespace GeoCal;
 using namespace blitz;
@@ -308,11 +308,11 @@ BOOST_AUTO_TEST_CASE(serialize)
   if(!have_serialize_supported())
     return;
   r1.fitted_coefficent(fexpect1);
-  boost::shared_ptr<RsmPolynomial> r = boost::make_shared<RsmPolynomial>(r1);
+  std::shared_ptr<RsmPolynomial> r = std::make_shared<RsmPolynomial>(r1);
   std::string d = serialize_write_string(r);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RsmPolynomial> rr = serialize_read_string<RsmPolynomial>(d);
+  std::shared_ptr<RsmPolynomial> rr = serialize_read_string<RsmPolynomial>(d);
   BOOST_CHECK_MATRIX_CLOSE(r1.coefficient(), rr->coefficient());
   BOOST_CHECK_EQUAL(r1.is_denominator(), rr->is_denominator());
   BOOST_CHECK_EQUAL(r1.max_order(), rr->max_order());

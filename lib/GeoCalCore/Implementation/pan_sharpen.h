@@ -21,24 +21,24 @@ class PanSharpenHelper;
 
 class PanSharpen : public CalcRasterMultiBand {
 public:
-  PanSharpen(const boost::shared_ptr<RasterImage>& Pan,
-             const boost::shared_ptr<RasterImageMultiBand>& Mul,
+  PanSharpen(const std::shared_ptr<RasterImage>& Pan,
+             const std::shared_ptr<RasterImageMultiBand>& Mul,
              bool Force_rpc = false, bool Log_progress = true);
 
   // To help with debugging, these are the pieces that make up the pan
   // sharpen calculation. These pieces are subset to cover the same
   // area and are at the same resolution.
-  boost::shared_ptr<RasterImage> psmooth, pansub;
-  boost::shared_ptr<RasterImageMultiBand> mag, mulsub;
+  std::shared_ptr<RasterImage> psmooth, pansub;
+  std::shared_ptr<RasterImageMultiBand> mag, mulsub;
   Statistic psq_stat;
   Statistic isq_stat;
 protected:
   void calc(int Start_line, int Start_sample) const override;
 private:
-  void initialize(const boost::shared_ptr<ImageGroundConnection> Pan_ig,
-                  const boost::shared_ptr<ImageGroundConnection> Ms_ig,
+  void initialize(const std::shared_ptr<ImageGroundConnection> Pan_ig,
+                  const std::shared_ptr<ImageGroundConnection> Ms_ig,
                   bool Remove_rpc, bool Log_progress);
-  boost::shared_ptr<PanSharpenHelper> phelp;
+  std::shared_ptr<PanSharpenHelper> phelp;
   blitz::Array<double, 3> to_hcs(const blitz::Array<double, 3>& ncs) const;
   void to_ncs(const blitz::Array<double, 3>& hcs) const;
   void iadj(blitz::Array<double, 2> i, const blitz::Array<double, 2>& pan_data,

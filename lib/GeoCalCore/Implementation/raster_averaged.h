@@ -24,7 +24,7 @@ namespace GeoCal {
 
 class RasterAveraged : public CalcRaster {
 public:
-  RasterAveraged(const boost::shared_ptr<RasterImage>& Data,
+  RasterAveraged(const std::shared_ptr<RasterImage>& Data,
                  int Number_line_per_pixel, int Number_sample_per_pixel,
                  bool Ignore_zero = false);
 
@@ -38,7 +38,7 @@ public:
   /// Pointer to high resolution image that this object is based on.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RasterImage>& high_resolution_image_ptr() const
+  const std::shared_ptr<RasterImage>& high_resolution_image_ptr() const
   {
     return raw_data_;
   }
@@ -67,7 +67,7 @@ protected:
   void calc(int Lstart, int Sstart) const override;
   RasterAveraged() = default;
 private:
-  boost::shared_ptr<RasterImage> raw_data_;
+  std::shared_ptr<RasterImage> raw_data_;
   bool ignore_zero_{};
   int number_line_per_pixel_{};
   int number_sample_per_pixel_{};
@@ -94,7 +94,7 @@ private:
 
 class RasterAveragedMultiBand : public CalcRasterMultiBand {
 public:
-  RasterAveragedMultiBand(const boost::shared_ptr<RasterImageMultiBand>& Data,
+  RasterAveragedMultiBand(const std::shared_ptr<RasterImageMultiBand>& Data,
                           int Number_line_per_pixel,
                           int Number_sample_per_pixel,
                           bool Ignore_zero = false);
@@ -112,8 +112,7 @@ public:
   /// Pointer to high resolution image that this object is based on.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RasterImageMultiBand>&
-  high_resolution_image_ptr() const
+  const std::shared_ptr<RasterImageMultiBand>& high_resolution_image_ptr() const
   {
     return raw_data_;
   }
@@ -142,7 +141,7 @@ protected:
   void calc(int Lstart, int Sstart) const override;
   RasterAveragedMultiBand() = default;
 private:
-  boost::shared_ptr<RasterImageMultiBand> raw_data_;
+  std::shared_ptr<RasterImageMultiBand> raw_data_;
   bool ignore_zero_{};
   int number_line_per_pixel_{};
   int number_sample_per_pixel_{};
@@ -157,7 +156,7 @@ private:
 
 class ImageMaskAveraged : public ImageMask {
 public:
-  ImageMaskAveraged(const boost::shared_ptr<ImageMask>& Data,
+  ImageMaskAveraged(const std::shared_ptr<ImageMask>& Data,
                     int Number_line_per_pixel, int Number_sample_per_pixel)
     : data_(Data), number_line_per_pixel_(Number_line_per_pixel),
       number_sample_per_pixel_(Number_sample_per_pixel)
@@ -174,7 +173,7 @@ public:
   /// Pointer to high resolution image mask that this object is based on.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<ImageMask>& high_resolution_image_mask_ptr() const
+  const std::shared_ptr<ImageMask>& high_resolution_image_mask_ptr() const
   {
     return data_;
   }
@@ -200,7 +199,7 @@ public:
 protected:
   ImageMaskAveraged() = default;
 private:
-  boost::shared_ptr<ImageMask> data_;
+  std::shared_ptr<ImageMask> data_;
   int number_line_per_pixel_{};
   int number_sample_per_pixel_{};
   GEOCAL_SERIALIZABLE();
@@ -216,7 +215,7 @@ private:
 class AveragedImageGroundConnection : public virtual ImageGroundConnection {
 public:
   AveragedImageGroundConnection(
-      const boost::shared_ptr<ImageGroundConnection> Igc,
+      const std::shared_ptr<ImageGroundConnection> Igc,
       int Number_line_per_pixel, int Number_sample_per_pixel,
       bool In_memory = false, bool Ignore_zero = false);
 
@@ -250,7 +249,7 @@ public:
   /// Underlying ImageGroundConnection.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<ImageGroundConnection>
+  std::shared_ptr<ImageGroundConnection>
   original_image_ground_connection() const
   {
     return ig_;
@@ -283,20 +282,20 @@ public:
   }
 
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override
+                      std::shared_ptr<CartesianFixed>& P) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) * number_line_per_pixel_ - 0.5,
                         (Ic.sample + 0.5) * number_sample_per_pixel_ - 0.5);
     return ig_->cf_look_vector(ic2, Lv, P);
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) * number_line_per_pixel_ - 0.5,
                         (Ic.sample + 0.5) * number_sample_per_pixel_ - 0.5);
     return ig_->ground_coordinate_dem(ic2, D);
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                   double H) const override
   {
@@ -341,7 +340,7 @@ protected:
   AveragedImageGroundConnection() = default;
 private:
   void init();
-  boost::shared_ptr<ImageGroundConnection> ig_;
+  std::shared_ptr<ImageGroundConnection> ig_;
   int number_line_per_pixel_{};
   int number_sample_per_pixel_{};
   bool in_memory_{};

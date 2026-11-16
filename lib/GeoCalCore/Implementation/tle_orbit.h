@@ -25,8 +25,8 @@ public:
   explicit TleOrbit(const std::string& Tle) : tle_(Tle), elem_filled_in(false)
   {
   }
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if

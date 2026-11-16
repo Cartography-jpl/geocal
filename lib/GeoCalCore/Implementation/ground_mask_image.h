@@ -26,8 +26,8 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit GroundMaskImage(boost::shared_ptr<RasterImage> Img,
-                           int Mask_value = 0, bool Outside_is_masked = false)
+  explicit GroundMaskImage(std::shared_ptr<RasterImage> Img, int Mask_value = 0,
+                           bool Outside_is_masked = false)
     : img(Img), maskv(Mask_value), outside_is_masked_(Outside_is_masked)
   {
   }
@@ -42,7 +42,7 @@ public:
   /// Underlying RasterImage.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RasterImage>& raster_image_ptr() const { return img; }
+  const std::shared_ptr<RasterImage>& raster_image_ptr() const { return img; }
 
   //-----------------------------------------------------------------------
   /// Value indicating masked data.
@@ -63,9 +63,9 @@ public:
 protected:
   GroundMaskImage() = default;
 private:
-  boost::shared_ptr<RasterImage> img; ///< Underlying image.
-  int maskv{};                        ///< Value that indicates
-                                      ///a masked point.
+  std::shared_ptr<RasterImage> img; ///< Underlying image.
+  int maskv{};                      ///< Value that indicates
+                                    ///a masked point.
   bool outside_is_masked_{};
   GEOCAL_SERIALIZABLE();
 };

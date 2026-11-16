@@ -58,8 +58,7 @@ public:
 
   void print(std::ostream& Os) const override { Os << "OrbitArray\n"; }
 protected:
-  boost::shared_ptr<QuaternionOrbitData>
-  orbit_data_create(Time T) const override;
+  std::shared_ptr<QuaternionOrbitData> orbit_data_create(Time T) const override;
   OrbitArray() = default;
   void init(const blitz::Array<double, 1>& Eph_time,
             const blitz::Array<double, 2>& Eph_pos,
@@ -112,7 +111,7 @@ inline void OrbitArray<PositionType, TimeCreatorType>::init(
     throw Exception("Quaternion needs to have 4 columns");
   // Do lazy evaluation of orbit data, since orbit file may be much
   // bigger than the times we are interested (e.g., a full day).
-  boost::shared_ptr<QuaternionOrbitData> null;
+  std::shared_ptr<QuaternionOrbitData> null;
   for(int i = 0; i < Att_time.rows(); ++i) {
     Time t = tc(Att_time(i));
     // att_map always goes from sc_to_refframe (e.g. sc_to_ci). If the
@@ -143,7 +142,7 @@ inline void OrbitArray<PositionType, TimeCreatorType>::init(
 //-----------------------------------------------------------------------
 
 template<class PositionType, class TimeCreatorType>
-inline boost::shared_ptr<QuaternionOrbitData>
+inline std::shared_ptr<QuaternionOrbitData>
 OrbitArray<PositionType, TimeCreatorType>::orbit_data_create(Time T) const
 {
   range_check_inclusive(T, min_time(), max_time());
@@ -175,8 +174,8 @@ OrbitArray<PositionType, TimeCreatorType>::orbit_data_create(Time T) const
     Time t1 = i2->first;
     interpolate(p1, v1, p2, v2, T - t1, t2 - t1, pos, vel);
   }
-  boost::shared_ptr<PositionType> pv(new PositionType(pos[0], pos[1], pos[2]));
-  return boost::shared_ptr<QuaternionOrbitData>(
+  std::shared_ptr<PositionType> pv(new PositionType(pos[0], pos[1], pos[2]));
+  return std::shared_ptr<QuaternionOrbitData>(
       new QuaternionOrbitData(T, pv, vel, att));
 }
 

@@ -7,7 +7,7 @@ namespace GeoCal {
 *******************************************************************/
 class MagnifyReplicate : public CalcRaster {
 public:
-  MagnifyReplicate(const boost::shared_ptr<RasterImage>& Data, int Magfactor,
+  MagnifyReplicate(const std::shared_ptr<RasterImage>& Data, int Magfactor,
                    int Number_tile = 4);
   void print(std::ostream& Os) const override
   {
@@ -16,16 +16,13 @@ public:
        << "  underlying raster: \n"
        << *raw_data << "\n";
   }
-  const boost::shared_ptr<RasterImage>& raw_data_ptr() const
-  {
-    return raw_data;
-  }
+  const std::shared_ptr<RasterImage>& raw_data_ptr() const { return raw_data; }
   int magfactor() const { return magfactor_; }
 protected:
   void calc(int Lstart, int Sstart) const override;
   MagnifyReplicate() = default;
 private:
-  boost::shared_ptr<RasterImage> raw_data;
+  std::shared_ptr<RasterImage> raw_data;
   int magfactor_{};
   GEOCAL_SERIALIZABLE();
 };

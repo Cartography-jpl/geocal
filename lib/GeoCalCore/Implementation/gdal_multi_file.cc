@@ -121,8 +121,8 @@ MapProjectedMultifileTile GdalMultiFile::get_file(int Line, int Sample) const
 {
   auto fname_list = loc_to_file.find_region(Line, Sample, 1, 1);
   for(auto& fname : fname_list) {
-    boost::shared_ptr<GdalMapProjectedImage> f =
-        boost::make_shared<GdalMapProjectedImage>(
+    std::shared_ptr<GdalMapProjectedImage> f =
+        std::make_shared<GdalMapProjectedImage>(
             fname, band_, number_tile_each_file, false, number_line_per_tile,
             number_sample_per_tile);
     ImageCoordinate ic =

@@ -6,7 +6,7 @@ using namespace GeoCal;
 /// Constructor.
 //-----------------------------------------------------------------------
 
-RasterSubSample::RasterSubSample(const boost::shared_ptr<RasterImage>& Data,
+RasterSubSample::RasterSubSample(const std::shared_ptr<RasterImage>& Data,
                                  int Number_line_per_pixel,
                                  int Number_sample_per_pixel)
   // The std::max is so that we get the range_min_check exception below,

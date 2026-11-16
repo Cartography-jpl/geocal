@@ -31,7 +31,7 @@ class Srtm90mDem : public DemMapInfo {
 public:
   explicit Srtm90mDem(
       const std::string& Dir, bool Outside_dem_is_error = true,
-      const boost::shared_ptr<Datum>& D = boost::shared_ptr<Datum>());
+      const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>());
 
   void change_to_geodetic360() override
   {
@@ -90,7 +90,7 @@ protected:
     return f->unchecked_read(Y_index, X_index);
   }
 private:
-  boost::shared_ptr<Srtm90mData> f;
+  std::shared_ptr<Srtm90mData> f;
   Srtm90mDem() = default;
   GEOCAL_SERIALIZABLE_SPLIT();
 };

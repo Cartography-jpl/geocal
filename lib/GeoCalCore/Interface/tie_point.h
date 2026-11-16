@@ -69,11 +69,11 @@ public:
   // Ground location.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate> ground_location() const
+  std::shared_ptr<GroundCoordinate> ground_location() const
   {
     return ground_location_;
   }
-  void ground_location(const boost::shared_ptr<GroundCoordinate>& Gc)
+  void ground_location(const std::shared_ptr<GroundCoordinate>& Gc)
   {
     ground_location_ = Gc;
   }
@@ -91,7 +91,7 @@ public:
   int number_image_location() const
   {
     int res = 0;
-    for(const boost::shared_ptr<ImageCoordinate>& i : ic_)
+    for(const std::shared_ptr<ImageCoordinate>& i : ic_)
       if(i)
         ++res;
     return res;
@@ -101,13 +101,13 @@ public:
   /// Image coordinate
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<ImageCoordinate> image_coordinate(int Image_index) const
+  std::shared_ptr<ImageCoordinate> image_coordinate(int Image_index) const
   {
     range_check(Image_index, 0, number_image());
     return ic_[static_cast<std::size_t>(Image_index)];
   }
   void image_coordinate(int Image_index,
-                        const boost::shared_ptr<ImageCoordinate>& Ic,
+                        const std::shared_ptr<ImageCoordinate>& Ic,
                         double Line_sigma = 0.1, double Sample_sigma = 0.1)
   {
     range_check(Image_index, 0, number_image());
@@ -145,14 +145,14 @@ public:
 private:
   int id_{};
   bool is_gcp_{};
-  boost::shared_ptr<GroundCoordinate> ground_location_;
-  std::vector<boost::shared_ptr<ImageCoordinate>> ic_;
+  std::shared_ptr<GroundCoordinate> ground_location_;
+  std::vector<std::shared_ptr<ImageCoordinate>> ic_;
   blitz::Array<double, 1> line_sigma_;
   blitz::Array<double, 1> sample_sigma_;
   GEOCAL_SERIALIZABLE();
 };
 
-using TiePointVector = std::vector<boost::shared_ptr<TiePoint>>;
+using TiePointVector = std::vector<std::shared_ptr<TiePoint>>;
 
 /****************************************************************/ /**
   This is a list of TiePoints with a few useful functions added.
@@ -176,10 +176,10 @@ public:
   }
 
   void add_ibis_file(const std::string& Ibis_fname,
-                     const boost::shared_ptr<RasterImage>& New_image,
-                     const boost::shared_ptr<Dem>& D);
+                     const std::shared_ptr<RasterImage>& New_image,
+                     const std::shared_ptr<Dem>& D);
   blitz::Array<double, 2>
-  data_array(const boost::shared_ptr<RasterImage>& Ref_image) const;
+  data_array(const std::shared_ptr<RasterImage>& Ref_image) const;
 
   //-----------------------------------------------------------------------
   /// Number of gcps.

@@ -32,7 +32,7 @@ public:
     std::string fname = test_data_dir() + "sample_orbit.h5";
     tmin = Time::time_acs(215077459.472);
 #ifdef HAVE_HDF5
-    boost::shared_ptr<Orbit> orb_uncorr(
+    std::shared_ptr<Orbit> orb_uncorr(
         new HdfOrbit<EciTod, TimeAcsCreator>(fname));
     orb.reset(new OrbitOffsetCorrection(orb_uncorr));
     orb->insert_position_time_point(tmin);
@@ -44,7 +44,7 @@ public:
                                    FrameCoordinate(1688.0, 1824.5),
                                    QuaternionCamera::LINE_IS_Y));
     dem.reset(new SimpleDem(100));
-    boost::shared_ptr<RasterImage> img;
+    std::shared_ptr<RasterImage> img;
     tspace = 1e-3;
     tt.reset(new RollingShutterConstantTimeTable(
         tmin, tmin + cam->number_line(0) * tspace, tspace));
@@ -52,12 +52,12 @@ public:
       igc.reset(new IgcRollingShutter(orb, tt, cam, dem, img));
   }
   Time tmin;
-  boost::shared_ptr<OrbitOffsetCorrection> orb;
-  boost::shared_ptr<QuaternionCamera> cam;
-  boost::shared_ptr<Dem> dem;
+  std::shared_ptr<OrbitOffsetCorrection> orb;
+  std::shared_ptr<QuaternionCamera> cam;
+  std::shared_ptr<Dem> dem;
   double tspace;
-  boost::shared_ptr<TimeTable> tt;
-  boost::shared_ptr<IgcRollingShutter> igc;
+  std::shared_ptr<TimeTable> tt;
+  std::shared_ptr<IgcRollingShutter> igc;
 };
 
 BOOST_FIXTURE_TEST_SUITE(igc_rolling_shutter, IgcRollingShutterFixture)
@@ -93,9 +93,9 @@ BOOST_AUTO_TEST_CASE(ground_position)
     return;
   // Check ground and spacecraft position by directly calculating
   ImageCoordinate ic(100, 200);
-  boost::shared_ptr<OrbitData> od = orb->orbit_data(tmin + 100 * tspace);
-  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
-  boost::shared_ptr<GroundCoordinate> gcexpect =
+  std::shared_ptr<OrbitData> od = orb->orbit_data(tmin + 100 * tspace);
+  std::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gcexpect =
       od->surface_intersect(*cam, FrameCoordinate(100, 200), *dem, 1, 0, 100);
   BOOST_CHECK(GeoCal::distance(*gc, *gcexpect) < 1e-2);
 }
@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE(cf_look_vector)
     return;
   // Check look vector and spacecraft position by directly calculating
   ImageCoordinate ic(100, 200);
-  boost::shared_ptr<OrbitData> od = orb->orbit_data(tmin + 100 * tspace);
+  std::shared_ptr<OrbitData> od = orb->orbit_data(tmin + 100 * tspace);
   BOOST_CHECK(GeoCal::distance(*igc->cf_look_vector_pos(ic),
                                *od->position_cf()) < 1e-2);
   CartesianFixedLookVector cl_expect =
@@ -153,7 +153,7 @@ BOOST_AUTO_TEST_CASE(cf_look_vector_arr)
   int subsamp_check = 2;
   Array<double, 7> cf_lv = igc->cf_look_vector_arr(
       lstart, sstart, nline, nsamp, nsub_line, nsub_samp, nintegration_step);
-  boost::shared_ptr<OrbitData> od = orb->orbit_data(tmin + line_check * tspace);
+  std::shared_ptr<OrbitData> od = orb->orbit_data(tmin + line_check * tspace);
   Array<double, 2> cf_lv_check =
       cf_lv(line_check - lstart, samp_check - sstart, subline_check,
             subsamp_check, integration_step, Range::all(), Range::all());
@@ -175,7 +175,7 @@ BOOST_AUTO_TEST_CASE(jacobian)
   if(!orb)
     return;
   igc->add_identity_gradient();
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       igc->ground_coordinate(ImageCoordinate(100, 200));
   Array<double, 2> jac_calc = igc->image_coordinate_jac_parm(*gc);
 
@@ -210,7 +210,7 @@ BOOST_AUTO_TEST_CASE(image_coordinate_timing)
     return;
   // Run image_coordinate a number of times to check the timing.
   ImageCoordinate ic(100, 200);
-  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
   for(int i = 0; i < 1000; ++i)
     ImageCoordinate ic_inner = igc->image_coordinate(*gc);
 }
@@ -223,8 +223,8 @@ BOOST_AUTO_TEST_CASE(handling_outside_points)
   // Test handling ground points either before or after the coverage
   // of the Igc
   Time local_tmin = igc->time_table()->min_time();
-  boost::shared_ptr<OrbitData> od = igc->orbit()->orbit_data(local_tmin - 10.0);
-  boost::shared_ptr<GroundCoordinate> gc = od->surface_intersect(
+  std::shared_ptr<OrbitData> od = igc->orbit()->orbit_data(local_tmin - 10.0);
+  std::shared_ptr<GroundCoordinate> gc = od->surface_intersect(
       *igc->camera(), FrameCoordinate(0, 100), igc->dem());
   BOOST_CHECK_THROW(igc->image_coordinate(*gc), ImageGroundConnectionFailed);
   Time tmax = igc->time_table()->max_time();
@@ -238,7 +238,7 @@ BOOST_AUTO_TEST_CASE(roll_sample_direction_not_supported)
 {
   if(!orb)
     return;
-  boost::shared_ptr<RasterImage> img;
+  std::shared_ptr<RasterImage> img;
   BOOST_CHECK_THROW(IgcRollingShutter(orb, tt, cam, dem, img,
                                       IgcRollingShutter::ROLL_SAMPLE_DIRECTION),
                     Exception);
@@ -274,7 +274,7 @@ BOOST_AUTO_TEST_CASE(print)
 {
   if(!orb)
     return;
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(2, 2));
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(2, 2));
   IgcRollingShutter igc2(orb, tt, cam, dem, img);
   std::ostringstream os;
   os << igc2;
@@ -291,10 +291,10 @@ BOOST_AUTO_TEST_CASE(approx_height)
   if(!orb)
     return;
   ImageCoordinate ic(100, 200);
-  boost::shared_ptr<OrbitData> od = orb->orbit_data(tmin + 100 * tspace);
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<OrbitData> od = orb->orbit_data(tmin + 100 * tspace);
+  std::shared_ptr<GroundCoordinate> gc =
       igc->ground_coordinate_approx_height(ic, 50.0);
-  boost::shared_ptr<GroundCoordinate> gcexpect =
+  std::shared_ptr<GroundCoordinate> gcexpect =
       od->reference_surface_intersect_approximate(
           *cam, FrameCoordinate(100, 200), 0, 50.0);
   BOOST_CHECK(GeoCal::distance(*gc, *gcexpect) < 1e-2);
@@ -323,15 +323,15 @@ BOOST_AUTO_TEST_CASE(image_coordinate_with_status)
   if(!orb)
     return;
   ImageCoordinate ic(100, 200);
-  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
   ImageCoordinate res;
   bool success = false;
   igc->image_coordinate_with_status(*gc, res, success);
   BOOST_CHECK(success);
   BOOST_CHECK(res == ic);
   // Point before the time table
-  boost::shared_ptr<OrbitData> od = igc->orbit()->orbit_data(tmin - 10.0);
-  boost::shared_ptr<GroundCoordinate> gcout = od->surface_intersect(
+  std::shared_ptr<OrbitData> od = igc->orbit()->orbit_data(tmin - 10.0);
+  std::shared_ptr<GroundCoordinate> gcout = od->surface_intersect(
       *igc->camera(), FrameCoordinate(0, 100), igc->dem());
   igc->image_coordinate_with_status(*gcout, res, success);
   BOOST_CHECK(!success);
@@ -344,7 +344,7 @@ BOOST_AUTO_TEST_CASE(collinearity_residual)
   if(!orb)
     return;
   ImageCoordinate ic(100, 200);
-  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
   // At the true image coordinate the residual is zero
   Array<double, 1> r = igc->collinearity_residual(*gc, ic);
   BOOST_CHECK_SMALL(r(0), 1e-4);
@@ -362,13 +362,13 @@ BOOST_AUTO_TEST_CASE(collinearity_residual_jacobian)
     return;
   igc->add_identity_gradient();
   ImageCoordinate ic(100, 200);
-  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
   Array<double, 2> jac = igc->collinearity_residual_jacobian(*gc, ic);
   int np = jac.cols() - 3;
   BOOST_CHECK_EQUAL(np, igc->parameter_subset().rows());
   Array<double, 1> r0 = igc->collinearity_residual(*gc, ic);
   // Finite difference for the cf position part (last 3 columns).
-  boost::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
   for(int i = 0; i < 3; ++i) {
     std::array<double, 3> p = cf->position;
     double eps = 0.1;
@@ -406,12 +406,12 @@ BOOST_AUTO_TEST_CASE(replace_components)
   if(!orb)
     return;
   ImageCoordinate ic(100, 200);
-  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
   // Replacing the camera with an identical copy gives the same result
   igc->camera(cam);
   BOOST_CHECK(igc->image_coordinate(*gc) == ic);
   // Changing the camera focal length moves the ground point
-  boost::shared_ptr<QuaternionCamera> cam2(new QuaternionCamera(*cam));
+  std::shared_ptr<QuaternionCamera> cam2(new QuaternionCamera(*cam));
   cam2->focal_length(cam->focal_length() * 1.01);
   igc->camera(cam2);
   BOOST_CHECK(GeoCal::distance(*igc->ground_coordinate(ic), *gc) > 0.5);
@@ -433,7 +433,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(igc);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<IgcRollingShutter> igcr =
+  std::shared_ptr<IgcRollingShutter> igcr =
       serialize_read_string<IgcRollingShutter>(d);
   ImageCoordinate ic(100, 200);
   BOOST_CHECK(igcr->image_coordinate(*igc->ground_coordinate(ic)) == ic);
@@ -454,14 +454,14 @@ BOOST_AUTO_TEST_CASE(expected_points)
   if(!std::filesystem::exists(
          "/data/geocal_test_data/igccol_rolling_shutter.xml"))
     return;
-  boost::shared_ptr<IgcCollection> igccol = serialize_read<IgcCollection>(
+  std::shared_ptr<IgcCollection> igccol = serialize_read<IgcCollection>(
       "/data/geocal_test_data/igccol_rolling_shutter.xml");
-  boost::shared_ptr<ImageGroundConnection> local_igc =
+  std::shared_ptr<ImageGroundConnection> local_igc =
       igccol->image_ground_connection(10);
   // Generate expected results
   if(false) {
     std::vector<ImageCoordinate> iclist;
-    std::vector<boost::shared_ptr<GroundCoordinate>> gclist;
+    std::vector<std::shared_ptr<GroundCoordinate>> gclist;
     for(int i = 0; i < local_igc->number_line() - 1; i += 10)
       for(int j = 0; j < local_igc->number_sample(); j += 10) {
         ImageCoordinate ic(i + 0.5, j);
@@ -480,7 +480,7 @@ BOOST_AUTO_TEST_CASE(expected_points)
   }
   // Read previously generated test data.
   std::vector<ImageCoordinate> iclist;
-  std::vector<boost::shared_ptr<GroundCoordinate>> gclist;
+  std::vector<std::shared_ptr<GroundCoordinate>> gclist;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
   std::ifstream is(
       "/data/geocal_test_data/igccol_rolling_shutter_test_expect.dat");

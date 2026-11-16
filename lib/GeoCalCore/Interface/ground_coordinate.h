@@ -7,7 +7,7 @@
 #include <ostream>
 #include <sstream>
 #include <array>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 
@@ -89,7 +89,7 @@ public:
   /// Convert to CartesianFixed.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixed> convert_to_cf() const = 0;
+  virtual std::shared_ptr<CartesianFixed> convert_to_cf() const = 0;
 
   //-----------------------------------------------------------------------
   /// Naif code for planet
@@ -118,7 +118,7 @@ public:
   /// Convert to a CartesianFixed.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixed>
+  virtual std::shared_ptr<CartesianFixed>
   convert_to_cf(const Time& T) const = 0;
 
   //-----------------------------------------------------------------------
@@ -161,7 +161,7 @@ public:
   /// Create an instance of whatever type of CartesianInertial this is.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianInertial>
+  virtual std::shared_ptr<CartesianInertial>
   create(std::array<double, 3> P) const = 0;
 
   //-----------------------------------------------------------------------
@@ -171,7 +171,7 @@ public:
   /// derived classes for the approximation used.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianInertial>
+  virtual std::shared_ptr<CartesianInertial>
   reference_surface_intersect_approximate(
       const CartesianInertialLookVector& Cl,
       double Height_reference_surface = 0) const = 0;
@@ -248,7 +248,7 @@ public:
   /// This calls create.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<CartesianFixed> convert_to_cf() const override
+  std::shared_ptr<CartesianFixed> convert_to_cf() const override
   {
     return create(position);
   }
@@ -257,14 +257,14 @@ public:
   /// Convert to CartesianInertial
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianInertial>
+  virtual std::shared_ptr<CartesianInertial>
   convert_to_ci(const Time& T) const = 0;
 
   //-----------------------------------------------------------------------
   /// Create an instance of whatever type of CartesianFixed this is.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixed>
+  virtual std::shared_ptr<CartesianFixed>
   create(std::array<double, 3> P) const = 0;
 
   //-----------------------------------------------------------------------
@@ -274,7 +274,7 @@ public:
   /// derived classes for the approximation used.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<CartesianFixed>
+  virtual std::shared_ptr<CartesianFixed>
   reference_surface_intersect_approximate(
       const CartesianFixedLookVector& Cl,
       double Height_reference_surface = 0) const = 0;
@@ -309,7 +309,7 @@ inline void
 GroundCoordinate::lat_lon_height(double& Latitude, double& Longitude,
                                  double& Height_reference_surface) const
 {
-  boost::shared_ptr<CartesianFixed> cf = convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = convert_to_cf();
   Latitude = cf->latitude();
   Longitude = cf->longitude();
   Height_reference_surface = cf->height_reference_surface();
@@ -331,14 +331,14 @@ double distance(const GroundCoordinate& G1, const GroundCoordinate& G2);
 
 void convert_position_and_velocity(const Time& T, const CartesianFixed& Cf,
                                    const std::array<double, 3>& Vel_cf,
-                                   boost::shared_ptr<CartesianInertial>& Ci,
+                                   std::shared_ptr<CartesianInertial>& Ci,
                                    std::array<double, 3>& Vel_ci);
 
 void convert_position_and_velocity(
     const TimeWithDerivative& T, const CartesianFixed& Cf,
     const std::array<AutoDerivative<double>, 3>& Cf_with_der,
     const std::array<AutoDerivative<double>, 3>& Vel_cf,
-    boost::shared_ptr<CartesianInertial>& Ci,
+    std::shared_ptr<CartesianInertial>& Ci,
     std::array<AutoDerivative<double>, 3>& Ci_with_der,
     std::array<AutoDerivative<double>, 3>& Vel_ci,
     boost::math::quaternion<AutoDerivative<double>>& Cf_to_ci_q);
@@ -352,7 +352,7 @@ inline void convert_position_and_velocity(
     const TimeWithDerivative& T, const CartesianFixed& Cf,
     const std::array<AutoDerivative<double>, 3>& Cf_with_der,
     const std::array<AutoDerivative<double>, 3>& Vel_cf,
-    boost::shared_ptr<CartesianInertial>& Ci,
+    std::shared_ptr<CartesianInertial>& Ci,
     std::array<AutoDerivative<double>, 3>& Ci_with_der,
     std::array<AutoDerivative<double>, 3>& Vel_ci)
 {
@@ -363,7 +363,7 @@ inline void convert_position_and_velocity(
 
 void convert_position_and_velocity(const Time& T, const CartesianInertial& Ci,
                                    const std::array<double, 3>& Vel_ci,
-                                   boost::shared_ptr<CartesianFixed>& Cf,
+                                   std::shared_ptr<CartesianFixed>& Cf,
                                    std::array<double, 3>& Vel_cf,
                                    boost::math::quaternion<double>& Ci_to_cf_q);
 
@@ -375,7 +375,7 @@ void convert_position_and_velocity(const Time& T, const CartesianInertial& Ci,
 inline void convert_position_and_velocity(const Time& T,
                                           const CartesianInertial& Ci,
                                           const std::array<double, 3>& Vel_ci,
-                                          boost::shared_ptr<CartesianFixed>& Cf,
+                                          std::shared_ptr<CartesianFixed>& Cf,
                                           std::array<double, 3>& Vel_cf)
 {
   boost::math::quaternion<double> junk;
@@ -386,7 +386,7 @@ void convert_position_and_velocity(
     const TimeWithDerivative& T, const CartesianInertial& Ci,
     const std::array<AutoDerivative<double>, 3>& Ci_with_der,
     const std::array<AutoDerivative<double>, 3>& Vel_ci,
-    boost::shared_ptr<CartesianFixed>& Cf,
+    std::shared_ptr<CartesianFixed>& Cf,
     std::array<AutoDerivative<double>, 3>& Cf_with_der,
     std::array<AutoDerivative<double>, 3>& Vel_cf,
     boost::math::quaternion<AutoDerivative<double>>& Ci_to_cf_q);
@@ -400,7 +400,7 @@ inline void convert_position_and_velocity(
     const TimeWithDerivative& T, const CartesianInertial& Ci,
     const std::array<AutoDerivative<double>, 3>& Ci_with_der,
     const std::array<AutoDerivative<double>, 3>& Vel_ci,
-    boost::shared_ptr<CartesianFixed>& Cf,
+    std::shared_ptr<CartesianFixed>& Cf,
     std::array<AutoDerivative<double>, 3>& Cf_with_der,
     std::array<AutoDerivative<double>, 3>& Vel_cf)
 {

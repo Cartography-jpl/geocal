@@ -165,7 +165,7 @@ private:
 
 class SubCamera : public Camera {
 public:
-  SubCamera(const boost::shared_ptr<Camera>& Cam, int Start_line,
+  SubCamera(const std::shared_ptr<Camera>& Cam, int Start_line,
             int Start_sample, int Number_line, int Number_sample)
     : cam_(Cam), start_line_(Start_line), start_sample_(Start_sample),
       number_line_(Number_line), number_sample_(Number_sample)
@@ -217,11 +217,11 @@ public:
     return cam_->sc_look_vector_with_derivative(fc, Band);
   }
   void print(std::ostream& Os) const override;
-  const boost::shared_ptr<Camera>& full_camera() const { return cam_; }
+  const std::shared_ptr<Camera>& full_camera() const { return cam_; }
   int start_line() const { return start_line_; }
   int start_sample() const { return start_sample_; }
 private:
-  boost::shared_ptr<Camera> cam_;
+  std::shared_ptr<Camera> cam_;
   int start_line_{}, start_sample_{}, number_line_{}, number_sample_{};
   SubCamera() = default;
   GEOCAL_SERIALIZABLE();

@@ -20,9 +20,9 @@ GEOCAL_IMPLEMENT(Eci);
 /// Convert to CartesianFixed.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed> Eci::convert_to_cf(const Time& T) const
+std::shared_ptr<CartesianFixed> Eci::convert_to_cf(const Time& T) const
 {
-  boost::shared_ptr<CartesianFixed> res(new Ecr);
+  std::shared_ptr<CartesianFixed> res(new Ecr);
   CartesianFixed::toolkit_coordinate_interface->to_fixed(EARTH_NAIF_CODE, T,
                                                          *this, *res);
   return res;
@@ -49,8 +49,7 @@ void Eci::print(std::ostream& Os) const
 /// isn't an ellipsoid), but for many purposes this is close enough.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianInertial>
-Eci::reference_surface_intersect_approximate(
+std::shared_ptr<CartesianInertial> Eci::reference_surface_intersect_approximate(
     const CartesianInertialLookVector& Cl,
     double Height_reference_surface) const
 {

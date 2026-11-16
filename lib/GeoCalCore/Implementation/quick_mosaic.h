@@ -23,7 +23,7 @@ namespace GeoCal {
 class QuickMosaic : public CalcRaster {
 public:
   QuickMosaic(const MapInfo& Mi,
-              const std::vector<boost::shared_ptr<RasterImage>>& Img_list,
+              const std::vector<std::shared_ptr<RasterImage>>& Img_list,
               int Number_tile_line = -1, int Number_tile_sample = -1,
               double Fill_value = 0.0);
 
@@ -31,7 +31,7 @@ public:
   /// Underlying image list
   //-----------------------------------------------------------------------
 
-  const std::vector<boost::shared_ptr<RasterImage>>& image_list() const
+  const std::vector<std::shared_ptr<RasterImage>>& image_list() const
   {
     return img_list_;
   }
@@ -42,7 +42,7 @@ protected:
   QuickMosaic() = default;
 private:
   double fill_value_{};
-  std::vector<boost::shared_ptr<RasterImage>> img_list_;
+  std::vector<std::shared_ptr<RasterImage>> img_list_;
   GEOCAL_SERIALIZABLE();
 };
 }

@@ -40,16 +40,15 @@ namespace GeoCal {
 
 class RpcImage : public RasterImageVariable {
 public:
-  RpcImage(const boost::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
-           const boost::shared_ptr<Dem>& D, const MapInfo& Mi,
-           int Avg_fact = -1);
+  RpcImage(const std::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
+           const std::shared_ptr<Dem>& D, const MapInfo& Mi, int Avg_fact = -1);
 
   //-----------------------------------------------------------------------
   /// DEM.
   //-----------------------------------------------------------------------
 
   const Dem& dem() const { return *dem_; }
-  boost::shared_ptr<Dem> dem_ptr() const { return dem_; }
+  std::shared_ptr<Dem> dem_ptr() const { return dem_; }
   MapInfo map_info_bounding() const;
   void map_info_bounding_update();
 
@@ -58,7 +57,7 @@ public:
   //-----------------------------------------------------------------------
 
   const RasterImage& raw_image() const { return *raw_img_; }
-  boost::shared_ptr<RasterImage> raw_image_ptr() const { return raw_img_; }
+  std::shared_ptr<RasterImage> raw_image_ptr() const { return raw_img_; }
 
   //-----------------------------------------------------------------------
   /// Return pixel value at given line and sample.
@@ -98,7 +97,7 @@ public:
   /// blunders.
   //-----------------------------------------------------------------------
 
-  const std::vector<boost::shared_ptr<GroundCoordinate>>&
+  const std::vector<std::shared_ptr<GroundCoordinate>>&
   reference_image_ground_point() const
   {
     return gref;
@@ -111,7 +110,7 @@ public:
   /// blunders.
   //-----------------------------------------------------------------------
 
-  const std::vector<boost::shared_ptr<GroundCoordinate>>&
+  const std::vector<std::shared_ptr<GroundCoordinate>>&
   new_image_ground_point() const
   {
     return gnew;
@@ -124,7 +123,7 @@ public:
   /// it failed.
   //-----------------------------------------------------------------------
 
-  const std::vector<boost::shared_ptr<GroundCoordinate>>&
+  const std::vector<std::shared_ptr<GroundCoordinate>>&
   failed_ground_point() const
   {
     return failed_gp;
@@ -173,17 +172,17 @@ public:
     return raw_img_->copy_needs_double();
   }
 private:
-  boost::shared_ptr<Dem> dem_;             ///< DEM.
-  boost::shared_ptr<RasterImage> raw_img_; ///< Raw image
-  boost::shared_ptr<RasterImage> img_avg_;
+  std::shared_ptr<Dem> dem_;             ///< DEM.
+  std::shared_ptr<RasterImage> raw_img_; ///< Raw image
+  std::shared_ptr<RasterImage> img_avg_;
   ///< Image, possibly averaged.
   int line_avg_fact_{9};   ///< Factor we have averaged by.
   int sample_avg_fact_{9}; ///< Factor we have averaged by.
-  std::vector<boost::shared_ptr<GroundCoordinate>> gref;
+  std::vector<std::shared_ptr<GroundCoordinate>> gref;
   ///< List of points in reference image
-  std::vector<boost::shared_ptr<GroundCoordinate>> gnew;
+  std::vector<std::shared_ptr<GroundCoordinate>> gnew;
   ///< List of points in new image
-  std::vector<boost::shared_ptr<GroundCoordinate>> failed_gp;
+  std::vector<std::shared_ptr<GroundCoordinate>> failed_gp;
   ///< List of points in reference image
   ///that failed image matching.
   std::vector<int> im_diagnostic; ///< Code for why point failed image
@@ -202,7 +201,7 @@ private:
   std::vector<double> dist;   ///< Distance between points.
   std::vector<ImageCoordinate> ip_grid;
   ///< Interest points.
-  boost::shared_ptr<RasterImage> ref_img;
+  std::shared_ptr<RasterImage> ref_img;
   /// Reference image to use during
   /// matching and interest point.
   void set_ref_img(const RasterImage& Ref_img, const RasterImage& New_img);

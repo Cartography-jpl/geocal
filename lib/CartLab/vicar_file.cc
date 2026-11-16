@@ -830,13 +830,13 @@ void VicarFile::rpc(const Rpc& V)
   // VICAR expects NITF corners when it finds an RPC. We estimiate this
   // by finding the corners at the height offset of the RPC.
   SimpleDem d(V.height_offset);
-  boost::shared_ptr<GroundCoordinate> g1 =
+  std::shared_ptr<GroundCoordinate> g1 =
       V.ground_coordinate(ImageCoordinate(0, 0), d);
-  boost::shared_ptr<GroundCoordinate> g2 =
+  std::shared_ptr<GroundCoordinate> g2 =
       V.ground_coordinate(ImageCoordinate(0, number_sample() - 1), d);
-  boost::shared_ptr<GroundCoordinate> g3 = V.ground_coordinate(
+  std::shared_ptr<GroundCoordinate> g3 = V.ground_coordinate(
       ImageCoordinate(number_line() - 1, number_sample() - 1), d);
-  boost::shared_ptr<GroundCoordinate> g4 =
+  std::shared_ptr<GroundCoordinate> g4 =
       V.ground_coordinate(ImageCoordinate(number_line() - 1, 0), d);
   label_set("NITF_CORNERLAT1", to_s2(g1->latitude()), "GEOTIFF");
   label_set("NITF_CORNERLON1", to_s2(g1->longitude()), "GEOTIFF");
@@ -856,7 +856,7 @@ void VicarFile::rpc(const Rpc& V)
 /// file.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<Rsm> VicarFile::rsm() const
+std::shared_ptr<Rsm> VicarFile::rsm() const
 {
   std::string fname;
   if(has_label("GEOTIFF RSM_NITF_FILE"))
@@ -882,7 +882,7 @@ boost::shared_ptr<Rsm> VicarFile::rsm() const
 /// file.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<ImageGroundConnection> VicarFile::igc_glas_gfm() const
+std::shared_ptr<ImageGroundConnection> VicarFile::igc_glas_gfm() const
 {
   std::string fname;
   if(has_label("GEOTIFF GLAS_GFM_NITF_FILE"))
@@ -908,7 +908,7 @@ boost::shared_ptr<ImageGroundConnection> VicarFile::igc_glas_gfm() const
 /// file.
 //-----------------------------------------------------------------------
 
-void VicarFile::rsm(const boost::shared_ptr<Rsm>& V, rsm_file_type File_type)
+void VicarFile::rsm(const std::shared_ptr<Rsm>& V, rsm_file_type File_type)
 {
   std::string ext = ".xml";
   if(File_type == RSM_NITF_FILE) {
@@ -962,9 +962,8 @@ void VicarFile::rsm(const boost::shared_ptr<Rsm>& V, rsm_file_type File_type)
 /// file.
 //-----------------------------------------------------------------------
 
-void VicarFile::igc_glas_gfm(
-    const boost::shared_ptr<ImageGroundConnection>& Igc,
-    glas_gfm_file_type File_type)
+void VicarFile::igc_glas_gfm(const std::shared_ptr<ImageGroundConnection>& Igc,
+                             glas_gfm_file_type File_type)
 {
   std::string ext = ".xml";
   if(File_type == GLAS_GFM_NITF_FILE) {

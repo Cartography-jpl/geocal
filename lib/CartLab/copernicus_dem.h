@@ -86,8 +86,8 @@ class CopernicusDem : public DemMapInfo {
 public:
   explicit CopernicusDem(const std::string& Dirbase = "",
                          bool Outside_dem_is_error = true,
-                         const boost::shared_ptr<Datum>& D =
-                             boost::shared_ptr<Datum>(new DatumGeoid96()));
+                         const std::shared_ptr<Datum>& D =
+                             std::shared_ptr<Datum>(new DatumGeoid96()));
 
   void change_to_geodetic360() override
   {
@@ -133,7 +133,7 @@ public:
     Os << "  Outside Dem is error: " << outside_dem_is_error() << "\n";
   }
 private:
-  boost::shared_ptr<CopernicusDemData> f;
+  std::shared_ptr<CopernicusDemData> f;
   std::string dbname, dirbase;
   GEOCAL_SERIALIZABLE();
 };

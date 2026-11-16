@@ -1,6 +1,6 @@
 #include "raster_image.h"
 #include <iostream>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include "geocal_serialize_support.h"
 
 using namespace GeoCal;
@@ -207,9 +207,9 @@ void RasterImage::write(int Lstart, int Sstart,
 double RasterImage::grid_center_line_resolution() const
 {
   ImageCoordinate ic(number_line() / 2, number_sample() / 2);
-  boost::shared_ptr<GroundCoordinate> gc1 = ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc1 = ground_coordinate(ic);
   ic.line += 1;
-  boost::shared_ptr<GroundCoordinate> gc2 = ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc2 = ground_coordinate(ic);
   return distance(*gc1, *gc2);
 }
 
@@ -223,9 +223,9 @@ double RasterImage::grid_center_line_resolution() const
 double RasterImage::grid_center_sample_resolution() const
 {
   ImageCoordinate ic(number_line() / 2, number_sample() / 2);
-  boost::shared_ptr<GroundCoordinate> gc1 = ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc1 = ground_coordinate(ic);
   ic.sample += 1;
-  boost::shared_ptr<GroundCoordinate> gc2 = ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc2 = ground_coordinate(ic);
   return distance(*gc1, *gc2);
 }
 

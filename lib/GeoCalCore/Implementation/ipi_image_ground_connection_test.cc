@@ -20,22 +20,22 @@ BOOST_AUTO_TEST_CASE(basic_test)
 {
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + 1000 * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
   int band = 0;
-  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
-  boost::shared_ptr<Dem> dem(new SimpleDem());
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
+  std::shared_ptr<Dem> dem(new SimpleDem());
+  std::shared_ptr<RasterImage> img(
       new MemoryRasterImage(100, cam->number_sample(0)));
   IpiImageGroundConnection igc(ipi, dem, img);
 
   ImageCoordinate ic(999, 30);
-  boost::shared_ptr<GroundCoordinate> gc = igc.ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = igc.ground_coordinate(ic);
   ImageCoordinate ic2 = igc.image_coordinate(*gc);
   BOOST_CHECK(fabs(ic2.line - ic.line) < 1.0 / 16);
   BOOST_CHECK(fabs(ic2.sample - ic.sample) < 1.0 / 16);
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       igc.ground_coordinate_approx_height(ic, 100);
   ImageCoordinate ic3 = igc.image_coordinate(*gc2);
   BOOST_CHECK(fabs(ic3.line - ic.line) < 1.0 / 16);
@@ -51,26 +51,26 @@ BOOST_AUTO_TEST_CASE(pushframe_test)
 {
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + 1000 * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
   int nline_framelet = 10;
-  boost::shared_ptr<Camera> cam = boost::make_shared<SimpleCamera>(
+  std::shared_ptr<Camera> cam = std::make_shared<SimpleCamera>(
       0, 0, 0, 123.8e-3, 18e-6, 21e-6, nline_framelet, 1500);
-  boost::shared_ptr<TimeTable> tt =
-      boost::make_shared<ConstantSpacingFrameletTimeTable>(
-          tmin, tmax, nline_framelet, 0.17);
+  std::shared_ptr<TimeTable> tt =
+      std::make_shared<ConstantSpacingFrameletTimeTable>(tmin, tmax,
+                                                         nline_framelet, 0.17);
   int band = 0;
-  boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
-  boost::shared_ptr<Dem> dem(new SimpleDem());
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
+  std::shared_ptr<Dem> dem(new SimpleDem());
+  std::shared_ptr<RasterImage> img(
       new MemoryRasterImage(100, cam->number_sample(0)));
-  auto igc = boost::make_shared<IpiImageGroundConnection>(ipi, dem, img);
+  auto igc = std::make_shared<IpiImageGroundConnection>(ipi, dem, img);
 
   ImageCoordinate ic(999, 30);
-  boost::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = igc->ground_coordinate(ic);
   ImageCoordinate ic2 = igc->image_coordinate(*gc);
   BOOST_CHECK(fabs(ic2.line - ic.line) < 1.0 / 16);
   BOOST_CHECK(fabs(ic2.sample - ic.sample) < 1.0 / 16);
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       igc->ground_coordinate_approx_height(ic, 100);
   ImageCoordinate ic3 = igc->image_coordinate(*gc2);
   BOOST_CHECK(fabs(ic3.line - ic.line) < 1.0 / 16);
@@ -97,13 +97,13 @@ struct IpiIgcSetup {
     igc.reset(new IpiImageGroundConnection(ipi, dem, img, "Test", 30, 9000));
   }
   Time tmin, tmax;
-  boost::shared_ptr<Orbit> orb;
-  boost::shared_ptr<QuaternionCamera> cam;
-  boost::shared_ptr<TimeTable> tt;
-  boost::shared_ptr<Ipi> ipi;
-  boost::shared_ptr<Dem> dem;
-  boost::shared_ptr<RasterImage> img;
-  boost::shared_ptr<IpiImageGroundConnection> igc;
+  std::shared_ptr<Orbit> orb;
+  std::shared_ptr<QuaternionCamera> cam;
+  std::shared_ptr<TimeTable> tt;
+  std::shared_ptr<Ipi> ipi;
+  std::shared_ptr<Dem> dem;
+  std::shared_ptr<RasterImage> img;
+  std::shared_ptr<IpiImageGroundConnection> igc;
 };
 }
 
@@ -132,17 +132,17 @@ BOOST_AUTO_TEST_CASE(cf_look_vector)
   IpiIgcSetup t;
   ImageCoordinate ic(100, 700);
   CartesianFixedLookVector lv;
-  boost::shared_ptr<CartesianFixed> p;
+  std::shared_ptr<CartesianFixed> p;
   t.igc->cf_look_vector(ic, lv, p);
   Time tm = t.tmin + 100 * 40.8e-3;
-  boost::shared_ptr<OrbitData> od = t.orb->orbit_data(tm);
+  std::shared_ptr<OrbitData> od = t.orb->orbit_data(tm);
   BOOST_CHECK(GeoCal::distance(*p, *od->position_cf()) < 1e-3);
   CartesianFixedLookVector lv2 =
       od->cf_look_vector(t.cam->sc_look_vector(FrameCoordinate(0, 700), 0));
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(lv.look_vector[i], lv2.look_vector[i], 1e-5);
   // The ground point is where the ray hits the surface.
-  boost::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
   BOOST_CHECK_SMALL(gc->height_reference_surface(), 1e-2);
 }
 
@@ -164,7 +164,7 @@ BOOST_AUTO_TEST_CASE(cf_look_vector_arr)
   // Check one point against a direct calculation. With 1 subpixel the
   // point is the center of the pixel, which is the plain pixel coordinate.
   CartesianFixedLookVector lv;
-  boost::shared_ptr<CartesianFixed> p;
+  std::shared_ptr<CartesianFixed> p;
   t.igc->cf_look_vector(ImageCoordinate(lstart, sstart), lv, p);
   for(int k = 0; k < 3; ++k) {
     BOOST_CHECK_CLOSE(a3(0, 0, 0, 0, 0, 0, k),
@@ -179,10 +179,10 @@ BOOST_AUTO_TEST_CASE(outside_time_range)
   IpiIgcSetup t;
   // Image coordinate beyond the end of the time table is after the orbit end
   // for the ground calculation.
-  boost::shared_ptr<TimeTable> tt2(new ConstantSpacingTimeTable(
+  std::shared_ptr<TimeTable> tt2(new ConstantSpacingTimeTable(
       t.tmin - 10.0, t.tmax + 10000.0 * 40.8e-3, 40.8e-3));
-  boost::shared_ptr<Orbit> korb(new KeplerOrbit(t.tmin, t.tmax));
-  boost::shared_ptr<Ipi> ipi2(new Ipi(korb, t.cam, 0, t.tmin, t.tmax, tt2));
+  std::shared_ptr<Orbit> korb(new KeplerOrbit(t.tmin, t.tmax));
+  std::shared_ptr<Ipi> ipi2(new Ipi(korb, t.cam, 0, t.tmin, t.tmax, tt2));
   IpiImageGroundConnection igc2(ipi2, t.dem, t.img);
   BOOST_CHECK_THROW(igc2.ground_coordinate(ImageCoordinate(5000, 100)),
                     ImageGroundConnectionFailed);
@@ -209,7 +209,7 @@ BOOST_AUTO_TEST_CASE(collinearity_residual)
 {
   IpiIgcSetup t;
   ImageCoordinate ic(100, 700);
-  boost::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
   blitz::Array<double, 1> r = t.igc->collinearity_residual(*gc, ic);
   BOOST_CHECK_SMALL(r(0), 1e-3);
   BOOST_CHECK_SMALL(r(1), 1e-3);
@@ -231,7 +231,7 @@ BOOST_AUTO_TEST_CASE(jacobians)
   t.cam->fit_focal_length(true);
   t.cam->add_identity_gradient();
   ImageCoordinate ic(100, 700);
-  boost::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = t.igc->ground_coordinate(ic);
   blitz::Array<double, 1> p0(t.cam->parameter_subset());
   int np = p0.rows();
   BOOST_REQUIRE_EQUAL(np, 4);
@@ -286,7 +286,7 @@ BOOST_AUTO_TEST_CASE(jacobians)
       BOOST_CHECK_SMALL(cjac(j, i) - (rp(j) - rm(j)) / (2 * eps[i]),
                         1e-3 * scale + 1e-4);
   }
-  boost::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();
   for(int i = 0; i < 3; ++i) {
     std::array<double, 3> pp = cf->position, pm = cf->position;
     double h = 1.0;
@@ -320,7 +320,7 @@ BOOST_AUTO_TEST_CASE(jacobian_sample_time_coupling)
   t.cam->fit_delta(false);
   t.cam->fit_focal_length(false);
   t.cam->add_identity_gradient();
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       t.igc->ground_coordinate(ImageCoordinate(100, 700));
   blitz::Array<double, 2> jac = t.igc->image_coordinate_jac_parm(*gc);
   blitz::Array<double, 1> p0(t.cam->parameter_subset());
@@ -347,7 +347,7 @@ BOOST_AUTO_TEST_CASE(timing_test)
   return;
   // This has been slow to run. Put this is a unit test so we can look
   // at this with valgrind and try to speed up.
-  boost::shared_ptr<IpiImageGroundConnection> igc =
+  std::shared_ptr<IpiImageGroundConnection> igc =
       serialize_read<IpiImageGroundConnection>(
           "/home/smyth/Local/MarsRsm/ctx1_igc.xml");
   //const int nline = 100;

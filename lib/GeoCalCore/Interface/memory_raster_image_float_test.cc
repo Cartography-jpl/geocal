@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(map_info_constructor)
 {
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
              60, 52.5, 56, 10, 8);
   MemoryRasterImageFloat im(mi);
   BOOST_CHECK_EQUAL(im.number_line(), 8);
@@ -89,11 +89,11 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<MemoryRasterImageFloat> im(
+  std::shared_ptr<MemoryRasterImageFloat> im(
       new MemoryRasterImageFloat(3, 4, 0.0));
   im->unchecked_write(1, 2, 2.75);
   std::string d = serialize_write_string(im);
-  boost::shared_ptr<MemoryRasterImageFloat> r =
+  std::shared_ptr<MemoryRasterImageFloat> r =
       serialize_read_string<MemoryRasterImageFloat>(d);
   BOOST_CHECK_EQUAL(r->number_line(), 3);
   BOOST_CHECK_EQUAL(r->number_sample(), 4);

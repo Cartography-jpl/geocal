@@ -3,7 +3,7 @@
 #include "dem.h"
 #include "geodetic.h"
 #include "printable.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <vector>
 
 namespace GeoCal {
@@ -45,7 +45,7 @@ public:
   /// specialization of this class.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<GroundCoordinate>
+  virtual std::shared_ptr<GroundCoordinate>
   convert_from_coordinate(double X, double Y, double Z = 0) const = 0;
 
   //-----------------------------------------------------------------------
@@ -60,7 +60,7 @@ public:
   //-----------------------------------------------------------------------
   /// Convert and create a coordinate.
   //-----------------------------------------------------------------------
-  virtual boost::shared_ptr<GroundCoordinate>
+  virtual std::shared_ptr<GroundCoordinate>
   create(const GroundCoordinate& Gc) const
   {
     double x, y, z;
@@ -108,10 +108,10 @@ public:
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
-    return boost::shared_ptr<GroundCoordinate>(new Geodetic(Y, X, Z));
+    return std::shared_ptr<GroundCoordinate>(new Geodetic(Y, X, Z));
   }
 
   //-----------------------------------------------------------------------
@@ -168,10 +168,10 @@ public:
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
-    return boost::shared_ptr<GroundCoordinate>(new Geodetic360(Y, X, Z));
+    return std::shared_ptr<GroundCoordinate>(new Geodetic360(Y, X, Z));
   }
 
   //-----------------------------------------------------------------------
@@ -231,10 +231,10 @@ public:
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
-    return boost::shared_ptr<GroundCoordinate>(
+    return std::shared_ptr<GroundCoordinate>(
         new Geodetic(Y * Constant::rad_to_deg, X * Constant::rad_to_deg, Z));
   }
 
@@ -294,11 +294,11 @@ public:
   /// degrees, and Z is height is in meters.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
     double x = X * Constant::rad_to_deg;
-    return boost::shared_ptr<GroundCoordinate>(
+    return std::shared_ptr<GroundCoordinate>(
         new Geodetic(Y * Constant::rad_to_deg, (x > 180 ? x - 360 : x), Z));
   }
 

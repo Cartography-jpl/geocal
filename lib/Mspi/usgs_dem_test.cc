@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_CASE(usgs_dem_data_real_database)
     double longitude = -119.263411;
     double lat = (latitude + (1.0 / 10800.0));
     double lon = (longitude + (.5 / 10800.0));
-    boost::shared_ptr<GroundCoordinate> gc(
+    std::shared_ptr<GroundCoordinate> gc(
         usgs_data.map_info().coordinate_converter().convert_from_coordinate(
             lon, lat));
 
@@ -43,7 +43,7 @@ BOOST_AUTO_TEST_CASE(usgs_dem)
 {
   // DatumGeoid96 might not be available, so for the test just use a
   // SimpleDatum.
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   UsgsDem d(test_data_dir() + "usgs_dem", false, datum);
   BOOST_CHECK_CLOSE(d.height_reference_surface(Geodetic(43.5, -68.5)), 10,
                     1e-4);
@@ -51,7 +51,7 @@ BOOST_AUTO_TEST_CASE(usgs_dem)
 
 BOOST_AUTO_TEST_CASE(usgs_dem_print_and_outside)
 {
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   UsgsDem d(test_data_dir() + "usgs_dem", false, datum);
   std::ostringstream os;
   os << d;
@@ -79,12 +79,12 @@ BOOST_AUTO_TEST_CASE(serialization_usgs_dem_data)
   if(!have_serialize_supported())
     return;
 
-  boost::shared_ptr<UsgsDemData> usgs_data(
+  std::shared_ptr<UsgsDemData> usgs_data(
       new UsgsDemData(test_data_dir() + "usgs_dem", false));
   std::string d = serialize_write_string(usgs_data);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<UsgsDemData> usgs_datar =
+  std::shared_ptr<UsgsDemData> usgs_datar =
       serialize_read_string<UsgsDemData>(d);
   double val =
       usgs_datar->interpolate(usgs_datar->coordinate(Geodetic(43.5, -68.5)));
@@ -97,13 +97,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
 
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
-  boost::shared_ptr<Dem> dem(
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Dem> dem(
       new UsgsDem(test_data_dir() + "usgs_dem", false, datum));
   std::string d = serialize_write_string(dem);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Dem> demr = serialize_read_string<Dem>(d);
+  std::shared_ptr<Dem> demr = serialize_read_string<Dem>(d);
   BOOST_CHECK_CLOSE(demr->height_reference_surface(Geodetic(43.5, -68.5)), 10,
                     1e-4);
 }
@@ -116,7 +116,7 @@ BOOST_AUTO_TEST_CASE(usgs_dem_real_database)
     return;
   // DatumGeoid96 might not be available, so for the test just use a
   // SimpleDatum.
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   UsgsDem d("/bigdata/bank/anc/DEM/USA10M/database", false, datum);
   double latitude = 34.904444;
   double longitude = -119.263411;
@@ -133,12 +133,12 @@ BOOST_AUTO_TEST_CASE(create_subset_file)
   if(!std::filesystem::is_directory("/bigdata/bank/anc/DEM/USA10M/database"))
     return;
   UsgsDemData d("/bigdata/bank/anc/DEM/USA10M/database");
-  std::vector<boost::shared_ptr<GroundCoordinate>> pt;
-  pt.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(40.5, -110.5)));
-  pt.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(37.5, -106.7)));
+  std::vector<std::shared_ptr<GroundCoordinate>> pt;
+  pt.push_back(std::shared_ptr<GroundCoordinate>(new Geodetic(40.5, -110.5)));
+  pt.push_back(std::shared_ptr<GroundCoordinate>(new Geodetic(37.5, -106.7)));
   d.create_subset_file("test_dem.tif", "gtiff", pt);
 
-  boost::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
   UsgsDem dtrue("/bigdata/bank/anc/DEM/USA10M/database", false, datum);
   GdalRasterImage d2("test_dem.tif");
   GdalDem dcreated("test_dem.tif", datum);

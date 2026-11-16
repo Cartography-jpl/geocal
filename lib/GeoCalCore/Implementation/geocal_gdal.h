@@ -6,7 +6,7 @@
 #include <gdal_priv.h>
 #include <ogr_spatialref.h>
 #include <iostream>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 namespace GdalRegister {
@@ -84,7 +84,7 @@ template<class T, std::size_t D> struct Conv<std::array<T, D>> {
 };
 }
 
-boost::shared_ptr<GDALDataset>
+std::shared_ptr<GDALDataset>
 gdal_openex(const std::string& Fname, bool Update = false,
             const std::string& Allowed_drivers = "",
             const std::string& Open_options = "",
@@ -98,15 +98,16 @@ Rpc gdal_rpc(const GDALDataset& D);
 void gdal_rpc(GDALDataset& D, const Rpc& R);
 // No RSM support yet
 void gdal_map_info(GDALDataset& D, const MapInfo& M);
-boost::shared_ptr<GDALDataset>
+std::shared_ptr<GDALDataset>
 gdal_create_dataset(const std::string& Fname, const std::string& Driver_name,
                     int Number_line, int Number_sample, int Number_band,
                     GDALDataType Dt, const std::string& Options);
-boost::shared_ptr<GDALDataset>
-gdal_create_copy(const std::string& Fname, const std::string& Driver_name,
-                 const GDALDataset& Source_dataset, const std::string& Options,
-                 bool Log_progress = false);
-boost::shared_ptr<GDALDataset>
+std::shared_ptr<GDALDataset> gdal_create_copy(const std::string& Fname,
+                                              const std::string& Driver_name,
+                                              const GDALDataset& Source_dataset,
+                                              const std::string& Options,
+                                              bool Log_progress = false);
+std::shared_ptr<GDALDataset>
 gdal_create_erdas(const std::string& Fname, const GDALDataset& Source_dataset,
                   bool Log_progress = false);
 
@@ -148,7 +149,7 @@ public:
   /// The underlying dataset object.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<GDALDataset>& data_set() const { return data_set_; }
+  const std::shared_ptr<GDALDataset>& data_set() const { return data_set_; }
 
   //-----------------------------------------------------------------------
   /// Flush data to disk
@@ -257,7 +258,7 @@ protected:
   /// Underlying dataset.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GDALDataset> data_set_;
+  std::shared_ptr<GDALDataset> data_set_;
 
   //-----------------------------------------------------------------------
   /// Underlying raster band. Note that although we have a pointer, the
@@ -309,7 +310,7 @@ public:
   /// site listed above for details)
   //-----------------------------------------------------------------------
 
-  explicit Gdal(const boost::shared_ptr<GDALDataset>& Data_set, int Band_id = 1,
+  explicit Gdal(const std::shared_ptr<GDALDataset>& Data_set, int Band_id = 1,
                 int Number_tile = 4, int Tile_number_line = -1,
                 int Tile_number_sample = -1)
   {
@@ -317,7 +318,7 @@ public:
     initialize(Band_id, Number_tile, Tile_number_line, Tile_number_sample);
   }
 
-  Gdal(const boost::shared_ptr<GDALDataset>& Data_set, GDALRasterBand* Rb,
+  Gdal(const std::shared_ptr<GDALDataset>& Data_set, GDALRasterBand* Rb,
        int Number_tile = 4, int Tile_number_line = -1,
        int Tile_number_sample = -1)
   {

@@ -11,7 +11,7 @@ BOOST_FIXTURE_TEST_SUITE(ground_mspi_igc, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   Time tstart = Time::parse_time("1996-07-03T04:13:47.987654Z") + 10;
-  boost::shared_ptr<GroundCoordinate> p(new Geodetic(50, 60, 1));
+  std::shared_ptr<GroundCoordinate> p(new Geodetic(50, 60, 1));
   std::vector<Time> time_tag;
   time_tag.push_back(tstart + 0 * 5.1);
   time_tag.push_back(tstart + 1 * 5.1);
@@ -19,7 +19,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   GroundMspiIgc igc(tstart, p, 45.0, -10.0, 1.7, time_tag,
                     test_data_dir() + "ground_mspi_camera_test.config", 2);
   CartesianFixedLookVector lv;
-  boost::shared_ptr<CartesianFixed> p2;
+  std::shared_ptr<CartesianFixed> p2;
   igc.cf_look_vector(ImageCoordinate(0, 0), lv, p2);
   LnLookVector ln(lv, *p2);
   BOOST_CHECK_CLOSE(ln.view_zenith(), 1.75848329e+00 * Constant::rad_to_deg,
@@ -47,7 +47,7 @@ double dot(const std::array<double, 3>& a, const std::array<double, 3>& b)
 BOOST_AUTO_TEST_CASE(look_vectors)
 {
   Time tstart = Time::parse_time("1996-07-03T04:13:47.987654Z") + 10;
-  boost::shared_ptr<GroundCoordinate> p(new Geodetic(50, 60, 1));
+  std::shared_ptr<GroundCoordinate> p(new Geodetic(50, 60, 1));
   std::vector<Time> time_tag;
   time_tag.push_back(tstart + 0 * 5.1);
   time_tag.push_back(tstart + 1 * 5.1);
@@ -70,10 +70,10 @@ BOOST_AUTO_TEST_CASE(look_vectors)
   std::array<double, 3> pl1 = unit(igc.pixel_look(100));
   BOOST_CHECK(acos(dot(pl0, pl1)) > 1e-5);
   // Constructing with a camera gives the same result as the config file
-  boost::shared_ptr<QuaternionCamera> cam(new MspiCamera(cfg));
+  std::shared_ptr<QuaternionCamera> cam(new MspiCamera(cfg));
   GroundMspiIgc igc2(tstart, p, 45.0, -10.0, 1.7, time_tag, cam, 2);
   CartesianFixedLookVector lv1, lv2;
-  boost::shared_ptr<CartesianFixed> p1, p2;
+  std::shared_ptr<CartesianFixed> p1, p2;
   igc.cf_look_vector(ImageCoordinate(1.5, 200), lv1, p1);
   igc2.cf_look_vector(ImageCoordinate(1.5, 200), lv2, p2);
   for(std::size_t i = 0; i < 3; ++i)
@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE(look_vectors)
   // determined).
   ImageCoordinate ic(0.5, 300);
   CartesianFixedLookVector lv3;
-  boost::shared_ptr<CartesianFixed> p3;
+  std::shared_ptr<CartesianFixed> p3;
   igc.cf_look_vector(ic, lv3, p3);
   std::array<double, 3> dir = lv3.direction();
   Ecr pt(p3->position[0] + 100 * dir[0], p3->position[1] + 100 * dir[1],
@@ -105,22 +105,22 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   Time tstart = Time::parse_time("1996-07-03T04:13:47.987654Z") + 10;
-  boost::shared_ptr<GroundCoordinate> p(new Geodetic(50, 60, 1));
+  std::shared_ptr<GroundCoordinate> p(new Geodetic(50, 60, 1));
   std::vector<Time> time_tag;
   time_tag.push_back(tstart + 0 * 5.1);
   time_tag.push_back(tstart + 1 * 5.1);
   time_tag.push_back(tstart + 2 * 5.1);
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new GroundMspiIgc(tstart, p, 45.0, -10.0, 1.7, time_tag,
                         test_data_dir() + "ground_mspi_camera_test.config", 2));
   std::string d = serialize_write_string(igc);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<ImageGroundConnection> igcr =
+  std::shared_ptr<ImageGroundConnection> igcr =
       serialize_read_string<ImageGroundConnection>(d);
 
   CartesianFixedLookVector lv;
-  boost::shared_ptr<CartesianFixed> p2;
+  std::shared_ptr<CartesianFixed> p2;
   igcr->cf_look_vector(ImageCoordinate(0, 0), lv, p2);
   LnLookVector ln(lv, *p2);
   BOOST_CHECK_CLOSE(ln.view_zenith(), 1.75848329e+00 * Constant::rad_to_deg,

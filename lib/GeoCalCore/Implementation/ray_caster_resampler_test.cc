@@ -20,14 +20,14 @@ public:
   {
     Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
     Time tmax = tmin + (10000 - 1) * 40.8e-3;
-    boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+    std::shared_ptr<Orbit> orb(new KeplerOrbit);
     // Have camera only 10 samples, just so unit test runs faster
     cam.reset(new SimpleCamera(58 * Constant::deg_to_rad,
                                -2.7 * Constant::deg_to_rad, 0, 123.8e-3, 18e-6,
                                21e-6, 1, 10));
-    boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
-    boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
-    boost::shared_ptr<Dem> dem(new SimpleDem());
+    std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+    std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
+    std::shared_ptr<Dem> dem(new SimpleDem());
     img.reset(new MemoryRasterImage(100, cam->number_sample(0), 0));
     igc.reset(new IpiImageGroundConnection(ipi, dem, img));
     // Map covering the ground of the first nline lines, with a margin
@@ -41,7 +41,7 @@ public:
         maxlat = std::max(maxlat, g.latitude());
       }
     double margin = 10 * res_deg;
-    boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
+    std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
     double ulx = minlon - margin, uly = maxlat + margin;
     double lrx = maxlon + margin, lry = minlat - margin;
     int nx = static_cast<int>(ceil((lrx - ulx) / res_deg));
@@ -49,9 +49,9 @@ public:
     mi.reset(new MapInfo(conv, ulx, uly, ulx + nx * res_deg, uly - ny * res_deg,
                          nx, ny));
   }
-  boost::shared_ptr<IgcRayCaster> caster() const
+  std::shared_ptr<IgcRayCaster> caster() const
   {
-    return boost::make_shared<IgcRayCaster>(igc, 1, 0, nline);
+    return std::make_shared<IgcRayCaster>(igc, 1, 0, nline);
   }
   // Map pixel (line, sample) where ground point of an image pixel is
   void expected_map_pixel(int l, int s, double& map_line,
@@ -62,17 +62,17 @@ public:
   }
   const int nline = 20;
   const double res_deg = 0.001; // about 100 m
-  boost::shared_ptr<SimpleCamera> cam;
-  boost::shared_ptr<MemoryRasterImage> img;
-  boost::shared_ptr<IpiImageGroundConnection> igc;
-  boost::shared_ptr<MapInfo> mi;
+  std::shared_ptr<SimpleCamera> cam;
+  std::shared_ptr<MemoryRasterImage> img;
+  std::shared_ptr<IpiImageGroundConnection> igc;
+  std::shared_ptr<MapInfo> mi;
 };
 
 BOOST_FIXTURE_TEST_SUITE(ray_caster_resampler, RayCasterResamplerFixture)
 
 BOOST_AUTO_TEST_CASE(ray_cast_matches_igc)
 {
-  boost::shared_ptr<IgcRayCaster> rc = caster();
+  std::shared_ptr<IgcRayCaster> rc = caster();
   RayCasterResampler rcr(rc, mi);
   BOOST_CHECK(rcr.ray_caster() == rc);
   BOOST_CHECK(rcr.map_info() == mi);
@@ -121,7 +121,7 @@ BOOST_AUTO_TEST_CASE(ray_cast_matches_igc)
 
 BOOST_AUTO_TEST_CASE(final_radiance)
 {
-  boost::shared_ptr<IgcRayCaster> rc = caster();
+  std::shared_ptr<IgcRayCaster> rc = caster();
   RayCasterResampler rcr(rc, mi);
   Array<int, 6> res(nline, rc->shape(1), rc->shape(2), rc->shape(3),
                     rc->shape(4), 2);
@@ -190,7 +190,7 @@ BOOST_AUTO_TEST_CASE(final_radiance)
 
 BOOST_AUTO_TEST_CASE(failure_paths)
 {
-  boost::shared_ptr<IgcRayCaster> rc = caster();
+  std::shared_ptr<IgcRayCaster> rc = caster();
   RayCasterResampler rcr(rc, mi);
   // Not big enough for the number of positions
   Array<int, 6> res_small(nline - 1, rc->shape(1), rc->shape(2), rc->shape(3),
@@ -234,11 +234,11 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<IgcRayCaster> rc = caster();
-  boost::shared_ptr<RayCasterResampler> rcr =
-      boost::make_shared<RayCasterResampler>(rc, mi);
+  std::shared_ptr<IgcRayCaster> rc = caster();
+  std::shared_ptr<RayCasterResampler> rcr =
+      std::make_shared<RayCasterResampler>(rc, mi);
   std::string d = serialize_write_string(rcr);
-  boost::shared_ptr<RayCasterResampler> rcrr =
+  std::shared_ptr<RayCasterResampler> rcrr =
       serialize_read_string<RayCasterResampler>(d);
   BOOST_CHECK_EQUAL(rcrr->map_info()->number_x_pixel(), mi->number_x_pixel());
   BOOST_CHECK_EQUAL(rcrr->map_info()->number_y_pixel(), mi->number_y_pixel());

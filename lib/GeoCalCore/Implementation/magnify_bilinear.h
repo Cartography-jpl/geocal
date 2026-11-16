@@ -21,7 +21,7 @@ namespace GeoCal {
 *******************************************************************/
 class MagnifyBilinear : public CalcRaster {
 public:
-  MagnifyBilinear(const boost::shared_ptr<RasterImage>& Data, int Magfactor,
+  MagnifyBilinear(const std::shared_ptr<RasterImage>& Data, int Magfactor,
                   int Number_tile = 4);
 
   //-----------------------------------------------------------------------
@@ -80,7 +80,7 @@ public:
        << "  underlying raster: \n"
        << *raw_data << "\n";
   }
-  const boost::shared_ptr<RasterImage>& underlying_data() const
+  const std::shared_ptr<RasterImage>& underlying_data() const
   {
     return raw_data;
   }
@@ -88,7 +88,7 @@ public:
 protected:
   void calc(int Lstart, int Sstart) const override;
 private:
-  boost::shared_ptr<RasterImage> raw_data;
+  std::shared_ptr<RasterImage> raw_data;
   int magfactor;
 };
 
@@ -103,8 +103,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
   MagnifyBilinearImageGroundConnection(
-      const boost::shared_ptr<ImageGroundConnection>& Ig_original,
-      int Magfactor)
+      const std::shared_ptr<ImageGroundConnection>& Ig_original, int Magfactor)
     : ig_(Ig_original), magfactor_(Magfactor)
   {
     dem_ = Ig_original->dem_ptr();
@@ -112,7 +111,7 @@ public:
   }
 
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override
+                      std::shared_ptr<CartesianFixed>& P) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) / magfactor_ - 0.5,
                         (Ic.sample + 0.5) / magfactor_ - 0.5);
@@ -123,14 +122,14 @@ public:
   /// Return ground coordinate that goes with a particular image coordinate.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     ImageCoordinate ic2((Ic.line + 0.5) / magfactor_ - 0.5,
                         (Ic.sample + 0.5) / magfactor_ - 0.5);
     return ig_->ground_coordinate_dem(ic2, D);
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                   double H) const override
   {
@@ -222,7 +221,7 @@ public:
   /// Underlying ImageGroundConnection.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<ImageGroundConnection>
+  std::shared_ptr<ImageGroundConnection>
   original_image_ground_connection() const
   {
     return ig_;
@@ -235,7 +234,7 @@ public:
   int magnification_factor() const { return magfactor_; }
 
 private:
-  boost::shared_ptr<ImageGroundConnection> ig_;
+  std::shared_ptr<ImageGroundConnection> ig_;
   int magfactor_;
 };
 

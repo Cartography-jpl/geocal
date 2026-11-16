@@ -28,8 +28,7 @@ public:
   /// levels are then only used for the initial guess of the next
   /// level.
   //-----------------------------------------------------------------------
-  PyramidImageMatcher(const boost::shared_ptr<ImageMatcher>& Im,
-                      int start_level,
+  PyramidImageMatcher(const std::shared_ptr<ImageMatcher>& Im, int start_level,
                       bool Only_accept_finest_resolution = false)
     : match_(Im), start_level_(start_level),
       only_accept_finest_resolution_(Only_accept_finest_resolution)
@@ -41,7 +40,7 @@ public:
   /// Underlying image matcher.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<ImageMatcher> underlying_matcher() const { return match_; }
+  std::shared_ptr<ImageMatcher> underlying_matcher() const { return match_; }
 
   //-----------------------------------------------------------------------
   /// If true, we only accept points that can be matched at the finest
@@ -69,7 +68,7 @@ public:
 protected:
   PyramidImageMatcher() = default;
 private:
-  boost::shared_ptr<ImageMatcher> match_;
+  std::shared_ptr<ImageMatcher> match_;
   int start_level_{};
   bool only_accept_finest_resolution_{};
   GEOCAL_SERIALIZABLE();

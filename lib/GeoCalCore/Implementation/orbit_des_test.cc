@@ -27,7 +27,7 @@ BOOST_AUTO_TEST_CASE(pos_csephb)
   if(false)
     std::cerr << os.str() << "\n";
   std::istringstream is(os.str());
-  boost::shared_ptr<PosCsephb> p2 = PosCsephb::des_read(is);
+  std::shared_ptr<PosCsephb> p2 = PosCsephb::des_read(is);
   BOOST_CHECK(fabs(p2->min_time() - t) < 1e-6);
   BOOST_CHECK_CLOSE(p2->max_time() - t, 100.0, 1e-4);
   BOOST_CHECK_CLOSE(p2->pos_vel(t)(0), -1788501.0, 1e-4);
@@ -51,7 +51,7 @@ BOOST_AUTO_TEST_CASE(att_csattb)
   if(false)
     std::cerr << os.str() << "\n";
   std::istringstream is(os.str());
-  boost::shared_ptr<AttCsattb> att2 = AttCsattb::des_read(is);
+  std::shared_ptr<AttCsattb> att2 = AttCsattb::des_read(is);
   BOOST_CHECK(fabs(att2->min_time() - t) < 1e-6);
   BOOST_CHECK_CLOSE(att2->max_time() - t, 100.0, 1e-4);
   BOOST_CHECK_EQUAL(att2->is_cf(), att.is_cf());
@@ -100,13 +100,13 @@ BOOST_AUTO_TEST_CASE(orbit_des)
 {
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
   KeplerOrbit korb(t, t + 100.0);
-  OrbitDes orb(boost::make_shared<PosCsephb>(korb, 1.0, PosCsephb::LAGRANGE,
-                                             PosCsephb::LAGRANGE_5),
-               boost::make_shared<AttCsattb>(korb, 1.0, AttCsattb::LAGRANGE,
-                                             AttCsattb::LAGRANGE_3));
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img(
+  OrbitDes orb(std::make_shared<PosCsephb>(korb, 1.0, PosCsephb::LAGRANGE,
+                                           PosCsephb::LAGRANGE_5),
+               std::make_shared<AttCsattb>(korb, 1.0, AttCsattb::LAGRANGE,
+                                           AttCsattb::LAGRANGE_3));
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img(
       new ConstantRasterImage(cam->number_line(0), cam->number_sample(0), 10));
   ImageCoordinate ic(1.0, 1504 / 2);
   for(Time ti = orb.min_time(); ti < orb.max_time(); ti += 0.5) {
@@ -186,11 +186,11 @@ BOOST_AUTO_TEST_CASE(serialization_pos_csephb)
     return;
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
   KeplerOrbit korb(t, t + 100.0);
-  boost::shared_ptr<PosCsephb> p = boost::make_shared<PosCsephb>(korb, 1.0);
+  std::shared_ptr<PosCsephb> p = std::make_shared<PosCsephb>(korb, 1.0);
   std::string d = serialize_write_string(p);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<PosCsephb> pr = serialize_read_string<PosCsephb>(d);
+  std::shared_ptr<PosCsephb> pr = serialize_read_string<PosCsephb>(d);
   BOOST_CHECK_CLOSE(pr->min_time() - t, 0.0, 1e-4);
   BOOST_CHECK_CLOSE(pr->max_time() - t, 100.0, 1e-4);
   BOOST_CHECK_CLOSE(pr->pos_vel(t)(0), -1788501.0, 1e-4);
@@ -204,11 +204,11 @@ BOOST_AUTO_TEST_CASE(serialization_att_csattb)
     return;
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
   KeplerOrbit korb(t, t + 100.0);
-  boost::shared_ptr<AttCsattb> att = boost::make_shared<AttCsattb>(korb, 1.0);
+  std::shared_ptr<AttCsattb> att = std::make_shared<AttCsattb>(korb, 1.0);
   std::string d = serialize_write_string(att);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<AttCsattb> attr = serialize_read_string<AttCsattb>(d);
+  std::shared_ptr<AttCsattb> attr = serialize_read_string<AttCsattb>(d);
   BOOST_CHECK_CLOSE(attr->min_time() - t, 0.0, 1e-4);
   BOOST_CHECK_CLOSE(attr->max_time() - t, 100.0, 1e-4);
 }
@@ -219,13 +219,13 @@ BOOST_AUTO_TEST_CASE(serialization_orbit_des)
     return;
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
   KeplerOrbit korb(t, t + 100.0);
-  boost::shared_ptr<Orbit> orb =
-      boost::make_shared<OrbitDes>(boost::make_shared<PosCsephb>(korb, 1.0),
-                                   boost::make_shared<AttCsattb>(korb, 1.0));
+  std::shared_ptr<Orbit> orb =
+      std::make_shared<OrbitDes>(std::make_shared<PosCsephb>(korb, 1.0),
+                                 std::make_shared<AttCsattb>(korb, 1.0));
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Orbit> orbr = serialize_read_string<Orbit>(d);
+  std::shared_ptr<Orbit> orbr = serialize_read_string<Orbit>(d);
   BOOST_CHECK_CLOSE(orbr->min_time() - t, 0.0, 1e-4);
   BOOST_CHECK_CLOSE(orbr->max_time() - t, 100.0, 1e-4);
   BOOST_CHECK_CLOSE(orbr->position_ci(t)->position[0], -1788501.0, 1e-4);
@@ -240,7 +240,7 @@ BOOST_AUTO_TEST_CASE(snip_example)
   // conventions, we'll likely remove this test when we are done with it.
   return;
   // Test to sort out orientation etc.
-  boost::shared_ptr<OrbitDes> orb_des = serialize_read<OrbitDes>(
+  std::shared_ptr<OrbitDes> orb_des = serialize_read<OrbitDes>(
       "/home/smyth/Local/SNIP NITF Example/orb_des.xml");
   Time tm = Time::parse_time("2005-04-07T07:24:10Z");
   std::cerr << *orb_des->orbit_data(tm);
@@ -258,7 +258,7 @@ struct DesTruth {
   double pos_err(const PosCsephb& p, const Time& t) const
   {
     blitz::Array<double, 1> pv = p.pos_vel(t);
-    boost::shared_ptr<OrbitData> od = korb.orbit_data(t);
+    std::shared_ptr<OrbitData> od = korb.orbit_data(t);
     std::array<double, 3> e{};
     if(p.is_cf())
       e = od->position_cf()->position;
@@ -271,7 +271,7 @@ struct DesTruth {
   double vel_err(const PosCsephb& p, const Time& t) const
   {
     blitz::Array<double, 1> pv = p.pos_vel(t);
-    boost::shared_ptr<OrbitData> od = korb.orbit_data(t);
+    std::shared_ptr<OrbitData> od = korb.orbit_data(t);
     std::array<double, 3> e{};
     if(p.is_cf())
       e = od->velocity_cf();
@@ -283,8 +283,8 @@ struct DesTruth {
   }
   double att_err(const AttCsattb& a, const Time& t) const
   {
-    boost::shared_ptr<QuaternionOrbitData> od =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t));
+    std::shared_ptr<QuaternionOrbitData> od =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t));
     return quaternion_delta_angle(a.att_q(t),
                                   a.is_cf() ? od->sc_to_cf() : od->sc_to_ci());
   }
@@ -507,8 +507,8 @@ BOOST_AUTO_TEST_CASE(att_csattb_cf_and_options)
                AttCsattb::CARTESIAN_FIXED);
   BOOST_CHECK(af.is_cf());
   // The cf and ci attitudes differ by the rotation from ci to cf
-  boost::shared_ptr<QuaternionOrbitData> od =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(
           d.korb.orbit_data(d.t0 + 20));
   BOOST_CHECK_SMALL(quaternion_delta_angle(af.att_q(d.t0 + 20), od->sc_to_cf()),
                     1e-6);
@@ -569,7 +569,7 @@ BOOST_AUTO_TEST_CASE(des_write_read_options)
   std::ostringstream os;
   p.des_write(os);
   std::istringstream is(os.str());
-  boost::shared_ptr<PosCsephb> pr = PosCsephb::des_read(is);
+  std::shared_ptr<PosCsephb> pr = PosCsephb::des_read(is);
   BOOST_CHECK(pr->is_cf());
   BOOST_CHECK(pr->interpolation_type() == PosCsephb::LAGRANGE);
   BOOST_CHECK(pr->lagrange_order() == PosCsephb::LAGRANGE_7);
@@ -590,7 +590,7 @@ BOOST_AUTO_TEST_CASE(des_write_read_options)
   std::ostringstream os2;
   a.des_write(os2);
   std::istringstream is3(os2.str());
-  boost::shared_ptr<AttCsattb> ar = AttCsattb::des_read(is3);
+  std::shared_ptr<AttCsattb> ar = AttCsattb::des_read(is3);
   BOOST_CHECK(ar->is_cf());
   BOOST_CHECK(ar->interpolation_type() == AttCsattb::LAGRANGE);
   BOOST_CHECK(ar->lagrange_order() == AttCsattb::LAGRANGE_5);
@@ -607,12 +607,12 @@ BOOST_AUTO_TEST_CASE(orbit_des_options)
 {
   DesTruth d;
   // Time range is the overlap of the position and attitude
-  boost::shared_ptr<PosCsephb> p =
-      boost::make_shared<PosCsephb>(d.korb, d.t0 + 5, d.t0 + 60, 1.0,
-                                    PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_5);
-  boost::shared_ptr<AttCsattb> a =
-      boost::make_shared<AttCsattb>(d.korb, d.t0 + 10, d.t0 + 80, 1.0,
-                                    AttCsattb::LAGRANGE, AttCsattb::LAGRANGE_3);
+  std::shared_ptr<PosCsephb> p =
+      std::make_shared<PosCsephb>(d.korb, d.t0 + 5, d.t0 + 60, 1.0,
+                                  PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_5);
+  std::shared_ptr<AttCsattb> a =
+      std::make_shared<AttCsattb>(d.korb, d.t0 + 10, d.t0 + 80, 1.0,
+                                  AttCsattb::LAGRANGE, AttCsattb::LAGRANGE_3);
   OrbitDes orb(p, a);
   BOOST_CHECK_SMALL(orb.min_time() - (d.t0 + 10), 1e-6);
   BOOST_CHECK_SMALL(orb.max_time() - (d.t0 + 60), 1e-6);
@@ -624,13 +624,13 @@ BOOST_AUTO_TEST_CASE(orbit_des_options)
   // Orbit data matches the Kepler orbit data, including velocity
   for(double dt : {10.0, 33.3, 59.9}) {
     Time t = d.t0 + dt;
-    boost::shared_ptr<OrbitData> od = orb.orbit_data(t);
-    boost::shared_ptr<OrbitData> ok = d.korb.orbit_data(t);
+    std::shared_ptr<OrbitData> od = orb.orbit_data(t);
+    std::shared_ptr<OrbitData> ok = d.korb.orbit_data(t);
     BOOST_CHECK_SMALL(distance(*od->position_cf(), *ok->position_cf()), 1e-3);
     for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(od->velocity_ci()[i] - ok->velocity_ci()[i], 1e-2);
     // With derivative, same values
-    boost::shared_ptr<OrbitData> odd = orb.orbit_data(TimeWithDerivative(t));
+    std::shared_ptr<OrbitData> odd = orb.orbit_data(TimeWithDerivative(t));
     BOOST_CHECK_SMALL(distance(*odd->position_cf(), *ok->position_cf()), 1e-3);
   }
   std::ostringstream os;
@@ -647,11 +647,11 @@ BOOST_AUTO_TEST_CASE(orbit_des_frame_mismatch)
 {
   DesTruth d;
   // Position in inertial and attitude in cartesian fixed doesn't work
-  OrbitDes orb(boost::make_shared<PosCsephb>(
+  OrbitDes orb(std::make_shared<PosCsephb>(
                    d.korb, 1.0, PosCsephb::LINEAR, PosCsephb::NO_LAGRANGE,
                    PosCsephb::EPHEMERIS_QUALITY_GOOD, PosCsephb::ACTUAL,
                    PosCsephb::CARTESIAN_INERTIAL),
-               boost::make_shared<AttCsattb>(
+               std::make_shared<AttCsattb>(
                    d.korb, 1.0, AttCsattb::LINEAR, AttCsattb::NO_LAGRANGE,
                    AttCsattb::ATTITUDE_QUALITY_GOOD, AttCsattb::ACTUAL,
                    AttCsattb::CARTESIAN_FIXED));
@@ -664,24 +664,24 @@ BOOST_AUTO_TEST_CASE(orbit_des_cartesian_fixed_planet)
   DesTruth d;
   // Data in cartesian fixed, for a planet other than the Earth. This doesn't
   // need any conversion, so we can check the numbers directly.
-  boost::shared_ptr<PosCsephb> p = boost::make_shared<PosCsephb>(
+  std::shared_ptr<PosCsephb> p = std::make_shared<PosCsephb>(
       d.korb, 1.0, PosCsephb::LINEAR, PosCsephb::NO_LAGRANGE,
       PosCsephb::EPHEMERIS_QUALITY_GOOD, PosCsephb::ACTUAL,
       PosCsephb::CARTESIAN_FIXED);
-  boost::shared_ptr<AttCsattb> a = boost::make_shared<AttCsattb>(
+  std::shared_ptr<AttCsattb> a = std::make_shared<AttCsattb>(
       d.korb, 1.0, AttCsattb::LINEAR, AttCsattb::NO_LAGRANGE,
       AttCsattb::ATTITUDE_QUALITY_GOOD, AttCsattb::ACTUAL,
       AttCsattb::CARTESIAN_FIXED);
   OrbitDes orb(p, a, 499);
   BOOST_CHECK_EQUAL(orb.naif_code(), 499);
   Time t = d.t0 + 20;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(t);
+  std::shared_ptr<OrbitData> od = orb.orbit_data(t);
   BOOST_CHECK_EQUAL(od->position_cf()->naif_code(), 499);
   blitz::Array<double, 1> pv = p->pos_vel(t);
   for(int i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(od->position_cf()->position[static_cast<std::size_t>(i)],
                       pv(i), 1e-10);
-  boost::shared_ptr<OrbitData> odd = orb.orbit_data(TimeWithDerivative(t));
+  std::shared_ptr<OrbitData> odd = orb.orbit_data(TimeWithDerivative(t));
   BOOST_CHECK_EQUAL(odd->position_cf()->naif_code(), 499);
   for(int i = 0; i < 3; ++i)
     BOOST_CHECK_CLOSE(odd->position_cf()->position[static_cast<std::size_t>(i)],

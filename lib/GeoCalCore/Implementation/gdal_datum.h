@@ -23,7 +23,7 @@ public:
   {
   }
 
-  explicit GdalDatum(const boost::shared_ptr<GdalRasterImage>& Map_file)
+  explicit GdalDatum(const std::shared_ptr<GdalRasterImage>& Map_file)
     : map_file_(Map_file)
   {
   }
@@ -53,11 +53,11 @@ public:
        << "  Map file: " << *map_file_ << "\n";
   }
 
-  boost::shared_ptr<GdalRasterImage> map_file() const { return map_file_; }
+  std::shared_ptr<GdalRasterImage> map_file() const { return map_file_; }
 protected:
   GdalDatum() = default;
 private:
-  boost::shared_ptr<GdalRasterImage> map_file_;
+  std::shared_ptr<GdalRasterImage> map_file_;
   GEOCAL_SERIALIZABLE();
 };
 }

@@ -71,7 +71,7 @@ Srtm90mData::Srtm90mData(const std::string& Dir, bool No_coverage_is_error,
   lat_ref = 47, lon_ref = -87;
   int num_per_deg = 1200;
   mi_ref = MapInfo(
-      boost::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
+      std::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
       lat_ref + 1, lon_ref + 1, lat_ref, num_per_deg, num_per_deg);
 
   mi_ref = mi_ref.subset(-0.5, -0.5, 1201, 1201);
@@ -107,10 +107,10 @@ void Srtm90mDem::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 
 Srtm90mDem::Srtm90mDem(const std::string& Dir, bool Outside_dem_is_error,
-                       const boost::shared_ptr<Datum>& D)
+                       const std::shared_ptr<Datum>& D)
   : f(new Srtm90mData(Dir, Outside_dem_is_error, 1201, 1201))
 {
-  boost::shared_ptr<Datum> d(D);
+  std::shared_ptr<Datum> d(D);
   if(!d) {
 #ifdef HAVE_VICAR_RTL
     d.reset(new DatumGeoid96());

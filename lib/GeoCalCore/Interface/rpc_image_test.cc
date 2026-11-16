@@ -109,7 +109,7 @@ MapInfo test_map_info()
   double x_pixel_res = 0.000057803468200;
   double y_pixel_res = -0.000046296296296;
   ulc_x -= 150 * x_pixel_res;
-  return MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+  return MapInfo(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
                  ulc_x, ulc_y, ulc_x + x_pixel_res * 100,
                  ulc_y + y_pixel_res * 200, 100, 200);
 }
@@ -120,12 +120,12 @@ BOOST_FIXTURE_TEST_SUITE(rpc_image, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   Rpc rpc = test_rpc();
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
   int v = 0;
   for(int i = 0; i < img->number_line(); ++i)
     for(int j = 0; j < img->number_sample(); ++j, ++v)
       img->write(i, j, v);
-  boost::shared_ptr<Dem> dem(new SimpleDem);
+  std::shared_ptr<Dem> dem(new SimpleDem);
   double ulc_x = 44.829624277520701;
   double ulc_y = 35.881509259259623;
   double x_pixel_res = 0.000057803468200;
@@ -133,8 +133,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   ulc_x -= 150 * x_pixel_res; // Empirical, this gives us data.
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
   RpcImage ri(img, rpc, dem, mi);
@@ -159,11 +159,11 @@ BOOST_AUTO_TEST_CASE(basic_test)
 BOOST_AUTO_TEST_CASE(rpc_consistency)
 {
   Rpc rpc = test_rpc();
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
   for(int i = 0; i < img->number_line(); ++i)
     for(int j = 0; j < img->number_sample(); ++j)
       img->write(i, j, 100 * i + j);
-  boost::shared_ptr<Dem> dem(new SimpleDem(30.0));
+  std::shared_ptr<Dem> dem(new SimpleDem(30.0));
   MapInfo mi = test_map_info();
   // No averaging. The raw data is linear (100 * line + sample), so the
   // bilinear interpolation of it is exact, and the map projected value
@@ -185,7 +185,7 @@ BOOST_AUTO_TEST_CASE(rpc_consistency)
   int nin = 0, nout = 0;
   for(int i = 0; i < nl; i += 3)
     for(int j = 0; j < ns; j += 3) {
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           ri.ground_coordinate(ImageCoordinate(i, j), *dem);
       ImageCoordinate ic = rpc.image_coordinate(*gc);
       double expect = 0;
@@ -206,7 +206,7 @@ BOOST_AUTO_TEST_CASE(rpc_consistency)
   // Value at a given height
   for(double h : {0.0, 30.0}) {
     SimpleDem dh(h);
-    boost::shared_ptr<GroundCoordinate> gc =
+    std::shared_ptr<GroundCoordinate> gc =
         ri.ground_coordinate(ImageCoordinate(nl / 2, ns / 2), dh);
     ImageCoordinate ic = rpc.image_coordinate(*gc);
     BOOST_CHECK(ic.line > 0 && ic.line < 199 && ic.sample > 0 &&
@@ -241,11 +241,11 @@ BOOST_AUTO_TEST_CASE(rpc_consistency)
 BOOST_AUTO_TEST_CASE(rpc_averaged)
 {
   Rpc rpc = test_rpc();
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100));
   for(int i = 0; i < img->number_line(); ++i)
     for(int j = 0; j < img->number_sample(); ++j)
       img->write(i, j, 100 * i + j);
-  boost::shared_ptr<Dem> dem(new SimpleDem(30.0));
+  std::shared_ptr<Dem> dem(new SimpleDem(30.0));
   RpcImage ri(img, rpc, dem, test_map_info(), 2);
   BOOST_CHECK_EQUAL(ri.number_tile_line(), ri.number_line());
   BOOST_CHECK_EQUAL(ri.number_tile_sample(), ri.number_sample());
@@ -261,7 +261,7 @@ BOOST_AUTO_TEST_CASE(rpc_averaged)
   int nin = 0;
   for(int i = 0; i < ri.number_line(); i += 3)
     for(int j = 0; j < ri.number_sample(); j += 3) {
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           ri.ground_coordinate(ImageCoordinate(i, j), *dem);
       ImageCoordinate ic = rpc.image_coordinate(*gc);
       double l = ic.line / 2;
@@ -286,15 +286,15 @@ BOOST_AUTO_TEST_CASE(rpc_bounding)
 {
   Rpc rpc = test_rpc();
   // Nonzero everywhere, so zeros in ri are pixels outside the image
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100, 1));
-  boost::shared_ptr<Dem> dem(new SimpleDem(30.0));
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(200, 100, 1));
+  std::shared_ptr<Dem> dem(new SimpleDem(30.0));
   RpcImage ri(img, rpc, dem, test_map_info(), 1);
   MapInfo b = ri.map_info_bounding();
   // Every edge of the raw image should project inside the bounding map
   // info (give or take a pixel, because of the pixel center convention).
   for(double l : {0.0, 199.0})
     for(double s : {0.0, 99.0}) {
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           rpc.ground_coordinate(ImageCoordinate(l, s), *dem);
       ImageCoordinate ic;
       double x, y;
@@ -320,7 +320,7 @@ BOOST_AUTO_TEST_CASE(rpc_fit)
   // Smooth random texture (two octaves of bilinearly interpolated random
   // values), so the feature detector and matchers have something to find.
   const int nl = 700, ns = 700;
-  boost::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(nl, ns));
+  std::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(nl, ns));
   {
     unsigned int seed = 12345;
     auto rnd = [&seed]() {
@@ -352,7 +352,7 @@ BOOST_AUTO_TEST_CASE(rpc_fit)
                              500 * interp(c2, static_cast<double>(i) / f2,
                                           static_cast<double>(j) / f2)));
   }
-  boost::shared_ptr<Dem> dem(new SimpleDem(30.0));
+  std::shared_ptr<Dem> dem(new SimpleDem(30.0));
   Rpc rpc_true = test_rpc();
   // Reference image: projection of the raw data with the true Rpc.
   RpcImage truth(img, rpc_true, dem, test_map_info(), 5);

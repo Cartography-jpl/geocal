@@ -97,7 +97,7 @@ RasterImageMultiBand::overview(int Min_number_sample) const
   RasterImageMultiBandVariable res;
   bool give_up = false;
   for(int i = 0; i < number_band() && !give_up; ++i) {
-    boost::shared_ptr<RasterImage> ri =
+    std::shared_ptr<RasterImage> ri =
         raster_image(i).overview(Min_number_sample);
     if(!ri)
       give_up = true;

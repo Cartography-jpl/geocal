@@ -11,7 +11,7 @@ BOOST_FIXTURE_TEST_SUITE(rsm_indirect_covariance_b, RsmFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   Rsm r(rp_from_rpc, cconv);
-  auto cov = boost::make_shared<RsmIndirectCovarianceB>(
+  auto cov = std::make_shared<RsmIndirectCovarianceB>(
       *igc, -100, 100, *r.rsm_id(), "Triangulation_1");
   blitz::Array<int, 2> row_power(3, 3);
   row_power = 1, 0, 0, 0, 1, 0, 0, 0, 1;
@@ -20,14 +20,14 @@ BOOST_AUTO_TEST_CASE(basic_test)
   cov_sub1 = 1, 2, 2, 3;
   blitz::Array<double, 2> cov_sub2(1, 1);
   cov_sub2 = 4;
-  cov->add_subgroup(boost::make_shared<RsmBSubgroup>(cov_sub1, 1, 1, 0, 0, 10));
-  cov->add_subgroup(boost::make_shared<RsmBSubgroup>(cov_sub2, 1, 1, 0, 0, 10));
+  cov->add_subgroup(std::make_shared<RsmBSubgroup>(cov_sub1, 1, 1, 0, 0, 10));
+  cov->add_subgroup(std::make_shared<RsmBSubgroup>(cov_sub2, 1, 1, 0, 0, 10));
   blitz::Array<double, 2> mapping_matrix(3, 3);
   mapping_matrix = 1, 0, 0, 0, 2, 0, 0, 0, 3;
   cov->mapping_matrix(mapping_matrix);
   blitz::Array<double, 2> cov_u(2, 2);
   cov_u = 0.25, 0, 0, 0.25;
-  cov->unmodeled_covariance(boost::make_shared<RsmBUnmodeledCovariance>(
+  cov->unmodeled_covariance(std::make_shared<RsmBUnmodeledCovariance>(
       cov_u, 1, 0, 0, 10, 1, 0, 0, 10));
   r.rsm_indirect_covariance(cov);
   if(false)
@@ -40,12 +40,12 @@ BOOST_AUTO_TEST_CASE(basic_test)
 }
 
 namespace {
-boost::shared_ptr<RsmIndirectCovarianceB> make_cov(const RsmFixture& f,
-                                                   bool csm = true)
+std::shared_ptr<RsmIndirectCovarianceB> make_cov(const RsmFixture& f,
+                                                 bool csm = true)
 {
   Rsm r(f.rp_from_rpc, f.cconv);
-  auto cov = boost::make_shared<RsmIndirectCovarianceB>(*f.igc, -100, 100,
-                                                        *r.rsm_id(), "Tri_2");
+  auto cov = std::make_shared<RsmIndirectCovarianceB>(*f.igc, -100, 100,
+                                                      *r.rsm_id(), "Tri_2");
   blitz::Array<int, 2> row_power(3, 3);
   row_power = 1, 0, 0, 0, 1, 0, 0, 0, 1;
   cov->row_power(row_power);
@@ -55,15 +55,14 @@ boost::shared_ptr<RsmIndirectCovarianceB> make_cov(const RsmFixture& f,
   cov_sub2 = 4;
   if(csm) {
     cov->add_subgroup(
-        boost::make_shared<RsmBSubgroup>(cov_sub1, 1, 1, 0.5, 0.25, 10));
-    cov->add_subgroup(
-        boost::make_shared<RsmBSubgroup>(cov_sub2, 2, 2, 0, 0, 20));
+        std::make_shared<RsmBSubgroup>(cov_sub1, 1, 1, 0.5, 0.25, 10));
+    cov->add_subgroup(std::make_shared<RsmBSubgroup>(cov_sub2, 2, 2, 0, 0, 20));
   } else {
     blitz::Array<double, 2> tc1(2, 2), tc2(1, 2);
     tc1 = 1.0, 0.0, 0.5, 100.0;
     tc2 = 0.75, 50.0;
-    cov->add_subgroup(boost::make_shared<RsmBSubgroup>(cov_sub1, 0, tc1));
-    cov->add_subgroup(boost::make_shared<RsmBSubgroup>(cov_sub2, 1, tc2));
+    cov->add_subgroup(std::make_shared<RsmBSubgroup>(cov_sub1, 0, tc1));
+    cov->add_subgroup(std::make_shared<RsmBSubgroup>(cov_sub2, 1, tc2));
   }
   blitz::Array<double, 2> mapping_matrix(3, 3);
   mapping_matrix = 1, 0, 0, 0, 2, 0.5, 0, 0, 3;
@@ -71,14 +70,14 @@ boost::shared_ptr<RsmIndirectCovarianceB> make_cov(const RsmFixture& f,
   blitz::Array<double, 2> cov_u(2, 2);
   cov_u = 0.25, 0.1, 0.1, 0.5;
   if(csm)
-    cov->unmodeled_covariance(boost::make_shared<RsmBUnmodeledCovariance>(
+    cov->unmodeled_covariance(std::make_shared<RsmBUnmodeledCovariance>(
         cov_u, 1, 0, 0, 10, 2, 0.1, 0.2, 11));
   else {
     blitz::Array<double, 2> r1(2, 2), c1(1, 2);
     r1 = 1.0, 0.0, 0.5, 20.0;
     c1 = 0.9, 30.0;
     cov->unmodeled_covariance(
-        boost::make_shared<RsmBUnmodeledCovariance>(cov_u, r1, c1));
+        std::make_shared<RsmBUnmodeledCovariance>(cov_u, r1, c1));
   }
   return cov;
 }
@@ -170,7 +169,7 @@ BOOST_AUTO_TEST_CASE(optional_pieces)
   none.print(os2);
   BOOST_CHECK(os2.str().contains("Unmodeled covariance: None"));
   auto cov2 = RsmIndirectCovarianceB::read_tre_string(cov->tre_string());
-  cov2->unmodeled_covariance(boost::shared_ptr<RsmBUnmodeledCovariance>());
+  cov2->unmodeled_covariance(std::shared_ptr<RsmBUnmodeledCovariance>());
   BOOST_CHECK(!cov2->has_unmodeled_error_covariance());
 }
 
@@ -229,7 +228,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   if(!have_serialize_supported())
     return;
   Rsm r(rp_from_rpc, cconv);
-  auto cov = boost::make_shared<RsmIndirectCovarianceB>(
+  auto cov = std::make_shared<RsmIndirectCovarianceB>(
       *igc, -100, 100, *r.rsm_id(), "Triangulation_1");
   blitz::Array<int, 2> row_power(3, 3);
   row_power = 1, 0, 0, 0, 1, 0, 0, 0, 1;
@@ -238,14 +237,14 @@ BOOST_AUTO_TEST_CASE(serialize)
   cov_sub1 = 1, 0, 0, 3;
   blitz::Array<double, 2> cov_sub2(1, 1);
   cov_sub2 = 4;
-  cov->add_subgroup(boost::make_shared<RsmBSubgroup>(cov_sub1, 1, 1, 0, 0, 10));
-  cov->add_subgroup(boost::make_shared<RsmBSubgroup>(cov_sub2, 1, 1, 0, 0, 10));
+  cov->add_subgroup(std::make_shared<RsmBSubgroup>(cov_sub1, 1, 1, 0, 0, 10));
+  cov->add_subgroup(std::make_shared<RsmBSubgroup>(cov_sub2, 1, 1, 0, 0, 10));
   blitz::Array<double, 2> mapping_matrix(3, 3);
   mapping_matrix = 1, 0, 0, 0, 2, 0, 0, 0, 3;
   cov->mapping_matrix(mapping_matrix);
   blitz::Array<double, 2> cov_u(2, 2);
   cov_u = 0.25, 0, 0, 0.25;
-  cov->unmodeled_covariance(boost::make_shared<RsmBUnmodeledCovariance>(
+  cov->unmodeled_covariance(std::make_shared<RsmBUnmodeledCovariance>(
       cov_u, 1, 0, 0, 10, 1, 0, 0, 10));
   std::string d = serialize_write_string(cov);
   if(false)

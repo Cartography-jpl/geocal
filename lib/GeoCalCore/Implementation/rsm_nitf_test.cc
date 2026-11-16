@@ -2,7 +2,7 @@
 #include "rsm_nitf.h"
 #include "rsm_fixture.h"
 #include "ecr.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 // Boost.Process, set up the way the library uses it.
 #include "boost_pcall.h"
 using namespace GeoCal;
@@ -21,7 +21,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // A file name with a space in it (the command used to be split at
   // white space).
   rsm_write_nitf("test_out/rsm out.ntf", rsm);
-  boost::shared_ptr<Rsm> rsmr =
+  std::shared_ptr<Rsm> rsmr =
       rsm_read_nitf("test_out/rsm out.ntf", Ecr::EARTH_NAIF_CODE);
   // The Rsm read back from the NITF file gives the same answers as the
   // original, to the precision of the TRE text.

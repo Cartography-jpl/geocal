@@ -77,17 +77,16 @@ public:
 
   explicit PlanetFixed(int Naif_code = -1) : naif_code_(Naif_code) {}
 
-  boost::shared_ptr<CartesianInertial>
+  std::shared_ptr<CartesianInertial>
   convert_to_ci(const Time& T) const override;
 
   //-----------------------------------------------------------------------
   /// Create an instance of PlanetFixed.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<CartesianFixed>
-  create(std::array<double, 3> P) const override
+  std::shared_ptr<CartesianFixed> create(std::array<double, 3> P) const override
   {
-    return boost::shared_ptr<CartesianFixed>(new PlanetFixed(P, naif_code_));
+    return std::shared_ptr<CartesianFixed>(new PlanetFixed(P, naif_code_));
   }
 
   //-----------------------------------------------------------------------
@@ -147,7 +146,7 @@ public:
   }
 
   Planetocentric convert_to_planetocentric() const;
-  boost::shared_ptr<CartesianFixed> reference_surface_intersect_approximate(
+  std::shared_ptr<CartesianFixed> reference_surface_intersect_approximate(
       const CartesianFixedLookVector& Cl,
       double Height_reference_surface = 0) const override;
 
@@ -171,7 +170,7 @@ public:
   void print(std::ostream& Os) const override;
   static PlanetFixed target_position(const std::string& Target_name,
                                      const Time& T, int Naif_code);
-  static boost::shared_ptr<QuaternionOrbitData>
+  static std::shared_ptr<QuaternionOrbitData>
   orbit_data(const std::string& Target_name,
              const std::string& Spacecraft_reference_frame_name, const Time& T,
              int Naif_code, const std::string& Abcorr = "NONE");
@@ -216,7 +215,7 @@ public:
   {
     position = Pos;
   }
-  boost::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
+  std::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
 
   //-----------------------------------------------------------------------
   /// Matrix to convert PlanetInertial to PlanetFixed. The transpose of this
@@ -246,14 +245,14 @@ public:
   /// Create an instance of whatever type of CartesianInertial this is.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<CartesianInertial>
+  std::shared_ptr<CartesianInertial>
   create(std::array<double, 3> P) const override
   {
-    return boost::shared_ptr<CartesianInertial>(
+    return std::shared_ptr<CartesianInertial>(
         new PlanetInertial(P, naif_code_));
   }
 
-  boost::shared_ptr<CartesianInertial> reference_surface_intersect_approximate(
+  std::shared_ptr<CartesianInertial> reference_surface_intersect_approximate(
       const CartesianInertialLookVector& Cl,
       double Height_reference_surface = 0) const override;
 
@@ -282,7 +281,7 @@ private:
 class Planetocentric : public GroundCoordinate {
 public:
   explicit Planetocentric(const GroundCoordinate& Gc);
-  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  std::shared_ptr<CartesianFixed> convert_to_cf() const override;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -365,10 +364,10 @@ public:
   /// degrees, and height is in meters.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   convert_from_coordinate(double X, double Y, double Height = 0) const override
   {
-    return boost::shared_ptr<GroundCoordinate>(
+    return std::shared_ptr<GroundCoordinate>(
         new Planetocentric(Y, X, Height, naif_code_));
   }
 
@@ -502,7 +501,7 @@ public:
     return g.height_reference_surface() - h_;
   }
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   surface_point(const GroundCoordinate& Gp) const override
   {
     if(Gp.naif_code() != naif_code_) {
@@ -512,7 +511,7 @@ public:
       throw e;
     }
     Planetocentric g(Gp);
-    return boost::shared_ptr<GroundCoordinate>(
+    return std::shared_ptr<GroundCoordinate>(
         new Planetocentric(g.latitude(), g.longitude(), h_, naif_code_));
   }
 

@@ -16,7 +16,7 @@ class OrbitQuaternionListOffset; // Forward Declaration.
   covering a full day of which we are only using a subset of the
   data. To support this, we allow a lazy evaluation of the
   QuaternionOrbitData. It can initially be supplied as a null
-  boost::shared_ptr, and when we encounter a null we call the function 
+  std::shared_ptr, and when we encounter a null we call the function 
   orbit_data_create. This function should be overriden by a derived
   class to supply the calculation of a QuaternionOrbitData for a
   particular time on demand.
@@ -60,7 +60,7 @@ public:
   //-----------------------------------------------------------------------
 
   explicit OrbitQuaternionList(
-      const std::vector<boost::shared_ptr<QuaternionOrbitData>>& Data)
+      const std::vector<std::shared_ptr<QuaternionOrbitData>>& Data)
   {
     initialize(Data.begin(), Data.end());
   }
@@ -99,14 +99,14 @@ public:
 
   void set_max_time(const Time& T) { max_tm = T; }
 
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
   void print(std::ostream& Os) const override;
 
-  std::vector<boost::shared_ptr<QuaternionOrbitData>>
+  std::vector<std::shared_ptr<QuaternionOrbitData>>
   quaternion_orbit_data() const;
-  std::vector<boost::shared_ptr<Time>> quaternion_orbit_data_time() const;
+  std::vector<std::shared_ptr<Time>> quaternion_orbit_data_time() const;
 
   //-----------------------------------------------------------------------
   /// Python will sometime crash with quaternion_orbit_data if it is
@@ -116,7 +116,7 @@ public:
   /// and index the results. But this is useful for python.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<QuaternionOrbitData> quaternion_orbit_data_i(int I) const
+  std::shared_ptr<QuaternionOrbitData> quaternion_orbit_data_i(int I) const
   {
     range_check(I, 0, static_cast<int>(orbit_data_map.size()));
     auto i = std::next(orbit_data_map.begin(), I);
@@ -132,19 +132,19 @@ public:
   // neck in the Ipi code
   using Orbit::sc_look_vector; // Only override one of these functions
   virtual ScLookVector sc_look_vector(Time T, const CartesianFixed& Pt) const;
-  boost::shared_ptr<CartesianFixed> position_cf(Time T) const override;
+  std::shared_ptr<CartesianFixed> position_cf(Time T) const override;
 protected:
   friend class OrbitQuaternionListOffset;
   virtual void interpolate_or_extrapolate_data(
-      Time T, boost::shared_ptr<GeoCal::QuaternionOrbitData>& Q1,
-      boost::shared_ptr<GeoCal::QuaternionOrbitData>& Q2) const;
+      Time T, std::shared_ptr<GeoCal::QuaternionOrbitData>& Q1,
+      std::shared_ptr<GeoCal::QuaternionOrbitData>& Q2) const;
 
   //-----------------------------------------------------------------------
   /// Derived classes can override this to create orbit data on demand
   /// to support lazy evaluation.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<QuaternionOrbitData>
+  virtual std::shared_ptr<QuaternionOrbitData>
   orbit_data_create([[maybe_unused]] Time T) const
   {
     // Derived classes should fill this in
@@ -168,7 +168,7 @@ protected:
     max_tm = orbit_data_map.rbegin()->first;
   }
 
-  using time_map = std::map<Time, boost::shared_ptr<QuaternionOrbitData>>;
+  using time_map = std::map<Time, std::shared_ptr<QuaternionOrbitData>>;
   mutable time_map orbit_data_map;
 
   //-----------------------------------------------------------------------
@@ -210,8 +210,8 @@ public:
   /// the underlying orbit changes, we throw away the cached values.
   //-----------------------------------------------------------------------
 
-  OrbitListCache(const boost::shared_ptr<Orbit>& Orbit_underlying,
-                 const boost::shared_ptr<TimeTable>& Tt, double Sample = 0.0)
+  OrbitListCache(const std::shared_ptr<Orbit>& Orbit_underlying,
+                 const std::shared_ptr<TimeTable>& Tt, double Sample = 0.0)
     : orbit_underlying_(Orbit_underlying), tt(Tt), sample_(Sample)
   {
     init();
@@ -228,7 +228,7 @@ public:
   /// Underlying orbit.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Orbit>& orbit_underlying() const
+  const std::shared_ptr<Orbit>& orbit_underlying() const
   {
     return orbit_underlying_;
   }
@@ -237,20 +237,19 @@ public:
   /// Time table we sample orbit at.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<TimeTable>& time_table() const { return tt; }
+  const std::shared_ptr<TimeTable>& time_table() const { return tt; }
 
   //-----------------------------------------------------------------------
   /// Sample we use with time table.
   //-----------------------------------------------------------------------
   double sample() const { return sample_; }
 protected:
-  boost::shared_ptr<QuaternionOrbitData>
-  orbit_data_create(Time T) const override;
+  std::shared_ptr<QuaternionOrbitData> orbit_data_create(Time T) const override;
   OrbitListCache() = default;
 private:
   void init();
-  boost::shared_ptr<Orbit> orbit_underlying_;
-  boost::shared_ptr<TimeTable> tt;
+  std::shared_ptr<Orbit> orbit_underlying_;
+  std::shared_ptr<TimeTable> tt;
   double sample_{};
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };

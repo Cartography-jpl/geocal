@@ -10,7 +10,7 @@
 #include "planet_coordinate.h"
 #include "simple_dem.h"
 #include "geodetic.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -25,7 +25,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(in_valid_range);
   BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-4);
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-4);
-  boost::shared_ptr<GroundCoordinate> gpcalc =
+  std::shared_ptr<GroundCoordinate> gpcalc =
       r.ground_coordinate_z(ic_expect, gp.height_reference_surface());
   BOOST_CHECK(distance(gp, *gpcalc) < 1.0);
 }
@@ -34,10 +34,9 @@ BOOST_AUTO_TEST_CASE(fit_test)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
-  Rsm r(boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
-        cconv);
+  Rsm r(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3), cconv);
   r.fit(*igc, hmin, hmax);
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       rpc.ground_coordinate(ImageCoordinate(1000, 1000), 1017);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic;
@@ -57,7 +56,7 @@ BOOST_AUTO_TEST_CASE(fit_test)
   BOOST_CHECK(r.rsm_id()->in_ground_domain(gp));
   BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-2);
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-2);
-  boost::shared_ptr<GroundCoordinate> gpcalc =
+  std::shared_ptr<GroundCoordinate> gpcalc =
       r.ground_coordinate_z(ic_expect, gp.height_reference_surface());
   BOOST_CHECK(distance(gp, *gpcalc) < 1.0);
 }
@@ -70,12 +69,12 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_dem)
     return;
   try {
     SrtmDem d;
-    boost::shared_ptr<GroundCoordinate> gpsurf = d.surface_point(gp);
+    std::shared_ptr<GroundCoordinate> gpsurf = d.surface_point(gp);
     ImageCoordinate ic;
     bool in_valid_range;
     r.image_coordinate(*gpsurf, ic, in_valid_range);
     BOOST_CHECK(in_valid_range);
-    boost::shared_ptr<GroundCoordinate> gpcalc = r.ground_coordinate(ic, d);
+    std::shared_ptr<GroundCoordinate> gpcalc = r.ground_coordinate(ic, d);
     BOOST_CHECK(GeoCal::distance(*gpsurf, *gpcalc) < 1.0);
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping SrtmDem test, data wasn't found");
@@ -113,12 +112,12 @@ public:
     Min_h = std::min(a, b) - H_pad;
     Max_h = std::max(a, b) + H_pad;
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   surface_point(const GroundCoordinate& Gp) const override
   {
     Geodetic g(Gp);
-    return boost::make_shared<Geodetic>(g.latitude(), g.longitude(),
-                                        height_reference_surface(g));
+    return std::make_shared<Geodetic>(g.latitude(), g.longitude(),
+                                      height_reference_surface(g));
   }
   void print(std::ostream& Os) const override { Os << "TiltedDem"; }
 private:
@@ -142,9 +141,9 @@ BOOST_AUTO_TEST_CASE(forward_inverse_roundtrip)
         ImageCoordinate ic_rpc = rpc.image_coordinate(g);
         BOOST_CHECK(fabs(ic.line - ic_rpc.line) < 0.01);
         BOOST_CHECK(fabs(ic.sample - ic_rpc.sample) < 0.01);
-        boost::shared_ptr<GroundCoordinate> g2 = r.ground_coordinate_z(ic, h);
+        std::shared_ptr<GroundCoordinate> g2 = r.ground_coordinate_z(ic, h);
         BOOST_CHECK(GeoCal::distance(g, *g2) < 0.1);
-        boost::shared_ptr<GroundCoordinate> g3 =
+        std::shared_ptr<GroundCoordinate> g3 =
             r.ground_coordinate_approx_height(ic, h);
         BOOST_CHECK(GeoCal::distance(g, *g3) < 0.1);
       }
@@ -158,13 +157,13 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_general_dem)
   TiltedDem flat(900.0, gp.longitude(), 0.0);
   ImageCoordinate ic =
       rpc.image_coordinate(Geodetic(gp.latitude(), gp.longitude(), 900.0));
-  boost::shared_ptr<GroundCoordinate> g1 = r.ground_coordinate(ic, flat);
-  boost::shared_ptr<GroundCoordinate> g2 = r.ground_coordinate_z(ic, 900.0);
+  std::shared_ptr<GroundCoordinate> g1 = r.ground_coordinate(ic, flat);
+  std::shared_ptr<GroundCoordinate> g2 = r.ground_coordinate_z(ic, 900.0);
   BOOST_CHECK(GeoCal::distance(*g1, *g2) < 0.1);
   // Tilted DEM: 5000 m per degree of longitude.
   TiltedDem tilt(900.0, gp.longitude(), 5000.0);
   ImageCoordinate ic2(ic.line + 100, ic.sample + 500);
-  boost::shared_ptr<GroundCoordinate> g3 = r.ground_coordinate(ic2, tilt);
+  std::shared_ptr<GroundCoordinate> g3 = r.ground_coordinate(ic2, tilt);
   BOOST_CHECK(fabs(tilt.distance_to_surface(*g3)) < 0.1);
   ImageCoordinate icback;
   bool ok;
@@ -173,16 +172,15 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_general_dem)
   BOOST_CHECK(fabs(icback.line - ic2.line) < 0.05);
   BOOST_CHECK(fabs(icback.sample - ic2.sample) < 0.05);
   // Full solution agrees with the quick one.
-  boost::shared_ptr<GroundCoordinate> g4 = r.ground_intersection(ic2, tilt);
+  std::shared_ptr<GroundCoordinate> g4 = r.ground_intersection(ic2, tilt);
   BOOST_CHECK(GeoCal::distance(*g3, *g4) < 0.5);
   // Polish starting from a nearby point
   Geodetic near(Geodetic(*g3).latitude(), Geodetic(*g3).longitude(),
                 Geodetic(*g3).height_reference_surface() + 3);
-  boost::shared_ptr<GroundCoordinate> g5 =
-      r.polish_intersection(ic2, tilt, near);
+  std::shared_ptr<GroundCoordinate> g5 = r.polish_intersection(ic2, tilt, near);
   BOOST_CHECK(GeoCal::distance(*g3, *g5) < 0.5);
   // approx height routes through the general code for a SimpleDem
-  boost::shared_ptr<GroundCoordinate> g6 =
+  std::shared_ptr<GroundCoordinate> g6 =
       r.ground_coordinate_approx_height(ic2, 900.0);
   BOOST_CHECK(fabs(g6->height_reference_surface() - 900.0) < 0.1);
 }
@@ -225,15 +223,14 @@ BOOST_AUTO_TEST_CASE(generate_and_compare_data)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
-  Rsm r(boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
-        cconv);
+  Rsm r(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3), cconv);
   r.fit(*igc, hmin, hmax);
   blitz::Array<double, 2> d = r.generate_data(*igc, hmin, hmax, 8, 8, 3, 5);
   BOOST_CHECK_EQUAL(d.cols(), 5);
   BOOST_CHECK(d.rows() >= 8 * 8 * 3);
   // generate_data gives (line, sample, x, y, z) consistent with the Igc
   for(int i = 0; i < d.rows(); i += 17) {
-    boost::shared_ptr<GroundCoordinate> gc =
+    std::shared_ptr<GroundCoordinate> gc =
         cconv->convert_from_coordinate(d(i, 2), d(i, 3), d(i, 4));
     ImageCoordinate ic = igc->image_coordinate(*gc);
     BOOST_CHECK_SMALL(ic.line - d(i, 0), 0.1);
@@ -259,8 +256,7 @@ BOOST_AUTO_TEST_CASE(fit_data_test)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
-  Rsm r(boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
-        cconv);
+  Rsm r(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3), cconv);
   blitz::Array<double, 2> d = r.generate_data(*igc, hmin, hmax);
   r.fit_data(d, igc->number_line(), igc->number_sample());
   r.fill_in_ground_domain_vertex(*igc, hmin, hmax);
@@ -319,7 +315,7 @@ BOOST_AUTO_TEST_CASE(identifier_and_print)
   BOOST_CHECK_EQUAL(r.rsm_base()->rsm_support_data_edition(), "ed_test");
   // Degree based geodetic converter can't be described in a NITF TRE
   BOOST_CHECK_THROW(r.naif_code(399), Exception);
-  Rsm rrad(rp_from_rpc, boost::make_shared<GeodeticRadianConverter>());
+  Rsm rrad(rp_from_rpc, std::make_shared<GeodeticRadianConverter>());
   rrad.naif_code(CoordinateConverter::EARTH_NAIF_CODE);
   BOOST_CHECK_EQUAL(rrad.naif_code(), CoordinateConverter::EARTH_NAIF_CODE);
   BOOST_CHECK_THROW(rrad.naif_code(499), Exception);
@@ -345,11 +341,11 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Rsm> r = boost::make_shared<Rsm>(rp_from_rpc, cconv);
+  std::shared_ptr<Rsm> r = std::make_shared<Rsm>(rp_from_rpc, cconv);
   std::string d = serialize_write_string(r);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Rsm> rr = serialize_read_string<Rsm>(d);
+  std::shared_ptr<Rsm> rr = serialize_read_string<Rsm>(d);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic;
   bool in_valid_range;
@@ -364,15 +360,15 @@ BOOST_AUTO_TEST_CASE(mars_example)
   // Don't normally run, this depends on specific test data we have on
   // python system
   return;
-  boost::shared_ptr<ImageGroundConnection> local_igc =
+  std::shared_ptr<ImageGroundConnection> local_igc =
       serialize_read<ImageGroundConnection>(
           "/home/smyth/Local/MarsRsm/ctx1_full_igc.xml");
-  Rsm r(boost::make_shared<RsmRpPlusGrid>(
-            boost::shared_ptr<RsmRationalPolynomial>(new RsmRationalPolynomial(
+  Rsm r(std::make_shared<RsmRpPlusGrid>(
+            std::shared_ptr<RsmRationalPolynomial>(new RsmRationalPolynomial(
                 5, 5, 3, 1, 1, 1, 5, 1, 40, 40, 20, 40)),
-            boost::make_shared<RsmGrid>(3, 1000, 3)),
-        boost::make_shared<LocalRcConverter>(
-            boost::make_shared<LocalRcParameter>(*local_igc)));
+            std::make_shared<RsmGrid>(3, 1000, 3)),
+        std::make_shared<LocalRcConverter>(
+            std::make_shared<LocalRcParameter>(*local_igc)));
   r.fit(*local_igc, 0, 1000);
 }
 
@@ -381,22 +377,22 @@ BOOST_AUTO_TEST_CASE(mars_example2)
   // Don't normally run, this depends on specific test data we have on
   // python system
   return;
-  boost::shared_ptr<ImageGroundConnection> local_igc =
+  std::shared_ptr<ImageGroundConnection> local_igc =
       serialize_read<ImageGroundConnection>(
           "/home/smyth/Local/MarsRsm/hrsc1_full_igc.xml");
-  boost::shared_ptr<Rsm> r1 = boost::make_shared<Rsm>(
-      boost::shared_ptr<RsmRationalPolynomial>(
+  std::shared_ptr<Rsm> r1 = std::make_shared<Rsm>(
+      std::shared_ptr<RsmRationalPolynomial>(
           new RsmRationalPolynomial(5, 5, 3, 0, 0, 0, 5, 1, 40, 40, 20, 40)),
-      boost::make_shared<LocalRcConverter>(
-          boost::make_shared<LocalRcParameter>(*local_igc)));
-  boost::shared_ptr<Rsm> r2 = boost::make_shared<Rsm>(
-      boost::make_shared<RsmRpPlusGrid>(
-          boost::shared_ptr<RsmRationalPolynomial>(new RsmRationalPolynomial(
+      std::make_shared<LocalRcConverter>(
+          std::make_shared<LocalRcParameter>(*local_igc)));
+  std::shared_ptr<Rsm> r2 = std::make_shared<Rsm>(
+      std::make_shared<RsmRpPlusGrid>(
+          std::shared_ptr<RsmRationalPolynomial>(new RsmRationalPolynomial(
               5, 5, 3, 1, 1, 1, 5, 1, 40, 40, 20, 40)),
-          boost::make_shared<RsmGrid>(3, 1000, 50)),
-      boost::make_shared<LocalRcConverter>(
-          boost::make_shared<LocalRcParameter>(*local_igc)));
-  const boost::shared_ptr<Rsm>& r = r1;
+          std::make_shared<RsmGrid>(3, 1000, 50)),
+      std::make_shared<LocalRcConverter>(
+          std::make_shared<LocalRcParameter>(*local_igc)));
+  const std::shared_ptr<Rsm>& r = r1;
   r->fit(*local_igc, -5000, -1500);
   Array<double, 2> ln, smp, lncalc, smpcalc, distance_true_vs_calc;
   r->compare_igc(*local_igc, local_igc->number_line(), 5, -3000, ln, smp,
@@ -415,11 +411,11 @@ BOOST_AUTO_TEST_CASE(mars_example3)
   if(!SpiceHelper::spice_available())
     return;
   // Get FOV information, and compare with what we calculate
-  boost::shared_ptr<ImageGroundConnection> local_igc =
+  std::shared_ptr<ImageGroundConnection> local_igc =
       serialize_read<ImageGroundConnection>(
           "/home/smyth/Local/MarsRsm/hrsc1_full_igc.xml");
   ImageCoordinate ic(200, local_igc->number_sample() / 2.0);
-  std::vector<boost::shared_ptr<GroundCoordinate>> pt =
+  std::vector<std::shared_ptr<GroundCoordinate>> pt =
       SpiceHelper::boresight_and_footprint(local_igc->pixel_time(ic),
                                            PlanetConstant::MARS_NAIF_CODE,
                                            "MEX", "MEX_HRSC_NADIR");

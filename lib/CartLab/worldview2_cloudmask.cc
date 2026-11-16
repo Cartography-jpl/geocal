@@ -25,8 +25,8 @@ GEOCAL_IMPLEMENT(WorldView2CloudMask);
 namespace GeoCal {
 class WorldView2CloudMaskHelper : public CalcRaster {
 public:
-  WorldView2CloudMaskHelper(const boost::shared_ptr<RasterImage>& Band_1,
-                            const boost::shared_ptr<RasterImage>& Band_8,
+  WorldView2CloudMaskHelper(const std::shared_ptr<RasterImage>& Band_1,
+                            const std::shared_ptr<RasterImage>& Band_8,
                             double Cloud_threshold, double Shadow_threshold)
     : CalcRaster(*Band_1), band_1(Band_1), band_8(Band_8),
       cloud_threshold(Cloud_threshold), shadow_threshold(Shadow_threshold)
@@ -47,7 +47,7 @@ public:
 protected:
   WorldView2CloudMaskHelper() = default;
 private:
-  boost::shared_ptr<RasterImage> band_1, band_8;
+  std::shared_ptr<RasterImage> band_1, band_8;
   double cloud_threshold{}, shadow_threshold{};
   GEOCAL_SERIALIZABLE();
 };
@@ -76,11 +76,11 @@ WorldView2CloudMask::WorldView2CloudMask(
     double Cloud_threshold, double Shadow_threshold)
   : CalcRaster(Mul_spec_data.raster_image(0))
 {
-  boost::shared_ptr<RasterImage> b1avg(new RasterAveraged(
+  std::shared_ptr<RasterImage> b1avg(new RasterAveraged(
       Mul_spec_data.raster_image_ptr(0), Min_cloud_size, Min_cloud_size, true));
-  boost::shared_ptr<RasterImage> b8avg(new RasterAveraged(
+  std::shared_ptr<RasterImage> b8avg(new RasterAveraged(
       Mul_spec_data.raster_image_ptr(7), Min_cloud_size, Min_cloud_size, true));
-  boost::shared_ptr<RasterImage> h(new WorldView2CloudMaskHelper(
+  std::shared_ptr<RasterImage> h(new WorldView2CloudMaskHelper(
       b1avg, b8avg, Cloud_threshold, Shadow_threshold));
   cloud_data.reset(new MagnifyReplicate(h, Min_cloud_size));
 }

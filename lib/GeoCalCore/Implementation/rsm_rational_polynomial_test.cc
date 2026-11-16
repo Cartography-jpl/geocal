@@ -31,7 +31,7 @@ BOOST_AUTO_TEST_CASE(tre)
 {
   RsmRationalPolynomial r(3, 3, 3, 3, 3, 3, 3, 3);
   r.set_rpc_coeff(rpc);
-  boost::shared_ptr<RsmRationalPolynomial> r2 =
+  std::shared_ptr<RsmRationalPolynomial> r2 =
       RsmRationalPolynomial::read_tre_string(r.tre_string());
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = r2->image_coordinate(gp.longitude(), gp.latitude(),
@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE(fit_data_test)
         double ln = lmin + (lmax - lmin) / (20 - 1) * i;
         double smp = smin + (smax - smin) / (20 - 1) * j;
         double h = hmin + (hmax - hmin) / (20 - 1) * k;
-        boost::shared_ptr<GroundCoordinate> gc =
+        std::shared_ptr<GroundCoordinate> gc =
             rpc.ground_coordinate(ImageCoordinate(ln, smp), h);
         line.push_back(ln);
         sample.push_back(smp);
@@ -215,12 +215,12 @@ BOOST_AUTO_TEST_CASE(fit_no_valid_points)
   class FailIgc : public ImageGroundConnection {
   public:
     FailIgc()
-      : ImageGroundConnection(boost::make_shared<SimpleDem>(),
-                              boost::make_shared<MemoryRasterImage>(100, 100),
-                              boost::shared_ptr<RasterImageMultiBand>(), "fail")
+      : ImageGroundConnection(std::make_shared<SimpleDem>(),
+                              std::make_shared<MemoryRasterImage>(100, 100),
+                              std::shared_ptr<RasterImageMultiBand>(), "fail")
     {
     }
-    boost::shared_ptr<GroundCoordinate>
+    std::shared_ptr<GroundCoordinate>
     ground_coordinate_dem(const ImageCoordinate&, const Dem&) const override
     {
       throw ImageGroundConnectionFailed();
@@ -244,7 +244,7 @@ BOOST_AUTO_TEST_CASE(tre_roundtrip_values)
   r.set_rpc_coeff(rpc);
   r.line_fit_error(1.5);
   std::string t = r.tre_string();
-  boost::shared_ptr<RsmRationalPolynomial> r2 =
+  std::shared_ptr<RsmRationalPolynomial> r2 =
       RsmRationalPolynomial::read_tre_string(t);
   BOOST_CHECK_EQUAL(r2->image_identifier(), "image_id_1");
   BOOST_CHECK_EQUAL(r2->rsm_support_data_edition(), "ed1");
@@ -290,7 +290,7 @@ BOOST_AUTO_TEST_CASE(misc_accessors)
   BOOST_CHECK_CLOSE(xg, r.x_offset(), 1e-8);
   BOOST_CHECK_CLOSE(yg, r.y_offset(), 1e-8);
   BOOST_CHECK_CLOSE(r.initial_guess_z(0, 0), r.z_offset(), 1e-8);
-  boost::shared_ptr<RsmBase> c = r.clone();
+  std::shared_ptr<RsmBase> c = r.clone();
   ImageCoordinate ic1 = r.image_coordinate(gp.longitude(), gp.latitude(), 1000);
   ImageCoordinate ic2 =
       c->image_coordinate(gp.longitude(), gp.latitude(), 1000);
@@ -327,13 +327,13 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RsmRationalPolynomial> r =
-      boost::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3);
+  std::shared_ptr<RsmRationalPolynomial> r =
+      std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3);
   r->set_rpc_coeff(rpc);
   std::string d = serialize_write_string(r);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RsmRationalPolynomial> rr =
+  std::shared_ptr<RsmRationalPolynomial> rr =
       serialize_read_string<RsmRationalPolynomial>(d);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = rr->image_coordinate(gp.longitude(), gp.latitude(),

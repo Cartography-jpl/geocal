@@ -22,9 +22,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
 {
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + 2000 * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
   int band = 0;
   Ipi ipi(orb, cam, band, tmin, tmax, tt);
 
@@ -32,7 +32,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   FrameCoordinate fc(0, 30);
   CartesianInertialLookVector lv =
       orb->ci_look_vector(texpect, cam->sc_look_vector(fc, band));
-  boost::shared_ptr<CartesianFixed> pt =
+  std::shared_ptr<CartesianFixed> pt =
       orb->position_ci(texpect)
           ->reference_surface_intersect_approximate(lv)
           ->convert_to_cf(texpect);
@@ -72,12 +72,12 @@ BOOST_AUTO_TEST_CASE(refraction_test)
 {
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + 2000 * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
-  boost::shared_ptr<Refraction> ref = boost::make_shared<RefractionMsp>();
-  boost::shared_ptr<VelocityAberration> vabb =
-      boost::make_shared<VelocityAberrationExact>();
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  std::shared_ptr<Refraction> ref = std::make_shared<RefractionMsp>();
+  std::shared_ptr<VelocityAberration> vabb =
+      std::make_shared<VelocityAberrationExact>();
   int band = 0;
   Ipi ipi(orb, cam, band, tmin, tmax, tt, ref, vabb);
 
@@ -120,15 +120,15 @@ BOOST_AUTO_TEST_CASE(jac_test)
 {
   Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
   Time tmax = tmin + 2000 * 40.8e-3;
-  boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
   SimpleCamera cam1;
-  boost::shared_ptr<QuaternionCamera> cam(new QuaternionCamera(
+  std::shared_ptr<QuaternionCamera> cam(new QuaternionCamera(
       quat_rot_z(cam1.epsilon()) * quat_rot_y(cam1.beta()) *
           quat_rot_x(cam1.delta()),
       cam1.number_line(0), cam1.number_sample(0), cam1.line_pitch() / 1e-3,
       cam1.sample_pitch() / 1e-3, cam1.focal_length() / 1e-3,
       FrameCoordinate(cam1.number_line(0) / 2.0, cam1.number_sample(0) / 2.0)));
-  boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
   int band = 0;
   Ipi ipi(orb, cam, band, tmin, tmax, tt);
 
@@ -136,7 +136,7 @@ BOOST_AUTO_TEST_CASE(jac_test)
   FrameCoordinate fc(0, 30);
   CartesianInertialLookVector lv =
       orb->ci_look_vector(texpect, cam->sc_look_vector(fc, band));
-  boost::shared_ptr<CartesianFixed> pt =
+  std::shared_ptr<CartesianFixed> pt =
       orb->position_ci(texpect)
           ->reference_surface_intersect_approximate(lv)
           ->convert_to_cf(texpect);
@@ -236,8 +236,8 @@ public:
     tt.reset(new ConstantSpacingTimeTable(t0 + 500 * dt, t0 + 1500 * dt, dt));
   }
   // Ground point seen by the camera at a given time and frame coordinate
-  boost::shared_ptr<CartesianFixed>
-  ground_point(const Time& T, const FrameCoordinate& Fc) const
+  std::shared_ptr<CartesianFixed> ground_point(const Time& T,
+                                               const FrameCoordinate& Fc) const
   {
     CartesianInertialLookVector lv =
         orb->ci_look_vector(T, qcam->sc_look_vector(Fc, 0));
@@ -247,9 +247,9 @@ public:
   }
   Time t0;
   double dt;
-  boost::shared_ptr<Orbit> orb;
-  boost::shared_ptr<QuaternionCamera> qcam;
-  boost::shared_ptr<TimeTable> tt;
+  std::shared_ptr<Orbit> orb;
+  std::shared_ptr<QuaternionCamera> qcam;
+  std::shared_ptr<TimeTable> tt;
 };
 }
 
@@ -280,20 +280,20 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   BOOST_CHECK(ipi.time_acquisition_adjustment());
   ipi.time_acquisition_adjustment(false);
   // Setters
-  boost::shared_ptr<Orbit> orb2(new KeplerOrbit);
+  std::shared_ptr<Orbit> orb2(new KeplerOrbit);
   ipi.orbit(orb2);
   BOOST_CHECK(ipi.orbit() == orb2);
-  boost::shared_ptr<Camera> cam2(new SimpleCamera);
+  std::shared_ptr<Camera> cam2(new SimpleCamera);
   ipi.camera(cam2);
   BOOST_CHECK(ipi.camera() == cam2);
-  boost::shared_ptr<TimeTable> tt2(new ConstantSpacingTimeTable(t0, t0 + 10));
+  std::shared_ptr<TimeTable> tt2(new ConstantSpacingTimeTable(t0, t0 + 10));
   ipi.time_table(tt2);
   BOOST_CHECK(ipi.time_table() == tt2);
-  boost::shared_ptr<Refraction> ref = boost::make_shared<RefractionMsp>();
+  std::shared_ptr<Refraction> ref = std::make_shared<RefractionMsp>();
   ipi.refraction(ref);
   BOOST_CHECK(ipi.refraction() == ref);
-  boost::shared_ptr<VelocityAberration> vabb =
-      boost::make_shared<VelocityAberrationExact>();
+  std::shared_ptr<VelocityAberration> vabb =
+      std::make_shared<VelocityAberrationExact>();
   ipi.velocity_aberration(vabb);
   BOOST_CHECK(ipi.velocity_aberration() == vabb);
   ipi.band(0);
@@ -322,7 +322,7 @@ BOOST_AUTO_TEST_CASE(resolution_and_footprint)
   // nadir, larger for an off nadir camera
   BOOST_CHECK(r > 100 && r < 2000);
   SimpleDem dem(0.0);
-  std::vector<boost::shared_ptr<GroundCoordinate>> fp = ipi.footprint(dem);
+  std::vector<std::shared_ptr<GroundCoordinate>> fp = ipi.footprint(dem);
   // First and last line of footprint, each with the same number of points
   BOOST_CHECK(fp.size() >= 4);
   BOOST_CHECK_EQUAL(fp.size() % 2, 0u);
@@ -343,7 +343,7 @@ BOOST_AUTO_TEST_CASE(extended_outside_time_table)
   FrameCoordinate fc(0, 30);
   // Seen 200 lines before the first line of the time table
   Time tbefore = t0 + 300 * dt;
-  boost::shared_ptr<CartesianFixed> pt = ground_point(tbefore, fc);
+  std::shared_ptr<CartesianFixed> pt = ground_point(tbefore, fc);
   ImageCoordinate ic;
   bool success;
   ipi.image_coordinate(*pt, ic, success);
@@ -402,7 +402,7 @@ BOOST_AUTO_TEST_CASE(derivative_variants)
       {Case{.nline = 300, .inside = false}, Case{.nline = 1000, .inside = true},
        Case{.nline = 1700, .inside = false}}) {
     Time t = t0 + c.nline * dt;
-    boost::shared_ptr<CartesianFixed> pt = ground_point(t, fc);
+    std::shared_ptr<CartesianFixed> pt = ground_point(t, fc);
     ImageCoordinate ic;
     ImageCoordinateWithDerivative icd;
     // Value agrees with the non-derivative version
@@ -446,7 +446,7 @@ BOOST_AUTO_TEST_CASE(derivative_variants)
   }
   // Failure when the point is off the side of the camera
   fc.sample = -30;
-  boost::shared_ptr<CartesianFixed> pt = ground_point(t0 + 1000 * dt, fc);
+  std::shared_ptr<CartesianFixed> pt = ground_point(t0 + 1000 * dt, fc);
   ImageCoordinateWithDerivative icd;
   std::array<AutoDerivative<double>, 3> pd;
   for(std::size_t i = 0; i < 3; ++i)
@@ -463,7 +463,7 @@ BOOST_AUTO_TEST_CASE(derivative_variants)
 BOOST_AUTO_TEST_CASE(ground_point_derivative)
 {
   Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt);
-  boost::shared_ptr<CartesianFixed> pt =
+  std::shared_ptr<CartesianFixed> pt =
       ground_point(t0 + 1000 * dt, FrameCoordinate(0, 30));
   std::array<AutoDerivative<double>, 3> pd;
   for(int i = 0; i < 3; ++i)
@@ -499,7 +499,7 @@ BOOST_AUTO_TEST_CASE(ground_point_derivative)
 BOOST_AUTO_TEST_CASE(time_with_derivative_max_frame_extend)
 {
   Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt);
-  boost::shared_ptr<CartesianFixed> pt = ground_point(
+  std::shared_ptr<CartesianFixed> pt = ground_point(
       t0 + 1000 * dt, FrameCoordinate(0, -ipi.max_frame_extend() - 500));
   Time tres;
   FrameCoordinate fres;
@@ -515,8 +515,8 @@ BOOST_AUTO_TEST_CASE(time_with_derivative_max_frame_extend)
 BOOST_AUTO_TEST_CASE(derivative_vs_central_difference)
 {
   // Use a tight time tolerance so the finite difference is clean
-  Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt, boost::shared_ptr<Refraction>(),
-          boost::shared_ptr<VelocityAberration>(), 5.0, 30.0, 1e-10);
+  Ipi ipi(orb, qcam, 0, t0, t0 + 2000 * dt, tt, std::shared_ptr<Refraction>(),
+          std::shared_ptr<VelocityAberration>(), 5.0, 30.0, 1e-10);
   qcam->fit_epsilon(true);
   qcam->fit_beta(true);
   qcam->fit_delta(true);
@@ -527,7 +527,7 @@ BOOST_AUTO_TEST_CASE(derivative_vs_central_difference)
   qcam->fit_principal_point_sample(false);
   qcam->add_identity_gradient();
   FrameCoordinate fc(0, 30);
-  boost::shared_ptr<CartesianFixed> pt = ground_point(t0 + 1000 * dt, fc);
+  std::shared_ptr<CartesianFixed> pt = ground_point(t0 + 1000 * dt, fc);
   bool success;
   ImageCoordinateWithDerivative icd;
   ipi.image_coordinate_with_derivative(*pt, icd, success);

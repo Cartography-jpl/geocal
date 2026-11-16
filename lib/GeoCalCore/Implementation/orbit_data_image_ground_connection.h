@@ -21,15 +21,14 @@ public:
   //-----------------------------------------------------------------------
 
   OrbitDataImageGroundConnection(
-      const boost::shared_ptr<OrbitData>& Od,
-      const boost::shared_ptr<Camera>& Cam, const boost::shared_ptr<Dem>& D,
-      const boost::shared_ptr<RasterImage>& Img, const std::string Title = "",
-      const boost::shared_ptr<Refraction>& Ref =
-          boost::shared_ptr<Refraction>(),
-      const boost::shared_ptr<VelocityAberration>& Vabb =
-          boost::shared_ptr<VelocityAberration>(),
+      const std::shared_ptr<OrbitData>& Od, const std::shared_ptr<Camera>& Cam,
+      const std::shared_ptr<Dem>& D, const std::shared_ptr<RasterImage>& Img,
+      const std::string Title = "",
+      const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
+      const std::shared_ptr<VelocityAberration>& Vabb =
+          std::shared_ptr<VelocityAberration>(),
       double Resolution = 30, int Band = 0, double Max_height = 9000)
-    : ImageGroundConnection(D, Img, boost::shared_ptr<RasterImageMultiBand>(),
+    : ImageGroundConnection(D, Img, std::shared_ptr<RasterImageMultiBand>(),
                             Title),
       od(Od), cam(Cam), refraction_(Ref), velocity_aberration_(Vabb),
       res(Resolution), b(Band), max_h(Max_height)
@@ -46,15 +45,14 @@ public:
   //-----------------------------------------------------------------------
 
   OrbitDataImageGroundConnection(
-      const boost::shared_ptr<Orbit>& Orb, const Time& Tm,
-      const boost::shared_ptr<Camera>& Cam, const boost::shared_ptr<Dem>& D,
-      const boost::shared_ptr<RasterImage>& Img, const std::string Title = "",
-      const boost::shared_ptr<Refraction>& Ref =
-          boost::shared_ptr<Refraction>(),
-      const boost::shared_ptr<VelocityAberration>& Vabb =
-          boost::shared_ptr<VelocityAberration>(),
+      const std::shared_ptr<Orbit>& Orb, const Time& Tm,
+      const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Dem>& D,
+      const std::shared_ptr<RasterImage>& Img, const std::string Title = "",
+      const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
+      const std::shared_ptr<VelocityAberration>& Vabb =
+          std::shared_ptr<VelocityAberration>(),
       double Resolution = 30, int Band = 0, double Max_height = 9000)
-    : ImageGroundConnection(D, Img, boost::shared_ptr<RasterImageMultiBand>(),
+    : ImageGroundConnection(D, Img, std::shared_ptr<RasterImageMultiBand>(),
                             Title),
       orb(Orb), cam(Cam), refraction_(Ref), velocity_aberration_(Vabb),
       res(Resolution), b(Band), max_h(Max_height)
@@ -77,7 +75,7 @@ public:
     throw Exception("Need to implement this.\n");
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override
+                      std::shared_ptr<CartesianFixed>& P) const override
   {
     // We don't include refraction here. Not sure if this is important
     // or not, we may need to revisit this
@@ -85,14 +83,14 @@ public:
         cam->sc_look_vector(FrameCoordinate(Ic.line, Ic.sample), b));
     P = od->position_cf();
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return od->surface_intersect(*cam, FrameCoordinate(Ic.line, Ic.sample), D,
                                  res, b, max_h, refraction_,
                                  velocity_aberration_);
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                   double H) const override
   {
@@ -182,20 +180,20 @@ public:
   /// Orbit data that we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<OrbitData>& orbit_data() const { return od; }
+  const std::shared_ptr<OrbitData>& orbit_data() const { return od; }
 
   //-----------------------------------------------------------------------
   /// Orbit that we are using, may be null if we are just using a fixed
   /// orbit data.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Orbit>& orbit() const { return orb; }
+  const std::shared_ptr<Orbit>& orbit() const { return orb; }
 
   //-----------------------------------------------------------------------
   /// Set orbit data that we are using
   //-----------------------------------------------------------------------
 
-  void orbit_data(const boost::shared_ptr<OrbitData>& Od) { od = Od; }
+  void orbit_data(const std::shared_ptr<OrbitData>& Od) { od = Od; }
 
   bool has_time() const override { return true; }
   Time pixel_time([[maybe_unused]] const ImageCoordinate& Ic) const override
@@ -207,13 +205,13 @@ public:
   /// Camera that we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Camera>& camera() const { return cam; }
+  const std::shared_ptr<Camera>& camera() const { return cam; }
 
   //-----------------------------------------------------------------------
   /// Set Camera that we are using
   //-----------------------------------------------------------------------
 
-  void camera(const boost::shared_ptr<Camera>& C) { cam = C; }
+  void camera(const std::shared_ptr<Camera>& C) { cam = C; }
 
   //-----------------------------------------------------------------------
   /// Resolution in meters that we examine Dem out. This affects how
@@ -259,22 +257,19 @@ public:
   /// Refraction object we are using. May be null if we aren't including
   /// refraction.
   //-----------------------------------------------------------------------
-  boost::shared_ptr<Refraction> refraction() const { return refraction_; }
+  std::shared_ptr<Refraction> refraction() const { return refraction_; }
 
   //-----------------------------------------------------------------------
   /// Set refraction object we are using. May be null if we aren't including
   /// refraction.
   //-----------------------------------------------------------------------
-  void refraction(const boost::shared_ptr<Refraction>& Ref)
-  {
-    refraction_ = Ref;
-  }
+  void refraction(const std::shared_ptr<Refraction>& Ref) { refraction_ = Ref; }
 
   //-----------------------------------------------------------------------
   /// VelocityAberration object we are using. May be null if we are using
   /// the default first order approximation.
   //-----------------------------------------------------------------------
-  boost::shared_ptr<VelocityAberration> velocity_aberration() const
+  std::shared_ptr<VelocityAberration> velocity_aberration() const
   {
     return velocity_aberration_;
   }
@@ -283,7 +278,7 @@ public:
   /// Set the VelocityAberration object we are using. May be null if we are using
   /// the default first order approximation.
   //-----------------------------------------------------------------------
-  void velocity_aberration(const boost::shared_ptr<VelocityAberration>& Vabb)
+  void velocity_aberration(const std::shared_ptr<VelocityAberration>& Vabb)
   {
     velocity_aberration_ = Vabb;
   }
@@ -293,11 +288,11 @@ public:
 protected:
   OrbitDataImageGroundConnection() = default;
 private:
-  boost::shared_ptr<Orbit> orb;
-  boost::shared_ptr<OrbitData> od;
-  boost::shared_ptr<Camera> cam;
-  boost::shared_ptr<Refraction> refraction_;
-  boost::shared_ptr<VelocityAberration> velocity_aberration_;
+  std::shared_ptr<Orbit> orb;
+  std::shared_ptr<OrbitData> od;
+  std::shared_ptr<Camera> cam;
+  std::shared_ptr<Refraction> refraction_;
+  std::shared_ptr<VelocityAberration> velocity_aberration_;
   double res{};
   int b{};
   double max_h{};

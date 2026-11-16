@@ -1,7 +1,7 @@
 #pragma once
 #include "rsm_adjustable_parameter.h"
 #include "local_rectangular_coordinate.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 class RsmId; // Forward declaration.
@@ -24,11 +24,11 @@ public:
   RsmBParameterDesc() : normalization_scale_(3), normalization_offset_(3) {}
   RsmBParameterDesc(const ImageGroundConnection& Igc, double H_min,
                     double H_max);
-  const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
+  const std::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
     return cconv;
   }
-  void coordinate_converter(const boost::shared_ptr<LocalRcConverter>& V)
+  void coordinate_converter(const std::shared_ptr<LocalRcConverter>& V)
   {
     cconv = V;
   }
@@ -89,14 +89,14 @@ protected:
                 double& smpdelta) const;
   void delta_ls(double x, double y, double z, AutoDerivative<double>& lndelta,
                 AutoDerivative<double>& smpdelta) const;
-  boost::shared_ptr<GroundCoordinate>
-  convert_from_coordinate(double X, double Y, double Z = 0) const;
+  std::shared_ptr<GroundCoordinate> convert_from_coordinate(double X, double Y,
+                                                            double Z = 0) const;
   void convert_to_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
                              double& Z) const;
   ArrayAd<double, 1> convert_to_cf(const AutoDerivative<double>& X,
                                    const AutoDerivative<double>& Y,
                                    const AutoDerivative<double>& Z) const;
-  boost::shared_ptr<LocalRcConverter> cconv;
+  std::shared_ptr<LocalRcConverter> cconv;
   blitz::Array<double, 1> normalization_scale_;
   blitz::Array<double, 1> normalization_offset_;
   blitz::Array<int, 2> row_power_;
@@ -130,7 +130,7 @@ public:
                           const std::string& Triangulation_id = "");
 
   void adjustment(const GroundCoordinate& Gc,
-                  boost::shared_ptr<GroundCoordinate>& Gc_adjusted,
+                  std::shared_ptr<GroundCoordinate>& Gc_adjusted,
                   double& Lndelta, double& Smpdelta) const override;
   void
   adjustment_with_derivative(const GroundCoordinate& Gc,
@@ -138,7 +138,7 @@ public:
                              AutoDerivative<double>& Lndelta,
                              AutoDerivative<double>& Smpdelta) const override;
   std::string tre_string() const;
-  static boost::shared_ptr<RsmAdjustableParameterB>
+  static std::shared_ptr<RsmAdjustableParameterB>
   read_tre_string(const std::string& Tre_in);
   void print(std::ostream& Os) const override;
   bool has_ground_coordinate_parameter() const override

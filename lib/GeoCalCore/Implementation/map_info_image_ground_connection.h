@@ -12,10 +12,10 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor.
   //-----------------------------------------------------------------------
-  MapInfoImageGroundConnection(const boost::shared_ptr<RasterImage>& Img,
-                               const boost::shared_ptr<Dem>& D,
+  MapInfoImageGroundConnection(const std::shared_ptr<RasterImage>& Img,
+                               const std::shared_ptr<Dem>& D,
                                const std::string& Title = "Image")
-    : ImageGroundConnection(D, Img, boost::shared_ptr<RasterImageMultiBand>(),
+    : ImageGroundConnection(D, Img, std::shared_ptr<RasterImageMultiBand>(),
                             Title)
   {
   }
@@ -24,9 +24,9 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
   MapInfoImageGroundConnection(
-      const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
-      const boost::shared_ptr<Dem>& D, const std::string& Title = "Image")
-    : ImageGroundConnection(D, boost::shared_ptr<RasterImage>(), Img_mb, Title)
+      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+      const std::shared_ptr<Dem>& D, const std::string& Title = "Image")
+    : ImageGroundConnection(D, std::shared_ptr<RasterImage>(), Img_mb, Title)
   {
   }
 
@@ -34,9 +34,9 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
   MapInfoImageGroundConnection(
-      const boost::shared_ptr<RasterImage>& Img,
-      const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
-      const boost::shared_ptr<Dem>& D, const std::string& Title = "Image")
+      const std::shared_ptr<RasterImage>& Img,
+      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+      const std::shared_ptr<Dem>& D, const std::string& Title = "Image")
     : ImageGroundConnection(D, Img, Img_mb, Title)
   {
   }
@@ -44,7 +44,7 @@ public:
   void cf_look_vector(
       [[maybe_unused]] const ImageCoordinate& Ic,
       [[maybe_unused]] CartesianFixedLookVector& Lv,
-      [[maybe_unused]] boost::shared_ptr<CartesianFixed>& P) const override
+      [[maybe_unused]] std::shared_ptr<CartesianFixed>& P) const override
   {
     throw Exception(
         "Look vector isn't defined for a MapInfoImageGroundConnection");
@@ -54,7 +54,7 @@ public:
   /// Return ground coordinate that goes with a particular image coordinate.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     if(image())
@@ -77,7 +77,7 @@ public:
   image_coordinate_jac_cf(const CartesianFixed& Gc) const override
   {
     ImageCoordinate ic0 = image_coordinate(Gc);
-    boost::shared_ptr<CartesianFixed> gc2 = Gc.convert_to_cf();
+    std::shared_ptr<CartesianFixed> gc2 = Gc.convert_to_cf();
     blitz::Array<double, 2> res(2, 3);
     const double eps = 10;
     for(int i = 0; i < 3; ++i) {

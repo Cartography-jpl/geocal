@@ -160,7 +160,7 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
   add_object<PlanetSimpleDem>(
       t, "PlanetSimpleDem",
       []() {
-        return boost::make_shared<PlanetSimpleDem>(
+        return std::make_shared<PlanetSimpleDem>(
             12.5, PlanetConstant::MARS_NAIF_CODE);
       },
       [](const PlanetSimpleDem& a, const PlanetSimpleDem& b) {
@@ -172,17 +172,17 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
   add_object<SrtmDem>(
       t, "SrtmDem",
       []() {
-        return boost::make_shared<SrtmDem>(
+        return std::make_shared<SrtmDem>(
             serialize_test_data_dir() + "srtm_synthetic", true,
-            boost::shared_ptr<Datum>(new SimpleDatum(10.0)));
+            std::shared_ptr<Datum>(new SimpleDatum(10.0)));
       },
       check_srtm_height, have_srtm);
   use_no_elev_root(t.back());
   add_object<SrtmDemData>(
       t, "SrtmDemData",
       []() {
-        return boost::make_shared<SrtmDemData>(serialize_test_data_dir() +
-                                               "srtm_synthetic");
+        return std::make_shared<SrtmDemData>(serialize_test_data_dir() +
+                                             "srtm_synthetic");
       },
       [](const SrtmDemData& a, const SrtmDemData& b) {
         BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
@@ -195,8 +195,8 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
   add_object<SrtmLwmData>(
       t, "SrtmLwmData",
       []() {
-        return boost::make_shared<SrtmLwmData>(serialize_test_data_dir() +
-                                               "srtm_synthetic");
+        return std::make_shared<SrtmLwmData>(serialize_test_data_dir() +
+                                             "srtm_synthetic");
       },
       [](const SrtmLwmData& a, const SrtmLwmData& b) {
         BOOST_CHECK_EQUAL(a.number_line(), b.number_line());
@@ -205,17 +205,17 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
       },
       have_srtm);
   add_object<TrexDem>(
-      t, "TrexDem", []() { return boost::make_shared<TrexDem>(); },
+      t, "TrexDem", []() { return std::make_shared<TrexDem>(); },
       check_dem_height<TrexDem>, have_trex);
   add_object<GdalTrexDem>(
-      t, "GdalTrexDem", []() { return boost::make_shared<GdalTrexDem>(); },
+      t, "GdalTrexDem", []() { return std::make_shared<GdalTrexDem>(); },
       check_dem_height<GdalTrexDem>, have_gdal_trex);
   add_object<CopernicusDem>(
-      t, "CopernicusDem", []() { return boost::make_shared<CopernicusDem>(); },
+      t, "CopernicusDem", []() { return std::make_shared<CopernicusDem>(); },
       check_dem_height<CopernicusDem>, have_copernicus);
   add_object<MolaDemFile>(
       t, "MolaDemFile",
-      []() { return boost::make_shared<MolaDemFile>(mola_file); },
+      []() { return std::make_shared<MolaDemFile>(mola_file); },
       [](const MolaDemFile& a, const MolaDemFile& b) {
         Planetocentric gp(22.1074, -19.9284, 0, PlanetConstant::MARS_NAIF_CODE);
         BOOST_CHECK_CLOSE(a.height_reference_surface(gp),
@@ -223,7 +223,7 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
       },
       []() { return std::filesystem::exists(mola_file); });
   add_object<DidDatum>(
-      t, "DidDatum", []() { return boost::make_shared<DidDatum>(did_file); },
+      t, "DidDatum", []() { return std::make_shared<DidDatum>(did_file); },
       [](const DidDatum& a, const DidDatum& b) {
         BOOST_CHECK_CLOSE(a.undulation(Geodetic(40, -100, 0)),
                           b.undulation(Geodetic(40, -100, 0)), 1e-8);
@@ -231,7 +231,7 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
       []() { return std::filesystem::exists(did_file); });
   add_object<Landsat7Panchromatic>(
       t, "Landsat7Panchromatic",
-      []() { return boost::make_shared<Landsat7Panchromatic>(l7_dir()); },
+      []() { return std::make_shared<Landsat7Panchromatic>(l7_dir()); },
       [](const Landsat7Panchromatic& a, const Landsat7Panchromatic& b) {
         // Value from the synthetic data (see make_tiles.py there)
         Geodetic g(45 - 1.5 / 7580, -75 + 0.5 / 7580);
@@ -244,8 +244,8 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
   add_object<Landsat7Global>(
       t, "Landsat7Global",
       []() {
-        return boost::make_shared<Landsat7Global>(l7_dir(),
-                                                  Landsat7Global::BAND62);
+        return std::make_shared<Landsat7Global>(l7_dir(),
+                                                Landsat7Global::BAND62);
       },
       [](const Landsat7Global& a, const Landsat7Global& b) {
         Geodetic g(45 - 1.5 / 1895, -75 + 0.5 / 1895);
@@ -259,7 +259,7 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
       t, "SpiceDem",
       []() {
         std::vector<std::string> klist(spice_files, spice_files + 3);
-        return boost::make_shared<SpiceDem>(
+        return std::make_shared<SpiceDem>(
             2000001, Time::parse_time("2016-01-01T00:00:00Z"), klist);
       },
       [](const SpiceDem& a, const SpiceDem& b) {

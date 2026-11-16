@@ -1,7 +1,7 @@
 #include "orbit_quaternion_list.h"
 #include "geocal_serialize_support.h"
 #include "ostream_pad.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -52,8 +52,8 @@ GEOCAL_IMPLEMENT(OrbitQuaternionList);
 //-----------------------------------------------------------------------
 
 void OrbitQuaternionList::interpolate_or_extrapolate_data(
-    Time T, boost::shared_ptr<GeoCal::QuaternionOrbitData>& Q1,
-    boost::shared_ptr<GeoCal::QuaternionOrbitData>& Q2) const
+    Time T, std::shared_ptr<GeoCal::QuaternionOrbitData>& Q1,
+    std::shared_ptr<GeoCal::QuaternionOrbitData>& Q2) const
 {
   range_check_inclusive(T, min_time(), max_time());
   time_map::iterator i = orbit_data_map.lower_bound(T);
@@ -73,25 +73,25 @@ void OrbitQuaternionList::interpolate_or_extrapolate_data(
 }
 
 // See base class for description.
-boost::shared_ptr<OrbitData> OrbitQuaternionList::orbit_data(Time T) const
+std::shared_ptr<OrbitData> OrbitQuaternionList::orbit_data(Time T) const
 {
-  boost::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2;
+  std::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2;
   interpolate_or_extrapolate_data(T, q1, q2);
   return QuaternionOrbitData::interpolate(*q1, *q2, T, true);
 }
 
 // See base class for description.
-boost::shared_ptr<OrbitData>
+std::shared_ptr<OrbitData>
 OrbitQuaternionList::orbit_data(const TimeWithDerivative& T) const
 {
-  boost::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2;
+  std::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2;
   interpolate_or_extrapolate_data(T.value(), q1, q2);
   return QuaternionOrbitData::interpolate(*q1, *q2, T, true);
 }
 
-boost::shared_ptr<CartesianFixed> OrbitQuaternionList::position_cf(Time T) const
+std::shared_ptr<CartesianFixed> OrbitQuaternionList::position_cf(Time T) const
 {
-  boost::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2;
+  std::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2;
   interpolate_or_extrapolate_data(T, q1, q2);
   double tspace = q2->time() - q1->time();
   double toffset = T - q1->time();
@@ -111,7 +111,7 @@ boost::shared_ptr<CartesianFixed> OrbitQuaternionList::position_cf(Time T) const
 ScLookVector OrbitQuaternionList::sc_look_vector(Time T,
                                                  const CartesianFixed& Pt) const
 {
-  boost::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2, q;
+  std::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2, q;
   interpolate_or_extrapolate_data(T, q1, q2);
   q = QuaternionOrbitData::interpolate(*q1, *q2, T, true);
   CartesianFixedLookVector lv(*q->position_cf(), Pt);
@@ -131,10 +131,10 @@ void OrbitQuaternionList::print(std::ostream& Os) const
 /// Return the list of QuaternionOrbitData.
 //-----------------------------------------------------------------------
 
-std::vector<boost::shared_ptr<QuaternionOrbitData>>
+std::vector<std::shared_ptr<QuaternionOrbitData>>
 OrbitQuaternionList::quaternion_orbit_data() const
 {
-  std::vector<boost::shared_ptr<QuaternionOrbitData>> res;
+  std::vector<std::shared_ptr<QuaternionOrbitData>> res;
   res.reserve(orbit_data_map.size());
   for(const time_map::value_type& i : orbit_data_map)
     res.push_back(i.second);
@@ -145,13 +145,13 @@ OrbitQuaternionList::quaternion_orbit_data() const
 /// Return the Times of QuaternionOrbitData.
 //-----------------------------------------------------------------------
 
-std::vector<boost::shared_ptr<Time>>
+std::vector<std::shared_ptr<Time>>
 OrbitQuaternionList::quaternion_orbit_data_time() const
 {
-  std::vector<boost::shared_ptr<Time>> res;
+  std::vector<std::shared_ptr<Time>> res;
   res.reserve(orbit_data_map.size());
   for(const time_map::value_type& i : orbit_data_map)
-    res.push_back(boost::make_shared<Time>(i.first));
+    res.push_back(std::make_shared<Time>(i.first));
   return res;
 }
 
@@ -171,17 +171,17 @@ void OrbitListCache::print(std::ostream& Os) const
 
 void OrbitListCache::notify_update()
 {
-  boost::shared_ptr<QuaternionOrbitData> null;
+  std::shared_ptr<QuaternionOrbitData> null;
   // Throw away all cached values if underlying orbit changes.
   for(time_map::value_type& i : orbit_data_map)
     i.second = null;
 }
 
-boost::shared_ptr<QuaternionOrbitData>
+std::shared_ptr<QuaternionOrbitData>
 OrbitListCache::orbit_data_create(Time T) const
 {
-  boost::shared_ptr<QuaternionOrbitData> od =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(
           orbit_underlying_->orbit_data(T));
   if(!od)
     throw Exception("Class only works with QuaternionOrbitData");
@@ -190,7 +190,7 @@ OrbitListCache::orbit_data_create(Time T) const
 
 void OrbitListCache::init()
 {
-  boost::shared_ptr<QuaternionOrbitData> null;
+  std::shared_ptr<QuaternionOrbitData> null;
   for(int i = tt->min_line() - 1; i <= tt->max_line() + 1; ++i) {
     Time t;
     FrameCoordinate fc;

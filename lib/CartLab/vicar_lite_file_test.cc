@@ -178,11 +178,11 @@ BOOST_AUTO_TEST_CASE(serialization_file)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<VicarLiteFile> f(new VicarLiteFile(fname));
+  std::shared_ptr<VicarLiteFile> f(new VicarLiteFile(fname));
   std::string d = serialize_write_string(f);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<VicarLiteFile> fr = serialize_read_string<VicarLiteFile>(d);
+  std::shared_ptr<VicarLiteFile> fr = serialize_read_string<VicarLiteFile>(d);
   BOOST_CHECK_EQUAL(fr->number_band(), 1);
   BOOST_CHECK_EQUAL(fr->number_line(), 10);
   BOOST_CHECK_EQUAL(fr->number_sample(), 10);
@@ -202,11 +202,11 @@ BOOST_AUTO_TEST_CASE(serialization_raster)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<VicarLiteRasterImage> f(new VicarLiteRasterImage(fname));
+  std::shared_ptr<VicarLiteRasterImage> f(new VicarLiteRasterImage(fname));
   std::string d = serialize_write_string(f);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<VicarLiteRasterImage> fr =
+  std::shared_ptr<VicarLiteRasterImage> fr =
       serialize_read_string<VicarLiteRasterImage>(d);
   BOOST_CHECK_EQUAL(fr->number_line(), 10);
   BOOST_CHECK_EQUAL(fr->number_sample(), 10);
@@ -233,11 +233,11 @@ BOOST_AUTO_TEST_CASE(serialization_dem)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<VicarLiteDem> f(new VicarLiteDem(fname));
+  std::shared_ptr<VicarLiteDem> f(new VicarLiteDem(fname));
   std::string d = serialize_write_string(f);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<VicarLiteDem> fr = serialize_read_string<VicarLiteDem>(d);
+  std::shared_ptr<VicarLiteDem> fr = serialize_read_string<VicarLiteDem>(d);
   Geodetic g1(35.9, 44.800, 100);
   BOOST_CHECK_CLOSE(fr->height_reference_surface(g1), 1.0, 1e-4);
 }
@@ -710,9 +710,9 @@ BOOST_AUTO_TEST_CASE(synthetic_failures)
   VicarLiteFile f("test_out/synth_ok.img");
   Rpc r;
   BOOST_CHECK_THROW(f.rpc(r), Exception);
-  BOOST_CHECK_THROW(f.rsm(boost::shared_ptr<Rsm>()), Exception);
-  BOOST_CHECK_THROW(f.map_info(MapInfo(boost::make_shared<GeodeticConverter>(),
-                                       0, 0, 1, -1, 10, 10)),
+  BOOST_CHECK_THROW(f.rsm(std::shared_ptr<Rsm>()), Exception);
+  BOOST_CHECK_THROW(f.map_info(MapInfo(std::make_shared<GeodeticConverter>(), 0,
+                                       0, 1, -1, 10, 10)),
                     Exception);
 }
 
@@ -879,7 +879,7 @@ BOOST_AUTO_TEST_CASE(synthetic_map_info)
     BOOST_CHECK(os.str().contains("Vicar Lite Dem"));
     // Band outside of the file is an error
     BOOST_CHECK_THROW(VicarLiteDem("test_out/synth_mi.img", false,
-                                   boost::make_shared<NoDatum>(), 2),
+                                   std::make_shared<NoDatum>(), 2),
                       Exception);
   }
   // Transformation tag with rotation, which we don't support
@@ -963,7 +963,7 @@ BOOST_AUTO_TEST_CASE(synthetic_forced_map_info)
   make_test_out();
   SynthVicar sv;
   sv.write("test_out/synth_forced.img");
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 30, 40, 37, 36, 7, 4);
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 30, 40, 37, 36, 7, 4);
   VicarLiteRasterImage r("test_out/synth_forced.img", mi, 1,
                          VicarLiteFile::READ, 2, 3);
   BOOST_CHECK(r.force_map_info());
@@ -980,9 +980,9 @@ BOOST_AUTO_TEST_CASE(synthetic_forced_map_info)
   BOOST_CHECK_EQUAL(r2.number_tile_sample(), 7);
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<VicarLiteRasterImage> rp(
+  std::shared_ptr<VicarLiteRasterImage> rp(
       new VicarLiteRasterImage("test_out/synth_forced.img", mi));
-  boost::shared_ptr<VicarLiteRasterImage> rr =
+  std::shared_ptr<VicarLiteRasterImage> rr =
       serialize_read_string<VicarLiteRasterImage>(serialize_write_string(rp));
   BOOST_CHECK(rr->force_map_info());
   BOOST_CHECK_EQUAL(rr->number_line(), 4);
@@ -1073,10 +1073,10 @@ BOOST_FIXTURE_TEST_CASE(synthetic_rsm_and_glas, RsmFixture)
   serialize_write("test_out/synth_rsm.xml", rsm);
   // Fixture's igc has an image the size of the full scene, too big to
   // write out; use one with a small image.
-  boost::shared_ptr<ImageGroundConnection> small_igc =
-      boost::make_shared<RpcImageGroundConnection>(
-          rpc, boost::make_shared<SimpleDem>(),
-          boost::make_shared<MemoryRasterImage>(10, 10, 0));
+  std::shared_ptr<ImageGroundConnection> small_igc =
+      std::make_shared<RpcImageGroundConnection>(
+          rpc, std::make_shared<SimpleDem>(),
+          std::make_shared<MemoryRasterImage>(10, 10, 0));
   serialize_write("test_out/synth_igc.xml", small_igc);
   Geodetic g(35.8399968, 45.0770183, 1017);
   SynthVicar sv;
@@ -1087,9 +1087,9 @@ BOOST_FIXTURE_TEST_CASE(synthetic_rsm_and_glas, RsmFixture)
   BOOST_CHECK(f.has_rsm());
   BOOST_CHECK(f.has_igc_glas_gfm());
   BOOST_CHECK(!f.has_rpc());
-  boost::shared_ptr<Rsm> rsm2 = f.rsm();
+  std::shared_ptr<Rsm> rsm2 = f.rsm();
   BOOST_CHECK(ic_dist(rsm_ic(*rsm2, g), rsm_ic(*rsm, g)) < 1e-6);
-  boost::shared_ptr<ImageGroundConnection> igc2 = f.igc_glas_gfm();
+  std::shared_ptr<ImageGroundConnection> igc2 = f.igc_glas_gfm();
   BOOST_CHECK(ic_dist(igc2->image_coordinate(g), igc->image_coordinate(g)) <
               1e-6);
   VicarLiteRasterImage img("test_out/synth_rsm.img");
@@ -1121,17 +1121,17 @@ BOOST_AUTO_TEST_CASE(synthetic_serialization)
   sv.fmt = "FULL";
   sv.nb = 2;
   sv.write("test_out/synth_ser.img");
-  boost::shared_ptr<VicarLiteFile> f(
+  std::shared_ptr<VicarLiteFile> f(
       new VicarLiteFile("test_out/synth_ser.img", VicarLiteFile::UPDATE, true));
-  boost::shared_ptr<VicarLiteFile> fr =
+  std::shared_ptr<VicarLiteFile> fr =
       serialize_read_string<VicarLiteFile>(serialize_write_string(f));
   BOOST_CHECK(fr->access() == VicarLiteFile::UPDATE);
   BOOST_CHECK(fr->force_area_pixel());
   BOOST_CHECK_EQUAL(fr->file_name(), "test_out/synth_ser.img");
   BOOST_CHECK_EQUAL(fr->read_int(1, 2, 3), synth_value("FULL", 1, 2, 3));
-  boost::shared_ptr<VicarLiteRasterImage> r(new VicarLiteRasterImage(
+  std::shared_ptr<VicarLiteRasterImage> r(new VicarLiteRasterImage(
       "test_out/synth_ser.img", 2, VicarLiteFile::READ, 2, 3));
-  boost::shared_ptr<VicarLiteRasterImage> rr =
+  std::shared_ptr<VicarLiteRasterImage> rr =
       serialize_read_string<VicarLiteRasterImage>(serialize_write_string(r));
   BOOST_CHECK_EQUAL(rr->band_id(), 2);
   BOOST_CHECK_EQUAL(rr->number_tile_line(), 2);

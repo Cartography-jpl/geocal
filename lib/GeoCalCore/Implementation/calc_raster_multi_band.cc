@@ -115,7 +115,7 @@ void CalcRasterMultiBand::initialize(const RasterImage& Img, int Nband,
   if(Number_tile_sample == -1)
     Number_tile_sample = Img.number_tile_sample();
   for(int i = 0; i < Nband; ++i)
-    add_raster_image(boost::shared_ptr<RasterImage>(new RasterImageWrap(
+    add_raster_image(std::shared_ptr<RasterImage>(new RasterImageWrap(
         *this, Img, Number_tile_line, Number_tile_sample, Number_tile, i)));
 }
 
@@ -130,7 +130,7 @@ void CalcRasterMultiBand::initialize(int Nline, int Nsamp, int Nband,
   if(Number_tile_sample == -1)
     Number_tile_sample = Nsamp;
   for(int i = 0; i < Nband; ++i)
-    add_raster_image(boost::shared_ptr<RasterImage>(
+    add_raster_image(std::shared_ptr<RasterImage>(
         new RasterImageWrap(*this, Nline, Nsamp, Number_tile_line,
                             Number_tile_sample, Number_tile, i)));
 }
@@ -146,6 +146,6 @@ void CalcRasterMultiBand::initialize(const MapInfo& Mi, int Nband,
   if(Number_tile_sample == -1)
     Number_tile_sample = Mi.number_x_pixel();
   for(int i = 0; i < Nband; ++i)
-    add_raster_image(boost::shared_ptr<RasterImage>(new RasterImageWrap(
+    add_raster_image(std::shared_ptr<RasterImage>(new RasterImageWrap(
         *this, Mi, Number_tile_line, Number_tile_sample, Number_tile, i)));
 }

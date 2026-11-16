@@ -75,7 +75,7 @@ SpotOrbit::SpotOrbit(const std::vector<Time>& Ephemeris_time,
 /// Return orbit data for the given time.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
+std::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
 {
   range_check(T, min_time(), max_time());
 
@@ -149,11 +149,11 @@ boost::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
   boost::math::quaternion<double> sc_to_cf =
       orb_to_cf *
       interpolate(s1->second, s2->second, T - tstart, tend - tstart);
-  return boost::shared_ptr<OrbitData>(new QuaternionOrbitData(
-      T, boost::shared_ptr<CartesianFixed>(new Ecr(p)), v, sc_to_cf));
+  return std::shared_ptr<OrbitData>(new QuaternionOrbitData(
+      T, std::shared_ptr<CartesianFixed>(new Ecr(p)), v, sc_to_cf));
 }
 
-boost::shared_ptr<OrbitData>
+std::shared_ptr<OrbitData>
 SpotOrbit::orbit_data([[maybe_unused]] const TimeWithDerivative& T) const
 {
   // Not a high priority, since we aren't using the SpotOrbit for

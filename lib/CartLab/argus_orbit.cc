@@ -58,11 +58,11 @@ struct null_deleter {
 /// the data if it already has data.
 //-----------------------------------------------------------------------
 
-void ArgusOrbitData::add_ortho_to_image(
-    const boost::shared_ptr<RasterImage>& M1,
-    const boost::shared_ptr<RasterImage>& M2,
-    const boost::shared_ptr<RasterImage>& M3, const Camera& Cam, const Dem& D,
-    int Border) const
+void ArgusOrbitData::add_ortho_to_image(const std::shared_ptr<RasterImage>& M1,
+                                        const std::shared_ptr<RasterImage>& M2,
+                                        const std::shared_ptr<RasterImage>& M3,
+                                        const Camera& Cam, const Dem& D,
+                                        int Border) const
 {
   // The OrbitMapProjected here has been replace with
   // IgcMapProject. We could change this function to use this, but we
@@ -71,16 +71,16 @@ void ArgusOrbitData::add_ortho_to_image(
   // called.
   throw Exception("Not implemented");
 
-  std::vector<boost::shared_ptr<GroundCoordinate>> fp = footprint(Cam, D);
+  std::vector<std::shared_ptr<GroundCoordinate>> fp = footprint(Cam, D);
   SubRasterImage m1out(M1, fp, Border);
   SubRasterImage m2out(M2, fp, Border);
   SubRasterImage m3out(M3, fp, Border);
-  std::vector<boost::shared_ptr<RasterImage>> img =
+  std::vector<std::shared_ptr<RasterImage>> img =
       GdalRasterImage::read_all_bands(file_name());
-  boost::shared_ptr<OrbitData> odp(const_cast<ArgusOrbitData*>(this),
-                                   null_deleter());
-  boost::shared_ptr<Camera> camp(const_cast<Camera*>(&Cam), null_deleter());
-  boost::shared_ptr<Dem> demp(const_cast<Dem*>(&D), null_deleter());
+  std::shared_ptr<OrbitData> odp(const_cast<ArgusOrbitData*>(this),
+                                 null_deleter());
+  std::shared_ptr<Camera> camp(const_cast<Camera*>(&Cam), null_deleter());
+  std::shared_ptr<Dem> demp(const_cast<Dem*>(&D), null_deleter());
   // OrbitMapProjected m1(m1out.map_info(), odp, img[0], camp, demp);
   // OrbitMapProjected m2(m2out.map_info(), odp, img[1], camp, demp);
   // OrbitMapProjected m3(m3out.map_info(), odp, img[2], camp, demp);
@@ -125,19 +125,19 @@ void ArgusOrbitData::save_ortho(const MapInfo& Mi, const Camera& Cam,
   throw Exception("Not implemented");
 
   MapInfo misub = Mi.cover(footprint(Cam, D), Border);
-  std::vector<boost::shared_ptr<RasterImage>> img =
+  std::vector<std::shared_ptr<RasterImage>> img =
       GdalRasterImage::read_all_bands(file_name());
-  boost::shared_ptr<OrbitData> odp(const_cast<ArgusOrbitData*>(this),
-                                   null_deleter());
-  boost::shared_ptr<Camera> camp(const_cast<Camera*>(&Cam), null_deleter());
-  boost::shared_ptr<Dem> demp(const_cast<Dem*>(&D), null_deleter());
+  std::shared_ptr<OrbitData> odp(const_cast<ArgusOrbitData*>(this),
+                                 null_deleter());
+  std::shared_ptr<Camera> camp(const_cast<Camera*>(&Cam), null_deleter());
+  std::shared_ptr<Dem> demp(const_cast<Dem*>(&D), null_deleter());
   // OrbitMapProjected m(misub, odp, img, camp, demp);
-  // std::vector<boost::shared_ptr<RasterImage> > mres;
-  // mres.push_back(boost::shared_ptr<RasterImage>(new
+  // std::vector<std::shared_ptr<RasterImage> > mres;
+  // mres.push_back(std::shared_ptr<RasterImage>(new
   //        MemoryRasterImage(misub)));
-  // mres.push_back(boost::shared_ptr<RasterImage>(new
+  // mres.push_back(std::shared_ptr<RasterImage>(new
   //        MemoryRasterImage(misub)));
-  // mres.push_back(boost::shared_ptr<RasterImage>(new
+  // mres.push_back(std::shared_ptr<RasterImage>(new
   //        MemoryRasterImage(misub)));
   // if(Grid_spacing == 1)
   //   m.write_multiple(mres);
@@ -190,12 +190,12 @@ void ArgusOrbitData::save_to_file(const std::string& Fname,
 /// is what Gdal uses.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GdalRasterImage> ArgusOrbitData::image(int band) const
+std::shared_ptr<GdalRasterImage> ArgusOrbitData::image(int band) const
 {
   if(gdal_data_)
-    return boost::shared_ptr<GdalRasterImage>(
+    return std::shared_ptr<GdalRasterImage>(
         new GdalRasterImage(gdal_data_, band));
-  boost::shared_ptr<GdalRasterImage> g(new GdalRasterImage(file_name(), band));
+  std::shared_ptr<GdalRasterImage> g(new GdalRasterImage(file_name(), band));
   gdal_data_ = g->gdal_data_base().data_set();
   return g;
 }
@@ -247,7 +247,7 @@ void ArgusOrbit::init(const std::string& Fname)
   Time epoch = Time::parse_time(ln + " " + ln2);
   ln_n += 1;
   std::array<double, 3> vel = {{0.0, 0.0, 0.0}};
-  using time_data_map = std::multimap<Time, boost::shared_ptr<ArgusOrbitData>>;
+  using time_data_map = std::multimap<Time, std::shared_ptr<ArgusOrbitData>>;
 
   /// Orbit data, indexed by the Time. This is a multimap because it
   /// is entirely possible to have multiple entries in the navigation
@@ -282,7 +282,7 @@ void ArgusOrbit::init(const std::string& Fname)
     double roll = string_to<double>(ln_s[6]);
     double pitch = string_to<double>(ln_s[7]);
     double heading = string_to<double>(ln_s[8]);
-    boost::shared_ptr<ArgusOrbitData> od(
+    std::shared_ptr<ArgusOrbitData> od(
         new ArgusOrbitData(epoch + toffset, frame_fname, cam_index, pos, vel,
                            roll, pitch, heading));
     time_data.insert(std::make_pair(od->time(), od));
@@ -353,11 +353,11 @@ double ArgusOrbit::focal_length(int camera_num) const
 /// don't have any data there return a null pointer.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<ArgusOrbitData> ArgusOrbit::nav(int row, int camera_num) const
+std::shared_ptr<ArgusOrbitData> ArgusOrbit::nav(int row, int camera_num) const
 {
   row_map::const_iterator i = row_data.find(std::make_pair(row, camera_num));
   if(i == row_data.end())
-    return boost::shared_ptr<ArgusOrbitData>();
+    return std::shared_ptr<ArgusOrbitData>();
   return i->second;
 }
 
@@ -368,18 +368,18 @@ boost::shared_ptr<ArgusOrbitData> ArgusOrbit::nav(int row, int camera_num) const
 //-----------------------------------------------------------------------
 
 void ArgusOrbitData::mosaic(
-    const std::vector<boost::shared_ptr<ArgusOrbitData>>& Od,
-    const std::vector<boost::shared_ptr<Camera>>& Cam, const Dem& D,
+    const std::vector<std::shared_ptr<ArgusOrbitData>>& Od,
+    const std::vector<std::shared_ptr<Camera>>& Cam, const Dem& D,
     const MapInfo& Mi, const std::string& Fname, const std::string& Type,
     int Border)
 {
-  boost::shared_ptr<MemoryRasterImage> m1(new MemoryRasterImage(Mi));
-  boost::shared_ptr<MemoryRasterImage> m2(new MemoryRasterImage(Mi));
-  boost::shared_ptr<MemoryRasterImage> m3(new MemoryRasterImage(Mi));
+  std::shared_ptr<MemoryRasterImage> m1(new MemoryRasterImage(Mi));
+  std::shared_ptr<MemoryRasterImage> m2(new MemoryRasterImage(Mi));
+  std::shared_ptr<MemoryRasterImage> m3(new MemoryRasterImage(Mi));
   std::fill(m1->data().data(), m1->data().data() + m1->data().numElements(), 0);
   std::fill(m2->data().data(), m2->data().data() + m2->data().numElements(), 0);
   std::fill(m3->data().data(), m3->data().data() + m3->data().numElements(), 0);
-  for(const boost::shared_ptr<ArgusOrbitData>& odv : Od) {
+  for(const std::shared_ptr<ArgusOrbitData>& odv : Od) {
     std::cerr << "  Processing " << odv->file_name() << "\n";
     try {
       odv->add_ortho_to_image(

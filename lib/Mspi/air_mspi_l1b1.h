@@ -99,7 +99,7 @@ private:
   void fill_in_row_number() const;
   std::string fname;
   int min_l1b1_line{};
-  boost::shared_ptr<MSPI::Shared::L1B1Reader> l1b1_reader() const;
+  std::shared_ptr<MSPI::Shared::L1B1Reader> l1b1_reader() const;
   AirMspiL1b1File() = default;
   GEOCAL_SERIALIZABLE();
 };
@@ -110,7 +110,7 @@ public:
                        const std::string& Swath_to_use = "660-I",
                        int Tile_number_line = -1, int Tile_number_sample = -1,
                        unsigned int Number_tile = 4);
-  explicit AirMspiL1b1(const boost::shared_ptr<AirMspiL1b1File>& L1b1_file,
+  explicit AirMspiL1b1(const std::shared_ptr<AirMspiL1b1File>& L1b1_file,
                        int Tile_number_line = -1, int Tile_number_sample = -1,
                        unsigned int Number_tile = 4);
 
@@ -118,12 +118,12 @@ public:
   /// Underlying L1b1File.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<AirMspiL1b1File>& l1b1_file() const
+  const std::shared_ptr<AirMspiL1b1File>& l1b1_file() const
   {
     return l1b1_file_;
   }
 private:
-  boost::shared_ptr<AirMspiL1b1File> l1b1_file_;
+  std::shared_ptr<AirMspiL1b1File> l1b1_file_;
   AirMspiL1b1() = default;
   GEOCAL_SERIALIZABLE();
 };

@@ -30,16 +30,16 @@ namespace GeoCal {
 
 class SurfaceImageToImageMatch : public ImageToImageMatch {
 public:
-  SurfaceImageToImageMatch(const boost::shared_ptr<ImageGroundConnection>& Igc1,
-                           const boost::shared_ptr<ImageGroundConnection>& Igc2,
+  SurfaceImageToImageMatch(const std::shared_ptr<ImageGroundConnection>& Igc1,
+                           const std::shared_ptr<ImageGroundConnection>& Igc2,
                            const MapInfo& Map_info,
-                           const boost::shared_ptr<ImageMatcher>& Matcher,
+                           const std::shared_ptr<ImageMatcher>& Matcher,
                            int Grid_spacing = 1);
-  SurfaceImageToImageMatch(const boost::shared_ptr<ImageGroundConnection>& Igc1,
-                           const boost::shared_ptr<RasterImage>& Surface_image1,
-                           const boost::shared_ptr<ImageGroundConnection>& Igc2,
-                           const boost::shared_ptr<RasterImage>& Surface_image2,
-                           const boost::shared_ptr<ImageMatcher>& Matcher);
+  SurfaceImageToImageMatch(const std::shared_ptr<ImageGroundConnection>& Igc1,
+                           const std::shared_ptr<RasterImage>& Surface_image1,
+                           const std::shared_ptr<ImageGroundConnection>& Igc2,
+                           const std::shared_ptr<RasterImage>& Surface_image2,
+                           const std::shared_ptr<ImageMatcher>& Matcher);
   void match(const ImageCoordinate& Ic1, ImageCoordinate& Ic2,
              double& Line_sigma, double& Sample_sigma, bool& Success,
              int* Diagnostic = nullptr) const override;
@@ -57,8 +57,7 @@ public:
   /// ImageGroundConnection for image 1.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<ImageGroundConnection>&
-  image_ground_connection1() const
+  const std::shared_ptr<ImageGroundConnection>& image_ground_connection1() const
   {
     return igc1;
   }
@@ -67,8 +66,7 @@ public:
   /// ImageGroundConnection for image 2.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<ImageGroundConnection>&
-  image_ground_connection2() const
+  const std::shared_ptr<ImageGroundConnection>& image_ground_connection2() const
   {
     return igc2;
   }
@@ -77,7 +75,7 @@ public:
   /// Matcher we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<ImageMatcher>& matcher() const { return matcher_; }
+  const std::shared_ptr<ImageMatcher>& matcher() const { return matcher_; }
 
   //-----------------------------------------------------------------------
   /// Indicate if we are doing the map projection on demand, or if we
@@ -90,19 +88,19 @@ public:
   /// Surface projected image 1.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RasterImage>& surface_image1() const { return simg1; }
+  const std::shared_ptr<RasterImage>& surface_image1() const { return simg1; }
 
   //-----------------------------------------------------------------------
   /// Surface projected image 2.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RasterImage>& surface_image2() const { return simg2; }
+  const std::shared_ptr<RasterImage>& surface_image2() const { return simg2; }
 
 private:
-  boost::shared_ptr<ImageGroundConnection> igc1, igc2;
-  boost::shared_ptr<ImageMatcher> matcher_;
+  std::shared_ptr<ImageGroundConnection> igc1, igc2;
+  std::shared_ptr<ImageMatcher> matcher_;
   bool map_project_on_demand_{};
-  boost::shared_ptr<RasterImage> simg1, simg2;
+  std::shared_ptr<RasterImage> simg1, simg2;
   // How many image pixels go into a surface pixel. Used to scale line
   // and sample sigma in image matcher.
   double pix_fact{};

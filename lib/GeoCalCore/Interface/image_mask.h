@@ -2,7 +2,7 @@
 #include "printable.h"
 #include "image_coordinate.h"
 #include <cmath>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <vector>
 
 namespace GeoCal {
@@ -52,7 +52,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  OffsetImageMask(const boost::shared_ptr<ImageMask> Im_original,
+  OffsetImageMask(const std::shared_ptr<ImageMask> Im_original,
                   double Line_offset, double Sample_offset)
     : im_(Im_original), line_offset_(Line_offset), sample_offset_(Sample_offset)
   {
@@ -89,10 +89,7 @@ public:
   /// Original ImageMask
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<ImageMask>& original_image_mask() const
-  {
-    return im_;
-  }
+  const std::shared_ptr<ImageMask>& original_image_mask() const { return im_; }
 
   //-----------------------------------------------------------------------
   /// Return line offset.
@@ -108,7 +105,7 @@ public:
 protected:
   OffsetImageMask() = default;
 private:
-  boost::shared_ptr<ImageMask> im_;
+  std::shared_ptr<ImageMask> im_;
   double line_offset_{}, sample_offset_{};
   GEOCAL_SERIALIZABLE();
 };
@@ -138,8 +135,7 @@ public:
   /// Create a CombinedImageMask using the given set of masks.
   //-----------------------------------------------------------------------
 
-  explicit CombinedImageMask(
-      const std::vector<boost::shared_ptr<ImageMask>>& Ml)
+  explicit CombinedImageMask(const std::vector<std::shared_ptr<ImageMask>>& Ml)
     : mask_list(Ml)
   {
   }
@@ -168,7 +164,7 @@ public:
   /// Possibly empty set of masks to use.
   //-----------------------------------------------------------------------
 
-  std::vector<boost::shared_ptr<ImageMask>> mask_list;
+  std::vector<std::shared_ptr<ImageMask>> mask_list;
 private:
   GEOCAL_SERIALIZABLE();
 };

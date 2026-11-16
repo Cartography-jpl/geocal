@@ -15,34 +15,33 @@ public:
   {
     ov.reset(new MemoryRasterImage(Ov_nl, Ov_ns));
   }
-  boost::shared_ptr<RasterImage> overview(int) const override
+  std::shared_ptr<RasterImage> overview(int) const override
   {
     if(has_ov)
       return ov;
-    return boost::shared_ptr<RasterImage>();
+    return std::shared_ptr<RasterImage>();
   }
   bool has_ov;
-  boost::shared_ptr<RasterImage> ov;
+  std::shared_ptr<RasterImage> ov;
 };
 
 // Multiband that wants to be copied as double.
 class DoubleMb : public RasterImageMultiBandVariable {
 public:
-  explicit DoubleMb(const std::vector<boost::shared_ptr<RasterImage>>& V)
+  explicit DoubleMb(const std::vector<std::shared_ptr<RasterImage>>& V)
     : RasterImageMultiBandVariable(V)
   {
   }
   bool copy_needs_double() const override { return true; }
 };
 
-boost::shared_ptr<RasterImageMultiBandVariable> make_mb(int Nband, int Nl,
-                                                        int Ns)
+std::shared_ptr<RasterImageMultiBandVariable> make_mb(int Nband, int Nl, int Ns)
 {
-  boost::shared_ptr<RasterImageMultiBandVariable> res =
-      boost::make_shared<RasterImageMultiBandVariable>();
+  std::shared_ptr<RasterImageMultiBandVariable> res =
+      std::make_shared<RasterImageMultiBandVariable>();
   for(int b = 0; b < Nband; ++b) {
-    boost::shared_ptr<MemoryRasterImage> im =
-        boost::make_shared<MemoryRasterImage>(Nl, Ns);
+    std::shared_ptr<MemoryRasterImage> im =
+        std::make_shared<MemoryRasterImage>(Nl, Ns);
     for(int i = 0; i < Nl; ++i)
       for(int j = 0; j < Ns; ++j)
         im->write(i, j, 1000 * b + 10 * i + j);
@@ -133,10 +132,10 @@ BOOST_AUTO_TEST_CASE(write)
 BOOST_AUTO_TEST_CASE(overview)
 {
   // All bands have overviews of the same size
-  boost::shared_ptr<RasterImageMultiBandVariable> mb =
-      boost::make_shared<RasterImageMultiBandVariable>();
-  boost::shared_ptr<OvImage> b1 = boost::make_shared<OvImage>(10, 10, 5, 5);
-  boost::shared_ptr<OvImage> b2 = boost::make_shared<OvImage>(10, 10, 5, 5);
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
+  std::shared_ptr<OvImage> b1 = std::make_shared<OvImage>(10, 10, 5, 5);
+  std::shared_ptr<OvImage> b2 = std::make_shared<OvImage>(10, 10, 5, 5);
   mb->add_raster_image(b1);
   mb->add_raster_image(b2);
   RasterImageMultiBandVariable ov = mb->overview(3);
@@ -150,7 +149,7 @@ BOOST_AUTO_TEST_CASE(overview)
   BOOST_CHECK(ov2.raster_image_ptr(0) == b1);
   BOOST_CHECK(ov2.raster_image_ptr(1) == b2);
   // Overviews of different size, also gives the originals
-  boost::shared_ptr<OvImage> b3 = boost::make_shared<OvImage>(10, 10, 4, 5);
+  std::shared_ptr<OvImage> b3 = std::make_shared<OvImage>(10, 10, 4, 5);
   b2->has_ov = true;
   mb->add_raster_image(b3);
   RasterImageMultiBandVariable ov3 = mb->overview(3);
@@ -176,7 +175,7 @@ BOOST_AUTO_TEST_CASE(copy_function)
         BOOST_CHECK_EQUAL(out->raster_image(b)(i, j),
                           in->raster_image(b)(i, j));
   // Copy using doubles
-  std::vector<boost::shared_ptr<RasterImage>> v;
+  std::vector<std::shared_ptr<RasterImage>> v;
   v.push_back(in->raster_image_ptr(0));
   v.push_back(in->raster_image_ptr(1));
   DoubleMb din(v);
@@ -194,10 +193,10 @@ BOOST_AUTO_TEST_CASE(copy_function)
   auto outsz2 = make_mb(2, 4, 7);
   BOOST_CHECK_THROW(copy(*in, *outsz2), Exception);
   // Bands in the output that are not all the same size
-  boost::shared_ptr<RasterImageMultiBandVariable> mixed =
-      boost::make_shared<RasterImageMultiBandVariable>();
-  mixed->add_raster_image(boost::make_shared<MemoryRasterImage>(5, 7));
-  mixed->add_raster_image(boost::make_shared<MemoryRasterImage>(4, 7));
+  std::shared_ptr<RasterImageMultiBandVariable> mixed =
+      std::make_shared<RasterImageMultiBandVariable>();
+  mixed->add_raster_image(std::make_shared<MemoryRasterImage>(5, 7));
+  mixed->add_raster_image(std::make_shared<MemoryRasterImage>(4, 7));
   BOOST_CHECK_THROW(copy(*in, *mixed), Exception);
 }
 
@@ -205,9 +204,9 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RasterImageMultiBand> mb = make_mb(2, 3, 4);
+  std::shared_ptr<RasterImageMultiBand> mb = make_mb(2, 3, 4);
   std::string d = serialize_write_string(mb);
-  boost::shared_ptr<RasterImageMultiBand> mbr =
+  std::shared_ptr<RasterImageMultiBand> mbr =
       serialize_read_string<RasterImageMultiBand>(d);
   BOOST_CHECK_EQUAL(mbr->number_band(), 2);
   BOOST_CHECK_EQUAL(mbr->raster_image(1)(2, 3), 1000 + 20 + 3);

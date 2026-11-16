@@ -19,7 +19,7 @@ using namespace GeoCal;
 
 struct VicarFixture : public GlobalFixture {
   std::string fname, fname2, fname3, fname4, fname6, fname7, fname8;
-  static boost::shared_ptr<VicarArgument> va;
+  static std::shared_ptr<VicarArgument> va;
   VicarFixture()
   {
     if(!VicarFile::vicar_available())
@@ -53,7 +53,7 @@ struct VicarFixture : public GlobalFixture {
   }
 };
 
-boost::shared_ptr<VicarArgument> VicarFixture::va;
+std::shared_ptr<VicarArgument> VicarFixture::va;
 
 BOOST_FIXTURE_TEST_SUITE(vicar, VicarFixture)
 
@@ -359,7 +359,7 @@ BOOST_AUTO_TEST_CASE(map_info_round_trip)
   if(!VicarFile::vicar_available())
     return;
   std::filesystem::create_directories("test_out");
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
              60, 52.5, 55, 10, 20);
   std::string f = "test_out/vicar_mi_rt.img";
   {
@@ -543,12 +543,12 @@ BOOST_AUTO_TEST_CASE(serialization_vicar_file)
     return;
   if(!VicarFile::vicar_available())
     return;
-  boost::shared_ptr<VicarFile> f(new VicarFile(fname));
+  std::shared_ptr<VicarFile> f(new VicarFile(fname));
   std::string d = serialize_write_string(f);
   if(false)
     // Can dump to screen, if we want to see the text
     std::cerr << d;
-  boost::shared_ptr<VicarFile> fr = serialize_read_string<VicarFile>(d);
+  std::shared_ptr<VicarFile> fr = serialize_read_string<VicarFile>(d);
   BOOST_CHECK_EQUAL(fr->file_name(), fname);
 }
 

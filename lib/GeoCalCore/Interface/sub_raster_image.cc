@@ -19,9 +19,9 @@ GEOCAL_IMPLEMENT(SubRasterImage);
 /// Constructor.
 //-----------------------------------------------------------------------
 
-SubRasterImage::SubRasterImage(
-    const boost::shared_ptr<RasterImage>& Raster_image, int Start_line,
-    int Start_sample, int Number_line, int Number_sample)
+SubRasterImage::SubRasterImage(const std::shared_ptr<RasterImage>& Raster_image,
+                               int Start_line, int Start_sample,
+                               int Number_line, int Number_sample)
   : RasterImageVariable(Number_line, Number_sample,
                         Raster_image->number_tile_line(),
                         Raster_image->number_tile_sample()),
@@ -50,8 +50,8 @@ SubRasterImage::SubRasterImage(
 //-----------------------------------------------------------------------
 
 SubRasterImage::SubRasterImage(
-    const boost::shared_ptr<RasterImage>& Raster_image,
-    const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt, int boundary)
+    const std::shared_ptr<RasterImage>& Raster_image,
+    const std::vector<std::shared_ptr<GroundCoordinate>>& Pt, int boundary)
   : data_(Raster_image)
 {
   number_tile_line_ = Raster_image->number_tile_line();
@@ -92,15 +92,14 @@ SubRasterImage::SubRasterImage(
 /// case, we only give the portion that falls within this image.
 //-----------------------------------------------------------------------
 
-SubRasterImage::SubRasterImage(
-    const boost::shared_ptr<RasterImage>& Raster_image, const MapInfo& Mi,
-    int boundary)
+SubRasterImage::SubRasterImage(const std::shared_ptr<RasterImage>& Raster_image,
+                               const MapInfo& Mi, int boundary)
   : data_(Raster_image)
 {
   number_tile_line_ = Raster_image->number_tile_line();
   number_tile_sample_ = Raster_image->number_tile_sample();
 
-  std::vector<boost::shared_ptr<GroundCoordinate>> pt;
+  std::vector<std::shared_ptr<GroundCoordinate>> pt;
   pt.push_back(Mi.ground_coordinate(0, 0));
   pt.push_back(Mi.ground_coordinate(Mi.number_x_pixel() - 1, 0));
   pt.push_back(Mi.ground_coordinate(0, Mi.number_y_pixel() - 1));

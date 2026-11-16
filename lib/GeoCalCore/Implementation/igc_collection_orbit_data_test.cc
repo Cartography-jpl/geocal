@@ -9,21 +9,21 @@ class IgcCollectionOrbitDataFixture : public GlobalFixture {
 public:
   IgcCollectionOrbitDataFixture()
   {
-    boost::shared_ptr<Dem> d(new SimpleDem());
-    boost::shared_ptr<Camera> cam(new QuaternionCamera(
+    std::shared_ptr<Dem> d(new SimpleDem());
+    std::shared_ptr<Camera> cam(new QuaternionCamera(
         boost::math::quaternion<double>(1, 0, 0, 0), 3375, 3648, 1.0 / 2500000,
         1.0 / 2500000, 1.0, FrameCoordinate(1688.0, 1824.5),
         QuaternionCamera::LINE_IS_Y));
     Time tmin = Time::parse_time("1998-06-30T10:51:28.32Z");
-    boost::shared_ptr<Orbit> orb_uncorr(new KeplerOrbit(tmin, tmin + 1000));
+    std::shared_ptr<Orbit> orb_uncorr(new KeplerOrbit(tmin, tmin + 1000));
     igccol.reset(new IgcCollectionOrbitData(orb_uncorr, cam, d));
     for(int i = 0; i < 10; ++i) {
       Time tm = tmin + 20 * i;
-      boost::shared_ptr<RasterImage> img;
+      std::shared_ptr<RasterImage> img;
       igccol->add_image(img, tm, "Image" + std::to_string(i + 1));
     }
   }
-  boost::shared_ptr<IgcCollectionOrbitData> igccol;
+  std::shared_ptr<IgcCollectionOrbitData> igccol;
 };
 
 BOOST_FIXTURE_TEST_SUITE(igc_collection_orbit_data,
@@ -39,15 +39,15 @@ BOOST_AUTO_TEST_CASE(image_ground_connection)
   // Titles come from add_image
   BOOST_CHECK_EQUAL(igccol->title(0), "Image1");
   BOOST_CHECK_EQUAL(igccol->title(9), "Image10");
-  boost::shared_ptr<ImageGroundConnection> igc =
+  std::shared_ptr<ImageGroundConnection> igc =
       igccol->image_ground_connection(3);
-  BOOST_CHECK(boost::dynamic_pointer_cast<OrbitDataImageGroundConnection>(igc));
+  BOOST_CHECK(std::dynamic_pointer_cast<OrbitDataImageGroundConnection>(igc));
   BOOST_CHECK_EQUAL(igc->title(), "Image4");
   // The igc is cached, so we get the same object again
   BOOST_CHECK(igc == igccol->image_ground_connection(3));
   // Ground <-> image round trip through the collection
   ImageCoordinate ic(100, 200);
-  boost::shared_ptr<GroundCoordinate> gc = igccol->ground_coordinate(3, ic);
+  std::shared_ptr<GroundCoordinate> gc = igccol->ground_coordinate(3, ic);
   ImageCoordinate ic2 = igccol->image_coordinate(3, *gc);
   BOOST_CHECK_SMALL(ic2.line - ic.line, 1e-2);
   BOOST_CHECK_SMALL(ic2.sample - ic.sample, 1e-2);
@@ -75,7 +75,7 @@ BOOST_AUTO_TEST_CASE(subset)
   std::vector<int> idx;
   idx.push_back(7);
   idx.push_back(2);
-  boost::shared_ptr<IgcCollection> sub = igccol->subset(idx);
+  std::shared_ptr<IgcCollection> sub = igccol->subset(idx);
   BOOST_CHECK_EQUAL(sub->number_image(), 2);
   BOOST_CHECK_EQUAL(sub->title(0), "Image8");
   BOOST_CHECK_EQUAL(sub->title(1), "Image3");
@@ -96,7 +96,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(igccol);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<IgcCollectionOrbitData> igccolr =
+  std::shared_ptr<IgcCollectionOrbitData> igccolr =
       serialize_read_string<IgcCollectionOrbitData>(d);
   ImageCoordinate ic(100, 200);
   BOOST_CHECK(igccolr->image_coordinate(0, *igccol->ground_coordinate(0, ic)) ==

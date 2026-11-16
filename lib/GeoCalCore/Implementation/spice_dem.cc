@@ -18,7 +18,7 @@ void SpiceDem::serialize(Archive& ar,
 GEOCAL_IMPLEMENT(SpiceDem);
 #endif
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 SpiceDem::surface_point(const GroundCoordinate& Gp) const
 {
   kernel_list_.load_kernel();

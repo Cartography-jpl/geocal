@@ -26,7 +26,7 @@ private:
   void initialize(const std::string& Fname);
   MapInfo mi_; ///< MapInfo describing how data is
   ///stored.
-  boost::shared_ptr<MemoryMapArray<char, 3>> msl_;
+  std::shared_ptr<MemoryMapArray<char, 3>> msl_;
   ///< Data. We read this as raw bytes
   ///so we don't have any endian problems.
   GEOCAL_SERIALIZABLE_SPLIT();

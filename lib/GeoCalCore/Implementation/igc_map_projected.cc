@@ -61,7 +61,7 @@ GEOCAL_IMPLEMENT(IgcMapProjectedMultiBand);
 //-----------------------------------------------------------------------
 
 IgcMapProjectedBase::IgcMapProjectedBase(
-    const MapInfo& Mi, const boost::shared_ptr<ImageGroundConnection>& Igc,
+    const MapInfo& Mi, const std::shared_ptr<ImageGroundConnection>& Igc,
     int Grid_spacing, int Avg_fact, bool Read_into_memory, double Fill_value)
   : igc_original_(Igc), avg_factor_(Avg_fact), grid_spacing_(Grid_spacing),
     fill_value_(Fill_value), mi(Mi), read_into_memory_(Read_into_memory),
@@ -81,10 +81,10 @@ IgcMapProjectedBase::IgcMapProjectedBase(
     if(Read_into_memory) {
       igc_.reset(new ImageGroundConnectionCopy(Igc));
       if(Igc->image())
-        igc_->image(boost::shared_ptr<RasterImage>(
-            new MemoryRasterImage(*Igc->image())));
+        igc_->image(
+            std::shared_ptr<RasterImage>(new MemoryRasterImage(*Igc->image())));
       if(Igc->image_multi_band())
-        igc_->image_multi_band(boost::shared_ptr<RasterImageMultiBand>(
+        igc_->image_multi_band(std::shared_ptr<RasterImageMultiBand>(
             new MemoryMultiBand(*Igc->image_multi_band())));
     } else
       igc_ = Igc;
@@ -110,7 +110,7 @@ bool IgcMapProjectedBase::interpolate_ic(int Start_line, int Start_sample) const
   ic_sample.reindexSelf(TinyVector<int, 2>(sl, ss));
   double line[2][2];
   double sample[2][2];
-  boost::shared_ptr<GroundCoordinate> gc;
+  std::shared_ptr<GroundCoordinate> gc;
   gc = mi.ground_coordinate(ss, sl, igc_->dem());
   ImageCoordinate ic;
   bool status;
@@ -170,7 +170,7 @@ bool IgcMapProjectedBase::interpolate_ic(int Start_line, int Start_sample) const
 //-----------------------------------------------------------------------
 
 IgcMapProjected::IgcMapProjected(
-    const MapInfo& Mi, const boost::shared_ptr<ImageGroundConnection>& Igc,
+    const MapInfo& Mi, const std::shared_ptr<ImageGroundConnection>& Igc,
     int Grid_spacing, int Avg_fact, bool Read_into_memory, int Number_tile_line,
     int Number_tile_sample, double Fill_value)
   : CalcRaster(Mi), IgcMapProjectedBase(Mi, Igc, Grid_spacing, Avg_fact,
@@ -203,7 +203,7 @@ IgcMapProjected::IgcMapProjected(
 //-----------------------------------------------------------------------
 
 IgcMapProjectedMultiBand::IgcMapProjectedMultiBand(
-    const MapInfo& Mi, const boost::shared_ptr<ImageGroundConnection>& Igc,
+    const MapInfo& Mi, const std::shared_ptr<ImageGroundConnection>& Igc,
     int Grid_spacing, int Avg_fact, bool Read_into_memory, int Number_tile_line,
     int Number_tile_sample, double Fill_value)
   : IgcMapProjectedBase(Mi, Igc, Grid_spacing, Avg_fact, Read_into_memory,
@@ -282,7 +282,7 @@ void IgcMapProjected::calc_no_grid(int Lstart, int Sstart) const
   bool status;
   for(int i = 0; i < data.rows(); ++i)
     for(int j = 0; j < data.cols(); ++j) {
-      boost::shared_ptr<GroundCoordinate> gc = ground_coordinate(
+      std::shared_ptr<GroundCoordinate> gc = ground_coordinate(
           ImageCoordinate(Lstart + i, Sstart + j), igc_->dem());
       if(igc_->ground_mask()->mask(*gc))
         data(i, j) = fill_value_;
@@ -309,7 +309,7 @@ void IgcMapProjectedMultiBand::calc_no_grid(int Lstart, int Sstart) const
   bool status;
   for(int i = 0; i < data.cols(); ++i)
     for(int j = 0; j < data.depth(); ++j) {
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           mi.ground_coordinate(Sstart + j, Lstart + i, igc_->dem());
       igc_->image_coordinate_with_status(*gc, ic, status);
       if(igc_->ground_mask()->mask(*gc))
@@ -342,7 +342,7 @@ void IgcMapProjected::calc_grid(int Lstart, int Sstart) const
             ii < std::min(i + grid_spacing_, data.rows()); ++ii)
           for(int jj = std::max(j, 0);
               jj < std::min(j + grid_spacing_, data.cols()); ++jj) {
-            boost::shared_ptr<GroundCoordinate> gc = ground_coordinate(
+            std::shared_ptr<GroundCoordinate> gc = ground_coordinate(
                 ImageCoordinate(Lstart + ii, Sstart + jj), igc_->dem());
             if(igc_->ground_mask()->mask(*gc)) {
               data(ii, jj) = fill_value_;
@@ -367,7 +367,7 @@ void IgcMapProjected::calc_grid(int Lstart, int Sstart) const
             ii < std::min(i + grid_spacing_, data.rows()); ++ii)
           for(int jj = std::max(j, 0);
               jj < std::min(j + grid_spacing_, data.cols()); ++jj) {
-            boost::shared_ptr<GroundCoordinate> gc =
+            std::shared_ptr<GroundCoordinate> gc =
                 mi.ground_coordinate(Sstart + jj, Lstart + ii, igc_->dem());
             igc_->image_coordinate_with_status(*gc, ic, status);
             if(igc_->ground_mask()->mask(*gc)) {
@@ -399,7 +399,7 @@ void IgcMapProjectedMultiBand::calc_grid(int Lstart, int Sstart) const
             ii < std::min(i + grid_spacing_, data.cols()); ++ii)
           for(int jj = std::max(j, 0);
               jj < std::min(j + grid_spacing_, data.depth()); ++jj) {
-            boost::shared_ptr<GroundCoordinate> gc =
+            std::shared_ptr<GroundCoordinate> gc =
                 mi.ground_coordinate(Sstart + jj, Lstart + ii, igc_->dem());
             if(igc_->ground_mask()->mask(*gc)) {
               data(Range::all(), ii, jj) = fill_value_;
@@ -428,7 +428,7 @@ void IgcMapProjectedMultiBand::calc_grid(int Lstart, int Sstart) const
             ii < std::min(i + grid_spacing_, data.rows()); ++ii)
           for(int jj = std::max(j, 0);
               jj < std::min(j + grid_spacing_, data.cols()); ++jj) {
-            boost::shared_ptr<GroundCoordinate> gc =
+            std::shared_ptr<GroundCoordinate> gc =
                 mi.ground_coordinate(Sstart + jj, Lstart + ii, igc_->dem());
             igc_->image_coordinate_with_status(*gc, ic, status);
             if(igc_->ground_mask()->mask(*gc)) {

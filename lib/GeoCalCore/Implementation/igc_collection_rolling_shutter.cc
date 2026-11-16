@@ -20,7 +20,7 @@ void IgcCollectionRollingShutter::serialize(
 GEOCAL_IMPLEMENT(IgcCollectionRollingShutter);
 #endif
 
-boost::shared_ptr<ImageGroundConnection>
+std::shared_ptr<ImageGroundConnection>
 IgcCollectionRollingShutter::image_ground_connection(int Image_index) const
 {
   range_check(Image_index, 0, number_image());
@@ -49,11 +49,11 @@ void IgcCollectionRollingShutter::print(std::ostream& Os) const
     Os << "    " << pname[static_cast<std::size_t>(i)] << ": " << p(i) << "\n";
 }
 
-boost::shared_ptr<IgcCollection>
+std::shared_ptr<IgcCollection>
 IgcCollectionRollingShutter::subset(const std::vector<int>& Index_set) const
 {
-  std::vector<boost::shared_ptr<RasterImage>> ilist;
-  std::vector<boost::shared_ptr<TimeTable>> tlist;
+  std::vector<std::shared_ptr<RasterImage>> ilist;
+  std::vector<std::shared_ptr<TimeTable>> tlist;
   std::vector<std::string> tllist;
   for(int i : Index_set) {
     range_check(i, 0, number_image());
@@ -61,6 +61,6 @@ IgcCollectionRollingShutter::subset(const std::vector<int>& Index_set) const
     tlist.push_back(tt_list[static_cast<std::size_t>(i)]);
     tllist.push_back(title_list[static_cast<std::size_t>(i)]);
   }
-  return boost::shared_ptr<IgcCollection>(
+  return std::shared_ptr<IgcCollection>(
       new IgcCollectionRollingShutter(ilist, tlist, tllist, orb, cam, dem_));
 }

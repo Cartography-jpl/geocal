@@ -67,7 +67,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported() || !VicarFile::vicar_available())
     return;
-  boost::shared_ptr<Dem> dem;
+  std::shared_ptr<Dem> dem;
   try {
     dem.reset(new TrexDem());
     dem->height_reference_surface(Geodetic(34.2, -118.03));
@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(dem);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<TrexDem> demr = serialize_read_string<TrexDem>(d);
+  std::shared_ptr<TrexDem> demr = serialize_read_string<TrexDem>(d);
 
   BOOST_CHECK_CLOSE(demr->height_reference_surface(Geodetic(34.2, -118.03)),
                     891.6565, 1e-4);
@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(gdal_serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Dem> dem;
+  std::shared_ptr<Dem> dem;
   try {
     dem.reset(new GdalTrexDem());
     dem->height_reference_surface(Geodetic(34.2, -118.03));
@@ -101,7 +101,7 @@ BOOST_AUTO_TEST_CASE(gdal_serialization)
   std::string d = serialize_write_string(dem);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<GdalTrexDem> demr = serialize_read_string<GdalTrexDem>(d);
+  std::shared_ptr<GdalTrexDem> demr = serialize_read_string<GdalTrexDem>(d);
 
   BOOST_CHECK_CLOSE(demr->height_reference_surface(Geodetic(34.2, -118.03)),
                     891.6565, 1e-4);

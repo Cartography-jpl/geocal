@@ -8,7 +8,7 @@
 #include "gdal_raster_image.h"
 #include "landsat7_global.h"
 #include "simple_dem.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <chrono>
 #include <sstream>
 #include <cmath>
@@ -18,7 +18,7 @@ using namespace blitz;
 class ResamplerFixture : public GlobalFixture {
 public:
   ResamplerFixture()
-    : mi(boost::make_shared<GeodeticConverter>(), 10.0, 11.0, 11.0, 10.0, 200,
+    : mi(std::make_shared<GeodeticConverter>(), 10.0, 11.0, 11.0, 10.0, 200,
          200)
   {
     // A rotated swath, with pixels a little larger than the MapInfo
@@ -220,7 +220,7 @@ public:
   // A projected CoordinateConverter. We only need the MapInfo
   // parameters for most tests, but the coordinate checks look at the
   // kind of converter.
-  boost::shared_ptr<CoordinateConverter> projected_converter()
+  std::shared_ptr<CoordinateConverter> projected_converter()
   {
     return OgrCoordinateConverter::utm_converter(11);
   }
@@ -255,9 +255,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // return;
   // std::string fname = test_data_dir() + "ECOSTRESS_L1B_GEO_80005_001_20150124T204250_0100_01.h5.expected";
   // std::string fname2 = test_data_dir() + "ECOSTRESS_L1B_RAD_80005_001_20150124T204250_0100_01.h5.expected";
-  // boost::shared_ptr<GdalRasterImage> lat = boost::make_shared<GdalRasterImage>("HDF5:\"" + fname + "\"://Geolocation/latitude");
-  // boost::shared_ptr<GdalRasterImage> lon = boost::make_shared<GdalRasterImage>("HDF5:\"" + fname + "\"://Geolocation/longitude");
-  // boost::shared_ptr<GdalRasterImage> swir_dn = boost::make_shared<GdalRasterImage>("HDF5:\"" + fname2 + "\"://SWIR/swir_dn");
+  // std::shared_ptr<GdalRasterImage> lat = std::make_shared<GdalRasterImage>("HDF5:\"" + fname + "\"://Geolocation/latitude");
+  // std::shared_ptr<GdalRasterImage> lon = std::make_shared<GdalRasterImage>("HDF5:\"" + fname + "\"://Geolocation/longitude");
+  // std::shared_ptr<GdalRasterImage> swir_dn = std::make_shared<GdalRasterImage>("HDF5:\"" + fname2 + "\"://SWIR/swir_dn");
   // Landsat7Global orth(landsat7_dir(), Landsat7Global::BAND5);
   // MapInfo mi = orth.map_info().scale(2, 2);
   // Resampler r(lat, lon, mi);
@@ -285,7 +285,7 @@ BOOST_AUTO_TEST_CASE(raster_matches_array)
   // is integer, so use integer data.
   Resampler r(x, y, mi, nsub);
   blitz::Array<double, 2> dint(blitz::floor(data));
-  auto img = boost::make_shared<MemoryRasterImage>(data.rows(), data.cols());
+  auto img = std::make_shared<MemoryRasterImage>(data.rows(), data.cols());
   for(int i = 0; i < data.rows(); ++i)
     for(int j = 0; j < data.cols(); ++j)
       img->write(i, j, static_cast<int>(dint(i, j)));
@@ -393,9 +393,8 @@ BOOST_AUTO_TEST_CASE(argument_errors)
   int l, le, s, se;
   BOOST_CHECK_THROW(
       Resampler::determine_range(x, ysmall, mi, nsub, l, le, s, se), Exception);
-  boost::shared_ptr<RasterImage> ximg(
-      new MemoryRasterImage(x.rows(), x.cols()));
-  boost::shared_ptr<RasterImage> yimg(
+  std::shared_ptr<RasterImage> ximg(new MemoryRasterImage(x.rows(), x.cols()));
+  std::shared_ptr<RasterImage> yimg(
       new MemoryRasterImage(x.rows() - 1, x.cols()));
   BOOST_CHECK_THROW(Resampler(ximg, yimg, mi, nsub), Exception);
   // Bad number of subpixels
@@ -482,8 +481,8 @@ BOOST_AUTO_TEST_CASE(exactly_match_mi)
 BOOST_AUTO_TEST_CASE(empty_resample)
 {
   // MapInfo away from the data
-  MapInfo mi_far(boost::make_shared<GeodeticConverter>(), 20.0, 21.0, 21.0,
-                 20.0, 200, 200);
+  MapInfo mi_far(std::make_shared<GeodeticConverter>(), 20.0, 21.0, 21.0, 20.0,
+                 200, 200);
   Resampler r_far(x, y, mi_far, nsub, true);
   BOOST_CHECK(r_far.empty_resample());
   BOOST_CHECK(r_far.empty_resample(data));
@@ -602,8 +601,8 @@ BOOST_AUTO_TEST_CASE(no_valid_points)
   }
   // Valid points that don't fall in the MapInfo are fine with
   // Exactly_match_mi, empty_resample handles that.
-  MapInfo mi_far(boost::make_shared<GeodeticConverter>(), 20.0, 21.0, 21.0,
-                 20.0, 200, 200);
+  MapInfo mi_far(std::make_shared<GeodeticConverter>(), 20.0, 21.0, 21.0, 20.0,
+                 200, 200);
   Resampler r(x, y, mi_far, nsub, true);
   BOOST_CHECK(r.empty_resample());
 }
@@ -640,8 +639,8 @@ BOOST_AUTO_TEST_CASE(raster_ctor_center_aligned)
   // exactly the same result as interpolating ourselves and using the
   // array constructor.
   int nl = 120, ns = 150;
-  auto ximg = boost::make_shared<MemoryRasterImageFloat>(nl, ns);
-  auto yimg = boost::make_shared<MemoryRasterImageFloat>(nl, ns);
+  auto ximg = std::make_shared<MemoryRasterImageFloat>(nl, ns);
+  auto yimg = std::make_shared<MemoryRasterImageFloat>(nl, ns);
   double th = 20 * std::numbers::pi / 180.0;
   for(int i = 0; i < nl; ++i)
     for(int j = 0; j < ns; ++j) {
@@ -676,8 +675,8 @@ BOOST_AUTO_TEST_CASE(raster_ctor_location)
   // interpolation was off by (nsub - 1) / (2 nsub) raw pixels.
   int nl = 100, ns = 100;
   double spacing = 0.005;
-  auto ximg = boost::make_shared<MemoryRasterImageFloat>(nl, ns);
-  auto yimg = boost::make_shared<MemoryRasterImageFloat>(nl, ns);
+  auto ximg = std::make_shared<MemoryRasterImageFloat>(nl, ns);
+  auto yimg = std::make_shared<MemoryRasterImageFloat>(nl, ns);
   for(int i = 0; i < nl; ++i)
     for(int j = 0; j < ns; ++j) {
       ximg->data()(i, j) = 10.0 + (j + 0.5) * spacing;
@@ -687,7 +686,7 @@ BOOST_AUTO_TEST_CASE(raster_ctor_location)
   lat = yimg->data();
   // 0.003 degree pixels, so nsub 2 (0.0025 degree subpixels) fills
   // every pixel.
-  MapInfo mfine(boost::make_shared<GeodeticConverter>(), 10.1, 10.9, 10.4, 10.6,
+  MapInfo mfine(std::make_shared<GeodeticConverter>(), 10.1, 10.9, 10.4, 10.6,
                 100, 100);
   for(int ns_sub : {2, 3, 5}) {
     BOOST_TEST_CONTEXT("nsub " << ns_sub)
@@ -718,8 +717,8 @@ BOOST_AUTO_TEST_CASE(raster_ctor_fill)
   // point are missing. Uses -1e20 fill for one point, NaN for
   // another, and one point where only Y is fill.
   int nl = 30, ns = 40;
-  auto ximg = boost::make_shared<MemoryRasterImageFloat>(nl, ns);
-  auto yimg = boost::make_shared<MemoryRasterImageFloat>(nl, ns);
+  auto ximg = std::make_shared<MemoryRasterImageFloat>(nl, ns);
+  auto yimg = std::make_shared<MemoryRasterImageFloat>(nl, ns);
   for(int i = 0; i < nl; ++i)
     for(int j = 0; j < ns; ++j) {
       ximg->data()(i, j) = 10.05 + j * 0.0062;
@@ -804,10 +803,10 @@ BOOST_AUTO_TEST_CASE(determine_range_matches_reference)
     }
   // Partial overlap, full overlap (MapInfo covers everything), and no
   // overlap.
-  MapInfo mi_big(boost::make_shared<GeodeticConverter>(), 0.0, 20.0, 20.0, 0.0,
+  MapInfo mi_big(std::make_shared<GeodeticConverter>(), 0.0, 20.0, 20.0, 0.0,
                  4000, 4000);
-  MapInfo mi_far(boost::make_shared<GeodeticConverter>(), 30.0, 31.0, 31.0,
-                 30.0, 200, 200);
+  MapInfo mi_far(std::make_shared<GeodeticConverter>(), 30.0, 31.0, 31.0, 30.0,
+                 200, 200);
   for(int nthread : {1, 10}) {
     ThreadPool::thread_pool().number_thread(nthread);
     for(const MapInfo& m : {mi, mi_big, mi_far})
@@ -930,7 +929,7 @@ BOOST_AUTO_TEST_CASE(date_line_geodetic_throws)
 {
   blitz::Array<double, 2> lon, lat;
   date_line_swath(lon, lat);
-  MapInfo mi_g(boost::make_shared<GeodeticConverter>(), 178.0, 13.0, 180.0, 9.0,
+  MapInfo mi_g(std::make_shared<GeodeticConverter>(), 178.0, 13.0, 180.0, 9.0,
                200, 400);
   std::string msg = "Use a Geodetic360 MapInfo";
   check_throw_msg([&]() { Resampler r(lon, lat, mi_g, 1); }, msg);
@@ -940,8 +939,8 @@ BOOST_AUTO_TEST_CASE(date_line_geodetic_throws)
       [&]() { Resampler::determine_range(lon, lat, mi_g, 1, ls, le, ss, se); },
       msg);
   // Same through the RasterImage constructor
-  auto ximg = boost::make_shared<MemoryRasterImageFloat>(200, 200);
-  auto yimg = boost::make_shared<MemoryRasterImageFloat>(200, 200);
+  auto ximg = std::make_shared<MemoryRasterImageFloat>(200, 200);
+  auto yimg = std::make_shared<MemoryRasterImageFloat>(200, 200);
   ximg->data() = lon;
   yimg->data() = lat;
   check_throw_msg([&]() { Resampler r(ximg, yimg, mi_g, 2); }, msg);
@@ -954,7 +953,7 @@ BOOST_AUTO_TEST_CASE(date_line_interpolated_throws)
   // up longitudes.
   blitz::Array<double, 2> lon, lat;
   date_line_swath(lon, lat);
-  MapInfo mi_g(boost::make_shared<GeodeticConverter>(), 178.0, 13.0, 180.0, 9.0,
+  MapInfo mi_g(std::make_shared<GeodeticConverter>(), 178.0, 13.0, 180.0, 9.0,
                200, 400);
   for(int ns_sub : {2, 15}) {
     blitz::Array<double, 2> lonz = zoom_bilinear(lon, ns_sub);
@@ -975,7 +974,7 @@ BOOST_AUTO_TEST_CASE(date_line_geodetic360_works)
   blitz::Array<double, 2> lon, lat;
   date_line_swath(lon, lat, true);
   // Pixel centers at the data points
-  MapInfo mi_360(boost::make_shared<Geodetic360Converter>(), 179.0, 12.0, 181.0,
+  MapInfo mi_360(std::make_shared<Geodetic360Converter>(), 179.0, 12.0, 181.0,
                  10.0, 200, 200);
   Resampler r(lon, lat, mi_360, 1);
   // The coverage MapInfo is about the size of the data, not 360 degrees
@@ -996,7 +995,7 @@ BOOST_AUTO_TEST_CASE(near_date_line_no_throw)
       lon(i, j) = 178.0 + j * 0.00995;
       lat(i, j) = 10.005 + i * 0.01;
     }
-  MapInfo mi_g(boost::make_shared<GeodeticConverter>(), 178.0, 13.0, 180.0, 9.0,
+  MapInfo mi_g(std::make_shared<GeodeticConverter>(), 178.0, 13.0, 180.0, 9.0,
                200, 400);
   BOOST_CHECK_NO_THROW(Resampler(lon, lat, mi_g, 1));
   for(int ns_sub : {2, 15})
@@ -1013,14 +1012,14 @@ BOOST_AUTO_TEST_CASE(prime_meridian_geodetic360_throws)
       lon(i, j) = (l < 0 ? l + 360 : l);
       lat(i, j) = 10.005 + i * 0.01;
     }
-  MapInfo mi_360(boost::make_shared<Geodetic360Converter>(), 0.0, 13.0, 2.0,
-                 9.0, 200, 400);
+  MapInfo mi_360(std::make_shared<Geodetic360Converter>(), 0.0, 13.0, 2.0, 9.0,
+                 200, 400);
   check_throw_msg([&]() { Resampler r(lon, lat, mi_360, 1); },
                   "Use a Geodetic MapInfo");
   // Fine with Geodetic, where the longitudes are -1 to 1.
   lon = blitz::where(lon > 180, lon - 360, lon);
-  MapInfo mi_g(boost::make_shared<GeodeticConverter>(), -1.0, 13.0, 1.0, 9.0,
-               200, 400);
+  MapInfo mi_g(std::make_shared<GeodeticConverter>(), -1.0, 13.0, 1.0, 9.0, 200,
+               400);
   BOOST_CHECK_NO_THROW(Resampler(lon, lat, mi_g, 1));
 }
 
@@ -1030,7 +1029,7 @@ BOOST_AUTO_TEST_CASE(date_line_ogr_geographic_throws)
   date_line_swath(lon, lat);
   // EPSG:4326 is geographic, so this is the same as Geodetic
   auto conv =
-      boost::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(4326));
+      std::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(4326));
   MapInfo mi_ogr(conv, 178.0, 13.0, 180.0, 9.0, 200, 400);
   check_throw_msg([&]() { Resampler r(lon, lat, mi_ogr, 1); },
                   "Use a Geodetic360 MapInfo");
@@ -1056,7 +1055,7 @@ BOOST_AUTO_TEST_CASE(date_line_missing_points)
   lat(Range(50, 60), Range(50, 60)) = -9999;
   lon(Range(100, 110), Range(10, 20)) =
       std::numeric_limits<double>::quiet_NaN();
-  MapInfo mi_g(boost::make_shared<GeodeticConverter>(), 178.0, 13.0, 180.0, 9.0,
+  MapInfo mi_g(std::make_shared<GeodeticConverter>(), 178.0, 13.0, 180.0, 9.0,
                200, 400);
   BOOST_CHECK_NO_THROW(Resampler(lon, lat, mi_g, 1, false, -1000.0));
   // Without the threshold, the -9999 isn't marked, and looks like a
@@ -1070,20 +1069,20 @@ BOOST_AUTO_TEST_CASE(pole_geodetic_throws)
   blitz::Array<double, 2> lat, lon;
   for(double lat0 : {90.0, -90.0}) {
     local_swath(lat0, 0, 100, 1000, lat, lon);
-    MapInfo mi_g(boost::make_shared<GeodeticConverter>(), -180, 90, 180, -90,
+    MapInfo mi_g(std::make_shared<GeodeticConverter>(), -180, 90, 180, -90,
                  3600, 1800);
     check_throw_msg([&]() { Resampler r(lon, lat, mi_g, 1); }, "covers a pole");
     blitz::Array<double, 2> lon360(lon.copy());
     lon360 = blitz::where(lon360 < 0, lon360 + 360, lon360);
-    MapInfo mi_360(boost::make_shared<Geodetic360Converter>(), 0, 90, 360, -90,
+    MapInfo mi_360(std::make_shared<Geodetic360Converter>(), 0, 90, 360, -90,
                    3600, 1800);
     check_throw_msg([&]() { Resampler r(lon360, lat, mi_360, 1); },
                     "covers a pole");
   }
   // A swath at 88N, near but not covering the pole, is fine
   local_swath(88, 0, 100, 1000, lat, lon);
-  MapInfo mi_g(boost::make_shared<GeodeticConverter>(), -180, 90, 180, -90,
-               3600, 1800);
+  MapInfo mi_g(std::make_shared<GeodeticConverter>(), -180, 90, 180, -90, 3600,
+               1800);
   BOOST_CHECK_NO_THROW(Resampler(lon, lat, mi_g, 1));
 }
 
@@ -1102,12 +1101,12 @@ BOOST_AUTO_TEST_CASE(pole_projected_throws)
       "PARAMETER[\"latitude_of_center\",35.3],PARAMETER[\"longitude_of_"
       "center\",-118.6],PARAMETER[\"false_easting\",0],PARAMETER[\"false_"
       "northing\",0],UNIT[\"metre\",1]]";
-  auto albers = boost::make_shared<OgrCoordinateConverter>(
-      boost::make_shared<OgrWrapper>(albers_wkt));
+  auto albers = std::make_shared<OgrCoordinateConverter>(
+      std::make_shared<OgrWrapper>(albers_wkt));
   auto merc =
-      boost::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3857));
+      std::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3857));
   for(const auto& conv :
-      std::vector<boost::shared_ptr<CoordinateConverter>>{albers, merc}) {
+      std::vector<std::shared_ptr<CoordinateConverter>>{albers, merc}) {
     MapInfo m(conv, -1e7, 1e7, 1e7, -1e7, 1000, 1000);
     to_map(m, lat, lon, local_x, local_y);
     check_throw_msg([&]() { Resampler r(local_x, local_y, m, 1); },
@@ -1125,7 +1124,7 @@ BOOST_AUTO_TEST_CASE(pole_polar_stereographic_works)
   blitz::Array<double, 2> lat, lon, local_x, local_y;
   local_swath(90, 0, 100, 1000, lat, lon);
   auto ps =
-      boost::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3413));
+      std::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3413));
   // 2 km grid, so each output pixel sees several data points.
   MapInfo m(ps, -120000, 120000, 120000, -120000, 120, 120);
   to_map(m, lat, lon, local_x, local_y);
@@ -1153,8 +1152,8 @@ BOOST_AUTO_TEST_CASE(projection_cut_throws)
       "PARAMETER[\"latitude_of_center\",35.3],PARAMETER[\"longitude_of_"
       "center\",-118.6],PARAMETER[\"false_easting\",0],PARAMETER[\"false_"
       "northing\",0],UNIT[\"metre\",1]]";
-  auto albers = boost::make_shared<OgrCoordinateConverter>(
-      boost::make_shared<OgrWrapper>(albers_wkt));
+  auto albers = std::make_shared<OgrCoordinateConverter>(
+      std::make_shared<OgrWrapper>(albers_wkt));
   MapInfo m(albers, -2e7, 2e7, 2e7, -2e7, 1000, 1000);
   to_map(m, lat, lon, local_x, local_y);
   check_throw_msg([&]() { Resampler r(local_x, local_y, m, 1); },
@@ -1178,13 +1177,13 @@ BOOST_AUTO_TEST_CASE(wrong_pole_throws)
   blitz::Array<double, 2> lat, lon, local_x, local_y;
   local_swath(-90, 0, 100, 1000, lat, lon);
   auto psn =
-      boost::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3413));
+      std::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3413));
   MapInfo mn(psn, -2e7, 2e7, 2e7, -2e7, 1000, 1000);
   to_map(mn, lat, lon, local_x, local_y);
   check_throw_msg([&]() { Resampler r(local_x, local_y, mn, 1); },
                   "polar projection");
   auto pss =
-      boost::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3031));
+      std::make_shared<OgrCoordinateConverter>(OgrWrapper::from_epsg(3031));
   MapInfo ms(pss, -60000, 60000, 60000, -60000, 120, 120);
   to_map(ms, lat, lon, local_x, local_y);
   BOOST_CHECK_NO_THROW(Resampler(local_x, local_y, ms, 1));
@@ -1213,11 +1212,11 @@ BOOST_AUTO_TEST_CASE(no_false_positive_wide_scan)
 // fixed to match the trimmed coordinates. Returns the resampler built
 // with the array constructor, and the swath range it needs.
 namespace {
-boost::shared_ptr<Resampler>
-reference_create(const blitz::Array<double, 2>& Lat,
-                 const blitz::Array<double, 2>& Lon, const MapInfo& Mi,
-                 int Nsub, int Boundary, int& Lstart, int& Nline, int& Sstart,
-                 int& Nsamp)
+std::shared_ptr<Resampler> reference_create(const blitz::Array<double, 2>& Lat,
+                                            const blitz::Array<double, 2>& Lon,
+                                            const MapInfo& Mi, int Nsub,
+                                            int Boundary, int& Lstart,
+                                            int& Nline, int& Sstart, int& Nsamp)
 {
   blitz::Array<double, 2> x, y;
   to_map(Mi, Lat, Lon, x, y);
@@ -1254,8 +1253,8 @@ reference_create(const blitz::Array<double, 2>& Lat,
   Range rr(ls, std::min(le + Nsub, xe.rows()) - 1);
   Range rs(ss, std::min(se + Nsub, xe.cols()) - 1);
   blitz::Array<double, 2> xt(xe(rr, rs)), yt(ye(rr, rs));
-  boost::shared_ptr<Resampler> r =
-      boost::make_shared<Resampler>(xt, yt, Mi, Nsub, true);
+  std::shared_ptr<Resampler> r =
+      std::make_shared<Resampler>(xt, yt, Mi, Nsub, true);
   Lstart = l0 + ls / Nsub;
   Nline = xt.rows() / Nsub;
   Sstart = s0 + ss / Nsub;
@@ -1281,7 +1280,7 @@ void utm_swath(MapInfo& Mi, blitz::Array<double, 2>& Lat,
       double u = (j - N / 2.0 + 0.3) * 250, v = (i - N / 2.0 + 0.1) * 250;
       double xm = 390000 + u * cos(th) - v * sin(th);
       double ym = 3790000 - u * sin(th) - v * cos(th);
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           conv->convert_from_coordinate(xm, ym);
       Lat(i, j) = gc->latitude();
       Lon(i, j) = gc->longitude();
@@ -1322,11 +1321,11 @@ BOOST_AUTO_TEST_CASE(create_from_lat_lon_matches_reference)
         BOOST_TEST_CONTEXT("nsub " << ns << " boundary " << boundary
                                    << " Number_task " << ntask)
         {
-          boost::shared_ptr<Resampler> r = Resampler::create_from_lat_lon(
+          std::shared_ptr<Resampler> r = Resampler::create_from_lat_lon(
               lat, lon, mu, ns, boundary, std::numeric_limits<double>::lowest(),
               ntask);
           int ls, nl, ss, nsm;
-          boost::shared_ptr<Resampler> rref =
+          std::shared_ptr<Resampler> rref =
               reference_create(lat, lon, mu, ns, boundary, ls, nl, ss, nsm);
           BOOST_CHECK(r->has_swath_range());
           BOOST_CHECK_EQUAL(r->number_sub_pixel(), ns);
@@ -1384,7 +1383,7 @@ BOOST_AUTO_TEST_CASE(create_from_lat_lon_location)
   for(int ns : {1, 3, 15}) {
     BOOST_TEST_CONTEXT("nsub " << ns)
     {
-      boost::shared_ptr<Resampler> r =
+      std::shared_ptr<Resampler> r =
           Resampler::create_from_lat_lon(lat, lon, mu, ns);
       blitz::Array<double, 2> latsub(swath_subset(*r, lat));
       blitz::Array<double, 2> res =
@@ -1430,7 +1429,7 @@ BOOST_AUTO_TEST_CASE(swath_range_size_check)
   MapInfo mu;
   blitz::Array<double, 2> lat, lon;
   utm_swath(mu, lat, lon);
-  boost::shared_ptr<Resampler> r =
+  std::shared_ptr<Resampler> r =
       Resampler::create_from_lat_lon(lat, lon, mu, 2);
   blitz::Array<double, 2> d = swath_data(lat.rows(), lat.cols());
   std::string msg = "subset the data with line_range and sample_range";
@@ -1458,9 +1457,9 @@ BOOST_AUTO_TEST_CASE(create_from_lat_lon_geodetic)
   // far from the part we use, so this is fine.
   blitz::Array<double, 2> lon, lat;
   date_line_swath(lon, lat);
-  MapInfo mg(boost::make_shared<GeodeticConverter>(), 179.2, 11.5, 179.6, 11.0,
+  MapInfo mg(std::make_shared<GeodeticConverter>(), 179.2, 11.5, 179.6, 11.0,
              80, 100);
-  boost::shared_ptr<Resampler> r =
+  std::shared_ptr<Resampler> r =
       Resampler::create_from_lat_lon(lat, lon, mg, 3);
   BOOST_CHECK(r->swath_sample_start() + r->swath_number_sample() < 100);
   BOOST_CHECK(r->swath_line_start() > 0);
@@ -1471,24 +1470,24 @@ BOOST_AUTO_TEST_CASE(create_from_lat_lon_geodetic)
   // A MapInfo that ends at 180 is also fine. The data past the date
   // line is at -180, far outside the MapInfo, so it gets trimmed
   // off and we never use the jump.
-  MapInfo mg1(boost::make_shared<GeodeticConverter>(), 179.5, 11.5, 180.0, 11.0,
+  MapInfo mg1(std::make_shared<GeodeticConverter>(), 179.5, 11.5, 180.0, 11.0,
               100, 100);
   BOOST_CHECK_NO_THROW(Resampler::create_from_lat_lon(lat, lon, mg1, 3));
   // A global MapInfo has data on both sides of the date line, which
   // throws.
-  MapInfo mg2(boost::make_shared<GeodeticConverter>(), -180.0, 12.0, 180.0,
-              10.0, 36000, 200);
+  MapInfo mg2(std::make_shared<GeodeticConverter>(), -180.0, 12.0, 180.0, 10.0,
+              36000, 200);
   check_throw_msg([&]() { Resampler::create_from_lat_lon(lat, lon, mg2, 3); },
                   "Use a Geodetic360 MapInfo");
   // Geodetic360 works for that, with longitudes in either -180 to
   // 180 or 0 to 360.
-  MapInfo mg360(boost::make_shared<Geodetic360Converter>(), 179.8, 11.5, 180.3,
+  MapInfo mg360(std::make_shared<Geodetic360Converter>(), 179.8, 11.5, 180.3,
                 11.0, 100, 100);
   blitz::Array<double, 2> lon360, lat360;
   date_line_swath(lon360, lat360, true);
-  boost::shared_ptr<Resampler> r1 =
+  std::shared_ptr<Resampler> r1 =
       Resampler::create_from_lat_lon(lat, lon, mg360, 3);
-  boost::shared_ptr<Resampler> r2 =
+  std::shared_ptr<Resampler> r2 =
       Resampler::create_from_lat_lon(lat360, lon360, mg360, 3);
   BOOST_CHECK(all(r1->data_index() == r2->data_index()));
   blitz::Array<double, 2> dsub1(swath_subset(*r1, d));
@@ -1501,7 +1500,7 @@ BOOST_AUTO_TEST_CASE(create_from_lat_lon_missing)
   MapInfo mu;
   blitz::Array<double, 2> lat, lon;
   utm_swath(mu, lat, lon);
-  boost::shared_ptr<Resampler> r0 =
+  std::shared_ptr<Resampler> r0 =
       Resampler::create_from_lat_lon(lat, lon, mu, 3);
   // Mark a raw pixel in the middle of the used area as missing, and set
   // its data to a value that shouldn't show up.
@@ -1522,7 +1521,7 @@ BOOST_AUTO_TEST_CASE(create_from_lat_lon_missing)
         latm(il, is) = -9999;
         thresh = -999;
       }
-      boost::shared_ptr<Resampler> r =
+      std::shared_ptr<Resampler> r =
           Resampler::create_from_lat_lon(latm, lonm, mu, 3, 1, thresh);
       BOOST_CHECK_EQUAL(r->swath_line_start(), r0->swath_line_start());
       BOOST_CHECK_EQUAL(r->swath_sample_start(), r0->swath_sample_start());
@@ -1577,12 +1576,12 @@ BOOST_AUTO_TEST_CASE(serialization)
   utm_swath(mu, lat, lon, 100);
   MapInfo msmall(OgrCoordinateConverter::utm_converter(11), 388000.0, 3792000.0,
                  392000.0, 3788000.0, 40, 40);
-  boost::shared_ptr<Resampler> r =
+  std::shared_ptr<Resampler> r =
       Resampler::create_from_lat_lon(lat, lon, msmall, 2);
   std::string d = serialize_write_string(r);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Resampler> rr = serialize_read_string<Resampler>(d);
+  std::shared_ptr<Resampler> rr = serialize_read_string<Resampler>(d);
   BOOST_CHECK(rr->has_swath_range());
   BOOST_CHECK_EQUAL(rr->swath_line_start(), r->swath_line_start());
   BOOST_CHECK_EQUAL(rr->swath_number_line(), r->swath_number_line());
@@ -1608,7 +1607,7 @@ BOOST_AUTO_TEST_CASE(serialization)
     BOOST_REQUIRE(p1 != std::string::npos && p2 != std::string::npos);
     d0.erase(p1, p2 + tag.size() + 3 - p1);
   }
-  boost::shared_ptr<Resampler> r0 = serialize_read_string<Resampler>(d0);
+  std::shared_ptr<Resampler> r0 = serialize_read_string<Resampler>(d0);
   BOOST_CHECK(!r0->has_swath_range());
   BOOST_CHECK_EQUAL(r0->swath_line_start(), 0);
   BOOST_CHECK_EQUAL(r0->swath_number_line(), std::numeric_limits<int>::max());
@@ -1631,7 +1630,7 @@ BOOST_AUTO_TEST_CASE(timing)
       xl(i, j) = 1.3 + (std::cos(th) * jj - std::sin(th) * ii) * 0.0008;
       yl(i, j) = 9.0 - (std::sin(th) * jj + std::cos(th) * ii) * 0.0008;
     }
-  MapInfo mil(boost::make_shared<GeodeticConverter>(), 0.0, 10.0, 10.0, 0.0,
+  MapInfo mil(std::make_shared<GeodeticConverter>(), 0.0, 10.0, 10.0, 0.0,
               2 * n, 2 * n);
   for(int ntask : {1, -1}) {
     auto t = std::chrono::steady_clock::now();

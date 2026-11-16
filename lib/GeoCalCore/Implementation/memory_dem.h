@@ -16,7 +16,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  MemoryDem(const boost::shared_ptr<Datum>& D, const MapInfo& M,
+  MemoryDem(const std::shared_ptr<Datum>& D, const MapInfo& M,
             bool Outside_dem_is_error = false)
     : DemMapInfo(D, M, Outside_dem_is_error),
       elevation_data(M.number_y_pixel(), M.number_x_pixel())

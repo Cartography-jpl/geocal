@@ -18,8 +18,7 @@ public:
   /// masked.
   //-----------------------------------------------------------------------
 
-  explicit ImageMaskImage(boost::shared_ptr<RasterImage> Img,
-                          int Mask_value = 0,
+  explicit ImageMaskImage(std::shared_ptr<RasterImage> Img, int Mask_value = 0,
                           OutsideHandling Handling = OUTSIDE_MASKED)
     : img(Img), maskv(Mask_value), oh(Handling)
   {
@@ -39,7 +38,7 @@ public:
   /// Underlying RasterImage.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RasterImage>& raster_image_ptr() const { return img; }
+  const std::shared_ptr<RasterImage>& raster_image_ptr() const { return img; }
 
   void unmasked_bounding_box(int& Minline, int& Minsample, int& Numberline,
                              int& Numbersample) const;
@@ -56,9 +55,9 @@ public:
 protected:
   ImageMaskImage() = default;
 private:
-  boost::shared_ptr<RasterImage> img; ///< Underlying image.
-  int maskv{};                        ///< Value that indicates
-                                      ///a masked point.
+  std::shared_ptr<RasterImage> img; ///< Underlying image.
+  int maskv{};                      ///< Value that indicates
+                                    ///a masked point.
   OutsideHandling oh{OUTSIDE_MASKED};
   GEOCAL_SERIALIZABLE();
 };

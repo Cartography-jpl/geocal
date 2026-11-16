@@ -72,8 +72,8 @@ BOOST_AUTO_TEST_CASE(serialized_objects)
   if(!have_serialize_supported())
     return;
   // cat passes the serialized object straight back
-  boost::shared_ptr<Time> t(new Time(Time::parse_time("2010-10-07T19:11:24Z")));
-  boost::shared_ptr<Time> t2 = GeoCal::boost_pcall<Time, Time>("cat", t);
+  std::shared_ptr<Time> t(new Time(Time::parse_time("2010-10-07T19:11:24Z")));
+  std::shared_ptr<Time> t2 = GeoCal::boost_pcall<Time, Time>("cat", t);
   BOOST_CHECK(t2);
   BOOST_CHECK_CLOSE(t2->j2000(), t->j2000(), 1e-12);
   // And no return value

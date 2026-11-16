@@ -66,7 +66,7 @@ bool ImageMask::area_any_masked(int Line, int Sample, int Number_line,
 
 bool CombinedImageMask::mask(int Line, int Sample) const
 {
-  for(const boost::shared_ptr<ImageMask>& m : mask_list) {
+  for(const std::shared_ptr<ImageMask>& m : mask_list) {
     if(m->mask(Line, Sample))
       return true;
   }
@@ -78,7 +78,7 @@ bool CombinedImageMask::mask(int Line, int Sample) const
 bool CombinedImageMask::area_any_masked(int Line, int Sample, int Number_line,
                                         int Number_sample) const
 {
-  for(const boost::shared_ptr<ImageMask>& m : mask_list) {
+  for(const std::shared_ptr<ImageMask>& m : mask_list) {
     if(m->area_any_masked(Line, Sample, Number_line, Number_sample))
       return true;
   }
@@ -111,7 +111,7 @@ void CombinedImageMask::print(std::ostream& Os) const
   else {
     Os << "CombinedImageMask: \n";
     int i = 0;
-    for(const boost::shared_ptr<ImageMask>& m : mask_list) {
+    for(const std::shared_ptr<ImageMask>& m : mask_list) {
       Os << "  Mask " << ++i << ":\n" << *m;
     }
   }

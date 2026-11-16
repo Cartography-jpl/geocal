@@ -2,7 +2,7 @@
 #include "quaternion_camera.h"
 #include "mspi_paraxial_transform.h"
 #include <boost/math/quaternion.hpp>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -56,7 +56,7 @@ public:
   /// Paraxial transform
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<MspiParaxialTransform> paraxial_transform() const
+  std::shared_ptr<MspiParaxialTransform> paraxial_transform() const
   {
     return paraxial_transform_;
   }
@@ -207,7 +207,7 @@ private:
   // Transformation to and from the paraxial coordinates
   std::vector<AutoDerivative<double>> line_pitch_per_band_;
   // Transformation to and from the paraxial coordinates
-  boost::shared_ptr<MspiParaxialTransform> paraxial_transform_;
+  std::shared_ptr<MspiParaxialTransform> paraxial_transform_;
   int inversion_{};
   blitz::Array<bool, 1> parameter_mask_;
   // Mask of parameters we are fitting for.

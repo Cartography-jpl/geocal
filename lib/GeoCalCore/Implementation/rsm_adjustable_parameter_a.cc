@@ -6,7 +6,7 @@
 #include "ecr.h"
 #include "planet_coordinate.h"
 #include <boost/algorithm/string.hpp>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -86,8 +86,8 @@ RsmAdjustableParameterA::RsmAdjustableParameterA(
     full_parameter_(i) = 0.0;
     parm_index(i) = -1;
   }
-  cconv = boost::make_shared<LocalRcConverter>(
-      boost::make_shared<LocalRcParameter>(Igc));
+  cconv = std::make_shared<LocalRcConverter>(
+      std::make_shared<LocalRcParameter>(Igc));
   if(Activate_image_correction)
     activate_image_correction();
   if(Activate_ground_rotation)
@@ -108,24 +108,23 @@ RsmAdjustableParameterA::RsmAdjustableParameterA(
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RsmAdjustableParameterA>
+std::shared_ptr<RsmAdjustableParameterA>
 RsmAdjustableParameterA::read_tre_string(const std::string& Tre_in)
 {
   std::stringstream in(Tre_in);
-  boost::shared_ptr<RsmAdjustableParameterA> res(new RsmAdjustableParameterA);
+  std::shared_ptr<RsmAdjustableParameterA> res(new RsmAdjustableParameterA);
   res->base_read_tre_string(in);
   int nparm = read_size<int>(in, 2);
   blitz::Array<double, 1> parm(nparm);
-  boost::shared_ptr<LocalRcParameter> lp =
-      boost::make_shared<LocalRcParameter>();
-  lp->cf_prototype = boost::make_shared<Ecr>(0, 0, 0);
+  std::shared_ptr<LocalRcParameter> lp = std::make_shared<LocalRcParameter>();
+  lp->cf_prototype = std::make_shared<Ecr>(0, 0, 0);
   for(std::size_t i = 0; i < 3; ++i)
     lp->cf_offset[i] = read_size<double>(in, 21);
   // Column major order
   for(int j = 0; j < 3; ++j)
     for(auto& i : lp->cf_to_rc)
       i[j] = read_size<double>(in, 21);
-  res->cconv = boost::make_shared<LocalRcConverter>(lp);
+  res->cconv = std::make_shared<LocalRcConverter>(lp);
   for(int i = 0; i < res->parm_index.rows(); ++i) {
     std::optional<int> ind = read_size<std::optional<int>>(in, 2);
     if(ind)
@@ -401,9 +400,8 @@ void RsmAdjustableParameterA::delta_ls(double x, double y, double z,
 
 // See base class for description.
 void RsmAdjustableParameterA::adjustment(
-    const GroundCoordinate& Gc,
-    boost::shared_ptr<GroundCoordinate>& Gc_adjusted, double& Lndelta,
-    double& Smpdelta) const
+    const GroundCoordinate& Gc, std::shared_ptr<GroundCoordinate>& Gc_adjusted,
+    double& Lndelta, double& Smpdelta) const
 {
   double x, y, z;
   coordinate_converter()->convert_to_coordinate(Gc, x, y, z);
@@ -432,9 +430,9 @@ void RsmAdjustableParameterA::adjustment_with_derivative(
 // See base class for description.
 void RsmAdjustableParameterA::naif_code(int Naif_code)
 {
-  boost::shared_ptr<LocalRcParameter> p = cconv->parameter();
+  std::shared_ptr<LocalRcParameter> p = cconv->parameter();
   if(Naif_code == Ecr::EARTH_NAIF_CODE)
-    p->cf_prototype = boost::make_shared<Ecr>();
+    p->cf_prototype = std::make_shared<Ecr>();
   else
-    p->cf_prototype = boost::make_shared<PlanetFixed>(Naif_code);
+    p->cf_prototype = std::make_shared<PlanetFixed>(Naif_code);
 }

@@ -10,8 +10,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   if(!VicarFile::vicar_available())
     return;
   std::string fname = test_data_dir() + "vicar.img";
-  VicarTiledFile<VicarByte> f(
-      boost::shared_ptr<VicarFile>(new VicarFile(fname)));
+  VicarTiledFile<VicarByte> f(std::shared_ptr<VicarFile>(new VicarFile(fname)));
   BOOST_CHECK_EQUAL(f.size()[0], 10);
   BOOST_CHECK_EQUAL(f.size()[1], 10);
   BOOST_CHECK_EQUAL(f.tile_size()[0], 10);
@@ -61,8 +60,8 @@ BOOST_AUTO_TEST_CASE(multiple_tiles)
   if(!VicarFile::vicar_available())
     return;
   std::string fname = test_data_dir() + "vicar.img";
-  VicarTiledFile<VicarByte> f(
-      boost::shared_ptr<VicarFile>(new VicarFile(fname)), 1, 3, 2);
+  VicarTiledFile<VicarByte> f(std::shared_ptr<VicarFile>(new VicarFile(fname)),
+                              1, 3, 2);
   BOOST_CHECK_EQUAL(f.tile_size()[0], 3);
   BOOST_CHECK_EQUAL(f.tile_size()[1], 10);
   for(int i = 9; i >= 0; --i)

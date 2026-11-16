@@ -52,8 +52,8 @@ public:
                    const std::string& Spacecraft_reference_frame_name,
                    const SpiceKernelList& Kernel_list, int Naif_id,
                    const std::string& Abcorr = "NONE");
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if
@@ -111,7 +111,7 @@ public:
   const std::string& aberration_correction() const { return abcorr_; }
   void aberration_correction(const std::string& Abcorr) { abcorr_ = Abcorr; }
   void surface_intersect(const Time& T, const ScLookVector& Slv,
-                         boost::shared_ptr<GroundCoordinate>& Gc,
+                         std::shared_ptr<GroundCoordinate>& Gc,
                          double& Light_time,
                          const std::string& Corr_type = "CN+S",
                          const std::string& Method = "Ellipsoid") const;

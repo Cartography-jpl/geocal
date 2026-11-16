@@ -66,7 +66,7 @@ CopernicusDemData::CopernicusDemData(const std::string& Dir,
   lat_ref = 0, lon_ref = 100;
   int num_per_deg = 3600;
   mi_ref = MapInfo(
-      boost::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
+      std::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
       lat_ref + 1, lon_ref + 1, lat_ref, num_per_deg, num_per_deg);
   mi_ref = mi_ref.subset(0, 0, 3601, 3601);
   file_spacing_number_line = 3600;
@@ -108,7 +108,7 @@ CopernicusLwmData::CopernicusLwmData(const std::string& Dir,
   lat_ref = 0, lon_ref = 100;
   int num_per_deg = 3600;
   mi_ref = MapInfo(
-      boost::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
+      std::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
       lat_ref + 1, lon_ref + 1, lat_ref, num_per_deg, num_per_deg);
   mi_ref = mi_ref.subset(0, 0, 3601, 3601);
   file_spacing_number_line = 3600;
@@ -124,7 +124,7 @@ CopernicusLwmData::CopernicusLwmData(const std::string& Dir,
 
 CopernicusDem::CopernicusDem(const std::string& Dirbase,
                              bool Outside_dem_is_error,
-                             const boost::shared_ptr<Datum>& D)
+                             const std::shared_ptr<Datum>& D)
 {
   f.reset(new CopernicusDemData(Dirbase, Outside_dem_is_error));
   initialize(D, f->map_info(), Outside_dem_is_error);

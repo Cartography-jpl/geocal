@@ -206,7 +206,7 @@ YprOrbitData::YprOrbitData(const QuaternionOrbitData& Od,
 //-----------------------------------------------------------------------
 
 YprOrbitData::YprOrbitData(const Time& Tm,
-                           const boost::shared_ptr<CartesianFixed>& pos_cf,
+                           const std::shared_ptr<CartesianFixed>& pos_cf,
                            const std::array<double, 3>& vel_fixed, double Yaw,
                            double Pitch, double Roll,
                            const std::string& Euler_order)
@@ -219,7 +219,7 @@ YprOrbitData::YprOrbitData(const Time& Tm,
 //-----------------------------------------------------------------------
 
 YprOrbitData::YprOrbitData(const Time& Tm,
-                           const boost::shared_ptr<CartesianInertial>& Pos_ci,
+                           const std::shared_ptr<CartesianInertial>& Pos_ci,
                            const std::array<double, 3>& vel_inertial,
                            double Yaw, double Pitch, double Roll,
                            const std::string& Euler_order)
@@ -232,7 +232,7 @@ YprOrbitData::YprOrbitData(const Time& Tm,
 //-----------------------------------------------------------------------
 
 void YprOrbitData::initialize_from_ypr(
-    const Time& Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
+    const Time& Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
     const std::array<double, 3>& vel_fixed, double Yaw, double Pitch,
     double Roll, const std::string& Euler_order)
 {
@@ -242,7 +242,7 @@ void YprOrbitData::initialize_from_ypr(
   euler_order_ = Euler_order;
 
   // Convert position and velocity to CI for orbital frame calculation
-  boost::shared_ptr<CartesianInertial> pci;
+  std::shared_ptr<CartesianInertial> pci;
   std::array<double, 3> vci{};
   convert_position_and_velocity(Tm, *pos_cf, vel_fixed, pci, vci);
 
@@ -286,7 +286,7 @@ void YprOrbitData::initialize_from_ypr(
   boost::math::quaternion<double> sc_to_ci = orbital_to_ci * sc_to_orbital;
 
   // Convert back to CF frame for the final quaternion
-  boost::shared_ptr<CartesianFixed> pos_cf_result;
+  std::shared_ptr<CartesianFixed> pos_cf_result;
   std::array<double, 3> vel_cf_result{};
   boost::math::quaternion<double> ci_to_cf_q;
   convert_position_and_velocity(Tm, *pci, vci, pos_cf_result, vel_cf_result,
@@ -304,7 +304,7 @@ void YprOrbitData::initialize_from_ypr(
 //-----------------------------------------------------------------------
 
 void YprOrbitData::initialize_from_ypr(
-    const Time& Tm, const boost::shared_ptr<CartesianInertial>& Pos_ci,
+    const Time& Tm, const std::shared_ptr<CartesianInertial>& Pos_ci,
     const std::array<double, 3>& vel_inertial, double Yaw, double Pitch,
     double Roll, const std::string& Euler_order)
 {

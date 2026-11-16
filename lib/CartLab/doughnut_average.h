@@ -29,7 +29,7 @@ namespace GeoCal {
 
 class DoughnutAverage : public CalcRasterMultiBand {
 public:
-  explicit DoughnutAverage(const boost::shared_ptr<RasterImageMultiBand>& Rimg,
+  explicit DoughnutAverage(const std::shared_ptr<RasterImageMultiBand>& Rimg,
                            int Window_size = 11, int Doughnut_size = 5,
                            bool Allow_gore = true, int Number_tile_line = -1,
                            int Number_tile_sample = -1, int Number_tile = 4);
@@ -61,7 +61,7 @@ public:
   /// The underlying image
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RasterImageMultiBand>& underlying_image() const
+  const std::shared_ptr<RasterImageMultiBand>& underlying_image() const
   {
     return rimg;
   }
@@ -70,7 +70,7 @@ protected:
   void calc(int Lstart, int Sstart) const override;
   DoughnutAverage() = default;
 private:
-  boost::shared_ptr<RasterImageMultiBand> rimg;
+  std::shared_ptr<RasterImageMultiBand> rimg;
   // This is the window and dougnut half size (it turns out this is a
   // more convenient number than the full window size).
   int whsize{}, dhsize{};
@@ -87,13 +87,12 @@ private:
 
 class RasterImageWrapCvdNorm : public CalcRaster {
 public:
-  RasterImageWrapCvdNorm(const boost::shared_ptr<DoughnutAverage>& Davg,
-                         int Band)
+  RasterImageWrapCvdNorm(const std::shared_ptr<DoughnutAverage>& Davg, int Band)
     : CalcRaster(Davg->raster_image(0)), davg_(Davg), band_(Band)
   {
   }
   int band() const { return band_; }
-  const boost::shared_ptr<DoughnutAverage>& davg() const { return davg_; }
+  const std::shared_ptr<DoughnutAverage>& davg() const { return davg_; }
   void print(std::ostream& Os) const override
   {
     Os << "RasterImageWrapCvdNorm";
@@ -105,18 +104,18 @@ protected:
   }
   RasterImageWrapCvdNorm() = default;
 private:
-  boost::shared_ptr<DoughnutAverage> davg_;
+  std::shared_ptr<DoughnutAverage> davg_;
   int band_{};
   GEOCAL_SERIALIZABLE();
 };
 
 class RasterImageWrapPandif : public CalcRaster {
 public:
-  explicit RasterImageWrapPandif(const boost::shared_ptr<DoughnutAverage>& Davg)
+  explicit RasterImageWrapPandif(const std::shared_ptr<DoughnutAverage>& Davg)
     : CalcRaster(Davg->raster_image(0)), davg_(Davg)
   {
   }
-  const boost::shared_ptr<DoughnutAverage>& davg() const { return davg_; }
+  const std::shared_ptr<DoughnutAverage>& davg() const { return davg_; }
   void print(std::ostream& Os) const override { Os << "RasterImageWrapPandif"; }
 protected:
   void calc(int Lstart, int Sstart) const override
@@ -125,7 +124,7 @@ protected:
   }
   RasterImageWrapPandif() = default;
 private:
-  boost::shared_ptr<DoughnutAverage> davg_;
+  std::shared_ptr<DoughnutAverage> davg_;
   GEOCAL_SERIALIZABLE();
 };
 

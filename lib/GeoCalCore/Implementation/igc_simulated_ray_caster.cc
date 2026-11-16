@@ -26,8 +26,8 @@ GEOCAL_IMPLEMENT(IgcSimulatedRayCaster);
 //-----------------------------------------------------------------------
 
 IgcSimulatedRayCaster::IgcSimulatedRayCaster(
-    const boost::shared_ptr<ImageGroundConnection>& Igc,
-    const boost::shared_ptr<RasterImage>& Map_projected_image,
+    const std::shared_ptr<ImageGroundConnection>& Igc,
+    const std::shared_ptr<RasterImage>& Map_projected_image,
     int Number_integration_step, double Raycast_resolution, double Max_height,
     int Number_tile_line, int Number_tile_sample, double Fill_value)
   : CalcRaster(Igc->number_line(), Igc->number_sample()), igc_(Igc),

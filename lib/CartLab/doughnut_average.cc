@@ -92,7 +92,7 @@ blitz::Array<double, 2> DoughnutAverage::pandif(int Lstart, int Sstart,
 //-----------------------------------------------------------------------
 
 DoughnutAverage::DoughnutAverage(
-    const boost::shared_ptr<RasterImageMultiBand>& Rimg, int Window_size,
+    const std::shared_ptr<RasterImageMultiBand>& Rimg, int Window_size,
     int Doughnut_size, bool Allow_gore, int Number_tile_line,
     int Number_tile_sample, int Number_tile)
   : CalcRasterMultiBand(Rimg->raster_image(0), Rimg->number_band(),

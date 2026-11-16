@@ -31,10 +31,9 @@ GEOCAL_IMPLEMENT(SurfaceImageToImageMatch);
 //-----------------------------------------------------------------------
 
 SurfaceImageToImageMatch::SurfaceImageToImageMatch(
-    const boost::shared_ptr<ImageGroundConnection>& Igc1,
-    const boost::shared_ptr<ImageGroundConnection>& Igc2,
-    const MapInfo& Map_info, const boost::shared_ptr<ImageMatcher>& Matcher,
-    int Grid_spacing)
+    const std::shared_ptr<ImageGroundConnection>& Igc1,
+    const std::shared_ptr<ImageGroundConnection>& Igc2, const MapInfo& Map_info,
+    const std::shared_ptr<ImageMatcher>& Matcher, int Grid_spacing)
   : igc1(Igc1), igc2(Igc2), matcher_(Matcher), map_project_on_demand_(true)
 {
   MapInfo mi = igc1->cover(Map_info).map_union(igc2->cover(Map_info));
@@ -48,11 +47,11 @@ SurfaceImageToImageMatch::SurfaceImageToImageMatch(
 //-----------------------------------------------------------------------
 
 SurfaceImageToImageMatch::SurfaceImageToImageMatch(
-    const boost::shared_ptr<ImageGroundConnection>& Igc1,
-    const boost::shared_ptr<RasterImage>& Surface_image1,
-    const boost::shared_ptr<ImageGroundConnection>& Igc2,
-    const boost::shared_ptr<RasterImage>& Surface_image2,
-    const boost::shared_ptr<ImageMatcher>& Matcher)
+    const std::shared_ptr<ImageGroundConnection>& Igc1,
+    const std::shared_ptr<RasterImage>& Surface_image1,
+    const std::shared_ptr<ImageGroundConnection>& Igc2,
+    const std::shared_ptr<RasterImage>& Surface_image2,
+    const std::shared_ptr<ImageMatcher>& Matcher)
   : igc1(Igc1), igc2(Igc2), matcher_(Matcher), simg1(Surface_image1),
     simg2(Surface_image2)
 {
@@ -82,7 +81,7 @@ void SurfaceImageToImageMatch::match(const ImageCoordinate& Ic1,
                                      double& Sample_sigma, bool& Success,
                                      int* Diagnostic) const
 {
-  boost::shared_ptr<GroundCoordinate> gc = igc1->ground_coordinate(Ic1);
+  std::shared_ptr<GroundCoordinate> gc = igc1->ground_coordinate(Ic1);
   ImageCoordinate sic1 = simg1->coordinate(*gc);
   ImageCoordinate sic2_guess = simg2->coordinate(*gc);
   ImageCoordinate sic2;

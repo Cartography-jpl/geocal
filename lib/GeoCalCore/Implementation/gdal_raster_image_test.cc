@@ -6,7 +6,7 @@
 #include "raster_image_multi_band_variable.h"
 #include "ogr_coordinate.h"
 #include "geodetic.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <fstream>
 using namespace GeoCal;
 
@@ -29,7 +29,7 @@ void write_plain_file(const std::string& fname)
 namespace {
 void write_map_info_file(const std::string& fname)
 {
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75, 36.0,
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75, 36.0,
              25, 20);
   GdalRasterImage out(fname, "GTiff", mi, 1, GdalRasterImage::Float32);
   for(int i = 0; i < 20; ++i)
@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(d3.metadata<double>("EXIF_FocalPlaneYResolution"), 3961.9,
                     1e-4);
   BOOST_CHECK_CLOSE(d3.metadata<double>("EXIF_FocalLength"), 400.0, 1e-4);
-  std::vector<boost::shared_ptr<RasterImage>> a =
+  std::vector<std::shared_ptr<RasterImage>> a =
       GdalRasterImage::read_all_bands(fname2);
   BOOST_CHECK_EQUAL(static_cast<int>(a.size()), 3);
   BOOST_CHECK_EQUAL(a[0]->number_line(), 3744);
@@ -130,12 +130,12 @@ BOOST_AUTO_TEST_CASE(nitf_corner)
   // File without NITF corner, should return null pointer.
   std::string f = test_data_dir() + "rpc.ntf";
   GdalRasterImage g(f);
-  boost::shared_ptr<MapInfo> m = g.map_info_from_nitf_corner();
+  std::shared_ptr<MapInfo> m = g.map_info_from_nitf_corner();
   BOOST_CHECK(!m.get());
   // File with NITF corner
   f = test_data_dir() + "Stereo/10MAY21-1.img";
   GdalRasterImage g2(f);
-  boost::shared_ptr<MapInfo> m2 = g2.map_info_from_nitf_corner();
+  std::shared_ptr<MapInfo> m2 = g2.map_info_from_nitf_corner();
   BOOST_CHECK(m2.get());
   Geodetic gc_ulc(g2.metadata<double>("NITF_CORNERLAT1"),
                   g2.metadata<double>("NITF_CORNERLON1"));
@@ -145,7 +145,7 @@ BOOST_AUTO_TEST_CASE(nitf_corner)
                   g2.metadata<double>("NITF_CORNERLON3"));
   Geodetic gc_llc(g2.metadata<double>("NITF_CORNERLAT4"),
                   g2.metadata<double>("NITF_CORNERLON4"));
-  boost::shared_ptr<GroundCoordinate> gc = m2->ground_coordinate(0.5, 0.5);
+  std::shared_ptr<GroundCoordinate> gc = m2->ground_coordinate(0.5, 0.5);
   BOOST_CHECK(distance(gc_ulc, *gc) < 0.5);
   gc = m2->ground_coordinate(g2.number_sample() - 0.5, 0.5);
   BOOST_CHECK(distance(gc_urc, *gc) < 0.5);
@@ -160,11 +160,11 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   std::string fname = test_data_dir() + "cib_sample.img";
-  boost::shared_ptr<RasterImage> img(new GdalRasterImage(fname));
+  std::shared_ptr<RasterImage> img(new GdalRasterImage(fname));
   std::string d = serialize_write_string(img);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RasterImage> imgr = serialize_read_string<RasterImage>(d);
+  std::shared_ptr<RasterImage> imgr = serialize_read_string<RasterImage>(d);
   BOOST_CHECK_EQUAL(imgr->number_tile_line(), 64);
   BOOST_CHECK_EQUAL(imgr->number_tile_sample(), 64);
   BOOST_CHECK_EQUAL(imgr->number_line(), 200);
@@ -181,8 +181,8 @@ BOOST_AUTO_TEST_CASE(handle_point)
   double y_pixel_res = -0.50;
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel, true);
   GdalRasterImage d("test_out/gdal_point.tif", "gtiff", mi, 1,
@@ -295,7 +295,7 @@ BOOST_AUTO_TEST_CASE(multi_band_round_trip)
       BOOST_CHECK_EQUAL(r2(i, j), -(i * 100 + j));
       BOOST_CHECK_EQUAL(r3(i, j), 7);
     }
-  std::vector<boost::shared_ptr<RasterImage>> all =
+  std::vector<std::shared_ptr<RasterImage>> all =
       GdalRasterImage::read_all_bands("test_out/gdal_3band.tif");
   BOOST_CHECK_EQUAL(static_cast<int>(all.size()), 3);
   BOOST_CHECK_EQUAL((*all[1])(3, 4), -304);
@@ -304,7 +304,7 @@ BOOST_AUTO_TEST_CASE(multi_band_round_trip)
   BOOST_CHECK_THROW(GdalRasterImage("test_out/gdal_3band.tif", 4), Exception);
   BOOST_CHECK_THROW(GdalRasterImage("test_out/gdal_3band.tif", 0), Exception);
   BOOST_CHECK_THROW(GdalRasterImage(r1.data_set(), 4), Exception);
-  BOOST_CHECK_THROW(GdalRasterImage(boost::shared_ptr<GDALDataset>(), 1),
+  BOOST_CHECK_THROW(GdalRasterImage(std::shared_ptr<GDALDataset>(), 1),
                     Exception);
 }
 
@@ -346,7 +346,7 @@ BOOST_AUTO_TEST_CASE(missing_and_bad_files)
 
 BOOST_AUTO_TEST_CASE(map_info_round_trip)
 {
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75, 36.0,
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75, 36.0,
              25, 20);
   {
     GdalRasterImage out("test_out/gdal_mapinfo.tif", "GTiff", mi, 1,
@@ -370,7 +370,7 @@ BOOST_AUTO_TEST_CASE(map_info_round_trip)
   BOOST_CHECK(dynamic_cast<const GeodeticConverter*>(
       &in.map_info().coordinate_converter()));
   // Geographic coordinates: ground_coordinate agrees with the MapInfo
-  boost::shared_ptr<GroundCoordinate> g = in.ground_coordinate(5, 7);
+  std::shared_ptr<GroundCoordinate> g = in.ground_coordinate(5, 7);
   BOOST_CHECK_SMALL(g->longitude() - (44.5 + 7.5 * 0.01), 1e-9);
   BOOST_CHECK_SMALL(g->latitude() - (36.25 - 5.5 * 0.0125), 1e-9);
   BOOST_CHECK_EQUAL(in.read_double(5, 7, 1, 1)(0, 0), 5 * 0.5 + 7);
@@ -382,10 +382,10 @@ BOOST_AUTO_TEST_CASE(map_info_round_trip)
   BOOST_CHECK(out2.has_map_info());
   BOOST_CHECK_CLOSE(out2.map_info().ulc_x(), 44.5, 1e-8);
   // Size must match the file
-  MapInfo mi_bad(boost::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75,
+  MapInfo mi_bad(std::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75,
                  36.0, 26, 20);
   BOOST_CHECK_THROW(out2.set_map_info(mi_bad), Exception);
-  MapInfo mi_bad2(boost::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75,
+  MapInfo mi_bad2(std::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.75,
                   36.0, 25, 21);
   BOOST_CHECK_THROW(out2.set_map_info(mi_bad2), Exception);
   // No map info: reading it is an error
@@ -400,7 +400,7 @@ BOOST_AUTO_TEST_CASE(map_info_round_trip)
 BOOST_AUTO_TEST_CASE(projected_map_info)
 {
   // UTM zone 11N (EPSG 32611) in meters.
-  boost::shared_ptr<CoordinateConverter> conv(
+  std::shared_ptr<CoordinateConverter> conv(
       new OgrCoordinateConverter(OgrWrapper::from_epsg(32611)));
   MapInfo mi(conv, 400000, 3800000, 400000 + 30 * 15, 3800000 - 30 * 10, 15,
              10);
@@ -420,12 +420,11 @@ BOOST_AUTO_TEST_CASE(projected_map_info)
   BOOST_CHECK_EQUAL(in.gdal_data_base().linear_unit_name(), "metre");
   BOOST_CHECK_CLOSE(in.gdal_data_base().linear_unit_scale(), 1.0, 1e-8);
   // Pixel center (0.5, 0.5) of the upper left pixel
-  boost::shared_ptr<GroundCoordinate> g = in.ground_coordinate(0, 0);
-  boost::shared_ptr<GroundCoordinate> g2 = mi.ground_coordinate(0, 0);
+  std::shared_ptr<GroundCoordinate> g = in.ground_coordinate(0, 0);
+  std::shared_ptr<GroundCoordinate> g2 = mi.ground_coordinate(0, 0);
   BOOST_CHECK(distance(*g, *g2) < 1e-3);
   // Zone 11N central meridian is -117 degrees; x=500000 is on it.
-  boost::shared_ptr<GroundCoordinate> gc =
-      mi.ground_coordinate(100000.0 / 30, 0);
+  std::shared_ptr<GroundCoordinate> gc = mi.ground_coordinate(100000.0 / 30, 0);
   BOOST_CHECK_SMALL(gc->longitude() + 117.0, 3e-4); // within half a pixel
 }
 
@@ -483,14 +482,14 @@ BOOST_FIXTURE_TEST_CASE(rpc_round_trip, RpcFixture)
   BOOST_CHECK_THROW(nor.rpc(), MetadataMissing);
   // The file name of the RPC is also written as NITF corners
   BOOST_CHECK(in.has_metadata("NITF_CORNERLAT1"));
-  boost::shared_ptr<MapInfo> mc = in.map_info_from_nitf_corner(true);
+  std::shared_ptr<MapInfo> mc = in.map_info_from_nitf_corner(true);
   BOOST_CHECK(mc);
   // The corners are where the RPC puts them (at height offset)
-  boost::shared_ptr<GroundCoordinate> g1 =
+  std::shared_ptr<GroundCoordinate> g1 =
       rpc.ground_coordinate(ImageCoordinate(-0.5, -0.5), rpc.height_offset);
   // Horizontal position of the corner agrees with the RPC to a pixel or so
   // (heights differ, so compare latitude and longitude)
-  boost::shared_ptr<GroundCoordinate> gm = mc->ground_coordinate(0.0, 0.0);
+  std::shared_ptr<GroundCoordinate> gm = mc->ground_coordinate(0.0, 0.0);
   BOOST_CHECK_SMALL(g1->latitude() - gm->latitude(), 3e-5);
   BOOST_CHECK_SMALL(g1->longitude() - gm->longitude(), 3e-5);
 }
@@ -625,7 +624,7 @@ BOOST_AUTO_TEST_CASE(create_copy_and_overview)
   BOOST_CHECK_EQUAL(src.number_tile_line(), 64);
   BOOST_CHECK_EQUAL(src.number_tile_sample(), 64);
   // Overview with at least 100 samples is the 150 wide one
-  boost::shared_ptr<RasterImage> ov = src.overview(100);
+  std::shared_ptr<RasterImage> ov = src.overview(100);
   BOOST_REQUIRE(ov);
   BOOST_CHECK_EQUAL(ov->number_sample(), 150);
   BOOST_CHECK_EQUAL(ov->number_line(), 128);
@@ -716,7 +715,7 @@ BOOST_AUTO_TEST_CASE(nitf_corner_synthetic)
   BOOST_CHECK(!img.map_info_from_nitf_corner());
   img.set_metadata("NITF_CORNERLAT4", std::to_string(lat(39.5)));
   img.set_metadata("NITF_CORNERLON4", std::to_string(lon(0.5)));
-  boost::shared_ptr<MapInfo> mi = img.map_info_from_nitf_corner();
+  std::shared_ptr<MapInfo> mi = img.map_info_from_nitf_corner();
   BOOST_REQUIRE(mi);
   BOOST_CHECK_CLOSE(mi->ulc_x(), ulx, 1e-4);
   BOOST_CHECK_CLOSE(mi->ulc_y(), uly, 1e-4);
@@ -749,7 +748,7 @@ BOOST_AUTO_TEST_CASE(save_variants)
     BOOST_CHECK_EQUAL(in.raster_data_type(), GDT_Int16);
     BOOST_CHECK_EQUAL(in(11, 15), 26);
     BOOST_CHECK_EQUAL(in(3, 4), 7);
-    std::vector<boost::shared_ptr<RasterImage>> all =
+    std::vector<std::shared_ptr<RasterImage>> all =
         GdalRasterImage::read_all_bands(fn);
     BOOST_CHECK_EQUAL(static_cast<int>(all.size()), 1);
   }
@@ -758,7 +757,7 @@ BOOST_AUTO_TEST_CASE(save_variants)
     std::string fn =
         std::string("test_out/gdal_save3_") + (copy_first ? "c" : "n") + ".tif";
     GdalRasterImage::save(fn, "GTiff", r, g, b, GDT_Byte, "", copy_first, 255);
-    std::vector<boost::shared_ptr<RasterImage>> all =
+    std::vector<std::shared_ptr<RasterImage>> all =
         GdalRasterImage::read_all_bands(fn);
     BOOST_REQUIRE_EQUAL(static_cast<int>(all.size()), 3);
     BOOST_CHECK_EQUAL((*all[0])(5, 6), 11);
@@ -770,8 +769,8 @@ BOOST_AUTO_TEST_CASE(save_variants)
   // Save with map info and RPC carried over from the first image
   {
     RpcFixture f;
-    MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.6,
-               36.15, 16, 12);
+    MapInfo mi(std::make_shared<GeodeticConverter>(), 44.5, 36.25, 44.6, 36.15,
+               16, 12);
     GdalRasterImage src("test_out/gdal_save_src.tif", "GTiff", mi, 1,
                         GdalRasterImage::Byte);
     src.set_rpc(f.rpc);
@@ -796,21 +795,21 @@ BOOST_AUTO_TEST_CASE(save_variants)
   GdalRasterImage e4("test_out/gdal_erdas_rgbir.img", 4);
   BOOST_CHECK_EQUAL(e4(3, 3), 103);
   BOOST_CHECK_EQUAL(gdal_driver_name("test_out/gdal_erdas_rgbir.img"), "HFA");
-  std::vector<boost::shared_ptr<RasterImage>> vec;
-  vec.push_back(boost::shared_ptr<RasterImage>(new MemoryRasterImage(r)));
-  vec.push_back(boost::shared_ptr<RasterImage>(new MemoryRasterImage(g)));
+  std::vector<std::shared_ptr<RasterImage>> vec;
+  vec.push_back(std::shared_ptr<RasterImage>(new MemoryRasterImage(r)));
+  vec.push_back(std::shared_ptr<RasterImage>(new MemoryRasterImage(g)));
   GdalRasterImage::save_to_erdas("test_out/gdal_erdas_vec.img", vec);
   GdalRasterImage ev("test_out/gdal_erdas_vec.img", 2);
   BOOST_CHECK_EQUAL(ev(11, 15), 37);
   // Empty vector is a no-op
-  std::vector<boost::shared_ptr<RasterImage>> empty;
+  std::vector<std::shared_ptr<RasterImage>> empty;
   GdalRasterImage::save_to_erdas("test_out/gdal_erdas_empty.img", empty);
   std::vector<const RasterImage*> empty2;
   GdalRasterImage::save("test_out/gdal_save_empty.tif", "GTiff", empty2);
   std::ifstream chk("test_out/gdal_save_empty.tif");
   BOOST_CHECK(!chk.good());
   // Multi band input
-  std::vector<boost::shared_ptr<RasterImage>> bands = vec;
+  std::vector<std::shared_ptr<RasterImage>> bands = vec;
   RasterImageMultiBandVariable mb(bands);
   GdalRasterImage::save_to_erdas("test_out/gdal_erdas_mb.img", mb);
   GdalRasterImage em("test_out/gdal_erdas_mb.img", 2);
@@ -852,7 +851,7 @@ BOOST_AUTO_TEST_CASE(block_read_after_unflushed_write)
 // with x past 180, so points east of the dateline were outside it)
 BOOST_AUTO_TEST_CASE(geodetic360_map_round_trip)
 {
-  MapInfo mi(boost::make_shared<Geodetic360Converter>(), 170, 20, 190, 10, 20,
+  MapInfo mi(std::make_shared<Geodetic360Converter>(), 170, 20, 190, 10, 20,
              10);
   {
     GdalRasterImage out("test_out/gdal_g360.tif", "GTiff", mi, 1,
@@ -912,18 +911,18 @@ BOOST_FIXTURE_TEST_CASE(print_and_serialize_files, RpcFixture)
     return;
   // Serialization of a file in the output directory with data and
   // map info
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new GdalRasterImage("test_out/gdal_mapinfo.tif"));
-  boost::shared_ptr<RasterImage> imgr =
+  std::shared_ptr<RasterImage> imgr =
       serialize_read_string<RasterImage>(serialize_write_string(img));
   BOOST_CHECK_EQUAL(imgr->number_line(), 20);
   BOOST_CHECK(imgr->has_map_info());
   BOOST_CHECK_CLOSE(imgr->map_info().ulc_y(), 36.25, 1e-8);
   BOOST_CHECK_EQUAL(imgr->read_double(5, 7, 1, 1)(0, 0), 5 * 0.5 + 7);
   // Band number is kept
-  boost::shared_ptr<RasterImage> img2(
+  std::shared_ptr<RasterImage> img2(
       new GdalRasterImage("test_out/gdal_3band.tif", 2));
-  boost::shared_ptr<RasterImage> img2r =
+  std::shared_ptr<RasterImage> img2r =
       serialize_read_string<RasterImage>(serialize_write_string(img2));
   BOOST_CHECK_EQUAL((*img2r)(3, 4), -304);
 }

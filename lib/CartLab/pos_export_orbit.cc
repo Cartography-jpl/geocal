@@ -100,10 +100,10 @@ void PosExportOrbit::process_line(const Time& Epoch, const std::string& ln,
   if(orbit_data_map.empty()) {
     std::array<double, 3> vel = {{0.0, 0.0, 0.0}};
     orbit_data_map[t] =
-        boost::shared_ptr<QuaternionOrbitData>(new AircraftOrbitData(
+        std::shared_ptr<QuaternionOrbitData>(new AircraftOrbitData(
             t, Geodetic(lat, lon, h), vel, roll, pitch, heading));
   } else
-    orbit_data_map[t] = boost::shared_ptr<QuaternionOrbitData>(
+    orbit_data_map[t] = std::shared_ptr<QuaternionOrbitData>(
         new AircraftOrbitData(t, Geodetic(lat, lon, h), Last_tm, Last_point,
                               roll, pitch, heading));
   Last_tm = t;

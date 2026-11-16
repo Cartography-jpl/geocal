@@ -20,12 +20,12 @@ public:
              const std::string& Base_directory = ".",
              const std::string& Title = "Image", int Tile_number_line = -1,
              int Tile_number_sample = -1, unsigned int Number_tile = 4);
-  AirMspiIgc(const boost::shared_ptr<Orbit>& Orb,
-             const boost::shared_ptr<MspiCamera>& Cam,
-             const boost::shared_ptr<MspiGimbal>& Gim,
-             const boost::shared_ptr<Dem>& Dem,
-             const std::string& L1b1_file_name, int Min_l1b1_line,
-             int Max_l1b1_line, const std::string& Swath_to_use = "660-I",
+  AirMspiIgc(const std::shared_ptr<Orbit>& Orb,
+             const std::shared_ptr<MspiCamera>& Cam,
+             const std::shared_ptr<MspiGimbal>& Gim,
+             const std::shared_ptr<Dem>& Dem, const std::string& L1b1_file_name,
+             int Min_l1b1_line, int Max_l1b1_line,
+             const std::string& Swath_to_use = "660-I",
              const std::string& Title = "Image", int Dem_resolution = 10,
              int Tile_number_line = -1, int Tile_number_sample = -1,
              unsigned int Number_tile = 4);
@@ -41,33 +41,33 @@ public:
   /// Camera we are using.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<MspiCamera> camera() const
+  std::shared_ptr<MspiCamera> camera() const
   {
-    return boost::dynamic_pointer_cast<MspiCamera>(ipi()->camera());
+    return std::dynamic_pointer_cast<MspiCamera>(ipi()->camera());
   }
 
   //-----------------------------------------------------------------------
   /// Gimbal we are using.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<MspiGimbal> gimbal() const
+  std::shared_ptr<MspiGimbal> gimbal() const
   {
-    return boost::dynamic_pointer_cast<MspiGimbal>(gimbal_);
+    return std::dynamic_pointer_cast<MspiGimbal>(gimbal_);
   }
 
   //-----------------------------------------------------------------------
   /// Orbit we are using.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<Orbit> orbit() const { return ipi()->orbit(); }
+  std::shared_ptr<Orbit> orbit() const { return ipi()->orbit(); }
 
   //-----------------------------------------------------------------------
   /// TimeTable we are using.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<AirMspiTimeTable> time_table() const
+  std::shared_ptr<AirMspiTimeTable> time_table() const
   {
-    return boost::dynamic_pointer_cast<AirMspiTimeTable>(ipi()->time_table());
+    return std::dynamic_pointer_cast<AirMspiTimeTable>(ipi()->time_table());
   }
 
   //-----------------------------------------------------------------------
@@ -96,7 +96,7 @@ public:
     WithParameterNested::parameter_with_derivative(Parm);
   }
 private:
-  boost::shared_ptr<MspiGimbal> gimbal_;
+  std::shared_ptr<MspiGimbal> gimbal_;
   AirMspiIgc() = default;
   GEOCAL_SERIALIZABLE();
 };

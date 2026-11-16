@@ -39,7 +39,7 @@ BOOST_AUTO_TEST_CASE(basic)
 BOOST_AUTO_TEST_CASE(tre)
 {
   RsmGrid& r = *rg_from_rpc;
-  boost::shared_ptr<RsmGrid> r2 = RsmGrid::read_tre_string(r.tre_string());
+  std::shared_ptr<RsmGrid> r2 = RsmGrid::read_tre_string(r.tre_string());
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = r2->image_coordinate(gp.longitude(), gp.latitude(),
                                             gp.height_reference_surface());
@@ -54,7 +54,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   std::string d = serialize_write_string(rg_from_rpc);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RsmGrid> rr = serialize_read_string<RsmGrid>(d);
+  std::shared_ptr<RsmGrid> rr = serialize_read_string<RsmGrid>(d);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = rr->image_coordinate(gp.longitude(), gp.latitude(),
                                             gp.height_reference_surface());
@@ -325,9 +325,9 @@ BOOST_AUTO_TEST_CASE(misc_accessors)
   BOOST_CHECK_EQUAL(r.col_section_number(), 3);
   r.ignore_igc_error_in_fit(true);
   BOOST_CHECK(r.ignore_igc_error_in_fit());
-  boost::shared_ptr<RsmBase> c = r.clone();
+  std::shared_ptr<RsmBase> c = r.clone();
   // clone gives an unfitted RsmGrid with the same shape and settings
-  boost::shared_ptr<RsmGrid> cg = boost::dynamic_pointer_cast<RsmGrid>(c);
+  std::shared_ptr<RsmGrid> cg = std::dynamic_pointer_cast<RsmGrid>(c);
   BOOST_REQUIRE(cg);
   BOOST_CHECK_EQUAL(cg->number_x(0), 40);
   BOOST_CHECK_EQUAL(cg->number_z(), 4);
@@ -344,7 +344,7 @@ BOOST_AUTO_TEST_CASE(tre_details)
   r.image_identifier("grid_image");
   r.row_section_number(1);
   std::string t = r.tre_string();
-  boost::shared_ptr<RsmGrid> r2 = RsmGrid::read_tre_string(t);
+  std::shared_ptr<RsmGrid> r2 = RsmGrid::read_tre_string(t);
   BOOST_CHECK_EQUAL(r2->image_identifier(), "grid_image");
   BOOST_CHECK_EQUAL(r2->number_x(0), r.number_x(0));
   BOOST_CHECK_EQUAL(r2->number_y(0), r.number_y(0));
@@ -360,7 +360,7 @@ BOOST_AUTO_TEST_CASE(tre_details)
   Array<double, 3> sg = r.sample_grid();
   lg(0, 0, 0) = std::numeric_limits<double>::quiet_NaN();
   sg(0, 0, 0) = std::numeric_limits<double>::quiet_NaN();
-  boost::shared_ptr<RsmGrid> r3 = RsmGrid::read_tre_string(r.tre_string());
+  std::shared_ptr<RsmGrid> r3 = RsmGrid::read_tre_string(r.tre_string());
   BOOST_CHECK(std::isnan(r3->line_grid()(0, 0, 0)));
   BOOST_CHECK(std::isnan(r3->sample_grid()(0, 0, 0)));
   BOOST_CHECK(!std::isnan(r3->line_grid()(1, 1, 1)));
@@ -374,7 +374,7 @@ BOOST_AUTO_TEST_CASE(tre_details)
   r.total_number_col_digit(8);
   r.number_fractional_row_digit(1);
   r.number_fractional_col_digit(3);
-  boost::shared_ptr<RsmGrid> r4 = RsmGrid::read_tre_string(r.tre_string());
+  std::shared_ptr<RsmGrid> r4 = RsmGrid::read_tre_string(r.tre_string());
   BOOST_CHECK_EQUAL(r4->number_fractional_col_digit(), 3);
   BOOST_CHECK_SMALL(r4->sample_grid()(7, 8, 2) - r.sample_grid()(7, 8, 2),
                     1e-3);
@@ -405,9 +405,8 @@ BOOST_AUTO_TEST_CASE(set_z_range_fit)
 {
   // With a z range given, the fit uses it rather than determining it
   // (this is for LocalRcConverter, where z is not height)
-  boost::shared_ptr<LocalRcConverter> lconv =
-      boost::make_shared<LocalRcConverter>(
-          boost::make_shared<LocalRcParameter>(*igc));
+  std::shared_ptr<LocalRcConverter> lconv = std::make_shared<LocalRcConverter>(
+      std::make_shared<LocalRcParameter>(*igc));
   RsmGrid g(20, 20, 4);
   g.set_z_range(-500, 500);
   g.fit(*igc, *lconv, 0, 0, 0, static_cast<int>(rpc.line_offset * 2), 0,
@@ -421,9 +420,9 @@ BOOST_AUTO_TEST_CASE(problem_case)
   // Specific error case we ran into with testing. Don't normally run
   // this, but leave in place in case we need to come back to this.
   return;
-  boost::shared_ptr<Rsm> local_rsm =
+  std::shared_ptr<Rsm> local_rsm =
       serialize_read_binary<Rsm>("/home/smyth/Local/RsmPlay/rsm_test.bin");
-  boost::shared_ptr<GroundCoordinate> gc = serialize_read<GroundCoordinate>(
+  std::shared_ptr<GroundCoordinate> gc = serialize_read<GroundCoordinate>(
       "/home/smyth/Local/RsmPlay/test_point.xml");
   ImageCoordinate ic;
   bool in_valid_range;

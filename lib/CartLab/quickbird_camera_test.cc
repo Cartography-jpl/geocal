@@ -46,13 +46,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
 
-  boost::shared_ptr<Camera> cam(new QuickBirdCamera());
+  std::shared_ptr<Camera> cam(new QuickBirdCamera());
   FrameCoordinate f1(1, 2);
   ScLookVector sl = cam->sc_look_vector(f1, 0);
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<QuickBirdCamera> camr =
+  std::shared_ptr<QuickBirdCamera> camr =
       serialize_read_string<QuickBirdCamera>(d);
   FrameCoordinate f2 = camr->frame_coordinate(sl, 0);
   FrameCoordinate f3 = cam->frame_coordinate(sl, 0);

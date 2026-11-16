@@ -11,8 +11,8 @@ public:
   explicit SpiceKeplerOrbit(const blitz::Array<double, 1>& elements,
                             Time min_time = Time::min_valid_time,
                             Time max_time = Time::max_valid_time);
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if

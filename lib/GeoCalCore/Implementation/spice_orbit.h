@@ -18,8 +18,8 @@ public:
   enum { ISS_ID = 25544 };
   explicit SpiceOrbit(int Satellite_id, const std::string& Kernel_name = "",
                       int Body_id = Ecr::EARTH_NAIF_CODE);
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if

@@ -14,7 +14,7 @@ public:
   explicit QuadraticGeometricModel(FitType ft = LINEAR,
                                    double Magnify_line = 1.0,
                                    double Magnify_sample = 1.0);
-  QuadraticGeometricModel(const boost::shared_ptr<GeometricTiePoints>& Tp,
+  QuadraticGeometricModel(const std::shared_ptr<GeometricTiePoints>& Tp,
                           int Min_tp_to_fit, FitType ft = LINEAR,
                           double Magnify_line = 1.0,
                           double Magnify_sample = 1.0);
@@ -79,7 +79,7 @@ public:
   /// automatically update this transformation, if the number of
   /// tie_points() is >= min_number_tie_point_to_fit().
   //-----------------------------------------------------------------------
-  const boost::shared_ptr<GeometricTiePoints>& tie_points() const { return tp; }
+  const std::shared_ptr<GeometricTiePoints>& tie_points() const { return tp; }
 
   //-----------------------------------------------------------------------
   /// This is the minimum number of tie_points() before we automatically
@@ -106,7 +106,7 @@ public:
   static constexpr int min_tp_for_fit = 3;
 private:
   static const int min_tp_for_quadratic;
-  boost::shared_ptr<GeometricTiePoints> tp;
+  std::shared_ptr<GeometricTiePoints> tp;
   blitz::Array<double, 1> trans;
   blitz::Array<double, 1> inv_trans;
   double mag_ln, mag_smp;

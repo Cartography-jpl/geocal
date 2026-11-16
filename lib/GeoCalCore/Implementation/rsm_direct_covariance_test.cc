@@ -17,13 +17,13 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  // boost::shared_ptr<RsmRationalPolynomial> r =
-  //   boost::make_shared<RsmRationalPolynomial>(3,3,3,3,3,3,3,3);
+  // std::shared_ptr<RsmRationalPolynomial> r =
+  //   std::make_shared<RsmRationalPolynomial>(3,3,3,3,3,3,3,3);
   // r->set_rpc_coeff(rpc);
   // std::string d = serialize_write_string(r);
   // if(false)
   //   std::cerr << d;
-  // boost::shared_ptr<RsmRationalPolynomial> rr =
+  // std::shared_ptr<RsmRationalPolynomial> rr =
   //   serialize_read_string<RsmRationalPolynomial>(d);
   // ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   // ImageCoordinate ic = rr->image_coordinate(gp.longitude(), gp.latitude(),

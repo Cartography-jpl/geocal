@@ -18,13 +18,13 @@ using namespace GeoCal;
 BOOST_FIXTURE_TEST_SUITE(igc_simulated, GlobalFixture)
 BOOST_AUTO_TEST_CASE(full_res)
 {
-  boost::shared_ptr<Dem> dem(
+  std::shared_ptr<Dem> dem(
       new VicarLiteDem(stereo_test_data_dir() + "nevada_elv_aoi.img", true));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new RpcImageGroundConnection(img->rpc(), dem, img));
-  boost::shared_ptr<RasterImage> simg(
+  std::shared_ptr<RasterImage> simg(
       new GdalRasterImage(stereo_test_data_dir() + "10MAY21-1_projected.tif"));
   IgcSimulated igc_sim(igc, simg);
 
@@ -59,19 +59,19 @@ struct SyntheticIgcSim {
     // Offset of 100 * 60 seconds gets us off the dateline
     Time tmin = Time::parse_time("2003-01-01T11:00:00Z") + 100 * 60;
     Time tmax = tmin + (1000 - 1) * 40.8e-3;
-    boost::shared_ptr<Orbit> orb(new KeplerOrbit);
-    boost::shared_ptr<Camera> cam(new SimpleCamera(
+    std::shared_ptr<Orbit> orb(new KeplerOrbit);
+    std::shared_ptr<Camera> cam(new SimpleCamera(
         -58 * Constant::deg_to_rad, -2.7 * Constant::deg_to_rad, 0, 123.8e-3,
         18e-6, 21e-6, 1, 10));
-    boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
-    boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
-    boost::shared_ptr<Dem> dem(new SimpleDem());
-    boost::shared_ptr<RasterImage> img(new MemoryRasterImage(1000, 10, 0));
+    std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+    std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
+    std::shared_ptr<Dem> dem(new SimpleDem());
+    std::shared_ptr<RasterImage> img(new MemoryRasterImage(1000, 10, 0));
     igc.reset(new IpiImageGroundConnection(ipi, dem, img));
     // Map projected image covering the igc footprint, at about the igc
     // resolution.
-    MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-               50, 60, 75, -40, 100, 200);
+    MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
+               60, 75, -40, 100, 200);
     double scl = igc->resolution_meter() / mi.resolution_meter();
     MapInfo mi2 = igc->cover(mi.scale(scl, scl));
     gimg.reset(new MemoryRasterImage(mi2));
@@ -81,8 +81,8 @@ struct SyntheticIgcSim {
                     static_cast<int>(
                         round(linear_value(*gimg->ground_coordinate(i, j)))));
   }
-  boost::shared_ptr<ImageGroundConnection> igc;
-  boost::shared_ptr<MemoryRasterImage> gimg;
+  std::shared_ptr<ImageGroundConnection> igc;
+  std::shared_ptr<MemoryRasterImage> gimg;
 };
 }
 
@@ -141,9 +141,9 @@ BOOST_AUTO_TEST_CASE(fill_value_outside)
 {
   SyntheticIgcSim t;
   // A map projected image that doesn't cover the igc footprint
-  MapInfo far(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-              -10, 10, -9, 9, 10, 10);
-  boost::shared_ptr<RasterImage> gfar(new MemoryRasterImage(far));
+  MapInfo far(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), -10,
+              10, -9, 9, 10, 10);
+  std::shared_ptr<RasterImage> gfar(new MemoryRasterImage(far));
   IgcSimulated sim(t.igc, gfar, 1, true, -1, -1, -99.0);
   BOOST_CHECK_CLOSE(sim.fill_value(), -99.0, 1e-8);
   BOOST_CHECK_CLOSE(sim.unchecked_read_double(10, 3), -99.0, 1e-8);

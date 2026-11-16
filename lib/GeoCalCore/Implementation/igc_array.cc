@@ -52,11 +52,11 @@ GEOCAL_IMPLEMENT(IgcArray);
 //-----------------------------------------------------------------------
 
 IgcArray::IgcArray(
-    const std::vector<boost::shared_ptr<ImageGroundConnection>>& Igc_list,
+    const std::vector<std::shared_ptr<ImageGroundConnection>>& Igc_list,
     bool Assume_igc_independent)
   : igc_list(Igc_list), assume_igc_independent_(Assume_igc_independent)
 {
-  for(const boost::shared_ptr<ImageGroundConnection>& igc : igc_list)
+  for(const std::shared_ptr<ImageGroundConnection>& igc : igc_list)
     add_object(igc);
 }
 
@@ -76,14 +76,14 @@ void IgcArray::print(std::ostream& Os) const
 }
 
 // See base class for description.
-boost::shared_ptr<IgcCollection>
+std::shared_ptr<IgcCollection>
 IgcArray::subset(const std::vector<int>& Index_set) const
 {
-  std::vector<boost::shared_ptr<ImageGroundConnection>> igclist;
+  std::vector<std::shared_ptr<ImageGroundConnection>> igclist;
   igclist.reserve(Index_set.size());
   for(int i : Index_set)
     igclist.push_back(image_ground_connection(i));
-  return boost::shared_ptr<IgcCollection>(new IgcArray(igclist));
+  return std::shared_ptr<IgcCollection>(new IgcArray(igclist));
 }
 
 blitz::Array<double, 2>
@@ -124,7 +124,7 @@ void IgcArray::add_identity_gradient()
 {
   if(assume_igc_independent_)
     // For IgcArray, add the identity gradient to all contained classes.
-    for(const boost::shared_ptr<ImageGroundConnection>& igc : igc_list)
+    for(const std::shared_ptr<ImageGroundConnection>& igc : igc_list)
       igc->add_identity_gradient();
   else
     // Otherwise, to the full calculation we do in WithParameter

@@ -24,8 +24,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(m.keys().empty());
   BOOST_CHECK(!m.get_generic("a"));
   BOOST_CHECK(!m.get<Geodetic>("a"));
-  boost::shared_ptr<Geodetic> g(new Geodetic(10, 20, 30));
-  boost::shared_ptr<Ecr> e(new Ecr(1, 2, 3));
+  std::shared_ptr<Geodetic> g(new Geodetic(10, 20, 30));
+  std::shared_ptr<Ecr> e(new Ecr(1, 2, 3));
   m.set_generic("geo", g);
   m.set_generic("ecr", e);
   std::vector<std::string> k = m.keys();
@@ -40,7 +40,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(!m.get<Ecr>("geo"));
   BOOST_CHECK(!m.get<Geodetic>("missing"));
   // Setting again replaces
-  boost::shared_ptr<Geodetic> g2(new Geodetic(-1, -2));
+  std::shared_ptr<Geodetic> g2(new Geodetic(-1, -2));
   m.set_generic("geo", g2);
   BOOST_CHECK(m.get<Geodetic>("geo") == g2);
   BOOST_CHECK_EQUAL(m.keys().size(), 2u);
@@ -60,24 +60,24 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   // The point of the map is that an object stored under two keys is
   // still a single object after a round trip.
-  boost::shared_ptr<GenericObjectMap> m(new GenericObjectMap);
-  boost::shared_ptr<Geodetic> g(new Geodetic(10, 20, 30));
-  boost::shared_ptr<Ecr> e(new Ecr(1, 2, 3));
+  std::shared_ptr<GenericObjectMap> m(new GenericObjectMap);
+  std::shared_ptr<Geodetic> g(new Geodetic(10, 20, 30));
+  std::shared_ptr<Ecr> e(new Ecr(1, 2, 3));
   m->set_generic("geo", g);
   m->set_generic("geo_again", g);
   m->set_generic("ecr", e);
   std::string d = serialize_write_string(m);
-  boost::shared_ptr<GenericObjectMap> mr =
+  std::shared_ptr<GenericObjectMap> mr =
       serialize_read_string<GenericObjectMap>(d);
   BOOST_REQUIRE_EQUAL(mr->keys().size(), 3u);
-  boost::shared_ptr<Geodetic> gr = mr->get<Geodetic>("geo");
+  std::shared_ptr<Geodetic> gr = mr->get<Geodetic>("geo");
   BOOST_REQUIRE(gr);
   BOOST_CHECK(gr == mr->get<Geodetic>("geo_again"));
   BOOST_CHECK(gr != g);
   BOOST_CHECK_CLOSE(gr->latitude(), 10, 1e-8);
   BOOST_CHECK_CLOSE(gr->longitude(), 20, 1e-8);
   BOOST_CHECK_CLOSE(gr->height_reference_surface(), 30, 1e-8);
-  boost::shared_ptr<Ecr> er = mr->get<Ecr>("ecr");
+  std::shared_ptr<Ecr> er = mr->get<Ecr>("ecr");
   BOOST_REQUIRE(er);
   BOOST_CHECK_CLOSE(er->position[2], 3, 1e-8);
 }
@@ -95,19 +95,19 @@ BOOST_AUTO_TEST_CASE(write_full_disk)
     BOOST_TEST_MESSAGE("no /dev/full, skipped");
     return;
   }
-  boost::shared_ptr<GenericObject> small(new Geodetic(10, 20, 30));
-  boost::shared_ptr<GenericObjectMap> large(new GenericObjectMap);
+  std::shared_ptr<GenericObject> small(new Geodetic(10, 20, 30));
+  std::shared_ptr<GenericObjectMap> large(new GenericObjectMap);
   for(int i = 0; i < 20000; ++i)
     large->set_generic("a" + std::to_string(i),
-                       boost::shared_ptr<Ecr>(new Ecr(i, i, i)));
+                       std::shared_ptr<Ecr>(new Ecr(i, i, i)));
   std::filesystem::create_directories("test_out");
   for(std::string f : {"test_out/full.xml", "test_out/full.xml.gz",
                        "test_out/full.bin", "test_out/full.bin.gz"}) {
     std::filesystem::create_symlink("/dev/full", f);
     const bool xml = (f.contains(".xml"));
     for(int i = 0; i < 2; ++i) {
-      boost::shared_ptr<GenericObject> obj =
-          (i == 0 ? small : boost::shared_ptr<GenericObject>(large));
+      std::shared_ptr<GenericObject> obj =
+          (i == 0 ? small : std::shared_ptr<GenericObject>(large));
       BOOST_TEST_CONTEXT(f << (i == 0 ? " small" : " large"))
       {
         BOOST_CHECK_EXCEPTION(
@@ -128,7 +128,7 @@ BOOST_AUTO_TEST_CASE(write_unopenable_file)
   // to "succeed", writing nothing.
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<GenericObject> obj(new Geodetic(10, 20, 30));
+  std::shared_ptr<GenericObject> obj(new Geodetic(10, 20, 30));
   const std::string f = "test_out/no_such_dir/t.xml";
   BOOST_CHECK_EXCEPTION(serialize_write(f, obj), std::runtime_error,
                         [&](const std::runtime_error& e) {
@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE(write_replaces_file_at_the_end)
   namespace fs = std::filesystem;
   fs::create_directories("test_out/replace");
   const std::string f = "test_out/replace/a.xml";
-  boost::shared_ptr<GenericObject> small(new Geodetic(10, 20, 30));
+  std::shared_ptr<GenericObject> small(new Geodetic(10, 20, 30));
   serialize_write(f, small);
   fs::permissions(f, fs::perms::owner_read | fs::perms::owner_write);
   const auto size_before = fs::file_size(f);
@@ -161,10 +161,10 @@ BOOST_AUTO_TEST_CASE(write_replaces_file_at_the_end)
   BOOST_CHECK_EQUAL(number_file(), 1);
   // A write that fails part way: no file may grow past 4096 bytes. (The
   // signal that comes with that is ignored.)
-  boost::shared_ptr<GenericObjectMap> large(new GenericObjectMap);
+  std::shared_ptr<GenericObjectMap> large(new GenericObjectMap);
   for(int i = 0; i < 20000; ++i)
     large->set_generic("a" + std::to_string(i),
-                       boost::shared_ptr<Ecr>(new Ecr(i, i, i)));
+                       std::shared_ptr<Ecr>(new Ecr(i, i, i)));
   struct rlimit old_limit{};
   getrlimit(RLIMIT_FSIZE, &old_limit);
   struct rlimit small_limit = old_limit;
@@ -223,7 +223,7 @@ BOOST_AUTO_TEST_CASE(read_errors_name_the_file)
   BOOST_CHECK_EXCEPTION((void)serialize_read_binary_generic(missing),
                         std::runtime_error,
                         names_file(missing, "Trouble opening file"));
-  boost::shared_ptr<GenericObject> obj(new Geodetic(10, 20, 30));
+  std::shared_ptr<GenericObject> obj(new Geodetic(10, 20, 30));
   const std::string good = "test_out/good.xml";
   serialize_write(good, obj);
   std::string content;

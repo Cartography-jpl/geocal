@@ -24,7 +24,7 @@ public:
     Float32 = GDT_Float32,
     Float64 = GDT_Float64
   };
-  explicit GdalRasterImage(const boost::shared_ptr<GDALDataset>& Data_set,
+  explicit GdalRasterImage(const std::shared_ptr<GDALDataset>& Data_set,
                            int Band_id = 1, int Number_tile = 4,
                            int Tile_number_line = -1,
                            int Tile_number_sample = -1);
@@ -51,7 +51,7 @@ public:
                   const std::string& Options = "", bool Log_progress = false,
                   int Band_id = 1, int Number_tile = 4,
                   int Tile_number_line = -1, int Tile_number_sample = -1);
-  static std::vector<boost::shared_ptr<RasterImage>>
+  static std::vector<std::shared_ptr<RasterImage>>
   read_all_bands(const std::string& Fname);
 
   bool copy_needs_double() const override
@@ -64,7 +64,7 @@ public:
   //-----------------------------------------------------------------------
 
   template<class T>
-  explicit GdalRasterImage(const boost::shared_ptr<Gdal<T>>& Data)
+  explicit GdalRasterImage(const std::shared_ptr<Gdal<T>>& Data)
     : RasterImageTiledFile(Data), gdal_data_base_(Data)
   {
     if(gdal_data_base_->has_map_info())
@@ -74,7 +74,7 @@ public:
     // No RSM support yet
   }
   void set_map_info(const MapInfo& Mi);
-  boost::shared_ptr<MapInfo>
+  std::shared_ptr<MapInfo>
   map_info_from_nitf_corner(bool Approx_ok = false) const;
   void set_rpc(const Rpc& R);
   std::vector<std::string> file_names() const
@@ -154,7 +154,7 @@ public:
            GA_Update;
   }
 
-  boost::shared_ptr<RasterImage> overview(int Min_number_sample) const override;
+  std::shared_ptr<RasterImage> overview(int Min_number_sample) const override;
 
   //-----------------------------------------------------------------------
   // Close file. Normally you don't need to call this, the destructor
@@ -185,7 +185,7 @@ public:
   //-----------------------------------------------------------------------
 
   const GdalBase& gdal_data_base() const { return *gdal_data_base_; }
-  boost::shared_ptr<GdalBase> gdal_data_base_ptr() const
+  std::shared_ptr<GdalBase> gdal_data_base_ptr() const
   {
     return gdal_data_base_;
   }
@@ -194,7 +194,7 @@ public:
   /// The underlying dataset object.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<GDALDataset>& data_set() const
+  const std::shared_ptr<GDALDataset>& data_set() const
   {
     return gdal_data_base_->data_set();
   }
@@ -360,10 +360,9 @@ public:
                             const RasterImage& Mi_g, const RasterImage& Mi_b,
                             const RasterImage& Mi_ir, int Dt = GDT_Byte,
                             int Fill_value = 0);
-  static void
-  save_to_erdas(const std::string& Oname,
-                const std::vector<boost::shared_ptr<RasterImage>>& d,
-                int Dt = GDT_Byte, int Fill_value = 0);
+  static void save_to_erdas(const std::string& Oname,
+                            const std::vector<std::shared_ptr<RasterImage>>& d,
+                            int Dt = GDT_Byte, int Fill_value = 0);
   static void save_to_erdas(const std::string& Oname,
                             const RasterImageMultiBand& d, int Dt = GDT_Byte,
                             int Fill_value = 0);
@@ -410,11 +409,11 @@ public:
                    const std::string& Option = "", bool Require_copy = false,
                    int Fill_value = -1000);
 protected:
-  GdalRasterImage(const boost::shared_ptr<GDALDataset>& Data_set,
+  GdalRasterImage(const std::shared_ptr<GDALDataset>& Data_set,
                   GDALRasterBand* Rb, int Number_tile = 4,
                   int Tile_number_line = -1, int Tile_number_sample = -1);
 private:
-  boost::shared_ptr<GdalBase> gdal_data_base_;
+  std::shared_ptr<GdalBase> gdal_data_base_;
   ///< Underlying data.
   void check_update() const
   {
@@ -429,10 +428,10 @@ private:
   //-----------------------------------------------------------------------
 
   template<class T>
-  void initialize(const boost::shared_ptr<GDALDataset>& Data_set, int Band_id,
+  void initialize(const std::shared_ptr<GDALDataset>& Data_set, int Band_id,
                   int Number_tile, int Tile_number_line, int Tile_number_sample)
   {
-    boost::shared_ptr<Gdal<T>> t(new Gdal<T>(
+    std::shared_ptr<Gdal<T>> t(new Gdal<T>(
         Data_set, Band_id, Number_tile, Tile_number_line, Tile_number_sample));
     RasterImageTiledFile::initialize(t);
     gdal_data_base_ = t;
@@ -444,11 +443,11 @@ private:
   }
 
   template<class T>
-  void initialize(const boost::shared_ptr<GDALDataset>& Data_set,
+  void initialize(const std::shared_ptr<GDALDataset>& Data_set,
                   GDALRasterBand* Rb, int Number_tile, int Tile_number_line,
                   int Tile_number_sample)
   {
-    boost::shared_ptr<Gdal<T>> t(new Gdal<T>(
+    std::shared_ptr<Gdal<T>> t(new Gdal<T>(
         Data_set, Rb, Number_tile, Tile_number_line, Tile_number_sample));
     RasterImageTiledFile::initialize(t);
     gdal_data_base_ = t;
@@ -463,9 +462,9 @@ private:
   void initialize(const std::string& Fname, int Band_id, int Number_tile,
                   bool Update, int Tile_number_line, int Tile_number_sample)
   {
-    boost::shared_ptr<Gdal<T>> t(new Gdal<T>(Fname, Band_id, Number_tile,
-                                             Update, Tile_number_line,
-                                             Tile_number_sample));
+    std::shared_ptr<Gdal<T>> t(new Gdal<T>(Fname, Band_id, Number_tile, Update,
+                                           Tile_number_line,
+                                           Tile_number_sample));
     RasterImageTiledFile::initialize(t);
     gdal_data_base_ = t;
     if(gdal_data_base_->has_map_info())

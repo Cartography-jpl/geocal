@@ -62,13 +62,13 @@ GEOCAL_IMPLEMENT(Orbit);
 /// This just calls surface_intersect for the four corner points.
 //-----------------------------------------------------------------------
 
-std::vector<boost::shared_ptr<GroundCoordinate>>
+std::vector<std::shared_ptr<GroundCoordinate>>
 OrbitData::footprint(const Camera& C, const Dem& D, double Resolution, int Band,
                      double Max_height) const
 {
   int ns = C.number_sample(Band) - 1;
   int nl = C.number_line(Band) - 1;
-  std::vector<boost::shared_ptr<GroundCoordinate>> res;
+  std::vector<std::shared_ptr<GroundCoordinate>> res;
   res.emplace_back(surface_intersect(C, FrameCoordinate(0, 0), D, Resolution,
                                      Band, Max_height));
   res.emplace_back(surface_intersect(C, FrameCoordinate(0, ns), D, Resolution,
@@ -87,10 +87,10 @@ OrbitData::footprint(const Camera& C, const Dem& D, double Resolution, int Band,
 /// 30 meter, so resolution shouldn't be better than 30).
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed> OrbitData::surface_intersect(
+std::shared_ptr<CartesianFixed> OrbitData::surface_intersect(
     const Camera& C, const FrameCoordinate& Fc, const Dem& D, double Resolution,
-    int Band, double Max_height, const boost::shared_ptr<Refraction>& Ref,
-    const boost::shared_ptr<VelocityAberration>& Vabb) const
+    int Band, double Max_height, const std::shared_ptr<Refraction>& Ref,
+    const std::shared_ptr<VelocityAberration>& Vabb) const
 {
   bool include_aberration = (Vabb ? false : true);
   auto gc_uncorr = D.intersect(
@@ -135,12 +135,12 @@ double OrbitData::resolution_meter(const Camera& C, int Band) const
 double OrbitData::resolution_meter(const Camera& C, const FrameCoordinate& Fc,
                                    int Band) const
 {
-  boost::shared_ptr<GroundCoordinate> gc1 =
+  std::shared_ptr<GroundCoordinate> gc1 =
       reference_surface_intersect_approximate(C, Fc, Band);
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc2 =
       reference_surface_intersect_approximate(
           C, FrameCoordinate(Fc.line + 1, Fc.sample), Band);
-  boost::shared_ptr<GroundCoordinate> gc3 =
+  std::shared_ptr<GroundCoordinate> gc3 =
       reference_surface_intersect_approximate(
           C, FrameCoordinate(Fc.line, Fc.sample + 1), Band);
   double d1 = distance(*gc1, *gc2);
@@ -155,8 +155,8 @@ double OrbitData::resolution_meter(const Camera& C, const FrameCoordinate& Fc,
 
 FrameCoordinate OrbitData::frame_coordinate(
     const GroundCoordinate& Gc, const Camera& C, int Band,
-    const boost::shared_ptr<Refraction>& Ref,
-    const boost::shared_ptr<VelocityAberration>& Vabb) const
+    const std::shared_ptr<Refraction>& Ref,
+    const std::shared_ptr<VelocityAberration>& Vabb) const
 {
   ScLookVector sl = sc_look_vector(*Gc.convert_to_cf(), Ref, Vabb);
   return C.frame_coordinate(sl, Band);
@@ -170,8 +170,8 @@ FrameCoordinate OrbitData::frame_coordinate(
 
 FrameCoordinateWithDerivative OrbitData::frame_coordinate_with_derivative(
     const GroundCoordinate& Gc, const Camera& C, int Band,
-    const boost::shared_ptr<Refraction>& Ref,
-    const boost::shared_ptr<VelocityAberration>& Vabb) const
+    const std::shared_ptr<Refraction>& Ref,
+    const std::shared_ptr<VelocityAberration>& Vabb) const
 {
   ScLookVectorWithDerivative sl =
       sc_look_vector_with_derivative(*Gc.convert_to_cf(), Ref, Vabb);
@@ -184,11 +184,11 @@ FrameCoordinateWithDerivative OrbitData::frame_coordinate_with_derivative(
 /// CartesianFixed::reference_intersect_approximate is approximate.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed>
+std::shared_ptr<CartesianFixed>
 OrbitData::reference_surface_intersect_approximate(
     const Camera& C, const FrameCoordinate& Fc, int Band,
-    double Height_reference_surface, const boost::shared_ptr<Refraction>& Ref,
-    const boost::shared_ptr<VelocityAberration>& Vabb) const
+    double Height_reference_surface, const std::shared_ptr<Refraction>& Ref,
+    const std::shared_ptr<VelocityAberration>& Vabb) const
 {
   bool include_aberration = (Vabb ? false : true);
   ScLookVector sl = C.sc_look_vector(Fc, Band);
@@ -331,7 +331,7 @@ inline blitz::Array<T, 1> cross2(const blitz::Array<T, 1>& x,
   return res;
 }
 
-boost::shared_ptr<OrbitData> KeplerOrbit::orbit_data(Time T) const
+std::shared_ptr<OrbitData> KeplerOrbit::orbit_data(Time T) const
 {
   range_check_inclusive(T, min_time(), max_time());
 
@@ -389,13 +389,13 @@ boost::shared_ptr<OrbitData> KeplerOrbit::orbit_data(Time T) const
   y = cross2(z, x);
   double sc_to_ci[3][3] = {
       {x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}};
-  boost::shared_ptr<CartesianInertial> pci(new Eci(p(0), p(1), p(2)));
+  std::shared_ptr<CartesianInertial> pci(new Eci(p(0), p(1), p(2)));
   std::array<double, 3> v2 = {{v(0), v(1), v(2)}};
-  return boost::shared_ptr<OrbitData>(
+  return std::shared_ptr<OrbitData>(
       new QuaternionOrbitData(T, pci, v2, matrix_to_quaternion(sc_to_ci)));
 }
 
-boost::shared_ptr<OrbitData>
+std::shared_ptr<OrbitData>
 KeplerOrbit::orbit_data(const TimeWithDerivative& T) const
 {
   range_check_inclusive(T.value(), min_time(), max_time());
@@ -455,11 +455,11 @@ KeplerOrbit::orbit_data(const TimeWithDerivative& T) const
   y = cross2(z, x);
   AutoDerivative<double> sc_to_ci[3][3] = {
       {x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}};
-  boost::shared_ptr<CartesianInertial> pci(
+  std::shared_ptr<CartesianInertial> pci(
       new Eci(p(0).value(), p(1).value(), p(2).value()));
   std::array<AutoDerivative<double>, 3> pci_der = {{p(0), p(1), p(2)}};
   std::array<AutoDerivative<double>, 3> v2 = {{v(0), v(1), v(2)}};
-  return boost::shared_ptr<OrbitData>(new QuaternionOrbitData(
+  return std::shared_ptr<OrbitData>(new QuaternionOrbitData(
       T, pci, pci_der, v2, matrix_to_quaternion(sc_to_ci)));
 }
 
@@ -643,7 +643,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 //-----------------------------------------------------------------------
 
 QuaternionOrbitData::QuaternionOrbitData(
-    Time Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
+    Time Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
     const std::array<double, 3>& vel_fixed,
     const boost::math::quaternion<double>& sc_to_cf_q)
   : tm(Tm), pos(pos_cf), pos_with_der(0, pos_cf->position[0],
@@ -663,8 +663,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 //-----------------------------------------------------------------------
 
 QuaternionOrbitData::QuaternionOrbitData(
-    const TimeWithDerivative& Tm,
-    const boost::shared_ptr<CartesianFixed>& pos_cf,
+    const TimeWithDerivative& Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
     const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
     const std::array<AutoDerivative<double>, 3>& vel_fixed,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q)
@@ -685,7 +684,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 //-----------------------------------------------------------------------
 
 void QuaternionOrbitData::initialize(
-    Time Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
+    Time Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
     const std::array<double, 3>& vel_fixed,
     const boost::math::quaternion<double>& sc_to_cf_q)
 {
@@ -710,8 +709,7 @@ void QuaternionOrbitData::initialize(
 //-----------------------------------------------------------------------
 
 void QuaternionOrbitData::initialize(
-    const TimeWithDerivative& Tm,
-    const boost::shared_ptr<CartesianFixed>& pos_cf,
+    const TimeWithDerivative& Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
     const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
     const std::array<AutoDerivative<double>, 3>& vel_fixed,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q)
@@ -737,7 +735,7 @@ void QuaternionOrbitData::initialize(
 //-----------------------------------------------------------------------
 
 QuaternionOrbitData::QuaternionOrbitData(
-    Time Tm, const boost::shared_ptr<CartesianInertial>& Pos_ci,
+    Time Tm, const std::shared_ptr<CartesianInertial>& Pos_ci,
     const std::array<double, 3>& vel_inertial,
     const boost::math::quaternion<double>& sc_to_ci_q)
   : have_ci_to_cf(false)
@@ -752,7 +750,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 
 QuaternionOrbitData::QuaternionOrbitData(
     const TimeWithDerivative& Tm,
-    const boost::shared_ptr<CartesianInertial>& Pos_ci,
+    const std::shared_ptr<CartesianInertial>& Pos_ci,
     const std::array<AutoDerivative<double>, 3>& Pos_ci_with_der,
     const std::array<AutoDerivative<double>, 3>& vel_inertial,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q)
@@ -767,7 +765,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 //-----------------------------------------------------------------------
 
 void QuaternionOrbitData::initialize(
-    Time Tm, const boost::shared_ptr<CartesianInertial>& Pos_ci,
+    Time Tm, const std::shared_ptr<CartesianInertial>& Pos_ci,
     const std::array<double, 3>& vel_inertial,
     const boost::math::quaternion<double>& sc_to_ci_q)
 {
@@ -826,7 +824,7 @@ void QuaternionOrbitData::sc_to_ci_with_derivative(
 
 void QuaternionOrbitData::initialize(
     const TimeWithDerivative& Tm,
-    const boost::shared_ptr<CartesianInertial>& Pos_ci,
+    const std::shared_ptr<CartesianInertial>& Pos_ci,
     const std::array<AutoDerivative<double>, 3>& Pos_ci_with_der,
     const std::array<AutoDerivative<double>, 3>& vel_inertial,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q)
@@ -942,12 +940,12 @@ QuaternionOrbitData::cf_look_vector(const ScLookVectorWithDerivative& Sl,
 //-----------------------------------------------------------------------
 
 ScLookVector QuaternionOrbitData::sc_look_vector(
-    const CartesianFixed& Gc, const boost::shared_ptr<Refraction>& Ref,
-    const boost::shared_ptr<VelocityAberration>& Vabb) const
+    const CartesianFixed& Gc, const std::shared_ptr<Refraction>& Ref,
+    const std::shared_ptr<VelocityAberration>& Vabb) const
 {
   // Undo what surface_intersect does, in reverse order: refraction, then
   // velocity aberration (Vabb, or our own first order correction).
-  boost::shared_ptr<CartesianFixed> gc_uncorr = uncorrected_point(Gc, Ref);
+  std::shared_ptr<CartesianFixed> gc_uncorr = uncorrected_point(Gc, Ref);
   if(Vabb)
     return sc_look_vector(Vabb->velocity_aberration_reverse(
                               *position_cf(), *gc_uncorr, velocity_cf()),
@@ -964,10 +962,10 @@ ScLookVector QuaternionOrbitData::sc_look_vector(
 //-----------------------------------------------------------------------
 
 ScLookVectorWithDerivative QuaternionOrbitData::sc_look_vector_with_derivative(
-    const CartesianFixed& Gc, const boost::shared_ptr<Refraction>& Ref,
-    const boost::shared_ptr<VelocityAberration>& Vabb) const
+    const CartesianFixed& Gc, const std::shared_ptr<Refraction>& Ref,
+    const std::shared_ptr<VelocityAberration>& Vabb) const
 {
-  boost::shared_ptr<CartesianFixed> gc_uncorr = uncorrected_point(Gc, Ref);
+  std::shared_ptr<CartesianFixed> gc_uncorr = uncorrected_point(Gc, Ref);
   std::array<double, 3> p1 = gc_uncorr->position;
   bool include_aberration = true;
   if(Vabb) {
@@ -993,8 +991,8 @@ ScLookVectorWithDerivative QuaternionOrbitData::sc_look_vector_with_derivative(
 /// on the ray that refraction_reverse gives. This is Gc if Ref is null.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed> QuaternionOrbitData::uncorrected_point(
-    const CartesianFixed& Gc, const boost::shared_ptr<Refraction>& Ref) const
+std::shared_ptr<CartesianFixed> QuaternionOrbitData::uncorrected_point(
+    const CartesianFixed& Gc, const std::shared_ptr<Refraction>& Ref) const
 {
   if(!Ref)
     return Gc.create(Gc.position);
@@ -1294,7 +1292,7 @@ void QuaternionOrbitData::fill_in_ci_to_cf() const
 /// Interpolate between two QuaternionOrbitData for the given time.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
+std::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
     const QuaternionOrbitData& t1, const QuaternionOrbitData& t2,
     const TimeWithDerivative& tm, bool Extrapolation_ok)
 {
@@ -1324,7 +1322,7 @@ boost::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
   p[0] = pos_cf[0].value();
   p[1] = pos_cf[1].value();
   p[2] = pos_cf[2].value();
-  boost::shared_ptr<QuaternionOrbitData> res(new QuaternionOrbitData(
+  std::shared_ptr<QuaternionOrbitData> res(new QuaternionOrbitData(
       tm, t1.pos->create(p), pos_cf, vel_cf, sc_to_cf_));
   res->from_cf_ = t1.from_cf_;
   if(t1.have_ci_to_cf) {
@@ -1370,7 +1368,7 @@ boost::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
 /// without interpolating the derivative stuff.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<QuaternionOrbitData>
+std::shared_ptr<QuaternionOrbitData>
 QuaternionOrbitData::interpolate(const QuaternionOrbitData& t1,
                                  const QuaternionOrbitData& t2, const Time& tm,
                                  bool Extrapolation_ok)
@@ -1395,7 +1393,7 @@ QuaternionOrbitData::interpolate(const QuaternionOrbitData& t1,
   vel2[1] = t2.vel_cf.R_component_3();
   vel2[2] = t2.vel_cf.R_component_4();
   ::interpolate(pos1, vel1, pos2, vel2, toffset, tspace, pos_cf, vel_cf);
-  boost::shared_ptr<QuaternionOrbitData> res(
+  std::shared_ptr<QuaternionOrbitData> res(
       new QuaternionOrbitData(tm, t1.pos->create(pos_cf), vel_cf, sc_to_cf_));
   res->from_cf_ = t1.from_cf_;
   if(t1.have_ci_to_cf) {

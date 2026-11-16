@@ -80,7 +80,7 @@ PlanetFixed::PlanetFixed(const GroundCoordinate& Gc)
     *this = *g;
     return;
   }
-  boost::shared_ptr<CartesianFixed> cf = Gc.convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = Gc.convert_to_cf();
   if(cf->naif_code() != naif_code_) {
     Exception e;
     e << "Cannot convert ground coordinate to "
@@ -103,7 +103,7 @@ PlanetFixed::PlanetFixed(double X, double Y, double Z, int Naif_code)
   position[2] = Z;
 }
 
-boost::shared_ptr<CartesianFixed>
+std::shared_ptr<CartesianFixed>
 PlanetFixed::reference_surface_intersect_approximate(
     const CartesianFixedLookVector& Cl, double Height_reference_surface) const
 {
@@ -184,16 +184,16 @@ PlanetFixed PlanetFixed::target_position(const std::string& Target_name,
 /// the default "NONE".
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<QuaternionOrbitData>
+std::shared_ptr<QuaternionOrbitData>
 PlanetFixed::orbit_data(const std::string& Target_name,
                         const std::string& Spacecraft_reference_frame_name,
                         const Time& T, int Naif_code, const std::string& Abcorr)
 {
-  boost::shared_ptr<PlanetFixed> pos(new PlanetFixed(Naif_code));
+  std::shared_ptr<PlanetFixed> pos(new PlanetFixed(Naif_code));
   std::array<double, 3> vel{};
   SpiceHelper::state_vector(Naif_code, Target_name, T, pos->position, vel,
                             Abcorr);
-  return boost::shared_ptr<QuaternionOrbitData>(new QuaternionOrbitData(
+  return std::shared_ptr<QuaternionOrbitData>(new QuaternionOrbitData(
       T, pos, vel,
       SpiceHelper::conversion_quaternion(
           Spacecraft_reference_frame_name,
@@ -212,16 +212,16 @@ PlanetInertial::PlanetInertial(double X, double Y, double Z, int Naif_code)
   position[2] = Z;
 }
 
-boost::shared_ptr<CartesianFixed>
+std::shared_ptr<CartesianFixed>
 PlanetInertial::convert_to_cf(const Time& T) const
 {
-  boost::shared_ptr<PlanetFixed> res(new PlanetFixed(naif_code_));
+  std::shared_ptr<PlanetFixed> res(new PlanetFixed(naif_code_));
   CartesianFixed::toolkit_coordinate_interface->to_fixed(naif_code_, T, *this,
                                                          *res);
   return res;
 }
 
-boost::shared_ptr<CartesianInertial>
+std::shared_ptr<CartesianInertial>
 PlanetInertial::reference_surface_intersect_approximate(
     const CartesianInertialLookVector& Cl,
     double Height_reference_surface) const
@@ -273,12 +273,12 @@ Planetocentric::Planetocentric(const GroundCoordinate& Gc)
   Gc.lat_lon_height(lat_, lon_, height_ellipsoid_);
 }
 
-boost::shared_ptr<CartesianFixed> Planetocentric::convert_to_cf() const
+std::shared_ptr<CartesianFixed> Planetocentric::convert_to_cf() const
 {
   double lat = lat_ * Constant::deg_to_rad;
   double lon = lon_ * Constant::deg_to_rad;
   double r = planet_radius_lat(lat) + height_ellipsoid_;
-  return boost::shared_ptr<CartesianFixed>(
+  return std::shared_ptr<CartesianFixed>(
       new PlanetFixed(r * cos(lat) * cos(lon), r * cos(lat) * sin(lon),
                       r * sin(lat), naif_code_));
 }
@@ -305,10 +305,10 @@ Planetocentric::Planetocentric(double Latitude, double Longitude,
   range_check_inclusive(lon_, -180.0, 180.0);
 }
 
-boost::shared_ptr<CartesianInertial>
+std::shared_ptr<CartesianInertial>
 PlanetFixed::convert_to_ci(const Time& T) const
 {
-  boost::shared_ptr<CartesianInertial> res(new PlanetInertial(naif_code_));
+  std::shared_ptr<CartesianInertial> res(new PlanetInertial(naif_code_));
   CartesianFixed::toolkit_coordinate_interface->to_inertial(naif_code_, T,
                                                             *this, *res);
   return res;

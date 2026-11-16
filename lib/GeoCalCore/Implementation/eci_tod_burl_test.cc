@@ -29,7 +29,7 @@ BOOST_AUTO_TEST_CASE(basic)
   Time t = Time::time_acs(215077459.471879);
   EciTodBurl::delta_ut1 = 0.1128609;
   EciTodBurl eci_tod(3435100.496, 945571.538, -6053387.573);
-  boost::shared_ptr<GroundCoordinate> gc(eci_tod.convert_to_cf(t));
+  std::shared_ptr<GroundCoordinate> gc(eci_tod.convert_to_cf(t));
   Ecr ecr_exp(2508132.035257665440440, 2530473.205708642024547,
               -6053387.572999999858439);
   BOOST_CHECK(distance(ecr_exp, *gc) < 0.01);
@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE(surface_intersect_and_print)
   // Doesn't need the conversion to fixed frame.
   EciTodBurl above(0, 0, Constant::wgs84_b + 1e6);
   std::array<double, 3> d = {{0, 0, -1}};
-  boost::shared_ptr<CartesianInertial> p =
+  std::shared_ptr<CartesianInertial> p =
       above.reference_surface_intersect_approximate(
           CartesianInertialLookVector(d), 0);
   BOOST_CHECK_SMALL(p->position[0], 1e-6);

@@ -2,7 +2,7 @@
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 #include <boost/algorithm/string.hpp>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;

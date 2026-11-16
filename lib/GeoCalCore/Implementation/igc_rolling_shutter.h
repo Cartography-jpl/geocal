@@ -116,17 +116,15 @@ public:
   /// can come back to this. Usually the effect of refraction is pretty small.
   //-----------------------------------------------------------------------
 
-  IgcRollingShutter(const boost::shared_ptr<Orbit>& Orb,
-                    const boost::shared_ptr<TimeTable>& Time_table,
-                    const boost::shared_ptr<Camera>& Cam,
-                    const boost::shared_ptr<Dem>& D,
-                    const boost::shared_ptr<RasterImage>& Img,
-                    RollDirection Roll_direction = ROLL_LINE_DIRECTION,
-                    const std::string Title = "",
-                    const boost::shared_ptr<Refraction>& Ref =
-                        boost::shared_ptr<Refraction>(),
-                    double Resolution = 30, int Band = 0,
-                    double Max_height = 9000)
+  IgcRollingShutter(
+      const std::shared_ptr<Orbit>& Orb,
+      const std::shared_ptr<TimeTable>& Time_table,
+      const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Dem>& D,
+      const std::shared_ptr<RasterImage>& Img,
+      RollDirection Roll_direction = ROLL_LINE_DIRECTION,
+      const std::string Title = "",
+      const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
+      double Resolution = 30, int Band = 0, double Max_height = 9000)
   {
     initialize(Orb, Time_table, Cam, D, Img, Roll_direction, Title, Ref,
                Resolution, Band, Max_height);
@@ -135,10 +133,10 @@ public:
   void notify_update(const Orbit& Orb) override;
 
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override;
-  boost::shared_ptr<GroundCoordinate>
+                      std::shared_ptr<CartesianFixed>& P) const override;
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override;
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                   double H) const override;
   ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const override;
@@ -177,20 +175,20 @@ public:
   /// Orbit that we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Orbit>& orbit() const { return orbit_; }
-  void orbit(const boost::shared_ptr<Orbit>& Orb);
+  const std::shared_ptr<Orbit>& orbit() const { return orbit_; }
+  void orbit(const std::shared_ptr<Orbit>& Orb);
 
   //-----------------------------------------------------------------------
   /// Time table that we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<TimeTable>& time_table() const { return time_table_; }
+  const std::shared_ptr<TimeTable>& time_table() const { return time_table_; }
 
   //-----------------------------------------------------------------------
   /// Set time table.
   //-----------------------------------------------------------------------
 
-  void time_table(const boost::shared_ptr<TimeTable>& Tt)
+  void time_table(const std::shared_ptr<TimeTable>& Tt)
   {
     time_table_ = Tt;
     notify_update(*orbit_);
@@ -200,8 +198,8 @@ public:
   /// Camera that we are using
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Camera>& camera() const { return cam; }
-  void camera(const boost::shared_ptr<Camera>& C);
+  const std::shared_ptr<Camera>& camera() const { return cam; }
+  void camera(const std::shared_ptr<Camera>& C);
 
   //-----------------------------------------------------------------------
   /// Resolution in meters that we examine Dem out. This affects how
@@ -248,17 +246,14 @@ public:
   /// refraction.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<Refraction> refraction() const { return refraction_; }
+  std::shared_ptr<Refraction> refraction() const { return refraction_; }
 
   //-----------------------------------------------------------------------
   /// Set refraction object we are using. May be null if we aren't including
   /// refraction.
   //-----------------------------------------------------------------------
 
-  void refraction(const boost::shared_ptr<Refraction>& Ref)
-  {
-    refraction_ = Ref;
-  }
+  void refraction(const std::shared_ptr<Refraction>& Ref) { refraction_ = Ref; }
 
   //-----------------------------------------------------------------------
   /// Roll direction that rolling shutter moves.
@@ -289,29 +284,27 @@ protected:
 
   IgcRollingShutter() = default;
 
-  void initialize(const boost::shared_ptr<Orbit>& Orb,
-                  const boost::shared_ptr<TimeTable>& Time_table,
-                  const boost::shared_ptr<Camera>& Cam,
-                  const boost::shared_ptr<Dem>& D,
-                  const boost::shared_ptr<RasterImage>& Img,
-                  RollDirection Roll_direction = ROLL_LINE_DIRECTION,
-                  const std::string Title = "",
-                  const boost::shared_ptr<Refraction>& Ref =
-                      boost::shared_ptr<Refraction>(),
-                  double Resolution = 30, int Band = 0,
-                  double Max_height = 9000);
+  void initialize(
+      const std::shared_ptr<Orbit>& Orb,
+      const std::shared_ptr<TimeTable>& Time_table,
+      const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Dem>& D,
+      const std::shared_ptr<RasterImage>& Img,
+      RollDirection Roll_direction = ROLL_LINE_DIRECTION,
+      const std::string Title = "",
+      const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
+      double Resolution = 30, int Band = 0, double Max_height = 9000);
 private:
   friend class IgcRollingShutterHelper::IcEq;
-  boost::shared_ptr<Orbit> orbit_;
-  boost::shared_ptr<QuaternionOrbitData> od1;
-  boost::shared_ptr<QuaternionOrbitData> od2;
+  std::shared_ptr<Orbit> orbit_;
+  std::shared_ptr<QuaternionOrbitData> od1;
+  std::shared_ptr<QuaternionOrbitData> od2;
   IgcRollingShutterHelper::PositionInterpolate pinterp;
   IgcRollingShutterHelper::QuaternionInterpolate qinterp;
   void position_cf(const Time& Tm, std::array<double, 3>& Pres) const
   {
     pinterp.position(Tm, Pres);
   }
-  boost::shared_ptr<CartesianFixed> position_cf(const Time& Tm) const
+  std::shared_ptr<CartesianFixed> position_cf(const Time& Tm) const
   {
     std::array<double, 3> p{};
     position_cf(Tm, p);
@@ -327,18 +320,18 @@ private:
   {
     return qinterp(Tm);
   }
-  boost::shared_ptr<QuaternionOrbitData> orbit_data(const Time& Tm) const
+  std::shared_ptr<QuaternionOrbitData> orbit_data(const Time& Tm) const
   {
     return QuaternionOrbitData::interpolate(*od1, *od2, Tm);
   }
-  boost::shared_ptr<QuaternionOrbitData>
+  std::shared_ptr<QuaternionOrbitData>
   orbit_data(const TimeWithDerivative& Tm) const
   {
     return QuaternionOrbitData::interpolate(*od1, *od2, Tm);
   }
-  boost::shared_ptr<TimeTable> time_table_;
-  boost::shared_ptr<Camera> cam;
-  boost::shared_ptr<Refraction> refraction_;
+  std::shared_ptr<TimeTable> time_table_;
+  std::shared_ptr<Camera> cam;
+  std::shared_ptr<Refraction> refraction_;
   RollDirection roll_direction_ = ROLL_LINE_DIRECTION;
   double res{};
   int b{};

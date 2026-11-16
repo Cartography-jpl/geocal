@@ -28,14 +28,14 @@ BOOST_AUTO_TEST_CASE(basic)
   double day_to_sec = 24 * 60 * 60;
   Time tm3800 =
       Time::parse_time("1997-01-01T12:18:20.130Z") + (350 - 1) * day_to_sec + 1;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tm3800);
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tm3800);
   BOOST_CHECK_CLOSE(od->position_cf()->latitude(), -2.61439, 5e-4);
   BOOST_CHECK_CLOSE(od->position_cf()->longitude(), -152.651, 5e-4);
-  boost::shared_ptr<Dem> dem(
+  std::shared_ptr<Dem> dem(
       new PlanetSimpleDem(PlanetConstant::EUROPA_NAIF_CODE));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(test_data_dir() + "3800r.img"));
-  boost::shared_ptr<Camera> cam(new GalileoCamera());
+  std::shared_ptr<Camera> cam(new GalileoCamera());
   OrbitDataImageGroundConnection igc(od, cam, dem, img);
   Planetocentric gp(*igc.ground_coordinate(ImageCoordinate(399, 399)));
   BOOST_CHECK_CLOSE(gp.latitude(), -15.8989, 1e-3);
@@ -44,8 +44,7 @@ BOOST_AUTO_TEST_CASE(basic)
                     static_cast<int>(PlanetConstant::EUROPA_NAIF_CODE));
   SpicePlanetOrbit orb2("GLL", "GLL_SCAN_PLANE",
                         PlanetConstant::EUROPA_NAIF_CODE);
-  boost::shared_ptr<OrbitData> od2 =
-      orb2.orbit_data(TimeWithDerivative(tm3800));
+  std::shared_ptr<OrbitData> od2 = orb2.orbit_data(TimeWithDerivative(tm3800));
   BOOST_CHECK_CLOSE(od2->position_cf()->latitude(), -2.61439, 5e-4);
   BOOST_CHECK_CLOSE(od2->position_cf()->longitude(), -152.651, 5e-4);
   // Exercise printing, although we don't actually check anything
@@ -65,12 +64,12 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   std::vector<std::string> klist;
   klist.push_back(test_data_dir() + "/galileo_kernel/galileo.ker");
-  boost::shared_ptr<Orbit> orb(new SpicePlanetOrbit(
+  std::shared_ptr<Orbit> orb(new SpicePlanetOrbit(
       "GLL", "GLL_SCAN_PLANE", klist, PlanetConstant::EUROPA_NAIF_CODE));
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<SpicePlanetOrbit> orbr =
+  std::shared_ptr<SpicePlanetOrbit> orbr =
       serialize_read_string<SpicePlanetOrbit>(d);
   BOOST_CHECK_EQUAL(orbr->target_name(), "GLL");
   BOOST_CHECK_EQUAL(orbr->spacecraft_reference_frame_name(), "GLL_SCAN_PLANE");

@@ -16,7 +16,7 @@ public:
     img->write(5, 15, 0);
     img->write(7, 7, 0);
   }
-  boost::shared_ptr<MemoryRasterImage> img;
+  std::shared_ptr<MemoryRasterImage> img;
 };
 
 BOOST_FIXTURE_TEST_SUITE(image_mask_image, ImageMaskImageFixture)
@@ -117,7 +117,7 @@ BOOST_AUTO_TEST_CASE(unmasked_bounding_box)
   BOOST_CHECK_EQUAL(nl, 10);
   BOOST_CHECK_EQUAL(ns, 20);
   // Image that is masked (0) except for a block
-  boost::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(10, 20, 0));
+  std::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(10, 20, 0));
   img2->write(3, 4, 1);
   img2->write(6, 9, 1);
   img2->write(5, 4, 1);
@@ -128,7 +128,7 @@ BOOST_AUTO_TEST_CASE(unmasked_bounding_box)
   BOOST_CHECK_EQUAL(nl, 4);
   BOOST_CHECK_EQUAL(ns, 6);
   // Nothing unmasked: empty bounding box
-  boost::shared_ptr<MemoryRasterImage> img3(new MemoryRasterImage(4, 4, 0));
+  std::shared_ptr<MemoryRasterImage> img3(new MemoryRasterImage(4, 4, 0));
   ImageMaskImage m3(img3);
   m3.unmasked_bounding_box(minl, mins, nl, ns);
   BOOST_CHECK_EQUAL(nl, 0);

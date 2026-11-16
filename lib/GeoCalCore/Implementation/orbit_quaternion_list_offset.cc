@@ -1,7 +1,7 @@
 #include "orbit_quaternion_list_offset.h"
 #include "geocal_serialize_support.h"
 #include "ostream_pad.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
@@ -53,13 +53,13 @@ void OrbitQuaternionListOffset::init()
   max_tm = orbit_underlying()->max_time();
   for(const time_map::value_type& i : orbit_underlying()->orbit_data_map) {
     if(i.first <= min_tm && !have_min_time) {
-      orbit_data_map[min_tm] = boost::shared_ptr<QuaternionOrbitData>();
+      orbit_data_map[min_tm] = std::shared_ptr<QuaternionOrbitData>();
       have_min_time = true;
     } else if(i.first >= max_tm && !have_max_time) {
-      orbit_data_map[max_tm] = boost::shared_ptr<QuaternionOrbitData>();
+      orbit_data_map[max_tm] = std::shared_ptr<QuaternionOrbitData>();
       have_max_time = true;
     } else {
-      orbit_data_map[i.first] = boost::shared_ptr<QuaternionOrbitData>();
+      orbit_data_map[i.first] = std::shared_ptr<QuaternionOrbitData>();
     }
   }
 }
@@ -88,10 +88,10 @@ void OrbitScCoorOffset::print(std::ostream& Os) const
   opad.strict_sync();
 }
 
-boost::shared_ptr<QuaternionOrbitData>
+std::shared_ptr<QuaternionOrbitData>
 OrbitQuaternionListOffset::orbit_data_create(Time T) const
 {
-  boost::shared_ptr<QuaternionOrbitData> od =
+  std::shared_ptr<QuaternionOrbitData> od =
       orbit_underlying()->orbit_data_create(T);
   ScLookVector slv(pos_off_(0), pos_off_(1), pos_off_(2));
   std::array<double, 3> pos_off{};
@@ -102,14 +102,14 @@ OrbitQuaternionListOffset::orbit_data_create(Time T) const
     CartesianInertialLookVector lv = od->ci_look_vector(slv);
     pos_off = lv.look_vector;
   }
-  return boost::make_shared<QuaternionOrbitData>(
+  return std::make_shared<QuaternionOrbitData>(
       *od, pos_off, boost::math::quaternion<double>(1, 0, 0, 0));
 }
 
-boost::shared_ptr<OrbitData> OrbitScCoorOffset::orbit_data(Time T) const
+std::shared_ptr<OrbitData> OrbitScCoorOffset::orbit_data(Time T) const
 {
-  boost::shared_ptr<QuaternionOrbitData> od =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(
           orbit_underlying()->orbit_data(T));
   if(!od)
     throw Exception("OrbitScCoorOffset only works with orbits that return a "
@@ -123,6 +123,6 @@ boost::shared_ptr<OrbitData> OrbitScCoorOffset::orbit_data(Time T) const
     CartesianInertialLookVector lv = od->ci_look_vector(slv);
     pos_off = lv.look_vector;
   }
-  return boost::make_shared<QuaternionOrbitData>(
+  return std::make_shared<QuaternionOrbitData>(
       *od, pos_off, boost::math::quaternion<double>(1, 0, 0, 0));
 }

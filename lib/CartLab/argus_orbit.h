@@ -4,7 +4,7 @@
 #include "geodetic.h"
 #include "gdal_raster_image.h"
 #include <map>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -45,18 +45,18 @@ public:
 
   const std::string& file_name() const { return file_name_; }
 
-  boost::shared_ptr<GdalRasterImage> image(int band = 1) const;
+  std::shared_ptr<GdalRasterImage> image(int band = 1) const;
 
   void save_ortho(const MapInfo& Mi, const Camera& Cam, const Dem& D,
                   const std::string& Fname, const std::string& Type,
                   int Border = 10, int Grid_spacing = 1) const;
-  void add_ortho_to_image(const boost::shared_ptr<RasterImage>& M1,
-                          const boost::shared_ptr<RasterImage>& M2,
-                          const boost::shared_ptr<RasterImage>& M3,
+  void add_ortho_to_image(const std::shared_ptr<RasterImage>& M1,
+                          const std::shared_ptr<RasterImage>& M2,
+                          const std::shared_ptr<RasterImage>& M3,
                           const Camera& Cam, const Dem& D,
                           int Border = 10) const;
-  static void mosaic(const std::vector<boost::shared_ptr<ArgusOrbitData>>& Od,
-                     const std::vector<boost::shared_ptr<Camera>>& Cam,
+  static void mosaic(const std::vector<std::shared_ptr<ArgusOrbitData>>& Od,
+                     const std::vector<std::shared_ptr<Camera>>& Cam,
                      const Dem& D, const MapInfo& Mi, const std::string& Fname,
                      const std::string& Type, int Border = 10);
 
@@ -74,7 +74,7 @@ private:
                            const std::string& Type);
   int camera_number_{};
   std::string file_name_;
-  mutable boost::shared_ptr<GDALDataset> gdal_data_;
+  mutable std::shared_ptr<GDALDataset> gdal_data_;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -95,7 +95,7 @@ public:
   explicit ArgusOrbit(const std::string& Fname);
   void print(std::ostream& Os) const override;
 
-  boost::shared_ptr<ArgusOrbitData> nav(int row, int camera_num) const;
+  std::shared_ptr<ArgusOrbitData> nav(int row, int camera_num) const;
 
   double focal_length(int camera_num) const;
 
@@ -117,7 +117,7 @@ private:
   /// considered to be in the same row.
 
   using row_map =
-      std::map<std::pair<int, int>, boost::shared_ptr<ArgusOrbitData>>;
+      std::map<std::pair<int, int>, std::shared_ptr<ArgusOrbitData>>;
   row_map row_data;
   /// Number of rows we have.
   int number_row_{};

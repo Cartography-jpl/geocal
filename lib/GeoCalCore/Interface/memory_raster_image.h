@@ -127,7 +127,7 @@ public:
   /// this class.
   //-----------------------------------------------------------------------
 
-  MemoryRasterImageRef(const boost::shared_ptr<std::vector<T>>& Raw_data,
+  MemoryRasterImageRef(const std::shared_ptr<std::vector<T>>& Raw_data,
                        std::vector<T>::size_type Offset, int Number_line,
                        int Number_sample)
     : RasterImageVariable(Number_line, Number_sample),
@@ -201,7 +201,7 @@ public:
   }
 private:
   blitz::Array<T, 2> data_; ///< Underlying data.
-  boost::shared_ptr<std::vector<T>> raw_data_;
+  std::shared_ptr<std::vector<T>> raw_data_;
 };
 
 }

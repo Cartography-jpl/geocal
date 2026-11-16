@@ -1,7 +1,7 @@
 #pragma once
 #include "array_ad.h"
 #include <vector>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -99,7 +99,7 @@ private:
 class WithParameterNested : public virtual WithParameter {
 public:
   WithParameterNested() = default;
-  void add_object(const boost::shared_ptr<WithParameter>& Obj)
+  void add_object(const std::shared_ptr<WithParameter>& Obj)
   {
     obj_list.push_back(Obj);
   }
@@ -111,7 +111,7 @@ public:
   std::vector<std::string> parameter_name() const override;
   blitz::Array<bool, 1> parameter_mask() const override;
 private:
-  std::vector<boost::shared_ptr<WithParameter>> obj_list;
+  std::vector<std::shared_ptr<WithParameter>> obj_list;
   int total_size() const;
   int max_num_var() const;
   GEOCAL_SERIALIZABLE();
@@ -127,7 +127,7 @@ private:
 class WithParameterShare : public virtual WithParameter {
 public:
   WithParameterShare() = default;
-  void add_object(const boost::shared_ptr<WithParameter>& Obj);
+  void add_object(const std::shared_ptr<WithParameter>& Obj);
   void clear_object() { obj_list.resize(0); }
   blitz::Array<double, 1> parameter() const override;
   void parameter(const blitz::Array<double, 1>& Parm) override;
@@ -137,7 +137,7 @@ public:
   blitz::Array<bool, 1> parameter_mask() const override;
   virtual void parameter_mask(const blitz::Array<bool, 1>& M);
 private:
-  std::vector<boost::shared_ptr<WithParameter>> obj_list;
+  std::vector<std::shared_ptr<WithParameter>> obj_list;
   blitz::Array<bool, 1> parameter_mask_;
   GEOCAL_SERIALIZABLE();
 };

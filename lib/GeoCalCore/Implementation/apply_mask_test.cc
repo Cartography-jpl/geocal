@@ -9,8 +9,8 @@ BOOST_FIXTURE_TEST_SUITE(apply_mask, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(7, 9));
-  boost::shared_ptr<RasterImage> mask(new MemoryRasterImage(7, 9));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(7, 9));
+  std::shared_ptr<RasterImage> mask(new MemoryRasterImage(7, 9));
   for(int i = 0; i < 7; ++i)
     for(int j = 0; j < 9; ++j) {
       data->write(i, j, 100 + i * 9 + j);
@@ -46,8 +46,8 @@ BOOST_AUTO_TEST_CASE(basic)
 BOOST_AUTO_TEST_CASE(other_good_value)
 {
   // With Good_value of 1, the data passes where the mask is 1.
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(3, 3, 5));
-  boost::shared_ptr<RasterImage> mask(new MemoryRasterImage(3, 3, 0));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(3, 3, 5));
+  std::shared_ptr<RasterImage> mask(new MemoryRasterImage(3, 3, 0));
   mask->write(1, 1, 1);
   ApplyMask am(data, mask, 1);
   BOOST_CHECK_EQUAL(am.good_value(), 1);
@@ -59,9 +59,9 @@ BOOST_AUTO_TEST_CASE(other_good_value)
 
 BOOST_AUTO_TEST_CASE(size_mismatch)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(3, 3, 5));
-  boost::shared_ptr<RasterImage> mask1(new MemoryRasterImage(4, 3, 0));
-  boost::shared_ptr<RasterImage> mask2(new MemoryRasterImage(3, 4, 0));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(3, 3, 5));
+  std::shared_ptr<RasterImage> mask1(new MemoryRasterImage(4, 3, 0));
+  std::shared_ptr<RasterImage> mask2(new MemoryRasterImage(3, 4, 0));
   BOOST_CHECK_THROW(ApplyMask(data, mask1), Exception);
   BOOST_CHECK_THROW(ApplyMask(data, mask2), Exception);
 }

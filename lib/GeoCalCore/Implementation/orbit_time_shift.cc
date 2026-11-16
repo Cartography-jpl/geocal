@@ -1,7 +1,7 @@
 #include "orbit_time_shift.h"
 #include "geocal_serialize_support.h"
 #include "ostream_pad.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 
 using namespace GeoCal;
 
@@ -22,7 +22,7 @@ GEOCAL_IMPLEMENT(OrbitTimeShift);
 /// by the given Time_shift.
 //-----------------------------------------------------------------------
 
-OrbitTimeShift::OrbitTimeShift(const boost::shared_ptr<Orbit> Orbit_original,
+OrbitTimeShift::OrbitTimeShift(const std::shared_ptr<Orbit> Orbit_original,
                                double Time_shift)
   : Orbit(
         std::max(Orbit_original->min_time() + Time_shift, Time::min_valid_time),
@@ -33,15 +33,15 @@ OrbitTimeShift::OrbitTimeShift(const boost::shared_ptr<Orbit> Orbit_original,
 }
 
 // See base class for description
-boost::shared_ptr<OrbitData> OrbitTimeShift::orbit_data(Time T) const
+std::shared_ptr<OrbitData> OrbitTimeShift::orbit_data(Time T) const
 {
-  boost::shared_ptr<QuaternionOrbitData> od =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(
           orbit_original_->orbit_data(T - time_shift_));
   if(!od)
     throw Exception("OrbitTimeShift only works with orbits that return a "
                     "QuaternionOrbitData");
-  return boost::make_shared<QuaternionOrbitData>(
+  return std::make_shared<QuaternionOrbitData>(
       T, od->position_cf(), od->velocity_cf(), od->sc_to_cf());
 }
 

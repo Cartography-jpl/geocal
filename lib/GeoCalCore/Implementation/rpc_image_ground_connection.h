@@ -14,16 +14,16 @@ public:
   // Constructor.
   //-----------------------------------------------------------------------
 
-  RpcImageGroundConnection(const Rpc& R, const boost::shared_ptr<Dem>& D,
-                           const boost::shared_ptr<RasterImage>& Img,
-                           const std::string& Title = "Image",
-                           const boost::shared_ptr<ImageMask>& Img_mask =
-                               boost::shared_ptr<ImageMask>(),
-                           const boost::shared_ptr<GroundMask>& Ground_mask =
-                               boost::shared_ptr<GroundMask>(),
-                           bool Fit_height_offset = false)
+  RpcImageGroundConnection(
+      const Rpc& R, const std::shared_ptr<Dem>& D,
+      const std::shared_ptr<RasterImage>& Img,
+      const std::string& Title = "Image",
+      const std::shared_ptr<ImageMask>& Img_mask = std::shared_ptr<ImageMask>(),
+      const std::shared_ptr<GroundMask>& Ground_mask =
+          std::shared_ptr<GroundMask>(),
+      bool Fit_height_offset = false)
 
-    : ImageGroundConnection(D, Img, boost::shared_ptr<RasterImageMultiBand>(),
+    : ImageGroundConnection(D, Img, std::shared_ptr<RasterImageMultiBand>(),
                             Title, Img_mask, Ground_mask),
       rpc_(new Rpc(R)), fit_height_offset_(Fit_height_offset)
   {
@@ -34,15 +34,14 @@ public:
   //-----------------------------------------------------------------------
 
   RpcImageGroundConnection(
-      const Rpc& R, const boost::shared_ptr<Dem>& D,
-      const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
+      const Rpc& R, const std::shared_ptr<Dem>& D,
+      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
       const std::string& Title = "Image",
-      const boost::shared_ptr<ImageMask>& Img_mask =
-          boost::shared_ptr<ImageMask>(),
-      const boost::shared_ptr<GroundMask>& Ground_mask =
-          boost::shared_ptr<GroundMask>(),
+      const std::shared_ptr<ImageMask>& Img_mask = std::shared_ptr<ImageMask>(),
+      const std::shared_ptr<GroundMask>& Ground_mask =
+          std::shared_ptr<GroundMask>(),
       bool Fit_height_offset = false)
-    : ImageGroundConnection(D, boost::shared_ptr<RasterImage>(), Img_mb, Title,
+    : ImageGroundConnection(D, std::shared_ptr<RasterImage>(), Img_mb, Title,
                             Img_mask, Ground_mask),
       rpc_(new Rpc(R)), fit_height_offset_(Fit_height_offset)
   {
@@ -53,27 +52,26 @@ public:
   //-----------------------------------------------------------------------
 
   RpcImageGroundConnection(
-      const Rpc& R, const boost::shared_ptr<Dem>& D,
-      const boost::shared_ptr<RasterImage>& Img,
-      const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
+      const Rpc& R, const std::shared_ptr<Dem>& D,
+      const std::shared_ptr<RasterImage>& Img,
+      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
       const std::string& Title = "Image",
-      const boost::shared_ptr<ImageMask>& Img_mask =
-          boost::shared_ptr<ImageMask>(),
-      const boost::shared_ptr<GroundMask>& Ground_mask =
-          boost::shared_ptr<GroundMask>(),
+      const std::shared_ptr<ImageMask>& Img_mask = std::shared_ptr<ImageMask>(),
+      const std::shared_ptr<GroundMask>& Ground_mask =
+          std::shared_ptr<GroundMask>(),
       bool Fit_height_offset = false)
     : ImageGroundConnection(D, Img, Img_mb, Title, Img_mask, Ground_mask),
       rpc_(new Rpc(R)), fit_height_offset_(Fit_height_offset)
   {
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override;
-  boost::shared_ptr<GroundCoordinate>
+                      std::shared_ptr<CartesianFixed>& P) const override;
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return rpc_->ground_coordinate(Ic, D);
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic,
                                   double H) const override
   {
@@ -133,11 +131,11 @@ public:
   //-----------------------------------------------------------------------
   Rpc& rpc() { return *rpc_; }
 
-  boost::shared_ptr<Rpc> rpc_ptr() const { return rpc_; }
+  std::shared_ptr<Rpc> rpc_ptr() const { return rpc_; }
 protected:
   RpcImageGroundConnection() = default;
 private:
-  boost::shared_ptr<Rpc> rpc_;
+  std::shared_ptr<Rpc> rpc_;
   bool fit_height_offset_{};
   GEOCAL_SERIALIZABLE();
 };

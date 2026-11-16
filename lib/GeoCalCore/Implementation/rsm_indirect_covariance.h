@@ -1,6 +1,6 @@
 #pragma once
 #include "printable.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 /****************************************************************/ /**

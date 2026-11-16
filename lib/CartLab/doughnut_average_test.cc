@@ -26,12 +26,12 @@ double calc(const RasterImage& Ri, int ln, int smp)
 }
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<MemoryRasterImage> mi(new MemoryRasterImage(100, 200));
+  std::shared_ptr<MemoryRasterImage> mi(new MemoryRasterImage(100, 200));
   int val = 0;
   for(int i = 0; i < mi->number_line(); ++i)
     for(int j = 0; j < mi->number_sample(); ++j)
       mi->write(i, j, ++val);
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(mi);
   DoughnutAverage davg(mb, 11, 5);
@@ -58,8 +58,8 @@ BOOST_AUTO_TEST_CASE(basic)
 // Compare with test data from a previous Shiva run.
 BOOST_AUTO_TEST_CASE(constructor_and_errors)
 {
-  boost::shared_ptr<MemoryRasterImage> mi(new MemoryRasterImage(20, 20, 10));
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<MemoryRasterImage> mi(new MemoryRasterImage(20, 20, 10));
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(mi);
   BOOST_CHECK_THROW(DoughnutAverage(mb, 10, 5), Exception);
@@ -87,15 +87,15 @@ BOOST_AUTO_TEST_CASE(gore_handling)
   // with 0 in only one band. The average of constant data with some points
   // left out is still 10, so we can easily tell what is zero and what is not.
   const int n = 40;
-  boost::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
-  boost::shared_ptr<MemoryRasterImage> b2(new MemoryRasterImage(n, n, 10));
+  std::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
+  std::shared_ptr<MemoryRasterImage> b2(new MemoryRasterImage(n, n, 10));
   for(int i = 20; i < 24; ++i)
     for(int j = 20; j < 24; ++j) {
       b1->write(i, j, 0);
       b2->write(i, j, 0);
     }
   b2->write(5, 5, 0); // Gore in just one band
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(b1);
   mb->add_raster_image(b2);
@@ -129,8 +129,8 @@ BOOST_AUTO_TEST_CASE(gore_handling)
   // A window that has no valid points outside the doughnut gives 0: for
   // the center pixel of a tiny image the window minus doughnut is entirely
   // outside the image. Other pixels see some of the data.
-  boost::shared_ptr<MemoryRasterImage> small(new MemoryRasterImage(3, 3, 10));
-  boost::shared_ptr<RasterImageMultiBandVariable> mbs(
+  std::shared_ptr<MemoryRasterImage> small(new MemoryRasterImage(3, 3, 10));
+  std::shared_ptr<RasterImageMultiBandVariable> mbs(
       new RasterImageMultiBandVariable());
   mbs->add_raster_image(small);
   DoughnutAverage ds(mbs, 5, 3);
@@ -147,11 +147,11 @@ BOOST_AUTO_TEST_CASE(gore_handling)
 BOOST_AUTO_TEST_CASE(no_gore_is_window_based)
 {
   const int n = 40;
-  boost::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
+  std::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
   for(int i = 20; i < 24; ++i)
     for(int j = 20; j < 24; ++j)
       b1->write(i, j, 0);
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(b1);
   DoughnutAverage noallow(mb, 11, 5, false);
@@ -175,13 +175,13 @@ BOOST_AUTO_TEST_CASE(no_gore_is_window_based)
 
 BOOST_AUTO_TEST_CASE(shiva)
 {
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
-  mb->add_raster_image(boost::shared_ptr<RasterImage>(
+  mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pre_pan_sub.img")));
-  mb->add_raster_image(boost::shared_ptr<RasterImage>(
+  mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "post_pan_sub.img")));
-  boost::shared_ptr<DoughnutAverage> davg(new DoughnutAverage(mb, 11, 5));
+  std::shared_ptr<DoughnutAverage> davg(new DoughnutAverage(mb, 11, 5));
   VicarLiteRasterImage cvd_expect(shiva_test_data_dir() + "cvdnorm_sub.img");
   // Expect edges to be different because we aren't calculating
   // outside the window. So only compare middle part of image.
@@ -198,9 +198,8 @@ BOOST_AUTO_TEST_CASE(shiva)
   // do comparison.
   BOOST_CHECK(max(abs(pandif_expect.read_double(ls, ss, nl, ns) -
                       abs(davg->pandif(ls, ss, nl, ns)))) < 1.01);
-  boost::shared_ptr<RasterImage> cvdnorm_img(
-      new RasterImageWrapCvdNorm(davg, 1));
-  boost::shared_ptr<RasterImage> pandif_img(new RasterImageWrapPandif(davg));
+  std::shared_ptr<RasterImage> cvdnorm_img(new RasterImageWrapCvdNorm(davg, 1));
+  std::shared_ptr<RasterImage> pandif_img(new RasterImageWrapPandif(davg));
   BOOST_CHECK(max(abs(cvd_expect.read(ls, ss, nl, ns) -
                       cvdnorm_img->read(ls, ss, nl, ns))) <= 2);
   BOOST_CHECK(max(abs(pandif_expect.read(ls, ss, nl, ns) -
@@ -211,17 +210,17 @@ BOOST_AUTO_TEST_CASE(serialization_doughnut_average)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
-  mb->add_raster_image(boost::shared_ptr<RasterImage>(
+  mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pre_pan_sub.img")));
-  mb->add_raster_image(boost::shared_ptr<RasterImage>(
+  mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "post_pan_sub.img")));
-  boost::shared_ptr<DoughnutAverage> davg(new DoughnutAverage(mb, 11, 5));
+  std::shared_ptr<DoughnutAverage> davg(new DoughnutAverage(mb, 11, 5));
   std::string d = serialize_write_string(davg);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<DoughnutAverage> davgr =
+  std::shared_ptr<DoughnutAverage> davgr =
       serialize_read_string<DoughnutAverage>(d);
 
   VicarLiteRasterImage cvd_expect(shiva_test_data_dir() + "cvdnorm_sub.img");
@@ -240,9 +239,9 @@ BOOST_AUTO_TEST_CASE(serialization_doughnut_average)
   // do comparison.
   BOOST_CHECK(max(abs(pandif_expect.read_double(ls, ss, nl, ns) -
                       abs(davgr->pandif(ls, ss, nl, ns)))) < 1.01);
-  boost::shared_ptr<RasterImage> cvdnorm_img(
+  std::shared_ptr<RasterImage> cvdnorm_img(
       new RasterImageWrapCvdNorm(davgr, 1));
-  boost::shared_ptr<RasterImage> pandif_img(new RasterImageWrapPandif(davgr));
+  std::shared_ptr<RasterImage> pandif_img(new RasterImageWrapPandif(davgr));
   BOOST_CHECK(max(abs(cvd_expect.read(ls, ss, nl, ns) -
                       cvdnorm_img->read(ls, ss, nl, ns))) <= 2);
   BOOST_CHECK(max(abs(pandif_expect.read(ls, ss, nl, ns) -
@@ -253,19 +252,18 @@ BOOST_AUTO_TEST_CASE(serialization_cvdnorm)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
-  mb->add_raster_image(boost::shared_ptr<RasterImage>(
+  mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pre_pan_sub.img")));
-  mb->add_raster_image(boost::shared_ptr<RasterImage>(
+  mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "post_pan_sub.img")));
-  boost::shared_ptr<DoughnutAverage> davg(new DoughnutAverage(mb, 11, 5));
-  boost::shared_ptr<RasterImage> cvdnorm_img(
-      new RasterImageWrapCvdNorm(davg, 1));
+  std::shared_ptr<DoughnutAverage> davg(new DoughnutAverage(mb, 11, 5));
+  std::shared_ptr<RasterImage> cvdnorm_img(new RasterImageWrapCvdNorm(davg, 1));
   std::string d = serialize_write_string(cvdnorm_img);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RasterImage> cvdnorm_imgr =
+  std::shared_ptr<RasterImage> cvdnorm_imgr =
       serialize_read_string<RasterImage>(d);
 
   VicarLiteRasterImage cvd_expect(shiva_test_data_dir() + "cvdnorm_sub.img");
@@ -284,18 +282,18 @@ BOOST_AUTO_TEST_CASE(serialization_pandif)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
-  mb->add_raster_image(boost::shared_ptr<RasterImage>(
+  mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pre_pan_sub.img")));
-  mb->add_raster_image(boost::shared_ptr<RasterImage>(
+  mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "post_pan_sub.img")));
-  boost::shared_ptr<DoughnutAverage> davg(new DoughnutAverage(mb, 11, 5));
-  boost::shared_ptr<RasterImage> pandif_img(new RasterImageWrapPandif(davg));
+  std::shared_ptr<DoughnutAverage> davg(new DoughnutAverage(mb, 11, 5));
+  std::shared_ptr<RasterImage> pandif_img(new RasterImageWrapPandif(davg));
   std::string d = serialize_write_string(pandif_img);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RasterImage> pandif_imgr =
+  std::shared_ptr<RasterImage> pandif_imgr =
       serialize_read_string<RasterImage>(d);
 
   VicarLiteRasterImage pandif_expect(shiva_test_data_dir() + "pandif_sub.img");

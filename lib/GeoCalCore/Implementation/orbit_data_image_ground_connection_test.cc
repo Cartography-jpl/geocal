@@ -14,10 +14,10 @@ BOOST_AUTO_TEST_CASE(basic)
 {
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
   KeplerOrbit orb;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img(
       new ConstantRasterImage(cam->number_line(0), cam->number_sample(0), 10));
   OrbitDataImageGroundConnection igc(od, cam, dem, img);
   ImageCoordinate ic(1.0, 1504 / 2);
@@ -49,14 +49,13 @@ BOOST_AUTO_TEST_CASE(basic)
 BOOST_AUTO_TEST_CASE(jacobian)
 {
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
-  boost::shared_ptr<OrbitOffsetCorrection> orb =
-      boost::make_shared<OrbitOffsetCorrection>(
-          boost::make_shared<KeplerOrbit>());
+  std::shared_ptr<OrbitOffsetCorrection> orb =
+      std::make_shared<OrbitOffsetCorrection>(std::make_shared<KeplerOrbit>());
   orb->insert_attitude_time_point(tmin);
   orb->insert_position_time_point(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img(
       new ConstantRasterImage(cam->number_line(0), cam->number_sample(0), 10));
   OrbitDataImageGroundConnection igc(orb, tmin, cam, dem, img);
   ImageCoordinate ic(1.0, 1504 / 2);
@@ -75,10 +74,10 @@ BOOST_AUTO_TEST_CASE(properties_and_print)
 {
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
   KeplerOrbit orb;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img;
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img;
   OrbitDataImageGroundConnection igc(od, cam, dem, img, "My title");
   BOOST_CHECK(igc.has_time());
   BOOST_CHECK(fabs(igc.pixel_time(ImageCoordinate(3, 4)) - tmin) < 1e-9);
@@ -98,7 +97,7 @@ BOOST_AUTO_TEST_CASE(properties_and_print)
   igc.band(0);
   BOOST_CHECK_CLOSE(igc.resolution(), 10.0, 1e-8);
   BOOST_CHECK_CLOSE(igc.max_height(), 5000.0, 1e-8);
-  boost::shared_ptr<Refraction> ref(new RefractionSdp(1000.0, 30.0));
+  std::shared_ptr<Refraction> ref(new RefractionSdp(1000.0, 30.0));
   igc.refraction(ref);
   BOOST_CHECK(igc.refraction() == ref);
   std::ostringstream os;
@@ -111,10 +110,10 @@ BOOST_AUTO_TEST_CASE(properties_and_print)
   BOOST_CHECK_THROW(igc.cf_look_vector_arr(0, 0, 1, 1), Exception);
   // Replace the orbit data with a later one, the ground point changes
   ImageCoordinate ic(1.0, 700);
-  igc.refraction(boost::shared_ptr<Refraction>());
-  boost::shared_ptr<GroundCoordinate> g1 = igc.ground_coordinate(ic);
+  igc.refraction(std::shared_ptr<Refraction>());
+  std::shared_ptr<GroundCoordinate> g1 = igc.ground_coordinate(ic);
   igc.orbit_data(orb.orbit_data(tmin + 10.0));
-  boost::shared_ptr<GroundCoordinate> g2 = igc.ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> g2 = igc.ground_coordinate(ic);
   // Kepler orbit moves at about 7 km/s
   BOOST_CHECK_CLOSE(GeoCal::distance(*g1, *g2), 70000.0, 15.0);
   // New camera object
@@ -125,14 +124,14 @@ BOOST_AUTO_TEST_CASE(cf_look_vector)
 {
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
   KeplerOrbit orb;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img;
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img;
   OrbitDataImageGroundConnection igc(od, cam, dem, img);
   ImageCoordinate ic(1.0, 200);
   CartesianFixedLookVector lv;
-  boost::shared_ptr<CartesianFixed> p;
+  std::shared_ptr<CartesianFixed> p;
   igc.cf_look_vector(ic, lv, p);
   CartesianFixedLookVector lv2 =
       od->cf_look_vector(cam->sc_look_vector(FrameCoordinate(1.0, 200), 0));
@@ -141,7 +140,7 @@ BOOST_AUTO_TEST_CASE(cf_look_vector)
   BOOST_CHECK(GeoCal::distance(*p, *od->position_cf()) < 1e-6);
   // The ground coordinate is on the ray from p along lv, at height 100: move
   // along the ray and check that the ground coordinate is the nearest point.
-  boost::shared_ptr<GroundCoordinate> gc = igc.ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = igc.ground_coordinate(ic);
   Ecr g(*gc);
   double d = GeoCal::distance(*p, g);
   Ecr on_ray(p->position[0] + lv.look_vector[0] * d / lv.length(),
@@ -153,17 +152,16 @@ BOOST_AUTO_TEST_CASE(cf_look_vector)
 BOOST_AUTO_TEST_CASE(jacobian_parameters)
 {
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
-  boost::shared_ptr<OrbitOffsetCorrection> orb =
-      boost::make_shared<OrbitOffsetCorrection>(
-          boost::make_shared<KeplerOrbit>());
+  std::shared_ptr<OrbitOffsetCorrection> orb =
+      std::make_shared<OrbitOffsetCorrection>(std::make_shared<KeplerOrbit>());
   orb->insert_attitude_time_point(tmin);
   orb->insert_position_time_point(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img;
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img;
   OrbitDataImageGroundConnection igc(orb, tmin, cam, dem, img);
   ImageCoordinate ic(1.0, 700);
-  boost::shared_ptr<GroundCoordinate> g = igc.ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> g = igc.ground_coordinate(ic);
   orb->add_identity_gradient();
   blitz::Array<double, 2> jac = igc.image_coordinate_jac_parm(*g);
   ImageCoordinateWithDerivative icd = igc.image_coordinate_with_derivative(*g);
@@ -202,17 +200,17 @@ BOOST_AUTO_TEST_CASE(serialize)
     return;
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
   KeplerOrbit orb;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img(
       new ConstantRasterImage(cam->number_line(0), cam->number_sample(0), 10));
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new OrbitDataImageGroundConnection(od, cam, dem, img));
   std::string d = serialize_write_string(igc);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<OrbitDataImageGroundConnection> igcr =
+  std::shared_ptr<OrbitDataImageGroundConnection> igcr =
       serialize_read_string<OrbitDataImageGroundConnection>(d);
   ImageCoordinate ic(1.0, 1504 / 2);
   Geodetic g(*igcr->ground_coordinate(ic));
@@ -244,12 +242,12 @@ BOOST_AUTO_TEST_CASE(include_refraction)
 {
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
   KeplerOrbit orb;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img(
       new MemoryRasterImage(cam->number_line(0), cam->number_sample(0)));
-  boost::shared_ptr<Refraction> ref(new RefractionSdp(0, 0));
+  std::shared_ptr<Refraction> ref(new RefractionSdp(0, 0));
   OrbitDataImageGroundConnection igc(od, cam, dem, img, "Image", ref);
   ImageCoordinate ic(1.0, 1504 / 2);
   Geodetic g(*igc.ground_coordinate(ic));

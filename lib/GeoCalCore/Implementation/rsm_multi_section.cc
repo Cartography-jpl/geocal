@@ -9,7 +9,7 @@ using namespace GeoCal;
 using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
-// blitz::Array<boost::shared_ptr<RsmBase>, 2>: the generic blitz save and
+// blitz::Array<std::shared_ptr<RsmBase>, 2>: the generic blitz save and
 // load (blitz_array_serialize_support.h) are only defined, in
 // blitz_array_serialize_support.cc, for numbers and strings, so define
 // them for this element type here, in the same format (rows, cols, then
@@ -18,12 +18,12 @@ using namespace blitz;
 namespace boost::serialization {
 template<>
 void save(boost::archive::polymorphic_oarchive& ar,
-          const blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2>& A,
+          const blitz::Array<std::shared_ptr<GeoCal::RsmBase>, 2>& A,
           const unsigned /* version */)
 {
   // Row-major, base 0 copy (the array here is always made that way, but
   // do the same as the generic save).
-  blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2> a(A.shape());
+  blitz::Array<std::shared_ptr<GeoCal::RsmBase>, 2> a(A.shape());
   a = A;
   int rows = a.rows();
   int cols = a.cols();
@@ -34,12 +34,12 @@ void save(boost::archive::polymorphic_oarchive& ar,
 
 template<>
 void load(boost::archive::polymorphic_iarchive& ar,
-          blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2>& A,
+          blitz::Array<std::shared_ptr<GeoCal::RsmBase>, 2>& A,
           const unsigned /* version */)
 {
   int rows, cols;
   ar >> GEOCAL_NVP(rows) >> GEOCAL_NVP(cols);
-  blitz::Array<boost::shared_ptr<GeoCal::RsmBase>, 2> a(rows, cols);
+  blitz::Array<std::shared_ptr<GeoCal::RsmBase>, 2> a(rows, cols);
   if(a.size() > 0)
     ar >> GEOCAL_NVP2("data", make_array(a.data(), a.size()));
   A.reference(a);
@@ -223,7 +223,7 @@ void RsmMultiSection::fit_start(const ImageGroundConnection& Igc,
         double ln = (i == 0 ? 0 : Igc.number_line() - 1);
         double smp = (j == 0 ? 0 : Igc.number_sample() - 1);
         double h = (k == 0 ? Min_height : Max_height);
-        boost::shared_ptr<GroundCoordinate> gc =
+        std::shared_ptr<GroundCoordinate> gc =
             Igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h);
         double xv, yv, zv;
         Cconv.convert_to_coordinate(*gc, xv, yv, zv);
@@ -296,7 +296,7 @@ void RsmMultiSection::fit_start(const blitz::Array<double, 2>& Data)
 /// in python.
 //-----------------------------------------------------------------------
 
-const boost::shared_ptr<RsmBase>&
+const std::shared_ptr<RsmBase>&
 RsmMultiSection::fit_section(int i, int j, const ImageGroundConnection& Igc,
                              const CoordinateConverter& Cconv,
                              double Min_height, double Max_height)
@@ -313,7 +313,7 @@ RsmMultiSection::fit_section(int i, int j, const ImageGroundConnection& Igc,
   return sec(i, j);
 }
 
-const boost::shared_ptr<RsmBase>&
+const std::shared_ptr<RsmBase>&
 RsmMultiSection::fit_section(int i, int j, const blitz::Array<double, 2>& Data)
 {
   range_check(i, 0, sec.rows());
@@ -463,8 +463,8 @@ double RsmMultiSection::max_z() const
 /// and sample.
 //-----------------------------------------------------------------------
 
-const boost::shared_ptr<RsmBase>&
-RsmMultiSection::section_ls(double Line, double Sample) const
+const std::shared_ptr<RsmBase>& RsmMultiSection::section_ls(double Line,
+                                                            double Sample) const
 {
   int i = static_cast<int>(floor(Line / nline_sec));
   int j = static_cast<int>(floor(Sample / nsamp_sec));
@@ -478,8 +478,8 @@ RsmMultiSection::section_ls(double Line, double Sample) const
 /// coordinate.
 //-----------------------------------------------------------------------
 
-const boost::shared_ptr<RsmBase>&
-RsmMultiSection::section_xyz(double X, double Y, double Z) const
+const std::shared_ptr<RsmBase>& RsmMultiSection::section_xyz(double X, double Y,
+                                                             double Z) const
 {
   ImageCoordinate ic = lp.image_coordinate(X, Y, Z);
   return section_ls(ic.line, ic.sample);
@@ -530,10 +530,10 @@ std::string RsmMultiSection::tre_string() const
 /// handled separately. We do resize sec, but fill it with null pointers.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RsmMultiSection>
+std::shared_ptr<RsmMultiSection>
 RsmMultiSection::read_tre_string(const std::string& Tre_in)
 {
-  boost::shared_ptr<RsmMultiSection> res(new RsmMultiSection);
+  std::shared_ptr<RsmMultiSection> res(new RsmMultiSection);
   res->border_ = 5;
   std::stringstream in(Tre_in);
   res->base_read_tre_string(in);

@@ -18,10 +18,10 @@ namespace GeoCal {
 *******************************************************************/
 class OrbitTimeShift : public Orbit {
 public:
-  OrbitTimeShift(const boost::shared_ptr<Orbit> Orbit_original,
+  OrbitTimeShift(const std::shared_ptr<Orbit> Orbit_original,
                  double Time_shift);
-  boost::shared_ptr<OrbitData> orbit_data(Time T) const override;
-  boost::shared_ptr<OrbitData>
+  std::shared_ptr<OrbitData> orbit_data(Time T) const override;
+  std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
   {
     // Right now don't handle derivatives. We can revisit this if
@@ -34,7 +34,7 @@ public:
   /// The original orbit
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Orbit> orbit_original() const
+  const std::shared_ptr<Orbit> orbit_original() const
   {
     return orbit_original_;
   }
@@ -47,7 +47,7 @@ public:
 protected:
   OrbitTimeShift() = default;
 private:
-  boost::shared_ptr<Orbit> orbit_original_;
+  std::shared_ptr<Orbit> orbit_original_;
   double time_shift_{};
   GEOCAL_SERIALIZABLE();
 };

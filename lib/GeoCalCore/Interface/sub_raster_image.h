@@ -9,13 +9,13 @@ namespace GeoCal {
 
 class SubRasterImage : public RasterImageVariable {
 public:
-  SubRasterImage(const boost::shared_ptr<RasterImage>& Raster_image,
+  SubRasterImage(const std::shared_ptr<RasterImage>& Raster_image,
                  int Start_line, int Start_sample, int Number_line,
                  int Number_sample);
-  SubRasterImage(const boost::shared_ptr<RasterImage>& Raster_image,
-                 const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt,
+  SubRasterImage(const std::shared_ptr<RasterImage>& Raster_image,
+                 const std::vector<std::shared_ptr<GroundCoordinate>>& Pt,
                  int boundary = 0);
-  SubRasterImage(const boost::shared_ptr<RasterImage>& Raster_image,
+  SubRasterImage(const std::shared_ptr<RasterImage>& Raster_image,
                  const MapInfo& Mi, int boundary = 0);
 
   //-----------------------------------------------------------------------
@@ -40,7 +40,7 @@ public:
   /// Underlying full raster image.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<RasterImage>& full_raster_image_ptr() const
+  const std::shared_ptr<RasterImage>& full_raster_image_ptr() const
   {
     return data_;
   }
@@ -74,11 +74,11 @@ public:
 
   void print(std::ostream& Os) const override;
 private:
-  boost::shared_ptr<RasterImage> data_; ///<Underlying data.
-  int start_line_{};                    ///<Starting line of
-                                        ///underlying data
-  int start_sample_{};                  ///<Starting sample of
-                                        ///underlying data
+  std::shared_ptr<RasterImage> data_; ///<Underlying data.
+  int start_line_{};                  ///<Starting line of
+                                      ///underlying data
+  int start_sample_{};                ///<Starting sample of
+                                      ///underlying data
   SubRasterImage() = default;
   GEOCAL_SERIALIZABLE();
 };

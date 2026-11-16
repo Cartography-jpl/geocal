@@ -8,7 +8,7 @@
 #include "geocal_matrix.h"
 #include "local_rectangular_coordinate.h"
 #include <boost/algorithm/string.hpp>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -166,10 +166,10 @@ std::string RsmId::tre_string() const
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
+std::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
 {
   std::stringstream in(Tre_in);
-  boost::shared_ptr<RsmId> res(new RsmId);
+  std::shared_ptr<RsmId> res(new RsmId);
   res->image_identifier_ = read_size<std::string>(in, 80);
   res->rsm_support_data_edition_ = read_size<std::string>(in, 40);
   res->image_sequence_identifier_ = read_size<std::string>(in, 40);
@@ -187,7 +187,7 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
     t += "T" + read_size<std::string>(in, 2);
     t += ":" + read_size<std::string>(in, 2);
     t += ":" + read_size<std::string>(in, 9) + "Z";
-    res->image_acquistion_time_ = boost::make_shared<Time>(Time::parse_time(t));
+    res->image_acquistion_time_ = std::make_shared<Time>(Time::parse_time(t));
   } else
     read_size<std::string>(in, 2 * 4 + 9);
   // We have input data (the sample SNIP file) where there is trailing
@@ -202,28 +202,27 @@ boost::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
     if(!(t1 && t2 && t3 && t4))
       throw Exception("RSMIDA TRE has some, but not all, of the timing "
                       "fields (NRG, NCG, TRG, TCG) blank");
-    res->timing_ = boost::make_shared<RsmIdTiming>(*t1, *t2, *t3, *t4);
+    res->timing_ = std::make_shared<RsmIdTiming>(*t1, *t2, *t3, *t4);
   }
   std::string conv_type = read_size<std::string>(in, 1);
   if(conv_type == "G") {
-    res->cconv = boost::make_shared<GeodeticRadianConverter>();
+    res->cconv = std::make_shared<GeodeticRadianConverter>();
     for(int i = 0; i < 12; ++i)
       read_size<std::optional<double>>(in, 21, true);
   } else if(conv_type == "H") {
-    res->cconv = boost::make_shared<GeodeticRadian2piConverter>();
+    res->cconv = std::make_shared<GeodeticRadian2piConverter>();
     for(int i = 0; i < 12; ++i)
       read_size<std::optional<double>>(in, 21, true);
   } else if(conv_type == "R") {
-    boost::shared_ptr<LocalRcParameter> lp =
-        boost::make_shared<LocalRcParameter>();
-    lp->cf_prototype = boost::make_shared<Ecr>(0, 0, 0);
+    std::shared_ptr<LocalRcParameter> lp = std::make_shared<LocalRcParameter>();
+    lp->cf_prototype = std::make_shared<Ecr>(0, 0, 0);
     for(std::size_t i = 0; i < 3; ++i)
       lp->cf_offset[i] = read_size<double>(in, 21, true);
     // Column major order
     for(int j = 0; j < 3; ++j)
       for(auto& i : lp->cf_to_rc)
         i[j] = read_size<double>(in, 21, true);
-    res->cconv = boost::make_shared<LocalRcConverter>(lp);
+    res->cconv = std::make_shared<LocalRcConverter>(lp);
   } else {
     Exception e;
     e << "Unrecognized ground domain form. We got " << conv_type
@@ -346,11 +345,11 @@ void RsmId::naif_code(int Naif_code)
     return;
   }
   if(gconv3) {
-    boost::shared_ptr<LocalRcParameter> p = gconv3->parameter();
+    std::shared_ptr<LocalRcParameter> p = gconv3->parameter();
     if(Naif_code == Ecr::EARTH_NAIF_CODE)
-      p->cf_prototype = boost::make_shared<Ecr>();
+      p->cf_prototype = std::make_shared<Ecr>();
     else
-      p->cf_prototype = boost::make_shared<PlanetFixed>(Naif_code);
+      p->cf_prototype = std::make_shared<PlanetFixed>(Naif_code);
     return;
   }
   throw Exception("Unsupported coordinate converter in naif_code");

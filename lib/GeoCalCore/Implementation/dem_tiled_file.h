@@ -26,8 +26,8 @@ public:
   ///   translated to 0.
   //-----------------------------------------------------------------------
 
-  DemTiledFile(const boost::shared_ptr<TiledFileBase<2>>& F,
-               const boost::shared_ptr<Datum>& D, const MapInfo& M,
+  DemTiledFile(const std::shared_ptr<TiledFileBase<2>>& F,
+               const std::shared_ptr<Datum>& D, const MapInfo& M,
                bool Outside_dem_is_error = false, double Scale = 1.0,
                double No_data_value = -1e99)
   {
@@ -69,8 +69,8 @@ protected:
   ///   translated to 0.
   //-----------------------------------------------------------------------
 
-  void initialize(const boost::shared_ptr<TiledFileBase<2>>& F,
-                  const boost::shared_ptr<Datum>& D, const MapInfo& M,
+  void initialize(const std::shared_ptr<TiledFileBase<2>>& F,
+                  const std::shared_ptr<Datum>& D, const MapInfo& M,
                   bool Outside_dem_is_error = false, double Scale = 1.0,
                   double No_data_value = -1e99)
   {
@@ -79,10 +79,10 @@ protected:
     no_data_value_ = No_data_value;
     DemMapInfo::initialize(D, M, Outside_dem_is_error);
   }
-  boost::shared_ptr<TiledFileBase<2>> data_; ///< Underlying data.
-  double scale_{};                           ///< Scale to apply to
-                                             ///data to get meters.
-  double no_data_value_{};                   ///< No data value.
+  std::shared_ptr<TiledFileBase<2>> data_; ///< Underlying data.
+  double scale_{};                         ///< Scale to apply to
+                                           ///data to get meters.
+  double no_data_value_{};                 ///< No data value.
 private:
   GEOCAL_SERIALIZABLE();
 };

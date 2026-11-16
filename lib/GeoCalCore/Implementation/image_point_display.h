@@ -14,7 +14,7 @@ public:
   /// Constructor to write a new file.
   //-----------------------------------------------------------------------
 
-  explicit ImagePointDisplay(const boost::shared_ptr<GDALDataset>& Data_set,
+  explicit ImagePointDisplay(const std::shared_ptr<GDALDataset>& Data_set,
                              int Band_id = 1, int Number_tile = 4)
     : GdalRasterImage(Data_set, Band_id, Number_tile)
   {

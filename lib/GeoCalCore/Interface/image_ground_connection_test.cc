@@ -14,11 +14,11 @@ using namespace GeoCal;
 using namespace blitz;
 
 namespace {
-boost::shared_ptr<RasterImageMultiBand> mb_of(int Nl, int Ns)
+std::shared_ptr<RasterImageMultiBand> mb_of(int Nl, int Ns)
 {
-  boost::shared_ptr<RasterImageMultiBandVariable> res =
-      boost::make_shared<RasterImageMultiBandVariable>();
-  res->add_raster_image(boost::make_shared<MemoryRasterImage>(Nl, Ns));
+  std::shared_ptr<RasterImageMultiBandVariable> res =
+      std::make_shared<RasterImageMultiBandVariable>();
+  res->add_raster_image(std::make_shared<MemoryRasterImage>(Nl, Ns));
   return res;
 }
 
@@ -31,12 +31,12 @@ boost::shared_ptr<RasterImageMultiBand> mb_of(int Nl, int Ns)
 class ToyIgc : public virtual ImageGroundConnection {
 public:
   explicit ToyIgc(int Nline = 100, int Nsamp = 200)
-    : ImageGroundConnection(boost::make_shared<SimpleDem>(50.0),
-                            boost::make_shared<MemoryRasterImage>(Nline, Nsamp),
-                            boost::shared_ptr<RasterImageMultiBand>(), "Toy")
+    : ImageGroundConnection(std::make_shared<SimpleDem>(50.0),
+                            std::make_shared<MemoryRasterImage>(Nline, Nsamp),
+                            std::shared_ptr<RasterImageMultiBand>(), "Toy")
   {
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     if(std::abs(Ic.line - fail_line) < 0.5)
@@ -54,9 +54,9 @@ public:
     return res;
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
-                      boost::shared_ptr<CartesianFixed>& P) const override
+                      std::shared_ptr<CartesianFixed>& P) const override
   {
-    boost::shared_ptr<GroundCoordinate> g =
+    std::shared_ptr<GroundCoordinate> g =
         ground_coordinate_dem(Ic, SimpleDem(0.0));
     Geodetic gg(*g);
     P = Geodetic(gg.latitude(), gg.longitude(), 700e3).convert_to_cf();
@@ -100,7 +100,7 @@ public:
 class MinimalIgc : public ImageGroundConnection {
 public:
   MinimalIgc() = default;
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_dem(const ImageCoordinate& Ic, const Dem& D) const override
   {
     return D.surface_point(
@@ -133,15 +133,15 @@ BOOST_AUTO_TEST_CASE(basic_accessors)
   BOOST_CHECK(igc.ground_mask());
   BOOST_CHECK(!igc.image_mask()->mask(0, 0));
   BOOST_CHECK(!igc.ground_mask()->mask(Geodetic(10, 20)));
-  boost::shared_ptr<ImageMask> im(new CombinedImageMask);
-  boost::shared_ptr<GroundMask> gm(new CombinedGroundMask);
+  std::shared_ptr<ImageMask> im(new CombinedImageMask);
+  std::shared_ptr<GroundMask> gm(new CombinedGroundMask);
   igc.image_mask(im);
   igc.ground_mask(gm);
   BOOST_CHECK(igc.image_mask() == im);
   BOOST_CHECK(igc.ground_mask() == gm);
   // Multi band image only
-  boost::shared_ptr<RasterImageMultiBand> mb = mb_of(30, 40);
-  igc.image(boost::shared_ptr<RasterImage>());
+  std::shared_ptr<RasterImageMultiBand> mb = mb_of(30, 40);
+  igc.image(std::shared_ptr<RasterImage>());
   BOOST_CHECK_EQUAL(igc.number_line(), 0);
   BOOST_CHECK_EQUAL(igc.number_sample(), 0);
   BOOST_CHECK_EQUAL(igc.number_band(), 0);
@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE(basic_accessors)
   BOOST_CHECK_EQUAL(igc.number_line(), 30);
   BOOST_CHECK_EQUAL(igc.number_sample(), 40);
   BOOST_CHECK_EQUAL(igc.number_band(), 1);
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(5, 6));
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(5, 6));
   igc.image(img);
   BOOST_CHECK(igc.image() == img);
   BOOST_CHECK_EQUAL(igc.number_line(), 5);
@@ -190,7 +190,7 @@ BOOST_AUTO_TEST_CASE(ground_and_image_coordinate)
   BOOST_CHECK_CLOSE(ic.sample, 30.0, 1e-6);
   // The base class naif_code and cartesian_fixed use a ground point
   BOOST_CHECK_EQUAL(igc.naif_code(), Ecr::EARTH_NAIF_CODE);
-  boost::shared_ptr<CartesianFixed> cf = igc.cartesian_fixed();
+  std::shared_ptr<CartesianFixed> cf = igc.cartesian_fixed();
   BOOST_CHECK_EQUAL(cf->naif_code(), Ecr::EARTH_NAIF_CODE);
   // Status versions
   ImageCoordinate res;
@@ -213,14 +213,14 @@ BOOST_AUTO_TEST_CASE(look_vectors)
 {
   ToyIgc igc;
   ImageCoordinate ic(20, 30);
-  boost::shared_ptr<CartesianFixedLookVector> lv = igc.cf_look_vector_lv(ic);
-  boost::shared_ptr<CartesianFixed> pos = igc.cf_look_vector_pos(ic);
+  std::shared_ptr<CartesianFixedLookVector> lv = igc.cf_look_vector_lv(ic);
+  std::shared_ptr<CartesianFixed> pos = igc.cf_look_vector_pos(ic);
   // The camera position is 700 km up
   Geodetic gpos(*pos);
   BOOST_CHECK_CLOSE(gpos.height_reference_surface(), 700e3, 1e-6);
   BOOST_CHECK_CLOSE(gpos.latitude(), 10 - 0.020, 1e-8);
   // Going along the look vector from the camera hits the ground
-  boost::shared_ptr<GroundCoordinate> g =
+  std::shared_ptr<GroundCoordinate> g =
       igc.ground_coordinate_approx_height(ic, 0);
   double dist = distance(*pos, *g);
   double lvn = std::sqrt(lv->look_vector[0] * lv->look_vector[0] +
@@ -242,9 +242,9 @@ BOOST_AUTO_TEST_CASE(look_vectors)
   // Pixel (1,2) with offset (10, 20) is pixel (11, 22). The subpixel
   // offset for one subpixel is 0, so we should get the same as the
   // direct call.
-  boost::shared_ptr<CartesianFixed> p2 =
+  std::shared_ptr<CartesianFixed> p2 =
       igc.cf_look_vector_pos(ImageCoordinate(11, 22));
-  boost::shared_ptr<CartesianFixedLookVector> l2 =
+  std::shared_ptr<CartesianFixedLookVector> l2 =
       igc.cf_look_vector_lv(ImageCoordinate(11, 22));
   for(int k = 0; k < 3; ++k) {
     BOOST_CHECK_CLOSE(a(1, 2, 0, 0, 0, 0, k),
@@ -257,7 +257,7 @@ BOOST_AUTO_TEST_CASE(look_vectors)
   Array<double, 7> b = igc.cf_look_vector_arr(10, 20, 1, 1, 2, 2, 2);
   BOOST_CHECK_EQUAL(b.extent(2), 2);
   BOOST_CHECK_EQUAL(b.extent(4), 2);
-  boost::shared_ptr<CartesianFixed> p3 =
+  std::shared_ptr<CartesianFixed> p3 =
       igc.cf_look_vector_pos(ImageCoordinate(10 - 0.25, 20 + 0.25));
   for(int k = 0; k < 3; ++k) {
     BOOST_CHECK_CLOSE(b(0, 0, 0, 1, 0, 0, k),
@@ -291,7 +291,7 @@ BOOST_AUTO_TEST_CASE(jacobian_cf)
 {
   ToyIgc igc;
   Geodetic g(10 - 0.020, 20.030, 50.0);
-  boost::shared_ptr<CartesianFixed> cf = g.convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = g.convert_to_cf();
   Array<double, 2> j = igc.image_coordinate_jac_cf(*cf);
   Array<double, 2> jfd = igc.image_coordinate_jac_cf_fd(*cf, 1.0);
   BOOST_CHECK_EQUAL(j.rows(), 2);
@@ -429,7 +429,7 @@ BOOST_AUTO_TEST_CASE(compare_igc)
 BOOST_AUTO_TEST_CASE(cover)
 {
   ToyIgc igc;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 19,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 19,
              11, 21, 9, 200, 200); // 0.01 degree pixel
   MapInfo c = igc.cover(mi);
   // Image is 99 lines by 199 samples of 1e-3 degree between pixel centers
@@ -451,7 +451,7 @@ BOOST_AUTO_TEST_CASE(cover)
 
 BOOST_AUTO_TEST_CASE(offset)
 {
-  boost::shared_ptr<ToyIgc> toy = boost::make_shared<ToyIgc>();
+  std::shared_ptr<ToyIgc> toy = std::make_shared<ToyIgc>();
   toy->pl = 0.5;
   OffsetImageGroundConnection oi(toy, 3.0, 5.0);
   BOOST_CHECK_EQUAL(oi.line_offset(), 3.0);
@@ -480,8 +480,8 @@ BOOST_AUTO_TEST_CASE(offset)
   oi.image_coordinate_with_status(Geodetic(10, 26), ic3, success);
   BOOST_CHECK(!success);
   // Look vectors
-  boost::shared_ptr<CartesianFixed> p1 = oi.cf_look_vector_pos(ic);
-  boost::shared_ptr<CartesianFixed> p2 =
+  std::shared_ptr<CartesianFixed> p1 = oi.cf_look_vector_pos(ic);
+  std::shared_ptr<CartesianFixed> p2 =
       toy->cf_look_vector_pos(ImageCoordinate(7, 15));
   BOOST_CHECK(distance(*p1, *p2) < 1e-6);
   // Position jacobian passes through
@@ -546,7 +546,7 @@ BOOST_AUTO_TEST_CASE(offset)
 
 BOOST_AUTO_TEST_CASE(offset_subset)
 {
-  boost::shared_ptr<ToyIgc> toy = boost::make_shared<ToyIgc>();
+  std::shared_ptr<ToyIgc> toy = std::make_shared<ToyIgc>();
   // A subset starting at line 10, sample 20, of size 30 x 40
   OffsetImageGroundConnection oi(toy, 10, 20, 30, 40);
   BOOST_CHECK_EQUAL(oi.number_line(), 30);
@@ -562,7 +562,7 @@ BOOST_AUTO_TEST_CASE(offset_subset)
   toy->image()->write(10, 20, 77);
   BOOST_CHECK_EQUAL(oi.image()->read(0, 0), 77);
   // Multi band version of subset
-  boost::shared_ptr<RasterImageMultiBand> mb = mb_of(100, 200);
+  std::shared_ptr<RasterImageMultiBand> mb = mb_of(100, 200);
   toy->image_multi_band(mb);
   OffsetImageGroundConnection oi2(toy, 10, 20, 30, 40);
   BOOST_CHECK_EQUAL(oi2.image_multi_band()->raster_image(0).number_line(), 30);
@@ -572,7 +572,7 @@ BOOST_AUTO_TEST_CASE(offset_subset)
 
 BOOST_AUTO_TEST_CASE(igc_copy)
 {
-  boost::shared_ptr<ToyIgc> toy = boost::make_shared<ToyIgc>();
+  std::shared_ptr<ToyIgc> toy = std::make_shared<ToyIgc>();
   toy->pl = 0.5;
   ImageGroundConnectionCopy cp(toy);
   BOOST_CHECK(cp.igc_original() == toy);
@@ -597,7 +597,7 @@ BOOST_AUTO_TEST_CASE(igc_copy)
   BOOST_CHECK_CLOSE(cp.cf_look_vector_lv(ic)->look_vector[2],
                     toy->cf_look_vector_lv(ic)->look_vector[2], 1e-8);
   CartesianFixedLookVector lv;
-  boost::shared_ptr<CartesianFixed> p;
+  std::shared_ptr<CartesianFixed> p;
   cp.cf_look_vector(ic, lv, p);
   BOOST_CHECK(distance(*p, *toy->cf_look_vector_pos(ic)) < 1e-8);
   BOOST_CHECK_MATRIX_CLOSE(cp.image_coordinate_jac_cf(*g.convert_to_cf()),
@@ -619,11 +619,11 @@ BOOST_AUTO_TEST_CASE(igc_copy)
   BOOST_CHECK_EQUAL(toy->ps, 4.0);
   BOOST_CHECK_EQUAL(cp.parameter_with_derivative().rows(), 2);
   // A copy where we change image, dem and title doesn't change original
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(7, 8));
-  ImageGroundConnectionCopy cp2(toy, boost::make_shared<SimpleDem>(500.0), img,
-                                boost::shared_ptr<RasterImageMultiBand>(),
-                                "Other", boost::shared_ptr<ImageMask>(),
-                                boost::shared_ptr<GroundMask>());
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(7, 8));
+  ImageGroundConnectionCopy cp2(toy, std::make_shared<SimpleDem>(500.0), img,
+                                std::shared_ptr<RasterImageMultiBand>(),
+                                "Other", std::shared_ptr<ImageMask>(),
+                                std::shared_ptr<GroundMask>());
   BOOST_CHECK_EQUAL(cp2.title(), "Other");
   BOOST_CHECK_EQUAL(toy->title(), "Toy");
   BOOST_CHECK_EQUAL(cp2.number_line(), 7);
@@ -636,10 +636,10 @@ BOOST_AUTO_TEST_CASE(igc_copy)
   BOOST_CHECK(os.str().contains("ImageGroundConnectionCopy"));
   BOOST_CHECK(os.str().contains("Title: Other"));
   // With a multiband image the printing includes it
-  boost::shared_ptr<RasterImageMultiBand> mb = mb_of(7, 8);
-  ImageGroundConnectionCopy cp3(toy, boost::make_shared<SimpleDem>(500.0), img,
-                                mb, "Other", boost::shared_ptr<ImageMask>(),
-                                boost::shared_ptr<GroundMask>());
+  std::shared_ptr<RasterImageMultiBand> mb = mb_of(7, 8);
+  ImageGroundConnectionCopy cp3(toy, std::make_shared<SimpleDem>(500.0), img,
+                                mb, "Other", std::shared_ptr<ImageMask>(),
+                                std::shared_ptr<GroundMask>());
   std::ostringstream os3;
   os3 << cp3;
   BOOST_CHECK(os3.str().contains("Image multi-band"));
@@ -651,18 +651,17 @@ BOOST_AUTO_TEST_CASE(image_coordinate_derivative_orbit_parameters)
   // derivatives with respect to the parameters of the orbit correction,
   // check against finite difference.
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
-  boost::shared_ptr<OrbitOffsetCorrection> orb =
-      boost::make_shared<OrbitOffsetCorrection>(
-          boost::make_shared<KeplerOrbit>());
+  std::shared_ptr<OrbitOffsetCorrection> orb =
+      std::make_shared<OrbitOffsetCorrection>(std::make_shared<KeplerOrbit>());
   orb->insert_attitude_time_point(tmin);
   orb->insert_position_time_point(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img(
       new ConstantRasterImage(cam->number_line(0), cam->number_sample(0), 10));
   OrbitDataImageGroundConnection igc(orb, tmin, cam, dem, img);
   ImageCoordinate ic(0, 700);
-  boost::shared_ptr<GroundCoordinate> gc = igc.ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = igc.ground_coordinate(ic);
   int np = orb->parameter_subset().rows();
   BOOST_CHECK_EQUAL(np, 6);
   std::vector<double> p;
@@ -717,27 +716,26 @@ BOOST_AUTO_TEST_CASE(serialize)
     return;
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
   KeplerOrbit orb;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<RasterImage> img(
       new ConstantRasterImage(cam->number_line(0), cam->number_sample(0), 10));
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new OrbitDataImageGroundConnection(od, cam, dem, img));
-  boost::shared_ptr<ImageGroundConnection> oi(
+  std::shared_ptr<ImageGroundConnection> oi(
       new OffsetImageGroundConnection(igc, 1.0, 2.0));
-  boost::shared_ptr<ImageGroundConnection> cp(
-      new ImageGroundConnectionCopy(igc));
+  std::shared_ptr<ImageGroundConnection> cp(new ImageGroundConnectionCopy(igc));
   ImageCoordinate ic(0, 700);
   for(const auto& i : {oi, cp}) {
     std::string d = serialize_write_string(i);
-    boost::shared_ptr<ImageGroundConnection> ir =
+    std::shared_ptr<ImageGroundConnection> ir =
         serialize_read_string<ImageGroundConnection>(d);
     BOOST_CHECK(
         distance(*ir->ground_coordinate(ic), *i->ground_coordinate(ic)) < 1e-6);
   }
   std::string d = serialize_write_string(oi);
-  boost::shared_ptr<OffsetImageGroundConnection> oir =
+  std::shared_ptr<OffsetImageGroundConnection> oir =
       serialize_read_string<OffsetImageGroundConnection>(d);
   BOOST_CHECK_EQUAL(oir->line_offset(), 1.0);
   BOOST_CHECK_EQUAL(oir->sample_offset(), 2.0);

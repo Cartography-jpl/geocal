@@ -15,14 +15,14 @@ public:
   MapInfoIgcFixture()
   {
     // 100 x 200 pixel map, 0.01 degree per pixel, upper left at lon 10, lat 50
-    boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
+    std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
     mi.reset(new MapInfo(conv, 10, 50, 12, 49, 200, 100));
     img.reset(new MemoryRasterImage(*mi));
     dem.reset(new SimpleDem(0));
   }
-  boost::shared_ptr<MapInfo> mi;
-  boost::shared_ptr<MemoryRasterImage> img;
-  boost::shared_ptr<Dem> dem;
+  std::shared_ptr<MapInfo> mi;
+  std::shared_ptr<MemoryRasterImage> img;
+  std::shared_ptr<Dem> dem;
 };
 
 BOOST_FIXTURE_TEST_SUITE(map_info_image_ground_connection, MapInfoIgcFixture)
@@ -61,7 +61,7 @@ BOOST_AUTO_TEST_CASE(ground_and_image_coordinate)
   BOOST_CHECK(ic.line < 0 && ic.sample < 0);
   // There isn't a look vector or position for a map
   CartesianFixedLookVector lv;
-  boost::shared_ptr<CartesianFixed> p;
+  std::shared_ptr<CartesianFixed> p;
   BOOST_CHECK_THROW(igc.cf_look_vector(ImageCoordinate(1, 1), lv, p),
                     Exception);
   BOOST_CHECK_THROW(igc.cf_look_vector_pos(ImageCoordinate(1, 1)), Exception);
@@ -71,7 +71,7 @@ BOOST_AUTO_TEST_CASE(jacobian)
 {
   MapInfoImageGroundConnection igc(img, dem);
   Geodetic g(49.7, 10.5);
-  boost::shared_ptr<CartesianFixed> cf = g.convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = g.convert_to_cf();
   blitz::Array<double, 2> jac = igc.image_coordinate_jac_cf(*cf);
   BOOST_CHECK_EQUAL(jac.rows(), 2);
   BOOST_CHECK_EQUAL(jac.cols(), 3);
@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE(jacobian)
   ImageCoordinate ic0 = igc.image_coordinate(*cf);
   const double eps = 1.0;
   for(int i = 0; i < 3; ++i) {
-    boost::shared_ptr<CartesianFixed> c2 = cf->convert_to_cf();
+    std::shared_ptr<CartesianFixed> c2 = cf->convert_to_cf();
     c2->position[static_cast<std::size_t>(i)] += eps;
     ImageCoordinate ic1 = igc.image_coordinate(*c2);
     BOOST_CHECK_SMALL(jac(0, i) - (ic1.line - ic0.line) / eps, 1e-4);
@@ -102,10 +102,10 @@ BOOST_AUTO_TEST_CASE(jacobian)
 
 BOOST_AUTO_TEST_CASE(multi_band_constructors)
 {
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(img);
-  boost::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(*mi));
+  std::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(*mi));
   mb->add_raster_image(img2);
   MapInfoImageGroundConnection igc_mb(mb, dem, "Multi");
   BOOST_CHECK(!igc_mb.image());

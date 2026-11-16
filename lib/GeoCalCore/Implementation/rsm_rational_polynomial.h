@@ -3,6 +3,7 @@
 #include "rsm_base.h"
 #include "image_coordinate.h"
 #include <optional>
+#include <vector>
 
 namespace GeoCal {
 class Rpc;
@@ -35,9 +36,9 @@ public:
     return line_den_.check_zero_crossing(Grid_spacing) ||
            sample_den_.check_zero_crossing(Grid_spacing);
   }
-  boost::shared_ptr<RsmBase> clone() const override
+  std::shared_ptr<RsmBase> clone() const override
   {
-    return boost::shared_ptr<RsmBase>(new RsmRationalPolynomial(*this));
+    return std::shared_ptr<RsmBase>(new RsmRationalPolynomial(*this));
   }
   ImageCoordinate image_coordinate(double X, double Y, double Z) const override;
   blitz::Array<double, 2>
@@ -220,7 +221,7 @@ public:
   const RsmPolynomial& sample_numerator() const { return sample_num_; }
   const RsmPolynomial& sample_denominator() const { return sample_den_; }
   std::string tre_string() const;
-  static boost::shared_ptr<RsmRationalPolynomial>
+  static std::shared_ptr<RsmRationalPolynomial>
   read_tre_string(const std::string& Tre_in);
   //-----------------------------------------------------------------------
   /// Row section number.

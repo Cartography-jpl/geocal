@@ -11,7 +11,7 @@ BOOST_FIXTURE_TEST_SUITE(rsm_direct_covariance_a, RsmFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   // Rsm r(rp_from_rpc, cconv);
-  // boost::shared_ptr<RsmAdjustableParameterA> adj = boost::make_shared<RsmAdjustableParameterA>(*igc, *r.rsm_id(), "Triangulation_1", true, false, false);
+  // std::shared_ptr<RsmAdjustableParameterA> adj = std::make_shared<RsmAdjustableParameterA>(*igc, *r.rsm_id(), "Triangulation_1", true, false, false);
   // r.rsm_adjustable_parameter(adj);
   // if(false)
   //   std::cerr << r << "\n";
@@ -22,7 +22,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // BOOST_CHECK(in_valid_range);
   // BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-4);
   // BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-4);
-  // boost::shared_ptr<GroundCoordinate> gpcalc =
+  // std::shared_ptr<GroundCoordinate> gpcalc =
   //   r.ground_coordinate_z(ic_expect, gp.height_reference_surface());
   // BOOST_CHECK(distance(gp, *gpcalc) < 1.0);
 }
@@ -123,9 +123,9 @@ BOOST_AUTO_TEST_CASE(tre_round_trip)
   BOOST_CHECK(c2->parameter_name() == c.parameter_name());
   // The local coordinate system survives (to TRE precision)
   BOOST_CHECK_EQUAL(c2->naif_code(), CoordinateConverter::EARTH_NAIF_CODE);
-  boost::shared_ptr<GroundCoordinate> g1 =
+  std::shared_ptr<GroundCoordinate> g1 =
       c.coordinate_converter()->convert_from_coordinate(10, 20, 30);
-  boost::shared_ptr<GroundCoordinate> g2 =
+  std::shared_ptr<GroundCoordinate> g2 =
       c2->coordinate_converter()->convert_from_coordinate(10, 20, 30);
   BOOST_CHECK(distance(*g1, *g2) < 1e-4);
   BOOST_CHECK_EQUAL(c2->tre_string().size(), t.size());
@@ -157,9 +157,9 @@ BOOST_AUTO_TEST_CASE(serialize_values)
   if(!have_serialize_supported())
     return;
   Rsm r(rp_from_rpc, cconv);
-  boost::shared_ptr<RsmDirectCovarianceA> cp =
-      boost::make_shared<RsmDirectCovarianceA>(*igc, *r.rsm_id(), "Tri_9", true,
-                                               false, false);
+  std::shared_ptr<RsmDirectCovarianceA> cp =
+      std::make_shared<RsmDirectCovarianceA>(*igc, *r.rsm_id(), "Tri_9", true,
+                                             false, false);
   RsmDirectCovarianceA& c = *cp;
   c.add_image("img", 20);
   blitz::Array<double, 2> cov(20, 20);
@@ -180,11 +180,11 @@ BOOST_AUTO_TEST_CASE(serialize)
   // if(!have_serialize_supported())
   //   return;
   // Rsm r(rp_from_rpc, cconv);
-  // boost::shared_ptr<RsmAdjustableParameterA> adj = boost::make_shared<RsmAdjustableParameterA>(*igc, *r.rsm_id(), "Triangulation_1", true, false, false);
+  // std::shared_ptr<RsmAdjustableParameterA> adj = std::make_shared<RsmAdjustableParameterA>(*igc, *r.rsm_id(), "Triangulation_1", true, false, false);
   // std::string d = serialize_write_string(adj);
   // if(false)
   //   std::cerr << d;
-  // boost::shared_ptr<RsmAdjustableParameterA> radj =
+  // std::shared_ptr<RsmAdjustableParameterA> radj =
   //   serialize_read_string<RsmAdjustableParameterA>(d);
   // BOOST_CHECK_EQUAL(adj->image_identifier(), radj->image_identifier());
   // BOOST_CHECK_EQUAL(adj->rsm_support_data_edition(),

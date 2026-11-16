@@ -45,10 +45,10 @@ GEOCAL_IMPLEMENT(ImageGroundConnectionCopy);
 //-----------------------------------------------------------------------
 
 void ImageGroundConnection::initialize(
-    const boost::shared_ptr<Dem>& d, const boost::shared_ptr<RasterImage>& Img,
-    const boost::shared_ptr<RasterImageMultiBand>& Img_mb,
-    const std::string& Title, const boost::shared_ptr<ImageMask>& Img_mask,
-    const boost::shared_ptr<GroundMask>& Ground_mask)
+    const std::shared_ptr<Dem>& d, const std::shared_ptr<RasterImage>& Img,
+    const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+    const std::string& Title, const std::shared_ptr<ImageMask>& Img_mask,
+    const std::shared_ptr<GroundMask>& Ground_mask)
 {
   dem_ = d;
   image_ = Img;
@@ -73,7 +73,7 @@ blitz::Array<double, 7> ImageGroundConnection::cf_look_vector_arr(
     int nsubpixel_sample, int nintegration_step) const
 {
   CartesianFixedLookVector lv;
-  boost::shared_ptr<CartesianFixed> pos;
+  std::shared_ptr<CartesianFixed> pos;
   blitz::Array<double, 7> res(nline, nsamp, nsubpixel_line, nsubpixel_sample,
                               nintegration_step, 2, 3);
   double fline_space = 1.0 / nsubpixel_line;
@@ -230,7 +230,7 @@ void ImageGroundConnection::compare_igc(
 
 MapInfo ImageGroundConnection::cover(const MapInfo& Mi, int Boundary) const
 {
-  std::vector<boost::shared_ptr<GroundCoordinate>> pt;
+  std::vector<std::shared_ptr<GroundCoordinate>> pt;
   pt.push_back(ground_coordinate(ImageCoordinate(0, 0)));
   pt.push_back(ground_coordinate(ImageCoordinate(0, number_sample() - 1)));
   pt.push_back(ground_coordinate(
@@ -251,7 +251,7 @@ ImageGroundConnection::image_coordinate_jac_cf(const CartesianFixed& Gc) const
   double eps = 0.1;
   blitz::Array<double, 2> res(2, 3);
   ImageCoordinate ic0 = image_coordinate(Gc);
-  boost::shared_ptr<CartesianFixed> gcx = Gc.convert_to_cf();
+  std::shared_ptr<CartesianFixed> gcx = Gc.convert_to_cf();
   for(int i = 0; i < 3; ++i) {
     gcx->position[static_cast<std::size_t>(i)] += eps;
     ImageCoordinate ic = image_coordinate(*gcx);
@@ -275,7 +275,7 @@ ImageGroundConnection::image_coordinate_jac_cf_fd(const CartesianFixed& Gc,
 {
   blitz::Array<double, 2> res(2, 3);
   ImageCoordinate ic0 = image_coordinate(Gc);
-  boost::shared_ptr<CartesianFixed> gcx = Gc.convert_to_cf();
+  std::shared_ptr<CartesianFixed> gcx = Gc.convert_to_cf();
   for(int i = 0; i < 3; ++i) {
     gcx->position[static_cast<std::size_t>(i)] += Step_size;
     ImageCoordinate ic = image_coordinate(*gcx);
@@ -341,7 +341,7 @@ blitz::Array<double, 2> ImageGroundConnection::image_coordinate_jac_parm_fd(
 /// since it doesn't need to do ray tracing.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 ImageGroundConnection::ground_coordinate_approx_height(
     const ImageCoordinate& Ic, double H) const
 {
@@ -359,10 +359,10 @@ ImageGroundConnection::ground_coordinate_approx_height(
 
 double ImageGroundConnection::resolution_meter(const ImageCoordinate& Ic) const
 {
-  boost::shared_ptr<GroundCoordinate> gc1 = ground_coordinate(Ic);
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc1 = ground_coordinate(Ic);
+  std::shared_ptr<GroundCoordinate> gc2 =
       ground_coordinate(ImageCoordinate(Ic.line + 1, Ic.sample));
-  boost::shared_ptr<GroundCoordinate> gc3 =
+  std::shared_ptr<GroundCoordinate> gc3 =
       ground_coordinate(ImageCoordinate(Ic.line, Ic.sample + 1));
   double d1 = distance(*gc1, *gc2);
   double d2 = distance(*gc1, *gc3);
@@ -388,10 +388,10 @@ void ImageGroundConnection::footprint_resolution(
     double& Sample_resolution_meter) const
 {
   ImageCoordinate ic(Line, Sample);
-  boost::shared_ptr<GroundCoordinate> gc1 = ground_coordinate(ic);
-  boost::shared_ptr<GroundCoordinate> gc2 =
+  std::shared_ptr<GroundCoordinate> gc1 = ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc2 =
       ground_coordinate(ImageCoordinate(ic.line + 1, ic.sample));
-  boost::shared_ptr<GroundCoordinate> gc3 =
+  std::shared_ptr<GroundCoordinate> gc3 =
       ground_coordinate(ImageCoordinate(ic.line, ic.sample + 1));
   Line_resolution_meter = distance(*gc1, *gc2);
   Sample_resolution_meter = distance(*gc1, *gc3);

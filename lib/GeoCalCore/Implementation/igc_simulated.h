@@ -38,28 +38,28 @@ namespace GeoCal {
 
 class IgcSimulated : public CalcRaster {
 public:
-  IgcSimulated(const boost::shared_ptr<ImageGroundConnection>& Igc,
-               const boost::shared_ptr<RasterImage>& Map_projected_image,
+  IgcSimulated(const std::shared_ptr<ImageGroundConnection>& Igc,
+               const std::shared_ptr<RasterImage>& Map_projected_image,
                int Avg_fact = -1, bool Read_into_memory = true,
                int Number_tile_line = -1, int Number_tile_sample = -1,
                double Fill_value = 0.0);
   void print(std::ostream& Os) const override;
-  const boost::shared_ptr<ImageGroundConnection>& igc() const { return igc_; }
+  const std::shared_ptr<ImageGroundConnection>& igc() const { return igc_; }
   int avg_factor() const { return avg_factor_; }
   bool read_into_memory() const { return read_into_memory_; }
   double fill_value() const { return fill_value_; }
-  const boost::shared_ptr<RasterImage>& map_projected_image() const
+  const std::shared_ptr<RasterImage>& map_projected_image() const
   {
     return img_;
   }
 protected:
   void calc(int Lstart, int Sstart) const override;
 private:
-  boost::shared_ptr<ImageGroundConnection> igc_;
+  std::shared_ptr<ImageGroundConnection> igc_;
   int avg_factor_;
   double fill_value_;
   bool read_into_memory_;
-  boost::shared_ptr<RasterImage> img_;
-  boost::shared_ptr<RasterImage> img_avg_;
+  std::shared_ptr<RasterImage> img_;
+  std::shared_ptr<RasterImage> img_avg_;
 };
 }

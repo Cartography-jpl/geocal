@@ -2,7 +2,7 @@
 #include "geocal_quaternion.h"
 #include "geocal_serialize_support.h"
 #include "ibis_file.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <cmath>
 
 using namespace GeoCal;
@@ -42,7 +42,7 @@ TiePoint::TiePoint(const TiePoint& Tp)
     ground_location_ = Tp.ground_location_->convert_to_cf();
   for(std::size_t i = 0; i < ic_.size(); ++i)
     if(Tp.ic_[i])
-      ic_[i] = boost::make_shared<ImageCoordinate>(*Tp.ic_[i]);
+      ic_[i] = std::make_shared<ImageCoordinate>(*Tp.ic_[i]);
 }
 
 //-----------------------------------------------------------------------
@@ -172,7 +172,7 @@ blitz::Array<double, 2> TiePoint::ic_diff(const IgcCollection& Igccol) const
 int TiePointCollection::number_gcp() const
 {
   int res = 0;
-  for(const boost::shared_ptr<TiePoint>& tp : *this)
+  for(const std::shared_ptr<TiePoint>& tp : *this)
     if(tp->is_gcp())
       ++res;
   return res;
@@ -203,12 +203,12 @@ void TiePointCollection::print(std::ostream& Os) const
 
 void TiePointCollection::add_ibis_file(
     const std::string& Ibis_fname,
-    const boost::shared_ptr<RasterImage>& New_image,
-    const boost::shared_ptr<Dem>& D)
+    const std::shared_ptr<RasterImage>& New_image,
+    const std::shared_ptr<Dem>& D)
 {
   IbisFile f(Ibis_fname);
   for(int i = 0; i < f.number_row(); ++i) {
-    boost::shared_ptr<GroundCoordinate> gc;
+    std::shared_ptr<GroundCoordinate> gc;
     if(D)
       gc = New_image->ground_coordinate(
           ImageCoordinate(
@@ -217,12 +217,12 @@ void TiePointCollection::add_ibis_file(
     else
       gc = New_image->ground_coordinate(ImageCoordinate(
           VicarImageCoordinate(f.data<double>(i, 0), f.data<double>(i, 1))));
-    boost::shared_ptr<TiePoint> tp = boost::make_shared<TiePoint>(1);
+    std::shared_ptr<TiePoint> tp = std::make_shared<TiePoint>(1);
     tp->id(i + 1);
     tp->is_gcp(true);
     tp->ground_location(gc->convert_to_cf());
     VicarImageCoordinate ic(f.data<double>(i, 2), f.data<double>(i, 3));
-    tp->image_coordinate(0, boost::make_shared<ImageCoordinate>(ic));
+    tp->image_coordinate(0, std::make_shared<ImageCoordinate>(ic));
     push_back(tp);
   }
 }
@@ -239,7 +239,7 @@ void TiePointCollection::add_ibis_file(
 //-----------------------------------------------------------------------
 
 blitz::Array<double, 2> TiePointCollection::data_array(
-    const boost::shared_ptr<RasterImage>& Ref_image) const
+    const std::shared_ptr<RasterImage>& Ref_image) const
 {
   double nanv = nan("");
   int numimg = (*this)[0]->number_image();
@@ -248,7 +248,7 @@ blitz::Array<double, 2> TiePointCollection::data_array(
     numcol += 2;
   blitz::Array<double, 2> res(static_cast<int>(size()), numcol);
   for(int i = 0; i < res.rows(); ++i) {
-    boost::shared_ptr<TiePoint> tp = (*this)[static_cast<std::size_t>(i)];
+    std::shared_ptr<TiePoint> tp = (*this)[static_cast<std::size_t>(i)];
     res(i, 0) = tp->id();
     res(i, 1) = (tp->is_gcp() ? 1 : 0);
     res(i, 2) = tp->ground_location()->longitude();
@@ -262,7 +262,7 @@ blitz::Array<double, 2> TiePointCollection::data_array(
       j += 2;
     }
     for(int ii = 0; ii < numimg; ++ii) {
-      boost::shared_ptr<ImageCoordinate> ic = tp->image_coordinate(ii);
+      std::shared_ptr<ImageCoordinate> ic = tp->image_coordinate(ii);
       if(ic) {
         res(i, j) = ic->line;
         res(i, j + 1) = ic->sample;

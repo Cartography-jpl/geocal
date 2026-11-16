@@ -21,7 +21,7 @@ public:
     for(int i = 0; i < neph; ++i) {
       Time t = t0 + 2.0 * i - 4.0;
       eph_time(i) = t.pgs();
-      boost::shared_ptr<OrbitData> od = korb.orbit_data(t);
+      std::shared_ptr<OrbitData> od = korb.orbit_data(t);
       for(int j = 0; j < 3; ++j) {
         eph_pos(i, j) =
             od->position_ci()->position[static_cast<std::size_t>(j)];
@@ -32,7 +32,7 @@ public:
       Time t = t0 + i;
       att_time(i) = t.pgs();
       boost::math::quaternion<double> q =
-          boost::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t))
+          std::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t))
               ->sc_to_ci();
       att_quat(i, 0) = q.R_component_1();
       att_quat(i, 1) = q.R_component_2();
@@ -62,10 +62,10 @@ BOOST_AUTO_TEST_CASE(matches_source_orbit)
   BOOST_CHECK_SMALL(orb.max_time() - (t0 + 100), 1e-6);
   for(double dt : {0.0, 0.4, 13.7, 50.0, 77.3, 99.9, 100.0}) {
     Time t = t0 + dt;
-    boost::shared_ptr<QuaternionOrbitData> od =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
-    boost::shared_ptr<QuaternionOrbitData> ok =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t));
+    std::shared_ptr<QuaternionOrbitData> od =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+    std::shared_ptr<QuaternionOrbitData> ok =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t));
     for(std::size_t j = 0; j < 3; ++j) {
       BOOST_CHECK_SMALL(od->position_ci()->position[j] -
                             ok->position_ci()->position[j],
@@ -76,9 +76,8 @@ BOOST_AUTO_TEST_CASE(matches_source_orbit)
                       1e-6);
   }
   // At the sample times it is exact
-  boost::shared_ptr<QuaternionOrbitData> od =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
-          orb.orbit_data(t0 + 20.0));
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t0 + 20.0));
   for(int j = 0; j < 3; ++j)
     BOOST_CHECK_SMALL(od->position_ci()->position[static_cast<std::size_t>(j)] -
                           eph_pos(12, j),
@@ -98,11 +97,10 @@ BOOST_AUTO_TEST_CASE(attitude_reference_direction)
   OrbitArray_Eci_TimePgs orb2(eph_time, eph_pos, eph_vel, att_time,
                               att_quat_inv, false);
   for(double dt : {0.0, 13.7, 99.9}) {
-    boost::shared_ptr<QuaternionOrbitData> o1 =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(
-            orb.orbit_data(t0 + dt));
-    boost::shared_ptr<QuaternionOrbitData> o2 =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+    std::shared_ptr<QuaternionOrbitData> o1 =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t0 + dt));
+    std::shared_ptr<QuaternionOrbitData> o2 =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(
             orb2.orbit_data(t0 + dt));
     BOOST_CHECK_SMALL(quaternion_delta_angle(o1->sc_to_ci(), o2->sc_to_ci()),
                       1e-6);
@@ -111,11 +109,10 @@ BOOST_AUTO_TEST_CASE(attitude_reference_direction)
   // small, so the conjugate is not the same rotation)
   OrbitArray_Eci_TimePgs orb3(eph_time, eph_pos, eph_vel, att_time,
                               att_quat_inv);
-  boost::shared_ptr<QuaternionOrbitData> o1 =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
-          orb.orbit_data(t0 + 13.7));
-  boost::shared_ptr<QuaternionOrbitData> o3 =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
+  std::shared_ptr<QuaternionOrbitData> o1 =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t0 + 13.7));
+  std::shared_ptr<QuaternionOrbitData> o3 =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(
           orb3.orbit_data(t0 + 13.7));
   BOOST_CHECK(quaternion_delta_angle(o1->sc_to_ci(), o3->sc_to_ci()) > 0.1);
 }
@@ -149,20 +146,20 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<OrbitArray_Eci_TimePgs> orb =
-      boost::make_shared<OrbitArray_Eci_TimePgs>(eph_time, eph_pos, eph_vel,
-                                                 att_time, att_quat);
+  std::shared_ptr<OrbitArray_Eci_TimePgs> orb =
+      std::make_shared<OrbitArray_Eci_TimePgs>(eph_time, eph_pos, eph_vel,
+                                               att_time, att_quat);
   std::string d = serialize_write_string(orb);
-  boost::shared_ptr<OrbitArray_Eci_TimePgs> orbr =
+  std::shared_ptr<OrbitArray_Eci_TimePgs> orbr =
       serialize_read_string<OrbitArray_Eci_TimePgs>(d);
   BOOST_CHECK_SMALL(orbr->min_time() - orb->min_time(), 1e-6);
   BOOST_CHECK_SMALL(orbr->max_time() - orb->max_time(), 1e-6);
   for(double dt : {0.0, 13.7, 99.9}) {
-    boost::shared_ptr<QuaternionOrbitData> o1 =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+    std::shared_ptr<QuaternionOrbitData> o1 =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(
             orb->orbit_data(t0 + dt));
-    boost::shared_ptr<QuaternionOrbitData> o2 =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+    std::shared_ptr<QuaternionOrbitData> o2 =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(
             orbr->orbit_data(t0 + dt));
     for(std::size_t j = 0; j < 3; ++j)
       BOOST_CHECK_SMALL(o1->position_ci()->position[j] -

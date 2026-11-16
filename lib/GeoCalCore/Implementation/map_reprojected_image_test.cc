@@ -14,16 +14,16 @@ BOOST_AUTO_TEST_CASE(basic_test)
   double y_pixel_res = -0.50;
   int number_x_pixel = 10;
   int number_y_pixel = 11;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
       data->write(i, j, val);
-  MapInfo mi2(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+  MapInfo mi2(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
               ulc_x + x_pixel_res * 1.8, ulc_y + y_pixel_res * 1.8,
               ulc_x + x_pixel_res * 1.8 * number_x_pixel,
               ulc_y + y_pixel_res * 1.8 * number_y_pixel, number_x_pixel - 1,
@@ -39,16 +39,16 @@ BOOST_AUTO_TEST_CASE(basic_test)
 
 BOOST_AUTO_TEST_CASE(averaging_and_outside)
 {
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
              60, 60, 38, 40, 44);
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j)
       data->write(i, j, 100);
   // Target has much bigger pixels than the source and partly
   // covers it: the source is averaged down first (the constant image stays
   // constant), and where the target is outside the source we get 0.
-  MapInfo mi2(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 55,
+  MapInfo mi2(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 55,
               60, 65, 49, 5, 6);
   MapReprojectedImage mri(data, mi2);
   BOOST_CHECK_EQUAL(mri.number_line(), 6);

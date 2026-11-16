@@ -2,7 +2,7 @@
 #include "sensrb_camera.h"
 #include <iostream>
 #include <sstream>
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(sensrb_camera, GlobalFixture)
@@ -235,16 +235,16 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<Camera> cam(
+  std::shared_ptr<Camera> cam(
       new SensrbCamera(boost::math::quaternion<double>(1, 0, 0, 0), 1.0, 2.0,
                        3.0, 4.0, 5.0, 6.0, 7.0, 3000, 2048, 1024, 18e-6, 21e-6,
                        123.8e-3, FrameCoordinate(2048 / 2, 1024 / 2)));
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<SensrbCamera> camr = serialize_read_string<SensrbCamera>(d);
-  boost::shared_ptr<SensrbCamera> camo =
-      boost::dynamic_pointer_cast<SensrbCamera>(cam);
+  std::shared_ptr<SensrbCamera> camr = serialize_read_string<SensrbCamera>(d);
+  std::shared_ptr<SensrbCamera> camo =
+      std::dynamic_pointer_cast<SensrbCamera>(cam);
   BOOST_CHECK_MATRIX_CLOSE(camo->p_distort(), camr->p_distort());
   BOOST_CHECK_EQUAL(camo->detection_type(), camr->detection_type());
   BOOST_CHECK_EQUAL(camo->calibration_date(), camr->calibration_date());

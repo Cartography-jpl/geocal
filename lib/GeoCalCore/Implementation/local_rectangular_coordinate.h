@@ -4,7 +4,7 @@
 #include "geocal_matrix.h"
 #include "array_ad.h"
 #include "dem.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 
 namespace GeoCal {
 class ImageGroundConnection;
@@ -45,7 +45,7 @@ public:
   }
   double cf_to_rc[3][3]{};
   std::array<double, 3> cf_offset{};
-  boost::shared_ptr<CartesianFixed> cf_prototype;
+  std::shared_ptr<CartesianFixed> cf_prototype;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -63,7 +63,7 @@ private:
 class LocalRectangularCoordinate : public GroundCoordinate {
 public:
   LocalRectangularCoordinate() = default;
-  LocalRectangularCoordinate(const boost::shared_ptr<LocalRcParameter>& P,
+  LocalRectangularCoordinate(const std::shared_ptr<LocalRcParameter>& P,
                              double X, double Y, double Z)
     : parameter(P)
   {
@@ -71,9 +71,9 @@ public:
     position[1] = Y;
     position[2] = Z;
   }
-  LocalRectangularCoordinate(const boost::shared_ptr<LocalRcParameter>& P,
+  LocalRectangularCoordinate(const std::shared_ptr<LocalRcParameter>& P,
                              const GroundCoordinate& Gc);
-  boost::shared_ptr<CartesianFixed> convert_to_cf() const override;
+  std::shared_ptr<CartesianFixed> convert_to_cf() const override;
   int naif_code() const override
   {
     return parameter->cf_prototype->naif_code();
@@ -88,7 +88,7 @@ public:
   /// Parameters used to describe the LocalRectangularCoordinate system.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<LocalRcParameter> parameter;
+  std::shared_ptr<LocalRcParameter> parameter;
 
   //-----------------------------------------------------------------------
   /// Position
@@ -101,13 +101,13 @@ private:
 
 class LocalRcConverter : public CoordinateConverter {
 public:
-  explicit LocalRcConverter(const boost::shared_ptr<LocalRcParameter>& P) : p(P)
+  explicit LocalRcConverter(const std::shared_ptr<LocalRcParameter>& P) : p(P)
   {
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   convert_from_coordinate(double X, double Y, double Z = 0) const override
   {
-    return boost::make_shared<LocalRectangularCoordinate>(p, X, Y, Z);
+    return std::make_shared<LocalRectangularCoordinate>(p, X, Y, Z);
   }
   void convert_to_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
                              double& Z) const override
@@ -124,10 +124,10 @@ public:
                        AutoDerivative<double>& Y,
                        AutoDerivative<double>& Z) const;
 
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   create(const GroundCoordinate& Gc) const override
   {
-    return boost::make_shared<LocalRectangularCoordinate>(p, Gc);
+    return std::make_shared<LocalRectangularCoordinate>(p, Gc);
   }
   void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
                              double& Z) const override
@@ -140,10 +140,10 @@ public:
   bool is_same(const CoordinateConverter& Conv) const override;
   void print(std::ostream& Os) const override { Os << "LocalRcConverter\n"; }
   int naif_code() const override { return p->cf_prototype->naif_code(); }
-  const boost::shared_ptr<LocalRcParameter>& parameter() const { return p; }
+  const std::shared_ptr<LocalRcParameter>& parameter() const { return p; }
 private:
   LocalRcConverter() = default;
-  boost::shared_ptr<LocalRcParameter> p;
+  std::shared_ptr<LocalRcParameter> p;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -157,7 +157,7 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor
   //-----------------------------------------------------------------------
-  LocalZDem(const boost::shared_ptr<LocalRcConverter>& Cconv, int Z)
+  LocalZDem(const std::shared_ptr<LocalRcConverter>& Cconv, int Z)
     : z_(Z), cconv(Cconv)
   {
   }
@@ -185,7 +185,7 @@ public:
     cconv->convert_to_coordinate(Gp, px, py, pz);
     return pz - z_;
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   surface_point(const GroundCoordinate& Gp) const override
   {
     double px, py, pz;
@@ -225,13 +225,13 @@ public:
   /// Return LocalRcConverter
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<LocalRcConverter>& coordinate_converter() const
+  const std::shared_ptr<LocalRcConverter>& coordinate_converter() const
   {
     return cconv;
   }
 private:
   double z_{};
-  boost::shared_ptr<LocalRcConverter> cconv;
+  std::shared_ptr<LocalRcConverter> cconv;
   LocalZDem() = default;
   GEOCAL_SERIALIZABLE();
 };

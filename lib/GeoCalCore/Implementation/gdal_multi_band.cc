@@ -10,13 +10,13 @@ using namespace GeoCal;
 GdalMultiBand::GdalMultiBand(const std::string& Fname, int Number_tile,
                              int Tile_number_line, int Tile_number_sample)
 {
-  boost::shared_ptr<GdalRasterImage> g(new GdalRasterImage(Fname));
+  std::shared_ptr<GdalRasterImage> g(new GdalRasterImage(Fname));
   raster_image_.emplace_back(g);
   gd = g->data_set();
   // b is 1 based.
   for(int b = 2; b <= gd->GetRasterCount(); ++b)
     raster_image_.emplace_back(
-        boost::shared_ptr<GdalRasterImage>(new GdalRasterImage(
+        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
             gd, b, Number_tile, Tile_number_line, Tile_number_sample)));
 }
 
@@ -31,14 +31,14 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname, int Number_tile,
                              const std::string& Sibling_files,
                              int Tile_number_line, int Tile_number_sample)
 {
-  boost::shared_ptr<GdalRasterImage> g(new GdalRasterImage(
+  std::shared_ptr<GdalRasterImage> g(new GdalRasterImage(
       Fname, 1, Allowed_drivers, Open_options, Sibling_files));
   raster_image_.emplace_back(g);
   gd = g->data_set();
   // b is 1 based.
   for(int b = 2; b <= gd->GetRasterCount(); ++b)
     raster_image_.emplace_back(
-        boost::shared_ptr<GdalRasterImage>(new GdalRasterImage(
+        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
             gd, b, Number_tile, Tile_number_line, Tile_number_sample)));
 }
 
@@ -53,7 +53,7 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname,
                              const std::string& Options, int Number_tile,
                              int Tile_number_line, int Tile_number_sample)
 {
-  boost::shared_ptr<GdalRasterImage> g(new GdalRasterImage(
+  std::shared_ptr<GdalRasterImage> g(new GdalRasterImage(
       Fname, Driver_name, Number_line, Number_sample, Number_band, Dt, Options,
       Number_tile, Tile_number_line, Tile_number_sample));
   raster_image_.emplace_back(g);
@@ -61,7 +61,7 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname,
   // b is 1 based.
   for(int b = 2; b <= gd->GetRasterCount(); ++b)
     raster_image_.emplace_back(
-        boost::shared_ptr<GdalRasterImage>(new GdalRasterImage(gd, b)));
+        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(gd, b)));
 }
 
 //-----------------------------------------------------------------------
@@ -76,7 +76,7 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname,
                              int Number_tile, int Tile_number_line,
                              int Tile_number_sample)
 {
-  boost::shared_ptr<GdalRasterImage> g(
+  std::shared_ptr<GdalRasterImage> g(
       new GdalRasterImage(Fname, Driver_name, Source, Options, Log_progress, 1,
                           Number_tile, Tile_number_line, Tile_number_sample));
   raster_image_.emplace_back(g);
@@ -84,7 +84,7 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname,
   // b is 1 based.
   for(int b = 2; b <= gd->GetRasterCount(); ++b)
     raster_image_.emplace_back(
-        boost::shared_ptr<GdalRasterImage>(new GdalRasterImage(
+        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
             gd, b, Number_tile, Tile_number_line, Tile_number_sample)));
 }
 
@@ -105,7 +105,7 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname,
   // b is 1 based.
   for(int b = 1; b <= gd->GetRasterCount(); ++b)
     raster_image_.emplace_back(
-        boost::shared_ptr<GdalRasterImage>(new GdalRasterImage(
+        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
             gd, b, Number_tile, Tile_number_line, Tile_number_sample)));
 }
 
@@ -139,9 +139,9 @@ void GdalMultiBand::save(const std::string& Oname, const std::string& Driver,
 
 void GdalMultiBand::flush() const
 {
-  for(const boost::shared_ptr<RasterImage>& braw : raster_image_) {
-    boost::shared_ptr<GdalRasterImage> b =
-        boost::dynamic_pointer_cast<GdalRasterImage>(braw);
+  for(const std::shared_ptr<RasterImage>& braw : raster_image_) {
+    std::shared_ptr<GdalRasterImage> b =
+        std::dynamic_pointer_cast<GdalRasterImage>(braw);
     if(b)
       b->flush();
   }
@@ -155,9 +155,9 @@ void GdalMultiBand::flush() const
 
 void GdalMultiBand::close()
 {
-  for(const boost::shared_ptr<RasterImage>& braw : raster_image_) {
-    boost::shared_ptr<GdalRasterImage> b =
-        boost::dynamic_pointer_cast<GdalRasterImage>(braw);
+  for(const std::shared_ptr<RasterImage>& braw : raster_image_) {
+    std::shared_ptr<GdalRasterImage> b =
+        std::dynamic_pointer_cast<GdalRasterImage>(braw);
     if(b)
       b->close();
   }

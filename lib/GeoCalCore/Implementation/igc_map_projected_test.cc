@@ -20,17 +20,17 @@ using namespace GeoCal;
 BOOST_FIXTURE_TEST_SUITE(igc_map_projected, GlobalFixture)
 BOOST_AUTO_TEST_CASE(full_res)
 {
-  boost::shared_ptr<Dem> dem(
+  std::shared_ptr<Dem> dem(
       new VicarLiteDem(stereo_test_data_dir() + "nevada_elv_aoi.img", true));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
-  boost::shared_ptr<RasterImageMultiBandVariable> img_mb(
+  std::shared_ptr<RasterImageMultiBandVariable> img_mb(
       new RasterImageMultiBandVariable());
   img_mb->add_raster_image(img);
   img_mb->add_raster_image(img);
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new RpcImageGroundConnection(img->rpc(), dem, img));
-  boost::shared_ptr<ImageGroundConnection> igc_mb(
+  std::shared_ptr<ImageGroundConnection> igc_mb(
       new RpcImageGroundConnection(img->rpc(), dem, img_mb));
   GdalRasterImage simg(stereo_test_data_dir() + "10MAY21-1_projected.tif");
   IgcMapProjected mp(simg.map_info(), igc);
@@ -56,17 +56,17 @@ BOOST_AUTO_TEST_CASE(full_res)
 
 BOOST_AUTO_TEST_CASE(averaged_res)
 {
-  boost::shared_ptr<Dem> dem(
+  std::shared_ptr<Dem> dem(
       new VicarLiteDem(stereo_test_data_dir() + "nevada_elv_aoi.img", true));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
-  boost::shared_ptr<RasterImageMultiBandVariable> img_mb(
+  std::shared_ptr<RasterImageMultiBandVariable> img_mb(
       new RasterImageMultiBandVariable());
   img_mb->add_raster_image(img);
   img_mb->add_raster_image(img);
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new RpcImageGroundConnection(img->rpc(), dem, img));
-  boost::shared_ptr<ImageGroundConnection> igc_mb(
+  std::shared_ptr<ImageGroundConnection> igc_mb(
       new RpcImageGroundConnection(img->rpc(), dem, img_mb));
   GdalRasterImage simg(stereo_test_data_dir() + "10MAY21-1_projected.tif");
   IgcMapProjected mp(simg.map_info().scale(2.5, 2.5), igc);
@@ -92,17 +92,17 @@ BOOST_AUTO_TEST_CASE(averaged_res)
 
 BOOST_AUTO_TEST_CASE(grid_res)
 {
-  boost::shared_ptr<Dem> dem(
+  std::shared_ptr<Dem> dem(
       new VicarLiteDem(stereo_test_data_dir() + "nevada_elv_aoi.img", true));
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
-  boost::shared_ptr<RasterImageMultiBandVariable> img_mb(
+  std::shared_ptr<RasterImageMultiBandVariable> img_mb(
       new RasterImageMultiBandVariable());
   img_mb->add_raster_image(img);
   img_mb->add_raster_image(img);
-  boost::shared_ptr<ImageGroundConnection> igc(
+  std::shared_ptr<ImageGroundConnection> igc(
       new RpcImageGroundConnection(img->rpc(), dem, img));
-  boost::shared_ptr<ImageGroundConnection> igc_mb(
+  std::shared_ptr<ImageGroundConnection> igc_mb(
       new RpcImageGroundConnection(img->rpc(), dem, img_mb));
   GdalRasterImage simg(stereo_test_data_dir() + "10MAY21-1_projected.tif");
   IgcMapProjected mp(simg.map_info(), igc, 10);
@@ -147,7 +147,7 @@ public:
   {
     Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
     KeplerOrbit orb;
-    boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+    std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
     cam.reset(new SimpleCamera(0, 0, 0, 123.8e-3, 18e-6, 18e-6, nimg, nimg));
     dem.reset(new SimpleDem(0));
     img.reset(new MemoryRasterImage(nimg, nimg));
@@ -163,27 +163,26 @@ public:
     // Roughly 111 km per degree
     double deg = res / 111e3;
     nmap = 120;
-    boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
+    std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
     mi.reset(new MapInfo(conv, c.longitude() - nmap / 2 * deg,
                          c.latitude() + nmap / 2 * deg,
                          c.longitude() + nmap / 2 * deg,
                          c.latitude() - nmap / 2 * deg, nmap, nmap));
   }
   // IGC like igc, but with a multiband image rather than a single band one
-  boost::shared_ptr<ImageGroundConnection>
-  multi_band_igc(const boost::shared_ptr<RasterImageMultiBand>& mb) const
+  std::shared_ptr<ImageGroundConnection>
+  multi_band_igc(const std::shared_ptr<RasterImageMultiBand>& mb) const
   {
-    boost::shared_ptr<ImageGroundConnection> res(
+    std::shared_ptr<ImageGroundConnection> res(
         new ImageGroundConnectionCopy(igc));
-    res->image(boost::shared_ptr<RasterImage>());
+    res->image(std::shared_ptr<RasterImage>());
     res->image_multi_band(mb);
     return res;
   }
   // Expected value for map pixel, or fill value if outside the data
   double expected(int ml, int ms, double fill, bool& interior) const
   {
-    boost::shared_ptr<GroundCoordinate> gc =
-        mi->ground_coordinate(ms, ml, *dem);
+    std::shared_ptr<GroundCoordinate> gc = mi->ground_coordinate(ms, ml, *dem);
     ImageCoordinate ic = igc->image_coordinate(*gc);
     interior = (ic.line > 3 && ic.line < nimg - 4 && ic.sample > 3 &&
                 ic.sample < nimg - 4);
@@ -192,11 +191,11 @@ public:
       return fill;
     return img_value(ic.line, ic.sample);
   }
-  boost::shared_ptr<SimpleCamera> cam;
-  boost::shared_ptr<Dem> dem;
-  boost::shared_ptr<MemoryRasterImage> img;
-  boost::shared_ptr<OrbitDataImageGroundConnection> igc;
-  boost::shared_ptr<MapInfo> mi;
+  std::shared_ptr<SimpleCamera> cam;
+  std::shared_ptr<Dem> dem;
+  std::shared_ptr<MemoryRasterImage> img;
+  std::shared_ptr<OrbitDataImageGroundConnection> igc;
+  std::shared_ptr<MapInfo> mi;
   int nmap;
 };
 
@@ -286,8 +285,7 @@ BOOST_AUTO_TEST_CASE(averaging)
   for(int i = 0; i < mp.number_line(); ++i)
     for(int j = 0; j < mp.number_sample(); ++j) {
       bool interior;
-      boost::shared_ptr<GroundCoordinate> gc =
-          mi2.ground_coordinate(j, i, *dem);
+      std::shared_ptr<GroundCoordinate> gc = mi2.ground_coordinate(j, i, *dem);
       ImageCoordinate ic = igc->image_coordinate(*gc);
       interior = (ic.line > 5 && ic.line < nimg - 6 && ic.sample > 5 &&
                   ic.sample < nimg - 6);
@@ -301,15 +299,15 @@ BOOST_AUTO_TEST_CASE(averaging)
 
 BOOST_AUTO_TEST_CASE(multi_band)
 {
-  boost::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(nimg, nimg));
+  std::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(nimg, nimg));
   for(int i = 0; i < nimg; ++i)
     for(int j = 0; j < nimg; ++j)
       img2->write(i, j, 1000 - i);
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(img);
   mb->add_raster_image(img2);
-  boost::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
+  std::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
   IgcMapProjectedMultiBand mpm(*mi, igc_mb, 1, 1, true, -1, -1, -5.0);
   IgcMapProjected mp(*mi, igc, 1, 1, true, -1, -1, -5.0);
   BOOST_CHECK_EQUAL(mpm.number_band(), 2);
@@ -324,7 +322,7 @@ BOOST_AUTO_TEST_CASE(multi_band)
       bool interior;
       expected(i, j, 0.0, interior);
       if(interior) {
-        boost::shared_ptr<GroundCoordinate> gc =
+        std::shared_ptr<GroundCoordinate> gc =
             mi->ground_coordinate(j, i, *dem);
         ImageCoordinate ic = igc->image_coordinate(*gc);
         BOOST_CHECK_SMALL(d(1, i, j) - (1000 - ic.line), 0.05);
@@ -350,10 +348,10 @@ BOOST_AUTO_TEST_CASE(multi_band)
 BOOST_AUTO_TEST_CASE(failure_paths)
 {
   // Image based version requires an image
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(img);
-  boost::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
+  std::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
   BOOST_CHECK_THROW(IgcMapProjected(*mi, igc_mb), Exception);
   // Grid spacing has to be at least 1
   BOOST_CHECK_THROW(IgcMapProjected(*mi, igc, 0), Exception);
@@ -363,10 +361,10 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<IgcMapProjected> mp =
-      boost::make_shared<IgcMapProjected>(*mi, igc, 3, 1, true, -1, -1, -7.0);
+  std::shared_ptr<IgcMapProjected> mp =
+      std::make_shared<IgcMapProjected>(*mi, igc, 3, 1, true, -1, -1, -7.0);
   std::string d = serialize_write_string(mp);
-  boost::shared_ptr<IgcMapProjected> mpr =
+  std::shared_ptr<IgcMapProjected> mpr =
       serialize_read_string<IgcMapProjected>(d);
   BOOST_CHECK_EQUAL(mpr->grid_spacing(), 3);
   BOOST_CHECK_EQUAL(mpr->avg_factor(), 1);
@@ -383,18 +381,17 @@ BOOST_AUTO_TEST_CASE(image_mask)
   // should be fill. The grid interpolation used to check only the pixel
   // the image coordinate truncates to.
   const int lmask = 50, smask = 50;
-  boost::shared_ptr<MemoryRasterImage> mimg(
-      new MemoryRasterImage(nimg, nimg, 1));
+  std::shared_ptr<MemoryRasterImage> mimg(new MemoryRasterImage(nimg, nimg, 1));
   mimg->write(lmask, smask, 0);
-  boost::shared_ptr<ImageGroundConnection> igc_mask(
+  std::shared_ptr<ImageGroundConnection> igc_mask(
       new ImageGroundConnectionCopy(igc));
-  igc_mask->image_mask(boost::make_shared<ImageMaskImage>(mimg));
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  igc_mask->image_mask(std::make_shared<ImageMaskImage>(mimg));
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(img);
   mb->add_raster_image(img);
-  boost::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
-  igc_mb->image_mask(boost::make_shared<ImageMaskImage>(mimg));
+  std::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
+  igc_mb->image_mask(std::make_shared<ImageMaskImage>(mimg));
   // Map 4 times finer than the image, so several map pixels fall in
   // each image pixel.
   MapInfo mi4 = mi->scale(0.25, 0.25);

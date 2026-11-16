@@ -85,7 +85,7 @@ public:
   IgcRayCaster(const IgcRayCaster&) = delete;
   IgcRayCaster& operator=(const IgcRayCaster&) = delete;
   ~IgcRayCaster() override = default;
-  explicit IgcRayCaster(const boost::shared_ptr<ImageGroundConnection>& Igc,
+  explicit IgcRayCaster(const std::shared_ptr<ImageGroundConnection>& Igc,
                         int Number_line_framelet = 1, int Start_line = 0,
                         int Number_line = -1, int Number_integration_step = 2,
                         double Resolution = 100, double Max_height = 10e3,
@@ -179,7 +179,7 @@ public:
 protected:
   IgcRayCaster() = default;
 private:
-  boost::shared_ptr<ImageGroundConnection> igc;
+  std::shared_ptr<ImageGroundConnection> igc;
   int start_position_{}, npos_{}, ind{}, nintegration_step{}, nsub_line{},
       nsub_sample{}, start_sample_{}, number_sample_{}, number_line_framelet_{};
   bool is_forward{};

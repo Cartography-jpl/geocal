@@ -8,7 +8,7 @@ using namespace blitz;
 /// region (2 * Nhs + 1) x (2 * Nhs + 1)
 //-----------------------------------------------------------------------
 
-SmoothImage::SmoothImage(const boost::shared_ptr<RasterImage>& Data, int Nhs,
+SmoothImage::SmoothImage(const std::shared_ptr<RasterImage>& Data, int Nhs,
                          int Number_tile)
   : CalcRaster(Data->number_line() - 2 * Nhs, Data->number_sample() - 2 * Nhs,
                // We don't let the tile size be less than 100 because we

@@ -1,7 +1,7 @@
 #pragma once
 #include "ccorr_matcher.h"
 #include "lsm_matcher.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <boost/utility.hpp>
 
 namespace GeoCal {
@@ -43,8 +43,8 @@ public:
   /// want the best possible matches as the cost of some coverage?
   //-----------------------------------------------------------------------
 
-  CcorrLsmMatcher(const boost::shared_ptr<ImageMatcher>& Ccorr,
-                  const boost::shared_ptr<ImageMatcher>& Lsm,
+  CcorrLsmMatcher(const std::shared_ptr<ImageMatcher>& Ccorr,
+                  const std::shared_ptr<ImageMatcher>& Lsm,
                   bool Accept_ccorr_only = false)
     : accept_ccorr_only_(Accept_ccorr_only), ccorr_matcher_(Ccorr),
       lsm_matcher_(Lsm)
@@ -56,7 +56,7 @@ public:
   //-----------------------------------------------------------------------
 
   const ImageMatcher& ccorr_matcher() const { return *ccorr_matcher_; }
-  boost::shared_ptr<ImageMatcher> ccorr_matcher_ptr() const
+  std::shared_ptr<ImageMatcher> ccorr_matcher_ptr() const
   {
     return ccorr_matcher_;
   }
@@ -65,10 +65,7 @@ public:
   //-----------------------------------------------------------------------
 
   const ImageMatcher& lsm_matcher() const { return *lsm_matcher_; }
-  boost::shared_ptr<ImageMatcher> lsm_matcher_ptr() const
-  {
-    return lsm_matcher_;
-  }
+  std::shared_ptr<ImageMatcher> lsm_matcher_ptr() const { return lsm_matcher_; }
   void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                   const RasterImage& New, const ImageMask& New_mask,
                   const ImageCoordinate& Ref_loc,
@@ -90,8 +87,8 @@ public:
   bool accept_ccorr_only() const { return accept_ccorr_only_; }
 private:
   bool accept_ccorr_only_;
-  boost::shared_ptr<ImageMatcher> ccorr_matcher_;
-  boost::shared_ptr<ImageMatcher> lsm_matcher_;
+  std::shared_ptr<ImageMatcher> ccorr_matcher_;
+  std::shared_ptr<ImageMatcher> lsm_matcher_;
   GEOCAL_SERIALIZABLE();
 };
 

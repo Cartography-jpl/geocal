@@ -12,7 +12,7 @@ namespace GeoCal {
 *******************************************************************/
 class SmoothImage : public CalcRaster {
 public:
-  explicit SmoothImage(const boost::shared_ptr<RasterImage>& Data, int Nhs = 3,
+  explicit SmoothImage(const std::shared_ptr<RasterImage>& Data, int Nhs = 3,
                        int Number_tile = 4);
   void print(std::ostream& Os) const override
   {
@@ -21,15 +21,12 @@ public:
        << "  underlying raster: \n"
        << *raw_data << "\n";
   }
-  const boost::shared_ptr<RasterImage>& raw_data_ptr() const
-  {
-    return raw_data;
-  }
+  const std::shared_ptr<RasterImage>& raw_data_ptr() const { return raw_data; }
   int number_half_size() const { return nhs; }
 protected:
   void calc(int Lstart, int Sstart) const override;
 private:
-  boost::shared_ptr<RasterImage> raw_data;
+  std::shared_ptr<RasterImage> raw_data;
   int nhs;
 };
 }

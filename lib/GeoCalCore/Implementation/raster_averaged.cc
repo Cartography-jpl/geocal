@@ -68,7 +68,7 @@ GEOCAL_SPLIT_IMPLEMENT(AveragedImageGroundConnection);
 /// Constructor.
 //-----------------------------------------------------------------------
 
-RasterAveraged::RasterAveraged(const boost::shared_ptr<RasterImage>& Data,
+RasterAveraged::RasterAveraged(const std::shared_ptr<RasterImage>& Data,
                                int Number_line_per_pixel,
                                int Number_sample_per_pixel, bool Ignore_zero)
   // The std::max is so that we get the range_min_check exception below,
@@ -110,7 +110,7 @@ RasterAveraged::RasterAveraged(const boost::shared_ptr<RasterImage>& Data,
 //-----------------------------------------------------------------------
 
 RasterAveragedMultiBand::RasterAveragedMultiBand(
-    const boost::shared_ptr<RasterImageMultiBand>& Data,
+    const std::shared_ptr<RasterImageMultiBand>& Data,
     int Number_line_per_pixel, int Number_sample_per_pixel, bool Ignore_zero)
   : raw_data_(Data), ignore_zero_(Ignore_zero),
     number_line_per_pixel_(Number_line_per_pixel),
@@ -238,9 +238,8 @@ void ImageMaskAveraged::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 
 AveragedImageGroundConnection::AveragedImageGroundConnection(
-    const boost::shared_ptr<ImageGroundConnection> Igc,
-    int Number_line_per_pixel, int Number_sample_per_pixel, bool In_memory,
-    bool Ignore_zero)
+    const std::shared_ptr<ImageGroundConnection> Igc, int Number_line_per_pixel,
+    int Number_sample_per_pixel, bool In_memory, bool Ignore_zero)
   : ig_(Igc), number_line_per_pixel_(Number_line_per_pixel),
     number_sample_per_pixel_(Number_sample_per_pixel), in_memory_(In_memory),
     ignore_zero_(Ignore_zero)
@@ -252,7 +251,7 @@ void AveragedImageGroundConnection::init()
 {
   dem_ = ig_->dem_ptr();
   if(ig_->image()) {
-    boost::shared_ptr<RasterImage> ra(
+    std::shared_ptr<RasterImage> ra(
         new RasterAveraged(ig_->image(), number_line_per_pixel_,
                            number_sample_per_pixel_, ignore_zero_));
     if(in_memory_)
@@ -261,7 +260,7 @@ void AveragedImageGroundConnection::init()
       image_ = ra;
   }
   if(ig_->image_multi_band()) {
-    boost::shared_ptr<RasterImageMultiBand> ra(new RasterAveragedMultiBand(
+    std::shared_ptr<RasterImageMultiBand> ra(new RasterAveragedMultiBand(
         ig_->image_multi_band(), number_line_per_pixel_,
         number_sample_per_pixel_, ignore_zero_));
     if(in_memory_)

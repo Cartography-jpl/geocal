@@ -3,7 +3,7 @@
 #include "coordinate_converter.h"
 #include "dem.h"
 #include "printable.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <blitz/array.h>
 #include <vector>
 
@@ -83,10 +83,10 @@ public:
     return *this;
   }
 
-  MapInfo(const boost::shared_ptr<CoordinateConverter>& Conv, double Ulc_x,
+  MapInfo(const std::shared_ptr<CoordinateConverter>& Conv, double Ulc_x,
           double Ulc_y, double Lrc_x, double Lrc_y, int Number_x_pixel,
           int Number_y_pixel, bool Is_point = false);
-  MapInfo(const boost::shared_ptr<CoordinateConverter>& Conv,
+  MapInfo(const std::shared_ptr<CoordinateConverter>& Conv,
           const blitz::Array<double, 1>& Param, int Number_x_pixel,
           int Number_y_pixel, bool Is_point = false);
 
@@ -106,14 +106,14 @@ public:
 
   bool is_geodetic_360() const
   {
-    return bool(boost::dynamic_pointer_cast<Geodetic360Converter>(conv_));
+    return bool(std::dynamic_pointer_cast<Geodetic360Converter>(conv_));
   }
 
   //-----------------------------------------------------------------------
   /// Pointer to Coordinate converter used by map projection.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<CoordinateConverter>& coordinate_converter_ptr() const
+  const std::shared_ptr<CoordinateConverter>& coordinate_converter_ptr() const
   {
     return conv_;
   }
@@ -122,13 +122,13 @@ public:
                   double& Pixel_y_index) const;
   void coordinate(const Geodetic& Gc, double& Pixel_x_index,
                   double& Pixel_y_index) const;
-  boost::shared_ptr<GroundCoordinate> ground_coordinate(double Pixel_x_index,
-                                                        double Pixel_y_index,
-                                                        const Dem& D) const;
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate> ground_coordinate(double Pixel_x_index,
+                                                      double Pixel_y_index,
+                                                      const Dem& D) const;
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate(double Pixel_x_index, double Pixel_y_index) const;
 
-  MapInfo cover(const std::vector<boost::shared_ptr<GroundCoordinate>>& Pt,
+  MapInfo cover(const std::vector<std::shared_ptr<GroundCoordinate>>& Pt,
                 int boundary = 0) const;
 
   MapInfo intersection(const MapInfo& Mi) const;
@@ -295,13 +295,13 @@ public:
 
   void print(std::ostream& Os) const;
 private:
-  boost::shared_ptr<CoordinateConverter> conv_; ///< Coordinate
-                                                ///converter for map
-                                                ///projection.
-  bool is_point_;                               ///< True if pixel should be
-                                                /// interpreted as a point
-  int number_x_pixel_{};                        ///< Number of X pixels in image
-  int number_y_pixel_{};                        ///< Number of Y pixels in image
+  std::shared_ptr<CoordinateConverter> conv_; ///< Coordinate
+                                              ///converter for map
+                                              ///projection.
+  bool is_point_;                             ///< True if pixel should be
+                                              /// interpreted as a point
+  int number_x_pixel_{};                      ///< Number of X pixels in image
+  int number_y_pixel_{};                      ///< Number of Y pixels in image
   mutable double resolution_x_, resolution_y_;
   blitz::Array<double, 1> param; ///< Affine parameters.
   void latitude_range_correct();

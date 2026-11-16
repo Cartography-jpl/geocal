@@ -105,12 +105,12 @@ void PanSharpen::iadj(Array<double, 2> i, const Array<double, 2>& pan_data,
 /// as we work through the data.
 //-----------------------------------------------------------------------
 
-PanSharpen::PanSharpen(const boost::shared_ptr<RasterImage>& Pan,
-                       const boost::shared_ptr<RasterImageMultiBand>& Mul,
+PanSharpen::PanSharpen(const std::shared_ptr<RasterImage>& Pan,
+                       const std::shared_ptr<RasterImageMultiBand>& Mul,
                        bool Force_rpc, bool Log_progress)
 {
-  boost::shared_ptr<ImageGroundConnection> pan_ig, ms_ig;
-  boost::shared_ptr<Dem> d;
+  std::shared_ptr<ImageGroundConnection> pan_ig, ms_ig;
+  std::shared_ptr<Dem> d;
   bool remove_rpc;
   if(!Force_rpc && Pan->has_map_info() && Mul->raster_image(0).has_map_info()) {
     d.reset(new SimpleDem);
@@ -129,10 +129,9 @@ PanSharpen::PanSharpen(const boost::shared_ptr<RasterImage>& Pan,
   initialize(pan_ig, ms_ig, remove_rpc, Log_progress);
 }
 
-void PanSharpen::initialize(
-    const boost::shared_ptr<ImageGroundConnection> Pan_ig,
-    const boost::shared_ptr<ImageGroundConnection> Ms_ig, bool Remove_rpc,
-    bool Log_progress)
+void PanSharpen::initialize(const std::shared_ptr<ImageGroundConnection> Pan_ig,
+                            const std::shared_ptr<ImageGroundConnection> Ms_ig,
+                            bool Remove_rpc, bool Log_progress)
 {
   firstIndex i1;
   secondIndex i2;
@@ -157,7 +156,7 @@ void PanSharpen::initialize(
   //-----------------------------------------------------------------------
 
   int nhs = 3;
-  boost::shared_ptr<SmoothImage> psmooth_orig(
+  std::shared_ptr<SmoothImage> psmooth_orig(
       new SmoothImage(Pan_ig->image(), nhs));
 
   // Sometimes we have an old RPC even after the data has been map
@@ -165,14 +164,14 @@ void PanSharpen::initialize(
   if(Remove_rpc)
     psmooth_orig->remove_rpc();
   psmooth = psmooth_orig;
-  boost::shared_ptr<ImageGroundConnection> psmooth_ig(
+  std::shared_ptr<ImageGroundConnection> psmooth_ig(
       new OffsetImageGroundConnection(Pan_ig, -nhs, -nhs));
-  boost::shared_ptr<ImageGroundConnection> mag_ig(
+  std::shared_ptr<ImageGroundConnection> mag_ig(
       new MagnifyBilinearImageGroundConnection(Ms_ig, magfactor));
-  boost::shared_ptr<RasterImageMultiBandVariable> mags(
+  std::shared_ptr<RasterImageMultiBandVariable> mags(
       new RasterImageMultiBandVariable());
   for(int i = 0; i < Ms_ig->number_band(); ++i)
-    mags->add_raster_image(boost::shared_ptr<RasterImage>(new MagnifyBilinear(
+    mags->add_raster_image(std::shared_ptr<RasterImage>(new MagnifyBilinear(
         Ms_ig->image_multi_band()->raster_image_ptr(i), magfactor)));
 
   //-----------------------------------------------------------------------
@@ -194,10 +193,8 @@ void PanSharpen::initialize(
                       std::min(lrc_psmooth.sample, lrc_mag.sample));
   nline = static_cast<int>(lrc.line - ulc.line);
   nsamp = static_cast<int>(lrc.sample - ulc.sample);
-  boost::shared_ptr<GroundCoordinate> ulc_g =
-      psmooth_ig->ground_coordinate(ulc);
-  boost::shared_ptr<GroundCoordinate> lrc_g =
-      psmooth_ig->ground_coordinate(lrc);
+  std::shared_ptr<GroundCoordinate> ulc_g = psmooth_ig->ground_coordinate(ulc);
+  std::shared_ptr<GroundCoordinate> lrc_g = psmooth_ig->ground_coordinate(lrc);
   ImageCoordinate ulc_mul = Ms_ig->image_coordinate(*ulc_g);
   ImageCoordinate lrc_mul = Ms_ig->image_coordinate(*lrc_g);
 

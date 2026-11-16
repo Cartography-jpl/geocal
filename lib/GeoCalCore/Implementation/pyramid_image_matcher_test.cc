@@ -48,7 +48,7 @@ BOOST_FIXTURE_TEST_SUITE(pyramid_image_matcher, PyramidImageMatcherFixture)
 
 BOOST_AUTO_TEST_CASE(recovers_shift)
 {
-  boost::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
+  std::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
   ImageCoordinate ref_loc(128, 128);
   ImageCoordinate expect(128 + shift_line, 128 + shift_sample);
   // Guess is off by several pixels at full resolution, which is only a
@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE(recovers_shift)
 // goes on to the finer levels (it used to return with Success false).
 BOOST_AUTO_TEST_CASE(only_finest_with_coarse_start)
 {
-  boost::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
+  std::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
   PyramidImageMatcher m(base, 2, true);
   ImageCoordinate res, expect(128 + shift_line, 128 + shift_sample);
   double lsig, ssig;
@@ -95,7 +95,7 @@ BOOST_AUTO_TEST_CASE(sigma_scaling)
   // The sigmas get scaled by the averaging factor of the level at which we
   // matched. Coarser start levels don't change this, since the last level
   // (the full resolution image, factor 1) always determines the result.
-  boost::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
+  std::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
   PyramidImageMatcher m(base, 1);
   ImageCoordinate res, expect(128 + shift_line, 128 + shift_sample);
   double lsig, ssig;
@@ -103,17 +103,17 @@ BOOST_AUTO_TEST_CASE(sigma_scaling)
   m.match(ref, nw, ImageCoordinate(128, 128), expect, res, lsig, ssig, success);
   BOOST_CHECK(success);
   // Sigma is the precision goal of the lsm matcher (factor 1).
-  boost::shared_ptr<CcorrLsmMatcher> cm =
-      boost::dynamic_pointer_cast<CcorrLsmMatcher>(base);
-  boost::shared_ptr<LsmMatcher> lm =
-      boost::dynamic_pointer_cast<LsmMatcher>(cm->lsm_matcher_ptr());
+  std::shared_ptr<CcorrLsmMatcher> cm =
+      std::dynamic_pointer_cast<CcorrLsmMatcher>(base);
+  std::shared_ptr<LsmMatcher> lm =
+      std::dynamic_pointer_cast<LsmMatcher>(cm->lsm_matcher_ptr());
   BOOST_CHECK_CLOSE(lsig, lm->precision_goal(), 1e-4);
   BOOST_CHECK_CLOSE(ssig, lm->precision_goal(), 1e-4);
 }
 
 BOOST_AUTO_TEST_CASE(no_match)
 {
-  boost::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
+  std::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
   PyramidImageMatcher m(base, 2);
   ImageCoordinate res;
   double lsig, ssig;
@@ -143,10 +143,10 @@ BOOST_AUTO_TEST_CASE(no_match)
   BOOST_CHECK(std::isnan(res.line) && std::isnan(lsig));
   // Each of the underlying matchers does the same, even when the result
   // variable starts out with a value (e.g., it is also the guess)
-  for(const boost::shared_ptr<ImageMatcher>& im :
-      {boost::shared_ptr<ImageMatcher>(new CcorrLsmMatcher),
-       boost::shared_ptr<ImageMatcher>(new CcorrMatcher),
-       boost::shared_ptr<ImageMatcher>(new LsmMatcher)}) {
+  for(const std::shared_ptr<ImageMatcher>& im :
+      {std::shared_ptr<ImageMatcher>(new CcorrLsmMatcher),
+       std::shared_ptr<ImageMatcher>(new CcorrMatcher),
+       std::shared_ptr<ImageMatcher>(new LsmMatcher)}) {
     ImageCoordinate r2(5, 5);
     lsig = ssig = 1.0;
     success = true;
@@ -159,7 +159,7 @@ BOOST_AUTO_TEST_CASE(no_match)
 
 BOOST_AUTO_TEST_CASE(failure_paths_and_print)
 {
-  boost::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
+  std::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
   BOOST_CHECK_THROW(PyramidImageMatcher(base, 0), Exception);
   BOOST_CHECK_THROW(PyramidImageMatcher(base, -1), Exception);
   PyramidImageMatcher m(base, 3, true);
@@ -175,10 +175,10 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
-  boost::shared_ptr<ImageMatcher> m(new PyramidImageMatcher(base, 2, false));
+  std::shared_ptr<ImageMatcher> base(new CcorrLsmMatcher);
+  std::shared_ptr<ImageMatcher> m(new PyramidImageMatcher(base, 2, false));
   std::string d = serialize_write_string(m);
-  boost::shared_ptr<PyramidImageMatcher> mr =
+  std::shared_ptr<PyramidImageMatcher> mr =
       serialize_read_string<PyramidImageMatcher>(d);
   BOOST_CHECK_EQUAL(mr->start_level(), 2);
   BOOST_CHECK(!mr->only_accept_finest_resolution());

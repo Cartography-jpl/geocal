@@ -24,19 +24,19 @@ namespace GeoCal {
 
 class IgcSimulatedRayCaster : public CalcRaster {
 public:
-  IgcSimulatedRayCaster(
-      const boost::shared_ptr<ImageGroundConnection>& Igc,
-      const boost::shared_ptr<RasterImage>& Map_projected_image,
-      int Number_integration_step = 1, double Raycast_resolution = -1,
-      double Max_height = 10e3, int Number_tile_line = -1,
-      int Number_tile_sample = -1, double Fill_value = 0.0);
+  IgcSimulatedRayCaster(const std::shared_ptr<ImageGroundConnection>& Igc,
+                        const std::shared_ptr<RasterImage>& Map_projected_image,
+                        int Number_integration_step = 1,
+                        double Raycast_resolution = -1,
+                        double Max_height = 10e3, int Number_tile_line = -1,
+                        int Number_tile_sample = -1, double Fill_value = 0.0);
   void print(std::ostream& Os) const override;
-  const boost::shared_ptr<ImageGroundConnection>& igc() const { return igc_; }
+  const std::shared_ptr<ImageGroundConnection>& igc() const { return igc_; }
   int number_integration_step() const { return number_integration_step_; }
   double fill_value() const { return fill_value_; }
   double max_height() const { return max_height_; }
   double raycast_resolution() const { return raycast_resolution_; }
-  const boost::shared_ptr<RasterImage>& map_projected_image() const
+  const std::shared_ptr<RasterImage>& map_projected_image() const
   {
     return img_;
   }
@@ -44,10 +44,10 @@ protected:
   void calc(int Lstart, int Sstart) const override;
   IgcSimulatedRayCaster() = default;
 private:
-  boost::shared_ptr<ImageGroundConnection> igc_;
+  std::shared_ptr<ImageGroundConnection> igc_;
   int number_integration_step_{};
   double fill_value_{}, raycast_resolution_{}, max_height_{};
-  boost::shared_ptr<RasterImage> img_;
+  std::shared_ptr<RasterImage> img_;
   GEOCAL_SERIALIZABLE();
 };
 }

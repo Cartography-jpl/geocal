@@ -2,7 +2,7 @@
 #include "dem.h"
 #include "map_info.h"
 #include "geocal_datum.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -45,7 +45,7 @@ public:
   /// Pointer to datum
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<Datum> datum_ptr() const { return datum_; }
+  const std::shared_ptr<Datum> datum_ptr() const { return datum_; }
 
   //-----------------------------------------------------------------------
   /// We need special handling for maps that are crossing the
@@ -93,7 +93,7 @@ public:
   double height_reference_surface(const GroundCoordinate& Gp) const override;
   double height_reference_surface(const Geodetic& Gp) const;
 
-  boost::shared_ptr<CartesianFixed>
+  std::shared_ptr<CartesianFixed>
   intersect(const CartesianFixed& Cf, const CartesianFixedLookVector& Lv,
             double Resolution, double Max_height = 9000) const override;
 
@@ -102,7 +102,7 @@ public:
   /// DEM triggers an exception, otherwise we just return a height of 0.
   //-----------------------------------------------------------------------
   bool outside_dem_is_error() const { return outside_dem_is_error_; }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   surface_point(const GroundCoordinate& Gp) const override;
   int naif_code() const { return naif_code_; }
 
@@ -154,7 +154,7 @@ protected:
   /// height_reference_surface of 0.
   //-----------------------------------------------------------------------
 
-  DemMapInfo(const boost::shared_ptr<Datum>& D, const MapInfo& M,
+  DemMapInfo(const std::shared_ptr<Datum>& D, const MapInfo& M,
              bool Outside_dem_is_error = false)
   {
     initialize(D, M, Outside_dem_is_error);
@@ -170,11 +170,11 @@ protected:
 
   virtual double elevation(int Y_index, int X_index) const = 0;
 
-  void initialize(const boost::shared_ptr<Datum>& D, const MapInfo& M,
+  void initialize(const std::shared_ptr<Datum>& D, const MapInfo& M,
                   bool Outside_dem_is_error = false);
   friend class DemMapInfoOffset;        // Allows this class access to the
                                         // protected member elevation.
-  boost::shared_ptr<Datum> datum_;      ///< Datum height is relative to.
+  std::shared_ptr<Datum> datum_;        ///< Datum height is relative to.
   MapInfo map_info_;                    ///< Map info used to look up
                                         ///elevation values.
   mutable bool outside_dem_is_error_{}; ///< If false, height requests

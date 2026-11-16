@@ -84,10 +84,10 @@ public:
     : fname(Fname)
   {
     range_min_check(Number_band, 1);
-    image_.push_back(boost::shared_ptr<GdalRasterImage>(new GdalRasterImage(
+    image_.push_back(std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
         "", "MEM", Number_line, Number_sample, Number_band, Dt)));
     for(int i = 1; i < Number_band; ++i)
-      image_.push_back(boost::shared_ptr<GdalRasterImage>(
+      image_.push_back(std::shared_ptr<GdalRasterImage>(
           new GdalRasterImage(image(0).data_set(), i + 1)));
     for(int i = 0; i < Number_band; ++i)
       image_[static_cast<std::size_t>(i)]->raster_band().SetNoDataValue(
@@ -126,7 +126,7 @@ public:
   //-----------------------------------------------------------------------
   void set_map_info(const MapInfo& Mi)
   {
-    for(boost::shared_ptr<GdalRasterImage>& i : image_)
+    for(std::shared_ptr<GdalRasterImage>& i : image_)
       i->set_map_info(Mi);
   }
 
@@ -156,7 +156,7 @@ public:
 
   int number_band() const { return static_cast<int>(image_.size()); }
 private:
-  std::vector<boost::shared_ptr<GdalRasterImage>> image_;
+  std::vector<std::shared_ptr<GdalRasterImage>> image_;
   bool is_closed{false};
   std::string fname;
 };
@@ -183,7 +183,7 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
                                  const std::string& Options, int Number_tile,
                                  int Tile_number_line, int Tile_number_sample)
 {
-  boost::shared_ptr<GDALDataset> data_set =
+  std::shared_ptr<GDALDataset> data_set =
       gdal_create_dataset(Fname, Driver_name, Number_line, Number_sample,
                           Number_band, static_cast<GDALDataType>(Dt), Options);
   switch(Dt) {
@@ -241,7 +241,7 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
                                  const std::string& Options, int Number_tile,
                                  int Tile_number_line, int Tile_number_sample)
 {
-  boost::shared_ptr<GDALDataset> data_set = gdal_create_dataset(
+  std::shared_ptr<GDALDataset> data_set = gdal_create_dataset(
       Fname, Driver_name, Mi.number_y_pixel(), Mi.number_x_pixel(), Number_band,
       static_cast<GDALDataType>(Dt), Options);
   switch(Dt) {
@@ -292,7 +292,7 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
 /// this in, we use the blocking size of the underlying dataset.
 //-----------------------------------------------------------------------
 
-GdalRasterImage::GdalRasterImage(const boost::shared_ptr<GDALDataset>& Data_set,
+GdalRasterImage::GdalRasterImage(const std::shared_ptr<GDALDataset>& Data_set,
                                  int Band_id, int Number_tile,
                                  int Tile_number_line, int Tile_number_sample)
 {
@@ -344,7 +344,7 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
                                  int Band_id, int Number_tile,
                                  int Tile_number_line, int Tile_number_sample)
 {
-  boost::shared_ptr<GDALDataset> ds = gdal_create_copy(
+  std::shared_ptr<GDALDataset> ds = gdal_create_copy(
       Fname, Driver_name, *Source.data_set(), Options, Log_progress);
   switch(ds->GetRasterBand(Band_id)->GetRasterDataType()) {
   case GDT_Byte:
@@ -380,7 +380,7 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
   }
 }
 
-GdalRasterImage::GdalRasterImage(const boost::shared_ptr<GDALDataset>& Data_set,
+GdalRasterImage::GdalRasterImage(const std::shared_ptr<GDALDataset>& Data_set,
                                  GDALRasterBand* Rb, int Number_tile,
                                  int Tile_number_line, int Tile_number_sample)
 {
@@ -460,14 +460,14 @@ blitz::Array<double, 2> GdalRasterImage::gcps() const
 /// This return a null pointer if we don't have the NITF corner metadata.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<MapInfo>
+std::shared_ptr<MapInfo>
 GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
 {
   if(!has_metadata("NITF_CORNERLAT1") || !has_metadata("NITF_CORNERLAT2") ||
      !has_metadata("NITF_CORNERLAT3") || !has_metadata("NITF_CORNERLAT4") ||
      !has_metadata("NITF_CORNERLON1") || !has_metadata("NITF_CORNERLON2") ||
      !has_metadata("NITF_CORNERLON3") || !has_metadata("NITF_CORNERLON4"))
-    return boost::shared_ptr<MapInfo>();
+    return std::shared_ptr<MapInfo>();
   int ngcp = 4;
   GDAL_GCP* gcps = static_cast<GDAL_GCP*>(
       CPLMalloc(sizeof(GDAL_GCP) * static_cast<std::size_t>(ngcp)));
@@ -505,8 +505,8 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
   CPLFree(gcps);
   if(!status)
     throw Exception("Call to GDALGCPsToGeoTransform failed");
-  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
-  return boost::shared_ptr<MapInfo>(
+  std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
+  return std::shared_ptr<MapInfo>(
       new MapInfo(conv, parm, number_sample(), number_line()));
 }
 
@@ -575,7 +575,7 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname, int Band_id,
                                  int Number_tile, bool Update,
                                  int Tile_number_line, int Tile_number_sample)
 {
-  boost::shared_ptr<GDALDataset> data_set =
+  std::shared_ptr<GDALDataset> data_set =
       gdal_openex(Fname, Update, Allowed_drivers, Open_options, Sibling_files);
   range_check(Band_id, 1, data_set->GetRasterCount() + 1);
   switch(data_set->GetRasterBand(Band_id)->GetRasterDataType()) {
@@ -615,11 +615,11 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname, int Band_id,
 // Actual work of reading, parametrized by type.
 
 template<class T>
-inline std::vector<boost::shared_ptr<RasterImage>>
+inline std::vector<std::shared_ptr<RasterImage>>
 do_read_all(const GdalRasterImage& d)
 {
   int n = d.gdal_data_base().data_set()->GetRasterCount();
-  boost::shared_ptr<std::vector<T>> buf(new std::vector<T>(
+  std::shared_ptr<std::vector<T>> buf(new std::vector<T>(
       static_cast<std::size_t>(d.number_line() * d.number_sample() * n)));
   int status = d.gdal_data_base().data_set()->RasterIO(
       GF_Read, 0, 0, d.number_sample(), d.number_line(),
@@ -628,10 +628,10 @@ do_read_all(const GdalRasterImage& d)
       0, 0);
   if(status == CE_Failure)
     throw Exception("RasterIO failed");
-  std::vector<boost::shared_ptr<RasterImage>> res;
+  std::vector<std::shared_ptr<RasterImage>> res;
   res.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
-    res.push_back(boost::shared_ptr<RasterImage>(new MemoryRasterImageRef<T>(
+    res.push_back(std::shared_ptr<RasterImage>(new MemoryRasterImageRef<T>(
         buf, static_cast<std::size_t>(i * d.number_line() * d.number_sample()),
         d.number_line(), d.number_sample())));
   return res;
@@ -651,7 +651,7 @@ do_read_all(const GdalRasterImage& d)
 /// RasterImages that can be used to read the data.
 //-----------------------------------------------------------------------
 
-std::vector<boost::shared_ptr<RasterImage>>
+std::vector<std::shared_ptr<RasterImage>>
 GdalRasterImage::read_all_bands(const std::string& Fname)
 {
   GdalRasterImage img(Fname);
@@ -684,7 +684,7 @@ GdalRasterImage::read_all_bands(const std::string& Fname)
   // We never actually get here, but we put this in so the compiler
   // doesn't issue a warning. The warning doesn't hurt anything, but
   // we want to remove all warnings that aren't "real".
-  std::vector<boost::shared_ptr<RasterImage>> trash;
+  std::vector<std::shared_ptr<RasterImage>> trash;
   return trash;
 }
 
@@ -754,8 +754,7 @@ void GdalRasterImage::save_to_erdas(
 
 void GdalRasterImage::save_to_erdas(
     const std::string& Oname,
-    const std::vector<boost::shared_ptr<RasterImage>>& d, int Dt,
-    int Fill_value)
+    const std::vector<std::shared_ptr<RasterImage>>& d, int Dt, int Fill_value)
 {
   if(d.empty())
     return;
@@ -848,7 +847,7 @@ void GdalRasterImage::save(const std::string& Oname, const std::string& Driver,
 }
 
 // See base class for description.
-boost::shared_ptr<RasterImage>
+std::shared_ptr<RasterImage>
 GdalRasterImage::overview(int Min_number_sample) const
 {
   // This function doesn't actually work with GDAL 1.8.0, so instead
@@ -872,8 +871,8 @@ GdalRasterImage::overview(int Min_number_sample) const
   // and let the calling routine handle this.
 
   if(overview_index == -1)
-    return boost::shared_ptr<RasterImage>();
-  return boost::shared_ptr<RasterImage>(new GdalRasterImage(
+    return std::shared_ptr<RasterImage>();
+  return std::shared_ptr<RasterImage>(new GdalRasterImage(
       gdal_data_base_->data_set(),
       gdal_data_base_->raster_band().GetOverview(overview_index)));
 }

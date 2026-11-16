@@ -18,7 +18,7 @@ public:
       for(int j = 0; j < 12; ++j)
         img->write(i, j, 100 * i + j);
   }
-  boost::shared_ptr<MemoryRasterImage> img;
+  std::shared_ptr<MemoryRasterImage> img;
 };
 
 BOOST_FIXTURE_TEST_SUITE(scale_image, ScaleImageFixture)
@@ -63,9 +63,9 @@ BOOST_AUTO_TEST_CASE(scale_image_serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<ScaleImage> s = boost::make_shared<ScaleImage>(img, 0.5);
+  std::shared_ptr<ScaleImage> s = std::make_shared<ScaleImage>(img, 0.5);
   std::string d = serialize_write_string(s);
-  boost::shared_ptr<ScaleImage> sr = serialize_read_string<ScaleImage>(d);
+  std::shared_ptr<ScaleImage> sr = serialize_read_string<ScaleImage>(d);
   BOOST_CHECK_CLOSE(sr->scale_factor(), 0.5, 1e-10);
   BOOST_CHECK_EQUAL(sr->number_line(), 10);
   BOOST_CHECK_CLOSE(sr->read_double(5, 6, 1, 1)(0, 0), 0.5 * 506, 1e-10);
@@ -73,11 +73,11 @@ BOOST_AUTO_TEST_CASE(scale_image_serialization)
 
 BOOST_AUTO_TEST_CASE(scale_image_multi_band)
 {
-  boost::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(10, 12));
+  std::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(10, 12));
   for(int i = 0; i < 10; ++i)
     for(int j = 0; j < 12; ++j)
       img2->write(i, j, -(j + 7 * i));
-  boost::shared_ptr<RasterImageMultiBandVariable> mb(
+  std::shared_ptr<RasterImageMultiBandVariable> mb(
       new RasterImageMultiBandVariable());
   mb->add_raster_image(img);
   mb->add_raster_image(img2);
@@ -99,10 +99,10 @@ BOOST_AUTO_TEST_CASE(scale_image_multi_band)
   BOOST_CHECK(os.str().contains("ScaleImageMultiBand"));
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<ScaleImageMultiBand> ss =
-      boost::make_shared<ScaleImageMultiBand>(mb, 2.0);
+  std::shared_ptr<ScaleImageMultiBand> ss =
+      std::make_shared<ScaleImageMultiBand>(mb, 2.0);
   std::string d = serialize_write_string(ss);
-  boost::shared_ptr<ScaleImageMultiBand> sr =
+  std::shared_ptr<ScaleImageMultiBand> sr =
       serialize_read_string<ScaleImageMultiBand>(d);
   BOOST_CHECK_EQUAL(sr->number_band(), 2);
   Array<double, 3> a2 = sr->read_double(1, 2, 3, 4);
@@ -113,12 +113,12 @@ BOOST_AUTO_TEST_CASE(scale_image_ground_connection)
 {
   Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
   KeplerOrbit orb;
-  boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-  boost::shared_ptr<Camera> cam(new SimpleCamera);
-  boost::shared_ptr<Dem> dem(new SimpleDem(100));
-  boost::shared_ptr<MemoryRasterImage> cimg(
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<Dem> dem(new SimpleDem(100));
+  std::shared_ptr<MemoryRasterImage> cimg(
       new MemoryRasterImage(cam->number_line(0), cam->number_sample(0), 8));
-  boost::shared_ptr<OrbitDataImageGroundConnection> igc(
+  std::shared_ptr<OrbitDataImageGroundConnection> igc(
       new OrbitDataImageGroundConnection(od, cam, dem, cimg));
   ScaleImageGroundConnection sigc(igc, 1.5);
   // The geometry is unchanged
@@ -141,10 +141,10 @@ BOOST_AUTO_TEST_CASE(scale_image_ground_connection)
   // Serialization
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<ScaleImageGroundConnection> ps =
-      boost::make_shared<ScaleImageGroundConnection>(igc, 1.5);
+  std::shared_ptr<ScaleImageGroundConnection> ps =
+      std::make_shared<ScaleImageGroundConnection>(igc, 1.5);
   std::string d = serialize_write_string(ps);
-  boost::shared_ptr<ScaleImageGroundConnection> psr =
+  std::shared_ptr<ScaleImageGroundConnection> psr =
       serialize_read_string<ScaleImageGroundConnection>(d);
   BOOST_CHECK_CLOSE(psr->image()->read_double(0, 4, 1, 1)(0, 0), 12.0, 1e-10);
   BOOST_CHECK_SMALL(

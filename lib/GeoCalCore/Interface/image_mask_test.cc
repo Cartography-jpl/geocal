@@ -54,7 +54,7 @@ BOOST_AUTO_TEST_CASE(offset_image_mask)
   // An offset mask is the original moved by the offsets: pixel (5, 7)
   // of the original is (5 + 2, 7 + 3) here. mask() used to use the
   // sample offset as the sample.
-  boost::shared_ptr<ImageMask> pm(new PixelMask);
+  std::shared_ptr<ImageMask> pm(new PixelMask);
   OffsetImageMask om(pm, 2, 3);
   BOOST_CHECK(om.mask(7, 10));
   BOOST_CHECK(!om.mask(5, 7));
@@ -76,8 +76,8 @@ BOOST_AUTO_TEST_CASE(offset_image_mask)
 
 BOOST_AUTO_TEST_CASE(combine_image_mask)
 {
-  boost::shared_ptr<ImageMask> empty(new EmptyMask);
-  boost::shared_ptr<ImageMask> always(new AlwaysMask);
+  std::shared_ptr<ImageMask> empty(new EmptyMask);
+  std::shared_ptr<ImageMask> always(new AlwaysMask);
   CombinedImageMask cmask;
   BOOST_CHECK(!cmask.mask(10, 20));
   BOOST_CHECK(!cmask.area_any_masked(10, 20, 100, 100));

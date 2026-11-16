@@ -28,22 +28,22 @@ class ImageGroundConnection; // Forward declaration.
 
 class Rsm : public WithParameterNested, public Printable<Rsm> {
 public:
-  explicit Rsm(const boost::shared_ptr<RsmId>& Rsm_id) : rid(Rsm_id) {}
-  Rsm(const boost::shared_ptr<RsmBase>& Rp,
-      const boost::shared_ptr<CoordinateConverter>& Cconv);
+  explicit Rsm(const std::shared_ptr<RsmId>& Rsm_id) : rid(Rsm_id) {}
+  Rsm(const std::shared_ptr<RsmBase>& Rp,
+      const std::shared_ptr<CoordinateConverter>& Cconv);
 
-  boost::shared_ptr<GroundCoordinate>
-  ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const;
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate> ground_coordinate(const ImageCoordinate& Ic,
+                                                      const Dem& D) const;
+  std::shared_ptr<GroundCoordinate>
   ground_intersection(const ImageCoordinate& Ic, const Dem& D,
                       double Z_accuracy = 1e-2) const;
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   polish_intersection(const ImageCoordinate& Ic, const Dem& D,
                       const GroundCoordinate& Surfp,
                       double Z_accuracy = 1e-2) const;
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_z(const ImageCoordinate& Ic, double Z) const;
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const;
   void image_coordinate(const GroundCoordinate& Gc, ImageCoordinate& Res,
                         bool& In_valid_range) const;
@@ -67,32 +67,30 @@ public:
                  bool Ignore_igc_error_in_fit = false) const;
   void print(std::ostream& Os) const;
 
-  const boost::shared_ptr<RsmId>& rsm_id() const { return rid; }
-  const boost::shared_ptr<RsmDirectCovariance>& rsm_direct_covariance() const
+  const std::shared_ptr<RsmId>& rsm_id() const { return rid; }
+  const std::shared_ptr<RsmDirectCovariance>& rsm_direct_covariance() const
   {
     return rdcov;
   }
-  void rsm_direct_covariance(const boost::shared_ptr<RsmDirectCovariance>& V)
+  void rsm_direct_covariance(const std::shared_ptr<RsmDirectCovariance>& V)
   {
     rdcov = V;
   }
-  const boost::shared_ptr<RsmIndirectCovariance>&
-  rsm_indirect_covariance() const
+  const std::shared_ptr<RsmIndirectCovariance>& rsm_indirect_covariance() const
   {
     return ricov;
   }
-  void
-  rsm_indirect_covariance(const boost::shared_ptr<RsmIndirectCovariance>& V)
+  void rsm_indirect_covariance(const std::shared_ptr<RsmIndirectCovariance>& V)
   {
     ricov = V;
   }
-  const boost::shared_ptr<RsmAdjustableParameter>&
+  const std::shared_ptr<RsmAdjustableParameter>&
   rsm_adjustable_parameter() const
   {
     return rparm;
   }
   void
-  rsm_adjustable_parameter(const boost::shared_ptr<RsmAdjustableParameter>& V)
+  rsm_adjustable_parameter(const std::shared_ptr<RsmAdjustableParameter>& V)
   {
     clear_object();
     rparm = V;
@@ -105,13 +103,13 @@ public:
                 int Nheight_fit = 5, int Nsecond_pass_fit = 20,
                 int Min_line = 0, int Max_line = -1, int Min_sample = 0,
                 int Max_sample = -1, bool Ignore_igc_error = true) const;
-  const boost::shared_ptr<RsmBase>& rsm_base() const { return rp; }
-  void rsm_base(const boost::shared_ptr<RsmBase>& V) { rp = V; }
-  const boost::shared_ptr<CoordinateConverter>& coordinate_converter() const
+  const std::shared_ptr<RsmBase>& rsm_base() const { return rp; }
+  void rsm_base(const std::shared_ptr<RsmBase>& V) { rp = V; }
+  const std::shared_ptr<CoordinateConverter>& coordinate_converter() const
   {
     return rid->coordinate_converter();
   }
-  void coordinate_converter(const boost::shared_ptr<CoordinateConverter>& V)
+  void coordinate_converter(const std::shared_ptr<CoordinateConverter>& V)
   {
     rid->coordinate_converter(V);
   }
@@ -202,15 +200,15 @@ public:
 protected:
   Rsm() = default;
 private:
-  boost::shared_ptr<RsmBase> rp;
-  boost::shared_ptr<RsmId> rid;
-  boost::shared_ptr<RsmDirectCovariance> rdcov;
-  boost::shared_ptr<RsmIndirectCovariance> ricov;
-  boost::shared_ptr<RsmAdjustableParameter> rparm;
+  std::shared_ptr<RsmBase> rp;
+  std::shared_ptr<RsmId> rid;
+  std::shared_ptr<RsmDirectCovariance> rdcov;
+  std::shared_ptr<RsmIndirectCovariance> ricov;
+  std::shared_ptr<RsmAdjustableParameter> rparm;
   // *Important* This is not actually used anymore. We keep this as a
   // scratch variable for reading the old format of the data. Instead,
   // the coordinate converter is stored in RsmId.
-  boost::shared_ptr<CoordinateConverter> cconv_not_used;
+  std::shared_ptr<CoordinateConverter> cconv_not_used;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 }

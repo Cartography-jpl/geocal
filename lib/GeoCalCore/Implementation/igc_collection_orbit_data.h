@@ -17,11 +17,11 @@ class IgcCollectionOrbitData : public virtual IgcCollection,
                                public virtual WithParameterNested {
 public:
   IgcCollectionOrbitData(
-      const std::vector<boost::shared_ptr<RasterImage>>& Img_list,
+      const std::vector<std::shared_ptr<RasterImage>>& Img_list,
       const std::vector<Time>& Tm_list,
       const std::vector<std::string>& Title_list,
-      const boost::shared_ptr<Orbit>& Orb, const boost::shared_ptr<Camera>& Cam,
-      const boost::shared_ptr<Dem>& D)
+      const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<Camera>& Cam,
+      const std::shared_ptr<Dem>& D)
     : orb(Orb), cam(Cam), dem_(D), img_list(Img_list), tm_list(Tm_list),
       title_list(Title_list)
   {
@@ -30,9 +30,9 @@ public:
     if(img_list.size() != title_list.size())
       throw Exception("All the lists need to be the same size.");
   }
-  IgcCollectionOrbitData(const boost::shared_ptr<Orbit>& Orb,
-                         const boost::shared_ptr<Camera>& Cam,
-                         const boost::shared_ptr<Dem>& D)
+  IgcCollectionOrbitData(const std::shared_ptr<Orbit>& Orb,
+                         const std::shared_ptr<Camera>& Cam,
+                         const std::shared_ptr<Dem>& D)
     : orb(Orb), cam(Cam), dem_(D)
   {
     add_object(Orb);
@@ -40,10 +40,10 @@ public:
   }
   int number_image() const override { return static_cast<int>(tm_list.size()); }
 
-  boost::shared_ptr<ImageGroundConnection>
+  std::shared_ptr<ImageGroundConnection>
   image_ground_connection(int Image_index) const override;
   void print(std::ostream& Os) const override;
-  boost::shared_ptr<IgcCollection>
+  std::shared_ptr<IgcCollection>
   subset(const std::vector<int>& Index_set) const override;
 
   //-----------------------------------------------------------------------
@@ -51,7 +51,7 @@ public:
   /// the end of our collection.
   //-----------------------------------------------------------------------
 
-  void add_image(const boost::shared_ptr<RasterImage>& Img, const Time Tm,
+  void add_image(const std::shared_ptr<RasterImage>& Img, const Time Tm,
                  const std::string& Title)
   {
     img_list.push_back(Img);
@@ -63,8 +63,8 @@ public:
   /// Orbit we are using.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<Orbit> orbit() const { return orb; }
-  void orbit(const boost::shared_ptr<Orbit>& Orb)
+  std::shared_ptr<Orbit> orbit() const { return orb; }
+  void orbit(const std::shared_ptr<Orbit>& Orb)
   {
     clear_object();
     clear_cache();
@@ -76,8 +76,8 @@ public:
   //-----------------------------------------------------------------------
   /// Camera we are using.
   //-----------------------------------------------------------------------
-  boost::shared_ptr<Camera> camera() const { return cam; }
-  void camera(const boost::shared_ptr<Camera>& Cam)
+  std::shared_ptr<Camera> camera() const { return cam; }
+  void camera(const std::shared_ptr<Camera>& Cam)
   {
     clear_object();
     clear_cache();
@@ -105,13 +105,13 @@ public:
 protected:
   IgcCollectionOrbitData() = default;
 private:
-  boost::shared_ptr<Orbit> orb;
-  boost::shared_ptr<Camera> cam;
-  boost::shared_ptr<Dem> dem_;
-  std::vector<boost::shared_ptr<RasterImage>> img_list;
+  std::shared_ptr<Orbit> orb;
+  std::shared_ptr<Camera> cam;
+  std::shared_ptr<Dem> dem_;
+  std::vector<std::shared_ptr<RasterImage>> img_list;
   std::vector<Time> tm_list;
   std::vector<std::string> title_list;
-  mutable std::vector<boost::shared_ptr<ImageGroundConnection>> igc_cache;
+  mutable std::vector<std::shared_ptr<ImageGroundConnection>> igc_cache;
   void clear_cache() const { igc_cache.resize(0); }
 
   GEOCAL_SERIALIZABLE();

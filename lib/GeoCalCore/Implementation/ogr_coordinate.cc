@@ -4,7 +4,7 @@
 #include "geocal_serialize_support.h"
 #include "ecr.h"
 #include <boost/algorithm/string.hpp>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <cpl_string.h>
 using namespace GeoCal;
 
@@ -61,9 +61,8 @@ GEOCAL_SPLIT_IMPLEMENT(OgrWrapper);
 //-----------------------------------------------------------------------
 
 std::map<std::string, int> OgrWrapper::name_to_naif;
-std::map<int, boost::shared_ptr<OGRSpatialReference>>
-    OgrWrapper::naif_to_g_or_pc;
-std::map<int, boost::shared_ptr<OGRSpatialReference>> OgrWrapper::naif_to_cf;
+std::map<int, std::shared_ptr<OGRSpatialReference>> OgrWrapper::naif_to_g_or_pc;
+std::map<int, std::shared_ptr<OGRSpatialReference>> OgrWrapper::naif_to_cf;
 bool OgrWrapper::init_naif_done = false;
 
 //-----------------------------------------------------------------------
@@ -75,8 +74,8 @@ void OgrWrapper::init_naif()
   if(init_naif_done)
     return;
   init_naif_done = true;
-  auto o1 = boost::make_shared<OGRSpatialReference>();
-  auto o2 = boost::make_shared<OGRSpatialReference>();
+  auto o1 = std::make_shared<OGRSpatialReference>();
+  auto o2 = std::make_shared<OGRSpatialReference>();
   OGRErr status = o1->SetWellKnownGeogCS("WGS84");
   if(status != OGRERR_NONE)
     throw Exception("Call to SetWellKnownGeogCS failed");
@@ -155,7 +154,7 @@ void OgrWrapper::handle_gis_order(OGRSpatialReference& Ogr,
 
 void OgrWrapper::init(const std::string& Wkt, bool Use_traditional_gis_order)
 {
-  boost::shared_ptr<OGRSpatialReference> ogr_create(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr_create(new OGRSpatialReference);
   const char* wkt_str = Wkt.c_str();
   OGRErr status = ogr_create->importFromWkt(&wkt_str);
   if(status != OGRERR_NONE) {
@@ -173,7 +172,7 @@ void OgrWrapper::init(const std::string& Wkt, bool Use_traditional_gis_order)
 /// Constructor, from an existing OGRSpatialReference
 //-----------------------------------------------------------------------
 
-OgrWrapper::OgrWrapper(const boost::shared_ptr<OGRSpatialReference>& Ogr)
+OgrWrapper::OgrWrapper(const std::shared_ptr<OGRSpatialReference>& Ogr)
 {
   init(Ogr);
 }
@@ -189,8 +188,8 @@ OgrWrapper::OgrWrapper(const boost::shared_ptr<OGRSpatialReference>& Ogr)
 
 void OgrWrapper::add_spatial_reference(
     const std::string& Name, int Naif_code,
-    boost::shared_ptr<OGRSpatialReference>& Geodetic_or_planetocentric,
-    boost::shared_ptr<OGRSpatialReference>& Cf)
+    std::shared_ptr<OGRSpatialReference>& Geodetic_or_planetocentric,
+    std::shared_ptr<OGRSpatialReference>& Cf)
 {
   init_naif();
   name_to_naif[Name] = Naif_code;
@@ -210,8 +209,8 @@ void OgrWrapper::add_spatial_reference(
 void OgrWrapper::add_spatial_reference(const std::string& Name, int Naif_code,
                                        const std::string& Wkt_planetocentric)
 {
-  auto o1 = boost::make_shared<OGRSpatialReference>();
-  boost::shared_ptr<OGRSpatialReference> o2;
+  auto o1 = std::make_shared<OGRSpatialReference>();
+  std::shared_ptr<OGRSpatialReference> o2;
   OGRErr status = o1->importFromWkt(Wkt_planetocentric.c_str());
   if(status != OGRERR_NONE)
     throw Exception("Call to importFromWkt failed for " + Wkt_planetocentric);
@@ -246,7 +245,7 @@ blitz::Array<double, 2> OgrWrapper::lat_lon_coordinate_convert(
 /// Initialize, given a OGRSpatialReference
 //-----------------------------------------------------------------------
 
-void OgrWrapper::init(const boost::shared_ptr<OGRSpatialReference>& Ogr)
+void OgrWrapper::init(const std::shared_ptr<OGRSpatialReference>& Ogr)
 {
   ogr_ = Ogr;
   init_naif();
@@ -305,7 +304,7 @@ void OgrWrapper::init(const boost::shared_ptr<OGRSpatialReference>& Ogr)
 /// Convert from Geodetic to the coordinate system given by Ogr.
 //-----------------------------------------------------------------------
 
-OgrCoordinate::OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr,
+OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
                              const Geodetic& G)
   : ogr_(Ogr)
 {
@@ -331,7 +330,7 @@ OgrCoordinate::OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr,
 /// Convert from Planetocentric to the coordinate system given by Ogr.
 //-----------------------------------------------------------------------
 
-OgrCoordinate::OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr,
+OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
                              const Planetocentric& G)
   : ogr_(Ogr)
 {
@@ -357,12 +356,12 @@ OgrCoordinate::OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr,
 /// Convert from GroundCoordinate to the coordinate system given by Ogr.
 //-----------------------------------------------------------------------
 
-OgrCoordinate::OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr,
+OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
                              const GroundCoordinate& G)
   : ogr_(Ogr)
 {
   if(ogr_->cf_transform()) {
-    boost::shared_ptr<CartesianFixed> cf = G.convert_to_cf();
+    std::shared_ptr<CartesianFixed> cf = G.convert_to_cf();
     if(ogr_->naif_code() != cf->naif_code()) {
       Exception e;
       e << "Inconsistent NAIF codes.\n"
@@ -395,31 +394,31 @@ OgrCoordinate::OgrCoordinate(const boost::shared_ptr<OgrWrapper>& Ogr,
 /// http://www.epsg-registry.org
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<OgrWrapper>
+std::shared_ptr<OgrWrapper>
 OgrWrapper::from_epsg(int Epsg_id, bool Use_traditional_gis_order)
 {
-  boost::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
   OGRErr status = ogr->importFromEPSG(Epsg_id);
   if(status != OGRERR_NONE)
     throw Exception("Call to importFromEPSG failed");
   handle_gis_order(*ogr, Use_traditional_gis_order);
-  return boost::shared_ptr<OgrWrapper>(new OgrWrapper(ogr));
+  return std::shared_ptr<OgrWrapper>(new OgrWrapper(ogr));
 }
 
 //-----------------------------------------------------------------------
 /// Create a OgrWrapper for a coordinate system from a Proj 4 string.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<OgrWrapper>
+std::shared_ptr<OgrWrapper>
 OgrWrapper::from_proj4(const std::string& Proj4_string,
                        bool Use_traditional_gis_order)
 {
-  boost::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
   OGRErr status = ogr->importFromProj4(Proj4_string.c_str());
   if(status != OGRERR_NONE)
     throw Exception("Call to importFromProj4 failed");
   handle_gis_order(*ogr, Use_traditional_gis_order);
-  return boost::shared_ptr<OgrWrapper>(new OgrWrapper(ogr));
+  return std::shared_ptr<OgrWrapper>(new OgrWrapper(ogr));
 }
 
 //-----------------------------------------------------------------------
@@ -598,7 +597,7 @@ double OgrCoordinate::latitude() const
   }
   // Might be able to do this more efficiently, but for now just go
   // through CartesianFixed coordinates.
-  boost::shared_ptr<CartesianFixed> cf = convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = convert_to_cf();
   return cf->latitude();
 }
 
@@ -620,7 +619,7 @@ double OgrCoordinate::longitude() const
   }
   // Might be able to do this more efficiently, but for now just go
   // through CartesianFixed coordinates.
-  boost::shared_ptr<CartesianFixed> cf = convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = convert_to_cf();
   return cf->longitude();
 }
 
@@ -642,7 +641,7 @@ double OgrCoordinate::height_reference_surface() const
   }
   // Might be able to do this more efficiently, but for now just go
   // through CartesianFixed coordinates.
-  boost::shared_ptr<CartesianFixed> cf = convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = convert_to_cf();
   return cf->height_reference_surface();
 }
 
@@ -664,7 +663,7 @@ void OgrCoordinate::lat_lon_height(double& Latitude, double& Longitude,
   }
   // Might be able to do this more efficiently, but for now just go
   // through CartesianFixed coordinates.
-  boost::shared_ptr<CartesianFixed> cf = convert_to_cf();
+  std::shared_ptr<CartesianFixed> cf = convert_to_cf();
   Latitude = cf->latitude();
   Longitude = cf->longitude();
   Height_reference_surface = cf->height_reference_surface();
@@ -674,7 +673,7 @@ void OgrCoordinate::lat_lon_height(double& Latitude, double& Longitude,
 /// Convert to CartesianFixed.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed> OgrCoordinate::convert_to_cf() const
+std::shared_ptr<CartesianFixed> OgrCoordinate::convert_to_cf() const
 {
   double xr = x, yr = y, zr = z;
   if(ogr_->cf_transform()) {
@@ -685,12 +684,12 @@ boost::shared_ptr<CartesianFixed> OgrCoordinate::convert_to_cf() const
     if(!status)
       throw Exception("Call to OGR Transform failed");
     if(naif_code() == Ecr::EARTH_NAIF_CODE)
-      return boost::make_shared<Ecr>(xr, yr, zr);
-    return boost::make_shared<PlanetFixed>(xr, yr, zr, naif_code());
+      return std::make_shared<Ecr>(xr, yr, zr);
+    return std::make_shared<PlanetFixed>(xr, yr, zr, naif_code());
   }
   double lat, lon, h;
   lat_lon_height(lat, lon, h);
-  return boost::make_shared<PlanetFixed>(
+  return std::make_shared<PlanetFixed>(
       Planetocentric(lat, lon, h, naif_code()));
 }
 
@@ -732,10 +731,10 @@ OgrCoordinate OgrCoordinate::to_utm(const Geodetic& Gc, int zone)
     if(Gc.latitude() < 0)
       zone = -zone;
   }
-  boost::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
   ogr->SetWellKnownGeogCS("WGS84");
   ogr->SetUTM((zone > 0 ? zone : -zone), (zone > 0));
-  boost::shared_ptr<OgrWrapper> ogrw(new OgrWrapper(ogr));
+  std::shared_ptr<OgrWrapper> ogrw(new OgrWrapper(ogr));
   return OgrCoordinate(ogrw, Gc);
 }
 
@@ -766,16 +765,16 @@ bool OgrCoordinateConverter::is_same(const CoordinateConverter& Conv) const
 /// north, negative for south.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<OgrCoordinateConverter>
+std::shared_ptr<OgrCoordinateConverter>
 OgrCoordinateConverter::utm_converter(int Zone)
 {
-  boost::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
   ogr->SetWellKnownGeogCS("WGS84");
   ogr->SetUTM((Zone > 0 ? Zone : -Zone), (Zone > 0));
 #if (GDAL_VERSION_MAJOR >= 3)
   ogr->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
 #endif
-  boost::shared_ptr<OgrWrapper> ogrw(new OgrWrapper(ogr));
-  return boost::shared_ptr<OgrCoordinateConverter>(
+  std::shared_ptr<OgrWrapper> ogrw(new OgrWrapper(ogr));
+  return std::shared_ptr<OgrCoordinateConverter>(
       new OgrCoordinateConverter(ogrw));
 }

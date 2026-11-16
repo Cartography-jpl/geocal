@@ -15,7 +15,7 @@ public:
   explicit TestMultifile(bool No_coverage_is_error = true, int Fill = -1,
                          int Number_tile = 4)
     : RasterMultifile(
-          MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+          MapInfo(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
                   10, 20, 18, 12, 8, 8),
           Number_tile, No_coverage_is_error, Fill)
   {
@@ -27,7 +27,7 @@ protected:
     if(tl == 1 && ts == 1)
       return RasterMultifileTile();
     int id = 1 + ts + 2 * tl;
-    boost::shared_ptr<MemoryRasterImage> t(new MemoryRasterImage(4, 4, 0));
+    std::shared_ptr<MemoryRasterImage> t(new MemoryRasterImage(4, 4, 0));
     for(int i = 0; i < 4; ++i)
       for(int j = 0; j < 4; ++j)
         t->write(i, j, 1000 * id + 10 * i + j);
@@ -39,7 +39,7 @@ BOOST_FIXTURE_TEST_SUITE(raster_multifile, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(tile_in_tile)
 {
-  boost::shared_ptr<RasterImage> t(new MemoryRasterImage(4, 4, 5));
+  std::shared_ptr<RasterImage> t(new MemoryRasterImage(4, 4, 5));
   RasterMultifileTile mt(t, 8, 12);
   BOOST_CHECK(mt.in_tile(8, 12));
   BOOST_CHECK(mt.in_tile(11, 15));

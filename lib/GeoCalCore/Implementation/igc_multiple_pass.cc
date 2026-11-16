@@ -22,18 +22,18 @@ GEOCAL_IMPLEMENT(IgcMultiplePass);
 int IgcMultiplePass::number_image() const
 {
   int res = 0;
-  for(const boost::shared_ptr<IgcCollection>& igccol : igc_list)
+  for(const std::shared_ptr<IgcCollection>& igccol : igc_list)
     res += igccol->number_image();
   return res;
 }
 
 // See base class for description
-boost::shared_ptr<ImageGroundConnection>
+std::shared_ptr<ImageGroundConnection>
 IgcMultiplePass::image_ground_connection(int Image_index) const
 {
   range_check(Image_index, 0, number_image());
   int ioff = 0;
-  for(const boost::shared_ptr<IgcCollection>& igccol : igc_list) {
+  for(const std::shared_ptr<IgcCollection>& igccol : igc_list) {
     if(Image_index < ioff + igccol->number_image())
       return igccol->image_ground_connection(Image_index - ioff);
     ioff += igccol->number_image();
@@ -46,7 +46,7 @@ void IgcMultiplePass::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
   Os << "IgcMultiplePass\n";
-  for(const boost::shared_ptr<IgcCollection>& igccol : igc_list) {
+  for(const std::shared_ptr<IgcCollection>& igccol : igc_list) {
     Os << "  IgcCollection:\n";
     opad << *igccol << "\n";
     opad.strict_sync();
@@ -59,15 +59,15 @@ void IgcMultiplePass::print(std::ostream& Os) const
 }
 
 // See base class for description
-boost::shared_ptr<IgcCollection>
+std::shared_ptr<IgcCollection>
 IgcMultiplePass::subset(const std::vector<int>& Index_set) const
 {
   int nimg = number_image();
   for(int i : Index_set)
     range_check(i, 0, nimg);
   int ioff = 0;
-  boost::shared_ptr<IgcMultiplePass> res(new IgcMultiplePass);
-  for(const boost::shared_ptr<IgcCollection>& igccol : igc_list) {
+  std::shared_ptr<IgcMultiplePass> res(new IgcMultiplePass);
+  for(const std::shared_ptr<IgcCollection>& igccol : igc_list) {
     std::vector<int> s;
     for(int i : Index_set)
       if(i >= ioff && i < ioff + igccol->number_image())

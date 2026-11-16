@@ -50,9 +50,9 @@ EciTod::EciTod(const GroundCoordinate& Gc, const Time& T)
 /// Convert to CartesianFixed.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianFixed> EciTod::convert_to_cf(const Time& T) const
+std::shared_ptr<CartesianFixed> EciTod::convert_to_cf(const Time& T) const
 {
-  boost::shared_ptr<CartesianFixed> res(new Ecr);
+  std::shared_ptr<CartesianFixed> res(new Ecr);
   SpiceHelper::conversion("ECI_TOD", "ITRF93", T, position, res->position);
   return res;
 }
@@ -111,7 +111,7 @@ void EciTod::print(std::ostream& Os) const
 /// isn't an ellipsoid), but for many purposes this is close enough.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<CartesianInertial>
+std::shared_ptr<CartesianInertial>
 EciTod::reference_surface_intersect_approximate(
     const CartesianInertialLookVector& Cl,
     double Height_reference_surface) const

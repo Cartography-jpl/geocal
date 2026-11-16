@@ -20,7 +20,7 @@ void IgcCollectionOrbitData::serialize(
 GEOCAL_IMPLEMENT(IgcCollectionOrbitData);
 #endif
 
-boost::shared_ptr<ImageGroundConnection>
+std::shared_ptr<ImageGroundConnection>
 IgcCollectionOrbitData::image_ground_connection(int Image_index) const
 {
   range_check(Image_index, 0, number_image());
@@ -48,10 +48,10 @@ void IgcCollectionOrbitData::print(std::ostream& Os) const
     Os << "    " << pname[static_cast<std::size_t>(i)] << ": " << p(i) << "\n";
 }
 
-boost::shared_ptr<IgcCollection>
+std::shared_ptr<IgcCollection>
 IgcCollectionOrbitData::subset(const std::vector<int>& Index_set) const
 {
-  std::vector<boost::shared_ptr<RasterImage>> ilist;
+  std::vector<std::shared_ptr<RasterImage>> ilist;
   std::vector<Time> tlist;
   std::vector<std::string> tllist;
   for(int i : Index_set) {
@@ -60,6 +60,6 @@ IgcCollectionOrbitData::subset(const std::vector<int>& Index_set) const
     tlist.push_back(tm_list[static_cast<std::size_t>(i)]);
     tllist.push_back(title_list[static_cast<std::size_t>(i)]);
   }
-  return boost::shared_ptr<IgcCollection>(
+  return std::shared_ptr<IgcCollection>(
       new IgcCollectionOrbitData(ilist, tlist, tllist, orb, cam, dem_));
 }

@@ -16,8 +16,8 @@ BOOST_AUTO_TEST_CASE(basic)
   double y_pixel_res = -0.50;
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
   BOOST_CHECK_CLOSE(mi.lrc_x(), ulc_x + x_pixel_res * number_x_pixel, 1e-4);
@@ -30,7 +30,7 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(mi.resolution_x(), 27430.5112, 1e-4);
   BOOST_CHECK_CLOSE(mi.resolution_y(), 55302.0924, 1e-4);
   Geodetic ptexpect(ulc_y, ulc_x, 0);
-  boost::shared_ptr<GroundCoordinate> pt(
+  std::shared_ptr<GroundCoordinate> pt(
       mi.coordinate_converter().convert_from_coordinate(ulc_x, ulc_y));
   BOOST_CHECK(distance(ptexpect, *pt) < 1e-4);
   pt = mi.ground_coordinate(-0.5, -0.5);
@@ -53,7 +53,7 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_EQUAL(sub.number_y_pixel(), 40);
   BOOST_CHECK_CLOSE(sub.ulc_x(), ulc_x + 10 * x_pixel_res, 1e-4);
   BOOST_CHECK_CLOSE(sub.ulc_y(), ulc_y + 20 * y_pixel_res, 1e-4);
-  std::vector<boost::shared_ptr<GroundCoordinate>> gp;
+  std::vector<std::shared_ptr<GroundCoordinate>> gp;
   gp.push_back(mi.ground_coordinate(10.1, 20.1));
   gp.push_back(mi.ground_coordinate(10 + 28.9, 20 + 38.9));
   MapInfo sub2 = mi.cover(gp);
@@ -63,7 +63,7 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_EQUAL(sub2.number_y_pixel(), 40);
   BOOST_CHECK_CLOSE(sub2.ulc_x(), ulc_x + 10 * x_pixel_res, 1e-4);
   BOOST_CHECK_CLOSE(sub2.ulc_y(), ulc_y + 20 * y_pixel_res, 1e-4);
-  MapInfo mi2(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+  MapInfo mi2(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
               ulc_x + 10 * x_pixel_res, ulc_y - 20 * y_pixel_res,
               ulc_x + x_pixel_res * (number_x_pixel + 20),
               ulc_y + y_pixel_res * (number_y_pixel - 10), number_x_pixel + 10,
@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_EQUAL(mi3.number_y_pixel(), 190);
   BOOST_CHECK_CLOSE(mi3.ulc_x(), ulc_x + 10 * x_pixel_res, 1e-4);
   BOOST_CHECK_CLOSE(mi3.ulc_y(), ulc_y, 1e-4);
-  MapInfo mi4(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+  MapInfo mi4(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
               ulc_x + 300 * x_pixel_res, ulc_y + 300 * y_pixel_res,
               ulc_x + 400 * x_pixel_res, ulc_y + 600 * y_pixel_res,
               number_x_pixel, number_y_pixel);
@@ -102,8 +102,8 @@ BOOST_AUTO_TEST_CASE(rotated)
   param = 50, 0.02, 0.01, 60, -0.01, 0.02;
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             param, number_x_pixel, number_y_pixel);
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), param,
+             number_x_pixel, number_y_pixel);
   BOOST_CHECK_EQUAL(mi.number_x_pixel(), number_x_pixel);
   BOOST_CHECK_EQUAL(mi.number_y_pixel(), number_y_pixel);
   BOOST_CHECK_CLOSE(mi.ulc_x(), ulc_x, 1e-8);
@@ -150,8 +150,8 @@ BOOST_AUTO_TEST_CASE(rotated_change_coordinate_patch)
   param = -50, 0.02, 0.01, 60, -0.01, 0.02;
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             param, number_x_pixel, number_y_pixel);
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), param,
+             number_x_pixel, number_y_pixel);
   BOOST_CHECK_EQUAL(mi.number_x_pixel(), number_x_pixel);
   BOOST_CHECK_EQUAL(mi.number_y_pixel(), number_y_pixel);
   BOOST_CHECK_CLOSE(mi.ulc_x(), ulc_x, 1e-8);
@@ -204,7 +204,7 @@ BOOST_AUTO_TEST_CASE(rotated_change_coordinate_patch)
 
 BOOST_AUTO_TEST_CASE(empty_and_param)
 {
-  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
   // Empty map
   MapInfo e(conv, 10, 20, 11, 21, 0, 5);
   BOOST_CHECK_EQUAL(e.number_x_pixel(), 0);
@@ -243,7 +243,7 @@ BOOST_AUTO_TEST_CASE(assignment)
 {
   // Assignment is a deep copy, like the copy constructor, and works into
   // a default constructed MapInfo (an empty param).
-  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
   MapInfo m(conv, 10, 20, 11, 21, 4, 5);
   MapInfo m2;
   m2 = m;
@@ -260,7 +260,7 @@ BOOST_AUTO_TEST_CASE(assignment)
 
 BOOST_AUTO_TEST_CASE(change_geodetic360)
 {
-  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
   MapInfo m(conv, -170, 20, -160, 10, 10, 10);
   BOOST_CHECK(!m.is_geodetic_360());
   m.change_to_geodetic();
@@ -271,7 +271,7 @@ BOOST_AUTO_TEST_CASE(change_geodetic360)
   BOOST_CHECK_CLOSE(m.ulc_x(), 190, 1e-8);
   BOOST_CHECK_CLOSE(m.lrc_x(), 200, 1e-8);
   // Same ground location in either representation
-  boost::shared_ptr<GroundCoordinate> g = m.ground_coordinate(2, 3);
+  std::shared_ptr<GroundCoordinate> g = m.ground_coordinate(2, 3);
   BOOST_CHECK(distance(*g, Geodetic(20 - 3.5, -170 + 2.5, 0)) < 1e-4);
   // No-op if already there
   m.change_to_geodetic360();
@@ -286,7 +286,7 @@ BOOST_AUTO_TEST_CASE(change_geodetic360)
   m2.change_to_geodetic();
   BOOST_CHECK_CLOSE(m2.ulc_x(), 10, 1e-8);
   // Other coordinate systems can't be changed
-  boost::shared_ptr<CoordinateConverter> rconv(new GeodeticRadianConverter);
+  std::shared_ptr<CoordinateConverter> rconv(new GeodeticRadianConverter);
   MapInfo mr(rconv, 0.1, 0.2, 0.2, 0.1, 10, 10);
   BOOST_CHECK_THROW(mr.change_to_geodetic360(), Exception);
   BOOST_CHECK_THROW(mr.change_to_geodetic(), Exception);
@@ -308,7 +308,7 @@ BOOST_AUTO_TEST_CASE(change_geodetic360)
 
 BOOST_AUTO_TEST_CASE(subset_and_scale)
 {
-  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
   MapInfo m(conv, 50, 60, 60, 40, 100, 200);
   // Pixel is 0.1 degree in x, -0.1 in y
   MapInfo s1 = m.subset(10, 20, 30, 40);
@@ -343,7 +343,7 @@ BOOST_AUTO_TEST_CASE(subset_and_scale)
 
 BOOST_AUTO_TEST_CASE(scale_errors)
 {
-  MapInfo m(boost::make_shared<GeodeticConverter>(), 50, 60, 60, 40, 100, 200);
+  MapInfo m(std::make_shared<GeodeticConverter>(), 50, 60, 60, 40, 100, 200);
   // A scale of 0 used to give a map with INT_MIN pixels.
   BOOST_CHECK_THROW(m.scale(0, 1), Exception);
   BOOST_CHECK_THROW(m.scale(1, 0), Exception);
@@ -355,12 +355,12 @@ BOOST_AUTO_TEST_CASE(scale_errors)
 
 BOOST_AUTO_TEST_CASE(cover_errors)
 {
-  boost::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
+  std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter);
   MapInfo m(conv, 50, 60, 60, 40, 100, 200);
-  std::vector<boost::shared_ptr<GroundCoordinate>> pt;
-  pt.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(50, 52)));
+  std::vector<std::shared_ptr<GroundCoordinate>> pt;
+  pt.push_back(std::shared_ptr<GroundCoordinate>(new Geodetic(50, 52)));
   BOOST_CHECK_THROW(m.cover(pt, 0), Exception);
-  pt.push_back(boost::shared_ptr<GroundCoordinate>(new Geodetic(45, 55)));
+  pt.push_back(std::shared_ptr<GroundCoordinate>(new Geodetic(45, 55)));
   MapInfo c = m.cover(pt, 0);
   // Covers both points on pixel boundaries of m
   double x, y;
@@ -382,14 +382,14 @@ BOOST_AUTO_TEST_CASE(serialization)
   double y_pixel_res = -0.50;
   int number_x_pixel = 100;
   int number_y_pixel = 200;
-  boost::shared_ptr<MapInfo> mi(new MapInfo(
-      boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
-      ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  std::shared_ptr<MapInfo> mi(new MapInfo(
+      std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x, ulc_y,
+      ulc_x + x_pixel_res * number_x_pixel,
       ulc_y + y_pixel_res * number_y_pixel, number_x_pixel, number_y_pixel));
   std::string d = serialize_write_string(mi);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<MapInfo> mir = serialize_read_string<MapInfo>(d);
+  std::shared_ptr<MapInfo> mir = serialize_read_string<MapInfo>(d);
   BOOST_CHECK_CLOSE(mir->lrc_x(), ulc_x + x_pixel_res * number_x_pixel, 1e-4);
   BOOST_CHECK_CLOSE(mir->lrc_y(), ulc_y + y_pixel_res * number_y_pixel, 1e-4);
   BOOST_CHECK_EQUAL(mir->number_x_pixel(), number_x_pixel);

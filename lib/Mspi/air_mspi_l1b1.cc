@@ -35,10 +35,10 @@ GEOCAL_IMPLEMENT(AirMspiL1b1File);
 /// which is easily exceeded by opening just a few sequences.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<MSPI::Shared::L1B1Reader> AirMspiL1b1File::l1b1_reader() const
+std::shared_ptr<MSPI::Shared::L1B1Reader> AirMspiL1b1File::l1b1_reader() const
 {
 #ifdef HAVE_MSPI_SHARED
-  return boost::shared_ptr<MSPI::Shared::L1B1Reader>(
+  return std::shared_ptr<MSPI::Shared::L1B1Reader>(
       new MSPI::Shared::L1B1Reader(fname));
 #else
   throw Exception("This class requires that MSPI Shared library be available");
@@ -58,7 +58,7 @@ AirMspiL1b1File::AirMspiL1b1File(
   : fname(Fname), min_l1b1_line(Min_l1b1_line)
 {
 #ifdef HAVE_MSPI_SHARED
-  boost::shared_ptr<MSPI::Shared::L1B1Reader> l1read = l1b1_reader();
+  std::shared_ptr<MSPI::Shared::L1B1Reader> l1read = l1b1_reader();
   row_index_to_use_ = -1;
   for(int i = 0; i < number_row_index(); ++i)
     if(swath_name(i) == Swath_to_use)
@@ -179,7 +179,7 @@ void AirMspiL1b1File::read_tile(
 std::vector<Time> AirMspiL1b1File::time() const
 {
 #ifdef HAVE_MSPI_SHARED
-  boost::shared_ptr<MSPI::Shared::L1B1Reader> l1read = l1b1_reader();
+  std::shared_ptr<MSPI::Shared::L1B1Reader> l1read = l1b1_reader();
   Time tepoch = Time::parse_time(l1read->epoch());
   std::vector<double> toffset =
       l1read->read_time(row_number_to_use(), min_l1b1_line, size()[0]);
@@ -248,7 +248,7 @@ AirMspiL1b1::AirMspiL1b1(const std::string& Fname,
 /// Constructor.
 //-----------------------------------------------------------------------
 
-AirMspiL1b1::AirMspiL1b1(const boost::shared_ptr<AirMspiL1b1File>& L1b1_file,
+AirMspiL1b1::AirMspiL1b1(const std::shared_ptr<AirMspiL1b1File>& L1b1_file,
                          [[maybe_unused]] int Tile_number_line,
                          [[maybe_unused]] int Tile_number_sample,
                          [[maybe_unused]] unsigned int Number_tile)

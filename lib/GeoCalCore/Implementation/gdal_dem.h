@@ -21,12 +21,11 @@ namespace GeoCal {
 
 class GdalDem : public DemTiledFile {
 public:
-  explicit GdalDem(const std::string& Fname,
-                   const boost::shared_ptr<Datum>& D =
-                       boost::shared_ptr<Datum>(new NoDatum()),
-                   int Band_id = 1, bool Outside_dem_is_error = false,
-                   int Number_tile = 4, int Tile_number_line = -1,
-                   int Tile_number_sample = -1);
+  explicit GdalDem(
+      const std::string& Fname,
+      const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>(new NoDatum()),
+      int Band_id = 1, bool Outside_dem_is_error = false, int Number_tile = 4,
+      int Tile_number_line = -1, int Tile_number_sample = -1);
 
   //-----------------------------------------------------------------------
   /// Print to stream.
@@ -54,9 +53,9 @@ protected:
 private:
   std::string fname;
   int band_id_{};
-  boost::shared_ptr<GdalBase> gdal;
+  std::shared_ptr<GdalBase> gdal;
 
-  void initialize(const std::string& Fname, const boost::shared_ptr<Datum>& D,
+  void initialize(const std::string& Fname, const std::shared_ptr<Datum>& D,
                   int Band_id, bool Outside_dem_is_error, int Number_tile,
                   int Tile_number_line, int Tile_number_sample);
 
@@ -66,13 +65,13 @@ private:
 
   template<class T>
   void initialize_type(const std::string& Fname,
-                       const boost::shared_ptr<Datum>& D, int Band_id,
+                       const std::shared_ptr<Datum>& D, int Band_id,
                        int Number_tile, bool Outside_dem_is_error,
                        int Tile_number_line, int Tile_number_sample)
   {
-    boost::shared_ptr<Gdal<T>> t(new Gdal<T>(Fname, Band_id, Number_tile, false,
-                                             Tile_number_line,
-                                             Tile_number_sample));
+    std::shared_ptr<Gdal<T>> t(new Gdal<T>(Fname, Band_id, Number_tile, false,
+                                           Tile_number_line,
+                                           Tile_number_sample));
     gdal = t;
     DemTiledFile::initialize(t, D, t->map_info(), Outside_dem_is_error,
                              t->linear_unit_scale(), t->no_data_value());

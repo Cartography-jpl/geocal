@@ -90,7 +90,7 @@ SpicePlanetOrbit::SpicePlanetOrbit(
 }
 
 // Return orbit data
-boost::shared_ptr<OrbitData> SpicePlanetOrbit::orbit_data(Time T) const
+std::shared_ptr<OrbitData> SpicePlanetOrbit::orbit_data(Time T) const
 {
   kernel_list_.load_kernel();
   return PlanetFixed::orbit_data(target_name_, spacecraft_reference_frame_name_,
@@ -114,10 +114,11 @@ void SpicePlanetOrbit::print(std::ostream& Os) const
 /// calculates it. Also return Light_time.
 //-----------------------------------------------------------------------
 
-void SpicePlanetOrbit::surface_intersect(
-    const Time& T, const ScLookVector& Slv,
-    boost::shared_ptr<GroundCoordinate>& Gc, double& Light_time,
-    const std::string& Corr_type, const std::string& Method) const
+void SpicePlanetOrbit::surface_intersect(const Time& T, const ScLookVector& Slv,
+                                         std::shared_ptr<GroundCoordinate>& Gc,
+                                         double& Light_time,
+                                         const std::string& Corr_type,
+                                         const std::string& Method) const
 {
   kernel_list_.load_kernel();
   SpiceHelper::surface_intersect(T, naif_id_, target_name_,

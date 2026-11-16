@@ -26,8 +26,8 @@ public:
   /// in.
   //-----------------------------------------------------------------------
 
-  GeometricModelImage(const boost::shared_ptr<RasterImage>& Data,
-                      const boost::shared_ptr<GeometricModel>& Geom_model,
+  GeometricModelImage(const std::shared_ptr<RasterImage>& Data,
+                      const std::shared_ptr<GeometricModel>& Geom_model,
                       int Number_line, int Number_sample,
                       double Fill_value = 0.0,
                       interpolation_type Interpolation_type = BILINEAR)
@@ -38,8 +38,8 @@ public:
   void print(std::ostream& Os) const override;
   interpolation_type itype() const { return itype_; }
   double fill_value() const { return fill_value_; }
-  const boost::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
-  const boost::shared_ptr<GeometricModel>& geometric_model() const
+  const std::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
+  const std::shared_ptr<GeometricModel>& geometric_model() const
   {
     return model;
   }
@@ -52,8 +52,8 @@ protected:
 private:
   double fill_value_{};
   interpolation_type itype_ = BILINEAR;
-  boost::shared_ptr<RasterImage> raw_data_;
-  boost::shared_ptr<GeometricModel> model;
+  std::shared_ptr<RasterImage> raw_data_;
+  std::shared_ptr<GeometricModel> model;
   GEOCAL_SERIALIZABLE();
 };
 }

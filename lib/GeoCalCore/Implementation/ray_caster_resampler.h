@@ -33,8 +33,8 @@ namespace GeoCal {
 
 class RayCasterResampler : public Printable<RayCasterResampler> {
 public:
-  RayCasterResampler(const boost::shared_ptr<RayCaster>& Ray_caster,
-                     const boost::shared_ptr<MapInfo>& Map_info);
+  RayCasterResampler(const std::shared_ptr<RayCaster>& Ray_caster,
+                     const std::shared_ptr<MapInfo>& Map_info);
   void ray_cast_step(blitz::Array<int, 6> Ray_cast_res);
   void final_rad_step(const RasterImage& Input_img,
                       blitz::Array<int, 6> Ray_cast_res,
@@ -44,12 +44,12 @@ public:
                              blitz::Array<int, 6> Ray_cast_res,
                              blitz::Array<double, 2> Rad_res,
                              blitz::Array<int, 2> Scratch_count);
-  const boost::shared_ptr<RayCaster>& ray_caster() const { return ray_caster_; }
-  const boost::shared_ptr<MapInfo>& map_info() const { return mi_; }
+  const std::shared_ptr<RayCaster>& ray_caster() const { return ray_caster_; }
+  const std::shared_ptr<MapInfo>& map_info() const { return mi_; }
   virtual void print(std::ostream& Os) const { Os << "RayCasterResampler\n"; }
 private:
-  boost::shared_ptr<RayCaster> ray_caster_;
-  boost::shared_ptr<MapInfo> mi_;
+  std::shared_ptr<RayCaster> ray_caster_;
+  std::shared_ptr<MapInfo> mi_;
   RayCasterResampler() = default;
   GEOCAL_SERIALIZABLE();
 };

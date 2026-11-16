@@ -72,7 +72,7 @@ BOOST_AUTO_TEST_CASE(aircraft_orbit_data)
 BOOST_AUTO_TEST_CASE(aircraft_orbit_data_conversion)
 {
   std::array<double, 3> vel_fixed = {{100.0, 200.0, 300.0}};
-  boost::shared_ptr<QuaternionOrbitData> od1(
+  std::shared_ptr<QuaternionOrbitData> od1(
       new AircraftOrbitData(Time::time_pgs(100.0), Geodetic(30, 40, 100),
                             vel_fixed, 5.0, 10.0, 20.0));
   AircraftOrbitData od2(*od1);
@@ -86,7 +86,7 @@ BOOST_AUTO_TEST_CASE(aircraft_orbit_data_conversion2)
 {
   double hpr[3] = {-1.4639910e+02, 1.6479492e-02, -6.2622070e-01};
   std::array<double, 3> vel_fixed = {{100.0, 200.0, 300.0}};
-  boost::shared_ptr<QuaternionOrbitData> od1(
+  std::shared_ptr<QuaternionOrbitData> od1(
       new AircraftOrbitData(Time::time_pgs(100.0), Geodetic(30, 40, 100),
                             vel_fixed, hpr[2], hpr[1], hpr[0]));
   AircraftOrbitData od2(*od1);
@@ -151,12 +151,12 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
 
   std::array<double, 3> vel_fixed = {{0.0, 0.0, 0.0}};
-  boost::shared_ptr<AircraftOrbitData> od(new AircraftOrbitData(
+  std::shared_ptr<AircraftOrbitData> od(new AircraftOrbitData(
       Time::time_pgs(100.0), Geodetic(0, 0, 100), vel_fixed, 0.0, 0.0, 0.0));
   std::string d = serialize_write_string(od);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<AircraftOrbitData> odr =
+  std::shared_ptr<AircraftOrbitData> odr =
       serialize_read_string<AircraftOrbitData>(d);
 }
 

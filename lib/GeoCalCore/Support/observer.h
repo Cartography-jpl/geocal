@@ -1,8 +1,7 @@
 #pragma once
 #include "null_deleter.h"
 #include "generic_object.h"
-#include <boost/shared_ptr.hpp>
-#include <boost/weak_ptr.hpp>
+#include <memory>
 #include <list>
 #include <vector>
 #include <iostream>
@@ -72,7 +71,7 @@ public:
 private:
   // Shared ptr that we can use to get weak_ptr to. This object has
   // exactly the same lifetime as the containing object.
-  boost::shared_ptr<Observer> this_obj;
+  std::shared_ptr<Observer> this_obj;
   friend class Observable<T>;
 };
 
@@ -131,7 +130,7 @@ public:
   /// the Observer class description for details.
   //-----------------------------------------------------------------------
 
-  void add_observer_and_keep_reference(boost::shared_ptr<Observer<T>>& Obs)
+  void add_observer_and_keep_reference(std::shared_ptr<Observer<T>>& Obs)
   {
     ref_list.push_back(Obs);
     add_observer(*Obs);
@@ -151,8 +150,8 @@ protected:
   void notify_update_do(const T& Self)
   {
     clean_dead_ptr();
-    for(boost::weak_ptr<Observer<T>>& t : olist) {
-      boost::shared_ptr<Observer<T>> t2 = t.lock();
+    for(std::weak_ptr<Observer<T>>& t : olist) {
+      std::shared_ptr<Observer<T>> t2 = t.lock();
       if(t2)
         t2->notify_update(Self);
     }
@@ -164,21 +163,21 @@ protected:
 
   void add_observer_do(Observer<T>& Obs, T& t)
   {
-    olist.push_back(boost::weak_ptr<Observer<T>>(Obs.this_obj));
+    olist.push_back(std::weak_ptr<Observer<T>>(Obs.this_obj));
     Obs.notify_add(t);
     Obs.notify_add();
   }
 
   void add_observer_do(Observer<T>& Obs)
   {
-    olist.push_back(boost::weak_ptr<Observer<T>>(Obs.this_obj));
+    olist.push_back(std::weak_ptr<Observer<T>>(Obs.this_obj));
     Obs.notify_add();
   }
 
   class PointerEqual {
   public:
     explicit PointerEqual(Observer<T>* t) : t_(t) {}
-    bool operator()(const boost::weak_ptr<Observer<T>>& w)
+    bool operator()(const std::weak_ptr<Observer<T>>& w)
     {
       return w.lock().get() == t_;
     }
@@ -206,10 +205,7 @@ protected:
 
   class PointerDead {
   public:
-    bool operator()(const boost::weak_ptr<Observer<T>>& w)
-    {
-      return w.expired();
-    }
+    bool operator()(const std::weak_ptr<Observer<T>>& w) { return w.expired(); }
   };
   //-----------------------------------------------------------------------
   /// Remove any dead pointers.
@@ -219,7 +215,7 @@ protected:
     PointerDead p;
     olist.remove_if(p);
   }
-  std::list<boost::weak_ptr<Observer<T>>> olist;
-  std::vector<boost::shared_ptr<Observer<T>>> ref_list;
+  std::list<std::weak_ptr<Observer<T>>> olist;
+  std::vector<std::shared_ptr<Observer<T>>> ref_list;
 };
 }

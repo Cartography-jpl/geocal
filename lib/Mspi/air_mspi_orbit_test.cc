@@ -13,8 +13,8 @@ public:
     epoch = Time::parse_time("1997-08-25T19:33:52.905714Z");
     // This corresponds to what the DidDem returns. We hardcode this, so
     // the unit test isn't dependent on having the DidDem available.
-    boost::shared_ptr<Datum> datum(new SimpleDatum(-26));
-    boost::shared_ptr<MspiGimbal> gimbal(new MspiGimbal(0, 0, 0));
+    std::shared_ptr<Datum> datum(new SimpleDatum(-26));
+    std::shared_ptr<MspiGimbal> gimbal(new MspiGimbal(0, 0, 0));
     try {
       // This might fail if GDAL doesn't support hdf
       orb.reset(new AirMspiOrbit(
@@ -23,7 +23,7 @@ public:
       return;
     }
   }
-  boost::shared_ptr<AirMspiOrbit> orb;
+  std::shared_ptr<AirMspiOrbit> orb;
   Time epoch;
 };
 
@@ -133,7 +133,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   Time t1 = epoch + 10;
   Time t2 = epoch + 10.5;
   Time t3 = epoch + 11.0;
-  boost::shared_ptr<CartesianFixed> p1, p2, p3;
+  std::shared_ptr<CartesianFixed> p1, p2, p3;
   p1 = Eci(-4.04227e+06, 2.89117e+06, 4.01598e+06).convert_to_cf(t1);
   p2 = Eci(-4.04237e+06, 2.89102e+06, 4.01598e+06).convert_to_cf(t2);
   p3 = Eci(-4.04248e+06, 2.89087e+06, 4.01598e+06).convert_to_cf(t3);
@@ -152,8 +152,8 @@ BOOST_AUTO_TEST_CASE(derivative_ci)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianInertial> p0 = orb->position_ci(t2.value());
-  boost::shared_ptr<CartesianInertial> p1 = orb->position_ci(t2.value() + eps);
+  std::shared_ptr<CartesianInertial> p0 = orb->position_ci(t2.value());
+  std::shared_ptr<CartesianInertial> p1 = orb->position_ci(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
@@ -177,8 +177,8 @@ BOOST_AUTO_TEST_CASE(derivative_cf)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianFixed> p0 = orb->position_cf(t2.value());
-  boost::shared_ptr<CartesianFixed> p1 = orb->position_cf(t2.value() + eps);
+  std::shared_ptr<CartesianFixed> p0 = orb->position_cf(t2.value());
+  std::shared_ptr<CartesianFixed> p1 = orb->position_cf(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
@@ -317,7 +317,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<AirMspiOrbit> orbr = serialize_read_string<AirMspiOrbit>(d);
+  std::shared_ptr<AirMspiOrbit> orbr = serialize_read_string<AirMspiOrbit>(d);
   BOOST_CHECK(orb->file_name() ==
               test_data_dir() + "airmspi_orbit_file_test.hdf");
   BOOST_CHECK(orbr->flight_description() ==
@@ -331,7 +331,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   Time t1 = epoch + 10;
   Time t2 = epoch + 10.5;
   Time t3 = epoch + 11.0;
-  boost::shared_ptr<CartesianFixed> p1, p2, p3;
+  std::shared_ptr<CartesianFixed> p1, p2, p3;
   p1 = Eci(-4.04227e+06, 2.89117e+06, 4.01598e+06).convert_to_cf(t1);
   p2 = Eci(-4.04237e+06, 2.89102e+06, 4.01598e+06).convert_to_cf(t2);
   p3 = Eci(-4.04248e+06, 2.89087e+06, 4.01598e+06).convert_to_cf(t3);

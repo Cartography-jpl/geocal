@@ -54,9 +54,8 @@ GEOCAL_IMPLEMENT(AirMspiIgcCollection);
 //-----------------------------------------------------------------------
 
 AirMspiIgcCollection::AirMspiIgcCollection(
-    const boost::shared_ptr<Orbit>& Orb,
-    const boost::shared_ptr<MspiCamera>& Cam,
-    const boost::shared_ptr<MspiGimbal>& Gim, const boost::shared_ptr<Dem>& D,
+    const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<MspiCamera>& Cam,
+    const std::shared_ptr<MspiGimbal>& Gim, const std::shared_ptr<Dem>& D,
     const std::vector<std::string>& L1b1_file_name,
     const std::string& Swath_to_use, int Dem_resolution,
     const std::string& Base_directory)
@@ -82,9 +81,8 @@ AirMspiIgcCollection::AirMspiIgcCollection(
 //-----------------------------------------------------------------------
 
 AirMspiIgcCollection::AirMspiIgcCollection(
-    const boost::shared_ptr<Orbit>& Orb,
-    const boost::shared_ptr<MspiCamera>& Cam,
-    const boost::shared_ptr<MspiGimbal>& Gim, const boost::shared_ptr<Dem>& D,
+    const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<MspiCamera>& Cam,
+    const std::shared_ptr<MspiGimbal>& Gim, const std::shared_ptr<Dem>& D,
     const std::string& Master_config_file,
     const std::vector<std::string>& L1b1_file_name,
     const std::string& Swath_to_use, int Dem_resolution,
@@ -133,10 +131,8 @@ AirMspiIgcCollection::AirMspiIgcCollection(
     if(extra_config[0] != '/')
       extra_config = base_directory + "/" + extra_config;
   }
-  boost::shared_ptr<MspiCamera> mspi_camera(
-      new MspiCamera(fname, extra_config));
-  boost::shared_ptr<MspiGimbal> mspi_gimbal(
-      new MspiGimbal(fname, extra_config));
+  std::shared_ptr<MspiCamera> mspi_camera(new MspiCamera(fname, extra_config));
+  std::shared_ptr<MspiGimbal> mspi_gimbal(new MspiGimbal(fname, extra_config));
   camera_ = mspi_camera;
   gimbal_ = mspi_gimbal;
 
@@ -149,12 +145,12 @@ AirMspiIgcCollection::AirMspiIgcCollection(
 
   // Get DEM set up
   if(c.value<std::string>("terrain_dem_type") == "usgs") {
-    boost::shared_ptr<Datum> datum(
+    std::shared_ptr<Datum> datum(
         new DidDatum(c.value<std::string>("MSL_DATA")));
     dem.reset(new UsgsDem(c.value<std::string>("USGSDATA"), true, datum));
     dem_resolution = 10.0;
   } else if(c.value<std::string>("terrain_dem_type") == "srtm_90m") {
-    boost::shared_ptr<Datum> datum(
+    std::shared_ptr<Datum> datum(
         new DidDatum(c.value<std::string>("MSL_DATA")));
     dem.reset(new Srtm90mDem(c.value<std::string>("USGSDATA"), false, datum));
     dem_resolution = 90.0;
@@ -254,14 +250,14 @@ void AirMspiIgcCollection::calc_min_max_l1b1_line()
 /// evaluation of necessary.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<AirMspiIgc>
+std::shared_ptr<AirMspiIgc>
 AirMspiIgcCollection::air_mspi_igc(int Image_index) const
 {
   range_check(Image_index, 0, number_image());
   // We create igc using lazy evaluation, so if this is empty go ahead
   // and add enough space to hold all the data.
   if(igc.empty()) {
-    boost::shared_ptr<AirMspiIgc> null_ptr;
+    std::shared_ptr<AirMspiIgc> null_ptr;
     igc.insert(igc.end(), static_cast<std::size_t>(number_image()), null_ptr);
   }
   if(!igc[static_cast<std::size_t>(Image_index)]) {
@@ -275,10 +271,10 @@ AirMspiIgcCollection::air_mspi_igc(int Image_index) const
 }
 
 // see base class for description.
-boost::shared_ptr<IgcCollection>
+std::shared_ptr<IgcCollection>
 AirMspiIgcCollection::subset(const std::vector<int>& Index_set) const
 {
-  return boost::shared_ptr<IgcCollection>(
+  return std::shared_ptr<IgcCollection>(
       new AirMspiIgcCollection(*this, Index_set));
 }
 

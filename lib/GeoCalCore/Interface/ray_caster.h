@@ -2,7 +2,7 @@
 #include "printable.h"
 #include "ecr.h"
 #include <blitz/array.h>
-#include <boost/make_shared.hpp>
+#include <memory>
 
 namespace GeoCal {
 class RasterImage; // Forward declaration.
@@ -29,7 +29,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
   explicit RayCaster(
-      const boost::shared_ptr<CartesianFixed>& Cf = boost::make_shared<Ecr>())
+      const std::shared_ptr<CartesianFixed>& Cf = std::make_shared<Ecr>())
     : cf(Cf)
   {
   }
@@ -39,10 +39,7 @@ public:
   /// RayCaster, for example Ecr for the earth.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<CartesianFixed>& cartesian_fixed() const
-  {
-    return cf;
-  }
+  const std::shared_ptr<CartesianFixed>& cartesian_fixed() const { return cf; }
 
   //-----------------------------------------------------------------------
   /// The smallest position covered by this class.
@@ -98,7 +95,7 @@ public:
 
   virtual int shape(int I) const = 0;
 protected:
-  boost::shared_ptr<CartesianFixed> cf;
+  std::shared_ptr<CartesianFixed> cf;
 private:
   blitz::Array<double, 2> rad;
   GEOCAL_SERIALIZABLE();

@@ -69,7 +69,7 @@ void VicarRasterImage::initialize(int Band_id, int Number_line_per_tile,
 /// utility routine works out the logic for this.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RasterImage>
+std::shared_ptr<RasterImage>
 GeoCal::vicar_open(const std::string& Fname, int Band_id,
                    VicarFile::access_type Access, bool Favor_memory_mapped,
                    int Number_line_per_tile, int Number_tile,
@@ -91,10 +91,10 @@ GeoCal::vicar_open(const std::string& Fname, int Band_id,
     e << "Unknown access type " << Access;
     throw e;
   }
-  boost::shared_ptr<RasterImage> res;
+  std::shared_ptr<RasterImage> res;
   try {
     if(Favor_memory_mapped) {
-      boost::shared_ptr<VicarLiteRasterImage> f2(new VicarLiteRasterImage(
+      std::shared_ptr<VicarLiteRasterImage> f2(new VicarLiteRasterImage(
           Fname, Band_id, access_lite, -1, -1, Force_area_pixel));
       if(!f2->is_compressed()) // Can only use memory mapped for
                                // uncompressed files.

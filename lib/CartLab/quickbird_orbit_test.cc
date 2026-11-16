@@ -17,7 +17,7 @@ public:
     orb.reset(new QuickBirdOrbit(fname));
     t = Time::parse_time("2006-01-06T03:38:49.805725Z") + 2.0;
   }
-  boost::shared_ptr<Orbit> orb;
+  std::shared_ptr<Orbit> orb;
   Time t;
 };
 BOOST_FIXTURE_TEST_SUITE(quickbird_orbit, QuickbirdOrbitFixture)
@@ -116,11 +116,11 @@ BOOST_AUTO_TEST_CASE(orbit)
 {
   BOOST_CHECK(fabs(orb->min_time() -
                    Time::parse_time("2006-01-06T03:38:26.790529Z")) < 1e-3);
-  boost::shared_ptr<Camera> cam(new QuickBirdCamera);
+  std::shared_ptr<Camera> cam(new QuickBirdCamera);
   Time tstart = Time::parse_time("2006-01-06T03:38:49.805725Z");
   Time tend = tstart + 4.235362;
   double tspace = 4.235362 / 29224;
-  boost::shared_ptr<TimeTable> tt(
+  std::shared_ptr<TimeTable> tt(
       new ConstantSpacingTimeTable(tstart, tend, tspace));
   Ipi ipi(orb, cam, 0, orb->min_time(), orb->max_time(), tt);
   ImageCoordinate ic;
@@ -134,8 +134,8 @@ BOOST_AUTO_TEST_CASE(derivative_ci)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianInertial> p0 = orb->position_ci(t2.value());
-  boost::shared_ptr<CartesianInertial> p1 = orb->position_ci(t2.value() + eps);
+  std::shared_ptr<CartesianInertial> p0 = orb->position_ci(t2.value());
+  std::shared_ptr<CartesianInertial> p1 = orb->position_ci(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
@@ -154,8 +154,8 @@ BOOST_AUTO_TEST_CASE(derivative_cf)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianFixed> p0 = orb->position_cf(t2.value());
-  boost::shared_ptr<CartesianFixed> p1 = orb->position_cf(t2.value() + eps);
+  std::shared_ptr<CartesianFixed> p0 = orb->position_cf(t2.value());
+  std::shared_ptr<CartesianFixed> p1 = orb->position_cf(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
@@ -272,7 +272,7 @@ BOOST_AUTO_TEST_CASE(position_at_node_and_print)
   // tabulated values (as an independent check on the interpolation).
   for(int k : {10, 100, 1000}) {
     Time tk = e.min_time() + k * e.time_spacing();
-    boost::shared_ptr<CartesianFixed> p = orb->position_cf(tk);
+    std::shared_ptr<CartesianFixed> p = orb->position_cf(tk);
     BOOST_CHECK_SMALL(
         p->position[0] - e.ephemeris()[static_cast<std::size_t>(k)][0], 1e-2);
     BOOST_CHECK_SMALL(
@@ -306,8 +306,8 @@ BOOST_AUTO_TEST_CASE(position_at_node_and_print)
                     std::exception);
   // Constructing with the ephemeris and attitude names gives the same
   QuickBirdOrbit orb2(base + ".EPH", base + ".ATT");
-  boost::shared_ptr<CartesianFixed> p1 = orb->position_cf(t);
-  boost::shared_ptr<CartesianFixed> p2 = orb2.position_cf(t);
+  std::shared_ptr<CartesianFixed> p1 = orb->position_cf(t);
+  std::shared_ptr<CartesianFixed> p2 = orb2.position_cf(t);
   BOOST_CHECK(distance(*p1, *p2) < 1e-6);
 }
 
@@ -319,7 +319,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<QuickBirdOrbit> orbr =
+  std::shared_ptr<QuickBirdOrbit> orbr =
       serialize_read_string<QuickBirdOrbit>(d);
   BOOST_CHECK(fabs(orbr->min_time() -
                    Time::parse_time("2006-01-06T03:38:26.790529Z")) < 1e-3);

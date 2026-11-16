@@ -22,7 +22,7 @@ public:
     orb.reset(new SpotOrbit(tr, eph, tr, ypr));
     t = tr[0] + (tr[1] - tr[0]) / 2;
   }
-  boost::shared_ptr<SpotOrbit> orb;
+  std::shared_ptr<SpotOrbit> orb;
   std::vector<Time> tr;
   Time t;
 };
@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<Orbit> orbr = serialize_read_string<Orbit>(d);
+  std::shared_ptr<Orbit> orbr = serialize_read_string<Orbit>(d);
   BOOST_CHECK_CLOSE(orbr->min_time() - tr[0], 0, 1e-6);
   BOOST_CHECK_CLOSE(orbr->max_time() - tr[1], 0, 1e-6);
   BOOST_CHECK_CLOSE(orbr->position_cf(t)->position[0], -2143442.64665, 1e-4);
@@ -99,8 +99,8 @@ BOOST_AUTO_TEST_CASE(derivative_ci)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianInertial> p0 = orb->position_ci(t2.value());
-  boost::shared_ptr<CartesianInertial> p1 = orb->position_ci(t2.value() + eps);
+  std::shared_ptr<CartesianInertial> p0 = orb->position_ci(t2.value());
+  std::shared_ptr<CartesianInertial> p1 = orb->position_ci(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;
@@ -123,8 +123,8 @@ BOOST_AUTO_TEST_CASE(derivative_cf)
   TimeWithDerivative t2 =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(t.pgs(), 0, 1));
   double eps = 1e-3;
-  boost::shared_ptr<CartesianFixed> p0 = orb->position_cf(t2.value());
-  boost::shared_ptr<CartesianFixed> p1 = orb->position_cf(t2.value() + eps);
+  std::shared_ptr<CartesianFixed> p0 = orb->position_cf(t2.value());
+  std::shared_ptr<CartesianFixed> p1 = orb->position_cf(t2.value() + eps);
   Array<double, 2> jac_fd(3, 1);
   jac_fd(0, 0) = (p1->position[0] - p0->position[0]) / eps;
   jac_fd(1, 0) = (p1->position[1] - p0->position[1]) / eps;

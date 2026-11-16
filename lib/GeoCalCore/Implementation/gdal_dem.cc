@@ -44,7 +44,7 @@ GEOCAL_SPLIT_IMPLEMENT(GdalDem);
 /// this in, we use the blocking size of the underlying dataset.
 //-----------------------------------------------------------------------
 
-GdalDem::GdalDem(const std::string& Fname, const boost::shared_ptr<Datum>& D,
+GdalDem::GdalDem(const std::string& Fname, const std::shared_ptr<Datum>& D,
                  int Band_id, bool Outside_dem_is_error, int Number_tile,
                  int Tile_number_line, int Tile_number_sample)
 {
@@ -57,7 +57,7 @@ GdalDem::GdalDem(const std::string& Fname, const boost::shared_ptr<Datum>& D,
 //-----------------------------------------------------------------------
 
 void GdalDem::initialize(const std::string& Fname,
-                         const boost::shared_ptr<Datum>& D, int Band_id,
+                         const std::shared_ptr<Datum>& D, int Band_id,
                          bool Outside_dem_is_error, int Number_tile,
                          int Tile_number_line, int Tile_number_sample)
 {

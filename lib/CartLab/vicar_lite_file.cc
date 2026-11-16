@@ -408,7 +408,7 @@ MapInfo VicarLiteFile::map_info() const
       throw Exception("We don't work with 3-D data for file " + fname_);
     blitz::Array<double, 1> param(6);
     param = a[0][3], a[0][0], a[0][1], a[1][3], a[1][0], a[1][1];
-    MapInfo res(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+    MapInfo res(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
                 param, number_sample(), number_line());
     return res;
   }
@@ -450,8 +450,8 @@ MapInfo VicarLiteFile::map_info() const
       is_point = true;
     }
   }
-  MapInfo res(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-              lon, lat, lon + number_sample() * lon_scale,
+  MapInfo res(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), lon,
+              lat, lon + number_sample() * lon_scale,
               lat + number_line() * lat_scale, number_sample(), number_line(),
               is_point);
   return res;
@@ -572,7 +572,7 @@ Rpc VicarLiteFile::rpc() const
 /// file.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<Rsm> VicarLiteFile::rsm() const
+std::shared_ptr<Rsm> VicarLiteFile::rsm() const
 {
   std::string fname;
   if(has_label("GEOTIFF RSM_NITF_FILE"))
@@ -598,7 +598,7 @@ boost::shared_ptr<Rsm> VicarLiteFile::rsm() const
 /// file.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<ImageGroundConnection> VicarLiteFile::igc_glas_gfm() const
+std::shared_ptr<ImageGroundConnection> VicarLiteFile::igc_glas_gfm() const
 {
   std::string fname;
   if(has_label("GEOTIFF GLAS_GFM_NITF_FILE"))

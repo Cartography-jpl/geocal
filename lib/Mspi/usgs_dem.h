@@ -29,9 +29,8 @@ private:
 *******************************************************************/
 class UsgsDem : public DemMapInfo {
 public:
-  explicit UsgsDem(
-      const std::string& Dir, bool Outside_dem_is_error = true,
-      const boost::shared_ptr<Datum>& D = boost::shared_ptr<Datum>());
+  explicit UsgsDem(const std::string& Dir, bool Outside_dem_is_error = true,
+                   const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>());
 
   void change_to_geodetic360() override
   {
@@ -90,7 +89,7 @@ protected:
     return f->unchecked_read(Y_index, X_index);
   }
 private:
-  boost::shared_ptr<UsgsDemData> f;
+  std::shared_ptr<UsgsDemData> f;
   UsgsDem() = default;
   GEOCAL_SERIALIZABLE_SPLIT();
 };

@@ -2,7 +2,7 @@
 #include "gdal_dem.h"
 #include "gdal_datum.h"
 #include "gdal_raster_image.h"
-#include <boost/make_shared.hpp>
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(gdal_dem, GlobalFixture)
@@ -10,7 +10,7 @@ BOOST_FIXTURE_TEST_SUITE(gdal_dem, GlobalFixture)
 BOOST_AUTO_TEST_CASE(gdal_dem_test)
 {
   std::string fname = test_data_dir() + "cib_sample.img";
-  GdalDem d(fname, boost::shared_ptr<Datum>(new SimpleDatum(10)));
+  GdalDem d(fname, std::shared_ptr<Datum>(new SimpleDatum(10)));
   Geodetic g1(35.895, 44.800, 100);
   BOOST_CHECK_CLOSE(d.height_datum(g1), 69.6, 1e-4);
   BOOST_CHECK_CLOSE(d.height_reference_surface(g1), 69.6 + 10.0, 1e-4);
@@ -29,7 +29,7 @@ BOOST_AUTO_TEST_CASE(gdal_dem_scale)
   // actual test.
 
   std::string fname = test_data_dir() + "dem_foot.tif";
-  GdalDem d(fname, boost::shared_ptr<Datum>(new SimpleDatum(10)));
+  GdalDem d(fname, std::shared_ptr<Datum>(new SimpleDatum(10)));
   Geodetic g1(34, -117.9);
   BOOST_CHECK_CLOSE(d.height_datum(g1), 133.502667, 1e-4);
   BOOST_CHECK_CLOSE(d.height_reference_surface(g1), 133.502667 + 10.0, 1e-4);
@@ -44,9 +44,9 @@ double plane(double lat, double lon)
 
 void make_plane_dem(const std::string& fname, int dt, bool with_map)
 {
-  MapInfo mi(boost::make_shared<GeodeticConverter>(), 44.0, 35.5, 44.5, 35.0,
-             50, 50);
-  boost::shared_ptr<GdalRasterImage> img;
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 44.0, 35.5, 44.5, 35.0, 50,
+             50);
+  std::shared_ptr<GdalRasterImage> img;
   if(with_map)
     img.reset(new GdalRasterImage(fname, "GTiff", mi, 1, dt));
   else
@@ -67,7 +67,7 @@ BOOST_AUTO_TEST_CASE(synthetic_dem_types)
   for(int dt : types) {
     std::string fname = "test_out/gdal_dem_plane" + std::to_string(dt) + ".tif";
     make_plane_dem(fname, dt, true);
-    GdalDem d(fname, boost::make_shared<SimpleDatum>(5));
+    GdalDem d(fname, std::make_shared<SimpleDatum>(5));
     for(double lat : {35.1, 35.2345, 35.4})
       for(double lon : {44.1, 44.3333, 44.4}) {
         Geodetic g(lat, lon, 0);
@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(outside_dem)
 {
   make_plane_dem("test_out/gdal_dem_plane_o.tif", GdalRasterImage::Float32,
                  true);
-  GdalDem d("test_out/gdal_dem_plane_o.tif", boost::make_shared<NoDatum>(), 1,
+  GdalDem d("test_out/gdal_dem_plane_o.tif", std::make_shared<NoDatum>(), 1,
             true);
   BOOST_CHECK_SMALL(d.height_datum(Geodetic(35.2, 44.2, 0)) - plane(35.2, 44.2),
                     1e-3);
@@ -110,7 +110,7 @@ BOOST_AUTO_TEST_CASE(integer_dem_and_failures)
   BOOST_CHECK_THROW(GdalDem("test_out/gdal_dem_nomap.tif"), Exception);
   BOOST_CHECK_THROW(GdalDem("test_out/gdal_dem_missing.tif"), Exception);
   BOOST_CHECK_THROW(
-      GdalDem("test_out/gdal_dem_int16.tif", boost::make_shared<NoDatum>(), 2),
+      GdalDem("test_out/gdal_dem_int16.tif", std::make_shared<NoDatum>(), 2),
       Exception);
 }
 
@@ -120,10 +120,10 @@ BOOST_AUTO_TEST_CASE(synthetic_serialization)
     return;
   make_plane_dem("test_out/gdal_dem_plane_s.tif", GdalRasterImage::Float32,
                  true);
-  boost::shared_ptr<Dem> dem(new GdalDem("test_out/gdal_dem_plane_s.tif",
-                                         boost::make_shared<SimpleDatum>(3), 1,
-                                         true, 2));
-  boost::shared_ptr<GdalDem> demr =
+  std::shared_ptr<Dem> dem(new GdalDem("test_out/gdal_dem_plane_s.tif",
+                                       std::make_shared<SimpleDatum>(3), 1,
+                                       true, 2));
+  std::shared_ptr<GdalDem> demr =
       serialize_read_string<GdalDem>(serialize_write_string(dem));
   Geodetic g(35.3, 44.2, 0);
   BOOST_CHECK_SMALL(demr->height_reference_surface(g) - (plane(35.3, 44.2) + 3),
@@ -139,12 +139,12 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
 
   std::string fname = test_data_dir() + "cib_sample.img";
-  boost::shared_ptr<Dem> dem(
-      new GdalDem(fname, boost::shared_ptr<Datum>(new SimpleDatum(10))));
+  std::shared_ptr<Dem> dem(
+      new GdalDem(fname, std::shared_ptr<Datum>(new SimpleDatum(10))));
   std::string d = serialize_write_string(dem);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<GdalDem> demr = serialize_read_string<GdalDem>(d);
+  std::shared_ptr<GdalDem> demr = serialize_read_string<GdalDem>(d);
   Geodetic g1(35.895, 44.800, 100);
   BOOST_CHECK_CLOSE(demr->height_reference_surface(g1), 69.6 + 10.0, 1e-4);
 }

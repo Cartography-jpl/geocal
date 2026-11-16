@@ -346,7 +346,7 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
               Min_sample + (Max_sample - Min_sample) / (nsample_fit_ - 1.0) * j;
           double h =
               Min_height + (Max_height - Min_height) / (nheight_fit_ - 1.0) * k;
-          boost::shared_ptr<GroundCoordinate> gc =
+          std::shared_ptr<GroundCoordinate> gc =
               Igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h);
           line.push_back(ln);
           sample.push_back(smp);
@@ -382,7 +382,7 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
               min_y() + (max_y() - min_y()) / (nsecond_pass_fit_ - 1) * j;
           double zv =
               min_z() + (max_z() - min_z()) / (nsecond_pass_fit_ - 1) * k;
-          boost::shared_ptr<GroundCoordinate> gc =
+          std::shared_ptr<GroundCoordinate> gc =
               Cconv.convert_from_coordinate(xv, yv, zv);
           ImageCoordinate ic;
           bool success;
@@ -545,10 +545,10 @@ std::string RsmRationalPolynomial::tre_string() const
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<RsmRationalPolynomial>
+std::shared_ptr<RsmRationalPolynomial>
 RsmRationalPolynomial::read_tre_string(const std::string& Tre_in)
 {
-  boost::shared_ptr<RsmRationalPolynomial> res(new RsmRationalPolynomial);
+  std::shared_ptr<RsmRationalPolynomial> res(new RsmRationalPolynomial);
   res->nline_fit_ = 20;
   res->nsample_fit_ = 20;
   res->nheight_fit_ = 20;

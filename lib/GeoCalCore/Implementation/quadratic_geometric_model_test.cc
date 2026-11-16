@@ -7,8 +7,8 @@ BOOST_FIXTURE_TEST_SUITE(quadratic_geometric_model, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<GeometricTiePoints> tp =
-      boost::make_shared<GeometricTiePoints>();
+  std::shared_ptr<GeometricTiePoints> tp =
+      std::make_shared<GeometricTiePoints>();
   tp->add_point(ImageCoordinate(1, 2), ImageCoordinate(1, 1));
   tp->add_point(ImageCoordinate(1, 310), ImageCoordinate(1, 301));
   tp->add_point(ImageCoordinate(309, 2), ImageCoordinate(301, 1));
@@ -32,10 +32,10 @@ ImageCoordinate affine_map(const ImageCoordinate& x)
   return ImageCoordinate(5.0 + 0.9 * x.line + 0.1 * x.sample,
                          -7.0 - 0.2 * x.line + 1.1 * x.sample);
 }
-boost::shared_ptr<GeometricTiePoints>
+std::shared_ptr<GeometricTiePoints>
 make_tp(ImageCoordinate (*f)(const ImageCoordinate&), int n)
 {
-  auto tp = boost::make_shared<GeometricTiePoints>();
+  auto tp = std::make_shared<GeometricTiePoints>();
   for(int i = 0; i < n; ++i)
     for(int j = 0; j < n; ++j) {
       ImageCoordinate x(10 + 90.0 * i, 20 + 80.0 * j);
@@ -106,7 +106,7 @@ BOOST_AUTO_TEST_CASE(quadratic_fit_recovers_quadratic)
 
 BOOST_AUTO_TEST_CASE(magnify_and_observer)
 {
-  auto tp = boost::make_shared<GeometricTiePoints>();
+  auto tp = std::make_shared<GeometricTiePoints>();
   for(const ImageCoordinate& x :
       {ImageCoordinate(0, 0), ImageCoordinate(100, 0), ImageCoordinate(0, 100)})
     tp->add_point(x, affine_map(x));
@@ -150,8 +150,8 @@ BOOST_AUTO_TEST_CASE(serialize_values)
   if(!have_serialize_supported())
     return;
   auto tp = make_tp(quad_map, 4);
-  boost::shared_ptr<QuadraticGeometricModel> m =
-      boost::make_shared<QuadraticGeometricModel>(
+  std::shared_ptr<QuadraticGeometricModel> m =
+      std::make_shared<QuadraticGeometricModel>(
           tp, 12, QuadraticGeometricModel::QUADRATIC);
   std::string d = serialize_write_string(m);
   auto mr = serialize_read_string<QuadraticGeometricModel>(d);
@@ -172,8 +172,8 @@ BOOST_AUTO_TEST_CASE(serialize_observer)
   if(!have_serialize_supported())
     return;
   auto tp = make_tp(quad_map, 4);
-  boost::shared_ptr<QuadraticGeometricModel> m =
-      boost::make_shared<QuadraticGeometricModel>(
+  std::shared_ptr<QuadraticGeometricModel> m =
+      std::make_shared<QuadraticGeometricModel>(
           tp, 12, QuadraticGeometricModel::QUADRATIC);
   auto mr =
       serialize_read_string<QuadraticGeometricModel>(serialize_write_string(m));
@@ -195,7 +195,7 @@ BOOST_AUTO_TEST_CASE(serialize_observer)
 BOOST_AUTO_TEST_CASE(too_few_tie_points)
 {
   BOOST_CHECK_EQUAL(QuadraticGeometricModel::min_tp_for_fit, 3);
-  auto tp = boost::make_shared<GeometricTiePoints>();
+  auto tp = std::make_shared<GeometricTiePoints>();
   QuadraticGeometricModel m(tp, 0);
   BOOST_CHECK_THROW(m.fit_transformation(*tp), Exception);
   BOOST_CHECK(!m.enough_tie_point_to_fit());
@@ -221,17 +221,17 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<GeometricTiePoints> tp =
-      boost::make_shared<GeometricTiePoints>();
+  std::shared_ptr<GeometricTiePoints> tp =
+      std::make_shared<GeometricTiePoints>();
   tp->add_point(ImageCoordinate(1, 2), ImageCoordinate(1, 1));
   tp->add_point(ImageCoordinate(1, 310), ImageCoordinate(1, 301));
   tp->add_point(ImageCoordinate(309, 2), ImageCoordinate(301, 1));
-  boost::shared_ptr<QuadraticGeometricModel> m =
-      boost::make_shared<QuadraticGeometricModel>(tp, 9);
+  std::shared_ptr<QuadraticGeometricModel> m =
+      std::make_shared<QuadraticGeometricModel>(tp, 9);
   std::string d = serialize_write_string(m);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<QuadraticGeometricModel> mr =
+  std::shared_ptr<QuadraticGeometricModel> mr =
       serialize_read_string<QuadraticGeometricModel>(d);
   ImageCoordinate ic(150, 150);
   ImageCoordinate icres_exp(146.13, 145.156);

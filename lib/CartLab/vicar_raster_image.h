@@ -39,7 +39,7 @@ public:
   /// Open a VicarRasterImage from an already open VicarFile
   //-----------------------------------------------------------------------
 
-  explicit VicarRasterImage(const boost::shared_ptr<VicarFile>& Vicar_file,
+  explicit VicarRasterImage(const std::shared_ptr<VicarFile>& Vicar_file,
                             int Band_id = 1, int Number_line_per_tile = 100,
                             int Number_tile = 4)
     : vicar_file_(Vicar_file)
@@ -179,7 +179,7 @@ public:
   //-----------------------------------------------------------------------
 
   VicarFile& vicar_file() { return *vicar_file_; }
-  boost::shared_ptr<VicarFile> vicar_file_ptr() const { return vicar_file_; }
+  std::shared_ptr<VicarFile> vicar_file_ptr() const { return vicar_file_; }
 
   //-----------------------------------------------------------------------
   /// Number of bands in file.
@@ -208,7 +208,7 @@ public:
   /// Set the RSM.
   //-----------------------------------------------------------------------
 
-  void set_rsm(const boost::shared_ptr<Rsm>& R,
+  void set_rsm(const std::shared_ptr<Rsm>& R,
                VicarFile::rsm_file_type File_type = VicarFile::RSM_NITF_FILE)
   {
     vicar_file_->rsm(R, File_type);
@@ -220,7 +220,7 @@ public:
   //-----------------------------------------------------------------------
 
   void set_igc_glas_gfm(
-      const boost::shared_ptr<ImageGroundConnection>& Igc,
+      const std::shared_ptr<ImageGroundConnection>& Igc,
       VicarFile::glas_gfm_file_type File_type = VicarFile::GLAS_GFM_NITF_FILE)
   {
     vicar_file_->igc_glas_gfm(Igc, File_type);
@@ -239,7 +239,7 @@ public:
   /// Indicate if we have GLAS/GFM.
   //-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<ImageGroundConnection> igc_glas_gfm() const
+  virtual std::shared_ptr<ImageGroundConnection> igc_glas_gfm() const
   {
     if(!has_igc_glas_gfm())
       throw Exception("Do not have GLAS/GFM for this RasterImage");
@@ -258,7 +258,7 @@ public:
 protected:
   VicarRasterImage() = default;
 private:
-  boost::shared_ptr<VicarFile> vicar_file_;
+  std::shared_ptr<VicarFile> vicar_file_;
   ///< Underlying data.
   int band_id_{};
   void initialize(int Band_id, int Number_line_per_tile, int Number_tile);
@@ -272,7 +272,7 @@ private:
   {
     range_check(Band_id, 1, number_band() + 1);
     band_id_ = Band_id;
-    boost::shared_ptr<VicarTiledFile<T>> t(new VicarTiledFile<T>(
+    std::shared_ptr<VicarTiledFile<T>> t(new VicarTiledFile<T>(
         vicar_file_, band_id_, Number_line_per_tile, Number_tile));
     RasterImageTiledFile::initialize(t);
     if(vicar_file_->has_map_info())
@@ -285,7 +285,7 @@ private:
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
-boost::shared_ptr<RasterImage>
+std::shared_ptr<RasterImage>
 vicar_open(const std::string& Fname, int Band_id = 1,
            VicarFile::access_type Access = VicarFile::READ,
            bool Favor_memory_mapped = true, int Number_line_per_tile = 100,

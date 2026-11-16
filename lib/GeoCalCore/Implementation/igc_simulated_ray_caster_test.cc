@@ -18,16 +18,16 @@ public:
     // wait on that.
     Time tmin = Time::parse_time("2003-01-01T11:00:00Z") + 100 * 60;
     Time tmax = tmin + (10000 - 1) * 40.8e-3;
-    boost::shared_ptr<Orbit> orb(new KeplerOrbit);
+    std::shared_ptr<Orbit> orb(new KeplerOrbit);
     // Have camera only 10 samples, just so unit test runs faster
-    boost::shared_ptr<Camera> cam(new SimpleCamera(
+    std::shared_ptr<Camera> cam(new SimpleCamera(
         -58 * Constant::deg_to_rad, -2.7 * Constant::deg_to_rad, 0, 123.8e-3,
         18e-6, 21e-6, 1, 10));
-    boost::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+    std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
     int band = 0;
-    boost::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
-    boost::shared_ptr<Dem> dem(new SimpleDem());
-    boost::shared_ptr<MemoryRasterImage> img(
+    std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
+    std::shared_ptr<Dem> dem(new SimpleDem());
+    std::shared_ptr<MemoryRasterImage> img(
         new MemoryRasterImage(100, cam->number_sample(0)));
 
     int val = 0;
@@ -41,7 +41,7 @@ public:
     double y_pixel_res = -0.50;
     int number_x_pixel = 100;
     int number_y_pixel = 200;
-    MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+    MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
                ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
                ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
                number_y_pixel);
@@ -54,8 +54,8 @@ public:
       for(int j = 0; j < gimg->number_sample(); ++j, ++val)
         gimg->write(i, j, val);
   }
-  boost::shared_ptr<ImageGroundConnection> igc;
-  boost::shared_ptr<MemoryRasterImage> gimg;
+  std::shared_ptr<ImageGroundConnection> igc;
+  std::shared_ptr<MemoryRasterImage> gimg;
 };
 
 BOOST_FIXTURE_TEST_SUITE(igc_simulated_ray_caster, IgcSimulatedRayCasterFixture)
@@ -92,7 +92,7 @@ BOOST_AUTO_TEST_CASE(radiance_matches_ground)
   int ncheck = 0;
   for(int i = 0; i < 12; ++i)
     for(int j = 0; j < 10; ++j) {
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           igc->ground_coordinate(ImageCoordinate(30 + i + 0.5, j + 0.5));
       ImageCoordinate ic = gimg->coordinate(*gc);
       if(ic.line < 2 || ic.line > gimg->number_line() - 3 || ic.sample < 2 ||
@@ -124,9 +124,9 @@ BOOST_AUTO_TEST_CASE(fill_value_outside_image)
 {
   // A map projected image that doesn't cover the igc area gives the fill
   // value everywhere.
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             -100, 10, -90, 0, 20, 20);
-  boost::shared_ptr<RasterImage> far_img(new MemoryRasterImage(mi));
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), -100,
+             10, -90, 0, 20, 20);
+  std::shared_ptr<RasterImage> far_img(new MemoryRasterImage(mi));
   IgcSimulatedRayCaster rcast(igc, far_img, 1, -1, 10e3, -1, -1, -42.0);
   blitz::Array<double, 2> r = rcast.read_double(10, 0, 5, 10);
   BOOST_CHECK(blitz::all(r == -42.0));
@@ -141,13 +141,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   // serialized. So just grab a random test image so we have
   // this present.
   std::string fname = test_data_dir() + "cib_sample.img";
-  boost::shared_ptr<RasterImage> img2(new GdalRasterImage(fname));
-  boost::shared_ptr<IgcSimulatedRayCaster> rcast(
+  std::shared_ptr<RasterImage> img2(new GdalRasterImage(fname));
+  std::shared_ptr<IgcSimulatedRayCaster> rcast(
       new IgcSimulatedRayCaster(igc, img2));
   std::string d = serialize_write_string(rcast);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<IgcSimulatedRayCaster> rcastd =
+  std::shared_ptr<IgcSimulatedRayCaster> rcastd =
       serialize_read_string<IgcSimulatedRayCaster>(d);
 }
 

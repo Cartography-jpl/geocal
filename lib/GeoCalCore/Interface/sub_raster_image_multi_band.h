@@ -9,7 +9,7 @@ namespace GeoCal {
 
 class SubRasterImageMultiBand : public RasterImageMultiBandVariable {
 public:
-  SubRasterImageMultiBand(const boost::shared_ptr<RasterImageMultiBand>& Rmb,
+  SubRasterImageMultiBand(const std::shared_ptr<RasterImageMultiBand>& Rmb,
                           int Start_line, int Start_sample, int Number_line,
                           int Number_sample);
   blitz::Array<int, 3> read(int Lstart, int Sstart, int Nline,
@@ -19,12 +19,12 @@ public:
   void print(std::ostream& Os) const override;
   int start_line() const { return sl; }
   int start_sample() const { return ss; }
-  boost::shared_ptr<RasterImageMultiBand> full_raster_image_multi_band() const
+  std::shared_ptr<RasterImageMultiBand> full_raster_image_multi_band() const
   {
     return rmb;
   }
 private:
-  boost::shared_ptr<RasterImageMultiBand> rmb;
+  std::shared_ptr<RasterImageMultiBand> rmb;
   int sl{}, ss{}, nl{}, ns{};
   SubRasterImageMultiBand() = default;
   GEOCAL_SERIALIZABLE();

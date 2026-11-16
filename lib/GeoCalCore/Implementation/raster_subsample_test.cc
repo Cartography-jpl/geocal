@@ -12,7 +12,7 @@ BOOST_FIXTURE_TEST_SUITE(raster_subsample, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic_test)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
@@ -37,11 +37,11 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
   double y_pixel_res = -0.50;
   int number_x_pixel = 10;
   int number_y_pixel = 11;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-             ulc_x, ulc_y, ulc_x + x_pixel_res * number_x_pixel,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), ulc_x,
+             ulc_y, ulc_x + x_pixel_res * number_x_pixel,
              ulc_y + y_pixel_res * number_y_pixel, number_x_pixel,
              number_y_pixel);
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
   int val = 0;
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j, ++val)
@@ -78,7 +78,7 @@ BOOST_AUTO_TEST_CASE(map_projected_averaged_test)
 
 BOOST_AUTO_TEST_CASE(rpc_subsample_coordinate)
 {
-  boost::shared_ptr<RasterImage> img(
+  std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
   RasterSubSample ra(img, 2, 3);
   const Rpc& r = img->rpc();
@@ -92,7 +92,7 @@ BOOST_AUTO_TEST_CASE(rpc_subsample_coordinate)
 
 BOOST_AUTO_TEST_CASE(read_write_and_failures)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j)
       data->write(i, j, i * 100 + j);

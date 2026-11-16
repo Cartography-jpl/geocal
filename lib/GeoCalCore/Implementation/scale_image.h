@@ -11,7 +11,7 @@ namespace GeoCal {
 
 class ScaleImage : public CalcRaster {
 public:
-  ScaleImage(const boost::shared_ptr<RasterImage>& Data, double Scale_factor)
+  ScaleImage(const std::shared_ptr<RasterImage>& Data, double Scale_factor)
     : CalcRaster(*Data), raw_data_(Data), scale_(Scale_factor)
   {
   }
@@ -22,7 +22,7 @@ public:
        << "  underlying raster: \n"
        << *raw_data_ << "\n";
   }
-  const boost::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
+  const std::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
   double scale_factor() const { return scale_; }
 protected:
   void calc(int Lstart, int Sstart) const override
@@ -32,7 +32,7 @@ protected:
   }
   ScaleImage() = default;
 private:
-  boost::shared_ptr<RasterImage> raw_data_;
+  std::shared_ptr<RasterImage> raw_data_;
   double scale_{};
   GEOCAL_SERIALIZABLE();
 };
@@ -44,7 +44,7 @@ private:
 
 class ScaleImageMultiBand : public CalcRasterMultiBand {
 public:
-  ScaleImageMultiBand(const boost::shared_ptr<RasterImageMultiBand>& Data,
+  ScaleImageMultiBand(const std::shared_ptr<RasterImageMultiBand>& Data,
                       double Scale_factor)
     : CalcRasterMultiBand(Data->raster_image(0), Data->number_band()),
       raw_data_(Data), scale_(Scale_factor)
@@ -57,7 +57,7 @@ public:
        << "  underlying raster multi_band: \n"
        << *raw_data_ << "\n";
   }
-  const boost::shared_ptr<RasterImageMultiBand>& raw_data() const
+  const std::shared_ptr<RasterImageMultiBand>& raw_data() const
   {
     return raw_data_;
   }
@@ -70,15 +70,15 @@ protected:
   }
   ScaleImageMultiBand() = default;
 private:
-  boost::shared_ptr<RasterImageMultiBand> raw_data_;
+  std::shared_ptr<RasterImageMultiBand> raw_data_;
   double scale_{};
   GEOCAL_SERIALIZABLE();
 };
 
 class ScaleImageGroundConnection : public virtual ImageGroundConnectionCopy {
 public:
-  ScaleImageGroundConnection(
-      const boost::shared_ptr<ImageGroundConnection>& Igc, double Scale_factor);
+  ScaleImageGroundConnection(const std::shared_ptr<ImageGroundConnection>& Igc,
+                             double Scale_factor);
   void print(std::ostream& Os) const override;
 protected:
   ScaleImageGroundConnection() = default;

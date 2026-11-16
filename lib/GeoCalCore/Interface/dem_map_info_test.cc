@@ -14,8 +14,8 @@ class DemMapInfoTest : public DemMapInfo {
 public:
   DemMapInfoTest()
     : DemMapInfo(
-          boost::shared_ptr<Datum>(new SimpleDatum(10)),
-          MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+          std::shared_ptr<Datum>(new SimpleDatum(10)),
+          MapInfo(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
                   50, 60, 50 + 100, 60 + 25, 100, 25))
   {
   }
@@ -32,8 +32,8 @@ class DemMapInfoPlane : public DemMapInfo {
 public:
   explicit DemMapInfoPlane(bool Outside_is_error)
     : DemMapInfo(
-          boost::shared_ptr<Datum>(new SimpleDatum(10)),
-          MapInfo(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+          std::shared_ptr<Datum>(new SimpleDatum(10)),
+          MapInfo(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
                   50, 60, 50 + 100, 60 + 25, 100, 25),
           Outside_is_error)
   {
@@ -217,7 +217,7 @@ BOOST_AUTO_TEST_CASE(dem_intersect)
   // nadir that we land on the Dem.
   CartesianFixedLookVector lv(-pos.position[0], -pos.position[1],
                               -pos.position[2]);
-  boost::shared_ptr<CartesianFixed> res = d.intersect(pos, lv, 1.0, 5000);
+  std::shared_ptr<CartesianFixed> res = d.intersect(pos, lv, 1.0, 5000);
   BOOST_CHECK(fabs(d.distance_to_surface(*res)) < 1e-2);
   BOOST_CHECK(Geodetic(*res).height_reference_surface() > 10.0);
   // Starting outside the Dem and looking away gives a point outside the
@@ -231,10 +231,10 @@ BOOST_AUTO_TEST_CASE(dem_intersect)
   BOOST_CHECK(d.outside_dem_is_error());
   // But with outside_dem_is_error false, this works, hitting height 0
   DemMapInfoPlane d2(false);
-  boost::shared_ptr<CartesianFixed> res2 = d2.intersect(pos2, lv2, 1.0, 5000);
+  std::shared_ptr<CartesianFixed> res2 = d2.intersect(pos2, lv2, 1.0, 5000);
   BOOST_CHECK(fabs(Geodetic(*res2).height_reference_surface()) < 1e-2);
   // surface_point is on the surface
-  boost::shared_ptr<GroundCoordinate> sp = d.surface_point(start);
+  std::shared_ptr<GroundCoordinate> sp = d.surface_point(start);
   BOOST_CHECK_CLOSE(sp->height_reference_surface(),
                     d.height_reference_surface(start), 1e-8);
 }

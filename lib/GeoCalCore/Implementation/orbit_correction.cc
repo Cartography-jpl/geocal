@@ -23,8 +23,8 @@ GEOCAL_IMPLEMENT(OrbitCorrection);
 bool OrbitCorrection::pos_corr_is_cf() const
 {
   if(!pos_corr_is_cf_cache_valid_) {
-    boost::shared_ptr<QuaternionOrbitData> oc_uncorr =
-        boost::dynamic_pointer_cast<QuaternionOrbitData>(
+    std::shared_ptr<QuaternionOrbitData> oc_uncorr =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(
             orb_uncorr->orbit_data(orb_uncorr->min_time()));
     if(!oc_uncorr)
       throw Exception("OrbitCorrection only works with orbits that return a "
@@ -36,41 +36,39 @@ bool OrbitCorrection::pos_corr_is_cf() const
 }
 
 // See base class for description
-boost::shared_ptr<OrbitData> OrbitCorrection::orbit_data(Time T) const
+std::shared_ptr<OrbitData> OrbitCorrection::orbit_data(Time T) const
 {
-  boost::shared_ptr<QuaternionOrbitData> oc_uncorr =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
-          orb_uncorr->orbit_data(T));
+  std::shared_ptr<QuaternionOrbitData> oc_uncorr =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orb_uncorr->orbit_data(T));
   if(!oc_uncorr)
     throw Exception("OrbitCorrection only works with orbits that return a "
                     "QuaternionOrbitData");
 
-  return boost::shared_ptr<OrbitData>(new QuaternionOrbitData(
+  return std::shared_ptr<OrbitData>(new QuaternionOrbitData(
       *oc_uncorr, pcorr(T, *oc_uncorr->position_cf()), acorr(T)));
 }
 
 // See base class for description
-boost::shared_ptr<OrbitData>
+std::shared_ptr<OrbitData>
 OrbitCorrection::orbit_data(const TimeWithDerivative& T) const
 {
-  boost::shared_ptr<QuaternionOrbitData> oc_uncorr =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(
-          orb_uncorr->orbit_data(T));
+  std::shared_ptr<QuaternionOrbitData> oc_uncorr =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orb_uncorr->orbit_data(T));
   if(!oc_uncorr)
     throw Exception("OrbitCorrection only works with orbits that return a "
                     "QuaternionOrbitData");
 
-  return boost::shared_ptr<OrbitData>(new QuaternionOrbitData(
+  return std::shared_ptr<OrbitData>(new QuaternionOrbitData(
       *oc_uncorr, pcorr_with_derivative(T, *oc_uncorr->position_cf()),
       acorr_with_derivative(T)));
 }
 
 // See base class for description.
-boost::shared_ptr<CartesianInertial> OrbitCorrection::position_ci(Time T) const
+std::shared_ptr<CartesianInertial> OrbitCorrection::position_ci(Time T) const
 {
   if(pos_corr_is_cf())
     return orbit_data(T)->position_ci();
-  boost::shared_ptr<CartesianInertial> ci = orb_uncorr->position_ci(T);
+  std::shared_ptr<CartesianInertial> ci = orb_uncorr->position_ci(T);
   std::array<double, 3> pcr = pcorr(T, Ecr(0, 0, 0));
   for(std::size_t j = 0; j < 3; ++j)
     ci->position[j] += pcr[j];
@@ -93,11 +91,11 @@ OrbitCorrection::position_ci_with_derivative(const TimeWithDerivative& T) const
 }
 
 // See base class for description.
-boost::shared_ptr<CartesianFixed> OrbitCorrection::position_cf(Time T) const
+std::shared_ptr<CartesianFixed> OrbitCorrection::position_cf(Time T) const
 {
   if(!pos_corr_is_cf())
     return orbit_data(T)->position_cf();
-  boost::shared_ptr<CartesianFixed> cf = orb_uncorr->position_cf(T);
+  std::shared_ptr<CartesianFixed> cf = orb_uncorr->position_cf(T);
   std::array<double, 3> pcr = pcorr(T, *cf);
   for(std::size_t j = 0; j < 3; ++j)
     cf->position[j] += pcr[j];

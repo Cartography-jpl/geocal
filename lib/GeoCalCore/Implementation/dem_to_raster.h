@@ -9,7 +9,7 @@ namespace GeoCal {
 *******************************************************************/
 class DemToRaster : public CalcRaster {
 public:
-  DemToRaster(const boost::shared_ptr<Dem>& D, const MapInfo& Mi)
+  DemToRaster(const std::shared_ptr<Dem>& D, const MapInfo& Mi)
     : CalcRaster(Mi), dem(D)
   {
   }
@@ -24,7 +24,7 @@ protected:
   }
   DemToRaster() = default;
 private:
-  boost::shared_ptr<Dem> dem;
+  std::shared_ptr<Dem> dem;
   GEOCAL_SERIALIZABLE();
 };
 }

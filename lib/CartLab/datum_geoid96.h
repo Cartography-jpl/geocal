@@ -17,7 +17,7 @@ public:
   double undulation(const Geodetic& Gc) const override;
   void print(std::ostream& Os) const override;
 private:
-  boost::shared_ptr<VicarRasterImage> data;
+  std::shared_ptr<VicarRasterImage> data;
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 

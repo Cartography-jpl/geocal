@@ -56,8 +56,8 @@ namespace GeoCal {
 
 class Resampler : public Printable<Resampler> {
 public:
-  Resampler(const boost::shared_ptr<RasterImage>& X_coor,
-            const boost::shared_ptr<RasterImage>& Y_coor, const MapInfo& Mi,
+  Resampler(const std::shared_ptr<RasterImage>& X_coor,
+            const std::shared_ptr<RasterImage>& Y_coor, const MapInfo& Mi,
             int Num_sub_pixel = 2, bool Exactly_match_mi = false,
             double Fill_value_threshold = std::numeric_limits<double>::lowest(),
             int Number_task = -1);
@@ -67,7 +67,7 @@ public:
             bool Exactly_match_mi = false,
             double Fill_value_threshold = std::numeric_limits<double>::lowest(),
             int Number_task = -1);
-  static boost::shared_ptr<Resampler> create_from_lat_lon(
+  static std::shared_ptr<Resampler> create_from_lat_lon(
       const blitz::Array<double, 2>& Latitude,
       const blitz::Array<double, 2>& Longitude, const MapInfo& Mi,
       int Num_sub_pixel, int Boundary = 1,
@@ -75,7 +75,7 @@ public:
       int Number_task = -1);
   void clear();
   bool empty_resample() const;
-  bool empty_resample(const boost::shared_ptr<RasterImage>& Data,
+  bool empty_resample(const std::shared_ptr<RasterImage>& Data,
                       double Fill_value_threshold =
                           std::numeric_limits<double>::lowest()) const;
   bool empty_resample(const blitz::Array<double, 2>& Data,
@@ -133,7 +133,7 @@ public:
 
   const blitz::Array<int, 3>& data_index() const { return data_index_; }
   blitz::Array<double, 2> resample_field(
-      const boost::shared_ptr<RasterImage>& Data, double Scale_data = 1.0,
+      const std::shared_ptr<RasterImage>& Data, double Scale_data = 1.0,
       bool Negative_to_zero = false, double Fill_value = 0.0,
       bool Use_smallest_ic = false,
       double Fill_value_threshold = std::numeric_limits<double>::lowest(),
@@ -145,7 +145,7 @@ public:
       double Fill_value_threshold = std::numeric_limits<double>::lowest(),
       int Number_task = -1) const;
   void resample_field(const std::string& Fname,
-                      const boost::shared_ptr<RasterImage>& Data,
+                      const std::shared_ptr<RasterImage>& Data,
                       double Scale_data = 1.0,
                       const std::string& File_type = "REAL",
                       bool Negative_to_zero = false, double Fill_value = 0.0,

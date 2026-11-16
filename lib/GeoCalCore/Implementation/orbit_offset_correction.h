@@ -40,7 +40,7 @@ namespace GeoCal {
 class OrbitOffsetCorrection : public OrbitCorrection {
 public:
   explicit OrbitOffsetCorrection(
-      const boost::shared_ptr<Orbit> Orb_uncorr, bool Outside_is_error = false,
+      const std::shared_ptr<Orbit> Orb_uncorr, bool Outside_is_error = false,
       bool Use_local_north_coordinate = false, bool Fit_position_x = true,
       bool Fit_position_y = true, bool Fit_position_z = true,
       bool Fit_yaw = true, bool Fit_pitch = true, bool Fit_roll = true);
@@ -112,13 +112,13 @@ public:
   std::vector<Time> position_time_point() const;
 
   void orbit_correction_parameter(
-      std::vector<boost::shared_ptr<Time>>& Attitude_time_point,
+      std::vector<std::shared_ptr<Time>>& Attitude_time_point,
       blitz::Array<double, 2>& Attitude_corr,
-      std::vector<boost::shared_ptr<Time>>& Position_time_point,
+      std::vector<std::shared_ptr<Time>>& Position_time_point,
       blitz::Array<double, 2>& Position_corr) const;
-  void orbit_correction_yprt(
-      std::vector<boost::shared_ptr<Time>>& Attitude_time_point,
-      blitz::Array<double, 2>& Delta_yprt_corr) const;
+  void
+  orbit_correction_yprt(std::vector<std::shared_ptr<Time>>& Attitude_time_point,
+                        blitz::Array<double, 2>& Delta_yprt_corr) const;
 
   //-----------------------------------------------------------------------
   /// Directly update the quaternion at time_point i. This is

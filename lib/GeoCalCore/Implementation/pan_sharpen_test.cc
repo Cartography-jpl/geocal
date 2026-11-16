@@ -16,9 +16,9 @@ BOOST_FIXTURE_TEST_SUITE(pan_sharpen, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic)
 {
   // We need to subset this data and store in test area.
-  boost::shared_ptr<RasterImage> pan(
+  std::shared_ptr<RasterImage> pan(
       new GdalRasterImage(test_data_dir() + "pan.tif"));
-  boost::shared_ptr<RasterImageMultiBand> mul(
+  std::shared_ptr<RasterImageMultiBand> mul(
       new GdalMultiBand(test_data_dir() + "mul.tif"));
   PanSharpen ps(pan, mul, false, false);
 
@@ -99,11 +99,11 @@ BOOST_AUTO_TEST_CASE(basic)
 BOOST_AUTO_TEST_CASE(missing_geometry)
 {
   // Neither RPC nor map info, so we can't relate the images
-  boost::shared_ptr<RasterImage> pan(new MemoryRasterImage(20, 20));
-  boost::shared_ptr<RasterImage> mul0(new MemoryRasterImage(10, 10));
-  std::vector<boost::shared_ptr<RasterImage>> bands;
+  std::shared_ptr<RasterImage> pan(new MemoryRasterImage(20, 20));
+  std::shared_ptr<RasterImage> mul0(new MemoryRasterImage(10, 10));
+  std::vector<std::shared_ptr<RasterImage>> bands;
   bands.push_back(mul0);
-  boost::shared_ptr<RasterImageMultiBand> mul(
+  std::shared_ptr<RasterImageMultiBand> mul(
       new RasterImageMultiBandVariable(bands));
   BOOST_CHECK_THROW(PanSharpen(pan, mul, false, false), Exception);
   BOOST_CHECK_THROW(PanSharpen(pan, mul, true, false), Exception);
@@ -114,9 +114,9 @@ BOOST_AUTO_TEST_CASE(log_progress)
   // Same as the basic test, but with progress logging on. The log goes to
   // stdout; capture it, and check we got the statistics messages and the
   // same answer.
-  boost::shared_ptr<RasterImage> pan(
+  std::shared_ptr<RasterImage> pan(
       new GdalRasterImage(test_data_dir() + "pan.tif"));
-  boost::shared_ptr<RasterImageMultiBand> mul(
+  std::shared_ptr<RasterImageMultiBand> mul(
       new GdalMultiBand(test_data_dir() + "mul.tif"));
   std::ostringstream captured;
   std::streambuf* old = std::cout.rdbuf(captured.rdbuf());
@@ -139,9 +139,9 @@ BOOST_AUTO_TEST_CASE(timing)
   return; // Don't normally run this
   // For timing we depend on a full size image, which is much too
   // large to put into our source tree.
-  boost::shared_ptr<RasterImage> pan(
+  std::shared_ptr<RasterImage> pan(
       new GdalRasterImage("/Users/smyth/Cloudy/12MAR_Pan.NTF"));
-  boost::shared_ptr<RasterImageMultiBand> mul(
+  std::shared_ptr<RasterImageMultiBand> mul(
       new GdalMultiBand("/Users/smyth/Cloudy/12MAR.NTF"));
   PanSharpen ps(pan, mul, false, true);
   int count = 0;

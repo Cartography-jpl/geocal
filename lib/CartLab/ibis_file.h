@@ -281,7 +281,7 @@ private:
   ///by various IBIS routines.
   int nrow{};
   int ncol{};
-  std::vector<boost::shared_ptr<IbisColumnBase>> col;
+  std::vector<std::shared_ptr<IbisColumnBase>> col;
   std::vector<data_type> col_type;
   void unit_open(const char* Format = nullptr,
                  const char* Org = "COLUMN") const;

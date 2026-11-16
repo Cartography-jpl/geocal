@@ -11,20 +11,20 @@ class IgcArray : public virtual IgcCollection,
                  public virtual WithParameterNested {
 public:
   explicit IgcArray(
-      const std::vector<boost::shared_ptr<ImageGroundConnection>>& Igc_list,
+      const std::vector<std::shared_ptr<ImageGroundConnection>>& Igc_list,
       bool Assume_igc_independent = true);
   int number_image() const override
   {
     return static_cast<int>(igc_list.size());
   }
-  boost::shared_ptr<ImageGroundConnection>
+  std::shared_ptr<ImageGroundConnection>
   image_ground_connection(int Image_index) const override
   {
     range_check(Image_index, 0, number_image());
     return igc_list[static_cast<std::size_t>(Image_index)];
   }
   void print(std::ostream& Os) const override;
-  boost::shared_ptr<IgcCollection>
+  std::shared_ptr<IgcCollection>
   subset(const std::vector<int>& Index_set) const override;
 
   blitz::Array<double, 1> parameter() const override
@@ -52,7 +52,7 @@ public:
   /// Add a igc. Sometimes it is easier to build IgcArray up
   //-----------------------------------------------------------------------
 
-  virtual void add_igc(const boost::shared_ptr<ImageGroundConnection>& Igc)
+  virtual void add_igc(const std::shared_ptr<ImageGroundConnection>& Igc)
   {
     igc_list.push_back(Igc);
     add_object(Igc);
@@ -70,7 +70,7 @@ public:
   bool assume_igc_independent() const { return assume_igc_independent_; }
   void assume_igc_independent(bool v) { assume_igc_independent_ = v; }
 protected:
-  std::vector<boost::shared_ptr<ImageGroundConnection>> igc_list;
+  std::vector<std::shared_ptr<ImageGroundConnection>> igc_list;
   bool assume_igc_independent_{};
   IgcArray() = default;
 private:

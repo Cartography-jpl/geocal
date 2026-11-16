@@ -18,9 +18,9 @@ public:
     elem = a * (1 - ecc), ecc, inc, 1.0, 0.5, 0.3, 0.0, mu;
     t0 = Time::time_et(0.0);
   }
-  boost::shared_ptr<SpiceKeplerOrbit> orbit() const
+  std::shared_ptr<SpiceKeplerOrbit> orbit() const
   {
-    return boost::make_shared<SpiceKeplerOrbit>(elem, t0 - 1e5, t0 + 1e5);
+    return std::make_shared<SpiceKeplerOrbit>(elem, t0 - 1e5, t0 + 1e5);
   }
   blitz::Array<double, 1> elem;
   double a, ecc, inc, mu;
@@ -43,12 +43,12 @@ BOOST_AUTO_TEST_CASE(conserved_quantities)
         false, "Not configured to use SPICE library, so skipping Spice tests.");
     return;
   }
-  boost::shared_ptr<SpiceKeplerOrbit> orb = orbit();
+  std::shared_ptr<SpiceKeplerOrbit> orb = orbit();
   BOOST_CHECK_MATRIX_CLOSE_TOL(orb->elements(), elem, 1e-12);
   double mu_m = mu * 1e9; // m^3 / s^2
   double am = a * 1000;
   for(double dt : {0.0, 100.0, 1234.5, 3000.0, -2500.0}) {
-    boost::shared_ptr<OrbitData> od = orb->orbit_data(t0 + dt);
+    std::shared_ptr<OrbitData> od = orb->orbit_data(t0 + dt);
     std::array<double, 3> p = od->position_ci()->position;
     std::array<double, 3> v = od->velocity_ci();
     double r = norm3(p);
@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_CASE(period)
 {
   if(!SpiceHelper::spice_available())
     return;
-  boost::shared_ptr<SpiceKeplerOrbit> orb = orbit();
+  std::shared_ptr<SpiceKeplerOrbit> orb = orbit();
   double local_period = 2 * Constant::pi * sqrt(a * a * a / mu); // seconds
   Time t = t0 + 321.0;
   std::array<double, 3> p1 = orb->orbit_data(t)->position_ci()->position;
@@ -100,11 +100,11 @@ BOOST_AUTO_TEST_CASE(attitude)
 {
   if(!SpiceHelper::spice_available())
     return;
-  boost::shared_ptr<SpiceKeplerOrbit> orb = orbit();
+  std::shared_ptr<SpiceKeplerOrbit> orb = orbit();
   // ci_look_vector includes velocity aberration (v / c about 2.5e-5)
   const double tol = 1e-4;
   Time t = t0 + 456.0;
-  boost::shared_ptr<OrbitData> od = orb->orbit_data(t);
+  std::shared_ptr<OrbitData> od = orb->orbit_data(t);
   std::array<double, 3> p = od->position_ci()->position;
   std::array<double, 3> v = od->velocity_ci();
   // z axis of spacecraft points to nadir
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(attitude)
   BOOST_CHECK_SMALL(y[1] - (z[2] * x[0] - z[0] * x[2]), tol);
   BOOST_CHECK_SMALL(y[2] - (z[0] * x[1] - z[1] * x[0]), tol);
   // Orbit data with derivative is the same as without
-  boost::shared_ptr<OrbitData> od2 = orb->orbit_data(TimeWithDerivative(t));
+  std::shared_ptr<OrbitData> od2 = orb->orbit_data(TimeWithDerivative(t));
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(od2->position_ci()->position[i] - p[i], 1e-6);
 }
@@ -135,11 +135,11 @@ BOOST_AUTO_TEST_CASE(oscelt_round_trip)
 {
   if(!SpiceHelper::spice_available())
     return;
-  boost::shared_ptr<SpiceKeplerOrbit> orb = orbit();
+  std::shared_ptr<SpiceKeplerOrbit> orb = orbit();
   // Osculating elements calculated from the orbit data should give back
   // the elements that we started with.
   for(double dt : {0.0, 777.0}) {
-    boost::shared_ptr<OrbitData> od = orb->orbit_data(t0 + dt);
+    std::shared_ptr<OrbitData> od = orb->orbit_data(t0 + dt);
     blitz::Array<double, 1> e = SpiceKeplerOrbit::spice_oscelt(*od);
     BOOST_REQUIRE_EQUAL(e.rows(), 8);
     BOOST_CHECK_CLOSE(e(0), elem(0), 1e-7);
@@ -156,7 +156,7 @@ BOOST_AUTO_TEST_CASE(oscelt_round_trip)
   }
   // Conics gives state at a requested time, in km and km/s
   blitz::Array<double, 1> sv = SpiceKeplerOrbit::spice_conics(elem, t0);
-  boost::shared_ptr<OrbitData> od = orb->orbit_data(t0);
+  std::shared_ptr<OrbitData> od = orb->orbit_data(t0);
   for(int i = 0; i < 3; ++i) {
     BOOST_CHECK_CLOSE(sv(i) * 1000,
                       od->position_ci()->position[static_cast<std::size_t>(i)],
@@ -178,14 +178,14 @@ BOOST_AUTO_TEST_CASE(print_and_serialization)
 {
   if(!SpiceHelper::spice_available())
     return;
-  boost::shared_ptr<SpiceKeplerOrbit> orb = orbit();
+  std::shared_ptr<SpiceKeplerOrbit> orb = orbit();
   std::ostringstream os;
   os << *orb;
   BOOST_CHECK(os.str().contains("SpiceKeplerOrbit"));
   if(!have_serialize_supported())
     return;
   std::string d = serialize_write_string(orb);
-  boost::shared_ptr<SpiceKeplerOrbit> orbr =
+  std::shared_ptr<SpiceKeplerOrbit> orbr =
       serialize_read_string<SpiceKeplerOrbit>(d);
   BOOST_CHECK_MATRIX_CLOSE_TOL(orbr->elements(), elem, 1e-12);
   BOOST_CHECK_SMALL(orbr->min_time() - orb->min_time(), 1e-6);

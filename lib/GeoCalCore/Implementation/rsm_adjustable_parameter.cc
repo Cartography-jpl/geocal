@@ -5,7 +5,7 @@
 #include "ecr.h"
 #include "local_rectangular_coordinate.h"
 #include <boost/algorithm/string.hpp>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;

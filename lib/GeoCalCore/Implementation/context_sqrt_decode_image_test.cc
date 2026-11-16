@@ -7,8 +7,8 @@ using namespace GeoCal;
 BOOST_FIXTURE_TEST_SUITE(context_sqrt_decode_image, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<RasterImage> rawimg =
-      boost::make_shared<MemoryRasterImage>(10, 20);
+  std::shared_ptr<RasterImage> rawimg =
+      std::make_shared<MemoryRasterImage>(10, 20);
   int val = 0;
   for(int i = 0; i < rawimg->number_line(); ++i)
     for(int j = 0; j < rawimg->number_sample(); ++j)
@@ -24,18 +24,18 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<RasterImage> rawimg =
-      boost::make_shared<MemoryRasterImage>(10, 20);
+  std::shared_ptr<RasterImage> rawimg =
+      std::make_shared<MemoryRasterImage>(10, 20);
   int val = 0;
   for(int i = 0; i < rawimg->number_line(); ++i)
     for(int j = 0; j < rawimg->number_sample(); ++j)
       rawimg->write(i, j, val++);
-  boost::shared_ptr<ContextSqrtDecodeImage> img =
-      boost::make_shared<ContextSqrtDecodeImage>(rawimg);
+  std::shared_ptr<ContextSqrtDecodeImage> img =
+      std::make_shared<ContextSqrtDecodeImage>(rawimg);
   std::string d = serialize_write_string(img);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<ContextSqrtDecodeImage> imgr =
+  std::shared_ptr<ContextSqrtDecodeImage> imgr =
       serialize_read_string<ContextSqrtDecodeImage>(d);
   BOOST_CHECK_EQUAL(imgr->number_line(), rawimg->number_line());
   BOOST_CHECK_EQUAL(imgr->number_sample(), rawimg->number_sample());
@@ -47,8 +47,8 @@ BOOST_AUTO_TEST_CASE(table_properties_and_range)
 {
   // The decode table is the inverse of an 8 bit square root compression of
   // a 12 bit value: strictly increasing, from 1 to 4080 (not 4095).
-  boost::shared_ptr<RasterImage> rawimg =
-      boost::make_shared<MemoryRasterImage>(1, 256);
+  std::shared_ptr<RasterImage> rawimg =
+      std::make_shared<MemoryRasterImage>(1, 256);
   for(int j = 0; j < 256; ++j)
     rawimg->write(0, j, j);
   ContextSqrtDecodeImage img(rawimg);
@@ -62,13 +62,13 @@ BOOST_AUTO_TEST_CASE(table_properties_and_range)
   os << img;
   BOOST_CHECK(os.str().contains("ContextSqrtDecodeImage"));
   // Data outside of 0-255 is an error
-  boost::shared_ptr<RasterImage> bad =
-      boost::make_shared<MemoryRasterImage>(2, 3, 10);
+  std::shared_ptr<RasterImage> bad =
+      std::make_shared<MemoryRasterImage>(2, 3, 10);
   bad->write(1, 2, 256);
   ContextSqrtDecodeImage img_bad(bad);
   BOOST_CHECK_THROW(img_bad.read(0, 0, 2, 3), Exception);
-  boost::shared_ptr<RasterImage> bad2 =
-      boost::make_shared<MemoryRasterImage>(2, 3, 10);
+  std::shared_ptr<RasterImage> bad2 =
+      std::make_shared<MemoryRasterImage>(2, 3, 10);
   bad2->write(0, 0, -1);
   ContextSqrtDecodeImage img_bad2(bad2);
   BOOST_CHECK_THROW(img_bad2.read(0, 0, 2, 3), Exception);

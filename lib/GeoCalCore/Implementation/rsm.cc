@@ -9,7 +9,7 @@
 #include "planet_coordinate.h"
 #include "image_ground_connection.h"
 #include <algorithm>
-#include <boost/make_shared.hpp>
+#include <memory>
 #include <algorithm>
 
 using namespace GeoCal;
@@ -44,7 +44,7 @@ void Rsm::load([[maybe_unused]] Archive& ar, const unsigned int version)
 {
   // Older version didn't have rid
   if(version == 0) {
-    rid = boost::make_shared<RsmId>(rp, cconv_not_used);
+    rid = std::make_shared<RsmId>(rp, cconv_not_used);
   }
   if(rparm)
     add_object(rparm);
@@ -57,11 +57,11 @@ GEOCAL_IMPLEMENT(Rsm);
 /// Constructor.
 //-----------------------------------------------------------------------
 
-Rsm::Rsm(const boost::shared_ptr<RsmBase>& Rp,
-         const boost::shared_ptr<CoordinateConverter>& Cconv)
+Rsm::Rsm(const std::shared_ptr<RsmBase>& Rp,
+         const std::shared_ptr<CoordinateConverter>& Cconv)
   : rp(Rp)
 {
-  rid = boost::make_shared<RsmId>(rp, Cconv);
+  rid = std::make_shared<RsmId>(rp, Cconv);
 }
 
 //-----------------------------------------------------------------------
@@ -89,7 +89,7 @@ Rsm::generate_data(const ImageGroundConnection& Igc, double Min_height,
     Max_line = Igc.number_line() - 1;
   if(Max_sample < 0)
     Max_sample = Igc.number_sample() - 1;
-  boost::shared_ptr<CoordinateConverter> cconv = coordinate_converter();
+  std::shared_ptr<CoordinateConverter> cconv = coordinate_converter();
   std::vector<double> line, sample, x, y, z;
   for(int i = 0; i < Nline_fit; ++i)
     for(int j = 0; j < Nsample_fit; ++j)
@@ -100,7 +100,7 @@ Rsm::generate_data(const ImageGroundConnection& Igc, double Min_height,
               Min_sample + (Max_sample - Min_sample) / (Nsample_fit - 1.0) * j;
           double h =
               Min_height + (Max_height - Min_height) / (Nheight_fit - 1.0) * k;
-          boost::shared_ptr<GroundCoordinate> gc =
+          std::shared_ptr<GroundCoordinate> gc =
               Igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h);
           line.push_back(ln);
           sample.push_back(smp);
@@ -135,7 +135,7 @@ Rsm::generate_data(const ImageGroundConnection& Igc, double Min_height,
           double xv = min_x + (max_x - min_x) / (Nsecond_pass_fit - 1) * i;
           double yv = min_y + (max_y - min_y) / (Nsecond_pass_fit - 1) * j;
           double zv = min_z + (max_z - min_z) / (Nsecond_pass_fit - 1) * k;
-          boost::shared_ptr<GroundCoordinate> gc =
+          std::shared_ptr<GroundCoordinate> gc =
               cconv->convert_from_coordinate(xv, yv, zv);
           ImageCoordinate ic;
           bool success;
@@ -176,7 +176,7 @@ Rsm::generate_data(const ImageGroundConnection& Igc, double Min_height,
 /// ConvergenceFailure exception will be thrown.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 Rsm::ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const
 {
   // This is a common enough special case to treat specially:
@@ -201,11 +201,10 @@ Rsm::ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const
   // We now have more general case.
   const double delta_z = 10.0;
   double z0 = rp->initial_guess_z(Ic.line, Ic.sample);
-  boost::shared_ptr<GroundCoordinate> gc1 = ground_coordinate_z(Ic, z0);
-  boost::shared_ptr<GroundCoordinate> gc2 =
-      ground_coordinate_z(Ic, z0 + delta_z);
-  boost::shared_ptr<CartesianFixed> p = gc1->convert_to_cf();
-  boost::shared_ptr<CartesianFixed> p2 = gc2->convert_to_cf();
+  std::shared_ptr<GroundCoordinate> gc1 = ground_coordinate_z(Ic, z0);
+  std::shared_ptr<GroundCoordinate> gc2 = ground_coordinate_z(Ic, z0 + delta_z);
+  std::shared_ptr<CartesianFixed> p = gc1->convert_to_cf();
+  std::shared_ptr<CartesianFixed> p2 = gc2->convert_to_cf();
   // Pick sign so stepping along lv gives lower heights
   int sign = 1;
   if(p->height_reference_surface() > p2->height_reference_surface())
@@ -217,7 +216,7 @@ Rsm::ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const
   double resolution = 10.0; // Not sure how to get this. The resolution
                             // here is the resolution of the DEM
   try {
-    boost::shared_ptr<CartesianFixed> surfp = D.intersect(*p, lv, resolution);
+    std::shared_ptr<CartesianFixed> surfp = D.intersect(*p, lv, resolution);
     return polish_intersection(Ic, D, *surfp);
   } catch(const ConvergenceFailure& E) {
     // DEM intersection will sometimes fail, particularly if the RSM
@@ -233,7 +232,7 @@ Rsm::ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const
 /// range of min_z to max_z.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 Rsm::ground_intersection(const ImageCoordinate& Ic, const Dem& D,
                          double Z_accuracy) const
 {
@@ -267,7 +266,7 @@ Rsm::ground_intersection(const ImageCoordinate& Ic, const Dem& D,
 /// we don't account for obscuration in this function.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 Rsm::polish_intersection(const ImageCoordinate& Ic, const Dem& D,
                          const GroundCoordinate& Surfp, double Z_accuracy) const
 {
@@ -319,7 +318,7 @@ Rsm::polish_intersection(const ImageCoordinate& Ic, const Dem& D,
 /// ConvergenceFailure exception will be thrown.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 Rsm::ground_coordinate_z(const ImageCoordinate& Ic, double Z) const
 {
   //-----------------------------------------------------------------------
@@ -377,7 +376,7 @@ Rsm::ground_coordinate_z(const ImageCoordinate& Ic, double Z) const
 /// Return ground coordinate at the height above the reference ellipsoid.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GroundCoordinate>
+std::shared_ptr<GroundCoordinate>
 Rsm::ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const
 {
   const GeodeticConverter* gconv =
@@ -436,9 +435,9 @@ void Rsm::image_coordinate(double X, double Y, double Z, ImageCoordinate& Res,
                            bool& In_valid_range) const
 {
   if(rparm) {
-    boost::shared_ptr<GroundCoordinate> gc =
+    std::shared_ptr<GroundCoordinate> gc =
         coordinate_converter()->convert_from_coordinate(X, Y, Z);
-    boost::shared_ptr<GroundCoordinate> gcadj;
+    std::shared_ptr<GroundCoordinate> gcadj;
     double lndelta, smpdelta;
     rparm->adjustment(*gc, gcadj, lndelta, smpdelta);
     double xadj, yadj, zadj;
@@ -475,9 +474,9 @@ blitz::Array<double, 2> Rsm::image_coordinate_jacobian(double X, double Y,
                                                        double Z) const
 {
   if(rparm) {
-    boost::shared_ptr<GroundCoordinate> gc =
+    std::shared_ptr<GroundCoordinate> gc =
         coordinate_converter()->convert_from_coordinate(X, Y, Z);
-    boost::shared_ptr<GroundCoordinate> gcadj;
+    std::shared_ptr<GroundCoordinate> gcadj;
     double lndelta, smpdelta;
     rparm->adjustment(*gc, gcadj, lndelta, smpdelta);
     double xadj, yadj, zadj;
@@ -503,8 +502,8 @@ Rsm::image_coordinate_jac_parm(const GroundCoordinate& Gc) const
   blitz::thirdIndex i3;
   // Currently only handle LocalRcConverter if we need to include
   // ground coordinate parameters.
-  boost::shared_ptr<LocalRcConverter> gconv =
-      boost::dynamic_pointer_cast<LocalRcConverter>(coordinate_converter());
+  std::shared_ptr<LocalRcConverter> gconv =
+      std::dynamic_pointer_cast<LocalRcConverter>(coordinate_converter());
   if(!gconv && rparm->has_ground_coordinate_parameter())
     throw Exception(
         "Currently we can only calculate image_coordinate jacobians for "
@@ -620,20 +619,20 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
     min_z = rsm_base()->min_z();
   if(max_z > rsm_base()->max_z())
     max_z = rsm_base()->max_z();
-  boost::shared_ptr<Dem> dem_min_z, dem_max_z;
-  boost::shared_ptr<LocalRcConverter> lconv =
-      boost::dynamic_pointer_cast<LocalRcConverter>(coordinate_converter());
+  std::shared_ptr<Dem> dem_min_z, dem_max_z;
+  std::shared_ptr<LocalRcConverter> lconv =
+      std::dynamic_pointer_cast<LocalRcConverter>(coordinate_converter());
   if(lconv) {
-    dem_min_z = boost::make_shared<LocalZDem>(lconv, min_z);
-    dem_max_z = boost::make_shared<LocalZDem>(lconv, max_z);
+    dem_min_z = std::make_shared<LocalZDem>(lconv, min_z);
+    dem_max_z = std::make_shared<LocalZDem>(lconv, max_z);
   } else if(coordinate_converter()->naif_code() ==
             CoordinateConverter::EARTH_NAIF_CODE) {
-    dem_min_z = boost::make_shared<SimpleDem>(min_z);
-    dem_max_z = boost::make_shared<SimpleDem>(max_z);
+    dem_min_z = std::make_shared<SimpleDem>(min_z);
+    dem_max_z = std::make_shared<SimpleDem>(max_z);
   } else {
-    dem_min_z = boost::make_shared<PlanetSimpleDem>(
+    dem_min_z = std::make_shared<PlanetSimpleDem>(
         min_z, coordinate_converter()->naif_code());
-    dem_max_z = boost::make_shared<PlanetSimpleDem>(
+    dem_max_z = std::make_shared<PlanetSimpleDem>(
         max_z, coordinate_converter()->naif_code());
   }
   double bottom_pt[4][3];
@@ -838,14 +837,14 @@ blitz::Array<double, 1>
 Rsm::compare_data_dist(const blitz::Array<double, 2>& Data) const
 {
   blitz::Array<double, 1> res(Data.rows());
-  boost::shared_ptr<CoordinateConverter> cconv = coordinate_converter();
+  std::shared_ptr<CoordinateConverter> cconv = coordinate_converter();
 
   for(int i = 0; i < res.rows(); ++i) {
     try {
       ImageCoordinate ic(Data(i, 0), Data(i, 1));
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           ground_coordinate_z(ic, Data(i, 4));
-      boost::shared_ptr<GroundCoordinate> gc2 =
+      std::shared_ptr<GroundCoordinate> gc2 =
           cconv->convert_from_coordinate(Data(i, 2), Data(i, 3), Data(i, 4));
       res(i) = distance(*gc, *gc2);
     } catch(const ConvergenceFailure&) {
@@ -964,7 +963,7 @@ blitz::Array<double, 2> Rsm::mapping_matrix(const ImageGroundConnection& Igc,
               Min_height + (Max_height - Min_height) / (Nheight_fit - 1.0) * k;
           if(h > Max_height)
             h = Max_height - 0.01;
-          boost::shared_ptr<GroundCoordinate> gc =
+          std::shared_ptr<GroundCoordinate> gc =
               Igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h);
           Array<double, 2> a1(Igc.image_coordinate_jac_parm(*gc));
           Array<double, 2> a2(image_coordinate_jac_parm(*gc));

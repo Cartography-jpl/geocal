@@ -20,6 +20,6 @@ blitz::Array<bool, 2> linear_gradient_bad_pixel_detection(
     array_local_edge_handle Edge_handle = ARRAY_LOCAL_MEDIAN_TRUNCATE,
     int Number_task = 1);
 blitz::Array<double, 2>
-ray_cast_ground_coordinate(const boost::shared_ptr<ImageGroundConnection>& Igc,
+ray_cast_ground_coordinate(const std::shared_ptr<ImageGroundConnection>& Igc,
                            const CoordinateConverter& Cconv);
 }

@@ -21,8 +21,7 @@ struct RasterMultifileTile {
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  RasterMultifileTile(const boost::shared_ptr<RasterImage>& d, int loff,
-                      int soff)
+  RasterMultifileTile(const std::shared_ptr<RasterImage>& d, int loff, int soff)
     : data(d), line_offset(loff), sample_offset(soff)
   {
   }
@@ -31,7 +30,7 @@ struct RasterMultifileTile {
   /// Underlying data.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<RasterImage> data;
+  std::shared_ptr<RasterImage> data;
 
   //-----------------------------------------------------------------------
   /// Offset from the start of the whole image to the data in this file

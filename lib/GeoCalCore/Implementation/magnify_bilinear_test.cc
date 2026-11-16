@@ -15,7 +15,7 @@ BOOST_FIXTURE_TEST_SUITE(magnify_bilinear, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));
   for(int i = 0; i < data->number_line(); ++i)
     for(int j = 0; j < data->number_sample(); ++j)
       data->write(i, j, i * 10 + j);
@@ -25,7 +25,7 @@ BOOST_AUTO_TEST_CASE(basic)
   auto expect = [](int i, int j) {
     return 10 * ((i + 0.5) / 2 - 0.5) + ((j + 0.5) / 2 - 0.5);
   };
-  boost::shared_ptr<RasterImage> ra(new MagnifyBilinear(data, 2));
+  std::shared_ptr<RasterImage> ra(new MagnifyBilinear(data, 2));
   BOOST_CHECK_EQUAL(ra->number_line(), 22);
   BOOST_CHECK_EQUAL(ra->number_sample(), 20);
   Array<double, 2> rav =
@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE(basic)
 BOOST_AUTO_TEST_CASE(nonlinear_mag3)
 {
   int nl = 7, ns = 9;
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(nl, ns));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(nl, ns));
   for(int i = 0; i < nl; ++i)
     for(int j = 0; j < ns; ++j)
       data->write(i, j, (i * i * 3 + j * j * 7 + i * j) % 101);
@@ -103,9 +103,9 @@ BOOST_AUTO_TEST_CASE(nonlinear_mag3)
 // The magnified MapInfo and RPC agree with the data
 BOOST_AUTO_TEST_CASE(map_info_and_rpc)
 {
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
              60, 50 + 0.25 * 10, 60 - 0.5 * 11, 10, 11);
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(mi));
   MagnifyBilinear m(data, 2);
   BOOST_CHECK_EQUAL(m.map_info().number_x_pixel(), 20);
   BOOST_CHECK_EQUAL(m.map_info().number_y_pixel(), 22);
@@ -123,7 +123,7 @@ BOOST_AUTO_TEST_CASE(map_info_and_rpc)
 
 BOOST_AUTO_TEST_CASE(accessors_and_print)
 {
-  boost::shared_ptr<RasterImage> data(new MemoryRasterImage(4, 5, 3));
+  std::shared_ptr<RasterImage> data(new MemoryRasterImage(4, 5, 3));
   MagnifyBilinear m(data, 3);
   BOOST_CHECK_EQUAL(m.magnification_factor(), 3);
   BOOST_CHECK(m.underlying_data() == data);
@@ -138,15 +138,15 @@ struct MagIgcSetup {
   {
     Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
     KeplerOrbit orb;
-    boost::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-    boost::shared_ptr<Camera> cam(new SimpleCamera);
-    boost::shared_ptr<Dem> dem(new SimpleDem(100));
-    boost::shared_ptr<RasterImage> img(new MemoryRasterImage(30, 1504, 7));
+    std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+    std::shared_ptr<Camera> cam(new SimpleCamera);
+    std::shared_ptr<Dem> dem(new SimpleDem(100));
+    std::shared_ptr<RasterImage> img(new MemoryRasterImage(30, 1504, 7));
     igc.reset(new OrbitDataImageGroundConnection(od, cam, dem, img));
     mag.reset(new MagnifyBilinearImageGroundConnection(igc, 2));
   }
-  boost::shared_ptr<ImageGroundConnection> igc;
-  boost::shared_ptr<MagnifyBilinearImageGroundConnection> mag;
+  std::shared_ptr<ImageGroundConnection> igc;
+  std::shared_ptr<MagnifyBilinearImageGroundConnection> mag;
 };
 }
 
@@ -159,7 +159,7 @@ BOOST_AUTO_TEST_CASE(igc_basic)
   BOOST_CHECK_EQUAL(t.mag->number_sample(), t.igc->number_sample() * 2);
   // Round trip through the magnified igc
   ImageCoordinate ic(11, 301);
-  boost::shared_ptr<GroundCoordinate> gc = t.mag->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = t.mag->ground_coordinate(ic);
   ImageCoordinate ic2 = t.mag->image_coordinate(*gc);
   BOOST_CHECK_SMALL(ic2.line - ic.line, 1e-4);
   BOOST_CHECK_SMALL(ic2.sample - ic.sample, 1e-4);
@@ -175,7 +175,7 @@ BOOST_AUTO_TEST_CASE(igc_basic)
                   *t.mag->ground_coordinate_approx_height(ic, 50),
                   *t.igc->ground_coordinate_approx_height(ic_orig, 50)) < 1e-6);
   CartesianFixedLookVector lv, lv2;
-  boost::shared_ptr<CartesianFixed> p, p2;
+  std::shared_ptr<CartesianFixed> p, p2;
   t.mag->cf_look_vector(ic, lv, p);
   t.igc->cf_look_vector(ic_orig, lv2, p2);
   for(std::size_t i = 0; i < 3; ++i)
@@ -192,7 +192,7 @@ BOOST_AUTO_TEST_CASE(igc_jacobian)
   // times as fast as the original. Compare with finite differences.
   MagIgcSetup t;
   ImageCoordinate ic(11, 301);
-  boost::shared_ptr<CartesianFixed> cf =
+  std::shared_ptr<CartesianFixed> cf =
       t.mag->ground_coordinate(ic)->convert_to_cf();
   blitz::Array<double, 2> jac = t.mag->image_coordinate_jac_cf(*cf);
   BOOST_REQUIRE_EQUAL(jac.cols(), 3);
@@ -215,13 +215,13 @@ BOOST_AUTO_TEST_CASE(igc_consistent_with_image)
   MagIgcSetup t;
   ImageCoordinate ic(11, 301);
   ImageCoordinate ic_image((11 + 0.5) / 2.0 - 0.5, (301 + 0.5) / 2.0 - 0.5);
-  boost::shared_ptr<GroundCoordinate> gc = t.mag->ground_coordinate(ic);
+  std::shared_ptr<GroundCoordinate> gc = t.mag->ground_coordinate(ic);
   ImageCoordinate ic2 = t.igc->image_coordinate(*gc);
   BOOST_CHECK_SMALL(ic2.line - ic_image.line, 1e-5);
   BOOST_CHECK_SMALL(ic2.sample - ic_image.sample, 1e-5);
   // The magnified image value at ic is the original image at the point the
   // igc maps it to (linear data, so interpolation is exact)
-  boost::shared_ptr<RasterImage> img(new MemoryRasterImage(30, 1504));
+  std::shared_ptr<RasterImage> img(new MemoryRasterImage(30, 1504));
   for(int i = 0; i < img->number_line(); ++i)
     for(int j = 0; j < img->number_sample(); ++j)
       img->write(i, j, i * 10 + j);

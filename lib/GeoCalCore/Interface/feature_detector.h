@@ -98,11 +98,11 @@ public:
                                                    int Number_grid_sample,
                                                    int Border = 0) const;
 
-  boost::shared_ptr<ImageCoordinate>
+  std::shared_ptr<ImageCoordinate>
   interest_point_grid_ptr(const RasterImage& Img, const GroundMask& M, int i,
                           int j, int Number_grid_line, int Number_grid_sample,
                           int Border = 0) const;
-  boost::shared_ptr<ImageCoordinate>
+  std::shared_ptr<ImageCoordinate>
   interest_point_grid_ptr(const RasterImage& Img, int i, int j,
                           int Number_grid_line, int Number_grid_sample,
                           int Border = 0) const;
@@ -114,7 +114,7 @@ public:
   virtual void print(std::ostream& Os) const = 0;
 protected:
 private:
-  boost::shared_ptr<ImageCoordinate>
+  std::shared_ptr<ImageCoordinate>
   ip_grid(const RasterImage& Img, const GroundMask* M, int i, int j,
           int Number_grid_line, int Number_grid_sample, int Border) const;
   GEOCAL_SERIALIZABLE();

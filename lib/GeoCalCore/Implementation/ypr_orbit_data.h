@@ -52,7 +52,7 @@ public:
   /// @param Roll - Roll angle in degrees (rotation about X-axis)
   /// @param Euler_order - String specifying rotation order (default "ZYX")
   //-----------------------------------------------------------------------
-  YprOrbitData(const Time& Tm, const boost::shared_ptr<CartesianFixed>& pos_cf,
+  YprOrbitData(const Time& Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
                const std::array<double, 3>& vel_fixed, double Yaw, double Pitch,
                double Roll, const std::string& Euler_order = "ZYX");
 
@@ -67,8 +67,7 @@ public:
   /// @param Roll - Roll angle in degrees (rotation about X-axis)
   /// @param Euler_order - String specifying rotation order (default "ZYX")
   //-----------------------------------------------------------------------
-  YprOrbitData(const Time& Tm,
-               const boost::shared_ptr<CartesianInertial>& pos_ci,
+  YprOrbitData(const Time& Tm, const std::shared_ptr<CartesianInertial>& pos_ci,
                const std::array<double, 3>& vel_inertial, double Yaw,
                double Pitch, double Roll,
                const std::string& Euler_order = "ZYX");
@@ -122,13 +121,13 @@ protected:
   YprOrbitData() = default;
 
   void initialize_from_ypr(const Time& Tm,
-                           const boost::shared_ptr<CartesianFixed>& pos_cf,
+                           const std::shared_ptr<CartesianFixed>& pos_cf,
                            const std::array<double, 3>& vel_fixed, double Yaw,
                            double Pitch, double Roll,
                            const std::string& Euler_order);
 
   void initialize_from_ypr(const Time& Tm,
-                           const boost::shared_ptr<CartesianInertial>& pos_ci,
+                           const std::shared_ptr<CartesianInertial>& pos_ci,
                            const std::array<double, 3>& vel_inertial,
                            double Yaw, double Pitch, double Roll,
                            const std::string& Euler_order);

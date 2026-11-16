@@ -172,7 +172,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   std::string d = serialize_write_string(rlop);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RsmLowOrderPolynomial> rr =
+  std::shared_ptr<RsmLowOrderPolynomial> rr =
       serialize_read_string<RsmLowOrderPolynomial>(d);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   ImageCoordinate ic = rr->image_coordinate(gp.longitude(), gp.latitude(),

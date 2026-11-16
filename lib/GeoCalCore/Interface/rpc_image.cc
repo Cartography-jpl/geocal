@@ -15,8 +15,8 @@ using namespace GeoCal;
 /// or we take the ratio of the Mi resolution and the Rpc resolution.
 //-----------------------------------------------------------------------
 
-RpcImage::RpcImage(const boost::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
-                   const boost::shared_ptr<Dem>& D, const MapInfo& Mi,
+RpcImage::RpcImage(const std::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
+                   const std::shared_ptr<Dem>& D, const MapInfo& Mi,
                    int Avg_fact)
   : RasterImageVariable(Mi), dem_(D), raw_img_(Raw_img)
 {
@@ -60,7 +60,7 @@ double RpcImage::value(int Line, int Sample) const
 {
   range_check(Line, 0, number_line());
   range_check(Sample, 0, number_sample());
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       ground_coordinate(ImageCoordinate(Line, Sample), dem());
   ImageCoordinate ic_img(rpc().image_coordinate(*gc));
   ic_img.line /= line_avg_fact_;
@@ -81,7 +81,7 @@ double RpcImage::value(int Line, int Sample, double Height) const
   range_check(Line, 0, number_line());
   range_check(Sample, 0, number_sample());
   SimpleDem dem_h(Height);
-  boost::shared_ptr<GroundCoordinate> gc =
+  std::shared_ptr<GroundCoordinate> gc =
       ground_coordinate(ImageCoordinate(Line, Sample), dem_h);
   ImageCoordinate ic_img(rpc().image_coordinate(*gc));
   ic_img.line /= line_avg_fact_;
@@ -106,7 +106,7 @@ void RpcImage::read_ptr(int Lstart, int Sstart, int Number_line,
   blitz::Array<double, 2> height(lat.shape());
   for(int i = 0; i < Number_line; ++i)
     for(int j = 0; j < Number_sample; ++j) {
-      boost::shared_ptr<GroundCoordinate> gc =
+      std::shared_ptr<GroundCoordinate> gc =
           ground_coordinate(ImageCoordinate(i + Lstart, j + Sstart), dem());
       lat(i, j) = gc->latitude();
       lon(i, j) = gc->longitude();
@@ -215,7 +215,7 @@ double RpcImage::match(const RasterImage& New_img, const ImageMatcher& Im)
   std::cerr << "Starting Matching\n";
   double dist_ave = 0.0;
   for(ImageCoordinate& ip : ip_grid) {
-    boost::shared_ptr<GroundCoordinate> gr =
+    std::shared_ptr<GroundCoordinate> gr =
         ref_img->ground_coordinate(ip, dem());
     ImageCoordinate inew = New_img.coordinate(*gr);
     ImageCoordinate ires;
@@ -227,7 +227,7 @@ double RpcImage::match(const RasterImage& New_img, const ImageMatcher& Im)
       Im.match(*ref_img, New_img, ip, inew, ires, line_sigma, sample_sigma,
                success, &diagnostic);
     if(success) {
-      boost::shared_ptr<GroundCoordinate> gn =
+      std::shared_ptr<GroundCoordinate> gn =
           New_img.ground_coordinate(ires, dem());
       ImageCoordinate inew_rpc = rpc().image_coordinate(*gn);
       ic.push_back(inew_rpc);
@@ -310,7 +310,7 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
 {
   // Keep original MapInfo information. We'll update this as we go
   // along, and then put it back when done.
-  boost::shared_ptr<MapInfo> map_info_original(new MapInfo(map_info()));
+  std::shared_ptr<MapInfo> map_info_original(new MapInfo(map_info()));
 
   // Do coarse fit
 
@@ -344,7 +344,7 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
         "Distance(m) Diagnostic\n"
      << "# ------------- ------- -------- ------ --------- ----------- "
         "----------- ----------\n";
-  for(std::vector<boost::shared_ptr<GroundCoordinate>>::size_type i = 0;
+  for(std::vector<std::shared_ptr<GroundCoordinate>>::size_type i = 0;
       i < reference_image_ground_point().size(); ++i)
     if(!blunder().contains(static_cast<int>(i))) {
       ImageCoordinate icref(

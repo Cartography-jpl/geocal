@@ -77,7 +77,7 @@ blitz::Array<double, 4> RsmBase::generate_data(const ImageGroundConnection& Igc,
         double x = Min_x + (Max_x - Min_x) / (Numx - 1) * i;
         double y = Min_y + (Max_y - Min_y) / (Numy - 1) * j;
         double z = Min_z + (Max_z - Min_z) / (Numz - 1) * k;
-        boost::shared_ptr<GroundCoordinate> gc =
+        std::shared_ptr<GroundCoordinate> gc =
             Cconv.convert_from_coordinate(x, y, z);
         ImageCoordinate ic;
         bool success;

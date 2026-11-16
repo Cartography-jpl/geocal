@@ -127,14 +127,13 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
 
-  boost::shared_ptr<Camera> cam(new GalileoCamera());
+  std::shared_ptr<Camera> cam(new GalileoCamera());
   FrameCoordinate f1(1, 2);
   ScLookVector sl = cam->sc_look_vector(f1, 0);
   std::string d = serialize_write_string(cam);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<GalileoCamera> camr =
-      serialize_read_string<GalileoCamera>(d);
+  std::shared_ptr<GalileoCamera> camr = serialize_read_string<GalileoCamera>(d);
   FrameCoordinate f2 = camr->frame_coordinate(sl, 0);
   BOOST_CHECK_CLOSE(f2.line, f1.line, 1e-4);
   BOOST_CHECK_CLOSE(f2.sample, f1.sample, 1e-4);

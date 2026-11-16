@@ -44,7 +44,7 @@ void InterestPoint::print(std::ostream& Os) const
 /// masked). If we don't then a null pointer is returned.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<ImageCoordinate>
+std::shared_ptr<ImageCoordinate>
 FeatureDetector::ip_grid(const RasterImage& Img, const GroundMask* M, int i,
                          int j, int Number_grid_line, int Number_grid_sample,
                          int Border) const
@@ -64,7 +64,7 @@ FeatureDetector::ip_grid(const RasterImage& Img, const GroundMask* M, int i,
   if(M && M->region_masked(
               *Img.ground_coordinate(ImageCoordinate(sline, ssamp)),
               *Img.ground_coordinate(ImageCoordinate(eline - 1, esamp - 1))))
-    return boost::shared_ptr<ImageCoordinate>();
+    return std::shared_ptr<ImageCoordinate>();
   SubRasterImage sub_img(const_pointer(Img), sline, ssamp, eline - sline,
                          esamp - ssamp);
   std::vector<InterestPoint> ip_list = interest_point_detect(sub_img);
@@ -77,10 +77,9 @@ FeatureDetector::ip_grid(const RasterImage& Img, const GroundMask* M, int i,
     best_point.line += sline;
     best_point.sample += ssamp;
     if(!M || !M->mask(*Img.ground_coordinate(best_point)))
-      return boost::shared_ptr<ImageCoordinate>(
-          new ImageCoordinate(best_point));
+      return std::shared_ptr<ImageCoordinate>(new ImageCoordinate(best_point));
   }
-  return boost::shared_ptr<ImageCoordinate>();
+  return std::shared_ptr<ImageCoordinate>();
 }
 
 //-----------------------------------------------------------------------
@@ -104,7 +103,7 @@ FeatureDetector::interest_point_grid(const RasterImage& Img,
   std::vector<ImageCoordinate> res;
   for(int i = 0; i < Number_grid_line; ++i)
     for(int j = 0; j < Number_grid_sample; ++j) {
-      boost::shared_ptr<ImageCoordinate> r =
+      std::shared_ptr<ImageCoordinate> r =
           ip_grid(Img, &M, i, j, Number_grid_line, Number_grid_sample, Border);
       if(r)
         res.push_back(*r);
@@ -124,7 +123,7 @@ FeatureDetector::interest_point_grid(const RasterImage& Img,
   std::vector<ImageCoordinate> res;
   for(int i = 0; i < Number_grid_line; ++i)
     for(int j = 0; j < Number_grid_sample; ++j) {
-      boost::shared_ptr<ImageCoordinate> r = ip_grid(
+      std::shared_ptr<ImageCoordinate> r = ip_grid(
           Img, nullptr, i, j, Number_grid_line, Number_grid_sample, Border);
       if(r)
         res.push_back(*r);
@@ -140,7 +139,7 @@ FeatureDetector::interest_point_grid(const RasterImage& Img,
 /// processing in parallel.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<ImageCoordinate> FeatureDetector::interest_point_grid_ptr(
+std::shared_ptr<ImageCoordinate> FeatureDetector::interest_point_grid_ptr(
     const RasterImage& Img, const GroundMask& M, int i, int j,
     int Number_grid_line, int Number_grid_sample, int Border) const
 {
@@ -157,7 +156,7 @@ boost::shared_ptr<ImageCoordinate> FeatureDetector::interest_point_grid_ptr(
 /// processing in parallel.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<ImageCoordinate> FeatureDetector::interest_point_grid_ptr(
+std::shared_ptr<ImageCoordinate> FeatureDetector::interest_point_grid_ptr(
     const RasterImage& Img, int i, int j, int Number_grid_line,
     int Number_grid_sample, int Border) const
 {

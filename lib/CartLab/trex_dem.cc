@@ -82,7 +82,7 @@ TrexDemData::TrexDemData(const std::string& Dir, bool No_coverage_is_error,
   lat_ref = 0, lon_ref = 100;
   int num_per_deg = 9000;
   mi_ref = MapInfo(
-      boost::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
+      std::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
       lat_ref + 1, lon_ref + 1, lat_ref, num_per_deg, num_per_deg);
   mi_ref = mi_ref.subset(-0.5, -0.5, 9001, 9001);
   init_loc_to_file();
@@ -123,7 +123,7 @@ GdalTrexDemData::GdalTrexDemData(const std::string& Dir,
   lat_ref = 0, lon_ref = 100;
   int num_per_deg = 9000;
   mi_ref = MapInfo(
-      boost::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
+      std::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
       lat_ref + 1, lon_ref + 1, lat_ref, num_per_deg, num_per_deg);
   mi_ref = mi_ref.subset(-0.5, -0.5, 9001, 9001);
   file_spacing_number_line = 9000;
@@ -166,7 +166,7 @@ TrexLwmData::TrexLwmData(const std::string& Dir, bool No_coverage_is_error,
   lat_ref = 0, lon_ref = 100;
   int num_per_deg = 9000;
   mi_ref = MapInfo(
-      boost::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
+      std::shared_ptr<CoordinateConverter>(new GeodeticConverter()), lon_ref,
       lat_ref + 1, lon_ref + 1, lat_ref, num_per_deg, num_per_deg);
   mi_ref = mi_ref.subset(-0.5, -0.5, 9001, 9001);
   file_spacing_number_line = 9000;
@@ -181,7 +181,7 @@ TrexLwmData::TrexLwmData(const std::string& Dir, bool No_coverage_is_error,
 //-----------------------------------------------------------------------
 
 TrexDem::TrexDem(const std::string& Dirbase, bool Outside_dem_is_error,
-                 const boost::shared_ptr<Datum>& D)
+                 const std::shared_ptr<Datum>& D)
 {
   f.reset(new TrexDemData(Dirbase, Outside_dem_is_error));
   initialize(D, f->map_info(), Outside_dem_is_error);
@@ -194,7 +194,7 @@ TrexDem::TrexDem(const std::string& Dirbase, bool Outside_dem_is_error,
 //-----------------------------------------------------------------------
 
 GdalTrexDem::GdalTrexDem(const std::string& Dirbase, bool Outside_dem_is_error,
-                         const boost::shared_ptr<Datum>& D)
+                         const std::shared_ptr<Datum>& D)
 {
   f.reset(new GdalTrexDemData(Dirbase, Outside_dem_is_error));
   initialize(D, f->map_info(), Outside_dem_is_error);

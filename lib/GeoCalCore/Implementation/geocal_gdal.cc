@@ -110,8 +110,8 @@ MapInfo GdalBase::map_info() const
   // a Geographic coordinate system based on WGS84 as special and use
   // the GeodeticConverter. Otherwise, we use a more generic
   // OgrCoordinateConverter.
-  boost::shared_ptr<CoordinateConverter> coor_conv;
-  boost::shared_ptr<OGRSpatialReference> ogr(
+  std::shared_ptr<CoordinateConverter> coor_conv;
+  std::shared_ptr<OGRSpatialReference> ogr(
       new OGRSpatialReference(data_set_->GetProjectionRef()));
 #if (GDAL_VERSION_MAJOR >= 3)
   ogr->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
@@ -143,7 +143,7 @@ MapInfo GdalBase::map_info() const
   // Then fall back to a generic Ogr
   if(!coor_conv)
     coor_conv.reset(new OgrCoordinateConverter(
-        boost::shared_ptr<OgrWrapper>(new OgrWrapper(ogr))));
+        std::shared_ptr<OgrWrapper>(new OgrWrapper(ogr))));
 
   // Note that Geotiff there are two ways the parameters are
   // specified, point or area. GDAL already handles this, so we don't
@@ -283,7 +283,7 @@ void GdalRegister::gdal_register()
 /// passed as single strings, with different values seperated by " ".
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
+std::shared_ptr<GDALDataset> GeoCal::gdal_openex(
     const std::string& Fname, bool Update, const std::string& Allowed_drivers,
     const std::string& Open_options, const std::string& Sibling_files)
 {
@@ -343,7 +343,7 @@ boost::shared_ptr<GDALDataset> GeoCal::gdal_openex(
     opt3.push_back(const_cast<char*>(opt3_str.back().c_str()));
   }
   opt3.push_back(nullptr);
-  boost::shared_ptr<GDALDataset> data_set(static_cast<GDALDataset*>(GDALOpenEx(
+  std::shared_ptr<GDALDataset> data_set(static_cast<GDALDataset*>(GDALOpenEx(
       Fname.c_str(), (Update ? GA_Update : GA_ReadOnly),
       // An empty (but non-null) list of allowed drivers means no driver is
       // allowed, so pass null for an empty list.
@@ -418,9 +418,9 @@ bool GeoCal::gdal_has_map_info(const std::string& Fname)
   // full map (for example, a projection of "unknown" type). In that
   // case, say we don't have map info.
   //  try {
-  boost::shared_ptr<OGRSpatialReference> ogr(
+  std::shared_ptr<OGRSpatialReference> ogr(
       new OGRSpatialReference(data_set->GetProjectionRef()));
-  boost::shared_ptr<OgrWrapper> ogr_wrap(new OgrWrapper(ogr));
+  std::shared_ptr<OgrWrapper> ogr_wrap(new OgrWrapper(ogr));
   return true;
   // } catch(...) {
   // }
@@ -444,9 +444,9 @@ bool GdalBase::has_map_info() const
   // full map (for example, a projection of "unknown" type). In that
   // case, say we don't have map info.
   try {
-    boost::shared_ptr<OGRSpatialReference> ogr(
+    std::shared_ptr<OGRSpatialReference> ogr(
         new OGRSpatialReference(data_set_->GetProjectionRef()));
-    boost::shared_ptr<OgrWrapper> ogr_wrap(new OgrWrapper(ogr));
+    std::shared_ptr<OgrWrapper> ogr_wrap(new OgrWrapper(ogr));
     return true;
   } catch(...) {
     // Any failure reading the projection means we don't have map info.
@@ -465,7 +465,7 @@ bool GdalBase::has_map_info() const
 /// separated by " ", so for example for a TIFF file we might have
 /// "TILED=YES BLOCKXSIZE=1024 BLOCKYSIZE=1024"
 //-----------------------------------------------------------------------
-boost::shared_ptr<GDALDataset>
+std::shared_ptr<GDALDataset>
 GeoCal::gdal_create_dataset(const std::string& Fname,
                             const std::string& Driver_name, int Number_line,
                             int Number_sample, int Number_band, GDALDataType Dt,
@@ -494,7 +494,7 @@ GeoCal::gdal_create_dataset(const std::string& Fname,
     opt.push_back(const_cast<char*>(opt_str.back().c_str()));
   }
   opt.push_back(nullptr);
-  boost::shared_ptr<GDALDataset> data_set(driver->Create(
+  std::shared_ptr<GDALDataset> data_set(driver->Create(
       Fname.c_str(), Number_sample, Number_line, Number_band, Dt, opt.data()));
   if(!data_set) {
     Exception e;
@@ -525,7 +525,7 @@ GeoCal::gdal_create_dataset(const std::string& Fname,
 /// separated by " ", so for example for a TIFF file we might have
 /// "TILED=YES BLOCKXSIZE=1024 BLOCKYSIZE=1024"
 //-----------------------------------------------------------------------
-boost::shared_ptr<GDALDataset>
+std::shared_ptr<GDALDataset>
 GeoCal::gdal_create_copy(const std::string& Fname,
                          const std::string& Driver_name,
                          const GDALDataset& Source_dataset,
@@ -557,7 +557,7 @@ GeoCal::gdal_create_copy(const std::string& Fname,
   GDALProgressFunc progress = GDALDummyProgress;
   if(Log_progress)
     progress = GDALTermProgress;
-  boost::shared_ptr<GDALDataset> data_set(driver->CreateCopy(
+  std::shared_ptr<GDALDataset> data_set(driver->CreateCopy(
       Fname.c_str(), const_cast<GDALDataset*>(&Source_dataset), 0, opt.data(),
       progress, nullptr));
   if(!data_set) {
@@ -586,11 +586,11 @@ GeoCal::gdal_create_copy(const std::string& Fname,
 /// function - instead just call gdal_create_dataset or
 /// gdal_create_copy.
 //-----------------------------------------------------------------------
-boost::shared_ptr<GDALDataset>
+std::shared_ptr<GDALDataset>
 GeoCal::gdal_create_erdas(const std::string& Fname,
                           const GDALDataset& Source_dataset, bool Log_progress)
 {
-  boost::shared_ptr<GDALDataset> d =
+  std::shared_ptr<GDALDataset> d =
       gdal_create_copy(Fname, "hfa", Source_dataset,
                        "STATISTICS=YES COMPRESSED=YES", Log_progress);
   int xblocksize, yblocksize;
@@ -795,13 +795,13 @@ void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
   // VICAR expects NITF corners when it finds an RPC. We estimiate this
   // by finding the corners at the height offset of the RPC.
   SimpleDem d(R.height_offset);
-  boost::shared_ptr<GroundCoordinate> g1 =
+  std::shared_ptr<GroundCoordinate> g1 =
       R.ground_coordinate(ImageCoordinate(-0.5, -0.5), d);
-  boost::shared_ptr<GroundCoordinate> g2 =
+  std::shared_ptr<GroundCoordinate> g2 =
       R.ground_coordinate(ImageCoordinate(-0.5, D.GetRasterXSize() - 0.5), d);
-  boost::shared_ptr<GroundCoordinate> g3 = R.ground_coordinate(
+  std::shared_ptr<GroundCoordinate> g3 = R.ground_coordinate(
       ImageCoordinate(D.GetRasterYSize() - 0.5, D.GetRasterXSize() - 0.5), d);
-  boost::shared_ptr<GroundCoordinate> g4 =
+  std::shared_ptr<GroundCoordinate> g4 =
       R.ground_coordinate(ImageCoordinate(D.GetRasterYSize() - 0.5, -0.5), d);
   D.SetMetadataItem("NITF_CORNERLAT1", to_s2(g1->latitude()).c_str());
   D.SetMetadataItem("NITF_CORNERLON1", to_s2(g1->longitude()).c_str());

@@ -5,7 +5,7 @@
 #include <ibisfile.h>
 #include <fftw3.h>
 #include <algorithm>
-#include <boost/make_shared.hpp>
+#include <memory>
 
 #include "vicar_argument.h"
 #include "ibis_file.h"
@@ -36,7 +36,7 @@ double rvecl[5] = {0., 1., -1., 1., -1.};
 double rvecs[5] = {0., 1., -1., -1., 1.};
 
 // Temporary, this will go away in a bit.
-boost::shared_ptr<PhaseCorrelationMatcher> matcher;
+std::shared_ptr<PhaseCorrelationMatcher> matcher;
 
 /*=====================================================================
 
@@ -168,7 +168,7 @@ int main(int Argc, char* Argv[])
       vmaxix.resize(autofit);
     }
 
-    boost::shared_ptr<QuadraticGeometricModel> gm1(new QuadraticGeometricModel(
+    std::shared_ptr<QuadraticGeometricModel> gm1(new QuadraticGeometricModel(
         QuadraticGeometricModel::LINEAR, rmagtae[0], rmagtae[1]));
     if(getw % 2 == 0)
       throw Exception("zwind must be odd");
@@ -218,8 +218,8 @@ int main(int Argc, char* Argv[])
     blitz::Array<double, 2> second_hcorr(ifile.number_row(), 2);
     second_hcorr = 0.0;
 
-    boost::shared_ptr<RasterImage> img1 = vicar_open(inpfname[0]);
-    boost::shared_ptr<RasterImage> img2 = vicar_open(inpfname[1]);
+    std::shared_ptr<RasterImage> img1 = vicar_open(inpfname[0]);
+    std::shared_ptr<RasterImage> img2 = vicar_open(inpfname[1]);
     GeometricModelImage gimg1(
         img1, gm1, (int)floor(img1->number_line() * gm1->magnify_line() + 0.5),
         (int)floor(img1->number_sample() * gm1->magnify_sample() + 0.5));
@@ -379,8 +379,8 @@ int main(int Argc, char* Argv[])
     /* outer loop over the tiepoints or gcp's */
     /* gcp option inactive for now... I need a sample gcp data set */
 
-    boost::shared_ptr<GeometricTiePoints> tpset =
-        boost::make_shared<GeometricTiePoints>();
+    std::shared_ptr<GeometricTiePoints> tpset =
+        std::make_shared<GeometricTiePoints>();
     for(int i = 0; i < 3; ++i)
       tpset->add_point(xinit[i], yinit[i]);
     // We want to replace the approximate tiepoints with image matching
@@ -388,7 +388,7 @@ int main(int Argc, char* Argv[])
     tpset->start_replacing();
     int throwcount = 4;
     int neqmin = std::max(autofit / 2 + throwcount, 9);
-    boost::shared_ptr<QuadraticGeometricModel> gm2(new QuadraticGeometricModel(
+    std::shared_ptr<QuadraticGeometricModel> gm2(new QuadraticGeometricModel(
         tpset, neqmin,
         (predfunc ? QuadraticGeometricModel::QUADRATIC
                   : QuadraticGeometricModel::LINEAR),

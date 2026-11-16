@@ -47,11 +47,11 @@ public:
     Min_h = h_ - H_pad;
     Max_h = h_ + H_pad;
   }
-  boost::shared_ptr<GroundCoordinate>
+  std::shared_ptr<GroundCoordinate>
   surface_point(const GroundCoordinate& Gp) const override
   {
     G g(Gp);
-    return boost::shared_ptr<GroundCoordinate>(
+    return std::shared_ptr<GroundCoordinate>(
         new G(g.latitude(), g.longitude(), h_));
   }
 

@@ -28,8 +28,8 @@ private:
 class WpHolder : public GenericObject {
 public:
   WpHolder() = default;
-  explicit WpHolder(const boost::shared_ptr<WpTarget>& T) : t(T) {}
-  boost::weak_ptr<WpTarget> t;
+  explicit WpHolder(const std::shared_ptr<WpTarget>& T) : t(T) {}
+  std::weak_ptr<WpTarget> t;
 private:
   friend class boost::serialization::access;
   template<class Archive> void serialize(Archive& ar, const unsigned int)
@@ -45,8 +45,8 @@ private:
 class NestedWriter : public GenericObject {
 public:
   NestedWriter() = default;
-  explicit NestedWriter(const boost::shared_ptr<GenericObject>& I) : inner(I) {}
-  boost::shared_ptr<GenericObject> inner;
+  explicit NestedWriter(const std::shared_ptr<GenericObject>& I) : inner(I) {}
+  std::shared_ptr<GenericObject> inner;
 private:
   friend class boost::serialization::access;
   template<class Archive> void save(Archive& ar, const unsigned int) const
@@ -78,23 +78,23 @@ GEOCAL_IMPLEMENT(NestedWriter);
 namespace {
 // "a" a target, "b" (optionally) a nested write, "c" a weak_ptr to
 // "a". The map is sorted by key, so "c" is written after "b".
-boost::shared_ptr<GenericObjectMap> make_map(bool With_nested)
+std::shared_ptr<GenericObjectMap> make_map(bool With_nested)
 {
-  boost::shared_ptr<GenericObjectMap> m(new GenericObjectMap);
-  boost::shared_ptr<WpTarget> a(new WpTarget(5));
+  std::shared_ptr<GenericObjectMap> m(new GenericObjectMap);
+  std::shared_ptr<WpTarget> a(new WpTarget(5));
   m->set_generic("a", a);
   if(With_nested)
-    m->set_generic("b", boost::shared_ptr<NestedWriter>(new NestedWriter(
-                            boost::shared_ptr<WpTarget>(new WpTarget(7)))));
-  m->set_generic("c", boost::shared_ptr<WpHolder>(new WpHolder(a)));
+    m->set_generic("b", std::shared_ptr<NestedWriter>(new NestedWriter(
+                            std::shared_ptr<WpTarget>(new WpTarget(7)))));
+  m->set_generic("c", std::shared_ptr<WpHolder>(new WpHolder(a)));
   return m;
 }
 
 // True if the weak_ptr in "c" came back, pointing at "a".
 bool has_weak_ptr(const GenericObjectMap& M)
 {
-  boost::shared_ptr<WpTarget> a = M.get<WpTarget>("a");
-  boost::shared_ptr<WpHolder> c = M.get<WpHolder>("c");
+  std::shared_ptr<WpTarget> a = M.get<WpTarget>("a");
+  std::shared_ptr<WpHolder> c = M.get<WpHolder>("c");
   return a && c && c->t.lock() == a;
 }
 } // namespace
@@ -109,7 +109,7 @@ BOOST_AUTO_TEST_CASE(weak_ptr_kept)
   if(!have_serialize_supported())
     return;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
-  boost::shared_ptr<GenericObjectMap> mr =
+  std::shared_ptr<GenericObjectMap> mr =
       serialize_read_string<GenericObjectMap>(
           serialize_write_string(make_map(false)));
   BOOST_CHECK(has_weak_ptr(*mr));
@@ -123,15 +123,14 @@ BOOST_AUTO_TEST_CASE(weak_ptr_after_nested_write)
   if(!have_serialize_supported())
     return;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
-  boost::shared_ptr<GenericObjectMap> m = make_map(true);
-  boost::shared_ptr<GenericObjectMap> mr =
+  std::shared_ptr<GenericObjectMap> m = make_map(true);
+  std::shared_ptr<GenericObjectMap> mr =
       serialize_read_string<GenericObjectMap>(serialize_write_string(m));
   BOOST_CHECK(has_weak_ptr(*mr));
   BOOST_CHECK_EQUAL(
-      boost::dynamic_pointer_cast<WpTarget>(mr->get<NestedWriter>("b")->inner)
-          ->v,
+      std::dynamic_pointer_cast<WpTarget>(mr->get<NestedWriter>("b")->inner)->v,
       7);
-  mr = boost::dynamic_pointer_cast<GenericObjectMap>(
+  mr = std::dynamic_pointer_cast<GenericObjectMap>(
       serialize_read_binary(serialize_write_binary(m)));
   BOOST_REQUIRE(mr);
   BOOST_CHECK(has_weak_ptr(*mr));
@@ -148,8 +147,8 @@ BOOST_AUTO_TEST_CASE(concurrent_writes_keep_weak_ptr)
   if(!have_serialize_supported())
     return;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
-  std::vector<boost::shared_ptr<GenericObjectMap>> maps{make_map(true),
-                                                        make_map(false)};
+  std::vector<std::shared_ptr<GenericObjectMap>> maps{make_map(true),
+                                                      make_map(false)};
   std::vector<int> bad(2, 0);
   {
     std::vector<std::thread> threads;
@@ -157,8 +156,8 @@ BOOST_AUTO_TEST_CASE(concurrent_writes_keep_weak_ptr)
     for(std::size_t i = 0; i < 2; ++i)
       threads.emplace_back([&, i] {
         for(int rep = 0; rep < 50; ++rep) {
-          boost::shared_ptr<GenericObjectMap> mr =
-              boost::dynamic_pointer_cast<GenericObjectMap>(
+          std::shared_ptr<GenericObjectMap> mr =
+              std::dynamic_pointer_cast<GenericObjectMap>(
                   serialize_read_binary(serialize_write_binary(maps[i])));
           if(!mr || !has_weak_ptr(*mr))
             ++bad[i];

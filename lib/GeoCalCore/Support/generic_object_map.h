@@ -1,6 +1,6 @@
 #pragma once
 #include "printable.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <boost/range/adaptor/map.hpp>
 #include <boost/range/algorithm/copy.hpp>
 #include <boost/assign.hpp>
@@ -33,7 +33,7 @@ namespace GeoCal {
 *******************************************************************/
 class GenericObjectMap
   : public Printable<GenericObjectMap>,
-    public std::map<std::string, boost::shared_ptr<GenericObject>> {
+    public std::map<std::string, std::shared_ptr<GenericObject>> {
 public:
   GenericObjectMap() = default;
 
@@ -59,7 +59,7 @@ public:
   //-----------------------------------------------------------------------
 
   void set_generic(const std::string& Key,
-                   const boost::shared_ptr<GenericObject>& V)
+                   const std::shared_ptr<GenericObject>& V)
   {
     (*this)[Key] = V;
   }
@@ -69,13 +69,13 @@ public:
   /// value in the map.
   //-----------------------------------------------------------------------
 
-  boost::shared_ptr<GenericObject> get_generic(const std::string& Key) const
+  std::shared_ptr<GenericObject> get_generic(const std::string& Key) const
   {
-    std::map<std::string, boost::shared_ptr<GenericObject>>::const_iterator i =
+    std::map<std::string, std::shared_ptr<GenericObject>>::const_iterator i =
         find(Key);
     if(i != end())
       return i->second;
-    return boost::shared_ptr<GenericObject>();
+    return std::shared_ptr<GenericObject>();
   }
 
   //-----------------------------------------------------------------------
@@ -83,9 +83,9 @@ public:
   /// value in the map or it doesn't match type
   //-----------------------------------------------------------------------
 
-  template<class T> boost::shared_ptr<T> get(const std::string& Key) const
+  template<class T> std::shared_ptr<T> get(const std::string& Key) const
   {
-    return boost::dynamic_pointer_cast<T>(get_generic(Key));
+    return std::dynamic_pointer_cast<T>(get_generic(Key));
   }
 
   GEOCAL_SERIALIZABLE();

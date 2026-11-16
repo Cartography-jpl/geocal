@@ -1,6 +1,6 @@
 #pragma once
 #include "raster_image_multi_band.h"
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -12,11 +12,11 @@ class RasterImageMultiBandVariable : public RasterImageMultiBand {
 public:
   RasterImageMultiBandVariable() = default;
   explicit RasterImageMultiBandVariable(
-      const std::vector<boost::shared_ptr<RasterImage>>& Raster_image)
+      const std::vector<std::shared_ptr<RasterImage>>& Raster_image)
     : raster_image_(Raster_image)
   {
   }
-  void add_raster_image(const boost::shared_ptr<RasterImage>& Ri)
+  void add_raster_image(const std::shared_ptr<RasterImage>& Ri)
   {
     raster_image_.push_back(Ri);
   }
@@ -34,7 +34,7 @@ public:
     range_check(band, 0, number_band());
     return *(raster_image_[static_cast<std::size_t>(band)]);
   }
-  boost::shared_ptr<RasterImage> raster_image_ptr(int band) const override
+  std::shared_ptr<RasterImage> raster_image_ptr(int band) const override
   {
     range_check(band, 0, number_band());
     return raster_image_[static_cast<std::size_t>(band)];
@@ -44,7 +44,7 @@ public:
     Os << "RasterImageMultiBandVariable";
   }
 protected:
-  std::vector<boost::shared_ptr<RasterImage>> raster_image_;
+  std::vector<std::shared_ptr<RasterImage>> raster_image_;
 private:
   GEOCAL_SERIALIZABLE();
 };

@@ -31,7 +31,7 @@ BOOST_AUTO_TEST_CASE(orbit_data_details)
   std::string fname = test_data_dir() + "argus.csv";
   ArgusOrbit orb(fname);
   BOOST_CHECK_EQUAL(orb.file_name(), fname);
-  boost::shared_ptr<ArgusOrbitData> od = orb.nav(100, 1);
+  std::shared_ptr<ArgusOrbitData> od = orb.nav(100, 1);
   // Navigation by row and camera has the same position as the orbit at
   // that time.
   BOOST_CHECK(distance(*od->position_cf(), *orb.position_cf(od->time())) <
@@ -39,7 +39,7 @@ BOOST_AUTO_TEST_CASE(orbit_data_details)
   // First row of data in the file:
   // 00010001.JPG,CAM01,...,12.5330662117385,-7.95055884400073,9156.09...
   // Rows are numbered starting from the first one in the file
-  boost::shared_ptr<ArgusOrbitData> od0;
+  std::shared_ptr<ArgusOrbitData> od0;
   for(int r = 0; r <= orb.number_row() && !od0; ++r)
     od0 = orb.nav(r, 1);
   BOOST_REQUIRE(od0);
@@ -69,11 +69,11 @@ BOOST_AUTO_TEST_CASE(orbit_data_details)
   // The ortho functions are disabled
   ArgusCamera cam(10);
   SimpleDem dem;
-  MapInfo mi(boost::shared_ptr<CoordinateConverter>(new GeodeticConverter), 0,
-             1, 1, 0, 10, 10);
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 0, 1,
+             1, 0, 10, 10);
   BOOST_CHECK_THROW(
       od0->save_ortho(mi, cam, dem, "test_out/argus_ortho", "tif"), Exception);
-  boost::shared_ptr<RasterImage> img;
+  std::shared_ptr<RasterImage> img;
   BOOST_CHECK_THROW(od0->add_ortho_to_image(img, img, img, cam, dem),
                     Exception);
 }
@@ -86,8 +86,8 @@ BOOST_AUTO_TEST_CASE(orbit_data_image)
   ArgusOrbitData od(Time::parse_time("2009-05-31T00:00:00Z"),
                     test_data_dir() + "argus_camera6.jpg", 6,
                     Geodetic(12.5, -7.9, 9000), vel, 1.0, 2.0, 3.0);
-  boost::shared_ptr<GdalRasterImage> b1 = od.image(1);
-  boost::shared_ptr<GdalRasterImage> b3 = od.image(3);
+  std::shared_ptr<GdalRasterImage> b1 = od.image(1);
+  std::shared_ptr<GdalRasterImage> b3 = od.image(3);
   BOOST_CHECK(b1->number_line() > 0);
   BOOST_CHECK_EQUAL(b1->number_line(), b3->number_line());
   BOOST_CHECK_EQUAL(b1->number_sample(), b3->number_sample());
@@ -107,11 +107,11 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   std::string fname = test_data_dir() + "argus.csv";
-  boost::shared_ptr<ArgusOrbit> orb(new ArgusOrbit(fname));
+  std::shared_ptr<ArgusOrbit> orb(new ArgusOrbit(fname));
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<ArgusOrbit> orbr = serialize_read_string<ArgusOrbit>(d);
+  std::shared_ptr<ArgusOrbit> orbr = serialize_read_string<ArgusOrbit>(d);
   BOOST_CHECK_EQUAL(orbr->number_row(), 1138);
   BOOST_CHECK_EQUAL(orbr->nav(100, 1)->file_name(), "00010062.JPG");
 }
@@ -122,11 +122,11 @@ BOOST_AUTO_TEST_CASE(serialization_od)
     return;
   std::string fname = test_data_dir() + "argus.csv";
   ArgusOrbit orb(fname);
-  boost::shared_ptr<ArgusOrbitData> od = orb.nav(100, 1);
+  std::shared_ptr<ArgusOrbitData> od = orb.nav(100, 1);
   std::string d = serialize_write_string(od);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<ArgusOrbitData> odr =
+  std::shared_ptr<ArgusOrbitData> odr =
       serialize_read_string<ArgusOrbitData>(d);
   BOOST_CHECK_EQUAL(odr->file_name(), "00010062.JPG");
 }

@@ -19,7 +19,7 @@ GEOCAL_IMPLEMENT(MagnifyReplicate);
 /// Constructor.
 //-----------------------------------------------------------------------
 
-MagnifyReplicate::MagnifyReplicate(const boost::shared_ptr<RasterImage>& Data,
+MagnifyReplicate::MagnifyReplicate(const std::shared_ptr<RasterImage>& Data,
                                    int Magfactor, int Number_tile)
   : CalcRaster(Data->number_line() * Magfactor,
                Data->number_sample() * Magfactor,

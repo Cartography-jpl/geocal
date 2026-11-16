@@ -83,7 +83,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported() || !VicarFile::vicar_available())
     return;
-  boost::shared_ptr<Dem> dem;
+  std::shared_ptr<Dem> dem;
   try {
     dem.reset(new CopernicusDem());
     dem->height_reference_surface(Geodetic(34.2, -118.03));
@@ -98,8 +98,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string d = serialize_write_string(dem);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<CopernicusDem> demr =
-      serialize_read_string<CopernicusDem>(d);
+  std::shared_ptr<CopernicusDem> demr = serialize_read_string<CopernicusDem>(d);
 
   BOOST_CHECK_CLOSE(demr->height_reference_surface(Geodetic(34.2, -118.03)),
                     889.1565, 1e-4);

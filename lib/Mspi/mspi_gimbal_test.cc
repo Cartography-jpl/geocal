@@ -182,12 +182,12 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<MspiGimbal> gim(new MspiGimbal(
+  std::shared_ptr<MspiGimbal> gim(new MspiGimbal(
       test_data_dir() + "AIRMSPI_CONFIG_CAMERA_MODEL_0003.config"));
   std::string d = serialize_write_string(gim);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<MspiGimbal> gimr = serialize_read_string<MspiGimbal>(d);
+  std::shared_ptr<MspiGimbal> gimr = serialize_read_string<MspiGimbal>(d);
   BOOST_CHECK_CLOSE(gimr->epsilon(), 1.250, 1e-8);
   BOOST_CHECK_CLOSE(gimr->psi(), 0.000, 1e-8);
   BOOST_CHECK_CLOSE(gimr->theta(), 0.059, 1e-8);

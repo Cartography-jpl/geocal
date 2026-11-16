@@ -68,8 +68,8 @@ class SrtmDem : public DemMapInfo {
 public:
   explicit SrtmDem(const std::string& Dirbase = "",
                    bool Outside_dem_is_error = true,
-                   const boost::shared_ptr<Datum>& D =
-                       boost::shared_ptr<Datum>(new DatumGeoid96()));
+                   const std::shared_ptr<Datum>& D =
+                       std::shared_ptr<Datum>(new DatumGeoid96()));
 
   // Only used by serialization, this creates an empty object that
   // is then filled in. (The constructor above with its default
@@ -125,7 +125,7 @@ public:
     Os << "  Outside Dem is error: " << outside_dem_is_error() << "\n";
   }
 private:
-  boost::shared_ptr<SrtmDemData> f;
+  std::shared_ptr<SrtmDemData> f;
   std::string dbname, dirbase;
   GEOCAL_SERIALIZABLE();
 };

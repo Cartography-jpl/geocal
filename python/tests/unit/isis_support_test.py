@@ -61,7 +61,7 @@ def test_import_hrsc(mars_test_data, isolated_dir):
     print(
         "This test currently fails with the spiceinit. Not clear if this is a problem with our code, with ISIS, or just with this particular dataset. We can come back this this"
     )
-    raise pytest.SkipTest
+    pytest.skip("fails in spiceinit, see the message above")
     pds_to_isis(mars_test_data / "h1326_0000_nd2.img", "hrsc.cub")
     # Test handling the kernels and downloading from the web.
     klist = read_kernel_from_isis("hrsc.cub")

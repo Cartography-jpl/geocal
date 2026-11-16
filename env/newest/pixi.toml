@@ -41,6 +41,15 @@ pandas-stubs = "*"
 # The committed SWIG wrappers in bindings/python/swig are generated with
 # SWIG 4.4. Keep this matched, so regenerated wrappers use the same version.
 swig = "4.4.*"
+# nanobind for the Python bindings (Phase 6 of
+# claude_notes/cpp_modernization_and_library_plan.md). 3.1: the forked
+# shared_ptr caster (cxx_python_rules/nanobind/gc_shared_ptr.h) has a
+# static_assert on the version.
+nanobind = "3.1.*"
+# mdspan (Kokkos reference implementation) for the numpy <-> Blitz bridge
+# (cxx_python_rules_mdspan.h). Pinned to this snapshot: 0.6.0 only has
+# std::experimental.
+mdspan = "==0.6.1.dev20260223"
 # Type stubs for mypy. scipy-stubs must track the scipy version (a newer
 # scipy-stubs pulls in a newer scipy), so keep this matched to scipy.
 scipy-stubs = "1.16.*"

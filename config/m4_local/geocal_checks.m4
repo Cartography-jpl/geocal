@@ -75,3 +75,23 @@ fi
 AC_SUBST([GEOCAL_SANITIZER_PRELOAD])
 AM_CONDITIONAL([GEOCAL_SANITIZERS], [test -n "$geocal_sanitizers"])
 ])
+
+#=================================================================
+# The python bindings need python >= 3.13 (Phase 6 of
+# claude_notes/cpp_modernization_and_library_plan.md, from
+# cxx-python-skeleton's SKELETON_PYTHON_MINIMUM): PyErr_GetRaisedException
+# (new in 3.12) in cxx_python_rules/nanobind/cxx_python_rules_nb.h, and
+# Py_IsFinalizing (public since 3.13) in blitz_array.h. The shared
+# config/m4/afids_python.m4 only asks for 3.4, so check here; call after
+# AFIDS_PYTHON.
+#=================================================================
+
+AC_DEFUN([GEOCAL_PYTHON_MINIMUM],[
+AC_MSG_CHECKING([whether $PYTHON is at least python 3.13])
+if $PYTHON -c "import sys; sys.exit(0 if sys.version_info >= (3, 13) else 1)" 2>/dev/null; then
+   AC_MSG_RESULT([yes])
+else
+   AC_MSG_RESULT([no])
+   AC_MSG_ERROR([python 3.13 or later is required, $PYTHON is $($PYTHON --version 2>&1)])
+fi
+])

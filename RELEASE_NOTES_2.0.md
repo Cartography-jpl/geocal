@@ -20,6 +20,13 @@ chosen in `configure.ac` (`AFIDS_COMMON([23], [noext])`); the shared
 `config/m4/afids_common.m4` still defaults to C++17 for other projects.
 Systems that need C++17 use the `maintain_1.28` branch.
 
+### Python 3.13 required
+
+configure stops with an error for a python older than 3.13. The nanobind
+bindings that replace SWIG use `PyErr_GetRaisedException` (3.12) and the
+public `Py_IsFinalizing` (3.13). The development environments add
+`nanobind` 3.1 and `mdspan` for them.
+
 `GeoCal::Exception` was rewritten (from cxx-python-skeleton): it can take
 a `std::format` string (`throw Exception("Line {} out of range", ln);`),
 records where it was created (`source_location()`) and a stack trace

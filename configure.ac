@@ -125,6 +125,8 @@ AC_SUBST([GEOCAL_PC_EXTRA_LIBS])
 # Build or find python
 
 AFIDS_PYTHON(required)
+# python >= 3.13 for the nanobind bindings (config/m4_local/geocal_checks.m4)
+GEOCAL_PYTHON_MINIMUM
 
 #=================================================================
 # Location of all the source code directories

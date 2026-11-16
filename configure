@@ -30345,6 +30345,19 @@ fi
 done_python="yes"
 fi
 
+# python >= 3.13 for the nanobind bindings (config/m4_local/geocal_checks.m4)
+
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether $PYTHON is at least python 3.13" >&5
+printf %s "checking whether $PYTHON is at least python 3.13... " >&6; }
+if $PYTHON -c "import sys; sys.exit(0 if sys.version_info >= (3, 13) else 1)" 2>/dev/null; then
+   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+else
+   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+   as_fn_error $? "python 3.13 or later is required, $PYTHON is $($PYTHON --version 2>&1)" "$LINENO" 5
+fi
+
 
 #=================================================================
 # Location of all the source code directories

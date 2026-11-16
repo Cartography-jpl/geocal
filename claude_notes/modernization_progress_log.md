@@ -2675,3 +2675,17 @@ was checked with the skeleton's `check_all.sh` (build, check, golden, format, li
 * Also found: running `pixi run make` for the skeleton from this session's shell (geocal's env active)
   re-ran its maintainer mode configure with geocal's flags; fixed with `config.status --recheck` in a clean
   env and `make clean`. Use `env -i` for other repositories' builds.
+
+## 2026-11-16: Phase 6 "Before starting" 4, the env (frenchpeas)
+
+* `nanobind = "3.1.*"` and `mdspan = "==0.6.1.dev20260223"` in `env/linux`, `env/gcc14`, `env/newest` and
+  `env/osx` (manifest only; its lock wasn't redone here). The `linux` and `gcc14` locks were redone with
+  `pixi lock` in a scratch copy: each only adds `nanobind 3.1.0 pyh5ded981_0` and
+  `mdspan 0.6.1.dev20260223 h171cf75_1`.
+* `GEOCAL_PYTHON_MINIMUM` (`config/m4_local/geocal_checks.m4`, after `AFIDS_PYTHON`), from the skeleton's
+  `SKELETON_PYTHON_MINIMUM`. Broken on purpose once: a fake python failing the version test stops configure
+  with "python 3.13 or later is required". Release notes: "Python 3.13 required".
+* frenchpeas' `build-pixi`: `make -C env update-env` (from a clean shell). The installed SWIG `geocal_swig`
+  and the editable `geocal` are still importable: pixi only added the two packages, so gotcha 9 didn't
+  happen. `make geocal-check`: 213 of 213 suites pass; configure reports python 3.14.7 is at least 3.13.
+* rifle: `make update-env` after its pull, once the ISIS `--run-manual` run of item 1 is done.

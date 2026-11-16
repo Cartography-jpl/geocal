@@ -2097,7 +2097,14 @@ step 4 below installs the new package. New in this phase:
      the record there only says the C++ tests passed. nanobind 3.1.0 and the
      forked caster on python 3.14 should be seen working on 20 files before
      227.
-4. **The env:** `nanobind` (3.1: `gc_shared_ptr.h` has a `static_assert`
+4. *Done on frenchpeas 2026-11-16* (log): the manifests and the `linux`
+   and `gcc14` locks (each only adds `nanobind` 3.1.0 and `mdspan`),
+   `GEOCAL_PYTHON_MINIMUM`, frenchpeas' `build-pixi` updated. The update
+   only added the two packages, so the installed SWIG `geocal_swig` is still
+   there on frenchpeas (gotcha 9 didn't happen). **rifle:** `make
+   update-env` after its pull; it keeps its installed package the same way,
+   but do the ISIS run of item 1 first anyway.
+   **The env:** `nanobind` (3.1: `gc_shared_ptr.h` has a `static_assert`
    on the version) and `mdspan ==0.6.1.dev20260223` in `env/linux`,
    `env/gcc14` and `env/newest` (and the `env/osx` manifest), after item 1.
    A configure check for python ≥ 3.13 in `config/m4_local` (item 10 of the

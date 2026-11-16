@@ -9,7 +9,7 @@
 /****************************************************************/ /**
   There is a complication in serializing a std::weak_ptr. Normally
   when you encounter a std::shared_ptr you want to serialize the
-  object, e.g. object A contains a boost:shared_ptr pointing to object
+  object, e.g. object A contains a std::shared_ptr pointing to object
   B.
 
   std::weak_ptr on the other hand is a looser connection. It means

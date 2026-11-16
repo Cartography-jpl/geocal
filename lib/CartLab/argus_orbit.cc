@@ -3,6 +3,7 @@
 #include "gdal_raster_image.h"
 #include "memory_raster_image.h"
 #include "sub_raster_image.h"
+#include "null_deleter.h"
 #include "geocal_build_config.h"
 #include <fstream>
 #include <sstream>
@@ -47,10 +48,6 @@ GEOCAL_IMPLEMENT(ArgusOrbitData);
 /// Tolerance in seconds for two orbit data records to be in the same "row"
 double ArgusOrbit::row_time_tolerance = 0.2;
 
-struct null_deleter {
-  void operator()(void const*) const {}
-};
-
 //-----------------------------------------------------------------------
 /// Add three color orthorectified image to an existing set of three
 /// images. We currently don't try to do any feathering, instead we
@@ -77,10 +74,9 @@ void ArgusOrbitData::add_ortho_to_image(const std::shared_ptr<RasterImage>& M1,
   SubRasterImage m3out(M3, fp, Border);
   std::vector<std::shared_ptr<RasterImage>> img =
       GdalRasterImage::read_all_bands(file_name());
-  std::shared_ptr<OrbitData> odp(const_cast<ArgusOrbitData*>(this),
-                                 null_deleter());
-  std::shared_ptr<Camera> camp(const_cast<Camera*>(&Cam), null_deleter());
-  std::shared_ptr<Dem> demp(const_cast<Dem*>(&D), null_deleter());
+  std::shared_ptr<OrbitData> odp = const_pointer<OrbitData>(*this);
+  std::shared_ptr<Camera> camp = const_pointer(Cam);
+  std::shared_ptr<Dem> demp = const_pointer(D);
   // OrbitMapProjected m1(m1out.map_info(), odp, img[0], camp, demp);
   // OrbitMapProjected m2(m2out.map_info(), odp, img[1], camp, demp);
   // OrbitMapProjected m3(m3out.map_info(), odp, img[2], camp, demp);
@@ -127,10 +123,9 @@ void ArgusOrbitData::save_ortho(const MapInfo& Mi, const Camera& Cam,
   MapInfo misub = Mi.cover(footprint(Cam, D), Border);
   std::vector<std::shared_ptr<RasterImage>> img =
       GdalRasterImage::read_all_bands(file_name());
-  std::shared_ptr<OrbitData> odp(const_cast<ArgusOrbitData*>(this),
-                                 null_deleter());
-  std::shared_ptr<Camera> camp(const_cast<Camera*>(&Cam), null_deleter());
-  std::shared_ptr<Dem> demp(const_cast<Dem*>(&D), null_deleter());
+  std::shared_ptr<OrbitData> odp = const_pointer<OrbitData>(*this);
+  std::shared_ptr<Camera> camp = const_pointer(Cam);
+  std::shared_ptr<Dem> demp = const_pointer(D);
   // OrbitMapProjected m(misub, odp, img, camp, demp);
   // std::vector<std::shared_ptr<RasterImage> > mres;
   // mres.push_back(std::shared_ptr<RasterImage>(new

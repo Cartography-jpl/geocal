@@ -28,9 +28,13 @@
 #include <boost/archive/polymorphic_oarchive.hpp>
 
 //-----------------------------------------------------------------------
-/// This is largely a duplicate of boost/serialization/shared_ptr.hpp.
-/// We need to have our own copy to add support for handling SWIG
-/// directors.
+/// This is largely a duplicate of boost/serialization/shared_ptr.hpp,
+/// for std::shared_ptr since GeoCal 2.0 (Phase 5 of the modernization
+/// plan). The archive format is the same as for boost::shared_ptr
+/// (version 1, not tracked, the pointer as "px"), so archives written
+/// with boost::shared_ptr still load, and writing them again gives the
+/// same bytes. We need to have our own copy to add support for handling
+/// SWIG directors.
 //-----------------------------------------------------------------------
 
 namespace boost::serialization {

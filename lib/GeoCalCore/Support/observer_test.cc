@@ -1,4 +1,5 @@
 #include "observer.h"
+#include "null_deleter.h"
 #include "unit_test_support.h"
 #include <type_traits>
 
@@ -140,6 +141,43 @@ BOOST_AUTO_TEST_CASE(keep_reference)
   BOOST_CHECK(!w.expired());
   t.v(8);
   BOOST_CHECK_EQUAL(w.lock()->myv(), 8);
+}
+
+namespace {
+// An observer with enable_shared_from_this (Phase 6 may give it to
+// GenericObject).
+class SharedObserver : public ObserverTest,
+                       public std::enable_shared_from_this<SharedObserver> {
+public:
+  SharedObserver() = default;
+};
+}
+
+BOOST_AUTO_TEST_CASE(shared_from_this_owner)
+{
+  // this_obj (to_ptr in the Observer constructor) and to_ptr/const_pointer
+  // must not claim weak_this: shared_from_this() returns the real owner.
+  auto p = std::make_shared<SharedObserver>();
+  auto np = to_ptr(*p);
+  auto cp = const_pointer(*p);
+  ObservableTest t;
+  t.add_observer(*p);
+  auto s = p->shared_from_this();
+  BOOST_CHECK(!s.owner_before(p) && !p.owner_before(s));
+  BOOST_CHECK_EQUAL(p.use_count(), 2);
+  BOOST_CHECK(np.owner_before(p) || p.owner_before(np));
+  BOOST_CHECK(cp.get() == p.get());
+  // An object not owned by a shared_ptr has no shared_from_this, also
+  // after to_ptr and const_pointer made pointers to it.
+  SharedObserver stack_obs;
+  BOOST_CHECK(stack_obs.weak_from_this().expired());
+  auto snp = to_ptr(stack_obs);
+  auto scp = const_pointer(stack_obs);
+  BOOST_CHECK(stack_obs.weak_from_this().expired());
+  t.add_observer(stack_obs);
+  t.v(1);
+  BOOST_CHECK_EQUAL(stack_obs.myv(), 1);
+  BOOST_CHECK(stack_obs.weak_from_this().expired());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

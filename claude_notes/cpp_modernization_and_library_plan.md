@@ -73,7 +73,7 @@ builds pass, no source change) (log, "Phase 5" and "Phase 5 rifle run"), and the
 (§0.11). No archive changed.
 
 **Next:** Phase 6's steps. Its "Before starting" list is done (2026-11-16), including rifle's ISIS
-`--run-manual` run under SWIG (merged `5f13bea7`); rifle's `make update-env` (item 4, done 2026-11-16).
+`--run-manual` run under SWIG (merged `5f13bea7`) and rifle's `make update-env` (item 4).
 Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5–6 window").
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.

@@ -75,8 +75,11 @@ public:
 %typemap(in) const boost::array<TYPE, LEN>& (boost::array<TYPE, LEN> a, PythonObject numpy)
 {
   numpy.obj = to_numpy<TYPE >($input);
+  // The conversion clears the python error, so set one here: returning
+  // NULL without one is SystemError in python. (No typemap local names
+  // in this text or the message, SWIG renames them there too.)
   if(!numpy.obj)
-    return NULL;
+    SWIG_exception_fail(SWIG_TypeError, "expected sequence or array of " #LEN " numbers");
   try {
     a = to_boost_array<TYPE, LEN>(numpy);
   } catch (const std::exception& exc) {
@@ -88,8 +91,11 @@ public:
 %typemap(in) boost::array<TYPE, LEN> (PythonObject numpy)
 {
   numpy.obj = to_numpy<TYPE >($input);
+  // The conversion clears the python error, so set one here: returning
+  // NULL without one is SystemError in python. (No typemap local names
+  // in this text or the message, SWIG renames them there too.)
   if(!numpy.obj)
-    return NULL;
+    SWIG_exception_fail(SWIG_TypeError, "expected sequence or array of " #LEN " numbers");
   try {
     $1 = to_boost_array<TYPE, LEN>(numpy);
   } catch (const std::exception& exc) {

@@ -39,3 +39,16 @@ def test_memory_dem_elevation_data():
     assert d.elevation_data[3, 4] == 7.5
     with pytest.raises(RuntimeError, match="needs to be 12 x 10"):
         d.elevation_data = np.ones((3, 4))
+
+
+def test_boost_array_argument_wrong_type():
+    # An argument that can't be made into a numpy array used to give a
+    # SystemError (the typemap returned NULL with no python error set).
+    p = geocal.RsmPolynomial(3, 3, 3)
+    p.set_rpc_coeff([float(i) for i in range(20)])
+    p.set_rpc_coeff(np.arange(20.0))
+    v = geocal.Array_double_20()
+    with pytest.raises(TypeError, match="20 numbers"):
+        p.set_rpc_coeff(v)
+    with pytest.raises(TypeError):
+        p.set_rpc_coeff("not an array")

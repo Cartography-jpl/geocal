@@ -1,0 +1,16 @@
+# Expected differences of the Phase 6 python test run from the SWIG baseline
+# (geocal-build/phase5_baseline/pytest.xml), for script/compare_pytest.py:
+#
+#   compare_pytest.py --expected script/phase6_pytest_expected.txt BASELINE.xml NEW.xml
+#
+# One entry per line: PATTERN | OUTCOMES | REASON
+#   PATTERN   fnmatch pattern for the test id, CLASSNAME::NAME
+#             (e.g. unit.swig_containers_test::test_ostream_*)
+#   OUTCOMES  the outcomes allowed now, comma separated (passed, failed,
+#             error, skipped, xfailed, missing), or "any"
+#   REASON    why; name the row of claude_notes/phase6_intended_changes.md
+# The first matching entry is used. A test going from xfailed or skipped to
+# passed needs no entry.
+#
+# Entries are added as rows of claude_notes/phase6_intended_changes.md are
+# settled; none yet (2026-11-16).

@@ -2109,12 +2109,16 @@ step 4 below installs the new package. New in this phase:
    `env/gcc14` and `env/newest` (and the `env/osx` manifest), after item 1.
    A configure check for python ≥ 3.13 in `config/m4_local` (item 10 of the
    skeleton's findings). `env/gcc14` is the python 3.13 build.
-5. **`script/compare_pytest.py`** (new): a junit file against the
+5. *Done 2026-11-16* (log): `script/compare_pytest.py`, with the expected
+   differences in `script/phase6_pytest_expected.txt` (no entries yet).
+   **`script/compare_pytest.py`** (new): a junit file against the
    baseline's, test by test, with a file of expected differences, each with
    its reason. It is the progress measure in step 4 and the acceptance check
    at the end. Don't rename the `swig_*_test.py` files before acceptance, or
    the ids stop matching.
-6. **The list of intended behavior changes, started now** ("How each phase
+6. *Started 2026-11-16:* `claude_notes/phase6_intended_changes.md` (the
+   three lists below, each row open, decided or done).
+   **The list of intended behavior changes, started now** ("How each phase
    runs"): the skeleton's "Python API changes" list, the triage rows, and
    the tests that test SWIG itself. Of the baseline's 2,165 passes, 1,534
    are in the `swig_*_test.py` files Phase T wrote, 1,268 of them the table
@@ -2126,7 +2130,9 @@ step 4 below installs the new package. New in this phase:
    "No constructor defined" out of the proxy's source, so under nanobind
    every abstract class would count as constructible);
    `wrapped_classes` (`__module__.startswith("geocal_swig")`); `thisown`.
-7. **`unit_test_data/rpc_example.pkl`** is a SWIG pickle
+7. *Settled 2026-11-16:* the stub `geocal_swig` package of item 3 keeps it
+   loading, so the file stays as it is.
+   **`unit_test_data/rpc_example.pkl`** is a SWIG pickle
    (`geocal_swig.geocal_rpc`) that `image_to_image_connection_test.py` and
    `rsm_polynomial_test.py` read with plain `pickle.load`, which no
    `find_class` override in the shelve code reaches. Default: write the file

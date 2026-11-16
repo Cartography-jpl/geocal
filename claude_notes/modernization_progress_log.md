@@ -2689,3 +2689,19 @@ was checked with the skeleton's `check_all.sh` (build, check, golden, format, li
   and the editable `geocal` are still importable: pixi only added the two packages, so gotcha 9 didn't
   happen. `make geocal-check`: 213 of 213 suites pass; configure reports python 3.14.7 is at least 3.13.
 * rifle: `make update-env` after its pull, once the ISIS `--run-manual` run of item 1 is done.
+
+## 2026-11-16: Phase 6 "Before starting" 5, 6 and 7
+
+* **5**: `script/compare_pytest.py BASELINE.xml NEW.xml... [--expected FILE] [--strict] [-v]`. Outcomes per
+  test id (`CLASSNAME::NAME`, a leading `tests.` dropped): passed, failed, error, skipped, xfailed, missing.
+  A change the expected file (`PATTERN | OUTCOMES | REASON`) doesn't list is bad if the test now fails,
+  errors or is missing, or a pass became a skip or xfail; changes to passed are listed, not bad. Prints
+  "Baseline passes that pass now: N of 2165". Tried on the baseline against itself (2165 of 2165, exit 0)
+  and against an edited copy with one change of each kind (each in the right list; exit 1; an expected
+  entry used; a stale entry listed, an error with `--strict`; a malformed entry refused).
+  `script/phase6_pytest_expected.txt` has the format and no entries yet.
+* **6**: `claude_notes/phase6_intended_changes.md`: the skeleton's Python API changes (adapted: package
+  `geocal_cxx`, and SWIG pickles still load through the stub package), the triage's Phase 6 rows with
+  their baseline tests, and the tests that test SWIG itself (`swig_containers_test`'s iostream, `cdata` and
+  vector tests; `has_constructor`, `wrapped_classes`).
+* **7**: `rpc_example.pkl` stays: the stub `geocal_swig` package (item 3) loads it.

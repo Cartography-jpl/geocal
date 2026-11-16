@@ -2545,3 +2545,43 @@ Run at `ccbfa174` (ECOSTRESS `4ebd7c1`); logs in `geocal-build/phase5_baseline/e
   not below the baseline; a later `--cpp-only` number is to be compared with this one, not with 89.0%. The
   "C++ + Python" column of that run is stale (the Python part is from the last full run) and means nothing.
 * Not run, as planned for the window: `make installcheck`, pytest, the API snapshot.
+
+### 2026-11-16: plan review after Phase 5 (plan §0.11)
+
+* Read the plan against the tree at `ee8cc081`, the Phase 5 log entries and baseline
+  (`geocal-build/phase5_baseline`), the skeleton at `e82e739` and ECOSTRESS `geocal_2.0` `4ebd7c1`. Nothing
+  in the source changed; the plan did (§0.11 has the list).
+* **Phase 6 was checked by trying things:**
+  * The skeleton's `i_to_nanobind.py` over the 227 `.i` files of `lib/`, output to a scratch directory
+    (`--namespace GeoCal`, every directory of `lib` as `--header-dir`): it stops with a traceback. Reading
+    file by file, 5 fail (`orbit_array.i`, `hdf_orbit.i`: two-parameter class templates; `geocal_common.i`,
+    `geocal_shared_ptr.i`: `%define`; `observer.i`: a forward declaration of a template). With those left
+    out, missing template instances dropped and the lost director (`ImageGroundConnection`) taken off the
+    director serialization list: 226 files, 9,360 lines, 310 `nb::class_` of 326 `%geocal_shared_ptr`, 604
+    `HAND CONVERT` in 214 files, `look_vector` not written, 35 `boost::shared_ptr` in the output. The run
+    takes under a second, so it is cheap to repeat as the converter is fixed.
+  * Counts from the `.i` files (plan, Phase 6 "Measured"): 970 `%python_attribute*`, 244
+    `%pickle_serialization*`, 9 directors, 53 `%template`, 49 enums, 35 `%rename`, 35 `%typemap` in 8 files,
+    26 `%extend`, 27 `%pythoncode`, 196 `OUTPUT`, 32 null pointer defaults.
+  * geocal's `swig_rules/lib` against the skeleton's `cxx_python_rules/lib`, with the names mapped and both
+    run through clang-format: `serialize_function.cc` 817 differing lines, `.h` 113,
+    `serialize_shared_ptr.h` 58, the weak pointer files 2 and 4. The skeleton has the renamed functions and
+    the archive base directory; geocal has the temporary file and rename, the read errors with the file name
+    and the gcc 16 `reset`, none of which is in the skeleton (its last code commit is 2026-11-09).
+  * The baseline's `pytest.xml`: 2,165 passed, 354 skipped, 13 xfailed; 1,534 of the passes are in the
+    `swig_*_test.py` files (1,268 in `swig_smoke_test.py`, 108 in `swig_containers_test.py`). Skips that
+    only rifle can run: MSP 32, ISIS 21, MSPI-Shared 16, plus the JPL data ones.
+  * `git diff swig-final..HEAD -- python` and `87e2ec2a..swig-final -- python lib bin swig_rules bindings`
+    are both empty, so the package installed on rifle (Phase 4 end) is the SWIG reference there.
+  * Envs: geocal's manifests have no `nanobind` or `mdspan`. The skeleton pins `mdspan
+    ==0.6.1.dev20260223`, has nanobind 3.1.0 in its locks (python 3.13.15/16, Boost 1.84 and 1.90), and
+    `gc_shared_ptr.h` asserts nanobind 3.1.
+* Phase 6 in the plan now has "Measured", "The window", "Before starting" (8 items), 10 steps and "End of
+  phase"; the earlier design text is kept under them. New work it names: rifle's per test SWIG baseline and
+  a names-level API snapshot before any env change, a kept build of `swig-final`, converter fixes and
+  geocal's rules library fixes in the skeleton first, `script/compare_pytest.py`, the MSP module as a second
+  extension module, `rpc_example.pkl`, the python tests in the sanitizer build.
+* Also fixed in the plan: step E5 (two ECOSTRESS files define `SWIG_MAPPER_NAMESPACE`), the triage rows of
+  Phase 6, the python version of the envs, the callers of the renamed serialization functions. §11 has one
+  row for framework and four for the skeleton; §12 has two reminders (rifle's env update, the skeleton's
+  commits).

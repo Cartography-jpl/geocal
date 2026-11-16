@@ -7,10 +7,11 @@ and its serialization/Blitz plan, §0.6)
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
-after it (2026-11-15), and Phase 5 with its rifle run (2026-11-16; the plan review after it is next). Phases
+after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phases
 6–8 have not started. What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
-Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9) and after Phase 4 on 2026-11-15 (§0.10).
+Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10) and
+after Phase 5 on 2026-11-16 (§0.11).
 **Where the record is:** `modernization_progress_log.md` has what each finished step did, measured and found.
 This file is the plan: what each step is for, a one-line status, and what is left. When a step is finished, put
 the details in the log and update the status here.
@@ -25,7 +26,9 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** the plan review after Phase 5 (§0.11), then Phase 6 (nanobind) right away: the Python bindings don't build until it is done.
+**Next:** Phase 6 (nanobind), right away: the Python bindings don't build until it is done. It starts with its
+"Before starting" list (§5 Phase 6), and the first items there need the SWIG package that is still installed
+on both machines, so they come before any env change.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -44,7 +47,7 @@ reference pixi environment at `../geocal-build/build-pixi`.
 
 ## Current state and open items (2026-11-16)
 
-Checked against the tree at `87e2ec2a` (Phase 4 done, its rifle run merged; §0.10).
+Checked against the tree at `ee8cc081` (Phase 5 done, its rifle run merged; §0.11).
 
 **Done** (the record of each is in `modernization_progress_log.md`): Phase T; Phase 0, including the real
 ECOSTRESS archives (2026-11-14); Phase 1; the "Before Phase 2" step (the bug triage, the rifle checks with MSP
@@ -66,9 +69,10 @@ changed; and the plan review after it (§0.10). **Phase 5** (`std::shared_ptr`; 
 the baseline on the tag `swig-final` (`geocal-build/phase5_baseline`), steps 1–6 and 8 (7, optional, skipped),
 ECOSTRESS `geocal_2.0` `4ebd7c1`, the end of phase checks (C++ only; C++ coverage 90.4%, the same
 covered lines as the baseline, counted without the wrapper-only header code), and **the Phase 5 rifle run** (both
-builds pass, no source change) (log, "Phase 5" and "Phase 5 rifle run"). No archive changed.
+builds pass, no source change) (log, "Phase 5" and "Phase 5 rifle run"), and the plan review after it
+(§0.11). No archive changed.
 
-**Next:** the plan review after Phase 5 (§0.11), then Phase 6.
+**Next:** Phase 6, from its "Before starting" list.
 Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5–6 window").
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
@@ -79,6 +83,10 @@ Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5
 |---|---|
 | The triage's Phase 6 rows (#59, 66, 67, 69–77; #60 and #65 closed, and #75's `set_rpc_coeff` and part of #73 fixed, by Phase 4): SWIG wrapper bugs and API gaps, kept as expected failures and xfails | Phase 6 |
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
+| **rifle has no per test SWIG baseline** (counts only), and it is the only machine with the MSP, ISIS, AirMSPI and JPL data tests. Its installed `geocal` is still the SWIG one (§0.11) | Phase 6 "Before starting" 1, **before `make update-env` on rifle** (§12) |
+| The skeleton's converter doesn't run over geocal's `.i` files; the skeleton doesn't have geocal's fixes to the files Phase 6 copies (§11.2), the shelve shim, or samples of seven geocal patterns (§0.11) | Phase 6 "Before starting" 3, in the skeleton |
+| `api.txt` can't be compared across the change of generator (docstrings and `(*args)`); a names-level snapshot is needed from the SWIG package | Phase 6 "Before starting" 1 |
+| `unit_test_data/rpc_example.pkl` is a SWIG pickle read with plain `pickle.load` by two test files | Phase 6 step 6 (default: write it again) |
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | ~~`make_shared` (about 850 sites)~~ Done 2026-11-16 (Phase 5 step 6): 371 sites in 126 files, the rest were already `make_shared` after the script | — |
 | ~~`const_pointer` drops `const` (skeleton review §5.4, §0.6): its 7 callers~~ Done 2026-11-16 (Phase 5 step 3): none writes through it; said in its comment | — |
@@ -109,7 +117,7 @@ a review pass (maintainer, 2026-11-12; setup in the log's 2026-11-13 entries). A
 line in the log's backport list in the same commit. A phase ends with a run on rifle (MSP and the JPL data in
 `build-pixi`, and the MSPI-Shared build `build-mspi-shared` for the AirMSPI classes, added 2026-11-14; they are
 two environments, `CLAUDE.md` "Two test environments on rifle"; rifle first pulls `develop_2_0` from frenchpeas
-and runs `make update-env`) and a review of this plan (§0.7 to §0.10). What a phase finds that framework or the skeleton should take gets a row in §11
+and runs `make update-env`) and a review of this plan (§0.7 to §0.11). What a phase finds that framework or the skeleton should take gets a row in §11
 in the same commit.
 
 ## 0. What the skeleton rehearsal found (added 2026-11-07)
@@ -463,6 +471,76 @@ Phase 4 made stale. Changed:
 
 Checked and left: Phases 6–8, the review passes, §4, §6, §7, the decisions in §10. §11 has a row for
 framework from this review. Not re-measured: the counts in §2.3, §7 and §8 other than the above.
+
+### 0.11 Review of this plan after Phase 5 (2026-11-16)
+
+Read against the tree at `ee8cc081` (Phase 5 and its rifle run), the log, the baseline in
+`geocal-build/phase5_baseline`, the skeleton at `e82e739` (its S6 record, `cxx_python_rules/` and
+converter) and ECOSTRESS `geocal_2.0` (`4ebd7c1`). Phase 6 was checked by trying things, as Phase 5 was:
+the skeleton's converter was run over geocal's `.i` files (into a scratch directory), the rules library
+was diffed against the skeleton's, and the baseline's per test results were read. Changed:
+
+* **Stale status removed:** the header, "Next" and "Current state"; the Phase 5 status; Phase 6's triage
+  rows (#60 and #65 are closed), its "geocal's envs are on 3.13.7" (the default env is python 3.14.7
+  since review pass 1), its list of callers of the renamed serialization functions (five more), and step
+  E5 of the ECOSTRESS table.
+* **Phase 6 was a design with no order of work. It now has "Measured", "The window", "Before starting",
+  ten steps and "End of phase".** What the check found:
+  1. **The converter doesn't run over geocal's `.i` files.** It stops reading 5 of the 227
+     (two-parameter class templates, `%define` blocks, a forward declaration of a template). With those
+     left out, it loses `ImageGroundConnection` (a director; an `#ifdef` and `%rename` before the class),
+     can't write `look_vector`, and has no template for six instances. With all of that skipped it writes
+     9,360 lines with 310 of 326 classes and 604 `HAND CONVERT` comments in 214 files, most of them
+     constructs it doesn't know (49 enums, 35 `%rename`) rather than hand work. In the skeleton the hand
+     work was 4% of the lines. So Phase 6 starts in the skeleton, with the converter.
+  2. **"Copy the skeleton's current `cxx_python_rules/`" would undo geocal's fixes.** The skeleton's code
+     hasn't changed since 2026-11-09, so none of §11.2's rows is there: the read errors that name the
+     file and the write through a temporary file (review pass 1), the gcc 16 fix in
+     `our_shared_ptr::reset`, and the rest. Those go into the skeleton first.
+  3. **Seven geocal patterns have no sample in the skeleton** (enums, `%rename`, two-parameter and
+     non-type templates, a bound quaternion, Blitz arrays of `AutoDerivative`, a class derived from a
+     `std::vector`, python operators), and **MSP is a second extension module**, not part of the main
+     one: `msp.cc` is a source of the python module. `nanobind.am` builds one module; the skeleton's
+     `_skeleton_downstream` is the pattern.
+  4. **The env change at the start of Phase 6 removes the installed SWIG package**, and nothing can be
+     installed again until the new module builds. Two things need that package and exist nowhere else:
+     **rifle's per test results** (rifle has only counts, and it alone runs the MSP, ISIS, AirMSPI and
+     JPL data tests; the first three are 69 of frenchpeas's 354 skips), and **an API snapshot that can be compared**
+     (`api.txt` is docstrings and `(*args)`; all 16,691 lines change with the generator). rifle's
+     installed package is the Phase 4 end state, the same as `swig-final` in `lib/`, `python/` and
+     `bindings/`, so it can still make both, until `make update-env` runs there.
+  5. **The Phase 6 target is 2,165 passing tests, and 1,534 of them are in the `swig_*_test.py` files**
+     Phase T wrote. They were written to carry over, with exceptions now listed (108 tests in
+     `swig_containers_test.py`, part of which tests SWIG's own library; a helper that reads SWIG's proxy
+     source to tell abstract classes; a `__module__` test). A script that compares two junit files test
+     by test, with a file of expected differences, is new in "Before starting".
+  6. **`unit_test_data/rpc_example.pkl` is a SWIG pickle** two test files read with plain `pickle.load`;
+     the planned shim (a `find_class` in the shelve code) doesn't reach it.
+  7. **Docstrings need doxygen at build time under nanobind**; SWIG had them in the committed wrappers. A
+     build without doxygen gets an empty table. (Four of the eight frenchpeas builds are
+     `--without-documentation`, but they still have `DOXYGEN` set from the env, so they would get the
+     docstrings.)
+  8. **Step E5 said nothing in ECOSTRESS's `lib/` would change.** Two of its files define
+     `SWIG_MAPPER_NAMESPACE`, which Phase 6 renames.
+  9. **The skeleton's nanobind code has run on python 3.13, gcc 14 and Boost 1.84 to 1.90**; geocal's
+     default env is python 3.14, gcc 16 and Boost 1.92. Its canary has been on python 3.14, but its
+     record only says the C++ tests passed. Building the skeleton in geocal's env is in "Before
+     starting".
+  10. **The sanitizer build has never run the python tests**; §4 asks for the binding tests under
+      AddressSanitizer. In "End of phase" (`python.am` already has the preload).
+* **For the maintainer** (defaults are in Phase 6 "Before starting" 8, so nothing waits on them): where
+  the binding files live, doxygen for docstrings, the MSP module's name, that the session edits the
+  skeleton, and whether any plain SWIG pickle files are worth a stub `geocal_swig` package.
+* **Checked and found right:** 227 `.i` files, 9 directors, 32 null pointer defaults, 8 classes with two
+  bases; no `#ifdef SWIG` in any header and the two `SWIG_` macros only in `geocal_config.h.in`; no
+  `shared_ptr(p, null_deleter())` left outside `to_ptr`/`const_pointer`; `GenericObject` has no
+  `enable_shared_from_this` yet; geocal's build has no `-fvisibility=hidden`; the golden `.db`/`.json`
+  and director shelves are in `unit_test_data/golden/python`; `python/` hasn't changed since
+  `swig-final`; the `ThreadPool` users are two files.
+
+Checked and left: Phases 7–8, the review passes (pass 2 follows Phase 6), §4, §6, §7, the decisions in
+§10 (one stale python version). §11 has rows for framework and the skeleton from this review, §12 a
+reminder for rifle. Not re-measured: §2.3, §7 and §8's counts, and `modernize-avoid-c-arrays`' 280.
 
 ## Branch strategy and constraints from the maintainer
 
@@ -1168,7 +1246,7 @@ rewrite; all in `RELEASE_NOTES_2.0.md`), and Phase 3 removing
 * A bug fix gets a line in the log's list of pending `maintain_1.28` backports
   in the same commit ("Before Phase 2" step 4).
 * Last: the run on rifle, a review of this plan against the tree (§0.7 to
-  §0.10), and rows in §11 for what framework and the skeleton should take.
+  §0.11), and rows in §11 for what framework and the skeleton should take.
   The rifle run (as done for Phase 3, log 2026-11-15): pull `develop_2_0`
   (and ECOSTRESS's `geocal_2.0`) from frenchpeas, `make update-env`, then
   two builds: `build-pixi` (MSP, the JPL data, `ecostress_archive_check`,
@@ -1629,8 +1707,9 @@ From the skeleton's notes, still to apply: the skeleton fixed
 python, not an `Array_double_3` object (release note).
 
 ### Phase 5: `std::shared_ptr` (GeoCal 2.0 API break)
-**Status (2026-11-16): done on frenchpeas, and the rifle run is done** (log, "Phase 5" and "Phase 5 rifle run"); the plan review is left.
-Corrections to the text below, found doing it: step 6 changed 371 sites, not about 850 (the script had
+**Status (2026-11-16): done**, with the rifle run (log, "Phase 5" and "Phase 5 rifle run") and the plan review (§0.11).
+Corrections to the text below, found doing it: the coverage to compare a later `--cpp-only` run with is 90.4%,
+not 89.0% (the same covered lines; the total no longer counts header code compiled only into the wrappers); step 6 changed 371 sites, not about 850 (the script had
 already turned the `boost::make_shared` calls into `std::make_shared`, and clang-tidy skips some sites); and
 `make golden-update` is not a no-op on frenchpeas (it rewrites the three least squares fit archives,
 `fresh_write_machine_dependent`, at about 1e-9, with the binary from before the conversion too: the
@@ -1835,22 +1914,312 @@ and arrays passing under SWIG before Phase 5 (the Phase 0 coverage work, done
 in Phase T).
 
 ### Phase 6: nanobind
-Follows the skeleton's S6 and the two review passes that reworked it. **Copy**
-the skeleton's current `cxx_python_rules/` (its three fix plans and E0–E9 are done),
+**Status (2026-11-16): not started.** Checked against the tree in the plan
+review after Phase 5 (§0.11), which ran the skeleton's converter over
+geocal's `.i` files and added "Measured", "The window", "Before starting",
+"Steps" and "End of phase". The paragraphs after those (the copy, the
+inherited items, the rename, pickles, the design, the skeleton's findings,
+the cleanup items) are the earlier text, corrected where it was stale; the
+steps say where each is used.
+
+**Measured (2026-11-16, `ee8cc081`).** `lib/` has 227 `.i` files: 222 that
+describe classes or functions of the main module, `geocal_common.i` and
+`geocal_shared_ptr.i` (macro definitions only), `swig_quaternion.i`
+(the quaternion classes, written with `%extend` and `%pythoncode`: by
+hand), `iostream_swig_test.i` (in no `.am`; delete it) and `lib/Msp/msp.i` (the
+separate `msp_swig` module). `swig_rules/include` has 17 more, which go.
+In the 227:
+
+| | Count |
+|---|---|
+| `%geocal_shared_ptr` classes | 326 |
+| `%python_attribute*` | 970 |
+| `%pickle_serialization*` / `%pickle_init` | 244 / 15 |
+| directors | 9 (8 with director serialization; not `RsmIndirectCovariance`) |
+| `%template` | 53: 17 `std::vector`, 36 class or function templates |
+| classes with two bases | 8 (as §4), one of them from a `std::vector` (`TiePointCollection`) |
+| enums | 49 |
+| `%rename` | 35 |
+| `%typemap` | 35, in 8 files |
+| `%extend` / `%pythoncode` | 26 in 20 files / 27 in 21 files |
+| `OUTPUT` arguments | 196 |
+| `shared_ptr` arguments defaulting to null | 32 |
+
+The `.i` files still say `boost::shared_ptr` (832 times; Phase 5 left them
+alone) and already say `std::array` and `std::optional` (106). On the python
+side `geocal_swig` is named in 63 files under `python/` (53 of them in
+`python/geocal`, 180 lines), one test imports a per file module
+(`geocal_swig.auto_derivative`, `vector_test.py`), and `igc_msp.py` imports
+`msp_swig`. In the C++, `SWIG_MAPPER_NAMESPACE` and
+`SWIG_HAVE_BOOST_SERIALIZATION` are only in `geocal_config.h.in` (and
+`swig_rules/lib`), and no header has an `#ifdef SWIG`.
+
+**The converter does not run over geocal's `.i` files yet** (dry run of the
+skeleton's `i_to_nanobind.py`, `e82e739`, into a scratch directory; it was
+written against the skeleton's 20 files):
+* The reader stops on 5 files: class templates with two parameters
+  (`orbit_array.i`, `hdf_orbit.i`), `%define` blocks (`geocal_common.i`,
+  `geocal_shared_ptr.i`; `array_ad.i` and `tiled_file.i` have them too, and
+  `array_ad.i` makes its four `ArrayAd` classes with one), and a forward
+  declaration of a class template (`observer.i`).
+* With those five left out it goes on, and three more things fail:
+  `ImageGroundConnection`, a director, is lost (an `#ifdef SWIGPYTHON` and a
+  `%rename` in front of the class end up in the class head, so the class
+  isn't seen); `look_vector.i` can't be written (a `std::array` attribute
+  whose element is a template argument); and six template instances have no
+  template to come from (`TiledFileBase<2>`, a non-type parameter;
+  `blitz::Array<AutoDerivative<double>, 1>`,
+  `boost::math::quaternion<AutoDerivative<double>>` and
+  `std::array<AutoDerivative<double>, 3>`, which aren't geocal templates; and
+  the two `EciTodBurl` orbits).
+* What it writes with all of that skipped: 9,360 lines in 226 files, 310 of
+  the 326 classes, and **604 `HAND CONVERT` comments in 214 files**. Most of
+  the 604 are not hand work but things the converter doesn't know: the 49
+  enums, the `%rename`s, preprocessor lines, pieces of declarations it lost
+  track of. 35 `boost::shared_ptr` are left in the output. (In the skeleton
+  the hand changes were 92 of 2,327 lines.) Pass it
+  `--director-serialization-macro geocal_director_serialization`; its
+  default is the skeleton's name.
+
+So the first job is the converter, not the bindings: each construct it
+learns comes out of tens of files.
+
+**geocal patterns the skeleton has no sample of** (so not rehearsed; "How
+each phase runs" wants them tried there first, or done here behind Phase T's
+tests where the skeleton has no use for them):
+* enums (`nb::enum_`; none in the skeleton);
+* python names that differ from the C++ ones (`%rename`);
+* class templates with two parameters or a non-type parameter;
+* `boost::math::quaternion` as a bound class (`swig_quaternion.i`), and
+  Blitz arrays whose element is `AutoDerivative<double>` (`ArrayAd`,
+  `ArrayAutoDerivativeDouble_1`): the skeleton's array caster is for numpy
+  dtypes;
+* a class derived from a `std::vector` of pointers (`TiePointCollection`);
+* python operators on wrapped classes (the `__truediv__`, `__neg__` and
+  comparison xfails of the triage);
+* a second extension module with C++ of its own: **the MSP module**.
+  `msp.cc` is compiled into the python module `msp_swig`, not into
+  `libgeocal` (`lib/Msp/msp.am`), so MSP is a module of its own that uses
+  the main module's types. The skeleton's `_skeleton_downstream`
+  (`lib/lib.am` there) is the pattern, and `nanobind.am` only builds
+  `_bindings`. Only rifle builds it, so it is also the one place where
+  geocal itself tests the "second module shares geocal's types" case that
+  "After this plan" says only downstream can.
+
+**The window in Phase 6.** `CLAUDE.md`'s rules for the window hold until
+step 4 below installs the new package. New in this phase:
+* **The env has to change at the start** (nanobind, `mdspan`), and a pixi
+  env change removes the pip installed `geocal` (gotcha 9). From then on
+  `import geocal` fails in the env, the installed programs are gone, and
+  `rsm_nitf_test` returns without testing (so do the other tests that start
+  an installed python program; note what `geocal-check` reports right after
+  the change). Nothing can be reinstalled until the new module builds. So
+  **everything that needs the installed SWIG package is done before the env
+  change** ("Before starting" 1).
+* The same on rifle: its installed `geocal` is the Phase 4 end state, which
+  is `swig-final` in `lib/`, `python/` and `bindings/` (nothing there changed
+  between `87e2ec2a` and the tag, and `python/` hasn't changed since). It is
+  rifle's SWIG reference until `make update-env` runs there.
+* The first `make install` of the new package: remove `geocal_swig/` and
+  `msp_swig/` from the env's `site-packages` first (item 8 of the skeleton's
+  findings below).
+
+**Before starting:**
+1. **With the installed SWIG package, before any env change:**
+   * *rifle's per test baseline.* Phase 5's baseline has every python test's
+     result for frenchpeas only (`phase5_baseline/pytest.xml`). rifle has
+     counts (log, Phase 4 rifle run), and it is the only machine with the
+     MSP, ISIS, AirMSPI and JPL data tests (on frenchpeas 32 + 21 + 16 of the
+     354 skips are those three). In rifle's `build-pixi`: check
+     `python -c "import geocal_swig"` still works, then
+     `pytest --junitxml` over the whole suite, once more with
+     `--run-manual` for the 14 ISIS tests with the cubes in place (the open
+     item below; without a SWIG result that run has nothing to be compared
+     with), and the API snapshot. The same in `build-mspi-shared` with its
+     `LD_PRELOAD`. Keep them in `geocal-build/phase5_baseline` there. If the
+     package is no longer importable, build the tag in a directory of its
+     own (next item) and run from that.
+   * *A names-level API snapshot.* `api.txt` is docstrings and SWIG's
+     `(*args)` signatures, so every one of its 16,691 lines changes under
+     nanobind and a diff says nothing. Give `script/api_snapshot.py` a mode
+     that writes only names (classes with their bases, methods, static
+     methods, properties and whether they can be set, module functions and
+     constants), and write it from the installed package on both machines
+     (rifle's has the MSP classes). That is what Phase 6 is compared with.
+2. **A build of `swig-final` that stays** (recommended): a git worktree of
+   the tag and a build directory with a prefix of its own (not the env), so
+   "what did SWIG return here" can be answered during the phase. SWIG stays
+   in the env manifests until the last step for this.
+3. **In the skeleton first** (its `modernize` branch; committed, not pushed;
+   §12 gets the reminder):
+   * **The §11.2 rows that touch what Phase 6 copies**, or the copy undoes
+     geocal's fixes. The skeleton's code hasn't changed since 2026-11-09, so
+     none is there: `serialize_function.cc` (read errors that name the file,
+     writing through a temporary file and a rename; review pass 1),
+     `our_shared_ptr::reset` (the gcc 16 false warning; the skeleton still
+     makes the `null_deleter()` temporary), `GEOCAL_SPLIT_INSTANTIATE`,
+     `script/boost_to_std_ptr.py` and `make_compile_commands.py`. (The
+     other way, copying and then putting geocal's changes back by hand, also
+     works, but framework copies from the skeleton too.)
+   * **The converter**, until it runs over geocal's files with no error and
+     the `HAND CONVERT` list is only real hand work: two-parameter and
+     non-type templates, `%define` blocks (or expand them first), forward
+     declarations, preprocessor conditionals, `%rename`, enums, the
+     `std::array` attribute of a template type, `boost::shared_ptr`
+     everywhere a pointer type is read. A test in the skeleton for each.
+   * **The shelve shim** ("Pickles and shelves" below says to rehearse it
+     there; it hasn't been). The skeleton's `_Unpickler.find_class` handles
+     only `copyreg._reconstructor`.
+   * Samples for the patterns listed above that the skeleton can use (enum,
+     `%rename`, a two-parameter template).
+   * **The skeleton built and tested in geocal's default env** (python
+     3.14.7, gcc 16.2, Boost 1.92). Its locked envs are python 3.13 with
+     gcc 14 and Boost 1.84 or 1.90; its canary has been on python 3.14, but
+     the record there only says the C++ tests passed. nanobind 3.1.0 and the
+     forked caster on python 3.14 should be seen working on 20 files before
+     227.
+4. **The env:** `nanobind` (3.1: `gc_shared_ptr.h` has a `static_assert`
+   on the version) and `mdspan ==0.6.1.dev20260223` in `env/linux`,
+   `env/gcc14` and `env/newest` (and the `env/osx` manifest), after item 1.
+   A configure check for python ≥ 3.13 in `config/m4_local` (item 10 of the
+   skeleton's findings). `env/gcc14` is the python 3.13 build.
+5. **`script/compare_pytest.py`** (new): a junit file against the
+   baseline's, test by test, with a file of expected differences, each with
+   its reason. It is the progress measure in step 4 and the acceptance check
+   at the end. Don't rename the `swig_*_test.py` files before acceptance, or
+   the ids stop matching.
+6. **The list of intended behavior changes, started now** ("How each phase
+   runs"): the skeleton's "Python API changes" list, the triage rows, and
+   the tests that test SWIG itself. Of the baseline's 2,165 passes, 1,534
+   are in the `swig_*_test.py` files Phase T wrote, 1,268 of them the table
+   driven `swig_smoke_test.py`. They were written against public behavior
+   so that they carry over, with these exceptions to settle one by one:
+   `swig_containers_test.py` (108 tests; part of it is SWIG's own library:
+   `swig_std.cout`, `ios_base` flags, `swig_array.cdata` and `memmove`,
+   `Range`); `has_constructor` in `swig_smoke_infra.py` (it reads SWIG's
+   "No constructor defined" out of the proxy's source, so under nanobind
+   every abstract class would count as constructible);
+   `wrapped_classes` (`__module__.startswith("geocal_swig")`); `thisown`.
+7. **`unit_test_data/rpc_example.pkl`** is a SWIG pickle
+   (`geocal_swig.geocal_rpc`) that `image_to_image_connection_test.py` and
+   `rsm_polynomial_test.py` read with plain `pickle.load`, which no
+   `find_class` override in the shelve code reaches. Default: write the file
+   again with the new module. It is also the plain case of "SWIG-era
+   pickles break": a stub `geocal_swig` package (the other shim option
+   below) would keep such files loading; only worth it if the maintainer
+   knows of pickle files worth keeping.
+8. **For the maintainer** (defaults in brackets): where the binding files
+   live (beside the class, `foo_bar_nb.cc` in place of `foo_bar.i`, as in
+   the skeleton, so `make format` and lint cover them); docstrings need
+   doxygen at build time under nanobind, where SWIG had them in the
+   committed wrappers (as the skeleton: an empty table without doxygen;
+   take the API snapshot from a build with it); the MSP module's name
+   (`msp_cxx`); the session edits the skeleton (yes, as above).
+
+**Steps.** Until step 4 installs, each is checked the Phase 5 way
+(`check_all.sh --cxx-only`, golden, ECOSTRESS).
+1. **The C++ side of the copy, no python yet.** `cxx_python_rules/lib`
+   replaces `swig_rules/lib` (`director_hook.h` for
+   `swig_type_mapper_base`; the renamed in-memory serialization functions;
+   `resolve_archive_path`, with the temporary `DirChange` kept in the read
+   functions as described below; `blitz_mdspan`), the macro renames in
+   `geocal_config.h.in`, `GenericObject :
+   std::enable_shared_from_this<GenericObject>`. geocal's own files that
+   came from samples are diffed against the current samples one by one:
+   after taking out names and format, `generic_object.h`,
+   `generic_object_map.h`, `printable.h`, `geocal_serialize_support.h` and
+   the two `blitz_array_serialize_support` files each differ by 30 to 74
+   lines, some geocal's own (`geocal_version`, `UNUSED`) and some the
+   skeleton's later work. C++ callers of the renamed functions:
+   `boost_pcall.h`, `rsm_grid_test.cc`, `weak_ptr_serialize_support_test.cc`.
+   All of this is testable in the window: the C++ tests, the golden
+   archives byte for byte, `ecostress_archive_check` (step E5: two
+   ECOSTRESS files define `SWIG_MAPPER_NAMESPACE`).
+2. **The build:** `ac_nanobind.m4`, `nanobind.am`, the `geocal_cxx` package
+   files, and a module `_bindings` with only `GenericObject`, the
+   serialization functions and the exceptions, importable from the build
+   tree. In `include.am` and `include_nested.am` both.
+   `--without-python-bindings`; nothing built with
+   `--without-boost-serialization`.
+3. **Generate.** The converter over the 222 files, its untouched output
+   committed first so the hand work is a diff, then every file compiling
+   (`HAND CONVERT` items stubbed), the 9 trampolines, the vectors.
+4. **`python/geocal` on `geocal_cxx`** (the rename below; the python
+   callers of the renamed functions: `sqlite_shelf.py`,
+   `boost_nitf_rsm`, `boost_nitf_glas_gfm`, `boost_spice_kernel_list`,
+   `mars_igc_test.py`, `kernel_programs_test.py`), until `import geocal`
+   works; then the first `make install` and pytest through
+   `compare_pytest.py`, and the list worked down: the hand conversions,
+   the `None` audit, pickling and the `multiprocessing.Pool` test, the
+   directors, the GIL release for functions that call back into python
+   from worker threads (the `ThreadPool` users are `resampler.cc` and
+   `misc_array_function.cc`). From here on the full `check_all.sh` runs
+   again.
+5. **The MSP module**, on rifle (`msp.i`, `msp.cc`; `igc_msp.py`), with the
+   skeleton's check for guard variables shared between modules
+   (`nm -C <module>.so | grep ' u guard'`).
+6. **Shelves and pickles:** `cxx_shelve`, the shim with the golden `.db`
+   and `.json` shelves (`unit_test_data/golden/python`), the director
+   shelves, `rpc_example.pkl`.
+7. **The inherited and cleanup items** below (the triage rows, `TypeError`,
+   the stack trace through a python subclass, `airmspi_dem`).
+8. **Typing and documentation:** the stubs from `nanobind.stubgen`,
+   `python/geocal/__init__.pyi`, the mypy overrides in `pyproject.toml`
+   that name `geocal_swig`, the hand-written
+   `lib/GeoCalCore/Interface/image_coordinate.pyi` and `SWIG_PYI` (gone),
+   `type_test.py` (still exactly its two errors), the `# type:
+   ignore[attr-defined]` lines of the `*_extension.py` files, `make mypy`
+   clean; `help()` shows the doxygen text.
+9. **Remove SWIG:** the `.i` files, `bindings/` (677 files), `swig_rules/`,
+   the configure parts (`--without-swig` with them) and the three
+   `ax_*swig*.m4`, `swig` from the env manifests, the wrapper entries of
+   `script/check_all_baseline`, `.clang-format-ignore`, the `bindings/`
+   filters of `coverage.sh`, the `_swig_wrap.la` target of the lint rule,
+   the READMEs, `CLAUDE.md` (the window section goes; the SWIG section and
+   the file naming are rewritten; python ≥ 3.13), `RELEASE_NOTES_2.0.md`.
+   The maintainer mode builds are reconfigured without `--without-swig`.
+10. **The clang-tidy checks held back for SWIG**, last, since they change
+    signatures the new bindings name.
+
+**End of phase:** the full checks of "How each phase runs" again
+(`check_all.sh` over the five builds, `make install`, `make installcheck`),
+and:
+* `compare_pytest.py` against the baseline with nothing outside the list of
+  expected differences, and the names snapshot the same way; each
+  difference is in `RELEASE_NOTES_2.0.md`. The 13 xfails are each a pass or
+  closed with a reason.
+* `make golden-check` with the python golden shelves.
+* Coverage, the full run: the C++ tests alone against 90.4%, with python
+  against 90.9%. The lines counted change again (the wrappers go, the
+  binding files arrive), so say in the log what is counted, as Phase 5 did.
+* **The python tests in the sanitizer build**, for the first time (§4: a
+  wrong pointer adjustment gave the right answer by luck in a probe);
+  `python.am` already has `SANITIZER_PRELOAD`. And the clang 22 build.
+* rifle: both builds, the MSP module, the ISIS tests with `--run-manual`,
+  each compared with rifle's own baseline.
+* A tag (`nanobind-1` in the skeleton), the plan review (§0.12), §11's
+  rows, then review pass 2.
+
+**The copy.** Follows the skeleton's S6 and the two review passes that
+reworked it. **Copy** the skeleton's current `cxx_python_rules/` (its three
+fix plans and E0–E9 are done; and "Before starting" 3),
 `config/m4/ac_nanobind.m4` and the python package files, replacing
 `swig_rules/`. Drop `swig_rules/include` and the SWIG helpers (list in the
 skeleton's S6.6 progress row). Take samples only from generated files (T4).
 
 **Inherited from the finished phases** (added 2026-11-13; each has a test or a
 note waiting):
-* the triage's Phase 6 rows, `bug_triage_2026-11.md` #59, 60, 65–67, 69–77
-  (pickling through SWIG's `_v_` methods, `Array_double_N`, out of range
-  indexing in wrapper code, `Quaternion_double.from_matrix`, the SWIG API
-  gaps of its §8). Their expected failures and xfails become passing tests
-  here, or the row is closed with the reason;
+* the triage's Phase 6 rows, `bug_triage_2026-11.md` #59, 66, 67, 69–77
+  (#60 and #65 were closed by Phase 4, with `set_rpc_coeff` of #75 and part
+  of #73): pickling through SWIG's `_v_` methods,
+  `Quaternion_double.from_matrix`, `ImageGroundConnection.initialize`, the
+  SWIG API gaps of its §8. Their expected failures and xfails (13 in the
+  baseline: the missing operators, two orbits that are abstract in the
+  wrapper, `GdalBase.linear_unit_*`, the `AirMspiIgc` pickle) become passing
+  tests here, or the row is closed with the reason;
 * the stack trace test through a python subclass (Phase 1 item 6);
 * the MSP bindings (`bindings/python/msp_swig`), which only rifle builds:
-  they are converted with the rest, and the Phase 6 acceptance run has to
+  a second extension module (step 5), and the Phase 6 acceptance run has to
   include a rifle build with MSP;
 * `SQLiteShelf` and `shelve_dir` are removed with the rename to `cxx_shelve`
   (maintainer, 2026-11-13), keeping only the read side of the shim for old
@@ -1904,7 +2273,8 @@ longer uses SWIG. A header declaring the `init_*` functions of the binding files
 
 **Generate the bindings** with the skeleton's current `i_to_nanobind.py`
 (`--namespace GeoCal --header-dir lib/... --prefix geocal_nb --out-dir ...
-<all .i>`). It now writes the hand-written style (member pointers,
+<all .i>`; it needs work before it runs on geocal's files, "Before
+starting" 3). It now writes the hand-written style (member pointers,
 `nb::overload_cast`, `"name"_a` with the C++ parameter names, a `docs` helper
 per class, lambdas only for director dispatch and conversions). **It adds no
 `.none()` at all by default** (corrected by the plan review: `.none()` comes
@@ -1970,16 +2340,19 @@ nanobind row, plus later fixes):
 9. Overrides that take a C++ reference (observer `notify_update`) use
    `CXX_PYTHON_RULES_NB_OVERRIDE_REF`, or the python override gets a copy.
 10. **Python 3.13 is the minimum** (`Py_IsFinalizing`); add the configure check
-    to geocal's local m4 (not the shared `afids_python.m4`). geocal's envs are
-    on 3.13.7.
+    to geocal's local m4 (not the shared `afids_python.m4`). geocal's default
+    env is on python 3.14.7 since 2026-11-14, and `env/gcc14` on 3.13.7.
 
 **Also from the skeleton's review passes**, coming with the copy:
 * the in-memory serialization functions are renamed (F4):
   `serialize_write_binary(Obj)` → `serialize_write_binary_string`,
   `serialize_read_binary(Data[, Base_dir])` →
   `serialize_read_binary_generic_string`; the python XML string functions use
-  `bytes` (F1.3). Callers to check: `sqlite_shelf.py`, `mars_igc_test.py`,
-  `rsm_grid_test.cc`, `boost_pcall.h`;
+  `bytes` (F1.3). Callers (checked 2026-11-16): `boost_pcall.h`,
+  `rsm_grid_test.cc` and `weak_ptr_serialize_support_test.cc` in C++;
+  `sqlite_shelf.py`, the three programs `boost_pcall` runs
+  (`boost_nitf_rsm`, `boost_nitf_glas_gfm`, `boost_spice_kernel_list`),
+  `mars_igc_test.py` and `kernel_programs_test.py` in python;
 * the per-thread **archive base directory** instead of `chdir` during loads
   (R4.1): move each class that opens a file named in an archive to
   `resolve_archive_path(name)`, class by class (`AirMspiIgc`, the GDAL and
@@ -2141,7 +2514,7 @@ Steps:
 | E2 | Phase 3 | ***Done 2026-11-14*** (`77f1cf1`). The `geocal_gsl_root.h` include is `geocal_root.h` |
 | E3 | Phase 4 | ***Done 2026-11-15*** (`1f54a6c`). The 2 `boost::array` uses: `pos_off` in `ecostress_orbit.cc` (line 113) and `ecostress_orbit_l0_fix.cc` (line 176) |
 | E4 | Phase 5 | `boost_to_std_ptr.py` over `lib/` (dry run 2026-11-15: 370 changes in 43 files, nothing reported; 244 `shared_ptr`, 67 `make_shared`, 44 `dynamic_pointer_cast`). Phase 5 step 5 |
-| E5 | Phase 6 | Nothing in `lib/` is expected; the `.i` files are the ECOSTRESS plan's |
+| E5 | Phase 6 | Small (corrected 2026-11-16; it said nothing was expected): `lib/ecostress_serialize_support.h` and `lib/unit_test_support.h` define `SWIG_MAPPER_NAMESPACE`, which Phase 6 renames, and whatever else the compile reports at step 1. The `.i` files are the ECOSTRESS plan's |
 
 ### After this plan: the downstream repositories and the release (out of scope)
 **Out of scope (maintainer, 2026-11-13).** Moving the downstream
@@ -2847,7 +3220,7 @@ any should differ for geocal):
   is written down per class.
 * ~~CI deferred until it can be set up on the JPL runner (D11).~~ Replaced
   2026-11-09: CI is a local script (below).
-* Python 3.13 is the minimum from Phase 6 (D14; geocal's envs are 3.13.7).
+* Python 3.13 is the minimum from Phase 6 (D14; geocal's default env is 3.14.7, `env/gcc14` 3.13.7).
 
 **Still open:**
 1. ~~**Downstream archive inventory.**~~ Done 2026-11-14 for ECOSTRESS
@@ -2946,6 +3319,7 @@ same commit.
 | **GSL → Eigen and Boost (geocal Phase 3):** to get GSL's answers back, not just a root: least squares with GSL's power of 2 column balancing and SVD truncation at machine epsilon (coefficients then agree to 1e-14); the N-D solver is Eigen's `HybridNonLinearSolver` (the MINPACK method GSL's hybrids use), but GSL stops at the first point with sum \|f\| below the residual while Eigen stops on step size and runs several iterations per `solveOneStep`, so the residual test goes in the functor adapter (returning -1 stops Eigen; the functor must be `const`, with mutable state); with that, ground coordinates were identical in every bit. Side by side meant: the installed old build against the new library preloaded (`LD_PRELOAD`), plus scratch programs calling both libraries; a rank deficient test matrix isn't a fair comparison of two truncated SVDs. `config/m4_local/ac_eigen.m4` gives `-isystem` | 2026-11-14, Phase 3 | If framework uses GSL (its own GPL issue), the same mapping; take `ac_eigen.m4` and `geocal_eigen.h` (Blitz ↔ Eigen) |
 | **The env update to python 3.14, Boost 1.92 and gcc 16:** `multiprocessing` defaults to `forkserver`, so code that relies on `fork` (pools created at a script's top level, workers writing into a shared `np.memmap`, `Process` subclasses with unpicklable state) failed or would silently lose output; gcc 16 gives a false `-Warray-bounds` through a temporary `shared_ptr` with a null deleter (`our_shared_ptr::reset`); the env's automake moved from 1.17 to 1.20, so the committed autotools files had to be regenerated once | 2026-11-14, env update and the two entries after it | framework's python: ask for `get_context("fork")` where it relies on fork. Its own move to python 3.14 and gcc 16 will meet the rest |
 | **Before the pointer conversion (geocal plan review after Phase 4, §0.10):** in a maintainer mode build with SWIG found, every wrapper depends on its `.h` and `.cc`, so the first make after the script runs SWIG over every module and rewrites the committed wrappers, and `--without-swig` doesn't prevent it (`HAVE_SWIG` stays true with a fake `SWIG`, so the make fails instead); `--cpp-only` coverage still ran `make all` and `make install`; sources that only a python module compiles (geocal's `msp.cc`) and programs outside `lib/` aren't in the C++-only check; the env's installed package keeps working against the old library | 2026-11-15 | Before framework's `std::shared_ptr` step (if its bindings break for a window as geocal's do): take geocal's `configure.ac` fix or build without maintainer mode, list what the C++-only check doesn't compile, and don't read pytest results in the window |
+| **Before the bindings phase (geocal plan review after Phase 5, §0.11):** the converter, written against the skeleton's 20 `.i` files, stopped on geocal's (two-parameter templates, `%define` blocks, `#ifdef` and `%rename` before a class, enums); the copy of the rules library would have undone fixes made in geocal's copy; the env change that adds nanobind removes the installed SWIG package, the last thing that can produce a per test baseline and a comparable API snapshot on a machine that has only counts; a snapshot of docstrings can't be compared across generators; 71% of the python tests to match were written in the test expansion, a few against SWIG's own library | 2026-11-16 | Before framework's F-phase for bindings: run the converter over all 324 `.i` files early (a dry run takes a second) and fix it in the skeleton; write the per test results and a names-level API snapshot on every machine while the SWIG build is still installed; keep the list of tests that test SWIG itself |
 
 ### 11.2 For the skeleton
 
@@ -2976,6 +3350,10 @@ yet there:
 | **Phase 4 (2026-11-15), `std::array` in SWIG:** `%python_attribute_std_array` was an alias of the boost macro, whose setter raises `RuntimeError` for a wrong length; geocal's copy now returns `std::array` and has a separate setter (`_v_NAME_set`, not an overload, which would make it a `TypeError`) through the argument typemap, so a wrong length is a `ValueError` and the member is left alone. Also: an array of a type numpy can't hold works with SWIG's own `std_array.i` next to the numpy typemaps; `std::ptrdiff_t` arrays need their own typemaps (no numpy converter); a non-const `std::array&` output argument needs an `OUTPUT` typemap, or python can't call the function | The skeleton is on nanobind; its last SWIG copy (`277b657`) has the alias | Nothing for the skeleton's nanobind code. For a SWIG project that takes `swig_rules` from geocal or `277b657` (framework): take geocal's `swig_boost_array.i` and `swig_boost_array_inc.i` |
 | **Phase 5 (2026-11-16):** geocal's ruff (FURB167, FURB188) flags `script/boost_to_std_ptr.py`: `re.M` → `re.MULTILINE`, the `.sample`/`.in` suffix strip → `str.removesuffix`. Behavior unchanged (same dry run totals) | The skeleton's copy has the old spelling | Take geocal's copy, so the two files are the same again |
 | **Phase 5 (2026-11-16):** `script/make_compile_commands.py` (so `make lint`) found no source file in a maintainer mode build: make runs the rules that remake the Makefile even under `-n`, and with `-B` that reruns aclocal and automake, which fails, so no compile line is printed. Fixed with `-o Makefile`. (Also ruff: import order, `max` for `sorted()[-1]`.) | The same file (`script/make_compile_commands.py`) without `-o Makefile` | Take geocal's copy |
+| **Phase 6 preparation (2026-11-16, §0.11): `i_to_nanobind.py` on geocal's 227 `.i` files.** The reader stops on class templates with two parameters (`template<class A, class B> class X`), `%define ... %enddef` blocks and a forward declaration of a class template; a class with `#ifdef SWIGPYTHON` / `%rename(...) X::y;` in front of it is lost; a `%python_attribute_std_array` whose element type is a template argument fails when written; `%template` of a non-type parameter (`TiledFileBase<2>`) or of a type that isn't one of the project's templates (`blitz::Array<AutoDerivative<double>, 1>`, `boost::math::quaternion<...>`) has no template; enums and `%rename` become `HAND CONVERT`; `boost::shared_ptr` survives in some output | The converter handles the skeleton's 20 files | Fix each with a test, before geocal's Phase 6 step 3; framework's 324 files will have the same |
+| **The same review: no sample** of an enum, a `%rename`d name, a two-parameter class template, a class derived from a `std::vector` of pointers, or python operators (`__truediv__`, `__neg__`, comparisons) | — | Samples for the ones a new project would meet (enum, rename, operators) |
+| **The same review: the copy back to geocal.** geocal's Phase 6 copies `cxx_python_rules/` | None of the rows above that change `serialize_function.cc`, `serialize_shared_ptr.h`, `serialize_support.h.sample`, `script/` is in the skeleton yet (its code is as of 2026-11-09) | Take them before geocal's Phase 6 step 1 (Phase 6 "Before starting" 3), and the shelve shim rehearsal of geocal's Phase 6 "Pickles and shelves" |
+| **The same review:** is the skeleton's nanobind code tested on python 3.14 with gcc 16 and Boost 1.92 (geocal's default env)? Its locks are python 3.13; the canary's record names only the C++ tests | — | Build and run its python tests in geocal's `build-pixi` env; record it |
 
 Still true and not new: until geocal's Phase 6, geocal copies only from the
 skeleton's last SWIG commit `277b657` (Phase 0 step 4a), so none of the
@@ -3063,6 +3441,17 @@ other repositories.
   `--without-swig` (which only works with the `configure.ac` fix of
   2026-11-15). `maintain_1.28` has backport batch 3 (`dde7e622`,
   2026-11-15), so it needs the same pull.
+* **rifle: don't run `make update-env` before its SWIG baseline is written**
+  (plan review after Phase 5, §0.11). rifle's installed `geocal` is the last
+  SWIG build, and the only place the MSP, ISIS, AirMSPI and JPL data tests
+  can still be run under SWIG. Phase 6 "Before starting" 1 writes its per
+  test results (with `--run-manual` for ISIS, cubes in place) and a
+  names-level API snapshot from it; the env update for nanobind removes
+  the package. rifle needs a pull of `develop_2_0` first for the snapshot
+  script.
+* **The skeleton gets commits from geocal's Phase 6 preparation** (converter
+  fixes, geocal's rules library fixes, the shelve shim, samples; §11.2), on
+  its `modernize` branch, not pushed. Nothing is there yet (2026-11-16).
 * **Branches reach rifle by a pull from rifle**, never a push from
   frenchpeas (JPL's firewall allows ssh out, not in). On 2026-11-15 rifle
   pulled `develop_2_0`, `maintain_1.28` and ECOSTRESS's `geocal_2.0`; later

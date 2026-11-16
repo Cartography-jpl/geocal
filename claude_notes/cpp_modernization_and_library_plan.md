@@ -7,7 +7,7 @@ and its serialization/Blitz plan, §0.6)
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
-after it (2026-11-15), and Phase 5 on frenchpeas (2026-11-16; its rifle run and plan review are next). Phases
+after it (2026-11-15), and Phase 5 with its rifle run (2026-11-16; the plan review after it is next). Phases
 6–8 have not started. What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
 Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9) and after Phase 4 on 2026-11-15 (§0.10).
@@ -25,8 +25,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** the Phase 5 rifle run (C++ only; §5 Phase 5 "End of phase", §12), then the plan review after
-Phase 5 (§0.11), then Phase 6 (nanobind) right away: the Python bindings don't build until it is done.
+**Next:** the plan review after Phase 5 (§0.11), then Phase 6 (nanobind) right away: the Python bindings don't build until it is done.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -65,9 +64,11 @@ environments, `CLAUDE.md`) and the plan review after it (§0.9). **Phase 4** (`s
 MSPI-Shared builds pass; a small HDF4 AirMSPI file and a test for the HDF4 path) (log, "Phase 4"); no archive
 changed; and the plan review after it (§0.10). **Phase 5** (`std::shared_ptr`; 2026-11-16, frenchpeas):
 the baseline on the tag `swig-final` (`geocal-build/phase5_baseline`), steps 1–6 and 8 (7, optional, skipped),
-ECOSTRESS `geocal_2.0` `4ebd7c1`, and the end of phase checks (C++ only) (log, "Phase 5"). No archive changed.
+ECOSTRESS `geocal_2.0` `4ebd7c1`, the end of phase checks (C++ only; C++ coverage 90.4%, the same
+covered lines as the baseline, counted without the wrapper-only header code), and **the Phase 5 rifle run** (both
+builds pass, no source change) (log, "Phase 5" and "Phase 5 rifle run"). No archive changed.
 
-**Next:** the Phase 5 rifle run (C++ only, §12), then the plan review after Phase 5 (§0.11), then Phase 6.
+**Next:** the plan review after Phase 5 (§0.11), then Phase 6.
 Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5–6 window").
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
@@ -3044,8 +3045,8 @@ other repositories.
   (framework) takes its rules from there; §11.2 has the row.
 * **ECOSTRESS `geocal_2.0` has new commits** (Phase 4, `1f54a6c`, the two
   `std::array` lines, which rifle pulled for the Phase 4 run; Phase 5,
-  `4ebd7c1`, the script over `lib/`, 2026-11-16). Not pushed; rifle needs
-  to pull `4ebd7c1` before its Phase 5 run.
+  `4ebd7c1`, the script over `lib/`, 2026-11-16). Not pushed; rifle has
+  `4ebd7c1` (Phase 5 rifle run).
 * **`swig_rules/lib` was changed in place (Phase 5, 2026-11-16):**
   `serialize_shared_ptr.h` (`std::shared_ptr`, `noexcept` for
   `BOOST_SP_NOEXCEPT`, `<memory>`, a comment on the unchanged archive
@@ -3055,7 +3056,7 @@ other repositories.
   conversion in its S4 (`760c38d`) and is on nanobind now, so as for
   Phase 4: nothing to push unless a SWIG project (framework) takes its
   rules from there. Phase 6 replaces `swig_rules` anyway.
-* **Before rifle's Phase 5 run** (plan review after Phase 4, §0.10): rifle
+* ~~**Before rifle's Phase 5 run**~~ Done 2026-11-16 (rifle had the commits; both builds reconfigured). (Plan review after Phase 4, §0.10): rifle
   needs a pull of `develop_2_0` (with the tags, `git pull --tags`:
   `swig-final`, the last SWIG commit `10c6204d`, is a local tag on
   frenchpeas) and of ECOSTRESS `geocal_2.0` (`4ebd7c1`), and its two builds a reconfigure with

@@ -122,7 +122,12 @@ if [ $do_cpp = yes ]; then
     find . -name '*.gcda' -delete
     LD_LIBRARY_PATH=$builddir/.libs ./geocal_test_all > "$outdir/cpp_test.log" 2>&1 || \
         echo "Some C++ tests failed, see $outdir/cpp_test.log"
-    gcovr "${gcovr_opts[@]}" "${lib_filter[@]}" --json "$outdir/cpp_only.json"
+    # With --cpp-only the SWIG wrappers and the programs in bin/ aren't
+    # rebuilt, so their .gcno files can be from older headers, which fails
+    # gcovr's merge. The C++ tests run neither, so leave them out.
+    cpp_exclude=()
+    [ $do_python = no ] && cpp_exclude=(--exclude-directory "$builddir/(bin|bindings)($|/)")
+    gcovr "${gcovr_opts[@]}" "${cpp_exclude[@]}" "${lib_filter[@]}" --json "$outdir/cpp_only.json"
 fi
 
 if [ $do_python = yes ]; then

@@ -2520,3 +2520,28 @@ in each other's way, and the whole change built at the first try.
   `ecostress-archive-check` 9 ok, 0 failed, 0 skipped. MSPI-Shared needed no change.
 * No source changes were needed on rifle. Not run, by design: pytest, `make install`, ISIS (Phase 6).
 * Left: the plan review after Phase 5 (§0.11) and §11's rows.
+
+### 2026-11-16: Phase 5 end of phase checks (frenchpeas)
+
+Run at `ccbfa174` (ECOSTRESS `4ebd7c1`); logs in `geocal-build/phase5_baseline/end*`.
+
+* `check_all.sh --clean --cxx-only` over `build-pixi`, `build-gcc14`, `build-clang`, `build-werror`,
+  `build-noser`: build, check, warnings (no new finding; 2 of the baseline's clang findings gone), golden and
+  ECOSTRESS (9 ok, 0 failed, 0 skipped; `build-noser` has nothing to check) all ok; format and engine names ok.
+  Lint failed with "no source files", as at the baseline: see the next item.
+* **`make lint` in a maintainer mode build** found no file, because make runs the rules that remake the
+  Makefile even under `-n`, and with `-B` that reran aclocal and automake, which failed. Fixed in
+  `script/make_compile_commands.py` with `-o Makefile` (`a5d153b5`, §11 row). `make lint` in `build-pixi`:
+  no findings in 435 files, source tree untouched. The workaround under step 6 above isn't needed any more.
+* Sanitizer build (`build-asan`): `geocal-check`, `golden-check`, `ecostress-archive-check` pass.
+  `make picmtch5` builds.
+* **Coverage** (`--cpp-only`): the C++ tests pass, but gcovr stopped at the merge ("Got function ... on
+  multiple lines"): with `--cpp-only` the SWIG wrapper objects (`bindings/`) and `bin/picmtch5` aren't
+  rebuilt, so their `.gcno` files are from the headers before the conversion. `script/coverage.sh` now leaves
+  `bin/` and `bindings/` out of the C++ test run's gcovr search with `--cpp-only` (the C++ tests run
+  neither). Result: **90.4%** (32,367 of 35,807 lines), against the baseline's 89.0% (32,398 of 36,393). The
+  covered lines are the same within 31 in every area (step 6 joined `new X(...)` calls onto fewer lines);
+  the total dropped 586 lines of header code compiled only into the wrappers, which no C++ test runs. So
+  not below the baseline; a later `--cpp-only` number is to be compared with this one, not with 89.0%. The
+  "C++ + Python" column of that run is stale (the Python part is from the last full run) and means nothing.
+* Not run, as planned for the window: `make installcheck`, pytest, the API snapshot.

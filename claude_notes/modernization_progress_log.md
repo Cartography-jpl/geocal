@@ -2585,3 +2585,15 @@ Run at `ccbfa174` (ECOSTRESS `4ebd7c1`); logs in `geocal-build/phase5_baseline/e
   Phase 6, the python version of the envs, the callers of the renamed serialization functions. §11 has one
   row for framework and four for the skeleton; §12 has two reminders (rifle's env update, the skeleton's
   commits).
+
+### 2026-11-16: Phase 6 "Before starting" item 1, frenchpeas
+
+* `script/api_snapshot.py --names`: names only, one line each (class with bases; every member, own and
+  inherited, as method, static method, class method, property ro/rw or attribute; module functions;
+  constants with their type). Left out: class modules, signatures, docstrings, private names, the dunders
+  `object` has unless overridden (`__eq__`, `__str__`, `__reduce__`, ...), python's class bookkeeping
+  (`__firstlineno__`, `__static_attributes__`, ...), SWIG's own names and its flat `Class_method` copies.
+* Written from the installed package (the `swig-final` install, `geocal_swig` imports):
+  `geocal-build/phase5_baseline/api_names.txt`, 12,099 lines (504 classes, 7,455 methods, 3,296 properties,
+  168 static and 49 class methods, 119 functions, 24 constants); the same on a second run. The per test
+  pytest result for frenchpeas is the Phase 5 baseline's `pytest.xml`.

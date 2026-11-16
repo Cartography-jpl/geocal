@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Write a text snapshot of the python API of geocal.
 
-    api_snapshot.py [module ...] > api.txt
+    api_snapshot.py [--names] [module ...] > api.txt
 
 With no modules, snapshots ``geocal`` (which includes everything from
 ``geocal_swig``). For every class and function, sorted, this writes the
@@ -11,6 +11,17 @@ signature python reports and the docstring. SWIG wrappers mostly report
 are included, so comparing the snapshot before and after a change shows
 every change to the python API: names, docstrings, class hierarchy and
 properties.
+
+--names writes only names, one line each, and nothing that depends on how
+the bindings are generated: no module of a class (``geocal_swig.foo`` under
+SWIG), signature or docstring. A class line has its bases; then every
+attribute it has (its own and inherited, so where a method is defined
+doesn't matter) as method, static method, class method, property (and
+whether it can be set) or attribute; module functions; constants with
+their type. Left out: private names, the dunder methods ``object`` has
+anyway, SWIG's own (``this``, ``thisown``, ``*_swigregister``, ``cvar``)
+and its flat copies of static methods (``Class_method``). Use this to
+compare SWIG and nanobind (Phase 6 of the plan below).
 
 Run before and after each phase of
 claude_notes/cpp_modernization_and_library_plan.md and diff the output.
@@ -100,14 +111,112 @@ def snapshot(module_name: str) -> list[str]:
     return res
 
 
+SWIG_NAMES = {"this", "thisown", "cvar"}
+# Bookkeeping python adds to classes (3.13+, abc, annotations).
+CLASS_INTERNALS = {
+    "__firstlineno__", "__static_attributes__", "__abstractmethods__",
+    "__slots__", "__annotations__", "__annotations_cache__",
+    "__annotate_func__", "__annotate__", "__orig_bases__", "__parameters__",
+}  # fmt: skip
+# Dunders object has that a class overriding is part of its API.
+OVERRIDES = {
+    "__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__", "__hash__",
+    "__str__", "__repr__", "__reduce__", "__reduce_ex__", "__getstate__",
+    "__setstate__", "__init__", "__new__",
+}  # fmt: skip
+
+
+def static_lookup(cls: type, name: str) -> Any:
+    """The attribute as stored in the class dict that defines it (so a
+    staticmethod or property is seen as such, not called)."""
+    for k in cls.__mro__:
+        if name in vars(k):
+            return vars(k)[name]
+    return getattr(cls, name)
+
+
+def member_kind(obj: Any) -> str:
+    if isinstance(obj, staticmethod):
+        return "staticmethod"
+    if isinstance(obj, classmethod):
+        return "classmethod"
+    if hasattr(obj, "__set__") and hasattr(obj, "__get__") and not callable(obj):
+        # property, or a property-like descriptor of the binding library.
+        fset = getattr(obj, "fset", obj.__set__)
+        return "property ro" if fset is None else "property rw"
+    if callable(obj):
+        return "method"
+    return f"attribute: {type(obj).__name__}"
+
+
+def keep_member(cls: type, name: str) -> bool:
+    if name in SWIG_NAMES:
+        return False
+    if name.startswith("__") and name.endswith("__"):
+        if name not in dir(object):
+            return name not in SKIP and name not in CLASS_INTERNALS
+        if name not in OVERRIDES:
+            return False
+        return static_lookup(cls, name) is not vars(object).get(name)
+    return not name.startswith("_")
+
+
+def names_class(cls: type) -> list[str]:
+    q = cls.__qualname__
+    bases = ", ".join(b.__qualname__ for b in cls.__bases__)
+    res = [f"class {q}({bases})"]
+    for name in sorted(dir(cls)):
+        if keep_member(cls, name):
+            res.append(f"{member_kind(static_lookup(cls, name))} {q}.{name}")
+    return res
+
+
+def names_snapshot(module_name: str) -> list[str]:
+    m = importlib.import_module(module_name)
+    members = {n: o for n, o in vars(m).items() if not n.startswith("_")}
+    classes = {n: o for n, o in members.items() if inspect.isclass(o)}
+
+    def flat_static(name: str) -> bool:
+        # SWIG's module level copy of a static method, Class_method.
+        for cname, c in classes.items():
+            if name.startswith(cname + "_") and hasattr(c, name[len(cname) + 1 :]):
+                return True
+        return False
+
+    res = []
+    for name in sorted(members):
+        obj = members[name]
+        if name in SWIG_NAMES or name.endswith("_swigregister"):
+            continue
+        if inspect.isclass(obj):
+            if obj.__name__ != name:
+                res.append(f"alias {name} = {obj.__qualname__}")
+            else:
+                res.extend(names_class(obj))
+        elif inspect.ismodule(obj):
+            continue
+        elif callable(obj):
+            if not flat_static(name):
+                res.append(f"function {name}")
+        else:
+            res.append(f"constant {name}: {type(obj).__name__}")
+    return res
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) > 1 and argv[1] in ("-h", "--help"):
+    args = argv[1:]
+    if args and args[0] in ("-h", "--help"):
         print(__doc__, file=sys.stderr)
         return 0
+    names = "--names" in args
+    args = [a for a in args if a != "--names"]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        for module_name in argv[1:] or ["geocal"]:
-            print("\n".join(snapshot(module_name)))
+        for module_name in args or ["geocal"]:
+            if names:
+                print("\n".join(names_snapshot(module_name)))
+            else:
+                print("\n".join(snapshot(module_name)))
     return 0
 
 

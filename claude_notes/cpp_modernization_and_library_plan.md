@@ -72,8 +72,8 @@ covered lines as the baseline, counted without the wrapper-only header code), an
 builds pass, no source change) (log, "Phase 5" and "Phase 5 rifle run"), and the plan review after it
 (§0.11). No archive changed.
 
-**Next:** Phase 6's steps. Its "Before starting" list is done (2026-11-16) except on rifle: the ISIS
-`--run-manual` run (item 1, when the cubes are back) and `make update-env` after the pull (item 4).
+**Next:** Phase 6's steps. Its "Before starting" list is done (2026-11-16), including rifle's ISIS
+`--run-manual` run under SWIG (merged `5f13bea7`); rifle only needs `make update-env` after its next pull (item 4).
 Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5–6 window").
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
@@ -84,7 +84,7 @@ Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5
 |---|---|
 | The triage's Phase 6 rows (#59, 66, 67, 69–77; #60 and #65 closed, and #75's `set_rpc_coeff` and part of #73 fixed, by Phase 4): SWIG wrapper bugs and API gaps, kept as expected failures and xfails | Phase 6 |
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
-| **rifle has no per test SWIG baseline** (counts only), and it is the only machine with the MSP, ISIS, AirMSPI and JPL data tests. Its installed `geocal` is still the SWIG one (§0.11) | Phase 6 "Before starting" 1, **before `make update-env` on rifle** (§12) |
+| ~~**rifle has no per test SWIG baseline** (counts only), and it is the only machine with the MSP, ISIS, AirMSPI and JPL data tests~~ Done 2026-11-16, including the ISIS `--run-manual` run (Phase 6 "Before starting" 1) | — |
 | ~~The skeleton's converter doesn't run over geocal's `.i` files; the skeleton doesn't have geocal's fixes to the files Phase 6 copies (§11.2), the shelve shim, or samples of seven geocal patterns (§0.11)~~ Done 2026-11-16 (Phase 6 "Before starting" 3; log) | — |
 | `api.txt` can't be compared across the change of generator (docstrings and `(*args)`); a names-level snapshot is needed from the SWIG package | Phase 6 "Before starting" 1 |
 | `unit_test_data/rpc_example.pkl` is a SWIG pickle read with plain `pickle.load` by two test files | Phase 6 step 6 (default: write it again) |
@@ -2054,11 +2054,8 @@ step 4 below installs the new package. New in this phase:
      `build-pixi` (2247 passed, 269 skipped, 16 xfailed) and
      `build-mspi-shared` (2259 passed, 254 skipped, 16 xfailed, 3 known
      `LD_PRELOAD` failures); names snapshots of both (identical to each
-     other, 12,099 lines) and of `msp_swig` (899 lines). **Left:** the
-     `--run-manual` ISIS run: the cubes and the `/raid28` Moon images aren't
-     on rifle now. Without it the ISIS tests have no SWIG result to compare
-     with; the `build-swig-final` build (item 2) can give one later, so this
-     doesn't hold up the env change.
+     other, 12,099 lines) and of `msp_swig` (899 lines). The
+     `--run-manual` ISIS run, at first left for want of the cubes:
      *Done on rifle 2026-11-16* (`--run-manual --run-long` over the 7 ISIS
      related test files, SWIG package, `build-pixi`, with `ISISDATA=/tmp/isd`, a stand-in for what the symlink below does;
      `phase5_baseline/rifle_isis_manual.{log,xml}`): **48 passed, 3 skipped,
@@ -2124,8 +2121,8 @@ step 4 below installs the new package. New in this phase:
    `GEOCAL_PYTHON_MINIMUM`, frenchpeas' `build-pixi` updated. The update
    only added the two packages, so the installed SWIG `geocal_swig` is still
    there on frenchpeas (gotcha 9 didn't happen). **rifle:** `make
-   update-env` after its pull; it keeps its installed package the same way,
-   but do the ISIS run of item 1 first anyway.
+   update-env` after its pull (its ISIS run of item 1 is done); it should
+   keep its installed package the same way.
    **The env:** `nanobind` (3.1: `gc_shared_ptr.h` has a `static_assert`
    on the version) and `mdspan ==0.6.1.dev20260223` in `env/linux`,
    `env/gcc14` and `env/newest` (and the `env/osx` manifest), after item 1.
@@ -3499,7 +3496,9 @@ other repositories.
   `--without-swig` (which only works with the `configure.ac` fix of
   2026-11-15). `maintain_1.28` has backport batch 3 (`dde7e622`,
   2026-11-15), so it needs the same pull.
-* **rifle: don't run `make update-env` before its SWIG baseline is written**
+* ~~**rifle: don't run `make update-env` before its SWIG baseline is written**~~
+  Written 2026-11-16, ISIS run included (Phase 6 "Before starting" 1); `make
+  update-env` on rifle after its next pull. The old reminder:
   (plan review after Phase 5, §0.11). rifle's installed `geocal` is the last
   SWIG build, and the only place the MSP, ISIS, AirMSPI and JPL data tests
   can still be run under SWIG. Phase 6 "Before starting" 1 writes its per
@@ -3509,7 +3508,8 @@ other repositories.
   script.
 * **The skeleton gets commits from geocal's Phase 6 preparation** (converter
   fixes, geocal's rules library fixes, the shelve shim, samples; §11.2), on
-  its `modernize` branch, not pushed. Nothing is there yet (2026-11-16).
+  its `modernize` branch, not pushed. Done 2026-11-16 (`cc41fb7`..`0df7688`; the reminder about the
+  skeleton's own stage-only rule is the next item).
 * **The skeleton has new commits on `modernize`** (2026-11-16, for geocal's
   Phase 6 "Before starting" 3: `cc41fb7`, `70d612f`, `a8b7ebe`, `11b4d01`,
   `0df7688`), committed as the geocal plan says although the skeleton's own

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from geocal import SpiceHelper
+from geocal import SpiceHelper, pds_to_isis
 
 
 @pytest.fixture(scope="function")
@@ -132,3 +132,65 @@ def geocal_test_igc_sim_error(geocal_test_data):
 @pytest.fixture(scope="function")
 def geocal_test_tpcol(geocal_test_data):
     return geocal_test_data / "tpcol.xml"
+
+
+# ISIS cubes used by the (manual) ISIS tests. These are expensive to create
+# (ISIS import, spiceinit, ...) so we keep a copy of them here, and the
+# tests normally just use that. Run with --recreate-isis-test-data to create
+# them from the PDS data instead (which tests the import also). Each entry is
+# the name of the cube and the PDS file(s) (the 2nd is for HiRISE, which
+# comes in 2 pieces) it is created from.
+isis_test_cube_dir = Path("/bigdata/smyth/IsisTestCubes")
+_mars = "/bigdata/smyth/MiplMarsTest/"
+_lunar = "/raid28/tllogan/Moon_Luna_Data/"
+_hirise = "/raid26/tllogan/mars_map/hirise_gale/PDS_Image_Files/"
+isis_test_cube_source = {
+    "ctx.cub": (_mars + "P16_007388_2049_XI_24N020W.IMG",),
+    "hirise.cub": (
+        _hirise + "esp_025012_1745_red0_0.img",
+        _hirise + "esp_025012_1745_red0_1.img",
+    ),
+    "wac.cub": (_lunar + "WAC/mixed_WAC_NAC_edr_cdr/M1124549036CC.IMG",),
+    "lnac.cub": (_lunar + "WAC/mixed_WAC_NAC_edr_cdr/M1124549139LE.IMG",),
+    "rnac.cub": (_lunar + "WAC/mixed_WAC_NAC_edr_cdr/M1124549139RE.IMG",),
+    # Sampling factor 1 instead of 2
+    "lnac2.cub": (_lunar + "NAC_pilot_PDS/M1192065066LE.IMG",),
+    # A CTX case where the first sample isn't 0. We no longer have the PDS
+    # data for this, so it can't be recreated
+    "tom_problem.cub": (),
+}
+
+
+def create_isis_test_cube(name, directory):
+    """Create the named ISIS test cube in the given directory, return the
+    path."""
+    src = isis_test_cube_source[name]
+    if not src:
+        pytest.skip(f"Don't have the PDS data to recreate {name}")
+    for f in src:
+        if not Path(f).exists():
+            pytest.skip(f"Required file {f} not found, so skipping test")
+    res = Path(directory) / name
+    pds_to_isis(src[0], str(res), pds_fname2=src[1] if len(src) > 1 else None)
+    return res
+
+
+@pytest.fixture(scope="function")
+def isis_cube(request, isolated_dir):
+    """Returns a function that takes the name of an ISIS test cube
+    (e.g. "ctx.cub") and returns the full path to it. This is the saved cube
+    in isis_test_cube_dir, or if --recreate-isis-test-data is given a cube
+    created from PDS data in the current (temporary) directory."""
+    recreate = request.config.getoption("--recreate-isis-test-data")
+
+    def f(name):
+        if recreate:
+            return str(create_isis_test_cube(name, Path.cwd()))
+        res = isis_test_cube_dir / name
+        if not res.exists():
+            pytest.skip(
+                f"Saved ISIS cube {res} not found, use --recreate-isis-test-data"
+            )
+        return str(res)
+
+    return f

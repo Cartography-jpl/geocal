@@ -19,7 +19,9 @@ from geocal import (
 
 # The tests marked manual need large ISIS cubes or PDS images that are only on
 # a few machines (hard coded paths, /raid*, /bigdata). They are kept for when we
-# pick up ISIS again, but don't run regularly. Use --run-manual to run them.
+# pick up ISIS again, but don't run regularly. Use --run-manual to run them. They use the saved ISIS cubes
+# (see the isis_cube fixture), --recreate-isis-test-data creates them from the PDS
+# data instead.
 
 
 def check_igc(
@@ -156,9 +158,8 @@ def check_igc(
 @pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
-def test_ctx_to_igc(mars_test_data, isolated_dir):
-    # Skip the (slow) import by using a hard coded path
-    fname = "/home/smyth/Local/geocal-repo/python/ctx.cub"
+def test_ctx_to_igc(isis_cube):
+    fname = isis_cube("ctx.cub")
     check_igc(fname)
 
 
@@ -183,38 +184,25 @@ def test_hrsc_to_igc(mars_test_data, isolated_dir):
 @pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
-def test_ctx_sample_first_to_igc(mars_test_data, isolated_dir):
+def test_ctx_sample_first_to_igc(isis_cube):
     """A case Tom had where the sample_first isn't 0"""
-    fname = "/home/smyth/Local/geocal-repo/python/tom_problem.cub"
+    fname = isis_cube("tom_problem.cub")
     check_igc(fname)
 
 
 @pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
-def test_hirise_to_igc(mars_test_data, isolated_dir):
-    if True:
-        # While developing, skip import by using hard coded path
-        fname = "/home/smyth/Local/geocal-repo/python/hirise.cub"
-    else:
-        f1 = "/raid26/tllogan/mars_map/hirise_gale/PDS_Image_Files/esp_025012_1745_red0_0.img"
-        f2 = "/raid26/tllogan/mars_map/hirise_gale/PDS_Image_Files/esp_025012_1745_red0_1.img"
-        pds_to_isis(f1, "hirise.cub", pds_fname2=f2)
-        fname = "hirise.cub"
+def test_hirise_to_igc(isis_cube):
+    fname = isis_cube("hirise.cub")
     check_igc(fname)
 
 
 @pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
-def test_lunar_wac_to_igc(isolated_dir):
-    if True:
-        # While developing, skip import by using hard coded path
-        fname = "/home/smyth/Local/geocal-repo/python/wac.cub"
-    else:
-        f = "/raid28/tllogan/Moon_Luna_Data/WAC/mixed_WAC_NAC_edr_cdr/M1124549036CC.IMG"
-        pds_to_isis(f, "wac.cub")
-        fname = "wac.cub"
+def test_lunar_wac_to_igc(isis_cube):
+    fname = isis_cube("wac.cub")
     if False:
         igc = isis_to_igc(fname, band=3)
         write_shelve("igc.xml", igc)
@@ -240,22 +228,9 @@ def test_lunar_wac_to_igc(isolated_dir):
 @pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
-def test_lunar_nac_to_igc(isolated_dir):
-    if True:
-        # While developing, skip import by using hard coded path
-        lfname = "/home/smyth/Local/geocal-repo/python/lnac.cub"
-        rfname = "/home/smyth/Local/geocal-repo/python/rnac.cub"
-    else:
-        lcam_nac_fname = (
-            "/raid28/tllogan/Moon_Luna_Data/WAC/mixed_WAC_NAC_edr_cdr/M1124549139LE.IMG"
-        )
-        rcam_nac_fname = (
-            "/raid28/tllogan/Moon_Luna_Data/WAC/mixed_WAC_NAC_edr_cdr/M1124549139RE.IMG"
-        )
-        pds_to_isis(lcam_nac_fname, "lnac.cub")
-        pds_to_isis(rcam_nac_fname, "rnac.cub")
-        lfname = "lnac.cub"
-        rfname = "rnac.cub"
+def test_lunar_nac_to_igc(isis_cube):
+    lfname = isis_cube("lnac.cub")
+    rfname = isis_cube("rnac.cub")
     for fname in (lfname, rfname):
         check_igc(
             fname,
@@ -272,17 +247,9 @@ def test_lunar_nac_to_igc(isolated_dir):
 @pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
-def test_lunar_nac_to_igc2(isolated_dir):
+def test_lunar_nac_to_igc2(isis_cube):
     """Second NAC test were the sampling factor is 1 instead of 2"""
-    if True:
-        # While developing, skip import by using hard coded path
-        lfname = "/home/smyth/Local/geocal-repo/python/lnac2.cub"
-    else:
-        lcam_nac_fname = (
-            "/raid28/tllogan/Moon_Luna_Data/NAC_pilot_PDS/M1192065066LE.IMG"
-        )
-        pds_to_isis(lcam_nac_fname, "lnac2.cub")
-        lfname = "lnac2.cub"
+    lfname = isis_cube("lnac2.cub")
     for fname in (lfname,):
         check_igc(
             fname,

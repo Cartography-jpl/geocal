@@ -77,7 +77,7 @@ def test_spice_kernel_by_time_binary():
     assert kdata.kernel(tstart) == flist[0]
 
 
-_isis_cube = "/data/smyth/MarsHirise/Gale/esp_025012_1745_red2.norm.cub"
+_isis_cube = "/bigdata/smyth/MiplMarsTest/esp_025012_1745_red2.norm.cub"
 
 
 @pytest.mark.skipif(

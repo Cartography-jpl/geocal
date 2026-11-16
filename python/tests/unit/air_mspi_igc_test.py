@@ -358,3 +358,30 @@ def test_requires_hdf(monkeypatch):
     monkeypatch.setattr(mod, "have_hdf", False)
     with pytest.raises(RuntimeError, match="HDF"):
         AirMspiIgc("nothing.h5")
+
+
+# The HDF 4 (HDF-EOS 2) path of AirMspiIgc. Real AirMSPI files are all HDF 5
+# now, but the HDF 4 reader stays. unit_test_data/airmspi_synth_hdf4.hdf is a
+# small synthetic file with the same layout as the HDF 5 one in synthetic_hdf
+# (script/make_airmspi_synth_hdf4.c makes it), georeferenced (-120, 37) to
+# (-119, 36).
+@require_hdf5
+def test_synthetic_hdf4(unit_test_data):
+    from osgeo import gdal
+
+    if gdal.GetDriverByName("HDF4") is None:
+        pytest.skip("this GDAL has no HDF4 driver")
+    fname = str(unit_test_data / "airmspi_synth_hdf4.hdf")
+    igc = AirMspiIgc(fname, title="HDF4", ellipsoid_height=0.0)
+    assert igc.gdal_base.startswith("HDF4_EOS:EOS_GRID:")
+    assert igc.image.has_map_info
+    # First 5 lines and 3 samples are masked
+    assert igc.bounding_box == [5, 3, 35, 47]
+    npt.assert_almost_equal(igc.view_zenith(ImageCoordinate(3, 4)), 30.0, 5)
+    npt.assert_almost_equal(igc.view_azimuth(ImageCoordinate(3, 4)), 326.0, 4)
+    npt.assert_almost_equal(igc.view_azimuth(ImageCoordinate(15, 4)), 350.0, 3)
+    npt.assert_almost_equal(igc.view_azimuth(ImageCoordinate(17, 4)), 5.0, 3)
+    ic = igc.image_coordinate(igc.ground_coordinate(ImageCoordinate(10, 20)))
+    npt.assert_almost_equal(ic.line, 10, 1)
+    npt.assert_almost_equal(ic.sample, 20, 1)
+

@@ -1628,7 +1628,7 @@ From the skeleton's notes, still to apply: the skeleton fixed
 python, not an `Array_double_3` object (release note).
 
 ### Phase 5: `std::shared_ptr` (GeoCal 2.0 API break)
-**Status (2026-11-16): done on frenchpeas** (log, "Phase 5"); the rifle run and the plan review are left.
+**Status (2026-11-16): done on frenchpeas, and the rifle run is done** (log, "Phase 5" and "Phase 5 rifle run"); the plan review is left.
 Corrections to the text below, found doing it: step 6 changed 371 sites, not about 850 (the script had
 already turned the `boost::make_shared` calls into `std::make_shared`, and clang-tidy skips some sites); and
 `make golden-update` is not a no-op on frenchpeas (it rewrites the three least squares fit archives,

@@ -2506,3 +2506,17 @@ in each other's way, and the whole change built at the first try.
 * **Step 8:** `RELEASE_NOTES_2.0.md`: "`std::shared_ptr` instead of `boost::shared_ptr`" (the script, the
   includes, `to_ptr`/`const_pointer`, archives unchanged), and under build notes the `--without-swig` fix
   (the handoff noted it had no line). `CLAUDE.md`: `to_ptr`/`const_pointer`.
+
+### 2026-11-16: Phase 5 rifle run (C++ only)
+
+* Source at `a5d153b56` (Phase 5 end), ECOSTRESS `geocal_2.0` at `4ebd7c1`; both were already on rifle, so no pull.
+  `LD_LIBRARY_PATH` unset (memory: rifle-ld-library-path).
+* Both builds reconfigured with `--without-swig` ("Generate SWIG wrappers: no"); the source tree stayed clean
+  (no wrapper regenerated).
+* `build-pixi` (MSP, JPL data): `make geocal-check` 213/213 suites pass; `make golden-check` ok;
+  `make ecostress-archive-check` 9 ok, 0 failed, 0 skipped; `make picmtch5` builds;
+  `make lib/Msp/_msp_wrap_la-msp.lo` (msp.cc by hand) compiles.
+* `build-mspi-shared` (MSP + MSPI-Shared): `make geocal-check` 213/213, `golden-check` ok,
+  `ecostress-archive-check` 9 ok, 0 failed, 0 skipped. MSPI-Shared needed no change.
+* No source changes were needed on rifle. Not run, by design: pytest, `make install`, ISIS (Phase 6).
+* Left: the plan review after Phase 5 (§0.11) and §11's rows.

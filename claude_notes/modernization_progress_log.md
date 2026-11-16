@@ -2597,3 +2597,27 @@ Run at `ccbfa174` (ECOSTRESS `4ebd7c1`); logs in `geocal-build/phase5_baseline/e
   `geocal-build/phase5_baseline/api_names.txt`, 12,099 lines (504 classes, 7,455 methods, 3,296 properties,
   168 static and 49 class methods, 119 functions, 24 constants); the same on a second run. The per test
   pytest result for frenchpeas is the Phase 5 baseline's `pytest.xml`.
+
+### 2026-11-16: Phase 6 "Before starting" item 1, rifle
+
+Run at `b60e7df9` (python/ and the library unchanged since `swig-final`), against the installed SWIG package
+(`import geocal_swig` works). Files in `geocal-build/phase5_baseline` on rifle, `LD_LIBRARY_PATH` unset:
+
+* `build-pixi`: `rifle_pytest.xml` and `.log` (`pytest -n 10 -rA`): 2247 passed, 269 skipped, 16 xfailed, no
+  failure. The 7 `manual` skips are not the ISIS tests (see below).
+* `build-mspi-shared` (its `LD_PRELOAD`): `rifle_mspi_shared_pytest.xml` and `.log`: 2259 passed, 254 skipped,
+  16 xfailed, 3 failed (`misc_test.py::test_run_tee_file_and_multiline`, `::test_run_tee_failure`,
+  `job_database_check_and_run_test.py`). All three are the known `LD_PRELOAD` libtinfo message on stderr from
+  `/bin/sh` children (CLAUDE.md, "Two test environments"), not regressions.
+* `script/api_snapshot.py --names`: `api_names_rifle_pixi.txt` (12,099 lines, same on a second run),
+  `api_names_rifle_mspi_shared.txt` (12,099 lines, identical to the first: the AirMSPI classes are in both) and
+  `api_names_rifle_msp_swig.txt` (899 lines, the `msp_swig` module, which `geocal` does not import).
+* **Not done:** the `--run-manual` run for the ISIS tests. The cubes (`ctx.cub`, `hirise.cub`, `hrsc.cub`,
+  `lnac.cub`, ... in `/home/smyth/Local/geocal-repo/python`) and the `/raid28` Moon PDS images are not on rifle
+  now.
+* Item 2 done: git worktree of `swig-final` at `geocal-build/swig-final-src`, built in
+  `geocal-build/build-swig-final` (`--without-documentation --with-msp`, not maintainer mode, prefix `inst/`),
+  `make all` and `make install` clean. Use it with `PYTHONPATH=$PWD/inst/lib/python3.14/site-packages
+  LD_PRELOAD=$PWD/inst/lib/libgeocal.so.0` inside `pixi run` in `build-pixi`, `LD_LIBRARY_PATH` unset. Checked:
+  `--names` snapshots of `geocal` and `msp_swig` are identical to the installed package's, and
+  `swig_smoke_test.py` gives 1304 passed, 196 skipped (run from the install dir, so it imports that package).

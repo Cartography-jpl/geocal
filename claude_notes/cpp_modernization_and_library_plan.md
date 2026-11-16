@@ -73,7 +73,7 @@ builds pass, no source change) (log, "Phase 5" and "Phase 5 rifle run"), and the
 (§0.11). No archive changed.
 
 **Next:** Phase 6's steps. Its "Before starting" list is done (2026-11-16), including rifle's ISIS
-`--run-manual` run under SWIG (merged `5f13bea7`); rifle only needs `make update-env` after its next pull (item 4).
+`--run-manual` run under SWIG (merged `5f13bea7`); rifle's `make update-env` (item 4, done 2026-11-16).
 Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5–6 window").
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
@@ -2120,9 +2120,10 @@ step 4 below installs the new package. New in this phase:
    and `gcc14` locks (each only adds `nanobind` 3.1.0 and `mdspan`),
    `GEOCAL_PYTHON_MINIMUM`, frenchpeas' `build-pixi` updated. The update
    only added the two packages, so the installed SWIG `geocal_swig` is still
-   there on frenchpeas (gotcha 9 didn't happen). **rifle:** `make
-   update-env` after its pull (its ISIS run of item 1 is done); it should
-   keep its installed package the same way.
+   there on frenchpeas (gotcha 9 didn't happen). **rifle:** *Done
+   2026-11-16:* `make update-env` after its pull (its ISIS run of item 1 was
+   done); nanobind 3.1.0 and mdspan 0.6.1.dev20260223 are in, and the
+   installed editable `geocal` stayed (gotcha 9 didn't happen).
    **The env:** `nanobind` (3.1: `gc_shared_ptr.h` has a `static_assert`
    on the version) and `mdspan ==0.6.1.dev20260223` in `env/linux`,
    `env/gcc14` and `env/newest` (and the `env/osx` manifest), after item 1.

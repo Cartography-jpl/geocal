@@ -2232,3 +2232,20 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   ECOSTRESS has two `boost::array` lines, not one. The rifle run's loose ends got owners (open items table,
   §12, §10 question 17, the backport list above).
 * **Next:** Phase 4 "Before starting".
+
+### 2026-11-15: Phase 4 rifle run (MSP, JPL data, MSPI-Shared, HDF4 test file)
+
+* **Tree:** `a1cb34e43` (Phase 4 steps 1-5), ECOSTRESS `geocal_2.0` at `1f54a6c` (`boost::array` -> `std::array`).
+  `pixi install --locked` in `build-pixi` (no env change needed beyond the lock).
+* **`build-pixi` (MSP, JPL data):** `make all`, `make install`, `make check` 214/214 including
+  `ecostress_archive_check`. Python (`--run-long`, installed): 2260 passed, 254 skipped, 17 xfailed, no failure.
+* **`build-mspi-shared`:** `make all` (the only warnings are in MSPI-Shared's `hdf5_meta.h`, unused parameter),
+  `make install`, `make check` 214/214. Python with `LD_PRELOAD`: 5 failed, 2271 passed, 239 skipped, 17 xfailed.
+  The 5 are the known preload ones (`misc_test` run_tee x2, `job_database_check_and_run`, `pomm_generate_model`
+  x2), which pass in `build-pixi`. MSPI-Shared itself needed no change (no `boost::array`/`optional`/geocal use).
+* **HDF4 AirMSPI path now has a test:** `unit_test_data/airmspi_synth_hdf4.hdf` (60 KB, HDF-EOS 2 grid
+  `555nm_band` with `I`, `I.mask`, `View_zenith`, `View_azimuth`, same layout as the HDF 5 `synthetic_hdf`,
+  georeferenced (-120, 37) to (-119, 36)), made by `script/make_airmspi_synth_hdf4.c` (HDF-EOS2 C API from the pixi
+  env). `test_synthetic_hdf4` in `air_mspi_igc_test.py` reads it through `AirMspiIgc` (skips if GDAL has no HDF4
+  driver). Pickling is still #59.
+* Not run: `--run-manual` (ISIS cubes), the rest of `airmspi_dem` (#59), coverage.

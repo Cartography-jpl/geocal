@@ -296,6 +296,23 @@ class LroPdsToIsis:
         )
         return (True, isis_fname)
 
+    @staticmethod
+    def _spiceinit(cube: str) -> None:
+        """Run spiceinit on a WAC cube. The WAC camera model segfaults
+        in ISIS (3.x) when spiceinit is asked to use the web but we don't
+        have the LRO kernels in $ISISDATA/lro, so use the local kernels when
+        we have them."""
+        have_local = os.path.exists(f"{os.environ['ISISDATA']}/lro/kernels")
+        subprocess.run(
+            [
+                f"{os.environ['ISISROOT']}/bin/spiceinit",
+                f"from={cube}",
+                *([] if have_local else ["web=true"]),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+
     def pds_wac_to_isis(
         self,
         fin: GdalRasterImage,
@@ -311,44 +328,12 @@ class LroPdsToIsis:
             check=True,
         )
         t = os.path.splitext(isis_fname)[0]
-        subprocess.run(
-            [
-                f"{os.environ['ISISROOT']}/bin/spiceinit",
-                f"from={t}.vis.even.cub",
-                "web=true",
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
+        self._spiceinit(f"{t}.vis.even.cub")
         # For now, run spiceinit on the other cubes. Not sure if
         # we need this long term, but do for now
-        subprocess.run(
-            [
-                f"{os.environ['ISISROOT']}/bin/spiceinit",
-                f"from={t}.vis.odd.cub",
-                "web=true",
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
-        subprocess.run(
-            [
-                f"{os.environ['ISISROOT']}/bin/spiceinit",
-                f"from={t}.uv.even.cub",
-                "web=true",
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
-        subprocess.run(
-            [
-                f"{os.environ['ISISROOT']}/bin/spiceinit",
-                f"from={t}.uv.odd.cub",
-                "web=true",
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
+        self._spiceinit(f"{t}.vis.odd.cub")
+        self._spiceinit(f"{t}.uv.even.cub")
+        self._spiceinit(f"{t}.uv.odd.cub")
         # Apply cal (should we be doing this?)
         if False:
             subprocess.run(

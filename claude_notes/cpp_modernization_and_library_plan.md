@@ -2059,6 +2059,27 @@ step 4 below installs the new package. New in this phase:
      on rifle now. Without it the ISIS tests have no SWIG result to compare
      with; the `build-swig-final` build (item 2) can give one later, so this
      doesn't hold up the env change.
+     *Done on rifle 2026-11-16* (`--run-manual --run-long` over the 7 ISIS
+     related test files, SWIG package, `build-pixi`, with `ISISDATA=/tmp/isd`, a stand-in for what the symlink below does;
+     `phase5_baseline/rifle_isis_manual.{log,xml}`): **48 passed, 3 skipped,
+     0 failed** (the skips: HRSC `spiceinit` known failure, LRO NAC CDR
+     import known not to work, `tom_problem.cub`, whose PDS source is gone).
+     The first attempt had 9 failures, all missing inputs: the tests used
+     hard coded cubes in `/home/smyth/Local/geocal-repo/python/`. Fixes:
+     the tests now take cubes from the `isis_cube` fixture, saved in
+     `/bigdata/smyth/IsisTestCubes/` (made from the PDS data in `/raid26`,
+     `/raid28`, `/bigdata/smyth/MiplMarsTest`), and
+     `--recreate-isis-test-data` recreates them instead of the old
+     `if True/else`. `LroPdsToIsis` ran `spiceinit web=true` on the WAC, which
+     segfaults in ISIS's `LroWideAngleCamera` when `$ISISDATA/lro/kernels`
+     is missing (rifle's `/opt/afids/data/isisdata` has none): it now
+     omits `web=true` when the local kernels exist. The LRO kernels are
+     Tom's, `/bigdata/tllogan30/isis/isis_data/lro/kernels` (248 GB;
+     `/bigdata` is full, so not copied). `/opt/afids/data/isisdata` is a
+     symlink to `/bigdata/isisdata`, and `lro/kernels` there is now a symlink
+     to Tom's directory (made 2026-11-16), so the default `ISISDATA` works.
+     If Tom's tree goes away the link dangles and the WAC import segfaults
+     again (`web=true`) until the kernels are put back.
 2. *Done on rifle 2026-11-16* (log): `geocal-build/swig-final-src`
    (worktree) and `build-swig-final` (`--with-msp`, prefix `inst/`).
    **A build of `swig-final` that stays** (recommended): a git worktree of

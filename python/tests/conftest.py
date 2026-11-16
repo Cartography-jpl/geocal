@@ -36,6 +36,13 @@ def pytest_addoption(parser):
         action="store_true",
         help="run manual tests (interactive display etc.)",
     )
+    parser.addoption(
+        "--recreate-isis-test-data",
+        action="store_true",
+        help="have the tests that use the isis_cube fixture recreate their ISIS "
+        "cubes from the PDS data (slow, needs ISIS and the /raid data) instead "
+        "of using the saved cubes",
+    )
 
 
 def pytest_collection_modifyitems(config, items):

@@ -55,9 +55,11 @@ def test_ctx1_camera():
 @manual
 @require_spice
 @require_isis
-def test_create_nac(unit_test_data):
+def test_create_nac(isolated_dir):
     # We can perhaps have a better way to handle this, perhaps directly
-    # working with ISIS. But for now, just save the file
+    # working with ISIS. But for now, just save the files. These go in the
+    # isolated directory, copy them to unit_test_data by hand if you really
+    # want to update the comparison files there.
     lcam_nac_fname = (
         "/raid28/tllogan/Moon_Luna_Data/WAC/mixed_WAC_NAC_edr_cdr/M1124549139LE.IMG"
     )
@@ -69,8 +71,8 @@ def test_create_nac(unit_test_data):
     lnac_cam = IsisIgc("lnac.cub").glas_cam_model(699.62)
     rnac_cam = IsisIgc("rnac.cub").glas_cam_model(701.57)
     # Spatial sampling of 2
-    write_shelve(str(unit_test_data / "isis_lnac_cam_samp2.bin"), lnac_cam)
-    write_shelve(str(unit_test_data / "isis_rnac_cam_samp2.bin"), rnac_cam)
+    write_shelve("isis_lnac_cam_samp2.bin", lnac_cam)
+    write_shelve("isis_rnac_cam_samp2.bin", rnac_cam)
     lcam_nac_fname = (
         "/bigdata/tllogan30/marsmos/generic/data/a_curtis/M1114881635LE.IMG"
     )
@@ -82,8 +84,8 @@ def test_create_nac(unit_test_data):
     lnac_cam = IsisIgc("lnac.cub").glas_cam_model(699.62)
     rnac_cam = IsisIgc("rnac.cub").glas_cam_model(701.57)
     # Spatial sampling of 1
-    write_shelve(str(unit_test_data / "isis_lnac_cam_samp1.bin"), lnac_cam)
-    write_shelve(str(unit_test_data / "isis_rnac_cam_samp1.bin"), rnac_cam)
+    write_shelve("isis_lnac_cam_samp1.bin", lnac_cam)
+    write_shelve("isis_rnac_cam_samp1.bin", rnac_cam)
 
 
 @require_spice

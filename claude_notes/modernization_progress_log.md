@@ -2381,3 +2381,26 @@ in each other's way, and the whole change built at the first try.
   reader and tests, nothing MSP or AirMSPI specific), which was checked on frenchpeas only.
   `air_mspi_igc_test.py` on frenchpeas: 9 passed, 2 skipped (the HDF4 test runs here too: GDAL has the HDF4
   driver).
+
+### 2026-11-15: plan review after Phase 4 (plan §0.10)
+
+* Read the plan against the tree at `87e2ec2a`, the skeleton's S4 record and commit (`760c38d`) and the
+  ECOSTRESS `geocal_2.0` branch (`1f54a6c`). Nothing in `lib/` changed; the plan did (§0.10 has the list).
+* **Phase 5 was checked by trying things, not only by reading:**
+  * `boost_to_std_ptr.py --dry-run lib bin swig_rules/lib`: 4,945 changes in 479 of 716 files, one line
+    reported (`BOOST_SP_NOEXCEPT`, `serialize_shared_ptr.h` line 78). ECOSTRESS `lib`: 370 changes in 43 of
+    63 files, nothing reported.
+  * `make -n -W ../../geocal-repo/./lib/GeoCalCore/Support/geocal_time.h geocal-check` in `build-pixi` (a
+    header marked as changed): 131 SWIG and doxygen command lines. So a maintainer mode build regenerates
+    the wrappers as soon as Phase 5 touches the headers.
+  * A scratch configure with `--enable-maintainer-mode --without-swig` (removed afterwards): `SWIG =
+    /fake_so_fail -c++`, "Generate SWIG wrappers: yes", and the same dry run has 2,231 `/fake_so_fail`
+    lines, so that make would stop. With `HAVE_SWIG` switched to false in its `config.status`: no SWIG
+    line, dry run exit 0. The same dry run in `build-werror` (not maintainer mode): no SWIG line.
+  * `coverage.sh --cpp-only` runs `make all` and `make install` (read, not run).
+* Phase 5 in the plan is rewritten from this ("the window", "Before starting", 8 steps, end checks). New
+  before the conversion: a `configure.ac` fix so `--without-swig` gives `HAVE_SWIG` false, `coverage.sh
+  --cpp-only` without `make all`, the script copied into `script/`, a per test python baseline as the Phase
+  6 target, a tag on the last SWIG commit (maintainer), backport batch 3 (recommended; maintainer).
+* Also fixed in the plan: `ecostress_archive_check` is "9 ok" (the plan said 8 in six places), step E3 is
+  done, §2 and §3 said `optional` and `array` were still to do.

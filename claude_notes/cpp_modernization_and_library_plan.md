@@ -2049,8 +2049,18 @@ step 4 below installs the new package. New in this phase:
      *Done on frenchpeas 2026-11-16:* `api_snapshot.py --names`,
      `phase5_baseline/api_names.txt` (12,099 lines: 504 classes, 7,455
      methods, 3,296 properties, 119 functions), from the installed
-     `swig-final` package. rifle's (both builds) and its junit runs are left.
-2. **A build of `swig-final` that stays** (recommended): a git worktree of
+     `swig-final` package. *rifle, 2026-11-16* (log): junit runs in
+     `build-pixi` (2247 passed, 269 skipped, 16 xfailed) and
+     `build-mspi-shared` (2259 passed, 254 skipped, 16 xfailed, 3 known
+     `LD_PRELOAD` failures); names snapshots of both (identical to each
+     other, 12,099 lines) and of `msp_swig` (899 lines). **Left:** the
+     `--run-manual` ISIS run: the cubes and the `/raid28` Moon images aren't
+     on rifle now. Without it the ISIS tests have no SWIG result to compare
+     with; the `build-swig-final` build (item 2) can give one later, so this
+     doesn't hold up the env change.
+2. *Done on rifle 2026-11-16* (log): `geocal-build/swig-final-src`
+   (worktree) and `build-swig-final` (`--with-msp`, prefix `inst/`).
+   **A build of `swig-final` that stays** (recommended): a git worktree of
    the tag and a build directory with a prefix of its own (not the env), so
    "what did SWIG return here" can be answered during the phase. SWIG stays
    in the env manifests until the last step for this.

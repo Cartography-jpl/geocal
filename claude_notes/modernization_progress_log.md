@@ -1211,6 +1211,10 @@ review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the sam
   lines are on `maintain_1.28`).
 * Look at for 1.28 (tests, not library bugs, same commit): the ISIS tests' hard coded `.cub` paths (marked
   `manual` on 2.0), and the AirMSPI tests' data paths (`airmspi_test_data` fixture).
+* `RsmId::read_tre_string`: a partly blank timing group (NRG, NCG, TRG, TCG) or ground reference point
+  dereferenced the empty `boost::optional`s (only the first field was checked); now an `Exception`
+  (`rsm_id.cc`, Phase 4 end of phase checks, found by clang-tidy's `bugprone-unchecked-optional-access`
+  once the type was `std::optional`). With its test in `rsm_id_test.cc` (`failures`).
 * Look at for 1.28: `RsmPolynomial.set_rpc_coeff` raises `SystemError` (triage #75). On 2.0 it was fixed by
   the `std::array` typemaps (Phase 4 steps 2-4, `21bb3ae3`), not by a library change, so there is nothing to
   cherry-pick; find out why 1.28's `boost::array<double, 20>` argument typemap fails before porting anything.
@@ -2233,6 +2237,130 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   §12, §10 question 17, the backport list above).
 * **Next:** Phase 4 "Before starting".
 
+### 2026-11-15: Phase 4 (`std::optional`, `std::array`), before starting
+
+* **Baseline** at `2176520c` (`geocal-build/phase4_baseline`, its `run.sh`): `make check` 214/214, golden
+  check ok, python 2179 passed, 359 skipped, 14 xfailed, `api.txt` (API snapshot). `make lint` there found no
+  files (the build's compile database was empty); `check_all.sh` builds its own. The `check_all.sh` baseline
+  is the libblitz 1002 run of the same morning (`check_all_baseline.log`): no C++ changed between it and the
+  baseline commit. Likewise coverage: the Phase 3 end of phase run (89.0% C++ tests alone, 90.9% with
+  python) is on the same C++ (`coverage_summary_before.md`).
+* **Both serializers write the same layout** (Boost 1.84 and 1.92): `boost/serialization/optional.hpp` has one
+  `save_impl`/`load_impl` and class version 1 for `boost::optional` and `std::optional`; `std::array`
+  (`array.hpp`) and `boost::array` (`boost_array.hpp`) both write the C array as `elems`.
+* **Golden archives written with the `boost::` types** (`6e10dd94`): `RsmId_optional_empty`,
+  `RsmRationalPolynomial_fit_error`, and the local rectangular coordinate classes, which had no entry at all
+  (`LocalRcParameter`, with its `array<double, 3>` `cf_offset`; `LocalRcConverter`;
+  `LocalRectangularCoordinate`; `LocalZDem`), built from fixed numbers so the bytes don't depend on the
+  machine. The serialized `boost::array`/`boost::optional` members, checked against the corpus: every array
+  type is in it (`double` 3 in the coordinates, `AutoDerivative` 3 in the look vectors and in
+  `OrbitOffsetCorrection`'s `map<Time, array>`, `double`/`bool` 20 in `Rpc`), except `TiledFile`'s
+  `array<ptrdiff_t, 2>`, which only `AirMspiL1b1File` serializes (its golden file is written on rifle).
+  257 exported classes have 158 golden entries; the others with an array are abstract bases or need data,
+  and their arrays are the types above.
+* **ECOSTRESS:** the two `pos_off` lines.
+
+### 2026-11-15: Phase 4 step 1, `boost::optional` → `std::optional`
+
+* 11 files (`rsm_id`, `rsm_rational_polynomial`, `tre_support.h`, the RSM TRE readers, their tests and 2
+  `.i`), by `sed` (no `.get()`, `boost::none` or `get_value_or` was used). Commits `1c6546f8` (wrappers
+  `81369bfe`), and `2da2a5dc` (clang-format of `rsm_id.h`, missed in the first commit and found by
+  `make format-check` later).
+* `make check` 214/214 (golden read and rewrite of both `RsmId` and both `RsmRationalPolynomial` archives byte
+  for byte; `make golden-update` changes no file but the three machine dependent fits, which are only
+  read), 0 warnings. Python: `None` in and out as before (the same typemap macro); new
+  `test_rsm_optional_members` (empty and set, through pickle, a wrong type is a `TypeError`).
+
+### 2026-11-15: Phase 4 steps 2-4, `boost::array` → `std::array`
+
+Done as one change (`21bb3ae3`, wrappers `59888b7d`), since the headers and the `.i` files have to agree. The
+trial of step 4 on one `.i` file first wasn't needed: SWIG's `std_array.i` and the numpy typemaps didn't get
+in each other's way, and the whole change built at the first try.
+
+* **C++:** `sed` over 155 files of `lib/` (`boost::array` → `std::array`, `<boost/array.hpp>` → `<array>`),
+  then clang-format (`std::array` is shorter, lines reflow). No `assign()` or `c_array()` was used. One new
+  warning: `res.reserve(static_cast<int>(a.size()))` in `rpc_image_ground_connection.cc`, silent before
+  because `boost::array::size()` is static and folded to a constant (fixed: no cast).
+* **SWIG:**
+  * `%python_attribute_boost_array` → `%python_attribute_std_array` (9 uses), and that macro for the members
+    that were plain SWIG members (`LocalRcParameter.cf_offset`, `LocalRectangularCoordinate.position`,
+    `AirMspiNavData` `velocity`, `ypr`, `ypr_rate`): they were `Array_double_3` objects into the C++ object,
+    now numpy copies like the other array properties.
+  * **`swig_rules` (shared with the skeleton's SWIG copy):** `%python_attribute_std_array` was an alias of
+    the boost macro, whose setter threw `std::runtime_error` (a python `RuntimeError`) for a wrong length.
+    It now returns `std::array` (numpy through the out typemap) and its setter, named `_v_NAME_set` rather
+    than an overload (SWIG's overload dispatch would make a wrong length a `TypeError`), takes
+    `const std::array&`, so the argument typemap raises `ValueError` and the property is left as it was.
+    `to_std_array`'s message names both sizes ("Array has size 2, expected 3"). Plan §11.2 row.
+  * `array<AutoDerivative<double>, 3>`: SWIG's `std_array.i`,
+    `%template(ArrayAutoDerivativeDouble_3)` (was `BoostArrayAutoDerivativeDouble_3`; §10 question 18). It
+    accepts a list or tuple of three `AutoDerivativeDouble`, raises `IndexError` past the end (#65 closed),
+    and a returned one is a python tuple. So `look_vector` of the `...WithDerivative` look vectors is now a
+    tuple (it was an `ArrayAutoDerivativeDouble_1` through the boost macro); one test helper used `.read(i)`.
+  * `TiledFile`'s index arrays: numpy has no `std::ptrdiff_t` in `swig_rules`' converters, so `tiled_file.i`
+    has its own typemaps (any sequence of integers in, through `PyNumber_Index`; a numpy `intp` array out),
+    and declares the methods with `std::ptrdiff_t` instead of the member typedef `index` so they match.
+    `size`/`tile_size` were opaque objects before (triage #73).
+  * `std::array<double, 3>& OUTPUT` (in `ground_coordinate.i`): `SpiceHelper.state_vector` returns
+    `(position, velocity)` (it filled two `Array_double_3` arguments), and the `double`
+    `convert_position_and_velocity` overloads return the converted coordinate and velocity (they took a
+    `shared_ptr&` and an array reference python couldn't make; #73). The `AutoDerivative` overloads still
+    fill `ArrayAutoDerivativeDouble_3` arguments, as they did `BoostArrayAutoDerivativeDouble_3`.
+  * `QuickBirdEphemeris.ephemeris`/`attitude` (`vector<std::array<double, 12/14>>`) stay opaque, as before
+    (#73).
+  * The AirMSPI `.i` change passes SWIG here; its module builds without MSPI-Shared, so it is also compiled
+    and in the API snapshot. The MSPI-Shared C++ (`air_mspi_l1b1`, `air_mspi_orbit.cc`) is only compiled
+    on rifle.
+* **ECOSTRESS** `geocal_2.0` `1f54a6c` (not pushed): the two `pos_off` lines (step E3).
+* Results: `make check` 214/214, 0 warnings, `ecostress_archive_check` 9 ok, golden archives read and rewrite
+  byte for byte, `make golden-update` changes no file (but the three machine dependent fits). Python 2182
+  passed, 359 skipped, 14 xfailed. New tests: wrong lengths (`ValueError`, or `TypeError` from an
+  overloaded function), list/tuple/numpy arguments, the AD array class, `TiledFile` indices,
+  `state_vector`, `convert_position_and_velocity`.
+
+### 2026-11-15: Phase 4 step 5, the `boost::` side removed
+
+* `geocal_serialize_support.h` no longer includes `boost/serialization/boost_array.hpp`. No `boost::array`,
+  `boost::optional` or their headers are left in `lib/` (the `boost::` typemaps and the `boost::array` class
+  declaration in `swig_rules/include/swig_boost_array.i` stay until Phase 6, as planned).
+* The `Array_double_3/12/14/20` and `Array_bool_20` classes are no longer instantiated
+  (`swig_boost_array.i`). Their tests and smoke table rows went; triage #60 (their pickle) closed with them.
+  `RsmPolynomial.set_rpc_coeff` works with a list or numpy array (triage #75's `SystemError`; the strict xfail
+  is a test now). Backport list: #75 on 1.28 needs its own look (the fix came from the typemaps).
+* Commits `f569de39`, wrappers `a1cb34e4`. `make check` 214/214, python 2164 passed, 354 skipped, 13 xfailed
+  (the removed classes' tests: 18 fewer passed, 5 fewer skipped, 1 fewer xfail).
+* API snapshot against the baseline (class by class, docstrings aside): the six array classes removed,
+  `ArrayAutoDerivativeDouble_3` added, the `_v_NAME_set` setters behind the array properties, the
+  `LocalRcParameter`/`LocalRectangularCoordinate`/`AirMspiNavData` members that became properties, two
+  docstrings that gained a period (regenerated wrappers, as in Phase 3). The `state_vector` and
+  `convert_position_and_velocity` changes show only in their docstrings (SWIG functions have no signature).
+
+### 2026-11-15: Phase 4 end of phase checks (frenchpeas)
+
+* `check_all.sh --clean` over `build-pixi`, `build-gcc14`, `build-clang`, `build-werror`, then `build-noser`
+  (`--cxx-only`): build, `make check`, warnings (no new ones), golden and `ecostress_archive_check` (9 ok)
+  pass in every build; format and engine names pass. **Lint found new things**, because clang-tidy models
+  `std::optional` and `std::array` and didn't model the Boost types:
+  * `bugprone-unchecked-optional-access` in `RsmId::read_tre_string`: **a bug.** Only the first of the four
+    timing fields, and the first of the three ground reference point fields, was checked before all of
+    them were dereferenced, so a partly blank group was undefined behavior (with `boost::optional` too). A
+    partly blank group is now an `Exception`; test in `rsm_id_test.cc`; release note; backport line. In the
+    tests, `*opt` and `opt.value()` (both "unchecked" to the check; it doesn't see `BOOST_REQUIRE` as a
+    guard) became `opt.value_or(-1)`, which fails the comparison when empty.
+  * `modernize-loop-convert`: two index loops over `Rpc`'s fit flags in `rpc_image_ground_connection.cc`.
+  Fixed in `fca3cec6`; clang-tidy over the five changed files is clean (run with a compile database made
+  from the build log: `make lint` in an incremental maintainer mode build gets no files, since its
+  `make -n -B` tries to remake `Makefile.in`; it works after `check_all.sh --clean`). `build-noser`'s lint
+  step reports "no source files" for the same reason, as in Phase 3; lint runs in the first (gcc) build.
+* After the fix, in `build-pixi`: `make format-check` ok, 0 warnings, `make check` 214/214, `make install`,
+  `make installcheck` 2164 passed, 354 skipped, 13 xfailed, no failure.
+* Sanitizer build (`build-asan`, `make -j12 check`): 214/214.
+* Coverage (`make coverage`, on `fca3cec6`): 89.0% C++ tests alone, 90.9% with python, the same as the baseline
+  (69 more lines, the new tests' and the TRE checks'). The coverage build's python run has its usual one
+  failure, `rsm_tiepoint_test` timing out at `-O0` (Phase 3 too). Summaries in `geocal-build/phase4_baseline`.
+* API snapshot: in the step 5 entry. Release notes: "`std::optional` and `std::array` instead of the Boost
+  types", and the RSMIDA fix under "Other changes".
+
 ### 2026-11-15: Phase 4 rifle run (MSP, JPL data, MSPI-Shared, HDF4 test file)
 
 * **Tree:** `a1cb34e43` (Phase 4 steps 1-5), ECOSTRESS `geocal_2.0` at `1f54a6c` (`boost::array` -> `std::array`).
@@ -2249,3 +2377,7 @@ The plan was read in full against the tree at `4d2a941e`; what changed is listed
   env). `test_synthetic_hdf4` in `air_mspi_igc_test.py` reads it through `AirMspiIgc` (skips if GDAL has no HDF4
   driver). Pickling is still #59.
 * Not run: `--run-manual` (ISIS cubes), the rest of `airmspi_dem` (#59), coverage.
+* Merged on frenchpeas as `0a9e1e5a`. The rifle tree was before `fca3cec6` (the lint fixes: `RsmId`'s TRE
+  reader and tests, nothing MSP or AirMSPI specific), which was checked on frenchpeas only.
+  `air_mspi_igc_test.py` on frenchpeas: 9 passed, 2 skipped (the HDF4 test runs here too: GDAL has the HDF4
+  driver).

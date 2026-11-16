@@ -46,6 +46,21 @@ make -j 20 installcheck       # Run Python tests (requires install)
 
 **Important**: Python tests can only run after `make install` because they require the installed Python module.
 
+### The Phase 5–6 window: C++ only (from 2026-11-15)
+
+Phase 5 of `claude_notes/cpp_modernization_and_library_plan.md` moves the C++ to `std::shared_ptr`, and the SWIG
+wrappers stop compiling until Phase 6 (nanobind) replaces them. Until then:
+
+- Build and test with `make geocal-check` (also `make golden-check`, `make ecostress-archive-check`,
+  `make picmtch5`). `make`, `make all`, `make check` and `make install` fail, since they compile the wrappers.
+- Don't run pytest or the installed programs as a check: they run against the `libgeocal` installed before the
+  conversion, not the tree. Don't change the pixi env unless you have to (gotcha 9 below).
+- Configure maintainer mode builds with `--without-swig`. Otherwise the first make after a header change runs SWIG
+  over every module and rewrites the committed wrappers.
+- `script/check_all.sh --cxx-only` and `make coverage COVERAGE_FLAGS=--cpp-only` still work.
+- The SWIG baseline is the tag `swig-final` (local, not pushed). Its results are in
+  `geocal-build/phase5_baseline`.
+
 ### Development Build Options
 
 - `--enable-maintainer-mode`: Auto-regenerate configure/Makefile.in when .am files change

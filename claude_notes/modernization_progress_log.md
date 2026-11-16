@@ -2427,3 +2427,25 @@ in each other's way, and the whole change built at the first try.
   wrappers: no", `HAVE_SWIG` false, and `make -n -W <geocal_time.h> geocal-check` has no SWIG or
   `/fake_so_fail` line and exits 0 (27 compile lines for the header). `build-pixi` (no option) is
   unchanged: `HAVE_SWIG` true, `geocal_test_all` builds.
+
+### 2026-11-16: Phase 5, before starting (baseline, `swig-final`)
+
+* Phase 5 handed over from the session that did the plan review, the `configure.ac` fix and backport batch 3
+  (all committed by `fc31da55`).
+* **Baseline on `fc31da55`** (the last SWIG tree; the commit after it, tagged `swig-final`, changes only
+  `script/` and notes), in `geocal-build/phase5_baseline` (`run.sh`, its logs, `commit.txt`). It is also the
+  Phase 6 target:
+  * `check_all.sh --clean` over `build-pixi`, `build-gcc14`, `build-clang`, `build-werror`: build, `make
+    check`, warnings (no new ones), golden, `ecostress_archive_check` 9 ok, 0 failed, 0 skipped in each;
+    format, engine names and lint ok. `build-noser` (`--cxx-only`): all ok but lint, which reports "no source
+    files" there, as in Phases 3 and 4 (lint runs in the gcc build).
+  * `build-pixi`: `make install`, `make golden-check` ok; `make installcheck` and pytest 2165 passed, 354
+    skipped, 13 xfailed. **Per test results in `pytest.xml`** (junit) and `pytest.log` (`-rA`). API snapshot
+    `api.txt`.
+  * Coverage: 89.0% C++ tests alone (32,398 of 36,393 lines), 90.9% with python
+    (`coverage_summary.md`). The python run has its usual `rsm_tiepoint_test` timeout at `-O0`.
+* `coverage.sh --cpp-only` builds only `geocal_test_all` (no `make all`, no install). Checked with `make
+  coverage COVERAGE_FLAGS=--cpp-only`: the same 89.0% (32,398 lines), and `make.log` not rewritten.
+* `script/boost_to_std_ptr.py` copied from the skeleton (`56d00cf`), with geocal's ruff fixes (§11 row).
+  Dry run: 4,945 changes in 479 of 716 files, as in the plan.
+* `CLAUDE.md`: a section on the Phase 5–6 window.

@@ -10,7 +10,8 @@
 #
 # Options:
 #   --no-build    Don't run configure/make/install (use what's there).
-#   --cpp-only    Only run the C++ tests.
+#   --cpp-only    Only run the C++ tests. Builds only geocal_test_all (no
+#                 "make all", no install).
 #   --python-only Only run the Python tests (keeps an earlier C++ result).
 #   -j N          Parallel jobs for make and gcovr (default: number of CPUs).
 #   -n N          pytest workers (default 10).
@@ -95,8 +96,13 @@ if [ $do_build = yes ]; then
             CFLAGS="$(echo "$CFLAGS" | sed 's/-O2//g') -O0 -g --coverage" \
             LDFLAGS="$LDFLAGS --coverage -Wl,--enable-new-dtags" > configure.out
     fi
-    make -j "$jobs" all > make.log 2>&1
-    make install PYTHON_EDITABLE_MODE= > install.log 2>&1
+    # The C++ tests need only geocal_test_all. Skipping "make all" and the
+    # install with --cpp-only lets this run while the SWIG wrappers don't
+    # compile (Phases 5-6 of claude_notes/cpp_modernization_and_library_plan.md).
+    if [ $do_python = yes ]; then
+        make -j "$jobs" all > make.log 2>&1
+        make install PYTHON_EDITABLE_MODE= > install.log 2>&1
+    fi
     make -j "$jobs" geocal_test_all > make_test.log 2>&1
     # Remove the objects and .gcno files of sources that no longer exist
     # (e.g., a removed class). make leaves them, and gcovr reads them:

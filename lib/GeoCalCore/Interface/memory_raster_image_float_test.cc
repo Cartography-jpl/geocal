@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "memory_raster_image_float.h"
 #include "coordinate_converter.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -89,8 +90,8 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<MemoryRasterImageFloat> im(
-      new MemoryRasterImageFloat(3, 4, 0.0));
+  std::shared_ptr<MemoryRasterImageFloat> im =
+      std::make_shared<MemoryRasterImageFloat>(3, 4, 0.0);
   im->unchecked_write(1, 2, 2.75);
   std::string d = serialize_write_string(im);
   std::shared_ptr<MemoryRasterImageFloat> r =

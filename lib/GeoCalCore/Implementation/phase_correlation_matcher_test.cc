@@ -7,6 +7,7 @@
 #include "memory_raster_image.h"
 #include "image_mask_image.h"
 #include <cmath>
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(phase_correlation_matcher, GlobalFixture)
@@ -54,8 +55,8 @@ BOOST_AUTO_TEST_CASE(picmtch4_test)
 
   // Now, start doing geometric resampling of the second image to
   // match what picmtch4 is doing.
-  std::shared_ptr<QuadraticGeometricModel> geom_model(
-      new QuadraticGeometricModel());
+  std::shared_ptr<QuadraticGeometricModel> geom_model =
+      std::make_shared<QuadraticGeometricModel>();
   GeometricModelImage gimg2(img2, geom_model, img1->number_line(),
                             img1->number_sample());
   GeometricTiePoints tp;
@@ -80,12 +81,14 @@ std::shared_ptr<MemoryRasterImage> shifted_image(const std::string& dir,
   // Feature at (l, s) in the reference is at (l + dl, s + ds) in the new image.
   static std::shared_ptr<RasterImage> src;
   if(!src)
-    src.reset(new VicarLiteRasterImage(dir + "phase_correlation/xxim1"));
+    src =
+        std::make_shared<VicarLiteRasterImage>(dir + "phase_correlation/xxim1");
   // The border has to be wider than the largest shift (plus one for the
   // interpolation); the tests shift by up to 6 pixels.
   const int n = 100, l0 = 100, s0 = 100, pad = 8;
   BOOST_REQUIRE(std::abs(dl) + 1 < pad && std::abs(ds) + 1 < pad);
-  std::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(n, n));
+  std::shared_ptr<MemoryRasterImage> img =
+      std::make_shared<MemoryRasterImage>(n, n);
   blitz::Array<double, 2> d =
       src->read_double(l0 - pad, s0 - pad, n + 2 * pad, n + 2 * pad);
   for(int i = 0; i < n; i++)
@@ -211,7 +214,8 @@ BOOST_AUTO_TEST_CASE(failure_cases)
       diag, static_cast<int>(PhaseCorrelationMatcher::TOO_CLOSE_TO_IMAGE_EDGE));
   // Masked data. Mask value 0 is masked, so zero one pixel in the
   // template area.
-  std::shared_ptr<MemoryRasterImage> mimg(new MemoryRasterImage(100, 100, 1));
+  std::shared_ptr<MemoryRasterImage> mimg =
+      std::make_shared<MemoryRasterImage>(100, 100, 1);
   ImageMaskImage mask(mimg);
   m.match_mask(*ref, mask, *ref, mask, ImageCoordinate(50, 50),
                ImageCoordinate(50, 50), res, ls, ss, success, &diag);

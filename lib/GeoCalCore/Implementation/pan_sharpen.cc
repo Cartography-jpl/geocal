@@ -1,4 +1,5 @@
 #include "pan_sharpen.h"
+#include <memory>
 #include "simple_dem.h"
 #include "magnify_bilinear.h"
 #include "smooth_image.h"
@@ -113,17 +114,17 @@ PanSharpen::PanSharpen(const std::shared_ptr<RasterImage>& Pan,
   std::shared_ptr<Dem> d;
   bool remove_rpc;
   if(!Force_rpc && Pan->has_map_info() && Mul->raster_image(0).has_map_info()) {
-    d.reset(new SimpleDem);
-    pan_ig.reset(new MapInfoImageGroundConnection(Pan, d));
-    ms_ig.reset(new MapInfoImageGroundConnection(Mul, d));
+    d = std::make_shared<SimpleDem>();
+    pan_ig = std::make_shared<MapInfoImageGroundConnection>(Pan, d);
+    ms_ig = std::make_shared<MapInfoImageGroundConnection>(Mul, d);
     remove_rpc = true;
   } else {
     if(!Pan->has_rpc() || !Mul->raster_image(0).has_rpc())
       throw Exception("We require Pan and Mul to have RPCs or map info");
-    d.reset(new SimpleDem(Pan->rpc().height_offset));
-    pan_ig.reset(new RpcImageGroundConnection(Pan->rpc(), d, Pan));
-    ms_ig.reset(
-        new RpcImageGroundConnection(Mul->raster_image(0).rpc(), d, Mul));
+    d = std::make_shared<SimpleDem>(Pan->rpc().height_offset);
+    pan_ig = std::make_shared<RpcImageGroundConnection>(Pan->rpc(), d, Pan);
+    ms_ig = std::make_shared<RpcImageGroundConnection>(
+        Mul->raster_image(0).rpc(), d, Mul);
     remove_rpc = false;
   }
   initialize(pan_ig, ms_ig, remove_rpc, Log_progress);
@@ -168,8 +169,8 @@ void PanSharpen::initialize(const std::shared_ptr<ImageGroundConnection> Pan_ig,
       new OffsetImageGroundConnection(Pan_ig, -nhs, -nhs));
   std::shared_ptr<ImageGroundConnection> mag_ig(
       new MagnifyBilinearImageGroundConnection(Ms_ig, magfactor));
-  std::shared_ptr<RasterImageMultiBandVariable> mags(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mags =
+      std::make_shared<RasterImageMultiBandVariable>();
   for(int i = 0; i < Ms_ig->number_band(); ++i)
     mags->add_raster_image(std::shared_ptr<RasterImage>(new MagnifyBilinear(
         Ms_ig->image_multi_band()->raster_image_ptr(i), magfactor)));
@@ -208,15 +209,15 @@ void PanSharpen::initialize(const std::shared_ptr<ImageGroundConnection> Pan_ig,
   nline = std::min(nline, mags->raster_image(0).number_line() - ulc_mag_lstart);
   nsamp =
       std::min(nsamp, mags->raster_image(0).number_sample() - ulc_mag_sstart);
-  psmooth.reset(new SubRasterImage(
+  psmooth = std::make_shared<SubRasterImage>(
       psmooth, static_cast<int>(floor(ulc.line + 0.5)),
-      static_cast<int>(floor(ulc.sample + 0.5)), nline, nsamp));
-  mag.reset(new SubRasterImageMultiBand(mags, ulc_mag_lstart, ulc_mag_sstart,
-                                        nline, nsamp));
+      static_cast<int>(floor(ulc.sample + 0.5)), nline, nsamp);
+  mag = std::make_shared<SubRasterImageMultiBand>(mags, ulc_mag_lstart,
+                                                  ulc_mag_sstart, nline, nsamp);
   ImageCoordinate ulc_pan = Pan_ig->image_coordinate(*ulc_g);
-  pansub.reset(new SubRasterImage(
+  pansub = std::make_shared<SubRasterImage>(
       Pan_ig->image(), static_cast<int>(floor(ulc_pan.line + 0.5)),
-      static_cast<int>(floor(ulc_pan.sample + 0.5)), nline, nsamp));
+      static_cast<int>(floor(ulc_pan.sample + 0.5)), nline, nsamp);
 
   int mulstart_ln = std::max(static_cast<int>(floor(ulc_mul.line)), 0);
   int mulstart_smp = std::max(static_cast<int>(floor(ulc_mul.sample)), 0);
@@ -226,9 +227,9 @@ void PanSharpen::initialize(const std::shared_ptr<ImageGroundConnection> Pan_ig,
   int mulstart_nsamp = std::min(Ms_ig->number_sample() - mulstart_smp,
                                 (static_cast<int>(ceil(lrc_mul.sample))) -
                                     (static_cast<int>(floor(ulc_mul.sample))));
-  mulsub.reset(new SubRasterImageMultiBand(Ms_ig->image_multi_band(),
-                                           mulstart_ln, mulstart_smp,
-                                           mulstart_nline, mulstart_nsamp));
+  mulsub = std::make_shared<SubRasterImageMultiBand>(
+      Ms_ig->image_multi_band(), mulstart_ln, mulstart_smp, mulstart_nline,
+      mulstart_nsamp);
 
   //-----------------------------------------------------------------------
   // Calculate statistics on PS^2 and I^2 as described in the paper.

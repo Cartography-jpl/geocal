@@ -1,4 +1,5 @@
 #include "magnify_bilinear.h"
+#include <memory>
 #include <vector>
 using namespace GeoCal;
 using namespace blitz;
@@ -24,11 +25,12 @@ MagnifyBilinear::MagnifyBilinear(const std::shared_ptr<RasterImage>& Data,
     parm(2) /= Magfactor;
     parm(4) /= Magfactor;
     parm(5) /= Magfactor;
-    map_info_.reset(new MapInfo(Data->map_info().coordinate_converter_ptr(),
-                                parm, number_sample(), number_line()));
+    map_info_ =
+        std::make_shared<MapInfo>(Data->map_info().coordinate_converter_ptr(),
+                                  parm, number_sample(), number_line());
   }
   if(Data->has_rpc()) {
-    rpc_.reset(new Rpc(Data->rpc()));
+    rpc_ = std::make_shared<Rpc>(Data->rpc());
     rpc_->line_scale *= Magfactor;
     rpc_->sample_scale *= Magfactor;
     rpc_->line_offset = (rpc_->line_offset + 0.5) * Magfactor - 0.5;

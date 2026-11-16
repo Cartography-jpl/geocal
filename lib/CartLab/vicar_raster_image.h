@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include "raster_image_tiled_file.h"
 #include "vicar_tiled_file.h"
 
@@ -201,7 +202,7 @@ public:
   void set_rpc(const Rpc& R)
   {
     vicar_file_->rpc(R);
-    rpc_.reset(new Rpc(R));
+    rpc_ = std::make_shared<Rpc>(R);
   }
 
   //-----------------------------------------------------------------------
@@ -253,7 +254,7 @@ public:
   void set_map_info(const MapInfo& Mi)
   {
     vicar_file_->map_info(Mi);
-    map_info_.reset(new MapInfo(vicar_file_->map_info()));
+    map_info_ = std::make_shared<MapInfo>(vicar_file_->map_info());
   }
 protected:
   VicarRasterImage() = default;
@@ -276,9 +277,9 @@ private:
         vicar_file_, band_id_, Number_line_per_tile, Number_tile));
     RasterImageTiledFile::initialize(t);
     if(vicar_file_->has_map_info())
-      map_info_.reset(new MapInfo(vicar_file_->map_info()));
+      map_info_ = std::make_shared<MapInfo>(vicar_file_->map_info());
     if(vicar_file_->has_rpc())
-      rpc_.reset(new Rpc(vicar_file_->rpc()));
+      rpc_ = std::make_shared<Rpc>(vicar_file_->rpc());
     if(vicar_file_->has_rsm())
       rsm_ = vicar_file_->rsm();
   }

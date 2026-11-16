@@ -2,6 +2,7 @@
 #include "statistic.h"
 #include <iostream>
 #include <cmath>
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -70,7 +71,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<Statistic> stat(new Statistic);
+  std::shared_ptr<Statistic> stat = std::make_shared<Statistic>();
   *stat += 10;
   for(int i = -100; i > -110; i--)
     *stat += i;

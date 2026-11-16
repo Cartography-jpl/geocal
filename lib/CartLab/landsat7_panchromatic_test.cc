@@ -3,7 +3,7 @@
 #include <filesystem>
 #include "geodetic.h"
 #include <iostream>
-
+#include <memory>
 using namespace GeoCal;
 
 namespace {
@@ -39,8 +39,8 @@ BOOST_AUTO_TEST_CASE(serialization)
          "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database"))
     return;
   std::shared_ptr<RasterImage> img;
-  img.reset(new Landsat7Panchromatic(
-      "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database"));
+  img = std::make_shared<Landsat7Panchromatic>(
+      "/data/bank/anc/LANDSAT/LANDSAT7_PANCHROMATIC_15M/database");
   std::string d = serialize_write_string(img);
   if(false)
     std::cerr << d;

@@ -2,7 +2,7 @@
 #include "ibis_file.h"
 #include "raster_image_multi_band_variable.h"
 #include <algorithm>
-
+#include <memory>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -177,8 +177,8 @@ MaterialDetect::closest_material_raster_image() const
 std::shared_ptr<RasterImageMultiBand>
 MaterialDetect::material_raster_image() const
 {
-  std::shared_ptr<RasterImageMultiBandVariable> res(
-      new RasterImageMultiBandVariable);
+  std::shared_ptr<RasterImageMultiBandVariable> res =
+      std::make_shared<RasterImageMultiBandVariable>();
   std::set<int> class_id;
   for(const MaterialClass& mc : material)
     class_id.insert(mc.class_id);

@@ -1,4 +1,5 @@
 #include "igc_simulated.h"
+#include <memory>
 #include "raster_averaged.h"
 #include "memory_raster_image.h"
 #include "memory_multi_band.h"
@@ -24,11 +25,11 @@ IgcSimulated::IgcSimulated(
         floor(Igc->resolution_meter() /
               Map_projected_image->map_info().resolution_meter()));
   if(avg_factor_ > 1)
-    img_avg_.reset(new RasterAveraged(img_, avg_factor_, avg_factor_));
+    img_avg_ = std::make_shared<RasterAveraged>(img_, avg_factor_, avg_factor_);
   else
     img_avg_ = img_;
   if(Read_into_memory)
-    img_avg_.reset(new MemoryRasterImage(*img_avg_));
+    img_avg_ = std::make_shared<MemoryRasterImage>(*img_avg_);
   if(Number_tile_line < 0)
     number_tile_line_ = number_line();
   else

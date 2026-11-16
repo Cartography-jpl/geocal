@@ -106,7 +106,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 
   std::shared_ptr<Datum> datum;
   try {
-    datum.reset(new DatumGeoid96());
+    datum = std::make_shared<DatumGeoid96>();
   } catch(const Exception&) {
     // Don't worry if we can't find the data.
   }

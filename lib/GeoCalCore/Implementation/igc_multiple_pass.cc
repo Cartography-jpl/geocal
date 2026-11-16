@@ -1,4 +1,5 @@
 #include "igc_multiple_pass.h"
+#include <memory>
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
@@ -66,7 +67,7 @@ IgcMultiplePass::subset(const std::vector<int>& Index_set) const
   for(int i : Index_set)
     range_check(i, 0, nimg);
   int ioff = 0;
-  std::shared_ptr<IgcMultiplePass> res(new IgcMultiplePass);
+  std::shared_ptr<IgcMultiplePass> res = std::make_shared<IgcMultiplePass>();
   for(const std::shared_ptr<IgcCollection>& igccol : igc_list) {
     std::vector<int> s;
     for(int i : Index_set)

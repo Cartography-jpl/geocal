@@ -4,7 +4,7 @@
 #include "rpc_fixture.h"
 #include "rsm_fixture.h"
 #include <filesystem>
-
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(vicar_raster_image, GlobalFixture)
@@ -436,7 +436,8 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!VicarFile::vicar_available())
     return;
   std::string fname = test_data_dir() + "vicar.img";
-  std::shared_ptr<VicarRasterImage> f(new VicarRasterImage(fname));
+  std::shared_ptr<VicarRasterImage> f =
+      std::make_shared<VicarRasterImage>(fname);
   std::string d = serialize_write_string(f);
   if(false)
     // Can dump to screen, if we want to see the text

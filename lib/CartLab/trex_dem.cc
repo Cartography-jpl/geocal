@@ -1,7 +1,7 @@
 #include "trex_dem.h"
 #include "geocal_serialize_support.h"
 #include <cstdlib>
-
+#include <memory>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -183,7 +183,7 @@ TrexLwmData::TrexLwmData(const std::string& Dir, bool No_coverage_is_error,
 TrexDem::TrexDem(const std::string& Dirbase, bool Outside_dem_is_error,
                  const std::shared_ptr<Datum>& D)
 {
-  f.reset(new TrexDemData(Dirbase, Outside_dem_is_error));
+  f = std::make_shared<TrexDemData>(Dirbase, Outside_dem_is_error);
   initialize(D, f->map_info(), Outside_dem_is_error);
 }
 
@@ -196,6 +196,6 @@ TrexDem::TrexDem(const std::string& Dirbase, bool Outside_dem_is_error,
 GdalTrexDem::GdalTrexDem(const std::string& Dirbase, bool Outside_dem_is_error,
                          const std::shared_ptr<Datum>& D)
 {
-  f.reset(new GdalTrexDemData(Dirbase, Outside_dem_is_error));
+  f = std::make_shared<GdalTrexDemData>(Dirbase, Outside_dem_is_error);
   initialize(D, f->map_info(), Outside_dem_is_error);
 }

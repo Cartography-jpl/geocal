@@ -2,6 +2,7 @@
 #include "igc_collection_orbit_data.h"
 #include "simple_dem.h"
 #include "quaternion_camera.h"
+#include <memory>
 #include <sstream>
 using namespace GeoCal;
 
@@ -16,7 +17,7 @@ public:
         QuaternionCamera::LINE_IS_Y));
     Time tmin = Time::parse_time("1998-06-30T10:51:28.32Z");
     std::shared_ptr<Orbit> orb_uncorr(new KeplerOrbit(tmin, tmin + 1000));
-    igccol.reset(new IgcCollectionOrbitData(orb_uncorr, cam, d));
+    igccol = std::make_shared<IgcCollectionOrbitData>(orb_uncorr, cam, d);
     for(int i = 0; i < 10; ++i) {
       Time tm = tmin + 20 * i;
       std::shared_ptr<RasterImage> img;

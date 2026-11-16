@@ -2,6 +2,7 @@
 #include "raster_multifile.h"
 #include "memory_raster_image.h"
 #include "coordinate_converter.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -27,7 +28,8 @@ protected:
     if(tl == 1 && ts == 1)
       return RasterMultifileTile();
     int id = 1 + ts + 2 * tl;
-    std::shared_ptr<MemoryRasterImage> t(new MemoryRasterImage(4, 4, 0));
+    std::shared_ptr<MemoryRasterImage> t =
+        std::make_shared<MemoryRasterImage>(4, 4, 0);
     for(int i = 0; i < 4; ++i)
       for(int j = 0; j < 4; ++j)
         t->write(i, j, 1000 * id + 10 * i + j);

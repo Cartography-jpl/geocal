@@ -1,4 +1,5 @@
 #include "sub_raster_image.h"
+#include <memory>
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
@@ -30,10 +31,10 @@ SubRasterImage::SubRasterImage(const std::shared_ptr<RasterImage>& Raster_image,
   range_check(Start_line, 0, data_->number_line() - Number_line + 1);
   range_check(Start_sample, 0, data_->number_sample() - Number_sample + 1);
   if(Raster_image->has_map_info())
-    map_info_.reset(new MapInfo(Raster_image->map_info().subset(
-        Start_sample, Start_line, Number_sample, Number_line)));
+    map_info_ = std::make_shared<MapInfo>(Raster_image->map_info().subset(
+        Start_sample, Start_line, Number_sample, Number_line));
   if(Raster_image->has_rpc()) {
-    rpc_.reset(new Rpc(Raster_image->rpc()));
+    rpc_ = std::make_shared<Rpc>(Raster_image->rpc());
     rpc_->line_offset -= Start_line;
     rpc_->sample_offset -= Start_sample;
   }
@@ -73,10 +74,10 @@ SubRasterImage::SubRasterImage(
     throw NoCoverage("RasterImage doesn't cover any of the area given by the "
                      "list of ground points");
 
-  map_info_.reset(new MapInfo(Raster_image->map_info().subset(
-      start_sample_, start_line_, number_sample_, number_line_)));
+  map_info_ = std::make_shared<MapInfo>(Raster_image->map_info().subset(
+      start_sample_, start_line_, number_sample_, number_line_));
   if(Raster_image->has_rpc()) {
-    rpc_.reset(new Rpc(Raster_image->rpc()));
+    rpc_ = std::make_shared<Rpc>(Raster_image->rpc());
     rpc_->line_offset -= start_line_;
     rpc_->sample_offset -= start_sample_;
   }
@@ -121,10 +122,10 @@ SubRasterImage::SubRasterImage(const std::shared_ptr<RasterImage>& Raster_image,
     throw NoCoverage("RasterImage doesn't cover any of the area given by the "
                      "list of ground points");
 
-  map_info_.reset(new MapInfo(Raster_image->map_info().subset(
-      start_sample_, start_line_, number_sample_, number_line_)));
+  map_info_ = std::make_shared<MapInfo>(Raster_image->map_info().subset(
+      start_sample_, start_line_, number_sample_, number_line_));
   if(Raster_image->has_rpc()) {
-    rpc_.reset(new Rpc(Raster_image->rpc()));
+    rpc_ = std::make_shared<Rpc>(Raster_image->rpc());
     rpc_->line_offset -= start_line_;
     rpc_->sample_offset -= start_sample_;
   }

@@ -10,6 +10,7 @@
 #include "simple_dem.h"
 #include "geodetic.h"
 #include "coordinate_converter.h"
+#include <memory>
 #include <sstream>
 #ifdef HAVE_VICAR_RTL
 #include "vicar_raster_image.h"
@@ -24,8 +25,8 @@ BOOST_AUTO_TEST_CASE(full_res)
       new VicarLiteDem(stereo_test_data_dir() + "nevada_elv_aoi.img", true));
   std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
-  std::shared_ptr<RasterImageMultiBandVariable> img_mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> img_mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   img_mb->add_raster_image(img);
   img_mb->add_raster_image(img);
   std::shared_ptr<ImageGroundConnection> igc(
@@ -60,8 +61,8 @@ BOOST_AUTO_TEST_CASE(averaged_res)
       new VicarLiteDem(stereo_test_data_dir() + "nevada_elv_aoi.img", true));
   std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
-  std::shared_ptr<RasterImageMultiBandVariable> img_mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> img_mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   img_mb->add_raster_image(img);
   img_mb->add_raster_image(img);
   std::shared_ptr<ImageGroundConnection> igc(
@@ -96,8 +97,8 @@ BOOST_AUTO_TEST_CASE(grid_res)
       new VicarLiteDem(stereo_test_data_dir() + "nevada_elv_aoi.img", true));
   std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(stereo_test_data_dir() + "10MAY21-1.img"));
-  std::shared_ptr<RasterImageMultiBandVariable> img_mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> img_mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   img_mb->add_raster_image(img);
   img_mb->add_raster_image(img);
   std::shared_ptr<ImageGroundConnection> igc(
@@ -148,13 +149,14 @@ public:
     Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
     KeplerOrbit orb;
     std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
-    cam.reset(new SimpleCamera(0, 0, 0, 123.8e-3, 18e-6, 18e-6, nimg, nimg));
-    dem.reset(new SimpleDem(0));
-    img.reset(new MemoryRasterImage(nimg, nimg));
+    cam = std::make_shared<SimpleCamera>(0, 0, 0, 123.8e-3, 18e-6, 18e-6, nimg,
+                                         nimg);
+    dem = std::make_shared<SimpleDem>(0);
+    img = std::make_shared<MemoryRasterImage>(nimg, nimg);
     for(int i = 0; i < nimg; ++i)
       for(int j = 0; j < nimg; ++j)
         img->write(i, j, img_value(i, j));
-    igc.reset(new OrbitDataImageGroundConnection(od, cam, dem, img));
+    igc = std::make_shared<OrbitDataImageGroundConnection>(od, cam, dem, img);
     // Map about 20 percent bigger than the image footprint, at the image
     // resolution (so no averaging)
     Geodetic c(
@@ -164,10 +166,10 @@ public:
     double deg = res / 111e3;
     nmap = 120;
     std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
-    mi.reset(new MapInfo(conv, c.longitude() - nmap / 2 * deg,
-                         c.latitude() + nmap / 2 * deg,
-                         c.longitude() + nmap / 2 * deg,
-                         c.latitude() - nmap / 2 * deg, nmap, nmap));
+    mi = std::make_shared<MapInfo>(conv, c.longitude() - nmap / 2 * deg,
+                                   c.latitude() + nmap / 2 * deg,
+                                   c.longitude() + nmap / 2 * deg,
+                                   c.latitude() - nmap / 2 * deg, nmap, nmap);
   }
   // IGC like igc, but with a multiband image rather than a single band one
   std::shared_ptr<ImageGroundConnection>
@@ -299,12 +301,13 @@ BOOST_AUTO_TEST_CASE(averaging)
 
 BOOST_AUTO_TEST_CASE(multi_band)
 {
-  std::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(nimg, nimg));
+  std::shared_ptr<MemoryRasterImage> img2 =
+      std::make_shared<MemoryRasterImage>(nimg, nimg);
   for(int i = 0; i < nimg; ++i)
     for(int j = 0; j < nimg; ++j)
       img2->write(i, j, 1000 - i);
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(img);
   mb->add_raster_image(img2);
   std::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
@@ -348,8 +351,8 @@ BOOST_AUTO_TEST_CASE(multi_band)
 BOOST_AUTO_TEST_CASE(failure_paths)
 {
   // Image based version requires an image
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(img);
   std::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
   BOOST_CHECK_THROW(IgcMapProjected(*mi, igc_mb), Exception);
@@ -381,13 +384,14 @@ BOOST_AUTO_TEST_CASE(image_mask)
   // should be fill. The grid interpolation used to check only the pixel
   // the image coordinate truncates to.
   const int lmask = 50, smask = 50;
-  std::shared_ptr<MemoryRasterImage> mimg(new MemoryRasterImage(nimg, nimg, 1));
+  std::shared_ptr<MemoryRasterImage> mimg =
+      std::make_shared<MemoryRasterImage>(nimg, nimg, 1);
   mimg->write(lmask, smask, 0);
   std::shared_ptr<ImageGroundConnection> igc_mask(
       new ImageGroundConnectionCopy(igc));
   igc_mask->image_mask(std::make_shared<ImageMaskImage>(mimg));
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(img);
   mb->add_raster_image(img);
   std::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);

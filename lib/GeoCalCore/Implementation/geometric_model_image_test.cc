@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "geometric_model_image.h"
 #include "quadratic_geometric_model.h"
@@ -13,8 +14,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   // This matches some data that appears in the old picmtch4 tests.
   std::shared_ptr<RasterImage> img(
       new VicarLiteRasterImage(test_data_dir() + "phase_correlation/xxim2"));
-  std::shared_ptr<QuadraticGeometricModel> geom_model(
-      new QuadraticGeometricModel());
+  std::shared_ptr<QuadraticGeometricModel> geom_model =
+      std::make_shared<QuadraticGeometricModel>();
   GeometricModelImage gimg(img, geom_model, 300, 300);
   GeometricTiePoints tp;
   tp.add_point(ImageCoordinate(1, 2), ImageCoordinate(1, 1));

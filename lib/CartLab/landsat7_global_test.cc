@@ -4,7 +4,7 @@
 #include "geodetic.h"
 #include <filesystem>
 #include <iostream>
-
+#include <memory>
 using namespace GeoCal;
 
 namespace {
@@ -75,7 +75,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!std::filesystem::is_directory("/raid22/band62_VICAR"))
     return;
   std::shared_ptr<RasterImage> img;
-  img.reset(new Landsat7Global("/raid22", Landsat7Global::BAND62));
+  img = std::make_shared<Landsat7Global>("/raid22", Landsat7Global::BAND62);
   std::string d = serialize_write_string(img);
   if(false)
     std::cerr << d;

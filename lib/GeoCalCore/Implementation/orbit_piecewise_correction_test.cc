@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "geocal_build_config.h"
 #ifdef HAVE_HDF5
@@ -19,7 +20,7 @@ public:
   {
     std::string fname = test_data_dir() + "sample_orbit.h5";
 #ifdef HAVE_HDF5
-    orb_uncorr.reset(new HdfOrbit<EciTod, TimeAcsCreator>(fname));
+    orb_uncorr = std::make_shared<HdfOrbit<EciTod, TimeAcsCreator>>(fname);
 #endif
     t = Time::time_acs(215077459.472);
     Array<Time, 1> x(3);
@@ -32,7 +33,8 @@ public:
     std::shared_ptr<PiecewiseLinear> corr2(new PiecewiseLinear(x, y, tp));
     std::shared_ptr<PiecewiseLinear> corr3(new PiecewiseLinear(x, y, tp));
     if(orb_uncorr) {
-      orb.reset(new OrbitPiecewiseCorrection(orb_uncorr, corr1, corr2, corr3));
+      orb = std::make_shared<OrbitPiecewiseCorrection>(orb_uncorr, corr1, corr2,
+                                                       corr3);
     }
   }
   std::shared_ptr<Orbit> orb_uncorr;

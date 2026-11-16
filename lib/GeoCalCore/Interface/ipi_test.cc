@@ -12,7 +12,7 @@
 #include "geocal_root.h"
 #include <algorithm>
 #include <cmath>
-
+#include <memory>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -222,18 +222,19 @@ public:
   {
     t0 = Time::parse_time("2003-01-01T11:00:00Z");
     dt = 40.8e-3;
-    orb.reset(new KeplerOrbit);
+    orb = std::make_shared<KeplerOrbit>();
     SimpleCamera cam1;
-    qcam.reset(new QuaternionCamera(
+    qcam = std::make_shared<QuaternionCamera>(
         quat_rot_z(cam1.epsilon()) * quat_rot_y(cam1.beta()) *
             quat_rot_x(cam1.delta()),
         cam1.number_line(0), cam1.number_sample(0), cam1.line_pitch() / 1e-3,
         cam1.sample_pitch() / 1e-3, cam1.focal_length() / 1e-3,
         FrameCoordinate(cam1.number_line(0) / 2.0,
-                        cam1.number_sample(0) / 2.0)));
+                        cam1.number_sample(0) / 2.0));
     // Time table covers only the middle half of the time range Ipi
     // searches.
-    tt.reset(new ConstantSpacingTimeTable(t0 + 500 * dt, t0 + 1500 * dt, dt));
+    tt = std::make_shared<ConstantSpacingTimeTable>(t0 + 500 * dt,
+                                                    t0 + 1500 * dt, dt);
   }
   // Ground point seen by the camera at a given time and frame coordinate
   std::shared_ptr<CartesianFixed> ground_point(const Time& T,

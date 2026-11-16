@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "combine_orbit.h"
 #include "orbit.h"
@@ -18,20 +19,21 @@ public:
     t5 = Time::time_pgs(600.0);
 
     // Non-overlapping orbits
-    orb1.reset(new KeplerOrbit(t0, t1)); // [100, 200)
-    orb2.reset(new KeplerOrbit(t2, t3)); // [300, 400)
-    orb3.reset(new KeplerOrbit(t4, t5)); // [500, 600)
+    orb1 = std::make_shared<KeplerOrbit>(t0, t1); // [100, 200)
+    orb2 = std::make_shared<KeplerOrbit>(t2, t3); // [300, 400)
+    orb3 = std::make_shared<KeplerOrbit>(t4, t5); // [500, 600)
 
     // Overlapping orbits
-    orb_overlap1.reset(new KeplerOrbit(t0, t1)); // [100, 200)
-    orb_overlap2.reset(new KeplerOrbit(Time::time_pgs(150.0),
-                                       Time::time_pgs(250.0))); // [150, 250)
-    orb_overlap3.reset(new KeplerOrbit(t1, t2));                // [200, 300)
+    orb_overlap1 = std::make_shared<KeplerOrbit>(t0, t1); // [100, 200)
+    orb_overlap2 =
+        std::make_shared<KeplerOrbit>(Time::time_pgs(150.0),
+                                      Time::time_pgs(250.0)); // [150, 250)
+    orb_overlap3 = std::make_shared<KeplerOrbit>(t1, t2);     // [200, 300)
 
     // For constraint violation tests
-    orb_bad1.reset(
-        new KeplerOrbit(Time::time_pgs(160.0),
-                        Time::time_pgs(280.0))); // Would cause 2 overlaps
+    orb_bad1 = std::make_shared<KeplerOrbit>(
+        Time::time_pgs(160.0),
+        Time::time_pgs(280.0)); // Would cause 2 overlaps
   }
 
   Time t0, t1, t2, t3, t4, t5;
@@ -44,7 +46,7 @@ BOOST_FIXTURE_TEST_SUITE(combine_orbit, CombineOrbitFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  std::shared_ptr<CombineOrbit> corb(new CombineOrbit());
+  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
   corb->add_orbit(orb1);
 
   BOOST_CHECK_CLOSE(corb->min_time().pgs(), 100.0, 1e-6);
@@ -65,7 +67,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(disjoint_orbits)
 {
-  std::shared_ptr<CombineOrbit> corb(new CombineOrbit());
+  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
   corb->add_orbit(orb1); // [100, 200)
   corb->add_orbit(orb2); // [300, 400)
   corb->add_orbit(orb3); // [500, 600)
@@ -112,7 +114,7 @@ BOOST_AUTO_TEST_CASE(disjoint_orbits)
 
 BOOST_AUTO_TEST_CASE(overlapping_orbits)
 {
-  std::shared_ptr<CombineOrbit> corb(new CombineOrbit());
+  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
   corb->add_orbit(orb_overlap1); // [100, 200)
   corb->add_orbit(orb_overlap2); // [150, 250)
   corb->add_orbit(orb_overlap3); // [200, 300)
@@ -154,7 +156,7 @@ BOOST_AUTO_TEST_CASE(overlapping_orbits)
 BOOST_AUTO_TEST_CASE(add_order_independence)
 {
   // Add orbits in non-sorted order
-  std::shared_ptr<CombineOrbit> corb(new CombineOrbit());
+  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
   corb->add_orbit(orb2); // [300, 400) - added first
   corb->add_orbit(orb1); // [100, 200) - added second (earlier)
   corb->add_orbit(orb3); // [500, 600) - added third
@@ -178,7 +180,7 @@ BOOST_AUTO_TEST_CASE(add_order_independence)
 
 BOOST_AUTO_TEST_CASE(cache_effectiveness)
 {
-  std::shared_ptr<CombineOrbit> corb(new CombineOrbit());
+  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
   corb->add_orbit(orb1);
   corb->add_orbit(orb2);
 
@@ -207,7 +209,7 @@ BOOST_AUTO_TEST_CASE(overlap_constraints)
   // 3. Try to add orb3 [150, 250) - would also overlap orb1 at [150, 200), at orb1's max_time
   //    This should fail because orb1 already has 1 max_time overlap (with orb2)
 
-  std::shared_ptr<CombineOrbit> corb(new CombineOrbit());
+  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
   corb->add_orbit(orb_overlap1); // [100, 200)
 
   std::shared_ptr<KeplerOrbit> orb_first_overlap(
@@ -230,7 +232,7 @@ BOOST_AUTO_TEST_CASE(overlap_constraints)
 
 BOOST_AUTO_TEST_CASE(time_with_derivative)
 {
-  std::shared_ptr<CombineOrbit> corb(new CombineOrbit());
+  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
   corb->add_orbit(orb1);
 
   Time t = Time::time_pgs(150.0);
@@ -266,7 +268,7 @@ BOOST_AUTO_TEST_CASE(time_with_derivative)
 
 BOOST_AUTO_TEST_CASE(empty_orbit_list)
 {
-  std::shared_ptr<CombineOrbit> corb(new CombineOrbit());
+  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
 
   // Query on empty list should throw exception
   try {
@@ -282,7 +284,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
 
-  std::shared_ptr<CombineOrbit> corb(new CombineOrbit());
+  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
   corb->add_orbit(orb1);
   corb->add_orbit(orb2);
   corb->add_orbit(orb3);

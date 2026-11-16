@@ -1,7 +1,7 @@
 #include "datum_geoid96.h"
 #include "geocal_serialize_support.h"
 #include <cstdlib>
-
+#include <memory>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -23,7 +23,7 @@ void DatumGeoid96::load(Archive& ar,
   GEOCAL_BASE(DatumGeoid96, Datum);
   std::string fname;
   ar& GEOCAL_NVP(fname);
-  data.reset(new VicarRasterImage(fname));
+  data = std::make_shared<VicarRasterImage>(fname);
 }
 
 GEOCAL_SPLIT_IMPLEMENT(DatumGeoid96);
@@ -44,7 +44,7 @@ DatumGeoid96::DatumGeoid96(const std::string& Fname)
                       "environment variable AFIDS_VDEV_DATA");
     fname = t + std::string("/EGM96_20_x100.HLF");
   }
-  data.reset(new VicarRasterImage(fname));
+  data = std::make_shared<VicarRasterImage>(fname);
 }
 
 //-----------------------------------------------------------------------

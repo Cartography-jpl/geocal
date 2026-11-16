@@ -1,3 +1,4 @@
+#include <memory>
 #include "geocal_build_config.h"
 #include "unit_test_support.h"
 #include "material_detect.h"
@@ -89,18 +90,22 @@ BOOST_AUTO_TEST_CASE(synthetic)
   // Five pixels in one line. Two bands (v1, v2) for the multispectral.
   const double v1[5] = {3, 1, 1, 3, 3};
   const double v2[5] = {1, 3, 1, 1, 1};
-  std::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(1, 5));
-  std::shared_ptr<MemoryRasterImage> b2(new MemoryRasterImage(1, 5));
-  std::shared_ptr<MemoryRasterImage> pan(new MemoryRasterImage(1, 5));
-  std::shared_ptr<MemoryRasterImage> pdif(new MemoryRasterImage(1, 5));
+  std::shared_ptr<MemoryRasterImage> b1 =
+      std::make_shared<MemoryRasterImage>(1, 5);
+  std::shared_ptr<MemoryRasterImage> b2 =
+      std::make_shared<MemoryRasterImage>(1, 5);
+  std::shared_ptr<MemoryRasterImage> pan =
+      std::make_shared<MemoryRasterImage>(1, 5);
+  std::shared_ptr<MemoryRasterImage> pdif =
+      std::make_shared<MemoryRasterImage>(1, 5);
   for(int j = 0; j < 5; ++j) {
     b1->write(0, j, static_cast<int>(v1[j]));
     b2->write(0, j, static_cast<int>(v2[j]));
     pan->write(0, j, j == 3 ? 10 : 100);  // pixel 3 is shadow
     pdif->write(0, j, j == 4 ? 0 : 2000); // pixel 4 has no pan difference
   }
-  std::shared_ptr<RasterImageMultiBandVariable> mul(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mul =
+      std::make_shared<RasterImageMultiBandVariable>();
   mul->add_raster_image(b1);
   mul->add_raster_image(b2);
   blitz::Array<double, 1> pthresh(3), sthresh(3);

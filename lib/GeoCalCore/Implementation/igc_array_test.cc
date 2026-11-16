@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "igc_array.h"
 #include "rpc_image_ground_connection.h"
@@ -38,7 +39,7 @@ public:
     igcv.emplace_back(igc1);
     igcv.emplace_back(igc2);
     igcv.emplace_back(igc3);
-    igccol.reset(new IgcArray(igcv));
+    igccol = std::make_shared<IgcArray>(igcv);
   }
   std::shared_ptr<IgcArray> igccol;
 };

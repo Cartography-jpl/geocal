@@ -7,6 +7,7 @@
 #include "memory_raster_image.h"
 #include "simple_dem.h"
 #include "orbit.h"
+#include <memory>
 #include <sstream>
 using namespace GeoCal;
 
@@ -43,11 +44,11 @@ public:
     std::vector<std::shared_ptr<ImageGroundConnection>> igcv;
     igcv.emplace_back(igc1);
     igcv.emplace_back(igc2);
-    igcarr1.reset(new IgcArray(igcv));
+    igcarr1 = std::make_shared<IgcArray>(igcv);
     igcv.clear();
     igcv.emplace_back(igc3);
-    igcarr2.reset(new IgcArray(igcv));
-    igccol.reset(new IgcMultiplePass());
+    igcarr2 = std::make_shared<IgcArray>(igcv);
+    igccol = std::make_shared<IgcMultiplePass>();
     igccol->add_igc(igcarr1);
     igccol->add_igc(igcarr2);
     igccol->add_object(igcarr1);
@@ -88,8 +89,8 @@ public:
   IgcMultiplePassSyntheticFixture()
   {
     KeplerOrbit orb;
-    cam.reset(new SimpleCamera);
-    dem.reset(new SimpleDem(0));
+    cam = std::make_shared<SimpleCamera>();
+    dem = std::make_shared<SimpleDem>(0);
     Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
     for(int i = 0; i < 6; ++i) {
       std::shared_ptr<RasterImage> img(
@@ -103,15 +104,15 @@ public:
     std::vector<std::shared_ptr<ImageGroundConnection>> v;
     v.emplace_back(igcs[0]);
     v.emplace_back(igcs[1]);
-    col1.reset(new IgcArray(v));
+    col1 = std::make_shared<IgcArray>(v);
     v.clear();
     v.emplace_back(igcs[2]);
     v.emplace_back(igcs[3]);
     v.emplace_back(igcs[4]);
-    col2.reset(new IgcArray(v));
+    col2 = std::make_shared<IgcArray>(v);
     v.clear();
     v.emplace_back(igcs[5]);
-    col3.reset(new IgcArray(v));
+    col3 = std::make_shared<IgcArray>(v);
   }
   std::shared_ptr<SimpleCamera> cam;
   std::shared_ptr<Dem> dem;

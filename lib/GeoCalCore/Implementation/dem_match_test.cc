@@ -8,6 +8,7 @@
 #include "ccorr_lsm_matcher.h"
 #include "memory_raster_image.h"
 #include "igc_image_to_image_match.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -36,15 +37,15 @@ private:
 struct StereoDemSetup {
   explicit StereoDemSetup(const std::string& Dir)
   {
-    dem.reset(new VicarLiteDem(Dir + "nevada_elv_aoi.img", true));
-    img1.reset(new VicarLiteRasterImage(Dir + "10MAY21-1.img"));
-    img2.reset(new VicarLiteRasterImage(Dir + "10MAY21-2.img"));
-    igc1.reset(new RpcImageGroundConnection(img1->rpc(), dem, img1));
-    igc2.reset(new RpcImageGroundConnection(img2->rpc(), dem, img2));
+    dem = std::make_shared<VicarLiteDem>(Dir + "nevada_elv_aoi.img", true);
+    img1 = std::make_shared<VicarLiteRasterImage>(Dir + "10MAY21-1.img");
+    img2 = std::make_shared<VicarLiteRasterImage>(Dir + "10MAY21-2.img");
+    igc1 = std::make_shared<RpcImageGroundConnection>(img1->rpc(), dem, img1);
+    igc2 = std::make_shared<RpcImageGroundConnection>(img2->rpc(), dem, img2);
     // See with_surface_image: correct the RPC to coregister the raw data.
     igc2->rpc().line_offset -= -0.949821385786;
     igc2->rpc().sample_offset -= -0.97417620076;
-    ri.reset(new RayIntersect(igc1, igc2));
+    ri = std::make_shared<RayIntersect>(igc1, igc2);
   }
   std::shared_ptr<Dem> dem;
   std::shared_ptr<RasterImage> img1, img2;

@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "trex_dem.h"
 #include <cstdlib>
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(trex_dem, GlobalFixture)
@@ -69,7 +70,7 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   std::shared_ptr<Dem> dem;
   try {
-    dem.reset(new TrexDem());
+    dem = std::make_shared<TrexDem>();
     dem->height_reference_surface(Geodetic(34.2, -118.03));
   } catch(const Exception&) {
     // Don't worry if we can't find the data, just skip test.
@@ -91,7 +92,7 @@ BOOST_AUTO_TEST_CASE(gdal_serialization)
     return;
   std::shared_ptr<Dem> dem;
   try {
-    dem.reset(new GdalTrexDem());
+    dem = std::make_shared<GdalTrexDem>();
     dem->height_reference_surface(Geodetic(34.2, -118.03));
   } catch(const Exception&) {
     // Don't worry if we can't find the data, just skip test.

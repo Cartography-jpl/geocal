@@ -8,7 +8,7 @@
 #include "rpc_fixture.h"
 #include <filesystem>
 #include <iostream>
-
+#include <memory>
 using namespace GeoCal;
 
 // All the VICAR tests that use the PDF file parsing need to be done
@@ -49,7 +49,7 @@ struct VicarFixture : public GlobalFixture {
     argv[6] = const_cast<char*>("RLV=1.1,2.2,3.3");
     argv[7] = const_cast<char*>("IN=10");
     argv[8] = const_cast<char*>("INV=11,12,13");
-    va.reset(new VicarArgument(9, argv));
+    va = std::make_shared<VicarArgument>(9, argv);
   }
 };
 
@@ -543,7 +543,7 @@ BOOST_AUTO_TEST_CASE(serialization_vicar_file)
     return;
   if(!VicarFile::vicar_available())
     return;
-  std::shared_ptr<VicarFile> f(new VicarFile(fname));
+  std::shared_ptr<VicarFile> f = std::make_shared<VicarFile>(fname);
   std::string d = serialize_write_string(f);
   if(false)
     // Can dump to screen, if we want to see the text

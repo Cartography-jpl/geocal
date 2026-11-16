@@ -1,4 +1,5 @@
 #include "surface_image_to_image_match.h"
+#include <memory>
 #include "image_ground_connection.h"
 #include "igc_map_projected.h"
 #include "geocal_serialize_support.h"
@@ -37,8 +38,8 @@ SurfaceImageToImageMatch::SurfaceImageToImageMatch(
   : igc1(Igc1), igc2(Igc2), matcher_(Matcher), map_project_on_demand_(true)
 {
   MapInfo mi = igc1->cover(Map_info).map_union(igc2->cover(Map_info));
-  simg1.reset(new IgcMapProjected(mi, igc1, Grid_spacing, -1, false));
-  simg2.reset(new IgcMapProjected(mi, igc2, Grid_spacing, -1, false));
+  simg1 = std::make_shared<IgcMapProjected>(mi, igc1, Grid_spacing, -1, false);
+  simg2 = std::make_shared<IgcMapProjected>(mi, igc2, Grid_spacing, -1, false);
   pix_fact = mi.resolution_meter() / igc1->resolution_meter();
 }
 

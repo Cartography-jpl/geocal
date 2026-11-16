@@ -1,4 +1,5 @@
 #include "worldview2_cloudmask.h"
+#include <memory>
 #include "magnify_replicate.h"
 #include "raster_averaged.h"
 #include "geocal_serialize_support.h"
@@ -82,7 +83,7 @@ WorldView2CloudMask::WorldView2CloudMask(
       Mul_spec_data.raster_image_ptr(7), Min_cloud_size, Min_cloud_size, true));
   std::shared_ptr<RasterImage> h(new WorldView2CloudMaskHelper(
       b1avg, b8avg, Cloud_threshold, Shadow_threshold));
-  cloud_data.reset(new MagnifyReplicate(h, Min_cloud_size));
+  cloud_data = std::make_shared<MagnifyReplicate>(h, Min_cloud_size);
 }
 
 void WorldView2CloudMask::calc(int Lstart, int Sstart) const

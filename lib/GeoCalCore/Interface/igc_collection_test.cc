@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "igc_collection.h"
 #include "igc_array.h"
@@ -88,16 +89,16 @@ public:
   IgcCollectionFixture()
   {
     tmin = Time::parse_time("2003-01-01T11:11:00Z");
-    cam.reset(new SimpleCamera);
-    dem.reset(new SimpleDem(100));
+    cam = std::make_shared<SimpleCamera>();
+    dem = std::make_shared<SimpleDem>(100);
     for(int i = 0; i < 2; ++i) {
       orb[i] = std::make_shared<OrbitOffsetCorrection>(
           std::make_shared<KeplerOrbit>());
       Time t = tmin + 10.0 * i;
       orb[i]->insert_attitude_time_point(t);
       orb[i]->insert_position_time_point(t);
-      img[i].reset(new ConstantRasterImage(cam->number_line(0),
-                                           cam->number_sample(0), 10 + i));
+      img[i] = std::make_shared<ConstantRasterImage>(
+          cam->number_line(0), cam->number_sample(0), 10 + i);
       igc[i] = std::make_shared<OrbitDataImageGroundConnection>(
           orb[i], t, cam, dem, img[i], "Image " + std::to_string(i));
     }

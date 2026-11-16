@@ -6,7 +6,7 @@
 #include "wgs84_constant.h"
 #include "geocal_autoderivative_quaternion.h"
 #include <cmath>
-
+#include <memory>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(ground_coordinate, GlobalFixture)
@@ -329,7 +329,7 @@ BOOST_AUTO_TEST_CASE(serialization_eci)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<Eci> eci(new Eci(100, 200, 300));
+  std::shared_ptr<Eci> eci = std::make_shared<Eci>(100, 200, 300);
   std::string d = serialize_write_string(eci);
   if(false)
     std::cerr << d;
@@ -342,7 +342,7 @@ BOOST_AUTO_TEST_CASE(serialization_ecr)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<Ecr> ecr(new Ecr(100, 200, 300));
+  std::shared_ptr<Ecr> ecr = std::make_shared<Ecr>(100, 200, 300);
   std::string d = serialize_write_string(ecr);
   if(false)
     std::cerr << d;

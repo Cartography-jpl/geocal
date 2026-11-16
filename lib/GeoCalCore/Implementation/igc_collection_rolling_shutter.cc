@@ -1,4 +1,5 @@
 #include "igc_collection_rolling_shutter.h"
+#include <memory>
 #include "geocal_serialize_support.h"
 
 using namespace GeoCal;
@@ -26,12 +27,12 @@ IgcCollectionRollingShutter::image_ground_connection(int Image_index) const
   range_check(Image_index, 0, number_image());
   igc_cache.resize(static_cast<std::size_t>(number_image()));
   if(!igc_cache[static_cast<std::size_t>(Image_index)])
-    igc_cache[static_cast<std::size_t>(Image_index)].reset(
-        new IgcRollingShutter(
+    igc_cache[static_cast<std::size_t>(Image_index)] =
+        std::make_shared<IgcRollingShutter>(
             orb, tt_list[static_cast<std::size_t>(Image_index)], cam, dem_,
             img_list[static_cast<std::size_t>(Image_index)],
             IgcRollingShutter::ROLL_LINE_DIRECTION,
-            title_list[static_cast<std::size_t>(Image_index)]));
+            title_list[static_cast<std::size_t>(Image_index)]);
   return igc_cache[static_cast<std::size_t>(Image_index)];
 }
 

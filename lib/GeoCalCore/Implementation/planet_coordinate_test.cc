@@ -7,6 +7,7 @@
 #include "orbit_data_image_ground_connection.h"
 #include "galileo_camera.h"
 #include "geodetic.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -290,8 +291,8 @@ BOOST_AUTO_TEST_CASE(serialization_mars_fixed)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<PlanetFixed> mf(
-      new PlanetFixed(100, 200, 300, PlanetConstant::MARS_NAIF_CODE));
+  std::shared_ptr<PlanetFixed> mf = std::make_shared<PlanetFixed>(
+      100, 200, 300, PlanetConstant::MARS_NAIF_CODE);
   std::string d = serialize_write_string(mf);
   if(false)
     std::cerr << d;
@@ -306,8 +307,8 @@ BOOST_AUTO_TEST_CASE(serialization_mars_inertial)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<PlanetInertial> mi(
-      new PlanetInertial(100, 200, 300, PlanetConstant::MARS_NAIF_CODE));
+  std::shared_ptr<PlanetInertial> mi = std::make_shared<PlanetInertial>(
+      100, 200, 300, PlanetConstant::MARS_NAIF_CODE);
   std::string d = serialize_write_string(mi);
   if(false)
     std::cerr << d;
@@ -323,8 +324,8 @@ BOOST_AUTO_TEST_CASE(serialization_mars_planetocentric)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<Planetocentric> gp(
-      new Planetocentric(10, 20, 100, PlanetConstant::MARS_NAIF_CODE));
+  std::shared_ptr<Planetocentric> gp = std::make_shared<Planetocentric>(
+      10, 20, 100, PlanetConstant::MARS_NAIF_CODE);
   std::string d = serialize_write_string(gp);
   if(false)
     std::cerr << d;
@@ -342,8 +343,8 @@ BOOST_AUTO_TEST_CASE(serialization_planetocentric_converter)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<PlanetocentricConverter> conv(
-      new PlanetocentricConverter(PlanetConstant::MARS_NAIF_CODE));
+  std::shared_ptr<PlanetocentricConverter> conv =
+      std::make_shared<PlanetocentricConverter>(PlanetConstant::MARS_NAIF_CODE);
   std::string d = serialize_write_string(conv);
   if(false)
     std::cerr << d;

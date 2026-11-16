@@ -2,6 +2,7 @@
 #include "covariance.h"
 #include <iostream>
 #include <cmath>
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -51,7 +52,7 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<Covariance> c(new Covariance());
+  std::shared_ptr<Covariance> c = std::make_shared<Covariance>();
   c->add(1.0, 2.05);
   c->add(1.1, 2.2);
   c->add(1.2, 1.9);

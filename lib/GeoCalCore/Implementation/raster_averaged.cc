@@ -1,4 +1,5 @@
 #include "raster_averaged.h"
+#include <memory>
 #include "memory_raster_image.h"
 #include "memory_multi_band.h"
 #include "ostream_pad.h"
@@ -88,12 +89,12 @@ RasterAveraged::RasterAveraged(const std::shared_ptr<RasterImage>& Data,
   range_min_check(Number_line_per_pixel, 1);
   range_min_check(Number_sample_per_pixel, 1);
   if(Data->has_map_info())
-    map_info_.reset(new MapInfo(Data->map_info().scale(Number_sample_per_pixel,
-                                                       Number_line_per_pixel)));
+    map_info_ = std::make_shared<MapInfo>(
+        Data->map_info().scale(Number_sample_per_pixel, Number_line_per_pixel));
   // Pixel k is centered on the high resolution pixel
   // (k + 0.5) * Number_x_per_pixel - 0.5, the same as the MapInfo.
   if(Data->has_rpc()) {
-    rpc_.reset(new Rpc(Data->rpc()));
+    rpc_ = std::make_shared<Rpc>(Data->rpc());
     rpc_->line_offset = (rpc_->line_offset + 0.5) / Number_line_per_pixel - 0.5;
     rpc_->line_scale /= Number_line_per_pixel;
     rpc_->sample_offset =
@@ -255,7 +256,7 @@ void AveragedImageGroundConnection::init()
         new RasterAveraged(ig_->image(), number_line_per_pixel_,
                            number_sample_per_pixel_, ignore_zero_));
     if(in_memory_)
-      image_.reset(new MemoryRasterImage(*ra));
+      image_ = std::make_shared<MemoryRasterImage>(*ra);
     else
       image_ = ra;
   }
@@ -264,12 +265,12 @@ void AveragedImageGroundConnection::init()
         ig_->image_multi_band(), number_line_per_pixel_,
         number_sample_per_pixel_, ignore_zero_));
     if(in_memory_)
-      image_mb_.reset(new MemoryMultiBand(*ra));
+      image_mb_ = std::make_shared<MemoryMultiBand>(*ra);
     else
       image_mb_ = ra;
   }
-  image_mask_.reset(new ImageMaskAveraged(
-      ig_->image_mask(), number_line_per_pixel_, number_sample_per_pixel_));
+  image_mask_ = std::make_shared<ImageMaskAveraged>(
+      ig_->image_mask(), number_line_per_pixel_, number_sample_per_pixel_);
   ground_mask_ = ig_->ground_mask();
 }
 

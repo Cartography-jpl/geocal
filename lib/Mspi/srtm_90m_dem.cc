@@ -1,5 +1,6 @@
 #include "geocal_build_config.h"
 #include "srtm_90m_dem.h"
+#include <memory>
 #include "geocal_serialize_support.h"
 #ifdef HAVE_VICAR_RTL
 #include "datum_geoid96.h"
@@ -113,7 +114,7 @@ Srtm90mDem::Srtm90mDem(const std::string& Dir, bool Outside_dem_is_error,
   std::shared_ptr<Datum> d(D);
   if(!d) {
 #ifdef HAVE_VICAR_RTL
-    d.reset(new DatumGeoid96());
+    d = std::make_shared<DatumGeoid96>();
 #else
     throw Exception("DatumGeoid96 wasn't included in the build");
 #endif

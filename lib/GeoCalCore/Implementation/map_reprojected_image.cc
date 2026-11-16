@@ -1,4 +1,5 @@
 #include "map_reprojected_image.h"
+#include <memory>
 #include "raster_averaged.h"
 
 using namespace GeoCal;
@@ -32,7 +33,7 @@ MapReprojectedImage::MapReprojectedImage(
   if(Sample_avg > 0)
     samp_avg = Sample_avg;
   if(line_avg > 1 || samp_avg > 1)
-    img.reset(new RasterAveraged(Img_in, line_avg, samp_avg));
+    img = std::make_shared<RasterAveraged>(Img_in, line_avg, samp_avg);
   else
     img = Img_in;
 }

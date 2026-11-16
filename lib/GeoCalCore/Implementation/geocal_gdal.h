@@ -143,7 +143,7 @@ public:
   // True if we are already closed.
   //-----------------------------------------------------------------------
 
-  bool is_closed() const { return data_set_.get() == nullptr; }
+  bool is_closed() const { return data_set_ == nullptr; }
 
   //-----------------------------------------------------------------------
   /// The underlying dataset object.

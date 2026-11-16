@@ -12,6 +12,7 @@
 #include "serialize_function.h"
 #include "simple_dem.h"
 #include "rsm_nitf.h"
+#include <memory>
 #include <string>
 #include <filesystem>
 #define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
@@ -453,7 +454,7 @@ bool VicarFile::has_map_info() const
   try {
 #ifdef HAVE_GDAL
     if(!map_info_)
-      map_info_.reset(new MapInfo(vogr.from_vicar(*this)));
+      map_info_ = std::make_shared<MapInfo>(vogr.from_vicar(*this));
 #else
     throw Exception(
         "The current implementation of VicarFile::map_info uses the GDAL "
@@ -520,7 +521,7 @@ MapInfo VicarFile::map_info() const
 
 void VicarFile::map_info(const MapInfo& M)
 {
-  map_info_.reset(new MapInfo(M));
+  map_info_ = std::make_shared<MapInfo>(M);
 #ifdef HAVE_GDAL
   vogr.to_vicar(M, *this);
 #else

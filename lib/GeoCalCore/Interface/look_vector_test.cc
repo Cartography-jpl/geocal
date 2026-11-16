@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <memory>
 #include <numbers>
 #include "look_vector.h"
 #include "geocal_time.h"
@@ -338,7 +339,7 @@ BOOST_AUTO_TEST_CASE(serialization_sclv)
     return;
 
   std::array<double, 3> dv = {{10.0, 0.0, 0.0}};
-  std::shared_ptr<ScLookVector> lv(new ScLookVector(dv));
+  std::shared_ptr<ScLookVector> lv = std::make_shared<ScLookVector>(dv);
   std::string d = serialize_write_string(lv);
   if(false)
     std::cerr << d;
@@ -355,8 +356,8 @@ BOOST_AUTO_TEST_CASE(serialization_cilv)
     return;
 
   std::array<double, 3> dv = {{10.0, 0.0, 0.0}};
-  std::shared_ptr<CartesianInertialLookVector> lv(
-      new CartesianInertialLookVector(dv));
+  std::shared_ptr<CartesianInertialLookVector> lv =
+      std::make_shared<CartesianInertialLookVector>(dv);
   std::string d = serialize_write_string(lv);
   if(false)
     std::cerr << d;
@@ -374,8 +375,8 @@ BOOST_AUTO_TEST_CASE(serialization_cflv)
     return;
 
   std::array<double, 3> dv = {{10.0, 0.0, 0.0}};
-  std::shared_ptr<CartesianFixedLookVector> lv(
-      new CartesianFixedLookVector(dv));
+  std::shared_ptr<CartesianFixedLookVector> lv =
+      std::make_shared<CartesianFixedLookVector>(dv);
   std::string d = serialize_write_string(lv);
   if(false)
     std::cerr << d;

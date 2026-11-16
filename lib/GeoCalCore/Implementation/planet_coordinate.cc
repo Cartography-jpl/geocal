@@ -1,4 +1,5 @@
 #include "planet_coordinate.h"
+#include <memory>
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 
@@ -189,15 +190,15 @@ PlanetFixed::orbit_data(const std::string& Target_name,
                         const std::string& Spacecraft_reference_frame_name,
                         const Time& T, int Naif_code, const std::string& Abcorr)
 {
-  std::shared_ptr<PlanetFixed> pos(new PlanetFixed(Naif_code));
+  std::shared_ptr<PlanetFixed> pos = std::make_shared<PlanetFixed>(Naif_code);
   std::array<double, 3> vel{};
   SpiceHelper::state_vector(Naif_code, Target_name, T, pos->position, vel,
                             Abcorr);
-  return std::shared_ptr<QuaternionOrbitData>(new QuaternionOrbitData(
+  return std::make_shared<QuaternionOrbitData>(
       T, pos, vel,
       SpiceHelper::conversion_quaternion(
           Spacecraft_reference_frame_name,
-          SpiceHelper::fixed_frame_name(Naif_code), T)));
+          SpiceHelper::fixed_frame_name(Naif_code), T));
 }
 
 //-----------------------------------------------------------------------
@@ -215,7 +216,7 @@ PlanetInertial::PlanetInertial(double X, double Y, double Z, int Naif_code)
 std::shared_ptr<CartesianFixed>
 PlanetInertial::convert_to_cf(const Time& T) const
 {
-  std::shared_ptr<PlanetFixed> res(new PlanetFixed(naif_code_));
+  std::shared_ptr<PlanetFixed> res = std::make_shared<PlanetFixed>(naif_code_);
   CartesianFixed::toolkit_coordinate_interface->to_fixed(naif_code_, T, *this,
                                                          *res);
   return res;

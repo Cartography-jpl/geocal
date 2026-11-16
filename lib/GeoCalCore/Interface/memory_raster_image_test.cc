@@ -131,8 +131,8 @@ BOOST_AUTO_TEST_CASE(negative_size)
   BOOST_CHECK_THROW(MemoryRasterImage(-5, 10), Exception);
   BOOST_CHECK_THROW(MemoryRasterImage(5, -1, 3), Exception);
   BOOST_CHECK_EQUAL(MemoryRasterImage(0, 0).number_line(), 0);
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable);
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(std::make_shared<MemoryRasterImage>(10, 10));
   BOOST_CHECK_THROW(mb->read(1, 1, -2, 2), Exception);
   BOOST_CHECK_THROW(mb->read_double(1, 1, 2, -2), Exception);

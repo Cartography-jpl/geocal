@@ -2,6 +2,7 @@
 #include "generic_object_map.h"
 #include "geocal_serialize_support.h"
 #include "weak_ptr_serialize_support.h"
+#include <memory>
 #include <thread>
 #include <vector>
 
@@ -80,13 +81,13 @@ namespace {
 // "a". The map is sorted by key, so "c" is written after "b".
 std::shared_ptr<GenericObjectMap> make_map(bool With_nested)
 {
-  std::shared_ptr<GenericObjectMap> m(new GenericObjectMap);
-  std::shared_ptr<WpTarget> a(new WpTarget(5));
+  std::shared_ptr<GenericObjectMap> m = std::make_shared<GenericObjectMap>();
+  std::shared_ptr<WpTarget> a = std::make_shared<WpTarget>(5);
   m->set_generic("a", a);
   if(With_nested)
-    m->set_generic("b", std::shared_ptr<NestedWriter>(new NestedWriter(
-                            std::shared_ptr<WpTarget>(new WpTarget(7)))));
-  m->set_generic("c", std::shared_ptr<WpHolder>(new WpHolder(a)));
+    m->set_generic(
+        "b", std::make_shared<NestedWriter>(std::make_shared<WpTarget>(7)));
+  m->set_generic("c", std::make_shared<WpHolder>(a));
   return m;
 }
 

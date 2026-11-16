@@ -12,6 +12,7 @@
 #include "eci_tod.h"
 #include "orbit_offset_correction.h"
 #include "igc_collection.h"
+#include <memory>
 #include <sstream>
 #include <filesystem>
 #include <fstream>
@@ -34,22 +35,22 @@ public:
 #ifdef HAVE_HDF5
     std::shared_ptr<Orbit> orb_uncorr(
         new HdfOrbit<EciTod, TimeAcsCreator>(fname));
-    orb.reset(new OrbitOffsetCorrection(orb_uncorr));
+    orb = std::make_shared<OrbitOffsetCorrection>(orb_uncorr);
     orb->insert_position_time_point(tmin);
     orb->insert_attitude_time_point(tmin);
     orb->insert_attitude_time_point(tmin + 10);
 #endif
-    cam.reset(new QuaternionCamera(quat_rot("zyx", 0.1, 0.2, 0.3), 3375, 3648,
-                                   1.0 / 2500000, 1.0 / 2500000, 1.0,
-                                   FrameCoordinate(1688.0, 1824.5),
-                                   QuaternionCamera::LINE_IS_Y));
-    dem.reset(new SimpleDem(100));
+    cam = std::make_shared<QuaternionCamera>(
+        quat_rot("zyx", 0.1, 0.2, 0.3), 3375, 3648, 1.0 / 2500000,
+        1.0 / 2500000, 1.0, FrameCoordinate(1688.0, 1824.5),
+        QuaternionCamera::LINE_IS_Y);
+    dem = std::make_shared<SimpleDem>(100);
     std::shared_ptr<RasterImage> img;
     tspace = 1e-3;
-    tt.reset(new RollingShutterConstantTimeTable(
-        tmin, tmin + cam->number_line(0) * tspace, tspace));
+    tt = std::make_shared<RollingShutterConstantTimeTable>(
+        tmin, tmin + cam->number_line(0) * tspace, tspace);
     if(orb)
-      igc.reset(new IgcRollingShutter(orb, tt, cam, dem, img));
+      igc = std::make_shared<IgcRollingShutter>(orb, tt, cam, dem, img);
   }
   Time tmin;
   std::shared_ptr<OrbitOffsetCorrection> orb;
@@ -411,7 +412,8 @@ BOOST_AUTO_TEST_CASE(replace_components)
   igc->camera(cam);
   BOOST_CHECK(igc->image_coordinate(*gc) == ic);
   // Changing the camera focal length moves the ground point
-  std::shared_ptr<QuaternionCamera> cam2(new QuaternionCamera(*cam));
+  std::shared_ptr<QuaternionCamera> cam2 =
+      std::make_shared<QuaternionCamera>(*cam);
   cam2->focal_length(cam->focal_length() * 1.01);
   igc->camera(cam2);
   BOOST_CHECK(GeoCal::distance(*igc->ground_coordinate(ic), *gc) > 0.5);

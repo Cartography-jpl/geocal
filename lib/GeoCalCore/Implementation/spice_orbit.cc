@@ -1,4 +1,5 @@
 #include "spice_orbit.h"
+#include <memory>
 #include "geocal_serialize_support.h"
 #include "geocal_build_config.h"
 #include "spice_helper.h"
@@ -81,7 +82,7 @@ std::shared_ptr<OrbitData> SpiceOrbit::orbit_data(Time T) const
                             p, v);
   std::shared_ptr<CartesianFixed> pf;
   if(body_id_ == Ecr::EARTH_NAIF_CODE)
-    pf.reset(new Ecr(p));
+    pf = std::make_shared<Ecr>(p);
   else
     // We just need to set the right PlanetFixed<NAIF_CODE>. Not sure
     // if we need a giant if statement, or if there is some other way

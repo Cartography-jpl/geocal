@@ -797,7 +797,7 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<Rpc> rpc2(new Rpc(rpc));
+  std::shared_ptr<Rpc> rpc2 = std::make_shared<Rpc>(rpc);
   std::string d = serialize_write_string(rpc2);
   if(false)
     std::cerr << d;
@@ -815,7 +815,7 @@ BOOST_AUTO_TEST_CASE(serialize)
   Rpc mars(rpc);
   mars.naif_code(499);
   mars.fit_sample_numerator[4] = true;
-  std::shared_ptr<Rpc> rm(new Rpc(mars));
+  std::shared_ptr<Rpc> rm = std::make_shared<Rpc>(mars);
   std::shared_ptr<Rpc> rmr =
       serialize_read_string<Rpc>(serialize_write_string(rm));
   BOOST_CHECK_EQUAL(rmr->naif_code(), 499);

@@ -919,10 +919,10 @@ public:
     if(number_tile_sample_ < 0)
       number_tile_sample_ = number_sample_;
     if(f_->has_rpc())
-      rpc_.reset(new Rpc(f_->rpc()));
+      rpc_ = std::make_shared<Rpc>(f_->rpc());
     if(f_->has_rsm())
       rsm_ = f_->rsm();
-    map_info_.reset(new MapInfo(Mi));
+    map_info_ = std::make_shared<MapInfo>(Mi);
   }
 
   bool has_igc_glas_gfm() const { return f_->has_igc_glas_gfm(); }
@@ -1066,11 +1066,11 @@ private:
     if(number_tile_sample_ < 0)
       number_tile_sample_ = number_sample_;
     if(f_->has_rpc())
-      rpc_.reset(new Rpc(f_->rpc()));
+      rpc_ = std::make_shared<Rpc>(f_->rpc());
     if(f_->has_rsm())
       rsm_ = f_->rsm();
     if(f_->has_map_info())
-      map_info_.reset(new MapInfo(f_->map_info()));
+      map_info_ = std::make_shared<MapInfo>(f_->map_info());
   }
 
   int band_{};

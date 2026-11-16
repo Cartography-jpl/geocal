@@ -14,7 +14,8 @@ RasterImageMultiBandVariable make_bands(int nline, int nsamp, int nband)
 {
   std::vector<std::shared_ptr<RasterImage>> b;
   for(int k = 0; k < nband; ++k) {
-    std::shared_ptr<MemoryRasterImage> m(new MemoryRasterImage(nline, nsamp));
+    std::shared_ptr<MemoryRasterImage> m =
+        std::make_shared<MemoryRasterImage>(nline, nsamp);
     for(int i = 0; i < nline; ++i)
       for(int j = 0; j < nsamp; ++j)
         m->data()(i, j) = 1000 * k + i * nsamp + j;

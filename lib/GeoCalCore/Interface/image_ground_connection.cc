@@ -1,4 +1,5 @@
 #include "image_ground_connection.h"
+#include <memory>
 #include "simple_dem.h"
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
@@ -57,9 +58,9 @@ void ImageGroundConnection::initialize(
   image_mask_ = Img_mask;
   ground_mask_ = Ground_mask;
   if(!image_mask_)
-    image_mask_.reset(new CombinedImageMask);
+    image_mask_ = std::make_shared<CombinedImageMask>();
   if(!ground_mask_)
-    ground_mask_.reset(new CombinedGroundMask);
+    ground_mask_ = std::make_shared<CombinedGroundMask>();
 }
 
 //-----------------------------------------------------------------------

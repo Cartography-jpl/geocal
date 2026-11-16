@@ -12,6 +12,7 @@
 #include "geodetic.h"
 #include "ecr.h"
 #include <filesystem>
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -24,8 +25,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(m.keys().empty());
   BOOST_CHECK(!m.get_generic("a"));
   BOOST_CHECK(!m.get<Geodetic>("a"));
-  std::shared_ptr<Geodetic> g(new Geodetic(10, 20, 30));
-  std::shared_ptr<Ecr> e(new Ecr(1, 2, 3));
+  std::shared_ptr<Geodetic> g = std::make_shared<Geodetic>(10, 20, 30);
+  std::shared_ptr<Ecr> e = std::make_shared<Ecr>(1, 2, 3);
   m.set_generic("geo", g);
   m.set_generic("ecr", e);
   std::vector<std::string> k = m.keys();
@@ -40,7 +41,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(!m.get<Ecr>("geo"));
   BOOST_CHECK(!m.get<Geodetic>("missing"));
   // Setting again replaces
-  std::shared_ptr<Geodetic> g2(new Geodetic(-1, -2));
+  std::shared_ptr<Geodetic> g2 = std::make_shared<Geodetic>(-1, -2);
   m.set_generic("geo", g2);
   BOOST_CHECK(m.get<Geodetic>("geo") == g2);
   BOOST_CHECK_EQUAL(m.keys().size(), 2u);
@@ -60,9 +61,9 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   // The point of the map is that an object stored under two keys is
   // still a single object after a round trip.
-  std::shared_ptr<GenericObjectMap> m(new GenericObjectMap);
-  std::shared_ptr<Geodetic> g(new Geodetic(10, 20, 30));
-  std::shared_ptr<Ecr> e(new Ecr(1, 2, 3));
+  std::shared_ptr<GenericObjectMap> m = std::make_shared<GenericObjectMap>();
+  std::shared_ptr<Geodetic> g = std::make_shared<Geodetic>(10, 20, 30);
+  std::shared_ptr<Ecr> e = std::make_shared<Ecr>(1, 2, 3);
   m->set_generic("geo", g);
   m->set_generic("geo_again", g);
   m->set_generic("ecr", e);
@@ -96,10 +97,10 @@ BOOST_AUTO_TEST_CASE(write_full_disk)
     return;
   }
   std::shared_ptr<GenericObject> small(new Geodetic(10, 20, 30));
-  std::shared_ptr<GenericObjectMap> large(new GenericObjectMap);
+  std::shared_ptr<GenericObjectMap> large =
+      std::make_shared<GenericObjectMap>();
   for(int i = 0; i < 20000; ++i)
-    large->set_generic("a" + std::to_string(i),
-                       std::shared_ptr<Ecr>(new Ecr(i, i, i)));
+    large->set_generic("a" + std::to_string(i), std::make_shared<Ecr>(i, i, i));
   std::filesystem::create_directories("test_out");
   for(std::string f : {"test_out/full.xml", "test_out/full.xml.gz",
                        "test_out/full.bin", "test_out/full.bin.gz"}) {
@@ -161,10 +162,10 @@ BOOST_AUTO_TEST_CASE(write_replaces_file_at_the_end)
   BOOST_CHECK_EQUAL(number_file(), 1);
   // A write that fails part way: no file may grow past 4096 bytes. (The
   // signal that comes with that is ignored.)
-  std::shared_ptr<GenericObjectMap> large(new GenericObjectMap);
+  std::shared_ptr<GenericObjectMap> large =
+      std::make_shared<GenericObjectMap>();
   for(int i = 0; i < 20000; ++i)
-    large->set_generic("a" + std::to_string(i),
-                       std::shared_ptr<Ecr>(new Ecr(i, i, i)));
+    large->set_generic("a" + std::to_string(i), std::make_shared<Ecr>(i, i, i));
   struct rlimit old_limit{};
   getrlimit(RLIMIT_FSIZE, &old_limit);
   struct rlimit small_limit = old_limit;

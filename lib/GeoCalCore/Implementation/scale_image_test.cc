@@ -5,6 +5,7 @@
 #include "raster_image_multi_band_variable.h"
 #include "simple_dem.h"
 #include "orbit.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -73,12 +74,13 @@ BOOST_AUTO_TEST_CASE(scale_image_serialization)
 
 BOOST_AUTO_TEST_CASE(scale_image_multi_band)
 {
-  std::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(10, 12));
+  std::shared_ptr<MemoryRasterImage> img2 =
+      std::make_shared<MemoryRasterImage>(10, 12);
   for(int i = 0; i < 10; ++i)
     for(int j = 0; j < 12; ++j)
       img2->write(i, j, -(j + 7 * i));
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(img);
   mb->add_raster_image(img2);
   ScaleImageMultiBand s(mb, 2.0);
@@ -116,8 +118,8 @@ BOOST_AUTO_TEST_CASE(scale_image_ground_connection)
   std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
   std::shared_ptr<Camera> cam(new SimpleCamera);
   std::shared_ptr<Dem> dem(new SimpleDem(100));
-  std::shared_ptr<MemoryRasterImage> cimg(
-      new MemoryRasterImage(cam->number_line(0), cam->number_sample(0), 8));
+  std::shared_ptr<MemoryRasterImage> cimg = std::make_shared<MemoryRasterImage>(
+      cam->number_line(0), cam->number_sample(0), 8);
   std::shared_ptr<OrbitDataImageGroundConnection> igc(
       new OrbitDataImageGroundConnection(od, cam, dem, cimg));
   ScaleImageGroundConnection sigc(igc, 1.5);

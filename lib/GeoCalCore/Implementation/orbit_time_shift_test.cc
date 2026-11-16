@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "geocal_build_config.h"
 #ifdef HAVE_HDF5
@@ -15,12 +16,12 @@ public:
   {
     std::string fname = test_data_dir() + "sample_orbit.h5";
 #ifdef HAVE_HDF5
-    orb_orig.reset(new HdfOrbit<EciTod, TimeAcsCreator>(fname));
+    orb_orig = std::make_shared<HdfOrbit<EciTod, TimeAcsCreator>>(fname);
 #endif
     tshift = 60.0;
     t = Time::time_acs(215077459.472) + tshift;
     if(orb_orig) {
-      orb.reset(new OrbitTimeShift(orb_orig, tshift));
+      orb = std::make_shared<OrbitTimeShift>(orb_orig, tshift);
     }
   }
   std::shared_ptr<Orbit> orb_orig;

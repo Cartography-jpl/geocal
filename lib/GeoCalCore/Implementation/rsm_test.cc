@@ -364,8 +364,8 @@ BOOST_AUTO_TEST_CASE(mars_example)
       serialize_read<ImageGroundConnection>(
           "/home/smyth/Local/MarsRsm/ctx1_full_igc.xml");
   Rsm r(std::make_shared<RsmRpPlusGrid>(
-            std::shared_ptr<RsmRationalPolynomial>(new RsmRationalPolynomial(
-                5, 5, 3, 1, 1, 1, 5, 1, 40, 40, 20, 40)),
+            std::make_shared<RsmRationalPolynomial>(5, 5, 3, 1, 1, 1, 5, 1, 40,
+                                                    40, 20, 40),
             std::make_shared<RsmGrid>(3, 1000, 3)),
         std::make_shared<LocalRcConverter>(
             std::make_shared<LocalRcParameter>(*local_igc)));
@@ -381,14 +381,14 @@ BOOST_AUTO_TEST_CASE(mars_example2)
       serialize_read<ImageGroundConnection>(
           "/home/smyth/Local/MarsRsm/hrsc1_full_igc.xml");
   std::shared_ptr<Rsm> r1 = std::make_shared<Rsm>(
-      std::shared_ptr<RsmRationalPolynomial>(
-          new RsmRationalPolynomial(5, 5, 3, 0, 0, 0, 5, 1, 40, 40, 20, 40)),
+      std::make_shared<RsmRationalPolynomial>(5, 5, 3, 0, 0, 0, 5, 1, 40, 40,
+                                              20, 40),
       std::make_shared<LocalRcConverter>(
           std::make_shared<LocalRcParameter>(*local_igc)));
   std::shared_ptr<Rsm> r2 = std::make_shared<Rsm>(
       std::make_shared<RsmRpPlusGrid>(
-          std::shared_ptr<RsmRationalPolynomial>(new RsmRationalPolynomial(
-              5, 5, 3, 1, 1, 1, 5, 1, 40, 40, 20, 40)),
+          std::make_shared<RsmRationalPolynomial>(5, 5, 3, 1, 1, 1, 5, 1, 40,
+                                                  40, 20, 40),
           std::make_shared<RsmGrid>(3, 1000, 50)),
       std::make_shared<LocalRcConverter>(
           std::make_shared<LocalRcParameter>(*local_igc)));

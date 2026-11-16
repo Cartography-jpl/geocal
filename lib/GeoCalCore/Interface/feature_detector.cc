@@ -4,6 +4,7 @@
 #include "geocal_serialize_support.h"
 #include <algorithm>
 #include <cmath>
+#include <memory>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -77,7 +78,7 @@ FeatureDetector::ip_grid(const RasterImage& Img, const GroundMask* M, int i,
     best_point.line += sline;
     best_point.sample += ssamp;
     if(!M || !M->mask(*Img.ground_coordinate(best_point)))
-      return std::shared_ptr<ImageCoordinate>(new ImageCoordinate(best_point));
+      return std::make_shared<ImageCoordinate>(best_point);
   }
   return std::shared_ptr<ImageCoordinate>();
 }

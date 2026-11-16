@@ -1,7 +1,7 @@
 #include "copernicus_dem.h"
 #include "geocal_serialize_support.h"
 #include <cstdlib>
-
+#include <memory>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -126,6 +126,6 @@ CopernicusDem::CopernicusDem(const std::string& Dirbase,
                              bool Outside_dem_is_error,
                              const std::shared_ptr<Datum>& D)
 {
-  f.reset(new CopernicusDemData(Dirbase, Outside_dem_is_error));
+  f = std::make_shared<CopernicusDemData>(Dirbase, Outside_dem_is_error);
   initialize(D, f->map_info(), Outside_dem_is_error);
 }

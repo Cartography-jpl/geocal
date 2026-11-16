@@ -1,4 +1,5 @@
 #include "vicar_raster_image.h"
+#include <memory>
 #include "vicar_lite_file.h"
 #include "geocal_build_config.h"
 #include "geocal_serialize_support.h"
@@ -94,8 +95,9 @@ GeoCal::vicar_open(const std::string& Fname, int Band_id,
   std::shared_ptr<RasterImage> res;
   try {
     if(Favor_memory_mapped) {
-      std::shared_ptr<VicarLiteRasterImage> f2(new VicarLiteRasterImage(
-          Fname, Band_id, access_lite, -1, -1, Force_area_pixel));
+      std::shared_ptr<VicarLiteRasterImage> f2 =
+          std::make_shared<VicarLiteRasterImage>(Fname, Band_id, access_lite,
+                                                 -1, -1, Force_area_pixel);
       if(!f2->is_compressed()) // Can only use memory mapped for
                                // uncompressed files.
         res = f2;
@@ -105,8 +107,9 @@ GeoCal::vicar_open(const std::string& Fname, int Band_id,
   }
   if(!res) {
 #ifdef HAVE_VICAR_RTL
-    res.reset(new VicarRasterImage(Fname, Band_id, Access, Number_line_per_tile,
-                                   Number_tile, Force_area_pixel));
+    res = std::make_shared<VicarRasterImage>(Fname, Band_id, Access,
+                                             Number_line_per_tile, Number_tile,
+                                             Force_area_pixel);
 #else
     throw Exception(
         "Wasn't compiled with support for VICAR RTL. If you need thsi "

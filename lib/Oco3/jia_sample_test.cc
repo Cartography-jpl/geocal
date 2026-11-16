@@ -1,7 +1,7 @@
 #include "unit_test_support.h"
 #include "jia_sample.h"
 #include <iostream>
-
+#include <memory>
 using namespace GeoCal;
 
 // We use the boost unit test framework
@@ -20,7 +20,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<JiaSample> js(new JiaSample(10));
+  std::shared_ptr<JiaSample> js = std::make_shared<JiaSample>(10);
   std::string d = serialize_write_string(js);
   if(false)
     std::cerr << d;

@@ -26,7 +26,8 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<ArrayAd<double, 1>> ad(new ArrayAd<double, 1>(2, 4));
+  std::shared_ptr<ArrayAd<double, 1>> ad =
+      std::make_shared<ArrayAd<double, 1>>(2, 4);
   (*ad)(0) = AutoDerivative<double>(3, 1, 4);
   (*ad)(1) = AutoDerivative<double>(5, 2, 4);
   std::string d = serialize_write_string(ad);

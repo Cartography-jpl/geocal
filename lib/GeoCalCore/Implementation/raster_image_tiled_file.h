@@ -1,5 +1,6 @@
 #pragma once
 #include "tiled_file.h"
+#include <memory>
 #include "raster_image_variable.h"
 
 namespace GeoCal {
@@ -177,7 +178,7 @@ protected:
   void initialize(const std::shared_ptr<TiledFileBase<2>>& D, const MapInfo& M)
   {
     initialize(D);
-    map_info_.reset(new MapInfo(M));
+    map_info_ = std::make_shared<MapInfo>(M);
   }
 
   std::shared_ptr<TiledFileBase<2>> data_; ///< Underlying data.

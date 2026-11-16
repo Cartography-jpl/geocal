@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "image_mask_image.h"
 #include "memory_raster_image.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -117,7 +118,8 @@ BOOST_AUTO_TEST_CASE(unmasked_bounding_box)
   BOOST_CHECK_EQUAL(nl, 10);
   BOOST_CHECK_EQUAL(ns, 20);
   // Image that is masked (0) except for a block
-  std::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(10, 20, 0));
+  std::shared_ptr<MemoryRasterImage> img2 =
+      std::make_shared<MemoryRasterImage>(10, 20, 0);
   img2->write(3, 4, 1);
   img2->write(6, 9, 1);
   img2->write(5, 4, 1);
@@ -128,7 +130,8 @@ BOOST_AUTO_TEST_CASE(unmasked_bounding_box)
   BOOST_CHECK_EQUAL(nl, 4);
   BOOST_CHECK_EQUAL(ns, 6);
   // Nothing unmasked: empty bounding box
-  std::shared_ptr<MemoryRasterImage> img3(new MemoryRasterImage(4, 4, 0));
+  std::shared_ptr<MemoryRasterImage> img3 =
+      std::make_shared<MemoryRasterImage>(4, 4, 0);
   ImageMaskImage m3(img3);
   m3.unmasked_bounding_box(minl, mins, nl, ns);
   BOOST_CHECK_EQUAL(nl, 0);

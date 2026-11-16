@@ -6,6 +6,7 @@
 #include "null_deleter.h"
 #include "geocal_build_config.h"
 #include <fstream>
+#include <memory>
 #include <sstream>
 #include <vector>
 #include <regex>
@@ -188,9 +189,9 @@ void ArgusOrbitData::save_to_file(const std::string& Fname,
 std::shared_ptr<GdalRasterImage> ArgusOrbitData::image(int band) const
 {
   if(gdal_data_)
-    return std::shared_ptr<GdalRasterImage>(
-        new GdalRasterImage(gdal_data_, band));
-  std::shared_ptr<GdalRasterImage> g(new GdalRasterImage(file_name(), band));
+    return std::make_shared<GdalRasterImage>(gdal_data_, band);
+  std::shared_ptr<GdalRasterImage> g =
+      std::make_shared<GdalRasterImage>(file_name(), band);
   gdal_data_ = g->gdal_data_base().data_set();
   return g;
 }
@@ -368,9 +369,12 @@ void ArgusOrbitData::mosaic(
     const MapInfo& Mi, const std::string& Fname, const std::string& Type,
     int Border)
 {
-  std::shared_ptr<MemoryRasterImage> m1(new MemoryRasterImage(Mi));
-  std::shared_ptr<MemoryRasterImage> m2(new MemoryRasterImage(Mi));
-  std::shared_ptr<MemoryRasterImage> m3(new MemoryRasterImage(Mi));
+  std::shared_ptr<MemoryRasterImage> m1 =
+      std::make_shared<MemoryRasterImage>(Mi);
+  std::shared_ptr<MemoryRasterImage> m2 =
+      std::make_shared<MemoryRasterImage>(Mi);
+  std::shared_ptr<MemoryRasterImage> m3 =
+      std::make_shared<MemoryRasterImage>(Mi);
   std::fill(m1->data().data(), m1->data().data() + m1->data().numElements(), 0);
   std::fill(m2->data().data(), m2->data().data() + m2->data().numElements(), 0);
   std::fill(m3->data().data(), m3->data().data() + m3->data().numElements(), 0);

@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "igc_simulated_ray_caster.h"
 #include "ipi_image_ground_connection.h"
@@ -27,14 +28,14 @@ public:
     int band = 0;
     std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, band, tmin, tmax, tt));
     std::shared_ptr<Dem> dem(new SimpleDem());
-    std::shared_ptr<MemoryRasterImage> img(
-        new MemoryRasterImage(100, cam->number_sample(0)));
+    std::shared_ptr<MemoryRasterImage> img =
+        std::make_shared<MemoryRasterImage>(100, cam->number_sample(0));
 
     int val = 0;
     for(int i = 0; i < img->number_line(); ++i)
       for(int j = 0; j < img->number_sample(); ++j, ++val)
         img->write(i, j, val);
-    igc.reset(new IpiImageGroundConnection(ipi, dem, img));
+    igc = std::make_shared<IpiImageGroundConnection>(ipi, dem, img);
     double ulc_x = 50;
     double ulc_y = 60;
     double x_pixel_res = 0.25;
@@ -48,7 +49,7 @@ public:
     double scl = igc->resolution_meter() / mi.resolution_meter();
     MapInfo mi2 = mi.scale(scl, scl);
     MapInfo mi3 = igc->cover(mi2);
-    gimg.reset(new MemoryRasterImage(mi3));
+    gimg = std::make_shared<MemoryRasterImage>(mi3);
     val = 0;
     for(int i = 0; i < gimg->number_line(); ++i)
       for(int j = 0; j < gimg->number_sample(); ++j, ++val)
@@ -142,8 +143,8 @@ BOOST_AUTO_TEST_CASE(serialization)
   // this present.
   std::string fname = test_data_dir() + "cib_sample.img";
   std::shared_ptr<RasterImage> img2(new GdalRasterImage(fname));
-  std::shared_ptr<IgcSimulatedRayCaster> rcast(
-      new IgcSimulatedRayCaster(igc, img2));
+  std::shared_ptr<IgcSimulatedRayCaster> rcast =
+      std::make_shared<IgcSimulatedRayCaster>(igc, img2);
   std::string d = serialize_write_string(rcast);
   if(false)
     std::cerr << d;

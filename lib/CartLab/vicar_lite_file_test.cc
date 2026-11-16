@@ -3,6 +3,7 @@
 #include "rsm_fixture.h"
 #include <cstring>
 #include <cstdio>
+#include <memory>
 #include <sstream>
 #include <iomanip>
 #include <filesystem>
@@ -178,7 +179,7 @@ BOOST_AUTO_TEST_CASE(serialization_file)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<VicarLiteFile> f(new VicarLiteFile(fname));
+  std::shared_ptr<VicarLiteFile> f = std::make_shared<VicarLiteFile>(fname);
   std::string d = serialize_write_string(f);
   if(false)
     std::cerr << d;
@@ -202,7 +203,8 @@ BOOST_AUTO_TEST_CASE(serialization_raster)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<VicarLiteRasterImage> f(new VicarLiteRasterImage(fname));
+  std::shared_ptr<VicarLiteRasterImage> f =
+      std::make_shared<VicarLiteRasterImage>(fname);
   std::string d = serialize_write_string(f);
   if(false)
     std::cerr << d;

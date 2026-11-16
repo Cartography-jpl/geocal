@@ -7,6 +7,7 @@
 #include "geodetic.h"
 #include "coordinate_converter.h"
 #include "geocal_exception.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -267,8 +268,8 @@ BOOST_AUTO_TEST_CASE(serialization)
 
 BOOST_AUTO_TEST_CASE(multi_band)
 {
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(std::make_shared<MemoryRasterImage>(5, 10));
   mb->add_raster_image(std::make_shared<MemoryRasterImage>(5, 10));
   for(int b = 0; b < 2; ++b)

@@ -10,6 +10,7 @@
 #include "planet_coordinate.h"
 #include "quaternion_camera.h"
 #include <cmath>
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -86,15 +87,16 @@ struct IpiIgcSetup {
   {
     tmin = Time::parse_time("2003-01-01T11:00:00Z");
     tmax = tmin + 1000 * 40.8e-3;
-    orb.reset(new KeplerOrbit);
-    cam.reset(new QuaternionCamera(boost::math::quaternion<double>(1, 0, 0, 0),
-                                   1, 1000, 0.01, 0.01, 100.0,
-                                   FrameCoordinate(0, 499.5)));
-    tt.reset(new ConstantSpacingTimeTable(tmin, tmax));
-    ipi.reset(new Ipi(orb, cam, 0, tmin, tmax, tt));
-    dem.reset(new SimpleDem());
-    img.reset(new MemoryRasterImage(1000, 1000));
-    igc.reset(new IpiImageGroundConnection(ipi, dem, img, "Test", 30, 9000));
+    orb = std::make_shared<KeplerOrbit>();
+    cam = std::make_shared<QuaternionCamera>(
+        boost::math::quaternion<double>(1, 0, 0, 0), 1, 1000, 0.01, 0.01, 100.0,
+        FrameCoordinate(0, 499.5));
+    tt = std::make_shared<ConstantSpacingTimeTable>(tmin, tmax);
+    ipi = std::make_shared<Ipi>(orb, cam, 0, tmin, tmax, tt);
+    dem = std::make_shared<SimpleDem>();
+    img = std::make_shared<MemoryRasterImage>(1000, 1000);
+    igc = std::make_shared<IpiImageGroundConnection>(ipi, dem, img, "Test", 30,
+                                                     9000);
   }
   Time tmin, tmax;
   std::shared_ptr<Orbit> orb;

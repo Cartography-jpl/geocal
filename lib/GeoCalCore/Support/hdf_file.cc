@@ -1,4 +1,5 @@
 #include "hdf_file.h"
+#include <memory>
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 using namespace H5;
@@ -16,7 +17,7 @@ template<class Archive>
 void HdfFile::load(Archive& UNUSED(ar), const unsigned int UNUSED(version))
 {
   try {
-    h.reset(new H5File(fname, flag));
+    h = std::make_shared<H5File>(fname, flag);
   } catch(const H5::Exception& e) {
     Exception en;
     en << "While trying to open file '" << fname
@@ -60,7 +61,7 @@ HdfFile::HdfFile(const std::string& Fname, Mode M) : fname(Fname)
   // don't have HDF library print
   // Warning messages.
   try {
-    h.reset(new H5File(Fname, flag));
+    h = std::make_shared<H5File>(Fname, flag);
   } catch(const H5::Exception& e) {
     Exception en;
     en << "While trying to open file '" << Fname

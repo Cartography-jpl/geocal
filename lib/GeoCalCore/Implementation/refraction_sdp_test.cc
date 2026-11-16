@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "orbit.h"
 #include "refraction_sdp.h"
@@ -61,7 +62,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<RefractionSdp> r(new RefractionSdp(0, 0));
+  std::shared_ptr<RefractionSdp> r = std::make_shared<RefractionSdp>(0, 0);
   std::string d = serialize_write_string(r);
   if(false)
     std::cerr << d;

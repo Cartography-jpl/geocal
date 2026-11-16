@@ -9,6 +9,7 @@
 #include "ccorr_lsm_matcher.h"
 #include <fstream>
 #include <iomanip>
+#include <memory>
 using namespace GeoCal;
 
 namespace {
@@ -320,7 +321,8 @@ BOOST_AUTO_TEST_CASE(rpc_fit)
   // Smooth random texture (two octaves of bilinearly interpolated random
   // values), so the feature detector and matchers have something to find.
   const int nl = 700, ns = 700;
-  std::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(nl, ns));
+  std::shared_ptr<MemoryRasterImage> img =
+      std::make_shared<MemoryRasterImage>(nl, ns);
   {
     unsigned int seed = 12345;
     auto rnd = [&seed]() {

@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cmath>
 #include <filesystem>
+#include <memory>
 #include <regex>
 #include "string_to_number.h"
 #include <memory>
@@ -299,9 +300,9 @@ void CartLabMultifile::init_loc_to_file()
   }
   first_file = flist[0];
   // Calculate the map_info that fill cover all the data.
-  map_info_.reset(new MapInfo(
+  map_info_ = std::make_shared<MapInfo>(
       mi_ref.subset(smin, lmin, smax - smin + mi_ref.number_x_pixel(),
-                    lmax - lmin + mi_ref.number_y_pixel())));
+                    lmax - lmin + mi_ref.number_y_pixel()));
   number_line_ = map_info().number_y_pixel();
   number_sample_ = map_info().number_x_pixel();
   number_tile_line_ = number_line_;
@@ -370,9 +371,9 @@ void CartLabMultifile::init_loc_to_file_360()
   }
   first_file = flist[0];
   // Calculate the map_info that fill cover all the data.
-  map_info_.reset(new MapInfo(
+  map_info_ = std::make_shared<MapInfo>(
       mi_ref.subset(smin, lmin, smax - smin + mi_ref.number_x_pixel(),
-                    lmax - lmin + mi_ref.number_y_pixel())));
+                    lmax - lmin + mi_ref.number_y_pixel()));
   number_line_ = map_info().number_y_pixel();
   number_sample_ = map_info().number_x_pixel();
   number_tile_line_ = number_line_;

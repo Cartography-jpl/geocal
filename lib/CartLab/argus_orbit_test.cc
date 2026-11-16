@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "argus_orbit.h"
 #include "argus_camera.h"
@@ -107,7 +108,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   std::string fname = test_data_dir() + "argus.csv";
-  std::shared_ptr<ArgusOrbit> orb(new ArgusOrbit(fname));
+  std::shared_ptr<ArgusOrbit> orb = std::make_shared<ArgusOrbit>(fname);
   std::string d = serialize_write_string(orb);
   if(false)
     std::cerr << d;

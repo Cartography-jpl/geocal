@@ -48,9 +48,9 @@ void make_plane_dem(const std::string& fname, int dt, bool with_map)
              50);
   std::shared_ptr<GdalRasterImage> img;
   if(with_map)
-    img.reset(new GdalRasterImage(fname, "GTiff", mi, 1, dt));
+    img = std::make_shared<GdalRasterImage>(fname, "GTiff", mi, 1, dt);
   else
-    img.reset(new GdalRasterImage(fname, "GTiff", 50, 50, 1, dt));
+    img = std::make_shared<GdalRasterImage>(fname, "GTiff", 50, 50, 1, dt);
   for(int i = 0; i < 50; ++i)
     for(int j = 0; j < 50; ++j) {
       // pixel centers

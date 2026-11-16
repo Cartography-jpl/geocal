@@ -7,6 +7,7 @@
 #include "vicar_lite_file.h"
 #include "ecr.h"
 #include "geodetic.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -62,8 +63,8 @@ BOOST_AUTO_TEST_CASE(basic_mb_test)
   for(int i = 0; i < data2->number_line(); ++i)
     for(int j = 0; j < data2->number_sample(); ++j, ++val)
       data2->write(i, j, val);
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(data);
   mb->add_raster_image(data2);
   RasterAveragedMultiBand ra(mb, 2, 3);
@@ -166,8 +167,8 @@ BOOST_AUTO_TEST_CASE(multiband_ignore_zero_and_failure)
   std::shared_ptr<RasterImage> d2(new MemoryRasterImage(4, 6, 8));
   d1->write(0, 0, 3);
   d1->write(1, 2, 6);
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(d1);
   mb->add_raster_image(d2);
   RasterAveragedMultiBand ra(mb, 2, 3, true);
@@ -350,8 +351,8 @@ BOOST_AUTO_TEST_CASE(serialization_raster_averaged_mb)
   for(int i = 0; i < data2->number_line(); ++i)
     for(int j = 0; j < data2->number_sample(); ++j, ++val)
       data2->write(i, j, val);
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(data);
   mb->add_raster_image(data2);
   std::shared_ptr<RasterImageMultiBand> img(

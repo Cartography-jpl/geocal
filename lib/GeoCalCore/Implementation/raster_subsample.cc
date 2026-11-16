@@ -1,5 +1,5 @@
 #include "raster_subsample.h"
-
+#include <memory>
 using namespace GeoCal;
 
 //-----------------------------------------------------------------------
@@ -28,14 +28,14 @@ RasterSubSample::RasterSubSample(const std::shared_ptr<RasterImage>& Data,
   // the center of the block, as for RasterAveraged).
   if(Data->has_map_info()) {
     const MapInfo& mi = Data->map_info();
-    map_info_.reset(new MapInfo(
+    map_info_ = std::make_shared<MapInfo>(
         mi.subset(-(Number_sample_per_pixel - 1) / 2.0,
                   -(Number_line_per_pixel - 1) / 2.0, mi.number_x_pixel(),
                   mi.number_y_pixel())
-            .scale(Number_sample_per_pixel, Number_line_per_pixel)));
+            .scale(Number_sample_per_pixel, Number_line_per_pixel));
   }
   if(Data->has_rpc()) {
-    rpc_.reset(new Rpc(Data->rpc()));
+    rpc_ = std::make_shared<Rpc>(Data->rpc());
     rpc_->line_offset /= Number_line_per_pixel;
     rpc_->line_scale /= Number_line_per_pixel;
     rpc_->sample_offset /= Number_sample_per_pixel;

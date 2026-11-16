@@ -2,7 +2,7 @@
 #include "unit_test_support.h"
 #include "eci.h"
 #include <iostream>
-
+#include <memory>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -14,11 +14,11 @@ public:
     // This corresponds to what the DidDem returns. We hardcode this, so
     // the unit test isn't dependent on having the DidDem available.
     std::shared_ptr<Datum> datum(new SimpleDatum(-26));
-    std::shared_ptr<MspiGimbal> gimbal(new MspiGimbal(0, 0, 0));
+    std::shared_ptr<MspiGimbal> gimbal = std::make_shared<MspiGimbal>(0, 0, 0);
     try {
       // This might fail if GDAL doesn't support hdf
-      orb.reset(new AirMspiOrbit(
-          test_data_dir() + "airmspi_orbit_file_test.hdf", gimbal, datum));
+      orb = std::make_shared<AirMspiOrbit>(
+          test_data_dir() + "airmspi_orbit_file_test.hdf", gimbal, datum);
     } catch(Exception& E) {
       return;
     }

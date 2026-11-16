@@ -8,7 +8,7 @@
 #include "geocal_serialize_support.h"
 #include <algorithm>
 #include <limits>
-
+#include <memory>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -157,7 +157,7 @@ void Rpc::naif_code(int Naif_code)
 {
   // Default is earth/geodetic
   if(Naif_code != CoordinateConverter::EARTH_NAIF_CODE)
-    coordinate_converter.reset(new PlanetocentricConverter(Naif_code));
+    coordinate_converter = std::make_shared<PlanetocentricConverter>(Naif_code);
   else
     coordinate_converter.reset(static_cast<CoordinateConverter*>(nullptr));
 }

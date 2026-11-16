@@ -111,8 +111,8 @@ MapInfo GdalBase::map_info() const
   // the GeodeticConverter. Otherwise, we use a more generic
   // OgrCoordinateConverter.
   std::shared_ptr<CoordinateConverter> coor_conv;
-  std::shared_ptr<OGRSpatialReference> ogr(
-      new OGRSpatialReference(data_set_->GetProjectionRef()));
+  std::shared_ptr<OGRSpatialReference> ogr =
+      std::make_shared<OGRSpatialReference>(data_set_->GetProjectionRef());
 #if (GDAL_VERSION_MAJOR >= 3)
   ogr->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
 #endif
@@ -125,7 +125,7 @@ MapInfo GdalBase::map_info() const
 #endif
   // Treat WGS-84 as special
   if(sr_wgs84.IsSame(ogr.get()))
-    coor_conv.reset(new GeodeticConverter());
+    coor_conv = std::make_shared<GeodeticConverter>();
   // Next, look for Planetocentric
   if(!coor_conv && ogr->IsGeographic()) {
     std::string nm = ogr->GetAttrValue("GEOGCS");
@@ -133,7 +133,7 @@ MapInfo GdalBase::map_info() const
       std::string pname = nm.substr(4);
       try {
         int naif_code = SpiceHelper::name_to_body(pname);
-        coor_conv.reset(new PlanetocentricConverter(naif_code));
+        coor_conv = std::make_shared<PlanetocentricConverter>(naif_code);
       } catch(const Exception& e) {
         // Don't worry about exceptions, we just fall through to using
         // Ogr
@@ -142,8 +142,8 @@ MapInfo GdalBase::map_info() const
   }
   // Then fall back to a generic Ogr
   if(!coor_conv)
-    coor_conv.reset(new OgrCoordinateConverter(
-        std::shared_ptr<OgrWrapper>(new OgrWrapper(ogr))));
+    coor_conv = std::make_shared<OgrCoordinateConverter>(
+        std::make_shared<OgrWrapper>(ogr));
 
   // Note that Geotiff there are two ways the parameters are
   // specified, point or area. GDAL already handles this, so we don't
@@ -418,9 +418,9 @@ bool GeoCal::gdal_has_map_info(const std::string& Fname)
   // full map (for example, a projection of "unknown" type). In that
   // case, say we don't have map info.
   //  try {
-  std::shared_ptr<OGRSpatialReference> ogr(
-      new OGRSpatialReference(data_set->GetProjectionRef()));
-  std::shared_ptr<OgrWrapper> ogr_wrap(new OgrWrapper(ogr));
+  std::shared_ptr<OGRSpatialReference> ogr =
+      std::make_shared<OGRSpatialReference>(data_set->GetProjectionRef());
+  std::shared_ptr<OgrWrapper> ogr_wrap = std::make_shared<OgrWrapper>(ogr);
   return true;
   // } catch(...) {
   // }
@@ -444,9 +444,9 @@ bool GdalBase::has_map_info() const
   // full map (for example, a projection of "unknown" type). In that
   // case, say we don't have map info.
   try {
-    std::shared_ptr<OGRSpatialReference> ogr(
-        new OGRSpatialReference(data_set_->GetProjectionRef()));
-    std::shared_ptr<OgrWrapper> ogr_wrap(new OgrWrapper(ogr));
+    std::shared_ptr<OGRSpatialReference> ogr =
+        std::make_shared<OGRSpatialReference>(data_set_->GetProjectionRef());
+    std::shared_ptr<OgrWrapper> ogr_wrap = std::make_shared<OgrWrapper>(ogr);
     return true;
   } catch(...) {
     // Any failure reading the projection means we don't have map info.

@@ -1,4 +1,5 @@
 #include "ground_mspi_igc.h"
+#include <memory>
 #include "ground_mspi_orbit.h"
 #include "mspi_camera.h"
 #include "time_table.h"
@@ -33,7 +34,7 @@ GroundMspiIgc::GroundMspiIgc(const Time& Start_time,
   std::shared_ptr<Orbit> orb(new GroundMspiOrbit(
       Start_time, Pos, Azimuth, Start_elevation_angle, Rotation_rate));
   std::shared_ptr<TimeTable> tt(new MeasuredTimeTable(Time_tag));
-  mspi_cam.reset(new MspiCamera(Camera_config));
+  mspi_cam = std::make_shared<MspiCamera>(Camera_config);
   // I don't think we actually want IPI here, but go ahead and
   // set that up now and we can come back to fix this later.
   std::shared_ptr<Ipi> ipi(

@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "orbit_quaternion_list.h"
 #include "aircraft_orbit_data.h"
@@ -16,8 +17,8 @@ public:
     Time t2 = Time::time_pgs(102.0);
     Geodetic p1(10, 20, 200);
     Geodetic p2(12, 22, 400);
-    od1.reset(new AircraftOrbitData(t1, p1, t2, p2, 10, 20, 30));
-    od2.reset(new AircraftOrbitData(t2, p2, t1, p1, 20, 30, 20));
+    od1 = std::make_shared<AircraftOrbitData>(t1, p1, t2, p2, 10, 20, 30);
+    od2 = std::make_shared<AircraftOrbitData>(t2, p2, t1, p1, 20, 30, 20);
     orbit_data_map[t1] = null;
     orbit_data_map[t2] = null;
     initialize();
@@ -41,14 +42,14 @@ public:
     Time t2 = Time::time_pgs(102.0);
     Geodetic p1(10, 20, 200);
     Geodetic p2(12, 22, 400);
-    od1.reset(new AircraftOrbitData(t1, p1, t2, p2, 10, 20, 30));
-    od2.reset(new AircraftOrbitData(t2, p2, t1, p1, 20, 30, 20));
+    od1 = std::make_shared<AircraftOrbitData>(t1, p1, t2, p2, 10, 20, 30);
+    od2 = std::make_shared<AircraftOrbitData>(t2, p2, t1, p1, 20, 30, 20);
     std::vector<std::shared_ptr<QuaternionOrbitData>> v;
     v.emplace_back(od2);
     v.emplace_back(od1);
-    orb.reset(new OrbitQuaternionList(v));
+    orb = std::make_shared<OrbitQuaternionList>(v);
     t = Time::time_pgs(101);
-    orb_lazy.reset(new OrbitQuaternionListLazyTest());
+    orb_lazy = std::make_shared<OrbitQuaternionListLazyTest>();
   }
   std::shared_ptr<OrbitQuaternionList> orb;
   std::shared_ptr<OrbitQuaternionList> orb_lazy;

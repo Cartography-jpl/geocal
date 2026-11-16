@@ -1,4 +1,5 @@
 #include "air_mspi_orbit.h"
+#include <memory>
 #include "ostream_pad.h"
 #include "constant.h"
 #include "aircraft_orbit_data.h"
@@ -23,7 +24,7 @@ void AirMspiOrbit::load(Archive& ar,
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(file_name) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP_(datum) & GEOCAL_NVP(gimbal) &
       GEOCAL_NVP_(vdef) & GEOCAL_NVP_(tspace) & GEOCAL_NVP(old_format);
-  data.reset(new GdalRasterImage(file_name_));
+  data = std::make_shared<GdalRasterImage>(file_name_);
   gimbal->add_observer(*this);
   empty_cache();
 }
@@ -138,7 +139,7 @@ AirMspiOrbit::AirMspiOrbit(const std::string& Fname,
                            AircraftOrbitData::VerticalDefinition Def)
   : file_name_(Fname), datum_(D), vdef_(Def), gimbal(Gim)
 {
-  data.reset(new GdalRasterImage(file_name_));
+  data = std::make_shared<GdalRasterImage>(file_name_);
   Time epoch = Time::parse_time(data->metadata<std::string>("epoch"));
   min_tm = epoch + data->metadata<double>("first_time");
   max_tm = epoch + data->metadata<double>("last_time");
@@ -234,10 +235,10 @@ AirMspiOrbit::orbit_data_index_with_derivative(int Index) const
                        n1.ypr[1] * Constant::rad_to_deg,
                        n1.ypr[0] * Constant::rad_to_deg, vdef_);
   // Tack these 2 transforms together
-  return std::shared_ptr<QuaternionOrbitData>(new QuaternionOrbitData(
+  return std::make_shared<QuaternionOrbitData>(
       od.time_with_derivative(), od.position_cf(),
       od.position_cf_with_derivative(), od.velocity_cf_with_derivative(),
-      od.sc_to_cf_with_derivative() * station_to_sc));
+      od.sc_to_cf_with_derivative() * station_to_sc);
 }
 
 std::shared_ptr<QuaternionOrbitData>
@@ -259,9 +260,10 @@ AirMspiOrbit::orbit_data_index(int Index) const
                          n1.ypr[1] * Constant::rad_to_deg,
                          n1.ypr[0] * Constant::rad_to_deg, vdef_);
     // Tack these 2 transforms together
-    cache_[static_cast<std::size_t>(Index)].reset(
-        new QuaternionOrbitData(od.time(), od.position_cf(), od.velocity_cf(),
-                                od.sc_to_cf() * station_to_sc));
+    cache_[static_cast<std::size_t>(Index)] =
+        std::make_shared<QuaternionOrbitData>(od.time(), od.position_cf(),
+                                              od.velocity_cf(),
+                                              od.sc_to_cf() * station_to_sc);
   }
   return cache_[static_cast<std::size_t>(Index)];
 }

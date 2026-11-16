@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
   BOOST_REQUIRE(driver != nullptr);
   std::shared_ptr<GDALDataset> gd(
       driver->Create("test_out/cib_sample.img", 30, 20, 1, GDT_Int16, nullptr));
-  std::shared_ptr<Gdal<GInt16>> g2(new Gdal<GInt16>(gd));
+  std::shared_ptr<Gdal<GInt16>> g2 = std::make_shared<Gdal<GInt16>>(gd);
   MapInfo m2(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
              60, 40, 20, 30, 20);
   g2->map_info(m2);

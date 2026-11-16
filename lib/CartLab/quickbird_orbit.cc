@@ -1,4 +1,5 @@
 #include "quickbird_orbit.h"
+#include <memory>
 #include "ecr.h"
 #include "eci.h"
 #include "constant.h"
@@ -88,7 +89,7 @@ void QuickBirdAttitude::print(std::ostream& Os) const
 QuickBirdOrbit::QuickBirdOrbit(const std::string& Ephemeris_file,
                                const std::string& Attitude_file)
 {
-  eph.reset(new QuickBirdEphemeris(Ephemeris_file));
+  eph = std::make_shared<QuickBirdEphemeris>(Ephemeris_file);
   std::string atf = Attitude_file;
   if(atf.empty()) {
     atf = Ephemeris_file;
@@ -96,7 +97,7 @@ QuickBirdOrbit::QuickBirdOrbit(const std::string& Ephemeris_file,
     if(t != std::string::npos)
       atf.replace(t, t + 4, ".ATT");
   }
-  att.reset(new QuickBirdAttitude(atf));
+  att = std::make_shared<QuickBirdAttitude>(atf);
   min_tm = std::max(eph->min_time(), att->min_time());
   max_tm = std::min(eph->max_time() - eph->time_spacing(),
                     att->max_time() - att->time_spacing());

@@ -1,7 +1,7 @@
 #include "srtm_dem.h"
 #include "geocal_serialize_support.h"
 #include <cstdlib>
-
+#include <memory>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -129,6 +129,6 @@ SrtmLwmData::SrtmLwmData(const std::string& Dir, bool No_coverage_is_error,
 SrtmDem::SrtmDem(const std::string& Dirbase, bool Outside_dem_is_error,
                  const std::shared_ptr<Datum>& D)
 {
-  f.reset(new SrtmDemData(Dirbase, Outside_dem_is_error));
+  f = std::make_shared<SrtmDemData>(Dirbase, Outside_dem_is_error);
   initialize(D, f->map_info(), Outside_dem_is_error);
 }

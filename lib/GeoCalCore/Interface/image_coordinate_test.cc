@@ -13,6 +13,7 @@
 #include "unit_test_support.h"
 #include "image_coordinate.h"
 #include <fstream>
+#include <memory>
 using namespace GeoCal;
 
 // Create a new object to serialize, and make sure this gets
@@ -62,7 +63,8 @@ BOOST_AUTO_TEST_CASE(serialize_function_file)
   // want to check everything.
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<ImageCoordinate> ic(new ImageCoordinate(10, 20));
+  std::shared_ptr<ImageCoordinate> ic =
+      std::make_shared<ImageCoordinate>(10, 20);
   serialize_write("image_coordinate_test.xml", ic);
   std::shared_ptr<ImageCoordinate> ic2 =
       serialize_read<ImageCoordinate>("image_coordinate_test.xml");
@@ -78,7 +80,8 @@ BOOST_AUTO_TEST_CASE(serialization)
   // serialization.
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<ImageCoordinate> ic(new ImageCoordinate(10, 20));
+  std::shared_ptr<ImageCoordinate> ic =
+      std::make_shared<ImageCoordinate>(10, 20);
   std::string d = serialize_write_string(ic);
   if(false)
     // Can dump to screen, if we want to see the text
@@ -94,7 +97,7 @@ BOOST_AUTO_TEST_CASE(serialization_new_class)
   // the GeoCal library
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<FakeClass> fc(new FakeClass(10, 20));
+  std::shared_ptr<FakeClass> fc = std::make_shared<FakeClass>(10, 20);
   std::string d = serialize_write_string(fc);
   if(false)
     // Can dump to screen, if we want to see the text
@@ -111,7 +114,8 @@ BOOST_AUTO_TEST_CASE(serialization2)
 
   ImageCoordinate ic(1, 2);
   ImageCoordinate ic2(2, 3);
-  std::shared_ptr<ImageCoordinate> ic3(new ImageCoordinate(4, 5));
+  std::shared_ptr<ImageCoordinate> ic3 =
+      std::make_shared<ImageCoordinate>(4, 5);
   std::shared_ptr<GenericObject> ic4(new ImageCoordinate(6, 7));
   {
     boost::archive::polymorphic_xml_oarchive oa(os);

@@ -1,4 +1,5 @@
 #include "dem_match.h"
+#include <memory>
 #include "ecr.h"
 #include "surface_image_to_image_match.h"
 using namespace GeoCal;
@@ -99,8 +100,8 @@ void DemMatch::process_setup() const
   ic2v.clear();
   npoint = 0;
   diagnostic_value = 0;
-  all_stat.reset(new Statistic);
-  good_stat.reset(new Statistic);
+  all_stat = std::make_shared<Statistic>();
+  good_stat = std::make_shared<Statistic>();
 }
 
 void DemMatch::process_match() const

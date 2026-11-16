@@ -1,7 +1,7 @@
 #include "did_datum.h"
 #include "geocal_serialize_support.h"
 #include <cmath>
-
+#include <memory>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -46,8 +46,8 @@ void DidDatum::initialize(const std::string& Fname)
 {
   mi_ = MapInfo(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
                 -180, 90, 180, -90, msl_number_col, msl_number_row);
-  msl_.reset(new MemoryMapArray<char, 3>(
-      Fname, blitz::shape(msl_number_row, msl_number_col, 2)));
+  msl_ = std::make_shared<MemoryMapArray<char, 3>>(
+      Fname, blitz::shape(msl_number_row, msl_number_col, 2));
 }
 
 //-----------------------------------------------------------------------

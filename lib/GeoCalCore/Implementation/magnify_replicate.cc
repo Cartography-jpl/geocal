@@ -1,4 +1,5 @@
 #include "magnify_replicate.h"
+#include <memory>
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 using namespace blitz;
@@ -36,11 +37,12 @@ MagnifyReplicate::MagnifyReplicate(const std::shared_ptr<RasterImage>& Data,
     parm(5) /= Magfactor;
     Data->map_info().index_to_coordinate(-0.5 / magfactor_, -0.5 / magfactor_,
                                          parm(0), parm(3));
-    map_info_.reset(new MapInfo(Data->map_info().coordinate_converter_ptr(),
-                                parm, number_sample(), number_line()));
+    map_info_ =
+        std::make_shared<MapInfo>(Data->map_info().coordinate_converter_ptr(),
+                                  parm, number_sample(), number_line());
   }
   if(Data->has_rpc()) {
-    rpc_.reset(new Rpc(Data->rpc()));
+    rpc_ = std::make_shared<Rpc>(Data->rpc());
     rpc_->line_scale *= Magfactor;
     rpc_->sample_scale *= Magfactor;
     rpc_->line_offset = (rpc_->line_offset + 0.5) * Magfactor - 0.5;

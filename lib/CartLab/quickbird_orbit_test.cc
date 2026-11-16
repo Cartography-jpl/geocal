@@ -5,6 +5,7 @@
 #include "geodetic.h"
 #include <iostream>
 #include <cmath>
+#include <memory>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -14,7 +15,7 @@ public:
   {
     std::string fname =
         test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001.EPH";
-    orb.reset(new QuickBirdOrbit(fname));
+    orb = std::make_shared<QuickBirdOrbit>(fname);
     t = Time::parse_time("2006-01-06T03:38:49.805725Z") + 2.0;
   }
   std::shared_ptr<Orbit> orb;

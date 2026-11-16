@@ -1,4 +1,5 @@
 #include "smooth_image.h"
+#include <memory>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -26,10 +27,10 @@ SmoothImage::SmoothImage(const std::shared_ptr<RasterImage>& Data, int Nhs,
                     "<= nhs <= 3. We can extend this if needed, but for now "
                     "this is all that is supported");
   if(Data->has_map_info())
-    map_info_.reset(new MapInfo(
-        Data->map_info().subset(nhs, nhs, number_sample(), number_line())));
+    map_info_ = std::make_shared<MapInfo>(
+        Data->map_info().subset(nhs, nhs, number_sample(), number_line()));
   if(Data->has_rpc()) {
-    rpc_.reset(new Rpc(Data->rpc()));
+    rpc_ = std::make_shared<Rpc>(Data->rpc());
     rpc_->line_offset -= Nhs;
     rpc_->sample_offset -= Nhs;
   }

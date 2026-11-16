@@ -4,6 +4,7 @@
 #include "geocal_datum.h"
 #include "geodetic.h"
 #include <filesystem>
+#include <memory>
 using namespace GeoCal;
 
 namespace {
@@ -127,7 +128,7 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   std::shared_ptr<Dem> dem;
   try {
-    dem.reset(new SrtmDem());
+    dem = std::make_shared<SrtmDem>();
     dem->height_reference_surface(Geodetic(34.2, -118.03));
   } catch(const Exception&) {
     // Don't worry if we can't find the data, just skip test.

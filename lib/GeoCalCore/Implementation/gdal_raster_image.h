@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include "raster_image_tiled_file.h"
 #include "raster_image_multi_band.h"
 #include "geocal_gdal.h"
@@ -68,9 +69,9 @@ public:
     : RasterImageTiledFile(Data), gdal_data_base_(Data)
   {
     if(gdal_data_base_->has_map_info())
-      map_info_.reset(new MapInfo(gdal_data_base_->map_info()));
+      map_info_ = std::make_shared<MapInfo>(gdal_data_base_->map_info());
     if(gdal_data_base_->has_rpc())
-      rpc_.reset(new Rpc(gdal_data_base_->rpc()));
+      rpc_ = std::make_shared<Rpc>(gdal_data_base_->rpc());
     // No RSM support yet
   }
   void set_map_info(const MapInfo& Mi);
@@ -436,9 +437,9 @@ private:
     RasterImageTiledFile::initialize(t);
     gdal_data_base_ = t;
     if(gdal_data_base_->has_map_info())
-      map_info_.reset(new MapInfo(gdal_data_base_->map_info()));
+      map_info_ = std::make_shared<MapInfo>(gdal_data_base_->map_info());
     if(gdal_data_base_->has_rpc())
-      rpc_.reset(new Rpc(gdal_data_base_->rpc()));
+      rpc_ = std::make_shared<Rpc>(gdal_data_base_->rpc());
     // No RSM support yet
   }
 
@@ -452,9 +453,9 @@ private:
     RasterImageTiledFile::initialize(t);
     gdal_data_base_ = t;
     if(gdal_data_base_->has_map_info())
-      map_info_.reset(new MapInfo(gdal_data_base_->map_info()));
+      map_info_ = std::make_shared<MapInfo>(gdal_data_base_->map_info());
     if(gdal_data_base_->has_rpc())
-      rpc_.reset(new Rpc(gdal_data_base_->rpc()));
+      rpc_ = std::make_shared<Rpc>(gdal_data_base_->rpc());
     // No RSM support yet
   }
 
@@ -468,9 +469,9 @@ private:
     RasterImageTiledFile::initialize(t);
     gdal_data_base_ = t;
     if(gdal_data_base_->has_map_info())
-      map_info_.reset(new MapInfo(gdal_data_base_->map_info()));
+      map_info_ = std::make_shared<MapInfo>(gdal_data_base_->map_info());
     if(gdal_data_base_->has_rpc())
-      rpc_.reset(new Rpc(gdal_data_base_->rpc()));
+      rpc_ = std::make_shared<Rpc>(gdal_data_base_->rpc());
     // No RSM support yet
   }
   GEOCAL_SERIALIZABLE();

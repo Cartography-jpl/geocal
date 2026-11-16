@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "hdf_file.h"
 
@@ -25,7 +26,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   std::string fname = test_data_dir() + "sample_orbit.h5";
-  std::shared_ptr<HdfFile> f(new HdfFile(fname));
+  std::shared_ptr<HdfFile> f = std::make_shared<HdfFile>(fname);
   std::string d = serialize_write_string(f);
   if(false)
     std::cerr << d;
@@ -301,7 +302,7 @@ BOOST_AUTO_TEST_CASE(serialization_missing_file)
     return;
   std::string fname = "test_out/hdf_file_ser.h5";
   write_small_file(fname);
-  std::shared_ptr<HdfFile> f(new HdfFile(fname));
+  std::shared_ptr<HdfFile> f = std::make_shared<HdfFile>(fname);
   std::string d = serialize_write_string(f);
   f.reset();
   BOOST_CHECK_EQUAL(HdfFile::is_hdf(fname), true);

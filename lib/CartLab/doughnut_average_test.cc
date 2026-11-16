@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "doughnut_average.h"
 #include "memory_raster_image.h"
@@ -26,13 +27,14 @@ double calc(const RasterImage& Ri, int ln, int smp)
 }
 BOOST_AUTO_TEST_CASE(basic)
 {
-  std::shared_ptr<MemoryRasterImage> mi(new MemoryRasterImage(100, 200));
+  std::shared_ptr<MemoryRasterImage> mi =
+      std::make_shared<MemoryRasterImage>(100, 200);
   int val = 0;
   for(int i = 0; i < mi->number_line(); ++i)
     for(int j = 0; j < mi->number_sample(); ++j)
       mi->write(i, j, ++val);
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(mi);
   DoughnutAverage davg(mb, 11, 5);
   BOOST_CHECK_EQUAL(davg.window_size(), 11);
@@ -58,9 +60,10 @@ BOOST_AUTO_TEST_CASE(basic)
 // Compare with test data from a previous Shiva run.
 BOOST_AUTO_TEST_CASE(constructor_and_errors)
 {
-  std::shared_ptr<MemoryRasterImage> mi(new MemoryRasterImage(20, 20, 10));
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<MemoryRasterImage> mi =
+      std::make_shared<MemoryRasterImage>(20, 20, 10);
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(mi);
   BOOST_CHECK_THROW(DoughnutAverage(mb, 10, 5), Exception);
   BOOST_CHECK_THROW(DoughnutAverage(mb, 11, 4), Exception);
@@ -87,16 +90,18 @@ BOOST_AUTO_TEST_CASE(gore_handling)
   // with 0 in only one band. The average of constant data with some points
   // left out is still 10, so we can easily tell what is zero and what is not.
   const int n = 40;
-  std::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
-  std::shared_ptr<MemoryRasterImage> b2(new MemoryRasterImage(n, n, 10));
+  std::shared_ptr<MemoryRasterImage> b1 =
+      std::make_shared<MemoryRasterImage>(n, n, 10);
+  std::shared_ptr<MemoryRasterImage> b2 =
+      std::make_shared<MemoryRasterImage>(n, n, 10);
   for(int i = 20; i < 24; ++i)
     for(int j = 20; j < 24; ++j) {
       b1->write(i, j, 0);
       b2->write(i, j, 0);
     }
   b2->write(5, 5, 0); // Gore in just one band
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(b1);
   mb->add_raster_image(b2);
   DoughnutAverage allow(mb, 11, 5, true);
@@ -129,9 +134,10 @@ BOOST_AUTO_TEST_CASE(gore_handling)
   // A window that has no valid points outside the doughnut gives 0: for
   // the center pixel of a tiny image the window minus doughnut is entirely
   // outside the image. Other pixels see some of the data.
-  std::shared_ptr<MemoryRasterImage> small(new MemoryRasterImage(3, 3, 10));
-  std::shared_ptr<RasterImageMultiBandVariable> mbs(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<MemoryRasterImage> small =
+      std::make_shared<MemoryRasterImage>(3, 3, 10);
+  std::shared_ptr<RasterImageMultiBandVariable> mbs =
+      std::make_shared<RasterImageMultiBandVariable>();
   mbs->add_raster_image(small);
   DoughnutAverage ds(mbs, 5, 3);
   Array<double, 3> as = ds.read_double(0, 0, 3, 3);
@@ -147,12 +153,13 @@ BOOST_AUTO_TEST_CASE(gore_handling)
 BOOST_AUTO_TEST_CASE(no_gore_is_window_based)
 {
   const int n = 40;
-  std::shared_ptr<MemoryRasterImage> b1(new MemoryRasterImage(n, n, 10));
+  std::shared_ptr<MemoryRasterImage> b1 =
+      std::make_shared<MemoryRasterImage>(n, n, 10);
   for(int i = 20; i < 24; ++i)
     for(int j = 20; j < 24; ++j)
       b1->write(i, j, 0);
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(b1);
   DoughnutAverage noallow(mb, 11, 5, false);
   Array<double, 3> na = noallow.read_double(0, 0, n, n);
@@ -175,8 +182,8 @@ BOOST_AUTO_TEST_CASE(no_gore_is_window_based)
 
 BOOST_AUTO_TEST_CASE(shiva)
 {
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pre_pan_sub.img")));
   mb->add_raster_image(std::shared_ptr<RasterImage>(
@@ -210,8 +217,8 @@ BOOST_AUTO_TEST_CASE(serialization_doughnut_average)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pre_pan_sub.img")));
   mb->add_raster_image(std::shared_ptr<RasterImage>(
@@ -252,8 +259,8 @@ BOOST_AUTO_TEST_CASE(serialization_cvdnorm)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pre_pan_sub.img")));
   mb->add_raster_image(std::shared_ptr<RasterImage>(
@@ -282,8 +289,8 @@ BOOST_AUTO_TEST_CASE(serialization_pandif)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(std::shared_ptr<RasterImage>(
       new VicarLiteRasterImage(shiva_test_data_dir() + "pre_pan_sub.img")));
   mb->add_raster_image(std::shared_ptr<RasterImage>(

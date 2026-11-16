@@ -402,10 +402,7 @@ public:
   /// Pointer version of rpc(). This makes python happier.
   ///-----------------------------------------------------------------------
 
-  std::shared_ptr<Rpc> rpc_ptr() const
-  {
-    return std::shared_ptr<Rpc>(new Rpc(rpc()));
-  }
+  std::shared_ptr<Rpc> rpc_ptr() const { return std::make_shared<Rpc>(rpc()); }
 
   /// *********************************************************************
   /// Functions available if we have RSM

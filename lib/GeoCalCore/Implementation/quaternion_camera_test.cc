@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "quaternion_camera.h"
 #include "ecr.h"
@@ -91,8 +92,8 @@ BOOST_AUTO_TEST_CASE(jac_test)
 BOOST_AUTO_TEST_CASE(sc2rpc)
 {
   Time t = Time::time_acs(215077459.472);
-  std::shared_ptr<EciTod> eci_tod(
-      new EciTod(3435100.496, 945571.538, -6053387.573));
+  std::shared_ptr<EciTod> eci_tod =
+      std::make_shared<EciTod>(3435100.496, 945571.538, -6053387.573);
   std::array<double, 3> vel = {{0, 0, 0}};
   boost::math::quaternion<double> sc_to_ci(0.946366, 0.0, -0.323096813, 0.0);
   QuaternionOrbitData od(t, eci_tod, vel, sc_to_ci);

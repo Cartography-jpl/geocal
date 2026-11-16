@@ -148,8 +148,7 @@ public:
     CartesianFixedLookVector lv;
     std::shared_ptr<CartesianFixed> p;
     cf_look_vector(Ic, lv, p);
-    return std::shared_ptr<CartesianFixedLookVector>(
-        new CartesianFixedLookVector(lv));
+    return std::make_shared<CartesianFixedLookVector>(lv);
   }
   virtual std::shared_ptr<CartesianFixed>
   cf_look_vector_pos(const ImageCoordinate& Ic) const

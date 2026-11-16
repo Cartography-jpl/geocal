@@ -4,6 +4,7 @@
 #include "memory_raster_image.h"
 #include "coordinate_converter.h"
 #include "map_info.h"
+#include <memory>
 #include <sstream>
 #ifdef FALSE
 #include "vicar_lite_file.h"
@@ -37,7 +38,8 @@ std::shared_ptr<MemoryRasterImage> make_img()
 {
   std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
   MapInfo mi(conv, 10, 50, 12, 48, 20, 20);
-  std::shared_ptr<MemoryRasterImage> img(new MemoryRasterImage(mi));
+  std::shared_ptr<MemoryRasterImage> img =
+      std::make_shared<MemoryRasterImage>(mi);
   for(int i = 0; i < 20; ++i)
     for(int j = 0; j < 20; ++j)
       img->write(i, j, 1);

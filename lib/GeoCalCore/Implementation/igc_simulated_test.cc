@@ -8,6 +8,7 @@
 #include "memory_raster_image.h"
 #include "simple_dem.h"
 #include "geodetic.h"
+#include <memory>
 #include <sstream>
 #ifdef HAVE_VICAR_RTL
 #include "vicar_raster_image.h"
@@ -67,14 +68,14 @@ struct SyntheticIgcSim {
     std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
     std::shared_ptr<Dem> dem(new SimpleDem());
     std::shared_ptr<RasterImage> img(new MemoryRasterImage(1000, 10, 0));
-    igc.reset(new IpiImageGroundConnection(ipi, dem, img));
+    igc = std::make_shared<IpiImageGroundConnection>(ipi, dem, img);
     // Map projected image covering the igc footprint, at about the igc
     // resolution.
     MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 50,
                60, 75, -40, 100, 200);
     double scl = igc->resolution_meter() / mi.resolution_meter();
     MapInfo mi2 = igc->cover(mi.scale(scl, scl));
-    gimg.reset(new MemoryRasterImage(mi2));
+    gimg = std::make_shared<MemoryRasterImage>(mi2);
     for(int i = 0; i < gimg->number_line(); ++i)
       for(int j = 0; j < gimg->number_sample(); ++j)
         gimg->write(i, j,

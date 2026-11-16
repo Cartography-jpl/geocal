@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "spot_orbit.h"
 
@@ -19,7 +20,7 @@ public:
     -3862.554142, -3724.717958, -5283.635313;
     ypr = 8.3039658465e-04, -4.3067777528e-04, 2.7552616219e-04,
     8.3045120787e-04, -4.3021004885e-04, 2.7427261489e-04;
-    orb.reset(new SpotOrbit(tr, eph, tr, ypr));
+    orb = std::make_shared<SpotOrbit>(tr, eph, tr, ypr);
     t = tr[0] + (tr[1] - tr[0]) / 2;
   }
   std::shared_ptr<SpotOrbit> orb;

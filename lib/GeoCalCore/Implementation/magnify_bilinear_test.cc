@@ -6,6 +6,7 @@
 #include "simple_dem.h"
 #include "ecr.h"
 #include "geodetic.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -142,8 +143,8 @@ struct MagIgcSetup {
     std::shared_ptr<Camera> cam(new SimpleCamera);
     std::shared_ptr<Dem> dem(new SimpleDem(100));
     std::shared_ptr<RasterImage> img(new MemoryRasterImage(30, 1504, 7));
-    igc.reset(new OrbitDataImageGroundConnection(od, cam, dem, img));
-    mag.reset(new MagnifyBilinearImageGroundConnection(igc, 2));
+    igc = std::make_shared<OrbitDataImageGroundConnection>(od, cam, dem, img);
+    mag = std::make_shared<MagnifyBilinearImageGroundConnection>(igc, 2);
   }
   std::shared_ptr<ImageGroundConnection> igc;
   std::shared_ptr<MagnifyBilinearImageGroundConnection> mag;

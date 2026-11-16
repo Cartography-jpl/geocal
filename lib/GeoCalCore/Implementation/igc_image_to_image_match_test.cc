@@ -4,6 +4,7 @@
 #include "vicar_lite_file.h"
 #include "rpc_image_ground_connection.h"
 #include "ccorr_lsm_matcher.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -40,12 +41,12 @@ public:
 struct StereoSetup {
   explicit StereoSetup(const std::string& Dir)
   {
-    dem.reset(new SimpleDem(1291));
-    img1.reset(new VicarLiteRasterImage(Dir + "10MAY21-1.img"));
-    img2.reset(new VicarLiteRasterImage(Dir + "10MAY21-2.img"));
-    igc1.reset(new RpcImageGroundConnection(img1->rpc(), dem, img1));
-    igc2.reset(new RpcImageGroundConnection(img2->rpc(), dem, img2));
-    im.reset(new CcorrLsmMatcher());
+    dem = std::make_shared<SimpleDem>(1291);
+    img1 = std::make_shared<VicarLiteRasterImage>(Dir + "10MAY21-1.img");
+    img2 = std::make_shared<VicarLiteRasterImage>(Dir + "10MAY21-2.img");
+    igc1 = std::make_shared<RpcImageGroundConnection>(img1->rpc(), dem, img1);
+    igc2 = std::make_shared<RpcImageGroundConnection>(img2->rpc(), dem, img2);
+    im = std::make_shared<CcorrLsmMatcher>();
   }
   std::shared_ptr<Dem> dem;
   std::shared_ptr<RasterImage> img1, img2;

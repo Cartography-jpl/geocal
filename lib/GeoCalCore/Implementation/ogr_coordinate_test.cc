@@ -58,7 +58,8 @@ BOOST_AUTO_TEST_CASE(mars_coordinate)
     PARAMETER[\"false_northing\",0],\
     UNIT[\"metre\",1,\
         AUTHORITY[\"EPSG\",\"9001\"]]]";
-  std::shared_ptr<OgrWrapper> mars_sinusoidal(new OgrWrapper(mars_wkt));
+  std::shared_ptr<OgrWrapper> mars_sinusoidal =
+      std::make_shared<OgrWrapper>(mars_wkt);
   OgrCoordinate c(mars_sinusoidal, 8954.539525824, 1309729.025467, 100.0);
   std::shared_ptr<CartesianFixed> cf = c.convert_to_cf();
   Planetocentric mf(22.095920859859, -19.860028385975, 100,
@@ -274,7 +275,7 @@ BOOST_AUTO_TEST_CASE(planet_conversions)
     PARAMETER[\"false_northing\",0],\
     UNIT[\"metre\",1,\
         AUTHORITY[\"EPSG\",\"9001\"]]]";
-  std::shared_ptr<OgrWrapper> mars(new OgrWrapper(mars_wkt));
+  std::shared_ptr<OgrWrapper> mars = std::make_shared<OgrWrapper>(mars_wkt);
   BOOST_CHECK_EQUAL(mars->naif_code(), PlanetConstant::MARS_NAIF_CODE);
   BOOST_CHECK_THROW(OgrCoordinate(mars, Geodetic(10, 20, 0)), Exception);
   OgrCoordinate cm(mars, 100000, 200000, 0);

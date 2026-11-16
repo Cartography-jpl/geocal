@@ -1,4 +1,5 @@
 #include "air_mspi_igc_collection.h"
+#include <memory>
 #include "air_mspi_igc.h"
 #include "mspi_config_file.h"
 #include "did_datum.h"
@@ -131,8 +132,10 @@ AirMspiIgcCollection::AirMspiIgcCollection(
     if(extra_config[0] != '/')
       extra_config = base_directory + "/" + extra_config;
   }
-  std::shared_ptr<MspiCamera> mspi_camera(new MspiCamera(fname, extra_config));
-  std::shared_ptr<MspiGimbal> mspi_gimbal(new MspiGimbal(fname, extra_config));
+  std::shared_ptr<MspiCamera> mspi_camera =
+      std::make_shared<MspiCamera>(fname, extra_config);
+  std::shared_ptr<MspiGimbal> mspi_gimbal =
+      std::make_shared<MspiGimbal>(fname, extra_config);
   camera_ = mspi_camera;
   gimbal_ = mspi_gimbal;
 
@@ -141,24 +144,26 @@ AirMspiIgcCollection::AirMspiIgcCollection(
   // requested. We can modify the code to support this if needed.
   if(c.value<bool>("use_static_gimbal"))
     throw Exception("We don't currently support static gimbals");
-  orbit_.reset(new AirMspiOrbit(Orbit_file_name, mspi_gimbal));
+  orbit_ = std::make_shared<AirMspiOrbit>(Orbit_file_name, mspi_gimbal);
 
   // Get DEM set up
   if(c.value<std::string>("terrain_dem_type") == "usgs") {
     std::shared_ptr<Datum> datum(
         new DidDatum(c.value<std::string>("MSL_DATA")));
-    dem.reset(new UsgsDem(c.value<std::string>("USGSDATA"), true, datum));
+    dem = std::make_shared<UsgsDem>(c.value<std::string>("USGSDATA"), true,
+                                    datum);
     dem_resolution = 10.0;
   } else if(c.value<std::string>("terrain_dem_type") == "srtm_90m") {
     std::shared_ptr<Datum> datum(
         new DidDatum(c.value<std::string>("MSL_DATA")));
-    dem.reset(new Srtm90mDem(c.value<std::string>("USGSDATA"), false, datum));
+    dem = std::make_shared<Srtm90mDem>(c.value<std::string>("USGSDATA"), false,
+                                       datum);
     dem_resolution = 90.0;
   } else {
     double h =
         (c.have_key("simple_dem_height") ? c.value<double>("simple_dem_height")
                                          : 0);
-    dem.reset(new SimpleDem(h));
+    dem = std::make_shared<SimpleDem>(h);
     dem_resolution = 10.0;
   }
 
@@ -261,11 +266,11 @@ AirMspiIgcCollection::air_mspi_igc(int Image_index) const
     igc.insert(igc.end(), static_cast<std::size_t>(number_image()), null_ptr);
   }
   if(!igc[static_cast<std::size_t>(Image_index)]) {
-    igc[static_cast<std::size_t>(Image_index)].reset(new AirMspiIgc(
+    igc[static_cast<std::size_t>(Image_index)] = std::make_shared<AirMspiIgc>(
         orbit_, camera_, gimbal_, dem, l1b1_file_name(Image_index),
         min_l1b1_line(Image_index), max_l1b1_line(Image_index), swath_to_use,
         "Image " + std::to_string(Image_index),
-        static_cast<int>(dem_resolution)));
+        static_cast<int>(dem_resolution));
   }
   return igc[static_cast<std::size_t>(Image_index)];
 }

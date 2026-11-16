@@ -1,4 +1,5 @@
 #include "air_mspi_igc.h"
+#include <memory>
 #include "air_mspi_time_table.h"
 #include "mspi_config_file.h"
 #include "mspi_camera.h"
@@ -53,8 +54,9 @@ AirMspiIgc::AirMspiIgc(const std::string& Master_config_file,
     if(extra_config[0] != '/')
       extra_config = Base_directory + "/" + extra_config;
   }
-  std::shared_ptr<MspiCamera> cam(new MspiCamera(fname, extra_config));
-  gimbal_.reset(new MspiGimbal(fname, extra_config));
+  std::shared_ptr<MspiCamera> cam =
+      std::make_shared<MspiCamera>(fname, extra_config);
+  gimbal_ = std::make_shared<MspiGimbal>(fname, extra_config);
 
   // Get orbit set up
   // Not sure if we still need the "static gimbal", but we don't
@@ -70,24 +72,26 @@ AirMspiIgc::AirMspiIgc(const std::string& Master_config_file,
   if(c.value<std::string>("terrain_dem_type") == "usgs") {
     std::shared_ptr<Datum> datum(
         new DidDatum(c.value<std::string>("MSL_DATA")));
-    dem.reset(new UsgsDem(c.value<std::string>("USGSDATA"), true, datum));
+    dem = std::make_shared<UsgsDem>(c.value<std::string>("USGSDATA"), true,
+                                    datum);
     dem_resolution = 10.0;
   } else if(c.value<std::string>("terrain_dem_type") == "srtm_90m") {
     std::shared_ptr<Datum> datum(
         new DidDatum(c.value<std::string>("MSL_DATA")));
-    dem.reset(new Srtm90mDem(c.value<std::string>("USGSDATA"), true, datum));
+    dem = std::make_shared<Srtm90mDem>(c.value<std::string>("USGSDATA"), true,
+                                       datum);
     dem_resolution = 90.0;
   } else {
     double h =
         (c.have_key("simple_dem_height") ? c.value<double>("simple_dem_height")
                                          : 0);
-    dem.reset(new SimpleDem(h));
+    dem = std::make_shared<SimpleDem>(h);
     dem_resolution = 10.0;
   }
 
   // Get the time table and L1B1 data.
-  std::shared_ptr<AirMspiTimeTable> tt(
-      new AirMspiTimeTable(L1b1_file_name, Swath_to_use));
+  std::shared_ptr<AirMspiTimeTable> tt =
+      std::make_shared<AirMspiTimeTable>(L1b1_file_name, Swath_to_use);
   Time tmin = std::max(orb->min_time(), tt->min_time());
   Time tmax = std::min(orb->max_time(), tt->max_time());
   int band = cam->band_number(tt->l1b1_file()->row_number_to_use());
@@ -120,8 +124,8 @@ AirMspiIgc::AirMspiIgc(const std::shared_ptr<Orbit>& Orb,
                        unsigned int Number_tile)
   : gimbal_(Gim)
 {
-  std::shared_ptr<AirMspiTimeTable> tt(new AirMspiTimeTable(
-      L1b1_file_name, Swath_to_use, Min_l1b1_line, Max_l1b1_line));
+  std::shared_ptr<AirMspiTimeTable> tt = std::make_shared<AirMspiTimeTable>(
+      L1b1_file_name, Swath_to_use, Min_l1b1_line, Max_l1b1_line);
   std::shared_ptr<RasterImage> img(new AirMspiL1b1(
       tt->l1b1_file(), Tile_number_line, Tile_number_sample, Number_tile));
   Time tmin = std::max(Orb->min_time(), tt->min_time());

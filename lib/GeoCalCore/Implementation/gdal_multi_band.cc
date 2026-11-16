@@ -1,4 +1,5 @@
 #include "gdal_multi_band.h"
+#include <memory>
 #include "gdal_raster_image.h"
 
 using namespace GeoCal;
@@ -10,14 +11,13 @@ using namespace GeoCal;
 GdalMultiBand::GdalMultiBand(const std::string& Fname, int Number_tile,
                              int Tile_number_line, int Tile_number_sample)
 {
-  std::shared_ptr<GdalRasterImage> g(new GdalRasterImage(Fname));
+  std::shared_ptr<GdalRasterImage> g = std::make_shared<GdalRasterImage>(Fname);
   raster_image_.emplace_back(g);
   gd = g->data_set();
   // b is 1 based.
   for(int b = 2; b <= gd->GetRasterCount(); ++b)
-    raster_image_.emplace_back(
-        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
-            gd, b, Number_tile, Tile_number_line, Tile_number_sample)));
+    raster_image_.emplace_back(std::make_shared<GdalRasterImage>(
+        gd, b, Number_tile, Tile_number_line, Tile_number_sample));
 }
 
 //-----------------------------------------------------------------------
@@ -31,15 +31,14 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname, int Number_tile,
                              const std::string& Sibling_files,
                              int Tile_number_line, int Tile_number_sample)
 {
-  std::shared_ptr<GdalRasterImage> g(new GdalRasterImage(
-      Fname, 1, Allowed_drivers, Open_options, Sibling_files));
+  std::shared_ptr<GdalRasterImage> g = std::make_shared<GdalRasterImage>(
+      Fname, 1, Allowed_drivers, Open_options, Sibling_files);
   raster_image_.emplace_back(g);
   gd = g->data_set();
   // b is 1 based.
   for(int b = 2; b <= gd->GetRasterCount(); ++b)
-    raster_image_.emplace_back(
-        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
-            gd, b, Number_tile, Tile_number_line, Tile_number_sample)));
+    raster_image_.emplace_back(std::make_shared<GdalRasterImage>(
+        gd, b, Number_tile, Tile_number_line, Tile_number_sample));
 }
 
 //-----------------------------------------------------------------------
@@ -53,15 +52,14 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname,
                              const std::string& Options, int Number_tile,
                              int Tile_number_line, int Tile_number_sample)
 {
-  std::shared_ptr<GdalRasterImage> g(new GdalRasterImage(
+  std::shared_ptr<GdalRasterImage> g = std::make_shared<GdalRasterImage>(
       Fname, Driver_name, Number_line, Number_sample, Number_band, Dt, Options,
-      Number_tile, Tile_number_line, Tile_number_sample));
+      Number_tile, Tile_number_line, Tile_number_sample);
   raster_image_.emplace_back(g);
   gd = g->data_set();
   // b is 1 based.
   for(int b = 2; b <= gd->GetRasterCount(); ++b)
-    raster_image_.emplace_back(
-        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(gd, b)));
+    raster_image_.emplace_back(std::make_shared<GdalRasterImage>(gd, b));
 }
 
 //-----------------------------------------------------------------------
@@ -76,16 +74,15 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname,
                              int Number_tile, int Tile_number_line,
                              int Tile_number_sample)
 {
-  std::shared_ptr<GdalRasterImage> g(
-      new GdalRasterImage(Fname, Driver_name, Source, Options, Log_progress, 1,
-                          Number_tile, Tile_number_line, Tile_number_sample));
+  std::shared_ptr<GdalRasterImage> g = std::make_shared<GdalRasterImage>(
+      Fname, Driver_name, Source, Options, Log_progress, 1, Number_tile,
+      Tile_number_line, Tile_number_sample);
   raster_image_.emplace_back(g);
   gd = g->data_set();
   // b is 1 based.
   for(int b = 2; b <= gd->GetRasterCount(); ++b)
-    raster_image_.emplace_back(
-        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
-            gd, b, Number_tile, Tile_number_line, Tile_number_sample)));
+    raster_image_.emplace_back(std::make_shared<GdalRasterImage>(
+        gd, b, Number_tile, Tile_number_line, Tile_number_sample));
 }
 
 //-----------------------------------------------------------------------
@@ -104,9 +101,8 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname,
                         Log_progress);
   // b is 1 based.
   for(int b = 1; b <= gd->GetRasterCount(); ++b)
-    raster_image_.emplace_back(
-        std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
-            gd, b, Number_tile, Tile_number_line, Tile_number_sample)));
+    raster_image_.emplace_back(std::make_shared<GdalRasterImage>(
+        gd, b, Number_tile, Tile_number_line, Tile_number_sample));
 }
 
 //-----------------------------------------------------------------------

@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "hdf_orbit.h"
 #include "eci_tod.h"
@@ -11,7 +12,7 @@ public:
   HdfOrbitFixture()
   {
     std::string fname = test_data_dir() + "sample_orbit.h5";
-    orb.reset(new HdfOrbit<EciTod, TimeAcsCreator>(fname));
+    orb = std::make_shared<HdfOrbit<EciTod, TimeAcsCreator>>(fname);
     t = Time::time_acs(215077459.472);
   }
   std::shared_ptr<HdfOrbit<EciTod, TimeAcsCreator>> orb;

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <memory>
 #include "image_point_display.h"
 using namespace GeoCal;
 
@@ -20,7 +21,7 @@ RpcImage::RpcImage(const std::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
                    int Avg_fact)
   : RasterImageVariable(Mi), dem_(D), raw_img_(Raw_img)
 {
-  rpc_.reset(new Rpc(R));
+  rpc_ = std::make_shared<Rpc>(R);
   if(Avg_fact > 0) {
     line_avg_fact_ = Avg_fact;
     sample_avg_fact_ = Avg_fact;
@@ -41,8 +42,8 @@ RpcImage::RpcImage(const std::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
     number_tile_line_ = raw_img_->number_tile_line();
     number_tile_sample_ = raw_img_->number_tile_sample();
   } else {
-    img_avg_.reset(new MemoryRasterImage(
-        RasterAveraged(raw_img_, line_avg_fact_, sample_avg_fact_)));
+    img_avg_ = std::make_shared<MemoryRasterImage>(
+        RasterAveraged(raw_img_, line_avg_fact_, sample_avg_fact_));
     //     img_avg_.reset(new RasterAveraged(raw_img_,
     // 				      line_avg_fact_,
     // 				      sample_avg_fact_));
@@ -158,8 +159,8 @@ void RpcImage::set_ref_img(const RasterImage& Ref_img,
       std::min(static_cast<int>(ceil(ref_lrc.line)), Ref_img.number_line());
   int es =
       std::min(static_cast<int>(ceil(ref_lrc.sample)), Ref_img.number_sample());
-  ref_img.reset(new MemoryRasterImage(
-      SubRasterImage(const_pointer(Ref_img), sl, ss, el - sl, es - ss)));
+  ref_img = std::make_shared<MemoryRasterImage>(
+      SubRasterImage(const_pointer(Ref_img), sl, ss, el - sl, es - ss));
 }
 
 //-----------------------------------------------------------------------
@@ -310,7 +311,8 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
 {
   // Keep original MapInfo information. We'll update this as we go
   // along, and then put it back when done.
-  std::shared_ptr<MapInfo> map_info_original(new MapInfo(map_info()));
+  std::shared_ptr<MapInfo> map_info_original =
+      std::make_shared<MapInfo>(map_info());
 
   // Do coarse fit
 
@@ -589,7 +591,7 @@ MapInfo RpcImage::map_info_bounding() const
 
 void RpcImage::map_info_bounding_update()
 {
-  map_info_.reset(new MapInfo(map_info_bounding()));
+  map_info_ = std::make_shared<MapInfo>(map_info_bounding());
   number_line_ = map_info_->number_y_pixel();
   number_sample_ = map_info_->number_x_pixel();
 }

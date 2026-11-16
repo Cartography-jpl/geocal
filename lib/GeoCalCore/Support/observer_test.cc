@@ -1,6 +1,7 @@
 #include "observer.h"
 #include "null_deleter.h"
 #include "unit_test_support.h"
+#include <memory>
 #include <type_traits>
 
 using namespace GeoCal;
@@ -62,7 +63,7 @@ BOOST_AUTO_TEST_CASE(basic)
 BOOST_AUTO_TEST_CASE(proper_cleanup)
 {
   ObservableTest t;
-  std::shared_ptr<ObserverTest> t2(new ObserverTest);
+  std::shared_ptr<ObserverTest> t2 = std::make_shared<ObserverTest>();
   t.add_observer(*t2);
   BOOST_CHECK_EQUAL(t2->myv(), -1);
   t.v(10);
@@ -132,7 +133,7 @@ BOOST_AUTO_TEST_CASE(keep_reference)
   // With add_observer_and_keep_reference, the observable holds a
   // reference so the observer stays alive after our pointer goes away.
   ObservableTest t;
-  std::shared_ptr<ObserverTest> o(new ObserverTest);
+  std::shared_ptr<ObserverTest> o = std::make_shared<ObserverTest>();
   std::shared_ptr<Observer<ObservableTest>> oref = o;
   t.add_observer_and_keep_reference(oref);
   oref.reset();

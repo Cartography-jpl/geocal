@@ -6,6 +6,7 @@
 #include "serialize_function.h"
 #include "rsm_nitf.h"
 #include <filesystem>
+#include <memory>
 #define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
 #ifdef HAVE_VICAR_RTL
 #ifdef HAVE_GDAL
@@ -100,10 +101,10 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
   access_ = Access;
   fname_ = Fname;
   force_area_pixel_ = Force_area_pixel;
-  f_.reset(new std::fstream(fname_.c_str(),
-                            (Access == READ
-                                 ? std::ios_base::in
-                                 : std::ios_base::in | std::ios_base::out)));
+  f_ = std::make_shared<std::fstream>(
+      fname_.c_str(),
+      (Access == READ ? std::ios_base::in
+                      : std::ios_base::in | std::ios_base::out));
 
   f_->exceptions(std::ios_base::badbit | std::ios_base::failbit);
 
@@ -229,13 +230,13 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
   // We might do something more sophisticated in the future.
   if(!has_label("COMPRESS") || label_["COMPRESS"] == "NONE") {
     is_compressed_ = false;
-    data_raw.reset(new MemoryMapArray<char, 4>(
+    data_raw = std::make_shared<MemoryMapArray<char, 4>>(
         file_name(),
         blitz::shape(number_band(), number_line(),
                      number_sample() + number_sample_binary_, byte_per_pixel),
         (Access == READ ? MemoryMapArray<char, 4>::READ
                         : MemoryMapArray<char, 4>::UPDATE),
-        data_offset(), storage));
+        data_offset(), storage);
   } else {
     is_compressed_ = true;
   }

@@ -6,6 +6,7 @@
 #include "geodetic.h"
 #include "coordinate_converter.h"
 #include "constant.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -16,9 +17,9 @@ public:
   {
     // 100 x 200 pixel map, 0.01 degree per pixel, upper left at lon 10, lat 50
     std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
-    mi.reset(new MapInfo(conv, 10, 50, 12, 49, 200, 100));
-    img.reset(new MemoryRasterImage(*mi));
-    dem.reset(new SimpleDem(0));
+    mi = std::make_shared<MapInfo>(conv, 10, 50, 12, 49, 200, 100);
+    img = std::make_shared<MemoryRasterImage>(*mi);
+    dem = std::make_shared<SimpleDem>(0);
   }
   std::shared_ptr<MapInfo> mi;
   std::shared_ptr<MemoryRasterImage> img;
@@ -102,10 +103,11 @@ BOOST_AUTO_TEST_CASE(jacobian)
 
 BOOST_AUTO_TEST_CASE(multi_band_constructors)
 {
-  std::shared_ptr<RasterImageMultiBandVariable> mb(
-      new RasterImageMultiBandVariable());
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
   mb->add_raster_image(img);
-  std::shared_ptr<MemoryRasterImage> img2(new MemoryRasterImage(*mi));
+  std::shared_ptr<MemoryRasterImage> img2 =
+      std::make_shared<MemoryRasterImage>(*mi);
   mb->add_raster_image(img2);
   MapInfoImageGroundConnection igc_mb(mb, dem, "Multi");
   BOOST_CHECK(!igc_mb.image());

@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "did_datum.h"
 #include "geodetic.h"
@@ -28,8 +29,8 @@ BOOST_AUTO_TEST_CASE(serialization)
 
   std::shared_ptr<Datum> datum;
   try {
-    datum.reset(new DidDatum(
-        "/data/bank/anc/DID/MeanSeaLevel/current/geoid_2160h_4320w.half"));
+    datum = std::make_shared<DidDatum>(
+        "/data/bank/anc/DID/MeanSeaLevel/current/geoid_2160h_4320w.half");
   } catch(const Exception&) {
     // Don't worry if we can't find the data.
   }

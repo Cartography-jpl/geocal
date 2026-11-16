@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "ypr_orbit_data.h"
 #include "ecr.h"
@@ -14,7 +15,7 @@ public:
 
     // Position on X-axis at ~7000 km altitude
     std::array<double, 3> pos = {{7000e3, 0, 0}};
-    pos_cf.reset(new Ecr(pos[0], pos[1], pos[2]));
+    pos_cf = std::make_shared<Ecr>(pos[0], pos[1], pos[2]);
 
     // Convert to CI for alternate constructor
     pos_ci = pos_cf->convert_to_ci(t);

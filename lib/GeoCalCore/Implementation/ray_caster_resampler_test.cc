@@ -9,6 +9,7 @@
 #include "memory_raster_image.h"
 #include "coordinate_converter.h"
 #include "map_info.h"
+#include <memory>
 #include <sstream>
 
 using namespace GeoCal;
@@ -22,14 +23,14 @@ public:
     Time tmax = tmin + (10000 - 1) * 40.8e-3;
     std::shared_ptr<Orbit> orb(new KeplerOrbit);
     // Have camera only 10 samples, just so unit test runs faster
-    cam.reset(new SimpleCamera(58 * Constant::deg_to_rad,
-                               -2.7 * Constant::deg_to_rad, 0, 123.8e-3, 18e-6,
-                               21e-6, 1, 10));
+    cam = std::make_shared<SimpleCamera>(58 * Constant::deg_to_rad,
+                                         -2.7 * Constant::deg_to_rad, 0,
+                                         123.8e-3, 18e-6, 21e-6, 1, 10);
     std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
     std::shared_ptr<Ipi> ipi(new Ipi(orb, cam, 0, tmin, tmax, tt));
     std::shared_ptr<Dem> dem(new SimpleDem());
-    img.reset(new MemoryRasterImage(100, cam->number_sample(0), 0));
-    igc.reset(new IpiImageGroundConnection(ipi, dem, img));
+    img = std::make_shared<MemoryRasterImage>(100, cam->number_sample(0), 0);
+    igc = std::make_shared<IpiImageGroundConnection>(ipi, dem, img);
     // Map covering the ground of the first nline lines, with a margin
     double minlon = 1e10, maxlon = -1e10, minlat = 1e10, maxlat = -1e10;
     for(int l : {0, nline - 1})
@@ -46,8 +47,8 @@ public:
     double lrx = maxlon + margin, lry = minlat - margin;
     int nx = static_cast<int>(ceil((lrx - ulx) / res_deg));
     int ny = static_cast<int>(ceil((uly - lry) / res_deg));
-    mi.reset(new MapInfo(conv, ulx, uly, ulx + nx * res_deg, uly - ny * res_deg,
-                         nx, ny));
+    mi = std::make_shared<MapInfo>(conv, ulx, uly, ulx + nx * res_deg,
+                                   uly - ny * res_deg, nx, ny);
   }
   std::shared_ptr<IgcRayCaster> caster() const
   {

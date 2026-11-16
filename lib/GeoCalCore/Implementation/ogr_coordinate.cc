@@ -1,4 +1,5 @@
 #include "ogr_coordinate.h"
+#include <memory>
 #include <utility>
 #include "planet_coordinate.h"
 #include "geocal_serialize_support.h"
@@ -154,7 +155,8 @@ void OgrWrapper::handle_gis_order(OGRSpatialReference& Ogr,
 
 void OgrWrapper::init(const std::string& Wkt, bool Use_traditional_gis_order)
 {
-  std::shared_ptr<OGRSpatialReference> ogr_create(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr_create =
+      std::make_shared<OGRSpatialReference>();
   const char* wkt_str = Wkt.c_str();
   OGRErr status = ogr_create->importFromWkt(&wkt_str);
   if(status != OGRERR_NONE) {
@@ -397,12 +399,13 @@ OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
 std::shared_ptr<OgrWrapper>
 OgrWrapper::from_epsg(int Epsg_id, bool Use_traditional_gis_order)
 {
-  std::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr =
+      std::make_shared<OGRSpatialReference>();
   OGRErr status = ogr->importFromEPSG(Epsg_id);
   if(status != OGRERR_NONE)
     throw Exception("Call to importFromEPSG failed");
   handle_gis_order(*ogr, Use_traditional_gis_order);
-  return std::shared_ptr<OgrWrapper>(new OgrWrapper(ogr));
+  return std::make_shared<OgrWrapper>(ogr);
 }
 
 //-----------------------------------------------------------------------
@@ -413,12 +416,13 @@ std::shared_ptr<OgrWrapper>
 OgrWrapper::from_proj4(const std::string& Proj4_string,
                        bool Use_traditional_gis_order)
 {
-  std::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr =
+      std::make_shared<OGRSpatialReference>();
   OGRErr status = ogr->importFromProj4(Proj4_string.c_str());
   if(status != OGRERR_NONE)
     throw Exception("Call to importFromProj4 failed");
   handle_gis_order(*ogr, Use_traditional_gis_order);
-  return std::shared_ptr<OgrWrapper>(new OgrWrapper(ogr));
+  return std::make_shared<OgrWrapper>(ogr);
 }
 
 //-----------------------------------------------------------------------
@@ -731,10 +735,11 @@ OgrCoordinate OgrCoordinate::to_utm(const Geodetic& Gc, int zone)
     if(Gc.latitude() < 0)
       zone = -zone;
   }
-  std::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr =
+      std::make_shared<OGRSpatialReference>();
   ogr->SetWellKnownGeogCS("WGS84");
   ogr->SetUTM((zone > 0 ? zone : -zone), (zone > 0));
-  std::shared_ptr<OgrWrapper> ogrw(new OgrWrapper(ogr));
+  std::shared_ptr<OgrWrapper> ogrw = std::make_shared<OgrWrapper>(ogr);
   return OgrCoordinate(ogrw, Gc);
 }
 
@@ -768,13 +773,13 @@ bool OgrCoordinateConverter::is_same(const CoordinateConverter& Conv) const
 std::shared_ptr<OgrCoordinateConverter>
 OgrCoordinateConverter::utm_converter(int Zone)
 {
-  std::shared_ptr<OGRSpatialReference> ogr(new OGRSpatialReference);
+  std::shared_ptr<OGRSpatialReference> ogr =
+      std::make_shared<OGRSpatialReference>();
   ogr->SetWellKnownGeogCS("WGS84");
   ogr->SetUTM((Zone > 0 ? Zone : -Zone), (Zone > 0));
 #if (GDAL_VERSION_MAJOR >= 3)
   ogr->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
 #endif
-  std::shared_ptr<OgrWrapper> ogrw(new OgrWrapper(ogr));
-  return std::shared_ptr<OgrCoordinateConverter>(
-      new OgrCoordinateConverter(ogrw));
+  std::shared_ptr<OgrWrapper> ogrw = std::make_shared<OgrWrapper>(ogr);
+  return std::make_shared<OgrCoordinateConverter>(ogrw);
 }

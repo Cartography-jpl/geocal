@@ -3,7 +3,7 @@
 #include "memory_raster_image.h"
 #include "geocal_serialize_support.h"
 #include <iostream>
-
+#include <memory>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -84,11 +84,11 @@ public:
     : fname(Fname)
   {
     range_min_check(Number_band, 1);
-    image_.push_back(std::shared_ptr<GdalRasterImage>(new GdalRasterImage(
-        "", "MEM", Number_line, Number_sample, Number_band, Dt)));
+    image_.push_back(std::make_shared<GdalRasterImage>(
+        "", "MEM", Number_line, Number_sample, Number_band, Dt));
     for(int i = 1; i < Number_band; ++i)
-      image_.push_back(std::shared_ptr<GdalRasterImage>(
-          new GdalRasterImage(image(0).data_set(), i + 1)));
+      image_.push_back(
+          std::make_shared<GdalRasterImage>(image(0).data_set(), i + 1));
     for(int i = 0; i < Number_band; ++i)
       image_[static_cast<std::size_t>(i)]->raster_band().SetNoDataValue(
           Fill_value);
@@ -277,7 +277,7 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
     throw Exception("Unrecognized data type");
   }
   gdal_data_base_->map_info(Mi);
-  map_info_.reset(new MapInfo(Mi));
+  map_info_ = std::make_shared<MapInfo>(Mi);
 }
 
 //-----------------------------------------------------------------------
@@ -425,7 +425,7 @@ GdalRasterImage::GdalRasterImage(const std::shared_ptr<GDALDataset>& Data_set,
 void GdalRasterImage::set_map_info(const MapInfo& Mi)
 {
   gdal_data_base_->map_info(Mi);
-  map_info_.reset(new MapInfo(Mi));
+  map_info_ = std::make_shared<MapInfo>(Mi);
 }
 
 //-----------------------------------------------------------------------
@@ -506,8 +506,7 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
   if(!status)
     throw Exception("Call to GDALGCPsToGeoTransform failed");
   std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());
-  return std::shared_ptr<MapInfo>(
-      new MapInfo(conv, parm, number_sample(), number_line()));
+  return std::make_shared<MapInfo>(conv, parm, number_sample(), number_line());
 }
 
 //-----------------------------------------------------------------------
@@ -517,7 +516,7 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
 void GdalRasterImage::set_rpc(const Rpc& R)
 {
   gdal_data_base_->rpc(R);
-  rpc_.reset(new Rpc(R));
+  rpc_ = std::make_shared<Rpc>(R);
 }
 
 //-----------------------------------------------------------------------

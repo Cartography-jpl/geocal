@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "geocal_build_config.h"
 #ifdef HAVE_HDF5
@@ -20,11 +21,11 @@ public:
   {
     std::string fname = test_data_dir() + "sample_orbit.h5";
 #ifdef HAVE_HDF5
-    orb_uncorr.reset(new HdfOrbit<EciTod, TimeAcsCreator>(fname));
+    orb_uncorr = std::make_shared<HdfOrbit<EciTod, TimeAcsCreator>>(fname);
 #endif
     t = Time::time_acs(215077459.472);
     if(orb_uncorr) {
-      orb.reset(new OrbitOffsetCorrection(orb_uncorr));
+      orb = std::make_shared<OrbitOffsetCorrection>(orb_uncorr);
     }
   }
   boost::math::quaternion<double> sc_to_sc_corr(Time T) const

@@ -58,7 +58,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<TiePoint> tp(new TiePoint(5));
+  std::shared_ptr<TiePoint> tp = std::make_shared<TiePoint>(5);
   tp->ground_location(std::shared_ptr<GroundCoordinate>(new Ecr(1, 2, 3)));
   tp->id(10);
   tp->is_gcp(true);
@@ -86,7 +86,8 @@ BOOST_AUTO_TEST_CASE(serialization_coll)
 {
   if(!have_serialize_supported())
     return;
-  std::shared_ptr<TiePointCollection> tpcol(new TiePointCollection);
+  std::shared_ptr<TiePointCollection> tpcol =
+      std::make_shared<TiePointCollection>();
   TiePoint tp(5);
   tp.ground_location(std::shared_ptr<GroundCoordinate>(new Ecr(1, 2, 3)));
   tp.id(10);

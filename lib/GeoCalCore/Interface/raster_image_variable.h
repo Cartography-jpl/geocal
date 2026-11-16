@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include "raster_image.h"
 
 namespace GeoCal {
@@ -137,9 +138,9 @@ protected:
       number_tile_sample_(Img.number_sample())
   {
     if(Img.has_map_info())
-      map_info_.reset(new MapInfo(Img.map_info()));
+      map_info_ = std::make_shared<MapInfo>(Img.map_info());
     if(Img.has_rpc())
-      rpc_.reset(new Rpc(Img.rpc()));
+      rpc_ = std::make_shared<Rpc>(Img.rpc());
     if(Img.has_rsm())
       rsm_ = Img.rsm();
     ;

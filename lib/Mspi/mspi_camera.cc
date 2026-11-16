@@ -4,7 +4,7 @@
 #include "constant.h"
 #include "geocal_serialize_support.h"
 #include <algorithm>
-
+#include <memory>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -125,7 +125,7 @@ void MspiCamera::read_config_file(const std::string& File_name,
   // Set up transformation to and from paraxial coordinates.
   //--------------------------------------------------------------------------
 
-  paraxial_transform_.reset(new MspiParaxialTransform(File_name));
+  paraxial_transform_ = std::make_shared<MspiParaxialTransform>(File_name);
 
   //--------------------------------------------------------------------------
   // Small-angle rotations between camera and detector coordinate systems.

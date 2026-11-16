@@ -1,3 +1,4 @@
+#include <memory>
 #include "unit_test_support.h"
 #include "raster_image_multi_band.h"
 #include "raster_image_multi_band_variable.h"
@@ -13,7 +14,7 @@ public:
   OvImage(int Nl, int Ns, int Ov_nl, int Ov_ns, bool Has_ov = true)
     : MemoryRasterImage(Nl, Ns), has_ov(Has_ov)
   {
-    ov.reset(new MemoryRasterImage(Ov_nl, Ov_ns));
+    ov = std::make_shared<MemoryRasterImage>(Ov_nl, Ov_ns);
   }
   std::shared_ptr<RasterImage> overview(int) const override
   {

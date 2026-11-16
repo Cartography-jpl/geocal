@@ -76,7 +76,7 @@ changed; and the plan review after it (§0.10).
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | `make_shared` (about 850 sites) | Phase 5 step 6 |
 | `const_pointer` drops `const` (skeleton review §5.4, §0.6): its 7 callers | Phase 5 step 3 |
-| Backport batch 3 (the log's pending list: the `RsmId` blank field fix, `pytest.SkipTest`, two things to look at) | Before Phase 5 (decided 2026-11-15; its "Before starting") |
+| ~~Backport batch 3~~ Done 2026-11-15 (log): 3 commits on `maintain_1.28` (`dde7e622`), gcc 15.2 and gcc 11.2, not pushed | — |
 | A tag on the last SWIG commit (`swig-final` in the skeleton), the Phase 6 reference | Phase 5 "Before starting" (decided 2026-11-15: yes, a local tag) |
 | ~~Phase 2 on rifle: an MSP build, the Boost ≥ 1.88 path of `boost_pcall.h`, and `ecostress_archive_check`~~ Done 2026-11-14 on rifle (log): MSP build and `ecostress_archive_check` pass; Boost 1.92 builds and passes the C++ tests 214/214 | —. Since then (review pass 1) the test needs ECOSTRESS's `geocal_2.0` branch; rifle pulled it from frenchpeas on 2026-11-15 |
 | ~~New afids packages for frenchpeas~~ Done 2026-11-14 (log): the default env is on the `_2` packages (python 3.14, Boost 1.92, gcc 16, automake 1.20; the generated autotools files regenerated), the python 3.14 `forkserver` failures fixed. `env/gcc14` stays at the minimums (Boost 1.84, python 3.13) on its older packages | — |
@@ -89,12 +89,12 @@ changed; and the plan review after it (§0.10).
 | rifle's edits to MSPI-Shared (`~/Local/MSPI-Shared`, its own repository): no `libboost_system` (Boost 1.92), GEOS 3.15's `CascadedPolygonUnion`, gcc 16 paths in `libtool.local`. ~~Not committed there~~ Committed by the maintainer 2026-11-15 | — |
 | The AirMSPI tests read HDF5 files now (the V001 HDF4 file was regenerated), so the HDF4 path of the AirMSPI readers has no test; `airmspi_dem` has never run past its first step (it stops on #59, a non-strict xfail) | HDF4: the path stays (maintainer, 2026-11-15, §10 "Still open" 17); ~~a small HDF4 test file and a test for it~~ done at the Phase 4 rifle run (`airmspi_synth_hdf4.hdf`, `test_synthetic_hdf4`). `airmspi_dem`: Phase 6, with #59 |
 | The 14 ISIS tests are `manual` (they need large `.cub` files that only exist in a development checkout), so no regular run has them | Note. A run with `--run-manual` in rifle's `build-pixi`, with the cubes in place, before the Phase 6 acceptance |
-| `pytest.SkipTest` (doesn't exist; `pytest.skip`) in two tests, also on `maintain_1.28` | Backport batch 3 (log's pending list) |
+| ~~`pytest.SkipTest` (doesn't exist; `pytest.skip`) in two tests, also on `maintain_1.28`~~ Ported in backport batch 3 (2026-11-15) | — |
 | `make -j` right after an `.am` change sometimes stops with "Makefile.in Error 9" once automake has rewritten `Makefile.in`; rerunning make goes on (seen twice in Phase 3, automake 1.20) | Note; look at it if it gets in the way |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13) |
-| Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15) | After each review pass (§5 "Review passes"); pending list in the log |
+| Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15; batch 3 is on frenchpeas only) | After each review pass (§5 "Review passes"); pending list in the log |
 | ECOSTRESS's own `L1bGeoQaFile.tpcol()` fails on collection 3 files (their tie point datasets are empty); found 2026-11-14, a bug in ECOSTRESS, not geocal | Downstream (§5 "After this plan") |
 | The downstream repositories, the conda package, the merge to `master` | Out of scope (maintainer, 2026-11-13): planned later; advice in §5 "After this plan" |
 
@@ -1721,10 +1721,9 @@ serialization; the SWIG layer (`my_shared_ptr.i` etc.) is not ported to
 * **A tag on the last SWIG commit**, `swig-final` as in the skeleton
   (decided 2026-11-15; a local tag, made on the last commit before step 1,
   not pushed), so Phase 6 can check out and rebuild the reference.
-* **Backport batch 3** (decided 2026-11-15: yes): the log's
-  pending list is short (the `RsmId` blank field fix, `pytest.SkipTest`,
-  two things to look at), and "Before Phase 2" step 4 names this as the
-  last sensible point, since after it every signature differs from 1.28's.
+* ~~**Backport batch 3**~~ Done 2026-11-15 (log, "Backports"): the
+  `RsmId` blank field fix, `pytest.SkipTest`, and a `TypeError` instead
+  of a `SystemError` from the `boost::array` argument typemaps.
 * `script/coverage.sh --cpp-only` as above.
 * Copy `script/boost_to_std_ptr.py` into geocal's `script/` (the same file
   as the skeleton's; downstream repositories get it from geocal, §5 "After
@@ -3034,8 +3033,8 @@ other repositories.
   needs a pull (with the tags: `swig-final`, the last SWIG commit, is a
   local tag on frenchpeas), and its two builds a reconfigure with
   `--without-swig` (which only works with the `configure.ac` fix of
-  2026-11-15). `maintain_1.28` gets backport batch 3 before Phase 5, so
-  it needs the same pull.
+  2026-11-15). `maintain_1.28` has backport batch 3 (`dde7e622`,
+  2026-11-15), so it needs the same pull.
 * **Branches reach rifle by a pull from rifle**, never a push from
   frenchpeas (JPL's firewall allows ssh out, not in). On 2026-11-15 rifle
   pulled `develop_2_0`, `maintain_1.28` and ECOSTRESS's `geocal_2.0`; later

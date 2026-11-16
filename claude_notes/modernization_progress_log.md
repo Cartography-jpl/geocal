@@ -1204,20 +1204,30 @@ All bug fixes go to `maintain_1.28` (maintainer, 2026-11-12; never the behavior 
 batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on `develop_2_0`, add it under
 "Pending" in the same commit.
 
-**Pending** (batch 2 below took everything listed before 2026-11-14 evening). Later batches follow each
+**Pending** (batch 3 below took everything listed before 2026-11-15 evening). Later batches follow each
 review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the same commit.
-* `pytest.SkipTest` doesn't exist (an `AttributeError` instead of a skip): `pytest.skip(...)` in
-  `python/tests/unit/isis_support_test.py` and `geocal_nitf_snip_test.py` (`29284010`, Phase 3 rifle run; both
-  lines are on `maintain_1.28`).
-* Look at for 1.28 (tests, not library bugs, same commit): the ISIS tests' hard coded `.cub` paths (marked
-  `manual` on 2.0), and the AirMSPI tests' data paths (`airmspi_test_data` fixture).
-* `RsmId::read_tre_string`: a partly blank timing group (NRG, NCG, TRG, TCG) or ground reference point
-  dereferenced the empty `boost::optional`s (only the first field was checked); now an `Exception`
-  (`rsm_id.cc`, Phase 4 end of phase checks, found by clang-tidy's `bugprone-unchecked-optional-access`
-  once the type was `std::optional`). With its test in `rsm_id_test.cc` (`failures`).
-* Look at for 1.28: `RsmPolynomial.set_rpc_coeff` raises `SystemError` (triage #75). On 2.0 it was fixed by
-  the `std::array` typemaps (Phase 4 steps 2-4, `21bb3ae3`), not by a library change, so there is nothing to
-  cherry-pick; find out why 1.28's `boost::array<double, 20>` argument typemap fails before porting anything.
+* Nothing yet.
+
+**Done: batch 3, 2026-11-15** (frenchpeas; 3 commits on `maintain_1.28` after `11acb154`, `b11d2992` to
+`dde7e622`, nothing pushed; done before Phase 5, plan §0.10):
+* `RsmId::read_tre_string`: a partly blank timing group or ground reference point is an `Exception`
+  (`fca3cec6`), with a test, `rsm_id/tre_partly_blank` (1.28 has no `failures` case). Run against the unfixed
+  installed library the test fails (no exception raised).
+* `pytest.SkipTest` → `pytest.skip` in `isis_support_test.py` and `geocal_nitf_snip_test.py` (`29284010`).
+* **`RsmPolynomial.set_rpc_coeff` and `SystemError` (triage #75), looked at:** on 1.28 a list or a numpy
+  array works. The `SystemError` is for an argument numpy can't convert (an `Array_double_20` object, a
+  string): the `boost::array` argument typemaps in `swig_rules/include/swig_boost_array.i` returned NULL
+  with no python error set (`to_numpy` clears it). They now raise `TypeError`; test in
+  `swig_crash_fixes_test.py`; the 15 wrappers that use the typemap regenerated (swig 4.4.1, so they also
+  have its runtime changes; the other wrappers, which differed only in version and path comments, were
+  restored). SWIG renames typemap locals (`a`, `numpy`) inside comments and string literals too, and then
+  misses later uses, so the typemap's new text avoids those words.
+* **The ISIS tests' hard coded `.cub` paths and the AirMSPI data paths, looked at, not ported:** they are
+  about which tests run on a development machine with ISIS or the AirMSPI data (rifle), not library bugs.
+  2.0 marks the ISIS ones `manual`, a marker 1.28's `conftest.py` doesn't have, and the AirMSPI tests on
+  1.28 were already handled by the MSPI-Shared backport below. Without ISIS they skip.
+* Checked: the 1.28 env's gcc 15.2 build and the gcc 11.2 build both pass the full C++ suite and the
+  python tests (147 passed, 79 skipped; one more than before, the new test).
 
 **Done: MSPI-Shared fixes (`7259d360`), 2026-11-14, on rifle**, `maintain_1.28` `11acb154` (made in the rifle
 worktree `/ldata/smyth/geocal-1.28-wt`, pushed as `rifle_maintain_1.28`, fast-forwarded into `maintain_1.28` on

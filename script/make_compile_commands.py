@@ -22,12 +22,13 @@ file into the source tree so clangd finds it:
 doesn't need bear or intercept-build (bear's conda build needs a newer glibc
 than some of our hosts have), it just reads the compile lines make would run.
 """
+
+import glob
 import json
 import os
 import re
 import shlex
 import subprocess
-import glob
 import sys
 
 # gcc-only options that clang rejects with "unknown argument" (conda's debug
@@ -44,7 +45,7 @@ if clangd:
     prefix = os.environ.get("CONDA_PREFIX")
     if not prefix:
         sys.exit("--clangd: run inside the pixi environment")
-    gccdir = sorted(glob.glob(f"{prefix}/lib/gcc/x86_64-conda-linux-gnu/*"))[-1]
+    gccdir = max(glob.glob(f"{prefix}/lib/gcc/x86_64-conda-linux-gnu/*"))
     shim = os.path.abspath("clangd_shim")
     os.makedirs(f"{shim}/blitz/llvm", exist_ok=True)
     with open(f"{shim}/blitz/llvm/bzconfig.h", "w") as fh:
@@ -54,8 +55,14 @@ if clangd:
         f"--sysroot={prefix}/x86_64-conda-linux-gnu/sysroot",
         f"-isystem{shim}",
     ]
+# -o Makefile: make runs the rules that remake the Makefile even with -n,
+# and with -B a maintainer mode build then reruns aclocal and automake
+# (which rewrites Makefile.in, then fails), and no compile line is printed.
 out = subprocess.run(
-    ["make", "-n", "-B", *targets], capture_output=True, text=True, check=False
+    ["make", "-n", "-B", "-o", "Makefile", *targets],
+    capture_output=True,
+    text=True,
+    check=False,
 ).stdout
 out = out.replace("\\\n", " ")
 cwd = os.getcwd()
@@ -80,7 +87,9 @@ for line in out.splitlines():
     # The compiler may have a prefix, e.g. conda's activated compiler is
     # x86_64-conda-linux-gnu-c++.
     compiler = os.path.basename(args[0])
-    if not srcs or not compiler.endswith(("g++", "gcc", "c++", "cc", "clang", "clang++")):
+    if not srcs or not compiler.endswith(
+        ("g++", "gcc", "c++", "cc", "clang", "clang++")
+    ):
         continue
     # Drop dependency tracking and output options clang doesn't need.
     keep, skip = [], 0
@@ -97,8 +106,9 @@ for line in out.splitlines():
         else:
             keep.append(a)
     f = os.path.abspath(srcs[-1])
-    entries.append({"directory": cwd, "file": f,
-                    "arguments": keep[:1] + extra + keep[1:]})
+    entries.append(
+        {"directory": cwd, "file": f, "arguments": keep[:1] + extra + keep[1:]}
+    )
 with open("compile_commands.json", "w") as fh:
     json.dump(entries, fh, indent=1)
 print(f"wrote {len(entries)} entries to {cwd}/compile_commands.json")

@@ -3,11 +3,12 @@
 **Date:** 2026-10-22 (revised the same day after maintainer feedback; updated 2026-11-07 from the finished skeleton
 rehearsal, §0, then from an independent review of this plan, §0.5; updated 2026-11-09 from the skeleton's fresh review
 and its serialization/Blitz plan, §0.6)
-**Status (2026-11-15):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
+**Status (2026-11-16):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
-(2026-11-14), review pass 1 and Phase 3 (2026-11-15), and Phase 4 with its rifle run and the plan review
-after it (2026-11-15). Phases 5–8 have not started. What is still open from the finished phases, and who owns it, is in
+(2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
+after it (2026-11-15), and Phase 5 on frenchpeas (2026-11-16; its rifle run and plan review are next). Phases
+6–8 have not started. What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
 Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9) and after Phase 4 on 2026-11-15 (§0.10).
 **Where the record is:** `modernization_progress_log.md` has what each finished step did, measured and found.
@@ -24,7 +25,8 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 5 (`std::shared_ptr`), starting with its "Before starting" list (§5).
+**Next:** the Phase 5 rifle run (C++ only; §5 Phase 5 "End of phase", §12), then the plan review after
+Phase 5 (§0.11), then Phase 6 (nanobind) right away: the Python bindings don't build until it is done.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -41,7 +43,7 @@ documents get some facts wrong, so every number below was measured from the
 current tree (`git ls-files`, generated `*_wrap.cc` excluded) and from the
 reference pixi environment at `../geocal-build/build-pixi`.
 
-## Current state and open items (2026-11-15)
+## Current state and open items (2026-11-16)
 
 Checked against the tree at `87e2ec2a` (Phase 4 done, its rifle run merged; §0.10).
 
@@ -61,9 +63,12 @@ the MSPI-Shared build pass; the ISIS tests are `manual`; ISIS and MSPI-Shared ar
 environments, `CLAUDE.md`) and the plan review after it (§0.9). **Phase 4** (`std::optional`, `std::array`;
 2026-11-15): steps 1–5, the end of phase checks on frenchpeas, and **the Phase 4 rifle run** (MSP and
 MSPI-Shared builds pass; a small HDF4 AirMSPI file and a test for the HDF4 path) (log, "Phase 4"); no archive
-changed; and the plan review after it (§0.10).
+changed; and the plan review after it (§0.10). **Phase 5** (`std::shared_ptr`; 2026-11-16, frenchpeas):
+the baseline on the tag `swig-final` (`geocal-build/phase5_baseline`), steps 1–6 and 8 (7, optional, skipped),
+ECOSTRESS `geocal_2.0` `4ebd7c1`, and the end of phase checks (C++ only) (log, "Phase 5"). No archive changed.
 
-**Next:** Phase 5 (`std::shared_ptr`), starting with its "Before starting" list (§5).
+**Next:** the Phase 5 rifle run (C++ only, §12), then the plan review after Phase 5 (§0.11), then Phase 6.
+Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5–6 window").
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
 
@@ -74,13 +79,13 @@ changed; and the plan review after it (§0.10).
 | The triage's Phase 6 rows (#59, 66, 67, 69–77; #60 and #65 closed, and #75's `set_rpc_coeff` and part of #73 fixed, by Phase 4): SWIG wrapper bugs and API gaps, kept as expected failures and xfails | Phase 6 |
 | The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
-| `make_shared` (about 850 sites) | Phase 5 step 6 |
-| `const_pointer` drops `const` (skeleton review §5.4, §0.6): its 7 callers | Phase 5 step 3 |
+| ~~`make_shared` (about 850 sites)~~ Done 2026-11-16 (Phase 5 step 6): 371 sites in 126 files, the rest were already `make_shared` after the script | — |
+| ~~`const_pointer` drops `const` (skeleton review §5.4, §0.6): its 7 callers~~ Done 2026-11-16 (Phase 5 step 3): none writes through it; said in its comment | — |
 | ~~Backport batch 3~~ Done 2026-11-15 (log): 3 commits on `maintain_1.28` (`dde7e622`), gcc 15.2 and gcc 11.2, not pushed | — |
-| A tag on the last SWIG commit (`swig-final` in the skeleton), the Phase 6 reference | Phase 5 "Before starting" (decided 2026-11-15: yes, a local tag) |
+| ~~A tag on the last SWIG commit~~ Done 2026-11-16: `swig-final` (`10c6204d`), local, not pushed | — |
 | ~~Phase 2 on rifle: an MSP build, the Boost ≥ 1.88 path of `boost_pcall.h`, and `ecostress_archive_check`~~ Done 2026-11-14 on rifle (log): MSP build and `ecostress_archive_check` pass; Boost 1.92 builds and passes the C++ tests 214/214 | —. Since then (review pass 1) the test needs ECOSTRESS's `geocal_2.0` branch; rifle pulled it from frenchpeas on 2026-11-15 |
 | ~~New afids packages for frenchpeas~~ Done 2026-11-14 (log): the default env is on the `_2` packages (python 3.14, Boost 1.92, gcc 16, automake 1.20; the generated autotools files regenerated), the python 3.14 `forkserver` failures fixed. `env/gcc14` stays at the minimums (Boost 1.84, python 3.13) on its older packages | — |
-| The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: ~~one include in Phase 3~~ (done 2026-11-14, ECOSTRESS `geocal_2.0` `77f1cf1`), ~~two lines in Phase 4~~ (done 2026-11-15, `1f54a6c`), then every pointer in Phase 5, which converts the branch's `lib/` (§5 Phases 4–5, "The ECOSTRESS C++ library" steps E3 and E4) | Phase 5: the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
+| The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: ~~one include in Phase 3~~ (done 2026-11-14, ECOSTRESS `geocal_2.0` `77f1cf1`), ~~two lines in Phase 4~~ (done 2026-11-15, `1f54a6c`), ~~then every pointer in Phase 5~~ (done 2026-11-16, `4ebd7c1`; §5 Phases 4–5, "The ECOSTRESS C++ library" steps E3 and E4). Each later API change needs the same | The phase that changes the API, on the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
 | ~~The 4 bug fixes of Phase 2~~ Ported in backport batch 2 (2026-11-14) | — |
 | ~~rifle's MSPI-Shared fixes (`7259d360`) for `maintain_1.28`~~ Ported on rifle 2026-11-14 (log): `maintain_1.28` `11acb154` | — |
 | ~~`geocal.pc` assumes a libtool consumer: `-R` in its `Libs`, which gcc rejects~~ Done 2026-11-15 (maintainer: fix it in the shared m4): `-R` is `-Wl,-rpath,` in the shared macros, `geocal.pc.in` and `geocal.am`, and `geocal.pc` names VICAR RTL and carto (`GEOCAL_PC_EXTRA_LIBS`). `pkg-config --cflags --libs geocal` links with conda's g++, the system g++ and clang++. The m4 change has to go upstream (§12) | §12 |
@@ -1623,6 +1628,14 @@ From the skeleton's notes, still to apply: the skeleton fixed
 python, not an `Array_double_3` object (release note).
 
 ### Phase 5: `std::shared_ptr` (GeoCal 2.0 API break)
+**Status (2026-11-16): done on frenchpeas** (log, "Phase 5"); the rifle run and the plan review are left.
+Corrections to the text below, found doing it: step 6 changed 371 sites, not about 850 (the script had
+already turned the `boost::make_shared` calls into `std::make_shared`, and clang-tidy skips some sites); and
+`make golden-update` is not a no-op on frenchpeas (it rewrites the three least squares fit archives,
+`fresh_write_machine_dependent`, at about 1e-9, with the binary from before the conversion too: the
+environment, not Phase 5), so step 4 was checked with `golden_archive/rewrite_identical` and
+`make golden-check`.
+
 *Rewritten 2026-11-15 (§0.10) from a dry run of the script over the tree and
 a check of what the build does in the window.* `boost::shared_ptr` →
 `std::shared_ptr` in the C++ and the serialization (§3.2), with the
@@ -2961,6 +2974,7 @@ yet there:
 | `env/Makefile`: `make update-env PIXI_LOCKED=no` fails, because make exports the variable and pixi 0.83 reads `PIXI_LOCKED` itself (2026-11-14) | Its env directory has no `Makefile` (checked 2026-11-14) | Nothing, unless it copies geocal's: take the `unexport PIXI_LOCKED` line with it |
 | **Phase 4 (2026-11-15), `std::array` in SWIG:** `%python_attribute_std_array` was an alias of the boost macro, whose setter raises `RuntimeError` for a wrong length; geocal's copy now returns `std::array` and has a separate setter (`_v_NAME_set`, not an overload, which would make it a `TypeError`) through the argument typemap, so a wrong length is a `ValueError` and the member is left alone. Also: an array of a type numpy can't hold works with SWIG's own `std_array.i` next to the numpy typemaps; `std::ptrdiff_t` arrays need their own typemaps (no numpy converter); a non-const `std::array&` output argument needs an `OUTPUT` typemap, or python can't call the function | The skeleton is on nanobind; its last SWIG copy (`277b657`) has the alias | Nothing for the skeleton's nanobind code. For a SWIG project that takes `swig_rules` from geocal or `277b657` (framework): take geocal's `swig_boost_array.i` and `swig_boost_array_inc.i` |
 | **Phase 5 (2026-11-16):** geocal's ruff (FURB167, FURB188) flags `script/boost_to_std_ptr.py`: `re.M` → `re.MULTILINE`, the `.sample`/`.in` suffix strip → `str.removesuffix`. Behavior unchanged (same dry run totals) | The skeleton's copy has the old spelling | Take geocal's copy, so the two files are the same again |
+| **Phase 5 (2026-11-16):** `script/make_compile_commands.py` (so `make lint`) found no source file in a maintainer mode build: make runs the rules that remake the Makefile even under `-n`, and with `-B` that reruns aclocal and automake, which fails, so no compile line is printed. Fixed with `-o Makefile`. (Also ruff: import order, `max` for `sorted()[-1]`.) | The same file (`script/make_compile_commands.py`) without `-o Makefile` | Take geocal's copy |
 
 Still true and not new: until geocal's Phase 6, geocal copies only from the
 skeleton's last SWIG commit `277b657` (Phase 0 step 4a), so none of the
@@ -3028,11 +3042,23 @@ other repositories.
   rules (`277b657`), which the skeleton itself no longer uses (it is on
   nanobind), so there is nothing to push unless another SWIG project
   (framework) takes its rules from there; §11.2 has the row.
-* **ECOSTRESS `geocal_2.0` has a new commit** (Phase 4, `1f54a6c`, the two
-  `std::array` lines; not pushed). rifle pulled it for the Phase 4 run.
+* **ECOSTRESS `geocal_2.0` has new commits** (Phase 4, `1f54a6c`, the two
+  `std::array` lines, which rifle pulled for the Phase 4 run; Phase 5,
+  `4ebd7c1`, the script over `lib/`, 2026-11-16). Not pushed; rifle needs
+  to pull `4ebd7c1` before its Phase 5 run.
+* **`swig_rules/lib` was changed in place (Phase 5, 2026-11-16):**
+  `serialize_shared_ptr.h` (`std::shared_ptr`, `noexcept` for
+  `BOOST_SP_NOEXCEPT`, `<memory>`, a comment on the unchanged archive
+  format), `weak_ptr_serialize_support.h` (a comment), and the script's
+  conversion of the rest of `swig_rules/lib`. Its upstream is the
+  skeleton's SWIG era rules (`277b657`); the skeleton did the same
+  conversion in its S4 (`760c38d`) and is on nanobind now, so as for
+  Phase 4: nothing to push unless a SWIG project (framework) takes its
+  rules from there. Phase 6 replaces `swig_rules` anyway.
 * **Before rifle's Phase 5 run** (plan review after Phase 4, §0.10): rifle
-  needs a pull (with the tags: `swig-final`, the last SWIG commit, is a
-  local tag on frenchpeas), and its two builds a reconfigure with
+  needs a pull of `develop_2_0` (with the tags, `git pull --tags`:
+  `swig-final`, the last SWIG commit `10c6204d`, is a local tag on
+  frenchpeas) and of ECOSTRESS `geocal_2.0` (`4ebd7c1`), and its two builds a reconfigure with
   `--without-swig` (which only works with the `configure.ac` fix of
   2026-11-15). `maintain_1.28` has backport batch 3 (`dde7e622`,
   2026-11-15), so it needs the same pull.

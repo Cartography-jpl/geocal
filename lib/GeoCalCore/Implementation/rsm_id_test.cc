@@ -125,4 +125,36 @@ BOOST_AUTO_TEST_CASE(tre_string_concurrent)
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
+BOOST_AUTO_TEST_CASE(tre_partly_blank)
+{
+  // A timing group or ground reference point with some but not all of
+  // its fields blank is an error. Only the first field used to be
+  // checked, and the blank ones were then dereferenced (backport of the
+  // develop_2_0 fix).
+  boost::shared_ptr<RsmId> rid = rsm->rsm_id();
+  std::string t = rid->tre_string();
+  BOOST_CHECK_NO_THROW(RsmId::read_tre_string(t));
+  // Position of the coordinate converter type, which follows the four
+  // timing fields (NRG, NCG 8 characters, TRG, TCG 21).
+  std::size_t pos = 80 + 40 * 4 + 4 + 2 * 4 + 9 + 8 + 8 + 21 * 2;
+  BOOST_CHECK_EQUAL(t[pos], 'G');
+  std::size_t tpos = pos - (8 + 8 + 21 * 2);
+  std::string part = t;
+  if(part.substr(tpos, 8) == std::string(8, ' '))
+    part.replace(tpos, 8, "       5");
+  else
+    part.replace(pos - 21, 21, std::string(21, ' '));
+  BOOST_CHECK_THROW(RsmId::read_tre_string(part), Exception);
+  // The ground reference point (GRPX, GRPY, GRPZ, 21 characters each,
+  // after the 12 converter numbers and the 8 vertices).
+  rid->ground_reference_point(
+      cconv->convert_from_coordinate(rsm->rsm_base()->min_x() + 1e-3,
+                                     rsm->rsm_base()->min_y() + 1e-3, 1000.0));
+  std::string t2 = rid->tre_string();
+  BOOST_CHECK_NO_THROW(RsmId::read_tre_string(t2));
+  std::size_t gpos = pos + 1 + 12 * 21 + 8 * 3 * 21;
+  t2.replace(gpos + 2 * 21, 21, std::string(21, ' '));
+  BOOST_CHECK_THROW(RsmId::read_tre_string(t2), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

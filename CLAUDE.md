@@ -202,6 +202,9 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
 - Boost Test framework for unit tests
 - Use `operator<<` for printing (automatically wrapped to Python `__str__`)
 - Use `std::shared_ptr` (`boost::shared_ptr` until Phase 5 of the modernization plan; `script/boost_to_std_ptr.py` converts code that still uses it)
+- For a `shared_ptr` that doesn't own the object (a stack or member object), use `to_ptr` or `const_pointer`
+  (`null_deleter.h`), not `std::shared_ptr<T>(p, null_deleter())`, which takes over `shared_from_this()` of a class
+  with `std::enable_shared_from_this`. `const_pointer` drops `const`: don't write through it.
 
 ## Documentation
 

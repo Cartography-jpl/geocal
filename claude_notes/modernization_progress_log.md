@@ -2449,3 +2449,60 @@ in each other's way, and the whole change built at the first try.
 * `script/boost_to_std_ptr.py` copied from the skeleton (`56d00cf`), with geocal's ruff fixes (§11 row).
   Dry run: 4,945 changes in 479 of 716 files, as in the plan.
 * `CLAUDE.md`: a section on the Phase 5–6 window.
+
+### 2026-11-16: Phase 5 steps 1–4 (the conversion, the pointers, the archives)
+
+* **Before step 1:** `build-pixi`, `build-gcc14`, `build-newest` and `build-clang` reconfigured with their own
+  arguments plus `--without-swig` (rerun from `config.status`'s `ac_cs_config`). Each says "Generate SWIG
+  wrappers: no", and `make -n -W <geocal_time.h> geocal-check` has no SWIG line and no `_wrap.cc` (60 compile
+  lines). `build-werror`, `build-noser`, `build-asan` and the coverage build aren't maintainer mode.
+* **Step 1** (`6b335646`): the script, 4,945 changes in 479 files. By hand: `BOOST_SP_NOEXCEPT` → `noexcept`
+  and `<memory>` in `serialize_shared_ptr.h`, and `<vector>` in `rsm_rational_polynomial.h` (the only file
+  that needed an include; Boost's header used to bring it). `make format` (rewraps only in the 479 files).
+  Build: no error, no warning. `geocal-check` 213/213 (the baseline's 214 less `ecostress_archive_check`,
+  which runs separately), `golden-check`, `make picmtch5`, `format-check` ok.
+* **Step 5, done with step 1** (ECOSTRESS `geocal_2.0` `4ebd7c1`, not pushed): the script over its `lib`, 370
+  changes in 43 files, nothing reported, not reformatted. `ecostress_archive_check` 9 ok, 0 failed, 0
+  skipped.
+* **Step 2** (`d87e8a66`): `to_ptr` and `const_pointer` use the aliasing constructor from a
+  `shared_ptr<void>`. The new test `observer/shared_from_this_owner` (the skeleton's, with a stack object
+  passed to `to_ptr` and `const_pointer` too) failed before the change: on an object no `shared_ptr` owns,
+  they set its `weak_this`. `argus_orbit.cc`: the six `shared_ptr(p, null_deleter())` are `const_pointer`,
+  and its own `null_deleter` struct is gone. `serialize_shared_ptr.h`: comment on the unchanged archive format
+  (`our_shared_ptr::reset` already used an empty-owner aliasing pointer, Phase 2's gcc 16 fix). Its own
+  `boost::serialization::null_deleter` is now unused; left, as in the skeleton.
+* **Step 3** (`d9253f03`): the 7 `const_pointer` callers only read (each wraps the pointer in a local
+  `SubRasterImage`, `RasterAveraged` or `ImageMaskAveraged` read through const references:
+  `interest_point_detect`, `match_mask`, `set_ref_img`, which copies). The callees can't take
+  `shared_ptr<const T>` (those classes can also write), so the function's comment says so.
+* **Step 4** (no change): `golden-check` passes (all archives load, and are rewritten byte for byte,
+  `rewrite_identical`). `GEOCAL_GOLDEN_UPDATE=1 make ecostress-archive-check`: 9 ok, no file changed.
+  **`make golden-update` is not a no-op, and the plan was wrong to expect it:** it rewrites the three
+  `fresh_write_machine_dependent` archives (`RsmLowOrderPolynomial`, `RsmMultiSection`, `RsmRpPlusGrid`,
+  least squares fits) from fresh objects, which differ at about 1e-9 from the files written on 2026-11-10.
+  The pre-conversion `geocal_test_all` (`build-werror`, built from `fc31da55` by the baseline) writes the
+  same bytes as the converted one for all three, with or without one BLAS thread. So the difference is the
+  environment since 2026-11-10, not Phase 5. The files were left as they are; the other 156 come out the
+  same.
+
+### 2026-11-16: Phase 5 steps 6–8 (`make_shared`, release notes)
+
+* **Step 6** (`ed73b786`): `modernize-make-shared` alone over the 435 files, `--export-fixes` per file, merged
+  with `clang-apply-replacements` (headers edited once): 371 sites in 126 files, 213 in tests. The plan's
+  "about 850" counted every `p(new X(...))`; the check only takes those whose pointer type is `X` itself.
+  The check inserts `#include <memory>` with a blank line before or after; those blank lines were removed
+  (and two it left inside an argument list). Then the full lint (`make lint`'s flags) found one more thing
+  the conversion uncovered: `readability-redundant-smartptr-get` in `GdalDataset::is_closed`, fixed. After
+  that clang-tidy is clean on all 435 files.
+* **How to lint in the window:** `make lint` gets no files in a maintainer mode build (its `make -n -B`
+  tries to remake `Makefile.in`), and running it overwrites `compile_commands.json`. What works: in
+  `build-pixi`, `MAKEFLAGS="-o $S/Makefile.in -o Makefile -o config.status -o $S/configure -o $S/aclocal.m4
+  -o config.h -o stamp-h1" python $S/script/make_compile_commands.py --clangd libgeocal.la geocal_test_all
+  _swig_wrap.la` (`S` the source directory as the build sees it, `../../geocal-repo`), the `lint_files.txt`
+  line of the `lint` rule, then `xargs -P 12 -n 1 sh $S/script/run_clang_tidy.sh --quiet
+  --warnings-as-errors='*' --config-file=$S/.clang-tidy < lint_files.txt`. Don't lint from `build-werror`:
+  under `-Werror` clang turns gcc's `-Wlogical-op` etc. and Boost.Test's `__COUNTER__` into errors.
+* **Step 7** (observer lists as `std::vector`): skipped. Optional in the plan, and only tidiness.
+* **Step 8:** `RELEASE_NOTES_2.0.md`: "`std::shared_ptr` instead of `boost::shared_ptr`" (the script, the
+  includes, `to_ptr`/`const_pointer`, archives unchanged), and under build notes the `--without-swig` fix
+  (the handoff noted it had no line). `CLAUDE.md`: `to_ptr`/`const_pointer`.

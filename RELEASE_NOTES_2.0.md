@@ -153,6 +153,33 @@ Python:
 Archives are unchanged: old archives load, and an object is written with
 the same bytes as before.
 
+### `std::shared_ptr` instead of `boost::shared_ptr`
+
+C++: GeoCal uses the standard smart pointers everywhere:
+`boost::shared_ptr`, `boost::weak_ptr`, `boost::make_shared` and
+`boost::dynamic_pointer_cast` are now `std::shared_ptr`, `std::weak_ptr`,
+`std::make_shared` and `std::dynamic_pointer_cast`. Code that uses
+GeoCal has to change the same way. `script/boost_to_std_ptr.py` does it:
+
+    python <geocal source>/script/boost_to_std_ptr.py [--dry-run] DIR...
+
+It changes the names and replaces the Boost smart pointer includes with
+`<memory>`, and lists what needs a person to look at it
+(`boost::scoped_ptr`, `BOOST_SP_*` macros, `using boost::shared_ptr`).
+The Boost headers also brought in other standard headers, so a file may
+then need one of those included (GeoCal needed one `<vector>`).
+
+`to_ptr` and `const_pointer` (`null_deleter.h`), which make a pointer
+that doesn't own the object, now use the aliasing constructor. A pointer
+made as `std::shared_ptr<T>(p, null_deleter())` to an object of a class
+with `std::enable_shared_from_this` that no `shared_ptr` owns yet takes
+over that object's `shared_from_this()`, so use `to_ptr` or
+`const_pointer` instead. `const_pointer` gives a pointer to non-const
+`T`: only use it where nothing writes through the pointer.
+
+Archives are unchanged: archives written with `boost::shared_ptr` load,
+and an object is written with the same bytes as before.
+
 ### Type check failures raise `TypeError` instead of `RuntimeError`
 
 Python code that rejects an argument because it has the wrong type now
@@ -277,6 +304,14 @@ removed; the Python `geocal.IgcMsp` (on top of the `msp_swig` wrapper)
 replaced it long ago.
 
 ## Build notes
+
+### `--without-swig` turns off wrapper generation
+
+`configure --without-swig` used to leave the rules that regenerate the
+SWIG wrappers in place in a maintainer mode build (`--enable-maintainer-mode`),
+so a changed header still ran SWIG, which then failed. It now turns them
+off ("Generate SWIG wrappers: no"), and the build uses the committed
+wrappers.
 
 ### ISIS and MSPI-Shared are tested in separate environments
 

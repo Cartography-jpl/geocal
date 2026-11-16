@@ -72,7 +72,8 @@ covered lines as the baseline, counted without the wrapper-only header code), an
 builds pass, no source change) (log, "Phase 5" and "Phase 5 rifle run"), and the plan review after it
 (§0.11). No archive changed.
 
-**Next:** Phase 6, from its "Before starting" list.
+**Next:** Phase 6's steps. Its "Before starting" list is done (2026-11-16) except on rifle: the ISIS
+`--run-manual` run (item 1, when the cubes are back) and `make update-env` after the pull (item 4).
 Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5–6 window").
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.

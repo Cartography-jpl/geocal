@@ -1,0 +1,531 @@
+#include "serialize_function.h"
+#include "serialize_shared_ptr.h"
+#include "weak_ptr_serialize_support.h"
+#include <atomic>
+#include <cerrno>
+#include <system_error>
+#include <fcntl.h>
+#include <fstream>
+#include <ios>
+#include <memory>
+#include <new>
+#include <spanstream>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#ifdef CXX_PYTHON_RULES_HAVE_BOOST_SERIALIZATION
+#include <boost/archive/polymorphic_binary_iarchive.hpp>
+#include <boost/archive/polymorphic_binary_oarchive.hpp>
+#include <boost/archive/polymorphic_xml_iarchive.hpp>
+#include <boost/archive/polymorphic_xml_oarchive.hpp>
+#include <boost/iostreams/categories.hpp>
+#include <boost/iostreams/filter/gzip.hpp>
+#include <boost/iostreams/filtering_stream.hpp>
+#endif
+using namespace CXX_PYTHON_RULES_NAMESPACE;
+
+//-----------------------------------------------------------------------
+// The archive base directory (see serialize_function.h).
+//-----------------------------------------------------------------------
+
+namespace {
+thread_local std::filesystem::path archive_base_dir;
+}
+
+const std::filesystem::path&
+CXX_PYTHON_RULES_NAMESPACE::archive_base_directory()
+{
+  return archive_base_dir;
+}
+
+std::filesystem::path CXX_PYTHON_RULES_NAMESPACE::set_archive_base_directory(
+    std::filesystem::path Dir)
+{
+  std::swap(Dir, archive_base_dir);
+  return Dir;
+}
+
+std::filesystem::path
+CXX_PYTHON_RULES_NAMESPACE::resolve_archive_path(const std::filesystem::path& P)
+{
+  if(P.is_absolute() || archive_base_dir.empty())
+    return P;
+  return archive_base_dir / P;
+}
+
+namespace {
+std::atomic<bool> skip_weak_ptr_handling_val = false;
+}
+
+//-----------------------------------------------------------------------
+/// As described in weak_ptr_serialize_support.h, writing an archive goes
+/// through the serialization twice: once to mark the objects we
+/// encounter, and once to write, keeping only the weak_ptrs to marked
+/// objects. If you don't need that for std::weak_ptr, turn it off to
+/// avoid the cost of the first pass.
+//-----------------------------------------------------------------------
+
+bool CXX_PYTHON_RULES_NAMESPACE::skip_weak_ptr_handling()
+{
+  return skip_weak_ptr_handling_val;
+}
+
+void CXX_PYTHON_RULES_NAMESPACE::skip_weak_ptr_handling(bool Skip)
+{
+  skip_weak_ptr_handling_val = Skip;
+}
+
+#ifdef CXX_PYTHON_RULES_HAVE_BOOST_SERIALIZATION
+//-----------------------------------------------------------------------
+/// Return true if we were built with serialization support, false
+/// otherwise.
+//-----------------------------------------------------------------------
+
+bool CXX_PYTHON_RULES_NAMESPACE::have_serialize_supported()
+{
+  return true;
+}
+
+namespace {
+using boost::serialization::make_nvp;
+// The element name of the top object. "geocal_object" for compatibility
+// with archives written before this code was shared.
+constexpr const char* top_name = "geocal_object";
+
+//-----------------------------------------------------------------------
+// ": " and the system's reason for a failed open, if there is one. errno
+// is cleared before opening: std::fstream doesn't promise to set it.
+// std::generic_category().message is thread safe, unlike strerror.
+//-----------------------------------------------------------------------
+
+std::filesystem::path clear_errno(const std::filesystem::path& Fname)
+{
+  errno = 0;
+  return Fname;
+}
+
+std::string errno_text()
+{
+  if(errno == 0)
+    return "";
+  return ": " + std::generic_category().message(errno);
+}
+
+//-----------------------------------------------------------------------
+// The first error writing a file: what CheckedSink records.
+//-----------------------------------------------------------------------
+
+struct WriteError {
+  std::string reason; // empty: no error
+};
+
+//-----------------------------------------------------------------------
+// The end of OutputFile's filter chain: passes the data to the file's
+// buffer, and throws on a short write. A std::ofstream at the end of the
+// chain would report a short write only by the count it returns, and the
+// gzip filter retries such a write forever (a full disk hung the
+// program). Boost.Iostreams swallows a sink's exceptions while flushing
+// and closing the chain, so the sink also records the error, which
+// OutputFile::close checks. The record is shared: the chain copies the
+// sink.
+//-----------------------------------------------------------------------
+
+class CheckedSink {
+public:
+  using char_type = char;
+  using category = boost::iostreams::sink_tag;
+  CheckedSink(std::ofstream& F, std::shared_ptr<WriteError> Err)
+    : f(&F), err(std::move(Err))
+  {
+  }
+  std::streamsize write(const char* S, std::streamsize N)
+  {
+    if(err->reason.empty()) {
+      errno = 0;
+      if(f->rdbuf()->sputn(S, N) == N)
+        return N;
+      err->reason =
+          errno != 0 ? std::generic_category().message(errno) : "write failed";
+    }
+    throw std::runtime_error(err->reason);
+  }
+private:
+  std::ofstream* f;
+  std::shared_ptr<WriteError> err;
+};
+
+//-----------------------------------------------------------------------
+// A file opened for writing (reading), gzip compressed (decompressed)
+// if its name ends in ".gz". Opening errors throw, naming the file.
+//
+// The data goes to a temporary file in the same directory, which close()
+// renames to the file name. So a write that fails (a full disk, an
+// exception part way through) leaves an existing file as it was, rather
+// than a truncated one, and a reader never sees a file that is half
+// written. Exceptions: if the name is something other than a regular file
+// (/dev/stdout, a pipe), or we can't create a file in the directory, we
+// write to the name directly. A symbolic link stays, and the file it
+// points to is replaced.
+//
+// Call close() after the archive is destroyed (its destructor writes the
+// closing tag): it writes the rest of the data, and throws if any write
+// failed. The destructor only cleans up after an error. The stream has no
+// exception mask on purpose: a failed write in the archive's destructor
+// would then call std::terminate. A write error sets badbit instead, and
+// the record or close() reports it.
+//-----------------------------------------------------------------------
+
+class OutputFile final {
+public:
+  explicit OutputFile(const std::filesystem::path& Fname)
+    : fname(Fname), dest(Fname)
+  {
+    create_temporary();
+    f.open(clear_errno(tmp.empty() ? Fname : tmp));
+    if(!f) {
+      std::string msg = "Trouble opening file " + Fname.string() +
+                        " for writing" + errno_text();
+      remove_temporary();
+      throw std::runtime_error(msg);
+    }
+    if(Fname.extension() == ".gz")
+      sb.push(boost::iostreams::gzip_compressor());
+    sb.push(CheckedSink(f, err));
+  }
+  std::ostream& stream() { return os; }
+  void close()
+  {
+    os.flush();
+    sb.reset(); // closes the filter chain: writes the gzip trailer
+    clear_errno(fname);
+    f.close();
+    throw_if_error();
+    if(f.fail() || os.bad())
+      throw std::runtime_error("Trouble writing file " + fname.string() +
+                               errno_text());
+    if(!tmp.empty()) {
+      clear_errno(fname);
+      if(std::rename(tmp.c_str(), dest.c_str()) != 0)
+        throw std::runtime_error("Trouble writing file " + fname.string() +
+                                 errno_text());
+      tmp.clear();
+    }
+  }
+  OutputFile(const OutputFile&) = delete;
+  OutputFile& operator=(const OutputFile&) = delete;
+  // Without a close() that succeeded, the write failed: remove the
+  // temporary file.
+  ~OutputFile() { remove_temporary(); }
+  // If a write failed, throw an exception naming the file and the reason.
+  void throw_if_error() const
+  {
+    if(!err->reason.empty())
+      throw std::runtime_error("Trouble writing file " + fname.string() + ": " +
+                               err->reason);
+  }
+private:
+  // Create the temporary file, setting tmp to its name and dest to the
+  // file it will replace. tmp is left empty if we should write to fname
+  // directly.
+  void create_temporary()
+  {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path p(fname);
+    fs::file_status st = fs::symlink_status(p, ec);
+    if(!ec && fs::is_symlink(st)) {
+      // Replace what the link points to, not the link.
+      fs::path target = fs::weakly_canonical(p, ec);
+      if(ec)
+        return;
+      p = target;
+      st = fs::status(p, ec);
+    }
+    if(fs::exists(st) && !fs::is_regular_file(st))
+      return;
+    static std::atomic<unsigned> count{0};
+    // The name is unique for this process and call, and O_EXCL makes sure
+    // nothing else has it. open() gives the file the permissions a new
+    // file gets (the umask applies).
+    std::string t = p.string() + ".tmp" + std::to_string(getpid()) + "_" +
+                    std::to_string(count++);
+    int fd = ::open(t.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0666);
+    if(fd == -1)
+      return;
+    ::close(fd);
+    // Keep the permissions of a file we are replacing.
+    if(struct stat old{}; fs::exists(st) && stat(p.c_str(), &old) == 0)
+      chmod(t.c_str(), old.st_mode & 07777);
+    tmp = t;
+    dest = p;
+  }
+  void remove_temporary() noexcept
+  {
+    if(tmp.empty())
+      return;
+    if(f.is_open())
+      f.close();
+    unlink(tmp.c_str());
+    tmp.clear();
+  }
+  std::filesystem::path fname;
+  // The temporary file we are writing (empty if we write to fname
+  // directly), and the file it replaces.
+  std::filesystem::path tmp, dest;
+  std::shared_ptr<WriteError> err = std::make_shared<WriteError>();
+  // Declaration order matters: the filter (sb, which may hold
+  // compressed data still to write) is destroyed before the file (f).
+  std::ofstream f;
+  boost::iostreams::filtering_ostreambuf sb;
+  std::ostream os{&sb};
+};
+
+class InputFile final {
+public:
+  explicit InputFile(const std::filesystem::path& Fname) : f(clear_errno(Fname))
+  {
+    if(!f)
+      throw std::runtime_error("Trouble opening file " + Fname.string() +
+                               errno_text());
+    if(Fname.extension() == ".gz")
+      sb.push(boost::iostreams::gzip_decompressor());
+    sb.push(f);
+  }
+  std::istream& stream() { return is; }
+private:
+  std::ifstream f;
+  boost::iostreams::filtering_istreambuf sb;
+  std::istream is{&sb};
+};
+
+//-----------------------------------------------------------------------
+// Go through the serialization once, marking all pointers we encounter
+// (see skip_weak_ptr_handling). The scope's marks start empty, so
+// skipping the first pass means no weak_ptr to a GenericObject is kept.
+//-----------------------------------------------------------------------
+
+void mark_pointer(const std::shared_ptr<GenericObject>& Obj)
+{
+  if(skip_weak_ptr_handling())
+    return;
+  std::ostringstream os_first_pass;
+  boost::archive::polymorphic_binary_oarchive oa(os_first_pass);
+  oa << make_nvp(top_name, Obj);
+  // Don't actually want output, just side effect of marking pointers
+}
+
+template<class OArchive>
+void write(std::ostream& Os, const std::shared_ptr<GenericObject>& Obj)
+{
+  // Marks of our own for the mark pass and the write, so a write nested
+  // in this one doesn't disturb them (weak_ptr_serialize_support.h).
+  PtrSerializeScope scope;
+  mark_pointer(Obj);
+  OArchive oa(Os);
+  oa << make_nvp(top_name, Obj);
+}
+
+//-----------------------------------------------------------------------
+// Write Obj to a file with the archive OArchive. If the archive throws
+// because a write failed (boost reports "output stream error"), throw
+// the recorded error instead, which names the file and the reason.
+//-----------------------------------------------------------------------
+
+template<class OArchive>
+void write_file(const std::filesystem::path& Fname,
+                const std::shared_ptr<GenericObject>& Obj)
+{
+  OutputFile out(Fname);
+  try {
+    write<OArchive>(out.stream(), Obj);
+  } catch(...) {
+    out.throw_if_error();
+    throw;
+  }
+  out.close();
+}
+
+template<class IArchive> std::shared_ptr<GenericObject> read(std::istream& Is)
+{
+  IArchive ia(Is);
+  std::shared_ptr<GenericObject> obj;
+  ia >> make_nvp(top_name, obj);
+  return obj;
+}
+
+//-----------------------------------------------------------------------
+// Read a file. Relative names inside the archive are relative to the
+// archive's directory (archive_base_directory()); the file name itself,
+// if relative, is resolved against the current base directory too, so a
+// nested read (an object loading another archive) finds its file as it
+// did when this code changed the current directory.
+//
+// A file that isn't an archive of this kind, or is damaged or cut short,
+// makes boost (or the gzip filter) throw an error that says nothing about
+// the file ("input stream error"), or std::bad_alloc for a binary archive.
+// Throw one that names the file instead. An exception from the code of
+// the class being loaded is passed on as it is.
+//-----------------------------------------------------------------------
+
+template<class IArchive>
+std::shared_ptr<GenericObject> read_file(const std::filesystem::path& Fname)
+{
+  std::filesystem::path f = resolve_archive_path(Fname);
+  InputFile in(f);
+  ArchiveBaseDirectory base(std::filesystem::absolute(f).parent_path());
+  auto fail = [&](const std::string& Why) {
+    return std::runtime_error(
+        "Trouble reading file " + Fname.string() + ": " + Why +
+        " (the file isn't an archive of the kind its name says, or it is "
+        "damaged or incomplete)");
+  };
+  try {
+    return read<IArchive>(in.stream());
+  } catch(const boost::archive::archive_exception& e) {
+    throw fail(e.what());
+  } catch(const std::ios_base::failure& e) {
+    throw fail(e.what());
+  } catch(const std::bad_alloc&) {
+    throw fail("out of memory");
+  }
+}
+}
+
+void CXX_PYTHON_RULES_NAMESPACE::serialize_write(
+    const std::filesystem::path& Fname,
+    const std::shared_ptr<GenericObject>& Obj)
+{
+  write_file<boost::archive::polymorphic_xml_oarchive>(Fname, Obj);
+}
+
+void CXX_PYTHON_RULES_NAMESPACE::serialize_write_binary(
+    const std::filesystem::path& Fname,
+    const std::shared_ptr<GenericObject>& Obj)
+{
+  write_file<boost::archive::polymorphic_binary_oarchive>(Fname, Obj);
+}
+
+std::string CXX_PYTHON_RULES_NAMESPACE::serialize_write_string(
+    const std::shared_ptr<GenericObject>& Obj)
+{
+  std::ostringstream os;
+  write<boost::archive::polymorphic_xml_oarchive>(os, Obj);
+  return os.str();
+}
+
+std::string CXX_PYTHON_RULES_NAMESPACE::serialize_write_binary_string(
+    const std::shared_ptr<GenericObject>& Obj)
+{
+  std::ostringstream os;
+  write<boost::archive::polymorphic_binary_oarchive>(os, Obj);
+  return os.str();
+}
+
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_generic(
+    const std::filesystem::path& Fname)
+{
+  return read_file<boost::archive::polymorphic_xml_iarchive>(Fname);
+}
+
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_binary_generic(
+    const std::filesystem::path& Fname)
+{
+  return read_file<boost::archive::polymorphic_binary_iarchive>(Fname);
+}
+
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_generic_string(std::string_view Data)
+{
+  // A stream over the caller's data, without copying it.
+  std::ispanstream is(Data);
+  return read<boost::archive::polymorphic_xml_iarchive>(is);
+}
+
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_binary_generic_string(
+    std::string_view Data)
+{
+  std::ispanstream is(Data);
+  return read<boost::archive::polymorphic_binary_iarchive>(is);
+}
+
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_binary_generic_string(
+    std::string_view Data, const std::filesystem::path& Base_dir)
+{
+  ArchiveBaseDirectory base(Base_dir);
+  return serialize_read_binary_generic_string(Data);
+}
+
+#else
+//-----------------------------------------------------------------------
+// Built without boost serialization: every read and write throws.
+//-----------------------------------------------------------------------
+
+bool CXX_PYTHON_RULES_NAMESPACE::have_serialize_supported()
+{
+  return false;
+}
+
+namespace {
+[[noreturn]] void no_serialization()
+{
+  throw std::runtime_error(
+      "This library was built without boost::serialization support");
+}
+}
+
+void CXX_PYTHON_RULES_NAMESPACE::serialize_write(
+    const std::filesystem::path&, const std::shared_ptr<GenericObject>&)
+{
+  no_serialization();
+}
+void CXX_PYTHON_RULES_NAMESPACE::serialize_write_binary(
+    const std::filesystem::path&, const std::shared_ptr<GenericObject>&)
+{
+  no_serialization();
+}
+std::string CXX_PYTHON_RULES_NAMESPACE::serialize_write_string(
+    const std::shared_ptr<GenericObject>&)
+{
+  no_serialization();
+}
+std::string CXX_PYTHON_RULES_NAMESPACE::serialize_write_binary_string(
+    const std::shared_ptr<GenericObject>&)
+{
+  no_serialization();
+}
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_generic(const std::filesystem::path&)
+{
+  no_serialization();
+}
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_binary_generic(
+    const std::filesystem::path&)
+{
+  no_serialization();
+}
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_generic_string(std::string_view)
+{
+  no_serialization();
+}
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_binary_generic_string(
+    std::string_view)
+{
+  no_serialization();
+}
+std::shared_ptr<GenericObject>
+CXX_PYTHON_RULES_NAMESPACE::serialize_read_binary_generic_string(
+    std::string_view, const std::filesystem::path&)
+{
+  no_serialization();
+}
+#endif

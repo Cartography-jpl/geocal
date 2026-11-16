@@ -25,6 +25,16 @@ struct null_deleter {
 //-----------------------------------------------------------------------
 /// Helper routine to get a shared_ptr from a reference. The reference
 /// is not deleted when the shared_ptr is.
+///
+/// This drops the const: the pointer is to non-const T. It is for
+/// passing a const object to a class that takes a shared_ptr<T> but is
+/// only read here (e.g., a SubRasterImage or RasterAveraged of a const
+/// RasterImage&, which can't take a shared_ptr<const RasterImage>
+/// because they can also write). Don't write through the pointer, and
+/// don't keep it past the object's lifetime. The callers in geocal
+/// (feature_detector.cc, rpc_image.cc, pyramid_image_matcher.cc,
+/// argus_orbit.cc) were checked for this in Phase 5 of the
+/// modernization plan.
 //-----------------------------------------------------------------------
 
 template<class T> std::shared_ptr<T> const_pointer(const T& t)

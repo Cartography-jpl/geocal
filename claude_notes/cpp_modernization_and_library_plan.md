@@ -76,8 +76,8 @@ changed; and the plan review after it (§0.10).
 | clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
 | `make_shared` (about 850 sites) | Phase 5 step 6 |
 | `const_pointer` drops `const` (skeleton review §5.4, §0.6): its 7 callers | Phase 5 step 3 |
-| Backport batch 3 (the log's pending list: the `RsmId` blank field fix, `pytest.SkipTest`, two things to look at) | Recommended before Phase 5 (its "Before starting"); maintainer to decide |
-| A tag on the last SWIG commit (`swig-final` in the skeleton), the Phase 6 reference | Maintainer, before Phase 5's step 1 (§12) |
+| Backport batch 3 (the log's pending list: the `RsmId` blank field fix, `pytest.SkipTest`, two things to look at) | Before Phase 5 (decided 2026-11-15; its "Before starting") |
+| A tag on the last SWIG commit (`swig-final` in the skeleton), the Phase 6 reference | Phase 5 "Before starting" (decided 2026-11-15: yes, a local tag) |
 | ~~Phase 2 on rifle: an MSP build, the Boost ≥ 1.88 path of `boost_pcall.h`, and `ecostress_archive_check`~~ Done 2026-11-14 on rifle (log): MSP build and `ecostress_archive_check` pass; Boost 1.92 builds and passes the C++ tests 214/214 | —. Since then (review pass 1) the test needs ECOSTRESS's `geocal_2.0` branch; rifle pulled it from frenchpeas on 2026-11-15 |
 | ~~New afids packages for frenchpeas~~ Done 2026-11-14 (log): the default env is on the `_2` packages (python 3.14, Boost 1.92, gcc 16, automake 1.20; the generated autotools files regenerated), the python 3.14 `forkserver` failures fixed. `env/gcc14` stays at the minimums (Boost 1.84, python 3.13) on its older packages | — |
 | The ECOSTRESS sources that `ecostress_archive_check` compiles break as geocal's API changes: ~~one include in Phase 3~~ (done 2026-11-14, ECOSTRESS `geocal_2.0` `77f1cf1`), ~~two lines in Phase 4~~ (done 2026-11-15, `1f54a6c`), then every pointer in Phase 5, which converts the branch's `lib/` (§5 Phases 4–5, "The ECOSTRESS C++ library" steps E3 and E4) | Phase 5: the `geocal_2.0` branch of `ecostress-level1` (decided 2026-11-14, §10) |
@@ -440,8 +440,9 @@ Phase 4 made stale. Changed:
      "After this plan" promise it to downstream), `CLAUDE.md`, a tag on the last SWIG commit (the skeleton's
      `swig-final`), and the Phase 6 target as per test results rather than counts.
   7. **Backports:** "Before Phase 2" step 4 calls the point before Phase 5 the last sensible one for a
-     backport batch. The pending list is short; batch 3 before Phase 5 is recommended, the maintainer
-     decides.
+     backport batch. The pending list is short; batch 3 before Phase 5 was recommended.
+* **Decided the same day (maintainer):** the tag, yes; backport batch 3 before Phase 5, yes; maintainer
+  mode stays and `configure.ac` is fixed (done, log).
   8. **The optional observer list change is only tidiness here:** geocal doesn't serialize its observer
      lists, so the byte-identity argument copied from the skeleton doesn't apply.
 * **Measured for Phase 5** (replacing §2.3's 2917 / 427 from before Phase T): 4,945 changes in 479 files;
@@ -1668,13 +1669,14 @@ serialization; the SWIG layer (`my_shared_ptr.i` etc.) is not ported to
   `SWIG=/fake_so_fail`: `AX_PKG_SWIG` is called with no version, so it
   takes any non-empty `$SWIG` as found, `HAVE_SWIG` stays true, the rules
   stay, and the make stops at `/fake_so_fail: No such file or directory`
-  (tried in a scratch configure). **Fix, in "Before starting":** in
-  `configure.ac`, `--without-swig` sets `have_swig=no` after `AX_PKG_SWIG`,
-  which is what its help text says. With `HAVE_SWIG` false the same dry run
-  runs no SWIG and ends without error (tried by switching the conditional
-  in the scratch build's `config.status`; the `configure.ac` change itself
-  is not made yet, so repeat the dry run after it). Then reconfigure the
-  six builds with `--without-swig`. The fallback, which works today:
+  (tried in a scratch configure). **Fixed 2026-11-15** (maintainer: keep
+  maintainer mode, change `configure.ac`): `--without-swig` sets
+  `have_swig=no` after `AX_PKG_SWIG`, which is what its help text says. A
+  scratch maintainer mode configure with it says "Generate SWIG wrappers:
+  no", and the same dry run runs no SWIG and ends without error;
+  `build-pixi`, configured as before, still generates. Left for "Before
+  starting": reconfigure the six builds with `--without-swig`. The
+  fallback, not needed now:
   configure them without `--enable-maintainer-mode` (the rules are inside
   `if MAINTAINER_MODE`; `build-werror`, `build-noser`, `build-asan` and the
   coverage build are such builds and need nothing), and run automake by
@@ -1716,9 +1718,10 @@ serialization; the SWIG layer (`my_shared_ptr.i` etc.) is not ported to
   step 5). rifle's Phase 4 run has the counts for its two environments
   (log); its per test results can be made later from the tag below, in a
   build directory of their own, so they don't hold up the start.
-* **A tag on the last SWIG commit** (the skeleton's `swig-final`; the
-  maintainer tags, §12), so Phase 6 can check out and rebuild the reference.
-* **Backport batch 3** (recommended; maintainer to decide): the log's
+* **A tag on the last SWIG commit**, `swig-final` as in the skeleton
+  (decided 2026-11-15; a local tag, made on the last commit before step 1,
+  not pushed), so Phase 6 can check out and rebuild the reference.
+* **Backport batch 3** (decided 2026-11-15: yes): the log's
   pending list is short (the `RsmId` blank field fix, `pytest.SkipTest`,
   two things to look at), and "Before Phase 2" step 4 names this as the
   last sensible point, since after it every signature differs from 1.28's.
@@ -1729,9 +1732,9 @@ serialization; the SWIG layer (`my_shared_ptr.i` etc.) is not ported to
 * `CLAUDE.md`: a note on the window (use `make geocal-check`; no
   `make install`, `make check` or pytest until Phase 6), and its
   "Prefer Boost smart pointers" line and test example.
-* **`configure.ac`: `--without-swig` gives `HAVE_SWIG` false** (above),
-  checked with the dry run, then the maintainer mode builds reconfigured
-  with it. Last, after the baseline, which needs SWIG.
+* ~~`configure.ac`: `--without-swig` gives `HAVE_SWIG` false~~ (done
+  2026-11-15, above). Reconfigure the maintainer mode builds with it last,
+  after the baseline, which needs SWIG.
 
 **Steps**, one commit each:
 1. **The script**: `script/boost_to_std_ptr.py lib bin swig_rules/lib`
@@ -3027,12 +3030,12 @@ other repositories.
   (framework) takes its rules from there; §11.2 has the row.
 * **ECOSTRESS `geocal_2.0` has a new commit** (Phase 4, `1f54a6c`, the two
   `std::array` lines; not pushed). rifle pulled it for the Phase 4 run.
-* **Before Phase 5's step 1** (plan review after Phase 4, §0.10): tag the
-  last SWIG commit (the skeleton called it `swig-final`; it is the Phase 6
-  reference), and decide on backport batch 3 (recommended before Phase 5,
-  its "Before starting"). rifle then needs a pull, and its two builds a
-  reconfigure with `--without-swig` (after Phase 5's `configure.ac` fix),
-  before its Phase 5 run.
+* **Before rifle's Phase 5 run** (plan review after Phase 4, §0.10): rifle
+  needs a pull (with the tags: `swig-final`, the last SWIG commit, is a
+  local tag on frenchpeas), and its two builds a reconfigure with
+  `--without-swig` (which only works with the `configure.ac` fix of
+  2026-11-15). `maintain_1.28` gets backport batch 3 before Phase 5, so
+  it needs the same pull.
 * **Branches reach rifle by a pull from rifle**, never a push from
   frenchpeas (JPL's firewall allows ssh out, not in). On 2026-11-15 rifle
   pulled `develop_2_0`, `maintain_1.28` and ECOSTRESS's `geocal_2.0`; later

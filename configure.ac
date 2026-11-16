@@ -143,6 +143,13 @@ AC_ARG_WITH([swig],
 
 have_swig=no
 AX_PKG_SWIG([], [have_swig=yes], [AC_MSG_WARN([cannot find 'swig' program. You should look at http://www.swig.org])])
+# AX_PKG_SWIG takes any SWIG that is set as found, so --without-swig has
+# to say no itself. Without this the rules that regenerate the wrappers
+# stay in a maintainer mode build, and fail running /fake_so_fail once a
+# header is newer than its wrapper.
+if test "x$with_swig" = "xno"; then
+  have_swig=no
+fi
 AM_CONDITIONAL([HAVE_SWIG], [test "$have_swig" = "yes"])
 AX_SWIG_ENABLE_CXX
 AX_SWIG_PYTHON

@@ -30554,6 +30554,13 @@ printf "%s\n" "$as_me: WARNING: cannot find 'swig' program. You should look at h
         fi
 
 
+# AX_PKG_SWIG takes any SWIG that is set as found, so --without-swig has
+# to say no itself. Without this the rules that regenerate the wrappers
+# stay in a maintainer mode build, and fail running /fake_so_fail once a
+# header is newer than its wrapper.
+if test "x$with_swig" = "xno"; then
+  have_swig=no
+fi
  if test "$have_swig" = "yes"; then
   HAVE_SWIG_TRUE=
   HAVE_SWIG_FALSE='#'

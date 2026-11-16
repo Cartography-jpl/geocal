@@ -9,6 +9,7 @@
 #include <ios>
 #include <memory>
 #include <new>
+#include <optional>
 #include <spanstream>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -289,7 +290,7 @@ public:
   {
     if(!f)
       throw std::runtime_error("Trouble opening file " + Fname.string() +
-                               errno_text());
+                               " for reading" + errno_text());
     if(Fname.extension() == ".gz")
       sb.push(boost::iostreams::gzip_decompressor());
     sb.push(f);
@@ -348,6 +349,43 @@ void write_file(const std::filesystem::path& Fname,
   out.close();
 }
 
+//-----------------------------------------------------------------------
+// GEOCAL ONLY, TEMPORARY (Phase 6 of geocal's
+// claude_notes/cpp_modernization_and_library_plan.md, "the per-thread
+// archive base directory"): geocal's classes that open a file named in an
+// archive don't all use resolve_archive_path yet, so the reads also change
+// the current directory to the archive's, as this code did before. Remove
+// this (and its uses below) once the last class uses resolve_archive_path.
+// It changes the directory of the whole process, so it isn't thread safe.
+//-----------------------------------------------------------------------
+
+class DirChange final {
+public:
+  explicit DirChange(const std::filesystem::path& Newdir)
+    : dirhandle(::open(".", O_RDONLY))
+  {
+    if(dirhandle == -1)
+      throw std::runtime_error("Trouble opening the current directory" +
+                               errno_text());
+    if(chdir(Newdir.c_str()) != 0) {
+      std::string msg = "Trouble changing to directory " + Newdir.string() +
+                        errno_text();
+      ::close(dirhandle);
+      throw std::runtime_error(msg);
+    }
+  }
+  DirChange(const DirChange&) = delete;
+  DirChange& operator=(const DirChange&) = delete;
+  ~DirChange()
+  {
+    // Nothing to do if this fails: a destructor can't throw.
+    [[maybe_unused]] int status = fchdir(dirhandle);
+    ::close(dirhandle);
+  }
+private:
+  int dirhandle;
+};
+
 template<class IArchive> std::shared_ptr<GenericObject> read(std::istream& Is)
 {
   IArchive ia(Is);
@@ -376,6 +414,7 @@ std::shared_ptr<GenericObject> read_file(const std::filesystem::path& Fname)
   std::filesystem::path f = resolve_archive_path(Fname);
   InputFile in(f);
   ArchiveBaseDirectory base(std::filesystem::absolute(f).parent_path());
+  DirChange dir_change(archive_base_directory()); // GEOCAL ONLY, TEMPORARY
   auto fail = [&](const std::string& Why) {
     return std::runtime_error(
         "Trouble reading file " + Fname.string() + ": " + Why +
@@ -459,6 +498,10 @@ CXX_PYTHON_RULES_NAMESPACE::serialize_read_binary_generic_string(
     std::string_view Data, const std::filesystem::path& Base_dir)
 {
   ArchiveBaseDirectory base(Base_dir);
+  // GEOCAL ONLY, TEMPORARY: see DirChange
+  std::optional<DirChange> dir_change;
+  if(!Base_dir.empty())
+    dir_change.emplace(Base_dir);
   return serialize_read_binary_generic_string(Data);
 }
 

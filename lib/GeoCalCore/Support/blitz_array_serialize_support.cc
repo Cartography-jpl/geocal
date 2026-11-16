@@ -14,7 +14,7 @@ namespace {
 //-----------------------------------------------------------------------
 
 template<int N>
-std::array<const char*, static_cast<std::size_t>(N)> shape_names()
+constexpr std::array<const char*, static_cast<std::size_t>(N)> shape_names()
 {
   if constexpr(N == 1)
     return {"size"};
@@ -44,13 +44,11 @@ template<class T, int N>
 blitz::Array<T, N> row_major(const blitz::Array<T, N>& A)
 {
   for(int i = 0; i < N; ++i)
-    if(A.lbound(i) != 0) {
-      GeoCal::Exception e;
-      e << "Can't serialize a blitz::Array with a nonzero base (lbound(" << i
-        << ") = " << A.lbound(i)
-        << "): the archive format doesn't record the base";
-      throw e;
-    }
+    if(A.lbound(i) != 0)
+      throw GeoCal::Exception(
+          "Can't serialize a blitz::Array with a nonzero base (lbound({}) = "
+          "{}): the archive format doesn't record the base",
+          i, A.lbound(i));
   bool direct = A.isStorageContiguous();
   for(int i = 0; i < N && direct; ++i)
     direct = A.isRankStoredAscending(i) && A.ordering(i) == N - 1 - i;
@@ -60,15 +58,14 @@ blitz::Array<T, N> row_major(const blitz::Array<T, N>& A)
   res = A;
   return res;
 }
-} // namespace
+}
 
 template<class Archive, class T, int N>
 void boost::serialization::save(Archive& ar, const blitz::Array<T, N>& A,
                                 const unsigned /* version */)
 {
   const blitz::Array<T, N> a = row_major(A);
-  const std::array<const char*, static_cast<std::size_t>(N)> names =
-      shape_names<N>();
+  constexpr auto names = shape_names<N>();
   for(int i = 0; i < N; ++i) {
     int extent = a.extent(i);
     ar << GEOCAL_NVP2(names[static_cast<std::size_t>(i)], extent);
@@ -88,12 +85,11 @@ template<class Archive, class T, int N>
 void boost::serialization::load(Archive& ar, blitz::Array<T, N>& A,
                                 const unsigned /* version */)
 {
-  const std::array<const char*, static_cast<std::size_t>(N)> names =
-      shape_names<N>();
+  constexpr auto names = shape_names<N>();
   blitz::TinyVector<int, N> shape;
   for(int i = 0; i < N; ++i)
     ar >> GEOCAL_NVP2(names[static_cast<std::size_t>(i)],
-                      shape(static_cast<unsigned int>(i)));
+                      shape(static_cast<unsigned>(i)));
   blitz::Array<T, N> res(shape);
   if(res.size() > 0)
     ar >> GEOCAL_NVP2("data",
@@ -108,21 +104,19 @@ void boost::serialization::load(Archive& ar, blitz::Array<T, N>& A,
   template void boost::serialization::load(                                    \
       boost::archive::polymorphic_iarchive& ar, blitz::Array<T, N>& A,         \
       const unsigned version);
-#define GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_ALL_RANK(T)                         \
-  GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(T, 1)                                     \
-  GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(T, 2)                                     \
+// Ranks 1 to R, for R = 1, 2 or 5 (GEOCAL_BLITZ_SERIALIZE_TYPES).
+#define GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_1(T)                                \
+  GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(T, 1)
+#define GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_2(T)                                \
+  GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_1(T)                                      \
+  GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(T, 2)
+#define GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_5(T)                                \
+  GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_2(T)                                      \
   GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(T, 3)                                     \
   GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(T, 4)                                     \
   GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(T, 5)
+#define GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_TYPE(T, R)                          \
+  GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_##R(T)
 
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_ALL_RANK(double)
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_ALL_RANK(float)
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_ALL_RANK(int)
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_ALL_RANK(unsigned int)
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_ALL_RANK(short int)
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_ALL_RANK(unsigned short int)
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_ALL_RANK(bool)
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(std::string, 1)
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(std::string, 2)
-GEOCAL_BLITZ_SERIALIZE_INSTANTIATE(GeoCal::Time, 1)
+GEOCAL_BLITZ_SERIALIZE_TYPES(GEOCAL_BLITZ_SERIALIZE_INSTANTIATE_TYPE)
 #endif

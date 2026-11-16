@@ -17,3 +17,32 @@ AM_CPPFLAGS+= -I$(srcdir)/@libgeocal@
 
 # Allow searchs for .i in this directory
 vpath %.i $(srcdir)/@libgeocal@
+
+#=================================================================
+# The C++ part of the rules library (cxx_python_rules/lib, copied from
+# cxx-python-skeleton in Phase 6 of
+# claude_notes/cpp_modernization_and_library_plan.md), compiled into
+# libgeocal. CXX_PYTHON_RULES_NAMESPACE and
+# CXX_PYTHON_RULES_HAVE_BOOST_SERIALIZATION come from geocal_config.h,
+# so installed headers work without extra flags.
+AM_CPPFLAGS+= -I$(srcdir)/@cxxpythonrules@/lib
+geocalinc_HEADERS+= @cxxpythonrules@/lib/serialize_function.h
+libgeocal_la_SOURCES+= @cxxpythonrules@/lib/serialize_function.cc
+geocalinc_HEADERS+= @cxxpythonrules@/lib/serialize_shared_ptr.h
+geocalinc_HEADERS+= @cxxpythonrules@/lib/director_hook.h
+libgeocal_la_SOURCES+= @cxxpythonrules@/lib/director_hook.cc
+geocalinc_HEADERS+= @cxxpythonrules@/lib/weak_ptr_serialize_support.h
+libgeocal_la_SOURCES+= @cxxpythonrules@/lib/weak_ptr_serialize_support.cc
+geocalinc_HEADERS+= @cxxpythonrules@/lib/cxx_python_rules_mdspan.h
+geocalinc_HEADERS+= @cxxpythonrules@/lib/blitz_mdspan.h
+libgeocal_la_SOURCES+= @cxxpythonrules@/lib/blitz_mdspan.cc
+EXTRA_DIST+= @cxxpythonrules@/README.md
+EXTRA_DIST+= @cxxpythonrules@/lib/DirectorNotes.md
+EXTRA_DIST+= @cxxpythonrules@/lib/generic_object.cc.sample
+EXTRA_DIST+= @cxxpythonrules@/lib/generic_object.h.sample
+EXTRA_DIST+= @cxxpythonrules@/lib/generic_object_map.cc.sample
+EXTRA_DIST+= @cxxpythonrules@/lib/generic_object_map.h.sample
+EXTRA_DIST+= @cxxpythonrules@/lib/printable.h.sample
+EXTRA_DIST+= @cxxpythonrules@/lib/serialize_support.h.sample
+EXTRA_DIST+= @cxxpythonrules@/lib/blitz_array_serialize_support.h.sample
+EXTRA_DIST+= @cxxpythonrules@/lib/blitz_array_serialize_support.cc.sample

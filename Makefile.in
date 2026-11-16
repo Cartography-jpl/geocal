@@ -824,7 +824,12 @@ _swig_wrap_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX \
 	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CXXLD) \
 	$(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) $(_swig_wrap_la_LDFLAGS) \
 	$(LDFLAGS) -o $@
-am__libgeocal_la_SOURCES_DIST = @srcsupport@/geocal_thread_pool.cc \
+am__libgeocal_la_SOURCES_DIST =  \
+	@cxxpythonrules@/lib/serialize_function.cc \
+	@cxxpythonrules@/lib/director_hook.cc \
+	@cxxpythonrules@/lib/weak_ptr_serialize_support.cc \
+	@cxxpythonrules@/lib/blitz_mdspan.cc \
+	@srcsupport@/geocal_thread_pool.cc \
 	@srcsupport@/generic_object.cc \
 	@srcsupport@/generic_object_map.cc \
 	@srcsupport@/geocal_temp_file.cc \
@@ -1005,10 +1010,7 @@ am__libgeocal_la_SOURCES_DIST = @srcsupport@/geocal_thread_pool.cc \
 	@srcmspi@/usgs_dem.cc @srcmspi@/srtm_90m_dem.cc \
 	@srcmspi@/air_mspi_time_table.cc @srcmspi@/air_mspi_l1b1.cc \
 	@srcmspi@/air_mspi_igc.cc @srcmspi@/air_mspi_igc_collection.cc \
-	@srcoco3@/jia_sample.cc \
-	@swigrules@/lib/swig_type_mapper_base.cc \
-	@swigrules@/lib/serialize_function.cc \
-	@swigrules@/lib/weak_ptr_serialize_support.cc
+	@srcoco3@/jia_sample.cc
 @HAVE_HDF5_TRUE@am__objects_10 =  \
 @HAVE_HDF5_TRUE@	@srcsupport@/libgeocal_la-hdf_file.lo
 @HAVE_HDF5_TRUE@am__objects_11 =  \
@@ -1023,6 +1025,10 @@ am__libgeocal_la_SOURCES_DIST = @srcsupport@/geocal_thread_pool.cc \
 @HAVE_GDAL_TRUE@am__objects_13 =  \
 @HAVE_GDAL_TRUE@	@srccartlab@/libgeocal_la-vicar_ogr.lo
 am_libgeocal_la_OBJECTS =  \
+	@cxxpythonrules@/lib/libgeocal_la-serialize_function.lo \
+	@cxxpythonrules@/lib/libgeocal_la-director_hook.lo \
+	@cxxpythonrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo \
+	@cxxpythonrules@/lib/libgeocal_la-blitz_mdspan.lo \
 	@srcsupport@/libgeocal_la-geocal_thread_pool.lo \
 	@srcsupport@/libgeocal_la-generic_object.lo \
 	@srcsupport@/libgeocal_la-generic_object_map.lo \
@@ -1230,10 +1236,7 @@ am_libgeocal_la_OBJECTS =  \
 	@srcmspi@/libgeocal_la-air_mspi_l1b1.lo \
 	@srcmspi@/libgeocal_la-air_mspi_igc.lo \
 	@srcmspi@/libgeocal_la-air_mspi_igc_collection.lo \
-	@srcoco3@/libgeocal_la-jia_sample.lo \
-	@swigrules@/lib/libgeocal_la-swig_type_mapper_base.lo \
-	@swigrules@/lib/libgeocal_la-serialize_function.lo \
-	@swigrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo
+	@srcoco3@/libgeocal_la-jia_sample.lo
 libgeocal_la_OBJECTS = $(am_libgeocal_la_OBJECTS)
 libgeocal_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CXXLD) $(libgeocal_la_CXXFLAGS) \
@@ -1737,6 +1740,10 @@ DEFAULT_INCLUDES =
 depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade =  \
+	@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Plo \
+	@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Plo \
+	@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo \
+	@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo \
 	@libgeocal@/$(DEPDIR)/geocal_test_all-test_all.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-argus_orbit_test.Po \
@@ -2174,9 +2181,6 @@ am__depfiles_remade =  \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Plo \
 	@srcsupport@/$(DEPDIR)/libgeocal_la-vfunctor_with_derivative.Plo \
 	@swigmspsrc@/$(DEPDIR)/_msp_wrap_la-msp_wrap.Plo \
-	@swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo \
-	@swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Plo \
-	@swigrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_file_wrap.Plo \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_igc_collection_wrap.Plo \
 	@swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_igc_wrap.Plo \
@@ -2479,8 +2483,14 @@ am__dist_afidspythonvdev_DATA_DIST =  \
 DATA = $(dist_afidspythonvdev_DATA) $(etcafidspython_DATA) \
 	$(installafidspython_DATA) $(nodist_pkgpythonswig_DATA) \
 	$(pkgconfig_DATA) $(pkgpythonswig_DATA)
-am__geocalinc_HEADERS_DIST = @srcsupport@/geocal_config.h \
-	@srcsupport@/boost_pcall.h \
+am__geocalinc_HEADERS_DIST =  \
+	@cxxpythonrules@/lib/serialize_function.h \
+	@cxxpythonrules@/lib/serialize_shared_ptr.h \
+	@cxxpythonrules@/lib/director_hook.h \
+	@cxxpythonrules@/lib/weak_ptr_serialize_support.h \
+	@cxxpythonrules@/lib/cxx_python_rules_mdspan.h \
+	@cxxpythonrules@/lib/blitz_mdspan.h \
+	@srcsupport@/geocal_config.h @srcsupport@/boost_pcall.h \
 	@srcsupport@/geocal_external_config.h \
 	@srcsupport@/geocal_serialize_support.h \
 	@srcsupport@/geocal_thread_pool.h @srcsupport@/constant.h \
@@ -2676,15 +2686,7 @@ am__geocalinc_HEADERS_DIST = @srcsupport@/geocal_config.h \
 	@srcmspi@/usgs_dem.h @srcmspi@/srtm_90m_dem.h \
 	@srcmspi@/air_mspi_time_table.h @srcmspi@/air_mspi_l1b1.h \
 	@srcmspi@/air_mspi_igc.h @srcmspi@/air_mspi_igc_collection.h \
-	@srcoco3@/jia_sample.h @swigrules@/lib/swig_type_mapper_base.h \
-	@swigrules@/lib/python_exception.h \
-	@swigrules@/lib/python_lib_init.h \
-	@swigrules@/lib/python_ref_ptr_cleanup.h \
-	@swigrules@/lib/swig_type_mapper.h \
-	@swigrules@/lib/swig_to_python.h \
-	@swigrules@/lib/serialize_function.h \
-	@swigrules@/lib/serialize_shared_ptr.h \
-	@swigrules@/lib/weak_ptr_serialize_support.h
+	@srcoco3@/jia_sample.h
 HEADERS = $(geocalinc_HEADERS) $(geocalswiginc_HEADERS) \
 	$(include_HEADERS) $(swiginc_HEADERS)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
@@ -3148,6 +3150,7 @@ build_vendor = @build_vendor@
 builddir = @builddir@
 copernicusdem = @copernicusdem@
 copernicuslwm = @copernicuslwm@
+cxxpythonrules = @cxxpythonrules@
 datadir = @datadir@
 datarootdir = @datarootdir@
 docdir = @docdir@
@@ -3298,25 +3301,22 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@swigrules@/doxy2swig.py @swigrules@/create_python_init.py \
 	@swigrules@/doxygen_single.cfg @swigrules@/README.md \
 	@swigrules@/swig_wrap.tmpl \
-	@swigrules@/lib/generic_object.cc.sample \
-	@swigrules@/lib/generic_object.h.sample \
-	@swigrules@/lib/generic_object.i.sample \
-	@swigrules@/lib/generic_object_map.cc.sample \
-	@swigrules@/lib/generic_object_map.h.sample \
-	@swigrules@/lib/generic_object_map.i.sample \
-	@swigrules@/lib/common.i.sample \
-	@swigrules@/lib/printable.h.sample \
-	@swigrules@/lib/DirectorNotes.md \
-	@swigrules@/lib/serialize_support.h.sample \
-	@swigrules@/lib/blitz_array_serialize_support.h.sample \
-	@swigrules@/lib/blitz_array_serialize_support.cc.sample \
-	@swigrules@/lib/serialize_function.i.sample \
 	@swigrules@/python/swig_shelve.py.sample \
 	@swigrules@/python/swig_shelve_test.py.sample $(patsubst \
 	%_wrap.cc, %.py, $(FULL_SWIG_SRC)) $(patsubst %_wrap.cc, %.py, \
 	$(ADDITONAL_SWIG_SRC)) $(FULL_SWIG_SRC) $(ADDITONAL_SWIG_SRC) \
 	$(SWIG_PYI) $(srcdir)/$(swigsrc)/*_wrap.h \
 	@libgeocal@/dummy.pdf @libgeocal@/geocal_doxygen.h \
+	@cxxpythonrules@/README.md \
+	@cxxpythonrules@/lib/DirectorNotes.md \
+	@cxxpythonrules@/lib/generic_object.cc.sample \
+	@cxxpythonrules@/lib/generic_object.h.sample \
+	@cxxpythonrules@/lib/generic_object_map.cc.sample \
+	@cxxpythonrules@/lib/generic_object_map.h.sample \
+	@cxxpythonrules@/lib/printable.h.sample \
+	@cxxpythonrules@/lib/serialize_support.h.sample \
+	@cxxpythonrules@/lib/blitz_array_serialize_support.h.sample \
+	@cxxpythonrules@/lib/blitz_array_serialize_support.cc.sample \
 	@srcsupport@/unit_test_support.h \
 	@srcsupport@/derivative_test_support.h \
 	@srcsupport@/global_fixture.h @srcinterface@/matcher_fixture.h \
@@ -3454,10 +3454,18 @@ pkgconfig_DATA = @libgeocal@/../geocal.pc
 # Allow files to be include in other directories
 
 # Allow files to be include in other directories
+
+#=================================================================
+# The C++ part of the rules library (cxx_python_rules/lib, copied from
+# cxx-python-skeleton in Phase 6 of
+# claude_notes/cpp_modernization_and_library_plan.md), compiled into
+# libgeocal. CXX_PYTHON_RULES_NAMESPACE and
+# CXX_PYTHON_RULES_HAVE_BOOST_SERIALIZATION come from geocal_config.h,
+# so installed headers work without extra flags.
 # To pick up generated geocal_config.h file
 AM_CPPFLAGS = $(GEOCAL_RELEASE_CPPFLAGS) $(GEOCAL_DEBUG_CPPFLAGS) \
-	-I$(srcdir)/@swigrules@/include -I$(srcdir)/@swigrules@/lib \
-	-I$(srcdir)/@libgeocal@ -I$(srcdir)/@srcsupport@ \
+	-I$(srcdir)/@swigrules@/include -I$(srcdir)/@libgeocal@ \
+	-I$(srcdir)/@cxxpythonrules@/lib -I$(srcdir)/@srcsupport@ \
 	-I@srcsupport@ -I$(srcdir)/@srcinterface@ \
 	-I$(srcdir)/@srcimplementation@ -I$(srcdir)/@srccartlab@ \
 	-I$(srcdir)/@srcmspi@ -I$(srcdir)/@srcoco3@
@@ -3508,7 +3516,11 @@ check_DATA =
 # Not installed: Eigen stays out of the public headers.
 
 # Source files for library
-libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
+libgeocal_la_SOURCES = @cxxpythonrules@/lib/serialize_function.cc \
+	@cxxpythonrules@/lib/director_hook.cc \
+	@cxxpythonrules@/lib/weak_ptr_serialize_support.cc \
+	@cxxpythonrules@/lib/blitz_mdspan.cc \
+	@srcsupport@/geocal_thread_pool.cc \
 	@srcsupport@/generic_object.cc \
 	@srcsupport@/generic_object_map.cc \
 	@srcsupport@/geocal_temp_file.cc \
@@ -3681,10 +3693,7 @@ libgeocal_la_SOURCES = @srcsupport@/geocal_thread_pool.cc \
 	@srcmspi@/usgs_dem.cc @srcmspi@/srtm_90m_dem.cc \
 	@srcmspi@/air_mspi_time_table.cc @srcmspi@/air_mspi_l1b1.cc \
 	@srcmspi@/air_mspi_igc.cc @srcmspi@/air_mspi_igc_collection.cc \
-	@srcoco3@/jia_sample.cc \
-	@swigrules@/lib/swig_type_mapper_base.cc \
-	@swigrules@/lib/serialize_function.cc \
-	@swigrules@/lib/weak_ptr_serialize_support.cc
+	@srcoco3@/jia_sample.cc
 
 # Files that contain SWIG wrapper information.
 
@@ -3932,8 +3941,13 @@ SWIG_FLAG = -O
 geocalincdir = @includedir@/geocal
 
 # Source files for library
-geocalinc_HEADERS = @srcsupport@/geocal_config.h \
-	@srcsupport@/boost_pcall.h \
+geocalinc_HEADERS = @cxxpythonrules@/lib/serialize_function.h \
+	@cxxpythonrules@/lib/serialize_shared_ptr.h \
+	@cxxpythonrules@/lib/director_hook.h \
+	@cxxpythonrules@/lib/weak_ptr_serialize_support.h \
+	@cxxpythonrules@/lib/cxx_python_rules_mdspan.h \
+	@cxxpythonrules@/lib/blitz_mdspan.h \
+	@srcsupport@/geocal_config.h @srcsupport@/boost_pcall.h \
 	@srcsupport@/geocal_external_config.h \
 	@srcsupport@/geocal_serialize_support.h \
 	@srcsupport@/geocal_thread_pool.h @srcsupport@/constant.h \
@@ -4121,15 +4135,7 @@ geocalinc_HEADERS = @srcsupport@/geocal_config.h \
 	@srcmspi@/usgs_dem.h @srcmspi@/srtm_90m_dem.h \
 	@srcmspi@/air_mspi_time_table.h @srcmspi@/air_mspi_l1b1.h \
 	@srcmspi@/air_mspi_igc.h @srcmspi@/air_mspi_igc_collection.h \
-	@srcoco3@/jia_sample.h @swigrules@/lib/swig_type_mapper_base.h \
-	@swigrules@/lib/python_exception.h \
-	@swigrules@/lib/python_lib_init.h \
-	@swigrules@/lib/python_ref_ptr_cleanup.h \
-	@swigrules@/lib/swig_type_mapper.h \
-	@swigrules@/lib/swig_to_python.h \
-	@swigrules@/lib/serialize_function.h \
-	@swigrules@/lib/serialize_shared_ptr.h \
-	@swigrules@/lib/weak_ptr_serialize_support.h
+	@srcoco3@/jia_sample.h
 #  SWIG_SRC_GDAL += @swigsrc@/gdal_multi_file_wrap.cc
 geocalswiginc_HEADERS = @libgeocal@/geocal_common.i \
 	@libgeocal@/geocal_shared_ptr.i @libgeocal@/swig_quaternion.i \
@@ -5714,6 +5720,24 @@ _msp_wrap.la: $(_msp_wrap_la_OBJECTS) $(_msp_wrap_la_DEPENDENCIES) $(EXTRA__msp_
 
 _swig_wrap.la: $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_DEPENDENCIES) $(EXTRA__swig_wrap_la_DEPENDENCIES) 
 	$(AM_JOBSERVER)$(AM_V_CXXLD)$(_swig_wrap_la_LINK) -rpath $(pkgpythonswigdir) $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_LIBADD) $(LIBS)
+@cxxpythonrules@/lib/$(am__dirstamp):
+	@$(MKDIR_P) @cxxpythonrules@/lib
+	@: >>@cxxpythonrules@/lib/$(am__dirstamp)
+@cxxpythonrules@/lib/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) @cxxpythonrules@/lib/$(DEPDIR)
+	@: >>@cxxpythonrules@/lib/$(DEPDIR)/$(am__dirstamp)
+@cxxpythonrules@/lib/libgeocal_la-serialize_function.lo:  \
+	@cxxpythonrules@/lib/$(am__dirstamp) \
+	@cxxpythonrules@/lib/$(DEPDIR)/$(am__dirstamp)
+@cxxpythonrules@/lib/libgeocal_la-director_hook.lo:  \
+	@cxxpythonrules@/lib/$(am__dirstamp) \
+	@cxxpythonrules@/lib/$(DEPDIR)/$(am__dirstamp)
+@cxxpythonrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo:  \
+	@cxxpythonrules@/lib/$(am__dirstamp) \
+	@cxxpythonrules@/lib/$(DEPDIR)/$(am__dirstamp)
+@cxxpythonrules@/lib/libgeocal_la-blitz_mdspan.lo:  \
+	@cxxpythonrules@/lib/$(am__dirstamp) \
+	@cxxpythonrules@/lib/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/$(am__dirstamp):
 	@$(MKDIR_P) @srcsupport@
 	@: >>@srcsupport@/$(am__dirstamp)
@@ -6363,21 +6387,6 @@ _swig_wrap.la: $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_DEPENDENCIES) $(EXTRA__s
 	@: >>@srcoco3@/$(DEPDIR)/$(am__dirstamp)
 @srcoco3@/libgeocal_la-jia_sample.lo: @srcoco3@/$(am__dirstamp) \
 	@srcoco3@/$(DEPDIR)/$(am__dirstamp)
-@swigrules@/lib/$(am__dirstamp):
-	@$(MKDIR_P) @swigrules@/lib
-	@: >>@swigrules@/lib/$(am__dirstamp)
-@swigrules@/lib/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) @swigrules@/lib/$(DEPDIR)
-	@: >>@swigrules@/lib/$(DEPDIR)/$(am__dirstamp)
-@swigrules@/lib/libgeocal_la-swig_type_mapper_base.lo:  \
-	@swigrules@/lib/$(am__dirstamp) \
-	@swigrules@/lib/$(DEPDIR)/$(am__dirstamp)
-@swigrules@/lib/libgeocal_la-serialize_function.lo:  \
-	@swigrules@/lib/$(am__dirstamp) \
-	@swigrules@/lib/$(DEPDIR)/$(am__dirstamp)
-@swigrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo:  \
-	@swigrules@/lib/$(am__dirstamp) \
-	@swigrules@/lib/$(DEPDIR)/$(am__dirstamp)
 
 libgeocal.la: $(libgeocal_la_OBJECTS) $(libgeocal_la_DEPENDENCIES) $(EXTRA_libgeocal_la_DEPENDENCIES) 
 	$(AM_JOBSERVER)$(AM_V_CXXLD)$(libgeocal_la_LINK) -rpath $(libdir) $(libgeocal_la_OBJECTS) $(libgeocal_la_LIBADD) $(LIBS)
@@ -7154,6 +7163,8 @@ uninstall-dist_binSCRIPTS:
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
+	-rm -f @cxxpythonrules@/lib/*.$(OBJEXT)
+	-rm -f @cxxpythonrules@/lib/*.lo
 	-rm -f @libgeocal@/*.$(OBJEXT)
 	-rm -f @srccartlab@/*.$(OBJEXT)
 	-rm -f @srccartlab@/*.lo
@@ -7172,14 +7183,16 @@ mostlyclean-compile:
 	-rm -f @srcsupport@/*.lo
 	-rm -f @swigmspsrc@/*.$(OBJEXT)
 	-rm -f @swigmspsrc@/*.lo
-	-rm -f @swigrules@/lib/*.$(OBJEXT)
-	-rm -f @swigrules@/lib/*.lo
 	-rm -f @swigsrc@/*.$(OBJEXT)
 	-rm -f @swigsrc@/*.lo
 
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@libgeocal@/$(DEPDIR)/geocal_test_all-test_all.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-argus_orbit_test.Po@am__quote@ # am--include-marker
@@ -7617,9 +7630,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/libgeocal_la-vfunctor_with_derivative.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigmspsrc@/$(DEPDIR)/_msp_wrap_la-msp_wrap.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@@swigrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_file_wrap.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_igc_collection_wrap.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_igc_wrap.Plo@am__quote@ # am--include-marker
@@ -9457,6 +9467,34 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_swig_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_swig_wrap_la_CXXFLAGS) $(CXXFLAGS) -c -o @swigsrc@/_swig_wrap_la-swig_wrap.lo `test -f '@swigsrc@/swig_wrap.cc' || echo '$(srcdir)/'`@swigsrc@/swig_wrap.cc
 
+@cxxpythonrules@/lib/libgeocal_la-serialize_function.lo: @cxxpythonrules@/lib/serialize_function.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @cxxpythonrules@/lib/libgeocal_la-serialize_function.lo -MD -MP -MF @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Tpo -c -o @cxxpythonrules@/lib/libgeocal_la-serialize_function.lo `test -f '@cxxpythonrules@/lib/serialize_function.cc' || echo '$(srcdir)/'`@cxxpythonrules@/lib/serialize_function.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Tpo @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@cxxpythonrules@/lib/serialize_function.cc' object='@cxxpythonrules@/lib/libgeocal_la-serialize_function.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @cxxpythonrules@/lib/libgeocal_la-serialize_function.lo `test -f '@cxxpythonrules@/lib/serialize_function.cc' || echo '$(srcdir)/'`@cxxpythonrules@/lib/serialize_function.cc
+
+@cxxpythonrules@/lib/libgeocal_la-director_hook.lo: @cxxpythonrules@/lib/director_hook.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @cxxpythonrules@/lib/libgeocal_la-director_hook.lo -MD -MP -MF @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Tpo -c -o @cxxpythonrules@/lib/libgeocal_la-director_hook.lo `test -f '@cxxpythonrules@/lib/director_hook.cc' || echo '$(srcdir)/'`@cxxpythonrules@/lib/director_hook.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Tpo @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@cxxpythonrules@/lib/director_hook.cc' object='@cxxpythonrules@/lib/libgeocal_la-director_hook.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @cxxpythonrules@/lib/libgeocal_la-director_hook.lo `test -f '@cxxpythonrules@/lib/director_hook.cc' || echo '$(srcdir)/'`@cxxpythonrules@/lib/director_hook.cc
+
+@cxxpythonrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo: @cxxpythonrules@/lib/weak_ptr_serialize_support.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @cxxpythonrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo -MD -MP -MF @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Tpo -c -o @cxxpythonrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo `test -f '@cxxpythonrules@/lib/weak_ptr_serialize_support.cc' || echo '$(srcdir)/'`@cxxpythonrules@/lib/weak_ptr_serialize_support.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Tpo @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@cxxpythonrules@/lib/weak_ptr_serialize_support.cc' object='@cxxpythonrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @cxxpythonrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo `test -f '@cxxpythonrules@/lib/weak_ptr_serialize_support.cc' || echo '$(srcdir)/'`@cxxpythonrules@/lib/weak_ptr_serialize_support.cc
+
+@cxxpythonrules@/lib/libgeocal_la-blitz_mdspan.lo: @cxxpythonrules@/lib/blitz_mdspan.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @cxxpythonrules@/lib/libgeocal_la-blitz_mdspan.lo -MD -MP -MF @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Tpo -c -o @cxxpythonrules@/lib/libgeocal_la-blitz_mdspan.lo `test -f '@cxxpythonrules@/lib/blitz_mdspan.cc' || echo '$(srcdir)/'`@cxxpythonrules@/lib/blitz_mdspan.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Tpo @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@cxxpythonrules@/lib/blitz_mdspan.cc' object='@cxxpythonrules@/lib/libgeocal_la-blitz_mdspan.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @cxxpythonrules@/lib/libgeocal_la-blitz_mdspan.lo `test -f '@cxxpythonrules@/lib/blitz_mdspan.cc' || echo '$(srcdir)/'`@cxxpythonrules@/lib/blitz_mdspan.cc
+
 @srcsupport@/libgeocal_la-geocal_thread_pool.lo: @srcsupport@/geocal_thread_pool.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/libgeocal_la-geocal_thread_pool.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_thread_pool.Tpo -c -o @srcsupport@/libgeocal_la-geocal_thread_pool.lo `test -f '@srcsupport@/geocal_thread_pool.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_thread_pool.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_thread_pool.Tpo @srcsupport@/$(DEPDIR)/libgeocal_la-geocal_thread_pool.Plo
@@ -10968,27 +11006,6 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcoco3@/jia_sample.cc' object='@srcoco3@/libgeocal_la-jia_sample.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcoco3@/libgeocal_la-jia_sample.lo `test -f '@srcoco3@/jia_sample.cc' || echo '$(srcdir)/'`@srcoco3@/jia_sample.cc
-
-@swigrules@/lib/libgeocal_la-swig_type_mapper_base.lo: @swigrules@/lib/swig_type_mapper_base.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @swigrules@/lib/libgeocal_la-swig_type_mapper_base.lo -MD -MP -MF @swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Tpo -c -o @swigrules@/lib/libgeocal_la-swig_type_mapper_base.lo `test -f '@swigrules@/lib/swig_type_mapper_base.cc' || echo '$(srcdir)/'`@swigrules@/lib/swig_type_mapper_base.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Tpo @swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@swigrules@/lib/swig_type_mapper_base.cc' object='@swigrules@/lib/libgeocal_la-swig_type_mapper_base.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @swigrules@/lib/libgeocal_la-swig_type_mapper_base.lo `test -f '@swigrules@/lib/swig_type_mapper_base.cc' || echo '$(srcdir)/'`@swigrules@/lib/swig_type_mapper_base.cc
-
-@swigrules@/lib/libgeocal_la-serialize_function.lo: @swigrules@/lib/serialize_function.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @swigrules@/lib/libgeocal_la-serialize_function.lo -MD -MP -MF @swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Tpo -c -o @swigrules@/lib/libgeocal_la-serialize_function.lo `test -f '@swigrules@/lib/serialize_function.cc' || echo '$(srcdir)/'`@swigrules@/lib/serialize_function.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Tpo @swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@swigrules@/lib/serialize_function.cc' object='@swigrules@/lib/libgeocal_la-serialize_function.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @swigrules@/lib/libgeocal_la-serialize_function.lo `test -f '@swigrules@/lib/serialize_function.cc' || echo '$(srcdir)/'`@swigrules@/lib/serialize_function.cc
-
-@swigrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo: @swigrules@/lib/weak_ptr_serialize_support.cc
-@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -MT @swigrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo -MD -MP -MF @swigrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Tpo -c -o @swigrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo `test -f '@swigrules@/lib/weak_ptr_serialize_support.cc' || echo '$(srcdir)/'`@swigrules@/lib/weak_ptr_serialize_support.cc
-@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @swigrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Tpo @swigrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@swigrules@/lib/weak_ptr_serialize_support.cc' object='@swigrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @swigrules@/lib/libgeocal_la-weak_ptr_serialize_support.lo `test -f '@swigrules@/lib/weak_ptr_serialize_support.cc' || echo '$(srcdir)/'`@swigrules@/lib/weak_ptr_serialize_support.cc
 
 @srcimplementation@/ecostress_archive_check-ecostress_archive_check.o: @srcimplementation@/ecostress_archive_check.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(ecostress_archive_check_CPPFLAGS) $(CPPFLAGS) $(ecostress_archive_check_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/ecostress_archive_check-ecostress_archive_check.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/ecostress_archive_check-ecostress_archive_check.Tpo -c -o @srcimplementation@/ecostress_archive_check-ecostress_archive_check.o `test -f '@srcimplementation@/ecostress_archive_check.cc' || echo '$(srcdir)/'`@srcimplementation@/ecostress_archive_check.cc
@@ -14061,6 +14078,7 @@ mostlyclean-libtool:
 
 clean-libtool:
 	-rm -rf .libs _libs
+	-rm -rf @cxxpythonrules@/lib/.libs @cxxpythonrules@/lib/_libs
 	-rm -rf @srccartlab@/.libs @srccartlab@/_libs
 	-rm -rf @srcimplementation@/.libs @srcimplementation@/_libs
 	-rm -rf @srcinterface@/.libs @srcinterface@/_libs
@@ -14069,7 +14087,6 @@ clean-libtool:
 	-rm -rf @srcoco3@/.libs @srcoco3@/_libs
 	-rm -rf @srcsupport@/.libs @srcsupport@/_libs
 	-rm -rf @swigmspsrc@/.libs @swigmspsrc@/_libs
-	-rm -rf @swigrules@/lib/.libs @swigrules@/lib/_libs
 	-rm -rf @swigsrc@/.libs @swigsrc@/_libs
 
 distclean-libtool:
@@ -14945,6 +14962,8 @@ distclean-generic:
 	-$(am__rm_f) $(CONFIG_CLEAN_FILES)
 	-test . = "$(srcdir)" || $(am__rm_f) $(CONFIG_CLEAN_VPATH_FILES)
 	-$(am__rm_f) $(DISTCLEANFILES)
+	-$(am__rm_f) @cxxpythonrules@/lib/$(DEPDIR)/$(am__dirstamp)
+	-$(am__rm_f) @cxxpythonrules@/lib/$(am__dirstamp)
 	-$(am__rm_f) @libgeocal@/$(DEPDIR)/$(am__dirstamp)
 	-$(am__rm_f) @libgeocal@/$(am__dirstamp)
 	-$(am__rm_f) @srccartlab@/$(DEPDIR)/$(am__dirstamp)
@@ -14965,8 +14984,6 @@ distclean-generic:
 	-$(am__rm_f) @srcsupport@/$(am__dirstamp)
 	-$(am__rm_f) @swigmspsrc@/$(DEPDIR)/$(am__dirstamp)
 	-$(am__rm_f) @swigmspsrc@/$(am__dirstamp)
-	-$(am__rm_f) @swigrules@/lib/$(DEPDIR)/$(am__dirstamp)
-	-$(am__rm_f) @swigrules@/lib/$(am__dirstamp)
 	-$(am__rm_f) @swigsrc@/$(DEPDIR)/$(am__dirstamp)
 	-$(am__rm_f) @swigsrc@/$(am__dirstamp)
 	-$(am__rm_f) am__distdir.tar
@@ -14985,6 +15002,10 @@ clean-am: clean-afidspythonvdevPROGRAMS clean-binPROGRAMS \
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
+	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Plo
+	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Plo
+	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
+	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo
 	-rm -f @libgeocal@/$(DEPDIR)/geocal_test_all-test_all.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-argus_orbit_test.Po
@@ -15422,9 +15443,6 @@ distclean: distclean-am
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-vfunctor_with_derivative.Plo
 	-rm -f @swigmspsrc@/$(DEPDIR)/_msp_wrap_la-msp_wrap.Plo
-	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
-	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Plo
-	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_file_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_igc_collection_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_igc_wrap.Plo
@@ -15708,6 +15726,10 @@ installcheck-am: installcheck-local
 maintainer-clean: maintainer-clean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -rf $(top_srcdir)/autom4te.cache
+	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Plo
+	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Plo
+	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
+	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo
 	-rm -f @libgeocal@/$(DEPDIR)/geocal_test_all-test_all.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-argus_orbit_test.Po
@@ -16145,9 +16167,6 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-tiled_file.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/libgeocal_la-vfunctor_with_derivative.Plo
 	-rm -f @swigmspsrc@/$(DEPDIR)/_msp_wrap_la-msp_wrap.Plo
-	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
-	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-swig_type_mapper_base.Plo
-	-rm -f @swigrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_file_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_igc_collection_wrap.Plo
 	-rm -f @swigsrc@/$(DEPDIR)/_swig_wrap_la-air_mspi_igc_wrap.Plo
@@ -16649,7 +16668,6 @@ coverage:
 
 # Allow searchs for .i in this directory
 vpath %.i $(srcdir)/@swigrules@/include
-vpath %.i $(srcdir)/@swigrules@/lib
 swig_pyi/__init__.pyi: Makefile
 	$(MKDIR_P) swig_pyi
 	{ echo "# Generated by make from the list of swig modules, do not edit."; \
@@ -16773,8 +16791,8 @@ install-python-2: install-libLTLIBRARIES install-python-geocal install-pkgpython
 
 install-python: all
 	$(MAKE) -j 1 install-python-2 
-# SWIG_MAPPER_NAMESPACE and SWIG_HAVE_BOOST_SERIALIZATION are defined in
-# geocal_config.h.
+
+# The C++ rules library (cxx_python_rules/lib) is listed in lib/lib.am.
 
 # Only generate these files in maintainer mode, otherwise consider them
 # as input.

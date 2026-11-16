@@ -15,6 +15,13 @@ using namespace blitz;
 // them for this element type here, in the same format (rows, cols, then
 // the values in row-major order).
 
+// Tell the check in blitz_array_serialize_support.h that this element
+// type is supported (rank 2).
+template<>
+inline constexpr int
+    GeoCal::detail::blitz_serialize_max_rank<std::shared_ptr<GeoCal::RsmBase>> =
+        2;
+
 namespace boost::serialization {
 template<>
 void save(boost::archive::polymorphic_oarchive& ar,

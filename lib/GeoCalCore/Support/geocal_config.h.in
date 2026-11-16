@@ -2,16 +2,16 @@
 // lib/GeoCalCore/Support/geocal_config.h: made by configure from
 // geocal_config.h.in. It is installed, and installed headers include it
 // (through geocal_external_config.h and generic_object.h), so it defines
-// only GeoCal's own macros and those of the rules library (swig_rules).
+// only GeoCal's own macros and those of the rules library (cxx_python_rules).
 // What only the library build needs (autoconf's PACKAGE_*, HAVE_*) is in
 // geocal_build_config.h, which isn't installed.
 
-// Namespace of GenericObject and of the swig_rules code.
-#define SWIG_MAPPER_NAMESPACE GeoCal
+// Namespace of GenericObject and of the cxx_python_rules code.
+#define CXX_PYTHON_RULES_NAMESPACE GeoCal
 
 // Boost.Serialization support (configure --without-boost-serialization
 // turns it off). Empty, as autoheader defines it in geocal_build_config.h.
 @geocal_no_serialization@#define GEOCAL_HAVE_BOOST_SERIALIZATION
-@geocal_no_serialization@#define SWIG_HAVE_BOOST_SERIALIZATION 1
+@geocal_no_serialization@#define CXX_PYTHON_RULES_HAVE_BOOST_SERIALIZATION 1
 
 #define GEOCAL_VERSION "@PACKAGE_VERSION@"

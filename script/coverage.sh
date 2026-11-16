@@ -72,7 +72,7 @@ pyver=$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_inf
 # counted.
 gcovr_opts=(-j "$jobs" -r "$srcdir" "$builddir" --gcov-executable "$gcov"
             --gcov-ignore-parse-errors=all)
-lib_filter=(--filter "$srcdir/(lib|swig_rules/lib)/"
+lib_filter=(--filter "$srcdir/(lib|cxx_python_rules/lib)/"
             --exclude '.*_test\.cc' --exclude '.*/unit_test_support\..*'
             --exclude '.*/global_fixture.*' --exclude '.*/test_all\.cc')
 

@@ -185,7 +185,7 @@ template<class In, class Out>
 std::shared_ptr<Out> boost_pcall(const std::vector<std::string>& Command,
                                  const std::shared_ptr<In>& Din)
 {
-  std::string data = serialize_write_binary(Din);
+  std::string data = serialize_write_binary_string(Din);
   std::string res;
   boost_pcall_run(Command, &data, &res);
   return serialize_read_binary_string<Out>(res);
@@ -203,7 +203,7 @@ template<class In>
 void boost_pcall_noret(const std::vector<std::string>& Command,
                        const std::shared_ptr<In>& Din)
 {
-  std::string data = serialize_write_binary(Din);
+  std::string data = serialize_write_binary_string(Din);
   boost_pcall_run(Command, &data, nullptr);
 }
 

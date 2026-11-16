@@ -145,10 +145,9 @@ BOOST_AUTO_TEST_CASE(keep_reference)
 }
 
 namespace {
-// An observer with enable_shared_from_this (Phase 6 may give it to
-// GenericObject).
-class SharedObserver : public ObserverTest,
-                       public std::enable_shared_from_this<SharedObserver> {
+// An observer (a GenericObject, so it has enable_shared_from_this since
+// Phase 6).
+class SharedObserver : public ObserverTest {
 public:
   SharedObserver() = default;
 };

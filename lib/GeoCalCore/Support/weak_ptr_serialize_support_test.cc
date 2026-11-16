@@ -53,7 +53,7 @@ private:
   template<class Archive> void save(Archive& ar, const unsigned int) const
   {
     GEOCAL_GENERIC_BASE(NestedWriter);
-    std::string d = serialize_write_binary(inner);
+    std::string d = serialize_write_binary_string(inner);
     ar << GEOCAL_NVP(d);
   }
   template<class Archive> void load(Archive& ar, const unsigned int)
@@ -61,7 +61,7 @@ private:
     GEOCAL_GENERIC_BASE(NestedWriter);
     std::string d;
     ar >> GEOCAL_NVP(d);
-    inner = serialize_read_binary(d);
+    inner = serialize_read_binary_generic_string(d);
   }
   GEOCAL_SPLIT_MEMBER();
 };
@@ -132,7 +132,7 @@ BOOST_AUTO_TEST_CASE(weak_ptr_after_nested_write)
       std::dynamic_pointer_cast<WpTarget>(mr->get<NestedWriter>("b")->inner)->v,
       7);
   mr = std::dynamic_pointer_cast<GenericObjectMap>(
-      serialize_read_binary(serialize_write_binary(m)));
+      serialize_read_binary_generic_string(serialize_write_binary_string(m)));
   BOOST_REQUIRE(mr);
   BOOST_CHECK(has_weak_ptr(*mr));
   serialize_write("test_out/m.xml", m);
@@ -159,7 +159,7 @@ BOOST_AUTO_TEST_CASE(concurrent_writes_keep_weak_ptr)
         for(int rep = 0; rep < 50; ++rep) {
           std::shared_ptr<GenericObjectMap> mr =
               std::dynamic_pointer_cast<GenericObjectMap>(
-                  serialize_read_binary(serialize_write_binary(maps[i])));
+                  serialize_read_binary_generic_string(serialize_write_binary_string(maps[i])));
           if(!mr || !has_weak_ptr(*mr))
             ++bad[i];
         }

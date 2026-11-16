@@ -717,6 +717,7 @@ srcpythonbin
 srcpythonlib
 srcpython
 srcgeocalbin
+cxxpythonrules
 swigrules
 libgeocal
 PYTHON_LDPATH
@@ -30365,6 +30366,8 @@ fi
 libgeocal=${geocal_topdir}/lib
 
 swigrules=${geocal_topdir}/swig_rules
+
+cxxpythonrules=${geocal_topdir}/cxx_python_rules
 
 srcgeocalbin=${geocal_topdir}/bin
 

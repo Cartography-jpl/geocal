@@ -26,7 +26,7 @@ AREAS = [
     "lib/Mspi",
     "lib/Msp",
     "lib/Oco3",
-    "swig_rules/lib",
+    "cxx_python_rules/lib",
 ]
 
 

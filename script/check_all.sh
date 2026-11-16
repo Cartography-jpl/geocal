@@ -11,7 +11,7 @@
 # gcc build, so put a gcc build first). Prints a summary table and exits
 # non-zero if anything failed. Logs are in each DIR, check_all_<step>.log.
 #
-# Lint and warnings in geocal's own code (lib/, swig_rules/lib/) are zero
+# Lint and warnings in geocal's own code (lib/, cxx_python_rules/lib/) are zero
 # tolerance (geocal is clean for every warning flag and lint check since
 # Phase 2 of claude_notes/cpp_modernization_and_library_plan.md). Warnings
 # in code geocal doesn't write, the generated SWIG wrappers (clang finds a

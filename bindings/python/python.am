@@ -29,18 +29,5 @@ install-python-2: install-libLTLIBRARIES install-python-geocal install-pkgpython
 install-python: all
 	$(MAKE) -j 1 install-python-2 
 
-geocalinc_HEADERS+= @swigrules@/lib/swig_type_mapper_base.h
-geocalinc_HEADERS+= @swigrules@/lib/python_exception.h
-geocalinc_HEADERS+= @swigrules@/lib/python_lib_init.h
-geocalinc_HEADERS+= @swigrules@/lib/python_ref_ptr_cleanup.h
-geocalinc_HEADERS+= @swigrules@/lib/swig_type_mapper.h
-geocalinc_HEADERS+= @swigrules@/lib/swig_to_python.h
-geocalinc_HEADERS+= @swigrules@/lib/serialize_function.h
-geocalinc_HEADERS+= @swigrules@/lib/serialize_shared_ptr.h
-geocalinc_HEADERS+= @swigrules@/lib/weak_ptr_serialize_support.h
-libgeocal_la_SOURCES+= @swigrules@/lib/swig_type_mapper_base.cc
-libgeocal_la_SOURCES+= @swigrules@/lib/serialize_function.cc
-libgeocal_la_SOURCES+= @swigrules@/lib/weak_ptr_serialize_support.cc
-# SWIG_MAPPER_NAMESPACE and SWIG_HAVE_BOOST_SERIALIZATION are defined in
-# geocal_config.h.
+# The C++ rules library (cxx_python_rules/lib) is listed in lib/lib.am.
 

@@ -8,19 +8,14 @@
 namespace GeoCal {
 
 /****************************************************************/ /**
-  This is a Mixin for classes that can be printed. 
-  
-  There are two different functions we want to use for printing. For
-  normal C++ use, we want the usual "<<" notation, e.g., cout << foo.
-  For use with languages such as Ruby that don't have a native stream
-  type, we want to "print_to_string()", which returns a string that
-  Ruby can directly work with.
+  This is a Mixin for classes that can be printed.
 
-  We implement both of these functions in terms of a third function,
-  "print(ostream& Os)".
-
-  Classes T that want to be printable in both C++ and other languages
-  should derive from Printable<T>, and then define print(ostream& Os). 
+  C++ code prints with the usual "<<" (cout << foo), and the python
+  bindings use print_to_string() for __str__. Both are implemented with
+  print(std::ostream& Os), which a class T deriving from Printable<T>
+  defines: "virtual void print(std::ostream& Os) const" in the first
+  class that has it, "void print(std::ostream& Os) const override" in
+  classes derived from that one.
 
   std::format works too: std::format("{}", foo) gives the same text as
   "<<" (see the std::formatter at the end of this file), and the
@@ -33,21 +28,20 @@ namespace GeoCal {
 template<class T> class Printable : public virtual GenericObject {
 public:
   //-----------------------------------------------------------------------
-  /// Print to string. This is primarily useful for SWIG wrappers to
-  /// this class, e.g. a to_s method in ruby.
+  /// Print to string. The python bindings use this for __str__.
   //-----------------------------------------------------------------------
 
   std::string print_to_string() const
   {
     std::ostringstream os;
-    static_cast<const T*>(this)->print_wrapper(os);
+    print_wrapper(os);
     return os.str();
   }
 
   //-----------------------------------------------------------------------
-  /// Alternative to print, this works better with python. If this
-  /// is an empty string we fall back to print - so C++ classes work
-  /// without change but python can intercept this by overriding desc.
+  /// Alternative to print for python: a python subclass overrides desc
+  /// to give its own description. The default, an empty string, means
+  /// "use print", so C++ classes need nothing.
   //-----------------------------------------------------------------------
 
   virtual std::string desc() const { return ""; }

@@ -10,8 +10,17 @@ namespace GeoCal {
   SBA. It can also be useful for only a subset of those parameter to
   be active. This mixin class supplies this functionality.
 *******************************************************************/
+// Copy without move on purpose, as GenericObject: this is a virtual base,
+// where a move assignment can run more than once (gcc's
+// -Wvirtual-move-assign), so a move copies.
+// NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
 class WithParameter : public virtual GenericObject {
 public:
+  WithParameter() = default;
+  WithParameter(const WithParameter&) = default;
+  WithParameter& operator=(const WithParameter&) = default;
+  ~WithParameter() override = default;
+
   //-----------------------------------------------------------------------
   /// Return the parameters.
   //-----------------------------------------------------------------------

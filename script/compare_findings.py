@@ -16,7 +16,7 @@ the logs more often than in BASELINE (a file written by "extract"). It
 exits 1 if there are any, 0 otherwise, and also says how many baseline
 findings are gone (so the baseline can be updated).
 
-A warning in geocal's own code (lib/ and swig_rules/lib/, the code built
+A warning in geocal's own code (lib/ and cxx_python_rules/lib/, the code built
 with -Werror clean flags since Phase 2 of
 claude_notes/cpp_modernization_and_library_plan.md) always counts as new,
 baseline or not. The baseline is only for code geocal doesn't write: the
@@ -37,7 +37,7 @@ ESC = re.compile(r"\x1b\[[0-9;]*m")
 ENV = re.compile(r"^.*/(?:\.pixi/envs/[^/]+|envs/[^/]+)/")
 SRCDIR = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
 # GeoCal's own code: any warning here fails, whatever the baseline says.
-OWN_CODE = ("lib/", "swig_rules/lib/")
+OWN_CODE = ("lib/", "cxx_python_rules/lib/")
 
 
 def normalize(fname: str) -> str:

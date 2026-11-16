@@ -1,12 +1,13 @@
 #pragma once
 #include "printable.h"
 #include <memory>
-#include <boost/range/adaptor/map.hpp>
-#include <boost/range/algorithm/copy.hpp>
-#include <boost/assign.hpp>
-#include <algorithm>
+#include <ranges>
+#include <concepts>
+#include <functional>
 #include <string>
+#include <string_view>
 #include <map>
+#include <vector>
 
 namespace GeoCal {
 
@@ -28,14 +29,18 @@ namespace GeoCal {
   This serves much the same purpose as "shelve" does for "pickle" in
   python.
 
-  Thread safety: as std::map: const functions from several threads at
-  once are fine, changing it (set_generic, operator[]) is not.
+  Thread safety: as for a standard library type: const member functions
+  can be called from several threads at once; anything else needs
+  exclusive access.
 *******************************************************************/
-class GenericObjectMap
-  : public Printable<GenericObjectMap>,
-    public std::map<std::string, std::shared_ptr<GenericObject>> {
+class GenericObjectMap : public Printable<GenericObjectMap> {
 public:
-  GenericObjectMap() = default;
+  // std::less<>: lookups take a std::string_view without making a
+  // std::string.
+  using map_type =
+      std::map<std::string, std::shared_ptr<GenericObject>, std::less<>>;
+  using iterator = map_type::iterator;
+  using const_iterator = map_type::const_iterator;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -49,9 +54,7 @@ public:
 
   std::vector<std::string> keys() const
   {
-    std::vector<std::string> r;
-    boost::copy(*this | boost::adaptors::map_keys, std::back_inserter(r));
-    return r;
+    return std::views::keys(map_) | std::ranges::to<std::vector>();
   }
 
   //-----------------------------------------------------------------------
@@ -61,7 +64,7 @@ public:
   void set_generic(const std::string& Key,
                    const std::shared_ptr<GenericObject>& V)
   {
-    (*this)[Key] = V;
+    map_[Key] = V;
   }
 
   //-----------------------------------------------------------------------
@@ -69,13 +72,11 @@ public:
   /// value in the map.
   //-----------------------------------------------------------------------
 
-  std::shared_ptr<GenericObject> get_generic(const std::string& Key) const
+  [[nodiscard]] std::shared_ptr<GenericObject>
+  get_generic(std::string_view Key) const
   {
-    std::map<std::string, std::shared_ptr<GenericObject>>::const_iterator i =
-        find(Key);
-    if(i != end())
-      return i->second;
-    return std::shared_ptr<GenericObject>();
+    auto i = map_.find(Key);
+    return i != map_.end() ? i->second : nullptr;
   }
 
   //-----------------------------------------------------------------------
@@ -83,11 +84,42 @@ public:
   /// value in the map or it doesn't match type
   //-----------------------------------------------------------------------
 
-  template<class T> std::shared_ptr<T> get(const std::string& Key) const
+  template<class T>
+    requires std::derived_from<T, GenericObject>
+  [[nodiscard]] std::shared_ptr<T> get(std::string_view Key) const
   {
     return std::dynamic_pointer_cast<T>(get_generic(Key));
   }
 
+  //-----------------------------------------------------------------------
+  /// The usual map operations.
+  //-----------------------------------------------------------------------
+
+  std::shared_ptr<GenericObject>& operator[](const std::string& Key)
+  {
+    return map_[Key];
+  }
+  [[nodiscard]] bool contains(std::string_view Key) const
+  {
+    return map_.contains(Key);
+  }
+  bool erase(std::string_view Key)
+  {
+    auto i = map_.find(Key);
+    if(i == map_.end())
+      return false;
+    map_.erase(i);
+    return true;
+  }
+  std::size_t size() const { return map_.size(); }
+  bool empty() const { return map_.empty(); }
+  void clear() { map_.clear(); }
+  iterator begin() { return map_.begin(); }
+  iterator end() { return map_.end(); }
+  const_iterator begin() const { return map_.begin(); }
+  const_iterator end() const { return map_.end(); }
+private:
+  map_type map_;
   GEOCAL_SERIALIZABLE();
 };
 }

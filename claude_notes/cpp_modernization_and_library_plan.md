@@ -2115,6 +2115,10 @@ step 4 below installs the new package. New in this phase:
    committed wrappers (as the skeleton: an empty table without doxygen;
    take the API snapshot from a build with it); the MSP module's name
    (`msp_cxx`); the session edits the skeleton (yes, as above).
+   **Decided 2026-11-16 (maintainer): the defaults**, all four (binding
+   files beside the class like the `.i` files; no strong preference, and
+   there is no one standard: the other common layout is a separate
+   bindings tree).
 
 **Steps.** Until step 4 installs, each is checked the Phase 5 way
 (`check_all.sh --cxx-only`, golden, ECOSTRESS).

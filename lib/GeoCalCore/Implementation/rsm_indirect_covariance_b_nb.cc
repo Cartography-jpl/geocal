@@ -52,7 +52,7 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
     c.def("subgroup_i", &RsmIndirectCovarianceB::subgroup_i, "I"_a, doc("subgroup_i"));
     c.def("add_subgroup", &RsmIndirectCovarianceB::add_subgroup, "V"_a, doc("add_subgroup"));
     c.def("check_consistent", &RsmIndirectCovarianceB::check_consistent, doc("check_consistent"));
-    c.def("add_identity_gradient", nb::overload_cast<>(&RsmIndirectCovarianceB::add_identity_gradient), doc("add_identity_gradient"));
+    c.def("add_identity_gradient", &RsmIndirectCovarianceB::add_identity_gradient, doc("add_identity_gradient"));
     c.def_prop_rw("covariance_version_date", nb::overload_cast<>(&RsmIndirectCovarianceB::covariance_version_date, nb::const_), [](RsmIndirectCovarianceB& self, const std::string& v) { self.covariance_version_date(v); }, doc("covariance_version_date"));
     c.def_prop_ro("has_indirect_error_covariance", nb::overload_cast<>(&RsmIndirectCovarianceB::has_indirect_error_covariance, nb::const_), doc("has_indirect_error_covariance"));
     c.def_prop_ro("has_unmodeled_error_covariance", nb::overload_cast<>(&RsmIndirectCovarianceB::has_unmodeled_error_covariance, nb::const_), doc("has_unmodeled_error_covariance"));

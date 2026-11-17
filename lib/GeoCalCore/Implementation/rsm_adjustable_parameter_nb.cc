@@ -18,7 +18,7 @@ void init_rsm_adjustable_parameter(nb::module_& m)
     c.def("adjustment_with_derivative", &RsmAdjustableParameter::adjustment_with_derivative, "Gc"_a, "Cf_adjusted"_a, "Lndelta"_a, "Smpdelta"_a, doc("adjustment_with_derivative"));
     c.def("base_tre_string", &RsmAdjustableParameter::base_tre_string, doc("base_tre_string"));
     c.def("base_read_tre_string", [](RsmAdjustableParameter& self, nb::object In) -> decltype(auto) { cxx_python_rules_nb::py_istream In_is(In); return self.base_read_tre_string(In_is); }, "In"_a, doc("base_read_tre_string"));
-    c.def("add_identity_gradient", nb::overload_cast<>(&RsmAdjustableParameter::add_identity_gradient), doc("add_identity_gradient"));
+    c.def("add_identity_gradient", &RsmAdjustableParameter::add_identity_gradient, doc("add_identity_gradient"));
     c.def_prop_rw("image_identifier", nb::overload_cast<>(&RsmAdjustableParameter::image_identifier, nb::const_), [](RsmAdjustableParameter& self, const std::string& v) { self.image_identifier(v); }, doc("image_identifier"));
     c.def_prop_rw("rsm_support_data_edition", nb::overload_cast<>(&RsmAdjustableParameter::rsm_support_data_edition, nb::const_), [](RsmAdjustableParameter& self, const std::string& v) { self.rsm_support_data_edition(v); }, doc("rsm_support_data_edition"));
     c.def_prop_rw("triangulation_id", nb::overload_cast<>(&RsmAdjustableParameter::triangulation_id, nb::const_), [](RsmAdjustableParameter& self, const std::string& v) { self.triangulation_id(v); }, doc("triangulation_id"));

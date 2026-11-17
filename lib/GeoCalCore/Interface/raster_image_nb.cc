@@ -14,7 +14,7 @@ void init_raster_image(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RasterImageTileIterator");
     nb::class_<RasterImageTileIterator> c(m, "RasterImageTileIterator", doc());
     c.def(nb::new_([](const RasterImage & Ri) { return std::make_shared<RasterImageTileIterator>(Ri); }), "Ri"_a);
-    c.def("next", nb::overload_cast<>(&RasterImageTileIterator::operator++), doc("operator++"));
+    c.def("next", &RasterImageTileIterator::operator++, doc("operator++"));
     c.def_prop_ro("istart", nb::overload_cast<>(&RasterImageTileIterator::istart, nb::const_), doc("istart"));
     c.def_prop_ro("jstart", nb::overload_cast<>(&RasterImageTileIterator::jstart, nb::const_), doc("jstart"));
     c.def_prop_ro("iend", nb::overload_cast<>(&RasterImageTileIterator::iend, nb::const_), doc("iend"));

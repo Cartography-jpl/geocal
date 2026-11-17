@@ -49,12 +49,12 @@ void init_vicar_file(nb::module_& m)
     c.def(nb::new_([](const std::string & Fname, int Number_line, int Number_sample, int Number_band, const std::string & Type, const std::string & Org) { return std::make_shared<VicarFile>(Fname, Number_line, Number_sample, Number_band, Type, Org); }), "Fname"_a, "Number_line"_a, "Number_sample"_a, "Number_band"_a, "Type"_a = "BYTE", "Org"_a = "BSQ");
     c.def(nb::new_([](int Instance, VicarFile::access_type Access, const std::string & Name) { return std::make_shared<VicarFile>(Instance, Access, Name); }), "Instance"_a, "Access"_a = VicarFile::READ, "Name"_a = "INP");
     c.def(nb::new_([](int Instance, int Number_line, int Number_sample, int Number_band, const std::string & Type, const std::string & Name, const std::string & Org, VicarFile::compression C) { return std::make_shared<VicarFile>(Instance, Number_line, Number_sample, Number_band, Type, Name, Org, C); }), "Instance"_a, "Number_line"_a, "Number_sample"_a, "Number_band"_a = 1, "Type"_a = "BYTE", "Name"_a = "OUT", "Org"_a = "BSQ", "C"_a = VicarFile::NONE);
-    c.def_static("vicar_available", nb::overload_cast<>(&VicarFile::vicar_available), doc("vicar_available"));
-    c.def_static("is_vicar_file", nb::overload_cast<const std::string &>(&VicarFile::is_vicar_file), "Fname"_a, doc("is_vicar_file"));
-    c.def_static("file_name_to_unit", nb::overload_cast<const std::string &>(&VicarFile::file_name_to_unit), "Fname"_a, doc("file_name_to_unit"));
+    c.def_static("vicar_available", &VicarFile::vicar_available, doc("vicar_available"));
+    c.def_static("is_vicar_file", &VicarFile::is_vicar_file, "Fname"_a, doc("is_vicar_file"));
+    c.def_static("file_name_to_unit", &VicarFile::file_name_to_unit, "Fname"_a, doc("file_name_to_unit"));
     c.def("close", &VicarFile::close, doc("close"));
     c.def("flush", &VicarFile::flush, doc("flush"));
-    c.def("label_delete", nb::overload_cast<const std::string &, const std::string &>(&VicarFile::label_delete), "F"_a, "Property"_a = "", doc("label_delete"));
+    c.def("label_delete", &VicarFile::label_delete, "F"_a, "Property"_a = "", doc("label_delete"));
     c.def("label_set", nb::overload_cast<const std::string &, int, const std::string &>(&VicarFile::label_set), "F"_a, "Val"_a, "Property"_a = "", doc("label_set"));
     c.def("label_set", nb::overload_cast<const std::string &, double, const std::string &>(&VicarFile::label_set), "F"_a, "Val"_a, "Property"_a = "", doc("label_set"));
     c.def("label_set", nb::overload_cast<const std::string &, const std::string &, const std::string &>(&VicarFile::label_set), "F"_a, "Val"_a, "Property"_a = "", doc("label_set"));

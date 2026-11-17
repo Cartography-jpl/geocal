@@ -218,7 +218,7 @@ void init_orbit(nb::module_& m)
     c.def("orbit_data", nb::overload_cast<const TimeWithDerivative &>(&Orbit::orbit_data, nb::const_), "T"_a, doc("orbit_data"));
     c.def_static("interpolate", nb::overload_cast<const boost::math::quaternion<double> &, const boost::math::quaternion<double> &, double, double>(&Orbit::interpolate), "Q1"_a, "Q2"_a, "toffset"_a, "tspace"_a, doc("interpolate"));
     c.def_static("interpolate", nb::overload_cast<const boost::math::quaternion<AutoDerivative<double>> &, const boost::math::quaternion<AutoDerivative<double>> &, const AutoDerivative<double> &, double>(&Orbit::interpolate), "Q1"_a, "Q2"_a, "toffset"_a, "tspace"_a, doc("interpolate"));
-    c.def("add_identity_gradient", nb::overload_cast<>(&Orbit::add_identity_gradient), doc("add_identity_gradient"));
+    c.def("add_identity_gradient", &Orbit::add_identity_gradient, doc("add_identity_gradient"));
     c.def_prop_ro("min_time", nb::overload_cast<>(&Orbit::min_time, nb::const_), doc("min_time"));
     c.def_prop_ro("max_time", nb::overload_cast<>(&Orbit::max_time, nb::const_), doc("max_time"));
     c.def("_v_parameter", [](const Orbit& self) -> decltype(auto) { if(dynamic_cast<const PyOrbit*>(&self)) return self.Orbit::parameter(); return self.parameter(); });

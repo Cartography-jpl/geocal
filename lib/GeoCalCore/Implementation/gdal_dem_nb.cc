@@ -14,7 +14,7 @@ void init_gdal_dem(nb::module_& m)
     nb::class_<GdalDem, DemTiledFile> c(m, "GdalDem", doc());
     c.def(nb::new_([](const std::string & Fname) { return std::make_shared<GdalDem>(Fname); }), "Fname"_a);
     c.def(nb::new_([](const std::string & Fname, const std::shared_ptr<Datum> & D, int Band_id, bool Outside_dem_is_error, int Number_tile) { return std::make_shared<GdalDem>(Fname, D, Band_id, Outside_dem_is_error, Number_tile); }), "Fname"_a, "D"_a, "Band_id"_a = 1, "Outside_dem_is_error"_a = false, "Number_tile"_a = 4);
-    c.def("elevation", nb::overload_cast<int, int>(&GdalDem::elevation, nb::const_), "Y_index"_a, "X_index"_a, doc("elevation"));
+    c.def("elevation", &GdalDem::elevation, "Y_index"_a, "X_index"_a, doc("elevation"));
     c.def_prop_ro("file_name", nb::overload_cast<>(&GdalDem::file_name, nb::const_), doc("file_name"));
     c.def_prop_ro("band_id", nb::overload_cast<>(&GdalDem::band_id, nb::const_), doc("band_id"));
     cxx_python_rules_nb::printable(c);

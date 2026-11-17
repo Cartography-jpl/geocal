@@ -15,7 +15,7 @@ void init_ibis_file(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<unsigned char>");
     nb::class_<IbisColumn<unsigned char>> c(m, "IbisColumn_byte", doc());
-    c.def("ibis_file", nb::overload_cast<>(&IbisColumn<unsigned char>::ibis_file, nb::const_), doc("ibis_file"));
+    c.def("ibis_file", &IbisColumn<unsigned char>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<unsigned char>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<unsigned char>::data_set, "i"_a, "V"_a, doc("data_set"));
     c.def_prop_ro("column_index", nb::overload_cast<>(&IbisColumn<unsigned char>::column_index, nb::const_), doc("column_index"));
@@ -43,7 +43,7 @@ void init_ibis_file(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<short int>");
     nb::class_<IbisColumn<short int>> c(m, "IbisColumn_half", doc());
-    c.def("ibis_file", nb::overload_cast<>(&IbisColumn<short int>::ibis_file, nb::const_), doc("ibis_file"));
+    c.def("ibis_file", &IbisColumn<short int>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<short int>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<short int>::data_set, "i"_a, "V"_a, doc("data_set"));
     c.def_prop_ro("column_index", nb::overload_cast<>(&IbisColumn<short int>::column_index, nb::const_), doc("column_index"));
@@ -71,7 +71,7 @@ void init_ibis_file(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<int>");
     nb::class_<IbisColumn<int>> c(m, "IbisColumn_full", doc());
-    c.def("ibis_file", nb::overload_cast<>(&IbisColumn<int>::ibis_file, nb::const_), doc("ibis_file"));
+    c.def("ibis_file", &IbisColumn<int>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<int>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<int>::data_set, "i"_a, "V"_a, doc("data_set"));
     c.def_prop_ro("column_index", nb::overload_cast<>(&IbisColumn<int>::column_index, nb::const_), doc("column_index"));
@@ -99,7 +99,7 @@ void init_ibis_file(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<float>");
     nb::class_<IbisColumn<float>> c(m, "IbisColumn_float", doc());
-    c.def("ibis_file", nb::overload_cast<>(&IbisColumn<float>::ibis_file, nb::const_), doc("ibis_file"));
+    c.def("ibis_file", &IbisColumn<float>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<float>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<float>::data_set, "i"_a, "V"_a, doc("data_set"));
     c.def_prop_ro("column_index", nb::overload_cast<>(&IbisColumn<float>::column_index, nb::const_), doc("column_index"));
@@ -127,7 +127,7 @@ void init_ibis_file(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<double>");
     nb::class_<IbisColumn<double>> c(m, "IbisColumn_double", doc());
-    c.def("ibis_file", nb::overload_cast<>(&IbisColumn<double>::ibis_file, nb::const_), doc("ibis_file"));
+    c.def("ibis_file", &IbisColumn<double>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<double>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<double>::data_set, "i"_a, "V"_a, doc("data_set"));
     c.def_prop_ro("column_index", nb::overload_cast<>(&IbisColumn<double>::column_index, nb::const_), doc("column_index"));
@@ -155,7 +155,7 @@ void init_ibis_file(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<std::string>");
     nb::class_<IbisColumn<std::string>> c(m, "IbisColumn_string", doc());
-    c.def("ibis_file", nb::overload_cast<>(&IbisColumn<std::string>::ibis_file, nb::const_), doc("ibis_file"));
+    c.def("ibis_file", &IbisColumn<std::string>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<std::string>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<std::string>::data_set, "i"_a, "V"_a, doc("data_set"));
     c.def_prop_ro("column_index", nb::overload_cast<>(&IbisColumn<std::string>::column_index, nb::const_), doc("column_index"));

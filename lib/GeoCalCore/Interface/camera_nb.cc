@@ -79,7 +79,7 @@ void init_camera(nb::module_& m)
     c.def("frame_line_coordinate", [](const Camera& self, const ScLookVector & Sl, int Band) -> decltype(auto) {  if(dynamic_cast<const PyCamera*>(&self)) return self.Camera::frame_line_coordinate(Sl, Band); return self.frame_line_coordinate(Sl, Band); }, "Sl"_a, "Band"_a, doc("frame_line_coordinate"));
     c.def("sc_look_vector", &Camera::sc_look_vector, "F"_a, "Band"_a, doc("sc_look_vector"));
     c.def("sc_look_vector_with_derivative", &Camera::sc_look_vector_with_derivative, "F"_a, "Band"_a, doc("sc_look_vector_with_derivative"));
-    c.def("add_identity_gradient", nb::overload_cast<>(&Camera::add_identity_gradient), doc("add_identity_gradient"));
+    c.def("add_identity_gradient", &Camera::add_identity_gradient, doc("add_identity_gradient"));
     c.def_prop_ro("number_band", nb::overload_cast<>(&Camera::number_band, nb::const_), doc("number_band"));
     c.def("_v_parameter", [](const Camera& self) -> decltype(auto) { if(dynamic_cast<const PyCamera*>(&self)) return self.Camera::parameter(); return self.parameter(); });
     c.def("_v_parameter", [](Camera& self, const blitz::Array<double, 1>& v) { if(dynamic_cast<PyCamera*>(&self)) self.Camera::parameter(v); else self.parameter(v); }, "V"_a);

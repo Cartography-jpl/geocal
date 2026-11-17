@@ -99,16 +99,19 @@ void init_vicar_lite_file(nb::module_& m)
         doc("is_compressed"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //        std::string label_string(const std::string& N)
-    //   	{return $self->label<std::string>(N);}
-    //        std::vector<std::string> label_list()
-    //        { std::vector<std::string>  k;
-    //          for(std::map<std::string, std::string>::const_iterator i = $self->label_map().begin(); i != $self->label_map().end(); ++i)
-    //            k.push_back((*i).first);
-    //          return k;
-    //       }
-    //     }
+    // The %extend of vicar_lite_file.i.
+    c.def(
+        "label_string",
+        [](const VicarLiteFile& self, const std::string& N) {
+          return self.label<std::string>(N);
+        },
+        "N"_a);
+    c.def("label_list", [](const VicarLiteFile& self) {
+      std::vector<std::string> res;
+      for(const auto& i : self.label_map())
+        res.push_back(i.first);
+      return res;
+    });
     cxx_python_rules_nb::register_type<VicarLiteFile>();
   }
   {
@@ -172,7 +175,7 @@ void init_vicar_lite_file(nb::module_& m)
                                                   D, Band);
           }),
           "Fname"_a, "Outside_dem_is_error"_a = false,
-          "D"_a = std::shared_ptr<Datum>(new NoDatum()), "Band"_a = 0);
+          "D"_a = std::shared_ptr<Datum>(new NoDatum()), "Band"_a = 1);
     c.def("elevation", &VicarLiteDem::elevation, "Y_index"_a, "X_index"_a,
           doc("elevation"));
     c.def_prop_ro("file",

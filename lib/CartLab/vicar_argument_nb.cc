@@ -37,50 +37,44 @@ void init_vicar_argument(nb::module_& m)
               &VicarArgument::write_out),
           "Keyword"_a, "Val"_a, "Max_lin"_a = 250, doc("write_out"));
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %extend  {
-    //       std::string type_string(const std::string& Keyword)
-    //       { std::string res1("b"); int res2;
-    //         $self->type(Keyword, res1, res2);
-    //         return res1;
-    //       }
-    //       int type_count(const std::string& Keyword)
-    //       { std::string res1("b"); int res2;
-    //         $self->type(Keyword, res1, res2);
-    //         return res2;
-    //       }
-    //
-    //        std::vector<std::string> arg_str(const std::string& Keyword)
-    //        { return $self->arg<std::vector<std::string> >(Keyword); }
-    //        std::vector<int> arg_int(const std::string& Keyword)
-    //        { return $self->arg<std::vector<int> >(Keyword); }
-    //        std::vector<double> arg_real(const std::string& Keyword)
-    //        { return $self->arg<std::vector<double> >(Keyword); }
-    //     }
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, key):
-    //     k = str(key).upper()
-    //     t = self.type_string(k)
-    //     if(t == "STRING"):
-    //       r = self.arg_str(k)
-    //     elif(t == "REAL"):
-    //       r = self.arg_real(k)
-    //     elif(t == "INT"):
-    //       r = self.arg_int(k)
-    //     if(self.type_count(k) == 1):
-    //       r = r[0]
-    //     return r
-    //
-    //   def __setitem__(self, key, val):
-    //     k = str(key).upper()
-    //     t = self.type_string(k)
-    //     if(t == "STRING"):
-    //       self.write_out(k, str(val))
-    //     elif(t == "REAL"):
-    //       self.write_out(k, float(val))
-    //     elif(t == "INT"):
-    //       self.write_out(k, int(val))
-    //
-    //
+    // The %extend of vicar_argument.i; its %pythoncode (__getitem__,
+    // __setitem__) is in python/geocal/binding_extension.py.
+    c.def(
+        "type_string",
+        [](VicarArgument& self, const std::string& Keyword) {
+          std::string type("b");
+          int count = 0;
+          self.type(Keyword, type, count);
+          return type;
+        },
+        "Keyword"_a);
+    c.def(
+        "type_count",
+        [](VicarArgument& self, const std::string& Keyword) {
+          std::string type("b");
+          int count = 0;
+          self.type(Keyword, type, count);
+          return count;
+        },
+        "Keyword"_a);
+    c.def(
+        "arg_str",
+        [](VicarArgument& self, const std::string& Keyword) {
+          return self.arg<std::vector<std::string>>(Keyword);
+        },
+        "Keyword"_a);
+    c.def(
+        "arg_int",
+        [](VicarArgument& self, const std::string& Keyword) {
+          return self.arg<std::vector<int>>(Keyword);
+        },
+        "Keyword"_a);
+    c.def(
+        "arg_real",
+        [](VicarArgument& self, const std::string& Keyword) {
+          return self.arg<std::vector<double>>(Keyword);
+        },
+        "Keyword"_a);
     cxx_python_rules_nb::register_type<VicarArgument>();
   }
 }

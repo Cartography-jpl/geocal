@@ -147,27 +147,8 @@ void init_resampler(nb::module_& m)
                   doc("has_swath_range"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   @property
-    //   def line_range(self) -> slice:
-    //       '''Slice of the swath lines that the data passed to resample_field
-    //       should be subset to. This is all the lines if we don't have a
-    //       swath range.'''
-    //       if not self.has_swath_range:
-    //           return slice(0, None)
-    //       return slice(self.swath_line_start,
-    //                    self.swath_line_start + self.swath_number_line)
-    //
-    //   @property
-    //   def sample_range(self) -> slice:
-    //       '''Slice of the swath samples that the data passed to resample_field
-    //       should be subset to. This is all the samples if we don't have a
-    //       swath range.'''
-    //       if not self.has_swath_range:
-    //           return slice(0, None)
-    //       return slice(self.swath_sample_start,
-    //                    self.swath_sample_start + self.swath_number_sample)
-    //
+    // line_range, sample_range (resampler.i's %pythoncode):
+    // python/geocal/binding_extension.py.
     cxx_python_rules_nb::register_type<Resampler>();
   }
 }

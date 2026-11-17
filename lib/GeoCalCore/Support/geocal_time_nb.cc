@@ -1,22 +1,16 @@
 // Python bindings for geocal_time.h (converted from geocal_time.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include <nanobind/operators.h>
+#include <functional>
 #include "geocal_time.h"
 
 namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-// HAND CONVERT: %pythoncode(
-//   import datetime
-//   import time
-//
-//   def _new_time(pgs):
-//     return Time.time_pgs(pgs)
-//
-//   def _new_time_with_derivative(pgs):
-//     return TimeWithDerivative.time_pgs(pgs)
-//   )
+// geocal_time.i's %pythoncode (_new_time, _new_time_with_derivative) isn't
+// needed: nothing uses them (Time pickles as a Boost archive).
 // Not converted, not needed: an OUTPUT typemap (the converter returns OUTPUT arguments) (4x)
 void init_geocal_time(nb::module_& m)
 {
@@ -59,31 +53,33 @@ void init_geocal_time(nb::module_& m)
     c.def_ro_static("max_valid_time", &Time::max_valid_time);
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //        bool __lt__(const Time& T2) {
-    //          return *$self < T2;
-    //        }
-    //        bool __le__(const Time& T2) {
-    //          return *$self <= T2;
-    //        }
-    //        bool __eq__(const Time& T2) {
-    //          return !(*$self < T2 || *$self > T2);
-    //        }
-    //        bool __ne__(const Time& T2) {
-    //          return (*$self < T2 || *$self > T2);
-    //        }
-    //        bool __gt__(const Time& T2) {
-    //          return *$self > T2;
-    //        }
-    //        bool __ge__(const Time& T2) {
-    //          return *$self >= T2;
-    //        }
-    //        Time __add__(double T) { return *$self + T; }
-    //        Time __radd__(double T) { return *$self + T; }
-    //        Time __sub__(double T) { return *$self - T; }
-    //        double __sub__(const Time& T2) { return *$self - T2; }
-    //        double unix_time() { return $self->unix_time_double(); }
-    //     }
+    // The %extend of geocal_time.i (by hand).
+    c.def(nb::self < nb::self);
+    c.def(nb::self <= nb::self);
+    c.def(nb::self > nb::self);
+    c.def(nb::self >= nb::self);
+    c.def(
+        "__eq__",
+        [](const Time& A, const Time& B) { return !(A < B || A > B); },
+        nb::is_operator());
+    c.def(
+        "__ne__", [](const Time& A, const Time& B) { return A < B || A > B; },
+        nb::is_operator());
+    c.def("__hash__",
+          [](const Time& A) { return std::hash<double>{}(A.pgs()); });
+    c.def(
+        "__add__", [](const Time& A, double T) { return A + T; },
+        nb::is_operator());
+    c.def(
+        "__radd__", [](const Time& A, double T) { return A + T; },
+        nb::is_operator());
+    c.def(
+        "__sub__", [](const Time& A, const Time& B) { return A - B; },
+        nb::is_operator());
+    c.def(
+        "__sub__", [](const Time& A, double T) { return A - T; },
+        nb::is_operator());
+    c.def("unix_time", &Time::unix_time_double);
     cxx_python_rules_nb::register_type<Time>();
   }
   {
@@ -134,22 +130,47 @@ void init_geocal_time(nb::module_& m)
         doc("gradient"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //        int __cmp__(const TimeWithDerivative& T2) {
-    //           if(*$self < T2)
-    //            return -1;
-    //           if(T2 < *$self)
-    //            return 1;
-    //           return 0;
-    //        }
-    //        TimeWithDerivative __add__(const AutoDerivative<double>& T)
-    //        { return *$self + T; }
-    //        TimeWithDerivative __radd__(const AutoDerivative<double>& T)
-    //        { return *$self + T; }
-    //        TimeWithDerivative __sub__(const AutoDerivative<double>& T)
-    //        { return *$self - T; }
-    //        AutoDerivative<double> __sub__(const TimeWithDerivative& T2) { return *$self - T2; }
-    //     }
+    // The %extend of geocal_time.i (by hand). SWIG had python 2's __cmp__
+    // and no "+ float" (triage #70): rich comparisons, and a float is an
+    // AutoDerivative with no gradient.
+    using TWD = TimeWithDerivative;
+    using AD = AutoDerivative<double>;
+    c.def(nb::self < nb::self);
+    c.def(nb::self > nb::self);
+    c.def(
+        "__le__", [](const TWD& A, const TWD& B) { return !(B < A); },
+        nb::is_operator());
+    c.def(
+        "__ge__", [](const TWD& A, const TWD& B) { return !(A < B); },
+        nb::is_operator());
+    c.def(
+        "__eq__",
+        [](const TWD& A, const TWD& B) { return !(A < B) && !(B < A); },
+        nb::is_operator());
+    c.def(
+        "__ne__", [](const TWD& A, const TWD& B) { return A < B || B < A; },
+        nb::is_operator());
+    c.def(
+        "__add__", [](const TWD& A, const AD& T) { return A + T; },
+        nb::is_operator());
+    c.def(
+        "__add__", [](const TWD& A, double T) { return A + AD(T); },
+        nb::is_operator());
+    c.def(
+        "__radd__", [](const TWD& A, const AD& T) { return A + T; },
+        nb::is_operator());
+    c.def(
+        "__radd__", [](const TWD& A, double T) { return A + AD(T); },
+        nb::is_operator());
+    c.def(
+        "__sub__", [](const TWD& A, const TWD& B) { return A - B; },
+        nb::is_operator());
+    c.def(
+        "__sub__", [](const TWD& A, const AD& T) { return A - T; },
+        nb::is_operator());
+    c.def(
+        "__sub__", [](const TWD& A, double T) { return A - AD(T); },
+        nb::is_operator());
     cxx_python_rules_nb::register_type<TimeWithDerivative>();
   }
 }

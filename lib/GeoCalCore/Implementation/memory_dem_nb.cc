@@ -27,15 +27,10 @@ void init_memory_dem(nb::module_& m)
           doc("set_elevation_data"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   @property
-    //   def elevation_data(self):
-    //       return self.elevation_data_copy()
-    //
-    //   @elevation_data.setter
-    //   def elevation_data(self, value):
-    //       self.set_elevation_data(value)
-    //
+    // memory_dem.i's %pythoncode: elevation_data as a settable property
+    // (a copy).
+    c.def_prop_rw("elevation_data", &MemoryDem::elevation_data_copy,
+                  &MemoryDem::set_elevation_data);
     cxx_python_rules_nb::register_type<MemoryDem>();
   }
 }

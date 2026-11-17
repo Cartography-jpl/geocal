@@ -7,9 +7,6 @@ namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-// HAND CONVERT: %pythoncode(
-//   import numpy as np
-//   )
 void init_ibis_file(nb::module_& m)
 {
   {
@@ -35,21 +32,7 @@ void init_ibis_file(nb::module_& m)
         doc("data_size"));
     c.def_rw("update", &IbisColumn<unsigned char>::update);
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, i):
-    //     if isinstance(i, slice):
-    //        return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
-    //     else:
-    //        return self.data_get(i)
-    //
-    //   def __setitem__(self, i, v):
-    //     self.update = True
-    //     if isinstance(i, slice):
-    //       for j,k in enumerate(range(*i.indices(self.data_size))):
-    //          self.data_set(k, v[j])
-    //     else:
-    //       self.data_set(i,v)
-    //
+    // __getitem__ and __setitem__ (with slices): ibis_file_extension.py.
     cxx_python_rules_nb::register_type<IbisColumn<unsigned char>>();
   }
   {
@@ -73,21 +56,7 @@ void init_ibis_file(nb::module_& m)
         doc("data_size"));
     c.def_rw("update", &IbisColumn<short int>::update);
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, i):
-    //     if isinstance(i, slice):
-    //        return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
-    //     else:
-    //        return self.data_get(i)
-    //
-    //   def __setitem__(self, i, v):
-    //     self.update = True
-    //     if isinstance(i, slice):
-    //       for j,k in enumerate(range(*i.indices(self.data_size))):
-    //          self.data_set(k, v[j])
-    //     else:
-    //       self.data_set(i,v)
-    //
+    // __getitem__ and __setitem__ (with slices): ibis_file_extension.py.
     cxx_python_rules_nb::register_type<IbisColumn<short int>>();
   }
   {
@@ -109,21 +78,7 @@ void init_ibis_file(nb::module_& m)
                   doc("data_size"));
     c.def_rw("update", &IbisColumn<int>::update);
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, i):
-    //     if isinstance(i, slice):
-    //        return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
-    //     else:
-    //        return self.data_get(i)
-    //
-    //   def __setitem__(self, i, v):
-    //     self.update = True
-    //     if isinstance(i, slice):
-    //       for j,k in enumerate(range(*i.indices(self.data_size))):
-    //          self.data_set(k, v[j])
-    //     else:
-    //       self.data_set(i,v)
-    //
+    // __getitem__ and __setitem__ (with slices): ibis_file_extension.py.
     cxx_python_rules_nb::register_type<IbisColumn<int>>();
   }
   {
@@ -147,21 +102,7 @@ void init_ibis_file(nb::module_& m)
         doc("data_size"));
     c.def_rw("update", &IbisColumn<float>::update);
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, i):
-    //     if isinstance(i, slice):
-    //        return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
-    //     else:
-    //        return self.data_get(i)
-    //
-    //   def __setitem__(self, i, v):
-    //     self.update = True
-    //     if isinstance(i, slice):
-    //       for j,k in enumerate(range(*i.indices(self.data_size))):
-    //          self.data_set(k, v[j])
-    //     else:
-    //       self.data_set(i,v)
-    //
+    // __getitem__ and __setitem__ (with slices): ibis_file_extension.py.
     cxx_python_rules_nb::register_type<IbisColumn<float>>();
   }
   {
@@ -185,21 +126,7 @@ void init_ibis_file(nb::module_& m)
         doc("data_size"));
     c.def_rw("update", &IbisColumn<double>::update);
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, i):
-    //     if isinstance(i, slice):
-    //        return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
-    //     else:
-    //        return self.data_get(i)
-    //
-    //   def __setitem__(self, i, v):
-    //     self.update = True
-    //     if isinstance(i, slice):
-    //       for j,k in enumerate(range(*i.indices(self.data_size))):
-    //          self.data_set(k, v[j])
-    //     else:
-    //       self.data_set(i,v)
-    //
+    // __getitem__ and __setitem__ (with slices): ibis_file_extension.py.
     cxx_python_rules_nb::register_type<IbisColumn<double>>();
   }
   {
@@ -225,21 +152,7 @@ void init_ibis_file(nb::module_& m)
         doc("data_size"));
     c.def_rw("update", &IbisColumn<std::string>::update);
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, i):
-    //     if isinstance(i, slice):
-    //        return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
-    //     else:
-    //        return self.data_get(i)
-    //
-    //   def __setitem__(self, i, v):
-    //     self.update = True
-    //     if isinstance(i, slice):
-    //       for j,k in enumerate(range(*i.indices(self.data_size))):
-    //          self.data_set(k, v[j])
-    //     else:
-    //       self.data_set(i,v)
-    //
+    // __getitem__ and __setitem__ (with slices): ibis_file_extension.py.
     cxx_python_rules_nb::register_type<IbisColumn<std::string>>();
   }
   {
@@ -298,26 +211,44 @@ void init_ibis_file(nb::module_& m)
                   doc("unit"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //
-    //
-    //
-    //
-    //
-    //
-    //       IbisColumn<unsigned char>& column_byte(int I)
-    //       { return $self->column<VicarByte>(I); }
-    //       IbisColumn<short int>& column_half(int I)
-    //       { return $self->column<VicarHalf>(I); }
-    //       IbisColumn<int>& column_full(int I)
-    //       { return $self->column<VicarFull>(I); }
-    //       IbisColumn<float>& column_float(int I)
-    //       { return $self->column<VicarFloat>(I); }
-    //       IbisColumn<double>& column_double(int I)
-    //       { return $self->column<VicarDouble>(I); }
-    //       IbisColumn<std::string>& column_string(int I)
-    //       { return $self->column<std::string>(I); }
-    //     }
+    // The %extend of ibis_file.i: the column of each type (a reference
+    // into the file, kept alive by it).
+    c.def(
+        "column_byte",
+        [](IbisFile& self, int I) -> IbisColumn<unsigned char>& {
+          return self.column<VicarByte>(I);
+        },
+        "I"_a, nb::rv_policy::reference_internal);
+    c.def(
+        "column_half",
+        [](IbisFile& self, int I) -> IbisColumn<short int>& {
+          return self.column<VicarHalf>(I);
+        },
+        "I"_a, nb::rv_policy::reference_internal);
+    c.def(
+        "column_full",
+        [](IbisFile& self, int I) -> IbisColumn<int>& {
+          return self.column<VicarFull>(I);
+        },
+        "I"_a, nb::rv_policy::reference_internal);
+    c.def(
+        "column_float",
+        [](IbisFile& self, int I) -> IbisColumn<float>& {
+          return self.column<VicarFloat>(I);
+        },
+        "I"_a, nb::rv_policy::reference_internal);
+    c.def(
+        "column_double",
+        [](IbisFile& self, int I) -> IbisColumn<double>& {
+          return self.column<VicarDouble>(I);
+        },
+        "I"_a, nb::rv_policy::reference_internal);
+    c.def(
+        "column_string",
+        [](IbisFile& self, int I) -> IbisColumn<std::string>& {
+          return self.column<std::string>(I);
+        },
+        "I"_a, nb::rv_policy::reference_internal);
     cxx_python_rules_nb::register_type<IbisFile>();
   }
 }

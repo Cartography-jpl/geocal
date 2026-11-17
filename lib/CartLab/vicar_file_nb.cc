@@ -143,68 +143,56 @@ void init_vicar_file(nb::module_& m)
         doc("igc_glas_gfm"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   def rsm_save_xml(self, value):
-    //     self._v_rsm(value, self.RSM_XML_FILE)
-    //
-    // HAND CONVERT: %pythoncode
-    //   def igc_glas_gfm_save_xml(self, value):
-    //     self._v_igc_glas_gfm(value, self.GLAS_GFM_XML_FILE)
-    //
-    // HAND CONVERT: %extend  {
-    //        int ltype(const std::string& N)
-    //   	{return $self->label_type().find(N)->second;}
-    //        std::vector<int> label_int(const std::string& N,
-    //            const std::string& Prop = "")
-    //   	{return $self->label<std::vector<int> >(N, Prop);}
-    //        std::vector<float> label_float(const std::string& N,
-    //           const std::string& Prop = "")
-    //   	{return $self->label<std::vector<float> >(N, Prop);}
-    //        std::vector<double> label_double(const std::string& N,
-    //           const std::string& Prop = "")
-    //   	{return $self->label<std::vector<double> >(N, Prop);}
-    //        std::vector<std::string> label_string(const std::string& N,
-    //           const std::string& Prop = "")
-    //   	{return $self->label<std::vector<std::string> >(N, Prop);}
-    //        std::vector<std::string> label_list()
-    //        { std::vector<std::string> res;
-    //          for(std::map<std::string, int>::const_iterator i =
-    //              $self->label_type().begin();
-    //              i != $self->label_type().end(); ++i)
-    //           res.push_back((*i).first);
-    //         return res;
-    //        }
-    //        std::vector<std::string> property_list() const
-    //        { return std::vector<std::string>($self->property().begin(), $self->property().end());}
-    //
-    //     }
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, key):
-    //       if(isinstance(key, list) or isinstance(key, tuple)):
-    //         prop, ky = key
-    //         tp = self.ltype(prop + " " + ky)
-    //         if(tp == VicarFile.VICAR_INT):
-    //            return self.label_int(ky, prop)
-    //         elif(tp == VicarFile.VICAR_REAL):
-    //            return self.label_double(ky, prop)
-    //         else:
-    //            return self.label_string(ky, prop)
-    //       else:
-    //         tp = self.ltype(key)
-    //         if(tp == VicarFile.VICAR_INT):
-    //            return self.label_int(key)
-    //         elif(tp == VicarFile.VICAR_REAL):
-    //            return self.label_double(key)
-    //         else:
-    //            return self.label_string(key)
-    //
-    //   def __setitem__(self, key, v):
-    //       if(isinstance(key, list) or isinstance(key, tuple)):
-    //         prop, ky = key
-    //         self.label_set(ky, v, prop)
-    //       else:
-    //         self.label_set(key, v)
-    //
+    // The %extend of vicar_file.i; its %pythoncode (rsm_save_xml,
+    // igc_glas_gfm_save_xml, __getitem__, __setitem__) is in
+    // python/geocal/binding_extension.py.
+    c.def(
+        "ltype",
+        [](const VicarFile& self, const std::string& N) {
+          auto i = self.label_type().find(N);
+          if(i == self.label_type().end())
+            throw Exception("Label " + N + " not found");
+          return i->second;
+        },
+        "N"_a);
+    c.def(
+        "label_int",
+        [](const VicarFile& self, const std::string& N,
+           const std::string& Prop) {
+          return self.label<std::vector<int>>(N, Prop);
+        },
+        "N"_a, "Prop"_a = "");
+    c.def(
+        "label_float",
+        [](const VicarFile& self, const std::string& N,
+           const std::string& Prop) {
+          return self.label<std::vector<float>>(N, Prop);
+        },
+        "N"_a, "Prop"_a = "");
+    c.def(
+        "label_double",
+        [](const VicarFile& self, const std::string& N,
+           const std::string& Prop) {
+          return self.label<std::vector<double>>(N, Prop);
+        },
+        "N"_a, "Prop"_a = "");
+    c.def(
+        "label_string",
+        [](const VicarFile& self, const std::string& N,
+           const std::string& Prop) {
+          return self.label<std::vector<std::string>>(N, Prop);
+        },
+        "N"_a, "Prop"_a = "");
+    c.def("label_list", [](const VicarFile& self) {
+      std::vector<std::string> res;
+      for(const auto& i : self.label_type())
+        res.push_back(i.first);
+      return res;
+    });
+    c.def("property_list", [](const VicarFile& self) {
+      return std::vector<std::string>(self.property().begin(),
+                                      self.property().end());
+    });
     cxx_python_rules_nb::register_type<VicarFile>();
   }
 }

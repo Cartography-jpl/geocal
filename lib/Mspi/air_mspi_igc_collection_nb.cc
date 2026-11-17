@@ -1,6 +1,7 @@
 // Python bindings for air_mspi_igc_collection.h (converted from air_mspi_igc_collection.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include <nanobind/stl/pair.h>
 #include "air_mspi_igc_collection.h"
 
 namespace nb = nanobind;
@@ -213,21 +214,38 @@ void init_air_mspi_igc_collection(nb::module_& m)
         doc("parameter_mask"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization_dir(c);
-    // HAND CONVERT: %extend  {
-    //       double config_value_double(int Index, const std::string& Key) const
-    //       { return $self->config_value<double>(Index,Key); }
-    //       int config_value_int(int Index, const std::string& Key) const
-    //       { return $self->config_value<int>(Index, Key); }
-    //       std::string config_value_string(int Index, const std::string& Key) const
-    //       { return $self->config_value<std::string>(Index, Key); }
-    //     }
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, i):
-    //     self.config_value_string(*i)
-    //
-    //   def __setitem__(self, i, v):
-    //     self.set_config_value(i[0], i[1], v)
-    //
+    // The %extend and %pythoncode of air_mspi_igc_collection.i. (SWIG's
+    // __getitem__ didn't return the value.)
+    c.def(
+        "config_value_double",
+        [](const AirMspiIgcCollection& self, int Index,
+           const std::string& Key) {
+          return self.config_value<double>(Index, Key);
+        },
+        "Index"_a, "Key"_a);
+    c.def(
+        "config_value_int",
+        [](const AirMspiIgcCollection& self, int Index,
+           const std::string& Key) {
+          return self.config_value<int>(Index, Key);
+        },
+        "Index"_a, "Key"_a);
+    c.def(
+        "config_value_string",
+        [](const AirMspiIgcCollection& self, int Index,
+           const std::string& Key) {
+          return self.config_value<std::string>(Index, Key);
+        },
+        "Index"_a, "Key"_a);
+    c.def("__getitem__", [](const AirMspiIgcCollection& self,
+                            const std::pair<int, std::string>& I) {
+      return self.config_value<std::string>(I.first, I.second);
+    });
+    c.def("__setitem__",
+          [](AirMspiIgcCollection& self, const std::pair<int, std::string>& I,
+             const std::string& V) {
+            self.set_config_value(I.first, I.second, V);
+          });
     cxx_python_rules_nb::register_type<AirMspiIgcCollection>();
   }
 }

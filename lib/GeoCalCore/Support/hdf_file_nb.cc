@@ -28,24 +28,55 @@ void init_hdf_file(nb::module_& m)
                   doc("file_name"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //       blitz::Array<double, 1> read_double_1d(const std::string& fname)
-    //       { return $self->read_field<double, 1>(fname); }
-    //       blitz::Array<double, 2> read_double_2d(const std::string& fname)
-    //       { return $self->read_field<double, 2>(fname); }
-    //       blitz::Array<double, 3> read_double_3d(const std::string& fname)
-    //       { return $self->read_field<double, 3>(fname); }
-    //       blitz::Array<double, 4> read_double_4d(const std::string& fname)
-    //       { return $self->read_field<double, 4>(fname); }
-    //       blitz::Array<int, 1> read_int_1d(const std::string& fname)
-    //       { return $self->read_field<int, 1>(fname); }
-    //       blitz::Array<int, 2> read_int_2d(const std::string& fname)
-    //       { return $self->read_field<int, 2>(fname); }
-    //       blitz::Array<int, 3> read_int_3d(const std::string& fname)
-    //       { return $self->read_field<int, 3>(fname); }
-    //       blitz::Array<int, 4> read_int_4d(const std::string& fname)
-    //       { return $self->read_field<int, 4>(fname); }
-    //     }
+    // The %extend of hdf_file.i.
+    c.def(
+        "read_double_1d",
+        [](const HdfFile& self, const std::string& fname) {
+          return self.read_field<double, 1>(fname);
+        },
+        "fname"_a);
+    c.def(
+        "read_double_2d",
+        [](const HdfFile& self, const std::string& fname) {
+          return self.read_field<double, 2>(fname);
+        },
+        "fname"_a);
+    c.def(
+        "read_double_3d",
+        [](const HdfFile& self, const std::string& fname) {
+          return self.read_field<double, 3>(fname);
+        },
+        "fname"_a);
+    c.def(
+        "read_double_4d",
+        [](const HdfFile& self, const std::string& fname) {
+          return self.read_field<double, 4>(fname);
+        },
+        "fname"_a);
+    c.def(
+        "read_int_1d",
+        [](const HdfFile& self, const std::string& fname) {
+          return self.read_field<int, 1>(fname);
+        },
+        "fname"_a);
+    c.def(
+        "read_int_2d",
+        [](const HdfFile& self, const std::string& fname) {
+          return self.read_field<int, 2>(fname);
+        },
+        "fname"_a);
+    c.def(
+        "read_int_3d",
+        [](const HdfFile& self, const std::string& fname) {
+          return self.read_field<int, 3>(fname);
+        },
+        "fname"_a);
+    c.def(
+        "read_int_4d",
+        [](const HdfFile& self, const std::string& fname) {
+          return self.read_field<int, 4>(fname);
+        },
+        "fname"_a);
     cxx_python_rules_nb::register_type<HdfFile>();
   }
 }

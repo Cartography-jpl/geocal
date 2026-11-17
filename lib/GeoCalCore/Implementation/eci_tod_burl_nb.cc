@@ -32,10 +32,10 @@ void init_eci_tod_burl(nb::module_& m)
     // base class's binding (it returns the matrix; the C++ call is virtual).
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //       static void set_delta_ut1(double v) {EciTodBurl::delta_ut1 = v;}
-    //       static double get_delta_ut1() { return EciTodBurl::delta_ut1; }
-    //     }
+    // The %extend of eci_tod_burl.i.
+    c.def_static(
+        "set_delta_ut1", [](double v) { EciTodBurl::delta_ut1 = v; }, "v"_a);
+    c.def_static("get_delta_ut1", []() { return EciTodBurl::delta_ut1; });
     cxx_python_rules_nb::register_type<EciTodBurl>();
   }
 }

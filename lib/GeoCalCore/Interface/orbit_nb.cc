@@ -1,6 +1,7 @@
 // Python bindings for orbit.h (converted from orbit.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include <nanobind/stl/pair.h>
 #include "orbit.h"
 
 namespace nb = nanobind;
@@ -142,9 +143,8 @@ public:
 
 CXX_PYTHON_RULES_NB_DIRECTOR_SERIALIZATION(PyOrbit, Orbit, Orbit)
 
-// HAND CONVERT: %extend std::vector<boost::shared_ptr<QuaternionOrbitData> > {
-//     %pickle_serialization();
-//   }
+// Vector_QuaternionOrbitData pickles as a list (pickle_vector, where it is
+// bound), not as SWIG's %pickle_serialization.
 void init_orbit(nb::module_& m)
 {
   {
@@ -249,80 +249,41 @@ void init_orbit(nb::module_& m)
                   nb::overload_cast<>(&OrbitData::prefer_cf, nb::const_),
                   doc("prefer_cf"));
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %extend  {
-    //       blitz::Array<double, 1> _velocity_ci() const {
-    //         blitz::Array<double, 1> res(3);
-    //         std::array<double, 3> v = $self->velocity_ci();
-    //         for(int i = 0; i < 3; ++i)
-    //   	res(i) = v[i];
-    //         return res;
-    //       }
-    //     }
-    // HAND CONVERT: %extend  {
-    //       ArrayAd<double, 1> _velocity_ci_with_derivative() const {
-    //         blitz::Array<AutoDerivative<double>, 1> res(3);
-    //         std::array<AutoDerivative<double>, 3> v = $self->velocity_ci_with_derivative();
-    //         for(int i = 0; i < 3; ++i)
-    //   	res(i) = v[i];
-    //         return ArrayAd<double, 1>(res);
-    //       }
-    //       ArrayAd<double, 1> _position_ci_with_derivative() const {
-    //         blitz::Array<AutoDerivative<double>, 1> res(3);
-    //         std::array<AutoDerivative<double>, 3> v = $self->position_ci_with_derivative();
-    //         for(int i = 0; i < 3; ++i)
-    //   	res(i) = v[i];
-    //         return ArrayAd<double, 1>(res);
-    //       }
-    //       ArrayAd<double, 1> _position_cf_with_derivative() const {
-    //         blitz::Array<AutoDerivative<double>, 1> res(3);
-    //         std::array<AutoDerivative<double>, 3> v = $self->position_cf_with_derivative();
-    //         for(int i = 0; i < 3; ++i)
-    //   	res(i) = v[i];
-    //         return ArrayAd<double, 1>(res);
-    //       }
-    //     }
-    // HAND CONVERT: %pythoncode
-    //   @property
-    //   def velocity_ci(self):
-    //       return self._velocity_ci()
-    //
-    //   @property
-    //   def velocity_ci_with_derivative(self):
-    //       return self._velocity_ci_with_derivative()
-    //
-    //   @property
-    //   def position_ci_with_derivative(self):
-    //       return self._position_ci_with_derivative()
-    //
-    //   @property
-    //   def position_cf_with_derivative(self):
-    //       return self._position_cf_with_derivative()
-    //
-    // HAND CONVERT: %extend  {
-    //       blitz::Array<double, 1> _velocity_cf() const {
-    //         blitz::Array<double, 1> res(3);
-    //         std::array<double, 3> v = $self->velocity_cf();
-    //         for(int i = 0; i < 3; ++i)
-    //   	res(i) = v[i];
-    //         return res;
-    //       }
-    //       ArrayAd<double, 1> _velocity_cf_with_derivative() const {
-    //         blitz::Array<AutoDerivative<double>, 1> res(3);
-    //         std::array<AutoDerivative<double>, 3> v = $self->velocity_cf_with_derivative();
-    //         for(int i = 0; i < 3; ++i)
-    //   	res(i) = v[i];
-    //         return ArrayAd<double, 1>(res);
-    //       }
-    //     }
-    // HAND CONVERT: %pythoncode
-    //   @property
-    //   def velocity_cf(self):
-    //       return self._velocity_cf()
-    //
-    //   @property
-    //   def velocity_cf_with_derivative(self):
-    //       return self._velocity_cf_with_derivative()
-    //
+    // The %extend and %pythoncode of orbit.i: the velocities as
+    // properties (numpy), and the positions and velocities with derivative
+    // as ArrayAd (as SWIG had them).
+    c.def_prop_ro("velocity_ci", &OrbitData::velocity_ci, doc("velocity_ci"));
+    c.def_prop_ro("velocity_cf", &OrbitData::velocity_cf, doc("velocity_cf"));
+    auto to_array_ad = [](const std::array<AutoDerivative<double>, 3>& V) {
+      blitz::Array<AutoDerivative<double>, 1> res(3);
+      for(int i = 0; i < 3; ++i)
+        res(i) = V[static_cast<std::size_t>(i)];
+      return ArrayAd<double, 1>(res);
+    };
+    c.def_prop_ro(
+        "velocity_ci_with_derivative",
+        [to_array_ad](const OrbitData& self) {
+          return to_array_ad(self.velocity_ci_with_derivative());
+        },
+        doc("velocity_ci_with_derivative"));
+    c.def_prop_ro(
+        "velocity_cf_with_derivative",
+        [to_array_ad](const OrbitData& self) {
+          return to_array_ad(self.velocity_cf_with_derivative());
+        },
+        doc("velocity_cf_with_derivative"));
+    c.def_prop_ro(
+        "position_ci_with_derivative",
+        [to_array_ad](const OrbitData& self) {
+          return to_array_ad(self.position_ci_with_derivative());
+        },
+        doc("position_ci_with_derivative"));
+    c.def_prop_ro(
+        "position_cf_with_derivative",
+        [to_array_ad](const OrbitData& self) {
+          return to_array_ad(self.position_cf_with_derivative());
+        },
+        doc("position_cf_with_derivative"));
     cxx_python_rules_nb::register_type<OrbitData>();
   }
   {
@@ -742,56 +703,32 @@ void init_orbit(nb::module_& m)
                   doc("parameter_mask"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //       static void interpolate(const blitz::Array<double, 1>& P1,
-    //   			    const blitz::Array<double, 1>& V1,
-    //   			    const blitz::Array<double, 1>& P2,
-    //   			    const blitz::Array<double, 1>& V2,
-    //   			    double toffset, double tspace,
-    //   			    blitz::Array<double, 1>& OUTPUT1,
-    //   			    blitz::Array<double, 1>& OUTPUT2)
-    //       { if(P1.rows() != 3 || V1.rows() !=3 || P2.rows() != 3 || V2.rows() !=3)
-    //   	throw Exception("Array size must be exactly 3");
-    //         std::array<double, 3> p1, v1, p2, v2, p, v;
-    //         for(int i = 0; i < 3; ++i) {
-    //   	p1[i] = P1(i);
-    //   	p2[i] = P2(i);
-    //   	v1[i] = V1(i);
-    //   	v2[i] = V2(i);
-    //         }
-    //         Orbit::interpolate(p1, v1, p2, v2, toffset, tspace, p, v);
-    //         OUTPUT1.resize(3);
-    //         OUTPUT2.resize(3);
-    //         for(int i = 0; i < 3; ++i) {
-    //   	OUTPUT1(i) = p[i];
-    //   	OUTPUT2(i) = v[i];
-    //         }
-    //       }
-    //       static void interpolate(const blitz::Array<AutoDerivative<double>, 1>& P1,
-    //   			    const blitz::Array<AutoDerivative<double>, 1>& V1,
-    //   			    const blitz::Array<AutoDerivative<double>, 1>& P2,
-    //   			    const blitz::Array<AutoDerivative<double>, 1>& V2,
-    //   			    const AutoDerivative<double> toffset, double tspace,
-    //   			    blitz::Array<AutoDerivative<double>, 1>& OUTPUT1,
-    //   			    blitz::Array<AutoDerivative<double>, 1>& OUTPUT2)
-    //       { if(P1.rows() != 3 || V1.rows() !=3 || P2.rows() != 3 || V2.rows() !=3)
-    //   	throw Exception("Array size must be exactly 3");
-    //         std::array<AutoDerivative<double>, 3> p1, v1, p2, v2, p, v;
-    //         for(int i = 0; i < 3; ++i) {
-    //   	p1[i] = P1(i);
-    //   	p2[i] = P2(i);
-    //   	v1[i] = V1(i);
-    //   	v2[i] = V2(i);
-    //         }
-    //         Orbit::interpolate(p1, v1, p2, v2, toffset, tspace, p, v);
-    //         OUTPUT1.resize(3);
-    //         OUTPUT2.resize(3);
-    //         for(int i = 0; i < 3; ++i) {
-    //   	OUTPUT1(i) = p[i];
-    //   	OUTPUT2(i) = v[i];
-    //         }
-    //       }
-    //     }
+    // The %extend of orbit.i: interpolate positions and velocities,
+    // returning (position, velocity).
+    c.def_static(
+        "interpolate",
+        [](const std::array<double, 3>& P1, const std::array<double, 3>& V1,
+           const std::array<double, 3>& P2, const std::array<double, 3>& V2,
+           double toffset, double tspace) {
+          std::array<double, 3> p, v;
+          Orbit::interpolate(P1, V1, P2, V2, toffset, tspace, p, v);
+          return std::make_pair(p, v);
+        },
+        "P1"_a, "V1"_a, "P2"_a, "V2"_a, "toffset"_a, "tspace"_a,
+        doc("interpolate"));
+    c.def_static(
+        "interpolate",
+        [](const std::array<AutoDerivative<double>, 3>& P1,
+           const std::array<AutoDerivative<double>, 3>& V1,
+           const std::array<AutoDerivative<double>, 3>& P2,
+           const std::array<AutoDerivative<double>, 3>& V2,
+           const AutoDerivative<double>& toffset, double tspace) {
+          std::array<AutoDerivative<double>, 3> p, v;
+          Orbit::interpolate(P1, V1, P2, V2, toffset, tspace, p, v);
+          return std::make_pair(p, v);
+        },
+        "P1"_a, "V1"_a, "P2"_a, "V2"_a, "toffset"_a, "tspace"_a,
+        doc("interpolate"));
     cxx_python_rules_nb::register_type<Orbit>();
     cxx_python_rules_nb::register_alias<PyOrbit, Orbit>();
   }

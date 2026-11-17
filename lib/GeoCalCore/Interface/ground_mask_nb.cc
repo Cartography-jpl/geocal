@@ -7,9 +7,8 @@ namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-// HAND CONVERT: %extend std::vector<boost::shared_ptr<GroundMask> > {
-//     %pickle_serialization();
-//   }
+// Vector_GroundMask pickles as a list (pickle_vector where it is bound),
+// not as SWIG's %pickle_serialization.
 void init_ground_mask(nb::module_& m)
 {
   {

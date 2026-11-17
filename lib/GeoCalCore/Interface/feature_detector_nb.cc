@@ -22,16 +22,22 @@ void init_feature_detector(nb::module_& m)
     c.def_rw("weight", &InterestPoint::weight);
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //
-    //        int compare(const InterestPoint& I2) {
-    //           if(*$self < I2)
-    //            return -1;
-    //           if(I2 < *$self)
-    //            return 1;
-    //           return 0;
-    //        }
-    //     }
+    // The %extend of feature_detector.i (python 2's comparison protocol;
+    // kept as a method), and the rich comparisons from it.
+    c.def(
+        "compare",
+        [](const InterestPoint& self, const InterestPoint& I2) {
+          if(self < I2)
+            return -1;
+          if(I2 < self)
+            return 1;
+          return 0;
+        },
+        "I2"_a);
+    c.def(
+        "__lt__",
+        [](const InterestPoint& A, const InterestPoint& B) { return A < B; },
+        nb::is_operator());
     cxx_python_rules_nb::register_type<InterestPoint>();
   }
   {

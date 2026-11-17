@@ -167,59 +167,8 @@ void init_orbit_des(nb::module_& m)
                   doc("position_data"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   @property
-    //   def qual_flag_eph(self):
-    //       return self.ephemeris_data_quality
-    //
-    //   @property
-    //   def interp_type_eph(self):
-    //       return self.interpolation_type
-    //
-    //   @property
-    //   def interp_order_eph(self):
-    //       return self.lagrange_order
-    //
-    //   @property
-    //   def ephem_flag(self):
-    //       return self.ephemeris_source
-    //
-    //   @property
-    //   def eci_ecf_ephem(self):
-    //       return (1 if self.is_cf else 0)
-    //
-    //   @property
-    //   def dt_ephem(self):
-    //       return self.time_step
-    //
-    //   @property
-    //   def date_ephem(self):
-    //       return int(self.min_time_split()[0])
-    //
-    //   @property
-    //   def t0_ephem(self):
-    //       return float(self.min_time_split()[1])
-    //
-    //   @property
-    //   def reserved_len(self):
-    //       return 0
-    //
-    //   @property
-    //   def num_ephem(self):
-    //       return self.position_data.shape[0]
-    //
-    //   @property
-    //   def ephem_x(self):
-    //       return self.position_data[:,0]
-    //
-    //   @property
-    //   def ephem_y(self):
-    //       return self.position_data[:,1]
-    //
-    //   @property
-    //   def ephem_z(self):
-    //       return self.position_data[:,2]
-    //
+    // The NITF field properties (orbit_des.i's %pythoncode):
+    // python/geocal/binding_extension.py.
     cxx_python_rules_nb::register_type<PosCsephb>();
   }
   {
@@ -379,64 +328,8 @@ void init_orbit_des(nb::module_& m)
                   doc("attitude_data"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   @property
-    //   def qual_flag_att(self):
-    //       return self.attitude_data_quality
-    //
-    //   @property
-    //   def interp_type_att(self):
-    //       return self.interpolation_type
-    //
-    //   @property
-    //   def interp_order_att(self):
-    //       return self.lagrange_order
-    //
-    //   @property
-    //   def att_type(self):
-    //       return self.attitude_source
-    //
-    //   @property
-    //   def eci_ecf_att(self):
-    //       return (1 if self.is_cf else 0)
-    //
-    //   @property
-    //   def dt_att(self):
-    //       return self.time_step
-    //
-    //   @property
-    //   def date_att(self):
-    //       return int(self.min_time_split()[0])
-    //
-    //   @property
-    //   def t0_att(self):
-    //       return float(self.min_time_split()[1])
-    //
-    //   @property
-    //   def reserved_len(self):
-    //       return 0
-    //
-    //   @property
-    //   def num_att(self):
-    //       return self.attitude_data.shape[0]
-    //
-    //   @property
-    //   def q1(self):
-    //       return self.attitude_data[:,0]
-    //
-    //   @property
-    //   def q2(self):
-    //       return self.attitude_data[:,1]
-    //
-    //   @property
-    //   def q3(self):
-    //       return self.attitude_data[:,2]
-    //
-    //   @property
-    //   def q4(self):
-    //       return self.attitude_data[:,3]
-    //
-    //
+    // The NITF field properties (orbit_des.i's %pythoncode):
+    // python/geocal/binding_extension.py.
     cxx_python_rules_nb::register_type<AttCsattb>();
   }
   {

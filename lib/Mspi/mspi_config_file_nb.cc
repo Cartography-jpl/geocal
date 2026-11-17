@@ -21,24 +21,56 @@ void init_mspi_config_file(nb::module_& m)
     c.def("have_key", &MspiConfigFile::have_key, "Key"_a, doc("have_key"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //       double value_double(const std::string& Key) const
-    //       { return $self->value<double>(Key); }
-    //       std::vector<double> value_vector_double(const std::string& Key) const
-    //       { return $self->value<std::vector<double> >(Key); }
-    //       int value_int(const std::string& Key) const
-    //       { return $self->value<int>(Key); }
-    //       std::vector<int> value_vector_int(const std::string& Key) const
-    //       { return $self->value<std::vector<int> >(Key); }
-    //       std::string value_string(const std::string& Key) const
-    //       { return $self->value<std::string>(Key); }
-    //       std::vector<std::string> value_vector_string(const std::string& Key) const
-    //       { return $self->value<std::vector<std::string> >(Key); }
-    //       bool value_bool(const std::string& Key) const
-    //       { return $self->value<bool>(Key); }
-    //       std::vector<bool> value_vector_bool(const std::string& Key) const
-    //       { return $self->value<std::vector<bool> >(Key); }
-    //     }
+    // The %extend of mspi_config_file.i (value_vector_bool was an opaque
+    // return under SWIG, triage #73; it is a list now).
+    c.def(
+        "value_double",
+        [](const MspiConfigFile& self, const std::string& Key) {
+          return self.value<double>(Key);
+        },
+        "Key"_a);
+    c.def(
+        "value_vector_double",
+        [](const MspiConfigFile& self, const std::string& Key) {
+          return self.value<std::vector<double>>(Key);
+        },
+        "Key"_a);
+    c.def(
+        "value_int",
+        [](const MspiConfigFile& self, const std::string& Key) {
+          return self.value<int>(Key);
+        },
+        "Key"_a);
+    c.def(
+        "value_vector_int",
+        [](const MspiConfigFile& self, const std::string& Key) {
+          return self.value<std::vector<int>>(Key);
+        },
+        "Key"_a);
+    c.def(
+        "value_string",
+        [](const MspiConfigFile& self, const std::string& Key) {
+          return self.value<std::string>(Key);
+        },
+        "Key"_a);
+    c.def(
+        "value_vector_string",
+        [](const MspiConfigFile& self, const std::string& Key) {
+          return self.value<std::vector<std::string>>(Key);
+        },
+        "Key"_a);
+    c.def(
+        "value_bool",
+        [](const MspiConfigFile& self, const std::string& Key) {
+          return self.value<bool>(Key);
+        },
+        "Key"_a);
+    c.def(
+        "value_vector_bool",
+        [](const MspiConfigFile& self, const std::string& Key) {
+          return self.value<std::vector<bool>>(Key);
+        },
+        "Key"_a);
     cxx_python_rules_nb::register_type<MspiConfigFile>();
   }
   {
@@ -54,14 +86,25 @@ void init_mspi_config_file(nb::module_& m)
                   doc("number_row"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //       double value_double(int Index, const std::string& Column) const
-    //       { return $self->value<double>(Index, Column); }
-    //       int value_int(int Index, const std::string& Column) const
-    //       { return $self->value<int>(Index, Column); }
-    //       std::string value_string(int Index, const std::string& Column) const
-    //       { return $self->value<std::string>(Index, Column); }
-    //     }
+    // The %extend of mspi_config_file.i.
+    c.def(
+        "value_double",
+        [](const MspiConfigTable& self, int Index, const std::string& Column) {
+          return self.value<double>(Index, Column);
+        },
+        "Index"_a, "Column"_a);
+    c.def(
+        "value_int",
+        [](const MspiConfigTable& self, int Index, const std::string& Column) {
+          return self.value<int>(Index, Column);
+        },
+        "Index"_a, "Column"_a);
+    c.def(
+        "value_string",
+        [](const MspiConfigTable& self, int Index, const std::string& Column) {
+          return self.value<std::string>(Index, Column);
+        },
+        "Index"_a, "Column"_a);
     cxx_python_rules_nb::register_type<MspiConfigTable>();
   }
 }

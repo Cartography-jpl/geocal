@@ -7,9 +7,8 @@ namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-// HAND CONVERT: %extend std::vector<Time> {
-//     %pickle_vector();
-//   }
+// (geocal_time_include.i's %pickle_vector for Vector_Time is the
+// pickle_vector call below.)
 void init_geocal_time_include(nb::module_& m)
 {
   {

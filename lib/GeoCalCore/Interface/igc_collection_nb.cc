@@ -403,15 +403,17 @@ void init_igc_collection(nb::module_& m)
         doc("parameter_mask"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   def ground_coordinate(self, image_index, ic, dem = None):
-    //     '''Return ground coordinate for the given image coordinate. You can specify
-    //      a dem to use, or we use the dem associated with the class.'''
-    //     if(dem):
-    //       return self.ground_coordinate_dem(image_index, ic, dem)
-    //     else:
-    //       return self.__ground_coordinate(image_index, ic)
-    //
+    // igc_collection.i's %pythoncode: ground_coordinate with an optional
+    // Dem (the collection's own when None).
+    c.def(
+        "ground_coordinate",
+        [](const IgcCollection& self, int Image_index,
+           const ImageCoordinate& Ic, const std::shared_ptr<Dem>& D) {
+          if(D)
+            return self.ground_coordinate_dem(Image_index, Ic, *D);
+          return self.ground_coordinate(Image_index, Ic);
+        },
+        "image_index"_a, "ic"_a, "dem"_a.none() = nb::none());
     cxx_python_rules_nb::register_type<IgcCollection>();
     cxx_python_rules_nb::register_alias<PyIgcCollection, IgcCollection>();
   }

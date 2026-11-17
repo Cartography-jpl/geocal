@@ -7,52 +7,8 @@ namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-// HAND CONVERT: %typemap(in) const std::array<std::ptrdiff_t, 2>& (std::array<std::ptrdiff_t, 2> a)
-//   {
-//     PyObject* seq = PySequence_Fast($input, "expected a sequence of integers of the array length");
-//     if(!seq)
-//       SWIG_fail;
-//     if(PySequence_Fast_GET_SIZE(seq) != 2) {
-//       Py_DECREF(seq);
-//       SWIG_exception_fail(SWIG_ValueError, "expected a sequence of integers of the array length");
-//     }
-//     for(std::size_t i = 0; i < 2; ++i) {
-//       PyObject* v = PyNumber_Index(PySequence_Fast_GET_ITEM(seq, (Py_ssize_t) i));
-//       if(!v) {
-//         Py_DECREF(seq);
-//         SWIG_fail;
-//       }
-//       a[i] = (std::ptrdiff_t) PyLong_AsSsize_t(v);
-//       Py_DECREF(v);
-//       if(PyErr_Occurred()) {
-//         Py_DECREF(seq);
-//         SWIG_fail;
-//       }
-//     }
-//     Py_DECREF(seq);
-//     $1 = &a;
-//   }
-// HAND CONVERT: %typecheck(1261) const std::array<std::ptrdiff_t, 2>& {
-//     $1 = (PySequence_Check($input) && PySequence_Size($input) == 2) ? 1 : 0;
-//     if(!$1)
-//       PyErr_Clear();
-//   }
-// HAND CONVERT: %typemap(out) std::array<std::ptrdiff_t, 2> {
-//     npy_intp dims[1] = {2};
-//     $result = PyArray_SimpleNew(1, dims, NPY_INTP);
-//     if(!$result)
-//       SWIG_fail;
-//     std::copy($1.begin(), $1.end(),
-//               static_cast<npy_intp*>(PyArray_DATA((PyArrayObject*) $result)));
-//   }
-// HAND CONVERT: %typemap(out) const std::array<std::ptrdiff_t, 2>& {
-//     npy_intp dims[1] = {2};
-//     $result = PyArray_SimpleNew(1, dims, NPY_INTP);
-//     if(!$result)
-//       SWIG_fail;
-//     std::copy($1->begin(), $1->end(),
-//               static_cast<npy_intp*>(PyArray_DATA((PyArrayObject*) $result)));
-//   }
+// tiled_file.i's typemaps for std::array<std::ptrdiff_t, 2> (a sequence in,
+// a numpy intp array out) are what cxx_python_rules' std::array caster does.
 void init_tiled_file(nb::module_& m)
 {
   {

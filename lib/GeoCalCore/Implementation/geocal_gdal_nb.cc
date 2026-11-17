@@ -37,17 +37,27 @@ void init_geocal_gdal(nb::module_& m)
     c.def_prop_ro("rpc", nb::overload_cast<>(&GdalBase::rpc, nb::const_),
                   doc("rpc"));
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %extend  {
-    //        static int driver_count() { return GDALGetDriverCount();}
-    //        static const char* driver_short_name(int i)
-    //         { return GDALGetDriverShortName(GDALGetDriver(i));}
-    //        static const char* driver_long_name(int i)
-    //         { return GDALGetDriverLongName(GDALGetDriver(i));}
-    //        static const char* driver_help_url(int i)
-    //         { return GDALGetDriverHelpTopic(GDALGetDriver(i));}
-    //        static const char* driver_option_list(int i)
-    //         { return GDALGetDriverCreationOptionList(GDALGetDriver(i));}
-    //     }
+    // The %extend of geocal_gdal.i (a null name is an empty string).
+    auto str = [](const char* s) { return std::string(s ? s : ""); };
+    c.def_static("driver_count", []() { return GDALGetDriverCount(); });
+    c.def_static(
+        "driver_short_name",
+        [str](int i) { return str(GDALGetDriverShortName(GDALGetDriver(i))); },
+        "i"_a);
+    c.def_static(
+        "driver_long_name",
+        [str](int i) { return str(GDALGetDriverLongName(GDALGetDriver(i))); },
+        "i"_a);
+    c.def_static(
+        "driver_help_url",
+        [str](int i) { return str(GDALGetDriverHelpTopic(GDALGetDriver(i))); },
+        "i"_a);
+    c.def_static(
+        "driver_option_list",
+        [str](int i) {
+          return str(GDALGetDriverCreationOptionList(GDALGetDriver(i)));
+        },
+        "i"_a);
     cxx_python_rules_nb::register_type<GdalBase>();
   }
   m.def("gdal_driver_name", &gdal_driver_name, "Fname"_a,

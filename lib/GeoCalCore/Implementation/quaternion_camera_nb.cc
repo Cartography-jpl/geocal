@@ -40,7 +40,7 @@ void init_quaternion_camera(nb::module_& m)
         "Sample_pitch"_a, "Focal_length"_a, "Principal_point"_a,
         "Frame_convention"_a = QuaternionCamera::LINE_IS_X,
         "Line_direction"_a = QuaternionCamera::INCREASE_IS_POSITIVE,
-        "Sample_direction"_a = QuaternionCamera::INCREASE_IS_NEGATIVE);
+        "Sample_direction"_a = QuaternionCamera::INCREASE_IS_POSITIVE);
     c.def(
         nb::new_([](boost::math::quaternion<double> frame_to_sc_q,
                     double Number_line, double Number_sample, double Line_pitch,

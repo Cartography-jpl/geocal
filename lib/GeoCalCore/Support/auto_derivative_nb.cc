@@ -4,14 +4,15 @@
 // Python bindings for auto_derivative.h (converted from auto_derivative.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include <nanobind/operators.h>
 #include "auto_derivative.h"
 
 namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-// HAND CONVERT: %template(ArrayAutoDerivativeDouble_1) blitz::Array<AutoDerivative<double>, 1>: not a class template of these .i files; bind it, or use a caster
-// HAND CONVERT: %template(ArrayAutoDerivativeDouble_3) std::array<AutoDerivative<double>, 3>: not a class template of these .i files; bind it, or use a caster
+// SWIG's ArrayAutoDerivativeDouble_1 and _3 classes aren't needed: blitz and
+// std arrays of AutoDerivative are python tuples (cxx_python_rules).
 void init_auto_derivative(nb::module_& m)
 {
   {
@@ -102,57 +103,38 @@ void init_auto_derivative(nb::module_& m)
         doc("is_constant"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //       double _value() const { return $self->value();}
-    //       void _value_set(double V) { $self->value() = V;}
-    //       blitz::Array<double, 1> _gradient() const { return $self->gradient();}
-    //       void _gradient_set(blitz::Array<double, 1>& V) { $self->gradient().reference(V.copy());}
-    //       AutoDerivative<double> __add__(const AutoDerivative<double>& Y)
-    //       { return *$self + Y; }
-    //       AutoDerivative<double> __add__(const double& Y)
-    //       { return *$self + Y; }
-    //       AutoDerivative<double> __radd__(const double& X)
-    //       { return X + *$self;}
-    //       AutoDerivative<double> __sub__(const AutoDerivative<double>& Y)
-    //       { return *$self - Y; }
-    //       AutoDerivative<double> __sub__(const double& Y)
-    //       { return *$self - Y; }
-    //       AutoDerivative<double> __rsub__(const double& X)
-    //       { return X - *$self;}
-    //       AutoDerivative<double> __mul__(const AutoDerivative<double>& Y)
-    //       { return *$self * Y; }
-    //       AutoDerivative<double> __mul__(const double& Y)
-    //       { return *$self * Y; }
-    //       AutoDerivative<double> __rmul__(const double& X)
-    //       { return X * *$self;}
-    //       AutoDerivative<double> __div__(const AutoDerivative<double>& Y)
-    //       { return *$self / Y; }
-    //       AutoDerivative<double> __div__(const double& Y)
-    //       { return *$self / Y; }
-    //       AutoDerivative<double> __rdiv__(const double& X)
-    //       { return X / *$self;}
-    //       AutoDerivative<double> __pow__(const double& X)
-    //       { return std::pow(*$self,  X);}
-    //       AutoDerivative<double> __rpow__(const double& X)
-    //       { return std::pow(X, *$self);}
-    //     }
-    // HAND CONVERT: %pythoncode
-    //   @property
-    //   def value(self):
-    //     return self._value()
-    //
-    //   @value.setter
-    //   def value(self, val):
-    //     self._value_set(val)
-    //
-    //   @property
-    //   def gradient(self):
-    //     return self._gradient()
-    //
-    //   @gradient.setter
-    //   def gradient(self,val):
-    //       self._gradient_set(val)
-    //
+    // The %extend and %pythoncode of auto_derivative.i: value and gradient
+    // as settable properties, and the arithmetic (python 3's __truediv__,
+    // and __neg__: triage #69).
+    using AD = AutoDerivative<double>;
+    c.def_prop_rw(
+        "value", [](const AD& self) { return self.value(); },
+        [](AD& self, double V) { self.value() = V; });
+    c.def_prop_rw(
+        "gradient",
+        [](const AD& self) { return blitz::Array<double, 1>(self.gradient()); },
+        [](AD& self, const blitz::Array<double, 1>& V) {
+          self.gradient().reference(V.copy());
+        });
+    c.def(nb::self + nb::self);
+    c.def(nb::self + double());
+    c.def(double() + nb::self);
+    c.def(nb::self - nb::self);
+    c.def(nb::self - double());
+    c.def(double() - nb::self);
+    c.def(nb::self * nb::self);
+    c.def(nb::self * double());
+    c.def(double() * nb::self);
+    c.def(nb::self / nb::self);
+    c.def(nb::self / double());
+    c.def(double() / nb::self);
+    c.def(-nb::self);
+    c.def(
+        "__pow__", [](const AD& self, double X) { return std::pow(self, X); },
+        nb::is_operator());
+    c.def(
+        "__rpow__", [](const AD& self, double X) { return std::pow(X, self); },
+        nb::is_operator());
     cxx_python_rules_nb::register_type<AutoDerivative<double>>();
   }
   {

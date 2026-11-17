@@ -31,11 +31,36 @@ def _column(self: IbisFile, cindex: int) -> Any:
         raise RuntimeError(f"Unrecognized type {t:d}")
 
 
+def _column_getitem(self: Any, i: int | slice) -> Any:
+    """Element i of an IbisColumn, or a list for a slice (from the SWIG
+    .i file's python code)."""
+    if isinstance(i, slice):
+        return [self.data_get(j) for j in range(*i.indices(self.data_size))]
+    return self.data_get(i)
+
+
+def _column_setitem(self: Any, i: int | slice, v: Any) -> None:
+    """Set element i of an IbisColumn (or a slice, from a sequence), and
+    mark the column to be written."""
+    self.update = True
+    if isinstance(i, slice):
+        for j, k in enumerate(range(*i.indices(self.data_size))):
+            self.data_set(k, v[j])
+    else:
+        self.data_set(i, v)
+
+
 if have_ibis_file:
-    # Python functions are added to SWIG classes below. mypy doesn't know
-    # about attributes added after a class is defined, so those lines need
-    # a type: ignore.
+    # Python functions are added to the bound classes below. mypy doesn't
+    # know about attributes added after a class is defined, so those lines
+    # need a type: ignore.
     IbisFile.column = _column  # type: ignore[attr-defined]
+    import geocal_cxx as _cxx
+
+    for _n in ("byte", "half", "full", "float", "double", "string"):
+        _c = getattr(_cxx, f"IbisColumn_{_n}")
+        _c.__getitem__ = _column_getitem
+        _c.__setitem__ = _column_setitem
 
 
 def _getitem(self: IbisFile, index: tuple[int | slice, int | slice]) -> Any:

@@ -114,30 +114,18 @@ void init_vicar_raster_image(nb::module_& m)
     c.def_prop_ro("band_id",
                   nb::overload_cast<>(&VicarRasterImage::band_id, nb::const_),
                   doc("band_id"));
-    c.def_prop_ro("rpc",
+    // Settable (vicar_raster_image.i's %pythoncode setter).
+    c.def_prop_rw("rpc",
                   nb::overload_cast<>(&VicarRasterImage::rpc, nb::const_),
-                  doc("rpc"));
-    c.def_prop_ro("map_info",
+                  &VicarRasterImage::set_rpc, doc("rpc"));
+    // Settable (vicar_raster_image.i's %pythoncode setter).
+    c.def_prop_rw("map_info",
                   nb::overload_cast<>(&VicarRasterImage::map_info, nb::const_),
-                  doc("map_info"));
+                  &VicarRasterImage::set_map_info, doc("map_info"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   @rpc.setter
-    //   def rpc(self, val):
-    //      self.set_rpc(val)
-    //
-    //   @map_info.setter
-    //   def map_info(self, val):
-    //      self.set_map_info(val)
-    //
-    //   def __getitem__(self, key):
-    //       return self.vicar_file[key]
-    //
-    //   def __setitem__(self, key, v):
-    //       self.vicar_file[key] = v
-    //
-    //
+    // __getitem__, __setitem__ (the labels of vicar_file):
+    // python/geocal/binding_extension.py.
     cxx_python_rules_nb::register_type<VicarRasterImage>();
   }
   m.def("vicar_open", &vicar_open, "Fname"_a, "Band_id"_a = 1,

@@ -202,11 +202,13 @@ void init_gdal_raster_image(nb::module_& m)
     c.def_prop_ro("update",
                   nb::overload_cast<>(&GdalRasterImage::update, nb::const_),
                   doc("update"));
-    c.def_prop_ro("rpc", nb::overload_cast<>(&GdalRasterImage::rpc, nb::const_),
-                  doc("rpc"));
-    c.def_prop_ro("map_info",
+    // Settable (gdal_raster_image.i's %pythoncode setter).
+    c.def_prop_rw("rpc", nb::overload_cast<>(&GdalRasterImage::rpc, nb::const_),
+                  &GdalRasterImage::set_rpc, doc("rpc"));
+    // Settable (gdal_raster_image.i's %pythoncode setter).
+    c.def_prop_rw("map_info",
                   nb::overload_cast<>(&GdalRasterImage::map_info, nb::const_),
-                  doc("map_info"));
+                  &GdalRasterImage::set_map_info, doc("map_info"));
     c.def_prop_ro("has_gcps",
                   nb::overload_cast<>(&GdalRasterImage::has_gcps, nb::const_),
                   doc("has_gcps"));
@@ -215,76 +217,38 @@ void init_gdal_raster_image(nb::module_& m)
                   doc("gcps"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   @rpc.setter
-    //   def rpc(self, val):
-    //      self.set_rpc(val)
-    //
-    //   @map_info.setter
-    //   def map_info(self, val):
-    //      self.set_map_info(val)
-    //
-    //   def __getitem__(self, key):
-    //       if(isinstance(key, list) or isinstance(key, tuple)):
-    //         domain, ky = key
-    //         return self.metadata(ky, domain)
-    //       else:
-    //         return self.metadata(key)
-    //
-    //   def __setitem__(self, key, v):
-    //       if(isinstance(key, list) or isinstance(key, tuple)):
-    //         domain, ky = key
-    //         self.set_metadata(ky, v, domain)
-    //       else:
-    //         self.set_metadata(key, v)
-    //
-    //   def __contains__(self, key):
-    //       if(isinstance(key, list) or isinstance(key, tuple)):
-    //         domain, ky = key
-    //         return self.has_metadata(ky, domain)
-    //       else:
-    //         return self.has_metadata(key)
-    //
-    //
-    // HAND CONVERT: %extend  {
-    //        std::string metadata(const std::string& Metadata_item) const
-    //        {
-    //           return $self->metadata<std::string>(Metadata_item);
-    //        }
-    //        std::string metadata(const std::string& Metadata_item, const std::string& D) const
-    //        {
-    //           return $self->metadata<std::string>(Metadata_item, D);
-    //        }
-    //        static void save_to_file(const char* Oname, const RasterImage& Ri,
-    //   			      const char* Type, int Out_type = GDT_UInt16)
-    //        {
-    //           GDALDriver* driver = (GDALDriver*) GDALGetDriverByName(Type);
-    //   	if(!driver) {
-    //   	  Exception e("Unrecognized type ");
-    //   	  e << Type;
-    //   	  throw e;
-    //           }
-    //           boost::shared_ptr<GDALDataset> gd(
-    //   	    driver->Create(Oname, Ri.number_sample(),
-    //   			   Ri.number_line(), 1, GDALDataType(Out_type), 0));
-    //           if(!gd.get()) {
-    //               Exception e;
-    //               e << "Creating GDAL file " << Oname << " failed";
-    //               throw e;
-    //           }
-    //           GdalRasterImage out_img(gd);
-    //   	if(Ri.has_map_info())
-    //   	  out_img.set_map_info(Ri.map_info());
-    //   	if(Ri.has_rpc())
-    //   	  out_img.set_rpc(Ri.rpc());
-    //
-    //
-    //
-    //
-    //
-    //           copy(Ri, out_img);
-    //        }
-    //     }
+    // __getitem__, __setitem__, __contains__ (the metadata; the .i's
+    // %pythoncode): python/geocal/binding_extension.py.
+    // The %extend of gdal_raster_image.i.
+    c.def(
+        "metadata",
+        [](const GdalRasterImage& self, const std::string& Metadata_item,
+           const std::string& D) {
+          return self.metadata<std::string>(Metadata_item, D);
+        },
+        "Metadata_item"_a, "D"_a = "");
+    c.def_static(
+        "save_to_file",
+        [](const std::string& Oname, const RasterImage& Ri,
+           const std::string& Type, int Out_type) {
+          GDALDriver* driver =
+              GetGDALDriverManager()->GetDriverByName(Type.c_str());
+          if(!driver)
+            throw Exception("Unrecognized type " + Type);
+          std::shared_ptr<GDALDataset> gd(driver->Create(
+              Oname.c_str(), Ri.number_sample(), Ri.number_line(), 1,
+              static_cast<GDALDataType>(Out_type), nullptr));
+          if(!gd)
+            throw Exception("Creating GDAL file " + Oname + " failed");
+          GdalRasterImage out_img(gd);
+          if(Ri.has_map_info())
+            out_img.set_map_info(Ri.map_info());
+          if(Ri.has_rpc())
+            out_img.set_rpc(Ri.rpc());
+          copy(Ri, out_img);
+        },
+        "Oname"_a, "Ri"_a, "Type"_a,
+        "Out_type"_a = static_cast<int>(GDT_UInt16));
     cxx_python_rules_nb::register_type<GdalRasterImage>();
   }
 }

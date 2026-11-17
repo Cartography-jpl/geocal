@@ -171,22 +171,36 @@ void init_raster_image(nb::module_& m)
           doc("size"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //       boost::shared_ptr<RasterImage> get(int i) const
-    //       { return (*$self)(i); }
-    //       void set(int i, const boost::shared_ptr<RasterImage>& V)
-    //       { (*$self)(i) = V; }
-    //     }
-    // HAND CONVERT: %pythoncode
-    //   def __getitem__(self, index):
-    //     return self.get(index)
-    //
-    //   def __setitem__(self, index, val):
-    //     self.set(index, val)
-    //
-    //   def __len__(self):
-    //     return self.size()
-    //
+    // The %extend and %pythoncode of raster_image.i.
+    auto check = [](const ArrayRasterImage& self, int i) {
+      if(i < 0 || i >= self.size())
+        throw nb::index_error();
+    };
+    c.def(
+        "get",
+        [check](const ArrayRasterImage& self, int i) {
+          check(self, i);
+          return self(i);
+        },
+        "i"_a);
+    c.def(
+        "set",
+        [check](ArrayRasterImage& self, int i,
+                const std::shared_ptr<RasterImage>& V) {
+          check(self, i);
+          self(i) = V;
+        },
+        "i"_a, "V"_a);
+    c.def("__getitem__", [check](const ArrayRasterImage& self, int i) {
+      check(self, i);
+      return self(i);
+    });
+    c.def("__setitem__", [check](ArrayRasterImage& self, int i,
+                                 const std::shared_ptr<RasterImage>& V) {
+      check(self, i);
+      self(i) = V;
+    });
+    c.def("__len__", &ArrayRasterImage::size);
     cxx_python_rules_nb::register_type<ArrayRasterImage>();
   }
   m.def("copy_no_fill", &copy_no_fill, "Img_in"_a, "Img_out"_a,

@@ -49,10 +49,10 @@ void init_ecr(nb::module_& m)
     // base class's binding (it returns the matrix; the C++ call is virtual).
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %extend  {
-    //       boost::shared_ptr<Geodetic> convert_to_geodetic() const
-    //       { return boost::shared_ptr<Geodetic>(new Geodetic($self->convert_to_geodetic())); }
-    //     }
+    // The %extend of ecr.i.
+    c.def("convert_to_geodetic", [](const Ecr& self) {
+      return std::make_shared<Geodetic>(self.convert_to_geodetic());
+    });
     cxx_python_rules_nb::register_type<Ecr>();
   }
 }

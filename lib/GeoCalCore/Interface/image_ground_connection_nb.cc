@@ -1,6 +1,7 @@
 // Python bindings for image_ground_connection.h (converted from image_ground_connection.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include <nanobind/stl/pair.h>
 #include "image_ground_connection.h"
 
 namespace nb = nanobind;
@@ -637,24 +638,30 @@ void init_image_ground_connection(nb::module_& m)
         "parameter_mask",
         nb::overload_cast<>(&ImageGroundConnection::parameter_mask, nb::const_),
         doc("parameter_mask"));
-    c.def_prop_ro(
+    // Settable (image_ground_connection.i's %pythoncode setter).
+    c.def_prop_rw(
         "dem", nb::overload_cast<>(&ImageGroundConnection::dem_ptr, nb::const_),
+        [](ImageGroundConnection& self, const std::shared_ptr<Dem>& D) {
+          self.dem(D);
+        },
         doc("dem_ptr"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   @dem.setter
-    //   def dem(self, value):
-    //     self.__dem(value)
-    //
-    //   def cf_look_vector(self, ic):
-    //     return (self.cf_look_vector_lv(ic), self.cf_look_vector_pos(ic))
-    //
-    //   def footprint_resolution(self, line, sample):
-    //     return (self.footprint_resolution_line(line, sample),
-    //   	  self.footprint_resolution_sample(line, sample))
-    //
-    //
+    // The rest of image_ground_connection.i's %pythoncode.
+    c.def(
+        "cf_look_vector",
+        [](const ImageGroundConnection& self, const ImageCoordinate& Ic) {
+          return std::make_pair(self.cf_look_vector_lv(Ic),
+                                self.cf_look_vector_pos(Ic));
+        },
+        "Ic"_a);
+    c.def(
+        "footprint_resolution",
+        [](const ImageGroundConnection& self, int Line, int Sample) {
+          return std::make_pair(self.footprint_resolution_line(Line, Sample),
+                                self.footprint_resolution_sample(Line, Sample));
+        },
+        "Line"_a, "Sample"_a);
     cxx_python_rules_nb::register_type<ImageGroundConnection>();
     cxx_python_rules_nb::register_alias<PyImageGroundConnection,
                                         ImageGroundConnection>();

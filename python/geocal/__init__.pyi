@@ -7,6 +7,7 @@ from geocal_cxx import *
 
 # The python AirMspiIgc replaces the geocal_cxx one of the same name
 from .air_mspi_igc import *  # type: ignore[assignment]
+from .binding_extension import *
 from .cart_lab_multifile_extension import *
 from .dem_generate import *
 from .doc_inherit import *

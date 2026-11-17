@@ -45,7 +45,8 @@ void init_local_rectangular_coordinate(nb::module_& m)
         doc("cf_offset"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: double cf_to_rc[3][3]
+    // The double[3][3] member, as a 3x3 numpy array (read only).
+    c.def_prop_ro("cf_to_rc", &LocalRcParameter::cf_to_rc_arr);
     cxx_python_rules_nb::register_type<LocalRcParameter>();
   }
   {

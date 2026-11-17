@@ -7,35 +7,8 @@ namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-// HAND CONVERT: %pythoncode(
-//   import numpy as np
-//
-//   def np_to_array_ad(a):
-//       '''Convert a numpy array of AutoDerivatives to a ArrayAd'''
-//       nvar = 0
-//       for i in a.flat:
-//           if(i.number_variable > 0):
-//               nvar = i.number_variable
-//               break
-//       if(len(a.shape) == 1):
-//           res = ArrayAd_double_1(a.shape[0], nvar)
-//           for i1 in range(res.rows):
-//               res[i1]  = a[i1]
-//       elif(len(a.shape) == 2):
-//           res = ArrayAd_double_2(a.shape[0], a.shape[1], nvar)
-//           for i1 in range(res.rows):
-//               for i2 in range(res.cols):
-//                   res[i1,i2]  = a[i1, i2]
-//       elif(len(a.shape) == 3):
-//           res = ArrayAd_double_3(a.shape[0], a.shape[1], a.shape[2], nvar)
-//           for i1 in range(res.rows):
-//               for i2 in range(res.cols):
-//                   for i3 in range(res.depth):
-//                       res[i1,i2, i3]  = a[i1, i2, i3]
-//       else:
-//           raise IndexError("np_to_array_ad only implemented for dimension <= 3")
-//       return res
-//   )
+// array_ad.i's %pythoncode (np_to_array_ad, and __array__, __getitem__,
+// __setitem__, slice_data of each class): python/geocal/binding_extension.py.
 void init_array_ad(nb::module_& m)
 {
   {
@@ -121,78 +94,16 @@ void init_array_ad(nb::module_& m)
         doc("number_variable"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   def __array__(self):
-    //       if(1 == 1):
-    //           res = np.empty([self.rows], np.object)
-    //           for i1 in range(self.rows):
-    //               res[i1] = self[i1]
-    //       elif(1 ==2):
-    //           res = np.empty([self.rows, self.cols], np.object)
-    //           for i1 in range(self.rows):
-    //               for i2 in range(self.cols):
-    //                   res[i1,i2] = self[i1, i2]
-    //       elif(1 ==3):
-    //           res = np.empty([self.rows, self.cols, self.depth], np.object)
-    //           for i1 in range(self.rows):
-    //               for i2 in range(self.cols):
-    //                   for i3 in range(self.depth):
-    //                       res[i1,i2, i3] = self[i1, i2, i3]
-    //       else:
-    //         raise IndexError("__array__ only implemented to dimensions <= 3")
-    //       return res
-    //
-    //   def slice_data(self, key):
-    //     if not type(key) is tuple:
-    //       key = (key,)
-    //
-    //     ad_val = self.value[key]
-    //     ad_jac = self.jacobian[key + (slice(None),)]
-    //
-    //     num_dim = len(ad_val.shape)
-    //
-    //     return eval("ArrayAd_double_%d" % num_dim)(ad_val, ad_jac)
-    //
-    //   def __getitem__(self, index):
-    //     if(1 == 1):
-    //       if type(index) is slice:
-    //         return self.slice_data(index)
-    //       else:
-    //         return self.read(index)
-    //     else:
-    //       if any(type(x) is slice for x in index):
-    //         return self.slice_data(index)
-    //       else:
-    //         return self.read(*index)
-    //
-    //   def __setitem__(self, index, val):
-    //     if(1 == 1):
-    //       if type(index) is slice:
-    //         raise NotImplementedError("__setitem__ can not be used for setting values to slices")
-    //       self.write(index, val)
-    //     else:
-    //       if any(type(x) is slice for x in index):
-    //         raise NotImplementedError("__setitem__ can not be used for setting values to slices")
-    //       t = list(index)
-    //       t.append(val)
-    //       self.write(*t)
-    //
-    // HAND CONVERT: %extend  {
-    //       AutoDerivative<double> read(int i1) const { return (*$self)(i1); }
-    //       AutoDerivative<double> read(int i1, int i2) const { return (*$self)(i1, i2); }
-    //       AutoDerivative<double> read(int i1, int i2, int i3) const { return (*$self)(i1, i2, i3); }
-    //       AutoDerivative<double> read(int i1, int i2, int i3, int i4) const
-    //       { return (*$self)(i1, i2, i3, i4); }
-    //
-    //       void write(int i1, const AutoDerivative<double>& V)
-    //       { (*$self)(i1) = V; }
-    //       void write(int i1, int i2, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2) = V; }
-    //       void write(int i1, int i2, int i3, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2, i3) = V; }
-    //       void write(int i1, int i2, int i3, int i4, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2, i3, i4) = V; }
-    //     }
+    // The %extend of array_ad.i (rank 1).
+    c.def(
+        "read", [](const ArrayAd<double, 1>& self, int i1) { return self(i1); },
+        "i1"_a);
+    c.def(
+        "write",
+        [](ArrayAd<double, 1>& self, int i1, const AutoDerivative<double>& V) {
+          self(i1) = V;
+        },
+        "i1"_a, "V"_a);
     cxx_python_rules_nb::register_type<ArrayAd<double, 1>>();
   }
   {
@@ -278,78 +189,18 @@ void init_array_ad(nb::module_& m)
         doc("number_variable"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   def __array__(self):
-    //       if(2 == 1):
-    //           res = np.empty([self.rows], np.object)
-    //           for i1 in range(self.rows):
-    //               res[i1] = self[i1]
-    //       elif(2 ==2):
-    //           res = np.empty([self.rows, self.cols], np.object)
-    //           for i1 in range(self.rows):
-    //               for i2 in range(self.cols):
-    //                   res[i1,i2] = self[i1, i2]
-    //       elif(2 ==3):
-    //           res = np.empty([self.rows, self.cols, self.depth], np.object)
-    //           for i1 in range(self.rows):
-    //               for i2 in range(self.cols):
-    //                   for i3 in range(self.depth):
-    //                       res[i1,i2, i3] = self[i1, i2, i3]
-    //       else:
-    //         raise IndexError("__array__ only implemented to dimensions <= 3")
-    //       return res
-    //
-    //   def slice_data(self, key):
-    //     if not type(key) is tuple:
-    //       key = (key,)
-    //
-    //     ad_val = self.value[key]
-    //     ad_jac = self.jacobian[key + (slice(None),)]
-    //
-    //     num_dim = len(ad_val.shape)
-    //
-    //     return eval("ArrayAd_double_%d" % num_dim)(ad_val, ad_jac)
-    //
-    //   def __getitem__(self, index):
-    //     if(2 == 1):
-    //       if type(index) is slice:
-    //         return self.slice_data(index)
-    //       else:
-    //         return self.read(index)
-    //     else:
-    //       if any(type(x) is slice for x in index):
-    //         return self.slice_data(index)
-    //       else:
-    //         return self.read(*index)
-    //
-    //   def __setitem__(self, index, val):
-    //     if(2 == 1):
-    //       if type(index) is slice:
-    //         raise NotImplementedError("__setitem__ can not be used for setting values to slices")
-    //       self.write(index, val)
-    //     else:
-    //       if any(type(x) is slice for x in index):
-    //         raise NotImplementedError("__setitem__ can not be used for setting values to slices")
-    //       t = list(index)
-    //       t.append(val)
-    //       self.write(*t)
-    //
-    // HAND CONVERT: %extend  {
-    //       AutoDerivative<double> read(int i1) const { return (*$self)(i1); }
-    //       AutoDerivative<double> read(int i1, int i2) const { return (*$self)(i1, i2); }
-    //       AutoDerivative<double> read(int i1, int i2, int i3) const { return (*$self)(i1, i2, i3); }
-    //       AutoDerivative<double> read(int i1, int i2, int i3, int i4) const
-    //       { return (*$self)(i1, i2, i3, i4); }
-    //
-    //       void write(int i1, const AutoDerivative<double>& V)
-    //       { (*$self)(i1) = V; }
-    //       void write(int i1, int i2, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2) = V; }
-    //       void write(int i1, int i2, int i3, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2, i3) = V; }
-    //       void write(int i1, int i2, int i3, int i4, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2, i3, i4) = V; }
-    //     }
+    // The %extend of array_ad.i (rank 2).
+    c.def(
+        "read",
+        [](const ArrayAd<double, 2>& self, int i1, int i2) {
+          return self(i1, i2);
+        },
+        "i1"_a, "i2"_a);
+    c.def(
+        "write",
+        [](ArrayAd<double, 2>& self, int i1, int i2,
+           const AutoDerivative<double>& V) { self(i1, i2) = V; },
+        "i1"_a, "i2"_a, "V"_a);
     cxx_python_rules_nb::register_type<ArrayAd<double, 2>>();
   }
   {
@@ -435,78 +286,18 @@ void init_array_ad(nb::module_& m)
         doc("number_variable"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   def __array__(self):
-    //       if(3 == 1):
-    //           res = np.empty([self.rows], np.object)
-    //           for i1 in range(self.rows):
-    //               res[i1] = self[i1]
-    //       elif(3 ==2):
-    //           res = np.empty([self.rows, self.cols], np.object)
-    //           for i1 in range(self.rows):
-    //               for i2 in range(self.cols):
-    //                   res[i1,i2] = self[i1, i2]
-    //       elif(3 ==3):
-    //           res = np.empty([self.rows, self.cols, self.depth], np.object)
-    //           for i1 in range(self.rows):
-    //               for i2 in range(self.cols):
-    //                   for i3 in range(self.depth):
-    //                       res[i1,i2, i3] = self[i1, i2, i3]
-    //       else:
-    //         raise IndexError("__array__ only implemented to dimensions <= 3")
-    //       return res
-    //
-    //   def slice_data(self, key):
-    //     if not type(key) is tuple:
-    //       key = (key,)
-    //
-    //     ad_val = self.value[key]
-    //     ad_jac = self.jacobian[key + (slice(None),)]
-    //
-    //     num_dim = len(ad_val.shape)
-    //
-    //     return eval("ArrayAd_double_%d" % num_dim)(ad_val, ad_jac)
-    //
-    //   def __getitem__(self, index):
-    //     if(3 == 1):
-    //       if type(index) is slice:
-    //         return self.slice_data(index)
-    //       else:
-    //         return self.read(index)
-    //     else:
-    //       if any(type(x) is slice for x in index):
-    //         return self.slice_data(index)
-    //       else:
-    //         return self.read(*index)
-    //
-    //   def __setitem__(self, index, val):
-    //     if(3 == 1):
-    //       if type(index) is slice:
-    //         raise NotImplementedError("__setitem__ can not be used for setting values to slices")
-    //       self.write(index, val)
-    //     else:
-    //       if any(type(x) is slice for x in index):
-    //         raise NotImplementedError("__setitem__ can not be used for setting values to slices")
-    //       t = list(index)
-    //       t.append(val)
-    //       self.write(*t)
-    //
-    // HAND CONVERT: %extend  {
-    //       AutoDerivative<double> read(int i1) const { return (*$self)(i1); }
-    //       AutoDerivative<double> read(int i1, int i2) const { return (*$self)(i1, i2); }
-    //       AutoDerivative<double> read(int i1, int i2, int i3) const { return (*$self)(i1, i2, i3); }
-    //       AutoDerivative<double> read(int i1, int i2, int i3, int i4) const
-    //       { return (*$self)(i1, i2, i3, i4); }
-    //
-    //       void write(int i1, const AutoDerivative<double>& V)
-    //       { (*$self)(i1) = V; }
-    //       void write(int i1, int i2, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2) = V; }
-    //       void write(int i1, int i2, int i3, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2, i3) = V; }
-    //       void write(int i1, int i2, int i3, int i4, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2, i3, i4) = V; }
-    //     }
+    // The %extend of array_ad.i (rank 3).
+    c.def(
+        "read",
+        [](const ArrayAd<double, 3>& self, int i1, int i2, int i3) {
+          return self(i1, i2, i3);
+        },
+        "i1"_a, "i2"_a, "i3"_a);
+    c.def(
+        "write",
+        [](ArrayAd<double, 3>& self, int i1, int i2, int i3,
+           const AutoDerivative<double>& V) { self(i1, i2, i3) = V; },
+        "i1"_a, "i2"_a, "i3"_a, "V"_a);
     cxx_python_rules_nb::register_type<ArrayAd<double, 3>>();
   }
   {
@@ -592,78 +383,18 @@ void init_array_ad(nb::module_& m)
         doc("number_variable"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // HAND CONVERT: %pythoncode
-    //   def __array__(self):
-    //       if(4 == 1):
-    //           res = np.empty([self.rows], np.object)
-    //           for i1 in range(self.rows):
-    //               res[i1] = self[i1]
-    //       elif(4 ==2):
-    //           res = np.empty([self.rows, self.cols], np.object)
-    //           for i1 in range(self.rows):
-    //               for i2 in range(self.cols):
-    //                   res[i1,i2] = self[i1, i2]
-    //       elif(4 ==3):
-    //           res = np.empty([self.rows, self.cols, self.depth], np.object)
-    //           for i1 in range(self.rows):
-    //               for i2 in range(self.cols):
-    //                   for i3 in range(self.depth):
-    //                       res[i1,i2, i3] = self[i1, i2, i3]
-    //       else:
-    //         raise IndexError("__array__ only implemented to dimensions <= 3")
-    //       return res
-    //
-    //   def slice_data(self, key):
-    //     if not type(key) is tuple:
-    //       key = (key,)
-    //
-    //     ad_val = self.value[key]
-    //     ad_jac = self.jacobian[key + (slice(None),)]
-    //
-    //     num_dim = len(ad_val.shape)
-    //
-    //     return eval("ArrayAd_double_%d" % num_dim)(ad_val, ad_jac)
-    //
-    //   def __getitem__(self, index):
-    //     if(4 == 1):
-    //       if type(index) is slice:
-    //         return self.slice_data(index)
-    //       else:
-    //         return self.read(index)
-    //     else:
-    //       if any(type(x) is slice for x in index):
-    //         return self.slice_data(index)
-    //       else:
-    //         return self.read(*index)
-    //
-    //   def __setitem__(self, index, val):
-    //     if(4 == 1):
-    //       if type(index) is slice:
-    //         raise NotImplementedError("__setitem__ can not be used for setting values to slices")
-    //       self.write(index, val)
-    //     else:
-    //       if any(type(x) is slice for x in index):
-    //         raise NotImplementedError("__setitem__ can not be used for setting values to slices")
-    //       t = list(index)
-    //       t.append(val)
-    //       self.write(*t)
-    //
-    // HAND CONVERT: %extend  {
-    //       AutoDerivative<double> read(int i1) const { return (*$self)(i1); }
-    //       AutoDerivative<double> read(int i1, int i2) const { return (*$self)(i1, i2); }
-    //       AutoDerivative<double> read(int i1, int i2, int i3) const { return (*$self)(i1, i2, i3); }
-    //       AutoDerivative<double> read(int i1, int i2, int i3, int i4) const
-    //       { return (*$self)(i1, i2, i3, i4); }
-    //
-    //       void write(int i1, const AutoDerivative<double>& V)
-    //       { (*$self)(i1) = V; }
-    //       void write(int i1, int i2, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2) = V; }
-    //       void write(int i1, int i2, int i3, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2, i3) = V; }
-    //       void write(int i1, int i2, int i3, int i4, const AutoDerivative<double>& V)
-    //       { (*$self)(i1, i2, i3, i4) = V; }
-    //     }
+    // The %extend of array_ad.i (rank 4).
+    c.def(
+        "read",
+        [](const ArrayAd<double, 4>& self, int i1, int i2, int i3, int i4) {
+          return self(i1, i2, i3, i4);
+        },
+        "i1"_a, "i2"_a, "i3"_a, "i4"_a);
+    c.def(
+        "write",
+        [](ArrayAd<double, 4>& self, int i1, int i2, int i3, int i4,
+           const AutoDerivative<double>& V) { self(i1, i2, i3, i4) = V; },
+        "i1"_a, "i2"_a, "i3"_a, "i4"_a, "V"_a);
     cxx_python_rules_nb::register_type<ArrayAd<double, 4>>();
   }
 }

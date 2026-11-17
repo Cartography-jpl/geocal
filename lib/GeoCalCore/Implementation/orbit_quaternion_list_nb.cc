@@ -47,28 +47,16 @@ void init_orbit_quaternion_list(nb::module_& m)
                             nb::const_),
         doc("quaternion_orbit_data_size"));
     cxx_python_rules_nb::printable(c);
-    // HAND CONVERT: %pythoncode
-    //   @property
-    //   def min_time(self):
-    //     return self._v_min_time()
-    //
-    //   @min_time.setter
-    //   def min_time(self, value):
-    //     self._v_set_min_time(value)
-    //
-    //   @property
-    //   def max_time(self):
-    //     return self._v_max_time()
-    //
-    //   @max_time.setter
-    //   def max_time(self, value):
-    //     self._v_set_max_time(value)
-    //
-    //   def quaternion_orbit_data_gen(self):
-    //     '''Generator version of quaternion_orbit_data'''
-    //     for i in range(self.quaternion_orbit_data_size):
-    //         yield self.quaternion_orbit_data_i(i)
-    //
+    // orbit_quaternion_list.i's %pythoncode: min_time, max_time settable
+    // properties (quaternion_orbit_data_gen: binding_extension.py).
+    c.def_prop_rw(
+        "min_time",
+        [](const OrbitQuaternionList& self) { return self.min_time(); },
+        &OrbitQuaternionList::set_min_time);
+    c.def_prop_rw(
+        "max_time",
+        [](const OrbitQuaternionList& self) { return self.max_time(); },
+        &OrbitQuaternionList::set_max_time);
     cxx_python_rules_nb::register_type<OrbitQuaternionList>();
   }
   {

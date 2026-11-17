@@ -20,3 +20,11 @@
 unit.swig_smoke_test::test_*[BlitzArray_*] | missing | SWIG's BlitzArray_<type>_<rank> classes are gone: a blitz::Array is a numpy array (intended changes §3)
 unit.swig_smoke_test::test_*[ArrayAutoDerivativeDouble_*] | missing | SWIG's ArrayAutoDerivativeDouble_1/_3 are gone: arrays of AutoDerivative are tuples (intended changes §1)
 unit.swig_smoke_test::test_*[vector_*] | missing | SWIG's std::vector classes of numbers and strings are gone: lists convert (intended changes §3)
+# swig_containers_test: the tests of SWIG's own library classes are gone
+# (intended changes §3); the bound Vector_* and Range tests stay.
+unit.swig_containers_test::test_std_vector*[vector_*] | missing | SWIG's vector_<number|string> classes are gone: lists convert (intended changes §3)
+unit.swig_containers_test::test_blitz_array_* | missing | SWIG's BlitzArray_* classes are gone: a blitz::Array is a numpy array (intended changes §3)
+unit.swig_containers_test::test_ostream_output | missing | SWIG's iostream wrappers (swig_std.cout) are gone; geocal's python doesn't use them (intended changes §3)
+unit.swig_containers_test::test_ostream_cerr_output | missing | as test_ostream_output
+unit.swig_containers_test::test_ios_state_and_format | missing | as test_ostream_output
+unit.swig_containers_test::test_istream_state | missing | as test_ostream_output

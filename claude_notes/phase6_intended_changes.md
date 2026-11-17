@@ -61,9 +61,9 @@ acceptance: the ids must match the baseline.
 
 | Test | What is SWIG's | Status |
 |---|---|---|
-| `swig_containers_test::test_ostream_output`, `test_ostream_cerr_output`, `test_istream_state`, `test_ios_state_and_format` | SWIG's `std` iostream wrappers (`swig_std.cout`, `ios_base` flags) | open: does geocal's python use them? If not, they go (expected `missing`) |
-| `swig_containers_test::test_blitz_array_*` (81), `test_blitz_range` | `swig_array.cdata`, `memmove`, `Range` | open: the Blitz parts carry over; the `cdata`/`memmove` parts go |
-| `swig_containers_test::test_std_vector*` (22) | SWIG's `std::vector` classes | open: `Vector_*` are kept, so most should pass |
+| `swig_containers_test::test_ostream_output`, `test_ostream_cerr_output`, `test_istream_state`, `test_ios_state_and_format` | SWIG's `std` iostream wrappers (`swig_std.cout`, `ios_base` flags) | done 2026-11-16: geocal's python doesn't use them; they go (expected `missing`). Release notes |
+| `swig_containers_test::test_blitz_array_*` (81), `test_blitz_range` | `swig_array.cdata`, `memmove`, `Range` | done 2026-11-16: SWIG's `BlitzArray_<type>_<rank>` classes are gone (a `blitz::Array` is a numpy array), their tests `missing`; `test_blitz_range` uses the rules library's `Range` (`first`, `last`, `stride`, `length`; SWIG's also had `isUnitStride`, `setRange`, `all`). Release notes |
+| `swig_containers_test::test_std_vector*` (22) | SWIG's `std::vector` classes | done 2026-11-16: the `vector_<number|string>` classes are gone (lists convert; `missing`); the bound `Vector_*` keep their ids and are tested with the python list interface (`append`, `pop`, `insert(i, x)`, `extend`, slices). SWIG's C++ style methods (`size`, `push_back`, `begin`, `reserve`, `swap`, ...) are gone. Release notes |
 | `swig_smoke_infra.has_constructor` | Reads SWIG's "No constructor defined" from the proxy source; under nanobind every abstract class would count as constructible | decided: rewrite it (nanobind: no `__init__` bound) before the first comparison, or the smoke ids change meaning |
 | `swig_smoke_infra.wrapped_classes` | `__module__.startswith("geocal_swig")` | decided: `geocal_cxx` |
 | `golden_shelve_test` (module names in the SWIG shelves) | The shelves name `geocal_swig.<module>` | decided: the stub package keeps them loading; the test should then pass unchanged |

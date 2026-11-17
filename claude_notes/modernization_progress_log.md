@@ -2891,5 +2891,8 @@ Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit 
   `perl -Mthreads -Mthreads::shared -e 'END { close STDOUT } exit 0'` exits 9 (strace: the output is written,
   `close(1)` succeeds, then `exit_group(9)`; `$?` is still 0 in the last `END` block). automake uses threads and
   closes STDOUT in `Automake::General`'s `END`. The 1.28 env (perl 5.32.1) is fine. A `./bootstrap` (autoreconf)
-  would stop on it too. Not fixed yet: pinning perl below 5.44 in `env/linux/pixi.toml`, or reporting it to
-  conda-forge, is the maintainer's call.
+  would stop on it too. **Fixed by pinning** `perl = "<5.44"` (conda-forge has only 5.44.0 and 5.32.x, so 5.32.1)
+  in `env/linux/pixi.toml` and `env/newest/pixi.toml`, with a note there and the one-line check to run on a newer
+  perl: drop the pins as soon as one passes it. build-pixi re-solved with `pixi install` (only perl changed in the
+  lock) and the lock copied back with `make -C env update-lock`; the canary updated with `update-env`. Rifle needs
+  `make -C env update-env` (and then `make install`, gotcha 9).

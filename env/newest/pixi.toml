@@ -65,3 +65,7 @@ clang-tools = "22.*"
 clang-22 = "22.*"
 # Coverage reports for script/coverage.sh ("make coverage").
 gcovr = "8.*"
+# Perl for automake, pinned below 5.44 even in the canary: perl 5.44.0
+# makes every automake run exit 9 (see env/linux/pixi.toml for the check;
+# drop both pins once a newer perl passes it).
+perl = "<5.44"

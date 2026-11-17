@@ -50,3 +50,13 @@ clang-tools = "22.*"
 clang-22 = "22.*"
 # Coverage reports for script/coverage.sh ("make coverage").
 gcovr = "8.*"
+# Perl for automake. Pinned (2026-11-17) because perl 5.44.0 (conda-forge,
+# the only 5.44 there) exits with status 9 whenever a program that loads
+# threads::shared closes STDOUT or STDERR. automake does both, so every
+# automake run "fails" after writing its output: maintainer mode's
+# Makefile.in rule stops make, and autoreconf (./bootstrap) stops too.
+# Check whether a newer perl fixes it, and drop this pin as soon as one does:
+#   perl -Mthreads -Mthreads::shared -e 'END { close STDOUT } exit 0'; echo $?
+# (0 when fixed, 9 with the bug). See the 2026-11-17 entry of
+# claude_notes/modernization_progress_log.md.
+perl = "<5.44"

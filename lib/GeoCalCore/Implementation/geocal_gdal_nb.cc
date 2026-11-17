@@ -14,7 +14,7 @@ void init_geocal_gdal(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GdalBase");
-    nb::class_<GdalBase> c(m, "GdalBase", doc());
+    nb::class_<GdalBase> c(m, "GdalBase", doc(), nb::dynamic_attr());
     // SWIG's implicit default constructor (the .i declares none).
     c.def(nb::new_([]() { return std::make_shared<GdalBase>(); }));
     c.def("close", &GdalBase::close, doc("close"));

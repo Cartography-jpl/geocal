@@ -13,7 +13,8 @@ void init_raster_image_multi_band(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RasterImageMultiBand");
-    nb::class_<RasterImageMultiBand> c(m, "RasterImageMultiBand", doc());
+    nb::class_<RasterImageMultiBand> c(m, "RasterImageMultiBand", doc(),
+                                       nb::dynamic_attr());
     c.def("raster_image", &RasterImageMultiBand::raster_image_ptr, "band"_a,
           doc("raster_image_ptr"));
     c.def("read", &RasterImageMultiBand::read, "Lstart"_a, "Sstart"_a,

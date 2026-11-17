@@ -11,13 +11,13 @@ void init_functor(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::DFunctor");
-    nb::class_<DFunctor> c(m, "DFunctor", doc());
+    nb::class_<DFunctor> c(m, "DFunctor", doc(), nb::dynamic_attr());
     c.def("__call__", &DFunctor::operator(), "X"_a, doc("operator()"));
     cxx_python_rules_nb::register_type<DFunctor>();
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VFunctor");
-    nb::class_<VFunctor> c(m, "VFunctor", doc());
+    nb::class_<VFunctor> c(m, "VFunctor", doc(), nb::dynamic_attr());
     c.def("__call__", &VFunctor::operator(), "X"_a, doc("operator()"));
     cxx_python_rules_nb::register_type<VFunctor>();
   }

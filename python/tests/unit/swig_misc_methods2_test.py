@@ -109,19 +109,20 @@ def test_quickbird_ephemeris_attitude(unit_test_data):
     assert eph.min_time - att.min_time == pytest.approx(0.0, abs=1e-6)
 
 
-# Bug: QuickBirdOrbit and SpotOrbit can't be created from Python, the SWIG
-# wrapper treats them as abstract (there is a missing override of a pure
-# virtual function in C++)
-@pytest.mark.xfail(strict=True, reason="QuickBirdOrbit is abstract in the wrapper")
+# Triage #71: SWIG treated QuickBirdOrbit and SpotOrbit as abstract. Both
+# can be created now.
 def test_quickbird_orbit(unit_test_data):
     base = str(unit_test_data / "06JAN06033849-P1BS-005545519120_01_P001")
     orb = geocal.QuickBirdOrbit(base + ".EPH", base + ".ATT")
     assert orb.ephemeris_file_name == base + ".EPH"
 
 
-@pytest.mark.xfail(strict=True, reason="SpotOrbit is abstract in the wrapper")
 def test_spot_orbit():
-    geocal.SpotOrbit()
+    t = geocal.Time.parse_time("2015-02-03T10:00:00Z")
+    tlist = [t + 10.0 * i for i in range(3)]
+    eph = np.array([[7.0e6, 10.0 * i, 0, 0, 7.0e3, 0] for i in range(3)])
+    orb = geocal.SpotOrbit(tlist, eph, tlist, np.zeros((3, 3)))
+    assert orb.min_time - t == pytest.approx(0.0)
 
 
 # ---------------------------------------------------------------------
@@ -222,7 +223,9 @@ def test_tiled_file_base(unit_test_data):
     # Arguments take any sequence of 2 integers
     assert tf.get_double([0, 0]) == img.read_double(0, 0, 1, 1)[0, 0]
     assert tf.get_int(np.array([1, 2])) == img.read(1, 2, 1, 1)[0, 0]
-    with pytest.raises(ValueError):
+    # The wrong length is a TypeError (SWIG: ValueError), as the argument
+    # doesn't convert
+    with pytest.raises(TypeError):
         tf.get_double([0, 0, 0])
     with pytest.raises(TypeError):
         tf.get_double([0.5, 0])

@@ -10,9 +10,8 @@ using namespace GeoCal;
 void init_combine_orbit(nb::module_& m)
 {
   {
-    // Not nanobind bases (nanobind allows one, never a virtual one): Orbit; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::CombineOrbit");
-    nb::class_<CombineOrbit> c(m, "CombineOrbit", doc());
+    nb::class_<CombineOrbit, Orbit> c(m, "CombineOrbit", doc());
     c.def(nb::new_([]() { return std::make_shared<CombineOrbit>(); }));
     c.def("add_orbit", &CombineOrbit::add_orbit, "orb"_a, doc("add_orbit"));
     c.def("orbit_data",

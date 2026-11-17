@@ -11,7 +11,7 @@ void init_hdf_file(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::HdfFile");
-    nb::class_<HdfFile> c(m, "HdfFile", doc());
+    nb::class_<HdfFile> c(m, "HdfFile", doc(), nb::dynamic_attr());
     nb::enum_<HdfFile::Mode>(c, "Mode", nb::is_arithmetic())
         .value("READ", HdfFile::READ)
         .value("CREATE", HdfFile::CREATE)

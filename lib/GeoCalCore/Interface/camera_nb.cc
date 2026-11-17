@@ -159,7 +159,21 @@ void init_camera(nb::module_& m)
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): WithParameter; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Camera");
-    nb::class_<Camera, Observable<Camera>, PyCamera> c(m, "Camera", doc());
+    // Not nanobind bases: Observable<Camera> (not at offset 0 in the C++ object, which
+    // nanobind needs; their methods are bound here).
+    nb::class_<Camera, PyCamera> c(m, "Camera", doc(), nb::dynamic_attr());
+    c.def("add_observer_and_keep_reference",
+          &Observable<Camera>::add_observer_and_keep_reference, "Obs"_a,
+          doc("add_observer_and_keep_reference"));
+    // The names the trampoline overrides (a python subclass may define
+    // them); without a binding nanobind's lookup fails.
+    c.def("_v_parameter_mask",
+          [](const Camera& self) { return self.parameter_mask(); });
+    c.def("_v_parameter_name",
+          [](const Camera& self) { return self.parameter_name(); });
+    c.def("_v_parameter_name_subset",
+          [](const Camera& self) { return self.parameter_name_subset(); });
+
     c.def(nb::init<>());
     c.def(
         "desc",

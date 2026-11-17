@@ -11,7 +11,7 @@ void init_refraction(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Refraction");
-    nb::class_<Refraction> c(m, "Refraction", doc());
+    nb::class_<Refraction> c(m, "Refraction", doc(), nb::dynamic_attr());
     c.def("refraction_apply", &Refraction::refraction_apply, "Spacecraft_pos"_a,
           "Gc_no_refraction"_a, doc("refraction_apply"));
     c.def("refraction_reverse", &Refraction::refraction_reverse,

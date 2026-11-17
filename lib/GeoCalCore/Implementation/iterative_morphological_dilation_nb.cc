@@ -15,7 +15,7 @@ void init_iterative_morphological_dilation(nb::module_& m)
     // iterator member isn't bound). The SWIG .i gave it a constructor the
     // C++ doesn't have.
     using FrontierPixel = IterativeMorphologicalDilation::FrontierPixel;
-    nb::class_<FrontierPixel> c(m, "FrontierPixel");
+    nb::class_<FrontierPixel> c(m, "FrontierPixel", nb::dynamic_attr());
     c.def_ro("i", &FrontierPixel::i);
     c.def_ro("j", &FrontierPixel::j);
     c.def_ro("count", &FrontierPixel::count);
@@ -24,7 +24,7 @@ void init_iterative_morphological_dilation(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::IterativeMorphologicalDilation");
     nb::class_<IterativeMorphologicalDilation> c(
-        m, "IterativeMorphologicalDilation", doc());
+        m, "IterativeMorphologicalDilation", doc(), nb::dynamic_attr());
     nb::enum_<IterativeMorphologicalDilation::FrontierFillOrder>(
         c, "FrontierFillOrder", nb::is_arithmetic())
         .value("C_ORDER", IterativeMorphologicalDilation::C_ORDER)

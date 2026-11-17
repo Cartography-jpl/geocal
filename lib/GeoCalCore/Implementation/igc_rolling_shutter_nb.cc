@@ -13,7 +13,8 @@ void init_igc_rolling_shutter(nb::module_& m)
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): ImageGroundConnection; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IgcRollingShutter");
-    nb::class_<IgcRollingShutter> c(m, "IgcRollingShutter", doc());
+    nb::class_<IgcRollingShutter> c(m, "IgcRollingShutter", doc(),
+                                    nb::dynamic_attr());
     nb::enum_<IgcRollingShutter::RollDirection>(c, "RollDirection",
                                                 nb::is_arithmetic())
         .value("ROLL_LINE_DIRECTION", IgcRollingShutter::ROLL_LINE_DIRECTION)
@@ -187,7 +188,7 @@ void init_igc_rolling_shutter(nb::module_& m)
         [](IgcRollingShutter& self, const std::shared_ptr<Refraction>& v) {
           self.refraction(v);
         },
-        doc("refraction"));
+        nb::for_setter(nb::arg("value").none()), doc("refraction"));
     c.def_prop_rw(
         "band", nb::overload_cast<>(&IgcRollingShutter::band, nb::const_),
         [](IgcRollingShutter& self, const int& v) { self.band(v); },
@@ -210,7 +211,7 @@ void init_igc_rolling_shutter(nb::module_& m)
         [](IgcRollingShutter& self, const std::shared_ptr<RasterImage>& v) {
           self.image(v);
         },
-        doc("image"));
+        nb::for_setter(nb::arg("value").none()), doc("image"));
     c.def_prop_rw(
         "image_multi_band",
         nb::overload_cast<>(&IgcRollingShutter::image_multi_band, nb::const_),
@@ -218,21 +219,21 @@ void init_igc_rolling_shutter(nb::module_& m)
            const std::shared_ptr<RasterImageMultiBand>& v) {
           self.image_multi_band(v);
         },
-        doc("image_multi_band"));
+        nb::for_setter(nb::arg("value").none()), doc("image_multi_band"));
     c.def_prop_rw(
         "image_mask",
         nb::overload_cast<>(&IgcRollingShutter::image_mask, nb::const_),
         [](IgcRollingShutter& self, const std::shared_ptr<ImageMask>& v) {
           self.image_mask(v);
         },
-        doc("image_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("image_mask"));
     c.def_prop_rw(
         "ground_mask",
         nb::overload_cast<>(&IgcRollingShutter::ground_mask, nb::const_),
         [](IgcRollingShutter& self, const std::shared_ptr<GroundMask>& v) {
           self.ground_mask(v);
         },
-        doc("ground_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_mask"));
     c.def_prop_ro(
         "number_line",
         nb::overload_cast<>(&IgcRollingShutter::number_line, nb::const_),

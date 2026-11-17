@@ -11,7 +11,11 @@ void init_time_table(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TimeTable");
-    nb::class_<TimeTable, WithParameter> c(m, "TimeTable", doc());
+    // Not nanobind bases: WithParameter (not at offset 0 in the C++ object, which
+    // nanobind needs; their methods are bound here).
+    nb::class_<TimeTable> c(m, "TimeTable", doc(), nb::dynamic_attr());
+    c.def("add_identity_gradient", &WithParameter::add_identity_gradient,
+          doc("add_identity_gradient"));
     c.def("image_coordinate", &TimeTable::image_coordinate, "T"_a, "F"_a,
           doc("image_coordinate"));
     c.def("image_coordinate_with_derivative",

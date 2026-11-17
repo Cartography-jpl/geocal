@@ -319,11 +319,12 @@ def test_image_matcher_base_methods():
 
 def test_calc_raster_protected_members():
     # The calculation entry points of the CalcRaster classes are protected
-    # members, so calling them from outside gives an error
+    # members. SWIG bound them and raised RuntimeError when called; the
+    # nanobind bindings don't bind them.
     s = geocal.ScaleImage(MemoryRasterImage(5, 5), 2.0)
-    with pytest.raises(RuntimeError, match="protected"):
+    with pytest.raises(AttributeError):
         s.desc()
-    with pytest.raises(RuntimeError, match="protected"):
+    with pytest.raises(AttributeError):
         s.calc(0, 0)
 
 

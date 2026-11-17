@@ -11,7 +11,7 @@ void init_dem(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Dem");
-    nb::class_<Dem> c(m, "Dem", doc());
+    nb::class_<Dem> c(m, "Dem", doc(), nb::dynamic_attr());
     c.def("distance_to_surface", &Dem::distance_to_surface, "Gp"_a,
           doc("distance_to_surface"));
     c.def("height_reference_surface", &Dem::height_reference_surface, "Gp"_a,

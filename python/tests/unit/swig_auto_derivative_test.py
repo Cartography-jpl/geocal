@@ -2,6 +2,7 @@
 # Derivatives are checked against hand derived values.
 import math
 
+import numpy as np
 import pytest
 
 import geocal
@@ -21,7 +22,7 @@ def test_arithmetic_values_and_gradients():
     assert d.value == -1.0 and list(d.gradient) == [1.0, -1.0]
     m = a * b
     assert m.value == 6.0 and list(m.gradient) == [3.0, 2.0]
-    q = a.__div__(b)
+    q = a / b
     assert q.value == pytest.approx(2.0 / 3.0)
     assert list(q.gradient) == pytest.approx([1.0 / 3.0, -2.0 / 9.0])
     # With a plain float on either side
@@ -31,19 +32,16 @@ def test_arithmetic_values_and_gradients():
     r = 10.0 - a
     assert r.value == 8.0 and list(r.gradient) == [-1.0, 0.0]
     assert (3.0 * a).value == 6.0 and list((3.0 * a).gradient) == [3.0, 0.0]
-    rd = a.__rdiv__(8.0)
+    rd = 8.0 / a
     assert rd.value == 4.0 and list(rd.gradient) == pytest.approx([-2.0, 0.0])
 
 
-# Bug: AutoDerivativeDouble defines the Python 2 __div__ and __rdiv__ but not
-# __truediv__ / __rtruediv__, so "a / b" is a TypeError in Python 3 (only /= works)
-@pytest.mark.xfail(strict=True, reason="no __truediv__ for AutoDerivativeDouble")
+# Triage #69 (fixed by the nanobind bindings): SWIG had only the Python 2
+# __div__ and no unary minus.
 def test_true_division():
     assert (var(2.0) / var(4.0, 1)).value == 0.5
 
 
-# Bug: no unary minus either (C++ has operator-)
-@pytest.mark.xfail(strict=True, reason="no __neg__ for AutoDerivativeDouble")
 def test_unary_minus():
     assert (-var(2.0)).value == -2.0
 
@@ -82,10 +80,7 @@ def test_value_gradient_set():
     a = var(2.0)
     a.value = 7.0
     assert a.value == 7.0
-    g = geocal.BlitzArray_double_1(2)
-    g.write(0, 0.5)
-    g.write(1, 0.25)
-    a.gradient = g
+    a.gradient = np.array([0.5, 0.25])
     assert list(a.gradient) == [0.5, 0.25]
     assert a.number_variable == 2
     assert not a.is_constant
@@ -113,36 +108,23 @@ def test_math_functions(f, fref, dfref, x):
     assert list(r.gradient) == pytest.approx([0.0, dfref(x)], rel=1e-10)
 
 
-def test_array_autoderivative_1():
-    a = geocal.ArrayAutoDerivativeDouble_1(3, 2)
-    assert a.size() == 3 and a.shape0() == 3
-    a.write(1, var(4.0, 1))
-    r = a.read(1)
-    assert r.value == 4.0 and list(r.gradient) == [0.0, 1.0]
-    assert a.data() is not None and a.datav() is not None
+# SWIG's ArrayAutoDerivativeDouble_1 and _3 (its std::array wrappers) are
+# gone: a std::array of AutoDerivative is a tuple
+# (claude_notes/phase6_intended_changes.md §1).
 
 
 def test_array_autoderivative_3():
-    # std::array<AutoDerivative<double>, 3>, SWIG's own std::array wrapper
-    a = geocal.ArrayAutoDerivativeDouble_3()
-    assert len(a) == 3
-    for i, v in enumerate([var(1.0, 0), var(2.0, 1), var(3.0, 0)]):
-        a[i] = v
-    assert [t.value for t in a] == [1.0, 2.0, 3.0]
-    a[1] = var(9.0, 0)
-    assert a[1].value == 9.0
-    assert list(a[1].gradient) == [1.0, 0.0]
-    with pytest.raises(IndexError):
-        a[3]
     # A list or tuple of 3 AutoDerivativeDouble works as an argument, and a
-    # returned array is a tuple
+    # returned std::array<AutoDerivative<double>, 3> is a tuple
     lv = geocal.CartesianFixedLookVectorWithDerivative(
         [var(1.0, 0), var(2.0, 1), var(3.0, 0)]
     )
     assert isinstance(lv.look_vector, tuple)
     assert [t.value for t in lv.look_vector] == [1.0, 2.0, 3.0]
     assert list(lv.look_vector[1].gradient) == [0.0, 1.0]
-    lv2 = geocal.CartesianFixedLookVectorWithDerivative(a)
+    lv2 = geocal.CartesianFixedLookVectorWithDerivative(
+        (var(1.0, 0), var(9.0, 0), var(3.0, 0))
+    )
     assert lv2.look_vector[1].value == 9.0
     # The wrong length or type is an error
     with pytest.raises((TypeError, ValueError)):

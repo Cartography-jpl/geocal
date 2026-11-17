@@ -78,14 +78,13 @@ def test_quaternion_double_arithmetic():
     q1, q2 = Quaternion_double(1, 2, 3, 4), Quaternion_double(0.5, -1, 2, 0)
     assert qv(q1 + q2) == pytest.approx([1.5, 1, 5, 4])
     assert qv(q1 - q2) == pytest.approx([0.5, 3, 1, 4])
-    assert qv(q1.__div__(2.0)) == pytest.approx([0.5, 1, 1.5, 2])
+    assert qv(q1 / 2.0) == pytest.approx([0.5, 1, 1.5, 2])
     assert q1.print_to_string() is not None
     # quat_normalize works in place
     geocal.quat_normalize(q1)
     assert np.linalg.norm(qv(q1)) == pytest.approx(1.0)
 
 
-@pytest.mark.xfail(strict=True, reason="no __truediv__ for Quaternion_double")
 def test_quaternion_double_truediv():
     assert qv(Quaternion_double(1, 2, 3, 4) / 2.0) == pytest.approx([0.5, 1, 1.5, 2])
 
@@ -136,11 +135,10 @@ def test_vicar_file_label_delete(tmp_path):
 
 
 def test_fftw_runs():
-    # The output is a complex array that isn't usable from Python, so we
-    # can only check the transforms can be set up and run
+    # Under SWIG the complex output wasn't usable from python, so this only
+    # checked that the transforms run. It is a numpy array now.
     f = geocal.Fftw2dForward(4, 4)
-    for i in range(4):
-        for j in range(4):
-            f.data_in.write(i, j, float(i * 4 + j))
+    f.data_in = np.arange(16.0).reshape(4, 4)
     f.run_fft()
+    assert f.data_out[0, 0] == pytest.approx(120.0)
     geocal.Fftw2dBackward(4, 4).run_fft()

@@ -56,7 +56,7 @@ def test_convert_value_vector():
     geocal_common.i to fix this."""
     t0 = Time.parse_time("2003-01-01T11:11:00Z")
     v = Vector_Time([t0, t0 + 1])
-    assert v.size() == 2
+    assert len(v) == 2
     # Iterating used to return untyped (and leaked) "GeoCal::Time *"
     assert [str(t) for t in v] == [str(t0), str(t0 + 1)]
     assert [str(t) for t in pickle.loads(pickle.dumps(v))] == [str(t0), str(t0 + 1)]
@@ -64,7 +64,7 @@ def test_convert_value_vector():
         Vector_Time([t0, 1.0])
     ic = Vector_ImageCoordinate([ImageCoordinate(1, 2), ImageCoordinate(3, 4)])
     assert [(i.line, i.sample) for i in ic] == [(1, 2), (3, 4)]
-    assert Vector_InterestPoint([InterestPoint()]).size() == 1
+    assert len(Vector_InterestPoint([InterestPoint()])) == 1
     ad = vector_auto_derivative([AutoDerivativeDouble(1.0), AutoDerivativeDouble(2.0)])
     assert [a.value for a in ad] == [1.0, 2.0]
 

@@ -69,7 +69,16 @@ void init_with_parameter(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::WithParameter");
-    nb::class_<WithParameter, PyWithParameter> c(m, "WithParameter", doc());
+    nb::class_<WithParameter, PyWithParameter> c(m, "WithParameter", doc(),
+                                                 nb::dynamic_attr());
+    // The names the trampoline overrides (a python subclass may define
+    // them); without a binding nanobind's lookup fails.
+    c.def("_v_parameter_name",
+          [](const WithParameter& self) { return self.parameter_name(); });
+    c.def("_v_parameter_name_subset", [](const WithParameter& self) {
+      return self.parameter_name_subset();
+    });
+
     // SWIG's implicit default constructor (the .i declares none).
     c.def(nb::init<>());
     c.def("add_identity_gradient", &WithParameter::add_identity_gradient,
@@ -182,7 +191,8 @@ void init_with_parameter(nb::module_& m)
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): WithParameter; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::WithParameterNested");
-    nb::class_<WithParameterNested> c(m, "WithParameterNested", doc());
+    nb::class_<WithParameterNested> c(m, "WithParameterNested", doc(),
+                                      nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<WithParameterNested>(); }));
     c.def("add_object", &WithParameterNested::add_object, "Obj"_a,
           doc("add_object"));
@@ -273,7 +283,8 @@ void init_with_parameter(nb::module_& m)
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): WithParameter; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::WithParameterShare");
-    nb::class_<WithParameterShare> c(m, "WithParameterShare", doc());
+    nb::class_<WithParameterShare> c(m, "WithParameterShare", doc(),
+                                     nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<WithParameterShare>(); }));
     c.def("add_object", &WithParameterShare::add_object, "Obj"_a,
           doc("add_object"));

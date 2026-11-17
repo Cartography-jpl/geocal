@@ -13,7 +13,8 @@ void init_raster_image(nb::module_& m)
   {
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::RasterImageTileIterator");
-    nb::class_<RasterImageTileIterator> c(m, "RasterImageTileIterator", doc());
+    nb::class_<RasterImageTileIterator> c(m, "RasterImageTileIterator", doc(),
+                                          nb::dynamic_attr());
     c.def(nb::new_([](const RasterImage& Ri) {
             return std::make_shared<RasterImageTileIterator>(Ri);
           }),
@@ -49,7 +50,7 @@ void init_raster_image(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RasterImage");
-    nb::class_<RasterImage> c(m, "RasterImage", doc());
+    nb::class_<RasterImage> c(m, "RasterImage", doc(), nb::dynamic_attr());
     c.def("interpolate",
           nb::overload_cast<double, double>(&RasterImage::interpolate,
                                             nb::const_),
@@ -164,7 +165,8 @@ void init_raster_image(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ArrayRasterImage");
-    nb::class_<ArrayRasterImage> c(m, "ArrayRasterImage", doc());
+    nb::class_<ArrayRasterImage> c(m, "ArrayRasterImage", doc(),
+                                   nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<ArrayRasterImage>(); }));
     c.def("append", &ArrayRasterImage::push_back, "Img"_a, doc("push_back"));
     c.def("size", nb::overload_cast<>(&ArrayRasterImage::size, nb::const_),

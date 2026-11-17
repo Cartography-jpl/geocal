@@ -111,7 +111,7 @@ void init_raster_averaged(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::AveragedImageGroundConnection");
     nb::class_<AveragedImageGroundConnection> c(
-        m, "AveragedImageGroundConnection", doc());
+        m, "AveragedImageGroundConnection", doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection> Igc,
                       int Number_line_per_pixel, int Number_sample_per_pixel,
                       bool In_memory, bool Ignore_zero) {
@@ -268,7 +268,7 @@ void init_raster_averaged(nb::module_& m)
         nb::overload_cast<>(&AveragedImageGroundConnection::image, nb::const_),
         [](AveragedImageGroundConnection& self,
            const std::shared_ptr<RasterImage>& v) { self.image(v); },
-        doc("image"));
+        nb::for_setter(nb::arg("value").none()), doc("image"));
     c.def_prop_rw(
         "image_multi_band",
         nb::overload_cast<>(&AveragedImageGroundConnection::image_multi_band,
@@ -277,21 +277,21 @@ void init_raster_averaged(nb::module_& m)
            const std::shared_ptr<RasterImageMultiBand>& v) {
           self.image_multi_band(v);
         },
-        doc("image_multi_band"));
+        nb::for_setter(nb::arg("value").none()), doc("image_multi_band"));
     c.def_prop_rw(
         "image_mask",
         nb::overload_cast<>(&AveragedImageGroundConnection::image_mask,
                             nb::const_),
         [](AveragedImageGroundConnection& self,
            const std::shared_ptr<ImageMask>& v) { self.image_mask(v); },
-        doc("image_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("image_mask"));
     c.def_prop_rw(
         "ground_mask",
         nb::overload_cast<>(&AveragedImageGroundConnection::ground_mask,
                             nb::const_),
         [](AveragedImageGroundConnection& self,
            const std::shared_ptr<GroundMask>& v) { self.ground_mask(v); },
-        doc("ground_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_mask"));
     c.def_prop_ro("number_line",
                   nb::overload_cast<>(
                       &AveragedImageGroundConnection::number_line, nb::const_),

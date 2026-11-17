@@ -12,7 +12,7 @@ void init_vicar_ogr(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VicarOgr");
-    nb::class_<VicarOgr> c(m, "VicarOgr", doc());
+    nb::class_<VicarOgr> c(m, "VicarOgr", doc(), nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<VicarOgr>(); }));
     c.def("vicar_to_gtiff",
           nb::overload_cast<const VicarFile&, const std::string&>(

@@ -132,13 +132,14 @@ void init_rsm(nb::module_& m)
         [](Rsm& self, const std::shared_ptr<RsmDirectCovariance>& v) {
           self.rsm_direct_covariance(v);
         },
-        doc("rsm_direct_covariance"));
+        nb::for_setter(nb::arg("value").none()), doc("rsm_direct_covariance"));
     c.def_prop_rw(
         "rsm_indirect_covariance",
         nb::overload_cast<>(&Rsm::rsm_indirect_covariance, nb::const_),
         [](Rsm& self, const std::shared_ptr<RsmIndirectCovariance>& v) {
           self.rsm_indirect_covariance(v);
         },
+        nb::for_setter(nb::arg("value").none()),
         doc("rsm_indirect_covariance"));
     c.def_prop_rw(
         "rsm_adjustable_parameter",
@@ -146,6 +147,7 @@ void init_rsm(nb::module_& m)
         [](Rsm& self, const std::shared_ptr<RsmAdjustableParameter>& v) {
           self.rsm_adjustable_parameter(v);
         },
+        nb::for_setter(nb::arg("value").none()),
         doc("rsm_adjustable_parameter"));
     c.def_prop_rw(
         "rsm_base", nb::overload_cast<>(&Rsm::rsm_base, nb::const_),

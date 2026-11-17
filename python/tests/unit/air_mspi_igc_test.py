@@ -20,7 +20,7 @@ hanford_nadir_name = (
 def test_air_mspi_igc(airmspi_test_data):
     igc = AirMspiIgc(str(airmspi_test_data / hanford_nadir_name))
     assert igc.image.has_map_info
-    assert igc.bounding_box == [1089, 790, 1454, 1355]
+    assert igc.bounding_box == (1089, 790, 1454, 1355)
     npt.assert_almost_equal(
         igc.view_zenith(ImageCoordinate(500, 600)), 3.77543044090271, 5
     )
@@ -68,7 +68,7 @@ def synthetic_hdf(isolated_dir):
 def test_synthetic_basic(synthetic_hdf):
     igc = AirMspiIgc(synthetic_hdf, title="Test", ellipsoid_height=12.0)
     # Subset to the unmasked region
-    assert igc.bounding_box == [5, 3, _NL - 5, _NS - 3]
+    assert igc.bounding_box == (5, 3, _NL - 5, _NS - 3)
     assert igc.number_line == _NL - 5
     assert igc.number_sample == _NS - 3
     assert igc.title == "Test"
@@ -110,11 +110,8 @@ def test_synthetic_view_azimuth_interpolation(synthetic_hdf):
     npt.assert_almost_equal(igc.view_azimuth(ImageCoordinate(15.5, 4)), 352.5, 3)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="pickling AirMspiIgc fails in __getstate__ on self.title "
-    "(SWIG _v_title called on the Python derived object)",
-)
+# Triage #59: under SWIG this failed in __getstate__ (SWIG's _v_title called
+# on the Python derived object).
 @require_hdf5
 def test_synthetic_pickle(synthetic_hdf):
     igc = AirMspiIgc(synthetic_hdf, title="Pickled", ellipsoid_height=3.0)
@@ -320,7 +317,7 @@ def test_hanford_v005(airmspi_test_data):
     hanford_v005 = str(airmspi_test_data / hanford_v005_name)
     igc = AirMspiIgc(hanford_v005)
     assert igc.image.has_map_info
-    assert igc.bounding_box == [1050, 745, 1569, 1510]
+    assert igc.bounding_box == (1050, 745, 1569, 1510)
     npt.assert_almost_equal(
         igc.view_zenith(ImageCoordinate(500, 600)), 30.008272171020508, 5
     )
@@ -376,7 +373,7 @@ def test_synthetic_hdf4(unit_test_data):
     assert igc.gdal_base.startswith("HDF4_EOS:EOS_GRID:")
     assert igc.image.has_map_info
     # First 5 lines and 3 samples are masked
-    assert igc.bounding_box == [5, 3, 35, 47]
+    assert igc.bounding_box == (5, 3, 35, 47)
     npt.assert_almost_equal(igc.view_zenith(ImageCoordinate(3, 4)), 30.0, 5)
     npt.assert_almost_equal(igc.view_azimuth(ImageCoordinate(3, 4)), 326.0, 4)
     npt.assert_almost_equal(igc.view_azimuth(ImageCoordinate(15, 4)), 350.0, 3)

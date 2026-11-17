@@ -16,14 +16,13 @@ void init_geocal_quaternion(nb::module_& m)
 {
   {
     // boost::math::quaternion<AutoDerivative<double>>: a value class, as
-    // Quaternion_double (swig_quaternion_nb.cc), with the same methods but
-    // to_matrix and from_matrix (a blitz::Array of AutoDerivative has no
-    // numpy form).
+    // Quaternion_double (swig_quaternion_nb.cc), with the same methods.
     using AD = AutoDerivative<double>;
     using Q = boost::math::quaternion<AD>;
     const auto doc = cxx_python_rules_nb::docs(
         "boost::math::quaternion<GeoCal::AutoDerivative<double>>");
-    nb::class_<Q> c(m, "Quaternion_AutoDerivative_double", doc());
+    nb::class_<Q> c(m, "Quaternion_AutoDerivative_double", doc(),
+                    nb::dynamic_attr());
     c.def(nb::init<const AD&, const AD&, const AD&, const AD&>(), "a"_a, "b"_a,
           "c"_a, "d"_a);
     c.def_prop_ro("R_component_1", &Q::R_component_1);
@@ -56,6 +55,16 @@ void init_geocal_quaternion(nb::module_& m)
         nb::is_operator());
     c.def("__neg__", [](const Q& self) { return -self; }, nb::is_operator());
     c.def("conj", [](const Q& self) { return boost::math::conj(self); });
+    // swig_quaternion.i's %extend: the rotation matrix (nested tuples of
+    // AutoDerivative), and back.
+    c.def("to_matrix",
+          [](const Q& self) { return quaternion_to_matrix(self); });
+    c.def_static(
+        "from_matrix",
+        [](const blitz::Array<AutoDerivative<double>, 2>& Mat) {
+          return matrix_to_quaternion(Mat);
+        },
+        "Mat"_a);
     c.def("print_to_string", [](const Q& self) {
       std::ostringstream os;
       os << self;

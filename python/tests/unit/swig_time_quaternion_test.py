@@ -85,22 +85,19 @@ def test_time_with_derivative_arithmetic():
     d = w - w2
     assert d.value == 990.0
     assert list(d.gradient) == [1.0, -1.0]
-    assert w.__cmp__(w2) > 0
-    assert w2.__cmp__(w) < 0
-    assert w.__cmp__(w) == 0
+    assert w > w2
+    assert w2 < w
+    assert w == TimeWithDerivative.time_j2000(AD(1000.0, 0, 2))
 
 
-# Bug: TimeWithDerivative has __add__/__sub__ with an AutoDerivativeDouble
-# or Time in C++, but the wrappers only exist as the Python 2 style
-# (__cmp__, no rich comparison), and "+ float" doesn't work
-@pytest.mark.xfail(strict=True, reason="no rich comparison for TimeWithDerivative")
+# Triage #70 (fixed by the nanobind bindings): SWIG had only the Python 2
+# __cmp__, and no "+ float".
 def test_time_with_derivative_compare():
     w = TimeWithDerivative.time_j2000(AD(1000.0, 0, 2))
     w2 = TimeWithDerivative.time_j2000(AD(10.0, 1, 2))
     assert w2 < w
 
 
-@pytest.mark.xfail(strict=True, reason="no + with a float for TimeWithDerivative")
 def test_time_with_derivative_add_float():
     w = TimeWithDerivative.time_j2000(AD(1000.0, 0, 2))
     assert (w + 3.0).j2000.value == 1003.0
@@ -197,8 +194,7 @@ def test_quaternion_autoderivative():
     assert got == pytest.approx(fd, abs=1e-6)
     # scaled by an AutoDerivative
     assert qvals(qa * AD(2.0)) == pytest.approx(2 * ref(ra))
-    # Python 2 style division
-    assert qvals(qa.__div__(AD(2.0))) == pytest.approx(ref(ra) / 2)
+    assert qvals(qa / AD(2.0)) == pytest.approx(ref(ra) / 2)
     c = qa.conj()
     assert qvals(c) == pytest.approx(ref(ra.conj()))
     # round trip through the matrix
@@ -208,9 +204,7 @@ def test_quaternion_autoderivative():
     assert abs(np.dot(qvals(q2), qvals(qa))) == pytest.approx(1.0, abs=1e-9)
 
 
-# Bug: no __truediv__ for Quaternion_AutoDerivative_double (same as for
-# AutoDerivativeDouble), and to_matrix returns an opaque object
-@pytest.mark.xfail(strict=True, reason="no __truediv__ for Quaternion_AutoDerivative")
+# Triage #69 (fixed by the nanobind bindings): SWIG had only __div__.
 def test_quaternion_autoderivative_truediv():
     qa = quat_rot_x(AD(0.3, 0, 2))
     assert qvals(qa / AD(2.0))[0] == pytest.approx(math.cos(0.15) / 2)

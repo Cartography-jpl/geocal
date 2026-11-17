@@ -20,7 +20,7 @@ void init_rsm_indirect_covariance(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmIndirectCovariance");
     nb::class_<RsmIndirectCovariance, PyRsmIndirectCovariance> c(
-        m, "RsmIndirectCovariance", doc());
+        m, "RsmIndirectCovariance", doc(), nb::dynamic_attr());
     c.def("base_tre_string", &RsmIndirectCovariance::base_tre_string,
           doc("base_tre_string"));
     c.def(

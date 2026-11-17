@@ -8,19 +8,19 @@
 # trying to pass back a variable to TCL), you can use the class VicarArgument.
 #
 # This provides a map like interface to the command arguments, so see
-# the example below. 
+# the example below.
 #
 # You can test this using call_sample_vicar_python.pdf
-#  
+#
 #   vicarb "sample_vicar_python inp=('val1','val2') out='outname'"
 
-import geocal_swig
+import geocal
 import sys
-t = geocal_swig.VicarArgument(sys.argv)
+
+t = geocal.VicarArgument(sys.argv)
 # Returns an array
 print(t["inp"])
 # Return a single value
 print(t["out"])
 # Set a output value
 t["ret"] = 101
-

@@ -149,7 +149,7 @@ void init_orbit(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OrbitData");
-    nb::class_<OrbitData> c(m, "OrbitData", doc());
+    nb::class_<OrbitData> c(m, "OrbitData", doc(), nb::dynamic_attr());
     c.def("resolution_meter",
           nb::overload_cast<const Camera&, int>(&OrbitData::resolution_meter,
                                                 nb::const_),
@@ -438,7 +438,21 @@ void init_orbit(nb::module_& m)
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): WithParameter; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Orbit");
-    nb::class_<Orbit, Observable<Orbit>, PyOrbit> c(m, "Orbit", doc());
+    // Not nanobind bases: Observable<Orbit> (not at offset 0 in the C++ object, which
+    // nanobind needs; their methods are bound here).
+    nb::class_<Orbit, PyOrbit> c(m, "Orbit", doc(), nb::dynamic_attr());
+    c.def("add_observer_and_keep_reference",
+          &Observable<Orbit>::add_observer_and_keep_reference, "Obs"_a,
+          doc("add_observer_and_keep_reference"));
+    // The names the trampoline overrides (a python subclass may define
+    // them); without a binding nanobind's lookup fails.
+    c.def("_v_parameter_mask",
+          [](const Orbit& self) { return self.parameter_mask(); });
+    c.def("_v_parameter_name",
+          [](const Orbit& self) { return self.parameter_name(); });
+    c.def("_v_parameter_name_subset",
+          [](const Orbit& self) { return self.parameter_name_subset(); });
+
     c.def(nb::init<Time, Time>(), "Min_time"_a = Time::min_valid_time,
           "Max_time"_a = Time::max_valid_time);
     c.def(
@@ -710,7 +724,8 @@ void init_orbit(nb::module_& m)
         [](const std::array<double, 3>& P1, const std::array<double, 3>& V1,
            const std::array<double, 3>& P2, const std::array<double, 3>& V2,
            double toffset, double tspace) {
-          std::array<double, 3> p, v;
+          std::array<double, 3> p{};
+          std::array<double, 3> v{};
           Orbit::interpolate(P1, V1, P2, V2, toffset, tspace, p, v);
           return std::make_pair(p, v);
         },

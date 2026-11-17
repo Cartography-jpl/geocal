@@ -11,7 +11,7 @@ void init_geocal_fftw(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Fftw2dForward");
-    nb::class_<Fftw2dForward> c(m, "Fftw2dForward", doc());
+    nb::class_<Fftw2dForward> c(m, "Fftw2dForward", doc(), nb::dynamic_attr());
     c.def(nb::new_([](int Nrow, int Ncol) {
             return std::make_shared<Fftw2dForward>(Nrow, Ncol);
           }),
@@ -24,7 +24,8 @@ void init_geocal_fftw(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Fftw2dBackward");
-    nb::class_<Fftw2dBackward> c(m, "Fftw2dBackward", doc());
+    nb::class_<Fftw2dBackward> c(m, "Fftw2dBackward", doc(),
+                                 nb::dynamic_attr());
     c.def(nb::new_([](int Nrow, int Ncol) {
             return std::make_shared<Fftw2dBackward>(Nrow, Ncol);
           }),

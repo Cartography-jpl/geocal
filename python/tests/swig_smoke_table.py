@@ -753,10 +753,8 @@ reg_simple("PlanetConstant", pickle=False)
 reg_simple("SpiceHelper", pickle=False)
 reg_simple("GdalBase", pickle=False, read_props=False)
 reg_simple("VicarOgr", pickle=False)
-for _n in ("ios", "iostream", "istream", "ostream"):
-    SKIPPED[_n] = (
-        "std stream wrapper, needs a C++ stream buffer, not constructible in Python"
-    )
+# SWIG's std stream wrappers (ios, iostream, ...) are gone
+# (claude_notes/phase6_intended_changes.md, section 3).
 
 # Exceptions
 for _n in (
@@ -858,7 +856,14 @@ _eph_pos = np.array([[7.0e6, 0, 0]] * 4)
 _eph_vel = np.array([[0, 7.0e3, 0]] * 4)
 _att_t = np.array([0.0, 10.0, 20.0, 30.0])
 _att_q = np.array([[1.0, 0, 0, 0]] * 4)
-for _n in ("EciTod_TimeAcs", "EciTod_TimeJ2000", "Eci_TimeJ2000", "Eci_TimePgs"):
+# OrbitArray_EciTodBurl_TimeAcs had no constructor in the SWIG wrapper.
+for _n in (
+    "EciTodBurl_TimeAcs",
+    "EciTod_TimeAcs",
+    "EciTod_TimeJ2000",
+    "Eci_TimeJ2000",
+    "Eci_TimePgs",
+):
     reg_simple(
         f"OrbitArray_{_n}",
         _eph_t,
@@ -1363,3 +1368,39 @@ def test_vector_shared_ptr_append():
     v = geocal.Vector_Camera()
     v.append(mk_camera())
     assert len(v) == 1
+
+
+# ----------------------------------------------------------------------
+# Classes the SWIG wrapper had no constructor for (or, for Range and
+# rational_int, SWIG's own classes), constructible with the nanobind
+# bindings
+# ----------------------------------------------------------------------
+reg_simple("LocationToFile", pickle=False)
+reg("OffsetImageMask", pickle=False)(
+    lambda c: geocal.OffsetImageMask(geocal.ImageMaskImage(mk_raster()), 1.0, 2.0)
+)
+_qb = "06JAN06033849-P1BS-005545519120_01_P001"
+reg("QuickBirdAttitude", pickle=False)(
+    lambda c: geocal.QuickBirdAttitude(str(c.data / (_qb + ".ATT")))
+)
+reg("QuickBirdEphemeris", pickle=False)(
+    lambda c: geocal.QuickBirdEphemeris(str(c.data / (_qb + ".EPH")))
+)
+reg("QuickBirdOrbit", pickle=False)(
+    lambda c: geocal.QuickBirdOrbit(
+        str(c.data / (_qb + ".EPH")), str(c.data / (_qb + ".ATT"))
+    )
+)
+reg("SpotOrbit", pickle=False)(
+    lambda c: geocal.SpotOrbit(
+        mk_times(3),
+        np.array([[7.0e6, 10.0 * i, 0, 0, 7.0e3, 0] for i in range(3)]),
+        mk_times(3),
+        np.zeros((3, 3)),
+    )
+)
+reg_simple("Range", 2, 8, 2, pickle=False)
+reg_simple("rational_int", 1, 2, pickle=False)
+reg("vector_auto_derivative", pickle=False)(
+    lambda c: geocal.vector_auto_derivative([geocal.AutoDerivativeDouble(1.0)])
+)

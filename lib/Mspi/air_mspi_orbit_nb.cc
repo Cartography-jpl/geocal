@@ -11,7 +11,8 @@ void init_air_mspi_orbit(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::AirMspiNavData");
-    nb::class_<AirMspiNavData> c(m, "AirMspiNavData", doc());
+    nb::class_<AirMspiNavData> c(m, "AirMspiNavData", doc(),
+                                 nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<AirMspiNavData>(); }));
     c.def(nb::new_([](const blitz::Array<double, 1>& Raw_data,
                       const Datum& datum, bool Old_format) {

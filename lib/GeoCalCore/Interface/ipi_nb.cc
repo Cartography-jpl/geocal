@@ -11,7 +11,7 @@ void init_ipi(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Ipi");
-    nb::class_<Ipi> c(m, "Ipi", doc());
+    nb::class_<Ipi> c(m, "Ipi", doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<Orbit>& Orb,
                       const std::shared_ptr<Camera>& Cam, int Band, Time Tmin,
                       Time Tmax, const std::shared_ptr<TimeTable>& Tt,
@@ -138,14 +138,14 @@ void init_ipi(nb::module_& m)
         [](Ipi& self, const std::shared_ptr<Refraction>& v) {
           self.refraction(v);
         },
-        doc("refraction"));
+        nb::for_setter(nb::arg("value").none()), doc("refraction"));
     c.def_prop_rw(
         "velocity_aberration",
         nb::overload_cast<>(&Ipi::velocity_aberration, nb::const_),
         [](Ipi& self, const std::shared_ptr<VelocityAberration>& v) {
           self.velocity_aberration(v);
         },
-        doc("velocity_aberration"));
+        nb::for_setter(nb::arg("value").none()), doc("velocity_aberration"));
     c.def_prop_rw(
         "band", nb::overload_cast<>(&Ipi::band, nb::const_),
         [](Ipi& self, const int& v) { self.band(v); }, doc("band"));

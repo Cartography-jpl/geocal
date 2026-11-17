@@ -11,7 +11,8 @@ void init_velocity_aberration(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VelocityAberration");
-    nb::class_<VelocityAberration> c(m, "VelocityAberration", doc());
+    nb::class_<VelocityAberration> c(m, "VelocityAberration", doc(),
+                                     nb::dynamic_attr());
     c.def("velocity_aberration_apply",
           &VelocityAberration::velocity_aberration_apply, "Spacecraft_pos"_a,
           "Gc_no_aberration"_a, "Velocity_cf"_a,

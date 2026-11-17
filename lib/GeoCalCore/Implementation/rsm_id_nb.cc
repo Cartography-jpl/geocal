@@ -13,7 +13,7 @@ void init_rsm_id(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmIdTiming");
-    nb::class_<RsmIdTiming> c(m, "RsmIdTiming", doc());
+    nb::class_<RsmIdTiming> c(m, "RsmIdTiming", doc(), nb::dynamic_attr());
     c.def(nb::new_([](int Number_row_acquired_simulatenously,
                       int Number_col_acquired_simulatenously,
                       double Time_betweeen_adjacent_row_group,
@@ -66,7 +66,7 @@ void init_rsm_id(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmId");
-    nb::class_<RsmId> c(m, "RsmId", doc());
+    nb::class_<RsmId> c(m, "RsmId", doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<RsmBase>& Base,
                       const std::shared_ptr<CoordinateConverter>& Cconv) {
             return std::make_shared<RsmId>(Base, Cconv);
@@ -118,13 +118,13 @@ void init_rsm_id(nb::module_& m)
         [](RsmId& self, const std::shared_ptr<Time>& v) {
           self.image_acquistion_time(v);
         },
-        doc("image_acquistion_time"));
+        nb::for_setter(nb::arg("value").none()), doc("image_acquistion_time"));
     c.def_prop_rw(
         "timing", nb::overload_cast<>(&RsmId::timing, nb::const_),
         [](RsmId& self, const std::shared_ptr<RsmIdTiming>& v) {
           self.timing(v);
         },
-        doc("timing"));
+        nb::for_setter(nb::arg("value").none()), doc("timing"));
     c.def_prop_rw(
         "ground_domain_vertex",
         nb::overload_cast<>(&RsmId::ground_domain_vertex, nb::const_),
@@ -139,7 +139,7 @@ void init_rsm_id(nb::module_& m)
         [](RsmId& self, const std::shared_ptr<GroundCoordinate>& v) {
           self.ground_reference_point(v);
         },
-        doc("ground_reference_point"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_reference_point"));
     c.def_prop_rw(
         "full_number_line",
         nb::overload_cast<>(&RsmId::full_number_line, nb::const_),

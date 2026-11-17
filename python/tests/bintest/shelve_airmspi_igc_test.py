@@ -29,12 +29,8 @@ def airmspi_hdf(isolated_dir):
     return fname
 
 
-# The AirMspiIgc pickle fails, see test_synthetic_pickle in air_mspi_igc_test.py.
-# shelve_airmspi_igc, and so airmspi_dem, writes it with pickle.
-@pytest.mark.xfail(
-    strict=True,
-    reason="pickling AirMspiIgc fails in __getstate__ on self.title",
-)
+# shelve_airmspi_igc, and so airmspi_dem, writes AirMspiIgc with pickle (it
+# failed under SWIG, triage #59).
 @require_hdf5
 @require_serialize
 def test_shelve_airmspi_igc(airmspi_hdf):

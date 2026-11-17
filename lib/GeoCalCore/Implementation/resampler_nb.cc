@@ -12,7 +12,12 @@ void init_resampler(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Resampler");
-    nb::class_<Resampler> c(m, "Resampler", doc());
+    nb::class_<Resampler> c(m, "Resampler", doc(), nb::dynamic_attr());
+    // The constructors and resample_field run on the ThreadPool and can
+    // take a while, so they release the GIL. A RasterImage argument (which
+    // may be a python CalcRaster) is read in this thread before the
+    // workers start, and the workers don't call python; if one did, the
+    // trampoline takes the GIL itself.
     c.def(
         nb::new_([](const std::shared_ptr<RasterImage>& X_coor,
                     const std::shared_ptr<RasterImage>& Y_coor,
@@ -25,7 +30,7 @@ void init_resampler(nb::module_& m)
         "X_coor"_a, "Y_coor"_a, "Mi"_a, "Num_sub_pixel"_a = 2,
         "Exactly_match_mi"_a = false,
         "Fill_value_threshold"_a = std::numeric_limits<double>::lowest(),
-        "Number_task"_a = -1);
+        "Number_task"_a = -1, nb::call_guard<nb::gil_scoped_release>());
     c.def(
         nb::new_([](const blitz::Array<double, 2>& X_coor_interpolated,
                     const blitz::Array<double, 2>& Y_coor_interpolated,
@@ -38,12 +43,13 @@ void init_resampler(nb::module_& m)
         "X_coor_interpolated"_a, "Y_coor_interpolated"_a, "Mi"_a,
         "Num_sub_pixel"_a = 2, "Exactly_match_mi"_a = false,
         "Fill_value_threshold"_a = std::numeric_limits<double>::lowest(),
-        "Number_task"_a = -1);
+        "Number_task"_a = -1, nb::call_guard<nb::gil_scoped_release>());
     c.def_static(
         "create_from_lat_lon", &Resampler::create_from_lat_lon, "Latitude"_a,
         "Longitude"_a, "Mi"_a, "Num_sub_pixel"_a, "Boundary"_a = 1,
         "Fill_value_threshold"_a = std::numeric_limits<double>::lowest(),
-        "Number_task"_a = -1, doc("create_from_lat_lon"));
+        "Number_task"_a = -1, nb::call_guard<nb::gil_scoped_release>(),
+        doc("create_from_lat_lon"));
     c.def("clear", &Resampler::clear, doc("clear"));
     c.def_static(
         "determine_range",
@@ -90,7 +96,8 @@ void init_resampler(nb::module_& m)
           "Data"_a, "Scale_data"_a = 1.0, "Negative_to_zero"_a = false,
           "Fill_value"_a = 0.0, "Use_smallest_ic"_a = false,
           "Fill_value_threshold"_a = std::numeric_limits<double>::lowest(),
-          "Number_task"_a = -1, doc("resample_field"));
+          "Number_task"_a = -1, nb::call_guard<nb::gil_scoped_release>(),
+          doc("resample_field"));
     c.def("resample_field",
           nb::overload_cast<const blitz::Array<double, 2>&, double, bool,
                             double, bool, double, int>(
@@ -98,7 +105,8 @@ void init_resampler(nb::module_& m)
           "Data"_a, "Scale_data"_a = 1.0, "Negative_to_zero"_a = false,
           "Fill_value"_a = 0.0, "Use_smallest_ic"_a = false,
           "Fill_value_threshold"_a = std::numeric_limits<double>::lowest(),
-          "Number_task"_a = -1, doc("resample_field"));
+          "Number_task"_a = -1, nb::call_guard<nb::gil_scoped_release>(),
+          doc("resample_field"));
     c.def("resample_field",
           nb::overload_cast<const std::string&,
                             const std::shared_ptr<RasterImage>&, double,
@@ -107,7 +115,7 @@ void init_resampler(nb::module_& m)
           "Fname"_a, "Data"_a, "Scale_data"_a = 1.0, "File_type"_a = "REAL",
           "Negative_to_zero"_a = false, "Fill_value"_a = 0.0,
           "Fill_value_threshold"_a = std::numeric_limits<double>::lowest(),
-          doc("resample_field"));
+          nb::call_guard<nb::gil_scoped_release>(), doc("resample_field"));
     c.def(
         "map_values",
         [](const Resampler& self, const Dem& d) {

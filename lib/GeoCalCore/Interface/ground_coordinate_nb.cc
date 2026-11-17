@@ -12,7 +12,8 @@ void init_ground_coordinate(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GroundCoordinate");
-    nb::class_<GroundCoordinate> c(m, "GroundCoordinate", doc());
+    nb::class_<GroundCoordinate> c(m, "GroundCoordinate", doc(),
+                                   nb::dynamic_attr());
     c.def("convert_to_cf", &GroundCoordinate::convert_to_cf,
           doc("convert_to_cf"));
     c.def("naif_code", &GroundCoordinate::naif_code, doc("naif_code"));
@@ -31,7 +32,8 @@ void init_ground_coordinate(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::CartesianInertial");
-    nb::class_<CartesianInertial> c(m, "CartesianInertial", doc());
+    nb::class_<CartesianInertial> c(m, "CartesianInertial", doc(),
+                                    nb::dynamic_attr());
     c.def("convert_to_cf", &CartesianInertial::convert_to_cf, "T"_a,
           doc("convert_to_cf"));
     // The C++ fills a double[3][3]; python gets it back as a 3x3 array
@@ -136,9 +138,8 @@ void init_ground_coordinate(nb::module_& m)
     cxx_python_rules_nb::register_type<CartesianFixed>();
   }
   {
-    // Not nanobind bases (nanobind allows one, never a virtual one): LookVector<double>; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::LnLookVector");
-    nb::class_<LnLookVector> c(m, "LnLookVector", doc());
+    nb::class_<LnLookVector, LookVector<double>> c(m, "LnLookVector", doc());
     c.def(nb::new_([]() { return std::make_shared<LnLookVector>(); }));
     c.def(nb::new_([](const CartesianFixedLookVector& Lv,
                       const GroundCoordinate& Ref_pt) {
@@ -177,11 +178,10 @@ void init_ground_coordinate(nb::module_& m)
     cxx_python_rules_nb::register_type<LnLookVector>();
   }
   {
-    // Not nanobind bases (nanobind allows one, never a virtual one): LookVector<AutoDerivative<double>>; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::LnLookVectorWithDerivative");
-    nb::class_<LnLookVectorWithDerivative> c(m, "LnLookVectorWithDerivative",
-                                             doc());
+    nb::class_<LnLookVectorWithDerivative, LookVector<AutoDerivative<double>>>
+        c(m, "LnLookVectorWithDerivative", doc());
     c.def(nb::new_(
         []() { return std::make_shared<LnLookVectorWithDerivative>(); }));
     c.def(nb::new_([](const CartesianFixedLookVectorWithDerivative& Lv,

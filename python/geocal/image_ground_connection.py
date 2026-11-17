@@ -9,6 +9,7 @@ from typing import Any
 import geocal_cxx
 import numpy as np
 
+from .binding_extension import add_to_virtual_base
 from .shape_file import ShapeLayer, have_shape_file
 
 if typing.TYPE_CHECKING:
@@ -217,7 +218,7 @@ def _view_angle(
     return zen, az
 
 
-geocal_cxx.ImageGroundConnection.view_angle = _view_angle  # type: ignore[attr-defined]
+add_to_virtual_base(geocal_cxx.ImageGroundConnection, "view_angle", _view_angle)
 
 
 def _footprint_geometry(
@@ -245,7 +246,9 @@ def _footprint_geometry(
 
 
 if have_shape_file:
-    geocal_cxx.ImageGroundConnection.footprint_geometry = _footprint_geometry  # type: ignore[attr-defined]
+    add_to_virtual_base(
+        geocal_cxx.ImageGroundConnection, "footprint_geometry", _footprint_geometry
+    )
 
 
 def _gsd_values(
@@ -296,6 +299,6 @@ def _gsd_values(
     return gsd_row, gsd_col, gsd_mean
 
 
-geocal_cxx.ImageGroundConnection.gsd_values = _gsd_values  # type: ignore[attr-defined]
+add_to_virtual_base(geocal_cxx.ImageGroundConnection, "gsd_values", _gsd_values)
 
 __all__ = ["GdalImageGroundConnection", "VicarImageGroundConnection"]

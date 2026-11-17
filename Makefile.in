@@ -3335,7 +3335,7 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@cxxpythonrules@/lib/serialize_support.h.sample \
 	@cxxpythonrules@/lib/blitz_array_serialize_support.h.sample \
 	@cxxpythonrules@/lib/blitz_array_serialize_support.cc.sample \
-	@libgeocal@/geocal_nb_opaque.h \
+	@libgeocal@/geocal_nb_opaque.h @libgeocal@/geocal_nb_extras.h \
 	@srcsupport@/unit_test_support.h \
 	@srcsupport@/derivative_test_support.h \
 	@srcsupport@/global_fixture.h @srcinterface@/matcher_fixture.h \

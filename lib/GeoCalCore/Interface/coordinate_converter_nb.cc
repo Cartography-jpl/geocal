@@ -11,7 +11,8 @@ void init_coordinate_converter(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::CoordinateConverter");
-    nb::class_<CoordinateConverter> c(m, "CoordinateConverter", doc());
+    nb::class_<CoordinateConverter> c(m, "CoordinateConverter", doc(),
+                                      nb::dynamic_attr());
     c.attr("EARTH_NAIF_CODE") =
         static_cast<int>(CoordinateConverter::EARTH_NAIF_CODE);
     c.def("convert_from_coordinate",

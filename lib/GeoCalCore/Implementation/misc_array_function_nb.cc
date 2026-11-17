@@ -18,6 +18,8 @@ void init_misc_array_function(nb::module_& m)
   m.def("array_local_median", &array_local_median, "In"_a, "Window_nrow"_a,
         "Window_ncol"_a, "Edge_handle"_a = ARRAY_LOCAL_MEDIAN_TRUNCATE,
         "Number_task"_a = 1,
+        // Runs on the ThreadPool, so it releases the GIL (no python here).
+        nb::call_guard<nb::gil_scoped_release>(),
         cxx_python_rules_nb::doc("GeoCal::array_local_median"));
   m.def(
       "linear_gradient_bad_pixel_detection",

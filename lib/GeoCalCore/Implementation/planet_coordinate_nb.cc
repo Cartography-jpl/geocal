@@ -11,7 +11,8 @@ void init_planet_coordinate(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::PlanetConstant");
-    nb::class_<PlanetConstant> c(m, "PlanetConstant", doc());
+    nb::class_<PlanetConstant> c(m, "PlanetConstant", doc(),
+                                 nb::dynamic_attr());
     // SWIG's implicit default constructor (the .i declares none).
     c.def(nb::new_([]() { return std::make_shared<PlanetConstant>(); }));
     c.attr("MARS_NAIF_CODE") = static_cast<int>(PlanetConstant::MARS_NAIF_CODE);

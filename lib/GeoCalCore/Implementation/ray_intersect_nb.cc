@@ -11,7 +11,7 @@ void init_ray_intersect(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RayIntersect");
-    nb::class_<RayIntersect> c(m, "RayIntersect", doc());
+    nb::class_<RayIntersect> c(m, "RayIntersect", doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection> Igc1,
                       const std::shared_ptr<ImageGroundConnection> Igc2) {
             return std::make_shared<RayIntersect>(Igc1, Igc2);

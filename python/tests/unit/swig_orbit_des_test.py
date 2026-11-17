@@ -54,7 +54,7 @@ def test_pos_vel_matches_orbit():
     assert pv[:3] == pytest.approx(od.position_cf.position, abs=1.0)
     assert pv[3:] == pytest.approx(od.velocity_cf, abs=10.0)
     pvd = porb.pos_vel(TimeWithDerivative(t))
-    assert [pvd.read(i).value for i in range(6)] == pytest.approx(list(pv))
+    assert [pvd[i].value for i in range(6)] == pytest.approx(list(pv))
 
 
 def test_att_q_matches_orbit():

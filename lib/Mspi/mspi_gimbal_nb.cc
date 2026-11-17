@@ -42,9 +42,50 @@ void init_mspi_gimbal(nb::module_& m)
     cxx_python_rules_nb::register_type<Observer<MspiGimbal>>();
   }
   {
-    // Not nanobind bases (nanobind allows one, never a virtual one): Observable<MspiGimbal>; their methods are bound here.
+    // Not nanobind bases: Observable<MspiGimbal>, WithParameter (not at
+    // offset 0 in the C++ object, which nanobind needs); their methods are
+    // bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MspiGimbal");
-    nb::class_<MspiGimbal, WithParameter> c(m, "MspiGimbal", doc());
+    nb::class_<MspiGimbal> c(m, "MspiGimbal", doc(), nb::dynamic_attr());
+    c.def("add_identity_gradient", &MspiGimbal::add_identity_gradient,
+          doc("add_identity_gradient"));
+    c.def_prop_rw(
+        "parameter", [](const MspiGimbal& self) { return self.parameter(); },
+        [](MspiGimbal& self, const blitz::Array<double, 1>& v) {
+          self.parameter(v);
+        },
+        doc("parameter"));
+    c.def_prop_rw(
+        "parameter_with_derivative",
+        [](const MspiGimbal& self) { return self.parameter_with_derivative(); },
+        [](MspiGimbal& self, const ArrayAd<double, 1>& v) {
+          self.parameter_with_derivative(v);
+        },
+        doc("parameter_with_derivative"));
+    c.def_prop_ro(
+        "parameter_name",
+        [](const MspiGimbal& self) { return self.parameter_name(); },
+        doc("parameter_name"));
+    c.def_prop_rw(
+        "parameter_subset",
+        [](const MspiGimbal& self) { return self.parameter_subset(); },
+        [](MspiGimbal& self, const blitz::Array<double, 1>& v) {
+          self.parameter_subset(v);
+        },
+        doc("parameter_subset"));
+    c.def_prop_rw(
+        "parameter_with_derivative_subset",
+        [](const MspiGimbal& self) {
+          return self.parameter_with_derivative_subset();
+        },
+        [](MspiGimbal& self, const ArrayAd<double, 1>& v) {
+          self.parameter_with_derivative_subset(v);
+        },
+        doc("parameter_with_derivative_subset"));
+    c.def_prop_ro(
+        "parameter_name_subset",
+        [](const MspiGimbal& self) { return self.parameter_name_subset(); },
+        doc("parameter_name_subset"));
     c.def(nb::new_([](double Epsilon, double Psi, double Theta) {
             return std::make_shared<MspiGimbal>(Epsilon, Psi, Theta);
           }),

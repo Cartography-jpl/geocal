@@ -12,7 +12,7 @@ void init_feature_detector(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::InterestPoint");
-    nb::class_<InterestPoint> c(m, "InterestPoint", doc());
+    nb::class_<InterestPoint> c(m, "InterestPoint", doc(), nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<InterestPoint>(); }));
     c.def(nb::new_([](const ImageCoordinate& Ic, double Weight) {
             return std::make_shared<InterestPoint>(Ic, Weight);
@@ -42,7 +42,8 @@ void init_feature_detector(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::FeatureDetector");
-    nb::class_<FeatureDetector> c(m, "FeatureDetector", doc());
+    nb::class_<FeatureDetector> c(m, "FeatureDetector", doc(),
+                                  nb::dynamic_attr());
     c.def("interest_point_detect", &FeatureDetector::interest_point_detect,
           "Img"_a, doc("interest_point_detect"));
     c.def("_interest_point_grid_raw",

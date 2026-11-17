@@ -13,7 +13,7 @@ void init_tie_point(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePoint");
-    nb::class_<TiePoint> c(m, "TiePoint", doc());
+    nb::class_<TiePoint> c(m, "TiePoint", doc(), nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<TiePoint>(); }));
     c.def(nb::new_([](int Number_image) {
             return std::make_shared<TiePoint>(Number_image);
@@ -29,8 +29,8 @@ void init_tie_point(nb::module_& m)
     c.def("image_coordinate",
           nb::overload_cast<int, const std::shared_ptr<ImageCoordinate>&,
                             double, double>(&TiePoint::image_coordinate),
-          "Image_index"_a, "Ic"_a, "Line_sigma"_a = 0.1, "Sample_sigma"_a = 0.1,
-          doc("image_coordinate"));
+          "Image_index"_a, "Ic"_a.none(), "Line_sigma"_a = 0.1,
+          "Sample_sigma"_a = 0.1, doc("image_coordinate"));
     c.def("line_sigma", &TiePoint::line_sigma, "Image_index"_a,
           doc("line_sigma"));
     c.def("sample_sigma", &TiePoint::sample_sigma, "Image_index"_a,
@@ -57,7 +57,7 @@ void init_tie_point(nb::module_& m)
         [](TiePoint& self, const std::shared_ptr<GroundCoordinate>& v) {
           self.ground_location(v);
         },
-        doc("ground_location"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_location"));
     c.def_prop_ro("number_image",
                   nb::overload_cast<>(&TiePoint::number_image, nb::const_),
                   doc("number_image"));
@@ -78,15 +78,16 @@ void init_tie_point(nb::module_& m)
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): std::vector<std::shared_ptr<TiePoint>>; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePointCollection");
-    nb::class_<TiePointCollection> c(m, "TiePointCollection", doc());
+    nb::class_<TiePointCollection> c(m, "TiePointCollection", doc(),
+                                     nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<TiePointCollection>(); }));
     c.def(nb::new_([](const std::vector<std::shared_ptr<TiePoint>>& Tpv) {
             return std::make_shared<TiePointCollection>(Tpv);
           }),
           "Tpv"_a);
     c.def("add_ibis_file", &TiePointCollection::add_ibis_file, "Ibis_fname"_a,
-          "New_image"_a, "D"_a, doc("add_ibis_file"));
-    c.def("data_array", &TiePointCollection::data_array, "Ref_image"_a,
+          "New_image"_a, "D"_a.none(), doc("add_ibis_file"));
+    c.def("data_array", &TiePointCollection::data_array, "Ref_image"_a.none(),
           doc("data_array"));
     c.def_prop_ro(
         "number_gcp",
@@ -113,6 +114,7 @@ void init_tie_point(nb::module_& m)
     c.def("__getitem__", [](const TiePointCollection& self, nb::slice sl) {
       auto [start, stop, step, len] = sl.compute(self.size());
       std::vector<TPtr> res;
+      res.reserve(len);
       for(std::size_t k = 0; k < len; ++k)
         res.push_back(self[static_cast<std::size_t>(
             start + static_cast<Py_ssize_t>(k) * step)]);

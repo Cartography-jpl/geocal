@@ -14,7 +14,8 @@ void init_igc_collection_orbit_data(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): IgcCollection; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::IgcCollectionOrbitData");
-    nb::class_<IgcCollectionOrbitData> c(m, "IgcCollectionOrbitData", doc());
+    nb::class_<IgcCollectionOrbitData> c(m, "IgcCollectionOrbitData", doc(),
+                                         nb::dynamic_attr());
     c.def(nb::new_([](const std::vector<std::shared_ptr<RasterImage>>& Img_list,
                       const std::vector<Time>& Tm_list,
                       const std::vector<std::string>& Title_list,
@@ -31,8 +32,8 @@ void init_igc_collection_orbit_data(nb::module_& m)
             return std::make_shared<IgcCollectionOrbitData>(Orb, Cam, D);
           }),
           "Orb"_a, "Cam"_a, "D"_a);
-    c.def("add_image", &IgcCollectionOrbitData::add_image, "Img"_a, "Tm"_a,
-          "Title"_a, doc("add_image"));
+    c.def("add_image", &IgcCollectionOrbitData::add_image, "Img"_a.none(),
+          "Tm"_a, "Title"_a, doc("add_image"));
     c.def("image_ground_connection",
           &IgcCollectionOrbitData::image_ground_connection, "Image_index"_a,
           doc("image_ground_connection"));

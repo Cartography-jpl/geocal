@@ -171,6 +171,16 @@ void init_orbit_correction(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OrbitCorrection");
     nb::class_<OrbitCorrection, Orbit, PyOrbitCorrection> c(
         m, "OrbitCorrection", doc());
+    // The names the trampoline overrides (a python subclass may define
+    // them); without a binding nanobind's lookup fails.
+    c.def("_v_parameter_mask",
+          [](const OrbitCorrection& self) { return self.parameter_mask(); });
+    c.def("_v_parameter_name",
+          [](const OrbitCorrection& self) { return self.parameter_name(); });
+    c.def("_v_parameter_name_subset", [](const OrbitCorrection& self) {
+      return self.parameter_name_subset();
+    });
+
     c.def(
         "desc",
         [](const OrbitCorrection& self) -> decltype(auto) {

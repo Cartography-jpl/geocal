@@ -13,7 +13,8 @@ void init_rsm_low_order_polynomial(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmLowOrderPolynomial");
-    nb::class_<RsmLowOrderPolynomial> c(m, "RsmLowOrderPolynomial", doc());
+    nb::class_<RsmLowOrderPolynomial> c(m, "RsmLowOrderPolynomial", doc(),
+                                        nb::dynamic_attr());
     c.def(nb::new_([](int Nline_fit, int Nsample_fit, int Nheight_fit,
                       bool Ignore_igc_error_in_fit) {
             return std::make_shared<RsmLowOrderPolynomial>(

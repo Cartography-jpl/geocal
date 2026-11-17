@@ -12,22 +12,11 @@ void init_ogr_coordinate(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OgrWrapper");
-    nb::class_<OgrWrapper> c(m, "OgrWrapper", doc());
+    nb::class_<OgrWrapper> c(m, "OgrWrapper", doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::string& Wkt, bool Use_traditional_gis_order) {
             return std::make_shared<OgrWrapper>(Wkt, Use_traditional_gis_order);
           }),
           "Wkt"_a, "Use_traditional_gis_order"_a = true);
-    c.def(nb::new_([](const std::shared_ptr<OGRSpatialReference>& Ogr) {
-            return std::make_shared<OgrWrapper>(Ogr);
-          }),
-          "Ogr"_a);
-    c.def_static("add_spatial_reference",
-                 nb::overload_cast<const std::string&, int,
-                                   std::shared_ptr<OGRSpatialReference>&,
-                                   std::shared_ptr<OGRSpatialReference>&>(
-                     &OgrWrapper::add_spatial_reference),
-                 "Name"_a, "Naif_code"_a, "Geodetic_or_planetocentric"_a,
-                 "Cf"_a, doc("add_spatial_reference"));
     c.def_static("add_spatial_reference",
                  nb::overload_cast<const std::string&, int, const std::string&>(
                      &OgrWrapper::add_spatial_reference),
@@ -39,22 +28,9 @@ void init_ogr_coordinate(nb::module_& m)
                  "Use_traditional_gis_order"_a = true, doc("from_proj4"));
     c.def("lat_lon_coordinate_convert", &OgrWrapper::lat_lon_coordinate_convert,
           "Lat"_a, "Lon"_a, doc("lat_lon_coordinate_convert"));
-    c.def_prop_ro("ogr", nb::overload_cast<>(&OgrWrapper::ogr_ptr, nb::const_),
-                  doc("ogr_ptr"));
-    c.def_prop_ro("transform",
-                  nb::overload_cast<>(&OgrWrapper::transform, nb::const_),
-                  doc("transform"));
-    c.def_prop_ro(
-        "inverse_transform",
-        nb::overload_cast<>(&OgrWrapper::inverse_transform, nb::const_),
-        doc("inverse_transform"));
-    c.def_prop_ro("cf_transform",
-                  nb::overload_cast<>(&OgrWrapper::cf_transform, nb::const_),
-                  doc("cf_transform"));
-    c.def_prop_ro(
-        "cf_inverse_transform",
-        nb::overload_cast<>(&OgrWrapper::cf_inverse_transform, nb::const_),
-        doc("cf_inverse_transform"));
+    // Not bound: the GDAL objects (ogr, the transforms, and the constructor
+    // and add_spatial_reference that take an OGRSpatialReference). Python
+    // has no OGRSpatialReference; SWIG gave an opaque pointer.
     c.def_prop_ro(
         "projected_cs_type_geo_key",
         nb::overload_cast<>(&OgrWrapper::projected_cs_type_geo_key, nb::const_),

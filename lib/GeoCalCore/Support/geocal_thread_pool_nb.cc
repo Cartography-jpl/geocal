@@ -11,8 +11,10 @@ void init_geocal_thread_pool(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ThreadPool");
-    nb::class_<ThreadPool> c(m, "ThreadPool", doc());
-    c.def_static("thread_pool", &ThreadPool::thread_pool, doc("thread_pool"));
+    nb::class_<ThreadPool> c(m, "ThreadPool", doc(), nb::dynamic_attr());
+    // The singleton: a reference, not a copy.
+    c.def_static("thread_pool", &ThreadPool::thread_pool,
+                 nb::rv_policy::reference, doc("thread_pool"));
     c.def("wait_tasks_finish", &ThreadPool::wait_tasks_finish,
           doc("wait_tasks_finish"));
     c.def_prop_rw(

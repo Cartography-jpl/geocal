@@ -11,7 +11,7 @@ void init_covariance(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Covariance");
-    nb::class_<Covariance> c(m, "Covariance", doc());
+    nb::class_<Covariance> c(m, "Covariance", doc(), nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<Covariance>(); }));
     c.def("add", &Covariance::add, "x1"_a, "x2"_a, doc("add"));
     c.def_prop_ro("count", nb::overload_cast<>(&Covariance::count, nb::const_),

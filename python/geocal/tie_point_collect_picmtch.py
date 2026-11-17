@@ -409,7 +409,7 @@ class TiePointCollectPicmtch:
                 ic2 = self.igc_collection.image_coordinate(self.image_index2, gp2)
                 tp.image_coordinate(self.image_index2, ic2)
                 tp.ground_location = img2.ground_coordinate(sic2, dem2).convert_to_cf()
-            tpcol.push_back(tp)
+            tpcol.append(tp)
         return tpcol
 
 

@@ -14,8 +14,8 @@ void init_rpc_image_ground_connection(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): ImageGroundConnection; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::RpcImageGroundConnection");
-    nb::class_<RpcImageGroundConnection> c(m, "RpcImageGroundConnection",
-                                           doc());
+    nb::class_<RpcImageGroundConnection> c(m, "RpcImageGroundConnection", doc(),
+                                           nb::dynamic_attr());
     // A python class derives from RpcImageGroundConnection with an __init__ of its own
     // (geocal's python): constructed in __init__, not nb::new_.
     c.def(
@@ -255,7 +255,7 @@ void init_rpc_image_ground_connection(nb::module_& m)
         nb::overload_cast<>(&RpcImageGroundConnection::image, nb::const_),
         [](RpcImageGroundConnection& self,
            const std::shared_ptr<RasterImage>& v) { self.image(v); },
-        doc("image"));
+        nb::for_setter(nb::arg("value").none()), doc("image"));
     c.def_prop_rw(
         "image_multi_band",
         nb::overload_cast<>(&RpcImageGroundConnection::image_multi_band,
@@ -264,19 +264,19 @@ void init_rpc_image_ground_connection(nb::module_& m)
            const std::shared_ptr<RasterImageMultiBand>& v) {
           self.image_multi_band(v);
         },
-        doc("image_multi_band"));
+        nb::for_setter(nb::arg("value").none()), doc("image_multi_band"));
     c.def_prop_rw(
         "image_mask",
         nb::overload_cast<>(&RpcImageGroundConnection::image_mask, nb::const_),
         [](RpcImageGroundConnection& self,
            const std::shared_ptr<ImageMask>& v) { self.image_mask(v); },
-        doc("image_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("image_mask"));
     c.def_prop_rw(
         "ground_mask",
         nb::overload_cast<>(&RpcImageGroundConnection::ground_mask, nb::const_),
         [](RpcImageGroundConnection& self,
            const std::shared_ptr<GroundMask>& v) { self.ground_mask(v); },
-        doc("ground_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_mask"));
     c.def_prop_ro(
         "number_line",
         nb::overload_cast<>(&RpcImageGroundConnection::number_line, nb::const_),

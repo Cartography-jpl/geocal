@@ -15,7 +15,7 @@ void init_igc_collection_rolling_shutter(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::IgcCollectionRollingShutter");
     nb::class_<IgcCollectionRollingShutter> c(m, "IgcCollectionRollingShutter",
-                                              doc());
+                                              doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::vector<std::shared_ptr<RasterImage>>& Img_list,
                       const std::vector<std::shared_ptr<TimeTable>>& Tt_list,
                       const std::vector<std::string>& Title_list,
@@ -32,8 +32,8 @@ void init_igc_collection_rolling_shutter(nb::module_& m)
             return std::make_shared<IgcCollectionRollingShutter>(Orb, Cam, D);
           }),
           "Orb"_a, "Cam"_a, "D"_a);
-    c.def("add_image", &IgcCollectionRollingShutter::add_image, "Img"_a, "Tt"_a,
-          "Title"_a, doc("add_image"));
+    c.def("add_image", &IgcCollectionRollingShutter::add_image, "Img"_a.none(),
+          "Tt"_a, "Title"_a, doc("add_image"));
     c.def("image_ground_connection",
           &IgcCollectionRollingShutter::image_ground_connection,
           "Image_index"_a, doc("image_ground_connection"));

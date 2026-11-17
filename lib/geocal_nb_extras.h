@@ -7,10 +7,24 @@
 #include "image_ground_connection.h"
 #include "igc_collection.h"
 #include <nanobind/stl/pair.h>
+#include <type_traits>
 
 namespace geocal_nb {
 namespace nb = nanobind;
 using namespace nb::literals;
+
+//-----------------------------------------------------------------------
+/// Record the virtual base in the derived class (_virtual_bases), so
+/// python code that adds a method to the base can add it to the derived
+/// classes too (geocal.binding_extension.add_to_virtual_base).
+//-----------------------------------------------------------------------
+
+template<class C> void mark_virtual_base(C& c, const char* Base_name)
+{
+  if(!std::is_same_v<typename C::Type, GeoCal::ImageGroundConnection> &&
+     !std::is_same_v<typename C::Type, GeoCal::IgcCollection>)
+    c.attr("_virtual_bases") = nb::make_tuple(Base_name);
+}
 
 //-----------------------------------------------------------------------
 /// image_ground_connection.i's %pythoncode: cf_look_vector and
@@ -20,7 +34,8 @@ using namespace nb::literals;
 
 template<class C> void igc_extras(C& c)
 {
-  using T = typename C::Type;
+  using T = C::Type;
+  mark_virtual_base(c, "ImageGroundConnection");
   c.def(
       "cf_look_vector",
       [](const T& self, const GeoCal::ImageCoordinate& Ic) {
@@ -44,7 +59,8 @@ template<class C> void igc_extras(C& c)
 
 template<class C> void igc_collection_extras(C& c)
 {
-  using T = typename C::Type;
+  using T = C::Type;
+  mark_virtual_base(c, "IgcCollection");
   c.def(
       "ground_coordinate",
       [](const T& self, int Image_index, const GeoCal::ImageCoordinate& Ic,

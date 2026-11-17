@@ -11,7 +11,7 @@ void init_dem_match(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::DemMatch");
-    nb::class_<DemMatch> c(m, "DemMatch", doc());
+    nb::class_<DemMatch> c(m, "DemMatch", doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<ImageToImageMatch>& Match,
                       const std::shared_ptr<RayIntersect>& Ray_intersect,
                       double Max_dist_good_point) {

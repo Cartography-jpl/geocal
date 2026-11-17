@@ -36,18 +36,23 @@ void init_orbit_array(nb::module_& m)
         "GeoCal::OrbitArray<GeoCal::Eci, TimePgsCreator>");
     nb::class_<OrbitArray<Eci, TimePgsCreator>, OrbitQuaternionList> c(
         m, "OrbitArray_Eci_TimePgs", doc());
-    c.def(nb::new_([](const blitz::Array<double, 1>& Eph_time,
-                      const blitz::Array<double, 2>& Eph_pos,
-                      const blitz::Array<double, 2>& Eph_vel,
-                      const blitz::Array<double, 1>& Att_time,
-                      const blitz::Array<double, 2>& Att_quat,
-                      bool Att_from_sc_to_ref_frame, bool Serialize_data) {
-            return std::make_shared<OrbitArray<Eci, TimePgsCreator>>(
-                Eph_time, Eph_pos, Eph_vel, Att_time, Att_quat,
-                Att_from_sc_to_ref_frame, Serialize_data);
-          }),
-          "Eph_time"_a, "Eph_pos"_a, "Eph_vel"_a, "Att_time"_a, "Att_quat"_a,
-          "Att_from_sc_to_ref_frame"_a = true, "Serialize_data"_a = true);
+    // A python class derives from this with an __init__ of its own
+    // (geocal.DprepOrbit): constructed in __init__, not nb::new_.
+    c.def(
+        "__init__",
+        [](OrbitArray<Eci, TimePgsCreator>* self,
+           const blitz::Array<double, 1>& Eph_time,
+           const blitz::Array<double, 2>& Eph_pos,
+           const blitz::Array<double, 2>& Eph_vel,
+           const blitz::Array<double, 1>& Att_time,
+           const blitz::Array<double, 2>& Att_quat,
+           bool Att_from_sc_to_ref_frame, bool Serialize_data) {
+          new(self) OrbitArray<Eci, TimePgsCreator>(
+              Eph_time, Eph_pos, Eph_vel, Att_time, Att_quat,
+              Att_from_sc_to_ref_frame, Serialize_data);
+        },
+        "Eph_time"_a, "Eph_pos"_a, "Eph_vel"_a, "Att_time"_a, "Att_quat"_a,
+        "Att_from_sc_to_ref_frame"_a = true, "Serialize_data"_a = true);
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<OrbitArray<Eci, TimePgsCreator>>();

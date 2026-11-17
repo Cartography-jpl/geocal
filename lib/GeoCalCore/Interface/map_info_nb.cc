@@ -11,7 +11,7 @@ void init_map_info(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MapInfo");
-    nb::class_<MapInfo> c(m, "MapInfo", doc());
+    nb::class_<MapInfo> c(m, "MapInfo", doc(), nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<MapInfo>(); }));
     c.def(nb::new_([](const std::shared_ptr<CoordinateConverter>& Conv,
                       double Ulc_x, double Ulc_y, double Lrc_x, double Lrc_y,

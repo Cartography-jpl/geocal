@@ -105,9 +105,9 @@ if(args.dem):
 if(args.ground_mask):
     if(not isinstance(igc.ground_mask, geocal.CombinedGroundMask)):
         gmnew = geocal.CombinedGroundMask()
-        gmnew.mask_list.push_back(igc.ground_mask)
+        gmnew.mask_list.append(igc.ground_mask)
         igc.ground_mask = gmnew
-    igc.ground_mask.mask_list.push_back(geocal.read_shelve(args.ground_mask))
+    igc.ground_mask.mask_list.append(geocal.read_shelve(args.ground_mask))
 
 # Create the map projection object, and the output object
 

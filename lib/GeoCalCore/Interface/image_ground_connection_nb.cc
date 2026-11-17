@@ -242,7 +242,28 @@ void init_image_ground_connection(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): WithParameter; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageGroundConnection");
     nb::class_<ImageGroundConnection, PyImageGroundConnection> c(
-        m, "ImageGroundConnection", doc());
+        m, "ImageGroundConnection", doc(), nb::dynamic_attr());
+    // The names the trampoline overrides (a python subclass may define
+    // them); without a binding nanobind's lookup fails.
+    c.def("_v_has_time",
+          [](const ImageGroundConnection& self) { return self.has_time(); });
+    c.def("_v_number_band",
+          [](const ImageGroundConnection& self) { return self.number_band(); });
+    c.def("_v_number_line",
+          [](const ImageGroundConnection& self) { return self.number_line(); });
+    c.def("_v_number_sample", [](const ImageGroundConnection& self) {
+      return self.number_sample();
+    });
+    c.def("_v_parameter_mask", [](const ImageGroundConnection& self) {
+      return self.parameter_mask();
+    });
+    c.def("_v_parameter_name", [](const ImageGroundConnection& self) {
+      return self.parameter_name();
+    });
+    c.def("_v_parameter_name_subset", [](const ImageGroundConnection& self) {
+      return self.parameter_name_subset();
+    });
+
     // Abstract: only a python subclass can be constructed. The images and
     // masks may be None; the Dem may not (triage #67: under SWIG a bad
     // argument to initialize crashed).
@@ -489,7 +510,7 @@ void init_image_ground_connection(nb::module_& m)
         [](ImageGroundConnection& self, const std::shared_ptr<RasterImage>& v) {
           self.image(v);
         },
-        doc("image"));
+        nb::for_setter(nb::arg("value").none()), doc("image"));
     c.def_prop_rw(
         "image_multi_band",
         nb::overload_cast<>(&ImageGroundConnection::image_multi_band,
@@ -498,21 +519,21 @@ void init_image_ground_connection(nb::module_& m)
            const std::shared_ptr<RasterImageMultiBand>& v) {
           self.image_multi_band(v);
         },
-        doc("image_multi_band"));
+        nb::for_setter(nb::arg("value").none()), doc("image_multi_band"));
     c.def_prop_rw(
         "image_mask",
         nb::overload_cast<>(&ImageGroundConnection::image_mask, nb::const_),
         [](ImageGroundConnection& self, const std::shared_ptr<ImageMask>& v) {
           self.image_mask(v);
         },
-        doc("image_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("image_mask"));
     c.def_prop_rw(
         "ground_mask",
         nb::overload_cast<>(&ImageGroundConnection::ground_mask, nb::const_),
         [](ImageGroundConnection& self, const std::shared_ptr<GroundMask>& v) {
           self.ground_mask(v);
         },
-        doc("ground_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_mask"));
     c.def_prop_ro(
         "number_line",
         nb::overload_cast<>(&ImageGroundConnection::number_line, nb::const_),
@@ -659,7 +680,7 @@ void init_image_ground_connection(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::OffsetImageGroundConnection");
     nb::class_<OffsetImageGroundConnection> c(m, "OffsetImageGroundConnection",
-                                              doc());
+                                              doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Ig_original,
                       double Line_offset, double Sample_offset) {
             return std::make_shared<OffsetImageGroundConnection>(
@@ -808,7 +829,7 @@ void init_image_ground_connection(nb::module_& m)
         nb::overload_cast<>(&OffsetImageGroundConnection::image, nb::const_),
         [](OffsetImageGroundConnection& self,
            const std::shared_ptr<RasterImage>& v) { self.image(v); },
-        doc("image"));
+        nb::for_setter(nb::arg("value").none()), doc("image"));
     c.def_prop_rw(
         "image_multi_band",
         nb::overload_cast<>(&OffsetImageGroundConnection::image_multi_band,
@@ -817,21 +838,21 @@ void init_image_ground_connection(nb::module_& m)
            const std::shared_ptr<RasterImageMultiBand>& v) {
           self.image_multi_band(v);
         },
-        doc("image_multi_band"));
+        nb::for_setter(nb::arg("value").none()), doc("image_multi_band"));
     c.def_prop_rw(
         "image_mask",
         nb::overload_cast<>(&OffsetImageGroundConnection::image_mask,
                             nb::const_),
         [](OffsetImageGroundConnection& self,
            const std::shared_ptr<ImageMask>& v) { self.image_mask(v); },
-        doc("image_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("image_mask"));
     c.def_prop_rw(
         "ground_mask",
         nb::overload_cast<>(&OffsetImageGroundConnection::ground_mask,
                             nb::const_),
         [](OffsetImageGroundConnection& self,
            const std::shared_ptr<GroundMask>& v) { self.ground_mask(v); },
-        doc("ground_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_mask"));
     c.def_prop_ro("number_line",
                   nb::overload_cast<>(&OffsetImageGroundConnection::number_line,
                                       nb::const_),
@@ -951,7 +972,7 @@ void init_image_ground_connection(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::ImageGroundConnectionCopy");
     nb::class_<ImageGroundConnectionCopy> c(m, "ImageGroundConnectionCopy",
-                                            doc());
+                                            doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc) {
             return std::make_shared<ImageGroundConnectionCopy>(Igc);
           }),
@@ -1084,7 +1105,7 @@ void init_image_ground_connection(nb::module_& m)
         nb::overload_cast<>(&ImageGroundConnectionCopy::image, nb::const_),
         [](ImageGroundConnectionCopy& self,
            const std::shared_ptr<RasterImage>& v) { self.image(v); },
-        doc("image"));
+        nb::for_setter(nb::arg("value").none()), doc("image"));
     c.def_prop_rw(
         "image_multi_band",
         nb::overload_cast<>(&ImageGroundConnectionCopy::image_multi_band,
@@ -1093,20 +1114,20 @@ void init_image_ground_connection(nb::module_& m)
            const std::shared_ptr<RasterImageMultiBand>& v) {
           self.image_multi_band(v);
         },
-        doc("image_multi_band"));
+        nb::for_setter(nb::arg("value").none()), doc("image_multi_band"));
     c.def_prop_rw(
         "image_mask",
         nb::overload_cast<>(&ImageGroundConnectionCopy::image_mask, nb::const_),
         [](ImageGroundConnectionCopy& self,
            const std::shared_ptr<ImageMask>& v) { self.image_mask(v); },
-        doc("image_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("image_mask"));
     c.def_prop_rw(
         "ground_mask",
         nb::overload_cast<>(&ImageGroundConnectionCopy::ground_mask,
                             nb::const_),
         [](ImageGroundConnectionCopy& self,
            const std::shared_ptr<GroundMask>& v) { self.ground_mask(v); },
-        doc("ground_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_mask"));
     c.def_prop_ro("number_line",
                   nb::overload_cast<>(&ImageGroundConnectionCopy::number_line,
                                       nb::const_),

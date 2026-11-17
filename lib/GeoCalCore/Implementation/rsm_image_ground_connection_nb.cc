@@ -14,8 +14,8 @@ void init_rsm_image_ground_connection(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): ImageGroundConnection; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::RsmImageGroundConnection");
-    nb::class_<RsmImageGroundConnection> c(m, "RsmImageGroundConnection",
-                                           doc());
+    nb::class_<RsmImageGroundConnection> c(m, "RsmImageGroundConnection", doc(),
+                                           nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
@@ -231,7 +231,7 @@ void init_rsm_image_ground_connection(nb::module_& m)
         nb::overload_cast<>(&RsmImageGroundConnection::image, nb::const_),
         [](RsmImageGroundConnection& self,
            const std::shared_ptr<RasterImage>& v) { self.image(v); },
-        doc("image"));
+        nb::for_setter(nb::arg("value").none()), doc("image"));
     c.def_prop_rw(
         "image_multi_band",
         nb::overload_cast<>(&RsmImageGroundConnection::image_multi_band,
@@ -240,19 +240,19 @@ void init_rsm_image_ground_connection(nb::module_& m)
            const std::shared_ptr<RasterImageMultiBand>& v) {
           self.image_multi_band(v);
         },
-        doc("image_multi_band"));
+        nb::for_setter(nb::arg("value").none()), doc("image_multi_band"));
     c.def_prop_rw(
         "image_mask",
         nb::overload_cast<>(&RsmImageGroundConnection::image_mask, nb::const_),
         [](RsmImageGroundConnection& self,
            const std::shared_ptr<ImageMask>& v) { self.image_mask(v); },
-        doc("image_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("image_mask"));
     c.def_prop_rw(
         "ground_mask",
         nb::overload_cast<>(&RsmImageGroundConnection::ground_mask, nb::const_),
         [](RsmImageGroundConnection& self,
            const std::shared_ptr<GroundMask>& v) { self.ground_mask(v); },
-        doc("ground_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_mask"));
     c.def_prop_ro(
         "number_line",
         nb::overload_cast<>(&RsmImageGroundConnection::number_line, nb::const_),

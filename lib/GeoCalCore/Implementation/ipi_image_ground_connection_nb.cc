@@ -14,8 +14,8 @@ void init_ipi_image_ground_connection(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): ImageGroundConnection; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::IpiImageGroundConnection");
-    nb::class_<IpiImageGroundConnection> c(m, "IpiImageGroundConnection",
-                                           doc());
+    nb::class_<IpiImageGroundConnection> c(m, "IpiImageGroundConnection", doc(),
+                                           nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<Ipi>& I,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
@@ -154,7 +154,7 @@ void init_ipi_image_ground_connection(nb::module_& m)
         nb::overload_cast<>(&IpiImageGroundConnection::refraction, nb::const_),
         [](IpiImageGroundConnection& self,
            const std::shared_ptr<Refraction>& v) { self.refraction(v); },
-        doc("refraction"));
+        nb::for_setter(nb::arg("value").none()), doc("refraction"));
     c.def_prop_rw(
         "velocity_aberration",
         nb::overload_cast<>(&IpiImageGroundConnection::velocity_aberration,
@@ -163,7 +163,7 @@ void init_ipi_image_ground_connection(nb::module_& m)
            const std::shared_ptr<VelocityAberration>& v) {
           self.velocity_aberration(v);
         },
-        doc("velocity_aberration"));
+        nb::for_setter(nb::arg("value").none()), doc("velocity_aberration"));
     c.def_prop_ro(
         "naif_code",
         nb::overload_cast<>(&IpiImageGroundConnection::naif_code, nb::const_),
@@ -177,7 +177,7 @@ void init_ipi_image_ground_connection(nb::module_& m)
         nb::overload_cast<>(&IpiImageGroundConnection::image, nb::const_),
         [](IpiImageGroundConnection& self,
            const std::shared_ptr<RasterImage>& v) { self.image(v); },
-        doc("image"));
+        nb::for_setter(nb::arg("value").none()), doc("image"));
     c.def_prop_rw(
         "image_multi_band",
         nb::overload_cast<>(&IpiImageGroundConnection::image_multi_band,
@@ -186,19 +186,19 @@ void init_ipi_image_ground_connection(nb::module_& m)
            const std::shared_ptr<RasterImageMultiBand>& v) {
           self.image_multi_band(v);
         },
-        doc("image_multi_band"));
+        nb::for_setter(nb::arg("value").none()), doc("image_multi_band"));
     c.def_prop_rw(
         "image_mask",
         nb::overload_cast<>(&IpiImageGroundConnection::image_mask, nb::const_),
         [](IpiImageGroundConnection& self,
            const std::shared_ptr<ImageMask>& v) { self.image_mask(v); },
-        doc("image_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("image_mask"));
     c.def_prop_rw(
         "ground_mask",
         nb::overload_cast<>(&IpiImageGroundConnection::ground_mask, nb::const_),
         [](IpiImageGroundConnection& self,
            const std::shared_ptr<GroundMask>& v) { self.ground_mask(v); },
-        doc("ground_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_mask"));
     c.def_prop_ro(
         "number_line",
         nb::overload_cast<>(&IpiImageGroundConnection::number_line, nb::const_),

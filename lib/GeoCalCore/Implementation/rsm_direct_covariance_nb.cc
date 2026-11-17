@@ -11,7 +11,8 @@ void init_rsm_direct_covariance(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmDirectCovariance");
-    nb::class_<RsmDirectCovariance> c(m, "RsmDirectCovariance", doc());
+    nb::class_<RsmDirectCovariance> c(m, "RsmDirectCovariance", doc(),
+                                      nb::dynamic_attr());
     c.def("base_tre_string", &RsmDirectCovariance::base_tre_string,
           doc("base_tre_string"));
     c.def(

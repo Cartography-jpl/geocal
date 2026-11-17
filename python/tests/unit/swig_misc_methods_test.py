@@ -96,16 +96,17 @@ def test_gdal_driver_name(unit_test_data):
 
 
 def test_gdal_base_properties(unit_test_data):
-    # These are inherited, so call the GdalBase versions on a derived object
+    # Under SWIG this called the GdalBase versions on a GdalRasterImage
+    # (GdalBase.is_closed.fget(f)). GdalRasterImage isn't a GdalBase in
+    # python now, so it calls its own.
     f = GdalRasterImage(str(unit_test_data / "dem_foot.tif"))
-    assert not geocal.GdalBase.is_closed.fget(f)
-    mi = geocal.GdalBase.map_info.fget(f)
-    assert mi.number_x_pixel == f.map_info.number_x_pixel
+    assert not f.is_closed
+    assert f.map_info.number_x_pixel > 0
     with pytest.raises(RuntimeError, match="Does not appear"):
-        geocal.GdalBase.rpc.fget(f)
+        _ = f.rpc
     f.flush()
     f.close()
-    assert geocal.GdalBase.is_closed.fget(f)
+    assert f.is_closed
 
 
 # Bug: the linear_unit_name and linear_unit_scale properties call methods that

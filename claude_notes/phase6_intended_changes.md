@@ -23,13 +23,18 @@ Each is a release notes item.
 | No `.this`; no `_v_<name>` methods except the `%python_attribute_with_set_virtual` properties | decided | |
 | `thisown` gone | decided | `swig_smoke_infra.py` already ignores it |
 | The same C++ object returned twice is the same python object, also through another base | decided | A change for the better |
-| `isinstance(obj, SecondaryBase)` and `isinstance(x, GenericObject)` are `False` | decided | Grep geocal's python for `isinstance(..., GenericObject)` and secondary bases before step 4 |
+| `isinstance(obj, SecondaryBase)` and `isinstance(x, GenericObject)` are `False`; also for a virtual base (`isinstance(OrbitDataImageGroundConnection(...), ImageGroundConnection)`: the derived classes of `ImageGroundConnection`, `IgcCollection`, `WithParameter` and the like) | decided | Python methods added to a virtual base reach the derived classes through `binding_extension.add_to_virtual_base` (2026-11-17). Grepped geocal's python: no `isinstance` with a virtual base or `GenericObject`. |
 | A `weak_ptr` to a director object (or python subclass) owned only by python expires at once | decided | |
 | `Vector_*` kept (`nb::bind_vector`) | decided | Triage #72: they can now be built and appended from python, so its xfail should pass |
 | Exceptions: `RuntimeError` as before, `TypeError` for `GeoCal::TypeError` and a wrong override return type; new attributes `cpp_exception`, `cpp_source`; the C++ `what()` of a python exception is the traceback text | decided | The `TypeError` cleanup item (`IgcMspImp::ground_coordinate_dem`) goes with this |
 | Keyword argument names are the C++ parameter names | decided | Check geocal's python for keyword calls into the bindings (a names snapshot diff won't show them) |
 | SWIG-era pickles: still load, through a stub `geocal_swig` package (`install_swig_names`, skeleton `a8b7ebe`) | decided | Was "can't be loaded" in the skeleton's list; `rpc_example.pkl` ("Before starting" 7) is covered |
 | `Range`, `rational_int` constructible from python | decided | |
+| `OgrWrapper`: no `ogr`, `transform`, `inverse_transform`, `cf_transform`, `cf_inverse_transform`, and no constructor or `add_spatial_reference` taking an `OGRSpatialReference` (raw GDAL objects; SWIG gave opaque pointers python couldn't use). Use the WKT constructor | done | geocal's python doesn't use them |
+| A `std::array` function argument of the wrong length is a `TypeError` (it doesn't convert, so nanobind's overload resolution fails); SWIG raised `ValueError`. Property setters still raise `ValueError`. An integer `std::array` rejects floats (`TypeError`) as SWIG did | done | `test_tiled_file_base`, `test_rsm_polynomial_set_rpc_coeff` edited |
+| Functions with several output arguments (the `.i` files' `OUTPUT` typemaps, e.g. `ImageMaskImage.unmasked_bounding_box`) return a tuple; SWIG returned a list | done | Unpacking works as before; `air_mspi_igc_test` compared with a list (edited) |
+| Protected members aren't bound (SWIG bound them, and calling one raised `RuntimeError`), so they are an `AttributeError` | done | `swig_geometry_methods_test::test_calc_raster_protected_members` edited |
+| Python code can set new attributes on a bound object (`igc.platform_id = ...`), as with SWIG: `nb::dynamic_attr()` on each class without a nanobind base | done | Not a change; listed since nanobind's default differs |
 | Docstrings need doxygen at build time (empty without it) | decided | Maintainer decision 2026-11-16; the snapshot comes from a build with doxygen |
 
 ## 2. The triage's Phase 6 rows (`bug_triage_2026-11.md`)
@@ -40,12 +45,12 @@ with a reason.
 
 | Row | What | Baseline test | Status |
 |---|---|---|---|
-| 59 | `AirMspiIgc` pickle fails in `__getstate__` (`_v_title`) | `air_mspi_igc_test::test_synthetic_pickle`, `shelve_airmspi_igc_test` (xfail) | open |
+| 59 | `AirMspiIgc` pickle fails in `__getstate__` (`_v_title`) | `air_mspi_igc_test::test_synthetic_pickle`, `shelve_airmspi_igc_test` (xfail) | done (xfails removed) |
 | 66 | `Quaternion_double.from_matrix(to_matrix())` aborts | none (add) | open |
-| 67 | `ImageGroundConnection.initialize` (protected) segfaults with bad arguments | none (add) | open |
-| 69 | Python 2 `__div__` only; no unary minus on `AutoDerivativeDouble` | 4 xfails (`test_*truediv`, `test_unary_minus`) | open |
-| 70 | `TimeWithDerivative`: no rich comparison, no `+ float` | 2 xfails | open |
-| 71 | `QuickBirdOrbit`, `SpotOrbit` abstract in the wrapper | 2 xfails | open |
+| 67 | `ImageGroundConnection.initialize` (protected) segfaults with bad arguments | none (add) | done: protected members aren't bound (§1) |
+| 69 | Python 2 `__div__` only; no unary minus on `AutoDerivativeDouble` | 4 xfails (`test_*truediv`, `test_unary_minus`) | done (xfails removed; the tests that called `__div__` use `/`) |
+| 70 | `TimeWithDerivative`: no rich comparison, no `+ float` | 2 xfails | done (xfails removed; `__cmp__` calls are comparisons) |
+| 71 | `QuickBirdOrbit`, `SpotOrbit` abstract in the wrapper | 2 xfails | done (xfails removed; `test_spot_orbit` gives `SpotOrbit` its arguments, it has no default constructor) |
 | 72 | `Vector_X` of shared pointers not buildable from python | xfail (Vector_Camera) | open |
 | 73 | About a dozen opaque return types | none (add) | open |
 | 74 | `GdalBase.linear_unit_scale`, `linear_unit_name`, `raster_band` | 3 xfails | open |

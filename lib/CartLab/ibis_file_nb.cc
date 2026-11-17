@@ -157,7 +157,7 @@ void init_ibis_file(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisFile");
-    nb::class_<IbisFile> c(m, "IbisFile", doc());
+    nb::class_<IbisFile> c(m, "IbisFile", doc(), nb::dynamic_attr());
     nb::enum_<IbisFile::access_type>(c, "access_type", nb::is_arithmetic())
         .value("READ", IbisFile::READ)
         .value("WRITE", IbisFile::WRITE)

@@ -89,11 +89,14 @@ def wrapped_classes() -> dict[str, type]:
 
 
 def has_constructor(cls: type) -> bool:
-    try:
-        src = inspect.getsource(cls.__init__)
-    except (OSError, TypeError):
-        return True
-    return "No constructor defined" not in src
+    # A bound constructor is a nanobind function as the class's own
+    # __init__ or __new__ (every nanobind class has slot wrappers there, and
+    # one without a constructor raises "no constructor defined"; SWIG gave
+    # such a class an __init__ raising "No constructor defined").
+    return any(
+        type(vars(cls).get(k)).__name__ in ("nb_func", "nb_method")
+        for k in ("__init__", "__new__")
+    )
 
 
 def constructible_classes() -> list[str]:

@@ -13,7 +13,7 @@ void init_ground_mask(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GroundMask");
-    nb::class_<GroundMask> c(m, "GroundMask", doc());
+    nb::class_<GroundMask> c(m, "GroundMask", doc(), nb::dynamic_attr());
     c.def("mask", &GroundMask::mask, "Gc"_a, doc("mask"));
     c.def("region_masked", &GroundMask::region_masked, "Ulc"_a, "Lrc"_a,
           doc("region_masked"));

@@ -48,8 +48,20 @@ void init_geometric_model(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GeometricModel");
-    nb::class_<GeometricModel, Observer<GeometricTiePoints>> c(
-        m, "GeometricModel", doc());
+    // Not nanobind bases: Observer<GeometricTiePoints> (not at offset 0 in the C++ object, which
+    // nanobind needs; their methods are bound here).
+    nb::class_<GeometricModel> c(m, "GeometricModel", doc(),
+                                 nb::dynamic_attr());
+    c.def("notify_update", &Observer<GeometricTiePoints>::notify_update,
+          "Observed_object"_a, doc("notify_update"));
+    c.def("notify_add",
+          nb::overload_cast<GeometricTiePoints&>(
+              &Observer<GeometricTiePoints>::notify_add),
+          "Observed_object"_a, doc("notify_add"));
+    c.def("notify_remove",
+          nb::overload_cast<GeometricTiePoints&>(
+              &Observer<GeometricTiePoints>::notify_remove),
+          "Observed_object"_a, doc("notify_remove"));
     c.def("original_image_coordinate",
           &GeometricModel::original_image_coordinate, "Resampled_ic"_a,
           doc("original_image_coordinate"));
@@ -62,8 +74,13 @@ void init_geometric_model(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GeometricTiePoints");
-    nb::class_<GeometricTiePoints, Observable<GeometricTiePoints>> c(
-        m, "GeometricTiePoints", doc());
+    // Not nanobind bases: Observable<GeometricTiePoints> (not at offset 0 in the C++ object, which
+    // nanobind needs; their methods are bound here).
+    nb::class_<GeometricTiePoints> c(m, "GeometricTiePoints", doc(),
+                                     nb::dynamic_attr());
+    c.def("add_observer_and_keep_reference",
+          &Observable<GeometricTiePoints>::add_observer_and_keep_reference,
+          "Obs"_a, doc("add_observer_and_keep_reference"));
     c.def(nb::new_([]() { return std::make_shared<GeometricTiePoints>(); }));
     c.def("add_point", &GeometricTiePoints::add_point, "Resampled_ic"_a,
           "Original_ic"_a, doc("add_point"));

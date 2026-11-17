@@ -12,7 +12,7 @@ void init_image_matcher(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageMatcher");
-    nb::class_<ImageMatcher> c(m, "ImageMatcher", doc());
+    nb::class_<ImageMatcher> c(m, "ImageMatcher", doc(), nb::dynamic_attr());
     c.def(
         "match",
         [](const ImageMatcher& self, const RasterImage& Ref,

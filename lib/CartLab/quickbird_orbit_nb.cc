@@ -11,7 +11,8 @@ void init_quickbird_orbit(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::QuickBirdEphemeris");
-    nb::class_<QuickBirdEphemeris> c(m, "QuickBirdEphemeris", doc());
+    nb::class_<QuickBirdEphemeris> c(m, "QuickBirdEphemeris", doc(),
+                                     nb::dynamic_attr());
     c.def(nb::new_([](const std::string& Fname) {
             return std::make_shared<QuickBirdEphemeris>(Fname);
           }),
@@ -42,7 +43,8 @@ void init_quickbird_orbit(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::QuickBirdAttitude");
-    nb::class_<QuickBirdAttitude> c(m, "QuickBirdAttitude", doc());
+    nb::class_<QuickBirdAttitude> c(m, "QuickBirdAttitude", doc(),
+                                    nb::dynamic_attr());
     c.def(nb::new_([](const std::string& Fname) {
             return std::make_shared<QuickBirdAttitude>(Fname);
           }),

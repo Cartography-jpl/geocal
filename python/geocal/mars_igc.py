@@ -275,7 +275,7 @@ def igc_mex_hrsc(
     with open(fname, "rb") as f:
         for i in range(istart, istart + img.number_line):
             f.seek(i * record_bytes, 0)
-            tlist.push_back(Time.time_et(struct.unpack("d", f.read(8))[0]))
+            tlist.append(Time.time_et(struct.unpack("d", f.read(8))[0]))
     tt = MeasuredTimeTable(tlist)
     dem = PlanetSimpleDem(PlanetConstant.MARS_NAIF_CODE)
     orb_cache = OrbitListCache(orb, tt)

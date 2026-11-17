@@ -34,7 +34,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-packages = ["geocal"]
+packages = ["geocal", "geocal_swig"]
 
 [tool.setuptools.package-data]
 geocal = ["cib01_mapinfo.xml", "data/isis_camera/*", "py.typed", "*.pyi"]

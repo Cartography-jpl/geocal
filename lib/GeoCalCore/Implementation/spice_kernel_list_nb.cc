@@ -11,7 +11,8 @@ void init_spice_kernel_list(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::SpiceKernelList");
-    nb::class_<SpiceKernelList> c(m, "SpiceKernelList", doc());
+    nb::class_<SpiceKernelList> c(m, "SpiceKernelList", doc(),
+                                  nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<SpiceKernelList>(); }));
     c.def(nb::new_([](const std::vector<std::string>& Kernel_list,
                       bool Skip_load) {

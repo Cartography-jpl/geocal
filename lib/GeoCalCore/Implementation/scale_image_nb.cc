@@ -55,7 +55,7 @@ void init_scale_image(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::ScaleImageGroundConnection");
     nb::class_<ScaleImageGroundConnection> c(m, "ScaleImageGroundConnection",
-                                             doc());
+                                             doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,
                       double Scale_factor) {
             return std::make_shared<ScaleImageGroundConnection>(Igc,
@@ -178,7 +178,7 @@ void init_scale_image(nb::module_& m)
         nb::overload_cast<>(&ScaleImageGroundConnection::image, nb::const_),
         [](ScaleImageGroundConnection& self,
            const std::shared_ptr<RasterImage>& v) { self.image(v); },
-        doc("image"));
+        nb::for_setter(nb::arg("value").none()), doc("image"));
     c.def_prop_rw(
         "image_multi_band",
         nb::overload_cast<>(&ScaleImageGroundConnection::image_multi_band,
@@ -187,21 +187,21 @@ void init_scale_image(nb::module_& m)
            const std::shared_ptr<RasterImageMultiBand>& v) {
           self.image_multi_band(v);
         },
-        doc("image_multi_band"));
+        nb::for_setter(nb::arg("value").none()), doc("image_multi_band"));
     c.def_prop_rw(
         "image_mask",
         nb::overload_cast<>(&ScaleImageGroundConnection::image_mask,
                             nb::const_),
         [](ScaleImageGroundConnection& self,
            const std::shared_ptr<ImageMask>& v) { self.image_mask(v); },
-        doc("image_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("image_mask"));
     c.def_prop_rw(
         "ground_mask",
         nb::overload_cast<>(&ScaleImageGroundConnection::ground_mask,
                             nb::const_),
         [](ScaleImageGroundConnection& self,
            const std::shared_ptr<GroundMask>& v) { self.ground_mask(v); },
-        doc("ground_mask"));
+        nb::for_setter(nb::arg("value").none()), doc("ground_mask"));
     c.def_prop_ro("number_line",
                   nb::overload_cast<>(&ScaleImageGroundConnection::number_line,
                                       nb::const_),

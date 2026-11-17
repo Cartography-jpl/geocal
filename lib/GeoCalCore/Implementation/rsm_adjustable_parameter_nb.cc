@@ -14,7 +14,8 @@ void init_rsm_adjustable_parameter(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): WithParameter; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::RsmAdjustableParameter");
-    nb::class_<RsmAdjustableParameter> c(m, "RsmAdjustableParameter", doc());
+    nb::class_<RsmAdjustableParameter> c(m, "RsmAdjustableParameter", doc(),
+                                         nb::dynamic_attr());
     c.def("adjustment", &RsmAdjustableParameter::adjustment, "Gc"_a,
           "Gc_adjusted"_a, "Lndelta"_a, "Smpdelta"_a, doc("adjustment"));
     c.def("adjustment_with_derivative",

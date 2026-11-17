@@ -85,5 +85,7 @@ def test_rsm_polynomial_set_rpc_coeff():
     assert p3(0.0, 0.0, 0.0) == pytest.approx(1.0)
     p3.set_rpc_coeff(np.arange(2.0, 22.0))
     assert p3(0.0, 0.0, 0.0) == pytest.approx(2.0)
-    with pytest.raises(ValueError):
+    # The wrong length is a TypeError (SWIG: ValueError), as the argument
+    # doesn't convert
+    with pytest.raises(TypeError):
         p3.set_rpc_coeff([1.0, 2.0])

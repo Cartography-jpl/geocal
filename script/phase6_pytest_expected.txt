@@ -19,6 +19,8 @@
 # library classes are gone, so swig_smoke_table no longer registers them.
 unit.swig_smoke_test::test_*[BlitzArray_*] | missing | SWIG's BlitzArray_<type>_<rank> classes are gone: a blitz::Array is a numpy array (intended changes §3)
 unit.swig_smoke_test::test_*[ArrayAutoDerivativeDouble_*] | missing | SWIG's ArrayAutoDerivativeDouble_1/_3 are gone: arrays of AutoDerivative are tuples (intended changes §1)
+unit.swig_auto_derivative_test::test_array_autoderivative_1 | missing | as the swig_smoke_test ArrayAutoDerivativeDouble_* entries (the test is removed; test_array_autoderivative_3 keeps its tuple checks)
+unit.swig_smoke_test::test_*[vector_auto_derivative] | passed, skipped | not one of SWIG's vector_<number> classes: geocal's std::vector<AutoDerivative<double>>, constructible now (nb::bind_vector); test_pickle skips it (no pickling)
 unit.swig_smoke_test::test_*[vector_*] | missing | SWIG's std::vector classes of numbers and strings are gone: lists convert (intended changes §3)
 # swig_containers_test: the tests of SWIG's own library classes are gone
 # (intended changes §3); the bound Vector_* and Range tests stay.
@@ -28,3 +30,16 @@ unit.swig_containers_test::test_ostream_output | missing | SWIG's iostream wrapp
 unit.swig_containers_test::test_ostream_cerr_output | missing | as test_ostream_output
 unit.swig_containers_test::test_ios_state_and_format | missing | as test_ostream_output
 unit.swig_containers_test::test_istream_state | missing | as test_ostream_output
+
+# Classes the SWIG wrapper had no constructor for (or SWIG's own Range and
+# rational_int), registered in swig_smoke_table.py now (2026-11-17). They
+# aren't pickled (pickle=False in the table), so test_pickle skips them.
+unit.swig_smoke_test::test_pickle[LocationToFile] | skipped | new in the smoke table, not pickled
+unit.swig_smoke_test::test_pickle[OffsetImageMask] | skipped | new in the smoke table, not pickled
+unit.swig_smoke_test::test_pickle[OrbitArray_EciTodBurl_TimeAcs] | skipped | new in the smoke table, not pickled
+unit.swig_smoke_test::test_pickle[QuickBirdAttitude] | skipped | new in the smoke table, not pickled
+unit.swig_smoke_test::test_pickle[QuickBirdEphemeris] | skipped | new in the smoke table, not pickled
+unit.swig_smoke_test::test_pickle[QuickBirdOrbit] | skipped | new in the smoke table, not pickled
+unit.swig_smoke_test::test_pickle[Range] | skipped | new in the smoke table, not pickled
+unit.swig_smoke_test::test_pickle[SpotOrbit] | skipped | new in the smoke table, not pickled
+unit.swig_smoke_test::test_pickle[rational_int] | skipped | new in the smoke table, not pickled

@@ -11,7 +11,7 @@ void init_orbit_des(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::PosCsephb");
-    nb::class_<PosCsephb> c(m, "PosCsephb", doc());
+    nb::class_<PosCsephb> c(m, "PosCsephb", doc(), nb::dynamic_attr());
     nb::enum_<PosCsephb::EphemerisDataQuality>(c, "EphemerisDataQuality",
                                                nb::is_arithmetic())
         .value("EPHEMERIS_QUALITY_SUSPECT",
@@ -173,7 +173,7 @@ void init_orbit_des(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::AttCsattb");
-    nb::class_<AttCsattb> c(m, "AttCsattb", doc());
+    nb::class_<AttCsattb> c(m, "AttCsattb", doc(), nb::dynamic_attr());
     nb::enum_<AttCsattb::AttitudeDataQuality>(c, "AttitudeDataQuality",
                                               nb::is_arithmetic())
         .value("ATTITUDE_QUALITY_SUSPECT", AttCsattb::ATTITUDE_QUALITY_SUSPECT)

@@ -11,7 +11,7 @@ void init_geotiff_file(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GeotiffFile");
-    nb::class_<GeotiffFile> c(m, "GeotiffFile", doc());
+    nb::class_<GeotiffFile> c(m, "GeotiffFile", doc(), nb::dynamic_attr());
     c.attr("GTModelTypeGeoKey") =
         static_cast<int>(GeotiffFile::GTModelTypeGeoKey);
     c.attr("GTRasterTypeGeoKey") =
@@ -180,20 +180,61 @@ void init_geotiff_file(nb::module_& m)
         },
         "K"_a, "V"_a, doc("set_key"));
     c.def("write_key", &GeotiffFile::write_key, doc("write_key"));
-    c.def("has_key", &GeotiffFile::has_key, "K"_a, doc("has_key"));
-    c.def("has_tiftag", &GeotiffFile::has_tiftag, "K"_a, doc("has_tiftag"));
-    c.def_static("key_name", &GeotiffFile::key_name, "K"_a, doc("key_name"));
-    c.def_static("key_name_uppercase", &GeotiffFile::key_name_uppercase, "K"_a,
-                 doc("key_name_uppercase"));
-    c.def_static("value_name", &GeotiffFile::value_name, "K"_a, "V"_a,
-                 doc("value_name"));
-    c.def_static("key_type", &GeotiffFile::key_type, "K"_a, doc("key_type"));
-    c.def_static("geotiff_tag_ascii", &GeotiffFile::geotiff_tag_ascii,
-                 doc("geotiff_tag_ascii"));
-    c.def_static("geotiff_tag_double", &GeotiffFile::geotiff_tag_double,
-                 doc("geotiff_tag_double"));
-    c.def_static("geotiff_tag_short", &GeotiffFile::geotiff_tag_short,
-                 doc("geotiff_tag_short"));
+    c.def(
+        "has_key",
+        [](const GeotiffFile& self, int K) {
+          return self.has_key(static_cast<GeotiffFile::geokey_t>(K));
+        },
+        "K"_a, doc("has_key"));
+    c.def(
+        "has_tiftag",
+        [](const GeotiffFile& self, int K) {
+          return self.has_tiftag(static_cast<GeotiffFile::tiftag_t>(K));
+        },
+        "K"_a, doc("has_tiftag"));
+    c.def_static(
+        "key_name",
+        [](int K) {
+          return GeotiffFile::key_name(static_cast<GeotiffFile::geokey_t>(K));
+        },
+        "K"_a, doc("key_name"));
+    c.def_static(
+        "key_name_uppercase",
+        [](int K) {
+          return GeotiffFile::key_name_uppercase(
+              static_cast<GeotiffFile::geokey_t>(K));
+        },
+        "K"_a, doc("key_name_uppercase"));
+    c.def_static(
+        "value_name",
+        [](int K, GeotiffFile::geocode_t V) {
+          return GeotiffFile::value_name(static_cast<GeotiffFile::geokey_t>(K),
+                                         V);
+        },
+        "K"_a, "V"_a, doc("value_name"));
+    c.def_static(
+        "key_type",
+        [](int K) {
+          return static_cast<int>(
+              GeotiffFile::key_type(static_cast<GeotiffFile::geokey_t>(K)));
+        },
+        "K"_a, doc("key_type"));
+    // The key lists, as lists of int.
+    const auto key_list = [](const std::vector<GeotiffFile::geokey_t>& V) {
+      return std::vector<int>(V.begin(), V.end());
+    };
+    c.def_static(
+        "geotiff_tag_ascii",
+        [key_list]() { return key_list(GeotiffFile::geotiff_tag_ascii()); },
+        doc("geotiff_tag_ascii"));
+    c.def_static(
+        "geotiff_tag_double",
+        [key_list]() { return key_list(GeotiffFile::geotiff_tag_double()); },
+        doc("geotiff_tag_double"));
+    c.def_static(
+        "geotiff_tag_short",
+        [key_list]() { return key_list(GeotiffFile::geotiff_tag_short()); },
+        doc("geotiff_tag_short"));
     c.def("write_1x1_file", &GeotiffFile::write_1x1_file,
           doc("write_1x1_file"));
     c.def_prop_ro("file_name",

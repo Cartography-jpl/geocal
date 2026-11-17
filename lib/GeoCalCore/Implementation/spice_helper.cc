@@ -86,12 +86,22 @@ public:
 	temp_dir() / ("d" + boost::lexical_cast<std::string>(n));
       boost::system::error_code ec;
       boost::filesystem::create_directory_symlink(Dir, lnk, ec);
-      // The link may already exist, made by a process we were forked
-      // from (or that was forked from us). Use it if it points to the
-      // same directory, otherwise try the next name.
-      if(ec && !(boost::filesystem::is_symlink(lnk) &&
-		 boost::filesystem::read_symlink(lnk).string() == Dir))
-	continue;
+      if(ec) {
+	// The link may already exist, made by a process we were forked
+	// from (or that was forked from us). Use it if it points to the
+	// same directory, otherwise try the next name. Any other error
+	// is reported (looping on it would never end).
+	if(ec != boost::system::errc::file_exists) {
+	  Exception e;
+	  e << "Could not create the symbolic link " << lnk.string()
+	    << " to the SPICE kernel directory " << Dir << ": "
+	    << ec.message();
+	  throw e;
+	}
+	boost::system::error_code ec2;
+	if(boost::filesystem::read_symlink(lnk, ec2).string() != Dir)
+	  continue;
+      }
       dir_link[Dir] = lnk.string();
       return lnk.string();
     }

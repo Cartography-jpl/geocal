@@ -17,10 +17,10 @@ void init_rsm_adjustable_parameter_b(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmBParameterDesc");
     nb::class_<RsmBParameterDesc> c(m, "RsmBParameterDesc", doc());
     c.def(nb::new_([]() { return std::make_shared<RsmBParameterDesc>(); }));
-    c.def(nb::new_(
-              [](const ImageGroundConnection& Igc, double H_min, double H_max) {
-                return std::make_shared<RsmBParameterDesc>(Igc, H_min, H_max);
-              }),
+    c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,
+                      double H_min, double H_max) {
+            return std::make_shared<RsmBParameterDesc>(*Igc, H_min, H_max);
+          }),
           "Igc"_a, "H_min"_a, "H_max"_a);
     c.def("add_identity_gradient", &RsmBParameterDesc::add_identity_gradient,
           doc("add_identity_gradient"));
@@ -159,11 +159,11 @@ void init_rsm_adjustable_parameter_b(nb::module_& m)
           }),
           "Image_identifier"_a = "", "Rsm_support_data_edition"_a = "fake-1",
           "Triangulation_id"_a = "");
-    c.def(nb::new_([](const ImageGroundConnection& Igc, double H_min,
-                      double H_max, const RsmId& Rsm_id,
+    c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,
+                      double H_min, double H_max, const RsmId& Rsm_id,
                       const std::string& Triangulation_id) {
             return std::make_shared<RsmAdjustableParameterB>(
-                Igc, H_min, H_max, Rsm_id, Triangulation_id);
+                *Igc, H_min, H_max, Rsm_id, Triangulation_id);
           }),
           "Igc"_a, "H_min"_a, "H_max"_a, "Rsm_id"_a, "Triangulation_id"_a = "");
     c.def("adjustment", &RsmAdjustableParameterB::adjustment, "Gc"_a,

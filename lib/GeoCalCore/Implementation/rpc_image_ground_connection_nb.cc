@@ -15,87 +15,106 @@ void init_rpc_image_ground_connection(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::RpcImageGroundConnection");
     nb::class_<RpcImageGroundConnection> c(m, "RpcImageGroundConnection",
                                            doc());
-    c.def(nb::new_([](const Rpc& R, const std::shared_ptr<Dem>& D,
-                      const std::shared_ptr<RasterImage>& Img,
-                      const std::string& Title) {
-            return std::make_shared<RpcImageGroundConnection>(R, D, Img, Title);
-          }),
-          "R"_a, "D"_a, "Img"_a, "Title"_a = "Image");
-    c.def(nb::new_([](const Rpc& R, const std::shared_ptr<Dem>& D,
-                      const std::shared_ptr<RasterImage>& Img,
-                      const std::string& Title,
-                      const std::shared_ptr<ImageMask>& Img_mask) {
-            return std::make_shared<RpcImageGroundConnection>(R, D, Img, Title,
-                                                              Img_mask);
-          }),
-          "R"_a, "D"_a, "Img"_a, "Title"_a, "Img_mask"_a);
-    c.def(nb::new_([](const Rpc& R, const std::shared_ptr<Dem>& D,
-                      const std::shared_ptr<RasterImage>& Img,
-                      const std::string& Title,
-                      const std::shared_ptr<ImageMask>& Img_mask,
-                      const std::shared_ptr<GroundMask>& Ground_mask,
-                      bool Fit_height_offset) {
-            return std::make_shared<RpcImageGroundConnection>(
-                R, D, Img, Title, Img_mask, Ground_mask, Fit_height_offset);
-          }),
-          "R"_a, "D"_a, "Img"_a, "Title"_a, "Img_mask"_a, "Ground_mask"_a,
-          "Fit_height_offset"_a = false);
-    c.def(nb::new_([](const Rpc& R, const std::shared_ptr<Dem>& D,
-                      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
-                      const std::string& Title) {
-            return std::make_shared<RpcImageGroundConnection>(R, D, Img_mb,
-                                                              Title);
-          }),
-          "R"_a, "D"_a, "Img_mb"_a, "Title"_a = "Image");
-    c.def(nb::new_([](const Rpc& R, const std::shared_ptr<Dem>& D,
-                      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
-                      const std::string& Title,
-                      const std::shared_ptr<ImageMask>& Img_mask) {
-            return std::make_shared<RpcImageGroundConnection>(R, D, Img_mb,
-                                                              Title, Img_mask);
-          }),
-          "R"_a, "D"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a);
-    c.def(nb::new_([](const Rpc& R, const std::shared_ptr<Dem>& D,
-                      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
-                      const std::string& Title,
-                      const std::shared_ptr<ImageMask>& Img_mask,
-                      const std::shared_ptr<GroundMask>& Ground_mask,
-                      bool Fit_height_offset) {
-            return std::make_shared<RpcImageGroundConnection>(
-                R, D, Img_mb, Title, Img_mask, Ground_mask, Fit_height_offset);
-          }),
-          "R"_a, "D"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a, "Ground_mask"_a,
-          "Fit_height_offset"_a = false);
-    c.def(nb::new_([](const Rpc& R, const std::shared_ptr<Dem>& D,
-                      const std::shared_ptr<RasterImage>& Img,
-                      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
-                      const std::string& Title) {
-            return std::make_shared<RpcImageGroundConnection>(R, D, Img, Img_mb,
-                                                              Title);
-          }),
-          "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a = "Image");
-    c.def(nb::new_([](const Rpc& R, const std::shared_ptr<Dem>& D,
-                      const std::shared_ptr<RasterImage>& Img,
-                      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
-                      const std::string& Title,
-                      const std::shared_ptr<ImageMask>& Img_mask) {
-            return std::make_shared<RpcImageGroundConnection>(R, D, Img, Img_mb,
-                                                              Title, Img_mask);
-          }),
-          "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a);
-    c.def(nb::new_([](const Rpc& R, const std::shared_ptr<Dem>& D,
-                      const std::shared_ptr<RasterImage>& Img,
-                      const std::shared_ptr<RasterImageMultiBand>& Img_mb,
-                      const std::string& Title,
-                      const std::shared_ptr<ImageMask>& Img_mask,
-                      const std::shared_ptr<GroundMask>& Ground_mask,
-                      bool Fit_height_offset) {
-            return std::make_shared<RpcImageGroundConnection>(
-                R, D, Img, Img_mb, Title, Img_mask, Ground_mask,
-                Fit_height_offset);
-          }),
-          "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a,
-          "Ground_mask"_a, "Fit_height_offset"_a = false);
+    // A python class derives from RpcImageGroundConnection with an __init__ of its own
+    // (geocal's python): constructed in __init__, not nb::new_.
+    c.def(
+        "__init__",
+        [](RpcImageGroundConnection* self, const Rpc& R,
+           const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImage>& Img, const std::string& Title) {
+          new(self) RpcImageGroundConnection(R, D, Img, Title);
+        },
+        "R"_a, "D"_a, "Img"_a, "Title"_a = "Image");
+    c.def(
+        "__init__",
+        [](RpcImageGroundConnection* self, const Rpc& R,
+           const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImage>& Img, const std::string& Title,
+           const std::shared_ptr<ImageMask>& Img_mask) {
+          new(self) RpcImageGroundConnection(R, D, Img, Title, Img_mask);
+        },
+        "R"_a, "D"_a, "Img"_a, "Title"_a, "Img_mask"_a.none());
+    c.def(
+        "__init__",
+        [](RpcImageGroundConnection* self, const Rpc& R,
+           const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImage>& Img, const std::string& Title,
+           const std::shared_ptr<ImageMask>& Img_mask,
+           const std::shared_ptr<GroundMask>& Ground_mask,
+           bool Fit_height_offset) {
+          new(self) RpcImageGroundConnection(R, D, Img, Title, Img_mask,
+                                             Ground_mask, Fit_height_offset);
+        },
+        "R"_a, "D"_a, "Img"_a, "Title"_a, "Img_mask"_a.none(),
+        "Ground_mask"_a.none(), "Fit_height_offset"_a = false);
+    c.def(
+        "__init__",
+        [](RpcImageGroundConnection* self, const Rpc& R,
+           const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+           const std::string& Title) {
+          new(self) RpcImageGroundConnection(R, D, Img_mb, Title);
+        },
+        "R"_a, "D"_a, "Img_mb"_a, "Title"_a = "Image");
+    c.def(
+        "__init__",
+        [](RpcImageGroundConnection* self, const Rpc& R,
+           const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+           const std::string& Title,
+           const std::shared_ptr<ImageMask>& Img_mask) {
+          new(self) RpcImageGroundConnection(R, D, Img_mb, Title, Img_mask);
+        },
+        "R"_a, "D"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none());
+    c.def(
+        "__init__",
+        [](RpcImageGroundConnection* self, const Rpc& R,
+           const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+           const std::string& Title, const std::shared_ptr<ImageMask>& Img_mask,
+           const std::shared_ptr<GroundMask>& Ground_mask,
+           bool Fit_height_offset) {
+          new(self) RpcImageGroundConnection(R, D, Img_mb, Title, Img_mask,
+                                             Ground_mask, Fit_height_offset);
+        },
+        "R"_a, "D"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none(),
+        "Ground_mask"_a.none(), "Fit_height_offset"_a = false);
+    c.def(
+        "__init__",
+        [](RpcImageGroundConnection* self, const Rpc& R,
+           const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImage>& Img,
+           const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+           const std::string& Title) {
+          new(self) RpcImageGroundConnection(R, D, Img, Img_mb, Title);
+        },
+        "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a = "Image");
+    c.def(
+        "__init__",
+        [](RpcImageGroundConnection* self, const Rpc& R,
+           const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImage>& Img,
+           const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+           const std::string& Title,
+           const std::shared_ptr<ImageMask>& Img_mask) {
+          new(self)
+              RpcImageGroundConnection(R, D, Img, Img_mb, Title, Img_mask);
+        },
+        "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none());
+    c.def(
+        "__init__",
+        [](RpcImageGroundConnection* self, const Rpc& R,
+           const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImage>& Img,
+           const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+           const std::string& Title, const std::shared_ptr<ImageMask>& Img_mask,
+           const std::shared_ptr<GroundMask>& Ground_mask,
+           bool Fit_height_offset) {
+          new(self) RpcImageGroundConnection(R, D, Img, Img_mb, Title, Img_mask,
+                                             Ground_mask, Fit_height_offset);
+        },
+        "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none(),
+        "Ground_mask"_a.none(), "Fit_height_offset"_a = false);
     c.def(
         "cf_look_vector",
         [](const RpcImageGroundConnection& self, const ImageCoordinate& Ic) {
@@ -193,10 +212,18 @@ void init_rpc_image_ground_connection(nb::module_& m)
           "ln_start"_a, "smp_start"_a, "nline"_a, "nsamp"_a,
           "nsubpixel_line"_a = 1, "nsubpixel_sample"_a = 1,
           "nintegration_step"_a = 1, doc("cf_look_vector_arr"));
-    c.def("dem",
+    c.def("__dem",
           nb::overload_cast<const std::shared_ptr<Dem>&>(
               &RpcImageGroundConnection::dem),
           "D"_a, doc("dem"));
+    // dem: a settable property, as ImageGroundConnection's.
+    c.def_prop_rw(
+        "dem",
+        [](const RpcImageGroundConnection& self) { return self.dem_ptr(); },
+        [](RpcImageGroundConnection& self, const std::shared_ptr<Dem>& D) {
+          self.dem(D);
+        },
+        doc("dem_ptr"));
     c.def("add_identity_gradient",
           &RpcImageGroundConnection::add_identity_gradient,
           doc("add_identity_gradient"));
@@ -353,6 +380,12 @@ void init_rpc_image_ground_connection(nb::module_& m)
                   doc("parameter_mask"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
+    // Overloads of a base class that the class's own declaration hides
+    // (SWIG's python kept them).
+    c.def("resolution_meter",
+          nb::overload_cast<>(&RpcImageGroundConnection::resolution_meter,
+                              nb::const_),
+          doc("resolution_meter"));
     cxx_python_rules_nb::register_type<RpcImageGroundConnection>();
   }
 }

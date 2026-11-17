@@ -135,10 +135,8 @@ void init_ogr_coordinate(nb::module_& m)
     c.def("convert_from_coordinate",
           &OgrCoordinateConverter::convert_from_coordinate, "X"_a, "Y"_a,
           "Height"_a = 0, doc("convert_from_coordinate"));
-    c.def("convert_to_coordinate",
-          nb::overload_cast<const GroundCoordinate&, double&, double&, double&>(
-              &OgrCoordinateConverter::convert_to_coordinate, nb::const_),
-          "Gc"_a, "X"_a, "Y"_a, "Height"_a, doc("convert_to_coordinate"));
+    // convert_to_coordinate comes from CoordinateConverter (returning
+    // (X, Y, Height)); the .i's declaration without OUTPUT names would hide it.
     c.def_static("utm_converter", &OgrCoordinateConverter::utm_converter,
                  "Zone"_a, doc("utm_converter"));
     c.def_prop_ro(

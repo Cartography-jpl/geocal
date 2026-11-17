@@ -30,7 +30,9 @@ void init_igc_multiple_pass(nb::module_& m)
     c.def("collinearity_residual_jacobian",
           &IgcMultiplePass::collinearity_residual_jacobian, "Image_index"_a,
           "Gc"_a, "Ic_actual"_a, doc("collinearity_residual_jacobian"));
-    c.def("ground_coordinate", &IgcMultiplePass::ground_coordinate,
+    // IgcCollection's %rename: ground_coordinate (with a Dem) comes from the
+    // base.
+    c.def("__ground_coordinate", &IgcMultiplePass::ground_coordinate,
           "Image_index"_a, "Ic"_a, doc("ground_coordinate"));
     c.def("ground_coordinate_dem",
           nb::overload_cast<int, const ImageCoordinate&, const Dem&>(

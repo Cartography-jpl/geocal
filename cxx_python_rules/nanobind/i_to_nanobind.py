@@ -317,6 +317,8 @@ class Func:
     virtual: bool = False
     pure: bool = False
     pyname: str | None = None
+    # The class that declares it (set in finish).
+    owner: str | None = None
 
 
 @dataclass
@@ -1193,6 +1195,9 @@ class Converter:
             ci.cpp = f"{self.ns}::{name}" if "<" not in name else self.qualify(name)
             ci.director = name in self.directors
             ci.nodefaultctor = name in nodefault
+        for ci in self.classes.values():
+            for f in ci.methods:
+                f.owner = ci.cpp
         for n in self.pending_director_serialization:
             n = norm_type(n).replace(f"{self.ns}::", "")
             if n in self.classes:
@@ -1287,12 +1292,30 @@ class Converter:
             bound_m, bound_a = [], []
         bound_names = {f.name for f in bound_m} | {a.pyname for a in bound_a}
         own = {f.name for f in ci.methods} | {a.pyname for a in ci.attrs}
+
+        def sig(f: Func) -> tuple:
+            return (f.name, tuple(self.qualify(p.type) for p in f.params))
+
+        own_sigs = {sig(f) for f in ci.methods}
+        # A method the class declares hides every overload of that name in
+        # python (a nanobind class attribute), as it does in C++: bind the
+        # base's other overloads here too (SWIG's python kept them).
+        for f in bound_m:
+            if f.name in own and sig(f) not in own_sigs and not f.static:
+                res_m.append(f)
+                own_sigs.add(sig(f))
         for b in ci.extra_bases:
             m, a = self.all_methods(self.classes[b])
             for f in m:
-                if f.name not in bound_names and f.name not in own and not f.static:
+                if (
+                    f.name not in bound_names
+                    and sig(f) not in own_sigs
+                    and not f.static
+                    and not any(x.pyname == f.name for x in ci.attrs)
+                ):
                     res_m.append(f)
-                    own.add(f.name)
+                    own_sigs.add(sig(f))
+                    own.add(self.pyname_of(ci.name, f))
             for at in a:
                 if at.pyname not in bound_names and at.pyname not in own:
                     res_a.append(at)
@@ -1647,8 +1670,19 @@ class Converter:
         operator's python method, or its own name."""
         base = owner.split("<")[0] if owner else None
         types = [norm_type(p.type) for p in f.params]
+        # A %rename of a class's member applies to derived classes too (as
+        # in SWIG).
+        scope: set[str] = set()
+        todo = [base] if base else []
+        while todo:
+            c = todo.pop()
+            if c in scope:
+                continue
+            scope.add(c)
+            if c in self.classes:
+                todo += [b.split("<")[0] for b in self.classes[c].bases]
         for o, n, sig, py in self.renames:
-            if n != f.name or (o is not None and o != base):
+            if n != f.name or (o is not None and o not in scope):
                 continue
             if sig is not None and [norm_type(t) for t in sig] != types:
                 continue
@@ -1711,7 +1745,6 @@ class Converter:
         if (
             not ci.ctors
             and not abstract
-            and not ci.director
             and ci.name not in self.nodefault
             and not self.inherits_pure(ci)
             and self.header_default_constructible(ci.name)
@@ -1736,10 +1769,18 @@ class Converter:
                         else f"arg{i}"
                         for i, p in enumerate(f.params)
                     ]
-                    lp = ", ".join(
-                        f"{self.qualify(p.type)} {n}" for p, n in zip(f.params, nm)
+                    # A reference to a secondary or virtual base comes in as
+                    # a shared_ptr (the type registry converts a derived
+                    # object to it), as for methods (ptype).
+                    pts = [self.ptype(p.type) for p in f.params]
+                    lp = ", ".join(f"{t} {n}" for t, n in zip(pts, nm))
+                    an = ", ".join(
+                        f"*{n}"
+                        if t.startswith("const std::shared_ptr<")
+                        and not self.qualify(p.type).startswith("const std::shared_ptr")
+                        else n
+                        for t, n, p in zip(pts, nm, f.params)
                     )
-                    an = ", ".join(nm)
                     body.append(
                         f"    c.def(nb::new_([]({lp}) {{ return std::make_shared<{ci.cpp}>({an}); }}){self.arg_names(f)});"
                     )
@@ -1757,9 +1798,18 @@ class Converter:
                     "add a %rename, or bind it by hand"
                 )
                 continue
+            # A base's overload of a name the class declares too is hidden
+            # in C++: take it from the class that declares it.
+            scope = ci.cpp
+            if (
+                f not in ci.methods
+                and f.owner
+                and any(x.name == f.name for x in ci.methods)
+            ):
+                scope = f.owner
             body.append(
                 self.method_def(
-                    ci.cpp,
+                    scope,
                     f,
                     pyname=py,
                     tramp=tramp if f in ci.methods else None,

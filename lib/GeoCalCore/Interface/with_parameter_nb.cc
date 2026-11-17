@@ -70,6 +70,8 @@ void init_with_parameter(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::WithParameter");
     nb::class_<WithParameter, PyWithParameter> c(m, "WithParameter", doc());
+    // SWIG's implicit default constructor (the .i declares none).
+    c.def(nb::init<>());
     c.def("add_identity_gradient", &WithParameter::add_identity_gradient,
           doc("add_identity_gradient"));
     c.def("_v_parameter", [](const WithParameter& self) -> decltype(auto) {

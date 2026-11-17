@@ -21,11 +21,11 @@ void init_local_rectangular_coordinate(nb::module_& m)
         .value("FOLLOW_LINE_FULL", LocalRcParameter::FOLLOW_LINE_FULL)
         .export_values();
     c.def(nb::new_([]() { return std::make_shared<LocalRcParameter>(); }));
-    c.def(nb::new_([](const ImageGroundConnection& Igc, double Height,
-                      double Line, double Sample,
+    c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,
+                      double Height, double Line, double Sample,
                       LocalRcParameter::CoordinateCreation C) {
-            return std::make_shared<LocalRcParameter>(Igc, Height, Line, Sample,
-                                                      C);
+            return std::make_shared<LocalRcParameter>(*Igc, Height, Line,
+                                                      Sample, C);
           }),
           "Igc"_a, "Height"_a = 0, "Line"_a = -1, "Sample"_a = -1,
           "C"_a = LocalRcParameter::FOLLOW_SAMPLE_LOCAL);

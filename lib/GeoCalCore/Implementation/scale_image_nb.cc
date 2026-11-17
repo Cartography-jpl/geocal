@@ -145,10 +145,18 @@ void init_scale_image(nb::module_& m)
           "ln_start"_a, "smp_start"_a, "nline"_a, "nsamp"_a,
           "nsubpixel_line"_a = 1, "nsubpixel_sample"_a = 1,
           "nintegration_step"_a = 1, doc("cf_look_vector_arr"));
-    c.def("dem",
+    c.def("__dem",
           nb::overload_cast<const std::shared_ptr<Dem>&>(
               &ScaleImageGroundConnection::dem),
           "D"_a, doc("dem"));
+    // dem: a settable property, as ImageGroundConnection's.
+    c.def_prop_rw(
+        "dem",
+        [](const ScaleImageGroundConnection& self) { return self.dem_ptr(); },
+        [](ScaleImageGroundConnection& self, const std::shared_ptr<Dem>& D) {
+          self.dem(D);
+        },
+        doc("dem_ptr"));
     c.def("add_identity_gradient",
           &ScaleImageGroundConnection::add_identity_gradient,
           doc("add_identity_gradient"));
@@ -299,6 +307,12 @@ void init_scale_image(nb::module_& m)
                   doc("parameter_mask"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
+    // Overloads of a base class that the class's own declaration hides
+    // (SWIG's python kept them).
+    c.def("resolution_meter",
+          nb::overload_cast<>(&ScaleImageGroundConnection::resolution_meter,
+                              nb::const_),
+          doc("resolution_meter"));
     cxx_python_rules_nb::register_type<ScaleImageGroundConnection>();
   }
 }

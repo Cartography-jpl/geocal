@@ -66,6 +66,12 @@ void init_argus_orbit(nb::module_& m)
                   doc("file_name"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
+    // Overloads of a base class that the class's own declaration hides
+    // (SWIG's python kept them).
+    c.def("orbit_data",
+          nb::overload_cast<const TimeWithDerivative&>(&ArgusOrbit::orbit_data,
+                                                       nb::const_),
+          "T"_a, doc("orbit_data"));
     cxx_python_rules_nb::register_type<ArgusOrbit>();
   }
   nb::bind_vector<std::vector<std::shared_ptr<ArgusOrbitData>>>(

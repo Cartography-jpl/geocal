@@ -42,6 +42,11 @@ void init_memory_raster_image_float(nb::module_& m)
         doc("data"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
+    // Overloads of a base class that the class's own declaration hides
+    // (SWIG's python kept them).
+    c.def("write",
+          nb::overload_cast<int, int, int>(&RasterImage::write),
+          "Line"_a, "Sample"_a, "Val"_a, doc("write"));
     cxx_python_rules_nb::register_type<MemoryRasterImageFloat>();
   }
 }

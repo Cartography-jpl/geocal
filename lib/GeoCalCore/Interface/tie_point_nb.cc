@@ -1,6 +1,8 @@
 // Python bindings for tie_point.h (converted from tie_point.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include <nanobind/make_iterator.h>
+#include <algorithm>
 #include "tie_point.h"
 
 namespace nb = nanobind;
@@ -92,6 +94,74 @@ void init_tie_point(nb::module_& m)
         doc("number_gcp"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
+    // TiePointCollection is a std::vector of TiePoint pointers: the list
+    // interface SWIG gave it through its std::vector base.
+    using TPtr = std::shared_ptr<TiePoint>;
+    auto wrap = [](const TiePointCollection& self, Py_ssize_t i) {
+      auto n = static_cast<Py_ssize_t>(self.size());
+      if(i < 0)
+        i += n;
+      if(i < 0 || i >= n)
+        throw nb::index_error();
+      return static_cast<std::size_t>(i);
+    };
+    c.def("__len__",
+          [](const TiePointCollection& self) { return self.size(); });
+    c.def("__getitem__", [wrap](const TiePointCollection& self, Py_ssize_t i) {
+      return self[wrap(self, i)];
+    });
+    c.def("__getitem__", [](const TiePointCollection& self, nb::slice sl) {
+      auto [start, stop, step, len] = sl.compute(self.size());
+      std::vector<TPtr> res;
+      for(std::size_t k = 0; k < len; ++k)
+        res.push_back(self[static_cast<std::size_t>(
+            start + static_cast<Py_ssize_t>(k) * step)]);
+      return res;
+    });
+    c.def("__setitem__", [wrap](TiePointCollection& self, Py_ssize_t i,
+                                const TPtr& V) { self[wrap(self, i)] = V; });
+    c.def("__delitem__", [wrap](TiePointCollection& self, Py_ssize_t i) {
+      self.erase(self.begin() + static_cast<std::ptrdiff_t>(wrap(self, i)));
+    });
+    c.def(
+        "__iter__",
+        [](const TiePointCollection& self) {
+          return nb::make_iterator(nb::type<TiePointCollection>(),
+                                   "TiePointIterator", self.begin(),
+                                   self.end());
+        },
+        nb::keep_alive<0, 1>());
+    c.def(
+        "append",
+        [](TiePointCollection& self, const TPtr& V) { self.push_back(V); },
+        "V"_a);
+    c.def(
+        "extend",
+        [](TiePointCollection& self, const std::vector<TPtr>& V) {
+          self.insert(self.end(), V.begin(), V.end());
+        },
+        "V"_a);
+    c.def(
+        "insert",
+        [](TiePointCollection& self, Py_ssize_t i, const TPtr& V) {
+          auto n = static_cast<Py_ssize_t>(self.size());
+          if(i < 0)
+            i = std::max<Py_ssize_t>(i + n, 0);
+          i = std::min(i, n);
+          self.insert(self.begin() + i, V);
+        },
+        "i"_a, "V"_a);
+    c.def(
+        "pop",
+        [wrap](TiePointCollection& self, Py_ssize_t i) {
+          auto k = wrap(self, i);
+          TPtr res = self[k];
+          self.erase(self.begin() + static_cast<std::ptrdiff_t>(k));
+          return res;
+        },
+        "i"_a = -1);
+    c.def("clear", [](TiePointCollection& self) { self.clear(); });
+    c.def("size", [](const TiePointCollection& self) { return self.size(); });
     cxx_python_rules_nb::register_type<TiePointCollection>();
   }
 }

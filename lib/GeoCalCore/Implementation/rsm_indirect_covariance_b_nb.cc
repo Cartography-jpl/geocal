@@ -113,11 +113,11 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
           }),
           "Image_identifier"_a = "", "Rsm_support_data_edition"_a = "fake-1",
           "Triangulation_id"_a = "");
-    c.def(nb::new_([](const ImageGroundConnection& Igc, double H_min,
-                      double H_max, const RsmId& Rsm_id,
+    c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,
+                      double H_min, double H_max, const RsmId& Rsm_id,
                       const std::string& Triangulation_id) {
             return std::make_shared<RsmIndirectCovarianceB>(
-                Igc, H_min, H_max, Rsm_id, Triangulation_id);
+                *Igc, H_min, H_max, Rsm_id, Triangulation_id);
           }),
           "Igc"_a, "H_min"_a, "H_max"_a, "Rsm_id"_a, "Triangulation_id"_a = "");
     c.def("tre_string", &RsmIndirectCovarianceB::tre_string, doc("tre_string"));

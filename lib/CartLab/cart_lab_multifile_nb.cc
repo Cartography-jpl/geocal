@@ -54,21 +54,25 @@ void init_cart_lab_multifile(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::VicarCartLabMultifileSetup");
     nb::class_<VicarCartLabMultifileSetup, CartLabMultifile> c(
         m, "VicarCartLabMultifileSetup", doc());
-    c.def(nb::new_([](const std::shared_ptr<MapInfo> Minfo,
-                      int Number_line_per_tile, int Number_sample_per_tile,
-                      int Number_tile_each_file, int Number_tile,
-                      bool Favor_memory_mapped, bool No_coverage_is_error,
-                      int No_coverage_fill_value, bool Force_area_pixel) {
-            return std::make_shared<VicarCartLabMultifileSetup>(
-                Minfo, Number_line_per_tile, Number_sample_per_tile,
-                Number_tile_each_file, Number_tile, Favor_memory_mapped,
-                No_coverage_is_error, No_coverage_fill_value, Force_area_pixel);
-          }),
-          "Minfo"_a, "Number_line_per_tile"_a = 100,
-          "Number_sample_per_tile"_a = -1, "Number_tile_each_file"_a = 4,
-          "Number_tile"_a = 4, "Favor_memory_mapped"_a = true,
-          "No_coverage_is_error"_a = true, "No_coverage_fill_value"_a = -1,
-          "Force_area_pixel"_a = false);
+    // A python class derives from VicarCartLabMultifileSetup with an __init__ of its own
+    // (geocal's python): constructed in __init__, not nb::new_.
+    c.def(
+        "__init__",
+        [](VicarCartLabMultifileSetup* self,
+           const std::shared_ptr<MapInfo> Minfo, int Number_line_per_tile,
+           int Number_sample_per_tile, int Number_tile_each_file,
+           int Number_tile, bool Favor_memory_mapped, bool No_coverage_is_error,
+           int No_coverage_fill_value, bool Force_area_pixel) {
+          new(self) VicarCartLabMultifileSetup(
+              Minfo, Number_line_per_tile, Number_sample_per_tile,
+              Number_tile_each_file, Number_tile, Favor_memory_mapped,
+              No_coverage_is_error, No_coverage_fill_value, Force_area_pixel);
+        },
+        "Minfo"_a, "Number_line_per_tile"_a = 100,
+        "Number_sample_per_tile"_a = -1, "Number_tile_each_file"_a = 4,
+        "Number_tile"_a = 4, "Favor_memory_mapped"_a = true,
+        "No_coverage_is_error"_a = true, "No_coverage_fill_value"_a = -1,
+        "Force_area_pixel"_a = false);
     c.def("file_add", &VicarCartLabMultifileSetup::file_add, "x1"_a, "y1"_a,
           "x2"_a, "y2"_a, "fname"_a, doc("file_add"));
     cxx_python_rules_nb::printable(c);

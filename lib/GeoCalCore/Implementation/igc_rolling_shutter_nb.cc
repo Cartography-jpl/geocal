@@ -46,7 +46,7 @@ void init_igc_rolling_shutter(nb::module_& m)
                 Resolution, Band, Max_height);
           }),
           "Orb"_a, "Time_table"_a, "Cam"_a, "D"_a, "Img"_a, "Roll_direction"_a,
-          "Title"_a, "Ref"_a, "Resolution"_a = 30, "Band"_a = 0,
+          "Title"_a, "Ref"_a.none(), "Resolution"_a = 30, "Band"_a = 0,
           "Max_height"_a = 9000);
     c.def(
         "cf_look_vector",
@@ -144,9 +144,16 @@ void init_igc_rolling_shutter(nb::module_& m)
           "nsubpixel_line"_a = 1, "nsubpixel_sample"_a = 1,
           "nintegration_step"_a = 1, doc("cf_look_vector_arr"));
     c.def(
-        "dem",
+        "__dem",
         nb::overload_cast<const std::shared_ptr<Dem>&>(&IgcRollingShutter::dem),
         "D"_a, doc("dem"));
+    // dem: a settable property, as ImageGroundConnection's.
+    c.def_prop_rw(
+        "dem", [](const IgcRollingShutter& self) { return self.dem_ptr(); },
+        [](IgcRollingShutter& self, const std::shared_ptr<Dem>& D) {
+          self.dem(D);
+        },
+        doc("dem_ptr"));
     c.def("add_identity_gradient", &IgcRollingShutter::add_identity_gradient,
           doc("add_identity_gradient"));
     c.def_prop_rw(
@@ -324,6 +331,11 @@ void init_igc_rolling_shutter(nb::module_& m)
         doc("parameter_mask"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
+    // Overloads of a base class that the class's own declaration hides
+    // (SWIG's python kept them).
+    c.def("resolution_meter",
+          nb::overload_cast<>(&IgcRollingShutter::resolution_meter, nb::const_),
+          doc("resolution_meter"));
     cxx_python_rules_nb::register_type<IgcRollingShutter>();
   }
 }

@@ -39,7 +39,7 @@ void init_usgs_dem(nb::module_& m)
                       const std::shared_ptr<Datum>& D) {
             return std::make_shared<UsgsDem>(Dir, Outside_dem_is_error, D);
           }),
-          "Dir"_a, "Outside_dem_is_error"_a, "D"_a);
+          "Dir"_a, "Outside_dem_is_error"_a, "D"_a.none());
     c.def("reset_number_file_read", &UsgsDem::reset_number_file_read,
           doc("reset_number_file_read"));
     c.def_prop_ro("directory_base",

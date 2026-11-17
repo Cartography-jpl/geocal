@@ -68,7 +68,8 @@ void init_calc_raster_multi_band(nb::module_& m)
           "Number_tile_line"_a = -1, "Number_tile_sample"_a = -1,
           "Number_tile"_a = 4);
     c.def(
-        "raster_image_ptr",
+        // RasterImageMultiBand's %rename (raster_image_ptr is raster_image).
+        "raster_image",
         [](const CalcRasterMultiBand& self, int band) -> decltype(auto) {
           if(dynamic_cast<const PyCalcRasterMultiBand*>(&self))
             return self.CalcRasterMultiBand::raster_image_ptr(band);

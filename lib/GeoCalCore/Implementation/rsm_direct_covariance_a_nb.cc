@@ -24,13 +24,13 @@ void init_rsm_direct_covariance_a(nb::module_& m)
           }),
           "Image_identifier"_a = "", "Rsm_support_data_edition"_a = "fake-1",
           "Triangulation_id"_a = "");
-    c.def(nb::new_([](const ImageGroundConnection& Igc, const RsmId& Rsm_id,
-                      const std::string& Triangulation_id,
+    c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,
+                      const RsmId& Rsm_id, const std::string& Triangulation_id,
                       bool Activate_image_correction,
                       bool Activate_ground_rotation,
                       bool Activate_ground_correction) {
             return std::make_shared<RsmDirectCovarianceA>(
-                Igc, Rsm_id, Triangulation_id, Activate_image_correction,
+                *Igc, Rsm_id, Triangulation_id, Activate_image_correction,
                 Activate_ground_rotation, Activate_ground_correction);
           }),
           "Igc"_a, "Rsm_id"_a, "Triangulation_id"_a = "",

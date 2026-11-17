@@ -1,39 +1,112 @@
-// Python bindings for serialize_function.h (converted from serialize_function.i by
-// cxx_python_rules/nanobind/i_to_nanobind.py).
+// Python bindings for the serialization functions (serialize_function.h;
+// the skeleton's lib/serialize_function_nb.cc, in place of the
+// converter's output for serialize_function.i, whose typemaps it handles).
+// File names are str or os.PathLike (std::filesystem::path), and archives
+// in memory are python bytes.
 #include "geocal_nb_opaque.h"
 #include "serialize_function.h"
+#include <nanobind/stl/filesystem.h>
 
 namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-// HAND CONVERT: %typemap(out) std::string {
-//     $result = PyBytes_FromStringAndSize($1.data(), $1.size());
-//   }
-// HAND CONVERT: %typemap(in) const std::string& {
-//    if(PyBytes_Check($input))
-//        $1 = new std::string(PyBytes_AS_STRING($input), PyBytes_GET_SIZE($input));
-//    else
-//      if(PyByteArray_Check($input))
-//        $1 = new std::string(PyByteArray_AS_STRING($input), PyByteArray_GET_SIZE($input));
-//      else {
-//       PyErr_Clear();
-//       PyErr_SetString(PyExc_TypeError,"not a bytes or bytearray");
-//       return NULL;
-//      }
-//   }
-// HAND CONVERT: %typemap(freearg) const std::string& {
-//     delete $1;
-//   }
+namespace {
+// The bytes' own memory (valid while B is), not a copy.
+std::string_view to_view(const nb::bytes& B)
+{
+  return {B.c_str(), B.size()};
+}
+nb::bytes to_bytes(const std::string& S)
+{
+  return nb::bytes(S.data(), S.size());
+}
+
+// Archive data given as a str: encoded as UTF-8, with surrogateescape so
+// a str decoded from bytes that aren't valid UTF-8 gives the bytes back.
+std::string from_str(const nb::str& Data)
+{
+  nb::object b = nb::steal(
+      PyUnicode_AsEncodedString(Data.ptr(), "utf-8", "surrogateescape"));
+  if(!b.is_valid())
+    throw nb::python_error();
+  return std::string(to_view(nb::borrow<nb::bytes>(b)));
+}
+}
+
 void init_serialize_function(nb::module_& m)
 {
-    m.def("have_serialize_supported", &have_serialize_supported, cxx_python_rules_nb::doc("GeoCal::have_serialize_supported"));
-    m.def("serialize_write", &serialize_write, "Fname"_a, "Obj"_a, cxx_python_rules_nb::doc("GeoCal::serialize_write"));
-    m.def("serialize_write_string", &serialize_write_string, "Obj"_a, cxx_python_rules_nb::doc("GeoCal::serialize_write_string"));
-    m.def("serialize_read_generic", &serialize_read_generic, "Fname"_a, cxx_python_rules_nb::doc("GeoCal::serialize_read_generic"));
-    m.def("serialize_read_generic_string", &serialize_read_generic_string, "Data"_a, cxx_python_rules_nb::doc("GeoCal::serialize_read_generic_string"));
-    m.def("serialize_write_binary", nb::overload_cast<const std::string &, const std::shared_ptr<GenericObject> &>(&serialize_write_binary), "Fname"_a, "Obj"_a, cxx_python_rules_nb::doc("GeoCal::serialize_write_binary"));
-    m.def("serialize_read_binary_generic", &serialize_read_binary_generic, "Fname"_a, cxx_python_rules_nb::doc("GeoCal::serialize_read_binary_generic"));
-    m.def("serialize_write_binary", nb::overload_cast<const std::shared_ptr<GenericObject> &>(&serialize_write_binary), "Obj"_a, cxx_python_rules_nb::doc("GeoCal::serialize_write_binary"));
-    m.def("serialize_read_binary", &serialize_read_binary, "Data"_a, cxx_python_rules_nb::doc("GeoCal::serialize_read_binary"));
+  using cxx_python_rules_nb::doc;
+  using Obj = std::shared_ptr<GenericObject>;
+  m.def("have_serialize_supported", &have_serialize_supported,
+        doc("GeoCal::have_serialize_supported"));
+  m.def(
+      "serialize_write",
+      [](const std::filesystem::path& Fname, const Obj& O) {
+        serialize_write(Fname, O);
+      },
+      "Fname"_a, "Obj"_a.none(), doc("GeoCal::serialize_write"));
+  // The XML archive is bytes: the pickle of a python subclass object in
+  // it isn't valid UTF-8.
+  m.def(
+      "serialize_write_string",
+      [](const Obj& O) { return to_bytes(serialize_write_string(O)); },
+      "Obj"_a.none(), doc("GeoCal::serialize_write_string"));
+  m.def(
+      "serialize_read_generic",
+      [](const std::filesystem::path& Fname) {
+        return serialize_read_generic(Fname);
+      },
+      "Fname"_a, doc("GeoCal::serialize_read_generic"));
+  m.def(
+      "serialize_read_generic_string",
+      [](const nb::bytes& Data) {
+        return serialize_read_generic_string(to_view(Data));
+      },
+      "Data"_a, doc("GeoCal::serialize_read_generic_string"));
+  m.def(
+      "serialize_read_generic_string",
+      [](const nb::str& Data) {
+        return serialize_read_generic_string(from_str(Data));
+      },
+      "Data"_a, doc("GeoCal::serialize_read_generic_string"));
+  m.def(
+      "serialize_write_binary",
+      [](const std::filesystem::path& Fname, const Obj& O) {
+        serialize_write_binary(Fname, O);
+      },
+      "Fname"_a, "Obj"_a.none(), doc("GeoCal::serialize_write_binary"));
+  m.def(
+      "serialize_read_binary_generic",
+      [](const std::filesystem::path& Fname) {
+        return serialize_read_binary_generic(Fname);
+      },
+      "Fname"_a, doc("GeoCal::serialize_read_binary_generic"));
+  m.def(
+      "serialize_write_binary_string",
+      [](const Obj& O) { return to_bytes(serialize_write_binary_string(O)); },
+      "Obj"_a.none(), doc("GeoCal::serialize_write_binary_string"));
+  m.def(
+      "serialize_read_binary_generic_string",
+      [](const nb::bytes& Data) {
+        return serialize_read_binary_generic_string(to_view(Data));
+      },
+      "Data"_a, doc("GeoCal::serialize_read_binary_generic_string"));
+  m.def(
+      "serialize_read_binary_generic_string",
+      [](const nb::bytes& Data, const std::filesystem::path& Base_dir) {
+        return serialize_read_binary_generic_string(to_view(Data), Base_dir);
+      },
+      "Data"_a, "Base_dir"_a,
+      doc("GeoCal::serialize_read_binary_generic_string"));
+  m.def(
+      "set_archive_base_directory",
+      [](const std::filesystem::path& Dir) {
+        return set_archive_base_directory(Dir).string();
+      },
+      "Dir"_a, doc("GeoCal::set_archive_base_directory"));
+  m.def(
+      "archive_base_directory",
+      []() { return archive_base_directory().string(); },
+      doc("GeoCal::archive_base_directory"));
 }

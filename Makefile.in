@@ -93,6 +93,27 @@
 # The various srcxxx are set in configure.in in the top directory, in case
 # you need to modify these.
 
+# Automake rules for a nanobind python extension module, the nanobind
+# replacement for cxx_python_rules.am. Include from the top level .am file,
+# after setting:
+#
+#   NB_SRC              binding source files (the *_nb.cc files and the
+#                       file with NB_MODULE)
+#   NB_LIBADD           the C++ library the bindings wrap
+#   NB_DOXYGEN_INPUT    headers to take docstrings from
+#   pkgpythoncxxdir    where the python package goes
+#   pkgpythoncxx_LTLIBRARIES (set, possibly empty, before this file and
+#                       before adding other modules to it)
+#
+# The module is <package>/_bindings, with the
+# python files from cxx_python_rules/ next to it. configure needs AC_NANOBIND
+# (config/m4/ac_nanobind.m4).
+
+# geocal's additions to cxx_python_rules/nanobind/nanobind.am (included
+# after it): the binding files include geocal's headers, so they need the
+# library's include flags, and they are geocal's own code, so they get its
+# warning flags.
+
 # This gets included in the top makefile. This list files here that are
 # used to run unit tests.
 
@@ -254,18 +275,25 @@ check_PROGRAMS = geocal_test_all$(EXEEXT) \
 @HAVE_GDAL_TRUE@am__append_28 = @srccartlab@/vicar_ogr.h
 @HAVE_GDAL_TRUE@am__append_29 = @srccartlab@/vicar_ogr.cc
 @HAVE_GDAL_TRUE@am__append_30 = @srccartlab@/vicar_ogr_test.cc
-@HAVE_HDF5_TRUE@am__append_31 = $(SWIG_SRC_HDF5)
-@HAVE_GDAL_TRUE@am__append_32 = $(SWIG_SRC_GDAL)
-@HAVE_MSP_TRUE@am__append_33 = $(PYTHON_CPPFLAGS) \
+
+# nanobind's own source, with its own flags (none of our warnings).
+@BUILD_PYTHON_BINDINGS_TRUE@am__append_31 = libnanobind_core.la
+@BUILD_PYTHON_BINDINGS_TRUE@am__append_32 = _bindings.la
+@BUILD_PYTHON_BINDINGS_TRUE@am__append_33 = nb_docstrings.cc \
+@BUILD_PYTHON_BINDINGS_TRUE@	nb_docstrings.stamp \
+@BUILD_PYTHON_BINDINGS_TRUE@	nb_pyi/_bindings.pyi
+@HAVE_HDF5_TRUE@am__append_34 = $(SWIG_SRC_HDF5)
+@HAVE_GDAL_TRUE@am__append_35 = $(SWIG_SRC_GDAL)
+@HAVE_MSP_TRUE@am__append_36 = $(PYTHON_CPPFLAGS) \
 @HAVE_MSP_TRUE@	$(PYTHON_NUMPY_CPPFLAGS) $(MSP_CFLAGS) \
 @HAVE_MSP_TRUE@	-I$(abs_srcdir)/@swigmspsrc@
-@HAVE_MSP_TRUE@am__append_34 = $(MSP_SWIG_SRC)
-@HAVE_MSP_TRUE@@HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@am__append_35 = $(srcdir)/$(swigmspsrc)/msp_wrap.cc
-@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_36 = @srcpythonscript@/setup_afids_env.csh @srcpythonscript@/setup_afids_env.sh
-@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_37 = @srcpythonscript@/vicarb
-@WITH_CONDA_INSTALL_SUPPORT_TRUE@am__append_38 = @srcpythonscript@/conda_wrapper.sh
-@HAVE_VICAR_RTL_TRUE@am__append_39 = $(srcdir)/$(srcpythonbin)/pan_sharpen
-@WITH_DOCUMENTATION_TRUE@am__append_40 = install_python_doc
+@HAVE_MSP_TRUE@am__append_37 = $(MSP_SWIG_SRC)
+@HAVE_MSP_TRUE@@HAVE_SWIG_TRUE@@MAINTAINER_MODE_TRUE@am__append_38 = $(srcdir)/$(swigmspsrc)/msp_wrap.cc
+@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_39 = @srcpythonscript@/setup_afids_env.csh @srcpythonscript@/setup_afids_env.sh
+@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_40 = @srcpythonscript@/vicarb
+@WITH_CONDA_INSTALL_SUPPORT_TRUE@am__append_41 = @srcpythonscript@/conda_wrapper.sh
+@HAVE_VICAR_RTL_TRUE@am__append_42 = $(srcdir)/$(srcpythonbin)/pan_sharpen
+@WITH_DOCUMENTATION_TRUE@am__append_43 = install_python_doc
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/ac_eigen.m4 \
@@ -294,6 +322,7 @@ am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/ac_eigen.m4 \
 	$(top_srcdir)/config/m4/ac_is_mac.m4 \
 	$(top_srcdir)/config/m4/ac_msp.m4 \
 	$(top_srcdir)/config/m4/ac_mspi_shared.m4 \
+	$(top_srcdir)/config/m4/ac_nanobind.m4 \
 	$(top_srcdir)/config/m4/ac_python_module_with_version.m4 \
 	$(top_srcdir)/config/m4/ac_python_pytest.m4 \
 	$(top_srcdir)/config/m4/ac_python_sphinx.m4 \
@@ -333,8 +362,9 @@ am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
 DIST_COMMON = $(srcdir)/Makefile.am $(top_srcdir)/configure \
 	$(am__configure_deps) $(am__dist_afidspythonvdev_SCRIPTS_DIST) \
-	$(dist_bin_SCRIPTS) $(am__pkgpythonmspswig_PYTHON_DIST) \
-	$(pkgpythonswig_PYTHON) $(am__dist_afidspythonvdev_DATA_DIST) \
+	$(dist_bin_SCRIPTS) $(am__pkgpythoncxx_PYTHON_DIST) \
+	$(am__pkgpythonmspswig_PYTHON_DIST) $(pkgpythonswig_PYTHON) \
+	$(am__dist_afidspythonvdev_DATA_DIST) \
 	$(am__geocalinc_HEADERS_DIST) $(geocalswiginc_HEADERS) \
 	$(include_HEADERS) $(swiginc_HEADERS) $(am__DIST_COMMON)
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
@@ -353,15 +383,18 @@ CONFIG_CLEAN_VPATH_FILES =
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@am__EXEEXT_1 = picmtch5$(EXEEXT)
 am__installdirs = "$(DESTDIR)$(afidspythonvdevdir)" \
 	"$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)" \
+	"$(DESTDIR)$(pkgpythoncxxdir)" \
 	"$(DESTDIR)$(pkgpythonmspswigdir)" \
 	"$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(bindir)" \
 	"$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" \
+	"$(DESTDIR)$(pkgpythoncxxdir)" \
 	"$(DESTDIR)$(pkgpythonmspswigdir)" \
 	"$(DESTDIR)$(pkgpythonswigdir)" \
 	"$(DESTDIR)$(afidspythonvdevdir)" \
 	"$(DESTDIR)$(etcafidspythondir)" \
 	"$(DESTDIR)$(installafidspythondir)" \
-	"$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(pkgconfigdir)" \
+	"$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonswigdir)" \
+	"$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(pkgpythoncxxdir)" \
 	"$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(geocalincdir)" \
 	"$(DESTDIR)$(geocalswigincdir)" "$(DESTDIR)$(includedir)" \
 	"$(DESTDIR)$(swigincdir)"
@@ -393,20 +426,42 @@ am__uninstall_files_from_dir = { \
        $(am__cd) "$$dir" && echo $$files | $(am__xargs_n) 40 $(am__rm_f); }; \
   }
 LTLIBRARIES = $(lib_LTLIBRARIES) $(noinst_LTLIBRARIES) \
-	$(pkgpythonmspswig_LTLIBRARIES) $(pkgpythonswig_LTLIBRARIES)
-_msp_wrap_la_LIBADD =
-am___msp_wrap_la_SOURCES_DIST = @srcmsp@/msp.cc \
-	@swigmspsrc@/msp_wrap.cc
+	$(pkgpythoncxx_LTLIBRARIES) $(pkgpythonmspswig_LTLIBRARIES) \
+	$(pkgpythonswig_LTLIBRARIES)
+am___bindings_la_SOURCES_DIST = @libgeocal@/geocal_nb_module.cc \
+	@libgeocal@/serialize_function_nb.cc \
+	@srcsupport@/generic_object_nb.cc \
+	@srcsupport@/geocal_exception_nb.cc \
+	@cxxpythonrules@/nanobind/cxx_python_rules_nb.cc
 am__dirstamp = $(am__leading_dot)dirstamp
-am__objects_1 = @swigmspsrc@/_msp_wrap_la-msp_wrap.lo
-@HAVE_MSP_TRUE@am__objects_2 = $(am__objects_1)
-am__msp_wrap_la_OBJECTS = @srcmsp@/_msp_wrap_la-msp.lo \
-	$(am__objects_2)
-_msp_wrap_la_OBJECTS = $(am__msp_wrap_la_OBJECTS)
+am__objects_1 = @libgeocal@/_bindings_la-geocal_nb_module.lo \
+	@libgeocal@/_bindings_la-serialize_function_nb.lo \
+	@srcsupport@/_bindings_la-generic_object_nb.lo \
+	@srcsupport@/_bindings_la-geocal_exception_nb.lo
+@BUILD_PYTHON_BINDINGS_TRUE@am__bindings_la_OBJECTS =  \
+@BUILD_PYTHON_BINDINGS_TRUE@	$(am__objects_1) \
+@BUILD_PYTHON_BINDINGS_TRUE@	@cxxpythonrules@/nanobind/_bindings_la-cxx_python_rules_nb.lo
+@BUILD_PYTHON_BINDINGS_TRUE@nodist__bindings_la_OBJECTS =  \
+@BUILD_PYTHON_BINDINGS_TRUE@	_bindings_la-nb_docstrings.lo
+_bindings_la_OBJECTS = $(am__bindings_la_OBJECTS) \
+	$(nodist__bindings_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
 am__v_lt_1 = 
+_bindings_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) \
+	$(LIBTOOLFLAGS) --mode=link $(CXXLD) $(_bindings_la_CXXFLAGS) \
+	$(CXXFLAGS) $(_bindings_la_LDFLAGS) $(LDFLAGS) -o $@
+@BUILD_PYTHON_BINDINGS_TRUE@am__bindings_la_rpath = -rpath \
+@BUILD_PYTHON_BINDINGS_TRUE@	$(pkgpythoncxxdir)
+_msp_wrap_la_LIBADD =
+am___msp_wrap_la_SOURCES_DIST = @srcmsp@/msp.cc \
+	@swigmspsrc@/msp_wrap.cc
+am__objects_2 = @swigmspsrc@/_msp_wrap_la-msp_wrap.lo
+@HAVE_MSP_TRUE@am__objects_3 = $(am__objects_2)
+am__msp_wrap_la_OBJECTS = @srcmsp@/_msp_wrap_la-msp.lo \
+	$(am__objects_3)
+_msp_wrap_la_OBJECTS = $(am__msp_wrap_la_OBJECTS)
 _msp_wrap_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CXXLD) $(_msp_wrap_la_CXXFLAGS) \
 	$(CXXFLAGS) $(_msp_wrap_la_LDFLAGS) $(LDFLAGS) -o $@
@@ -591,7 +646,7 @@ am___swig_wrap_la_SOURCES_DIST = @swigsrc@/swig_quaternion_wrap.cc \
 	@swigsrc@/swig_array_wrap.cc \
 	@swigsrc@/swig_boost_array_wrap.cc @swigsrc@/swig_std_wrap.cc \
 	@swigsrc@/swig_wrap.cc
-am__objects_3 = @swigsrc@/_swig_wrap_la-swig_quaternion_wrap.lo \
+am__objects_4 = @swigsrc@/_swig_wrap_la-swig_quaternion_wrap.lo \
 	@swigsrc@/_swig_wrap_la-serialize_function_wrap.lo \
 	@swigsrc@/_swig_wrap_la-constant_wrap.lo \
 	@swigsrc@/_swig_wrap_la-geocal_thread_pool_wrap.lo \
@@ -800,11 +855,11 @@ am__objects_3 = @swigsrc@/_swig_wrap_la-swig_quaternion_wrap.lo \
 	@swigsrc@/_swig_wrap_la-air_mspi_igc_wrap.lo \
 	@swigsrc@/_swig_wrap_la-air_mspi_igc_collection_wrap.lo \
 	@swigsrc@/_swig_wrap_la-jia_sample_wrap.lo
-am__objects_4 = @swigsrc@/_swig_wrap_la-hdf_file_wrap.lo \
+am__objects_5 = @swigsrc@/_swig_wrap_la-hdf_file_wrap.lo \
 	@swigsrc@/_swig_wrap_la-hdf_orbit_wrap.lo \
 	@swigsrc@/_swig_wrap_la-hdf_orbit_carto_wrap.lo
-@HAVE_HDF5_TRUE@am__objects_5 = $(am__objects_4)
-am__objects_6 = @swigsrc@/_swig_wrap_la-geocal_gdal_wrap.lo \
+@HAVE_HDF5_TRUE@am__objects_6 = $(am__objects_5)
+am__objects_7 = @swigsrc@/_swig_wrap_la-geocal_gdal_wrap.lo \
 	@swigsrc@/_swig_wrap_la-gdal_raster_image_wrap.lo \
 	@swigsrc@/_swig_wrap_la-gdal_datum_wrap.lo \
 	@swigsrc@/_swig_wrap_la-gdal_dem_wrap.lo \
@@ -812,12 +867,12 @@ am__objects_6 = @swigsrc@/_swig_wrap_la-geocal_gdal_wrap.lo \
 	@swigsrc@/_swig_wrap_la-image_point_display_wrap.lo \
 	@swigsrc@/_swig_wrap_la-ogr_coordinate_wrap.lo \
 	@swigsrc@/_swig_wrap_la-vicar_ogr_wrap.lo
-@HAVE_GDAL_TRUE@am__objects_7 = $(am__objects_6)
-am__objects_8 = $(am__objects_3) $(am__objects_5) $(am__objects_7)
-am__objects_9 = @swigsrc@/_swig_wrap_la-swig_array_wrap.lo \
+@HAVE_GDAL_TRUE@am__objects_8 = $(am__objects_7)
+am__objects_9 = $(am__objects_4) $(am__objects_6) $(am__objects_8)
+am__objects_10 = @swigsrc@/_swig_wrap_la-swig_array_wrap.lo \
 	@swigsrc@/_swig_wrap_la-swig_boost_array_wrap.lo \
 	@swigsrc@/_swig_wrap_la-swig_std_wrap.lo
-am__swig_wrap_la_OBJECTS = $(am__objects_8) $(am__objects_9) \
+am__swig_wrap_la_OBJECTS = $(am__objects_9) $(am__objects_10) \
 	@swigsrc@/_swig_wrap_la-swig_wrap.lo
 _swig_wrap_la_OBJECTS = $(am__swig_wrap_la_OBJECTS)
 _swig_wrap_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX \
@@ -1011,18 +1066,18 @@ am__libgeocal_la_SOURCES_DIST =  \
 	@srcmspi@/air_mspi_time_table.cc @srcmspi@/air_mspi_l1b1.cc \
 	@srcmspi@/air_mspi_igc.cc @srcmspi@/air_mspi_igc_collection.cc \
 	@srcoco3@/jia_sample.cc
-@HAVE_HDF5_TRUE@am__objects_10 =  \
-@HAVE_HDF5_TRUE@	@srcsupport@/libgeocal_la-hdf_file.lo
 @HAVE_HDF5_TRUE@am__objects_11 =  \
+@HAVE_HDF5_TRUE@	@srcsupport@/libgeocal_la-hdf_file.lo
+@HAVE_HDF5_TRUE@am__objects_12 =  \
 @HAVE_HDF5_TRUE@	@srcimplementation@/libgeocal_la-hdf_orbit.lo
-@HAVE_GDAL_TRUE@am__objects_12 = @srcimplementation@/libgeocal_la-gdal_datum.lo \
+@HAVE_GDAL_TRUE@am__objects_13 = @srcimplementation@/libgeocal_la-gdal_datum.lo \
 @HAVE_GDAL_TRUE@	@srcimplementation@/libgeocal_la-geocal_gdal.lo \
 @HAVE_GDAL_TRUE@	@srcimplementation@/libgeocal_la-gdal_dem.lo \
 @HAVE_GDAL_TRUE@	@srcimplementation@/libgeocal_la-gdal_raster_image.lo \
 @HAVE_GDAL_TRUE@	@srcimplementation@/libgeocal_la-gdal_multi_band.lo \
 @HAVE_GDAL_TRUE@	@srcimplementation@/libgeocal_la-image_point_display.lo \
 @HAVE_GDAL_TRUE@	@srcimplementation@/libgeocal_la-ogr_coordinate.lo
-@HAVE_GDAL_TRUE@am__objects_13 =  \
+@HAVE_GDAL_TRUE@am__objects_14 =  \
 @HAVE_GDAL_TRUE@	@srccartlab@/libgeocal_la-vicar_ogr.lo
 am_libgeocal_la_OBJECTS =  \
 	@cxxpythonrules@/lib/libgeocal_la-serialize_function.lo \
@@ -1047,7 +1102,7 @@ am_libgeocal_la_OBJECTS =  \
 	@srcsupport@/libgeocal_la-covariance.lo \
 	@srcsupport@/libgeocal_la-statistic.lo \
 	@srcsupport@/libgeocal_la-blitz_array_serialize_support.lo \
-	@srcsupport@/libgeocal_la-geocal_fftw.lo $(am__objects_10) \
+	@srcsupport@/libgeocal_la-geocal_fftw.lo $(am__objects_11) \
 	@srcinterface@/libgeocal_la-raster_image.lo \
 	@srcinterface@/libgeocal_la-with_parameter.lo \
 	@srcinterface@/libgeocal_la-raster_image_variable.lo \
@@ -1155,7 +1210,7 @@ am_libgeocal_la_OBJECTS =  \
 	@srcimplementation@/libgeocal_la-phase_correlation_matcher.lo \
 	@srcimplementation@/libgeocal_la-quadratic_geometric_model.lo \
 	@srcimplementation@/libgeocal_la-geometric_model_image.lo \
-	$(am__objects_11) \
+	$(am__objects_12) \
 	@srcimplementation@/libgeocal_la-orbit_array.lo \
 	@srcimplementation@/libgeocal_la-orbit_quaternion_list_offset.lo \
 	@srcimplementation@/libgeocal_la-orbit_correction.lo \
@@ -1194,7 +1249,7 @@ am_libgeocal_la_OBJECTS =  \
 	@srcimplementation@/libgeocal_la-mola_dem_file.lo \
 	@srcimplementation@/libgeocal_la-context_sqrt_decode_image.lo \
 	@srcimplementation@/libgeocal_la-quick_mosaic.lo \
-	$(am__objects_12) \
+	$(am__objects_13) \
 	@srcimplementation@/libgeocal_la-spice_helper.lo \
 	@srcimplementation@/libgeocal_la-sdp_helper.lo \
 	@srccartlab@/libgeocal_la-argus_camera.lo \
@@ -1220,7 +1275,7 @@ am_libgeocal_la_OBJECTS =  \
 	@srccartlab@/libgeocal_la-datum_geoid96.lo \
 	@srccartlab@/libgeocal_la-srtm_dem.lo \
 	@srccartlab@/libgeocal_la-copernicus_dem.lo \
-	@srccartlab@/libgeocal_la-trex_dem.lo $(am__objects_13) \
+	@srccartlab@/libgeocal_la-trex_dem.lo $(am__objects_14) \
 	@srcmspi@/libgeocal_la-ifstream_cs.lo \
 	@srcmspi@/libgeocal_la-air_mspi_file.lo \
 	@srcmspi@/libgeocal_la-mspi_config_file.lo \
@@ -1241,6 +1296,16 @@ libgeocal_la_OBJECTS = $(am_libgeocal_la_OBJECTS)
 libgeocal_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CXXLD) $(libgeocal_la_CXXFLAGS) \
 	$(CXXFLAGS) $(libgeocal_la_LDFLAGS) $(LDFLAGS) -o $@
+libnanobind_core_la_LIBADD =
+am__libnanobind_core_la_SOURCES_DIST =  \
+	@cxxpythonrules@/nanobind/nb_combined.cc
+@BUILD_PYTHON_BINDINGS_TRUE@am_libnanobind_core_la_OBJECTS = @cxxpythonrules@/nanobind/libnanobind_core_la-nb_combined.lo
+libnanobind_core_la_OBJECTS = $(am_libnanobind_core_la_OBJECTS)
+libnanobind_core_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CXXLD) \
+	$(libnanobind_core_la_CXXFLAGS) $(CXXFLAGS) $(AM_LDFLAGS) \
+	$(LDFLAGS) -o $@
+@BUILD_PYTHON_BINDINGS_TRUE@am_libnanobind_core_la_rpath =
 am_ecostress_archive_check_OBJECTS = @srcimplementation@/ecostress_archive_check-ecostress_archive_check.$(OBJEXT)
 ecostress_archive_check_OBJECTS =  \
 	$(am_ecostress_archive_check_OBJECTS)
@@ -1455,8 +1520,8 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcmspi@/air_mspi_l1b1_test.cc @srcmspi@/air_mspi_igc_test.cc \
 	@srcmspi@/air_mspi_igc_collection_test.cc \
 	@srcoco3@/jia_sample_test.cc
-@HAVE_HDF5_TRUE@am__objects_14 = @srcsupport@/geocal_test_all-hdf_file_test.$(OBJEXT)
-@HAVE_GDAL_TRUE@am__objects_15 = @srcimplementation@/geocal_test_all-gdal_datum_test.$(OBJEXT) \
+@HAVE_HDF5_TRUE@am__objects_15 = @srcsupport@/geocal_test_all-hdf_file_test.$(OBJEXT)
+@HAVE_GDAL_TRUE@am__objects_16 = @srcimplementation@/geocal_test_all-gdal_datum_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-geocal_gdal_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-gdal_dem_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-gdal_multi_band_test.$(OBJEXT) \
@@ -1466,9 +1531,9 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-igc_map_projected_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-igc_simulated_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-igc_simulated_ray_caster_test.$(OBJEXT)
-@HAVE_HDF5_TRUE@am__objects_16 = @srcimplementation@/geocal_test_all-hdf_orbit_test.$(OBJEXT) \
+@HAVE_HDF5_TRUE@am__objects_17 = @srcimplementation@/geocal_test_all-hdf_orbit_test.$(OBJEXT) \
 @HAVE_HDF5_TRUE@	@srcimplementation@/geocal_test_all-orbit_quaternion_list_offset_test.$(OBJEXT)
-@HAVE_GDAL_TRUE@am__objects_17 = @srccartlab@/geocal_test_all-vicar_ogr_test.$(OBJEXT)
+@HAVE_GDAL_TRUE@am__objects_18 = @srccartlab@/geocal_test_all-vicar_ogr_test.$(OBJEXT)
 am_geocal_test_all_OBJECTS =  \
 	@libgeocal@/geocal_test_all-test_all.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-global_fixture.$(OBJEXT) \
@@ -1500,7 +1565,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcsupport@/geocal_test_all-geocal_fftw_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-geocal_static_sort_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-string_to_number_test.$(OBJEXT) \
-	$(am__objects_14) \
+	$(am__objects_15) \
 	@srcinterface@/geocal_test_all-constant_raster_image_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-memory_raster_image_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-raster_image_test.$(OBJEXT) \
@@ -1533,7 +1598,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcinterface@/geocal_test_all-geocal_rpc_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-rpc_image_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-ipi_test.$(OBJEXT) \
-	$(am__objects_15) $(am__objects_16) \
+	$(am__objects_16) $(am__objects_17) \
 	@srcimplementation@/geocal_test_all-spice_helper_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-sdp_helper_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-did_datum_test.$(OBJEXT) \
@@ -1634,7 +1699,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcimplementation@/geocal_test_all-sensrb_camera_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-glas_gfm_camera_test.$(OBJEXT) \
 	@srcimplementation@/geocal_test_all-resampler_test.$(OBJEXT) \
-	$(am__objects_17) \
+	$(am__objects_18) \
 	@srccartlab@/geocal_test_all-argus_camera_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-argus_orbit_test.$(OBJEXT) \
 	@srccartlab@/geocal_test_all-quickbird_camera_test.$(OBJEXT) \
@@ -1684,6 +1749,8 @@ geocal_test_all_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CXX \
 am__picmtch5_SOURCES_DIST = @srcgeocalbin@/picmtch5.cc
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@am_picmtch5_OBJECTS = @srcgeocalbin@/picmtch5-picmtch5.$(OBJEXT)
 picmtch5_OBJECTS = $(am_picmtch5_OBJECTS)
+@BUILD_PYTHON_BINDINGS_TRUE@_bindings_la_DEPENDENCIES =  \
+@BUILD_PYTHON_BINDINGS_TRUE@	libnanobind_core.la $(NB_LIBADD)
 _swig_wrap_la_DEPENDENCIES = $(SWIG_LIBADD)
 am__DEPENDENCIES_1 =
 libgeocal_la_DEPENDENCIES = $(am__DEPENDENCIES_1) \
@@ -1739,11 +1806,15 @@ am__v_at_1 =
 DEFAULT_INCLUDES = 
 depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade =  \
+am__depfiles_remade = ./$(DEPDIR)/_bindings_la-nb_docstrings.Plo \
 	@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Plo \
 	@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Plo \
 	@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo \
 	@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo \
+	@cxxpythonrules@/nanobind/$(DEPDIR)/_bindings_la-cxx_python_rules_nb.Plo \
+	@cxxpythonrules@/nanobind/$(DEPDIR)/libnanobind_core_la-nb_combined.Plo \
+	@libgeocal@/$(DEPDIR)/_bindings_la-geocal_nb_module.Plo \
+	@libgeocal@/$(DEPDIR)/_bindings_la-serialize_function_nb.Plo \
 	@libgeocal@/$(DEPDIR)/geocal_test_all-test_all.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Po \
 	@srccartlab@/$(DEPDIR)/geocal_test_all-argus_orbit_test.Po \
@@ -2130,6 +2201,8 @@ am__depfiles_remade =  \
 	@srcmspi@/$(DEPDIR)/libgeocal_la-usgs_dem.Plo \
 	@srcoco3@/$(DEPDIR)/geocal_test_all-jia_sample_test.Po \
 	@srcoco3@/$(DEPDIR)/libgeocal_la-jia_sample.Plo \
+	@srcsupport@/$(DEPDIR)/_bindings_la-generic_object_nb.Plo \
+	@srcsupport@/$(DEPDIR)/_bindings_la-geocal_exception_nb.Plo \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-array_ad_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-auto_derivative_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-blitz_array_serialize_support_test.Po \
@@ -2443,12 +2516,16 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(_msp_wrap_la_SOURCES) $(_swig_wrap_la_SOURCES) \
-	$(libgeocal_la_SOURCES) $(ecostress_archive_check_SOURCES) \
-	$(geocal_test_all_SOURCES) $(picmtch5_SOURCES)
-DIST_SOURCES = $(am___msp_wrap_la_SOURCES_DIST) \
+SOURCES = $(_bindings_la_SOURCES) $(nodist__bindings_la_SOURCES) \
+	$(_msp_wrap_la_SOURCES) $(_swig_wrap_la_SOURCES) \
+	$(libgeocal_la_SOURCES) $(libnanobind_core_la_SOURCES) \
+	$(ecostress_archive_check_SOURCES) $(geocal_test_all_SOURCES) \
+	$(picmtch5_SOURCES)
+DIST_SOURCES = $(am___bindings_la_SOURCES_DIST) \
+	$(am___msp_wrap_la_SOURCES_DIST) \
 	$(am___swig_wrap_la_SOURCES_DIST) \
 	$(am__libgeocal_la_SOURCES_DIST) \
+	$(am__libnanobind_core_la_SOURCES_DIST) \
 	$(ecostress_archive_check_SOURCES) \
 	$(am__geocal_test_all_SOURCES_DIST) \
 	$(am__picmtch5_SOURCES_DIST)
@@ -2457,11 +2534,13 @@ am__can_run_installinfo = \
     n|no|NO) false;; \
     *) (install-info --version) >/dev/null 2>&1;; \
   esac
-am__pkgpythonmspswig_PYTHON_DIST = @swigmspsrc@/msp_wrap.py \
-	@swigmspsrc@/__init__.py
+am__pkgpythoncxx_PYTHON_DIST = @cxxpythonrules@/__init__.py \
+	@cxxpythonrules@/_nanobind_support.py
 am__py_compile = PYTHON=$(PYTHON) $(SHELL) $(py_compile)
 am__pep3147_tweak = \
   sed -e 's|\.py$$||' -e 's|[^/]*$$|__pycache__/&.*.pyc __pycache__/&.*.pyo|'
+am__pkgpythonmspswig_PYTHON_DIST = @swigmspsrc@/msp_wrap.py \
+	@swigmspsrc@/__init__.py
 py_compile = $(top_srcdir)/config/py-compile
 am__dist_afidspythonvdev_DATA_DIST =  \
 	$(srcdir)/$(srcgeocalbin)/picmtch5.pdf \
@@ -2481,8 +2560,9 @@ am__dist_afidspythonvdev_DATA_DIST =  \
 	$(srcdir)/$(srcpythonbin)/pair_ortho2.pdf \
 	$(srcdir)/$(srcpythonbin)/pan_sharpen.pdf
 DATA = $(dist_afidspythonvdev_DATA) $(etcafidspython_DATA) \
-	$(installafidspython_DATA) $(nodist_pkgpythonswig_DATA) \
-	$(pkgconfig_DATA) $(pkgpythonswig_DATA)
+	$(installafidspython_DATA) $(nodist_pkgpythoncxx_DATA) \
+	$(nodist_pkgpythonswig_DATA) $(pkgconfig_DATA) \
+	$(pkgpythoncxx_DATA) $(pkgpythonswig_DATA)
 am__geocalinc_HEADERS_DIST =  \
 	@cxxpythonrules@/lib/serialize_function.h \
 	@cxxpythonrules@/lib/serialize_shared_ptr.h \
@@ -2892,6 +2972,7 @@ CXXTEST_LOG_COMPILE = $(CXXTEST_LOG_COMPILER) $(AM_CXXTEST_LOG_FLAGS) \
 am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/bin/bin.am \
 	$(srcdir)/bindings/python/msp_swig/msp_swig.am \
 	$(srcdir)/bindings/python/python.am $(srcdir)/common.am \
+	$(srcdir)/cxx_python_rules/nanobind/nanobind.am \
 	$(srcdir)/geocal.am $(srcdir)/geocal.pc.in \
 	$(srcdir)/include.am $(srcdir)/lib/CartLab/cart_lab.am \
 	$(srcdir)/lib/GeoCalCore/Implementation/implementation.am \
@@ -2899,10 +2980,11 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/bin/bin.am \
 	$(srcdir)/lib/GeoCalCore/Support/support.am \
 	$(srcdir)/lib/GeoCalCore/geocal_core.am \
 	$(srcdir)/lib/Msp/msp.am $(srcdir)/lib/Mspi/mspi.am \
-	$(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/lib.am \
-	$(srcdir)/lib/test_suites.am $(srcdir)/python/bin/bin.am \
-	$(srcdir)/python/doc/doc_python.am $(srcdir)/python/python.am \
-	$(srcdir)/script/script.am $(srcdir)/swig_rules/swig_rules.am \
+	$(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/geocal_nb.am \
+	$(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am \
+	$(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am \
+	$(srcdir)/python/python.am $(srcdir)/script/script.am \
+	$(srcdir)/swig_rules/swig_rules.am \
 	$(srcdir)/unit_test_data/unit_test_data.am \
 	$(top_srcdir)/config/compile $(top_srcdir)/config/config.guess \
 	$(top_srcdir)/config/config.sub $(top_srcdir)/config/depcomp \
@@ -3071,6 +3153,9 @@ MSPI_SHARED_LIBS = @MSPI_SHARED_LIBS@
 MSP_CFLAGS = @MSP_CFLAGS@
 MSP_LIBS = @MSP_LIBS@
 MSP_PREFIX = @MSP_PREFIX@
+NANOBIND_CPPFLAGS = @NANOBIND_CPPFLAGS@
+NANOBIND_SRCDIR = @NANOBIND_SRCDIR@
+NANOBIND_VERSION = @NANOBIND_VERSION@
 NM = @NM@
 NMEDIT = @NMEDIT@
 OBJDUMP = @OBJDUMP@
@@ -3243,8 +3328,8 @@ noop =
 #=================================================================
 # libgeocal: The main library
 lib_LTLIBRARIES = libgeocal.la
-noinst_LTLIBRARIES = 
-bin_SCRIPTS = $(am__append_37) $(am__append_38)
+noinst_LTLIBRARIES = $(am__append_31)
+bin_SCRIPTS = $(am__append_40) $(am__append_41)
 dist_bin_SCRIPTS = $(srcdir)/$(srcpythonbin)/shelve_dir \
 	$(srcdir)/$(srcpythonbin)/shelve_show \
 	$(srcdir)/$(srcpythonbin)/shelve_igccol \
@@ -3289,7 +3374,7 @@ dist_bin_SCRIPTS = $(srcdir)/$(srcpythonbin)/shelve_dir \
 	$(srcdir)/$(srcpythonbin)/surface_image_project \
 	$(srcdir)/$(srcpythonbin)/create_kernel_json
 AM_LDFLAGS = 
-BUILT_SOURCES = $(am__append_16) $(am__append_35)
+BUILT_SOURCES = $(am__append_16) $(am__append_38)
 include_HEADERS = 
 # Test files
 
@@ -3317,11 +3402,16 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@cxxpythonrules@/lib/serialize_support.h.sample \
 	@cxxpythonrules@/lib/blitz_array_serialize_support.h.sample \
 	@cxxpythonrules@/lib/blitz_array_serialize_support.cc.sample \
+	@libgeocal@/geocal_nb_opaque.h \
 	@srcsupport@/unit_test_support.h \
 	@srcsupport@/derivative_test_support.h \
 	@srcsupport@/global_fixture.h @srcinterface@/matcher_fixture.h \
 	@srcinterface@/rpc_fixture.h @srcimplementation@/rsm_fixture.h \
 	@srcmsp@/msp.h @srcmsp@/README.md \
+	@cxxpythonrules@/nanobind/i_to_nanobind.py \
+	@cxxpythonrules@/nanobind/doxy2nanobind.py \
+	@cxxpythonrules@/nanobind/doxygen_nanobind.cfg \
+	@cxxpythonrules@/nanobind/README.md \
 	@geocalunittestdata@/RPC_PHR1B_P_201307191703469_SEN_646065101-001.XML \
 	@geocalunittestdata@/mspi_config_file_test.txt \
 	@geocalunittestdata@/mspi_config_file_test2.txt \
@@ -3504,7 +3594,7 @@ AM_TESTS_ENVIRONMENT = $(SANITIZER_CXX_ENV)
 # complain
 INSTALL_EXEC_HOOK = python-install
 INSTALL_DATA_HOOK = $(am__append_11) remove_stale_swig_python \
-	$(am__append_40)
+	$(am__append_43)
 UNINSTALL_HOOK = $(am__append_12) clean_install_python_doc
 CLEAN_HOOK = $(am__append_9) clean_unit_test $(am__append_13)
 INSTALLCHECK_HOOK = python-check
@@ -3920,7 +4010,7 @@ dist_afidspythonvdev_SCRIPTS =  \
 	$(srcdir)/$(srcpythonbin)/rpcorrsmfwd \
 	$(srcdir)/$(srcpythonbin)/rsm_improve \
 	$(srcdir)/$(srcpythonbin)/rsm_tiepoint \
-	$(srcdir)/$(srcpythonbin)/rsm_project $(am__append_39)
+	$(srcdir)/$(srcpythonbin)/rsm_project $(am__append_42)
 dist_afidspythonvdev_DATA = $(am__append_18) \
 	$(srcdir)/$(srcpythonbin)/sample_vicar_python.pdf \
 	$(srcdir)/$(srcpythonbin)/gtproj2.pdf \
@@ -4514,9 +4604,9 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcmspi@/air_mspi_l1b1_test.cc @srcmspi@/air_mspi_igc_test.cc \
 	@srcmspi@/air_mspi_igc_collection_test.cc \
 	@srcoco3@/jia_sample_test.cc
-_msp_wrap_la_SOURCES = @srcmsp@/msp.cc $(am__append_34)
+_msp_wrap_la_SOURCES = @srcmsp@/msp.cc $(am__append_37)
 MSP_SWIG_SRC = @swigmspsrc@/msp_wrap.cc
-_msp_wrap_la_CPPFLAGS = -I$(abs_srcdir)/@srcmsp@ $(am__append_33)
+_msp_wrap_la_CPPFLAGS = -I$(abs_srcdir)/@srcmsp@ $(am__append_36)
 libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS)
 libgeocal_la_CFLAGS = $(AM_CFLAGS)
 libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) \
@@ -4595,7 +4685,7 @@ ecostress_archive_check_CPPFLAGS = $(geocal_test_all_CPPFLAGS)
 # The C++ tests run each test case in test_runs/<suite>/<case>/
 # (GlobalFixture); the VICAR tests read the PDF file lib/dummy.pdf from
 # the source tree.
-MOSTLYCLEANFILES = swig_pyi/__init__.pyi
+MOSTLYCLEANFILES = swig_pyi/__init__.pyi $(am__append_33)
 @WITH_DOCUMENTATION_TRUE@geocaldocdir = ${datarootdir}/doc/geocal
 @WITH_DOCUMENTATION_TRUE@geocaldocsearchdir = ${geocaldocdir}/html/search
 
@@ -4686,6 +4776,22 @@ _swig_wrap_la_LDFLAGS = -module -avoid-version
 _swig_wrap_la_LIBADD = $(SWIG_LIBADD)
 _swig_wrap_la_SOURCES = $(COMPILE_SWIG_SRC) $(ADDITONAL_SWIG_SRC) \
 	@swigsrc@/swig_wrap.cc
+
+#=================================================================
+# The nanobind python bindings: the module geocal_cxx._bindings, built by
+# cxx_python_rules/nanobind/nanobind.am (included from include.am, then
+# lib/geocal_nb.am). Each binding file (foo_bar_nb.cc) is beside its
+# header and added to NB_SRC in that directory's .am file.
+pkgpythoncxxdir = $(prefix)/@pythondir@/geocal_cxx
+pkgpythoncxx_LTLIBRARIES = $(am__append_32)
+NB_SRC = @libgeocal@/geocal_nb_module.cc \
+	@libgeocal@/serialize_function_nb.cc \
+	@srcsupport@/generic_object_nb.cc \
+	@srcsupport@/geocal_exception_nb.cc
+NB_LIBADD = libgeocal.la
+# Docstrings come from the documented headers in the source tree, not the
+# two configuration headers configure writes in the build directory.
+NB_DOXYGEN_INPUT = $(addprefix $(srcdir)/, $(filter-out %/geocal_config.h %/geocal_external_config.h, $(filter %.h, $(geocalinc_HEADERS))))
 
 # Generated by script/test_suites.py (make update-test-suites); don't edit.
 # The top-level Boost test suites of geocal_test_all, longest first, each a
@@ -4922,8 +5028,37 @@ GEOCAL_TEST_DISABLED =
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@	$(GDAL_CFLAGS) \
 @HAVE_CARTO_TRUE@@HAVE_FFTW_TRUE@@HAVE_VICAR_RTL_TRUE@	$(HDF5_CFLAGS)
 DISTCLEANFILES = @srcsupport@/geocal_config.h @srcsupport@/geocal_external_config.h
+@BUILD_PYTHON_BINDINGS_TRUE@libnanobind_core_la_SOURCES = @cxxpythonrules@/nanobind/nb_combined.cc
+@BUILD_PYTHON_BINDINGS_TRUE@libnanobind_core_la_CPPFLAGS = $(PYTHON_CPPFLAGS) $(NANOBIND_CPPFLAGS) -I$(NANOBIND_SRCDIR)
+@BUILD_PYTHON_BINDINGS_TRUE@libnanobind_core_la_CXXFLAGS = -std=c++23 -O2 -fPIC -fvisibility=hidden -fno-strict-aliasing
+@BUILD_PYTHON_BINDINGS_TRUE@_bindings_la_SOURCES = $(NB_SRC) \
+@BUILD_PYTHON_BINDINGS_TRUE@	@cxxpythonrules@/nanobind/cxx_python_rules_nb.cc
+@BUILD_PYTHON_BINDINGS_TRUE@nodist__bindings_la_SOURCES = nb_docstrings.cc
+@BUILD_PYTHON_BINDINGS_TRUE@_bindings_la_CPPFLAGS = $(AM_CPPFLAGS) \
+@BUILD_PYTHON_BINDINGS_TRUE@	$(PYTHON_CPPFLAGS) \
+@BUILD_PYTHON_BINDINGS_TRUE@	$(NANOBIND_CPPFLAGS) \
+@BUILD_PYTHON_BINDINGS_TRUE@	-I$(srcdir)/@cxxpythonrules@/nanobind \
+@BUILD_PYTHON_BINDINGS_TRUE@	-I$(srcdir)/@cxxpythonrules@/lib \
+@BUILD_PYTHON_BINDINGS_TRUE@	-DCXX_PYTHON_RULES_NB_PACKAGE='"$(notdir \
+@BUILD_PYTHON_BINDINGS_TRUE@	$(pkgpythoncxxdir))"' \
+@BUILD_PYTHON_BINDINGS_TRUE@	$(libgeocal_la_CPPFLAGS)
+# Not -fvisibility=hidden (nanobind recommends it, and nanobind's own code
+# above has it): the binding code instantiates Boost.Serialization
+# templates for library classes (director serialization), and with hidden
+# visibility the module gets its own copies of their singletons, separate
+# from the library's, which breaks serialization of those classes.
+@BUILD_PYTHON_BINDINGS_TRUE@_bindings_la_CXXFLAGS = $(AM_CXXFLAGS) \
+@BUILD_PYTHON_BINDINGS_TRUE@	$(GEOCAL_WARN_CXXFLAGS)
+# No -lpython: the interpreter provides the symbols.
+@BUILD_PYTHON_BINDINGS_TRUE@_bindings_la_LDFLAGS = -module -avoid-version -shared
+@BUILD_PYTHON_BINDINGS_TRUE@_bindings_la_LIBADD = libnanobind_core.la $(NB_LIBADD)
+@BUILD_PYTHON_BINDINGS_TRUE@pkgpythoncxx_PYTHON =  \
+@BUILD_PYTHON_BINDINGS_TRUE@	@cxxpythonrules@/__init__.py \
+@BUILD_PYTHON_BINDINGS_TRUE@	@cxxpythonrules@/_nanobind_support.py
+@BUILD_PYTHON_BINDINGS_TRUE@pkgpythoncxx_DATA = @cxxpythonrules@/py.typed
+@BUILD_PYTHON_BINDINGS_TRUE@nodist_pkgpythoncxx_DATA = nb_pyi/_bindings.pyi
 pkgpythonswigdir = $(prefix)/@pythondir@/geocal_swig
-COMPILE_SWIG_SRC = $(SWIG_SRC) $(am__append_31) $(am__append_32)
+COMPILE_SWIG_SRC = $(SWIG_SRC) $(am__append_34) $(am__append_35)
 FULL_SWIG_SRC = $(SWIG_SRC) $(SWIG_SRC_HDF5) $(SWIG_SRC_GDAL)
 CONDITIONAL_SWIG_SRC = $(SWIG_SRC) HAVE_HDF5 $(SWIG_SRC_HDF5) \
 	HAVE_GDAL $(SWIG_SRC_GDAL)
@@ -4942,7 +5077,7 @@ SWIG_LIBADD = libgeocal.la
 @HAVE_MSP_TRUE@_msp_wrap_la_LDFLAGS = -module -avoid-version \
 @HAVE_MSP_TRUE@	$(MSP_LIBS) -ldl
 installafidspython_DATA = @srcpythonscript@/setup_geocal.csh \
-	@srcpythonscript@/setup_geocal.sh $(am__append_36)
+	@srcpythonscript@/setup_geocal.sh $(am__append_39)
 etcafidspython_DATA = @srcpythonscript@/setup_afids_python.csh @srcpythonscript@/setup_afids_python.sh
 @HAVE_AFIDS_DATA_FALSE@setup_afids_data = :
 @HAVE_AFIDS_DATA_TRUE@setup_afids_data = source $(AFIDS_DATA)/setup_afids_data.sh
@@ -4973,7 +5108,7 @@ all: $(BUILT_SOURCES)
 .SUFFIXES: .cc .cxxtest .cxxtest$(EXEEXT) .lo .log .o .obj .trs
 am--refresh: Makefile
 	@:
-$(srcdir)/Makefile.in: @MAINTAINER_MODE_TRUE@ $(srcdir)/Makefile.am $(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__configure_deps)
+$(srcdir)/Makefile.in: @MAINTAINER_MODE_TRUE@ $(srcdir)/Makefile.am $(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/cxx_python_rules/nanobind/nanobind.am $(srcdir)/lib/geocal_nb.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__configure_deps)
 	@for dep in $?; do \
 	  case '$(am__configure_deps)' in \
 	    *$$dep*) \
@@ -4995,7 +5130,7 @@ Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	    echo ' cd $(top_builddir) && $(SHELL) ./config.status $@ $(am__maybe_remake_depfiles)'; \
 	    cd $(top_builddir) && $(SHELL) ./config.status $@ $(am__maybe_remake_depfiles);; \
 	esac;
-$(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__empty):
+$(srcdir)/common.am $(srcdir)/include.am $(srcdir)/geocal.am $(srcdir)/swig_rules/swig_rules.am $(srcdir)/lib/lib.am $(srcdir)/lib/test_suites.am $(srcdir)/bin/bin.am $(srcdir)/lib/GeoCalCore/geocal_core.am $(srcdir)/lib/GeoCalCore/Support/support.am $(srcdir)/lib/GeoCalCore/Interface/interface.am $(srcdir)/lib/GeoCalCore/Implementation/implementation.am $(srcdir)/lib/CartLab/cart_lab.am $(srcdir)/lib/Mspi/mspi.am $(srcdir)/lib/Oco3/oco3.am $(srcdir)/lib/Msp/msp.am $(srcdir)/cxx_python_rules/nanobind/nanobind.am $(srcdir)/lib/geocal_nb.am $(srcdir)/bindings/python/python.am $(srcdir)/bindings/python/msp_swig/msp_swig.am $(srcdir)/unit_test_data/unit_test_data.am $(srcdir)/script/script.am $(srcdir)/python/python.am $(srcdir)/python/bin/bin.am $(srcdir)/python/doc/doc_python.am $(am__empty):
 
 $(top_builddir)/config.status: $(top_srcdir)/configure $(CONFIG_STATUS_DEPENDENCIES)
 	$(SHELL) ./config.status --recheck
@@ -5179,6 +5314,39 @@ clean-noinstLTLIBRARIES:
 	echo rm -f $${locs}; \
 	$(am__rm_f) $${locs}
 
+install-pkgpythoncxxLTLIBRARIES: $(pkgpythoncxx_LTLIBRARIES)
+	@$(NORMAL_INSTALL)
+	@list='$(pkgpythoncxx_LTLIBRARIES)'; test -n "$(pkgpythoncxxdir)" || list=; \
+	list2=; for p in $$list; do \
+	  if test -f $$p; then \
+	    list2="$$list2 $$p"; \
+	  else :; fi; \
+	done; \
+	test -z "$$list2" || { \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(pkgpythoncxxdir)" || exit 1; \
+	  echo " $(LIBTOOL) $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=install $(INSTALL) $(INSTALL_STRIP_FLAG) $$list2 '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(LIBTOOL) $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=install $(INSTALL) $(INSTALL_STRIP_FLAG) $$list2 "$(DESTDIR)$(pkgpythoncxxdir)"; \
+	}
+
+uninstall-pkgpythoncxxLTLIBRARIES:
+	@$(NORMAL_UNINSTALL)
+	@list='$(pkgpythoncxx_LTLIBRARIES)'; test -n "$(pkgpythoncxxdir)" || list=; \
+	for p in $$list; do \
+	  $(am__strip_dir) \
+	  echo " $(LIBTOOL) $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=uninstall rm -f '$(DESTDIR)$(pkgpythoncxxdir)/$$f'"; \
+	  $(LIBTOOL) $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=uninstall rm -f "$(DESTDIR)$(pkgpythoncxxdir)/$$f"; \
+	done
+
+clean-pkgpythoncxxLTLIBRARIES:
+	-$(am__rm_f) $(pkgpythoncxx_LTLIBRARIES)
+	@list='$(pkgpythoncxx_LTLIBRARIES)'; \
+	locs=`for p in $$list; do echo $$p; done | \
+	      sed 's|^[^/]*$$|.|; s|/[^/]*$$||; s|$$|/so_locations|' | \
+	      sort -u`; \
+	echo rm -f $${locs}; \
+	$(am__rm_f) $${locs}
+
 install-pkgpythonmspswigLTLIBRARIES: $(pkgpythonmspswig_LTLIBRARIES)
 	@$(NORMAL_INSTALL)
 	@list='$(pkgpythonmspswig_LTLIBRARIES)'; test -n "$(pkgpythonmspswigdir)" || list=; \
@@ -5244,6 +5412,42 @@ clean-pkgpythonswigLTLIBRARIES:
 	      sort -u`; \
 	echo rm -f $${locs}; \
 	$(am__rm_f) $${locs}
+@libgeocal@/$(am__dirstamp):
+	@$(MKDIR_P) @libgeocal@
+	@: >>@libgeocal@/$(am__dirstamp)
+@libgeocal@/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) @libgeocal@/$(DEPDIR)
+	@: >>@libgeocal@/$(DEPDIR)/$(am__dirstamp)
+@libgeocal@/_bindings_la-geocal_nb_module.lo:  \
+	@libgeocal@/$(am__dirstamp) \
+	@libgeocal@/$(DEPDIR)/$(am__dirstamp)
+@libgeocal@/_bindings_la-serialize_function_nb.lo:  \
+	@libgeocal@/$(am__dirstamp) \
+	@libgeocal@/$(DEPDIR)/$(am__dirstamp)
+@srcsupport@/$(am__dirstamp):
+	@$(MKDIR_P) @srcsupport@
+	@: >>@srcsupport@/$(am__dirstamp)
+@srcsupport@/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) @srcsupport@/$(DEPDIR)
+	@: >>@srcsupport@/$(DEPDIR)/$(am__dirstamp)
+@srcsupport@/_bindings_la-generic_object_nb.lo:  \
+	@srcsupport@/$(am__dirstamp) \
+	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
+@srcsupport@/_bindings_la-geocal_exception_nb.lo:  \
+	@srcsupport@/$(am__dirstamp) \
+	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
+@cxxpythonrules@/nanobind/$(am__dirstamp):
+	@$(MKDIR_P) @cxxpythonrules@/nanobind
+	@: >>@cxxpythonrules@/nanobind/$(am__dirstamp)
+@cxxpythonrules@/nanobind/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) @cxxpythonrules@/nanobind/$(DEPDIR)
+	@: >>@cxxpythonrules@/nanobind/$(DEPDIR)/$(am__dirstamp)
+@cxxpythonrules@/nanobind/_bindings_la-cxx_python_rules_nb.lo:  \
+	@cxxpythonrules@/nanobind/$(am__dirstamp) \
+	@cxxpythonrules@/nanobind/$(DEPDIR)/$(am__dirstamp)
+
+_bindings.la: $(_bindings_la_OBJECTS) $(_bindings_la_DEPENDENCIES) $(EXTRA__bindings_la_DEPENDENCIES) 
+	$(AM_JOBSERVER)$(AM_V_CXXLD)$(_bindings_la_LINK) $(am__bindings_la_rpath) $(_bindings_la_OBJECTS) $(_bindings_la_LIBADD) $(LIBS)
 @srcmsp@/$(am__dirstamp):
 	@$(MKDIR_P) @srcmsp@
 	@: >>@srcmsp@/$(am__dirstamp)
@@ -5738,12 +5942,6 @@ _swig_wrap.la: $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_DEPENDENCIES) $(EXTRA__s
 @cxxpythonrules@/lib/libgeocal_la-blitz_mdspan.lo:  \
 	@cxxpythonrules@/lib/$(am__dirstamp) \
 	@cxxpythonrules@/lib/$(DEPDIR)/$(am__dirstamp)
-@srcsupport@/$(am__dirstamp):
-	@$(MKDIR_P) @srcsupport@
-	@: >>@srcsupport@/$(am__dirstamp)
-@srcsupport@/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) @srcsupport@/$(DEPDIR)
-	@: >>@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/libgeocal_la-geocal_thread_pool.lo:  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
@@ -6390,6 +6588,12 @@ _swig_wrap.la: $(_swig_wrap_la_OBJECTS) $(_swig_wrap_la_DEPENDENCIES) $(EXTRA__s
 
 libgeocal.la: $(libgeocal_la_OBJECTS) $(libgeocal_la_DEPENDENCIES) $(EXTRA_libgeocal_la_DEPENDENCIES) 
 	$(AM_JOBSERVER)$(AM_V_CXXLD)$(libgeocal_la_LINK) -rpath $(libdir) $(libgeocal_la_OBJECTS) $(libgeocal_la_LIBADD) $(LIBS)
+@cxxpythonrules@/nanobind/libnanobind_core_la-nb_combined.lo:  \
+	@cxxpythonrules@/nanobind/$(am__dirstamp) \
+	@cxxpythonrules@/nanobind/$(DEPDIR)/$(am__dirstamp)
+
+libnanobind_core.la: $(libnanobind_core_la_OBJECTS) $(libnanobind_core_la_DEPENDENCIES) $(EXTRA_libnanobind_core_la_DEPENDENCIES) 
+	$(AM_JOBSERVER)$(AM_V_CXXLD)$(libnanobind_core_la_LINK) $(am_libnanobind_core_la_rpath) $(libnanobind_core_la_OBJECTS) $(libnanobind_core_la_LIBADD) $(LIBS)
 @srcimplementation@/ecostress_archive_check-ecostress_archive_check.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
@@ -6397,12 +6601,6 @@ libgeocal.la: $(libgeocal_la_OBJECTS) $(libgeocal_la_DEPENDENCIES) $(EXTRA_libge
 ecostress_archive_check$(EXEEXT): $(ecostress_archive_check_OBJECTS) $(ecostress_archive_check_DEPENDENCIES) $(EXTRA_ecostress_archive_check_DEPENDENCIES) 
 	$(AM_JOBSERVER)@rm -f ecostress_archive_check$(EXEEXT)
 	$(AM_JOBSERVER)$(AM_V_CXXLD)$(ecostress_archive_check_LINK) $(ecostress_archive_check_OBJECTS) $(ecostress_archive_check_LDADD) $(LIBS)
-@libgeocal@/$(am__dirstamp):
-	@$(MKDIR_P) @libgeocal@
-	@: >>@libgeocal@/$(am__dirstamp)
-@libgeocal@/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) @libgeocal@/$(DEPDIR)
-	@: >>@libgeocal@/$(DEPDIR)/$(am__dirstamp)
 @libgeocal@/geocal_test_all-test_all.$(OBJEXT):  \
 	@libgeocal@/$(am__dirstamp) \
 	@libgeocal@/$(DEPDIR)/$(am__dirstamp)
@@ -7165,7 +7363,10 @@ mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
 	-rm -f @cxxpythonrules@/lib/*.$(OBJEXT)
 	-rm -f @cxxpythonrules@/lib/*.lo
+	-rm -f @cxxpythonrules@/nanobind/*.$(OBJEXT)
+	-rm -f @cxxpythonrules@/nanobind/*.lo
 	-rm -f @libgeocal@/*.$(OBJEXT)
+	-rm -f @libgeocal@/*.lo
 	-rm -f @srccartlab@/*.$(OBJEXT)
 	-rm -f @srccartlab@/*.lo
 	-rm -f @srcgeocalbin@/*.$(OBJEXT)
@@ -7189,10 +7390,15 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/_bindings_la-nb_docstrings.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/nanobind/$(DEPDIR)/_bindings_la-cxx_python_rules_nb.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@cxxpythonrules@/nanobind/$(DEPDIR)/libnanobind_core_la-nb_combined.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@libgeocal@/$(DEPDIR)/_bindings_la-geocal_nb_module.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@libgeocal@/$(DEPDIR)/_bindings_la-serialize_function_nb.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@libgeocal@/$(DEPDIR)/geocal_test_all-test_all.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srccartlab@/$(DEPDIR)/geocal_test_all-argus_orbit_test.Po@am__quote@ # am--include-marker
@@ -7579,6 +7785,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcmspi@/$(DEPDIR)/libgeocal_la-usgs_dem.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcoco3@/$(DEPDIR)/geocal_test_all-jia_sample_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcoco3@/$(DEPDIR)/libgeocal_la-jia_sample.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/_bindings_la-generic_object_nb.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/_bindings_la-geocal_exception_nb.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-array_ad_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-auto_derivative_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-blitz_array_serialize_support_test.Po@am__quote@ # am--include-marker
@@ -7884,6 +8092,48 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='$<' object='$@' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LTCXXCOMPILE) -c -o $@ $<
+
+@libgeocal@/_bindings_la-geocal_nb_module.lo: @libgeocal@/geocal_nb_module.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -MT @libgeocal@/_bindings_la-geocal_nb_module.lo -MD -MP -MF @libgeocal@/$(DEPDIR)/_bindings_la-geocal_nb_module.Tpo -c -o @libgeocal@/_bindings_la-geocal_nb_module.lo `test -f '@libgeocal@/geocal_nb_module.cc' || echo '$(srcdir)/'`@libgeocal@/geocal_nb_module.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @libgeocal@/$(DEPDIR)/_bindings_la-geocal_nb_module.Tpo @libgeocal@/$(DEPDIR)/_bindings_la-geocal_nb_module.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@libgeocal@/geocal_nb_module.cc' object='@libgeocal@/_bindings_la-geocal_nb_module.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -c -o @libgeocal@/_bindings_la-geocal_nb_module.lo `test -f '@libgeocal@/geocal_nb_module.cc' || echo '$(srcdir)/'`@libgeocal@/geocal_nb_module.cc
+
+@libgeocal@/_bindings_la-serialize_function_nb.lo: @libgeocal@/serialize_function_nb.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -MT @libgeocal@/_bindings_la-serialize_function_nb.lo -MD -MP -MF @libgeocal@/$(DEPDIR)/_bindings_la-serialize_function_nb.Tpo -c -o @libgeocal@/_bindings_la-serialize_function_nb.lo `test -f '@libgeocal@/serialize_function_nb.cc' || echo '$(srcdir)/'`@libgeocal@/serialize_function_nb.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @libgeocal@/$(DEPDIR)/_bindings_la-serialize_function_nb.Tpo @libgeocal@/$(DEPDIR)/_bindings_la-serialize_function_nb.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@libgeocal@/serialize_function_nb.cc' object='@libgeocal@/_bindings_la-serialize_function_nb.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -c -o @libgeocal@/_bindings_la-serialize_function_nb.lo `test -f '@libgeocal@/serialize_function_nb.cc' || echo '$(srcdir)/'`@libgeocal@/serialize_function_nb.cc
+
+@srcsupport@/_bindings_la-generic_object_nb.lo: @srcsupport@/generic_object_nb.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/_bindings_la-generic_object_nb.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/_bindings_la-generic_object_nb.Tpo -c -o @srcsupport@/_bindings_la-generic_object_nb.lo `test -f '@srcsupport@/generic_object_nb.cc' || echo '$(srcdir)/'`@srcsupport@/generic_object_nb.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/_bindings_la-generic_object_nb.Tpo @srcsupport@/$(DEPDIR)/_bindings_la-generic_object_nb.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/generic_object_nb.cc' object='@srcsupport@/_bindings_la-generic_object_nb.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/_bindings_la-generic_object_nb.lo `test -f '@srcsupport@/generic_object_nb.cc' || echo '$(srcdir)/'`@srcsupport@/generic_object_nb.cc
+
+@srcsupport@/_bindings_la-geocal_exception_nb.lo: @srcsupport@/geocal_exception_nb.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/_bindings_la-geocal_exception_nb.lo -MD -MP -MF @srcsupport@/$(DEPDIR)/_bindings_la-geocal_exception_nb.Tpo -c -o @srcsupport@/_bindings_la-geocal_exception_nb.lo `test -f '@srcsupport@/geocal_exception_nb.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_exception_nb.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/_bindings_la-geocal_exception_nb.Tpo @srcsupport@/$(DEPDIR)/_bindings_la-geocal_exception_nb.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_exception_nb.cc' object='@srcsupport@/_bindings_la-geocal_exception_nb.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/_bindings_la-geocal_exception_nb.lo `test -f '@srcsupport@/geocal_exception_nb.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_exception_nb.cc
+
+@cxxpythonrules@/nanobind/_bindings_la-cxx_python_rules_nb.lo: @cxxpythonrules@/nanobind/cxx_python_rules_nb.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -MT @cxxpythonrules@/nanobind/_bindings_la-cxx_python_rules_nb.lo -MD -MP -MF @cxxpythonrules@/nanobind/$(DEPDIR)/_bindings_la-cxx_python_rules_nb.Tpo -c -o @cxxpythonrules@/nanobind/_bindings_la-cxx_python_rules_nb.lo `test -f '@cxxpythonrules@/nanobind/cxx_python_rules_nb.cc' || echo '$(srcdir)/'`@cxxpythonrules@/nanobind/cxx_python_rules_nb.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @cxxpythonrules@/nanobind/$(DEPDIR)/_bindings_la-cxx_python_rules_nb.Tpo @cxxpythonrules@/nanobind/$(DEPDIR)/_bindings_la-cxx_python_rules_nb.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@cxxpythonrules@/nanobind/cxx_python_rules_nb.cc' object='@cxxpythonrules@/nanobind/_bindings_la-cxx_python_rules_nb.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -c -o @cxxpythonrules@/nanobind/_bindings_la-cxx_python_rules_nb.lo `test -f '@cxxpythonrules@/nanobind/cxx_python_rules_nb.cc' || echo '$(srcdir)/'`@cxxpythonrules@/nanobind/cxx_python_rules_nb.cc
+
+_bindings_la-nb_docstrings.lo: nb_docstrings.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -MT _bindings_la-nb_docstrings.lo -MD -MP -MF $(DEPDIR)/_bindings_la-nb_docstrings.Tpo -c -o _bindings_la-nb_docstrings.lo `test -f 'nb_docstrings.cc' || echo '$(srcdir)/'`nb_docstrings.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/_bindings_la-nb_docstrings.Tpo $(DEPDIR)/_bindings_la-nb_docstrings.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='nb_docstrings.cc' object='_bindings_la-nb_docstrings.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_bindings_la_CPPFLAGS) $(CPPFLAGS) $(_bindings_la_CXXFLAGS) $(CXXFLAGS) -c -o _bindings_la-nb_docstrings.lo `test -f 'nb_docstrings.cc' || echo '$(srcdir)/'`nb_docstrings.cc
 
 @srcmsp@/_msp_wrap_la-msp.lo: @srcmsp@/msp.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(_msp_wrap_la_CPPFLAGS) $(CPPFLAGS) $(_msp_wrap_la_CXXFLAGS) $(CXXFLAGS) -MT @srcmsp@/_msp_wrap_la-msp.lo -MD -MP -MF @srcmsp@/$(DEPDIR)/_msp_wrap_la-msp.Tpo -c -o @srcmsp@/_msp_wrap_la-msp.lo `test -f '@srcmsp@/msp.cc' || echo '$(srcdir)/'`@srcmsp@/msp.cc
@@ -11007,6 +11257,13 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libgeocal_la_CPPFLAGS) $(CPPFLAGS) $(libgeocal_la_CXXFLAGS) $(CXXFLAGS) -c -o @srcoco3@/libgeocal_la-jia_sample.lo `test -f '@srcoco3@/jia_sample.cc' || echo '$(srcdir)/'`@srcoco3@/jia_sample.cc
 
+@cxxpythonrules@/nanobind/libnanobind_core_la-nb_combined.lo: @cxxpythonrules@/nanobind/nb_combined.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libnanobind_core_la_CPPFLAGS) $(CPPFLAGS) $(libnanobind_core_la_CXXFLAGS) $(CXXFLAGS) -MT @cxxpythonrules@/nanobind/libnanobind_core_la-nb_combined.lo -MD -MP -MF @cxxpythonrules@/nanobind/$(DEPDIR)/libnanobind_core_la-nb_combined.Tpo -c -o @cxxpythonrules@/nanobind/libnanobind_core_la-nb_combined.lo `test -f '@cxxpythonrules@/nanobind/nb_combined.cc' || echo '$(srcdir)/'`@cxxpythonrules@/nanobind/nb_combined.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @cxxpythonrules@/nanobind/$(DEPDIR)/libnanobind_core_la-nb_combined.Tpo @cxxpythonrules@/nanobind/$(DEPDIR)/libnanobind_core_la-nb_combined.Plo
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@cxxpythonrules@/nanobind/nb_combined.cc' object='@cxxpythonrules@/nanobind/libnanobind_core_la-nb_combined.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CXX $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libnanobind_core_la_CPPFLAGS) $(CPPFLAGS) $(libnanobind_core_la_CXXFLAGS) $(CXXFLAGS) -c -o @cxxpythonrules@/nanobind/libnanobind_core_la-nb_combined.lo `test -f '@cxxpythonrules@/nanobind/nb_combined.cc' || echo '$(srcdir)/'`@cxxpythonrules@/nanobind/nb_combined.cc
+
 @srcimplementation@/ecostress_archive_check-ecostress_archive_check.o: @srcimplementation@/ecostress_archive_check.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(ecostress_archive_check_CPPFLAGS) $(CPPFLAGS) $(ecostress_archive_check_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/ecostress_archive_check-ecostress_archive_check.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/ecostress_archive_check-ecostress_archive_check.Tpo -c -o @srcimplementation@/ecostress_archive_check-ecostress_archive_check.o `test -f '@srcimplementation@/ecostress_archive_check.cc' || echo '$(srcdir)/'`@srcimplementation@/ecostress_archive_check.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/ecostress_archive_check-ecostress_archive_check.Tpo @srcimplementation@/$(DEPDIR)/ecostress_archive_check-ecostress_archive_check.Po
@@ -14079,6 +14336,8 @@ mostlyclean-libtool:
 clean-libtool:
 	-rm -rf .libs _libs
 	-rm -rf @cxxpythonrules@/lib/.libs @cxxpythonrules@/lib/_libs
+	-rm -rf @cxxpythonrules@/nanobind/.libs @cxxpythonrules@/nanobind/_libs
+	-rm -rf @libgeocal@/.libs @libgeocal@/_libs
 	-rm -rf @srccartlab@/.libs @srccartlab@/_libs
 	-rm -rf @srcimplementation@/.libs @srcimplementation@/_libs
 	-rm -rf @srcinterface@/.libs @srcinterface@/_libs
@@ -14091,6 +14350,47 @@ clean-libtool:
 
 distclean-libtool:
 	-rm -f libtool config.lt
+install-pkgpythoncxxPYTHON: $(pkgpythoncxx_PYTHON)
+	@$(NORMAL_INSTALL)
+	@list='$(pkgpythoncxx_PYTHON)'; dlist=; list2=; test -n "$(pkgpythoncxxdir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(pkgpythoncxxdir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then b=; else b="$(srcdir)/"; fi; \
+	  if test -f $$b$$p; then \
+	    $(am__strip_dir) \
+	    dlist="$$dlist $$f"; \
+	    list2="$$list2 $$b$$p"; \
+	  else :; fi; \
+	done; \
+	for file in $$list2; do echo $$file; done | $(am__base_list) | \
+	while read files; do \
+	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(pkgpythoncxxdir)" || exit $$?; \
+	done || exit $$?; \
+	if test -n "$$dlist"; then \
+	  $(am__py_compile) --destdir "$(DESTDIR)" \
+	                    --basedir "$(pkgpythoncxxdir)" $$dlist; \
+	else :; fi
+
+uninstall-pkgpythoncxxPYTHON:
+	@$(NORMAL_UNINSTALL)
+	@list='$(pkgpythoncxx_PYTHON)'; test -n "$(pkgpythoncxxdir)" || list=; \
+	py_files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
+	test -n "$$py_files" || exit 0; \
+	dir='$(DESTDIR)$(pkgpythoncxxdir)'; \
+	pyc_files=`echo "$$py_files" | sed 's|$$|c|'`; \
+	pyo_files=`echo "$$py_files" | sed 's|$$|o|'`; \
+	st=0; \
+	for files in "$$py_files" "$$pyc_files" "$$pyo_files"; do \
+	  $(am__uninstall_files_from_dir) || st=$$?; \
+	done; \
+	dir='$(DESTDIR)$(pkgpythoncxxdir)'; \
+	files=`echo "$$py_files" | $(am__pep3147_tweak)`; \
+	$(am__uninstall_files_from_dir) || st=$$?; \
+	exit $$st
 install-pkgpythonmspswigPYTHON: $(pkgpythonmspswig_PYTHON)
 	@$(NORMAL_INSTALL)
 	@list='$(pkgpythonmspswig_PYTHON)'; dlist=; list2=; test -n "$(pkgpythonmspswigdir)" || list=; \
@@ -14236,6 +14536,27 @@ uninstall-installafidspythonDATA:
 	@list='$(installafidspython_DATA)'; test -n "$(installafidspythondir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(installafidspythondir)'; $(am__uninstall_files_from_dir)
+install-nodist_pkgpythoncxxDATA: $(nodist_pkgpythoncxx_DATA)
+	@$(NORMAL_INSTALL)
+	@list='$(nodist_pkgpythoncxx_DATA)'; test -n "$(pkgpythoncxxdir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(pkgpythoncxxdir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  echo "$$d$$p"; \
+	done | $(am__base_list) | \
+	while read files; do \
+	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(pkgpythoncxxdir)" || exit $$?; \
+	done
+
+uninstall-nodist_pkgpythoncxxDATA:
+	@$(NORMAL_UNINSTALL)
+	@list='$(nodist_pkgpythoncxx_DATA)'; test -n "$(pkgpythoncxxdir)" || list=; \
+	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
+	dir='$(DESTDIR)$(pkgpythoncxxdir)'; $(am__uninstall_files_from_dir)
 install-nodist_pkgpythonswigDATA: $(nodist_pkgpythonswig_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(nodist_pkgpythonswig_DATA)'; test -n "$(pkgpythonswigdir)" || list=; \
@@ -14278,6 +14599,27 @@ uninstall-pkgconfigDATA:
 	@list='$(pkgconfig_DATA)'; test -n "$(pkgconfigdir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(pkgconfigdir)'; $(am__uninstall_files_from_dir)
+install-pkgpythoncxxDATA: $(pkgpythoncxx_DATA)
+	@$(NORMAL_INSTALL)
+	@list='$(pkgpythoncxx_DATA)'; test -n "$(pkgpythoncxxdir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(pkgpythoncxxdir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  echo "$$d$$p"; \
+	done | $(am__base_list) | \
+	while read files; do \
+	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(pkgpythoncxxdir)" || exit $$?; \
+	done
+
+uninstall-pkgpythoncxxDATA:
+	@$(NORMAL_UNINSTALL)
+	@list='$(pkgpythoncxx_DATA)'; test -n "$(pkgpythoncxxdir)" || list=; \
+	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
+	dir='$(DESTDIR)$(pkgpythoncxxdir)'; $(am__uninstall_files_from_dir)
 install-pkgpythonswigDATA: $(pkgpythonswig_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(pkgpythonswig_DATA)'; test -n "$(pkgpythonswigdir)" || list=; \
@@ -14921,12 +15263,14 @@ install-binPROGRAMS: install-libLTLIBRARIES
 
 install-checkPROGRAMS: install-libLTLIBRARIES
 
+install-pkgpythoncxxLTLIBRARIES: install-libLTLIBRARIES
+
 install-pkgpythonmspswigLTLIBRARIES: install-libLTLIBRARIES
 
 install-pkgpythonswigLTLIBRARIES: install-libLTLIBRARIES
 
 installdirs:
-	for dir in "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgpythonmspswigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(pkgpythonmspswigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(etcafidspythondir)" "$(DESTDIR)$(installafidspythondir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(geocalincdir)" "$(DESTDIR)$(geocalswigincdir)" "$(DESTDIR)$(includedir)" "$(DESTDIR)$(swigincdir)"; do \
+	for dir in "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspswigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspswigdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(etcafidspythondir)" "$(DESTDIR)$(installafidspythondir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonswigdir)" "$(DESTDIR)$(geocalincdir)" "$(DESTDIR)$(geocalswigincdir)" "$(DESTDIR)$(includedir)" "$(DESTDIR)$(swigincdir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: $(BUILT_SOURCES)
@@ -14964,6 +15308,8 @@ distclean-generic:
 	-$(am__rm_f) $(DISTCLEANFILES)
 	-$(am__rm_f) @cxxpythonrules@/lib/$(DEPDIR)/$(am__dirstamp)
 	-$(am__rm_f) @cxxpythonrules@/lib/$(am__dirstamp)
+	-$(am__rm_f) @cxxpythonrules@/nanobind/$(DEPDIR)/$(am__dirstamp)
+	-$(am__rm_f) @cxxpythonrules@/nanobind/$(am__dirstamp)
 	-$(am__rm_f) @libgeocal@/$(DEPDIR)/$(am__dirstamp)
 	-$(am__rm_f) @libgeocal@/$(am__dirstamp)
 	-$(am__rm_f) @srccartlab@/$(DEPDIR)/$(am__dirstamp)
@@ -14997,15 +15343,21 @@ clean: clean-am
 clean-am: clean-afidspythonvdevPROGRAMS clean-binPROGRAMS \
 	clean-checkPROGRAMS clean-generic clean-libLTLIBRARIES \
 	clean-libtool clean-local clean-noinstLTLIBRARIES \
+	clean-pkgpythoncxxLTLIBRARIES \
 	clean-pkgpythonmspswigLTLIBRARIES \
 	clean-pkgpythonswigLTLIBRARIES mostlyclean-am
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
+	-rm -f ./$(DEPDIR)/_bindings_la-nb_docstrings.Plo
 	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Plo
 	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Plo
 	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
 	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo
+	-rm -f @cxxpythonrules@/nanobind/$(DEPDIR)/_bindings_la-cxx_python_rules_nb.Plo
+	-rm -f @cxxpythonrules@/nanobind/$(DEPDIR)/libnanobind_core_la-nb_combined.Plo
+	-rm -f @libgeocal@/$(DEPDIR)/_bindings_la-geocal_nb_module.Plo
+	-rm -f @libgeocal@/$(DEPDIR)/_bindings_la-serialize_function_nb.Plo
 	-rm -f @libgeocal@/$(DEPDIR)/geocal_test_all-test_all.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-argus_orbit_test.Po
@@ -15392,6 +15744,8 @@ distclean: distclean-am
 	-rm -f @srcmspi@/$(DEPDIR)/libgeocal_la-usgs_dem.Plo
 	-rm -f @srcoco3@/$(DEPDIR)/geocal_test_all-jia_sample_test.Po
 	-rm -f @srcoco3@/$(DEPDIR)/libgeocal_la-jia_sample.Plo
+	-rm -f @srcsupport@/$(DEPDIR)/_bindings_la-generic_object_nb.Plo
+	-rm -f @srcsupport@/$(DEPDIR)/_bindings_la-geocal_exception_nb.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-array_ad_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-auto_derivative_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-blitz_array_serialize_support_test.Po
@@ -15688,8 +16042,10 @@ install-data-am: install-afidspythonvdevPROGRAMS \
 	install-dist_afidspythonvdevSCRIPTS install-etcafidspythonDATA \
 	install-geocalincHEADERS install-geocalswigincHEADERS \
 	install-includeHEADERS install-installafidspythonDATA \
+	install-nodist_pkgpythoncxxDATA \
 	install-nodist_pkgpythonswigDATA install-pkgconfigDATA \
-	install-pkgpythonmspswigLTLIBRARIES \
+	install-pkgpythoncxxDATA install-pkgpythoncxxLTLIBRARIES \
+	install-pkgpythoncxxPYTHON install-pkgpythonmspswigLTLIBRARIES \
 	install-pkgpythonmspswigPYTHON install-pkgpythonswigDATA \
 	install-pkgpythonswigLTLIBRARIES install-pkgpythonswigPYTHON \
 	install-swigincHEADERS
@@ -15726,10 +16082,15 @@ installcheck-am: installcheck-local
 maintainer-clean: maintainer-clean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -rf $(top_srcdir)/autom4te.cache
+	-rm -f ./$(DEPDIR)/_bindings_la-nb_docstrings.Plo
 	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-blitz_mdspan.Plo
 	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-director_hook.Plo
 	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-serialize_function.Plo
 	-rm -f @cxxpythonrules@/lib/$(DEPDIR)/libgeocal_la-weak_ptr_serialize_support.Plo
+	-rm -f @cxxpythonrules@/nanobind/$(DEPDIR)/_bindings_la-cxx_python_rules_nb.Plo
+	-rm -f @cxxpythonrules@/nanobind/$(DEPDIR)/libnanobind_core_la-nb_combined.Plo
+	-rm -f @libgeocal@/$(DEPDIR)/_bindings_la-geocal_nb_module.Plo
+	-rm -f @libgeocal@/$(DEPDIR)/_bindings_la-serialize_function_nb.Plo
 	-rm -f @libgeocal@/$(DEPDIR)/geocal_test_all-test_all.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-argus_camera_test.Po
 	-rm -f @srccartlab@/$(DEPDIR)/geocal_test_all-argus_orbit_test.Po
@@ -16116,6 +16477,8 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcmspi@/$(DEPDIR)/libgeocal_la-usgs_dem.Plo
 	-rm -f @srcoco3@/$(DEPDIR)/geocal_test_all-jia_sample_test.Po
 	-rm -f @srcoco3@/$(DEPDIR)/libgeocal_la-jia_sample.Plo
+	-rm -f @srcsupport@/$(DEPDIR)/_bindings_la-generic_object_nb.Plo
+	-rm -f @srcsupport@/$(DEPDIR)/_bindings_la-geocal_exception_nb.Plo
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-array_ad_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-auto_derivative_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-blitz_array_serialize_support_test.Po
@@ -16413,8 +16776,11 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	uninstall-dist_binSCRIPTS uninstall-etcafidspythonDATA \
 	uninstall-geocalincHEADERS uninstall-geocalswigincHEADERS \
 	uninstall-includeHEADERS uninstall-installafidspythonDATA \
-	uninstall-libLTLIBRARIES uninstall-nodist_pkgpythonswigDATA \
-	uninstall-pkgconfigDATA uninstall-pkgpythonmspswigLTLIBRARIES \
+	uninstall-libLTLIBRARIES uninstall-nodist_pkgpythoncxxDATA \
+	uninstall-nodist_pkgpythonswigDATA uninstall-pkgconfigDATA \
+	uninstall-pkgpythoncxxDATA uninstall-pkgpythoncxxLTLIBRARIES \
+	uninstall-pkgpythoncxxPYTHON \
+	uninstall-pkgpythonmspswigLTLIBRARIES \
 	uninstall-pkgpythonmspswigPYTHON uninstall-pkgpythonswigDATA \
 	uninstall-pkgpythonswigLTLIBRARIES \
 	uninstall-pkgpythonswigPYTHON uninstall-swigincHEADERS
@@ -16430,7 +16796,8 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	clean-afidspythonvdevPROGRAMS clean-binPROGRAMS \
 	clean-checkPROGRAMS clean-cscope clean-generic \
 	clean-libLTLIBRARIES clean-libtool clean-local \
-	clean-noinstLTLIBRARIES clean-pkgpythonmspswigLTLIBRARIES \
+	clean-noinstLTLIBRARIES clean-pkgpythoncxxLTLIBRARIES \
+	clean-pkgpythonmspswigLTLIBRARIES \
 	clean-pkgpythonswigLTLIBRARIES cscope cscopelist-am ctags \
 	ctags-am dist dist-all dist-bzip2 dist-bzip3 dist-gzip \
 	dist-hook dist-lzip dist-shar dist-tarZ dist-xz dist-zip \
@@ -16448,8 +16815,11 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	install-html install-html-am install-includeHEADERS \
 	install-info install-info-am install-installafidspythonDATA \
 	install-libLTLIBRARIES install-man \
+	install-nodist_pkgpythoncxxDATA \
 	install-nodist_pkgpythonswigDATA install-pdf install-pdf-am \
-	install-pkgconfigDATA install-pkgpythonmspswigLTLIBRARIES \
+	install-pkgconfigDATA install-pkgpythoncxxDATA \
+	install-pkgpythoncxxLTLIBRARIES install-pkgpythoncxxPYTHON \
+	install-pkgpythonmspswigLTLIBRARIES \
 	install-pkgpythonmspswigPYTHON install-pkgpythonswigDATA \
 	install-pkgpythonswigLTLIBRARIES install-pkgpythonswigPYTHON \
 	install-ps install-ps-am install-strip install-swigincHEADERS \
@@ -16465,7 +16835,10 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	uninstall-geocalincHEADERS uninstall-geocalswigincHEADERS \
 	uninstall-hook uninstall-includeHEADERS \
 	uninstall-installafidspythonDATA uninstall-libLTLIBRARIES \
+	uninstall-nodist_pkgpythoncxxDATA \
 	uninstall-nodist_pkgpythonswigDATA uninstall-pkgconfigDATA \
+	uninstall-pkgpythoncxxDATA uninstall-pkgpythoncxxLTLIBRARIES \
+	uninstall-pkgpythoncxxPYTHON \
 	uninstall-pkgpythonmspswigLTLIBRARIES \
 	uninstall-pkgpythonmspswigPYTHON uninstall-pkgpythonswigDATA \
 	uninstall-pkgpythonswigLTLIBRARIES \
@@ -16651,8 +17024,8 @@ format-check:
 
 lint:
 	$(PYTHON) $(srcdir)/script/make_compile_commands.py --clangd \
-	  libgeocal.la geocal_test_all _swig_wrap.la
-	$(PYTHON) -c 'import json, os; src = os.path.realpath("$(abs_top_srcdir)") + "/"; [print(e["file"]) for e in json.load(open("compile_commands.json")) if os.path.realpath(e["file"]).startswith(src) and not e["file"].endswith("_wrap.cc")]' \
+	  libgeocal.la geocal_test_all _swig_wrap.la _bindings.la
+	$(PYTHON) -c 'import json, os; src = os.path.realpath("$(abs_top_srcdir)") + "/"; [print(e["file"]) for e in json.load(open("compile_commands.json")) if os.path.realpath(e["file"]).startswith(src) and not e["file"].endswith(("_wrap.cc", "nb_combined.cc"))]' \
 	  > lint_files.txt
 	@test -s lint_files.txt || { echo "lint: no source files found in compile_commands.json"; exit 1; }
 	xargs -r -P $(LINT_NJOB) -n 1 sh $(srcdir)/script/run_clang_tidy.sh $(CLANG_TIDY_FLAGS) < lint_files.txt
@@ -16784,6 +17157,50 @@ export CSM_PLUGIN_DIR=$(MSP_PREFIX)/plugins/
 vpath %.cc $(srcdir)/@srcmsp@
 vpath %.h $(srcdir)/@srcmsp@
 vpath %.i $(srcdir)/@srcmsp@
+
+# Docstrings from the doxygen documentation of NB_DOXYGEN_INPUT. Without
+# doxygen, the table is empty. Doxygen runs again when a header changes,
+# but nb_docstrings.cc is only replaced if its contents change (the stamp
+# file records the run), so editing a header without changing its
+# documentation doesn't recompile nb_docstrings.cc or relink the module.
+@BUILD_PYTHON_BINDINGS_TRUE@nb_docstrings.stamp: $(NB_DOXYGEN_INPUT) @cxxpythonrules@/nanobind/doxy2nanobind.py @cxxpythonrules@/nanobind/doxygen_nanobind.cfg
+@BUILD_PYTHON_BINDINGS_TRUE@	rm -rf nb_doc && mkdir -p nb_doc
+@BUILD_PYTHON_BINDINGS_TRUE@	if test -n "$(DOXYGEN)" -a "$(DOXYGEN)" != "no"; then \
+@BUILD_PYTHON_BINDINGS_TRUE@	  OUTDIR=nb_doc INPUT="$(NB_DOXYGEN_INPUT)" $(DOXYGEN) $(srcdir)/@cxxpythonrules@/nanobind/doxygen_nanobind.cfg > /dev/null; \
+@BUILD_PYTHON_BINDINGS_TRUE@	fi
+@BUILD_PYTHON_BINDINGS_TRUE@	$(PYTHON) $(srcdir)/@cxxpythonrules@/nanobind/doxy2nanobind.py nb_doc/xml nb_docstrings.cc.tmp
+@BUILD_PYTHON_BINDINGS_TRUE@	if cmp -s nb_docstrings.cc.tmp nb_docstrings.cc; then \
+@BUILD_PYTHON_BINDINGS_TRUE@	  rm -f nb_docstrings.cc.tmp; \
+@BUILD_PYTHON_BINDINGS_TRUE@	else \
+@BUILD_PYTHON_BINDINGS_TRUE@	  mv nb_docstrings.cc.tmp nb_docstrings.cc; \
+@BUILD_PYTHON_BINDINGS_TRUE@	fi
+@BUILD_PYTHON_BINDINGS_TRUE@	rm -rf nb_doc
+@BUILD_PYTHON_BINDINGS_TRUE@	touch $@
+@BUILD_PYTHON_BINDINGS_TRUE@nb_docstrings.cc: nb_docstrings.stamp
+@BUILD_PYTHON_BINDINGS_TRUE@	@test -f $@ || { rm -f nb_docstrings.stamp; $(MAKE) $(AM_MAKEFLAGS) nb_docstrings.stamp; }
+
+# Python stubs (.pyi) for mypy and editors, from the built module.
+@BUILD_PYTHON_BINDINGS_TRUE@nb_pyi/_bindings.pyi: _bindings.la
+@BUILD_PYTHON_BINDINGS_TRUE@	rm -rf nb_pyi && mkdir -p nb_pyi/$(notdir $(pkgpythoncxxdir))
+@BUILD_PYTHON_BINDINGS_TRUE@	cp $(srcdir)/@cxxpythonrules@/__init__.py $(srcdir)/@cxxpythonrules@/_nanobind_support.py nb_pyi/$(notdir $(pkgpythoncxxdir))/
+@BUILD_PYTHON_BINDINGS_TRUE@	cp .libs/_bindings$(PYTHON_EXT_SUFFIX_SO) nb_pyi/$(notdir $(pkgpythoncxxdir))/ 2>/dev/null || cp .libs/_bindings.so nb_pyi/$(notdir $(pkgpythoncxxdir))/
+@BUILD_PYTHON_BINDINGS_TRUE@	cd nb_pyi && PYTHONPATH=.:$${PYTHONPATH} LD_LIBRARY_PATH=$(abs_top_builddir)/.libs:$${LD_LIBRARY_PATH} \
+@BUILD_PYTHON_BINDINGS_TRUE@	  $(SANITIZER_PYTHON_ENV) LD_PRELOAD="$(SANITIZER_PRELOAD) $${LD_PRELOAD}" \
+@BUILD_PYTHON_BINDINGS_TRUE@	  $(PYTHON) -m nanobind.stubgen -m $(notdir $(pkgpythoncxxdir))._bindings -o _bindings.pyi -q
+@BUILD_PYTHON_BINDINGS_TRUE@	rm -rf nb_pyi/$(notdir $(pkgpythoncxxdir))
+
+# A python package in the build directory, nb_pkg/geocal_cxx, with the
+# module just built, for using it before "make install" (with
+# LD_PRELOAD=.libs/libgeocal.so, so the module doesn't load an installed
+# libgeocal).
+@BUILD_PYTHON_BINDINGS_TRUE@nb-pkg: _bindings.la
+@BUILD_PYTHON_BINDINGS_TRUE@	rm -rf nb_pkg && $(MKDIR_P) nb_pkg/geocal_cxx
+@BUILD_PYTHON_BINDINGS_TRUE@	for f in __init__.py _nanobind_support.py py.typed; do \
+@BUILD_PYTHON_BINDINGS_TRUE@	  ln -s $(abs_top_srcdir)/@cxxpythonrules@/$$f nb_pkg/geocal_cxx/$$f; done
+@BUILD_PYTHON_BINDINGS_TRUE@	ln -s $(abs_builddir)/.libs/_bindings.so nb_pkg/geocal_cxx/_bindings.so
+@BUILD_PYTHON_BINDINGS_TRUE@clean-nb-pkg:
+@BUILD_PYTHON_BINDINGS_TRUE@	rm -rf nb_pkg
+@BUILD_PYTHON_BINDINGS_TRUE@.PHONY: nb-pkg clean-nb-pkg
 
 # Shortcut for building just python
 install-python-2: install-libLTLIBRARIES install-python-geocal install-pkgpythonswigLTLIBRARIES install-pkgpythonswigPYTHON

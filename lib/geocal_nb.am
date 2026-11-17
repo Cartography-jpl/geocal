@@ -1,0 +1,22 @@
+# geocal's additions to cxx_python_rules/nanobind/nanobind.am (included
+# after it): the binding files include geocal's headers, so they need the
+# library's include flags, and they are geocal's own code, so they get its
+# warning flags.
+
+if BUILD_PYTHON_BINDINGS
+_bindings_la_CPPFLAGS+= $(libgeocal_la_CPPFLAGS)
+_bindings_la_CXXFLAGS+= $(GEOCAL_WARN_CXXFLAGS)
+
+# A python package in the build directory, nb_pkg/geocal_cxx, with the
+# module just built, for using it before "make install" (with
+# LD_PRELOAD=.libs/libgeocal.so, so the module doesn't load an installed
+# libgeocal).
+nb-pkg: _bindings.la
+	rm -rf nb_pkg && $(MKDIR_P) nb_pkg/geocal_cxx
+	for f in __init__.py _nanobind_support.py py.typed; do \
+	  ln -s $(abs_top_srcdir)/@cxxpythonrules@/$$f nb_pkg/geocal_cxx/$$f; done
+	ln -s $(abs_builddir)/.libs/_bindings.so nb_pkg/geocal_cxx/_bindings.so
+clean-nb-pkg:
+	rm -rf nb_pkg
+.PHONY: nb-pkg clean-nb-pkg
+endif

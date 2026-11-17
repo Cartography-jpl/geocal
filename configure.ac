@@ -244,6 +244,23 @@ AC_SUBST([GEOCAL_RELEASE_CPPFLAGS])
 AM_CONDITIONAL([HAVE_BOOST_SERIALIZATION], [ test "$with_boost_serialization" = "yes" ])
 
 #=================================================================
+# The nanobind python bindings (Phase 6 of
+# claude_notes/cpp_modernization_and_library_plan.md). They need nanobind
+# and boost serialization (pickling); without either, or with
+# --without-python-bindings, only the C++ library and its tests are built.
+AC_NANOBIND(optional)
+AC_ARG_WITH([python-bindings],
+           [AS_HELP_STRING([--without-python-bindings],
+             [Build only the C++ library and its tests, not the nanobind python extension module])],
+           [],
+           [with_python_bindings=yes])
+build_python_bindings=no
+if test "$with_python_bindings" != "no" -a "$have_nanobind" = "yes" -a "$with_boost_serialization" = "yes"; then
+  build_python_bindings=yes
+fi
+AM_CONDITIONAL([BUILD_PYTHON_BINDINGS], [test "$build_python_bindings" = "yes"])
+
+#=================================================================
 # The ECOSTRESS source, if it is there, for the test that reads real
 # ECOSTRESS archives.
 
@@ -328,6 +345,7 @@ LOC_MSG([  C compiler:                    ${CC} ${CFLAGS}])
 LOC_MSG([  CXX compiler:                  ${CXX} ${CXXFLAGS}])
 LOC_MSG()
 LOC_MSG([  Generate SWIG wrappers:        ${generate_swig}])
+LOC_MSG([  Build python bindings:         ${build_python_bindings} (nanobind ${NANOBIND_VERSION})])
 LOC_MSG([  Install documentation:         ${with_documentation}])
 LOC_MSG([  Conda install support:         ${with_conda_install_support}])
 LOC_MSG([  Include boost serialization:   ${with_boost_serialization}])

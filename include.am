@@ -21,6 +21,8 @@ include lib/CartLab/cart_lab.am
 include lib/Mspi/mspi.am
 include lib/Oco3/oco3.am
 include lib/Msp/msp.am
+include cxx_python_rules/nanobind/nanobind.am
+include lib/geocal_nb.am
 include bindings/python/python.am
 include bindings/python/msp_swig/msp_swig.am
 include unit_test_data/unit_test_data.am

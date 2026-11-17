@@ -666,6 +666,13 @@ WITH_DOCUMENTATION_TRUE
 HAVE_ECOSTRESS_SOURCE_FALSE
 HAVE_ECOSTRESS_SOURCE_TRUE
 ecostress_source
+BUILD_PYTHON_BINDINGS_FALSE
+BUILD_PYTHON_BINDINGS_TRUE
+HAVE_NANOBIND_FALSE
+HAVE_NANOBIND_TRUE
+NANOBIND_VERSION
+NANOBIND_SRCDIR
+NANOBIND_CPPFLAGS
 HAVE_BOOST_SERIALIZATION_FALSE
 HAVE_BOOST_SERIALIZATION_TRUE
 GEOCAL_RELEASE_CPPFLAGS
@@ -1044,6 +1051,7 @@ with_python
 with_swig
 with_conda_install_support
 enable_python_editable_mode
+with_python_bindings
 with_ecostress_source
 with_documentation
 with_isis_root
@@ -1856,6 +1864,9 @@ Optional Packages:
   --without-boost-serialization
                           Do not include code to support doing boost
                           serialization with GeoCal objects
+  --without-python-bindings
+                          Build only the C++ library and its tests, not the
+                          nanobind python extension module
   --with-ecostress-source[=DIR]
                           ecostress-level1 source tree, for the test that
                           reads real ECOSTRESS archives (default:
@@ -30922,6 +30933,68 @@ fi
 
 
 #=================================================================
+# The nanobind python bindings (Phase 6 of
+# claude_notes/cpp_modernization_and_library_plan.md). They need nanobind
+# and boost serialization (pickling); without either, or with
+# --without-python-bindings, only the C++ library and its tests are built.
+
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for nanobind" >&5
+printf %s "checking for nanobind... " >&6; }
+have_nanobind=no
+NANOBIND_CPPFLAGS=""
+NANOBIND_SRCDIR=""
+NANOBIND_VERSION=""
+if test -n "$PYTHON"; then
+  nb_inc=`$PYTHON -c "import nanobind; print(nanobind.include_dir())" 2>/dev/null`
+  nb_src=`$PYTHON -c "import nanobind; print(nanobind.source_dir())" 2>/dev/null`
+  NANOBIND_VERSION=`$PYTHON -c "import nanobind; print(nanobind.__version__)" 2>/dev/null`
+  if test -n "$nb_inc" -a -f "$nb_src/nb_combined.cpp"; then
+    have_nanobind=yes
+    NANOBIND_CPPFLAGS="-isystem $nb_inc -isystem $nb_src/../ext/robin_map/include"
+    NANOBIND_SRCDIR="$nb_src"
+  fi
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $have_nanobind $NANOBIND_VERSION" >&5
+printf "%s\n" "$have_nanobind $NANOBIND_VERSION" >&6; }
+if test "$have_nanobind" != "yes" -a "optional" = "required"; then
+  as_fn_error $? "nanobind is required (pip or conda install nanobind for $PYTHON)" "$LINENO" 5
+fi
+
+
+
+ if test "$have_nanobind" = "yes"; then
+  HAVE_NANOBIND_TRUE=
+  HAVE_NANOBIND_FALSE='#'
+else
+  HAVE_NANOBIND_TRUE='#'
+  HAVE_NANOBIND_FALSE=
+fi
+
+
+
+# Check whether --with-python-bindings was given.
+if test ${with_python_bindings+y}
+then :
+  withval=$with_python_bindings;
+else case e in #(
+  e) with_python_bindings=yes ;;
+esac
+fi
+
+build_python_bindings=no
+if test "$with_python_bindings" != "no" -a "$have_nanobind" = "yes" -a "$with_boost_serialization" = "yes"; then
+  build_python_bindings=yes
+fi
+ if test "$build_python_bindings" = "yes"; then
+  BUILD_PYTHON_BINDINGS_TRUE=
+  BUILD_PYTHON_BINDINGS_FALSE='#'
+else
+  BUILD_PYTHON_BINDINGS_TRUE='#'
+  BUILD_PYTHON_BINDINGS_FALSE=
+fi
+
+
+#=================================================================
 # The ECOSTRESS source, if it is there, for the test that reads real
 # ECOSTRESS archives.
 
@@ -31387,6 +31460,14 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${HAVE_BOOST_SERIALIZATION_TRUE}" && test -z "${HAVE_BOOST_SERIALIZATION_FALSE}"; then
   as_fn_error $? "conditional \"HAVE_BOOST_SERIALIZATION\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${HAVE_NANOBIND_TRUE}" && test -z "${HAVE_NANOBIND_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_NANOBIND\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${BUILD_PYTHON_BINDINGS_TRUE}" && test -z "${BUILD_PYTHON_BINDINGS_FALSE}"; then
+  as_fn_error $? "conditional \"BUILD_PYTHON_BINDINGS\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${HAVE_ECOSTRESS_SOURCE_TRUE}" && test -z "${HAVE_ECOSTRESS_SOURCE_FALSE}"; then
@@ -33886,6 +33967,9 @@ echo ""
 
 
 echo "  Generate SWIG wrappers:        ${generate_swig}"
+
+
+echo "  Build python bindings:         ${build_python_bindings} (nanobind ${NANOBIND_VERSION})"
 
 
 echo "  Install documentation:         ${with_documentation}"

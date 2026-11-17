@@ -38,7 +38,7 @@ void init_orbit_data_image_ground_connection(nb::module_& m)
     c.def("footprint_resolution_line", &OrbitDataImageGroundConnection::footprint_resolution_line, "Line"_a, "Sample"_a, doc("footprint_resolution_line"));
     c.def("footprint_resolution_sample", &OrbitDataImageGroundConnection::footprint_resolution_sample, "Line"_a, "Sample"_a, doc("footprint_resolution_sample"));
     c.def("cf_look_vector_arr", &OrbitDataImageGroundConnection::cf_look_vector_arr, "ln_start"_a, "smp_start"_a, "nline"_a, "nsamp"_a, "nsubpixel_line"_a = 1, "nsubpixel_sample"_a = 1, "nintegration_step"_a = 1, doc("cf_look_vector_arr"));
-    c.def("dem", &OrbitDataImageGroundConnection::dem, "D"_a, doc("dem"));
+    c.def("dem", nb::overload_cast<const std::shared_ptr<Dem>&>(&OrbitDataImageGroundConnection::dem), "D"_a, doc("dem"));
     c.def("add_identity_gradient", &OrbitDataImageGroundConnection::add_identity_gradient, doc("add_identity_gradient"));
     c.def_prop_ro("orbit", nb::overload_cast<>(&OrbitDataImageGroundConnection::orbit, nb::const_), doc("orbit"));
     c.def_prop_rw("orbit_data", nb::overload_cast<>(&OrbitDataImageGroundConnection::orbit_data, nb::const_), [](OrbitDataImageGroundConnection& self, const std::shared_ptr<OrbitData>& v) { self.orbit_data(v); }, doc("orbit_data"));

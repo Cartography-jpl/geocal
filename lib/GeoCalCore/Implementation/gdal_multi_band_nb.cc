@@ -22,7 +22,7 @@ void init_gdal_multi_band(nb::module_& m)
     c.def(nb::new_([](const std::string & Fname, const std::string & Driver_name, int Number_line, int Number_sample, int Number_band, int Dt, const std::string & Options, int Number_tile, int Tile_number_line, int Tile_number_sample) { return std::make_shared<GdalMultiBand>(Fname, Driver_name, Number_line, Number_sample, Number_band, Dt, Options, Number_tile, Tile_number_line, Tile_number_sample); }), "Fname"_a, "Driver_name"_a, "Number_line"_a, "Number_sample"_a, "Number_band"_a, "Dt"_a, "Options"_a = "", "Number_tile"_a = 4, "Tile_number_line"_a = -1, "Tile_number_sample"_a = -1);
     c.def("set_rpc", &GdalMultiBand::set_rpc, "R"_a, doc("set_rpc"));
     c.def("set_map_info", &GdalMultiBand::set_map_info, "M"_a, doc("set_map_info"));
-    c.def_static("save", &GdalMultiBand::save, "Oname"_a, "Driver"_a, "d"_a, "Log_progress"_a = false, "Dt"_a = GDT_Byte, "Options"_a = "", doc("save"));
+    c.def_static("save", &GdalMultiBand::save, "Oname"_a, "Driver"_a, "d"_a, "Log_progress"_a = false, "Dt"_a = static_cast<int>(GDT_Byte), "Options"_a = "", doc("save"));
     c.def("gdal_raster_image", &GdalMultiBand::gdal_raster_image, "band"_a, doc("gdal_raster_image"));
     c.def("data_set", &GdalMultiBand::data_set, doc("data_set"));
     c.def("flush", &GdalMultiBand::flush, doc("flush"));

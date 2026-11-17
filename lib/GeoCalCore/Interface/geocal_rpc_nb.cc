@@ -24,11 +24,11 @@ void init_geocal_rpc(nb::module_& m)
     c.def_static("generate_rpc", [](const std::shared_ptr<ImageGroundConnection>& Igc, double Min_height, double Max_height, int Nln, int Nsmp, int Nheight, bool Skip_masked_point, bool Ignore_error) -> decltype(auto) {  return Rpc::generate_rpc(*Igc, Min_height, Max_height, Nln, Nsmp, Nheight, Skip_masked_point, Ignore_error); }, "Igc"_a, "Min_height"_a, "Max_height"_a, "Nln"_a = 20, "Nsmp"_a = 20, "Nheight"_a = 20, "Skip_masked_point"_a = false, "Ignore_error"_a = false, doc("generate_rpc"));
     c.def("ground_coordinate", nb::overload_cast<const ImageCoordinate &, const Dem &>(&Rpc::ground_coordinate, nb::const_), "Ic"_a, "D"_a, doc("ground_coordinate"));
     c.def("ground_coordinate", nb::overload_cast<const ImageCoordinate &, double>(&Rpc::ground_coordinate, nb::const_), "Ic"_a, "Height"_a, doc("ground_coordinate"));
-    c.def("image_coordinate", nb::overload_cast<const GroundCoordinate &>(&Rpc::image_coordinate, nb::const_), "Gc"_a, doc("image_coordinate"));
-    c.def("image_coordinate", nb::overload_cast<double, double, double>(&Rpc::image_coordinate, nb::const_), "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
-    c.def("image_coordinate", nb::overload_cast<const blitz::Array<double, 1> &, const blitz::Array<double, 1> &, const blitz::Array<double, 1> &>(&Rpc::image_coordinate, nb::const_), "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
-    c.def("image_coordinate", nb::overload_cast<const blitz::Array<double, 2> &, const blitz::Array<double, 2> &, const blitz::Array<double, 2> &>(&Rpc::image_coordinate, nb::const_), "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
-    c.def("image_coordinate", nb::overload_cast<const blitz::Array<double, 3> &, const blitz::Array<double, 3> &, const blitz::Array<double, 3> &>(&Rpc::image_coordinate, nb::const_), "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
+    c.def("image_coordinate", static_cast<ImageCoordinate (Rpc::*)(const GroundCoordinate&) const>(&Rpc::image_coordinate), "Gc"_a, doc("image_coordinate"));
+    c.def("image_coordinate", static_cast<ImageCoordinate (Rpc::*)(double, double, double) const>(&Rpc::image_coordinate), "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
+    c.def("image_coordinate", &Rpc::image_coordinate<1>, "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
+    c.def("image_coordinate", &Rpc::image_coordinate<2>, "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
+    c.def("image_coordinate", &Rpc::image_coordinate<3>, "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
     c.def("image_coordinate_jac_parm", nb::overload_cast<const GroundCoordinate &>(&Rpc::image_coordinate_jac_parm, nb::const_), "Gc"_a, doc("image_coordinate_jac_parm"));
     c.def("image_coordinate_jac_parm", nb::overload_cast<double, double, double>(&Rpc::image_coordinate_jac_parm, nb::const_), "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate_jac_parm"));
     c.def("image_coordinate_jac", &Rpc::image_coordinate_jac, "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate_jac"));

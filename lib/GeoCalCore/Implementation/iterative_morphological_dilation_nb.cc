@@ -10,13 +10,15 @@ using namespace GeoCal;
 void init_iterative_morphological_dilation(nb::module_& m)
 {
   {
-    const auto doc = cxx_python_rules_nb::docs("GeoCal::FrontierPixel");
-    nb::class_<FrontierPixel> c(m, "FrontierPixel", doc());
-    c.def(nb::new_([](int I, int J, int Count) : i(I), j(J), count( Count) { return std::make_shared<FrontierPixel>(I, J, Count); }), "I"_a, "J"_a, "Count"_a);
-    c.def_rw("i", &FrontierPixel::i);
-    c.def_rw("j", &FrontierPixel::j);
-    c.def_rw("count", &FrontierPixel::count);
-    cxx_python_rules_nb::register_type<FrontierPixel>();
+    // A plain struct nested in IterativeMorphologicalDilation (not a
+    // GenericObject), read only: what frontier_pixel_find returns (its
+    // iterator member isn't bound). The SWIG .i gave it a constructor the
+    // C++ doesn't have.
+    using FrontierPixel = IterativeMorphologicalDilation::FrontierPixel;
+    nb::class_<FrontierPixel> c(m, "FrontierPixel");
+    c.def_ro("i", &FrontierPixel::i);
+    c.def_ro("j", &FrontierPixel::j);
+    c.def_ro("count", &FrontierPixel::count);
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IterativeMorphologicalDilation");

@@ -84,11 +84,38 @@ void init_geotiff_file(nb::module_& m)
     c.attr("TIFFTAG_BITSPERSAMPLE") = static_cast<int>(GeotiffFile::TIFFTAG_BITSPERSAMPLE);
     c.attr("TIFFTAG_SAMPLESPERPIXEL") = static_cast<int>(GeotiffFile::TIFFTAG_SAMPLESPERPIXEL);
     c.def(nb::new_([](const std::string & Fname, const std::string & Mode) { return std::make_shared<GeotiffFile>(Fname, Mode); }), "Fname"_a, "Mode"_a);
-    c.def("set_tiftag", nb::overload_cast<tiftag_t, int>(&GeotiffFile::set_tiftag), "K"_a, "V"_a, doc("set_tiftag"));
-    c.def("set_tiftag", nb::overload_cast<tiftag_t, const blitz::Array<double, 1> &>(&GeotiffFile::set_tiftag), "K"_a, "V"_a, doc("set_tiftag"));
-    c.def("set_key", nb::overload_cast<geokey_t, geocode_t>(&GeotiffFile::set_key), "K"_a, "V"_a, doc("set_key"));
-    c.def("set_key", nb::overload_cast<geokey_t, double>(&GeotiffFile::set_key), "K"_a, "V"_a, doc("set_key"));
-    c.def("set_key", nb::overload_cast<geokey_t, const std::string &>(&GeotiffFile::set_key), "K"_a, "V"_a, doc("set_key"));
+// The keys are anonymous enums (GeotiffFile::tiftag_t, geokey_t), bound
+    // as the integer class attributes above: python passes an int.
+    c.def(
+        "set_tiftag",
+        [](GeotiffFile& self, int K, int V) {
+          self.set_tiftag(static_cast<GeotiffFile::tiftag_t>(K), V);
+        },
+        "K"_a, "V"_a, doc("set_tiftag"));
+    c.def(
+        "set_tiftag",
+        [](GeotiffFile& self, int K, const blitz::Array<double, 1>& V) {
+          self.set_tiftag(static_cast<GeotiffFile::tiftag_t>(K), V);
+        },
+        "K"_a, "V"_a, doc("set_tiftag"));
+    c.def(
+        "set_key",
+        [](GeotiffFile& self, int K, GeotiffFile::geocode_t V) {
+          self.set_key(static_cast<GeotiffFile::geokey_t>(K), V);
+        },
+        "K"_a, "V"_a, doc("set_key"));
+    c.def(
+        "set_key",
+        [](GeotiffFile& self, int K, double V) {
+          self.set_key(static_cast<GeotiffFile::geokey_t>(K), V);
+        },
+        "K"_a, "V"_a, doc("set_key"));
+    c.def(
+        "set_key",
+        [](GeotiffFile& self, int K, const std::string& V) {
+          self.set_key(static_cast<GeotiffFile::geokey_t>(K), V);
+        },
+        "K"_a, "V"_a, doc("set_key"));
     c.def("write_key", &GeotiffFile::write_key, doc("write_key"));
     c.def("has_key", &GeotiffFile::has_key, "K"_a, doc("has_key"));
     c.def("has_tiftag", &GeotiffFile::has_tiftag, "K"_a, doc("has_tiftag"));

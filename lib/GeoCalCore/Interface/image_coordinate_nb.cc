@@ -13,9 +13,9 @@ void init_image_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageCoordinate");
     nb::class_<ImageCoordinate> c(m, "ImageCoordinate", doc());
+    c.def(nb::new_([]() { return std::make_shared<ImageCoordinate>(); }));
     c.def(nb::new_([](double Line, double Sample) { return std::make_shared<ImageCoordinate>(Line, Sample); }), "Line"_a, "Sample"_a);
     c.def(nb::new_([](const VicarImageCoordinate & Vic) { return std::make_shared<ImageCoordinate>(Vic); }), "Vic"_a);
-    c.def(nb::new_([]() { return std::make_shared<ImageCoordinate>(); }));
     c.def_rw("line", &ImageCoordinate::line);
     c.def_rw("sample", &ImageCoordinate::sample);
     cxx_python_rules_nb::printable(c);
@@ -25,9 +25,9 @@ void init_image_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VicarImageCoordinate");
     nb::class_<VicarImageCoordinate> c(m, "VicarImageCoordinate", doc());
+    c.def(nb::new_([]() { return std::make_shared<VicarImageCoordinate>(); }));
     c.def(nb::new_([](double Line, double Sample) { return std::make_shared<VicarImageCoordinate>(Line, Sample); }), "Line"_a, "Sample"_a);
     c.def(nb::new_([](const ImageCoordinate & Vic) { return std::make_shared<VicarImageCoordinate>(Vic); }), "Vic"_a);
-    c.def(nb::new_([]() { return std::make_shared<VicarImageCoordinate>(); }));
     c.def_rw("line", &VicarImageCoordinate::line);
     c.def_rw("sample", &VicarImageCoordinate::sample);
     cxx_python_rules_nb::printable(c);
@@ -37,8 +37,8 @@ void init_image_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageCoordinateWithDerivative");
     nb::class_<ImageCoordinateWithDerivative> c(m, "ImageCoordinateWithDerivative", doc());
-    c.def(nb::new_([](const AutoDerivative<double> & Line, const AutoDerivative<double> & Sample) { return std::make_shared<ImageCoordinateWithDerivative>(Line, Sample); }), "Line"_a, "Sample"_a);
     c.def(nb::new_([]() { return std::make_shared<ImageCoordinateWithDerivative>(); }));
+    c.def(nb::new_([](const AutoDerivative<double> & Line, const AutoDerivative<double> & Sample) { return std::make_shared<ImageCoordinateWithDerivative>(Line, Sample); }), "Line"_a, "Sample"_a);
     c.def("value", &ImageCoordinateWithDerivative::value, doc("value"));
     c.def_rw("line", &ImageCoordinateWithDerivative::line);
     c.def_rw("sample", &ImageCoordinateWithDerivative::sample);

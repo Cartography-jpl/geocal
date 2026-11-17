@@ -12,8 +12,8 @@ void init_tie_point(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePoint");
     nb::class_<TiePoint> c(m, "TiePoint", doc());
-    c.def(nb::new_([](int Number_image) { return std::make_shared<TiePoint>(Number_image); }), "Number_image"_a);
     c.def(nb::new_([]() { return std::make_shared<TiePoint>(); }));
+    c.def(nb::new_([](int Number_image) { return std::make_shared<TiePoint>(Number_image); }), "Number_image"_a);
     c.def(nb::new_([](const TiePoint & Tp) { return std::make_shared<TiePoint>(Tp); }), "Tp"_a);
     c.def("image_coordinate", nb::overload_cast<int>(&TiePoint::image_coordinate, nb::const_), "Image_index"_a, doc("image_coordinate"));
     c.def("image_coordinate", nb::overload_cast<int, const std::shared_ptr<ImageCoordinate> &, double, double>(&TiePoint::image_coordinate), "Image_index"_a, "Ic"_a, "Line_sigma"_a = 0.1, "Sample_sigma"_a = 0.1, doc("image_coordinate"));

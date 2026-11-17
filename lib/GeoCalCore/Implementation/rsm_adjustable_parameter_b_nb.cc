@@ -62,7 +62,8 @@ void init_rsm_adjustable_parameter_b(nb::module_& m)
     c.def_prop_ro("using_basis", nb::overload_cast<>(&RsmAdjustableParameterB::using_basis, nb::const_), doc("using_basis"));
     c.def_prop_rw("row_power", nb::overload_cast<>(&RsmAdjustableParameterB::row_power, nb::const_), [](RsmAdjustableParameterB& self, const blitz::Array<int, 2>& v) { self.row_power(v); }, doc("row_power"));
     c.def_prop_rw("col_power", nb::overload_cast<>(&RsmAdjustableParameterB::col_power, nb::const_), [](RsmAdjustableParameterB& self, const blitz::Array<int, 2>& v) { self.col_power(v); }, doc("col_power"));
-    cxx_python_rules_nb::printable(c);
+    // Two Printable bases (RsmAdjustableParameter's and RsmBParameterDesc's).
+    cxx_python_rules_nb::printable_via<RsmAdjustableParameter>(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<RsmAdjustableParameterB>();
   }

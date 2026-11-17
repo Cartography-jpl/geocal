@@ -17,12 +17,10 @@ void init_ecr(nb::module_& m)
     c.attr("EARTH_NAIF_CODE") = static_cast<int>(Ecr::EARTH_NAIF_CODE);
     c.attr("MOON_NAIF_CODE") = static_cast<int>(Ecr::MOON_NAIF_CODE);
     c.attr("SUN_NAIF_CODE") = static_cast<int>(Ecr::SUN_NAIF_CODE);
+    c.def(nb::new_([]() { return std::make_shared<Ecr>(); }));
     c.def(nb::new_([](const GroundCoordinate & Gc) { return std::make_shared<Ecr>(Gc); }), "Gc"_a);
     c.def(nb::new_([](double X, double Y, double Z) { return std::make_shared<Ecr>(X, Y, Z); }), "X"_a, "Y"_a, "Z"_a);
     c.def(nb::new_([](const std::array<double, 3> & Pos) { return std::make_shared<Ecr>(Pos); }), "Pos"_a);
-    c.def(nb::new_([]() { return std::make_shared<Ecr>(); }));
-    c.def("ci_to_cf", &Ecr::ci_to_cf, "T"_a, "arg1"_a, doc("ci_to_cf"));
-    c.def("cf_to_ci_with_vel", &Ecr::cf_to_ci_with_vel, "T"_a, "arg1"_a, doc("cf_to_ci_with_vel"));
     c.def("convert_to_ci", &Ecr::convert_to_ci, "T"_a, doc("convert_to_ci"));
     c.def("create", &Ecr::create, "P"_a, doc("create"));
     c.def("naif_code", &Ecr::naif_code, doc("naif_code"));
@@ -31,6 +29,8 @@ void init_ecr(nb::module_& m)
     c.def_static("solar_distance", &Ecr::solar_distance, "T"_a, doc("solar_distance"));
     c.def_static("sub_body_point", &Ecr::sub_body_point, "Body_id"_a, "T"_a, doc("sub_body_point"));
     c.def_static("body_distance", &Ecr::body_distance, "Body_id"_a, "T"_a, doc("body_distance"));
+    // ci_to_cf, ci_to_cf_with_vel and cf_to_ci_with_vel come from the
+    // base class's binding (it returns the matrix; the C++ call is virtual).
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // HAND CONVERT: %extend  {

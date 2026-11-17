@@ -25,8 +25,32 @@ void init_ground_coordinate(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::CartesianInertial");
     nb::class_<CartesianInertial> c(m, "CartesianInertial", doc());
     c.def("convert_to_cf", &CartesianInertial::convert_to_cf, "T"_a, doc("convert_to_cf"));
-    c.def("ci_to_cf", nb::overload_cast<const Time &, double Ci_to_cf[3][3]>(&CartesianInertial::ci_to_cf, nb::const_), "T"_a, "arg1"_a, doc("ci_to_cf"));
-    c.def("ci_to_cf_with_vel", &CartesianInertial::ci_to_cf_with_vel, "T"_a, "arg1"_a, doc("ci_to_cf_with_vel"));
+    // The C++ fills a double[3][3]; python gets it back as a 3x3 array
+    // (under SWIG the matrix was opaque, triage #73).
+    c.def(
+        "ci_to_cf",
+        [](const CartesianInertial& self, const Time& T) {
+          double r[3][3];
+          self.ci_to_cf(T, r);
+          blitz::Array<double, 2> res(3, 3);
+          for(int i = 0; i < 3; ++i)
+            for(int j = 0; j < 3; ++j)
+              res(i, j) = r[i][j];
+          return res;
+        },
+        "T"_a, doc("ci_to_cf"));
+    c.def(
+        "ci_to_cf_with_vel",
+        [](const CartesianInertial& self, const Time& T) {
+          double r[6][6];
+          self.ci_to_cf_with_vel(T, r);
+          blitz::Array<double, 2> res(6, 6);
+          for(int i = 0; i < 6; ++i)
+            for(int j = 0; j < 6; ++j)
+              res(i, j) = r[i][j];
+          return res;
+        },
+        "T"_a, doc("ci_to_cf_with_vel"));
     c.def("naif_code", &CartesianInertial::naif_code, doc("naif_code"));
     c.def("ci_to_cf_quat", &CartesianInertial::ci_to_cf_quat, "T"_a, doc("ci_to_cf_quat"));
     c.def("create", &CartesianInertial::create, "P"_a, doc("create"));
@@ -42,8 +66,32 @@ void init_ground_coordinate(nb::module_& m)
     c.def("naif_code", &CartesianFixed::naif_code, doc("naif_code"));
     c.def("convert_to_cf", &CartesianFixed::convert_to_cf, doc("convert_to_cf"));
     c.def("create", nb::overload_cast<std::array<double, 3>>(&CartesianFixed::create, nb::const_), "P"_a, doc("create"));
-    c.def("ci_to_cf", nb::overload_cast<const Time &, double Ci_to_cf[3][3]>(&CartesianFixed::ci_to_cf, nb::const_), "T"_a, "arg1"_a, doc("ci_to_cf"));
-    c.def("cf_to_ci_with_vel", &CartesianFixed::cf_to_ci_with_vel, "T"_a, "arg1"_a, doc("cf_to_ci_with_vel"));
+    // The C++ fills a double[3][3]; python gets it back as a 3x3 array
+    // (under SWIG the matrix was opaque, triage #73).
+    c.def(
+        "ci_to_cf",
+        [](const CartesianFixed& self, const Time& T) {
+          double r[3][3];
+          self.ci_to_cf(T, r);
+          blitz::Array<double, 2> res(3, 3);
+          for(int i = 0; i < 3; ++i)
+            for(int j = 0; j < 3; ++j)
+              res(i, j) = r[i][j];
+          return res;
+        },
+        "T"_a, doc("ci_to_cf"));
+    c.def(
+        "cf_to_ci_with_vel",
+        [](const CartesianFixed& self, const Time& T) {
+          double r[6][6];
+          self.cf_to_ci_with_vel(T, r);
+          blitz::Array<double, 2> res(6, 6);
+          for(int i = 0; i < 6; ++i)
+            for(int j = 0; j < 6; ++j)
+              res(i, j) = r[i][j];
+          return res;
+        },
+        "T"_a, doc("cf_to_ci_with_vel"));
     c.def("ci_to_cf_quat", &CartesianFixed::ci_to_cf_quat, "T"_a, doc("ci_to_cf_quat"));
     c.def("reference_surface_intersect_approximate", &CartesianFixed::reference_surface_intersect_approximate, "Cl"_a, "Height_reference_surface"_a = 0, doc("reference_surface_intersect_approximate"));
     c.def_prop_ro("min_radius_reference_surface", nb::overload_cast<>(&CartesianFixed::min_radius_reference_surface, nb::const_), doc("min_radius_reference_surface"));

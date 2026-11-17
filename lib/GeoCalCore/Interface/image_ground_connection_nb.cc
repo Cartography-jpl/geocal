@@ -8,10 +8,28 @@ using namespace nb::literals;
 using namespace GeoCal;
 
 namespace {
+// Reach the protected initialize (the usual "publicist": a member pointer
+// taken through a derived class has the base class type).
+struct IgcPublicist : ImageGroundConnection {
+  using ImageGroundConnection::initialize;
+};
+
 class PyImageGroundConnection : public ImageGroundConnection {
 public:
   NB_TRAMPOLINE(ImageGroundConnection);
   PyImageGroundConnection() : ImageGroundConnection() {}
+  // By hand: the protected constructor, for python subclasses (the
+  // converter leaves out protected members), and desc.
+  PyImageGroundConnection(const std::shared_ptr<Dem>& D,
+                          const std::shared_ptr<RasterImage>& Img,
+                          const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+                          const std::string& Title,
+                          const std::shared_ptr<ImageMask>& Img_mask,
+                          const std::shared_ptr<GroundMask>& Ground_mask)
+    : ImageGroundConnection(D, Img, Img_mb, Title, Img_mask, Ground_mask)
+  {
+  }
+  std::string desc() const override { NB_OVERRIDE_NAME("desc", desc); }
   std::shared_ptr<CartesianFixedLookVector> cf_look_vector_lv(const ImageCoordinate & Ic) const override { CXX_PYTHON_RULES_NB_OVERRIDE_REF("cf_look_vector_lv", cf_look_vector_lv, Ic); }
   std::shared_ptr<CartesianFixed> cf_look_vector_pos(const ImageCoordinate & Ic) const override { CXX_PYTHON_RULES_NB_OVERRIDE_REF("cf_look_vector_pos", cf_look_vector_pos, Ic); }
   blitz::Array<double, 1> collinearity_residual(const GroundCoordinate & Gc, const ImageCoordinate & Ic_actual) const override { CXX_PYTHON_RULES_NB_OVERRIDE_REFS("collinearity_residual", collinearity_residual, Gc, Ic_actual); }
@@ -65,6 +83,30 @@ void init_image_ground_connection(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): WithParameter; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageGroundConnection");
     nb::class_<ImageGroundConnection, PyImageGroundConnection> c(m, "ImageGroundConnection", doc());
+    // Abstract: only a python subclass can be constructed. The images and
+    // masks may be None; the Dem may not (triage #67: under SWIG a bad
+    // argument to initialize crashed).
+    c.def(nb::init<>());
+    c.def(nb::init<const std::shared_ptr<Dem>&,
+                   const std::shared_ptr<RasterImage>&,
+                   const std::shared_ptr<RasterImageMultiBand>&,
+                   const std::string&, const std::shared_ptr<ImageMask>&,
+                   const std::shared_ptr<GroundMask>&>(),
+          "d"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a,
+          "Img_mask"_a.none() = nb::none(), "Ground_mask"_a.none() = nb::none());
+    c.def(
+        "initialize",
+        [](ImageGroundConnection& self, const std::shared_ptr<Dem>& D,
+           const std::shared_ptr<RasterImage>& Img,
+           const std::shared_ptr<RasterImageMultiBand>& Img_mb,
+           const std::string& Title, const std::shared_ptr<ImageMask>& Img_mask,
+           const std::shared_ptr<GroundMask>& Ground_mask) {
+          (self.*(&IgcPublicist::initialize))(D, Img, Img_mb, Title, Img_mask,
+                                              Ground_mask);
+        },
+        "d"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a,
+        "Img_mask"_a.none() = nb::none(), "Ground_mask"_a.none() = nb::none(),
+        doc("initialize"));
     c.def("cf_look_vector_lv", [](const ImageGroundConnection& self, const ImageCoordinate & Ic) -> decltype(auto) {  if(dynamic_cast<const PyImageGroundConnection*>(&self)) return self.ImageGroundConnection::cf_look_vector_lv(Ic); return self.cf_look_vector_lv(Ic); }, "Ic"_a, doc("cf_look_vector_lv"));
     c.def("cf_look_vector_pos", [](const ImageGroundConnection& self, const ImageCoordinate & Ic) -> decltype(auto) {  if(dynamic_cast<const PyImageGroundConnection*>(&self)) return self.ImageGroundConnection::cf_look_vector_pos(Ic); return self.cf_look_vector_pos(Ic); }, "Ic"_a, doc("cf_look_vector_pos"));
     c.def("collinearity_residual", [](const ImageGroundConnection& self, const GroundCoordinate & Gc, const ImageCoordinate & Ic_actual) -> decltype(auto) {  if(dynamic_cast<const PyImageGroundConnection*>(&self)) return self.ImageGroundConnection::collinearity_residual(Gc, Ic_actual); return self.collinearity_residual(Gc, Ic_actual); }, "Gc"_a, "Ic_actual"_a, doc("collinearity_residual"));

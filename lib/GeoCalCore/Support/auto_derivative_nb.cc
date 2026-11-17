@@ -1,3 +1,6 @@
+// The math functions (sqrt, ...) for AutoDerivative are in namespace
+// std (auto_derivative.h), next to the standard's template overloads, so
+// they are picked with a cast.
 // Python bindings for auto_derivative.h (converted from auto_derivative.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
@@ -98,15 +101,15 @@ void init_auto_derivative(nb::module_& m)
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<AutoDerivativeRef<double>>();
   }
-    m.def("sqrt", nb::overload_cast<const AutoDerivative<double> &>(&sqrt), "x"_a, cxx_python_rules_nb::doc("GeoCal::sqrt"));
-    m.def("log", nb::overload_cast<const AutoDerivative<double> &>(&log), "x"_a, cxx_python_rules_nb::doc("GeoCal::log"));
-    m.def("log10", nb::overload_cast<const AutoDerivative<double> &>(&log10), "x"_a, cxx_python_rules_nb::doc("GeoCal::log10"));
-    m.def("exp", nb::overload_cast<const AutoDerivative<double> &>(&exp), "x"_a, cxx_python_rules_nb::doc("GeoCal::exp"));
-    m.def("sin", nb::overload_cast<const AutoDerivative<double> &>(&sin), "x"_a, cxx_python_rules_nb::doc("GeoCal::sin"));
-    m.def("asin", nb::overload_cast<const AutoDerivative<double> &>(&asin), "x"_a, cxx_python_rules_nb::doc("GeoCal::asin"));
-    m.def("cos", nb::overload_cast<const AutoDerivative<double> &>(&cos), "x"_a, cxx_python_rules_nb::doc("GeoCal::cos"));
-    m.def("acos", nb::overload_cast<const AutoDerivative<double> &>(&acos), "x"_a, cxx_python_rules_nb::doc("GeoCal::acos"));
-    m.def("tan", nb::overload_cast<const AutoDerivative<double> &>(&tan), "x"_a, cxx_python_rules_nb::doc("GeoCal::tan"));
-    m.def("atan", nb::overload_cast<const AutoDerivative<double> &>(&atan), "x"_a, cxx_python_rules_nb::doc("GeoCal::atan"));
+    m.def("sqrt", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::sqrt), "x"_a, cxx_python_rules_nb::doc("GeoCal::sqrt"));
+    m.def("log", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::log), "x"_a, cxx_python_rules_nb::doc("GeoCal::log"));
+    m.def("log10", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::log10), "x"_a, cxx_python_rules_nb::doc("GeoCal::log10"));
+    m.def("exp", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::exp), "x"_a, cxx_python_rules_nb::doc("GeoCal::exp"));
+    m.def("sin", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::sin), "x"_a, cxx_python_rules_nb::doc("GeoCal::sin"));
+    m.def("asin", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::asin), "x"_a, cxx_python_rules_nb::doc("GeoCal::asin"));
+    m.def("cos", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::cos), "x"_a, cxx_python_rules_nb::doc("GeoCal::cos"));
+    m.def("acos", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::acos), "x"_a, cxx_python_rules_nb::doc("GeoCal::acos"));
+    m.def("tan", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::tan), "x"_a, cxx_python_rules_nb::doc("GeoCal::tan"));
+    m.def("atan", static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(&std::atan), "x"_a, cxx_python_rules_nb::doc("GeoCal::atan"));
   nb::bind_vector<std::vector<AutoDerivative<double>>>(m, "vector_auto_derivative");
 }

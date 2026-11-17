@@ -29,7 +29,7 @@ void init_air_mspi_igc_collection(nb::module_& m)
     c.def("set_gimbal", &AirMspiIgcCollection::set_gimbal, "Gim"_a, doc("set_gimbal"));
     c.def("time_table", &AirMspiIgcCollection::time_table, "Index"_a, doc("time_table"));
     c.def("number_band", &AirMspiIgcCollection::number_band, "Index"_a, doc("number_band"));
-    c.def("band", nb::overload_cast<int>(&AirMspiIgcCollection::band), "Index"_a, doc("band"));
+    c.def("band", nb::overload_cast<int>(&AirMspiIgcCollection::band, nb::const_), "Index"_a, doc("band"));
     c.def("band", nb::overload_cast<int, int>(&AirMspiIgcCollection::band), "Index"_a, "B"_a, doc("band"));
     c.def("min_l1b1_line", &AirMspiIgcCollection::min_l1b1_line, "Index"_a, doc("min_l1b1_line"));
     c.def("max_l1b1_line", &AirMspiIgcCollection::max_l1b1_line, "Index"_a, doc("max_l1b1_line"));
@@ -40,7 +40,8 @@ void init_air_mspi_igc_collection(nb::module_& m)
     c.def("collinearity_residual_jacobian", &AirMspiIgcCollection::collinearity_residual_jacobian, "Image_index"_a, "Gc"_a, "Ic_actual"_a, doc("collinearity_residual_jacobian"));
     c.def("ground_coordinate", &AirMspiIgcCollection::ground_coordinate, "Image_index"_a, "Ic"_a, doc("ground_coordinate"));
     c.def("ground_coordinate_dem", nb::overload_cast<int, const ImageCoordinate &, const Dem &>(&AirMspiIgcCollection::ground_coordinate_dem, nb::const_), "Image_index"_a, "Ic"_a, "D"_a, doc("ground_coordinate_dem"));
-    c.def("dem", nb::overload_cast<int>(&AirMspiIgcCollection::dem, nb::const_), "Image_index"_a, doc("dem"));
+    // IgcCollection::dem: AirMspiIgcCollection has a data member named dem.
+    c.def("dem", &IgcCollection::dem, "Image_index"_a, doc("dem"));
     c.def("image_coordinate", &AirMspiIgcCollection::image_coordinate, "Image_index"_a, "Gc"_a, doc("image_coordinate"));
     c.def("image_coordinate_jac_parm", &AirMspiIgcCollection::image_coordinate_jac_parm, "Image_index"_a, "Gc"_a, doc("image_coordinate_jac_parm"));
     c.def("image_coordinate_jac_parm_fd", &AirMspiIgcCollection::image_coordinate_jac_parm_fd, "Image_index"_a, "Gc"_a, "Pstep"_a, doc("image_coordinate_jac_parm_fd"));

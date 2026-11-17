@@ -15,9 +15,9 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmBSubgroup");
     nb::class_<RsmBSubgroup> c(m, "RsmBSubgroup", doc());
+    c.def(nb::new_([]() { return std::make_shared<RsmBSubgroup>(); }));
     c.def(nb::new_([](const blitz::Array<double, 2> Cov, int Time_correlation_domain_flag, const blitz::Array<double, 2> Time_correlation) { return std::make_shared<RsmBSubgroup>(Cov, Time_correlation_domain_flag, Time_correlation); }), "Cov"_a, "Time_correlation_domain_flag"_a, "Time_correlation"_a);
     c.def(nb::new_([](const blitz::Array<double, 2> Cov, int Time_correlation_domain_flag, double A, double alpha, double beta, double T) { return std::make_shared<RsmBSubgroup>(Cov, Time_correlation_domain_flag, A, alpha, beta, T); }), "Cov"_a, "Time_correlation_domain_flag"_a, "A"_a, "alpha"_a, "beta"_a, "T"_a);
-    c.def(nb::new_([]() { return std::make_shared<RsmBSubgroup>(); }));
     c.def_prop_ro("number_parameter", nb::overload_cast<>(&RsmBSubgroup::number_parameter, nb::const_), doc("number_parameter"));
     c.def_prop_ro("is_csm_correlation", nb::overload_cast<>(&RsmBSubgroup::is_csm_correlation, nb::const_), doc("is_csm_correlation"));
     c.def_prop_ro("covariance", nb::overload_cast<>(&RsmBSubgroup::covariance, nb::const_), doc("covariance"));
@@ -30,9 +30,9 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmBUnmodeledCovariance");
     nb::class_<RsmBUnmodeledCovariance> c(m, "RsmBUnmodeledCovariance", doc());
+    c.def(nb::new_([]() { return std::make_shared<RsmBUnmodeledCovariance>(); }));
     c.def(nb::new_([](const blitz::Array<double, 2> Cov, const blitz::Array<double, 2> Row_time_correlation, const blitz::Array<double, 2> Col_time_correlation) { return std::make_shared<RsmBUnmodeledCovariance>(Cov, Row_time_correlation, Col_time_correlation); }), "Cov"_a, "Row_time_correlation"_a, "Col_time_correlation"_a);
     c.def(nb::new_([](const blitz::Array<double, 2> Cov, double Row_A, double Row_alpha, double Row_beta, double Row_T, double Col_A, double Col_alpha, double Col_beta, double Col_T) { return std::make_shared<RsmBUnmodeledCovariance>(Cov, Row_A, Row_alpha, Row_beta, Row_T, Col_A, Col_alpha, Col_beta, Col_T); }), "Cov"_a, "Row_A"_a, "Row_alpha"_a, "Row_beta"_a, "Row_T"_a, "Col_A"_a, "Col_alpha"_a, "Col_beta"_a, "Col_T"_a);
-    c.def(nb::new_([]() { return std::make_shared<RsmBUnmodeledCovariance>(); }));
     c.def_prop_ro("is_csm_correlation", nb::overload_cast<>(&RsmBUnmodeledCovariance::is_csm_correlation, nb::const_), doc("is_csm_correlation"));
     c.def_prop_ro("covariance", nb::overload_cast<>(&RsmBUnmodeledCovariance::covariance, nb::const_), doc("covariance"));
     c.def_prop_ro("row_time_correlation", nb::overload_cast<>(&RsmBUnmodeledCovariance::row_time_correlation, nb::const_), doc("row_time_correlation"));
@@ -82,7 +82,8 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
     c.def_prop_rw("parameter_with_derivative_subset", [](nb::handle self) { return self.attr("_v_parameter_with_derivative_subset")(); }, [](nb::handle self, nb::handle v) { self.attr("_v_parameter_with_derivative_subset")(v); }, doc("parameter_with_derivative_subset"));
     c.def_prop_ro("parameter_name_subset", nb::overload_cast<>(&RsmIndirectCovarianceB::parameter_name_subset, nb::const_), doc("parameter_name_subset"));
     c.def_prop_ro("parameter_mask", nb::overload_cast<>(&RsmIndirectCovarianceB::parameter_mask, nb::const_), doc("parameter_mask"));
-    cxx_python_rules_nb::printable(c);
+    // Two Printable bases (RsmIndirectCovariance's and RsmBParameterDesc's).
+    cxx_python_rules_nb::printable_via<RsmIndirectCovariance>(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<RsmIndirectCovarianceB>();
   }

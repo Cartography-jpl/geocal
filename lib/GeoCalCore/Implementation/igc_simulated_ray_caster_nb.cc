@@ -17,13 +17,13 @@ void init_igc_simulated_ray_caster(nb::module_& m)
     c.def("_v_number_sample", &IgcSimulatedRayCaster::number_sample, doc("number_sample"));
     c.def("_v_number_tile_line", &IgcSimulatedRayCaster::number_tile_line, doc("number_tile_line"));
     c.def("_v_number_tile_sample", &IgcSimulatedRayCaster::number_tile_sample, doc("number_tile_sample"));
-    c.def("_v_has_map_info", nb::overload_cast<>(&IgcSimulatedRayCaster::has_map_info), doc("has_map_info"));
+    c.def("_v_has_map_info", nb::overload_cast<>(&IgcSimulatedRayCaster::has_map_info, nb::const_), doc("has_map_info"));
     c.def("_v_map_info", &IgcSimulatedRayCaster::map_info, doc("map_info"));
     c.def("_v_grid_center_line_resolution", &IgcSimulatedRayCaster::grid_center_line_resolution, doc("grid_center_line_resolution"));
     c.def("_v_grid_center_sample_resolution", &IgcSimulatedRayCaster::grid_center_sample_resolution, doc("grid_center_sample_resolution"));
-    c.def("_v_has_rpc", nb::overload_cast<>(&IgcSimulatedRayCaster::has_rpc), doc("has_rpc"));
+    c.def("_v_has_rpc", nb::overload_cast<>(&IgcSimulatedRayCaster::has_rpc, nb::const_), doc("has_rpc"));
     c.def("_v_rpc", &IgcSimulatedRayCaster::rpc_ptr, doc("rpc_ptr"));
-    c.def("_v_has_rsm", nb::overload_cast<>(&IgcSimulatedRayCaster::has_rsm), doc("has_rsm"));
+    c.def("_v_has_rsm", nb::overload_cast<>(&IgcSimulatedRayCaster::has_rsm, nb::const_), doc("has_rsm"));
     c.def("_v_rsm", &IgcSimulatedRayCaster::rsm, doc("rsm"));
     c.def_prop_ro("igc", nb::overload_cast<>(&IgcSimulatedRayCaster::igc, nb::const_), doc("igc"));
     c.def_prop_ro("number_integration_step", nb::overload_cast<>(&IgcSimulatedRayCaster::number_integration_step, nb::const_), doc("number_integration_step"));

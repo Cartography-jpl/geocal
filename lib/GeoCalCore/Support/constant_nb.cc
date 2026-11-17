@@ -7,7 +7,7 @@ namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-void init_constant(nb::module_& m)
+// Nothing to bind (the .i file only declares things for other files).
+void init_constant(nb::module_& /* m */)
 {
-
 }

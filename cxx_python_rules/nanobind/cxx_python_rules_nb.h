@@ -300,6 +300,20 @@ template<class C> void printable(C& cls)
 }
 
 //-----------------------------------------------------------------------
+/// The same, for a class with more than one Printable base (print_to_string
+/// is then ambiguous): use Base's. Each Printable calls the same virtual
+/// print, so any base gives the same text.
+//-----------------------------------------------------------------------
+
+template<class Base, class C> void printable_via(C& cls)
+{
+  using T = C::Type;
+  cls.def("print_to_string",
+          [](const T& s) { return s.Base::print_to_string(); });
+  cls.def("__str__", [](const T& s) { return s.Base::print_to_string(); });
+}
+
+//-----------------------------------------------------------------------
 /// Director serialization: a python subclass
 /// of a C++ class, inside a boost archive. The C++ part is written as
 /// the C++ base class, plus "python_object", a pickle of the python

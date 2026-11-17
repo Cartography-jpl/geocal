@@ -12,7 +12,18 @@ void init_vicar_argument(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VicarArgument");
     nb::class_<VicarArgument> c(m, "VicarArgument", doc());
-    c.def(nb::new_([](int ARGC, char ** ARGV, bool copy_primary_input_label) { return std::make_shared<VicarArgument>(ARGC, ARGV, copy_primary_input_label); }), "ARGC"_a, "ARGV"_a, "copy_primary_input_label"_a = false);
+    // SWIG's argcargv.i: one python list of strings for argc and argv.
+    c.def(nb::new_([](const std::vector<std::string>& Argv,
+                      bool copy_primary_input_label) {
+            std::vector<char*> argv;
+            for(const auto& a : Argv)
+              argv.push_back(const_cast<char*>(a.c_str()));
+            argv.push_back(nullptr);
+            return std::make_shared<VicarArgument>(
+                static_cast<int>(Argv.size()), argv.data(),
+                copy_primary_input_label);
+          }),
+          "Argv"_a, "copy_primary_input_label"_a = false);
     c.def("write_out", nb::overload_cast<const std::string &, int>(&VicarArgument::write_out), "Keyword"_a, "Val"_a, doc("write_out"));
     c.def("write_out", nb::overload_cast<const std::string &, double>(&VicarArgument::write_out), "Keyword"_a, "Val"_a, doc("write_out"));
     c.def("write_out", nb::overload_cast<const std::string &, const std::string &, int>(&VicarArgument::write_out), "Keyword"_a, "Val"_a, "Max_lin"_a = 250, doc("write_out"));

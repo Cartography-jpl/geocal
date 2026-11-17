@@ -74,9 +74,9 @@ void init_geocal_time(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TimeWithDerivative");
     nb::class_<TimeWithDerivative> c(m, "TimeWithDerivative", doc());
-    c.def(nb::new_([](const Time & T) { return std::make_shared<TimeWithDerivative>(T); }), "T"_a);
     c.def(nb::new_([]() { return std::make_shared<TimeWithDerivative>(); }));
-    c.def_static("time_pgs", nb::overload_cast<const AutoDerivative<double> &>(&TimeWithDerivative::time_pgs), "pgs"_a, doc("time_pgs"));
+    c.def(nb::new_([](const Time & T) { return std::make_shared<TimeWithDerivative>(T); }), "T"_a);
+    c.def_static("time_pgs", nb::overload_cast<AutoDerivative<double>>(&TimeWithDerivative::time_pgs), "pgs"_a, doc("time_pgs"));
     c.def_static("time_j2000", &TimeWithDerivative::time_j2000, "j2000"_a, doc("time_j2000"));
     c.def_static("time_gps", nb::overload_cast<const AutoDerivative<double> &>(&TimeWithDerivative::time_gps), "gps"_a, doc("time_gps"));
     c.def_static("time_gps", nb::overload_cast<int, const AutoDerivative<double> &>(&TimeWithDerivative::time_gps), "week"_a, "week_offset"_a, doc("time_gps"));

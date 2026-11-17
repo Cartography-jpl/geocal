@@ -10,7 +10,7 @@ using namespace GeoCal;
 // HAND CONVERT: %pythoncode(
 //   __all__ = []
 //   )
-void init_observer(nb::module_& m)
+// Nothing to bind (the .i file only declares things for other files).
+void init_observer(nb::module_& /* m */)
 {
-
 }

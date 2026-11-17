@@ -18,7 +18,8 @@ void init_igc_map_projected(nb::module_& m)
     c.def_prop_ro("grid_spacing", nb::overload_cast<>(&IgcMapProjected::grid_spacing, nb::const_), doc("grid_spacing"));
     c.def_prop_ro("fill_value", nb::overload_cast<>(&IgcMapProjected::fill_value, nb::const_), doc("fill_value"));
     c.def_prop_ro("read_into_memory", nb::overload_cast<>(&IgcMapProjected::read_into_memory, nb::const_), doc("read_into_memory"));
-    cxx_python_rules_nb::printable(c);
+    // Two Printable bases (CalcRaster's and IgcMapProjectedBase's).
+    cxx_python_rules_nb::printable_via<IgcMapProjectedBase>(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<IgcMapProjected>();
   }
@@ -31,7 +32,8 @@ void init_igc_map_projected(nb::module_& m)
     c.def_prop_ro("grid_spacing", nb::overload_cast<>(&IgcMapProjectedMultiBand::grid_spacing, nb::const_), doc("grid_spacing"));
     c.def_prop_ro("fill_value", nb::overload_cast<>(&IgcMapProjectedMultiBand::fill_value, nb::const_), doc("fill_value"));
     c.def_prop_ro("read_into_memory", nb::overload_cast<>(&IgcMapProjectedMultiBand::read_into_memory, nb::const_), doc("read_into_memory"));
-    cxx_python_rules_nb::printable(c);
+    // Two Printable bases (CalcRaster's and IgcMapProjectedBase's).
+    cxx_python_rules_nb::printable_via<IgcMapProjectedBase>(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<IgcMapProjectedMultiBand>();
   }

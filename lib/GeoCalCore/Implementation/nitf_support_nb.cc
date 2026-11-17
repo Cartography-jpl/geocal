@@ -10,8 +10,8 @@ using namespace GeoCal;
 
 void init_nitf_support(nb::module_& m)
 {
-    m.def("nitf_to_quaternion", &nitf_to_quaternion, "Data"_a, cxx_python_rules_nb::doc("GeoCal::nitf_to_quaternion"));
-    m.def("quaternion_to_nitf", nb::overload_cast<const boost::math::quaternion<double> &>(&quaternion_to_nitf), "Q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_nitf"));
-    m.def("quaternion_to_nitf", nb::overload_cast<const blitz::Array<double, 1> &>(&quaternion_to_nitf), "Q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_nitf"));
-    m.def("quaternion_to_nitf", nb::overload_cast<const blitz::Array<double, 2> &>(&quaternion_to_nitf), "Q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_nitf"));
+    m.def("nitf_to_quaternion", &nitf_to_quaternion<double>, "Data"_a, cxx_python_rules_nb::doc("GeoCal::nitf_to_quaternion"));
+    m.def("quaternion_to_nitf", static_cast<blitz::Array<double, 1> (*)(const boost::math::quaternion<double>&)>(&quaternion_to_nitf<double>), "Q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_nitf"));
+    m.def("quaternion_to_nitf", static_cast<blitz::Array<double, 1> (*)(const blitz::Array<double, 1>&)>(&quaternion_to_nitf<double>), "Q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_nitf"));
+    m.def("quaternion_to_nitf", static_cast<blitz::Array<double, 2> (*)(const blitz::Array<double, 2>&)>(&quaternion_to_nitf<double>), "Q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_nitf"));
 }

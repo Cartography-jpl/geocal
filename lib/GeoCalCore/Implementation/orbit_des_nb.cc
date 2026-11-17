@@ -225,7 +225,7 @@ void init_orbit_des(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OrbitDes");
     nb::class_<OrbitDes, Orbit> c(m, "OrbitDes", doc());
-    c.def(nb::new_([](const std::shared_ptr<PosCsephb> & Pos, const std::shared_ptr<AttCsattb> & Att, int Naif_code) { return std::make_shared<OrbitDes>(Pos, Att, Naif_code); }), "Pos"_a, "Att"_a, "Naif_code"_a = Ecr::EARTH_NAIF_CODE);
+    c.def(nb::new_([](const std::shared_ptr<PosCsephb> & Pos, const std::shared_ptr<AttCsattb> & Att, int Naif_code) { return std::make_shared<OrbitDes>(Pos, Att, Naif_code); }), "Pos"_a, "Att"_a, "Naif_code"_a = static_cast<int>(Ecr::EARTH_NAIF_CODE));
     c.def("orbit_data", nb::overload_cast<Time>(&OrbitDes::orbit_data, nb::const_), "T"_a, doc("orbit_data"));
     c.def("orbit_data", nb::overload_cast<const TimeWithDerivative &>(&OrbitDes::orbit_data, nb::const_), "T"_a, doc("orbit_data"));
     c.def("convert_to_ci", &OrbitDes::convert_to_ci, doc("convert_to_ci"));

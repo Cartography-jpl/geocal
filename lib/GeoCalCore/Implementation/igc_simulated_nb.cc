@@ -17,13 +17,13 @@ void init_igc_simulated(nb::module_& m)
     c.def("_v_number_sample", &IgcSimulated::number_sample, doc("number_sample"));
     c.def("_v_number_tile_line", &IgcSimulated::number_tile_line, doc("number_tile_line"));
     c.def("_v_number_tile_sample", &IgcSimulated::number_tile_sample, doc("number_tile_sample"));
-    c.def("_v_has_map_info", nb::overload_cast<>(&IgcSimulated::has_map_info), doc("has_map_info"));
+    c.def("_v_has_map_info", nb::overload_cast<>(&IgcSimulated::has_map_info, nb::const_), doc("has_map_info"));
     c.def("_v_map_info", &IgcSimulated::map_info, doc("map_info"));
     c.def("_v_grid_center_line_resolution", &IgcSimulated::grid_center_line_resolution, doc("grid_center_line_resolution"));
     c.def("_v_grid_center_sample_resolution", &IgcSimulated::grid_center_sample_resolution, doc("grid_center_sample_resolution"));
-    c.def("_v_has_rpc", nb::overload_cast<>(&IgcSimulated::has_rpc), doc("has_rpc"));
+    c.def("_v_has_rpc", nb::overload_cast<>(&IgcSimulated::has_rpc, nb::const_), doc("has_rpc"));
     c.def("_v_rpc", &IgcSimulated::rpc_ptr, doc("rpc_ptr"));
-    c.def("_v_has_rsm", nb::overload_cast<>(&IgcSimulated::has_rsm), doc("has_rsm"));
+    c.def("_v_has_rsm", nb::overload_cast<>(&IgcSimulated::has_rsm, nb::const_), doc("has_rsm"));
     c.def("_v_rsm", &IgcSimulated::rsm, doc("rsm"));
     c.def_prop_ro("igc", nb::overload_cast<>(&IgcSimulated::igc, nb::const_), doc("igc"));
     c.def_prop_ro("avg_factor", nb::overload_cast<>(&IgcSimulated::avg_factor, nb::const_), doc("avg_factor"));

@@ -15,8 +15,7 @@ usage="""Usage:
   
 Display the given tie point. The image ground connection collection and 
 tiepoint collection are shelve files, e.g., "tpcol.xml" or "igc.bin" (.xml
-or .bin files holding one object; the older sqlite "file.db:key" form is
-deprecated).
+or .bin files holding one object).
 
 If you give a surface_image, we use the projected data instead of the original
 data. This is the file written by surface_image_project (a GenericObjectMap

@@ -14,8 +14,7 @@ usage='''Usage:
   shelve_igccol -v | --version
 
 This creates a shelve file that holds a IgcCollection. The
-output should be a .xml or .bin file, e.g., "igc.xml" (the older sqlite
-"file.db:key" form is deprecated). Each
+output should be a .xml or .bin file, e.g., "igc.xml". Each
 of the images should also have a title which can be used when plotting
 etc.
 

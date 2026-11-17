@@ -32,12 +32,12 @@ from geocal_cxx import (
     Time,
 )
 
+from .cxx_shelve import write_shelve
 from .isis_support import read_kernel_from_isis
 from .mars_rsm import rsm_context, rsm_hirise
 from .priority_handle_set import GeoCalPriorityHandleSet
 from .spice_camera import ctx_camera, hirise_camera, lro_nac_camera, lro_wac_camera
 from .spice_igc import SpiceIgc
-from .sqlite_shelf import write_shelve
 
 if typing.TYPE_CHECKING:
     from geocal_cxx import ImageGroundConnection, RasterImage, Rsm

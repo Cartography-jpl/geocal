@@ -109,7 +109,7 @@ Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5
 | `make -j` right after an `.am` change sometimes stops with "Makefile.in Error 9" once automake has rewritten `Makefile.in`; rerunning make goes on (seen twice in Phase 3, automake 1.20) | Note; look at it if it gets in the way |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
-| `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13) |
+| `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13). *Done 2026-11-17* (step 6); rifle converts `sba_test.py`'s `tp_data.db` |
 | Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15; batch 3 is on frenchpeas only) | After each review pass (§5 "Review passes"); pending list in the log |
 | ECOSTRESS's own `L1bGeoQaFile.tpcol()` fails on collection 3 files (their tie point datasets are empty); found 2026-11-14, a bug in ECOSTRESS, not geocal | Downstream (§5 "After this plan") |
 | The downstream repositories, the conda package, the merge to `master` | Out of scope (maintainer, 2026-11-13): planned later; advice in §5 "After this plan" |
@@ -1933,7 +1933,11 @@ resampling functions release the GIL anyway). Step 6's shim is done too
 1963 passed with the baseline's 3 `LD_PRELOAD` failures, ISIS `--run-manual`
 48 passed, nothing unexpected), two trampoline names found only there
 (`WithParameter._v_parameter_mask`, `ImageGroundConnection.desc`), and step 5
-(`msp_cxx`). Next: step 7 on frenchpeas, then steps 8 to 10.
+(`msp_cxx`). *Step 6 done 2026-11-17* (log): `sqlite_shelf.py` is
+`cxx_shelve.py`, `SQLiteShelf`, `shelve_dir` and the golden `.db` shelves
+removed (a `file.db:key` name raises a `ValueError` saying how to
+convert); rifle converts `sba_test.py`'s `tp_data.db` before pulling it.
+Next: step 7 on frenchpeas, then steps 8 to 10.
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",
@@ -2233,7 +2237,7 @@ step 4 below installs the new package. New in this phase:
 5. **The MSP module**, on rifle (`msp.i`, `msp.cc`; `igc_msp.py`), with the
    skeleton's check for guard variables shared between modules
    (`nm -C <module>.so | grep ' u guard'`).
-6. **Shelves and pickles:** `cxx_shelve`, the shim with the golden `.db`
+6. *Done 2026-11-17* (log). **Shelves and pickles:** `cxx_shelve`, the shim with the golden `.db`
    and `.json` shelves (`unit_test_data/golden/python`), the director
    shelves, `rpc_example.pkl`.
 7. **The inherited and cleanup items** below (the triage rows, `TypeError`,

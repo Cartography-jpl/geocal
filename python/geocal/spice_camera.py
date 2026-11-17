@@ -19,7 +19,7 @@ from geocal_cxx import (
     SubCamera,
 )
 
-from .sqlite_shelf import read_shelve
+from .cxx_shelve import read_shelve
 
 isis_camera_dir = os.path.abspath(os.path.dirname(__file__)) + "/data/isis_camera/"
 

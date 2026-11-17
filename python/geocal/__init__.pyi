@@ -9,6 +9,7 @@ from geocal_cxx import *
 from .air_mspi_igc import *  # type: ignore[assignment]
 from .binding_extension import *
 from .cart_lab_multifile_extension import *
+from .cxx_shelve import *
 from .dem_generate import *
 from .doc_inherit import *
 from .docopt import *
@@ -65,7 +66,6 @@ from .simultaneous_bundle_adjustment import *
 from .spice_camera import *
 from .spice_igc import *
 from .spot_reflectance import *
-from .sqlite_shelf import *
 from .target import *
 from .task import *
 from .tempdir import *

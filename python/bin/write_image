@@ -16,7 +16,7 @@ usage='''Usage:
 
 This program is used write to a VICAR image. The input is an image as
 a shelve file, e.g., "my_data.bin" (a ".xml" or ".bin" file holding one
-object; the older sqlite "file.db:key" form is deprecated).  The input
+object).  The input
 image might require a calculation to generate the results, e.g., it is a scaled image.
 
 The image can also be a MultiBandRasterImage, in which case you need to

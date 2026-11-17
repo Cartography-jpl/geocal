@@ -10,8 +10,7 @@ usage="""Usage:
   shelve_show -v | --version
 
 This prints out the value found in a shelve file. The object
-should be a .xml or .bin file, e.g., "dem.bin" (the older sqlite
-"file.db:key" form is deprecated).
+should be a .xml or .bin file, e.g., "dem.bin".
 
 Options:
   -h --help         

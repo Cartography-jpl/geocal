@@ -72,7 +72,7 @@ def test_jac():
         igccol.orbit(0).orbit_uncorrected, e_corr, n_corr, u_corr
     )
     igccol.set_orbit(orb)
-    tpcol = read_shelve(test_data + "/tp_data.db:tpcol")
+    tpcol = read_shelve(test_data + "/tp_data_tpcol.xml")
     tpcol2 = TiePointCollection()
     for tp in tpcol:
         if tp.is_gcp:
@@ -304,7 +304,7 @@ def test_mspi_sba():
         igccol.orbit(0).orbit_uncorrected, e_corr, n_corr, u_corr
     )
     igccol.set_orbit(orb)
-    tpcol_original = read_shelve(test_data + "/tp_data.db:tpcol")
+    tpcol_original = read_shelve(test_data + "/tp_data_tpcol.xml")
     if False:
         tpcol_old = TiePointCollection.read_old_mspi_format(
             "/data/smyth/AirMSPISbaOldExample/podex/2013-01-31/tie_point/AirMSPI_ER2_CA-Mojave_TIE_POINTS_20130131_211051-1_L1B1_Vsba-1"
@@ -394,7 +394,7 @@ def test_mspi_sba_subset():
 
     # igccol.set_orbit(igccol.orbit(0).orbit_uncorrected)
     igccol.set_orbit(orb)
-    tpcol_initial = read_shelve(test_data + "/tp_data.db:tpcol")
+    tpcol_initial = read_shelve(test_data + "/tp_data_tpcol.xml")
     tpcol = TiePointCollection()
     for tp in tpcol_initial:
         tp2 = TiePoint(3)

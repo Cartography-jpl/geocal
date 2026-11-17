@@ -62,3 +62,10 @@ unit.swig_time_quaternion_test::test_quaternion_autoderivative_truediv | passed 
 unit.swig_time_quaternion_test::test_time_with_derivative_add_float | passed | as test_quaternion_autoderivative_truediv
 unit.swig_time_quaternion_test::test_time_with_derivative_compare | passed | as test_quaternion_autoderivative_truediv
 unit.spice_long_path_test::* | passed | new: the SPICE 255 character path workaround (from maintain_1.28, 2026-11-17)
+
+# Step 6: the sqlite shelve removed, the module renamed to cxx_shelve (2026-11-17)
+unit.sqlite_shelf_test::* | missing | sqlite_shelf_test.py is now cxx_shelve_test.py; the sqlite tests went with SQLiteShelf
+bintest.shelve_dir_test::* | missing | shelve_dir removed with the sqlite shelve
+unit.programs_help_test::test_help[shelve_dir] | missing | shelve_dir removed with the sqlite shelve
+unit.golden_shelve_test::test_golden_shelve_read[*-db] | missing | the golden .db shelves removed with the sqlite shelve (the .json ones stay)
+unit.cxx_shelve_test::* | passed | the renamed shelve tests, with .gz names and the error for a "file.db:key" name

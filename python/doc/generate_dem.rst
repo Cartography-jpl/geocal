@@ -45,7 +45,7 @@ binary file. We use ".xml" for small objects such as image ground
 connections and tie points, and ".bin" for images and DEMs. The programs
 take these file names directly as arguments. For example, if we store a
 reference image in the file "ref_image.bin", we would refer to this as
-"ref_image.bin". (An older sqlite "file.db:key" notation is deprecated.)
+"ref_image.bin".
 
 This is somewhat analogous to the IBIS files used in AFIDS which can contain 
 various parameters (e.g., a RPC that Al's code has fitted for), 

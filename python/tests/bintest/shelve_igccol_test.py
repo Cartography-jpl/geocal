@@ -2,22 +2,24 @@ import subprocess
 
 from fixtures.require_check import require_serialize
 
+from geocal import read_shelve
+
 
 @require_serialize
 def test_shelve_igccol(isolated_dir, stereo_unit_test_data):
-    """Create a simple GDAL based Igc, and then make sure we can list it"""
+    """Create a simple GDAL based Igc, and then make sure we can read it"""
     subprocess.check_call(
         [
             "shelve_dem",
             str(stereo_unit_test_data / "nevada_elv_aoi.img"),
-            "sqlite_shelf.db:dem_initial",
+            "dem_initial.xml",
         ]
     )
     subprocess.check_call(
         [
             "shelve_igccol",
-            "sqlite_shelf.db:igc",
-            "sqlite_shelf.db:dem_initial",
+            "igc.xml",
+            "dem_initial.xml",
             str(stereo_unit_test_data / "10MAY21-1.img"),
             "Image 1",
             str(stereo_unit_test_data / "10MAY21-2.img"),
@@ -26,5 +28,6 @@ def test_shelve_igccol(isolated_dir, stereo_unit_test_data):
             "Image 3",
         ]
     )
-    lst = subprocess.check_output(["shelve_dir", "sqlite_shelf.db"]).decode("utf-8")
-    assert lst == "dem_initial\nigc\n"
+    igccol = read_shelve("igc.xml")
+    assert igccol.number_image == 3
+    assert igccol.title(1) == "Image 2"

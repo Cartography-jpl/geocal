@@ -2896,3 +2896,26 @@ Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit 
   perl: drop the pins as soon as one passes it. build-pixi re-solved with `pixi install` (only perl changed in the
   lock) and the lock copied back with `make -C env update-lock`; the canary updated with `update-env`. Rifle needs
   `make -C env update-env` (and then `make install`, gotcha 9).
+
+## 2026-11-17: Phase 6 step 6, `cxx_shelve` (the sqlite shelve removed)
+
+* The shim, the golden director and `.json` shelves and `rpc_example.pkl` were already done and passing (step 4).
+  What was left was the decision of 2026-11-13: rename the module to `cxx_shelve` and remove the sqlite part.
+* `python/geocal/sqlite_shelf.py` → `cxx_shelve.py` (`git mv`): `read_shelve`, `write_shelve` and
+  `shelve_time_after` for `.xml`, `.bin` (each with `.gz` allowed) and `.json`. `SQLiteShelf`, `to_db_type`,
+  `from_db_type` and the `file.db:key` forms removed; such a name raises a `ValueError` that says to convert the
+  file with geocal 1.28 (`write_shelve("x.xml", read_shelve("file.db:key"))`). Found on the way: `.xml.gz` and
+  `.bin.gz` names (in the docstring) never worked, since `splitext` gave `.gz` and the name was taken for a
+  sqlite shelve; they do now (the C++ side handled them all along).
+* Removed: `python/bin/shelve_dir` and its test, the golden `cxx_*.db` shelves (the `.json` ones stay), the
+  "older sqlite form is deprecated" notes in 9 programs' usage text and `generate_dem.rst`. `python-install`
+  removes an installed `shelve_dir` (only one that mentions `SQLiteShelf`). `shelve_igccol_test.py` uses `.xml`
+  files and reads the collection back instead of listing keys. `sqlite3` stays in configure (`JobDatabase`).
+* `sba_test.py` reads `tp_data_tpcol.xml` instead of `tp_data.db:tpcol`. The data (`/data/smyth/MSPI-Ground/...`)
+  isn't on frenchpeas. **On rifle, before pulling this** (where the data exists), convert it with the installed
+  code, which still has `SQLiteShelf`:
+  `python -c 'from geocal import *; d="<test_data>"; write_shelve(d + "/tp_data_tpcol.xml", read_shelve(d + "/tp_data.db:tpcol"))'`.
+* pytest 1868 passed, 0 failed; against the SWIG baseline nothing unexpected after the step 6 entries in
+  `script/phase6_pytest_expected.txt`. ruff clean. `make mypy` still fails (190 errors from the nanobind
+  stubs' types; that is step 8).
+

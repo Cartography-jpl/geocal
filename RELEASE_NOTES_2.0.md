@@ -310,6 +310,20 @@ The old C++ `IgcMsp` (`lib/Msp/igc_msp.{h,cc}`), which wasn't built, was
 removed; the Python `geocal.IgcMsp` (on top of the `msp_swig` wrapper)
 replaced it long ago.
 
+### The sqlite shelve removed
+
+The sqlite shelve was removed: `SQLiteShelf`, the `file.db:key` names in
+`read_shelve`, `write_shelve` and `shelve_time_after`, and the
+`shelve_dir` program. Use `.xml` or `.bin` files (one C++ object per file;
+`.bin` for images and other large objects; either can have `.gz` added) or
+`.json` files (jsonpickle). A `file.db:key` name now raises a `ValueError`
+that says how to convert the file: with geocal 1.28,
+`write_shelve("x.xml", read_shelve("file.db:key"))`. The python module
+`geocal.sqlite_shelf` is now `geocal.cxx_shelve`; `from geocal import
+read_shelve` is unchanged. SWIG-era `.json` shelves of C++ objects still
+load. GeoCal itself stopped using the sqlite shelve earlier in 2.0 (see
+"Other changes").
+
 ## Build notes
 
 ### `--without-swig` turns off wrapper generation
@@ -334,6 +348,8 @@ AirMSPI tests in the MSPI-Shared build.
 
 ## Other changes
 
+- `write_shelve` and `read_shelve` with a `.xml.gz` or `.bin.gz` name work
+  (the docstring said so, but the name was misread as a sqlite shelve).
 - SPICE kernels whose path is longer than 255 characters now load, as do
   meta-kernels (such as `$SPICEDATA/geocal.ker`) whose `PATH_VALUES` are
   that long. SPICE itself can't (`SPICE(FILENAMETOOLONG)`,
@@ -375,12 +391,9 @@ AirMSPI tests in the MSPI-Shared build.
 - Memory leaks fixed: `PhaseCorrelationMatcher` (on every match),
   `GdalRasterImage.map_info_from_nitf_corner`, and `HdfFile` reads of
   variable length strings (`read_field`, `read_attribute` of a string list).
-- The sqlite shelve (`SQLiteShelf`, `file.db:key` names in `read_shelve`,
-  `write_shelve` and `shelve_time_after`, and the `shelve_dir` program) is
-  deprecated and gives a `FutureWarning`. Use `.xml` or `.bin` files (one C++
-  object per file; `.bin` for images and other large objects). GeoCal itself
-  no longer uses it, and the usage text and `generate_dem.rst` now describe
-  `.xml`/`.bin` file names. User visible changes that go with this:
+- GeoCal no longer uses the sqlite shelve itself (it was then removed, see
+  "The sqlite shelve removed"), and the usage text and `generate_dem.rst`
+  describe `.xml`/`.bin` file names. User visible changes that go with this:
   - `parallel_process_image` takes `job_dir` instead of `shelve_name`. Each
     job is pickled to `<job_dir>/job_<N>.pkl` (the directory is created).
     `shelve_job_run <job_dir> <job_index>` runs a job; under torque the

@@ -3312,8 +3312,7 @@ noop =
 lib_LTLIBRARIES = libgeocal.la
 noinst_LTLIBRARIES = $(am__append_35) $(am__append_36)
 bin_SCRIPTS = $(am__append_40) $(am__append_41)
-dist_bin_SCRIPTS = $(srcdir)/$(srcpythonbin)/shelve_dir \
-	$(srcdir)/$(srcpythonbin)/shelve_show \
+dist_bin_SCRIPTS = $(srcdir)/$(srcpythonbin)/shelve_show \
 	$(srcdir)/$(srcpythonbin)/shelve_igccol \
 	$(srcdir)/$(srcpythonbin)/igc_project \
 	$(srcdir)/$(srcpythonbin)/igc_raycast_project \
@@ -17231,8 +17230,12 @@ vpath %.i $(srcdir)/@srcmsp@
 # (python/geocal_swig, for SWIG-era pickles and shelves) and fails to load
 # against the new libgeocal, so remove it (Phase 6 of
 # claude_notes/cpp_modernization_and_library_plan.md). Same for msp_swig/,
-# which msp_cxx replaced.
+# which msp_cxx replaced. And the shelve_dir program, removed with the
+# sqlite shelve (it would only fail importing SQLiteShelf).
 python-install:
+	if grep -q SQLiteShelf @prefix@/bin/shelve_dir 2> /dev/null; then \
+	  rm -f @prefix@/bin/shelve_dir; \
+	fi
 	if test -e @prefix@/@pythondir@/geocal_swig/_swig_wrap.so; then \
 	  rm -rf @prefix@/@pythondir@/geocal_swig; \
 	fi

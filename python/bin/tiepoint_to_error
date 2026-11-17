@@ -22,7 +22,7 @@ may contains fill values). For those GCPs we find the CE90 error to the
 reference for each of the igcs.
 
 The input tie point data is given as shelve files, e.g., "tpcol.xml" (.xml or .bin files holding one
-object; the older sqlite "file.db:key" form is deprecated).
+object).
 
 Options:
   -h --help         

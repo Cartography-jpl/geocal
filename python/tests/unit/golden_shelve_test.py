@@ -10,8 +10,6 @@ unit_test_data/golden/python/ has shelves written with the SWIG bindings:
 * cxx_*.json: jsonpickle shelves of C++ objects. They store python pickles
   that name the geocal_swig.<module> modules, so they test that the module
   names keep working (the Phase 6 compatibility shim).
-* cxx_*.db: the same objects in a sqlite shelve (deprecated, but files like
-  this exist).
 
 The C++ archives of every serializable class are in unit_test_data/golden/cxx
 (lib/GeoCalCore/Implementation/golden_archive_test.cc).
@@ -23,7 +21,6 @@ change, noted in RELEASE_NOTES_2.0.md).
 from __future__ import annotations
 
 import os
-import warnings
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -41,7 +38,7 @@ from geocal import (
     read_shelve,
     write_shelve,
 )
-from geocal.sqlite_shelf import have_jsonpickle
+from geocal.cxx_shelve import have_jsonpickle
 
 UPDATE = os.environ.get("GEOCAL_GOLDEN_UPDATE", "") not in ("", "0")
 
@@ -72,16 +69,14 @@ OBJECTS: dict[str, tuple[Callable[[], Any], Callable[[Any, Any], None], list[str
         check_orbit,
         ["xml", "bin"],
     ),
-    "cxx_kepler_orbit": (lambda: KeplerOrbit(), check_orbit, ["json", "db"]),
-    "cxx_simple_camera": (lambda: SimpleCamera(), check_camera, ["json", "db"]),
+    "cxx_kepler_orbit": (lambda: KeplerOrbit(), check_orbit, ["json"]),
+    "cxx_simple_camera": (lambda: SimpleCamera(), check_camera, ["json"]),
 }
 
 CASES = [(name, ext) for name, (_, _, exts) in OBJECTS.items() for ext in exts]
 
 
 def golden_name(golden: Path, name: str, ext: str) -> str:
-    if ext == "db":
-        return f"{golden / name}.db:obj"
     return str(golden / f"{name}.{ext}")
 
 
@@ -91,14 +86,9 @@ def golden(unit_test_data: Path) -> Path:
 
 
 def read_or_write(fname: str, factory: Callable[[], Any]) -> Any:
-    with warnings.catch_warnings():
-        # The sqlite shelve gives a FutureWarning (deprecated).
-        warnings.simplefilter("ignore", FutureWarning)
-        if UPDATE:
-            if fname.endswith(":obj") and os.path.exists(fname[: -len(":obj")]):
-                os.remove(fname[: -len(":obj")])
-            write_shelve(fname, factory())
-        return read_shelve(fname)
+    if UPDATE:
+        write_shelve(fname, factory())
+    return read_shelve(fname)
 
 
 @require_serialize

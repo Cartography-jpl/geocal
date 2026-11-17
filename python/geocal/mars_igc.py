@@ -40,9 +40,9 @@ from geocal_cxx import (
     VicarRasterImage,
 )
 
+from .cxx_shelve import read_shelve
 from .pds_label import pds_label
 from .spice_camera import ctx_camera, hirise_camera, hrsc_camera
-from .sqlite_shelf import read_shelve
 
 # Note, when adding a new instrument there are a few good sanity things to
 # check:

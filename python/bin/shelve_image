@@ -14,7 +14,7 @@ usage='''Usage:
 
 This program is used to setup a image as a shelve file. The
 output should be a .xml or .bin file, e.g., "image.bin" (use .bin for
-images; the older sqlite "file.db:key" form is deprecated).
+images).
 
 Options:
   -h --help         

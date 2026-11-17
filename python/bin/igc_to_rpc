@@ -13,7 +13,7 @@ RpcImageGroundConnection that approximates it. This would be used when
 a RPC is faster than the existing ImageGroundConnection, or when you
 want to adjust the RPC parameters with an sba.  The input and output
 should be shelve files, e.g., "igc.xml" (.xml or .bin files holding one
-object; the older sqlite "file.db:key" form is deprecated).
+object).
 
 Options:
   -h --help         

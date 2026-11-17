@@ -17,8 +17,7 @@ This program is used to generate a collection of tie points or ground control
 points (tie points with the addition of ground truth).
 
 This creates a shelve file that holds an array of TiePoints. The
-output should be a .xml or .bin file, e.g., "tpcol.xml" (the older sqlite
-"file.db:key" form is deprecated). The input is the IgcCollection to use,
+output should be a .xml or .bin file, e.g., "tpcol.xml". The input is the IgcCollection to use,
 also a shelve file.
 
 If you supply a reference image, this should be a shelve file (e.g., "ref.bin").

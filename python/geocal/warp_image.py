@@ -11,7 +11,7 @@ from geocal_cxx import (
     VicarLiteRasterImage,
 )
 
-from .sqlite_shelf import write_shelve
+from .cxx_shelve import write_shelve
 from .vicar_interface import VicarInterface
 
 

@@ -61,3 +61,4 @@ unit.swig_smoke_test::test_str* | passed | new in the smoke table
 unit.swig_time_quaternion_test::test_quaternion_autoderivative_truediv | passed | python operators on wrapped classes: xfail closed (triage #67)
 unit.swig_time_quaternion_test::test_time_with_derivative_add_float | passed | as test_quaternion_autoderivative_truediv
 unit.swig_time_quaternion_test::test_time_with_derivative_compare | passed | as test_quaternion_autoderivative_truediv
+unit.spice_long_path_test::* | passed | new: the SPICE 255 character path workaround (from maintain_1.28, 2026-11-17)

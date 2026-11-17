@@ -2874,3 +2874,22 @@ Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit 
 * **Still open for rifle in Phase 6:** the end of phase run (steps 7 to 10 still change code), a `.pyi` for
   `msp_cxx` (step 8), and frenchpeas's build with these changes (no MSP there; the new parts are behind
   `HAVE_MSP`, unchecked).
+
+## 2026-11-17: rifle's work merged on frenchpeas; the SPICE long path and VICAR test fixes from 1.28
+
+* `maintain_1.28`'s SPICE 255 character path workaround (`da05a698`, plus the `short_dir` hang fix `698425a0`) ported
+  as `a76aa0c6`, and its VICAR test fix (`eb0497ac`, `OPENBLAS_NUM_THREADS=1` for `vicarb` under `LD_PRELOAD`) as
+  `3371c3e5`. See `claude_notes/spice_dir_length.md`.
+* Rifle's commit (`cac333bc`: step 4 there, the `desc`/`_v_parameter_mask` bindings, step 5 `msp_cxx`) merged.
+  frenchpeas (no MSP, so the new `msp.am` parts are off): `make all` with no warnings, `make check` 214/214, pytest
+  1871 passed, 0 failed; against the SWIG baseline only the 3 new `spice_long_path_test` tests were unlisted
+  (added to `script/phase6_pytest_expected.txt`).
+* **automake exits 9 in the build-pixi env.** Maintainer mode's `Makefile.in` rule failed (`Error 9`) after a `.am`
+  change, though `Makefile.in` was written correctly; a second `make` goes on. Not geocal: even
+  `automake-1.20 --version` exits 9. The env's perl 5.44.0 (conda-forge, threaded) exits with 9 (EBADF) at global
+  destruction when `threads::shared` is loaded and STDOUT or STDERR was closed:
+  `perl -Mthreads -Mthreads::shared -e 'END { close STDOUT } exit 0'` exits 9 (strace: the output is written,
+  `close(1)` succeeds, then `exit_group(9)`; `$?` is still 0 in the last `END` block). automake uses threads and
+  closes STDOUT in `Automake::General`'s `END`. The 1.28 env (perl 5.32.1) is fine. A `./bootstrap` (autoreconf)
+  would stop on it too. Not fixed yet: pinning perl below 5.44 in `env/linux/pixi.toml`, or reporting it to
+  conda-forge, is the maintainer's call.

@@ -2828,3 +2828,9 @@ each with a reason in `script/phase6_pytest_expected.txt`). Found on the way:
   geocal's code, `-Wdeprecated-copy-with-dtor` on `ImageGroundConnectionFailed` (its `= default` destructor;
   removed), and its 2 baseline entries (in SWIG's `camera_wrap.cc`) are gone, so the clang and gcc14 baselines
   were rewritten from a clean run.
+* **Python tests in build-gcc14** (python 3.13, the minimum): the same as build-pixi, 1868 passed, 0 failed,
+  nothing unexpected, once the env's SWIG-era `geocal_swig/` package directory (with `_swig_wrap.so`,
+  installed by the old SWIG rules, unknown to pip) was gone: it hid the `geocal_swig` shim, and the 20
+  shelve and pickle tests failed loading it. `python-install` (`python/python.am`) now removes it, only when
+  it has `_swig_wrap.so`, so rifle's builds and users' upgrades get the same. (build-gcc14's env has no
+  automake: regenerate `Makefile.in` in build-pixi after a `.am` change.)

@@ -17035,7 +17035,15 @@ vpath %.i $(srcdir)/@srcmsp@
 # A normal install builds in python/build, which setuptools reuses: a file
 # deleted or renamed in the source would stay in build/lib and be
 # installed again, so remove it first.
+# A geocal 1.x (SWIG) install left a geocal_swig/ package directory, with
+# _swig_wrap.so, which pip doesn't know about. It hides the geocal_swig shim
+# (python/geocal_swig, for SWIG-era pickles and shelves) and fails to load
+# against the new libgeocal, so remove it (Phase 6 of
+# claude_notes/cpp_modernization_and_library_plan.md).
 python-install:
+	if test -e @prefix@/@pythondir@/geocal_swig/_swig_wrap.so; then \
+	  rm -rf @prefix@/@pythondir@/geocal_swig; \
+	fi
 	if ls -d @prefix@/@pythondir@/geocal-*.dist-info > /dev/null 2>&1; then \
 	  PYTHONPATH=@prefix@/@pythondir@ $(PYTHON) -m pip uninstall -y -q geocal; \
 	fi

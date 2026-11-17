@@ -51,15 +51,16 @@ void init_geocal_rpc(nb::module_& m)
           nb::overload_cast<const ImageCoordinate&, double>(
               &Rpc::ground_coordinate, nb::const_),
           "Ic"_a, "Height"_a, doc("ground_coordinate"));
-    c.def("image_coordinate",
-          static_cast<ImageCoordinate (Rpc::*)(const GroundCoordinate&) const>(
-              &Rpc::image_coordinate),
-          "Gc"_a, doc("image_coordinate"));
-    c.def("image_coordinate",
-          static_cast<ImageCoordinate (Rpc::*)(double, double, double) const>(
-              &Rpc::image_coordinate),
-          "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a,
-          doc("image_coordinate"));
+    // image_coordinate also has a member template (the blitz array
+    // versions below), so nb::overload_cast can't pick these: name them
+    // by type.
+    ImageCoordinate (Rpc::*ic_gc)(const GroundCoordinate&) const =
+        &Rpc::image_coordinate;
+    ImageCoordinate (Rpc::*ic_llh)(double, double, double) const =
+        &Rpc::image_coordinate;
+    c.def("image_coordinate", ic_gc, "Gc"_a, doc("image_coordinate"));
+    c.def("image_coordinate", ic_llh, "Latitude"_a, "Longitude"_a,
+          "Height_ellipsoid"_a, doc("image_coordinate"));
     c.def("image_coordinate", &Rpc::image_coordinate<1>, "Latitude"_a,
           "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
     c.def("image_coordinate", &Rpc::image_coordinate<2>, "Latitude"_a,

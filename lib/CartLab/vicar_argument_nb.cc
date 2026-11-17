@@ -16,6 +16,7 @@ void init_vicar_argument(nb::module_& m)
     c.def(nb::new_([](const std::vector<std::string>& Argv,
                       bool copy_primary_input_label) {
             std::vector<char*> argv;
+            argv.reserve(Argv.size() + 1);
             for(const auto& a : Argv)
               argv.push_back(const_cast<char*>(a.c_str()));
             argv.push_back(nullptr);

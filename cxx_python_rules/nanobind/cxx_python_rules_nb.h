@@ -12,6 +12,7 @@
 #include <nanobind/stl/string_view.h>
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/optional.h>
+#include <nanobind/stl/complex.h>
 #include <nanobind/stl/bind_vector.h>
 #include <nanobind/trampoline.h>
 #include "gc_shared_ptr.h"

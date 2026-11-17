@@ -29,6 +29,6 @@ Options:
 
 args = geocal.docopt_simple(usage, version=version)
 # "buffer" here is used to read stdin as bytes rather than a str
-klist = geocal.serialize_read_binary(sys.stdin.buffer.read())
+klist = geocal.serialize_read_binary_generic_string(sys.stdin.buffer.read())
 klist2 = geocal.find_isis_kernel(klist)
-sys.stdout.buffer.write(geocal.serialize_write_binary(klist2))
+sys.stdout.buffer.write(geocal.serialize_write_binary_string(klist2))

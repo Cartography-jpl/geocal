@@ -11,8 +11,8 @@ from geocal import (
     igc_mro_context,
     igc_mro_context_to_glas,
     igc_mro_hirise,
-    serialize_read_binary,
-    serialize_write_binary,
+    serialize_read_binary_generic_string,
+    serialize_write_binary_string,
 )
 
 try:
@@ -44,9 +44,9 @@ def test_glas_mro_context(isolated_dir, mars_test_data):
     f2 = NitfFile("glas_test.ntf")
     print(f2)
     with open("glas_test.bin", "wb") as fh:
-        fh.write(serialize_write_binary(igc_g))
+        fh.write(serialize_write_binary_string(igc_g))
     with open("glas_test.bin", "rb") as fh:
-        igc_gr = serialize_read_binary(fh.read())
+        igc_gr = serialize_read_binary_generic_string(fh.read())
     print(igc_gr)
 
 

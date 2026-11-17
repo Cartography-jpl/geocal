@@ -70,9 +70,7 @@ def cib01_mapinfo(desired_resolution: None | float = None) -> geocal_cxx.MapInfo
     return res
 
 
-def planet_mapinfo(
-    naif_code: int, desired_resolution: float = 1
-) -> geocal_cxx.MapInfo:
+def planet_mapinfo(naif_code: int, desired_resolution: float = 1) -> geocal_cxx.MapInfo:
     """Like cib01_mapinfo, but for other planets. We have this as
     Planetocentric, sized to the desired resolution in meters"""
     cconv = geocal_cxx.PlanetocentricConverter(naif_code)

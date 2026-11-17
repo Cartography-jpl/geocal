@@ -3,9 +3,9 @@ export MSPCCS_DATA=$(MSP_PREFIX)/data
 export CSM_PLUGIN_DIR=$(MSP_PREFIX)/plugins/
 
 EXTRA_DIST+= @srcmsp@/msp.h @srcmsp@/README.md
-_msp_wrap_la_SOURCES+= @srcmsp@/msp.cc
-MSP_SWIG_SRC += @swigmspsrc@/msp_wrap.cc
-_msp_wrap_la_CPPFLAGS+= -I$(abs_srcdir)/@srcmsp@
+# msp.cc is the MSP python module's own C++ (Phase 6 step 5 builds it as
+# msp_cxx; the SWIG msp_swig module is no longer built).
+EXTRA_DIST+= @srcmsp@/msp.cc
 
 # Allow searchs for .i, .h. and .cc files in this directory
 vpath %.cc $(srcdir)/@srcmsp@

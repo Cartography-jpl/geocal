@@ -31,7 +31,7 @@ Options:
 args = geocal.docopt_simple(usage, version=version)
 if(args.to_nitf):
     # "buffer" here is used to read stdin as bytes rather than a str
-    igc_g = geocal.serialize_read_binary(sys.stdin.buffer.read())
+    igc_g = geocal.serialize_read_binary_generic_string(sys.stdin.buffer.read())
     # Perhaps we should add this to igc, but for now just fake it
     igc_g.platform_id = "FAKEPL"
     igc_g.payload_id = "FAKEPY"
@@ -50,4 +50,4 @@ elif(args.from_nitf):
         dem = geocal.PlanetSimpleDem(args.naif_code)
     igc_g = f.image_segment[0].glas_gfm.igc(dem = dem,
                                             naif_code = args.naif_code)
-    sys.stdout.buffer.write(geocal.serialize_write_binary(igc_g))
+    sys.stdout.buffer.write(geocal.serialize_write_binary_string(igc_g))

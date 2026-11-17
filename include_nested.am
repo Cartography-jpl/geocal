@@ -9,7 +9,6 @@
 # vice versa.
 
 include geocal/geocal.am
-include geocal/swig_rules/swig_rules.am
 include geocal/lib/lib.am
 include geocal/lib/test_suites.am
 include geocal/bin/bin.am
@@ -22,8 +21,6 @@ include geocal/lib/Mspi/mspi.am
 include geocal/lib/Oco3/oco3.am
 include geocal/cxx_python_rules/nanobind/nanobind.am
 include geocal/lib/geocal_nb.am
-include geocal/bindings/python/python.am
-include geocal/bindings/python/msp_swig/msp_swig.am
 include geocal/unit_test_data/unit_test_data.am
 include geocal/script/script.am
 include geocal/python/python.am

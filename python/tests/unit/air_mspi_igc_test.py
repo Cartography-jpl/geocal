@@ -384,4 +384,3 @@ def test_synthetic_hdf4(unit_test_data):
     ic = igc.image_coordinate(igc.ground_coordinate(ImageCoordinate(10, 20)))
     npt.assert_almost_equal(ic.line, 10, 1)
     npt.assert_almost_equal(ic.sample, 20, 1)
-

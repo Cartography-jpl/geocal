@@ -50,11 +50,11 @@ def test_boost_spice_kernel_list(isis_env, unit_test_data):
     klist = geocal.SpiceKernelList([k1, k2], True)
     res = subprocess.run(
         ["boost_spice_kernel_list"],
-        input=geocal.serialize_write_binary(klist),
+        input=geocal.serialize_write_binary_string(klist),
         capture_output=True,
         check=True,
     )
-    klist2 = geocal.serialize_read_binary(res.stdout)
+    klist2 = geocal.serialize_read_binary_generic_string(res.stdout)
     assert list(klist2.kernel_list) == [k1, k2]
 
 
@@ -67,8 +67,10 @@ def test_boost_spice_kernel_list_isis_variable(isis_env):
     klist = geocal.SpiceKernelList(["$base/kernels/lsk/naif0012.tls"], True)
     res = subprocess.run(
         ["boost_spice_kernel_list"],
-        input=geocal.serialize_write_binary(klist),
+        input=geocal.serialize_write_binary_string(klist),
         capture_output=True,
         check=True,
     )
-    assert list(geocal.serialize_read_binary(res.stdout).kernel_list) == [fname]
+    assert list(
+        geocal.serialize_read_binary_generic_string(res.stdout).kernel_list
+    ) == [fname]

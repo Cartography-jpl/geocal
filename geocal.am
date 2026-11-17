@@ -16,9 +16,6 @@ geocalinc_HEADERS =
 geocalswiginc_HEADERS =
 geocal_test_all_SOURCES = 
 
-_msp_wrap_la_SOURCES =
-MSP_SWIG_SRC =
-_msp_wrap_la_CPPFLAGS =
 
 libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS)
 libgeocal_la_CFLAGS = $(AM_CFLAGS)
@@ -389,7 +386,7 @@ format-check:
 
 lint:
 	$(PYTHON) $(srcdir)/script/make_compile_commands.py --clangd \
-	  libgeocal.la geocal_test_all _swig_wrap.la _bindings.la
+	  libgeocal.la geocal_test_all _bindings.la
 	$(PYTHON) -c 'import json, os; src = os.path.realpath("$(abs_top_srcdir)") + "/"; [print(e["file"]) for e in json.load(open("compile_commands.json")) if os.path.realpath(e["file"]).startswith(src) and not e["file"].endswith(("_wrap.cc", "nb_combined.cc"))]' \
 	  > lint_files.txt
 	@test -s lint_files.txt || { echo "lint: no source files found in compile_commands.json"; exit 1; }

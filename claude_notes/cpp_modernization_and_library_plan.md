@@ -1915,7 +1915,12 @@ and arrays passing under SWIG before Phase 5 (the Phase 0 coverage work, done
 in Phase T).
 
 ### Phase 6: nanobind
-**Status (2026-11-16): not started.** Checked against the tree in the plan
+**Status (2026-11-16): steps 1 and 2 done** (log, "Phase 6 steps 1 and 2"):
+`libgeocal` on `cxx_python_rules/lib` (with the temporary `DirChange`),
+`GenericObject` with `enable_shared_from_this`, and a first
+`geocal_cxx._bindings` (`GenericObject`, exceptions, serialization) built and
+importable from the build tree (`make nb-pkg`). Next: step 3.
+Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",
 "Steps" and "End of phase". The paragraphs after those (the copy, the
@@ -3518,6 +3523,17 @@ other repositories.
   `cxx_python_rules/` (the rules library, the converter,
   `cxx_python_rules_nb.h`, `_nanobind_support.py`), which is a subtree of
   `cxx-python-rules`; the skeleton's rule is not to push it there.
+  Phase 6 steps 1 and 2 added `d02d4fc` (the open error says "for
+  reading") and `bb389fe` (`serialize_shared_ptr.h` with geocal's lint
+  changes), the same kind.
+* **Phase 6, upstream edits** (2026-11-16, not pushed): geocal's
+  `config/m4` (a subtree of the shared m4 repository) has a new
+  `ac_nanobind.m4`, copied from the skeleton's; ECOSTRESS `geocal_2.0` has
+  `eb9f34b` (two dead `SWIG_MAPPER_NAMESPACE` defines removed; rifle pulls
+  it). The skeleton's `cxx_python_rules/cxx_python_rules.am` names the
+  skeleton's own variables (`libskeleton_la_SOURCES`, `skeleton_cxx`), so
+  geocal can't include it and lists `cxx_python_rules/lib` in
+  `lib/lib.am`; worth making it project neutral before framework copies it.
 * **Branches reach rifle by a pull from rifle**, never a push from
   frenchpeas (JPL's firewall allows ssh out, not in). On 2026-11-15 rifle
   pulled `develop_2_0`, `maintain_1.28` and ECOSTRESS's `geocal_2.0`; later

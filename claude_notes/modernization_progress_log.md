@@ -2705,3 +2705,34 @@ was checked with the skeleton's `check_all.sh` (build, check, golden, format, li
   their baseline tests, and the tests that test SWIG itself (`swig_containers_test`'s iostream, `cdata` and
   vector tests; `has_constructor`, `wrapped_classes`).
 * **7**: `rpc_example.pkl` stays: the stub `geocal_swig` package (item 3) loads it.
+
+## 2026-11-16: Phase 6 steps 1 and 2 (frenchpeas)
+
+* **Step 1** (`2fc39f29` the copy, untouched, from skeleton `fe36707`; `880af739`; `00b92b11`):
+  `cxx_python_rules/` copied (not a subtree: the skeleton's is its renamed `swig_rules` subtree);
+  `libgeocal` compiles `cxx_python_rules/lib`, `swig_rules/lib` removed; `CXX_PYTHON_RULES_*` macros;
+  the renamed in-memory functions; a temporary `DirChange` in geocal's copy of the read functions (marked
+  GEOCAL ONLY; about 20 classes open files named in archives, still to move to `resolve_archive_path`);
+  `GenericObject : std::enable_shared_from_this<GenericObject>`; `printable.h`, `generic_object_map`,
+  `blitz_array_serialize_support` from the current samples (`geocal_serialize_support.h` was already
+  ahead). What the base class change brought out:
+  * `-Wvirtual-move-assign` on `RsmAdjustableParameter`: `WithParameter`, a virtual base, is now copy-only
+    like `GenericObject`.
+  * The sample's compile-time check of Blitz element types caught `RsmMultiSection`'s own
+    `blitz::Array<std::shared_ptr<RsmBase>, 2>`: it registers its type.
+  * build-gcc14 (Boost 1.84): `std` is now an associated namespace of every `GenericObject` class, and
+    `boost::math::quaternion<AutoDerivative<double>>`'s unqualified `swap` was ambiguous: `GeoCal::swap`
+    for `AutoDerivative`.
+  * clang-tidy `bugprone-copy-constructor-init` in nine copy constructors that didn't copy their bases.
+  * The skeleton's copy had dropped "for reading" from the open error (fixed there too, `d02d4fc`), and
+    its `serialize_shared_ptr.h` lacked geocal's lint changes (`bb389fe`).
+  * ECOSTRESS `eb9f34b`: two dead `SWIG_MAPPER_NAMESPACE` defines.
+  `check_all.sh --clean --cxx-only` over build-pixi, gcc14, clang, werror, noser (`phase6/step1_check_all*.log`):
+  all ok after the fixes; golden byte for byte; ECOSTRESS 9 ok; format ok; lint no findings in 436 files.
+* **Step 2** (`e98e5687` the converter's output for three files, untouched; `2c009b9d`): `ac_nanobind.m4`,
+  `--without-python-bindings`, `nanobind.am` plus `lib/geocal_nb.am`, `make nb-pkg`, the module with
+  `GenericObject`, the exceptions and the serialization functions. No warnings with geocal's flags, 7,246
+  docstrings, lint clean (441 files, the binding files included). From the build tree: import, exceptions
+  (`TypeError` for `GeoCal::TypeError`), golden archives read and written again (identical XML).
+* Converter dry run over all 225 files (scratch): no error, 75 `HAND CONVERT` in 33 files (34 `%pythoncode`,
+  29 `%extend`, 6 `%typemap`, 4 `%template`).

@@ -1,0 +1,49 @@
+// Python bindings for tie_point.h (converted from tie_point.i by
+// cxx_python_rules/nanobind/i_to_nanobind.py).
+#include "geocal_nb_opaque.h"
+#include "tie_point.h"
+
+namespace nb = nanobind;
+using namespace nb::literals;
+using namespace GeoCal;
+
+void init_tie_point(nb::module_& m)
+{
+  {
+    const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePoint");
+    nb::class_<TiePoint> c(m, "TiePoint", doc());
+    c.def(nb::new_([](int Number_image) { return std::make_shared<TiePoint>(Number_image); }), "Number_image"_a);
+    c.def(nb::new_([]() { return std::make_shared<TiePoint>(); }));
+    c.def(nb::new_([](const TiePoint & Tp) { return std::make_shared<TiePoint>(Tp); }), "Tp"_a);
+    c.def("image_coordinate", nb::overload_cast<int>(&TiePoint::image_coordinate, nb::const_), "Image_index"_a, doc("image_coordinate"));
+    c.def("image_coordinate", nb::overload_cast<int, const std::shared_ptr<ImageCoordinate> &, double, double>(&TiePoint::image_coordinate), "Image_index"_a, "Ic"_a, "Line_sigma"_a = 0.1, "Sample_sigma"_a = 0.1, doc("image_coordinate"));
+    c.def("line_sigma", &TiePoint::line_sigma, "Image_index"_a, doc("line_sigma"));
+    c.def("sample_sigma", &TiePoint::sample_sigma, "Image_index"_a, doc("sample_sigma"));
+    c.def("ic_pred", [](const TiePoint& self, const std::shared_ptr<IgcCollection>& Igccol) -> decltype(auto) {  return self.ic_pred(*Igccol); }, "Igccol"_a, doc("ic_pred"));
+    c.def("ic_diff", [](const TiePoint& self, const std::shared_ptr<IgcCollection>& Igccol) -> decltype(auto) {  return self.ic_diff(*Igccol); }, "Igccol"_a, doc("ic_diff"));
+    c.def_prop_rw("id", nb::overload_cast<>(&TiePoint::id, nb::const_), [](TiePoint& self, const int& v) { self.id(v); }, doc("id"));
+    c.def_prop_rw("is_gcp", nb::overload_cast<>(&TiePoint::is_gcp, nb::const_), [](TiePoint& self, const bool& v) { self.is_gcp(v); }, doc("is_gcp"));
+    c.def_prop_rw("ground_location", nb::overload_cast<>(&TiePoint::ground_location, nb::const_), [](TiePoint& self, const std::shared_ptr<GroundCoordinate>& v) { self.ground_location(v); }, doc("ground_location"));
+    c.def_prop_ro("number_image", nb::overload_cast<>(&TiePoint::number_image, nb::const_), doc("number_image"));
+    c.def_prop_ro("number_image_location", nb::overload_cast<>(&TiePoint::number_image_location, nb::const_), doc("number_image_location"));
+    c.def_prop_ro("ic", nb::overload_cast<>(&TiePoint::ic, nb::const_), doc("ic"));
+    c.def_prop_ro("ic_sigma", nb::overload_cast<>(&TiePoint::ic_sigma, nb::const_), doc("ic_sigma"));
+    cxx_python_rules_nb::printable(c);
+    cxx_python_rules_nb::pickle_serialization(c);
+    cxx_python_rules_nb::register_type<TiePoint>();
+  }
+  nb::bind_vector<std::vector<std::shared_ptr<TiePoint>>>(m, "TiePointVector");
+  {
+    // Not nanobind bases (nanobind allows one, never a virtual one): std::vector<std::shared_ptr<TiePoint>>; their methods are bound here.
+    const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePointCollection");
+    nb::class_<TiePointCollection> c(m, "TiePointCollection", doc());
+    c.def(nb::new_([]() { return std::make_shared<TiePointCollection>(); }));
+    c.def(nb::new_([](const std::vector<std::shared_ptr<TiePoint>> &Tpv arg0) { return std::make_shared<TiePointCollection>(arg0); }), "arg0"_a);
+    c.def("add_ibis_file", &TiePointCollection::add_ibis_file, "Ibis_fname"_a, "New_image"_a, "D"_a, doc("add_ibis_file"));
+    c.def("data_array", &TiePointCollection::data_array, "Ref_image"_a, doc("data_array"));
+    c.def_prop_ro("number_gcp", nb::overload_cast<>(&TiePointCollection::number_gcp, nb::const_), doc("number_gcp"));
+    cxx_python_rules_nb::printable(c);
+    cxx_python_rules_nb::pickle_serialization(c);
+    cxx_python_rules_nb::register_type<TiePointCollection>();
+  }
+}

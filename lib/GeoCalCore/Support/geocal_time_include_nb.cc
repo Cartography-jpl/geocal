@@ -1,0 +1,20 @@
+// Python bindings for geocal_time.h (converted from geocal_time_include.i by
+// cxx_python_rules/nanobind/i_to_nanobind.py).
+#include "geocal_nb_opaque.h"
+#include "geocal_time.h"
+
+namespace nb = nanobind;
+using namespace nb::literals;
+using namespace GeoCal;
+
+// HAND CONVERT: %extend std::vector<Time> {
+//     %pickle_vector();
+//   }
+void init_geocal_time_include(nb::module_& m)
+{
+  {
+    auto c = nb::bind_vector<std::vector<Time>>(m, "Vector_Time");
+    cxx_python_rules_nb::pickle_vector(c);
+  }
+  nb::bind_vector<std::vector<std::shared_ptr<Time>>>(m, "Vector_Time2");
+}

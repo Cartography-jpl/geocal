@@ -1,0 +1,41 @@
+// Python bindings for geocal_gdal.h, ecr.h, image_ground_connection.h (converted from geocal_gdal.i by
+// cxx_python_rules/nanobind/i_to_nanobind.py).
+#include "geocal_nb_opaque.h"
+#include "geocal_gdal.h"
+#include "ecr.h"
+#include "image_ground_connection.h"
+
+namespace nb = nanobind;
+using namespace nb::literals;
+using namespace GeoCal;
+
+// Not converted, not needed: a #define for SWIG (7x)
+void init_geocal_gdal(nb::module_& m)
+{
+  {
+    const auto doc = cxx_python_rules_nb::docs("GeoCal::GdalBase");
+    nb::class_<GdalBase> c(m, "GdalBase", doc());
+    c.def("close", &GdalBase::close, doc("close"));
+    c.def("flush", &GdalBase::flush, doc("flush"));
+    c.def_prop_rw("map_info", nb::overload_cast<>(&GdalBase::map_info, nb::const_), [](GdalBase& self, const MapInfo& v) { self.map_info(v); }, doc("map_info"));
+    c.def_prop_ro("raster_band", nb::overload_cast<>(&GdalBase::raster_band), doc("raster_band"));
+    c.def_prop_ro("linear_unit_name", nb::overload_cast<>(&GdalBase::linear_unit_name, nb::const_), doc("linear_unit_name"));
+    c.def_prop_ro("linear_unit_scale", nb::overload_cast<>(&GdalBase::linear_unit_scale, nb::const_), doc("linear_unit_scale"));
+    c.def_prop_ro("is_closed", nb::overload_cast<>(&GdalBase::is_closed, nb::const_), doc("is_closed"));
+    c.def_prop_ro("rpc", nb::overload_cast<>(&GdalBase::rpc, nb::const_), doc("rpc"));
+    cxx_python_rules_nb::printable(c);
+    // HAND CONVERT: %extend  {
+    //        static int driver_count() { return GDALGetDriverCount();}
+    //        static const char* driver_short_name(int i)
+    //         { return GDALGetDriverShortName(GDALGetDriver(i));}
+    //        static const char* driver_long_name(int i)
+    //         { return GDALGetDriverLongName(GDALGetDriver(i));}
+    //        static const char* driver_help_url(int i)
+    //         { return GDALGetDriverHelpTopic(GDALGetDriver(i));}
+    //        static const char* driver_option_list(int i)
+    //         { return GDALGetDriverCreationOptionList(GDALGetDriver(i));}
+    //     }
+    cxx_python_rules_nb::register_type<GdalBase>();
+  }
+    m.def("gdal_driver_name", &gdal_driver_name, "Fname"_a, cxx_python_rules_nb::doc("GeoCal::gdal_driver_name"));
+}

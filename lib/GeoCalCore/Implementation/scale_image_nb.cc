@@ -1,6 +1,7 @@
 // Python bindings for scale_image.h, image_ground_connection.h (converted from scale_image.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "scale_image.h"
 #include "image_ground_connection.h"
 
@@ -313,6 +314,8 @@ void init_scale_image(nb::module_& m)
           nb::overload_cast<>(&ScaleImageGroundConnection::resolution_meter,
                               nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<ScaleImageGroundConnection>();
   }
 }

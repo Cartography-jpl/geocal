@@ -1,6 +1,7 @@
 // Python bindings for air_mspi_igc_collection.h (converted from air_mspi_igc_collection.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include <nanobind/stl/pair.h>
 #include "air_mspi_igc_collection.h"
 
@@ -248,6 +249,8 @@ void init_air_mspi_igc_collection(nb::module_& m)
              const std::string& V) {
             self.set_config_value(I.first, I.second, V);
           });
+    // The python methods of IgcCollection (a virtual base: not inherited).
+    geocal_nb::igc_collection_extras(c);
     cxx_python_rules_nb::register_type<AirMspiIgcCollection>();
   }
 }

@@ -1,6 +1,7 @@
 // Python bindings for orbit_data_image_ground_connection.h (converted from orbit_data_image_ground_connection.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "orbit_data_image_ground_connection.h"
 
 namespace nb = nanobind;
@@ -27,7 +28,7 @@ void init_orbit_data_image_ground_connection(nb::module_& m)
                 Od, Cam, D, Img, Title, Ref, Vabb, Resolution, Band,
                 Max_height);
           }),
-          "Od"_a, "Cam"_a, "D"_a, "Img"_a, "Title"_a = "",
+          "Od"_a, "Cam"_a, "D"_a, "Img"_a.none(), "Title"_a = "",
           "Ref"_a.none() = std::shared_ptr<Refraction>(),
           "Vabb"_a.none() = std::shared_ptr<VelocityAberration>(),
           "Resolution"_a = 30, "Band"_a = 0, "Max_height"_a = 9000);
@@ -43,7 +44,7 @@ void init_orbit_data_image_ground_connection(nb::module_& m)
                 Orb, Tm, Cam, D, Img, Title, Ref, Vabb, Resolution, Band,
                 Max_height);
           }),
-          "Orb"_a, "Tm"_a, "Cam"_a, "D"_a, "Img"_a, "Title"_a = "",
+          "Orb"_a, "Tm"_a, "Cam"_a, "D"_a, "Img"_a.none(), "Title"_a = "",
           "Ref"_a.none() = std::shared_ptr<Refraction>(),
           "Vabb"_a.none() = std::shared_ptr<VelocityAberration>(),
           "Resolution"_a = 30, "Band"_a = 0, "Max_height"_a = 9000);
@@ -376,6 +377,8 @@ void init_orbit_data_image_ground_connection(nb::module_& m)
           nb::overload_cast<>(&OrbitDataImageGroundConnection::resolution_meter,
                               nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<OrbitDataImageGroundConnection>();
   }
 }

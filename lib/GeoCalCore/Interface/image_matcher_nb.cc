@@ -22,9 +22,9 @@ void init_image_matcher(nb::module_& m)
           double out1{};
           double out2{};
           bool out3{};
-          int* out4{};
+          int out4{};
           self.match(Ref, New, Ref_loc, New_guess, out0, out1, out2, out3,
-                     out4);
+                     &out4);
           return nb::make_tuple(out0, out1, out2, out3, out4);
         },
         "Ref"_a, "New"_a, "Ref_loc"_a, "New_guess"_a, doc("match"));
@@ -38,9 +38,9 @@ void init_image_matcher(nb::module_& m)
           double out1{};
           double out2{};
           bool out3{};
-          int* out4{};
+          int out4{};
           self.match_mask(Ref, Ref_mask, New, New_mask, Ref_loc, New_guess,
-                          out0, out1, out2, out3, out4);
+                          out0, out1, out2, out3, &out4);
           return nb::make_tuple(out0, out1, out2, out3, out4);
         },
         "Ref"_a, "Ref_mask"_a, "New"_a, "New_mask"_a, "Ref_loc"_a,

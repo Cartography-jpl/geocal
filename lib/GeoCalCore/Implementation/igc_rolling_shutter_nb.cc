@@ -1,6 +1,7 @@
 // Python bindings for igc_rolling_shutter.h (converted from igc_rolling_shutter.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "igc_rolling_shutter.h"
 
 namespace nb = nanobind;
@@ -29,7 +30,7 @@ void init_igc_rolling_shutter(nb::module_& m)
             return std::make_shared<IgcRollingShutter>(
                 Orb, Time_table, Cam, D, Img, Roll_direction, Title);
           }),
-          "Orb"_a, "Time_table"_a, "Cam"_a, "D"_a, "Img"_a,
+          "Orb"_a, "Time_table"_a, "Cam"_a, "D"_a, "Img"_a.none(),
           "Roll_direction"_a = IgcRollingShutter::ROLL_LINE_DIRECTION,
           "Title"_a = "");
     c.def(nb::new_([](const std::shared_ptr<Orbit>& Orb,
@@ -45,9 +46,9 @@ void init_igc_rolling_shutter(nb::module_& m)
                 Orb, Time_table, Cam, D, Img, Roll_direction, Title, Ref,
                 Resolution, Band, Max_height);
           }),
-          "Orb"_a, "Time_table"_a, "Cam"_a, "D"_a, "Img"_a, "Roll_direction"_a,
-          "Title"_a, "Ref"_a.none(), "Resolution"_a = 30, "Band"_a = 0,
-          "Max_height"_a = 9000);
+          "Orb"_a, "Time_table"_a, "Cam"_a, "D"_a, "Img"_a.none(),
+          "Roll_direction"_a, "Title"_a, "Ref"_a.none(), "Resolution"_a = 30,
+          "Band"_a = 0, "Max_height"_a = 9000);
     c.def(
         "cf_look_vector",
         [](const IgcRollingShutter& self, const ImageCoordinate& Ic) {
@@ -336,6 +337,8 @@ void init_igc_rolling_shutter(nb::module_& m)
     c.def("resolution_meter",
           nb::overload_cast<>(&IgcRollingShutter::resolution_meter, nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<IgcRollingShutter>();
   }
 }

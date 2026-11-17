@@ -1,6 +1,7 @@
 // Python bindings for image_ground_connection.h (converted from image_ground_connection.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include <nanobind/stl/pair.h>
 #include "image_ground_connection.h"
 
@@ -648,20 +649,7 @@ void init_image_ground_connection(nb::module_& m)
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // The rest of image_ground_connection.i's %pythoncode.
-    c.def(
-        "cf_look_vector",
-        [](const ImageGroundConnection& self, const ImageCoordinate& Ic) {
-          return std::make_pair(self.cf_look_vector_lv(Ic),
-                                self.cf_look_vector_pos(Ic));
-        },
-        "Ic"_a);
-    c.def(
-        "footprint_resolution",
-        [](const ImageGroundConnection& self, int Line, int Sample) {
-          return std::make_pair(self.footprint_resolution_line(Line, Sample),
-                                self.footprint_resolution_sample(Line, Sample));
-        },
-        "Line"_a, "Sample"_a);
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<ImageGroundConnection>();
     cxx_python_rules_nb::register_alias<PyImageGroundConnection,
                                         ImageGroundConnection>();
@@ -954,6 +942,8 @@ void init_image_ground_connection(nb::module_& m)
           nb::overload_cast<>(&OffsetImageGroundConnection::resolution_meter,
                               nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<OffsetImageGroundConnection>();
   }
   {
@@ -976,8 +966,8 @@ void init_image_ground_connection(nb::module_& m)
             return std::make_shared<ImageGroundConnectionCopy>(
                 Igc, d, Img, Img_mb, Title, Img_mask, Ground_mask);
           }),
-          "Igc"_a, "d"_a, "Img"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none(),
-          "Ground_mask"_a.none());
+          "Igc"_a, "d"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a,
+          "Img_mask"_a.none(), "Ground_mask"_a.none());
     c.def("ground_coordinate_dem",
           &ImageGroundConnectionCopy::ground_coordinate_dem, "Ic"_a, "D"_a,
           doc("ground_coordinate_dem"));
@@ -1229,6 +1219,8 @@ void init_image_ground_connection(nb::module_& m)
           nb::overload_cast<>(&ImageGroundConnectionCopy::resolution_meter,
                               nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<ImageGroundConnectionCopy>();
   }
   nb::bind_vector<std::vector<std::shared_ptr<ImageGroundConnection>>>(

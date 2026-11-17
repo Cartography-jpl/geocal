@@ -20,20 +20,20 @@ void init_map_info_image_ground_connection(nb::module_& m)
             return std::make_shared<MapInfoImageGroundConnection>(Img, D,
                                                                   Title);
           }),
-          "Img"_a, "D"_a, "Title"_a = "Image");
+          "Img"_a.none(), "D"_a, "Title"_a = "Image");
     c.def(nb::new_([](const std::shared_ptr<RasterImageMultiBand>& Img_mb,
                       const std::shared_ptr<Dem>& D, const std::string& Title) {
             return std::make_shared<MapInfoImageGroundConnection>(Img_mb, D,
                                                                   Title);
           }),
-          "Img_mb"_a, "D"_a, "Title"_a = "Image");
+          "Img_mb"_a.none(), "D"_a, "Title"_a = "Image");
     c.def(nb::new_([](const std::shared_ptr<RasterImage>& Img,
                       const std::shared_ptr<RasterImageMultiBand>& Img_mb,
                       const std::shared_ptr<Dem>& D, const std::string& Title) {
             return std::make_shared<MapInfoImageGroundConnection>(Img, Img_mb,
                                                                   D, Title);
           }),
-          "Img"_a, "Img_mb"_a, "D"_a, "Title"_a = "Image");
+          "Img"_a.none(), "Img_mb"_a.none(), "D"_a, "Title"_a = "Image");
     c.def(
         "cf_look_vector",
         [](const MapInfoImageGroundConnection& self,

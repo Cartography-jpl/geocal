@@ -1,6 +1,7 @@
 // Python bindings for igc_multiple_pass.h (converted from igc_multiple_pass.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "igc_multiple_pass.h"
 
 namespace nb = nanobind;
@@ -143,6 +144,8 @@ void init_igc_multiple_pass(nb::module_& m)
         doc("parameter_mask"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
+    // The python methods of IgcCollection (a virtual base: not inherited).
+    geocal_nb::igc_collection_extras(c);
     cxx_python_rules_nb::register_type<IgcMultiplePass>();
   }
 }

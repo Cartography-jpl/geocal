@@ -1,6 +1,7 @@
 // Python bindings for air_mspi_igc.h (converted from air_mspi_igc.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "air_mspi_igc.h"
 
 namespace nb = nanobind;
@@ -314,6 +315,8 @@ void init_air_mspi_igc(nb::module_& m)
     c.def("resolution_meter",
           nb::overload_cast<>(&AirMspiIgc::resolution_meter, nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<AirMspiIgc>();
   }
 }

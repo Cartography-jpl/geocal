@@ -59,6 +59,7 @@ NB_SRC += @libgeocal@/geocal_nb_module.cc
 NB_SRC += @libgeocal@/geocal_nb_init.cc
 NB_SRC += @libgeocal@/serialize_function_nb.cc
 EXTRA_DIST += @libgeocal@/geocal_nb_opaque.h
+EXTRA_DIST += @libgeocal@/geocal_nb_extras.h
 NB_LIBADD = libgeocal.la
 # Docstrings come from the documented headers in the source tree, not the
 # two configuration headers configure writes in the build directory.

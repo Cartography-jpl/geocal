@@ -1344,10 +1344,13 @@ class Converter:
         for p in f.params:
             t = self.qualify(p.type)
             if p.name.startswith("OUTPUT"):
-                base = re.sub(r"\s*&$", "", t)
+                # T& OUTPUT or T* OUTPUT: a T, passed by reference or by
+                # its address (a null pointer would leave it unset).
+                is_ptr = t.endswith("*")
+                base = re.sub(r"\s*[&*]$", "", t)
                 o = f"out{len(outs)}"
                 pre.append(f"{base} {o}{{}};")
-                ca.append(o)
+                ca.append(f"&{o}" if is_ptr else o)
                 outs.append(o)
                 continue
             if re.match(r"^std::ostream &$", t):

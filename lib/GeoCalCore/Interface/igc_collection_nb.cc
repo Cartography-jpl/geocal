@@ -1,6 +1,7 @@
 // Python bindings for igc_collection.h (converted from igc_collection.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "igc_collection.h"
 
 namespace nb = nanobind;
@@ -403,17 +404,8 @@ void init_igc_collection(nb::module_& m)
         doc("parameter_mask"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
-    // igc_collection.i's %pythoncode: ground_coordinate with an optional
-    // Dem (the collection's own when None).
-    c.def(
-        "ground_coordinate",
-        [](const IgcCollection& self, int Image_index,
-           const ImageCoordinate& Ic, const std::shared_ptr<Dem>& D) {
-          if(D)
-            return self.ground_coordinate_dem(Image_index, Ic, *D);
-          return self.ground_coordinate(Image_index, Ic);
-        },
-        "image_index"_a, "ic"_a, "dem"_a.none() = nb::none());
+    // igc_collection.i's %pythoncode.
+    geocal_nb::igc_collection_extras(c);
     cxx_python_rules_nb::register_type<IgcCollection>();
     cxx_python_rules_nb::register_alias<PyIgcCollection, IgcCollection>();
   }

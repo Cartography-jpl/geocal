@@ -1,6 +1,7 @@
 // Python bindings for rpc_image_ground_connection.h (converted from rpc_image_ground_connection.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "rpc_image_ground_connection.h"
 
 namespace nb = nanobind;
@@ -24,7 +25,7 @@ void init_rpc_image_ground_connection(nb::module_& m)
            const std::shared_ptr<RasterImage>& Img, const std::string& Title) {
           new(self) RpcImageGroundConnection(R, D, Img, Title);
         },
-        "R"_a, "D"_a, "Img"_a, "Title"_a = "Image");
+        "R"_a, "D"_a, "Img"_a.none(), "Title"_a = "Image");
     c.def(
         "__init__",
         [](RpcImageGroundConnection* self, const Rpc& R,
@@ -33,7 +34,7 @@ void init_rpc_image_ground_connection(nb::module_& m)
            const std::shared_ptr<ImageMask>& Img_mask) {
           new(self) RpcImageGroundConnection(R, D, Img, Title, Img_mask);
         },
-        "R"_a, "D"_a, "Img"_a, "Title"_a, "Img_mask"_a.none());
+        "R"_a, "D"_a, "Img"_a.none(), "Title"_a, "Img_mask"_a.none());
     c.def(
         "__init__",
         [](RpcImageGroundConnection* self, const Rpc& R,
@@ -45,7 +46,7 @@ void init_rpc_image_ground_connection(nb::module_& m)
           new(self) RpcImageGroundConnection(R, D, Img, Title, Img_mask,
                                              Ground_mask, Fit_height_offset);
         },
-        "R"_a, "D"_a, "Img"_a, "Title"_a, "Img_mask"_a.none(),
+        "R"_a, "D"_a, "Img"_a.none(), "Title"_a, "Img_mask"_a.none(),
         "Ground_mask"_a.none(), "Fit_height_offset"_a = false);
     c.def(
         "__init__",
@@ -55,7 +56,7 @@ void init_rpc_image_ground_connection(nb::module_& m)
            const std::string& Title) {
           new(self) RpcImageGroundConnection(R, D, Img_mb, Title);
         },
-        "R"_a, "D"_a, "Img_mb"_a, "Title"_a = "Image");
+        "R"_a, "D"_a, "Img_mb"_a.none(), "Title"_a = "Image");
     c.def(
         "__init__",
         [](RpcImageGroundConnection* self, const Rpc& R,
@@ -65,7 +66,7 @@ void init_rpc_image_ground_connection(nb::module_& m)
            const std::shared_ptr<ImageMask>& Img_mask) {
           new(self) RpcImageGroundConnection(R, D, Img_mb, Title, Img_mask);
         },
-        "R"_a, "D"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none());
+        "R"_a, "D"_a, "Img_mb"_a.none(), "Title"_a, "Img_mask"_a.none());
     c.def(
         "__init__",
         [](RpcImageGroundConnection* self, const Rpc& R,
@@ -77,7 +78,7 @@ void init_rpc_image_ground_connection(nb::module_& m)
           new(self) RpcImageGroundConnection(R, D, Img_mb, Title, Img_mask,
                                              Ground_mask, Fit_height_offset);
         },
-        "R"_a, "D"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none(),
+        "R"_a, "D"_a, "Img_mb"_a.none(), "Title"_a, "Img_mask"_a.none(),
         "Ground_mask"_a.none(), "Fit_height_offset"_a = false);
     c.def(
         "__init__",
@@ -88,7 +89,7 @@ void init_rpc_image_ground_connection(nb::module_& m)
            const std::string& Title) {
           new(self) RpcImageGroundConnection(R, D, Img, Img_mb, Title);
         },
-        "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a = "Image");
+        "R"_a, "D"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a = "Image");
     c.def(
         "__init__",
         [](RpcImageGroundConnection* self, const Rpc& R,
@@ -100,7 +101,8 @@ void init_rpc_image_ground_connection(nb::module_& m)
           new(self)
               RpcImageGroundConnection(R, D, Img, Img_mb, Title, Img_mask);
         },
-        "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none());
+        "R"_a, "D"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a,
+        "Img_mask"_a.none());
     c.def(
         "__init__",
         [](RpcImageGroundConnection* self, const Rpc& R,
@@ -113,8 +115,9 @@ void init_rpc_image_ground_connection(nb::module_& m)
           new(self) RpcImageGroundConnection(R, D, Img, Img_mb, Title, Img_mask,
                                              Ground_mask, Fit_height_offset);
         },
-        "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none(),
-        "Ground_mask"_a.none(), "Fit_height_offset"_a = false);
+        "R"_a, "D"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a,
+        "Img_mask"_a.none(), "Ground_mask"_a.none(),
+        "Fit_height_offset"_a = false);
     c.def(
         "cf_look_vector",
         [](const RpcImageGroundConnection& self, const ImageCoordinate& Ic) {
@@ -386,6 +389,8 @@ void init_rpc_image_ground_connection(nb::module_& m)
           nb::overload_cast<>(&RpcImageGroundConnection::resolution_meter,
                               nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<RpcImageGroundConnection>();
   }
 }

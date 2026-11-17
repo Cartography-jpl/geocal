@@ -1,6 +1,7 @@
 // Python bindings for raster_averaged.h, image_ground_connection.h (converted from raster_averaged.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "raster_averaged.h"
 #include "image_ground_connection.h"
 
@@ -404,6 +405,8 @@ void init_raster_averaged(nb::module_& m)
           nb::overload_cast<>(&AveragedImageGroundConnection::resolution_meter,
                               nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<AveragedImageGroundConnection>();
   }
 }

@@ -19,8 +19,8 @@ void init_image_to_image_match(nb::module_& m)
           double out1{};
           double out2{};
           bool out3{};
-          int* out4{};
-          self.match(Ic1, out0, out1, out2, out3, out4);
+          int out4{};
+          self.match(Ic1, out0, out1, out2, out3, &out4);
           return nb::make_tuple(out0, out1, out2, out3, out4);
         },
         "Ic1"_a, doc("match"));

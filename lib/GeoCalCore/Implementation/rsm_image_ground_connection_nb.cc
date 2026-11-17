@@ -1,6 +1,7 @@
 // Python bindings for rsm_image_ground_connection.h (converted from rsm_image_ground_connection.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "rsm_image_ground_connection.h"
 
 namespace nb = nanobind;
@@ -21,7 +22,7 @@ void init_rsm_image_ground_connection(nb::module_& m)
                       const std::string& Title) {
             return std::make_shared<RsmImageGroundConnection>(R, D, Img, Title);
           }),
-          "R"_a, "D"_a, "Img"_a, "Title"_a = "Image");
+          "R"_a, "D"_a, "Img"_a.none(), "Title"_a = "Image");
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
@@ -30,7 +31,7 @@ void init_rsm_image_ground_connection(nb::module_& m)
             return std::make_shared<RsmImageGroundConnection>(R, D, Img, Title,
                                                               Img_mask);
           }),
-          "R"_a, "D"_a, "Img"_a, "Title"_a, "Img_mask"_a.none());
+          "R"_a, "D"_a, "Img"_a.none(), "Title"_a, "Img_mask"_a.none());
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
@@ -40,7 +41,7 @@ void init_rsm_image_ground_connection(nb::module_& m)
             return std::make_shared<RsmImageGroundConnection>(
                 R, D, Img, Title, Img_mask, Ground_mask);
           }),
-          "R"_a, "D"_a, "Img"_a, "Title"_a, "Img_mask"_a.none(),
+          "R"_a, "D"_a, "Img"_a.none(), "Title"_a, "Img_mask"_a.none(),
           "Ground_mask"_a.none());
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
@@ -49,7 +50,7 @@ void init_rsm_image_ground_connection(nb::module_& m)
             return std::make_shared<RsmImageGroundConnection>(R, D, Img_mb,
                                                               Title);
           }),
-          "R"_a, "D"_a, "Img_mb"_a, "Title"_a = "Image");
+          "R"_a, "D"_a, "Img_mb"_a.none(), "Title"_a = "Image");
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImageMultiBand>& Img_mb,
@@ -58,7 +59,7 @@ void init_rsm_image_ground_connection(nb::module_& m)
             return std::make_shared<RsmImageGroundConnection>(R, D, Img_mb,
                                                               Title, Img_mask);
           }),
-          "R"_a, "D"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none());
+          "R"_a, "D"_a, "Img_mb"_a.none(), "Title"_a, "Img_mask"_a.none());
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImageMultiBand>& Img_mb,
@@ -68,7 +69,7 @@ void init_rsm_image_ground_connection(nb::module_& m)
             return std::make_shared<RsmImageGroundConnection>(
                 R, D, Img_mb, Title, Img_mask, Ground_mask);
           }),
-          "R"_a, "D"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none(),
+          "R"_a, "D"_a, "Img_mb"_a.none(), "Title"_a, "Img_mask"_a.none(),
           "Ground_mask"_a.none());
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
@@ -78,7 +79,7 @@ void init_rsm_image_ground_connection(nb::module_& m)
             return std::make_shared<RsmImageGroundConnection>(R, D, Img, Img_mb,
                                                               Title);
           }),
-          "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a = "Image");
+          "R"_a, "D"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a = "Image");
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
@@ -88,7 +89,8 @@ void init_rsm_image_ground_connection(nb::module_& m)
             return std::make_shared<RsmImageGroundConnection>(R, D, Img, Img_mb,
                                                               Title, Img_mask);
           }),
-          "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none());
+          "R"_a, "D"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a,
+          "Img_mask"_a.none());
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
@@ -99,8 +101,8 @@ void init_rsm_image_ground_connection(nb::module_& m)
             return std::make_shared<RsmImageGroundConnection>(
                 R, D, Img, Img_mb, Title, Img_mask, Ground_mask);
           }),
-          "R"_a, "D"_a, "Img"_a, "Img_mb"_a, "Title"_a, "Img_mask"_a.none(),
-          "Ground_mask"_a.none());
+          "R"_a, "D"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a,
+          "Img_mask"_a.none(), "Ground_mask"_a.none());
     c.def(
         "cf_look_vector",
         [](const RsmImageGroundConnection& self, const ImageCoordinate& Ic) {
@@ -363,6 +365,8 @@ void init_rsm_image_ground_connection(nb::module_& m)
           nb::overload_cast<>(&RsmImageGroundConnection::resolution_meter,
                               nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<RsmImageGroundConnection>();
   }
 }

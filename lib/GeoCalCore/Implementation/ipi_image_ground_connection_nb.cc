@@ -1,6 +1,7 @@
 // Python bindings for ipi_image_ground_connection.h (converted from ipi_image_ground_connection.i by
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
+#include "geocal_nb_extras.h"
 #include "ipi_image_ground_connection.h"
 
 namespace nb = nanobind;
@@ -23,8 +24,8 @@ void init_ipi_image_ground_connection(nb::module_& m)
             return std::make_shared<IpiImageGroundConnection>(
                 I, D, Img, Title, Resolution, Max_height);
           }),
-          "I"_a, "D"_a, "Img"_a, "Title"_a = "Image", "Resolution"_a = 30,
-          "Max_height"_a = 9000);
+          "I"_a, "D"_a, "Img"_a.none(), "Title"_a = "Image",
+          "Resolution"_a = 30, "Max_height"_a = 9000);
     c.def(
         "cf_look_vector",
         [](const IpiImageGroundConnection& self, const ImageCoordinate& Ic) {
@@ -310,6 +311,8 @@ void init_ipi_image_ground_connection(nb::module_& m)
           nb::overload_cast<>(&IpiImageGroundConnection::resolution_meter,
                               nb::const_),
           doc("resolution_meter"));
+    // The python methods of ImageGroundConnection (a virtual base: not inherited).
+    geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<IpiImageGroundConnection>();
   }
 }

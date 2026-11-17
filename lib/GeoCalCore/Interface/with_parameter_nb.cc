@@ -78,6 +78,11 @@ void init_with_parameter(nb::module_& m)
     c.def("_v_parameter_name_subset", [](const WithParameter& self) {
       return self.parameter_name_subset();
     });
+    c.def("_v_parameter_mask", [](const WithParameter& self) {
+      if(dynamic_cast<const PyWithParameter*>(&self))
+        return self.WithParameter::parameter_mask();
+      return self.parameter_mask();
+    });
 
     // SWIG's implicit default constructor (the .i declares none).
     c.def(nb::init<>());

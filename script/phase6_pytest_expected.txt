@@ -43,3 +43,21 @@ unit.swig_smoke_test::test_pickle[QuickBirdOrbit] | skipped | new in the smoke t
 unit.swig_smoke_test::test_pickle[Range] | skipped | new in the smoke table, not pickled
 unit.swig_smoke_test::test_pickle[SpotOrbit] | skipped | new in the smoke table, not pickled
 unit.swig_smoke_test::test_pickle[rational_int] | skipped | new in the smoke table, not pickled
+
+# Better than the baseline (rifle's run, 2026-11-17): xfails that now pass, tests new in
+# this phase, and a skip that now runs.
+bintest.shelve_airmspi_igc_test::test_shelve_airmspi_igc | passed | the AirMspiIgc pickle xfail (triage #70s) is closed: AirMspiIgc pickles now
+unit.air_mspi_igc_test::test_synthetic_pickle | passed | as test_shelve_airmspi_igc
+unit.multiprocess_cxx_test::* | passed | new in Phase 6 step 4 (pickling through multiprocessing, fork and spawn)
+unit.pds_label_test::test_pds_label_isis | passed | skipped in the baseline on frenchpeas's run; runs now where ISIS data exists
+unit.swig_algorithms_methods_test::test_quaternion_double_truediv | passed | python operators on wrapped classes: the __truediv__ xfail is closed (triage #67)
+unit.swig_auto_derivative_test::test_true_division | passed | as test_quaternion_double_truediv
+unit.swig_auto_derivative_test::test_unary_minus | passed | as test_quaternion_double_truediv (__neg__)
+unit.swig_misc_methods2_test::test_quickbird_orbit | passed | the two orbits abstract in the SWIG wrapper are constructible now
+unit.swig_misc_methods2_test::test_spot_orbit | passed | as test_quickbird_orbit
+unit.swig_smoke_test::test_construct* | passed | new in the smoke table
+unit.swig_smoke_test::test_properties* | passed | new in the smoke table
+unit.swig_smoke_test::test_str* | passed | new in the smoke table
+unit.swig_time_quaternion_test::test_quaternion_autoderivative_truediv | passed | python operators on wrapped classes: xfail closed (triage #67)
+unit.swig_time_quaternion_test::test_time_with_derivative_add_float | passed | as test_quaternion_autoderivative_truediv
+unit.swig_time_quaternion_test::test_time_with_derivative_compare | passed | as test_quaternion_autoderivative_truediv

@@ -2,10 +2,34 @@ export MSP_DATA_DIR=$(MSP_PREFIX)/data
 export MSPCCS_DATA=$(MSP_PREFIX)/data
 export CSM_PLUGIN_DIR=$(MSP_PREFIX)/plugins/
 
-EXTRA_DIST+= @srcmsp@/msp.h @srcmsp@/README.md
-# msp.cc is the MSP python module's own C++ (Phase 6 step 5 builds it as
-# msp_cxx; the SWIG msp_swig module is no longer built).
-EXTRA_DIST+= @srcmsp@/msp.cc
+EXTRA_DIST+= @srcmsp@/msp.h @srcmsp@/README.md @srcmsp@/msp.cc
+EXTRA_DIST+= @srcmsp@/msp_nb.cc @srcmsp@/msp_cxx/__init__.py
+
+# The MSP python module, msp_cxx (Phase 6 step 5; it replaces the SWIG
+# msp_swig). It is a module of its own, not part of geocal_cxx: MSP is
+# closed source and needs the old C++ ABI (MSP_CFLAGS has
+# -D_GLIBCXX_USE_CXX11_ABI=0), so msp.cc can't go into libgeocal, and
+# nothing here uses a geocal class. It has its own copy of nanobind, built
+# with the same ABI (nanobind keeps the ABI in the tag its internals are
+# shared under, so this copy is separate from geocal_cxx's).
+if HAVE_MSP
+if BUILD_PYTHON_BINDINGS
+noinst_LTLIBRARIES += libnanobind_core_msp.la
+libnanobind_core_msp_la_SOURCES = @cxxpythonrules@/nanobind/nb_combined.cc
+libnanobind_core_msp_la_CPPFLAGS = $(PYTHON_CPPFLAGS) $(NANOBIND_CPPFLAGS) -I$(NANOBIND_SRCDIR) $(MSP_CFLAGS)
+libnanobind_core_msp_la_CXXFLAGS = -std=c++23 -O2 -fPIC -fvisibility=hidden -fno-strict-aliasing
+
+pkgpythonmspcxxdir = $(prefix)/@pythondir@/msp_cxx
+pkgpythonmspcxx_LTLIBRARIES = _msp_cxx.la
+pkgpythonmspcxx_PYTHON = @srcmsp@/msp_cxx/__init__.py
+_msp_cxx_la_SOURCES = @srcmsp@/msp_nb.cc @srcmsp@/msp.cc
+_msp_cxx_la_CPPFLAGS = $(AM_CPPFLAGS) $(PYTHON_CPPFLAGS) $(NANOBIND_CPPFLAGS) $(BLITZ_CFLAGS) $(MSP_CFLAGS) -I$(abs_srcdir)/@srcmsp@
+_msp_cxx_la_CXXFLAGS = $(AM_CXXFLAGS)
+# No -lpython: the interpreter provides the symbols. Also need dlopen.
+_msp_cxx_la_LDFLAGS = -module -avoid-version -shared $(MSP_LIBS) -ldl
+_msp_cxx_la_LIBADD = libnanobind_core_msp.la
+endif
+endif
 
 # Allow searchs for .i, .h. and .cc files in this directory
 vpath %.cc $(srcdir)/@srcmsp@

@@ -2834,3 +2834,43 @@ each with a reason in `script/phase6_pytest_expected.txt`). Found on the way:
   shelve and pickle tests failed loading it. `python-install` (`python/python.am`) now removes it, only when
   it has `_swig_wrap.so`, so rifle's builds and users' upgrades get the same. (build-gcc14's env has no
   automake: regenerate `Makefile.in` in build-pixi after a `.am` change.)
+
+## 2026-11-17: Phase 6 step 4 on rifle, and step 5 (the MSP module)
+
+Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit files in
+`geocal-build/phase6/` (`rifle_*`), compared with rifle's own SWIG baseline in `phase5_baseline` through
+`script/compare_pytest.py` and `script/phase6_pytest_expected.txt`.
+
+* **`build-pixi`** (MSP, ISIS, JPL data; no MSPI-Shared): reconfigured (nanobind 3.1.0 found), `make all` with no
+  warnings (8.5 minutes), `make install` (the first install of the new package on rifle). Full pytest
+  (`-n 10`): **1951 passed, 0 failed, 198 skipped, 6 xfailed**; 1907 of the baseline's 2247 passes pass, the other
+  340 are expected changes. Nothing unexpected after the fixes below; the 41 tests that now pass without being
+  listed (closed xfails, tests new in this phase, a skip that runs) are in the expected file with reasons.
+* **`build-mspi-shared`** (MSP + MSPI-Shared, `LD_PRELOAD` of its `libgeocal`): reconfigured, `make all` (the 75
+  warnings are all MSPI-Shared's headers and the existing `air_mspi_l1b1.cc`; none in the new binding files),
+  installed. **1963 passed, 3 failed, 183 skipped, 6 xfailed**; 1919 of the baseline's 2259 passes pass. The 3
+  failures are the baseline's three (`misc_test.py` `run_tee*`, `job_database_check_and_run_test.py`): the
+  `libtinfo` message on stderr from `/bin/sh` children under the `LD_PRELOAD`, not regressions.
+* **ISIS `--run-manual --run-long`** (`build-pixi`, 7 files): **48 passed, 3 skipped, 0 failed**, the same as the
+  SWIG baseline (the skips: HRSC `spiceinit`, LRO NAC CDR import, `tom_problem.cub`). It takes 24 minutes; the
+  first attempt was cut off at 10 minutes (a background time limit, not a hang).
+* **Found only on rifle** (both needed MSP or ISIS, so frenchpeas couldn't see them):
+  * `WithParameter` had no `_v_parameter_mask` binding, so a python subclass of it
+    (`IgcParameter` in `test_rsm_indirect_cov_msp`) failed with `trampoline_enter ... lookup failed`. The other
+    trampolines with that override (`Orbit`, `OrbitCorrection`, `IgcCollection`) had it.
+  * `ImageGroundConnection` had no `desc` binding, with the same failure for `IsisIgc` (`isis_igc_test.py`).
+    The other `desc` overrides were checked: bound everywhere, or the two `CalcRaster` classes, which python
+    subclasses define themselves.
+* **Step 5, the MSP module `msp_cxx`** (replaces `msp_swig`): `lib/Msp/msp_nb.cc`, `lib/Msp/msp_cxx/__init__.py`,
+  `lib/Msp/msp.am` (under `HAVE_MSP` and `BUILD_PYTHON_BINDINGS`), `python/geocal/igc_msp.py` imports it.
+  MSP needs the old C++ ABI (`-D_GLIBCXX_USE_CXX11_ABI=0` in `MSP_CFLAGS`), so `msp.cc` can't go in `libgeocal`
+  and the module uses nothing from geocal: its own copy of nanobind's core (`libnanobind_core_msp.la`), arrays to
+  and from numpy by copy with plain nanobind (not the rules library's blitz caster, which needs geocal's
+  headers). Not the skeleton's `_skeleton_downstream` pattern, because that one shares the main module's types
+  and these can't be shared across the ABI. The guard variable check (`nm -C _msp_cxx.so | grep ' u guard'`):
+  one, a libstdc++ `std::format` one, not in `_bindings.so`. The MSP-using tests: 72 passed, 7 skipped, 3 xfailed.
+* `python-install` also removes an SWIG-era `msp_swig/` directory (with `_msp_wrap.so`), as it does for
+  `geocal_swig/`. Not exercised yet: both rifle envs still have `msp_swig` from the SWIG install.
+* **Still open for rifle in Phase 6:** the end of phase run (steps 7 to 10 still change code), a `.pyi` for
+  `msp_cxx` (step 8), and frenchpeas's build with these changes (no MSP there; the new parts are behind
+  `HAVE_MSP`, unchecked).

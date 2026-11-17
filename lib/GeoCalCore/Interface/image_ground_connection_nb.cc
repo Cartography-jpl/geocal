@@ -245,6 +245,11 @@ void init_image_ground_connection(nb::module_& m)
         m, "ImageGroundConnection", doc(), nb::dynamic_attr());
     // The names the trampoline overrides (a python subclass may define
     // them); without a binding nanobind's lookup fails.
+    c.def("desc", [](const ImageGroundConnection& self) {
+      if(dynamic_cast<const PyImageGroundConnection*>(&self))
+        return self.ImageGroundConnection::desc();
+      return self.desc();
+    });
     c.def("_v_has_time",
           [](const ImageGroundConnection& self) { return self.has_time(); });
     c.def("_v_number_band",

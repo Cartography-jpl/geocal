@@ -22,7 +22,7 @@ from geocal_cxx import (
 
 have_msp = False
 try:
-    from msp_swig import Msp  # type: ignore
+    from msp_cxx import Msp  # type: ignore
 
     have_msp = True
 except ImportError:

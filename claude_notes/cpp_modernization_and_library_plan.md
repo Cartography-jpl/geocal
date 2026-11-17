@@ -8,7 +8,7 @@ C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% wit
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
 after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phase 6
-(nanobind) is in progress: steps 1 to 4 done on frenchpeas (2026-11-17), rifle's run of step 4 next. Phases
+(nanobind) is in progress: steps 1 to 4 done on frenchpeas and rifle's run of step 4 and step 5 (the MSP module `msp_cxx`) done (2026-11-17). Phases
 7–9 have not started (Phase 9, a wheel beside the conda package, added 2026-11-17). What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
 Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10) and
@@ -1928,9 +1928,12 @@ test, fork and spawn, including a python director), the directors and the
 GIL item are done (the `ThreadPool` workers don't call python; the
 resampling functions release the GIL anyway). Step 6's shim is done too
 (`python/geocal_swig`). The full `check_all.sh` passes over the five builds
-(build-gcc14's env had to be updated for nanobind first). Next: rifle's run
-of step 4 (the MSP, ISIS and AirMSPI tests) and step 5 there; step 7 on
-frenchpeas meanwhile.
+(build-gcc14's env had to be updated for nanobind first). *Done on rifle
+2026-11-17* (log): step 4's run (`build-pixi` 1951 passed, `build-mspi-shared`
+1963 passed with the baseline's 3 `LD_PRELOAD` failures, ISIS `--run-manual`
+48 passed, nothing unexpected), two trampoline names found only there
+(`WithParameter._v_parameter_mask`, `ImageGroundConnection.desc`), and step 5
+(`msp_cxx`). Next: step 7 on frenchpeas, then steps 8 to 10.
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",

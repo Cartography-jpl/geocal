@@ -334,6 +334,13 @@ AirMSPI tests in the MSPI-Shared build.
 
 ## Other changes
 
+- SPICE kernels whose path is longer than 255 characters now load, as do
+  meta-kernels (such as `$SPICEDATA/geocal.ker`) whose `PATH_VALUES` are
+  that long. SPICE itself can't (`SPICE(FILENAMETOOLONG)`,
+  `SPICE(PATHTOOLONG)`), so `SpiceHelper.add_kernel` loads these through
+  symbolic links in a temporary directory, `$TMPDIR/geocal-spice-XXXXXX`
+  (`/tmp` if `TMPDIR` is long), removed when the process exits. Also in
+  1.28.
 - `pkg-config --libs geocal` now works for a plain gcc or clang link, not
   only through libtool: `geocal.pc` uses `-Wl,-rpath,<dir>` where it had
   libtool's `-R<dir>` (which gcc and clang reject), and also names VICAR RTL

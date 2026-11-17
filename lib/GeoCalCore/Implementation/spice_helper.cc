@@ -11,6 +11,15 @@
 #include <regex>
 #include <memory>
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <map>
+#include <array>
+#include <algorithm>
+#include <cctype>
+#include <cerrno>
+#include <cstring>
+#include <cstdlib>
 #include <sys/types.h>
 #include <dirent.h>
 #include <filesystem>
@@ -28,6 +37,380 @@ double SpiceHelper::m2[6][6];
 std::vector<std::filesystem::path> SpiceHelper::kernel_list;
 // -1 triggers spice_setup to run the first time.
 pid_t SpiceHelper::pid = -1;
+
+//-----------------------------------------------------------------------
+// SPICE stores file names in FORTRAN CHARACTER*255 variables, so it
+// can't load a kernel whose path is longer than 255 characters
+// (SPICE(FILENAMETOOLONG)), or a meta-kernel with a PATH_VALUES entry
+// longer than 255 characters (SPICE(PATHTOOLONG)). We can't just pass
+// SPICE a relative name: SPICE keeps the name, and reopens binary
+// kernels by name later (it keeps at most 23 open at a time), when the
+// current directory may be different.
+//
+// So for a long path we instead create a temporary directory (once per
+// process), with a symbolic link to the kernel's directory, and give
+// SPICE the short path through that link. A meta-kernel (e.g.,
+// $SPICEDATA/geocal.ker) whose PATH_VALUES are too long gets copied
+// to the temporary directory, with the PATH_VALUES replaced by links.
+// Nothing changes for kernels whose paths fit. See
+// claude_notes/spice_dir_length.md.
+//-----------------------------------------------------------------------
+
+#ifdef HAVE_SPICE
+namespace {
+constexpr size_t spice_max_path_length = 255;
+
+class SpiceShortPath {
+public:
+  SpiceShortPath() = default;
+  SpiceShortPath(const SpiceShortPath&) = delete;
+  SpiceShortPath& operator=(const SpiceShortPath&) = delete;
+  ~SpiceShortPath()
+  {
+    // A forked child shares the directory with its parent, so only
+    // the process that created it removes it.
+    if(!tdir.empty() && creator_pid == getpid()) {
+      std::error_code ec;
+      std::filesystem::remove_all(tdir, ec);
+    }
+  }
+
+  //-----------------------------------------------------------------------
+  /// Short path for the directory Dir, a symbolic link in our
+  /// temporary directory. Dir should be absolute.
+  //-----------------------------------------------------------------------
+
+  std::string short_dir(const std::string& Dir)
+  {
+    auto i = dir_link.find(Dir);
+    if(i != dir_link.end())
+      return i->second;
+    for(int n = 0;; ++n) {
+      std::filesystem::path lnk = temp_dir() / ("d" + std::to_string(n));
+      std::error_code ec;
+      std::filesystem::create_directory_symlink(Dir, lnk, ec);
+      if(ec) {
+        // The link may already exist, made by a process we were
+        // forked from (or that was forked from us). Use it if it
+        // points to the same directory, otherwise try the next
+        // name. Any other error is reported (looping on it would
+        // never end).
+        if(ec != std::errc::file_exists)
+          throw Exception("Could not create the symbolic link " + lnk.string() +
+                          " to the SPICE kernel directory " + Dir + ": " +
+                          ec.message());
+        std::error_code ec2;
+        if(std::filesystem::read_symlink(lnk, ec2).string() != Dir)
+          continue;
+      }
+      dir_link[Dir] = lnk.string();
+      return lnk.string();
+    }
+  }
+
+  //-----------------------------------------------------------------------
+  /// A new file name in our temporary directory, ending with Fname.
+  //-----------------------------------------------------------------------
+
+  std::string new_file_name(const std::string& Fname)
+  {
+    // Include the pid, so a forked child doesn't clash with its parent.
+    return (temp_dir() / ("m" + std::to_string(getpid()) + "_" +
+                          std::to_string(file_count++) + "_" + Fname))
+        .string();
+  }
+
+  //-----------------------------------------------------------------------
+  /// Map from the absolute path of a kernel to the name we gave SPICE,
+  /// for the kernels where these are different.
+  //-----------------------------------------------------------------------
+
+  std::map<std::string, std::string> spice_name;
+
+private:
+  std::filesystem::path temp_dir()
+  {
+    if(tdir.empty()) {
+      std::error_code ec;
+      std::filesystem::path t = std::filesystem::temp_directory_path(ec);
+      // The whole point is a short path, so don't use a long TMPDIR
+      if(ec || t.string().size() > 100)
+        t = "/tmp";
+      std::string tmpl = (t / "geocal-spice-XXXXXX").string();
+      if(!mkdtemp(tmpl.data()))
+        throw Exception("Could not create a temporary directory " +
+                        (t / "geocal-spice-XXXXXX").string() +
+                        " for the SPICE kernel links: " + std::strerror(errno));
+      tdir = tmpl;
+      creator_pid = getpid();
+    }
+    return tdir;
+  }
+  std::filesystem::path tdir;
+  pid_t creator_pid = -1;
+  int file_count = 0;
+  std::map<std::string, std::string> dir_link;
+};
+
+SpiceShortPath& short_path()
+{
+  static SpiceShortPath s;
+  return s;
+}
+
+std::string trim(const std::string& S)
+{
+  auto b = S.find_first_not_of(" \t\r\n");
+  if(b == std::string::npos)
+    return "";
+  return S.substr(b, S.find_last_not_of(" \t\r\n") - b + 1);
+}
+
+//-----------------------------------------------------------------------
+// A string valued variable in the data section of a SPICE text
+// kernel, e.g. PATH_VALUES = ( '/a/b+', 'c' ).
+//-----------------------------------------------------------------------
+
+struct KernelVariable {
+  // Start and end of the whole assignment in the kernel text
+  size_t start = 0, end = 0;
+  // Values, with "+" continuations joined
+  std::vector<std::string> value;
+};
+
+// Read the quoted string starting at Text[I] (a "'"), "''" is an
+// embedded quote. Returns false if the string isn't terminated.
+bool read_quoted(const std::string& Text, size_t& I, std::string& Res)
+{
+  Res.clear();
+  for(++I; I < Text.size() && Text[I] != '\n'; ++I) {
+    if(Text[I] == '\'') {
+      if(I + 1 < Text.size() && Text[I + 1] == '\'')
+        ++I;
+      else {
+        ++I;
+        return true;
+      }
+    }
+    Res += Text[I];
+  }
+  return false;
+}
+
+bool is_space(char C)
+{
+  return std::isspace(static_cast<unsigned char>(C));
+}
+
+bool is_name_char(char C)
+{
+  return !(is_space(C) || C == '=' || C == '(' || C == ')' || C == ',' ||
+           C == '\'');
+}
+
+//-----------------------------------------------------------------------
+// Find the assignment Name = ... in the data sections of the text
+// kernel Text. Return false if we don't find it, or can't parse it.
+//-----------------------------------------------------------------------
+
+bool find_kernel_variable(const std::string& Text, const std::string& Name,
+                          KernelVariable& V)
+{
+  bool in_data = false;
+  size_t line_start = 0;
+  while(line_start < Text.size()) {
+    size_t line_end = Text.find('\n', line_start);
+    if(line_end == std::string::npos)
+      line_end = Text.size();
+    std::string line = trim(Text.substr(line_start, line_end - line_start));
+    if(line == "\\begindata")
+      in_data = true;
+    else if(line == "\\begintext")
+      in_data = false;
+    else if(in_data) {
+      for(size_t i = line_start; i < line_end;) {
+        if(Text[i] == '\'') {
+          std::string dummy;
+          read_quoted(Text, i, dummy);
+          continue;
+        }
+        if(!(Text.compare(i, Name.size(), Name) == 0 &&
+             (i == 0 || !is_name_char(Text[i - 1])) &&
+             (i + Name.size() >= Text.size() ||
+              !is_name_char(Text[i + Name.size()])))) {
+          ++i;
+          continue;
+        }
+        V.start = i;
+        V.value.clear();
+        i += Name.size();
+        while(i < Text.size() && is_space(Text[i]))
+          ++i;
+        // We don't handle "+=", just a plain assignment
+        if(i >= Text.size() || Text[i] != '=')
+          return false;
+        ++i;
+        while(i < Text.size() && is_space(Text[i]))
+          ++i;
+        std::vector<std::string> vlist;
+        std::string s;
+        if(i < Text.size() && Text[i] == '\'') {
+          if(!read_quoted(Text, i, s))
+            return false;
+          vlist.push_back(s);
+        } else if(i < Text.size() && Text[i] == '(') {
+          for(++i; i < Text.size() && Text[i] != ')';) {
+            if(is_space(Text[i]) || Text[i] == ',')
+              ++i;
+            else if(Text[i] == '\'') {
+              if(!read_quoted(Text, i, s))
+                return false;
+              vlist.push_back(s);
+            } else
+              return false;
+          }
+          if(i >= Text.size())
+            return false;
+          ++i;
+        } else
+          return false;
+        V.end = i;
+        // Join continued values, which have a "+" as the last
+        // nonblank character.
+        std::string cur;
+        bool continued = false;
+        for(std::string v : vlist) {
+          v.erase(v.find_last_not_of(" \t\r") + 1);
+          continued = (!v.empty() && v.back() == '+');
+          if(continued)
+            v.pop_back();
+          cur += v;
+          if(!continued) {
+            V.value.push_back(cur);
+            cur.clear();
+          }
+        }
+        if(continued)
+          V.value.push_back(cur);
+        return true;
+      }
+    }
+    line_start = line_end + 1;
+  }
+  return false;
+}
+
+//-----------------------------------------------------------------------
+// Write Name = ( ... ) for the given values. A string value in a text
+// kernel can't be longer than 80 characters, so we break long values up
+// using the "+" continuation.
+//-----------------------------------------------------------------------
+
+std::string kernel_variable_text(const std::string& Name,
+                                 const std::vector<std::string>& Value)
+{
+  const size_t chunk = 60;
+  std::string res = Name + " = (\n";
+  for(const std::string& v : Value) {
+    for(size_t i = 0; i < v.size() || i == 0; i += chunk) {
+      std::string c;
+      for(char ch : v.substr(i, chunk))
+        c += (ch == '\'' ? std::string("''") : std::string(1, ch));
+      res += "   '" + c + (i + chunk < v.size() ? "+'\n" : "'\n");
+    }
+  }
+  return res + ")";
+}
+
+//-----------------------------------------------------------------------
+// Return true if the file is a binary DAF or DAS kernel.
+//-----------------------------------------------------------------------
+
+bool is_binary_kernel(const std::string& Fname)
+{
+  std::ifstream in(Fname, std::ios::binary);
+  std::array<char, 8> buf{};
+  in.read(buf.data(), buf.size());
+  std::string id(buf.data(), static_cast<size_t>(in.gcount()));
+  return id.starts_with("DAF/") || id.starts_with("DAS/") ||
+         id.starts_with("NAIF/DAF");
+}
+
+//-----------------------------------------------------------------------
+// If Full_path is a meta-kernel whose PATH_VALUES would give file names
+// too long for SPICE, write a copy that uses links to the PATH_VALUES
+// directories, and return its name. Otherwise return "".
+//-----------------------------------------------------------------------
+
+std::string short_meta_kernel(const std::string& Full_path)
+{
+  if(is_binary_kernel(Full_path))
+    return "";
+  std::ifstream in(Full_path);
+  if(!in)
+    return "";
+  std::stringstream buf;
+  buf << in.rdbuf();
+  std::string text = buf.str();
+  KernelVariable pv, ktl;
+  if(!text.contains("PATH_VALUES") ||
+     !find_kernel_variable(text, "PATH_VALUES", pv))
+    return "";
+  // Longest file name in KERNELS_TO_LOAD. This includes the path symbol
+  // itself, so it is slightly conservative.
+  size_t kmax = 0;
+  if(find_kernel_variable(text, "KERNELS_TO_LOAD", ktl))
+    for(const std::string& f : ktl.value)
+      kmax = std::max(kmax, f.size());
+  bool too_long = false;
+  for(const std::string& v : pv.value)
+    if(v.size() + kmax > spice_max_path_length)
+      too_long = true;
+  if(!too_long)
+    return "";
+  std::vector<std::string> new_value;
+  std::filesystem::path meta_dir =
+      std::filesystem::path(Full_path).parent_path();
+  for(const std::string& v : pv.value) {
+    // A relative path is relative to the directory we load the
+    // meta-kernel from, which is its own directory (see add_kernel).
+    std::filesystem::path d(v);
+    if(d.is_relative())
+      d = meta_dir / d;
+    new_value.push_back(short_path().short_dir(d.string()));
+  }
+  text.replace(pv.start, pv.end - pv.start,
+               kernel_variable_text("PATH_VALUES", new_value));
+  std::string res = short_path().new_file_name(
+      std::filesystem::path(Full_path).filename().string());
+  std::ofstream out(res);
+  out << text;
+  out.close();
+  if(!out)
+    throw Exception("Could not write " + res);
+  return res;
+}
+
+//-----------------------------------------------------------------------
+// The name to pass to SPICE for loading the kernel with absolute path
+// Full_path.
+//-----------------------------------------------------------------------
+
+std::string spice_kernel_name(const std::string& Full_path)
+{
+  std::string res = short_meta_kernel(Full_path);
+  if(res.empty() && Full_path.size() > spice_max_path_length) {
+    std::filesystem::path p(Full_path);
+    res = short_path().short_dir(p.parent_path().string()) + "/" +
+          p.filename().string();
+  }
+  if(res.empty())
+    return Full_path;
+  short_path().spice_name[Full_path] = res;
+  return res;
+}
+} // namespace
+#endif
 
 //-----------------------------------------------------------------------
 /// Spice exception. This automatically gets the SPICE error message.
@@ -79,6 +462,12 @@ bool SpiceHelper::kernel_loaded(const std::string& Kernel)
     std::string full_path = std::filesystem::absolute(Kernel).string();
     kinfo_c(full_path.c_str(), 1000, 1000, filetype, source, &handle, &found);
     spice_error_check();
+    // Or the shorter name we used for a long path
+    auto i = short_path().spice_name.find(full_path);
+    if(!found && i != short_path().spice_name.end()) {
+      kinfo_c(i->second.c_str(), 1000, 1000, filetype, source, &handle, &found);
+      spice_error_check();
+    }
   }
   // if(found)
   //   std::cerr << "Kernel was found\n";
@@ -112,8 +501,11 @@ void SpiceHelper::add_kernel(const std::string& Kernel, bool Skip_save)
   std::string full_path = std::filesystem::absolute(p).string();
   if(dir.empty())
     dir = ".";
+  // Use a shorter name if the path is too long for SPICE (see
+  // SpiceShortPath above).
+  std::string spice_name = spice_kernel_name(full_path);
   DirChange d(dir);
-  furnsh_c(full_path.c_str());
+  furnsh_c(spice_name.c_str());
   spice_error_check();
 #else
   throw SpiceNotAvailableException();

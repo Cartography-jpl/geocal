@@ -17,31 +17,120 @@ void init_geocal_rpc(nb::module_& m)
         .value("RPC_A", Rpc::RPC_A)
         .value("RPC_B", Rpc::RPC_B)
         .export_values();
-    c.def(nb::new_([](const Rpc & V) { return std::make_shared<Rpc>(V); }), "V"_a);
-    c.def("resolution_meter", &Rpc::resolution_meter, "D"_a, doc("resolution_meter"));
-    c.def("fit", nb::overload_cast<const std::vector<std::shared_ptr<GroundCoordinate>> &, const std::vector<ImageCoordinate> &, const std::vector<double> &, const std::vector<double> &, std::set<int> &, double, double, bool>(&Rpc::fit), "Gc"_a, "Ic"_a, "Line_sigma"_a, "Sample_sigma"_a, "Blunder"_a, "Blunder_threshold"_a = 3, "Chisq_threshold"_a = 0.8, "Blunder_detect"_a = true, doc("fit"));
-    c.def("fit_all", &Rpc::fit_all, "Line"_a, "Sample"_a, "Latitude"_a, "Longitude"_a, "Height"_a, doc("fit_all"));
-    c.def_static("generate_rpc", [](const std::shared_ptr<ImageGroundConnection>& Igc, double Min_height, double Max_height, int Nln, int Nsmp, int Nheight, bool Skip_masked_point, bool Ignore_error) -> decltype(auto) {  return Rpc::generate_rpc(*Igc, Min_height, Max_height, Nln, Nsmp, Nheight, Skip_masked_point, Ignore_error); }, "Igc"_a, "Min_height"_a, "Max_height"_a, "Nln"_a = 20, "Nsmp"_a = 20, "Nheight"_a = 20, "Skip_masked_point"_a = false, "Ignore_error"_a = false, doc("generate_rpc"));
-    c.def("ground_coordinate", nb::overload_cast<const ImageCoordinate &, const Dem &>(&Rpc::ground_coordinate, nb::const_), "Ic"_a, "D"_a, doc("ground_coordinate"));
-    c.def("ground_coordinate", nb::overload_cast<const ImageCoordinate &, double>(&Rpc::ground_coordinate, nb::const_), "Ic"_a, "Height"_a, doc("ground_coordinate"));
-    c.def("image_coordinate", static_cast<ImageCoordinate (Rpc::*)(const GroundCoordinate&) const>(&Rpc::image_coordinate), "Gc"_a, doc("image_coordinate"));
-    c.def("image_coordinate", static_cast<ImageCoordinate (Rpc::*)(double, double, double) const>(&Rpc::image_coordinate), "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
-    c.def("image_coordinate", &Rpc::image_coordinate<1>, "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
-    c.def("image_coordinate", &Rpc::image_coordinate<2>, "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
-    c.def("image_coordinate", &Rpc::image_coordinate<3>, "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
-    c.def("image_coordinate_jac_parm", nb::overload_cast<const GroundCoordinate &>(&Rpc::image_coordinate_jac_parm, nb::const_), "Gc"_a, doc("image_coordinate_jac_parm"));
-    c.def("image_coordinate_jac_parm", nb::overload_cast<double, double, double>(&Rpc::image_coordinate_jac_parm, nb::const_), "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate_jac_parm"));
-    c.def("image_coordinate_jac", &Rpc::image_coordinate_jac, "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate_jac"));
-    c.def("rpc_project", &Rpc::rpc_project, "Res"_a, "Img"_a, "D"_a, "Line_scale"_a = 1, "Sample_scale"_a = 1, doc("rpc_project"));
+    c.def(nb::new_([](const Rpc& V) { return std::make_shared<Rpc>(V); }),
+          "V"_a);
+    c.def("resolution_meter", &Rpc::resolution_meter, "D"_a,
+          doc("resolution_meter"));
+    c.def("fit",
+          nb::overload_cast<
+              const std::vector<std::shared_ptr<GroundCoordinate>>&,
+              const std::vector<ImageCoordinate>&, const std::vector<double>&,
+              const std::vector<double>&, std::set<int>&, double, double, bool>(
+              &Rpc::fit),
+          "Gc"_a, "Ic"_a, "Line_sigma"_a, "Sample_sigma"_a, "Blunder"_a,
+          "Blunder_threshold"_a = 3, "Chisq_threshold"_a = 0.8,
+          "Blunder_detect"_a = true, doc("fit"));
+    c.def("fit_all", &Rpc::fit_all, "Line"_a, "Sample"_a, "Latitude"_a,
+          "Longitude"_a, "Height"_a, doc("fit_all"));
+    c.def_static(
+        "generate_rpc",
+        [](const std::shared_ptr<ImageGroundConnection>& Igc, double Min_height,
+           double Max_height, int Nln, int Nsmp, int Nheight,
+           bool Skip_masked_point, bool Ignore_error) -> decltype(auto) {
+          return Rpc::generate_rpc(*Igc, Min_height, Max_height, Nln, Nsmp,
+                                   Nheight, Skip_masked_point, Ignore_error);
+        },
+        "Igc"_a, "Min_height"_a, "Max_height"_a, "Nln"_a = 20, "Nsmp"_a = 20,
+        "Nheight"_a = 20, "Skip_masked_point"_a = false,
+        "Ignore_error"_a = false, doc("generate_rpc"));
+    c.def("ground_coordinate",
+          nb::overload_cast<const ImageCoordinate&, const Dem&>(
+              &Rpc::ground_coordinate, nb::const_),
+          "Ic"_a, "D"_a, doc("ground_coordinate"));
+    c.def("ground_coordinate",
+          nb::overload_cast<const ImageCoordinate&, double>(
+              &Rpc::ground_coordinate, nb::const_),
+          "Ic"_a, "Height"_a, doc("ground_coordinate"));
+    c.def("image_coordinate",
+          static_cast<ImageCoordinate (Rpc::*)(const GroundCoordinate&) const>(
+              &Rpc::image_coordinate),
+          "Gc"_a, doc("image_coordinate"));
+    c.def("image_coordinate",
+          static_cast<ImageCoordinate (Rpc::*)(double, double, double) const>(
+              &Rpc::image_coordinate),
+          "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a,
+          doc("image_coordinate"));
+    c.def("image_coordinate", &Rpc::image_coordinate<1>, "Latitude"_a,
+          "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
+    c.def("image_coordinate", &Rpc::image_coordinate<2>, "Latitude"_a,
+          "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
+    c.def("image_coordinate", &Rpc::image_coordinate<3>, "Latitude"_a,
+          "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate"));
+    c.def("image_coordinate_jac_parm",
+          nb::overload_cast<const GroundCoordinate&>(
+              &Rpc::image_coordinate_jac_parm, nb::const_),
+          "Gc"_a, doc("image_coordinate_jac_parm"));
+    c.def("image_coordinate_jac_parm",
+          nb::overload_cast<double, double, double>(
+              &Rpc::image_coordinate_jac_parm, nb::const_),
+          "Latitude"_a, "Longitude"_a, "Height_ellipsoid"_a,
+          doc("image_coordinate_jac_parm"));
+    c.def("image_coordinate_jac", &Rpc::image_coordinate_jac, "Latitude"_a,
+          "Longitude"_a, "Height_ellipsoid"_a, doc("image_coordinate_jac"));
+    c.def("rpc_project", &Rpc::rpc_project, "Res"_a, "Img"_a, "D"_a,
+          "Line_scale"_a = 1, "Sample_scale"_a = 1, doc("rpc_project"));
     c.def("rpc_type_a", &Rpc::rpc_type_a, doc("rpc_type_a"));
     c.def("rpc_type_b", &Rpc::rpc_type_b, doc("rpc_type_b"));
-    c.def_prop_rw("line_denominator", [](const Rpc& self) { return self.line_denominator; }, [](Rpc& self, nb::handle v) { self.line_denominator = cxx_python_rules_nb::to_std_array<double, 20>(v); }, doc("line_denominator"));
-    c.def_prop_rw("line_numerator", [](const Rpc& self) { return self.line_numerator; }, [](Rpc& self, nb::handle v) { self.line_numerator = cxx_python_rules_nb::to_std_array<double, 20>(v); }, doc("line_numerator"));
-    c.def_prop_rw("sample_denominator", [](const Rpc& self) { return self.sample_denominator; }, [](Rpc& self, nb::handle v) { self.sample_denominator = cxx_python_rules_nb::to_std_array<double, 20>(v); }, doc("sample_denominator"));
-    c.def_prop_rw("sample_numerator", [](const Rpc& self) { return self.sample_numerator; }, [](Rpc& self, nb::handle v) { self.sample_numerator = cxx_python_rules_nb::to_std_array<double, 20>(v); }, doc("sample_numerator"));
-    c.def_prop_rw("fit_line_numerator", [](const Rpc& self) { return self.fit_line_numerator; }, [](Rpc& self, nb::handle v) { self.fit_line_numerator = cxx_python_rules_nb::to_std_array<bool, 20>(v); }, doc("fit_line_numerator"));
-    c.def_prop_rw("fit_sample_numerator", [](const Rpc& self) { return self.fit_sample_numerator; }, [](Rpc& self, nb::handle v) { self.fit_sample_numerator = cxx_python_rules_nb::to_std_array<bool, 20>(v); }, doc("fit_sample_numerator"));
-    c.def_prop_rw("naif_code", nb::overload_cast<>(&Rpc::naif_code, nb::const_), [](Rpc& self, const int& v) { self.naif_code(v); }, doc("naif_code"));
+    c.def_prop_rw(
+        "line_denominator",
+        [](const Rpc& self) { return self.line_denominator; },
+        [](Rpc& self, nb::handle v) {
+          self.line_denominator =
+              cxx_python_rules_nb::to_std_array<double, 20>(v);
+        },
+        doc("line_denominator"));
+    c.def_prop_rw(
+        "line_numerator", [](const Rpc& self) { return self.line_numerator; },
+        [](Rpc& self, nb::handle v) {
+          self.line_numerator =
+              cxx_python_rules_nb::to_std_array<double, 20>(v);
+        },
+        doc("line_numerator"));
+    c.def_prop_rw(
+        "sample_denominator",
+        [](const Rpc& self) { return self.sample_denominator; },
+        [](Rpc& self, nb::handle v) {
+          self.sample_denominator =
+              cxx_python_rules_nb::to_std_array<double, 20>(v);
+        },
+        doc("sample_denominator"));
+    c.def_prop_rw(
+        "sample_numerator",
+        [](const Rpc& self) { return self.sample_numerator; },
+        [](Rpc& self, nb::handle v) {
+          self.sample_numerator =
+              cxx_python_rules_nb::to_std_array<double, 20>(v);
+        },
+        doc("sample_numerator"));
+    c.def_prop_rw(
+        "fit_line_numerator",
+        [](const Rpc& self) { return self.fit_line_numerator; },
+        [](Rpc& self, nb::handle v) {
+          self.fit_line_numerator =
+              cxx_python_rules_nb::to_std_array<bool, 20>(v);
+        },
+        doc("fit_line_numerator"));
+    c.def_prop_rw(
+        "fit_sample_numerator",
+        [](const Rpc& self) { return self.fit_sample_numerator; },
+        [](Rpc& self, nb::handle v) {
+          self.fit_sample_numerator =
+              cxx_python_rules_nb::to_std_array<bool, 20>(v);
+        },
+        doc("fit_sample_numerator"));
+    c.def_prop_rw(
+        "naif_code", nb::overload_cast<>(&Rpc::naif_code, nb::const_),
+        [](Rpc& self, const int& v) { self.naif_code(v); }, doc("naif_code"));
     c.def_rw("rpc_type", &Rpc::rpc_type);
     c.def_rw("error_bias", &Rpc::error_bias);
     c.def_rw("error_random", &Rpc::error_random);

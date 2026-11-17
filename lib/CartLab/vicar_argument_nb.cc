@@ -24,9 +24,17 @@ void init_vicar_argument(nb::module_& m)
                 copy_primary_input_label);
           }),
           "Argv"_a, "copy_primary_input_label"_a = false);
-    c.def("write_out", nb::overload_cast<const std::string &, int>(&VicarArgument::write_out), "Keyword"_a, "Val"_a, doc("write_out"));
-    c.def("write_out", nb::overload_cast<const std::string &, double>(&VicarArgument::write_out), "Keyword"_a, "Val"_a, doc("write_out"));
-    c.def("write_out", nb::overload_cast<const std::string &, const std::string &, int>(&VicarArgument::write_out), "Keyword"_a, "Val"_a, "Max_lin"_a = 250, doc("write_out"));
+    c.def("write_out",
+          nb::overload_cast<const std::string&, int>(&VicarArgument::write_out),
+          "Keyword"_a, "Val"_a, doc("write_out"));
+    c.def("write_out",
+          nb::overload_cast<const std::string&, double>(
+              &VicarArgument::write_out),
+          "Keyword"_a, "Val"_a, doc("write_out"));
+    c.def("write_out",
+          nb::overload_cast<const std::string&, const std::string&, int>(
+              &VicarArgument::write_out),
+          "Keyword"_a, "Val"_a, "Max_lin"_a = 250, doc("write_out"));
     cxx_python_rules_nb::printable(c);
     // HAND CONVERT: %extend  {
     //       std::string type_string(const std::string& Keyword)
@@ -39,7 +47,7 @@ void init_vicar_argument(nb::module_& m)
     //         $self->type(Keyword, res1, res2);
     //         return res2;
     //       }
-    //   
+    //
     //        std::vector<std::string> arg_str(const std::string& Keyword)
     //        { return $self->arg<std::vector<std::string> >(Keyword); }
     //        std::vector<int> arg_int(const std::string& Keyword)
@@ -47,7 +55,7 @@ void init_vicar_argument(nb::module_& m)
     //        std::vector<double> arg_real(const std::string& Keyword)
     //        { return $self->arg<std::vector<double> >(Keyword); }
     //     }
-    // HAND CONVERT: %pythoncode 
+    // HAND CONVERT: %pythoncode
     //   def __getitem__(self, key):
     //     k = str(key).upper()
     //     t = self.type_string(k)
@@ -60,7 +68,7 @@ void init_vicar_argument(nb::module_& m)
     //     if(self.type_count(k) == 1):
     //       r = r[0]
     //     return r
-    //   
+    //
     //   def __setitem__(self, key, val):
     //     k = str(key).upper()
     //     t = self.type_string(k)
@@ -70,8 +78,8 @@ void init_vicar_argument(nb::module_& m)
     //       self.write_out(k, float(val))
     //     elif(t == "INT"):
     //       self.write_out(k, int(val))
-    //   
-    //   
+    //
+    //
     cxx_python_rules_nb::register_type<VicarArgument>();
   }
 }

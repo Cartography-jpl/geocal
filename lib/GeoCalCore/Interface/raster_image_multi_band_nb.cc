@@ -14,15 +14,33 @@ void init_raster_image_multi_band(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RasterImageMultiBand");
     nb::class_<RasterImageMultiBand> c(m, "RasterImageMultiBand", doc());
-    c.def("raster_image", &RasterImageMultiBand::raster_image_ptr, "band"_a, doc("raster_image_ptr"));
-    c.def("read", &RasterImageMultiBand::read, "Lstart"_a, "Sstart"_a, "Nline"_a, "Nsamp"_a, doc("read"));
-    c.def("read_double", &RasterImageMultiBand::read_double, "Lstart"_a, "Sstart"_a, "Nline"_a, "Nsamp"_a, doc("read_double"));
-    c.def("write", nb::overload_cast<int, int, const blitz::Array<int, 3> &>(&RasterImageMultiBand::write), "Lstart"_a, "Sstart"_a, "Data"_a, doc("write"));
-    c.def("overview", &RasterImageMultiBand::overview, "Min_number_sample"_a, doc("overview"));
-    c.def_prop_ro("number_band", nb::overload_cast<>(&RasterImageMultiBand::number_band, nb::const_), doc("number_band"));
+    c.def("raster_image", &RasterImageMultiBand::raster_image_ptr, "band"_a,
+          doc("raster_image_ptr"));
+    c.def("read", &RasterImageMultiBand::read, "Lstart"_a, "Sstart"_a,
+          "Nline"_a, "Nsamp"_a, doc("read"));
+    c.def("read_double", &RasterImageMultiBand::read_double, "Lstart"_a,
+          "Sstart"_a, "Nline"_a, "Nsamp"_a, doc("read_double"));
+    c.def("write",
+          nb::overload_cast<int, int, const blitz::Array<int, 3>&>(
+              &RasterImageMultiBand::write),
+          "Lstart"_a, "Sstart"_a, "Data"_a, doc("write"));
+    c.def("overview", &RasterImageMultiBand::overview, "Min_number_sample"_a,
+          doc("overview"));
+    c.def_prop_ro(
+        "number_band",
+        nb::overload_cast<>(&RasterImageMultiBand::number_band, nb::const_),
+        doc("number_band"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<RasterImageMultiBand>();
   }
-    m.def("copy_raster", nb::overload_cast<const RasterImage &, RasterImage &, bool, int, int>(&copy), "Img_in"_a, "Img_out"_a, "Diagnostic"_a = false, "Tile_nline"_a = -1, "Tile_nsamp"_a = -1, cxx_python_rules_nb::doc("GeoCal::copy"));
-    m.def("copy_raster", nb::overload_cast<const RasterImageMultiBand &, RasterImageMultiBand &, bool>(&copy), "Img_in"_a, "Img_out"_a, "Log_progress"_a = false, cxx_python_rules_nb::doc("GeoCal::copy"));
+  m.def("copy_raster",
+        nb::overload_cast<const RasterImage&, RasterImage&, bool, int, int>(
+            &copy),
+        "Img_in"_a, "Img_out"_a, "Diagnostic"_a = false, "Tile_nline"_a = -1,
+        "Tile_nsamp"_a = -1, cxx_python_rules_nb::doc("GeoCal::copy"));
+  m.def("copy_raster",
+        nb::overload_cast<const RasterImageMultiBand&, RasterImageMultiBand&,
+                          bool>(&copy),
+        "Img_in"_a, "Img_out"_a, "Log_progress"_a = false,
+        cxx_python_rules_nb::doc("GeoCal::copy"));
 }

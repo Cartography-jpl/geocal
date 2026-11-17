@@ -13,7 +13,13 @@ void init_pan_sharpen(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::PanSharpen");
     nb::class_<PanSharpen, CalcRasterMultiBand> c(m, "PanSharpen", doc());
-    c.def(nb::new_([](const std::shared_ptr<RasterImage> & Pan, const std::shared_ptr<RasterImageMultiBand> & Mul, bool Force_rpc, bool Log_progress) { return std::make_shared<PanSharpen>(Pan, Mul, Force_rpc, Log_progress); }), "Pan"_a, "Mul"_a, "Force_rpc"_a = false, "Log_progress"_a = true);
+    c.def(nb::new_([](const std::shared_ptr<RasterImage>& Pan,
+                      const std::shared_ptr<RasterImageMultiBand>& Mul,
+                      bool Force_rpc, bool Log_progress) {
+            return std::make_shared<PanSharpen>(Pan, Mul, Force_rpc,
+                                                Log_progress);
+          }),
+          "Pan"_a, "Mul"_a, "Force_rpc"_a = false, "Log_progress"_a = true);
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<PanSharpen>();
   }

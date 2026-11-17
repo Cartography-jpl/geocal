@@ -11,10 +11,18 @@ using namespace GeoCal;
 void init_context_sqrt_decode_image(nb::module_& m)
 {
   {
-    const auto doc = cxx_python_rules_nb::docs("GeoCal::ContextSqrtDecodeImage");
-    nb::class_<ContextSqrtDecodeImage, CalcRaster> c(m, "ContextSqrtDecodeImage", doc());
-    c.def(nb::new_([](const std::shared_ptr<RasterImage> & Raw_data) { return std::make_shared<ContextSqrtDecodeImage>(Raw_data); }), "Raw_data"_a);
-    c.def_prop_ro("raw_data", nb::overload_cast<>(&ContextSqrtDecodeImage::raw_data, nb::const_), doc("raw_data"));
+    const auto doc =
+        cxx_python_rules_nb::docs("GeoCal::ContextSqrtDecodeImage");
+    nb::class_<ContextSqrtDecodeImage, CalcRaster> c(
+        m, "ContextSqrtDecodeImage", doc());
+    c.def(nb::new_([](const std::shared_ptr<RasterImage>& Raw_data) {
+            return std::make_shared<ContextSqrtDecodeImage>(Raw_data);
+          }),
+          "Raw_data"_a);
+    c.def_prop_ro(
+        "raw_data",
+        nb::overload_cast<>(&ContextSqrtDecodeImage::raw_data, nb::const_),
+        doc("raw_data"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<ContextSqrtDecodeImage>();

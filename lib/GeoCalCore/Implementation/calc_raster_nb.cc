@@ -38,8 +38,14 @@ public:
     NB_OVERRIDE_PURE_NAME("calc", calc, Lstart, Sstart);
   }
   std::string desc() const override { NB_OVERRIDE_NAME("desc", desc); }
-  void change_to_geodetic360() override { NB_OVERRIDE_NAME("change_to_geodetic360", change_to_geodetic360); }
-  void change_to_geodetic() override { NB_OVERRIDE_NAME("change_to_geodetic", change_to_geodetic); }
+  void change_to_geodetic360() override
+  {
+    NB_OVERRIDE_NAME("change_to_geodetic360", change_to_geodetic360);
+  }
+  void change_to_geodetic() override
+  {
+    NB_OVERRIDE_NAME("change_to_geodetic", change_to_geodetic);
+  }
 };
 }
 
@@ -49,7 +55,8 @@ void init_calc_raster(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::CalcRaster");
-    nb::class_<CalcRaster, RasterImageVariable, PyCalcRaster> c(m, "CalcRaster", doc());
+    nb::class_<CalcRaster, RasterImageVariable, PyCalcRaster> c(m, "CalcRaster",
+                                                                doc());
     // Abstract: only a python subclass can be constructed.
     c.def(nb::init<int>(), "Number_tile"_a = 4);
     c.def(nb::init<int, int, int>(), "Nline"_a, "Nsamp"_a, "Number_tile"_a = 4);
@@ -57,7 +64,8 @@ void init_calc_raster(nb::module_& m)
           "Ntileln"_a, "Ntilesmp"_a, "Number_tile"_a = 4);
     c.def(nb::init<const MapInfo&, int>(), "Mi"_a, "Number_tile"_a = 4);
     c.def(nb::init<const RasterImage&, int>(), "Img"_a, "Number_tile"_a = 4);
-    c.def_prop_ro("data", nb::overload_cast<>(&CalcRaster::data_ptr), doc("data_ptr"));
+    c.def_prop_ro("data", nb::overload_cast<>(&CalcRaster::data_ptr),
+                  doc("data_ptr"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<CalcRaster>();

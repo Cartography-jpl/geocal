@@ -13,7 +13,10 @@ void init_dem_to_raster(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::DemToRaster");
     nb::class_<DemToRaster, CalcRaster> c(m, "DemToRaster", doc());
-    c.def(nb::new_([](const std::shared_ptr<Dem> & D, const MapInfo & Mi) { return std::make_shared<DemToRaster>(D, Mi); }), "D"_a, "Mi"_a);
+    c.def(nb::new_([](const std::shared_ptr<Dem>& D, const MapInfo& Mi) {
+            return std::make_shared<DemToRaster>(D, Mi);
+          }),
+          "D"_a, "Mi"_a);
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<DemToRaster>();

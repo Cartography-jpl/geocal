@@ -14,15 +14,27 @@ void init_statistic(nb::module_& m)
     nb::class_<Statistic> c(m, "Statistic", doc());
     c.def(nb::new_([]() { return std::make_shared<Statistic>(); }));
     c.def("add", nb::overload_cast<double>(&Statistic::add), "x"_a, doc("add"));
-    c.def("__iadd__", &Statistic::operator+=, "x"_a, nb::is_operator(), nb::rv_policy::reference_internal, doc("operator+="));
-    c.def_prop_ro("min", nb::overload_cast<>(&Statistic::min, nb::const_), doc("min"));
-    c.def_prop_ro("max", nb::overload_cast<>(&Statistic::max, nb::const_), doc("max"));
-    c.def_prop_ro("mean", nb::overload_cast<>(&Statistic::mean, nb::const_), doc("mean"));
-    c.def_prop_ro("sigma", nb::overload_cast<>(&Statistic::sigma, nb::const_), doc("sigma"));
-    c.def_prop_ro("mean_abs", nb::overload_cast<>(&Statistic::mean_abs, nb::const_), doc("mean_abs"));
-    c.def_prop_ro("min_index", nb::overload_cast<>(&Statistic::min_index, nb::const_), doc("min_index"));
-    c.def_prop_ro("max_index", nb::overload_cast<>(&Statistic::max_index, nb::const_), doc("max_index"));
-    c.def_prop_ro("count", nb::overload_cast<>(&Statistic::count, nb::const_), doc("count"));
+    c.def("__iadd__", &Statistic::operator+=, "x"_a, nb::is_operator(),
+          nb::rv_policy::reference_internal, doc("operator+="));
+    c.def_prop_ro("min", nb::overload_cast<>(&Statistic::min, nb::const_),
+                  doc("min"));
+    c.def_prop_ro("max", nb::overload_cast<>(&Statistic::max, nb::const_),
+                  doc("max"));
+    c.def_prop_ro("mean", nb::overload_cast<>(&Statistic::mean, nb::const_),
+                  doc("mean"));
+    c.def_prop_ro("sigma", nb::overload_cast<>(&Statistic::sigma, nb::const_),
+                  doc("sigma"));
+    c.def_prop_ro("mean_abs",
+                  nb::overload_cast<>(&Statistic::mean_abs, nb::const_),
+                  doc("mean_abs"));
+    c.def_prop_ro("min_index",
+                  nb::overload_cast<>(&Statistic::min_index, nb::const_),
+                  doc("min_index"));
+    c.def_prop_ro("max_index",
+                  nb::overload_cast<>(&Statistic::max_index, nb::const_),
+                  doc("max_index"));
+    c.def_prop_ro("count", nb::overload_cast<>(&Statistic::count, nb::const_),
+                  doc("count"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<Statistic>();

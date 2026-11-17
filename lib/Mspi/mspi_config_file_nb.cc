@@ -12,7 +12,10 @@ void init_mspi_config_file(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MspiConfigFile");
     nb::class_<MspiConfigFile> c(m, "MspiConfigFile", doc());
-    c.def(nb::new_([](const std::string & Fname) { return std::make_shared<MspiConfigFile>(Fname); }), "Fname"_a);
+    c.def(nb::new_([](const std::string& Fname) {
+            return std::make_shared<MspiConfigFile>(Fname);
+          }),
+          "Fname"_a);
     c.def("add_file", &MspiConfigFile::add_file, "Fname"_a, doc("add_file"));
     c.def("add", &MspiConfigFile::add, "Keyword"_a, "Value"_a, doc("add"));
     c.def("have_key", &MspiConfigFile::have_key, "Key"_a, doc("have_key"));
@@ -41,8 +44,14 @@ void init_mspi_config_file(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MspiConfigTable");
     nb::class_<MspiConfigTable> c(m, "MspiConfigTable", doc());
-    c.def(nb::new_([](const MspiConfigFile & Config, const std::string & Table_name) { return std::make_shared<MspiConfigTable>(Config, Table_name); }), "Config"_a, "Table_name"_a);
-    c.def_prop_ro("number_row", nb::overload_cast<>(&MspiConfigTable::number_row, nb::const_), doc("number_row"));
+    c.def(nb::new_(
+              [](const MspiConfigFile& Config, const std::string& Table_name) {
+                return std::make_shared<MspiConfigTable>(Config, Table_name);
+              }),
+          "Config"_a, "Table_name"_a);
+    c.def_prop_ro("number_row",
+                  nb::overload_cast<>(&MspiConfigTable::number_row, nb::const_),
+                  doc("number_row"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // HAND CONVERT: %extend  {

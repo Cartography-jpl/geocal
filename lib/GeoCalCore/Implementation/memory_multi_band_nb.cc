@@ -12,9 +12,15 @@ void init_memory_multi_band(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MemoryMultiBand");
-    nb::class_<MemoryMultiBand, RasterImageMultiBandVariable> c(m, "MemoryMultiBand", doc());
-    c.def(nb::new_([](const RasterImageMultiBand & R) { return std::make_shared<MemoryMultiBand>(R); }), "R"_a);
-    c.def_prop_ro("data", nb::overload_cast<>(&MemoryMultiBand::data, nb::const_), doc("data"));
+    nb::class_<MemoryMultiBand, RasterImageMultiBandVariable> c(
+        m, "MemoryMultiBand", doc());
+    c.def(nb::new_([](const RasterImageMultiBand& R) {
+            return std::make_shared<MemoryMultiBand>(R);
+          }),
+          "R"_a);
+    c.def_prop_ro("data",
+                  nb::overload_cast<>(&MemoryMultiBand::data, nb::const_),
+                  doc("data"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<MemoryMultiBand>();
   }

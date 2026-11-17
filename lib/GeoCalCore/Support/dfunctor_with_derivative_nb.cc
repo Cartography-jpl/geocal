@@ -10,10 +10,13 @@ using namespace GeoCal;
 void init_dfunctor_with_derivative(nb::module_& m)
 {
   {
-    const auto doc = cxx_python_rules_nb::docs("GeoCal::DFunctorWithDerivative");
-    nb::class_<DFunctorWithDerivative, DFunctor> c(m, "DFunctorWithDerivative", doc());
+    const auto doc =
+        cxx_python_rules_nb::docs("GeoCal::DFunctorWithDerivative");
+    nb::class_<DFunctorWithDerivative, DFunctor> c(m, "DFunctorWithDerivative",
+                                                   doc());
     c.def("df", &DFunctorWithDerivative::df, "X"_a, doc("df"));
-    c.def("f_with_derivative", &DFunctorWithDerivative::f_with_derivative, "X"_a, doc("f_with_derivative"));
+    c.def("f_with_derivative", &DFunctorWithDerivative::f_with_derivative,
+          "X"_a, doc("f_with_derivative"));
     cxx_python_rules_nb::register_type<DFunctorWithDerivative>();
   }
 }

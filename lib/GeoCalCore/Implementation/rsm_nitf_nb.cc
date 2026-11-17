@@ -10,8 +10,12 @@ using namespace GeoCal;
 
 void init_rsm_nitf(nb::module_& m)
 {
-    m.def("rsm_write_nitf", &rsm_write_nitf, "Fname"_a, "R"_a, cxx_python_rules_nb::doc("GeoCal::rsm_write_nitf"));
-    m.def("rsm_read_nitf", &rsm_read_nitf, "Fname"_a, "Naif_code"_a, cxx_python_rules_nb::doc("GeoCal::rsm_read_nitf"));
-    m.def("glas_gfm_write_nitf", &glas_gfm_write_nitf, "Fname"_a, "Igc"_a, cxx_python_rules_nb::doc("GeoCal::glas_gfm_write_nitf"));
-    m.def("glas_gfm_read_nitf", &glas_gfm_read_nitf, "Fname"_a, "Naif_code"_a, cxx_python_rules_nb::doc("GeoCal::glas_gfm_read_nitf"));
+  m.def("rsm_write_nitf", &rsm_write_nitf, "Fname"_a, "R"_a,
+        cxx_python_rules_nb::doc("GeoCal::rsm_write_nitf"));
+  m.def("rsm_read_nitf", &rsm_read_nitf, "Fname"_a, "Naif_code"_a,
+        cxx_python_rules_nb::doc("GeoCal::rsm_read_nitf"));
+  m.def("glas_gfm_write_nitf", &glas_gfm_write_nitf, "Fname"_a, "Igc"_a,
+        cxx_python_rules_nb::doc("GeoCal::glas_gfm_write_nitf"));
+  m.def("glas_gfm_read_nitf", &glas_gfm_read_nitf, "Fname"_a, "Naif_code"_a,
+        cxx_python_rules_nb::doc("GeoCal::glas_gfm_read_nitf"));
 }

@@ -12,7 +12,8 @@ void init_quickbird_camera(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::QuickBirdCamera");
-    nb::class_<QuickBirdCamera, QuaternionCamera> c(m, "QuickBirdCamera", doc());
+    nb::class_<QuickBirdCamera, QuaternionCamera> c(m, "QuickBirdCamera",
+                                                    doc());
     c.def(nb::new_([]() { return std::make_shared<QuickBirdCamera>(); }));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);

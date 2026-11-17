@@ -18,8 +18,7 @@ void init_swig_quaternion(nb::module_& m)
   using Q = boost::math::quaternion<double>;
   const auto doc = cxx_python_rules_nb::docs("boost::math::quaternion<double>");
   nb::class_<Q> c(m, "Quaternion_double", doc());
-  c.def(nb::init<double, double, double, double>(), "a"_a, "b"_a, "c"_a,
-        "d"_a);
+  c.def(nb::init<double, double, double, double>(), "a"_a, "b"_a, "c"_a, "d"_a);
   c.def_prop_ro("R_component_1", &Q::R_component_1);
   c.def_prop_ro("R_component_2", &Q::R_component_2);
   c.def_prop_ro("R_component_3", &Q::R_component_3);
@@ -59,11 +58,11 @@ void init_swig_quaternion(nb::module_& m)
       nb::is_operator());
   c.def("__neg__", [](const Q& self) { return -self; }, nb::is_operator());
   c.def("__abs__", [](const Q& self) { return boost::math::abs(self); });
-  c.def("__eq__", [](const Q& self, const Q& X) { return self == X; },
-        nb::is_operator());
+  c.def(
+      "__eq__", [](const Q& self, const Q& X) { return self == X; },
+      nb::is_operator());
   c.def("conj", [](const Q& self) { return boost::math::conj(self); });
-  c.def("to_matrix",
-        [](const Q& self) { return quaternion_to_matrix(self); });
+  c.def("to_matrix", [](const Q& self) { return quaternion_to_matrix(self); });
   c.def_static(
       "from_matrix",
       [](const blitz::Array<double, 2>& Mat) {
@@ -82,8 +81,8 @@ void init_swig_quaternion(nb::module_& m)
                 self.R_component_3(), self.R_component_4());
   });
   cxx_python_rules_nb::pickle_init(
-      c, 1, {"R_component_1", "R_component_2", "R_component_3",
-             "R_component_4"});
+      c, 1,
+      {"R_component_1", "R_component_2", "R_component_3", "R_component_4"});
   m.def(
       "Quaternion_double_abs", [](const Q& X) { return boost::math::abs(X); },
       "X"_a);

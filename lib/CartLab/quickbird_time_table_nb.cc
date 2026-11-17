@@ -15,9 +15,13 @@ void init_quickbird_time_table(nb::module_& m)
     // (the .i declares them as methods too; a method can't replace an
     // inherited property, and SWIG's python saw the property as well).
     nb::class_<QuickBirdTimeTable, TimeTable> c(m, "QuickBirdTimeTable", doc());
-    c.def(nb::new_([](const std::string & Fname) { return std::make_shared<QuickBirdTimeTable>(Fname); }), "Fname"_a);
+    c.def(nb::new_([](const std::string& Fname) {
+            return std::make_shared<QuickBirdTimeTable>(Fname);
+          }),
+          "Fname"_a);
     c.def("file_name", &QuickBirdTimeTable::file_name, doc("file_name"));
-    c.def("image_coordinate", &QuickBirdTimeTable::image_coordinate, "T"_a, "F"_a, doc("image_coordinate"));
+    c.def("image_coordinate", &QuickBirdTimeTable::image_coordinate, "T"_a,
+          "F"_a, doc("image_coordinate"));
     c.def("time", &QuickBirdTimeTable::time, "Ic"_a, "T"_a, "F"_a, doc("time"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<QuickBirdTimeTable>();

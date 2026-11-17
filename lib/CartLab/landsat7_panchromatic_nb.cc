@@ -12,8 +12,12 @@ void init_landsat7_panchromatic(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Landsat7Panchromatic");
-    nb::class_<Landsat7Panchromatic, GdalCartLabMultifile> c(m, "Landsat7Panchromatic", doc());
-    c.def(nb::new_([](const std::string & Dir) { return std::make_shared<Landsat7Panchromatic>(Dir); }), "Dir"_a);
+    nb::class_<Landsat7Panchromatic, GdalCartLabMultifile> c(
+        m, "Landsat7Panchromatic", doc());
+    c.def(nb::new_([](const std::string& Dir) {
+            return std::make_shared<Landsat7Panchromatic>(Dir);
+          }),
+          "Dir"_a);
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<Landsat7Panchromatic>();

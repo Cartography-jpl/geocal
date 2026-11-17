@@ -14,13 +14,16 @@ void init_feature_detector(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::InterestPoint");
     nb::class_<InterestPoint> c(m, "InterestPoint", doc());
     c.def(nb::new_([]() { return std::make_shared<InterestPoint>(); }));
-    c.def(nb::new_([](const ImageCoordinate & Ic, double Weight) { return std::make_shared<InterestPoint>(Ic, Weight); }), "Ic"_a, "Weight"_a);
+    c.def(nb::new_([](const ImageCoordinate& Ic, double Weight) {
+            return std::make_shared<InterestPoint>(Ic, Weight);
+          }),
+          "Ic"_a, "Weight"_a);
     c.def_rw("image_coordinate", &InterestPoint::image_coordinate);
     c.def_rw("weight", &InterestPoint::weight);
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // HAND CONVERT: %extend  {
-    //   
+    //
     //        int compare(const InterestPoint& I2) {
     //           if(*$self < I2)
     //            return -1;
@@ -34,9 +37,20 @@ void init_feature_detector(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::FeatureDetector");
     nb::class_<FeatureDetector> c(m, "FeatureDetector", doc());
-    c.def("interest_point_detect", &FeatureDetector::interest_point_detect, "Img"_a, doc("interest_point_detect"));
-    c.def("_interest_point_grid_raw", nb::overload_cast<const RasterImage &, const GroundMask &, int, int, int, int, int>(&FeatureDetector::interest_point_grid_ptr, nb::const_), "Img"_a, "M"_a, "i"_a, "j"_a, "Number_grid_line"_a, "Number_grid_sample"_a, "Border"_a = 0, doc("interest_point_grid_ptr"));
-    c.def("_interest_point_grid_raw", nb::overload_cast<const RasterImage &, int, int, int, int, int>(&FeatureDetector::interest_point_grid_ptr, nb::const_), "Img"_a, "i"_a, "j"_a, "Number_grid_line"_a, "Number_grid_sample"_a, "Border"_a = 0, doc("interest_point_grid_ptr"));
+    c.def("interest_point_detect", &FeatureDetector::interest_point_detect,
+          "Img"_a, doc("interest_point_detect"));
+    c.def("_interest_point_grid_raw",
+          nb::overload_cast<const RasterImage&, const GroundMask&, int, int,
+                            int, int, int>(
+              &FeatureDetector::interest_point_grid_ptr, nb::const_),
+          "Img"_a, "M"_a, "i"_a, "j"_a, "Number_grid_line"_a,
+          "Number_grid_sample"_a, "Border"_a = 0,
+          doc("interest_point_grid_ptr"));
+    c.def("_interest_point_grid_raw",
+          nb::overload_cast<const RasterImage&, int, int, int, int, int>(
+              &FeatureDetector::interest_point_grid_ptr, nb::const_),
+          "Img"_a, "i"_a, "j"_a, "Number_grid_line"_a, "Number_grid_sample"_a,
+          "Border"_a = 0, doc("interest_point_grid_ptr"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<FeatureDetector>();
   }

@@ -24,8 +24,8 @@ void init_geocal_quaternion(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs(
         "boost::math::quaternion<GeoCal::AutoDerivative<double>>");
     nb::class_<Q> c(m, "Quaternion_AutoDerivative_double", doc());
-    c.def(nb::init<const AD&, const AD&, const AD&, const AD&>(), "a"_a,
-          "b"_a, "c"_a, "d"_a);
+    c.def(nb::init<const AD&, const AD&, const AD&, const AD&>(), "a"_a, "b"_a,
+          "c"_a, "d"_a);
     c.def_prop_ro("R_component_1", &Q::R_component_1);
     c.def_prop_ro("R_component_2", &Q::R_component_2);
     c.def_prop_ro("R_component_3", &Q::R_component_3);
@@ -66,38 +66,197 @@ void init_geocal_quaternion(nb::module_& m)
           .format(self.R_component_1(), self.R_component_2(),
                   self.R_component_3(), self.R_component_4());
     });
-    cxx_python_rules_nb::pickle_init(c, 1,
-                                     {"R_component_1", "R_component_2",
-                                      "R_component_3", "R_component_4"});
+    cxx_python_rules_nb::pickle_init(
+        c, 1,
+        {"R_component_1", "R_component_2", "R_component_3", "R_component_4"});
   }
-    m.def("quat_rot_x", [](double A) { return quat_rot_x(A); }, "A"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot_x"));
-    m.def("quat_rot_y", [](double A) { return quat_rot_y(A); }, "A"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot_y"));
-    m.def("quat_rot_z", [](double A) { return quat_rot_z(A); }, "A"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot_z"));
-    m.def("quat_rot", [](const std::string & Rot, double A1) { return quat_rot(Rot, A1); }, "Rot"_a, "A1"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, double A1, double A2) { return quat_rot(Rot, A1, A2); }, "Rot"_a, "A1"_a, "A2"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, double A1, double A2, double A3) { return quat_rot(Rot, A1, A2, A3); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, double A1, double A2, double A3, double A4) { return quat_rot(Rot, A1, A2, A3, A4); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, double A1, double A2, double A3, double A4, double A5) { return quat_rot(Rot, A1, A2, A3, A4, A5); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, double A1, double A2, double A3, double A4, double A5, double A6) { return quat_rot(Rot, A1, A2, A3, A4, A5, A6); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, "A6"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, double A1, double A2, double A3, double A4, double A5, double A6, double A7) { return quat_rot(Rot, A1, A2, A3, A4, A5, A6, A7); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, "A6"_a, "A7"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quaternion_to_matrix", [](const boost::math::quaternion<double> & q) { return quaternion_to_matrix(q); }, "q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_matrix"));
-    m.def("matrix_to_quaternion", [](const blitz::Array<double, 2> & M) { return matrix_to_quaternion(M); }, "m"_a, cxx_python_rules_nb::doc("GeoCal::matrix_to_quaternion"));
-    m.def("quaternion_to_array", [](const boost::math::quaternion<double> & q) { return quaternion_to_array(q); }, "q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_array"));
-    m.def("array_to_quaternion", [](const blitz::Array<double, 1> & M) { return array_to_quaternion(M); }, "m"_a, cxx_python_rules_nb::doc("GeoCal::array_to_quaternion"));
-    m.def("quat_to_ypr", [](const boost::math::quaternion<double> & qin) { double out0{}; double out1{}; double out2{}; quat_to_ypr(qin, out0, out1, out2); return nb::make_tuple(out0, out1, out2); }, "qin"_a, cxx_python_rules_nb::doc("GeoCal::quat_to_ypr"));
-    m.def("quat_to_euler", [](const boost::math::quaternion<double> & qin) { double out0{}; double out1{}; double out2{}; quat_to_euler(qin, out0, out1, out2); return nb::make_tuple(out0, out1, out2); }, "qin"_a, cxx_python_rules_nb::doc("GeoCal::quat_to_euler"));
-    m.def("determine_quat_rot", [](const std::array<double, 3> & V1, const std::array<double, 3> & V2) { return determine_quat_rot(V1, V2); }, "V1"_a, "V2"_a, cxx_python_rules_nb::doc("GeoCal::determine_quat_rot"));
-    m.def("quat_normalize", [](boost::math::quaternion<double> & Q) { return normalize(Q); }, "Q"_a, cxx_python_rules_nb::doc("GeoCal::normalize"));
-    m.def("quat_rot_x", [](const AutoDerivative<double> & A) { return quat_rot_x(A); }, "A"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot_x"));
-    m.def("quat_rot_y", [](const AutoDerivative<double> & A) { return quat_rot_y(A); }, "A"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot_y"));
-    m.def("quat_rot_z", [](const AutoDerivative<double> & A) { return quat_rot_z(A); }, "A"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot_z"));
-    m.def("quat_rot", [](const std::string & Rot, const AutoDerivative<double> & A1) { return quat_rot(Rot, A1); }, "Rot"_a, "A1"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, const AutoDerivative<double> & A1, const AutoDerivative<double> & A2) { return quat_rot(Rot, A1, A2); }, "Rot"_a, "A1"_a, "A2"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, const AutoDerivative<double> & A1, const AutoDerivative<double> & A2, const AutoDerivative<double> & A3) { return quat_rot(Rot, A1, A2, A3); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, const AutoDerivative<double> & A1, const AutoDerivative<double> & A2, const AutoDerivative<double> & A3, const AutoDerivative<double> & A4) { return quat_rot(Rot, A1, A2, A3, A4); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, const AutoDerivative<double> & A1, const AutoDerivative<double> & A2, const AutoDerivative<double> & A3, const AutoDerivative<double> & A4, const AutoDerivative<double> & A5) { return quat_rot(Rot, A1, A2, A3, A4, A5); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, const AutoDerivative<double> & A1, const AutoDerivative<double> & A2, const AutoDerivative<double> & A3, const AutoDerivative<double> & A4, const AutoDerivative<double> & A5, const AutoDerivative<double> & A6) { return quat_rot(Rot, A1, A2, A3, A4, A5, A6); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, "A6"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quat_rot", [](const std::string & Rot, const AutoDerivative<double> & A1, const AutoDerivative<double> & A2, const AutoDerivative<double> & A3, const AutoDerivative<double> & A4, const AutoDerivative<double> & A5, const AutoDerivative<double> & A6, const AutoDerivative<double> & A7) { return quat_rot(Rot, A1, A2, A3, A4, A5, A6, A7); }, "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, "A6"_a, "A7"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
-    m.def("quaternion_delta_angle", [](const boost::math::quaternion<double> & Q1, const boost::math::quaternion<double> & Q2) { return quaternion_delta_angle(Q1, Q2); }, "Q1"_a, "Q2"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_delta_angle"));
-    m.def("interpolate_quaternion_rotation", [](const boost::math::quaternion<double> & Q1, const boost::math::quaternion<double> & Q2, const double & toffset, double tspace) { return interpolate_quaternion_rotation(Q1, Q2, toffset, tspace); }, "Q1"_a, "Q2"_a, "toffset"_a, "tspace"_a, cxx_python_rules_nb::doc("GeoCal::interpolate_quaternion_rotation"));
+  m.def(
+      "quat_rot_x", [](double A) { return quat_rot_x(A); }, "A"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot_x"));
+  m.def(
+      "quat_rot_y", [](double A) { return quat_rot_y(A); }, "A"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot_y"));
+  m.def(
+      "quat_rot_z", [](double A) { return quat_rot_z(A); }, "A"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot_z"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, double A1) { return quat_rot(Rot, A1); },
+      "Rot"_a, "A1"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, double A1, double A2) {
+        return quat_rot(Rot, A1, A2);
+      },
+      "Rot"_a, "A1"_a, "A2"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, double A1, double A2, double A3) {
+        return quat_rot(Rot, A1, A2, A3);
+      },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, double A1, double A2, double A3, double A4) {
+        return quat_rot(Rot, A1, A2, A3, A4);
+      },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, double A1, double A2, double A3, double A4,
+         double A5) { return quat_rot(Rot, A1, A2, A3, A4, A5); },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, double A1, double A2, double A3, double A4,
+         double A5,
+         double A6) { return quat_rot(Rot, A1, A2, A3, A4, A5, A6); },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, "A6"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, double A1, double A2, double A3, double A4,
+         double A5, double A6,
+         double A7) { return quat_rot(Rot, A1, A2, A3, A4, A5, A6, A7); },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, "A6"_a, "A7"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quaternion_to_matrix",
+      [](const boost::math::quaternion<double>& q) {
+        return quaternion_to_matrix(q);
+      },
+      "q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_matrix"));
+  m.def(
+      "matrix_to_quaternion",
+      [](const blitz::Array<double, 2>& M) { return matrix_to_quaternion(M); },
+      "m"_a, cxx_python_rules_nb::doc("GeoCal::matrix_to_quaternion"));
+  m.def(
+      "quaternion_to_array",
+      [](const boost::math::quaternion<double>& q) {
+        return quaternion_to_array(q);
+      },
+      "q"_a, cxx_python_rules_nb::doc("GeoCal::quaternion_to_array"));
+  m.def(
+      "array_to_quaternion",
+      [](const blitz::Array<double, 1>& M) { return array_to_quaternion(M); },
+      "m"_a, cxx_python_rules_nb::doc("GeoCal::array_to_quaternion"));
+  m.def(
+      "quat_to_ypr",
+      [](const boost::math::quaternion<double>& qin) {
+        double out0{};
+        double out1{};
+        double out2{};
+        quat_to_ypr(qin, out0, out1, out2);
+        return nb::make_tuple(out0, out1, out2);
+      },
+      "qin"_a, cxx_python_rules_nb::doc("GeoCal::quat_to_ypr"));
+  m.def(
+      "quat_to_euler",
+      [](const boost::math::quaternion<double>& qin) {
+        double out0{};
+        double out1{};
+        double out2{};
+        quat_to_euler(qin, out0, out1, out2);
+        return nb::make_tuple(out0, out1, out2);
+      },
+      "qin"_a, cxx_python_rules_nb::doc("GeoCal::quat_to_euler"));
+  m.def(
+      "determine_quat_rot",
+      [](const std::array<double, 3>& V1, const std::array<double, 3>& V2) {
+        return determine_quat_rot(V1, V2);
+      },
+      "V1"_a, "V2"_a, cxx_python_rules_nb::doc("GeoCal::determine_quat_rot"));
+  m.def(
+      "quat_normalize",
+      [](boost::math::quaternion<double>& Q) { return normalize(Q); }, "Q"_a,
+      cxx_python_rules_nb::doc("GeoCal::normalize"));
+  m.def(
+      "quat_rot_x",
+      [](const AutoDerivative<double>& A) { return quat_rot_x(A); }, "A"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot_x"));
+  m.def(
+      "quat_rot_y",
+      [](const AutoDerivative<double>& A) { return quat_rot_y(A); }, "A"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot_y"));
+  m.def(
+      "quat_rot_z",
+      [](const AutoDerivative<double>& A) { return quat_rot_z(A); }, "A"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot_z"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, const AutoDerivative<double>& A1) {
+        return quat_rot(Rot, A1);
+      },
+      "Rot"_a, "A1"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, const AutoDerivative<double>& A1,
+         const AutoDerivative<double>& A2) { return quat_rot(Rot, A1, A2); },
+      "Rot"_a, "A1"_a, "A2"_a, cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, const AutoDerivative<double>& A1,
+         const AutoDerivative<double>& A2, const AutoDerivative<double>& A3) {
+        return quat_rot(Rot, A1, A2, A3);
+      },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, const AutoDerivative<double>& A1,
+         const AutoDerivative<double>& A2, const AutoDerivative<double>& A3,
+         const AutoDerivative<double>& A4) {
+        return quat_rot(Rot, A1, A2, A3, A4);
+      },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, const AutoDerivative<double>& A1,
+         const AutoDerivative<double>& A2, const AutoDerivative<double>& A3,
+         const AutoDerivative<double>& A4, const AutoDerivative<double>& A5) {
+        return quat_rot(Rot, A1, A2, A3, A4, A5);
+      },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, const AutoDerivative<double>& A1,
+         const AutoDerivative<double>& A2, const AutoDerivative<double>& A3,
+         const AutoDerivative<double>& A4, const AutoDerivative<double>& A5,
+         const AutoDerivative<double>& A6) {
+        return quat_rot(Rot, A1, A2, A3, A4, A5, A6);
+      },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, "A6"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quat_rot",
+      [](const std::string& Rot, const AutoDerivative<double>& A1,
+         const AutoDerivative<double>& A2, const AutoDerivative<double>& A3,
+         const AutoDerivative<double>& A4, const AutoDerivative<double>& A5,
+         const AutoDerivative<double>& A6, const AutoDerivative<double>& A7) {
+        return quat_rot(Rot, A1, A2, A3, A4, A5, A6, A7);
+      },
+      "Rot"_a, "A1"_a, "A2"_a, "A3"_a, "A4"_a, "A5"_a, "A6"_a, "A7"_a,
+      cxx_python_rules_nb::doc("GeoCal::quat_rot"));
+  m.def(
+      "quaternion_delta_angle",
+      [](const boost::math::quaternion<double>& Q1,
+         const boost::math::quaternion<double>& Q2) {
+        return quaternion_delta_angle(Q1, Q2);
+      },
+      "Q1"_a, "Q2"_a,
+      cxx_python_rules_nb::doc("GeoCal::quaternion_delta_angle"));
+  m.def(
+      "interpolate_quaternion_rotation",
+      [](const boost::math::quaternion<double>& Q1,
+         const boost::math::quaternion<double>& Q2, const double& toffset,
+         double tspace) {
+        return interpolate_quaternion_rotation(Q1, Q2, toffset, tspace);
+      },
+      "Q1"_a, "Q2"_a, "toffset"_a, "tspace"_a,
+      cxx_python_rules_nb::doc("GeoCal::interpolate_quaternion_rotation"));
 }

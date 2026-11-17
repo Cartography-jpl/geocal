@@ -2764,3 +2764,51 @@ was checked with the skeleton's `check_all.sh` (build, check, golden, format, li
   geocal-check 213 of 213, `import geocal_cxx` (build tree) gives 419 names. 75 `HAND CONVERT` comments
   left for step 4. The automake regeneration under `make -j` sometimes fails with "Error 9" and no message;
   `make Makefile` first, then the parallel build, avoids it.
+
+## 2026-11-17: Phase 6 step 4, python tests on the nanobind bindings (frenchpeas)
+
+Comparison runs against the SWIG baseline (`script/compare_pytest.py`, logs in `geocal-build/phase6/`): run 8
+1738 of the baseline's 2165 passes with 95 unexpected failures; run 10 1808 with 19; run 11 1825 and nothing
+unexpected (1865 passed, 0 failed, 3 xfailed: triage #74; the other 340 baseline passes are expected changes,
+each with a reason in `script/phase6_pytest_expected.txt`). Found on the way:
+
+* **Base class offsets.** nanobind takes a bound base to be at offset 0 in the derived C++ object (no pointer
+  adjustment). The converter had picked a base that isn't the first C++ base for six classes (`Orbit` and
+  `Camera` with `Observable<...>`, `TimeTable` and `MspiGimbal` with `WithParameter`, `GeometricModel`,
+  `GeometricTiePoints`), all at offset 8 behind `Printable<T>` (measured). A base method called on them, or one
+  passed as a base reference, got the wrong address (the `MspiGimbal` smoke test crashed its worker). They
+  have no nanobind base now and bind the base's methods themselves, as for a virtual base; a `shared_ptr` to
+  the base converts through the registry (`dynamic_pointer_cast`).
+* **Attributes set from python** (`igc.platform_id = ...`, the GLAS/GFM code): `nb::dynamic_attr()` on the
+  109 classes without a nanobind base (derived classes inherit it).
+* **Virtual bases**: python methods added to `ImageGroundConnection` (`view_angle`, `gsd_values`,
+  `footprint_geometry`) go to the derived classes through `binding_extension.add_to_virtual_base` (the
+  classes are marked `_virtual_bases` by `geocal_nb_extras.h`).
+* **Trampoline names** (`_v_number_line`, `_v_parameter_name`, ...): nanobind's override lookup fails if the
+  name isn't bound anywhere, so the 22 the trampolines use but nothing bound are bound now (`AirMspiIgc`,
+  `WithParameter` subclasses in python).
+* **`None` audit**: `.none()` on the setters of the optional members (image, masks, refraction, velocity
+  aberration, the `Rsm` parts, tie point locations; 66 setters, through `nb::for_setter`) and on
+  `TiePoint.image_coordinate`, `TiePointCollection.data_array`/`add_ibis_file`, the collections'
+  `add_image`. The 31 null-defaulted `.i` parameters already had it.
+* Smaller: `ThreadPool.thread_pool()` returned by reference (it was owned, then deleted, by python),
+  `GdalMultiBand` pickling by hand (`pickle_init` takes attribute names only), the converter's global
+  `%rename(copy_raster) copy` leaking onto `ArrayAd.copy`, `CombineOrbit` and `LnLookVector` bound without
+  their base (`GeoCal::Orbit` qualified; missing), `GeotiffFile` key arguments as int, the
+  `OgrWrapper` GDAL-object properties dropped, `OrbitArray_Eci_TimePgs` constructed in `__init__`
+  (`DprepOrbit`), `Quaternion_AutoDerivative_double.to_matrix`.
+* **Rules library** (geocal's copy; to go to the skeleton and upstream): `Range()` and `Range(int)`;
+  `std::array` setters raise `ValueError` for the wrong length and integer ones reject floats;
+  `_new_from_serialization` takes a `bytearray` (SWIG-era pickles).
+* **Step 6's shim** done early: `python/geocal_swig` (`install_swig_names`), so SWIG-era pickles and shelves
+  load; the 21 golden shelve, `rsm_polynomial` and `image_to_image` tests pass.
+* Triage #59, #67, #69, #70, #71 done (xfails removed). Intended changes added: protected members not bound,
+  `isinstance` with a virtual base, several outputs as a tuple, wrong-length `std::array` argument a
+  `TypeError`, `OgrWrapper` GDAL objects (`claude_notes/phase6_intended_changes.md`).
+* **Pickling through `multiprocessing`**: `tests/unit/multiprocess_cxx_test.py` (new) sends a `KeplerOrbit`, an
+  `IpiImageGroundConnection` and a python subclass of `Orbit` (the golden director class) through a `Pool`,
+  fork and spawn, and C++ objects back.
+* **GIL**: the `ThreadPool` users (`Resampler`'s constructors and `resample_field`, `array_local_median`)
+  read their `RasterImage` arguments in the calling thread, and the workers call no python (the only
+  python-subclassable classes are the 9 trampolines; `CoordinateConverter` isn't one), so there was no
+  deadlock to fix. They release the GIL anyway (`nb::call_guard<nb::gil_scoped_release>`): they run long.

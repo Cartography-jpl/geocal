@@ -1915,13 +1915,19 @@ and arrays passing under SWIG before Phase 5 (the Phase 0 coverage work, done
 in Phase T).
 
 ### Phase 6: nanobind
-**Status (2026-11-16): steps 1 to 3 done** (log, "Phase 6 steps 1 and 2",
-"Phase 6 step 3"): `libgeocal` on `cxx_python_rules/lib` (with the temporary
-`DirChange`), `GenericObject` with `enable_shared_from_this`, and
-`geocal_cxx._bindings` from all 223 binding files: no warnings, lint clean,
-imports from the build tree (`make nb-pkg`, 419 names). The 75 `HAND
-CONVERT` items (mostly `%pythoncode` and `%extend`) are still comments in the
-binding files: step 4 works them down. Next: step 4.
+**Status (2026-11-17): steps 1 to 3 done, step 4 nearly** (log, "Phase 6
+steps 1 and 2", "Phase 6 step 3", "Phase 6 step 4"): `libgeocal` on
+`cxx_python_rules/lib` (with the temporary `DirChange`), `GenericObject` with
+`enable_shared_from_this`, and `geocal_cxx._bindings` from all 223 binding
+files, no warnings. `python/geocal` runs on it: `make install` and pytest
+work, and against the SWIG baseline nothing is unexpected (1865 passed, 0
+failed; the 340 baseline passes that don't pass are expected changes, each
+with a reason). The `None` audit, pickling (with a `multiprocessing.Pool`
+test, fork and spawn, including a python director), the directors and the
+GIL item are done (the `ThreadPool` workers don't call python; the
+resampling functions release the GIL anyway). Step 6's shim is done too
+(`python/geocal_swig`). Left of step 4: the full `check_all.sh`. Next: that,
+then rifle's run of step 4 (the MSP, ISIS and AirMSPI tests) and step 5.
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",

@@ -2,6 +2,7 @@ import os
 import subprocess
 
 from fixtures.require_check import require_vicar, require_vicarb
+from fixtures.vicar_func import vicar_env
 
 local_dir = os.path.abspath(os.path.dirname(__file__))
 
@@ -17,6 +18,8 @@ def test_call_sample_vicar_python(vicarb_env):
 
     # This should return the string "ret=101", along with the normal VICAR
     # verbage
-    res = subprocess.check_output(["vicarb", "call_sample_vicar_python"])
+    res = subprocess.check_output(
+        ["vicarb", "call_sample_vicar_python"], env=vicar_env()
+    )
     res = res.decode("utf-8")
     assert res.find("ret=101") != -1

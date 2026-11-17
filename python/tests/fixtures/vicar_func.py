@@ -5,6 +5,18 @@ import pytest
 import os
 
 
+def vicar_env():
+    """Environment for running vicarb. If libgeocal is loaded with
+    LD_PRELOAD (e.g., to test a build not installed in the conda
+    environment), it gets loaded into taetm too and brings the OpenBLAS
+    thread pool along. taetm's signal handling doesn't work with the extra
+    threads, and it occasionally crashes or hangs. Limit OpenBLAS to one
+    thread so it doesn't start any."""
+    env = dict(os.environ)
+    env["OPENBLAS_NUM_THREADS"] = "1"
+    return env
+
+
 def check_for_proc(proc):
     """Check for the existence of a vicar/AFIDS proc."""
     # AFIDS uses python 3.5, so don't bother supporting python 2 with this code.
@@ -13,7 +25,9 @@ def check_for_proc(proc):
         return False
     cmd2 = re.sub(r"\+?\n", "", proc)
     cmd2 = re.sub(r'"', '\\"', cmd2)
-    res = subprocess.run('vicarb "%s"' % cmd2, shell=True, stdout=subprocess.PIPE)
+    res = subprocess.run(
+        'vicarb "%s"' % cmd2, shell=True, stdout=subprocess.PIPE, env=vicar_env()
+    )
     if re.search(rb"\[TAE-NOPROC\]", res.stdout):
         return False
     return True
@@ -34,6 +48,7 @@ def vicarb_run(cmd, print_results=False):
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
+            env=vicar_env(),
         )
         return res
     # This is a little more complicated than just subprocess.run
@@ -45,6 +60,7 @@ def vicarb_run(cmd, print_results=False):
         shell=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
+        env=vicar_env(),
     )
     res = b""
     while True:
@@ -67,7 +83,10 @@ def vicarb_tae_path():
         curdir = os.getcwd()
         os.chdir(os.path.dirname(__file__))
         res = subprocess.run(
-            ["vicarb", "print_tae_path.pdf"], check=True, stdout=subprocess.PIPE
+            ["vicarb", "print_tae_path.pdf"],
+            check=True,
+            stdout=subprocess.PIPE,
+            env=vicar_env(),
         )
         return res.stdout.decode("utf-8").splitlines()[-1]
     finally:

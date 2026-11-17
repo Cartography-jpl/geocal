@@ -84,3 +84,25 @@ installed into its own `install/`, using the 1.28 pixi env at `geocal-build-1.28
 comes first in the RPATH of `geocal_test_all`, run the C++ tests with `LD_PRELOAD=$PWD/.libs/libgeocal.so.0`, and
 the Python tests with `PYTHONPATH=install/lib/python3.13/site-packages LD_PRELOAD=install/lib/libgeocal.so.0`.
 Without the preload you silently test the env's library.
+
+### `taetm` hangs and crashes under `LD_PRELOAD` (not caused by this fix)
+
+The first full pytest run hung for over two hours in the `picmtch5_test.py` fixture: `vicarb f2` deadlocked
+between `taetm` and `f2`. The preload is inherited by `vicarb`, so `taetm` (the VICAR shell, from the `vicar`
+conda package, repository `Cartography-jpl/vicar`) loads `libgeocal`, and with it OpenBLAS, which starts a pool of
+11 threads. `taetm` relies on signals, and a signal can be delivered to one of those threads. Running the `f2`
+command in a loop (100 runs each):
+
+| | hangs | crashes (segfault, "stack smashing detected") |
+|---|---|---|
+| no preload | 0 | 0 |
+| preload env's (old) `libgeocal` | 0 | 1-2 of 40-60 |
+| preload this build's `libgeocal` | 0 | 4 |
+| this build, `OPENBLAS_NUM_THREADS=1` | 0 | 0 |
+
+The core dump was of `taetm`, crashing after a signal handler jumped to address 0, with the OpenBLAS threads idle.
+So this is the preload, with the old library as well, and nothing to do with SPICE. Normal installs don't preload,
+so `taetm` doesn't load `libgeocal`. Fixed for the tests by `vicar_env()` in `tests/fixtures/vicar_func.py`, which
+sets `OPENBLAS_NUM_THREADS=1` for the `vicarb` processes the tests start.
+
+Full suite with the preload (before that fix): 148 passed, 79 skipped, 2 errors (the picmtch5 fixture I killed).

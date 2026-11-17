@@ -16,7 +16,7 @@ void init_glas_gfm_camera(nb::module_& m)
     c.def(nb::new_([](int Number_line, int Number_sample) { return std::make_shared<GlasGfmCamera>(Number_line, Number_sample); }), "Number_line"_a = 1, "Number_sample"_a = 256);
     c.def(nb::new_([](const Camera & Cam, int Band, double Delta_sample, const std::string & Band_type, double Band_wavelength, double Focal_length_meter, const Time & Focal_length_time) { return std::make_shared<GlasGfmCamera>(Cam, Band, Delta_sample, Band_type, Band_wavelength, Focal_length_meter, Focal_length_time); }), "Cam"_a, "Band"_a, "Delta_sample"_a, "Band_type"_a = "N", "Band_wavelength"_a = 1.45, "Focal_length_meter"_a = 1.0, "Focal_length_time"_a = Time::time_j2000(0));
     c.def(nb::new_([](const Camera & Cam, int Band, double Delta_line, double Delta_sample, const std::string & Band_type, double Band_wavelength, double Focal_length_meter, const Time & Focal_length_time) { return std::make_shared<GlasGfmCamera>(Cam, Band, Delta_line, Delta_sample, Band_type, Band_wavelength, Focal_length_meter, Focal_length_time); }), "Cam"_a, "Band"_a, "Delta_line"_a, "Delta_sample"_a, "Band_type"_a = "N", "Band_wavelength"_a = 1.45, "Focal_length_meter"_a = 1.0, "Focal_length_time"_a = Time::time_j2000(0));
-    c.def("number_line", &GlasGfmCamera::number_line, "Band"_a, doc("number_line"));
+    c.def("number_line", nb::overload_cast<int>(&GlasGfmCamera::number_line, nb::const_), "Band"_a, doc("number_line"));
     c.def("number_sample", &GlasGfmCamera::number_sample, "Band"_a, doc("number_sample"));
     c.def("set_number_line", &GlasGfmCamera::set_number_line, "V"_a, doc("set_number_line"));
     c.def("set_number_sample", &GlasGfmCamera::set_number_sample, "V"_a, doc("set_number_sample"));

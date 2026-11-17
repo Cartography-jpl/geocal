@@ -12,9 +12,9 @@ void init_spice_kernel_list(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::SpiceKernelList");
     nb::class_<SpiceKernelList> c(m, "SpiceKernelList", doc());
-    c.def(nb::new_([](const std::vector<std::string> & Kernel_list, bool Skip_load) { return std::make_shared<SpiceKernelList>(Kernel_list, Skip_load); }), "Kernel_list"_a, "Skip_load"_a = False);
+    c.def(nb::new_([](const std::vector<std::string> & Kernel_list, bool Skip_load) { return std::make_shared<SpiceKernelList>(Kernel_list, Skip_load); }), "Kernel_list"_a, "Skip_load"_a = false);
     c.def(nb::new_([]() { return std::make_shared<SpiceKernelList>(); }));
-    c.def("load_kernel", &SpiceKernelList::load_kernel, "Download_from_isis_web_if_needed"_a = true, doc("load_kernel"));
+    c.def("load_kernel", nb::overload_cast<bool>(&SpiceKernelList::load_kernel, nb::const_), "Download_from_isis_web_if_needed"_a = true, doc("load_kernel"));
     c.def_prop_rw("kernel_list", nb::overload_cast<>(&SpiceKernelList::kernel_list, nb::const_), [](SpiceKernelList& self, const std::vector<std::string>& v) { self.kernel_list(v); }, doc("kernel_list"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);

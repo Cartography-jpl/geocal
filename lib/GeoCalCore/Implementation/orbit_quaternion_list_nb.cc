@@ -12,7 +12,7 @@ void init_orbit_quaternion_list(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OrbitQuaternionList");
     nb::class_<OrbitQuaternionList, Orbit> c(m, "OrbitQuaternionList", doc());
-    c.def(nb::new_([](const std::vector<std::shared_ptr<QuaternionOrbitData>> &Data arg0) { return std::make_shared<OrbitQuaternionList>(arg0); }), "arg0"_a);
+    c.def(nb::new_([](const std::vector<std::shared_ptr<QuaternionOrbitData>> & Data) { return std::make_shared<OrbitQuaternionList>(Data); }), "Data"_a);
     c.def("orbit_data", nb::overload_cast<Time>(&OrbitQuaternionList::orbit_data, nb::const_), "T"_a, doc("orbit_data"));
     c.def("orbit_data", nb::overload_cast<const TimeWithDerivative &>(&OrbitQuaternionList::orbit_data, nb::const_), "T"_a, doc("orbit_data"));
     c.def("quaternion_orbit_data_i", &OrbitQuaternionList::quaternion_orbit_data_i, "I"_a, doc("quaternion_orbit_data_i"));

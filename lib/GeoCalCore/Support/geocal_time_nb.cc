@@ -24,11 +24,11 @@ void init_geocal_time(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Time");
     nb::class_<Time> c(m, "Time", doc());
     c.def_static("time_et", &Time::time_et, "et"_a, doc("time_et"));
-    c.def_static("time_pgs", &Time::time_pgs, "pgs"_a, doc("time_pgs"));
+    c.def_static("time_pgs", nb::overload_cast<double>(&Time::time_pgs), "pgs"_a, doc("time_pgs"));
     c.def_static("time_j2000", &Time::time_j2000, "j2000"_a, doc("time_j2000"));
     c.def_static("time_gps", nb::overload_cast<double>(&Time::time_gps), "gps"_a, doc("time_gps"));
     c.def_static("time_gps", nb::overload_cast<int, double>(&Time::time_gps), "week"_a, "week_offset"_a, doc("time_gps"));
-    c.def_static("time_unix", &Time::time_unix, "unix_time"_a, doc("time_unix"));
+    c.def_static("time_unix", nb::overload_cast<double>(&Time::time_unix), "unix_time"_a, doc("time_unix"));
     c.def_static("time_acs", &Time::time_acs, "acs"_a, doc("time_acs"));
     c.def_static("time_sclk", &Time::time_sclk, "Sclk"_a, "Spacecraft_name"_a, doc("time_sclk"));
     c.def("sclk", &Time::sclk, "Spacecraft_name"_a, doc("sclk"));
@@ -76,10 +76,10 @@ void init_geocal_time(nb::module_& m)
     nb::class_<TimeWithDerivative> c(m, "TimeWithDerivative", doc());
     c.def(nb::new_([](const Time & T) { return std::make_shared<TimeWithDerivative>(T); }), "T"_a);
     c.def(nb::new_([]() { return std::make_shared<TimeWithDerivative>(); }));
-    c.def_static("time_pgs", &TimeWithDerivative::time_pgs, "pgs"_a, doc("time_pgs"));
+    c.def_static("time_pgs", nb::overload_cast<const AutoDerivative<double> &>(&TimeWithDerivative::time_pgs), "pgs"_a, doc("time_pgs"));
     c.def_static("time_j2000", &TimeWithDerivative::time_j2000, "j2000"_a, doc("time_j2000"));
     c.def_static("time_gps", nb::overload_cast<const AutoDerivative<double> &>(&TimeWithDerivative::time_gps), "gps"_a, doc("time_gps"));
-    c.def_static("time_gps", nb::overload_cast<int, const AutoDerivative<double> &week_offset>(&TimeWithDerivative::time_gps), "week"_a, "arg1"_a, doc("time_gps"));
+    c.def_static("time_gps", nb::overload_cast<int, const AutoDerivative<double> &>(&TimeWithDerivative::time_gps), "week"_a, "week_offset"_a, doc("time_gps"));
     c.def_prop_ro("pgs", nb::overload_cast<>(&TimeWithDerivative::pgs, nb::const_), doc("pgs"));
     c.def_prop_ro("gps", nb::overload_cast<>(&TimeWithDerivative::gps, nb::const_), doc("gps"));
     c.def_prop_ro("gps_week", nb::overload_cast<>(&TimeWithDerivative::gps_week, nb::const_), doc("gps_week"));

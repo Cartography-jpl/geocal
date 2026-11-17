@@ -14,7 +14,7 @@ void init_raster_image(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RasterImageTileIterator");
     nb::class_<RasterImageTileIterator> c(m, "RasterImageTileIterator", doc());
     c.def(nb::new_([](const RasterImage & Ri) { return std::make_shared<RasterImageTileIterator>(Ri); }), "Ri"_a);
-    c.def("next", &RasterImageTileIterator::operator++, doc("operator++"));
+    c.def("next", nb::overload_cast<>(&RasterImageTileIterator::operator++), doc("operator++"));
     c.def_prop_ro("istart", nb::overload_cast<>(&RasterImageTileIterator::istart, nb::const_), doc("istart"));
     c.def_prop_ro("jstart", nb::overload_cast<>(&RasterImageTileIterator::jstart, nb::const_), doc("jstart"));
     c.def_prop_ro("iend", nb::overload_cast<>(&RasterImageTileIterator::iend, nb::const_), doc("iend"));
@@ -32,7 +32,7 @@ void init_raster_image(nb::module_& m)
     c.def("overview", &RasterImage::overview, "Min_number_sample"_a, doc("overview"));
     c.def("interpolate", nb::overload_cast<const ImageCoordinate &>(&RasterImage::interpolate, nb::const_), "Ic"_a, doc("interpolate"));
     c.def("read", nb::overload_cast<int, int>(&RasterImage::read, nb::const_), "Line"_a, "Sample"_a, doc("read"));
-    c.def("unchecked_read_double", &RasterImage::unchecked_read_double, "Line"_a, "Sample"_a, doc("unchecked_read_double"));
+    c.def("unchecked_read_double", nb::overload_cast<int, int>(&RasterImage::unchecked_read_double, nb::const_), "Line"_a, "Sample"_a, doc("unchecked_read_double"));
     c.def("read", nb::overload_cast<int, int, int, int>(&RasterImage::read, nb::const_), "Lstart"_a, "Sstart"_a, "Number_line"_a, "Number_sample"_a, doc("read"));
     c.def("read_with_pad", &RasterImage::read_with_pad, "Lstart"_a, "Sstart"_a, "Number_line"_a, "Number_sample"_a, "Fill_value"_a = 0, doc("read_with_pad"));
     c.def("read_double", &RasterImage::read_double, "Lstart"_a, "Sstart"_a, "Number_line"_a, "Number_sample"_a, doc("read_double"));
@@ -68,7 +68,7 @@ void init_raster_image(nb::module_& m)
     nb::class_<ArrayRasterImage> c(m, "ArrayRasterImage", doc());
     c.def(nb::new_([]() { return std::make_shared<ArrayRasterImage>(); }));
     c.def("append", &ArrayRasterImage::push_back, "Img"_a, doc("push_back"));
-    c.def("size", &ArrayRasterImage::size, doc("size"));
+    c.def("size", nb::overload_cast<>(&ArrayRasterImage::size, nb::const_), doc("size"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // HAND CONVERT: %extend  {

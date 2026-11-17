@@ -18,7 +18,7 @@ void init_quadratic_geometric_model(nb::module_& m)
         .export_values();
     c.def(nb::new_([](const std::shared_ptr<GeometricTiePoints> & Tp, int Min_tp_to_fit, QuadraticGeometricModel::FitType ft, double Magnify_line, double Magnify_sample) { return std::make_shared<QuadraticGeometricModel>(Tp, Min_tp_to_fit, ft, Magnify_line, Magnify_sample); }), "Tp"_a, "Min_tp_to_fit"_a, "ft"_a = QuadraticGeometricModel::LINEAR, "Magnify_line"_a = 1.0, "Magnify_sample"_a = 1.0);
     c.def(nb::new_([](QuadraticGeometricModel::FitType ft, double Magnify_line, double Magnify_sample) { return std::make_shared<QuadraticGeometricModel>(ft, Magnify_line, Magnify_sample); }), "ft"_a = QuadraticGeometricModel::LINEAR, "Magnify_line"_a = 1.0, "Magnify_sample"_a = 1.0);
-    c.def("fit_transformation", &QuadraticGeometricModel::fit_transformation, "Tp"_a, doc("fit_transformation"));
+    c.def("fit_transformation", nb::overload_cast<const GeometricTiePoints &>(&QuadraticGeometricModel::fit_transformation), "Tp"_a, doc("fit_transformation"));
     c.def_prop_ro("tie_points", nb::overload_cast<>(&QuadraticGeometricModel::tie_points, nb::const_), doc("tie_points"));
     c.def_prop_ro("transformation", nb::overload_cast<>(&QuadraticGeometricModel::transformation, nb::const_), doc("transformation"));
     c.def_prop_ro("inverse_transformation", nb::overload_cast<>(&QuadraticGeometricModel::inverse_transformation, nb::const_), doc("inverse_transformation"));

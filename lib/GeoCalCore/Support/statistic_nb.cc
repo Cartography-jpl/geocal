@@ -13,7 +13,7 @@ void init_statistic(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Statistic");
     nb::class_<Statistic> c(m, "Statistic", doc());
     c.def(nb::new_([]() { return std::make_shared<Statistic>(); }));
-    c.def("add", &Statistic::add, "x"_a, doc("add"));
+    c.def("add", nb::overload_cast<double>(&Statistic::add), "x"_a, doc("add"));
     c.def("__iadd__", &Statistic::operator+=, "x"_a, nb::is_operator(), nb::rv_policy::reference_internal, doc("operator+="));
     c.def_prop_ro("min", nb::overload_cast<>(&Statistic::min, nb::const_), doc("min"));
     c.def_prop_ro("max", nb::overload_cast<>(&Statistic::max, nb::const_), doc("max"));

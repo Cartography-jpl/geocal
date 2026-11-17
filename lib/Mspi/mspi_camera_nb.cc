@@ -15,7 +15,7 @@ void init_mspi_camera(nb::module_& m)
     nb::class_<MspiCamera, QuaternionCamera> c(m, "MspiCamera", doc());
     c.def(nb::new_([](const std::string & Fname, const std::string & Extra_config_file) { return std::make_shared<MspiCamera>(Fname, Extra_config_file); }), "Fname"_a, "Extra_config_file"_a = "");
     c.def(nb::new_([](const std::string & Fname, const blitz::Array<double, 1> & Param) { return std::make_shared<MspiCamera>(Fname, Param); }), "Fname"_a, "Param"_a);
-    c.def("read_config_file", &MspiCamera::read_config_file, "File_name"_a, doc("read_config_file"));
+    c.def("read_config_file", nb::overload_cast<const std::string &>(&MspiCamera::read_config_file), "File_name"_a, doc("read_config_file"));
     c.def("angular_separation", &MspiCamera::angular_separation, "Reference_band"_a, "Target_band"_a, doc("angular_separation"));
     c.def("paraxial_offset", [](const MspiCamera& self, int Band, const FrameCoordinate & F) { double out0{}; double out1{}; self.paraxial_offset(Band, F, out0, out1); return nb::make_tuple(out0, out1); }, "Band"_a, "F"_a, doc("paraxial_offset"));
     c.def("row_number", &MspiCamera::row_number, "Band"_a, doc("row_number"));

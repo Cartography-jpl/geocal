@@ -18,7 +18,7 @@ void init_functor(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VFunctor");
     nb::class_<VFunctor> c(m, "VFunctor", doc());
-    c.def("__call__", &VFunctor::operator(), "arg0"_a, doc("operator()"));
+    c.def("__call__", &VFunctor::operator(), "X"_a, doc("operator()"));
     cxx_python_rules_nb::register_type<VFunctor>();
   }
 }

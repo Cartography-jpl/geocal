@@ -14,7 +14,7 @@ void init_mspi_gimbal(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Observable<GeoCal::MspiGimbal>");
     nb::class_<Observable<MspiGimbal>> c(m, "ObservableMspiGimbal", doc());
     c.def("add_observer_and_keep_reference", &Observable<MspiGimbal>::add_observer_and_keep_reference, "Obs"_a, doc("add_observer_and_keep_reference"));
-    c.def("add_observer", &Observable<MspiGimbal>::add_observer, "Obs"_a, doc("add_observer"));
+    c.def("add_observer", nb::overload_cast<Observer<MspiGimbal> &>(&Observable<MspiGimbal>::add_observer), "Obs"_a, doc("add_observer"));
     c.def("remove_observer", &Observable<MspiGimbal>::remove_observer, "Obs"_a, doc("remove_observer"));
     cxx_python_rules_nb::register_type<Observable<MspiGimbal>>();
   }
@@ -24,8 +24,8 @@ void init_mspi_gimbal(nb::module_& m)
     nb::class_<Observer<MspiGimbal>> c(m, "ObserverMspiGimbal", doc());
     c.def(nb::new_([]() { return std::make_shared<Observer<MspiGimbal>>(); }));
     c.def("notify_update", &Observer<MspiGimbal>::notify_update, "Observed_object"_a, doc("notify_update"));
-    c.def("notify_add", &Observer<MspiGimbal>::notify_add, "Observed_object"_a, doc("notify_add"));
-    c.def("notify_remove", &Observer<MspiGimbal>::notify_remove, "Observed_object"_a, doc("notify_remove"));
+    c.def("notify_add", nb::overload_cast<MspiGimbal &>(&Observer<MspiGimbal>::notify_add), "Observed_object"_a, doc("notify_add"));
+    c.def("notify_remove", nb::overload_cast<MspiGimbal &>(&Observer<MspiGimbal>::notify_remove), "Observed_object"_a, doc("notify_remove"));
     cxx_python_rules_nb::register_type<Observer<MspiGimbal>>();
   }
   {
@@ -36,10 +36,10 @@ void init_mspi_gimbal(nb::module_& m)
     c.def(nb::new_([](const std::string & File_name, const std::string & Extra_config_file) { return std::make_shared<MspiGimbal>(File_name, Extra_config_file); }), "File_name"_a, "Extra_config_file"_a = "");
     c.def("add_observer", &MspiGimbal::add_observer, "Obs"_a, doc("add_observer"));
     c.def("remove_observer", &MspiGimbal::remove_observer, "Obs"_a, doc("remove_observer"));
-    c.def("read_config_file", &MspiGimbal::read_config_file, "File_name"_a, "Extra_config_file"_a = "", doc("read_config_file"));
+    c.def("read_config_file", nb::overload_cast<const std::string &, const std::string &>(&MspiGimbal::read_config_file), "File_name"_a, "Extra_config_file"_a = "", doc("read_config_file"));
     c.def("station_to_sc_with_derivative", &MspiGimbal::station_to_sc_with_derivative, "Gimbal_pos"_a, doc("station_to_sc_with_derivative"));
     c.def("station_to_sc", &MspiGimbal::station_to_sc, "Gimbal_pos"_a, doc("station_to_sc"));
-    c.def("add_observer_and_keep_reference", &MspiGimbal::add_observer_and_keep_reference, "Obs"_a, doc("add_observer_and_keep_reference"));
+    c.def("add_observer_and_keep_reference", nb::overload_cast<std::shared_ptr<Observer<MspiGimbal>> &>(&MspiGimbal::add_observer_and_keep_reference), "Obs"_a, doc("add_observer_and_keep_reference"));
     c.def_prop_ro("epsilon", nb::overload_cast<>(&MspiGimbal::epsilon, nb::const_), doc("epsilon"));
     c.def_prop_ro("epsilon_with_derivative", nb::overload_cast<>(&MspiGimbal::epsilon_with_derivative, nb::const_), doc("epsilon_with_derivative"));
     c.def_prop_ro("psi", nb::overload_cast<>(&MspiGimbal::psi, nb::const_), doc("psi"));

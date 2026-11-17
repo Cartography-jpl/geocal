@@ -13,7 +13,7 @@ void init_coordinate_converter(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::CoordinateConverter");
     nb::class_<CoordinateConverter> c(m, "CoordinateConverter", doc());
     c.attr("EARTH_NAIF_CODE") = static_cast<int>(CoordinateConverter::EARTH_NAIF_CODE);
-    c.def("convert_from_coordinate", &CoordinateConverter::convert_from_coordinate, "X"_a, "Y"_a, "Z"_a = 0, doc("convert_from_coordinate"));
+    c.def("convert_from_coordinate", nb::overload_cast<double, double, double>(&CoordinateConverter::convert_from_coordinate, nb::const_), "X"_a, "Y"_a, "Z"_a = 0, doc("convert_from_coordinate"));
     c.def("convert_to_coordinate", [](const CoordinateConverter& self, const GroundCoordinate & Gc) { double out0{}; double out1{}; double out2{}; self.convert_to_coordinate(Gc, out0, out1, out2); return nb::make_tuple(out0, out1, out2); }, "Gc"_a, doc("convert_to_coordinate"));
     c.def("create", &CoordinateConverter::create, "Gc"_a, doc("create"));
     c.def("is_same", &CoordinateConverter::is_same, "Conv"_a, doc("is_same"));

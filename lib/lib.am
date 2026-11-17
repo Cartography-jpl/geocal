@@ -2,6 +2,7 @@
 # used to make up libgeocal.la.
 
 SWIG_SRC += @swigsrc@/swig_quaternion_wrap.cc
+NB_SRC += @libgeocal@/swig_quaternion_nb.cc
 SWIG_SRC += @swigsrc@/serialize_function_wrap.cc
 
 geocalswiginc_HEADERS += @libgeocal@/geocal_common.i
@@ -54,8 +55,8 @@ EXTRA_DIST+= @cxxpythonrules@/lib/blitz_array_serialize_support.cc.sample
 # header and added to NB_SRC in that directory's .am file.
 pkgpythoncxxdir = $(prefix)/@pythondir@/geocal_cxx
 pkgpythoncxx_LTLIBRARIES =
-NB_SRC =
 NB_SRC += @libgeocal@/geocal_nb_module.cc
+NB_SRC += @libgeocal@/geocal_nb_init.cc
 NB_SRC += @libgeocal@/serialize_function_nb.cc
 EXTRA_DIST += @libgeocal@/geocal_nb_opaque.h
 NB_LIBADD = libgeocal.la

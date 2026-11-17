@@ -18,7 +18,7 @@ void init_resampler(nb::module_& m)
     c.def_static("create_from_lat_lon", &Resampler::create_from_lat_lon, "Latitude"_a, "Longitude"_a, "Mi"_a, "Num_sub_pixel"_a, "Boundary"_a = 1, "Fill_value_threshold"_a = std::numeric_limits<double>::lowest(), "Number_task"_a = -1, doc("create_from_lat_lon"));
     c.def("clear", &Resampler::clear, doc("clear"));
     c.def_static("determine_range", [](const blitz::Array<double, 2> & X_coor_interpolated, const blitz::Array<double, 2> & Y_coor_interpolated, const MapInfo & Mi, int Num_sub_pixel, double Fill_value_threshold) { int out0{}; int out1{}; int out2{}; int out3{}; Resampler::determine_range(X_coor_interpolated, Y_coor_interpolated, Mi, Num_sub_pixel, out0, out1, out2, out3, Fill_value_threshold); return nb::make_tuple(out0, out1, out2, out3); }, "X_coor_interpolated"_a, "Y_coor_interpolated"_a, "Mi"_a, "Num_sub_pixel"_a, "Fill_value_threshold"_a = std::numeric_limits<double>::lowest(), doc("determine_range"));
-    c.def_static("max_step_ratio", &Resampler::max_step_ratio, doc("max_step_ratio"));
+    c.def_static("max_step_ratio", nb::overload_cast<>(&Resampler::max_step_ratio), doc("max_step_ratio"));
     c.def_static("set_max_step_ratio", &Resampler::set_max_step_ratio, "V"_a, doc("set_max_step_ratio"));
     c.def("empty_resample", nb::overload_cast<>(&Resampler::empty_resample, nb::const_), doc("empty_resample"));
     c.def("empty_resample", nb::overload_cast<const std::shared_ptr<RasterImage> &, double>(&Resampler::empty_resample, nb::const_), "Data"_a, "Fill_value_threshold"_a = std::numeric_limits<double>::lowest(), doc("empty_resample"));

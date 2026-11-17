@@ -12,7 +12,6 @@ class PyRsmIndirectCovariance : public RsmIndirectCovariance {
 public:
   NB_TRAMPOLINE(RsmIndirectCovariance);
   std::string desc() const override { NB_OVERRIDE_NAME("desc", desc); }
-  std::string print_to_string() const override { NB_OVERRIDE_NAME("print_to_string", print_to_string); }
 };
 }
 

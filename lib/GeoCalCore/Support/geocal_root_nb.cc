@@ -12,5 +12,5 @@ void init_geocal_root(nb::module_& m)
     m.def("root", nb::overload_cast<const VFunctor &, const blitz::Array<double, 1> &, double>(&root), "F"_a, "Initial"_a, "Residual"_a = 1e-8, cxx_python_rules_nb::doc("GeoCal::root"));
     m.def("root", nb::overload_cast<const DFunctor &, double, double, double, double>(&root), "F"_a, "Xmin"_a, "Xmax"_a, "Eps"_a = 1e-6, "Eps_abs"_a = 1e-8, cxx_python_rules_nb::doc("GeoCal::root"));
     m.def("root_with_derivative", &root_with_derivative, "F"_a, "Xmin"_a, "Xmax"_a, "Eps"_a = 1e-6, "Eps_abs"_a = 1e-8, cxx_python_rules_nb::doc("GeoCal::root_with_derivative"));
-    m.def("root_list", &root_list, "F"_a, "Xmin"_a, "Xmax"_a, "Root_minimum_spacing"_a, "Residual"_a = 1e-6, cxx_python_rules_nb::doc("GeoCal::root_list"));
+    m.def("root_list", nb::overload_cast<const DFunctor &, double, double, double, double>(&root_list), "F"_a, "Xmin"_a, "Xmax"_a, "Root_minimum_spacing"_a, "Residual"_a = 1e-6, cxx_python_rules_nb::doc("GeoCal::root_list"));
 }

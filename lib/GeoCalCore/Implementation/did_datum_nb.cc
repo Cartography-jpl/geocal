@@ -13,7 +13,7 @@ void init_did_datum(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::DidDatum");
     nb::class_<DidDatum, Datum> c(m, "DidDatum", doc());
     c.def(nb::new_([](const std::string & Fname) { return std::make_shared<DidDatum>(Fname); }), "Fname"_a);
-    c.def("undulation", &DidDatum::undulation, "Gc"_a, doc("undulation"));
+    c.def("undulation", nb::overload_cast<const GroundCoordinate &>(&DidDatum::undulation, nb::const_), "Gc"_a, doc("undulation"));
     c.def_prop_ro("file_name", nb::overload_cast<>(&DidDatum::file_name, nb::const_), doc("file_name"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);

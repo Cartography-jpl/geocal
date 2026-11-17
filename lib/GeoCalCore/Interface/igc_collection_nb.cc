@@ -63,7 +63,7 @@ void init_igc_collection(nb::module_& m)
     c.def("image_coordinate_jac_cf_fd", [](const IgcCollection& self, int Image_index, const CartesianFixed & Gc, double Step_size) -> decltype(auto) {  if(dynamic_cast<const PyIgcCollection*>(&self)) return self.IgcCollection::image_coordinate_jac_cf_fd(Image_index, Gc, Step_size); return self.image_coordinate_jac_cf_fd(Image_index, Gc, Step_size); }, "Image_index"_a, "Gc"_a, "Step_size"_a, doc("image_coordinate_jac_cf_fd"));
     c.def("title", [](const IgcCollection& self, int Image_index) -> decltype(auto) {  if(dynamic_cast<const PyIgcCollection*>(&self)) return self.IgcCollection::title(Image_index); return self.title(Image_index); }, "Image_index"_a, doc("title"));
     c.def("image", [](const IgcCollection& self, int Image_index) -> decltype(auto) {  if(dynamic_cast<const PyIgcCollection*>(&self)) return self.IgcCollection::image(Image_index); return self.image(Image_index); }, "Image_index"_a, doc("image"));
-    c.def("image_ground_connection", &IgcCollection::image_ground_connection, "Image_index"_a, doc("image_ground_connection"));
+    c.def("image_ground_connection", nb::overload_cast<int>(&IgcCollection::image_ground_connection, nb::const_), "Image_index"_a, doc("image_ground_connection"));
     c.def("subset", &IgcCollection::subset, "Index_set"_a, doc("subset"));
     c.def("add_identity_gradient", &IgcCollection::add_identity_gradient, doc("add_identity_gradient"));
     c.def_prop_ro("number_image", nb::overload_cast<>(&IgcCollection::number_image, nb::const_), doc("number_image"));

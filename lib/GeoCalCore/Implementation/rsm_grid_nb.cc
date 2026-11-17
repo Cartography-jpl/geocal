@@ -27,10 +27,10 @@ void init_rsm_grid(nb::module_& m)
     c.def("image_coordinate", nb::overload_cast<const blitz::Array<double, 3> &, const blitz::Array<double, 3> &, const blitz::Array<double, 3> &>(&RsmGrid::image_coordinate, nb::const_), "X"_a, "Y"_a, "Z"_a, doc("image_coordinate"));
     c.def("image_coordinate_jacobian", nb::overload_cast<double, double, double, bool>(&RsmGrid::image_coordinate_jacobian, nb::const_), "X"_a, "Y"_a, "Z"_a, "Extrapolate_ok"_a, doc("image_coordinate_jacobian"));
     c.def("image_coordinate_jacobian", nb::overload_cast<double, double, double>(&RsmGrid::image_coordinate_jacobian, nb::const_), "X"_a, "Y"_a, "Z"_a, doc("image_coordinate_jacobian"));
-    c.def("number_x", &RsmGrid::number_x, "Zindex"_a, doc("number_x"));
-    c.def("number_y", &RsmGrid::number_y, "Zindex"_a, doc("number_y"));
-    c.def("x_offset", &RsmGrid::x_offset, "Zindex"_a, doc("x_offset"));
-    c.def("y_offset", &RsmGrid::y_offset, "Zindex"_a, doc("y_offset"));
+    c.def("number_x", nb::overload_cast<int>(&RsmGrid::number_x, nb::const_), "Zindex"_a, doc("number_x"));
+    c.def("number_y", nb::overload_cast<int>(&RsmGrid::number_y, nb::const_), "Zindex"_a, doc("number_y"));
+    c.def("x_offset", nb::overload_cast<int>(&RsmGrid::x_offset, nb::const_), "Zindex"_a, doc("x_offset"));
+    c.def("y_offset", nb::overload_cast<int>(&RsmGrid::y_offset, nb::const_), "Zindex"_a, doc("y_offset"));
     c.def("extrapolate_x_direction", &RsmGrid::extrapolate_x_direction, doc("extrapolate_x_direction"));
     c.def("extrapolate_y_direction", &RsmGrid::extrapolate_y_direction, doc("extrapolate_y_direction"));
     c.def("extrapolate_z_direction", &RsmGrid::extrapolate_z_direction, doc("extrapolate_z_direction"));

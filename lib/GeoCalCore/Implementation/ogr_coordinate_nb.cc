@@ -61,7 +61,7 @@ void init_ogr_coordinate(nb::module_& m)
     nb::class_<OgrCoordinateConverter, CoordinateConverter> c(m, "OgrCoordinateConverter", doc());
     c.def(nb::new_([](std::shared_ptr<OgrWrapper> Ogr) { return std::make_shared<OgrCoordinateConverter>(Ogr); }), "Ogr"_a);
     c.def("convert_from_coordinate", &OgrCoordinateConverter::convert_from_coordinate, "X"_a, "Y"_a, "Height"_a = 0, doc("convert_from_coordinate"));
-    c.def("convert_to_coordinate", &OgrCoordinateConverter::convert_to_coordinate, "Gc"_a, "X"_a, "Y"_a, "Height"_a, doc("convert_to_coordinate"));
+    c.def("convert_to_coordinate", nb::overload_cast<const GroundCoordinate &, double &, double &, double &>(&OgrCoordinateConverter::convert_to_coordinate, nb::const_), "Gc"_a, "X"_a, "Y"_a, "Height"_a, doc("convert_to_coordinate"));
     c.def_static("utm_converter", &OgrCoordinateConverter::utm_converter, "Zone"_a, doc("utm_converter"));
     c.def_prop_ro("ogr", nb::overload_cast<>(&OgrCoordinateConverter::ogr_ptr, nb::const_), doc("ogr_ptr"));
     cxx_python_rules_nb::printable(c);

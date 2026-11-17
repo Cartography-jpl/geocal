@@ -17,8 +17,8 @@ void init_air_mspi_l1b1(nb::module_& m)
     c.def("field_names", &AirMspiL1b1File::field_names, "Row_index"_a, doc("field_names"));
     c.def("wavelength", &AirMspiL1b1File::wavelength, "Row_index"_a, doc("wavelength"));
     c.def("polarization_angle", &AirMspiL1b1File::polarization_angle, "Row_index"_a, doc("polarization_angle"));
-    c.def("swath_name", &AirMspiL1b1File::swath_name, "Row_index"_a, doc("swath_name"));
-    c.def("row_index_to_row_number", &AirMspiL1b1File::row_index_to_row_number, "Row_index"_a, doc("row_index_to_row_number"));
+    c.def("swath_name", nb::overload_cast<int>(&AirMspiL1b1File::swath_name, nb::const_), "Row_index"_a, doc("swath_name"));
+    c.def("row_index_to_row_number", nb::overload_cast<int>(&AirMspiL1b1File::row_index_to_row_number, nb::const_), "Row_index"_a, doc("row_index_to_row_number"));
     c.def("row_number_to_row_index", &AirMspiL1b1File::row_number_to_row_index, "Row_number"_a, doc("row_number_to_row_index"));
     c.def_prop_ro("number_row_index", nb::overload_cast<>(&AirMspiL1b1File::number_row_index, nb::const_), doc("number_row_index"));
     c.def_prop_ro("file_name", nb::overload_cast<>(&AirMspiL1b1File::file_name, nb::const_), doc("file_name"));

@@ -82,7 +82,7 @@ void init_planet_coordinate(nb::module_& m)
     c.def(nb::new_([](int Naif_code) { return std::make_shared<PlanetocentricConverter>(Naif_code); }), "Naif_code"_a = -1);
     c.def("convert_from_coordinate", &PlanetocentricConverter::convert_from_coordinate, "X"_a, "Y"_a, "Height"_a = 0, doc("convert_from_coordinate"));
     c.def("convert_to_coordinate", [](const PlanetocentricConverter& self, const GroundCoordinate & Gc) { double out0{}; double out1{}; double out2{}; self.convert_to_coordinate(Gc, out0, out1, out2); return nb::make_tuple(out0, out1, out2); }, "Gc"_a, doc("convert_to_coordinate"));
-    c.def("naif_code", &PlanetocentricConverter::naif_code, doc("naif_code"));
+    c.def("naif_code", nb::overload_cast<>(&PlanetocentricConverter::naif_code, nb::const_), doc("naif_code"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<PlanetocentricConverter>();

@@ -60,7 +60,7 @@ void init_local_rectangular_coordinate(nb::module_& m)
     c.def(nb::new_([](const std::shared_ptr<LocalRcConverter> & Cconv, int Z) { return std::make_shared<LocalZDem>(Cconv, Z); }), "Cconv"_a, "Z"_a);
     c.def("distance_to_surface", &LocalZDem::distance_to_surface, "Gp"_a, doc("distance_to_surface"));
     c.def("height_reference_surface", &LocalZDem::height_reference_surface, "Gp"_a, doc("height_reference_surface"));
-    c.def("surface_point", &LocalZDem::surface_point, "Gp"_a, doc("surface_point"));
+    c.def("surface_point", nb::overload_cast<const GroundCoordinate &>(&LocalZDem::surface_point, nb::const_), "Gp"_a, doc("surface_point"));
     c.def_prop_ro("z", nb::overload_cast<>(&LocalZDem::z, nb::const_), doc("z"));
     c.def_prop_ro("coordinate_converter", nb::overload_cast<>(&LocalZDem::coordinate_converter, nb::const_), doc("coordinate_converter"));
     cxx_python_rules_nb::printable(c);

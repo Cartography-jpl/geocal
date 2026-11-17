@@ -22,8 +22,8 @@ void init_rsm_multi_section(nb::module_& m)
     c.def("fit_section", nb::overload_cast<int, int, const blitz::Array<double, 2> &>(&RsmMultiSection::fit_section), "i"_a, "j"_a, "Data"_a, doc("fit_section"));
     c.def("section", nb::overload_cast<int, int>(&RsmMultiSection::section, nb::const_), "i"_a, "j"_a, doc("section"));
     c.def("section", nb::overload_cast<int, int, const std::shared_ptr<RsmBase> &>(&RsmMultiSection::section), "i"_a, "j"_a, "V"_a, doc("section"));
-    c.def("section_ls", &RsmMultiSection::section_ls, "Line"_a, "Sample"_a, doc("section_ls"));
-    c.def("section_xyz", &RsmMultiSection::section_xyz, "X"_a, "Y"_a, "Z"_a, doc("section_xyz"));
+    c.def("section_ls", nb::overload_cast<double, double>(&RsmMultiSection::section_ls, nb::const_), "Line"_a, "Sample"_a, doc("section_ls"));
+    c.def("section_xyz", nb::overload_cast<double, double, double>(&RsmMultiSection::section_xyz, nb::const_), "X"_a, "Y"_a, "Z"_a, doc("section_xyz"));
     c.def("tre_string", &RsmMultiSection::tre_string, doc("tre_string"));
     c.def_static("read_tre_string", &RsmMultiSection::read_tre_string, "Tre_in"_a, doc("read_tre_string"));
     c.def_prop_ro("number_row_section", nb::overload_cast<>(&RsmMultiSection::number_row_section, nb::const_), doc("number_row_section"));

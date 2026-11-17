@@ -14,7 +14,7 @@ void init_geometric_model(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Observable<GeoCal::GeometricTiePoints>");
     nb::class_<Observable<GeometricTiePoints>> c(m, "ObservableGeometricTiePoints", doc());
     c.def("add_observer_and_keep_reference", &Observable<GeometricTiePoints>::add_observer_and_keep_reference, "Obs"_a, doc("add_observer_and_keep_reference"));
-    c.def("add_observer", &Observable<GeometricTiePoints>::add_observer, "Obs"_a, doc("add_observer"));
+    c.def("add_observer", nb::overload_cast<Observer<GeometricTiePoints> &>(&Observable<GeometricTiePoints>::add_observer), "Obs"_a, doc("add_observer"));
     c.def("remove_observer", &Observable<GeometricTiePoints>::remove_observer, "Obs"_a, doc("remove_observer"));
     cxx_python_rules_nb::register_type<Observable<GeometricTiePoints>>();
   }
@@ -24,8 +24,8 @@ void init_geometric_model(nb::module_& m)
     nb::class_<Observer<GeometricTiePoints>> c(m, "ObserverGeometricTiePoints", doc());
     c.def(nb::new_([]() { return std::make_shared<Observer<GeometricTiePoints>>(); }));
     c.def("notify_update", &Observer<GeometricTiePoints>::notify_update, "Observed_object"_a, doc("notify_update"));
-    c.def("notify_add", &Observer<GeometricTiePoints>::notify_add, "Observed_object"_a, doc("notify_add"));
-    c.def("notify_remove", &Observer<GeometricTiePoints>::notify_remove, "Observed_object"_a, doc("notify_remove"));
+    c.def("notify_add", nb::overload_cast<GeometricTiePoints &>(&Observer<GeometricTiePoints>::notify_add), "Observed_object"_a, doc("notify_add"));
+    c.def("notify_remove", nb::overload_cast<GeometricTiePoints &>(&Observer<GeometricTiePoints>::notify_remove), "Observed_object"_a, doc("notify_remove"));
     cxx_python_rules_nb::register_type<Observer<GeometricTiePoints>>();
   }
   {

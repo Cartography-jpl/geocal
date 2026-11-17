@@ -15,7 +15,7 @@ public:
   blitz::Array<double, 1> parameter() const override { NB_OVERRIDE_NAME("_v_parameter", parameter); }
   void parameter(const blitz::Array<double, 1> & V) override { NB_OVERRIDE_NAME("_v_parameter", parameter, V); }
   ArrayAd<double, 1> parameter_with_derivative() const override { NB_OVERRIDE_NAME("_v_parameter_with_derivative", parameter_with_derivative); }
-  void parameter_with_derivative(const ArrayAd<double, 1> &UNUSED( V) override { NB_OVERRIDE_NAME("_v_parameter_with_derivative", parameter_with_derivative, V); }
+  void parameter_with_derivative(const ArrayAd<double, 1> & V) override { CXX_PYTHON_RULES_NB_OVERRIDE_REF("_v_parameter_with_derivative", parameter_with_derivative, V); }
   std::vector<std::string> parameter_name() const override { NB_OVERRIDE_NAME("_v_parameter_name", parameter_name); }
   blitz::Array<double, 1> parameter_subset() const override { NB_OVERRIDE_NAME("_v_parameter_subset", parameter_subset); }
   void parameter_subset(const blitz::Array<double, 1> & V) override { NB_OVERRIDE_NAME("_v_parameter_subset", parameter_subset, V); }
@@ -60,7 +60,7 @@ void init_with_parameter(nb::module_& m)
     c.def(nb::new_([]() { return std::make_shared<WithParameterNested>(); }));
     c.def("add_object", &WithParameterNested::add_object, "Obj"_a, doc("add_object"));
     c.def("clear_object", &WithParameterNested::clear_object, doc("clear_object"));
-    c.def("add_identity_gradient", &WithParameterNested::add_identity_gradient, doc("add_identity_gradient"));
+    c.def("add_identity_gradient", nb::overload_cast<>(&WithParameterNested::add_identity_gradient), doc("add_identity_gradient"));
     c.def("_v_parameter", nb::overload_cast<>(&WithParameterNested::parameter, nb::const_));
     c.def("_v_parameter", [](WithParameterNested& self, const blitz::Array<double, 1>& v) { self.parameter(v); }, "V"_a);
     c.def_prop_rw("parameter", [](nb::handle self) { return self.attr("_v_parameter")(); }, [](nb::handle self, nb::handle v) { self.attr("_v_parameter")(v); }, doc("parameter"));
@@ -85,7 +85,7 @@ void init_with_parameter(nb::module_& m)
     c.def(nb::new_([]() { return std::make_shared<WithParameterShare>(); }));
     c.def("add_object", &WithParameterShare::add_object, "Obj"_a, doc("add_object"));
     c.def("clear_object", &WithParameterShare::clear_object, doc("clear_object"));
-    c.def("add_identity_gradient", &WithParameterShare::add_identity_gradient, doc("add_identity_gradient"));
+    c.def("add_identity_gradient", nb::overload_cast<>(&WithParameterShare::add_identity_gradient), doc("add_identity_gradient"));
     c.def("_v_parameter_mask", nb::overload_cast<>(&WithParameterShare::parameter_mask, nb::const_));
     c.def("_v_parameter_mask", [](WithParameterShare& self, const blitz::Array<bool, 1>& v) { self.parameter_mask(v); }, "V"_a);
     c.def_prop_rw("parameter_mask", [](nb::handle self) { return self.attr("_v_parameter_mask")(); }, [](nb::handle self, nb::handle v) { self.attr("_v_parameter_mask")(v); }, doc("parameter_mask"));

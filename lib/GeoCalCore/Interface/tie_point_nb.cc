@@ -38,7 +38,7 @@ void init_tie_point(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePointCollection");
     nb::class_<TiePointCollection> c(m, "TiePointCollection", doc());
     c.def(nb::new_([]() { return std::make_shared<TiePointCollection>(); }));
-    c.def(nb::new_([](const std::vector<std::shared_ptr<TiePoint>> &Tpv arg0) { return std::make_shared<TiePointCollection>(arg0); }), "arg0"_a);
+    c.def(nb::new_([](const std::vector<std::shared_ptr<TiePoint>> & Tpv) { return std::make_shared<TiePointCollection>(Tpv); }), "Tpv"_a);
     c.def("add_ibis_file", &TiePointCollection::add_ibis_file, "Ibis_fname"_a, "New_image"_a, "D"_a, doc("add_ibis_file"));
     c.def("data_array", &TiePointCollection::data_array, "Ref_image"_a, doc("data_array"));
     c.def_prop_ro("number_gcp", nb::overload_cast<>(&TiePointCollection::number_gcp, nb::const_), doc("number_gcp"));

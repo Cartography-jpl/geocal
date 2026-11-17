@@ -4,6 +4,7 @@ SWIG_SRC=
 SWIG_SRC_HDF5=
 SWIG_SRC_GDAL=
 SWIG_PYI=
+NB_SRC =
 libgeocal_la_LDFLAGS =
 afidspythonvdev_PROGRAMS = 
 dist_afidspythonvdev_SCRIPTS = 

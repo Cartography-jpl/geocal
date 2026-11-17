@@ -14,11 +14,11 @@ void init_map_info_image_ground_connection(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MapInfoImageGroundConnection");
     nb::class_<MapInfoImageGroundConnection, ImageGroundConnection> c(m, "MapInfoImageGroundConnection", doc());
     c.def(nb::new_([](const std::shared_ptr<RasterImage> & Img, const std::shared_ptr<Dem> & D, const std::string & Title) { return std::make_shared<MapInfoImageGroundConnection>(Img, D, Title); }), "Img"_a, "D"_a, "Title"_a = "Image");
-    c.def(nb::new_([](const std::shared_ptr<RasterImageMultiBand> &Img_mb arg0, const std::shared_ptr<Dem> & D, const std::string & Title) { return std::make_shared<MapInfoImageGroundConnection>(arg0, D, Title); }), "arg0"_a, "D"_a, "Title"_a = "Image");
-    c.def(nb::new_([](const std::shared_ptr<RasterImage> & Img, const std::shared_ptr<RasterImageMultiBand> &Img_mb arg1, const std::shared_ptr<Dem> & D, const std::string & Title) { return std::make_shared<MapInfoImageGroundConnection>(Img, arg1, D, Title); }), "Img"_a, "arg1"_a, "D"_a, "Title"_a = "Image");
+    c.def(nb::new_([](const std::shared_ptr<RasterImageMultiBand> & Img_mb, const std::shared_ptr<Dem> & D, const std::string & Title) { return std::make_shared<MapInfoImageGroundConnection>(Img_mb, D, Title); }), "Img_mb"_a, "D"_a, "Title"_a = "Image");
+    c.def(nb::new_([](const std::shared_ptr<RasterImage> & Img, const std::shared_ptr<RasterImageMultiBand> & Img_mb, const std::shared_ptr<Dem> & D, const std::string & Title) { return std::make_shared<MapInfoImageGroundConnection>(Img, Img_mb, D, Title); }), "Img"_a, "Img_mb"_a, "D"_a, "Title"_a = "Image");
     c.def("cf_look_vector", [](const MapInfoImageGroundConnection& self, const ImageCoordinate & Ic) { CartesianFixedLookVector out0{}; std::shared_ptr<CartesianFixed> out1{}; self.cf_look_vector(Ic, out0, out1); return nb::make_tuple(out0, out1); }, "Ic"_a, doc("cf_look_vector"));
     c.def("ground_coordinate_dem", &MapInfoImageGroundConnection::ground_coordinate_dem, "Ic"_a, "D"_a, doc("ground_coordinate_dem"));
-    c.def("image_coordinate", &MapInfoImageGroundConnection::image_coordinate, "Gc"_a, doc("image_coordinate"));
+    c.def("image_coordinate", nb::overload_cast<const GroundCoordinate &>(&MapInfoImageGroundConnection::image_coordinate, nb::const_), "Gc"_a, doc("image_coordinate"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_init(c, 2, {"image", "image_multi_band", "dem", "title"});
     cxx_python_rules_nb::register_type<MapInfoImageGroundConnection>();

@@ -19,7 +19,7 @@ void init_geocal_rpc(nb::module_& m)
         .export_values();
     c.def(nb::new_([](const Rpc & V) { return std::make_shared<Rpc>(V); }), "V"_a);
     c.def("resolution_meter", &Rpc::resolution_meter, "D"_a, doc("resolution_meter"));
-    c.def("fit", &Rpc::fit, "Gc"_a, "Ic"_a, "Line_sigma"_a, "Sample_sigma"_a, "Blunder"_a, "Blunder_threshold"_a = 3, "Chisq_threshold"_a = 0.8, "Blunder_detect"_a = true, doc("fit"));
+    c.def("fit", nb::overload_cast<const std::vector<std::shared_ptr<GroundCoordinate>> &, const std::vector<ImageCoordinate> &, const std::vector<double> &, const std::vector<double> &, std::set<int> &, double, double, bool>(&Rpc::fit), "Gc"_a, "Ic"_a, "Line_sigma"_a, "Sample_sigma"_a, "Blunder"_a, "Blunder_threshold"_a = 3, "Chisq_threshold"_a = 0.8, "Blunder_detect"_a = true, doc("fit"));
     c.def("fit_all", &Rpc::fit_all, "Line"_a, "Sample"_a, "Latitude"_a, "Longitude"_a, "Height"_a, doc("fit_all"));
     c.def_static("generate_rpc", [](const std::shared_ptr<ImageGroundConnection>& Igc, double Min_height, double Max_height, int Nln, int Nsmp, int Nheight, bool Skip_masked_point, bool Ignore_error) -> decltype(auto) {  return Rpc::generate_rpc(*Igc, Min_height, Max_height, Nln, Nsmp, Nheight, Skip_masked_point, Ignore_error); }, "Igc"_a, "Min_height"_a, "Max_height"_a, "Nln"_a = 20, "Nsmp"_a = 20, "Nheight"_a = 20, "Skip_masked_point"_a = false, "Ignore_error"_a = false, doc("generate_rpc"));
     c.def("ground_coordinate", nb::overload_cast<const ImageCoordinate &, const Dem &>(&Rpc::ground_coordinate, nb::const_), "Ic"_a, "D"_a, doc("ground_coordinate"));

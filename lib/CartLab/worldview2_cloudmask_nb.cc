@@ -17,7 +17,7 @@ void init_worldview2_cloudmask(nb::module_& m)
     c.attr("CLEAR") = static_cast<int>(WorldView2CloudMask::CLEAR);
     c.attr("SHADOW") = static_cast<int>(WorldView2CloudMask::SHADOW);
     c.attr("CLOUDY") = static_cast<int>(WorldView2CloudMask::CLOUDY);
-    c.def(nb::new_([](const RasterImageMultiBand &Mul_spec_data arg0, int Min_cloud_size, double Cloud_threshold, double Shadow_threshold) { return std::make_shared<WorldView2CloudMask>(arg0, Min_cloud_size, Cloud_threshold, Shadow_threshold); }), "arg0"_a, "Min_cloud_size"_a, "Cloud_threshold"_a, "Shadow_threshold"_a);
+    c.def(nb::new_([](const RasterImageMultiBand & Mul_spec_data, int Min_cloud_size, double Cloud_threshold, double Shadow_threshold) { return std::make_shared<WorldView2CloudMask>(Mul_spec_data, Min_cloud_size, Cloud_threshold, Shadow_threshold); }), "Mul_spec_data"_a, "Min_cloud_size"_a, "Cloud_threshold"_a, "Shadow_threshold"_a);
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<WorldView2CloudMask>();

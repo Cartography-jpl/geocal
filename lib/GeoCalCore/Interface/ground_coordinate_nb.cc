@@ -25,7 +25,7 @@ void init_ground_coordinate(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::CartesianInertial");
     nb::class_<CartesianInertial> c(m, "CartesianInertial", doc());
     c.def("convert_to_cf", &CartesianInertial::convert_to_cf, "T"_a, doc("convert_to_cf"));
-    c.def("ci_to_cf", &CartesianInertial::ci_to_cf, "T"_a, "arg1"_a, doc("ci_to_cf"));
+    c.def("ci_to_cf", nb::overload_cast<const Time &, double Ci_to_cf[3][3]>(&CartesianInertial::ci_to_cf, nb::const_), "T"_a, "arg1"_a, doc("ci_to_cf"));
     c.def("ci_to_cf_with_vel", &CartesianInertial::ci_to_cf_with_vel, "T"_a, "arg1"_a, doc("ci_to_cf_with_vel"));
     c.def("naif_code", &CartesianInertial::naif_code, doc("naif_code"));
     c.def("ci_to_cf_quat", &CartesianInertial::ci_to_cf_quat, "T"_a, doc("ci_to_cf_quat"));
@@ -41,8 +41,8 @@ void init_ground_coordinate(nb::module_& m)
     c.def("convert_to_ci", &CartesianFixed::convert_to_ci, "T"_a, doc("convert_to_ci"));
     c.def("naif_code", &CartesianFixed::naif_code, doc("naif_code"));
     c.def("convert_to_cf", &CartesianFixed::convert_to_cf, doc("convert_to_cf"));
-    c.def("create", &CartesianFixed::create, "P"_a, doc("create"));
-    c.def("ci_to_cf", &CartesianFixed::ci_to_cf, "T"_a, "arg1"_a, doc("ci_to_cf"));
+    c.def("create", nb::overload_cast<std::array<double, 3>>(&CartesianFixed::create, nb::const_), "P"_a, doc("create"));
+    c.def("ci_to_cf", nb::overload_cast<const Time &, double Ci_to_cf[3][3]>(&CartesianFixed::ci_to_cf, nb::const_), "T"_a, "arg1"_a, doc("ci_to_cf"));
     c.def("cf_to_ci_with_vel", &CartesianFixed::cf_to_ci_with_vel, "T"_a, "arg1"_a, doc("cf_to_ci_with_vel"));
     c.def("ci_to_cf_quat", &CartesianFixed::ci_to_cf_quat, "T"_a, doc("ci_to_cf_quat"));
     c.def("reference_surface_intersect_approximate", &CartesianFixed::reference_surface_intersect_approximate, "Cl"_a, "Height_reference_surface"_a = 0, doc("reference_surface_intersect_approximate"));
@@ -60,8 +60,8 @@ void init_ground_coordinate(nb::module_& m)
     c.def(nb::new_([](double x, double y, double z) { return std::make_shared<LnLookVector>(x, y, z); }), "x"_a, "y"_a, "z"_a);
     c.def(nb::new_([](const std::array<double, 3> & Lv) { return std::make_shared<LnLookVector>(Lv); }), "Lv"_a);
     c.def("to_cf", &LnLookVector::to_cf, "Ref_pt"_a, doc("to_cf"));
-    c.def_static("cf_to_enu", &LnLookVector::cf_to_enu, "Ref_pt"_a, doc("cf_to_enu"));
-    c.def_static("enu_to_cf", &LnLookVector::enu_to_cf, "Ref_pt"_a, doc("enu_to_cf"));
+    c.def_static("cf_to_enu", nb::overload_cast<const GroundCoordinate &>(&LnLookVector::cf_to_enu), "Ref_pt"_a, doc("cf_to_enu"));
+    c.def_static("enu_to_cf", nb::overload_cast<const GroundCoordinate &>(&LnLookVector::enu_to_cf), "Ref_pt"_a, doc("enu_to_cf"));
     c.def_static("solar_look_vector", &LnLookVector::solar_look_vector, "T"_a, "Ref_pt"_a, doc("solar_look_vector"));
     c.def_static("body_look_vector", &LnLookVector::body_look_vector, "Body_id"_a, "T"_a, "Ref_pt"_a, doc("body_look_vector"));
     c.def_prop_ro("view_azimuth", nb::overload_cast<>(&LnLookVector::view_azimuth, nb::const_), doc("view_azimuth"));

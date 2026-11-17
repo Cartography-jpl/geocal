@@ -18,7 +18,7 @@ void init_hdf_file(nb::module_& m)
         .value("READ_WRITE", HdfFile::READ_WRITE)
         .export_values();
     c.def(nb::new_([](const std::string & Fname, HdfFile::Mode M) { return std::make_shared<HdfFile>(Fname, M); }), "Fname"_a, "M"_a = HdfFile::READ);
-    c.def("close", &HdfFile::close, doc("close"));
+    c.def("close", nb::overload_cast<>(&HdfFile::close), doc("close"));
     c.def_static("is_hdf", &HdfFile::is_hdf, "Fname"_a, doc("is_hdf"));
     c.def_prop_ro("file_name", nb::overload_cast<>(&HdfFile::file_name, nb::const_), doc("file_name"));
     cxx_python_rules_nb::printable(c);

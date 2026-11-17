@@ -18,7 +18,7 @@ void init_rsm_adjustable_parameter_b(nb::module_& m)
     nb::class_<RsmBParameterDesc> c(m, "RsmBParameterDesc", doc());
     c.def(nb::new_([]() { return std::make_shared<RsmBParameterDesc>(); }));
     c.def(nb::new_([](const ImageGroundConnection & Igc, double H_min, double H_max) { return std::make_shared<RsmBParameterDesc>(Igc, H_min, H_max); }), "Igc"_a, "H_min"_a, "H_max"_a);
-    c.def("add_identity_gradient", &RsmBParameterDesc::add_identity_gradient, doc("add_identity_gradient"));
+    c.def("add_identity_gradient", nb::overload_cast<>(&RsmBParameterDesc::add_identity_gradient), doc("add_identity_gradient"));
     c.def_prop_ro("number_parameter", nb::overload_cast<>(&RsmBParameterDesc::number_parameter, nb::const_), doc("number_parameter"));
     c.def_prop_rw("coordinate_converter", nb::overload_cast<>(&RsmBParameterDesc::coordinate_converter, nb::const_), [](RsmBParameterDesc& self, const std::shared_ptr<LocalRcConverter>& v) { self.coordinate_converter(v); }, doc("coordinate_converter"));
     c.def_prop_ro("normalization_scale", nb::overload_cast<>(&RsmBParameterDesc::normalization_scale, nb::const_), doc("normalization_scale"));

@@ -2,6 +2,9 @@
 // bound before a class that has it as its nanobind base, so they are
 // called in %import order. Call geocal_nb_init_all(m) from NB_MODULE.
 #include "geocal_nb_opaque.h"
+// HAVE_GDAL, HAVE_HDF5: the binding files of those classes are only
+// compiled with them (the .am files).
+#include "geocal_build_config.h"
 
 namespace nb = nanobind;
 
@@ -98,7 +101,6 @@ void init_galileo_camera(nb::module_& m);
 void init_gdal_datum(nb::module_& m);
 void init_gdal_dem(nb::module_& m);
 void init_gdal_multi_band(nb::module_& m);
-void init_gdal_multi_file(nb::module_& m);
 void init_geometric_model(nb::module_& m);
 void init_geometric_model_image(nb::module_& m);
 void init_geotiff_file(nb::module_& m);
@@ -195,7 +197,6 @@ void init_feature_detector(nb::module_& m);
 void init_forstner_feature_detector(nb::module_& m);
 void init_memory_raster_image(nb::module_& m);
 void init_memory_raster_image_float(nb::module_& m);
-void init_rpc_image(nb::module_& m);
 void init_sub_raster_image(nb::module_& m);
 void init_sub_raster_image_multi_band(nb::module_& m);
 void init_tie_point(nb::module_& m);
@@ -272,8 +273,12 @@ void geocal_nb_init_all(nb::module_& m)
   init_raster_image_tiled_file(m);
   init_geocal_rpc(m);
   init_ecr(m);
+#ifdef HAVE_GDAL
   init_geocal_gdal(m);
+#endif
+#ifdef HAVE_GDAL
   init_gdal_raster_image(m);
+#endif
   init_argus_orbit(m);
   init_raster_multifile(m);
   init_cart_lab_multifile(m);
@@ -301,7 +306,9 @@ void geocal_nb_init_all(nb::module_& m)
   init_vicar_file(m);
   init_vicar_dem(m);
   init_vicar_lite_file(m);
+#ifdef HAVE_GDAL
   init_vicar_ogr(m);
+#endif
   init_vicar_raster_image(m);
   init_worldview2_cloudmask(m);
   init_apply_mask(m);
@@ -321,18 +328,27 @@ void geocal_nb_init_all(nb::module_& m)
   init_eci_tod(m);
   init_eci_tod_burl(m);
   init_galileo_camera(m);
+#ifdef HAVE_GDAL
   init_gdal_datum(m);
+#endif
+#ifdef HAVE_GDAL
   init_gdal_dem(m);
+#endif
+#ifdef HAVE_GDAL
   init_gdal_multi_band(m);
-  init_gdal_multi_file(m);
+#endif
   init_geometric_model(m);
   init_geometric_model_image(m);
   init_geotiff_file(m);
   init_glas_gfm_camera(m);
   init_ground_mask_image(m);
   init_orbit_array(m);
+#ifdef HAVE_HDF5
   init_hdf_orbit(m);
+#endif
+#ifdef HAVE_HDF5
   init_hdf_orbit_carto(m);
+#endif
   init_igc_collection(m);
   init_igc_array(m);
   init_igc_collection_orbit_data(m);
@@ -347,7 +363,9 @@ void geocal_nb_init_all(nb::module_& m)
   init_igc_simulated(m);
   init_igc_simulated_ray_caster(m);
   init_image_mask_image(m);
+#ifdef HAVE_GDAL
   init_image_point_display(m);
+#endif
   init_ipi(m);
   init_ipi_image_ground_connection(m);
   init_iterative_morphological_dilation(m);
@@ -366,7 +384,9 @@ void geocal_nb_init_all(nb::module_& m)
   init_nitf_support(m);
   init_simple_dem(m);
   init_planet_coordinate(m);
+#ifdef HAVE_GDAL
   init_ogr_coordinate(m);
+#endif
   init_orbit_correction(m);
   init_orbit_data_image_ground_connection(m);
   init_orbit_des(m);
@@ -421,7 +441,6 @@ void geocal_nb_init_all(nb::module_& m)
   init_forstner_feature_detector(m);
   init_memory_raster_image(m);
   init_memory_raster_image_float(m);
-  init_rpc_image(m);
   init_sub_raster_image(m);
   init_sub_raster_image_multi_band(m);
   init_tie_point(m);
@@ -435,7 +454,9 @@ void geocal_nb_init_all(nb::module_& m)
   init_geocal_temp_file(m);
   init_geocal_thread_pool(m);
   init_geocal_time_include(m);
+#ifdef HAVE_HDF5
   init_hdf_file(m);
+#endif
   init_vfunctor_with_derivative(m);
   init_wgs84_constant(m);
   init_air_mspi_file(m);

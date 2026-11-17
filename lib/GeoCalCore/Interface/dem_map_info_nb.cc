@@ -15,12 +15,12 @@ void init_dem_map_info(nb::module_& m)
     c.def("change_to_geodetic360", &DemMapInfo::change_to_geodetic360, doc("change_to_geodetic360"));
     c.def("change_to_geodetic", &DemMapInfo::change_to_geodetic, doc("change_to_geodetic"));
     c.def("distance_to_surface", &DemMapInfo::distance_to_surface, "Gp"_a, doc("distance_to_surface"));
-    c.def("height_datum", &DemMapInfo::height_datum, "Gp"_a, doc("height_datum"));
-    c.def("height_reference_surface", &DemMapInfo::height_reference_surface, "Gp"_a, doc("height_reference_surface"));
+    c.def("height_datum", nb::overload_cast<const GroundCoordinate &>(&DemMapInfo::height_datum, nb::const_), "Gp"_a, doc("height_datum"));
+    c.def("height_reference_surface", nb::overload_cast<const GroundCoordinate &>(&DemMapInfo::height_reference_surface, nb::const_), "Gp"_a, doc("height_reference_surface"));
     c.def("gradient", [](const DemMapInfo& self, int Y_index, int X_index) { double out0{}; double out1{}; self.gradient(Y_index, X_index, out0, out1); return nb::make_tuple(out0, out1); }, "Y_index"_a, "X_index"_a, doc("gradient"));
-    c.def("slope_riserun", &DemMapInfo::slope_riserun, "Y_index"_a, "X_index"_a, doc("slope_riserun"));
+    c.def("slope_riserun", nb::overload_cast<int, int>(&DemMapInfo::slope_riserun, nb::const_), "Y_index"_a, "X_index"_a, doc("slope_riserun"));
     c.def("slope_percentage", &DemMapInfo::slope_percentage, "Y_index"_a, "X_index"_a, doc("slope_percentage"));
-    c.def("slope_radian", &DemMapInfo::slope_radian, "Y_index"_a, "X_index"_a, doc("slope_radian"));
+    c.def("slope_radian", nb::overload_cast<int, int>(&DemMapInfo::slope_radian, nb::const_), "Y_index"_a, "X_index"_a, doc("slope_radian"));
     c.def("slope_degree", &DemMapInfo::slope_degree, "Y_index"_a, "X_index"_a, doc("slope_degree"));
     c.def("aspect", &DemMapInfo::aspect, "Y_index"_a, "X_index"_a, doc("aspect"));
     c.def("slope_and_aspect", [](const DemMapInfo& self, const GroundCoordinate & Gc) { double out0{}; double out1{}; self.slope_and_aspect(Gc, out0, out1); return nb::make_tuple(out0, out1); }, "Gc"_a, doc("slope_and_aspect"));

@@ -15,7 +15,7 @@ void init_generic_object_map(nb::module_& m)
     c.def(nb::new_([]() { return std::make_shared<GenericObjectMap>(); }));
     c.def("keys", &GenericObjectMap::keys, doc("keys"));
     c.def("set_generic", &GenericObjectMap::set_generic, "Key"_a, "V"_a, doc("set_generic"));
-    c.def("get_generic", &GenericObjectMap::get_generic, "Key"_a, doc("get_generic"));
+    c.def("get_generic", nb::overload_cast<const std::string &>(&GenericObjectMap::get_generic, nb::const_), "Key"_a, doc("get_generic"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // HAND CONVERT: %pythoncode 

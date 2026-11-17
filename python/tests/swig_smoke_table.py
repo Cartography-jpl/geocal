@@ -130,24 +130,13 @@ def mk_igc_rpc(c):
 # Blitz arrays. The wrappers only have constructors with up to 4 extents,
 # even for the rank 5 to 8 arrays (the unspecified extents are empty). None of
 # them can be pickled.
-for _t in (
-    "bool",
-    "char",
-    "double",
-    "float",
-    "int",
-    "short",
-    "uchar",
-    "uint",
-    "ushort",
-):
-    for _n in range(1, 9):
-        reg_simple(f"BlitzArray_{_t}_{_n}", *([2] * min(_n, 4)), pickle=False)
+# SWIG's BlitzArray_<type>_<rank> classes are gone (Phase 6, nanobind): a
+# blitz::Array is a numpy array.
 
 for _n in (1, 2, 3, 4):
     reg_simple(f"ArrayAd_double_{_n}", *([2] * _n), 2, pickle=False)
-reg_simple("ArrayAutoDerivativeDouble_1", 3, pickle=False)
-reg_simple("ArrayAutoDerivativeDouble_3", pickle=False)
+# SWIG's ArrayAutoDerivativeDouble_1 and _3 are gone: arrays of AutoDerivative
+# are python tuples.
 
 
 def _ad():
@@ -161,12 +150,8 @@ SKIPPED["AutoDerivativeRefDouble"] = (
 reg_simple("Quaternion_double", 1, 0, 0, 0)
 reg_simple("Quaternion_AutoDerivative_double", _ad(), _ad(), _ad(), _ad())
 
-reg("vector_double", pickle=False)(lambda c: geocal.vector_double([1.0, 2.0]))
-reg("vector_float", pickle=False)(lambda c: geocal.vector_float([1.0, 2.0]))
-reg("vector_int", pickle=False)(lambda c: geocal.vector_int([1, 2]))
-reg("vector_short_int", pickle=False)(lambda c: geocal.vector_short_int([1, 2]))
-reg("vector_string", pickle=False)(lambda c: geocal.vector_string(["a", "b"]))
-reg("vector_unsigned_char", pickle=False)(lambda c: geocal.vector_unsigned_char([1, 2]))
+# SWIG's std::vector classes of numbers and strings (vector_double, ...) are
+# gone: python lists convert to std::vector.
 
 
 # ----------------------------------------------------------------------
@@ -333,8 +318,8 @@ reg("SensrbCamera")(
 )
 reg("SpotCamera")(
     lambda c: geocal.SpotCamera(
-        geocal.vector_double([1e-5 * i for i in range(10)]),
-        geocal.vector_double([1e-5 * i for i in range(10)]),
+        [1e-5 * i for i in range(10)],
+        [1e-5 * i for i in range(10)],
     )
 )
 reg("SubCamera")(lambda c: geocal.SubCamera(mk_camera(), 0, 10, 1, 100))
@@ -919,16 +904,14 @@ reg("SpiceKeplerOrbit", marks=(require_spice,))(
     )
 )
 reg("SpiceDem", marks=(require_spice,))(
-    lambda c: geocal.SpiceDem(
-        499, mk_time(), geocal.vector_string([str(c.data / "spice/geocal.ker")])
-    )
+    lambda c: geocal.SpiceDem(499, mk_time(), [str(c.data / "spice/geocal.ker")])
 )
 reg("SpiceOrbit", marks=(require_spice,))(lambda c: geocal.SpiceOrbit(-82, ""))
 reg("SpicePlanetOrbit", marks=(require_spice,))(
     lambda c: geocal.SpicePlanetOrbit(
         "GLL",
         "GLL_SCAN_PLANE",
-        geocal.vector_string([str(c.data / "galileo_kernel/galileo.ker")]),
+        [str(c.data / "galileo_kernel/galileo.ker")],
         geocal.PlanetConstant.EUROPA_NAIF_CODE,
     )
 )
@@ -1312,16 +1295,6 @@ def _(o, c):
 def _(o, c):
     o.append(ImageCoordinate(1.0, 2.0))
     assert len(o) == 1 and o[0].sample == 2.0
-
-
-@use("vector_double")
-def _(o, c):
-    assert list(o) == [1.0, 2.0]
-
-
-@use("vector_string")
-def _(o, c):
-    assert list(o) == ["a", "b"]
 
 
 @use("TiePointCollection")

@@ -17,7 +17,6 @@ from geocal import (
     distance,
     lm_optimize,
     read_shelve,
-    vector_int,
     write_shelve,
 )
 
@@ -370,10 +369,7 @@ def test_mspi_sba_subset():
     # Try fitting the camera parameter only using nadir, followed by more
     # full fit.
     igccol = read_shelve(test_data + "/igccol_initial.xml")
-    t = vector_int()
-    t.push_back(3)
-    t.push_back(4)
-    t.push_back(5)
+    t = [3, 4, 5]
     igccol = igccol.subset(t)
 
     x = []

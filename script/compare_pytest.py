@@ -22,8 +22,9 @@ The expected differences file has one entry per line:
 
     PATTERN | OUTCOMES | REASON
 
-PATTERN is an fnmatch pattern for the test id (CLASSNAME::NAME, e.g.
-"unit.swig_containers_test::test_cout*"). OUTCOMES is a comma separated
+PATTERN is a pattern for the test id (CLASSNAME::NAME, e.g.
+"unit.swig_smoke_test::test_*[vector_*]"): "*" and "?" are wildcards, and
+brackets are themselves (test ids have them for parameters). OUTCOMES is a comma separated
 list of the outcomes the test may have now, or "any". REASON is required:
 why the change is intended. "#" starts a comment line. The first entry
 that matches a test is used. Entries that match no changed test are
@@ -40,7 +41,7 @@ from __future__ import annotations
 import argparse
 import collections
 import dataclasses
-import fnmatch
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -95,6 +96,12 @@ def read_junit(fnames: list[str]) -> dict[str, tuple[str, str]]:
             if tid not in res or SEVERITY[r[0]] < SEVERITY[res[tid][0]]:
                 res[tid] = r
     return res
+
+
+def matches(tid: str, pattern: str) -> bool:
+    """True if tid matches pattern, where only * and ? are special."""
+    rx = re.escape(pattern).replace(r"\*", ".*").replace(r"\?", ".")
+    return re.fullmatch(rx, tid) is not None
 
 
 def read_expected(fname: str) -> list[Expected]:
@@ -160,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
         line = f"{tid}: {old_o} -> {new_o}" + (
             f" ({msg.splitlines()[0][:100]})" if msg else ""
         )
-        e = next((e for e in expected if fnmatch.fnmatchcase(tid, e.pattern)), None)
+        e = next((e for e in expected if matches(tid, e.pattern)), None)
         if e is not None and (e.outcomes is None or new_o in e.outcomes):
             e.used += 1
             matched[e.line].append(line)

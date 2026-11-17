@@ -242,7 +242,7 @@ def test_igc_collection_methods():
     ic = ImageCoordinate(50, 60)
     assert col.number_image == 2
     assert col.subset([1]).number_image == 1
-    assert col.subset(geocal.vector_int([0, 1])).number_image == 2
+    assert col.subset([0, 1]).number_image == 2
     g = col.image_ground_connection(1)
     assert g.number_line == igc2.number_line
     gp = col.ground_coordinate_dem(0, ic, SimpleDem())

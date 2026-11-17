@@ -68,7 +68,6 @@ from geocal import (
     arcsecond_to_rad,
     distance,
     rad_to_arcsecond,
-    vector_string,
     write_shelve,
 )
 
@@ -307,17 +306,15 @@ class IgcParameter(WithParameter):
         self.orb = orbit
 
     def _v_parameter_name(self):
-        return vector_string(
-            [
-                "X Offset (m)",
-                "Y Offset (m)",
-                "Z Offset (m)",
-                "Yaw Offset (rad)",
-                "Pitch Offset (rad)",
-                "Roll Offset(rad)",
-                "Focal length (mm)",
-            ]
-        )
+        return [
+            "X Offset (m)",
+            "Y Offset (m)",
+            "Z Offset (m)",
+            "Yaw Offset (rad)",
+            "Pitch Offset (rad)",
+            "Roll Offset(rad)",
+            "Focal length (mm)",
+        ]
 
     def _v_parameter_with_derivative(self, value=None):
         if value is None:

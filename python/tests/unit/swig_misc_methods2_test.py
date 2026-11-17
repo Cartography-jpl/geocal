@@ -95,7 +95,7 @@ def test_quickbird_time_table(unit_test_data):
 
 
 def test_quickbird_ephemeris_attitude(unit_test_data):
-    from geocal_swig import quickbird_orbit
+    import geocal_cxx as quickbird_orbit
 
     base = str(unit_test_data / "06JAN06033849-P1BS-005545519120_01_P001")
     eph = quickbird_orbit.QuickBirdEphemeris(base + ".EPH")

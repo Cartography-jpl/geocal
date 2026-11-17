@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 import numpy as np
-from geocal_swig import (
+from geocal_cxx import (
     IbisFile,
     TiePointCollection,
     VicarImageCoordinate,

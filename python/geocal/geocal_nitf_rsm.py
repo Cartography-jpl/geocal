@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from typing import IO, Any
 
-from geocal_swig import (
+from geocal_cxx import (
     Rsm,
     RsmAdjustableParameterA,
     RsmAdjustableParameterB,

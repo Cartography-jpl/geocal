@@ -2,7 +2,7 @@ import pickle
 
 import numpy.testing as npt
 import pytest
-from geocal_swig.auto_derivative import vector_auto_derivative
+from geocal_cxx import vector_auto_derivative
 
 from geocal import (
     AutoDerivativeDouble,

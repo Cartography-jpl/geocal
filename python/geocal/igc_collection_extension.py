@@ -3,7 +3,7 @@ from __future__ import annotations
 import typing
 
 import numpy as np
-from geocal_swig import (
+from geocal_cxx import (
     CartesianFixedLookVector,
     FrameCoordinate,
     IgcCollectionRollingShutter,
@@ -12,7 +12,7 @@ from geocal_swig import (
 )
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import GroundCoordinate, ImageCoordinate
+    from geocal_cxx import GroundCoordinate, ImageCoordinate
 
 
 def _determine_orbit_parm(

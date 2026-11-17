@@ -41,6 +41,8 @@ void init_coordinate_converter(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GeodeticConverter");
     nb::class_<GeodeticConverter, CoordinateConverter> c(m, "GeodeticConverter",
                                                          doc());
+    // SWIG's implicit default constructor (the .i declares none).
+    c.def(nb::new_([]() { return std::make_shared<GeodeticConverter>(); }));
     c.def("convert_from_coordinate",
           &GeodeticConverter::convert_from_coordinate, "X"_a, "Y"_a, "Z"_a = 0,
           doc("convert_from_coordinate"));
@@ -62,6 +64,8 @@ void init_coordinate_converter(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Geodetic360Converter");
     nb::class_<Geodetic360Converter, CoordinateConverter> c(
         m, "Geodetic360Converter", doc());
+    // SWIG's implicit default constructor (the .i declares none).
+    c.def(nb::new_([]() { return std::make_shared<Geodetic360Converter>(); }));
     c.def("convert_from_coordinate",
           &Geodetic360Converter::convert_from_coordinate, "X"_a, "Y"_a,
           "Z"_a = 0, doc("convert_from_coordinate"));
@@ -84,6 +88,9 @@ void init_coordinate_converter(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::GeodeticRadianConverter");
     nb::class_<GeodeticRadianConverter, CoordinateConverter> c(
         m, "GeodeticRadianConverter", doc());
+    // SWIG's implicit default constructor (the .i declares none).
+    c.def(
+        nb::new_([]() { return std::make_shared<GeodeticRadianConverter>(); }));
     c.def("convert_from_coordinate",
           &GeodeticRadianConverter::convert_from_coordinate, "X"_a, "Y"_a,
           "Z"_a = 0, doc("convert_from_coordinate"));
@@ -106,6 +113,9 @@ void init_coordinate_converter(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::GeodeticRadian2piConverter");
     nb::class_<GeodeticRadian2piConverter, CoordinateConverter> c(
         m, "GeodeticRadian2piConverter", doc());
+    // SWIG's implicit default constructor (the .i declares none).
+    c.def(nb::new_(
+        []() { return std::make_shared<GeodeticRadian2piConverter>(); }));
     c.def("convert_from_coordinate",
           &GeodeticRadian2piConverter::convert_from_coordinate, "X"_a, "Y"_a,
           "Z"_a = 0, doc("convert_from_coordinate"));

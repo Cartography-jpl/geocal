@@ -8,7 +8,7 @@ from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
-from geocal_swig import (
+from geocal_cxx import (
     CartesianFixedLookVector,
     Ecr,
     IgcCollection,

@@ -8,11 +8,11 @@ import re
 from multiprocessing.pool import Pool
 from typing import Any
 
-import geocal_swig
+import geocal_cxx
 import matplotlib.pyplot as plt
 import numpy as np
 import scipy.interpolate
-from geocal_swig import (
+from geocal_cxx import (
     CalcRasterMultiBand,
     CcorrLsmMatcher,
     CoordinateConverter,
@@ -44,7 +44,7 @@ def _new_from_init(cls: Any, version: int, *args: Any) -> Any:
     return inst
 
 
-class DemGenerateMB(geocal_swig.CalcRasterMultiBand):
+class DemGenerateMB(geocal_cxx.CalcRasterMultiBand):
     """This is an adapter than makes the more complicated DemGenerate
     class look like just a CalcRasterMultiBand. We may eventually just
     merge this functionality into DemGenerate, but for now keeping this

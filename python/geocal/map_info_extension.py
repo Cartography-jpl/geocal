@@ -4,10 +4,10 @@ import math
 import typing
 
 import numpy as np
-from geocal_swig import Geodetic, ImageCoordinate, MapInfo
+from geocal_cxx import Geodetic, ImageCoordinate, MapInfo
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import GroundCoordinate, ImageGroundConnection
+    from geocal_cxx import GroundCoordinate, ImageGroundConnection
 
 
 def _rotated_map_gc(

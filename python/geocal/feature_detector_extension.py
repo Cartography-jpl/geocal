@@ -4,10 +4,10 @@ import typing
 from itertools import chain
 from typing import Any
 
-from geocal_swig import FeatureDetector
+from geocal_cxx import FeatureDetector
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import ImageMask, InterestPoint, RasterImage
+    from geocal_cxx import ImageMask, InterestPoint, RasterImage
 
 
 class InterestPointGridRawWrap:

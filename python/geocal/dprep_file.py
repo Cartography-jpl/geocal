@@ -4,7 +4,7 @@ import os
 import struct
 
 import numpy as np
-from geocal_swig import (
+from geocal_cxx import (
     OrbitArray_Eci_TimePgs,
     Time,
     matrix_to_quaternion,

@@ -14,9 +14,9 @@ import typing
 from typing import Any
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import ImageGroundConnection, RasterImage
+    from geocal_cxx import ImageGroundConnection, RasterImage
 
-from geocal_swig import (
+from geocal_cxx import (
     AttCsattb,
     ConstantSpacingTimeTable,
     ContextSqrtDecodeImage,

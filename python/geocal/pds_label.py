@@ -7,7 +7,7 @@ import subprocess
 from collections.abc import Iterable
 from typing import Any
 
-from geocal_swig import Time
+from geocal_cxx import Time
 
 
 def pds_label_text(fname: str | os.PathLike[str]) -> bytes:

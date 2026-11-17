@@ -23,6 +23,8 @@ void init_geocal_time(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Time");
     nb::class_<Time> c(m, "Time", doc());
+    // SWIG's implicit default constructor (the .i declares none).
+    c.def(nb::new_([]() { return std::make_shared<Time>(); }));
     c.def_static("time_et", &Time::time_et, "et"_a, doc("time_et"));
     c.def_static("time_pgs", nb::overload_cast<double>(&Time::time_pgs),
                  "pgs"_a, doc("time_pgs"));

@@ -2,7 +2,7 @@
 # small helper classes in the array/std wrappers. These are the same for every
 # element type, so they are parametrized.
 import pytest
-from geocal_swig import (
+from geocal_cxx import (
     auto_derivative,
     look_vector,
     piecewise_linear,

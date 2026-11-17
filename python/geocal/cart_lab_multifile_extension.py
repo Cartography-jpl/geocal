@@ -5,10 +5,10 @@ import subprocess
 import tempfile
 import typing
 
-import geocal_swig
+import geocal_cxx
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import CartLabMultifile, GdalRasterImage
+    from geocal_cxx import CartLabMultifile, GdalRasterImage
 
 
 # Useful extensions to CartLabMultifile
@@ -46,15 +46,15 @@ def _create_image_chip(
     img_to_match_fname = gdal_img_to_match.file_names[0]
     workdir = os.path.dirname(os.path.abspath(str(out_fname)))
     with tempfile.TemporaryDirectory(dir=workdir) as tdir:
-        gc1 = gdal_img_to_match.ground_coordinate(geocal_swig.ImageCoordinate(0, 0))
+        gc1 = gdal_img_to_match.ground_coordinate(geocal_cxx.ImageCoordinate(0, 0))
         gc2 = gdal_img_to_match.ground_coordinate(
-            geocal_swig.ImageCoordinate(0, gdal_img_to_match.number_sample - 1)
+            geocal_cxx.ImageCoordinate(0, gdal_img_to_match.number_sample - 1)
         )
         gc3 = gdal_img_to_match.ground_coordinate(
-            geocal_swig.ImageCoordinate(gdal_img_to_match.number_line - 1, 0)
+            geocal_cxx.ImageCoordinate(gdal_img_to_match.number_line - 1, 0)
         )
         gc4 = gdal_img_to_match.ground_coordinate(
-            geocal_swig.ImageCoordinate(
+            geocal_cxx.ImageCoordinate(
                 gdal_img_to_match.number_line - 1, gdal_img_to_match.number_sample - 1
             )
         )
@@ -69,12 +69,12 @@ def _create_image_chip(
             False,
         )
         gc1 = gdal_img_to_match.ground_coordinate(
-            geocal_swig.ImageCoordinate(
+            geocal_cxx.ImageCoordinate(
                 gdal_img_to_match.number_line // 2, gdal_img_to_match.number_sample // 2
             )
         )
         gc2 = gdal_img_to_match.ground_coordinate(
-            geocal_swig.ImageCoordinate(
+            geocal_cxx.ImageCoordinate(
                 gdal_img_to_match.number_line // 2 + 1,
                 gdal_img_to_match.number_sample // 2 + 1,
             )
@@ -93,4 +93,4 @@ def _create_image_chip(
         )
 
 
-geocal_swig.CartLabMultifile.create_image_chip = _create_image_chip  # type: ignore[attr-defined]
+geocal_cxx.CartLabMultifile.create_image_chip = _create_image_chip  # type: ignore[attr-defined]

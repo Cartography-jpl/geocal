@@ -8,7 +8,7 @@ import typing
 
 import numpy as np
 import pandas as pd
-from geocal_swig import (
+from geocal_cxx import (
     CartesianFixedLookVector,
     GdalRasterImage,
     GlasGfmCamera,
@@ -25,7 +25,7 @@ from .isis_support import setup_isis
 from .tempdir import run_in_tempdir
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import Dem, GroundCoordinate
+    from geocal_cxx import Dem, GroundCoordinate
 
 
 class IsisIgc(ImageGroundConnection):

@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 import numpy as np
-from geocal_swig import RasterImage, RasterImageMultiBand, RasterImageTileIterator
+from geocal_cxx import RasterImage, RasterImageMultiBand, RasterImageTileIterator
 
 
 def tile_iterator(

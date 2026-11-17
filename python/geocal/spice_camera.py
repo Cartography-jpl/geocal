@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 
 import numpy as np
-from geocal_swig import (
+from geocal_cxx import (
     Camera,
     CameraRadialDistortion,
     CameraRadialDistortionAndTransform,

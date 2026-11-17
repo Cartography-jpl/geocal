@@ -5,7 +5,7 @@ import warnings
 from typing import Any
 
 import numpy as np
-from geocal_swig import Time
+from geocal_cxx import Time
 
 try:
     import pynitf

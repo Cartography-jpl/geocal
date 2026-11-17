@@ -1,6 +1,6 @@
 from multiprocessing import Pool
 
-import geocal_swig
+import geocal_cxx
 import numpy.testing as npt
 import pytest
 import scipy
@@ -186,7 +186,7 @@ def create_image_data(index):
         ras.number_line,
         ras.number_sample,
     )
-    geocal_swig.copy(ras, fout, True)
+    geocal_cxx.copy(ras, fout, True)
 
 
 def create_image_data_all():

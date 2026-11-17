@@ -7,7 +7,7 @@ import numpy as np
 import scipy
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import CartesianFixed, Dem, IgcCollection, TiePointCollection
+    from geocal_cxx import CartesianFixed, Dem, IgcCollection, TiePointCollection
 
 
 class _coo_helper:

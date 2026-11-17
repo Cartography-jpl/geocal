@@ -7,7 +7,7 @@ import matplotlib as mpl
 import matplotlib.pylab as plt
 import numpy as np
 import seaborn as sns
-from geocal_swig import (
+from geocal_cxx import (
     ImageCoordinate,
     ImageGroundConnection,
     LocalRcConverter,

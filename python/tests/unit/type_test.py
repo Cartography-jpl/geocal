@@ -1,8 +1,8 @@
-# Basic test of typing in geocal_swig. This is pretty minimal now, but checkpoint what we
+# Basic test of typing in geocal_cxx. This is pretty minimal now, but checkpoint what we
 # have
 
 import pytest
-from geocal_swig import ImageCoordinate, VicarImageCoordinate
+from geocal_cxx import ImageCoordinate, VicarImageCoordinate
 
 
 def test_temp() -> None:

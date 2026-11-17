@@ -6,7 +6,7 @@ import re
 import typing
 from typing import Any
 
-import geocal_swig
+import geocal_cxx
 import numpy as np
 
 from .shape_file import ShapeLayer, have_shape_file
@@ -31,7 +31,7 @@ def _new_from_init(cls: Any, version: int, *args: Any) -> Any:
     return inst
 
 
-class GdalImageGroundConnection(geocal_swig.RpcImageGroundConnection):
+class GdalImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
     """This is a convenience class that both reads a GDAL image, and
     creates a RPC based ground connection. Note that you can edit
     the RPC if desired, just change the values of the attribute
@@ -40,22 +40,22 @@ class GdalImageGroundConnection(geocal_swig.RpcImageGroundConnection):
     def __init__(
         self,
         fname: str,
-        dem: geocal_swig.Dem,
-        rpc: geocal_swig.Rpc | None = None,
+        dem: geocal_cxx.Dem,
+        rpc: geocal_cxx.Rpc | None = None,
         title: str | None = None,
-        image_mask: geocal_swig.ImageMask | None = None,
-        ground_mask: geocal_swig.GroundMask | None = None,
+        image_mask: geocal_cxx.ImageMask | None = None,
+        ground_mask: geocal_cxx.GroundMask | None = None,
         fit_height_offset: bool = False,
     ) -> None:
         self.fname = fname
-        img = geocal_swig.GdalMultiBand(fname)
+        img = geocal_cxx.GdalMultiBand(fname)
         if not rpc:
             rpc = img.gdal_raster_image(0).rpc
         if img.number_band == 1:
             img = img.gdal_raster_image(0)
         if not title:
             title = os.path.basename(fname)
-        geocal_swig.RpcImageGroundConnection.__init__(
+        geocal_cxx.RpcImageGroundConnection.__init__(
             self, rpc, dem, img, title, image_mask, ground_mask, fit_height_offset
         )
 
@@ -80,7 +80,7 @@ class GdalImageGroundConnection(geocal_swig.RpcImageGroundConnection):
         )
 
 
-class VicarImageGroundConnection(geocal_swig.RpcImageGroundConnection):
+class VicarImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
     """This is a convenience class that both reads a VICAR image, and
     creates a RPC based ground connection. Note that you can edit
     the RPC if desired, just change the values of the attribute
@@ -89,36 +89,36 @@ class VicarImageGroundConnection(geocal_swig.RpcImageGroundConnection):
     def __init__(
         self,
         fname: str,
-        dem: geocal_swig.Dem,
-        rpc: geocal_swig.Rpc | None = None,
+        dem: geocal_cxx.Dem,
+        rpc: geocal_cxx.Rpc | None = None,
         title: str | None = None,
-        image_mask: geocal_swig.ImageMask | None = None,
-        ground_mask: geocal_swig.GroundMask | None = None,
+        image_mask: geocal_cxx.ImageMask | None = None,
+        ground_mask: geocal_cxx.GroundMask | None = None,
         fit_height_offset: bool = False,
     ) -> None:
         self.fname = fname
         # Check for multiple bands
         m = re.match(r"(.*)(\d+):(\d+)(.*)", fname)
-        img: geocal_swig.RasterImage | geocal_swig.RasterImageMultiBand
+        img: geocal_cxx.RasterImage | geocal_cxx.RasterImageMultiBand
         if m:
             base = m.group(1)
             baseend = m.group(4)
-            mb = geocal_swig.RasterImageMultiBandVariable()
+            mb = geocal_cxx.RasterImageMultiBandVariable()
             for i in range(int(m.group(2)), int(m.group(3)) + 1):
                 mb.add_raster_image(
-                    geocal_swig.VicarLiteRasterImage(f"{base}{i:d}{baseend}")
+                    geocal_cxx.VicarLiteRasterImage(f"{base}{i:d}{baseend}")
                 )
             if not rpc:
                 rpc = mb.raster_image(0).rpc
             img = mb
         else:
-            vimg = geocal_swig.VicarLiteRasterImage(fname)
+            vimg = geocal_cxx.VicarLiteRasterImage(fname)
             if not rpc:
                 rpc = vimg.rpc
             img = vimg
         if not title:
             title = os.path.basename(fname)
-        geocal_swig.RpcImageGroundConnection.__init__(
+        geocal_cxx.RpcImageGroundConnection.__init__(
             self, rpc, dem, img, title, image_mask, ground_mask, fit_height_offset
         )
 
@@ -130,9 +130,9 @@ class VicarImageGroundConnection(geocal_swig.RpcImageGroundConnection):
             base = m.group(1)
             baseend = m.group(4)
             i = int(m.group(2))
-            return geocal_swig.VicarLiteFile.is_vicar_file(f"{base}{i:d}{baseend}")
+            return geocal_cxx.VicarLiteFile.is_vicar_file(f"{base}{i:d}{baseend}")
         else:
-            return geocal_swig.VicarLiteFile.is_vicar_file(fname)
+            return geocal_cxx.VicarLiteFile.is_vicar_file(fname)
 
     @classmethod
     def pickle_format_version(cls) -> int:
@@ -156,8 +156,8 @@ class VicarImageGroundConnection(geocal_swig.RpcImageGroundConnection):
 
 
 def _view_angle(
-    self: geocal_swig.ImageGroundConnection,
-    image_coordinate: geocal_swig.ImageCoordinate | None = None,
+    self: geocal_cxx.ImageGroundConnection,
+    image_coordinate: geocal_cxx.ImageCoordinate | None = None,
     delta_h: float = 100,
 ) -> tuple[float, float]:
     """This return the zenith and azimuth view angles for a particular
@@ -179,12 +179,12 @@ def _view_angle(
     The zenith and azimuth angles are return in that order, in degrees.
     """
     if image_coordinate is None:
-        image_coordinate = geocal_swig.ImageCoordinate(
+        image_coordinate = geocal_cxx.ImageCoordinate(
             self.number_line / 2.0, self.number_sample / 2.0
         )
     gc1 = self.ground_coordinate(image_coordinate)
     h = gc1.height_reference_surface
-    d = geocal_swig.SimpleDem(h + delta_h)
+    d = geocal_cxx.SimpleDem(h + delta_h)
     gc2 = self.ground_coordinate_dem(image_coordinate, d)
     e1 = gc1.convert_to_cf()
     e2 = gc2.convert_to_cf()
@@ -217,12 +217,12 @@ def _view_angle(
     return zen, az
 
 
-geocal_swig.ImageGroundConnection.view_angle = _view_angle  # type: ignore[attr-defined]
+geocal_cxx.ImageGroundConnection.view_angle = _view_angle  # type: ignore[attr-defined]
 
 
 def _footprint_geometry(
-    self: geocal_swig.ImageGroundConnection,
-    cconver: geocal_swig.CoordinateConverter = geocal_swig.GeodeticConverter(),
+    self: geocal_cxx.ImageGroundConnection,
+    cconver: geocal_cxx.CoordinateConverter = geocal_cxx.GeodeticConverter(),
 ) -> ogr.Geometry:
     """Return a ogr Geometry object describing the footprint of the
     ImageGroundConnection. This includes the 4 corners of the image
@@ -234,10 +234,10 @@ def _footprint_geometry(
     This can then be used to write information to a ShapeFile."""
     corners = []
     for pt in [
-        geocal_swig.ImageCoordinate(0, 0),
-        geocal_swig.ImageCoordinate(self.image.number_line, 0),
-        geocal_swig.ImageCoordinate(self.image.number_line, self.image.number_sample),
-        geocal_swig.ImageCoordinate(0, self.image.number_sample),
+        geocal_cxx.ImageCoordinate(0, 0),
+        geocal_cxx.ImageCoordinate(self.image.number_line, 0),
+        geocal_cxx.ImageCoordinate(self.image.number_line, self.image.number_sample),
+        geocal_cxx.ImageCoordinate(0, self.image.number_sample),
     ]:
         x, y, _z = cconver.convert_to_coordinate(self.ground_coordinate(pt))
         corners.append((x, y))
@@ -245,12 +245,12 @@ def _footprint_geometry(
 
 
 if have_shape_file:
-    geocal_swig.ImageGroundConnection.footprint_geometry = _footprint_geometry  # type: ignore[attr-defined]
+    geocal_cxx.ImageGroundConnection.footprint_geometry = _footprint_geometry  # type: ignore[attr-defined]
 
 
 def _gsd_values(
-    self: geocal_swig.ImageGroundConnection,
-    image_coordinate: geocal_swig.ImageCoordinate | None = None,
+    self: geocal_cxx.ImageGroundConnection,
+    image_coordinate: geocal_cxx.ImageCoordinate | None = None,
     height: float | None = None,
 ) -> tuple[float, float, float]:
     """This return the row/along track, column/cross track, and mean
@@ -269,33 +269,33 @@ def _gsd_values(
     estimate to toss out any weird heights).
     """
     if image_coordinate is None:
-        image_coordinate = geocal_swig.ImageCoordinate(
+        image_coordinate = geocal_cxx.ImageCoordinate(
             self.number_line // 2, self.number_sample // 2
         )
     if height is None:
         hlist = []
         for i in (-1, 0, 1):
             for j in (-1, 0, 1):
-                ic = geocal_swig.ImageCoordinate(
+                ic = geocal_cxx.ImageCoordinate(
                     image_coordinate.line + i, image_coordinate.sample + j
                 )
                 hlist.append(self.ground_coordinate(ic).height_reference_surface)
         height = np.median(hlist)
     gc = self.ground_coordinate_approx_height(image_coordinate, height)
     gc2 = self.ground_coordinate_approx_height(
-        geocal_swig.ImageCoordinate(image_coordinate.line + 1, image_coordinate.sample),
+        geocal_cxx.ImageCoordinate(image_coordinate.line + 1, image_coordinate.sample),
         height,
     )
     gc3 = self.ground_coordinate_approx_height(
-        geocal_swig.ImageCoordinate(image_coordinate.line, image_coordinate.sample + 1),
+        geocal_cxx.ImageCoordinate(image_coordinate.line, image_coordinate.sample + 1),
         height,
     )
-    gsd_row = geocal_swig.distance(gc, gc2)
-    gsd_col = geocal_swig.distance(gc, gc3)
+    gsd_row = geocal_cxx.distance(gc, gc2)
+    gsd_col = geocal_cxx.distance(gc, gc3)
     gsd_mean = math.sqrt(gsd_row * gsd_col)
     return gsd_row, gsd_col, gsd_mean
 
 
-geocal_swig.ImageGroundConnection.gsd_values = _gsd_values  # type: ignore[attr-defined]
+geocal_cxx.ImageGroundConnection.gsd_values = _gsd_values  # type: ignore[attr-defined]
 
 __all__ = ["GdalImageGroundConnection", "VicarImageGroundConnection"]

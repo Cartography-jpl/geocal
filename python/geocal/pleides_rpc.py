@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from xml.etree.ElementTree import Element, ElementTree, parse
 
-from geocal_swig import Rpc
+from geocal_cxx import Rpc
 
 
 def _find(doc: ElementTree[Element], path: str) -> Element:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from geocal_swig import AttCsattb, GlasGfmCamera, OrbitDes, PosCsephb
+from geocal_cxx import AttCsattb, GlasGfmCamera, OrbitDes, PosCsephb
 
 try:
     from pynitf import (

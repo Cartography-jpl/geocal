@@ -8,7 +8,7 @@ import tempfile
 import time
 from pathlib import Path
 
-import geocal_swig
+import geocal_cxx
 import numpy as np
 
 from .misc import makedirs_p, run_tee
@@ -235,7 +235,7 @@ class __VicarToNarray(VicarInterface):
         self.output_name = output_name
 
     def post_run(self) -> None:
-        t = geocal_swig.VicarRasterImage(self.output_name)
+        t = geocal_cxx.VicarRasterImage(self.output_name)
         self.res = t.read(0, 0, t.number_line, t.number_sample)
 
 

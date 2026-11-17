@@ -6,7 +6,7 @@ from types import TracebackType
 from typing import Any
 
 import numpy as np
-from geocal_swig import IbisFile, VicarFile
+from geocal_cxx import IbisFile, VicarFile
 
 # We might not have IbisFile defined
 have_ibis_file = VicarFile.vicar_available()

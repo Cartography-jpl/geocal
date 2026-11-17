@@ -4,7 +4,7 @@ import os
 import subprocess
 import sys
 
-import geocal_swig
+import geocal_cxx
 import pytest
 
 from geocal import (
@@ -118,7 +118,7 @@ require_mars_spice = pytest.mark.skipif(
 
 # Marker that tests if we have HdfFile available.
 require_hdf5 = pytest.mark.skipif(
-    not hasattr(geocal_swig, "HdfFile"),
+    not hasattr(geocal_cxx, "HdfFile"),
     reason="need a geocal build with HDF 5 support to run",
 )
 
@@ -139,7 +139,7 @@ require_vicarb = pytest.mark.skipif(
 
 # Marker that tests if we have Carto library available.
 require_carto = pytest.mark.skipif(
-    not hasattr(geocal_swig, "EciTodBurl"),
+    not hasattr(geocal_cxx, "EciTodBurl"),
     reason="need a geocal build with carto library support to run",
 )
 

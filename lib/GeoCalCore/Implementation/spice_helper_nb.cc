@@ -15,6 +15,8 @@ void init_spice_helper(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::SpiceHelper");
     nb::class_<SpiceHelper> c(m, "SpiceHelper", doc());
+    // SWIG's implicit default constructor (the .i declares none).
+    c.def(nb::new_([]() { return std::make_shared<SpiceHelper>(); }));
     c.def_static("have_spice", &SpiceHelper::have_spice, doc("have_spice"));
     c.def_static("name_to_body", &SpiceHelper::name_to_body, "Name"_a,
                  doc("name_to_body"));

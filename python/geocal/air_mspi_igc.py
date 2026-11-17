@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 import scipy.optimize
-from geocal_swig import (
+from geocal_cxx import (
     CartesianFixedLookVector,
     Ecr,
     GdalRasterImage,
@@ -22,7 +22,7 @@ from geocal_swig import (
 )
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import Dem, GroundCoordinate, RasterImage
+    from geocal_cxx import Dem, GroundCoordinate, RasterImage
 
 try:
     # Depending on the options used when building, this class might

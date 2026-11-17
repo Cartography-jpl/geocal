@@ -11,7 +11,7 @@ from collections.abc import Iterable
 from typing import Any, TextIO
 
 import numpy as np
-from geocal_swig import (
+from geocal_cxx import (
     CcorrLsmMatcher,
     ForstnerFeatureDetector,
     IgcImageToImageMatch,
@@ -35,7 +35,7 @@ from .ray_intersect import RayIntersect3
 if typing.TYPE_CHECKING:
     from multiprocessing.pool import Pool
 
-    from geocal_swig import (
+    from geocal_cxx import (
         Dem,
         IgcCollection,
         ImageGroundConnection,

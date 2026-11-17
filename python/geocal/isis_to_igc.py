@@ -8,7 +8,7 @@ import typing
 from typing import Any
 
 import numpy as np
-from geocal_swig import (
+from geocal_cxx import (
     AttCsattb,
     CalcRaster,
     ConstantSpacingFrameletTimeTable,
@@ -40,7 +40,7 @@ from .spice_igc import SpiceIgc
 from .sqlite_shelf import write_shelve
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import ImageGroundConnection, RasterImage, Rsm
+    from geocal_cxx import ImageGroundConnection, RasterImage, Rsm
 
     # The handlers return an igc, or a pair of igc and rsm if rsm=True
     IsisIgcResult = ImageGroundConnection | tuple[ImageGroundConnection, Rsm]

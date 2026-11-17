@@ -6,7 +6,7 @@ import re
 import subprocess
 from typing import Any
 
-from geocal_swig import GdalRasterImage, SpiceKernelList, gdal_driver_name
+from geocal_cxx import GdalRasterImage, SpiceKernelList, gdal_driver_name
 
 from .priority_handle_set import GeoCalPriorityHandleSet
 

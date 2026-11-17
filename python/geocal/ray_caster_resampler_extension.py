@@ -8,12 +8,12 @@ from tempfile import NamedTemporaryFile
 from typing import Any
 
 import numpy as np
-from geocal_swig import IgcRayCaster, RayCasterResampler
+from geocal_cxx import IgcRayCaster, RayCasterResampler
 
 from .mmap_file import mmap_file
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import IpiImageGroundConnection, MapInfo
+    from geocal_cxx import IpiImageGroundConnection, MapInfo
 
 
 def _ray_caster_project_subset(

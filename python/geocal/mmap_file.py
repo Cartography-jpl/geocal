@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from geocal_swig import VicarFile, VicarRasterImage
+from geocal_cxx import VicarFile, VicarRasterImage
 
 
 def _new_memmap(

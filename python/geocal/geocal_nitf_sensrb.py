@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from geocal_swig import (
+from geocal_cxx import (
     AircraftOrbitData,
     Ecr,
     FrameCoordinate,

@@ -6,7 +6,7 @@ import typing
 from pathlib import Path
 from typing import Any
 
-from geocal_swig import (
+from geocal_cxx import (
     IbisFile,
     IgcMapProjected,
     ImageCoordinate,
@@ -21,7 +21,7 @@ from .misc import makedirs_p
 from .mmap_file import mmap_file
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import Dem, IgcCollection, MapInfo
+    from geocal_cxx import Dem, IgcCollection, MapInfo
 from .vicar_interface import VicarInterface
 
 

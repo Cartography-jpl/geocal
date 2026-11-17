@@ -3,7 +3,7 @@ from __future__ import annotations
 import typing
 
 import scipy.optimize
-from geocal_swig import (
+from geocal_cxx import (
     ImageCoordinate,
     ImageGroundConnection,
     PlanetSimpleDem,
@@ -11,7 +11,7 @@ from geocal_swig import (
 )
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import (
+    from geocal_cxx import (
         Camera,
         Dem,
         GroundCoordinate,

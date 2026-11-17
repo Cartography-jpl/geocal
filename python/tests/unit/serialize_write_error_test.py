@@ -21,7 +21,7 @@ pytestmark = [
 _script = textwrap.dedent(
     """
     import sys
-    from geocal_swig import (GenericObjectMap, ImageCoordinate,
+    from geocal_cxx import (GenericObjectMap, ImageCoordinate,
                              serialize_write, serialize_write_binary)
     fname, size, fmt = sys.argv[1], sys.argv[2], sys.argv[3]
     if size == "small":

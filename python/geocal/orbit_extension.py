@@ -7,14 +7,14 @@ from typing import Any
 import numpy as np
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import (
+    from geocal_cxx import (
         Dem,
         GroundCoordinate,
         ImageCoordinate,
         RasterImage,
     )
 
-from geocal_swig import (
+from geocal_cxx import (
     KeplerOrbit,
     QuaternionOrbitData,
     ScLookVector,

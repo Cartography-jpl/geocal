@@ -26,7 +26,7 @@ from collections.abc import MutableMapping as DictMixin
 from pathlib import Path
 from typing import Any
 
-import geocal_swig
+import geocal_cxx
 
 # Allow jsonpickle to be used, if available.
 try:
@@ -103,11 +103,11 @@ def read_shelve(fn: str | os.PathLike[str]) -> Any:
         if os.path.splitext(f)[1] == ".xml":
             if os.path.exists("extra_python_init.py"):
                 exec(Path("extra_python_init.py").read_text())  # noqa: S102
-            return geocal_swig.serialize_read_generic(fb)
+            return geocal_cxx.serialize_read_generic(fb)
         if os.path.splitext(f)[1] == ".bin":
             if os.path.exists("extra_python_init.py"):
                 exec(Path("extra_python_init.py").read_text())  # noqa: S102
-            return geocal_swig.serialize_read_binary_generic(fb)
+            return geocal_cxx.serialize_read_binary_generic(fb)
         if os.path.splitext(f)[1] == ".json":
             if os.path.exists("extra_python_init.py"):
                 exec(Path("extra_python_init.py").read_text())  # noqa: S102
@@ -169,10 +169,10 @@ def write_shelve(fn: str | os.PathLike[str], val: Any) -> None:
     """
     f = str(Path(fn))
     if os.path.splitext(f)[1] == ".xml":
-        geocal_swig.serialize_write(f, val)
+        geocal_cxx.serialize_write(f, val)
         return
     if os.path.splitext(f)[1] == ".bin":
-        geocal_swig.serialize_write_binary(f, val)
+        geocal_cxx.serialize_write_binary(f, val)
         return
     if os.path.splitext(f)[1] == ".json":
         if have_jsonpickle:

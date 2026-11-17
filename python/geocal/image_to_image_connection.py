@@ -3,7 +3,7 @@ from __future__ import annotations
 import typing
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import ImageCoordinate, ImageGroundConnection
+    from geocal_cxx import ImageCoordinate, ImageGroundConnection
 
 
 class ImageToImageConnection:

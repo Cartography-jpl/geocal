@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import IO, Any
 
-from geocal_swig import GdalMultiBand, GdalRasterImage
+from geocal_cxx import GdalMultiBand, GdalRasterImage
 
 try:
     from pynitf import (

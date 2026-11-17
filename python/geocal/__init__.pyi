@@ -3,9 +3,9 @@
 # here. tests/unit/init_stub_test.py checks that this stays in sync with
 # the modules __init__.py actually imports.
 
-from geocal_swig import *
+from geocal_cxx import *
 
-# The python AirMspiIgc replaces the geocal_swig one of the same name
+# The python AirMspiIgc replaces the geocal_cxx one of the same name
 from .air_mspi_igc import *  # type: ignore[assignment]
 from .cart_lab_multifile_extension import *
 from .dem_generate import *

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import IO
 
-import geocal_swig
+import geocal_cxx
 
 try:
     # This has a deprecation warning for python 3.7 and GDAL 2.4.2. We can't do
@@ -38,30 +38,30 @@ def makedirs_p(dir: str | os.PathLike[str]) -> None:
             raise
 
 
-def cib01_data() -> geocal_swig.RasterImage:
+def cib01_data() -> geocal_cxx.RasterImage:
     """This return a raster image that can be used to read the CIB
     1 meter data."""
     # TODO VicarMultiFile was removed (commit 33ff59e1), so this doesn't
     # currently work. This needs to be updated (see test_cib01_data).
-    return geocal_swig.VicarMultiFile(  # type: ignore[attr-defined]
+    return geocal_cxx.VicarMultiFile(  # type: ignore[attr-defined]
         os.environ["CIB1_ROOT"] + "/cib01_db.int", os.environ["CIB1_ROOT"], ".img"
     )
 
 
 def _write_cib01_mapinfo() -> None:
     """Write out cib01 map info for when we don't have CIB 1 data available"""
-    geocal_swig.serialize_write("cib01_mapinfo.xml", cib01_data().map_info)
+    geocal_cxx.serialize_write("cib01_mapinfo.xml", cib01_data().map_info)
 
 
 # _write_cib01_mapinfo()
 
 
-def cib01_mapinfo(desired_resolution: None | float = None) -> geocal_swig.MapInfo:
+def cib01_mapinfo(desired_resolution: None | float = None) -> geocal_cxx.MapInfo:
     """This gets the CIB 1 meter MapInfo. This is useful when we don't
     have the CIB 1 data available, but need a reasonable 1 meter
     MapInfo. You can optionally supply a desired resolution, to scale the
     mapinfo."""
-    res = geocal_swig.serialize_read_generic(
+    res = geocal_cxx.serialize_read_generic(
         os.path.dirname(__file__) + "/cib01_mapinfo.xml"
     )
     if desired_resolution:
@@ -72,11 +72,11 @@ def cib01_mapinfo(desired_resolution: None | float = None) -> geocal_swig.MapInf
 
 def planet_mapinfo(
     naif_code: int, desired_resolution: float = 1
-) -> geocal_swig.MapInfo:
+) -> geocal_cxx.MapInfo:
     """Like cib01_mapinfo, but for other planets. We have this as
     Planetocentric, sized to the desired resolution in meters"""
-    cconv = geocal_swig.PlanetocentricConverter(naif_code)
-    mi = geocal_swig.MapInfo(cconv, 0, 1, 1, 0, 10, 10)
+    cconv = geocal_cxx.PlanetocentricConverter(naif_code)
+    mi = geocal_cxx.MapInfo(cconv, 0, 1, 1, 0, 10, 10)
     mi = mi.scale(
         desired_resolution / mi.resolution_meter,
         desired_resolution / mi.resolution_meter,

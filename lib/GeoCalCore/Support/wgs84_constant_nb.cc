@@ -7,7 +7,11 @@ namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
-// Nothing to bind (the .i file only declares things for other files).
-void init_wgs84_constant(nb::module_& /* m */)
+// By hand: the .i file only %include-s the header, which the converter
+// doesn't read. Module level constants, as SWIG had them.
+void init_wgs84_constant(nb::module_& m)
 {
+  m.attr("wgs84_a") = Constant::wgs84_a;
+  m.attr("wgs84_b") = Constant::wgs84_b;
+  m.attr("wgs84_esq") = Constant::wgs84_esq;
 }

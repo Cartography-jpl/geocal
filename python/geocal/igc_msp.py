@@ -6,7 +6,7 @@ import typing
 from typing import Any
 
 import numpy as np
-from geocal_swig import (
+from geocal_cxx import (
     CartesianFixed,
     CartesianFixedLookVector,
     Dem,
@@ -30,7 +30,7 @@ except ImportError:
 
 if typing.TYPE_CHECKING:
     import pynitf
-    from geocal_swig import Rsm
+    from geocal_cxx import Rsm
 
 
 class classproperty:

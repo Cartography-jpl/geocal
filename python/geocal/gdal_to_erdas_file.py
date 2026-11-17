@@ -1,6 +1,6 @@
 import subprocess
 
-from geocal_swig import GdalRasterImage
+from geocal_cxx import GdalRasterImage
 
 
 def gdal_to_erdas_file(infname: str, outfname: str) -> None:

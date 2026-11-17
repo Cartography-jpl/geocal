@@ -1,4 +1,4 @@
-# The geocal python package (pure python; the SWIG modules, geocal_swig,
+# The geocal python package (pure python; the compiled module, geocal_cxx,
 # are installed by the autotools build). "make install" installs it with
 # pip, see python.am.
 #
@@ -51,10 +51,10 @@ ignore = [
 # These are used as default arguments, and are not modified, so it is
 # fine to share a single instance.
 extend-immutable-calls = [
-    "geocal_swig.Time.parse_time",
-    "geocal_swig.GeodeticConverter",
-    "geocal_swig.SimpleDem",
-    "geocal_swig.CcorrLsmMatcher",
+    "geocal_cxx.Time.parse_time",
+    "geocal_cxx.GeodeticConverter",
+    "geocal_cxx.SimpleDem",
+    "geocal_cxx.CcorrLsmMatcher",
     "osgeo.osr.SpatialReference",
     "osgeo.osr.GetUserInputAsWKT",
 ]

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import typing
 
-import geocal_swig
+import geocal_cxx
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -15,8 +15,8 @@ if typing.TYPE_CHECKING:
 
 
 def _display(
-    self: geocal_swig.RasterImage,
-    ic: geocal_swig.ImageCoordinate,
+    self: geocal_cxx.RasterImage,
+    ic: geocal_cxx.ImageCoordinate,
     sz: int,
     cross_hair: bool = True,
 ) -> None:
@@ -48,19 +48,19 @@ def _display(
     )
 
 
-geocal_swig.RasterImage.display = _display  # type: ignore[attr-defined]
+geocal_cxx.RasterImage.display = _display  # type: ignore[attr-defined]
 
 
-def _read_all(self: geocal_swig.RasterImage) -> np.ndarray:
+def _read_all(self: geocal_cxx.RasterImage) -> np.ndarray:
     """Do a read for the whole image. We do this often enough that it is
     nice to have a function for this."""
     return self.read(0, 0, self.number_line, self.number_sample)
 
 
-geocal_swig.RasterImage.read_all = _read_all  # type: ignore[attr-defined]
+geocal_cxx.RasterImage.read_all = _read_all  # type: ignore[attr-defined]
 
 
-def _read_all2(self: geocal_swig.RasterImageMultiBand) -> np.ndarray:
+def _read_all2(self: geocal_cxx.RasterImageMultiBand) -> np.ndarray:
     """Do a read for the whole image. We do this often enough that it is
     nice to have a function for this."""
     return self.read(
@@ -68,19 +68,19 @@ def _read_all2(self: geocal_swig.RasterImageMultiBand) -> np.ndarray:
     )
 
 
-geocal_swig.RasterImageMultiBand.read_all = _read_all2  # type: ignore[attr-defined]
+geocal_cxx.RasterImageMultiBand.read_all = _read_all2  # type: ignore[attr-defined]
 
 
-def _read_all_double(self: geocal_swig.RasterImage) -> np.ndarray:
+def _read_all_double(self: geocal_cxx.RasterImage) -> np.ndarray:
     """Do a read for the whole image. We do this often enough that it is
     nice to have a function for this."""
     return self.read_double(0, 0, self.number_line, self.number_sample)
 
 
-geocal_swig.RasterImage.read_all_double = _read_all_double  # type: ignore[attr-defined]
+geocal_cxx.RasterImage.read_all_double = _read_all_double  # type: ignore[attr-defined]
 
 
-def _read_all_double2(self: geocal_swig.RasterImageMultiBand) -> np.ndarray:
+def _read_all_double2(self: geocal_cxx.RasterImageMultiBand) -> np.ndarray:
     """Do a read for the whole image. We do this often enough that it is
     nice to have a function for this."""
     return self.read_double(
@@ -88,11 +88,11 @@ def _read_all_double2(self: geocal_swig.RasterImageMultiBand) -> np.ndarray:
     )
 
 
-geocal_swig.RasterImageMultiBand.read_all_double = _read_all_double2  # type: ignore[attr-defined]
+geocal_cxx.RasterImageMultiBand.read_all_double = _read_all_double2  # type: ignore[attr-defined]
 
 
 def _read_all_byte_scale(
-    self: geocal_swig.RasterImage | geocal_swig.RasterImageMultiBand,
+    self: geocal_cxx.RasterImage | geocal_cxx.RasterImageMultiBand,
 ) -> np.ndarray:
     """OpenCV has some functions that only work with byte data. This function
     reads all the data, and then scaled this to byte. Right now we just scale
@@ -102,13 +102,13 @@ def _read_all_byte_scale(
     return (d / float(d.max()) * 255).round().astype(np.uint8)
 
 
-geocal_swig.RasterImage.read_all_byte_scale = _read_all_byte_scale  # type: ignore[attr-defined]
-geocal_swig.RasterImageMultiBand.read_all_byte_scale = _read_all_byte_scale  # type: ignore[attr-defined]
+geocal_cxx.RasterImage.read_all_byte_scale = _read_all_byte_scale  # type: ignore[attr-defined]
+geocal_cxx.RasterImageMultiBand.read_all_byte_scale = _read_all_byte_scale  # type: ignore[attr-defined]
 
 
 def _footprint_geometry(
-    self: geocal_swig.RasterImage,
-    cconver: geocal_swig.CoordinateConverter = geocal_swig.GeodeticConverter(),
+    self: geocal_cxx.RasterImage,
+    cconver: geocal_cxx.CoordinateConverter = geocal_cxx.GeodeticConverter(),
 ) -> ogr.Geometry:
     """Return a ogr Geometry object describing the footprint of the
     RasterImage. This includes the 4 corners of the image.
@@ -119,10 +119,10 @@ def _footprint_geometry(
     This can then be used to write information to a ShapeFile."""
     corners = []
     for pt in [
-        geocal_swig.ImageCoordinate(0, 0),
-        geocal_swig.ImageCoordinate(self.number_line, 0),
-        geocal_swig.ImageCoordinate(self.number_line, self.number_sample),
-        geocal_swig.ImageCoordinate(0, self.number_sample),
+        geocal_cxx.ImageCoordinate(0, 0),
+        geocal_cxx.ImageCoordinate(self.number_line, 0),
+        geocal_cxx.ImageCoordinate(self.number_line, self.number_sample),
+        geocal_cxx.ImageCoordinate(0, self.number_sample),
     ]:
         x, y, _z = cconver.convert_to_coordinate(self.ground_coordinate(pt))
         corners.append((x, y))
@@ -130,6 +130,6 @@ def _footprint_geometry(
 
 
 if have_shape_file:
-    geocal_swig.RasterImage.footprint_geometry = _footprint_geometry  # type: ignore[attr-defined]
+    geocal_cxx.RasterImage.footprint_geometry = _footprint_geometry  # type: ignore[attr-defined]
 
 __all__ = []

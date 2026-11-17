@@ -78,12 +78,12 @@ def reg_simple(name: str, *args: Any, **kwargs: Any) -> None:
 
 def wrapped_classes() -> dict[str, type]:
     """All the classes from the C++ wrappers that are visible from geocal
-    (that is, defined in geocal_swig rather than in Python code in geocal),
+    (that is, defined in geocal_cxx rather than in Python code in geocal),
     separated into the ones we can construct and the abstract ones."""
     res = {}
     for nm in dir(geocal):
         o = getattr(geocal, nm)
-        if inspect.isclass(o) and o.__module__.startswith("geocal_swig"):
+        if inspect.isclass(o) and o.__module__.startswith("geocal_cxx"):
             res[nm] = o
     return res
 
@@ -104,7 +104,7 @@ def default_same(a: Any, b: Any) -> bool:
     if type(a) is not type(b):
         return False
     sa = str(a)
-    if " at 0x" in sa or sa.startswith("<geocal_swig"):
+    if " at 0x" in sa or sa.startswith("<geocal_cxx"):
         return True
     return sa == str(b)
 

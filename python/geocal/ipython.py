@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 from ipywidgets import interact
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import IgcCollection, RasterImage, TiePointCollection
+    from geocal_cxx import IgcCollection, RasterImage, TiePointCollection
 
 try:
     # Use prettier plots, if available

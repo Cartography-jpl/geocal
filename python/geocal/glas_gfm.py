@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 import scipy
-from geocal_swig import (
+from geocal_cxx import (
     Camera,
     ConstantSpacingFrameletTimeTable,
     ConstantSpacingTimeTable,
@@ -35,7 +35,7 @@ from .geocal_nitf_misc import (
 from .glas_gfm_covariance import GlasGfmCovariance
 
 if typing.TYPE_CHECKING:
-    from geocal_swig import (
+    from geocal_cxx import (
         AttCsattb,
         Dem,
         FrameCoordinate,

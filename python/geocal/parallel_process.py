@@ -10,7 +10,7 @@ from functools import partial
 from multiprocessing import get_context
 from typing import Any
 
-import geocal_swig
+import geocal_cxx
 import numpy as np
 
 from .misc import makedirs_p
@@ -66,7 +66,7 @@ def do_parallel_process(p: Callable[[], Any]) -> bool:
 
 
 def parallel_process_image(
-    img_in: geocal_swig.RasterImage | geocal_swig.RasterImageMultiBand,
+    img_in: geocal_cxx.RasterImage | geocal_cxx.RasterImageMultiBand,
     out: np.ndarray,
     process_nline: int,
     process_nsamp: int,
@@ -86,7 +86,7 @@ def parallel_process_image(
     job_index = 0
     if job_dir is not None:
         makedirs_p(job_dir)
-    if isinstance(img_in, geocal_swig.RasterImageMultiBand):
+    if isinstance(img_in, geocal_cxx.RasterImageMultiBand):
         nline = img_in.raster_image(0).number_line
         nsamp = img_in.raster_image(0).number_sample
         func = parallel_process_tile2

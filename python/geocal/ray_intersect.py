@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 import numpy as np
 import scipy.sparse as sp
-from geocal_swig import (
+from geocal_cxx import (
     CartesianFixed,
     IgcCollection,
     ImageCoordinate,

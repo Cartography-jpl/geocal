@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from geocal_swig import GdalMultiBand, GdalRasterImage, Rpc
+from geocal_cxx import GdalMultiBand, GdalRasterImage, Rpc
 
 try:
     from pynitf import TreRPC00A, TreRPC00B, TreUSE00A

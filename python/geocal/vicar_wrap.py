@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 import numpy as np
-from geocal_swig import (
+from geocal_cxx import (
     CartesianFixed,
     Geodetic,
     GroundCoordinate,
@@ -138,10 +138,10 @@ def scinterp(
     HdfOrbit). But for comparison with older VICAR programs it is useful
     to be able to call this routine.
 
-    This takes the time as a geocal_swig.Time, along with the
+    This takes the time as a geocal_cxx.Time, along with the
     position and attitude from before and after this time
-    (as a geocal_swig.CartesianInertial and geocal_swig.Quaternion_double).
-    This returns a geocal_swig.QuaternionOrbitData.
+    (as a geocal_cxx.CartesianInertial and geocal_cxx.Quaternion_double).
+    This returns a geocal_cxx.QuaternionOrbitData.
 
     The ephemeris is linearly interpolated, and the attitude has a
     spherical linear interpolation done between the two rotation quaternions.
@@ -275,7 +275,7 @@ def sc2rpc(
     create a RPC. Rather it finds the ground location for a particular
     image location.
 
-    This takes in the orbit data as a geocal_swig.QuaternionOrbitData. We take
+    This takes in the orbit data as a geocal_cxx.QuaternionOrbitData. We take
     Delta_ut1 and leapseconds file to use (these are passed in rather than
     looked up). The height is in meters.
 

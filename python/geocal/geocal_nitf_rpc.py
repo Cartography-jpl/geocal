@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import IO, Any
 
-from geocal_swig import Rpc
+from geocal_cxx import Rpc
 
 try:
     from pynitf import NitfSegmentHook, NitfSegmentHookSet, TreRPC00A, TreRPC00B

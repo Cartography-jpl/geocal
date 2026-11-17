@@ -2736,3 +2736,31 @@ was checked with the skeleton's `check_all.sh` (build, check, golden, format, li
   (`TypeError` for `GeoCal::TypeError`), golden archives read and written again (identical XML).
 * Converter dry run over all 225 files (scratch): no error, 75 `HAND CONVERT` in 33 files (34 `%pythoncode`,
   29 `%extend`, 6 `%typemap`, 4 `%template`).
+
+## 2026-11-16: Phase 6 step 3, the bindings generated and compiling (frenchpeas)
+
+* The converter's output for the 222 `.i` files, untouched, beside each `.i` (`bc4730b4`), then wired into
+  the `.am` files (each `NB_SRC` line beside its wrapper's line; GDAL and HDF5 ones conditional, and their
+  init calls under `HAVE_GDAL`/`HAVE_HDF5`); `gdal_multi_file` and `rpc_image` dropped (C++ not built).
+* **Converter fixes** found by compiling (skeleton `b2d76f2`, `a52a3d2`, `d604ad0`, each with a test that
+  fails on the previous converter): overloads only the header has (also through base classes), parameter
+  names on the next line, `UNUSED(name)`, python booleans as defaults, `const T&` setter types,
+  `print_to_string` not in trampolines, typedefs only the `.i` has, zero-argument constructors first (also
+  all-defaulted ones), scalar defaults that are enum names cast to the parameter type, init order by
+  nanobind base. Compile errors went 58 → 23 → 18 files before hand work.
+* **Rules library** (skeleton `f3012d9`, `ee014b7`, with samples and tests): arrays of objects numpy can't
+  hold (`AutoDerivative`) as tuples out and sequences in (`std::array`, `blitz::Array` any rank);
+  `std::complex` as a numpy number and scalar; `printable_via<Base>` for two `Printable` bases.
+* **Hand work** (`ba6cd494`; summary in the commit): signatures the `.i` gave differently from the header,
+  templates (`static_cast`, lambdas calling templates), both quaternion classes by hand (with
+  `__truediv__`, triage #69), the C array matrix functions returning numpy (triage #73), nested types,
+  `FrontierPixel` read only, `VicarArgument` from a list, trampolines with the protected constructors and
+  pure virtuals the converter leaves out (`CalcRaster`, `CalcRasterMultiBand`, `ImageGroundConnection`
+  with `initialize`; None not allowed for the Dem, triage #67), methods that would replace an inherited
+  property dropped (`QuickBirdTimeTable`, `PlanetocentricConverter`; SWIG's python saw the property too).
+* Import-time failures came one at a time (`std::bad_cast` for unconvertible defaults, found with
+  `gdb catch throw`; zero-argument `__new__` order; base not yet bound; method over property).
+* End state (`ada9ad9b`): 223 files, 0 warnings, `make lint` no findings in 660 files, format-check ok,
+  geocal-check 213 of 213, `import geocal_cxx` (build tree) gives 419 names. 75 `HAND CONVERT` comments
+  left for step 4. The automake regeneration under `make -j` sometimes fails with "Error 9" and no message;
+  `make Makefile` first, then the parallel build, avoids it.

@@ -45,7 +45,8 @@ RsmPolynomial::RsmPolynomial(int Np_x, int Np_y, int Np_z, bool Is_denominator,
 //-----------------------------------------------------------------------
 
 RsmPolynomial::RsmPolynomial(const RsmPolynomial& Rp)
-  : coefficient_(Rp.coefficient_.copy()), is_denominator_(Rp.is_denominator_),
+  : GenericObject(Rp), Printable<RsmPolynomial>(Rp),
+    coefficient_(Rp.coefficient_.copy()), is_denominator_(Rp.is_denominator_),
     max_order_(Rp.max_order_), fitted_coefficent_size(Rp.fitted_coefficent_size)
 {
 }

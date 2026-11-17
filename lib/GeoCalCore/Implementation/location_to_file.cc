@@ -38,7 +38,8 @@ LocationToFile::LocationToFile() : impl(std::make_unique<Impl>())
 }
 
 LocationToFile::LocationToFile(const LocationToFile& V)
-  : impl(V.impl ? std::make_unique<Impl>(*V.impl) : nullptr),
+  : GenericObject(V), Printable<LocationToFile>(V),
+    impl(V.impl ? std::make_unique<Impl>(*V.impl) : nullptr),
     filename(V.filename)
 {
 }

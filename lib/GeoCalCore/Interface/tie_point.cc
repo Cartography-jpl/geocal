@@ -34,8 +34,9 @@ GEOCAL_IMPLEMENT(TiePointCollection);
 //-----------------------------------------------------------------------
 
 TiePoint::TiePoint(const TiePoint& Tp)
-  : id_(Tp.id_), is_gcp_(Tp.is_gcp_), ic_(Tp.ic_.size()),
-    line_sigma_(Tp.line_sigma_.copy()), sample_sigma_(Tp.sample_sigma_.copy())
+  : GenericObject(Tp), Printable<TiePoint>(Tp), id_(Tp.id_),
+    is_gcp_(Tp.is_gcp_), ic_(Tp.ic_.size()), line_sigma_(Tp.line_sigma_.copy()),
+    sample_sigma_(Tp.sample_sigma_.copy())
 {
   // A tie point doesn't have a ground location until one is set.
   if(Tp.ground_location_)

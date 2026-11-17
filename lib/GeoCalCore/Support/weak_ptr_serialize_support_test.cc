@@ -159,7 +159,8 @@ BOOST_AUTO_TEST_CASE(concurrent_writes_keep_weak_ptr)
         for(int rep = 0; rep < 50; ++rep) {
           std::shared_ptr<GenericObjectMap> mr =
               std::dynamic_pointer_cast<GenericObjectMap>(
-                  serialize_read_binary_generic_string(serialize_write_binary_string(maps[i])));
+                  serialize_read_binary_generic_string(
+                      serialize_write_binary_string(maps[i])));
           if(!mr || !has_weak_ptr(*mr))
             ++bad[i];
         }

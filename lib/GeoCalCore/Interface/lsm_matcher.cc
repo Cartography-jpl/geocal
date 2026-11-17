@@ -117,8 +117,9 @@ LsmMatcher::LsmMatcher(int Number_line, int Number_sample, int Border_size,
 //-----------------------------------------------------------------------
 
 LsmMatcher::LsmMatcher(const LsmMatcher& M)
-  : number_line_(M.number_line()), number_sample_(M.number_sample()),
-    border_size_(M.border_size()), precision_goal_(M.precision_goal()),
+  : GenericObject(M), ImageMatcher(M), number_line_(M.number_line()),
+    number_sample_(M.number_sample()), border_size_(M.border_size()),
+    precision_goal_(M.precision_goal()),
     precision_requirement_(M.precision_requirement()),
     max_sigma_(M.max_sigma()),
     rad_uncertainty_factor_(M.rad_uncertainty_factor()),

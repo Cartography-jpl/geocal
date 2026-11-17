@@ -500,6 +500,20 @@ private:
 };
 
 //-----------------------------------------------------------------------
+/// swap, found by argument dependent lookup. Since GenericObject derives
+/// from std::enable_shared_from_this (Phase 6), std is an associated
+/// namespace of AutoDerivative, so an unqualified swap finds std::swap
+/// too. Boost 1.84's boost::math::quaternion calls swap unqualified next
+/// to its own template, and the two were ambiguous; this one is more
+/// specialized than both.
+//-----------------------------------------------------------------------
+
+template<class T> void swap(AutoDerivative<T>& A, AutoDerivative<T>& B) noexcept
+{
+  std::swap(A, B);
+}
+
+//-----------------------------------------------------------------------
 /// Utility function to extract the Jacobian as a separate matrix from
 /// an array of AutoDerivative.
 //-----------------------------------------------------------------------

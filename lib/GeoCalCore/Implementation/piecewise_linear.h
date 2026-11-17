@@ -17,7 +17,8 @@ public:
 
   ~PiecewiseLinear() override = default;
   PiecewiseLinear(const PiecewiseLinear& P)
-    : x_(P.x_.copy()), y_(P.y_.copy()), t_(P.t_.copy()), pm_(P.pm_.copy()),
+    : GenericObject(P), WithParameter(P), Printable<PiecewiseLinear>(P),
+      x_(P.x_.copy()), y_(P.y_.copy()), t_(P.t_.copy()), pm_(P.pm_.copy()),
       parameter_size_(P.parameter_size_)
   {
   }

@@ -556,6 +556,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 //-----------------------------------------------------------------------
 
 QuaternionOrbitData::QuaternionOrbitData(const QuaternionOrbitData& V)
+  : GenericObject(V), OrbitData(V)
 {
   tm = V.tm;
   pos = V.pos->create(V.pos->position);

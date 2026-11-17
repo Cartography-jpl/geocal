@@ -20,7 +20,7 @@ public:
 
   ~RsmBSubgroup() override = default;
   RsmBSubgroup(const RsmBSubgroup& V)
-    : cov_(V.covariance().copy()),
+    : GenericObject(V), Printable<RsmBSubgroup>(V), cov_(V.covariance().copy()),
       time_correlation_(V.time_correlation().copy()),
       time_correlation_domain_flag_(V.time_correlation_domain_flag())
   {
@@ -70,7 +70,8 @@ public:
 
   ~RsmBUnmodeledCovariance() override = default;
   RsmBUnmodeledCovariance(const RsmBUnmodeledCovariance& V)
-    : cov_(V.covariance().copy()),
+    : GenericObject(V), Printable<RsmBUnmodeledCovariance>(V),
+      cov_(V.covariance().copy()),
       row_time_correlation_(V.row_time_correlation().copy()),
       col_time_correlation_(V.col_time_correlation().copy())
   {

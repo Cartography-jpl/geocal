@@ -57,10 +57,10 @@ public:
   }
   ~MapInfo() override = default;
   MapInfo(const MapInfo& Mi)
-    : conv_(Mi.conv_), is_point_(Mi.is_point_),
-      number_x_pixel_(Mi.number_x_pixel_), number_y_pixel_(Mi.number_y_pixel_),
-      resolution_x_(Mi.resolution_x_), resolution_y_(Mi.resolution_y_),
-      param(Mi.param.copy())
+    : GenericObject(Mi), Printable<MapInfo>(Mi), conv_(Mi.conv_),
+      is_point_(Mi.is_point_), number_x_pixel_(Mi.number_x_pixel_),
+      number_y_pixel_(Mi.number_y_pixel_), resolution_x_(Mi.resolution_x_),
+      resolution_y_(Mi.resolution_y_), param(Mi.param.copy())
   {
   }
 

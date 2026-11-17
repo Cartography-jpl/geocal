@@ -3,12 +3,13 @@
 **Date:** 2026-10-22 (revised the same day after maintainer feedback; updated 2026-11-07 from the finished skeleton
 rehearsal, §0, then from an independent review of this plan, §0.5; updated 2026-11-09 from the skeleton's fresh review
 and its serialization/Blitz plan, §0.6)
-**Status (2026-11-16):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
+**Status (2026-11-17):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
-after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phases
-6–8 have not started. What is still open from the finished phases, and who owns it, is in
+after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phase 6
+(nanobind) is in progress: steps 1 to 4 done on frenchpeas (2026-11-17), rifle's run of step 4 next. Phases
+7–9 have not started (Phase 9, a wheel beside the conda package, added 2026-11-17). What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
 Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10) and
 after Phase 5 on 2026-11-16 (§0.11).
@@ -2555,6 +2556,94 @@ comments from Phase 1 item 10, per thread archive base directory instead of
 sanitizer build that can do TSan). Until then, avoid adding new non-const statics or unlocked
 `mutable` caches, so the list doesn't grow.
 
+### Phase 9: A wheel beside the conda package (added 2026-11-17)
+Asked for by the maintainer on 2026-11-17, from the packaging work done for framework that day (its
+`claude_notes/pip_package_assessment_2026-11-16.md` §8 to §10 and its plan §16.5). Written by framework's
+session from a read of the installed `build-pixi` (gcc 16.2, python 3.14, the nanobind module); nothing was
+built. **To be reviewed against the tree before it starts**, like every phase.
+
+**What it is.** A second way to deliver geocal, for people who want it in an ordinary python environment
+(`pip install` of one file, no conda): a self-contained wheel with `libgeocal.so` and every third-party
+library copied in. **The conda packages stay the primary delivery** and nothing about them changes. The
+wheel is a target of its own, `make wheel`, beside `make install`. It is last: after the review passes,
+and it needs nothing from Phase 7 or 8.
+
+**Decided (maintainer, 2026-11-17):**
+* Inside JPL at first. FFTW (GPL v2 or later) is in the wheel, and what redistributing it outside JPL
+  needs is worked out later.
+* Built **without carto** (below).
+
+**Steps.**
+1. **A build for the wheel.** Its own build directory, configured without carto (and without MSP and
+   ISIS, which can't be shipped). Without carto there is no OpenBLAS, GSL or `libgfortran` in the wheel:
+   `libcarto` is the only library that brings them in (measured: 15 MB of the download, 47 MB
+   installed). What is lost, checked 2026-11-17: `EciTodBurl::ci_to_cf` (throws "Need to compile with
+   carto library"; `eci_tod_burl_test.cc` with it; the class and the `HdfOrbit<EciTodBurl, ...>` binding are
+   still built, under `HAVE_HDF5`, so they are there and throw) and the
+   `picmtch5` program, which is a VICAR program and would not run from a wheel anyway
+   (`tie_point_collect_picmtch.py` is its only user in `python/geocal`). No other code uses carto.
+   Confirm with a `--without-carto` build (`AC_HANDLE_WITH_ARG` in `ac_carto.m4`) that all tests pass or skip.
+2. **`make wheel`**: a rule and a script, no change of build system. `pip wheel` of `python/` gives the
+   pure python `geocal` wheel; the script adds `geocal_cxx/` (the module, its `.pyi` and `py.typed`)
+   and the `python/bin` scripts, and marks it as a platform wheel (one per python version, unless
+   nanobind's stable ABI is switched on for this build; decide then).
+3. **Repair.** `auditwheel repair` copies `libgeocal.so` and its closure in (88 libraries with carto;
+   GDAL's chain is most of them) and sets the RPATHs. `libstdc++`: a gcc 16 build asks for
+   `GLIBCXX_3.4.36` (`std::format`), which no distribution has yet, so either the copied `libstdc++`
+   is renamed (framework's script; the same file should serve both), or **the wheel is built with the
+   gcc 14 configuration**, whose `libgeocal.so` asks for no more than `GLIBCXX_3.4.31` and
+   `CXXABI_1.3.15`: that fits `manylinux_2_39` (RHEL 10, Ubuntu 24.04, Debian 13) with the system's
+   `libstdc++` and no rename. Choose by the oldest system the users have; RHEL 8 or 9 means the rename.
+   Check the gcc 14 environment's other libraries the same way first (only `libgeocal.so` was read).
+4. **GDAL and PROJ data.** `share/proj` (11 MB, `proj.db`) and `share/gdal` (4 MB) go inside the
+   package, and `geocal_cxx` points GDAL and PROJ at them when it is imported, unless `GDAL_DATA` or
+   `PROJ_DATA` is already set. rasterio and pyogrio do this; copy how.
+5. **GDAL plugins.** They are loaded at run time, so `auditwheel` doesn't find them. Put the VICAR
+   plugin (`gdal_vicar.so`) and the chosen ones of conda's split drivers (HDF5, netCDF, JP2OpenJPEG,
+   HDF4: a few MB together) in the package with their own libraries, and set `GDAL_DRIVER_PATH` at
+   import. Decide the driver list from what geocal's tests and users read.
+6. **Python dependencies that pip can satisfy.** `scikit-umfpack` is a required dependency in
+   `python/pyproject.toml` and may have no binary wheel on PyPI (`lm_optimize.py` is the user): make it
+   optional or check. `pynitf` has to be installable by pip from somewhere inside JPL. The `osgeo`
+   bindings are imported in five modules, inside functions (`shape_file.py`, `misc.py`,
+   `air_mspi_igc.py`, `image_ground_connection.py`, `raster_image_extension.py`): in a pip environment
+   they are missing or belong to another GDAL, so those functions must fail with a clear message, and
+   no `osgeo` object may be passed to `geocal_cxx`.
+7. **A test in a bare container** (`python:3.14-slim` or the oldest target system; no conda, no
+   compiler): install the wheel and pip's numpy, scipy and h5py, run the python tests that need no
+   JPL data, with numpy and h5py imported before and after geocal. Add it to `script/check_all.sh` as
+   an optional step (it needs docker). Break it once on purpose.
+8. `README.md`: what the wheel is for and what it does not have (below).
+
+**What the wheel does not have, by design:** the C++ headers and `geocal.pc` (a project that compiles
+against geocal, such as ECOSTRESS, uses the conda package); MSP and ISIS; AFIDS and VICAR programs and
+anything in `python/bin` that runs them; `EciTodBurl` and `picmtch5` (carto); the `osgeo` bindings. SPICE
+kernels, AFIDS data and elevation data stay outside and are named by environment variables as now
+(`SPICEDATA`, `AFIDS_VDEV_DATA`, `ELEV_ROOT`); CSPICE itself is linked into `libgeocal.so`.
+
+**Size** (measured 2026-11-17 on the installed gcc 16 build; `strip --strip-unneeded`, `gzip -6`; MB):
+
+| Part | Installed | In the wheel |
+|---|---|---|
+| GDAL and its chain (GDAL 36, ICU data 33, spatialite, PROJ, GEOS, xerces, JPEG XL, curl, crypto, ...) | about 120 | about 50 |
+| `libgeocal.so` | 23 | 7 |
+| `geocal_cxx/_bindings.so` | 12.5 | 4 |
+| HDF5, VICAR RTL, FFTW, Boost and the small libraries | about 20 | about 7 |
+| PROJ and GDAL data, plugins, python files | about 28 | about 6 |
+| `libstdc++`, if copied | 3 | 1 |
+| **Without carto** | **about 205** | **about 75** |
+| OpenBLAS, GSL, `libgfortran` (only with carto) | 47 | 15 |
+
+conda-forge's GDAL is the full one. A GDAL built only for the wheel (no xerces and ICU, no spatialite,
+JPEG XL or curl), as rasterio keeps for its wheels, would bring the wheel to 45 to 50 MB. Not planned:
+it is a build to maintain, and the size matters little inside JPL.
+
+**Not in this phase:** a wheel outside JPL (the FFTW question, and LGPL and other terms in GDAL's
+chain); macOS; PyPI; the C++ side for downstream projects.
+
+**Done when:** `make wheel` gives one file; the container test passes; a `--without-carto` build passes
+`script/check_all.sh`; the conda package build is unchanged.
+
 ### The ECOSTRESS C++ library (added 2026-11-14)
 **In scope (maintainer, 2026-11-14):** `lib/` of `ecostress-level1` (6,191
 lines, 21 sources, 23 classes; `ecostress_modernization_assessment.md`),
@@ -3546,6 +3635,9 @@ other repositories.
   skeleton's own variables (`libskeleton_la_SOURCES`, `skeleton_cxx`), so
   geocal can't include it and lists `cxx_python_rules/lib` in
   `lib/lib.am`; worth making it project neutral before framework copies it.
+* **Phase 9's wheel outside JPL** (maintainer, 2026-11-17: later): the wheel
+  carries FFTW (GPL v2 or later) and GDAL's chain (LGPL and other terms).
+  Decide what giving it outside JPL needs before it leaves JPL.
 * **Branches reach rifle by a pull from rifle**, never a push from
   frenchpeas (JPL's firewall allows ssh out, not in). On 2026-11-15 rifle
   pulled `develop_2_0`, `maintain_1.28` and ECOSTRESS's `geocal_2.0`; later

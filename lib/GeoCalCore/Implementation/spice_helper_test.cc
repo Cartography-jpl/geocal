@@ -7,6 +7,7 @@
 #include "ecr.h"
 #include "geodetic.h"
 #include <iostream>
+#include <fstream>
 #include <boost/filesystem.hpp>
 
 using namespace GeoCal;
@@ -104,6 +105,60 @@ BOOST_AUTO_TEST_CASE(toolkit_coordinate_interface_velocity)
     BOOST_CHECK_SMALL(pos2.position[i] - pos.position[i], 1e-5);
     BOOST_CHECK_SMALL(vcf2[i], 1e-8);
   }
+}
+
+BOOST_AUTO_TEST_CASE(long_path_test)
+{
+  // SPICE can't handle file names or meta-kernel PATH_VALUES longer
+  // than 255 characters (SPICE(FILENAMETOOLONG) and
+  // SPICE(PATHTOOLONG)). add_kernel works around this with links in
+  // a temporary directory.
+  if(!SpiceHelper::spice_available()) {
+    BOOST_WARN_MESSAGE(false, "Not configured to use SPICE library, so skipping Spice tests.");
+    return;
+  }
+  boost::filesystem::path base =
+    boost::filesystem::absolute("test_out/spice_long_path");
+  boost::filesystem::remove_all(base);
+  boost::filesystem::path d = base / std::string(50, 'x');
+  while(d.string().size() < 300)
+    d /= std::string(50, 'y');
+  boost::filesystem::create_directories(d);
+  auto write_kernel = [](const std::string& Fname, int Value) {
+    std::ofstream out(Fname.c_str());
+    out << "KPL/PCK\n\\begindata\nGEOCAL_LONG_PATH_TEST = " << Value
+	<< "\n\\begintext\n";
+  };
+
+  // Kernel with a long path
+  std::string f = (d / "test.tk").string();
+  BOOST_CHECK(f.size() > 255);
+  write_kernel(f, 42);
+  SpiceHelper::add_kernel(f);
+  BOOST_CHECK(SpiceHelper::kernel_loaded(f));
+  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_double("GEOCAL_LONG_PATH_TEST"),
+		    42);
+
+  // Meta-kernel with a short path, but long PATH_VALUES. Strings in a
+  // text kernel are limited to 80 characters, so use the "+" continuation.
+  write_kernel((d / "test2.tk").string(), 43);
+  std::string meta = (base / "test.ker").string();
+  {
+    std::ofstream out(meta.c_str());
+    out << "\\begindata\nPATH_VALUES = (\n";
+    std::string ds = d.string();
+    for(size_t i = 0; i < ds.size(); i += 60)
+      out << "  '" << ds.substr(i, 60) << (i + 60 < ds.size() ? "+'\n" : "'\n");
+    out << ")\nPATH_SYMBOLS = ( 'A' )\n"
+	<< "KERNELS_TO_LOAD = ( '$A/test2.tk' )\n\\begintext\n";
+  }
+  SpiceHelper::add_kernel(meta);
+  BOOST_CHECK(SpiceHelper::kernel_loaded(meta));
+  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_double("GEOCAL_LONG_PATH_TEST"),
+		    43);
+
+  // Reset, so other tests don't see these kernels
+  SpiceHelper::spice_setup("geocal.ker", true);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

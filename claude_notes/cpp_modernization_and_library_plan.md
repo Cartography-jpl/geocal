@@ -1915,7 +1915,7 @@ and arrays passing under SWIG before Phase 5 (the Phase 0 coverage work, done
 in Phase T).
 
 ### Phase 6: nanobind
-**Status (2026-11-17): steps 1 to 3 done, step 4 nearly** (log, "Phase 6
+**Status (2026-11-17): steps 1 to 4 done** (log, "Phase 6
 steps 1 and 2", "Phase 6 step 3", "Phase 6 step 4"): `libgeocal` on
 `cxx_python_rules/lib` (with the temporary `DirChange`), `GenericObject` with
 `enable_shared_from_this`, and `geocal_cxx._bindings` from all 223 binding
@@ -1926,8 +1926,10 @@ with a reason). The `None` audit, pickling (with a `multiprocessing.Pool`
 test, fork and spawn, including a python director), the directors and the
 GIL item are done (the `ThreadPool` workers don't call python; the
 resampling functions release the GIL anyway). Step 6's shim is done too
-(`python/geocal_swig`). Left of step 4: the full `check_all.sh`. Next: that,
-then rifle's run of step 4 (the MSP, ISIS and AirMSPI tests) and step 5.
+(`python/geocal_swig`). The full `check_all.sh` passes over the five builds
+(build-gcc14's env had to be updated for nanobind first). Next: rifle's run
+of step 4 (the MSP, ISIS and AirMSPI tests) and step 5 there; step 7 on
+frenchpeas meanwhile.
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",
@@ -2247,6 +2249,8 @@ step 4 below installs the new package. New in this phase:
    the READMEs, `CLAUDE.md` (the window section goes; the SWIG section and
    the file naming are rewritten; python ≥ 3.13), `RELEASE_NOTES_2.0.md`.
    The maintainer mode builds are reconfigured without `--without-swig`.
+   configure fails if nanobind isn't found (build-gcc14's env lacked it in
+   step 4, and the build compiled no bindings without saying so).
 10. **The clang-tidy checks held back for SWIG**, last, since they change
     signatures the new bindings name.
 

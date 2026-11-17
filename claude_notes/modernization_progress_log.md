@@ -2812,3 +2812,19 @@ each with a reason in `script/phase6_pytest_expected.txt`). Found on the way:
   read their `RasterImage` arguments in the calling thread, and the workers call no python (the only
   python-subclassable classes are the 9 trampolines; `CoordinateConverter` isn't one), so there was no
   deadlock to fix. They release the GIL anyway (`nb::call_guard<nb::gil_scoped_release>`): they run long.
+* **Converter fixes to the skeleton** (cxx-python-skeleton `93ce91c`, not pushed; geocal `f2418cd9` copies its
+  `i_to_nanobind.py`): the nanobind base is the header's first non-virtual base (`header_bases()`), base names
+  unqualified, `dynamic_attr` on classes without a base, `%rename` scoped to its module, `pickle_init`
+  expressions marked HAND CONVERT, static non-const reference returns `rv_policy::reference`, the unbound
+  trampoline override names bound. 12 new converter tests there, each failing on the old converter. The
+  rules-library changes above went with it (and `ArraySample.index_sum`); skeleton `make check` 307 passed,
+  1 xfailed. geocal's `cxx_python_rules` differs from the skeleton's only in `serialize_function.cc`
+  (geocal's `DirChange`).
+* **Full `check_all.sh`** (`--clean`, build-pixi, gcc14, clang, werror, and noser `--cxx-only`): all passed
+  except two. build-gcc14 `rsm_nitf` failed (`boost_nitf_rsm` couldn't import `geocal_cxx`): its env's
+  `pixi.toml` was a copy from before nanobind was added to `env/gcc14`, so configure found no nanobind and the
+  build had compiled no bindings at all, silently. `make -C env update-env ENV_NAME=gcc14`, reconfigure,
+  install. (The other builds' `config.log` have `HAVE_NANOBIND`. Step 9 should make configure fail without nanobind, so this can't recur silently.) clang had one new warning in
+  geocal's code, `-Wdeprecated-copy-with-dtor` on `ImageGroundConnectionFailed` (its `= default` destructor;
+  removed), and its 2 baseline entries (in SWIG's `camera_wrap.cc`) are gone, so the clang and gcc14 baselines
+  were rewritten from a clean run.

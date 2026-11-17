@@ -35,10 +35,14 @@ PYTHON_EDITABLE_MODE = @python_editable_mode_default@
 # _swig_wrap.so, which pip doesn't know about. It hides the geocal_swig shim
 # (python/geocal_swig, for SWIG-era pickles and shelves) and fails to load
 # against the new libgeocal, so remove it (Phase 6 of
-# claude_notes/cpp_modernization_and_library_plan.md).
+# claude_notes/cpp_modernization_and_library_plan.md). Same for msp_swig/,
+# which msp_cxx replaced.
 python-install:
 	if test -e @prefix@/@pythondir@/geocal_swig/_swig_wrap.so; then \
 	  rm -rf @prefix@/@pythondir@/geocal_swig; \
+	fi
+	if test -e @prefix@/@pythondir@/msp_swig/_msp_wrap.so; then \
+	  rm -rf @prefix@/@pythondir@/msp_swig; \
 	fi
 	if ls -d @prefix@/@pythondir@/geocal-*.dist-info > /dev/null 2>&1; then \
 	  PYTHONPATH=@prefix@/@pythondir@ $(PYTHON) -m pip uninstall -y -q geocal; \

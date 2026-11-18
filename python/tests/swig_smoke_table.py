@@ -1360,16 +1360,6 @@ def _(o, c):
     assert abs(ic.line - 50.0) < 1e-3
 
 
-# Bug: a Vector_X of shared_ptr objects made from Python can't be appended to
-# (the self argument is rejected). Vectors of value types (Vector_Time,
-# Vector_ImageCoordinate) work.
-@pytest.mark.xfail(strict=True, reason="append to Python created Vector_Camera fails")
-def test_vector_shared_ptr_append():
-    v = geocal.Vector_Camera()
-    v.append(mk_camera())
-    assert len(v) == 1
-
-
 # ----------------------------------------------------------------------
 # Classes the SWIG wrapper had no constructor for (or, for Range and
 # rational_int, SWIG's own classes), constructible with the nanobind

@@ -236,6 +236,7 @@ Effort: S = under an hour, M = a few hours, L = a day or more.
 | 78 | Fixed | `3a593773` |
 | 79, 81 | Deleted | `62857eac` |
 | 80 | Fixed | `8dab829b` |
+| 66, 72–77 | Phase 6 step 7 (2026-11-17): fixed by the nanobind bindings and tested (`binding_triage_test.py`), or closed with the reason (#75 read only by design, #77 no `BlitzArray_*` classes); see `phase6_intended_changes.md` §2 | step 7 commit |
 | §10 | `test_igc_array_with_igc_collection` is a `TypeError` test; `test_modify_rsm_tre` tests the documented limitation (`RsmImageSegmentHook` docstring) | `e693b256` |
 
 Rifle checks from this group: `tie_point_collect_picmtch_test.py` (2 tests use `warp_image` and `picmtch5`; they need

@@ -36,6 +36,11 @@ Each is a release notes item.
 | Protected members aren't bound (SWIG bound them, and calling one raised `RuntimeError`), so they are an `AttributeError` | done | `swig_geometry_methods_test::test_calc_raster_protected_members` edited |
 | Python code can set new attributes on a bound object (`igc.platform_id = ...`), as with SWIG: `nb::dynamic_attr()` on each class without a nanobind base | done | Not a change; listed since nanobind's default differs |
 | Docstrings need doxygen at build time (empty without it) | decided | Maintainer decision 2026-11-16; the snapshot comes from a build with doxygen |
+| `GdalBase.raster_band` not bound (a raw GDAL object, as `OgrWrapper`'s above) | done | step 7, triage #74 |
+| The `AutoDerivative` forms of `convert_position_and_velocity` return `(Ci, Ci_with_der, Vel_ci)` / `(Cf, Cf_with_der, Vel_cf)` instead of taking output arguments | done | step 7, triage #73 (the `double` forms did already) |
+| An array returned from a C++ object keeps the object alive (a view could outlive memory the object freed) | done | step 7; rules library `blitz_array.h` |
+| `CalcRaster.number_tile` (new, C++ and python) | done | step 7, triage #76 |
+| C++ type check failures (`GeoCal::TypeError`) raise python `TypeError`: `Ecr` from a non-Earth coordinate, `DemMatch` with a match that isn't a `SurfaceImageToImageMatch`, `OrbitCorrection`/`OrbitOffsetCorrection`/`AttCsattb` with an orbit that doesn't give `QuaternionOrbitData` | done | step 7, the plan's `TypeError` item. The RSM checks for a `LocalRcConverter` stay `RuntimeError` (an unsupported configuration, not a wrong argument) |
 
 ## 2. The triage's Phase 6 rows (`bug_triage_2026-11.md`)
 
@@ -46,17 +51,17 @@ with a reason.
 | Row | What | Baseline test | Status |
 |---|---|---|---|
 | 59 | `AirMspiIgc` pickle fails in `__getstate__` (`_v_title`) | `air_mspi_igc_test::test_synthetic_pickle`, `shelve_airmspi_igc_test` (xfail) | done (xfails removed) |
-| 66 | `Quaternion_double.from_matrix(to_matrix())` aborts | none (add) | open |
+| 66 | `Quaternion_double.from_matrix(to_matrix())` aborts | `binding_triage_test::test_quaternion_from_matrix` | done (a numpy matrix both ways; a wrong shape is a `RuntimeError`, not an abort) |
 | 67 | `ImageGroundConnection.initialize` (protected) segfaults with bad arguments | none (add) | done: protected members aren't bound (§1) |
 | 69 | Python 2 `__div__` only; no unary minus on `AutoDerivativeDouble` | 4 xfails (`test_*truediv`, `test_unary_minus`) | done (xfails removed; the tests that called `__div__` use `/`) |
 | 70 | `TimeWithDerivative`: no rich comparison, no `+ float` | 2 xfails | done (xfails removed; `__cmp__` calls are comparisons) |
 | 71 | `QuickBirdOrbit`, `SpotOrbit` abstract in the wrapper | 2 xfails | done (xfails removed; `test_spot_orbit` gives `SpotOrbit` its arguments, it has no default constructor) |
-| 72 | `Vector_X` of shared pointers not buildable from python | xfail (Vector_Camera) | open |
-| 73 | About a dozen opaque return types | none (add) | open |
-| 74 | `GdalBase.linear_unit_scale`, `linear_unit_name`, `raster_band` | 3 xfails | open |
-| 75 | `RsmPolynomial` coefficient array read-only from python | none | open |
-| 76 | `number_file_read`, `number_tile` missing on some classes | none (add) | open |
-| 77 | `BlitzArray_*_5..8` constructors take only 4 extents | none | open |
+| 72 | `Vector_X` of shared pointers not buildable from python | `binding_triage_test::test_vector_shared_ptr_append` (the xfail in `swig_smoke_table.py`, which pytest never collected) | done (`nb::bind_vector`; `CombinedImageMask.mask_list` set from a list) |
+| 73 | About a dozen opaque return types | `binding_triage_test::test_opaque_returns`, `test_fftw` | done: numpy arrays (or tuples of `AutoDerivative`); the `AutoDerivative` `convert_position_and_velocity` now returns its outputs as the `double` one did. Found on the way: a returned array viewing memory the object frees (FFTW, `MemoryMapArray`, `RsmLowOrderPolynomial`) read freed memory after the object was gone; the view now keeps `self` alive (`test_returned_array_keeps_object_alive`, rules library `blitz_array.h`) |
+| 74 | `GdalBase.linear_unit_scale`, `linear_unit_name`, `raster_band` | `binding_triage_test::test_gdal_linear_unit` (the 3 xfails asked `GdalRasterImage`, which never had them: use `gdal_data_base`) | done; `raster_band` is a raw GDAL object, not bound (as `OgrWrapper`'s, §1) |
+| 75 | `RsmPolynomial` coefficient array read-only from python | `binding_triage_test::test_rsm_polynomial_coefficient` | closed: read only in C++ too (a `const` accessor); set with `fitted_coefficent`, `set_rpc_coeff` or a fit |
+| 76 | `number_file_read`, `number_tile` missing on some classes | `binding_triage_test::test_number_tile_pickle` | done: `number_file_read` bound; `CalcRaster.number_tile` added (C++ and python), so `MagnifyReplicate` and `SmoothImage` pickle |
+| 77 | `BlitzArray_*_5..8` constructors take only 4 extents | none | closed: the `BlitzArray_*` classes are gone, numpy arrays of any rank convert (§3) |
 
 ## 3. Tests that test SWIG itself
 

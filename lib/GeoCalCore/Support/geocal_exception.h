@@ -244,9 +244,9 @@ template<class T> inline Exception& operator<<(Exception& E, const T& V)
 }
 
 /****************************************************************/ /**
-  An Exception for an argument of the wrong type. The python bindings
-  will turn it into a python TypeError (Phase 6 of the modernization
-  plan; for now it is a RuntimeError there like any Exception).
+  An Exception for an argument of the wrong type (for example a C++
+  object that isn't the class a function needs). The python bindings
+  turn it into a python TypeError; other Exceptions are RuntimeError.
 *******************************************************************/
 
 class TypeError : public Exception {

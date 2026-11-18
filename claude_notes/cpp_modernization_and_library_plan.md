@@ -1937,7 +1937,11 @@ resampling functions release the GIL anyway). Step 6's shim is done too
 `cxx_shelve.py`, `SQLiteShelf`, `shelve_dir` and the golden `.db` shelves
 removed (a `file.db:key` name raises a `ValueError` saying how to
 convert); rifle converts `sba_test.py`'s `tp_data.db` before pulling it.
-Next: step 7 on frenchpeas, then steps 8 to 10.
+*Step 7 part 1 done 2026-11-17* (log): the triage rows #66, #72–#77 (tested
+in `binding_triage_test.py`, or closed with the reason), a returned-array
+lifetime bug found on the way (rules library), and C++ `TypeError` at the
+seven type checks. Next: the rest of step 7 (the stack trace through a
+python subclass, `airmspi_dem`), then steps 8 to 10.
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",
@@ -2240,7 +2244,7 @@ step 4 below installs the new package. New in this phase:
 6. *Done 2026-11-17* (log). **Shelves and pickles:** `cxx_shelve`, the shim with the golden `.db`
    and `.json` shelves (`unit_test_data/golden/python`), the director
    shelves, `rpc_example.pkl`.
-7. **The inherited and cleanup items** below (the triage rows, `TypeError`,
+7. *Part 1 done 2026-11-17* (the triage rows, `TypeError`). **The inherited and cleanup items** below (the triage rows, `TypeError`,
    the stack trace through a python subclass, `airmspi_dem`).
 8. **Typing and documentation:** the stubs from `nanobind.stubgen`,
    `python/geocal/__init__.pyi`, the mypy overrides in `pyproject.toml`
@@ -3642,6 +3646,13 @@ other repositories.
   skeleton's own variables (`libskeleton_la_SOURCES`, `skeleton_cxx`), so
   geocal can't include it and lists `cxx_python_rules/lib` in
   `lib/lib.am`; worth making it project neutral before framework copies it.
+* **geocal's rules library copy has a fix the skeleton lacks** (Phase 6
+  step 7, 2026-11-17, not pushed): `cxx_python_rules/nanobind/blitz_array.h`
+  makes a numpy view returned from a method keep `self` alive
+  (`NumpyViewOwner`), since a blitz array can wrap memory the object frees
+  itself (`neverDeleteData`) and the view then read freed memory. Copy it
+  to the skeleton's `cxx_python_rules/` (with a test there), and from there
+  to cxx-python-rules when the skeleton's rules go upstream.
 * **Phase 9's wheel outside JPL** (maintainer, 2026-11-17: later): the wheel
   carries FFTW (GPL v2 or later) and GDAL's chain (LGPL and other terms).
   Decide what giving it outside JPL needs before it leaves JPL.

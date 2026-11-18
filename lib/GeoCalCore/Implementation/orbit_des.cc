@@ -513,7 +513,7 @@ AttCsattb::AttCsattb(const Orbit& Orb, double Tstep, InterpolationType Itype,
     std::shared_ptr<QuaternionOrbitData> od =
         std::dynamic_pointer_cast<QuaternionOrbitData>(Orb.orbit_data(t));
     if(!od)
-      throw Exception(
+      throw TypeError(
           "AttCsattb only works with orbits that return a QuaternionOrbitData");
     if(is_cf_)
       att(i, blitz::Range::all()) = quaternion_to_nitf(od->sc_to_cf());
@@ -552,7 +552,7 @@ AttCsattb::AttCsattb(const Orbit& Orb, const Time& Min_time,
     std::shared_ptr<QuaternionOrbitData> od =
         std::dynamic_pointer_cast<QuaternionOrbitData>(Orb.orbit_data(t));
     if(!od)
-      throw Exception(
+      throw TypeError(
           "AttCsattb only works with orbits that return a QuaternionOrbitData");
     if(is_cf_)
       att(i, blitz::Range::all()) = quaternion_to_nitf(od->sc_to_cf());

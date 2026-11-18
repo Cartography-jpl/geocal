@@ -68,7 +68,7 @@ blitz::Array<double, 2> DemMatch::surface_point(const MapInfo& Mi,
   std::shared_ptr<SurfaceImageToImageMatch> m =
       std::dynamic_pointer_cast<SurfaceImageToImageMatch>(match_);
   if(!m)
-    throw Exception("match_ must be a SurfaceImageToImageMatch.");
+    throw TypeError("match_ must be a SurfaceImageToImageMatch.");
   for(int i = 0; i < Mi.number_x_pixel(); ++i)
     for(int j = 0; j < Mi.number_y_pixel(); ++j) {
       try {

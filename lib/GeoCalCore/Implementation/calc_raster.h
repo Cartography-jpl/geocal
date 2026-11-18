@@ -49,6 +49,12 @@ public:
   //-----------------------------------------------------------------------
 
   blitz::Array<double, 2>& data_ptr() { return data; }
+
+  //-----------------------------------------------------------------------
+  /// Number of tiles kept (the Number_tile constructor argument).
+  //-----------------------------------------------------------------------
+
+  int number_tile() const { return static_cast<int>(tile.size()); }
 protected:
   mutable blitz::Array<double, 2> data;
 

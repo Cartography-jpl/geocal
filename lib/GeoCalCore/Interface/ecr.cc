@@ -91,7 +91,7 @@ Ecr::Ecr(const GroundCoordinate& Gc)
   std::shared_ptr<CartesianFixed> cf = Gc.convert_to_cf();
   Ecr* ecr = dynamic_cast<Ecr*>(cf.get());
   if(!ecr)
-    throw Exception("Ground coordinate cannot be converted to an Ecr");
+    throw TypeError("Ground coordinate cannot be converted to an Ecr");
   position = ecr->position;
 }
 

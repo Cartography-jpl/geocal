@@ -64,6 +64,7 @@ void init_calc_raster(nb::module_& m)
           "Ntileln"_a, "Ntilesmp"_a, "Number_tile"_a = 4);
     c.def(nb::init<const MapInfo&, int>(), "Mi"_a, "Number_tile"_a = 4);
     c.def(nb::init<const RasterImage&, int>(), "Img"_a, "Number_tile"_a = 4);
+    c.def_prop_ro("number_tile", &CalcRaster::number_tile, doc("number_tile"));
     c.def_prop_ro("data", nb::overload_cast<>(&CalcRaster::data_ptr),
                   doc("data_ptr"));
     cxx_python_rules_nb::printable(c);

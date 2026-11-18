@@ -23,8 +23,8 @@ void init_geocal_gdal(nb::module_& m)
         "map_info", nb::overload_cast<>(&GdalBase::map_info, nb::const_),
         [](GdalBase& self, const MapInfo& v) { self.map_info(v); },
         doc("map_info"));
-    c.def_prop_ro("raster_band", nb::overload_cast<>(&GdalBase::raster_band),
-                  doc("raster_band"));
+    // No raster_band: it is a raw GDAL object (GDALRasterBand), which has
+    // no python type (as OgrWrapper's GDAL objects, intended changes §1).
     c.def_prop_ro("linear_unit_name",
                   nb::overload_cast<>(&GdalBase::linear_unit_name, nb::const_),
                   doc("linear_unit_name"));

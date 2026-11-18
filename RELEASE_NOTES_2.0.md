@@ -204,8 +204,16 @@ Affected:
 - `IgcMsp.ground_coordinate_dem` (`igc_msp`), when given a `Dem` that
   isn't a `SimpleDem`.
 
-Errors coming from the C++ library through SWIG are still
-`RuntimeError`.
+The C++ library's type checks do the same (C++ `GeoCal::TypeError`, a
+subclass of `GeoCal::Exception`, which the python bindings turn into
+`TypeError`; other C++ errors are still `RuntimeError`):
+
+- `Ecr` from a `GroundCoordinate` that isn't an Earth one (e.g., a
+  `Planetocentric` Mars coordinate).
+- `DemMatch` with a match that isn't a `SurfaceImageToImageMatch`.
+- `OrbitCorrection`, `OrbitOffsetCorrection.orbit_correction_yprt` and the
+  NITF `AttCsattb` DES with an orbit that doesn't return
+  `QuaternionOrbitData`.
 
 Code catching `RuntimeError` to handle these cases should catch
 `TypeError` instead. Note that the generic "this point failed" handlers
@@ -348,6 +356,17 @@ AirMSPI tests in the MSPI-Shared build.
 
 ## Other changes
 
+- From python: an array returned by a C++ object (a numpy view of its
+  memory) keeps the object alive, so it stays valid after the object is
+  otherwise gone. Before, a view of memory the object freed itself (FFTW's
+  buffers, `MemoryMapArray`, `RsmLowOrderPolynomial`) read freed memory.
+- The `AutoDerivative` forms of `convert_position_and_velocity` return
+  their outputs, `(Ci, Ci_with_der, Vel_ci)` or `(Cf, Cf_with_der,
+  Vel_cf)`, as the `double` forms return `(Ci, Vel_ci)`; before they took
+  output arguments python couldn't use. `GdalBase.raster_band` (a raw GDAL
+  object python couldn't use) is no longer in python.
+- `CalcRaster.number_tile` (C++ and python), the number of tiles kept; with
+  it, `MagnifyReplicate` and `SmoothImage` can be pickled.
 - `write_shelve` and `read_shelve` with a `.xml.gz` or `.bin.gz` name work
   (the docstring said so, but the name was misread as a sqlite shelve).
 - SPICE kernels whose path is longer than 255 characters now load, as do

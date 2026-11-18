@@ -69,3 +69,7 @@ bintest.shelve_dir_test::* | missing | shelve_dir removed with the sqlite shelve
 unit.programs_help_test::test_help[shelve_dir] | missing | shelve_dir removed with the sqlite shelve
 unit.golden_shelve_test::test_golden_shelve_read[*-db] | missing | the golden .db shelves removed with the sqlite shelve (the .json ones stay)
 unit.cxx_shelve_test::* | passed | the renamed shelve tests, with .gz names and the error for a "file.db:key" name
+
+# Step 7: the triage rows (2026-11-17)
+unit.swig_misc_methods_test::test_gdal_linear_unit[*] | missing | triage #74: moved to binding_triage_test::test_gdal_linear_unit (the xfail asked GdalRasterImage; raster_band isn't bound)
+unit.binding_triage_test::* | passed | new: the triage's Phase 6 rows #66, #72-#77, the returned array lifetime fix and C++ TypeError (phase6_intended_changes.md §1, §2)

@@ -473,7 +473,7 @@ void OrbitOffsetCorrection::orbit_correction_yprt(
     auto odcorrv =
         std::dynamic_pointer_cast<QuaternionOrbitData>(orbit_data(e.first));
     if(!oduncorrv || !odcorrv)
-      throw Exception(
+      throw TypeError(
           "orbit_correction_yprt only works with QuaternionOrbitData");
     YprOrbitData ouncorr(*oduncorrv);
     YprOrbitData ocorr(*odcorrv);

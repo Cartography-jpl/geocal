@@ -109,17 +109,6 @@ def test_gdal_base_properties(unit_test_data):
     assert f.is_closed
 
 
-# Bug: the linear_unit_name and linear_unit_scale properties call methods that
-# don't exist in the wrapper (for example _v_linear_unit_name, _v_raster_band), like number_file_read
-@pytest.mark.xfail(strict=True, reason="GdalBase.linear_unit_scale etc. are broken")
-@pytest.mark.parametrize(
-    "prop", ["linear_unit_scale", "linear_unit_name", "raster_band"]
-)
-def test_gdal_linear_unit(unit_test_data, prop):
-    f = GdalRasterImage(str(unit_test_data / "dem_foot.tif"))
-    assert getattr(f, prop) is not None
-
-
 def test_image_point_display(tmp_path):
     fname = str(tmp_path / "ipd.tif")
     ipd = geocal.ImagePointDisplay(fname, "GTiff", 10, 10, GdalRasterImage.Byte)

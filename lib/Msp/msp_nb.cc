@@ -18,8 +18,7 @@ using namespace nb::literals;
 
 namespace {
 // A numpy array (a copy, C order) of a blitz array of any layout.
-template <class T, int N>
-nb::object to_numpy(const blitz::Array<T, N>& A)
+template<class T, int N> nb::object to_numpy(const blitz::Array<T, N>& A)
 {
   size_t shape[N];
   size_t n = 1;
@@ -37,7 +36,8 @@ nb::object to_numpy(const blitz::Array<T, N>& A)
       for(int j = 0; j < A.extent(1); ++j)
         data[k++] = A(A.lbound(0) + i, A.lbound(1) + j);
   }
-  nb::capsule owner(data, [](void* p) noexcept { delete[] static_cast<T*>(p); });
+  nb::capsule owner(data,
+                    [](void* p) noexcept { delete[] static_cast<T*>(p); });
   return nb::cast(nb::ndarray<nb::numpy, T>(data, N, shape, owner));
 }
 
@@ -45,25 +45,25 @@ nb::object to_numpy(const blitz::Array<T, N>& A)
 // list.
 blitz::Array<double, 1> array_1(nb::handle O)
 {
-  nb::object a = nb::module_::import_("numpy").attr("ascontiguousarray")(
-      O, "float64");
-  auto v = nb::cast<nb::ndarray<const double, nb::ndim<1>, nb::c_contig,
-                                nb::device::cpu>>(a);
+  nb::object a =
+      nb::module_::import_("numpy").attr("ascontiguousarray")(O, "float64");
+  auto v = nb::cast<
+      nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>>(a);
   blitz::Array<double, 1> res(v.shape(0));
-  for(int i = 0; i < (int) v.shape(0); ++i)
+  for(int i = 0; i < (int)v.shape(0); ++i)
     res(i) = v.data()[i];
   return res;
 }
 
 blitz::Array<double, 2> array_2(nb::handle O)
 {
-  nb::object a = nb::module_::import_("numpy").attr("ascontiguousarray")(
-      O, "float64");
-  auto v = nb::cast<nb::ndarray<const double, nb::ndim<2>, nb::c_contig,
-                                nb::device::cpu>>(a);
+  nb::object a =
+      nb::module_::import_("numpy").attr("ascontiguousarray")(O, "float64");
+  auto v = nb::cast<
+      nb::ndarray<const double, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(a);
   blitz::Array<double, 2> res(v.shape(0), v.shape(1));
-  for(int i = 0; i < (int) v.shape(0); ++i)
-    for(int j = 0; j < (int) v.shape(1); ++j)
+  for(int i = 0; i < (int)v.shape(0); ++i)
+    for(int j = 0; j < (int)v.shape(1); ++j)
       res(i, j) = v.data()[i * v.shape(1) + j];
   return res;
 }

@@ -41,7 +41,7 @@ std::shared_ptr<OrbitData> OrbitCorrection::orbit_data(Time T) const
   std::shared_ptr<QuaternionOrbitData> oc_uncorr =
       std::dynamic_pointer_cast<QuaternionOrbitData>(orb_uncorr->orbit_data(T));
   if(!oc_uncorr)
-    throw Exception("OrbitCorrection only works with orbits that return a "
+    throw TypeError("OrbitCorrection only works with orbits that return a "
                     "QuaternionOrbitData");
 
   return std::shared_ptr<OrbitData>(new QuaternionOrbitData(
@@ -55,7 +55,7 @@ OrbitCorrection::orbit_data(const TimeWithDerivative& T) const
   std::shared_ptr<QuaternionOrbitData> oc_uncorr =
       std::dynamic_pointer_cast<QuaternionOrbitData>(orb_uncorr->orbit_data(T));
   if(!oc_uncorr)
-    throw Exception("OrbitCorrection only works with orbits that return a "
+    throw TypeError("OrbitCorrection only works with orbits that return a "
                     "QuaternionOrbitData");
 
   return std::shared_ptr<OrbitData>(new QuaternionOrbitData(

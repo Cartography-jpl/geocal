@@ -2919,3 +2919,36 @@ Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit 
   `script/phase6_pytest_expected.txt`. ruff clean. `make mypy` still fails (190 errors from the nanobind
   stubs' types; that is step 8).
 
+## 2026-11-17: Phase 6 step 7, part 1 (the triage rows, `TypeError`)
+
+* **Triage rows** (`bug_triage_2026-11.md`; status in `phase6_intended_changes.md` §2), tests in the new
+  `python/tests/unit/binding_triage_test.py`:
+  * #66 `from_matrix(to_matrix())`, #72 `Vector_Camera.append` and `CombinedImageMask.mask_list`: already fixed by
+    the bindings; tested. The #72 xfail was in `tests/swig_smoke_table.py`, which pytest doesn't collect, so it
+    never ran.
+  * #73: the opaque returns are numpy arrays (or tuples of `AutoDerivative`) now; the `AutoDerivative` forms of
+    `convert_position_and_velocity` still took output arguments, now they return them.
+  * #74: the 3 xfails asked `GdalRasterImage`, which never had these; `GdalBase` (`gdal_data_base`) has
+    `linear_unit_name`/`linear_unit_scale`. `raster_band` (a `GDALRasterBand`, no python type; it raised
+    "Unable to convert function return value") is no longer bound.
+  * #75 closed: the coefficient array is read only in C++ too; `fitted_coefficent` sets it. #77 closed: no
+    `BlitzArray_*` classes.
+  * #76: `CalcRaster::number_tile()` added (C++, bound), which `MagnifyReplicate`'s and `SmoothImage`'s pickles
+    asked for; they pickle now.
+* **Found on the way, a use after free**: `f.data_out` of an `Fftw2dForward` returned from a function read
+  garbage. The caster's numpy view kept the blitz memory block alive, but FFTW's buffers (and
+  `MemoryMapArray`'s map, `RsmLowOrderPolynomial`'s member storage, `MemoryRasterImage` over a caller's pointer)
+  are `neverDeleteData`, freed by the object. The view's capsule (`NumpyViewOwner` in
+  `cxx_python_rules/nanobind/blitz_array.h`) now also holds `self` (nanobind's `cleanup_list::self()`), as
+  pybind11's `reference_internal` would; a plain `PyObject*`, since an `nb::object` member has hidden visibility
+  (`-Wattributes`). §12 reminder: the skeleton's copy needs it.
+* **`TypeError` item**: steps 1 and 2 were done (`GeoCal::TypeError`, the translator); steps 3 and 4 concerned the
+  removed C++ `IgcMsp`. Step 5: the seven type checks on an argument (`Ecr(GroundCoordinate)`, `DemMatch`,
+  `OrbitCorrection` twice, `OrbitOffsetCorrection`, `AttCsattb` twice) throw `TypeError`; the four RSM
+  `LocalRcConverter` checks stay `Exception` (an unsupported configuration). C++ test in
+  `planet_coordinate_test.cc`, python in `binding_triage_test.py`.
+* `lib/Msp/msp_nb.cc` (rifle's) wasn't clang-formatted, so `make format-check` failed; formatted (whitespace
+  only; rifle's next build compiles it).
+* `make check` 214/214; pytest 1877 passed, 0 failed, 0 xfailed; nothing unexpected against the SWIG baseline
+  after the step 7 entries; clang-tidy clean on the changed files; build with no warnings.
+

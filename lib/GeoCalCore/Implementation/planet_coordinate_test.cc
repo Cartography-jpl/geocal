@@ -7,6 +7,7 @@
 #include "orbit_data_image_ground_connection.h"
 #include "galileo_camera.h"
 #include "geodetic.h"
+#include "ecr.h"
 #include <memory>
 #include <sstream>
 
@@ -107,6 +108,8 @@ BOOST_AUTO_TEST_CASE(mars_planetocentric)
   PlanetFixed mf2(mp2);
   BOOST_CHECK(distance(mp, mp2) < 1e-8);
   BOOST_CHECK(distance(mf, mf2) < 1e-8);
+  // A Mars coordinate isn't an Earth one: the wrong type (python TypeError)
+  BOOST_CHECK_THROW(Ecr{mp}, TypeError);
 }
 
 BOOST_AUTO_TEST_CASE(other_bodies_constants)

@@ -256,17 +256,22 @@ void init_ground_coordinate(nb::module_& m)
       },
       "T"_a, "Cf"_a, "Vel_cf"_a,
       cxx_python_rules_nb::doc("GeoCal::convert_position_and_velocity"));
-  m.def("convert_position_and_velocity",
-        nb::overload_cast<const TimeWithDerivative&, const CartesianFixed&,
-                          const std::array<AutoDerivative<double>, 3>&,
-                          const std::array<AutoDerivative<double>, 3>&,
-                          std::shared_ptr<CartesianInertial>&,
-                          std::array<AutoDerivative<double>, 3>&,
-                          std::array<AutoDerivative<double>, 3>&>(
-            &convert_position_and_velocity),
-        "T"_a, "Cf"_a, "Cf_with_der"_a, "Vel_cf"_a, "Ci"_a, "Ci_with_der"_a,
-        "Vel_ci"_a,
-        cxx_python_rules_nb::doc("GeoCal::convert_position_and_velocity"));
+  // The AutoDerivative forms return their outputs too: (Ci, Ci_with_der,
+  // Vel_ci) and (Cf, Cf_with_der, Vel_cf).
+  m.def(
+      "convert_position_and_velocity",
+      [](const TimeWithDerivative& T, const CartesianFixed& Cf,
+         const std::array<AutoDerivative<double>, 3>& Cf_with_der,
+         const std::array<AutoDerivative<double>, 3>& Vel_cf) {
+        std::shared_ptr<CartesianInertial> out0{};
+        std::array<AutoDerivative<double>, 3> out1{};
+        std::array<AutoDerivative<double>, 3> out2{};
+        convert_position_and_velocity(T, Cf, Cf_with_der, Vel_cf, out0, out1,
+                                      out2);
+        return nb::make_tuple(out0, out1, out2);
+      },
+      "T"_a, "Cf"_a, "Cf_with_der"_a, "Vel_cf"_a,
+      cxx_python_rules_nb::doc("GeoCal::convert_position_and_velocity"));
   m.def(
       "convert_position_and_velocity",
       [](const Time& T, const CartesianInertial& Ci,
@@ -278,17 +283,20 @@ void init_ground_coordinate(nb::module_& m)
       },
       "T"_a, "Ci"_a, "Vel_ci"_a,
       cxx_python_rules_nb::doc("GeoCal::convert_position_and_velocity"));
-  m.def("convert_position_and_velocity",
-        nb::overload_cast<const TimeWithDerivative&, const CartesianInertial&,
-                          const std::array<AutoDerivative<double>, 3>&,
-                          const std::array<AutoDerivative<double>, 3>&,
-                          std::shared_ptr<CartesianFixed>&,
-                          std::array<AutoDerivative<double>, 3>&,
-                          std::array<AutoDerivative<double>, 3>&>(
-            &convert_position_and_velocity),
-        "T"_a, "Ci"_a, "Ci_with_der"_a, "Vel_ci"_a, "Cf"_a, "Cf_with_der"_a,
-        "Vel_cf"_a,
-        cxx_python_rules_nb::doc("GeoCal::convert_position_and_velocity"));
+  m.def(
+      "convert_position_and_velocity",
+      [](const TimeWithDerivative& T, const CartesianInertial& Ci,
+         const std::array<AutoDerivative<double>, 3>& Ci_with_der,
+         const std::array<AutoDerivative<double>, 3>& Vel_ci) {
+        std::shared_ptr<CartesianFixed> out0{};
+        std::array<AutoDerivative<double>, 3> out1{};
+        std::array<AutoDerivative<double>, 3> out2{};
+        convert_position_and_velocity(T, Ci, Ci_with_der, Vel_ci, out0, out1,
+                                      out2);
+        return nb::make_tuple(out0, out1, out2);
+      },
+      "T"_a, "Ci"_a, "Ci_with_der"_a, "Vel_ci"_a,
+      cxx_python_rules_nb::doc("GeoCal::convert_position_and_velocity"));
   nb::bind_vector<std::vector<std::shared_ptr<GroundCoordinate>>>(
       m, "Vector_GroundCoordinate");
 }

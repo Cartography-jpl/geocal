@@ -92,7 +92,7 @@ void init_geocal_time(nb::module_& m)
           }),
           "T"_a);
     c.def_static("time_pgs",
-                 nb::overload_cast<AutoDerivative<double>>(
+                 nb::overload_cast<const AutoDerivative<double>&>(
                      &TimeWithDerivative::time_pgs),
                  "pgs"_a, doc("time_pgs"));
     c.def_static("time_j2000", &TimeWithDerivative::time_j2000, "j2000"_a,

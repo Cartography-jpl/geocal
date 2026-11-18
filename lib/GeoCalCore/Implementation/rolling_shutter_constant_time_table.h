@@ -8,7 +8,7 @@ namespace GeoCal {
 
 class RollingShutterConstantTimeTable : public TimeTable {
 public:
-  RollingShutterConstantTimeTable(Time Min_time, Time Max_time,
+  RollingShutterConstantTimeTable(const Time& Min_time, const Time& Max_time,
                                   double Time_space = 40.8e-3)
     : min_t(Min_time), tspace(Time_space)
   {

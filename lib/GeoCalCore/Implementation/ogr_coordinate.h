@@ -253,7 +253,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit OgrCoordinateConverter(const std::shared_ptr<OgrWrapper> Ogr)
+  explicit OgrCoordinateConverter(const std::shared_ptr<OgrWrapper>& Ogr)
     : ogr_(Ogr)
   {
   }

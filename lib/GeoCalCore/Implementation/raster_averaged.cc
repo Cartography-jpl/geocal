@@ -239,8 +239,9 @@ void ImageMaskAveraged::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 
 AveragedImageGroundConnection::AveragedImageGroundConnection(
-    const std::shared_ptr<ImageGroundConnection> Igc, int Number_line_per_pixel,
-    int Number_sample_per_pixel, bool In_memory, bool Ignore_zero)
+    const std::shared_ptr<ImageGroundConnection>& Igc,
+    int Number_line_per_pixel, int Number_sample_per_pixel, bool In_memory,
+    bool Ignore_zero)
   : ig_(Igc), number_line_per_pixel_(Number_line_per_pixel),
     number_sample_per_pixel_(Number_sample_per_pixel), in_memory_(In_memory),
     ignore_zero_(Ignore_zero)

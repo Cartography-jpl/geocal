@@ -17,8 +17,8 @@ void init_ccorr_lsm_matcher(nb::module_& m)
             return std::make_shared<CcorrLsmMatcher>(Accept_ccorr_only);
           }),
           "Accept_ccorr_only"_a = false);
-    c.def(nb::new_([](const std::shared_ptr<ImageMatcher> Ccorr,
-                      const std::shared_ptr<ImageMatcher> LsmMatcher,
+    c.def(nb::new_([](const std::shared_ptr<ImageMatcher>& Ccorr,
+                      const std::shared_ptr<ImageMatcher>& LsmMatcher,
                       bool Accept_ccorr_only) {
             return std::make_shared<CcorrLsmMatcher>(Ccorr, LsmMatcher,
                                                      Accept_ccorr_only);

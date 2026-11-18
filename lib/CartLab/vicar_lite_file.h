@@ -68,7 +68,7 @@ public:
   {
     initialize(Fname, Access, Force_area_pixel);
   }
-  VicarLiteFile(const std::string& Fname, int Number_line, int Number_sample,
+  VicarLiteFile(std::string Fname, int Number_line, int Number_sample,
                 const std::string& Type = "BYTE");
 
   //-----------------------------------------------------------------------

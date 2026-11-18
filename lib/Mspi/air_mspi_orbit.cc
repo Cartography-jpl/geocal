@@ -5,6 +5,7 @@
 #include "aircraft_orbit_data.h"
 #include "geocal_serialize_support.h"
 #include "ecr.h"
+#include <utility>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -133,11 +134,11 @@ double AirMspiNavData::interpolate_angle(double v1, double v2, double f)
 /// Read the given file.
 //-----------------------------------------------------------------------
 
-AirMspiOrbit::AirMspiOrbit(const std::string& Fname,
+AirMspiOrbit::AirMspiOrbit(std::string Fname,
                            const std::shared_ptr<MspiGimbal>& Gim,
                            const std::shared_ptr<Datum>& D,
                            AircraftOrbitData::VerticalDefinition Def)
-  : file_name_(Fname), datum_(D), vdef_(Def), gimbal(Gim)
+  : file_name_(std::move(Fname)), datum_(D), vdef_(Def), gimbal(Gim)
 {
   data = std::make_shared<GdalRasterImage>(file_name_);
   Time epoch = Time::parse_time(data->metadata<std::string>("epoch"));
@@ -206,7 +207,7 @@ AirMspiNavData AirMspiOrbit::nav_data(int Index) const
 /// actually calculating the orbit data with.
 //-----------------------------------------------------------------------
 
-AirMspiNavData AirMspiOrbit::nav_data(Time T) const
+AirMspiNavData AirMspiOrbit::nav_data(const Time& T) const
 {
   range_check(T, min_time(), max_time());
   double x = (T - min_time()) / time_spacing();

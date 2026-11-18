@@ -232,7 +232,7 @@ OrbitOffsetCorrection::acorr(const Time& T) const
 //-----------------------------------------------------------------------
 
 OrbitOffsetCorrection::OrbitOffsetCorrection(
-    const std::shared_ptr<Orbit> Orb_uncorr, bool Outside_is_error,
+    const std::shared_ptr<Orbit>& Orb_uncorr, bool Outside_is_error,
     bool Use_local_north_coordinate, bool Fit_position_x, bool Fit_position_y,
     bool Fit_position_z, bool Fit_yaw, bool Fit_pitch, bool Fit_roll)
   : OrbitCorrection(Orb_uncorr), outside_is_error_(Outside_is_error),

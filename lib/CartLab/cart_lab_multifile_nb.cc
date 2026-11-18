@@ -59,7 +59,7 @@ void init_cart_lab_multifile(nb::module_& m)
     c.def(
         "__init__",
         [](VicarCartLabMultifileSetup* self,
-           const std::shared_ptr<MapInfo> Minfo, int Number_line_per_tile,
+           const std::shared_ptr<MapInfo>& Minfo, int Number_line_per_tile,
            int Number_sample_per_tile, int Number_tile_each_file,
            int Number_tile, bool Favor_memory_mapped, bool No_coverage_is_error,
            int No_coverage_fill_value, bool Force_area_pixel) {

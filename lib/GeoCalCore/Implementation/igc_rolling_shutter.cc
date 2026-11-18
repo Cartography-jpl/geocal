@@ -2,6 +2,7 @@
 #include "ostream_pad.h"
 #include "geocal_root.h"
 #include "geocal_serialize_support.h"
+#include <utility>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -41,7 +42,7 @@ void IgcRollingShutter::initialize(
     const std::shared_ptr<TimeTable>& Time_table,
     const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Dem>& D,
     const std::shared_ptr<RasterImage>& Img, RollDirection Roll_direction,
-    const std::string Title, const std::shared_ptr<Refraction>& Ref,
+    const std::string& Title, const std::shared_ptr<Refraction>& Ref,
     double Resolution, int Band, double Max_height)
 {
   ImageGroundConnection::initialize(
@@ -171,7 +172,7 @@ public:
   IcEq(const IgcRollingShutter& Igc, const std::shared_ptr<TimeTable>& Tt,
        const std::shared_ptr<Camera>& Cam,
        const std::shared_ptr<CartesianFixed>& P, Time Tmin, int Band)
-    : igc(Igc), tt(Tt), cam(Cam), p(P), band(Band), tmin(Tmin)
+    : igc(Igc), tt(Tt), cam(Cam), p(P), band(Band), tmin(std::move(Tmin))
   {
   }
   double operator()(const double& Toffset) const override
@@ -220,7 +221,7 @@ public:
   // image_coordinate is its inverse. (These used to take the attitude, and
   // for the derivative the position too, from the full orbit, so the round
   // trip was off by a fraction of a pixel.)
-  ScLookVector sc_look_vector(Time T) const
+  ScLookVector sc_look_vector(const Time& T) const
   {
     std::shared_ptr<QuaternionOrbitData> od = orbit_data(T);
     return od->sc_look_vector(CartesianFixedLookVector(*od->position_cf(), *p));

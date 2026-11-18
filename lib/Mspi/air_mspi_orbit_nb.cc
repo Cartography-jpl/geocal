@@ -68,8 +68,8 @@ void init_air_mspi_orbit(nb::module_& m)
           nb::overload_cast<int>(&AirMspiOrbit::nav_data, nb::const_),
           "Index"_a, doc("nav_data"));
     c.def("nav_data",
-          nb::overload_cast<Time>(&AirMspiOrbit::nav_data, nb::const_), "T"_a,
-          doc("nav_data"));
+          nb::overload_cast<const Time&>(&AirMspiOrbit::nav_data, nb::const_),
+          "T"_a, doc("nav_data"));
     c.def("orbit_data_index", &AirMspiOrbit::orbit_data_index, "Index"_a,
           doc("orbit_data_index"));
     c.def("orbit_data",

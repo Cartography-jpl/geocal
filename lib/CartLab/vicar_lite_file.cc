@@ -13,6 +13,7 @@
 #define USE_VICAR_OGR /**/
 #endif
 #include "vicar_ogr.h"
+#include <utility>
 #endif
 using namespace GeoCal;
 
@@ -246,10 +247,10 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
 /// Create a new VICAR file with the given size.
 //-----------------------------------------------------------------------
 
-VicarLiteFile::VicarLiteFile(const std::string& Fname, int Number_line,
+VicarLiteFile::VicarLiteFile(std::string Fname, int Number_line,
                              int Number_sample, const std::string& UNUSED(Type))
-  : access_(VicarLiteFile::WRITE), fname_(Fname), number_line_(Number_line),
-    number_sample_(Number_sample)
+  : access_(VicarLiteFile::WRITE), fname_(std::move(Fname)),
+    number_line_(Number_line), number_sample_(Number_sample)
 {
   throw Exception("Not implemented yet");
 }

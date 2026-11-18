@@ -15,7 +15,7 @@ namespace GeoCal {
 *******************************************************************/
 class OrbitPiecewiseCorrection : public OrbitCorrection {
 public:
-  OrbitPiecewiseCorrection(const std::shared_ptr<Orbit> Orb_uncorr,
+  OrbitPiecewiseCorrection(const std::shared_ptr<Orbit>& Orb_uncorr,
                            const std::shared_ptr<PiecewiseLinear>& E_corr,
                            const std::shared_ptr<PiecewiseLinear>& N_corr,
                            const std::shared_ptr<PiecewiseLinear>& U_corr)

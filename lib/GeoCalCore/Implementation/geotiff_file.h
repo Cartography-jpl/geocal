@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <vector>
 #include <blitz/array.h>
+#include <utility>
 
 struct TIFF;
 struct GTIF;
@@ -136,8 +137,9 @@ public:
   /// "w", or "a".
   //-----------------------------------------------------------------------
 
-  GeotiffFile(const std::string& Fname, const std::string& Mode)
-    : fname_(Fname), mode_(Mode), tif(nullptr), gtif(nullptr)
+  GeotiffFile(std::string Fname, std::string Mode)
+    : fname_(std::move(Fname)), mode_(std::move(Mode)), tif(nullptr),
+      gtif(nullptr)
   {
     init();
   }

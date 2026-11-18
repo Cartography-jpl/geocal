@@ -3,6 +3,7 @@
 #include "planet_coordinate.h"
 #include "geocal_time.h"
 #include "spice_kernel_list.h"
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -15,10 +16,11 @@ namespace GeoCal {
 *******************************************************************/
 class SpiceDem : public Dem {
 public:
-  SpiceDem(int Naif_code, const Time& Tm) : naif_code_(Naif_code), time_(Tm) {}
-  SpiceDem(int Naif_code, const Time& Tm,
-           const std::vector<std::string>& Kernel_list)
-    : naif_code_(Naif_code), time_(Tm), kernel_list_(Kernel_list)
+  SpiceDem(int Naif_code, Time Tm) : naif_code_(Naif_code), time_(std::move(Tm))
+  {
+  }
+  SpiceDem(int Naif_code, Time Tm, const std::vector<std::string>& Kernel_list)
+    : naif_code_(Naif_code), time_(std::move(Tm)), kernel_list_(Kernel_list)
   {
   }
   double distance_to_surface(const GroundCoordinate& Gp) const override

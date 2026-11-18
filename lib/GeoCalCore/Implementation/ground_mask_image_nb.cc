@@ -13,7 +13,7 @@ void init_ground_mask_image(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GroundMaskImage");
     nb::class_<GroundMaskImage, GroundMask> c(m, "GroundMaskImage", doc());
-    c.def(nb::new_([](std::shared_ptr<RasterImage> Img, int Mask_value,
+    c.def(nb::new_([](const std::shared_ptr<RasterImage>& Img, int Mask_value,
                       bool Outside_is_masked) {
             return std::make_shared<GroundMaskImage>(Img, Mask_value,
                                                      Outside_is_masked);

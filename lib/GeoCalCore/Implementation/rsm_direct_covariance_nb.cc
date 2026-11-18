@@ -2,6 +2,7 @@
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
 #include "rsm_direct_covariance.h"
+#include <utility>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -18,7 +19,7 @@ void init_rsm_direct_covariance(nb::module_& m)
     c.def(
         "base_read_tre_string",
         [](RsmDirectCovariance& self, nb::object In) -> decltype(auto) {
-          cxx_python_rules_nb::py_istream In_is(In);
+          cxx_python_rules_nb::py_istream In_is(std::move(In));
           return self.base_read_tre_string(In_is);
         },
         "In"_a, doc("base_read_tre_string"));

@@ -311,7 +311,7 @@ public:
   /// Return time from given PGS toolkit time (epoch of 1993-01-01).
   //-----------------------------------------------------------------------
 
-  static TimeWithDerivative time_pgs(const AutoDerivative<double> pgs)
+  static TimeWithDerivative time_pgs(const AutoDerivative<double>& pgs)
   {
     TimeWithDerivative res;
     res.time_pgs_ = pgs;
@@ -323,7 +323,7 @@ public:
   /// TT). Note that TT is different than UTC noon by about 64.184 seconds
   //-----------------------------------------------------------------------
 
-  static TimeWithDerivative time_j2000(const AutoDerivative<double> j2000)
+  static TimeWithDerivative time_j2000(const AutoDerivative<double>& j2000)
   {
     TimeWithDerivative res;
     // Constant here is from SPICE kernel, and is accurate to more

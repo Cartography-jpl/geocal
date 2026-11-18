@@ -215,7 +215,7 @@ private:
 class AveragedImageGroundConnection : public virtual ImageGroundConnection {
 public:
   AveragedImageGroundConnection(
-      const std::shared_ptr<ImageGroundConnection> Igc,
+      const std::shared_ptr<ImageGroundConnection>& Igc,
       int Number_line_per_pixel, int Number_sample_per_pixel,
       bool In_memory = false, bool Ignore_zero = false);
 

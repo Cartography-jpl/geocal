@@ -104,7 +104,7 @@ void init_ogr_coordinate(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::OgrCoordinateConverter");
     nb::class_<OgrCoordinateConverter, CoordinateConverter> c(
         m, "OgrCoordinateConverter", doc());
-    c.def(nb::new_([](std::shared_ptr<OgrWrapper> Ogr) {
+    c.def(nb::new_([](const std::shared_ptr<OgrWrapper>& Ogr) {
             return std::make_shared<OgrCoordinateConverter>(Ogr);
           }),
           "Ogr"_a);

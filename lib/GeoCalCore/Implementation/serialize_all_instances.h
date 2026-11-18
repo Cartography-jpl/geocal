@@ -26,6 +26,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <utility>
 
 namespace GeoCal {
 struct SerializeInstance {
@@ -135,7 +136,7 @@ void add_object(SerializeInstanceTable& Tab, const std::string& Name, Factory F,
     return serialize_write_string(std::dynamic_pointer_cast<GenericObject>(
         serialize_read_string<T>(Xml)));
   };
-  s.available = Avail;
+  s.available = std::move(Avail);
   Tab.push_back(s);
 }
 

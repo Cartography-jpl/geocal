@@ -1,5 +1,6 @@
 #pragma once
 #include "orbit.h"
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -22,7 +23,8 @@ public:
   /// https://en.wikipedia.org/wiki/Two-line_element_set).
   //-----------------------------------------------------------------------
 
-  explicit TleOrbit(const std::string& Tle) : tle_(Tle), elem_filled_in(false)
+  explicit TleOrbit(std::string Tle)
+    : tle_(std::move(Tle)), elem_filled_in(false)
   {
   }
   std::shared_ptr<OrbitData> orbit_data(Time T) const override;

@@ -23,7 +23,7 @@ void init_image_mask(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OffsetImageMask");
     nb::class_<OffsetImageMask, ImageMask> c(m, "OffsetImageMask", doc());
-    c.def(nb::new_([](const std::shared_ptr<ImageMask> Im_original,
+    c.def(nb::new_([](const std::shared_ptr<ImageMask>& Im_original,
                       double Line_offset, double Sample_offset) {
             return std::make_shared<OffsetImageMask>(Im_original, Line_offset,
                                                      Sample_offset);

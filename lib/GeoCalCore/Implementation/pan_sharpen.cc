@@ -130,9 +130,10 @@ PanSharpen::PanSharpen(const std::shared_ptr<RasterImage>& Pan,
   initialize(pan_ig, ms_ig, remove_rpc, Log_progress);
 }
 
-void PanSharpen::initialize(const std::shared_ptr<ImageGroundConnection> Pan_ig,
-                            const std::shared_ptr<ImageGroundConnection> Ms_ig,
-                            bool Remove_rpc, bool Log_progress)
+void PanSharpen::initialize(
+    const std::shared_ptr<ImageGroundConnection>& Pan_ig,
+    const std::shared_ptr<ImageGroundConnection>& Ms_ig, bool Remove_rpc,
+    bool Log_progress)
 {
   firstIndex i1;
   secondIndex i2;

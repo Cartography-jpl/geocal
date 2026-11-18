@@ -1,5 +1,6 @@
 #pragma once
 #include "orbit.h" // Definition of Orbit
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -14,10 +15,10 @@ public:
   /// degrees per second.
   //-----------------------------------------------------------------------
 
-  GroundMspiOrbit(const Time& Start_time,
-                  std::shared_ptr<GroundCoordinate>& Pos, double Azimuth,
-                  double Start_elevation_angle, double Rotation_rate)
-    : tstart(Start_time), pos(Pos), azimuth_(Azimuth),
+  GroundMspiOrbit(Time Start_time, std::shared_ptr<GroundCoordinate>& Pos,
+                  double Azimuth, double Start_elevation_angle,
+                  double Rotation_rate)
+    : tstart(std::move(Start_time)), pos(Pos), azimuth_(Azimuth),
       start_elevation_angle_(Start_elevation_angle),
       rotation_rate_(Rotation_rate)
   {

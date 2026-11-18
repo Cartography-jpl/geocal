@@ -19,7 +19,7 @@ void init_image_mask_image(nb::module_& m)
         .value("OUTSIDE_NOT_MASKED", ImageMaskImage::OUTSIDE_NOT_MASKED)
         .value("OUTSIDE_ERROR", ImageMaskImage::OUTSIDE_ERROR)
         .export_values();
-    c.def(nb::new_([](std::shared_ptr<RasterImage> Img, int Mask_value,
+    c.def(nb::new_([](const std::shared_ptr<RasterImage>& Img, int Mask_value,
                       ImageMaskImage::OutsideHandling Handling) {
             return std::make_shared<ImageMaskImage>(Img, Mask_value, Handling);
           }),

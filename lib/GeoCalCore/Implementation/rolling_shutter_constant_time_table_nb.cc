@@ -14,7 +14,8 @@ void init_rolling_shutter_constant_time_table(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::RollingShutterConstantTimeTable");
     nb::class_<RollingShutterConstantTimeTable, TimeTable> c(
         m, "RollingShutterConstantTimeTable", doc());
-    c.def(nb::new_([](Time Min_time, Time Max_time, double Time_space) {
+    c.def(nb::new_([](const Time& Min_time, const Time& Max_time,
+                      double Time_space) {
             return std::make_shared<RollingShutterConstantTimeTable>(
                 Min_time, Max_time, Time_space);
           }),

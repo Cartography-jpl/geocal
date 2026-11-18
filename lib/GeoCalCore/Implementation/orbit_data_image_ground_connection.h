@@ -23,7 +23,7 @@ public:
   OrbitDataImageGroundConnection(
       const std::shared_ptr<OrbitData>& Od, const std::shared_ptr<Camera>& Cam,
       const std::shared_ptr<Dem>& D, const std::shared_ptr<RasterImage>& Img,
-      const std::string Title = "",
+      const std::string& Title = "",
       const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
       const std::shared_ptr<VelocityAberration>& Vabb =
           std::shared_ptr<VelocityAberration>(),
@@ -47,7 +47,7 @@ public:
   OrbitDataImageGroundConnection(
       const std::shared_ptr<Orbit>& Orb, const Time& Tm,
       const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Dem>& D,
-      const std::shared_ptr<RasterImage>& Img, const std::string Title = "",
+      const std::shared_ptr<RasterImage>& Img, const std::string& Title = "",
       const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
       const std::shared_ptr<VelocityAberration>& Vabb =
           std::shared_ptr<VelocityAberration>(),

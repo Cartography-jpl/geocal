@@ -32,7 +32,8 @@ void init_frame_coordinate(nb::module_& m)
         m, "FrameCoordinateWithDerivative", doc(), nb::dynamic_attr());
     c.def(nb::new_(
         []() { return std::make_shared<FrameCoordinateWithDerivative>(); }));
-    c.def(nb::new_([](AutoDerivative<double> L, AutoDerivative<double> S) {
+    c.def(nb::new_([](const AutoDerivative<double>& L,
+                      const AutoDerivative<double>& S) {
             return std::make_shared<FrameCoordinateWithDerivative>(L, S);
           }),
           "L"_a, "S"_a);

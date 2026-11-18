@@ -1,5 +1,6 @@
 #pragma once
 #include "camera_radial_distortion.h"
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -19,8 +20,8 @@ public:
       const blitz::Array<double, 1>& Tinv_off,
       const blitz::Array<double, 2>& Tinv_m)
     : CameraRadialDistortion(
-          Frame_to_sc_q, K_distort, Number_line, Number_sample, Line_pitch,
-          Sample_pitch, Focal_length,
+          std::move(Frame_to_sc_q), K_distort, Number_line, Number_sample,
+          Line_pitch, Sample_pitch, Focal_length,
           FrameCoordinate(Number_line / 2, Number_sample / 2)),
       bin_mode_(Bin_mode), ccd_off_(Ccd_off), ccd_cen_(Ccd_cen),
       t_off_(T_off.copy()), tinv_off_(Tinv_off.copy()), t_m_(T_m.copy()),

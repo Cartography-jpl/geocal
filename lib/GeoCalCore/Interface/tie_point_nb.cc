@@ -113,15 +113,16 @@ void init_tie_point(nb::module_& m)
     c.def("__getitem__", [wrap](const TiePointCollection& self, Py_ssize_t i) {
       return self[wrap(self, i)];
     });
-    c.def("__getitem__", [](const TiePointCollection& self, nb::slice sl) {
-      auto [start, stop, step, len] = sl.compute(self.size());
-      std::vector<TPtr> res;
-      res.reserve(len);
-      for(std::size_t k = 0; k < len; ++k)
-        res.push_back(self[static_cast<std::size_t>(
-            start + static_cast<Py_ssize_t>(k) * step)]);
-      return res;
-    });
+    c.def("__getitem__",
+          [](const TiePointCollection& self, const nb::slice& sl) {
+            auto [start, stop, step, len] = sl.compute(self.size());
+            std::vector<TPtr> res;
+            res.reserve(len);
+            for(std::size_t k = 0; k < len; ++k)
+              res.push_back(self[static_cast<std::size_t>(
+                  start + static_cast<Py_ssize_t>(k) * step)]);
+            return res;
+          });
     c.def("__setitem__", [wrap](TiePointCollection& self, Py_ssize_t i,
                                 const TPtr& V) { self[wrap(self, i)] = V; });
     c.def("__delitem__", [wrap](TiePointCollection& self, Py_ssize_t i) {

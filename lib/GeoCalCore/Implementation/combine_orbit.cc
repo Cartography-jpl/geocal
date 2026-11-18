@@ -178,10 +178,11 @@ std::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
 
   // Binary search: find first orbit with min_time > T
   // NOLINTBEGIN(modernize-use-ranges): comparator mixes types
-  auto upper = std::upper_bound(orb_list_.begin(), orb_list_.end(), T,
-                                [](Time t, const std::shared_ptr<Orbit>& orb) {
-                                  return t < orb->min_time();
-                                });
+  auto upper =
+      std::upper_bound(orb_list_.begin(), orb_list_.end(), T,
+                       [](const Time& t, const std::shared_ptr<Orbit>& orb) {
+                         return t < orb->min_time();
+                       });
   // NOLINTEND(modernize-use-ranges)
 
   // Candidate is the orbit just before upper

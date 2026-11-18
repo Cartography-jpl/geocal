@@ -18,7 +18,7 @@ namespace GeoCal {
 *******************************************************************/
 class OrbitTimeShift : public Orbit {
 public:
-  OrbitTimeShift(const std::shared_ptr<Orbit> Orbit_original,
+  OrbitTimeShift(const std::shared_ptr<Orbit>& Orbit_original,
                  double Time_shift);
   std::shared_ptr<OrbitData> orbit_data(Time T) const override;
   std::shared_ptr<OrbitData>

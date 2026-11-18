@@ -1,6 +1,7 @@
 #pragma once
 #include "time_table.h"
 #include <map>
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -65,7 +66,7 @@ private:
   struct Interval {
     Interval() = default;
     Interval(Time Tstart, int Lstart, double Tspace)
-      : tstart(Tstart), lstart(Lstart), tspace(Tspace)
+      : tstart(std::move(Tstart)), lstart(Lstart), tspace(Tspace)
     {
     }
     Time tstart;

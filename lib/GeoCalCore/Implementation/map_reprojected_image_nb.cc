@@ -14,7 +14,7 @@ void init_map_reprojected_image(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MapReprojectedImage");
     nb::class_<MapReprojectedImage, RasterImageVariable> c(
         m, "MapReprojectedImage", doc());
-    c.def(nb::new_([](const std::shared_ptr<RasterImage> Img_in,
+    c.def(nb::new_([](const std::shared_ptr<RasterImage>& Img_in,
                       const MapInfo& Mi, int Line_avg, int Sample_avg) {
             return std::make_shared<MapReprojectedImage>(Img_in, Mi, Line_avg,
                                                          Sample_avg);

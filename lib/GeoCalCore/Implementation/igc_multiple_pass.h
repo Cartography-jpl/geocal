@@ -48,7 +48,7 @@ public:
   {
   }
 
-  void add_igc(const std::shared_ptr<IgcCollection> Igccol)
+  void add_igc(const std::shared_ptr<IgcCollection>& Igccol)
   {
     igc_list.push_back(Igccol);
   }

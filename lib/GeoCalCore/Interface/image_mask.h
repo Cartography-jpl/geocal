@@ -52,7 +52,7 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  OffsetImageMask(const std::shared_ptr<ImageMask> Im_original,
+  OffsetImageMask(const std::shared_ptr<ImageMask>& Im_original,
                   double Line_offset, double Sample_offset)
     : im_(Im_original), line_offset_(Line_offset), sample_offset_(Sample_offset)
   {

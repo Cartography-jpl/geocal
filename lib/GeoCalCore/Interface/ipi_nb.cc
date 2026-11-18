@@ -13,8 +13,9 @@ void init_ipi(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Ipi");
     nb::class_<Ipi> c(m, "Ipi", doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::shared_ptr<Orbit>& Orb,
-                      const std::shared_ptr<Camera>& Cam, int Band, Time Tmin,
-                      Time Tmax, const std::shared_ptr<TimeTable>& Tt,
+                      const std::shared_ptr<Camera>& Cam, int Band,
+                      const Time& Tmin, const Time& Tmax,
+                      const std::shared_ptr<TimeTable>& Tt,
                       const std::shared_ptr<Refraction>& Ref,
                       const std::shared_ptr<VelocityAberration>& Vabb,
                       double Local_time_window_size, double Root_min_separation,

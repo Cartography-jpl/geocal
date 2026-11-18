@@ -5,6 +5,7 @@
 #include "air_mspi_file.h"
 #ifdef HAVE_MSPI_SHARED
 #include "MSPI-Shared/File/L1B1File/src/l1b1_reader.h"
+#include <utility>
 #endif
 
 using namespace GeoCal;
@@ -50,12 +51,12 @@ std::shared_ptr<MSPI::Shared::L1B1Reader> AirMspiL1b1File::l1b1_reader() const
 //-----------------------------------------------------------------------
 
 AirMspiL1b1File::AirMspiL1b1File(
-    const std::string& Fname, [[maybe_unused]] const std::string& Swath_to_use,
+    std::string Fname, [[maybe_unused]] const std::string& Swath_to_use,
     int Min_l1b1_line, [[maybe_unused]] int Max_l1b1_line,
     [[maybe_unused]] int Tile_number_line,
     [[maybe_unused]] int Tile_number_sample,
     [[maybe_unused]] unsigned int Number_tile)
-  : fname(Fname), min_l1b1_line(Min_l1b1_line)
+  : fname(std::move(Fname)), min_l1b1_line(Min_l1b1_line)
 {
 #ifdef HAVE_MSPI_SHARED
   std::shared_ptr<MSPI::Shared::L1B1Reader> l1read = l1b1_reader();

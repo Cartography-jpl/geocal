@@ -6,6 +6,7 @@
 #include "aircraft_orbit_data.h"
 // Definition of VerticalDefinition.
 #include "air_mspi_file.h"
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -52,7 +53,7 @@ private:
 class AirMspiOrbit : public Orbit, public Observer<MspiGimbal> {
 public:
   AirMspiOrbit(
-      const std::string& Fname, const std::shared_ptr<MspiGimbal>& Gim,
+      std::string Fname, const std::shared_ptr<MspiGimbal>& Gim,
       const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>(new NoDatum()),
       AircraftOrbitData::VerticalDefinition Def =
           AircraftOrbitData::GEODETIC_VERTICAL);
@@ -88,7 +89,7 @@ public:
   }
 
   AirMspiNavData nav_data(int Index) const;
-  AirMspiNavData nav_data(Time T) const;
+  AirMspiNavData nav_data(const Time& T) const;
 
   //-----------------------------------------------------------------------
   /// Return the gimbal position at time T in degrees.
@@ -96,7 +97,7 @@ public:
 
   double gimbal_position(Time T) const
   {
-    return nav_data(T).gimbal_pos * GeoCal::Constant::rad_to_deg;
+    return nav_data(std::move(T)).gimbal_pos * GeoCal::Constant::rad_to_deg;
   }
 
   std::shared_ptr<QuaternionOrbitData> orbit_data_index(int Index) const;

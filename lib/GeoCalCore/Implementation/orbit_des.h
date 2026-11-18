@@ -46,7 +46,7 @@ public:
     CARTESIAN_INERTIAL = 2
   };
   enum EphemerisSource { PREDICTED = 0, ACTUAL = 1, REFINED = 2 };
-  PosCsephb(const blitz::Array<double, 2>& Pos, const Time& Tmin, double Tstep,
+  PosCsephb(const blitz::Array<double, 2>& Pos, Time Tmin, double Tstep,
             bool Is_cf, InterpolationType Itype = LINEAR,
             LagrangeOrder Lagrange_order = NO_LAGRANGE,
             EphemerisDataQuality E_quality = EPHEMERIS_QUALITY_GOOD,
@@ -57,8 +57,8 @@ public:
             EphemerisSource E_source = ACTUAL,
             PositionType P_type = SAME_AS_ORBIT);
 
-  PosCsephb(const Orbit& Orb, const Time& Min_time, const Time& Max_time,
-            double Tstep, InterpolationType Itype = LINEAR,
+  PosCsephb(const Orbit& Orb, Time Min_time, const Time& Max_time, double Tstep,
+            InterpolationType Itype = LINEAR,
             LagrangeOrder Lagrange_order = NO_LAGRANGE,
             EphemerisDataQuality E_quality = EPHEMERIS_QUALITY_GOOD,
             EphemerisSource E_source = ACTUAL,
@@ -204,7 +204,7 @@ public:
     CARTESIAN_FIXED = 1,
     CARTESIAN_INERTIAL = 2
   };
-  AttCsattb(const blitz::Array<double, 2>& Att, const Time& Tmin, double Tstep,
+  AttCsattb(const blitz::Array<double, 2>& Att, Time Tmin, double Tstep,
             bool Is_cf, InterpolationType Itype = LINEAR,
             LagrangeOrder Lagrange_order = NO_LAGRANGE,
             AttitudeDataQuality A_quality = ATTITUDE_QUALITY_GOOD,
@@ -214,8 +214,8 @@ public:
             AttitudeDataQuality A_quality = ATTITUDE_QUALITY_GOOD,
             AttitudeSource A_source = ACTUAL,
             AttitudeType A_type = SAME_AS_ORBIT);
-  AttCsattb(const Orbit& Orb, const Time& Min_time, const Time& Max_time,
-            double Tstep, InterpolationType Itype = LINEAR,
+  AttCsattb(const Orbit& Orb, Time Min_time, const Time& Max_time, double Tstep,
+            InterpolationType Itype = LINEAR,
             LagrangeOrder Lagrange_order = NO_LAGRANGE,
             AttitudeDataQuality A_quality = ATTITUDE_QUALITY_GOOD,
             AttitudeSource A_source = ACTUAL,

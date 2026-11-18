@@ -24,7 +24,7 @@ void init_quaternion_camera(nb::module_& m)
         .value("INCREASE_IS_NEGATIVE", QuaternionCamera::INCREASE_IS_NEGATIVE)
         .export_values();
     c.def(
-        nb::new_([](boost::math::quaternion<double> frame_to_sc_q,
+        nb::new_([](const boost::math::quaternion<double>& frame_to_sc_q,
                     double Number_line, double Number_sample, double Line_pitch,
                     double Sample_pitch, double Focal_length,
                     const FrameCoordinate& Principal_point,
@@ -42,7 +42,7 @@ void init_quaternion_camera(nb::module_& m)
         "Line_direction"_a = QuaternionCamera::INCREASE_IS_POSITIVE,
         "Sample_direction"_a = QuaternionCamera::INCREASE_IS_POSITIVE);
     c.def(
-        nb::new_([](boost::math::quaternion<double> frame_to_sc_q,
+        nb::new_([](const boost::math::quaternion<double>& frame_to_sc_q,
                     double Number_line, double Number_sample, double Line_pitch,
                     double Sample_pitch, double Focal_length,
                     const FrameCoordinate& Principal_point,

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <limits>
 #include <memory>
+#include <utility>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -676,8 +677,8 @@ Rpc::ground_coordinate(const ImageCoordinate& Ic, double Height) const
 
   class RpcEq : public VFunctorWithDerivative {
   public:
-    RpcEq(const Rpc& R, const ImageCoordinate& Ic, double Height)
-      : r_(R), ic_(Ic), h_(Height)
+    RpcEq(const Rpc& R, ImageCoordinate Ic, double Height)
+      : r_(R), ic_(std::move(Ic)), h_(Height)
     {
     }
     blitz::Array<double, 1>

@@ -28,7 +28,7 @@ public:
       orb = std::make_shared<OrbitOffsetCorrection>(orb_uncorr);
     }
   }
-  boost::math::quaternion<double> sc_to_sc_corr(Time T) const
+  boost::math::quaternion<double> sc_to_sc_corr(const Time& T) const
   {
     std::shared_ptr<QuaternionOrbitData> od =
         std::dynamic_pointer_cast<QuaternionOrbitData>(orb->orbit_data(T));
@@ -40,7 +40,7 @@ public:
     return conj(conj(od_uncorr->sc_to_cf()) * od->sc_to_cf());
   }
   boost::math::quaternion<AutoDerivative<double>>
-  sc_to_sc_corr_with_derivative(TimeWithDerivative T) const
+  sc_to_sc_corr_with_derivative(const TimeWithDerivative& T) const
   {
     std::shared_ptr<QuaternionOrbitData> od =
         std::dynamic_pointer_cast<QuaternionOrbitData>(orb->orbit_data(T));

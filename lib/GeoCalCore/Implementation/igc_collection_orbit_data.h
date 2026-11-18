@@ -51,7 +51,7 @@ public:
   /// the end of our collection.
   //-----------------------------------------------------------------------
 
-  void add_image(const std::shared_ptr<RasterImage>& Img, const Time Tm,
+  void add_image(const std::shared_ptr<RasterImage>& Img, const Time& Tm,
                  const std::string& Title)
   {
     img_list.push_back(Img);

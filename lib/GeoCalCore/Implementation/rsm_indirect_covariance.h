@@ -1,6 +1,7 @@
 #pragma once
 #include "printable.h"
 #include <memory>
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -11,12 +12,12 @@ namespace GeoCal {
 class RsmIndirectCovariance : public Printable<RsmIndirectCovariance> {
 public:
   explicit RsmIndirectCovariance(
-      const std::string& Image_identifier = "",
-      const std::string& Rsm_support_data_edition = "fake-1",
-      const std::string& Triangulation_id = "")
-    : image_identifier_(Image_identifier),
-      rsm_support_data_edition_(Rsm_support_data_edition),
-      triangulation_id_(Triangulation_id)
+      std::string Image_identifier = "",
+      std::string Rsm_support_data_edition = "fake-1",
+      std::string Triangulation_id = "")
+    : image_identifier_(std::move(Image_identifier)),
+      rsm_support_data_edition_(std::move(Rsm_support_data_edition)),
+      triangulation_id_(std::move(Triangulation_id))
   {
   }
 

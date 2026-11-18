@@ -1,6 +1,7 @@
 #pragma once
 #include "image_coordinate.h"
 #include <memory>
+#include <utility>
 
 namespace GeoCal {
 class ImageGroundConnection;
@@ -14,10 +15,10 @@ class CoordinateConverter;
 
 class RsmBase : public Printable<RsmBase> {
 public:
-  explicit RsmBase(const std::string& Image_identifier = "",
-                   const std::string& Rsm_support_data_edition = "fake-1")
-    : image_identifier_(Image_identifier),
-      rsm_support_data_edition_(Rsm_support_data_edition)
+  explicit RsmBase(std::string Image_identifier = "",
+                   std::string Rsm_support_data_edition = "fake-1")
+    : image_identifier_(std::move(Image_identifier)),
+      rsm_support_data_edition_(std::move(Rsm_support_data_edition))
   {
   }
 

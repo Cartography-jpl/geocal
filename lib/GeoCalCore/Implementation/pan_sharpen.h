@@ -35,8 +35,8 @@ public:
 protected:
   void calc(int Start_line, int Start_sample) const override;
 private:
-  void initialize(const std::shared_ptr<ImageGroundConnection> Pan_ig,
-                  const std::shared_ptr<ImageGroundConnection> Ms_ig,
+  void initialize(const std::shared_ptr<ImageGroundConnection>& Pan_ig,
+                  const std::shared_ptr<ImageGroundConnection>& Ms_ig,
                   bool Remove_rpc, bool Log_progress);
   std::shared_ptr<PanSharpenHelper> phelp;
   blitz::Array<double, 3> to_hcs(const blitz::Array<double, 3>& ncs) const;

@@ -89,8 +89,8 @@ void TimeTable::time_acquisition(const Time& T, const FrameCoordinate& Fc,
 /// Note Time_space can be negative, and Time_max_line < Time_min_line
 //-----------------------------------------------------------------------
 
-ConstantSpacingTimeTable::ConstantSpacingTimeTable(Time Time_min_line,
-                                                   Time Time_max_line,
+ConstantSpacingTimeTable::ConstantSpacingTimeTable(const Time& Time_min_line,
+                                                   const Time& Time_max_line,
                                                    double Time_space)
   : t_min_line(Time_min_line), tspace(Time_space)
 {
@@ -181,7 +181,7 @@ void ConstantSpacingTimeTable::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 
 ConstantSpacingFrameletTimeTable::ConstantSpacingFrameletTimeTable(
-    Time Time_min_line, Time Time_max_line, int Framelet_size,
+    const Time& Time_min_line, const Time& Time_max_line, int Framelet_size,
     double Time_space)
   : t_min_line(Time_min_line), framelet_size_(Framelet_size), tspace(Time_space)
 {

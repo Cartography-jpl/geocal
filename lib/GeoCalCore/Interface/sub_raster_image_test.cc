@@ -9,6 +9,7 @@
 #include "geocal_exception.h"
 #include <memory>
 #include <sstream>
+#include <utility>
 
 using namespace GeoCal;
 
@@ -74,7 +75,8 @@ namespace {
 // MemoryRasterImage with a MapInfo, and optionally an Rpc
 class RpcMemoryImage : public MemoryRasterImage {
 public:
-  RpcMemoryImage(const MapInfo& Mi, const Rpc& R) : MemoryRasterImage(Mi), r(R)
+  RpcMemoryImage(const MapInfo& Mi, Rpc R)
+    : MemoryRasterImage(Mi), r(std::move(R))
   {
   }
   bool has_rpc() const override { return true; }

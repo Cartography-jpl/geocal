@@ -1,6 +1,7 @@
 #pragma once
 #include "ground_mask.h"
 #include "raster_image.h"
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -28,7 +29,8 @@ public:
 
   explicit GroundMaskImage(std::shared_ptr<RasterImage> Img, int Mask_value = 0,
                            bool Outside_is_masked = false)
-    : img(Img), maskv(Mask_value), outside_is_masked_(Outside_is_masked)
+    : img(std::move(Img)), maskv(Mask_value),
+      outside_is_masked_(Outside_is_masked)
   {
   }
 

@@ -16,7 +16,7 @@ void init_camera_radial_distortion(nb::module_& m)
     nb::class_<CameraRadialDistortion, QuaternionCamera> c(
         m, "CameraRadialDistortion", doc());
     c.def(nb::new_(
-              [](boost::math::quaternion<double> Frame_to_sc_q,
+              [](const boost::math::quaternion<double>& Frame_to_sc_q,
                  const blitz::Array<double, 1>& K_distort, double Number_line,
                  double Number_sample, double Line_pitch, double Sample_pitch,
                  double Focal_length, const FrameCoordinate& Principal_point,
@@ -35,7 +35,7 @@ void init_camera_radial_distortion(nb::module_& m)
           "Line_direction"_a = QuaternionCamera::INCREASE_IS_POSITIVE,
           "Sample_direction"_a = QuaternionCamera::INCREASE_IS_POSITIVE);
     c.def(nb::new_(
-              [](boost::math::quaternion<double> Frame_to_sc_q,
+              [](const boost::math::quaternion<double>& Frame_to_sc_q,
                  const blitz::Array<double, 1>& K_distort, double Number_line,
                  double Number_sample, double Line_pitch, double Sample_pitch,
                  double Focal_length, const FrameCoordinate& Principal_point,

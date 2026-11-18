@@ -112,7 +112,7 @@ void init_raster_averaged(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::AveragedImageGroundConnection");
     nb::class_<AveragedImageGroundConnection> c(
         m, "AveragedImageGroundConnection", doc(), nb::dynamic_attr());
-    c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection> Igc,
+    c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,
                       int Number_line_per_pixel, int Number_sample_per_pixel,
                       bool In_memory, bool Ignore_zero) {
             return std::make_shared<AveragedImageGroundConnection>(

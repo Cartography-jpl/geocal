@@ -20,7 +20,7 @@ void init_orbit_data_image_ground_connection(nb::module_& m)
                       const std::shared_ptr<Camera>& Cam,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
-                      const std::string Title,
+                      const std::string& Title,
                       const std::shared_ptr<Refraction>& Ref,
                       const std::shared_ptr<VelocityAberration>& Vabb,
                       double Resolution, int Band, double Max_height) {
@@ -36,7 +36,7 @@ void init_orbit_data_image_ground_connection(nb::module_& m)
                       const std::shared_ptr<Camera>& Cam,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
-                      const std::string Title,
+                      const std::string& Title,
                       const std::shared_ptr<Refraction>& Ref,
                       const std::shared_ptr<VelocityAberration>& Vabb,
                       double Resolution, int Band, double Max_height) {

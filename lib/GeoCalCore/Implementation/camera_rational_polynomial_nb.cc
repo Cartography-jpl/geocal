@@ -16,7 +16,7 @@ void init_camera_rational_polynomial(nb::module_& m)
     nb::class_<CameraRationalPolyomial, QuaternionCamera> c(
         m, "CameraRationalPolyomial", doc());
     c.def(nb::new_([](int Nu, int Nv, double Xi, double U0, double V0,
-                      boost::math::quaternion<double> Pld_q_c,
+                      const boost::math::quaternion<double>& Pld_q_c,
                       const blitz::Array<double, 2>& Kappa,
                       const blitz::Array<double, 2>& Kappa_inverse) {
             return std::make_shared<CameraRationalPolyomial>(

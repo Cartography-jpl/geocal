@@ -75,7 +75,7 @@ protected:
   /// once.
   //-----------------------------------------------------------------------
 
-  explicit CartLabMultifile(const std::string& Dir,
+  explicit CartLabMultifile(std::string Dir,
                             const std::string& Dir_env_variable = "",
                             int Number_line_per_tile = -1,
                             int Number_sample_per_tile = -1,
@@ -238,7 +238,7 @@ private:
 class VicarCartLabMultifileSetup : public VicarCartLabMultifile {
 public:
   explicit VicarCartLabMultifileSetup(
-      const std::shared_ptr<MapInfo> Minfo, int Number_line_per_tile = 100,
+      const std::shared_ptr<MapInfo>& Minfo, int Number_line_per_tile = 100,
       int Number_sample_per_tile = -1, int Number_tile_each_file = 4,
       int Number_tile = 4, bool Favor_memory_mapped = true,
       bool No_coverage_is_error = true, int No_coverage_fill_value = -1,

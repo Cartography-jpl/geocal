@@ -3,6 +3,7 @@
 #include "spice_helper.h"
 #include "planet_coordinate.h"
 #include <filesystem>
+#include <utility>
 
 using namespace GeoCal;
 
@@ -36,13 +37,13 @@ GEOCAL_IMPLEMENT(SpicePlanetOrbit);
 /// kernel) giving the orientation of the frame with the target.
 //-----------------------------------------------------------------------
 
-SpicePlanetOrbit::SpicePlanetOrbit(
-    const std::string& Target_name,
-    const std::string& Spacecraft_reference_frame_name, int Naif_id,
-    const std::string& Abcorr)
-  : target_name_(Target_name),
-    spacecraft_reference_frame_name_(Spacecraft_reference_frame_name),
-    naif_id_(Naif_id), abcorr_(Abcorr)
+SpicePlanetOrbit::SpicePlanetOrbit(std::string Target_name,
+                                   std::string Spacecraft_reference_frame_name,
+                                   int Naif_id, std::string Abcorr)
+  : target_name_(std::move(Target_name)),
+    spacecraft_reference_frame_name_(
+        std::move(Spacecraft_reference_frame_name)),
+    naif_id_(Naif_id), abcorr_(std::move(Abcorr))
 {
 }
 
@@ -68,24 +69,26 @@ SpicePlanetOrbit::SpicePlanetOrbit(
 /// this class won't be doing what you want.
 //-----------------------------------------------------------------------
 
-SpicePlanetOrbit::SpicePlanetOrbit(
-    const std::string& Target_name,
-    const std::string& Spacecraft_reference_frame_name,
-    const std::vector<std::string>& Kernel_list, int Naif_id,
-    const std::string& Abcorr)
-  : target_name_(Target_name),
-    spacecraft_reference_frame_name_(Spacecraft_reference_frame_name),
-    kernel_list_(Kernel_list), naif_id_(Naif_id), abcorr_(Abcorr)
+SpicePlanetOrbit::SpicePlanetOrbit(std::string Target_name,
+                                   std::string Spacecraft_reference_frame_name,
+                                   const std::vector<std::string>& Kernel_list,
+                                   int Naif_id, std::string Abcorr)
+  : target_name_(std::move(Target_name)),
+    spacecraft_reference_frame_name_(
+        std::move(Spacecraft_reference_frame_name)),
+    kernel_list_(Kernel_list), naif_id_(Naif_id), abcorr_(std::move(Abcorr))
 {
 }
 
-SpicePlanetOrbit::SpicePlanetOrbit(
-    const std::string& Target_name,
-    const std::string& Spacecraft_reference_frame_name,
-    const SpiceKernelList& Kernel_list, int Naif_id, const std::string& Abcorr)
-  : target_name_(Target_name),
-    spacecraft_reference_frame_name_(Spacecraft_reference_frame_name),
-    kernel_list_(Kernel_list), naif_id_(Naif_id), abcorr_(Abcorr)
+SpicePlanetOrbit::SpicePlanetOrbit(std::string Target_name,
+                                   std::string Spacecraft_reference_frame_name,
+                                   SpiceKernelList Kernel_list, int Naif_id,
+                                   std::string Abcorr)
+  : target_name_(std::move(Target_name)),
+    spacecraft_reference_frame_name_(
+        std::move(Spacecraft_reference_frame_name)),
+    kernel_list_(std::move(Kernel_list)), naif_id_(Naif_id),
+    abcorr_(std::move(Abcorr))
 {
 }
 

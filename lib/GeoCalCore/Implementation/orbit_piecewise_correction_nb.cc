@@ -14,7 +14,7 @@ void init_orbit_piecewise_correction(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::OrbitPiecewiseCorrection");
     nb::class_<OrbitPiecewiseCorrection, OrbitCorrection> c(
         m, "OrbitPiecewiseCorrection", doc());
-    c.def(nb::new_([](const std::shared_ptr<Orbit> Orb_uncorr,
+    c.def(nb::new_([](const std::shared_ptr<Orbit>& Orb_uncorr,
                       const std::shared_ptr<PiecewiseLinear>& E_corr,
                       const std::shared_ptr<PiecewiseLinear>& N_corr,
                       const std::shared_ptr<PiecewiseLinear>& U_corr) {

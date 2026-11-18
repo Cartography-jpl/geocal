@@ -16,14 +16,14 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmBSubgroup");
     nb::class_<RsmBSubgroup> c(m, "RsmBSubgroup", doc(), nb::dynamic_attr());
     c.def(nb::new_([]() { return std::make_shared<RsmBSubgroup>(); }));
-    c.def(nb::new_([](const blitz::Array<double, 2> Cov,
+    c.def(nb::new_([](const blitz::Array<double, 2>& Cov,
                       int Time_correlation_domain_flag,
-                      const blitz::Array<double, 2> Time_correlation) {
+                      const blitz::Array<double, 2>& Time_correlation) {
             return std::make_shared<RsmBSubgroup>(
                 Cov, Time_correlation_domain_flag, Time_correlation);
           }),
           "Cov"_a, "Time_correlation_domain_flag"_a, "Time_correlation"_a);
-    c.def(nb::new_([](const blitz::Array<double, 2> Cov,
+    c.def(nb::new_([](const blitz::Array<double, 2>& Cov,
                       int Time_correlation_domain_flag, double A, double alpha,
                       double beta, double T) {
             return std::make_shared<RsmBSubgroup>(
@@ -61,14 +61,14 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
                                           nb::dynamic_attr());
     c.def(
         nb::new_([]() { return std::make_shared<RsmBUnmodeledCovariance>(); }));
-    c.def(nb::new_([](const blitz::Array<double, 2> Cov,
-                      const blitz::Array<double, 2> Row_time_correlation,
-                      const blitz::Array<double, 2> Col_time_correlation) {
+    c.def(nb::new_([](const blitz::Array<double, 2>& Cov,
+                      const blitz::Array<double, 2>& Row_time_correlation,
+                      const blitz::Array<double, 2>& Col_time_correlation) {
             return std::make_shared<RsmBUnmodeledCovariance>(
                 Cov, Row_time_correlation, Col_time_correlation);
           }),
           "Cov"_a, "Row_time_correlation"_a, "Col_time_correlation"_a);
-    c.def(nb::new_([](const blitz::Array<double, 2> Cov, double Row_A,
+    c.def(nb::new_([](const blitz::Array<double, 2>& Cov, double Row_A,
                       double Row_alpha, double Row_beta, double Row_T,
                       double Col_A, double Col_alpha, double Col_beta,
                       double Col_T) {

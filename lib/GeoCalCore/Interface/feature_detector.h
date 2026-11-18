@@ -5,6 +5,7 @@
 #include "ground_mask.h"
 #include <boost/operators.hpp>
 #include <vector>
+#include <utility>
 
 namespace GeoCal {
 
@@ -25,8 +26,8 @@ public:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  InterestPoint(const ImageCoordinate& Ic, double Weight)
-    : image_coordinate(Ic), weight(Weight)
+  InterestPoint(ImageCoordinate Ic, double Weight)
+    : image_coordinate(std::move(Ic)), weight(Weight)
   {
   }
 

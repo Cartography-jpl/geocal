@@ -207,7 +207,7 @@ void init_orbit_correction(nb::module_& m)
         "Obs"_a, doc("remove_observer"));
     c.def(
         "ci_look_vector",
-        [](const OrbitCorrection& self, Time T,
+        [](const OrbitCorrection& self, const Time& T,
            const ScLookVector& Sl) -> decltype(auto) {
           if(dynamic_cast<const PyOrbitCorrection*>(&self))
             return self.OrbitCorrection::ci_look_vector(T, Sl);
@@ -225,7 +225,7 @@ void init_orbit_correction(nb::module_& m)
         "T"_a, "Sl"_a, doc("ci_look_vector"));
     c.def(
         "cf_look_vector",
-        [](const OrbitCorrection& self, Time T,
+        [](const OrbitCorrection& self, const Time& T,
            const ScLookVector& Sl) -> decltype(auto) {
           if(dynamic_cast<const PyOrbitCorrection*>(&self))
             return self.OrbitCorrection::cf_look_vector(T, Sl);
@@ -256,7 +256,7 @@ void init_orbit_correction(nb::module_& m)
           doc("reference_surface_intersect_approximate"));
     c.def(
         "sc_look_vector",
-        [](const OrbitCorrection& self, Time T,
+        [](const OrbitCorrection& self, const Time& T,
            const CartesianInertialLookVector& Ci) -> decltype(auto) {
           if(dynamic_cast<const PyOrbitCorrection*>(&self))
             return self.OrbitCorrection::sc_look_vector(T, Ci);
@@ -275,7 +275,7 @@ void init_orbit_correction(nb::module_& m)
         "T"_a, "Ci"_a, doc("sc_look_vector"));
     c.def(
         "sc_look_vector",
-        [](const OrbitCorrection& self, Time T,
+        [](const OrbitCorrection& self, const Time& T,
            const CartesianFixedLookVector& Cf) -> decltype(auto) {
           if(dynamic_cast<const PyOrbitCorrection*>(&self))
             return self.OrbitCorrection::sc_look_vector(T, Cf);
@@ -293,7 +293,7 @@ void init_orbit_correction(nb::module_& m)
         "T"_a, "Cf"_a, doc("sc_look_vector"));
     c.def(
         "sc_look_vector",
-        [](const OrbitCorrection& self, Time T, const CartesianFixed& Pt,
+        [](const OrbitCorrection& self, const Time& T, const CartesianFixed& Pt,
            const std::shared_ptr<Refraction>& Ref,
            const std::shared_ptr<VelocityAberration>& Vabb) -> decltype(auto) {
           if(dynamic_cast<const PyOrbitCorrection*>(&self))
@@ -305,7 +305,7 @@ void init_orbit_correction(nb::module_& m)
         doc("sc_look_vector"));
     c.def(
         "position_ci",
-        [](const OrbitCorrection& self, Time T) -> decltype(auto) {
+        [](const OrbitCorrection& self, const Time& T) -> decltype(auto) {
           if(dynamic_cast<const PyOrbitCorrection*>(&self))
             return self.OrbitCorrection::position_ci(T);
           return self.position_ci(T);
@@ -313,7 +313,7 @@ void init_orbit_correction(nb::module_& m)
         "T"_a, doc("position_ci"));
     c.def(
         "position_cf",
-        [](const OrbitCorrection& self, Time T) -> decltype(auto) {
+        [](const OrbitCorrection& self, const Time& T) -> decltype(auto) {
           if(dynamic_cast<const PyOrbitCorrection*>(&self))
             return self.OrbitCorrection::position_cf(T);
           return self.position_cf(T);
@@ -321,7 +321,7 @@ void init_orbit_correction(nb::module_& m)
         "T"_a, doc("position_cf"));
     c.def(
         "orbit_data",
-        [](const OrbitCorrection& self, Time T) -> decltype(auto) {
+        [](const OrbitCorrection& self, const Time& T) -> decltype(auto) {
           if(dynamic_cast<const PyOrbitCorrection*>(&self))
             return self.OrbitCorrection::orbit_data(T);
           return self.orbit_data(T);

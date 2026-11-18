@@ -1,5 +1,6 @@
 #pragma once
 #include "quaternion_camera.h"
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -43,8 +44,8 @@ public:
                              QuaternionCamera::INCREASE_IS_POSITIVE,
                          QuaternionCamera::FrameDirection Sample_direction =
                              QuaternionCamera::INCREASE_IS_POSITIVE)
-    : QuaternionCamera(Frame_to_sc_q, Number_line, Number_sample, Line_pitch,
-                       Sample_pitch, Focal_length, Principal_point,
+    : QuaternionCamera(std::move(Frame_to_sc_q), Number_line, Number_sample,
+                       Line_pitch, Sample_pitch, Focal_length, Principal_point,
                        Frame_convention, Line_direction, Sample_direction),
       k_distort_(K_distort.copy())
   {
@@ -61,8 +62,8 @@ public:
                          QuaternionCamera::FrameDirection Line_direction,
                          QuaternionCamera::FrameDirection Sample_direction,
                          const blitz::Array<bool, 1>& Parameter_mask)
-    : QuaternionCamera(Frame_to_sc_q, Number_line, Number_sample, Line_pitch,
-                       Sample_pitch, Focal_length, Principal_point,
+    : QuaternionCamera(std::move(Frame_to_sc_q), Number_line, Number_sample,
+                       Line_pitch, Sample_pitch, Focal_length, Principal_point,
                        Frame_convention, Line_direction, Sample_direction,
                        Parameter_mask),
       k_distort_(K_distort.copy())

@@ -22,7 +22,7 @@ GEOCAL_IMPLEMENT(OrbitTimeShift);
 /// by the given Time_shift.
 //-----------------------------------------------------------------------
 
-OrbitTimeShift::OrbitTimeShift(const std::shared_ptr<Orbit> Orbit_original,
+OrbitTimeShift::OrbitTimeShift(const std::shared_ptr<Orbit>& Orbit_original,
                                double Time_shift)
   : Orbit(
         std::max(Orbit_original->min_time() + Time_shift, Time::min_valid_time),

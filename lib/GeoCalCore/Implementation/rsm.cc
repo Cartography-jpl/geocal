@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <memory>
 #include <algorithm>
+#include <utility>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -330,8 +331,8 @@ Rsm::ground_coordinate_z(const ImageCoordinate& Ic, double Z) const
 
   class RsmEq : public VFunctorWithDerivative {
   public:
-    RsmEq(const Rsm& R, const ImageCoordinate& Ic, double Z)
-      : r_(R), ic_(Ic), z_(Z)
+    RsmEq(const Rsm& R, ImageCoordinate Ic, double Z)
+      : r_(R), ic_(std::move(Ic)), z_(Z)
     {
     }
     blitz::Array<double, 1>

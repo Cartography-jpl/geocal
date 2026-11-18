@@ -1,10 +1,11 @@
 #pragma once
 #include <boost/iostreams/filtering_stream.hpp>
+#include <utility>
 
 namespace GeoCal {
 class OstreamPadFilter : public boost::iostreams::output_filter {
 public:
-  explicit OstreamPadFilter(const std::string& Pad) : pad(Pad) {}
+  explicit OstreamPadFilter(std::string Pad) : pad(std::move(Pad)) {}
   template<typename Sink> bool put(Sink& snk, char c)
   {
     if(need_pad) {

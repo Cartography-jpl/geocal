@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <utility>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -442,15 +443,14 @@ void GlasGfmCamera::init_model()
 //-----------------------------------------------------------------------
 
 GlasGfmCamera::GlasGfmCamera(const Camera& Cam, int Band, double Delta_sample,
-                             const std::string& Band_type,
-                             double Band_wavelength, double Focal_length_meter,
-                             const Time& Focal_length_time)
+                             std::string Band_type, double Band_wavelength,
+                             double Focal_length_meter, Time Focal_length_time)
   : focal_length_(Focal_length_meter), nline_(Cam.number_line(Band)),
-    nsamp_(Cam.number_sample(Band)), band_type_(Band_type),
-    band_wavelength_(Band_wavelength), focal_length_time_(Focal_length_time),
-    sample_number_first_(0), delta_sample_pair_(Delta_sample),
-    field_angle_type_(0), field_angle_interpolation_type_(1),
-    field_alignment_block_(9), ppoff_(3)
+    nsamp_(Cam.number_sample(Band)), band_type_(std::move(Band_type)),
+    band_wavelength_(Band_wavelength),
+    focal_length_time_(std::move(Focal_length_time)), sample_number_first_(0),
+    delta_sample_pair_(Delta_sample), field_angle_type_(0),
+    field_angle_interpolation_type_(1), field_alignment_block_(9), ppoff_(3)
 {
   // Leave these as empty
   // band_index_, irepband_, isubcat_.
@@ -489,15 +489,15 @@ GlasGfmCamera::GlasGfmCamera(const Camera& Cam, int Band, double Delta_sample,
 //-----------------------------------------------------------------------
 
 GlasGfmCamera::GlasGfmCamera(const Camera& Cam, int Band, double Delta_line,
-                             double Delta_sample, const std::string& Band_type,
+                             double Delta_sample, std::string Band_type,
                              double Band_wavelength, double Focal_length_meter,
-                             const Time& Focal_length_time)
+                             Time Focal_length_time)
   : focal_length_(Focal_length_meter), nline_(Cam.number_line(Band)),
-    nsamp_(Cam.number_sample(Band)), band_type_(Band_type),
-    band_wavelength_(Band_wavelength), focal_length_time_(Focal_length_time),
-    sample_number_first_(0), delta_sample_pair_(Delta_sample),
-    field_angle_type_(0), field_angle_interpolation_type_(1),
-    field_alignment_block_(9), ppoff_(3)
+    nsamp_(Cam.number_sample(Band)), band_type_(std::move(Band_type)),
+    band_wavelength_(Band_wavelength),
+    focal_length_time_(std::move(Focal_length_time)), sample_number_first_(0),
+    delta_sample_pair_(Delta_sample), field_angle_type_(0),
+    field_angle_interpolation_type_(1), field_alignment_block_(9), ppoff_(3)
 {
   // Leave these as empty
   // band_index_, irepband_, isubcat_.

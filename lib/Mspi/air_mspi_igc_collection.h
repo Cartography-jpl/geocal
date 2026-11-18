@@ -19,25 +19,25 @@ public:
   AirMspiIgcCollection(const std::string& Master_config_file,
                        const std::string& Orbit_file_name,
                        const std::string& L1b1_table,
-                       const std::string& Swath_to_use = "660-I",
-                       const std::string& Base_directory = ".");
+                       std::string Swath_to_use = "660-I",
+                       std::string Base_directory = ".");
   AirMspiIgcCollection(const std::shared_ptr<Orbit>& Orb,
                        const std::shared_ptr<MspiCamera>& Cam,
                        const std::shared_ptr<MspiGimbal>& Gim,
                        const std::shared_ptr<Dem>& D,
                        const std::vector<std::string>& L1b1_file_name,
-                       const std::string& Swath_to_use = "660-I",
+                       std::string Swath_to_use = "660-I",
                        int Dem_resolution = 10,
-                       const std::string& Base_directory = ".");
+                       std::string Base_directory = ".");
   AirMspiIgcCollection(const std::shared_ptr<Orbit>& Orb,
                        const std::shared_ptr<MspiCamera>& Cam,
                        const std::shared_ptr<MspiGimbal>& Gim,
                        const std::shared_ptr<Dem>& D,
                        const std::string& Master_config_file,
                        const std::vector<std::string>& L1b1_file_name,
-                       const std::string& Swath_to_use = "660-I",
+                       std::string Swath_to_use = "660-I",
                        int Dem_resolution = 10,
-                       const std::string& Base_directory = ".");
+                       std::string Base_directory = ".");
   void replace_view_config(const std::string& Master_config_file,
                            const std::string& L1b1_table);
   void print(std::ostream& Os) const override;

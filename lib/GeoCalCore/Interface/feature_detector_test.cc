@@ -6,6 +6,7 @@
 #include "gdal_raster_image.h"
 #include "memory_raster_image.h"
 #include "geodetic.h"
+#include <utility>
 
 using namespace GeoCal;
 
@@ -45,7 +46,7 @@ public:
 // point.
 class TestMask : public GroundMask {
 public:
-  TestMask(double Lon0, const Geodetic& Pt) : lon0(Lon0), pt(Pt) {}
+  TestMask(double Lon0, Geodetic Pt) : lon0(Lon0), pt(std::move(Pt)) {}
   bool mask(const GroundCoordinate& Gc) const override
   {
     return Gc.longitude() >= lon0 ||

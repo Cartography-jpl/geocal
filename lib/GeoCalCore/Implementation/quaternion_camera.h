@@ -60,7 +60,7 @@ public:
   /// center) are given.
   //-----------------------------------------------------------------------
 
-  QuaternionCamera(boost::math::quaternion<double> Frame_to_sc_q,
+  QuaternionCamera(const boost::math::quaternion<double>& Frame_to_sc_q,
                    double Number_line, double Number_sample, double Line_pitch,
                    double Sample_pitch, double Focal_length,
                    const FrameCoordinate& Principal_point,
@@ -80,7 +80,7 @@ public:
     parameter_mask_ = true;
   }
 
-  QuaternionCamera(boost::math::quaternion<double> Frame_to_sc_q,
+  QuaternionCamera(const boost::math::quaternion<double>& Frame_to_sc_q,
                    double Number_line, double Number_sample, double Line_pitch,
                    double Sample_pitch, double Focal_length,
                    const FrameCoordinate& Principal_point,

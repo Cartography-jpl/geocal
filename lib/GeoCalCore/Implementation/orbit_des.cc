@@ -9,6 +9,7 @@
 #include <memory>
 #include <boost/algorithm/string.hpp>
 #include <regex>
+#include <utility>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -49,11 +50,11 @@ GEOCAL_IMPLEMENT(OrbitDes);
 /// Constructor
 //-----------------------------------------------------------------------
 
-PosCsephb::PosCsephb(const blitz::Array<double, 2>& Pos, const Time& Tmin,
+PosCsephb::PosCsephb(const blitz::Array<double, 2>& Pos, Time Tmin,
                      double Tstep, bool Is_cf, InterpolationType Itype,
                      LagrangeOrder Lagrange_order,
                      EphemerisDataQuality E_quality, EphemerisSource E_source)
-  : min_time_(Tmin), tstep_(Tstep), is_cf_(Is_cf), itype_(Itype),
+  : min_time_(std::move(Tmin)), tstep_(Tstep), is_cf_(Is_cf), itype_(Itype),
     lagrange_order_(Lagrange_order), e_quality_(E_quality), e_source_(E_source),
     pos(Pos.copy())
 {
@@ -104,12 +105,12 @@ PosCsephb::PosCsephb(const Orbit& Orb, double Tstep, InterpolationType Itype,
 /// + i * Tstep that is <= Max_time).w
 //-----------------------------------------------------------------------
 
-PosCsephb::PosCsephb(const Orbit& Orb, const Time& Min_time,
-                     const Time& Max_time, double Tstep,
-                     InterpolationType Itype, LagrangeOrder Lagrange_order,
+PosCsephb::PosCsephb(const Orbit& Orb, Time Min_time, const Time& Max_time,
+                     double Tstep, InterpolationType Itype,
+                     LagrangeOrder Lagrange_order,
                      EphemerisDataQuality E_quality, EphemerisSource E_source,
                      PositionType P_type)
-  : min_time_(Min_time), tstep_(Tstep), itype_(Itype),
+  : min_time_(std::move(Min_time)), tstep_(Tstep), itype_(Itype),
     lagrange_order_(Lagrange_order), e_quality_(E_quality), e_source_(E_source)
 {
   if(P_type == SAME_AS_ORBIT)
@@ -474,11 +475,11 @@ std::shared_ptr<PosCsephb> PosCsephb::des_read(std::istream& In)
 /// Constructor
 //-----------------------------------------------------------------------
 
-AttCsattb::AttCsattb(const blitz::Array<double, 2>& Att, const Time& Tmin,
+AttCsattb::AttCsattb(const blitz::Array<double, 2>& Att, Time Tmin,
                      double Tstep, bool Is_cf, InterpolationType Itype,
                      LagrangeOrder Lagrange_order,
                      AttitudeDataQuality A_quality, AttitudeSource A_source)
-  : min_time_(Tmin), tstep_(Tstep), is_cf_(Is_cf), itype_(Itype),
+  : min_time_(std::move(Tmin)), tstep_(Tstep), is_cf_(Is_cf), itype_(Itype),
     lagrange_order_(Lagrange_order), a_quality_(A_quality), a_source_(A_source),
     att(Att.copy())
 {
@@ -529,12 +530,12 @@ AttCsattb::AttCsattb(const Orbit& Orb, double Tstep, InterpolationType Itype,
 /// + i * Tstep that is <= Max_time).w
 //-----------------------------------------------------------------------
 
-AttCsattb::AttCsattb(const Orbit& Orb, const Time& Min_time,
-                     const Time& Max_time, double Tstep,
-                     InterpolationType Itype, LagrangeOrder Lagrange_order,
+AttCsattb::AttCsattb(const Orbit& Orb, Time Min_time, const Time& Max_time,
+                     double Tstep, InterpolationType Itype,
+                     LagrangeOrder Lagrange_order,
                      AttitudeDataQuality A_quality, AttitudeSource A_source,
                      AttitudeType A_type)
-  : min_time_(Min_time), tstep_(Tstep), itype_(Itype),
+  : min_time_(std::move(Min_time)), tstep_(Tstep), itype_(Itype),
     lagrange_order_(Lagrange_order), a_quality_(A_quality), a_source_(A_source)
 {
   if(A_type == SAME_AS_ORBIT)

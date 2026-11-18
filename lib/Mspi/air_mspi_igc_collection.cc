@@ -7,6 +7,7 @@
 #include "srtm_90m_dem.h"
 #include "simple_dem.h"
 #include "geocal_serialize_support.h"
+#include <utility>
 
 using namespace GeoCal;
 
@@ -57,11 +58,11 @@ GEOCAL_IMPLEMENT(AirMspiIgcCollection);
 AirMspiIgcCollection::AirMspiIgcCollection(
     const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<MspiCamera>& Cam,
     const std::shared_ptr<MspiGimbal>& Gim, const std::shared_ptr<Dem>& D,
-    const std::vector<std::string>& L1b1_file_name,
-    const std::string& Swath_to_use, int Dem_resolution,
-    const std::string& Base_directory)
+    const std::vector<std::string>& L1b1_file_name, std::string Swath_to_use,
+    int Dem_resolution, std::string Base_directory)
   : dem(D), dem_resolution(Dem_resolution), camera_(Cam), gimbal_(Gim),
-    orbit_(Orb), base_directory(Base_directory), swath_to_use(Swath_to_use)
+    orbit_(Orb), base_directory(std::move(Base_directory)),
+    swath_to_use(std::move(Swath_to_use))
 {
   base_directory_canonical =
       lexically_normal(std::filesystem::absolute(base_directory)).string();
@@ -85,11 +86,11 @@ AirMspiIgcCollection::AirMspiIgcCollection(
     const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<MspiCamera>& Cam,
     const std::shared_ptr<MspiGimbal>& Gim, const std::shared_ptr<Dem>& D,
     const std::string& Master_config_file,
-    const std::vector<std::string>& L1b1_file_name,
-    const std::string& Swath_to_use, int Dem_resolution,
-    const std::string& Base_directory)
+    const std::vector<std::string>& L1b1_file_name, std::string Swath_to_use,
+    int Dem_resolution, std::string Base_directory)
   : dem(D), dem_resolution(Dem_resolution), camera_(Cam), gimbal_(Gim),
-    orbit_(Orb), base_directory(Base_directory), swath_to_use(Swath_to_use)
+    orbit_(Orb), base_directory(std::move(Base_directory)),
+    swath_to_use(std::move(Swath_to_use))
 {
   base_directory_canonical =
       lexically_normal(std::filesystem::absolute(base_directory)).string();
@@ -114,9 +115,10 @@ AirMspiIgcCollection::AirMspiIgcCollection(
 
 AirMspiIgcCollection::AirMspiIgcCollection(
     const std::string& Master_config_file, const std::string& Orbit_file_name,
-    const std::string& L1b1_table, const std::string& Swath_to_use,
-    const std::string& Base_directory)
-  : base_directory(Base_directory), swath_to_use(Swath_to_use)
+    const std::string& L1b1_table, std::string Swath_to_use,
+    std::string Base_directory)
+  : base_directory(std::move(Base_directory)),
+    swath_to_use(std::move(Swath_to_use))
 {
   base_directory_canonical =
       lexically_normal(std::filesystem::absolute(base_directory)).string();

@@ -40,7 +40,7 @@ namespace GeoCal {
 class OrbitOffsetCorrection : public OrbitCorrection {
 public:
   explicit OrbitOffsetCorrection(
-      const std::shared_ptr<Orbit> Orb_uncorr, bool Outside_is_error = false,
+      const std::shared_ptr<Orbit>& Orb_uncorr, bool Outside_is_error = false,
       bool Use_local_north_coordinate = false, bool Fit_position_x = true,
       bool Fit_position_y = true, bool Fit_position_z = true,
       bool Fit_yaw = true, bool Fit_pitch = true, bool Fit_roll = true);
@@ -134,7 +134,7 @@ public:
   //-----------------------------------------------------------------------
   /// Add a time point where we are going to do an attitude correction.
   //-----------------------------------------------------------------------
-  void insert_attitude_time_point(Time T_pt)
+  void insert_attitude_time_point(const Time& T_pt)
   {
     att_corr[T_pt] =
         boost::math::quaternion<AutoDerivative<double>>(1, 0, 0, 0);
@@ -144,7 +144,7 @@ public:
   //-----------------------------------------------------------------------
   /// Add a time point where we are going to do a position correction.
   //-----------------------------------------------------------------------
-  void insert_position_time_point(Time T_pt)
+  void insert_position_time_point(const Time& T_pt)
   {
     std::array<AutoDerivative<double>, 3> pc;
     pc[0] = 0;

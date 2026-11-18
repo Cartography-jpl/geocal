@@ -4,6 +4,7 @@
 #include "time_table.h"
 #include "refraction.h"
 #include "camera.h"
+#include <utility>
 
 namespace GeoCal {
 namespace IgcRollingShutterHelper {
@@ -21,7 +22,7 @@ public:
                       const std::array<double, 3>& V1,
                       const std::array<double, 3>& P2,
                       const std::array<double, 3>& V2, Time Tmin, double Tspace)
-    : tmin(Tmin), tspace(Tspace)
+    : tmin(std::move(Tmin)), tspace(Tspace)
   {
     for(std::size_t i = 0; i < 3; ++i) {
       c0[i] = P1[i];
@@ -30,13 +31,13 @@ public:
       c3[i] = (P2[i] - P1[i]) * (-2) + (V2[i] + V1[i]) * tspace;
     }
   }
-  void position(Time T, std::array<double, 3>& Pres) const
+  void position(const Time& T, std::array<double, 3>& Pres) const
   {
     double t = (T - tmin) / tspace;
     for(std::size_t i = 0; i < 3; ++i)
       Pres[i] = c0[i] + (c1[i] + (c2[i] + c3[i] * t) * t) * t;
   }
-  void velocity(Time T, std::array<double, 3>& Vres) const
+  void velocity(const Time& T, std::array<double, 3>& Vres) const
   {
     double t = (T - tmin) / tspace;
     for(std::size_t i = 0; i < 3; ++i)
@@ -52,9 +53,9 @@ class QuaternionInterpolate {
 public:
   QuaternionInterpolate() = default;
   QuaternionInterpolate(const boost::math::quaternion<double>& Q1,
-                        const boost::math::quaternion<double>& Q2,
-                        const Time& Tmin, double Tspace)
-    : q1(Q1), q2(Q2), tmin(Tmin), tspace(Tspace)
+                        const boost::math::quaternion<double>& Q2, Time Tmin,
+                        double Tspace)
+    : q1(Q1), q2(Q2), tmin(std::move(Tmin)), tspace(Tspace)
   {
   }
   boost::math::quaternion<double> operator()(const Time& Tm) const
@@ -122,7 +123,7 @@ public:
       const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Dem>& D,
       const std::shared_ptr<RasterImage>& Img,
       RollDirection Roll_direction = ROLL_LINE_DIRECTION,
-      const std::string Title = "",
+      const std::string& Title = "",
       const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
       double Resolution = 30, int Band = 0, double Max_height = 9000)
   {
@@ -290,7 +291,7 @@ protected:
       const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Dem>& D,
       const std::shared_ptr<RasterImage>& Img,
       RollDirection Roll_direction = ROLL_LINE_DIRECTION,
-      const std::string Title = "",
+      const std::string& Title = "",
       const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
       double Resolution = 30, int Band = 0, double Max_height = 9000);
 private:

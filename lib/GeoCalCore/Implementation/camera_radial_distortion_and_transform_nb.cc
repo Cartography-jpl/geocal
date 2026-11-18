@@ -16,7 +16,7 @@ void init_camera_radial_distortion_and_transform(nb::module_& m)
     nb::class_<CameraRadialDistortionAndTransform, CameraRadialDistortion> c(
         m, "CameraRadialDistortionAndTransform", doc());
     c.def(
-        nb::new_([](boost::math::quaternion<double> Frame_to_sc_q,
+        nb::new_([](const boost::math::quaternion<double>& Frame_to_sc_q,
                     const blitz::Array<double, 1>& K_distort,
                     double Number_line, double Number_sample, double Line_pitch,
                     double Sample_pitch, double Focal_length, int Bin_mode,

@@ -20,7 +20,7 @@ namespace GeoCal {
 *******************************************************************/
 class AirMspiL1b1File : public TiledFile<float, 2> {
 public:
-  explicit AirMspiL1b1File(const std::string& Fname,
+  explicit AirMspiL1b1File(std::string Fname,
                            const std::string& Swath_to_use = "660-I",
                            int Min_l1b1_line = 0, int Max_l1b1_line = -1,
                            int Tile_number_line = -1,

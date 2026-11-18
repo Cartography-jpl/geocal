@@ -4,6 +4,7 @@
 #include "geocal_serialize_support.h"
 #include <iostream>
 #include <memory>
+#include <utility>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -79,9 +80,9 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  ErdasBands(const std::string& Fname, int Number_line, int Number_sample,
+  ErdasBands(std::string Fname, int Number_line, int Number_sample,
              int Number_band, int Dt, int Fill_value = 0)
-    : fname(Fname)
+    : fname(std::move(Fname))
   {
     range_min_check(Number_band, 1);
     image_.push_back(std::make_shared<GdalRasterImage>(

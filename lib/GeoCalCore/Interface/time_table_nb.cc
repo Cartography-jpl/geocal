@@ -143,7 +143,8 @@ void init_time_table(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::ConstantSpacingTimeTable");
     nb::class_<ConstantSpacingTimeTable, TimeTable> c(
         m, "ConstantSpacingTimeTable", doc());
-    c.def(nb::new_([](Time Min_time, Time Max_time, double Time_space) {
+    c.def(nb::new_([](const Time& Min_time, const Time& Max_time,
+                      double Time_space) {
             return std::make_shared<ConstantSpacingTimeTable>(
                 Min_time, Max_time, Time_space);
           }),
@@ -163,8 +164,8 @@ void init_time_table(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::ConstantSpacingFrameletTimeTable");
     nb::class_<ConstantSpacingFrameletTimeTable, TimeTable> c(
         m, "ConstantSpacingFrameletTimeTable", doc());
-    c.def(nb::new_([](Time Min_time, Time Max_time, int Framelet_size,
-                      double Time_space) {
+    c.def(nb::new_([](const Time& Min_time, const Time& Max_time,
+                      int Framelet_size, double Time_space) {
             return std::make_shared<ConstantSpacingFrameletTimeTable>(
                 Min_time, Max_time, Framelet_size, Time_space);
           }),

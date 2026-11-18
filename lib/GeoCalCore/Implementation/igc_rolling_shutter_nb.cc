@@ -27,7 +27,7 @@ void init_igc_rolling_shutter(nb::module_& m)
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
                       IgcRollingShutter::RollDirection Roll_direction,
-                      const std::string Title) {
+                      const std::string& Title) {
             return std::make_shared<IgcRollingShutter>(
                 Orb, Time_table, Cam, D, Img, Roll_direction, Title);
           }),
@@ -40,7 +40,7 @@ void init_igc_rolling_shutter(nb::module_& m)
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,
                       IgcRollingShutter::RollDirection Roll_direction,
-                      const std::string Title,
+                      const std::string& Title,
                       const std::shared_ptr<Refraction>& Ref, double Resolution,
                       int Band, double Max_height) {
             return std::make_shared<IgcRollingShutter>(

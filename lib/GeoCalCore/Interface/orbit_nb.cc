@@ -305,7 +305,8 @@ void init_orbit(nb::module_& m)
                                                          Sc_to_sc_corr);
           }),
           "Start"_a, "Pos_off"_a, "Sc_to_sc_corr"_a);
-    c.def(nb::new_([](Time Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
+    c.def(nb::new_([](const Time& Tm,
+                      const std::shared_ptr<CartesianFixed>& pos_cf,
                       const std::array<double, 3>& vel_fixed,
                       const boost::math::quaternion<double>& sc_to_cf_q) {
             return std::make_shared<QuaternionOrbitData>(Tm, pos_cf, vel_fixed,
@@ -324,7 +325,8 @@ void init_orbit(nb::module_& m)
               }),
           "Tm"_a, "pos_cf"_a, "pos_cf_with_der"_a, "vel_fixed"_a,
           "sc_to_cf_q"_a);
-    c.def(nb::new_([](Time Tm, const std::shared_ptr<CartesianInertial>& pos_ci,
+    c.def(nb::new_([](const Time& Tm,
+                      const std::shared_ptr<CartesianInertial>& pos_ci,
                       const std::array<double, 3>& vel_inertial,
                       const boost::math::quaternion<double>& sc_to_ci_q) {
             return std::make_shared<QuaternionOrbitData>(
@@ -482,7 +484,7 @@ void init_orbit(nb::module_& m)
         "Obs"_a, doc("remove_observer"));
     c.def(
         "ci_look_vector",
-        [](const Orbit& self, Time T,
+        [](const Orbit& self, const Time& T,
            const ScLookVector& Sl) -> decltype(auto) {
           if(dynamic_cast<const PyOrbit*>(&self))
             return self.Orbit::ci_look_vector(T, Sl);
@@ -500,7 +502,7 @@ void init_orbit(nb::module_& m)
         "T"_a, "Sl"_a, doc("ci_look_vector"));
     c.def(
         "cf_look_vector",
-        [](const Orbit& self, Time T,
+        [](const Orbit& self, const Time& T,
            const ScLookVector& Sl) -> decltype(auto) {
           if(dynamic_cast<const PyOrbit*>(&self))
             return self.Orbit::cf_look_vector(T, Sl);
@@ -531,7 +533,7 @@ void init_orbit(nb::module_& m)
           doc("reference_surface_intersect_approximate"));
     c.def(
         "sc_look_vector",
-        [](const Orbit& self, Time T,
+        [](const Orbit& self, const Time& T,
            const CartesianInertialLookVector& Ci) -> decltype(auto) {
           if(dynamic_cast<const PyOrbit*>(&self))
             return self.Orbit::sc_look_vector(T, Ci);
@@ -550,7 +552,7 @@ void init_orbit(nb::module_& m)
         "T"_a, "Ci"_a, doc("sc_look_vector"));
     c.def(
         "sc_look_vector",
-        [](const Orbit& self, Time T,
+        [](const Orbit& self, const Time& T,
            const CartesianFixedLookVector& Cf) -> decltype(auto) {
           if(dynamic_cast<const PyOrbit*>(&self))
             return self.Orbit::sc_look_vector(T, Cf);
@@ -568,7 +570,7 @@ void init_orbit(nb::module_& m)
         "T"_a, "Cf"_a, doc("sc_look_vector"));
     c.def(
         "sc_look_vector",
-        [](const Orbit& self, Time T, const CartesianFixed& Pt,
+        [](const Orbit& self, const Time& T, const CartesianFixed& Pt,
            const std::shared_ptr<Refraction>& Ref,
            const std::shared_ptr<VelocityAberration>& Vabb) -> decltype(auto) {
           if(dynamic_cast<const PyOrbit*>(&self))
@@ -580,7 +582,7 @@ void init_orbit(nb::module_& m)
         doc("sc_look_vector"));
     c.def(
         "position_ci",
-        [](const Orbit& self, Time T) -> decltype(auto) {
+        [](const Orbit& self, const Time& T) -> decltype(auto) {
           if(dynamic_cast<const PyOrbit*>(&self))
             return self.Orbit::position_ci(T);
           return self.position_ci(T);
@@ -588,7 +590,7 @@ void init_orbit(nb::module_& m)
         "T"_a, doc("position_ci"));
     c.def(
         "position_cf",
-        [](const Orbit& self, Time T) -> decltype(auto) {
+        [](const Orbit& self, const Time& T) -> decltype(auto) {
           if(dynamic_cast<const PyOrbit*>(&self))
             return self.Orbit::position_cf(T);
           return self.position_cf(T);
@@ -751,10 +753,11 @@ void init_orbit(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::KeplerOrbit");
     nb::class_<KeplerOrbit, Orbit> c(m, "KeplerOrbit", doc());
-    c.def(nb::new_([](Time Min_time, Time Max_time, Time Epoch,
-                      double Semimajor_axis, double Eccentricity,
-                      double Inclination, double Ra_ascending_node,
-                      double Ap_at_epoch, double Mean_anomaly_at_epoch) {
+    c.def(nb::new_([](const Time& Min_time, const Time& Max_time,
+                      const Time& Epoch, double Semimajor_axis,
+                      double Eccentricity, double Inclination,
+                      double Ra_ascending_node, double Ap_at_epoch,
+                      double Mean_anomaly_at_epoch) {
             return std::make_shared<KeplerOrbit>(
                 Min_time, Max_time, Epoch, Semimajor_axis, Eccentricity,
                 Inclination, Ra_ascending_node, Ap_at_epoch,

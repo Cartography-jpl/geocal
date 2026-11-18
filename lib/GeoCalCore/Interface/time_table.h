@@ -109,7 +109,7 @@ private:
 
 class ConstantSpacingTimeTable : public TimeTable {
 public:
-  ConstantSpacingTimeTable(Time Time_min_line, Time Time_max_line,
+  ConstantSpacingTimeTable(const Time& Time_min_line, const Time& Time_max_line,
                            double Time_space = 40.8e-3);
   ImageCoordinate image_coordinate(Time T,
                                    const FrameCoordinate& F) const override;
@@ -179,8 +179,9 @@ private:
 
 class ConstantSpacingFrameletTimeTable : public TimeTable {
 public:
-  ConstantSpacingFrameletTimeTable(Time Time_min_line, Time Time_max_line,
-                                   int Framelet_size, double Time_space);
+  ConstantSpacingFrameletTimeTable(const Time& Time_min_line,
+                                   const Time& Time_max_line, int Framelet_size,
+                                   double Time_space);
   ImageCoordinate image_coordinate(Time T,
                                    const FrameCoordinate& F) const override;
   ImageCoordinateWithDerivative image_coordinate_with_derivative(

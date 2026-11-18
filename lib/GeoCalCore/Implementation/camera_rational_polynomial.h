@@ -1,5 +1,6 @@
 #pragma once
 #include "quaternion_camera.h"
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -28,8 +29,8 @@ public:
                           boost::math::quaternion<double> Pld_q_c,
                           const blitz::Array<double, 2>& Kappa,
                           const blitz::Array<double, 2>& Kappa_inverse)
-    : QuaternionCamera(Pld_q_c, Nv, Nu, Xi, Xi, 1.0, FrameCoordinate(V0, U0),
-                       QuaternionCamera::LINE_IS_Y),
+    : QuaternionCamera(std::move(Pld_q_c), Nv, Nu, Xi, Xi, 1.0,
+                       FrameCoordinate(V0, U0), QuaternionCamera::LINE_IS_Y),
       kappa_(Kappa.copy()), kappa_inverse_(Kappa_inverse)
   {
   }

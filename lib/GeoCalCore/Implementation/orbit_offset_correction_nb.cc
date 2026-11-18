@@ -13,7 +13,7 @@ void init_orbit_offset_correction(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OrbitOffsetCorrection");
     nb::class_<OrbitOffsetCorrection, OrbitCorrection> c(
         m, "OrbitOffsetCorrection", doc());
-    c.def(nb::new_([](const std::shared_ptr<Orbit> Orb_uncorr,
+    c.def(nb::new_([](const std::shared_ptr<Orbit>& Orb_uncorr,
                       bool Outside_is_error, bool Use_local_north_coordinate,
                       bool Fit_position_x, bool Fit_position_y,
                       bool Fit_position_z, bool Fit_yaw, bool Fit_pitch,

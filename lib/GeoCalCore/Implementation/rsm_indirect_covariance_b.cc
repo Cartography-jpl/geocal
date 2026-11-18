@@ -265,9 +265,9 @@ void RsmIndirectCovarianceB::print(std::ostream& Os) const
 /// parameters we use to describe them. So for now we use this model.
 //-----------------------------------------------------------------------
 
-RsmBSubgroup::RsmBSubgroup(const blitz::Array<double, 2> Cov,
+RsmBSubgroup::RsmBSubgroup(const blitz::Array<double, 2>& Cov,
                            int Time_correlation_domain_flag,
-                           const blitz::Array<double, 2> Time_correlation)
+                           const blitz::Array<double, 2>& Time_correlation)
   : cov_(Cov.copy()), time_correlation_(Time_correlation.copy()),
     time_correlation_domain_flag_(Time_correlation_domain_flag)
 {
@@ -283,7 +283,7 @@ RsmBSubgroup::RsmBSubgroup(const blitz::Array<double, 2> Cov,
   }
 }
 
-RsmBSubgroup::RsmBSubgroup(const blitz::Array<double, 2> Cov,
+RsmBSubgroup::RsmBSubgroup(const blitz::Array<double, 2>& Cov,
                            int Time_correlation_domain_flag, double A,
                            double alpha, double beta, double T)
   : cov_(Cov.copy()), time_correlation_(1, 4),
@@ -296,9 +296,9 @@ RsmBSubgroup::RsmBSubgroup(const blitz::Array<double, 2> Cov,
 }
 
 RsmBUnmodeledCovariance::RsmBUnmodeledCovariance(
-    const blitz::Array<double, 2> Cov,
-    const blitz::Array<double, 2> Row_time_correlation,
-    const blitz::Array<double, 2> Col_time_correlation)
+    const blitz::Array<double, 2>& Cov,
+    const blitz::Array<double, 2>& Row_time_correlation,
+    const blitz::Array<double, 2>& Col_time_correlation)
   : cov_(Cov.copy()), row_time_correlation_(Row_time_correlation.copy()),
     col_time_correlation_(Col_time_correlation.copy())
 {
@@ -325,7 +325,7 @@ RsmBUnmodeledCovariance::RsmBUnmodeledCovariance(
 }
 
 RsmBUnmodeledCovariance::RsmBUnmodeledCovariance(
-    const blitz::Array<double, 2> Cov, double Row_A, double Row_alpha,
+    const blitz::Array<double, 2>& Cov, double Row_A, double Row_alpha,
     double Row_beta, double Row_T, double Col_A, double Col_alpha,
     double Col_beta, double Col_T)
   : cov_(Cov.copy()), row_time_correlation_(1, 4), col_time_correlation_(1, 4)

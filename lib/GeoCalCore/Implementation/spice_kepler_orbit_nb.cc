@@ -12,8 +12,8 @@ void init_spice_kepler_orbit(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::SpiceKeplerOrbit");
     nb::class_<SpiceKeplerOrbit, Orbit> c(m, "SpiceKeplerOrbit", doc());
-    c.def(nb::new_([](const blitz::Array<double, 1>& elements, Time min_time,
-                      Time max_time) {
+    c.def(nb::new_([](const blitz::Array<double, 1>& elements,
+                      const Time& min_time, const Time& max_time) {
             return std::make_shared<SpiceKeplerOrbit>(elements, min_time,
                                                       max_time);
           }),

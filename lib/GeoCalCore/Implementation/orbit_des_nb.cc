@@ -2,6 +2,7 @@
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
 #include "orbit_des.h"
+#include <utility>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -107,7 +108,7 @@ void init_orbit_des(nb::module_& m)
     c.def(
         "des_write",
         [](const PosCsephb& self, nb::object Os) -> decltype(auto) {
-          cxx_python_rules_nb::py_ostream Os_os(Os);
+          cxx_python_rules_nb::py_ostream Os_os(std::move(Os));
           self.des_write(Os_os);
           Os_os.flush();
           return;
@@ -116,7 +117,7 @@ void init_orbit_des(nb::module_& m)
     c.def_static(
         "des_read",
         [](nb::object In) -> decltype(auto) {
-          cxx_python_rules_nb::py_istream In_is(In);
+          cxx_python_rules_nb::py_istream In_is(std::move(In));
           return PosCsephb::des_read(In_is);
         },
         "In"_a, doc("des_read"));
@@ -268,7 +269,7 @@ void init_orbit_des(nb::module_& m)
     c.def(
         "des_write",
         [](const AttCsattb& self, nb::object Os) -> decltype(auto) {
-          cxx_python_rules_nb::py_ostream Os_os(Os);
+          cxx_python_rules_nb::py_ostream Os_os(std::move(Os));
           self.des_write(Os_os);
           Os_os.flush();
           return;
@@ -277,7 +278,7 @@ void init_orbit_des(nb::module_& m)
     c.def_static(
         "des_read",
         [](nb::object In) -> decltype(auto) {
-          cxx_python_rules_nb::py_istream In_is(In);
+          cxx_python_rules_nb::py_istream In_is(std::move(In));
           return AttCsattb::des_read(In_is);
         },
         "In"_a, doc("des_read"));

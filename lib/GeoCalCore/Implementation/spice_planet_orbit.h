@@ -41,17 +41,17 @@ namespace GeoCal {
 *******************************************************************/
 class SpicePlanetOrbit : public Orbit {
 public:
-  SpicePlanetOrbit(const std::string& Target_name,
-                   const std::string& Spacecraft_reference_frame_name,
-                   int Naif_id, const std::string& Abcorr = "NONE");
-  SpicePlanetOrbit(const std::string& Target_name,
-                   const std::string& Spacecraft_reference_frame_name,
+  SpicePlanetOrbit(std::string Target_name,
+                   std::string Spacecraft_reference_frame_name, int Naif_id,
+                   std::string Abcorr = "NONE");
+  SpicePlanetOrbit(std::string Target_name,
+                   std::string Spacecraft_reference_frame_name,
                    const std::vector<std::string>& Kernel_list, int Naif_id,
-                   const std::string& Abcorr = "NONE");
-  SpicePlanetOrbit(const std::string& Target_name,
-                   const std::string& Spacecraft_reference_frame_name,
-                   const SpiceKernelList& Kernel_list, int Naif_id,
-                   const std::string& Abcorr = "NONE");
+                   std::string Abcorr = "NONE");
+  SpicePlanetOrbit(std::string Target_name,
+                   std::string Spacecraft_reference_frame_name,
+                   SpiceKernelList Kernel_list, int Naif_id,
+                   std::string Abcorr = "NONE");
   std::shared_ptr<OrbitData> orbit_data(Time T) const override;
   std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override

@@ -1,6 +1,7 @@
 #include "ifstream_cs.h"
 #include <boost/iostreams/filter/aggregate.hpp>
 #include <boost/iostreams/filter/gzip.hpp>
+#include <utility>
 
 using namespace GeoCal;
 
@@ -17,8 +18,8 @@ namespace GeoCal::IfstreamCsDetail {
 
 class CommentFilter : public boost::iostreams::aggregate_filter<char> {
 public:
-  explicit CommentFilter(const std::string& Comment_start)
-    : comment_start(Comment_start)
+  explicit CommentFilter(std::string Comment_start)
+    : comment_start(std::move(Comment_start))
   {
   }
 private:

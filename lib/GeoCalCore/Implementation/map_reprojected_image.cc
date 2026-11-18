@@ -11,7 +11,7 @@ using namespace GeoCal;
 //-----------------------------------------------------------------------
 
 MapReprojectedImage::MapReprojectedImage(
-    const std::shared_ptr<RasterImage> Img_in, const MapInfo& Mi, int Line_avg,
+    const std::shared_ptr<RasterImage>& Img_in, const MapInfo& Mi, int Line_avg,
     int Sample_avg)
   : RasterImageVariable(Mi)
 {

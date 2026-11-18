@@ -23,7 +23,7 @@ public:
   void print(std::ostream& Os) const override;
   static double mu(const std::string& Body_name);
   static blitz::Array<double, 1>
-  spice_conics(const blitz::Array<double, 1>& elements, Time T);
+  spice_conics(const blitz::Array<double, 1>& elements, const Time& T);
   static blitz::Array<double, 1> spice_oscelt(const OrbitData& Od);
 private:
   SpiceKeplerOrbit() = default;

@@ -3,6 +3,7 @@
 #include "geocal_nb_opaque.h"
 #include "rsm_adjustable_parameter.h"
 #include "coordinate_converter.h"
+#include <utility>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -28,7 +29,7 @@ void init_rsm_adjustable_parameter(nb::module_& m)
     c.def(
         "base_read_tre_string",
         [](RsmAdjustableParameter& self, nb::object In) -> decltype(auto) {
-          cxx_python_rules_nb::py_istream In_is(In);
+          cxx_python_rules_nb::py_istream In_is(std::move(In));
           return self.base_read_tre_string(In_is);
         },
         "In"_a, doc("base_read_tre_string"));

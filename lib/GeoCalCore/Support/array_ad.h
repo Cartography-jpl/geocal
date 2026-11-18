@@ -355,21 +355,22 @@ public:
     return ArrayAd<T, 1>(val(r1), jac(r1, blitz::Range::all()), is_const);
   }
   template<typename T1, typename T2>
-  ArrayAd<T, blitz::SliceInfo<T, T1, T2>::rank> operator()(T1 r1, T2 r2) const
+  ArrayAd<T, blitz::SliceInfo<T, T1, T2>::rank> operator()(const T1& r1,
+                                                           const T2& r2) const
   {
     return ArrayAd<T, blitz::SliceInfo<T, T1, T2>::rank>(
         val(r1, r2), jac(r1, r2, blitz::Range::all()), is_const);
   }
   template<typename T1, typename T2, typename T3>
-  ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3>::rank> operator()(T1 r1, T2 r2,
-                                                               T3 r3) const
+  ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3>::rank>
+  operator()(T1 r1, T2 r2, const T3& r3) const
   {
     return ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3>::rank>(
         val(r1, r2, r3), jac(r1, r2, r3, blitz::Range::all()), is_const);
   }
   template<typename T1, typename T2, typename T3, typename T4>
   ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3, T4>::rank>
-  operator()(T1 r1, T2 r2, T3 r3, T4 r4) const
+  operator()(T1 r1, T2 r2, T3 r3, const T4& r4) const
   {
     return ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3, T4>::rank>(
         val(r1, r2, r3, r4), jac(r1, r2, r3, r4, blitz::Range::all()),
@@ -377,7 +378,7 @@ public:
   }
   template<typename T1, typename T2, typename T3, typename T4, typename T5>
   ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3, T4, T5>::rank>
-  operator()(T1 r1, T2 r2, T3 r3, T4 r4, T5 r5) const
+  operator()(T1 r1, T2 r2, T3 r3, T4 r4, const T5& r5) const
   {
     return ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3, T4, T5>::rank>(
         val(r1, r2, r3, r4, r5), jac(r1, r2, r3, r4, r5, blitz::Range::all()),

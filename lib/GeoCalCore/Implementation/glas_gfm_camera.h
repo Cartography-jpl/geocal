@@ -29,13 +29,13 @@ public:
   // now, just leave most everything off.
   explicit GlasGfmCamera(int Number_line = 1, int Number_sample = 256);
   GlasGfmCamera(const Camera& Cam, int Band, double Delta_sample,
-                const std::string& Band_type = "N",
-                double Band_wavelength = 1.45, double Focal_length_meter = 1.0,
-                const Time& Focal_length_time = Time::time_j2000(0));
+                std::string Band_type = "N", double Band_wavelength = 1.45,
+                double Focal_length_meter = 1.0,
+                Time Focal_length_time = Time::time_j2000(0));
   GlasGfmCamera(const Camera& Cam, int Band, double Delta_line,
-                double Delta_sample, const std::string& Band_type = "N",
+                double Delta_sample, std::string Band_type = "N",
                 double Band_wavelength = 1.45, double Focal_length_meter = 1.0,
-                const Time& Focal_length_time = Time::time_j2000(0));
+                Time Focal_length_time = Time::time_j2000(0));
   void print(std::ostream& Os) const override;
   blitz::Array<double, 1> parameter() const override;
   void parameter(const blitz::Array<double, 1>& Parm) override;

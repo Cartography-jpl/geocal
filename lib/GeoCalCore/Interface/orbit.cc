@@ -7,6 +7,7 @@
 #include "simple_dem.h"
 #include <blitz/array.h>
 #include <cmath>
+#include <utility>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -219,9 +220,9 @@ KeplerOrbit::KeplerOrbit(Time Min_time, Time Max_time, Time Epoch,
                          double Semimajor_axis, double Eccentricity,
                          double Inclination, double Ra_ascending_node,
                          double Ap_at_epoch, double Mean_anomaly_at_epoch)
-  : Orbit(Min_time, Max_time), epoch_(Epoch), a_(Semimajor_axis),
-    ap_(Ap_at_epoch * Constant::deg_to_rad), e_(Eccentricity),
-    ma_(Mean_anomaly_at_epoch * Constant::deg_to_rad),
+  : Orbit(std::move(Min_time), std::move(Max_time)), epoch_(std::move(Epoch)),
+    a_(Semimajor_axis), ap_(Ap_at_epoch * Constant::deg_to_rad),
+    e_(Eccentricity), ma_(Mean_anomaly_at_epoch * Constant::deg_to_rad),
     inc_(Inclination * Constant::deg_to_rad),
     ra_(Ra_ascending_node * Constant::deg_to_rad), r_(3, 3)
 {
@@ -644,7 +645,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 //-----------------------------------------------------------------------
 
 QuaternionOrbitData::QuaternionOrbitData(
-    Time Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
+    const Time& Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
     const std::array<double, 3>& vel_fixed,
     const boost::math::quaternion<double>& sc_to_cf_q)
   : tm(Tm), pos(pos_cf), pos_with_der(0, pos_cf->position[0],
@@ -664,11 +665,11 @@ QuaternionOrbitData::QuaternionOrbitData(
 //-----------------------------------------------------------------------
 
 QuaternionOrbitData::QuaternionOrbitData(
-    const TimeWithDerivative& Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
+    TimeWithDerivative Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
     const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
     const std::array<AutoDerivative<double>, 3>& vel_fixed,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q)
-  : tm(Tm), pos(pos_cf),
+  : tm(std::move(Tm)), pos(pos_cf),
     pos_with_der(0, pos_cf_with_der[0], pos_cf_with_der[1], pos_cf_with_der[2]),
     vel_cf(0, vel_fixed[0].value(), vel_fixed[1].value(), vel_fixed[2].value()),
     vel_cf_with_der(0, vel_fixed[0], vel_fixed[1], vel_fixed[2]),
@@ -685,7 +686,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 //-----------------------------------------------------------------------
 
 void QuaternionOrbitData::initialize(
-    Time Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
+    const Time& Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
     const std::array<double, 3>& vel_fixed,
     const boost::math::quaternion<double>& sc_to_cf_q)
 {
@@ -741,7 +742,7 @@ QuaternionOrbitData::QuaternionOrbitData(
     const boost::math::quaternion<double>& sc_to_ci_q)
   : have_ci_to_cf(false)
 {
-  initialize(Tm, Pos_ci, vel_inertial, sc_to_ci_q);
+  initialize(std::move(Tm), Pos_ci, vel_inertial, sc_to_ci_q);
 }
 
 //-----------------------------------------------------------------------
@@ -766,7 +767,7 @@ QuaternionOrbitData::QuaternionOrbitData(
 //-----------------------------------------------------------------------
 
 void QuaternionOrbitData::initialize(
-    Time Tm, const std::shared_ptr<CartesianInertial>& Pos_ci,
+    const Time& Tm, const std::shared_ptr<CartesianInertial>& Pos_ci,
     const std::array<double, 3>& vel_inertial,
     const boost::math::quaternion<double>& sc_to_ci_q)
 {

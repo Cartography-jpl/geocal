@@ -10,6 +10,7 @@
 #include "refraction.h"
 #include <boost/math/quaternion.hpp>
 #include <blitz/array.h>
+#include <utility>
 #include <vector>
 
 namespace GeoCal {
@@ -290,12 +291,12 @@ public:
   QuaternionOrbitData(const QuaternionOrbitData& Start,
                       const std::array<double, 3>& Pos_off,
                       const boost::math::quaternion<double>& Sc_to_sc_corr);
-  QuaternionOrbitData(Time Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
+  QuaternionOrbitData(const Time& Tm,
+                      const std::shared_ptr<CartesianFixed>& pos_cf,
                       const std::array<double, 3>& vel_fixed,
                       const boost::math::quaternion<double>& sc_to_cf_q);
   QuaternionOrbitData(
-      const TimeWithDerivative& Tm,
-      const std::shared_ptr<CartesianFixed>& pos_cf,
+      TimeWithDerivative Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
       const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
       const std::array<AutoDerivative<double>, 3>& vel_fixed,
       const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q);
@@ -485,7 +486,7 @@ protected:
 
   QuaternionOrbitData() : have_ci_to_cf(false) {}
 
-  void initialize(Time Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
+  void initialize(const Time& Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
                   const std::array<double, 3>& vel_fixed,
                   const boost::math::quaternion<double>& sc_to_cf_q);
   void
@@ -494,7 +495,8 @@ protected:
              const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
              const std::array<AutoDerivative<double>, 3>& vel_fixed,
              const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q);
-  void initialize(Time Tm, const std::shared_ptr<CartesianInertial>& pos_ci,
+  void initialize(const Time& Tm,
+                  const std::shared_ptr<CartesianInertial>& pos_ci,
                   const std::array<double, 3>& vel_inertial,
                   const boost::math::quaternion<double>& sc_to_ci_q);
   void
@@ -588,7 +590,7 @@ public:
 
   explicit Orbit(Time Min_time = Time::min_valid_time,
                  Time Max_time = Time::max_valid_time)
-    : min_tm(Min_time), max_tm(Max_time)
+    : min_tm(std::move(Min_time)), max_tm(std::move(Max_time))
   {
   }
 
@@ -612,7 +614,7 @@ public:
       const std::shared_ptr<VelocityAberration>& Vabb =
           std::shared_ptr<VelocityAberration>()) const
   {
-    return orbit_data(T)->frame_coordinate(Gc, C, Band, Ref, Vabb);
+    return orbit_data(std::move(T))->frame_coordinate(Gc, C, Band, Ref, Vabb);
   }
 
   //-----------------------------------------------------------------------
@@ -641,8 +643,9 @@ public:
       Time T, const Camera& C, const FrameCoordinate& Fc, int Band = 0,
       double Height_reference_surface = 0.0) const
   {
-    return orbit_data(T)->reference_surface_intersect_approximate(
-        C, Fc, Band, Height_reference_surface);
+    return orbit_data(std::move(T))
+        ->reference_surface_intersect_approximate(C, Fc, Band,
+                                                  Height_reference_surface);
   }
 
   //-----------------------------------------------------------------------
@@ -653,7 +656,7 @@ public:
   virtual CartesianInertialLookVector
   ci_look_vector(Time T, const ScLookVector& Sl) const
   {
-    return orbit_data(T)->ci_look_vector(Sl);
+    return orbit_data(std::move(T))->ci_look_vector(Sl);
   }
 
   virtual CartesianInertialLookVectorWithDerivative
@@ -671,7 +674,7 @@ public:
   virtual CartesianFixedLookVector cf_look_vector(Time T,
                                                   const ScLookVector& Sl) const
   {
-    return orbit_data(T)->cf_look_vector(Sl);
+    return orbit_data(std::move(T))->cf_look_vector(Sl);
   }
 
   virtual CartesianFixedLookVectorWithDerivative
@@ -689,7 +692,7 @@ public:
   virtual ScLookVector
   sc_look_vector(Time T, const CartesianInertialLookVector& Ci) const
   {
-    return orbit_data(T)->sc_look_vector(Ci);
+    return orbit_data(std::move(T))->sc_look_vector(Ci);
   }
   virtual ScLookVectorWithDerivative
   sc_look_vector(const TimeWithDerivative& T,
@@ -706,7 +709,7 @@ public:
   virtual ScLookVector sc_look_vector(Time T,
                                       const CartesianFixedLookVector& Cf) const
   {
-    return orbit_data(T)->sc_look_vector(Cf);
+    return orbit_data(std::move(T))->sc_look_vector(Cf);
   }
 
   virtual ScLookVectorWithDerivative
@@ -726,7 +729,7 @@ public:
       const std::shared_ptr<VelocityAberration>& Vabb =
           std::shared_ptr<VelocityAberration>()) const
   {
-    return orbit_data(T)->sc_look_vector(Pt, Ref, Vabb);
+    return orbit_data(std::move(T))->sc_look_vector(Pt, Ref, Vabb);
   }
 
   //-----------------------------------------------------------------------
@@ -736,7 +739,7 @@ public:
 
   virtual std::shared_ptr<CartesianInertial> position_ci(Time T) const
   {
-    return orbit_data(T)->position_ci();
+    return orbit_data(std::move(T))->position_ci();
   }
 
   virtual std::array<AutoDerivative<double>, 3>
@@ -752,7 +755,7 @@ public:
 
   virtual std::shared_ptr<CartesianFixed> position_cf(Time T) const
   {
-    return orbit_data(T)->position_cf();
+    return orbit_data(std::move(T))->position_cf();
   }
 
   virtual std::array<AutoDerivative<double>, 3>
@@ -768,7 +771,7 @@ public:
 
   virtual std::array<double, 3> velocity_ci(Time T) const
   {
-    return orbit_data(T)->velocity_ci();
+    return orbit_data(std::move(T))->velocity_ci();
   }
 
   //-----------------------------------------------------------------------
@@ -832,7 +835,7 @@ public:
   template<class iterator>
   std::vector<double> static lagrangian_interpolation_factor(iterator tstart,
                                                              iterator tend,
-                                                             Time t)
+                                                             const Time& t)
   {
     std::vector<double> res;
     for(iterator j = tstart; j != tend; ++j) {
@@ -849,7 +852,7 @@ public:
 
   template<class iterator>
   std::vector<AutoDerivative<double>> static lagrangian_interpolation_factor(
-      iterator tstart, iterator tend, TimeWithDerivative t)
+      iterator tstart, iterator tend, const TimeWithDerivative& t)
   {
     std::vector<AutoDerivative<double>> res;
     for(iterator j = tstart; j != tend; ++j) {
@@ -875,7 +878,8 @@ public:
   lagrangian_interpolation(iterator tstart, iterator tend, Time tm,
                            iterator2 vstart, iterator2 vend)
   {
-    std::vector<double> fac = lagrangian_interpolation_factor(tstart, tend, tm);
+    std::vector<double> fac =
+        lagrangian_interpolation_factor(tstart, tend, std::move(tm));
     std::vector<double>::iterator ifac = fac.begin();
     blitz::Array<double, 1> res((*vstart).shape());
     res = 0.0;
@@ -891,7 +895,7 @@ public:
                            iterator2 vend)
   {
     std::vector<AutoDerivative<double>> fac =
-        lagrangian_interpolation_factor(tstart, tend, tm);
+        lagrangian_interpolation_factor(tstart, tend, std::move(tm));
     std::vector<AutoDerivative<double>>::iterator ifac = fac.begin();
     blitz::Array<AutoDerivative<double>, 1> res((*vstart).shape());
     res = 0.0;

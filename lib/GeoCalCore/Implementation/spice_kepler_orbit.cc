@@ -6,6 +6,7 @@
 #ifdef HAVE_SPICE
 extern "C" {
 #include "SpiceUsr.h"
+#include <utility>
 }
 #endif
 
@@ -28,7 +29,7 @@ GEOCAL_IMPLEMENT(SpiceKeplerOrbit);
 
 SpiceKeplerOrbit::SpiceKeplerOrbit(const blitz::Array<double, 1>& elements,
                                    Time min_time, Time max_time)
-  : Orbit(min_time, max_time), elements_(elements.copy())
+  : Orbit(std::move(min_time), std::move(max_time)), elements_(elements.copy())
 {
 }
 
@@ -99,7 +100,8 @@ double SpiceKeplerOrbit::mu(const std::string& Body_name)
 }
 
 blitz::Array<double, 1>
-SpiceKeplerOrbit::spice_conics(const blitz::Array<double, 1>& elements, Time T)
+SpiceKeplerOrbit::spice_conics(const blitz::Array<double, 1>& elements,
+                               const Time& T)
 {
 #ifdef HAVE_SPICE
   SpiceHelper::spice_setup();

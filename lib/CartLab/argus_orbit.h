@@ -5,6 +5,7 @@
 #include "gdal_raster_image.h"
 #include <map>
 #include <memory>
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -29,12 +30,12 @@ public:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  ArgusOrbitData(const Time& Tm, const std::string& File_name,
-                 int Camera_number, const Geodetic& Position,
+  ArgusOrbitData(const Time& Tm, std::string File_name, int Camera_number,
+                 const Geodetic& Position,
                  const std::array<double, 3>& Vel_fixed, double Roll,
                  double Pitch, double Heading)
     : AircraftOrbitData(Tm, Position, Vel_fixed, Roll, Pitch, Heading),
-      camera_number_(Camera_number), file_name_(File_name)
+      camera_number_(Camera_number), file_name_(std::move(File_name))
   {
   }
   void print(std::ostream& Os) const override;

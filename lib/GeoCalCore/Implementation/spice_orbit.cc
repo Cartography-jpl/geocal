@@ -3,6 +3,7 @@
 #include "geocal_serialize_support.h"
 #include "geocal_build_config.h"
 #include "spice_helper.h"
+#include <utility>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -65,9 +66,9 @@ inline blitz::Array<T, 1> cross2(const blitz::Array<T, 1>& x,
 /// is loaded when we create this class from serialization.
 //-----------------------------------------------------------------------
 
-SpiceOrbit::SpiceOrbit(int Satellite_id, const std::string& Kernel_name,
-                       int Body_id)
-  : body_id_(Body_id), satellite_id_(Satellite_id), kernel_name_(Kernel_name)
+SpiceOrbit::SpiceOrbit(int Satellite_id, std::string Kernel_name, int Body_id)
+  : body_id_(Body_id), satellite_id_(Satellite_id),
+    kernel_name_(std::move(Kernel_name))
 {
   if(!kernel_name_.empty())
     SpiceHelper::add_kernel(kernel_name_);

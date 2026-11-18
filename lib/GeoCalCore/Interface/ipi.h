@@ -75,7 +75,7 @@ namespace GeoCal {
 class Ipi : public Printable<Ipi> {
 public:
   Ipi(const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<Camera>& Cam,
-      int Band, Time Tmin, Time Tmax,
+      int Band, const Time& Tmin, Time Tmax,
       const std::shared_ptr<TimeTable>& Tt = std::shared_ptr<TimeTable>(),
       const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
       const std::shared_ptr<VelocityAberration>& Vabb =

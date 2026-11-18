@@ -9,8 +9,8 @@ namespace GeoCal {
 *******************************************************************/
 class RayIntersect : public Printable<RayIntersect> {
 public:
-  RayIntersect(const std::shared_ptr<ImageGroundConnection> Igc1,
-               const std::shared_ptr<ImageGroundConnection> Igc2)
+  RayIntersect(const std::shared_ptr<ImageGroundConnection>& Igc1,
+               const std::shared_ptr<ImageGroundConnection>& Igc2)
     : igc1(Igc1), igc2(Igc2)
   {
   }

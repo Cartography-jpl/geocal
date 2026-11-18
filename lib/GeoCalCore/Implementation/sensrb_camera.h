@@ -1,5 +1,6 @@
 #pragma once
 #include "quaternion_camera.h"
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -57,8 +58,8 @@ public:
                double Radial_distort_limit, int Number_line, int Number_sample,
                double Line_pitch, double Sample_pitch, double Focal_length,
                const FrameCoordinate& Principal_point,
-               const std::string& Detection_type = "VIS",
-               const std::string& Calibration_date = "20000101",
+               std::string Detection_type = "VIS",
+               std::string Calibration_date = "20000101",
                QuaternionCamera::FrameConvention Frame_convention =
                    QuaternionCamera::LINE_IS_Y,
                QuaternionCamera::FrameDirection Line_direction =
@@ -68,9 +69,9 @@ public:
     : QuaternionCamera(Frame_to_sc_q, Number_line, Number_sample, Line_pitch,
                        Sample_pitch, Focal_length, Principal_point,
                        Frame_convention, Line_direction, Sample_direction),
-      calibration_date_(Calibration_date), detection_type_(Detection_type),
-      p_distort_(7), radial_distort_limit_(Radial_distort_limit),
-      max_r2_filled_in(false)
+      calibration_date_(std::move(Calibration_date)),
+      detection_type_(std::move(Detection_type)), p_distort_(7),
+      radial_distort_limit_(Radial_distort_limit), max_r2_filled_in(false)
   {
     p_distort_ = K1, K2, K3, P1, P2, B1, B2;
   }

@@ -2,6 +2,7 @@
 #include "geocal_root.h"
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
+#include <utility>
 
 using namespace GeoCal;
 
@@ -46,13 +47,14 @@ GEOCAL_IMPLEMENT(Ipi);
 //-----------------------------------------------------------------------
 
 Ipi::Ipi(const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<Camera>& Cam,
-         int Band, Time Tmin, Time Tmax, const std::shared_ptr<TimeTable>& Tt,
+         int Band, const Time& Tmin, Time Tmax,
+         const std::shared_ptr<TimeTable>& Tt,
          const std::shared_ptr<Refraction>& Ref,
          const std::shared_ptr<VelocityAberration>& Vabb,
          double Local_time_window_size, double Root_min_separation,
          double Time_tolerance, double Max_frame_extend)
   : orb(Orb), cam(Cam), band_(Band), tt(Tt), ref(Ref),
-    velocity_aberration_(Vabb), min_time_(Tmin), max_time_(Tmax),
+    velocity_aberration_(Vabb), min_time_(Tmin), max_time_(std::move(Tmax)),
     last_time(Tmin), local_time_window_size_(Local_time_window_size),
     root_min_separation_(Root_min_separation), time_tolerance_(Time_tolerance),
     max_frame_extend_(Max_frame_extend), time_acquisition_adjustment_(false)
@@ -263,7 +265,8 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
           const std::shared_ptr<CartesianFixed>& P,
           const std::shared_ptr<Refraction>& Ref,
           const std::shared_ptr<VelocityAberration>& Vabb, Time Tmin, int Band)
-      : cam(Cam), orb(Orb), p(P), ref(Ref), vabb(Vabb), band(Band), tmin(Tmin)
+      : cam(Cam), orb(Orb), p(P), ref(Ref), vabb(Vabb), band(Band),
+        tmin(std::move(Tmin))
     {
       height = p->height_reference_surface();
     }
@@ -415,12 +418,12 @@ void Ipi::time_with_derivative(
   class IpiEq : public DFunctorWithDerivative {
   public:
     IpiEq(const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Orbit>& Orb,
-          const std::shared_ptr<CartesianFixed> P,
+          const std::shared_ptr<CartesianFixed>& P,
           const std::array<AutoDerivative<double>, 3>& P_with_der,
           const std::shared_ptr<Refraction>& Ref,
           const std::shared_ptr<VelocityAberration>& Vabb, Time Tmin, int Band)
       : cam(Cam), orb(Orb), p(P), p_with_der(P_with_der), ref(Ref), vabb(Vabb),
-        band(Band), tmin(Tmin)
+        band(Band), tmin(std::move(Tmin))
     {
       height = p->height_reference_surface();
     }

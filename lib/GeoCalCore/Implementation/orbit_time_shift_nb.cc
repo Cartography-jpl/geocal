@@ -12,7 +12,7 @@ void init_orbit_time_shift(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OrbitTimeShift");
     nb::class_<OrbitTimeShift, Orbit> c(m, "OrbitTimeShift", doc());
-    c.def(nb::new_([](const std::shared_ptr<Orbit> Orbit_original,
+    c.def(nb::new_([](const std::shared_ptr<Orbit>& Orbit_original,
                       double Time_shift) {
             return std::make_shared<OrbitTimeShift>(Orbit_original, Time_shift);
           }),

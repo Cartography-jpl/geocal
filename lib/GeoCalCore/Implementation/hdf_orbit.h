@@ -1,6 +1,7 @@
 #pragma once
 #include "orbit_array.h"
 #include "hdf_file.h"
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -43,16 +44,17 @@ public:
   /// group of the HDF file, the default is "/Orbit"
   //-----------------------------------------------------------------------
 
-  explicit HdfOrbit(const std::string& Fname,
-                    const std::string& Base_group = "Orbit",
-                    const std::string& Eph_time = "/Ephemeris/Time",
-                    const std::string& Eph_pos = "/Ephemeris/Position",
-                    const std::string& Eph_vel = "/Ephemeris/Velocity",
-                    const std::string& Att_time = "/Attitude/Time",
-                    const std::string& Att_quat = "/Attitude/Quaternion",
+  explicit HdfOrbit(std::string Fname, std::string Base_group = "Orbit",
+                    std::string Eph_time = "/Ephemeris/Time",
+                    std::string Eph_pos = "/Ephemeris/Position",
+                    std::string Eph_vel = "/Ephemeris/Velocity",
+                    std::string Att_time = "/Attitude/Time",
+                    std::string Att_quat = "/Attitude/Quaternion",
                     bool Att_from_sc_to_ref_frame = true)
-    : fname(Fname), bgroup(Base_group), eph_time(Eph_time), eph_pos(Eph_pos),
-      eph_vel(Eph_vel), att_time(Att_time), att_quat(Att_quat)
+    : fname(std::move(Fname)), bgroup(std::move(Base_group)),
+      eph_time(std::move(Eph_time)), eph_pos(std::move(Eph_pos)),
+      eph_vel(std::move(Eph_vel)), att_time(std::move(Att_time)),
+      att_quat(std::move(Att_quat))
   {
     OrbitArray<PositionType, TimeCreatorType>::att_from_sc_to_ref_frame =
         Att_from_sc_to_ref_frame;

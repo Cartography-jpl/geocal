@@ -16,6 +16,7 @@
 #include <gdal_utils.h>
 #include <cpl_string.h>
 #include "vicar_raster_image.h"
+#include <utility>
 
 using namespace GeoCal;
 
@@ -195,7 +196,7 @@ GEOCAL_IMPLEMENT(VicarCartLabMultifile);
 GEOCAL_IMPLEMENT(VicarCartLabMultifileSetup);
 #endif
 
-CartLabMultifile::CartLabMultifile(const std::string& Dir,
+CartLabMultifile::CartLabMultifile(std::string Dir,
                                    const std::string& Dir_env_variable,
                                    int Number_line_per_tile,
                                    int Number_sample_per_tile,
@@ -203,7 +204,7 @@ CartLabMultifile::CartLabMultifile(const std::string& Dir,
                                    bool No_coverage_is_error,
                                    int No_coverage_fill_value)
   : RasterMultifile(Number_tile, No_coverage_is_error, No_coverage_fill_value),
-    dirbase(Dir), number_line_per_tile(Number_line_per_tile),
+    dirbase(std::move(Dir)), number_line_per_tile(Number_line_per_tile),
     number_sample_per_tile(Number_sample_per_tile),
     number_tile_each_file(Number_tile_each_file)
 {

@@ -489,8 +489,9 @@ public:
     double step = 0;
   };
   template<class F>
-  ResamplerCoordinateCheck(int Number_row, int Number_col, int Step, F Coor,
-                           const MapInfo& Mi, double Fill_value_threshold);
+  ResamplerCoordinateCheck(int Number_row, int Number_col, int Step,
+                           const F& Coor, const MapInfo& Mi,
+                           double Fill_value_threshold);
   bool good(double X, double Y) const
   {
     return X > fill_value_threshold && Y > fill_value_threshold;
@@ -507,7 +508,7 @@ public:
   //-------------------------------------------------------------------------
 
   template<class F>
-  void check_rows(int Istart, int Iend, F Coor, Problem& P) const
+  void check_rows(int Istart, int Iend, const F& Coor, Problem& P) const
   {
     if(!enabled)
       return;
@@ -574,7 +575,8 @@ public:
     }
   }
   template<class F>
-  void throw_if_problem(const std::vector<Problem>& Tproblem, F Coor) const;
+  void throw_if_problem(const std::vector<Problem>& Tproblem,
+                        const F& Coor) const;
 private:
   void test(int I1, int J1, double X1, double Y1, int I2, int J2, double X2,
             double Y2, Problem& P) const
@@ -611,7 +613,8 @@ private:
 template<class F>
 ResamplerCoordinateCheck::ResamplerCoordinateCheck(int Number_row,
                                                    int Number_col, int Step,
-                                                   F Coor, const MapInfo& Mi,
+                                                   const F& Coor,
+                                                   const MapInfo& Mi,
                                                    double Fill_value_threshold)
   : nrow(Number_row), ncol(Number_col), step(std::max(Step, 1)),
     fill_value_threshold(Fill_value_threshold)
@@ -695,7 +698,7 @@ ResamplerCoordinateCheck::ResamplerCoordinateCheck(int Number_row,
 
 template<class F>
 void ResamplerCoordinateCheck::throw_if_problem(
-    const std::vector<Problem>& Tproblem, F Coor) const
+    const std::vector<Problem>& Tproblem, const F& Coor) const
 {
   const Problem* p = nullptr;
   for(const auto& t : Tproblem)

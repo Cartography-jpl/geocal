@@ -3076,11 +3076,12 @@ reminder to evaluate the metapackage in the other repositories.
   uninitialized buffer on a file shorter than 8 bytes; `DummyToolkitCoordinateInterface` (no SPICE and no SDP)
   doesn't implement every pure virtual, so that configuration can't compile (SPICE is required, so it is dead code;
   for review pass 2).
-* **One decision for the maintainer**: `Time` is in `performance-unnecessary-value-param.AllowedTypes`. The only
+* `Time` is in `performance-unnecessary-value-param.AllowedTypes`. The only
   findings it covers are two virtual `Orbit` functions (`OrbitQuaternionList::orbit_data_create`, its
   `sc_look_vector` override); fixing them means `const Time&` through the whole virtual `Orbit` hierarchy (about 30
   declarations, ECOSTRESS, the trampolines), and a derived class without `override` would silently stop
-  overriding. `Time` is 16 bytes. The alternative is open.
+  overriding. `Time` is 16 bytes. Mike, 2026-11-18: keep it (copying `Time` is fine, little more than a double;
+  not worth changing unless something drives it).
 * The header filter names `cxx_python_rules/lib` and `cxx_python_rules/nanobind` as the skeleton's does (it named
   `swig_rules/lib` and excluded `bindings/`).
 
@@ -3088,3 +3089,51 @@ Checks: build with no warnings, 214/214 C++ tests (with the ECOSTRESS compile), 
 `make lint`; python 1879 passed, nothing unexpected against the SWIG baseline; `make mypy` clean.
 `RELEASE_NOTES_2.0.md` has the C++ matrix API change. Not checked here: the sources compiled only on rifle (MSP,
 MSPI-Shared) were not linted; rifle's `make lint` may find C arrays there.
+
+### 2026-11-18: Phase 6 end of phase checks, frenchpeas
+
+At `41709f3e` and after (fixes below); logs in `geocal-build/phase6/end_*`.
+
+* **Env:** `make update-env` (build-pixi) took 2 s: the env already had the lock without `swig` and
+  `afids-development-tools` (and the Perl pin); `make install` 19 s. `env/gcc14` and the canary `env/newest`
+  updated. build-gcc14, build-newest and build-clang reconfigured without `--without-swig`. build-gcc14's and
+  build-newest's saved configure lines had build-pixi's `-isystem`/`-L` paths in their flags (leaked from the
+  geocal env at an earlier reconfigure): they were reconfigured with only `--prefix=$CONDA_PREFIX
+  --enable-maintainer-mode --enable-python-editable-mode`, inside a clean `pixi run`, so each env's activation sets
+  the flags. build-clang uses build-pixi's env by design (`configure_clang.sh`).
+* **`check_all.sh --clean`** over build-pixi, build-gcc14, build-clang, build-werror and build-noser
+  (`--cxx-only`), 2 h 12 min with the canary: every build, check (214/214), warnings (0 new; gcc14's 2 baseline
+  Boost.Geometry ones), golden, ECOSTRESS archives (9 ok, 0 failed, 0 skipped), format and lint ok. One failure:
+  **engine names**: the three `make_nvp` lines step 10 wrote for the `as_c_array` members spelled out
+  `boost::serialization`; now `GEOCAL_NVP2` (`41709f3e`; step 10 hadn't run `check_engine_names.py`).
+* **Canary (build-newest):** build, golden, ECOSTRESS, lint ok. `rsm_nitf` failed: `make update-env
+  ENV_NAME=newest` had dropped the editable `geocal` (gotcha 9); passes after `make install`. Its warnings step
+  failed for want of a baseline file: 0 warnings, so `script/check_all_baseline/build-newest_warnings.txt` is empty
+  (`41709f3e`).
+* **`make installcheck`** (build-pixi): 1878 passed, 1 failed, 284 skipped; `compare_pytest.py` against
+  `phase5_baseline/pytest.xml`: 518 expected changes, the failure the only unexpected one.
+  `spice_long_path_test::test_spice_data_too_long` (from maintain_1.28, merged 2026-11-17) had only run from
+  `python/` with the afids-data `geocal.ker`; installcheck sets `SPICEDATA` to `unit_test_data/spice`, whose
+  `geocal.ker` has relative kernel names and no `PATH_VALUES`. The test now adds `PATH_VALUES`/`PATH_SYMBOLS` in
+  that case (`5f0554c4`); passes with either. **maintain_1.28 has the same test** and its installcheck likely
+  fails the same way (not touched). After the fix: 1879 passed. `make mypy` clean.
+* **Coverage** (full run): the report failed at gcovr: `coverage.sh`'s cleanup of objects whose source is gone
+  looked only in the source tree and deleted the generated `nb_docstrings.cc`'s `.gcno` (the first full run
+  since SWIG's generated sources, which were in the source tree, went). Fixed (`2909b55c`), Python half rerun
+  (`--python-only`, keeping the run's C++ result). **C++ tests alone 89.4%** (32,613 of 36,467), **with python
+  91.0%** (33,192), against Phase 5's 90.4% (32,367 of 35,807, `--cpp-only`, the SWIG wrappers left out) and
+  90.9%. What is counted: `lib/` and `cxx_python_rules/lib`, with the objects of the `*_nb.cc` binding files in
+  the search, so header code compiled only into the bindings (660 more lines than Phase 5) counts against the
+  C++-alone column; covered lines rose 246. (The Phase 5 full run's "C++ + Python" areas over 100% are gone.)
+  Python run: the usual `rsm_tiepoint_test` timeout at `-O0`. Summary: `phase6/coverage_summary_end.md`.
+* **Python tests in the sanitizer build** (build-asan, ASan + UBSan, `SANITIZER_PRELOAD`), the first time:
+  **1879 passed, 284 skipped**, nothing unexpected against the baseline (6 min). `make install` there first failed
+  at the doxygen docs: `install_doxygen_doc`'s `cp -ur` needs the prefix's `share/doc` to exist, so an install
+  with documentation into a new prefix always failed (since the rule was written); it now makes the parent
+  directory (`82949f14`). The libraries and bindings had been installed before that step, so the test run used
+  the sanitizer build.
+* **The clang 22 build** (build-clang): installcheck 1879 passed, 284 skipped, nothing unexpected.
+
+Left for the end of phase: rifle (both builds, MSP, ISIS `--run-manual`, `airmspi_dem_test.py --run-long` in
+build-mspi-shared, `make lint` over the MSP/MSPI-Shared sources), the tag, the plan review (§0.12), §11's rows,
+review pass 2.

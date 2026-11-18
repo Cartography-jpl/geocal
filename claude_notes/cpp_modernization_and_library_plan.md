@@ -3774,11 +3774,24 @@ other repositories.
   `register_type`'s `_cxx_generic_object`, python added members, vector
   arguments, `_v_` property types; `NB_STUB_*` variables), run by
   `nanobind.am` after stubgen with `-P`.
-* **`afids-development-tools` still pulls in SWIG** (Phase 6 step 9,
-  2026-11-17): geocal no longer uses SWIG and its manifests no longer list
-  it, but the afids channel metapackage `afids-development-tools` depends on
-  `swig`, so the envs keep it. Drop it there (afids-conda-package) if no
-  other afids project needs it.
+* **The 2.0 env manifests no longer use `afids-development-tools`**
+  (2026-11-17, `0070e53b`, not pushed): env/linux, env/gcc14, env/newest and
+  env/osx list its dependencies instead, without `swig` (and without `gsl`,
+  which still comes through `afids-carto`), so SWIG is out of the locks. The
+  locks lost only `afids-development-tools` and `swig`. The metapackage's
+  pins (python 3.14.7, numpy 2.5.2, Boost 1.92) are now held only by the
+  locks: on an unlocked update Boost stays (the afids packages need it), but
+  python and numpy may move. env/osx is edited but not solved (its compiler
+  package names are a guess), like its missing Eigen. Each machine needs
+  `make -C env update-env` and `make install` after pulling it.
+* **Evaluate `afids-development-tools` in the other repositories that still
+  name it** (maintainer), and whether to remove the metapackage completely:
+  the geocal 1.28 line (`maintain_1.28` env/linux, env/osx; it still needs
+  swig), ecostress-level1 (env/linux/pixi.toml, requirements.txt; its
+  `geocal_2.0` branch should follow geocal), maia-misc-tools (pixi.toml), and
+  afids-conda-package itself (the recipe, Manifest_linux.yml,
+  Manifest_osx.yml, pommos/meta.yaml, pixi-osx, Makefile, README). The
+  skeleton and framework don't use it.
 * **Phase 9's wheel outside JPL** (maintainer, 2026-11-17: later): the wheel
   carries FFTW (GPL v2 or later) and GDAL's chain (LGPL and other terms).
   Decide what giving it outside JPL needs before it leaves JPL.

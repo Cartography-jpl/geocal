@@ -3041,3 +3041,14 @@ Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit 
   baseline uses them), `python/geocal_swig` (the pickle shim) and `python-install`'s removal of a SWIG-era
   `geocal_swig/`, `lib/swig_quaternion_nb.cc` (the name of the `.i` it came from).
 
+
+## 2026-11-17: the env manifests without `afids-development-tools` (session geocal-repo-a6)
+
+`0070e53b`: env/linux, env/gcc14, env/newest and env/osx list the metapackage's dependencies instead of
+`afids-development-tools`, without `swig` and `gsl` (`gsl` still comes through `afids-carto`); README.md points to
+env/. Solved with `pixi lock` from the old locks: linux and gcc14 lost only `afids-development-tools` and `swig`
+(4.4.1, 4.4.0), nothing else changed. The canary manifest solves (gcc 16.2, python 3.14.7, no swig; not built).
+env/osx is not solved (no Mac; its compiler package names are a guess). The pins the metapackage carried (python
+3.14.7, numpy 2.5.2, Boost 1.92) are now held only by the locks. Not yet installed: `make -C env update-env` and
+`make install` come before the end of phase checks (frenchpeas), and after the pull on rifle. Plan §12 updated, with a
+reminder to evaluate the metapackage in the other repositories.

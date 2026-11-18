@@ -15,9 +15,9 @@ void RsmLowOrderPolynomial::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RsmLowOrderPolynomial);
-  ar& boost::serialization::make_nvp("pline", as_c_array(pline)) &
-      boost::serialization::make_nvp("psamp", as_c_array(psamp)) &
-      GEOCAL_NVP_(min_line) & GEOCAL_NVP_(max_line) & GEOCAL_NVP_(min_sample) &
+  ar& GEOCAL_NVP2("pline", as_c_array(pline)) &
+      GEOCAL_NVP2("psamp", as_c_array(psamp)) & GEOCAL_NVP_(min_line) &
+      GEOCAL_NVP_(max_line) & GEOCAL_NVP_(min_sample) &
       GEOCAL_NVP_(max_sample) & GEOCAL_NVP_(nline_fit) &
       GEOCAL_NVP_(nsample_fit) & GEOCAL_NVP_(nheight_fit) &
       GEOCAL_NVP_(ignore_igc_error_in_fit);

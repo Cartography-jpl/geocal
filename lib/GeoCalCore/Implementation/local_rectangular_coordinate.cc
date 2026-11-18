@@ -10,8 +10,8 @@ void LocalRcParameter::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(LocalRcParameter);
-  ar& boost::serialization::make_nvp("cf_to_rc", as_c_array(cf_to_rc)) &
-      GEOCAL_NVP(cf_offset) & GEOCAL_NVP(cf_prototype);
+  ar& GEOCAL_NVP2("cf_to_rc", as_c_array(cf_to_rc)) & GEOCAL_NVP(cf_offset) &
+      GEOCAL_NVP(cf_prototype);
 }
 
 template<class Archive>

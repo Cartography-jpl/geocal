@@ -8,8 +8,9 @@ C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% wit
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
 after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phase 6
-(nanobind) is in progress: steps 1 to 4 done on frenchpeas and rifle's run of step 4 and step 5 (the MSP module `msp_cxx`) done (2026-11-17). Phases
-7–9 have not started (Phase 9, a wheel beside the conda package, added 2026-11-17). What is still open from the finished phases, and who owns it, is in
+(nanobind) is in progress: steps 1 to 7 done (2026-11-17; steps 4's and 5's MSP, ISIS and AirMSPI parts on rifle),
+steps 8 to 10 next. Phases 7–9 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
+a wheel beside the conda package, added, both 2026-11-17). What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
 Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10) and
 after Phase 5 on 2026-11-16 (§0.11).
@@ -217,7 +218,7 @@ says.
 | `script/boost_to_std_ptr.py`, `serialize_shared_ptr.h`, aliasing `to_ptr` (S4) | — | Phase 5 |
 | nanobind bindings and the eight things found in S6 | — | Phase 6 |
 | Golden shelves with python subclass objects, written by the SWIG build | None | Phase 0 step 5 |
-| C++23; `mdspan` for `read_ptr` (S7); the `AC_PROG_AWK` bootstrap warning; don't name a member `range_check` | C++17 | Phase 0 step 3a (C++23 and the bootstrap warning); `read_ptr` in Phase 7 |
+| C++23; `mdspan` for `read_ptr` (S7); the `AC_PROG_AWK` bootstrap warning; don't name a member `range_check` | C++17 | Phase 0 step 3a (C++23 and the bootstrap warning); `read_ptr` in Phase 7a.3 |
 | Rename `swig_rules` → `cxx_python_rules`, `geocal_swig` → `geocal_cxx` | — | Phase 6 |
 | `write_shelve` with a `pathlib.Path` | Already converts (`str(Path(fn))`) | Nothing to do |
 | Blitz serialization: column-major, reversed and strided arrays, the load side; throw on a nonzero base (R1.1, D1) | Same code (`isStorageContiguous()` and `resize`), latent in geocal; geocal also serializes `Array<Time,1>` and lacks 4 element types | Phase 0 step 9 |
@@ -284,8 +285,8 @@ rule, python subclasses, old XML files); Blitz is frozen but builds clean. Check
 | Skeleton item | geocal today | Where in this plan |
 |---|---|---|
 | **Stay on Boost.Serialization and Blitz**, with written conditions that would reopen each (E4) | — | Decision, §10; §3.3 |
-| **Interface rule:** Blitz inside, `mdspan` at interfaces that pass a buffer (E4) | `read_ptr` already planned that way | Decision, §10; Phase 7 `read_ptr` item |
-| **Reflection later** (C++26, gcc 16): generated `serialize()` bodies for simple classes (`reflection_serialize_probe.cc`) | — | Decision, §10 (not scheduled; Phase 7) |
+| **Interface rule:** Blitz inside, `mdspan` at interfaces that pass a buffer (E4) | `read_ptr` already planned that way | Decision, §10; Phase 7a.3 |
+| **Reflection later** (C++26, gcc 16): generated `serialize()` bodies for simple classes (`reflection_serialize_probe.cc`) | — | Decision, §10 (not scheduled; Phase 7b) |
 | **Minimums build** at gcc 14 **and Boost 1.84** and python 3.13 (E1, D19) | The afids manifest has Boost 1.84; the build env has newer | Phase 0 step 3 |
 | **Newest-toolchain canary** (gcc 16, newest Boost, unpinned; reported, not blocking) (E1, D20). conda-forge's `compilers` can't be combined with gcc 16: use `gxx_linux-64`/`gcc_linux-64` | — | Phase 0 step 3b |
 | **`ax_python_devel.m4` fails with python 3.15** (conda-forge's has no libpython); fixed in the skeleton's `config/m4` | Same unfixed file | Phase 0 step 4a (take this m4 file from the skeleton's current tree, not `277b657`) |
@@ -737,9 +738,9 @@ GeoTIFF, MSP (optional), MSPI-shared/HDFEOS5 (optional),
 | `boost::math::quaternion`, Boost.Serialization, Boost.Test | **Keep** | — | — |
 | **libsdbx** | **Replaced** by `boost::geometry::index::rtree` (Phase 2) | Low | S |
 | **GSL** | **Replaced** by Eigen and Boost.Math (Phase 3) | Low–Medium | M (small to medium) |
-| FFTW | Replace with pocketfft (§3.5), mainly so `PhaseCorrelationMatcher` can run in threads | Low | S |
+| FFTW | Replace with pocketfft (§3.5), mainly so `PhaseCorrelationMatcher` can run in threads, and for the Phase 9 wheel's license: Phase 7a.2 | Low | S |
 | Blitz++ | **Keep** (conda-forge `libblitz`; our own build in `afids-conda-package` as a fallback) | — | — |
-| HDF5 C++ API | Optional / low priority: HighFive | Low | S |
+| HDF5 C++ API | Keep (HighFive closed as not planned, maintainer 2026-11-17) | — | — |
 | GDAL, PROJ, GeoTIFF, CSPICE, VICAR RTL | Keep; modernize call sites only | — | S |
 | SWIG | Keep until Phase 6, then **replace with nanobind** (the skeleton's pilot worked and SWIG is gone there, §4) | High (whole python layer) | L |
 | Autotools | Keep for now (§6) | — | — |
@@ -1026,8 +1027,9 @@ Effort: small (one header, one test, build-file and doc cleanup).
 
 * **GDAL 3.11**: keep. Modernize call sites: use `GDALDatasetUniquePtr` (RAII)
   instead of raw handles, and the `std::string` versions of WKT export
-  instead of `CPLFree` buffers.
-* **HDF5 C++**: only 2 files; HighFive is optional.
+  instead of `CPLFree` buffers. Phase 7a.1.
+* **HDF5 C++**: only 2 files, which work; HighFive closed as not planned (maintainer, 2026-11-17: a new
+  dependency for no change in behavior; reopen only if HDF5 drops its C++ API or `hdf_file` needs a rewrite).
 * **CSPICE**: keep. Document that it is not thread-safe, next to `ThreadPool`.
 * ~~**Remove**: `boost_fix/`, `thirdparty/libraw` (disabled), `unused_code/`.~~ Done (Phase 1 item 2;
   `thirdparty/` itself went with libsdbx).
@@ -2516,32 +2518,127 @@ bindings exist:
        followed by `throw Exception`) that should use the new type, and add
        the change to `RELEASE_NOTES_2.0.md`.
 
-### Phase 7: Optional / later
-* FFTW → pocketfft (§3.5). Move it earlier when threading
-  `PhaseCorrelationMatcher` (for example in tie-point collection) becomes a goal.
-* GDAL call-site RAII; HighFive.
-* `RasterImage::read_ptr` and its ~14 overrides → a `layout_stride` `mdspan`
-  virtual (`read_into`), with `read_ptr`/`write_ptr` kept as non-virtual
-  wrappers so callers move over gradually. The worked pattern is the
-  skeleton's `lib/raster_sample.{h,cc}` (S7.2), including the contiguity check
-  and temporary for C-library backends (VICAR, GDAL), `read_with_pad` through
-  `submdspan`, and `CalcRaster`'s writable `self.data`. Not wrapped by SWIG,
-  so it can be done any time after Phase 1; it needs the `mdspan` package.
-* Deducing `this` for `Printable<T>` (C++23), **in the skeleton first**
-  (skeleton plan §11); it changes every class's base.
-* Hardening flags (`-D_FORTIFY_SOURCE=3`, `-fstack-protector-strong`,
-  `-D_GLIBCXX_ASSERTIONS` in release builds, or gcc's `-fhardened`): set aside
-  in the skeleton (D17). conda's compiler activation already adds some; measure
-  release-mode `_GLIBCXX_ASSERTIONS` on geocal's hot loops first.
-* ~~CI on the JPL runner~~: CI is a local script now (Phase 0 step 4).
-* Reflection-generated `serialize()` bodies (C++26, gcc 16 as the minimum),
-  for classes that write their members in declaration order with no versions
-  or split (skeleton `reflection_serialize_probe.cc`; Phase 1 item 11 prepares
-  it). Not scheduled.
-* Free-threaded python: a long-term goal in the skeleton (D9); its
-  `cxx_python_rules/README.md` "Threads" section lists what is left.
-* Reassess `std::mdspan` (gcc 16 minimum). (`std::stacktrace` moved to Phase 1
-  item 6, 2026-11-09.)
+### Phase 7: two parts (reshaped 2026-11-17)
+
+Was a flat list of nine "optional / later" items. Reshaped on 2026-11-17 (maintainer; proposal written by a second
+session, merged here): three items can be planned now, one is a measurement, and the rest wait for something
+outside this repository or for a later phase. pocketfft is no longer just optional, since Phases 8 and 9 both lean
+on it. Counts below are from `grep` over `lib/` at `0533d810` (2026-11-17); redo them when starting.
+
+### Phase 7a: scheduled (after review pass 2, before Phase 8)
+
+Steps 7a.1 to 7a.4, in that order.
+
+#### 7a.1 GDAL call-site RAII (§3.7)
+
+Small, C++ only, independent of everything else, so it goes first (and could be done at any time).
+
+* 12 sites in 5 files. The five `GDALClose` calls in `CartLab/cart_lab_multifile.cc` (lines 48 to 82) are the
+  ones where an exception between open and close leaks a dataset: `GDALDatasetUniquePtr`.
+* The `CPLFree` sites are WKT and similar buffers: `ogr_coordinate.cc` (437, 498, 511), `geocal_gdal.cc` (241),
+  `gdal_raster_image.cc` (505, the GCP list), `gdal_raster_image_test.cc` (680). Use the `std::string` export
+  functions where GDAL 3.11 has one, a `unique_ptr` with a `CPLFree` deleter otherwise.
+* Before starting, widen the search past these names (`OGRFeature::DestroyFeature`, `OSRRelease`, `delete` of an
+  `OGRSpatialReference` or coordinate transformation, `GDALOpen` results held in raw members).
+* **Done when:** no `GDALClose`/`CPLFree` outside a deleter; `check_all.sh`; the sanitizer build (it has leak
+  checking) shows no new report. About half a day.
+
+#### 7a.2 FFTW → pocketfft (§3.5)
+
+Promoted from optional, because:
+
+* **Phase 8** lists pocketfft among the prerequisites to check, and `PhaseCorrelationMatcher::match` still makes
+  and destroys three FFTW plans per call (`phase_correlation_matcher.cc:231-268`); FFTW's planner is not thread
+  safe.
+* **Phase 9** ships FFTW (GPL v2 or later) inside the wheel and defers "what redistributing it outside JPL
+  needs". With pocketfft (BSD-3) that part of the question goes away. GDAL's chain still has LGPL and other terms,
+  so it doesn't settle the whole of it.
+
+Scope: `GeoCalCore/Support/geocal_fftw.{h,cc}`, `geocal_fftw_nb.cc`, `geocal_fftw_test.cc`,
+`GeoCalCore/Implementation/phase_correlation_matcher.cc`, `geocal_nb_init.cc`; 23 `HAVE_FFTW` lines in `lib/` and
+`python/`; the configure probe; `fftw` in the env manifests; `geocal.pc`.
+
+Steps:
+1. Vendor `pocketfft_hdronly.hpp` (one header, with its license) and note the version.
+2. `PhaseCorrelationMatcher` on pocketfft: the four `fftw_malloc` buffers become ordinary aligned storage, the
+   three plan/execute/destroy groups become `pocketfft::c2c` calls.
+3. The `Fftw2dForward`/`Fftw2dBackward` classes on pocketfft (`r2c`/`c2r`), **renamed** (maintainer, 2026-11-17: the names
+   may change), for example `Fft2dForward`/`Fft2dBackward` in `geocal_fft.{h,cc}`, with a release note. Nothing in
+   `python/geocal` or `python/bin` uses them, only three test files (`swig_smoke_table.py`,
+   `swig_algorithms_methods_test.py`, `binding_triage_test.py`). Check the downstream repositories for the names
+   when this starts. Step 7 of Phase 6 made the arrays they return keep the object alive because the object
+   owned `fftw_malloc` memory; that stays correct either way.
+4. Remove `HAVE_FFTW`, the probe and the dependency. `PhaseCorrelationMatcher` no longer throws in a build
+   without FFTW, so its tests lose their skip.
+5. The test §3.5 asks for: the matcher run in parallel with `ThreadPool` against the serial results.
+
+To check when starting:
+* **Results.** FFTW and pocketfft agree to rounding, not bit for bit. Check the matcher's tests, the golden
+  data and `tie_point_collect` results for tolerances that assume FFTW's exact output, and say in the log what
+  changed.
+* **Speed.** Time `match` on the usual window sizes before and after (the per call planning goes away, the
+  transform itself may be slower on power of two sizes).
+* **Normalization.** pocketfft takes a scale factor; FFTW's transforms are unnormalized. Keep the present
+  convention.
+
+**Done when:** no `fftw` in the tree or the env; `check_all.sh` over the five builds and `make installcheck`;
+the parallel test passes in the sanitizer build; `RELEASE_NOTES_2.0.md` (FFTW no longer a dependency); Phase 8's
+prerequisite list and Phase 9's FFTW lines updated; rifle run. About 2 days.
+
+#### 7a.3 `RasterImage::read_ptr` → an `mdspan` virtual (`read_into`)
+
+Its stated prerequisite is met: `mdspan` is in the tree since Phase 6 step 1 (`cxx_python_rules/lib/blitz_mdspan.h`,
+`cxx_python_rules_mdspan.h`). The worked pattern is the skeleton's `lib/raster_sample.{h,cc}` (S7.2): the
+`layout_stride` virtual, `read_ptr`/`write_ptr` kept as non-virtual wrappers so callers move over gradually, the
+contiguity check and temporary for the C library backends (VICAR, GDAL), `read_with_pad` through `submdspan`,
+`CalcRaster`'s writable `self.data`.
+
+* Scope: `read_ptr`/`write_ptr` appear in 29 files of `lib/`; 10 non-test `.cc` files call them. The plan's
+  count of about 14 overrides should be redone when this starts.
+* **Order:** after Phase 6 step 10, whose clang-tidy checks change the same signatures.
+* **`TiledFile` is not part of this step** (decided 2026-11-17). It has its own `read_ptr`/`write_ptr`
+  virtuals (`tiled_file.h:452`, `:478`), a different interface: `D` dimensional, `(Min_index, Max_index, T*)`,
+  with three subclasses (`Gdal<T>`, `VicarTiledFile<T>`, `AirMspiL1b1File`, the last only built on rifle) and one
+  bridge from `RasterImage`, `RasterImageTiledFile::read_ptr`. Why it stays:
+  * A strided destination gains nothing below that bridge. The backends are GDAL, VICAR and HDF reads into a
+    contiguous buffer, so the contiguity check and temporary are needed once, and `RasterImageTiledFile::read_into`
+    is the place for it; it then calls `TiledFile::read_ptr` as now.
+  * It doesn't prepare Phase 8. `TiledFile::read_ptr` goes straight to `read_tile` and doesn't use the tile cache
+    (`cpp_threading_evaluation.md` §3.7); Phase 8 changes `swap()` and the tiles, not this path.
+  * Converting it means a rank `D` `mdspan` template and a rifle only subclass, for tidiness.
+  Phase 8 edits `tiled_file.h` anyway and can take it then if the cache work wants one buffer type; otherwise it
+  stays as it is.
+* Downstream: ECOSTRESS's `geocal_2.0` branch (the 21 sources `ecostress_archive_check` compiles) if any of them
+  overrides `read_ptr`; check first.
+* **Done when:** the virtual is `read_into`; every override in geocal converted; the wrappers remain;
+  `check_all.sh`, `make installcheck`, golden archives unchanged; a timing of a tile read before and after;
+  release note for C++ subclass authors. About 3 to 4 days.
+
+#### 7a.4 Hardening flags: the measurement
+
+The plan says to measure release-mode `-D_GLIBCXX_ASSERTIONS` on the hot loops first. Make that the step:
+
+* What is already on: conda's activation adds `-D_FORTIFY_SOURCE=2` (`ac_enable_debug.m4`, `ac_blitz.m4` comments),
+  and `--enable-debug` adds `_GLIBCXX_ASSERTIONS`. So the question is release builds only: `_GLIBCXX_ASSERTIONS`,
+  `_FORTIFY_SOURCE=3`, `-fstack-protector-strong`, or gcc's `-fhardened`.
+* Measure: the resampler timings of `resampler_threading_plan.md`, `geocal_test_all` wall time, one tie point
+  collection, with and without each flag.
+* **To decide (maintainer), from the numbers:** which flags, and the slowdown that is acceptable (suggested: adopt
+  what costs under 2%).
+* **Done when:** the numbers are in the log and the decision in §10. About half a day.
+
+### Phase 7b: not scheduled, each item with its gate
+
+| Item | Gate |
+|---|---|
+| Deducing `this` for `Printable<T>` (C++23) | The skeleton does it first (the plan's rule; skeleton plan §11). About 100 `Printable<` uses in `lib/` headers, and every downstream class's base changes. |
+| Reflection-generated `serialize()` bodies (C++26), for classes that write their members in declaration order with no versions or split (skeleton `reflection_serialize_probe.cc`; Phase 1 item 11 prepares it) | gcc 16 as the minimum compiler. **The minimum stays gcc 14** (decided 2026-11-17), so this waits until the maintainer raises it. |
+| Reassess `std::mdspan` in place of the pinned reference implementation | The same: waits for a gcc 16 minimum. |
+| Free-threaded python (the skeleton's `cxx_python_rules/README.md` "Threads" section lists what is left) | Phase 8 (thread safety), and the skeleton's D9. |
+| ~~HighFive~~ | **Closed as not planned** (decided 2026-11-17). The HDF5 C++ API is used in two files (`hdf_file.{h,cc}`), which work; HighFive would be a new dependency for no change in behavior. Reopen only if HDF5 drops its C++ API or `hdf_file` needs a rewrite for another reason. |
+| ~~CI on the JPL runner~~ | Already struck out (CI is a local script). |
+
+(`std::stacktrace` moved to Phase 1 item 6, 2026-11-09.)
 
 ### Phase 8: C++ multithreading (added 2026-11-09)
 A separate step after all the other phases, including the review passes.
@@ -2566,10 +2663,11 @@ When starting it: redo the evaluation's search for `mutable` members,
 statics and library calls against the code as it is then, and check which of
 its prerequisites earlier phases already handled (the "Thread safety:"
 comments from Phase 1 item 10, per thread archive base directory instead of
-`DirChange`, pocketfft, the Boost.Geometry R-tree (done in Phase 2:
+`DirChange`, pocketfft (done by then: Phase 7a.2), the Boost.Geometry R-tree (done in Phase 2:
 `LocationToFile`'s const functions can run from several threads), a
 sanitizer build that can do TSan). Until then, avoid adding new non-const statics or unlocked
-`mutable` caches, so the list doesn't grow.
+`mutable` caches, so the list doesn't grow. `TiledFile::read_ptr`/`write_ptr` were left as they are by
+Phase 7a.3 (maintainer, 2026-11-17); take them here if the tile cache work wants one buffer type.
 
 ### Phase 9: A wheel beside the conda package (added 2026-11-17)
 Asked for by the maintainer on 2026-11-17, from the packaging work done for framework that day (its
@@ -2584,8 +2682,10 @@ wheel is a target of its own, `make wheel`, beside `make install`. It is last: a
 and it needs nothing from Phase 7 or 8.
 
 **Decided (maintainer, 2026-11-17):**
-* Inside JPL at first. FFTW (GPL v2 or later) is in the wheel, and what redistributing it outside JPL
-  needs is worked out later.
+* Inside JPL at first. FFTW (GPL v2 or later) would be in the wheel, and what redistributing it outside
+  JPL needs is worked out later. Phase 7a.2 (scheduled before Phase 8) replaces FFTW with pocketfft
+  (BSD-3), which removes FFTW from the wheel and from that question; GDAL's chain still has LGPL and other
+  terms.
 * Built **without carto** (below).
 
 **Steps.**
@@ -2653,8 +2753,8 @@ conda-forge's GDAL is the full one. A GDAL built only for the wheel (no xerces a
 JPEG XL or curl), as rasterio keeps for its wheels, would bring the wheel to 45 to 50 MB. Not planned:
 it is a build to maintain, and the size matters little inside JPL.
 
-**Not in this phase:** a wheel outside JPL (the FFTW question, and LGPL and other terms in GDAL's
-chain); macOS; PyPI; the C++ side for downstream projects.
+**Not in this phase:** a wheel outside JPL (the FFTW question, gone once Phase 7a.2 is done, and LGPL and
+other terms in GDAL's chain); macOS; PyPI; the C++ side for downstream projects.
 
 **Done when:** `make wheel` gives one file; the container test passes; a `--without-carto` build passes
 `script/check_all.sh`; the conda package build is unchanged.
@@ -2986,6 +3086,10 @@ macOS best-effort:
 | macOS, clang / libc++ | best-effort | libc++ 21 (current osx lock) has `std::format`, `jthread`, `mdspan`, but no `chrono::parse` and no `std::stacktrace`. | clang 21 / libc++ 21 |
 | Standard | **C++23** (`AX_CXX_COMPILE_STDCXX([23], [noext], [mandatory])`; decided 2026-11-07, was C++20) | `noext` (strict ISO): nothing in the skeleton or in geocal's compile database needed GNU extensions | |
 
+The gcc 14 minimum was confirmed on 2026-11-17 (maintainer): it stays, so the
+Phase 7b items that need gcc 16 (reflection `serialize()`, `std::mdspan`)
+wait until it is raised.
+
 Where a libstdc++-only feature is used (for example `chrono::parse`), keep
 it in one place, so a fallback can be added if macOS support is ever
 wanted.
@@ -3308,10 +3412,10 @@ serialization/Blitz plan (§0.6):
   Boost.Serialization and Blitz") has the full reasoning; copy it into geocal's
   README with the Phase 6 copy.
 * **Blitz inside, `mdspan` at interfaces** that pass a buffer, for new and
-  changed signatures only (`read_ptr` first, Phase 7).
+  changed signatures only (`read_ptr` first, Phase 7a.3).
 * **Class code doesn't name Boost**: the `GEOCAL_SERIALIZABLE*` macro layer,
   the whole tree converted by script, and a guard script (Phase 1 item 11).
-* **Reflection later**: not scheduled; needs gcc 16 as the minimum (Phase 7).
+* **Reflection later**: not scheduled; needs gcc 16 as the minimum (Phase 7b).
 * **Archives are trusted input** (CVE-2026-11460, an unfixed input validation
   report against Boost.Serialization, is the kind of reason). Say so wherever
   geocal reads archives from outside.
@@ -3398,6 +3502,13 @@ any should differ for geocal):
 * ~~CI deferred until it can be set up on the JPL runner (D11).~~ Replaced
   2026-11-09: CI is a local script (below).
 * Python 3.13 is the minimum from Phase 6 (D14; geocal's default env is 3.14.7, `env/gcc14` 3.13.7).
+**Phase 7 (maintainer, 2026-11-17):**
+* Phase 7 is split: 7a scheduled between review pass 2 and Phase 8 (GDAL RAII, pocketfft, `read_ptr` →
+  `read_into`, the hardening measurement), 7b not scheduled, each item with its gate.
+* pocketfft: the `Fftw2d*` names may change.
+* `TiledFile::read_ptr` is not in 7a.3; Phase 8 takes it if its cache work wants it.
+* HighFive is closed as not planned.
+* The minimum compiler stays gcc 14 (§7.4); the 7b items needing gcc 16 wait.
 
 **Still open:**
 1. ~~**Downstream archive inventory.**~~ Done 2026-11-14 for ECOSTRESS

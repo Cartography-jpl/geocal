@@ -16673,7 +16673,10 @@ clean_unit_test:
 @WITH_DOCUMENTATION_TRUE@	cp $(srcdir)/$(geocal_topdir)/README.developer doc/geocal/html
 @WITH_DOCUMENTATION_TRUE@	cp $(srcdir)/$(geocal_topdir)/INSTALL doc/geocal/html
 
+# cp copies html to geocaldocdir only if geocaldocdir's parent exists (in a
+# new prefix it doesn't).
 @WITH_DOCUMENTATION_TRUE@install_doxygen_doc: doc/geocal.tag
+@WITH_DOCUMENTATION_TRUE@	$(MKDIR_P) "$(dir $(DESTDIR)$(geocaldocdir))"
 @WITH_DOCUMENTATION_TRUE@	@COPY_DIRECTORY@ doc/geocal/html "$(DESTDIR)$(geocaldocdir)"
 
 @WITH_DOCUMENTATION_TRUE@clean_doxygen_doc:

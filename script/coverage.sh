@@ -108,11 +108,13 @@ if [ $do_build = yes ]; then
     # Remove the objects and .gcno files of sources that no longer exist
     # (e.g., a removed class). make leaves them, and gcovr reads them:
     # one compiled against an older header fails gcovr's merge ("Got
-    # function ... on multiple lines").
+    # function ... on multiple lines"). A generated source (nb_docstrings.cc)
+    # is in the build directory, not the source tree.
     find . -name '*.gcno' | while read -r f; do
         d=$(dirname "$f"); b=$(basename "$f" .gcno)
         s=${b#*-}
-        if ! ls "$srcdir/${d%/.libs}/$s".c* > /dev/null 2>&1; then
+        if ! ls "$srcdir/${d%/.libs}/$s".c* > /dev/null 2>&1 &&
+           ! ls "${d%/.libs}/$s".c* > /dev/null 2>&1; then
             rm -f "$f" "$d/$b.o" "$d/$b.lo"
         fi
     done

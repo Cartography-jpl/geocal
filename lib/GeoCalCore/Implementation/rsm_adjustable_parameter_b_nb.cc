@@ -17,6 +17,7 @@ void init_rsm_adjustable_parameter_b(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmBParameterDesc");
     nb::class_<RsmBParameterDesc> c(m, "RsmBParameterDesc", doc(),
                                     nb::dynamic_attr());
+    cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
     c.def(nb::new_([]() { return std::make_shared<RsmBParameterDesc>(); }));
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,
                       double H_min, double H_max) {
@@ -152,6 +153,7 @@ void init_rsm_adjustable_parameter_b(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::RsmAdjustableParameterB");
     nb::class_<RsmAdjustableParameterB, RsmAdjustableParameter> c(
         m, "RsmAdjustableParameterB", doc());
+    cxx_python_rules_nb::cxx_bases(c, {"RsmBParameterDesc"});
     c.def(nb::new_([](const std::string& Image_identifier,
                       const std::string& Rsm_support_data_edition,
                       const std::string& Triangulation_id) {

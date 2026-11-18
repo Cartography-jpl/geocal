@@ -47,6 +47,8 @@ void init_mspi_gimbal(nb::module_& m)
     // bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MspiGimbal");
     nb::class_<MspiGimbal> c(m, "MspiGimbal", doc(), nb::dynamic_attr());
+    cxx_python_rules_nb::cxx_bases(c,
+                                   {"WithParameter", "ObservableMspiGimbal"});
     c.def("add_identity_gradient", &MspiGimbal::add_identity_gradient,
           doc("add_identity_gradient"));
     c.def_prop_rw(

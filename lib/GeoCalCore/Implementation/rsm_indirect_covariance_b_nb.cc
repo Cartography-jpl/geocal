@@ -106,6 +106,7 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
         cxx_python_rules_nb::docs("GeoCal::RsmIndirectCovarianceB");
     nb::class_<RsmIndirectCovarianceB, RsmIndirectCovariance> c(
         m, "RsmIndirectCovarianceB", doc());
+    cxx_python_rules_nb::cxx_bases(c, {"RsmBParameterDesc"});
     c.def(nb::new_([](const std::string& Image_identifier,
                       const std::string& Rsm_support_data_edition,
                       const std::string& Triangulation_id) {

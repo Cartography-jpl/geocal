@@ -14,6 +14,7 @@ void init_time_table(nb::module_& m)
     // Not nanobind bases: WithParameter (not at offset 0 in the C++ object, which
     // nanobind needs; their methods are bound here).
     nb::class_<TimeTable> c(m, "TimeTable", doc(), nb::dynamic_attr());
+    cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
     c.def("add_identity_gradient", &WithParameter::add_identity_gradient,
           doc("add_identity_gradient"));
     c.def("image_coordinate", &TimeTable::image_coordinate, "T"_a, "F"_a,

@@ -8,6 +8,7 @@
 // nanobind.am passes on the command line.
 #include "generic_object.h"
 #include <nanobind/nanobind.h>
+#include <initializer_list>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/string_view.h>
 #include <nanobind/stl/vector.h>
@@ -298,6 +299,26 @@ template<class C> void printable(C& cls)
   using T = C::Type;
   cls.def("print_to_string", [](const T& s) { return s.print_to_string(); });
   cls.def("__str__", [](const T& s) { return s.print_to_string(); });
+}
+
+//-----------------------------------------------------------------------
+/// Record the C++ base classes of a bound class that aren't its nanobind
+/// base: a virtual base, or a second base (nanobind has single, non
+/// virtual inheritance only), by their python names. Python doesn't
+/// inherit from them (isinstance is False), but:
+///  * the stubs list them as bases (stub_cxx_bases.py, run after
+///    nanobind.stubgen), so mypy follows the C++ hierarchy;
+///  * python code adding a method to such a base can add it to these
+///    classes too (they are in the class's own _cxx_bases).
+//-----------------------------------------------------------------------
+
+template<class C>
+void cxx_bases(C& cls, std::initializer_list<const char*> Bases)
+{
+  nanobind::list l;
+  for(const char* b : Bases)
+    l.append(b);
+  cls.attr("_cxx_bases") = nanobind::tuple(l);
 }
 
 //-----------------------------------------------------------------------

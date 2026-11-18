@@ -52,7 +52,7 @@ void init_cart_lab_multifile(nb::module_& m)
   {
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::VicarCartLabMultifileSetup");
-    nb::class_<VicarCartLabMultifileSetup, CartLabMultifile> c(
+    nb::class_<VicarCartLabMultifileSetup, VicarCartLabMultifile> c(
         m, "VicarCartLabMultifileSetup", doc());
     // A python class derives from VicarCartLabMultifileSetup with an __init__ of its own
     // (geocal's python): constructed in __init__, not nb::new_.

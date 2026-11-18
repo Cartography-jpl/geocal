@@ -162,6 +162,7 @@ void init_camera(nb::module_& m)
     // Not nanobind bases: Observable<Camera> (not at offset 0 in the C++ object, which
     // nanobind needs; their methods are bound here).
     nb::class_<Camera, PyCamera> c(m, "Camera", doc(), nb::dynamic_attr());
+    cxx_python_rules_nb::cxx_bases(c, {"ObservableCamera", "WithParameter"});
     c.def("add_observer_and_keep_reference",
           &Observable<Camera>::add_observer_and_keep_reference, "Obs"_a,
           doc("add_observer_and_keep_reference"));

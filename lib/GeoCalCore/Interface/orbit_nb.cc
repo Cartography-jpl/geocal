@@ -441,6 +441,7 @@ void init_orbit(nb::module_& m)
     // Not nanobind bases: Observable<Orbit> (not at offset 0 in the C++ object, which
     // nanobind needs; their methods are bound here).
     nb::class_<Orbit, PyOrbit> c(m, "Orbit", doc(), nb::dynamic_attr());
+    cxx_python_rules_nb::cxx_bases(c, {"ObservableOrbit", "WithParameter"});
     c.def("add_observer_and_keep_reference",
           &Observable<Orbit>::add_observer_and_keep_reference, "Obs"_a,
           doc("add_observer_and_keep_reference"));

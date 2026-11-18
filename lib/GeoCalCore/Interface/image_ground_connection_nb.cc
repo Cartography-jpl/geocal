@@ -243,6 +243,7 @@ void init_image_ground_connection(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageGroundConnection");
     nb::class_<ImageGroundConnection, PyImageGroundConnection> c(
         m, "ImageGroundConnection", doc(), nb::dynamic_attr());
+    cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
     // The names the trampoline overrides (a python subclass may define
     // them); without a binding nanobind's lookup fails.
     c.def("desc", [](const ImageGroundConnection& self) {

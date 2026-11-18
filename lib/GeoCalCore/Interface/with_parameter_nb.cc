@@ -198,6 +198,7 @@ void init_with_parameter(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::WithParameterNested");
     nb::class_<WithParameterNested> c(m, "WithParameterNested", doc(),
                                       nb::dynamic_attr());
+    cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
     c.def(nb::new_([]() { return std::make_shared<WithParameterNested>(); }));
     c.def("add_object", &WithParameterNested::add_object, "Obj"_a,
           doc("add_object"));
@@ -290,6 +291,7 @@ void init_with_parameter(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::WithParameterShare");
     nb::class_<WithParameterShare> c(m, "WithParameterShare", doc(),
                                      nb::dynamic_attr());
+    cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
     c.def(nb::new_([]() { return std::make_shared<WithParameterShare>(); }));
     c.def("add_object", &WithParameterShare::add_object, "Obj"_a,
           doc("add_object"));

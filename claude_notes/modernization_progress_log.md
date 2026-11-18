@@ -2962,3 +2962,21 @@ Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit 
 * `airmspi_dem_test.py`: the #59 xfail removed (#59 is fixed). It only runs on rifle (the AirMSPI data, in
   build-mspi-shared with `--run-long`), where it has never got past its first step: part of rifle's end of phase run.
 
+## 2026-11-17: Phase 6 step 8, part 1 (the stubs follow the C++ hierarchy)
+
+* `make mypy`: 190 errors at the start of step 8. About 70 came from classes whose C++ base isn't their nanobind base:
+  nanobind has single, non virtual inheritance at offset 0 only, so a virtual base (`ImageGroundConnection` of
+  `IpiImageGroundConnection` and the rest, `IgcCollection`, `WithParameter`) or a second base (`Camera`'s and
+  `Orbit`'s `Observable<>` and `WithParameter`) is not a python base (decided earlier: `isinstance` is `False`).
+  Maintainer, 2026-11-17: the stubs list the C++ bases anyway, so mypy follows the C++ hierarchy.
+* `cxx_python_rules_nb::cxx_bases(c, {...})` records them in the class's own `_cxx_bases`;
+  `cxx_python_rules/nanobind/stub_cxx_bases.py`, run by `nanobind.am` after `nanobind.stubgen`, adds them to the
+  class lines of `_bindings.pyi`. `geocal_nb_extras.h`'s `mark_virtual_base` (the IGC and IGC collection
+  families) uses it, replacing `_virtual_bases`; `add_to_virtual_base` reads `_cxx_bases`. Added for `Camera`,
+  `Orbit`, `TimeTable`, `ImageGroundConnection`, `IgcCollection`, `MspiGimbal`, `RsmAdjustableParameter`,
+  `RsmBParameterDesc`, `RsmAdjustableParameterB`, `RsmIndirectCovarianceB`, `WithParameterNested`,
+  `WithParameterShare`, `GeometricTiePoints` (found by comparing each `nb::class_` with the C++ declaration).
+* Two classes were bound to a grandparent where their real (single, offset 0) base is bound:
+  `VicarCartLabMultifileSetup` (now `VicarCartLabMultifile`) and `VicarLiteRasterImage` (now `RasterImageVariable`).
+* mypy 190 → 159. `make check` 214/214, pytest 1878 passed, nothing unexpected against the baseline.
+

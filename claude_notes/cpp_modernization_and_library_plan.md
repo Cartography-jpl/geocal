@@ -3767,7 +3767,10 @@ other repositories.
   (`NumpyViewOwner`), since a blitz array can wrap memory the object frees
   itself (`neverDeleteData`) and the view then read freed memory. Copy it
   to the skeleton's `cxx_python_rules/` (with a test there), and from there
-  to cxx-python-rules when the skeleton's rules go upstream.
+  to cxx-python-rules when the skeleton's rules go upstream. Step 8 added
+  more of the same kind: `cxx_python_rules_nb::cxx_bases` (a class's C++
+  bases that aren't its nanobind base, in `_cxx_bases`) and
+  `nanobind/stub_cxx_bases.py`, run by `nanobind.am` after stubgen.
 * **Phase 9's wheel outside JPL** (maintainer, 2026-11-17: later): the wheel
   carries FFTW (GPL v2 or later) and GDAL's chain (LGPL and other terms).
   Decide what giving it outside JPL needs before it leaves JPL.

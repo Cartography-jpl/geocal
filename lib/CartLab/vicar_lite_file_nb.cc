@@ -116,8 +116,8 @@ void init_vicar_lite_file(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VicarLiteRasterImage");
-    nb::class_<VicarLiteRasterImage, RasterImage> c(m, "VicarLiteRasterImage",
-                                                    doc());
+    nb::class_<VicarLiteRasterImage, RasterImageVariable> c(
+        m, "VicarLiteRasterImage", doc());
     c.def(nb::new_([](const std::string& Fname, int Band_id,
                       VicarLiteFile::access_type Access, int Number_tile_line,
                       int Number_tile_sample, bool Force_area_pixel) {

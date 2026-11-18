@@ -72,12 +72,17 @@ nb_pyi/_bindings.pyi: _bindings.la
 	cd nb_pyi && PYTHONPATH=.:$${PYTHONPATH} LD_LIBRARY_PATH=$(abs_top_builddir)/.libs:$${LD_LIBRARY_PATH} \
 	  $(SANITIZER_PYTHON_ENV) LD_PRELOAD="$(SANITIZER_PRELOAD) $${LD_PRELOAD}" \
 	  $(PYTHON) -m nanobind.stubgen -m $(notdir $(pkgpythoncxxdir))._bindings -o _bindings.pyi -q
+	cd nb_pyi && PYTHONPATH=.:$${PYTHONPATH} LD_LIBRARY_PATH=$(abs_top_builddir)/.libs:$${LD_LIBRARY_PATH} \
+	  $(SANITIZER_PYTHON_ENV) LD_PRELOAD="$(SANITIZER_PRELOAD) $${LD_PRELOAD}" \
+	  $(PYTHON) $(abs_srcdir)/@cxxpythonrules@/nanobind/stub_cxx_bases.py \
+	  $(notdir $(pkgpythoncxxdir))._bindings _bindings.pyi
 	rm -rf nb_pyi/$(notdir $(pkgpythoncxxdir))
 nodist_pkgpythoncxx_DATA = nb_pyi/_bindings.pyi
 MOSTLYCLEANFILES += nb_pyi/_bindings.pyi
 endif
 
 EXTRA_DIST+= @cxxpythonrules@/nanobind/i_to_nanobind.py
+EXTRA_DIST+= @cxxpythonrules@/nanobind/stub_cxx_bases.py
 EXTRA_DIST+= @cxxpythonrules@/nanobind/doxy2nanobind.py
 EXTRA_DIST+= @cxxpythonrules@/nanobind/doxygen_nanobind.cfg
 EXTRA_DIST+= @cxxpythonrules@/nanobind/README.md

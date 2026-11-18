@@ -15,12 +15,12 @@ from geocal_cxx import VicarArgument, VicarFile, VicarRasterImage
 
 def add_to_virtual_base(base: type, name: str, f: Any) -> None:
     """Add a python method to a bound class and to the bound classes that
-    have it as a virtual C++ base. (A virtual base isn't a nanobind base,
-    so they don't inherit from it in python; each such class has the base's
-    name in _virtual_bases, see lib/geocal_nb_extras.h.)"""
+    have it as a virtual (or second) C++ base. (Such a base isn't a nanobind
+    base, so they don't inherit from it in python; each such class has the
+    base's name in _cxx_bases, see cxx_python_rules_nb::cxx_bases.)"""
     setattr(base, name, f)
     for c in vars(geocal_cxx).values():
-        if isinstance(c, type) and base.__name__ in vars(c).get("_virtual_bases", ()):
+        if isinstance(c, type) and base.__name__ in vars(c).get("_cxx_bases", ()):
             setattr(c, name, f)
 
 

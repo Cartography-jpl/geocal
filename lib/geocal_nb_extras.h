@@ -14,16 +14,19 @@ namespace nb = nanobind;
 using namespace nb::literals;
 
 //-----------------------------------------------------------------------
-/// Record the virtual base in the derived class (_virtual_bases), so
-/// python code that adds a method to the base can add it to the derived
-/// classes too (geocal.binding_extension.add_to_virtual_base).
+/// Record the virtual base in the derived class (_cxx_bases, see
+/// cxx_python_rules_nb::cxx_bases), so python code that adds a method to
+/// the base can add it to the derived classes too
+/// (geocal.binding_extension.add_to_virtual_base), and the stubs list it.
+/// ImageGroundConnection and IgcCollection themselves record WithParameter
+/// in their own binding.
 //-----------------------------------------------------------------------
 
 template<class C> void mark_virtual_base(C& c, const char* Base_name)
 {
   if(!std::is_same_v<typename C::Type, GeoCal::ImageGroundConnection> &&
      !std::is_same_v<typename C::Type, GeoCal::IgcCollection>)
-    c.attr("_virtual_bases") = nb::make_tuple(Base_name);
+    cxx_python_rules_nb::cxx_bases(c, {Base_name});
 }
 
 //-----------------------------------------------------------------------

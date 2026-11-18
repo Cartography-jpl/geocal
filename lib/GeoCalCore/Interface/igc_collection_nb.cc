@@ -167,6 +167,7 @@ void init_igc_collection(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IgcCollection");
     nb::class_<IgcCollection, PyIgcCollection> c(m, "IgcCollection", doc(),
                                                  nb::dynamic_attr());
+    cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
     // The names the trampoline overrides (a python subclass may define
     // them); without a binding nanobind's lookup fails.
     c.def("_v_number_image",

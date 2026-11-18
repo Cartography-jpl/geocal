@@ -10,6 +10,7 @@
 #include <memory>
 #include <sstream>
 #include <utility>
+#include <array>
 
 using namespace GeoCal;
 
@@ -111,10 +112,10 @@ BOOST_AUTO_TEST_CASE(range_errors)
   // Exactly fitting is fine
   BOOST_CHECK_NO_THROW(SubRasterImage(ri, 3, 8, 2, 2));
   SubRasterImage im(ri, 1, 2, 3, 4);
-  int buf[4];
-  BOOST_CHECK_THROW(im.read_ptr(-1, 0, 1, 1, buf), Exception);
-  BOOST_CHECK_THROW(im.read_ptr(0, 0, 4, 1, buf), Exception);
-  BOOST_CHECK_THROW(im.read_ptr(0, 3, 1, 2, buf), Exception);
+  std::array<int, 4> buf{};
+  BOOST_CHECK_THROW(im.read_ptr(-1, 0, 1, 1, buf.data()), Exception);
+  BOOST_CHECK_THROW(im.read_ptr(0, 0, 4, 1, buf.data()), Exception);
+  BOOST_CHECK_THROW(im.read_ptr(0, 3, 1, 2, buf.data()), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(read_write_variants)
@@ -126,8 +127,8 @@ BOOST_AUTO_TEST_CASE(read_write_variants)
   BOOST_CHECK_EQUAL(im.start_sample(), 2);
   BOOST_CHECK(im.full_raster_image_ptr() == ri);
   // read_ptr
-  int buf[4];
-  im.read_ptr(1, 1, 2, 2, buf);
+  std::array<int, 4> buf{};
+  im.read_ptr(1, 1, 2, 2, buf.data());
   BOOST_CHECK_EQUAL(buf[0], 100 * 2 + 3);
   BOOST_CHECK_EQUAL(buf[1], 100 * 2 + 4);
   BOOST_CHECK_EQUAL(buf[2], 100 * 3 + 3);

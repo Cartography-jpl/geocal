@@ -2,6 +2,7 @@
 #include "geocal_serialize_support.h"
 #include "planet_coordinate.h"
 #include <cmath>
+#include <array>
 
 using namespace GeoCal;
 
@@ -67,16 +68,18 @@ void DemMapInfo::gradient(int Y_index, int X_index, double& dz_dx,
       return;
     }
   }
-  double v[3][3];
+  std::array<std::array<double, 3>, 3> v{};
   for(int i = -1; i < 2; ++i)
     for(int j = -1; j < 2; ++j) {
       int yi = Y_index + i;
       int xi = X_index + j;
       if(xi < 0 || xi + 1 >= map_info_.number_x_pixel() || yi < 0 ||
          yi + 1 >= map_info_.number_y_pixel()) {
-        v[i + 1][j + 1] = elevation(Y_index, X_index);
+        v[static_cast<std::size_t>(i) + 1][static_cast<std::size_t>(j) + 1] =
+            elevation(Y_index, X_index);
       } else {
-        v[i + 1][j + 1] = elevation(yi, xi);
+        v[static_cast<std::size_t>(i) + 1][static_cast<std::size_t>(j) + 1] =
+            elevation(yi, xi);
       }
     }
   double a = v[0][0];

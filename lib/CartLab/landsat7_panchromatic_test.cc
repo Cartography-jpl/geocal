@@ -4,6 +4,7 @@
 #include "geodetic.h"
 #include <iostream>
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 namespace {
@@ -63,8 +64,8 @@ BOOST_AUTO_TEST_CASE(synthetic_data)
   BOOST_CHECK_CLOSE(static_cast<double>(f(static_cast<int>(round(ic.line)),
                                           static_cast<int>(round(ic.sample)))),
                     l7_value(45 - 2.0 / n, -80 + 3.0 / n), 1e-8);
-  const double pts[][2] = {
-      {45 - 1.5 / n, -79.9}, {45 - 2.5 / n, -77.123}, {45 - 2.5 / n, -75.2}};
+  const auto pts = std::to_array<std::array<double, 2>>(
+      {{45 - 1.5 / n, -79.9}, {45 - 2.5 / n, -77.123}, {45 - 2.5 / n, -75.2}});
   for(auto pt : pts)
     BOOST_CHECK_CLOSE(f.interpolate(f.coordinate(Geodetic(pt[0], pt[1]))),
                       l7_value(pt[0], pt[1]), 1e-8);

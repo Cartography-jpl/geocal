@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 // All the VICAR tests that use the PDF file parsing need to be done
@@ -39,7 +40,7 @@ struct VicarFixture : public GlobalFixture {
     // VICAR reads the program's PDF file, <argv[0]>.pdf. Use the one in
     // the source tree, since each test case runs in its own directory.
     std::string prog = test_data_dir() + "../lib/dummy";
-    char* argv[9];
+    std::array<char*, 9> argv{};
     argv[0] = const_cast<char*>(prog.c_str());
     argv[1] = const_cast<char*>(t.c_str());
     argv[2] = const_cast<char*>(t2.c_str());
@@ -49,7 +50,7 @@ struct VicarFixture : public GlobalFixture {
     argv[6] = const_cast<char*>("RLV=1.1,2.2,3.3");
     argv[7] = const_cast<char*>("IN=10");
     argv[8] = const_cast<char*>("INV=11,12,13");
-    va = std::make_shared<VicarArgument>(9, argv);
+    va = std::make_shared<VicarArgument>(9, argv.data());
   }
 };
 
@@ -334,11 +335,12 @@ BOOST_AUTO_TEST_CASE(types)
   if(!VicarFile::vicar_available())
     return;
   std::filesystem::create_directories("test_out");
-  const char* t[] = {"BYTE", "HALF", "FULL", "REAL", "DOUB"};
-  VicarFile::data_type e[] = {VicarFile::VICAR_BYTE, VicarFile::VICAR_HALF,
-                              VicarFile::VICAR_FULL, VicarFile::VICAR_FLOAT,
-                              VicarFile::VICAR_DOUBLE};
-  for(int i = 0; i < 5; ++i) {
+  const auto t =
+      std::to_array<const char*>({"BYTE", "HALF", "FULL", "REAL", "DOUB"});
+  auto e = std::to_array<VicarFile::data_type>(
+      {VicarFile::VICAR_BYTE, VicarFile::VICAR_HALF, VicarFile::VICAR_FULL,
+       VicarFile::VICAR_FLOAT, VicarFile::VICAR_DOUBLE});
+  for(std::size_t i = 0; i < 5; ++i) {
     std::string fn = std::string("test_out/vicar_type_") + t[i] + "_f.img";
     {
       VicarFile out(fn, 3, 4, t[i]);
@@ -449,10 +451,11 @@ BOOST_AUTO_TEST_CASE(compression_and_errors)
   std::filesystem::create_directories("test_out");
   // Each of the creation constructors with each compression type. The
   // file doesn't have to be filled in to be reopened.
-  const std::pair<VicarFile::compression, std::string> ctypes[] = {
-      {VicarFile::NONE, "NONE"},
-      {VicarFile::BASIC, "BASIC"},
-      {VicarFile::BASIC2, "BASIC2"}};
+  const auto ctypes =
+      std::to_array<std::pair<VicarFile::compression, std::string>>(
+          {{VicarFile::NONE, "NONE"},
+           {VicarFile::BASIC, "BASIC"},
+           {VicarFile::BASIC2, "BASIC2"}});
   for(const auto& c : ctypes) {
     std::string fa = "test_out/vicar_comp_a_" + c.second + ".img";
     std::string fb = "test_out/vicar_comp_b_" + c.second + ".img";

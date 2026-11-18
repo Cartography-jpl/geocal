@@ -7,6 +7,7 @@
 #include <sstream>
 #include <iomanip>
 #include <filesystem>
+#include <array>
 
 using namespace GeoCal;
 // Initialize before each test
@@ -289,28 +290,28 @@ int bytes_per_pixel(const std::string& fmt)
 // Append the bytes for one pixel.
 void append_pixel(std::string& out, const std::string& fmt, bool high, double v)
 {
-  char buf[8];
+  std::array<char, 8> buf{};
   int n = bytes_per_pixel(fmt);
   if(fmt == "BYTE") {
     uint8_t t = static_cast<uint8_t>(static_cast<int>(v));
-    std::memcpy(buf, &t, 1);
+    std::memcpy(buf.data(), &t, 1);
   } else if(fmt == "HALF") {
     int16_t t = static_cast<int16_t>(static_cast<int>(v));
-    std::memcpy(buf, &t, 2);
+    std::memcpy(buf.data(), &t, 2);
   } else if(fmt == "FULL") {
     int32_t t = static_cast<int32_t>(v);
-    std::memcpy(buf, &t, 4);
+    std::memcpy(buf.data(), &t, 4);
   } else if(fmt == "REAL") {
     float t = static_cast<float>(v);
-    std::memcpy(buf, &t, 4);
+    std::memcpy(buf.data(), &t, 4);
   } else {
     double t = v;
-    std::memcpy(buf, &t, 8);
+    std::memcpy(buf.data(), &t, 8);
   }
   // buf is in host order. Reverse if file order differs from host.
   if(high != host_is_big_endian())
-    std::reverse(buf, buf + n);
-  out.append(buf, static_cast<std::size_t>(n));
+    std::reverse(buf.begin(), buf.begin() + n);
+  out.append(buf.data(), static_cast<std::size_t>(n));
 }
 
 // Description of a synthetic file.
@@ -422,13 +423,14 @@ BOOST_AUTO_TEST_CASE(synthetic_all_types)
   // Read synthetic files in every data type, byte order and
   // organization, and compare to the values we put in.
   make_test_out();
-  const char* fmts[] = {"BYTE", "HALF", "FULL", "REAL", "DOUB"};
-  const VicarLiteFile::data_type types[] = {
-      VicarLiteFile::VICAR_BYTE, VicarLiteFile::VICAR_HALF,
-      VicarLiteFile::VICAR_FULL, VicarLiteFile::VICAR_FLOAT,
-      VicarLiteFile::VICAR_DOUBLE};
-  const char* orgs[] = {"BSQ", "BIL", "BIP"};
-  for(int ifmt = 0; ifmt < 5; ++ifmt)
+  const auto fmts =
+      std::to_array<const char*>({"BYTE", "HALF", "FULL", "REAL", "DOUB"});
+  const auto types = std::to_array<VicarLiteFile::data_type>(
+      {VicarLiteFile::VICAR_BYTE, VicarLiteFile::VICAR_HALF,
+       VicarLiteFile::VICAR_FULL, VicarLiteFile::VICAR_FLOAT,
+       VicarLiteFile::VICAR_DOUBLE});
+  const auto orgs = std::to_array<const char*>({"BSQ", "BIL", "BIP"});
+  for(std::size_t ifmt = 0; ifmt < 5; ++ifmt)
     for(const char* intfmt : {"LOW", "HIGH"})
       for(const char* org : orgs) {
         SynthVicar sv;
@@ -498,8 +500,9 @@ BOOST_AUTO_TEST_CASE(synthetic_update)
   // Write through an UPDATE file and read back, both through the same
   // class and from a new file object.
   make_test_out();
-  const char* fmts[] = {"BYTE", "HALF", "FULL", "REAL", "DOUB"};
-  for(int ifmt = 0; ifmt < 5; ++ifmt)
+  const auto fmts =
+      std::to_array<const char*>({"BYTE", "HALF", "FULL", "REAL", "DOUB"});
+  for(std::size_t ifmt = 0; ifmt < 5; ++ifmt)
     for(const char* intfmt : {"LOW", "HIGH"}) {
       SynthVicar sv;
       sv.fmt = fmts[ifmt];
@@ -731,10 +734,10 @@ BOOST_AUTO_TEST_CASE(synthetic_compressed)
   BOOST_CHECK_EQUAL(f.number_line(), 4);
   BOOST_CHECK_THROW(f.read_int(0, 0, 0), Exception);
   BOOST_CHECK_THROW(f.read_double(0, 0, 0), Exception);
-  int ri[4];
-  double rd[4];
-  BOOST_CHECK_THROW(f.read_int(0, 0, 0, 1, 1, 4, ri), Exception);
-  BOOST_CHECK_THROW(f.read_double(0, 0, 0, 1, 1, 4, rd), Exception);
+  std::array<int, 4> ri{};
+  std::array<double, 4> rd{};
+  BOOST_CHECK_THROW(f.read_int(0, 0, 0, 1, 1, 4, ri.data()), Exception);
+  BOOST_CHECK_THROW(f.read_double(0, 0, 0, 1, 1, 4, rd.data()), Exception);
   BOOST_CHECK_THROW(f.write_int(0, 0, 0, 1), Exception);
   BOOST_CHECK_THROW(f.write_double(0, 0, 0, 1.0), Exception);
   VicarLiteRasterImage ri2("test_out/synth_compress.img");

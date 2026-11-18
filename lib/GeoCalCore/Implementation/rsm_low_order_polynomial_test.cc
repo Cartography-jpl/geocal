@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "rsm_low_order_polynomial.h"
 #include "rsm_fixture.h"
+#include <array>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -32,8 +33,10 @@ BOOST_AUTO_TEST_CASE(tre)
 BOOST_AUTO_TEST_CASE(fit_data_recovers_coefficients)
 {
   // Data made from known quadratic coefficients should give those back
-  double cl[10] = {10, 2, -3, 0.5, 0.1, -0.2, 0.05, 0.3, -0.04, 0.02};
-  double cs[10] = {-5, 1, 4, -0.7, -0.3, 0.15, 0.02, 0.1, 0.06, -0.01};
+  std::array<double, 10> cl = {10,   2,    -3,  0.5,   0.1,
+                               -0.2, 0.05, 0.3, -0.04, 0.02};
+  std::array<double, 10> cs = {-5,   1,    4,   -0.7, -0.3,
+                               0.15, 0.02, 0.1, 0.06, -0.01};
   std::vector<double> ln, smp, x, y, z;
   for(int i = 0; i < 6; ++i)
     for(int j = 0; j < 6; ++j)
@@ -54,8 +57,8 @@ BOOST_AUTO_TEST_CASE(fit_data_recovers_coefficients)
   Array<double, 1> pl = r.parameter_line();
   Array<double, 1> ps = r.parameter_sample();
   for(int i = 0; i < 10; ++i) {
-    BOOST_CHECK_SMALL(pl(i) - cl[i], 1e-8);
-    BOOST_CHECK_SMALL(ps(i) - cs[i], 1e-8);
+    BOOST_CHECK_SMALL(pl(i) - cl[static_cast<std::size_t>(i)], 1e-8);
+    BOOST_CHECK_SMALL(ps(i) - cs[static_cast<std::size_t>(i)], 1e-8);
   }
   // Mismatched sizes
   std::vector<double> bad(3, 0.0);

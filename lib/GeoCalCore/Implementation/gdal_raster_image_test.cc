@@ -8,6 +8,7 @@
 #include "geodetic.h"
 #include <memory>
 #include <fstream>
+#include <array>
 using namespace GeoCal;
 
 // Each test case runs in its own directory (GlobalFixture), so a test
@@ -222,10 +223,10 @@ double test_pattern(int i, int j, bool fractional)
 
 BOOST_AUTO_TEST_CASE(data_type_round_trip)
 {
-  int types[] = {GdalRasterImage::Byte,   GdalRasterImage::UInt16,
-                 GdalRasterImage::Int16,  GdalRasterImage::UInt32,
-                 GdalRasterImage::Int32,  GdalRasterImage::Float32,
-                 GdalRasterImage::Float64};
+  auto types = std::to_array<int>(
+      {GdalRasterImage::Byte, GdalRasterImage::UInt16, GdalRasterImage::Int16,
+       GdalRasterImage::UInt32, GdalRasterImage::Int32,
+       GdalRasterImage::Float32, GdalRasterImage::Float64});
   for(int dt : types) {
     std::string fname = "test_out/gdal_dt_" + std::to_string(dt) + ".tif";
     bool frac =
@@ -660,8 +661,8 @@ BOOST_AUTO_TEST_CASE(gcps_test)
                       GdalRasterImage::Byte);
   BOOST_CHECK(!img.has_gcps());
   BOOST_CHECK_THROW(img.gcps(), Exception);
-  GDAL_GCP g[2];
-  GDALInitGCPs(2, g);
+  std::array<GDAL_GCP, 2> g{};
+  GDALInitGCPs(2, g.data());
   g[0].dfGCPLine = 1.5;
   g[0].dfGCPPixel = 2.5;
   g[0].dfGCPX = 44.1;
@@ -676,9 +677,9 @@ BOOST_AUTO_TEST_CASE(gcps_test)
   ogr.SetWellKnownGeogCS("WGS84");
   char* wkt;
   ogr.exportToWkt(&wkt);
-  img.data_set()->SetGCPs(2, g, wkt);
+  img.data_set()->SetGCPs(2, g.data(), wkt);
   CPLFree(wkt);
-  GDALDeinitGCPs(2, g);
+  GDALDeinitGCPs(2, g.data());
   BOOST_CHECK(img.has_gcps());
   blitz::Array<double, 2> gc = img.gcps();
   BOOST_CHECK_EQUAL(gc.rows(), 2);

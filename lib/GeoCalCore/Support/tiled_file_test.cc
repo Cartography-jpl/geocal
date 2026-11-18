@@ -2,6 +2,7 @@
 #include "tiled_file.h"
 #include "coordinate_converter.h"
 #include "unit_test_support.h"
+#include <array>
 
 using namespace GeoCal;
 
@@ -249,14 +250,14 @@ BOOST_AUTO_TEST_CASE(read_write_arrays)
   BOOST_CHECK_EQUAL(tc.data(1, 4), 104);
   BOOST_CHECK_EQUAL(tc.data(4, 4), 404);
   // Raw pointer versions
-  int buf[6];
+  std::array<int, 6> buf{};
   atype2 wmx = {{4, 7}};
-  tc.read_ptr(wmn, wmx, buf);
+  tc.read_ptr(wmn, wmx, buf.data());
   BOOST_CHECK_EQUAL(buf[0], 0);
   BOOST_CHECK_EQUAL(buf[5], -12);
   for(int i = 0; i < 6; ++i)
-    buf[i] = 1000 + i;
-  tc.write_ptr(wmn, wmx, buf);
+    buf[static_cast<std::size_t>(i)] = 1000 + i;
+  tc.write_ptr(wmn, wmx, buf.data());
   BOOST_CHECK_EQUAL(tc.data(3, 6), 1005);
   // write takes any blitz::Array, including one that isn't contiguous
   // in C order (here a transpose, and a strided slice).
@@ -288,13 +289,13 @@ BOOST_AUTO_TEST_CASE(range_errors)
   atype2 empty_mx = {{1, 3}}; // Max_index == Min_index in first dimension
   atype2 too_big = {{7, 3}};
   blitz::Array<int, 2> w(blitz::shape(2, 2));
-  int buf[4] = {0, 0, 0, 0};
+  std::array<int, 4> buf = {0, 0, 0, 0};
   BOOST_CHECK_NO_THROW(tc.read(ok_mn, ok_mx));
   BOOST_CHECK_THROW(tc.read(neg, ok_mx), Exception);
   BOOST_CHECK_THROW(tc.read(ok_mn, empty_mx), Exception);
   BOOST_CHECK_THROW(tc.read(ok_mn, too_big), Exception);
-  BOOST_CHECK_THROW(tc.read_ptr(neg, ok_mx, buf), Exception);
-  BOOST_CHECK_THROW(tc.write_ptr(ok_mn, too_big, buf), Exception);
+  BOOST_CHECK_THROW(tc.read_ptr(neg, ok_mx, buf.data()), Exception);
+  BOOST_CHECK_THROW(tc.write_ptr(ok_mn, too_big, buf.data()), Exception);
   BOOST_CHECK_THROW(tc.write(neg, w), Exception);
   atype2 last = {{5, 7}};
   BOOST_CHECK_THROW(tc.write(last, w), Exception);
@@ -320,29 +321,31 @@ BOOST_AUTO_TEST_CASE(base_class_interface)
   BOOST_CHECK_CLOSE(b.get_double(pt), 12.0, 1e-8);
   b.flush();
   atype2 mn = {{2, 1}}, mx = {{4, 4}};
-  int ri[6];
-  double rd[6];
-  b.read_int(mn, mx, ri);
-  b.read_double(mn, mx, rd);
+  std::array<int, 6> ri{};
+  std::array<double, 6> rd{};
+  b.read_int(mn, mx, ri.data());
+  b.read_double(mn, mx, rd.data());
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 3; ++j) {
-      BOOST_CHECK_EQUAL(ri[3 * i + j], 100 * (i + 2) + j + 1);
-      BOOST_CHECK_CLOSE(rd[3 * i + j], 100.0 * (i + 2) + j + 1, 1e-8);
+      BOOST_CHECK_EQUAL(ri[static_cast<std::size_t>(3 * i + j)],
+                        100 * (i + 2) + j + 1);
+      BOOST_CHECK_CLOSE(rd[static_cast<std::size_t>(3 * i + j)],
+                        100.0 * (i + 2) + j + 1, 1e-8);
     }
-  int wi[6] = {1, 2, 3, 4, 5, 6};
-  b.write_int_arr(mn, mx, wi);
+  std::array<int, 6> wi = {1, 2, 3, 4, 5, 6};
+  b.write_int_arr(mn, mx, wi.data());
   BOOST_CHECK_EQUAL(tc.data(2, 1), 1);
   BOOST_CHECK_EQUAL(tc.data(3, 3), 6);
-  double wd[6] = {-1.9, 2.2, 3.5, 4.9, 5.0, 6.1};
-  b.write_double_arr(mn, mx, wd);
+  std::array<double, 6> wd = {-1.9, 2.2, 3.5, 4.9, 5.0, 6.1};
+  b.write_double_arr(mn, mx, wd.data());
   BOOST_CHECK_EQUAL(tc.data(2, 1), -1); // truncation toward zero
   BOOST_CHECK_EQUAL(tc.data(2, 2), 2);
   BOOST_CHECK_EQUAL(tc.data(3, 2), 5);
   BOOST_CHECK_EQUAL(tc.data(3, 3), 6);
   // Bad ranges
   atype2 neg = {{-1, 0}};
-  BOOST_CHECK_THROW(b.read_int(neg, mx, ri), Exception);
-  BOOST_CHECK_THROW(b.read_double(neg, mx, rd), Exception);
+  BOOST_CHECK_THROW(b.read_int(neg, mx, ri.data()), Exception);
+  BOOST_CHECK_THROW(b.read_double(neg, mx, rd.data()), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(map_info_default)

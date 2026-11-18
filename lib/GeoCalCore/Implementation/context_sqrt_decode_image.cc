@@ -18,7 +18,7 @@ GEOCAL_IMPLEMENT(ContextSqrtDecodeImage);
 // These values comes from the SIS referenced at the start of this
 // class.
 
-int ContextSqrtDecodeImage::data_value[256] = {
+std::array<int, 256> ContextSqrtDecodeImage::data_value = {
     1,    3,    5,    7,    9,    11,   13,   15,   17,   20,   22,   24,
     27,   29,   32,   35,   38,   41,   44,   47,   50,   54,   58,   61,
     65,   69,   73,   77,   82,   86,   91,   95,   100,  105,  110,  115,
@@ -54,6 +54,6 @@ void ContextSqrtDecodeImage::calc(int Lstart, int Sstart) const
           << "), value " << rd(i, j);
         throw e;
       }
-      data(i, j) = data_value[rd(i, j)];
+      data(i, j) = data_value[static_cast<std::size_t>(rd(i, j))];
     }
 }

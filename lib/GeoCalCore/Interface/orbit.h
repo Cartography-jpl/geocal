@@ -300,7 +300,8 @@ public:
       const std::array<AutoDerivative<double>, 3>& pos_cf_with_der,
       const std::array<AutoDerivative<double>, 3>& vel_fixed,
       const boost::math::quaternion<AutoDerivative<double>>& sc_to_cf_q);
-  QuaternionOrbitData(Time Tm, const std::shared_ptr<CartesianInertial>& pos_ci,
+  QuaternionOrbitData(const Time& Tm,
+                      const std::shared_ptr<CartesianInertial>& pos_ci,
                       const std::array<double, 3>& vel_inertial,
                       const boost::math::quaternion<double>& sc_to_ci_q);
   QuaternionOrbitData(
@@ -875,11 +876,10 @@ public:
 
   template<class iterator, class iterator2>
   static blitz::Array<double, 1>
-  lagrangian_interpolation(iterator tstart, iterator tend, Time tm,
+  lagrangian_interpolation(iterator tstart, iterator tend, const Time& tm,
                            iterator2 vstart, iterator2 vend)
   {
-    std::vector<double> fac =
-        lagrangian_interpolation_factor(tstart, tend, std::move(tm));
+    std::vector<double> fac = lagrangian_interpolation_factor(tstart, tend, tm);
     std::vector<double>::iterator ifac = fac.begin();
     blitz::Array<double, 1> res((*vstart).shape());
     res = 0.0;
@@ -891,11 +891,11 @@ public:
   template<class iterator, class iterator2>
   static blitz::Array<AutoDerivative<double>, 1>
   lagrangian_interpolation(iterator tstart, iterator tend,
-                           TimeWithDerivative tm, iterator2 vstart,
+                           const TimeWithDerivative& tm, iterator2 vstart,
                            iterator2 vend)
   {
     std::vector<AutoDerivative<double>> fac =
-        lagrangian_interpolation_factor(tstart, tend, std::move(tm));
+        lagrangian_interpolation_factor(tstart, tend, tm);
     std::vector<AutoDerivative<double>>::iterator ifac = fac.begin();
     blitz::Array<AutoDerivative<double>, 1> res((*vstart).shape());
     res = 0.0;

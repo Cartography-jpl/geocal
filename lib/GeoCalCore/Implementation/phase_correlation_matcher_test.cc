@@ -8,6 +8,7 @@
 #include "image_mask_image.h"
 #include <cmath>
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(phase_correlation_matcher, GlobalFixture)
@@ -114,7 +115,8 @@ BOOST_AUTO_TEST_CASE(known_shift)
   ImageCoordinate ref_loc(50, 50);
   // Integer shifts are recovered to a small fraction of a pixel, even
   // when our initial guess is wrong
-  double shifts[][2] = {{0, 0}, {3, -2}, {-4, 5}, {6, 6}};
+  auto shifts =
+      std::to_array<std::array<double, 2>>({{0, 0}, {3, -2}, {-4, 5}, {6, 6}});
   for(auto& sh : shifts) {
     std::shared_ptr<MemoryRasterImage> nimg =
         shifted_image(test_data_dir(), sh[0], sh[1]);
@@ -132,7 +134,8 @@ BOOST_AUTO_TEST_CASE(known_shift)
     BOOST_CHECK(m.correlation_last_match() > 0);
   }
   // Sub pixel shifts
-  double sub[][2] = {{0.5, 0.0}, {-1.3, 2.7}, {2.25, -0.75}};
+  auto sub = std::to_array<std::array<double, 2>>(
+      {{0.5, 0.0}, {-1.3, 2.7}, {2.25, -0.75}});
   for(auto& sh : sub) {
     std::shared_ptr<MemoryRasterImage> nimg =
         shifted_image(test_data_dir(), sh[0], sh[1]);
@@ -240,17 +243,20 @@ BOOST_AUTO_TEST_CASE(refine_failure)
 #endif
   PhaseCorrelationMatcher m(32, 32);
   // Flat correlation surface: the quadratic fit is singular
-  double flat[3][3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+  std::array<std::array<double, 3>, 3> flat = {
+      {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}};
   double vl = 0, vs = 0;
   int err = 0;
   m.refine(flat, &vl, &vs, &err);
   BOOST_CHECK_EQUAL(err, 1);
   // A good paraboloid peaked at (di, dj) = (0.3, -0.2) is recovered.
-  double c[3][3];
-  for(int i = 0; i < 3; i++)
-    for(int j = 0; j < 3; j++)
-      c[i][j] = 10 - ((i - 1 - 0.3) * (i - 1 - 0.3)) -
-                2 * ((j - 1 + 0.2) * (j - 1 + 0.2));
+  std::array<std::array<double, 3>, 3> c{};
+  for(std::size_t i = 0; i < 3; i++)
+    for(std::size_t j = 0; j < 3; j++) {
+      double di = static_cast<double>(i) - 1 - 0.3;
+      double dj = static_cast<double>(j) - 1 + 0.2;
+      c[i][j] = 10 - di * di - 2 * dj * dj;
+    }
   vl = 5;
   vs = 7;
   m.refine(c, &vl, &vs, &err);
@@ -258,9 +264,12 @@ BOOST_AUTO_TEST_CASE(refine_failure)
   BOOST_CHECK_CLOSE(vl, 5.3, 1e-4);
   BOOST_CHECK_CLOSE(vs, 6.8, 1e-4);
   // Peak far outside of the 3x3 is rejected
-  for(int i = 0; i < 3; i++)
-    for(int j = 0; j < 3; j++)
-      c[i][j] = 10 - ((i - 1 - 3.0) * (i - 1 - 3.0)) - ((j - 1) * (j - 1));
+  for(std::size_t i = 0; i < 3; i++)
+    for(std::size_t j = 0; j < 3; j++) {
+      double di = static_cast<double>(i) - 1 - 3.0;
+      double dj = static_cast<double>(j) - 1;
+      c[i][j] = 10 - di * di - dj * dj;
+    }
   m.refine(c, &vl, &vs, &err);
   BOOST_CHECK_EQUAL(err, 1);
 }
@@ -301,14 +310,16 @@ BOOST_AUTO_TEST_CASE(lsqfit_test)
 #endif
   PhaseCorrelationMatcher m(32, 32);
   // Overdetermined linear fit y = 2 + 3 x, column major a (m x n)
-  double a[5 * 2], r[5], x[2];
-  for(int i = 0; i < 5; i++) {
+  std::array<double, std::size_t{5} * 2> a{};
+  std::array<double, 5> r{};
+  std::array<double, 2> x{};
+  for(std::size_t i = 0; i < 5; i++) {
     a[i] = 1;
-    a[i + 5] = i;
-    r[i] = 2 + 3 * i;
+    a[i + 5] = static_cast<double>(i);
+    r[i] = 2 + 3 * static_cast<double>(i);
   }
   int err = 99;
-  m.lsqfit(a, r, 5, 2, x, 1e-7, &err);
+  m.lsqfit(a.data(), r.data(), 5, 2, x.data(), 1e-7, &err);
   BOOST_CHECK_EQUAL(err, 0);
   BOOST_CHECK_CLOSE(x[0], 2.0, 1e-6);
   BOOST_CHECK_CLOSE(x[1], 3.0, 1e-6);

@@ -6,6 +6,7 @@
 #endif
 #include <algorithm>
 #include <iostream>
+#include <array>
 
 // Prototype is not declared in zvproto.h
 extern "C" {
@@ -191,27 +192,27 @@ IbisFile::data_type IbisFile::read_column_data_type(int I) const
 {
 #ifdef HAVE_VICAR_RTL
   range_check(I, 0, number_col());
-  char tname[I2_MAX_TYPE_NAME];
+  std::array<char, I2_MAX_TYPE_NAME> tname{};
   // +1 is because this is 1-based rather than 0-based.
-  int status =
-      IBISColumnGet(ibis_fh(), const_cast<char*>(ICOLUMN_FORMAT), tname, I + 1);
+  int status = IBISColumnGet(ibis_fh(), const_cast<char*>(ICOLUMN_FORMAT),
+                             tname.data(), I + 1);
   if(status != 1)
     throw VicarException(status,
                          "Call to IBISColumnGet failed for file " + fname_);
-  if(tname == VicarType::vicar_type<VicarByte>())
+  if(tname.data() == VicarType::vicar_type<VicarByte>())
     return VICAR_BYTE;
-  if(tname == VicarType::vicar_type<VicarHalf>())
+  if(tname.data() == VicarType::vicar_type<VicarHalf>())
     return VICAR_HALF;
-  if(tname == VicarType::vicar_type<VicarFull>())
+  if(tname.data() == VicarType::vicar_type<VicarFull>())
     return VICAR_FULL;
-  if(tname == VicarType::vicar_type<VicarFloat>())
+  if(tname.data() == VicarType::vicar_type<VicarFloat>())
     return VICAR_FLOAT;
-  if(tname == VicarType::vicar_type<VicarDouble>())
+  if(tname.data() == VicarType::vicar_type<VicarDouble>())
     return VICAR_DOUBLE;
   if(tname[0] == 'A')
     return VICAR_ASCII;
   VicarException e(status);
-  e << "Call to IBISColumnGet returned an unrecognized type '" << tname
+  e << "Call to IBISColumnGet returned an unrecognized type '" << tname.data()
     << "' for file " << fname_ << " column " << I;
   throw e;
 #else

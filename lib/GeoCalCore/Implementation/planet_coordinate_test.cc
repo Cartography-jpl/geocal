@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <array>
 #include "planet_coordinate.h"
 #include "geocal_time.h"
 #include "spice_helper.h"
@@ -121,22 +122,24 @@ BOOST_AUTO_TEST_CASE(other_bodies_constants)
   }
   // Radii are within tolerance of published values, and the derived
   // quantities are consistent with a and b.
-  struct {
+  struct Body {
     int code;
     double a_expect;
     double tol_pct;
-  } bodies[] = {{.code = PlanetConstant::MARS_NAIF_CODE,
-                 .a_expect = 3396190.0,
-                 .tol_pct = 0.1},
-                {.code = PlanetConstant::MOON_NAIF_CODE,
-                 .a_expect = 1737400.0,
-                 .tol_pct = 0.1},
-                {.code = PlanetConstant::EUROPA_NAIF_CODE,
-                 .a_expect = 1562600.0,
-                 .tol_pct = 1.0},
-                {.code = PlanetConstant::CERES_NAIF_CODE,
-                 .a_expect = 482000.0,
-                 .tol_pct = 3.0}};
+  };
+  const auto bodies =
+      std::to_array<Body>({{.code = PlanetConstant::MARS_NAIF_CODE,
+                            .a_expect = 3396190.0,
+                            .tol_pct = 0.1},
+                           {.code = PlanetConstant::MOON_NAIF_CODE,
+                            .a_expect = 1737400.0,
+                            .tol_pct = 0.1},
+                           {.code = PlanetConstant::EUROPA_NAIF_CODE,
+                            .a_expect = 1562600.0,
+                            .tol_pct = 1.0},
+                           {.code = PlanetConstant::CERES_NAIF_CODE,
+                            .a_expect = 482000.0,
+                            .tol_pct = 3.0}});
   for(auto& b : bodies) {
     double a = PlanetConstant::a(b.code);
     double bb = PlanetConstant::b(b.code);

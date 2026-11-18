@@ -11,6 +11,7 @@
 #include "simple_dem.h"
 #include "geodetic.h"
 #include <memory>
+#include <array>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -201,19 +202,20 @@ BOOST_AUTO_TEST_CASE(jacobian_fd)
   blitz::Array<double, 2> jac = r.image_coordinate_jacobian(x, y, z);
   BOOST_CHECK_EQUAL(jac.rows(), 2);
   BOOST_CHECK_EQUAL(jac.cols(), 3);
-  double eps[3] = {1e-6, 1e-6, 1.0};
-  double v[3] = {x, y, z};
+  std::array<double, 3> eps = {1e-6, 1e-6, 1.0};
+  std::array<double, 3> v = {x, y, z};
   for(int k = 0; k < 3; ++k) {
-    double vp[3] = {v[0], v[1], v[2]};
-    double vm[3] = {v[0], v[1], v[2]};
-    vp[k] += eps[k];
-    vm[k] -= eps[k];
+    std::array<double, 3> vp = {v[0], v[1], v[2]};
+    std::array<double, 3> vm = {v[0], v[1], v[2]};
+    vp[static_cast<std::size_t>(k)] += eps[static_cast<std::size_t>(k)];
+    vm[static_cast<std::size_t>(k)] -= eps[static_cast<std::size_t>(k)];
     ImageCoordinate icp, icm;
     bool ok;
     r.image_coordinate(vp[0], vp[1], vp[2], icp, ok);
     r.image_coordinate(vm[0], vm[1], vm[2], icm, ok);
-    double dl = (icp.line - icm.line) / (2 * eps[k]);
-    double ds = (icp.sample - icm.sample) / (2 * eps[k]);
+    double dl = (icp.line - icm.line) / (2 * eps[static_cast<std::size_t>(k)]);
+    double ds =
+        (icp.sample - icm.sample) / (2 * eps[static_cast<std::size_t>(k)]);
     BOOST_CHECK_SMALL((jac(0, k) - dl) / std::max(fabs(dl), 1e-3), 1e-4);
     BOOST_CHECK_SMALL((jac(1, k) - ds) / std::max(fabs(ds), 1e-3), 1e-4);
   }

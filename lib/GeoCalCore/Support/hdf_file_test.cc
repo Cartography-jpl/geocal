@@ -1,6 +1,7 @@
 #include <memory>
 #include "unit_test_support.h"
 #include "hdf_file.h"
+#include <array>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -51,33 +52,34 @@ void write_small_file(const std::string& fname)
   H5File f(fname, H5F_ACC_TRUNC);
   // 2d double array 3 x 4, value 10 * i + j
   {
-    hsize_t dims[2] = {3, 4};
-    DataSpace ds(2, dims);
+    std::array<hsize_t, 2> dims = {3, 4};
+    DataSpace ds(2, dims.data());
     DataSet d = f.createDataSet("/dbl2", PredType::NATIVE_DOUBLE, ds);
-    double v[12];
-    for(int i = 0; i < 3; ++i)
-      for(int j = 0; j < 4; ++j)
-        v[i * 4 + j] = 10.0 * i + j + 0.5;
-    d.write(v, PredType::NATIVE_DOUBLE);
+    std::array<double, 12> v{};
+    for(std::size_t i = 0; i < 3; ++i)
+      for(std::size_t j = 0; j < 4; ++j)
+        v[i * 4 + j] =
+            10.0 * static_cast<double>(i) + static_cast<double>(j) + 0.5;
+    d.write(v.data(), PredType::NATIVE_DOUBLE);
   }
   // 1d int array
   {
-    hsize_t dims[1] = {5};
-    DataSpace ds(1, dims);
+    std::array<hsize_t, 1> dims = {5};
+    DataSpace ds(1, dims.data());
     DataSet d = f.createDataSet("/int1", PredType::NATIVE_INT32, ds);
-    int v[5] = {2, 3, 5, 7, 11};
-    d.write(v, PredType::NATIVE_INT);
+    std::array<int, 5> v = {2, 3, 5, 7, 11};
+    d.write(v.data(), PredType::NATIVE_INT);
     // Attributes on a dataset
-    hsize_t one[1] = {1};
-    DataSpace as(1, one);
+    std::array<hsize_t, 1> one = {1};
+    DataSpace as(1, one.data());
     Attribute a = d.createAttribute("scale", PredType::NATIVE_DOUBLE, as);
     double sc = 2.5;
     a.write(PredType::NATIVE_DOUBLE, &sc);
-    hsize_t adims[1] = {3};
-    DataSpace as2(1, adims);
+    std::array<hsize_t, 1> adims = {3};
+    DataSpace as2(1, adims.data());
     Attribute a2 = d.createAttribute("vals", PredType::NATIVE_INT32, as2);
-    int av[3] = {4, 5, 6};
-    a2.write(PredType::NATIVE_INT, av);
+    std::array<int, 3> av = {4, 5, 6};
+    a2.write(PredType::NATIVE_INT, av.data());
   }
   // Scalar double and scalar variable length string
   {
@@ -92,21 +94,21 @@ void write_small_file(const std::string& fname)
   }
   // Fixed length 1d string dataset, 2 elements of 4 characters
   {
-    hsize_t dims[1] = {2};
-    DataSpace ds(1, dims);
+    std::array<hsize_t, 1> dims = {2};
+    DataSpace ds(1, dims.data());
     StrType st(PredType::C_S1, 4);
     DataSet d = f.createDataSet("/fixstr", st, ds);
-    char v[8] = {'a', 'b', 'c', 'd', 'e', 'f', '\0', '\0'};
-    d.write(v, st);
+    std::array<char, 8> v = {'a', 'b', 'c', 'd', 'e', 'f', '\0', '\0'};
+    d.write(v.data(), st);
   }
   // Variable length 1d string dataset
   {
-    hsize_t dims[1] = {3};
-    DataSpace ds(1, dims);
+    std::array<hsize_t, 1> dims = {3};
+    DataSpace ds(1, dims.data());
     StrType st(PredType::C_S1, H5T_VARIABLE);
     DataSet d = f.createDataSet("/varstr", st, ds);
-    const char* v[3] = {"one", "three", "fourteen"};
-    d.write(static_cast<const void*>(v), st);
+    std::array<const char*, 3> v = {"one", "three", "fourteen"};
+    d.write(static_cast<const void*>(v.data()), st);
   }
   // Group with attributes
   {
@@ -115,16 +117,16 @@ void write_small_file(const std::string& fname)
     StrType st(PredType::C_S1, 8);
     Attribute a = g.createAttribute("desc", st, ds);
     // Fixed length string with trailing spaces
-    char v[8] = {'a', 'b', 'c', ' ', ' ', ' ', ' ', ' '};
-    a.write(st, v);
-    hsize_t dims[1] = {2};
-    DataSpace ds2(1, dims);
+    std::array<char, 8> v = {'a', 'b', 'c', ' ', ' ', ' ', ' ', ' '};
+    a.write(st, v.data());
+    std::array<hsize_t, 1> dims = {2};
+    DataSpace ds2(1, dims.data());
     StrType vst(PredType::C_S1, H5T_VARIABLE);
     Attribute a2 = g.createAttribute("names", vst, ds2);
-    const char* nv[2] = {"alpha", "beta  "};
-    a2.write(vst, static_cast<const void*>(nv));
-    hsize_t one[1] = {1};
-    DataSpace ds3(1, one);
+    std::array<const char*, 2> nv = {"alpha", "beta  "};
+    a2.write(vst, static_cast<const void*>(nv.data()));
+    std::array<hsize_t, 1> one = {1};
+    DataSpace ds3(1, one.data());
     Attribute a3 = g.createAttribute("n", PredType::NATIVE_INT32, ds3);
     int n = 42;
     a3.write(PredType::NATIVE_INT, &n);
@@ -135,8 +137,8 @@ void write_small_file(const std::string& fname)
     // Fixed length string array attribute, 2 elements of 4 characters
     StrType fst(PredType::C_S1, 4);
     Attribute a5 = g.createAttribute("fixnames", fst, ds2);
-    char fv[8] = {'a', 'b', 'c', 'd', 'e', 'f', ' ', '\0'};
-    a5.write(fst, fv);
+    std::array<char, 8> fv = {'a', 'b', 'c', 'd', 'e', 'f', ' ', '\0'};
+    a5.write(fst, fv.data());
   }
   // Attribute on the root group
   {

@@ -3,6 +3,7 @@
 #include "constant.h"
 #include <iostream>
 #include <sstream>
+#include <array>
 
 using namespace GeoCal;
 
@@ -75,13 +76,13 @@ namespace {
 void homography(blitz::Array<double, 2>& kappa,
                 blitz::Array<double, 2>& kappa_inv)
 {
-  double H[3][3] = {
-      {1.02, 0.01, 0.0005}, {-0.015, 0.98, -0.0003}, {2.0, -1.5, 1}};
+  std::array<std::array<double, 3>, 3> H = {
+      {{1.02, 0.01, 0.0005}, {-0.015, 0.98, -0.0003}, {2.0, -1.5, 1}}};
   // Inverse by cofactors
   double det = H[0][0] * (H[1][1] * H[2][2] - H[1][2] * H[2][1]) -
                H[0][1] * (H[1][0] * H[2][2] - H[1][2] * H[2][0]) +
                H[0][2] * (H[1][0] * H[2][1] - H[1][1] * H[2][0]);
-  double I[3][3];
+  std::array<std::array<double, 3>, 3> I{};
   I[0][0] = (H[1][1] * H[2][2] - H[1][2] * H[2][1]) / det;
   I[0][1] = (H[0][2] * H[2][1] - H[0][1] * H[2][2]) / det;
   I[0][2] = (H[0][1] * H[1][2] - H[0][2] * H[1][1]) / det;
@@ -95,8 +96,10 @@ void homography(blitz::Array<double, 2>& kappa,
   kappa_inv.resize(3, 3);
   for(int i = 0; i < 3; ++i)
     for(int j = 0; j < 3; ++j) {
-      kappa(i, j) = H[i][j] / H[2][2];
-      kappa_inv(i, j) = I[i][j] / I[2][2];
+      kappa(i, j) =
+          H[static_cast<std::size_t>(i)][static_cast<std::size_t>(j)] / H[2][2];
+      kappa_inv(i, j) =
+          I[static_cast<std::size_t>(i)][static_cast<std::size_t>(j)] / I[2][2];
     }
 }
 } // namespace

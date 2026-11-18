@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <array>
 
 using namespace GeoCal;
 
@@ -38,9 +39,9 @@ public:
     setenv("LOCPATH", dir.c_str(), 1);
     if(!std::setlocale(LC_ALL, "de_DE.UTF-8"))
       return;
-    char buf[20];
-    std::snprintf(buf, sizeof(buf), "%.1f", 1.5);
-    ok_ = (std::string(buf) == "1,5");
+    std::array<char, 20> buf{};
+    std::snprintf(buf.data(), buf.size(), "%.1f", 1.5);
+    ok_ = (std::string(buf.data()) == "1,5");
   }
   CommaLocale(const CommaLocale&) = delete;
   CommaLocale& operator=(const CommaLocale&) = delete;

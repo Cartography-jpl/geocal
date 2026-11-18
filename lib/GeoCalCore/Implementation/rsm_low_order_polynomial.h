@@ -2,6 +2,7 @@
 #include "printable.h"
 #include "image_coordinate.h"
 #include <vector>
+#include <array>
 
 namespace GeoCal {
 class ImageGroundConnection;
@@ -64,13 +65,13 @@ public:
            int Min_sample, int Max_sample);
   blitz::Array<double, 1> parameter_line() const
   {
-    return blitz::Array<double, 1>(const_cast<double*>(pline), blitz::shape(10),
-                                   blitz::neverDeleteData);
+    return blitz::Array<double, 1>(const_cast<double*>(pline.data()),
+                                   blitz::shape(10), blitz::neverDeleteData);
   }
   blitz::Array<double, 1> parameter_sample() const
   {
-    return blitz::Array<double, 1>(const_cast<double*>(psamp), blitz::shape(10),
-                                   blitz::neverDeleteData);
+    return blitz::Array<double, 1>(const_cast<double*>(psamp.data()),
+                                   blitz::shape(10), blitz::neverDeleteData);
   }
   void print(std::ostream& Os) const { Os << "RsmLowOrderPolynomial\n"; }
   int min_line() const { return min_line_; }
@@ -132,7 +133,7 @@ public:
   std::string tre_string() const;
   void read_tre_string(std::istream& In);
 private:
-  double pline[10]{}, psamp[10]{};
+  std::array<double, 10> pline{}, psamp{};
   int min_line_{}, max_line_{}, min_sample_{}, max_sample_{};
   int nline_fit_, nsample_fit_, nheight_fit_;
   bool ignore_igc_error_in_fit_;

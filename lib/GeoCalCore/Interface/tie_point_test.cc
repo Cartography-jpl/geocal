@@ -9,6 +9,7 @@
 #include "simple_dem.h"
 #include "ibis_file.h"
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(tie_point, GlobalFixture)
@@ -324,10 +325,11 @@ BOOST_AUTO_TEST_CASE(ibis_file)
   {
     IbisFile f("test_out/tie_point_grid.img", 3, fmt);
     // newline, newsamp, oldline, oldsamp. These are 1 based (vicar).
-    double v[3][4] = {{1, 1, 11, 12}, {5, 10, 21, 22}, {3, 4, 31.5, 32.5}};
-    for(int i = 0; i < 3; ++i)
+    std::array<std::array<double, 4>, 3> v = {
+        {{1, 1, 11, 12}, {5, 10, 21, 22}, {3, 4, 31.5, 32.5}}};
+    for(std::size_t i = 0; i < 3; ++i)
       for(int j = 0; j < 4; ++j)
-        f.column<VicarDouble>(j).data[static_cast<std::size_t>(i)] = v[i][j];
+        f.column<VicarDouble>(j).data[i] = v[i][static_cast<std::size_t>(j)];
     f.close();
   }
   MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 19,

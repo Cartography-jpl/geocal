@@ -12,6 +12,7 @@
 #include <cmath>
 #include <memory>
 #include <sstream>
+#include <array>
 
 using namespace GeoCal;
 
@@ -240,7 +241,7 @@ BOOST_AUTO_TEST_CASE(jacobians)
   // Step sizes for each camera parameter (angles in radians, focal length mm)
   // The image coordinate comes from an iterative solve for the time, so the
   // steps can't be tiny or we only measure the solver noise.
-  double eps[] = {1e-4, 1e-4, 1e-4, 0.1};
+  auto eps = std::to_array<double>({1e-4, 1e-4, 1e-4, 0.1});
 
   // Jacobian of the image coordinate with respect to parameters
   blitz::Array<double, 2> jac = t.igc->image_coordinate_jac_parm(*gc);
@@ -249,15 +250,16 @@ BOOST_AUTO_TEST_CASE(jacobians)
   ImageCoordinate ic0 = t.igc->image_coordinate(*gc);
   for(int i = 0; i < np; ++i) {
     blitz::Array<double, 1> p(p0.copy());
-    p(i) += eps[i];
+    p(i) += eps[static_cast<std::size_t>(i)];
     t.cam->parameter_subset(p);
     ImageCoordinate icp = t.igc->image_coordinate(*gc);
-    p(i) -= 2 * eps[i];
+    p(i) -= 2 * eps[static_cast<std::size_t>(i)];
     t.cam->parameter_subset(p);
     ImageCoordinate icm = t.igc->image_coordinate(*gc);
     t.cam->parameter_subset(p0);
-    double fdl = (icp.line - icm.line) / (2 * eps[i]);
-    double fds = (icp.sample - icm.sample) / (2 * eps[i]);
+    double fdl = (icp.line - icm.line) / (2 * eps[static_cast<std::size_t>(i)]);
+    double fds =
+        (icp.sample - icm.sample) / (2 * eps[static_cast<std::size_t>(i)]);
     double scale = std::max(fabs(jac(0, i)), fabs(jac(1, i)));
     BOOST_CHECK_SMALL(jac(0, i) - fdl, 1e-2 * scale + 0.05);
     // For the first two (rotations about axes along and across the line
@@ -276,16 +278,17 @@ BOOST_AUTO_TEST_CASE(jacobians)
   blitz::Array<double, 1> r0 = t.igc->collinearity_residual(*gc, ic);
   for(int i = 0; i < np; ++i) {
     blitz::Array<double, 1> p(p0.copy());
-    p(i) += eps[i];
+    p(i) += eps[static_cast<std::size_t>(i)];
     t.cam->parameter_subset(p);
     blitz::Array<double, 1> rp = t.igc->collinearity_residual(*gc, ic);
-    p(i) -= 2 * eps[i];
+    p(i) -= 2 * eps[static_cast<std::size_t>(i)];
     t.cam->parameter_subset(p);
     blitz::Array<double, 1> rm = t.igc->collinearity_residual(*gc, ic);
     t.cam->parameter_subset(p0);
     double scale = std::max(fabs(cjac(0, i)), fabs(cjac(1, i)));
     for(int j = 0; j < 2; ++j)
-      BOOST_CHECK_SMALL(cjac(j, i) - (rp(j) - rm(j)) / (2 * eps[i]),
+      BOOST_CHECK_SMALL(cjac(j, i) - (rp(j) - rm(j)) /
+                                         (2 * eps[static_cast<std::size_t>(i)]),
                         1e-3 * scale + 1e-4);
   }
   std::shared_ptr<CartesianFixed> cf = gc->convert_to_cf();

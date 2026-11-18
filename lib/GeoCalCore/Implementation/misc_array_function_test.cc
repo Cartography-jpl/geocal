@@ -5,6 +5,7 @@
 #include "memory_raster_image.h"
 #include "geodetic.h"
 #include <algorithm>
+#include <array>
 
 using namespace GeoCal;
 
@@ -140,7 +141,8 @@ BOOST_AUTO_TEST_CASE(local_median_against_sort)
   for(int i = 0; i < d.rows(); ++i)
     for(int j = 0; j < d.cols(); ++j)
       d(i, j) = ((i * 131 + j * 17 + i * j * 7) % 101) * 0.37;
-  int wins[][2] = {{3, 3}, {1, 7}, {5, 3}, {7, 7}, {11, 7}, {9, 9}, {1, 1}};
+  auto wins = std::to_array<std::array<int, 2>>(
+      {{3, 3}, {1, 7}, {5, 3}, {7, 7}, {11, 7}, {9, 9}, {1, 1}});
   for(auto& w : wins) {
     blitz::Array<double, 2> r = array_local_median(d, w[0], w[1]);
     blitz::Array<double, 2> e = ref_local_median(d, w[0], w[1], false);

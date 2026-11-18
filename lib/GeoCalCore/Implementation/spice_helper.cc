@@ -419,13 +419,13 @@ SpiceException::SpiceException()
 {
 #ifdef HAVE_SPICE
   static const int maxlen = 2000;
-  char msg[maxlen];
-  getmsg_c("LONG", maxlen, msg);
-  long_message = std::string(msg);
-  getmsg_c("SHORT", maxlen, msg);
-  short_message = std::string(msg);
-  getmsg_c("EXPLAIN", maxlen, msg);
-  explain = std::string(msg);
+  std::array<char, maxlen> msg{};
+  getmsg_c("LONG", maxlen, msg.data());
+  long_message = std::string(msg.data());
+  getmsg_c("SHORT", maxlen, msg.data());
+  short_message = std::string(msg.data());
+  getmsg_c("EXPLAIN", maxlen, msg.data());
+  explain = std::string(msg.data());
   *this << "SPICE toolkit error:\n"
         << "  " << short_message << " -- " << explain << "\n\n"
         << "  " << long_message << "\n";
@@ -450,20 +450,23 @@ bool SpiceHelper::kernel_loaded(const std::string& Kernel)
 #ifdef HAVE_SPICE
   //std::cerr << "Checking if kernel loaded: " << Kernel << "\n";
   spice_setup();
-  char filetype[1000], source[1000];
+  std::array<char, 1000> filetype{}, source{};
   int handle;
   SpiceBoolean found;
-  kinfo_c(Kernel.c_str(), 1000, 1000, filetype, source, &handle, &found);
+  kinfo_c(Kernel.c_str(), 1000, 1000, filetype.data(), source.data(), &handle,
+          &found);
   spice_error_check();
   if(!found) {
     // Try using the full path
     std::string full_path = std::filesystem::absolute(Kernel).string();
-    kinfo_c(full_path.c_str(), 1000, 1000, filetype, source, &handle, &found);
+    kinfo_c(full_path.c_str(), 1000, 1000, filetype.data(), source.data(),
+            &handle, &found);
     spice_error_check();
     // Or the shorter name we used for a long path
     auto i = short_path().spice_name.find(full_path);
     if(!found && i != short_path().spice_name.end()) {
-      kinfo_c(i->second.c_str(), 1000, 1000, filetype, source, &handle, &found);
+      kinfo_c(i->second.c_str(), 1000, 1000, filetype.data(), source.data(),
+              &handle, &found);
       spice_error_check();
     }
   }
@@ -817,13 +820,14 @@ void SpiceHelper::state_vector(int Body_id, const std::string& Target_name,
 {
 #ifdef HAVE_SPICE
   spice_setup();
-  double state[6], lt;
+  std::array<double, 6> state{};
+  double lt = 0;
   spkezr_c(Target_name.c_str(), T.et(), fixed_frame_name(Body_id).c_str(),
-           Abcorr.c_str(), body_name(Body_id).c_str(), state, &lt);
+           Abcorr.c_str(), body_name(Body_id).c_str(), state.data(), &lt);
   spice_error_check();
-  for(int i = 0; i < 3; ++i) {
-    Pos[static_cast<std::size_t>(i)] = state[i] * 1000.0;
-    Vel[static_cast<std::size_t>(i)] = state[i + 3] * 1000.0;
+  for(std::size_t i = 0; i < 3; ++i) {
+    Pos[i] = state[i] * 1000.0;
+    Vel[i] = state[i + 3] * 1000.0;
   }
 #else
   throw SpiceNotAvailableException();
@@ -843,15 +847,16 @@ SpiceHelper::latsrf(int Body_id, const Time& T, double Lat_deg, double Lon_deg)
   spice_setup();
   std::string body_name = SpiceHelper::body_name(Body_id);
   std::string fixed_frame_name = SpiceHelper::fixed_frame_name(Body_id);
-  double lonlat[2];
-  lonlat[0] = Lon_deg * Constant::deg_to_rad;
-  lonlat[1] = Lat_deg * Constant::deg_to_rad;
-  double res[3];
+  // One point, so 1 x 2 and 1 x 3 arrays
+  std::array<std::array<double, 2>, 1> lonlat{
+      {{Lon_deg * Constant::deg_to_rad, Lat_deg * Constant::deg_to_rad}}};
+  std::array<std::array<double, 3>, 1> res{};
   latsrf_c("DSK/UNPRIORITIZED", const_cast<char*>(body_name.c_str()), T.et(),
-           const_cast<char*>(fixed_frame_name.c_str()), 1, &lonlat, &res);
+           const_cast<char*>(fixed_frame_name.c_str()), 1, as_c_array(lonlat),
+           as_c_array(res));
   spice_error_check();
-  return std::make_shared<PlanetFixed>(res[0] * 1000.0, res[1] * 1000.0,
-                                       res[2] * 1000.0, Body_id);
+  return std::make_shared<PlanetFixed>(res[0][0] * 1000.0, res[0][1] * 1000.0,
+                                       res[0][2] * 1000.0, Body_id);
 #else
   throw SpiceNotAvailableException();
 #endif
@@ -980,16 +985,16 @@ std::string SpiceHelper::body_name(int Body_id)
 #ifdef HAVE_SPICE
   spice_setup();
   const int maxlen = 100;
-  char name[maxlen];
+  std::array<char, maxlen> name{};
   SpiceBoolean found;
-  bodc2n_c(Body_id, maxlen, name, &found);
+  bodc2n_c(Body_id, maxlen, name.data(), &found);
   spice_error_check();
   if(!found) {
     Exception e;
     e << "Could not find name for the Body id " << Body_id;
     throw e;
   }
-  return name;
+  return name.data();
 #else
   throw SpiceNotAvailableException();
 #endif
@@ -1108,10 +1113,10 @@ std::string SpiceHelper::to_string(const Time& T)
 {
 #ifdef HAVE_SPICE
   spice_setup();
-  char temp[28];
-  timout_c(T.et(), "YYYY-MM-DDTHR:MN:SC.######::RNDZ", 28, temp);
+  std::array<char, 28> temp{};
+  timout_c(T.et(), "YYYY-MM-DDTHR:MN:SC.######::RNDZ", 28, temp.data());
   spice_error_check();
-  return temp;
+  return temp.data();
 #else
   throw SpiceNotAvailableException();
 #endif
@@ -1335,17 +1340,17 @@ void SpicePlanetConstant::calc_data() const
 {
   SpiceHelper::spice_setup();
 #ifdef HAVE_SPICE
-  char name_buf[100];
+  std::array<char, 100> name_buf{};
   SpiceBoolean found;
-  bodc2n_c(naif_code, 100, name_buf, &found);
+  bodc2n_c(naif_code, 100, name_buf.data(), &found);
   if(found)
-    name = std::string(name_buf);
+    name = std::string(name_buf.data());
   else
     name = "Unknown";
   std::string bname = std::to_string(naif_code);
   int dim;
-  double values[3];
-  bodvrd_c(bname.c_str(), "RADII", 3, &dim, values);
+  std::array<double, 3> values{};
+  bodvrd_c(bname.c_str(), "RADII", 3, &dim, values.data());
   SpiceHelper::spice_error_check();
   if(dim != 3)
     throw Exception("Call to bodvrd_c didn't returned expected values");
@@ -1386,30 +1391,32 @@ SpiceHelper::boresight_and_footprint(const Time& T, int Body_id,
 {
 #ifdef HAVE_SPICE
   spice_setup();
-  char shape[1000], frame[1000];
-  int n;
-  double bsight[3], bounds[10][3];
+  std::array<char, 1000> shape{}, frame{};
+  int n = 0;
+  std::array<double, 3> bsight{};
+  std::array<std::array<double, 3>, 10> bounds{};
 
-  getfov_c(SpiceHelper::name_to_body(Camera_name), 10, 1000, 1000, shape, frame,
-           bsight, &n, bounds);
+  getfov_c(SpiceHelper::name_to_body(Camera_name), 10, 1000, 1000, shape.data(),
+           frame.data(), bsight.data(), &n, as_c_array(bounds));
   spice_error_check();
-  double spoint[3], trgepc, srfvec[3];
+  std::array<double, 3> spoint{}, srfvec{};
+  double trgepc = 0;
   SpiceBoolean found;
   sincpt_c("Ellipsoid", body_name(Body_id).c_str(), T.et(),
            fixed_frame_name(Body_id).c_str(), Corr_type.c_str(),
-           Satellite_name.c_str(), frame, bsight, spoint, &trgepc, srfvec,
-           &found);
+           Satellite_name.c_str(), frame.data(), bsight.data(), spoint.data(),
+           &trgepc, srfvec.data(), &found);
   SpiceHelper::spice_error_check();
   if(!found)
     throw Exception("Spice did not find a solution");
   std::vector<std::shared_ptr<GroundCoordinate>> res;
   res.emplace_back(std::make_shared<PlanetFixed>(
       spoint[0] * 1000.0, spoint[1] * 1000.0, spoint[2] * 1000.0, Body_id));
-  for(int i = 0; i < n; ++i) {
+  for(std::size_t i = 0; i < static_cast<std::size_t>(n); ++i) {
     sincpt_c("Ellipsoid", body_name(Body_id).c_str(), T.et(),
              fixed_frame_name(Body_id).c_str(), Corr_type.c_str(),
-             Satellite_name.c_str(), frame, bounds[i], spoint, &trgepc, srfvec,
-             &found);
+             Satellite_name.c_str(), frame.data(), bounds[i].data(),
+             spoint.data(), &trgepc, srfvec.data(), &found);
     SpiceHelper::spice_error_check();
     if(!found)
       throw Exception("Spice did not find a solution");
@@ -1444,16 +1451,17 @@ void SpiceHelper::surface_intersect(
 {
 #ifdef HAVE_SPICE
   spice_setup();
-  double spoint[3], trgepc, srfvec[3];
+  std::array<double, 3> spoint{}, srfvec{};
+  double trgepc = 0;
   SpiceBoolean found;
-  double dvec[3];
+  std::array<double, 3> dvec{};
   dvec[0] = Slv.direction()[0];
   dvec[1] = Slv.direction()[1];
   dvec[2] = Slv.direction()[2];
   sincpt_c(Method.c_str(), body_name(Body_id).c_str(), T.et(),
            fixed_frame_name(Body_id).c_str(), Corr_type.c_str(),
-           Satellite_name.c_str(), Camera_name.c_str(), dvec, spoint, &trgepc,
-           srfvec, &found);
+           Satellite_name.c_str(), Camera_name.c_str(), dvec.data(),
+           spoint.data(), &trgepc, srfvec.data(), &found);
   SpiceHelper::spice_error_check();
   if(!found)
     throw Exception("Spice did not find a solution");
@@ -1523,9 +1531,9 @@ SpiceHelper::kernel_data_array_double(const std::string& Dname)
 #ifdef HAVE_SPICE
   spice_setup();
   int n;
-  double v[1000];
+  std::array<double, 1000> v{};
   SpiceBoolean found;
-  gdpool_c(Dname.c_str(), 0, 1000, &n, v, &found);
+  gdpool_c(Dname.c_str(), 0, 1000, &n, v.data(), &found);
   SpiceHelper::spice_error_check();
   if(!found) {
     Exception e;
@@ -1534,7 +1542,7 @@ SpiceHelper::kernel_data_array_double(const std::string& Dname)
   }
   blitz::Array<double, 1> res(n);
   for(int i = 0; i < n; ++i)
-    res(i) = v[i];
+    res(i) = v[static_cast<std::size_t>(i)];
   return res;
 #else
   throw SpiceNotAvailableException();

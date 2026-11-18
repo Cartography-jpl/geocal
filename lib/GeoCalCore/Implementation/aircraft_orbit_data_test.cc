@@ -2,6 +2,7 @@
 #include "aircraft_orbit_data.h"
 #include "ecr.h"
 #include "constant.h"
+#include <array>
 
 using namespace GeoCal;
 
@@ -84,7 +85,7 @@ BOOST_AUTO_TEST_CASE(aircraft_orbit_data_conversion)
 
 BOOST_AUTO_TEST_CASE(aircraft_orbit_data_conversion2)
 {
-  double hpr[3] = {-1.4639910e+02, 1.6479492e-02, -6.2622070e-01};
+  std::array<double, 3> hpr = {-1.4639910e+02, 1.6479492e-02, -6.2622070e-01};
   std::array<double, 3> vel_fixed = {{100.0, 200.0, 300.0}};
   std::shared_ptr<QuaternionOrbitData> od1(
       new AircraftOrbitData(Time::time_pgs(100.0), Geodetic(30, 40, 100),

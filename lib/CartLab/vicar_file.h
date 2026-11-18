@@ -316,7 +316,7 @@ public:
                     int ulen, const char* prop);
   static int zlget_double(int unit, const char* key, double* value,
                           const char* prop);
-  static int zvzinitw(int argc, char* argv[]);
+  static int zvzinitw(int argc, char** argv);
 
   static bool vicar_available();
 protected:

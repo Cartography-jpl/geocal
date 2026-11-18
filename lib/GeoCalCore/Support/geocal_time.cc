@@ -15,6 +15,7 @@ extern "C" {
 #include <chrono>
 #include <format>
 #include "geocal_serialize_support.h"
+#include <array>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -213,10 +214,11 @@ Time::sclk([[maybe_unused]] const std::string& Spacecraft_name) const
 {
 #ifdef HAVE_SPICE
   SpiceHelper::spice_setup();
-  char buffer[1000];
-  sce2s_c(SpiceHelper::name_to_body(Spacecraft_name), et(), 1000, buffer);
+  std::array<char, 1000> buffer{};
+  sce2s_c(SpiceHelper::name_to_body(Spacecraft_name), et(), 1000,
+          buffer.data());
   SpiceHelper::spice_error_check();
-  return std::string(buffer);
+  return std::string(buffer.data());
 #else
   throw Exception("Need to have SPICE toolkit to convert to SCLK time");
 #endif

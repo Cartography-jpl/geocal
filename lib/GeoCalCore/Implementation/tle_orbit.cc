@@ -9,6 +9,7 @@
 #ifdef HAVE_SPICE
 extern "C" {
 #include "SpiceUsr.h"
+#include <array>
 int ev2lin_(double* et, double* geophs, double* elems, double* state);
 }
 #endif
@@ -30,9 +31,9 @@ GEOCAL_IMPLEMENT(TleOrbit);
 // https://celestrak.com/NORAD/documentation/spacetrk.pdf.
 // This is J2, J3, J4, KE, QO, SO, ER, AE.
 
-double TleOrbit::geophs[8] = {1.082616e-3,   -2.53881e-6, -1.65597e-6,
-                              7.43669161e-2, 120.0,       78.0,
-                              6378.135,      1.0};
+std::array<double, 8> TleOrbit::geophs = {
+    1.082616e-3, -2.53881e-6, -1.65597e-6, 7.43669161e-2,
+    120.0,       78.0,        6378.135,    1.0};
 
 template<class T>
 inline T dotb(const blitz::Array<T, 1>& x, const blitz::Array<T, 1>& y)
@@ -73,7 +74,8 @@ void TleOrbit::fill_in_elems() const
 #ifdef HAVE_SPICE
     SpiceHelper::spice_setup();
     double epoch;
-    getelm_c(1957, lineln, static_cast<void*>(line.data()), &epoch, elems);
+    getelm_c(1957, lineln, static_cast<void*>(line.data()), &epoch,
+             elems.data());
     SpiceHelper::spice_error_check();
     epoch_ = Time::time_et(epoch);
 #else
@@ -88,10 +90,10 @@ std::shared_ptr<OrbitData> TleOrbit::orbit_data(Time T) const
 {
   range_check(T, min_time(), max_time());
   fill_in_elems();
-  double state[6];
+  std::array<double, 6> state{};
 #ifdef HAVE_SPICE
   double et = T.et();
-  ev2lin_(&et, geophs, elems, state);
+  ev2lin_(&et, geophs.data(), elems.data(), state.data());
   SpiceHelper::spice_error_check();
 #else
   throw SpiceNotAvailableException();

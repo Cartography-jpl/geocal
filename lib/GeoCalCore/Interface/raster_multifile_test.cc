@@ -4,6 +4,7 @@
 #include "coordinate_converter.h"
 #include <memory>
 #include <sstream>
+#include <array>
 
 using namespace GeoCal;
 
@@ -88,19 +89,19 @@ BOOST_AUTO_TEST_CASE(read_ptr)
 {
   TestMultifile mf;
   // Within a single tile
-  int buf[6];
-  mf.read_ptr(1, 1, 2, 3, buf);
+  std::array<int, 6> buf{};
+  mf.read_ptr(1, 1, 2, 3, buf.data());
   BOOST_CHECK_EQUAL(buf[0], 1011);
   BOOST_CHECK_EQUAL(buf[2], 1013);
   BOOST_CHECK_EQUAL(buf[3], 1021);
   BOOST_CHECK_EQUAL(buf[5], 1023);
   // Crossing tile boundaries, falls back to pixel by pixel
-  int buf2[8];
-  mf.read_ptr(2, 2, 4, 2, buf2);
-  int expect[8] = {1022, 1023, 1032, 1033, 3002, 3003, 3012, 3013};
-  for(int i = 0; i < 8; ++i)
+  std::array<int, 8> buf2{};
+  mf.read_ptr(2, 2, 4, 2, buf2.data());
+  std::array<int, 8> expect = {1022, 1023, 1032, 1033, 3002, 3003, 3012, 3013};
+  for(std::size_t i = 0; i < 8; ++i)
     BOOST_CHECK_EQUAL(buf2[i], expect[i]);
-  mf.read_ptr(1, 2, 1, 4, buf2);
+  mf.read_ptr(1, 2, 1, 4, buf2.data());
   BOOST_CHECK_EQUAL(buf2[0], 1012);
   BOOST_CHECK_EQUAL(buf2[1], 1013);
   BOOST_CHECK_EQUAL(buf2[2], 2010);

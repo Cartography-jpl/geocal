@@ -5,6 +5,7 @@
 #include "memory_multi_band.h"
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
+#include <array>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -109,8 +110,8 @@ bool IgcMapProjectedBase::interpolate_ic(int Start_line, int Start_sample) const
   int es = std::min(ss + grid_spacing_ - 1, mi.number_x_pixel() - 1);
   ic_line.reindexSelf(TinyVector<int, 2>(sl, ss));
   ic_sample.reindexSelf(TinyVector<int, 2>(sl, ss));
-  double line[2][2];
-  double sample[2][2];
+  std::array<std::array<double, 2>, 2> line{};
+  std::array<std::array<double, 2>, 2> sample{};
   std::shared_ptr<GroundCoordinate> gc;
   gc = mi.ground_coordinate(ss, sl, igc_->dem());
   ImageCoordinate ic;

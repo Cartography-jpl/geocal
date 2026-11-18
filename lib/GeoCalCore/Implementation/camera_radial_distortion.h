@@ -32,7 +32,7 @@ public:
   /// could relax that if it ends up being useful.
   //-----------------------------------------------------------------------
 
-  CameraRadialDistortion(boost::math::quaternion<double> Frame_to_sc_q,
+  CameraRadialDistortion(const boost::math::quaternion<double>& Frame_to_sc_q,
                          const blitz::Array<double, 1>& K_distort,
                          double Number_line, double Number_sample,
                          double Line_pitch, double Sample_pitch,
@@ -44,15 +44,15 @@ public:
                              QuaternionCamera::INCREASE_IS_POSITIVE,
                          QuaternionCamera::FrameDirection Sample_direction =
                              QuaternionCamera::INCREASE_IS_POSITIVE)
-    : QuaternionCamera(std::move(Frame_to_sc_q), Number_line, Number_sample,
-                       Line_pitch, Sample_pitch, Focal_length, Principal_point,
+    : QuaternionCamera(Frame_to_sc_q, Number_line, Number_sample, Line_pitch,
+                       Sample_pitch, Focal_length, Principal_point,
                        Frame_convention, Line_direction, Sample_direction),
       k_distort_(K_distort.copy())
   {
     if(k_distort_.rows() > 4)
       throw Exception("Right now, only support k_distort.rows <= 4");
   }
-  CameraRadialDistortion(boost::math::quaternion<double> Frame_to_sc_q,
+  CameraRadialDistortion(const boost::math::quaternion<double>& Frame_to_sc_q,
                          const blitz::Array<double, 1>& K_distort,
                          double Number_line, double Number_sample,
                          double Line_pitch, double Sample_pitch,
@@ -62,8 +62,8 @@ public:
                          QuaternionCamera::FrameDirection Line_direction,
                          QuaternionCamera::FrameDirection Sample_direction,
                          const blitz::Array<bool, 1>& Parameter_mask)
-    : QuaternionCamera(std::move(Frame_to_sc_q), Number_line, Number_sample,
-                       Line_pitch, Sample_pitch, Focal_length, Principal_point,
+    : QuaternionCamera(Frame_to_sc_q, Number_line, Number_sample, Line_pitch,
+                       Sample_pitch, Focal_length, Principal_point,
                        Frame_convention, Line_direction, Sample_direction,
                        Parameter_mask),
       k_distort_(K_distort.copy())

@@ -14,14 +14,13 @@
 # bugprone-easily-swappable-parameters stays off: it flags every function
 # with two adjacent int (line, sample) or string parameters, which is most
 # of the geocal API.
-# performance-*, with these off:
-# performance-unnecessary-value-param changes signatures SWIG sees; it
-# waits for Phase 6 (with modernize-pass-by-value).
+# performance-*, with this off:
 # performance-enum-size stays off: a uint8_t base type makes operator<<
 # print an enum value as a character, for a few bytes saved.
-# modernize-avoid-c-arrays waits for Phase 6: most of its 280 are the
-# double[3][3] matrices in the SWIG-wrapped ci_to_cf interfaces and the
-# buffers handed to SPICE, HDF5 and other C APIs.
+# modernize-avoid-c-arrays, performance-unnecessary-value-param and
+# modernize-pass-by-value were added in Phase 6 step 10 (they changed
+# signatures SWIG saw). The C array type is spelled in one place,
+# as_c_array in geocal_matrix.h (C APIs and old archives).
 # cppcoreguidelines-prefer-member-initializer stays off: its fixes moved
 # assignments ahead of the constructor code they depend on (Fftw2d's plan
 # before its buffers are allocated, QuaternionOrbitData's
@@ -56,8 +55,9 @@ Checks: >
   readability-redundant-typename,
   readability-redundant-inline-specifier,
   performance-*,
-  -performance-unnecessary-value-param,
   -performance-enum-size,
+  modernize-avoid-c-arrays,
+  modernize-pass-by-value,
   modernize-use-using,
   modernize-concat-nested-namespaces,
   misc-use-anonymous-namespace,
@@ -91,7 +91,13 @@ CheckOptions:
   # default (0.001) flags test data that happens to be close to 1/pi, e.g.
   # quaternion components of 0.3183.
   modernize-use-std-numbers.DiffThreshold: '1e-10'
-# Report on our headers too, but not on generated wrappers, vendored code or
-# copies of upstream code.
-HeaderFilterRegex: '.*/(lib|swig_rules/lib)/.*'
-ExcludeHeaderFilterRegex: '.*/bindings/.*'
+  # Time is a double (and the pointer of its GenericObject virtual base),
+  # cheap to copy, and the virtual Orbit functions take it by value:
+  # changing them to const Time& would change every derived orbit class,
+  # here, in ECOSTRESS and in other projects, and one without "override"
+  # would silently stop overriding. TimeWithDerivative (blitz arrays) is
+  # not on the list.
+  performance-unnecessary-value-param.AllowedTypes: '^Time$'
+# Report on our headers too, and on the rules library's (as the skeleton
+# does).
+HeaderFilterRegex: '.*/(lib|cxx_python_rules/lib|cxx_python_rules/nanobind)/.*'

@@ -27,17 +27,30 @@ namespace GeoCal {
 template<class T, std::size_t D> using Matrix = std::array<std::array<T, D>, D>;
 
 //-----------------------------------------------------------------------
-/// The matrix as the C array T[D][D] it has the layout of: for C
-/// libraries that take one (SPICE's SpiceDouble[3][3]), and to
+/// A matrix (or any R x C std::array of std::array) as the C array
+/// T[R][C] it has the layout of: for C libraries that take one
+/// (SPICE's SpiceDouble[3][3], or [][3] for a list of vectors), and to
 /// serialize it in the format archives written when the matrix was a C
 /// array have.
 //-----------------------------------------------------------------------
 
-template<class T, std::size_t D> inline auto& as_c_array(Matrix<T, D>& M)
+template<class T, std::size_t C, std::size_t R>
+inline auto& as_c_array(std::array<std::array<T, C>, R>& M)
 {
-  static_assert(sizeof(Matrix<T, D>) == D * D * sizeof(T));
+  static_assert(sizeof(M) == R * C * sizeof(T));
   // NOLINTNEXTLINE(modernize-avoid-c-arrays): the C array type is the point
-  return *reinterpret_cast<T(*)[D][D]>(M.data());
+  return *reinterpret_cast<T(*)[R][C]>(M.data());
+}
+
+//-----------------------------------------------------------------------
+/// Same for a vector: the std::array as the C array T[N] (for archives
+/// written when it was one).
+//-----------------------------------------------------------------------
+
+template<class T, std::size_t N> inline auto& as_c_array(std::array<T, N>& V)
+{
+  // NOLINTNEXTLINE(modernize-avoid-c-arrays): the C array type is the point
+  return *reinterpret_cast<T(*)[N]>(V.data());
 }
 
 //-----------------------------------------------------------------------

@@ -211,20 +211,22 @@ ImageCoordinate RsmGrid::image_coordinate(double X, double Y, double Z,
     return ImageCoordinate(std::numeric_limits<double>::quiet_NaN(),
                            std::numeric_limits<double>::quiet_NaN());
   // Lagrange cubit interpolation.
-  double xinter_line[3][3], xinter_sample[3][3];
+  Matrix<double, 3> xinter_line, xinter_sample;
   for(int i1 = 0; i1 < 3; ++i1)
     for(int i2 = 0; i2 < 3; ++i2) {
-      xinter_line[i1][i2] = lagrange_cubic_interp_nan(
+      const auto u1 = static_cast<std::size_t>(i1);
+      const auto u2 = static_cast<std::size_t>(i2);
+      xinter_line[u1][u2] = lagrange_cubic_interp_nan(
           line_value_or_nan(i - 1, j - 1 + i1, k - 1 + i2),
           line_value_or_nan(i, j - 1 + i1, k - 1 + i2),
           line_value_or_nan(i + 1, j - 1 + i1, k - 1 + i2), i_delta);
-      xinter_sample[i1][i2] = lagrange_cubic_interp_nan(
+      xinter_sample[u1][u2] = lagrange_cubic_interp_nan(
           sample_value_or_nan(i - 1, j - 1 + i1, k - 1 + i2),
           sample_value_or_nan(i, j - 1 + i1, k - 1 + i2),
           sample_value_or_nan(i + 1, j - 1 + i1, k - 1 + i2), i_delta);
     }
-  double yinter_line[3], yinter_sample[3];
-  for(int i1 = 0; i1 < 3; ++i1) {
+  std::array<double, 3> yinter_line{}, yinter_sample{};
+  for(std::size_t i1 = 0; i1 < 3; ++i1) {
     yinter_line[i1] = lagrange_cubic_interp_nan(
         xinter_line[0][i1], xinter_line[1][i1], xinter_line[2][i1], j_delta);
     yinter_sample[i1] =
@@ -535,20 +537,22 @@ RsmGrid::image_coordinate_jacobian(double X, double Y, double Z,
     return res;
   }
   // Lagrange cubit interpolation.
-  AutoDerivative<double> xinter_line[3][3], xinter_sample[3][3];
+  Matrix<AutoDerivative<double>, 3> xinter_line, xinter_sample;
   for(int i1 = 0; i1 < 3; ++i1)
     for(int i2 = 0; i2 < 3; ++i2) {
-      xinter_line[i1][i2] = lagrange_cubic_interp_nan(
+      const auto u1 = static_cast<std::size_t>(i1);
+      const auto u2 = static_cast<std::size_t>(i2);
+      xinter_line[u1][u2] = lagrange_cubic_interp_nan(
           line_value_or_nan(i - 1, j - 1 + i1, k - 1 + i2),
           line_value_or_nan(i, j - 1 + i1, k - 1 + i2),
           line_value_or_nan(i + 1, j - 1 + i1, k - 1 + i2), i_delta);
-      xinter_sample[i1][i2] = lagrange_cubic_interp_nan(
+      xinter_sample[u1][u2] = lagrange_cubic_interp_nan(
           sample_value_or_nan(i - 1, j - 1 + i1, k - 1 + i2),
           sample_value_or_nan(i, j - 1 + i1, k - 1 + i2),
           sample_value_or_nan(i + 1, j - 1 + i1, k - 1 + i2), i_delta);
     }
-  AutoDerivative<double> yinter_line[3], yinter_sample[3];
-  for(int i1 = 0; i1 < 3; ++i1) {
+  std::array<AutoDerivative<double>, 3> yinter_line, yinter_sample;
+  for(std::size_t i1 = 0; i1 < 3; ++i1) {
     yinter_line[i1] = lagrange_cubic_interp_nan(
         xinter_line[0][i1], xinter_line[1][i1], xinter_line[2][i1], j_delta);
     yinter_sample[i1] =

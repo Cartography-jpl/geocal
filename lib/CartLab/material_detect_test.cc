@@ -7,6 +7,7 @@
 #include "ibis_file.h"
 #include "memory_raster_image.h"
 #include "raster_image_multi_band_variable.h"
+#include <array>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -88,8 +89,8 @@ BOOST_AUTO_TEST_CASE(synthetic)
   write_material_file("test_out/material_detect.ibis", {1, 2, 3},
                       {150.0, 50.0, 50.0}, {10.0, 10.0, 10.0});
   // Five pixels in one line. Two bands (v1, v2) for the multispectral.
-  const double v1[5] = {3, 1, 1, 3, 3};
-  const double v2[5] = {1, 3, 1, 1, 1};
+  const std::array<double, 5> v1 = {3, 1, 1, 3, 3};
+  const std::array<double, 5> v2 = {1, 3, 1, 1, 1};
   std::shared_ptr<MemoryRasterImage> b1 =
       std::make_shared<MemoryRasterImage>(1, 5);
   std::shared_ptr<MemoryRasterImage> b2 =
@@ -99,8 +100,8 @@ BOOST_AUTO_TEST_CASE(synthetic)
   std::shared_ptr<MemoryRasterImage> pdif =
       std::make_shared<MemoryRasterImage>(1, 5);
   for(int j = 0; j < 5; ++j) {
-    b1->write(0, j, static_cast<int>(v1[j]));
-    b2->write(0, j, static_cast<int>(v2[j]));
+    b1->write(0, j, static_cast<int>(v1[static_cast<std::size_t>(j)]));
+    b2->write(0, j, static_cast<int>(v2[static_cast<std::size_t>(j)]));
     pan->write(0, j, j == 3 ? 10 : 100);  // pixel 3 is shadow
     pdif->write(0, j, j == 4 ? 0 : 2000); // pixel 4 has no pan difference
   }
@@ -129,11 +130,15 @@ BOOST_AUTO_TEST_CASE(synthetic)
   blitz::Array<double, 2> cd = closest->read_double(0, 0, 1, 5);
   std::shared_ptr<RasterImageMultiBand> all = md.material_raster_image();
   BOOST_CHECK_EQUAL(all->number_band(), 3);
-  const double mean[3] = {150, 50, 50};
+  const std::array<double, 3> mean = {150, 50, 50};
   for(int j = 0; j < 5; ++j) {
     double best = 1e20;
     for(int c = 0; c < 3; ++c) {
-      double expect = 100.0 * fabs(gratio(v1[j], v2[j]) - mean[c]) / 10.0;
+      double expect = 100.0 *
+                      fabs(gratio(v1[static_cast<std::size_t>(j)],
+                                  v2[static_cast<std::size_t>(j)]) -
+                           mean[static_cast<std::size_t>(c)]) /
+                      10.0;
       best = std::min(best, expect);
       blitz::Array<double, 2> md_c =
           md.material_raster_image(c + 1)->read_double(0, 0, 1, 5);

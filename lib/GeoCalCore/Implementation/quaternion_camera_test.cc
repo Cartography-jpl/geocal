@@ -6,6 +6,7 @@
 #include "eci_tod.h"
 #include "orbit.h"
 #include "constant.h"
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(quaternion_camera, GlobalFixture)
@@ -245,15 +246,15 @@ BOOST_AUTO_TEST_CASE(frame_conventions_hand_calculation)
   const auto X = QuaternionCamera::LINE_IS_X;
   const auto Y = QuaternionCamera::LINE_IS_Y;
   FrameCoordinate fc2(70.5, 105.5);
-  Case cases[] = {
-      {.conv = X, .ld = P, .sd = P, .x = 0.2 / 100, .y = 0.1 / 100},
-      {.conv = X, .ld = N, .sd = P, .x = -0.2 / 100, .y = 0.1 / 100},
-      {.conv = X, .ld = P, .sd = N, .x = 0.2 / 100, .y = -0.1 / 100},
-      {.conv = X, .ld = N, .sd = N, .x = -0.2 / 100, .y = -0.1 / 100},
-      {.conv = Y, .ld = P, .sd = P, .x = 0.1 / 100, .y = 0.2 / 100},
-      {.conv = Y, .ld = N, .sd = P, .x = 0.1 / 100, .y = -0.2 / 100},
-      {.conv = Y, .ld = P, .sd = N, .x = -0.1 / 100, .y = 0.2 / 100},
-      {.conv = Y, .ld = N, .sd = N, .x = -0.1 / 100, .y = -0.2 / 100}};
+  auto cases = std::to_array<Case>(
+      {{.conv = X, .ld = P, .sd = P, .x = 0.2 / 100, .y = 0.1 / 100},
+       {.conv = X, .ld = N, .sd = P, .x = -0.2 / 100, .y = 0.1 / 100},
+       {.conv = X, .ld = P, .sd = N, .x = 0.2 / 100, .y = -0.1 / 100},
+       {.conv = X, .ld = N, .sd = N, .x = -0.2 / 100, .y = -0.1 / 100},
+       {.conv = Y, .ld = P, .sd = P, .x = 0.1 / 100, .y = 0.2 / 100},
+       {.conv = Y, .ld = N, .sd = P, .x = 0.1 / 100, .y = -0.2 / 100},
+       {.conv = Y, .ld = P, .sd = N, .x = -0.1 / 100, .y = 0.2 / 100},
+       {.conv = Y, .ld = N, .sd = N, .x = -0.1 / 100, .y = -0.2 / 100}});
   for(const Case& c : cases) {
     QuaternionCamera cam = make_cam(c.conv, c.ld, c.sd);
     ScLookVector slv = cam.sc_look_vector(fc2, 0);

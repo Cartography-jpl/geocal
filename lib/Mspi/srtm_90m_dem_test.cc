@@ -4,6 +4,7 @@
 #include "gdal_raster_image.h"
 #include <filesystem>
 #include <iostream>
+#include <array>
 
 using namespace GeoCal;
 BOOST_FIXTURE_TEST_SUITE(srtm_90m_dem, GlobalFixture)
@@ -36,11 +37,11 @@ BOOST_AUTO_TEST_CASE(srtm_90m_dem_vs_gdaldem_unit_test_data)
   Srtm90mDem d(test_data_dir() + "srtm_90m_dem", false, datum);
   GdalDem dGdal(test_data_dir() + "srtm_90m_dem/n34w120_L1.tif", datum);
   // Points inside tile n34w120, including near its edges
-  const double pts[][2] = {{34.5, -119.5},
-                           {34.9, -119.1},
-                           {34.001, -119.999},
-                           {34.5, -119.99},
-                           {34.99, -119.5}};
+  const auto pts = std::to_array<std::array<double, 2>>({{34.5, -119.5},
+                                                         {34.9, -119.1},
+                                                         {34.001, -119.999},
+                                                         {34.5, -119.99},
+                                                         {34.99, -119.5}});
   for(auto pt : pts) {
     Geodetic g(pt[0], pt[1]);
     BOOST_CHECK_CLOSE(d.height_reference_surface(g),

@@ -1,6 +1,7 @@
 #pragma once
 #include "orbit.h"
 #include <utility>
+#include <array>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -55,10 +56,10 @@ public:
 
   int revolution_number_at_epoch() const;
 private:
-  static double geophs[8];
+  static std::array<double, 8> geophs;
   std::string tle_;
   mutable bool elem_filled_in;
-  mutable double elems[10]{};
+  mutable std::array<double, 10> elems{};
   mutable Time epoch_;
   void fill_in_elems() const;
   TleOrbit() : elem_filled_in(false) {}

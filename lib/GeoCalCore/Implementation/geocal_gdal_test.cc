@@ -5,6 +5,7 @@
 #include "planet_coordinate.h"
 #include "gdal_raster_image.h"
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(geocal_gdal, RpcFixture)
@@ -205,8 +206,8 @@ BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
     // Known limitation: writing planetocentric projections is not
     // supported (see gdal_map_info), so no projection is recorded.
     BOOST_CHECK(wkt.empty());
-    double gt[6];
-    mem.data_set()->GetGeoTransform(gt);
+    std::array<double, 6> gt{};
+    mem.data_set()->GetGeoTransform(gt.data());
     BOOST_CHECK_EQUAL(gt[0], 10.0);
     BOOST_CHECK_EQUAL(gt[3], 20.0);
   }

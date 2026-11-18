@@ -5,6 +5,7 @@
 #include <iostream>
 #include <fstream>
 #include <filesystem>
+#include <array>
 
 using namespace GeoCal;
 
@@ -120,11 +121,11 @@ BOOST_AUTO_TEST_CASE(derivative_finite_difference)
       gim.station_to_sc_with_derivative(AutoDerivative<double>(gp));
   double delta = 1e-5;
   for(int k = 0; k < 3; ++k) {
-    double pv[3] = {e, ps, th};
-    pv[k] += delta;
+    std::array<double, 3> pv = {e, ps, th};
+    pv[static_cast<std::size_t>(k)] += delta;
     MspiGimbal gp1(pv[0], pv[1], pv[2]);
     boost::math::quaternion<double> q1 = gp1.station_to_sc(gp);
-    pv[k] -= 2 * delta;
+    pv[static_cast<std::size_t>(k)] -= 2 * delta;
     MspiGimbal gm1(pv[0], pv[1], pv[2]);
     boost::math::quaternion<double> q2 = gm1.station_to_sc(gp);
     BOOST_CHECK_SMALL(q.R_component_1().gradient()(k) -

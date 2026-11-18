@@ -1,5 +1,6 @@
 #pragma once
 #include "calc_raster.h"
+#include <array>
 namespace GeoCal {
 /****************************************************************/ /**
   The Mars Context camera uses sqrt encoding. This is described in the
@@ -30,7 +31,7 @@ protected:
 private:
   std::shared_ptr<RasterImage> raw_data_;
   GEOCAL_SERIALIZABLE();
-  static int data_value[256];
+  static std::array<int, 256> data_value;
 };
 }
 GEOCAL_EXPORT_KEY(ContextSqrtDecodeImage);

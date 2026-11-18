@@ -1,6 +1,7 @@
 #include "geocal_build_config.h"
 #include <format>
 #include <array>
+#include <string_view>
 #include <charconv>
 #include "string_to_number.h"
 #include "vicar_file.h"
@@ -95,10 +96,9 @@ int VicarFile::file_name_to_unit(const std::string& Fname)
 bool VicarFile::is_vicar_file(const std::string& Fname)
 {
   std::ifstream in(Fname.c_str());
-  char buf[8 + 1]; // 8 is length of "LBLSIZE="
-  buf[8] = '\0';
-  in.read(buf, 8);
-  return (std::string(buf) == "LBLSIZE=");
+  std::array<char, 8> buf{}; // 8 is length of "LBLSIZE="
+  in.read(buf.data(), buf.size());
+  return std::string_view(buf.data(), buf.size()) == "LBLSIZE=";
 }
 
 //-----------------------------------------------------------------------
@@ -361,13 +361,14 @@ void VicarFile::open_unit()
   std::string prop;
   std::vector<std::string>::const_iterator next_prop = prop_list.begin();
   while(status == 1) {
-    char key[MAX_LABEL_KEY_SIZE + 1];
-    char format[9];
+    std::array<char, MAX_LABEL_KEY_SIZE + 1> key{};
+    std::array<char, 9> format{};
     int maxlength, nelement;
-    status = zlninfo(unit(), key, format, &maxlength, &nelement, NULL);
+    status =
+        zlninfo(unit(), key.data(), format.data(), &maxlength, &nelement, NULL);
     if(status == 1) { // Error handling after this loop
-      std::string f(format);
-      std::string k(key);
+      std::string f(format.data());
+      std::string k(key.data());
       if(k == "PROPERTY") // Starting a new property.
         prop = *next_prop++ + " ";
       else if(k == "TASK") // End of property section
@@ -1283,7 +1284,7 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
 /// otherwise we throw an exception saying that it isn't available.
 //-----------------------------------------------------------------------
 
-int VicarFile::zvzinitw(int argc, char* argv[])
+int VicarFile::zvzinitw(int argc, char** argv)
 {
 #ifdef HAVE_VICAR_RTL
   return zvzinit(argc, argv);

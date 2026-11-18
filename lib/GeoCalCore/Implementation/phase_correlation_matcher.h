@@ -1,5 +1,6 @@
 #pragma once
 #include "image_matcher.h"
+#include "geocal_matrix.h"
 #include <boost/utility.hpp>
 #include <complex>
 
@@ -82,10 +83,10 @@ public:
   bool nohpf{false}; // If true, shut off high pass filter.
   bool subpix{true}; // If true, then get subpixel accuracy.
   mutable double vmax{};
-  void rfit(double* vloff, double* vsoff, double corr[3][3],
+  void rfit(double* vloff, double* vsoff, Matrix<double, 3>& corr,
             const blitz::Array<double, 2>& chip1,
             const blitz::Array<double, 2>& asrch) const;
-  void refine(double corr[3][3], double* vloff, double* vsoff,
+  void refine(const Matrix<double, 3>& corr, double* vloff, double* vsoff,
               int* ireferr) const;
   void lsqfit(double* a, double* r, int m, int n, double* x, double eps,
               int* ierror) const;

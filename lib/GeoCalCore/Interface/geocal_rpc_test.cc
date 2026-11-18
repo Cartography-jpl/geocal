@@ -14,6 +14,7 @@
 #include "planet_coordinate.h"
 #include "geodetic.h"
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(rpc, RpcFixture)
@@ -506,17 +507,18 @@ BOOST_AUTO_TEST_CASE(jacobians)
     Rpc r = (type == 0 ? rpc : rpc.rpc_type_a());
     double lat = gp.latitude(), lon = gp.longitude(), h = 1100;
     blitz::Array<double, 2> jac = r.image_coordinate_jac(lat, lon, h);
-    double step[3] = {1e-6, 1e-6, 1.0};
-    double base[3] = {lat, lon, h};
+    std::array<double, 3> step = {1e-6, 1e-6, 1.0};
+    std::array<double, 3> base = {lat, lon, h};
     for(int k = 0; k < 3; ++k) {
-      double p[3] = {base[0], base[1], base[2]};
-      double m[3] = {base[0], base[1], base[2]};
-      p[k] += step[k];
-      m[k] -= step[k];
+      std::array<double, 3> p = {base[0], base[1], base[2]};
+      std::array<double, 3> m = {base[0], base[1], base[2]};
+      p[static_cast<std::size_t>(k)] += step[static_cast<std::size_t>(k)];
+      m[static_cast<std::size_t>(k)] -= step[static_cast<std::size_t>(k)];
       ImageCoordinate ip = r.image_coordinate(p[0], p[1], p[2]);
       ImageCoordinate im = r.image_coordinate(m[0], m[1], m[2]);
-      double fl = (ip.line - im.line) / (2 * step[k]);
-      double fs = (ip.sample - im.sample) / (2 * step[k]);
+      double fl = (ip.line - im.line) / (2 * step[static_cast<std::size_t>(k)]);
+      double fs =
+          (ip.sample - im.sample) / (2 * step[static_cast<std::size_t>(k)]);
       BOOST_CHECK_SMALL(jac(0, k) - fl, 1e-5 * (1 + fabs(fl)));
       BOOST_CHECK_SMALL(jac(1, k) - fs, 1e-5 * (1 + fabs(fs)));
     }

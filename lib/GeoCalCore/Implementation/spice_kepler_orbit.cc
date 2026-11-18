@@ -7,6 +7,7 @@
 extern "C" {
 #include "SpiceUsr.h"
 #include <utility>
+#include <array>
 }
 #endif
 
@@ -89,9 +90,9 @@ double SpiceKeplerOrbit::mu(const std::string& Body_name)
 {
 #ifdef HAVE_SPICE
   SpiceHelper::spice_setup();
-  double res[1];
+  std::array<double, 1> res{};
   int dim;
-  bodvrd_c(Body_name.c_str(), "GM", 1, &dim, res);
+  bodvrd_c(Body_name.c_str(), "GM", 1, &dim, res.data());
   SpiceHelper::spice_error_check();
   return res[0];
 #else
@@ -121,7 +122,7 @@ blitz::Array<double, 1> SpiceKeplerOrbit::spice_oscelt(const OrbitData& od)
   // Constant for earth. Can read from spice kernel, but we don't
   // normally load that particular one (gm_de440.tpc)
   double mu = 398600.4355070226;
-  double state[6];
+  std::array<double, 6> state{};
   state[0] = od.position_ci()->position[0] / 1000;
   state[1] = od.position_ci()->position[1] / 1000;
   state[2] = od.position_ci()->position[2] / 1000;
@@ -129,7 +130,7 @@ blitz::Array<double, 1> SpiceKeplerOrbit::spice_oscelt(const OrbitData& od)
   state[4] = od.velocity_ci()[1] / 1000;
   state[5] = od.velocity_ci()[2] / 1000;
   blitz::Array<double, 1> res(8);
-  oscelt_c(state, od.time().et(), mu, res.data());
+  oscelt_c(state.data(), od.time().et(), mu, res.data());
   SpiceHelper::spice_error_check();
   return res;
 #else

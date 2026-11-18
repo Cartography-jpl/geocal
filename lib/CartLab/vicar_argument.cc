@@ -18,6 +18,7 @@ FUNCTION CODE q_string(struct PARBLK* p, const TEXT name[], FUNINT count,
 }
 #endif
 #include <iostream>
+#include <array>
 
 using namespace GeoCal;
 //-----------------------------------------------------------------------
@@ -79,12 +80,12 @@ void VicarArgument::type(const std::string& Keyword, std::string& Type,
 {
 #ifdef HAVE_VICAR_RTL
   int def, maxlen;
-  char tp[100];
-  int status =
-      zvpstat(const_cast<char*>(Keyword.c_str()), &Count, &def, &maxlen, tp);
+  std::array<char, 100> tp{};
+  int status = zvpstat(const_cast<char*>(Keyword.c_str()), &Count, &def,
+                       &maxlen, tp.data());
   if(status != 1)
     throw Exception("Call to zvpstat failed");
-  Type = tp;
+  Type = tp.data();
 #else
   throw VicarNotAvailableException();
 #endif
@@ -99,12 +100,12 @@ void VicarArgument::type(const std::string& Keyword, std::string& Type,
 {
 #ifdef HAVE_VICAR_RTL
   int def;
-  char tp[100];
-  int status =
-      zvpstat(const_cast<char*>(Keyword.c_str()), &Count, &def, &Maxlen, tp);
+  std::array<char, 100> tp{};
+  int status = zvpstat(const_cast<char*>(Keyword.c_str()), &Count, &def,
+                       &Maxlen, tp.data());
   if(status != 1)
     throw Exception("Call to zvpstat failed");
-  Type = tp;
+  Type = tp.data();
 #else
   throw VicarNotAvailableException();
 #endif
@@ -211,9 +212,9 @@ void VicarArgument::write_out(const std::string& Keyword,
   q_init(&parblk, 500, P_ABORT);
   if(Val.size() > static_cast<size_t>(Max_len - 1))
     throw Exception("string value is too long");
-  const char* v[1];
+  std::array<const char*, 1> v{};
   v[0] = Val.c_str();
-  q_string(&parblk, Keyword.c_str(), 1, v, P_ADD);
+  q_string(&parblk, Keyword.c_str(), 1, v.data(), P_ADD);
   zvq_out(&parblk);
 #else
   throw VicarNotAvailableException();

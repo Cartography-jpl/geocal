@@ -411,8 +411,8 @@ bool GeoCal::gdal_has_map_info(const std::string& Fname)
   if(!data_set->GetProjectionRef() ||
      std::string(data_set->GetProjectionRef()).empty())
     return false;
-  double param[6];
-  if(data_set->GetGeoTransform(param) == CE_Failure)
+  std::array<double, 6> param{};
+  if(data_set->GetGeoTransform(param.data()) == CE_Failure)
     return false;
   // Sometimes we have some map info, but not enough to set up the
   // full map (for example, a projection of "unknown" type). In that
@@ -437,8 +437,8 @@ bool GdalBase::has_map_info() const
   if(!data_set_->GetProjectionRef() ||
      std::string(data_set_->GetProjectionRef()).empty())
     return false;
-  double param[6];
-  if(data_set_->GetGeoTransform(param) == CE_Failure)
+  std::array<double, 6> param{};
+  if(data_set_->GetGeoTransform(param.data()) == CE_Failure)
     return false;
   // Sometimes we have some map info, but not enough to set up the
   // full map (for example, a projection of "unknown" type). In that

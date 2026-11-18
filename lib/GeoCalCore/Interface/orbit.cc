@@ -737,12 +737,12 @@ void QuaternionOrbitData::initialize(
 //-----------------------------------------------------------------------
 
 QuaternionOrbitData::QuaternionOrbitData(
-    Time Tm, const std::shared_ptr<CartesianInertial>& Pos_ci,
+    const Time& Tm, const std::shared_ptr<CartesianInertial>& Pos_ci,
     const std::array<double, 3>& vel_inertial,
     const boost::math::quaternion<double>& sc_to_ci_q)
   : have_ci_to_cf(false)
 {
-  initialize(std::move(Tm), Pos_ci, vel_inertial, sc_to_ci_q);
+  initialize(Tm, Pos_ci, vel_inertial, sc_to_ci_q);
 }
 
 //-----------------------------------------------------------------------

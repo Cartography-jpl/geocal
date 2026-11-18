@@ -12,6 +12,7 @@
 #include <memory>
 #include <algorithm>
 #include <utility>
+#include <array>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -604,7 +605,7 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   double max_z = 0;
   for(int hind = 0; hind < 2; ++hind)
     for(int i = 0; i < 4; ++i) {
-      double p[3];
+      std::array<double, 3> p{};
       auto gc = Igc.ground_coordinate_approx_height(
           iclist[static_cast<std::size_t>(i)],
           (hind == 0 ? Min_height : Max_height));
@@ -636,15 +637,13 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
     dem_max_z = std::make_shared<PlanetSimpleDem>(
         max_z, coordinate_converter()->naif_code());
   }
-  double bottom_pt[4][3];
-  double top_pt[4][3];
-  std::deque<int> ptind;
-  for(int i = 0; i < 4; ++i) {
+  std::array<std::array<double, 3>, 4> bottom_pt{};
+  std::array<std::array<double, 3>, 4> top_pt{};
+  std::deque<std::size_t> ptind;
+  for(std::size_t i = 0; i < 4; ++i) {
     ptind.push_back(i);
-    auto gcmin = Igc.ground_coordinate_dem(iclist[static_cast<std::size_t>(i)],
-                                           *dem_min_z);
-    auto gcmax = Igc.ground_coordinate_dem(iclist[static_cast<std::size_t>(i)],
-                                           *dem_max_z);
+    auto gcmin = Igc.ground_coordinate_dem(iclist[i], *dem_min_z);
+    auto gcmax = Igc.ground_coordinate_dem(iclist[i], *dem_max_z);
     coordinate_converter()->convert_to_coordinate(
         *gcmin, bottom_pt[i][0], bottom_pt[i][1], bottom_pt[i][2]);
     coordinate_converter()->convert_to_coordinate(*gcmax, top_pt[i][0],
@@ -653,9 +652,9 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   // Check if linear ring is in a clockwise direction
   std::array<double, 3> t{};
   std::array<double, 3> x1{}, x2{};
-  for(int i = 0; i < 3; ++i) {
-    x1[static_cast<std::size_t>(i)] = bottom_pt[1][i] - bottom_pt[0][i];
-    x2[static_cast<std::size_t>(i)] = bottom_pt[3][i] - bottom_pt[0][i];
+  for(std::size_t i = 0; i < 3; ++i) {
+    x1[i] = bottom_pt[1][i] - bottom_pt[0][i];
+    x2[i] = bottom_pt[3][i] - bottom_pt[0][i];
   }
   cross(x1, x2, t);
   bool is_clockwise = (t[2] < 0);
@@ -679,17 +678,17 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   // Save points. Note that these don't go in a linear ring order, just
   // by convention 0 is lower left corner, 1 is lower right, 2 upper left,
   // 3 is upper right.
-  int ptind2[4];
+  std::array<std::size_t, 4> ptind2{};
   ptind2[0] = ptind[0];
   ptind2[1] = ptind[3];
   ptind2[2] = ptind[1];
   ptind2[3] = ptind[2];
-  for(int k = 0; k < 4; k++) {
-    rid->ground_domain_vertex()[static_cast<std::size_t>(k)] =
+  for(std::size_t k = 0; k < 4; k++) {
+    rid->ground_domain_vertex()[k] =
         coordinate_converter()->convert_from_coordinate(
             bottom_pt[ptind2[k]][0], bottom_pt[ptind2[k]][1],
             bottom_pt[ptind2[k]][2]);
-    rid->ground_domain_vertex()[static_cast<std::size_t>(k) + 4] =
+    rid->ground_domain_vertex()[k + 4] =
         coordinate_converter()->convert_from_coordinate(
             top_pt[ptind2[k]][0], top_pt[ptind2[k]][1], top_pt[ptind2[k]][2]);
   }

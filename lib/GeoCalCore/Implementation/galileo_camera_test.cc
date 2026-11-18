@@ -2,6 +2,7 @@
 #include "galileo_camera.h"
 #include "derivative_test_support.h"
 #include <sstream>
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(galileo_camera, GlobalFixture)
@@ -62,8 +63,9 @@ BOOST_AUTO_TEST_CASE(round_trip)
   GalileoCamera cam;
   // Includes points near the principal point, where there is special
   // handling to avoid divide by zero.
-  const double ls[] = {0, 100.5, 398.999, 399, 399.001, 399.005, 500, 799};
-  const double ss[] = {0, 50, 399, 399.003, 650.25, 799};
+  const auto ls = std::to_array<double>(
+      {0, 100.5, 398.999, 399, 399.001, 399.005, 500, 799});
+  const auto ss = std::to_array<double>({0, 50, 399, 399.003, 650.25, 799});
   for(double l : ls)
     for(double s : ss) {
       FrameCoordinate fc(l, s);

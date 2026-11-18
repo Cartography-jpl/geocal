@@ -95,9 +95,9 @@ public:
   /// Return the gimbal position at time T in degrees.
   //-----------------------------------------------------------------------
 
-  double gimbal_position(Time T) const
+  double gimbal_position(const Time& T) const
   {
-    return nav_data(std::move(T)).gimbal_pos * GeoCal::Constant::rad_to_deg;
+    return nav_data(T).gimbal_pos * GeoCal::Constant::rad_to_deg;
   }
 
   std::shared_ptr<QuaternionOrbitData> orbit_data_index(int Index) const;

@@ -15,8 +15,9 @@ void RsmLowOrderPolynomial::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(RsmLowOrderPolynomial);
-  ar& GEOCAL_NVP(pline) & GEOCAL_NVP(psamp) & GEOCAL_NVP_(min_line) &
-      GEOCAL_NVP_(max_line) & GEOCAL_NVP_(min_sample) &
+  ar& boost::serialization::make_nvp("pline", as_c_array(pline)) &
+      boost::serialization::make_nvp("psamp", as_c_array(psamp)) &
+      GEOCAL_NVP_(min_line) & GEOCAL_NVP_(max_line) & GEOCAL_NVP_(min_sample) &
       GEOCAL_NVP_(max_sample) & GEOCAL_NVP_(nline_fit) &
       GEOCAL_NVP_(nsample_fit) & GEOCAL_NVP_(nheight_fit) &
       GEOCAL_NVP_(ignore_igc_error_in_fit);
@@ -143,9 +144,9 @@ void RsmLowOrderPolynomial::fit_data(const std::vector<double>& Line,
   }
   Array<double, 1> ln_c = linear_least_squares(j, ln);
   Array<double, 1> smp_c = linear_least_squares(j, smp);
-  for(int i = 0; i < 10; ++i) {
-    pline[i] = ln_c(i);
-    psamp[i] = smp_c(i);
+  for(std::size_t i = 0; i < 10; ++i) {
+    pline[i] = ln_c(static_cast<int>(i));
+    psamp[i] = smp_c(static_cast<int>(i));
   }
 }
 

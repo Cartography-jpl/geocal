@@ -3,6 +3,7 @@
 #include <iostream>
 #include <sstream>
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(sensrb_camera, GlobalFixture)
@@ -210,10 +211,10 @@ BOOST_AUTO_TEST_CASE(sensor_angle)
   BOOST_CHECK_SMALL(a2, 1e-8);
   BOOST_CHECK_SMALL(a3, 1e-8);
   // Round trip angles -> quaternion -> angles (degrees)
-  double t1[] = {10.0, -20.0, 35.0, 0.5};
-  double t2[] = {5.0, 15.0, -30.0, 0.0};
-  double t3[] = {-7.0, 25.0, 60.0, 89.0};
-  for(int i = 0; i < 4; ++i) {
+  auto t1 = std::to_array<double>({10.0, -20.0, 35.0, 0.5});
+  auto t2 = std::to_array<double>({5.0, 15.0, -30.0, 0.0});
+  auto t3 = std::to_array<double>({-7.0, 25.0, 60.0, 89.0});
+  for(std::size_t i = 0; i < 4; ++i) {
     boost::math::quaternion<double> q =
         SensrbCamera::sensor_angle_to_quaternion(t1[i], t2[i], t3[i]);
     BOOST_CHECK_CLOSE(norm(q), 1.0, 1e-8);

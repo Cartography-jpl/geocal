@@ -11,7 +11,7 @@ namespace GeoCal {
 class CameraRadialDistortionAndTransform : public CameraRadialDistortion {
 public:
   CameraRadialDistortionAndTransform(
-      boost::math::quaternion<double> Frame_to_sc_q,
+      const boost::math::quaternion<double>& Frame_to_sc_q,
       const blitz::Array<double, 1>& K_distort, double Number_line,
       double Number_sample, double Line_pitch, double Sample_pitch,
       double Focal_length, int Bin_mode, const blitz::Array<double, 1>& Ccd_off,
@@ -20,8 +20,8 @@ public:
       const blitz::Array<double, 1>& Tinv_off,
       const blitz::Array<double, 2>& Tinv_m)
     : CameraRadialDistortion(
-          std::move(Frame_to_sc_q), K_distort, Number_line, Number_sample,
-          Line_pitch, Sample_pitch, Focal_length,
+          Frame_to_sc_q, K_distort, Number_line, Number_sample, Line_pitch,
+          Sample_pitch, Focal_length,
           FrameCoordinate(Number_line / 2, Number_sample / 2)),
       bin_mode_(Bin_mode), ccd_off_(Ccd_off), ccd_cen_(Ccd_cen),
       t_off_(T_off.copy()), tinv_off_(Tinv_off.copy()), t_m_(T_m.copy()),

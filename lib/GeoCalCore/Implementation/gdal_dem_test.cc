@@ -3,6 +3,7 @@
 #include "gdal_datum.h"
 #include "gdal_raster_image.h"
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(gdal_dem, GlobalFixture)
@@ -63,7 +64,8 @@ void make_plane_dem(const std::string& fname, int dt, bool with_map)
 
 BOOST_AUTO_TEST_CASE(synthetic_dem_types)
 {
-  int types[] = {GdalRasterImage::Float32, GdalRasterImage::Float64};
+  auto types =
+      std::to_array<int>({GdalRasterImage::Float32, GdalRasterImage::Float64});
   for(int dt : types) {
     std::string fname = "test_out/gdal_dem_plane" + std::to_string(dt) + ".tif";
     make_plane_dem(fname, dt, true);

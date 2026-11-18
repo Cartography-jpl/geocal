@@ -138,7 +138,7 @@ BOOST_AUTO_TEST_CASE(print_and_serialization_kepler)
 {
   std::shared_ptr<Orbit> ok = kepler_orbit();
   Time tk = kepler_time();
-  std::shared_ptr<OrbitTimeShift> os(new OrbitTimeShift(ok, 77.0));
+  auto os = std::make_shared<OrbitTimeShift>(ok, 77.0);
   std::ostringstream oss;
   oss << *os;
   BOOST_CHECK(oss.str().contains("OrbitTimeShift"));

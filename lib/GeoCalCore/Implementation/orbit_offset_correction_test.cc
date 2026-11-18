@@ -12,6 +12,7 @@
 #include "geodetic.h"
 #include "constant.h"
 #include "wgs84_constant.h"
+#include <array>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -344,16 +345,18 @@ BOOST_AUTO_TEST_CASE(position_offset_eci)
   // Outside, the nearest value is held (outside_is_error is false).
   struct Case {
     double dt;
-    double expect[3];
+    std::array<double, 3> expect{};
   };
-  Case cases[] = {
-      {.dt = -10, .expect = {1, 2, 3}},   {.dt = 0, .expect = {1, 2, 3}},
-      {.dt = 5, .expect = {2, 0.5, 4.5}}, {.dt = 10, .expect = {3, -1, 6}},
-      {.dt = 20, .expect = {5, -4, 9}},   {.dt = 40, .expect = {5, -4, 9}}};
+  auto cases = std::to_array<Case>({{.dt = -10, .expect = {1, 2, 3}},
+                                    {.dt = 0, .expect = {1, 2, 3}},
+                                    {.dt = 5, .expect = {2, 0.5, 4.5}},
+                                    {.dt = 10, .expect = {3, -1, 6}},
+                                    {.dt = 20, .expect = {5, -4, 9}},
+                                    {.dt = 40, .expect = {5, -4, 9}}});
   for(const Case& c : cases) {
     std::shared_ptr<CartesianInertial> p0 = ok->position_ci(tk + c.dt);
     std::shared_ptr<CartesianInertial> p1 = oc.position_ci(tk + c.dt);
-    for(int i = 0; i < 3; ++i)
+    for(std::size_t i = 0; i < 3; ++i)
       BOOST_CHECK_SMALL(p1->position[static_cast<std::size_t>(i)] -
                             p0->position[static_cast<std::size_t>(i)] -
                             c.expect[i],
@@ -602,8 +605,9 @@ BOOST_AUTO_TEST_CASE(attitude_derivative_finite_difference)
           oc.orbit_data(TimeWithDerivative(local_t)));
   boost::math::quaternion<AutoDerivative<double>> q =
       od->sc_to_cf_with_derivative();
-  AutoDerivative<double> qc[4] = {q.R_component_1(), q.R_component_2(),
-                                  q.R_component_3(), q.R_component_4()};
+  std::array<AutoDerivative<double>, 4> qc = {
+      q.R_component_1(), q.R_component_2(), q.R_component_3(),
+      q.R_component_4()};
   double h = 0.5; // arcsecond
   for(int j = 3; j < 9; ++j) {
     blitz::Array<double, 1> pp(parm.copy()), pm(parm.copy());
@@ -617,11 +621,12 @@ BOOST_AUTO_TEST_CASE(attitude_derivative_finite_difference)
     boost::math::quaternion<double> qm =
         std::dynamic_pointer_cast<QuaternionOrbitData>(oc.orbit_data(local_t))
             ->sc_to_cf();
-    double fd[4] = {(qp.R_component_1() - qm.R_component_1()) / (2 * h),
-                    (qp.R_component_2() - qm.R_component_2()) / (2 * h),
-                    (qp.R_component_3() - qm.R_component_3()) / (2 * h),
-                    (qp.R_component_4() - qm.R_component_4()) / (2 * h)};
-    for(int k = 0; k < 4; ++k)
+    std::array<double, 4> fd = {
+        (qp.R_component_1() - qm.R_component_1()) / (2 * h),
+        (qp.R_component_2() - qm.R_component_2()) / (2 * h),
+        (qp.R_component_3() - qm.R_component_3()) / (2 * h),
+        (qp.R_component_4() - qm.R_component_4()) / (2 * h)};
+    for(std::size_t k = 0; k < 4; ++k)
       BOOST_CHECK_SMALL(qc[k].gradient()(j) - fd[k], 1e-10);
   }
 }
@@ -671,8 +676,8 @@ BOOST_AUTO_TEST_CASE(serialization_settings)
   std::shared_ptr<Orbit> oa = aircraft_orbit();
   Time t0 = Time::time_pgs(100.5);
   Time t1 = Time::time_pgs(101.5);
-  std::shared_ptr<OrbitOffsetCorrection> oc(new OrbitOffsetCorrection(
-      oa, true, true, true, false, true, false, true, false));
+  auto oc = std::make_shared<OrbitOffsetCorrection>(oa, true, true, true, false,
+                                                    true, false, true, false);
   oc->insert_position_time_point(t0);
   oc->insert_position_time_point(t1);
   oc->insert_attitude_time_point(t0);

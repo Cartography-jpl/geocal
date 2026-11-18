@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 namespace {
@@ -102,8 +103,8 @@ BOOST_AUTO_TEST_CASE(synthetic_data)
                                           static_cast<int>(round(ic.sample)))),
                     l7_value(45 - 2.0 / n, -80 + 3.0 / n), 1e-8);
   // Interpolated values inside the first tile
-  const double pts[][2] = {
-      {45 - 1.5 / n, -79.9}, {45 - 2.5 / n, -77.123}, {45 - 2.5 / n, -75.2}};
+  const auto pts = std::to_array<std::array<double, 2>>(
+      {{45 - 1.5 / n, -79.9}, {45 - 2.5 / n, -77.123}, {45 - 2.5 / n, -75.2}});
   for(auto pt : pts)
     BOOST_CHECK_CLOSE(f.interpolate(f.coordinate(Geodetic(pt[0], pt[1]))),
                       l7_value(pt[0], pt[1]), 1e-8);
@@ -152,10 +153,10 @@ BOOST_AUTO_TEST_CASE(synthetic_no_coverage)
   // Where there isn't a tile at all.
   BOOST_CHECK_THROW(f.interpolate(f.coordinate(Geodetic(46, -60))), Exception);
   // Band without a directory
-  const Landsat7Global::Band others[] = {
-      Landsat7Global::BAND1, Landsat7Global::BAND2, Landsat7Global::BAND3,
-      Landsat7Global::BAND4, Landsat7Global::BAND5, Landsat7Global::BAND61,
-      Landsat7Global::BAND7, Landsat7Global::BAND8};
+  const auto others = std::to_array<Landsat7Global::Band>(
+      {Landsat7Global::BAND1, Landsat7Global::BAND2, Landsat7Global::BAND3,
+       Landsat7Global::BAND4, Landsat7Global::BAND5, Landsat7Global::BAND61,
+       Landsat7Global::BAND7, Landsat7Global::BAND8});
   for(auto b : others)
     BOOST_CHECK_THROW(Landsat7Global(test_data_dir() + "landsat7_synthetic", b),
                       std::exception);

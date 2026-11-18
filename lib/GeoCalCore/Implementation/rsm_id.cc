@@ -97,11 +97,11 @@ std::string RsmId::tre_string() const
       dynamic_cast<const LocalRcConverter*>(coordinate_converter().get());
   if(gconv) {
     res += "G";
-    for(int i = 0; i < 12; ++i)
+    for(std::size_t i = 0; i < 12; ++i)
       res += str_check_size(std::format(num_missing, ""), 21);
   } else if(gconv2) {
     res += "H";
-    for(int i = 0; i < 12; ++i)
+    for(std::size_t i = 0; i < 12; ++i)
       res += str_check_size(std::format(num_missing, ""), 21);
   } else if(gconv3) {
     res += "R";
@@ -120,19 +120,18 @@ std::string RsmId::tre_string() const
         "CoordinateConverter, just not the NITF TRE");
   if(ground_domain_vertex_.size() != 8)
     throw Exception("Ground domain vertex needs to be exactly 8 points");
-  double x[8], y[8], z[8];
-  for(int i = 0; i < 8; ++i) {
-    if(!ground_domain_vertex_[static_cast<std::size_t>(i)])
+  std::array<double, 8> x{}, y{}, z{};
+  for(std::size_t i = 0; i < 8; ++i) {
+    if(!ground_domain_vertex_[i])
       throw Exception("ground_domain_vertex needs to be filled in");
-    cconv->convert_to_coordinate(
-        *ground_domain_vertex_[static_cast<std::size_t>(i)], x[i], y[i], z[i]);
+    cconv->convert_to_coordinate(*ground_domain_vertex_[i], x[i], y[i], z[i]);
   }
   // Check the vertex constraint
   if(!(x[0] < x[1] && y[0] < y[2] && z[0] < z[4]))
     throw Exception(
         "ground_domain_vertex needs to obey the vertex order constraint "
         "V1X<V2X, V1Y<V3Y, and V1Z<V5Z (using 1 based numbering)");
-  for(int i = 0; i < 8; ++i) {
+  for(std::size_t i = 0; i < 8; ++i) {
     res += str_check_size(std::format(num_format, x[i]), 21);
     res += str_check_size(std::format(num_format, y[i]), 21);
     res += str_check_size(std::format(num_format, z[i]), 21);

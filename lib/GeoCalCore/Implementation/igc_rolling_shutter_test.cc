@@ -20,6 +20,7 @@
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 #include <boost/archive/polymorphic_binary_iarchive.hpp>
 #include <boost/archive/polymorphic_binary_oarchive.hpp>
+#include <array>
 #endif
 using namespace GeoCal;
 using namespace blitz;
@@ -308,8 +309,8 @@ BOOST_AUTO_TEST_CASE(round_trip_many_points)
     return;
   // Image -> ground -> image over the whole image, including points
   // near the edges of the time table.
-  const int lines[] = {1, 500, 1500, 2500, 3300};
-  const int samps[] = {0, 800, 1800, 3000, 3640};
+  const auto lines = std::to_array<int>({1, 500, 1500, 2500, 3300});
+  const auto samps = std::to_array<int>({0, 800, 1800, 3000, 3640});
   for(int l : lines)
     for(int s : samps) {
       ImageCoordinate ic(l, s);

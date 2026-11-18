@@ -8,6 +8,7 @@
 #include "simple_dem.h"
 #include "geodetic.h"
 #include "ecr.h"
+#include <array>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -92,23 +93,26 @@ public:
     cam = std::make_shared<SimpleCamera>();
     dem = std::make_shared<SimpleDem>(100);
     for(int i = 0; i < 2; ++i) {
-      orb[i] = std::make_shared<OrbitOffsetCorrection>(
-          std::make_shared<KeplerOrbit>());
+      orb[static_cast<std::size_t>(i)] =
+          std::make_shared<OrbitOffsetCorrection>(
+              std::make_shared<KeplerOrbit>());
       Time t = tmin + 10.0 * i;
-      orb[i]->insert_attitude_time_point(t);
-      orb[i]->insert_position_time_point(t);
-      img[i] = std::make_shared<ConstantRasterImage>(
+      orb[static_cast<std::size_t>(i)]->insert_attitude_time_point(t);
+      orb[static_cast<std::size_t>(i)]->insert_position_time_point(t);
+      img[static_cast<std::size_t>(i)] = std::make_shared<ConstantRasterImage>(
           cam->number_line(0), cam->number_sample(0), 10 + i);
-      igc[i] = std::make_shared<OrbitDataImageGroundConnection>(
-          orb[i], t, cam, dem, img[i], "Image " + std::to_string(i));
+      igc[static_cast<std::size_t>(i)] =
+          std::make_shared<OrbitDataImageGroundConnection>(
+              orb[static_cast<std::size_t>(i)], t, cam, dem,
+              img[static_cast<std::size_t>(i)], "Image " + std::to_string(i));
     }
   }
   Time tmin;
   std::shared_ptr<Camera> cam;
   std::shared_ptr<Dem> dem;
-  std::shared_ptr<OrbitOffsetCorrection> orb[2];
-  std::shared_ptr<RasterImage> img[2];
-  std::shared_ptr<OrbitDataImageGroundConnection> igc[2];
+  std::array<std::shared_ptr<OrbitOffsetCorrection>, 2> orb{};
+  std::array<std::shared_ptr<RasterImage>, 2> img{};
+  std::array<std::shared_ptr<OrbitDataImageGroundConnection>, 2> igc{};
 };
 }
 

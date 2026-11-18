@@ -5,6 +5,7 @@
 #include "geodetic.h"
 #include <filesystem>
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 namespace {
@@ -159,11 +160,11 @@ BOOST_AUTO_TEST_CASE(synthetic_heights)
   BOOST_CHECK_EQUAL(d.directory_base(), test_data_dir() + "srtm_synthetic");
   BOOST_CHECK_EQUAL(d.datum().undulation(Geodetic(34.5, -118.9998)), 10.0);
   // Points inside the narrow tiles
-  const double pts[][2] = {{34.5, -118.99985},
-                           {34.0001, -118.99985},
-                           {34.2, -118.9997},
-                           {35.5, -118.99985},
-                           {36.9998, -118.9998}};
+  const auto pts = std::to_array<std::array<double, 2>>({{34.5, -118.99985},
+                                                         {34.0001, -118.99985},
+                                                         {34.2, -118.9997},
+                                                         {35.5, -118.99985},
+                                                         {36.9998, -118.9998}});
   for(auto pt : pts) {
     Geodetic g(pt[0], pt[1]);
     BOOST_CHECK_CLOSE(d.height_datum(g), synthetic_height(pt[0], pt[1]), 1e-8);
@@ -214,9 +215,16 @@ BOOST_AUTO_TEST_CASE(synthetic_pixel_values)
   // Wide tiles n36w119 and n36w118 are lines 0 to 5, narrow tiles are
   // 3600 to 7200 (n35) and 7200 to 10800 (n34), samples 0 to 3 and 3600 to
   // 3603.
-  const int pix[][2] = {{0, 0},       {5, 3000},    {3, 3600}, {2, 7200},
-                        {3600, 0},    {5000, 3},    {7210, 2}, {10000, 1},
-                        {4000, 3601}, {10800, 3602}};
+  const auto pix = std::to_array<std::array<int, 2>>({{0, 0},
+                                                      {5, 3000},
+                                                      {3, 3600},
+                                                      {2, 7200},
+                                                      {3600, 0},
+                                                      {5000, 3},
+                                                      {7210, 2},
+                                                      {10000, 1},
+                                                      {4000, 3601},
+                                                      {10800, 3602}});
   for(auto i : pix) {
     int ln = i[0], smp = i[1];
     double lat = 37.0 - (ln + 0.5) / 3600.0;

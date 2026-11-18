@@ -3,6 +3,7 @@
 #include "geodetic.h"
 #include "constant.h"
 #include <iostream>
+#include <array>
 
 using namespace GeoCal;
 BOOST_FIXTURE_TEST_SUITE(ground_mspi_orbit, GlobalFixture)
@@ -36,11 +37,11 @@ BOOST_AUTO_TEST_CASE(geometry)
   std::shared_ptr<GroundCoordinate> p(new Geodetic(lat, lon, 30));
   GroundMspiOrbit orb(t, p, az, elev0, rate);
   double dr = Constant::deg_to_rad;
-  double up[3] = {cos(lat * dr) * cos(lon * dr), cos(lat * dr) * sin(lon * dr),
-                  sin(lat * dr)};
-  double east[3] = {-sin(lon * dr), cos(lon * dr), 0};
-  double north[3] = {-sin(lat * dr) * cos(lon * dr),
-                     -sin(lat * dr) * sin(lon * dr), cos(lat * dr)};
+  std::array<double, 3> up = {cos(lat * dr) * cos(lon * dr),
+                              cos(lat * dr) * sin(lon * dr), sin(lat * dr)};
+  std::array<double, 3> east = {-sin(lon * dr), cos(lon * dr), 0};
+  std::array<double, 3> north = {-sin(lat * dr) * cos(lon * dr),
+                                 -sin(lat * dr) * sin(lon * dr), cos(lat * dr)};
   for(double dt : {0.0, 10.0, 25.0}) {
     std::shared_ptr<OrbitData> od = orb.orbit_data(t + dt);
     // Position is the ground location, velocity zero
@@ -52,10 +53,10 @@ BOOST_AUTO_TEST_CASE(geometry)
         od->cf_look_vector(ScLookVector(0, 0, 1), false);
     double zenith = (elev0 + dt * rate) * dr;
     double dup = 0, de = 0, dn = 0;
-    for(int i = 0; i < 3; ++i) {
-      dup += lv.look_vector[static_cast<std::size_t>(i)] * up[i];
-      de += lv.look_vector[static_cast<std::size_t>(i)] * east[i];
-      dn += lv.look_vector[static_cast<std::size_t>(i)] * north[i];
+    for(std::size_t i = 0; i < 3; ++i) {
+      dup += lv.look_vector[i] * up[i];
+      de += lv.look_vector[i] * east[i];
+      dn += lv.look_vector[i] * north[i];
     }
     BOOST_CHECK_CLOSE(dup, cos(zenith), 1e-6);
     // Geodetic up is not exactly along the radial direction, so

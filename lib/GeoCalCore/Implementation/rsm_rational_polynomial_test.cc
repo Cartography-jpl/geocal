@@ -3,6 +3,7 @@
 #include "rsm_rational_polynomial.h"
 #include "rsm_fixture.h"
 #include "image_ground_connection.h"
+#include <array>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -148,17 +149,21 @@ BOOST_AUTO_TEST_CASE(jacobian_fd)
 {
   RsmRationalPolynomial r(3, 3, 3, 3, 3, 3, 3, 3);
   r.set_rpc_coeff(rpc);
-  double v[3] = {gp.longitude(), gp.latitude(), 1017.0};
-  double eps[3] = {1e-6, 1e-6, 1.0};
+  std::array<double, 3> v = {gp.longitude(), gp.latitude(), 1017.0};
+  std::array<double, 3> eps = {1e-6, 1e-6, 1.0};
   Array<double, 2> jac = r.image_coordinate_jacobian(v[0], v[1], v[2]);
   for(int k = 0; k < 3; ++k) {
-    double vp[3] = {v[0], v[1], v[2]}, vm[3] = {v[0], v[1], v[2]};
-    vp[k] += eps[k];
-    vm[k] -= eps[k];
+    std::array<double, 3> vp = {v[0], v[1], v[2]}, vm = {v[0], v[1], v[2]};
+    vp[static_cast<std::size_t>(k)] += eps[static_cast<std::size_t>(k)];
+    vm[static_cast<std::size_t>(k)] -= eps[static_cast<std::size_t>(k)];
     ImageCoordinate icp = r.image_coordinate(vp[0], vp[1], vp[2]);
     ImageCoordinate icm = r.image_coordinate(vm[0], vm[1], vm[2]);
-    BOOST_CHECK_CLOSE(jac(0, k), (icp.line - icm.line) / (2 * eps[k]), 1e-3);
-    BOOST_CHECK_CLOSE(jac(1, k), (icp.sample - icm.sample) / (2 * eps[k]),
+    BOOST_CHECK_CLOSE(
+        jac(0, k),
+        (icp.line - icm.line) / (2 * eps[static_cast<std::size_t>(k)]), 1e-3);
+    BOOST_CHECK_CLOSE(jac(1, k),
+                      (icp.sample - icm.sample) /
+                          (2 * eps[static_cast<std::size_t>(k)]),
                       1e-3);
   }
 }

@@ -4,6 +4,7 @@
 #include "quaternion_camera.h"
 #include <iostream>
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(glas_gfm_camera, GlobalFixture)
@@ -435,17 +436,18 @@ BOOST_AUTO_TEST_CASE(parameter_derivative)
   BOOST_CHECK_SMALL(fcd.line.value() - fc0.line, 1e-8);
   BOOST_CHECK_SMALL(fcd.sample.value() - fc0.sample, 1e-8);
   BOOST_REQUIRE_EQUAL(fcd.sample.number_variable(), 4);
-  double eps[4] = {1e-6, 1e-6, 1e-6, 1e-6};
+  std::array<double, 4> eps = {1e-6, 1e-6, 1e-6, 1e-6};
   for(int i = 0; i < 4; ++i) {
     blitz::Array<double, 1> pp(p0.copy()), pm(p0.copy());
-    pp(i) += eps[i];
-    pm(i) -= eps[i];
+    pp(i) += eps[static_cast<std::size_t>(i)];
+    pm(i) -= eps[static_cast<std::size_t>(i)];
     cam.parameter(pp);
     FrameCoordinate fp = cam.frame_coordinate(sl, 0);
     cam.parameter(pm);
     FrameCoordinate fm = cam.frame_coordinate(sl, 0);
-    double dl = (fp.line - fm.line) / (2 * eps[i]);
-    double ds = (fp.sample - fm.sample) / (2 * eps[i]);
+    double dl = (fp.line - fm.line) / (2 * eps[static_cast<std::size_t>(i)]);
+    double ds =
+        (fp.sample - fm.sample) / (2 * eps[static_cast<std::size_t>(i)]);
     BOOST_CHECK_SMALL(fcd.line.gradient()(i) - dl,
                       1e-3 * std::max(1.0, fabs(dl)));
     BOOST_CHECK_SMALL(fcd.sample.gradient()(i) - ds,

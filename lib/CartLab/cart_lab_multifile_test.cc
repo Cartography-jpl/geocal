@@ -7,6 +7,7 @@
 #include "gdal_raster_image.h"
 #include <filesystem>
 #include <memory>
+#include <array>
 
 using namespace GeoCal;
 
@@ -28,21 +29,21 @@ struct TileDesc {
   int line_off, sample_off;
   double ulc_lon, ulc_lat;
 };
-const TileDesc tiles[] = {{.name = "n20e10",
-                           .line_off = 0,
-                           .sample_off = 0,
-                           .ulc_lon = 10,
-                           .ulc_lat = 20},
-                          {.name = "n20e11",
-                           .line_off = 0,
-                           .sample_off = 8,
-                           .ulc_lon = 11,
-                           .ulc_lat = 20},
-                          {.name = "n19e10",
-                           .line_off = 6,
-                           .sample_off = 0,
-                           .ulc_lon = 10,
-                           .ulc_lat = 19}};
+const auto tiles = std::to_array<TileDesc>({{.name = "n20e10",
+                                             .line_off = 0,
+                                             .sample_off = 0,
+                                             .ulc_lon = 10,
+                                             .ulc_lat = 20},
+                                            {.name = "n20e11",
+                                             .line_off = 0,
+                                             .sample_off = 8,
+                                             .ulc_lon = 11,
+                                             .ulc_lat = 20},
+                                            {.name = "n19e10",
+                                             .line_off = 6,
+                                             .sample_off = 0,
+                                             .ulc_lon = 10,
+                                             .ulc_lat = 19}});
 
 int tile_value(int l, int s)
 {

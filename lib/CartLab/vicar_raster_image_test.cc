@@ -5,6 +5,7 @@
 #include "rsm_fixture.h"
 #include <filesystem>
 #include <memory>
+#include <array>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(vicar_raster_image, GlobalFixture)
@@ -224,8 +225,9 @@ BOOST_AUTO_TEST_CASE(all_types_round_trip)
   if(!VicarFile::vicar_available())
     return;
   std::filesystem::create_directories("test_out");
-  const char* types[] = {"BYTE", "HALF", "FULL", "REAL", "DOUB"};
-  for(int it = 0; it < 5; ++it)
+  const auto types =
+      std::to_array<const char*>({"BYTE", "HALF", "FULL", "REAL", "DOUB"});
+  for(std::size_t it = 0; it < 5; ++it)
     for(const char* org : {"BSQ", "BIL"}) {
       std::string t = types[it];
       bool is_float = (it >= 3);

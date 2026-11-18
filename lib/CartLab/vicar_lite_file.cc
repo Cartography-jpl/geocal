@@ -14,6 +14,8 @@
 #endif
 #include "vicar_ogr.h"
 #include <utility>
+#include <array>
+#include <string_view>
 #endif
 using namespace GeoCal;
 
@@ -79,10 +81,9 @@ GEOCAL_IMPLEMENT(VicarLiteDem);
 bool VicarLiteFile::is_vicar_file(const std::string& Fname)
 {
   std::ifstream in(Fname.c_str());
-  char buf[8 + 1]; // 8 is length of "LBLSIZE="
-  buf[8] = '\0';
-  in.read(buf, 8);
-  return (std::string(buf) == "LBLSIZE=");
+  std::array<char, 8> buf{}; // 8 is length of "LBLSIZE="
+  in.read(buf.data(), buf.size());
+  return std::string_view(buf.data(), buf.size()) == "LBLSIZE=";
 }
 
 //-----------------------------------------------------------------------
@@ -400,7 +401,7 @@ MapInfo VicarLiteFile::map_info() const
       if(c == '(' || c == ')' || c == ',')
         c = ' ';
     std::istringstream is1(t1);
-    double a[4][4];
+    std::array<std::array<double, 4>, 4> a{};
     for(auto& row : a)
       for(double& v : row)
         is1 >> v;

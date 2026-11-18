@@ -26,11 +26,11 @@ public:
   //-----------------------------------------------------------------------
 
   CameraRationalPolyomial(int Nu, int Nv, double Xi, double U0, double V0,
-                          boost::math::quaternion<double> Pld_q_c,
+                          const boost::math::quaternion<double>& Pld_q_c,
                           const blitz::Array<double, 2>& Kappa,
                           const blitz::Array<double, 2>& Kappa_inverse)
-    : QuaternionCamera(std::move(Pld_q_c), Nv, Nu, Xi, Xi, 1.0,
-                       FrameCoordinate(V0, U0), QuaternionCamera::LINE_IS_Y),
+    : QuaternionCamera(Pld_q_c, Nv, Nu, Xi, Xi, 1.0, FrameCoordinate(V0, U0),
+                       QuaternionCamera::LINE_IS_Y),
       kappa_(Kappa.copy()), kappa_inverse_(Kappa_inverse)
   {
   }

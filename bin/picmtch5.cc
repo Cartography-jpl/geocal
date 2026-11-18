@@ -81,7 +81,8 @@ int main(int Argc, char* Argv[])
     int chop, picout, srchdim;
     int retry, refinerr;
     double vloff, vsoff;
-    double res, corr[3][3];
+    double res;
+    Matrix<double, 3> corr{};
     double dline, dsamp;
 
     int status, parmcnt, o_unit;

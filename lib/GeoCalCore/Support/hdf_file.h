@@ -1,6 +1,7 @@
 #pragma once
 #include "printable.h"
 #include "geocal_exception.h"
+#include <array>
 #include <memory>
 #include <blitz/array.h>
 #include <H5Cpp.h>
@@ -127,11 +128,12 @@ HdfFile::read_attribute(const std::string& Aname) const
       e << "Attribute " << Aname << " does not have the expected rank of " << D;
       throw e;
     }
-    hsize_t dims[static_cast<std::size_t>(D)];
-    ds.getSimpleExtentDims(dims, nullptr);
+    std::array<hsize_t, static_cast<std::size_t>(D)> dims{};
+    ds.getSimpleExtentDims(dims.data(), nullptr);
     blitz::TinyVector<int, D> dims2;
     for(int i = 0; i < D; ++i)
-      dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
+      dims2(static_cast<unsigned int>(i)) =
+          static_cast<int>(dims[static_cast<std::size_t>(i)]);
     blitz::Array<T, D> res(dims2);
     a.read(pred_arr<T>(), res.dataFirst());
     return res;
@@ -230,8 +232,8 @@ HdfFile::read_attribute<std::vector<std::string>>(
       e << "Attribute " << Aname << " is not a string";
       throw e;
     }
-    hsize_t dims[1];
-    ds.getSimpleExtentDims(dims, nullptr);
+    std::array<hsize_t, 1> dims{};
+    ds.getSimpleExtentDims(dims.data(), nullptr);
     std::size_t nelem = dims[0];
     StrType st = a.getStrType();
     std::vector<std::string> res(nelem);
@@ -294,11 +296,12 @@ public:
           << D;
         throw e;
       }
-      hsize_t dims[static_cast<std::size_t>(D)];
-      ds.getSimpleExtentDims(dims, nullptr);
+      std::array<hsize_t, static_cast<std::size_t>(D)> dims{};
+      ds.getSimpleExtentDims(dims.data(), nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
-        dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
+        dims2(static_cast<unsigned int>(i)) =
+            static_cast<int>(dims[static_cast<std::size_t>(i)]);
       blitz::Array<T, D> res(dims2);
       d.read(res.dataFirst(), hf.pred_arr<T>());
       return res;
@@ -357,11 +360,12 @@ public:
           << D;
         throw e;
       }
-      hsize_t dims[static_cast<std::size_t>(D)];
-      ds.getSimpleExtentDims(dims, nullptr);
+      std::array<hsize_t, static_cast<std::size_t>(D)> dims{};
+      ds.getSimpleExtentDims(dims.data(), nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
-        dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
+        dims2(static_cast<unsigned int>(i)) =
+            static_cast<int>(dims[static_cast<std::size_t>(i)]);
 
       DataType dt = d.getDataType();
       blitz::Array<std::string, D> result_data(dims2);

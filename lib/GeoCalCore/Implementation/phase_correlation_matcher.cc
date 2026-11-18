@@ -5,6 +5,7 @@
 #include <blitz/array.h>
 #ifdef HAVE_FFTW
 #include <fftw3.h>
+#include <array>
 #endif
 using namespace GeoCal;
 using namespace blitz;
@@ -147,7 +148,8 @@ void PhaseCorrelationMatcher::match_mask(
       Ref.read_double(ref_line, ref_sample, template_size(), template_size());
   Array<double, 2> asrch =
       New.read_double(new_line, new_sample, search_size(), search_size());
-  double vloff, vsoff, corr[3][3];
+  double vloff = 0, vsoff = 0;
+  Matrix<double, 3> corr{};
   rfit(&vloff, &vsoff, corr, chip1, asrch);
   int referr = 0;
   if(subpix)
@@ -197,7 +199,7 @@ void PhaseCorrelationMatcher::print(std::ostream& Os) const
 /// \param vsoff: output, double *vsoff;
 ///	the sample offset of the peak match relative to the
 ///	center of chip1 (16.0,16.0)
-/// \param corr: output, double corr[3][3]
+/// \param corr: output, 3x3 matrix
 ///	the 3 x 3 part of the correlation centered at the
 ///	peak, for use in subpixel refinement
 /// \param chip1: input
@@ -206,7 +208,7 @@ void PhaseCorrelationMatcher::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 
 void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
-                                   double corr[3][3],
+                                   Matrix<double, 3>& corr,
                                    const blitz::Array<double, 2>& chip1,
                                    const blitz::Array<double, 2>& asrch) const
 {
@@ -305,7 +307,8 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
   *vsoff = ixmax - quadmark;
   for(int i = 0; i < 3; i++)
     for(int j = 0; j < 3; j++)
-      corr[j][i] = bfftout[(jxmax + j - 1) * srchdim + ixmax + i - 1].real();
+      corr[static_cast<std::size_t>(j)][static_cast<std::size_t>(i)] =
+          bfftout[(jxmax + j - 1) * srchdim + ixmax + i - 1].real();
 #else
   throw Exception("Need FFTW library to use PhaseCorrelationMatcher");
 #endif
@@ -322,7 +325,7 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
 /// must be within 0.7 pixels of the center to qualify (otherwise
 /// the center itself is returned).
 ///
-/// \param corr: input, double corr[3][3];
+/// \param corr: input, 3x3 matrix
 ///	center of the correlation matrix as
 ///	returned by rfit
 /// \param vloff: input,output, double *vloff;
@@ -337,18 +340,22 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
 ///	error return, 0 if OK, 1 if error
 //-----------------------------------------------------------------------
 
-void PhaseCorrelationMatcher::refine(double corr[3][3], double* vloff,
-                                     double* vsoff, int* ireferr) const
+void PhaseCorrelationMatcher::refine(const Matrix<double, 3>& corr,
+                                     double* vloff, double* vsoff,
+                                     int* ireferr) const
 {
-  double a[9 * 6], b[9], s[6];
+  // 9 equations, 6 unknowns
+  std::array<double, std::size_t{9} * 6> a{};
+  std::array<double, 9> b{};
+  std::array<double, 6> s{};
   const double eps = 1e-7;
 
   *ireferr = 0;
-  for(int i = 0; i < 3; i++) {
-    double ivar = i - 1.0;
-    for(int j = 0; j < 3; j++) {
-      double jvar = j - 1.0;
-      int iq = i * 3 + j;
+  for(std::size_t i = 0; i < 3; i++) {
+    double ivar = static_cast<double>(i) - 1.0;
+    for(std::size_t j = 0; j < 3; j++) {
+      double jvar = static_cast<double>(j) - 1.0;
+      std::size_t iq = i * 3 + j;
       a[iq] = jvar * jvar;
       a[iq + 9] = jvar * ivar;
       a[iq + 18] = ivar * ivar;
@@ -359,7 +366,7 @@ void PhaseCorrelationMatcher::refine(double corr[3][3], double* vloff,
     }
   }
   int ierror;
-  lsqfit(a, b, 9, 6, s, eps, &ierror);
+  lsqfit(a.data(), b.data(), 9, 6, s.data(), eps, &ierror);
   if(ierror != 0 || s[0] == 0 || (4.0 * s[2] * s[0] == s[1] * s[1])) {
     printf("sing rfit");
     *ireferr = 1;

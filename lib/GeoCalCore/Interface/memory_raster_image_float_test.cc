@@ -3,6 +3,7 @@
 #include "coordinate_converter.h"
 #include <memory>
 #include <sstream>
+#include <array>
 
 using namespace GeoCal;
 
@@ -58,8 +59,8 @@ BOOST_AUTO_TEST_CASE(array_read_write)
   BOOST_CHECK_CLOSE(im.unchecked_read_double(3, 5), 1.0, 1e-10);
   BOOST_CHECK_CLOSE(im.unchecked_read_double(4, 6), 4.0, 1e-10);
   // read_ptr truncates
-  int buf[2];
-  im.read_ptr(1, 2, 1, 2, buf);
+  std::array<int, 2> buf{};
+  im.read_ptr(1, 2, 1, 2, buf.data());
   BOOST_CHECK_EQUAL(buf[0], 0);
   BOOST_CHECK_EQUAL(buf[1], 1);
 }
@@ -82,8 +83,8 @@ BOOST_AUTO_TEST_CASE(range_errors)
   BOOST_CHECK_THROW(im.write(-1, 0, ia), Exception);
   BOOST_CHECK_THROW(im.write(0, 6, ia), Exception);
   BOOST_CHECK_THROW(im.write(4, 0, ia), Exception);
-  int buf[4];
-  BOOST_CHECK_THROW(im.read_ptr(4, 0, 2, 2, buf), Exception);
+  std::array<int, 4> buf{};
+  BOOST_CHECK_THROW(im.read_ptr(4, 0, 2, 2, buf.data()), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

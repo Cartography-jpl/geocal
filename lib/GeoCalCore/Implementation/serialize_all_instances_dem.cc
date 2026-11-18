@@ -18,6 +18,7 @@
 #include "vicar_file.h"
 #include <filesystem>
 #include <cstdlib>
+#include <array>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -141,10 +142,10 @@ std::string l7_dir()
 {
   return serialize_test_data_dir() + "landsat7_synthetic";
 }
-const char* spice_files[] = {
-    "/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds",
-    "/data/smyth/DawnGpuWork/SPC170222/dawn_ceres_SPC170222.tpc",
-    "/data/smyth/DawnGpuWork/SPC170222/traj_ceres18c.bsp"};
+const auto spice_files = std::to_array<const char*>(
+    {"/data/smyth/DawnGpuWork/SPC170222/SHAPE_SPC170222_1024.bds",
+     "/data/smyth/DawnGpuWork/SPC170222/dawn_ceres_SPC170222.tpc",
+     "/data/smyth/DawnGpuWork/SPC170222/traj_ceres18c.bsp"});
 
 bool have_spice_dem()
 {
@@ -258,7 +259,7 @@ void GeoCal::add_serialize_instances_dem(SerializeInstanceTable& t)
   add_object<SpiceDem>(
       t, "SpiceDem",
       []() {
-        std::vector<std::string> klist(spice_files, spice_files + 3);
+        std::vector<std::string> klist(spice_files.begin(), spice_files.end());
         return std::make_shared<SpiceDem>(
             2000001, Time::parse_time("2016-01-01T00:00:00Z"), klist);
       },

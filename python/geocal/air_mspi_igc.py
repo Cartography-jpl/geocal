@@ -22,7 +22,7 @@ from geocal_cxx import (
 )
 
 if typing.TYPE_CHECKING:
-    from geocal_cxx import Dem, GroundCoordinate, RasterImage
+    from geocal_cxx import CartesianFixed, Dem, GroundCoordinate, RasterImage
 
 try:
     # Depending on the options used when building, this class might
@@ -141,7 +141,7 @@ class AirMspiIgc(ImageGroundConnection):
         self.vaz = self.__gdal_data("View_azimuth")
         # dem has a setter, but the swig generated code puts another
         # definition between the getter and setter, so mypy misses it.
-        self.dem = SimpleDem(ellipsoid_height)  # type: ignore[misc]
+        self.dem = SimpleDem(ellipsoid_height)
         self.title = title
 
     def __gdal_name(self, name: str) -> str:
@@ -161,7 +161,7 @@ class AirMspiIgc(ImageGroundConnection):
             "title": self.title,
             "data_field": self.data_field,
             "data_scale": self.data_scale,
-            "ellipsoid_height": self.dem.h,
+            "ellipsoid_height": typing.cast(SimpleDem, self.dem).h,
             "group_name": self.group_name,
         }
 
@@ -248,7 +248,7 @@ class AirMspiIgc(ImageGroundConnection):
         ]
         return CartesianFixedLookVector(self.__from_lc(ic).dot(lc))
 
-    def cf_look_vector_pos(self, ic: ImageCoordinate) -> GroundCoordinate:
+    def cf_look_vector_pos(self, ic: ImageCoordinate) -> CartesianFixed:
         """Return point along the look vector."""
         return Ecr(self.image.ground_coordinate(ic, self.dem))
 
@@ -282,7 +282,7 @@ class AirMspiIgc(ImageGroundConnection):
   Data field:       {self.data_field}
   Data scale:       {self.data_scale:f}
   Title:            {self.title}
-  Ellipsoid Height: {self.dem.h:f}"""
+  Ellipsoid Height: {typing.cast(SimpleDem, self.dem).h:f}"""
 
 
 __all__ = ["AirMspiIgc"]

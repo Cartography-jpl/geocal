@@ -106,7 +106,7 @@ gtwarpxd inp=&img_in out=&img_out ref=&ref_img 'coverref interp=&interp +
             new = VicarImageCoordinate(ref.coordinate(tp.ground_location))
             old = VicarImageCoordinate(ref.coordinate(img_in.ground_coordinate(ic)))
             data[i, :] = [new.line, new.sample, old.line, old.sample]
-        IbisFile.create("distort.ibis", data)  # type: ignore[attr-defined]
+        IbisFile.create("distort.ibis", data)
 
 
 def warp_image(

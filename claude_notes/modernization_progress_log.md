@@ -2980,3 +2980,37 @@ Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit 
   `VicarCartLabMultifileSetup` (now `VicarCartLabMultifile`) and `VicarLiteRasterImage` (now `RasterImageVariable`).
 * mypy 190 → 159. `make check` 214/214, pytest 1878 passed, nothing unexpected against the baseline.
 
+## 2026-11-17: Phase 6 step 8 done (typing: `make mypy` clean)
+
+* `make mypy`: 190 errors → 0 (`Success: no issues found in 74 source files`). `type_test.py` still exactly its two
+  errors; `help()` shows the doxygen text (e.g. `KeplerOrbit.orbit_data`).
+* **The stub** (`geocal_cxx/_bindings.pyi`, `nanobind.stubgen`, now with `-P` for the `_v_` and other private names
+  python calls) is finished by `cxx_python_rules/nanobind/stub_postprocess.py` (was `stub_cxx_bases.py`, part 1):
+  1. the C++ bases nanobind lacks (`_cxx_bases`, part 1), and `GenericObject` for every class registered with
+     `register_type` that has no base in the stub (`register_type` marks it `_cxx_generic_object`), so
+     `serialize_write(name, map_info)` type checks;
+  2. the members geocal's python adds to the bound classes, generated from their signatures by importing `geocal`
+     (`NB_STUB_PYTHON_MODULES`, `NB_STUB_PYTHONPATH`, `NB_STUB_DEPENDS` in `lib/lib.am`; 43 classes), so no
+     hand-kept list and no `# type: ignore[attr-defined]` at the uses; the assignments carry `method-assign`;
+  3. a `Vector_X` parameter also takes `Sequence[X]` (a list converts at run time);
+  4. properties that dispatch through `_v_NAME` (nb::handle, shown as `object`) get `_v_NAME`'s types, and a numpy
+     array property's handle setter `ArrayLike` (113 getters, 170 setters).
+* **Bugs found by the typing** (runtime):
+  * `VicarFile.rsm_save_xml` and `igc_glas_gfm_save_xml` called `_v_rsm`/`_v_igc_glas_gfm`, which the binding didn't
+    have (bound now; `vicar_interface_test::test_vicar_file_save_xml`, the first test of these).
+  * `TiePointCollection` lacked its `TiePointVector` base in the stub (`cxx_bases`).
+  * `ctx_camera()` without `nsamp` passed a float pixel count to C++ `int` parameters (nanobind rejects that).
+  * `simultaneous_bundle_adjustment.py` would have raised `NameError` at its `typing.cast(CartesianFixed, ...)` had
+    the import stayed under `TYPE_CHECKING` (ruff TC004).
+* **Annotations corrected**, not silenced: `FeatureDetector.interest_point_grid` takes a `GroundMask` and returns
+  `ImageCoordinate`s; `RayIntersect2.two_ray_intersect` returns `(CartesianFixed, distance)`; the
+  `linear_gradient_bad_pixel_detection` edge handle is the enum; the NITF SENSRB setters take `QuaternionOrbitData`;
+  `lm_optimize` works in numpy arrays (`np.asarray(x0)`, callbacks take `np.ndarray`). Subclass attributes used
+  through a base typed value get a `typing.cast` to the class the code built (`OrbitListCache`,
+  `ConstantSpacingTimeTable`, `OrbitDes`, `IgcRollingShutter`, ...); `None` cases get asserts where the code already
+  guarantees them; `GdalMultiBand.gdal_raster_image(0)` instead of `raster_image(0)` where a GDAL image is needed.
+* The 34 `# type: ignore[attr-defined]` left are attributes set at run time (`platform_id`, DES `id`, the TRE
+  attributes), the documented case, and `misc.cib01_data`'s missing `VicarMultiFile` (noted there).
+* `image_coordinate.pyi` and `SWIG_PYI` are used only by the SWIG rules: they go with them in step 9.
+* `CLAUDE.md`'s typing notes rewritten for `geocal_cxx`.
+

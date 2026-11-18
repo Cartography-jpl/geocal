@@ -7,6 +7,7 @@ from geocal_cxx import (
     CartesianFixedLookVector,
     FrameCoordinate,
     IgcCollectionRollingShutter,
+    IgcRollingShutter,
     OrbitOffsetCorrection,
     determine_quat_rot,
 )
@@ -26,8 +27,9 @@ def _determine_orbit_parm(
 
     Note that this is only done approximately. See the discussion in the
     comments of _determine_orbit_to_match."""
-    # Vector that we have now
-    igc = self.image_ground_connection(i)
+    # Vector that we have now. A rolling shutter collection's igcs are
+    # IgcRollingShutter.
+    igc = typing.cast(IgcRollingShutter, self.image_ground_connection(i))
     tmpt, _fc = igc.time_table.time(ic)
     tlist = [igc.time_table.min_time, tmpt, igc.time_table.max_time]
     for j, tm in enumerate(tlist):
@@ -43,8 +45,10 @@ def _determine_orbit_parm(
         t = od.sc_look_vector(CartesianFixedLookVector(od.position_cf, gp))
         v2 = np.array([t.direction[0], t.direction[1], t.direction[2]])
 
-        # Quaternion that does that
-        self.orbit.update_quaterion(i * len(tlist) + j, determine_quat_rot(v2, v1))
+        # Quaternion that does that. determine_orbit_to_match made the
+        # orbit an OrbitOffsetCorrection.
+        orb = typing.cast(OrbitOffsetCorrection, self.orbit)
+        orb.update_quaterion(i * len(tlist) + j, determine_quat_rot(v2, v1))
 
 
 def _determine_orbit_to_match(
@@ -66,20 +70,21 @@ def _determine_orbit_to_match(
     """
     self.orbit = OrbitOffsetCorrection(self.orbit, False, False, False, False, False)
     gp = self.ground_coordinate(ind, ic)
+    orb = typing.cast(OrbitOffsetCorrection, self.orbit)
     for i in range(self.number_image):
-        igc = self.image_ground_connection(i)
+        igc = typing.cast(IgcRollingShutter, self.image_ground_connection(i))
         tm, _fc = igc.time_table.time(ic)
-        self.orbit.insert_attitude_time_point(igc.time_table.min_time)
-        self.orbit.insert_attitude_time_point(tm)
-        self.orbit.insert_attitude_time_point(igc.time_table.max_time)
+        orb.insert_attitude_time_point(igc.time_table.min_time)
+        orb.insert_attitude_time_point(tm)
+        orb.insert_attitude_time_point(igc.time_table.max_time)
     for i in range(self.number_image):
-        self._determine_orbit_parm(gp, ic, i)  # type: ignore[attr-defined]
+        self._determine_orbit_parm(gp, ic, i)
 
 
 # Python functions are added to SWIG classes below. mypy doesn't know
 # about attributes added after a class is defined, so those lines need
 # a type: ignore.
-IgcCollectionRollingShutter._determine_orbit_parm = _determine_orbit_parm  # type: ignore[attr-defined]
-IgcCollectionRollingShutter.determine_orbit_to_match = _determine_orbit_to_match  # type: ignore[attr-defined]
+IgcCollectionRollingShutter._determine_orbit_parm = _determine_orbit_parm  # type: ignore[method-assign]
+IgcCollectionRollingShutter.determine_orbit_to_match = _determine_orbit_to_match  # type: ignore[method-assign]
 
 __all__ = []

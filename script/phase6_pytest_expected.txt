@@ -74,3 +74,4 @@ unit.cxx_shelve_test::* | passed | the renamed shelve tests, with .gz names and 
 unit.swig_misc_methods_test::test_gdal_linear_unit[*] | missing | triage #74: moved to binding_triage_test::test_gdal_linear_unit (the xfail asked GdalRasterImage; raster_band isn't bound)
 unit.binding_triage_test::* | passed | new: the triage's Phase 6 rows #66, #72-#77, the returned array lifetime fix and C++ TypeError (phase6_intended_changes.md §1, §2)
 unit.exception_stacktrace_test::* | passed | new: the stack trace through a python subclass (Phase 1 item 6, left for Phase 6 step 7)
+unit.vicar_interface_test::test_vicar_file_save_xml | passed | new in step 8: VicarFile.rsm_save_xml and igc_glas_gfm_save_xml (their _v_ methods were missing from the binding)

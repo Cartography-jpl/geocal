@@ -220,7 +220,7 @@ class IsisIgc(ImageGroundConnection):
         y = t["LookDirectionCameraY"][:]
         z = t["LookDirectionCameraZ"][:]
         sclist = [ScLookVector(x[i], y[i], z[i]) for i in range(len(x))]
-        return GlasGfmCamera.create_glas_from_sc_look_vector(  # type: ignore[attr-defined]
+        return GlasGfmCamera.create_glas_from_sc_look_vector(
             sclist, focal_length=focal_length
         )
 
@@ -257,7 +257,7 @@ class IsisIgc(ImageGroundConnection):
             (number_line, self.number_sample)
         )
         lv = np.array([x, y, z]).transpose(1, 2, 0)
-        return GlasGfmCamera.create_gfm_from_look_vector(lv, focal_length)  # type: ignore[attr-defined]
+        return GlasGfmCamera.create_gfm_from_look_vector(lv, focal_length)
 
 
 __all__ = [

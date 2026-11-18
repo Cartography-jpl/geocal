@@ -49,11 +49,13 @@ class GdalImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
         fit_height_offset: bool = False,
     ) -> None:
         self.fname = fname
-        img = geocal_cxx.GdalMultiBand(fname)
+        mb = geocal_cxx.GdalMultiBand(fname)
         if not rpc:
-            rpc = img.gdal_raster_image(0).rpc
-        if img.number_band == 1:
-            img = img.gdal_raster_image(0)
+            rpc = mb.gdal_raster_image(0).rpc
+        # A single band file is used as a GdalRasterImage
+        img: geocal_cxx.GdalMultiBand | geocal_cxx.GdalRasterImage = (
+            mb.gdal_raster_image(0) if mb.number_band == 1 else mb
+        )
         if not title:
             title = os.path.basename(fname)
         geocal_cxx.RpcImageGroundConnection.__init__(

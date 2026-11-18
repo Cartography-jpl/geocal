@@ -5,9 +5,10 @@ from typing import Any
 
 import numpy as np
 import scipy
+from geocal_cxx import CartesianFixed
 
 if typing.TYPE_CHECKING:
-    from geocal_cxx import CartesianFixed, Dem, IgcCollection, TiePointCollection
+    from geocal_cxx import Dem, IgcCollection, TiePointCollection
 
 
 class _coo_helper:
@@ -295,7 +296,8 @@ class SimultaneousBundleAdjustment:
         # gl_cf. This mean CartesianFixed went out of scope as was
         # deleted before gl was used. Easy work around is to store
         # this is a variable
-        gp = self.tpcol[tp_index].ground_location
+        # The tie points' ground locations are CartesianFixed here
+        gp = typing.cast(CartesianFixed, self.tpcol[tp_index].ground_location)
         gl = gp.position
         t = self.index_to_tp_offset(tp_index)
         if t is not None:

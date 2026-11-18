@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import math
-from collections.abc import Sequence
+import typing
 
 import numpy as np
 import scipy.sparse as sp
@@ -49,7 +49,7 @@ class RayIntersect2:
         mean = np.array([0.0, 0, 0])
         var = np.array([0.0, 0, 0])
         cnt = 0
-        max_dist = 0
+        max_dist = 0.0
         for i1 in range(self.igccol.number_image):
             if not tie_point.image_coordinate(i1):
                 continue
@@ -68,9 +68,9 @@ class RayIntersect2:
                     f"Got unexpected type from self.two_ray_intersect. Original sample point is {self.sample_cf_pt} and point returned is {t}"
                 )
             max_dist = max(abs(skew), max_dist)
-            t = np.array([t.position[0], t.position[1], t.position[2]])
-            mean += t
-            var += t * t
+            pos = np.array([t.position[0], t.position[1], t.position[2]])
+            mean += pos
+            var += pos * pos
             cnt += 1
         if cnt < 1:
             return None
@@ -98,13 +98,12 @@ class RayIntersect2:
         ic2: ImageCoordinate,
         index_1: int = 0,
         index_2: int = 1,
-    ) -> np.ndarray:
+    ) -> tuple[CartesianFixed, float]:
         """Find the intersection of the ground for two rays given by
         two image coordinates. Can optionally supply the index into
         igccol, the default is that this is the first two entries.
 
-        This returns the value as a np.array of CartesianFixed position, and
-        the distance.
+        This returns the CartesianFixed position, and the distance.
         """
         ri = RayIntersect(
             self.igccol.image_ground_connection(index_1),
@@ -127,7 +126,7 @@ class RayIntersect3:
         self.ri = RayIntersect2(igccol, delta_height, max_ground_covariance)
         self.igccol = igccol
 
-    def coll_eq(self, x: Sequence[float]) -> np.ndarray:
+    def coll_eq(self, x: np.ndarray) -> np.ndarray:
         res = np.empty(2 * self.tp.number_image_location)
         j = 0
         pt = self.create_cf(x[0], x[1], x[2])
@@ -146,7 +145,7 @@ class RayIntersect3:
                 j += 2
         return res
 
-    def coll_jac(self, x: Sequence[float]) -> sp.csr_array | sp.csr_matrix:
+    def coll_jac(self, x: np.ndarray) -> sp.csr_array | sp.csr_matrix:
         res = np.empty((2 * self.tp.number_image_location, 3))
         j = 0
         pt = self.create_cf(x[0], x[1], x[2])
@@ -175,7 +174,8 @@ class RayIntersect3:
         if tp_res is None:
             return None
         self.tp = tp_res
-        x0 = self.tp.ground_location.position
+        # RayIntersect2 gives a CartesianFixed ground location
+        x0 = typing.cast(CartesianFixed, self.tp.ground_location).position
         x = lm_optimize(self.coll_eq, x0, self.coll_jac)
         tp_res.ground_location = self.create_cf(x[0], x[1], x[2])
         return tp_res

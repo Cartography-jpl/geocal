@@ -102,16 +102,16 @@ def mmap_file(*args: Any, **kwargs: Any) -> memmap_wrap:
     lsize = f.label_int("LBLSIZE")[0]
     shp = (f.label_int("NL")[0], f.label_int("NS")[0])
     if kwargs.get("dtype") is None:
-        t = f.label_string("FORMAT")[0]
-        if t == "DOUB":
+        fmt = f.label_string("FORMAT")[0]
+        if fmt == "DOUB":
             dtype = np.float64
-        elif t == "REAL":
+        elif fmt == "REAL":
             dtype = np.float32
-        elif t == "FULL":
+        elif fmt == "FULL":
             dtype = np.int32
-        elif t == "HALF":
+        elif fmt == "HALF":
             dtype = np.int16
-        elif t == "BYTE":
+        elif fmt == "BYTE":
             dtype = np.int8
         else:
             raise ValueError("Unknown file format")

@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import typing
 from pathlib import Path
 from typing import IO
 
@@ -61,8 +62,11 @@ def cib01_mapinfo(desired_resolution: None | float = None) -> geocal_cxx.MapInfo
     have the CIB 1 data available, but need a reasonable 1 meter
     MapInfo. You can optionally supply a desired resolution, to scale the
     mapinfo."""
-    res = geocal_cxx.serialize_read_generic(
-        os.path.dirname(__file__) + "/cib01_mapinfo.xml"
+    res = typing.cast(
+        geocal_cxx.MapInfo,
+        geocal_cxx.serialize_read_generic(
+            os.path.dirname(__file__) + "/cib01_mapinfo.xml"
+        ),
     )
     if desired_resolution:
         resbase = res.resolution_meter

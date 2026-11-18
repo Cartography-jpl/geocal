@@ -8,8 +8,8 @@ C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% wit
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
 after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phase 6
-(nanobind) is in progress: steps 1 to 7 done (2026-11-17; steps 4's and 5's MSP, ISIS and AirMSPI parts on rifle),
-steps 8 to 10 next. Phases 7–9 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
+(nanobind) is in progress: steps 1 to 8 done (2026-11-17; steps 4's and 5's MSP, ISIS and AirMSPI parts on rifle),
+steps 9 and 10 next. Phases 7–9 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
 a wheel beside the conda package, added, both 2026-11-17). What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
 Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10) and
@@ -1947,7 +1947,7 @@ python subclass (`exception_stacktrace_test.py`), and `airmspi_dem_test.py`
 without its #59 xfail. **For rifle's end of phase run:** `airmspi_dem` has
 never run past its first step; run `airmspi_dem_test.py` with `--run-long`
 in build-mspi-shared (only rifle has the data), and convert `sba_test.py`'s
-`tp_data.db` before pulling step 6 (log). Next: steps 8 to 10.
+`tp_data.db` before pulling step 6 (log). *Step 8 done 2026-11-17* (log: `make mypy` clean through a stub post-processor). Next: steps 9 and 10.
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",
@@ -2252,7 +2252,7 @@ step 4 below installs the new package. New in this phase:
    shelves, `rpc_example.pkl`.
 7. *Done 2026-11-17* (log; `airmspi_dem` runs on rifle at the end of phase). **The inherited and cleanup items** below (the triage rows, `TypeError`,
    the stack trace through a python subclass, `airmspi_dem`).
-8. **Typing and documentation:** the stubs from `nanobind.stubgen`,
+8. *Done 2026-11-17* (log; `image_coordinate.pyi` and `SWIG_PYI` go in step 9). **Typing and documentation:** the stubs from `nanobind.stubgen`,
    `python/geocal/__init__.pyi`, the mypy overrides in `pyproject.toml`
    that name `geocal_swig`, the hand-written
    `lib/GeoCalCore/Interface/image_coordinate.pyi` and `SWIG_PYI` (gone),
@@ -3770,7 +3770,10 @@ other repositories.
   to cxx-python-rules when the skeleton's rules go upstream. Step 8 added
   more of the same kind: `cxx_python_rules_nb::cxx_bases` (a class's C++
   bases that aren't its nanobind base, in `_cxx_bases`) and
-  `nanobind/stub_cxx_bases.py`, run by `nanobind.am` after stubgen.
+  `nanobind/stub_postprocess.py` (C++ bases, `GenericObject` through
+  `register_type`'s `_cxx_generic_object`, python added members, vector
+  arguments, `_v_` property types; `NB_STUB_*` variables), run by
+  `nanobind.am` after stubgen with `-P`.
 * **Phase 9's wheel outside JPL** (maintainer, 2026-11-17: later): the wheel
   carries FFTW (GPL v2 or later) and GDAL's chain (LGPL and other terms).
   Decide what giving it outside JPL needs before it leaves JPL.

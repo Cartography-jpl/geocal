@@ -64,8 +64,8 @@ def _vicar_file_setitem(self: VicarFile, key: Any, v: Any) -> None:
         self.label_set(key, v)
 
 
-VicarFile.rsm_save_xml = _vicar_file_rsm_save_xml  # type: ignore[attr-defined]
-VicarFile.igc_glas_gfm_save_xml = _vicar_file_igc_glas_gfm_save_xml  # type: ignore[attr-defined]
+VicarFile.rsm_save_xml = _vicar_file_rsm_save_xml  # type: ignore[method-assign]
+VicarFile.igc_glas_gfm_save_xml = _vicar_file_igc_glas_gfm_save_xml  # type: ignore[method-assign]
 VicarFile.__getitem__ = _vicar_file_getitem  # type: ignore[method-assign]
 VicarFile.__setitem__ = _vicar_file_setitem  # type: ignore[method-assign]
 
@@ -117,8 +117,8 @@ def _vicar_argument_setitem(self: VicarArgument, key: Any, val: Any) -> None:
         self.write_out(k, int(val))
 
 
-VicarArgument.__getitem__ = _vicar_argument_getitem  # type: ignore[attr-defined]
-VicarArgument.__setitem__ = _vicar_argument_setitem  # type: ignore[attr-defined]
+VicarArgument.__getitem__ = _vicar_argument_getitem  # type: ignore[method-assign]
+VicarArgument.__setitem__ = _vicar_argument_setitem  # type: ignore[method-assign]
 
 # -- resampler.i ----------------------------------------------------------
 
@@ -143,8 +143,8 @@ def _resampler_sample_range(self: Any) -> slice:
     )
 
 
-geocal_cxx.Resampler.line_range = property(_resampler_line_range)  # type: ignore[attr-defined]
-geocal_cxx.Resampler.sample_range = property(_resampler_sample_range)  # type: ignore[attr-defined]
+geocal_cxx.Resampler.line_range = property(_resampler_line_range)  # type: ignore[assignment, method-assign]
+geocal_cxx.Resampler.sample_range = property(_resampler_sample_range)  # type: ignore[assignment, method-assign]
 
 # -- gdal_raster_image.i --------------------------------------------------
 
@@ -172,9 +172,9 @@ if hasattr(geocal_cxx, "GdalRasterImage"):
             return self.has_metadata(ky, domain)
         return self.has_metadata(key)
 
-    geocal_cxx.GdalRasterImage.__getitem__ = _gdal_getitem
-    geocal_cxx.GdalRasterImage.__setitem__ = _gdal_setitem
-    geocal_cxx.GdalRasterImage.__contains__ = _gdal_contains
+    geocal_cxx.GdalRasterImage.__getitem__ = _gdal_getitem  # type: ignore[method-assign]
+    geocal_cxx.GdalRasterImage.__setitem__ = _gdal_setitem  # type: ignore[method-assign]
+    geocal_cxx.GdalRasterImage.__contains__ = _gdal_contains  # type: ignore[method-assign]
 
 # -- orbit_quaternion_list.i ----------------------------------------------
 
@@ -185,7 +185,7 @@ def _quaternion_orbit_data_gen(self: Any) -> Iterator[Any]:
         yield self.quaternion_orbit_data_i(i)
 
 
-geocal_cxx.OrbitQuaternionList.quaternion_orbit_data_gen = _quaternion_orbit_data_gen  # type: ignore[attr-defined]
+geocal_cxx.OrbitQuaternionList.quaternion_orbit_data_gen = _quaternion_orbit_data_gen  # type: ignore[method-assign]
 
 # -- orbit_des.i: the NITF DES field names --------------------------------
 
@@ -243,6 +243,11 @@ def np_to_array_ad(a: np.ndarray) -> Any:
         if i.number_variable > 0:
             nvar = i.number_variable
             break
+    res: (
+        geocal_cxx.ArrayAd_double_1
+        | geocal_cxx.ArrayAd_double_2
+        | geocal_cxx.ArrayAd_double_3
+    )
     if len(a.shape) == 1:
         res = geocal_cxx.ArrayAd_double_1(a.shape[0], nvar)
         for i1 in range(res.rows):

@@ -290,6 +290,8 @@ if have_pynitf and not suppress_rsm:
                 else:
                     r.rsm_base = rsm_rp
             else:
+                # Not both None, checked above
+                assert rsm_g is not None
                 r.rsm_base = rsm_g
             seg.rsm = r
 

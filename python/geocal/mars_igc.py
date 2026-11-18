@@ -163,9 +163,13 @@ def igc_mro_context_to_glas(
 
     Create a igc that can be used with GLAS from the results of
     igc_mro_context"""
-    tspace = igc_r.ipi.time_table.time_space
+    # The time table and orbit isis_to_igc made (time_space and
+    # orbit_underlying are theirs, not the base classes')
+    tt_r = typing.cast(ConstantSpacingTimeTable, igc_r.ipi.time_table)
+    orb_r = typing.cast(OrbitListCache, igc_r.ipi.orbit)
+    tspace = tt_r.time_space
     porb = PosCsephb(
-        igc_r.ipi.orbit.orbit_underlying,
+        orb_r.orbit_underlying,
         igc_r.ipi.time_table.min_time - 10 * tspace,
         igc_r.ipi.time_table.max_time + 10 * tspace,
         tspace,
@@ -176,7 +180,7 @@ def igc_mro_context_to_glas(
         PosCsephb.CARTESIAN_FIXED,
     )
     aorb = AttCsattb(
-        igc_r.ipi.orbit.orbit_underlying,
+        orb_r.orbit_underlying,
         igc_r.ipi.time_table.min_time - 10 * tspace,
         igc_r.ipi.time_table.max_time + 10 * tspace,
         tspace,
@@ -407,9 +411,13 @@ def igc_mro_hirise_to_glas(igc_r: IpiImageGroundConnection) -> IpiImageGroundCon
 
     Create a igc that can be used with GLAS from the results of
     igc_mro_hirise"""
-    tspace = igc_r.ipi.time_table.time_space
+    # The time table and orbit isis_to_igc made (time_space and
+    # orbit_underlying are theirs, not the base classes')
+    tt_r = typing.cast(ConstantSpacingTimeTable, igc_r.ipi.time_table)
+    orb_r = typing.cast(OrbitListCache, igc_r.ipi.orbit)
+    tspace = tt_r.time_space
     porb = PosCsephb(
-        igc_r.ipi.orbit.orbit_underlying,
+        orb_r.orbit_underlying,
         igc_r.ipi.time_table.min_time - 10 * tspace,
         igc_r.ipi.time_table.max_time + 10 * tspace,
         tspace,
@@ -420,7 +428,7 @@ def igc_mro_hirise_to_glas(igc_r: IpiImageGroundConnection) -> IpiImageGroundCon
         PosCsephb.CARTESIAN_FIXED,
     )
     aorb = AttCsattb(
-        igc_r.ipi.orbit.orbit_underlying,
+        orb_r.orbit_underlying,
         igc_r.ipi.time_table.min_time - 10 * tspace,
         igc_r.ipi.time_table.max_time + 10 * tspace,
         tspace,
@@ -461,8 +469,10 @@ def vicar_update_glas(fin: str, fout: str, orbit_updated: Any) -> None:
         pass
     subprocess.run(["cp", fin, fout], check=True)
     f = VicarRasterImage(fout, 1, VicarFile.UPDATE)
-    igc = f.igc_glas_gfm
-    porb_original = igc.ipi.orbit.pos_csephb
+    # A GLAS/GFM igc: an IpiImageGroundConnection with an OrbitDes
+    igc = typing.cast(IpiImageGroundConnection, f.igc_glas_gfm)
+    orb_des = typing.cast(OrbitDes, igc.ipi.orbit)
+    porb_original = orb_des.pos_csephb
     porb = PosCsephb(
         orbit_updated,
         porb_original.min_time,
@@ -474,7 +484,7 @@ def vicar_update_glas(fin: str, fout: str, orbit_updated: Any) -> None:
         PosCsephb.ACTUAL,
         PosCsephb.CARTESIAN_FIXED,
     )
-    aorb_original = igc.ipi.orbit.att_csattb
+    aorb_original = orb_des.att_csattb
     aorb = AttCsattb(
         orbit_updated,
         aorb_original.min_time,
@@ -486,7 +496,7 @@ def vicar_update_glas(fin: str, fout: str, orbit_updated: Any) -> None:
         AttCsattb.ACTUAL,
         AttCsattb.CARTESIAN_FIXED,
     )
-    orb_g = OrbitDes(porb, aorb, igc.ipi.orbit.naif_code)
+    orb_g = OrbitDes(porb, aorb, orb_des.naif_code)
     igc.ipi.orbit = orb_g
     f.set_igc_glas_gfm(igc)
 

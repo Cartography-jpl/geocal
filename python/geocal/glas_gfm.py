@@ -174,8 +174,11 @@ class GlasGfm:
 
         # Check if we are too close to the maximum user header size, if
         # we are then force a new object to be created.
-        for t1 in (orb.pos_csephb, orb.att_csattb, cam, cov):
-            t2 = f.find_des_by_uuid(t1.id)
+        # The orbit is an OrbitDes (the DES we write). id is the DES uuid,
+        # an attribute geocal_nitf_des.py sets on these objects.
+        orb_des = typing.cast(OrbitDes, orb)
+        for t1 in (orb_des.pos_csephb, orb_des.att_csattb, cam, cov):
+            t2 = f.find_des_by_uuid(t1.id)  # type: ignore[union-attr]
             # We has originally checked t2.user_subheader_size > 9500,
             # but this turns out to be a bit slow. Sufficient just to
             # look at num_assoc_elem, the cuttoff here is about the same
@@ -184,13 +187,13 @@ class GlasGfm:
             # t2.user_subheader_size fits into 9999, which is the size
             # of the desshl in the nitf DES subheader.
             if t2 and t2.user_subheader.num_assoc_elem > 240:
-                t1.id = ""
+                t1.id = ""  # type: ignore[union-attr]
         iseg.orbit_des = orb
         iseg.camera_glas_gfm = cam
         iseg.glas_gfm_covariance = cov
-        res.des.append(f.find_des_by_uuid(orb.pos_csephb.id))
-        res.des.append(f.find_des_by_uuid(orb.att_csattb.id))
-        res.des.append(f.find_des_by_uuid(cam.id))
+        res.des.append(f.find_des_by_uuid(orb_des.pos_csephb.id))
+        res.des.append(f.find_des_by_uuid(orb_des.att_csattb.id))
+        res.des.append(f.find_des_by_uuid(cam.id))  # type: ignore[attr-defined]
         res.des.append(f.find_des_by_uuid(cov.id))
 
         # Connect the various pieces together with associations
@@ -616,17 +619,17 @@ def _create_glas_from_field_angle(
     sclv_list = [
         ScLookVector.create_from_field_angle(fa_x[i], fa_y[i]) for i in range(len(fa_x))
     ]
-    return cls.create_glas_from_sc_look_vector(sclv_list, **keyword)  # type: ignore[attr-defined]
+    return cls.create_glas_from_sc_look_vector(sclv_list, **keyword)
 
 
 # Python functions are added to SWIG classes below. mypy doesn't know
 # about attributes added after a class is defined, so those lines need
 # a type: ignore.
-GlasGfmCamera.create_glas_from_sc_look_vector = classmethod(  # type: ignore[attr-defined]
+GlasGfmCamera.create_glas_from_sc_look_vector = classmethod(  # type: ignore[assignment, method-assign]
     _create_glas_from_sc_look_vector
 )
-GlasGfmCamera.create_glas_from_field_angle = classmethod(_create_glas_from_field_angle)  # type: ignore[attr-defined]
-GlasGfmCamera.create_gfm_from_look_vector = classmethod(_create_gfm_from_look_vector)  # type: ignore[attr-defined]
+GlasGfmCamera.create_glas_from_field_angle = classmethod(_create_glas_from_field_angle)  # type: ignore[assignment, method-assign]
+GlasGfmCamera.create_gfm_from_look_vector = classmethod(_create_gfm_from_look_vector)  # type: ignore[assignment, method-assign]
 
 __all__ = [
     "GlasGfm",

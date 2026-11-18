@@ -48,7 +48,7 @@ def _display(
     )
 
 
-geocal_cxx.RasterImage.display = _display  # type: ignore[attr-defined]
+geocal_cxx.RasterImage.display = _display  # type: ignore[method-assign]
 
 
 def _read_all(self: geocal_cxx.RasterImage) -> np.ndarray:
@@ -57,7 +57,7 @@ def _read_all(self: geocal_cxx.RasterImage) -> np.ndarray:
     return self.read(0, 0, self.number_line, self.number_sample)
 
 
-geocal_cxx.RasterImage.read_all = _read_all  # type: ignore[attr-defined]
+geocal_cxx.RasterImage.read_all = _read_all  # type: ignore[method-assign]
 
 
 def _read_all2(self: geocal_cxx.RasterImageMultiBand) -> np.ndarray:
@@ -68,7 +68,7 @@ def _read_all2(self: geocal_cxx.RasterImageMultiBand) -> np.ndarray:
     )
 
 
-geocal_cxx.RasterImageMultiBand.read_all = _read_all2  # type: ignore[attr-defined]
+geocal_cxx.RasterImageMultiBand.read_all = _read_all2  # type: ignore[method-assign]
 
 
 def _read_all_double(self: geocal_cxx.RasterImage) -> np.ndarray:
@@ -77,7 +77,7 @@ def _read_all_double(self: geocal_cxx.RasterImage) -> np.ndarray:
     return self.read_double(0, 0, self.number_line, self.number_sample)
 
 
-geocal_cxx.RasterImage.read_all_double = _read_all_double  # type: ignore[attr-defined]
+geocal_cxx.RasterImage.read_all_double = _read_all_double  # type: ignore[method-assign]
 
 
 def _read_all_double2(self: geocal_cxx.RasterImageMultiBand) -> np.ndarray:
@@ -88,7 +88,7 @@ def _read_all_double2(self: geocal_cxx.RasterImageMultiBand) -> np.ndarray:
     )
 
 
-geocal_cxx.RasterImageMultiBand.read_all_double = _read_all_double2  # type: ignore[attr-defined]
+geocal_cxx.RasterImageMultiBand.read_all_double = _read_all_double2  # type: ignore[method-assign]
 
 
 def _read_all_byte_scale(
@@ -98,12 +98,12 @@ def _read_all_byte_scale(
     reads all the data, and then scaled this to byte. Right now we just scale
     by the maximum value - we may want to do something more sophisticated in
     the future if we find that we need to."""
-    d = self.read_all_double()  # type: ignore[union-attr]
+    d = self.read_all_double()
     return (d / float(d.max()) * 255).round().astype(np.uint8)
 
 
-geocal_cxx.RasterImage.read_all_byte_scale = _read_all_byte_scale  # type: ignore[attr-defined]
-geocal_cxx.RasterImageMultiBand.read_all_byte_scale = _read_all_byte_scale  # type: ignore[attr-defined]
+geocal_cxx.RasterImage.read_all_byte_scale = _read_all_byte_scale  # type: ignore[method-assign]
+geocal_cxx.RasterImageMultiBand.read_all_byte_scale = _read_all_byte_scale  # type: ignore[method-assign]
 
 
 def _footprint_geometry(
@@ -130,6 +130,6 @@ def _footprint_geometry(
 
 
 if have_shape_file:
-    geocal_cxx.RasterImage.footprint_geometry = _footprint_geometry  # type: ignore[attr-defined]
+    geocal_cxx.RasterImage.footprint_geometry = _footprint_geometry  # type: ignore[method-assign]
 
 __all__ = []

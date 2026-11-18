@@ -116,11 +116,11 @@ def tre_use00a(
     that some of the data needs to be passed as creation options (pretty much
     anything in the file or image header). We fill in an array creation_option
     with anything we need to add to this."""
-    if "NITF_USE00A_ANGLE_TO_NORTH" in fin.raster_image(
+    if "NITF_USE00A_ANGLE_TO_NORTH" in fin.gdal_raster_image(
         0
-    ) or "NITF_ANGLE_TO_NORTH" in fin.raster_image(0):
+    ) or "NITF_ANGLE_TO_NORTH" in fin.gdal_raster_image(0):
         tre = TreUSE00A()
-        tre.from_gdal(fin.raster_image(0))
+        tre.from_gdal(fin.gdal_raster_image(0))
         fout.use00a = tre  # type: ignore[attr-defined]
 
 

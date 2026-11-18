@@ -7,7 +7,7 @@ from typing import Any
 from geocal_cxx import FeatureDetector
 
 if typing.TYPE_CHECKING:
-    from geocal_cxx import ImageMask, InterestPoint, RasterImage
+    from geocal_cxx import GroundMask, ImageCoordinate, RasterImage
 
 
 class InterestPointGridRawWrap:
@@ -19,7 +19,7 @@ class InterestPointGridRawWrap:
         self,
         fd: FeatureDetector,
         img: RasterImage,
-        mask: ImageMask | None,
+        mask: GroundMask | None,
         number_grid_line: int,
         number_grid_sample: int,
         border: int,
@@ -31,7 +31,7 @@ class InterestPointGridRawWrap:
         self.number_grid_sample = number_grid_sample
         self.border = border
 
-    def __call__(self, i: int) -> list[InterestPoint]:
+    def __call__(self, i: int) -> list[ImageCoordinate]:
         res = []
         for j in range(self.number_grid_sample):
             if self.mask is None:
@@ -65,9 +65,9 @@ def interest_point_grid(
     number_grid_line: int,
     number_grid_sample: int,
     border: int = 0,
-    mask: ImageMask | None = None,
+    mask: GroundMask | None = None,
     pool: Any = None,
-) -> list[InterestPoint]:
+) -> list[ImageCoordinate]:
     """This is used to generate a set of interest points. We divide
     the Image into the given number of grid line and samples, and in
     each grid point find the point with the interest point with the
@@ -101,6 +101,6 @@ def interest_point_grid(
 # Python functions are added to SWIG classes below. mypy doesn't know
 # about attributes added after a class is defined, so those lines need
 # a type: ignore.
-FeatureDetector.interest_point_grid = interest_point_grid  # type: ignore[attr-defined]
+FeatureDetector.interest_point_grid = interest_point_grid  # type: ignore[method-assign]
 
 __all__ = []

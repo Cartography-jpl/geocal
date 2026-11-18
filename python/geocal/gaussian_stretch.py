@@ -27,7 +27,7 @@ class GaussianStretch(VicarInterface):
         self.run_out = b""
 
     def post_run(self) -> None:
-        self.out = VicarRasterImage("out.img").read_all()  # type: ignore[attr-defined]
+        self.out = VicarRasterImage("out.img").read_all()
 
 
 def gaussian_stretch(data: np.ndarray) -> np.ndarray:

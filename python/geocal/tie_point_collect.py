@@ -295,6 +295,8 @@ class TiePointCollect:
                 self.ref_image, dem, "Reference Image"
             )
             j = self.igc_collection.number_image
+            # Set above from ref_image
+            assert self.ref_image is not None
             if surface_image is not None:
                 self.itoim[j] = SurfaceImageToImageMatch(
                     igc1,
@@ -405,7 +407,7 @@ class TiePointCollect:
             img = self.igc_collection.image(self.base_image_index)
             if self.scale_factor:
                 img = ScaleImage(img, self.scale_factor)
-            iplist = fd.interest_point_grid(img, num_y, num_x, border, pool=pool)  # type: ignore[attr-defined]
+            iplist = fd.interest_point_grid(img, num_y, num_x, border, pool=pool)
         log.info("Done with interest point")
         log.info("Time: %f" % (time.time() - tstart))
         log.info("Starting matching")
@@ -419,7 +421,7 @@ class TiePointCollect:
         log.info("Done with matching")
         log.info("Time: %f" % (time.time() - tstart))
         res2 = TiePointCollection()
-        res2.extend([i for i, diag in res if i is not None])  # type: ignore[attr-defined]
+        res2.extend([i for i, diag in res if i is not None])
         if diagnostic is not None:
             diagsum = diagnostic
         else:
@@ -467,7 +469,9 @@ class TiePointCollect:
                     tp.image_coordinate(i, ic2, lsigma, ssigma)
         if self.ref_image is not None:
             i = self.igc_collection.number_image
-            ic2, lsigma, ssigma, success, diagnostic = self.itoim[i].match(ic1)
+            itoim = self.itoim[i]
+            assert itoim is not None
+            ic2, lsigma, ssigma, success, diagnostic = itoim.match(ic1)
             diag[self.base_image_index] = diagnostic
             if success:
                 tp.ground_location = self.ref_igc.ground_coordinate(ic2).convert_to_cf()
@@ -554,6 +558,8 @@ class TiePointCollectFM:
                     mi_ref = mi_t
                 else:
                     mi_ref = mi_ref.map_union(mi_t)
+            # Set in the first pass of the loop
+            assert mi_ref is not None
             self.ref_image = SubRasterImage(ref_image, mi_ref)
         else:
             self.ref_image = None
@@ -574,7 +580,7 @@ class TiePointCollectFM:
         log.info("Detecting features for reference image")
         if self.ref_image is None:
             raise RuntimeError("Need a reference image")
-        d = self.ref_image.read_all_byte_scale()  # type: ignore[attr-defined]
+        d = self.ref_image.read_all_byte_scale()
         kp, des = self.fdetect_ref.detectAndCompute(d, None)
         return [kp, des]
 
@@ -850,20 +856,19 @@ def outlier_reject_ransac(
                 res = _outlier_reject_ransac(i, ref_image, res, threshold)
             else:
                 igc1 = igccol.image_ground_connection(i)
-                igc2 = None
                 res = _outlier_reject_ransac(
                     i,
                     ref_image,
                     res,
                     threshold,
                     igc1=igc1,
-                    igc2=igc2,
+                    igc2=None,
                     ref_image=ref_image,
                 )
 
     len3 = len(res)
     res2 = TiePointCollection()
-    res2.extend(res)  # type: ignore[attr-defined]
+    res2.extend(res)
     log.info(f"Removed {len1 - len2:d} tiepoints")
     log.info(f"Removed {len2 - len3:d} more GCPs")
     log.info(f"Ending {res2}")

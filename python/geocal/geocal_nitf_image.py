@@ -48,7 +48,7 @@ if have_pynitf:
             """
             # This should be more efficient, but for now just read everything
             # in.
-            return self.data.read_all()[ind]  # type: ignore[attr-defined]
+            return self.data.read_all()[ind]
 
         def read_from_file(self, fh: IO[bytes], segindex: int | None) -> bool:
             """Read an image from a file."""

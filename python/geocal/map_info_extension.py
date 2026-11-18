@@ -68,4 +68,4 @@ def _rotated_map(self: MapInfo, igc: ImageGroundConnection) -> MapInfo:
 # Python functions are added to SWIG classes below. mypy doesn't know
 # about attributes added after a class is defined, so those lines need
 # a type: ignore.
-MapInfo.rotated_map = _rotated_map  # type: ignore[attr-defined]
+MapInfo.rotated_map = _rotated_map  # type: ignore[method-assign]

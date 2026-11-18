@@ -137,7 +137,7 @@ def ctx_camera(
     focal_length = SpiceHelper.kernel_data_double("INS-74021_FOCAL_LENGTH")
     pitch = SpiceHelper.kernel_data_double("INS-74021_PIXEL_PITCH")
     if nsamp is None:
-        nsamp = SpiceHelper.kernel_data_double("INS-74021_PIXEL_SAMPLES")
+        nsamp = int(SpiceHelper.kernel_data_double("INS-74021_PIXEL_SAMPLES"))
     principal_point = FrameCoordinate(
         SpiceHelper.kernel_data_double("INS-74021_BORESIGHT_LINE"),
         SpiceHelper.kernel_data_double("INS-74021_BORESIGHT_SAMPLE") - 0.5,
@@ -195,7 +195,7 @@ def lro_nac_camera(
     # code is x/(1+k * x^2), which we expand with a taylor series
     # to the form x * (1 - (k0 + k1 * x^2 + k2 * x^4 + k4 * x^6)).
     # This isn't exactly the same, but is pretty close
-    od_k = [0, od_k[0], -(od_k[0] ** 2), od_k[0] ** 3]
+    od_k = np.array([0, od_k[0], -(od_k[0] ** 2), od_k[0] ** 3])
     trans_x = SpiceHelper.kernel_data_array_double(f"{bname}_TRANSX")
     trans_y = SpiceHelper.kernel_data_array_double(f"{bname}_TRANSY")
     # Extra 0.5 pixel is because the convention in the SPICE kernels is to
@@ -265,7 +265,7 @@ def lro_wac_camera(
     # For who knows what reason, the od_k correction has a different
     # form than the other spice cameras we have used. We can massage
     # the values to fit in the original form
-    od_k = [0, -od_k[0], -od_k[1], -od_k[2]]
+    od_k = np.array([0, -od_k[0], -od_k[1], -od_k[2]])
     trans_x = SpiceHelper.kernel_data_array_double(f"{bname}_TRANSX")
     trans_y = SpiceHelper.kernel_data_array_double(f"{bname}_TRANSY")
     # Extra 0.5 pixel is because the convention in the SPICE kernels is to

@@ -64,3 +64,8 @@ NB_LIBADD = libgeocal.la
 # Docstrings come from the documented headers in the source tree, not the
 # two configuration headers configure writes in the build directory.
 NB_DOXYGEN_INPUT = $(addprefix $(srcdir)/, $(filter-out %/geocal_config.h %/geocal_external_config.h, $(filter %.h, $(geocalinc_HEADERS))))
+# The stub (_bindings.pyi) also has the methods geocal's python code adds to
+# the bound classes (stub_postprocess.py imports geocal to find them).
+NB_STUB_PYTHON_MODULES = geocal
+NB_STUB_PYTHONPATH = $(abs_srcdir)/python
+NB_STUB_DEPENDS = $(wildcard $(srcdir)/python/geocal/*.py)

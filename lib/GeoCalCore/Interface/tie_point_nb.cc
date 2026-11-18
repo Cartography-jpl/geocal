@@ -80,6 +80,8 @@ void init_tie_point(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePointCollection");
     nb::class_<TiePointCollection> c(m, "TiePointCollection", doc(),
                                      nb::dynamic_attr());
+    // TiePointVector (std::vector) is a second C++ base, bound by bind_vector
+    cxx_python_rules_nb::cxx_bases(c, {"TiePointVector"});
     c.def(nb::new_([]() { return std::make_shared<TiePointCollection>(); }));
     c.def(nb::new_([](const std::vector<std::shared_ptr<TiePoint>>& Tpv) {
             return std::make_shared<TiePointCollection>(Tpv);

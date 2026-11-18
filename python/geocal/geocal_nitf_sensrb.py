@@ -4,8 +4,8 @@ from geocal_cxx import (
     AircraftOrbitData,
     Ecr,
     FrameCoordinate,
-    OrbitData,
     Quaternion_double,
+    QuaternionOrbitData,
     SensrbCamera,
     Time,
     nitf_to_quaternion,
@@ -135,14 +135,14 @@ if have_pynitf:
     NitfImageSegment.camera_sensrb = property(_camera_sensrb_get)
 
     def _orbit_data_set(
-        self: NitfImageSegment, od: OrbitData, integration_time: float = 0.0
+        self: NitfImageSegment, od: QuaternionOrbitData, integration_time: float = 0.0
     ) -> None:
         """Set orbit data only, do don't include camera information"""
         _orbit_data_and_cam_sensrb_set(self, od, None, integration_time)
 
     def _orbit_data_and_cam_sensrb_set(
         self: NitfImageSegment,
-        od: OrbitData,
+        od: QuaternionOrbitData,
         cam: SensrbCamera | None,
         integration_time: float = 0.0,
     ) -> None:

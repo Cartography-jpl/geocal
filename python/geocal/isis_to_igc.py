@@ -23,6 +23,7 @@ from geocal_cxx import (
     PlanetConstant,
     PlanetSimpleDem,
     PosCsephb,
+    QuaternionCamera,
     ScaleImage,
     SpiceHelper,
     SpiceKernelList,
@@ -99,9 +100,13 @@ class CtxIsisToIgc:
         self, igc_r: IpiImageGroundConnection, focal_length: float
     ) -> IpiImageGroundConnection:
         """Convert IGC to a GLAS model."""
-        tspace = igc_r.ipi.time_table.time_space
+        # The time table and orbit isis_to_igc made (time_space and
+        # orbit_underlying are theirs, not the base classes')
+        tt_r = typing.cast(ConstantSpacingTimeTable, igc_r.ipi.time_table)
+        orb_r = typing.cast(OrbitListCache, igc_r.ipi.orbit)
+        tspace = tt_r.time_space
         porb = PosCsephb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,
@@ -112,7 +117,7 @@ class CtxIsisToIgc:
             PosCsephb.CARTESIAN_FIXED,
         )
         aorb = AttCsattb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,
@@ -213,7 +218,7 @@ class CtxIsisToIgc:
         start_sample = int(idata["SampleFirstPixel"])
         cam = ctx_camera(start_sample=start_sample, nsamp=img.number_sample)
         if isinstance(cam, SubCamera):
-            focal_length = cam.full_camera.focal_length
+            focal_length = typing.cast(QuaternionCamera, cam.full_camera).focal_length
         else:
             focal_length = cam.focal_length
         if spice_igc:
@@ -246,9 +251,13 @@ class HrscIsisToIgc:
         self, igc_r: IpiImageGroundConnection, focal_length: float
     ) -> IpiImageGroundConnection:
         """Convert IGC to a GLAS model."""
-        tspace = igc_r.ipi.time_table.time_space
+        # The time table and orbit isis_to_igc made (time_space and
+        # orbit_underlying are theirs, not the base classes')
+        tt_r = typing.cast(ConstantSpacingTimeTable, igc_r.ipi.time_table)
+        orb_r = typing.cast(OrbitListCache, igc_r.ipi.orbit)
+        tspace = tt_r.time_space
         porb = PosCsephb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,
@@ -259,7 +268,7 @@ class HrscIsisToIgc:
             PosCsephb.CARTESIAN_FIXED,
         )
         aorb = AttCsattb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,
@@ -353,7 +362,7 @@ class HrscIsisToIgc:
         start_sample = int(idata["SampleFirstPixel"])
         cam = ctx_camera(start_sample=start_sample, nsamp=img.number_sample)
         if isinstance(cam, SubCamera):
-            focal_length = cam.full_camera.focal_length
+            focal_length = typing.cast(QuaternionCamera, cam.full_camera).focal_length
         else:
             focal_length = cam.focal_length
         if spice_igc:
@@ -422,9 +431,13 @@ class LroWacIsisToIgc:
         self, igc_r: IpiImageGroundConnection, focal_length: float
     ) -> IpiImageGroundConnection:
         """Convert IGC to a GLAS model."""
-        tspace = igc_r.ipi.time_table.time_space
+        # The time table and orbit isis_to_igc made (time_space and
+        # orbit_underlying are theirs, not the base classes')
+        tt_r = typing.cast(ConstantSpacingFrameletTimeTable, igc_r.ipi.time_table)
+        orb_r = typing.cast(OrbitListCache, igc_r.ipi.orbit)
+        tspace = tt_r.time_space
         porb = PosCsephb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,
@@ -435,7 +448,7 @@ class LroWacIsisToIgc:
             PosCsephb.CARTESIAN_FIXED,
         )
         aorb = AttCsattb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,
@@ -620,9 +633,13 @@ class LroNacIsisToIgc:
         self, igc_r: IpiImageGroundConnection, focal_length: float
     ) -> IpiImageGroundConnection:
         """Convert IGC to a GLAS model."""
-        tspace = igc_r.ipi.time_table.time_space
+        # The time table and orbit isis_to_igc made (time_space and
+        # orbit_underlying are theirs, not the base classes')
+        tt_r = typing.cast(ConstantSpacingTimeTable, igc_r.ipi.time_table)
+        orb_r = typing.cast(OrbitListCache, igc_r.ipi.orbit)
+        tspace = tt_r.time_space
         porb = PosCsephb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,
@@ -633,7 +650,7 @@ class LroNacIsisToIgc:
             PosCsephb.CARTESIAN_FIXED,
         )
         aorb = AttCsattb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,
@@ -773,9 +790,13 @@ class HiriseIsisToIgc:
         self, igc_r: IpiImageGroundConnection, focal_length: float
     ) -> IpiImageGroundConnection:
         """Convert IGC to a GLAS model."""
-        tspace = igc_r.ipi.time_table.time_space
+        # The time table and orbit isis_to_igc made (time_space and
+        # orbit_underlying are theirs, not the base classes')
+        tt_r = typing.cast(ConstantSpacingTimeTable, igc_r.ipi.time_table)
+        orb_r = typing.cast(OrbitListCache, igc_r.ipi.orbit)
+        tspace = tt_r.time_space
         porb = PosCsephb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,
@@ -786,7 +807,7 @@ class HiriseIsisToIgc:
             PosCsephb.CARTESIAN_FIXED,
         )
         aorb = AttCsattb(
-            igc_r.ipi.orbit.orbit_underlying,
+            orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
             igc_r.ipi.time_table.max_time + 10 * tspace,
             tspace,

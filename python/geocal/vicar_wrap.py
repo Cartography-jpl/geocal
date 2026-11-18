@@ -258,7 +258,7 @@ ibis-gen xxxb nc=5 nr=8 deffmt=DOUB
         """Grab the results from the ibis file before we finish with the
         scratch directory."""
         f = IbisFile("xxxb")
-        self.res = Geodetic(f[0, 1], f[0, 0], f[0, 2])  # type: ignore[index]
+        self.res = Geodetic(f[0, 1], f[0, 0], f[0, 2])
 
 
 def sc2rpc(

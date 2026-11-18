@@ -11,14 +11,14 @@ import scipy.sparse as sp
 def lm_optimize(
     eq_func: Callable[
         [
-            Sequence[float],
+            np.ndarray,
         ],
         np.ndarray,
     ],
-    x0: Sequence[float],
+    x0: Sequence[float] | np.ndarray,
     jac_func: Callable[
         [
-            Sequence[float],
+            np.ndarray,
         ],
         sp.coo_array | sp.csr_array | sp.csr_matrix,
     ],
@@ -43,7 +43,8 @@ def lm_optimize(
        < stopping_criteria
     """
     start_time = time.process_time()
-    x = x0
+    # The functions get a numpy array, whatever x0 is
+    x = np.asarray(x0, dtype=float)
     t1 = time.process_time()
     res = eq_func(x)
     log = logging.getLogger("geocal-python.lm_optimize")

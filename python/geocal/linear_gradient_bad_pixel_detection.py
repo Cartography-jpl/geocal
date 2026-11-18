@@ -54,7 +54,7 @@ class LinearGradientBadPixelDetection:
         percentile: float = 90.0,
         thresh_fact: float = 2,
         nfail_thresh_percentage: float = 75.0,
-        edge_handle: int = geocal.ARRAY_LOCAL_MEDIAN_TRUNCATE,
+        edge_handle: geocal.array_local_edge_handle = geocal.ARRAY_LOCAL_MEDIAN_TRUNCATE,
         number_task: int = 1,
     ) -> None:
         self.window_size = window_size

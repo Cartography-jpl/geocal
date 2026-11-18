@@ -199,10 +199,10 @@ end-if
 
     def post_run(self) -> None:
         f = IbisFile("tpcol.ibis")
-        ln1 = f.column(2)[:]  # type: ignore[attr-defined]
-        smp1 = f.column(3)[:]  # type: ignore[attr-defined]
-        ln2 = f.column(5)[:]  # type: ignore[attr-defined]
-        smp2 = f.column(6)[:]  # type: ignore[attr-defined]
+        ln1 = f.column(2)[:]
+        smp1 = f.column(3)[:]
+        ln2 = f.column(5)[:]
+        smp2 = f.column(6)[:]
         # z1 = f.column(4)[:]
         # z2 = f.column(7)[:]
         self.res = [
@@ -330,12 +330,14 @@ class TiePointCollectPicmtch:
                     raise RuntimeError(
                         "Need to either supply one of the surface_image_fname or a map_info to generate surface image"
                     )
-                mi = VicarLiteRasterImage(
-                    self.surface_image_fname[image_index2]
-                ).map_info
+                fname2 = self.surface_image_fname[image_index2]
+                assert fname2 is not None
+                mi = VicarLiteRasterImage(fname2).map_info
             self._proj_img(image_index1, mi, grid_spacing)
         if image_index2 >= 0 and surface_image_fname[1] is None:
-            mi = VicarLiteRasterImage(self.surface_image_fname[image_index1]).map_info
+            fname1 = self.surface_image_fname[image_index1]
+            assert fname1 is not None
+            mi = VicarLiteRasterImage(fname1).map_info
             self._proj_img(image_index2, mi, grid_spacing)
 
     def _proj_img(self, index: int, mi: MapInfo, grid_spacing: int) -> None:
@@ -343,10 +345,9 @@ class TiePointCollectPicmtch:
         assert self.run_dir_name is not None
         igc = self.igc_collection.image_ground_connection(index)
         igc_proj = IgcMapProjected(mi, igc, grid_spacing, -1, False)
-        self.surface_image_fname[index] = self.run_dir_name + f"/img{index:d}_surf.img"
-        out = VicarRasterImage(
-            self.surface_image_fname[index], igc_proj.map_info, "HALF"
-        )
+        fname = self.run_dir_name + f"/img{index:d}_surf.img"
+        self.surface_image_fname[index] = fname
+        out = VicarRasterImage(fname, igc_proj.map_info, "HALF")
         out.close()
         m = mmap_file(self.surface_image_fname[index], mode="r+")
         m[:, :] = igc_proj.read(0, 0, igc_proj.number_line, igc_proj.number_sample)

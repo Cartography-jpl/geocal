@@ -79,8 +79,11 @@ def _create_image_chip(
                 gdal_img_to_match.number_sample // 2 + 1,
             )
         )
-        res_x = abs(gc1.x - gc2.x)
-        res_y = abs(gc1.y - gc2.y)
+        # A map projected GDAL image gives OgrCoordinates
+        p1 = typing.cast(geocal_cxx.OgrCoordinate, gc1)
+        p2 = typing.cast(geocal_cxx.OgrCoordinate, gc2)
+        res_x = abs(p1.x - p2.x)
+        res_y = abs(p1.y - p2.y)
         subprocess.run(
             f"gdalsrsinfo -o wkt {img_to_match_fname} > {tdir}/ichip.wkt",
             shell=True,
@@ -93,4 +96,4 @@ def _create_image_chip(
         )
 
 
-geocal_cxx.CartLabMultifile.create_image_chip = _create_image_chip  # type: ignore[attr-defined]
+geocal_cxx.CartLabMultifile.create_image_chip = _create_image_chip  # type: ignore[method-assign]

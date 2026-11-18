@@ -169,9 +169,9 @@ class DemGenerate:
         else:
             self.itoim = SurfaceImageToImageMatch(
                 self.igc1,
-                self.surface_image1,
+                surface_image1,
                 self.igc2,
-                self.surface_image2,
+                surface_image2,
                 image_matcher,
             )
         self.ri = RayIntersect(self.igc1, self.igc2)
@@ -294,7 +294,7 @@ class DemGenerate:
             sstart = 0
             lend = self.igc1.number_line
             send = self.igc1.number_sample
-            arg = [lstart, sstart, lend, send, include_image]
+            arg: list[Any] = [lstart, sstart, lend, send, include_image]
         else:
             if isinstance(self.itoim, SurfaceImageToImageMatch):
                 mi = self.aoi.subset(
@@ -313,7 +313,7 @@ class DemGenerate:
                 arg = [lstart, sstart, lend, send, include_image]
         if pool is None:
             return self.surface_point(*arg)
-        arg = []
+        args: list[list[Any]] = []
         if isinstance(self.itoim, SurfaceImageToImageMatch):
             numy = self.aoi.number_y_pixel
             numx = self.aoi.number_x_pixel
@@ -325,7 +325,7 @@ class DemGenerate:
                 ystep = max(numy // multiprocessing.cpu_count(), 1)
             for x in range(0, numx, xstep):
                 for y in range(0, numy, ystep):
-                    arg.append([self.aoi.subset(x, y, xstep, ystep), include_image])
+                    args.append([self.aoi.subset(x, y, xstep, ystep), include_image])
         else:
             if lstart > sstart:
                 lstep = max((lend - lstart) // multiprocessing.cpu_count(), 1)
@@ -335,7 +335,7 @@ class DemGenerate:
                 sstep = max((send - sstart) // multiprocessing.cpu_count(), 1)
             for ls in range(lstart, lend, lstep):
                 for ss in range(sstart, send, sstep):
-                    arg.append(
+                    args.append(
                         [
                             ls,
                             ss,
@@ -345,7 +345,7 @@ class DemGenerate:
                         ]
                     )
         func = SurfacePointWrap(self)
-        res = pool.map(func, arg)
+        res = pool.map(func, args)
         return np.concatenate(res)
 
     def height_grid(

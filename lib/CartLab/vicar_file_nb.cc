@@ -141,6 +141,20 @@ void init_vicar_file(nb::module_& m)
           self.igc_glas_gfm(v);
         },
         doc("igc_glas_gfm"));
+    // The setters with a file type, which rsm_save_xml and
+    // igc_glas_gfm_save_xml (python/geocal/binding_extension.py) call.
+    c.def(
+        "_v_rsm",
+        [](VicarFile& self, const std::shared_ptr<Rsm>& V,
+           VicarFile::rsm_file_type File_type) { self.rsm(V, File_type); },
+        "V"_a, "File_type"_a, doc("rsm"));
+    c.def(
+        "_v_igc_glas_gfm",
+        [](VicarFile& self, const std::shared_ptr<ImageGroundConnection>& Igc,
+           VicarFile::glas_gfm_file_type File_type) {
+          self.igc_glas_gfm(Igc, File_type);
+        },
+        "Igc"_a, "File_type"_a, doc("igc_glas_gfm"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // The %extend of vicar_file.i; its %pythoncode (rsm_save_xml,

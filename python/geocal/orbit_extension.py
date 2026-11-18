@@ -59,8 +59,8 @@ def _kepler_orbit_from_tle(cls: type[KeplerOrbit], tle: str) -> KeplerOrbit:
     return KeplerOrbit(
         # min_valid_time and max_valid_time are static attributes that SWIG
         # adds after the class is defined
-        Time.min_valid_time,  # type: ignore[attr-defined]
-        Time.max_valid_time,  # type: ignore[attr-defined]
+        Time.min_valid_time,
+        Time.max_valid_time,
         epoch,
         a,
         ecc,
@@ -74,7 +74,7 @@ def _kepler_orbit_from_tle(cls: type[KeplerOrbit], tle: str) -> KeplerOrbit:
 # Python functions are added to SWIG classes below. mypy doesn't know
 # about attributes added after a class is defined, so those lines need
 # a type: ignore.
-KeplerOrbit.orbit_from_tle = classmethod(_kepler_orbit_from_tle)  # type: ignore[attr-defined]
+KeplerOrbit.orbit_from_tle = classmethod(_kepler_orbit_from_tle)  # type: ignore[assignment, method-assign]
 
 
 def _quat_from_principal_gp(
@@ -91,7 +91,7 @@ def _quat_from_principal_gp(
     quat_normalize(self.sc_to_cf)
 
 
-QuaternionOrbitData.quat_from_principal_gp = _quat_from_principal_gp  # type: ignore[attr-defined]
+QuaternionOrbitData.quat_from_principal_gp = _quat_from_principal_gp  # type: ignore[method-assign]
 
 
 def _quat_from_principal_gic(
@@ -108,10 +108,10 @@ def _quat_from_principal_gic(
     This variation takes the gp determined by the image coordinate in the
     given image"""
     gp = image.ground_coordinate(ic, dem)
-    self.quat_from_principal_gp(gp, twist=twist)  # type: ignore[attr-defined]
+    self.quat_from_principal_gp(gp, twist=twist)
 
 
-QuaternionOrbitData.quat_from_principal_gic = _quat_from_principal_gic  # type: ignore[attr-defined]
+QuaternionOrbitData.quat_from_principal_gic = _quat_from_principal_gic  # type: ignore[method-assign]
 
 
 def _principal_gp(
@@ -130,7 +130,7 @@ def _principal_gp(
     return gp, twist
 
 
-QuaternionOrbitData.principal_gp = _principal_gp  # type: ignore[attr-defined]
+QuaternionOrbitData.principal_gp = _principal_gp  # type: ignore[method-assign]
 
 
 def _principal_gic(
@@ -141,12 +141,10 @@ def _principal_gic(
     max_height: float = 9000,
 ) -> tuple[ImageCoordinate, float]:
     """Inverse of quat_from_principal_gic, returns ic and twist"""
-    gp, twist = self.principal_gp(  # type: ignore[attr-defined]
-        dem, resolution=resolution, max_height=max_height
-    )
+    gp, twist = self.principal_gp(dem, resolution=resolution, max_height=max_height)
     return image.coordinate(gp), twist
 
 
-QuaternionOrbitData.principal_gic = _principal_gic  # type: ignore[attr-defined]
+QuaternionOrbitData.principal_gic = _principal_gic  # type: ignore[method-assign]
 
 __all__ = []

@@ -54,7 +54,7 @@ if have_ibis_file:
     # Python functions are added to the bound classes below. mypy doesn't
     # know about attributes added after a class is defined, so those lines
     # need a type: ignore.
-    IbisFile.column = _column  # type: ignore[attr-defined]
+    IbisFile.column = _column  # type: ignore[method-assign]
     import geocal_cxx as _cxx
 
     for _n in ("byte", "half", "full", "float", "double", "string"):
@@ -68,13 +68,13 @@ def _getitem(self: IbisFile, index: tuple[int | slice, int | slice]) -> Any:
         r = range(*index[1].indices(self.number_col))
         if isinstance(index[0], slice):
             r2 = range(*index[0].indices(self.number_row))
-            return [[self.column(i)[j] for i in r] for j in r2]  # type: ignore[attr-defined]
-        return [self.column(i)[index[0]] for i in r]  # type: ignore[attr-defined]
-    return self.column(index[1])[index[0]]  # type: ignore[attr-defined]
+            return [[self.column(i)[j] for i in r] for j in r2]
+        return [self.column(i)[index[0]] for i in r]
+    return self.column(index[1])[index[0]]
 
 
 if have_ibis_file:
-    IbisFile.__getitem__ = _getitem  # type: ignore[misc]
+    IbisFile.__getitem__ = _getitem  # type: ignore[method-assign]
 
 
 def _setitem(
@@ -86,16 +86,16 @@ def _setitem(
             r2 = range(*index[0].indices(self.number_row))
             for i2, j2 in enumerate(r2):
                 for i1, j1 in enumerate(r):
-                    self.column(j1)[j2] = value[i2][i1]  # type: ignore[attr-defined]
+                    self.column(j1)[j2] = value[i2][i1]
             return
         for i1, j1 in enumerate(r):
-            self.column(j1)[index[0]] = value[i1]  # type: ignore[attr-defined]
+            self.column(j1)[index[0]] = value[i1]
         return
-    self.column(index[1])[index[0]] = value  # type: ignore[attr-defined]
+    self.column(index[1])[index[0]] = value
 
 
 if have_ibis_file:
-    IbisFile.__setitem__ = _setitem  # type: ignore[index]
+    IbisFile.__setitem__ = _setitem  # type: ignore[method-assign]
 
 
 def _shape(self: IbisFile) -> tuple[int, int]:
@@ -103,7 +103,7 @@ def _shape(self: IbisFile) -> tuple[int, int]:
 
 
 if have_ibis_file:
-    IbisFile.shape = property(_shape)  # type: ignore[attr-defined]
+    IbisFile.shape = property(_shape)  # type: ignore[assignment, method-assign]
 
 
 def _enter(self: IbisFile) -> IbisFile:
@@ -111,7 +111,7 @@ def _enter(self: IbisFile) -> IbisFile:
 
 
 if have_ibis_file:
-    IbisFile.__enter__ = _enter  # type: ignore[attr-defined]
+    IbisFile.__enter__ = _enter  # type: ignore[method-assign]
 
 
 def _exit(
@@ -124,18 +124,18 @@ def _exit(
 
 
 if have_ibis_file:
-    IbisFile.__exit__ = _exit  # type: ignore[attr-defined]
+    IbisFile.__exit__ = _exit  # type: ignore[method-assign]
 
 
 def _create(fname: str, data: np.ndarray, type: str = "DOUB") -> None:
     """Create a ibis file that exactly contains the given array, all of
     the given type."""
     # __enter__, __exit__ and __setitem__ are added to IbisFile above
-    with IbisFile(fname, data.shape[0], [type] * data.shape[1]) as f:  # type: ignore[attr-defined]
+    with IbisFile(fname, data.shape[0], [type] * data.shape[1]) as f:
         f[:, :] = data
 
 
 if have_ibis_file:
-    IbisFile.create = staticmethod(_create)  # type: ignore[attr-defined]
+    IbisFile.create = staticmethod(_create)  # type: ignore[method-assign]
 
 __all__ = []

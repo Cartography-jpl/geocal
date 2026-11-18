@@ -23,13 +23,9 @@ _view_names = [
 ]
 
 
-# Runs on rifle with the afids data (2026-11-15), and fails in its first step:
-# shelve_airmspi_igc pickles an AirMspiIgc, which fails on self.title
-# (bug triage #59, Phase 6). Not strict, since the program may then hit more.
-@pytest.mark.xfail(
-    strict=False,
-    reason="AirMspiIgc pickle fails on title (bug_triage_2026-11.md #59, Phase 6)",
-)
+# Runs on rifle with the afids data (in build-mspi-shared, for AirMspiIgc).
+# Under SWIG it failed in its first step, shelve_airmspi_igc, pickling an
+# AirMspiIgc (bug triage #59, fixed in Phase 6).
 @pytest.mark.long_test
 @require_hdf5
 @require_vicar

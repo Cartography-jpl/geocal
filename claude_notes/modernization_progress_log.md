@@ -2952,3 +2952,13 @@ Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit 
 * `make check` 214/214; pytest 1877 passed, 0 failed, 0 xfailed; nothing unexpected against the SWIG baseline
   after the step 7 entries; clang-tidy clean on the changed files; build with no warnings.
 
+## 2026-11-17: Phase 6 step 7, the rest (stack trace, `airmspi_dem`)
+
+* `python/tests/unit/exception_stacktrace_test.py`: a python `Orbit` subclass whose `orbit_data` (called from C++
+  by `OrbitTimeShift`) triggers a C++ range error; `e.cpp_exception.stacktrace()` has `KeplerOrbit::orbit_data`
+  (where it was made), the `PyOrbit` trampoline and `OrbitTimeShift::orbit_data` (the C++ caller), with python
+  interpreter frames between. In a subprocess, as the skeleton's (the first trace loads every library's debug
+  information). In the optimized build geocal's frames have names but no file and line.
+* `airmspi_dem_test.py`: the #59 xfail removed (#59 is fixed). It only runs on rifle (the AirMSPI data, in
+  build-mspi-shared with `--run-long`), where it has never got past its first step: part of rifle's end of phase run.
+

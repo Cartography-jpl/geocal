@@ -1940,8 +1940,12 @@ convert); rifle converts `sba_test.py`'s `tp_data.db` before pulling it.
 *Step 7 part 1 done 2026-11-17* (log): the triage rows #66, #72–#77 (tested
 in `binding_triage_test.py`, or closed with the reason), a returned-array
 lifetime bug found on the way (rules library), and C++ `TypeError` at the
-seven type checks. Next: the rest of step 7 (the stack trace through a
-python subclass, `airmspi_dem`), then steps 8 to 10.
+seven type checks. *Step 7 done 2026-11-17:* the stack trace test through a
+python subclass (`exception_stacktrace_test.py`), and `airmspi_dem_test.py`
+without its #59 xfail. **For rifle's end of phase run:** `airmspi_dem` has
+never run past its first step; run `airmspi_dem_test.py` with `--run-long`
+in build-mspi-shared (only rifle has the data), and convert `sba_test.py`'s
+`tp_data.db` before pulling step 6 (log). Next: steps 8 to 10.
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",
@@ -2244,7 +2248,7 @@ step 4 below installs the new package. New in this phase:
 6. *Done 2026-11-17* (log). **Shelves and pickles:** `cxx_shelve`, the shim with the golden `.db`
    and `.json` shelves (`unit_test_data/golden/python`), the director
    shelves, `rpc_example.pkl`.
-7. *Part 1 done 2026-11-17* (the triage rows, `TypeError`). **The inherited and cleanup items** below (the triage rows, `TypeError`,
+7. *Done 2026-11-17* (log; `airmspi_dem` runs on rifle at the end of phase). **The inherited and cleanup items** below (the triage rows, `TypeError`,
    the stack trace through a python subclass, `airmspi_dem`).
 8. **Typing and documentation:** the stubs from `nanobind.stubgen`,
    `python/geocal/__init__.pyi`, the mypy overrides in `pyproject.toml`

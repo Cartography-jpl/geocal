@@ -3052,3 +3052,39 @@ env/osx is not solved (no Mac; its compiler package names are a guess). The pins
 3.14.7, numpy 2.5.2, Boost 1.92) are now held only by the locks. Not yet installed: `make -C env update-env` and
 `make install` come before the end of phase checks (frenchpeas), and after the pull on rifle. Plan §12 updated, with a
 reminder to evaluate the metapackage in the other repositories.
+
+## 2026-11-17: Phase 6 step 10, the clang-tidy checks held back for SWIG
+
+`modernize-avoid-c-arrays`, `performance-unnecessary-value-param` and `modernize-pass-by-value` are on in
+`.clang-tidy`; `make lint`: no findings in 660 files. Three commits:
+
+* `f8e8d87a`: the value parameter checks (246 findings), clang-tidy's own fixes (exported per file and applied with
+  `clang-apply-replacements`; duplicate `#include <utility>` and `std::move(std::move(x))` from headers fixed by
+  several TUs cleaned up). By hand: the resampler template declarations, and two bindings that named the old
+  signatures (`TimeWithDerivative.time_pgs`, `AirMspiOrbit.nav_data`). A second round of findings came from fixes
+  that met (a parameter made `const&` in one TU, a `std::move` into it added in another); fixed in part 3.
+* `28beb775`: `Matrix<T, D>` (`std::array` of `std::array`) in `geocal_matrix.h`. `ci_to_cf`, `ci_to_cf_with_vel`,
+  `cf_to_ci_with_vel` and the `ToolkitCoordinateInterface` matrix functions return the matrix instead of filling a
+  `double[N][N]`; `SpiceHelper::m` and `m2`, static buffers shared by every caller, are gone (the conversion functions
+  return the matrix). The python bindings return the same numpy arrays. The `constexpr char[]` format strings are
+  `std::string_view`.
+* `4334adb3`: the other C arrays (318 at the start), `std::array` (`std::to_array` for the test tables), `.data()`
+  for C library buffers. `as_c_array` (R x C and 1-D) is the one place the C array type is spelled, with a NOLINT:
+  SPICE's matrix and `[][3]` arguments, and the archives of `LocalRcParameter::cf_to_rc` and
+  `RsmLowOrderPolynomial`'s `pline`/`psamp` (a `std::array` archives with an extra `elems` level), so
+  `golden-check` (`write_identical` too) passes unchanged. Found on the way: the VICAR label check read an
+  uninitialized buffer on a file shorter than 8 bytes; `DummyToolkitCoordinateInterface` (no SPICE and no SDP)
+  doesn't implement every pure virtual, so that configuration can't compile (SPICE is required, so it is dead code;
+  for review pass 2).
+* **One decision for the maintainer**: `Time` is in `performance-unnecessary-value-param.AllowedTypes`. The only
+  findings it covers are two virtual `Orbit` functions (`OrbitQuaternionList::orbit_data_create`, its
+  `sc_look_vector` override); fixing them means `const Time&` through the whole virtual `Orbit` hierarchy (about 30
+  declarations, ECOSTRESS, the trampolines), and a derived class without `override` would silently stop
+  overriding. `Time` is 16 bytes. The alternative is open.
+* The header filter names `cxx_python_rules/lib` and `cxx_python_rules/nanobind` as the skeleton's does (it named
+  `swig_rules/lib` and excluded `bindings/`).
+
+Checks: build with no warnings, 214/214 C++ tests (with the ECOSTRESS compile), `golden-check`, `format-check`,
+`make lint`; python 1879 passed, nothing unexpected against the SWIG baseline; `make mypy` clean.
+`RELEASE_NOTES_2.0.md` has the C++ matrix API change. Not checked here: the sources compiled only on rifle (MSP,
+MSPI-Shared) were not linted; rifle's `make lint` may find C arrays there.

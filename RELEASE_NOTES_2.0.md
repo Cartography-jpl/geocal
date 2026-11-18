@@ -209,6 +209,43 @@ Python:
 Archives are unchanged: old archives load, and an object is written with
 the same bytes as before.
 
+### Fixed size matrices are `Matrix<T, D>` (`std::array`), returned by value
+
+C++ only (python is unchanged: `ci_to_cf` and the others still return a
+numpy array). `geocal_matrix.h` has `Matrix<T, D>`, a `std::array` of
+`std::array` indexed `m[row][column]` like the C array it replaces, and
+the functions that filled a `double[3][3]` or `double[6][6]` argument now
+return the matrix:
+
+- `CartesianInertial::ci_to_cf(T)` and `ci_to_cf_with_vel(T)`,
+  `CartesianFixed::ci_to_cf(T)` and `cf_to_ci_with_vel(T)` (and their
+  overrides): `Matrix<double, 3> m = eci.ci_to_cf(t);` instead of
+  `double m[3][3]; eci.ci_to_cf(t, m);`. A class deriving from
+  `CartesianInertial` or `CartesianFixed` changes its overrides the same
+  way.
+- `ToolkitCoordinateInterface::to_fixed(Body_id, T)`,
+  `to_fixed_with_vel` and `to_inertial_with_vel` likewise.
+- `SpiceHelper::conversion_matrix`, `conversion_matrix2`,
+  `cartesian_inertial_to_cartesian_fixed`(`2`) and
+  `cartesian_fixed_to_cartesian_inertial2` return the matrix;
+  `SpiceHelper::m` and `SpiceHelper::m2`, the static buffers they used to
+  fill, are gone. `SdpHelper::convert_to_ecr(T)` returns it too.
+- `matrix_to_quaternion`, `mul` and `mul_t` take a `Matrix`; `mat_copy`
+  and `mat_t_copy` are gone (assign the matrix).
+- `LocalRcParameter::cf_to_rc` is a `Matrix<double, 3>`,
+  `RsmLowOrderPolynomial`'s coefficients are `std::array<double, 10>`.
+  Their archives are unchanged.
+- `as_c_array(m)` gives the matrix as the `T[R][C]` C array, for a C
+  library that takes one.
+
+Some functions take `const T&` instead of a copy (clang-tidy's
+`performance-unnecessary-value-param` and `modernize-pass-by-value`):
+callers don't change, but code that names a signature (a function
+pointer, `nb::overload_cast<...>`) does, e.g.
+`TimeWithDerivative::time_pgs(const AutoDerivative<double>&)` and
+`AirMspiOrbit::nav_data(const Time&)`. Virtual functions that take a
+`Time` are unchanged.
+
 ### `std::shared_ptr` instead of `boost::shared_ptr`
 
 C++: GeoCal uses the standard smart pointers everywhere:

@@ -108,14 +108,27 @@ def test_spice_data_too_long(isolated_dir, spice_reset):
     # package does when it installs geocal.ker
     with open(f"{sdata}/geocal.ker") as fh:
         ktext = fh.read()
-    start = ktext.index("PATH_VALUES")
-    end = ktext.index(")", start) + 1
-    with open(f"{d}/geocal.ker", "w") as fh:
-        fh.write(
+    path_values = f"PATH_VALUES = (\n  {kernel_string_values(d)}\n)"
+    if "PATH_VALUES" in ktext:
+        start = ktext.index("PATH_VALUES")
+        end = ktext.index(")", start) + 1
+        ktext = ktext[:start] + path_values + ktext[end:]
+    else:
+        # The unit_test_data geocal.ker (make installcheck) lists the
+        # kernels relative to its directory: add the path symbol.
+        start = ktext.index("KERNELS_TO_LOAD")
+        end = ktext.index(")", start) + 1
+        kernels = ktext[start:end].replace("'", "'$A/", 1)
+        kernels = kernels.replace(",\n  '", ",\n  '$A/")
+        ktext = (
             ktext[:start]
-            + f"PATH_VALUES = (\n  {kernel_string_values(d)}\n)"
+            + path_values
+            + "\nPATH_SYMBOLS = ( 'A' )\n"
+            + kernels
             + ktext[end:]
         )
+    with open(f"{d}/geocal.ker", "w") as fh:
+        fh.write(ktext)
     os.environ["SPICEDATA"] = d
     SpiceHelper.spice_setup("geocal.ker", True)
     assert SpiceHelper.kernel_loaded(f"{d}/geocal.ker")

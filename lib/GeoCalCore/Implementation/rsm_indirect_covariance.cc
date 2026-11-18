@@ -1,4 +1,5 @@
 #include "rsm_indirect_covariance.h"
+#include <string_view>
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 #include <memory>
@@ -21,7 +22,7 @@ GEOCAL_IMPLEMENT(RsmIndirectCovariance);
 #endif
 
 namespace {
-constexpr char f_format[] = "{:<80}{:<40}{:<40}";
+constexpr std::string_view f_format = "{:<80}{:<40}{:<40}";
 } // namespace
 
 //-----------------------------------------------------------------------

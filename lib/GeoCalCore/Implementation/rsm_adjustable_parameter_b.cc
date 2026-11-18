@@ -1,4 +1,5 @@
 #include "rsm_adjustable_parameter_b.h"
+#include <string_view>
 #include "rsm_id.h"
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
@@ -46,9 +47,9 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameterB);
 //-----------------------------------------------------------------------
 
 namespace {
-constexpr char numint[] = "{:02d}";
-constexpr char num_format[] = "{:+21.14E}";
-constexpr char numpow[] = "{:1d}{:1d}{:1d}";
+constexpr std::string_view numint = "{:02d}";
+constexpr std::string_view num_format = "{:+21.14E}";
+constexpr std::string_view numpow = "{:1d}{:1d}{:1d}";
 } // namespace
 
 std::string RsmBParameterDesc::rsm_b_parm_tre_string() const
@@ -71,7 +72,7 @@ std::string RsmBParameterDesc::rsm_b_parm_tre_string() const
     res += str_check_size(
         std::format(num_format, gconv->parameter()->cf_offset[i]), 21);
   // This is column major order
-  for(int j = 0; j < 3; ++j)
+  for(std::size_t j = 0; j < 3; ++j)
     for(auto& i : gconv->parameter()->cf_to_rc)
       res += str_check_size(std::format(num_format, i[j]), 21);
   std::string apbase = (using_basis() ? "Y" : "N");
@@ -114,7 +115,7 @@ void RsmBParameterDesc::rsm_b_parm_read_tre_string(std::istream& In)
   for(std::size_t i = 0; i < 3; ++i)
     lp->cf_offset[i] = read_size<double>(In, 21);
   // Column major order
-  for(int j = 0; j < 3; ++j)
+  for(std::size_t j = 0; j < 3; ++j)
     for(auto& i : lp->cf_to_rc)
       i[j] = read_size<double>(In, 21);
   cconv = std::make_shared<LocalRcConverter>(lp);

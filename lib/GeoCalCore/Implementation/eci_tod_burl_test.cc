@@ -44,11 +44,9 @@ BOOST_AUTO_TEST_CASE(without_carto)
 #endif
   Time t = Time::time_acs(215077459.471879);
   EciTodBurl eci_tod(3435100.496, 945571.538, -6053387.573);
-  double m[3][3];
-  double m6[6][6];
   BOOST_CHECK_THROW(eci_tod.convert_to_cf(t), Exception);
-  BOOST_CHECK_THROW(eci_tod.ci_to_cf(t, m), Exception);
-  BOOST_CHECK_THROW(eci_tod.ci_to_cf_with_vel(t, m6), Exception);
+  BOOST_CHECK_THROW(eci_tod.ci_to_cf(t), Exception);
+  BOOST_CHECK_THROW(eci_tod.ci_to_cf_with_vel(t), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(surface_intersect_and_print)

@@ -24,7 +24,7 @@ public:
   static std::string to_string(const Time& T);
   static void convert_to_eci(const Time& T, const CartesianFixed& From,
                              CartesianInertial& To);
-  static void convert_to_ecr(const Time& T, double Ci_to_cf[3][3]);
+  static Matrix<double, 3> convert_to_ecr(const Time& T);
   static void convert_to_ecr(const Time& T, const CartesianInertial& From,
                              CartesianFixed& To);
   static bool sdp_available();
@@ -43,11 +43,9 @@ public:
   void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
                    const std::array<double, 3>& Vel_cf, CartesianInertial& To,
                    std::array<double, 3>& Vel_ci) override;
-  void to_fixed(int Body_id, const Time& T, double Ci_to_cf[3][3]) override;
-  void to_fixed_with_vel(int Body_id, const Time& T,
-                         double Ci_to_cf[6][6]) override;
-  void to_inertial_with_vel(int Body_id, const Time& T,
-                            double Cf_to_ci[6][6]) override;
+  Matrix<double, 3> to_fixed(int Body_id, const Time& T) override;
+  Matrix<double, 6> to_fixed_with_vel(int Body_id, const Time& T) override;
+  Matrix<double, 6> to_inertial_with_vel(int Body_id, const Time& T) override;
   void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,
                 CartesianFixed& To) override;
   void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,

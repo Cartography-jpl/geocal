@@ -132,8 +132,8 @@ std::shared_ptr<OrbitData> SpotOrbit::orbit_data(Time T) const
   x[1] /= t;
   x[2] /= t;
   cross(z, x, y);
-  double orb_to_cf_m[3][3] = {
-      {x[0], y[0], z[0]}, {x[1], y[1], z[1]}, {x[2], y[2], z[2]}};
+  Matrix<double, 3> orb_to_cf_m = {
+      {{x[0], y[0], z[0]}, {x[1], y[1], z[1]}, {x[2], y[2], z[2]}}};
   boost::math::quaternion<double> orb_to_cf = matrix_to_quaternion(orb_to_cf_m);
 
   //-----------------------------------------------------------------------

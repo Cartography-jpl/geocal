@@ -1,4 +1,5 @@
 #include "rsm_adjustable_parameter.h"
+#include <string_view>
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 #include "ostream_pad.h"
@@ -34,7 +35,7 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameter);
 //-----------------------------------------------------------------------
 
 namespace {
-constexpr char f_format[] = "{:<80}{:<40}{:<40}";
+constexpr std::string_view f_format = "{:<80}{:<40}{:<40}";
 } // namespace
 
 //-----------------------------------------------------------------------

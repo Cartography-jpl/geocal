@@ -47,19 +47,12 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(distance(*local_gp, *gp3) < 1e-3);
 }
 
-namespace {
-double dot3(const double* a, const double* b)
-{
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
-}
-
 BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
 {
   // For every choice the rows of cf_to_rc are orthonormal (x, y, z), right
   // handed, and z is the look direction at the origin.
   using LP = LocalRcParameter;
-  LP::CoordinateCreation choices[] = {
+  std::array<LP::CoordinateCreation, 4> choices = {
       LP::FOLLOW_SAMPLE_LOCAL, LP::FOLLOW_LINE_LOCAL, LP::FOLLOW_SAMPLE_FULL,
       LP::FOLLOW_LINE_FULL};
   ImageCoordinate ic(igc->number_line() / 2, igc->number_sample() / 2);
@@ -71,20 +64,19 @@ BOOST_AUTO_TEST_CASE(axes_for_each_creation_choice)
   for(std::size_t i = 0; i < 3; ++i)
     look[i] =
         g1->convert_to_cf()->position[i] - g0->convert_to_cf()->position[i];
-  double lnorm = sqrt(dot3(&look[0], &look[0]));
+  double lnorm = norm(look);
   for(auto& choice : choices) {
     LP lp(*igc, 5.0, -1, -1, choice);
-    for(int i = 0; i < 3; ++i)
-      for(int j = 0; j < 3; ++j)
+    for(std::size_t i = 0; i < 3; ++i)
+      for(std::size_t j = 0; j < 3; ++j)
         BOOST_CHECK_SMALL(
-            dot3(lp.cf_to_rc[i], lp.cf_to_rc[j]) - (i == j ? 1.0 : 0.0), 1e-10);
+            dot(lp.cf_to_rc[i], lp.cf_to_rc[j]) - (i == j ? 1.0 : 0.0), 1e-10);
     // z is along the look direction
-    for(int i = 0; i < 3; ++i)
-      BOOST_CHECK_CLOSE(lp.cf_to_rc[2][i],
-                        look[static_cast<std::size_t>(i)] / lnorm, 1e-6);
+    for(std::size_t i = 0; i < 3; ++i)
+      BOOST_CHECK_CLOSE(lp.cf_to_rc[2][i], look[i] / lnorm, 1e-6);
     // x cross y = z
-    const double* x = lp.cf_to_rc[0];
-    const double* y = lp.cf_to_rc[1];
+    const std::array<double, 3>& x = lp.cf_to_rc[0];
+    const std::array<double, 3>& y = lp.cf_to_rc[1];
     BOOST_CHECK_SMALL(x[1] * y[2] - x[2] * y[1] - lp.cf_to_rc[2][0], 1e-10);
     BOOST_CHECK_SMALL(x[2] * y[0] - x[0] * y[2] - lp.cf_to_rc[2][1], 1e-10);
     BOOST_CHECK_SMALL(x[0] * y[1] - x[1] * y[0] - lp.cf_to_rc[2][2], 1e-10);
@@ -189,7 +181,10 @@ BOOST_AUTO_TEST_CASE(converter)
   for(int i = 0; i < 3; ++i) {
     BOOST_CHECK_CLOSE(cfad.value()(i), cf_plain(i), 1e-8);
     for(int j = 0; j < 3; ++j)
-      BOOST_CHECK_CLOSE(cfad.jacobian()(i, j) + 1.0, lp->cf_to_rc[j][i] + 1.0,
+      BOOST_CHECK_CLOSE(cfad.jacobian()(i, j) + 1.0,
+                        lp->cf_to_rc[static_cast<std::size_t>(j)]
+                                    [static_cast<std::size_t>(i)] +
+                            1.0,
                         1e-8);
   }
   // And back
@@ -204,9 +199,12 @@ BOOST_AUTO_TEST_CASE(converter)
   BOOST_CHECK_CLOSE(ya.value(), 6.0, 1e-6);
   BOOST_CHECK_CLOSE(za.value(), 7.0, 1e-6);
   for(int j = 0; j < 3; ++j) {
-    BOOST_CHECK_CLOSE(xa.gradient()(j) + 1.0, lp->cf_to_rc[0][j] + 1.0, 1e-8);
-    BOOST_CHECK_CLOSE(ya.gradient()(j) + 1.0, lp->cf_to_rc[1][j] + 1.0, 1e-8);
-    BOOST_CHECK_CLOSE(za.gradient()(j) + 1.0, lp->cf_to_rc[2][j] + 1.0, 1e-8);
+    BOOST_CHECK_CLOSE(xa.gradient()(j) + 1.0,
+                      lp->cf_to_rc[0][static_cast<std::size_t>(j)] + 1.0, 1e-8);
+    BOOST_CHECK_CLOSE(ya.gradient()(j) + 1.0,
+                      lp->cf_to_rc[1][static_cast<std::size_t>(j)] + 1.0, 1e-8);
+    BOOST_CHECK_CLOSE(za.gradient()(j) + 1.0,
+                      lp->cf_to_rc[2][static_cast<std::size_t>(j)] + 1.0, 1e-8);
   }
 }
 

@@ -1,4 +1,5 @@
 #include "rsm_polynomial.h"
+#include <string_view>
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 using namespace GeoCal;
@@ -401,8 +402,8 @@ void RsmPolynomial::print(std::ostream& Os) const
 }
 
 namespace {
-constexpr char sizeformat[] = "{:01d}{:01d}{:01d}{:03d}";
-constexpr char coeffformat[] = "{:+21.14E}";
+constexpr std::string_view sizeformat = "{:01d}{:01d}{:01d}{:03d}";
+constexpr std::string_view coeffformat = "{:+21.14E}";
 } // namespace
 
 //-----------------------------------------------------------------------

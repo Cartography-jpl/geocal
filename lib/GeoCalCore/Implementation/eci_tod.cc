@@ -62,10 +62,9 @@ std::shared_ptr<CartesianFixed> EciTod::convert_to_cf(const Time& T) const
 /// Ecr to EciTod.
 //-----------------------------------------------------------------------
 
-void EciTod::ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const
+Matrix<double, 3> EciTod::ci_to_cf(const Time& T) const
 {
-  SpiceHelper::conversion_matrix("ECI_TOD", "ITRF93", T);
-  mat_copy(SpiceHelper::m, Ci_to_cf);
+  return SpiceHelper::conversion_matrix("ECI_TOD", "ITRF93", T);
 }
 
 //-----------------------------------------------------------------------
@@ -73,10 +72,9 @@ void EciTod::ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const
 /// this will convert Ecr to EciTod.
 //-----------------------------------------------------------------------
 
-void EciTod::ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const
+Matrix<double, 6> EciTod::ci_to_cf_with_vel(const Time& T) const
 {
-  SpiceHelper::conversion_matrix2("ECI_TOD", "ITRF93", T);
-  mat_copy(SpiceHelper::m2, Ci_to_cf);
+  return SpiceHelper::conversion_matrix2("ECI_TOD", "ITRF93", T);
 }
 
 //-----------------------------------------------------------------------

@@ -20,11 +20,32 @@ namespace GeoCal {
 */
 
 //-----------------------------------------------------------------------
+/// A small fixed size square matrix, indexed m[row][column] like the C
+/// array it replaces.
+//-----------------------------------------------------------------------
+
+template<class T, std::size_t D> using Matrix = std::array<std::array<T, D>, D>;
+
+//-----------------------------------------------------------------------
+/// The matrix as the C array T[D][D] it has the layout of: for C
+/// libraries that take one (SPICE's SpiceDouble[3][3]), and to
+/// serialize it in the format archives written when the matrix was a C
+/// array have.
+//-----------------------------------------------------------------------
+
+template<class T, std::size_t D> inline auto& as_c_array(Matrix<T, D>& M)
+{
+  static_assert(sizeof(Matrix<T, D>) == D * D * sizeof(T));
+  // NOLINTNEXTLINE(modernize-avoid-c-arrays): the C array type is the point
+  return *reinterpret_cast<T(*)[D][D]>(M.data());
+}
+
+//-----------------------------------------------------------------------
 /// Multiply a fixed size matrix with a vector. On exit res = m * x
 //-----------------------------------------------------------------------
 
 template<class T, std::size_t D>
-inline void mul(const T m[D][D], const std::array<T, D>& x,
+inline void mul(const Matrix<T, D>& m, const std::array<T, D>& x,
                 std::array<T, D>& res)
 {
   for(std::size_t i = 0; i < D; ++i) {
@@ -48,36 +69,12 @@ inline void cross(const std::array<T, 3>& x, const std::array<T, 3>& y,
 }
 
 //-----------------------------------------------------------------------
-/// Copy a matrix. On exit, mcopy = m
-//-----------------------------------------------------------------------
-
-template<class T, std::size_t D>
-inline void mat_copy(const T m[D][D], T mcopy[D][D])
-{
-  for(std::size_t i = 0; i < D; ++i)
-    for(std::size_t j = 0; j < D; ++j)
-      mcopy[i][j] = m[i][j];
-}
-
-//-----------------------------------------------------------------------
-/// Copy a matrix transpose. On exit, mcopy = m^t
-//-----------------------------------------------------------------------
-
-template<class T, std::size_t D>
-inline void mat_t_copy(const T m[D][D], T mcopy[D][D])
-{
-  for(std::size_t i = 0; i < D; ++i)
-    for(std::size_t j = 0; j < D; ++j)
-      mcopy[i][j] = m[j][i];
-}
-
-//-----------------------------------------------------------------------
 /// Multiply a transpose of a fixed size matrix with a vector. On exit
 /// res = m^t * x
 //-----------------------------------------------------------------------
 
 template<class T, std::size_t D>
-inline void mul_t(const T m[D][D], const std::array<T, D>& x,
+inline void mul_t(const Matrix<T, D>& m, const std::array<T, D>& x,
                   std::array<T, D>& res)
 {
   for(std::size_t i = 0; i < D; ++i) {

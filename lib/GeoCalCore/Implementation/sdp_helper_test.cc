@@ -40,8 +40,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(e_ecr->position[0], e_ecr_start->position[0], 1e-4);
   BOOST_CHECK_CLOSE(e_ecr->position[1], e_ecr_start->position[1], 1e-4);
   BOOST_CHECK_CLOSE(e_ecr->position[2], e_ecr_start->position[2], 1e-4);
-  double ci_to_cf[3][3];
-  e_eci->ci_to_cf(t, ci_to_cf);
+  Matrix<double, 3> ci_to_cf = e_eci->ci_to_cf(t);
   std::array<double, 3> eci_arr{};
   mul_t(ci_to_cf, e_ecr->position, eci_arr);
   BOOST_CHECK_CLOSE(eci_arr[0], e_eci->position[0], 1e-4);

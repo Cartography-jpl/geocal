@@ -1,4 +1,5 @@
 #include "rsm_low_order_polynomial.h"
+#include <string_view>
 #include "image_ground_connection.h"
 #include "coordinate_converter.h"
 #include "geocal_linear_algebra.h"
@@ -198,7 +199,7 @@ void RsmLowOrderPolynomial::fit(const ImageGroundConnection& Igc,
 }
 
 namespace {
-constexpr char coeffformat[] = "{:+21.14E}";
+constexpr std::string_view coeffformat = "{:+21.14E}";
 } // namespace
 
 //-----------------------------------------------------------------------

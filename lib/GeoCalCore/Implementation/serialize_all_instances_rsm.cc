@@ -67,10 +67,7 @@ std::shared_ptr<LocalRcParameter> local_rc_parameter()
   auto p = std::make_shared<LocalRcParameter>();
   // A rotation about z by 30 degrees
   double c = 0.86602540378443865, s = 0.5;
-  double r[3][3] = {{c, -s, 0}, {s, c, 0}, {0, 0, 1}};
-  for(int i = 0; i < 3; ++i)
-    for(int j = 0; j < 3; ++j)
-      p->cf_to_rc[i][j] = r[i][j];
+  p->cf_to_rc = {{{c, -s, 0}, {s, c, 0}, {0, 0, 1}}};
   p->cf_offset[0] = -2.5e6;
   p->cf_offset[1] = 4.75e6;
   p->cf_offset[2] = 3.25e6;

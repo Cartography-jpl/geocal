@@ -1,4 +1,5 @@
 #include "orbit_des.h"
+#include <string_view>
 #include "ostream_pad.h"
 #include "ecr.h"
 #include "eci.h"
@@ -376,12 +377,12 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
 }
 
 namespace {
-constexpr char frontpart[] = "{:01d}{:01d}";
-constexpr char largangeorder[] = "{:01d}";
-constexpr char nextpart[] = "{:01d}{:01d}{:013.9f}{:>8}{:>16}{:05d}";
-constexpr char numformat[] = "{:+012.2f}";
-constexpr char attnumformat[] = "{:+18.15f}";
-constexpr char resformat[] = "{:09d}";
+constexpr std::string_view frontpart = "{:01d}{:01d}";
+constexpr std::string_view largangeorder = "{:01d}";
+constexpr std::string_view nextpart = "{:01d}{:01d}{:013.9f}{:>8}{:>16}{:05d}";
+constexpr std::string_view numformat = "{:+012.2f}";
+constexpr std::string_view attnumformat = "{:+18.15f}";
+constexpr std::string_view resformat = "{:09d}";
 } // namespace
 
 //-----------------------------------------------------------------------

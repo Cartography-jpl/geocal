@@ -1,4 +1,5 @@
 #include "rsm_multi_section.h"
+#include <string_view>
 #include "image_ground_connection.h"
 #include "coordinate_converter.h"
 #include "geocal_serialize_support.h"
@@ -493,7 +494,7 @@ const std::shared_ptr<RsmBase>& RsmMultiSection::section_xyz(double X, double Y,
 }
 
 namespace {
-constexpr char secformat[] = "{:03d}{:03d}{:03d}{:+21.14E}{:+21.14E}";
+constexpr std::string_view secformat = "{:03d}{:03d}{:03d}{:+21.14E}{:+21.14E}";
 } // namespace
 
 //-----------------------------------------------------------------------

@@ -32,8 +32,6 @@ extern "C" {
 
 using namespace GeoCal;
 
-double SpiceHelper::m[3][3];
-double SpiceHelper::m2[6][6];
 std::vector<std::filesystem::path> SpiceHelper::kernel_list;
 // -1 triggers spice_setup to run the first time.
 pid_t SpiceHelper::pid = -1;
@@ -686,8 +684,7 @@ void SpiceHelper::conversion(const std::string& From, const std::string& To,
                              const Time& T, const std::array<double, 3>& pin,
                              std::array<double, 3>& pout)
 {
-  conversion_matrix(From, To, T);
-  mul(m, pin, pout);
+  mul(conversion_matrix(From, To, T), pin, pout);
 }
 
 //-----------------------------------------------------------------------
@@ -698,8 +695,7 @@ void SpiceHelper::conversion(const std::string& From, const std::string& To,
                              const Time& T, const std::array<double, 6>& pin,
                              std::array<double, 6>& pout)
 {
-  conversion_matrix2(From, To, T);
-  mul(m2, pin, pout);
+  mul(conversion_matrix2(From, To, T), pin, pout);
 }
 
 //-----------------------------------------------------------------------
@@ -870,24 +866,25 @@ boost::math::quaternion<double>
 SpiceHelper::conversion_quaternion(const std::string& From,
                                    const std::string& To, const Time& T)
 {
-  conversion_matrix(From, To, T);
-  return matrix_to_quaternion(m);
+  return matrix_to_quaternion(conversion_matrix(From, To, T));
 }
 
 //-----------------------------------------------------------------------
 /// Return matrix that converts between the two named coordinate
-/// system. To avoid making a second copy, we return the data in
-/// SpiceHelper::m.
+/// system.
 //-----------------------------------------------------------------------
 
-void SpiceHelper::conversion_matrix(const std::string& From,
-                                    const std::string& To, const Time& T)
+Matrix<double, 3> SpiceHelper::conversion_matrix(const std::string& From,
+                                                 const std::string& To,
+                                                 const Time& T)
 {
 #ifdef HAVE_SPICE
   spice_setup();
+  Matrix<double, 3> res;
   pxform_c(const_cast<char*>(From.c_str()), const_cast<char*>(To.c_str()),
-           T.et(), m);
+           T.et(), as_c_array(res));
   spice_error_check();
+  return res;
 #else
   throw SpiceNotAvailableException();
 #endif
@@ -895,18 +892,20 @@ void SpiceHelper::conversion_matrix(const std::string& From,
 
 //-----------------------------------------------------------------------
 /// Return matrix that converts between the two named coordinate
-/// system, including velocify. To avoid making a second copy, we
-/// return the data in SpiceHelper::m2.
+/// system, including velocity.
 //-----------------------------------------------------------------------
 
-void SpiceHelper::conversion_matrix2(const std::string& From,
-                                     const std::string& To, const Time& T)
+Matrix<double, 6> SpiceHelper::conversion_matrix2(const std::string& From,
+                                                  const std::string& To,
+                                                  const Time& T)
 {
 #ifdef HAVE_SPICE
   spice_setup();
+  Matrix<double, 6> res;
   sxform_c(const_cast<char*>(From.c_str()), const_cast<char*>(To.c_str()),
-           T.et(), m2);
+           T.et(), as_c_array(res));
   spice_error_check();
+  return res;
 #else
   throw SpiceNotAvailableException();
 #endif
@@ -1029,37 +1028,35 @@ std::string SpiceHelper::fixed_frame_name(int Body_id)
 
 //-----------------------------------------------------------------------
 /// Return matrix that converts from CartesianInertial to
-/// CartesianFixed. To avoid making a second copy, we return the data
-/// in SpiceHelper::m. Since this is only called by
-/// SpiceToolkitCoordinateInterface, this slightly awkward interface
-/// is worth the small performance advantage.
+/// CartesianFixed.
 //-----------------------------------------------------------------------
 
-void SpiceHelper::cartesian_inertial_to_cartesian_fixed(int Body_id,
-                                                        const Time& T)
+Matrix<double, 3>
+SpiceHelper::cartesian_inertial_to_cartesian_fixed(int Body_id, const Time& T)
 {
-  conversion_matrix("J2000", fixed_frame_name(Body_id), T);
+  return conversion_matrix("J2000", fixed_frame_name(Body_id), T);
 }
 
 //-----------------------------------------------------------------------
 /// Return matrix that converts from CartesianInertial to
-/// CartesianFixed including velocity. To avoid making a second copy,
-/// we return the data
-/// in SpiceHelper::m2. Since this is only called by
-/// SpiceToolkitCoordinateInterface, this slightly awkward interface
-/// is worth the small performance advantage.
+/// CartesianFixed including velocity.
 //-----------------------------------------------------------------------
 
-void SpiceHelper::cartesian_inertial_to_cartesian_fixed2(int Body_id,
-                                                         const Time& T)
+Matrix<double, 6>
+SpiceHelper::cartesian_inertial_to_cartesian_fixed2(int Body_id, const Time& T)
 {
-  conversion_matrix2("J2000", fixed_frame_name(Body_id), T);
+  return conversion_matrix2("J2000", fixed_frame_name(Body_id), T);
 }
 
-void SpiceHelper::cartesian_fixed_to_cartesian_inertial2(int Body_id,
-                                                         const Time& T)
+//-----------------------------------------------------------------------
+/// Return matrix that converts from CartesianFixed to
+/// CartesianInertial including velocity.
+//-----------------------------------------------------------------------
+
+Matrix<double, 6>
+SpiceHelper::cartesian_fixed_to_cartesian_inertial2(int Body_id, const Time& T)
 {
-  conversion_matrix2(fixed_frame_name(Body_id), "J2000", T);
+  return conversion_matrix2(fixed_frame_name(Body_id), "J2000", T);
 }
 
 //-----------------------------------------------------------------------
@@ -1140,8 +1137,8 @@ void SpiceToolkitCoordinateInterface::to_inertial(int Body_id, const Time& T,
                                                   const CartesianFixed& From,
                                                   CartesianInertial& To)
 {
-  SpiceHelper::cartesian_inertial_to_cartesian_fixed(Body_id, T);
-  mul_t(SpiceHelper::m, From.position, To.position);
+  mul_t(SpiceHelper::cartesian_inertial_to_cartesian_fixed(Body_id, T),
+        From.position, To.position);
 }
 
 //-----------------------------------------------------------------------
@@ -1157,9 +1154,9 @@ void SpiceToolkitCoordinateInterface::to_inertial(
     const std::array<double, 3>& Vel_cf, CartesianInertial& To,
     std::array<double, 3>& Vel_ci)
 {
-  // Need the 6x6 state transformation (the one with velocity), which is
-  // left in SpiceHelper::m2.
-  SpiceHelper::cartesian_fixed_to_cartesian_inertial2(Body_id, T);
+  // Need the 6x6 state transformation (the one with velocity).
+  Matrix<double, 6> m =
+      SpiceHelper::cartesian_fixed_to_cartesian_inertial2(Body_id, T);
   std::array<double, 6> from{}, to{};
   from[0] = From.position[0];
   from[1] = From.position[1];
@@ -1167,7 +1164,7 @@ void SpiceToolkitCoordinateInterface::to_inertial(
   from[3] = Vel_cf[0];
   from[4] = Vel_cf[1];
   from[5] = Vel_cf[2];
-  mul(SpiceHelper::m2, from, to);
+  mul(m, from, to);
   To.position[0] = to[0];
   To.position[1] = to[1];
   To.position[2] = to[2];
@@ -1182,11 +1179,10 @@ void SpiceToolkitCoordinateInterface::to_inertial(
 /// the bodies (see the SPICE documentation for details).
 //-----------------------------------------------------------------------
 
-void SpiceToolkitCoordinateInterface::to_fixed(int Body_id, const Time& T,
-                                               double Ci_to_cf[3][3])
+Matrix<double, 3> SpiceToolkitCoordinateInterface::to_fixed(int Body_id,
+                                                            const Time& T)
 {
-  SpiceHelper::cartesian_inertial_to_cartesian_fixed(Body_id, T);
-  mat_copy(SpiceHelper::m, Ci_to_cf);
+  return SpiceHelper::cartesian_inertial_to_cartesian_fixed(Body_id, T);
 }
 
 //-----------------------------------------------------------------------
@@ -1195,12 +1191,10 @@ void SpiceToolkitCoordinateInterface::to_fixed(int Body_id, const Time& T,
 /// coding for the bodies (see the SPICE documentation for details).
 //-----------------------------------------------------------------------
 
-void SpiceToolkitCoordinateInterface::to_fixed_with_vel(int Body_id,
-                                                        const Time& T,
-                                                        double Ci_to_cf[6][6])
+Matrix<double, 6>
+SpiceToolkitCoordinateInterface::to_fixed_with_vel(int Body_id, const Time& T)
 {
-  SpiceHelper::cartesian_inertial_to_cartesian_fixed2(Body_id, T);
-  mat_copy(SpiceHelper::m2, Ci_to_cf);
+  return SpiceHelper::cartesian_inertial_to_cartesian_fixed2(Body_id, T);
 }
 
 //-----------------------------------------------------------------------
@@ -1209,11 +1203,11 @@ void SpiceToolkitCoordinateInterface::to_fixed_with_vel(int Body_id,
 /// coding for the bodies (see the SPICE documentation for details).
 //-----------------------------------------------------------------------
 
-void SpiceToolkitCoordinateInterface::to_inertial_with_vel(
-    int Body_id, const Time& T, double Cf_to_ci[6][6])
+Matrix<double, 6>
+SpiceToolkitCoordinateInterface::to_inertial_with_vel(int Body_id,
+                                                      const Time& T)
 {
-  SpiceHelper::cartesian_fixed_to_cartesian_inertial2(Body_id, T);
-  mat_copy(SpiceHelper::m2, Cf_to_ci);
+  return SpiceHelper::cartesian_fixed_to_cartesian_inertial2(Body_id, T);
 }
 
 void SpiceToolkitCoordinateInterface::sub_solar_point(int Body_id,
@@ -1284,8 +1278,8 @@ void SpiceToolkitCoordinateInterface::to_fixed(int Body_id, const Time& T,
                                                const CartesianInertial& From,
                                                CartesianFixed& To)
 {
-  SpiceHelper::cartesian_inertial_to_cartesian_fixed(Body_id, T);
-  mul(SpiceHelper::m, From.position, To.position);
+  mul(SpiceHelper::cartesian_inertial_to_cartesian_fixed(Body_id, T),
+      From.position, To.position);
 }
 
 //-----------------------------------------------------------------------
@@ -1301,9 +1295,9 @@ void SpiceToolkitCoordinateInterface::to_fixed(
     const std::array<double, 3>& Vel_ci, CartesianFixed& To,
     std::array<double, 3>& Vel_cf)
 {
-  // Need the 6x6 state transformation (the one with velocity), which is
-  // left in SpiceHelper::m2.
-  SpiceHelper::cartesian_inertial_to_cartesian_fixed2(Body_id, T);
+  // Need the 6x6 state transformation (the one with velocity).
+  Matrix<double, 6> m =
+      SpiceHelper::cartesian_inertial_to_cartesian_fixed2(Body_id, T);
   std::array<double, 6> from{}, to{};
   from[0] = From.position[0];
   from[1] = From.position[1];
@@ -1311,7 +1305,7 @@ void SpiceToolkitCoordinateInterface::to_fixed(
   from[3] = Vel_ci[0];
   from[4] = Vel_ci[1];
   from[5] = Vel_ci[2];
-  mul(SpiceHelper::m2, from, to);
+  mul(m, from, to);
   To.position[0] = to[0];
   To.position[1] = to[1];
   To.position[2] = to[2];

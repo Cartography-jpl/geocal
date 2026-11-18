@@ -7,7 +7,7 @@ BOOST_FIXTURE_TEST_SUITE(geocal_matrix, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic_test)
 {
-  double m[3][3] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+  Matrix<double, 3> m{{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}};
   std::array<double, 3> x = {{10, 11, 12}};
   std::array<double, 3> y{};
   mul(m, x, y);

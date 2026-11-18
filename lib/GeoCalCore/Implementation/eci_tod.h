@@ -38,8 +38,8 @@ public:
 
   explicit EciTod(const std::array<double, 3>& Pos) { position = Pos; }
   std::shared_ptr<CartesianFixed> convert_to_cf(const Time& T) const override;
-  void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override;
-  void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const override;
+  Matrix<double, 3> ci_to_cf(const Time& T) const override;
+  Matrix<double, 6> ci_to_cf_with_vel(const Time& T) const override;
 
   //-----------------------------------------------------------------------
   /// Create an instance of whatever type of CartesianInertial this is.

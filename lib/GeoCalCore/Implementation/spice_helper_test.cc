@@ -45,8 +45,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(e_ecr->position[0], e_ecr_start->position[0], 1e-4);
   BOOST_CHECK_CLOSE(e_ecr->position[1], e_ecr_start->position[1], 1e-4);
   BOOST_CHECK_CLOSE(e_ecr->position[2], e_ecr_start->position[2], 1e-4);
-  double ci_to_cf[3][3];
-  e_eci->ci_to_cf(t, ci_to_cf);
+  Matrix<double, 3> ci_to_cf = e_eci->ci_to_cf(t);
   std::array<double, 3> eci_arr{};
   mul_t(ci_to_cf, e_ecr->position, eci_arr);
   BOOST_CHECK_CLOSE(eci_arr[0], e_eci->position[0], 1e-4);
@@ -286,21 +285,19 @@ BOOST_AUTO_TEST_CASE(toolkit_coordinate_interface_velocity)
     BOOST_CHECK_SMALL(vcf2[i], 1e-8);
   }
   // 6x6 matrices are inverses of each other
-  double ci_to_cf[6][6], cf_to_ci[6][6];
-  tk.to_fixed_with_vel(399, t, ci_to_cf);
-  tk.to_inertial_with_vel(399, t, cf_to_ci);
-  for(int i = 0; i < 6; ++i)
-    for(int j = 0; j < 6; ++j) {
+  Matrix<double, 6> ci_to_cf = tk.to_fixed_with_vel(399, t);
+  Matrix<double, 6> cf_to_ci = tk.to_inertial_with_vel(399, t);
+  for(std::size_t i = 0; i < 6; ++i)
+    for(std::size_t j = 0; j < 6; ++j) {
       double sum = 0;
-      for(int k = 0; k < 6; ++k)
+      for(std::size_t k = 0; k < 6; ++k)
         sum += ci_to_cf[i][k] * cf_to_ci[k][j];
       BOOST_CHECK_SMALL(sum - (i == j ? 1.0 : 0.0), 1e-9);
     }
   // 3x3 matrix agrees with the upper left block
-  double m3[3][3];
-  tk.to_fixed(399, t, m3);
-  for(int i = 0; i < 3; ++i)
-    for(int j = 0; j < 3; ++j)
+  Matrix<double, 3> m3 = tk.to_fixed(399, t);
+  for(std::size_t i = 0; i < 3; ++i)
+    for(std::size_t j = 0; j < 3; ++j)
       BOOST_CHECK_SMALL(m3[i][j] - ci_to_cf[i][j], 1e-12);
 }
 

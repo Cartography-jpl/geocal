@@ -1,4 +1,5 @@
 #include "rsm_indirect_covariance_b.h"
+#include <string_view>
 #include "rsm_id.h"
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
@@ -52,10 +53,10 @@ GEOCAL_IMPLEMENT(RsmIndirectCovarianceB);
 //-----------------------------------------------------------------------
 
 namespace {
-constexpr char numint[] = "{:02d}";
-constexpr char numint1[] = "{:01d}";
-constexpr char num_format[] = "{:+21.14E}";
-constexpr char date_format[] = "{:<8}";
+constexpr std::string_view numint = "{:02d}";
+constexpr std::string_view numint1 = "{:01d}";
+constexpr std::string_view num_format = "{:+21.14E}";
+constexpr std::string_view date_format = "{:<8}";
 } // namespace
 
 std::string RsmIndirectCovarianceB::tre_string() const

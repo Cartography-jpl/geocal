@@ -7,6 +7,19 @@ namespace nb = nanobind;
 using namespace nb::literals;
 using namespace GeoCal;
 
+namespace {
+// A Matrix as a DxD numpy array.
+template<std::size_t D>
+blitz::Array<double, 2> matrix_to_array(const Matrix<double, D>& M)
+{
+  blitz::Array<double, 2> res(static_cast<int>(D), static_cast<int>(D));
+  for(std::size_t i = 0; i < D; ++i)
+    for(std::size_t j = 0; j < D; ++j)
+      res(static_cast<int>(i), static_cast<int>(j)) = M[i][j];
+  return res;
+}
+}
+
 // Not converted, not needed: an OUTPUT typemap (the converter returns OUTPUT arguments) (6x)
 void init_ground_coordinate(nb::module_& m)
 {
@@ -36,30 +49,18 @@ void init_ground_coordinate(nb::module_& m)
                                     nb::dynamic_attr());
     c.def("convert_to_cf", &CartesianInertial::convert_to_cf, "T"_a,
           doc("convert_to_cf"));
-    // The C++ fills a double[3][3]; python gets it back as a 3x3 array
+    // python gets the matrix back as a 3x3 array
     // (under SWIG the matrix was opaque, triage #73).
     c.def(
         "ci_to_cf",
         [](const CartesianInertial& self, const Time& T) {
-          double r[3][3];
-          self.ci_to_cf(T, r);
-          blitz::Array<double, 2> res(3, 3);
-          for(int i = 0; i < 3; ++i)
-            for(int j = 0; j < 3; ++j)
-              res(i, j) = r[i][j];
-          return res;
+          return matrix_to_array(self.ci_to_cf(T));
         },
         "T"_a, doc("ci_to_cf"));
     c.def(
         "ci_to_cf_with_vel",
         [](const CartesianInertial& self, const Time& T) {
-          double r[6][6];
-          self.ci_to_cf_with_vel(T, r);
-          blitz::Array<double, 2> res(6, 6);
-          for(int i = 0; i < 6; ++i)
-            for(int j = 0; j < 6; ++j)
-              res(i, j) = r[i][j];
-          return res;
+          return matrix_to_array(self.ci_to_cf_with_vel(T));
         },
         "T"_a, doc("ci_to_cf_with_vel"));
     c.def("naif_code", &CartesianInertial::naif_code, doc("naif_code"));
@@ -91,30 +92,18 @@ void init_ground_coordinate(nb::module_& m)
           nb::overload_cast<std::array<double, 3>>(&CartesianFixed::create,
                                                    nb::const_),
           "P"_a, doc("create"));
-    // The C++ fills a double[3][3]; python gets it back as a 3x3 array
+    // python gets the matrix back as a 3x3 array
     // (under SWIG the matrix was opaque, triage #73).
     c.def(
         "ci_to_cf",
         [](const CartesianFixed& self, const Time& T) {
-          double r[3][3];
-          self.ci_to_cf(T, r);
-          blitz::Array<double, 2> res(3, 3);
-          for(int i = 0; i < 3; ++i)
-            for(int j = 0; j < 3; ++j)
-              res(i, j) = r[i][j];
-          return res;
+          return matrix_to_array(self.ci_to_cf(T));
         },
         "T"_a, doc("ci_to_cf"));
     c.def(
         "cf_to_ci_with_vel",
         [](const CartesianFixed& self, const Time& T) {
-          double r[6][6];
-          self.cf_to_ci_with_vel(T, r);
-          blitz::Array<double, 2> res(6, 6);
-          for(int i = 0; i < 6; ++i)
-            for(int j = 0; j < 6; ++j)
-              res(i, j) = r[i][j];
-          return res;
+          return matrix_to_array(self.cf_to_ci_with_vel(T));
         },
         "T"_a, doc("cf_to_ci_with_vel"));
     c.def("ci_to_cf_quat", &CartesianFixed::ci_to_cf_quat, "T"_a,

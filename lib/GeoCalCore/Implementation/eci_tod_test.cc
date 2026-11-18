@@ -72,13 +72,12 @@ BOOST_AUTO_TEST_CASE(rotation_matrix)
 {
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   EciTod e(3435100.496, 945571.538, -6053387.573);
-  double m[3][3];
-  e.ci_to_cf(t, m);
+  Matrix<double, 3> m = e.ci_to_cf(t);
   // A rotation matrix: rows are orthonormal and the determinant is 1.
-  for(int i = 0; i < 3; ++i)
-    for(int j = 0; j < 3; ++j) {
+  for(std::size_t i = 0; i < 3; ++i)
+    for(std::size_t j = 0; j < 3; ++j) {
       double d = 0;
-      for(int k = 0; k < 3; ++k)
+      for(std::size_t k = 0; k < 3; ++k)
         d += m[i][k] * m[j][k];
       BOOST_CHECK_SMALL(d - (i == j ? 1.0 : 0.0), 1e-12);
     }
@@ -88,11 +87,11 @@ BOOST_AUTO_TEST_CASE(rotation_matrix)
   BOOST_CHECK_CLOSE(det, 1.0, 1e-10);
   // convert_to_cf is that matrix times the position
   std::shared_ptr<CartesianFixed> cf = e.convert_to_cf(t);
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     double v = 0;
-    for(int j = 0; j < 3; ++j)
-      v += m[i][j] * e.position[static_cast<std::size_t>(j)];
-    BOOST_CHECK_CLOSE(cf->position[static_cast<std::size_t>(i)], v, 1e-8);
+    for(std::size_t j = 0; j < 3; ++j)
+      v += m[i][j] * e.position[j];
+    BOOST_CHECK_CLOSE(cf->position[i], v, 1e-8);
   }
   // Length is preserved
   BOOST_CHECK_CLOSE(norm(cf->position), norm(e.position), 1e-8);
@@ -105,16 +104,13 @@ BOOST_AUTO_TEST_CASE(with_velocity_matrix)
   // rotating) in the lower left. Check the latter against finite differences.
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   EciTod e(1, 2, 3);
-  double m[3][3];
-  e.ci_to_cf(t, m);
-  double m6[6][6];
-  e.ci_to_cf_with_vel(t, m6);
+  Matrix<double, 3> m = e.ci_to_cf(t);
+  Matrix<double, 6> m6 = e.ci_to_cf_with_vel(t);
   double dt = 0.5;
-  double mp[3][3], mm[3][3];
-  e.ci_to_cf(t + dt, mp);
-  e.ci_to_cf(t - dt, mm);
-  for(int i = 0; i < 3; ++i)
-    for(int j = 0; j < 3; ++j) {
+  Matrix<double, 3> mp = e.ci_to_cf(t + dt);
+  Matrix<double, 3> mm = e.ci_to_cf(t - dt);
+  for(std::size_t i = 0; i < 3; ++i)
+    for(std::size_t j = 0; j < 3; ++j) {
       BOOST_CHECK_SMALL(m6[i][j] - m[i][j], 1e-12);
       BOOST_CHECK_SMALL(m6[i + 3][j + 3] - m[i][j], 1e-12);
       BOOST_CHECK_SMALL(m6[i][j + 3], 1e-12);

@@ -76,8 +76,8 @@ public:
                     "convert from CartesianInertial to CartesianFixed.");
   }
 
-  void to_fixed(int UNUSED(Body_id), const Time& UNUSED(T),
-                double UNUSED(Ci_to_cf[3][3])) override
+  Matrix<double, 3> to_fixed(int UNUSED(Body_id),
+                             const Time& UNUSED(T)) override
   {
     throw Exception("Need to have either SPICE or SDP toolkit available to "
                     "convert from CartesianInertial to CartesianFixed.");
@@ -129,8 +129,7 @@ void GeoCal::convert_position_and_velocity(
     std::array<double, 3>& Vel_ci)
 {
   Ci = Cf.convert_to_ci(T);
-  double m[6][6];
-  Cf.cf_to_ci_with_vel(T, m);
+  Matrix<double, 6> m = Cf.cf_to_ci_with_vel(T);
   std::array<double, 6> from{}, to{};
   from[0] = Cf.position[0];
   from[1] = Cf.position[1];
@@ -159,16 +158,14 @@ void GeoCal::convert_position_and_velocity(
     boost::math::quaternion<AutoDerivative<double>>& Cf_to_ci_q)
 {
   Ci = Cf.convert_to_ci(T.value());
-  double m[6][6];
-  Cf.cf_to_ci_with_vel(T.value(), m);
+  Matrix<double, 6> m = Cf.cf_to_ci_with_vel(T.value());
 
   const double eps = 1e-3;
-  double meps[6][6];
-  Cf.cf_to_ci_with_vel(T.value() + eps, meps);
+  Matrix<double, 6> meps = Cf.cf_to_ci_with_vel(T.value() + eps);
   blitz::Array<double, 1> tmg(T.gradient());
-  AutoDerivative<double> mder[6][6];
-  for(int i = 0; i < 6; ++i)
-    for(int j = 0; j < 6; ++j) {
+  Matrix<AutoDerivative<double>, 6> mder;
+  for(std::size_t i = 0; i < 6; ++i)
+    for(std::size_t j = 0; j < 6; ++j) {
       blitz::Array<double, 1> g((meps[i][j] - m[i][j]) / eps * tmg);
       mder[i][j] = AutoDerivative<double>(m[i][j], g);
     }
@@ -189,9 +186,9 @@ void GeoCal::convert_position_and_velocity(
 
   // Use the matrix with its time derivative (this used to use the plain
   // matrix, so the rotation had no time derivative).
-  AutoDerivative<double> m2[3][3];
-  for(int i = 0; i < 3; ++i)
-    for(int j = 0; j < 3; ++j)
+  Matrix<AutoDerivative<double>, 3> m2;
+  for(std::size_t i = 0; i < 3; ++i)
+    for(std::size_t j = 0; j < 3; ++j)
       m2[i][j] = mder[i][j];
   Cf_to_ci_q = matrix_to_quaternion(m2);
   normalize(Cf_to_ci_q);
@@ -208,8 +205,7 @@ void GeoCal::convert_position_and_velocity(
     std::array<double, 3>& Vel_cf, boost::math::quaternion<double>& Ci_to_cf_q)
 {
   Cf = Ci.convert_to_cf(T);
-  double m[6][6];
-  Ci.ci_to_cf_with_vel(T, m);
+  Matrix<double, 6> m = Ci.ci_to_cf_with_vel(T);
   std::array<double, 6> from{}, to{};
   from[0] = Ci.position[0];
   from[1] = Ci.position[1];
@@ -221,9 +217,9 @@ void GeoCal::convert_position_and_velocity(
   Vel_cf[0] = to[3];
   Vel_cf[1] = to[4];
   Vel_cf[2] = to[5];
-  double m2[3][3];
-  for(int i = 0; i < 3; ++i)
-    for(int j = 0; j < 3; ++j)
+  Matrix<double, 3> m2{};
+  for(std::size_t i = 0; i < 3; ++i)
+    for(std::size_t j = 0; j < 3; ++j)
       m2[i][j] = m[i][j];
   Ci_to_cf_q = matrix_to_quaternion(m2);
   normalize(Ci_to_cf_q);
@@ -244,16 +240,14 @@ void GeoCal::convert_position_and_velocity(
     boost::math::quaternion<AutoDerivative<double>>& Ci_to_cf_q)
 {
   Cf = Ci.convert_to_cf(T.value());
-  double m[6][6];
-  Ci.ci_to_cf_with_vel(T.value(), m);
+  Matrix<double, 6> m = Ci.ci_to_cf_with_vel(T.value());
 
   const double eps = 1e-3;
-  double meps[6][6];
-  Ci.ci_to_cf_with_vel(T.value() + eps, meps);
+  Matrix<double, 6> meps = Ci.ci_to_cf_with_vel(T.value() + eps);
   blitz::Array<double, 1> tmg(T.gradient());
-  AutoDerivative<double> mder[6][6];
-  for(int i = 0; i < 6; ++i)
-    for(int j = 0; j < 6; ++j) {
+  Matrix<AutoDerivative<double>, 6> mder;
+  for(std::size_t i = 0; i < 6; ++i)
+    for(std::size_t j = 0; j < 6; ++j) {
       blitz::Array<double, 1> g((meps[i][j] - m[i][j]) / eps * tmg);
       mder[i][j] = AutoDerivative<double>(m[i][j], g);
     }
@@ -274,9 +268,9 @@ void GeoCal::convert_position_and_velocity(
 
   // Use the matrix with its time derivative (this used to use the plain
   // matrix, so the rotation had no time derivative).
-  AutoDerivative<double> m2[3][3];
-  for(int i = 0; i < 3; ++i)
-    for(int j = 0; j < 3; ++j)
+  Matrix<AutoDerivative<double>, 3> m2;
+  for(std::size_t i = 0; i < 3; ++i)
+    for(std::size_t j = 0; j < 3; ++j)
       m2[i][j] = mder[i][j];
   Ci_to_cf_q = matrix_to_quaternion(m2);
   normalize(Ci_to_cf_q);

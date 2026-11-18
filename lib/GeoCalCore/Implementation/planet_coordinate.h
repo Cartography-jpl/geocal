@@ -94,10 +94,10 @@ public:
   /// will convert PlanetFixed to PlanetInertial.
   //-----------------------------------------------------------------------
 
-  void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override
+  Matrix<double, 3> ci_to_cf(const Time& T) const override
   {
-    CartesianFixed::toolkit_coordinate_interface->to_fixed(naif_code_, T,
-                                                           Ci_to_cf);
+    return CartesianFixed::toolkit_coordinate_interface->to_fixed(naif_code_,
+                                                                  T);
   }
 
   //-----------------------------------------------------------------------
@@ -106,10 +106,10 @@ public:
   /// will convert PlanetFixed to PlanetInertial.
   //-----------------------------------------------------------------------
 
-  void cf_to_ci_with_vel(const Time& T, double Cf_to_ci[6][6]) const override
+  Matrix<double, 6> cf_to_ci_with_vel(const Time& T) const override
   {
-    CartesianFixed::toolkit_coordinate_interface->to_inertial_with_vel(
-        naif_code_, T, Cf_to_ci);
+    return CartesianFixed::toolkit_coordinate_interface->to_inertial_with_vel(
+        naif_code_, T);
   }
 
   //-----------------------------------------------------------------------
@@ -223,10 +223,10 @@ public:
   /// PlanetFixed to PlanetInertial.
   //-----------------------------------------------------------------------
 
-  void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override
+  Matrix<double, 3> ci_to_cf(const Time& T) const override
   {
-    CartesianFixed::toolkit_coordinate_interface->to_fixed(naif_code_, T,
-                                                           Ci_to_cf);
+    return CartesianFixed::toolkit_coordinate_interface->to_fixed(naif_code_,
+                                                                  T);
   }
 
   //-----------------------------------------------------------------------
@@ -235,10 +235,10 @@ public:
   /// will convert PlanetFixed to PlanetInertial.
   //-----------------------------------------------------------------------
 
-  void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const override
+  Matrix<double, 6> ci_to_cf_with_vel(const Time& T) const override
   {
-    CartesianFixed::toolkit_coordinate_interface->to_fixed_with_vel(
-        naif_code_, T, Ci_to_cf);
+    return CartesianFixed::toolkit_coordinate_interface->to_fixed_with_vel(
+        naif_code_, T);
   }
 
   //-----------------------------------------------------------------------

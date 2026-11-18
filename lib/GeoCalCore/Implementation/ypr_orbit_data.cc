@@ -129,7 +129,7 @@ YprOrbitData::calc_orbital_to_ci(const std::array<double, 3>& pos_ci,
                               z[0] * x[1] - z[1] * x[0]}};
 
   // Create rotation matrix with orbital frame axes as columns
-  double m[3][3];
+  Matrix<double, 3> m{};
   m[0][0] = x[0];
   m[0][1] = y[0];
   m[0][2] = z[0];

@@ -95,10 +95,10 @@ void SdpHelper::convert_to_eci([[maybe_unused]] const Time& T,
 /// This converts from Eci to Ecr.
 //-----------------------------------------------------------------------
 
-void SdpHelper::convert_to_ecr([[maybe_unused]] const Time& T,
-                               [[maybe_unused]] double Ci_to_cf[3][3])
+Matrix<double, 3> SdpHelper::convert_to_ecr([[maybe_unused]] const Time& T)
 {
 #ifdef HAVE_SDP
+  Matrix<double, 3> Ci_to_cf;
   PGSt_double eci[3][6] = {
       {1, 0, 0, 0, 0, 0}, {0, 1, 0, 0, 0, 0}, {0, 0, 1, 0, 0, 0}};
   PGSt_double ecr[3][6];
@@ -121,6 +121,7 @@ void SdpHelper::convert_to_ecr([[maybe_unused]] const Time& T,
   Ci_to_cf[0][2] = ecr[2][0];
   Ci_to_cf[1][2] = ecr[2][1];
   Ci_to_cf[2][2] = ecr[2][2];
+  return Ci_to_cf;
 #else
   throw SdpNotAvailableException();
 #endif
@@ -212,25 +213,24 @@ void SdpToolkitCoordinateInterface::to_inertial(
 /// trigger an error.
 //-----------------------------------------------------------------------
 
-void SdpToolkitCoordinateInterface::to_fixed(int Body_id, const Time& T,
-                                             double Ci_to_cf[3][3])
+Matrix<double, 3> SdpToolkitCoordinateInterface::to_fixed(int Body_id,
+                                                          const Time& T)
 {
   if(Body_id != 399) // Are we Earth?
     throw Exception("The SDP toolkit only supports the Earth for converting to "
                     "and from inertial coordinates");
-  SdpHelper::convert_to_ecr(T, Ci_to_cf);
+  return SdpHelper::convert_to_ecr(T);
 }
 
-void SdpToolkitCoordinateInterface::to_fixed_with_vel(
-    [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T,
-    [[maybe_unused]] double Ci_to_cf[6][6])
+Matrix<double, 6>
+SdpToolkitCoordinateInterface::to_fixed_with_vel([[maybe_unused]] int Body_id,
+                                                 [[maybe_unused]] const Time& T)
 {
   throw Exception("Not implemented for SDP toolkit");
 }
 
-void SdpToolkitCoordinateInterface::to_inertial_with_vel(
-    [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T,
-    [[maybe_unused]] double Cf_to_ci[6][6])
+Matrix<double, 6> SdpToolkitCoordinateInterface::to_inertial_with_vel(
+    [[maybe_unused]] int Body_id, [[maybe_unused]] const Time& T)
 {
   throw Exception("Not implemented for SDP toolkit");
 }

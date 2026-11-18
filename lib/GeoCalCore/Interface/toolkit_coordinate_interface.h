@@ -1,4 +1,5 @@
 #pragma once
+#include "geocal_matrix.h"
 #include <array>
 
 namespace GeoCal {
@@ -66,7 +67,7 @@ public:
   /// CartesianFixed.
   //-----------------------------------------------------------------------
 
-  virtual void to_fixed(int Body_id, const Time& T, double Ci_to_cf[3][3]) = 0;
+  virtual Matrix<double, 3> to_fixed(int Body_id, const Time& T) = 0;
 
   //-----------------------------------------------------------------------
   /// Return a matrix for converting from CartesianInertial to
@@ -75,16 +76,15 @@ public:
   /// transpose. Instead call to_inertial_with_vel for the inverse.
   //-----------------------------------------------------------------------
 
-  virtual void to_fixed_with_vel(int Body_id, const Time& T,
-                                 double Ci_to_cf[6][6]) = 0;
+  virtual Matrix<double, 6> to_fixed_with_vel(int Body_id, const Time& T) = 0;
 
   //-----------------------------------------------------------------------
   /// Return a matrix for converting from CartesianFixed to
   /// CartesianInertial with velocity.
   //-----------------------------------------------------------------------
 
-  virtual void to_inertial_with_vel(int Body_id, const Time& T,
-                                    double Cf_to_ci[6][6]) = 0;
+  virtual Matrix<double, 6> to_inertial_with_vel(int Body_id,
+                                                 const Time& T) = 0;
 
   //-----------------------------------------------------------------------
   /// Return the subsolar point on the given body for the give time.

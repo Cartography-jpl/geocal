@@ -10,7 +10,8 @@ void LocalRcParameter::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(LocalRcParameter);
-  ar& GEOCAL_NVP(cf_to_rc) & GEOCAL_NVP(cf_offset) & GEOCAL_NVP(cf_prototype);
+  ar& boost::serialization::make_nvp("cf_to_rc", as_c_array(cf_to_rc)) &
+      GEOCAL_NVP(cf_offset) & GEOCAL_NVP(cf_prototype);
 }
 
 template<class Archive>
@@ -271,11 +272,11 @@ bool LocalRcConverter::is_same(const CoordinateConverter& Conv) const
   const LocalRcConverter* t = dynamic_cast<const LocalRcConverter*>(&Conv);
   if(!t || t->naif_code() != naif_code())
     return false;
-  for(int i = 0; i < 3; ++i) {
+  for(std::size_t i = 0; i < 3; ++i) {
     if(fabs(p->cf_offset[static_cast<std::size_t>(i)] -
             t->p->cf_offset[static_cast<std::size_t>(i)]) > 1e-6)
       return false;
-    for(int j = 0; j < 3; ++j)
+    for(std::size_t j = 0; j < 3; ++j)
       if(fabs(p->cf_to_rc[i][j] - t->p->cf_to_rc[i][j]) > 1e-6)
         return false;
   }

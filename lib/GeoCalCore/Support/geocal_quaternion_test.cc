@@ -186,10 +186,10 @@ BOOST_AUTO_TEST_CASE(matrix_conversion_variants)
     boost::math::quaternion<double> q1 = matrix_to_quaternion(m);
     Array<double, 2> m1 = quaternion_to_matrix(q1);
     BOOST_CHECK(max(abs(m - m1)) < 1e-10);
-    double mc[3][3];
-    for(int i = 0; i < 3; ++i)
-      for(int j = 0; j < 3; ++j)
-        mc[i][j] = m(i, j);
+    Matrix<double, 3> mc{};
+    for(std::size_t i = 0; i < 3; ++i)
+      for(std::size_t j = 0; j < 3; ++j)
+        mc[i][j] = m(static_cast<int>(i), static_cast<int>(j));
     boost::math::quaternion<double> q2 = matrix_to_quaternion(mc);
     Array<double, 2> m2 = quaternion_to_matrix(q2);
     BOOST_CHECK(max(abs(m - m2)) < 1e-10);

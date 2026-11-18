@@ -1,4 +1,5 @@
 #include "rsm_rational_polynomial.h"
+#include <string_view>
 #include "image_ground_connection.h"
 #include "coordinate_converter.h"
 #include "geocal_rpc.h"
@@ -494,10 +495,10 @@ void RsmRationalPolynomial::print(std::ostream& Os) const
 }
 
 namespace {
-constexpr char secformat[] = "{:03d}{:03d}";
-constexpr char scaleformat[] =
+constexpr std::string_view secformat = "{:03d}{:03d}";
+constexpr std::string_view scaleformat =
     "{:+21.14E}{:+21.14E}{:+21.14E}{:+21.14E}{:+21.14E}";
-constexpr char numformat[] = "{:+21.14E}";
+constexpr std::string_view numformat = "{:+21.14E}";
 } // namespace
 
 //-----------------------------------------------------------------------

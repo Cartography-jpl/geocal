@@ -321,7 +321,7 @@ matrix_to_quaternion(const blitz::Array<T, 2>& m)
 }
 
 template<class T>
-inline boost::math::quaternion<T> matrix_to_quaternion(const T m[3][3])
+inline boost::math::quaternion<T> matrix_to_quaternion(const Matrix<T, 3>& m)
 {
   T t = m[0][0] + m[1][1] + m[2][2];
   if(t > 1e-8) {

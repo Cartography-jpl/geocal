@@ -1,4 +1,5 @@
 #include "rsm_id.h"
+#include <string_view>
 #include "coordinate_converter.h"
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
@@ -45,13 +46,13 @@ GEOCAL_IMPLEMENT(RsmId);
 #endif
 
 namespace {
-constexpr char f_format[] = "{:<80}{:<40}{:<40}{:<40}{:<40}";
-constexpr char tac[] = "{:>4}{:>2}{:>2}{:>2}{:>2}{:>9}";
-constexpr char num_missing[] = "{:>21}";
-constexpr char num_format[] = "{:+21.14E}";
-constexpr char numint[] = "{:08d}";
-constexpr char timingf[] = "{:08d}{:08d}{:+21.14E}{:+21.14E}";
-constexpr char timingf_missing[] = "{:<58}";
+constexpr std::string_view f_format = "{:<80}{:<40}{:<40}{:<40}{:<40}";
+constexpr std::string_view tac = "{:>4}{:>2}{:>2}{:>2}{:>2}{:>9}";
+constexpr std::string_view num_missing = "{:>21}";
+constexpr std::string_view num_format = "{:+21.14E}";
+constexpr std::string_view numint = "{:08d}";
+constexpr std::string_view timingf = "{:08d}{:08d}{:+21.14E}{:+21.14E}";
+constexpr std::string_view timingf_missing = "{:<58}";
 } // namespace
 
 //-----------------------------------------------------------------------
@@ -108,7 +109,7 @@ std::string RsmId::tre_string() const
       res += str_check_size(
           std::format(num_format, gconv3->parameter()->cf_offset[i]), 21);
     // This is column major order
-    for(int j = 0; j < 3; ++j)
+    for(std::size_t j = 0; j < 3; ++j)
       for(auto& i : gconv3->parameter()->cf_to_rc)
         res += str_check_size(std::format(num_format, i[j]), 21);
   } else
@@ -219,7 +220,7 @@ std::shared_ptr<RsmId> RsmId::read_tre_string(const std::string& Tre_in)
     for(std::size_t i = 0; i < 3; ++i)
       lp->cf_offset[i] = read_size<double>(in, 21, true);
     // Column major order
-    for(int j = 0; j < 3; ++j)
+    for(std::size_t j = 0; j < 3; ++j)
       for(auto& i : lp->cf_to_rc)
         i[j] = read_size<double>(in, 21, true);
     res->cconv = std::make_shared<LocalRcConverter>(lp);

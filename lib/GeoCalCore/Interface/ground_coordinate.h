@@ -133,7 +133,7 @@ public:
   /// CartesianInertial to CartesianFixed is the transpose of this matrix.
   //-----------------------------------------------------------------------
 
-  virtual void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const = 0;
+  virtual Matrix<double, 3> ci_to_cf(const Time& T) const = 0;
 
   //-----------------------------------------------------------------------
   /// Calculate matrix that can be used to convert CartesianInertial to
@@ -142,8 +142,7 @@ public:
   /// is not the inverse.
   //-----------------------------------------------------------------------
 
-  virtual void ci_to_cf_with_vel(const Time& T,
-                                 double Ci_to_cf[6][6]) const = 0;
+  virtual Matrix<double, 6> ci_to_cf_with_vel(const Time& T) const = 0;
 
   //-----------------------------------------------------------------------
   /// Calculate quaternion that can be used to convert CartesianFixed to
@@ -152,9 +151,7 @@ public:
 
   boost::math::quaternion<double> ci_to_cf_quat(const Time& T) const
   {
-    double ci_to_cf_m[3][3];
-    ci_to_cf(T, ci_to_cf_m);
-    return matrix_to_quaternion(ci_to_cf_m);
+    return matrix_to_quaternion(ci_to_cf(T));
   }
 
   //-----------------------------------------------------------------------
@@ -220,7 +217,7 @@ public:
   /// CartesianInertial to CartesianFixed is the transpose of this matrix.
   //-----------------------------------------------------------------------
 
-  virtual void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const = 0;
+  virtual Matrix<double, 3> ci_to_cf(const Time& T) const = 0;
 
   //-----------------------------------------------------------------------
   /// Calculate matrix that can be used to convert CartesianFixed to
@@ -229,8 +226,7 @@ public:
   /// is not the inverse.
   //-----------------------------------------------------------------------
 
-  virtual void cf_to_ci_with_vel(const Time& T,
-                                 double Cf_to_ci[6][6]) const = 0;
+  virtual Matrix<double, 6> cf_to_ci_with_vel(const Time& T) const = 0;
 
   //-----------------------------------------------------------------------
   /// Calculate quaternion that can be used to convert CartesianFixed to
@@ -239,9 +235,7 @@ public:
 
   boost::math::quaternion<double> ci_to_cf_quat(const Time& T) const
   {
-    double ci_to_cf_m[3][3];
-    ci_to_cf(T, ci_to_cf_m);
-    return matrix_to_quaternion(ci_to_cf_m);
+    return matrix_to_quaternion(ci_to_cf(T));
   }
 
   //-----------------------------------------------------------------------

@@ -67,8 +67,6 @@ public:
 *******************************************************************/
 class SpiceHelper {
 public:
-  static double m[3][3];
-  static double m2[6][6];
   static bool have_spice();
   static int name_to_body(const std::string& Name);
   static std::string body_name(int Body_id);
@@ -79,11 +77,12 @@ public:
   static std::shared_ptr<GroundCoordinate>
   latsrf(int Body_id, const Time& Tm, double Lat_deg, double Lon_deg);
   static std::string fixed_frame_name(int Body_id);
-  static void cartesian_inertial_to_cartesian_fixed(int Body_id, const Time& T);
-  static void cartesian_inertial_to_cartesian_fixed2(int Body_id,
-                                                     const Time& T);
-  static void cartesian_fixed_to_cartesian_inertial2(int Body_id,
-                                                     const Time& T);
+  static Matrix<double, 3> cartesian_inertial_to_cartesian_fixed(int Body_id,
+                                                                 const Time& T);
+  static Matrix<double, 6>
+  cartesian_inertial_to_cartesian_fixed2(int Body_id, const Time& T);
+  static Matrix<double, 6>
+  cartesian_fixed_to_cartesian_inertial2(int Body_id, const Time& T);
   static Time parse_time(const std::string& Time_string);
   static double geocal_to_et(const Time& T);
   static Time et_to_geocal(double Et);
@@ -97,10 +96,12 @@ public:
   static boost::math::quaternion<double>
   conversion_quaternion(const std::string& From, const std::string& To,
                         const Time& T);
-  static void conversion_matrix(const std::string& From, const std::string& To,
-                                const Time& T);
-  static void conversion_matrix2(const std::string& From, const std::string& To,
-                                 const Time& T);
+  static Matrix<double, 3> conversion_matrix(const std::string& From,
+                                             const std::string& To,
+                                             const Time& T);
+  static Matrix<double, 6> conversion_matrix2(const std::string& From,
+                                              const std::string& To,
+                                              const Time& T);
   static void conversion(const std::string& From, const std::string& To,
                          const Time& T, const std::array<double, 3>& pin,
                          std::array<double, 3>& pout);
@@ -151,11 +152,9 @@ public:
   void to_inertial(int Body_id, const Time& T, const CartesianFixed& From,
                    const std::array<double, 3>& Vel_cf, CartesianInertial& To,
                    std::array<double, 3>& Vel_ci) override;
-  void to_fixed(int Body_id, const Time& T, double Ci_to_cf[3][3]) override;
-  void to_fixed_with_vel(int Body_id, const Time& T,
-                         double Ci_to_cf[6][6]) override;
-  void to_inertial_with_vel(int Body_id, const Time& T,
-                            double Cf_to_ci[6][6]) override;
+  Matrix<double, 3> to_fixed(int Body_id, const Time& T) override;
+  Matrix<double, 6> to_fixed_with_vel(int Body_id, const Time& T) override;
+  Matrix<double, 6> to_inertial_with_vel(int Body_id, const Time& T) override;
   void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,
                 CartesianFixed& To) override;
   void to_fixed(int Body_id, const Time& T, const CartesianInertial& From,

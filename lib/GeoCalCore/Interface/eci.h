@@ -62,10 +62,10 @@ public:
   /// Ecr to Eci.
   //-----------------------------------------------------------------------
 
-  void ci_to_cf(const Time& T, double Ci_to_cf[3][3]) const override
+  Matrix<double, 3> ci_to_cf(const Time& T) const override
   {
-    CartesianFixed::toolkit_coordinate_interface->to_fixed(EARTH_NAIF_CODE, T,
-                                                           Ci_to_cf);
+    return CartesianFixed::toolkit_coordinate_interface->to_fixed(
+        EARTH_NAIF_CODE, T);
   }
 
   //-----------------------------------------------------------------------
@@ -73,10 +73,10 @@ public:
   /// will convert Ecr to Eci.
   //-----------------------------------------------------------------------
 
-  void ci_to_cf_with_vel(const Time& T, double Ci_to_cf[6][6]) const override
+  Matrix<double, 6> ci_to_cf_with_vel(const Time& T) const override
   {
-    CartesianFixed::toolkit_coordinate_interface->to_fixed_with_vel(
-        EARTH_NAIF_CODE, T, Ci_to_cf);
+    return CartesianFixed::toolkit_coordinate_interface->to_fixed_with_vel(
+        EARTH_NAIF_CODE, T);
   }
 
   //-----------------------------------------------------------------------

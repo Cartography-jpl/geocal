@@ -71,8 +71,8 @@ std::shared_ptr<OrbitData> SpiceKeplerOrbit::orbit_data(Time T) const
   x = v - z * dotb(v, z);
   x /= normb(x);
   y = cross2(z, x);
-  double sc_to_ci[3][3] = {
-      {x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}};
+  Matrix<double, 3> sc_to_ci = {
+      {{x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}}};
   std::shared_ptr<CartesianInertial> pci(new Eci(p(0), p(1), p(2)));
   std::array<double, 3> v2 = {{v(0), v(1), v(2)}};
   return std::shared_ptr<OrbitData>(

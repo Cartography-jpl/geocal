@@ -31,9 +31,9 @@ public:
   blitz::Array<double, 2> cf_to_rc_arr() const
   {
     blitz::Array<double, 2> res(3, 3);
-    for(int i = 0; i < 3; ++i)
-      for(int j = 0; j < 3; ++j)
-        res(i, j) = cf_to_rc[i][j];
+    for(std::size_t i = 0; i < 3; ++i)
+      for(std::size_t j = 0; j < 3; ++j)
+        res(static_cast<int>(i), static_cast<int>(j)) = cf_to_rc[i][j];
     return res;
   }
   blitz::Array<double, 1> cf_offset_arr() const
@@ -43,7 +43,7 @@ public:
       res(i) = cf_offset[static_cast<std::size_t>(i)];
     return res;
   }
-  double cf_to_rc[3][3]{};
+  Matrix<double, 3> cf_to_rc{};
   std::array<double, 3> cf_offset{};
   std::shared_ptr<CartesianFixed> cf_prototype;
 private:

@@ -145,7 +145,7 @@ boost::math::quaternion<double> AircraftOrbitData::local_north_to_ecr() const
   double coslat = cos(latitude);
   double sinlon = sin(longitude);
   double coslon = cos(longitude);
-  double m[3][3];
+  Matrix<double, 3> m{};
   // z_ecr
   m[0][2] = -coslat * coslon;
   m[1][2] = -coslat * sinlon;

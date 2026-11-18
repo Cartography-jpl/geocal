@@ -97,8 +97,8 @@ std::shared_ptr<OrbitData> SpiceOrbit::orbit_data(Time T) const
   x = v2 - z * dotb(v2, z);
   x /= normb(x);
   y = cross2(z, x);
-  double sc_to_cf[3][3] = {
-      {x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}};
+  Matrix<double, 3> sc_to_cf = {
+      {{x(0), y(0), z(0)}, {x(1), y(1), z(1)}, {x(2), y(2), z(2)}}};
   return std::shared_ptr<OrbitData>(
       new QuaternionOrbitData(T, pf, v, matrix_to_quaternion(sc_to_cf)));
 }

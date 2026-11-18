@@ -1,4 +1,5 @@
 #include "rsm_grid.h"
+#include <string_view>
 #include "image_ground_connection.h"
 #include "coordinate_converter.h"
 #include "geocal_serialize_support.h"
@@ -647,12 +648,12 @@ void RsmGrid::print(std::ostream& Os) const
 }
 
 namespace {
-constexpr char secformat[] = "{:03d}{:03d}{:>21}{:>21}{:>1}";
-constexpr char gplaneformat[] =
+constexpr std::string_view secformat = "{:03d}{:03d}{:>21}{:>21}{:>1}";
+constexpr std::string_view gplaneformat =
     "{:03d}{:+21.14E}{:+21.14E}{:+21.14E}{:+21.14E}{:+21.14E}{:+21.14E}{:+09d}{"
     ":+09d}{:02d}{:02d}{:1d}{:1d}";
-constexpr char igoffformat[] = "{:+04d}{:+04d}";
-constexpr char szformat[] = "{:03d}{:03d}";
+constexpr std::string_view igoffformat = "{:+04d}{:+04d}";
+constexpr std::string_view szformat = "{:03d}{:03d}";
 } // namespace
 
 //-----------------------------------------------------------------------

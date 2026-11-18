@@ -1,4 +1,5 @@
 #include "rsm_base.h"
+#include <string_view>
 #include "geocal_serialize_support.h"
 #include "image_ground_connection.h"
 #include <boost/algorithm/string.hpp>
@@ -41,7 +42,7 @@ GEOCAL_IMPLEMENT(RsmBase);
 #endif
 
 namespace {
-constexpr char f_format[] = "{:<80}{:<40}";
+constexpr std::string_view f_format = "{:<80}{:<40}";
 } // namespace
 
 //-----------------------------------------------------------------------

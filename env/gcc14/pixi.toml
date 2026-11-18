@@ -35,9 +35,6 @@ afids-development-tools = "*"
 libblitz = { version = "1.0.2.*", build = "*_1002", channel = "fake-afids-conda-channel" }
 conda = "*"
 pandas-stubs = "*"
-# The committed SWIG wrappers in bindings/python/swig are generated with
-# SWIG 4.4. Keep this matched, so regenerated wrappers use the same version.
-swig = "4.4.*"
 # nanobind for the Python bindings (Phase 6 of
 # claude_notes/cpp_modernization_and_library_plan.md). 3.1: the forked
 # shared_ptr caster (cxx_python_rules/nanobind/gc_shared_ptr.h) has a

@@ -23,7 +23,8 @@
 #   cpp_only.json     gcovr JSON, C++ library run by the C++ tests
 #   py_cpp.json       gcovr JSON, C++ library run by the Python tests
 #   combined.json     the two together
-#   bindings.json     gcovr JSON for the SWIG wrappers, Python tests
+#   bindings.json     gcovr JSON for the nanobind bindings (lib/**/*_nb.cc),
+#                     Python tests
 #   py.json           coverage.py JSON for the geocal Python package
 #   html/index.html   HTML report of combined.json
 #   summary.md        the tables used in test_expansion_plan.md §3
@@ -74,7 +75,8 @@ gcovr_opts=(-j "$jobs" -r "$srcdir" "$builddir" --gcov-executable "$gcov"
             --gcov-ignore-parse-errors=all)
 lib_filter=(--filter "$srcdir/(lib|cxx_python_rules/lib)/"
             --exclude '.*_test\.cc' --exclude '.*/unit_test_support\..*'
-            --exclude '.*/global_fixture.*' --exclude '.*/test_all\.cc')
+            --exclude '.*/global_fixture.*' --exclude '.*/test_all\.cc'
+            --exclude '.*_nb\.cc' --exclude '.*/geocal_nb_.*')
 
 cd "$builddir"
 trap 'echo "coverage.sh failed; see the logs in $builddir and $outdir" >&2' ERR
@@ -96,9 +98,8 @@ if [ $do_build = yes ]; then
             CFLAGS="$(echo "$CFLAGS" | sed 's/-O2//g') -O0 -g --coverage" \
             LDFLAGS="$LDFLAGS --coverage -Wl,--enable-new-dtags" > configure.out
     fi
-    # The C++ tests need only geocal_test_all. Skipping "make all" and the
-    # install with --cpp-only lets this run while the SWIG wrappers don't
-    # compile (Phases 5-6 of claude_notes/cpp_modernization_and_library_plan.md).
+    # The C++ tests need only geocal_test_all, so --cpp-only skips "make all"
+    # and the install.
     if [ $do_python = yes ]; then
         make -j "$jobs" all > make.log 2>&1
         make install PYTHON_EDITABLE_MODE= > install.log 2>&1
@@ -122,11 +123,11 @@ if [ $do_cpp = yes ]; then
     find . -name '*.gcda' -delete
     LD_LIBRARY_PATH=$builddir/.libs ./geocal_test_all > "$outdir/cpp_test.log" 2>&1 || \
         echo "Some C++ tests failed, see $outdir/cpp_test.log"
-    # With --cpp-only the SWIG wrappers and the programs in bin/ aren't
-    # rebuilt, so their .gcno files can be from older headers, which fails
-    # gcovr's merge. The C++ tests run neither, so leave them out.
+    # With --cpp-only the programs in bin/ aren't rebuilt, so their .gcno
+    # files can be from older headers, which fails gcovr's merge. The C++
+    # tests don't run them, so leave them out.
     cpp_exclude=()
-    [ $do_python = no ] && cpp_exclude=(--exclude-directory "$builddir/(bin|bindings)($|/)")
+    [ $do_python = no ] && cpp_exclude=(--exclude-directory "$builddir/bin($|/)")
     gcovr "${gcovr_opts[@]}" "${cpp_exclude[@]}" "${lib_filter[@]}" --json "$outdir/cpp_only.json"
 fi
 
@@ -141,7 +142,7 @@ omit = */geocal/docopt.py
 patch = subprocess
 EOF
     # Don't set LD_LIBRARY_PATH here: it breaks vicarb. The installed
-    # _swig_wrap.so already finds this build's libgeocal first. Unset any
+    # _bindings.so already finds this build's libgeocal first. Unset any
     # LD_LIBRARY_PATH from the user's environment too: the RUNPATH we link
     # with puts it ahead of the env, so (on rifle) /opt/afids_support's
     # libgeotiff and libproj.so.19 got loaded next to the env's
@@ -158,7 +159,8 @@ EOF
         echo "WARNING: a pytest worker crashed, so the Python numbers are low"
     fi
     gcovr "${gcovr_opts[@]}" "${lib_filter[@]}" --json "$outdir/py_cpp.json"
-    gcovr "${gcovr_opts[@]}" --filter "$srcdir/bindings/.*_wrap\.cc" --json "$outdir/bindings.json"
+    gcovr "${gcovr_opts[@]}" --filter "$srcdir/lib/.*_nb\.cc" --filter "$srcdir/lib/geocal_nb_.*" \
+        --json "$outdir/bindings.json"
 fi
 
 if [ -e "$outdir/cpp_only.json" ] && [ -e "$outdir/py_cpp.json" ]; then

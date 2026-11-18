@@ -20,6 +20,55 @@ chosen in `configure.ac` (`AFIDS_COMMON([23], [noext])`); the shared
 `config/m4/afids_common.m4` still defaults to C++17 for other projects.
 Systems that need C++17 use the `maintain_1.28` branch.
 
+### Python bindings: nanobind instead of SWIG
+
+The C++ classes reach python through nanobind; SWIG, the `.i` files and the
+generated wrappers are gone (so SWIG is no longer needed to build or to
+change GeoCal). `from geocal import ...` works as before. What changes:
+
+- The package is `geocal_cxx`, one extension module `geocal_cxx._bindings`;
+  `geocal_swig` and its per-file modules (`geocal_swig.auto_derivative`, ...)
+  are gone. Old pickles and `.json` shelves that name `geocal_swig` still
+  load (a small `geocal_swig` package maps the names). The MSP module is
+  `msp_cxx` (was `msp_swig`).
+- `isinstance` with a second or virtual C++ base is `False` (nanobind has
+  single inheritance): e.g. `isinstance(IpiImageGroundConnection(...),
+  ImageGroundConnection)`, `isinstance(camera, WithParameter)`,
+  `isinstance(x, GenericObject)`. The methods are all there. The type stubs
+  list the C++ bases, so type checkers follow the C++ hierarchy.
+- No `.this`, `thisown` or `_v_<name>` helper methods (except where a python
+  subclass overrides a property). The same C++ object returned twice is the
+  same python object.
+- `blitz::Array` arguments and results are numpy arrays (SWIG's
+  `BlitzArray_<type>_<rank>` classes are gone); a returned array is a view of
+  the C++ memory that keeps the C++ object alive. Arrays of `AutoDerivative`
+  are (nested) tuples. SWIG's `vector_<number>`/`vector_string` classes are
+  gone: pass a list. The bound `Vector_*` classes stay and take a list.
+- Functions with several outputs return a tuple (SWIG returned a list).
+- Keyword arguments use the C++ parameter names.
+- `std::array` arguments of the wrong length or type raise `TypeError`
+  (property setters `ValueError`).
+- Protected C++ members aren't in python (an `AttributeError`; SWIG bound
+  them, and calling one raised `RuntimeError`).
+- Exceptions: `RuntimeError` as before, and `TypeError` for C++
+  `GeoCal::TypeError` (see "Type check failures") and for a python override
+  returning the wrong type. The exception has `cpp_exception` (the C++
+  exception, with `stacktrace()`) and `cpp_source` attributes.
+- A `weak_ptr` held in C++ to a python subclass object that only python owns
+  expires at once.
+- `Range` and `rational_int` can be constructed from python. Raw GDAL
+  objects aren't in python: `OgrWrapper.ogr`, `transform`,
+  `inverse_transform`, `cf_transform`, `cf_inverse_transform`, the
+  constructor and `add_spatial_reference` taking an `OGRSpatialReference`
+  (use the WKT constructor), and `GdalBase.raster_band`.
+- Docstrings come from the C++ doxygen comments and need doxygen at build
+  time.
+- configure fails if nanobind isn't found, unless `--without-python-bindings`
+  (build only the C++ library); `--without-swig` is gone. `pkg-config`'s
+  `swig_cflags` variable and the installed `share/geocal/swig` `.i` files are
+  gone, so a downstream project's SWIG wrappers of GeoCal classes have to
+  move to nanobind too.
+
 ### Python 3.13 required
 
 configure stops with an error for a python older than 3.13. The nanobind
@@ -333,14 +382,6 @@ load. GeoCal itself stopped using the sqlite shelve earlier in 2.0 (see
 "Other changes").
 
 ## Build notes
-
-### `--without-swig` turns off wrapper generation
-
-`configure --without-swig` used to leave the rules that regenerate the
-SWIG wrappers in place in a maintainer mode build (`--enable-maintainer-mode`),
-so a changed header still ran SWIG, which then failed. It now turns them
-off ("Generate SWIG wrappers: no"), and the build uses the committed
-wrappers.
 
 ### ISIS and MSPI-Shared are tested in separate environments
 

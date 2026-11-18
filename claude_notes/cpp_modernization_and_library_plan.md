@@ -8,8 +8,8 @@ C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% wit
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
 after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phase 6
-(nanobind) is in progress: steps 1 to 8 done (2026-11-17; steps 4's and 5's MSP, ISIS and AirMSPI parts on rifle),
-steps 9 and 10 next. Phases 7–9 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
+(nanobind) is in progress: steps 1 to 9 done (2026-11-17; steps 4's and 5's MSP, ISIS and AirMSPI parts on rifle),
+step 10 next. Phases 7–9 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
 a wheel beside the conda package, added, both 2026-11-17). What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
 Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10) and
@@ -1947,7 +1947,7 @@ python subclass (`exception_stacktrace_test.py`), and `airmspi_dem_test.py`
 without its #59 xfail. **For rifle's end of phase run:** `airmspi_dem` has
 never run past its first step; run `airmspi_dem_test.py` with `--run-long`
 in build-mspi-shared (only rifle has the data), and convert `sba_test.py`'s
-`tp_data.db` before pulling step 6 (log). *Step 8 done 2026-11-17* (log: `make mypy` clean through a stub post-processor). Next: steps 9 and 10.
+`tp_data.db` before pulling step 6 (log). *Step 8 done 2026-11-17* (log: `make mypy` clean through a stub post-processor). *Step 9 done 2026-11-17* (log: SWIG removed, configure requires nanobind). Next: step 10.
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",
@@ -2259,7 +2259,7 @@ step 4 below installs the new package. New in this phase:
    `type_test.py` (still exactly its two errors), the `# type:
    ignore[attr-defined]` lines of the `*_extension.py` files, `make mypy`
    clean; `help()` shows the doxygen text.
-9. **Remove SWIG:** the `.i` files, `bindings/` (677 files), `swig_rules/`,
+9. *Done 2026-11-17* (log). **Remove SWIG:** the `.i` files, `bindings/` (677 files), `swig_rules/`,
    the configure parts (`--without-swig` with them) and the three
    `ax_*swig*.m4`, `swig` from the env manifests, the wrapper entries of
    `script/check_all_baseline`, `.clang-format-ignore`, the `bindings/`
@@ -3774,6 +3774,11 @@ other repositories.
   `register_type`'s `_cxx_generic_object`, python added members, vector
   arguments, `_v_` property types; `NB_STUB_*` variables), run by
   `nanobind.am` after stubgen with `-P`.
+* **`afids-development-tools` still pulls in SWIG** (Phase 6 step 9,
+  2026-11-17): geocal no longer uses SWIG and its manifests no longer list
+  it, but the afids channel metapackage `afids-development-tools` depends on
+  `swig`, so the envs keep it. Drop it there (afids-conda-package) if no
+  other afids project needs it.
 * **Phase 9's wheel outside JPL** (maintainer, 2026-11-17: later): the wheel
   carries FFTW (GPL v2 or later) and GDAL's chain (LGPL and other terms).
   Decide what giving it outside JPL needs before it leaves JPL.

@@ -3014,3 +3014,30 @@ Source at `ac841e93c` plus this commit; `LD_LIBRARY_PATH` unset. Logs and junit 
 * `image_coordinate.pyi` and `SWIG_PYI` are used only by the SWIG rules: they go with them in step 9.
 * `CLAUDE.md`'s typing notes rewritten for `geocal_cxx`.
 
+## 2026-11-17: Phase 6 step 9, SWIG removed
+
+* Deleted (`git rm`): the 244 `.i` files (227 in `lib/`, 17 in `swig_rules/include`), `bindings/` (677 files),
+  `swig_rules/` (33), `config/m4/ax_pkg_swig.m4`, `ax_swig_enable_cxx.m4`, `ax_swig_python.m4`,
+  `.clang-format-ignore` (it only excluded `bindings/`). 940 files.
+* The `.am` files: 455 `SWIG_SRC`/`SWIG_SRC_HDF5`/`SWIG_SRC_GDAL`/`SWIG_PYI`/`geocalswiginc_HEADERS` lines (no longer
+  included since step 2, so inert) and their comments; `SWIG_FLAG`; the `.i` vpath of `msp.am`. The lint rule's
+  `_wrap.cc` filter. `geocal_source_directory.m4`: the six SWIG directory substitutions. `geocal.pc.in`: the
+  `swig_cflags` variable.
+* `configure.ac`: the `--without-swig` option, `AX_PKG_SWIG`/`AX_SWIG_*`, `HAVE_SWIG`, "Generate SWIG wrappers" and the
+  doxygen-for-SWIG error are gone. **configure fails if nanobind isn't found**, unless `--without-python-bindings`
+  (build-gcc14's env lacked nanobind in step 4 and built no bindings without saying so); without Boost
+  serialization the bindings are left out with a warning (the noser build). Regenerated with `autoreconf`
+  (`--force` replaced the auxiliary scripts with newer ones; restored from `HEAD`).
+* `swig` out of `env/linux`, `env/gcc14`, `env/newest` `pixi.toml`. The locks don't change: `afids-development-tools`
+  (the afids channel metapackage) depends on `swig`, so the envs keep it (§12 reminder).
+* `script/coverage.sh`: the bindings report (`bindings.json`) reads `lib/**/*_nb.cc` and `geocal_nb_*`, which the
+  library report now leaves out. `check_all.sh`, `ci_local.sh`, `make_compile_commands.py` comments. The
+  `check_all` baselines had no SWIG entries left.
+* `README.md`, `README.developer` (a "Python bindings" section replaces "SWIG"), `CLAUDE.md` (the Phase 5–6 window
+  section removed; "Python bindings (nanobind)" replaces "SWIG Integration"; file naming `foo_bar_nb.cc`; python ≥
+  3.13, nanobind; gotcha 7), `RELEASE_NOTES_2.0.md` ("Python bindings: nanobind instead of SWIG", the intended
+  changes §1 and §3 for users; the `--without-swig` build note removed).
+* Left: comments that describe what SWIG did (history), the `swig_*_test.py` names (the comparison with the SWIG
+  baseline uses them), `python/geocal_swig` (the pickle shim) and `python-install`'s removal of a SWIG-era
+  `geocal_swig/`, `lib/swig_quaternion_nb.cc` (the name of the `.i` it came from).
+

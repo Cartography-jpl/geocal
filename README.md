@@ -121,7 +121,7 @@ GeoCal is now configured
   C compiler:                    gcc -O2 -g -march=native -Wall
   CXX compiler:                  g++ -O2 -g -march=native -Wall
 
-  Generate SWIG wrappers:        yes
+  Build python bindings:         yes (nanobind 3.1.0)
   Install documentation:         yes
   Include boost serialization:   yes
   Have AFIDS Data:               yes
@@ -174,9 +174,9 @@ There are other libraries that will be used if available.
   make HTML documentation of the C++ library. This documentation is also
   available in python.
 
-* The [SWIG](http://www.swig.org/) tool is used to create python wrappers.
-  This is only needed if you are doing code development, if you just want to
-   build the existing python wrappers SWIG is not necessary.
+* [nanobind](https://nanobind.readthedocs.io) builds the python bindings
+  (the `geocal_cxx` package). configure requires it unless you give
+  `--without-python-bindings`, which builds only the C++ library.
 
 * The library 
   [VICAR GDAL Plugin](https://github.jpl.nasa.gov/Cartography/vicar_gdalplugin)

@@ -320,13 +320,10 @@ am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/ac_eigen.m4 \
 	$(top_srcdir)/config/m4/ax_check_gnu_make.m4 \
 	$(top_srcdir)/config/m4/ax_compare_version.m4 \
 	$(top_srcdir)/config/m4/ax_cxx_compile_stdcxx.m4 \
-	$(top_srcdir)/config/m4/ax_pkg_swig.m4 \
 	$(top_srcdir)/config/m4/ax_prog_perl_modules.m4 \
 	$(top_srcdir)/config/m4/ax_pthread.m4 \
 	$(top_srcdir)/config/m4/ax_python_devel.m4 \
 	$(top_srcdir)/config/m4/ax_require_defined.m4 \
-	$(top_srcdir)/config/m4/ax_swig_enable_cxx.m4 \
-	$(top_srcdir)/config/m4/ax_swig_python.m4 \
 	$(top_srcdir)/config/m4/ax_with_curses.m4 \
 	$(top_srcdir)/config/m4/libtool.m4 \
 	$(top_srcdir)/config/m4/loc_msg.m4 \
@@ -342,8 +339,8 @@ DIST_COMMON = $(srcdir)/Makefile.am $(top_srcdir)/configure \
 	$(dist_bin_SCRIPTS) $(am__pkgpythoncxx_PYTHON_DIST) \
 	$(am__pkgpythonmspcxx_PYTHON_DIST) \
 	$(am__dist_afidspythonvdev_DATA_DIST) \
-	$(am__geocalinc_HEADERS_DIST) $(geocalswiginc_HEADERS) \
-	$(include_HEADERS) $(am__DIST_COMMON)
+	$(am__geocalinc_HEADERS_DIST) $(include_HEADERS) \
+	$(am__DIST_COMMON)
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 mkinstalldirs = $(install_sh) -d
@@ -370,7 +367,7 @@ am__installdirs = "$(DESTDIR)$(afidspythonvdevdir)" \
 	"$(DESTDIR)$(installafidspythondir)" \
 	"$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgconfigdir)" \
 	"$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(geocalincdir)" \
-	"$(DESTDIR)$(geocalswigincdir)" "$(DESTDIR)$(includedir)"
+	"$(DESTDIR)$(includedir)"
 PROGRAMS = $(afidspythonvdev_PROGRAMS) $(bin_PROGRAMS)
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
 am__vpath_adj = case $$p in \
@@ -2751,8 +2748,7 @@ am__geocalinc_HEADERS_DIST =  \
 	@srcmspi@/air_mspi_time_table.h @srcmspi@/air_mspi_l1b1.h \
 	@srcmspi@/air_mspi_igc.h @srcmspi@/air_mspi_igc_collection.h \
 	@srcoco3@/jia_sample.h
-HEADERS = $(geocalinc_HEADERS) $(geocalswiginc_HEADERS) \
-	$(include_HEADERS)
+HEADERS = $(geocalinc_HEADERS) $(include_HEADERS)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
 # Read a list of newline-separated strings from the standard input,
 # and print each of them once, without duplicates.  Input order is
@@ -3034,8 +3030,6 @@ AUTOCONF = @AUTOCONF@
 AUTOHEADER = @AUTOHEADER@
 AUTOMAKE = @AUTOMAKE@
 AWK = @AWK@
-AX_SWIG_PYTHON_CPPFLAGS = @AX_SWIG_PYTHON_CPPFLAGS@
-AX_SWIG_PYTHON_OPT = @AX_SWIG_PYTHON_OPT@
 BLITZ_CFLAGS = @BLITZ_CFLAGS@
 BLITZ_LIBS = @BLITZ_LIBS@
 BOOST_CPPFLAGS = @BOOST_CPPFLAGS@
@@ -3180,9 +3174,6 @@ SPICE_CFLAGS = @SPICE_CFLAGS@
 SPICE_LIBS = @SPICE_LIBS@
 STACKTRACE_LIBS = @STACKTRACE_LIBS@
 STRIP = @STRIP@
-SWIG = @SWIG@
-SWIG_LIB = @SWIG_LIB@
-SWIG_PYTHON_OPT = @SWIG_PYTHON_OPT@
 THIRDPARTY = @THIRDPARTY@
 VERSION = @VERSION@
 VICAR_GDALPLUGIN_HOME = @VICAR_GDALPLUGIN_HOME@
@@ -3231,7 +3222,6 @@ geocalpkgpythondatadir = @geocalpkgpythondatadir@
 geocalpkgpythondataisiscameradir = @geocalpkgpythondataisiscameradir@
 geocalpkgpythondir = @geocalpkgpythondir@
 geocalsupportdir = @geocalsupportdir@
-geocalswigincdir = @geocalswigincdir@
 geocalunittestdata = @geocalunittestdata@
 have_msp = @have_msp@
 host = @host@
@@ -3266,7 +3256,6 @@ psdir = @psdir@
 python_editable_mode_default = @python_editable_mode_default@
 pythondir = @pythondir@
 pythondocdir = @pythondocdir@
-pythonswigsrc = @pythonswigsrc@
 runstatedir = @runstatedir@
 sbindir = @sbindir@
 sharedstatedir = @sharedstatedir@
@@ -3285,10 +3274,6 @@ srcpythonlib = @srcpythonlib@
 srcpythonscript = @srcpythonscript@
 srcserialize = @srcserialize@
 srcsupport = @srcsupport@
-swigincdir = @swigincdir@
-swigmspsrc = @swigmspsrc@
-swigrules = @swigrules@
-swigsrc = @swigsrc@
 sysconfdir = @sysconfdir@
 target_alias = @target_alias@
 top_build_prefix = @top_build_prefix@
@@ -3755,195 +3740,9 @@ libgeocal_la_SOURCES = @cxxpythonrules@/lib/serialize_function.cc \
 	@srcmspi@/air_mspi_time_table.cc @srcmspi@/air_mspi_l1b1.cc \
 	@srcmspi@/air_mspi_igc.cc @srcmspi@/air_mspi_igc_collection.cc \
 	@srcoco3@/jia_sample.cc
-
-# Files that contain SWIG wrapper information.
-
-# Files that contain SWIG wrapper information.
 # This is a deprecated class. We almost certainly don't want to use this
 # in python. If we have a need for it for some odd reason, we can
 # uncomment this.
-#SWIG_SRC += @swigsrc@/rpc_image_wrap.cc
-
-# Files that contain SWIG wrapper information.
-SWIG_SRC = @swigsrc@/swig_quaternion_wrap.cc \
-	@swigsrc@/serialize_function_wrap.cc \
-	@swigsrc@/constant_wrap.cc \
-	@swigsrc@/geocal_thread_pool_wrap.cc \
-	@swigsrc@/generic_object_wrap.cc \
-	@swigsrc@/generic_object_map_wrap.cc \
-	@swigsrc@/auto_derivative_wrap.cc \
-	@swigsrc@/geocal_temp_file_wrap.cc @swigsrc@/array_ad_wrap.cc \
-	@swigsrc@/observer_wrap.cc @swigsrc@/geocal_quaternion_wrap.cc \
-	@swigsrc@/covariance_wrap.cc @swigsrc@/wgs84_constant_wrap.cc \
-	@swigsrc@/geocal_exception_wrap.cc @swigsrc@/functor_wrap.cc \
-	@swigsrc@/vfunctor_with_derivative_wrap.cc \
-	@swigsrc@/dfunctor_with_derivative_wrap.cc \
-	@swigsrc@/statistic_wrap.cc @swigsrc@/geocal_root_wrap.cc \
-	@swigsrc@/geocal_time_wrap.cc @swigsrc@/tiled_file_wrap.cc \
-	@swigsrc@/geocal_fftw_wrap.cc \
-	@swigsrc@/image_coordinate_wrap.cc @swigsrc@/tie_point_wrap.cc \
-	@swigsrc@/with_parameter_wrap.cc @swigsrc@/look_vector_wrap.cc \
-	@swigsrc@/ground_coordinate_wrap.cc \
-	@swigsrc@/coordinate_converter_wrap.cc @swigsrc@/ecr_wrap.cc \
-	@swigsrc@/eci_wrap.cc @swigsrc@/geodetic_wrap.cc \
-	@swigsrc@/dem_wrap.cc @swigsrc@/map_info_wrap.cc \
-	@swigsrc@/geocal_rpc_wrap.cc @swigsrc@/raster_image_wrap.cc \
-	@swigsrc@/image_ground_connection_wrap.cc \
-	@swigsrc@/igc_collection_wrap.cc \
-	@swigsrc@/frame_coordinate_wrap.cc @swigsrc@/camera_wrap.cc \
-	@swigsrc@/ray_caster_wrap.cc @swigsrc@/orbit_wrap.cc \
-	@swigsrc@/time_table_wrap.cc @swigsrc@/ipi_wrap.cc \
-	@swigsrc@/raster_image_variable_wrap.cc \
-	@swigsrc@/sub_raster_image_wrap.cc \
-	@swigsrc@/raster_image_multi_band_wrap.cc \
-	@swigsrc@/raster_image_multi_band_variable_wrap.cc \
-	@swigsrc@/sub_raster_image_multi_band_wrap.cc \
-	@swigsrc@/ground_mask_wrap.cc @swigsrc@/image_mask_wrap.cc \
-	@swigsrc@/geocal_datum_wrap.cc @swigsrc@/simple_dem_wrap.cc \
-	@swigsrc@/memory_raster_image_wrap.cc \
-	@swigsrc@/memory_raster_image_float_wrap.cc \
-	@swigsrc@/constant_raster_image_wrap.cc \
-	@swigsrc@/dem_map_info_wrap.cc \
-	@swigsrc@/feature_detector_wrap.cc \
-	@swigsrc@/forstner_feature_detector_wrap.cc \
-	@swigsrc@/image_matcher_wrap.cc \
-	@swigsrc@/image_to_image_match_wrap.cc \
-	@swigsrc@/ccorr_matcher_wrap.cc @swigsrc@/lsm_matcher_wrap.cc \
-	@swigsrc@/ccorr_lsm_matcher_wrap.cc \
-	@swigsrc@/geometric_model_wrap.cc \
-	@swigsrc@/raster_multifile_wrap.cc \
-	@swigsrc@/refraction_wrap.cc \
-	@swigsrc@/velocity_aberration_wrap.cc \
-	@swigsrc@/did_datum_wrap.cc \
-	@swigsrc@/misc_array_function_wrap.cc \
-	@swigsrc@/dem_map_info_offset_wrap.cc \
-	@swigsrc@/map_info_image_ground_connection_wrap.cc \
-	@swigsrc@/geotiff_file_wrap.cc \
-	@swigsrc@/ground_mask_image_wrap.cc \
-	@swigsrc@/image_mask_image_wrap.cc \
-	@swigsrc@/raster_averaged_wrap.cc \
-	@swigsrc@/raster_subsample_wrap.cc \
-	@swigsrc@/calc_raster_wrap.cc @swigsrc@/dem_to_raster_wrap.cc \
-	@swigsrc@/calc_raster_multi_band_wrap.cc \
-	@swigsrc@/magnify_bilinear_wrap.cc \
-	@swigsrc@/magnify_replicate_wrap.cc \
-	@swigsrc@/smooth_image_wrap.cc \
-	@swigsrc@/raster_image_tiled_file_wrap.cc \
-	@swigsrc@/dem_tiled_file_wrap.cc @swigsrc@/memory_dem_wrap.cc \
-	@swigsrc@/map_reprojected_image_wrap.cc \
-	@swigsrc@/pyramid_image_matcher_wrap.cc \
-	@swigsrc@/igc_map_projected_wrap.cc \
-	@swigsrc@/igc_simulated_wrap.cc \
-	@swigsrc@/igc_simulated_ray_caster_wrap.cc \
-	@swigsrc@/igc_image_to_image_match_wrap.cc \
-	@swigsrc@/surface_image_to_image_match_wrap.cc \
-	@swigsrc@/location_to_file_wrap.cc \
-	@swigsrc@/ray_intersect_wrap.cc @swigsrc@/dem_match_wrap.cc \
-	@swigsrc@/phase_correlation_matcher_wrap.cc \
-	@swigsrc@/quadratic_geometric_model_wrap.cc \
-	@swigsrc@/geometric_model_image_wrap.cc \
-	@swigsrc@/memory_multi_band_wrap.cc \
-	@swigsrc@/spice_helper_wrap.cc \
-	@swigsrc@/aircraft_orbit_data_wrap.cc \
-	@swigsrc@/ypr_orbit_data_wrap.cc \
-	@swigsrc@/orbit_quaternion_list_wrap.cc \
-	@swigsrc@/orbit_des_wrap.cc @swigsrc@/nitf_support_wrap.cc \
-	@swigsrc@/pan_sharpen_wrap.cc @swigsrc@/scale_image_wrap.cc \
-	@swigsrc@/sensrb_camera_wrap.cc \
-	@swigsrc@/glas_gfm_camera_wrap.cc @swigsrc@/apply_mask_wrap.cc \
-	@swigsrc@/rpc_image_ground_connection_wrap.cc \
-	@swigsrc@/ipi_image_ground_connection_wrap.cc \
-	@swigsrc@/eci_tod_wrap.cc @swigsrc@/eci_tod_burl_wrap.cc \
-	@swigsrc@/quaternion_camera_wrap.cc \
-	@swigsrc@/camera_rational_polynomial_wrap.cc \
-	@swigsrc@/camera_radial_distortion_wrap.cc \
-	@swigsrc@/camera_radial_distortion_and_transform_wrap.cc \
-	@swigsrc@/galileo_camera_wrap.cc \
-	@swigsrc@/refraction_sdp_wrap.cc \
-	@swigsrc@/refraction_msp_wrap.cc \
-	@swigsrc@/velocity_aberration_exact_wrap.cc \
-	@swigsrc@/orbit_data_image_ground_connection_wrap.cc \
-	@swigsrc@/planet_coordinate_wrap.cc \
-	@swigsrc@/iterative_morphological_dilation_wrap.cc \
-	@swigsrc@/igc_ray_caster_wrap.cc \
-	@swigsrc@/ray_caster_resampler_wrap.cc \
-	@swigsrc@/resampler_wrap.cc \
-	@swigsrc@/igc_rolling_shutter_wrap.cc \
-	@swigsrc@/igc_array_wrap.cc \
-	@swigsrc@/igc_multiple_pass_wrap.cc \
-	@swigsrc@/igc_collection_rolling_shutter_wrap.cc \
-	@swigsrc@/igc_collection_orbit_data_wrap.cc \
-	@swigsrc@/rolling_shutter_constant_time_table_wrap.cc \
-	@swigsrc@/piecewise_linear_wrap.cc \
-	@swigsrc@/orbit_correction_wrap.cc \
-	@swigsrc@/orbit_offset_correction_wrap.cc \
-	@swigsrc@/orbit_piecewise_correction_wrap.cc \
-	@swigsrc@/spice_kepler_orbit_wrap.cc \
-	@swigsrc@/orbit_time_shift_wrap.cc \
-	@swigsrc@/orbit_array_wrap.cc \
-	@swigsrc@/orbit_quaternion_list_offset_wrap.cc \
-	@swigsrc@/tle_orbit_wrap.cc @swigsrc@/combine_orbit_wrap.cc \
-	@swigsrc@/spice_orbit_wrap.cc \
-	@swigsrc@/spice_planet_orbit_wrap.cc \
-	@swigsrc@/spice_kernel_list_wrap.cc \
-	@swigsrc@/spice_dem_wrap.cc @swigsrc@/rsm_base_wrap.cc \
-	@swigsrc@/rsm_polynomial_wrap.cc @swigsrc@/rsm_grid_wrap.cc \
-	@swigsrc@/rsm_rp_plus_grid_wrap.cc \
-	@swigsrc@/rsm_low_order_polynomial_wrap.cc \
-	@swigsrc@/rsm_rational_polynomial_wrap.cc \
-	@swigsrc@/rsm_id_wrap.cc \
-	@swigsrc@/rsm_direct_covariance_wrap.cc \
-	@swigsrc@/rsm_direct_covariance_a_wrap.cc \
-	@swigsrc@/rsm_indirect_covariance_wrap.cc \
-	@swigsrc@/rsm_indirect_covariance_b_wrap.cc \
-	@swigsrc@/rsm_adjustable_parameter_wrap.cc \
-	@swigsrc@/rsm_adjustable_parameter_a_wrap.cc \
-	@swigsrc@/rsm_adjustable_parameter_b_wrap.cc \
-	@swigsrc@/rsm_multi_section_wrap.cc @swigsrc@/rsm_wrap.cc \
-	@swigsrc@/rsm_nitf_wrap.cc \
-	@swigsrc@/local_rectangular_coordinate_wrap.cc \
-	@swigsrc@/rsm_image_ground_connection_wrap.cc \
-	@swigsrc@/mola_dem_file_wrap.cc \
-	@swigsrc@/context_sqrt_decode_image_wrap.cc \
-	@swigsrc@/quick_mosaic_wrap.cc @swigsrc@/argus_camera_wrap.cc \
-	@swigsrc@/argus_orbit_wrap.cc \
-	@swigsrc@/quickbird_camera_wrap.cc \
-	@swigsrc@/spot_camera_wrap.cc @swigsrc@/spot_orbit_wrap.cc \
-	@swigsrc@/quickbird_orbit_wrap.cc \
-	@swigsrc@/quickbird_time_table_wrap.cc \
-	@swigsrc@/pos_export_orbit_wrap.cc \
-	@swigsrc@/worldview2_cloudmask_wrap.cc \
-	@swigsrc@/doughnut_average_wrap.cc \
-	@swigsrc@/vicar_lite_file_wrap.cc \
-	@swigsrc@/cart_lab_multifile_wrap.cc \
-	@swigsrc@/landsat7_panchromatic_wrap.cc \
-	@swigsrc@/landsat7_global_wrap.cc \
-	@swigsrc@/material_detect_wrap.cc @swigsrc@/ibis_file_wrap.cc \
-	@swigsrc@/vicar_file_wrap.cc @swigsrc@/vicar_argument_wrap.cc \
-	@swigsrc@/vicar_dem_wrap.cc @swigsrc@/datum_geoid96_wrap.cc \
-	@swigsrc@/srtm_dem_wrap.cc @swigsrc@/copernicus_dem_wrap.cc \
-	@swigsrc@/trex_dem_wrap.cc \
-	@swigsrc@/vicar_raster_image_wrap.cc \
-	@swigsrc@/mspi_config_file_wrap.cc \
-	@swigsrc@/mspi_paraxial_transform_wrap.cc \
-	@swigsrc@/mspi_camera_wrap.cc @swigsrc@/mspi_gimbal_wrap.cc \
-	@swigsrc@/air_mspi_orbit_wrap.cc \
-	@swigsrc@/ground_mspi_orbit_wrap.cc \
-	@swigsrc@/ground_mspi_igc_wrap.cc @swigsrc@/usgs_dem_wrap.cc \
-	@swigsrc@/srtm_90m_dem_wrap.cc @swigsrc@/air_mspi_file_wrap.cc \
-	@swigsrc@/air_mspi_time_table_wrap.cc \
-	@swigsrc@/air_mspi_l1b1_wrap.cc @swigsrc@/air_mspi_igc_wrap.cc \
-	@swigsrc@/air_mspi_igc_collection_wrap.cc \
-	@swigsrc@/jia_sample_wrap.cc
-SWIG_SRC_HDF5 = @swigsrc@/hdf_file_wrap.cc @swigsrc@/hdf_orbit_wrap.cc \
-	@swigsrc@/hdf_orbit_carto_wrap.cc
-SWIG_SRC_GDAL = @swigsrc@/geocal_gdal_wrap.cc \
-	@swigsrc@/gdal_raster_image_wrap.cc \
-	@swigsrc@/gdal_datum_wrap.cc @swigsrc@/gdal_dem_wrap.cc \
-	@swigsrc@/gdal_multi_band_wrap.cc \
-	@swigsrc@/image_point_display_wrap.cc \
-	@swigsrc@/ogr_coordinate_wrap.cc @swigsrc@/vicar_ogr_wrap.cc
-SWIG_PYI = @srcinterface@/image_coordinate.pyi
 NB_SRC = @libgeocal@/swig_quaternion_nb.cc \
 	@libgeocal@/geocal_nb_module.cc @libgeocal@/geocal_nb_init.cc \
 	@libgeocal@/serialize_function_nb.cc \
@@ -4190,7 +3989,6 @@ dist_afidspythonvdev_DATA = $(am__append_17) \
 	$(srcdir)/$(srcpythonbin)/pair_ortho.pdf \
 	$(srcdir)/$(srcpythonbin)/pair_ortho2.pdf \
 	$(srcdir)/$(srcpythonbin)/pan_sharpen.pdf
-SWIG_FLAG = 
 geocalincdir = @includedir@/geocal
 
 # Source files for library
@@ -4389,189 +4187,6 @@ geocalinc_HEADERS = @cxxpythonrules@/lib/serialize_function.h \
 	@srcmspi@/air_mspi_time_table.h @srcmspi@/air_mspi_l1b1.h \
 	@srcmspi@/air_mspi_igc.h @srcmspi@/air_mspi_igc_collection.h \
 	@srcoco3@/jia_sample.h
-#  SWIG_SRC_GDAL += @swigsrc@/gdal_multi_file_wrap.cc
-geocalswiginc_HEADERS = @libgeocal@/geocal_common.i \
-	@libgeocal@/geocal_shared_ptr.i @libgeocal@/swig_quaternion.i \
-	@libgeocal@/serialize_function.i @srcsupport@/constant.i \
-	@srcsupport@/geocal_thread_pool.i \
-	@srcsupport@/generic_object.i \
-	@srcsupport@/generic_object_map.i \
-	@srcsupport@/geocal_temp_file.i @srcsupport@/auto_derivative.i \
-	@srcsupport@/array_ad.i @srcsupport@/observer.i \
-	@srcsupport@/geocal_quaternion.i @srcsupport@/covariance.i \
-	@srcsupport@/wgs84_constant.i @srcsupport@/geocal_exception.i \
-	@srcsupport@/functor.i @srcsupport@/vfunctor_with_derivative.i \
-	@srcsupport@/dfunctor_with_derivative.i \
-	@srcsupport@/statistic.i @srcsupport@/geocal_root.i \
-	@srcsupport@/geocal_time.i @srcsupport@/geocal_time_include.i \
-	@srcsupport@/tiled_file.i @srcsupport@/geocal_fftw.i \
-	@srcsupport@/hdf_file.i @srcinterface@/image_coordinate.i \
-	@srcinterface@/tie_point.i @srcinterface@/with_parameter.i \
-	@srcinterface@/look_vector.i \
-	@srcinterface@/ground_coordinate.i \
-	@srcinterface@/coordinate_converter.i @srcinterface@/ecr.i \
-	@srcinterface@/eci.i @srcinterface@/geodetic.i \
-	@srcinterface@/dem.i @srcinterface@/map_info.i \
-	@srcinterface@/geocal_rpc.i @srcinterface@/raster_image.i \
-	@srcinterface@/image_ground_connection.i \
-	@srcinterface@/igc_collection.i \
-	@srcinterface@/frame_coordinate.i @srcinterface@/camera.i \
-	@srcinterface@/ray_caster.i @srcinterface@/orbit.i \
-	@srcinterface@/time_table.i @srcinterface@/ipi.i \
-	@srcinterface@/raster_image_variable.i \
-	@srcinterface@/sub_raster_image.i \
-	@srcinterface@/raster_image_multi_band.i \
-	@srcinterface@/raster_image_multi_band_variable.i \
-	@srcinterface@/sub_raster_image_multi_band.i \
-	@srcinterface@/ground_mask.i @srcinterface@/image_mask.i \
-	@srcinterface@/geocal_datum.i @srcinterface@/simple_dem.i \
-	@srcinterface@/memory_raster_image.i \
-	@srcinterface@/memory_raster_image_float.i \
-	@srcinterface@/constant_raster_image.i \
-	@srcinterface@/dem_map_info.i \
-	@srcinterface@/feature_detector.i \
-	@srcinterface@/forstner_feature_detector.i \
-	@srcinterface@/image_matcher.i \
-	@srcinterface@/image_to_image_match.i \
-	@srcinterface@/ccorr_matcher.i @srcinterface@/lsm_matcher.i \
-	@srcinterface@/ccorr_lsm_matcher.i \
-	@srcinterface@/geometric_model.i \
-	@srcinterface@/raster_multifile.i @srcinterface@/refraction.i \
-	@srcinterface@/velocity_aberration.i \
-	@srcimplementation@/did_datum.i \
-	@srcimplementation@/misc_array_function.i \
-	@srcimplementation@/dem_map_info_offset.i \
-	@srcimplementation@/map_info_image_ground_connection.i \
-	@srcimplementation@/geotiff_file.i \
-	@srcimplementation@/ground_mask_image.i \
-	@srcimplementation@/image_mask_image.i \
-	@srcimplementation@/raster_averaged.i \
-	@srcimplementation@/raster_subsample.i \
-	@srcimplementation@/calc_raster.i \
-	@srcimplementation@/dem_to_raster.i \
-	@srcimplementation@/calc_raster_multi_band.i \
-	@srcimplementation@/magnify_bilinear.i \
-	@srcimplementation@/magnify_replicate.i \
-	@srcimplementation@/smooth_image.i \
-	@srcimplementation@/raster_image_tiled_file.i \
-	@srcimplementation@/dem_tiled_file.i \
-	@srcimplementation@/memory_dem.i \
-	@srcimplementation@/map_reprojected_image.i \
-	@srcimplementation@/pyramid_image_matcher.i \
-	@srcimplementation@/igc_map_projected.i \
-	@srcimplementation@/igc_simulated.i \
-	@srcimplementation@/igc_simulated_ray_caster.i \
-	@srcimplementation@/igc_image_to_image_match.i \
-	@srcimplementation@/surface_image_to_image_match.i \
-	@srcimplementation@/location_to_file.i \
-	@srcimplementation@/ray_intersect.i \
-	@srcimplementation@/dem_match.i \
-	@srcimplementation@/phase_correlation_matcher.i \
-	@srcimplementation@/quadratic_geometric_model.i \
-	@srcimplementation@/geometric_model_image.i \
-	@srcimplementation@/geocal_gdal.i \
-	@srcimplementation@/gdal_raster_image.i \
-	@srcimplementation@/gdal_datum.i \
-	@srcimplementation@/gdal_dem.i \
-	@srcimplementation@/gdal_multi_band.i \
-	@srcimplementation@/image_point_display.i \
-	@srcimplementation@/ogr_coordinate.i \
-	@srcimplementation@/gdal_multi_file.i \
-	@srcimplementation@/memory_multi_band.i \
-	@srcimplementation@/spice_helper.i \
-	@srcimplementation@/aircraft_orbit_data.i \
-	@srcimplementation@/ypr_orbit_data.i \
-	@srcimplementation@/orbit_quaternion_list.i \
-	@srcimplementation@/orbit_des.i \
-	@srcimplementation@/nitf_support.i \
-	@srcimplementation@/pan_sharpen.i \
-	@srcimplementation@/scale_image.i \
-	@srcimplementation@/sensrb_camera.i \
-	@srcimplementation@/glas_gfm_camera.i \
-	@srcimplementation@/apply_mask.i \
-	@srcimplementation@/rpc_image_ground_connection.i \
-	@srcimplementation@/ipi_image_ground_connection.i \
-	@srcimplementation@/eci_tod.i \
-	@srcimplementation@/eci_tod_burl.i \
-	@srcimplementation@/quaternion_camera.i \
-	@srcimplementation@/camera_rational_polynomial.i \
-	@srcimplementation@/camera_radial_distortion.i \
-	@srcimplementation@/camera_radial_distortion_and_transform.i \
-	@srcimplementation@/galileo_camera.i \
-	@srcimplementation@/refraction_sdp.i \
-	@srcimplementation@/refraction_msp.i \
-	@srcimplementation@/velocity_aberration_exact.i \
-	@srcimplementation@/orbit_data_image_ground_connection.i \
-	@srcimplementation@/planet_coordinate.i \
-	@srcimplementation@/iterative_morphological_dilation.i \
-	@srcimplementation@/igc_ray_caster.i \
-	@srcimplementation@/ray_caster_resampler.i \
-	@srcimplementation@/resampler.i \
-	@srcimplementation@/igc_rolling_shutter.i \
-	@srcimplementation@/igc_array.i \
-	@srcimplementation@/igc_multiple_pass.i \
-	@srcimplementation@/igc_collection_rolling_shutter.i \
-	@srcimplementation@/igc_collection_orbit_data.i \
-	@srcimplementation@/rolling_shutter_constant_time_table.i \
-	@srcimplementation@/piecewise_linear.i \
-	@srcimplementation@/orbit_correction.i \
-	@srcimplementation@/orbit_offset_correction.i \
-	@srcimplementation@/orbit_piecewise_correction.i \
-	@srcimplementation@/spice_kepler_orbit.i \
-	@srcimplementation@/orbit_time_shift.i \
-	@srcimplementation@/hdf_orbit.i \
-	@srcimplementation@/orbit_array.i \
-	@srcimplementation@/orbit_quaternion_list_offset.i \
-	@srcimplementation@/hdf_orbit_carto.i \
-	@srcimplementation@/tle_orbit.i \
-	@srcimplementation@/combine_orbit.i \
-	@srcimplementation@/spice_orbit.i \
-	@srcimplementation@/spice_planet_orbit.i \
-	@srcimplementation@/spice_kernel_list.i \
-	@srcimplementation@/spice_dem.i @srcimplementation@/rsm_base.i \
-	@srcimplementation@/rsm_polynomial.i \
-	@srcimplementation@/rsm_grid.i \
-	@srcimplementation@/rsm_rp_plus_grid.i \
-	@srcimplementation@/rsm_low_order_polynomial.i \
-	@srcimplementation@/rsm_rational_polynomial.i \
-	@srcimplementation@/rsm_id.i \
-	@srcimplementation@/rsm_direct_covariance.i \
-	@srcimplementation@/rsm_direct_covariance_a.i \
-	@srcimplementation@/rsm_indirect_covariance.i \
-	@srcimplementation@/rsm_indirect_covariance_b.i \
-	@srcimplementation@/rsm_adjustable_parameter.i \
-	@srcimplementation@/rsm_adjustable_parameter_a.i \
-	@srcimplementation@/rsm_adjustable_parameter_b.i \
-	@srcimplementation@/rsm_multi_section.i \
-	@srcimplementation@/rsm.i @srcimplementation@/rsm_nitf.i \
-	@srcimplementation@/local_rectangular_coordinate.i \
-	@srcimplementation@/rsm_image_ground_connection.i \
-	@srcimplementation@/mola_dem_file.i \
-	@srcimplementation@/context_sqrt_decode_image.i \
-	@srcimplementation@/quick_mosaic.i @srccartlab@/argus_camera.i \
-	@srccartlab@/argus_orbit.i @srccartlab@/quickbird_camera.i \
-	@srccartlab@/spot_camera.i @srccartlab@/spot_orbit.i \
-	@srccartlab@/quickbird_orbit.i \
-	@srccartlab@/quickbird_time_table.i \
-	@srccartlab@/pos_export_orbit.i \
-	@srccartlab@/worldview2_cloudmask.i \
-	@srccartlab@/doughnut_average.i @srccartlab@/vicar_lite_file.i \
-	@srccartlab@/cart_lab_multifile.i \
-	@srccartlab@/landsat7_panchromatic.i \
-	@srccartlab@/landsat7_global.i @srccartlab@/material_detect.i \
-	@srccartlab@/ibis_file.i @srccartlab@/vicar_file.i \
-	@srccartlab@/vicar_argument.i @srccartlab@/vicar_dem.i \
-	@srccartlab@/datum_geoid96.i @srccartlab@/srtm_dem.i \
-	@srccartlab@/copernicus_dem.i @srccartlab@/trex_dem.i \
-	@srccartlab@/vicar_raster_image.i @srccartlab@/vicar_ogr.i \
-	@srcmspi@/mspi_config_file.i \
-	@srcmspi@/mspi_paraxial_transform.i @srcmspi@/mspi_camera.i \
-	@srcmspi@/mspi_gimbal.i @srcmspi@/air_mspi_orbit.i \
-	@srcmspi@/ground_mspi_orbit.i @srcmspi@/ground_mspi_igc.i \
-	@srcmspi@/usgs_dem.i @srcmspi@/srtm_90m_dem.i \
-	@srcmspi@/air_mspi_file.i @srcmspi@/air_mspi_time_table.i \
-	@srcmspi@/air_mspi_l1b1.i @srcmspi@/air_mspi_igc.i \
-	@srcmspi@/air_mspi_igc_collection.i @srcoco3@/jia_sample.i
 # Test files
 geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcsupport@/global_fixture.cc \
@@ -4850,9 +4465,9 @@ MOSTLYCLEANFILES = $(am__append_38)
 @WITH_DOCUMENTATION_TRUE@geocaldocsearchdir = ${geocaldocdir}/html/search
 
 #=================================================================
-# C++ formatting and lint (same targets as swig-rules-skeleton).
+# C++ formatting and lint (same targets as cxx-python-skeleton).
 # "make format" formats the C++ in lib/ with clang-format (.clang-format
-# and .clang-format-ignore at the top of the source tree), "make
+# at the top of the source tree), "make
 # format-check" only checks it (fails if a file isn't formatted). "make
 # lint" runs clang-tidy with the checks in .clang-tidy and fails on any
 # finding. clang-format and clang-tidy come from the pixi env (clang-tools,
@@ -4863,9 +4478,8 @@ MOSTLYCLEANFILES = $(am__append_38)
 # lint also writes compile_commands.json (with the extra flags clangd needs,
 # see script/make_compile_commands.py), so it can be linked into the source
 # tree for clangd. clang-tidy runs on the library and unit test sources in
-# the source tree (not files generated in the build directory, and not the
-# SWIG wrappers or nanobind's own source, nb_combined.cc); headers that
-# only the wrappers include aren't checked. The python bindings
+# the source tree (not files generated in the build directory, and not
+# nanobind's own source, nb_combined.cc). The python bindings
 # (_bindings.la) are checked.
 CLANG_FORMAT = clang-format
 CLANG_TIDY_FLAGS = --quiet --warnings-as-errors='*' \
@@ -14794,27 +14408,6 @@ uninstall-geocalincHEADERS:
 	@list='$(geocalinc_HEADERS)'; test -n "$(geocalincdir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(geocalincdir)'; $(am__uninstall_files_from_dir)
-install-geocalswigincHEADERS: $(geocalswiginc_HEADERS)
-	@$(NORMAL_INSTALL)
-	@list='$(geocalswiginc_HEADERS)'; test -n "$(geocalswigincdir)" || list=; \
-	if test -n "$$list"; then \
-	  echo " $(MKDIR_P) '$(DESTDIR)$(geocalswigincdir)'"; \
-	  $(MKDIR_P) "$(DESTDIR)$(geocalswigincdir)" || exit 1; \
-	fi; \
-	for p in $$list; do \
-	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
-	  echo "$$d$$p"; \
-	done | $(am__base_list) | \
-	while read files; do \
-	  echo " $(INSTALL_HEADER) $$files '$(DESTDIR)$(geocalswigincdir)'"; \
-	  $(INSTALL_HEADER) $$files "$(DESTDIR)$(geocalswigincdir)" || exit $$?; \
-	done
-
-uninstall-geocalswigincHEADERS:
-	@$(NORMAL_UNINSTALL)
-	@list='$(geocalswiginc_HEADERS)'; test -n "$(geocalswigincdir)" || list=; \
-	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
-	dir='$(DESTDIR)$(geocalswigincdir)'; $(am__uninstall_files_from_dir)
 install-includeHEADERS: $(include_HEADERS)
 	@$(NORMAL_INSTALL)
 	@list='$(include_HEADERS)'; test -n "$(includedir)" || list=; \
@@ -15379,7 +14972,7 @@ install-pkgpythoncxxLTLIBRARIES: install-libLTLIBRARIES
 install-pkgpythonmspcxxLTLIBRARIES: install-libLTLIBRARIES
 
 installdirs:
-	for dir in "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspcxxdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspcxxdir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(etcafidspythondir)" "$(DESTDIR)$(installafidspythondir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(geocalincdir)" "$(DESTDIR)$(geocalswigincdir)" "$(DESTDIR)$(includedir)"; do \
+	for dir in "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspcxxdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspcxxdir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(etcafidspythondir)" "$(DESTDIR)$(installafidspythondir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(geocalincdir)" "$(DESTDIR)$(includedir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: $(BUILT_SOURCES)
@@ -16140,11 +15733,11 @@ info-am:
 install-data-am: install-afidspythonvdevPROGRAMS \
 	install-dist_afidspythonvdevDATA \
 	install-dist_afidspythonvdevSCRIPTS install-etcafidspythonDATA \
-	install-geocalincHEADERS install-geocalswigincHEADERS \
-	install-includeHEADERS install-installafidspythonDATA \
-	install-nodist_pkgpythoncxxDATA install-pkgconfigDATA \
-	install-pkgpythoncxxDATA install-pkgpythoncxxLTLIBRARIES \
-	install-pkgpythoncxxPYTHON install-pkgpythonmspcxxLTLIBRARIES \
+	install-geocalincHEADERS install-includeHEADERS \
+	install-installafidspythonDATA install-nodist_pkgpythoncxxDATA \
+	install-pkgconfigDATA install-pkgpythoncxxDATA \
+	install-pkgpythoncxxLTLIBRARIES install-pkgpythoncxxPYTHON \
+	install-pkgpythonmspcxxLTLIBRARIES \
 	install-pkgpythonmspcxxPYTHON
 	@$(NORMAL_INSTALL)
 	$(MAKE) $(AM_MAKEFLAGS) install-data-hook
@@ -16867,11 +16460,11 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	uninstall-binSCRIPTS uninstall-dist_afidspythonvdevDATA \
 	uninstall-dist_afidspythonvdevSCRIPTS \
 	uninstall-dist_binSCRIPTS uninstall-etcafidspythonDATA \
-	uninstall-geocalincHEADERS uninstall-geocalswigincHEADERS \
-	uninstall-includeHEADERS uninstall-installafidspythonDATA \
-	uninstall-libLTLIBRARIES uninstall-nodist_pkgpythoncxxDATA \
-	uninstall-pkgconfigDATA uninstall-pkgpythoncxxDATA \
-	uninstall-pkgpythoncxxLTLIBRARIES uninstall-pkgpythoncxxPYTHON \
+	uninstall-geocalincHEADERS uninstall-includeHEADERS \
+	uninstall-installafidspythonDATA uninstall-libLTLIBRARIES \
+	uninstall-nodist_pkgpythoncxxDATA uninstall-pkgconfigDATA \
+	uninstall-pkgpythoncxxDATA uninstall-pkgpythoncxxLTLIBRARIES \
+	uninstall-pkgpythoncxxPYTHON \
 	uninstall-pkgpythonmspcxxLTLIBRARIES \
 	uninstall-pkgpythonmspcxxPYTHON
 	@$(NORMAL_INSTALL)
@@ -16900,12 +16493,11 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	install-dist_afidspythonvdevSCRIPTS install-dist_binSCRIPTS \
 	install-dvi install-dvi-am install-etcafidspythonDATA \
 	install-exec install-exec-am install-exec-hook \
-	install-geocalincHEADERS install-geocalswigincHEADERS \
-	install-html install-html-am install-includeHEADERS \
-	install-info install-info-am install-installafidspythonDATA \
-	install-libLTLIBRARIES install-man \
-	install-nodist_pkgpythoncxxDATA install-pdf install-pdf-am \
-	install-pkgconfigDATA install-pkgpythoncxxDATA \
+	install-geocalincHEADERS install-html install-html-am \
+	install-includeHEADERS install-info install-info-am \
+	install-installafidspythonDATA install-libLTLIBRARIES \
+	install-man install-nodist_pkgpythoncxxDATA install-pdf \
+	install-pdf-am install-pkgconfigDATA install-pkgpythoncxxDATA \
 	install-pkgpythoncxxLTLIBRARIES install-pkgpythoncxxPYTHON \
 	install-pkgpythonmspcxxLTLIBRARIES \
 	install-pkgpythonmspcxxPYTHON install-ps install-ps-am \
@@ -16919,12 +16511,11 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	uninstall-dist_afidspythonvdevDATA \
 	uninstall-dist_afidspythonvdevSCRIPTS \
 	uninstall-dist_binSCRIPTS uninstall-etcafidspythonDATA \
-	uninstall-geocalincHEADERS uninstall-geocalswigincHEADERS \
-	uninstall-hook uninstall-includeHEADERS \
-	uninstall-installafidspythonDATA uninstall-libLTLIBRARIES \
-	uninstall-nodist_pkgpythoncxxDATA uninstall-pkgconfigDATA \
-	uninstall-pkgpythoncxxDATA uninstall-pkgpythoncxxLTLIBRARIES \
-	uninstall-pkgpythoncxxPYTHON \
+	uninstall-geocalincHEADERS uninstall-hook \
+	uninstall-includeHEADERS uninstall-installafidspythonDATA \
+	uninstall-libLTLIBRARIES uninstall-nodist_pkgpythoncxxDATA \
+	uninstall-pkgconfigDATA uninstall-pkgpythoncxxDATA \
+	uninstall-pkgpythoncxxLTLIBRARIES uninstall-pkgpythoncxxPYTHON \
 	uninstall-pkgpythonmspcxxLTLIBRARIES \
 	uninstall-pkgpythonmspcxxPYTHON
 
@@ -17109,7 +16700,7 @@ format-check:
 lint:
 	$(PYTHON) $(srcdir)/script/make_compile_commands.py --clangd \
 	  libgeocal.la geocal_test_all _bindings.la
-	$(PYTHON) -c 'import json, os; src = os.path.realpath("$(abs_top_srcdir)") + "/"; [print(e["file"]) for e in json.load(open("compile_commands.json")) if os.path.realpath(e["file"]).startswith(src) and not e["file"].endswith(("_wrap.cc", "nb_combined.cc"))]' \
+	$(PYTHON) -c 'import json, os; src = os.path.realpath("$(abs_top_srcdir)") + "/"; [print(e["file"]) for e in json.load(open("compile_commands.json")) if os.path.realpath(e["file"]).startswith(src) and not e["file"].endswith("nb_combined.cc")]' \
 	  > lint_files.txt
 	@test -s lint_files.txt || { echo "lint: no source files found in compile_commands.json"; exit 1; }
 	xargs -r -P $(LINT_NJOB) -n 1 sh $(srcdir)/script/run_clang_tidy.sh $(CLANG_TIDY_FLAGS) < lint_files.txt
@@ -17167,10 +16758,9 @@ export MSP_DATA_DIR=$(MSP_PREFIX)/data
 export MSPCCS_DATA=$(MSP_PREFIX)/data
 export CSM_PLUGIN_DIR=$(MSP_PREFIX)/plugins/
 
-# Allow searchs for .i, .h. and .cc files in this directory
+# Allow searchs for .h. and .cc files in this directory
 vpath %.cc $(srcdir)/@srcmsp@
 vpath %.h $(srcdir)/@srcmsp@
-vpath %.i $(srcdir)/@srcmsp@
 
 # Docstrings from the doxygen documentation of NB_DOXYGEN_INPUT. Without
 # doxygen, the table is empty. Doxygen runs again when a header changes,

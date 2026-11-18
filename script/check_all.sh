@@ -14,9 +14,8 @@
 # Lint and warnings in geocal's own code (lib/, cxx_python_rules/lib/) are zero
 # tolerance (geocal is clean for every warning flag and lint check since
 # Phase 2 of claude_notes/cpp_modernization_and_library_plan.md). Warnings
-# in code geocal doesn't write (Boost.Geometry under gcc 14; until Phase 6
-# also SWIG's generated director code. The nanobind bindings are in lib/, so
-# zero tolerance) are compared with a baseline in
+# in code geocal doesn't write (Boost.Geometry under gcc 14; the nanobind
+# bindings are in lib/, so zero tolerance) are compared with a baseline in
 # script/check_all_baseline/<DIR basename>_warnings.txt (see
 # script/compare_findings.py), and only new ones fail. --update-baseline
 # writes the baselines from this run instead. The warning check only sees

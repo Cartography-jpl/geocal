@@ -31,7 +31,6 @@ _msp_cxx_la_LIBADD = libnanobind_core_msp.la
 endif
 endif
 
-# Allow searchs for .i, .h. and .cc files in this directory
+# Allow searchs for .h. and .cc files in this directory
 vpath %.cc $(srcdir)/@srcmsp@
 vpath %.h $(srcdir)/@srcmsp@
-vpath %.i $(srcdir)/@srcmsp@

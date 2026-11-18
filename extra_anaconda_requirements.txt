@@ -10,7 +10,7 @@ jedi >=0.9.0
 prompt_toolkit >=1.0.14,<2.0.0
 pygments
 
-# Nonpython dependencies. Note doxygen, swig, hdf5, hdfeos5, and fftw
+# Nonpython dependencies. Note doxygen, hdf5, hdfeos5, and fftw
 # are optional, geocal can be built without these.
 gdal
 boost
@@ -19,7 +19,6 @@ hdfeos5
 gsl
 pkgconfig
 doxygen
-swig
 ncurses
 fftw
 gcc_linux-64

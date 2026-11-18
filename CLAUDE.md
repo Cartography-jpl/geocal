@@ -27,7 +27,7 @@ When completing substantial planning or analysis work, save it to a markdown fil
 
 ## Project Overview
 
-GeoCal is a C++ library with Python wrappers for map projection, geometric calibration, and simultaneous bundle adjustment (NPO 20999). The core is a C++ library with Python bindings generated via SWIG. Most user-facing programs are written in Python.
+GeoCal is a C++ library with Python wrappers for map projection, geometric calibration, and simultaneous bundle adjustment (NPO 20999). The core is a C++ library with Python bindings written with nanobind. Most user-facing programs are written in Python.
 
 ## Build System
 
@@ -46,27 +46,12 @@ make -j 20 installcheck       # Run Python tests (requires install)
 
 **Important**: Python tests can only run after `make install` because they require the installed Python module.
 
-### The Phase 5–6 window: C++ only (from 2026-11-15)
-
-Phase 5 of `claude_notes/cpp_modernization_and_library_plan.md` moves the C++ to `std::shared_ptr`, and the SWIG
-wrappers stop compiling until Phase 6 (nanobind) replaces them. Until then:
-
-- Build and test with `make geocal-check` (also `make golden-check`, `make ecostress-archive-check`,
-  `make picmtch5`). `make`, `make all`, `make check` and `make install` fail, since they compile the wrappers.
-- Don't run pytest or the installed programs as a check: they run against the `libgeocal` installed before the
-  conversion, not the tree. Don't change the pixi env unless you have to (gotcha 9 below).
-- Configure maintainer mode builds with `--without-swig`. Otherwise the first make after a header change runs SWIG
-  over every module and rewrites the committed wrappers.
-- `script/check_all.sh --cxx-only` and `make coverage COVERAGE_FLAGS=--cpp-only` still work.
-- The SWIG baseline is the tag `swig-final` (local, not pushed). Its results are in
-  `geocal-build/phase5_baseline`.
-
 ### Development Build Options
 
 - `--enable-maintainer-mode`: Auto-regenerate configure/Makefile.in when .am files change
 - `--enable-debug`: Build with debugging symbols and extra checks (disables optimization)
 - `--without-documentation`: Skip doxygen generation during development builds
-- `--enable-python-editable-mode`: `make install` installs the python code in `python/` as an editable pip install (`pip install -e`) instead of copying it. Can also be selected for a single run with `make install PYTHON_EDITABLE_MODE=t` (use `PYTHON_EDITABLE_MODE=` to force a normal install when configure enabled it). SWIG wrappers (`.so`) are always a full install. The source tree must stay in place. See `claude_notes/python_editable_install_plan.md`.
+- `--enable-python-editable-mode`: `make install` installs the python code in `python/` as an editable pip install (`pip install -e`) instead of copying it. Can also be selected for a single run with `make install PYTHON_EDITABLE_MODE=t` (use `PYTHON_EDITABLE_MODE=` to force a normal install when configure enabled it). The python bindings (`geocal_cxx/_bindings.so`) are always a full install. The source tree must stay in place. See `claude_notes/python_editable_install_plan.md`.
 
 ### Test coverage
 
@@ -126,7 +111,7 @@ lib/
 │   ├── Interface/       # Abstract base classes (Camera, RasterImage)
 │   └── Implementation/  # Concrete implementations (GdalRasterImage)
 ├── CartLab/             # Legacy cartography lab classes (mostly for backwards testing)
-├── Msp/                 # SWIG wrappers for MSP library
+├── Msp/                 # The MSP python module (msp_cxx), rifle only
 ├── Mspi/                # MSPI-specific classes
 └── Oco3/                # OCO-3 specific classes
 
@@ -138,15 +123,24 @@ python/
 
 The division between Support/Interface/Implementation is somewhat loose - it's mainly for organizing source files to avoid hundred-file directories.
 
-### SWIG Integration
+### Python bindings (nanobind)
 
-- C++ classes are exposed to Python via SWIG
-- Each C++ header has a corresponding `.i` file (e.g., `camera.h` → `camera.i`)
-- SWIG rules are in `swig_rules/` (included as a git subtree)
+- C++ classes are exposed to Python through nanobind, in the extension module `geocal_cxx._bindings`
+  (`from geocal import ...` re-exports it). Each header with python bindings has a binding file next to it
+  (`camera.h` → `camera_nb.cc`), listed in `NB_SRC` in the directory's `.am` file; its `init_camera(m)` is
+  declared and called in `lib/geocal_nb_init.cc` (a class after its nanobind base).
+- The rules library, `cxx_python_rules/` (from cxx-python-skeleton): the type casters (blitz arrays ↔ numpy,
+  `std::array`, `shared_ptr`), `cxx_python_rules_nb.h` helpers (`printable`, `pickle_serialization`,
+  `register_type`, `cxx_bases`), trampolines for python subclasses (`NB_TRAMPOLINE`), and the stub generation.
+  Docstrings come from the doxygen comments.
+- nanobind has single, non virtual inheritance only: a virtual or second C++ base isn't a python base
+  (`isinstance` is `False`). Record it with `cxx_python_rules_nb::cxx_bases` so the stub lists it.
 - Almost all classes derive from `GenericObject` and `Printable<T>` to enable:
-  - Automatic casting to correct types in Python
+  - Automatic casting to correct types in Python (`register_type`)
   - Printing via `__str__` (maps to C++ `operator<<`)
-  - Serialization support
+  - Serialization support (pickling through Boost serialization)
+- Old pickles and `.json` shelves naming `geocal_swig` (geocal 1.x) still load through the small
+  `python/geocal_swig` package.
 
 ### Key Dependencies
 
@@ -156,7 +150,8 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
 - Eigen ≥ 3.4 (header only, with its `unsupported/Eigen/NonLinearOptimization`; replaced GSL in 2.0)
 - CSPICE (shared library version)
 - GDAL
-- Python ≥ 3.5
+- Python ≥ 3.13
+- nanobind 3.1 (unless configured `--without-python-bindings`)
 
 **Optional but commonly used:**
 - VICAR RTL & GDAL Plugin
@@ -168,7 +163,7 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
 
 - C++ implementation: `foo_bar.cc` / `foo_bar.h`
 - C++ tests: `foo_bar_test.cc`
-- SWIG interface: `foo_bar.i`
+- Python bindings: `foo_bar_nb.cc`
 - Python tests: `foo_bar_test.py`
 - Autotools fragments: `foo_bar.am`
 
@@ -197,8 +192,7 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
 - Formatted with clang-format: `.clang-format` at the top of the source tree (the same file as
   cxx-python-skeleton's, formerly swig-rules-skeleton; clang-format 22, pinned in the pixi env). `make format` formats `lib/`,
   `make format-check` checks it, `make lint` runs clang-tidy with the checks in `.clang-tidy`.
-  Format what you change. `.clang-format-ignore` excludes the generated wrappers (`bindings/`).
-  `.i` files aren't formatted by clang-format.
+  Format what you change.
 - Boost Test framework for unit tests
 - Use `operator<<` for printing (automatically wrapped to Python `__str__`)
 - Use `std::shared_ptr` (`boost::shared_ptr` until Phase 5 of the modernization plan; `script/boost_to_std_ptr.py` converts code that still uses it)
@@ -232,7 +226,7 @@ To create a new project that extends GeoCal (e.g., adding instrument-specific ca
 4. **SPICE data**: Set `SPICEDATA` environment variable for SPICE operations (not needed for unit tests)
 5. **Libtool and debugging**: Use `./libtool --mode=execute gdb` to debug executables
 6. **Autotools regeneration**: Run `./bootstrap` if you modify `configure.ac` or `.am` files
-7. **SWIG not needed for builds**: Only needed to regenerate wrappers during development
+7. **nanobind is needed for builds**: configure fails without it, unless `--without-python-bindings` (C++ only)
 8. **cv2 and `LD_LIBRARY_PATH`**: Importing OpenCV (`cv2`) prepends the conda lib directory to `LD_LIBRARY_PATH`. On systems whose `/bin/sh` links against a newer libreadline than conda's, every `subprocess(..., shell=True)` then fails (`undefined symbol: rl_full_quoting_desired`), which silently makes `cmd_exists()` false and skips the vicarb/rsync tests. `python/geocal/tie_point_collect.py` restores `LD_LIBRARY_PATH` after its `import cv2`; any new `import cv2` should do the same.
 
 9. **Changing the pixi env drops the editable `geocal` install**: `make update-env`, `pixi add` and the like
@@ -297,9 +291,9 @@ Both environments need `liblzma-devel` (in `env/linux/pixi.toml`) to link agains
 
 ## Development Workflow
 
-1. Make changes to C++ or SWIG files
+1. Make changes to the C++ or the binding files (`*_nb.cc`)
 2. If adding new classes:
-   - Create `.h`, `.cc`, `.i`, and `_test.cc` files
+   - Create `.h`, `.cc`, `_nb.cc` and `_test.cc` files
    - Add to appropriate `.am` file
    - Ensure class derives from GenericObject
 3. Build: `make -j 20 all && make -j 20 check`

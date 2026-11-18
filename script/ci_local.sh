@@ -149,8 +149,8 @@ $golden
 END
       ;;
     no-serialization)
-      # The C++ library and its tests only: plain make would compile the
-      # committed SWIG wrappers too, which need serialization (Phase 0 step 6).
+      # The C++ library and its tests only (the python bindings need
+      # serialization, so configure leaves them out; Phase 0 step 6).
       cat <<'END'
 $SRC/configure --prefix=$PWD/inst --without-boost-serialization --without-documentation $CI_CONFIGURE_FLAGS
 make -j$JOBS geocal-check

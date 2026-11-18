@@ -149,12 +149,10 @@ and could be replaced if needed.
 
 doxygen (Optional)
 ------------------
-This is used to generate documentation describing the C++ code. It is also
-used to add documentation to the python library if you are generating SWIG.
-The program is optional. If it isn't found, then we don't generate 
-documentation. Note however this is required if you are generating SWIG 
-wrappers (not just compiling for use in python, but actually generating
-the SWIG wrappers). See http://www.stack.nl/~dimitri/doxygen/.
+This is used to generate documentation describing the C++ code. It also
+gives the python bindings their docstrings (help() in python); without it
+they are empty. The program is optional. If it isn't found, then we don't
+generate documentation. See http://www.stack.nl/~dimitri/doxygen/.
 
 CSPICE (Optional)
 -----------------
@@ -266,32 +264,29 @@ now this complication is manageable.
 In the future, if there is a clear replacement for autotools, we may
 want to move this system to that.
 
-SWIG
+PYTHON BINDINGS
 =================
-In addition to autotools, we also generate wrappers to call code through
-python or ruby. This uses the SWIG package (see http://www.swig.org). This
-is found on most Linux systems, but if you are going to be regenerating the
-wrappers you may need to install it.
-
-Note that the output of SWIG is just a normal ".cc" file. This means
-that if you are simply building/installing the system you don't need
-SWIG, this is only needed to regenerate the wrapper code.
+The C++ classes are called from python through nanobind
+(https://nanobind.readthedocs.io): each class has a binding file next to its
+header (foo_bar_nb.cc), compiled into the extension module
+geocal_cxx._bindings. The rules library in cxx_python_rules/ (from
+cxx-python-skeleton) has the type conversions (blitz arrays to numpy and
+back, std::array, shared_ptr) and the stub generation for type checkers.
 
 DOXYGEN
 ==================
 Documentation is generated using doxygen (see 
 http://www.stack.nl/~dimitri/doxygen/). This generate html from the
-comments found in the code. Like SWIG, this is commonly found on Linux
+comments found in the code. This is commonly found on Linux
 systems. If you are going to be regenerating the documentation, you
 may need to install it.
 
-Also like SWIG, the output of doxygen is just normal ".html" files. If you 
+The output of doxygen is just normal ".html" files. If you 
 are building/installing the system you don't need doxygen, this is only
 needed if you are regenerating the html.
 
-We use the output of doxygen combined with some scripts to generate 
-documentation picked up by SWIG. This allows us to have the documentation
-available in the native language for the wrappers, e.g., __doc__ for python,
-rdoc for Ruby.
+We use the output of doxygen to generate the docstrings of the python
+bindings (cxx_python_rules/nanobind/doxy2nanobind.py), so the documentation
+is available as __doc__ and help() in python.
 
 

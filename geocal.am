@@ -1,19 +1,13 @@
 # Build these up as we go
 libgeocal_la_SOURCES = 
-SWIG_SRC=
-SWIG_SRC_HDF5=
-SWIG_SRC_GDAL=
-SWIG_PYI=
 NB_SRC =
 libgeocal_la_LDFLAGS =
 afidspythonvdev_PROGRAMS = 
 dist_afidspythonvdev_SCRIPTS = 
 dist_afidspythonvdev_DATA = 
-SWIG_FLAG = 
 pkgconfig_DATA+= @libgeocal@/../geocal.pc
 geocalincdir = @includedir@/geocal
 geocalinc_HEADERS =
-geocalswiginc_HEADERS =
 geocal_test_all_SOURCES = 
 
 
@@ -354,9 +348,9 @@ github-pages: doc/geocal.tag
 endif
 
 #=================================================================
-# C++ formatting and lint (same targets as swig-rules-skeleton).
+# C++ formatting and lint (same targets as cxx-python-skeleton).
 # "make format" formats the C++ in lib/ with clang-format (.clang-format
-# and .clang-format-ignore at the top of the source tree), "make
+# at the top of the source tree), "make
 # format-check" only checks it (fails if a file isn't formatted). "make
 # lint" runs clang-tidy with the checks in .clang-tidy and fails on any
 # finding. clang-format and clang-tidy come from the pixi env (clang-tools,
@@ -367,9 +361,8 @@ endif
 # lint also writes compile_commands.json (with the extra flags clangd needs,
 # see script/make_compile_commands.py), so it can be linked into the source
 # tree for clangd. clang-tidy runs on the library and unit test sources in
-# the source tree (not files generated in the build directory, and not the
-# SWIG wrappers or nanobind's own source, nb_combined.cc); headers that
-# only the wrappers include aren't checked. The python bindings
+# the source tree (not files generated in the build directory, and not
+# nanobind's own source, nb_combined.cc). The python bindings
 # (_bindings.la) are checked.
 CLANG_FORMAT = clang-format
 CLANG_TIDY_FLAGS = --quiet --warnings-as-errors='*' \
@@ -387,7 +380,7 @@ format-check:
 lint:
 	$(PYTHON) $(srcdir)/script/make_compile_commands.py --clangd \
 	  libgeocal.la geocal_test_all _bindings.la
-	$(PYTHON) -c 'import json, os; src = os.path.realpath("$(abs_top_srcdir)") + "/"; [print(e["file"]) for e in json.load(open("compile_commands.json")) if os.path.realpath(e["file"]).startswith(src) and not e["file"].endswith(("_wrap.cc", "nb_combined.cc"))]' \
+	$(PYTHON) -c 'import json, os; src = os.path.realpath("$(abs_top_srcdir)") + "/"; [print(e["file"]) for e in json.load(open("compile_commands.json")) if os.path.realpath(e["file"]).startswith(src) and not e["file"].endswith("nb_combined.cc")]' \
 	  > lint_files.txt
 	@test -s lint_files.txt || { echo "lint: no source files found in compile_commands.json"; exit 1; }
 	xargs -r -P $(LINT_NJOB) -n 1 sh $(srcdir)/script/run_clang_tidy.sh $(CLANG_TIDY_FLAGS) < lint_files.txt

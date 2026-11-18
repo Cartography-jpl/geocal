@@ -28,9 +28,7 @@ geocal_topdir=.
 
 # Require C++23 (gcc 14 or newer), strict ISO (-std=c++23): nothing in
 # GeoCal needs the GNU extensions. Only use library features gcc 14 has
-# (no std::mdspan, no range formatting). Headers that SWIG parses can't
-# use <=>, requires clauses, consteval/constinit, "using enum" or
-# deducing this (SWIG 4.4 can't parse them).
+# (no std::mdspan, no range formatting).
 AFIDS_COMMON([23], [noext])
 # -D_GLIBCXX_ASSERTIONS in debug builds, --enable-sanitizers
 # (config/m4_local/geocal_checks.m4).
@@ -133,32 +131,6 @@ GEOCAL_PYTHON_MINIMUM
 GEOCAL_SOURCE_DIRECTORY
 
 #=================================================================
-# Option to bypass running SWIG to update SWIG wrappers. The SWIG
-# wrappers can take a bit of time to create and compile, so if you
-# aren't working directly with them it can be useful to turn off during
-# development.
-AC_ARG_WITH([swig],
-           [AS_HELP_STRING([--without-swig],
-             [Bypass running SWIG to update SWIG wrappers. The SWIG wrappers can take a bit of time to create and compile, so if you aren't working directly with them it can be useful to turn off during development.])],
-           [SWIG=/fake_so_fail],
-           [])
-
-have_swig=no
-AX_PKG_SWIG([], [have_swig=yes], [AC_MSG_WARN([cannot find 'swig' program. You should look at http://www.swig.org])])
-# AX_PKG_SWIG takes any SWIG that is set as found, so --without-swig has
-# to say no itself. Without this the rules that regenerate the wrappers
-# stay in a maintainer mode build, and fail running /fake_so_fail once a
-# header is newer than its wrapper.
-if test "x$with_swig" = "xno"; then
-  have_swig=no
-fi
-AM_CONDITIONAL([HAVE_SWIG], [test "$have_swig" = "yes"])
-AX_SWIG_ENABLE_CXX
-AX_SWIG_PYTHON
-# swig_rules.am uses the older name for this variable
-AC_SUBST([SWIG_PYTHON_OPT], [$AX_SWIG_PYTHON_OPT])
-
-#=================================================================
 # We have a small amount of code that gets different flags depending on
 # if we are using g77 or gfortran, so pass this to the Makefile.
 # NOTE: geocal itself doesn't use these (or AM_FFLAGS in common.am), but
@@ -244,10 +216,11 @@ AC_SUBST([GEOCAL_RELEASE_CPPFLAGS])
 AM_CONDITIONAL([HAVE_BOOST_SERIALIZATION], [ test "$with_boost_serialization" = "yes" ])
 
 #=================================================================
-# The nanobind python bindings (Phase 6 of
-# claude_notes/cpp_modernization_and_library_plan.md). They need nanobind
-# and boost serialization (pickling); without either, or with
-# --without-python-bindings, only the C++ library and its tests are built.
+# The nanobind python bindings (the python package geocal_cxx). They need
+# nanobind and boost serialization (pickling). nanobind is required unless
+# --without-python-bindings is given (which builds only the C++ library and
+# its tests): a build that quietly had no bindings went unnoticed once.
+# Without boost serialization the bindings aren't built (with a warning).
 AC_NANOBIND(optional)
 AC_ARG_WITH([python-bindings],
            [AS_HELP_STRING([--without-python-bindings],
@@ -255,8 +228,15 @@ AC_ARG_WITH([python-bindings],
            [],
            [with_python_bindings=yes])
 build_python_bindings=no
-if test "$with_python_bindings" != "no" -a "$have_nanobind" = "yes" -a "$with_boost_serialization" = "yes"; then
-  build_python_bindings=yes
+if test "$with_python_bindings" != "no"; then
+  if test "$have_nanobind" != "yes"; then
+    AC_MSG_ERROR([nanobind is required for the python bindings (pip or conda install nanobind for $PYTHON). Use --without-python-bindings to build only the C++ library.])
+  fi
+  if test "$with_boost_serialization" = "yes"; then
+    build_python_bindings=yes
+  else
+    AC_MSG_WARN([Not building the python bindings: they need boost serialization])
+  fi
 fi
 AM_CONDITIONAL([BUILD_PYTHON_BINDINGS], [test "$build_python_bindings" = "yes"])
 
@@ -279,20 +259,6 @@ if test "$have_doxygen" != "yes"; then
    with_documentation=no
 fi
 AM_CONDITIONAL([WITH_DOCUMENTATION], [test x$with_documentation = xyes])
-
-if test "$have_swig" = "yes" -a "$USE_MAINTAINER_MODE" != "no"; then
-  generate_swig="yes"
-else
-  generate_swig="no" 
-fi
-
-if test "$generate_swig" = "yes" -a "$have_doxygen" != "yes"; then
-     AC_MSG_ERROR([
-GeoCal requires doxygen if you are also generating SWIG python bindings.
-You can try specifying the location using --with-doxygen if configure
-couldn't find this. Or you can turn off the use of swig using 
---without-swig.])
-fi
 
 #=================================================================
 # Location of ISIS. 
@@ -344,7 +310,6 @@ LOC_MSG([  Fortran compiler:              ${F77} ${FFLAGS}])
 LOC_MSG([  C compiler:                    ${CC} ${CFLAGS}])
 LOC_MSG([  CXX compiler:                  ${CXX} ${CXXFLAGS}])
 LOC_MSG()
-LOC_MSG([  Generate SWIG wrappers:        ${generate_swig}])
 LOC_MSG([  Build python bindings:         ${build_python_bindings} (nanobind ${NANOBIND_VERSION})])
 LOC_MSG([  Install documentation:         ${with_documentation}])
 LOC_MSG([  Conda install support:         ${with_conda_install_support}])

@@ -14,7 +14,71 @@ configure = "/Users/smyth/Afids/geocal/env//../configure --prefix=$CONDA_PREFIX"
 # claude_notes/cpp_modernization_and_library_plan.md.
 eigen = ">=3.4"
 afids = "*"
-afids-development-tools = "*"
+# What used to come from the afids-development-tools metapackage, listed here
+# since 2026-11-17 so this file says what the environment has (the
+# metapackage also brought swig, which geocal 2.0 no longer uses). Add and
+# remove packages here; the same list is in each env/*/pixi.toml.
+#
+# The compilers and the build tools. (Not solved on a Mac yet: check the
+# compiler package names the first time.)
+clang_osx-arm64 = "*"
+clangxx_osx-arm64 = "*"
+gfortran_osx-arm64 = "*"
+make = "*"
+m4 = "*"
+pkg-config = "*"
+automake = "*"
+autoconf = "*"
+libtool = "*"
+patch = "*"
+parallel = "*"
+doxygen = "*"
+graphviz = "*"
+# The libraries geocal builds against (GSL only comes in through afids-carto).
+libboost-devel = "*"
+libblas = { version = "*", build = "*openblas" }
+gdal = "*"
+libgdal = "*"
+geotiff = "*"
+hdf5 = "*"
+hdfeos2 = "*"
+hdfeos5 = "*"
+libnetcdf = "*"
+fftw = "*"
+ncurses = "*"
+spice = "*"
+vicar-rtl = "*"
+vicar-gdalplugin = "*"
+afids-carto = "*"
+afids-data = "*"
+afids-xvd = "*"
+# Python and the packages geocal's python code and tests use.
+python = "*"
+pip = "*"
+numpy = "*"
+scipy = "*"
+matplotlib = "*"
+pandas = "*"
+seaborn = "*"
+h5py = "*"
+scikit-umfpack = "*"
+jsonpickle = "*"
+tabulate = "*"
+docopt-ng = "*"
+pkgconfig = "*"
+opencv = "*"
+pynitf = "*"
+pytest = "*"
+pytest-xdist = "*"
+pytest-cov = "*"
+ruff = "*"
+mypy = "*"
+sphinx = "*"
+numpydoc = "*"
+# Not needed by the build or the tests, but useful in a development environment.
+ipython = "*"
+jupyterlab = "*"
+ptpython = "*"
 # nanobind for the Python bindings (Phase 6 of
 # claude_notes/cpp_modernization_and_library_plan.md). 3.1: the forked
 # shared_ptr caster (cxx_python_rules/nanobind/gc_shared_ptr.h) has a

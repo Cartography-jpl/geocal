@@ -28,7 +28,65 @@ gfortran_linux-64 = "14.*"
 libboost-devel = "1.84.*"
 python = "3.13.*"
 afids = "*"
-afids-development-tools = "*"
+# What used to come from the afids-development-tools metapackage, listed here
+# since 2026-11-17 so this file says what the environment has (the
+# metapackage also brought swig, which geocal 2.0 no longer uses). Add and
+# remove packages here; the same list is in each env/*/pixi.toml.
+#
+# The compilers and the build tools.
+make = "*"
+m4 = "*"
+pkg-config = "*"
+automake = "*"
+autoconf = "*"
+libtool = "*"
+patch = "*"
+parallel = "*"
+doxygen = "*"
+graphviz = "*"
+# The libraries geocal builds against (GSL only comes in through afids-carto).
+libblas = { version = "*", build = "*openblas" }
+gdal = "*"
+libgdal = "*"
+geotiff = "*"
+hdf5 = "*"
+hdfeos2 = "*"
+hdfeos5 = "*"
+libnetcdf = "*"
+fftw = "*"
+ncurses = "*"
+spice = "*"
+vicar-rtl = "*"
+vicar-gdalplugin = "*"
+afids-carto = "*"
+afids-data = "*"
+afids-xvd = "*"
+# Python and the packages geocal's python code and tests use.
+pip = "*"
+numpy = "*"
+scipy = "*"
+matplotlib = "*"
+pandas = "*"
+seaborn = "*"
+h5py = "*"
+scikit-umfpack = "*"
+jsonpickle = "*"
+tabulate = "*"
+docopt-ng = "*"
+pkgconfig = "*"
+opencv = "*"
+pynitf = "*"
+pytest = "*"
+pytest-xdist = "*"
+pytest-cov = "*"
+ruff = "*"
+mypy = "*"
+sphinx = "*"
+numpydoc = "*"
+# Not needed by the build or the tests, but useful in a development environment.
+ipython = "*"
+jupyterlab = "*"
+ptpython = "*"
 # Use the afids build of libblitz, which patches the blitz headers to fix
 # GCC compiler warnings, also installs blitz/llvm/bzconfig.h (for clang)
 # and never has Blitz's Boost.Serialization (see afids-conda-package/libblitz).

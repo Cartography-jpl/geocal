@@ -15,7 +15,6 @@ environments:
       linux-64:
       - conda: fake-afids-conda-channel/linux-64/afids-1.27-h3c0a5df_0.conda
       - conda: fake-afids-conda-channel/linux-64/afids-carto-1.06-hb0f4dca_0.conda
-      - conda: fake-afids-conda-channel/linux-64/afids-development-tools-1.07-np==23py==313h7bc4eab_0.conda
       - conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_0.conda
       - conda: fake-afids-conda-channel/linux-64/itcl-4.2.2-hb0f4dca_3.conda
       - conda: fake-afids-conda-channel/linux-64/libblitz-1.0.2-hb0f4dca_1002.conda
@@ -396,7 +395,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/statsmodels-0.14.5-py313h29aa505_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/suitesparse-7.10.1-h5b2951e_7100101.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/svt-av1-3.1.2-hecca717_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/swig-4.4.0-hf1419ba_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tbb-2022.2.0-hb60516a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tiledb-2.29.1-hcb08058_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_hd72426e_102.conda
@@ -680,74 +678,6 @@ packages:
   license: BSD-3-Clause
   size: 241236
   timestamp: 1760457487209
-- conda: fake-afids-conda-channel/linux-64/afids-development-tools-1.07-np==23py==313h7bc4eab_0.conda
-  subdir: linux-64
-  sha256: 1da5f1a003e5cf095eed8720c72e9affb880b9aa54b07f99c90c26f327d260f6
-  md5: fd400b99dde6f68e68ba7d25e319be22
-  depends:
-  - gcc_linux-64
-  - gxx_linux-64
-  - gfortran_linux-64
-  - python ==3.13.7
-  - numpy ==2.3.3
-  - libblas * *openblas
-  - boost ~=1.84.0
-  - pip
-  - perl
-  - patch
-  - make
-  - m4
-  - pkg-config
-  - automake
-  - autoconf
-  - libtool
-  - parallel
-  - scipy
-  - matplotlib
-  - sphinx
-  - pytest
-  - pytest-xdist
-  - pytest-cov
-  - scikit-umfpack
-  - seaborn
-  - pandas
-  - numpydoc
-  - jsonpickle
-  - tabulate
-  - docopt-ng
-  - libnetcdf
-  - gdal
-  - libgdal
-  - geotiff
-  - h5py
-  - hdf5
-  - hdfeos2
-  - hdfeos5
-  - gsl
-  - pkgconfig
-  - doxygen
-  - swig
-  - ncurses
-  - fftw
-  - afids-carto
-  - vicar-rtl
-  - vicar-gdalplugin
-  - afids-data
-  - spice
-  - libblitz
-  - graphviz
-  - pynitf
-  - afids-xvd
-  - opencv
-  - ruff
-  - mypy
-  - ipython
-  - jupyterlab
-  - ptpython
-  channel: file://fake-afids-conda-channel
-  license: BSD-3-Clause
-  size: 3223
-  timestamp: 1760458502354
 - conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_0.conda
   subdir: linux-64
   sha256: 3fb5592bc829a5530807ef7c922b6388a18beb87d070c49eac0701adc272495b
@@ -6158,21 +6088,6 @@ packages:
   license_family: BSD
   size: 2741200
   timestamp: 1756086702093
-- conda: https://conda.anaconda.org/conda-forge/linux-64/swig-4.4.0-hf1419ba_1.conda
-  sha256: cdd769d081bb5063de918b4a52dcb1fd8dc170fdf892ad79b9cdb5b17ba8414e
-  md5: 02e8a982861e5f3e1e18e24a3c31f54a
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=14
-  - libstdcxx >=14
-  - pcre2 >=10.46,<10.47.0a0
-  constrains:
-  - swig-abi ==5
-  license: GPL-3.0-or-later
-  license_family: GPL
-  run_exports: {}
-  size: 1249292
-  timestamp: 1761738625980
 - conda: https://conda.anaconda.org/conda-forge/linux-64/tbb-2022.2.0-hb60516a_1.conda
   sha256: 105a12b00e407aaaf04d811d3e737d470fd9e9328bc9a6a57f0f3fea5a486e84
   md5: 29ed2be4b47b5aa1b07689e12407fbfd

@@ -50,13 +50,14 @@ example, explicit directions for building on a bare Centos 7 can be found
 in [Centos 7 Build](README_centos7_build.md)
 
 We can also get the dependencies through [Conda](https://conda.io/docs/).
-If you have a conda environment set up, (e.g., conda activate <env_dir>).
-Then you can do:
+The usual way is the [pixi](https://pixi.sh) environment in [env](env)
+(see [env/README.md](env/README.md)): `env/linux/pixi.toml` lists every
+package the build and the tests use, and `make create-env` there creates
+the environment. (Geocal 1.x used the `afids-development-tools` conda
+metapackage for this. Geocal 2.0 doesn't: the list is in `pixi.toml`.)
 
-    conda install --yes afids-development-tools
-
-This is a super set, to get just the tools needed by geocal without extra
-useful tools (e.g., afids-xvd):
+If you have a conda environment set up some other way (e.g., conda
+activate <env_dir>), you can install the python packages with:
 
     conda install --yes --file requirements.txt
     conda install --yes --file extra_anaconda_requirements.txt

@@ -1,0 +1,7 @@
+# 0010 DoughnutAverage.cvdnorm for band 0 and band 1
+def mk(off):
+    m = MemoryRasterImage(20, 30)
+    m.write(0, 0, np.arange(600, dtype=np.int32).reshape(20, 30) + off)
+    return m
+d = DoughnutAverage(RasterImageMultiBandVariable([mk(100), mk(5000)]), 5, 3, True)
+print("OUT band 1:", d.cvdnorm(1, 5, 5, 1, 2), "band 0:", d.cvdnorm(0, 5, 5, 1, 2))

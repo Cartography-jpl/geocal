@@ -1,0 +1,21 @@
+# 0008 CcorrMatcher: the same image pair, pixel values times 1 and times 30
+rng = np.random.default_rng(1)
+base = rng.integers(0, 2000, size=(100, 100))
+def run(scale):
+    ref = MemoryRasterImage(100, 100)
+    new = MemoryRasterImage(100, 100)
+    ref.write(0, 0, (base * scale).astype(np.int32))
+    new.write(0, 0, (np.roll(base, (2, 3), axis=(0, 1)) * scale).astype(np.int32))
+    m = CcorrMatcher()
+    return m.match(ref, new, ImageCoordinate(50, 50), ImageCoordinate(50, 50))
+for s in (1, 30):
+    ic, lsig, ssig, ok, diag = run(s)
+    print("OUT scale", s, "success", ok, "diag", diag, "at", ic.line, ic.sample, ";")
+#--
+# 0008b CcorrLsmMatcher (the usual matcher) on the same pair, times 30
+rng = np.random.default_rng(1)
+base = rng.integers(0, 2000, size=(100, 100))
+ref = MemoryRasterImage(100, 100); new = MemoryRasterImage(100, 100)
+ref.write(0, 0, (base * 30).astype(np.int32)); new.write(0, 0, (np.roll(base, (2, 3), axis=(0, 1)) * 30).astype(np.int32))
+r = CcorrLsmMatcher().match(ref, new, ImageCoordinate(50, 50), ImageCoordinate(50, 50))
+print("OUT success", r[3], "diag", r[4], "at", r[0].line, r[0].sample)

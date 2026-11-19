@@ -33,6 +33,16 @@ and not chased (decision 5).
 | 4 | `VicarFile.label_set` and `label_delete` with a property name of 3000 characters abort. The re-review's `vicar_name_check` covers file and parameter names, not a label's property | C | I | py | old | confirmed (`0003_0006`) | F0 |
 | 5 | `VicarLiteFile::read_int` and `read_double` of one pixel don't check band, line or sample (`vicar_lite_file.h:518`, `:562`); reached through `VicarLiteDem.elevation`. `elevation(-1, 1)` returns 21324.0 and `elevation(1000000, 1)` returns 0.0, with no error | W | I | py | old | confirmed (`0003_0006`) | F0 |
 | 6 | `MemoryRasterImage(image, 0, 1)` (0 lines per tile in the copy) never returns | C | I | py | old | confirmed (`0003_0006`) | F0 |
+| 7 | **The first point of a `PosExportOrbit` has a NaN velocity.** `PosExportOrbit::init` processes the first data line twice (`pos_export_orbit.cc:68` and `:70`). The second time the "previous point" is the same point at the same time, so the velocity is 0/0, and it replaces the first entry. `aircraft_orbit_data(min_time).velocity_cf` is `[nan nan nan]` for the test file | W | V | py | old | confirmed (`0007`) | F1 (floating point traps) |
+| 8 | **`CcorrMatcher` fails on imagery with large pixel values.** The sums of squares and products are summed as `int` (`ccorr_matcher.cc:132`, `:148`, `:154`: `sum(sqr(templ))` of a `blitz::Array<int, 2>`) and overflow. The same image pair matches at the right place with values up to 2,000 and fails ("variance too low" in 1.28, "correlation too low" in 2.0) with the values times 30, as in 16 bit data. With the default 9 x 9 template the sum overflows from an average value of about 5,100. `CcorrLsmMatcher`, the usual matcher, fails the same way | W | V | py | old | confirmed (`0008`) | F1 (read while triaging a trap in the same function) |
+| 9 | **`reference_surface_intersect_approximate` disagrees between coordinate classes when the look vector misses the surface.** `Ecr` raises; `Eci`, `EciTod`, `EciTodBurl`, `PlanetFixed` and `PlanetInertial` take the square root of a negative number (`eci.cc:71`, `eci_tod.cc:132`, `eci_tod_burl.cc:124`, `planet_coordinate.cc:126`, `:245`) and return a position of NaN. And every one, `Ecr` included, returns the point on the far side of the planet for a look vector pointing away from it (the root with a negative distance is not rejected) | W | V | py | old | confirmed (`0009`: `Ecr`, `Eci`, `PlanetFixed`; the others by inspection) | F1 (floating point traps) |
+| 10 | **`DoughnutAverage.cvdnorm(0, ...)` reads out of bounds.** The range check accepts band 0 and 1 (`doughnut_average.cc:46`), the code reads `input_data(band - 1, ...)` (`:53`), so band 0 reads band -1: zeros or garbage (`5.9e-298` in 1.28). Only band 1 is used by the tests and by `RasterImageWrapCvdNorm`. Either the check or the index is off by one | W | V (the check allows it) | py | old | confirmed (`0010`; sanitizer: heap use after free) | F1 (sanitizer probe) |
+| 11 | **Two things still go wrong when the process locale has a decimal comma** (`setlocale(LC_ALL, "de_DE.UTF-8")`, as a GUI toolkit or an embedding application does). (a) `VicarFile.label_set(name, 1.5)` writes `DBL=1,5.0` into the file: the VICAR library formats the number. The label reads back as two integers `[1, 0]`, or "is not real type". The file is damaged for every reader. (b) A VICAR file read **through GDAL** has its map corner truncated to an integer (36.0 for 36.779): the VICAR GDAL plugin (`vicar-gdalplugin`, `src/vicar_file.cc`) is an old copy of geocal's `vicar_file.cc` and still parses with `atof`; review pass 1 fixed geocal's copy only. `GdalDem`, `shelve_dem`, `shelve_image`, `rsm_project` and `pan_sharpen` fail or give wrong positions with a VICAR input. Not located: `air_mspi_igc_test.py::test_synthetic_hdf4` is 7.7 lines off under the locale (HDF4-EOS through GDAL) | W | ENV | py | old | confirmed (`0011`) | F1 (python tests under a locale) |
+| 12 | **An error raised by the library can't be pickled, so `multiprocessing` loses it.** The `RuntimeError` the bindings raise carries an attribute `cpp_exception` (a `GeoCalException` object, not picklable). A worker that fails in a pool gives the parent `MaybeEncodingError: Error sending result ... cannot pickle 'geocal_cxx._bindings.GeoCalException' object` in place of the message. 1.28 delivers the `RuntimeError` with its text. Every user of `parallel_process_image` and the like sees this when a tile fails. In the rules library (`register_exceptions`), so the skeleton has it too | E | V | py | **new** | confirmed (`0012`) | F1 (seen in a failing test's output) |
+| 13 | **A default constructed `MapInfo` has an uninitialized transform.** `MapInfo()` sizes `param` to 6 and doesn't set it (`map_info.h:56`). `MapInfo().transform` and the archive of any object that holds a default `MapInfo` contain whatever was in memory (the program shows 123456.789 from freed arrays). Archives of such objects are not reproducible | W | V | py | old | confirmed (`0013`; valgrind: 184 reports in `MapInfo::serialize`) | F1 (valgrind) |
+| 14 | `RsmGrid`'s sized constructor leaves its grid arrays uninitialized, so `tre_string()` and printing of a grid that was not fitted yet write garbage | W | I | py | old | valgrind (`rsm_grid/tre_details`), not reproduced separately | F1 (valgrind) |
+| 15 | More unchecked arguments, from the sanitizer run of the probe: the band numbers `MaterialDetect` reads from its IBIS file are used as indexes without a check against the number of bands (`material_detect.cc:223`, heap overflow); `GeotiffFile.set_key(key, "text")` for a key that isn't a string key frees memory it doesn't own inside libgeotiff; `AirMspiIgcCollection.subset([1, 2, 3])` with indexes past the end crashes | C | I | py | old | sanitizer reports (`geocal-build/bug_hunt/typed_asan/`) | F1 (sanitizer probe) |
+| 16 | `VicarInterface` (`python/geocal/vicar_interface.py:160`) makes its temporary directory in the current directory (`tempfile.mkdtemp(dir="./")`), so every VICAR procedure call fails with `PermissionError` from a directory that can't be written. The same file leaves a pipe unclosed (`:202`, `ResourceWarning` in python development mode), and three `multiprocessing` pools in the tests' code paths are never closed | E | ENV | py | old | confirmed (`vicar_wrap_test.py` from a read-only directory; the warnings by `PYTHONDEVMODE=1`) | F1 (python tests from a read-only directory) |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Findings 3 to 6 are in classes the earlier probe
@@ -110,6 +120,40 @@ for F1.
 and F0 built nothing. The README says how; the first step that adds a method does it.
 
 Time: about half a day of session time, 25 minutes of machine time.
+
+### F1: the existing tests under harder conditions (2026-11-19, the Fable session, tree `7b48e822`)
+
+No library code was changed and no shared build directory was built in. Everything ran against the installed
+`build-pixi` and `build-asan/inst`, from scratch directories. New tools: `cxx_suites.sh` (the C++ suites, each in
+its own process, under valgrind, floating point traps or random order), `fptrap.c`, `pytests.sh` (the python tests
+as `installcheck` runs them, in a changed environment).
+
+| Row of the plan | What ran | Result |
+|---|---|---|
+| 1 | The typed probe in the sanitizer build (which is also the `BZ_DEBUG` build) with the new factory: 357 classes, 18,448 calls | Findings 1, 2, 10, 15, and 3 to 5 again. The other reports are allocation sizes for huge arguments, as before. The python **tests** in this build had already passed in the re-review's B6 |
+| 2 | The 212 C++ suites under valgrind memcheck | 196 clean. 2 can't run (they provoke `bad_alloc`, which valgrind can't throw). 13 with reports: findings 13 and 14; a test that prints an array it just resized; the rest inside the VICAR library (uninitialized padding written to files, `convert_to_text`), which is not geocal's code. `resampler` (the longest) not finished when this was written |
+| 3 | The 212 C++ suites with traps on invalid, divide by zero and overflow | 16 suites trap. Findings 7 and 9, and 8 by reading. The others, each read: NaN used on purpose as "missing" (`Resampler`), tests that feed NaN or zero on purpose (`map_info/scale_errors`, the least squares and root tests), a value computed and then discarded (`acos` at 1 in the quaternion interpolation, before the small angle branch; `(b8 - b1) / b1` inside a `where` in the cloud mask), a constant image in the matchers (clean failure). `rsm_nitf` fails because its python child inherits the traps. **Python tests: not possible this way**: `import geocal` traps inside `yaml`, which makes infinity on purpose |
+| 4 | More sanitizer checks (clang's implicit conversion), pattern-filled stack | **Not done.** Both need a new build. In their place: the python tests with `MALLOC_PERTURB_=165`, which fills heap memory with a pattern (checked: `MapInfo().transform` shows the pattern): 2017 passed, so no python test's result depends on uninitialized heap memory. The conversion sanitizer is proposed for F2, where the conversion warnings are read anyway |
+| 5 | Leak checking | valgrind's leak check over the C++ suites: see below |
+| 6 | Random order | C++: 212 of 212 with `--random=7` (checked that the order changes). Python: 2017 passed with seeds 11 and 222 (and one seed by the other session). "Each suite twice in one process" not done: neither test framework can repeat a suite without a plugin |
+| 7 | The python tests in changed environments | German locale (`setlocale(LC_ALL)` in every process): 23 fail, findings 11 and 12, and 13 tests that only look for English system error text. Time zone `Asia/Kolkata` and a temporary directory named `tmp dir é`: 2017 passed. `PYTHONDEVMODE=1`, `HOME` unset, run from a read-only directory: 19 fail, finding 16, and 16 `undefined_names_test.py` cases whose `ruff` call wants a cache directory in the current directory (a weakness of the test) |
+| 8 | Results compared across builds | Moved to F5, which makes the list of calls it needs |
+
+**Three times a check did not check, caught before its result was used:**
+* The first trap run had 210 suites pass with no trap active: Boost.Test switches the traps off before each test
+  case. Found by asking the debugger for the trap mask inside a test. `fptrap.c` now replaces the two libc
+  functions so the traps can't be turned off.
+* `GDAL_PAM_ENABLED=NO`, which F0 added to the run scripts, made a C++ test fail (a NITF file keeps its RPC in the
+  side file). It is now only set for the probes, not for test runs.
+* The probe driver kept the last 800 characters of a crashed process's output, which under the sanitizer is
+  python's list of extension modules, not the report. It now keeps the report.
+
+**Rule 5** (a new method tried on a bug that is already fixed) was still not done with a rebuilt tree. In its
+place each method was shown to react to something known: the trap library on a program that divides zero by
+zero, valgrind and the memory pattern on finding 13, the locale run on the plugin's `atof`.
+
+**Counts:** 10 findings (7 to 16): five wrong results on valid input (7, 8, 9, 10, 13), one regression (12), two
+that depend on the environment (11, 16), two on invalid input (14, 15).
 
 ## 4. Notes for later steps
 

@@ -1,0 +1,23 @@
+# 0009 reference_surface_intersect_approximate: a look vector that misses the Earth
+p = Ecr(Geodetic(0, 0, 700000))
+lv = CartesianFixedLookVector(0, 1, 0)
+r = p.reference_surface_intersect_approximate(lv, 0)
+print("OUT sideways:", np.array(r.position))
+#--
+# 0009b reference_surface_intersect_approximate: looking straight up
+p = Ecr(Geodetic(0, 0, 700000))
+lv = CartesianFixedLookVector(1, 0, 0)
+r = p.reference_surface_intersect_approximate(lv, 0)
+print("OUT up:", np.array(r.position), "started at", np.array(p.position))
+#--
+# 0009c the same miss from an Eci position
+p = Eci(7078137.0, 0, 0)
+lv = CartesianInertialLookVector(0, 1, 0)
+r = p.reference_surface_intersect_approximate(lv, 0)
+print("OUT sideways:", np.array(r.position))
+#--
+# 0009d the same miss from a PlanetFixed position (Mars)
+p = PlanetFixed(4000000.0, 0, 0, 499)
+lv = CartesianFixedLookVector(0, 1, 0)
+r = p.reference_surface_intersect_approximate(lv, 0)
+print("OUT sideways:", np.array(r.position))

@@ -18,7 +18,9 @@ Results and scratch files go to `$BH_WORK` (default
 | `py128.sh ARGS...` | python with geocal 1.28 (SWIG); the arguments go to python |
 
 All three start from a clean environment (CLAUDE.md, "other pixi envs"), and
-run in `$BH_WORK/work` unless `BH_CD` names another directory. `env.sh` has
+run in `$BH_WORK/work` unless `BH_CD` names another directory. They set
+`GDAL_PAM_ENABLED=NO` so a probe leaves no `.aux.xml` beside a test file;
+`BH_PAM=YES` turns that off (a NITF file keeps its RPC there). `env.sh` has
 the paths; each can be set in the environment (`GEOCAL_BUILD_ROOT`,
 `GEOCAL_128_ENV`, `GEOCAL_128_INSTALL`, `GEOCAL_128_SRC`). Give a script by
 its full path: the current directory is the scratch directory.
@@ -35,6 +37,8 @@ its full path: the current directory is the scratch directory.
 | `typed_drv.py`, `typed_one.py` | The degenerate argument probe: every constructor, method and setter called with arguments of the types its signature names, one argument at a time made degenerate. Finds crashes on invalid input. `--asan` for the sanitizer build |
 | `misc_one.py` | Per class: hash, attributes, weak references, copy, `==`, subclassing. Run under both versions and compare |
 | `cmp.py` | Small programs run under 2.0 and 1.28, the results side by side |
+| `cxx_suites.sh MODE` | The C++ test suites of a build, each in its own process and scratch directory: `valgrind`, `vgleak`, `fptrap` (floating point traps, with `fptrap.c`), `random`, `plain` |
+| `pytests.sh NAME` | The python tests as `make installcheck` runs them, in a changed environment (`BH_LOCALE`, `BH_ENV`, `BH_UNSET`, `BH_TMP`, `BH_RUNDIR`), with its own temporary directory |
 | `known_bugs.tsv` | The bugs already found and fixed, each with its fix commit and the steps that ought to find it: for testing a new method before trusting it (plan §3 rule 5) |
 | `risk_map.py` | Ranks the source files by uncovered lines, change since `swig-final` and earlier findings |
 | `findings/` | One small program per finding, named by the finding's number |

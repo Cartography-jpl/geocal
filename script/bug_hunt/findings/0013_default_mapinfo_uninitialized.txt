@@ -1,0 +1,7 @@
+# 0013 a default MapInfo written to an archive, after freeing arrays that held 123456.789
+import re
+junk = [np.full(6, 123456.789) for i in range(50)]
+del junk
+s = serialize_write_string(MapInfo())
+s = s.decode() if isinstance(s, bytes) else s
+print("OUT archive:", [float(x) for x in re.findall(r"<item>([^<]*)</item>", s)[:6]], "transform:", MapInfo().transform)

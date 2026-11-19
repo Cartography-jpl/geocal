@@ -1,0 +1,19 @@
+# 0012 an error raised by the library, pickled (as multiprocessing does to send it to the parent)
+import pickle
+try:
+    Geodetic(1000, 0, 0).latitude
+    Time.parse_time("not a time")
+except BaseException as e:
+    err = e
+print("OUT", type(err).__name__, "->", type(pickle.loads(pickle.dumps(err))).__name__)
+#--
+# 0012b the same error through a multiprocessing pool
+import multiprocessing
+def f(x):
+    return Time.parse_time("not a time")
+if __name__ == "__main__":
+    try:
+        with multiprocessing.get_context("fork").Pool(2) as p:
+            p.map(f, [1, 2])
+    except BaseException as e:
+        print("OUT", type(e).__name__, str(e)[:60].replace("\n", " "))

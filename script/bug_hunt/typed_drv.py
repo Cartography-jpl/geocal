@@ -35,6 +35,24 @@ TIMEOUT = 900 if ASAN else 300
 JOBS = int(os.environ.get("BH_JOBS", "8" if ASAN else "3"))
 
 
+def report(err):
+    """The part of a crashed process's stderr that says what happened: the
+    sanitizer's report and its first frames, or else the end of the text
+    without faulthandler's list of extension modules."""
+    err = err.split("Extension modules:")[0]
+    for mark in ("ERROR: AddressSanitizer", "runtime error:", "ERROR: LeakSanitizer"):
+        i = err.find(mark)
+        if i >= 0:
+            lines = err[max(0, err.rfind("\n", 0, i)) :].splitlines()
+            keep = [
+                ln[:300]
+                for ln in lines
+                if "nanobind" not in ln and "site-packages" not in ln
+            ]
+            return "\n".join(keep[:14])
+    return err[-800:]
+
+
 def run1(n, skip):
     d = tempfile.mkdtemp(prefix="tz_", dir=OUT)
     try:
@@ -67,7 +85,7 @@ def run1(n, skip):
     inst = next((l for l in lines if l.startswith("INST")), "INST ?")
     nc = next((l for l in lines if l.startswith("NCALL")), "")
     last = lines[-1] if lines else ""
-    return n, rc, inst, last, err[-800:], nc
+    return n, rc, inst, last, report(err), nc
 
 
 def run(n):

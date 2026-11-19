@@ -3243,3 +3243,14 @@ found, and backport batch 5 is under "Backports to `maintain_1.28`".
 
 Phase 6's checks are all done. Next: the `nanobind-1` tag and the plan review (§0.12); Phase 10 F1 (who runs it is
 the maintainer's call).
+
+### 2026-11-19: tag `nanobind-1`; the plan review after Phase 6 (§0.12)
+
+* Tag `nanobind-1` on `f5aa9bdf` (annotated, local, not pushed).
+* The plan review is §0.12. Stale status was updated in eight places, and Phase 7a's counts were measured again
+  (7a.3 changes one ECOSTRESS class). It found that the order of Phases 8, 9 and 10's later steps contradicted
+  itself, and that nothing said when the findings of Phase 10's cheap steps are fixed. Decisions A and B have
+  defaults, written into the phases: 7a, 8, 9, then Phase 10's later steps; and a fix batch after the cheap
+  steps, before 7a. §11.1 has a row on the bindings phase, §12 three reminders. `CLAUDE.md` notes
+  `pytest-randomly`.
+

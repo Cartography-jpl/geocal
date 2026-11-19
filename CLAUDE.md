@@ -99,6 +99,9 @@ The `test.sh` script puts `python/` in PYTHONPATH and adds useful pytest options
 Always pass it a test path; with no path it collects from the whole `python/` directory.
 Test fixtures and `require_*` skip markers live in `tests/fixtures/` (e.g., `require_check.py`).
 Don't pass `-p no:warnings` to pytest; that changes how pynitf handles its TRE warnings and makes a few NITF tests fail.
+`pytest-randomly` is in the env, so tests run in a random order: pass `-p no:randomly` for the file order (as
+the rifle runs and comparisons do), or rerun a failing order with the seed pytest prints
+(`-p randomly --randomly-seed=N`).
 
 ## Code Architecture
 

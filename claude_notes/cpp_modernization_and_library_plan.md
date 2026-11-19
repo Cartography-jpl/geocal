@@ -3,18 +3,20 @@
 **Date:** 2026-10-22 (revised the same day after maintainer feedback; updated 2026-11-07 from the finished skeleton
 rehearsal, §0, then from an independent review of this plan, §0.5; updated 2026-11-09 from the skeleton's fresh review
 and its serialization/Blitz plan, §0.6)
-**Status (2026-11-17):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
+**Status (2026-11-19):** in progress on `develop_2_0`. Phase T is complete (2026-11-10, tag `phaseT-tests-rc3`:
 C++ coverage from the C++ tests alone went from 57% to 88.9% on rifle, 91.8% with Python; Python package 86.5%;
 about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are done (2026-11-13), and Phase 2
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
-after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phase 6
-(nanobind) is in progress: steps 1 to 10 done (2026-11-17; steps 4's and 5's MSP, ISIS and AirMSPI parts on rifle),
-the end of phase checks on frenchpeas and rifle done, review pass 2 written and its fixes R0–R8 done (2026-11-18), its re-review (Fable) written and fixed, B0–B6 (2026-11-19); next the second rifle run (`phase6_rifle_handoff2.md`), then the `nanobind-1` tag and the plan review (§0.12), then Phase 10's cheap steps (F0, F1, F2, F6, F10.1; maintainer, 2026-11-19), then Phase 7a. Phases 7–10 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
+after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). **Phase 6
+(nanobind) is done** (2026-11-19, tag `nanobind-1`, local): steps 1 to 10, the end of phase checks, review pass 2
+and its fixes R0–R8, its re-review and fixes B0–B6, three rifle runs, and the plan review after it (§0.12). Next:
+Phase 10's cheap steps (F0 done 2026-11-19; F1, F2, F6, F10.1), then Phase 7a. Phases 7–9 have not started
+(Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
 a wheel beside the conda package, added, both 2026-11-17; Phase 10, finding the remaining bugs, added
 2026-11-19, `bug_finding_plan.md`, its six decisions accepted the same day). What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
-Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10) and
-after Phase 5 on 2026-11-16 (§0.11).
+Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10),
+after Phase 5 on 2026-11-16 (§0.11) and after Phase 6 on 2026-11-19 (§0.12).
 **Where the record is:** `modernization_progress_log.md` has what each finished step did, measured and found.
 This file is the plan: what each step is for, a one-line status, and what is left. When a step is finished, put
 the details in the log and update the status here.
@@ -29,9 +31,9 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 6 (nanobind), right away: the Python bindings don't build until it is done. It starts with its
-"Before starting" list (§5 Phase 6), and the first items there need the SWIG package that is still installed
-on both machines, so they come before any env change.
+**Next:** Phase 10's cheap steps (F1, F2, F6 and F10.1; F0 is done), by a session that didn't write the code,
+then Phase 7a. §0.12 has two decisions on the order of the last phases and on when the cheap steps' findings
+are fixed.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -48,9 +50,9 @@ documents get some facts wrong, so every number below was measured from the
 current tree (`git ls-files`, generated `*_wrap.cc` excluded) and from the
 reference pixi environment at `../geocal-build/build-pixi`.
 
-## Current state and open items (2026-11-16)
+## Current state and open items (2026-11-19)
 
-Checked against the tree at `ee8cc081` (Phase 5 done, its rifle run merged; §0.11).
+Checked against the tree at `f5aa9bdf` (tag `nanobind-1`: Phase 6 done, its third rifle run merged; §0.12).
 
 **Done** (the record of each is in `modernization_progress_log.md`): Phase T; Phase 0, including the real
 ECOSTRESS archives (2026-11-14); Phase 1; the "Before Phase 2" step (the bug triage, the rifle checks with MSP
@@ -73,11 +75,12 @@ the baseline on the tag `swig-final` (`geocal-build/phase5_baseline`), steps 1�
 ECOSTRESS `geocal_2.0` `4ebd7c1`, the end of phase checks (C++ only; C++ coverage 90.4%, the same
 covered lines as the baseline, counted without the wrapper-only header code), and **the Phase 5 rifle run** (both
 builds pass, no source change) (log, "Phase 5" and "Phase 5 rifle run"), and the plan review after it
-(§0.11). No archive changed.
+(§0.11). No archive changed. **Phase 6** (nanobind; 2026-11-16 to 2026-11-19): the ten steps, SWIG removed, the
+end of phase checks (python tests in the sanitizer and clang builds for the first time), review pass 2 and its
+re-review with their fixes (R0–R8, B0–B6), backport batches 4 and 5, three rifle runs (MSP, ISIS `--run-manual`,
+AirMSPI, `airmspi_dem --run-long`), tag `nanobind-1` (`f5aa9bdf`), and the plan review after it (§0.12).
 
-**Next:** Phase 6's steps. Its "Before starting" list is done (2026-11-16), including rifle's ISIS
-`--run-manual` run under SWIG (merged `5f13bea7`) and rifle's `make update-env` (item 4).
-Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5–6 window").
+**Next:** Phase 10's cheap steps (F0 done, `9ced4103`; then F1, F2, F6, F10.1), then Phase 7a (§0.12).
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
 
@@ -85,13 +88,13 @@ Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5
 
 | Item | Owner |
 |---|---|
-| The triage's Phase 6 rows (#59, 66, 67, 69–77; #60 and #65 closed, and #75's `set_rpc_coeff` and part of #73 fixed, by Phase 4): SWIG wrapper bugs and API gaps, kept as expected failures and xfails | Phase 6 |
-| The stack trace test through a python subclass (Phase 1 item 6) | Phase 6 |
+| ~~The triage's Phase 6 rows (#59, 66, 67, 69–77)~~ Done 2026-11-17 (Phase 6 step 7; log) | — |
+| ~~The stack trace test through a python subclass (Phase 1 item 6)~~ Done 2026-11-17 (Phase 6 step 7) | — |
 | ~~**rifle has no per test SWIG baseline** (counts only), and it is the only machine with the MSP, ISIS, AirMSPI and JPL data tests~~ Done 2026-11-16, including the ISIS `--run-manual` run (Phase 6 "Before starting" 1) | — |
 | ~~The skeleton's converter doesn't run over geocal's `.i` files; the skeleton doesn't have geocal's fixes to the files Phase 6 copies (§11.2), the shelve shim, or samples of seven geocal patterns (§0.11)~~ Done 2026-11-16 (Phase 6 "Before starting" 3; log) | — |
-| `api.txt` can't be compared across the change of generator (docstrings and `(*args)`); a names-level snapshot is needed from the SWIG package | Phase 6 "Before starting" 1 |
-| `unit_test_data/rpc_example.pkl` is a SWIG pickle read with plain `pickle.load` by two test files | Phase 6 step 6 (default: write it again) |
-| clang-tidy checks that change signatures SWIG sees (`modernize-avoid-c-arrays`, `performance-unnecessary-value-param`, `modernize-pass-by-value`) | Phase 6 |
+| ~~`api.txt` can't be compared across the change of generator~~ Done 2026-11-16: `script/api_snapshot.py --names`, on both machines | — |
+| ~~`unit_test_data/rpc_example.pkl` is a SWIG pickle~~ Done (Phase 6): the stub `geocal_swig` package loads it | — |
+| ~~clang-tidy checks that change signatures SWIG sees~~ Done 2026-11-17 (Phase 6 step 10) | — |
 | ~~`make_shared` (about 850 sites)~~ Done 2026-11-16 (Phase 5 step 6): 371 sites in 126 files, the rest were already `make_shared` after the script | — |
 | ~~`const_pointer` drops `const` (skeleton review §5.4, §0.6): its 7 callers~~ Done 2026-11-16 (Phase 5 step 3): none writes through it; said in its comment | — |
 | ~~Backport batch 3~~ Done 2026-11-15 (log): 3 commits on `maintain_1.28` (`dde7e622`), gcc 15.2 and gcc 11.2, not pushed | — |
@@ -105,14 +108,16 @@ Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5
 | ~~libblitz build 1002: installs `blitz/llvm/bzconfig.h` too, and never Blitz's Boost.Serialization~~ Done 2026-11-15: in the channel (maintainer), pinned in `env/linux`, `env/gcc14` and `env/newest` (locks: only libblitz changed); the shim is gone from `build-clang` and `script/run_clang_tidy.sh` | — |
 | The `env/osx` lock doesn't have Eigen yet (Phase 3 added it to the manifest; locking needs the afids osx packages) | Next time on a Mac |
 | rifle's edits to MSPI-Shared (`~/Local/MSPI-Shared`, its own repository): no `libboost_system` (Boost 1.92), GEOS 3.15's `CascadedPolygonUnion`, gcc 16 paths in `libtool.local`. ~~Not committed there~~ Committed by the maintainer 2026-11-15 | — |
-| The AirMSPI tests read HDF5 files now (the V001 HDF4 file was regenerated), so the HDF4 path of the AirMSPI readers has no test; `airmspi_dem` has never run past its first step (it stops on #59, a non-strict xfail) | HDF4: the path stays (maintainer, 2026-11-15, §10 "Still open" 17); ~~a small HDF4 test file and a test for it~~ done at the Phase 4 rifle run (`airmspi_synth_hdf4.hdf`, `test_synthetic_hdf4`). `airmspi_dem`: Phase 6, with #59 |
-| The 14 ISIS tests are `manual` (they need large `.cub` files that only exist in a development checkout), so no regular run has them | Note. A run with `--run-manual` in rifle's `build-pixi`, with the cubes in place, before the Phase 6 acceptance |
+| The AirMSPI tests read HDF5 files now (the V001 HDF4 file was regenerated), so the HDF4 path of the AirMSPI readers has no test; `airmspi_dem` has never run past its first step (it stops on #59, a non-strict xfail) | HDF4: the path stays (maintainer, 2026-11-15, §10 "Still open" 17); ~~a small HDF4 test file and a test for it~~ done at the Phase 4 rifle run (`airmspi_synth_hdf4.hdf`, `test_synthetic_hdf4`). ~~`airmspi_dem`: Phase 6, with #59~~ #59 fixed, and `airmspi_dem --run-long` passed on rifle (2026-11-18) |
+| The 14 ISIS tests are `manual` (they need large `.cub` files that only exist in a development checkout), so no regular run has them | Note. Run at each phase end that touches them (Phase 6: 48 passed, 3 skipped, rifle 2026-11-18) |
 | ~~`pytest.SkipTest` (doesn't exist; `pytest.skip`) in two tests, also on `maintain_1.28`~~ Ported in backport batch 3 (2026-11-15) | — |
 | `make -j` right after an `.am` change sometimes stops with "Makefile.in Error 9" once automake has rewritten `Makefile.in`; rerunning make goes on (seen twice in Phase 3, automake 1.20) | Note; look at it if it gets in the way |
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
-| The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
+| The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | ~~Left until Phase 6~~ Gone with SWIG: MSP is the nanobind module `msp_cxx` (Phase 6 step 5) |
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13). *Done 2026-11-17* (step 6); rifle converts `sba_test.py`'s `tp_data.db` |
-| Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15; batches 3, 4 (2026-11-18, review pass 2) and 5 (2026-11-19, its re-review) are on frenchpeas only) | After each review pass (§5 "Review passes"); pending list in the log |
+| Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15; batches 3, 4 (2026-11-18, review pass 2) and 5 (2026-11-19, its re-review) are on frenchpeas only) | After each review pass (§5 "Review passes"), and after the fix batch of Phase 10's cheap steps (§0.12 decision B); pending list in the log |
+| Phase 10 F0's six findings (`bug_hunt_findings.md`), two of them crashes on valid python, also in 1.28: `MaterialDetect`'s raster images and `RasterImageTileIterator` hold a C++ reference to an object nothing keeps alive | A fix batch after the cheap steps (§0.12 decision B; default) |
+| Review pass 2 §3.13: `director_load` not exception safe | The skeleton first, then copied back (§11.2) |
 | ECOSTRESS's own `L1bGeoQaFile.tpcol()` fails on collection 3 files (their tie point datasets are empty); found 2026-11-14, a bug in ECOSTRESS, not geocal | Downstream (§5 "After this plan") |
 | ECOSTRESS's python (`python/ecostress/misc.py`, branch `geocal_2.0`, 4 places) still calls `Vector_Time.push_back`, which 2.0 removed (intended, in the release notes; use `append`); found by the re-review of review pass 2, 2026-11-19 | Downstream (§5 "After this plan") |
 | The downstream repositories, the conda package, the merge to `master` | Out of scope (maintainer, 2026-11-13): planned later; advice in §5 "After this plan" |
@@ -122,7 +127,7 @@ a review pass (maintainer, 2026-11-12; setup in the log's 2026-11-13 entries). A
 line in the log's backport list in the same commit. A phase ends with a run on rifle (MSP and the JPL data in
 `build-pixi`, and the MSPI-Shared build `build-mspi-shared` for the AirMSPI classes, added 2026-11-14; they are
 two environments, `CLAUDE.md` "Two test environments on rifle"; rifle first pulls `develop_2_0` from frenchpeas
-and runs `make update-env`) and a review of this plan (§0.7 to §0.11). What a phase finds that framework or the skeleton should take gets a row in §11
+and runs `make update-env`) and a review of this plan (§0.7 to §0.12). What a phase finds that framework or the skeleton should take gets a row in §11
 in the same commit.
 
 ## 0. What the skeleton rehearsal found (added 2026-11-07)
@@ -546,6 +551,58 @@ was diffed against the skeleton's, and the baseline's per test results were read
 Checked and left: Phases 7–8, the review passes (pass 2 follows Phase 6), §4, §6, §7, the decisions in
 §10 (one stale python version). §11 has rows for framework and the skeleton from this review, §12 a
 reminder for rifle. Not re-measured: §2.3, §7 and §8's counts, and `modernize-avoid-c-arrays`' 280.
+
+### 0.12 Review of this plan after Phase 6 (2026-11-19)
+
+Read against the tree at `f5aa9bdf` (tag `nanobind-1`: Phase 6 with review pass 2, its re-review and the third
+rifle run), Phase 10's F0 (`9ced4103`, `bug_hunt_findings.md`) and ECOSTRESS `geocal_2.0` on frenchpeas. Phase 7a's
+counts were measured again with `grep`, and the order of Phases 8 to 10 was read against Phase 10's decisions.
+Changed:
+
+* **Stale status:** the header, "Next" and "Current state" (seven Phase 6 rows closed, two new open rows),
+  Phase 6's status, §5's "C++ only during Phases 5–6", Phase 10's "Nothing has been run".
+* **What the check found:**
+  1. **The order of the last phases contradicted itself.** Phase 8 said "after all the other phases, including
+     the review passes"; Phase 9 said "last: after the review passes"; and Phase 10, which took over review
+     pass 3, runs its later steps "at the end" (its decision 1, after Phase 9). Each of the three came last.
+     Written now as decision A's default: Phase 10's cheap steps → their fixes → 7a → 8 → 9 → Phase 10's
+     later steps, with the cheap steps rerun then.
+  2. **Phase 10 fixes nothing until F13, but its reason for running the cheap steps early is that a wrong
+     result found now doesn't get built on.** F0 has already found two crashes on valid python, also in 1.28
+     (`MaterialDetect`'s raster images and `RasterImageTileIterator` hold C++ references to objects nothing
+     keeps alive), and `RasterImageTileIterator` is in `raster_image.h`, which 7a.3 changes. Decision B.
+  3. **The re-review's "the probe is clean" covered about half the classes.** Its factory had a real object for
+     174 classes: wrong constructor calls and unread golden archives were skipped silently (F0, item 1 of its
+     report). A probe that skips what it can't build looks like a pass; `script/bug_hunt/` prints what it
+     skips. F1's first item is the sanitizer run with the new factory. (§11.1 row.)
+  4. **7a.1:** 11 sites, not 12 (the list always had 11); `GDALOpen` results are held in five files.
+  5. **7a.2:** `HAVE_FFTW` is 28 lines, not 23; `Fftw2d*` is in five test files and `known_bugs.tsv`, not three.
+     The re-review added size and shape checks to these classes, which the pocketfft classes have to keep.
+     Neither ECOSTRESS's `lib/` nor framework uses the names.
+  6. **7a.3 changes ECOSTRESS:** `EcostressMemoryRasterImageFloat` overrides `read_ptr`, and it is one of the 21
+     sources `ecostress_archive_check` compiles ("check first" answered). 13 overrides in geocal, not "about 14".
+  7. **`pytest-randomly` is on in every pytest run** since 2026-11-19 (Phase 10 decision 2). `make installcheck`
+     in random order passed (2017, the same as in order); rifle's third run used `-p no:randomly`. A failure
+     that depends on order is reproduced with the seed pytest prints (`-p randomly --randomly-seed=N`).
+     Added to `CLAUDE.md`.
+* **For the maintainer** (defaults written into the phases, so nothing waits on them):
+  * **A. The order of the last phases.** Default: 7a, 8, 9, then Phase 10's later steps (F3 to F13, with the
+    cheap steps rerun), so the bug finding covers the threading code. The other order, Phase 10 before
+    Phase 8, finds the old bugs before the threading work builds on them, but leaves Phases 8 and 9 without
+    the bug finding.
+  * **B. When the cheap steps' findings are fixed.** Default: when F0, F1, F2, F6 and F10.1 are done, a fix plan
+    in the reviews' form (written by the plan's session with the finders, as F13 says), the fixes, and backport
+    batch 6, all before 7a. Phase 10's later steps keep the rule of fixing after F13.
+  * **Who runs F1** (about an hour of machine time for its first item; it uses the build directories read
+    only). Default: the Fable session, which wrote F0 and none of the code.
+* **Checked and found right:** 7a.4's facts (conda's `-D_FORTIFY_SOURCE=2`, `--enable-debug`'s
+  `_GLIBCXX_ASSERTIONS`); `mdspan` is in the tree (`cxx_python_rules/lib/blitz_mdspan.h`) for 7a.3; Phase 8's
+  prerequisites (pocketfft from 7a.2, the R-tree from Phase 2); the ECOSTRESS rules; §12's items, with two
+  new ones below.
+
+Checked and left: Phase 7b's gates (the minimum compiler is still gcc 14), Phase 9's steps (written against
+`build-pixi`; to be reviewed before it starts, as it says), §6 to §10. Not re-measured: §2.3, §7 and §8's
+counts.
 
 ## Branch strategy and constraints from the maintainer
 
@@ -1237,8 +1294,8 @@ rewrite; all in `RELEASE_NOTES_2.0.md`), and Phase 3 removing
   geocal's own code or a lint finding fails it (since Phase 2 item 6; the
   baseline is only for the generated wrappers). Its summary has the
   `ecostress_archive_check` counts: "9 ok, 0 failed, 0 skipped" in the builds configured
-  with the ECOSTRESS source. During Phases 5–6 it runs C++ only
-  (`make geocal-check`, Phase 5).
+  with the ECOSTRESS source. (During Phases 5–6 it ran C++ only,
+  `make geocal-check`, until the bindings built again.)
 * The steps are rehearsed in the skeleton first; copies from it are diffed file
   by file (skeleton decision 15). *2026-11-13:* this holds for Phases 4–6 and
   for the `std` swaps of Phase 2 item 2 that the skeleton's S2 did
@@ -1252,7 +1309,7 @@ rewrite; all in `RELEASE_NOTES_2.0.md`), and Phase 3 removing
 * A bug fix gets a line in the log's list of pending `maintain_1.28` backports
   in the same commit ("Before Phase 2" step 4).
 * Last: the run on rifle, a review of this plan against the tree (§0.7 to
-  §0.11), and rows in §11 for what framework and the skeleton should take.
+  §0.12), and rows in §11 for what framework and the skeleton should take.
   The rifle run (as done for Phase 3, log 2026-11-15): pull `develop_2_0`
   (and ECOSTRESS's `geocal_2.0`) from frenchpeas, `make update-env`, then
   two builds: `build-pixi` (MSP, the JPL data, `ecostress_archive_check`,
@@ -1949,7 +2006,7 @@ python subclass (`exception_stacktrace_test.py`), and `airmspi_dem_test.py`
 without its #59 xfail. **For rifle's end of phase run:** `airmspi_dem` has
 never run past its first step; run `airmspi_dem_test.py` with `--run-long`
 in build-mspi-shared (only rifle has the data), and convert `sba_test.py`'s
-`tp_data.db` before pulling step 6 (log). *Step 8 done 2026-11-17* (log: `make mypy` clean through a stub post-processor). *Step 9 done 2026-11-17* (log: SWIG removed, configure requires nanobind). *Step 10 done 2026-11-17* (log: the three clang-tidy checks on, `Matrix<T, D>`). *End of phase checks on frenchpeas done 2026-11-18* (log: all pass after four small fixes; coverage 89.4% C++ alone, 91.0% with python, what is counted changed). *rifle run done 2026-11-18* (`phase6_rifle_results.md`, merged). *Review pass 2 fixed 2026-11-18* (log). *Its re-review fixed 2026-11-19* (log). Next: the second rifle run (`phase6_rifle_handoff2.md`), then the `nanobind-1` tag.
+`tp_data.db` before pulling step 6 (log). *Step 8 done 2026-11-17* (log: `make mypy` clean through a stub post-processor). *Step 9 done 2026-11-17* (log: SWIG removed, configure requires nanobind). *Step 10 done 2026-11-17* (log: the three clang-tidy checks on, `Matrix<T, D>`). *End of phase checks on frenchpeas done 2026-11-18* (log: all pass after four small fixes; coverage 89.4% C++ alone, 91.0% with python, what is counted changed). *rifle run done 2026-11-18* (`phase6_rifle_results.md`, merged). *Review pass 2 fixed 2026-11-18* (log). *Its re-review fixed 2026-11-19* (log). *The second and third rifle runs done 2026-11-19* (`phase6_rifle_results2.md`, `phase6_rifle_results3.md`, merged). ***Phase 6 done 2026-11-19*** (tag `nanobind-1`, `f5aa9bdf`, local; plan review §0.12).
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",
@@ -2529,19 +2586,21 @@ on it. Counts below are from `grep` over `lib/` at `0533d810` (2026-11-17); redo
 
 ### Phase 7a: scheduled (after review pass 2, before Phase 8)
 
-Steps 7a.1 to 7a.4, in that order.
+Steps 7a.1 to 7a.4, in that order. After Phase 10's cheap steps and their fix batch (§0.12). Counts
+remeasured at `f5aa9bdf` (§0.12) where they changed.
 
 #### 7a.1 GDAL call-site RAII (§3.7)
 
 Small, C++ only, independent of everything else, so it goes first (and could be done at any time).
 
-* 12 sites in 5 files. The five `GDALClose` calls in `CartLab/cart_lab_multifile.cc` (lines 48 to 82) are the
+* 11 sites in 5 files (remeasured 2026-11-19; this said 12, but the list below has always had 11). The five `GDALClose` calls in `CartLab/cart_lab_multifile.cc` (lines 48 to 82) are the
   ones where an exception between open and close leaks a dataset: `GDALDatasetUniquePtr`.
 * The `CPLFree` sites are WKT and similar buffers: `ogr_coordinate.cc` (437, 498, 511), `geocal_gdal.cc` (241),
   `gdal_raster_image.cc` (505, the GCP list), `gdal_raster_image_test.cc` (680). Use the `std::string` export
   functions where GDAL 3.11 has one, a `unique_ptr` with a `CPLFree` deleter otherwise.
 * Before starting, widen the search past these names (`OGRFeature::DestroyFeature`, `OSRRelease`, `delete` of an
-  `OGRSpatialReference` or coordinate transformation, `GDALOpen` results held in raw members).
+  `OGRSpatialReference` or coordinate transformation, `GDALOpen` results held in raw members). `GDALOpen`
+  is in `gdal_multi_band.cc`, `gdal_raster_image.cc`, `geocal_gdal.{h,cc}` and `cart_lab_multifile.cc` (2026-11-19).
 * **Done when:** no `GDALClose`/`CPLFree` outside a deleter; `check_all.sh`; the sanitizer build (it has leak
   checking) shows no new report. About half a day.
 
@@ -2557,7 +2616,7 @@ Promoted from optional, because:
   so it doesn't settle the whole of it.
 
 Scope: `GeoCalCore/Support/geocal_fftw.{h,cc}`, `geocal_fftw_nb.cc`, `geocal_fftw_test.cc`,
-`GeoCalCore/Implementation/phase_correlation_matcher.cc`, `geocal_nb_init.cc`; 23 `HAVE_FFTW` lines in `lib/` and
+`GeoCalCore/Implementation/phase_correlation_matcher.cc`, `geocal_nb_init.cc`; 28 `HAVE_FFTW` lines (23 before Phase 6's fixes) in `lib/` and
 `python/`; the configure probe; `fftw` in the env manifests; `geocal.pc`.
 
 Steps:
@@ -2566,9 +2625,13 @@ Steps:
    three plan/execute/destroy groups become `pocketfft::c2c` calls.
 3. The `Fftw2dForward`/`Fftw2dBackward` classes on pocketfft (`r2c`/`c2r`), **renamed** (maintainer, 2026-11-17: the names
    may change), for example `Fft2dForward`/`Fft2dBackward` in `geocal_fft.{h,cc}`, with a release note. Nothing in
-   `python/geocal` or `python/bin` uses them, only three test files (`swig_smoke_table.py`,
-   `swig_algorithms_methods_test.py`, `binding_triage_test.py`). Check the downstream repositories for the names
-   when this starts. Step 7 of Phase 6 made the arrays they return keep the object alive because the object
+   `python/geocal` or `python/bin` uses them, only five test files (`swig_smoke_table.py`,
+   `swig_algorithms_methods_test.py`, `binding_triage_test.py`, `review_pass2_test.py`,
+   `review_pass2_rereview_test.py`) and `script/bug_hunt/known_bugs.tsv`. Neither ECOSTRESS's `lib/` nor
+   framework uses them (frenchpeas checkouts, 2026-11-19); check the other downstream repositories on rifle.
+   **Keep the re-review's checks** (2026-11-19): sizes of at least 1 (`Fftw2dForward(0, 4)` raises), and
+   `data_in`/`data_out` setters that refuse another shape (`buffer_property`); `fftw_buffer`'s null check goes
+   with FFTW. Step 7 of Phase 6 made the arrays they return keep the object alive because the object
    owned `fftw_malloc` memory; that stays correct either way.
 4. Remove `HAVE_FFTW`, the probe and the dependency. `PhaseCorrelationMatcher` no longer throws in a build
    without FFTW, so its tests lose their skip.
@@ -2595,8 +2658,9 @@ Its stated prerequisite is met: `mdspan` is in the tree since Phase 6 step 1 (`c
 contiguity check and temporary for the C library backends (VICAR, GDAL), `read_with_pad` through `submdspan`,
 `CalcRaster`'s writable `self.data`.
 
-* Scope: `read_ptr`/`write_ptr` appear in 29 files of `lib/`; 10 non-test `.cc` files call them. The plan's
-  count of about 14 overrides should be redone when this starts.
+* Scope: `read_ptr`/`write_ptr` appear in 30 files of `lib/`; 10 non-test `.cc` files call them. Remeasured
+  2026-11-19: 13 overrides in 11 headers besides `raster_image.h`'s own 3 declarations (`TiledFile` not
+  counted). `MemoryRasterImageFloat` got size checks in the re-review; keep them in `read_into`.
 * **Order:** after Phase 6 step 10, whose clang-tidy checks change the same signatures.
 * **`TiledFile` is not part of this step** (decided 2026-11-17). It has its own `read_ptr`/`write_ptr`
   virtuals (`tiled_file.h:452`, `:478`), a different interface: `D` dimensional, `(Min_index, Max_index, T*)`,
@@ -2610,8 +2674,11 @@ contiguity check and temporary for the C library backends (VICAR, GDAL), `read_w
   * Converting it means a rank `D` `mdspan` template and a rifle only subclass, for tidiness.
   Phase 8 edits `tiled_file.h` anyway and can take it then if the cache work wants one buffer type; otherwise it
   stays as it is.
-* Downstream: ECOSTRESS's `geocal_2.0` branch (the 21 sources `ecostress_archive_check` compiles) if any of them
-  overrides `read_ptr`; check first.
+* Downstream: **one ECOSTRESS override** (checked 2026-11-19): `EcostressMemoryRasterImageFloat::read_ptr`
+  (`ecostress_memory_raster_image_float.h:46`), one of the 21 sources `ecostress_archive_check` compiles. So
+  7a.3 changes ECOSTRESS's `geocal_2.0` in the same session (a row E6 in "The ECOSTRESS C++ library").
+* Phase 10 F0's finding 2 (`RasterImageTileIterator`, `raster_image.h:531`) is in the same header; fix it first
+  (§0.12 decision B).
 * **Done when:** the virtual is `read_into`; every override in geocal converted; the wrappers remain;
   `check_all.sh`, `make installcheck`, golden archives unchanged; a timing of a tile read before and after;
   release note for C++ subclass authors. About 3 to 4 days.
@@ -2643,7 +2710,8 @@ The plan says to measure release-mode `-D_GLIBCXX_ASSERTIONS` on the hot loops f
 (`std::stacktrace` moved to Phase 1 item 6, 2026-11-09.)
 
 ### Phase 8: C++ multithreading (added 2026-11-09)
-A separate step after all the other phases, including the review passes.
+A separate step after Phase 7a and review pass 2 with its re-review. Phase 10's later steps (which took over
+review pass 3) come after Phase 9, over the code as it is then (§0.12 decision A).
 It touches much of the same code as the earlier phases (`shared_ptr`,
 bindings, serialization, `DirChange`, FFTW), so the detailed plan is
 deliberately deferred until then, rather than chasing those changes while
@@ -2680,8 +2748,8 @@ built. **To be reviewed against the tree before it starts**, like every phase.
 **What it is.** A second way to deliver geocal, for people who want it in an ordinary python environment
 (`pip install` of one file, no conda): a self-contained wheel with `libgeocal.so` and every third-party
 library copied in. **The conda packages stay the primary delivery** and nothing about them changes. The
-wheel is a target of its own, `make wheel`, beside `make install`. It is last: after the review passes,
-and it needs nothing from Phase 7 or 8.
+wheel is a target of its own, `make wheel`, beside `make install`. It comes after Phase 8, before Phase 10's
+later steps (§0.12 decision A), and it needs nothing from Phase 7 or 8.
 
 **Decided (maintainer, 2026-11-17):**
 * Inside JPL at first. FFTW (GPL v2 or later) would be in the wheel, and what redistributing it outside
@@ -2764,7 +2832,8 @@ other terms in GDAL's chain); macOS; PyPI; the C++ side for downstream projects.
 ### Phase 10: Find the remaining bugs (added 2026-11-19)
 Asked for by the maintainer on 2026-11-19, after three reviews in a row each found bugs the one before had
 missed. Written by the Fable session (geocal-repo-a6). **The detail is in `bug_finding_plan.md`**; this is the
-summary. Nothing has been run.
+summary. **F0 done 2026-11-19** (`9ced4103`: `script/bug_hunt/`, the factory, `known_bugs.tsv` with 79 fixed
+bugs, the risk map; six findings, `bug_hunt_findings.md`). Next F1 (who runs it: the maintainer).
 
 **The aim is to find bugs, not to fix them.** The phase changes no library code. It ends with a list of
 confirmed findings (`bug_hunt_findings.md`) and a proposed fix plan; the fixes and the backport batch are
@@ -3678,6 +3747,7 @@ same commit.
 | **The env update to python 3.14, Boost 1.92 and gcc 16:** `multiprocessing` defaults to `forkserver`, so code that relies on `fork` (pools created at a script's top level, workers writing into a shared `np.memmap`, `Process` subclasses with unpicklable state) failed or would silently lose output; gcc 16 gives a false `-Warray-bounds` through a temporary `shared_ptr` with a null deleter (`our_shared_ptr::reset`); the env's automake moved from 1.17 to 1.20, so the committed autotools files had to be regenerated once | 2026-11-14, env update and the two entries after it | framework's python: ask for `get_context("fork")` where it relies on fork. Its own move to python 3.14 and gcc 16 will meet the rest |
 | **Before the pointer conversion (geocal plan review after Phase 4, §0.10):** in a maintainer mode build with SWIG found, every wrapper depends on its `.h` and `.cc`, so the first make after the script runs SWIG over every module and rewrites the committed wrappers, and `--without-swig` doesn't prevent it (`HAVE_SWIG` stays true with a fake `SWIG`, so the make fails instead); `--cpp-only` coverage still ran `make all` and `make install`; sources that only a python module compiles (geocal's `msp.cc`) and programs outside `lib/` aren't in the C++-only check; the env's installed package keeps working against the old library | 2026-11-15 | Before framework's `std::shared_ptr` step (if its bindings break for a window as geocal's do): take geocal's `configure.ac` fix or build without maintainer mode, list what the C++-only check doesn't compile, and don't read pytest results in the window |
 | **Before the bindings phase (geocal plan review after Phase 5, §0.11):** the converter, written against the skeleton's 20 `.i` files, stopped on geocal's (two-parameter templates, `%define` blocks, `#ifdef` and `%rename` before a class, enums); the copy of the rules library would have undone fixes made in geocal's copy; the env change that adds nanobind removes the installed SWIG package, the last thing that can produce a per test baseline and a comparable API snapshot on a machine that has only counts; a snapshot of docstrings can't be compared across generators; 71% of the python tests to match were written in the test expansion, a few against SWIG's own library | 2026-11-16 | Before framework's F-phase for bindings: run the converter over all 324 `.i` files early (a dry run takes a second) and fix it in the skeleton; write the per test results and a names-level API snapshot on every machine while the SWIG build is still installed; keep the list of tests that test SWIG itself |
+| **The bindings phase, as it went (geocal Phase 6, 2026-11-16 to 2026-11-19):** a test by test comparison of the junit results against the last SWIG run, with a file of expected differences each naming its reason (`script/compare_pytest.py`, `script/phase6_pytest_expected.txt`, `phase6_intended_changes.md`), was what made a change of generator over 2,000 tests reviewable. What the tests passed and the reviews found: nanobind's overload resolution picks a bound `int` overload for a float array in its converting pass, so a float image was truncated on `write` (the rules library now refuses float to integer arrays); python subclasses of director classes couldn't be constructed; no object could be weakly referenced or take new attributes (`dynamic_attr` with `is_weak_referenceable` on every root class). A probe's factory that skipped classes it couldn't build reported "clean" over half the classes | log 2026-11-16 to 2026-11-19; `code_review_pass2_rereview_2026-11-18.md` §4, §8 | framework's bindings phase: the per test comparison from the start; take the skeleton's rules library after it has geocal's re-review changes (§11.2); a probe prints the classes it skipped |
 | **Finding and fixing bugs was one of the most valuable parts of geocal's modernization (maintainer, 2026-11-19), and needs its own phase in framework's plan, not only a review at the end of a phase.** It found more real defects than the code changes did. Phase T fixed about 40 library bugs; the bug triage had 81 rows; 105 fixes went back to 1.28 in the first backport batch, with four batches since. Review pass 1 found locale, copy and crash bugs at the boundaries. Review pass 2 found 3 regressions that lost or falsified data with no error (a file left unflushed by a held array, a NaN least squares fit returning zeros, an empty fit crashing), 86 crashing calls in 29 classes, and 6 broken programs in `bin/` (by running mypy over them). Its re-review found a float32 image `write` silently truncated to integers, 3 more regressions, and about 30 unchecked sizes and indexes that read outside arrays (most also in 1.28). Most were found by probes, not by reading code or by clang-tidy (the wide clang-tidy and analyzer runs found nothing in either pass). What worked: every bound class called with degenerate and then type-correct arguments, each call in its own process, also under ASan/UBSan; the same lines run under the old and the new release; reviewers that hadn't written the code (a separate session). geocal now has Phase 10 for the rest (`bug_finding_plan.md`: finding only, the fixes after it) | `code_review_pass1_2026-11-14.md`, `code_review_pass2_2026-11-18.md` and its re-review `code_review_pass2_rereview_2026-11-18.md` (§8 of each: what the fixes found), `bug_finding_plan.md`; log 2026-11-18 and 2026-11-19 | **Consider this in framework's plan:** give bug finding its own phase, modeled on geocal's Phase 10 and its probes (`script/bug_hunt/` once Phase 10 moves them there). Run it after the bindings phase, and at the baseline too, so old bugs are told apart from regressions. Plan for its fix plans and backports. Have the review passes and the bug phase done by a session that didn't write the code. **refractor-muses** (python only; it uses framework) should get the same treatment, as its own piece of work outside framework's plan. Being python only makes it simpler: no sanitizer builds and no binding layer. It needs the typed-argument and old-against-new probes, mypy over its scripts (which found 6 broken programs in geocal), hypothesis-style generated input, and a check of the expected values in its tests |
 
 ### 11.2 For the skeleton
@@ -3872,6 +3942,15 @@ other repositories.
   afids-conda-package itself (the recipe, Manifest_linux.yml,
   Manifest_osx.yml, pommos/meta.yaml, pixi-osx, Makefile, README). The
   skeleton and framework don't use it.
+* **The tag `nanobind-1`** (`f5aa9bdf`, 2026-11-19) is local on frenchpeas, like `swig-final` and the Phase T
+  tags. rifle gets it with `git pull --tags`; push it with the branch.
+* **The re-review changed the rules library again** (2026-11-19, not pushed): `cxx_python_rules/nanobind/
+  blitz_array.h` (float or complex to integer/`bool` arrays refused), `std_array.h` (read only arrays),
+  `cxx_python_rules_nb.h` (`unhashable`, `override_result`, nanobind's `NB_OVERRIDE_NAME` and
+  `NB_OVERRIDE_PURE_NAME` redefined) and `i_to_nanobind.py` (writes `is_weak_referenceable`). Copy them to the
+  skeleton with their tests (§11.2 row), then cxx-python-rules.
+* **The env has `hypothesis` and `pytest-randomly`** (2026-11-19, `5654708e`; rifle updated it in its third
+  run). Other machines need `make -C env update-env` and `make install`.
 * **Phase 9's wheel outside JPL** (maintainer, 2026-11-17: later): the wheel
   carries FFTW (GPL v2 or later) and GDAL's chain (LGPL and other terms).
   Decide what giving it outside JPL needs before it leaves JPL.

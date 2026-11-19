@@ -152,7 +152,26 @@ A scan of every binding found no other overload set that differs only in array e
 differ in `int` against `float` (`GeotiffFile.set_key`, `MapInfo.subset`, `VicarArgument.write_out`,
 `VicarFile.label_set`), which behave correctly (an `int` parameter refuses a `float` and a `numpy.float32`).
 
-**Fix** (decision 1): two parts.
+**`RasterImageMultiBand.write` (old, found by the other session on 2026-11-19, reproduced here).** The C++
+class has an `Array<int, 3>` and an `Array<double, 3>` overload (`raster_image_multi_band.h:40,:41`), and only
+the `int` one is bound (`raster_image_multi_band_nb.cc:24`). So every float array is truncated, an exact
+`float64` one too:
+
+```python
+mb = RasterImageMultiBandVariable()
+mb.add_raster_image(MemoryRasterImageFloat(2, 2)); mb.add_raster_image(MemoryRasterImageFloat(2, 2))
+mb.write(0, 0, np.full((2, 2, 2), 1.5))
+mb.raster_image(0).read_double(0, 0, 2, 2)     # 2.0: all 1.0
+```
+
+1.28's `raster_image_multi_band.i` had only the `int` overload as well, so this is not a regression. The scan
+above looked at overload sets that are bound, so it could not find an overload that is missing. With the
+caster change below and without this binding, the call would raise `TypeError` instead of truncating, so the
+two belong in the same step.
+
+**Fix** (decision 1): three parts.
+
+* Bind the `double` overload of `RasterImageMultiBand.write`, before the `int` one.
 
 * In the caster's converting pass, refuse a conversion from a floating point or complex array (or list) to an
   integer or `bool` array, so the `int` overload doesn't match and the `double` one does. A function with only
@@ -340,6 +359,8 @@ Each needs a line in `RELEASE_NOTES_2.0.md`.
 
 * A float array (or list of floats) given for an integer array parameter raises `TypeError` (decision 1). The
   note for pass 2's decision 3 in the release notes and the README changes with it.
+* `RasterImageMultiBand.write` writes a float array as it is, where 1.x and 2.0 until now truncated it to
+  integers.
 * `IgcCollection`, `OrbitCorrection` and `CalcRasterMultiBand` can be subclassed in python; the three raise
   `TypeError` when constructed directly.
 * The calls of §5 raise `RuntimeError` (or `IndexError` for the `ArrayAd` indexes) instead of returning garbage
@@ -350,12 +371,15 @@ Each needs a line in `RELEASE_NOTES_2.0.md`.
 ### 7.3 Steps
 
 * **B0. Baseline.** As strict `xfail` tests (or a subprocess test for a crash), before any fix: §4.1 (the table,
-  for `MemoryRasterImageFloat` and a `Float32` GDAL file), §4.2 (four rows), §4.3, §4.4 (one class of each
+  for `MemoryRasterImageFloat` and a `Float32` GDAL file, and `RasterImageMultiBand.write` of a `float64` and a
+  `float32` array), §4.2 (four rows), §4.3, §4.4 (one class of each
   group), §4.5 (by test: no standard library module in the star import's names), §4.6's three, §4.7's first
   three, and one test per row of §5. The lines are in `review3/probes/t1.txt` to `t10.txt`. The size and index
   rows of §5 don't fail in an ordinary build, so each test asserts the exception; the sanitizer build's
   `installcheck` is what shows the read is gone.
-* **B1. §4.1**, in `blitz_array.h` (skeleton too, §11.2 row), then the overload order. Run the whole python
+* **B1. §4.1**, in `blitz_array.h` (skeleton too, §11.2 row), then the overload order and the `double` overload of
+  `RasterImageMultiBand.write`. Then check for other C++ array overloads that are not bound: for each bound
+  method with an integer array parameter, look in the header for a `double` overload of the same name. Run the whole python
   test suite: a test that passes a float array for an integer parameter is a place 1.x truncated, to be looked
   at, not silenced.
 * **B2. §4.2, §4.3, §4.4**: the constructors, weak references, the missing `dynamic_attr`.
@@ -379,7 +403,7 @@ Each needs a line in `RELEASE_NOTES_2.0.md`.
 
 | Problem | Check that it is gone |
 |---|---|
-| §4.1 | The five rows of the table give 1.5, 2.5 for a float image; `MemoryRasterImage(1, 2).write(0, 0, np.array([[1, 2]], dtype=np.int16))` still writes 1, 2; a float array for an integer-only array parameter raises `TypeError` |
+| §4.1 | The five rows of the table give 1.5, 2.5 for a float image; `MemoryRasterImage(1, 2).write(0, 0, np.array([[1, 2]], dtype=np.int16))` still writes 1, 2; `RasterImageMultiBand.write` of a `float64` and of a `float32` array of 1.5 to float bands reads back 1.5; a float array for an integer-only array parameter raises `TypeError` |
 | §4.2 | `python cmp.py t1.txt`: the first three rows construct in 2.0; `CalcRasterMultiBand(MemoryRasterImage(3, 3), 2, 4, 4, 4)` raises `TypeError`; `DemGenerateMB`'s tests pass |
 | §4.3, §4.4 | `misc_one.py` under 2.0 and 1.28: no line differs in `weak=` or `dyn=` |
 | §4.5 | No name the star import gives is a module in `sys.stdlib_module_names` |

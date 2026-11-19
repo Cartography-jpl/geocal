@@ -32,8 +32,8 @@ Boost.Serialization and Blitz, put a macro layer between class code and Boost, s
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
 **Next:** Phase 10's cheap steps (F1, F2, F6 and F10.1; F0 is done), by a session that didn't write the code,
-then Phase 7a. §0.12 has two decisions on the order of the last phases and on when the cheap steps' findings
-are fixed.
+then Phase 7a. Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
 of the C++ library (62% with the Python tests), the Python tests 59% of the `geocal` package, and 14% of the wrapped
@@ -585,7 +585,8 @@ Changed:
      in random order passed (2017, the same as in order); rifle's third run used `-p no:randomly`. A failure
      that depends on order is reproduced with the seed pytest prints (`-p randomly --randomly-seed=N`).
      Added to `CLAUDE.md`.
-* **For the maintainer** (defaults written into the phases, so nothing waits on them):
+* **For the maintainer** (defaults written into the phases, so nothing waits on them). **Decided 2026-11-19: the
+  maintainer accepted the three defaults** (A, B, and the Fable session runs F1):
   * **A. The order of the last phases.** Default: 7a, 8, 9, then Phase 10's later steps (F3 to F13, with the
     cheap steps rerun), so the bug finding covers the threading code. The other order, Phase 10 before
     Phase 8, finds the old bugs before the threading work builds on them, but leaves Phases 8 and 9 without
@@ -2833,7 +2834,7 @@ other terms in GDAL's chain); macOS; PyPI; the C++ side for downstream projects.
 Asked for by the maintainer on 2026-11-19, after three reviews in a row each found bugs the one before had
 missed. Written by the Fable session (geocal-repo-a6). **The detail is in `bug_finding_plan.md`**; this is the
 summary. **F0 done 2026-11-19** (`9ced4103`: `script/bug_hunt/`, the factory, `known_bugs.tsv` with 79 fixed
-bugs, the risk map; six findings, `bug_hunt_findings.md`). Next F1 (who runs it: the maintainer).
+bugs, the risk map; six findings, `bug_hunt_findings.md`). Next F1, run by the Fable session (maintainer, 2026-11-19).
 
 **The aim is to find bugs, not to fix them.** The phase changes no library code. It ends with a list of
 confirmed findings (`bug_hunt_findings.md`) and a proposed fix plan; the fixes and the backport batch are

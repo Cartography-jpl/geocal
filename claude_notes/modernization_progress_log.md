@@ -3253,4 +3253,4 @@ the maintainer's call).
   defaults, written into the phases: 7a, 8, 9, then Phase 10's later steps; and a fix batch after the cheap
   steps, before 7a. §11.1 has a row on the bindings phase, §12 three reminders. `CLAUDE.md` notes
   `pytest-randomly`.
-
+* The maintainer accepted the defaults of decisions A and B and that the Fable session runs F1 (2026-11-19).

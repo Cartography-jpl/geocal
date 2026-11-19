@@ -266,8 +266,9 @@ f = geocal.VicarLiteRasterImage("dem_generated_%dm.img" % dem_resolution)
 fv = int(float(f.file.label_string("NODATA")))
 gmask = geocal.GroundMaskImage(f, fv, True)
 geocal.write_shelve(shelf("dem_mask"), gmask)
-gmask = None
-f = None
+# Drop the image (closing the file) before the next steps
+del gmask
+del f
 # Determine map info that covers everything
 d = geocal.mmap_file("dem_generated_%dm_nofill.img" % dem_resolution)
 h = np.median(d[d > -9999])

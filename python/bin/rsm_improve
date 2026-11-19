@@ -6,6 +6,7 @@
 import geocal
 import subprocess
 import os
+from typing import cast
 
 version = "September 21, 2020"
 usage='''Usage:
@@ -70,11 +71,9 @@ args = geocal.docopt_simple(usage, version=version,
 
 dem = geocal.read_shelve(args.dem_file)
 tpcol = geocal.read_shelve(args.tiepoint_file)
-if(geocal.VicarLiteFile.is_vicar_file(args.image)):
-    img = geocal.VicarLiteRasterImage(args.image)
-else:
-    img = geocal.GdalRasterImage(args.image)
-    rsm = geocal.read_shelve(os.path.splitext(args.image)[0] + ".rsm.xml")
+if(not geocal.VicarLiteFile.is_vicar_file(args.image)):
+    raise RuntimeError(f"{args.image} is not a VICAR file (rsm_improve needs a VICAR file with an RSM or GLAS/GFM)")
+img = geocal.VicarLiteRasterImage(args.image)
 if(img.has_igc_glas_gfm):
     igc = img.igc_glas_gfm
     igc.image = img
@@ -82,6 +81,8 @@ if(img.has_igc_glas_gfm):
 elif(img.has_rsm):
     rsm = img.rsm
     igc = geocal.RsmImageGroundConnection(rsm, dem, img, "RSM Image")
+else:
+    raise RuntimeError(f"{args.image} has neither an RSM nor a GLAS/GFM")
 igccol = geocal.IgcArray([igc,])
 if(img.has_rsm):
     icorr = args.image_correction
@@ -94,8 +95,10 @@ if(img.has_rsm):
                                          args.ground_correction)
     rsm.rsm_adjustable_parameter = adj
 else:
-    orb_corr = geocal.OrbitOffsetCorrection(igc.ipi.orbit)
-    igc.ipi.orbit = orb_corr
+    # Without an RSM the igc is the image's GLAS/GFM, an IpiImageGroundConnection
+    ipi = cast(geocal.IpiImageGroundConnection, igc).ipi
+    orb_corr = geocal.OrbitOffsetCorrection(ipi.orbit)
+    ipi.orbit = orb_corr
     if(args.number_position_breakpoint == 0):
         orb_corr.fit_position_x = False
         orb_corr.fit_position_y = False
@@ -105,26 +108,26 @@ else:
         orb_corr.fit_pitch = False
         orb_corr.fit_roll = False
     if(args.number_position_breakpoint >= 1):
-        orb_corr.insert_position_time_point(igc.ipi.time_table.min_time)
+        orb_corr.insert_position_time_point(ipi.time_table.min_time)
     if(args.number_attitude_breakpoint >= 1):
-        orb_corr.insert_attitude_time_point(igc.ipi.time_table.min_time)
+        orb_corr.insert_attitude_time_point(ipi.time_table.min_time)
     if(args.number_position_breakpoint >= 2):
-        orb_corr.insert_position_time_point(igc.ipi.time_table.max_time)
+        orb_corr.insert_position_time_point(ipi.time_table.max_time)
     if(args.number_attitude_breakpoint >= 2):
-        orb_corr.insert_attitude_time_point(igc.ipi.time_table.max_time)
+        orb_corr.insert_attitude_time_point(ipi.time_table.max_time)
     if(args.number_position_breakpoint > 2):
         nspace = args.number_position_breakpoint - 1
-        tspace = (igc.ipi.time_table.max_time -
-                  igc.ipi.time_table.min_time) / nspace
+        tspace = (ipi.time_table.max_time -
+                  ipi.time_table.min_time) / nspace
         for i in range(args.number_position_breakpoint - 2):
-            orb_corr.insert_position_time_point(igc.ipi.time_table.min_time +
+            orb_corr.insert_position_time_point(ipi.time_table.min_time +
                                                 (i+1) * tspace)
     if(args.number_attitude_breakpoint > 2):
         nspace = args.number_attitude_breakpoint - 1
-        tspace = (igc.ipi.time_table.max_time -
-                  igc.ipi.time_table.min_time) / nspace
+        tspace = (ipi.time_table.max_time -
+                  ipi.time_table.min_time) / nspace
         for i in range(args.number_attitude_breakpoint - 2):
-            orb_corr.insert_attitude_time_point(igc.ipi.time_table.min_time +
+            orb_corr.insert_attitude_time_point(ipi.time_table.min_time +
                                                 (i+1) * tspace)
     igccol.add_object(orb_corr)
     igccol.assume_igc_independent = False

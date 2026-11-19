@@ -65,7 +65,7 @@ def igc_mro_context(
     subset: list[int] | None = None,
     left_mask: int = 38,
     right_mask: int = 18,
-) -> ImageGroundConnection:
+) -> IpiImageGroundConnection:
     """Note that this is DEPRECATED, replaced with isis_to_igc. We'll leave this
      in place sort term
 
@@ -300,7 +300,7 @@ def igc_mro_hirise(
     kernel_json: Any = None,
     subset: list[int] | None = None,
     rad_scale: float = 10000,
-) -> ImageGroundConnection:
+) -> IpiImageGroundConnection:
     """Note that this is DEPRECATED, replaced with isis_to_igc. We'll leave this
     in place sort term
 

@@ -59,13 +59,13 @@ Options:
 
 args = geocal.docopt_simple(usage, version=version)
 line_fit = []
-for i in str(args.rpc_line_fit).split(','):
-    if(i != ''):
-        line_fit.append(int(i))
+for v in str(args.rpc_line_fit).split(','):
+    if(v != ''):
+        line_fit.append(int(v))
 sample_fit = []
-for i in str(args.rpc_sample_fit).split(','):
-    if(i != ''):
-        sample_fit.append(int(i))
+for v in str(args.rpc_sample_fit).split(','):
+    if(v != ''):
+        sample_fit.append(int(v))
 
 # Generate RPC
 

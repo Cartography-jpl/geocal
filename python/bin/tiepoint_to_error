@@ -42,7 +42,7 @@ igccol = geocal.read_shelve(args.igccol)
 # can be found in Dr. Charles G. O'Hara "Accuracy Analyst: A Horizontal
 # Accuracy Assessment Tool.
 goodtp = geocal.TiePointCollection()
-diff = [[] for i in range(tpcol[0].number_image)]
+diff: list[list[float]] = [[] for i in range(tpcol[0].number_image)]
 for tp in tpcol:
     if tp.is_gcp:
         smp, ln = dem.map_info.coordinate(tp.ground_location)

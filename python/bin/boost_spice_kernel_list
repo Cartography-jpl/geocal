@@ -7,6 +7,7 @@
 
 import geocal
 import sys
+from typing import cast
 
 version = "July 10, 2020"
 usage='''Usage:
@@ -30,5 +31,5 @@ Options:
 args = geocal.docopt_simple(usage, version=version)
 # "buffer" here is used to read stdin as bytes rather than a str
 klist = geocal.serialize_read_binary_generic_string(sys.stdin.buffer.read())
-klist2 = geocal.find_isis_kernel(klist)
+klist2 = geocal.find_isis_kernel(cast(geocal.SpiceKernelList, klist))
 sys.stdout.buffer.write(geocal.serialize_write_binary_string(klist2))

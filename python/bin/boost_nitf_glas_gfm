@@ -33,9 +33,9 @@ if(args.to_nitf):
     # "buffer" here is used to read stdin as bytes rather than a str
     igc_g = geocal.serialize_read_binary_generic_string(sys.stdin.buffer.read())
     # Perhaps we should add this to igc, but for now just fake it
-    igc_g.platform_id = "FAKEPL"
-    igc_g.payload_id = "FAKEPY"
-    igc_g.sensor_id = "FAKESN"
+    igc_g.platform_id = "FAKEPL"  # type: ignore[attr-defined]
+    igc_g.payload_id = "FAKEPY"  # type: ignore[attr-defined]
+    igc_g.sensor_id = "FAKESN"  # type: ignore[attr-defined]
     f = pynitf.NitfFile()
     img = pynitf.NitfImageWriteNumpy(1, 1, np.uint8)
     img[0,0,0] = 0
@@ -44,6 +44,7 @@ if(args.to_nitf):
     f.write(args.nitf_file)
 elif(args.from_nitf):
     f = pynitf.NitfFile(args.nitf_file)
+    dem: geocal.Dem
     if(args.naif_code == geocal.Ecr.EARTH_NAIF_CODE):
         dem = geocal.SimpleDem()
     else:

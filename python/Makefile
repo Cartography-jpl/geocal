@@ -50,9 +50,12 @@ format:
 mypy-simplier:
 	PYTHONPATH=$(PWD) mypy geocal
 
-# This adds options to check for missing typing info. We usually want this
+# This adds options to check for missing typing info. We usually want this.
+# Then the python programs in bin/ (no .py extension, so they are named
+# explicitly; their functions aren't required to have type hints).
 mypy:
 	PYTHONPATH=$(PWD) mypy --disallow-untyped-defs geocal
+	PYTHONPATH=$(PWD) mypy --scripts-are-modules $$(grep -ls '^#!.*python' bin/*)
 
 check:
 	pytest -n 10 tests

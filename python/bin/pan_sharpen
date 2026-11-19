@@ -9,6 +9,7 @@ import sys
 va = geocal.VicarArgument(sys.argv)
 ntile_line = 100
 pan_file = geocal.GdalRasterImage(va["inp"][0], 1, 4, False, ntile_line)
+mul_file: geocal.RasterImageMultiBand
 if(len(va["inp"]) ==2):
     mul_file = geocal.GdalMultiBand(va["inp"][1], 4, ntile_line)
 else:

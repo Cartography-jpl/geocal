@@ -327,6 +327,8 @@ std::vector<std::string> RsmDirectCovarianceA::parameter_name() const
 // See base class for description.
 void RsmDirectCovarianceA::naif_code(int Naif_code)
 {
+  if(!cconv)
+    throw Exception("No coordinate converter (default constructed)");
   std::shared_ptr<LocalRcParameter> p = cconv->parameter();
   if(Naif_code == Ecr::EARTH_NAIF_CODE)
     p->cf_prototype = std::make_shared<Ecr>();

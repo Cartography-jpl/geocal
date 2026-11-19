@@ -55,8 +55,9 @@ public:
   /// that the data doesn't need to be sorted, we handle sorting as we
   /// ingest the data.
   ///
-  /// QuaternionOrbitData pointer can be null if we want to do a lazy
-  /// evaluation of the data (see description of class for details).
+  /// The pointers can't be null (the time of each is needed here); a
+  /// derived class doing lazy evaluation fills in orbit_data_map with
+  /// null entries itself (see description of class for details).
   //-----------------------------------------------------------------------
 
   explicit OrbitQuaternionList(
@@ -70,8 +71,9 @@ public:
   /// that the data doesn't need to be sorted, we handle sorting as we
   /// ingest the data.
   ///
-  /// QuaternionOrbitData pointer can be null if we want to do a lazy
-  /// evaluation of the data (see description of class for details).
+  /// The pointers can't be null (the time of each is needed here); a
+  /// derived class doing lazy evaluation fills in orbit_data_map with
+  /// null entries itself (see description of class for details).
   //-----------------------------------------------------------------------
 
   template<class iterator> OrbitQuaternionList(iterator ibeg, iterator iend)
@@ -190,8 +192,12 @@ protected:
 
   template<class iterator> void initialize(iterator ibeg, iterator iend)
   {
-    for(iterator i = ibeg; i != iend; ++i)
+    for(iterator i = ibeg; i != iend; ++i) {
+      if(!*i)
+        throw Exception("OrbitQuaternionList was given a null "
+                        "QuaternionOrbitData");
       orbit_data_map[(*i)->time()] = *i;
+    }
     initialize();
   }
   GEOCAL_SERIALIZABLE();

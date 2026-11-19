@@ -76,6 +76,7 @@ args = geocal.docopt_simple(usage, version=version)
 if(args.verbose):
     logging.basicConfig(level = logging.INFO)
 logger = logging.getLogger("geocal-python.igc_raycat_project")
+dtype: type[np.number]
 if(args.vicar_type == "DOUB"):
     dtype = np.float64
 elif(args.vicar_type == "REAL"):
@@ -105,27 +106,21 @@ elif(args.bounding_box):
     resbase = mibase.resolution_meter
     miscale = mibase.scale(args.resolution / resbase, args.resolution / resbase)
     if(igc.image):
-        mp = geocal.IgcMapProjected(miscale, igc, 1, -1, False)
-        mi = mp.map_info
+        mi = geocal.IgcMapProjected(miscale, igc, 1, -1, False).map_info
     else:
-        mp = geocal.IgcMapProjectedMultiBand(miscale, igc, 1, -1, False)
-        mi = mp.raster_image(0).map_info
-    mp = None
+        mi = geocal.IgcMapProjectedMultiBand(
+            miscale, igc, 1, -1, False).raster_image(0).map_info
 else:
     mibase = geocal.cib01_mapinfo(desired_resolution = args.resolution)
     mi = igc.cover(mibase)
     if(igc.image):
-        mp = geocal.IgcMapProjected(mi, igc, 1, -1, False)
-        mi = mp.map_info
+        mi = geocal.IgcMapProjected(mi, igc, 1, -1, False).map_info
     else:
-        mp = geocal.IgcMapProjectedMultiBand(mi, igc, 1, -1, False)
-        mi = mp.raster_image(0).map_info
-    mp = None
+        mi = geocal.IgcMapProjectedMultiBand(
+            mi, igc, 1, -1, False).raster_image(0).map_info
 
-if(args.number_process > 1):
-    pool = get_context("fork").Pool(args.number_process)
-else:
-    pool = None
+pool = (get_context("fork").Pool(args.number_process)
+        if args.number_process > 1 else None)
 if(args.process_number_line is not None):
     process_nline = args.process_number_line
 else:

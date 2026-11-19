@@ -102,8 +102,10 @@ log = logging.getLogger("geocal-python.write_image")
 img_in = geocal.read_shelve(args.input_image)
 if(args.start_line):
     if(isinstance(img_in, geocal.RasterImageMultiBand)):
-        img_in = img_in.subset(args.start_line, args.start_sample,
-                               args.number_line, args.number_sample)
+        img_in = geocal.SubRasterImageMultiBand(img_in, args.start_line,
+                                                args.start_sample,
+                                                args.number_line,
+                                                args.number_sample)
     else:
         img_in = geocal.SubRasterImage(img_in, args.start_line, args.start_sample,
                                 args.number_line, args.number_sample)
@@ -133,8 +135,9 @@ for i, img in enumerate(img_list):
     out.close()
     out_list.append(geocal.mmap_file(args.output_image[i], mode="r+"))
 
-if(not isinstance(img_in, geocal.RasterImageMultiBand)):
-    out_list = out_list[0]
+# A multiband image writes to the list of files, a single band one to one file
+out_arg = (out_list if isinstance(img_in, geocal.RasterImageMultiBand)
+           else out_list[0])
 
 if(args.process_number_line is not None):
     process_nline = args.process_number_line
@@ -153,11 +156,12 @@ if(args.torque or args.gnu_parallel):
 else:
     job_dir = None
     
-number_job = geocal.parallel_process_image(img_in, out_list, process_nline, 
+number_job = geocal.parallel_process_image(img_in, out_arg, process_nline, 
                                     process_nsamp, 
                                     args.number_process, 
                                     job_dir = job_dir)
 if(args.torque):
+    assert number_job is not None   # job_dir was given, so jobs were stored
 # Create a script that can submit these jobs
     log_dir = base_name + "_log"
     shelve_job_run = subprocess.check_output(["which", "shelve_job_run"]).decode().strip()
@@ -190,6 +194,7 @@ jid=`qsub -d {work_dir} -V -j oe -o {log_dir}/qsub.log -N write_image -t 0-{max_
     print("Run %s to submit jobs to torque" % (base_name + ".job_script"))
 
 if(args.gnu_parallel):
+    assert number_job is not None   # job_dir was given, so jobs were stored
 # Create a script that can submit these jobs
     job_script = '''#!/bin/sh
 seq 0 {max_num} | parallel --gnu -u shelve_job_run {job_dir} {{}}

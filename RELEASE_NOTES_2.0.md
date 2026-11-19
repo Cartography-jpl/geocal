@@ -476,6 +476,22 @@ AirMSPI tests in the MSPI-Shared build.
   empty list. `GdalBase().has_map_info` is `False`.
   `TiePointCollection.data_array` of an empty collection is an array with no
   rows, and a tie point without a ground location gets NaN there.
+- Programs in `python/bin` fixed (found by running mypy over them, which
+  `make mypy` now does): `rsm_project` and `rsm_tiepoint` work with a GDAL
+  (e.g., NITF) image with an RSM (they asked it for a GLAS/GFM, which only
+  VICAR files have); `write_image --subset` works for a multiband image;
+  `rsm_improve` says that it needs a VICAR file (its GDAL branch could not
+  work), and that the file needs an RSM or GLAS/GFM; `mars_generate_rsm` and
+  `pomm_generate_model` refuse `--plot-cross-section` without an RSM at the
+  start, rather than failing after the processing; `sba
+  --dem-height-block-adjust` says it needs a DEM with map information;
+  `sba --save-sba` and the `--log-file --verbose` options of `sba` and
+  `write_image` work (missing imports).
+- `isis_to_igc`, `igc_mro_context`, `igc_mro_hirise`, `parallel_process_image`,
+  `lm_optimize` and `WorldView2Reflectance` have corrected type hints.
+- `OrbitQuaternionList` raises for a null `QuaternionOrbitData` (it crashed),
+  and the `naif_code` setter of a default RSM adjustable parameter or
+  covariance raises.
 - `from geocal import *` no longer gives the standard library modules `os`,
   `re`, `math`, `glob`, `subprocess`, `tempfile` and `typing`: import them.
 - The `AutoDerivative` forms of `convert_position_and_velocity` return

@@ -758,7 +758,7 @@ reg_simple("VicarOgr", pickle=False)
 
 # Exceptions
 for _n in (
-    "Exception",
+    "GeoCalException",
     "ConvergenceFailure",
     "ImageGroundConnectionFailed",
     "MetadataMissing",

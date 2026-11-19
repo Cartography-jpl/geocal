@@ -220,8 +220,8 @@ def image_match_tp_collect(args, igc, mi, refimg, pool):
     
     if(args.base_image_spacing):
         for i in range(0, igc.number_image, args.base_image_spacing):
-            log.info("Adding base image %d, start %d, end %s" % (i, args.start_image_index, repr(args.end_image_index)))
-            msg.append("Doing base image %d, start %d, end %s" % (i, args.start_image_index, repr(args.end_image_index)))
+            log.info("Adding base image %d, start %d, end %s" % (i, args.start_image_index, repr(end_image_index)))
+            msg.append("Doing base image %d, start %d, end %s" % (i, args.start_image_index, repr(end_image_index)))
             if(args.project_surface):
                 ig_base = igc.image_ground_connection(i)
                 mibase = cib01_mapinfo(desired_resolution = ig_base.resolution_meter())
@@ -238,10 +238,10 @@ def image_match_tp_collect(args, igc, mi, refimg, pool):
                                              base_image_index = i,
                                                     max_ground_covariance = args.max_ground_sigma ** 2,
                                                     start_image_index = args.start_image_index,
-                                                    end_image_index = args.end_image_index))
+                                                    end_image_index = end_image_index))
         if(not igc.number_image % args.base_image_spacing == 0):
-            log.info("Adding base image %d, start %d, end %s" % (igc.number_image - 1, args.start_image_index, repr(args.end_image_index)))
-            msg.append("Doing base image %d, start %d, end %s" % (igc.number_image - 1, args.start_image_index, repr(args.end_image_index)))
+            log.info("Adding base image %d, start %d, end %s" % (igc.number_image - 1, args.start_image_index, repr(end_image_index)))
+            msg.append("Doing base image %d, start %d, end %s" % (igc.number_image - 1, args.start_image_index, repr(end_image_index)))
             if(args.project_surface):
                 ig_base = igc.image_ground_connection(igc.number_image - 1)
                 mibase = geocal.cib01_mapinfo(desired_resolution = ig_base.resolution_meter())
@@ -258,10 +258,10 @@ def image_match_tp_collect(args, igc, mi, refimg, pool):
                                              base_image_index = igc.number_image - 1,
                                                     max_ground_covariance = args.max_ground_sigma ** 2,
                                                     start_image_index = args.start_image_index,
-                                                    end_image_index = args.end_image_index))
+                                                    end_image_index = end_image_index))
     else:
-        log.info("Adding base image %d : start %d, end %s" % (args.base_image_index, args.start_image_index, repr(args.end_image_index)))
-        msg.append("Doing base image %d : start %d, end %s" % (args.base_image_index, args.start_image_index, repr(args.end_image_index)))
+        log.info("Adding base image %d : start %d, end %s" % (args.base_image_index, args.start_image_index, repr(end_image_index)))
+        msg.append("Doing base image %d : start %d, end %s" % (args.base_image_index, args.start_image_index, repr(end_image_index)))
         tpcollect.append(geocal.TiePointCollect(igc, avg_level = args.avg_level,
                                          image_matcher = image_matcher,
                                          ref_image = refimg,
@@ -274,7 +274,7 @@ def image_match_tp_collect(args, igc, mi, refimg, pool):
                                          base_image_index = args.base_image_index,
                                                 max_ground_covariance = args.max_ground_sigma ** 2,
                                                 start_image_index = args.start_image_index,
-                                                end_image_index = args.end_image_index))
+                                                end_image_index = end_image_index))
     maxnumx = int(igc.image(0).number_line / args.min_grid_size)
     maxnumy = int(igc.image(0).number_sample / args.min_grid_size)
     numx = min(args.number_x, maxnumx)
@@ -317,9 +317,10 @@ if(args.number_process > 1):
 
 igc = geocal.read_shelve(args.igc)
 
-if args.end_image_index == None:
-    args.end_image_index = igc.number_image
+end_image_index: int = (args.end_image_index if args.end_image_index is not None
+                   else igc.number_image)
 
+mi: geocal.MapInfo | None
 if(args.map_info):
     m = geocal.read_shelve(args.map_info)
     if(isinstance(m, geocal.MapInfo)):

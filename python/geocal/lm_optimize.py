@@ -20,7 +20,7 @@ def lm_optimize(
         [
             np.ndarray,
         ],
-        sp.coo_array | sp.csr_array | sp.csr_matrix,
+        sp.coo_array | sp.coo_matrix | sp.csr_array | sp.csr_matrix,
     ],
     min_chisqr: float = 0.1,
     stopping_criteria: float = 0.001,

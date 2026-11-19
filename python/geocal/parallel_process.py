@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import pickle
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 from multiprocessing import get_context
 from typing import Any
@@ -42,7 +42,12 @@ def parallel_process_tile(
 
 # Variation where img_in in a RasterImageMultiBand.
 def parallel_process_tile2(
-    img_in: Any, lstart: int, sstart: int, nline: int, nsamp: int, out: np.ndarray
+    img_in: Any,
+    lstart: int,
+    sstart: int,
+    nline: int,
+    nsamp: int,
+    out: Sequence[np.ndarray],
 ) -> None:
     log = logging.getLogger("geocal-python.parallel_process")
     log.info(
@@ -67,7 +72,7 @@ def do_parallel_process(p: Callable[[], Any]) -> bool:
 
 def parallel_process_image(
     img_in: geocal_cxx.RasterImage | geocal_cxx.RasterImageMultiBand,
-    out: np.ndarray,
+    out: np.ndarray | Sequence[np.ndarray],
     process_nline: int,
     process_nsamp: int,
     number_process: int,
@@ -89,11 +94,15 @@ def parallel_process_image(
     if isinstance(img_in, geocal_cxx.RasterImageMultiBand):
         nline = img_in.raster_image(0).number_line
         nsamp = img_in.raster_image(0).number_sample
-        func = parallel_process_tile2
     else:
         nline = img_in.number_line
         nsamp = img_in.number_sample
-        func = parallel_process_tile
+    # The tile function takes out as given: one array, or one per band
+    func: Callable[..., None] = (
+        parallel_process_tile2
+        if isinstance(img_in, geocal_cxx.RasterImageMultiBand)
+        else parallel_process_tile
+    )
     for lstart in range(0, nline, process_nline):
         tile_nline = process_nline
         if lstart + tile_nline > nline:

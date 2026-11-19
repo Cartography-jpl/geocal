@@ -76,6 +76,8 @@ warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
 # pynitf, h5py and the GDAL python bindings (osgeo) have no type
-# information, and ipywidgets is only used for optional notebook support.
-module = ["pynitf", "pynitf.*", "osgeo", "osgeo.*", "h5py", "h5py.*", "ipywidgets"]
+# information, ipywidgets is only used for optional notebook support, and
+# afids (the old AFIDS python package) is an optional import of a few
+# programs in bin/, often not installed.
+module = ["pynitf", "pynitf.*", "osgeo", "osgeo.*", "h5py", "h5py.*", "ipywidgets", "afids", "afids.*"]
 ignore_missing_imports = true

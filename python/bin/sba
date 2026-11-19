@@ -187,12 +187,14 @@ if(args.initial_hold_gcp_fixed):
             pickle.dump(sba, fh)
     
 if(args.dem_height_block_adjust):
-    d = sba.igc_coll.dem(0)
-    sdiff = [ d.distance_to_surface(sba.ground_location(i)) 
+    d0 = sba.igc_coll.dem(0)
+    if(not isinstance(d0, geocal.DemMapInfo)):
+        raise RuntimeError("--dem-height-block-adjust needs a DEM with map information (a DemMapInfo)")
+    sdiff = [ d0.distance_to_surface(sba.ground_location(i)) 
               for i in range(len(tpcol)) ]
     hadj = np.median(sdiff)
     log.info("Doing DEM height block adjustment of %f" % hadj)
-    d = geocal.DemMapInfoOffset(d, hadj)
+    d = geocal.DemMapInfoOffset(d0, hadj)
     sdiff = [ d.distance_to_surface(sba.ground_location(i)) 
               for i in range(len(tpcol)) ]
     for i in range(sba.igc_coll.number_image):

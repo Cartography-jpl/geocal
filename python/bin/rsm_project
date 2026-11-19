@@ -7,6 +7,7 @@ import numpy as np
 import subprocess
 import os
 import logging
+from typing import cast
 from multiprocessing import get_context
 
 version = "July 10, 2020"
@@ -232,6 +233,7 @@ dem = geocal.read_shelve(args.dem_file)
 # We can perhaps have for complicated logic for this, but for
 # now just do raycasting if we have a GLAS/GFM.
 do_raycast = False
+img: geocal.VicarLiteRasterImage | geocal.GdalRasterImage
 if(args.mosaic):
     igclist = []
     for imgfname in args.image_list:
@@ -239,7 +241,8 @@ if(args.mosaic):
             img = geocal.VicarLiteRasterImage(imgfname)
         else:
             img = geocal.GdalRasterImage(imgfname)
-        if(img.has_igc_glas_gfm):
+        # GLAS/GFM is only in VICAR files
+        if(isinstance(img, geocal.VicarLiteRasterImage) and img.has_igc_glas_gfm):
             raise RuntimeError("We don't currently support mosaic with GLAS/GFM. This can be added, we just haven't done so yet")
             igc = img.igc_glas_gfm
             igc.image = img
@@ -256,7 +259,8 @@ else:
         img = geocal.VicarLiteRasterImage(args.image)
     else:
         img = geocal.GdalRasterImage(args.image)
-    if(img.has_igc_glas_gfm):
+    # GLAS/GFM is only in VICAR files
+    if(isinstance(img, geocal.VicarLiteRasterImage) and img.has_igc_glas_gfm):
         igc = img.igc_glas_gfm
         igc.image = img
         igc.dem = dem
@@ -271,6 +275,7 @@ else:
 if(args.verbose):
     logging.basicConfig(level = logging.INFO)
 log = logging.getLogger("geocal-python.rsm_project")
+dtype: type[np.number]
 if(args.vicar_type == "DOUB"):
     dtype = np.float64
 elif(args.vicar_type == "REAL"):
@@ -286,11 +291,12 @@ else:
 if(do_raycast):
     mi = igc_map.map_info
     igc_map = None
-    if(args.number_process > 1):
-        pool = get_context("fork").Pool(args.number_process)
-    else:
-        pool = None
-    geocal.ray_caster_project(args.output, igc, mi, pool=pool,
+    pool = (get_context("fork").Pool(args.number_process)
+            if args.number_process > 1 else None)
+    # do_raycast means a GLAS/GFM, an IpiImageGroundConnection
+    geocal.ray_caster_project(args.output,
+                              cast(geocal.IpiImageGroundConnection, igc),
+                              mi, pool=pool,
                               dtype=dtype,
                               nline_process = args.process_number_line)
     if(pool):

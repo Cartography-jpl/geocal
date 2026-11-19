@@ -14,8 +14,8 @@ class WorldView2Reflectance(InstrumentReflectance):
 
     def __init__(
         self,
-        multimetafname: str | os.PathLike[str],
-        panmetafname: str | os.PathLike[str],
+        multimetafname: str | os.PathLike[str] | None,
+        panmetafname: str | os.PathLike[str] | None,
     ) -> None:
         """Initialization of class. The files can be IMD files, or
         alternatively a NITF file if the IMD isn't available. If it is

@@ -74,7 +74,8 @@ long_name_to_vicar = {
 args = geocal.docopt_simple(usage, version=version,
                             long_name_to_vicar=long_name_to_vicar)
 
-dem = None
+dem: geocal.Dem | None = None
+datum: geocal.Datum
 if(args.srtm):
     dem = geocal.SrtmDem()
 elif(args.usgs):

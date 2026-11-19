@@ -55,6 +55,7 @@ args = geocal.docopt_simple(usage, version=version,
                      long_name_to_vicar=long_name_to_vicar)
 
 tpcol = geocal.read_shelve(args.tpcol)
+ref_image: geocal.RasterImage | None
 if(args.ref_image):
     if(geocal.VicarLiteFile.is_vicar_file(args.ref_image)):
         ref_image = geocal.VicarLiteRasterImage(args.ref_image)

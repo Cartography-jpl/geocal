@@ -12,6 +12,7 @@ ibisfname, fname = t["inp"]
 loncolind, latcolind, elvcolind, lincolind, smpcolind = t["cols"]
 
 f = geocal.VicarRasterImage(fname)
+rpcorrsm: geocal.Rsm | geocal.Rpc
 if(f.has_rsm):
     rpcorrsm = geocal.VicarRasterImage(fname).rsm
 else:
@@ -24,18 +25,17 @@ elvcol = ifile.column(elvcolind-1)
 lincol = ifile.column(lincolind-1)
 smpcol = ifile.column(smpcolind-1)
 for i in range(ifile.shape[0]):
-    ic = rpcorrsm.image_coordinate(geocal.Geodetic(latcol[i],loncol[i],
-                                                   elvcol[i]))
+    icr = rpcorrsm.image_coordinate(geocal.Geodetic(latcol[i],loncol[i],
+                                                    elvcol[i]))
     # Rsm returns a list with the ImageCoordinate and a flag for the point
     # being in the valid range, Rpc just returns the ImageCoordinate.
-    if(isinstance(ic, (list, tuple))):
-        ic = ic[0]
+    ic0 = icr[0] if isinstance(icr, (list, tuple)) else icr
     # Convert to 1 based VICAR coordinates. Note I'm fairly certain the RPC
     # and RSM use our normal ImageCoordinate convention of (0,0) being the
     # center of the upper left pixel. VICAR calls this (1,1) so we need to
     # convert. This is 1/2 a pixel different than what the old rpcfwd
     # calculated, but I believe we are correct here and the rpcfwd program
     # was wrong.
-    ic = geocal.VicarImageCoordinate(ic)
+    ic = geocal.VicarImageCoordinate(ic0)
     lincol[i] = ic.line
     smpcol[i] = ic.sample

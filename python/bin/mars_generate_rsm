@@ -151,6 +151,8 @@ long_name_to_vicar = { "pds_image" : "pdsimg",
 
 args = geocal.docopt_simple(usage, version=version,
                      long_name_to_vicar=long_name_to_vicar)
+if args.plot_cross_section and args.glas_gfm:
+    raise RuntimeError("--plot-cross-section compares the RSM with the full model, so it can't be used with --glas-gfm")
 
 
 def write_vicar_file(igc, fin_name, output_base_name, rsm=None,
@@ -176,15 +178,17 @@ def write_vicar_file(igc, fin_name, output_base_name, rsm=None,
     
 # Determine the image type
 lbl = geocal.pds_label(args.pds_image)
-subset = None
+subset: list[int] | None = None
 if args.subset:
     if(args.subset == -999):
         subset = None
     elif(isinstance(args.subset, tuple)):
-        subset = args.subset
+        subset = list(args.subset)
     else:        
-        subset = eval(args.subset)
+        subset = list(eval(args.subset))
         
+igc: geocal.ImageGroundConnection
+r: geocal.Rsm | None
 if(lbl['INSTRUMENT_NAME'] == 'CONTEXT CAMERA'):
     if(args.pds_image_2 is not None and args.pds_image_2 != "" and
        args.pds_image_2 is not False):
@@ -269,6 +273,7 @@ if(args.full_igc):
     geocal.write_shelve(args.full_igc, igc)
     
 if(args.plot_cross_section):
+    assert r is not None   # checked with the arguments
     geocal.rsm_plot_diff(r, igc, args.plot_cross_section, min_height=args.min_height, 
                          max_height=args.max_height)
     

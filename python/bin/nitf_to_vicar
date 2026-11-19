@@ -157,7 +157,7 @@ with NamedTemporaryFile() as tmp:
         fvrt = geocal.GdalRasterImage(in_name, args.band)
         if(fvrt.has_metadata("RPC00A", "TRE")):
             f = geocal.VicarFile(args.output_vicar, geocal.VicarFile.UPDATE)
-            f.rpc = fvrt.rpc00a.rpc
+            f.rpc = fvrt.rpc00a.rpc  # type: ignore[attr-defined]
             f.close()
     else:
         # Delete anything that might have been put into the file

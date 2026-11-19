@@ -444,8 +444,8 @@ else:
     # Translate tpcol to the current image. Not needed if current image
     # is same resolution and origin as orginal_img, but in general these
     # can be different.
-    with open(args.tiepoint_name + ".aux", "rb") as fh:
-        original_extra_tp_stuff = pickle.load(fh)
+    with open(args.tiepoint_name + ".aux", "rb") as fhr:
+        original_extra_tp_stuff = pickle.load(fhr)
     
     original_img = geocal.VicarLiteRasterImage(original_extra_tp_stuff["img_res2"])
     current_img = geocal.VicarLiteRasterImage(img_res2)

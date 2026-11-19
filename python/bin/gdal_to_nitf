@@ -94,16 +94,16 @@ with NamedTemporaryFile() as tmp:
     cmd.extend([args.input_file, tmp.name])
     subprocess.check_call(cmd)
     fvrt = geocal.GdalRasterImage(tmp.name)
-    creation_option = []
+    creation_option: list[str] = []
     if(fin.raster_image(0).has_rpc and not failed_rpc):
         if(fin.raster_image(0).rpc.rpc_type == geocal.Rpc.RPC_A):
             tre = geocal.TreRPC00A()
             tre.rpc = fin.raster_image(0).rpc
-            fvrt.rpc00a = tre
+            fvrt.rpc00a = tre  # type: ignore[attr-defined]
         else:
             tre = geocal.TreRPC00B()
             tre.rpc = fin.raster_image(0).rpc
-            fvrt.rpc00b = tre
+            fvrt.rpc00b = tre  # type: ignore[attr-defined]
 
     # NITF creates its IGEOLO data structure from a map projection. If
     # the input file doesn't already have map info, create an approximate

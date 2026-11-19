@@ -5,7 +5,7 @@ import math
 import os
 import re
 import typing
-from typing import Any
+from typing import Any, Literal, overload
 
 import numpy as np
 from geocal_cxx import (
@@ -946,6 +946,17 @@ class HiriseIsisToIgc:
 IsisToIgcHandleSet.add_default_handle(HiriseIsisToIgc())
 
 
+@overload
+def isis_to_igc(
+    isis_fname: str | os.PathLike[str], *, rsm: Literal[True], **keywords: Any
+) -> tuple[ImageGroundConnection, Rsm]: ...
+@overload
+def isis_to_igc(
+    isis_fname: str | os.PathLike[str],
+    *,
+    rsm: Literal[False] = False,
+    **keywords: Any,
+) -> ImageGroundConnection: ...
 def isis_to_igc(isis_fname: str | os.PathLike[str], **keywords: Any) -> IsisIgcResult:
     """Create an IGC for the given ISIS cube file. This should have
     already had spiceinit run on it (e.g., you called pds_to_isis).

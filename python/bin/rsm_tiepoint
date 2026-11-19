@@ -154,12 +154,14 @@ if(not args.skip_projection):
     subprocess.run(cmd, check=True)
 
 dem = geocal.read_shelve(args.dem_file)
+img: geocal.VicarLiteRasterImage | geocal.GdalRasterImage
 if(geocal.VicarLiteFile.is_vicar_file(args.image)):
     img = geocal.VicarLiteRasterImage(args.image)
 else:
     img = geocal.GdalRasterImage(args.image)
 
-if(img.has_igc_glas_gfm):
+# GLAS/GFM is only in VICAR files
+if(isinstance(img, geocal.VicarLiteRasterImage) and img.has_igc_glas_gfm):
     igc = img.igc_glas_gfm
     igc.image = img
 elif(img.has_rsm):

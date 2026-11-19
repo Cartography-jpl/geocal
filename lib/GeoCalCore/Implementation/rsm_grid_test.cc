@@ -415,6 +415,18 @@ BOOST_AUTO_TEST_CASE(set_z_range_fit)
   BOOST_CHECK_CLOSE(g.z_delta(), 1000.0 / 3, 1e-8);
 }
 
+// A z range needs a LocalRcConverter: another converter is an Exception,
+// not a std::bad_cast (review pass 2, 3.14)
+BOOST_AUTO_TEST_CASE(set_z_range_other_converter)
+{
+  RsmGrid g(20, 20, 4);
+  g.set_z_range(-500, 500);
+  BOOST_CHECK_THROW(g.fit(*igc, *cconv, 0, 0, 0,
+                          static_cast<int>(rpc.line_offset * 2), 0,
+                          static_cast<int>(rpc.sample_offset * 2)),
+                    Exception);
+}
+
 BOOST_AUTO_TEST_CASE(problem_case)
 {
   // Specific error case we ran into with testing. Don't normally run

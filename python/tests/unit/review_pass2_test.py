@@ -331,3 +331,31 @@ def test_star_import_no_standard_modules():
     )
     mods = ["os", "re", "math", "glob", "subprocess", "tempfile", "typing"]
     assert [m for m in mods if m in names] == []
+
+
+# --- R7: what the widened probe found ---
+
+
+def test_gdal_use_after_close(unit_test_data):
+    # Calls on a closed GDAL file raise, rather than use the closed dataset
+    check_no_crash(
+        f"f = GdalRasterImage({str(unit_test_data / 'dem_foot.tif')!r})\n"
+        "f.close()\n"
+        + each_raises_runtime_error(
+            "f.gcps",
+            "f.has_gcps",
+            "f.scale",
+            "f.offset",
+            "f.unit_type",
+            "f.overview(0)",
+            "f.set_fill_value(0)",
+        )
+    )
+
+
+def test_calc_raster_empty_read():
+    # A CalcRaster read of no pixels is an empty array (MagnifyBilinear
+    # read past its vectors' ends)
+    m = geocal.MagnifyBilinear(geocal.MemoryRasterImage(10, 10), 2)
+    assert m.read(0, 0, 0, 0).shape == (0, 0)
+    assert m.read_double(0, 0, 0, 3).shape == (0, 3)

@@ -101,6 +101,9 @@ blitz::Array<double, 2> CalcRaster::read_double(int Lstart, int Sstart,
     throw e;
   }
   data.resize(Number_line, Number_sample);
-  calc(Lstart, Sstart);
+  // An empty area has nothing to calculate (and calc may assume there is
+  // at least one pixel)
+  if(Number_line > 0 && Number_sample > 0)
+    calc(Lstart, Sstart);
   return data.copy();
 }

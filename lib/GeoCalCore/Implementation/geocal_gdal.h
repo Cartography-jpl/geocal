@@ -136,6 +136,7 @@ public:
   {
     if(!is_closed()) {
       data_set_.reset(static_cast<GDALDataset*>(nullptr));
+      raster_band_ = nullptr;
     }
   }
 
@@ -146,10 +147,24 @@ public:
   bool is_closed() const { return data_set_ == nullptr; }
 
   //-----------------------------------------------------------------------
-  /// The underlying dataset object.
+  /// The underlying dataset object. Throws if the file was closed.
   //-----------------------------------------------------------------------
 
-  const std::shared_ptr<GDALDataset>& data_set() const { return data_set_; }
+  const std::shared_ptr<GDALDataset>& data_set() const
+  {
+    check_open();
+    return data_set_;
+  }
+
+  //-----------------------------------------------------------------------
+  /// Throw if the file was closed (close()).
+  //-----------------------------------------------------------------------
+
+  void check_open() const
+  {
+    if(is_closed())
+      throw Exception("File has already been closed");
+  }
 
   //-----------------------------------------------------------------------
   /// Flush data to disk
@@ -168,20 +183,32 @@ public:
   virtual void map_info(const MapInfo& M) { gdal_map_info(*data_set(), M); }
   std::string linear_unit_name() const;
   double linear_unit_scale() const;
-  double no_data_value() const { return raster_band_->GetNoDataValue(); }
+  double no_data_value() const
+  {
+    check_open();
+    return raster_band_->GetNoDataValue();
+  }
 
   //-----------------------------------------------------------------------
   /// The underlying GDALRasterBand object.
   //-----------------------------------------------------------------------
 
-  GDALRasterBand& raster_band() { return *raster_band_; }
+  GDALRasterBand& raster_band()
+  {
+    check_open();
+    return *raster_band_;
+  }
   GDALRasterBand* raster_band_ptr() { return raster_band_; }
 
   //-----------------------------------------------------------------------
   /// The underlying GDALRasterBand object.
   //-----------------------------------------------------------------------
 
-  const GDALRasterBand& raster_band() const { return *raster_band_; }
+  const GDALRasterBand& raster_band() const
+  {
+    check_open();
+    return *raster_band_;
+  }
 
   //-----------------------------------------------------------------------
   /// Get a list of metadata keys for a given domain.

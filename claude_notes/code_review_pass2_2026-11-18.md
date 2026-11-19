@@ -5,7 +5,8 @@ library, the python package and the build, and what Phases 3–5 changed in `lib
 `563694a35` (`develop_2_0`), frenchpeas, the installed `build-pixi` (gcc 16.2, python 3.14.7, nanobind 3.1.0, numpy
 2.5.2). Written by a session that did not write the code.
 
-**Status: review and fix plan only. Nothing in `lib/`, `python/` or `cxx_python_rules/` was changed.** The fixes
+**Status: review and fix plan only; the decisions of §7.1 are taken (2026-11-18), the fixes of §7.3 are not started.**
+Nothing in `lib/`, `python/` or `cxx_python_rules/` was changed. The fixes
 are §7.3, for the session that owns the plan. Rifle's Phase 6 run was pending when this was written; its commits
 (`lib/Msp`) were not seen.
 
@@ -408,6 +409,9 @@ are worth fixing now that the parameter names are the python keyword names.
 ## 7. Fix plan (proposed)
 
 ### 7.1 Decisions for the maintainer
+
+**Decided 2026-11-18: the maintainer accepted the recommendation in every row.** (Row 6 as written: remove
+`i_to_nanobind.py` from geocal's copy only if the skeleton agrees the copies may differ, otherwise leave it.)
 
 | # | Decision | Recommendation |
 |---|---|---|

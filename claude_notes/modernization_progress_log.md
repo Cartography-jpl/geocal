@@ -1204,10 +1204,20 @@ All bug fixes go to `maintain_1.28` (maintainer, 2026-11-12; never the behavior 
 batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on `develop_2_0`, add it under
 "Pending" in the same commit.
 
-**Pending** (batch 4 below took review pass 2's, per its decision 7). Later batches follow each
+**Pending** (batch 5 below took the re-review's, per its decision 5). Later batches follow each
 review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the same commit.
 * Nothing yet. Not ported, by decision 7 of review pass 2: its §3.7–3.9 null and empty checks other than
-  `change_to_geodetic` (port them only if asked).
+  `change_to_geodetic` (port them only if asked). By decision 5 of the re-review: its §5 rows other than the three
+  in batch 5 (the same).
+
+**Done: batch 5, 2026-11-19** (frenchpeas; `maintain_1.28` `4a3ba257`, nothing pushed; the re-review of review pass
+2, decision 5):
+* `MeasuredTimeTable::time_list`'s range check had the index as its own lower bound (2.0 `41c25fcd`).
+* `Rpc::image_coordinate` and the `MapInfo` array conversions check that their arrays have the same shape.
+* `Rsm::mapping_matrix` checks its counts, reports an empty jacobian with `Ignore_igc_error_in_fit` (it crashed),
+  and throws when no point was usable.
+* Tests in `review_pass2_backport_test.py`. The regenerated SWIG wrappers differed only in `@SWIG:` comments and
+  were restored. The C++ suite passes; python 156 passed, 79 skipped.
 
 **Done: batch 4, 2026-11-18** (frenchpeas; `maintain_1.28` `7c8cee1c`, `10e2f0de`, nothing pushed; review pass 2
 decision 7):

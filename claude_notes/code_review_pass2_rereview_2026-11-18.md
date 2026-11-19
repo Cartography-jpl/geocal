@@ -415,3 +415,64 @@ Each needs a line in `RELEASE_NOTES_2.0.md`.
 | §4.6 | The three tests exist and fail when the check is taken out (try one) |
 | §5 | `typed_asan.txt` and the plain run: no `FAIL` outside decision 4's exceptions |
 | All | `git grep -n xfail python/tests` shows none of B0's left |
+
+## 8. What the fixes found (2026-11-19, the Opus session)
+
+The decisions of §7.1 were accepted on 2026-11-19 (`0a539955`). Steps B0 to B5 are done (`ba2cdff0` to `6d4c6d94`);
+B6, the end checks, is in the log. Logs and probe output: `geocal-build/rereview_fix/`.
+
+**B0:**
+* `python/tests/unit/review_pass2_rereview_test.py` started with 65 strict xfails, each checked to fail for its own
+  reason, and plain tests for the three calls that already raised in an ordinary build.
+* §4.6's tests of pass 2's fixes are there too, plus the C++ `rsm_grid/set_z_range_other_converter` (§3.14).
+* All the marks are gone now. The file has 99 tests, all passing.
+
+**B1 (§4.1):**
+* The full test suite found one place that relied on float → int conversion: `ray_caster_project`'s scratch count.
+  It was a float64 array for an `Array<int, 2>`, which was harmless because it was only a copy. It is now int32.
+* B1's missing-overload check (done 2026-11-19): `RasterImageMultiBand.write` was the only integer-array method
+  without its `double` overload bound.
+
+**B2–B4 went as §7.3 says, with these differences:**
+* `coordinate_to_index` takes its output arrays as arguments. So the shape check is on the two inputs; B0's test
+  had given the outputs different sizes, and it was corrected.
+* `Rsm.mapping_matrix` with `Ignore_igc_error_in_fit=True` now reports whichever jacobian is empty. In the test it
+  is the Igc's, since `RsmImageGroundConnection` has no parameters.
+* Every class without a nanobind base now has `dynamic_attr` and weak references, also the 16 `bind_vector` types.
+  `misc_one.py` against 1.28: no class differs in `dyn=` or `weak=`.
+* §4.5 is done by test, as decision 3 said. The names removed are exactly `itertools`, `stat`, `jsonpickle`, `Any`,
+  `Path`, `annotations`, `mname`.
+* VICAR (decision 4): all file and parameter names reach the VICAR library through three calls in
+  `vicar_file.cc`. The library overflows a buffer and aborts at 2048 characters (2047 gives its own error), so
+  `vicar_name_check` refuses 2048 and more.
+
+**B5, the typed probe after the fixes:**
+* **Sanitizer build, all 357 classes** (`typed_asan_all.txt`). First rerun over the 31 classes that failed, which
+  found four more, now fixed:
+  * `ConstantSpacingFrameletTimeTable` with a NaN time space;
+  * `IgcRayCaster`'s `Resolution`: B4 had checked the intersection resolution, which the probe sets;
+  * `IbisFile` created with no columns;
+  * the two `VicarFile` constructors that pass a parameter name.
+
+  The full run after that is clean except:
+  * allocation size reports for huge sizes (`ArrayAd_double_4`, `AttCsattb`, `PosCsephb`, `IgcRayCaster`). An
+    ordinary build raises `MemoryError` for these; they are not defects, as §5 says;
+  * `VicarArgument`'s exit (decision 4);
+  * the `SLOW` rows §5 lists (`RsmGrid.fit` with an infinite height).
+* **Plain build** (`typed_plain_all.txt`): clean except `VicarArgument`, and `Fftw2dForward`/`Fftw2dBackward` with
+  a size of 2147483647.
+  * The review's own plain run had those Fftw crashes too; §5's "not defects" line had them as `MemoryError`,
+    from the sanitizer run.
+  * The constructors now check the sizes and `fftw_malloc`'s result. A huge size that the system does allocate
+    (overcommit) still runs FFTW's planning over the whole buffer: a resource limit, left.
+* **Whether to keep the probe in `script/`:** not done; this is the maintainer's choice (§7.3 B5). It is in
+  `geocal-build/rereview_fix/probes/`.
+
+**Backport batch 5** (decision 5; `maintain_1.28` `4a3ba257`, not pushed):
+* the `time_list` range check, the `Rpc.image_coordinate` and `MapInfo` shape checks, and `Rsm.mapping_matrix`;
+* tests in `review_pass2_backport_test.py`. In 1.28, `MeasuredTimeTable` pads its time list, so that test uses
+  `size_time_list` as the out-of-range index;
+* 1.28 results: the C++ suite passes; python 156 passed, 79 skipped.
+
+**For rifle** (`phase6_rifle_handoff2.md`): `msp_nb.cc`'s `Msp` class needs `dynamic_attr` and
+`is_weak_referenceable` too, and the rules library changes need its build and tests.

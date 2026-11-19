@@ -19,8 +19,9 @@ This run needs no env update and no reconfigure: the lock has not changed since 
 
 ## 1. Pull
 
-* geocal `develop_2_0` from frenchpeas, up to at least the commit that adds this file.
-* Optional: `maintain_1.28` from frenchpeas, which brings backport batch 4 (`10e2f0de`). It only needs a build
+* geocal `develop_2_0` from frenchpeas, up to at least the commit with the re-review's log entry (2026-11-19):
+  it has review pass 2's fixes and those of its re-review (`code_review_pass2_rereview_2026-11-18.md` §8).
+* Optional: `maintain_1.28` from frenchpeas, which brings backport batches 4 (`10e2f0de`) and 5 (`4a3ba257`). It only needs a build
   and test if Mike wants batch 4 checked on rifle.
 
 ## 2. Fix review pass 2's §3.15 in `lib/Msp/msp_nb.cc` (only rifle compiles it)

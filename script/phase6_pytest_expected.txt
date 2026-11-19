@@ -55,6 +55,8 @@ unit.swig_auto_derivative_test::test_true_division | passed | as test_quaternion
 unit.swig_auto_derivative_test::test_unary_minus | passed | as test_quaternion_double_truediv (__neg__)
 unit.swig_misc_methods2_test::test_quickbird_orbit | passed | the two orbits abstract in the SWIG wrapper are constructible now
 unit.swig_misc_methods2_test::test_spot_orbit | passed | as test_quickbird_orbit
+unit.swig_smoke_test::test_*[Exception] | missing | review pass 2 §3.12: the C++ exception is bound as GeoCalException, so it no longer replaces python's Exception in a star import
+unit.swig_smoke_test::test_pickle[GeoCalException] | skipped | as test_*[Exception] (the class doesn't support pickling, as before)
 unit.swig_smoke_test::test_construct* | passed | new in the smoke table
 unit.swig_smoke_test::test_properties* | passed | new in the smoke table
 unit.swig_smoke_test::test_str* | passed | new in the smoke table
@@ -75,3 +77,8 @@ unit.swig_misc_methods_test::test_gdal_linear_unit[*] | missing | triage #74: mo
 unit.binding_triage_test::* | passed | new: the triage's Phase 6 rows #66, #72-#77, the returned array lifetime fix and C++ TypeError (phase6_intended_changes.md §1, §2)
 unit.exception_stacktrace_test::* | passed | new: the stack trace through a python subclass (Phase 1 item 6, left for Phase 6 step 7)
 unit.vicar_interface_test::test_vicar_file_save_xml | passed | new in step 8: VicarFile.rsm_save_xml and igc_glas_gfm_save_xml (their _v_ methods were missing from the binding)
+
+# Review pass 2's fixes (claude_notes/code_review_pass2_2026-11-18.md, 2026-11-18)
+unit.review_pass2_test::* | passed | new: the confirmed findings of review pass 2 and the R7 probe, as tests
+bintest.sba_bin_test::test_sba_save_and_log | passed | new in review pass 2 R5: sba with --save and a log
+bintest.write_image_test::test_write_image_log_verbose | passed | new in review pass 2 R5: write_image with a log and verbose

@@ -12,7 +12,9 @@
 //    C++ writes are seen by python.
 //  * anything else (a list, another dtype, negative strides) is converted
 //    with numpy.asarray (a copy), but only in nanobind's second
-//    (converting) pass of overload resolution.
+//    (converting) pass of overload resolution. The conversion isn't
+//    checked (float to int truncates, strings become numbers), as with
+//    SWIG.
 //  * the wrong rank, or something numpy can't convert, doesn't match
 //    (TypeError if no overload does).
 // A non-const reference parameter (blitz::Array<T, N>&), which C++ may

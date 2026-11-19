@@ -47,43 +47,6 @@ inline double sqr(double x)
   return x * x;
 }
 
-/****************************************************************/ /**
-  Each toolkit supplies methods to convert to and from CartesianInertial.
-*******************************************************************/
-class DummyToolkitCoordinateInterface : public ToolkitCoordinateInterface {
-public:
-  void to_inertial(int UNUSED(Body_id), const Time& UNUSED(T),
-                   const CartesianFixed& UNUSED(From),
-                   CartesianInertial& UNUSED(To)) override
-  {
-    throw Exception("Need to have either SPICE or SDP toolkit available to "
-                    "convert from CartesianFixed to CartesianInertial.");
-  }
-  void to_inertial(int UNUSED(Body_id), const Time& UNUSED(T),
-                   const CartesianFixed& UNUSED(From),
-                   const std::array<double, 3>& UNUSED(Vel_c),
-                   CartesianInertial& UNUSED(To),
-                   std::array<double, 3>& UNUSED(Vel_ci)) override
-  {
-    throw Exception("Need to have either SPICE or SDP toolkit available to "
-                    "convert from CartesianFixed to CartesianInertial.");
-  }
-  void to_fixed(int UNUSED(Body_id), const Time& UNUSED(T),
-                const CartesianInertial& UNUSED(From),
-                CartesianFixed& UNUSED(To)) override
-  {
-    throw Exception("Need to have either SPICE or SDP toolkit available to "
-                    "convert from CartesianInertial to CartesianFixed.");
-  }
-
-  Matrix<double, 3> to_fixed(int UNUSED(Body_id),
-                             const Time& UNUSED(T)) override
-  {
-    throw Exception("Need to have either SPICE or SDP toolkit available to "
-                    "convert from CartesianInertial to CartesianFixed.");
-  }
-};
-
 #ifdef HAVE_SPICE
 ToolkitCoordinateInterface* CartesianFixed::toolkit_coordinate_interface =
     new SpiceToolkitCoordinateInterface();
@@ -92,8 +55,8 @@ ToolkitCoordinateInterface* CartesianFixed::toolkit_coordinate_interface =
 ToolkitCoordinateInterface* CartesianFixed::toolkit_coordinate_interface =
     new SdpToolkitCoordinateInterface();
 #else
-ToolkitCoordinateInterface* CartesianFixed::toolkit_coordinate_interface =
-    new DummyToolkitCoordinateInterface();
+// configure requires CSPICE, so this isn't reached
+#error "GeoCal needs the SPICE (or SDP) toolkit for coordinate conversions"
 #endif
 #endif
 

@@ -278,13 +278,13 @@ private:
 //-----------------------------------------------------------------------
 
 template<>
-inline int VicarLiteFile::label<int>(const std::string& K,
+inline int VicarLiteFile::label<int>(const std::string& F,
                                      const std::string& Property) const
 {
-  std::string t = (Property.empty() ? K : Property + " " + K);
+  std::string t = (Property.empty() ? F : Property + " " + F);
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
-    throw Exception("Label " + K + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " + fname_);
   return parse_int((*i).second.c_str());
 }
 
@@ -294,13 +294,13 @@ inline int VicarLiteFile::label<int>(const std::string& K,
 
 template<>
 inline std::string
-VicarLiteFile::label<std::string>(const std::string& K,
+VicarLiteFile::label<std::string>(const std::string& F,
                                   const std::string& Property) const
 {
-  std::string t = (Property.empty() ? K : Property + " " + K);
+  std::string t = (Property.empty() ? F : Property + " " + F);
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
-    throw Exception("Label " + K + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " + fname_);
   return (*i).second;
 }
 
@@ -309,13 +309,13 @@ VicarLiteFile::label<std::string>(const std::string& K,
 //-----------------------------------------------------------------------
 
 template<>
-inline double VicarLiteFile::label<double>(const std::string& K,
+inline double VicarLiteFile::label<double>(const std::string& F,
                                            const std::string& Property) const
 {
-  std::string t = (Property.empty() ? K : Property + " " + K);
+  std::string t = (Property.empty() ? F : Property + " " + F);
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
-    throw Exception("Label " + K + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " + fname_);
   return parse_double((*i).second.c_str());
 }
 

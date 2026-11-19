@@ -347,8 +347,11 @@ void RsmGrid::fit(const ImageGroundConnection& Igc,
         std::shared_ptr<Dem> dem;
         if(have_z_range_) {
           double z = (k == 0 ? z_start_ : z_start_ + number_z() * z_delta_);
-          auto lc_cconv = std::make_shared<LocalRcConverter>(
-              dynamic_cast<const LocalRcConverter&>(Cconv).parameter());
+          // A z range is in the local rectangular coordinates of Cconv
+          const auto* lc = dynamic_cast<const LocalRcConverter*>(&Cconv);
+          if(!lc)
+            throw Exception("RsmGrid with a z range needs a LocalRcConverter");
+          auto lc_cconv = std::make_shared<LocalRcConverter>(lc->parameter());
           dem = std::make_shared<LocalZDem>(lc_cconv, z);
         } else {
           double h = (k == 0 ? Min_height : Max_height);

@@ -67,6 +67,11 @@ def read_shelve(fn: str | os.PathLike[str]) -> Any:
     "extra_python_init.py" is found in the same directory as the file, we
     execute it first.
 
+    Only read files you trust: reading one can run code from it (that
+    extra_python_init.py, and the pickled python part of a python
+    subclass of a C++ class in a .xml or .bin file, as with any pickle;
+    a .json file can name any python class).
+
     Because we often use relative names for files, we first chdir to
     the same directory as the file (if different than the current one).
     We change back to the current directory when done.

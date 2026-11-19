@@ -88,6 +88,14 @@ Logs go in `/ldata/smyth/geocal-build/phase6/` (make it).
    every finding on frenchpeas, so findings in MSP code are likely. Fix them in the code, the way step 10 did:
    `std::array`, `.data()` for C library buffers, and `as_c_array` from `geocal_matrix.h` where a C array type
    is needed. Don't add `NOLINT`.
+
+   Also fix review pass 2's §3.15 in `lib/Msp/msp_nb.cc` (`claude_notes/code_review_pass2_2026-11-18.md`; only
+   rifle compiles it):
+   * `to_numpy` leaks `data` if making the capsule throws. Hold it in a `unique_ptr` until the capsule has it,
+     as `cxx_python_rules/nanobind/blitz_array.h` does.
+   * The C array `size_t shape[N]` becomes a `std::array`.
+   * A rank above 2 silently takes the rank 2 branch: add `static_assert(N <= 2)`.
+   * The `(int)v.shape(0)` C casts become `static_cast`.
 2. `make install`, then `make installcheck PYTEST_EXTRAFLAGS="--junitxml=../phase6/rifle_pytest.xml -rA"`.
 3. Compare with the SWIG baseline:
    ```

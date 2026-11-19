@@ -3191,3 +3191,23 @@ found.
      baseline for build-mspi-shared.
   2. The Fable re-review (plan §5 "Review passes", 2).
   3. The `nanobind-1` tag, §0.12.
+
+### 2026-11-19: the re-review of review pass 2 fixed (B0–B6)
+
+The re-review (`code_review_pass2_rereview_2026-11-18.md`, by the Fable session) was accepted with its 5
+decisions (`0a539955`). Fixed by this session in `ba2cdff0` to `6d4c6d94`; the re-review's §8 has what the fixes
+found, and backport batch 5 is under "Backports to `maintain_1.28`".
+* **B6** (at `6d4c6d94`, logs `geocal-build/rereview_fix/b6_*`, 2 h 41 min):
+  * `check_all.sh --clean` over the six builds: build, C++ tests, warnings (0 new), golden data and ECOSTRESS
+    (9 ok) all ok. **Lint failed** in every build: the five helper functions B1–B5 added as `static`
+    (`fftw_buffer`, `vicar_name_check`, `check_index`, `buffer_property`) wanted an anonymous namespace
+    (`misc-use-anonymous-namespace`), and one redundant `typename`. Fixed after B6 (`d02f6583`); the four
+    files then build, pass the C++ tests and are clean under clang-tidy.
+  * installcheck **2017 passed, 284 skipped** in build-pixi, build-asan and build-clang (2009 before B5).
+  * `compare_pytest.py` against `phase6/end_pytest.xml`: nothing unexpected after the entry for
+    `review_pass2_rereview_test.py`'s 99 tests.
+  * `make mypy` clean.
+* **Next:**
+  1. Merge the `rifle` branch (the second rifle run).
+  2. Phase 10's env change (`hypothesis`, `pytest-randomly`), then the third rifle run (`phase6_rifle_handoff3.md`).
+  3. After rifle's results, the `nanobind-1` tag and §0.12. Meanwhile, session geocal-repo-a6 runs Phase 10's F0.

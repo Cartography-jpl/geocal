@@ -24,11 +24,14 @@
 // To python (return value):
 //  * a numpy view of the C++ memory, which keeps the blitz data alive.
 //    Read only, except for a non-const reference return (T&), which is
-//    writable (python writes are seen by C++). For a method, the view also
-//    keeps the object (self) alive: the blitz reference count only covers
-//    memory blitz allocated, and a member array can wrap memory the object
-//    frees itself (blitz::neverDeleteData, e.g. FFTW buffers or a memory
-//    map), which a view outliving the object would read after it is freed.
+//    writable (python writes are seen by C++). The blitz reference count
+//    only covers memory blitz allocated (or memory to_blitz gave an owner).
+//    A member array can wrap memory the object frees itself
+//    (blitz::neverDeleteData, e.g. FFTW buffers or a memory map), which a
+//    view outliving the object would read after it is freed; so for a
+//    method returning such an array, and only then, the view also keeps the
+//    object (self) alive. An array with its own memory (a copy, e.g. a
+//    raster read) doesn't, so dropping the object still closes its file.
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
 #include "blitz_mdspan.h"
@@ -164,6 +167,16 @@ template<class T, int N>
 nb::handle to_numpy(const blitz::Array<T, N>& A, bool Writable,
                     nb::handle Parent = nb::handle())
 {
+  // Keep Parent alive only if blitz doesn't reference count the memory
+  // (an array made with neverDeleteData has no memory block): see "To
+  // python" above. For an element type BlockMember doesn't cover, always
+  // keep it.
+  if constexpr(CXX_PYTHON_RULES_NAMESPACE::detail::blitz_owner_supported<T>) {
+    const blitz::MemoryBlockReference<T>& r = A;
+    auto block = CXX_PYTHON_RULES_NAMESPACE::detail::BlockMember<T>::ptr;
+    if(A.size() == 0 || (block && r.*block != nullptr))
+      Parent = nb::handle();
+  }
   // Owned by the unique_ptr until the capsule has it, so nothing leaks
   // if making the capsule throws. The capsule destructor runs with the
   // GIL held, so it can drop the reference to Parent.

@@ -40,8 +40,9 @@ change GeoCal). `from geocal import ...` works as before. What changes:
   subclass overrides a property). The same C++ object returned twice is the
   same python object.
 - `blitz::Array` arguments and results are numpy arrays (SWIG's
-  `BlitzArray_<type>_<rank>` classes are gone); a returned array is a view of
-  the C++ memory that keeps the C++ object alive. Arrays of `AutoDerivative`
+  `BlitzArray_<type>_<rank>` classes are gone); a returned array is a numpy
+  view of the C++ array's memory (see "Other changes" for when it keeps the
+  C++ object alive). Arrays of `AutoDerivative`
   are (nested) tuples. SWIG's `vector_<number>`/`vector_string` classes are
   gone: pass a list. The bound `Vector_*` classes stay and take a list.
 - Functions with several outputs return a tuple (SWIG returned a list).
@@ -434,10 +435,13 @@ AirMSPI tests in the MSPI-Shared build.
 
 ## Other changes
 
-- From python: an array returned by a C++ object (a numpy view of its
-  memory) keeps the object alive, so it stays valid after the object is
-  otherwise gone. Before, a view of memory the object freed itself (FFTW's
-  buffers, `MemoryMapArray`, `RsmLowOrderPolynomial`) read freed memory.
+- From python: an array returned by a C++ object that is a view of memory
+  the object frees itself (FFTW's buffers, `MemoryMapArray`,
+  `RsmLowOrderPolynomial`'s coefficients) keeps the object alive, so it stays
+  valid after the object is otherwise gone; before, it read freed memory.
+  An array with memory of its own (a copy, such as the result of a raster
+  `read`) doesn't keep the object, so `f = None` still closes and flushes a
+  file while earlier read results are held.
 - The `AutoDerivative` forms of `convert_position_and_velocity` return
   their outputs, `(Ci, Ci_with_der, Vel_ci)` or `(Cf, Cf_with_der,
   Vel_cf)`, as the `double` forms return `(Ci, Vel_ci)`; before they took

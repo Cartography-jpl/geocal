@@ -56,7 +56,6 @@ def golden(unit_test_data, name: str) -> str:
 # --- 3.1: a returned array keeps its object alive only if it is a view ---
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.1")
 def test_returned_copy_does_not_keep_file_open(isolated_dir):
     f = geocal.GdalRasterImage(
         "x.img", "ENVI", 100, 100, 1, geocal.GdalRasterImage.Int16
@@ -69,12 +68,33 @@ def test_returned_copy_does_not_keep_file_open(isolated_dir):
     assert (raw == 7).sum() == 10000
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.1")
 def test_returned_copy_no_reference(isolated_dir):
     f = geocal.MemoryRasterImage(10, 10)
     n = sys.getrefcount(f)
     d = f.read(0, 0, 2, 2)  # noqa: F841 (held on purpose)
     assert sys.getrefcount(f) == n
+
+
+def test_returned_view_keeps_object_alive():
+    """The other half of 3.1: an array that is a view of memory the object
+    frees itself (here a std::array member and an FFTW buffer) still keeps
+    the object alive (binding_triage_test.py has the freed memory case)."""
+    ln, smp, x, y, z = fit_data()
+    r = geocal.RsmLowOrderPolynomial()
+    r.fit_data(ln, smp, x, y, z)
+    n = sys.getrefcount(r)
+    p = r.parameter_line
+    assert sys.getrefcount(r) == n + 1
+    expect = np.array(p)
+    r = None
+    gc.collect()
+    junk = [np.full(10, 7.0) for _ in range(200)]
+    assert p == pytest.approx(expect)
+    del junk
+    f = geocal.Fftw2dForward(4, 4)
+    n = sys.getrefcount(f)
+    out = f.data_out  # noqa: F841 (held on purpose)
+    assert sys.getrefcount(f) == n + 1
 
 
 # --- 3.2 and 3.3: least squares fits with non-finite or empty input ---

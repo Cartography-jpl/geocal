@@ -3233,3 +3233,13 @@ found, and backport batch 5 is under "Backports to `maintain_1.28`".
   probe runs covered the methods of about half the classes. The sanitizer run with the new factory is F1's first
   item.
 * `python/tests/swig_smoke_table.py` is now an input of `script/bug_hunt/factory.py`: change them together.
+
+### 2026-11-19: the third rifle run merged
+
+`phase6_rifle_results3.md` (at `2231fd4e`, `-p no:randomly`), nothing unexpected:
+* build-pixi: `check_all.sh --clean` all ok, C++ 214/214, ECOSTRESS 9 ok; pytest 2100 passed, 198 skipped,
+  3 xfailed; `compare_pytest` nothing unexpected; `make mypy` clean. `Msp` takes weak references and new attributes.
+* build-mspi-shared: all ok (warnings 0 new); pytest 2112 passed, with only the 3 known preload failures.
+
+Phase 6's checks are all done. Next: the `nanobind-1` tag and the plan review (§0.12); Phase 10 F1 (who runs it is
+the maintainer's call).

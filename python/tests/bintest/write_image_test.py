@@ -2,6 +2,7 @@ import os
 import subprocess
 
 import numpy.testing as npt
+import pytest
 from fixtures.require_check import require_serialize, require_vicar
 from fixtures.run_bin_program import run_bin
 
@@ -110,3 +111,23 @@ def test_write_image_gnu_parallel(isolated_dir, stereo_unit_test_data):
     out = geocal.VicarLiteRasterImage("test.img")
     expect = geocal.GdalRasterImage(str(stereo_unit_test_data / "nevada_doq_aoi.img"))
     npt.assert_array_equal(out.read_all(), expect.read_all())
+
+
+@require_serialize
+@require_vicar
+@pytest.mark.xfail(strict=True, reason="review pass 2, 3.10")
+def test_write_image_log_verbose(isolated_dir, stereo_unit_test_data):
+    """--log-file with --verbose (write_image used sys without importing it)."""
+    run_bin(
+        "shelve_image",
+        str(stereo_unit_test_data / "nevada_doq_aoi.img"),
+        "ref_image.bin",
+    )
+    run_bin(
+        "write_image",
+        "--log-file=write_image.log",
+        "--verbose",
+        "ref_image.bin",
+        "test.img",
+    )
+    assert os.path.exists("test.img")

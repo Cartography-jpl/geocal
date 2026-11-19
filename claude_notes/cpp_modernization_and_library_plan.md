@@ -2760,6 +2760,61 @@ other terms in GDAL's chain); macOS; PyPI; the C++ side for downstream projects.
 **Done when:** `make wheel` gives one file; the container test passes; a `--without-carto` build passes
 `script/check_all.sh`; the conda package build is unchanged.
 
+### Phase 10: Find the remaining bugs (added 2026-11-19)
+Asked for by the maintainer on 2026-11-19, after three reviews in a row each found bugs the one before had
+missed. Written by the Fable session (geocal-repo-a6). **The detail is in `bug_finding_plan.md`**; this is the
+summary. Nothing has been run.
+
+**The aim is to find bugs, not to fix them.** The phase changes no library code. It ends with a list of
+confirmed findings (`bug_hunt_findings.md`) and a proposed fix plan; the fixes and the backport batch are
+separate work after it, as after a review pass.
+
+**Why it isn't another review.** Nearly every bug the tools found so far is a crash on *invalid* input (the
+degenerate argument probes can only see a crash or a sanitizer report). The worst recent ones were wrong data
+on *valid* input with no error (`write` truncating a `float32` array, `RasterImageMultiBand.write`), and those
+were found by chance. So the main new work is checks that know the right answer without a person writing it
+per case (F4, F5), and a script for what nobody looks at (F6).
+
+**It takes over review pass 3** ("Review passes" item 3), with the items the earlier reviews deferred to it
+(agreed with the plan's session, 2026-11-19): steps F9 and F11.
+
+Rules (its §3): confirm each finding with a small program; classify it (effect, valid or invalid input, reach,
+old or regression); old bugs count; **test each new method on bugs that are already fixed** (undo a fix in a
+scratch worktree and see that the method reports it, §0.3 item 4); after each finding search for its siblings;
+record time and findings per step.
+
+| Step | What | Finds what earlier work could not |
+|---|---|---|
+| F0 | Setup: the findings list; the table of bugs already fixed (about 100), for testing the methods; a risk map per file (uncovered lines, change since `swig-final`, earlier findings); the instance factory extended to realistic objects that 1.28 can build too | — |
+| F1 | The existing tests under harder conditions: the python tests in the `BZ_DEBUG` build; valgrind; floating point traps; more sanitizer checks (implicit conversion); leak checking; random order and each suite twice; decimal-comma locale, another time zone, paths with spaces, `python -X dev -W error`; results compared across gcc, clang, `-O0` | Out of range Blitz indexes inside an allocation; uninitialized values; silent NaN; hidden state; locale and path assumptions |
+| F2 | Static analysis not yet run: the clang static analyzer, gcc `-fanalyzer`, conversion and sign warnings read for known bug patterns, cppcheck, CodeQL; for python `ruff --select ALL` as a report, pyright, `mypy --strict`, vulture | Path-dependent null and use-after-move; truncating conversions |
+| F3 | Pattern sweeps, every hit read: the patterns of bugs already found (array shape checks, `catch (...)`, bounds checks, `int` size products, caches, C API return values, number formatting), the fixing session's list of suspected siblings, and classic ones not yet looked for (members missing from `serialize` or from a copy; setters without `notify_update`; float to `int` pixel conversions; `<` against `<=` at range ends; 0 against 1 based; units; `isinstance` on a virtual C++ base, always `False` in 2.0; `except` clauses against the exception types 2.0 changed) | The siblings of each known bug, everywhere and not only where a probe reached |
+| F4 | Conformance tests: the properties of each interface (`Camera`, `Orbit`, `TimeTable`, `Dem`, `RasterImage`, coordinates and `MapInfo`, `ImageGroundConnection`, parameter nesting, `Time`, `AutoDerivative`, serialization) written once and run over **every** concrete class with generated valid input: round trips, derivative against finite difference, edges, tile independence, independent references (SPICE, PROJ, MSP) | Wrong numbers; a sibling class that treats an edge differently |
+| F5 | Oracles over all 357 classes, no per-class code: 2.0 against 1.28 on the same valid calls; **an object against its serialized copy** after any sequence of setters (finds stale caches and members that aren't saved); scalar against array forms; the same call twice and in another order; in another process | Regressions in results; stale caches; state that isn't saved or doesn't travel |
+| F6 | Header, binding and 1.28 API compared by script: public C++ overloads not bound, default values that differ from the header, argument names that differ from 1.28, copy against reference returns | `RasterImageMultiBand.write`'s class of bug |
+| F7 | Files and strings from outside: damaged copies of every test file and libFuzzer harnesses for the string parsers, in the sanitizer build; images over 2³¹ pixels | Parsers have only read correct files |
+| F8 | The python layer: every program in `python/bin` run under 2.0 and 1.28; usage text against code; uncovered python read; the python diff since `swig-final`; downstream python checked with mypy against the 2.0 stub, and downstream tests run where they can | Programs no test runs; API changes downstream will hit |
+| F9 | Errors from the system and the environment (review pass 3): system calls made to fail under the existing tests (`strace` fault injection); each environment variable unset, empty, wrong; the minimum versions build with the python tests; each `--without-...` build; a `make dist` build; copied files against their originals; resource exhaustion; the deferred items (pass 2 §3.16, the star import's `np`/`scipy`/`matplotlib`) | Failure paths, which the tests don't run |
+| F10 | Do the tests check anything: every expected number, tolerance or assertion changed since `swig-final` (231 test files changed) read for its reason; tests without an assertion; tests that run on neither machine; loose tolerances; mutation testing on the 20 riskiest files | A regression accepted as an expected change; code no test pins down |
+| F11 | Reading, aimed by the steps before: the riskiest files (about 40) each by two sessions that didn't write or review them; all overrides of a virtual function side by side; comments against code; old `TODO`s, triage rows and issues | What only a reader sees; two readers give an overlap |
+| F12 | rifle: real pipelines under 1.28 and 2.0 with outputs compared; RSM and RPC against MSP; real NITF files | Differences that only show at full size |
+| F13 | The list without duplicates, the sibling searches, an **estimate of how many are left** (findings per step, and the overlap between independent methods), the proposed fix plan and backport batch, and which tools to keep as regular checks | — |
+
+**Order:** F0, F1; F6, F2; F5, F4; F3, F8, F10; F7, F9; F11; F12; F13. Cheap machine runs first, reading
+last so the earlier results aim it.
+
+**Effort:** roughly six to nine weeks of session time, much of it machine time. F0, F1, F2, F6 and the
+expected-value audit of F10 are about two weeks together and show whether the rest is worth doing in full.
+
+**Decisions for the maintainer** (its §7, with a recommendation each): (1) whether the cheap steps run soon,
+before Phase 7a, and the rest at the end as numbered; (2) `hypothesis` and `pytest-randomly` in the env;
+(3) the scripts in `script/bug_hunt/`, the review probes moved there too; (4) taking over review pass 3;
+(5) invalid input that 1.28 also crashes on is recorded, not chased; (6) done by sessions that didn't write
+the code under test.
+
+**Done when** every step has been run or dropped by the maintainer with a reason, each finding is confirmed
+and classified, and the fix plan is written. Finding few bugs is not a condition.
+
 ### The ECOSTRESS C++ library (added 2026-11-14)
 **In scope (maintainer, 2026-11-14):** `lib/` of `ecostress-level1` (6,191
 lines, 21 sources, 23 classes; `ecostress_modernization_assessment.md`),
@@ -2866,6 +2921,8 @@ then a fix plan, before moving on. The skeleton needed three after its phases
 3. **A last pass focused on the boundaries**: I/O errors, the environment
    (minimum versions actually built), copied files, star imports, as the
    skeleton's third pass did.
+   *2026-11-19:* Phase 10 takes this pass over (its steps F9 and F11), with
+   the items the earlier passes deferred to it.
 
 After each pass's fix plan: the next batch of backports to `maintain_1.28`
 ("Before Phase 2" step 4).

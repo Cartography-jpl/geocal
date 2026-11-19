@@ -72,6 +72,10 @@ pynitf = "*"
 pytest = "*"
 pytest-xdist = "*"
 pytest-cov = "*"
+# Phase 10 (claude_notes/bug_finding_plan.md): generated test input, and a random
+# test order (pass -p no:randomly to keep the file order).
+hypothesis = "*"
+pytest-randomly = "*"
 ruff = "*"
 mypy = "*"
 sphinx = "*"

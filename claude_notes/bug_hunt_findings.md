@@ -43,6 +43,8 @@ and not chased (decision 5).
 | 14 | `RsmGrid`'s sized constructor leaves its grid arrays uninitialized, so `tre_string()` and printing of a grid that was not fitted yet write garbage | W | I | py | old | valgrind (`rsm_grid/tre_details`), not reproduced separately | F1 (valgrind) |
 | 15 | More unchecked arguments, from the sanitizer run of the probe: the band numbers `MaterialDetect` reads from its IBIS file are used as indexes without a check against the number of bands (`material_detect.cc:223`, heap overflow); `GeotiffFile.set_key(key, "text")` for a key that isn't a string key frees memory it doesn't own inside libgeotiff; `AirMspiIgcCollection.subset([1, 2, 3])` with indexes past the end crashes | C | I | py | old | sanitizer reports (`geocal-build/bug_hunt/typed_asan/`) | F1 (sanitizer probe) |
 | 16 | `VicarInterface` (`python/geocal/vicar_interface.py:160`) makes its temporary directory in the current directory (`tempfile.mkdtemp(dir="./")`), so every VICAR procedure call fails with `PermissionError` from a directory that can't be written. The same file leaves a pipe unclosed (`:202`, `ResourceWarning` in python development mode), and three `multiprocessing` pools in the tests' code paths are never closed | E | ENV | py | old | confirmed (`vicar_wrap_test.py` from a read-only directory; the warnings by `PYTHONDEVMODE=1`) | F1 (python tests from a read-only directory) |
+| 17 | **`QuickBirdTimeTable.time(ic)` can't be called.** Its binding binds the C++ function as it is, with the two results as arguments (`quickbird_time_table_nb.cc:25`: `time(Ic, T, F)`), which hides the base class's `time(Ic)` that returns `(Time, FrameCoordinate)`. `TypeError` in 2.0; 1.28 returns the pair. Every other time table is right | A | V | py | **new** | confirmed (`0017`) | F6 |
+| 18 | One pixel can't be written with a float value: `image.write(line, sample, 1.5)` raises `TypeError` for every image class. C++ has `write(int, int, double)` (`raster_image.h:250`) and only the `int` form is bound, in 1.28 too. (An array works.) It fails loudly, so nothing is lost | A | V | py | old | confirmed (`0018`) | F6 |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Findings 3 to 6 are in classes the earlier probe
@@ -154,6 +156,33 @@ zero, valgrind and the memory pattern on finding 13, the locale run on the plugi
 
 **Counts:** 10 findings (7 to 16): five wrong results on valid input (7, 8, 9, 10, 13), one regression (12), two
 that depend on the environment (11, 16), two on invalid input (14, 15).
+
+### F6: headers, bindings and the 1.28 API compared by script (2026-11-19, the Fable session, tree `7b48e822`)
+
+Tools: `api_dump.py` (what the bindings expose, per version: every public attribute's kind, argument names, types
+and defaults; from `__nb_signature__` in 2.0 and SWIG's docstrings in 1.28) and `api_compare.py` (those two
+against each other and against the headers, read from doxygen's XML). 356 classes and 7,790 members in 2.0, 439
+and 8,809 in 1.28. The report is `geocal-build/bug_hunt/api_compare.txt`; each line is a candidate, and each
+section was read through.
+
+| Section | Candidates | After reading |
+|---|---|---|
+| A. A default value that differs between 1.28 and 2.0 | 35 | **None is a change in behavior.** 33 are the same value written differently. 2 are real differences in what the two *document* (`QuaternionCamera` `Sample_direction`, `VicarLiteDem` `Band`): 1.28's SWIG file had drifted from the header, but SWIG called C++ with the argument left out, so C++'s default applied. Checked at run time for `QuaternionCamera`: both give the same camera. Phase 6 step 4 (`aec543b6`) found and recorded these |
+| B. An argument name that differs | 80 | Not a problem: 1.28 took no keyword arguments at all (`TypeError: ... takes no keyword arguments`), so no caller can depend on a name. Three names changed in substance (`Rpc.generate_rpc` `Nlat`, `Nlon` are `Nln`, `Nsmp`) |
+| C. A 1.28 overload with no 2.0 signature of that length | 128 | 54 are the vector and array helper classes. The other 74 are results that 1.28's docstring showed as arguments and both versions return, except **finding 17** |
+| D. A property in one version and a method in the other | 1 | `PiecewiseLinear.FunctionType`, an enum; harmless |
+| E. A public C++ function with no binding of that name | 243 | 6 were bound in 1.28: raw GDAL and OGR pointers, which python can't use. 237 are bound in neither: raw pointer accessors, `unchecked_` and `notify_` functions, TRE string helpers, C++ iterators. Nothing a python user had and lost |
+| F. More C++ overloads than bound signatures | 173 | 152 are counts that differ because results are returned. Of the 21 with the same number of arguments, 10 are covered by another overload (a `Geodetic` is a `GroundCoordinate`; a `float` label or time is a `double`), 10 are constructors from a quaternion and derivative forms nobody had from python, and one is **finding 18**. `RasterImageMultiBand.write`, which started this step, no longer shows: it is fixed |
+| G. A default in the header that differs from the binding's | 22 | None: all are the same value written differently |
+| H. An argument with a default in C++ that python must give | 29 | None new: each is the same in 1.28 (most are C++ output arguments) |
+
+**What this says.** The bindings agree with the headers and with 1.28 far better than the two `write` bugs
+suggested: one regression (17) and one old gap (18) in 7,790 members. The check is now a script, so it can run
+again after any change to the bindings; the candidate lists are long, and a file of accepted lines would make a
+rerun show only what is new (a job for the fix work if the script is kept).
+
+**A check that would have misled:** section A compares what 1.28 *documents* as a default, not what it does. Taken
+at face value it reported a changed camera default; the run-time comparison showed there was none.
 
 ## 4. Notes for later steps
 

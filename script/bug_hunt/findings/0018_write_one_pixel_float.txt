@@ -1,0 +1,15 @@
+# 0018 writing one pixel with a float value to a float image
+m = MemoryRasterImageFloat(2, 2)
+m.write(0, 0, 1.5)
+print("OUT", m.read_double(0, 0, 1, 1))
+#--
+# 0018b the same with a numpy float64 and float32
+m = MemoryRasterImageFloat(2, 2)
+m.write(0, 0, np.float64(2.5))
+m.write(0, 1, np.float32(3.5))
+print("OUT", m.read_double(0, 0, 1, 2))
+#--
+# 0018c the same to a GDAL Float32 file
+g = GdalRasterImage("f.tif", "GTiff", 2, 2, 1, GdalRasterImage.Float32)
+g.write(0, 0, 1.5)
+print("OUT", g.read_double(0, 0, 1, 1))

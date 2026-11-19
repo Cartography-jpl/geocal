@@ -1,0 +1,7 @@
+# 0017 QuickBirdTimeTable.time(ImageCoordinate), and the same through another time table
+tt = QuickBirdTimeTable(U + "06JAN06033849-P1BS-005545519120_01_P001.IMD")
+t0 = Time.parse_time("2015-02-03T10:00:00Z")
+other = ConstantSpacingTimeTable(t0, t0 + 1.0, 0.1)
+print("OUT other:", type(other.time(ImageCoordinate(2, 3))).__name__, ";")
+r = tt.time(ImageCoordinate(10, 20))
+print("OUT quickbird:", type(r).__name__, r[0], r[1].sample if hasattr(r[1], "sample") else r[1])

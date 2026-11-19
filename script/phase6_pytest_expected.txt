@@ -82,3 +82,6 @@ unit.vicar_interface_test::test_vicar_file_save_xml | passed | new in step 8: Vi
 unit.review_pass2_test::* | passed | new: the confirmed findings of review pass 2 and the R7 probe, as tests
 bintest.sba_bin_test::test_sba_save_and_log | passed | new in review pass 2 R5: sba with --save and a log
 bintest.write_image_test::test_write_image_log_verbose | passed | new in review pass 2 R5: write_image with a log and verbose
+
+# The re-review of review pass 2's fixes (claude_notes/code_review_pass2_rereview_2026-11-18.md §8, 2026-11-19)
+unit.review_pass2_rereview_test::* | passed | new: the re-review's findings, as tests

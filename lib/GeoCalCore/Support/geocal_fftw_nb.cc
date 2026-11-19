@@ -11,10 +11,11 @@ using namespace GeoCal;
 // data_in and data_out are FFTW's buffers: setting one copies the values
 // into it, so it needs the buffer's shape (def_rw read past a smaller
 // array). Getting one gives a writable view, as def_rw did.
+namespace {
 template<class C, class A>
-static void buffer_property(C& c, const char* Name, A C::Type::* Member)
+void buffer_property(C& c, const char* Name, A C::Type::* Member)
 {
-  using T = typename C::Type;
+  using T = C::Type;
   c.def_prop_rw(
       Name, [Member](T& self) -> A& { return self.*Member; },
       [Member](T& self, const A& V) {
@@ -22,6 +23,7 @@ static void buffer_property(C& c, const char* Name, A C::Type::* Member)
         self.*Member = V;
       });
 }
+} // namespace
 
 void init_geocal_fftw(nb::module_& m)
 {

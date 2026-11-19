@@ -73,12 +73,14 @@ VicarOgr vogr;
 //-----------------------------------------------------------------------
 
 #ifdef HAVE_VICAR_RTL
-static void vicar_name_check(const std::string& Name)
+namespace {
+void vicar_name_check(const std::string& Name)
 {
   if(Name.size() >= 2048)
     throw Exception("VICAR name too long (2048 characters or more): " +
                     Name.substr(0, 100) + "...");
 }
+} // namespace
 #endif
 
 //-----------------------------------------------------------------------

@@ -14,9 +14,10 @@ using namespace GeoCal;
 
 // read and write check the index, as a python sequence does (IndexError);
 // ArrayAd's operator() doesn't.
+namespace {
 template<int D>
-static void check_index(const ArrayAd<double, D>& A,
-                        const std::array<int, static_cast<std::size_t>(D)>& I)
+void check_index(const ArrayAd<double, D>& A,
+                 const std::array<int, static_cast<std::size_t>(D)>& I)
 {
   for(int k = 0; k < D; ++k)
     if(I[static_cast<std::size_t>(k)] < 0 ||
@@ -27,6 +28,7 @@ static void check_index(const ArrayAd<double, D>& A,
            std::to_string(A.value().extent(k)))
               .c_str());
 }
+} // namespace
 
 void init_array_ad(nb::module_& m)
 {

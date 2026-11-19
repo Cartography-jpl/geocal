@@ -15,8 +15,8 @@ using namespace blitz;
 /// already allocated by the same constructor) first.
 //-----------------------------------------------------------------------
 
-template<class T>
-static T* fftw_buffer(int Nrow, int Ncol, void* Other = nullptr)
+namespace {
+template<class T> T* fftw_buffer(int Nrow, int Ncol, void* Other = nullptr)
 {
   void* p = fftw_malloc(sizeof(T) * static_cast<std::size_t>(Nrow) *
                         static_cast<std::size_t>(Ncol));
@@ -26,6 +26,7 @@ static T* fftw_buffer(int Nrow, int Ncol, void* Other = nullptr)
   }
   return static_cast<T*>(p);
 }
+} // namespace
 #endif
 
 //-----------------------------------------------------------------------

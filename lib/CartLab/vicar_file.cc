@@ -67,17 +67,28 @@ VicarOgr vogr;
 #endif
 
 //-----------------------------------------------------------------------
+/// The VICAR library overflows a buffer (and aborts the process) for a
+/// file or parameter name of 2048 characters or more: check before
+/// giving it one.
+//-----------------------------------------------------------------------
+
+#ifdef HAVE_VICAR_RTL
+static void vicar_name_check(const std::string& Name)
+{
+  if(Name.size() >= 2048)
+    throw Exception("VICAR name too long (2048 characters or more): " +
+                    Name.substr(0, 100) + "...");
+}
+#endif
+
+//-----------------------------------------------------------------------
 /// Return a VICAR unit number that is tied to the given file name.
 //-----------------------------------------------------------------------
 
 int VicarFile::file_name_to_unit(const std::string& Fname)
 {
 #ifdef HAVE_VICAR_RTL
-  // The VICAR library overflows a buffer (and aborts the process) for a
-  // name of 2048 characters or more
-  if(Fname.size() >= 2048)
-    throw Exception("VICAR file name too long (2048 characters or more): " +
-                    Fname.substr(0, 100) + "...");
+  vicar_name_check(Fname);
   int res;
   int status = zvunit(&res, const_cast<char*>("NONEGEOCAL"), instance,
                       const_cast<char*>("U_NAME"), Fname.c_str(), NULL);
@@ -269,6 +280,7 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
     throw Exception(
         "Note that BIP doesn't seem to currently work. This hasn't been worth "
         "fixing, so we'll need to fix it only if you actually need BIP");
+  vicar_name_check(Name);
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);
   fname_ = Name + " Instance: " + std::to_string(Instance);
   if(status != 1)
@@ -313,6 +325,7 @@ VicarFile::VicarFile(int Instance, access_type Access, const std::string& Name)
   : unit_(-1), access_(Access)
 {
 #ifdef HAVE_VICAR_RTL
+  vicar_name_check(Name);
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);
   fname_ = Name + " Instance: " + std::to_string(Instance);
   if(status != 1)

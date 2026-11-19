@@ -133,6 +133,8 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
 {
 #ifdef HAVE_VICAR_RTL
   ncol = static_cast<int>(Format.size());
+  if(ncol == 0)
+    throw Exception("An IbisFile needs at least one column");
 
   // Massage Format to put it into the form expected by IBISFileOpen.
   std::vector<char> fmt(

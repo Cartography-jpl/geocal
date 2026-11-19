@@ -132,8 +132,18 @@ IgcRayCaster::IgcRayCaster(const std::shared_ptr<ImageGroundConnection>& Igc,
   igc->footprint_resolution(0, 0, line_res, samp_res);
   // We shrink the resolution a small amount. Empirically we end up
   // with holes in the data in some cases if we use the resolution
-  nsub_line = static_cast<int>(ceil(line_res / (0.7 * Resolution)));
-  nsub_sample = static_cast<int>(ceil(samp_res / (0.7 * Resolution)));
+  double nsl = ceil(line_res / (0.7 * Resolution));
+  double nss = ceil(samp_res / (0.7 * Resolution));
+  // Also refuses a Resolution <= 0 or NaN (nsl, nss then aren't in range)
+  if(!(nsl >= 1 && nsl <= 100000 && nss >= 1 && nss <= 100000)) {
+    Exception e;
+    e << "IgcRayCaster: Resolution " << Resolution << " gives " << nsl
+      << " x " << nss << " subpixels (the footprint is " << line_res << " x "
+      << samp_res << " m)";
+    throw e;
+  }
+  nsub_line = static_cast<int>(nsl);
+  nsub_sample = static_cast<int>(nss);
   result_cache.resize(number_line_framelet(), number_sample(), nsub_line,
                       nsub_sample, nintegration_step,
                       (include_path_distance_ ? 4 : 3));

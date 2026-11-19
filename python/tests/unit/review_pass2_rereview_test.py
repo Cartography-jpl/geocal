@@ -293,6 +293,19 @@ COUNT_CALLS = [
     "RsmMultiSection(1, 1, 1, -1, read_shelve(G['RsmGrid']))",
     "ConstantSpacingFrameletTimeTable(Time.time_j2000(0), Time.time_j2000(10), 1, 0.0)",
     "LocalRectangularCoordinate(LocalRcParameter(), Ecr(1, 2, 3))",
+    # From the sanitizer rerun of the probe (B5)
+    (
+        "ConstantSpacingFrameletTimeTable(Time.time_j2000(0), Time.time_j2000(10), 1,"
+        " float('nan'))"
+    ),
+    (
+        "IgcRayCaster(read_shelve(G['AveragedImageGroundConnection']), 1, 0, -1, 2,"
+        " 1e-300, 1.0, 0, -1, False, 1.0)"
+    ),
+    (
+        "IgcRayCaster(read_shelve(G['AveragedImageGroundConnection']), 1, 0, -1, 2,"
+        " 0.0, 1.0, 0, -1, False, 1.0)"
+    ),
 ]
 
 
@@ -358,6 +371,8 @@ VICAR_LONG_NAME = [
     "VicarDem(LONG)",
     "IbisFile(LONG)",
     "DatumGeoid96(LONG)",
+    "VicarFile(1, VicarFile.READ, LONG)",
+    "VicarRasterImage(1, 1, VicarFile.READ, LONG)",
     (
         "MaterialDetect(m, m, RasterImageMultiBandVariable([m, m]), np.ones(3),"
         " np.ones(3), np.ones(3, dtype=np.int32), LONG, 1.0)"
@@ -371,3 +386,7 @@ def test_vicar_long_file_name(call):
         "LONG = 'y' * 3000\nm = MemoryRasterImage(4, 4)\n"
         + each_raises("RuntimeError", call)
     )
+
+
+def test_ibis_file_no_columns(isolated_dir):
+    check_no_crash(each_raises("RuntimeError", "IbisFile('x.int', 1, [], 'COLUMN')"))

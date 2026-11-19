@@ -542,12 +542,15 @@ AirMSPI tests in the MSPI-Shared build.
   when no point could be used (with `Ignore_igc_error_in_fit=True` it now
   also reports a missing adjustable parameter, which it ignored before
   crashing); `Rpc.generate_rpc` with `Nln`, `Nsmp` or `Nheight` 0;
-  `IgcRayCaster` with `Number_line_framelet` 0 or a resolution of 0;
+  `IgcRayCaster` with `Number_line_framelet` 0, or a resolution of 0, NaN
+  or one giving more than 100000 subpixels a pixel;
   `RsmMultiSection` with fewer than one section; a
-  `ConstantSpacingFrameletTimeTable` time space of 0;
+  `ConstantSpacingFrameletTimeTable` time space of 0 or NaN; an `IbisFile`
+  created with no columns;
   `LocalRectangularCoordinate` with a default `LocalRcParameter`;
-  `ArrayAd.reference` of itself (a no-op now); and a VICAR file name of 2048
-  characters or more (the VICAR library aborted the process).
+  `ArrayAd.reference` of itself (a no-op now); and a VICAR file or
+  parameter name of 2048 characters or more (the VICAR library aborted the
+  process).
 - The `AutoDerivative` forms of `convert_position_and_velocity` return
   their outputs, `(Ci, Ci_with_der, Vel_ci)` or `(Cf, Cf_with_der,
   Vel_cf)`, as the `double` forms return `(Ci, Vel_ci)`; before they took

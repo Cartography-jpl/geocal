@@ -185,8 +185,8 @@ ConstantSpacingFrameletTimeTable::ConstantSpacingFrameletTimeTable(
     double Time_space)
   : t_min_line(Time_min_line), framelet_size_(Framelet_size), tspace(Time_space)
 {
-  if(Time_space == 0)
-    throw Exception("Time_space can't be 0");
+  if(Time_space == 0 || std::isnan(Time_space))
+    throw Exception("Time_space can't be 0 or NaN");
   if(Time_space > 0)
     range_min_check(Time_max_line, Time_min_line);
   else

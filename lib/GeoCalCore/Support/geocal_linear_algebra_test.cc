@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "geocal_linear_algebra.h"
 #include "geocal_exception.h"
+#include <limits>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -111,6 +112,30 @@ BOOST_AUTO_TEST_CASE(least_squares_errors)
   BOOST_CHECK_THROW(linear_least_squares(x, w4, y5), Exception);
   w(2) = -1;
   BOOST_CHECK_THROW(linear_least_squares(x, w, y5), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(least_squares_empty_and_non_finite)
+{
+  // An empty matrix crashed Eigen's SVD, and a NaN in the matrix gave all
+  // zero coefficients (review pass 2, 3.2 and 3.3).
+  Array<double, 2> x0(0, 3), x1(3, 0);
+  Array<double, 1> y0(0), y3(3);
+  y3 = 1;
+  BOOST_CHECK_THROW(linear_least_squares(x0, y0), Exception);
+  BOOST_CHECK_THROW(linear_least_squares(x1, y3), Exception);
+  Array<double, 2> x(4, 2);
+  x = 1, 2, 3, 4, 5, 6, 7, 9;
+  Array<double, 1> y(4), w(4);
+  y = 1, 2, 3, 4;
+  w = 1;
+  x(1, 0) = std::numeric_limits<double>::quiet_NaN();
+  BOOST_CHECK_THROW(linear_least_squares(x, y), Exception);
+  BOOST_CHECK_THROW(linear_least_squares(x, w, y), Exception);
+  x(1, 0) = 3;
+  y(2) = std::numeric_limits<double>::infinity();
+  BOOST_CHECK_THROW(linear_least_squares(x, y), Exception);
+  y(2) = 3;
+  BOOST_CHECK_NO_THROW(linear_least_squares(x, w, y));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

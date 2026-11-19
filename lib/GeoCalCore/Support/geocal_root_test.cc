@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "geocal_root.h"
+#include <limits>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -306,6 +307,27 @@ BOOST_AUTO_TEST_CASE(multi_root_initial_unchanged)
   BOOST_CHECK_CLOSE(xin(1), 4.0, 1e-10);
   BOOST_CHECK(blitz::all(fabs(res - resd) < 1e-8));
   BOOST_CHECK(fabs(res(0) - 1) < 1e-8 && fabs(res(1) - 1) < 1e-8);
+}
+
+// A function that returns NaN: a ConvergenceFailure, not a hang or a NaN
+// root (review pass 2, R2).
+class NanFunc : public VFunctor {
+public:
+  blitz::Array<double, 1>
+  operator()(const blitz::Array<double, 1>& X) const override
+  {
+    blitz::Array<double, 1> res(1);
+    res(0) = std::numeric_limits<double>::quiet_NaN() * X(0);
+    return res;
+  }
+};
+
+BOOST_AUTO_TEST_CASE(multi_root_nan)
+{
+  blitz::Array<double, 1> xin(1);
+  xin = 3.0;
+  NanFunc nf;
+  BOOST_CHECK_THROW(root(nf, xin, 1e-7), ConvergenceFailure);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

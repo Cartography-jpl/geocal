@@ -109,7 +109,6 @@ def fit_data():
     return ln, smp, x, y, z
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.2")
 def test_fit_with_nan_raises():
     ln, smp, x, y, z = fit_data()
     x[3] = np.nan
@@ -118,7 +117,6 @@ def test_fit_with_nan_raises():
         r.fit_data(ln, smp, x, y, z)
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.3")
 @pytest.mark.parametrize(
     "call",
     [

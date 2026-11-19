@@ -34,6 +34,14 @@ namespace {
 
 Eigen::VectorXd lsq_solve(Eigen::MatrixXd A, const Eigen::VectorXd& B)
 {
+  // Eigen's SVD of an empty matrix crashes, and with a NaN or infinity it
+  // stops and solve() returns zeros, where GSL returned NaN.
+  if(A.rows() == 0 || A.cols() == 0)
+    throw GeoCal::Exception(
+        "linear_least_squares needs at least one row and one column");
+  if(!A.allFinite() || !B.allFinite())
+    throw GeoCal::Exception(
+        "linear_least_squares was given a NaN or infinite value");
   Eigen::VectorXd d(A.cols());
   for(Eigen::Index j = 0; j < A.cols(); ++j) {
     double s = A.col(j).norm();
@@ -54,6 +62,9 @@ Eigen::VectorXd lsq_solve(Eigen::MatrixXd A, const Eigen::VectorXd& B)
   Eigen::JacobiSVD<Eigen::MatrixXd> svd(A, Eigen::ComputeThinU |
                                                Eigen::ComputeThinV);
   svd.setThreshold(std::numeric_limits<double>::epsilon());
+  if(svd.info() != Eigen::Success)
+    throw GeoCal::Exception(
+        "The singular value decomposition in linear_least_squares failed");
   Eigen::VectorXd c = svd.solve(B);
   return c.cwiseQuotient(d);
 }

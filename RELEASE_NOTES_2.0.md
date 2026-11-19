@@ -442,6 +442,12 @@ AirMSPI tests in the MSPI-Shared build.
   An array with memory of its own (a copy, such as the result of a raster
   `read`) doesn't keep the object, so `f = None` still closes and flushes a
   file while earlier read results are held.
+- `linear_least_squares`, and so the RPC and RSM fits (`Rpc.fit`,
+  `Rpc.fit_all`, `RsmRationalPolynomial.fit_data`,
+  `RsmLowOrderPolynomial.fit_data`, `QuadraticGeometricModel`'s fit), raise
+  an exception for empty input and for a NaN or infinite value in the input.
+  1.x returned NaN coefficients for a NaN, and an unspecified result (or
+  crashed) for empty input.
 - The `AutoDerivative` forms of `convert_position_and_velocity` return
   their outputs, `(Ci, Ci_with_der, Vel_ci)` or `(Cf, Cf_with_der,
   Vel_cf)`, as the `double` forms return `(Ci, Vel_ci)`; before they took

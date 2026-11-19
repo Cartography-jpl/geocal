@@ -1,6 +1,6 @@
 # 0007 PosExportOrbit: velocity of the first point of the file
 import numpy as np
-o = PosExportOrbit("/data2/smythdata/geocal-repo/unit_test_data/s251_sbet_subset.txt", Time.parse_time("2015-01-01T00:00:00Z"))
+o = PosExportOrbit(U + "s251_sbet_subset.txt", Time.parse_time("2015-01-01T00:00:00Z"))
 t0 = o.min_time
 od = o.aircraft_orbit_data(t0)
 od2 = o.aircraft_orbit_data(t0 + 0.02)

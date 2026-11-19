@@ -3,6 +3,7 @@
 # and with "C" in place of the locale, and compare. (pytests.sh with
 # BH_LOCALE=de_DE builds the locale in $BH_WORK/locale.)
 import locale
+import pathlib
 import shutil
 import subprocess
 import sys
@@ -10,13 +11,13 @@ import sys
 locale.setlocale(locale.LC_ALL, sys.argv[1])
 from geocal import *
 
-U = "/data2/smythdata/geocal-repo/unit_test_data/"
+U = str(pathlib.Path(__file__).resolve().parents[3] / "unit_test_data") + "/"
 
 
 def t(name, f):
     try:
         print(name, "=", f())
-    except Exception as e:
+    except (RuntimeError, TypeError, ValueError) as e:
         print(name, "raised", type(e).__name__, str(e).replace("\n", " ")[:120])
 
 
@@ -38,7 +39,7 @@ def label():
     v.label_set("DBL", 1.5)
     v.close()
     txt = subprocess.run(
-        ["strings", "-n", "6", "v.img"], capture_output=True, text=True
+        ["strings", "-n", "6", "v.img"], capture_output=True, text=True, check=False
     ).stdout
     i = txt.find("DBL=")
     return repr(txt[i : i + 12])

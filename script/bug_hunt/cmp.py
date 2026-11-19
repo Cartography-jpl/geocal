@@ -3,7 +3,8 @@
 Usage: py.sh python cmp.py FILE
 FILE holds programs separated by lines "#--"; the first line of each is a
 comment with its title. Each runs in its own process, after
-"import numpy as np; from geocal import *", with 16 GB of address space.
+"import numpy as np; from geocal import *", with U set to the unit test data
+directory and 16 GB of address space.
 A program prints what is to be compared on lines starting "OUT ".
 Prints per program: title | 2.0: result | 1.28: result, where the result is
 "ok" and the OUT text, the last line of the error, CRASH or TIMEOUT.
@@ -17,7 +18,11 @@ import sys
 R = os.path.dirname(os.path.abspath(__file__))
 W = os.path.join(os.environ.get("BH_WORK", "."), "cmp")
 os.makedirs(W, exist_ok=True)
-pre = "import resource\nresource.setrlimit(resource.RLIMIT_AS, (16 << 30, 16 << 30))\nimport numpy as np\nfrom geocal import *\n"
+U = os.path.dirname(os.path.dirname(R)) + "/unit_test_data/"
+pre = (
+    "import resource\nresource.setrlimit(resource.RLIMIT_AS, (16 << 30, 16 << 30))\n"
+    f"import numpy as np\nfrom geocal import *\nU = {U!r}\n"
+)
 snips = pathlib.Path(sys.argv[1]).read_text().split("\n#--\n")
 
 

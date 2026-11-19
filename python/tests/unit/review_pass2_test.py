@@ -133,7 +133,6 @@ def test_fit_with_empty_input_raises(unit_test_data, call):
 # --- 3.4: a mask set to None is an empty mask, never a null one ---
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.4")
 @pytest.mark.parametrize(
     "cls", ["ScaleImageGroundConnection", "ImageGroundConnectionCopy"]
 )
@@ -152,7 +151,6 @@ def test_mask_none_prints(unit_test_data, cls, mask):
 ABSTRACT_BASES = ["ImageGroundConnection", "Camera", "Orbit", "CalcRaster"]
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.5")
 @pytest.mark.parametrize("cls", ABSTRACT_BASES)
 def test_abstract_base_not_constructible(cls):
     with pytest.raises(TypeError):
@@ -168,7 +166,6 @@ def test_abstract_base_subclass_constructible(cls):
 # --- 3.6: a python override of image_coordinate_with_status ---
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.6")
 def test_image_coordinate_with_status_override():
     class MyIgc(geocal.ImageGroundConnection):
         def __init__(self):
@@ -253,13 +250,16 @@ def test_default_state_calls_raise(calls):
 # --- 3.8 and 3.9: empty input and a None the C++ doesn't take ---
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.8")
+X38 = pytest.mark.xfail(strict=True, reason="review pass 2, 3.8")
+
+
 @pytest.mark.parametrize(
     "call",
     [
-        "MeasuredTimeTable([])",
-        "OrbitQuaternionList([])",
-        "VicarArgument([])",
+        pytest.param("MeasuredTimeTable([])", marks=X38),
+        pytest.param("OrbitQuaternionList([])", marks=X38),
+        pytest.param("VicarArgument([])", marks=X38),
+        # Fixed by R2 (linear_least_squares checks for an empty matrix)
         "read_shelve(GOLDEN_RMS).fit_start(np.zeros((0, 0)))",
     ],
 )
@@ -287,7 +287,6 @@ class NoPickle:
         raise RuntimeError("can't be pickled")
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.11")
 def test_failed_json_write_keeps_old_file(isolated_dir):
     geocal.write_shelve("x.json", [1, 2, 3])
     n = os.path.getsize("x.json")
@@ -295,6 +294,21 @@ def test_failed_json_write_keeps_old_file(isolated_dir):
         geocal.write_shelve("x.json", NoPickle())
     assert os.path.getsize("x.json") == n
     assert geocal.read_shelve("x.json") == [1, 2, 3]
+
+
+def test_json_write_permissions_and_link(isolated_dir):
+    """The .json write goes through a temporary file (3.11), with the rules
+    of the C++ archive writes: a replaced file keeps its permissions, a
+    symbolic link's target is replaced."""
+    geocal.write_shelve("x.json", [1])
+    os.chmod("x.json", 0o640)
+    geocal.write_shelve("x.json", [2])
+    assert os.stat("x.json").st_mode & 0o777 == 0o640
+    os.symlink("x.json", "link.json")
+    geocal.write_shelve("link.json", [3])
+    assert os.path.islink("link.json")
+    assert geocal.read_shelve("x.json") == [3]
+    assert sorted(os.listdir(".")) == ["link.json", "x.json"]
 
 
 # --- 3.12: the star import doesn't replace Exception or export modules ---
@@ -308,7 +322,6 @@ def test_star_import_keeps_builtin_exception():
     )
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.12")
 def test_star_import_no_standard_modules():
     # The names "from geocal import *" gives
     names = getattr(

@@ -448,6 +448,21 @@ AirMSPI tests in the MSPI-Shared build.
   an exception for empty input and for a NaN or infinite value in the input.
   1.x returned NaN coefficients for a NaN, and an unspecified result (or
   crashed) for empty input.
+- `ImageGroundConnection.image_mask = None` and `ground_mask = None` set an
+  empty mask (no mask), as the constructors already did; before, the setters
+  stored a null mask, which printing and other code then used.
+- The abstract classes `ImageGroundConnection`, `Camera`, `Orbit` and
+  `CalcRaster` raise `TypeError` when constructed directly from python; a
+  python subclass of each still constructs.
+- A python override of `ImageGroundConnection.image_coordinate_with_status`
+  or `image_coordinate_extended` takes the ground coordinate and returns
+  `(ImageCoordinate, bool)`, the same form as calling the method, and works
+  when C++ calls it.
+- `write_shelve` of a `.json` file writes a temporary file and renames it,
+  so a failed write leaves the old file as it was (the `.xml` and `.bin`
+  writes already did).
+- `from geocal import *` no longer gives the standard library modules `os`,
+  `re`, `math`, `glob`, `subprocess`, `tempfile` and `typing`: import them.
 - The `AutoDerivative` forms of `convert_position_and_velocity` return
   their outputs, `(Ci, Ci_with_der, Vel_ci)` or `(Cf, Cf_with_der,
   Vel_cf)`, as the `double` forms return `(Ci, Vel_ci)`; before they took

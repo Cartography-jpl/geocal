@@ -2,7 +2,6 @@ import os
 import subprocess
 
 import numpy.testing as npt
-import pytest
 from fixtures.require_check import require_serialize, require_vicar
 from fixtures.run_bin_program import run_bin
 
@@ -115,7 +114,6 @@ def test_write_image_gnu_parallel(isolated_dir, stereo_unit_test_data):
 
 @require_serialize
 @require_vicar
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.10")
 def test_write_image_log_verbose(isolated_dir, stereo_unit_test_data):
     """--log-file with --verbose (write_image used sys without importing it)."""
     run_bin(

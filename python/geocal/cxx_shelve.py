@@ -7,8 +7,10 @@
 
 from __future__ import annotations
 
+import itertools
 import os
 import os.path
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -115,5 +117,34 @@ def write_shelve(fn: str | os.PathLike[str], val: Any) -> None:
         geocal_cxx.serialize_write_binary(f, val)
     else:
         _require_jsonpickle()
-        with open(f, "w") as fh:
-            fh.write(jsonpickle.encode(val, keys=True))
+        # Encode first, then write a temporary file and rename it, so a
+        # failure leaves an existing file as it was (as the C++ writes do,
+        # serialize_function.cc).
+        _write_replacing(f, jsonpickle.encode(val, keys=True))
+
+
+_tmp_count = itertools.count()
+
+
+def _write_replacing(fname: str, txt: str) -> None:
+    """Write txt to fname through a temporary file in the same directory,
+    renamed over fname when the write is done. The same rules as the C++
+    archive writes: a symbolic link's target is replaced, a file that isn't
+    a regular file (e.g., /dev/stdout) is written directly, a new file gets
+    the usual permissions and a replaced file keeps its own."""
+    dest = os.path.realpath(fname)
+    if os.path.exists(dest) and not os.path.isfile(dest):
+        with open(fname, "w") as fh:
+            fh.write(txt)
+        return
+    tmp = f"{dest}.tmp{os.getpid()}_{next(_tmp_count)}"
+    try:
+        with open(tmp, "x") as fh:
+            fh.write(txt)
+        if os.path.exists(dest):
+            os.chmod(tmp, stat.S_IMODE(os.stat(dest).st_mode))
+        os.replace(tmp, dest)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise

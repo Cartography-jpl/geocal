@@ -63,6 +63,22 @@ void ImageGroundConnection::initialize(
     ground_mask_ = std::make_shared<CombinedGroundMask>();
 }
 
+void ImageGroundConnection::image_mask(
+    const std::shared_ptr<ImageMask>& Image_mask)
+{
+  image_mask_ = Image_mask;
+  if(!image_mask_)
+    image_mask_ = std::make_shared<CombinedImageMask>();
+}
+
+void ImageGroundConnection::ground_mask(
+    const std::shared_ptr<GroundMask>& Ground_mask)
+{
+  ground_mask_ = Ground_mask;
+  if(!ground_mask_)
+    ground_mask_ = std::make_shared<CombinedGroundMask>();
+}
+
 //-----------------------------------------------------------------------
 /// Return an array of look vector information. This is really
 /// intended for use with python. This is nline x nsamp x 2 x 3 in

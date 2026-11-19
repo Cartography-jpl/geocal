@@ -456,8 +456,9 @@ void init_orbit(nb::module_& m)
     c.def("_v_parameter_name_subset",
           [](const Orbit& self) { return self.parameter_name_subset(); });
 
-    c.def(nb::init<Time, Time>(), "Min_time"_a = Time::min_valid_time,
-          "Max_time"_a = Time::max_valid_time);
+    cxx_python_rules_nb::abstract_init<Time, Time>(
+        c, "Min_time"_a = Time::min_valid_time,
+        "Max_time"_a = Time::max_valid_time);
     c.def(
         "desc",
         [](const Orbit& self) -> decltype(auto) {

@@ -2,9 +2,8 @@ import os
 import subprocess
 
 import numpy as np
-import pytest
 from fixtures.require_check import require_serialize, require_vicar
-from fixtures.run_bin_program import make_stereo_shelf, make_stereo_tpcol, run_bin
+from fixtures.run_bin_program import make_stereo_shelf, run_bin
 
 import geocal
 
@@ -67,14 +66,13 @@ def test_sba(isolated_dir, stereo_unit_test_data):
 
 @require_serialize
 @require_vicar
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.10")
 def test_sba_save_and_log(isolated_dir, stereo_unit_test_data):
     """The --save-sba, --log-file and --verbose options (sba used pickle and
     sys without importing them)."""
     make_stereo_shelf(stereo_unit_test_data)
-    igccol = geocal.read_shelve("igc.xml")
-    dem = geocal.read_shelve("dem_initial.xml")
-    geocal.write_shelve("tpcol.xml", make_stereo_tpcol(igccol, dem))
+    run_bin(
+        "tp_collect", "--number-x", "10", "--number-y", "10", "igc.xml", "tpcol.xml"
+    )
     run_bin(
         "sba",
         "--save-sba=sba_save",

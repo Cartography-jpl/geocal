@@ -322,6 +322,36 @@ void cxx_bases(C& cls, std::initializer_list<const char*> Bases)
 }
 
 //-----------------------------------------------------------------------
+/// A constructor for an abstract class with a trampoline: use
+/// abstract_init<Args...>(cls, extra...) where nb::init<Args...>() would
+/// go. nb::init constructs the trampoline for the class itself too
+/// (the class can't be constructed, the trampoline can), so the class was
+/// constructible from python and its pure virtual functions then failed.
+/// This raises TypeError unless the python type is a subclass.
+//-----------------------------------------------------------------------
+
+template<class... Args, class C, class... Extra>
+void abstract_init(C& cls, const Extra&... extra)
+{
+  using T = C::Type;
+  using Alias = C::Alias;
+  static_assert(!std::is_same_v<T, Alias>,
+                "abstract_init is for a class with a trampoline");
+  cls.def(
+      "__init__",
+      [](nb::pointer_and_handle<T> v, Args... args) {
+        if(!nb::inst_python_derived(v.h))
+          throw nb::type_error(
+              (std::string(nb::type_name(v.h.type()).c_str()) +
+               " is abstract: only a python subclass of it can be "
+               "constructed")
+                  .c_str());
+        new(static_cast<void*>(v.p)) Alias(std::forward<Args>(args)...);
+      },
+      extra...);
+}
+
+//-----------------------------------------------------------------------
 /// The same, for a class with more than one Printable base (print_to_string
 /// is then ambiguous): use Base's. Each Printable calls the same virtual
 /// print, so any base gives the same text.

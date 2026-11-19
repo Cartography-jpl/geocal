@@ -16,6 +16,13 @@ for _i in _glob.glob(_os.path.dirname(__file__) + "/*.py"):
 # mypy can't follow the exec above, so __init__.pyi lists the modules
 # explicitly for type checkers.
 
+# The modules above import standard library modules, which "from geocal
+# import *" would then export (a script relying on that breaks when a
+# module stops importing one). Don't export them.
+for _m in ("os", "re", "math", "glob", "subprocess", "tempfile", "typing"):
+    globals().pop(_m, None)
+del _m
+
 del _i
 del _re
 del _os

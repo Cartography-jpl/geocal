@@ -175,7 +175,7 @@ void init_camera(nb::module_& m)
     c.def("_v_parameter_name_subset",
           [](const Camera& self) { return self.parameter_name_subset(); });
 
-    c.def(nb::init<>());
+    cxx_python_rules_nb::abstract_init<>(c);
     c.def(
         "desc",
         [](const Camera& self) -> decltype(auto) {

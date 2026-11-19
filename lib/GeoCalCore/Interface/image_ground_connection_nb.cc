@@ -83,21 +83,43 @@ public:
     CXX_PYTHON_RULES_NB_OVERRIDE_PURE_REFS("image_coordinate", image_coordinate,
                                            Gc);
   }
+  // By hand: the python form is f(gc) -> (ImageCoordinate, bool), not the
+  // C++ output arguments (review pass 2, 3.6).
   void image_coordinate_with_status(const GroundCoordinate& Gc,
                                     ImageCoordinate& OUTPUT2,
                                     bool& OUTPUT) const override
   {
-    CXX_PYTHON_RULES_NB_OVERRIDE_REFS("image_coordinate_with_status",
-                                      image_coordinate_with_status, Gc, OUTPUT2,
-                                      OUTPUT);
+    constexpr uint64_t nb_hash =
+        nanobind::detail::str_hash("image_coordinate_with_status");
+    nanobind::detail::ticket nb_ticket(
+        nb_trampoline, "image_coordinate_with_status", nb_hash, false);
+    if(nb_ticket.key.is_valid()) {
+      auto r = nanobind::cast<std::pair<ImageCoordinate, bool>>(
+          cxx_python_rules_nb::call_override(
+              nb_trampoline.base().attr(nb_ticket.key), Gc));
+      OUTPUT2 = r.first;
+      OUTPUT = r.second;
+    } else
+      NBBase::image_coordinate_with_status(Gc, OUTPUT2, OUTPUT);
   }
+  // By hand: the python form is f(gc) -> (ImageCoordinate, bool), not the
+  // C++ output arguments (review pass 2, 3.6).
   void image_coordinate_extended(const GroundCoordinate& Gc,
                                  ImageCoordinate& OUTPUT2,
                                  bool& OUTPUT) const override
   {
-    CXX_PYTHON_RULES_NB_OVERRIDE_REFS("image_coordinate_extended",
-                                      image_coordinate_extended, Gc, OUTPUT2,
-                                      OUTPUT);
+    constexpr uint64_t nb_hash =
+        nanobind::detail::str_hash("image_coordinate_extended");
+    nanobind::detail::ticket nb_ticket(
+        nb_trampoline, "image_coordinate_extended", nb_hash, false);
+    if(nb_ticket.key.is_valid()) {
+      auto r = nanobind::cast<std::pair<ImageCoordinate, bool>>(
+          cxx_python_rules_nb::call_override(
+              nb_trampoline.base().attr(nb_ticket.key), Gc));
+      OUTPUT2 = r.first;
+      OUTPUT = r.second;
+    } else
+      NBBase::image_coordinate_extended(Gc, OUTPUT2, OUTPUT);
   }
   blitz::Array<double, 2>
   image_coordinate_jac_cf(const CartesianFixed& Gc) const override
@@ -273,15 +295,13 @@ void init_image_ground_connection(nb::module_& m)
     // Abstract: only a python subclass can be constructed. The images and
     // masks may be None; the Dem may not (triage #67: under SWIG a bad
     // argument to initialize crashed).
-    c.def(nb::init<>());
-    c.def(nb::init<const std::shared_ptr<Dem>&,
-                   const std::shared_ptr<RasterImage>&,
-                   const std::shared_ptr<RasterImageMultiBand>&,
-                   const std::string&, const std::shared_ptr<ImageMask>&,
-                   const std::shared_ptr<GroundMask>&>(),
-          "d"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a,
-          "Img_mask"_a.none() = nb::none(),
-          "Ground_mask"_a.none() = nb::none());
+    cxx_python_rules_nb::abstract_init<>(c);
+    cxx_python_rules_nb::abstract_init<
+        const std::shared_ptr<Dem>&, const std::shared_ptr<RasterImage>&,
+        const std::shared_ptr<RasterImageMultiBand>&, const std::string&,
+        const std::shared_ptr<ImageMask>&, const std::shared_ptr<GroundMask>&>(
+        c, "d"_a, "Img"_a.none(), "Img_mb"_a.none(), "Title"_a,
+        "Img_mask"_a.none() = nb::none(), "Ground_mask"_a.none() = nb::none());
     c.def(
         "initialize",
         [](ImageGroundConnection& self, const std::shared_ptr<Dem>& D,

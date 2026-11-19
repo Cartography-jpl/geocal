@@ -230,27 +230,23 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Mask to apply to image.
+  /// Mask to apply to image. Setting a null pointer (None in python)
+  /// sets an empty CombinedImageMask, i.e., no mask.
   //-----------------------------------------------------------------------
 
   virtual std::shared_ptr<ImageMask> image_mask() const { return image_mask_; }
-  virtual void image_mask(const std::shared_ptr<ImageMask>& Image_mask)
-  {
-    image_mask_ = Image_mask;
-  }
+  virtual void image_mask(const std::shared_ptr<ImageMask>& Image_mask);
 
   //-----------------------------------------------------------------------
-  /// Mask to apply to ground.
+  /// Mask to apply to ground. Setting a null pointer (None in python)
+  /// sets an empty CombinedGroundMask, i.e., no mask.
   //-----------------------------------------------------------------------
 
   virtual std::shared_ptr<GroundMask> ground_mask() const
   {
     return ground_mask_;
   }
-  virtual void ground_mask(const std::shared_ptr<GroundMask>& Ground_mask)
-  {
-    ground_mask_ = Ground_mask;
-  }
+  virtual void ground_mask(const std::shared_ptr<GroundMask>& Ground_mask);
 
   //-----------------------------------------------------------------------
   /// Not all ImageGroundConnection has a time associated with each

@@ -5,6 +5,7 @@ import logging
 import math
 import shutil
 import subprocess
+import sys
 
 version = "September 16, 2013"
 usage='''Usage: 

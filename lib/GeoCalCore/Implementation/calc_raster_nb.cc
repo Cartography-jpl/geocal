@@ -58,12 +58,16 @@ void init_calc_raster(nb::module_& m)
     nb::class_<CalcRaster, RasterImageVariable, PyCalcRaster> c(m, "CalcRaster",
                                                                 doc());
     // Abstract: only a python subclass can be constructed.
-    c.def(nb::init<int>(), "Number_tile"_a = 4);
-    c.def(nb::init<int, int, int>(), "Nline"_a, "Nsamp"_a, "Number_tile"_a = 4);
-    c.def(nb::init<int, int, int, int, int>(), "Nline"_a, "Nsamp"_a,
-          "Ntileln"_a, "Ntilesmp"_a, "Number_tile"_a = 4);
-    c.def(nb::init<const MapInfo&, int>(), "Mi"_a, "Number_tile"_a = 4);
-    c.def(nb::init<const RasterImage&, int>(), "Img"_a, "Number_tile"_a = 4);
+    cxx_python_rules_nb::abstract_init<int>(c, "Number_tile"_a = 4);
+    cxx_python_rules_nb::abstract_init<int, int, int>(c, "Nline"_a, "Nsamp"_a,
+                                                      "Number_tile"_a = 4);
+    cxx_python_rules_nb::abstract_init<int, int, int, int, int>(
+        c, "Nline"_a, "Nsamp"_a, "Ntileln"_a, "Ntilesmp"_a,
+        "Number_tile"_a = 4);
+    cxx_python_rules_nb::abstract_init<const MapInfo&, int>(
+        c, "Mi"_a, "Number_tile"_a = 4);
+    cxx_python_rules_nb::abstract_init<const RasterImage&, int>(
+        c, "Img"_a, "Number_tile"_a = 4);
     c.def_prop_ro("number_tile", &CalcRaster::number_tile, doc("number_tile"));
     c.def_prop_ro("data", nb::overload_cast<>(&CalcRaster::data_ptr),
                   doc("data_ptr"));

@@ -128,6 +128,8 @@ public:
 			   blitz::Array<double, 1>& Pixel_x_coordinate,
 			   blitz::Array<double, 1>& Pixel_y_coordinate) const
   {
+    if(!blitz::all(Pixel_x_index.shape() == Pixel_y_index.shape()))
+      throw Exception("Pixel_x_index and Pixel_y_index need to be the same shape");
     Pixel_x_coordinate.resize(Pixel_x_index.shape());
     Pixel_y_coordinate.resize(Pixel_x_index.shape());
     Pixel_x_coordinate = param(0) + (Pixel_x_index + 0.5) * param(1) + 
@@ -140,6 +142,8 @@ public:
 			   blitz::Array<double, 2>& Pixel_x_coordinate,
 			   blitz::Array<double, 2>& Pixel_y_coordinate) const
   {
+    if(!blitz::all(Pixel_x_index.shape() == Pixel_y_index.shape()))
+      throw Exception("Pixel_x_index and Pixel_y_index need to be the same shape");
     Pixel_x_coordinate.resize(Pixel_x_index.shape());
     Pixel_y_coordinate.resize(Pixel_x_index.shape());
     Pixel_x_coordinate = param(0) + (Pixel_x_index + 0.5) * param(1) + 
@@ -167,6 +171,8 @@ public:
 			   blitz::Array<double,1>& Pixel_x_index,
 			   blitz::Array<double,1>& Pixel_y_index) const
   {
+    if(!blitz::all(Pixel_x_coordinate.shape() == Pixel_y_coordinate.shape()))
+      throw Exception("Pixel_x_coordinate and Pixel_y_coordinate need to be the same shape");
     Pixel_x_index.resize(Pixel_x_coordinate.shape());
     Pixel_y_index.resize(Pixel_y_coordinate.shape());
     Pixel_x_index = (param(5) * (Pixel_x_coordinate - param(0)) - 
@@ -181,6 +187,8 @@ public:
 			   blitz::Array<double,2>& Pixel_x_index,
 			   blitz::Array<double,2>& Pixel_y_index) const
   {
+    if(!blitz::all(Pixel_x_coordinate.shape() == Pixel_y_coordinate.shape()))
+      throw Exception("Pixel_x_coordinate and Pixel_y_coordinate need to be the same shape");
     Pixel_x_index.resize(Pixel_x_coordinate.shape());
     Pixel_y_index.resize(Pixel_y_coordinate.shape());
     Pixel_x_index = (param(5) * (Pixel_x_coordinate - param(0)) - 

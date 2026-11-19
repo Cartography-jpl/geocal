@@ -352,6 +352,10 @@ public:
     const blitz::Array<double, N>& Height_ellipsoid) const
   {
     check_valid();
+    // A blitz expression reads its arrays over the first one's shape
+    if(!blitz::all(Latitude.shape() == Longitude.shape()) ||
+       !blitz::all(Latitude.shape() == Height_ellipsoid.shape()))
+      throw Exception("Latitude, Longitude and Height_ellipsoid need to be the same shape");
     typedef blitz::Array<double, N> T;
     T x((Latitude - latitude_offset) / latitude_scale);
     T y((Longitude - longitude_offset) / longitude_scale);

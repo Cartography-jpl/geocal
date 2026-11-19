@@ -81,6 +81,19 @@ MapInfo::MapInfo(const std::shared_ptr<CoordinateConverter>& Conv,
 }
 
 //-----------------------------------------------------------------------
+/// Coordinate converter used by map projection. A default constructed
+/// MapInfo has none, and this throws.
+//-----------------------------------------------------------------------
+
+const CoordinateConverter& MapInfo::coordinate_converter() const
+{
+  if(!conv_)
+    throw Exception("MapInfo has no coordinate converter (it was default "
+                    "constructed)");
+  return *conv_;
+}
+
+//-----------------------------------------------------------------------
 /// We need special handling for maps that are crossing the
 /// dateline. For most projections this isn't an issue - we just pick
 /// one that doesn't do anything in particular crossing the dateline.
@@ -141,7 +154,7 @@ void MapInfo::coordinate(const GroundCoordinate& Gc, double& Pixel_x_index,
                          double& Pixel_y_index) const
 {
   double x, y, height;
-  conv_->convert_to_coordinate(Gc, x, y, height);
+  coordinate_converter().convert_to_coordinate(Gc, x, y, height);
   coordinate_to_index(x, y, Pixel_x_index, Pixel_y_index);
 }
 
@@ -149,7 +162,7 @@ void MapInfo::coordinate(const Geodetic& Gc, double& Pixel_x_index,
                          double& Pixel_y_index) const
 {
   double x, y, height;
-  conv_->convert_to_coordinate(Gc, x, y, height);
+  coordinate_converter().convert_to_coordinate(Gc, x, y, height);
   coordinate_to_index(x, y, Pixel_x_index, Pixel_y_index);
 }
 
@@ -209,7 +222,7 @@ MapInfo::ground_coordinate(double Pixel_x_index, double Pixel_y_index) const
 {
   double x, y;
   index_to_coordinate(Pixel_x_index, Pixel_y_index, x, y);
-  return conv_->convert_from_coordinate(x, y);
+  return coordinate_converter().convert_from_coordinate(x, y);
 }
 
 //-----------------------------------------------------------------------
@@ -325,7 +338,10 @@ void MapInfo::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
   Os << "Coordinate: \n";
-  opad << coordinate_converter() << "\n";
+  if(conv_)
+    opad << *conv_ << "\n";
+  else
+    opad << "None (a default constructed MapInfo)\n";
   opad.strict_sync();
   Os << "ULC:       (" << ulc_x() << ", " << ulc_y() << ")\n"
      << "LRC:       (" << lrc_x() << ", " << lrc_y() << ")\n"

@@ -461,6 +461,21 @@ AirMSPI tests in the MSPI-Shared build.
 - `write_shelve` of a `.json` file writes a temporary file and renames it,
   so a failed write leaves the old file as it was (the `.xml` and `.bin`
   writes already did).
+- The python class for the C++ `GeoCal::Exception` is `GeoCalException`
+  (it was `Exception`, so `from geocal import *` replaced python's builtin
+  `Exception`, and `except Exception:` then raised `TypeError`). A C++
+  exception still reaches python as `RuntimeError` (or `TypeError`), with the
+  `GeoCalException` as its `cpp_exception` attribute.
+- Calls that crashed on an object without the data they need now raise
+  `RuntimeError`: `MapInfo()`'s `resolution_*`, `ground_coordinate` and
+  `change_to_geodetic*` (printing it works), `change_to_geodetic*` on a raster
+  image without map info, a default `LocalRectangularCoordinate`, the
+  `naif_code` of a default `RsmAdjustableParameterA`/`B`,
+  `RsmDirectCovarianceA` and `RsmIndirectCovarianceB`, and
+  `MeasuredTimeTable`, `OrbitQuaternionList` and `VicarArgument` given an
+  empty list. `GdalBase().has_map_info` is `False`.
+  `TiePointCollection.data_array` of an empty collection is an array with no
+  rows, and a tie point without a ground location gets NaN there.
 - `from geocal import *` no longer gives the standard library modules `os`,
   `re`, `math`, `glob`, `subprocess`, `tempfile` and `typing`: import them.
 - The `AutoDerivative` forms of `convert_position_and_velocity` return

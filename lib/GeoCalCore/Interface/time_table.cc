@@ -291,6 +291,8 @@ MeasuredTimeTable::MeasuredTimeTable(const std::vector<Time>& Time_list,
                                      int Min_line)
   : min_line_(Min_line), tlist(Time_list)
 {
+  if(tlist.size() < 2)
+    throw Exception("MeasuredTimeTable needs at least two times");
   for(int i = 0; i < static_cast<int>(tlist.size()) - 1; ++i) {
     if(tlist[static_cast<std::size_t>(i) + 1] <=
        tlist[static_cast<std::size_t>(i)])

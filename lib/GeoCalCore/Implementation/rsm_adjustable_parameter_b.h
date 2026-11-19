@@ -34,7 +34,12 @@ public:
   }
   virtual bool has_ground_coordinate_parameter() const;
   virtual void print(std::ostream& Os) const;
-  virtual int naif_code() const { return cconv->naif_code(); }
+  virtual int naif_code() const
+  {
+    if(!cconv)
+      throw Exception("No coordinate converter (default constructed)");
+    return cconv->naif_code();
+  }
   virtual void naif_code(int Naif_code);
   int number_parameter() const
   {

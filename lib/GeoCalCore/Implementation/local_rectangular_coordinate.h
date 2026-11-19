@@ -74,10 +74,7 @@ public:
   LocalRectangularCoordinate(const std::shared_ptr<LocalRcParameter>& P,
                              const GroundCoordinate& Gc);
   std::shared_ptr<CartesianFixed> convert_to_cf() const override;
-  int naif_code() const override
-  {
-    return parameter->cf_prototype->naif_code();
-  }
+  int naif_code() const override { return param().cf_prototype->naif_code(); }
   void print(std::ostream& Os) const override
   {
     Os << "LocalRectangularCoordinate (" << position[0] << ", " << position[1]
@@ -89,6 +86,13 @@ public:
   //-----------------------------------------------------------------------
 
   std::shared_ptr<LocalRcParameter> parameter;
+
+  //-----------------------------------------------------------------------
+  /// The parameters; throws if there are none (a default constructed
+  /// LocalRectangularCoordinate).
+  //-----------------------------------------------------------------------
+
+  const LocalRcParameter& param() const;
 
   //-----------------------------------------------------------------------
   /// Position

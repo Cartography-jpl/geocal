@@ -201,6 +201,14 @@ void LocalRcParameter::check_rc_assumption(const ImageGroundConnection& Igc,
             << dotb(smp_dir, ln_dir) << "\n";
 }
 
+const LocalRcParameter& LocalRectangularCoordinate::param() const
+{
+  if(!parameter)
+    throw Exception("LocalRectangularCoordinate has no LocalRcParameter (it "
+                    "was default constructed)");
+  return *parameter;
+}
+
 LocalRectangularCoordinate::LocalRectangularCoordinate(
     const std::shared_ptr<LocalRcParameter>& P, const GroundCoordinate& Gc)
   : parameter(P)
@@ -217,21 +225,23 @@ LocalRectangularCoordinate::LocalRectangularCoordinate(
     throw Exception(
         "Naif code of Gc doesn't match that of the LocalRcParameter");
   std::array<double, 3> t{};
-  t[0] = cf->position[0] - parameter->cf_offset[0];
-  t[1] = cf->position[1] - parameter->cf_offset[1];
-  t[2] = cf->position[2] - parameter->cf_offset[2];
-  mul(parameter->cf_to_rc, t, position);
+  const LocalRcParameter& p = param();
+  t[0] = cf->position[0] - p.cf_offset[0];
+  t[1] = cf->position[1] - p.cf_offset[1];
+  t[2] = cf->position[2] - p.cf_offset[2];
+  mul(p.cf_to_rc, t, position);
 }
 
 std::shared_ptr<CartesianFixed>
 LocalRectangularCoordinate::convert_to_cf() const
 {
+  const LocalRcParameter& p = param();
   std::array<double, 3> t{};
-  mul_t(parameter->cf_to_rc, position, t);
-  t[0] += parameter->cf_offset[0];
-  t[1] += parameter->cf_offset[1];
-  t[2] += parameter->cf_offset[2];
-  return parameter->cf_prototype->create(t);
+  mul_t(p.cf_to_rc, position, t);
+  t[0] += p.cf_offset[0];
+  t[1] += p.cf_offset[1];
+  t[2] += p.cf_offset[2];
+  return p.cf_prototype->create(t);
 }
 
 ArrayAd<double, 1>

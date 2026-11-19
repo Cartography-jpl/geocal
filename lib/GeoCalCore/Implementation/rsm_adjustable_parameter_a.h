@@ -66,7 +66,12 @@ public:
   static std::shared_ptr<RsmAdjustableParameterA>
   read_tre_string(const std::string& Tre_in);
   void print(std::ostream& Os) const override;
-  int naif_code() const override { return cconv->naif_code(); }
+  int naif_code() const override
+  {
+    if(!cconv)
+      throw Exception("No coordinate converter (default constructed)");
+    return cconv->naif_code();
+  }
   void naif_code(int Naif_code) override;
 private:
   std::shared_ptr<LocalRcConverter> cconv;

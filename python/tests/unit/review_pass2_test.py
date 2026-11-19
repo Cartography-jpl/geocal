@@ -1,6 +1,6 @@
 # The confirmed findings of review pass 2
 # (claude_notes/code_review_pass2_2026-11-18.md, section 3), as tests written
-# before the fixes (step R0 of its fix plan). Each is a strict xfail until its
+# before the fixes (step R0 of its fix plan), each a strict xfail until its
 # fix removes the mark. Calls that crash the process run in a subprocess, so
 # a crash is an ordinary test failure.
 import gc
@@ -191,13 +191,11 @@ def test_image_coordinate_with_status_override():
 # --- 3.7: calls on an object in its default state ---
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.7")
 @pytest.mark.parametrize(
     "calls",
     [
         pytest.param(
             [
-                "str(MapInfo())",
                 "MapInfo().resolution_meter",
                 "MapInfo().resolution_x",
                 "MapInfo().resolution_y",
@@ -247,19 +245,20 @@ def test_default_state_calls_raise(calls):
     check_no_crash(each_raises_runtime_error(*calls))
 
 
-# --- 3.8 and 3.9: empty input and a None the C++ doesn't take ---
+def test_default_map_info_prints():
+    # Printing works (it says there is no coordinate converter)
+    check_no_crash("assert 'None' in str(MapInfo())\n")
 
 
-X38 = pytest.mark.xfail(strict=True, reason="review pass 2, 3.8")
+# --- 3.8 and 3.9: empty input ---
 
 
 @pytest.mark.parametrize(
     "call",
     [
-        pytest.param("MeasuredTimeTable([])", marks=X38),
-        pytest.param("OrbitQuaternionList([])", marks=X38),
-        pytest.param("VicarArgument([])", marks=X38),
-        # Fixed by R2 (linear_least_squares checks for an empty matrix)
+        "MeasuredTimeTable([])",
+        "OrbitQuaternionList([])",
+        "VicarArgument([])",
         "read_shelve(GOLDEN_RMS).fit_start(np.zeros((0, 0)))",
     ],
 )
@@ -268,14 +267,18 @@ def test_empty_input_raises(unit_test_data, call):
     check_no_crash(code + each_raises_runtime_error(call))
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.9")
 def test_tie_point_data_array_none():
-    # After the fix None isn't accepted (TypeError) or the C++ throws
-    # (RuntimeError); either way no crash.
+    # None is "no reference image", which is valid. The crash was the empty
+    # collection (and, the same way, a tie point without a ground location).
     check_no_crash(
-        "try:\n    TiePointCollection().data_array(None)\n"
-        "except (TypeError, RuntimeError):\n    pass\n"
-        "else:\n    raise SystemExit('did not raise')\n"
+        "d = TiePointCollection().data_array(None)\n"
+        "assert d.shape == (0, 5)\n"
+        "tc = TiePointCollection()\n"
+        "t = TiePoint(1)\n"
+        "t.image_coordinate(0, ImageCoordinate(1, 2))\n"
+        "tc.append(t)\n"
+        "d = tc.data_array(None)\n"
+        "assert d.shape == (1, 9) and np.isnan(d[0, 2]) and d[0, 5] == 1\n"
     )
 
 
@@ -314,7 +317,6 @@ def test_json_write_permissions_and_link(isolated_dir):
 # --- 3.12: the star import doesn't replace Exception or export modules ---
 
 
-@pytest.mark.xfail(strict=True, reason="review pass 2, 3.12")
 def test_star_import_keeps_builtin_exception():
     check_no_crash(
         "try:\n    raise ValueError('x')\nexcept Exception:\n    pass\n"

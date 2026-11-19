@@ -64,13 +64,23 @@ public:
   /// be thrown.
   //-----------------------------------------------------------------------
 
-  virtual void change_to_geodetic360() { map_info_->change_to_geodetic360(); }
+  virtual void change_to_geodetic360()
+  {
+    if(!has_map_info())
+      throw Exception("Do not have MapInfo for this RasterImage");
+    map_info_->change_to_geodetic360();
+  }
 
   //-----------------------------------------------------------------------
   /// Change back to -180 to 180
   //-----------------------------------------------------------------------
 
-  virtual void change_to_geodetic() { map_info_->change_to_geodetic(); }
+  virtual void change_to_geodetic()
+  {
+    if(!has_map_info())
+      throw Exception("Do not have MapInfo for this RasterImage");
+    map_info_->change_to_geodetic();
+  }
 
   //-----------------------------------------------------------------------
   /// Simple test to see if we are Geodetic360, sometimes class need

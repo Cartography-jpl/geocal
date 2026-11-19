@@ -99,8 +99,8 @@ def test_eci_surface_intersect_approximate():
 def test_exception_what():
     # A short message used to come back with garbage appended ("hiah",
     # dangling pointer from a temporary std::string), fixed in Phase 1
-    assert geocal.Exception("hi").what() == "hi"
-    e = geocal.Exception("a longer message here")
+    assert geocal.GeoCalException("hi").what() == "hi"
+    e = geocal.GeoCalException("a longer message here")
     assert e.what() == "a longer message here"
 
 

@@ -91,10 +91,11 @@ public:
           int Number_y_pixel, bool Is_point = false);
 
   //-----------------------------------------------------------------------
-  /// Coordinate converter used by map projection.
+  /// Coordinate converter used by map projection. A default constructed
+  /// MapInfo has none, and this throws.
   //-----------------------------------------------------------------------
 
-  const CoordinateConverter& coordinate_converter() const { return *conv_; }
+  const CoordinateConverter& coordinate_converter() const;
 
   void change_to_geodetic360();
   void change_to_geodetic();

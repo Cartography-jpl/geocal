@@ -434,6 +434,9 @@ bool GeoCal::gdal_has_map_info(const std::string& Fname)
 
 bool GdalBase::has_map_info() const
 {
+  // No dataset: default constructed, or closed
+  if(!data_set_)
+    return false;
   if(!data_set_->GetProjectionRef() ||
      std::string(data_set_->GetProjectionRef()).empty())
     return false;

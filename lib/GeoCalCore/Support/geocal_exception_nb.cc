@@ -14,7 +14,9 @@ void init_geocal_exception(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Exception");
-    nb::class_<Exception> c(m, "Exception", doc(), nb::dynamic_attr());
+    // Not "Exception", which "from geocal import *" would put in place of
+    // the python builtin (review pass 2, 3.12).
+    nb::class_<Exception> c(m, "GeoCalException", doc(), nb::dynamic_attr());
     c.def(nb::new_([](const std::string& W) {
             return std::make_shared<Exception>(W);
           }),

@@ -164,6 +164,9 @@ protected:
 
   void initialize()
   {
+    if(orbit_data_map.empty())
+      throw Exception(
+          "OrbitQuaternionList needs at least one orbit data point");
     min_tm = orbit_data_map.begin()->first;
     max_tm = orbit_data_map.rbegin()->first;
   }

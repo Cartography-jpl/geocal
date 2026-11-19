@@ -48,6 +48,8 @@ using namespace GeoCal;
 VicarArgument::VicarArgument(int Argc, char** Argv,
                              bool Copy_primary_input_label)
 {
+  if(Argc < 1)
+    throw Exception("VicarArgument needs at least the program name (argv[0])");
 #ifdef HAVE_VICAR_RTL
   if(!zvzinit(Argc, Argv))
     throw Exception("Call to zvzinit failed");

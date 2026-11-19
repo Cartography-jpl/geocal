@@ -379,7 +379,9 @@ Each needs a line in `RELEASE_NOTES_2.0.md`.
   `installcheck` is what shows the read is gone.
 * **B1. §4.1**, in `blitz_array.h` (skeleton too, §11.2 row), then the overload order and the `double` overload of
   `RasterImageMultiBand.write`. Then check for other C++ array overloads that are not bound: for each bound
-  method with an integer array parameter, look in the header for a `double` overload of the same name. Run the whole python
+  method with an integer array parameter, look in the header for a `double` overload of the same name (done by the other session
+  on 2026-11-19, over every integer or `bool` `blitz::Array` parameter in the bound headers of `lib/`:
+  `RasterImageMultiBand.write` is the only one; not checked again here). Run the whole python
   test suite: a test that passes a float array for an integer parameter is a place 1.x truncated, to be looked
   at, not silenced.
 * **B2. §4.2, §4.3, §4.4**: the constructors, weak references, the missing `dynamic_attr`.

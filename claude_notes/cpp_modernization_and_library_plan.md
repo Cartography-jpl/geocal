@@ -3650,6 +3650,7 @@ yet there:
 | **The same review: no sample** of an enum, a `%rename`d name, a two-parameter class template, a class derived from a `std::vector` of pointers, or python operators (`__truediv__`, `__neg__`, comparisons) | — | ~~Samples for the ones a new project would meet (enum, rename, operators)~~ Done 2026-11-16 (skeleton `11b4d01`, `binding_patterns_sample.h`): enum, rename, operators, two-parameter template |
 | **The same review: the copy back to geocal.** geocal's Phase 6 copies `cxx_python_rules/` | None of the rows above that change `serialize_function.cc`, `serialize_shared_ptr.h`, `serialize_support.h.sample`, `script/` is in the skeleton yet (its code is as of 2026-11-09) | ~~Take them before geocal's Phase 6 step 1 (Phase 6 "Before starting" 3), and the shelve shim rehearsal of geocal's Phase 6 "Pickles and shelves"~~ Done 2026-11-16 (skeleton `cc41fb7`; the shim `a8b7ebe`, a stub `skeleton_swig` package) |
 | **The same review:** is the skeleton's nanobind code tested on python 3.14 with gcc 16 and Boost 1.92 (geocal's default env)? Its locks are python 3.13; the canary's record names only the C++ tests | — | ~~Build and run its python tests in geocal's `build-pixi` env; record it~~ Done 2026-11-16 (log): passes in a copy of geocal's env plus nanobind 3.1 |
+| **Review pass 2 (2026-11-18):** `to_numpy` keeps `self` alive only for a view of memory blitz doesn't own (a copy doesn't keep a file open); `abstract_init` for abstract classes with a trampoline; §3.13: `director_load` hands python an unconstructed object and leaves a `pending_director` entry if construction or the `__dict__` update throws (not changed in geocal) | The skeleton has step 7's keep-everything form, no `abstract_init`, the same `director_load` | Take geocal's `blitz_array.h` and `cxx_python_rules_nb.h` changes with tests; fix §3.13 there (with a test whose `__dict__` can't be restored), then geocal copies it back |
 
 Still true and not new: until geocal's Phase 6, geocal copies only from the
 skeleton's last SWIG commit `277b657` (Phase 0 step 4a), so none of the
@@ -3781,7 +3782,14 @@ other repositories.
   `nanobind/stub_postprocess.py` (C++ bases, `GenericObject` through
   `register_type`'s `_cxx_generic_object`, python added members, vector
   arguments, `_v_` property types; `NB_STUB_*` variables), run by
-  `nanobind.am` after stubgen with `-P`.
+  `nanobind.am` after stubgen with `-P`. Review pass 2 (2026-11-18) changed
+  the step 7 fix and added more: `to_numpy` keeps `self` only for memory
+  blitz doesn't own (`BlockMember`; `3051bb11`), so a held copy no longer
+  keeps a file open; `cxx_python_rules_nb::abstract_init` (`7f9d8773`), an
+  abstract class with a trampoline that raises `TypeError` unless
+  constructed as a python subclass; the unchecked array conversion
+  documented (`a262b5b9`). Pass 2's §3.13 (`director_load` not exception
+  safe) is to be fixed in the skeleton first and copied back (§11.2 row).
 * **The 2.0 env manifests no longer use `afids-development-tools`**
   (2026-11-17, `0070e53b`, not pushed): env/linux, env/gcc14, env/newest and
   env/osx list its dependencies instead, without `swig` (and without `gsl`,

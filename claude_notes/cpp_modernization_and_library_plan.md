@@ -2852,6 +2852,14 @@ then a fix plan, before moving on. The skeleton needed three after its phases
    *2026-11-13:* also what Phases 3–5 changed in `lib/` (the GSL
    replacements, `std::optional`/`std::array`, the pointer conversion), from
    the diff since pass 1; otherwise no review sees that code.
+   *2026-11-18:* written by the Fable session (geocal-repo-a6),
+   `code_review_pass2_2026-11-18.md`; fixes R0–R8 by the Opus session.
+   **Then a re-review (maintainer, 2026-11-18):** when R0–R8 are done and
+   rifle's Phase 6 results are merged, the Fable session reviews again:
+   (a) each finding of pass 2 checked as fixed (the fix and its test), and
+   (b) a fresh review of everything in pass 2's scope, for issues pass 2
+   didn't find (including what the fixes and rifle's commits changed).
+   Its findings get a fix plan like pass 2's before the tag and Phase 7a.
 3. **A last pass focused on the boundaries**: I/O errors, the environment
    (minimum versions actually built), copied files, star imports, as the
    skeleton's third pass did.

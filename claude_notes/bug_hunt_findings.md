@@ -45,6 +45,7 @@ and not chased (decision 5).
 | 16 | `VicarInterface` (`python/geocal/vicar_interface.py:160`) makes its temporary directory in the current directory (`tempfile.mkdtemp(dir="./")`), so every VICAR procedure call fails with `PermissionError` from a directory that can't be written. The same file leaves a pipe unclosed (`:202`, `ResourceWarning` in python development mode), and three `multiprocessing` pools in the tests' code paths are never closed | E | ENV | py | old | confirmed (`vicar_wrap_test.py` from a read-only directory; the warnings by `PYTHONDEVMODE=1`) | F1 (python tests from a read-only directory) |
 | 17 | **`QuickBirdTimeTable.time(ic)` can't be called.** Its binding binds the C++ function as it is, with the two results as arguments (`quickbird_time_table_nb.cc:25`: `time(Ic, T, F)`), which hides the base class's `time(Ic)` that returns `(Time, FrameCoordinate)`. `TypeError` in 2.0; 1.28 returns the pair. Every other time table is right | A | V | py | **new** | confirmed (`0017`) | F6 |
 | 18 | One pixel can't be written with a float value: `image.write(line, sample, 1.5)` raises `TypeError` for every image class. C++ has `write(int, int, double)` (`raster_image.h:250`) and only the `int` form is bound, in 1.28 too. (An array works.) It fails loudly, so nothing is lost | A | V | py | old | confirmed (`0018`) | F6 |
+| 19 | Reading an archive whose object fails to load (a `CartLabMultifile` whose directory is gone, an `HdfFile` whose file is gone) leaks the half-made object: 888 and 119 bytes per read. Boost allocates the object, `load` throws, and nothing frees it. An error path, and small | L | ENV | py | old (pass 2 §3.13 noted the python subclass form of this) | valgrind (`cart_lab_multifile/load_missing_directory`, `hdf_file/serialization_missing_file`, `serialize_all/round_trip`) | F1 (leak check) |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Findings 3 to 6 are in classes the earlier probe
@@ -136,7 +137,7 @@ as `installcheck` runs them, in a changed environment).
 | 2 | The 212 C++ suites under valgrind memcheck | 196 clean. 2 can't run (they provoke `bad_alloc`, which valgrind can't throw). 13 with reports: findings 13 and 14; a test that prints an array it just resized; the rest inside the VICAR library (uninitialized padding written to files, `convert_to_text`), which is not geocal's code. `resampler` (the longest) not finished when this was written |
 | 3 | The 212 C++ suites with traps on invalid, divide by zero and overflow | 16 suites trap. Findings 7 and 9, and 8 by reading. The others, each read: NaN used on purpose as "missing" (`Resampler`), tests that feed NaN or zero on purpose (`map_info/scale_errors`, the least squares and root tests), a value computed and then discarded (`acos` at 1 in the quaternion interpolation, before the small angle branch; `(b8 - b1) / b1` inside a `where` in the cloud mask), a constant image in the matchers (clean failure). `rsm_nitf` fails because its python child inherits the traps. **Python tests: not possible this way**: `import geocal` traps inside `yaml`, which makes infinity on purpose |
 | 4 | More sanitizer checks (clang's implicit conversion), pattern-filled stack | **Not done.** Both need a new build. In their place: the python tests with `MALLOC_PERTURB_=165`, which fills heap memory with a pattern (checked: `MapInfo().transform` shows the pattern): 2017 passed, so no python test's result depends on uninitialized heap memory. The conversion sanitizer is proposed for F2, where the conversion warnings are read anyway |
-| 5 | Leak checking | valgrind's leak check over the C++ suites: see below |
+| 5 | Leak checking | valgrind's leak check (memory definitely lost) over the C++ suites: 205 of 211 clean (`resampler` not finished). Finding 19 in three suites; 184 bytes lost per open inside the VICAR GDAL plugin (`VicarFile::set_metadata`, the GCP names); the two `bad_alloc` suites can't run. The sanitizer's leak check was not used: `build-asan`'s `geocal_test_all` is from 2026-11-16 and rebuilding it means building in a shared directory |
 | 6 | Random order | C++: 212 of 212 with `--random=7` (checked that the order changes). Python: 2017 passed with seeds 11 and 222 (and one seed by the other session). "Each suite twice in one process" not done: neither test framework can repeat a suite without a plugin |
 | 7 | The python tests in changed environments | German locale (`setlocale(LC_ALL)` in every process): 23 fail, findings 11 and 12, and 13 tests that only look for English system error text. Time zone `Asia/Kolkata` and a temporary directory named `tmp dir é`: 2017 passed. `PYTHONDEVMODE=1`, `HOME` unset, run from a read-only directory: 19 fail, finding 16, and 16 `undefined_names_test.py` cases whose `ruff` call wants a cache directory in the current directory (a weakness of the test) |
 | 8 | Results compared across builds | Moved to F5, which makes the list of calls it needs |
@@ -183,6 +184,42 @@ rerun show only what is new (a job for the fix work if the script is kept).
 
 **A check that would have misled:** section A compares what 1.28 *documents* as a default, not what it does. Taken
 at face value it reported a changed camera default; the run-time comparison showed there was none.
+
+### F10.1: every test expectation changed (2026-11-19, the Fable session, tree `7b48e822`)
+
+Tool: `expected_changes.py BASE`, which reads `git diff BASE..HEAD` of the tests and keeps the hunks where a
+checking line was removed or the numbers of the hunk changed, or an `xfail`, skip or `expected_failures` line
+came or went. A hunk whose removed and added lines hold the same numbers is taken as syntax and left out.
+
+| Range | Hunks kept | Read |
+|---|---|---|
+| `swig-final..HEAD` (Phase 6 and the reviews; the range the plan names) | 32 in 12 files, all python | All |
+| `phaseT-tests..HEAD` (everything since the tests were written: the triage fixes, Phases 1 to 6) | 145 in 62 files: 86 with changed numbers, 46 with marks, 28 with checks removed | All 57 C++ hunks with changed numbers, and all 25 python hunks outside the `swig_*` binding tests |
+
+**Result: no expected value changed without a recorded reason.** Each change is one of:
+* syntax that moved a number to another line (`boost::optional` to `std::optional`, `find(...) != npos` to
+  `contains`, Blitz for `multi_array`);
+* a triage fix, with the row named in the commit and the release notes: `pan_sharpen`'s four values and
+  `raster_subsample`'s map corner (rows 31, 32), the pyramid matcher's tolerances from 1.5 to 0.1 pixel (29, 30),
+  `RsmAdjustableParameterA`'s count from 35 to 36 (24), the FFT output shape (38), the leap second days (5), the
+  rolling shutter round trip (6);
+* a test made stricter (`CHECK_NO_THROW` became a check of the value; `BOOST_CHECK_CLOSE` with 1e-6 became
+  `BOOST_CHECK_EQUAL`);
+* an `xfail` removed because the bug is fixed, each with its triage row;
+* SWIG's own classes and their tests gone (in `phase6_intended_changes.md`).
+
+Two things noted, neither a finding: one tolerance was loosened (`magnify_bilinear_test.cc`, the Igc round
+trip, from 1e-6 to 1e-5, with the triage 32 rework), and no number changed in the phases that swapped libraries
+(GSL for Eigen, the R-tree, `std::chrono`), which is what one would hope.
+
+Also read: `script/phase6_pytest_expected.txt` (51 entries). Every entry has a reason; the entries with a
+wildcard allow only `passed` or `missing`, so they can't hide a failure. Two test files were deleted
+(`shelve_dir_test.py`, `sqlite_shelf_test.py`), with the sqlite shelve. The golden archives changed in 5 commits
+since Phase T, each a recorded fix (triage 18, 32, 56) or an addition.
+
+**Limit of the method:** it sees a change of an expectation, not an expectation that was wrong from the start, and
+not a test rewritten so that its numbers are computed instead of written down. That is F10's other parts
+(tests that assert nothing, mutation testing).
 
 ## 4. Notes for later steps
 

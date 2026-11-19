@@ -29,7 +29,7 @@ and 1.28, its probe over all 357 classes, its tests): each is fixed and each has
 * **Two things the fixes left** (§4.5, §4.6): the star import still exports modules, two of them (`stat`,
   `itertools`) added by the pass 2 fixes themselves; and three of the fixes have no test.
 * **Old defects, the same in 1.28** (§5): a new probe that gives each function arguments of the right types,
-  run under the address sanitizer, found 25 places where an index, an array size or a count is used unchecked.
+  run under the address sanitizer, found about 30 places where an index, an array size or a count is used unchecked.
   From python each reads or writes outside an array, or crashes. The ones a user can meet with ordinary code:
   * `Rpc.image_coordinate` and `MapInfo.index_to_coordinate` given arrays of different lengths read past the
     shorter one and return numbers.
@@ -74,8 +74,6 @@ Nothing was found wrong in rifle's commits.
 * The typed probe covers what its values reach. It uses one "ordinary" value for each type, so a function that
   needs consistent arguments (an index inside the image, arrays of matching size) is mostly probed in its error
   paths. 198 classes have no real object and were probed through constructors and static functions only.
-* `Rsm` and `RsmMultiSection` were still running in the sanitizer build when this was written (many slow
-  calls); their plain run is complete and is in §5.
 * `stub_postprocess.py` was skimmed, `doxy2nanobind.py`, `i_to_nanobind.py`, `configure.ac`, `ac_nanobind.m4`
   and `python.am` were not read (as in pass 2).
 * Nothing on rifle.
@@ -256,7 +254,8 @@ of them return a number or an object and say nothing, and the rest crash.
 |---|---|---|
 | `Rpc.image_coordinate(lat, lon, height)`, arrays of rank 1, 2 or 3 with different shapes | read outside the shorter array (`geocal_rpc.cc`, a blitz expression) | returns numbers; crashes for an empty array |
 | `MapInfo.index_to_coordinate(x, y)`, `MapInfo.coordinate_to_index(x, y, ...)`, different shapes | the same | returns numbers |
-| `RsmRationalPolynomial.fit_data(Data, ...)` with an array that doesn't have five columns | `rsm_rational_polynomial.cc:417`, `:423` | `RuntimeError` later, or a fit of garbage |
+| `RsmRationalPolynomial.fit_data(Data, ...)` with an array that doesn't have five columns, and through it `Rsm.fit_data`, `RsmMultiSection.fit_section` and `fit_start` | `rsm_rational_polynomial.cc:417`, `:423` | `RuntimeError` later, or a fit of garbage |
+| `Rsm.compare_data(Data)`, `Rsm.compare_data_dist(Data)` with an array that doesn't have five columns | `rsm.cc:820`, `:846` | returns numbers |
 | `CameraRadialDistortionAndTransform`: the setters of `ccd_cen`, `ccd_off`, `t_m`, `t_off`, `tinv_m`, `tinv_off` with the wrong size (**new in 2.0**: 1.28 has no setters) | read outside the argument | sets garbage |
 | `Fftw2dForward` and `Fftw2dBackward`: the setters of `data_in`, `data_out` with an array smaller than the buffer (**new in 2.0**) | read outside the argument | sets garbage |
 | `AirMspiNavData(Raw_data, ...)` with fewer values than it reads | `air_mspi_orbit.cc:56`, `:59` | garbage |

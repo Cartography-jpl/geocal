@@ -3207,7 +3207,11 @@ found, and backport batch 5 is under "Backports to `maintain_1.28`".
   * `compare_pytest.py` against `phase6/end_pytest.xml`: nothing unexpected after the entry for
     `review_pass2_rereview_test.py`'s 99 tests.
   * `make mypy` clean.
+* **The second rifle run merged** (`phase6_rifle_results2.md`): no unexpected results in either build.
+* **Phase 10's env change:** `hypothesis` and `pytest-randomly` in `env/linux/pixi.toml` (added with `pixi add`, so
+  only they and `sortedcontainers` are new in the lock). After `make install`, installcheck in random order
+  (`--randomly-seed=3039644871`): 2017 passed, 284 skipped, as in order.
+* `msp_nb.cc`: `Msp` gets `dynamic_attr` and weak references (not built here: no MSP).
 * **Next:**
-  1. Merge the `rifle` branch (the second rifle run).
-  2. Phase 10's env change (`hypothesis`, `pytest-randomly`), then the third rifle run (`phase6_rifle_handoff3.md`).
-  3. After rifle's results, the `nanobind-1` tag and §0.12. Meanwhile, session geocal-repo-a6 runs Phase 10's F0.
+  1. The third rifle run (`phase6_rifle_handoff3.md`).
+  2. After rifle's results, the `nanobind-1` tag and §0.12. Meanwhile, session geocal-repo-a6 runs Phase 10's F0.

@@ -76,7 +76,7 @@ blitz::Array<double, 2> array_2(nb::handle O)
 
 NB_MODULE(_msp_cxx, m)
 {
-  nb::class_<Msp>(m, "Msp")
+  nb::class_<Msp>(m, "Msp", nb::dynamic_attr(), nb::is_weak_referenceable())
       .def(nb::init<const std::string&, int, const std::string&,
                     const std::string&>(),
            "Fname"_a, "Image_index"_a = 0, "Plugin_name"_a = "",

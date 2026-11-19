@@ -483,3 +483,85 @@ Each needs a line in `RELEASE_NOTES_2.0.md`.
 | §3.12 | `from geocal import *` then `except Exception:` catches a `ValueError`; none of `os`, `re`, `math`, `glob`, `subprocess`, `tempfile`, `typing` is in the names the star import gives (`probes/s3.txt` has the pattern) |
 | §3.14 | `grep -rn 'dynamic_cast<const [A-Za-z_]*&>' lib --include=*.cc --include=*.h` has no hit in non-test code that isn't inside a `try` |
 | All | `git grep -n xfail python/tests` shows none of R0's left |
+
+## 8. What the fixes found (2026-11-18, the Opus session)
+
+R0–R8 are done (`ca88240b` to `2e708881`, then the rifle merge `7ca9870b`), and decisions 1–7 are carried out.
+Every R0 test passes and none of its `xfail` marks are left (`python/tests/unit/review_pass2_test.py`, plus the
+two bintests for §3.10).
+
+**Where the review's reading was off, or the fix went further:**
+* **§3.9:** `None` is a valid `Ref_image` ("no reference image"; the C++ test uses it). What crashed was an empty
+  collection, and in the same way a tie point without a ground location. Each now gives an empty array or NaN.
+* **§3.8:** `RsmMultiSection.fit_start` with an empty array was already fixed by R2 (`linear_least_squares`).
+* **§3.2:** `lsq_solve` also checks `svd.info()`. `root()` with a function that returns NaN ends in
+  `ConvergenceFailure`, as the review read; it now has a test.
+* **§3.1:** the keep-alive test is "does blitz reference-count the memory": a `neverDeleteData` array has no memory
+  block. It is read through `BlockMember`, because `numReferences()` is protected. Element types `BlockMember`
+  doesn't cover keep the old keep-alive behavior.
+* **§3.5:** `abstract_init` (rules library) checks `nb::inst_python_derived`, so the base itself raises
+  `TypeError` and any python subclass constructs.
+
+**Found while fixing:**
+* **R5, mypy over `python/bin`:**
+  * There were 103 errors, now fixed.
+  * Real bugs among them:
+    * `rsm_project` and `rsm_tiepoint` asked a GDAL image for a GLAS/GFM, which is an `AttributeError` for any
+      NITF with an RSM.
+    * `rsm_improve`'s GDAL branch could never work. It is now an error saying the program needs VICAR.
+    * `write_image --subset` on a multiband image called a method that never existed.
+    * `--plot-cross-section` without an RSM crashed after all the processing. It is now checked first.
+    * `sba --dem-height-block-adjust` with a DEM without map info is now checked.
+  * Wrong type hints were corrected in `isis_to_igc`, `mars_igc`, `parallel_process`, `lm_optimize` and
+    `world_view2_reflectance`.
+* **R4, the probe rerun:** of the 86 crashing calls, 8 were left. Of those:
+  * `OrbitQuaternionList` with a null point and the `naif_code` setters of the default RSM parameter/covariance
+    classes now throw.
+  * `unchecked_read_double` is left unchecked, by design.
+* **R7, the probe with an instance factory:** it covered 37 concrete classes built from `unit_test_data` and
+  found 31 crashing calls in 3 classes:
+  * `GdalBase` after `close()` used the closed dataset (`gcps`, `scale`, `offset`, `unit_type`, `overview` and
+    the setters). `data_set()` and `raster_band()` now throw "File has already been closed".
+  * `CalcRaster::read_double` of no pixels ran past `MagnifyBilinear`'s empty vectors.
+  * Rerun: all three are clean.
+* **R6:**
+  * **§3.14:** `rsm_grid.cc`'s reference `dynamic_cast` is a pointer cast with an `Exception`.
+  * **The eleven inconsistent parameter names** are fixed. `VicarFile`'s and `VicarLiteFile`'s `label<>`
+    specializations now use the primary template's names.
+  * **Decision 5:** `DummyToolkitCoordinateInterface` is deleted.
+  * **Decision 3:** the unchecked array conversion is documented.
+  * **Decision 6:** `i_to_nanobind.py` stays.
+  * **§6:** `read_shelve`'s docstring says to read only trusted files.
+
+**Left:**
+* **§3.13** (`director_load` exception safety) goes to the skeleton first (plan §11.2 row).
+* **§3.15** (`msp_nb.cc`) is for the second rifle run (`claude_notes/phase6_rifle_handoff2.md`).
+* **§3.16** (a forked child's SPICE link directory) is for pass 3, as written.
+* **§3.18** stays as decided.
+
+**R8, the end checks** (at `1ce730c4`, logs in `geocal-build/review2_fix/r8_*`, 3 h 13 min):
+* **`check_all.sh --clean`** over build-pixi, build-gcc14, build-clang and build-werror, plus build-noser
+  (`--cxx-only`) and the canary build-newest:
+  * every build, check (214/214), warnings (0 new), golden, ECOSTRESS (9 ok, 0 skipped), format, engine-names
+    and lint step is ok.
+* **`make installcheck`:** 1918 passed, 284 skipped, in build-pixi, the sanitizer build and the clang build.
+* **`compare_pytest.py`** against the Phase 6 end result (`phase6/end_pytest.xml`):
+  * nothing unexpected after entries were added for the smoke table's `Exception` → `GeoCalException` and the
+    new tests (`2e708881`);
+  * the three baseline passes no longer present are the renamed `[Exception]` ids.
+* **`make mypy`:** clean (74 files in `geocal`, 46 programs in `bin/`).
+
+**Decision 7, backport batch 4** (`maintain_1.28` `10e2f0de`, not pushed):
+* `change_to_geodetic*` without map info;
+* `sba`/`write_image` imports;
+* the `.json` temporary-file write;
+* the `spice_long_path_test` `PATH_VALUES` case;
+* plus `7c8cee1c`: 1.28's `doxy2swig.py` failed on the anonymous namespace the SPICE long path change added.
+
+1.28 results: the C++ suite passes; python 152 passed, 79 skipped.
+
+**rifle's Phase 6 run** (merged `7ca9870b`, `claude_notes/phase6_rifle_results.md`):
+* No unexpected failures in either build. It ran on the tree before these fixes.
+* It fixed the 12 lint errors in `lib/Mspi/air_mspi_l1b1.cc`.
+
+**Next:** the second rifle run, then the Fable re-review (plan §5 "Review passes", 2).

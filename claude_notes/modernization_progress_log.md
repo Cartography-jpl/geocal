@@ -1204,9 +1204,24 @@ All bug fixes go to `maintain_1.28` (maintainer, 2026-11-12; never the behavior 
 batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on `develop_2_0`, add it under
 "Pending" in the same commit.
 
-**Pending** (batch 3 below took everything listed before 2026-11-15 evening). Later batches follow each
+**Pending** (batch 4 below took review pass 2's, per its decision 7). Later batches follow each
 review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the same commit.
-* Nothing yet.
+* Nothing yet. Not ported, by decision 7 of review pass 2: its §3.7–3.9 null and empty checks other than
+  `change_to_geodetic` (port them only if asked).
+
+**Done: batch 4, 2026-11-18** (frenchpeas; `maintain_1.28` `7c8cee1c`, `10e2f0de`, nothing pushed; review pass 2
+decision 7):
+* `change_to_geodetic`/`change_to_geodetic360` on a raster image without map info throws (2.0 `3996ceb4`).
+* `sba` and `write_image` import `sys` and `pickle` (2.0 `7f9d8773`).
+* A `.json` `write_shelve` goes through a temporary file; a failed write keeps the old file (2.0 `7f9d8773`).
+* `spice_long_path_test` handles a `geocal.ker` without `PATH_VALUES`, which made the 1.28 installcheck fail
+  as the end-of-phase log entry expected (2.0 `5f0554c4`).
+* `7c8cee1c`: 1.28's `doxy2swig.py` leaves out anonymous-namespace symbols. Regenerating `spice_helper_wrap.cc`
+  failed after the SPICE long path backport.
+* Tests: `review_pass2_backport_test.py`. Build `geocal-build-1.28/build-pixi` with swig 4.4.0
+  (`pixi exec -s swig==4.4.0`; 4.3.1 regenerates every wrapper differently). The full C++ suite passes; python
+  152 passed, 79 skipped. `spice_long_path` failed once in a full C++ run and passed alone and in the next full
+  run (intermittent, not chased).
 
 **Done: batch 3, 2026-11-15** (frenchpeas; 3 commits on `maintain_1.28` after `11acb154`, `b11d2992` to
 `dde7e622`, nothing pushed; done before Phase 5, plan §0.10):
@@ -3137,3 +3152,32 @@ At `41709f3e` and after (fixes below); logs in `geocal-build/phase6/end_*`.
 Left for the end of phase: rifle (both builds, MSP, ISIS `--run-manual`, `airmspi_dem_test.py --run-long` in
 build-mspi-shared, `make lint` over the MSP/MSPI-Shared sources), the tag, the plan review (§0.12), §11's rows,
 review pass 2.
+
+### 2026-11-18: review pass 2 fixed (R0–R8); rifle's Phase 6 run merged; backport batch 4
+
+Review pass 2 was written by the Fable session (geocal-repo-a6, `code_review_pass2_2026-11-18.md`). The maintainer
+accepted its 7 decisions. Fixed by this session in `ca88240b` to `2e708881`; the review's §8 has what the fixes
+found.
+* **Fixes:** §3.1 to §3.12 and §3.14, and decisions 1, 3, 5 and 6.
+* **Found while fixing:**
+  * six bugs in `python/bin` programs, found by extending `make mypy` to `bin/`;
+  * `GdalBase` after `close()` and an empty `CalcRaster` read, found by R7's probe with an instance factory;
+  * §3.9's crash was the empty collection, not `None`.
+* **Left:** §3.13 (skeleton first, plan §11.2), §3.15 (rifle), §3.16 (pass 3).
+* **R8** (at `1ce730c4`, logs `geocal-build/review2_fix/r8_*`, 3 h 13 min), all ok:
+  * `check_all.sh --clean` over the six builds;
+  * installcheck 1918 passed, 284 skipped in build-pixi, build-asan and build-clang;
+  * `compare_pytest.py` against `phase6/end_pytest.xml`: nothing unexpected after the `GeoCalException` and
+    new-test entries (`2e708881`);
+  * `make mypy` clean.
+* **rifle's run merged** (`7ca9870b`: `phase6_rifle_results.md`, `air_mspi_l1b1.cc` lint fixes):
+  * No unexpected failures. ISIS `--run-manual` passed 48 and skipped 3. `airmspi_dem --run-long` passed, the
+    first time it has run past its first step.
+  * On rifle, use plain `pytest`, not `make installcheck`. installcheck's `MARS_KERNEL`/`ELEV_ROOT` skip 10
+    tests there, and the maintainer chose not to hardcode `/opt/afids` in `python.am`.
+* **Backport batch 4:** see "Backports to `maintain_1.28`".
+* **Next:**
+  1. The second rifle run (`phase6_rifle_handoff2.md`): the fixed tree, §3.15 in `msp_nb.cc`, and a warnings
+     baseline for build-mspi-shared.
+  2. The Fable re-review (plan §5 "Review passes", 2).
+  3. The `nanobind-1` tag, §0.12.

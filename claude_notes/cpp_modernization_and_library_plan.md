@@ -9,7 +9,7 @@ about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
 after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phase 6
 (nanobind) is in progress: steps 1 to 10 done (2026-11-17; steps 4's and 5's MSP, ISIS and AirMSPI parts on rifle),
-the end of phase checks on frenchpeas done (2026-11-18), the rifle run next. Phases 7–9 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
+the end of phase checks on frenchpeas and rifle done, review pass 2 written and its fixes R0–R8 done (2026-11-18); next the second rifle run (`phase6_rifle_handoff2.md`), then the Fable re-review. Phases 7–9 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
 a wheel beside the conda package, added, both 2026-11-17). What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
 Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10) and
@@ -111,7 +111,7 @@ Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5
 | `script/ci_local.sh`'s environments on rifle (the SPICE/Boost clash; log entry of 2026-11-13) | Deferred (maintainer, 2026-11-13): low priority, not to be dropped, blocks nothing |
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | Left until Phase 6 (maintainer, 2026-11-13): the MSP wrappers aren't kept up to date, only regenerated when a test needs it |
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13). *Done 2026-11-17* (step 6); rifle converts `sba_test.py`'s `tp_data.db` |
-| Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15; batch 3 is on frenchpeas only) | After each review pass (§5 "Review passes"); pending list in the log |
+| Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15; batches 3 and 4 (2026-11-18, review pass 2) are on frenchpeas only) | After each review pass (§5 "Review passes"); pending list in the log |
 | ECOSTRESS's own `L1bGeoQaFile.tpcol()` fails on collection 3 files (their tie point datasets are empty); found 2026-11-14, a bug in ECOSTRESS, not geocal | Downstream (§5 "After this plan") |
 | The downstream repositories, the conda package, the merge to `master` | Out of scope (maintainer, 2026-11-13): planned later; advice in §5 "After this plan" |
 
@@ -1947,7 +1947,7 @@ python subclass (`exception_stacktrace_test.py`), and `airmspi_dem_test.py`
 without its #59 xfail. **For rifle's end of phase run:** `airmspi_dem` has
 never run past its first step; run `airmspi_dem_test.py` with `--run-long`
 in build-mspi-shared (only rifle has the data), and convert `sba_test.py`'s
-`tp_data.db` before pulling step 6 (log). *Step 8 done 2026-11-17* (log: `make mypy` clean through a stub post-processor). *Step 9 done 2026-11-17* (log: SWIG removed, configure requires nanobind). *Step 10 done 2026-11-17* (log: the three clang-tidy checks on, `Matrix<T, D>`). *End of phase checks on frenchpeas done 2026-11-18* (log: all pass after four small fixes; coverage 89.4% C++ alone, 91.0% with python, what is counted changed). Next: the rifle run.
+`tp_data.db` before pulling step 6 (log). *Step 8 done 2026-11-17* (log: `make mypy` clean through a stub post-processor). *Step 9 done 2026-11-17* (log: SWIG removed, configure requires nanobind). *Step 10 done 2026-11-17* (log: the three clang-tidy checks on, `Matrix<T, D>`). *End of phase checks on frenchpeas done 2026-11-18* (log: all pass after four small fixes; coverage 89.4% C++ alone, 91.0% with python, what is counted changed). *rifle run done 2026-11-18* (`phase6_rifle_results.md`, merged). *Review pass 2 fixed 2026-11-18* (log). Next: the second rifle run (`phase6_rifle_handoff2.md`), then the Fable re-review.
 Checked against the tree in the plan
 review after Phase 5 (§0.11), which ran the skeleton's converter over
 geocal's `.i` files and added "Measured", "The window", "Before starting",

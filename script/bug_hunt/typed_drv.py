@@ -1,0 +1,96 @@
+"""Run the typed degenerate-argument probe (typed_one.py) over the bound classes.
+
+Usage:  py.sh python typed_drv.py [class ...]         the ordinary build
+        asan.sh python typed_drv.py --asan [class ...]  the sanitizer build
+
+One process per class. When a call crashes (or a sanitizer reports), the
+call is put on the skip list and the class is run again, so one run lists
+every crashing call of a class. Prints one line per class: "ok", or "FAIL"
+(or "SLOW": a call ran over its time limit) with the call. The error text
+of each failure is in $BH_WORK/typed[_asan]/<class>.err.
+
+The sanitizer run uses small integers only (a huge size is an allocation
+failure there, not a defect) and longer time limits.
+"""
+
+import concurrent.futures as cf
+import inspect
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import geocal_cxx._bindings as b
+
+R = os.path.dirname(os.path.abspath(__file__))
+args = sys.argv[1:]
+ASAN = "--asan" in args
+args = [a for a in args if a != "--asan"]
+names = args or sorted(n for n in dir(b) if inspect.isclass(getattr(b, n)))
+OUT = os.path.join(os.environ.get("BH_WORK", "."), "typed_asan" if ASAN else "typed")
+os.makedirs(OUT, exist_ok=True)
+EXTRA = {"FUZZ_SMALL": "1", "FUZZ_ALARM": "90"} if ASAN else {}
+TIMEOUT = 900 if ASAN else 300
+JOBS = int(os.environ.get("BH_JOBS", "8" if ASAN else "3"))
+
+
+def run1(n, skip):
+    d = tempfile.mkdtemp(prefix="tz_", dir=OUT)
+    try:
+        p = subprocess.run(
+            [sys.executable, R + "/typed_one.py", n, d],
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT,
+            check=False,
+            env=dict(
+                os.environ,
+                OMP_NUM_THREADS="1",
+                OPENBLAS_NUM_THREADS="1",
+                FUZZ_SKIP="|".join(skip),
+                **EXTRA,
+            ),
+        )
+        rc, out, err = p.returncode, p.stdout, p.stderr
+    except subprocess.TimeoutExpired as e:
+        o = e.stdout or b""
+        rc, out, err = (
+            "TIMEOUT",
+            o.decode(errors="replace") if isinstance(o, bytes) else o,
+            "",
+        )
+    shutil.rmtree(d, ignore_errors=True)
+    lines = [
+        l for l in out.splitlines() if l.startswith(("CALL", "INST", "DONE", "NCALL"))
+    ]
+    inst = next((l for l in lines if l.startswith("INST")), "INST ?")
+    nc = next((l for l in lines if l.startswith("NCALL")), "")
+    last = lines[-1] if lines else ""
+    return n, rc, inst, last, err[-800:], nc
+
+
+def run(n):
+    skip = []
+    res = []
+    for _ in range(400):
+        r = run1(n, skip)
+        res.append(r)
+        if (r[1] == 0 and r[3] == "DONE") or not r[3].startswith("CALL "):
+            break
+        skip.append(r[3][5:])
+    return n, res
+
+
+with cf.ThreadPoolExecutor(JOBS) as ex:
+    for fut in cf.as_completed([ex.submit(run, n) for n in names]):
+        n, res = fut.result()
+        for _, rc, inst, last, err, nc in res:
+            if rc == 0 and last == "DONE":
+                print("ok", n, inst, nc, flush=True)
+            else:
+                print(
+                    "SLOW" if rc == -14 else "FAIL", n, rc, inst, "|", last, flush=True
+                )
+                with open(os.path.join(OUT, n + ".err"), "a") as fh:
+                    fh.write(last + "\n" + err + "\n=====\n")

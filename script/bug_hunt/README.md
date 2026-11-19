@@ -1,0 +1,50 @@
+# Tools for Phase 10: finding the remaining bugs
+
+The plan is `claude_notes/bug_finding_plan.md`; findings go in
+`claude_notes/bug_hunt_findings.md`. Nothing here is installed or run by
+`make check` or `make installcheck`. The tools read the library, they never
+change it.
+
+Results and scratch files go to `$BH_WORK` (default
+`../geocal-build/bug_hunt`), never into the source tree. After a run,
+`git status` must show `unit_test_data` unchanged.
+
+## Running things
+
+| Script | Runs the command with |
+|---|---|
+| `py.sh CMD...` | geocal 2.0 as installed in `build-pixi` |
+| `asan.sh CMD...` | the sanitizer build (`build-asan/inst`, ASan and UBSan); a report aborts the process |
+| `py128.sh ARGS...` | python with geocal 1.28 (SWIG); the arguments go to python |
+
+All three start from a clean environment (CLAUDE.md, "other pixi envs"), and
+run in `$BH_WORK/work` unless `BH_CD` names another directory. `env.sh` has
+the paths; each can be set in the environment (`GEOCAL_BUILD_ROOT`,
+`GEOCAL_128_ENV`, `GEOCAL_128_INSTALL`, `GEOCAL_128_SRC`). Give a script by
+its full path: the current directory is the scratch directory.
+
+    ./py.sh python $PWD/factory_index.py
+    ./py128.sh $PWD/factory_index.py
+
+## What is here
+
+| File | What |
+|---|---|
+| `factory.py` | Real objects of the bound classes, the same code under 2.0 and 1.28: `instances(name)` and `instance(name)`. From the golden archives, the python tests' table of constructor calls (`python/tests/swig_smoke_table.py`; under 1.28 the table of the tag `swig-final`), `BUILD` in the file (more objects where a class has modes), and the properties of all of those |
+| `factory_index.py` | Finds which class can be had from which object, once per version, and reports the classes with no object. **Run it again after changing `factory.py`, the table or the golden archives** |
+| `typed_drv.py`, `typed_one.py` | The degenerate argument probe: every constructor, method and setter called with arguments of the types its signature names, one argument at a time made degenerate. Finds crashes on invalid input. `--asan` for the sanitizer build |
+| `misc_one.py` | Per class: hash, attributes, weak references, copy, `==`, subclassing. Run under both versions and compare |
+| `cmp.py` | Small programs run under 2.0 and 1.28, the results side by side |
+| `known_bugs.tsv` | The bugs already found and fixed, each with its fix commit and the steps that ought to find it: for testing a new method before trusting it (plan §3 rule 5) |
+| `risk_map.py` | Ranks the source files by uncovered lines, change since `swig-final` and earlier findings |
+| `findings/` | One small program per finding, named by the finding's number |
+
+## Testing a method on a known bug
+
+    git worktree add ../geocal-build/bug_hunt/wt HEAD
+    cd ../geocal-build/bug_hunt/wt && git revert -n <commit from known_bugs.tsv>
+
+Then build that tree in its own build directory (not one of the shared
+`build-*` directories) and run the method against it. Where a commit fixes
+several things, take back only the hunk for the bug. Remove the worktree
+afterwards (`git worktree remove`).

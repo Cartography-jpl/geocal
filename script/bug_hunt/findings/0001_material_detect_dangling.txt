@@ -1,0 +1,33 @@
+# 0001 MaterialDetect.closest_material_raster_image outlives its MaterialDetect
+import gc
+def mk():
+    m = MemoryRasterImage(20, 30)
+    for i in range(20):
+        for j in range(30):
+            m.write(i, j, i + j)
+    return m
+ib = IbisFile("md.ibis", 10, ["FULL", "FULL"] + ["DOUB"] * 8)
+ib.close()
+def md():
+    return MaterialDetect(mk(), mk(), RasterImageMultiBandVariable([mk(), mk()]), np.array([1.0]), np.array([1.0]), np.array([1], dtype=np.int32), "md.ibis", 1.0)
+keep = md()
+r1 = keep.closest_material_raster_image
+print("OUT kept:", r1.read(1, 1))
+r2 = md().closest_material_raster_image
+gc.collect()
+junk = [mk() for i in range(20)]
+print("OUT dropped:", r2.read(1, 1))
+#--
+# 0001b the same for material_raster_image(Class_id) and the multiband form
+import gc
+def mk():
+    m = MemoryRasterImage(20, 30)
+    return m
+ib = IbisFile("md.ibis", 10, ["FULL", "FULL"] + ["DOUB"] * 8)
+ib.close()
+def md():
+    return MaterialDetect(mk(), mk(), RasterImageMultiBandVariable([mk(), mk()]), np.array([1.0]), np.array([1.0]), np.array([1], dtype=np.int32), "md.ibis", 1.0)
+r2 = md().material_raster_image
+gc.collect()
+junk = [mk() for i in range(20)]
+print("OUT dropped:", r2.raster_image(0).read(1, 1))

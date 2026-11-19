@@ -1,0 +1,7 @@
+# 0002 RasterImageTileIterator of an image nothing else holds (run with asan.sh: an ordinary build usually reads the freed image without a crash)
+import gc
+it = RasterImageTileIterator(MemoryRasterImage(20, 30))
+gc.collect()
+junk = [MemoryRasterImage(20, 30) for i in range(20)]
+it.next()
+print("OUT", it.end, it.istart, it.number_line)

@@ -1,0 +1,45 @@
+# 0003 GeotiffFile.has_key(-1)
+import shutil
+shutil.copy("/data2/smythdata/geocal-repo/unit_test_data/dem_foot.tif", "g.tif")
+f = GeotiffFile("g.tif", "r")
+print("OUT", f.has_key(-1))
+#--
+# 0003b GeotiffFile.has_key(1000000)
+import shutil
+shutil.copy("/data2/smythdata/geocal-repo/unit_test_data/dem_foot.tif", "g.tif")
+f = GeotiffFile("g.tif", "r")
+print("OUT", f.has_key(1000000))
+#--
+# 0003c GeotiffFile.set_key(1, 'x') on a file opened to read
+import shutil
+shutil.copy("/data2/smythdata/geocal-repo/unit_test_data/dem_foot.tif", "g.tif")
+f = GeotiffFile("g.tif", "r")
+f.set_key(1, "x")
+print("OUT ok")
+#--
+# 0004 VicarFile.label_set with a 3000 character property name
+import shutil
+shutil.copy("/data2/smythdata/geocal-repo/unit_test_data/vicar.img", "v.img")
+f = VicarFile("v.img", VicarFile.UPDATE)
+f.label_set("x", 1, "y" * 3000)
+print("OUT ok")
+#--
+# 0004b VicarFile.label_delete with a 3000 character property name
+import shutil
+shutil.copy("/data2/smythdata/geocal-repo/unit_test_data/vicar.img", "v.img")
+f = VicarFile("v.img", VicarFile.UPDATE)
+f.label_delete("x", "y" * 3000)
+print("OUT ok")
+#--
+# 0005 VicarLiteDem.elevation(1000000, 1)
+d = VicarLiteDem("/data2/smythdata/geocal-repo/unit_test_data/Stereo/nevada_elv_aoi.img")
+print("OUT", d.elevation(1000000, 1))
+#--
+# 0005b VicarLiteDem.elevation(-1, 1)
+d = VicarLiteDem("/data2/smythdata/geocal-repo/unit_test_data/Stereo/nevada_elv_aoi.img")
+print("OUT", d.elevation(-1, 1))
+#--
+# 0006 MemoryRasterImage(image, 0, 1)
+m = MemoryRasterImage(20, 30)
+m2 = MemoryRasterImage(m, 0, 1)
+print("OUT", m2.number_line)

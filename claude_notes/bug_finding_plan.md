@@ -1,7 +1,8 @@
 # Finding the remaining bugs: plan (Phase 10 of the modernization plan)
 
 Written 2026-11-19 by the Fable session (geocal-repo-a6) at the maintainer's request. It is the detail behind
-"Phase 10" in `cpp_modernization_and_library_plan.md` §5. Nothing in it has been run yet.
+"Phase 10" in `cpp_modernization_and_library_plan.md` §5. **Status:** F0 is done (2026-11-19); what each step
+did and found is in `bug_hunt_findings.md`.
 
 **The aim is to find bugs, not to fix them.** The phase ends with a list of confirmed findings and a proposed
 fix plan. The fixes are a separate piece of work after it.
@@ -39,6 +40,10 @@ Almost all the machine-found bugs are **crashes on bad input**. The two worst bu
 on valid input with no error**. One was found by a comparison with 1.28 that happened to try `float32`, the
 other by chance. No method in use looks for this class on purpose, and it is the class that matters most for a
 library whose output is geolocation.
+
+*Corrected by F0 (2026-11-19):* the table of fixed bugs shows 40 of the 79 are wrong results on valid input. 33 of
+them were found in Phase T by writing tests by hand, class by class; the reviews and probes found 7. So the class
+is common, and what finds it is a test that knows the right answer.
 
 To find wrong answers a test needs an *oracle*: something that says what the right answer is without a person
 writing it for each case. The main new work in this plan is a set of oracles that need no per-case expected
@@ -235,6 +240,7 @@ ones).
 | **Scalar against array** | Where a method has a per-point form and an array form, or `x` and `x_with_derivative`, they agree | A fix or a convention applied to one form only |
 | **Twice, and in another order** | The same call twice gives the same result; so do two calls in swapped order | Hidden state |
 | **In another process** | A result computed after pickling the object to a worker (the `multiprocessing` start methods, `forkserver` included) equals the local one | State that doesn't travel: SPICE kernels, working directory, attributes |
+| **Without its parent** (added by F0, findings 1 and 2) | An object got from a property or method of another, or built from another, is used after the other is dropped and garbage collected; in the sanitizer build | A C++ object holding a plain reference or pointer to one that python no longer keeps alive |
 | **Across builds** | F1 row 8 | Undefined behavior |
 
 Cost: about a week, most of it making the factory's objects and arguments realistic enough that calls succeed.

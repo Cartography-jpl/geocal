@@ -1,0 +1,88 @@
+# Bugs already found and fixed, for testing the Phase 10 methods (bug_finding_plan.md §3 rule 5):
+# undo the fix in a scratch worktree (git revert -n of the commit, or the hunk for the bug when the
+# commit holds several) and see that the method reports the bug.
+# id: T = bug_triage_2026-11.md row, P1 = code_review_pass1 §, P2 = code_review_pass2 §, RR = its re-review §.
+# effect: W wrong result, no error; C crash, abort or out of bounds read; E wrong or missing error;
+#         L leak or lost data on failure; A API missing or changed.
+# input: V valid, I invalid (bad argument, default object), ENV depends on locale, paths, disk, environment.
+# steps: the steps of the plan that ought to find it. "probe" is the degenerate argument probe (already run).
+# id	effect	input	commit	steps	description
+T1	C	V	2691f9b9	F1.1,F4	PosCsephb::pos_vel(TimeWithDerivative) reads one row past the end at the last point
+T2	W	V	2691f9b9	F4,F5	AttCsattb::att_q(TimeWithDerivative) interpolates the unflipped quaternion at a sign flip
+T3	W	V	274bcc14	F4	OrbitQuaternionList::position_cf uses one end's velocity at both ends (273 m)
+T4	W	V	99758981	F4	YprOrbitData from a quaternion always decomposes ZYX whatever the order
+T5	W	V	360e9669	F4	Unix toolkit leap second table uses 365 day years
+T6	W	V	bf4233a0	F4	IgcCollectionRollingShutter image/ground round trip off 0.08 sample
+T6b	W	V	f7cced39	F4	interpolate_quaternion_rotation, small angle: non-unit quaternion with derivatives, Q2 ignored without
+T8	E	I	f82af011	F7,F9	ArgusOrbit, QuickBirdTimeTable throw std::ios_failure for a missing file
+T10	W	V	7fccf57a	F4	Ipi::time_with_derivative ignores position derivatives; skips the max_frame_extend filter (T11)
+T12	W	V	2eef5795	F4	convert_position_and_velocity: CI/CF rotation has no time derivative; Igc jacobian 10% off
+T13	W	V	d2845151	F4	OrbitDataImageGroundConnection with NoVelocityAberration: round trip off 1.5 samples (and T14)
+T16	W	V	e3f72cc7	F4,F5	ray_cast_ground_coordinate passes 1e6 as the DEM intersection accuracy: km errors
+T17	W	V	2af298aa	F5,F6	QuaternionCamera.principal_point_with_derivative returns an uninitialized FrameCoordinate (binding return type)
+T18	C	V	946d41bf	F5	ArgusCamera, QuickBirdCamera: empty parameter_mask, the fit_ properties segfault
+T20	W	V	7cf59533	F3,F4	RsmGrid::max_x/y/z and fit off by one node (and T21)
+T22	W	V	80cbae06	F4,F7	RsmGrid TRE scales sample values with the row digit count
+T23	C	V	20d33cc8	F5	RsmMultiSection::fit_start(Data) leaves an empty range; fit_section aborts
+T24	W	V	e01d6802	F4,F11	activate_ground_correction skips parameter 27 the equations use
+T26	E	V	44cb6fa8	F4	Rsm.polish_intersection: bracket error when the start is the exact solution
+T27	C	I	b3d55d6b	probe	Printing a default constructed RsmAdjustableParameterA and four others segfaults
+T28	W	V	bff18955	F3,F4	ImageMaskImage::area_any_masked treats an area ending at the image edge as outside
+T29	W	V	b92a614b	F11	PyramidImageMatcher never matches at full resolution; fails after a coarse success (and T30)
+T31	W	V	d8ce3b39	F4	RasterAveraged/RasterSubSample RPC and MapInfo offsets not scaled (1700 lines)
+T32	W	V	b45bfdf6	F4	MagnifyBilinear data corner aligned, its RPC and Igc centered (0.25 pixel)
+T33	W	V	84667e00	F4,F11	array_local_median REPEAT leaves corner pixels unrepeated; reads out of bounds
+T34	W	V	ca7e8c53	F5,F3	GeometricTiePoints::add_point doesn't notify when appending: QuadraticGeometricModel stops refitting
+T35	C	I	ca7e8c53	probe	QuadraticGeometricModel with no tie points aborts in the fit
+T36	W	V	1b4b949f	F4	TiledFile block reads miss written but unflushed tiles; block writes leave stale tiles
+T37	W	V	5b8d4f76	F4	RPC offsets and scales written with %.4f (GDAL and VICAR)
+T38	W	V	a96e583e	F4,F5	Fftw2dForward.data_out view has the wrong row stride: only the first row is right
+T39	W	V	b724013e	F1.2	ImageMatcher.match returns uninitialized sigmas when the match fails
+T40	W	V	ae98bc00	F11	ImagePointDisplay::initialize never called: no color table
+T41	E	I	ca0145a2	probe	LsmMatcher(-21, 21) gives bad_alloc before the range checks
+T42	W	V	3c43ec90	F3	WorldView2CloudMask::calc off by one at the last line
+T43	W	V	667ef984	F8,F10	warp_image grid warp output wrong (its test only checked for a nonzero image)
+T44	W	V	7ae64de9	F4,F11	VicarFile::set_rsm and set_igc_glas_gfm write the same file; reading GLAS loads an Rsm and segfaults
+T45	W	V	0267aca3	F4	VICAR double labels read back as REAL; label list stale after a write
+T49	C	V	ff2d59be	F7	HdfFile read_attribute: scalars throw, a non-string attribute read as strings segfaults
+T50	L	V	d59dfd8c	F9	GdalMultiBand::close doesn't release the dataset
+T51	C	I	864e4e07	F9	Writing to a read-only GdalRasterImage aborts from the destructor
+T52	W	V	864e4e07	F4	A map crossing longitude 180 reads back as Geodetic (190E becomes -170)
+T53	W	V	bf51b6c4	F2,F4	OgrCoordinate(ogr, GroundCoordinate) overwrites its result (missing return)
+T56	E	V	6ca95a95	F4	Five classes not registered for serialization
+T58	E	ENV	bcb0091c	F9	SrtmDem deserialization reads ELEV_ROOT
+T61	C	V	603e4159	F5	RasterImage.is_geodetic_360 with no MapInfo segfaults; data property of non-memory rasters (T62); MemoryDem.elevation_data (T63)
+T78	W	V	3a593773	F8	air_mspi_igc.py view_azimuth: bilinear weights swapped
+T80	W	V	8dab829b	F2,F8	abachd import_image_ms uses the loop variable after its loop
+P1-3.1	W	ENV	27fd7910	F1.7	Numbers in labels and metadata read and written with the process locale
+P1-3.2	C	V	45795cae	F5	Copying a TiePoint without a ground location crashes
+P1-3.3	C	I	45795cae	probe	Reading a raster with a negative size crashes; MapInfo::scale(0, 0) (3.12)
+P1-3.4	E	I	7a9509f3	F7	Archive read errors don't name the file
+P1-3.5	W	ENV	cda5a906	F1.7	boost_pcall and create_subset_file break on a path with a space (3.6)
+P1-3.7	W	I	7d843834	F1.2	check_end_of_stream prints uninitialized memory
+P1-3.9	W	V	7d843834	F4	The Unix time toolkit prints a time one second early
+P1-3.11	C	V	7d843834	F2	OgrWrapper::init can delete its transformations twice
+P1-3.13	L	ENV	7a9509f3	F9	An archive write that fails leaves a truncated file where the old one was
+P1-8	W	V	27fd7910	F4	MODELTRANSFORMATIONTAG of a rotated map written with 6 significant digits
+P2-3.1	L	V	3051bb11	F9,F5	Holding a returned array keeps the file open: data not on disk after f = None
+P2-3.2	W	I	5286e9f3	F1.3,F5	Least squares with a NaN in the matrix returns zeros (regression)
+P2-3.3	C	I	5286e9f3	probe	Least squares with no rows or columns crashes
+P2-3.4	C	I	7f9d8773	probe	None for an image or ground mask is accepted and then used
+P2-3.5	E	V	7f9d8773	F6	The abstract director bases can be constructed from python
+P2-3.6	W	V	7f9d8773	F4,F6	A python override of image_coordinate_with_status is never called
+P2-3.7	C	I	3996ceb4	probe	Calls on a default constructed object crash; empty lists (3.8); data_array (3.9)
+P2-3.10	C	V	7f9d8773	F2,F8	bin/sba and bin/write_image use modules they don't import
+P2-3.11	L	ENV	7f9d8773	F9	A .json shelve write that fails empties the file that was there
+P2-3.12	W	V	7f9d8773	F8	from geocal import * replaces the builtin Exception
+P2-R5	C	V	42b77081	F2,F8	Six bugs in python/bin programs found by mypy
+P2-R7	C	I	1ce730c4	probe	GdalBase after close(); an empty CalcRaster read
+RR-4.1	W	V	41c25fcd	F4,F5	RasterImage.write of a float32 array (or a list) truncates to integers (regression)
+RR-4.1b	W	V	41c25fcd	F4,F6	RasterImageMultiBand.write binds only the int overload: every float array truncated
+RR-4.2	A	V	41c25fcd	F5,F6	Python subclasses of IgcCollection, OrbitCorrection can't be constructed (regression)
+RR-4.3	A	V	41c25fcd	F5,F6	No bound object can be weakly referenced; 30 classes take no attributes (4.4) (regressions)
+RR-4.5	W	V	41c25fcd	F8	The star import exports standard library modules
+RR-5a	C	I	41c25fcd	probe,F3	About 30 unchecked array sizes and indexes (Rpc.image_coordinate, MapInfo, ArrayAd read/write, ...)
+RR-5b	C	I	41c25fcd	F3	time_table.h range_check(i, i, ...): no lower bound
+RR-5c	C	V	41c25fcd	F3	Rsm.mapping_matrix with Ignore_igc_error_in_fit: its diagnostic swallowed by catch (...), then a crash
+RR-5d	C	I	696ef8b2	probe	NaN framelet time space; IgcRayCaster resolution; IbisFile with no columns; VicarFile parameter names
+RR-5e	C	I	6d4c6d94	probe	Fftw2d sizes and the result of fftw_malloc unchecked

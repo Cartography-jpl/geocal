@@ -11,8 +11,10 @@
 from __future__ import annotations
 from collections.abc import MutableMapping as DictMixin
 
+import itertools
 import pickle
 import sqlite3
+import stat
 import os.path
 import geocal_swig  # type: ignore
 import os
@@ -160,8 +162,10 @@ def write_shelve(fn: str | os.PathLike[str], val: Any) -> None:
         return
     if os.path.splitext(f)[1] == ".json":
         if have_jsonpickle:
-            with open(f, "w") as fh:
-                fh.write(jsonpickle.encode(val, keys=True))
+            # Encode first, then write a temporary file and rename it, so a
+            # failure leaves an existing file as it was (as the C++ writes
+            # do).
+            _write_replacing(f, jsonpickle.encode(val, keys=True))
             return
         else:
             raise RuntimeError(
@@ -171,6 +175,33 @@ def write_shelve(fn: str | os.PathLike[str], val: Any) -> None:
     d = SQLiteShelf(fname)
     d[key] = val
     d.close()
+
+
+_tmp_count = itertools.count()
+
+
+def _write_replacing(fname: str, txt: str) -> None:
+    """Write txt to fname through a temporary file in the same directory,
+    renamed over fname when the write is done. A symbolic link's target is
+    replaced, a file that isn't a regular file (e.g., /dev/stdout) is
+    written directly, a new file gets the usual permissions and a replaced
+    file keeps its own."""
+    dest = os.path.realpath(fname)
+    if os.path.exists(dest) and not os.path.isfile(dest):
+        with open(fname, "w") as fh:
+            fh.write(txt)
+        return
+    tmp = f"{dest}.tmp{os.getpid()}_{next(_tmp_count)}"
+    try:
+        with open(tmp, "x") as fh:
+            fh.write(txt)
+        if os.path.exists(dest):
+            os.chmod(tmp, stat.S_IMODE(os.stat(dest).st_mode))
+        os.replace(tmp, dest)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
 
 
 class SQLiteShelf(DictMixin):

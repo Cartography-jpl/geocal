@@ -67,6 +67,8 @@ public:
 
   virtual void change_to_geodetic360()
   {
+    if(!has_map_info())
+      throw Exception("Do not have MapInfo for this RasterImage");
     map_info_->change_to_geodetic360();
   }
 
@@ -76,6 +78,8 @@ public:
 
   virtual void change_to_geodetic()
   {
+    if(!has_map_info())
+      throw Exception("Do not have MapInfo for this RasterImage");
     map_info_->change_to_geodetic();
   }
 

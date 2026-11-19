@@ -2807,11 +2807,12 @@ last so the earlier results aim it.
 **Effort:** roughly six to nine weeks of session time, much of it machine time. F0, F1, F2, F6 and the
 expected-value audit of F10 are about two weeks together and show whether the rest is worth doing in full.
 
-**Decisions for the maintainer** (its §7, with a recommendation each): (1) whether the cheap steps run soon,
-before Phase 7a, and the rest at the end as numbered; (2) `hypothesis` and `pytest-randomly` in the env;
-(3) the scripts in `script/bug_hunt/`, the review probes moved there too; (4) taking over review pass 3;
-(5) invalid input that 1.28 also crashes on is recorded, not chased; (6) done by sessions that didn't write
-the code under test.
+**Decided (maintainer, 2026-11-19; its §7):** (1) the cheap steps, F0, F1, F2, F6 and the expected-value audit
+of F10, run soon, before Phase 7a, and the rest at the end as numbered, with the cheap steps rerun then;
+(2) `hypothesis` and `pytest-randomly` go into the pixi env (`make update-env`, on rifle too), cppcheck,
+pyright, CodeQL and `mutmut` into a separate tool env; (3) the scripts live in `script/bug_hunt/`, and the
+review probes move there; (4) the phase takes over review pass 3; (5) invalid input that 1.28 also crashes on
+is recorded, not chased; (6) the work is done by sessions that didn't write the code under test.
 
 **Done when** every step has been run or dropped by the maintainer with a reason, each finding is confirmed
 and classified, and the fix plan is written. Finding few bugs is not a condition.

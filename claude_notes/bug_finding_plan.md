@@ -431,6 +431,13 @@ steps 1 to 3 of the order find almost nothing, say so and ask the maintainer bef
 
 ## 7. Decisions for the maintainer
 
+**Decided 2026-11-19: the maintainer accepted all six recommendations.** So: F0, F1, F2, F6 and F10.1 run soon,
+before Phase 7a, and the rest at the end; `hypothesis` and `pytest-randomly` go into the pixi env (a
+`make update-env`, on rifle too), the other tools into a separate tool env; the scripts live in
+`script/bug_hunt/` and the review probes move there; the phase takes over review pass 3; invalid input that
+1.28 also crashes on is recorded, not chased; the work is done by sessions that didn't write the code under
+test.
+
 | # | Decision | Recommendation |
 |---|---|---|
 | 1 | When the phase runs. It is numbered last, after Phase 9 | **Run F0, F1, F2, F6 and F10.1 soon**, before Phase 7a and before the downstream work starts: they are cheap, they don't depend on the later phases, and a wrong-result bug found now doesn't get built on. Run the rest at the end as numbered, over the code as it is then, and rerun the cheap steps then too (they will be scripts by that time) |

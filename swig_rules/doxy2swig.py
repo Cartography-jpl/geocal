@@ -653,6 +653,12 @@ class Doxy2SWIG:
         handlers (which may produce unexpected results).
         """
         kind = node.attributes['kind'].value
+        # Symbols in an anonymous namespace (doxygen names it
+        # "anonymous_namespace{file.cc}") aren't visible to SWIG, and the
+        # name isn't valid in a %feature.
+        cname = self.extract_text(self.get_specific_subnodes(node, 'compoundname'))
+        if 'anonymous_namespace' in cname or '@' in cname:
+            return
         if kind in ('class', 'struct'):
             prot = node.attributes['prot'].value
             if prot != 'public':

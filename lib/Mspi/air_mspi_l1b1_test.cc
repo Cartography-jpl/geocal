@@ -23,7 +23,7 @@ BOOST_AUTO_TEST_CASE(air_mspi_l1b1_file)
   BOOST_CHECK_EQUAL(f.size()[0], 10);
   BOOST_CHECK_EQUAL(f.size()[1], 1536);
   std::vector<Time> t = f.time();
-  BOOST_CHECK_EQUAL((int)t.size(), 10);
+  BOOST_CHECK_EQUAL(static_cast<int>(t.size()), 10);
   BOOST_CHECK(fabs(t[0] - Time::parse_time("2010-10-07T19:12:12.289056Z")) <
               1e-5);
   BOOST_CHECK_CLOSE(t[1] - t[0], 0.039891004562, 1e-4);

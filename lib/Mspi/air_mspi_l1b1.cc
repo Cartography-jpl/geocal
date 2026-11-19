@@ -39,8 +39,7 @@ GEOCAL_IMPLEMENT(AirMspiL1b1File);
 std::shared_ptr<MSPI::Shared::L1B1Reader> AirMspiL1b1File::l1b1_reader() const
 {
 #ifdef HAVE_MSPI_SHARED
-  return std::shared_ptr<MSPI::Shared::L1B1Reader>(
-      new MSPI::Shared::L1B1Reader(fname));
+  return std::make_shared<MSPI::Shared::L1B1Reader>(fname);
 #else
   throw Exception("This class requires that MSPI Shared library be available");
 #endif
@@ -66,16 +65,18 @@ AirMspiL1b1File::AirMspiL1b1File(
       row_index_to_use_ = i;
   if(row_index_to_use_ < 0) {
     Exception e;
-    e << "Could not find swath " << Swath_to_use << " in file " << Fname;
+    e << "Could not find swath " << Swath_to_use << " in file " << fname;
     throw e;
   }
-  typedef TiledFile<float, 2>::index index;
-  std::array<index, 2> file_size;
-  std::array<index, 2> tile_size;
-  file_size[0] = l1read->number_frame(row_number_to_use()) - min_l1b1_line;
+  using tindex = TiledFile<float, 2>::index;
+  std::array<tindex, 2> file_size{};
+  std::array<tindex, 2> tile_size{};
+  file_size[0] =
+      static_cast<tindex>(l1read->number_frame(row_number_to_use())) -
+      min_l1b1_line;
   if(Max_l1b1_line > -1 && file_size[0] > Max_l1b1_line - min_l1b1_line + 1)
     file_size[0] = Max_l1b1_line - min_l1b1_line + 1;
-  file_size[1] = l1read->number_pixel();
+  file_size[1] = static_cast<tindex>(l1read->number_pixel());
   if(Tile_number_line < 0)
     tile_size[0] = file_size[0];
   else
@@ -163,10 +164,11 @@ void AirMspiL1b1File::read_tile(
 {
 #ifdef HAVE_MSPI_SHARED
   boost::multi_array<float, 2> d = l1b1_reader()->read_data(
-      row_number_to_use(), "I", Min_index[0] + min_l1b1_line,
-      Max_index[0] - Min_index[0]);
-  for(int i = 0; i < (int)d.shape()[0]; ++i)
-    for(int j = Min_index[1]; j < Max_index[1]; ++j, ++Res)
+      row_number_to_use(), "I", static_cast<int>(Min_index[0] + min_l1b1_line),
+      static_cast<int>(Max_index[0] - Min_index[0]));
+  for(boost::multi_array<float, 2>::index i = 0;
+      i < static_cast<boost::multi_array<float, 2>::index>(d.shape()[0]); ++i)
+    for(auto j = Min_index[1]; j < Max_index[1]; ++j, ++Res)
       *Res = d[i][j];
 #else
   throw Exception("This class requires that MSPI Shared library be available");
@@ -182,9 +184,10 @@ std::vector<Time> AirMspiL1b1File::time() const
 #ifdef HAVE_MSPI_SHARED
   std::shared_ptr<MSPI::Shared::L1B1Reader> l1read = l1b1_reader();
   Time tepoch = Time::parse_time(l1read->epoch());
-  std::vector<double> toffset =
-      l1read->read_time(row_number_to_use(), min_l1b1_line, size()[0]);
+  std::vector<double> toffset = l1read->read_time(
+      row_number_to_use(), min_l1b1_line, static_cast<int>(size()[0]));
   std::vector<Time> tlist;
+  tlist.reserve(toffset.size());
   for(double toff : toffset)
     tlist.push_back(tepoch + toff);
   return tlist;

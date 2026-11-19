@@ -546,7 +546,8 @@ AirMSPI tests in the MSPI-Shared build.
   or one giving more than 100000 subpixels a pixel;
   `RsmMultiSection` with fewer than one section; a
   `ConstantSpacingFrameletTimeTable` time space of 0 or NaN; an `IbisFile`
-  created with no columns;
+  created with no columns; an `Fftw2dForward` or `Fftw2dBackward` with a
+  size below 1 (or whose buffers FFTW can't allocate);
   `LocalRectangularCoordinate` with a default `LocalRcParameter`;
   `ArrayAd.reference` of itself (a no-op now); and a VICAR file or
   parameter name of 2048 characters or more (the VICAR library aborted the

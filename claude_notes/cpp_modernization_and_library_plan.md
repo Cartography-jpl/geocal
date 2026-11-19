@@ -113,6 +113,7 @@ Until Phase 6 is done the SWIG wrappers don't compile (`CLAUDE.md`, "The Phase 5
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13). *Done 2026-11-17* (step 6); rifle converts `sba_test.py`'s `tp_data.db` |
 | Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15; batches 3 and 4 (2026-11-18, review pass 2) are on frenchpeas only) | After each review pass (§5 "Review passes"); pending list in the log |
 | ECOSTRESS's own `L1bGeoQaFile.tpcol()` fails on collection 3 files (their tie point datasets are empty); found 2026-11-14, a bug in ECOSTRESS, not geocal | Downstream (§5 "After this plan") |
+| ECOSTRESS's python (`python/ecostress/misc.py`, branch `geocal_2.0`, 4 places) still calls `Vector_Time.push_back`, which 2.0 removed (intended, in the release notes; use `append`); found by the re-review of review pass 2, 2026-11-19 | Downstream (§5 "After this plan") |
 | The downstream repositories, the conda package, the merge to `master` | Out of scope (maintainer, 2026-11-13): planned later; advice in §5 "After this plan" |
 
 **Standing rules:** the sanitizer build and a clang 22 build are run by hand at the end of each phase and before

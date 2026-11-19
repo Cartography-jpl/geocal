@@ -293,7 +293,9 @@ COUNT_CALLS = [
     "RsmMultiSection(1, 1, 1, -1, read_shelve(G['RsmGrid']))",
     "ConstantSpacingFrameletTimeTable(Time.time_j2000(0), Time.time_j2000(10), 1, 0.0)",
     "LocalRectangularCoordinate(LocalRcParameter(), Ecr(1, 2, 3))",
-    # From the sanitizer rerun of the probe (B5)
+    # From the sanitizer rerun of the probe (B5), and the plain one
+    "Fftw2dForward(0, 4)",
+    "Fftw2dBackward(4, -1)",
     (
         "ConstantSpacingFrameletTimeTable(Time.time_j2000(0), Time.time_j2000(10), 1,"
         " float('nan'))"

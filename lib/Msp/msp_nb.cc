@@ -10,7 +10,9 @@
 #include <nanobind/ndarray.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
+#include <array>
 #include <cstring>
+#include <memory>
 #include <vector>
 
 namespace nb = nanobind;
@@ -20,13 +22,14 @@ namespace {
 // A numpy array (a copy, C order) of a blitz array of any layout.
 template<class T, int N> nb::object to_numpy(const blitz::Array<T, N>& A)
 {
-  size_t shape[N];
+  static_assert(N <= 2, "to_numpy only handles rank 1 and 2");
+  std::array<size_t, N> shape;
   size_t n = 1;
   for(int i = 0; i < N; ++i) {
     shape[i] = A.extent(i);
     n *= shape[i];
   }
-  T* data = new T[n > 0 ? n : 1];
+  std::unique_ptr<T[]> data(new T[n > 0 ? n : 1]);
   size_t k = 0;
   if constexpr(N == 1) {
     for(int i = 0; i < A.extent(0); ++i)
@@ -36,9 +39,11 @@ template<class T, int N> nb::object to_numpy(const blitz::Array<T, N>& A)
       for(int j = 0; j < A.extent(1); ++j)
         data[k++] = A(A.lbound(0) + i, A.lbound(1) + j);
   }
-  nb::capsule owner(data,
+  nb::capsule owner(data.get(),
                     [](void* p) noexcept { delete[] static_cast<T*>(p); });
-  return nb::cast(nb::ndarray<nb::numpy, T>(data, N, shape, owner));
+  // The capsule owns the data now
+  return nb::cast(
+      nb::ndarray<nb::numpy, T>(data.release(), N, shape.data(), owner));
 }
 
 // A blitz array (a copy) from anything numpy can turn into doubles, e.g. a
@@ -50,7 +55,7 @@ blitz::Array<double, 1> array_1(nb::handle O)
   auto v = nb::cast<
       nb::ndarray<const double, nb::ndim<1>, nb::c_contig, nb::device::cpu>>(a);
   blitz::Array<double, 1> res(v.shape(0));
-  for(int i = 0; i < (int)v.shape(0); ++i)
+  for(int i = 0; i < static_cast<int>(v.shape(0)); ++i)
     res(i) = v.data()[i];
   return res;
 }
@@ -62,8 +67,8 @@ blitz::Array<double, 2> array_2(nb::handle O)
   auto v = nb::cast<
       nb::ndarray<const double, nb::ndim<2>, nb::c_contig, nb::device::cpu>>(a);
   blitz::Array<double, 2> res(v.shape(0), v.shape(1));
-  for(int i = 0; i < (int)v.shape(0); ++i)
-    for(int j = 0; j < (int)v.shape(1); ++j)
+  for(int i = 0; i < static_cast<int>(v.shape(0)); ++i)
+    for(int j = 0; j < static_cast<int>(v.shape(1)); ++j)
       res(i, j) = v.data()[i * v.shape(1) + j];
   return res;
 }

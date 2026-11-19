@@ -2,6 +2,7 @@
 # Run the whole check list over one or more configured build directories:
 #
 #   script/check_all.sh [-j N] [--clean] [--cxx-only] [--update-baseline] DIR[@MANIFEST] ...
+# (-j defaults to the number of processors, nproc.)
 #
 # For each DIR: build ("make all"), "make check" ("make geocal-check" with
 # --cxx-only, which builds and runs only the C++ library and its tests, for
@@ -32,7 +33,7 @@
 # a finding to look at and record, not a broken tree. Update its environment
 # (make -C env update-env ENV_NAME=newest) before each run.
 set -u
-jobs=12
+jobs=$(nproc 2>/dev/null || echo 12)
 clean=no
 cxx_only=no
 update=no
